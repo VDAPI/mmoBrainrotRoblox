@@ -13,7 +13,8 @@
 -- S123 (DESIGN-17 §4):
 --   dye      : recolours the worn outfit (main and second colour); one slot, does nothing without an outfit
 --   frame    : a frame around the portrait (HUD, character window, profile); account-wide, one slot
---   chatframe: (removed 2026-12-12 by the owner: none left; the kind stays so old saves still read)
+--   (chatframe: removed 2026-12-12 by the owner, kind and code gone 2026-12-15; an old save's equipped.chatframe is
+--   never read: CosmeticRules.SLOT_KINDS refuses it in saved looks)
 --   title    : a bought title; the title itself lives in Data/Titles with req { kind = "cosmetic", id }
 --   emote    : a gesture played from the emote wheel or "/e <alias>"; every owned emote is available, no slot
 --   levelup  : the effect shown to everyone when the character levels up; one slot
@@ -42,7 +43,6 @@ export type Kind =
 	| "mountskin"
 	| "dye"
 	| "frame"
-	| "chatframe"
 	| "title"
 	| "emote"
 	| "levelup"
@@ -69,7 +69,8 @@ export type Skin = {
 -- S128: arena = "shop" (Arena Tokens shop, Data/Arena.SHOP) or "season" (a season reward, Data/Arena.SEASON_REWARDS).
 -- S129: event = a reward of a wall-clock event (Data/ScheduledEvents key, "bloodmoon"; S130 "tourney"), never sold
 -- S132: bossWin = a class outfit for every winner of that class over the boss (deterministic, no roll; CosmeticService)
--- S134k: hunt = "shop" (the Huntmaster's shop for Hunter's Marks, Data/HuntShop)
+-- S134k: hunt = "shop" (the Huntmaster's shop for Hunter's Marks, Data/HuntShop); Hunter A P5: hunt = "trophy" (the
+-- same shop for Trophies, the Bounty Hunter's bound weekly currency)
 export type Obtain = {
 	boss: string?,
 	quest: string?,
@@ -78,7 +79,8 @@ export type Obtain = {
 	arena: ("shop" | "season")?,
 	event: string?,
 	bossWin: string?,
-	hunt: "shop"?, -- S134k: the Huntmaster's shop (Hunter's Marks, Data/HuntShop)
+	-- S134k: the Huntmaster's shop: "shop" for Hunter's Marks, "trophy" (Hunter A P5) for Trophies (Data/HuntShop)
+	hunt: ("shop" | "trophy")?,
 	achievement: string?, -- S151: the reward of this achievement (Data/Achievements reward.cosmetic)
 	-- S152: a reward of this season pass (Data/Seasons rewards; free or premium track), never sold, never in the offer
 	-- of the week, kept for good after the season
@@ -91,8 +93,6 @@ export type Obtain = {
 -- frame: the stroke (a gradient from stroke to stroke2) `thickness` px at an 84 px portrait, an ornament glyph in the
 -- four corners and a soft second stroke (glow).
 export type Frame = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
--- chatframe: the glyphs around the name in the chat window, their colour, the speech bubble's background and text.
-export type ChatFrame = { left: string, right: string, color: string, bubble: string, bubbleText: string }
 export type LevelUpStyle = "pillar" | "rings" | "runes" | "embers" | "frost"
 export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
 -- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour).
@@ -120,7 +120,6 @@ export type Def = {
 	wiki: boolean?, -- S105: false = left out of the wiki until published (tools/WikiData/Visibility)
 	-- S123 (DESIGN-17 §4): one field per new kind
 	frame: Frame?,
-	chat: ChatFrame?,
 	title: string?, -- id in Data/Titles
 	emote: string?, -- id in Data/Emotes
 	levelup: LevelUp?,
@@ -497,12 +496,42 @@ add("mountskin_gladiator", "mountskin", 0, "⚔", "#5A3E24", {
 		parts = { "peytral", "chamfron" },
 	},
 })
-add("frame_arena_season", "frame", 0, "☘", "#C9D1D9", {
+-- 2026-12-15 arena_ranking_wdr (audit P2/P5): the S128 season frame and aura are the first season set (Data/Arena
+-- SEASON_LOOKS "sand"), with the arena's crossed swords instead of the clover
+add("frame_arena_season", "frame", 0, "⚔", "#C9D1D9", {
 	color2 = "#8A9098",
 	obtain = { arena = "season" },
-	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "☘", glow = true },
+	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "⚔", glow = true },
 })
-add("aura_arena_season", "aura", 0, "☘", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+add("aura_arena_season", "aura", 0, "⚔", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): the other season sets, one a month in turn (Data/Arena
+-- SEASON_LOOKS), each a frame and an aura with the set's sign; Diamond's own ice aura and the Grandmaster's weapon
+-- look. Never sold (obtain.arena = "season"), looks only.
+for _, set in
+	{
+		{ id = "frost", sign = "❄", frame = { "#BFE4FF", "#5A86B0" }, aura = { "#A8DCFF", "#F2FAFF" } },
+		{ id = "ember", sign = "🔥", frame = { "#E08A3A", "#6A3418" }, aura = { "#FF7A5A", "#FFE08A" } },
+		{ id = "storm", sign = "⚡", frame = { "#9A8CFF", "#3A3478" }, aura = { "#8C7CFF", "#E6ECFF" } },
+		{ id = "moon", sign = "🌙", frame = { "#D6DAF0", "#4A5488" }, aura = { "#B0B4F0", "#5A68B8" } },
+		{ id = "crown", sign = "👑", frame = { "#F2C94E", "#7A5A18" }, aura = { "#D9A0FF", "#FFF0B0" } },
+	} :: { any }
+do
+	add(`frame_arena_{set.id}`, "frame", 0, set.sign, set.frame[1], {
+		color2 = set.frame[2],
+		obtain = { arena = "season" },
+		frame = { stroke = set.frame[1], stroke2 = set.frame[2], thickness = 5, ornament = set.sign, glow = true },
+	})
+	add(
+		`aura_arena_{set.id}`,
+		"aura",
+		0,
+		set.sign,
+		set.aura[1],
+		{ color2 = set.aura[2], obtain = { arena = "season" } }
+	)
+end
+add("aura_arena_diamond", "aura", 0, "◆", "#3AE0E0", { color2 = "#D8FBFF", obtain = { arena = "season" } })
+add("weapon_arena_grandmaster", "weapon", 0, "👑", "#B04AE0", { color2 = "#F4D8FF", obtain = { arena = "season" } })
 
 -- S129 (DESIGN-17 §7): the frame of the top 10 of a Blood Moon region, never sold (obtain.event); on the wiki with the
 -- Blood Moon article (S131).
@@ -533,6 +562,35 @@ add("frame_trophy", "frame", 0, "↗", "#6B5A2E", {
 })
 add("title_huntlord", "title", 0, "✏", "#7FA04A", { obtain = { quest = "contract_99" }, title = "huntlord" })
 
+-- Hunter A P5 (lowca/A/PROJEKT.md §6): the Trophy cosmetics of the Huntmaster's shop (Trophies, obtain.hunt =
+-- "trophy"; Data/HuntShop currency "trophy"): untradeable dyes, a level-up effect and a frame. Never sold for shards or Robux
+-- (price 0, tests/paywall.spec, tests/huntshop.spec). Procedural like the arena's (no pictures yet).
+add("dye_huntgreen", "dye", 0, "◐", "#3F5A34", {
+	color2 = "#C9A45C",
+	obtain = { hunt = "trophy" },
+	dye = { main = "#3F5A34", second = "#C9A45C" },
+})
+add("dye_trophybronze", "dye", 0, "◐", "#8A6A3A", {
+	color2 = "#E8D8A0",
+	obtain = { hunt = "trophy" },
+	dye = { main = "#8A6A3A", second = "#E8D8A0" },
+})
+add("dye_falconblue", "dye", 0, "◐", "#5C6E86", {
+	color2 = "#E8E0CC",
+	obtain = { hunt = "trophy" },
+	dye = { main = "#5C6E86", second = "#E8E0CC" },
+})
+add("levelup_quarry", "levelup", 0, "↗", "#E8C25A", {
+	color2 = "#8FD18B",
+	obtain = { hunt = "trophy" },
+	levelup = { style = "pillar", color = "#E8C25A", color2 = "#8FD18B" },
+})
+add("frame_bountyseal", "frame", 0, "❖", "#8A6A3A", {
+	color2 = "#FFC94D",
+	obtain = { hunt = "trophy" },
+	frame = { stroke = "#8A6A3A", stroke2 = "#FFC94D", thickness = 5, ornament = "❖", glow = true },
+})
+
 -- S151 (docs/DESIGN.md §20b): achievement rewards, never sold (price 0, obtain.achievement = the achievement id, never in
 -- the offer of the week). Looks from the existing fields only; off the wiki until S151b.
 add("frame_elitehunter", "frame", 0, "✽", "#5A3A2A", {
@@ -550,6 +608,25 @@ add("levelup_gatherer", "levelup", 0, "☘", "#8FD18B", {
 add("aura_ancestorfrost", "aura", 0, "❄", "#7FE8D2", {
 	color2 = "#2F6F86",
 	obtain = { achievement = "worldBoss3" },
+	wiki = false,
+})
+-- owner 2026-12-15: the series of days' milestones 14 and 30 (Data/Achievements streak14 / streak30)
+add("frame_streak", "frame", 0, "★", "#6B4A2B", {
+	color2 = "#E8C25A",
+	obtain = { achievement = "streak14" },
+	wiki = false,
+	frame = { stroke = "#6B4A2B", stroke2 = "#E8C25A", thickness = 4, ornament = "★", glow = true },
+})
+add("levelup_streak", "levelup", 0, "★", "#FFC860", {
+	color2 = "#FF8A3A",
+	obtain = { achievement = "streak30" },
+	wiki = false,
+	levelup = { style = "embers", color = "#FFC860", color2 = "#FF8A3A" },
+})
+-- alchemia: kociol (2026-12-15): "Cauldron Vapours", every recipe of the Book of Alchemy found (achievement cauldron3)
+add("aura_cauldron", "aura", 0, "⚗", "#5AE0A8", {
+	color2 = "#9A6BFF",
+	obtain = { achievement = "cauldron3" },
 	wiki = false,
 })
 
@@ -654,6 +731,9 @@ add("aura_s1_winterheart", "aura", 0, "❄", "#CFE8FF", {
 -- S155 (docs/DESIGN.md §20 "Samouczek"): the title of the tutorial reward at level 5 (Data/Tutorial.REWARD), never sold
 -- (price 0, obtain.tutorial, never in the offer of the week); on the wiki with the next bulk data refresh.
 add("title_firststeps", "title", 0, "✏", "#C9B48A", { obtain = { tutorial = true }, title = "firststeps" })
+-- start-R02 (audit "pierwsza godzina" P5): the level 7 gift (Data/Tutorial.GIFTS cosmetic), a trail in the colours of
+-- Mira's scouts (the existing trail look, no new model), never sold (price 0, obtain.tutorial).
+add("trail_scout", "trail", 0, "≈", "#7FA36A", { color2 = "#D9C79A", obtain = { tutorial = true } })
 
 -- S132 (DESIGN-17 §9a): class outfits. Each replaces the default outfit of its class (Data/ClassLooks): per class
 -- three for Dragon Shards, one for the end of the story's chapter II and one for defeating Azgor with that class. All

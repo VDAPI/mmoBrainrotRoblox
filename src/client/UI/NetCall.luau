@@ -18,11 +18,12 @@ function NetCall.fail(err: string?, args: { [string]: any }?)
 	Toast.push(Text.now(err or "error.internal", args), "error")
 end
 
--- Calls `name`; on a refusal reports it. Returns whether the server accepted.
+-- Calls `name`; on a refusal reports it (a table after the key fills the text's {placeholders}, audit 2026-12-15).
+-- Returns whether the server accepted.
 function NetCall.invoke(name: string, ...: any): boolean
-	local ok, err = Net.Invoke(name, ...)
+	local ok, err, args = Net.Invoke(name, ...)
 	if not ok then
-		NetCall.fail(err)
+		NetCall.fail(err, if type(args) == "table" then args else nil)
 	end
 	return ok
 end

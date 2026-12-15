@@ -14,6 +14,8 @@
 -- marker divided by the zoom); party members, own marks, the quest target and the world event sit on the same dark
 -- ringed plates as the Canvas symbols, and their filter chips (Logic/MapMarkers "party", "mark", "objective",
 -- "event") hide them. The hint is bigger (body text).
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on the
+-- shown map: a wanted player's skull with "name · ◉ reward" under it, a foe remembered from the death card ❖ and name.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -48,6 +50,9 @@ local PARTY = 4
 local MARKS = 8
 local MARKER_PLATE = 30 -- party, own marks, quest target, world event
 local MARKER_ART = 18
+local PVP_MARKS = 4 -- P3 / P7: wanted players and remembered foes
+local PVP_WANTED = Theme.tint(UiPalette.zone.red)
+local PVP_FOE = Theme.tint(UiPalette.zone.yellow)
 
 -- UIScales of every marker of the open window (1 / zoom keeps them one size on screen).
 type Scales = { UIScale }
@@ -193,6 +198,12 @@ function Overlay.new(scope: Scope): Api
 	eventTime.Visible = false
 	counter(scales, eventTime)
 	local eventClock = 0
+	-- owner 2026-12-15: the fishing shoal (ShoalService) over its spot, under the events filter
+	local shoalMarker = plated(scales, frame, "≈", Theme.tint(UiPalette.map.fishing), Theme.TextSize.Body, 11)
+	local shoalTime = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
+	shoalTime.Size = UDim2.fromOffset(70, 18)
+	shoalTime.Visible = false
+	counter(scales, shoalTime)
 	-- S149b: the world boss over its barrow
 	local bossColor = Theme.tint(UiPalette.map.worldBoss)
 	local bossMarker = label(frame, "👑", bossColor, Theme.TextSize.Large, 12)
@@ -267,6 +278,17 @@ function Overlay.new(scope: Scope): Api
 			UiArt.mapIcon("party"),
 			{ size = MARKER_ART }
 		)
+	end
+	-- P3 / P7: wanted players and remembered foes (labels, not buttons) with their caption
+	type PvpMarker = { frame: Frame, glyph: TextLabel, stroke: UIStroke, caption: TextLabel }
+	local pvpMarkers: { PvpMarker } = {}
+	for i = 1, PVP_MARKS do
+		local f, g, stroke = plated(scales, frame, "☠", PVP_WANTED, Theme.TextSize.Body, 11)
+		local caption = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
+		caption.Size = UDim2.fromOffset(200, 18)
+		caption.Visible = false
+		counter(scales, caption)
+		pvpMarkers[i] = { frame = f, glyph = g, stroke = stroke, caption = caption }
 	end
 	local markButtons: { TextButton } = {}
 	for i = 1, MARKS do
@@ -471,6 +493,16 @@ function Overlay.new(scope: Scope): Api
 					eventTime.Text = Time.format((if event.phase == "warn" then event.startsAt else event.endsAt) - t)
 				end
 			end
+			local shoal = State.Get({ "shoal" })
+			local shoalOn = not hidden.event and type(shoal) == "table" and shoal.map == cached.mapId
+			shoalMarker.Visible = shoalOn
+			shoalTime.Visible = shoalOn
+			if shoalOn and type(shoal) == "table" then
+				local p = Canvas.toPixel(cached, shoal.x, shoal.z)
+				shoalMarker.Position = UDim2.fromOffset(p.X, p.Y)
+				shoalTime.Position = UDim2.fromOffset(p.X, p.Y + 26 / z)
+				shoalTime.Text = Time.format(shoal.endsAt - Workspace:GetServerTimeNow())
+			end
 			-- S149b: the world boss's live state over its barrow
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())
 			local bossHere = boss.map == cached.mapId
@@ -565,6 +597,34 @@ function Overlay.new(scope: Scope): Api
 				if i > shown then
 					partyIds[i] = nil
 				end
+			end
+			-- P3 / P7: wanted players and remembered foes on the shown map
+			local pvpMarks = State.Get({ "pvpMarks" })
+			local usedPvp = 0
+			if type(pvpMarks) == "table" and map then
+				for _, mark in pvpMarks do
+					if mark.map == map.id and usedPvp < PVP_MARKS then
+						usedPvp += 1
+						local m = pvpMarkers[usedPvp]
+						local wanted = mark.kind == "wanted"
+						local color = if wanted then PVP_WANTED else PVP_FOE
+						local p = Canvas.toPixel(cached, mark.x - map.offset.x, mark.z - map.offset.z)
+						m.frame.Position = UDim2.fromOffset(p.X, p.Y)
+						m.glyph.Text = if wanted then "☠" else "❖"
+						m.glyph.TextColor3 = color
+						m.stroke.Color = color
+						m.caption.Position = UDim2.fromOffset(p.X, p.Y + 26 / z)
+						m.caption.Text = if wanted and (mark.reward or 0) > 0
+							then Text.now("bounty.map.wanted", { name = mark.name, gold = mark.reward })
+							else mark.name
+						m.frame.Visible = true
+						m.caption.Visible = true
+					end
+				end
+			end
+			for i = usedPvp + 1, PVP_MARKS do
+				pvpMarkers[i].frame.Visible = false
+				pvpMarkers[i].caption.Visible = false
 			end
 			if selection and selection.kind == "mark" then
 				for _, button in markButtons do

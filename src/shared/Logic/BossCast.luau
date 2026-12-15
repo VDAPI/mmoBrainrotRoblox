@@ -6,9 +6,8 @@
 --   nameKeys(bossId, attackId, patternId)  candidate Localization keys of the ability's name, best first (the client
 --                                         takes the first that exists): the boss attack, the hazard pattern, the
 --                                         Elite II ability
---   banner(info)                          the banner's key for a big attack (nil = no banner): a lethal blow, a big
---                                         blow to dodge, a big hazard pattern; the party mechanics (split, mark,
---                                         channel) have their own announcements (BossAnnounce)
+--   banner(info)                          the banner's key (nil = no banner): what to do, by Logic/TelegraphCue; the
+--                                         party mechanics (split, mark, channel) have their own announcements
 --   allowBanner(last, now)                one banner per Config.BossCast.bannerGap s (several areas of one attack)
 --   barSeconds(windup)                    how long the cast bar fills (at least MIN_BAR, the shortest fair warning)
 --   vivid(hex)                            the rim's colour: saturated and bright, a deep red / blue lifted towards
@@ -20,6 +19,7 @@
 
 local Config = require("../Config")
 local Contrast = require("./Contrast")
+local TelegraphCue = require("./TelegraphCue")
 
 local BossCast = {}
 
@@ -36,12 +36,8 @@ export type Style = {
 	underScale: number,
 }
 
-export type Info = {
-	mechanic: string?, -- "avoid" | "split" | "mark" | "channel" | nil
-	lethal: boolean?, -- S134e: a lethal blow (Elite II Crushing Blow)
-	big: boolean?, -- a big hazard pattern (Data/HazardPatterns `big`)
-	regular: boolean?, -- a monster's regular shot: never a banner
-}
+-- Audit lochy R01: the cast's command (Logic/TelegraphCue.Info: mechanic, lethal, shape, tank, still, hazard kinds).
+export type Info = TelegraphCue.Info
 
 function BossCast.nameKeys(bossId: string?, attackId: string?, patternId: string?): { string }
 	local keys: { string } = {}
@@ -59,24 +55,11 @@ function BossCast.nameKeys(bossId: string?, attackId: string?, patternId: string
 	return keys
 end
 
+-- Audit lochy R01 (P5): the banner says what to do (Logic/TelegraphCue): "Into the centre!", "Off the lane!",
+-- "Jump!", "Don't stand still!", a lethal blow, a big blow or bombs to get out of, bolts to dodge; none for the tank's
+-- blows and the party mechanics (they have their own announcements).
 function BossCast.banner(info: Info): string?
-	if info.regular then
-		return nil
-	end
-	if info.lethal then
-		return "boss.cast.lethal"
-	end
-	local m = info.mechanic
-	if m == "split" or m == "mark" or m == "channel" then
-		return nil
-	end
-	if m == "avoid" then
-		return "boss.cast.avoid"
-	end
-	if info.big then
-		return "boss.cast.dodge"
-	end
-	return nil
+	return TelegraphCue.banner(TelegraphCue.of(info), info)
 end
 
 function BossCast.allowBanner(last: number?, now: number): boolean

@@ -48,7 +48,7 @@ local Families = require("../src/shared/Data/Families")
 local Combat = require("../src/shared/Data/Combat")
 local Exp = require("../src/shared/Logic/Exp")
 local FightSim = require("../src/shared/Logic/FightSim")
-local GuildSkills = require("../src/shared/Data/GuildSkills")
+local Guild = require("../src/shared/Logic/Guild")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local ItemScore = require("../src/shared/Logic/ItemScore")
 local ItemTraits = require("../src/shared/Data/ItemTraits")
@@ -451,12 +451,14 @@ Balance.NAMED_TARGETS = {
 	unique_morvane_shroud = { "Mage" },
 	unique_morvane_scepter = { "Cleric" },
 	unique_morvane_bow = { "Hunter" },
+	unique_morvane_warden = { "Warrior", "Cleric" }, -- lochy-R01
 	unique_azgor_heart = { "Warrior", "Hunter", "Mage", "Cleric" },
 	unique_azgor_staff = { "Mage" },
 	unique_azgor_helm = { "Warrior", "Cleric" },
 	unique_vaelgrath_fang = { "Warrior" },
 	unique_vaelgrath_scale = { "Warrior", "Cleric" },
 	unique_vaelgrath_eye = { "Mage" },
+	unique_vaelgrath_bow = { "Hunter" }, -- audit lochy 2026-12-15
 } :: { [string]: { string } }
 
 -- S88 targets of the defence, the class checks, PvP and luck (STATY 5, 7, 8, 14; ROZWOJ 1 pt 31, 6.1, 6.3).
@@ -468,7 +470,17 @@ Balance.DEFENCE_TARGETS = {
 	dodgeTime = 1.10, -- B5: fight time against an agile kind / GENERIC
 }
 Balance.GUARD_EHP_MAX = 0.12 -- E1: both traits of the Guardian's set, EHP with / without both - 1
-Balance.PVP_TARGETS = { ratio = 0.90, tickShare = 0.02, tick = { 0.59, 0.61 }, half = 0.55, stun = 0.02 }
+Balance.PVP_TARGETS = {
+	ratio = 0.90,
+	tickShare = 0.02,
+	tick = { 0.59, 0.61 },
+	half = 0.55,
+	stun = 0.02,
+	-- 2026-12-15 pvp_balans (audit pvp_strefy P5): time to kill (s) of every same-level pair (Combat.pvp level
+	-- multiplier and hit knee) at ttkLevels; the owner's aim is 6-15 s, the band allows the edges
+	ttk = { 5, 18 },
+	ttkLevels = { 20, 45, 70, 100 },
+}
 Balance.FORTUNE_UNIQUES = { 1.20, 1.35 } -- G2: Uniques per hour with / without a full Priest of Fortune, profile K1
 
 -- D3 (answer 23): family and class lines at level 100, ItemRoll.bonusRange: the Common range and the Mythic top.
@@ -2582,9 +2594,10 @@ export type BossOpts = {
 -- S134: seconds of reaction the model takes off a channel before the party starts breaking it
 Balance.CHANNEL_REACTION = 0.5
 
--- S134: the party mechanics of one fight (Balance.bossFight). `split`: one blow on a member standing in the area /
--- its max HP (x Combat.randomMax), by class, the biggest over the boss's split attacks; `channel`: seconds the party
--- needs to break the boss's channel (the slowest one) and whether it does in time (seconds - CHANNEL_REACTION).
+-- S134: the party mechanics of one fight (Balance.bossFight). `split` (2026-12-15, Data/Bosses.SPLIT): the share of its
+-- own max HP a member takes from the golden circle with `splitInside` together (0 = nobody inside), by class;
+-- `channel`: seconds the party needs to break the boss's channel (the slowest one) and whether it does in time
+-- (seconds - CHANNEL_REACTION).
 export type BossMechanicsReport = {
 	split: { [string]: number },
 	hasSplit: boolean,
@@ -2634,10 +2647,10 @@ export type BossFight = {
 -- S92: the helpers of a boss summon as the server spawns them: Boss.spawnSummons -> DungeonService spawnMonster ->
 -- MonsterService.SpawnAt(id, "normal", level, at, nil) has no GroupSize attribute, so Monster.new gives them
 -- groupDamageMul(nil) = 1 (no S32 group damage reduction, unlike FightSim.group of `count` members).
-function Balance.summonHelpers(helperDef: any, level: number, count: number): { any }
+function Balance.summonHelpers(helperDef: any, level: number, count: number, variant: any?): { any }
 	local members = {}
 	for _ = 1, count do
-		table.insert(members, FightSim.group(helperDef, level, 1)[1])
+		table.insert(members, FightSim.group(helperDef, level, 1, variant)[1]) -- lochy-R01: Summon.variant
 	end
 	return members
 end
@@ -2649,7 +2662,7 @@ end
 -- enrageDamage on everything), shield waves (the summon's count of helpers killed by the team while they hit the
 -- tank), Vaelgrath's flight in phase 2 and the scripted hazards.
 -- S134 (bosses 2.0, Logic/BossMechanics): `avoid` blows land x avoidHit (default 0, dodged); `split`: the party
--- stands together (splitInside, default n) and shares the blow (always lands); `mark`: only the marked member (1 / n
+-- stands together (splitInside, default n) and each takes Data/Bosses.SPLIT of its max HP (always lands); `mark`: only the marked member (1 / n
 -- each) takes damage x self (the others step away); `channel`: broken when breakPct x HP / dps <= seconds -
 -- CHANNEL_REACTION (the boss only stands), otherwise it hits everyone. biggestHit counts only the attacks that cannot
 -- be dodged and are no split / channel (mechanics reports those).
@@ -2713,7 +2726,9 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 	}
 	for _, attack in def.attacks do
 		if attack.mechanic == "channel" and attack.channel then
-			local need = BossMechanics.breakSeconds(attack.channel.breakPct, m.maxHp, dps)
+			-- 2026-12-15: the break counts from the HP without the party rows (BossScaling.channelShare)
+			local channelHp = m.maxHp * BossScaling.channelShare(def, n)
+			local need = BossMechanics.breakSeconds(attack.channel.breakPct, channelHp, dps)
 			local limit = attack.channel.seconds - Balance.CHANNEL_REACTION
 			mech.hasChannel = true
 			mech.channelSeconds = math.max(mech.channelSeconds, need)
@@ -2733,12 +2748,12 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 		local shieldSeconds = 0
 		for _, summon in def.summons do
 			if summon.phase == phase and summon.shield then
-				local count = summon.count -- S134: no helpers per player
+				local count = BossScaling.summonCount(summon, n) -- S134: fixed; lochy-R01: Summon.byParty
 				local waves = 1 + (if summon.every then math.floor(fighting / summon.every) else 0)
 				local helperDef = Monsters.get(summon.monster) :: any
 				-- S92: still with the S32 group reduction (the server has none, Balance.summonHelpers): without it the
 				-- frozen 1-20 fixture moves (Grimrok bez wsparcia +18 %); DECYZJE S92, for S93 / the owner
-				local members = FightSim.group(helperDef, summon.level, count)
+				local members = FightSim.group(helperDef, summon.level, count, summon.variant)
 				local lost, attacks = 0, 0
 				for k, member in members do
 					local teamDps = 0
@@ -2825,9 +2840,10 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 					-- S134: the multiplier of one hit and the share of casts that land on this member
 					local mul = attack.damage
 					local lands = if dodge then avoidHit else specialHit
+					-- 2026-12-15: the golden circle rule (Data/Bosses.SPLIT): a share of the member's own max HP
+					local splitPct = 0
 					if mechanic == "split" then
-						local missAll = if attack.split then attack.split.missAll else 0
-						mul = BossMechanics.splitShare(attack.damage, splitInside, missAll)
+						splitPct = BossMechanics.splitPct(splitInside, Bosses.SPLIT)
 						share = if splitInside <= 0 or i <= splitInside then 1 else 0
 						lands = 1
 					elseif mechanic == "mark" then
@@ -2848,10 +2864,12 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 					else -- all
 						share = 1
 					end
-					local hit = Balance.hit(m, p, mul, kind, false)
+					local hit = if mechanic == "split"
+						then splitPct * p.values.maxHp / dmgMul -- no enrage, no defence (CombatService)
+						else Balance.hit(m, p, mul, kind, false)
 					local top = hit * Combat.randomMax / p.values.maxHp
 					if mechanic == "split" then
-						mech.split[p.classId] = math.max(mech.split[p.classId] or 0, top)
+						mech.split[p.classId] = math.max(mech.split[p.classId] or 0, splitPct)
 						mech.hasSplit = true
 					elseif mechanic == "channel" then
 						mech.channelHit[p.classId] = math.max(mech.channelHit[p.classId] or 0, top)
@@ -5213,9 +5231,9 @@ function Balance.shieldWaves(bossId: string, team: { Player }, opts: BossOpts?):
 	local out: { WaveLoss } = {}
 	for _, summon in def.summons do
 		if summon.shield then
-			local count = summon.count -- S134: no helpers per player
+			local count = BossScaling.summonCount(summon, n) -- S134: fixed; lochy-R01: Summon.byParty
 			local helperDef = Monsters.get(summon.monster) :: any
-			local members = Balance.summonHelpers(helperDef, summon.level, count)
+			local members = Balance.summonHelpers(helperDef, summon.level, count, summon.variant)
 			local lost: { number } = table.create(n, 0)
 			local seconds = 0
 			for k, member in members do
@@ -5580,8 +5598,10 @@ Balance.S92_REPORT = {} :: { [string]: string }
 -- S134: T-SK6 Morvane poza zasięgiem: the big blows to dodge and the mechanics no longer hit the tank and take the
 -- boss's time; the curse field on the tank is held by Morvane bez wsparcia (biggest hit <= 1.0: 11.5 -> 12.3 gives
 -- 1.00) and the basic attack by the S32 tank row (<= 3.5 HP / min, 3.38), so the Healer's heal stays ~3.5 x the need
+-- lochy-R01 (Morvane P1): the curse field is a trap to dodge (about half the blow, 8 s of cursed ground), so the tank
+-- takes only the basic attack, held by the S32 tank row (<= 3.5 HP / min, 3.38): the Healer's heal is ~7.3 x the need
 Balance.S92_REPORT["R.duskwood.morvane.tsk6"] =
-	"poza zasięgiem dźwigni S134: ok. 3,5 > 2,7 (wielkie ciosy do unikania nie trafiają tanka; Pole Klątwy trzyma noSupport.hit ≤ 1,0, atak podstawowy wiersz tanka S32 ≤ 3,5); dla właściciela"
+	"poza zasięgiem dźwigni (lochy-R01): ok. 7,3 > 2,7 (Pole Klątwy to pułapka do omijania, tank dostaje tylko atak podstawowy, który trzyma wiersz tanka S32 ≤ 3,5); dla właściciela"
 do
 	local R = Balance.S92_REPORT
 	-- S92: Elita / Elita II ścieżek wsparcia i tanka poza zasięgiem dźwigni S92: każda ścieżka wygrywa Elitę II solo
@@ -5846,7 +5866,8 @@ function Balance.targetsS93(): { TargetRow }
 		add("azgor.hpMul", "azgor", "Azgor ma hpMul", if def.hpMul ~= nil then 1 else 0, 1, nil)
 		-- enrage never in the fight (C2)
 		for n = 3, 5 do
-			local fight = Balance.bossFight("azgor", Balance.team(n, L))
+			-- 2026-12-15 (dungeon audit, Data/Bosses.FEW): the parties with skills (Balance.bossNoSupport)
+			local fight = Balance.bossNoSupport("azgor", n, L).fight
 			add(
 				`azgor.enrage{n}`,
 				"azgor",
@@ -6355,11 +6376,12 @@ function Balance.targetsS94(): { TargetRow }
 			local want = math.max(flight, ph.shieldSeconds)
 			local label = `Vaelgrath, {n} graczy: nietykalność fazy 2 / max(lot, fala)`
 			add(`vaelgrath.flight{n}`, "vaelgrath", label, window / math.max(1e-9, want), 1 - 1e-9, 1 + 1e-9, nil, L)
+			-- 2026-12-15 (dungeon audit, Data/Bosses.FEW): the enrage of the parties with skills (Balance.bossNoSupport)
 			add(
 				`vaelgrath.enrage{n}`,
 				"vaelgrath",
 				`Vaelgrath, {n} graczy: wściekłość`,
-				if fight.enraged then 1 else 0,
+				if Balance.bossNoSupport("vaelgrath", n, L).fight.enraged then 1 else 0,
 				nil,
 				0,
 				nil,
@@ -6745,14 +6767,22 @@ end
 -- overpowered gear (the Fury Warrior with a Mythic set +9).
 Balance.S134 = {
 	bosses = { "grimrok", "morvane", "azgor", "vaelgrath" },
-	five = { 3, 4.5 }, -- minutes of 5 players at the boss level - 1
-	three = { 5, 7.5 }, -- minutes of 3 players, and at most threeEnrage x enrageAfter
-	threeEnrage = 0.8,
+	-- 2026-12-15 (dungeon audit, one goal for every dungeon boss; replaces the S134 5 / 3 players bands): minutes of the
+	-- parties with skills (Balance.bossNoSupport) at the boss level - 1; solo runs past the fury wall
+	skills = {
+		[2] = { 6, 8 },
+		[3] = { 4, 5 },
+	} :: { [number]: { number } },
+	skillsFirst = { [3] = { 3, 4.2 } } :: { [number]: { number } }, -- Grimrok, the first boss (~3-4 min)
+	first = "grimrok",
 	avoid = { 0.60, 0.90 }, -- the biggest big blow / HP of a Mage at the boss level (convention gear)
 	avoidTank = 0.70, -- ... of a Warrior at the boss level
 	hit = 0.50, -- the biggest blow that cannot be dodged (no split, no channel) / HP of a Mage at the boss level
 	split3 = 0.75, -- a split blow on 3 players standing together / HP of the Mage
-	splitSolo = 1.0, -- ... on a lone player (kills)
+	-- 2026-12-15 (the golden circle rule, Data/Bosses.SPLIT): a lone player standing in the circle survives it (below
+	-- split3), the empty circle kills (at least splitEmpty); the overpowered solo below splitSolo
+	splitSolo = 1.0,
+	splitEmpty = 1.0,
 	wave = 1.10, -- HP per member per shield wave, 3 players (the S32 group limit, S92-S94)
 	op = { rarity = Rarities.MYTHIC, up = 9 }, -- the overpowered solo: the Fury Warrior (S91.noSupportTeam[1]) with this gear
 	opGap = 10, -- Grimrok and Morvane: the same also at the boss level + opGap (Combat.levelGap*)
@@ -6761,13 +6791,8 @@ Balance.S134 = {
 
 -- S134: rows of targetsS134 out of reach of the S134 levers (printed with the reason; docs/DECYZJE.md S134).
 -- S146: the S143 entry (the Warrior's solo on Vaelgrath with the two-handed pool) is in band again (5.05 s >= 4.5 s)
-Balance.S134_REPORT = {
-	-- owner 2026-12-09 (a boss must be hard solo, Data/Bosses.FEW x1.5 damage solo): the overpowered solo no longer
-	-- survives the shared blow standing in the circle; alone it steps out and takes missAll (Grimrok 0.25 = ~0.3 HP)
-	["S134.grimrok.op.split"] = "2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll)",
-	["S134.azgor.op.split"] = "2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll)",
-	["S134.vaelgrath.op.split"] = "2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll)",
-} :: { [string]: string }
+-- 2026-12-15: the "op.split" rows of 2026-12-09 are in band again (the golden circle rule: ~40 % of the own HP solo too).
+Balance.S134_REPORT = {} :: { [string]: string }
 
 -- S134 (E2): the boss targets in one place (ids "S134.<boss>..."); balance.spec ("Balance: bosses 2.0 (S134)")
 -- asserts every row without `report`.
@@ -6796,19 +6821,33 @@ function Balance.targetsS134(): { TargetRow }
 			local suffix = if nodes then " z węzłami" else ""
 			local seconds: { [number]: number } = {}
 			for n = 2, 5 do
+				-- printed only since 2026-12-15 (the goal is the skills model below)
 				seconds[n] = Balance.bossFight(bossId, Balance.team(n, L, nodes)).seconds
-				local low, high = nil, nil
-				if n == 5 then
-					low, high = S.five[1], S.five[2]
-				elseif n == 3 then
-					low, high = S.three[1], math.min(S.three[2], S.threeEnrage * def.enrageAfter / 60)
-				end
 				local label = `{name}, {n} graczy L{L}{suffix}: min`
-				add(`{bossId}.team{n}{at}`, bossId, label, seconds[n] / 60, low, high, nil, L)
+				add(`{bossId}.team{n}{at}`, bossId, label, seconds[n] / 60, nil, nil, nil, L)
 			end
 			for n = 2, 4 do
 				local label = `{name}{suffix}: czas {n + 1} graczy / {n} graczy`
 				add(`{bossId}.faster{n + 1}{at}`, bossId, label, seconds[n + 1] / seconds[n], nil, 1 - 1e-9, nil, L)
+			end
+		end
+		-- 2026-12-15 (dungeon audit): the parties with skills (Data/Bosses.FEW): 3 players ~4-5 min (the first boss
+		-- ~3-4), 2 players ~6-8, more players always faster, solo past the fury wall
+		do
+			local minutes: { [number]: number } = {}
+			for n = 1, 5 do
+				minutes[n] = Balance.bossNoSupport(bossId, n, L).seconds / 60
+				local band = (if bossId == S.first then S.skillsFirst[n] else nil) or S.skills[n]
+				local low, high = if band then band[1] else nil, if band then band[2] else nil
+				if n == 1 then
+					low = (BossScaling.furyWall(def) or 0) / 60
+				end
+				local label = `{name}, {n} graczy z umiejętnościami L{L}: min`
+				add(`{bossId}.skills{n}`, bossId, label, minutes[n], low, high, nil, L)
+			end
+			for n = 2, 4 do
+				local label = `{name} z umiejętnościami: czas {n + 1} graczy / {n} graczy`
+				add(`{bossId}.skillsFaster{n + 1}`, bossId, label, minutes[n + 1] / minutes[n], nil, 1 - 1e-9, nil, L)
 			end
 		end
 		-- the big blows and the regular hits on a Mage and a Warrior of the boss level
@@ -6851,17 +6890,11 @@ function Balance.targetsS134(): { TargetRow }
 		if three.mechanics.hasSplit then
 			local label = `{name}: wspólny cios, 3 graczy razem / HP Maga`
 			add(`{bossId}.split3`, bossId, label, three.mechanics.split.Mage or 0, nil, S.split3, "Mage", L)
-			local soloLabel = `{name}: wspólny cios w pojedynkę / HP`
-			add(
-				`{bossId}.split.solo`,
-				bossId,
-				soloLabel,
-				soloMech.split[soloClass] or 0,
-				S.splitSolo,
-				nil,
-				soloClass,
-				L
-			)
+			local soloLabel = `{name}: wspólny cios w pojedynkę w kręgu / HP`
+			add(`{bossId}.split.solo`, bossId, soloLabel, soloMech.split[soloClass] or 0, nil, S.split3, soloClass, L)
+			local empty = Balance.bossFight(bossId, Balance.team(3, L), { splitInside = 0 }).mechanics.split.Mage or 0
+			local emptyLabel = `{name}: wspólny cios, pusty krąg / HP Maga`
+			add(`{bossId}.split.empty`, bossId, emptyLabel, empty, S.splitEmpty, nil, "Mage", L)
 		end
 		if three.mechanics.hasChannel then
 			local m3 = three.mechanics
@@ -6886,13 +6919,11 @@ function Balance.targetsS134(): { TargetRow }
 			end
 			add(`{bossId}.wave3`, bossId, `{name}, fala tarczy, 3 graczy: HP na członka`, worst, nil, S.wave, nil, L)
 		end
-		-- solo on equal gear loses: the split kills, the channel is not broken, the intake beats the sustain or the
-		-- fight runs into the enrage
+		-- solo on equal gear loses: the channel is not broken, the intake beats the sustain or the fight runs into the
+		-- enrage (2026-12-15: the golden circle no longer kills a lone player standing in it)
 		do
 			local ratio = solo.members[1].ratio
-			local splitKills = (soloMech.split[soloClass] or 0) >= S.splitSolo
-			local loses = splitKills
-				or not soloMech.channelBroken
+			local loses = not soloMech.channelBroken
 				or ratio > Balance.S91.noSupport.sustain
 				or solo.seconds > def.enrageAfter
 			local label = `{name}: solo na równym sprzęcie przegrywa (1 = tak)`
@@ -6973,7 +7004,9 @@ Balance.S149 = {
 	avoidTank = 0.70, -- ... of a Warrior L100
 	hit = 0.50, -- the biggest blow that cannot be dodged / HP of a Mage L100
 	split10 = 0.75, -- the shared blow on 10 in the circle / HP of the Mage, at most
-	split7 = 1.0, -- ... on 7 in the circle, at least (kills)
+	-- 2026-12-15 (the golden circle rule of every boss, Data/Bosses.SPLIT; before: "below 7 in the circle it kills"):
+	-- the empty circle on everyone / HP of the Mage, at least (kills)
+	splitEmpty = 1.0,
 	markOthers = 0.75, -- a brand's blast on the others in its circle / HP of the Mage, at most
 	markSelf = 0.35, -- ... on the branded one, at most
 	tankPerMinute = 3.5, -- the S32 tank model (Balance.boss), the S94 band of Vaelgrath
@@ -6992,11 +7025,8 @@ Balance.S149 = {
 }
 
 -- S149: rows of targetsS149 out of reach of the S149 levers (printed with the reason; docs/DECYZJE.md S149).
-Balance.S149_REPORT = {
-	-- owner 2026-12-11: the shared blow is a physical hit; the Mage (little armour) takes x1.15 of the monster
-	-- counterweight with almost no armour gain (0.768 > 0.75)
-	["S149.hrimvald.split10"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza, wspólny cios 0,768 (> 0,75)",
-} :: { [string]: string }
+-- 2026-12-15: "split10" of 2026-12-11 is in band again (the golden circle rule: ~40 % of the own HP, no defence).
+Balance.S149_REPORT = {} :: { [string]: string }
 
 -- S149: Legendaries + Mythics of one world boss reward for `classId` (S149c: the named item too, f = 1) (Data/WorldBoss.reward.rarity: a Legendary
 -- through Loot.pickItem with classBias, a Mythic always usable, Loot.pickUsable), at item level 100.
@@ -7042,7 +7072,8 @@ function Balance.vaelgrathPerHour(classId: string): (number, number)
 	local S = Balance.S149
 	local d = Balance.bossDrops(classId, "vaelgrath")
 	local perDay = d.legendary + d.mythic
-	local fight = Balance.bossFight("vaelgrath", Balance.team(S.vaelgrathTeam, S.level)).seconds
+	-- 2026-12-15 (Data/Bosses.FEW): the fight of the party with skills, where the dungeon fight length goal lives
+	local fight = Balance.bossNoSupport("vaelgrath", S.vaelgrathTeam, S.level).seconds
 	local hours = Config.Boss.dailyRuns * (S.entrySeconds + fight) / 3600
 	return perDay / hours, perDay
 end
@@ -7089,17 +7120,12 @@ function Balance.targetsS149(): { TargetRow }
 			add(`faster{n + 5}{at}`, "time", label, seconds[n + 5] / seconds[n], nil, 1 - 1e-9, nil, L)
 		end
 	end
-	-- 5 players of level 100 never win: the shared blow kills, the channel stays whole or the time runs out
+	-- 5 players of level 100 never win: the channel stays whole or the time runs out (2026-12-15: the golden circle no
+	-- longer kills a small group standing in it)
 	do
 		local five = Balance.bossFight(bossId, Balance.team(5, S.fiveLevel))
 		local mech = five.mechanics
-		local splitKills = false
-		for _, share in mech.split do
-			if share >= S.split7 then
-				splitKills = true
-			end
-		end
-		local loses = splitKills or not mech.channelBroken or five.seconds > def.timeLimit
+		local loses = not mech.channelBroken or five.seconds > def.timeLimit
 		local label = `{name}: 5 graczy L{S.fiveLevel} przegrywa (1 = tak)`
 		add("five.loses", "mechanics", label, if loses then 1 else 0, 1, nil, nil, S.fiveLevel)
 	end
@@ -7114,11 +7140,20 @@ function Balance.targetsS149(): { TargetRow }
 	add("avoid.tank", "blows", tankLabel, f.biggestAvoidable.Warrior or 0, nil, S.avoidTank, "Warrior", 100)
 	local hitLabel = `{name}: największy cios nie do uniknięcia / HP Maga L100`
 	add("hit.mage", "blows", hitLabel, f.biggestHit.Mage or 0, nil, S.hit, "Mage", 100)
-	-- the shared blow on 10 and on 7 in the circle (no report mode: below 7 it kills)
+	-- the shared blow on 10 in the circle and with nobody inside (no report mode: the empty circle kills)
 	local split10 = f.mechanics.split.Mage or 0
-	local split7 = Balance.bossFight(bossId, team, { splitInside = 7 }).mechanics.split.Mage or 0
+	local empty = Balance.bossFight(bossId, team, { splitInside = 0 }).mechanics.split.Mage or 0
 	add("split10", "mechanics", `{name}: wspólny cios, 10 w kręgu / HP Maga`, split10, nil, S.split10, "Mage", 100)
-	add("split7", "mechanics", `{name}: wspólny cios, 7 w kręgu / HP Maga`, split7, S.split7, nil, "Mage", 100)
+	add(
+		"split.empty",
+		"mechanics",
+		`{name}: wspólny cios, pusty krąg / HP Maga`,
+		empty,
+		S.splitEmpty,
+		nil,
+		"Mage",
+		100
+	)
 	-- the channel: 10 players break it in time, 5 do not
 	for _, n in { 10, 5 } do
 		local mech = Balance.bossFight(bossId, Balance.team(n, L)).mechanics
@@ -8630,7 +8665,12 @@ function Balance.sessionNumber(session: string?): number?
 	end
 	-- 2026-12-07: a dated session ("2026-12-07", work after the numbered series) comes after every S<n>
 	local y, m, d = string.match(session or "", "^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
-	return if y then 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number else nil
+	if y then
+		return 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number
+	end
+	-- 2026-12-15: a team round's session ("ALCH-1", docs/ZESPOL.md) comes after every dated one
+	local round = string.match(session or "", "^%u+%-(%d+)$")
+	return if round then 2e8 + tonumber(round) :: number else nil
 end
 
 -- The reasons of `key`: its own entries and those of the longest matching prefix ending in "*" (a newer bulk shift
@@ -8797,6 +8837,9 @@ export type SituationCtx = {
 	-- S88 (F1): the target is a player (Balance.pvpDuel): every trait with its PvP rule (STATY 8, mirrors the PvP
 	-- branches of CombatService); nil = against monsters, every number as before
 	pvp: boolean?,
+	-- 2026-12-15 pvp_balans: in PvP, the share Damage.pvpKnee leaves of this player's hits (its lifesteal and Saving
+	-- Blow heal from the hit after the knee); nil = 1
+	kneeShare: number?,
 }
 
 local bossFights: { [string]: BossFight } = {}
@@ -9298,12 +9341,16 @@ function Balance.traitTerms(p: Player, m: any, situation: string | SituationCtx,
 	local stealMul = if pvp then Combat.pvp.lifesteal else 1 -- mirrors Damage.computeDamage (PvP lifesteal)
 	if lifesteal > 0 then
 		-- in PvP the heal comes from the hit after pvpModifier (Damage.computeDamage, CombatService:savingBlow)
-		local steal = math.min(lifesteal, lsCap) / 100 * hitDps * stealMul * (if pvp then Combat.pvpModifier else 1)
+		local steal = math.min(lifesteal, lsCap)
+			/ 100
+			* hitDps
+			* stealMul
+			* (if pvp then Damage.pvpModifier(ctx.level) else 1)
 		termOf(if saving then "savingBlow" else nil, "lifesteal").sustain += steal
 	end
 	if saving then -- mirrors CombatService:savingBlow
 		local pct = if pvp then Traits.pvpValue(saving.value, pvpBy.traitSavingBlow) else saving.value
-		local dealt = hitDps * (if pvp then Combat.pvpModifier else 1)
+		local dealt = hitDps * (if pvp then Damage.pvpModifier(ctx.level) * (ctx.kneeShare or 1) else 1)
 		termOf("savingBlow", "").sustain += Traits.savingSelfShare(pct, lifesteal) / 100 * dealt
 	end
 
@@ -9860,6 +9907,7 @@ end
 
 export type MountMaterial = { id: string, n: number, kills: number, kind: string? }
 export type MountUpgrade = {
+	tier: number, -- 2026-12-15: the mount tier (Data/Mounts.UPGRADE[tier])
 	to: number, -- mount level after the step
 	level: number, -- character level needed
 	gold: number,
@@ -9867,6 +9915,7 @@ export type MountUpgrade = {
 	share: number, -- gold / income
 	speedMul: number,
 	mountTime: number,
+	cond: number, -- Condition the step needs
 	mats: { MountMaterial },
 }
 
@@ -9885,42 +9934,59 @@ local function bestPartKind(id: string, level: number): (string?, number)
 	return bestKind, best
 end
 
--- Every step of Data/Mounts.UPGRADE against the gold of the level it needs (the same income as G9 of S84) and the kills
--- its parts take from the best kind of that band.
+-- Every step of Data/Mounts.UPGRADE (every tier, 2026-12-15) against the gold of the level it needs (the same income as
+-- G9 of S84) and the kills its parts take from the best kind of that band.
 function Balance.mountUpgrades(): { MountUpgrade }
 	local out: { MountUpgrade } = {}
-	for to = 2, Config.Mount.maxLevel do
-		local step = MountData.UPGRADE[to]
-		local income = 0
-		for _, c in Balance.CLASSES do
-			income += Balance.levelIncome(c, step.level)
-		end
-		income = math.max(1e-9, income / #Balance.CLASSES)
-		local mats: { MountMaterial } = {}
-		for _, m in step.materials do
-			local kind, per = bestPartKind(m.id, step.level)
-			table.insert(mats, {
-				id = m.id,
-				n = m.n,
-				kind = kind,
-				kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+	for tier, steps in MountData.UPGRADE do
+		for to = 2, Config.Mount.maxLevel do
+			local step = steps[to]
+			local income = 0
+			for _, c in Balance.CLASSES do
+				income += Balance.levelIncome(c, step.level)
+			end
+			income = math.max(1e-9, income / #Balance.CLASSES)
+			local mats: { MountMaterial } = {}
+			for _, m in step.materials do
+				local kind, per = bestPartKind(m.id, step.level)
+				table.insert(mats, {
+					id = m.id,
+					n = m.n,
+					kind = kind,
+					kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+				})
+			end
+			table.insert(out, {
+				tier = tier,
+				to = to,
+				level = step.level,
+				gold = step.gold,
+				income = income,
+				share = step.gold / income,
+				speedMul = MountLogic.tierMul(tier, to),
+				mountTime = MountLogic.mountTime(to),
+				cond = MountData.CONDITION.toLevel[to] or 0,
+				mats = mats,
 			})
 		end
-		table.insert(out, {
-			to = to,
-			level = step.level,
-			gold = step.gold,
-			income = income,
-			share = step.gold / income,
-			speedMul = MountLogic.speedMul(to),
-			mountTime = MountLogic.mountTime(to),
-			mats = mats,
-		})
 	end
+	table.sort(out, function(a, b)
+		if a.tier ~= b.tier then
+			return a.tier < b.tier
+		end
+		return a.to < b.to
+	end)
 	return out
 end
 
-export type MountDrop = { boss: string, mount: string?, mountChance: number, kills: number, days: number }
+export type MountDrop = {
+	boss: string,
+	mount: string?,
+	mountChance: number,
+	kills: number,
+	days: number,
+	pity: number, -- 2026-12-15: the kill that gives it for sure (Logic/Mounts.pityKills)
+}
 
 -- The boss mounts (Data/Mounts.BOSS_DROPS): expected kills and days at the daily limit of kills.
 function Balance.mountDrops(): { MountDrop }
@@ -9935,6 +10001,7 @@ function Balance.mountDrops(): { MountDrop }
 				mountChance = drop.mountChance,
 				kills = kills,
 				days = kills / Config.Boss.dailyRuns,
+				pity = MountLogic.pityKills(drop.mountChance),
 			})
 		end
 	end
@@ -10385,7 +10452,8 @@ function Balance.luckProfile(id: string, level: number): LuckProfile
 		blessing = def.stats.dropBonus or 0
 	end
 	if spec.guild then
-		guild = spec.guild * (GuildSkills.byId.luck :: any).perLevel
+		-- 2026-12-15: levels 6-10 step higher (Logic/Guild.skillEffect)
+		guild = Guild.skillEffect("luck", spec.guild)
 	end
 	if spec.relic then
 		local item = makeItem(tierId("relic", ilvl), ilvl, spec.relic.rarity, spec.relic.up, {})
@@ -11338,33 +11406,57 @@ local function pvpSide(a: Player, b: Player, o: PvpOpts, seconds: number): PvpSi
 			pvp = pvp,
 		}
 	end
+	-- x hits y (tx, ty: their trait terms): hits and ticks per s, regular attacks that land and one skill per
+	-- skillInterval per s (Concussion's procs, Damage.pvpKnee) and the share Damage.pvpKnee leaves of the average hit
+	local function hitsOn(x: Player, y: Player, tx: any, ty: any): (number, number, number, number)
+		local m = asTarget(y)
+		local v = x.values
+		-- block and the crit resistance of the defender on the attacker's hits (FightSim.dps has neither)
+		local bs = S.basicShare[x.classId] or 0.5
+		local hitShare = 1 - Damage.dodgeChance(m.dodge, v.accuracy or 0)
+		local basic = (1 + (v.basicDmg or 0) / 100) * hitShare
+		local skill = (1 / bs - 1) * (1 + (v.skillDmg or 0) / 100)
+		local basicFrac = basic / math.max(1e-9, basic + skill)
+		local _, _, block = Damage.avoidance(0, 0, 0, Traits.blockChance(y.hooks.block or 0, pvp))
+		local c = math.min(v.critChance or 0, 100) / 100
+		local critDmg = v.critDmg or 150
+		local critFix = (1 + c * (Damage.critMultiplier(critDmg, y.values.critResist) - 1))
+			/ (1 + c * (critDmg / 100 - 1))
+		local hitMul = critFix * (1 - basicFrac * block)
+		if pvp then
+			hitMul *= Damage.pvpModifier(x.level) -- 2026-12-15 pvp_balans: x Combat.pvp level multiplier
+			if o.classLines then
+				hitMul *= Damage.classLineMul(
+					x.hooks[Bonuses.classLine("vs_", y.classId)] or 0,
+					y.hooks[Bonuses.classLine("res_", x.classId)] or 0
+				)
+			end
+		end
+		-- the defender's own traits slow, weaken and stun the attacker (its takenMul)
+		local hits = tx.baseDps * (1 + tx.hitAdd) * hitMul * ty.takenMul
+		local ticks = tx.baseDps * tx.dotAdd * ty.takenMul
+		local procHits = math.max(0.1, v.atkSpeed or 1) * hitShare + 1 / S.skillInterval
+		local share = 1
+		if pvp then
+			-- 2026-12-15 pvp_balans (audit P5): the average hit through Damage.pvpKnee (exact while every hit lies on
+			-- one side of the knee); ticks take the level multiplier and the hit's share, as CombatService's dotBase
+			local hit = hits / procHits
+			share = if hit > 0 then Damage.pvpKnee(hit, y.values.maxHp or 1) / hit else 1
+			hits *= share
+			ticks *= Damage.pvpLevelMul(x.level) * share
+		end
+		return hits, ticks, procHits, share
+	end
 	local ta = Balance.traitTerms(a, asTarget(b), ctxOf(a, b))
 	local tb = Balance.traitTerms(b, asTarget(a), ctxOf(b, a))
-	local m = asTarget(b)
-	local v = a.values
-	-- block and the crit resistance of the defender on the attacker's hits (FightSim.dps has neither)
-	local bs = S.basicShare[a.classId] or 0.5
-	local hitShare = 1 - Damage.dodgeChance(m.dodge, v.accuracy or 0)
-	local basic = (1 + (v.basicDmg or 0) / 100) * hitShare
-	local skill = (1 / bs - 1) * (1 + (v.skillDmg or 0) / 100)
-	local basicFrac = basic / math.max(1e-9, basic + skill)
-	local _, _, block = Damage.avoidance(0, 0, 0, Traits.blockChance(b.hooks.block or 0, pvp))
-	local c = math.min(v.critChance or 0, 100) / 100
-	local critDmg = v.critDmg or 150
-	local critFix = (1 + c * (Damage.critMultiplier(critDmg, b.values.critResist) - 1)) / (1 + c * (critDmg / 100 - 1))
-	local hitMul = critFix * (1 - basicFrac * block)
 	if pvp then
-		hitMul *= Combat.pvpModifier
-		if o.classLines then
-			hitMul *= Damage.classLineMul(
-				a.hooks[Bonuses.classLine("vs_", b.classId)] or 0,
-				b.hooks[Bonuses.classLine("res_", a.classId)] or 0
-			)
-		end
+		-- the defender's lifesteal and Saving Blow heal from its hits after the knee (CombatService)
+		local _, _, _, shareB = hitsOn(b, a, tb, ta)
+		local ctxB = ctxOf(b, a)
+		ctxB.kneeShare = shareB
+		tb = Balance.traitTerms(b, asTarget(a), ctxB)
 	end
-	-- the defender's own traits slow, weaken and stun the attacker (its takenMul)
-	local hits = ta.baseDps * (1 + ta.hitAdd) * hitMul * tb.takenMul
-	local ticks = ta.baseDps * ta.dotAdd * tb.takenMul
+	local hits, ticks, procHits = hitsOn(a, b, ta, tb)
 	local heal = tb.sustain + (b.values.hpRegenCombat or 0)
 	local dps = hits + ticks
 	-- Concussion of the attacker: stuns per s x the stun (mirrors the traitTerms formula; x PvpCcMultiplier)
@@ -11373,7 +11465,6 @@ local function pvpSide(a: Player, b: Player, o: PvpOpts, seconds: number): PvpSi
 	if shock then
 		local onHit = shock.def.onHit :: ItemTraits.OnHit
 		local chance = Traits.chance(shock.value, 0, 1) / 100
-		local procHits = math.max(0.1, v.atkSpeed or 1) * hitShare + 1 / S.skillInterval
 		local per = 1 / ((onHit.gap or 0) + 1 / math.max(1e-9, chance * procHits))
 		stun = per * onHit.duration * (if pvp then Config.PvpCcMultiplier else 1)
 	end
@@ -11391,7 +11482,8 @@ export type PvpDuel = { ab: PvpSide, ba: PvpSide }
 -- F1: a duel of two players of the same level (the S32 convention: basic attacks and skills as SKILL_DPS, no
 -- rotation): time to kill in both directions. Every trait with its PvP rule (traitTerms with ctx.pvp), pvpModifier
 -- once on hits, Combat.pvp.dot once on ticks, block and counter halves, lifesteal half, class lines with
--- classLineCap (`classLines`).
+-- classLineCap (`classLines`); 2026-12-15 pvp_balans: hits and ticks x the level multiplier, the average hit through
+-- Damage.pvpKnee.
 function Balance.pvpDuel(a: Player, b: Player, opts: PvpOpts?): PvpDuel
 	local o: PvpOpts = opts or {}
 	if o.seconds then
@@ -11894,12 +11986,13 @@ function Balance.invasion(team: { Player }, areaId: string, level: number, opts:
 				local top = hit * Combat.randomMax / p.values.maxHp
 				local landed = 0
 				if a.mechanic == "split" then
-					local miss = if a.split then a.split.missAll else 0
-					keepMax(split, p.classId, BossMechanics.splitShare(top, splitInside, miss))
-					keepMax(splitAlone, p.classId, BossMechanics.splitShare(top, 1, miss))
-					keepMax(missAll, p.classId, BossMechanics.splitShare(top, 0, miss))
-					local mul = BossMechanics.splitShare(1, splitInside, miss)
-					landed = if splitInside <= 0 or i <= splitInside then hit * mul * count else 0
+					-- 2026-12-15: the golden circle rule of every boss (Data/Bosses.SPLIT): own max HP, no defence
+					local rule = Bosses.SPLIT
+					keepMax(split, p.classId, BossMechanics.splitPct(splitInside, rule))
+					keepMax(splitAlone, p.classId, BossMechanics.splitPct(1, rule))
+					keepMax(missAll, p.classId, BossMechanics.splitPct(0, rule))
+					local pct = BossMechanics.splitPct(splitInside, rule)
+					landed = if splitInside <= 0 or i <= splitInside then pct * p.values.maxHp * count else 0
 				elseif dodge then
 					keepMax(biggestAvoidable, p.classId, top)
 					-- the threat cone on the tank, the random ones on 1 / n of the party
@@ -12038,9 +12131,10 @@ Balance.S134c = {
 	sustain = 1.0, -- taken / sustain at the commander and on a pull + Elite of the zone (3 players)
 	avoid = { 0.60, 0.85 }, -- the biggest big blow / HP of a Mage of the event level (S134)
 	split3 = 0.60, -- the shared blow on 3 players together / HP of the Mage
-	splitSolo = 1.0, -- ... on a lone player standing in it
-	missAll = 0.50, -- ... with nobody inside, on everyone
-	soloHard = 0.9, -- solo "almost impossible": missAll + the biggest blow that cannot be dodged / HP of the Mage
+	-- 2026-12-15 (the golden circle rule of every boss, Data/Bosses.SPLIT; before: alone in it kills, empty <= 0.5):
+	-- a lone player standing in it survives (at most split3), with nobody inside it kills everyone (at least missAll)
+	missAll = 1.0,
+	soloHard = 0.9, -- solo "almost impossible": the shared blow alone + the biggest blow that cannot be dodged / HP
 	op = { rarity = Rarities.HEROIC, up = 6 }, -- the solo with an edge: this gear ...
 	opGap = 5, -- ... at the event level + opGap
 	-- S134d (owner 2026-10-20: the zone must be worth farming): EXP of the zone's kills per member of 3 / grinding the
@@ -12052,12 +12146,8 @@ Balance.S134c = {
 }
 
 -- S134c: rows of targetsS134c out of reach of the S134c levers (printed with the reason; docs/DECYZJE.md S134c).
-Balance.S134C_REPORT = {
-	-- owner 2026-12-11: the empty-circle "Order" is a physical hit; the Mage (little armour) takes the x1.15
-	-- counterweight with almost no armour gain (0.51-0.52 > 0.5)
-	["S134c.invasion.meadows_goblincamp.missAll.mage"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza (0,506 > 0,5)",
-	["S134c.invasion.frostpeak_tundra.missAll.mage"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza (0,520 > 0,5)",
-} :: { [string]: string }
+-- 2026-12-15: the "missAll.mage" rows of 2026-12-11 hold again (the golden circle rule: the empty circle kills).
+Balance.S134C_REPORT = {} :: { [string]: string }
 
 -- A party of the classes at `level` (convention gear, or `gear`).
 function Balance.classTeam(classes: { string }, level: number, gear: GearOpts?): { Player }
@@ -12161,8 +12251,8 @@ function Balance.targetsS134c(): { TargetRow }
 			areaId,
 			`{tag}: „Rozkaz” w pojedynkę w kręgu / HP Maga`,
 			blows.splitAlone.Mage or 0,
-			S.splitSolo,
 			nil,
+			S.split3,
 			L
 		)
 		add(
@@ -12170,14 +12260,14 @@ function Balance.targetsS134c(): { TargetRow }
 			areaId,
 			`{tag}: „Rozkaz”, pusty krąg / HP Maga`,
 			blows.missAll.Mage or 0,
-			nil,
 			S.missAll,
+			nil,
 			L
 		)
 		-- solo on equal gear: out of time, barely in time (S134d: the zone's commander phase), the commander
 		-- out-damages the sustain, or the shared blow + a hit kill
-		local solo = Balance.invasionOf(S.teams[1], areaId, L, nil, { splitInside = 0 })
-		local combo = (blows.missAll.Mage or 0) + (blows.biggestHit.Mage or 0)
+		local solo = Balance.invasionOf(S.teams[1], areaId, L, nil, { splitInside = 1 })
+		local combo = (blows.splitAlone.Mage or 0) + (blows.biggestHit.Mage or 0)
 		local hard = not solo.inTime
 			or solo.seconds / solo.duration >= S.soloEdge[1]
 			or solo.commanderRatio > S.sustain

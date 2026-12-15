@@ -69,8 +69,10 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 			"invite",
 			"bossReward",
 			"legendary",
+			"unlock",
 			"fightResult",
 			"betterItem",
+			"levelUp",
 			"banner",
 			"toast",
 			"bark",
@@ -99,6 +101,29 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 					.toEqual({ high, NoticeQueue.ORDER[j], true })
 			end
 		end
+	end)
+
+	T.it("start-R02: the level-up card shows in a fight, the unlock card waits the fight out", function()
+		local q = NoticeQueue.new("pc")
+		local level = NoticeQueue.push(q, 0, { class = "levelUp", text = "Poziom 5" }) :: Entry
+		local unlock = NoticeQueue.push(q, 0, { class = "unlock", text = "Nowe! Poczta" }) :: Entry
+		T.expect(level.kind).toBe("banner")
+		T.expect(unlock.kind).toBe("card")
+		NoticeQueue.update(q, 0, { combat = true })
+		T.expect(level.shown).toBe(true)
+		T.expect(unlock.shown).toBe(false)
+		-- a long fight: the level-up card has gone after its seconds, the unlock card still waits
+		NoticeQueue.update(q, NoticeQueue.SECONDS.levelUp + 0.1, { combat = true })
+		NoticeQueue.update(q, 300, { combat = true })
+		T.expect(NoticeQueue.find(q, level.id)).toBeNil()
+		T.expect(NoticeQueue.find(q, unlock.id) ~= nil).toBe(true)
+		-- the fight ends: it shows for its whole time, and combat never takes it off the screen
+		NoticeQueue.update(q, 301)
+		T.expect(unlock.shown).toBe(true)
+		NoticeQueue.update(q, 301 + NoticeQueue.SECONDS.unlock - 1, { combat = true })
+		T.expect(unlock.shown).toBe(true)
+		NoticeQueue.update(q, 301 + NoticeQueue.SECONDS.unlock + 0.1)
+		T.expect(NoticeQueue.find(q, unlock.id)).toBeNil()
 	end)
 
 	T.it("shows at most 2 toasts on PC and 1 message on a phone", function()
@@ -454,9 +479,13 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		T.expect(string.find(loot, "if item ~= carded then", picked, true) ~= nil).toBe(true)
 		-- the card goes to the same item: the best legendary or mythic piece, else the first valuable drop
 		T.expect(
-			string.find(loot, "if reveal then\n\t\topenReveal(reveal)\n\telseif firstPick then", picked, true) ~= nil
-		)
-			.toBe(true)
+			string.find(
+				loot,
+				"if reveal then\n\t\topenReveal(reveal, nil, fromChest)\n\telseif firstPick then",
+				picked,
+				true
+			) ~= nil
+		).toBe(true)
 	end)
 
 	T.it("seams 2026-11-11: the better-item card passes over the item the legendary card names", function()
@@ -465,7 +494,7 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		-- the item on: the better-item card hears the pickup from LootController, after the card, with its item
 		local loot = fs.readFile("src/client/Controllers/LootController.luau")
 		local picked = string.find(loot, "local function onPicked(", 1, true) :: number
-		local card = string.find(loot, 'openReveal(firstPick, "reveal.titleFirst")', picked, true)
+		local card = string.find(loot, 'openReveal(firstPick, "reveal.titleFirst", false, true)', picked, true)
 		local listeners = string.find(loot, "task.spawn(fn, items, carded)", picked, true)
 		T.expect(card ~= nil and listeners ~= nil and (card :: number) < (listeners :: number)).toBe(true)
 		local comfort = fs.readFile("src/client/Controllers/LootComfortController.luau")
@@ -931,30 +960,33 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 	T.it("final UI review 2026-11-10: no message meets the death screen's content, on any screen", function()
 		local problems: { string } = {}
 		local states: { HudZones.State } = { {}, { bossBar = true }, { target = "monster", party = 4 } }
+		-- 2026-12-15 pvp_list_gonczy: with the "Defeated by a player" card too
 		for _, s in screens() do
-			-- the content in the HUD's layer (Hud/DeathScreen), moved under the top bar as the Toasts layer sees it
-			local death = down(HudZones.death(s.hudW, s.hudH), s.bar)
-			if
-				death.left < -1e-6
-				or death.right > s.w + 1e-6
-				or death.top < s.bar - 1e-6
-				or death.bottom > s.h + 1e-6
-			then
-				table.insert(problems, `{s.name}: the death screen {show(death)} leaves the HUD's layer`)
-			end
-			for _, state in states do
-				local ctx = contextOf(s, state)
-				ctx.items = items(s.device)
-				ctx.card = if s.device == "pc" then "legend" else nil
-				ctx.bark = s.device == "pc"
-				ctx.modals = { death }
-				local placed = TopBand.slots(ctx)
-				local all: { [string]: Rect } = table.clone(placed.rects)
-				all.card = placed.card
-				all.bark = placed.bark
-				for id, r in all do
-					if TopBand.meets(r, death) then
-						table.insert(problems, `{s.name}: the {id} {show(r)} meets the death screen {show(death)}`)
+			for _, card in { false, true } do
+				-- the content in the HUD's layer (Hud/DeathScreen), moved under the top bar as the Toasts layer sees it
+				local death = down(HudZones.death(s.hudW, s.hudH, card), s.bar)
+				if
+					death.left < -1e-6
+					or death.right > s.w + 1e-6
+					or death.top < s.bar - 1e-6
+					or death.bottom > s.h + 1e-6
+				then
+					table.insert(problems, `{s.name}: the death screen {show(death)} leaves the HUD's layer`)
+				end
+				for _, state in states do
+					local ctx = contextOf(s, state)
+					ctx.items = items(s.device)
+					ctx.card = if s.device == "pc" then "legend" else nil
+					ctx.bark = s.device == "pc"
+					ctx.modals = { death }
+					local placed = TopBand.slots(ctx)
+					local all: { [string]: Rect } = table.clone(placed.rects)
+					all.card = placed.card
+					all.bark = placed.bark
+					for id, r in all do
+						if TopBand.meets(r, death) then
+							table.insert(problems, `{s.name}: the {id} {show(r)} meets the death screen {show(death)}`)
+						end
 					end
 				end
 			end
@@ -966,8 +998,11 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 		local screen = fs.readFile("src/client/UI/Screens/Hud/DeathScreen.luau")
 		T.expect(string.find(screen, "HudCover.SetDeath(content)", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(screen, "HudCover.ClearDeath(content)", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(screen, "HudZones.deathScale(size.Y)", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(screen, "Size = UDim2.new(DEATH.share, 0, 0, DEATH.h)", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(screen, "HudZones.deathScale(size.Y, use(hasCard))", 1, true) ~= nil).toBe(true)
+		T.expect(
+			string.find(screen, "UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasCard)))", 1, true) ~= nil
+		)
+			.toBe(true)
 		local notify = fs.readFile("src/client/UI/Notify.luau")
 		T.expect(string.find(notify, "for _, r in Fusion.peek(HudCover.Death) do", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(notify, "paused = Fusion.peek(HudCover.Dead),", 1, true) ~= nil).toBe(true)

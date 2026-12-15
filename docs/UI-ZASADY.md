@@ -48,7 +48,17 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
 - Modal: treść 90, bez powtarzania tytułu; „Więcej ▸” 240; przycisk 14.
 - (i): 240, najwyżej 3 zdania, bez list. „Więcej ▸” w oknie: 300.
 - Dymki:
-  - skrócony dymek przedmiotu: najwyżej 10 linii po 60;
+  - dymek przedmiotu (właściciel 2026-12-15, `TooltipModel` + `Components/ItemTooltip`): każda statystyka to wiersz w
+    ściśle stałych kolumnach: nazwa przy lewej (krótka, `tipStat.*`, najwyżej 20 znaków, pilnuje test), liczba
+    wyrównana do prawej we własnej kolumnie, zmiana w osobnej kolumnie (szerokości kolumn mierzone `TextMeasure` dla
+    całego dymka, nigdy zgadywane). Jeden wiersz na stat (płaskie i % razem: „Życie 112 +1,4%”, linie każdej rzadkości
+    łączą się z bazą). Zmiana: „(+N)” zielona, „(−N)” czerwona, „(=)” szara, oba człony „(+15 · −0,9%)”, nowy stat
+    znaczek „nowe”. Strata: przekreślona szara nazwa, „—”, czerwona zmiana, wiersz w swojej grupie. Nad statystykami
+    zawsze „Porównanie z: …” (też telefon; pierścień „(słabszy z dwóch)”). Na PC wskazany przedmiot przy kursorze,
+    założony dalej, przy broni dwuręcznej broń i tarcza jedna pod drugą. Alt / „Więcej ›” dodaje tylko to, czego brak
+    (zakresy, rozbicie, co robi linia, cecha, efekty) i ramkę „Po założeniu”: 1–4 sumy postaci przed → po, liczone
+    `StatCalc` jak na serwerze, tylko te, które się zmieniają. Jedna cena (u kupca „Sprzedasz za” zamiast „Wartość”),
+    „+N” tylko w nazwie. Poza statystykami najwyżej `COMPACT_MAX_OTHER` linii po 60; statystyki zawsze wszystkie;
   - dymek paska umiejętności: najwyżej 5 linii po 60;
   - skrót umiejętności i węzła: 60; próg: 48.
 - Rozmowy:
@@ -76,8 +86,21 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
 - Jedno słowo na jedną rzecz: Plecak, Umiejętności, Mapa, Questy (przycisk, okno, grupa tropiciela), Cele (nagłówek
   tropiciela), Zlecenia, Sklep (kupiec NPC; Handel to wymiana między graczami), Smoczy Sklep, Smocza Waluta (◆ przy
   liczbach), Pancerz (statystyka; Zbroja to część ekwipunku), Grupa (gracze, którzy grają razem; prowadzi ją lider,
-  Drużyna to strona meczu areny, a Przywódca prowadzi gildię), miejsce na postać, Menu ☰, Ustawienia. Nazewnictwo
-  questów czeka na potwierdzenie właściciela. Nowe słowo wchodzi tylko przez dopisanie go tutaj.
+  Drużyna to strona meczu areny, a Przywódca prowadzi gildię), miejsce na postać, Menu ☰, Ustawienia. Nowe słowo
+  wchodzi tylko przez dopisanie go tutaj.
+- Słownik questów (2026-12-15, `docs/zespol/questy/R01/SPOJNE.md`; test `tests/questterms.spec.luau`):
+  - **Prowadź** (en *Lead*): strzałka, romb i ścieżka do JEDNEGO questa (`Logic/QuestFocus` lead). Nie „Idź ▶”,
+    „Pokaż drogę”, „Strzałka do…” ani samo „→” w tekście. **Idź** zostaje tylko dla auto-chodzenia z mapy, a **Mapa**
+    tylko otwiera mapę.
+  - **Śledź** (en *Follow*): wpis w tropicielu; fabuła zawsze, do tego najwyżej 3 inne (telefon 1).
+  - **Teraz** (en *Now*): linia bieżącego kroku; jej treść to zdanie celu `quest.<id>.goal` (do 60 znaków).
+  - **Ogłoszenia** (en *Notices*): dzienne i tygodniowe z tablicy, zakładki **Dziś** / **Tydzień**.
+  - **Zlecenia łowieckie**, skrót **Łowy** (en *Hunting contracts* / *Hunts*); nie mylić z „Samodzielnymi Łowami”.
+  - **Odliczanie** (en *Countdown*): panel czasów (nie „Minutniki”).
+  - **Kronika** (en *Chronicle*): zakładka ukończonych w dzienniku (nie „Dotychczasowa historia”); meta-łuk
+    Anzelma to **Archiwum**.
+  - Kolory: fabuła złoto, poboczne bursztyn, powtarzalne błękit, zieleń tylko „gotowe do oddania”
+    (`UiPalette.mark.story/side/repeat/ready`, przycisk główny okna questa `mark.primary` + `markInk`).
 - pl i en zmieniamy razem, z tymi samymi placeholderami.
 
 ## 4. Zwijanie

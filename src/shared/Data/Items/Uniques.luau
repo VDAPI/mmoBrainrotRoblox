@@ -5,7 +5,8 @@
 -- on top); 3 fixed lines and (S134g) two fixed skill effects per class that wears it; the bonuses
 -- below are fixed (no rolling; S32: an instance always shows the definition's current bonuses, attack bonuses
 -- are percentages since S32). Bind on pickup.
--- S149c: the world boss Hrimvald has eight of his own (two per class, Data/WorldBoss.reward.named), stronger than the
+-- S149c: the world boss Hrimvald has eight of his own (two per class, Data/WorldBoss.reward.named; the Hunter's mantle
+-- and the Mage's robe are smith-only since 2026-12-11, Data/LootRules.craftOnly), stronger than the
 -- dungeon ones: base stats x HRIMVALD_MUL (1.40 = 1.15 x a rolled Mythic's baseMul 1.22; the dungeon ones 1.26) and
 -- lines about 1.1 x Vaelgrath's (one-handed bows: the S88 cap of 2.5 x a rolled Mythic line) (tests/worldboss.spec "named items")
 
@@ -152,6 +153,12 @@ unique("unique_morvane_bow", "bow", "morvane", 45, "↗", {
 	{ stat = "poisonChance", v = 5 },
 	-- S144: Hunter's Mark (common) instead of Venom Arrow, now the Crossbow's skill (DESIGN-18 §0.9)
 }, { "huntersMark_spread", "volley_followup" })
+-- lochy-R01 (Morvane P8): the Warrior's piece of the queen's set, the plate of her tomb's wardens
+unique("unique_morvane_warden", "armor_heavy", "morvane", 45, "🥋", {
+	{ stat = "vit", v = 14 },
+	{ stat = "hpPct", v = 5 },
+	{ stat = "res_undead", v = 10 },
+}, { Warrior = { "taunt_muster", "shieldWall_rally" }, Cleric = { "shieldOfFaith_steadfast", "sanctuary_haven" } })
 -- Azgor, Lord of Flames (70)
 unique(
 	"unique_azgor_heart",
@@ -200,6 +207,12 @@ unique("unique_vaelgrath_eye", "orb", "vaelgrath", 100, "◉", {
 	{ stat = "int", v = 29 },
 	{ stat = "magicPierce", v = 10 },
 }, { "iceShard_shatter", "frostNova_maelstrom" })
+-- audit lochy 2026-12-15 (P7): the Hunter's own Vaelgrath item (a one-handed weapon's numbers like the eye's)
+unique("unique_vaelgrath_bow", "bow", "vaelgrath", 100, "↗", {
+	{ stat = "physAtk", v = 8 },
+	{ stat = "dex", v = 29 },
+	{ stat = "critDmg", v = 18 },
+}, { "arrowRain_second", "doubleShot_instinct" })
 -- S149c: Hrimvald, the Frost Forefather (the world boss, 100): two per class, frost and old stone
 local HRIMVALD: Opts = { mul = HRIMVALD_MUL }
 unique("unique_hrimvald_axe", "axe2h", "hrimvald", 100, "⚒", {

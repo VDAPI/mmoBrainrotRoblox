@@ -29,7 +29,7 @@ local MonsterPlateController = {
 	Deps = { "TargetController", "MonsterViewController" },
 }
 
--- Name colours per variant (DESIGN §15.1: elite red, Elite II purple, boss orange). S136: from Data/UiPalette.plate,
+-- Name colours per variant (DESIGN §15.1: Elite gold, Elite II purple, boss orange). S136: from Data/UiPalette.plate,
 -- contrast-tested on the iron plate; which row shows what comes from Logic/Nameplate.monster.
 local VARIANT_COLORS: { [string]: Color3 } = {
 	normal = Theme.Plate.Normal,
@@ -109,7 +109,10 @@ local function build(model: Model)
 			then Text.get(use, key)
 			elseif def then Text.get(use, def.nameKeys[v] or def.nameKeys.normal)
 			else monsterId
-		return if use(view).returning then `↩ {name}` else name
+		-- elites audit 2026-12-15: the variant's mark before the name (★ / ★★ / 👑, Logic/Nameplate.badge)
+		local badge = use(view).badge
+		local shown = if badge then `{badge} {name}` else name
+		return if use(view).returning then `↩ {shown}` else shown
 	end)
 	local ratio = scope:Computed(function(use): number
 		local m = use(maxHp)

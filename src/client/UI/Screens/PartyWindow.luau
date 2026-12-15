@@ -15,19 +15,26 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
+local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.Device)
 local FightLogWindow = require(script.Parent.FightLogWindow)
+local FinderNav = require(script.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local Modal = require(script.Parent.Parent.Components.Modal)
+local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local PartyBonus = require(ReplicatedStorage.Shared.Logic.PartyBonus)
 local PartyLoot = require(ReplicatedStorage.Shared.Logic.PartyLoot)
+local PartyView = require(ReplicatedStorage.Shared.Logic.PartyView)
+local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local PartyFinder = require(script.Parent.PartyFinder)
 local PathBadge = require(script.Parent.Parent.Components.PathBadge)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -78,29 +85,31 @@ local function setChat(party: boolean): boolean
 	return true
 end
 
-local function bar(scope: Scope, ratio: Fusion.UsedAs<number>, color: Color3, y: number, left: number): Instance
-	return scope:New("Frame")({
-		Position = UDim2.fromOffset(left, y),
-		Size = UDim2.new(1, -(left + 180), 0, if left < 70 then 8 else 10),
-		BackgroundColor3 = Theme.Resource.Track,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
-			scope:New("Frame")({
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromScale(math.clamp(use(ratio), 0, 1), 1)
-				end),
-				BackgroundColor3 = color,
-				[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
-			}),
-		},
-	})
-end
-
 -- S134f: what the party controller passes (the fight log's list for its tab, the guide to a finder listing).
+-- audyt-spolecznosc 2026-12-15: GoTo guides along the road to a member (P7, no teleport), ShowModal asks before
+-- "Kick" and "Hand over the lead" (P8).
 export type Options = {
 	FightLog: FightLogWindow.Props?,
 	Guide: ((place: any, labelKey: string) -> ())?,
+	-- audit lochy-R01 P3: open on the finder tab with this target picked ("Find a party" at a boss gate)
+	Preset: { kind: string, id: string }?,
+	GoTo: ((member: any) -> ())?,
+	ShowModal: ((spec: Modal.Spec) -> ())?,
 }
+
+local NEARBY_MAX = 5 -- P7: players nearby offered with "+"
+
+-- P6: the class auras behind the bonus line's (i), from Data/Paths.CLASS_AURAS.
+local function auraLine(use: Fusion.Use): string
+	local a = PathData.CLASS_AURAS
+	return Text.get(use, "party.auras", {
+		radius = a.Warrior.radius,
+		hp = a.Warrior.stats.maxHp,
+		guard = a.Cleric.stats.value,
+		atk = a.Mage.stats.magAtk,
+		crit = a.Hunter.stats.critChance,
+	})
+end
 
 local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 	local party = State.Value({ "party" })
@@ -123,6 +132,71 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 		return type(p) ~= "table" or p.leader == myId
 	end)
 
+	-- audyt-spolecznosc 2026-12-15 (druzyna P4): the local character's place for "here and now" (Logic/PartyView)
+	local myMap = State.Value({ "character", "location", "map" })
+	local function myPlace(use: Fusion.Use): PartyView.Place
+		local model = Players.LocalPlayer.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		return {
+			map = use(myMap),
+			x = if root then root.Position.X else nil,
+			z = if root then root.Position.Z else nil,
+		}
+	end
+	-- a second's clock for the countdown of a kept place (P5) and the players nearby (P7)
+	local clock = scope:Value(0)
+	local alive = true
+	table.insert(scope, function()
+		alive = false
+	end)
+	task.spawn(function()
+		while alive do
+			task.wait(2)
+			clock:set(Fusion.peek(clock) + 1)
+		end
+	end)
+
+	-- P8: a modal before "Kick" and "Hand over the lead" (a 48-px row is easy to mistap)
+	local function confirm(titleKey: string, name: string, remote: string, userId: number, danger: boolean)
+		local show = options.ShowModal
+		if not show then
+			task.spawn(invoke, remote, userId)
+			return
+		end
+		show({
+			Title = Text.now(titleKey, { name = name }),
+			ConfirmText = Text.now(if danger then "party.kick" else "party.promote"),
+			CancelText = Text.now("common.cancel"),
+			Variant = if danger then "danger" else "primary",
+			OnConfirm = function(): (boolean, string?)
+				local ok, err = Net.Invoke(remote, userId)
+				if ok then
+					return true, nil
+				end
+				return false, Text.now(err or "error.internal")
+			end,
+		})
+	end
+
+	local function statusLine(use: Fusion.Use, member: any, status: string): (string, Color3)
+		if status == "dead" then
+			return `☠ {Text.get(use, "party.status.dead")}`, Theme.Paper.Danger
+		elseif status == "away" then
+			use(clock)
+			local left = PartyView.awayLeft(member.back, Workspace:GetServerTimeNow())
+			return Text.get(use, "party.status.away", { time = string.format("%d:%02d", left // 60, left % 60) }),
+				Theme.Paper.TextMuted
+		elseif status == "near" or status == "outOfHeal" then
+			return `✓ {Text.get(use, "party.status.near")}`, Theme.Paper.Success
+		end
+		local map = Maps.get(member.map or "")
+		local mine = use(myMap)
+		if map and map.id ~= mine then
+			return Text.get(use, map.nameKey), Theme.Paper.Warning
+		end
+		return Text.get(use, "party.far"), Theme.Paper.Warning
+	end
+
 	local rows = scope:Computed(function(use, s: Scope): { Instance }
 		local p = use(party)
 		local l = use(layout)
@@ -131,7 +205,8 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 		local left = avatar + inset + 14
 		local compact = l.row < 64
 		-- review 2026-11-11 ("Lider" and "Wyrzuć" 40 high in a phone's 48-px row): touch targets on touch
-		local action = if use(Device.Touch) == true then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
+		local touch = use(Device.Touch) == true
+		local action = if touch then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
 		local list = {}
 		if type(p) ~= "table" then
 			table.insert(
@@ -140,24 +215,77 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 					Size = UDim2.new(1, 0, 0, 60),
 					Center = true,
 					Text = Text.get(use, "party.none.short"),
-					Info = Text.get(use, "party.none"),
+					-- P8: no "right-click" on a touch screen
+					Info = Text.get(use, if touch then "party.none.touch" else "party.none"),
 					TextSize = Theme.TextSize.Body,
 					Color = Theme.Paper.TextMuted,
 				})
 			)
 			return list
 		end
-		for i, member in p.members do
+		local place = myPlace(use)
+		local leader = use(amLeader)
+		local entries: { { member: any, away: boolean } } = {}
+		for _, member in p.members do
+			table.insert(entries, { member = member, away = false })
+		end
+		for _, member in (if type(p.away) == "table" then p.away else {}) :: { any } do
+			table.insert(entries, { member = member, away = true })
+		end
+		for i, entry in entries do
+			local member = entry.member
+			local mine = member.id == myId
 			local class = Classes.get(member.class)
 			local isLeader = member.id == p.leader
-			local pathDef = PathBadge.def(member.path)
+			local status = PartyView.status(place, member, entry.away) :: PartyView.Status
+			local line, lineColor = statusLine(use, member, status)
+			-- the buttons from the right: Kick, Hand over the lead (leader), Go (P7, another online member)
+			local buttons: { Instance } = {}
+			local right = 6
+			local function add(width: number, props: { [string]: any })
+				props.AnchorPoint = Vector2.new(1, 0.5)
+				props.Position = UDim2.new(1, -right, 0.5, 0)
+				props.Size = UDim2.fromOffset(width, action)
+				props.TextSize = Theme.TextSize.Small
+				table.insert(buttons, Button(s, props :: any))
+				right += width + 6
+			end
+			if leader and not mine then
+				add(80, {
+					Variant = "danger",
+					Text = Text.T(s, "party.kick"),
+					OnClick = function()
+						confirm("party.kickAsk", member.name, "PartyKick", member.id, true)
+					end,
+				})
+				if not entry.away then
+					add(116, {
+						Text = Text.T(s, "party.promote"),
+						OnClick = function()
+							confirm("party.promoteAsk", member.name, "PartyPromote", member.id, false)
+						end,
+					})
+				end
+			end
+			if not mine and not entry.away and options.GoTo then
+				add(if status == "far" then 84 else 48, {
+					Text = if status == "far" then Text.T(s, "party.goTo") else "→",
+					OnClick = function()
+						local goTo = options.GoTo
+						if goTo then
+							goTo(member)
+						end
+					end,
+				})
+			end
+			local dim = status == "far" or status == "away"
 			table.insert(
 				list,
 				s:New("Frame")({
 					LayoutOrder = i,
 					Size = UDim2.new(1, 0, 0, l.row),
 					BackgroundColor3 = Theme.Paper.Raised,
-					BackgroundTransparency = 0.35,
+					BackgroundTransparency = if entry.away then 0.6 else 0.35,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 						s:New("TextLabel")({
@@ -181,62 +309,37 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 									Size = UDim2.fromScale(0.9, 0.9),
 									Position = UDim2.fromScale(0.5, 0.5),
 									AnchorPoint = Vector2.new(0.5, 0.5),
+									Transparency = if dim then 0.5 else 0,
 								}),
 							},
 						}),
 						PathBadge.new(s, use, member.path, 18, UDim2.fromOffset(avatar - 8, avatar - 8)) :: any,
 						s:New("TextLabel")({
-							Position = UDim2.fromOffset(left, if compact then 4 else 6),
-							Size = UDim2.new(1, -(left + 180), 0, if compact then 22 else 24),
+							Position = UDim2.fromOffset(left, if compact then 3 else 8),
+							Size = UDim2.new(1, -(left + right), 0, if compact then 22 else 24),
 							BackgroundTransparency = 1,
 							Text = `{if isLeader then "👑 " else ""}{member.name}  ·  {Text.get(use, "hud.level", {
 								level = member.level,
-							})}{if pathDef then ` · {Text.get(use, pathDef.nameKey)}` else ""}{if member.dead
-								then " ☠"
-								else ""}`,
+							})}`,
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Body,
 							TextColor3 = if isLeader then Theme.Paper.Heading else Theme.Paper.Text,
 							TextXAlignment = Enum.TextXAlignment.Left,
 							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
-						bar(
-							s,
-							member.hp / math.max(1, member.maxHp),
-							Theme.Resource.Hp,
-							if compact then 27 else 34,
-							left
-						),
-						bar(
-							s,
-							member.mana / math.max(1, member.maxMana),
-							Theme.Resource.Mana,
-							if compact then 37 else 48,
-							left
-						),
-						Button(s, {
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -92, 0.5, 0),
-							Size = UDim2.fromOffset(84, action),
+						-- P4: where the member is now (nearby, the map, far, dead, offline)
+						s:New("TextLabel")({
+							Position = UDim2.fromOffset(left, if compact then 25 else 34),
+							Size = UDim2.new(1, -(left + right), 0, 20),
+							BackgroundTransparency = 1,
+							Text = if mine then "" else line,
+							FontFace = Theme.Fonts.BodyMedium,
 							TextSize = Theme.TextSize.Small,
-							Text = Text.T(s, "party.promote"),
-							Visible = use(amLeader) and member.id ~= myId,
-							OnClick = function()
-								task.spawn(invoke, "PartyPromote", member.id)
-							end,
+							TextColor3 = lineColor,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
-						Button(s, {
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -6, 0.5, 0),
-							Size = UDim2.fromOffset(80, action),
-							TextSize = Theme.TextSize.Small,
-							Variant = "danger",
-							Text = Text.T(s, "party.kick"),
-							Visible = use(amLeader) and member.id ~= myId,
-							OnClick = function()
-								task.spawn(invoke, "PartyKick", member.id)
-							end,
-						}),
+						buttons :: any,
 					},
 				})
 			)
@@ -244,9 +347,111 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 		return list
 	end)
 
+	-- P7: up to NEARBY_MAX players nearby who are not in the party, with "+" (invite) for a leader or a lone player
+	local nearbyRows = scope:Computed(function(use, s: Scope): { Instance }
+		use(clock)
+		local p = use(party)
+		if type(p) == "table" then
+			local count = #p.members + (if type(p.away) == "table" then #p.away else 0)
+			if not use(amLeader) or count >= 5 then
+				return {}
+			end
+		end
+		local taken: { [number]: boolean } = {}
+		if type(p) == "table" then
+			for _, member in p.members do
+				taken[member.id] = true
+			end
+		end
+		local model = Players.LocalPlayer.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not root then
+			return {}
+		end
+		type Near = { player: Player, distance: number, name: string, level: number? }
+		local found: { Near } = {}
+		for _, other in Players:GetPlayers() do
+			local otherModel = other.Character
+			local otherRoot = otherModel and otherModel:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if other ~= Players.LocalPlayer and not taken[other.UserId] and otherModel and otherRoot then
+				local distance = (otherRoot.Position - root.Position).Magnitude
+				if distance <= PartyView.RANGE then
+					local name = otherModel:GetAttribute("CharName")
+					local level = otherModel:GetAttribute("Level")
+					table.insert(found, {
+						player = other,
+						distance = distance,
+						name = if type(name) == "string" then name else other.DisplayName,
+						level = if type(level) == "number" then level else nil,
+					})
+				end
+			end
+		end
+		if #found == 0 then
+			return {}
+		end
+		table.sort(found, function(a, b)
+			return a.distance < b.distance
+		end)
+		local height = if use(Device.Touch) == true then Theme.Size.MinTouch else 36
+		local out: { Instance } = {
+			s:New("TextLabel")({
+				LayoutOrder = 100,
+				Size = UDim2.new(1, 0, 0, 24),
+				BackgroundTransparency = 1,
+				Text = Text.get(use, "party.nearby"),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Heading,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+		}
+		for i = 1, math.min(NEARBY_MAX, #found) do
+			local near = found[i]
+			table.insert(
+				out,
+				s:New("Frame")({
+					LayoutOrder = 100 + i,
+					Size = UDim2.new(1, 0, 0, height),
+					BackgroundTransparency = 1,
+					[Children] = {
+						s:New("TextLabel")({
+							Position = UDim2.fromOffset(8, 0),
+							Size = UDim2.new(1, -(height + 16), 1, 0),
+							BackgroundTransparency = 1,
+							Text = if near.level
+								then `{near.name}  ·  {Text.get(use, "hud.level", { level = near.level })}`
+								else near.name,
+							FontFace = Theme.Fonts.BodyMedium,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.Text,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						}),
+						Button(s, {
+							AnchorPoint = Vector2.new(1, 0.5),
+							Position = UDim2.new(1, -6, 0.5, 0),
+							Size = UDim2.fromOffset(height, height),
+							Variant = "primary",
+							Text = "+",
+							OnClick = function()
+								task.spawn(function()
+									if invoke("PartyInviteUser", near.player.UserId) then
+										Toast.push(Text.now("party.inviteSent", { name = near.name }), "success")
+									end
+								end)
+							end,
+						}),
+					},
+				})
+			)
+		end
+		return out
+	end)
+
 	-- S60: the class variety bonus of the party (potential: the kill counts members within range) and Fortune.
-	-- S134b: above it the monster EXP/gold pool of the whole party (potential: only members nearby, fighting and not
-	-- carried grow it, Logic/PartyLoot).
+	-- S134b: above it the monster EXP/gold pool. P4 (audyt-spolecznosc): the pool counts the members sharing a kill
+	-- now (Logic/PartyView.nearCount), "3 of 5 nearby", so a lower EXP has a reason on screen.
 	local bonusLines = scope:Computed(function(use): { string }
 		local p = use(party)
 		if type(p) ~= "table" then
@@ -256,12 +461,18 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 		for _, member in p.members do
 			table.insert(classes, if type(member.class) == "string" then member.class else "")
 		end
-		local n = #classes
-		local poolLine = if n > 1
+		local near, total =
+			PartyView.nearCount(myPlace(use), myId, p.members, if type(p.away) == "table" then #p.away else 0)
+		local poolLine = Text.get(use, "party.poolNow", {
+			pool = math.floor(PartyLoot.poolMul(math.max(1, near)) * 100 + 0.5),
+			near = near,
+			total = total,
+		})
+		local fullLine = if #classes > 1
 			then Text.get(use, "party.pool", {
-				pool = math.floor(PartyLoot.poolMul(n) * 100 + 0.5),
-				n = n,
-				each = math.floor(PartyLoot.poolMul(n) * 100 / n + 0.5),
+				pool = math.floor(PartyLoot.poolMul(#classes) * 100 + 0.5),
+				n = #classes,
+				each = math.floor(PartyLoot.poolMul(#classes) * 100 / #classes + 0.5),
 			})
 			else Text.get(use, "party.poolNone", { per = Progression.partyPoolPerMember })
 		local pct = PartyBonus.variety(classes)
@@ -273,9 +484,9 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 				{ per = Progression.varietyPerClass, max = Progression.varietyMax }
 			)
 		local luckLine = GroupLuck.line(use, GroupLuck.use(use))
-		-- the one line: the pool, and the variety while it pays; the full lines go behind the (i)
+		-- the one line: the pool now, and the variety while it pays; the full lines go behind the (i)
 		local short = if pct > 0 then `{poolLine}  ·  {line}` else poolLine
-		local out = { short, poolLine, line }
+		local out = { short, fullLine, line, auraLine(use) }
 		if luckLine then
 			table.insert(out, luckLine)
 		end
@@ -300,10 +511,11 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 			Position = position,
 			TextSize = Theme.TextSize.Small,
 			Text = s:Computed(function(use): string
-				return Text.get(use, if use(partyChat) then "party.chatParty" else "party.chatGeneral")
+				-- P1: the party chat ends with the party (PartyController points the chat back at the general channel)
+				return Text.get(use, if use(partyChat) and use(inParty) then "party.chatParty" else "party.chatGeneral")
 			end),
 			OnClick = function()
-				local want = not Fusion.peek(partyChat)
+				local want = not (Fusion.peek(partyChat) and Fusion.peek(inParty))
 				if setChat(want) then
 					partyChat:set(want)
 				end
@@ -409,6 +621,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),
 				rows :: any,
+				nearbyRows :: any,
 			},
 		}),
 		-- the bonus line (the pool, the variety while it pays) with the rest and the loot rules behind the "i"
@@ -462,7 +675,17 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 	-- S134f: the members (as before) and the party finder board ("Looking for a party") in two tabs. Owner 2026-12-09
 	-- ("niech będzie to samo okno cały czas, tylko zmienia się nakładka"): "Recent fights" is the third tab of this
 	-- window, no longer a window of its own.
-	local tab = scope:Value("members")
+	-- audit 2026-12-15 (party finder P1): a player without a party opens on the board, and UI/FinderNav.open (the
+	-- dungeon gate, map cards, event panels) switches to it
+	local tab = scope:Value(if Fusion.peek(inParty) then "members" else "finder")
+	local function followNav()
+		if Fusion.peek(FinderNav.Tab) then
+			tab:set("finder")
+			FinderNav.Tab:set(nil)
+		end
+	end
+	followNav()
+	scope:Observer(FinderNav.Tab):onChange(followNav)
 	local members = scope:New("Frame")({
 		Name = "Members",
 		Position = sized(function(l)
@@ -487,7 +710,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 				Position = UDim2.fromOffset(0, use(layout).tabs),
 				Size = UDim2.new(1, 0, 1, -use(layout).tabs),
 				BackgroundTransparency = 1,
-				[Children] = { PartyFinder(s, { Guide = options.Guide }) },
+				[Children] = { PartyFinder(s, { Guide = options.Guide, Preset = options.Preset }) },
 			}),
 		}
 	end)

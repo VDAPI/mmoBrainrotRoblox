@@ -282,6 +282,8 @@ function StatCalc.compute(input: Input): Result
 	finish("dropBonus", 0, {})
 	finish("goldBonus", 0, {})
 	finish("potionDiscount", 0, {})
+	finish("potionHeal", 0, {})
+	finish("questDrop", 0, {}) -- owner 2026-12-15: the travel pets
 
 	return {
 		primary = primary,

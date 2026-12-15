@@ -57,6 +57,19 @@ material("fish_eel", "fish", 20, 24, "≈", "#4A5A3A")
 material("fish_magmafin", "fish", 45, 55, "≈", "#D6542A")
 material("fish_icefin", "fish", 70, 110, "≈", "#9FD0F0")
 material("fish_goldfin", "fish", 30, 300, "≈", "#E8C25A")
+-- Owner 2026-12-15 (round lowienie-R01, Data/Fish): the fish of the coast and the deep fish a better rod reaches
+material("fish_mackerel", "fish", 10, 16, "≈", "#5A8FA8")
+material("fish_cod", "fish", 15, 22, "≈", "#A89A7A")
+material("fish_cuttlefish", "fish", 20, 34, "≈", "#B88AA8")
+material("fish_mistshark", "fish", 25, 46, "≈", "#8A9AA8")
+material("fish_lanternfish", "fish", 30, 60, "≈", "#E8E07A")
+material("fish_emberscale", "fish", 50, 70, "≈", "#FF7A3A")
+material("fish_icecatfish", "fish", 75, 125, "≈", "#BFE3F5")
+-- the legendary fish of each water, only in shoals (Services/ShoalService); a trophy for the Leviathan rod (Data/Rods)
+material("fish_oldwhisker", "fish", 1, 800, "≈", "#C9A45C")
+material("fish_mistking", "fish", 15, 1500, "≈", "#9FD0E0")
+material("fish_cinderwyrm", "fish", 45, 3000, "≈", "#FF5A1A")
+material("fish_frostjaw", "fish", 70, 4500, "≈", "#E8F6FF")
 
 -- Monster parts (1–2 per region and more for flavour)
 material("wolf_pelt", "part", 1, 4, "✽", "#8E8E8E")
@@ -103,5 +116,16 @@ material("rare_moonshard", "rare", 25, 90, "✽", "#C9C3FF", CRAFT_ONLY)
 material("rare_emberheart", "rare", 50, 200, "✽", "#FF6A2A", CRAFT_ONLY)
 material("rare_frostcore", "rare", 75, 400, "✽", "#8FE6FF", CRAFT_ONLY)
 material("rare_starmetal", "rare", 45, 600, "✽", "#FFE08A", CRAFT_ONLY)
+
+-- Owner 2026-12-15 (round lowienie-R01 variant B): what each water gives besides fish (Data/Fish finds). Craft-only, so
+-- fishing never turns finds into merchant gold. The reed root stands in for the Meadowsweet (blessings), pearls for
+-- jewellery parts (Data/Crafting), ink for a Moonpetal (Scroll of Protection); 5 shards make a rare material at the
+-- alchemist (Data/Recipes).
+material("find_reedroot", "find", 1, 6, "🌿", "#B8C77A", CRAFT_ONLY)
+material("find_pearl", "find", 10, 40, "●", "#F2EEE4", CRAFT_ONLY)
+material("find_black_pearl", "find", 20, 150, "●", "#3A3A4A", CRAFT_ONLY)
+material("find_ink", "find", 20, 30, "✽", "#2A2A3A", CRAFT_ONLY)
+material("find_ember_shard", "find", 45, 60, "✽", "#FF6A2A", CRAFT_ONLY)
+material("find_frost_shard", "find", 70, 100, "✽", "#8FE6FF", CRAFT_ONLY)
 
 return LIST

@@ -134,13 +134,14 @@ local function card(
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				-- start-R02 (audit "start_wow" P6): the day 7 chest is the week's goal, framed in brass from day 1
 				Color = scope:Computed(function(use): Color3
-					return if use(isToday) then Theme.Brass.Frame else Theme.Paper.Rule
+					return if use(isToday) or contents.chest then Theme.Brass.Frame else Theme.Paper.Rule
 				end),
 				Thickness = scope:Tween(
 					scope:Computed(function(use): number
 						if not use(isToday) then
-							return Theme.Stroke.Thin
+							return if contents.chest then Theme.Stroke.Normal else Theme.Stroke.Thin
 						end
 						return if use(pulse) then 6 else Theme.Stroke.Thick
 					end),

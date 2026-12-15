@@ -1,5 +1,6 @@
 --!strict
--- Special abilities of Elite II monsters (DESIGN §15.1): telegraphed area attacks. Data only.
+-- Special abilities of Elite II monsters (DESIGN §15.1): telegraphed area attacks. Data only. Elites audit 2026-12-15:
+-- an Elite uses its kind's ability too, weaker (ELITE_OWN, `own`).
 --
 -- shape:  "circle" (radius) | "cone" (radius + angle in degrees) | "line" (length x width)
 -- origin: "self" (around the monster) | "target" (centred on the current target's position) | "random" (S134c: under
@@ -7,8 +8,8 @@
 -- windup: seconds the red telegraph fills before the hit lands
 -- damage: multiplier of the monster's attack; element optional
 -- S134c (world event commander, Data/WorldEvents.kinds.invasion.commanderAbilities): the bosses 2.0 fields of
--- Data/Bosses read by Logic/BossMechanics: `avoid` (a big blow to dodge, windup >= 1.8 s), `mechanic = "split"` with
--- `split.missAll` (stand together in the golden circle, windup >= 3 s), plus `fromHp` (used only at or below this
+-- Data/Bosses read by Logic/BossMechanics: `avoid` (a big blow to dodge, windup >= 1.8 s), `mechanic = "split"` (stand
+-- together in the golden circle, windup >= 3 s; 2026-12-15 the rule of every boss, Data/Bosses.SPLIT), plus `fromHp` (used only at or below this
 -- share of the max HP) and `leap` (the monster lands in the area). Ordinary Elite II abilities have none of them.
 -- S134e (KITS): every Elite II of a spawner (and of the last Invasion wave) also has the kit `elite2` (Crushing Blow,
 -- Pounce, the throw at a fleeing target), every Elite the kit `elite` (Heavy Blow). The kit's fields, read by
@@ -29,7 +30,6 @@
 -- the jump's height per stud of travel, held within `arcMin`..`arcMax` studs x the monster's look scale (0 = a run on
 -- the ground). The clients read the flight from the model's Dash* attributes (docs/ANIM-WZORCE "Server data").
 
-export type SplitSpec = { missAll: number }
 export type GapRamp = { from: number, perLevel: number, maxSteps: number }
 -- S134e: the regular ranged attack of a kit at a fleeing target (x the monster's attack, every interval x intervalMul;
 -- gapRamp as a lethal blow's: the farther below the monster the fleeing player is, the harder it hits)
@@ -61,7 +61,6 @@ export type Ability = {
 	-- S134c: the bosses 2.0 fields (Logic/BossMechanics; only the split mechanic for monsters)
 	avoid: boolean?,
 	mechanic: ("split" | "mark" | "channel")?,
-	split: SplitSpec?,
 	fromHp: number?,
 	leap: boolean?,
 	-- S134e: the kit fields (see the header)
@@ -82,7 +81,7 @@ local ABILITIES: { [string]: Ability } = {
 		shape = "circle",
 		origin = "target",
 		radius = 7,
-		windup = 1.2,
+		windup = 1.4, -- audit lochy R01 (P4): 1.2 -> 1.4, a phone's ping and a 0.25 s reaction leave a step out
 		damage = 2.6,
 		cooldown = 11,
 		dash = { seconds = 0.35, arc = 0.35, arcMin = 1.2, arcMax = 4 },
@@ -93,7 +92,7 @@ local ABILITIES: { [string]: Ability } = {
 		origin = "self",
 		length = 20,
 		width = 6,
-		windup = 1.0,
+		windup = 1.3, -- audit lochy R01 (P4): 1.0 -> 1.3
 		damage = 2.8,
 		cooldown = 12,
 		dash = { seconds = 0.4, arc = 0 },
@@ -104,7 +103,7 @@ local ABILITIES: { [string]: Ability } = {
 		origin = "self",
 		radius = 11,
 		angle = 100,
-		windup = 1.0,
+		windup = 1.3, -- audit lochy R01 (P4): 1.0 -> 1.3
 		damage = 2.4,
 		cooldown = 9,
 	},
@@ -230,7 +229,6 @@ local ABILITIES: { [string]: Ability } = {
 		damage = 17.5,
 		cooldown = 24,
 		mechanic = "split",
-		split = { missAll = 0.33 },
 		fromHp = 0.6,
 	},
 	-- S134e: the Elite II kit (owner 2026-10-15: a blow that nearly one-shots at the monster's level advantage, and no
@@ -298,9 +296,36 @@ local KITS: { [string]: Kit } = {
 	elite = { abilities = { "heavyBlow" }, globalGap = 2.5 },
 }
 
+-- Elites audit 2026-12-15 (P3): an Elite (Elite I) uses its kind's own ability too, weaker than its Elite II: this share
+-- of the damage, this many seconds longer to dodge, this many times the cooldown. Heavy Blow stays first in its kit.
+local ELITE_OWN = table.freeze({ damage = 0.7, windup = 0.5, cooldown = 1.3 })
+
+local eliteOwn: { [string]: Ability } = {}
+for id, ability in ABILITIES do
+	local copy = table.clone(ability)
+	copy.damage = ability.damage * ELITE_OWN.damage
+	copy.windup = ability.windup + ELITE_OWN.windup
+	copy.cooldown = ability.cooldown * ELITE_OWN.cooldown
+	eliteOwn[id] = table.freeze(copy)
+end
+
 return table.freeze({
 	byId = ABILITIES,
 	KITS = KITS,
+	ELITE_OWN = ELITE_OWN,
+	-- The kind's own ability as `variant` uses it (Entities/Monster): an Elite II as written, an Elite the weaker copy
+	-- (ELITE_OWN), any other variant none.
+	own = function(id: string?, variant: string): Ability?
+		if id == nil then
+			return nil
+		end
+		if variant == "elite2" then
+			return ABILITIES[id]
+		elseif variant == "elite" then
+			return eliteOwn[id]
+		end
+		return nil
+	end,
 	kit = function(variant: string): Kit?
 		return KITS[variant]
 	end,

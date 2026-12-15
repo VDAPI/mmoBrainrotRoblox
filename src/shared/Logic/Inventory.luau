@@ -9,6 +9,7 @@
 local Config = require("../Config")
 local Items = require("../Data/Items")
 local Products = require("../Data/Products")
+local StoneRenames = require("./StoneRenames")
 local Types = require("../Types")
 
 type ItemInstance = Types.ItemInstance
@@ -90,8 +91,10 @@ function Inventory.freeSlots(inv: Inventory, capacity: number): number
 end
 
 -- Adds `item` (stacks first). Mutates inv. Returns (changed slot indices, leftover count that did not fit).
--- `newUid` is called when a stack must be split into a new slot.
+-- `newUid` is called when a stack must be split into a new slot. Owner 2026-12-15: an old dungeon stone (from the
+-- guild vault, a parcel, a trade) comes in as its new stone (Logic/StoneRenames).
 function Inventory.add(inv: Inventory, capacity: number, item: ItemInstance, newUid: () -> string): ({ number }, number)
+	item = StoneRenames.renamed(item)
 	local changed = {}
 	local remaining = math.max(1, item.n)
 	local limit = maxStack(item)

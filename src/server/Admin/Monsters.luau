@@ -287,6 +287,13 @@ commands.bosspity = function(player, args)
 			PlayerStateService.Set(player, { "character", "bossRuns", bossId }, value)
 			character = PlayerStateService.GetCharacter(player)
 		end
+		-- audit lochy-R01: the pity counters (both set to `empty`)
+		local empty = parseAmount(args[3])
+		if bossId and empty then
+			local n = math.clamp(empty, 0, 200)
+			PlayerStateService.Set(player, { "character", "bossPity", bossId }, { leg = n, myth = n })
+			character = PlayerStateService.GetCharacter(player)
+		end
 		local ids = {}
 		for id in LootTables.bosses do
 			if not bossId or id == bossId then
@@ -297,8 +304,14 @@ commands.bosspity = function(player, args)
 		local now = Clock.now()
 		for _, id in ids do
 			local runs = BossScaling.runsToday(character.bossRuns, id, now)
-			local chances = Loot.bossChances(id, BossScaling.killsToday(character.bossRuns, id, now))
+			local pity = Loot.pityOf(character.bossPity, id)
+			local goal = Loot.pityGoal(id)
+			local chances = Loot.bossChances(id, BossScaling.killsToday(character.bossRuns, id, now), nil, pity)
 			reply(player, "admin.bosspity.line", {
+				leg = pity.leg,
+				legAt = goal.leg,
+				myth = pity.myth,
+				mythAt = goal.myth,
 				boss = id,
 				legChance = math.floor(chances.legendary * 100 + 0.5),
 				mythChance = math.floor(chances.mythic * 100 + 0.5),

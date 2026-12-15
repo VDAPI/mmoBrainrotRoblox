@@ -59,7 +59,8 @@ describe("Daily sets: the draw (S159)", function()
 		end
 		-- every template open at 40 comes up; the PvP one (half weight, free slots only) the least of its group
 		for _, template in Daily.templates do
-			expect((seen[template.id] or 0) > 0).toBe(true)
+			-- owner 2026-12-15: a hidden template (the world event) never comes up
+			expect((seen[template.id] or 0) > 0).toBe(template.hidden ~= true)
 		end
 		expect(seen.duels < seen.handin).toBe(true)
 	end)
@@ -212,7 +213,9 @@ describe("Daily sets: economy (S159)", function()
 		expect(cheapest / cap >= 1.5).toBe(true)
 	end)
 
-	it("the EXP of a full week of sets stays within 10% of the pre-S159 pace", function()
+	-- Owner 2026-12-15 (audit R01 nagrody / powtarzalne, SPOJNE §2): a daily notice pays 4 / 6 / 8 % by difficulty
+	-- (6 % on average, was a flat 9 %), so the story is the main source besides fighting: the week drops to ~0.86.
+	it("the EXP of a full week of sets stays at 80-95% of the pre-S159 pace", function()
 		for _, L in { 5, 20, 45, 70, 99 } do
 			local need = Exp.expToNext(L)
 			local now = 7 * Daily.dayExp(L, Daily.STREAK_CAP)
@@ -220,8 +223,8 @@ describe("Daily sets: economy (S159)", function()
 				+ Weekly.bonus(L).exp
 				+ Weekly.bossReward(L).exp
 			local before = (7 * 3 * 0.15 + 3 * 0.30 + 0.5) * need -- S11 / S98: 4.55 levels a week
-			expect(now <= before * 1.10).toBe(true)
-			expect(now >= before * 0.95).toBe(true)
+			expect(now <= before * 0.95).toBe(true)
+			expect(now >= before * 0.80).toBe(true)
 		end
 	end)
 

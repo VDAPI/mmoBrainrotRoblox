@@ -30,10 +30,17 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `Data/Skills/`, `Data/SkillPools/`, `Data/SkillMotions`, `Data/SkillVfx`, `Vfx/Sg*`.
 - **Potwory, bossowie, spawny**: `MonsterService`, `DungeonService`, `WorldBossService`, `HazardService` →
   `MonsterViewController`, `MobVizController` → `Data/Monsters`, `Data/Bosses`, `Data/Spawns/`, `Data/MonsterAssets`.
+  Boss świata: `Data/WorldBoss`, `Logic/WorldBoss`, zbiórka między serwerami `Logic/WorldBossGather`, HUD
+  `Hud/WorldBossPanel` i linia w `Hud/TimerPanel`, karta `WorldMap/CreatureCards.worldBoss`.
 - **Przedmioty, plecak, kowal**: `InventoryService`, `EquipmentService`, `BlacksmithService`, `LootService` →
   `ItemController`, `UI/Screens/BackpackPanel`, `BlacksmithWindow/` → `Data/Items/`, `Data/ItemTraits`, `Logic/ItemBest`.
 - **Questy, zlecenia, dzienne**: `QuestService`, `SideQuestService`, `ContractService` → `QuestController`,
   `QuestJournal`, `QuestDialog` → `Data/Quests/`, `Data/QuestBudget` (+ `tools/quest_budget.luau`).
+  Śledzenie (Prowadź / Śledź): `Logic/QuestFocus` → `UI/QuestTrack`; linia „Teraz”: `Logic/QuestGoal` →
+  `UI/QuestText.goalLine`; kolory questów: `Data/UiPalette.mark`.
+  Potwory questów i
+  spotkania (Q-typy-zadan): `QuestSpawnService`, `QuestEncounterService` → `Logic/QuestSpawns`, `Data/QuestSpawnRules`
+  (+ `tools/audit_quest_kills.luau`).
 - **NPC i sklepy**: `NpcService`, `ShopService` → `NpcController`, `UI/NpcWindow`, `Components/VendorShop` → `Data/Npcs`, `Data/Shops`.
 - **Mapy, podróż, portale**: `WorldService`, `TravelService`, `ZoneService` → `WorldController`, `AreaController`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.

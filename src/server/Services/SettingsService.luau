@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
+local FirstTime = require(Shared.Logic.FirstTime)
 local Keybinds = require(Shared.Logic.Keybinds)
 local HudBar = require(Shared.Logic.HudBar)
 local HudLayout = require(Shared.Logic.HudLayout)
@@ -103,6 +104,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	minimapRotate = function(value)
 		return type(value) == "boolean"
 	end,
+	-- owner 2026-12-15 (minimap audit P5): the minimap's zoom step (the wheel / rivets; the client clamps to its steps)
+	minimapZoom = function(value)
+		return type(value) == "number" and value == math.floor(value) and value >= 1 and value <= 8
+	end,
 	-- S28: camera shake of skills and heavy hits (0 = off, 1 = full).
 	shake = function(value)
 		return type(value) == "number" and value == value and value >= 0 and value <= 1
@@ -114,6 +119,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 		return type(value) == "boolean"
 	end,
 	autoTarget = function(value)
+		return type(value) == "boolean"
+	end,
+	-- elites audit 2026-12-15 (P6): Auto Hunt fights an attacking Elite (true) or stops (false, default)
+	autoGrindElite = function(value)
 		return type(value) == "boolean"
 	end,
 	-- owner 2026-12-09: walking with a left click on the ground (ClickMoveController)
@@ -145,8 +154,26 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	whispers = function(value)
 		return value == "all" or value == "friends"
 	end,
+	-- audit 2026-12-15 (handel P6): trade invitations from everyone, friends and guild mates, or nobody (TradeService)
+	tradeFrom = function(value)
+		return value == "all" or value == "friends" or value == "none"
+	end,
 	friendAlerts = function(value)
 		return type(value) == "boolean"
+	end,
+	-- audit czat 2026-12-15: speech bubbles, party loot lines in the chat, larger chat text
+	chatBubbles = function(value)
+		return type(value) == "boolean"
+	end,
+	chatLoot = function(value)
+		return type(value) == "boolean"
+	end,
+	chatBig = function(value)
+		return type(value) == "boolean"
+	end,
+	-- 2026-12-15 pvp_pojedynek: who may challenge me to a duel (DuelService, Logic/DuelSpot.challengeAllowed)
+	duels = function(value)
+		return value == "all" or value == "friends" or value == "none"
 	end,
 	-- S150: appear offline; who may join my server (FriendService reads both when it writes the presence entry).
 	appearOffline = function(value)
@@ -155,11 +182,19 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	friendJoin = function(value)
 		return value == "friends" or value == "none"
 	end,
+	-- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
+	finderChat = function(value)
+		return type(value) == "boolean"
+	end,
 	-- S134f: the low health warning and the after-fight card.
 	lowHpWarn = function(value)
 		return type(value) == "boolean"
 	end,
 	fightCard = function(value)
+		return type(value) == "boolean"
+	end,
+	-- owner 2026-12-15: the pet's PD ring on the HUD portrait
+	petRing = function(value)
 		return type(value) == "boolean"
 	end,
 	-- S151: achievement toasts (off: one line in the system chat)
@@ -169,6 +204,13 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	-- S151b: the one-time tracking hint of the achievements window was shown (only ever set to true)
 	achHint = function(value)
 		return value == true
+	end,
+	-- start-R02 (Logic/FirstTime): one-time hints and cards shown, and the unlocked HUD views not opened yet
+	seen = function(value)
+		return FirstTime.validSeen(value)
+	end,
+	unlockFresh = function(value)
+		return FirstTime.validFresh(value)
 	end,
 	-- S156: the HUD layout (moved and sized elements; {} = the built-in places)
 	hud = function(value)

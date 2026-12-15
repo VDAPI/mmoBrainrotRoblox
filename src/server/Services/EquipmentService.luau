@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Binding = require(Shared.Logic.Binding)
+local GearPower = require(Shared.Logic.GearPower)
 local Inventory = require(Shared.Logic.Inventory)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
@@ -349,6 +350,10 @@ function EquipmentService.Equip(
 end
 
 function EquipmentService.Unequip(player: Player, slot: string, targetIndex: number?): (boolean, string?)
+	-- audit przedmioty-ekwipunek P8: taking off waits for the trade like equipping and the ring swap
+	if InventoryService.IsTradeLocked(player) then
+		return false, "trade.error.locked"
+	end
 	local char = character(player)
 	if not char then
 		return false, "error.wrongPhase"
@@ -403,44 +408,46 @@ function EquipmentService.SwapRings(player: Player): (boolean, string?)
 	return true, nil
 end
 
--- StatService plug-ins ------------------------------------------------------------------------------------
-
-local function modifierSource(_player: Player, char: Types.CharacterData)
-	local flat: { [string]: number } = {}
-	local pct: { [string]: number } = {}
-	for slot, item in char.equipment do
-		if slot ~= "backpack" then
-			local stats = ItemRoll.itemStats(item)
-			for stat, value in stats.flat do
-				flat[stat] = (flat[stat] or 0) + value
-			end
-			for stat, value in stats.pct do
-				pct[stat] = (pct[stat] or 0) + value
+-- Audit przedmioty-ekwipunek P7 (owner 2026-12-15: "build sets take the weapon and the off-hand"): after a build set
+-- switch (PathService) the weapon and the off-hand the set remembers (item uids, Logic/Paths `gear`) go on again when
+-- they are in the backpack, the weapon first (a two-hander puts the off-hand away by itself). Only puts on: a
+-- remembered item that is gone, or a free hand, changes nothing. Every equip goes through Equip (level, class, trade).
+function EquipmentService.EquipGear(player: Player, gear: { weapon: string?, offhand: string? }?)
+	if not gear then
+		return
+	end
+	for _, slot in { "weapon", "offhand" } do
+		local uid = (gear :: any)[slot]
+		local char = character(player)
+		if type(uid) ~= "string" or not char then
+			continue
+		end
+		local worn = (char.equipment :: any)[slot]
+		if worn and worn.uid == uid then
+			continue
+		end
+		for key, item in char.inventory do
+			local index = tonumber(key)
+			if item.uid == uid and index then
+				EquipmentService.Equip(player, index, slot)
+				break
 			end
 		end
 	end
-	return { key = "source.gear", flat = flat, pct = pct }
+end
+
+-- StatService plug-ins ------------------------------------------------------------------------------------
+
+-- Audit przedmioty-ekwipunek P2: the sums live in Logic/GearPower, so the backpack window's power bar adds the same.
+local function modifierSource(_player: Player, char: Types.CharacterData)
+	return GearPower.source(char.equipment)
 end
 
 local function weaponProvider(
 	_player: Player,
 	char: Types.CharacterData
 ): { dmg: number, mdmg: number, speed: number, ranged: boolean, element: string? }?
-	local item = char.equipment.weapon
-	if not item then
-		return nil
-	end
-	local weapon = ItemRoll.itemStats(item).weapon
-	if not weapon then
-		return nil
-	end
-	return {
-		dmg = weapon.dmg,
-		mdmg = weapon.mdmg,
-		speed = weapon.speed,
-		ranged = weapon.ranged,
-		element = weapon.element,
-	}
+	return GearPower.weapon(char.equipment)
 end
 
 -- S57 (ROZWOJ 2.8): base types in the weapon and off-hand slots, for the path weapon rules (Logic/Paths.weaponOk).

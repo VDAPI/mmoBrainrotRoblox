@@ -64,6 +64,15 @@ ResourceService.FilterPriority = table.freeze({
 	arena = 100,
 })
 
+-- Cleric A G1 (Calm Breath): a factor on every player's mana regeneration (SkillService sets it; default 1).
+local manaRegenFactor: (player: Player) -> number = function(_player: Player): number
+	return 1
+end
+
+function ResourceService.SetManaRegenFactor(factor: (player: Player) -> number)
+	manaRegenFactor = factor
+end
+
 -- Adds a filter that may reduce incoming damage. Lower priority runs first; equal priorities keep registration order.
 function ResourceService.SetDamageFilter(filter: DamageFilter, priority: number)
 	local at = #damageFilters + 1
@@ -343,7 +352,9 @@ local function regenerate(dt: number)
 		-- S158: the energy base regenerates slower in combat (Data/Stats energyRegenCombatMul); mana keeps its rate
 		local energyRate = if inCombat then v.energyRegenCombat or v.energyRegen else v.energyRegen
 		pool.hp = math.min(v.maxHp, pool.hp + hpRate * dt)
-		pool.mana = math.min(v.maxMana, pool.mana + v.manaRegen * dt)
+		-- G1 Calm Breath: the factor is asked only while mana is missing
+		local manaRate = if pool.mana < v.maxMana then v.manaRegen * manaRegenFactor(player) else v.manaRegen
+		pool.mana = math.min(v.maxMana, pool.mana + manaRate * dt)
 		pool.energy = math.min(v.maxEnergy, pool.energy + energyRate * dt)
 		publish(player, pool)
 	end

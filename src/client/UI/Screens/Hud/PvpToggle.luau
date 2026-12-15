@@ -12,16 +12,20 @@
 -- Package A review (owner 2026-11-10): the state is the real one (UI/PvpState, the portrait dot's words: "Red zone: PvP
 -- is always on"), not the player's own switch, which said "OFF" in a red zone where anyone may attack; and a press held
 -- for the tooltip (Logic/PotionPress.TIP_HOLD) was reading it, so its release does not start a switch.
+-- 2026-12-15 pvp_ochrona (audit pvp_strefy P2): while the novice shield holds the button shows a shield and a tap asks
+-- to take the shield off for good (UI/NoviceShield); the tooltip says "Novice shield up to level 20".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
+local NoviceShield = require(script.Parent.Parent.Parent.NoviceShield)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
@@ -42,7 +46,15 @@ local SIZE = SPOT.w
 local BADGE = HudStack.PVP_BADGE
 local ART = UiArt.hud("pvp") -- S119
 
-local function PvpToggle(scope: Scope): Instance
+export type Props = {
+	ShowModal: ((spec: any) -> ())?, -- 2026-12-15 pvp_ochrona: the novice shield's dialog
+}
+
+local SHIELD_ART = UiArt.hud("slot_offhand")
+
+local function PvpToggle(scope: Scope, props: Props?): Instance
+	local showModal = if props then props.ShowModal else nil
+	local novice = PvpState.novice(scope)
 	local enabled = State.Value({ "character", "pvpEnabled" })
 	local pvp = State.Value({ "pvp" })
 	local zone = State.Value({ "zone" })
@@ -66,7 +78,9 @@ local function PvpToggle(scope: Scope): Instance
 	end)
 	local isOn = scope:Computed(function(use): boolean
 		local z = use(zoneType)
-		if z == "red" then
+		if use(novice) then
+			return false
+		elseif z == "red" then
 			return true
 		elseif z == "green" then
 			return false
@@ -92,6 +106,10 @@ local function PvpToggle(scope: Scope): Instance
 		if heldFor >= PotionPress.TIP_HOLD then
 			return
 		end
+		if Fusion.peek(novice) then
+			NoviceShield.confirm(showModal)
+			return
+		end
 		PvpSwitch.request() -- UI plan phase 2: the same request as the portrait's dot (UI/PvpSwitch)
 	end
 
@@ -101,7 +119,10 @@ local function PvpToggle(scope: Scope): Instance
 		end
 		return if use(isOn) then Theme.Iron.Text else Theme.Iron.Heading
 	end)
-	local artShown = ArtIcon.Shown(scope, ART)
+	local art = scope:Computed(function(use): string
+		return if use(novice) then SHIELD_ART else ART
+	end)
+	local artShown = ArtIcon.Shown(scope, art)
 	local button = scope:New("TextButton")({
 		Name = "PvpToggle",
 		-- W29: under the menu drawer button left of the minimap on a phone in landscape (Logic/PhoneHud)
@@ -129,7 +150,10 @@ local function PvpToggle(scope: Scope): Instance
 			return if use(zoneType) == "green" then 0.45 else 0.05
 		end),
 		Text = scope:Computed(function(use): string
-			return if use(artShown) then "" else "⚔"
+			if use(artShown) then
+				return ""
+			end
+			return if use(novice) then "🛡" else "⚔"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Title,
@@ -140,7 +164,7 @@ local function PvpToggle(scope: Scope): Instance
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			-- S119: the PvP silhouette in the colour of the state once loaded.
 			ArtIcon.Image(scope, {
-				Key = ART,
+				Key = art,
 				Tint = glyphColor,
 				Size = UDim2.fromScale(0.6, 0.6),
 				Position = UDim2.fromScale(0.5, 0.5),
@@ -152,6 +176,9 @@ local function PvpToggle(scope: Scope): Instance
 					return if use(isOn) then 4 else Theme.Stroke.Normal
 				end),
 				Color = scope:Computed(function(use): Color3
+					if use(novice) then
+						return Theme.Pvp.Novice
+					end
 					return if use(isOn) then Theme.Zone.Red else Theme.Iron.Rule
 				end),
 			}),
@@ -189,7 +216,9 @@ local function PvpToggle(scope: Scope): Instance
 				BackgroundColor3 = Theme.Iron.Surface,
 				BackgroundTransparency = Theme.HudAlpha,
 				Visible = scope:Computed(function(use): boolean
-					return not use(PhoneLayout.Compact) and (use(remaining) ~= nil or use(zoneType) == "red")
+					return not use(PhoneLayout.Compact)
+						and not use(novice)
+						and (use(remaining) ~= nil or use(zoneType) == "red")
 				end),
 				Text = scope:Computed(function(use): string
 					local left = use(remaining)
@@ -231,9 +260,12 @@ local function PvpToggle(scope: Scope): Instance
 			if left then
 				return Text.get(use, "pvp.dot.switchingIn", { seconds = math.ceil(left) })
 			end
-			return Text.get(use, `pvp.dot.{use(indicator)}`)
+			return Text.get(use, `pvp.dot.{use(indicator)}`, { level = Config.PvpProtection.noviceLevel })
 		end),
 		scope:Computed(function(use): string
+			if use(novice) then
+				return Text.get(use, "pvp.novice.info")
+			end
 			return Text.get(use, `pvp.rules.{use(zoneType)}`)
 		end)
 	)

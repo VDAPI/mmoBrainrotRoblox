@@ -1,8 +1,8 @@
 --!strict
 -- The guide (S25, DESIGN §23): one navigation target at a time (UI/NavTarget). "Guide" draws a path on the
--- ground to it and keeps the HUD bar up to date; "Walk" makes the character follow that path by itself (same
--- map only), like a click on the map in Margonem. A target on another map leads to the next portal on the route
--- (Logic/MapRoute) and recomputes itself after the teleport.
+-- ground to it and keeps the HUD bar up to date; "Walk" makes the character follow that path by itself, like a click
+-- on the map in Margonem. A target on another map leads to the next portal on the route (Logic/MapRoute) and
+-- recomputes itself after the teleport.
 --   * Path: PathfindingService on the client (agent from the character), simplified by Logic/NavPath. The
 --     client only knows the streamed world, so a far goal gets a partial path of at most Config.Nav.pathRange
 --     studs towards it. Recomputed at the start, when the goal moves, when the player leaves the path (more than
@@ -12,7 +12,8 @@
 --     studs on the first Config.Nav.ahead studs of the path, moved only when the player advances, plus a beacon
 --     over the goal when it is close.
 --   * Walk: Humanoid:MoveTo from waypoint to waypoint (jumps where the path jumps). Stopped by WASD / the
---     joystick, a jump, picking an attack target, opening a service window, death and teleports. Walking does
+--     joystick, a jump, picking an attack target, opening a service window, a hit, death and teleports (a portal
+--     on its own route excepted). Walking does
 --     not leave combat: nothing changes on the server, it is ordinary movement.
 --   * Arriving (Config.Nav.arrive, NPCs Config.Nav.arriveNpc) clears the target; a walk to an NPC ends facing
 --     them with the "Talk [E]" hint.
@@ -28,6 +29,17 @@
 --   * The path comes from Util/PathAgent (agent radius 2, height 5, jumps). The walk skips waypoints it already passed
 --     and watches for stalls (Logic/WalkStall): jump once, a new path, a step aside and a new path, then a new path
 --     again; one more stall stops the walk with a short note.
+-- 2026-12-15 (audit R01 nawigacja, owner accepted P1 + P2): one trail ("Szlak") and one target at a time, one button
+-- "Idź do" everywhere (the tracker, the journal, the map's cards and ground menu, the boss and event panels).
+--   * The story and tutorial guide (GuidePointerController) no longer draws its own straight chevrons: it only
+--     suggests its target here (NavController.Suggest) while the player has not picked one of their own; a suggestion
+--     the player closed (× or arrived) stays away until the story moves on.
+--   * "Idź do" walks the whole route, also to another map: to the way out (Logic/MapRoute), through it (by itself when
+--     the portal asks nothing: no area to pick, no warning; else it stops there with the "Travel [E]" hint) and on to
+--     the target after the map change. The bar says the distance to the target itself, not to the portal.
+--   * A monster's hit (the character's HP drops) stops the walk too, with a short note.
+--   * The trail is warm lamp dust (#FFB35C, the cold-dusk look) on the next Config.Nav.ahead studs, gone behind the
+--     player, and a column of light over the final target.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +47,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -48,6 +61,7 @@ local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local PathAgent = require(script.Parent.Parent.Util.PathAgent)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
@@ -64,6 +78,12 @@ local NPC_STAND = 5 -- studs in front of an NPC where the guide ends
 local PORTAL_NEAR = 12 -- studs from a portal on the way that show the "Travel [E]" hint
 local MOVE_TO_REFRESH = 1 -- seconds between MoveTo calls to the same waypoint (MoveTo gives up after 8 s)
 local DEBUG_POOL = 80
+local PORTAL_REACH = 8 -- studs from a way out where a walk stops and goes through (inside Portals.PROMPT_RANGE)
+local DUST = Color3.fromHex("#FFB35C") -- the trail's warm lamp light (audit R01 P5, the cold-dusk look)
+local BEACON_HEIGHT = 60 -- studs of the column of light over the final target
+local BEACON_ALPHA = 0.55
+local BEACON_RANGE = 600 -- studs within which the column shows (about what the client streams)
+local RESUME_DELAY = 1 -- seconds after a map change before a walk through a portal goes on
 
 local scope = Fusion.scoped(Fusion)
 local TargetController: any
@@ -99,6 +119,17 @@ local stall = WalkStall.new()
 local sidestepUntil = -math.huge -- stepping aside (stuck), no waypoint MoveTo until then
 local sidestepFlip = false
 local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, recover = NAV.stallRecover }
+-- A walk across maps: the map it goes on after the portal (nil = none) and from when; the way out being used now.
+local resumeOn: string? = nil
+local resumeAt = -math.huge
+local travelling: string? = nil -- the portal id asked to travel by itself (one request per portal)
+-- The route's length after the way out on this map (MapRoute.length), cached per map and target.
+local restKey = ""
+local restLength = 0
+-- The story's suggestion (Suggest): whether the target now is one, its key, and the one the player closed.
+local suggested = false
+local suggestKey = ""
+local mutedKey: string? = nil
 
 local folder: Folder? = nil
 local pool: { BasePart } = {}
@@ -173,19 +204,37 @@ local function ensurePool()
 		return
 	end
 	table.clear(pool)
+	-- 2026-12-15 (audit P5, minimum): warm lamp dust instead of gold diamonds, a column of light over the target
 	for i = 1, NAV.pool do
-		table.insert(pool, newMarker(`Step{i}`, Vector3.new(1.1, 0.15, 1.1), Color3.fromHex("#E8C25A")))
+		table.insert(pool, newMarker(`Step{i}`, Vector3.new(0.7, 0.7, 0.7), DUST, Enum.PartType.Ball))
 	end
-	beacon = newMarker("Beacon", Vector3.new(10, 0.7, 0.7), Color3.fromHex("#F2E28A"), Enum.PartType.Cylinder)
+	local column = newMarker("Beacon", Vector3.new(BEACON_HEIGHT, 1.4, 1.4), DUST, Enum.PartType.Cylinder)
+	local light = Instance.new("PointLight")
+	light.Color = DUST
+	light.Range = 14
+	light.Brightness = 1.5
+	light.Enabled = false
+	light.Parent = column
+	beacon = column
+end
+
+local function showBeacon(on: boolean)
+	local column = beacon
+	if not column then
+		return
+	end
+	column.Transparency = if on then BEACON_ALPHA else 1
+	local light = column:FindFirstChildOfClass("PointLight")
+	if light then
+		light.Enabled = on
+	end
 end
 
 local function hideMarkers()
 	for _, part in pool do
 		part.Transparency = 1
 	end
-	if beacon then
-		beacon.Transparency = 1
-	end
+	showBeacon(false)
 end
 
 -- Ground height at a world XZ, or nil without ground. The terrain first (portal arches, roofs and NPCs would
@@ -254,21 +303,22 @@ local function placeMarkers(rootPosition: Vector3)
 			if straight then
 				y = ground(marker.x, marker.z, rootPosition.Y) or (rootPosition.Y - 2.5)
 			end
-			local yaw = math.atan2(-marker.dx, -marker.dz)
-			part.CFrame = CFrame.new(marker.x, y + 0.2, marker.z) * CFrame.Angles(0, yaw + math.rad(45), 0)
-			part.Transparency = 0.15
+			part.CFrame = CFrame.new(marker.x, y + 0.45, marker.z)
+			-- the dust fades out towards the trail's far end (nearest the player brightest)
+			part.Transparency = 0.1 + 0.6 * (i - 1) / math.max(#markers, 1)
 		else
 			part.Transparency = 1
 		end
 	end
 	local goal = goalWorld
-	if beacon then
-		if goal and finalGoal and flat(goal, rootPosition) <= NAV.ahead then
+	local column = beacon
+	if column then
+		if goal and finalGoal and flat(goal, rootPosition) <= BEACON_RANGE then
 			local y = ground(goal.X, goal.Z, goal.Y) or goal.Y
-			beacon.CFrame = CFrame.new(goal.X, y + 5, goal.Z) * CFrame.Angles(0, 0, math.rad(90))
-			beacon.Transparency = 0.35
+			column.CFrame = CFrame.new(goal.X, y + BEACON_HEIGHT / 2, goal.Z) * CFrame.Angles(0, 0, math.rad(90))
+			showBeacon(true)
 		else
-			beacon.Transparency = 1
+			showBeacon(false)
 		end
 	end
 	lastAlong = progress.along
@@ -303,8 +353,11 @@ local function resetPath()
 	showDebug()
 end
 
--- Stops walking (keeps the target). `quiet` = no movement reset (the player is moving themselves).
+-- Stops walking (keeps the target). `quiet` = no movement reset (the player is moving themselves). Also forgets a
+-- walk waiting at a portal to go on on the next map (the player took over).
 function NavController.StopWalk(quiet: boolean?)
+	resumeOn = nil
+	travelling = nil
 	if not Fusion.peek(NavTarget.Walking) then
 		return
 	end
@@ -318,6 +371,11 @@ end
 
 function NavController.Clear()
 	NavController.StopWalk()
+	-- a story suggestion the player closed (or reached) stays away until the story moves on
+	if suggested then
+		mutedKey = suggestKey
+	end
+	suggested = false
 	NavTarget.Target:set(nil)
 	NavTarget.Distance:set(nil)
 	NavTarget.Via:set(nil)
@@ -331,6 +389,7 @@ end
 -- Shows the path to `target` (map-relative, any map).
 function NavController.Guide(target: NavTarget.Target)
 	NavController.StopWalk()
+	suggested = false
 	NavTarget.Target:set(target)
 	goalKey = ""
 	hinted = ""
@@ -374,10 +433,16 @@ function NavController.WalkToNpc(npcId: string): boolean
 	})
 end
 
--- Walks to `target` (only on the current map); returns false when it is elsewhere.
+local function targetKey(target: NavTarget.Target): string
+	return `{target.map}:{math.floor(target.x)}:{math.floor(target.z)}:{target.npc or ""}`
+end
+
+-- "Idź do" (audit R01 P2): walks to `target` along the whole route, also on another map (through the ways out);
+-- false when there is no way there.
 function NavController.Walk(target: NavTarget.Target): boolean
-	if target.map ~= currentMap() then
-		Toast.push(Text.now("nav.walkOtherMap"), "info", 3)
+	local here = currentMap()
+	if here and target.map ~= here and not target.follow and not MapRoute.path(here, target.map, isOpen) then
+		Toast.push(Text.now("nav.noRoute"), "warning", 4)
 		return false
 	end
 	NavController.Guide(target)
@@ -387,6 +452,44 @@ function NavController.Walk(target: NavTarget.Target): boolean
 	sidestepUntil = -math.huge
 	NavTarget.Walking:set(true)
 	return true
+end
+
+-- Audit R01 P1 (one trail): the story and tutorial guide (GuidePointerController) suggests its target; it becomes the
+-- trail only while the player has no target of their own, and nil takes back the suggestion it made. Silent (no
+-- toast); never walks. Safe to call every tick.
+function NavController.Suggest(target: NavTarget.Target?)
+	if not target then
+		mutedKey = nil
+		if suggested then
+			suggested = false
+			NavController.Clear()
+			mutedKey = nil
+		end
+		return
+	end
+	local key = targetKey(target)
+	if mutedKey ~= nil and mutedKey ~= key then
+		mutedKey = nil
+	end
+	if key == mutedKey then
+		return
+	end
+	local current = Fusion.peek(NavTarget.Target)
+	if current and not suggested then
+		return -- the player's own target leads
+	end
+	if suggested and key == suggestKey and current then
+		return
+	end
+	NavController.Guide(target)
+	suggested = true
+	suggestKey = key
+end
+
+-- The world point the trail leads to now (the target, or the way out on the route), nil without a target; for the
+-- screen-edge arrow (GuidePointerController).
+function NavController.Goal(): Vector3?
+	return if Fusion.peek(NavTarget.Target) then goalWorld else nil
 end
 
 -- Nearest reachable point around a map-relative position on the current map (not water, not a wall), or nil.
@@ -542,7 +645,7 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 	end
 	local party = State.Get({ "party" })
 	if type(party) ~= "table" then
-		return nil
+		return if target.seek then target else nil -- 2026-12-15 ("Go to" a friend): the last known place
 	end
 	for _, member in party.members do
 		if member.id == target.follow then
@@ -557,7 +660,7 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 			return moved
 		end
 	end
-	return nil
+	return if target.seek then target else nil
 end
 
 -- Whether the character already passed `waypoint` on the way to `nextPoint` (it stands beyond it, nearer the next one).
@@ -569,6 +672,48 @@ local function passed(position: Vector3, waypoint: Point, nextPoint: Point?): bo
 	local along = Vector3.new(n.X - w.X, 0, n.Z - w.Z)
 	local from = Vector3.new(position.X - w.X, 0, position.Z - w.Z)
 	return along.Magnitude > 0.1 and from:Dot(along) > 0 and flat(position, n) < along.Magnitude
+end
+
+-- Whether going through `exit` asks the player nothing (as WorldController's portal: no area to pick, no red zone or
+-- level warning, no boss gate, not a walk-in cave whose arch stands deeper in its hall): then a walk goes through it.
+local function asksNothing(exit: MapRoute.Exit): boolean
+	if exit.kind == "dungeon" or not isOpen(exit.target) then
+		return false
+	end
+	local map = Maps.get(exit.target)
+	local portal = Portals.get(exit.id)
+	if not map or not portal or portal.hall then
+		return false
+	end
+	if Areas.byMap[exit.target] ~= nil and string.sub(exit.id, -5) ~= "_exit" then
+		return false -- the area picker
+	end
+	local level = tonumber(State.Get({ "character", "level" })) or 1
+	return map.zone ~= "red" and level >= map.minLevel
+end
+
+-- A walk reached the way out on its route: it stops there and goes on on the next map; through the portal by itself
+-- when it asks nothing, else the "Travel [E]" hint (step) asks the player.
+local function atPortal(exit: MapRoute.Exit)
+	if not Fusion.peek(NavTarget.Walking) then
+		return
+	end
+	NavTarget.Walking:set(false)
+	WalkStall.reset(stall)
+	sidestepUntil = -math.huge
+	TargetController.Halt()
+	resumeOn = exit.target
+	if asksNothing(exit) and travelling ~= exit.id then
+		travelling = exit.id
+		hinted = exit.id
+		task.spawn(function()
+			local ok = Net.Invoke("UsePortal", exit.id)
+			if not ok and travelling == exit.id then
+				travelling = nil
+				hinted = "" -- the hint shows on the next tick: the player goes through
+			end
+		end)
+	end
 end
 
 local function stuck(text: string)
@@ -691,9 +836,15 @@ local function step()
 		end
 		goal = offset + Vector3.new(exit.x, 0, exit.z)
 		NavTarget.Via:set(exit.target)
-		if Fusion.peek(NavTarget.Walking) then
-			NavController.StopWalk()
-		end
+	end
+	-- a walk through a portal goes on on the next map (after the loading)
+	if resumeOn == mapId and os.clock() >= resumeAt and not Fusion.peek(NavTarget.Walking) then
+		resumeOn = nil
+		travelling = nil
+		TargetController.Stop()
+		WalkStall.reset(stall)
+		sidestepUntil = -math.huge
+		NavTarget.Walking:set(true)
 	end
 	-- Goal height: the ground there when it is known, else the character's.
 	local y = ground(goal.X, goal.Z, r.Position.Y)
@@ -701,7 +852,22 @@ local function step()
 	goalWorld = goal
 
 	local distance = flat(r.Position, goal)
-	NavTarget.Distance:set(distance)
+	-- the bar says the way to the target itself: to the way out, then the rest of the route (Logic/MapRoute)
+	local total = distance
+	if exit then
+		local key = `{mapId}>{targetKey(target)}`
+		if key ~= restKey then
+			restKey = key
+			local route = MapRoute.route(
+				{ map = mapId, x = exit.x, z = exit.z },
+				{ map = target.map, x = target.x, z = target.z },
+				isOpen
+			)
+			restLength = if route then MapRoute.length(route, 2) else 0
+		end
+		total += restLength
+	end
+	NavTarget.Distance:set(total)
 
 	if finalGoal then
 		-- NPCs: close to the NPC itself or at the spot in front of them (both inside the "Talk" prompt range).
@@ -715,7 +881,17 @@ local function step()
 			arrived(target, npcPosition)
 			return
 		end
-	elseif exit and distance <= PORTAL_NEAR and hinted ~= exit.id then
+	elseif exit and distance <= PORTAL_NEAR then
+		if distance <= PORTAL_REACH then
+			atPortal(exit)
+		end
+	end
+	if
+		exit
+		and distance <= PORTAL_NEAR
+		and hinted ~= exit.id
+		and not (Fusion.peek(NavTarget.Walking) and asksNothing(exit))
+	then
 		hinted = exit.id
 		local touch = Fusion.peek(Device.Touch) == true
 		local key = if exit.kind == "dungeon"
@@ -752,7 +928,7 @@ local function step()
 		if markersDirty or math.abs(progress.along - lastAlong) >= NAV.spacing / 2 then
 			placeMarkers(r.Position)
 		end
-		if Fusion.peek(NavTarget.Walking) and finalGoal then
+		if Fusion.peek(NavTarget.Walking) then
 			walkStep(r, h, goal)
 		end
 	end
@@ -808,7 +984,7 @@ function NavController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
 	-- Owner 2026-12-07: Esc stops the walk first (the next Esc clears the target, then opens the menu)
 	WindowManager.AddEscapeHandler(function(): boolean
-		if Fusion.peek(NavTarget.Walking) then
+		if Fusion.peek(NavTarget.Walking) or resumeOn ~= nil then
 			NavController.StopWalk()
 			return true
 		end
@@ -846,11 +1022,28 @@ function NavController.Start()
 			NavController.StopWalk(true)
 		end
 	end)
-	-- Teleports (map change) and death stop the walk; the guide recomputes on the new map.
+	-- Teleports (map change) and death stop the walk; the guide recomputes on the new map. A walk through a portal on
+	-- its route goes on there (step, after RESUME_DELAY).
 	scope:Observer(State.Value({ "character", "location", "map" })):onChange(function()
+		local carry = if resumeOn ~= nil and resumeOn == currentMap() then resumeOn else nil
 		NavController.StopWalk(true)
+		resumeOn = carry
+		resumeAt = os.clock() + RESUME_DELAY
 		goalKey = ""
 		hinted = ""
+		restKey = ""
+	end)
+	-- Audit R01 P2 (owner: "Idź do" stops when a monster attacks): the character's HP drops while it walks.
+	local hp = State.Value({ "character", "hp" })
+	local lastHp: number? = nil
+	scope:Observer(hp):onChange(function()
+		local value = Fusion.peek(hp)
+		local hit = type(value) == "number" and lastHp ~= nil and value < lastHp
+		lastHp = if type(value) == "number" then value else nil
+		if hit and (Fusion.peek(NavTarget.Walking) or resumeOn ~= nil) and State.Get({ "death" }) == nil then
+			NavController.StopWalk()
+			Toast.push(Text.now("nav.attacked"), "warning", 3)
+		end
 	end)
 	State.Changed:Connect(function()
 		if State.Get({ "death" }) ~= nil then
@@ -861,7 +1054,9 @@ function NavController.Start()
 		end
 	end)
 	player.CharacterAdded:Connect(function()
+		local carry = resumeOn
 		NavController.StopWalk(true)
+		resumeOn = carry -- a new character on the map change of a walk through a portal
 		goalKey = ""
 		hideMarkers()
 	end)

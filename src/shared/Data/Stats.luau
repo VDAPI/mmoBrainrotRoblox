@@ -61,6 +61,11 @@ local DEFS: { StatDef } = {
 	{ id = "goldBonus", group = "other", format = "pct", decimals = 0 },
 	-- Cheaper potions at shops (guild skill "healer", S12).
 	{ id = "potionDiscount", group = "other", format = "pct", decimals = 0, cap = 50 },
+	-- 2026-12-15 (audyt-spolecznosc P7): ordinary potions restore more (guild skill "healer")
+	{ id = "potionHeal", group = "other", format = "pct", decimals = 0, cap = 50 },
+	-- Owner 2026-12-15 (pets variant A): a higher chance of a quest item from a kill (QuestLogic.amount `collectMul`;
+	-- the travel pets, Data/PetLevels.GROWTH)
+	{ id = "questDrop", group = "other", format = "pct", decimals = 1, cap = 50 },
 } :: any
 
 local byId: { [string]: StatDef } = {}

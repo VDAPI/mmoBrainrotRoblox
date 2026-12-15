@@ -24,6 +24,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HuntShopWindow = require(script.Parent.Parent.UI.Screens.HuntShopWindow)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
+local AnglerWindow = require(script.Parent.Parent.UI.Screens.AnglerWindow)
 local PortalShopWindow = require(script.Parent.Parent.UI.Screens.PortalShopWindow)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -115,6 +116,7 @@ local SERVICE_WINDOWS = {
 	"huntshop", -- S134k
 	"wanderer", -- S159w
 	"portalshop", -- S160k
+	"angler", -- owner 2026-12-15
 }
 -- S97: the mounts window opens anywhere (J, the HUD menu); it closes with the NPC's windows only when the
 -- stablemaster's dialog opened it. S126: the arena window the same way (U, the HUD menu, the Arena Master).
@@ -144,6 +146,7 @@ local SERVICE_TO_WINDOW: { [string]: string } = {
 	look = "look", -- S132: the barber (PremiumController registers the window)
 	wanderer = "wanderer", -- S159w: the wandering merchant's goods
 	portalshop = "portalshop", -- S160k: the Portal Master's teleport stones
+	angler = "angler", -- owner 2026-12-15: the Master Angler's rods (AnglerController registers the window)
 }
 
 local function heal(npcId: string)
@@ -572,7 +575,7 @@ local function registerWindows()
 		titleKey = "window.deposit.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
-			return DepositWindow(s)
+			return DepositWindow(s, { ShowModal = WindowManager.ShowModal })
 		end,
 	})
 	WindowManager.Register({
@@ -656,6 +659,15 @@ local function registerWindows()
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return PortalShopWindow(s, { NpcId = NpcController.Current, ShowModal = WindowManager.ShowModal })
+		end,
+	})
+	-- owner 2026-12-15: the Master Angler's rods and upgrades
+	WindowManager.Register({
+		id = "angler",
+		titleKey = "angler.title",
+		size = NpcWindow.SIZE,
+		build = function(s)
+			return AnglerWindow(s, { NpcId = NpcController.Current })
 		end,
 	})
 	WindowManager.Register({

@@ -20,6 +20,8 @@ local LOOKS = { "look", "size", "aura", "color", "icon", "glyph", "parts", "colo
 return {
 	BALANCE_MODULES = {
 		{ path = "Data/AreaProfiles" },
+		-- owner 2026-12-15: fishing rods (prices, levels, fishing numbers, upgrade steps)
+		{ path = "Data/Rods" },
 		-- S126: the ranked arena (Elo, tiers, brackets, the queue window, match rules); VENUES are geometry, the
 		-- lookups are functions of an id
 		{ path = "Data/Arena", omit = { "VENUES", "bracket", "mode", "venue", "shopOf", "shopByKey" } },
@@ -30,9 +32,12 @@ return {
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
 		{ path = "Data/Blessings", omit = LOOKS },
 		{ path = "Data/Bonuses" },
+		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (audit pvp_strefy P3)
+		{ path = "Data/Bounty" },
 		{ path = "Data/BossTuning" },
 		-- S149: `all` and `world` repeat the records of `byId` (the world boss is dumped there too)
-		{ path = "Data/Bosses", omit = { "all", "world", table.unpack(LOOKS) } },
+		-- lochy-R01: `anchors` are arena geometry (where helpers rise), `school` the hint keys
+		{ path = "Data/Bosses", omit = { "all", "world", "anchors", "school", table.unpack(LOOKS) } },
 		{ path = "Data/BuffCategories" },
 		{ path = "Data/Classes", omit = LOOKS },
 		{ path = "Data/Combat" },
@@ -48,6 +53,15 @@ return {
 		{ path = "Data/GuildProgress", omit = { "goalById", "GROUPS" } },
 		-- S134k: the Huntmaster's shop (prices in Hunter's Marks, weekly limits); byKey repeats ENTRIES
 		{ path = "Data/HuntShop", omit = { "byKey", "GROUPS" } },
+		-- Hunter A (P0): the rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (init only gathers them),
+		-- P6b the Marksman's node numbers
+		{ path = "Data/HunterRules/Falcon" },
+		{ path = "Data/HunterRules/Focus" },
+		{ path = "Data/HunterRules/Marksman" },
+		{ path = "Data/HunterRules/Momentum" },
+		{ path = "Data/HunterRules/Snare" },
+		{ path = "Data/HunterRules/Trapper" }, -- Hunter A P6c: the Trapper's venom
+		{ path = "Data/HunterRules/Trophies" },
 		{ path = "Data/ItemTraits", omit = LOOKS },
 		-- S134g: skill effects of Legendary and Mythic items (bp numbers and the ItemScore estimate); byId repeats `list`
 		{ path = "Data/ItemEffects", omit = { "byId", "nameKey", "lineKey", "TIERS", table.unpack(LOOKS) } },
@@ -81,6 +95,11 @@ return {
 		{ path = "Data/MonsterRelease", pick = { "fwd", "side" } },
 		-- owner 2026-12-09: the two small bonuses of each pet and their limits
 		{ path = "Data/PetBonuses" },
+		-- owner 2026-12-15 (pets variant A): pet levels (PD curve, PD per source, daily limits, growth per level), the
+		-- fighting pet (shares of HPref, mana, skills) and the treats (PD, drop chances, the Trainer's price)
+		{ path = "Data/PetLevels" },
+		{ path = "Data/PetCombat" },
+		{ path = "Data/PetTreats" },
 		-- S96: mount speed and start levels are pace numbers; the look, the riding rules, the rider pose and the real
 		-- model hook are not
 		-- S97: the look scale is geometry too
@@ -90,10 +109,12 @@ return {
 		{ path = "Data/Paths/Mage" },
 		{ path = "Data/Paths/Warrior" },
 		-- list / byId / byClass are the records of the class files (dumped there)
-		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass" } },
+		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass", "trees" } },
 		{ path = "Data/Progression" },
 		-- S98: the quest EXP budget and the new quest lists (boss, weekly, the S99 contracts)
 		{ path = "Data/QuestBudget" },
+		-- Q-typy-zadan: the level, population, credit and encounter rules of quest monsters (Logic/QuestSpawns)
+		{ path = "Data/QuestSpawnRules" },
 		{ path = "Data/Quests/Boss" },
 		-- S99: RULES.penalty are the rotation weights of Logic/ContractGen (which area, not how much)
 		{ path = "Data/Quests/Contracts", omit = { "penalty" } },
@@ -159,6 +180,7 @@ return {
 		"Transmog", -- S154: item looks at the smith (gold and essence; outside the pace model)
 		"ExpReset", -- owner 2026-12-08: the Monk of Oblivion's EXP reset (a gold sink outside the pace model)
 		"ExpFreeze", -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (a gold sink outside the pace model)
+		"Deposit", -- przedmioty/depozyt 2026-12-15: vault upgrades for gold (a gold sink outside the pace model)
 	},
 	NOT_BALANCE = {
 		["Data/AdminCommands"] = "sekret",
@@ -171,10 +193,13 @@ return {
 		["Data/ItemIconAtlas"] = "generowane",
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
+		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
+		["Data/Paths/Tree"] = "generator", -- drzewka 2.0: expands a class TreeDef (no numbers)
 		["Data/Areas/init"] = "sklejka",
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
 		["Data/Skills/Build"] = "sklejka",
+		["Data/HunterRules/init"] = "sklejka", -- Hunter A (P0): gathers the HunterRules modules, hook and skill ids
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
@@ -236,6 +261,8 @@ return {
 		["Data/FaceKit"] = "wygląd", -- owner 2026-12-08: the Blender face kit (beards, details, face masks)
 		["Data/FaceKitPieces"] = "wygląd", -- owner 2026-12-08: its pieces (generated by tools/faces/gen_pieces.py)
 		["Data/ClassLooks"] = "wygląd", -- S132: class looks, creator choices, catalog hooks (DESIGN-17 §9a)
+		["Data/ClassIntro"] = "wygląd", -- start-R02 kreator: creator class scene (bars for new players, backdrop, look)
+		["Data/NamePools"] = "teksty", -- start-R02 kreator: syllables of the creator's rolled names
 		["Data/LayeredLooks"] = "wygląd", -- 2026-12-07/11: layered class looks (cage-fitted layers) over the base kits
 		["Data/LayeredOutfits"] = "wygląd", -- 2026-12-12: generated layered looks of the pattern sheet's outfits
 		["Data/LayeredKitSway"] = "wygląd", -- 2026-12-12: generated swinging panels of those outfits' kits
@@ -263,9 +290,12 @@ return {
 		["Data/BodyGroups"] = "reguły", -- owner 2026-11-10: which bodies collide (players, monsters, their blockers)
 		["Data/Portals"] = "świat",
 		["Data/Npcs"] = "świat",
+		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
 		["Data/Fish"] = "zbieractwo",
 		["Data/GatherNodes"] = "zbieractwo",
+		["Data/Experiments"] = "odkrycia", -- ALCH-2 2026-12-15: the Experiment Cauldron (recipes as sets, looks, short buffs)
+		["Data/Items/Strange"] = "odkrycia", -- ALCH-2 2026-12-15: Strange Potions generated from Data/Experiments
 	} :: { [string]: string },
 	reasons = {
 		["Bosses:FEW[1].hp"] = {
@@ -285,11 +315,129 @@ return {
 				session = "2026-12-09",
 				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
 			},
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau): 1.15 -> 2.1",
+			},
 		},
 		["Bosses:FEW[2].damage"] = {
 			{
 				session = "2026-12-09",
 				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
+			},
+		},
+		["Bosses:FEW[3].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[3].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[4].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[4].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[5].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[5].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[1].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[2].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[3].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[4].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[5].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:SPLIT.inside"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 1, owner accepted): one golden circle rule for every boss and party size, solo too: each fighter inside takes 0.4 of its own max HP whoever else stands there, nobody inside = 1.2 on every fighter (kills); no defence (Logic/BossMechanics.splitPct)",
+			},
+		},
+		["Bosses:SPLIT.empty"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 1, owner accepted): one golden circle rule for every boss and party size, solo too: each fighter inside takes 0.4 of its own max HP whoever else stands there, nobody inside = 1.2 on every fighter (kills); no defence (Logic/BossMechanics.splitPct)",
+			},
+		},
+		["Bosses:byId.grimrok.partyHp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 7): Grimrok, the first boss, ~3-4 min for 3 players and ~6 for 2 with skills: x0.49 of the FEW party rows",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[boulder].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.azgor.attacks[volcanoHeart].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[iceComet].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.hrimvald.attacks[shatterStone].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["MonsterAbilities:byId.warlordRally.split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
 			},
 		},
 		["Bosses:FURY.after"] = {
@@ -2845,6 +2993,10 @@ return {
 				session = "S92",
 				why = "2.4 -> 11.5 (C4): the nearest member's attack carries the tank damage (T-SK6 2.70 -> 2.68); without support the biggest hit is 93 % of the Berserker",
 			},
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
 		},
 		["Bosses:byId.morvane.attacks[curseField].cooldown"] = {
 			{ session = "S92", why = "11 -> 6.5 (C4, C7): tank damage; G11 phase 3 0.62 (>= 0.5)" },
@@ -2863,6 +3015,10 @@ return {
 		},
 		["Bosses:byId.morvane.summons[2].level"] = {
 			{ session = "S92", why = "45 -> 37 (C6): 106 % per member for a party of 3 (239 % at 45, limit 110 %)" },
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
+			},
 		},
 		["Areas/Caves:byId.duskwood_den.levels[1]"] = {
 			{ session = "S92", why = "24 -> 21 (D1): Elites on every level 21-45 (spawner levels 18/25 -> 25/25)" },
@@ -3005,20 +3161,46 @@ return {
 		["LootTables:byId.marshWitch.materials*"] = {
 			{ session = "S92", why = "new part cursed_bone (J1, SWIAT §2)" },
 		},
+		["Recipes:byId.stone_map_perm.gold"] = {
+			{
+				session = "ALCH-1",
+				why = "owner 2026-12-15: everlasting Map Stone 500k -> 200k, still a prestige item (150-200k)",
+			},
+		},
 		["Recipes:byId.blessing_warrior_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_hunter_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_sage_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_guardian_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_fortune_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		-- S93: the Scorched Wastes 45-70 and Azgor (docs/archiwum/sesje/S93.md, docs/SESJE.md S93; the R.ashen.* rows of
 		-- tests/Balance.luau targetsS93 and targetsRegion)
@@ -3182,18 +3364,38 @@ return {
 				session = "S93",
 				why = "Epic blessing with a Scorched Wastes part (J2, LINE_INGREDIENT_EPIC: magma_shard)",
 			},
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_hunter_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: toad_venom)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_sage_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: cursed_bone)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_guardian_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: thick_hide)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_fortune_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: crow_feather)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		-- S94: the Frost Peaks 70-100, Vaelgrath and the endgame (docs/archiwum/sesje/S94.md; docs/SESJE.md S94)
 		["Bosses:byId.vaelgrath.atkMul"] = {
@@ -3450,11 +3652,74 @@ return {
 				session = "2026-12-10",
 				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
 			},
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
 		},
 		["Recipes:dungeons*"] = {
 			{
 				session = "2026-12-10",
 				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
+			},
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count; the dungeon recipe table is gone",
+			},
+		},
+		-- ALCH-1 (alchemia wariant B, owner 2026-12-15): three alchemists (Ysolde, Fabian, Orvel), new recipes and items
+		["Blessings:OIL*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: weapon oils (Fabian), +6 % damage against one monster family for 30 min real time like a blessing, one per family from the family's level (animal 15, beast 25, humanoid 30, undead 35, elemental 50, dragon 70); about one vs_ affix line",
+			},
+		},
+		["Items/Consumables:[oil_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: the six weapon oils (Blessings.OILS), bound, never sold, level = the family's",
+			},
+		},
+		["Items/Consumables:[herbal_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: Fabian's herbal draughts, Large / Great / Mighty HP, mana and energy: the ordinary potion's level and sell price, +15 % restored, bound, not in any shop",
+			},
+		},
+		["Recipes:byId.herbal_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: herbal draughts in batches of 20 for the healer's price of 20 ordinary potions + 6 herbs of the potion's level, 10 min (the gain is for gathering, not a discount)",
+			},
+		},
+		["Recipes:byId.oil_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: weapon oils: 4 herbs of the family's region + 2-3 parts its monsters drop + 50 gold x level, 10 min",
+			},
+		},
+		["Recipes:byId.exchange_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: Orvel's rare material exchange, 3 of a higher region's rare for 1 of a lower one's (never up, never into the frost core, star metal or a Legend Core), 100 gold x the source's level, 10 min",
+			},
+		},
+		["Recipes:byId.blessing_*"] = {
+			{
+				session = "ALCH-1",
+				why = "audit P7: Blessing V from level 85 (7 Frostleaf, a frost core, a Legend Core, 15 000 gold, 30 min); audit P2: herbs of the tier's level (II Meadowsweet, III Moonpetal, IV Firebloom), sage's line part the goblin ear (13) instead of the Moonpetal (30)",
+			},
+		},
+		["Recipes:byId.scroll_protection*"] = {
+			{
+				session = "ALCH-1",
+				why = "audit P2/P6: the Scroll of Protection (level 20) takes the Nightshade (20) instead of the Moonpetal (30), moved to Orvel's 'Inne' tab",
+			},
+		},
+		["Recipes:ORDER_SIZES*"] = {
+			{
+				session = "ALCH-1",
+				why = "audit P3: an order of 1, 3 or 5 takes one queue place, its cost, time and result x n (not the everlasting stones)",
 			},
 		},
 		["Skills/Mage:[meteorStorm].breakpoints[10].a.add.radius"] = {
@@ -3505,11 +3770,19 @@ return {
 				session = "S156",
 				why = "owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10",
 			},
+			{
+				session = "2026-12-15",
+				why = "owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%)",
+			},
 		},
 		["Mounts:*"] = {
 			{
 				session = "S96",
 				why = "new module: the stablemaster's bay horse starts at mount level 1 (x1.6 walk speed, DESIGN-15 §2)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: the horse = tier 1 (x2.0 -> x2.15 over 5 levels)",
 			},
 		},
 		["Quests/Side:byArc.stable*"] = {
@@ -3710,11 +3983,19 @@ return {
 				session = "S97",
 				why = "new table: mount level 2 from character level 20 (= Config.Mount.minLevel), gold 1500 = 0.48 of the level-20 income (0.4 rounded up to 500), 15 goblin ears + 10 thick hides (late Meadows / bears, ~34 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40",
+			},
 		},
 		["Mounts:UPGRADE[3]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 3 from 25, gold 2000 = 0.45 of the level-25 income, 12 werewolf claws (~27 kills)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60",
 			},
 		},
 		["Mounts:UPGRADE[4]*"] = {
@@ -3722,11 +4003,19 @@ return {
 				session = "S97",
 				why = "new table: level 4 from 30, gold 2500 = 0.46 of the level-30 income, 20 werewolf claws + 10 ectoplasm (~45 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85",
+			},
 		},
 		["Mounts:UPGRADE[5]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 5 (mounting 1.0 s) from 40, gold 6000 = 0.59 of the level-40 income (0.55 rounded up), 20 ectoplasm (~45 kills)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur)",
 			},
 		},
 		["Mounts:UPGRADE[6]*"] = {
@@ -3734,11 +4023,19 @@ return {
 				session = "S97",
 				why = "new table: level 6 from 50, gold 8500 = 0.56 of the level-50 income, 15 salamander scales (~34 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
+			},
 		},
 		["Mounts:UPGRADE[7]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 7 from 60, gold 12500 = 0.57 of the level-60 income, 15 salamander scales + 15 magma shards (~34 kills each)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
 			},
 		},
 		["Mounts:UPGRADE[8]*"] = {
@@ -3746,11 +4043,19 @@ return {
 				session = "S97",
 				why = "new table: level 8 from 70, gold 22000 = 0.71 of the level-70 income (0.7 rounded up), 20 magma shards + 10 yeti fur (~45 / 23 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
+			},
 		},
 		["Mounts:UPGRADE[9]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 9 from 80, gold 25500 = 0.71 of the level-80 income, 25 yeti fur (~56 kills)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
 			},
 		},
 		["Mounts:UPGRADE[10]*"] = {
@@ -3758,29 +4063,88 @@ return {
 				session = "S97",
 				why = "new table: level 10 (x2.0, the cap of every mount) from 90, gold 32000 = 0.70 of the level-90 income, 20 yeti fur + 15 frost scales (~45 / 34 kills); 1 -> 10 = 112 500 gold, about 5.2 levels of income over levels 20-90",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
+			},
 		},
 		["Mounts:BOSS_DROPS*"] = {
 			{
 				session = "S97",
 				why = "new table: flat personal rolls of every winner, no kills-today ladder or luck: mounts 2 / 1.5 / 1.2 / 1% (50 / 67 / 83 / 100 kills, 17-33 days at 3 kills a day), Morvane's and Azgor's skins 3% (33 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: chances unchanged, the mount is sure on kill ceil(BOSS_PITY / chance) (100 / 134 / 167 / 200)",
+			},
 		},
 		["Mounts:byId.mount_grimrok*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 3 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 2 (x2.15 -> x2.30), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_morvane*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 4 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 3 (x2.30 -> x2.45), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_azgor*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 5 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 4 (x2.45 -> x2.60), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_vaelgrath*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 6 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 5 (x2.60 -> x2.75), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_royal*"] = {
 			{
 				session = "S97",
 				why = "new premium mount (Data/Products.mounts, disabled): starts at mount level 4 like Morvane's, below the best boss mount (6), the same speed cap",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: premium = tier 2 like the first boss's warg (never faster), starts at level 1",
+			},
+		},
+		-- 2026-12-15 (owner, docs/zespol/pety/R02/LICZBY.md §4): mount tiers, Condition and the save migration
+		["Mounts:UPGRADE[1]*"] = {
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps)",
+			},
+		},
+		["Mounts:LEGACY_*"] = {
+			{
+				session = "2026-12-15",
+				why = "the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached)",
+			},
+		},
+		["Mounts:CONDITION*"] = {
+			{
+				session = "2026-12-15",
+				why = "new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding",
+			},
+		},
+		["Mounts:OATS*"] = {
+			{
+				session = "2026-12-15",
+				why = "new: oats +50 Condition, twice a day, 15 gold x character level (no golden apple: one feed, no new item)",
+			},
+		},
+		["Mounts:BOSS_PITY"] = {
+			{
+				session = "2026-12-15",
+				why = "new: a boss mount is sure on the kill 2 x its average (personal counter per boss)",
 			},
 		},
 		-- S98 (docs/DESIGN-15.md §3.1-§3.2): quest categories, boss and weekly quests, the quest EXP budget
@@ -3824,6 +4188,10 @@ return {
 				session = "S159",
 				why = "owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec)",
 			},
+			{
+				session = "2026-12-15",
+				why = "Q-powtarzalne (owner, SPOJNE §2): a daily notice pays by difficulty tier 0.04 / 0.06 / 0.08 of expToNext (was a flat 0.09) and 1 / 1 / 2 Hunter's Marks, the set chest 3 marks; the world event never drawn (hidden); series milestones 7/14/30/60 (cosmetic). A full week of sets 0.86 of the pre-S159 pace (was 1.04)",
+			},
 		},
 		["Seasons:POINTS.daily"] = {
 			{ session = "S159", why = "4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day" },
@@ -3837,12 +4205,22 @@ return {
 				session = "S159",
 				why = "owner 2026-10-20: a weekly contract 0.25 of expToNext (was 0.30), hunts in the level range, a hand-in template (8); set bonus 0.20 of expToNext, essence, 8 shards once per account and week from level 10, no gold (T-EC3); the boss contract unchanged",
 			},
+			{
+				session = "2026-12-15",
+				why = "Q-powtarzalne: a weekly notice pays 2 Hunter's Marks, the set chest 5 (MARKS)",
+			},
 		},
 		-- S100 (docs/DESIGN-15.md §5): the login reward
 		["LoginReward:*"] = {
 			{
 				session = "S100",
 				why = "new module: login reward 7-day streak (DESIGN-15 §5); week 0.27-0.47 h of income at 10-99 (0.33-0.39 h at 45, 0.27-0.30 h at 99), dearest day <= 0.11 h; Great potions from 70, shards instead of crystals (a crystal ~3 900 gold), chest Unique 85 / Heroic 15 (T-LR5 <= 5% of D5)",
+			},
+		},
+		["LoginReward:chest.*"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner, audit start_wow P6): the day 7 chest is always Heroic (was Unique 85 / Heroic 15), the goal a new player sees on day 1; 1 Heroic a week = 28.6% of the D5 floor over 7 h (T-LR5 cap 30%)",
 			},
 		},
 		-- S101 (docs/DESIGN-15.md §4): world events
@@ -4730,6 +5108,11 @@ return {
 				session = "2026-12-11",
 				why = "owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week",
 			},
+			-- 2026-12-15 turniej_wdr
+			{
+				session = "2026-12-15",
+				why = 'owner 2026-12-15 (tournament audit P3/P4/P6/P7 accepted): signups all week (open -6 d 20 h = Sunday 00:00 PL), "I\'m here" 19:30-19:55 PL (close -1800, organizer -300 unchanged); a group under mergeBelow 8 confirmed merges with the next bracket (within cap 32); announcements 24 h and 1 h before (remind), 15 min before the confirmation ends (confirmWarn 1200); the Hall keeps hallKeep 260 champions a bracket (the full history), the board still shows hallWeeks 4. No reward number changed; a confirmed player of a cancelled group gets the existing participantTokens',
+			},
 		},
 		["ScheduledEvents:list[2]*"] = {
 			{
@@ -4778,11 +5161,19 @@ return {
 				session = "S134",
 				why = "10 -> 8 for every party (was 10 + 2 per extra player): a party of 3 loses <= 0.91 HP per member per wave (<= 1.10), a lone player does not survive a wave on equal gear (S134 A2)",
 			},
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
+			},
 		},
 		["Bosses:byId.morvane.summons[2].count"] = {
 			{
 				session = "S134",
 				why = "10 -> 8 for every party (was 10 + 2 per extra player): a party of 3 loses <= 0.91 HP per member per wave (<= 1.10), a lone player does not survive a wave on equal gear (S134 A2)",
+			},
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
 			},
 		},
 		["Bosses:byId.azgor.summons[1].count"] = {
@@ -5685,6 +6076,10 @@ return {
 		},
 		["Items/Consumables:[stone_map_perm]*"] = {
 			{ session = "S160k", why = "new item: the everlasting Map Stone (as stone_return_perm)" },
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): the Everlasting Map Stone becomes the Everlasting Stone of Travel (also every old everlasting dungeon stone, set to its dungeon); its own sign",
+			},
 		},
 		["Items/Consumables:[stone_dungeon_perm]*"] = {
 			{ session = "S160k", why = "new item: the everlasting Dungeon Stone (as stone_return_perm)" },
@@ -6017,6 +6412,24 @@ return {
 			{ session = "S140", why = "new: Ember Shield burns one attacker at most once per 1 s" },
 		},
 		["Skills/init:PHOENIX*"] = { { session = "S140", why = "new: Phoenix Heart's fire blast reaches 8 studs" } },
+		["Skills/init:HEALER*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan G1: new Healer trunk rules (Soothing Hand below 35 % for 3 s, Calm Breath after 3 s without a cast)",
+			},
+		},
+		["Skills/init:MARK*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan M: new Slayer mark (8 s; Last Mark blast 6 studs, Torch 10 studs, Execution jump 12 studs)",
+			},
+		},
+		["Skills/init:HAMMER*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",
@@ -7205,6 +7618,24 @@ return {
 				why = "new (Logic/Faith): Guiding Light's ward 6 s, at most 20 % of the target's max HP; the Wandering Brand's jump radius 8 studs",
 			},
 		},
+		["Skills/init:BASTION*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Bastion, Cleric A Bastion road): Passing Shield 30 studs, Warden's shield 6 s, Last Ward 30 studs and 60 s cooldown, Living Fortress fuse 60 s",
+			},
+		},
+		["Luck:coin*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Coin, Cleric A Golden Loot road): a coin lies 20 s, is picked up from 3 studs, the Magnet pulls at 40 studs/s, Golden Fever lasts at most 60 s, at most 10 coins on the ground per player",
+			},
+		},
+		["Skills/init:SPRING*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Spring, Cleric A Spring road): Stream copies Renew within 20 studs, Dormant Renew waits up to 20 s, Eternal Spring hops 30 studs below 90 % HP at most 4 times, Dew at most 2 % mana per second",
+			},
+		},
 		["SkillCurves:knots.lightRay*"] = {
 			{ session = "S145", why = "new: Light Ray on Holy Strike's knots before S145 x0.85" },
 		},
@@ -7600,6 +8031,10 @@ return {
 				session = "S156",
 				why = "owner 2026-10-20: the world boss stays until it is killed, at most 2 h (was 15 min)",
 			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P7 (owner 2026-12-15): the window 2 h -> 90 min (5400 s); with 18:00 added and the gathering across servers the fight takes 6-23 min (Balance.targetsS149)",
+			},
 		},
 		["Rarities:get.f(1).frame.thickness"] = {
 			{ session = "S156", why = "looks only (owner 2026-10-20): thicker rarity frames on item slots" },
@@ -7655,6 +8090,10 @@ return {
 				session = "S156",
 				why = "S149c (owner 2026-10-20): 10:00 and 22:00 Polish time all year: local `times` {10, 0} / {22, 0} in the zone `tz` (CET +1, CEST +2 by the EU rule; 08 / 20 UTC in summer, 09 / 21 UTC in winter) instead of everyHours / offsetHour / minute; the loot model keeps ~0.67 fights a day for 2 h of play (Balance.S149)",
 			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P7/P3 (owner 2026-12-15, changes 2026-10-20): 18:00 and 22:00 every day, 10:00 on Saturday and Sunday only (times { h, m, weekend }); warnings 1800 / 600 / 120 s (a 30 min reminder, the gathering opens 15 min before)",
+			},
 		},
 		["WorldBoss:reward*"] = {
 			{
@@ -7694,6 +8133,24 @@ return {
 		},
 		["WorldBoss:players[2]"] = {
 			{ session = "S149b", why = "new field: see players[1]" },
+		},
+		["WorldBoss:crowdLow"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P2: the HUD's crowd count is orange up to 7, yellow 8-9, green from players[1] (10)",
+			},
+		},
+		["WorldBoss:gather*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P1 (owner 2026-12-15): the gathering across world servers from 15 min before the start (before 900), a message every 20 s, forgotten after 60 s, at most 25 players of the reward's level per server (cap), 30 s between two joins of one player",
+			},
+		},
+		["WorldBoss:emptyHeal*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 (problem 9, five never win): the boss heals 1 % of his HP a second once his circle stood empty for 60 s (no wearing him down in turns between deaths)",
+			},
 		},
 		["Seasons:*"] = {
 			{
@@ -7739,6 +8196,10 @@ return {
 			{
 				session = "2026-12-10",
 				why = "owner 2026-12-10 (the first hour): GIFTS, a small gift on levels 2-4 and 6-10: 20 Small / Medium Health Potions, 4 Stones of Return, 1 Map Stone, a Guardian blessing and two blessings of the class's line (rarity 1 and 2, 30 min each); no EXP, gold, Fortune or essence, so the pace and the upgrade economy of 1-20 are unchanged (balance1_20 without new entries): comfort, not power",
+			},
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (audit 'pierwsza godzina' P5, fewer gifts but visible): GIFTS from eight packs to three milestones: level 3 the first skill's moment with 5 Small Health Potions (the first fights use them), level 7 the Scout's Trail (a look, price 0), level 10 a borrowed horse for 30 min of play (travel only, below Config.Mount.minLevel); stones, blessings and 15 potions dropped, still no EXP, gold, Fortune or power, old saves keep their count (no back pay)",
 			},
 		},
 		["Stats:Formula.energyRegenBase"] = {
@@ -7853,6 +8314,12 @@ return {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: teleport stones dearer: 3 Map Stones 480 -> 2100, a Dungeon Stone 450 -> 2100 (Portal Master 800 / 2400)",
+			},
+		},
+		["WanderingMerchant:consumables[stone_dungeon]*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): the wandering merchant's Dungeon Stone offer is gone with the dungeon stones; 3 Stones of Travel stay",
 			},
 		},
 		["Quests/Main:byId.gearUp.reward.items[backpack_30].n"] = {
@@ -8003,6 +8470,18 @@ return {
 			{
 				session = "S162t",
 				why = "S162t (owner 2026-11-01, DESIGN §13a): the level 78 main quest also gives one Everlasting Map Stone (unset, set by the character on its first use, rests 30 min after a teleport); travel comfort, no EXP, gold or power",
+			},
+		},
+		["Combat:packLeader*"] = {
+			{
+				session = "2026-12-15",
+				why = "elites audit P4 (owner accepted 2026-12-15 14:03): new: one pack leader (an Elite of the group's main kind with at least 2 followers) in every hunting ground of a region map from level 3, back 180-300 s after its death; the Elite's own numbers (Data/Combat.variants) unchanged",
+			},
+		},
+		["MonsterAbilities:ELITE_OWN*"] = {
+			{
+				session = "2026-12-15",
+				why = "elites audit P3 (owner accepted 2026-12-15 14:03): new: an Elite also uses its kind's ability at 0.7 x the damage, +0.5 s windup and 1.3 x the cooldown of its Elite II's (telegraphed, dodgeable like Heavy Blow; the balance model counts neither)",
 			},
 		},
 		["Skills/Warrior:[battleHardened]*"] = {
@@ -8997,16 +9476,888 @@ return {
 				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
 			},
 		},
+		["Market:Mail.warnDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: a parcel 2 days from going back to its sender turns red, with a notice at login",
+			},
+		},
 		["Market:Mail.maxParcelsGame"] = {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only",
 			},
 		},
+		-- 2026-12-15 pvp_list_gonczy
+		["Bounty:*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit pvp_strefy P3: brand 10 min, 3 different unprovoked victims = wanted 30 min; reward 20 x level (x2 max), about 5 min of grinding gold (BALANS gold/h), one paid poster per hour",
+			},
+		},
 		["Combat:pvp.armor"] = {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: PvP keeps the old armour weight (x1) while monster hits use playerArmorMul",
+			},
+		},
+		["GuildSkills:HIGH_FROM"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.wisdom.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.fortune.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.luck.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.healer.perLevel"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: Healer's Grace = +2% potion healing per level (stat potionHeal, max +20%) instead of -4% potion prices",
+			},
+		},
+		["Stats:byId.potionHeal.*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50",
+			},
+		},
+		["GuildProgress:Rules.feastActiveDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the feast cost counts only members seen in the last 7 days",
+			},
+		},
+		["GuildProgress:Rules.feastMinPaying"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the feast cost counts at least 3 members",
+			},
+		},
+		["GuildProgress:Rules.ledgerMax"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the bank ledger keeps 250 lines (only bank moves)",
+			},
+		},
+		["GuildProgress:Rules.bankGraceHours"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a rank given less than 48 h ago takes nothing out of the bank",
+			},
+		},
+		["GuildProgress:Rules.bigWithdrawShare"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a withdrawal over 10% of the treasury is a red line in the guild log",
+			},
+		},
+		["GuildProgress:Rules.stackUnit"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a vault stack counts one item of the daily limit per 25 pieces",
+			},
+		},
+		["GuildProgress:Rules.patronCount"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the 3 biggest givers of a week are its patrons (cosmetic title, no guild EXP)",
+			},
+		},
+		["GuildProgress:Rules.patronDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the patron title lasts 7 days",
+			},
+		},
+		["GuildProgress:FEAST_BONUS_MIN*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
+			},
+		},
+		["Progression:partyFallenSeconds"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: a member killed in the fight (hit or healed, died within 15 s, in range) keeps the EXP share and quest credit",
+			},
+		},
+		["Paths/init:CLASS_AURAS*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: one small party aura per class for the other members (Warrior +3% HP, Cleric 3% less damage, Mage +3% attack, Hunter +2 crit), radius 30",
+			},
+		},
+		["Progression:partyRange"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the party kill range (80, unchanged) moved from CombatService into data for the party frames and window",
+			},
+		},
+		["LootTables:bosses.grimrok.legendaryPerEmpty"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
+		},
+		["LootTables:bosses.grimrok.legendaryPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
+		},
+		["LootTables:bosses.grimrok.mythicPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
+		},
+		["LootTables:bosses.morvane.legendaryPerEmpty"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
+		},
+		["LootTables:bosses.morvane.legendaryPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
+		},
+		["LootTables:bosses.morvane.mythicPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
+		},
+		["LootTables:bosses.azgor.legendaryPerEmpty"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
+		},
+		["LootTables:bosses.azgor.legendaryPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
+		},
+		["LootTables:bosses.azgor.mythicPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
+		},
+		["LootTables:bosses.vaelgrath.legendaryPerEmpty"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
+		},
+		["LootTables:bosses.vaelgrath.legendaryPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
+		},
+		["LootTables:bosses.vaelgrath.mythicPityAt"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
+		},
+		["LootTables:BOSS_LEGEND_SHARE"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P4 (owner 2026-12-15): 1/3 of a boss's Legendaries are its named class weapon",
+			},
+		},
+		-- 2026-12-15 pvp_ochrona
+		["ScheduledEvents:bloodMoon.levelGap"] = {
+			{
+				session = "2026-12-15",
+				why = "audit pvp_strefy P8: 8 -> 10 = Config.PvpProtection.gap; nobody hits a player 10+ levels lower unless provoked, so a victim that pays is one the killer could hunt freely",
+			},
+		},
+		-- 2026-12-15 arena_mecz_wdr
+		["Arena:SURRENDER*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit arena_mecz P4 (owner 2026-12-15): surrender from the 30th second of a round, a loss without tokens like leaving",
+			},
+		},
+		["Arena:WAIT*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit arena_mecz P5: the queue's 'usually about N min' (1v1 60 s, 3v3 180 s until this server has 3 offers of the last hour, mean of the last 12); 'searching wider' after 120 s",
+			},
+		},
+		-- 2026-12-15 arena_ranking_wdr
+		["Arena:SEASON_REWARDS.bronze.tokens"] = {
+			{
+				session = "2026-12-15",
+				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
+			},
+		},
+		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		["QuestSpawnRules:*"] = {
+			{
+				session = "2026-12-15",
+				why = "typy-zadan: quest monsters at quest level +1..+3 (Elites +2..+3), 1.5 x N living targets in the goal area refilled every 3 s (+3 per extra player, max 18), quest credit for >= 10% of the damage, the pack / defence / trail / guardian / mini-boss encounter rules",
+			},
+		},
+		["Quests/Main:byId.iceWatch.objectives[2].*"] = {
+			{
+				session = "2026-12-15",
+				why = "typy-zadan: iceWatch kill 12 frozen knights -> defend the keep, 3 waves (6 + 3 per extra player) with the Frost Commander",
+			},
+		},
+		["Quests/Side:byArc.fp_bones[side_fp_stampede].objectives[2].*"] = {
+			{
+				session = "2026-12-15",
+				why = "typy-zadan: side_fp_stampede kill 6 frost giants -> the pack leader Old Drover (Elite frost giant) with 3 mammoths",
+			},
+		},
+		["Items/Consumables:[stone_dungeon*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_azgor.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_grimrok.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_morvane.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_vaelgrath.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[30][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[50][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[70][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[90][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_30.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_50.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_70.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_90.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.azgor.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.dragonTemple.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.grimrok.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.morvane.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Recipes:byId.stone_map_perm*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 22:40: the Everlasting Stone of Travel is a prestige item, recipe gold 100k -> 200k (owner's compromise 150-200k); the Meadows dungeon trip at 800 gold confirmed",
+			},
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): one recipe for the Everlasting Stone of Travel, brewed as the cheapest old one it replaces (the Meadows dungeon stone: 100k gold, copper, shards, heartwood, 4 h, from level 10), so the gold way never costs more",
+			},
+		},
+		["Recipes:byId.stone_dungeon*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		-- 2026-12-15 lochy azgor-vaelgrath
+		["BossTuning:chains*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Azgor P3: the Chains (three golden runes, 6 s window, 8 s bound, +25 % damage taken, every 30 s for 15 s)",
+			},
+		},
+		["BossTuning:hazards.vaelgrath.flightBreath"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P3: the flight's breath pass (a line to step out of), like the tail swipe's blow",
+			},
+		},
+		["BossTuning:hazards.vaelgrath.landing"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P3: the shock wave of the landing after the flight",
+			},
+		},
+		["Bosses:byId.azgor.summons*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Azgor P6: 4 helpers at the boss's level instead of 8 weak ones (each leaves slag safe from the lava)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[avalanche].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the avalanche belongs to phase 2)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[blizzard].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the hail of ice belongs to the sky, phase 2)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[frostTomb].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the tomb belongs to the ground, phase 1)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[iceComet].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the ice comet belongs to the sky, phase 2)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[tailSwipe].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the tail belongs to the ground, phase 1)",
+			},
+		},
+		["Items/Uniques:[unique_vaelgrath_bow]*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P7: the Hunter's named bow (a one-handed weapon's lines like the Eye of Winter)",
+			},
+		},
+		["HunterRules/*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P0: new rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (lowca/A/PROJEKT §1-3, §6); active only with their hooks",
+			},
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6c: the Trapper's venom (Venom Tips, Virulent Venom, Venom Burst, Paralysis, Toxic Cloud, Basilisk, Corrosive, Reaper, Forest Cure, Plague; lowca/A/PROJEKT §2); active only with their hooks",
+			},
+		},
+		["Skills/Hunter:[huntersSnare]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P0: seed of the Trapper's direction skill Hunter's Snare (no node opens it yet; P3 sets the numbers)",
+			},
+		},
+		["Skills/Hunter:[falconDive]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P0: seed of the Falconer's direction skill Dive (no node opens it yet; P4 sets the numbers)",
+			},
+		},
+		["Quests/Main:byId.arrival.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15, audit 'pierwsza godzina'): the arrival quest is the goblin raid on the market, 3 kills",
+			},
+		},
+		["Quests/Main:indexOf.firstHunt"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["Quests/Main:indexOf.healer"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["Quests/Main:indexOf.portal"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["Quests/Main:indexOf.smith"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["BossTuning:hazards.morvane.curseField"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[boulder].phases[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[boulder].phases[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[groundSplitter].phases[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[groundSplitter].phases[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[groundSplitter].phases[3]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.farFrom"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.summons[1].byParty[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo, 4 goblins (8 from two: the pair keeps the 6-8 min goal)",
+			},
+		},
+		["Bosses:byId.grimrok.summons[2].byParty[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo, 4 goblins (8 from two: the pair keeps the 6-8 min goal)",
+			},
+		},
+		["Bosses:byId.morvane.attacks[curseField].linger"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
+		},
+		["Bosses:byId.morvane.attacks[curseField].windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
+		},
+		["Bosses:byId.morvane.attacks[requiem].channel.finale.phase"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P2): a requiem broken in phase 3 makes her falter 6 s and take +25 % damage",
+			},
+		},
+		["Bosses:byId.morvane.attacks[requiem].channel.finale.stagger"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P2): a requiem broken in phase 3 makes her falter 6 s and take +25 % damage",
+			},
+		},
+		["Bosses:byId.morvane.attacks[requiem].channel.finale.taken"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P2): a requiem broken in phase 3 makes her falter 6 s and take +25 % damage",
+			},
+		},
+		["Bosses:byId.grimrok.feats.fast"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P8): mastery achievements without power, Grimrok in 4 min and no death in a party of 3+",
+			},
+		},
+		["Bosses:byId.grimrok.feats.flawless"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P8): mastery achievements without power, Grimrok in 4 min and no death in a party of 3+",
+			},
+		},
+		["Bosses:byId.morvane.summons[2].phase"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
+			},
+		},
+		["Items/Uniques:[unique_morvane_warden].*"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P8): the Warrior's named piece of Morvane, Crypt Warden's Plate (heavy armour, 45)",
+			},
+		},
+		-- przedmioty/slot
+		["Rarities:get.f(1).frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:get.f(20).frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:list[2].frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:list[3].frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:list[4].frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		-- przedmioty/plecak
+		["Items/Backpacks:[backpack_premium_100].price"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: owner 2026-12-15 (audit przedmioty-plecak q2): a Dragon Shop backpack sells to a merchant for 1 gold once replaced (was noSell)",
+			},
+		},
+		-- przedmioty/plecak
+		["Items/Backpacks:[backpack_premium_150].price"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: owner 2026-12-15 (audit przedmioty-plecak q2): a Dragon Shop backpack sells to a merchant for 1 gold once replaced (was noSell)",
+			},
+		},
+		-- przedmioty/plecak
+		["Items/Backpacks:[backpack_premium_200].price"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: owner 2026-12-15 (audit przedmioty-plecak q2): a Dragon Shop backpack sells to a merchant for 1 gold once replaced (was noSell)",
+			},
+		},
+		-- przedmioty/depozyt (audyt-plecak2)
+		["Config:Deposit*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: new vault upgrades 60 -> 100 in 4 steps of +10 for 5k / 20k / 60k / 150k gold (~2 levels of income at 20, ~1.3-4 at 45, ~1.8-4.5 at 70; backpacks 60 / 100 / 160 cost 5k / 50k / 205k), Skarbiec pass keeps +60; account gold in the vault capped at 1e9",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[wingBuffet].windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): 1.2 -> 1.4 s so a phone player has time to leave the cone",
+			},
+		},
+		["Combat:areaGrace"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P3 (owner 2026-12-15): a player leaving an area within 0.12 s of the hit is spared (ping compensation; never the gold together circle)",
+			},
+		},
+		["MonsterAbilities:byId.charge.windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): Elite charge 1 -> 1.3 s, reaction time on a phone",
+			},
+		},
+		["MonsterAbilities:byId.cleave.windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): Elite cleave 1 -> 1.3 s, reaction time on a phone",
+			},
+		},
+		["MonsterAbilities:byId.leap.windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): Elite leap 1.2 -> 1.4 s, reaction time on a phone",
+			},
+		},
+		-- 2026-12-15 pvp_balans
+		["Combat:pvp.level*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner accepted audit pvp_strefy P5 (2026-12-15): same-level time to kill was 3.4-13.3 s at 45 and 1.3-7.5 s at 100 (Marksman on Destroyer 1.3 s); a hit falling 0.75 at 20 -> 0.35 at 100 (levelMul 1.25 -> 7/12 of pvpModifier 0.6, ticks the same) and the part of one hit above 5 % of the target's max HP x0.2 give 11.7-16.7 s at 20, 8.4-13.6 at 45, 6.7-13.3 at 70, 6.5-13.6 at 100 (balance.spec F.ttk 5-18 s); a multiplier alone cannot (the class spread grows from x2.8 at 20 to x5.9 at 100); armour x1 unchanged",
+			},
+		},
+		["Combat:pvp.hit*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner accepted audit pvp_strefy P5 (2026-12-15): same-level time to kill was 3.4-13.3 s at 45 and 1.3-7.5 s at 100 (Marksman on Destroyer 1.3 s); a hit falling 0.75 at 20 -> 0.35 at 100 (levelMul 1.25 -> 7/12 of pvpModifier 0.6, ticks the same) and the part of one hit above 5 % of the target's max HP x0.2 give 11.7-16.7 s at 20, 8.4-13.6 at 45, 6.7-13.3 at 70, 6.5-13.6 at 100 (balance.spec F.ttk 5-18 s); a multiplier alone cannot (the class spread grows from x2.8 at 20 to x5.9 at 100); armour x1 unchanged",
+			},
+		},
+		["Rods:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Consumables:[rod_*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[find_*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_cinderwyrm*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_cod*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_cuttlefish*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_emberscale*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_frostjaw*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_icecatfish*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_lanternfish*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_mackerel*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_mistking*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_mistshark*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_oldwhisker*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.transmute_emberheart*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.transmute_frostcore*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_fortune_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_guardian_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_hunter_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_sage_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_warrior_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.scroll_protection.ingredients[herb_moonpetal].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["PetLevels:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): pet levels 1-30 (30 + 6n PD, 3480 in all = 23 h at 150 PD/h), PD per kill 1/5/10/30, daily limits 400 fight / 400 feed, growth per category up to gold 15 / loot 6 / EXP 8 / speed 10 (the free pet the best of each), the pet task of the day 150 PD",
+			},
+		},
+		["PetCombat:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the fighting pet: basic 1.4-2.0 % HPref every 2 s, skill 3 % at Lv 10, utility at Lv 20, class multipliers 1 / 1.15 / 1.15 / 0.8, x0.5 on bosses: 8-12 % of the player's DPS at pet level 30",
+			},
+		},
+		["PetTreats:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): treats 30 / 120 / 400 PD; rusk 1 % from normal monsters, 2 a day from the Trainer at 15 gold x level; honey from Elites 15 %, Elite II 30 %, fishing chests 25 %, herbs 2 %; bone from bosses 40 %, the world boss 100 %",
+			},
+		},
+		["PetBonuses:LIMITS.*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the most a pet gives at level 30: EXP 8, gold 15, loot 6, speed 10 (on foot), potions 12, resistances 10, quest items 25; level 1 stays the old pair",
+			},
+		},
+		["Items/Consumables:[pet_treat_rusk]*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Tracker's Rusk: a tradable treat, sells for 5",
+			},
+		},
+		["Items/Consumables:[pet_treat_honey]*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Honey Heart: a bound treat, never sold",
+			},
+		},
+		["Items/Consumables:[pet_treat_bone]*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Dragon Bone: a bound treat, never sold",
+			},
+		},
+		["Shops:byId.trainer*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Trainer sells Tracker's Rusks, 2 a day per account, 15 gold x level",
+			},
+		},
+		["Stats:byId.questDrop*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): a new stat: a higher chance of quest items from kills (the travel pets, up to +25 %)",
 			},
 		},
 	} :: { [string]: { Reason } },

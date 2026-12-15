@@ -140,11 +140,13 @@ local function situation(): MusicPick.Situation
 	local mapId = State.Get({ "character", "location", "map" })
 	local map = if type(mapId) == "string" then mapId else nil
 	local scene = CutsceneController.Current()
+	local bossId = State.Get({ "boss", "id" })
 	return {
 		phase = if type(phase) == "string" then phase else nil,
 		map = map,
 		scene = scene,
 		bossFight = type(State.Get({ "boss" })) == "table",
+		bossId = if type(bossId) == "string" then bossId else nil,
 		worldBossHere = worldBossHere(map),
 	}
 end

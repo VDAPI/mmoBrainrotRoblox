@@ -9,6 +9,8 @@
 --
 -- No dark red glows or droplets anywhere (docs: blood rule, memory vaelthorn-vfx-fakty): the goblins burn orange with
 -- green war paint, the crypt is violet and spectral teal, the inferno orange and gold, the dragon ice blue.
+-- Lochy R01 (audit "bramy" P8, style "cool dusk"): one strong colour per gate, the second one muted. The goblins' runes
+-- and motes are fire and bone (the green stays on the war shield only); the crypt's spirit teal leads, its violet dark.
 
 local BossGates = {}
 
@@ -72,19 +74,29 @@ BossGates.GATE = table.freeze({
 	runes = table.freeze({ far = 0.45, near = 0 }),
 	-- the portal's core in the door: transparency far / near
 	core = table.freeze({ far = 0.55, near = 0.2 }),
-	-- loops: RollOff (studs) and the dread drone / the heartbeat when close
-	sound = table.freeze({ near = 12, far = 80, drone = 0.55, heartbeatAt = 0.82, heartbeat = 0.45 }),
-	-- the boss roars through the door every `every` seconds while a player is within `within` studs
-	roar = table.freeze({ every = { 16, 32 }, within = 55, volume = 0.55, shake = 0.14 }),
-	-- the reveal card: the first time per session a player comes within `within` studs of the door
+	-- loops: RollOff (studs) and the dread drone; lochy R01 (audit "bramy" P4): the heartbeat only within `heartbeat`
+	-- studs of the door on the floor (it was the last 18 % of the dread, about 20 studs)
+	sound = table.freeze({ near = 12, far = 80, drone = 0.55, heartbeatWithin = 5, heartbeat = 0.45 }),
+	-- the boss roars through the door every `every` seconds while a player is within `within` studs; lochy R01 (P4):
+	-- rarer (it was 16-32 s), no camera shake (only the reveal shakes, once) and none while the dungeon window is open
+	roar = table.freeze({ every = { 30, 50 }, within = 55, volume = 0.55 }),
+	-- the reveal card: lochy R01 (P3) only while the character never fought this boss (character.bossSeen) and once
+	-- per session, when it comes within `within` studs of the door
 	reveal = table.freeze({ within = 28, seconds = 3.6, shake = 0.35 }),
+	-- lochy R01 (P1): the gate beaten today keeps at most `beatenDread` of the dread (the door still glows, no roar or
+	-- heartbeat); the gate with no attempts left sleeps: no dread, the runes and lights at `light` of their far values
+	sleep = table.freeze({ beatenDread = 0.45, light = 0.4, runes = 0.75 }),
+	-- lochy R01 (P1): the iron plate over the door (one line, studs: width, height, height of its centre over the
+	-- floor, distance in front of the door) and the farthest it is drawn
+	plate = table.freeze({ w = 12, h = 1.5, y = 13.6, z = -2.2, far = 70 }),
 })
 
 -- The arrival in the chamber (BossIntroController): the camera flies over the arena to the place the boss rises, the
 -- summoning grows there through the countdown, the boss bursts out, the camera holds on it and goes back.
 BossGates.INTRO = table.freeze({
-	-- the full flight only the first time per session for each boss; later the short one (no camera)
-	fullOncePerSession = true,
+	-- lochy R01 (audit "bramy" P2/P3, owner 2026-12-15): the camera's flight, the letterbox bars (only while it flies)
+	-- and the big title card only at the character's first fight with the boss (character.bossSeen, sent by the
+	-- server); every later fight the summoning, the burst and the small card at the top under the boss's bar
 	-- the camera: height over the floor and distance from the centre at the start and at the end of the flight, the
 	-- turn (deg) round the centre while it flies, the hold on the boss after it rises and the way back (seconds)
 	camera = table.freeze({ from = { 26, 62 }, to = { 9, 30 }, turn = 38, hold = 1.6, back = 0.9, lookUp = 7 }),
@@ -94,9 +106,13 @@ BossGates.INTRO = table.freeze({
 	summon = table.freeze({ from = 5, to = 17, pillar = 60, gather = 22 }),
 	-- shakes: the rumble that grows through the summoning (max), the burst when the boss rises
 	shake = table.freeze({ rumble = 0.22, burst = 0.9 }),
-	-- the letterbox bars (share of the screen's height) and the title's time on screen
+	-- the letterbox bars (share of the screen's height) and the big title's time on screen (with the flight; was 4.2,
+	-- now gone a second before the boss's first attack)
 	bars = 0.11,
-	title = 4.2,
+	title = 3,
+	-- the small card at the top (no flight): seconds on screen and its centre (share of the screen's height, under the
+	-- boss's bar); it is gone well before the boss's first attack (4 s after it rises)
+	small = table.freeze({ seconds = 2.5, y = 0.2 }),
 	-- the longest the camera may stay taken (watchdog)
 	ttl = 14,
 })
@@ -119,7 +135,7 @@ local gates: { [string]: Gate } = {
 		core = { t = 0.55, color = "#FF8A2A" },
 		swirl = "#FFD08A",
 		sparkle = "#FFC070",
-		rune = "#9BE04A",
+		rune = "#F2D7A0", -- bone (was lime #9BE04A)
 		light = "#FF8A3A",
 		fire = "#FF8A2A",
 		tagKey = "bossGate.grimrok.tag",
@@ -155,9 +171,9 @@ local gates: { [string]: Gate } = {
 				spin = 10,
 				emission = 0,
 			}),
-			e({ -- green war-paint motes pulled into the door
+			e({ -- sparks of the camp's fires pulled into the door (were green war paint)
 				key = "glow",
-				color = "#B4F060",
+				color = "#FFC27A",
 				rate = { 0, 26 },
 				life = { 1.2, 1.8 },
 				size = { 0.45, 0.1 },
@@ -184,12 +200,12 @@ local gates: { [string]: Gate } = {
 		stone = { color = "#2F2B38", material = "Slate" },
 		trim = { color = "#4C4660", material = "Marble" },
 		metal = { color = "#3A3A46", material = "DiamondPlate" },
-		veil = { t = 0.3, color = "#3A1466" },
-		core = { t = 0.5, color = "#B07CFF" },
-		swirl = "#E2D0FF",
+		veil = { t = 0.3, color = "#2E1450" },
+		core = { t = 0.5, color = "#6E52A8" }, -- dark violet (was #B07CFF)
+		swirl = "#CFF4EC",
 		sparkle = "#9CFFE4",
 		rune = "#7DFFD8",
-		light = "#9A6BFF",
+		light = "#7AD8C8", -- spirit teal leads (was violet #9A6BFF)
 		fire = "#7DFFD8",
 		tagKey = "bossGate.morvane.tag",
 		emitters = {
@@ -225,7 +241,7 @@ local gates: { [string]: Gate } = {
 			}),
 			e({ -- souls pulled into the door
 				key = "glow",
-				color = "#C8A8FF",
+				color = "#A8F0E0",
 				rate = { 0, 24 },
 				life = { 1.4, 2 },
 				size = { 0.5, 0.1 },

@@ -4,14 +4,14 @@
 -- controller asks back for every shot ("prep": the held hour, the character teleported to the stand facing the shot,
 -- the shot's mount, the shot's monsters) and at the end ("end": the monsters go, the clock runs again). The camera,
 -- the hidden interface, walking, attacking and casting are the client's. `/film crew` makes the server's other players
--- fight the nearest boss beside the leader (the party boss fight recorded in Studio with test players).
+-- fight the nearest boss beside the leader (the party boss fight recorded in Studio with test players). `/film actors`
+-- (PROMO-AKTORZY 2026-12-15) gives the owner recording alone server-driven stand-ins for them (Admin/FilmActors).
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 
-local Bosses = require(Shared.Data.Bosses)
 local Config = require(Shared.Config)
 local FilmShots = require(Shared.Data.FilmShots)
 local Maps = require(Shared.Data.Maps)
@@ -19,6 +19,7 @@ local Monsters = require(Shared.Data.Monsters)
 local Net = require(Shared.Net)
 
 local Context = require(script.Parent.Context)
+local FilmActors = require(script.Parent.FilmActors)
 
 local reply = Context.reply
 
@@ -168,6 +169,7 @@ end
 function Film.Stop(player: Player)
 	Net.Fire(player, "AdminClient", "film", "stop")
 	Film.Finish(player)
+	FilmActors.Clear(player) -- PROMO-AKTORZY: /film stop takes the actors away too
 	reply(player, "admin.film.stop")
 end
 
@@ -178,20 +180,7 @@ local crews: { [Player]: { Player } } = {}
 
 -- The body (EntityService.Body) of the living boss nearest `at` within FilmShots.CREW_BOSS_NEAR, if any.
 local function nearestBoss(at: Vector3): any
-	local EntityService = Context.services.EntityService
-	local best, bestDistance = nil, math.huge
-	for _, entity in EntityService.QueryMonsterBodies(at, FilmShots.CREW_BOSS_NEAR) do
-		local model = entity.model
-		local id = model and model:GetAttribute("MonsterId")
-		local body = EntityService.Body(entity)
-		if type(id) == "string" and Bosses.get(id) and body and entity.monster and entity.monster:IsAlive() then
-			local distance = EntityService.BodyDistance(entity, at) or math.huge
-			if distance < bestDistance then
-				best, bestDistance = body, distance
-			end
-		end
-	end
-	return best
+	return (FilmActors.nearestBoss(at))
 end
 
 -- The leader keeps its own /god and /nocd (it may have set them before); the others get theirs back off.
@@ -269,6 +258,11 @@ function Film.Crew(player: Player, arg: string?): (boolean, string?)
 	crews[player] = members
 	reply(player, "admin.film.crew", { n = #others })
 	return true, nil
+end
+
+-- /film actors [n | line | stop] (Admin/FilmActors).
+function Film.Actors(player: Player, arg: string?): (boolean, string?)
+	return FilmActors.Command(player, arg)
 end
 
 function Film.List(player: Player)

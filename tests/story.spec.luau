@@ -14,6 +14,7 @@ local Exp = require("../src/shared/Logic/Exp")
 local Locale = require("../src/shared/Util/Locale")
 local Npcs = require("../src/shared/Data/Npcs")
 local QuestBudget = require("../src/shared/Logic/QuestBudget")
+local TutorialData = require("../src/shared/Data/Tutorial")
 local QuestBudgetData = require("../src/shared/Data/QuestBudget")
 local QuestLogic = require("../src/shared/Logic/QuestLogic")
 local Quests = require("../src/shared/Data/Quests")
@@ -157,7 +158,14 @@ describe("Story progress: LEGACY_ORDER (S102 T1)", function()
 				table.insert(old, quest.id)
 			end
 		end
-		expect(old).toEqual(table.clone(legacy) :: any)
+		-- start-R02 (owner 2026-12-15, audit "pierwsza godzina"): the healer and the smith moved after the first hunt;
+		-- LEGACY_ORDER itself never changes (it maps the old saves' mainDone), the list's order of these five did
+		local expected = table.clone(legacy)
+		local first = { "arrival", "portal", "firstHunt", "healer", "smith", "gearUp" }
+		for i, id in first do
+			expected[i] = id
+		end
+		expect(old).toEqual(expected :: any)
 	end)
 
 	it("the inserted quests are exactly EXPECTED_INSERTS, in list order", function()
@@ -653,7 +661,9 @@ describe("Cave quest anchors (S102 T7)", function()
 				if objective.area then
 					local area = Areas.areaById(objective.area)
 					local cave = Areas.caves.get(objective.area)
-					local ok = area ~= nil or (cave ~= nil and Areas.arrivalOf(cave.id) ~= nil)
+					-- start-R02: the goblin raid's own area on the city's market (Data/Tutorial.RAID, UI/QuestText)
+					local raid = objective.area == TutorialData.RAID.area
+					local ok = raid or area ~= nil or (cave ~= nil and Areas.arrivalOf(cave.id) ~= nil)
 					expect(`{id}#{i} {objective.area} {ok}`).toBe(`{id}#{i} {objective.area} true`)
 				end
 			end
@@ -1182,7 +1192,7 @@ local OLD_III_DATA: { [string]: any } = {
 		turnIn = "captain",
 		objectives = { { type = "boss", n = 1, boss = "azgor" } },
 		gold = (60 + 45 * 70) * 3,
-		items = { { id = "stone_dungeon_ashen", n = 1 } },
+		items = { { id = "stone_map", n = 1 } }, -- owner 2026-12-15: was the Ashen dungeon stone (Logic/StoneRenames)
 	},
 }
 

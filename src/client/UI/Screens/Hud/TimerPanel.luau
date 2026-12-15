@@ -5,16 +5,28 @@
 -- the weekly set (progress and the time to the new week) and the Elite II respawn timers (Hud/Elite2Timer). It shows
 -- only while one of them has something to say. Like the event panels it is moved by its tab and scaled by its corner
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
--- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2").
+-- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2", "feast", "tourney").
+-- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
+-- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
+-- ("worldboss", no rows): "👑 Hrimvald" with the next start ("18:00", "now" during the fight) and the luck ("Luck 12/30",
+-- rewarded fights without one of his items, Data/WorldBoss.reward.named.pityAt).
+-- 2026-12-15 turniej_wdr (audit P3, the tournament seen all week): the group "tourney": "⚜ Turniej · sob 20:00" with
+-- the time to the start (the player's own clock), under it "✓ Zapisany (60–79)" with the signups of the bracket
+-- ("23/32") or "Zapisz się"; a click on the line opens the tournament tab (props.OpenTourney). It shows from level 20
+-- on a world server while the week's signups run; from the Saturday confirmation on, the tournament's own panel
+-- (Hud/TourneyPanel) takes over.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Elite2Timer = require(script.Parent.Elite2Timer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GuildBonus = require(ReplicatedStorage.Shared.Logic.GuildBonus)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
@@ -30,11 +42,17 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
+local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+
+export type Props = {
+	OpenTourney: (() -> ())?, -- the arena window's tournament tab
+}
 
 local WIDTH_PC = 280
 local WIDTH_TOUCH = 240
@@ -55,9 +73,15 @@ end
 -- A group of the panel: its id (TrackerFold), header, value and its lines (each a builder of one row).
 type Group = { id: string, title: string, value: string, rows: { (s: Scope, order: number, h: number) -> Instance } }
 
-local function TimerPanel(scope: Scope): Instance
+local function TimerPanel(scope: Scope, props: Props?): Instance
+	local openTourney = if props then props.OpenTourney else nil
 	local quests = State.Value({ "character", "quests" })
+	local tourney = State.Value({ "tourney" })
+	local level = State.Value({ "character", "level" })
 	local tutorial = State.Value({ "character", "tutorial" })
+	local guild = State.Value({ "guild" })
+	local worldBoss = State.Value({ "worldBoss" })
+	local pity = State.Value({ "character", "worldBossPity" })
 	local touch = Device.Touch
 	local e2 = Elite2Timer.state(scope)
 
@@ -102,14 +126,18 @@ local function TimerPanel(scope: Scope): Instance
 		return if use(touch) then ROW_TOUCH else ROW_PC
 	end
 
-	-- one line: the name (cut at the end) and the progress on the right; the whole text in its tooltip
-	local function textRow(text: string, progress: string, color: Color3, tip: string?)
+	-- one line: the name (cut at the end) and the progress on the right; the whole text in its tooltip; with `onClick`
+	-- the line is a button
+	local function textRow(text: string, progress: string, color: Color3, tip: string?, onClick: (() -> ())?)
 		return function(s: Scope, order: number, h: number): Instance
-			local row = s:New("Frame")({
+			local row = s:New(if onClick then "TextButton" else "Frame")({
 				Name = "Row",
 				LayoutOrder = order,
 				Size = UDim2.new(1, 0, 0, h),
 				BackgroundTransparency = 1,
+				Text = if onClick then "" else nil,
+				AutoButtonColor = if onClick then false else nil,
+				[OnEvent("Activated")] = onClick,
 				[Children] = {
 					s:New("UIPadding")({ PaddingLeft = UDim.new(0, INDENT) }),
 					s:New("UIListLayout")({
@@ -214,6 +242,85 @@ local function TimerPanel(scope: Scope): Instance
 					rows = setRows(weeklyList, wp),
 				})
 			end
+		end
+		-- audit R01 P1: the guild's running feasts, one line each with the time to its end
+		local feasts = GuildBonus.feasts(use(guild), t)
+		if #feasts > 0 and HudReveal.trackerGroup("feast", stage) then
+			local rows = {}
+			for _, feast in feasts do
+				local name = Text.get(use, feast.def.nameKey)
+				local effect = Text.get(use, feast.def.descKey, { value = feast.def.value })
+				table.insert(rows, textRow(name, countdown(feast.left), Theme.Brass.Bright, effect))
+			end
+			table.insert(out, {
+				id = "feast",
+				title = Text.get(use, "tracker.group.feast"),
+				value = countdown(GuildBonus.soonest(use(guild), t)),
+				rows = rows,
+			})
+		end
+		-- audit lochy R01 P3: the world boss's line for a character of his reward level
+		local lv = use(level)
+		if type(lv) == "number" and lv >= WorldBoss.minLevel() then
+			local marker = WorldBoss.markerOf(use(worldBoss), t)
+			local when = if marker.state == "active"
+				then Text.get(use, "worldboss.timer.now")
+				elseif marker.state == "idle" or marker.state == "warn" then ClockText.hhmm(marker.at or t)
+				else ClockText.hhmm(WorldBoss.next(t).startsAt)
+			local p = use(pity)
+			local luck = Text.get(use, "worldboss.timer.luck", {
+				n = math.clamp(if type(p) == "number" then math.floor(p) else 0, 0, WorldBoss.Data.reward.named.pityAt),
+				max = WorldBoss.Data.reward.named.pityAt,
+			})
+			table.insert(out, {
+				id = "worldboss",
+				title = `👑 {Text.get(use, WorldBoss.def().nameKey)}`,
+				value = `{when} · {luck}`,
+				rows = {},
+			})
+		end
+		-- 2026-12-15 turniej_wdr: the Champion's Tournament all week (level 20+, a world server, the week's signups)
+		local tt = use(tourney)
+		local lvl = tonumber(use(level)) or 0
+		if
+			type(tt) == "table"
+			and tt.server == "world"
+			and (tt.phase == "idle" or tt.phase == "signup")
+			and (tonumber(tt.startAt) or 0) > 0
+			and Tourney.bracketOf(lvl) ~= nil
+			and HudReveal.trackerGroup("tourney", stage)
+		then
+			local startAt = tonumber(tt.startAt) :: number
+			local wday = (os.date("*t", math.floor(startAt)) :: any).wday -- 1 = Sunday
+			local iso = if wday == 1 then 7 else wday - 1
+			local rows = {}
+			local signed = if type(tt.signed) == "table" then tt.signed else nil
+			if signed then
+				table.insert(
+					rows,
+					textRow(
+						`✓ {Text.get(use, "tourney.timer.signed", { range = Tourney.rangeOf(signed.bracket) })}`,
+						if tonumber(tt.count) then `{tt.count}/{Arena.TOURNEY.cap}` else "",
+						Theme.Iron.Success,
+						nil,
+						openTourney
+					)
+				)
+			else
+				table.insert(
+					rows,
+					textRow(Text.get(use, "tourney.timer.join"), "", Theme.Brass.Bright, nil, openTourney)
+				)
+			end
+			table.insert(out, {
+				id = "tourney",
+				title = `⚜ {Text.get(use, "tourney.timer", {
+					day = Text.get(use, `day.short.{iso}`),
+					time = ClockText.hhmm(startAt),
+				})}`,
+				value = countdown(startAt - t),
+				rows = rows,
+			})
 		end
 		local timers = use(e2.list)
 		if #timers > 0 and HudReveal.trackerGroup("e2", stage) then

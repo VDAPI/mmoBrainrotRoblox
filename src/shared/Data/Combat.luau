@@ -43,6 +43,18 @@ return table.freeze({
 		-- owner 2026-12-11: a player's armour against players counts x this instead of playerArmorMul (PvP keeps the
 		-- old armour weight; Damage.computeDamage)
 		armor = 1,
+		-- 2026-12-15 pvp_balans (audit pvp_strefy P5): time to kill of a same-level pair 5-18 s at every level (mostly
+		-- 6-15; docs/BALANS.md PvP; was 1.3-7.5 s at 100). Hits and ticks of a player on a player x levelMul on top of
+		-- pvpModifier / pvp.dot, by the attacker's level: levelMulFrom up to levelFrom, linearly to levelMulTo at
+		-- levelTo (a hit x0.75 at 20 -> x0.35 at 100; Damage.pvpModifier).
+		levelFrom = 20,
+		levelTo = 100,
+		levelMulFrom = 1.25,
+		levelMulTo = 7 / 12,
+		-- the part of one player hit above hitKnee x the target's max HP counts x hitOver (Damage.pvpKnee): the big
+		-- hits of the high levels (crits, skills) shrink most, small hits stay; ticks carry the hit's share
+		hitKnee = 0.05,
+		hitOver = 0.2,
 	}),
 	-- S64 (STATY 3, 5, 6, 8): defensive and conditional item traits.
 	blockCap = 25, -- % block chance from every source (Parry trait, blockChance lines, Block / Shield Master nodes)
@@ -62,6 +74,9 @@ return table.freeze({
 	interceptWindow = 1, -- s: window of BuffCategories.caps.interceptPerSecond
 	-- S61: red zone registry (CombatService.RedZones).
 	redZoneGrace = 0.5, -- s a red zone stays registered after its windup when the cast never resolves
+	-- audit lochy R01 (P3, ping): a telegraphed area spares a fighter whose position this many s ahead at its current
+	-- pace lies outside it (the step out the server has not seen yet); never for the shared circle (standing in it counts)
+	areaGrace = 0.12,
 
 	-- Basic attack ranges in studs (DESIGN §24) and the lag tolerance the server allows on top.
 	meleeRange = 7,
@@ -119,7 +134,8 @@ return table.freeze({
 	groupDamageMul = table.freeze({ 1, 0.85, 0.72, 0.62 }),
 	-- Level advantage (FIX 2026-10-09, Logic/Damage.levelGap): an attacker levelGapFrom+ levels above the defender
 	-- gets +levelGapDmg damage and +levelGapCrit % crit chance per level from levelGapFrom on (6 levels = +10 %,
-	-- 7 = +20 %...), counted up to levelGapMaxSteps steps. Works both ways (player, monster, PvP).
+	-- 7 = +20 %...), counted up to levelGapMaxSteps steps. Works both ways (player, monster); not player on player
+	-- (2026-12-15 pvp_ochrona, Damage.computeDamage with params.pvp).
 	levelGapFrom = 6,
 	levelGapDmg = 0.10,
 	levelGapCrit = 5,
@@ -133,6 +149,11 @@ return table.freeze({
 	-- S134i: the Elite II of a hideout on the open map (Logic/AreaSpawns.lair) respawns this many times slower than a cave's
 	-- of its top level (Balance.targetsS134i: the hour of a band at most 1.35 of the caves alone)
 	lairElite2RespawnMul = 1.5,
+	-- Elites audit 2026-12-15 (P4, owner accepted 14:03): a pack leader in every hunting ground of a region map whose
+	-- levels start at `fromLevel` or later (Services/MonsterService): one group of the area comes with one Elite of its
+	-- main kind leading at least `followers` ordinary members; the leader comes back `respawn` seconds after its death
+	-- (its followers keep the area's respawn). Solo content without PvP (the caves' Elites stay as they are).
+	packLeader = table.freeze({ fromLevel = 3, followers = 2, respawn = table.freeze({ min = 180, max = 300 }) }),
 
 	-- Variants (DESIGN §15.1).
 	variants = table.freeze({

@@ -62,7 +62,9 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 			return 0
 		end
 		if t == "collect" then
-			return if roll < (objective.chance or 1) then 1 else 0
+			-- owner 2026-12-15: `collectMul` = 1 + the character's questDrop % (a travel pet, QuestService)
+			local mul = if type(data.collectMul) == "number" then data.collectMul else 1
+			return if roll < (objective.chance or 1) * mul then 1 else 0
 		end
 		return 1
 	elseif t == "gather" then
@@ -121,6 +123,36 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 	elseif t == "escort" then
 		-- S101b: only CompanionService fires it, when the leading companion arrives with the player
 		return if kind == "escort" and objective.npc ~= nil and data.npc == objective.npc then 1 else 0
+	elseif t == "track" then
+		-- Q-typy-zadan: the trail's anchors in their order (`data.used` = the anchors this entry already counted),
+		-- then the quarry (QuestEncounterService fires "encounter" with step "quarry")
+		local anchors: { string } = objective.anchors or {}
+		local used: { string } = data.used or {}
+		if kind == "use" then
+			return if type(data.anchor) == "string" and QuestLogic.trackNext(objective, used) == data.anchor
+				then 1
+				else 0
+		end
+		return if kind == "encounter"
+				and data.step == "quarry"
+				and QuestLogic.trackNext(objective, used) == nil
+				and #anchors > 0
+			then 1
+			else 0
+	elseif t == "mechanic" then
+		-- Q-typy-zadan: a point when the guardian an object woke falls (the use itself counts nothing)
+		local used: { string } = data.used or {}
+		return if kind == "encounter"
+				and data.step == "guardian"
+				and type(data.anchor) == "string"
+				and QuestLogic.usesAnchor(objective, data.anchor)
+				and not table.find(used, data.anchor)
+			then 1
+			else 0
+	elseif t == "packLeader" or t == "miniboss" or t == "defend" then
+		-- Q-typy-zadan: QuestEncounterService ("leader" / "boss" / "wave"; a failed defence resets in SideQuests.advance)
+		local step = if t == "packLeader" then "leader" elseif t == "miniboss" then "boss" else "wave"
+		return if kind == "encounter" and data.step == step then 1 else 0
 	elseif t == kind then
 		-- fish, loot, stats, learn, potion, duel, event (S98; WorldEventService fires it from S101)
 		return 1
@@ -139,6 +171,18 @@ function QuestLogic.learnedOnBar(hotbar: any, startingId: string?): string?
 		local id = hotbar[tostring(slot)]
 		if type(id) == "string" and id ~= startingId then
 			return id
+		end
+	end
+	return nil
+end
+
+-- Q-typy-zadan: the next anchor of a `track` objective's trail (the first of `anchors` not in `used`); nil once every one
+-- is used.
+function QuestLogic.trackNext(objective: Objective, used: { string }): string?
+	local anchors: { string } = objective.anchors or {}
+	for _, anchor in anchors do
+		if not table.find(used, anchor) then
+			return anchor
 		end
 	end
 	return nil

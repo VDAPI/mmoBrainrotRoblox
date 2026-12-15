@@ -1,205 +1,92 @@
 --!strict
--- Contract board on the plaza (DESIGN §20): today's three contracts with progress, rewards and "Collect",
--- and the time until the new set at 00:00 UTC. S98 (docs/DESIGN-15.md §3.1): a second tab with the week's three
--- contracts (new set on Monday 00:00 UTC) and the week's boss contract (no card below the first boss's entry level);
--- the list scrolls (phones). S99 (§3.3): over both tabs the hunting contract (the active one with "Hand in" once done
--- and "Track" before, or the next one with "Accept", or "Next contract from level N" instead of a button; hidden once
--- all 99 are done), its hunting ground in the colour of its level band with the S33 profile, and the backlog. S134k: the
--- hunting contracts' counts (to take, active, finished), the Hunter's Marks and "Accept all" / "Hand in all" instead.
--- S159 (owner 2026-10-20): over the list the set's progress ("Today's contracts 2/4"), the time to the new set and the
--- account's streak; "Swap" on an open daily contract while today's free reroll is left; under the contracts the set
--- bonus card (EXP with the streak, blessings, Dragon Shards; why there are no shards: taken on this account, level).
--- Owner 2026-10-21 (too many detailed descriptions): the board's rule and the streak rule behind an "i" (InfoTip), the
--- hunting contract card without the empty hint line, the boss contract in one short line.
--- Owner 2026-11-10 ("bardzo dużo napisów, nic się nie zwija"; UI plan E, Logic/WorldLayout.questBoard): the hunting block
--- is a Section (boardHunt: open on PC, folded on a phone) with the board's rule and the "next contract from level N"
--- line behind its (i); a phone puts the set's line beside the tabs and shows smaller cards, so two cards show.
--- Review 2026-11-11 ("Swap" 30 high on a phone): a card's buttons are at least Theme.Size.MinTouch high on touch and
--- ButtonHeightSmall on PC. A phone's card (92) has no room for two such rows, so "Swap" stands left of "Collect"; on
--- PC and a tablet "Collect" moves to the card's bottom under "Swap".
+-- The notice board (DESIGN §20; owner 2026-12-15, audit R01 powtarzalne and its mock-up img/powtarzalne.png). Three
+-- tabs with their counts: "Today 2/4" (the daily notices), "Week 1/3" (the weekly notices and the boss hunt) and
+-- "Hunts ● 2" (the hunting contracts: counts, "Accept all" / "Hand in all" and the active ones). Under the tabs one
+-- status line: the set's progress, the account's one series of days (Logic/DayStreak: this week's days, the
+-- protection left, the rule behind an (i)) and the time to the new set. The cards say their goal in the title
+-- ("Wolves 12/12"), where under it, a bar, the difficulty (●●○) and one reward line (the whole reward behind the
+-- card's (i)), and one button: "Collect" once done, "Swap" while today's free swap is left. Beside the cards (under
+-- them on a phone) the set's chest with the series' milestones (Data/Quests/Daily.STREAK_MILESTONES) and "Today's
+-- route" (Logic/DayRoute: the hunting ground where most open goals meet, "Show on map"). At the bottom: every board
+-- takes the notices back (Data/Npcs.boards), and the Hunter's Marks.
+-- Earlier history (S98 weekly tab, S99/S134k hunting block, S159 sets, owner 2026-10-21 / 11-10 / 11-11 / 12-07 layout
+-- passes): docs/SESJE.md; this file replaced that layout as a whole.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
+local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
+local Button = require(script.Parent.Parent.Components.Button)
+local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ContractActions = require(script.Parent.Parent.ContractActions)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
-local NetCall = require(script.Parent.Parent.NetCall)
-local NpcPresence = require(script.Parent.Parent.NpcPresence)
-local QuestTrack = require(script.Parent.Parent.QuestTrack)
-local Button = require(script.Parent.Parent.Components.Button)
-local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local DayRoute = require(ReplicatedStorage.Shared.Logic.DayRoute)
+local DayStreak = require(ReplicatedStorage.Shared.Logic.DayStreak)
+local Device = require(script.Parent.Parent.Device)
+local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local ItemText = require(script.Parent.Parent.ItemText)
+local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
+local NpcPresence = require(script.Parent.Parent.NpcPresence)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
-local QuestCard = require(script.Parent.Parent.Components.QuestCard)
-local QuestRewards = require(script.Parent.Parent.Components.QuestRewards)
-local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local QuestText = require(script.Parent.Parent.QuestText)
+local QuestTrack = require(script.Parent.Parent.QuestTrack)
+local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
-local Section = require(script.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
-local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
-local Device = require(script.Parent.Parent.Device)
 
 local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
--- S99: "Track" on the board (QuestController.Track). S134k: tracking moved to the journal's rows (kept for the caller).
+-- The focus of the world map "Show on map" asks for (NavTarget.Focus).
+export type MapFocus = { map: string?, x: number?, z: number?, zoom: number?, card: { kind: string, id: string }? }
+
 export type Props = {
 	Tracked: Fusion.Value<boolean>?,
 	Focus: Fusion.Value<QuestTrack.Focus>?,
 	Track: ((focus: QuestTrack.Focus) -> ())?,
+	OpenMap: ((focus: MapFocus) -> ())?, -- owner 2026-12-15: "Show on map" of today's route
 }
 
-local HUNT_ID = "boardHunt"
+-- Layout: Logic/WorldLayout.questBoard (the NPC window is 1080 x 700 on PC, a touch screen gives it the whole screen).
+local GAP = WorldLayout.BOARD.gap
+local BUTTON_W = 120
 
--- Whether the hunting block shows (every contract done or an empty list: nothing to show).
-local function hasContracts(quests: any): boolean
-	return not Contracts.allDone(Contracts.stateOf(quests)) and #Quests.Contracts.list > 0
-end
-
--- S99: the hunting contract section (nil when every contract is done or the list is empty). S134k: the counts of the
--- contracts to take, active and finished, the Hunter's Marks and "Accept all" / "Hand in all" at this NPC.
-local function contractSection(s: Scope, use: Fusion.Use, quests: any, lvl: number, _props: Props): Instance?
-	local state = Contracts.stateOf(quests)
-	if Contracts.allDone(state) or #Quests.Contracts.list == 0 then
-		return nil
-	end
-	-- S134k: the NPC the player talks to (the board; the Huntmaster's "quests" opens the journal instead)
-	local npcId = use(NpcPresence.Current) or Contracts.BOARD
-	local canTake = #Contracts.acceptable(state, lvl, npcId)
-	local canHand = #Contracts.ready(state, npcId)
-	-- owner 2026-11-10: the Section's title is the name with the progress ("Zlecenia łowieckie 12/99", at most 24), the
-	-- Hunter's Marks join the counts line
-	local name = Text.get(use, "contract.board.title")
-	local header = `{name} {Contracts.doneCount(state)}/{Quests.Contracts.MAX_LEVEL}`
-	-- Review 2026-11-10 (UI-ZASADY §1, the state and the action on top): folded (a phone's default), the title says what
-	-- waits here instead of the progress, "Zlecenia łowieckie · Gotowe: 2 · Do przyjęcia: 3" (the buttons' counts above
-	-- zero; one line in PC's 640 window too), so the fold hides no action. In the header row, not a summary line: a
-	-- phone keeps its two cards (Logic/WorldLayout.questBoard).
-	local waiting: { string } = {}
-	if canHand > 0 then
-		table.insert(waiting, Text.get(use, "contract.board.ready", { n = canHand }))
-	end
-	if canTake > 0 then
-		table.insert(waiting, Text.get(use, "contract.board.take", { n = canTake }))
-	end
-	local folded = if #waiting > 0 then `{name} · {table.concat(waiting, " · ")}` else header
-	local open = Section.Open(HUNT_ID)
-	local counts = Text.get(use, "contract.boardCounts", {
-		available = #Contracts.eligible(state, lvl),
-		active = #state.active,
-		ready = #Contracts.complete(state),
-	}) .. `  ·  {Text.get(use, "contract.marks", { n = state.marks })}`
-	local nextOne = Contracts.upcoming(state, lvl, 1)[1]
-	-- owner 2026-10-21: the board's rule (contract.boardHint) moved behind the "i" at the title; owner 2026-11-10: the
-	-- "next contract from level N" line joins it there
-	local info = Text.get(use, "contract.boardHint")
-	if canTake == 0 and canHand == 0 and nextOne then
-		info ..= `\n\n{Text.get(use, "contract.waiting", { level = nextOne.level })}`
-	end
-	local function button(order: number, key: string, n: number, act: () -> ()): Instance
-		return Button(s, {
-			LayoutOrder = order,
-			Size = UDim2.fromOffset(200, 44),
-			Variant = "primary",
-			Disabled = n == 0,
-			Text = Text.get(use, key, { n = n }),
-			OnClick = act,
-		})
-	end
-	return Section.new(s, {
-		Id = "boardHunt",
-		Title = s:Computed(function(use2): string
-			return if use2(open) then header else folded
-		end),
-		Info = info,
-		Children = {
-			s:New("Frame")({
-				Name = "Hunt",
-				Size = UDim2.new(1, 0, 0, WorldLayout.HUNT_CARD),
-				BackgroundColor3 = Theme.Paper.Raised,
-				BackgroundTransparency = 0.35,
-				[Children] = {
-					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					s:New("UIPadding")({
-						PaddingLeft = UDim.new(0, 12),
-						PaddingRight = UDim.new(0, 12),
-						PaddingTop = UDim.new(0, 8),
-					}),
-					s:New("TextLabel")({
-						Size = UDim2.new(1, 0, 0, 24),
-						BackgroundTransparency = 1,
-						Text = counts,
-						TextScaled = true,
-						FontFace = Theme.Fonts.BodyBold,
-						TextColor3 = Theme.Paper.Heading,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						[Children] = s:New("UITextSizeConstraint")({
-							MaxTextSize = Theme.TextSize.Body,
-							MinTextSize = Theme.TextSize.Small,
-						}),
-					}),
-					s:New("Frame")({
-						Position = UDim2.fromOffset(0, 30),
-						Size = UDim2.new(1, 0, 0, 48),
-						BackgroundTransparency = 1,
-						[Children] = {
-							s:New("UIListLayout")({
-								FillDirection = Enum.FillDirection.Horizontal,
-								SortOrder = Enum.SortOrder.LayoutOrder,
-								Padding = UDim.new(0, 10),
-							}),
-							button(1, "contract.acceptAll", canTake, function()
-								ContractActions.acceptAll(npcId)
-							end),
-							button(2, "contract.turnInAll", canHand, function()
-								ContractActions.turnInAll(npcId)
-							end),
-						},
-					}),
-				},
-			}),
-		},
-	})
-end
-
-type Card = {
-	id: string,
-	order: number,
-	title: string,
-	row: QuestRows.Row, -- the objective's checklist row (QuestCard.objectiveRow)
-	done: boolean,
-	claimed: boolean,
-	reward: Quests.Reward,
-	claim: () -> (boolean, string?),
-	reroll: (() -> ())?, -- S159: "Swap" (nil = no button)
-	info: string?, -- owner 2026-10-21: the longer text behind an "i" after the title
-	compact: boolean?, -- owner 2026-11-10: a phone's card (WorldLayout.BOARD_CARD.compact, smaller reward slots)
-	touch: boolean?, -- review 2026-11-11: a touch screen's buttons are touch targets
+-- A glyph per notice kind (look only).
+local ICONS: { [string]: string } = {
+	hunt = "⚔",
+	prey = "🐾",
+	elites = "☠",
+	elite2 = "☠",
+	boss = "👑",
+	event = "⚡",
+	herbs = "🌿",
+	gather = "🌿",
+	ore = "⛏",
+	fish = "🐟",
+	upgrade = "⚒",
+	dismantle = "⚒",
+	handin = "✉",
+	duels = "⚔",
+	contract = "↗",
 }
 
--- The buttons' column at a card's right: "Collect" (CLAIM wide, 10 from the edge) and, on a phone's card, "Swap"
--- (REROLL wide) left of it.
-local CLAIM, REROLL = 150, 120
+local GREEN = Theme.Paper.Success
+local MUTED = Theme.Paper.TextMuted
 
--- The checklist row of a card's one objective (QuestCard.objectiveRow); `text` replaces the objective's own label.
-local function rowOf(use: Fusion.Use, objective: any, have: number, text: string?): QuestRows.Row
-	return QuestRows.build({ objective }, { have }, nil, function(o: any, n: number): string
-		return text or QuestText.objective(use, o, n)
-	end).rows[1]
-end
-
--- S159: runs a board action and shows its error.
+-- Runs a board action and shows its error.
 local function act(fn: () -> (boolean, string?), after: (() -> ())?)
 	task.spawn(function()
 		local ok, err = fn()
@@ -211,200 +98,234 @@ local function act(fn: () -> (boolean, string?), after: (() -> ())?)
 	end)
 end
 
-local function card(s: Scope, use: Fusion.Use, c: Card): Instance
-	local size = WorldLayout.BOARD_CARD
-	local compact = c.compact == true
-	local small = if c.touch then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
-	-- a phone's card: "Swap" beside "Collect"; PC and a tablet: "Swap" at the top, "Collect" at the bottom
-	local beside = compact and c.reroll ~= nil
-	local right = if beside then 10 + CLAIM + 8 + REROLL + 10 else CLAIM + 20
-	return s:New("Frame")({
-		LayoutOrder = c.order,
-		Size = UDim2.new(1, 0, 0, if compact then size.compact else size.height),
+-- A plain one-line label (props override the defaults).
+local function label(s: Scope, props: { [any]: any }): Instance
+	local base: { [any]: any } = {
+		BackgroundTransparency = 1,
+		FontFace = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Paper.Text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+	}
+	for k, v in props do
+		base[k] = v
+	end
+	return s:New("TextLabel")(base)
+end
+
+-- A raised panel with round corners and `children`.
+local function panel(s: Scope, props: { [any]: any }, children: { any }): Instance
+	local base: { [any]: any } = {
 		BackgroundColor3 = Theme.Paper.Raised,
-		BackgroundTransparency = 0.35,
-		[Children] = {
-			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			s:New("UIPadding")({ PaddingLeft = UDim.new(0, 12), PaddingTop = UDim.new(0, 8) }),
-			-- owner 2026-12-07 (Components/QuestCard): the title in the cards' font and size, one line cut at the end, and
-			-- the objective as the journal's checklist row (the kind's mark, the name, the count in its own column)
-			s:New("TextLabel")({
-				Size = UDim2.new(1, -(right + (if c.info then 30 else 0)), 0, 26),
-				BackgroundTransparency = 1,
-				Text = c.title,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = if c.claimed then Theme.Paper.TextMuted else Theme.Paper.Heading,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
-			s:New("Frame")({
-				Position = UDim2.fromOffset(0, if compact then 24 else 28),
-				Size = UDim2.new(1, -right, 0, QuestCard.ROW),
-				BackgroundTransparency = 1,
-				ClipsDescendants = true,
-				[Children] = QuestCard.objectiveRow(s, c.row, 1),
-			}),
-			if c.info
-				then InfoTip.new(s, {
-					Text = c.info,
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -(right + 2), 0, 13),
-				}) :: any
-				else nil,
-			-- S31: rewards as icons and item slots with tooltips.
-			QuestRewards(s, {
-				Id = c.id,
-				Reward = c.reward,
-				SlotSize = if compact then size.compactSlot else size.slot,
-				Position = UDim2.fromOffset(0, if compact then 50 else 58),
-				Width = UDim.new(1, -right),
-			}),
-			Button(s, {
-				-- at the card's middle (beside "Swap" on a phone), or at its bottom under "Swap"
-				AnchorPoint = if c.reroll and not beside then Vector2.new(1, 1) else Vector2.new(1, 0.5),
-				Position = if c.reroll and not beside then UDim2.new(1, -10, 1, -8) else UDim2.new(1, -10, 0.5, -4),
-				Size = UDim2.fromOffset(CLAIM, if c.reroll then Theme.Size.MinTouch else 50),
-				Variant = "primary",
-				-- "✓ Odebrano" like the season pass; quest.claimed stays the journal's bracketed "(odebrane)"
-				Text = Text.get(use, if c.claimed then "quest.claimedButton" else "quest.claim"),
-				Disabled = c.claimed or not c.done,
-				OnClick = function()
-					act(c.claim)
-				end,
-			}),
-			if c.reroll
-				then Button(s, {
-					Name = "Reroll",
-					AnchorPoint = if beside then Vector2.new(1, 0.5) else Vector2.new(1, 0),
-					Position = if beside then UDim2.new(1, -(10 + CLAIM + 8), 0.5, -4) else UDim2.new(1, -10, 0, 0),
-					Size = UDim2.fromOffset(if beside then REROLL else CLAIM, small),
-					Variant = "ghost",
-					TextSize = Theme.TextSize.Small,
-					Text = `⇄ {Text.get(use, "quest.reroll")}`,
-					OnClick = c.reroll,
-				}) :: any
-				else nil,
-		},
+		BackgroundTransparency = 0.2,
+	}
+	for k, v in props do
+		base[k] = v
+	end
+	local all: { any } = { s:New("UICorner")({ CornerRadius = Theme.Corner.Small }) }
+	for _, child in children do
+		table.insert(all, child)
+	end
+	base[Children] = all :: any
+	return s:New("Frame")(base)
+end
+
+local function padding(s: Scope, top: number): Instance
+	return s:New("UIPadding")({
+		PaddingLeft = UDim.new(0, 12),
+		PaddingRight = UDim.new(0, 12),
+		PaddingTop = UDim.new(0, top),
+		PaddingBottom = UDim.new(0, 12),
 	})
 end
 
--- S159: the set bonus card: what the bonus gives now (EXP with the streak it would pay, blessings, shards when they are
--- still due on this account), whether it is taken, and the streak rule (daily only).
-local function bonusCard(
-	s: Scope,
-	use: Fusion.Use,
+-- "●●○" of a difficulty tier.
+local function dots(tier: number): string
+	return string.rep("●", tier) .. string.rep("○", 3 - tier)
+end
+
+-- The goal's short name for a title or a chip: the monster kind of a prey, else the template's word.
+local function goalName(use: Fusion.Use, template: string?, objective: any): string
+	local def = if type(objective) == "table" and objective.monster then Monsters.get(objective.monster) else nil
+	if def then
+		return Text.get(use, def.nameKeys.normal)
+	end
+	return Text.get(use, `board.goal.{template or "hunt"}`)
+end
+
+-- Where a goal is done: the area of a prey, "Lv 25+, any ground" for a hunt, else the template's place.
+local function goalWhere(use: Fusion.Use, template: string?, objective: any): string
+	local area = if objective.area then Areas.areaById(objective.area) else nil
+	if area then
+		return Text.get(use, area.nameKey)
+	end
+	if objective.lvMin and objective.type == "kill" then
+		return Text.get(use, "board.where.level", { level = objective.lvMin })
+	end
+	return Text.get(use, `board.where.{template or "hunt"}`)
+end
+
+-- The card's (i): the full objective and the whole reward.
+local function rewardInfo(use: Fusion.Use, objective: any, have: number, reward: Quests.Reward): string
+	local items: { string } = {}
+	for _, item in (reward.items or {}) :: { { id: string, n: number } } do
+		table.insert(items, `{item.n}× {ItemText.name(item.id)}`)
+	end
+	local text = QuestText.objective(use, objective, have)
+		.. "\n"
+		.. Text.get(use, "board.rewardInfo", { exp = reward.exp, gold = reward.gold, marks = reward.marks or 0 })
+	if #items > 0 then
+		text ..= `, {table.concat(items, ", ")}`
+	end
+	return text
+end
+
+type Card = {
 	id: string,
-	reward: Quests.Reward,
-	lines: { string },
-	taken: boolean,
-	info: string?
-)
-	local text = `<b>{Text.get(use, if taken then "quest.set.bonusTaken" else "quest.set.bonus")}</b>`
-	for _, line in lines do
-		text ..= `\n<font color="{Theme.hex(Theme.Paper.TextMuted)}">{line}</font>`
-	end
-	return s:New("Frame")({
-		LayoutOrder = 200,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = Theme.Paper.Raised,
-		BackgroundTransparency = if taken then 0.6 else 0.2,
-		[Children] = {
-			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			s:New("UIStroke")({
-				Color = if taken then Theme.Paper.TextMuted else Theme.Paper.Heading,
-				Thickness = 1,
-				Transparency = 0.4,
-			}),
-			s:New("UIPadding")({
-				PaddingLeft = UDim.new(0, 12),
-				PaddingRight = UDim.new(0, 12),
-				PaddingTop = UDim.new(0, 8),
-				PaddingBottom = UDim.new(0, 8),
-			}),
-			s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-			s:New("Frame")({
-				LayoutOrder = 1,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				[Children] = {
-					s:New("TextLabel")({
-						Size = UDim2.new(1, if info then -32 else 0, 0, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						BackgroundTransparency = 1,
-						RichText = true,
-						TextWrapped = true,
-						Text = text,
-						FontFace = Theme.Fonts.BodyMedium,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Heading,
-						TextXAlignment = Enum.TextXAlignment.Left,
-					}),
-					-- owner 2026-10-21: the streak rule
-					if info
-						then InfoTip.new(s, {
-							Text = info,
-							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.fromScale(1, 0),
-						}) :: any
-						else nil,
-				},
-			}),
-			if taken
-				then nil :: any
-				else QuestRewards(s, { Id = id, Reward = reward, SlotSize = 38, LayoutOrder = 2 }) :: any,
-		},
-	})
-end
+	order: number,
+	icon: string,
+	title: string,
+	sub: string,
+	have: number,
+	need: number,
+	claimed: boolean,
+	tier: number?,
+	reward: string,
+	info: string,
+	claim: (() -> (boolean, string?))?,
+	reroll: (() -> ())?,
+	touch: boolean,
+	compact: boolean, -- a phone's card (WorldLayout.BOARD.cardPhone)
+}
 
--- S159: the lines under the bonus card's title (why there are no shards) and (daily) the streak rule, which owner
--- 2026-10-21 put behind the card's "i".
-local function bonusLines(
-	use: Fusion.Use,
-	reward: Quests.Reward,
-	shardsDue: boolean,
-	level: number,
-	weekly: boolean
-): ({ string }, Quests.Reward, string?)
-	local lines = {}
-	local shown = table.clone(reward)
-	if not shardsDue then
-		shown.shards = nil
-		if level < Quests.Daily.SHARD_MIN_LEVEL then
-			table.insert(lines, Text.get(use, "quest.set.shardsLevel", { level = Quests.Daily.SHARD_MIN_LEVEL }))
-		else
-			table.insert(lines, Text.get(use, if weekly then "quest.set.shardsTakenWeek" else "quest.set.shardsTaken"))
-		end
+local function card(s: Scope, use: Fusion.Use, c: Card): Instance
+	local done = c.have >= c.need
+	local ready = done and not c.claimed and c.claim ~= nil
+	local buttonH = if c.touch then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
+	local button: Instance? = nil
+	local claim = c.claim
+	if claim and (done or c.claimed) then
+		button = Button(s, {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.fromScale(1, 1),
+			Size = UDim2.fromOffset(BUTTON_W, buttonH),
+			Variant = "primary",
+			-- "✓ Odebrano" like the season pass
+			Text = Text.get(use, if c.claimed then "quest.claimedButton" else "quest.claim"),
+			Disabled = c.claimed,
+			OnClick = function()
+				act(claim)
+			end,
+		})
+	elseif c.reroll then
+		button = Button(s, {
+			Name = "Reroll",
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.fromScale(1, 1),
+			Size = UDim2.fromOffset(BUTTON_W, buttonH),
+			Variant = "ghost",
+			TextSize = Theme.TextSize.Small,
+			Text = `⇄ {Text.get(use, "quest.reroll")}`,
+			OnClick = c.reroll,
+		})
 	end
-	table.insert(lines, Text.get(use, "quest.set.bonusHint"))
-	local info: string? = nil
-	if not weekly then
-		local b = Quests.Daily.BONUS
-		info = Text.get(
-			use,
-			"quest.set.streakHint",
-			{ cap = Quests.Daily.STREAK_CAP, from = b.streakShardsFrom, n = b.streakShards }
-		)
-	end
-	return lines, shown, info
+	local fill = if c.need > 0 then math.clamp(c.have / c.need, 0, 1) else 0
+	local pad = if c.compact then 6 else 10
+	local titleH = if c.compact then 28 else 34
+	local subTop = if c.compact then 28 else 36
+	local barTop = if c.compact then 50 else 66
+	return panel(s, {
+		Name = c.id,
+		LayoutOrder = c.order,
+		BackgroundTransparency = if c.claimed then 0.55 else 0.2,
+	}, {
+		-- a card ready to collect is framed green (the only green on the board besides the bar)
+		s:New("UIStroke")({
+			Color = if ready then GREEN else Theme.Paper.Rule,
+			Thickness = if ready then 2 else 1,
+			Transparency = if ready then 0 else 0.3,
+		}),
+		s:New("UIPadding")({
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 12),
+			PaddingTop = UDim.new(0, pad),
+			PaddingBottom = UDim.new(0, pad),
+		}),
+		panel(s, {
+			Size = UDim2.fromOffset(titleH, titleH),
+			BackgroundColor3 = Theme.Paper.Sunken,
+			BackgroundTransparency = 0,
+		}, {
+			s:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = 1, Transparency = 0.4 }),
+			label(s, {
+				Size = UDim2.fromScale(1, 1),
+				Text = c.icon,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Paper.Heading,
+			}),
+		}),
+		-- the goal in the title ("Wolves 12/12")
+		label(s, {
+			Position = UDim2.fromOffset(titleH + 10, 0),
+			Size = UDim2.new(1, -(titleH + 10) - 28, 0, titleH),
+			Text = c.title,
+			FontFace = Theme.Fonts.Display,
+			TextSize = if c.compact then Theme.TextSize.Body else Theme.TextSize.Large,
+			TextColor3 = if c.claimed then MUTED else Theme.Paper.Heading,
+		}),
+		InfoTip.new(s, {
+			Text = c.info,
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, 0, 0, titleH / 2),
+		}),
+		label(s, {
+			Position = UDim2.fromOffset(titleH + 10, subTop),
+			Size = UDim2.new(1, -(titleH + 10), 0, 20),
+			Text = c.sub,
+			TextColor3 = MUTED,
+		}),
+		s:New("Frame")({
+			Position = UDim2.fromOffset(0, barTop),
+			Size = UDim2.new(1, 0, 0, if c.compact then 8 else 10),
+			BackgroundColor3 = Theme.Paper.Sunken,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				s:New("Frame")({
+					Size = UDim2.fromScale(fill, 1),
+					BackgroundColor3 = if done then GREEN else Theme.Brass.Line,
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				}),
+			},
+		}),
+		-- the difficulty and one reward line, the one button at the right
+		label(s, {
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.fromScale(0, 1),
+			Size = UDim2.new(1, -(if button then BUTTON_W + 8 else 0), 0, buttonH),
+			RichText = true,
+			Text = (if c.tier then `<font color="{Theme.hex(Theme.Brass.Bright)}">{dots(c.tier)}</font>  ` else "")
+				.. c.reward,
+		}),
+		button :: any,
+	})
 end
 
 local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 	local p: Props = props or {}
 	local quests = State.Value({ "character", "quests" })
-	local daily = State.Value({ "character", "quests", "daily" })
-	local weekly = State.Value({ "character", "quests", "weekly" })
 	local level = State.Value({ "character", "level" })
-	local account = State.Value({ "account", "dailies" }) -- S159: the streak and the account's bonus shards
+	local dayStreak = State.Value({ "account", "dayStreak" })
+	local dailiesState = State.Value({ "account", "dailies" })
 	local tab = scope:Value("daily")
 	local now = scope:Value(Clock.now())
-	-- Logic/WorldLayout.questBoard: the chrome of this device (the cards fill the rest)
-	local open = Section.Open(HUNT_ID)
 	local layout = scope:Computed(function(use): WorldLayout.QuestBoard
 		local device: WorldLayout.Device = WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact))
-		return WorldLayout.questBoard(WorldLayout.CHROME, device, hasContracts(use(quests)), use(open))
+		return WorldLayout.questBoard(WorldLayout.CHROME, device)
+	end)
+	local phone = scope:Computed(function(use): boolean
+		return use(layout).side == 0
 	end)
 	local accumulator = 0
 	table.insert(
@@ -418,43 +339,231 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		end)
 	)
 
-	local rows = scope:Computed(function(use, s: Scope): { Instance }
-		local list = {}
+	-- the account's one series (a save that never counted a day there reads the old streak of full sets)
+	local series = scope:Computed(function(use): DayStreak.State
+		local today = Time.dayNumber(use(now))
+		return Dailies.series({ dayStreak = use(dayStreak), dailies = use(dailiesState) }, today)
+	end)
+
+	local function setCount(use: Fusion.Use, key: string): Dailies.SetProgress
+		local q = use(quests)
+		local period = if type(q) == "table" then q[key] else nil
+		return Dailies.progress(if type(period) == "table" then period.list else nil)
+	end
+
+	-- Tabs with their counts --------------------------------------------------------------------------------------
+	local tabs = Tabs(scope, {
+		Selected = tab,
+		Tabs = {
+			{
+				id = "daily",
+				label = scope:Computed(function(use): string
+					local pr = setCount(use, "daily")
+					return `{Text.get(use, "board.tab.today")} {pr.complete}/{pr.total}`
+				end),
+			},
+			{
+				id = "weekly",
+				label = scope:Computed(function(use): string
+					local pr = setCount(use, "weekly")
+					return `{Text.get(use, "board.tab.week")} {pr.complete}/{pr.total}`
+				end),
+			},
+			{
+				id = "hunt",
+				label = scope:Computed(function(use): string
+					local ready = #Contracts.complete(Contracts.stateOf(use(quests)))
+					local name = Text.get(use, "board.tab.hunt")
+					return if ready > 0 then `{name} ● {ready}` else name
+				end),
+			},
+		},
+		Size = UDim2.new(1, 0, 0, Theme.Size.TabHeight),
+	})
+
+	-- Status line: the set, the series, the time to the new set ----------------------------------------------------
+	local statusLeft = scope:Computed(function(use): string
+		local t = use(tab)
+		if t == "hunt" then
+			local state = Contracts.stateOf(use(quests))
+			return Text.get(
+				use,
+				"board.set.hunt",
+				{ done = Contracts.doneCount(state), total = Quests.Contracts.MAX_LEVEL }
+			)
+		end
+		local pr = setCount(use, t)
+		local pips = ""
+		for i = 1, pr.total do
+			local color = if i <= pr.complete then GREEN else Theme.Paper.Rule
+			pips ..= `<font color="{Theme.hex(color)}">■■</font> `
+		end
+		local key = if t == "weekly" then "board.set.week" else "board.set.today"
+		return `{Text.get(use, key, { done = pr.complete, total = pr.total })}\n{pips}`
+	end)
+	local streakLine = scope:Computed(function(use): string
+		local today = Time.dayNumber(use(now))
+		local s = use(series)
+		local count = DayStreak.current(s, today)
+		local head = if count > 0
+			then Text.get(use, "board.streak", { n = count })
+			else Text.get(use, "board.streakNone")
+		-- this week's days of the series, Monday first; today in brackets until it counts
+		local monday = today - ((today + 3) % 7)
+		local first = if s.last > 0 and count > 0 then s.last - s.count + 1 else math.huge
+		local boxes = ""
+		for d = 0, 6 do
+			local day = monday + d
+			local letter = Text.get(use, `board.day.{d + 1}`)
+			local counted = day >= first and day <= s.last
+			local color = if counted
+				then Theme.Brass.Bright
+				elseif day == today then Theme.Paper.Heading
+				else Theme.Paper.Rule
+			local mark = if day == today and not counted then `[{letter}]` else letter
+			boxes ..= `<font color="{Theme.hex(color)}">{mark}</font> `
+		end
+		local shield = Text.get(use, "board.shield", { n = DayStreak.shields(s, today) })
+		return `<font color="{Theme.hex(Theme.Brass.Bright)}"><b>{head}</b></font>   {boxes}  `
+			.. `<font color="{Theme.hex(MUTED)}">{shield}</font>`
+	end)
+	local statusRight = scope:Computed(function(use): string
+		local t = use(now)
+		local which = use(tab)
+		if which == "weekly" then
+			local days, hours = Time.split(Time.weekStart(Time.weekNumber(t) + 1) - t)
+			local left = Text.get(use, "board.newInWeek", { days = days, hours = hours })
+			return `{Text.get(use, "board.newIn")}\n<b>{left}</b>`
+		elseif which == "hunt" then
+			return Text.get(use, "board.marks", { n = Contracts.stateOf(use(quests)).marks })
+		end
+		local today = Time.dayNumber(t)
+		return `{Text.get(use, "board.newIn")}\n<b>{Time.format((today + 1) * 86400 - t)}</b>`
+	end)
+	local status = panel(scope, {
+		Position = UDim2.fromOffset(0, Theme.Size.TabHeight + 4),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, 0, 0, use(layout).status)
+		end),
+	}, {
+		scope:New("UIStroke")({ Color = Theme.Paper.Rule, Thickness = 1, Transparency = 0.3 }),
+		scope:New("UIPadding")({
+			PaddingLeft = UDim.new(0, 14),
+			PaddingRight = UDim.new(0, 14),
+			PaddingTop = UDim.new(0, 4),
+			PaddingBottom = UDim.new(0, 4),
+		}),
+		label(scope, {
+			Size = scope:Computed(function(use): UDim2
+				return if use(phone) then UDim2.new(0.6, 0, 0, 42) else UDim2.new(0, 230, 1, 0)
+			end),
+			RichText = true,
+			TextWrapped = true,
+			TextTruncate = Enum.TextTruncate.None,
+			Text = statusLeft,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Body,
+			TextColor3 = Theme.Paper.Heading,
+		}),
+		-- the series (not on the hunting tab: it is the notices' rule)
+		scope:New("Frame")({
+			Visible = scope:Computed(function(use): boolean
+				return use(tab) ~= "hunt"
+			end),
+			Position = scope:Computed(function(use): UDim2
+				return if use(phone) then UDim2.fromOffset(0, 44) else UDim2.fromOffset(240, 0)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				return if use(phone) then UDim2.new(1, 0, 0, 30) else UDim2.new(1, -(240 + 190), 1, 0)
+			end),
+			BackgroundTransparency = 1,
+			[Children] = {
+				label(scope, {
+					Size = UDim2.new(1, -28, 1, 0),
+					RichText = true,
+					Text = streakLine,
+				}),
+				InfoTip.new(scope, {
+					Text = scope:Computed(function(use): string
+						return Text.get(use, "board.streakInfo", {
+							milestones = table.concat(Quests.Daily.STREAK_MILESTONES, ", "),
+						})
+					end),
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.fromScale(1, 0.5),
+				}),
+			},
+		}),
+		label(scope, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.fromScale(1, 0),
+			Size = scope:Computed(function(use): UDim2
+				return if use(phone) then UDim2.new(0.4, 0, 0, 42) else UDim2.new(0, 180, 1, 0)
+			end),
+			RichText = true,
+			TextWrapped = true,
+			TextTruncate = Enum.TextTruncate.None,
+			Text = statusRight,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextColor3 = MUTED,
+		}),
+	})
+
+	-- Cards -----------------------------------------------------------------------------------------------------------
+	local cards = scope:Computed(function(use, s: Scope): { Instance }
+		local out: { Instance } = {}
 		local lvl = use(level) or 1
-		local compact = use(layout).card < WorldLayout.BOARD_CARD.height
 		local touch = use(Device.Touch) == true
-		if use(tab) == "daily" then
-			local d = use(daily)
-			if type(d) ~= "table" then
-				return list
+		local compact = use(phone)
+		local q = use(quests)
+		if type(q) ~= "table" then
+			return out
+		end
+		local need = math.max(1, Exp.expToNext(lvl))
+		local function pct(exp: number): number
+			return math.floor(exp / need * 100 + 0.5)
+		end
+		local t = use(tab)
+		if t == "daily" or t == "weekly" then
+			local period = q[t]
+			if type(period) ~= "table" then
+				return out
 			end
-			local reward = Quests.Daily.reward(lvl)
-			for i, entry in d.list or {} do
-				local canReroll = Dailies.canReroll(d, i)
+			for i, entry in period.list or {} do
+				local o = entry.objective
+				local reward = if t == "daily"
+					then Quests.Daily.reward(lvl, entry.template)
+					else Quests.Weekly.reward(lvl)
+				local canReroll = t == "daily" and Dailies.canReroll(period, i)
+				local remote = if t == "daily" then "DailyClaim" else "WeeklyClaim"
 				table.insert(
-					list,
+					out,
 					card(s, use, {
-						id = `daily{i}`,
+						id = `{t}{i}`,
 						order = i,
-						compact = compact,
+						icon = ICONS[entry.template] or "★",
+						title = `{goalName(use, entry.template, o)} {math.min(entry.progress, o.n)}/{o.n}`,
+						sub = goalWhere(use, entry.template, o),
+						have = entry.progress,
+						need = o.n,
+						claimed = entry.claimed == true,
+						tier = if t == "daily" then Quests.Daily.tierOf(entry.template) else nil,
+						reward = Text.get(use, "board.reward", { exp = pct(reward.exp), marks = reward.marks or 0 }),
+						info = rewardInfo(use, o, entry.progress, reward),
 						touch = touch,
-						title = Text.get(use, `daily.{entry.template}.title`),
-						row = rowOf(use, entry.objective, entry.progress),
-						done = entry.progress >= entry.objective.n,
-						claimed = entry.claimed,
-						reward = reward,
+						compact = compact,
 						claim = function()
-							return Net.Invoke("DailyClaim", i)
+							return Net.Invoke(remote, i)
 						end,
 						reroll = if canReroll
 							then function()
 								act(function()
 									return Net.Invoke("DailyReroll", i)
 								end, function()
-									local now = State.Get({ "character", "quests", "daily", "list", i, "template" })
-									if type(now) == "string" then
+									local nowId = State.Get({ "character", "quests", "daily", "list", i, "template" })
+									if type(nowId) == "string" then
 										Toast.push(
-											Text.now("quest.reroll.ok", { title = Text.now(`daily.{now}.title`) }),
+											Text.now("quest.reroll.ok", { title = Text.now(`daily.{nowId}.title`) }),
 											"success"
 										)
 									end
@@ -464,193 +573,484 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 					})
 				)
 			end
-			-- S159: the set bonus with the streak it would pay
-			local state = Dailies.sanitize(use(account))
-			local today = Time.dayNumber(use(now))
-			local streak = Dailies.nextStreak(state, today)
-			local lines, shown, info =
-				bonusLines(use, Quests.Daily.bonus(lvl, streak), Dailies.dayShardsDue(state, today, lvl), lvl, false)
-			if #(d.list or {}) > 0 then
-				table.insert(list, bonusCard(s, use, "dailyBonus", shown, lines, d.bonus == true, info))
+			-- the week's boss hunt (apart from the set)
+			local boss = if t == "weekly" then period.boss else nil
+			if type(boss) == "table" then
+				local n = Quests.Weekly.bossContract.n
+				local def = Bosses.get(boss.boss)
+				local bossName = if def then Text.get(use, def.nameKey) else "?"
+				local reward = Quests.Weekly.bossReward(lvl)
+				table.insert(
+					out,
+					card(s, use, {
+						id = "bossContract",
+						order = 100,
+						icon = ICONS.boss,
+						title = `{bossName} {math.min(boss.progress, n)}/{n}`,
+						sub = Text.get(use, "board.bossHunt"),
+						have = boss.progress,
+						need = n,
+						claimed = boss.claimed == true,
+						reward = Text.get(use, "board.rewardExp", { exp = pct(reward.exp) }),
+						info = Text.get(use, "quest.bossContract.text", { boss = bossName, n = n })
+							.. "\n"
+							.. Text.get(use, "board.rewardInfo", { exp = reward.exp, gold = reward.gold, marks = 0 }),
+						touch = touch,
+						compact = compact,
+						claim = function()
+							return Net.Invoke("BossContractClaim")
+						end,
+					})
+				)
 			end
-			return list
+			return out
 		end
-		local w = use(weekly)
-		if type(w) ~= "table" then
-			return list
-		end
-		local reward = Quests.Weekly.reward(lvl)
-		for i, entry in w.list or {} do
+		-- the active hunting contracts ("Hand in all" is in the side column)
+		local state = Contracts.stateOf(q)
+		for i, taken in QuestText.contractOrder(state, nil) do
+			local contract = taken.contract
+			local o = contract.objectives[1]
+			local have = taken.entry.progress[1] or 0
+			local area = Areas.areaById(contract.area)
 			table.insert(
-				list,
+				out,
 				card(s, use, {
-					id = `weekly{i}`,
+					id = `contract{contract.level}`,
 					order = i,
-					compact = compact,
+					icon = ICONS.contract,
+					title = `{goalName(use, nil, o)} {math.min(have, o.n)}/{o.n}`,
+					sub = Text.get(use, "board.contractSub", {
+						n = contract.level,
+						area = if area then Text.get(use, area.nameKey) else "?",
+					}),
+					have = have,
+					need = o.n,
+					claimed = false,
+					reward = Text.get(use, "board.rewardMarks", { marks = contract.reward.marks or 0 }),
+					info = QuestText.contractObjective(function(key: string, args: { [string]: any }?): string
+						return Text.get(use, key, args)
+					end, contract, have),
 					touch = touch,
-					title = Text.get(use, `weekly.{entry.template}.title`),
-					row = rowOf(use, entry.objective, entry.progress),
-					done = entry.progress >= entry.objective.n,
-					claimed = entry.claimed,
-					reward = reward,
-					claim = function()
-						return Net.Invoke("WeeklyClaim", i)
-					end,
+					compact = compact,
 				})
 			)
 		end
-		-- S159: the weekly set bonus (the boss contract is apart from the set)
-		if #(w.list or {}) > 0 then
-			local state = Dailies.sanitize(use(account))
-			local lines, shown =
-				bonusLines(use, Quests.Weekly.bonus(lvl), Dailies.weekShardsDue(state, w.week or 0, lvl), lvl, true)
-			table.insert(list, bonusCard(s, use, "weeklyBonus", shown, lines, w.bonus == true))
-		end
-		local contract = w.boss
-		if type(contract) == "table" then
-			local n = Quests.Weekly.bossContract.n
-			local boss = Bosses.get(contract.boss)
-			local bossName = if boss then Text.get(use, boss.nameKey) else "?"
+		return out
+	end)
+
+	-- Side column: the chest (or the hunting counts) and today's route ------------------------------------------------
+	local routeCard = scope:Computed(function(use, s: Scope): Instance
+		local route = DayRoute.of(use(quests), use(level) or 1)
+		local children: { any } = {
+			padding(s, 10),
+			s:New("UIStroke")({ Color = Theme.Paper.Rule, Thickness = 1, Transparency = 0.3 }),
+			s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+			s:New("Frame")({
+				LayoutOrder = 1,
+				Size = UDim2.new(1, 0, 0, 28),
+				BackgroundTransparency = 1,
+				[Children] = {
+					label(s, {
+						Size = UDim2.new(1, -28, 1, 0),
+						Text = Text.get(use, "board.route.title"),
+						FontFace = Theme.Fonts.Display,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Heading,
+					}),
+					InfoTip.new(s, {
+						Text = Text.get(use, "board.route.info"),
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.fromScale(1, 0.5),
+					}),
+				},
+			}),
+		}
+		local area = if route then Areas.areaById(route.area) else nil
+		if not route or not area then
 			table.insert(
-				list,
-				card(s, use, {
-					id = "bossContract",
-					order = 100,
-					compact = compact,
-					touch = touch,
-					title = `{Text.get(use, "quest.bossContract.title")}: {bossName}`,
-					row = rowOf(
-						use,
-						{ type = "boss", n = n, boss = contract.boss },
-						contract.progress,
-						Text.get(use, "quest.bossContract.text.short", { boss = bossName, n = n })
-							.. ` {math.min(contract.progress, n)}/{n}`
-					),
-					info = Text.get(use, "quest.bossContract.text", { boss = bossName, n = n }),
-					done = contract.progress >= n,
-					claimed = contract.claimed == true,
-					reward = Quests.Weekly.bossReward(lvl),
-					claim = function()
-						return Net.Invoke("BossContractClaim")
-					end,
+				children,
+				label(s, {
+					LayoutOrder = 2,
+					Size = UDim2.new(1, 0, 0, 22),
+					Text = Text.get(use, "board.route.none"),
+					TextColor3 = MUTED,
 				})
 			)
-		end
-		return list
-	end)
-
-	-- S99: the hunting contract over both tabs
-	local contract = scope:Computed(function(use, s: Scope): Instance?
-		return contractSection(s, use, use(quests), use(level) or 1, p)
-	end)
-	local top = scope:Computed(function(use): number
-		-- the hunting block's height (open or folded) and the gap under it
-		return use(layout).hunt
-	end)
-
-	return {
-		contract :: any,
-		scope:New("Frame")({
-			Position = scope:Computed(function(use): UDim2
-				return UDim2.fromOffset(0, use(top))
-			end),
-			Size = scope:Computed(function(use): UDim2
-				return UDim2.new(1, 0, 1, -use(top))
-			end),
-			BackgroundTransparency = 1,
-			[Children] = {
-				Tabs(scope, {
-					Selected = tab,
-					Tabs = {
-						{ id = "daily", label = Text.T(scope, "quest.board.daily") },
-						{ id = "weekly", label = Text.T(scope, "quest.board.weekly") },
-					},
-					-- UI package C's tab height (WorldLayout.questBoard counts the same strip)
-					Size = scope:Computed(function(use): UDim2
-						local width = use(layout).tabsWidth
-						return if width > 0
-							then UDim2.fromOffset(width, Theme.Size.TabHeight)
-							else UDim2.new(1, 0, 0, Theme.Size.TabHeight)
-					end),
+		else
+			table.insert(
+				children,
+				label(s, {
+					LayoutOrder = 2,
+					Size = UDim2.new(1, 0, 0, 22),
+					Text = Text.get(use, area.nameKey),
+					FontFace = Theme.Fonts.BodyBold,
+				})
+			)
+			table.insert(
+				children,
+				label(s, {
+					LayoutOrder = 3,
+					Size = UDim2.new(1, 0, 0, 24),
+					Text = Text.get(use, "board.route.goals", { n = #route.goals }),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = GREEN,
+				})
+			)
+			local chips: { any } = {
+				s:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					Wraps = true,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 6),
 				}),
-				-- S159: the set's progress, the time to the new set and (daily) the streak and the free swap; a phone's
-				-- beside the tabs
-				scope:New("TextLabel")({
-					Position = scope:Computed(function(use): UDim2
-						local l = use(layout)
-						return UDim2.fromOffset(if l.tabsWidth > 0 then l.tabsWidth + 8 else 0, l.setTop)
-					end),
-					Size = scope:Computed(function(use): UDim2
-						local l = use(layout)
-						return UDim2.new(1, if l.tabsWidth > 0 then -(l.tabsWidth + 8) else 0, 0, l.setLine)
-					end),
+			}
+			for i, goal in route.goals do
+				local word = if goal.source == "contract"
+					then Text.get(use, "board.route.contract", { n = goal.index })
+					else goalName(use, goal.template, goal.objective)
+				table.insert(
+					chips,
+					s:New("TextLabel")({
+						LayoutOrder = i,
+						AutomaticSize = Enum.AutomaticSize.X,
+						Size = UDim2.fromOffset(0, 26),
+						BackgroundColor3 = Theme.Paper.Sunken,
+						Text = word,
+						FontFace = Theme.Fonts.BodyMedium,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Paper.Text,
+						[Children] = {
+							s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+							s:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+							s:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = 1, Transparency = 0.5 }),
+						},
+					})
+				)
+			end
+			table.insert(
+				children,
+				s:New("Frame")({
+					LayoutOrder = 4,
+					Size = UDim2.fromScale(1, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1,
+					[Children] = chips,
+				})
+			)
+			local openMap = p.OpenMap
+			if openMap then
+				local x, z = AreaAdvice.centre(area)
+				local mapId, areaId = route.map, route.area
+				table.insert(
+					children,
+					Button(s, {
+						LayoutOrder = 5,
+						Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+						Variant = "secondary",
+						Text = Text.get(use, "board.route.map"),
+						OnClick = function()
+							openMap({ map = mapId, x = x, z = z, zoom = 3, card = { kind = "area", id = areaId } })
+						end,
+					})
+				)
+			end
+		end
+		return panel(s, {
+			LayoutOrder = 2,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+		}, children)
+	end)
+
+	local sideCard = scope:Computed(function(use, s: Scope): Instance?
+		local t = use(tab)
+		local lvl = use(level) or 1
+		local q = use(quests)
+		if type(q) ~= "table" then
+			return nil
+		end
+		local children: { any } = {
+			padding(s, 10),
+			s:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = 1, Transparency = 0.2 }),
+			s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+		}
+		local function line(order: number, text: string, color: Color3?, height: number?)
+			table.insert(
+				children,
+				label(s, {
+					LayoutOrder = order,
+					Size = UDim2.new(1, 0, 0, height or 22),
 					RichText = true,
 					TextWrapped = true,
-					Text = scope:Computed(function(use): string
-						local t = use(now)
-						local muted = Theme.hex(Theme.Paper.TextMuted)
-						if use(tab) == "weekly" then
-							local w = use(weekly)
-							local p = Dailies.progress(if type(w) == "table" then w.list else nil)
-							local days, hours = Time.split(Time.weekStart(Time.weekNumber(t) + 1) - t)
-							return `<b>{Text.get(use, "quest.set.weekly", { done = p.complete, total = p.total })}</b>`
-								.. `  <font color="{muted}">{Text.get(
-									use,
-									"quest.weeklyReset",
-									{ days = days, hours = hours }
-								)}</font>`
-						end
-						local d = use(daily)
-						local p = Dailies.progress(if type(d) == "table" then d.list else nil)
-						local today = Time.dayNumber(t)
-						local streak = Dailies.streakNow(Dailies.sanitize(use(account)), today)
-						local swaps =
-							math.max(0, Quests.Daily.REROLLS - (if type(d) == "table" then d.swaps or 0 else 0))
-						return `<b>{Text.get(use, "quest.set.daily", { done = p.complete, total = p.total })}</b>`
-							.. `  <font color="{muted}">{Text.get(
-								use,
-								"quest.dailyReset",
-								{ time = Time.format((today + 1) * 86400 - t) }
-							)}</font>\n`
-							.. `<font color="{Theme.hex(Theme.Paper.Heading)}">{if streak > 0
-								then Text.get(use, "quest.set.streak", { n = streak })
-								else Text.get(use, "quest.set.streakNone")}</font>`
-							.. `  <font color="{muted}">{Text.get(use, "quest.reroll.left", { n = swaps })}</font>`
-					end),
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Top,
+					TextTruncate = Enum.TextTruncate.None,
+					Text = text,
+					TextColor3 = color or Theme.Paper.Text,
+				})
+			)
+		end
+		local function action(order: number, key: string, n: number, fn: () -> ())
+			table.insert(
+				children,
+				Button(s, {
+					LayoutOrder = order,
+					Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+					Variant = "primary",
+					Disabled = n == 0,
+					Text = Text.get(use, key, { n = n }),
+					OnClick = fn,
+				})
+			)
+		end
+		if t == "hunt" then
+			-- the hunting contracts' counts and the two actions at this NPC
+			local state = Contracts.stateOf(q)
+			local npcId = use(NpcPresence.Current) or Contracts.BOARD
+			local canTake = #Contracts.acceptable(state, lvl, npcId)
+			local canHand = #Contracts.ready(state, npcId)
+			line(1, `<b>{Text.get(use, "contract.board.title")}</b>`, Theme.Paper.Heading, 26)
+			line(
+				2,
+				Text.get(use, "contract.boardCounts", {
+					available = #Contracts.eligible(state, lvl),
+					active = #state.active,
+					ready = #Contracts.complete(state),
 				}),
-				scope:New("ScrollingFrame")({
-					Position = scope:Computed(function(use): UDim2
-						local l = use(layout)
-						return UDim2.fromOffset(0, l.list.top - l.hunt)
-					end),
-					Size = scope:Computed(function(use): UDim2
-						local l = use(layout)
-						return UDim2.new(1, 0, 1, -(l.list.top - l.hunt))
-					end),
+				MUTED,
+				44
+			)
+			action(3, "contract.acceptAll", canTake, function()
+				ContractActions.acceptAll(npcId)
+			end)
+			action(4, "contract.turnInAll", canHand, function()
+				ContractActions.turnInAll(npcId)
+			end)
+			local nextOne = Contracts.upcoming(state, lvl, 1)[1]
+			if canTake == 0 and nextOne then
+				line(5, Text.get(use, "contract.waiting", { level = nextOne.level }), MUTED, 44)
+			end
+			return panel(
+				s,
+				{ LayoutOrder = 1, Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y },
+				children
+			)
+		end
+		local weekly = t == "weekly"
+		local period = q[t]
+		if type(period) ~= "table" or #(period.list or {}) == 0 then
+			return nil
+		end
+		local today = Time.dayNumber(use(now))
+		local legacy = Dailies.sanitize(use(dailiesState))
+		local s0 = use(series)
+		local reward = if weekly then Quests.Weekly.bonus(lvl) else Quests.Daily.bonus(lvl, DayStreak.next(s0, today))
+		local shardsDue = if weekly
+			then Dailies.weekShardsDue(legacy, period.week or 0, lvl)
+			else Dailies.dayShardsDue(legacy, today, lvl)
+		local taken = period.bonus == true
+		local blessings = 0
+		for _, item in (reward.items or {}) :: { { id: string, n: number } } do
+			if string.sub(item.id, 1, 9) == "blessing_" then
+				blessings += item.n
+			end
+		end
+		local need = math.max(1, Exp.expToNext(lvl))
+		local title = Text.get(use, if weekly then "board.chest.week" else "board.chest.day")
+		line(1, `<b>{title}</b>`, Theme.Paper.Heading, 26)
+		local gives = Text.get(use, "board.chest.line", {
+			exp = math.floor(reward.exp / need * 100 + 0.5),
+			blessings = blessings,
+			marks = reward.marks or 0,
+		})
+		line(2, gives .. (if shardsDue then `  ·  ◆ {reward.shards or 0}` else ""), Theme.Paper.Text, 44)
+		local why = if taken
+			then Text.get(use, "quest.set.bonusTaken")
+			elseif shardsDue then Text.get(use, "quest.set.bonusHint")
+			elseif lvl < Quests.Daily.SHARD_MIN_LEVEL then Text.get(
+				use,
+				"quest.set.shardsLevel",
+				{ level = Quests.Daily.SHARD_MIN_LEVEL }
+			)
+			else Text.get(use, if weekly then "quest.set.shardsTakenWeek" else "quest.set.shardsTaken")
+		line(3, why, if taken then GREEN else MUTED, 44)
+		if not weekly then
+			-- the series' milestones: reached ones lit, the next one framed bright
+			local best = math.max(s0.best, DayStreak.current(s0, today))
+			local nextOne = DayStreak.nextMilestone(best, Quests.Daily.STREAK_MILESTONES)
+			local row: { any } = {
+				s:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 8),
+				}),
+			}
+			for i, days in Quests.Daily.STREAK_MILESTONES do
+				local reached = best >= days
+				local isNext = days == nextOne
+				table.insert(
+					row,
+					s:New("Frame")({
+						LayoutOrder = i,
+						Size = UDim2.fromOffset(62, 62),
+						BackgroundTransparency = 1,
+						[Children] = {
+							label(s, {
+								AnchorPoint = Vector2.new(0.5, 0),
+								Position = UDim2.fromScale(0.5, 0),
+								Size = UDim2.fromOffset(34, 34),
+								BackgroundTransparency = if reached then 0 else 1,
+								BackgroundColor3 = Theme.Brass.Frame,
+								Text = tostring(days),
+								TextXAlignment = Enum.TextXAlignment.Center,
+								FontFace = Theme.Fonts.BodyBold,
+								TextColor3 = if reached then Theme.Paper.Surface else Theme.Paper.Text,
+								[Children] = {
+									s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+									s:New("UIStroke")({
+										Color = if isNext then Theme.Brass.Bright else Theme.Paper.Border,
+										Thickness = if isNext then 2 else 1,
+									}),
+								},
+							}),
+							label(s, {
+								Position = UDim2.fromOffset(0, 38),
+								Size = UDim2.new(1, 0, 0, 20),
+								Text = Text.get(use, `board.milestone.{days}`),
+								TextXAlignment = Enum.TextXAlignment.Center,
+								TextSize = Theme.TextSize.Caption,
+								TextColor3 = MUTED,
+							}),
+						},
+					})
+				)
+			end
+			table.insert(
+				children,
+				s:New("Frame")({
+					LayoutOrder = 4,
+					Size = UDim2.new(1, 0, 0, 62),
 					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					CanvasSize = UDim2.new(),
-					AutomaticCanvasSize = Enum.AutomaticSize.Y,
-					ScrollBarThickness = 6,
-					[Children] = {
-						scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
-						scope:New("UIPadding")({
-							PaddingRight = UDim.new(0, 8),
-							PaddingLeft = UDim.new(0, Theme.Stroke.Room),
-							PaddingTop = UDim.new(0, Theme.Stroke.Room),
-						}),
-						rows :: any,
-					},
-				}),
-			},
-		}),
-	}
+					[Children] = row,
+				})
+			)
+		end
+		return panel(
+			s,
+			{ LayoutOrder = 1, Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y },
+			children
+		)
+	end)
+
+	-- Body: one scrolling row, the cards' grid and the side column beside it (under it on a phone) ------------------
+	local top = scope:Computed(function(use): number
+		return use(layout).top
+	end)
+	local grid = scope:New("Frame")({
+		Name = "Cards",
+		LayoutOrder = 1,
+		Size = scope:Computed(function(use): UDim2
+			local side = use(layout).side
+			return if side == 0 then UDim2.fromScale(1, 0) else UDim2.new(1, -(side + GAP), 0, 0)
+		end),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIGridLayout")({
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				CellPadding = UDim2.fromOffset(GAP, GAP),
+				CellSize = scope:Computed(function(use): UDim2
+					local l = use(layout)
+					return UDim2.new(1 / l.columns, -GAP * (l.columns - 1) / l.columns, 0, l.card)
+				end),
+			}),
+			cards :: any,
+		},
+	})
+	local side = scope:New("Frame")({
+		Name = "Side",
+		LayoutOrder = 2,
+		Size = scope:Computed(function(use): UDim2
+			local side = use(layout).side
+			return if side == 0 then UDim2.fromScale(1, 0) else UDim2.fromOffset(side, 0)
+		end),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
+			sideCard :: any,
+			routeCard :: any,
+		},
+	})
+	local body = scope:New("ScrollingFrame")({
+		Name = "Body",
+		Position = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(0, use(top))
+		end),
+		Size = scope:Computed(function(use): UDim2
+			local l = use(layout)
+			return UDim2.new(1, 0, 1, -(l.top + (if l.footer > 0 then l.footer + 6 else 0)))
+		end),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 6,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = scope:Computed(function(use): Enum.FillDirection
+					return if use(phone) then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
+				end),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, GAP),
+			}),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				PaddingBottom = UDim.new(0, Theme.Stroke.Room),
+			}),
+			grid,
+			side,
+		},
+	})
+
+	-- Footer: every board takes the notices back; the Hunter's Marks
+	local footer = scope:New("Frame")({
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Visible = scope:Computed(function(use): boolean
+			return use(layout).footer > 0
+		end),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, 0, 0, use(layout).footer)
+		end),
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("Frame")({
+				Size = UDim2.new(1, 0, 0, 1),
+				BackgroundColor3 = Theme.Paper.Rule,
+				BorderSizePixel = 0,
+			}),
+			label(scope, {
+				Position = UDim2.fromOffset(0, 4),
+				Size = UDim2.new(0.62, 0, 1, -4),
+				Text = Text.T(scope, "board.footer"),
+				TextColor3 = MUTED,
+			}),
+			label(scope, {
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, 0, 0, 4),
+				Size = UDim2.new(0.38, 0, 1, -4),
+				TextXAlignment = Enum.TextXAlignment.Right,
+				Text = scope:Computed(function(use): string
+					return Text.get(use, "board.marks", { n = Contracts.stateOf(use(quests)).marks })
+				end),
+			}),
+		},
+	})
+
+	return { tabs, status, body, footer }
 end
 
 return QuestBoard

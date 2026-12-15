@@ -58,7 +58,7 @@ local function WaitingRow(scope: Scope, props: Props): Instance
 	end)
 	local freeSlots = BackpackSlots.free(scope)
 	local any = scope:Computed(function(use): boolean
-		return (Mail.badge(use(mail))) > 0
+		return Mail.waiting(use(mail)) -- audyt-spolecznosc 2026-12-15: new, or still to collect
 			or BackpackSlots.shows(use(freeSlots))
 			or use(props.LoginBadge) == true
 			or SeasonView.claimCount(use(SeasonState.View)) > 0

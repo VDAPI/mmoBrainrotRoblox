@@ -21,12 +21,71 @@ local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local Areas = require(Shared.Data.Areas)
 local Caves = require(Shared.Data.Areas.Caves)
 local CavePlan = require(Shared.Logic.CavePlan)
+local CaveRooms = require(Shared.Logic.CaveRooms)
 local CaveTerrain = require(Shared.Logic.CaveTerrain)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
 local WorldGen = require(Shared.Logic.WorldGen)
 
 local CaveLayout = {}
+
+local CollectionService = game:GetService("CollectionService")
+
+-- Audit "Jaskinie" P4 (owner 2026-12-15): the rope back in the deepest room (Logic/CaveRooms.shortcut): a knotted rope
+-- from the floor into the dark of the ceiling with a coil at its foot and a small warm light. Tag "CaveShortcut"
+-- (attribute Cave): the client puts its prompt on it, TravelService.useCaveShortcut checks the distance.
+local ROPE = Color3.fromHex("#8A6A48")
+local function shortcutRope(ctx: Build.Context, cave: Areas.Cave)
+	local spot = CaveRooms.shortcut(cave)
+	if not spot then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "CaveShortcut"
+	local floor = Build.ground(ctx, spot.x, spot.z)
+	local function part(name: string, size: Vector3, cframe: CFrame, shape: Enum.PartType?): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.Fabric
+		p.Color = ROPE
+		p.Shape = shape or Enum.PartType.Block
+		p.Size = size
+		p.CFrame = cframe
+		p.Parent = model
+		ctx.parts += 1
+		return p
+	end
+	local height = 40
+	local rope = part(
+		"Rope",
+		Vector3.new(height, 0.6, 0.6),
+		CFrame.new(floor + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
+	rope.CanQuery = true
+	for i = 1, 4 do
+		part("Knot", Vector3.new(1, 1, 1), CFrame.new(floor + Vector3.new(0, 1.5 + i * 2.2, 0)), Enum.PartType.Ball)
+	end
+	part(
+		"Coil",
+		Vector3.new(0.6, 3, 3),
+		CFrame.new(floor + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Enum.PartType.Cylinder
+	)
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromHex("#FFC98A")
+	light.Range = 10
+	light.Brightness = 0.8
+	light.Parent = rope
+	model.PrimaryPart = rope
+	model:SetAttribute("Cave", cave.id)
+	CollectionService:AddTag(model, "CaveShortcut")
+	model.Parent = ctx.folder
+end
 
 -- Whether a map builds on the cave engine.
 function CaveLayout.has(mapId: string): boolean
@@ -87,6 +146,9 @@ function CaveLayout.build(ctx: Build.Context)
 	local anchors: { Areas.QuestAnchor } = if cave then CavePlan.anchors(cave) else {} -- S134h: scaled
 	for _, a in anchors do
 		Build.questAnchor(ctx, a.id, a.x, a.z, a.y)
+	end
+	if cave then
+		shortcutRope(ctx, cave)
 	end
 	ctx.parts += shell
 	local shellSeconds = os.clock() - t0

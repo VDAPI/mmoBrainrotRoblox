@@ -177,6 +177,14 @@ local list: { TitleDef } = {
 		req = { kind = "timed" },
 		color = "#F0D27A",
 	},
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec P4): one of the 3 biggest givers of a guild's bank in a week, 7 days
+	-- (mail `timedTitle`, GuildService). Cosmetic only.
+	{
+		id = "guild_patron",
+		nameKey = "title.guild_patron",
+		req = { kind = "timed" },
+		color = "#E8C66A",
+	},
 	-- S129 (DESIGN-17 §7): the top 100 of a Blood Moon region, 7 days from the end of the event (mail `timedTitle`);
 	-- not "bloodied" (10 PvP kills). Published on the wiki with the Blood Moon article (S131).
 	{
@@ -274,6 +282,19 @@ local list: { TitleDef } = {
 	},
 	-- S151 (docs/DESIGN.md §20b): achievement titles (Data/Achievements reward.title); on the wiki since WIKI-3
 	-- (2026-10-21: the owner wants the full information; the wiki's TitleTable names the achievement)
+	-- owner 2026-12-15: the series of days (Data/Achievements streak7 / streak60)
+	{
+		id = "ach_steadfast",
+		nameKey = "title.ach_steadfast",
+		req = { kind = "achievement", id = "streak7" },
+		color = "#E8C25A",
+	},
+	{
+		id = "ach_unbroken",
+		nameKey = "title.ach_unbroken",
+		req = { kind = "achievement", id = "streak60" },
+		color = "#FFB04A",
+	},
 	{
 		id = "ach_butcher",
 		nameKey = "title.ach_butcher",
@@ -297,6 +318,31 @@ local list: { TitleDef } = {
 		nameKey = "title.ach_ancestorbane",
 		req = { kind = "achievement", id = "worldBoss1" },
 		color = "#8FD8FF",
+	},
+	-- audit lochy 2026-12-15: mastery feats of Azgor and Vaelgrath (Logic/BossFeats)
+	{
+		id = "ach_coolhead",
+		nameKey = "title.ach_coolhead",
+		req = { kind = "achievement", id = "feat_az_coolhead" },
+		color = "#FFB347",
+	},
+	{
+		id = "ach_hearthkeeper",
+		nameKey = "title.ach_hearthkeeper",
+		req = { kind = "achievement", id = "feat_vg_warm" },
+		color = "#FFC97A",
+	},
+	{
+		id = "ach_frostbreaker",
+		nameKey = "title.ach_frostbreaker",
+		req = { kind = "achievement", id = "feat_vg_zero" },
+		color = "#8FD8FF",
+	},
+	{
+		id = "ach_dragonsbane",
+		nameKey = "title.ach_dragonsbane",
+		req = { kind = "achievement", id = "feat_vg_swift" },
+		color = "#B8E6FF",
 	},
 	{
 		id = "ach_cartographer",
@@ -347,6 +393,25 @@ local list: { TitleDef } = {
 		nameKey = "title.firststeps",
 		req = { kind = "cosmetic", id = "title_firststeps" },
 		color = "#C9B48A",
+	},
+	-- alchemia: kociol (2026-12-15): pages of the Book of Alchemy (Data/Achievements cauldron1..3: 5, 15, 30 recipes)
+	{
+		id = "ach_cauldron_apprentice",
+		nameKey = "title.ach_cauldron_apprentice",
+		req = { kind = "achievement", id = "cauldron1" },
+		color = "#9FCB7A",
+	},
+	{
+		id = "ach_mad_alchemist",
+		nameKey = "title.ach_mad_alchemist",
+		req = { kind = "achievement", id = "cauldron2" },
+		color = "#C77BFF",
+	},
+	{
+		id = "ach_cauldron_master",
+		nameKey = "title.ach_cauldron_master",
+		req = { kind = "achievement", id = "cauldron3" },
+		color = "#5AE0A8",
 	},
 }
 

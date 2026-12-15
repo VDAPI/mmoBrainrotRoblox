@@ -44,6 +44,7 @@ local BasicBlow = require(ReplicatedStorage.Shared.Logic.BasicBlow)
 local AttackPose = require(ReplicatedStorage.Shared.Logic.AttackPose)
 local BossMotions = require(ReplicatedStorage.Shared.Data.BossMotions)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local ClipFit = require(ReplicatedStorage.Shared.Logic.ClipFit)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
@@ -61,6 +62,7 @@ local SfxRules = require(ReplicatedStorage.Shared.Logic.SfxRules)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Telegraph = require(ReplicatedStorage.Shared.Logic.Telegraph)
 local BossCast = require(ReplicatedStorage.Shared.Logic.BossCast)
+local TelegraphCue = require(ReplicatedStorage.Shared.Logic.TelegraphCue)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local WallClock = require(ReplicatedStorage.Shared.Util.Clock)
 local BossCastBar = require(script.Parent.Parent.Vfx.BossCastBar)
@@ -108,8 +110,10 @@ local DungeonController: any = nil
 
 local player = Players.LocalPlayer
 
-local TELEGRAPH_COLOR = Color3.fromHex("#D64A3E")
-local LETHAL_COLOR = Color3.fromHex(Config.Telegraph.lethalColor) -- S134e
+-- Audit lochy R01 (WSPOLNE §4): the inside of a physical blow is the "get out" orange (was red #D64A3E); a lethal
+-- blow's inside is pale under its striped rim (was dark crimson, banned)
+local TELEGRAPH_COLOR = Color3.fromHex(Config.Telegraph.cue.run)
+local LETHAL_COLOR = Color3.fromHex(Config.Telegraph.lethalArea) -- S134e
 
 local ELEMENT_COLORS: { [string]: Color3 } = {
 	fire = Color3.fromHex("#FF7A1A"),
@@ -553,6 +557,29 @@ end
 
 local function lowQuality(): boolean
 	return State.Get({ "account", "settings", "quality" }) == "low"
+end
+
+-- audyt-spolecznosc 2026-12-15 (P6, PartyAuraService): a class aura starts reaching an ally: a flat ring of the
+-- aura's radius in the class colour grows out from the owner's feet and fades (one second).
+local function auraRing(event: { [string]: any })
+	local model = findModel(event.e)
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	local radius = tonumber(event.r)
+	if not root or not root:IsA("BasePart") or not radius then
+		return
+	end
+	local class = Classes.get(if type(event.c) == "string" then event.c else "")
+	local color = if class then Color3.fromHex(class.color) else Color3.fromRGB(240, 220, 150)
+	local feet = root.Position - Vector3.new(0, root.Size.Y / 2 + 2.6, 0)
+	local ring = effectPart("AuraRing", Vector3.new(0.2, 2, 2), color, Enum.PartType.Cylinder)
+	ring.CFrame = CFrame.new(feet) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Transparency = 0.35
+	local seconds = if lowQuality() then 0.5 else 1
+	TweenService:Create(ring, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.new(0.2, radius * 2, radius * 2),
+		Transparency = 1,
+	}):Play()
+	destroyLater(ring, seconds + 0.1)
 end
 
 -- Small burst at the point of impact.
@@ -1501,30 +1528,38 @@ local function markKey(event: { [string]: any }): string?
 	return nil
 end
 
--- The "Together" label over a split circle for its windup.
-local function splitTag(area: CFrame, windup: number)
+-- Audit lochy R01 (P2): the cue's one symbol over the area for its windup (small; the split circle also says
+-- "Together" in gold). `at`: the area's middle (a cone's or a line's halfway out); `follow`: over a marked character.
+local function cueTag(at: CFrame, windup: number, cue: TelegraphCue.Cue, follow: Model?)
 	local anchor = Instance.new("Part")
-	anchor.Name = "SplitTag"
+	anchor.Name = "CueTag"
 	anchor.Anchored = true
 	anchor.CanCollide = false
 	anchor.CanQuery = false
 	anchor.CanTouch = false
 	anchor.Transparency = 1
 	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
-	anchor.CFrame = area * CFrame.new(0, Config.Telegraph.tagHeight, 0)
+	anchor.CFrame = at * CFrame.new(0, Config.Telegraph.tagHeight, 0)
+	local together = cue == "together"
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(220, 48)
+	gui.Size = if together then UDim2.fromOffset(220, 48) else UDim2.fromOffset(48, 48)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.MaxDistance = 250
+	local root = follow and follow:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		gui.Adornee = root
+		gui.StudsOffsetWorldSpace = Vector3.new(0, Config.Telegraph.tagHeight + 1, 0)
+	end
 	gui.Parent = anchor
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Text = Text.now("boss.mechanic.split.tag")
+	local icon = TelegraphCue.icon(cue)
+	label.Text = if together then `{icon} {Text.now("boss.mechanic.split.tag")}` else icon
 	label.FontFace = Theme.Fonts.Display
 	label.TextScaled = true
-	label.TextColor3 = MECHANIC_COLORS.split
+	label.TextColor3 = Color3.fromHex(TelegraphCue.color(cue))
 	label.TextStrokeTransparency = 0.2
 	label.Parent = gui
 	anchor.Parent = guiFolder
@@ -1533,9 +1568,20 @@ local function splitTag(area: CFrame, windup: number)
 	end)
 end
 
+-- The area's middle for its cue tag: a cone's and a line's halfway along their reach.
+local function tagAt(shape: string, area: CFrame, event: { [string]: any }): CFrame
+	if shape == "line" then
+		return area * CFrame.new(0, 0, -(tonumber(event.l) or 15) / 2)
+	elseif shape == "cone" then
+		return area * CFrame.new(0, 0, -(tonumber(event.r) or 10) / 2)
+	end
+	return area
+end
+
 -- S160 (owner 2026-10-21: "boss abilities are barely visible"): the cast bar over the caster with the ability's name
 -- and, for a big attack near this player, the warning banner with a short alarm (Vfx/BossCastBar, Logic/BossCast).
 local bannerAt: { [string]: number } = {}
+local stillTold = false -- audit lochy R01 (P5): the standing-still circle's banner once a session
 
 local function castName(bossId: string?, attackId: string?, patternId: string?): string?
 	for _, key in BossCast.nameKeys(bossId, attackId, patternId) do
@@ -1555,11 +1601,20 @@ local function announceCast(
 	info: BossCast.Info,
 	at: Vector3
 )
+	-- audit lochy R01: the command's colour and symbol (Logic/TelegraphCue) on the bar and the banner
+	local cue: TelegraphCue.Cue = TelegraphCue.of(info)
+	local icon = TelegraphCue.icon(cue)
 	local bannerKey = BossCast.banner(info)
+	if cue == "still" then
+		if stillTold then
+			bannerKey = nil
+		end
+		stillTold = true
+	end
 	if caster and name then
 		-- the bar stands over the name plate, so it measures the top the plate does (MonsterView.top)
 		local top = if MonsterView then MonsterView.top(caster) else nil
-		BossCastBar.cast(caster, name, seconds, color, bannerKey ~= nil, top)
+		BossCastBar.cast(caster, name, seconds, color, bannerKey ~= nil, top, icon)
 	end
 	if not bannerKey or not name then
 		return
@@ -1587,7 +1642,7 @@ local function announceCast(
 			bannerAt[other] = nil
 		end
 	end
-	BossCastBar.banner(Text.now(bannerKey, { name = name }), color, seconds)
+	BossCastBar.banner(`{icon} {Text.now(bannerKey, { name = name })}`, color, seconds)
 	SfxController.Ui("ui.boss.danger")
 end
 
@@ -1601,7 +1656,17 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 	if shape ~= "circle" and shape ~= "cone" and shape ~= "line" and shape ~= "ring" then
 		return
 	end
-	local windup = Telegraph.windup(tonumber(event.t))
+	-- audit lochy R01 (P3): the event left the server `lag` s ago; the area starts that far into its windup and every
+	-- other timer (the bar, the pose, the blow) runs on what is left, so all of it lands with the server's hit
+	local full = Telegraph.windup(tonumber(event.t))
+	local now = Workspace:GetServerTimeNow()
+	local lag = math.clamp(
+		now - (tonumber(event.t0) or now),
+		0,
+		math.min(Config.Telegraph.pingMax, full - Telegraph.WINDUP_MIN)
+	)
+	local windup = full - lag
+	-- the inside: the element (a physical blow: the "get out" orange)
 	local color = ELEMENT_COLORS[event.el or ""] or TELEGRAPH_COLOR
 	local motion, bossId, magic = attackInfo(event, caster)
 	-- S134: the boss mechanics: a channel has no area (the boss only poses), a split is golden with its label, a mark
@@ -1613,13 +1678,13 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 		SfxController.Play("boss.mechanic.channel", area.Position, "party")
 		-- S160: the spell to break shows its bar over the boss
 		if firstOfGroup(event) then
-			local seconds = tonumber(event.t) or windup
+			local seconds = (tonumber(event.t) or windup) - lag
 			announceCast(
 				caster,
 				casterId,
 				castName(bossId, attackId, nil),
 				seconds,
-				color,
+				Color3.fromHex(TelegraphCue.color("interrupt")),
 				{ mechanic = mechanic },
 				area.Position
 			)
@@ -1633,9 +1698,18 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 	if lethal then
 		color = LETHAL_COLOR
 	end
+	-- audit lochy R01 (P1, P2): the command of the cast: the rim's colour, its symbol on the ground and on the bar
+	local cueInfo: BossCast.Info = {
+		mechanic = mechanic,
+		lethal = lethal,
+		shape = shape,
+		tank = bossId ~= nil and TelegraphCue.isTank(Bosses.get(bossId), attackId),
+		still = attackId == "stillQuake",
+	}
+	local cue: TelegraphCue.Cue = TelegraphCue.of(cueInfo)
+	local rimHex = TelegraphCue.rim(cue)
 	if mechanic == "split" then
 		color = MECHANIC_COLORS.split
-		splitTag(area, windup)
 		SfxController.Play("boss.mechanic.split", area.Position, "party")
 	elseif mechanic == "mark" then
 		color = MECHANIC_COLORS.mark
@@ -1653,10 +1727,14 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 			casterId,
 			castName(bossId, attackId, nil),
 			windup,
-			color,
-			{ mechanic = mechanic, lethal = lethal },
+			Color3.fromHex(TelegraphCue.color(cue)),
+			cueInfo,
 			area.Position
 		)
+		-- the symbol over the area: every party mechanic and every big blow, a plain area of a boss or an Elite II
+		if cue ~= "run" or mechanic == "avoid" or bossId ~= nil then
+			cueTag(tagAt(shape, area, event), windup, cue, follow)
+		end
 	end
 	local low = lowQuality()
 	local camera = Workspace.CurrentCamera
@@ -1698,8 +1776,12 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 			w = tonumber(event.w),
 		},
 		area = area,
-		windup = windup,
+		windup = full,
+		lag = lag,
 		color = color,
+		rim = if rimHex then Color3.fromHex(rimHex) else nil,
+		stripes = cue == "lethal",
+		dashed = cue == "spread",
 		magic = magic,
 		low = low,
 		follow = follow,
@@ -2044,6 +2126,11 @@ end
 
 -- S65: flashes of item traits: "arc" (Elemental Spark jump) and "runThrough" (Run Through streak), s -> t.
 local RUN_THROUGH_COLOR = Color3.fromHex("#E8E4D8")
+local STUN_SPREAD_COLOR = Color3.fromHex("#F2E85A") -- Kapłan A (pakiet C): Wave, the stun colour of skill bursts
+-- Hunter A P6c: the Trapper's venom (the poison element's green, a lighter haze, a moss ring; no red)
+local VENOM_COLOR = Color3.fromHex("#7ACB3A")
+local VENOM_LIGHT = Color3.fromHex("#B5E36A")
+local VENOM_MOSS = Color3.fromHex("#5E8C3A")
 
 local function modelCentre(model: Model): Vector3?
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -2063,6 +2150,62 @@ local function traitFx(event: { [string]: any })
 		Library.lightning(a, b, ELEMENT_COLORS.lightning, 0.3, simple)
 	elseif event.v == "runThrough" then
 		Library.lineBeam(a, b, RUN_THROUGH_COLOR, simple)
+	elseif event.v == "stunSpread" then
+		-- Kapłan A (pakiet C, Wave): the stun jumps to the enemies around the stunned one
+		Library.lightning(a, b, STUN_SPREAD_COLOR, 0.3, simple)
+	elseif event.v == "venomJump" then
+		-- Hunter A P6c (Plague): the tip poison jumps on by itself, a green thread
+		Library.lineBeam(a, b, VENOM_COLOR, simple)
+	end
+end
+
+-- Hunter A P6c (Services/HunterVenomService): the Trapper's venom. "cloud" = a green haze on the ground (p, r, d s),
+-- "ground" = the moss ring of Hunting Ground (p, r, d s), "burst" = Venom Burst's green puff on the target (e).
+local function flatDisc(name: string, at: Vector3, radius: number, color: Color3, transparency: number): Part
+	local disc = effectPart(name, Vector3.new(0.2, radius * 2, radius * 2), color, Enum.PartType.Cylinder)
+	disc.CFrame = CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	disc.Transparency = transparency
+	return disc
+end
+
+local function venomFx(event: { [string]: any })
+	local radius = tonumber(event.r) or 0
+	local life = math.clamp(tonumber(event.d) or 1, 0.2, 10)
+	local at = if typeof(event.p) == "Vector3" then event.p else nil
+	if event.v == "cloud" and at and radius > 0 then
+		local disc = flatDisc("VenomCloud", at, radius, VENOM_COLOR, 0.55)
+		TweenService:Create(disc, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Transparency = 1,
+		}):Play()
+		destroyLater(disc, life + 0.1)
+		if not lowQuality() then
+			local haze = effectPart("VenomHaze", Vector3.one * radius, VENOM_LIGHT, Enum.PartType.Ball)
+			haze.CFrame = CFrame.new(at + Vector3.new(0, radius * 0.25, 0))
+			haze.Transparency = 0.8
+			TweenService:Create(haze, TweenInfo.new(life, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+				Size = Vector3.new(radius * 2, radius * 0.9, radius * 2),
+				Transparency = 1,
+			}):Play()
+			destroyLater(haze, life + 0.1)
+		end
+	elseif event.v == "ground" and at and radius > 0 then
+		local ring = flatDisc("HuntingGround", at, radius, VENOM_MOSS, 0.7)
+		TweenService:Create(ring, TweenInfo.new(life, Enum.EasingStyle.Linear), { Transparency = 1 }):Play()
+		destroyLater(ring, life + 0.1)
+	elseif event.v == "burst" then
+		local model = findModel(if type(event.e) == "string" then event.e else nil)
+		if not model then
+			return
+		end
+		local ball = effectPart("VenomBurst", Vector3.one * 0.6, VENOM_LIGHT, Enum.PartType.Ball)
+		ball.CFrame = CFrame.new(centre(model))
+		ball.Transparency = 0.3
+		local size = math.clamp(2 + (tonumber(event.n) or 1) * 0.5, 2, 6)
+		TweenService:Create(ball, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.one * size,
+			Transparency = 1,
+		}):Play()
+		destroyLater(ball, 0.35)
 	end
 end
 
@@ -2090,15 +2233,18 @@ local function hazardCast(event: { [string]: any })
 	-- the event left the server a moment ago: the blow still lands at the server's release
 	local lag = math.clamp(Workspace:GetServerTimeNow() - (tonumber(event.t0) or Workspace:GetServerTimeNow()), 0, 0.3)
 	local windup = math.max(0.2, timing.windup - lag)
-	-- S160: the cast bar (the attack's or the pattern's name) and the banner of a big pattern
+	-- S160: the cast bar (the attack's or the pattern's name) and the banner of a big pattern; audit lochy R01: what
+	-- to do by its emitters (a wave or a wall: off the lane, a low ring: jump, bombs: get out, bolts: dodge)
+	local kinds, low = TelegraphCue.kindsOf(pattern)
+	local hazardInfo: BossCast.Info = { big = pattern.big, regular = pattern.regular, kinds = kinds, low = low }
 	local origin = if typeof(event.o) == "Vector3" then event.o else Vector3.zero
 	announceCast(
 		caster,
 		if type(event.e) == "string" then event.e else nil,
 		castName(bossId, if type(event.a) == "string" then event.a else nil, patternId),
 		windup,
-		Color3.fromHex(pattern.color),
-		{ big = pattern.big, regular = pattern.regular },
+		Color3.fromHex(TelegraphCue.color(TelegraphCue.of(hazardInfo))),
+		hazardInfo,
 		origin
 	)
 	local style = gesture and gesture.style
@@ -2177,6 +2323,8 @@ local function handle(event: { [string]: any })
 		end
 	elseif kind == "trait" then
 		traitFx(event)
+	elseif kind == "venom" then
+		venomFx(event) -- Hunter A P6c
 	elseif kind == "tele" then
 		-- S117: the telegraph and the caster's gather start in this frame with the same windup (pose by the id `a`)
 		local caster = findModel(event.e)
@@ -2206,6 +2354,8 @@ local function handle(event: { [string]: any })
 			draw.shot = if type(event.st) == "string" then event.st else nil -- template animation: a biped's thrown blow
 			AnimationController.MonsterAttack(attacker, w, false, nil, nil, draw)
 		end
+	elseif kind == "aura" then
+		auraRing(event) -- audyt-spolecznosc 2026-12-15 (P6)
 	elseif kind == "teleCancel" then
 		cancelMark(event) -- S134
 	elseif kind == "blow" then

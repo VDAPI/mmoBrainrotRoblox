@@ -26,5 +26,7 @@ return table.freeze({
 	-- UI package C's adoption: how guild EXP is earned (GuildWindow/Goals) and the Blood Moon's rules and rewards
 	-- (BloodMoonWindow), titled parts that were folded for the session only (Components/Details)
 	guildSources = false,
+	-- audit R01 P3 (2026-12-15): the guild road under the guild skills and feasts (GuildWindow/Road), folded on a phone
+	guildRoad = { pc = true, phone = false },
 	bloodMoonRules = false,
 } :: { [string]: boolean | { pc: boolean, phone: boolean } })

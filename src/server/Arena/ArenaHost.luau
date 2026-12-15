@@ -11,6 +11,8 @@
 --      missing one gets the decline penalty unless its server reported a teleport failure;
 --   5. after the result (ArenaService.MatchFinished): the record "done", the return in returnDelay s (or "Return now",
 --      ArenaReturnNow), Arena/Transfer.home: the server the player came from, any public one, a kick at last;
+--      Audit 2026-12-15: "Again" (ArenaAgain) goes home the same way with TeleportData.arenaAgain = the match's mode
+--      (the world server joins that queue); a team fighter who surrendered alone goes home at once (sendHome);
 --   6. the server closing (an update): the match stops without a rating, the record "cancelled" / "void", all home.
 -- S128 (3v3): six fighters on their own start points (side and index of the spec); after arriveTimeout the match
 -- starts when every side has somebody here (the missing ones get the decline penalty and no result, DECYZJE S128),
@@ -115,8 +117,8 @@ function ArenaHost.start(d: Deps)
 		return Venues.get(VENUE):exitCFrame(), "arena_pit"
 	end)
 
-	local function home(player: Player, reasonKey: string)
-		task.spawn(Transfer.home, player, joinData[player] or joinDataOf(player), reasonKey, finished)
+	local function home(player: Player, reasonKey: string, extra: { [string]: any }?)
+		task.spawn(Transfer.home, player, joinData[player] or joinDataOf(player), reasonKey, finished, extra)
 	end
 
 	local function homeAll(reasonKey: string)
@@ -324,6 +326,21 @@ function ArenaHost.start(d: Deps)
 		return true, nil
 	end
 
+	-- Audit 2026-12-15 (P2): "Again" (after the result): home with the mode, whose queue the world server joins.
+	ArenaHost.again = function(player: Player): (boolean, string?)
+		local r = record
+		if phase ~= "done" or not finished or not r then
+			return false, "arena.again.notNow"
+		end
+		home(player, "arena.net.returned", { arenaAgain = r.spec.mode })
+		return true, nil
+	end
+
+	-- Audit 2026-12-15 (P4): a team fighter who surrendered alone goes home while the match goes on.
+	ArenaHost.sendHome = function(player: Player, reasonKey: string)
+		home(player, reasonKey)
+	end
+
 	task.spawn(function()
 		local deadline = os.clock() + NET.modeWait
 		while os.clock() < deadline do
@@ -387,5 +404,11 @@ end
 ArenaHost.returnNow = function(_player: Player): (boolean, string?)
 	return false, "arena.net.error.notHere"
 end
+
+-- Set by `start` (audit 2026-12-15: ArenaAgain and a lone surrender on an arena server).
+ArenaHost.again = function(_player: Player): (boolean, string?)
+	return false, "arena.again.notNow"
+end
+ArenaHost.sendHome = function(_player: Player, _reasonKey: string) end
 
 return ArenaHost

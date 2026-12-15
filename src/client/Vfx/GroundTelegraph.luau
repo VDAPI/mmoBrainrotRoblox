@@ -27,6 +27,10 @@
 -- colours follow the ground under the area (Vfx/Library.groundColor, Logic/BossCast.onGround): where the vivid rim
 -- would not stand out, it turns deep on a light ground (rim, front and area in the same hue towards black) and
 -- white-hot on a ground of its own hue, over a wider dark under-rim.
+-- Audit lochy R01 (owner 2026-12-15, WSPOLNE §4, Logic/TelegraphCue): the RIM says what to do and `color` is only the
+-- inside (the element): `rim` (default orange = get out; gold = stand together), `stripes` (a lethal blow: white and
+-- black stripes round the rim), `dashed` (a mark: walk away), the safe centre of a ring blue. `lag`: seconds the event
+-- spent on its way (the area starts that far into its windup, so it fills with the server's blow).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -44,7 +48,8 @@ local GroundTelegraph = {}
 local CFG = Config.Telegraph
 local WHITE = Color3.new(1, 1, 1)
 local DARK = Color3.fromHex(CFG.underColor)
-local SAFE = Color3.fromHex("#5BD66B")
+local SAFE = Color3.fromHex(CFG.cue.safe) -- audit lochy R01: blue = the safe place (was green, like poison)
+local RUN = Color3.fromHex(CFG.cue.run)
 local BAND_THICK = 0.12
 local EDGE_THICK = CFG.edgeThick -- S160: 0.1 -> 0.45 (rim and under-rim parts of cones and lines)
 local FRONT_WIDTH = 0.3 -- studs: the moving front line (S160: 0.14 -> 0.3)
@@ -66,6 +71,10 @@ export type Spec = {
 	rimWidth: number?, -- S134: studs of the bright rim (default Config.Telegraph.rimWidth)
 	key: string?, -- S134: what GroundTelegraph.cancel matches (a boss mark)
 	pulseFast: number?, -- S134e: seconds per rim pulse at the end (a lethal blow: Config.Telegraph.pulseLethal)
+	rim: Color3?, -- audit lochy R01: the rim's colour = what to do (default Config.Telegraph.cue.run)
+	stripes: boolean?, -- a lethal blow: white and black stripes round the rim (Config.Telegraph.cue.stripes)
+	dashed: boolean?, -- a mark: a dashed rim
+	lag: number?, -- seconds the event spent on its way (at most Config.Telegraph.pingMax)
 }
 
 type Trapezoid = { block: BasePart, left: BasePart, right: BasePart }
@@ -103,6 +112,7 @@ type Active = {
 	ppu: number,
 	stopTexture: (() -> ())?,
 	rimColor: Color3, -- S160: the vivid rim colour
+	rimColors: { Color3 }?, -- audit lochy R01: the stripes' colours of cone and line rim parts, by part
 	-- studio review 2026-10-21: the colours on the ground under it (Logic/BossCast.onGround): deep on snow, white-hot on
 	-- lava; the area's colour, the front's and the dark under-rim's width (studs)
 	areaColor: Color3,
@@ -296,6 +306,38 @@ local function px(frame: Frame, size: number)
 	frame.Size = UDim2.fromOffset(size, size)
 end
 
+-- Audit lochy R01: `count` pairs of hard bands across a circle's rim gradient (at most 10 pairs: 20 keypoints).
+local function bands(count: number): { number }
+	local n = math.clamp(count, 1, 10) * 2
+	local edges = {}
+	for i = 0, n do
+		table.insert(edges, i / n)
+	end
+	return edges
+end
+
+local function stripeColors(a: Color3, b: Color3, count: number): ColorSequence
+	local edges = bands(count)
+	local keys = {}
+	for i = 1, #edges - 1 do
+		local c = if i % 2 == 1 then a else b
+		table.insert(keys, ColorSequenceKeypoint.new(if i == 1 then 0 else edges[i] + 1e-3, c))
+		table.insert(keys, ColorSequenceKeypoint.new(edges[i + 1], c))
+	end
+	return ColorSequence.new(keys)
+end
+
+local function dashAlpha(count: number): NumberSequence
+	local edges = bands(count)
+	local keys = {}
+	for i = 1, #edges - 1 do
+		local t = if i % 2 == 1 then 0 else 1
+		table.insert(keys, NumberSequenceKeypoint.new(if i == 1 then 0 else edges[i] + 1e-3, t))
+		table.insert(keys, NumberSequenceKeypoint.new(edges[i + 1], t))
+	end
+	return NumberSequence.new(keys)
+end
+
 -- Builds the layers of a new telegraph.
 local function build(a: Active)
 	local spec = a.spec
@@ -328,13 +370,20 @@ local function build(a: Active)
 		surface.rimStroke.Color = WHITE -- S160: the gradient carries the colour and the running light
 		surface.rimStroke.Thickness = rimWidth * ppu
 		surface.rimStroke.Transparency = 0.1
-		surface.chase.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, rimColor),
-			ColorSequenceKeypoint.new(0.5 - CHASE_SPOT, rimColor),
-			ColorSequenceKeypoint.new(0.5, rimColor:Lerp(WHITE, 0.75)),
-			ColorSequenceKeypoint.new(0.5 + CHASE_SPOT, rimColor),
-			ColorSequenceKeypoint.new(1, rimColor),
-		})
+		local cue = CFG.cue
+		if spec.stripes then
+			surface.chase.Color =
+				stripeColors(Color3.fromHex(cue.stripes[1]), Color3.fromHex(cue.stripes[2]), cue.stripeCount)
+		else
+			surface.chase.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, rimColor),
+				ColorSequenceKeypoint.new(0.5 - CHASE_SPOT, rimColor),
+				ColorSequenceKeypoint.new(0.5, rimColor:Lerp(WHITE, 0.75)),
+				ColorSequenceKeypoint.new(0.5 + CHASE_SPOT, rimColor),
+				ColorSequenceKeypoint.new(1, rimColor),
+			})
+		end
+		surface.chase.Transparency = if spec.dashed then dashAlpha(cue.dashCount) else NumberSequence.new(0)
 		surface.chase.Rotation = 0
 		surface.frontStroke.Color = a.frontColor
 		surface.frontStroke.Thickness = math.max(1.5, FRONT_WIDTH * ppu)
@@ -418,6 +467,15 @@ local function build(a: Active)
 		for _ = 1, 2 do
 			table.insert(a.frontParts, neon(a.frontColor, 0.1))
 		end
+	end
+	-- audit lochy R01: a lethal blow's cone and line edges alternate the stripes' colours
+	if spec.stripes and #a.rimParts > 0 then
+		local colors = {}
+		for i = 1, #a.rimParts do
+			colors[i] = Color3.fromHex(CFG.cue.stripes[(i - 1) % 2 + 1])
+			a.rimParts[i].Color = colors[i]
+		end
+		a.rimColors = colors
 	end
 	-- S160: a big blow lights the ground under it (dark dungeons, night), within the light budget
 	if spec.rimWidth and not spec.low and Pool.takeLight() then
@@ -538,9 +596,11 @@ local function update(a: Active, now: number): boolean
 	end
 	-- S160: a wave of light runs along the edges of cones and lines
 	local rimCount = #a.rimParts
+	local striped = a.rimColors
 	for i, part in a.rimParts do
 		local wave = 0.5 + 0.5 * math.cos(2 * math.pi * (turns - i / math.max(1, rimCount)))
-		part.Color = rimColor:Lerp(WHITE, math.max(0.6 * flash, 0.45 * wave ^ 4))
+		local base = if striped then striped[i] else rimColor
+		part.Color = base:Lerp(WHITE, math.max(0.6 * flash, if striped then 0 else 0.45 * wave ^ 4))
 		part.Transparency = faded(rim)
 	end
 	for _, part in a.underParts do
@@ -626,12 +686,17 @@ end
 -- Starts a telegraph (CombatFxController for "tele" events, AnimLab through PreviewTelegraph).
 function GroundTelegraph.start(spec: Spec)
 	local windup = Telegraph.windup(spec.windup)
-	-- studio review 2026-10-21: the colours follow the ground under the area (deep on snow, white-hot on lava)
-	local style = BossCast.onGround("#" .. spec.color:ToHex(), Library.groundColor(spec.area.Position))
+	-- studio review 2026-10-21: the colours follow the ground under the area (deep on snow, white-hot on lava);
+	-- audit lochy R01: the rim's from the command (spec.rim), the inside's from the element (spec.color)
+	local ground = Library.groundColor(spec.area.Position)
+	local rimHex = if spec.stripes then CFG.cue.stripes[1] else "#" .. (spec.rim or RUN):ToHex()
+	local style = BossCast.onGround(rimHex, ground)
+	local inside = BossCast.onGround("#" .. spec.color:ToHex(), ground)
+	local lag = math.clamp(spec.lag or 0, 0, math.min(CFG.pingMax, windup - Telegraph.WINDUP_MIN))
 	local a: Active = {
 		spec = spec,
 		area = spec.area,
-		start = Clock.now(),
+		start = Clock.now() - lag,
 		windup = windup,
 		simple = spec.simple == true or #active >= CFG.maxActive,
 		segments = if spec.low then CFG.segmentsLow else CFG.segments,
@@ -647,7 +712,8 @@ function GroundTelegraph.start(spec: Spec)
 		blown = false,
 		pulseCfg = CFG,
 		rimColor = Color3.fromHex(style.rim),
-		areaColor = Color3.fromHex(style.area),
+		rimColors = nil,
+		areaColor = Color3.fromHex(inside.area),
 		frontColor = Color3.fromHex(style.front),
 		underRim = CFG.underRim * style.underScale,
 		light = nil,

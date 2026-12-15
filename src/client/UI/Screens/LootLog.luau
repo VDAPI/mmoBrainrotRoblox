@@ -126,7 +126,7 @@ local function LootLog(scope: Scope): Fusion.Child
 							then `{source}, {Text.get(use, map.nameKey)}`
 							else Text.get(use, map.nameKey)
 					end
-					local name = ItemText.get(use, entry.id, nil, entry.el)
+					local name = ItemText.marked(ItemText.get(use, entry.id, nil, entry.el), entry.rarity)
 					local colour = Theme.hex(ItemText.rarityName(entry.rarity or 1, "paper"))
 					table.insert(
 						rows,

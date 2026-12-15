@@ -41,7 +41,10 @@ ITEM_FOLDERS = {
 }
 # Item folders in scan order (report order too).
 FOLDER_ORDER = ["ekwipunek", "unikaty", "materialy", "questy", "mikstury", "blogoslawienstwa", "zwoje", "kamienie",
-                "plecaki", "narzedzia"]
+                "plecaki", "narzedzia", "waluty"]
+# audyt-plecak2: painted currencies tylko_2d/waluty/<name>.png -> "ui/<name>" (Logic/ItemIcons.named prefers the picture
+# over the code-drawn icon of the same key).
+CURRENCIES = ("gold", "exp", "dragon")
 # Report groups of tools/icons/ids.luau and the art group of their own picture.
 REPORT_GROUPS = ["weapon", "offhand", "armor", "jewelry", "unique", "material", "potion", "elixir", "blessing",
                  "scroll", "stone", "backpack", "tool", "quest"]
@@ -135,6 +138,10 @@ def _key_for(folder, base, ids, tiers):
         if base in items and items[base]["group"] == "blessing":
             return f"bless/{base}", None
         return None, "nieznane błogosławieństwo" + _hint(line or base, list(ids["blessingLines"]))
+    if folder == "waluty":
+        if base in CURRENCIES:
+            return f"ui/{base}", None
+        return None, "nieznana waluta" + _hint(base, list(CURRENCIES))
     info = items.get(base)
     if info is None:
         return None, "nieznany przedmiot" + _hint(base, list(items))

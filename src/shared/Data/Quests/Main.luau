@@ -142,34 +142,16 @@ q({
 	giver = "captain",
 	turnIn = "captain",
 	pages = 2,
-	objectives = { { type = "talk", n = 1, npc = "captain" } },
+	-- start-R02 (audit "pierwsza godzina" P1/P2, owner 2026-12-15: the first fight before the city's errands): the goblin
+	-- thieves raiding the market, spawned for this character only (Data/Tutorial.RAID, Logic/TutorialRaid)
+	objectives = { kill(3, "goblinScout", "cityRaid") },
 	reward = { exp = exp(1, 0.3), gold = 100, items = { { id = "potion_hp_1", n = 5 } } },
-	barks = { accept = 1, done = 1 },
-})
-q({
-	id = "healer",
-	level = 1,
-	giver = "captain",
-	turnIn = "healer",
-	pages = 2,
-	objectives = { { type = "potion", n = 1 }, { type = "talk", n = 1, npc = "healer" } },
-	reward = { exp = exp(1, 0.4), gold = 300, items = { { id = "essence_dust", n = 6 } } },
-	barks = { accept = 1, half = 1, done = 1 },
-})
-q({
-	id = "smith",
-	level = 1,
-	giver = "healer",
-	turnIn = "blacksmith",
-	pages = 2,
-	objectives = { { type = "upgrade", n = 1, up = 1 }, { type = "talk", n = 1, npc = "blacksmith" } },
-	reward = { exp = exp(1, 0.5), gold = 150, items = { { id = "potion_mana_1", n = 5 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
 q({
 	id = "portal",
 	level = 1,
-	giver = "blacksmith",
+	giver = "captain", -- start-R02: straight after the raid (the healer and the smith follow the first hunt)
 	turnIn = "scout_meadows",
 	pages = 2,
 	objectives = { { type = "reach", n = 1, map = "meadows" } },
@@ -187,9 +169,29 @@ q({
 	barks = { accept = 1, half = 1, done = 1 },
 })
 q({
+	id = "healer",
+	level = 1,
+	giver = "scout_meadows", -- start-R02: after the first hunt, back to the city
+	turnIn = "healer",
+	pages = 2,
+	objectives = { { type = "potion", n = 1 }, { type = "talk", n = 1, npc = "healer" } },
+	reward = { exp = exp(1, 0.4), gold = 300, items = { { id = "essence_dust", n = 6 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+})
+q({
+	id = "smith",
+	level = 1,
+	giver = "healer",
+	turnIn = "blacksmith",
+	pages = 2,
+	objectives = { { type = "upgrade", n = 1, up = 1 }, { type = "talk", n = 1, npc = "blacksmith" } },
+	reward = { exp = exp(1, 0.5), gold = 150, items = { { id = "potion_mana_1", n = 5 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+})
+q({
 	id = "gearUp",
 	level = 2,
-	giver = "scout_meadows",
+	giver = "blacksmith", -- start-R02: after the +1, back to Mira
 	turnIn = "scout_meadows",
 	pages = 2,
 	objectives = { { type = "equip", n = 1 }, { type = "stats", n = 1 } },
@@ -373,7 +375,7 @@ q({
 	turnIn = "captain",
 	pages = 3,
 	objectives = { { type = "boss", n = 1, boss = "grimrok" } },
-	reward = { exp = exp(20, 0.8), gold = gold(20) * 3, items = { { id = "stone_dungeon_meadows", n = 1 } } },
+	reward = { exp = exp(20, 0.8), gold = gold(20) * 3, items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
 -- S102 chapter I end: the war council in Vaelthorn (the smith and the alchemist read Grimrok's axe and the charm)
@@ -688,7 +690,7 @@ q({
 	turnIn = "captain",
 	pages = 3,
 	objectives = { { type = "boss", n = 1, boss = "morvane" } },
-	reward = { exp = exp(45, 1.2), gold = gold(45) * 3, items = { { id = "stone_dungeon_duskwood", n = 1 } } },
+	reward = { exp = exp(45, 1.2), gold = gold(45) * 3, items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
 -- S103 chapter II end: the queen's ring and the branch of the Elder Tree before Brother Anzelm, then Ysolde (the branch
@@ -967,7 +969,7 @@ q({
 	turnIn = "captain",
 	pages = 3,
 	objectives = { { type = "boss", n = 1, boss = "azgor" } },
-	reward = { exp = exp(70, 1.2), gold = gold(70) * 3, items = { { id = "stone_dungeon_ashen", n = 1 } } },
+	reward = { exp = exp(70, 1.2), gold = gold(70) * 3, items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
 -- S104 chapter III end: the Thorn's spearhead to Dorgan (the shaft from the Elder Tree waits in his forge), then Anzelm
@@ -1172,7 +1174,20 @@ q({
 	pages = 3,
 	objectives = {
 		reach("frostpeak", 628, 570, 30, "place.keep"), -- Areas/frostpeak npcSpots.halgrim (before the keep)
-		kill(12, "frozenKnight", "frostpeak_icewatch"),
+		-- Q-typy-zadan (zabij.md: "iceWatch -> the defence of the Watch with its Commander"): 3 waves of frozen knights
+		-- at the keep's gate, the Frost Commander in the last one (was kill 12 frozenKnight in frostpeak_icewatch)
+		{
+			type = "defend",
+			n = 3,
+			monster = "frozenKnight",
+			map = "frostpeak",
+			x = 628,
+			z = 570,
+			radius = 30,
+			place = "place.keep",
+			name = "quest.foe.frostCommander",
+			area = "frostpeak_icewatch",
+		},
 		deliver("orderSeal", nil, "quest.iceWatch.halgrim"),
 	},
 	weight = 1.44,
@@ -1226,7 +1241,7 @@ q({
 		use("temple_colossus", "quest.use.snuff", 3, "snuff"),
 	},
 	weight = 1,
-	reward = { gold = gold(94), items = { { id = "stone_dungeon_frostpeak", n = 1 } } },
+	reward = { gold = gold(94), items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(3, { Talk.answer("song"), Talk.answer("cult"), Talk.answer("fires", Talk.focus(2)) }),
 })

@@ -534,7 +534,7 @@ T.describe("Wiki export: consistency", function()
 			end
 		end
 		T.expect(consts.azgor.SAFE_START).toBe(50)
-		T.expect(consts.azgor.SHRINK_SECONDS ~= nil).toBe(true)
+		T.expect(consts.azgor.SHRINK_TO ~= nil).toBe(true) -- audit lochy 2026-12-15: the lava follows Azgor's HP
 		T.expect(consts.vaelgrath.WARM_RADIUS ~= nil).toBe(true)
 		T.expect(consts.vaelgrath.FLIGHT_SECONDS ~= nil).toBe(true)
 	end)
@@ -1033,7 +1033,7 @@ T.describe("Wiki export: items and monsters (S68)", function()
 				named += 1
 			end
 		end
-		T.expect(named).toBe(20) -- S149c: + 8 of the world boss
+		T.expect(named).toBe(22) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate
 	end)
 
 	T.it("keeps weights, node hooks and cap references out and lists four markers", function()
@@ -1485,9 +1485,11 @@ T.describe("Wiki export: mounts (S97)", function()
 			T.expect(ids[id]).toBe(true)
 		end
 		T.expect(ids.mount_royal).toBe(nil)
-		T.expect(#d.mounts.levels).toBe(MountConfig.maxLevel)
+		-- 2026-12-15: every tier's levels
+		T.expect(#d.mounts.levels).toBe(MountConfig.maxLevel * 5)
 		T.expect(d.mounts.levels[1].gold).toBe(nil)
 		T.expect(d.mounts.levels[2].gold ~= nil).toBe(true)
+		T.expect(d.mounts.levels[#d.mounts.levels].speedMul).toBe(2.75)
 		local text = result.files["wiki/src/data/mounts.json"]
 		for _, key in { '"productId"', '"robux"', '"enabled"', '"price"', '"product"', "mount_royal" } do
 			T.expect(string.find(text, key, 1, true)).toBe(nil)

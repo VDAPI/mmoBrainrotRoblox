@@ -29,6 +29,17 @@
 -- S131 (admin /tourney force): a real tournament forced on every server through the bus ("force", Tourney.forcedId,
 -- the start Tourney.forceStart); it takes the place of the scheduled one until its end and runs exactly like it (global
 -- with the stores, else this server only). A server that boots after the message keeps the schedule.
+-- 2026-12-15 turniej_wdr (owner: the audit's P3-P7 accepted, signups the whole week, "I'm here" on Saturday, merging
+-- under 8): signups from Sunday to Saturday 19:30 PL (Logic/Tourney phases), "I'm here" (TourneyHere) 19:30-19:55
+-- (a late signup is confirmed at once; the unconfirmed do not play and hear why); announcements a day and an hour
+-- before, at the confirmation and 15 min before its end, plus a toast to the signed here; at 19:55 the brackets with
+-- fewer than 8 confirmed merge with a neighbour (Logic/Tourney.groups: one record under each bracket of the group,
+-- one server, the lead bracket's ref) and a cancelled group mails its confirmed players the participation tokens;
+-- the HUD (runtime branch) carries the signup count of the player's bracket (read every Config.Tourney.hudCount s)
+-- and the live semifinals and finals of every bracket (Bus op "live" from the tournament servers; a local one adds its
+-- own), with "Watch" (TourneyWatch: a spectator on the tournament server, Config.Tourney.watchCap, no fighting); the
+-- Hall keeps the whole history with the finalist, the score, the players and the title count (TourneyHall); the
+-- safety stop finishes the brackets by seeding (Runner.Finish) instead of cancelling them.
 -- Only AdminService lists this service in its Deps.
 
 local CollectionService = game:GetService("CollectionService")
@@ -89,7 +100,20 @@ local rng = Rng.new() -- where a player appears in the lobby
 
 type Phase = Tourney.Phase
 type Mode = Store.Mode
-type Invite = { id: string, bracket: string, code: string?, expiresAt: number }
+type Invite = { id: string, bracket: string, code: string?, expiresAt: number, range: string }
+type Signed = { id: string, bracket: string, here: boolean? }
+-- a live semifinal or final shown on this world server (Bus op "live", or a local runner)
+type LiveRow = {
+	b: string,
+	m: number,
+	r: string,
+	a: string,
+	z: string,
+	w: string?,
+	sc: string?,
+	g: string,
+	watch: boolean,
+}
 -- The tournament this server deals with now: by the clock, or an admin test tournament (always local).
 type Current = { id: string, startAt: number, phase: Phase, test: boolean }
 type Test = { id: string, phase: Phase, closesAt: number, startAt: number }
@@ -128,6 +152,12 @@ local lastStep = 0
 local localSand: { id: string, granted: boolean }? = nil
 local championLine = 0 -- the next free moment for a local champion announcement
 local hallJson: string? = nil
+-- 2026-12-15 turniej_wdr
+local localGroups: { [string]: { [string]: { string } } } = {} -- local mode: tournament id -> bracket -> its group
+local feed: { id: string, rows: { [string]: LiveRow } } = { id = "", rows = {} } -- "<lead>_<match>" -> row
+local hudCounts: { [string]: { id: string, n: number } } = {} -- bracket -> the signup count shown in the HUD
+local lastCountRead = 0
+local watchers: { [Player]: boolean } = {} -- tournament server: spectators from the world ("Watch")
 
 -- tournament server
 local hostRecord: Store.Record? = nil
@@ -175,7 +205,7 @@ local function stateOf(char: Types.CharacterData): Types.TourneyState
 	return t :: Types.TourneyState
 end
 
-local function setSigned(player: Player, value: { id: string, bracket: string }?)
+local function setSigned(player: Player, value: Signed?)
 	if character(player) then
 		PlayerStateService.Set(player, { "character", "tourney", "signed" }, value)
 	end
@@ -290,10 +320,35 @@ local function payloadFor(player: Player): Types.TourneyClient?
 		id = c.id,
 		server = ServerMode.get(),
 		test = if c.test then true else nil,
-		signed = if signed and signed.id == c.id then { bracket = signed.bracket } else nil,
-		invite = if inv then { expiresAt = inv.expiresAt, range = Tourney.rangeOf(inv.bracket) } else nil,
+		signed = if signed and signed.id == c.id
+			then { bracket = signed.bracket, here = if (signed :: Signed).here then true else nil }
+			else nil,
+		invite = if inv then { expiresAt = inv.expiresAt, range = inv.range } else nil,
 		live = nil,
+		count = nil,
+		watch = nil,
 	}
+	if signed and signed.id == c.id then
+		local known = hudCounts[signed.bracket]
+		out.count = if known and known.id == c.id then known.n else nil
+	end
+	if c.phase == "running" and feed.id == c.id and ServerMode.isWorld() then
+		local rows: { LiveRow } = {}
+		for _, row in feed.rows do
+			table.insert(rows, row)
+		end
+		-- the finals first, then the semifinals; by bracket, then by match
+		table.sort(rows, function(x: LiveRow, y: LiveRow): boolean
+			if x.r ~= y.r then
+				return x.r == "final"
+			end
+			if x.b ~= y.b then
+				return x.b < y.b
+			end
+			return x.m < y.m
+		end)
+		out.watch = if #rows > 0 then rows else nil
+	end
 	local r = if key then runnerOf(key) else nil
 	if r == nil and ServerMode.get() == "tournament" then
 		-- a tournament server: everybody sees its bracket (after the final too, until everybody went home)
@@ -369,6 +424,28 @@ local function sendReward(id: string, bracket: string, key: string, place: numbe
 	end)
 end
 
+-- 2026-12-15 turniej_wdr (audit P7): a confirmed player of a cancelled group gets the participation tokens by mail.
+local function sendConsolation(id: string, lead: string, key: string, charId: string?)
+	local r = Tourney.rewardsFor(nil, true, nil)
+	local userId = Leaderboard.parseKey(key)
+	local cid = charId or charIds[key]
+	if r.tokens <= 0 or not userId or not cid then
+		return
+	end
+	task.spawn(function()
+		local ok, err = MailService.Send(userId, {
+			from = "system",
+			subjectKey = "mail.subject.tourneyCancelled",
+			charId = cid,
+			tokens = r.tokens,
+			once = `tourney_{id}_{lead}_{key}`,
+		})
+		if not ok then
+			log:warn("tournament %s: consolation mail for %s failed: %s", id, key, tostring(err))
+		end
+	end)
+end
+
 local function onPlace(
 	id: string,
 	bracket: string,
@@ -407,7 +484,8 @@ local function refreshBoards(champions: Hall.Champions?)
 	if not ServerMode.isWorld() then
 		return
 	end
-	local value = champions or Hall.peek()
+	local full = champions or Hall.peek()
+	local value = if full then Hall.recent(full) else nil
 	local json: string? = nil
 	if value then
 		local ok, encoded = pcall(HttpService.JSONEncode, HttpService, value)
@@ -444,14 +522,19 @@ local function announceChampion(range: string, name: string, isLocal: boolean)
 	end
 end
 
--- After a bracket: the champion announced, the Hall of Fame.
+-- After a bracket (a group of brackets: `members`, the lead first): the champion announced, the Hall of Fame with the
+-- finalist, the final's score and the players at the start (2026-12-15 turniej_wdr, audit P6).
 local function onBracketDone(
 	id: string,
 	bracket: string,
+	members: { string },
+	range: string,
+	players: { Runner.PlayerEntry },
 	championKey: string?,
 	cancelled: boolean,
 	isLocal: boolean,
-	isTest: boolean
+	isTest: boolean,
+	final: Runner.Final?
 )
 	runners[bracket] = nil
 	publishAll()
@@ -461,22 +544,80 @@ local function onBracketDone(
 	end
 	local player = playerOfKey(championKey)
 	local char = if player then character(player) else nil
-	local range = Tourney.rangeOf(bracket)
 	local name = if char then char.name else championKey
 	announceChampion(range, name, isLocal)
 	if player and char and not isTest then
+		local finalist: Runner.PlayerEntry? = nil
+		for _, p in players do
+			if final and p.key == final.loser then
+				finalist = p
+			end
+		end
+		local score = if final and final.score then `{final.score[1]}:{final.score[2]}` else nil
 		local entry: Hall.Entry = {
 			id = id,
 			name = char.name,
 			class = char.class :: string,
 			userId = player.UserId,
 			guild = guildTag(player),
+			key = championKey,
+			range = if #members > 1 then range else nil,
+			fin = if finalist then finalist.name else nil,
+			finClass = if finalist then finalist.class else nil,
+			score = score,
+			n = #players,
 		}
 		task.spawn(function()
-			if Hall.add(bracket, entry) then
+			if Hall.add(members, entry) then
 				refreshBoards(Hall.peek())
 			end
 		end)
+	end
+end
+
+-- The live semifinals and finals (audit P5) --------------------------------------------------------------------------
+
+local function feedRow(id: string, lead: string, row: LiveRow)
+	if feed.id ~= id then
+		feed = { id = id, rows = {} }
+	end
+	feed.rows[`{lead}_{row.m}`] = row
+	publishAll()
+end
+
+-- A match of a runner here: a semifinal or the final goes to the feed (a local runner) or to every server (a
+-- tournament server; the bus message, `watch` = the world servers can send spectators).
+local function onRunnerMatch(id: string, lead: string, range: string, isLocal: boolean, info: Runner.MatchInfo)
+	local fromEnd = info.rounds - info.round
+	if fromEnd > 1 then
+		return
+	end
+	local winnerName = if info.winner == info.a then info.nameA elseif info.winner == info.b then info.nameB else nil
+	local sc = if info.score then `{info.score[1]}:{info.score[2]}` else nil
+	local live: Bus.Live = {
+		r = if fromEnd == 0 then "final" else "semi",
+		m = info.id,
+		a = info.nameA,
+		z = info.nameB,
+		w = winnerName,
+		sc = sc,
+		f = info.field,
+		g = range,
+	}
+	if isLocal then
+		feedRow(id, lead, {
+			b = lead,
+			m = live.m,
+			r = live.r,
+			a = live.a,
+			z = live.z,
+			w = live.w,
+			sc = live.sc,
+			g = live.g,
+			watch = false,
+		})
+	else
+		Bus.publish({ op = "live", id = id, b = lead, l = live }, true)
 	end
 end
 
@@ -547,8 +688,11 @@ local function startRunner(
 	players: { Runner.PlayerEntry },
 	fields: Runner.FieldPool,
 	isLocal: boolean,
-	isTest: boolean
+	isTest: boolean,
+	group: { string }?
 ): Runner.Handle
+	local members = group or { bracket }
+	local range = Tourney.groupRange(members)
 	for _, p in players do
 		local char = character(p.player)
 		if char then
@@ -558,7 +702,7 @@ local function startRunner(
 	local handle = Runner.start({
 		id = id,
 		bracket = bracket,
-		range = Tourney.rangeOf(bracket),
+		range = range,
 		players = players,
 		fields = fields,
 		arena = arenaApi(),
@@ -577,10 +721,13 @@ local function startRunner(
 			end
 			onPlace(id, bracket, key, place, showed, player, #players) -- the bracket size scales shards (2026-12-11)
 		end,
-		onDone = function(championKey: string?, cancelled: boolean)
-			onBracketDone(id, bracket, championKey, cancelled, isLocal, isTest)
+		onDone = function(championKey: string?, cancelled: boolean, final: Runner.Final?)
+			onBracketDone(id, bracket, members, range, players, championKey, cancelled, isLocal, isTest, final)
 		end,
 		onChange = publishAll,
+		onMatch = function(info: Runner.MatchInfo)
+			onRunnerMatch(id, bracket, range, isLocal, info)
+		end,
 	})
 	runners[bracket] = handle
 	runnerId = id
@@ -604,21 +751,65 @@ local function signedHere(id: string): { [string]: { Player } }
 	return out
 end
 
--- 18:55 locally: brackets with enough signed players here are invited, the others cancelled.
+-- Whether a signup counts as "I'm here" (a test tournament has no confirmation: every signup does).
+local function confirmed(c: Current, signed: Signed?): boolean
+	return signed ~= nil and (c.test or signed.here == true)
+end
+
+local function clearFor(player: Player, reasonKey: string, args: { [string]: any }?)
+	toast(player, reasonKey, args, "warning")
+	setSigned(player, nil)
+	invites[player] = nil
+end
+
+-- 19:55 locally: the unconfirmed are told, the brackets with too few confirmed merge (Logic/Tourney.groups), the
+-- groups with enough are invited, the others cancelled (the confirmed get the participation tokens).
 local function inviteLocal(c: Current): number
 	local n = 0
 	local expiresAt = Clock.now() + RULES.window.invite
 	accepted[c.id] = accepted[c.id] or {}
+	local here: { [string]: { Player } } = {}
+	local counts: { [string]: number } = {}
 	for bracket, list in signedHere(c.id) do
-		if #list >= RULES.minPlayers then
-			for _, player in list do
-				invites[player] = { id = c.id, bracket = bracket, code = nil, expiresAt = expiresAt }
+		for _, player in list do
+			local char = character(player)
+			if char and confirmed(c, stateOf(char).signed :: Signed?) then
+				local l = here[bracket] or {}
+				table.insert(l, player)
+				here[bracket] = l
+				counts[bracket] = #l
+			else
+				clearFor(player, "tourney.notConfirmed", nil)
+			end
+		end
+	end
+	local byBracket: { [string]: { string } } = {}
+	localGroups[c.id] = byBracket
+	for _, group in Tourney.groups(counts) do
+		local range = Tourney.groupRange(group)
+		local players: { Player } = {}
+		for _, bracket in group do
+			byBracket[bracket] = group
+			for _, player in (here[bracket] or {}) :: { Player } do
+				table.insert(players, player)
+			end
+		end
+		if #players >= RULES.minPlayers then
+			for _, player in players do
+				invites[player] = { id = c.id, bracket = group[1], code = nil, expiresAt = expiresAt, range = range }
 				n += 1
 			end
 		else
-			for _, player in list do
-				toast(player, "tourney.cancelled", { range = Tourney.rangeOf(bracket) }, "warning")
-				setSigned(player, nil)
+			for _, player in players do
+				local key = keyOf(player)
+				if key and not c.test then
+					sendConsolation(c.id, group[1], key, nil)
+				end
+				clearFor(
+					player,
+					"tourney.cancelled",
+					{ range = range, tokens = if c.test then 0 else RULES.participantTokens }
+				)
 			end
 		end
 	end
@@ -626,9 +817,11 @@ local function inviteLocal(c: Current): number
 	return n
 end
 
--- The local brackets start: the players that accepted and are here, one Runner a bracket, the Ristalle held for all.
+-- The local brackets start: the players that accepted and are here, one Runner a group (by its lead bracket), the
+-- Ristalle held for all.
 local function startLocal(c: Current): number
 	local list: { [string]: boolean } = accepted[c.id] or {}
+	local groupOf: { [string]: { string } } = localGroups[c.id] or {}
 	local byBracket: { [string]: { Runner.PlayerEntry } } = {}
 	local count = 0
 	for key in list do
@@ -636,7 +829,9 @@ local function startLocal(c: Current): number
 		local char = if player then character(player) else nil
 		local signed = if char then stateOf(char).signed else nil
 		if player and char and signed and signed.id == c.id then
-			local entries = byBracket[signed.bracket] or {}
+			local group = groupOf[signed.bracket]
+			local lead = if group then group[1] else signed.bracket
+			local entries = byBracket[lead] or {}
 			table.insert(entries, {
 				player = player,
 				key = key,
@@ -645,7 +840,7 @@ local function startLocal(c: Current): number
 				name = char.name,
 				class = char.class :: string,
 			})
-			byBracket[signed.bracket] = entries
+			byBracket[lead] = entries
 			count += 1
 		end
 	end
@@ -664,18 +859,21 @@ local function startLocal(c: Current): number
 	for _, b in Arena.BRACKETS do
 		local entries = byBracket[b.id]
 		if entries then
+			local group: { string } = groupOf[b.id] or { b.id }
 			-- signup order from the store (the local fake keeps it); the rating decides first anyway
-			local signups = Store.readSignups("local", c.id, b.id)
-			if signups then
-				for _, e in entries do
-					for _, s in signups do
-						if s.key == e.key then
-							e.t = s.t
+			for _, member in group do
+				local signups = Store.readSignups("local", c.id, member)
+				if signups then
+					for _, e in entries do
+						for _, s in signups do
+							if s.key == e.key then
+								e.t = s.t
+							end
 						end
 					end
 				end
 			end
-			startRunner(c.id, b.id, entries, fields, true, c.test)
+			startRunner(c.id, b.id, entries, fields, true, c.test, group)
 			for _, e in entries do
 				if ArenaService.InQueue(e.player) then
 					ArenaService.Leave(e.player)
@@ -698,19 +896,13 @@ end
 
 -- Global mode (D4-D6) -----------------------------------------------------------------------------------------------
 
-local function clearFor(player: Player, reasonKey: string, args: { [string]: any }?)
-	toast(player, reasonKey, args, "warning")
-	setSigned(player, nil)
-	invites[player] = nil
-end
-
 -- A record of bracket `b` seen here (a message or an own read): invitations, "not picked" or "cancelled".
 local function applyRecord(id: string, b: string, record: Store.Record)
 	local recordKey = `{id}_{b}`
 	records[recordKey] = record
 	local done = handled[recordKey] or {}
 	handled[recordKey] = done
-	local range = Tourney.rangeOf(b)
+	local range = record.range or Tourney.rangeOf(b)
 	local inList: { [string]: boolean } = {}
 	for _, k in record.keys do
 		inList[k] = true
@@ -721,19 +913,23 @@ local function applyRecord(id: string, b: string, record: Store.Record)
 		local signed = if char then stateOf(char).signed else nil
 		if key and signed and signed.id == id and signed.bracket == b and not done[key] then
 			done[key] = true
-			if record.state == "cancelled" then
+			local isHere = (signed :: Signed).here == true
+			if inList[key] and record.code then
+				invites[player] = {
+					id = id,
+					bracket = if record.group then record.group[1] else b, -- the server's ref: the lead bracket
+					code = record.code,
+					expiresAt = Clock.now() + RULES.window.invite,
+					range = range,
+				}
+			elseif not isHere then
+				clearFor(player, "tourney.notConfirmed", nil)
+			elseif record.state == "cancelled" then
 				clearFor(
 					player,
 					if record.reason == "service" then "tourney.cancelled.service" else "tourney.cancelled",
-					{ range = range }
+					{ range = range, tokens = RULES.participantTokens }
 				)
-			elseif inList[key] and record.code then
-				invites[player] = {
-					id = id,
-					bracket = b,
-					code = record.code,
-					expiresAt = Clock.now() + RULES.window.invite,
-				}
 			else
 				clearFor(player, "tourney.notPicked", { range = range, rating = record.minRating or 0 })
 				Net.Fire(
@@ -762,6 +958,23 @@ onMessage = function(message: Bus.Message)
 	if message.id ~= c.id or c.test then
 		return
 	end
+	if message.op == "live" then
+		local l = message.l
+		if l then
+			feedRow(message.id, message.b, {
+				b = message.b,
+				m = l.m,
+				r = l.r,
+				a = l.a,
+				z = l.z,
+				w = l.w,
+				sc = l.sc,
+				g = l.g,
+				watch = true,
+			})
+		end
+		return
+	end
 	task.spawn(function()
 		local mode: Mode = modeOf(c.id, false)
 		for _ = 1, 2 do
@@ -775,7 +988,11 @@ onMessage = function(message: Bus.Message)
 	end)
 end
 
--- The organizer: one server (the lock), bracket after bracket.
+-- The organizer: one server (the lock). It reads every bracket, keeps the confirmed ("I'm here"), merges the brackets
+-- with too few (Logic/Tourney.groups) and, group after group, picks, reserves a server and writes the same record under
+-- each bracket of the group (the lead bracket is the server's ref). A group under minPlayers is cancelled and its
+-- confirmed players get the participation tokens by mail (audit P7); a bracket with signups but nobody confirmed gets
+-- a cancelled record (its players hear "not confirmed").
 local function organize(c: Current)
 	if organized[c.id] then
 		return
@@ -790,88 +1007,111 @@ local function organize(c: Current)
 	end
 	log:info("tournament %s: this server organizes", c.id)
 	local times = Tourney.times(c.startAt)
-	local function bracketOf(b: Arena.Bracket)
-		do
-			local entries = Store.readSignups(mode, c.id, b.id)
-			if entries == nil then
-				task.wait(5)
-				entries = Store.readSignups(mode, c.id, b.id)
-			end
-			if entries == nil then
-				log:error("tournament %s bracket %s: the signups could not be read", c.id, b.id)
-				Store.writeServer(mode, c.id, b.id, {
-					state = "cancelled",
-					reason = "service",
-					keys = {},
-					players = {},
-					n = 0,
-					startAt = c.startAt,
-				})
-				Bus.publish({ op = "cancel", id = c.id, b = b.id }, true)
-				return
-			end
-			if #entries == 0 then
-				return -- nobody signed: nothing to tell anyone
-			end
-			local picked, _, threshold = Tourney.pick(entries, RULES.cap, times.open)
-			log:info("tournament %s bracket %s: %d signed, %d picked", c.id, b.id, #entries, #picked)
-			if #picked < RULES.minPlayers then
-				Store.writeServer(mode, c.id, b.id, {
-					state = "cancelled",
-					reason = "few",
-					keys = {},
-					players = {},
-					n = #picked,
-					startAt = c.startAt,
-				})
-				Bus.publish({ op = "cancel", id = c.id, b = b.id }, true)
-				return
-			end
-			local code, ps = Store.reserve(mode)
-			if not code or not ps then
-				task.wait(2)
-				code, ps = Store.reserve(mode)
-			end
-			local keys: { string } = {}
-			local players = {}
-			for _, e in picked do
-				table.insert(keys, e.key)
-				table.insert(players, { k = e.key, n = e.name, c = e.class, r = e.rating, t = e.t })
-			end
-			if not code or not ps then
-				log:error("tournament %s bracket %s: no server could be reserved", c.id, b.id)
-				Store.writeServer(mode, c.id, b.id, {
-					state = "cancelled",
-					reason = "service",
-					keys = {},
-					players = {},
-					n = #picked,
-					startAt = c.startAt,
-				})
-				Bus.publish({ op = "cancel", id = c.id, b = b.id }, true)
-				return
-			end
-			Store.writeServer(mode, c.id, b.id, {
-				state = "open",
-				code = code,
-				ps = ps,
-				keys = keys,
-				players = players,
-				n = #picked,
+	local all: { [string]: { Tourney.Entry } } = {}
+	local counts: { [string]: number } = {}
+	local function cancelled(group: { string }, reason: string, n: number)
+		for _, bracket in group do
+			Store.writeServer(mode, c.id, bracket, {
+				state = "cancelled",
+				reason = reason,
+				keys = {},
+				players = {},
+				n = n,
 				startAt = c.startAt,
-				minRating = threshold,
+				group = if #group > 1 then group else nil,
+				range = if #group > 1 then Tourney.groupRange(group) else nil,
 			})
-			-- the registry before the message: the tournament server starts with its first player
-			ServerMode.register(Store.backend(mode), ps, "tournament", `{c.id}_{b.id}`)
-			Bus.publish({ op = "open", id = c.id, b = b.id }, true)
+			Bus.publish({ op = "cancel", id = c.id, b = bracket }, true)
 		end
 	end
 	for _, b in Arena.BRACKETS do
+		local entries = Store.readSignups(mode, c.id, b.id)
+		if entries == nil then
+			task.wait(5)
+			entries = Store.readSignups(mode, c.id, b.id)
+		end
+		if entries == nil then
+			log:error("tournament %s bracket %s: the signups could not be read", c.id, b.id)
+			cancelled({ b.id }, "service", 0)
+		elseif #entries > 0 then
+			local here: { Tourney.Entry } = {}
+			for _, e in entries do
+				if e.here then
+					table.insert(here, e)
+				end
+			end
+			all[b.id] = here
+			counts[b.id] = #here
+			if #here == 0 then
+				cancelled({ b.id }, "unconfirmed", 0) -- nobody pressed "I'm here": they hear it
+			end
+		end
+	end
+	local function consolation(group: { string }, entries: { Tourney.Entry })
+		for _, e in entries do
+			sendConsolation(c.id, group[1], e.key, e.charId)
+		end
+	end
+	local function groupOf(group: { string })
+		local lead = group[1]
+		local range = Tourney.groupRange(group)
+		local entries: { Tourney.Entry } = {}
+		for _, bracket in group do
+			for _, e in (all[bracket] or {}) :: { Tourney.Entry } do
+				table.insert(entries, e)
+			end
+		end
+		local picked, _, threshold = Tourney.pick(entries, RULES.cap, times.open)
+		log:info("tournament %s group %s: %d confirmed, %d picked", c.id, range, #entries, #picked)
+		if #picked < RULES.minPlayers then
+			cancelled(group, "few", #picked)
+			consolation(group, entries)
+			return
+		end
+		local code, ps = Store.reserve(mode)
+		if not code or not ps then
+			task.wait(2)
+			code, ps = Store.reserve(mode)
+		end
+		if not code or not ps then
+			log:error("tournament %s group %s: no server could be reserved", c.id, range)
+			cancelled(group, "service", #picked)
+			consolation(group, entries)
+			return
+		end
+		local keys: { string } = {}
+		local players = {}
+		for _, e in picked do
+			table.insert(keys, e.key)
+			table.insert(players, { k = e.key, n = e.name, c = e.class, r = e.rating, t = e.t })
+		end
+		local record: Store.Record = {
+			state = "open",
+			code = code,
+			ps = ps,
+			keys = keys,
+			players = players,
+			n = #picked,
+			startAt = c.startAt,
+			minRating = threshold,
+			group = if #group > 1 then group else nil,
+			range = if #group > 1 then range else nil,
+		}
+		for _, bracket in group do
+			Store.writeServer(mode, c.id, bracket, record)
+		end
+		-- the registry before the message: the tournament server starts with its first player
+		ServerMode.register(Store.backend(mode), ps, "tournament", `{c.id}_{lead}`)
+		for _, bracket in group do
+			Bus.publish({ op = "open", id = c.id, b = bracket }, true)
+		end
+	end
+	for _, group in Tourney.groups(counts) do
 		local ok, err = pcall(function()
-			bracketOf(b)
+			groupOf(group)
 		end)
 		if not ok then
-			log:error("tournament %s bracket %s: organizing failed: %s", c.id, b.id, tostring(err))
+			log:error("tournament %s group %s: organizing failed: %s", c.id, group[1], tostring(err))
 		end
 	end
 end
@@ -924,12 +1164,16 @@ local function signup(player: Player, sign: boolean): (boolean, string?)
 		local bracket = Tourney.bracketOf(char.level) :: string
 		local mode: Mode = modeOf(c.id, c.test)
 		local openAt = if c.test then c.startAt - 1 else Tourney.times(c.startAt).open
+		-- 2026-12-15 turniej_wdr: a signup in the confirmation phase is "I'm here" at once
+		local here = c.phase == "confirm"
 		local stored = Store.signup(mode, c.id, bracket, key, {
 			n = char.name,
 			c = char.class :: string,
 			r = rating1v1(player),
 			l = char.level,
 			t = math.floor(now),
+			i = char.id,
+			p = if here then true else nil,
 		}, openAt)
 		if not stored then
 			return false, "tourney.error.service"
@@ -937,18 +1181,30 @@ local function signup(player: Player, sign: boolean): (boolean, string?)
 		if character(player) ~= char then
 			return false, "error.wrongPhase"
 		end
-		setSigned(player, { id = c.id, bracket = bracket })
+		setSigned(player, { id = c.id, bracket = bracket, here = if here then true else nil })
 		charIds[key] = char.id
-		toast(player, "tourney.signedUp", { range = Tourney.rangeOf(bracket) }, "success")
+		toast(
+			player,
+			if here then "tourney.hereOk" else "tourney.signedUp",
+			{ range = Tourney.rangeOf(bracket) },
+			"success"
+		)
 		Analytics.custom(player, "TourneySignup", char.level)
 		publish(player)
+		task.spawn(function()
+			local n = Store.count(mode, c.id, bracket, Clock.now())
+			if n then
+				hudCounts[bracket] = { id = c.id, n = n }
+				publishAll()
+			end
+		end)
 		return true, nil
 	end
 	local ok, err = Tourney.canUnsign({ phase = c.phase, signed = signed, id = c.id })
 	if not ok then
 		return false, err
 	end
-	local s = signed :: { id: string, bracket: string }
+	local s = (signed :: any) :: { id: string, bracket: string }
 	local mode: Mode = modeOf(c.id, c.test)
 	if not Store.unsign(mode, s.id, s.bracket, key) then
 		return false, "tourney.error.service"
@@ -958,6 +1214,94 @@ local function signup(player: Player, sign: boolean): (boolean, string?)
 	end
 	toast(player, "tourney.withdrawn", nil, "info")
 	publish(player)
+	return true, nil
+end
+
+-- 2026-12-15 turniej_wdr (owner: "I'm here" on Saturday): the confirmation of a signup of this tournament; the
+-- rating of now seeds it. Only the confirmed are invited at 19:55.
+local function confirm(player: Player): (boolean, string?)
+	local char = character(player)
+	local key = keyOf(player)
+	if not char or not key then
+		return false, "error.wrongPhase"
+	end
+	if not ServerMode.isWorld() then
+		return false, "tourney.error.notWorld"
+	end
+	local c = currentNow(Clock.now())
+	local signed = stateOf(char).signed :: Signed?
+	local ok, err = Tourney.canConfirm({ phase = c.phase, signed = signed, id = c.id })
+	if not ok then
+		return false, err
+	end
+	local s = signed :: Signed
+	local mode: Mode = modeOf(c.id, c.test)
+	local openAt = if c.test then c.startAt - 1 else Tourney.times(c.startAt).open
+	if not Store.confirm(mode, c.id, s.bracket, key, rating1v1(player), openAt) then
+		-- the store lost the signup (the local one forgets on a new server; the character keeps it): again, confirmed
+		local stored = Store.signup(mode, c.id, s.bracket, key, {
+			n = char.name,
+			c = char.class :: string,
+			r = rating1v1(player),
+			l = char.level,
+			t = math.floor(Clock.now()),
+			i = char.id,
+			p = true,
+		}, openAt)
+		if not stored then
+			return false, "tourney.error.service"
+		end
+	end
+	if character(player) ~= char then
+		return false, "error.wrongPhase"
+	end
+	setSigned(player, { id = s.id, bracket = s.bracket, here = true })
+	toast(player, "tourney.hereOk", { range = Tourney.rangeOf(s.bracket) }, "success")
+	publish(player)
+	return true, nil
+end
+
+-- 2026-12-15 turniej_wdr (audit P5): "Watch" a live bracket of another server: a seat on its tournament server as a
+-- spectator (no fight, no reward; the tournament server admits at most Config.Tourney.watchCap of them).
+local function watch(player: Player, bracket: string): (boolean, string?)
+	local key = keyOf(player)
+	if not key or not ServerMode.isWorld() then
+		return false, "tourney.error.notWorld"
+	end
+	local c = cur()
+	if c.phase ~= "running" or c.test or modes[c.id] ~= "global" or Arena.bracket(bracket) == nil then
+		return false, "tourney.error.noLive"
+	end
+	local record: Store.Record? = records[`{c.id}_{bracket}`]
+	if record == nil then
+		local ok, value = Store.readServer("global", c.id, bracket)
+		record = if ok then value else nil
+	end
+	if not record or record.state ~= "open" or not record.code then
+		return false, "tourney.error.noLive"
+	end
+	local blocked = ArenaService.CanFight(player)
+	if blocked then
+		return false, blocked
+	end
+	if Transfer.busy(player) then
+		return false, "error.busy"
+	end
+	if ArenaService.InQueue(player) then
+		ArenaService.Leave(player)
+	end
+	local lead = if record.group then record.group[1] else bracket
+	local code = record.code :: string
+	local data = {
+		serverMode = "tournament",
+		tourney = `{c.id}_{lead}`,
+		slot = tonumber(PlayerStateService.Get(player, { "session", "slot" })) or 0,
+		returnJob = game.JobId,
+		watch = true,
+	}
+	Transfer.toReserved(player, code, data, function(_reason: string)
+		toast(player, "tourney.error.teleport", nil, "warning")
+	end)
 	return true, nil
 end
 
@@ -985,7 +1329,7 @@ local function respond(player: Player, accept: boolean): (boolean, string?)
 		list[key] = true
 		accepted[inv.id] = list
 		charIds[key] = (character(player) :: Types.CharacterData).id
-		toast(player, "tourney.signed", { range = Tourney.rangeOf(inv.bracket) }, "success")
+		toast(player, "tourney.signed", { range = inv.range }, "success")
 		publish(player)
 		return true, nil
 	end
@@ -1019,19 +1363,40 @@ local function announceAt(key: string, args: { [string]: any })
 	AnnounceService.Server(key, args)
 end
 
+-- "19:30 PL": a moment in the tournament's own time (owner: Saturday 20:00 Polish time).
+local function plTime(t: number): string
+	return `{Schedule.clockIn(t, Tourney.DEF.tz or { std = 0, dst = 0 })} PL`
+end
+
+-- 2026-12-15 turniej_wdr (audit P3): the announcements before the start (Logic/Tourney.reminders) and a toast and a
+-- chat line to the signed players here who still have to act.
+local function remind(c: Current, key: string)
+	local args = { time = plTime(c.startAt), to = plTime(Tourney.times(c.startAt).organize) }
+	announceAt(`tourney.announce.{key}`, args)
+	for _, list in signedHere(c.id) do
+		for _, player in list do
+			local char = character(player)
+			local signed = if char then stateOf(char).signed :: Signed? else nil
+			if signed and not signed.here then
+				if key == "confirm" or key == "confirmEnds" then
+					toast(player, "tourney.confirmNow", { to = args.to }, "warning")
+					Net.Fire(player, "SystemMessage", "tourney.confirmNow", { to = args.to })
+				elseif key == "day" or key == "hour" then
+					Net.Fire(player, "SystemMessage", `tourney.remind.{key}`, { time = args.time })
+				end
+			end
+		end
+	end
+end
+
 local function onPhase(c: Current, from: Phase?)
 	if c.phase == "signup" then
 		if not c.test then
-			local close = Tourney.times(c.startAt).close
-			announceAt("tourney.announce.open", {
-				time = `{Schedule.clockIn(close, Tourney.DEF.tz or { std = 0, dst = 0 })} PL / {Tourney.clockUtc(close)} UTC`,
-			})
+			announceAt("tourney.announce.open", { time = plTime(Tourney.times(c.startAt).close) })
 		end
 		task.spawn(modeOf, c.id, c.test)
-	elseif c.phase == "closed" then
-		if not c.test then
-			announceAt("tourney.announce.closed", {})
-		end
+	elseif c.phase == "confirm" then
+		task.spawn(modeOf, c.id, c.test) -- the confirmation's own announcement is a reminder (step)
 	elseif c.phase == "inviting" then
 		task.spawn(function()
 			local mode: Mode = modeOf(c.id, c.test)
@@ -1051,6 +1416,8 @@ local function onPhase(c: Current, from: Phase?)
 	end
 	if from == "running" and c.phase == "idle" then
 		accepted = {}
+		localGroups = {}
+		feed = { id = "", rows = {} }
 	end
 end
 
@@ -1073,7 +1440,7 @@ local function step()
 		invites = {}
 		if prev ~= nil and prev.phase ~= c.phase then
 			onPhase(c, prev.phase)
-		elseif prev == nil and (c.phase == "signup" or c.phase == "inviting") then
+		elseif prev == nil and (Tourney.signable(c.phase) or c.phase == "inviting") then
 			task.spawn(modeOf, c.id, c.test)
 			if c.phase == "inviting" then
 				task.spawn(function()
@@ -1088,11 +1455,30 @@ local function step()
 		onPhase(c, prev.phase)
 		publishAll()
 	end
-	-- 10 min before the close
-	if not c.test and c.phase == "signup" then
-		local warnAt = Tourney.times(c.startAt).close - 600
-		if lastStep < warnAt and warnAt <= now and lastStep > 0 then
-			announceAt("tourney.announce.closing", {})
+	-- the announcements before the start (a day, an hour, the confirmation, its last 15 min)
+	if not c.test and lastStep > 0 and c.startAt > 0 then
+		for _, r in Tourney.crossed(c.startAt, lastStep, now) do
+			remind(c, r.key)
+		end
+	end
+	-- the signup counts of the brackets of the signed players here (the HUD), every Config.Tourney.hudCount s
+	if not c.test and Tourney.signable(c.phase) and now - lastCountRead >= CFG.hudCount then
+		local mode: Mode? = modes[c.id]
+		if mode then
+			lastCountRead = now
+			task.spawn(function()
+				local changed = false
+				for bracket in signedHere(c.id) do
+					local n = Store.count(mode, c.id, bracket, now)
+					if n then
+						hudCounts[bracket] = { id = c.id, n = n }
+						changed = true
+					end
+				end
+				if changed then
+					publishAll()
+				end
+			end)
 		end
 	end
 	-- D6: own reads of the records after the organizer's time
@@ -1132,9 +1518,11 @@ local function step()
 			test = nil
 		end
 	elseif runnerId and not test and now > Tourney.times(c.startAt).start + CFG.maxMinutes * 60 then
-		log:error("tournament %s: the safety stop ended the local brackets", tostring(runnerId))
+		-- 2026-12-15 turniej_wdr (audit: four brackets in turn on one field may not fit): the open matches go to the
+		-- higher seed, so every bracket still has its champion and rewards
+		log:error("tournament %s: the safety stop finished the local brackets by seeding", tostring(runnerId))
 		for _, r in table.clone(runners) do
-			r.Stop()
+			r.Finish()
 		end
 	end
 	lastStep = now
@@ -1182,15 +1570,33 @@ local function admit(player: Player)
 	local tp = if type(data) == "table" and type(data.TeleportData) == "table" then data.TeleportData else {}
 	local slot = tonumber(tp.slot)
 	local key = if slot then Leaderboard.entryKey(player.UserId, slot) else nil
-	if not key or not table.find(r.keys, key) or hostEndsAt ~= nil then
+	-- 2026-12-15 turniej_wdr (audit P5): a spectator from a world server ("Watch"; TeleportData is no proof, but a
+	-- spectator gets nothing and fights nobody: the fight rule below), while there is a seat
+	local isWatcher = key ~= nil and not table.find(r.keys, key) and tp.watch == true
+	if isWatcher then
+		local seats = 0
+		for _ in watchers do
+			seats += 1
+		end
+		if seats >= CFG.watchCap or hostEndsAt ~= nil then
+			homeOf(player, "tourney.watchFull")
+			return
+		end
+		watchers[player] = true
+	end
+	if not key or (not isWatcher and not table.find(r.keys, key)) or hostEndsAt ~= nil then
 		homeOf(player, "tourney.error.notInvited") -- Transfer.home shows the reason
 		return
 	end
 	local ok, err = CharacterService.Play(player, slot :: number, { map = "arena_pit", at = lobbyCFrame() })
 	if not ok then
 		log:warn("%s could not enter the tournament: %s", player.Name, tostring(err))
+		watchers[player] = nil
 		homeOf(player, "tourney.error.notInvited")
 		return
+	end
+	if isWatcher then
+		toast(player, "tourney.watching", nil, "info")
 	end
 	local char = character(player)
 	if char then
@@ -1339,15 +1745,17 @@ local function startHost()
 				return true
 			end),
 			false,
-			false
+			false,
+			record.group
 		)
 		hostRunner = handle
 		publishAll()
 		while not handle.Done() do
 			task.wait(1)
 			if os.clock() - startedAt > CFG.maxMinutes * 60 then
-				log:error("tournament %s %s: the safety stop ended the bracket", ref.id, ref.bracket)
-				handle.Stop()
+				-- 2026-12-15 turniej_wdr: the open matches go to the higher seed (a champion and the rewards)
+				log:error("tournament %s %s: the safety stop finished the bracket by seeding", ref.id, ref.bracket)
+				handle.Finish()
 				break
 			end
 			local anyone = false
@@ -1396,16 +1804,24 @@ local function info(player: Player): (boolean, any)
 	local bracket = Tourney.bracketOf(char.level)
 	local count: number? = nil
 	local threshold: number? = nil
+	local here: number? = nil
+	local signed = stateOf(char).signed
+	if signed and signed.id == c.id then
+		bracket = signed.bracket -- the bracket of the signup (the level may have moved on)
+	end
 	if bracket and ServerMode.isWorld() and c.phase ~= "idle" then
 		local m: Mode? = mode
 		if m == nil and c.test then
 			m = "local"
 		end
 		if m then
-			count, threshold = Store.count(m, c.id, bracket, Clock.now())
+			count, threshold, here = Store.count(m, c.id, bracket, Clock.now())
+			if count then
+				hudCounts[bracket] = { id = c.id, n = count }
+			end
 		end
 	end
-	local champions = TourneyService.Hall()
+	local champions = Hall.recent(TourneyService.Hall())
 	return true,
 		{
 			mode = mode,
@@ -1416,6 +1832,7 @@ local function info(player: Player): (boolean, any)
 			count = count,
 			cap = RULES.cap,
 			overflowRating = threshold,
+			confirmed = here,
 			rating = rating1v1(player),
 			hall = champions,
 		}
@@ -1471,6 +1888,21 @@ function TourneyService.AdminInfo(): AdminInfo
 	}
 end
 
+local ADMIN_GAP = 3 * 3600
+
+-- Whether an admin test or forced tournament may start now: nothing but the week's signups of the scheduled one
+-- (or nothing at all), at least ADMIN_GAP s before its confirmation; no forced one running.
+local function quietWeek(now: number): boolean
+	local c = currentNow(now)
+	if c.test or (forced and now < Tourney.times((forced :: any).startAt).ends) then
+		return false
+	end
+	if c.phase == "idle" then
+		return true
+	end
+	return c.phase == "signup" and Tourney.times(c.startAt).close - now >= ADMIN_GAP
+end
+
 -- A local test tournament on this server: signups open for `seconds`, then the invitations and the bracket here.
 function TourneyService.AdminOpen(seconds: number): (boolean, string?)
 	if not ServerMode.isWorld() then
@@ -1480,8 +1912,9 @@ function TourneyService.AdminOpen(seconds: number): (boolean, string?)
 		return false, "admin.tourney.busy"
 	end
 	local now = Clock.now()
-	-- H: the test never touches the real tournament (its signups, messages, rechecks and announcements)
-	if (Tourney.phaseAt(now)) ~= "idle" or currentNow(now).phase ~= "idle" then
+	-- H: the test never touches the real tournament (its messages, rechecks and announcements): only in the week's
+	-- signups (2026-12-15 turniej_wdr: they run all week) at least ADMIN_GAP s before the confirmation
+	if not quietWeek(now) then
 		return false, "admin.tourney.real"
 	end
 	local id = `test_{os.time()}`
@@ -1506,9 +1939,10 @@ function TourneyService.AdminForce(minutes: number): (boolean, string?)
 	local now = Clock.now()
 	local startAt = Tourney.forceStart(now, minutes)
 	local ends = Tourney.times(startAt).ends
-	-- the next scheduled tournament must open after the forced one ends; nothing may run now
+	-- the forced one ends before the scheduled confirmation (2026-12-15 turniej_wdr: the week's signups go on; a
+	-- character signed for Saturday that signs up for the forced one signs up for Saturday again after it)
 	local nextStart = Tourney.startAt(now)
-	if currentNow(now).phase ~= "idle" or (nextStart > 0 and Tourney.times(nextStart).open < ends) then
+	if not quietWeek(now) or (nextStart > 0 and Tourney.times(nextStart).close < ends) then
 		return false, "admin.tourney.real"
 	end
 	local id = Tourney.forcedId(startAt)
@@ -1683,6 +2117,40 @@ function TourneyService.Start()
 		end
 		return r ~= nil, if r then nil else "tourney.error.notSigned"
 	end)
+	-- 2026-12-15 turniej_wdr: "I'm here", "Watch" and the whole Hall of Fame (audit P4, P5, P6)
+	Net.Handle("TourneyHere", function(player: Player): (boolean, string?)
+		if busy[player] then
+			return false, "error.busy"
+		end
+		busy[player] = true
+		local ok, result, err = pcall(confirm, player)
+		busy[player] = nil
+		if not ok then
+			log:error("tournament confirmation failed for %s: %s", player.Name, tostring(result))
+			return false, "tourney.error.service"
+		end
+		return result, err
+	end)
+	Net.Handle("TourneyWatch", function(player: Player, bracket: string): (boolean, string?)
+		if busy[player] then
+			return false, "error.busy"
+		end
+		busy[player] = true
+		local ok, result, err = pcall(watch, player, bracket)
+		busy[player] = nil
+		if not ok then
+			log:error("tournament watch failed for %s: %s", player.Name, tostring(result))
+			return false, "error.internal"
+		end
+		return result, err
+	end)
+	Net.Handle("TourneyHall", function(_player: Player): (boolean, any)
+		local ok, champions = pcall(TourneyService.Hall)
+		if not ok then
+			return false, "error.internal"
+		end
+		return true, champions
+	end)
 	Net.Handle("TourneyInfo", function(player: Player): (boolean, any)
 		local ok, result, data = pcall(info, player)
 		if not ok then
@@ -1708,12 +2176,22 @@ function TourneyService.Start()
 		end
 		-- D7: signed on another server; the record of its bracket may be known here already
 		local c = cur()
-		local signed = stateOf(char).signed
+		local signed = stateOf(char).signed :: Signed?
 		if signed and signed.id == c.id and c.phase == "inviting" then
 			local record = records[`{c.id}_{signed.bracket}`]
 			if record then
 				task.spawn(applyRecord, c.id, signed.bracket, record)
 			end
+		end
+		-- 2026-12-15 turniej_wdr: a signed player who comes in during the confirmation hears it
+		if signed and signed.id == c.id and c.phase == "confirm" and not signed.here and ServerMode.isWorld() then
+			task.delay(8, function()
+				local now = currentNow(Clock.now())
+				local again = if character(player) == char then stateOf(char).signed :: Signed? else nil
+				if again and not again.here and now.phase == "confirm" then
+					toast(player, "tourney.confirmNow", { to = plTime(Tourney.times(now.startAt).organize) }, "warning")
+				end
+			end)
 		end
 		publish(player)
 	end)
@@ -1733,6 +2211,7 @@ function TourneyService.Start()
 		lastCall[player] = nil
 		lastSent[player] = nil
 		joinData[player] = nil
+		watchers[player] = nil
 	end)
 
 	if ServerMode.get() == "tournament" then

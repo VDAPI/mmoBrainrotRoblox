@@ -38,6 +38,7 @@ local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Spawns = require(Shared.Data.Spawns)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Types = require(Shared.Types)
 
 local log = Log.new("MonsterService")
@@ -88,6 +89,11 @@ type SpawnerRuntime = {
 	size: { x: number, z: number }?,
 	-- the level range of the members it rolled (AreaSpawns.levelRange); nil = the generated data.level
 	level: { min: number, max: number }?,
+	-- elites audit 2026-12-15 (P4, Combat.packLeader): this group of its area comes with an Elite leading it; the
+	-- leader's kind while it lives, and the clock time before which a fallen leader does not come back
+	leader: boolean?,
+	leaderKind: string?,
+	leaderAt: number?,
 }
 
 local SLEEP_DESPAWN = 90
@@ -242,6 +248,10 @@ local context: Monster.Context = {
 			or StatusEffectService.PlayerHas(player, "respawnShield")
 		then
 			return false
+		end
+		-- start-R02: a raid goblin goes only for its owner, in the city too (server/TutorialRaid)
+		if _monster.model:GetAttribute(TutorialRaid.ATTRIBUTE) ~= nil then
+			return TutorialRaid.owns(player, _monster)
 		end
 		return ZoneService.GetPvpZone(player) ~= "green"
 	end,
@@ -531,6 +541,11 @@ function MonsterService.OnDied(monster: Monster.Monster)
 		if #spawner.alive == 0 and monster.variant == "elite2" then
 			startTimers(monster, spawner, delay)
 		end
+		-- P4: the pack leader keeps its own, longer respawn (Combat.packLeader.respawn)
+		if spawner.leaderKind and monster.variant == "elite" and spawner.variant == "normal" then
+			local window = Combat.packLeader.respawn
+			spawner.leaderAt = os.clock() + window.min + random:NextNumber() * (window.max - window.min)
+		end
 	end
 	fadeAndDestroy(monster)
 end
@@ -667,13 +682,24 @@ end
 local function refillGroup(spawner: SpawnerRuntime)
 	spawner.respawnAt = nil
 	local missing = table.clone(spawner.kinds)
+	local leaderAlive = false
 	for _, member in spawner.alive do
+		if spawner.leaderKind and member.variant == "elite" and spawner.variant == "normal" then
+			leaderAlive = true -- the pack leader is not one of spawner.kinds
+			continue
+		end
 		local index = table.find(missing, member.def.id)
 		if index then
 			table.remove(missing, index)
 		end
 	end
 	local attributes = { GroupId = spawner.data.id, GroupSize = #spawner.kinds, AreaId = spawner.data.areaId }
+	-- P4: a fallen pack leader rejoins its living pack once its own respawn ran out
+	local leaderKind = spawner.leaderKind
+	if leaderKind and not leaderAlive and os.clock() >= (spawner.leaderAt or 0) then
+		spawner.leaderAt = nil
+		spawnMember(spawner, leaderKind, "elite", attributes)
+	end
 	for _, kind in missing do
 		spawnMember(spawner, kind, spawner.variant, attributes)
 	end
@@ -762,12 +788,34 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 			end
 		end
 	end
+	-- Elites audit 2026-12-15 (P4): the pack leader's group brings its leader (one Elite of its first kind with Elites,
+	-- once its own respawn ran out) and at least Combat.packLeader.followers members after it
+	spawner.leaderKind = nil
+	if spawner.leader and variant == "normal" then
+		for _, kind in kinds do
+			local def = Monsters.get(kind)
+			if def and def.elites ~= false then
+				spawner.leaderKind = kind
+				break
+			end
+		end
+		if spawner.leaderKind then
+			while #kinds < Combat.packLeader.followers do
+				table.insert(kinds, kinds[1])
+			end
+		end
+	end
 	-- S27: AreaId = the named area (or cave) of the group, for "kill / collect in an area" side quests.
 	spawner.kinds = kinds
 	spawner.variant = variant
 	local attributes = { GroupId = data.id, GroupSize = #kinds, AreaId = data.areaId }
 	if data.variant == "elite2" then
 		clearTimers(data.id)
+	end
+	local leaderKind = spawner.leaderKind
+	if leaderKind and os.clock() >= (spawner.leaderAt or 0) then
+		spawner.leaderAt = nil
+		spawnMember(spawner, leaderKind, "elite", attributes)
 	end
 	for _, kind in kinds do
 		local monster = spawnMember(spawner, kind, variant, attributes)
@@ -858,6 +906,8 @@ local function updateSpawners()
 			end
 		elseif not spawner.spawned or (#spawner.alive == 0 and spawner.respawnAt == nil) then
 			spawnGroup(spawner, false)
+		elseif spawner.leaderAt and spawner.leaderAt <= now and #spawner.alive > 0 and groupIdle(spawner) then
+			refillGroup(spawner) -- P4: the pack leader's own respawn ran out while its pack lives
 		end
 	end
 end
@@ -994,6 +1044,7 @@ function MonsterService.Init(registry)
 			end
 		end
 		local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
+		local led: { [string]: boolean } = {} -- P4: the areas whose pack leader group is chosen
 		for _, data in list do
 			if not Monsters.get(data.monster) then
 				log:warn("spawner %s uses unknown monster %s", data.id, data.monster)
@@ -1006,7 +1057,13 @@ function MonsterService.Init(registry)
 				else nil
 			local cave = Areas.caves.byId[mapId]
 			local roams = data.lair == nil and data.variant == "normal" and (area ~= nil or cave ~= nil)
+			-- P4: the first group of every hunting ground from Combat.packLeader.fromLevel on leads with an Elite
+			local leads = area ~= nil and not led[area.id] and area.lv[1] >= Combat.packLeader.fromLevel
+			if leads and area then
+				led[area.id] = true
+			end
 			table.insert(spawners, {
+				leader = if leads then true else nil,
 				offset = offset,
 				kinds = data.members or { data.monster },
 				variant = data.variant :: any,
@@ -1056,6 +1113,7 @@ function MonsterService.Init(registry)
 				local copy = table.clone(source)
 				copy.data = data
 				copy.alive = {}
+				copy.leader = nil -- P4: one pack leader per area (the extra groups follow none)
 				copy.kinds = data.members or { data.monster }
 				table.insert(spawners, copy)
 			end

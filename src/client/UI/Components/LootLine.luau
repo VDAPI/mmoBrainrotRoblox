@@ -27,7 +27,8 @@ local SECONDS = 3.5
 local ICON = 22
 
 local function entryName(entry: LootBags.LineItem): string
-	local name = ItemText.name(entry.id, entry.up, entry.el)
+	-- the rarity's diamonds before the name (ItemText.marked, audyt-plecak2 P1)
+	local name = ItemText.marked(ItemText.name(entry.id, entry.up, entry.el), entry.rarity)
 	return if entry.n > 1 then `{name} ×{entry.n}` else name
 end
 

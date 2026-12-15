@@ -2103,8 +2103,9 @@ T.describe("S78 Hunter base, B options and nodes", function()
 			"quickReload:50",
 		})
 		T.expect(passives).toBe(5)
-		T.expect(onPath).toEqual({ drive = "scout:60" })
-		T.expect(actives).toBe(22)
+		-- Hunter A (P0): the direction skills Hunter's Snare and Dive, opened by no node yet
+		T.expect(onPath).toEqual({ drive = "scout:60", huntersSnare = "hunterA:16", falconDive = "hunterA:10" })
+		T.expect(actives).toBe(24) -- Hunter A (P0): + Hunter's Snare and Dive
 	end)
 
 	local function hunter(_main: string, nodes: { [string]: number }, bp: { [string]: string }): any

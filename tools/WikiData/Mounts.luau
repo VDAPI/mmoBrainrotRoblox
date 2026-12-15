@@ -1,7 +1,7 @@
 --!strict
--- mounts.json (S97, DESIGN-15 §2 / §6): the riding numbers (Config.Mount), every published mount (start level, where
--- it comes from, the chance and kills of a boss mount, the swatch of its look), the levels 1..maxLevel (speed,
--- mounting, the upgrade cost from Data/Mounts.UPGRADE) and the mount skins (Data/Cosmetics kind "mountskin": shop,
+-- mounts.json (S97, DESIGN-15 §2 / §6): the riding numbers (Config.Mount), every published mount (2026-12-15: its tier
+-- and speed range, where it comes from, the chance, kills and sure kill of a boss mount, the swatch of its look), the
+-- levels 1..maxLevel of every tier (speed, mounting, Condition, the shoeing from Data/Mounts.UPGRADE) and the mount skins (Data/Cosmetics kind "mountskin": shop,
 -- boss or quest, never a price). Reads Data/Mounts, Config, Logic/Mounts, Data/Cosmetics, Data/Bosses and the quest
 -- titles; NEVER Data/Products: a premium mount (source "premium") is left out always, like every `wiki == false` one.
 
@@ -25,26 +25,38 @@ S.file(
 			maxLevel = "int",
 			baseMul = "number",
 			maxMul = "number",
+			tierStep = "number",
 			mountTime = "number",
 			mountTimeFast = "number",
 			fastFromLevel = "int",
+			gearOnMount = "number",
+			ridePerStuds = "int",
+			rideDaily = "int",
+			oatsCond = "int",
+			oatsPerDay = "int",
+			oatsGoldPerLevel = "int",
 		}),
 		mounts = arr(rec("Mount", {
 			id = "string",
 			name = "name",
 			["desc?"] = "name",
-			startLevel = "int",
+			tier = "int",
+			minMul = "number",
+			maxMul = "number",
 			source = "string",
 			["boss?"] = "ref:bosses",
 			["chance?"] = "number",
 			["kills?"] = "int",
+			["pity?"] = "int",
 			color = "color",
 			["color2?"] = "color",
 		})),
 		levels = arr(rec("MountLevel", {
+			tier = "int",
 			level = "int",
 			speedMul = "number",
 			mountTime = "number",
+			["cond?"] = "int",
 			["charLevel?"] = "int",
 			["gold?"] = "int",
 			["materials?"] = arr(rec("MountMaterial", { id = "ref:items", n = "int" })),
@@ -89,33 +101,41 @@ function Mounts.build(ctx: any): any
 			id = def.id,
 			name = Names.of(def.nameKey),
 			desc = Names.opt(`mount.{def.id}.desc`),
-			startLevel = def.startLevel,
+			tier = def.tier,
+			minMul = round(MountLogic.speedMul(def.id, 1), 4),
+			maxMul = round(MountLogic.maxMulOf(def.id), 4),
 			source = def.source,
 			boss = if def.source == "boss" and def.boss and not ctx.hidden[def.boss] then def.boss else nil,
 			chance = chance,
 			kills = if chance then math.floor(MountLogic.expectedKills(chance) + 0.5) else nil,
+			pity = if chance then MountLogic.pityKills(chance) else nil,
 			color = def.look.colors.base,
 			color2 = def.look.colors.accent,
 		})
 	end
 	local levels = {}
-	for level = 1, M.maxLevel do
-		local step = MountLogic.upgradeCost(level)
-		local materials = nil
-		if step then
-			materials = {}
-			for _, m in step.materials do
-				table.insert(materials, { id = m.id, n = m.n })
+	for tier = 1, #MountData.UPGRADE do
+		local steps = MountData.UPGRADE[tier]
+		for level = 1, M.maxLevel do
+			local step = if level >= 2 then steps[level] else nil
+			local materials = nil
+			if step then
+				materials = {}
+				for _, m in step.materials do
+					table.insert(materials, { id = m.id, n = m.n })
+				end
 			end
+			table.insert(levels, {
+				tier = tier,
+				level = level,
+				speedMul = round(MountLogic.tierMul(tier, level), 4),
+				mountTime = MountLogic.mountTime(level),
+				cond = MountData.CONDITION.toLevel[level],
+				charLevel = if step then step.level else nil,
+				gold = if step then step.gold else nil,
+				materials = materials,
+			})
 		end
-		table.insert(levels, {
-			level = level,
-			speedMul = round(MountLogic.speedMul(level), 4),
-			mountTime = MountLogic.mountTime(level),
-			charLevel = if step then step.level else nil,
-			gold = if step then step.gold else nil,
-			materials = materials,
-		})
 	end
 	local skins = {}
 	for _, c in Cosmetics.list do
@@ -143,10 +163,17 @@ function Mounts.build(ctx: any): any
 			minLevel = M.minLevel,
 			maxLevel = M.maxLevel,
 			baseMul = M.baseMul,
-			maxMul = M.maxMul,
+			maxMul = round(MountLogic.tierMul(#MountData.UPGRADE, M.maxLevel), 4),
+			tierStep = M.tierStep,
 			mountTime = M.mountTime,
 			mountTimeFast = M.mountTimeFast,
 			fastFromLevel = M.fastFromLevel,
+			gearOnMount = M.gearOnMount,
+			ridePerStuds = MountData.CONDITION.ridePerStuds,
+			rideDaily = MountData.CONDITION.rideDaily,
+			oatsCond = MountData.OATS.cond,
+			oatsPerDay = MountData.OATS.perDay,
+			oatsGoldPerLevel = MountData.OATS.goldPerLevel,
 		},
 		mounts = mounts,
 		levels = levels,

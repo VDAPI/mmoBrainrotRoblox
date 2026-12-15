@@ -132,9 +132,17 @@ local function bossNear(player: Player): boolean
 	return false
 end
 
+-- Elites audit 2026-12-15 (P6): the hunter's setting "Auto Hunt fights an attacking Elite" (default off: it stops).
+local function fightsElites(player: Player): boolean
+	local data: Types.AccountData? = DataService.GetData(player)
+	local settings = data and data.settings
+	return type(settings) == "table" and settings.autoGrindElite == true
+end
+
 -- The ground's monsters around the player as Logic/AutoGrind candidates.
 local function candidates(player: Player, position: Vector3): { AutoGrind.Candidate }
 	local out: { AutoGrind.Candidate } = {}
+	local fightElite = fightsElites(player)
 	for _, monster in MonsterService.Near(position, Config.AutoGrind.seekRadius + 30) do
 		local fightsOther = false
 		for other in monster.threat do
@@ -145,6 +153,7 @@ local function candidates(player: Player, position: Vector3): { AutoGrind.Candid
 		end
 		table.insert(out, {
 			ref = monster,
+			fightElite = fightElite,
 			variant = monster.variant,
 			boss = monster.isBoss == true,
 			summoned = monster.summoned == true,
@@ -232,6 +241,7 @@ local function step(player: Player)
 	local missing = ResourceService.Missing(player, "hp")
 	local max = hp + missing
 	local capacity = InventoryService.CapacityOf(character, player)
+	local list = candidates(player, position)
 	local stop: AutoGrind.StopReason?, blockReason: string? = AutoGrind.stopReason({
 		blocked = UseGuards.first(player, UseBlocks.LISTS.autoGrind),
 		dead = ResourceService.IsDead(player),
@@ -239,6 +249,7 @@ local function step(player: Player)
 		todayLeft = AutoGrind.todayLeft(state, now),
 		outside = outside,
 		bossNear = false, -- the "bossNear" block of the list above
+		eliteAttacks = AutoGrind.eliteAttacks(list, fightsElites(player)),
 		hpPct = if max > 0 then hp / max * 100 else 100,
 		autoPotionHp = AutoPotionService.DrinksHp(player),
 		hasHpPotion = PotionService.HasPotion(player, "hp"),
@@ -256,7 +267,6 @@ local function step(player: Player)
 
 	-- the target (owner 2026-12-11): the current one is fought until it dies (Logic/AutoGrind.chooseTarget), then the
 	-- next one; a target whose HP has not gone down for giveUpSeconds is unreachable and left alone a while
-	local list = candidates(player, position)
 	for ref, untilClock in run.skip do
 		if clock >= untilClock then
 			run.skip[ref] = nil

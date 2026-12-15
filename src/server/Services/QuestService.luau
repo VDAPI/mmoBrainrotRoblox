@@ -31,6 +31,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local Clock = require(Shared.Util.Clock)
 local Cutscenes = require(Shared.Logic.Cutscenes)
+local DayStreak = require(Shared.Logic.DayStreak)
 local Dailies = require(Shared.Logic.Dailies)
 local Dialogue = require(Shared.Logic.Dialogue)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -39,6 +40,7 @@ local Net = require(Shared.Net)
 local Npcs = require(Shared.Data.Npcs)
 local NpcVisibility = require(Shared.Logic.NpcVisibility)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local QuestFocus = require(Shared.Logic.QuestFocus)
 local QuestLogic = require(Shared.Logic.QuestLogic)
 local QuestTalk = require(Shared.Logic.QuestTalk)
 local Quests = require(Shared.Data.Quests)
@@ -64,6 +66,7 @@ local QuestService = {
 		"SideQuestService",
 		"ContractService", -- S99: hunting contracts (ContractService.Handle)
 		"CosmeticService", -- S97: Reward.cosmetic (the Dragonslayer's mount skin of the quest vaelgrath)
+		"StatService", -- owner 2026-12-15: questDrop (a travel pet) raises the chance of a quest item
 	},
 	-- S155: (player, questId) after a story quest was accepted; TutorialService (the "quest" step)
 	MainAccepted = Signal.new(),
@@ -73,6 +76,7 @@ local PlayerStateService: any
 local CharacterService: any
 local InventoryService: any
 local LevelService: any
+local StatService: any
 local CombatService: any
 local NpcService: any
 local ZoneService: any
@@ -187,7 +191,17 @@ local function give(player: Player, reward: Quests.Reward)
 	if reward.cosmetic then
 		CosmeticService.Grant(player, reward.cosmetic)
 	end
-	Net.Fire(player, "CombatFx", { { k = "reward", exp = reward.exp, gold = reward.gold } })
+	-- owner 2026-12-15 (audit R01 powtarzalne): the notices and their chests pay a few Hunter's Marks (the hunting
+	-- contracts pay theirs in ContractService.turnIn)
+	local marks = reward.marks or 0
+	if marks > 0 then
+		ContractService.GrantMarks(player, marks)
+	end
+	Net.Fire(
+		player,
+		"CombatFx",
+		{ { k = "reward", exp = reward.exp, gold = reward.gold, marks = if marks > 0 then marks else nil } }
+	)
 end
 
 -- S102: queues the cutscenes a story event triggers (Logic/Cutscenes.triggered) that this character never had: once
@@ -559,11 +573,18 @@ giveDailyBonus = function(player: Player)
 	PlayerStateService.Set(player, { "character", "quests", "daily", "bonus" }, true)
 	local state = dailiesState(player)
 	local shardsDue = Dailies.dayShardsDue(state, today, char.level)
-	local new, streak = Dailies.fullDay(state, today)
 	if shardsDue then
+		local new = table.clone(state)
 		new.shardDay = today
+		PlayerStateService.Set(player, { "account", "dailies" }, new)
 	end
-	PlayerStateService.Set(player, { "account", "dailies" }, new)
+	-- owner 2026-12-15: one series for the account (Logic/DayStreak): the chest pays the shared series with today
+	-- counted (the login counts the day too; touching again the same day changes nothing)
+	local series = Dailies.series(PlayerStateService.Get(player, { "account" }), today)
+	local touched = DayStreak.touch(series, today)
+	PlayerStateService.Set(player, { "account", "dayStreak" }, touched)
+	local streak = touched.count
+	QuestEvents.fire(player, "streak", { best = touched.best }) -- the series' milestones (Data/Achievements)
 	local reward = Quests.Daily.bonus(char.level, streak)
 	give(player, reward)
 	local shards = if shardsDue then reward.shards or 0 else 0
@@ -622,7 +643,7 @@ local function claim(player: Player, index: number): (boolean, string?)
 	if entry.progress < entry.objective.n then
 		return false, "quest.error.notDone"
 	end
-	local reward = Quests.Daily.reward(char.level)
+	local reward = Quests.Daily.reward(char.level, entry.template) -- owner 2026-12-15: by the notice's difficulty
 	-- S159: the last contract of the set also pays the bonus, so both need the space
 	local last = lastOfSet(char.quests.daily, index)
 	local bonusItems = if last then Quests.Daily.bonus(char.level, 1).items else nil
@@ -883,12 +904,47 @@ function QuestService.CompleteWeekly(player: Player): boolean
 	return true
 end
 
+-- Q-fundament (Logic/QuestFocus): the led quest and the followed ones of character.quests.focus. A choice that leaves
+-- the default writes nil (old saves stay as they were).
+local function saveFocus(player: Player, saved: QuestFocus.Saved)
+	PlayerStateService.Set(player, { "character", "quests", "focus" }, QuestFocus.write(saved))
+end
+
+-- (key) -> (ok, errKey?): lead the world guide to one active quest ("main" = the story).
+local function lead(player: Player, key: string): (boolean, string?)
+	local chr = character(player)
+	if not chr then
+		return false, "error.internal"
+	end
+	local ok, err, saved = QuestFocus.setLead(QuestFocus.read(chr.quests.focus), key, chr.quests)
+	if not ok then
+		return false, err
+	end
+	saveFocus(player, saved)
+	return true, nil
+end
+
+-- (key, on) -> (ok, errKey?): follow or stop following a quest in the tracker (the story plus Config.Quest.followMax).
+local function follow(player: Player, key: string, on: boolean): (boolean, string?)
+	local chr = character(player)
+	if not chr then
+		return false, "error.internal"
+	end
+	local ok, err, saved = QuestFocus.setFollow(QuestFocus.read(chr.quests.focus), key, on, chr.quests)
+	if not ok then
+		return false, err
+	end
+	saveFocus(player, saved)
+	return true, nil
+end
+
 function QuestService.Init(registry)
 	SeasonService = registry.Get("SeasonService")
 	PlayerStateService = registry.Get("PlayerStateService")
 	CharacterService = registry.Get("CharacterService")
 	InventoryService = registry.Get("InventoryService")
 	LevelService = registry.Get("LevelService")
+	StatService = registry.Get("StatService")
 	CombatService = registry.Get("CombatService")
 	NpcService = registry.Get("NpcService")
 	ZoneService = registry.Get("ZoneService")
@@ -908,18 +964,29 @@ function QuestService.Start()
 	Net.Handle("BossContractClaim", claimBossContract)
 	Net.Handle("QuestSay", say)
 	Net.Handle("CutsceneDone", cutsceneDone)
+	Net.Handle("QuestLead", lead)
+	Net.Handle("QuestFollow", follow)
 
 	QuestEvents.Fired:Connect(function(player: Player, kind: string, data: { [string]: any })
 		handle(player, kind, data)
 	end)
 	CombatService.MonsterKilled:Connect(function(info: any, credit: { Player })
-		for _, player in credit do
+		-- Q-typy-zadan: everyone who helped (info.questCredit), not only the top damage dealer's party;
+		-- audyt-spolecznosc 2026-12-15: members killed in the fight keep the quest credit too (info.fallen)
+		local all: { Player } = table.clone(info.questCredit or credit)
+		for _, player in (info.fallen or {}) :: { Player } do
+			if not table.find(all, player) then
+				table.insert(all, player)
+			end
+		end
+		for _, player in all do
 			handle(player, "kill", {
 				monsterId = info.monsterId,
 				variant = info.variant,
 				level = info.level,
 				mapId = info.mapId,
 				areaId = info.areaId,
+				collectMul = 1 + StatService.GetValue(player, "questDrop") / 100, -- QuestLogic.amount
 			})
 		end
 	end)

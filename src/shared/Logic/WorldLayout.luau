@@ -39,6 +39,7 @@ WorldLayout.ROW = 48
 WorldLayout.ROW_TALL = 64
 -- A scrolling tab strip (Components/Tabs `Scroll`, the bar's room under the row) and a plain one.
 local STRIP = WindowFrame.tabStrip(true).height
+local TOUCH_ROW = 44 -- Theme.Size.MinTouch: a row holding touch buttons (the arena's mode switch on a phone)
 local TABS = WindowFrame.tabStrip(false).height
 
 -- The device of a screen: a touch screen is a phone while compact (UI/PhoneLayout.Compact).
@@ -78,6 +79,7 @@ end
 -- keeps the screen's width), the column heads, the rows (the podium of the first three is a Section in the list:
 -- rankPodium, folded on a phone) and the footer (PC: the week's countdown, my place, the update time; a phone keeps
 -- only my place, the countdown goes into the title row, the update time behind the title's (i)).
+-- 2026-12-15 arena_ranking_wdr: `modes` = the board has a mode switch (the arena tab).
 -- Review 2026-11-10: the weekly board's rewards line (`rewards`, its height at the top of the rows: Small 17 and its
 -- padding 6, one line) shows on PC and a tablet only; a phone keeps its rows, the rewards are behind the title's (i).
 export type Rankings = {
@@ -95,19 +97,25 @@ export type Rankings = {
 }
 
 WorldLayout.REWARDS_LINE = 23
+-- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch: two buttons ("1 na 1", "3 na 3") and the gap between.
+WorldLayout.MODE_SWITCH = table.freeze({ button = 72, gap = 4, width = 148 })
 
 function WorldLayout.rankings(
 	content: Size,
 	device: Device,
 	filter: boolean,
 	info: boolean,
-	rewards: boolean?
+	rewards: boolean?,
+	modes: boolean?
 ): Rankings
 	local touch = device ~= "pc"
 	local phone = device == "phone"
 	local strip = if touch then STRIP else 0
 	local board = content.h - (if touch then strip + 8 else 0)
-	local title = if phone then 30 else 34
+	-- 2026-12-15 arena_ranking_wdr (audit P3): a board with modes (the arena: "1 na 1 | 3 na 3") has its mode switch
+	-- in the filter row on PC and a tablet (left of the brackets); a phone has no filter row (its bracket is the title
+	-- bar's button), so the switch stands at the right of its title row, which grows to a touch button's height
+	local title = if phone then (if modes then TOUCH_ROW else 30) else 34
 	local filterH = if filter and not phone then STRIP else 0
 	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0)
 	local head = if phone then 26 else 30
@@ -249,37 +257,45 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 end
 
 -- Quest board -------------------------------------------------------------------------------------------------------
--- The hunting contracts' block as a Section (boardHunt, folded on a phone; its rule and the "next contract from level
--- N" line behind the (i)), the daily / weekly tabs with the set's line (beside the tabs on a phone), the cards (a
--- phone's card 92: the title, the objective and smaller reward slots).
--- The tabs are a plain WindowFrame.tabStrip (2 px under it: the selected tab's frame).
+-- Owner 2026-12-15 (audit R01 powtarzalne, UI/Screens/QuestBoard): the tabs (Today / Week / Hunts), one status panel
+-- (the set, the series, the time; two rows on a phone), then one scrolling body: the cards' grid (2 columns on PC and
+-- a tablet, 1 on a phone) with the side column (the chest, today's route) beside it, or under the cards on a phone, and
+-- the footer line (PC and tablet; a phone shows the marks on the Hunts tab only).
 export type QuestBoard = {
-	hunt: number,
-	card: number,
-	tabsWidth: number,
-	setTop: number,
-	setLine: number,
-	list: List,
+	status: number, -- the status panel's height (under the tabs, 4 px gap)
+	top: number, -- where the body starts
+	footer: number, -- the footer's height (0 = none)
+	columns: number,
+	card: number, -- a card's height
+	side: number, -- the side column's width beside the cards (0 = under them)
+	list: List, -- the body (rows of cards)
 }
 
-WorldLayout.HUNT_CARD = 94 -- the block's card: the counts and the two buttons
-WorldLayout.BOARD_CARD = table.freeze({ height = 110, compact = 92, slot = 38, compactSlot = 32 })
+WorldLayout.BOARD = table.freeze({
+	status = 64,
+	statusPhone = 84,
+	footer = 30,
+	side = 300,
+	card = 156,
+	cardPhone = 128,
+	gap = 12,
+})
 
-function WorldLayout.questBoard(content: Size, device: Device, hunt: boolean, huntOpen: boolean): QuestBoard
+function WorldLayout.questBoard(content: Size, device: Device): QuestBoard
+	local B = WorldLayout.BOARD
 	local phone = device == "phone"
-	local block = if hunt then WorldLayout.section(device, huntOpen, WorldLayout.HUNT_CARD) + 8 else 0
-	local strip = TABS + 2
-	local setTop = if phone then 0 else strip
-	local tabsRow = if phone then strip else strip + 44 + 4
-	local top = block + tabsRow
-	local card = if phone then WorldLayout.BOARD_CARD.compact else WorldLayout.BOARD_CARD.height
+	local status = if phone then B.statusPhone else B.status
+	local top = TABS + 4 + status + B.gap
+	local footer = if phone then 0 else B.footer
+	local card = if phone then B.cardPhone else B.card
 	return {
-		hunt = block,
+		status = status,
+		top = top,
+		footer = footer,
+		columns = if phone then 1 else 2,
 		card = card,
-		tabsWidth = if phone then 240 else 0,
-		setTop = setTop,
-		setLine = 44,
-		list = { top = top, height = content.h - top, row = card, gap = 8 },
+		side = if phone then 0 else B.side,
+		list = { top = top, height = content.h - top - (if footer > 0 then footer + 6 else 0), row = card, gap = B.gap },
 	}
 end
 
@@ -494,18 +510,34 @@ end
 -- pinned under a rule keeps the name field, "Wróć" and "Utwórz" in one centred row on the screen, with the field's
 -- name and its status (checking, available, the error) on a line over the row (review 2026-11-11: the name and
 -- "Utwórz" waited at the end of one long list, 4-5 swipes down on a phone, 300 px under the fold on PC).
+-- start-R02 kreator (audit P1/P3): the creator on one screen, nothing of the page scrolls. PC and tablet: the classes
+-- on the left, the large preview in the middle (its "how it plays" strip under it), the look panel on the right, the
+-- footer row (name, roll, back, "Create and play") under all three. Phone (landscape): the creator takes the header's
+-- room too (its language switch hides), the preview pinned on the left at full height, on the right the class icons (with "Back") over the look
+-- panel and the footer row under the panel. Rects are from the creator's own frame (`left`, `top` in the layer).
 export type Creator = {
-	footer: number, -- the pinned footer's height, at the body's bottom
-	scroll: number, -- the scroll's height over it
-	width: number, -- the centred row's width
+	phone: boolean,
+	left: number, -- the creator's frame in the layer
+	top: number,
+	width: number,
+	height: number,
+	classes: Rect, -- PC: the column of class cards; phone: the row of class icons
+	preview: Rect, -- the 3D scene (PC: without its strip)
+	info: number, -- PC: the "how it plays" strip under the preview (0 on a phone: it lives behind the (i))
+	panel: Rect, -- the look picker (scrolls inside)
+	footer: Rect, -- the status line and the row
 	statusTop: number, -- the status line, from the footer's top
 	status: number,
 	rowTop: number, -- the row, from the footer's top
 	row: number,
-	input: number, -- the row's widths: the name field, "Wróć", "Utwórz", `gap` apart
+	input: number, -- the row's widths: the name field, the roll button, "Wróć" (0 on a phone), "Utwórz i graj"
+	dice: number,
 	back: number,
 	submit: number,
 	gap: number,
+	classBack: number, -- phone: "Wróć" at the right end of the class icons' row (0 on PC)
+	headingTop: number, -- PC: the heading row in the layer ("Nowy bohater", the language switch); 0 high on a phone
+	heading: number,
 }
 
 export type CharacterSelect = {
@@ -529,10 +561,31 @@ export type CharacterSelect = {
 
 -- `room`: the top padding of the card's info part, so the emblem's ring is not cut by its clipping (owner 2026-12-09).
 WorldLayout.CHAR_CARD = table.freeze({ width = 300, maxHeight = 440, delete = 100, gap = 8, room = 4 })
--- The creator's footer row: at most `width` wide, `margin` from the layer's sides; its rows are Theme.Size.MinTouch
+-- The creator (start-R02 kreator): the footer row's buttons, the columns and the gaps; its rows are Theme.Size.MinTouch
 -- (44) high on a phone and Theme.Size.ButtonHeight (52, the name field's InputHeight too) elsewhere.
-WorldLayout.CREATOR =
-	table.freeze({ width = 720, back = 140, submit = 180, gap = 10, margin = 12, row = 52, rowPhone = 44 })
+WorldLayout.CREATOR = table.freeze({
+	maxWidth = 1500,
+	heading = 44, -- PC: the heading row over the creator
+	margin = 12,
+	marginPhone = 8,
+	gap = 10,
+	gapPhone = 6,
+	row = 52,
+	rowPhone = 44,
+	classes = 250, -- PC: the class cards' column
+	panel = 430, -- PC: the look panel
+	panelMin = 340,
+	previewMin = 380, -- PC: the preview's least width (the panel gives way first, down to panelMin)
+	info = 118, -- PC: the strip under the preview (a line, three bars)
+	dice = 52,
+	back = 120,
+	submit = 210,
+	submitPhone = 190,
+	classIcon = 44, -- phone: a class icon
+	classBack = 96, -- phone: "Wróć" in the icons' row
+	previewPhone = 0.62, -- phone: the preview's width from its height
+	previewPhoneMax = 0.4, -- of the creator's width
+})
 
 function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: number): CharacterSelect
 	local C = WorldLayout.CHAR_CARD
@@ -553,12 +606,85 @@ function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: numb
 	local left = (layer.w - width) / 2 + padding
 	local right = left + width - 2 * padding
 	local K = WorldLayout.CREATOR
-	local edge = if compact then 4 else 8
-	local status = if compact then 18 else 20
-	local rowTop = edge + status + (if compact then 2 else 4)
-	local row = if compact then K.rowPhone else K.row
-	local creatorFooter = rowTop + row + edge
-	local rowWidth = math.max(0, math.min(layer.w - 2 * K.margin, K.width))
+	local creator: Creator
+	if compact then
+		-- the phone: the creator takes the header's room (the screen's title and subtitle hide while it is open)
+		local margin, gap, row = K.marginPhone, K.gapPhone, K.rowPhone
+		local top = topBar + 4
+		local cw = math.max(0, layer.w - 2 * margin)
+		local height = math.max(0, layer.h - 4 - top)
+		local status = 18
+		local footerH = status + 2 + row + 4
+		local previewW = math.floor(math.min(height * K.previewPhone, cw * K.previewPhoneMax))
+		local rightLeft = previewW + gap
+		local rightW = math.max(0, cw - rightLeft)
+		creator = {
+			phone = true,
+			left = margin,
+			top = top,
+			width = cw,
+			height = height,
+			classes = { left = rightLeft, top = 0, right = cw, bottom = K.classIcon },
+			preview = { left = 0, top = 0, right = previewW, bottom = height },
+			info = 0,
+			panel = {
+				left = rightLeft,
+				top = K.classIcon + gap,
+				right = cw,
+				bottom = math.max(K.classIcon + gap, height - footerH - gap),
+			},
+			footer = { left = rightLeft, top = height - footerH, right = cw, bottom = height },
+			statusTop = 0,
+			status = status,
+			rowTop = status + 2,
+			row = row,
+			input = math.max(0, rightW - K.rowPhone - K.submitPhone - 2 * gap),
+			dice = K.rowPhone,
+			back = 0,
+			submit = K.submitPhone,
+			gap = gap,
+			classBack = K.classBack,
+			headingTop = top,
+			heading = 0,
+		}
+	else
+		-- the screen's title and subtitle hide while the creator is open: its own heading row ("Nowy bohater" on the
+		-- left, the language switch on the right) stands over it
+		local margin, gap, row = K.margin, K.gap, K.row
+		local top = math.max(12, topBar + 8) + K.heading + gap
+		local cw = math.max(0, math.min(layer.w - 2 * margin, K.maxWidth))
+		local height = math.max(0, layer.h - margin - top)
+		local status = 20
+		local footerH = 8 + status + 4 + row + 8
+		local stage = math.max(0, height - footerH)
+		local panelW = math.clamp(cw - K.classes - 2 * gap - K.previewMin, K.panelMin, K.panel)
+		local previewLeft = K.classes + gap
+		local previewRight = cw - panelW - gap
+		creator = {
+			phone = false,
+			left = (layer.w - cw) / 2,
+			top = top,
+			width = cw,
+			height = height,
+			classes = { left = 0, top = 0, right = K.classes, bottom = stage },
+			preview = { left = previewLeft, top = 0, right = previewRight, bottom = math.max(0, stage - K.info - gap) },
+			info = K.info,
+			panel = { left = previewRight + gap, top = 0, right = cw, bottom = stage },
+			footer = { left = 0, top = stage, right = cw, bottom = height },
+			statusTop = 8,
+			status = status,
+			rowTop = 8 + status + 4,
+			row = row,
+			input = math.max(0, cw - K.dice - K.back - K.submit - 3 * gap),
+			dice = K.dice,
+			back = K.back,
+			submit = K.submit,
+			gap = gap,
+			classBack = 0,
+			headingTop = top - gap - K.heading,
+			heading = K.heading,
+		}
+	end
 	return {
 		header = header,
 		titleTop = titleTop,
@@ -577,19 +703,7 @@ function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: numb
 		-- the footer row: "Usuń" at its left, "Graj" in the rest, C.gap apart
 		play = { left = left + C.delete + C.gap, top = cardBottom - actions, right = right, bottom = cardBottom },
 		delete = { left = left, top = cardBottom - actions, right = left + C.delete, bottom = cardBottom },
-		creator = {
-			footer = creatorFooter,
-			scroll = math.max(0, body.bottom - body.top - creatorFooter),
-			width = rowWidth,
-			statusTop = edge,
-			status = status,
-			rowTop = rowTop,
-			row = row,
-			input = math.max(0, rowWidth - K.back - K.submit - 2 * K.gap),
-			back = K.back,
-			submit = K.submit,
-			gap = K.gap,
-		},
+		creator = creator,
 	}
 end
 

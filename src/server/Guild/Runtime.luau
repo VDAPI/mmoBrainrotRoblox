@@ -79,6 +79,12 @@ end
 
 -- Text channel ------------------------------------------------------------------------------------
 
+-- 2026-12-15 (audyt-spolecznosc members P7): the chat tab shows the guild's own emblem, not always the flag.
+function Runtime.channelName(data: GuildData): string
+	local emblem = Guild.banner(data)
+	return `{GuildBanners.emblem(emblem).glyph} {data.tag}`
+end
+
 local function channelFor(entry: Cache): TextChannel?
 	if entry.channel then
 		return entry.channel
@@ -86,7 +92,7 @@ local function channelFor(entry: Cache): TextChannel?
 	local ok, channel = pcall(function()
 		local c = Instance.new("TextChannel")
 		-- The name is the chat tab label; clients find the channel by the GuildId attribute.
-		c.Name = `🚩 {entry.data.tag}`
+		c.Name = Runtime.channelName(entry.data)
 		c:SetAttribute("GuildId", entry.data.id)
 		c:SetAttribute("VaelthornChannel", "guild")
 		c.Parent = TextChatService
@@ -121,6 +127,18 @@ end
 
 -- Replication -------------------------------------------------------------------------------------
 
+-- 2026-12-15 (skarbiec P9): the newest LEDGER_TAIL lines of the bank ledger.
+local LEDGER_TAIL = 3
+local function ledgerTail(ledger: { Guild.LogEntry }?): { Guild.LogEntry }
+	local out = {}
+	if type(ledger) == "table" then
+		for i = math.max(1, #ledger - LEDGER_TAIL + 1), #ledger do
+			table.insert(out, ledger[i])
+		end
+	end
+	return out
+end
+
 local function stateFor(entry: Cache, player: Player): any
 	local data = entry.data
 	local myKey = entry.online[player]
@@ -150,9 +168,12 @@ local function stateFor(entry: Cache, player: Player): any
 			rank = member.rank,
 			contributed = member.contributed or 0,
 			joinedAt = member.joinedAt,
+			lastSeen = Guild.lastSeen(member), -- 2026-12-15 (audyt-spolecznosc P5)
 			week = thisWeek.contrib[key] or 0, -- S159g: guild EXP earned this week
 			online = here or job ~= nil,
-			server = if here then "here" elseif job then string.sub(job, 1, 8) else nil,
+			patron = GuildBank.isPatron(data, key, week), -- 2026-12-15 (skarbiec P4)
+			-- 2026-12-15 (audyt-spolecznosc members P3): "here" / "other", never a piece of the server id
+			server = if here then "here" elseif job then "other" else nil,
 		})
 	end
 	local me = myKey and data.members[myKey]
@@ -185,8 +206,20 @@ local function stateFor(entry: Cache, player: Player): any
 		week = { w = week, goals = thisWeek.goals, mine = if myKey then thisWeek.contrib[myKey] or 0 else 0 },
 		rally = if GuildProgress.rallyActive(data, week) then (data.rally :: any).to else nil,
 		feasts = data.feasts or {}, -- 2026-12-10: feast id -> end (os.time)
+		activeMembers = Guild.activeCount(data, now), -- 2026-12-15 (audyt-spolecznosc P5): members the feast cost counts
+		-- 2026-12-15 (audyt-spolecznosc members P1/P4): the recruitment, the requests (only for those who answer them)
+		-- and whether this member may take over from a leader away Config.GuildRecruit.claimDays
+		recruit = Guild.recruit(data),
+		requests = if me and Guild.can(me.rank, "invite", data) then Guild.requestList(data, now) else {},
+		canClaim = myKey ~= nil and Guild.claimCandidate(data, now) == myKey,
 		goldLeft = if goldLeft == math.huge then -1 else goldLeft, -- -1 = no limit (leader)
 		itemsLeft = if itemsLeft == math.huge then -1 else itemsLeft,
+		-- 2026-12-15 (audyt-spolecznosc, skarbiec): the treasury goal (P2), the last bank lines (P9, the rest on
+		-- request: GuildLedger), this week's podium (P4) and seconds before a fresh rank may take (P5)
+		bankGoal = GuildBank.goalOf(data, now),
+		ledgerTail = ledgerTail(data.ledger),
+		podium = if type(data.bankWeek) == "table" and data.bankWeek.w == week then GuildBank.podium(data) else {},
+		graceLeft = GuildBank.graceLeft(me, now),
 	}
 end
 
@@ -254,6 +287,10 @@ function Runtime.setData(guildId: string, data: GuildData?)
 		return
 	end
 	entry.data = data
+	local channel = entry.channel
+	if channel and not data.disbanded and channel.Name ~= Runtime.channelName(data) then
+		channel.Name = Runtime.channelName(data) -- the banner changed
+	end
 	for player, key in table.clone(entry.online) do
 		if data.disbanded or not data.members[key] then
 			Runtime.detach(player)
@@ -363,7 +400,7 @@ function Runtime.onMessage(guildId: string, message: Bus.Message)
 	elseif message.op == "chat" then
 		-- Local players already saw it through the TextChannel.
 		if message.s ~= Bus.ServerId and type(message.t) == "string" then
-			Net.FireList(players, "GuildChatLine", tostring(message.n), message.t, nil)
+			Net.FireList(players, "GuildChatLine", tostring(message.n), message.t, { u = tonumber(message.u) })
 		end
 	elseif message.op == "sys" and type(message.k) == "string" then
 		Net.FireList(players, "GuildChatLine", nil, message.k, message.a)

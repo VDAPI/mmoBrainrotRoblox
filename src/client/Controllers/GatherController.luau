@@ -44,10 +44,13 @@ local fishingPhase = scope:Value(nil :: string?)
 local fishingParams = scope:Value(nil :: FishingGame.Params?)
 local fishingRound = scope:Value(0)
 local currentSession: string? = nil
+-- audit P5 (2026-12-15): the last cast (spot uid + aim) and until when Space / A casts it again after a catch
+local lastCast: { uid: string, aim: Vector3?, untilAt: number }? = nil
+local RECAST_SECONDS = 8
+local RECAST_ACTION = "VaelthornFishingRecast"
 local pressSignal: { press: (() -> ())? } = {}
 
 local stoneIndex = scope:Value(nil :: number?)
-local stoneKind = scope:Value("map")
 local stoneSets = scope:Value(false)
 -- owner 2026-12-09 (Logic/StonePlaces): the map whose places the picker shows, and the map of a Map Stone set to a map
 -- before the places came (only its places)
@@ -187,6 +190,8 @@ end
 
 -- owner 2026-12-10: without the rod in the hand the server takes it from the backpack first
 local function startFishing(uid: string, aim: Vector3?)
+	lastCast = { uid = uid, aim = aim, untilAt = 0 }
+	ContextActionService:UnbindAction(RECAST_ACTION)
 	task.spawn(function()
 		local ok, err, sessionId = Net.Invoke("StartFishing", uid, aim)
 		if ok then
@@ -218,10 +223,19 @@ local function castAtClick(screenPosition: Vector2): boolean
 		return false
 	end
 	if State.Get({ "fishing" }) ~= nil then
-		return true -- already fishing: the click is the minigame's
+		-- audit P5: a click on the water during the minigame counts as its press
+		if Fusion.peek(fishingPhase) == "bite" and pressSignal.press then
+			pressSignal.press()
+		end
+		return true
 	end
 	local flat = Vector3.new(1, 0, 1)
-	if ((hit.Position - root.Position) * flat).Magnitude > Fish.CAST_RANGE then
+	-- owner 2026-12-15: the rod in the hand sets the range (Data/Rods, FishingService attribute RodRange)
+	local character = Players.LocalPlayer.Character
+	local range = character and character:GetAttribute("RodRange")
+	if
+		((hit.Position - root.Position) * flat).Magnitude > (if type(range) == "number" then range else Fish.CAST_RANGE)
+	then
 		Toast.push(Text.now("fish.tooFar"), "warning")
 		return true
 	end
@@ -271,6 +285,10 @@ local function decorate(model: Instance)
 		end
 		prompt.ActionText = Text.now(action)
 		prompt.ObjectText = Text.now(kind.nameKey)
+		if kind.category == "fishing" then
+			-- audit P7: the spot's level on its sign
+			prompt.ObjectText = Text.now("fish.spotLevel", { name = prompt.ObjectText, level = kind.level })
+		end
 		prompt.Enabled = model:GetAttribute("Available") ~= false
 	end
 	refresh()
@@ -315,6 +333,33 @@ local function bindPress(enabled: boolean)
 	end
 end
 
+-- audit P5: after a catch Space / A casts at the same spot again for a few seconds (touch: a tap on the water).
+local function offerRecast()
+	local cast = lastCast
+	if not cast then
+		return
+	end
+	cast.untilAt = os.clock() + RECAST_SECONDS
+	ContextActionService:BindActionAtPriority(RECAST_ACTION, function(_, inputState)
+		if inputState ~= Enum.UserInputState.Begin then
+			return Enum.ContextActionResult.Pass
+		end
+		local now = lastCast
+		ContextActionService:UnbindAction(RECAST_ACTION)
+		if now and os.clock() <= now.untilAt and rodOut() and State.Get({ "fishing" }) == nil then
+			startFishing(now.uid, now.aim)
+			return Enum.ContextActionResult.Sink
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+	task.delay(RECAST_SECONDS, function()
+		if lastCast == cast and os.clock() >= cast.untilAt then
+			ContextActionService:UnbindAction(RECAST_ACTION)
+		end
+	end)
+	Toast.push(Text.now("fish.recast"), "info", 3)
+end
+
 local function onFinish(hits: number)
 	local sessionId = currentSession
 	bindPress(false)
@@ -326,10 +371,16 @@ local function onFinish(hits: number)
 		local ok, err, result = Net.Invoke("FishingResult", sessionId, hits)
 		if ok and result then
 			Sounds.play("levelUp")
-			Toast.push(Text.now("fish.caught", { name = ItemText.name(result.fish) }), "success", 4)
+			-- owner 2026-12-15: a find (Data/Fish finds) says so; a chest find has no item of its own
+			if result.fish then
+				local n = tonumber(result.n) or 1
+				local name = ItemText.name(result.fish) .. (if n > 1 then ` ×{n}` else "")
+				Toast.push(Text.now(if result.find then "fish.found" else "fish.caught", { name = name }), "success", 4)
+			end
 			if result.chest then
 				Toast.push(Text.now("fish.chest", { gold = result.gold or 0 }), "success", 5)
 			end
+			offerRecast()
 		else
 			toastError(err)
 		end
@@ -342,9 +393,9 @@ local function onCancel()
 	Net.Send("CancelFishing")
 end
 
-function GatherController.OpenStonePicker(index: number, kind: string, sets: boolean?, map: string?)
+-- The Stone of Travel's picker (owner 2026-12-15: the only stone that picks; a boss dungeon is a place of its cave).
+function GatherController.OpenStonePicker(index: number, sets: boolean?, map: string?)
 	stoneIndex:set(index)
-	stoneKind:set(kind)
 	stoneSets:set(sets == true)
 	stoneShown:set(nil)
 	stoneMap:set(map)
@@ -380,7 +431,6 @@ function GatherController.Init(registry)
 		build = function(s)
 			return StonePicker(s, {
 				Index = stoneIndex,
-				Kind = stoneKind,
 				Sets = stoneSets,
 				Shown = stoneShown,
 				Map = stoneMap,

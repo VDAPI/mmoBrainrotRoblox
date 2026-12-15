@@ -67,7 +67,7 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 	T.it("each stone rests on its own (not by kind or by place)", function()
 		local a = TeleportStone.rested(stone("stone_return_perm", "a"), NOW)
 		local b = stone("stone_return_perm", "b")
-		local c = stone("stone_dungeon_meadows_perm", "c")
+		local c = stone("stone_map_perm", "c")
 		T.expect(TeleportStone.restLeft(a, NOW + 60)).toBe(30 * 60 - 60)
 		T.expect(TeleportStone.restLeft(b, NOW + 60)).toBe(0)
 		T.expect(TeleportStone.restLeft(c, NOW + 60)).toBe(0)
@@ -103,10 +103,10 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 			.toBe(true)
 	end)
 
-	T.it("the Everlasting Map and Dungeon Stone are set once; the other stones never", function()
+	T.it("the Everlasting Stone of Travel is set once; the other stones never", function()
 		for _, entry in PortalData.list do
 			local def = Items.get(entry.permId) :: any
-			local wanted = def.use.target == "map" or def.use.target == "dungeon"
+			local wanted = def.use.target == "map"
 			T.expect({ entry.permId, TeleportStone.sets(def) }).toEqual({ entry.permId, wanted })
 			T.expect({ entry.itemId, TeleportStone.sets(Items.get(entry.itemId)) }).toEqual({ entry.itemId, false })
 		end
@@ -161,20 +161,36 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 		-- the server's trip and the picker use the same rule
 		local fs = require("@lune/fs")
 		local travel = fs.readFile("src/server/Services/TravelService.luau")
-		T.expect(string.find(travel, "TeleportStone.isMapPlace(mapId, char.visitedMaps)", 1, true) ~= nil).toBe(true)
+		T.expect(
+			string.find(
+				travel,
+				"TeleportStone.isMapPlace(mapId, if kept then { [mapId] = true } else char.visitedMaps)",
+				1,
+				true
+			) ~= nil
+		).toBe(true)
 		local picker = fs.readFile("src/client/UI/Screens/StonePicker.luau")
 		T.expect(string.find(picker, "TeleportStone.mapPlaces(use(visited))", 1, true) ~= nil).toBe(true)
 	end)
 
-	T.it("the Dungeon Stone is set to a boss dungeon entrance, its name in the tooltip", function()
-		for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
-			local done = set(stone("stone_dungeon_perm"), region, nil)
-			T.expect({ region, done and done.at }).toEqual({ region, region })
-			T.expect(TeleportStone.placeKey(Items.get("stone_dungeon_perm"), region)).toBe(`dungeon.{region}`)
+	-- Owner 2026-12-15 (audit R01 teleporty P2): four stones; a boss dungeon is a place of its cave, not a stone.
+	T.it("four teleport stones: Return, Travel and their everlasting copies, each its own sign", function()
+		local ids: { string } = {}
+		local signs: { [string]: boolean } = {}
+		for _, def in Items.byId do
+			if def.use and def.use.kind == "teleport" then
+				table.insert(ids, def.id)
+				signs[`{def.icon.glyph}{def.icon.color}`] = true
+			end
 		end
-		T.expect({ set(stone("stone_dungeon_perm"), "moon", nil) }).toEqual({ nil, "teleport.soon" })
-		T.expect(TeleportStone.placeKey(Items.get("stone_map_perm"), "meadows"))
-			.toBe((Maps.get("meadows") :: any).nameKey)
+		table.sort(ids)
+		T.expect(ids).toEqual({ "stone_map", "stone_map_perm", "stone_return", "stone_return_perm" })
+		local n = 0
+		for _ in signs do
+			n += 1
+		end
+		T.expect(n).toBe(4)
+		T.expect(#PortalData.list).toBe(2)
 	end)
 
 	T.it("a character holds several set Map Stones, each its own slot and rest", function()
@@ -242,12 +258,9 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 	end)
 
 	T.it("stones bought before the rule are ready at once and set at their next use", function()
-		for _, id in { "stone_map_perm", "stone_dungeon_perm" } do
-			local old = stone(id) -- an old save: no `at`, no `cd`
-			T.expect({ id, old.at, TeleportStone.restLeft(old, NOW) }).toEqual({ id, nil, 0 })
-			local target = if id == "stone_map_perm" then "city" else "ashen"
-			T.expect({ id, (set(old, target, visited({ "city" }))).at }).toEqual({ id, target })
-		end
+		local old = stone("stone_map_perm") -- an old save: no `at`, no `cd`
+		T.expect({ old.at, TeleportStone.restLeft(old, NOW) }).toEqual({ nil, 0 })
+		T.expect((set(old, "city", visited({ "city" }))).at).toBe("city")
 	end)
 
 	T.it("the tooltip shows the place and the rest, also in its short view", function()
@@ -265,10 +278,11 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 		T.expect(string.find(text, Locale.T("tooltip.stoneAt", { map = place }, "pl"), 1, true) ~= nil).toBe(true)
 		T.expect(string.find(text, Locale.T("tooltip.stoneRest", { minutes = 29 }, "pl"), 1, true) ~= nil).toBe(true)
 		T.expect(string.find(texts(done, NOW + 3600), "stoneRest=", 1, true)).toBeNil()
-		local dungeon = set(stone("stone_dungeon_perm"), "ashen", nil)
+		-- a stone set before a boss dungeon (an old everlasting dungeon stone, Logic/StoneRenames)
+		local dungeon = stone("stone_map_perm")
+		dungeon.at, dungeon.pl = "ashen_cave", "dungeon"
 		local name = Locale.T("dungeon.ashen", nil, "pl")
-		T.expect(string.find(texts(dungeon, NOW), Locale.T("tooltip.stoneAt", { map = name }, "pl"), 1, true) ~= nil)
-			.toBe(true)
+		T.expect(string.find(texts(dungeon, NOW), name, 1, true) ~= nil).toBe(true)
 	end)
 
 	T.it("the rest starts only when the teleport arrives", function()
@@ -284,14 +298,13 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 					.toEqual({ i, true })
 			end
 		end
-		T.expect(starts).toBe(3) -- the capital, a map, a dungeon
+		T.expect(starts).toBe(2) -- the capital, a place on a map (a dungeon's entrance too)
 	end)
 
-	T.it("an unset Map or Dungeon Stone asks first; the server sets it on the character's copy", function()
+	T.it("an unset Stone of Travel asks first; the server sets it on the character's copy", function()
 		local fs = require("@lune/fs")
 		local items = fs.readFile("src/client/Controllers/ItemController.luau")
-		T.expect(string.find(items, "GatherController.OpenStonePicker(index, use.target, keep, fixed)", 1, true) ~= nil)
-			.toBe(true)
+		T.expect(string.find(items, "GatherController.OpenStonePicker(index, keep, fixed)", 1, true) ~= nil).toBe(true)
 		local picker = fs.readFile("src/client/UI/Screens/StonePicker.luau")
 		T.expect(string.find(picker, 'Text.now("teleport.setConfirm", { map = label })', 1, true) ~= nil).toBe(true)
 		local travel = fs.readFile("src/server/Services/TravelService.luau")

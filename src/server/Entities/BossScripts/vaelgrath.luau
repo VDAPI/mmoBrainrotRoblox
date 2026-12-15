@@ -1,85 +1,458 @@
 --!strict
--- Vaelgrath, the Frost Dragon (boss 100). Data (Data/Bosses): frost breath (cone), wing buffet around
--- itself, tail swipe (line); phase 2 (70 %) blizzard under everyone and a shield wave of dragonspawn; phase 3
--- (35 %) glacial ring and a second shield wave. The script adds:
---   * phase 2: the dragon takes to the air for 12 s above its shield wave (raised above the arena); it cannot be
---     hit until both the flight is over and the wave is down (S94 C7: max(flight, wave)),
---   * phase 3: a freezing storm — every 3 s everyone farther than 9 studs from a brazier is frozen.
+-- Vaelgrath, the Frost Dragon (boss 100). Data (Data/Bosses): phase 1 "the ground" (breath, wings, tail, the frost
+-- tomb), phase 2 "the sky" (hail of ice, the ice comet, the avalanche, dragonspawn that fight beside it), phase 3
+-- "fire and ice" (the glacial ring, Absolute Zero, a second shield wave). The script adds (audit lochy 2026-12-15,
+-- Logic/VaelgrathFight):
+--   * phase 2: a real flight of FLIGHT_SECONDS: the dragon rises FLIGHT_HEIGHT studs, circles the arena, makes
+--     FLIGHT_PASSES breath runs across it along a strip through a fighter (a line to step out of) and lands on a
+--     random spot with a shock wave; it cannot be hit in the air,
+--   * phase 3: the frost storm. The braziers flare and get a blue rim (blue = a safe place); every STORM_TICK seconds a
+--     fighter farther than WARM_RADIUS from a brazier gets one more chill mark (shown over the character, attribute
+--     Chill); only the CHILL_PIPS-th mark freezes (the full blow), and every tick out there after it; warmth clears
+--     the marks,
+--   * the finisher: at FINISH_AT of its health the dragon falls (it cannot be hurt) and every fighter may drive the
+--     Thorn of Vael in for FINISH_WINDOW seconds (Net BossFinisher); the fall is short when every fighter has won it
+--     before. Nobody in time: it rises and fights on (the Thorn comes back after FINISH_AGAIN seconds).
 -- Brazier positions match World/Layouts/dungeon_frostpeak (relative to the arena centre at 0, -10).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local BossTuning = require(ReplicatedStorage.Shared.Data.BossTuning)
+local VaelgrathFight = require(ReplicatedStorage.Shared.Logic.VaelgrathFight)
 
 local Vaelgrath = {}
 
 local BRAZIERS = { Vector3.new(-32, 0, -22), Vector3.new(32, 0, -22), Vector3.new(-32, 0, 38), Vector3.new(32, 0, 38) }
 local WARM_RADIUS = 9
 local STORM_TICK = 3
-local FLIGHT_SECONDS = 12
+local CHILL_PIPS = 3
+-- = VaelgrathFight.flightPlan(FLIGHT_PASSES, PASS_GAP, LAND_WARN).total, rounded up (the balance model reads it)
+local FLIGHT_SECONDS = 22
+local FLIGHT_PASSES = 2
+local FLIGHT_HEIGHT = 14
+local FLIGHT_RADIUS = 36
+local FLIGHT_SPEED = 34
+local PASS_GAP = 7
+local PASS_WARN = 2.2
+local PASS_WIDTH = 12
+local PASS_SPEED = 70
+local LAND_WARN = 2.5
+local LAND_RADIUS = 14
+local FINISH_AT = 0.1
+local FINISH_WINDOW = 8
+local FINISH_FALL = 3
+local FINISH_FALL_SHORT = 1
+local FINISH_AGAIN = 20
+
+local RIM = "#6FC8FF" -- blue rim = a safe place (the telegraph colours)
+local FLARE = "#FFB45A"
+
+local function flat(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
 
 local function warm(boss: any, position: Vector3): boolean
 	local centre = boss.centre.Position
 	for _, offset in BRAZIERS do
-		local brazier = centre + offset
-		if (Vector3.new(position.X, 0, position.Z) - Vector3.new(brazier.X, 0, brazier.Z)).Magnitude <= WARM_RADIUS then
+		if flat(position, centre + offset) <= WARM_RADIUS then
 			return true
 		end
 	end
 	return false
 end
 
-function Vaelgrath.onPhase(boss: any, phase: number)
-	local monster = boss.monster
-	if phase == 2 then
-		monster.invulnerable = true
-		-- S94 (C7): onTick keeps the flight invulnerable even when the shield wave falls first
-		boss.flightUntil = os.clock() + FLIGHT_SECONDS
-		monster.model:SetAttribute("Flying", true)
-		local humanoid = monster.humanoid :: Humanoid
-		local hip = humanoid.HipHeight
-		humanoid.HipHeight = hip + 14
-		task.delay(FLIGHT_SECONDS, function()
-			if monster:IsAlive() then
-				humanoid.HipHeight = hip
-				monster.model:SetAttribute("Flying", nil)
-				-- S94 (C7): landing does not end a living shield wave; Boss.Step lifts it after the last helper
-				boss.flightUntil = nil
-				monster.invulnerable = #boss.shielded > 0
-				boss.services.announce("boss.vaelgrath.landed", nil)
-			end
-		end)
-	elseif phase == 3 then
-		boss.storm = { nextTick = os.clock() + STORM_TICK }
+local function state(boss: any): any
+	if not boss.vg then
+		boss.vg = { frozen = 0, chill = {}, parts = {} }
+	end
+	return boss.vg
+end
+
+local function groundY(boss: any): number
+	return boss.centre.Position.Y
+end
+
+-- The arena floor at an offset from the centre.
+local function ground(boss: any, x: number, z: number): Vector3
+	local c = boss.centre.Position
+	return Vector3.new(c.X + x, groundY(boss), c.Z + z)
+end
+
+local function groundAt(boss: any, spot: VaelgrathFight.Spot): Vector3
+	return ground(boss, spot.x, spot.z)
+end
+
+local function blow(id: string, shape: string, damage: number, size: { [string]: number }, windup: number)
+	return {
+		id = id,
+		shape = shape,
+		origin = "self",
+		radius = size.radius,
+		length = size.length,
+		width = size.width,
+		windup = windup,
+		damage = damage,
+		cooldown = windup,
+		element = "ice",
+		damageKind = "magic",
+	}
+end
+
+-- The braziers --------------------------------------------------------------------------------------------------------
+
+local function rimAt(st: any, at: Vector3)
+	local segments = 24
+	local length = 2 * WARM_RADIUS * math.sin(math.pi / segments) + 0.3
+	for k = 1, segments do
+		local a = (k - 0.5) / segments * math.pi * 2
+		local part = Instance.new("Part")
+		part.Name = "VaelgrathWarmRim"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Material = Enum.Material.Neon
+		part.Color = Color3.fromHex(RIM)
+		part.Size = Vector3.new(length, 0.25, 0.6)
+		local p = at + Vector3.new(math.cos(a) * WARM_RADIUS, 0.2, math.sin(a) * WARM_RADIUS)
+		part.CFrame = CFrame.lookAt(p, at + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, math.pi / 2, 0)
+		part.Parent = Workspace
+		table.insert(st.parts, part)
+	end
+	-- the flare: a burst of warm light that settles into a steady glow
+	local holder = Instance.new("Part")
+	holder.Name = "VaelgrathFlare"
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.CanTouch = false
+	holder.Transparency = 1
+	holder.Size = Vector3.one
+	holder.Position = at + Vector3.new(0, 4, 0)
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromHex(FLARE)
+	light.Range = 30
+	light.Brightness = 8
+	light.Parent = holder
+	holder.Parent = Workspace
+	table.insert(st.parts, holder)
+	task.delay(1.5, function()
+		if light.Parent then
+			light.Brightness = 3
+			light.Range = 18
+		end
+	end)
+end
+
+local function flareBraziers(boss: any)
+	local st = state(boss)
+	for _, offset in BRAZIERS do
+		rimAt(st, ground(boss, offset.X, offset.Z))
 	end
 end
 
-function Vaelgrath.onTick(boss: any, now: number)
-	-- S94 (C7): Boss.Step lifts the shield when the last helper falls and calls onTick in the same step, so the
-	-- rest of the flight stays invulnerable
-	if boss.flightUntil and now < boss.flightUntil then
-		boss.monster.invulnerable = true
+-- The storm ------------------------------------------------------------------------------------------------------------
+
+local function setChill(player: Player, marks: number)
+	local character = player.Character
+	if character then
+		character:SetAttribute("Chill", if marks > 0 then marks else nil)
 	end
-	local storm = boss.storm
+end
+
+local function stepStorm(boss: any, now: number)
+	local st = state(boss)
+	local storm = st.storm
 	if not storm or now < storm.nextTick then
 		return
 	end
 	storm.nextTick = now + STORM_TICK
-	for _, player in boss.services.fighters() do
-		local position = boss.services.position(player)
-		if position and not warm(boss, position) then
-			boss:Hazard({
-				id = "freezingStorm",
-				shape = "circle",
-				origin = "self",
-				radius = 2,
-				windup = 0,
-				damage = BossTuning.hazards.vaelgrath.freezingStorm, -- S87: Data/BossTuning (balance plan D3)
-				cooldown = STORM_TICK,
-				element = "ice",
-				damageKind = "magic",
-			}, CFrame.new(position - Vector3.new(0, 3, 0)))
+	local fighters = boss.services.fighters()
+	for player in st.chill do
+		if not table.find(fighters, player) then
+			st.chill[player] = nil
+			setChill(player, 0)
 		end
+	end
+	for _, player in fighters do
+		local position = boss.services.position(player)
+		if position then
+			local marks, hit = VaelgrathFight.chill(st.chill[player] or 0, warm(boss, position), CHILL_PIPS)
+			st.chill[player] = marks
+			setChill(player, marks)
+			if hit then
+				st.frozen += 1
+				boss:Hazard({
+					id = "freezingStorm",
+					shape = "circle",
+					origin = "self",
+					radius = 2,
+					windup = 0,
+					damage = BossTuning.hazards.vaelgrath.freezingStorm, -- S87: Data/BossTuning (balance plan D3)
+					cooldown = STORM_TICK,
+					element = "ice",
+					damageKind = "magic",
+				}, CFrame.new(position - Vector3.new(0, 3, 0)))
+			end
+		end
+	end
+end
+
+-- The flight -----------------------------------------------------------------------------------------------------------
+
+local function hold(monster: any)
+	monster.state = "cast"
+	monster.castEnd = math.huge
+	monster.castArea = nil
+end
+
+local function release(monster: any)
+	if monster.state == "cast" and monster.castEnd == math.huge then
+		monster.castEnd = 0
+		monster.state = "chase"
+	end
+end
+
+local function startFlight(boss: any, now: number)
+	local monster = boss.monster
+	local humanoid = monster.humanoid :: Humanoid
+	local plan = VaelgrathFight.flightPlan(FLIGHT_PASSES, PASS_GAP, LAND_WARN)
+	plan.total = math.min(plan.total, FLIGHT_SECONDS)
+	state(boss).flight = { start = now, plan = plan, hip = humanoid.HipHeight, step = 0, done = 0, landing = false }
+	monster.invulnerable = true
+	monster.model:SetAttribute("Flying", true)
+	hold(monster)
+	humanoid.HipHeight += FLIGHT_HEIGHT
+	humanoid.WalkSpeed = FLIGHT_SPEED
+end
+
+local function land(boss: any, spot: Vector3)
+	local st = state(boss)
+	local flight = st.flight
+	local monster = boss.monster
+	if not flight or not monster:IsAlive() then
+		return
+	end
+	st.flight = nil
+	local humanoid = monster.humanoid :: Humanoid
+	local root = monster.root :: BasePart
+	humanoid.HipHeight = flight.hip
+	monster.model:PivotTo(CFrame.new(spot + Vector3.new(0, flight.hip + root.Size.Y / 2, 0)) * root.CFrame.Rotation)
+	monster.model:SetAttribute("Flying", nil)
+	monster.invulnerable = #boss.shielded > 0
+	release(monster)
+	monster:RefreshSpeed((boss.def.haste or {})[boss.phase] or 1)
+	boss.nextGlobal = math.max(boss.nextGlobal, os.clock() + 1.5)
+	boss.services.announce("boss.vaelgrath.landed", nil)
+end
+
+local function pass(boss: any)
+	local st = state(boss)
+	local monster = boss.monster
+	local fighters = boss.services.fighters()
+	if #fighters == 0 then
+		return
+	end
+	local target = boss.services.position(fighters[boss.random:NextInteger(1, #fighters)])
+	local centre = boss.centre.Position
+	local root = monster.root :: BasePart
+	local angle = math.atan2(root.Position.Z - centre.Z, root.Position.X - centre.X)
+	local through = if target then { x = target.X - centre.X, z = target.Z - centre.Z } else nil
+	local from, to = VaelgrathFight.passLine(FLIGHT_RADIUS + 4, angle, through)
+	local a, b = groundAt(boss, from), groundAt(boss, to)
+	local ability = blow(
+		"flightBreath",
+		"line",
+		BossTuning.hazards.vaelgrath.flightBreath,
+		{ length = (b - a).Magnitude, width = PASS_WIDTH },
+		PASS_WARN
+	)
+	local area = CFrame.lookAt(a, b)
+	boss.services.telegraph(monster, ability, area, { mechanic = "avoid" })
+	local humanoid = monster.humanoid :: Humanoid
+	humanoid:MoveTo(a)
+	st.flight.passing = true
+	task.delay(PASS_WARN, function()
+		if not monster:IsAlive() or not st.flight then
+			return
+		end
+		boss.services.resolve(monster, ability, area, nil)
+		humanoid.WalkSpeed = PASS_SPEED
+		humanoid:MoveTo(b)
+		task.delay((b - a).Magnitude / PASS_SPEED, function()
+			if st.flight then
+				st.flight.passing = false
+				humanoid.WalkSpeed = FLIGHT_SPEED
+			end
+		end)
+	end)
+end
+
+local function startLanding(boss: any)
+	local monster = boss.monster
+	local angle = boss.random:NextNumber() * math.pi * 2
+	local r = boss.random:NextNumber() * 20
+	local spot = ground(boss, math.cos(angle) * r, math.sin(angle) * r)
+	local ability = blow("landing", "circle", BossTuning.hazards.vaelgrath.landing, { radius = LAND_RADIUS }, LAND_WARN)
+	local area = CFrame.new(spot)
+	boss.services.telegraph(monster, ability, area, { mechanic = "avoid" });
+	(monster.humanoid :: Humanoid):MoveTo(spot)
+	task.delay(LAND_WARN, function()
+		if monster:IsAlive() and state(boss).flight then
+			boss.services.resolve(monster, ability, area, nil)
+			land(boss, spot)
+		end
+	end)
+end
+
+local function stepFlight(boss: any, now: number): boolean
+	local st = state(boss)
+	local flight = st.flight
+	if not flight then
+		return false
+	end
+	local monster = boss.monster
+	monster.invulnerable = true
+	local t = now - flight.start
+	local plan = flight.plan
+	if flight.landing then
+		return true
+	end
+	if t >= plan.land then
+		flight.landing = true
+		startLanding(boss)
+		return true
+	end
+	local due = plan.passes[flight.done + 1]
+	if due and t >= due then
+		flight.done += 1
+		pass(boss)
+		return true
+	end
+	if not flight.passing and t >= plan.rise then
+		-- the lap: on to the next point of the circle once near the current one
+		local root = monster.root :: BasePart
+		local point = groundAt(boss, VaelgrathFight.lapPoint(FLIGHT_RADIUS, flight.step, 12))
+		if flat(root.Position, point) < 8 then
+			flight.step += 1
+			point = groundAt(boss, VaelgrathFight.lapPoint(FLIGHT_RADIUS, flight.step, 12))
+		end
+		(monster.humanoid :: Humanoid):MoveTo(point)
+	end
+	return true
+end
+
+-- The finisher ---------------------------------------------------------------------------------------------------------
+
+local function stepFinisher(boss: any, now: number): boolean
+	local st = state(boss)
+	local monster = boss.monster
+	local fin = st.finisher
+	if not fin then
+		if
+			now >= (st.finisherAgain or 0)
+			and not st.flight
+			and VaelgrathFight.finisherDue(boss:HpFraction(), FINISH_AT, false)
+		then
+			local short = boss.services.veterans ~= nil and boss.services.veterans()
+			local fall = if short then FINISH_FALL_SHORT else FINISH_FALL
+			st.finisher = { opensAt = now + fall, closesAt = now + fall + FINISH_WINDOW, open = false }
+			boss:ClearMechanics()
+			monster.invulnerable = true
+			hold(monster);
+			(monster.humanoid :: Humanoid):MoveTo((monster.root :: BasePart).Position)
+			monster.model:SetAttribute("Staggered", true)
+			monster.model:SetAttribute("Fallen", true)
+			boss.services.announce("boss.vaelgrath.falls", nil)
+			return true
+		end
+		return false
+	end
+	if not fin.open and now >= fin.opensAt then
+		fin.open = true
+		monster.model:SetAttribute("FinisherUntil", Workspace:GetServerTimeNow() + math.max(0, fin.closesAt - now))
+	end
+	if now >= fin.closesAt then
+		-- nobody drove the Thorn in: the dragon rises and fights on
+		st.finisher = nil
+		st.finisherAgain = now + FINISH_AGAIN
+		monster.invulnerable = #boss.shielded > 0
+		release(monster)
+		monster.model:SetAttribute("Staggered", nil)
+		monster.model:SetAttribute("Fallen", nil)
+		monster.model:SetAttribute("FinisherUntil", nil)
+		boss.nextGlobal = math.max(boss.nextGlobal, now + 1.5)
+		boss.services.announce("boss.vaelgrath.rises", nil)
+		return false
+	end
+	return true
+end
+
+function Vaelgrath.onFinisher(boss: any, player: Player)
+	local fin = state(boss).finisher
+	local monster = boss.monster
+	if not fin or not fin.open or os.clock() > fin.closesAt + 0.5 then
+		return
+	end
+	state(boss).finisher = nil
+	monster.invulnerable = false
+	monster.model:SetAttribute("FinisherUntil", nil)
+	monster.model:SetAttribute("Fallen", nil)
+	monster:TakeDamage(monster.hp, player)
+	if monster:IsAlive() then
+		-- the player may not hurt it (over the level cap): another fighter's turn
+		monster.invulnerable = true
+		state(boss).finisher = fin
+		monster.model:SetAttribute("Fallen", true)
+		monster.model:SetAttribute(
+			"FinisherUntil",
+			Workspace:GetServerTimeNow() + math.max(0, fin.closesAt - os.clock())
+		)
+	end
+end
+
+-- Hooks ----------------------------------------------------------------------------------------------------------------
+
+function Vaelgrath.onPhase(boss: any, phase: number)
+	local st = state(boss)
+	if phase == 2 then
+		startFlight(boss, os.clock())
+	elseif phase == 3 and not st.storm then
+		st.storm = { nextTick = os.clock() + STORM_TICK }
+		flareBraziers(boss)
+	end
+end
+
+function Vaelgrath.onTick(boss: any, now: number): boolean?
+	if stepFinisher(boss, now) then
+		return true
+	end
+	stepStorm(boss, now)
+	return stepFlight(boss, now)
+end
+
+function Vaelgrath.stats(boss: any): { [string]: number }
+	return { frozen = state(boss).frozen }
+end
+
+function Vaelgrath.onDestroy(boss: any)
+	local st = boss.vg
+	if not st then
+		return
+	end
+	for player in st.chill do
+		setChill(player, 0)
+	end
+	st.chill = {}
+	for _, part in st.parts do
+		part:Destroy()
+	end
+	st.parts = {}
+	local model = boss.monster.model
+	if model then
+		model:SetAttribute("FinisherUntil", nil)
 	end
 end
 

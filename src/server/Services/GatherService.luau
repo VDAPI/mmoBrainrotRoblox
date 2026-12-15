@@ -15,6 +15,8 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 
 local ClassKits = require(Shared.Data.ClassKits)
+local Clock = require(Shared.Util.Clock)
+local Experiment = require(Shared.Logic.Experiment)
 local FishingSpots = require(Shared.Logic.FishingSpots)
 local GatherLayout = require(Shared.Logic.GatherLayout)
 local GatherLooks = require(Shared.Data.GatherLooks)
@@ -51,6 +53,9 @@ export type Node = {
 	model: Model,
 	available: boolean,
 	busyBy: Player?,
+	map: string?, -- owner 2026-12-15: the map it stands on (ShoalService)
+	x: number?, -- map-relative spot
+	z: number?,
 }
 
 local PlayerStateService: any
@@ -374,9 +379,21 @@ function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number
 	model:SetAttribute("Available", true)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder
-	local node: Node = { uid = uid, kind = kind, position = at, model = model, available = true }
+	local node: Node =
+		{ uid = uid, kind = kind, position = at, model = model, available = true, map = mapId, x = x, z = z }
 	nodes[uid] = node
 	return node
+end
+
+-- Owner 2026-12-15: the fishing spots standing on this server (ShoalService picks among them).
+function GatherService.FishingNodes(): { Node }
+	local out = {}
+	for _, node in nodes do
+		if node.kind.category == "fishing" and node.kind.spot then
+			table.insert(out, node)
+		end
+	end
+	return out
 end
 
 function GatherService.Get(uid: string): Node?
@@ -431,8 +448,28 @@ local function rollLoot(node: Node): { { id: string, n: number } }
 	return result
 end
 
+-- alchemia: kociol (2026-12-15): gatherings while the Gatherer's Draught works (every Experiments.GATHER_EVERY-th gives
+-- one more of its first drop); the count starts anew when the potion ends.
+local gathered: { [Player]: number } = {}
+
+local function gathererBonus(player: Player, loot: { { id: string, n: number } })
+	local char: any = PlayerStateService.GetCharacter(player)
+	local state = if char then Experiment.sanitize(char.cauldron) else nil
+	if not Experiment.isActive(state, "gatherer", Clock.now()) then
+		gathered[player] = nil
+		return
+	end
+	local n = (gathered[player] or 0) + 1
+	gathered[player] = n
+	local bonus = Experiment.gatherBonus(n)
+	if bonus > 0 and loot[1] then
+		loot[1].n += bonus
+	end
+end
+
 local function finish(player: Player, node: Node)
 	local loot = rollLoot(node)
+	gathererBonus(player, loot)
 	local stacks = {}
 	for _, drop in loot do
 		table.insert(stacks, ItemRoll.makeStack(drop.id, drop.n, "check"))
@@ -589,6 +626,7 @@ function GatherService.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		stop(player, false)
+		gathered[player] = nil
 	end)
 end
 

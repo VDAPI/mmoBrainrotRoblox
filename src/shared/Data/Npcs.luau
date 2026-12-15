@@ -33,6 +33,7 @@ export type Service =
 	| "portalshop" -- S160k: the Portal Master's teleport stones for Dragon Shards (Data/PortalShop)
 	| "expreset" -- owner 2026-12-08: the Monk of Oblivion, the current level's EXP back to 0 for gold (Logic/ExpReset)
 	| "expfreeze" -- owner 2026-12-10: the Monk of Oblivion, no EXP gained until unfrozen (Logic/ExpFreeze)
+	| "angler" -- owner 2026-12-15: the Master Angler, rods and their upgrades (AnglerService)
 
 export type NpcDef = {
 	id: string,
@@ -171,6 +172,32 @@ npc({
 	colors = { body = "#3E5A3A", accent = "#7ACB3A" },
 	icon = "⚗",
 })
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): the two alchemists beside Ysolde (Data/Recipes.NPC_GROUPS): Fabian
+-- brews herbal potions, resistance elixirs and weapon oils, Orvel the everlasting stones, the Scroll of Protection and
+-- the transmutations. One queue for the three. Their places stand in front of the pharmacy (Data/Town/city) until the
+-- city build places its interior.
+npc({
+	id = "alchemist_distiller",
+	map = "city",
+	nameKey = "npc.alchemist_distiller.name",
+	greetingKey = "npc.alchemist_distiller.greeting",
+	services = { "alchemy" },
+	position = { x = -192, z = 26 },
+	facing = 180,
+	colors = { body = "#5A3E2A", accent = "#D98A2E" },
+	icon = "⚗",
+})
+npc({
+	id = "alchemist_transmuter",
+	map = "city",
+	nameKey = "npc.alchemist_transmuter.name",
+	greetingKey = "npc.alchemist_transmuter.greeting",
+	services = { "alchemy" },
+	position = { x = -208, z = 26 },
+	facing = 180,
+	colors = { body = "#2E3A5A", accent = "#B07CFF" },
+	icon = "◈",
+})
 npc({
 	id = "merchant",
 	map = "city",
@@ -239,18 +266,27 @@ npc({
 	colors = { body = "#2A3A5A", accent = "#4A8FE7" },
 	icon = "⚱",
 })
-npc({
-	id = "questboard",
-	map = "city",
-	nameKey = "npc.questboard.name",
-	greetingKey = "npc.questboard.greeting",
-	services = { "quests" },
-	position = { x = 28, z = -36 },
-	facing = 160,
-	colors = { body = "#6B4A2B", accent = "#EADDBE" },
-	icon = "✏",
-	body = "board", -- S21: the notice board on the market (Town plan, TownGen Props)
-})
+-- Owner 2026-12-15 (audit R01 powtarzalne, SPOJNE §12): a notice board is a kind of NPC, not one place: every board
+-- (the city's and each outpost's, docs/swiat/PLAN.md §2) shows the notices and the hunting contracts and takes them
+-- back (the "quests" service: QuestService claims, Logic/Contracts.giversOf). A new board is one `noticeBoard` line;
+-- `body = "board"` stands over a board model the map already has (TownGen Props in the city).
+local BOARDS: { string } = {}
+local function noticeBoard(id: string, map: string, position: { x: number, z: number }, facing: number)
+	npc({
+		id = id,
+		map = map,
+		nameKey = "npc.questboard.name",
+		greetingKey = "npc.questboard.greeting",
+		services = { "quests" },
+		position = position,
+		facing = facing,
+		colors = { body = "#6B4A2B", accent = "#EADDBE" },
+		icon = "✏",
+		body = "board",
+	})
+	table.insert(BOARDS, id)
+end
+noticeBoard("questboard", "city", { x = 28, z = -36 }, 160) -- S21: the notice board on the market (Town plan)
 -- Main story (S11): the captain of the guard on the plaza and a scout at the entrance of every region.
 npc({
 	id = "captain",
@@ -320,6 +356,15 @@ townsfolk("stablemaster", { body = "#6B4A2B", accent = "#3A2A1A" }, "🐎", { se
 townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⚔")
 -- S132 (DESIGN-17 §9a): the barber by the cloth stall on the market square: the paid look change (gold)
 townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services = { "talk", "look" } })
+
+-- Owner 2026-12-15 (pets variant A): the Trainer by the stables (Data/Town/npcExtra): Tracker's Rusks for gold, two a
+-- day per account (Data/PetTreats, Data/Shops.trainer); feeding and the pet's levels are in the pet window.
+townsfolk(
+	"trainer",
+	{ body = "#5A6B3A", accent = "#C9A26B" },
+	"🐾",
+	{ services = { "talk", "shop" }, shop = "trainer" }
+)
 
 -- S126: the Arena Master by the north gate of Ristalle (Data/Town/npcExtra), the ranked arena window.
 npc({
@@ -402,6 +447,15 @@ meadowsfolk(
 	{ body = "#4A5A4A", accent = "#8A7A5A" },
 	"🎣",
 	{ services = { "talk", "shop" }, shop = "fisher" }
+)
+-- Owner 2026-12-15 (round lowienie-R01, AnglerService): sells the port's rods and upgrades every rod; stands by Wit's
+-- hut until Port Mgieł exists.
+meadowsfolk(
+	"angler_master",
+	"angler",
+	{ body = "#2F4A5A", accent = "#C9A45C" },
+	"🎣",
+	{ services = { "talk", "angler" } }
 )
 meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "🪓")
 meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "⚖")
@@ -509,4 +563,5 @@ return table.freeze({
 	-- S102: NPCs of later sessions on region spots (exported for tests/story.spec)
 	regionfolk = regionfolk,
 	WANDERER = WANDERER, -- S159w (wandering merchant)
+	boards = table.freeze(BOARDS), -- owner 2026-12-15: every notice board's id (the city's first)
 })

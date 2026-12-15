@@ -19,6 +19,11 @@
 -- filter panel (Panels.filters: a chip per category with its count, All / None, collapsible) instead of the layer
 -- toggles and service chips. The hidden categories are saved on the account (setting `mapHide`, sent a moment after
 -- the last change).
+-- Audit R01 (owner 2026-12-15): P7 party members and the quest goal outside the view get an arrow on the view's
+-- edge with the distance, on another map a chip "→ map" (WorldMap/Edges). P8 a "Mark" button next to the zoom: the
+-- next tap on the map opens the picker of named marks (Data/MapMarks); a mark's name shows on hover. P4 phone (touch
+-- when the window opens): the map fills the window, the map list and search are a drawer behind icons at the top,
+-- the filters open from a top icon, zoom + − ◎ and the mark button sit small on the right.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,8 +33,10 @@ local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Canvas = require(script.Canvas)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Cards = require(script.Cards)
 local DetailCard = require(script.DetailCard)
+local Edges = require(script.Edges)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Gestures = require(script.Gestures)
@@ -38,6 +45,7 @@ local IconState = require(script.Parent.Parent.IconState)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapSearch = require(ReplicatedStorage.Shared.Logic.MapSearch)
 local MapSketch = require(script.Parent.Parent.MapSketch)
+local MapMarks = require(ReplicatedStorage.Shared.Data.MapMarks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local NavTarget = require(script.Parent.Parent.NavTarget)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -56,8 +64,9 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local UiArtState = require(script.Parent.Parent.UiArtState)
+local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -66,6 +75,9 @@ local LEGEND_WIDTH = Panels.LEGEND_WIDTH
 local ZOOMS = Canvas.ZOOMS
 local LIVE_REFRESH = 2 -- seconds between refreshes of live cards (party, timers)
 local SAVE_DELAY = 1.5 -- seconds after the last filter change before the setting is sent
+local MENU_SIZE = Vector2.new(200, 300) -- about the ground menu's size with the picker (unscaled px), kept in the view
+local MENU_SHORT = 160 -- its height without the picker
+local SIDE = 40 -- phone: the small zoom / mark buttons on the right
 
 -- Services handed in by WorldController.
 export type Services = {
@@ -86,6 +98,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local classId = State.Value({ "character", "class" })
 	local marksState = State.Value({ "character", "mapMarks" })
 	local touch = Device.Touch
+	-- P4: the phone layout is chosen when the window opens (touch input then).
+	local phone = Fusion.peek(touch) == true
+	local listWidth = if phone then 0 else LIST_WIDTH + 12 -- the map list column left of the view (PC)
+	local drawerOpen = scope:Value(false) -- phone: the map list / search drawer
+	local markMode = scope:Value(false) -- P8: the next tap on the map picks a mark's spot
 	local selected = scope:Value(Fusion.peek(mapId) or "city")
 	local zoomIndex = scope:Value(Canvas.BASE)
 	local center = scope:Value(Vector2.new(Canvas.SIZE / 2, Canvas.SIZE / 2)) -- canvas pixel in the view middle
@@ -100,11 +117,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	-- filters a strip under it, so neither covers the drawing; folded they stay small buttons over its corners.
 	local legendOpen = Section.state(scope, "mapLegendPanel")
 	local filterHeight = scope:Value(0)
+	-- On the phone the legend and the filters open over the map (drawers) instead.
 	local viewLeft = scope:Computed(function(use): number
-		return if Areas.byMap[use(selected)] ~= nil and use(legendOpen) then LEGEND_WIDTH + 20 else 0
+		return if not phone and Areas.byMap[use(selected)] ~= nil and use(legendOpen) then LEGEND_WIDTH + 20 else 0
 	end)
 	local viewBottom = scope:Computed(function(use): number
-		return if use(filterOpen) then use(filterHeight) + 10 else 0
+		return if not phone and use(filterOpen) then use(filterHeight) + 10 else 0
 	end)
 	local labels = scope:Value(false) -- the Labels switch (names under the symbols where they fit), off by default
 	local staticCounts = scope:Value({} :: { [string]: number }) -- symbols per category on the shown map (Canvas)
@@ -120,10 +138,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local view = scope:New("Frame")({
 		Name = "View",
 		Position = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(LIST_WIDTH + 12 + use(viewLeft), 0)
+			return UDim2.fromOffset(listWidth + use(viewLeft), 0)
 		end),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, -(LIST_WIDTH + 12 + use(viewLeft)), 1, -48 - use(viewBottom))
+			return UDim2.new(1, -(listWidth + use(viewLeft)), 1, -(if phone then 0 else 48) - use(viewBottom))
 		end),
 		BackgroundColor3 = Theme.Paper.Sunken,
 		ClipsDescendants = true,
@@ -176,6 +194,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return ZOOMS[Fusion.peek(zoomIndex)]
 	end
 
+	-- The view's size in unscaled pixels (the window's UIScale taken out).
+	local function viewSize(): Vector2
+		return view.AbsoluteSize / math.max(0.1, Fusion.peek(Scale.Value))
+	end
+
 	-- Canvas pixel of a map-relative point on the shown map.
 	local function pixelOf(x: number, z: number): Vector2?
 		return if current then Canvas.toPixel(current, x, z) else nil
@@ -208,6 +231,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			return { kind = "node", id = icon.id, extra = { map = mapOf, x = icon.x, z = icon.z } }
 		elseif icon.kind == "exp" then
 			return { kind = "area", id = icon.id, extra = { map = mapOf } }
+		elseif icon.kind == "room" then
+			return { kind = "cave", id = mapOf } -- audit 2026-12-15: a cave room opens the cave's card
 		end
 		return { kind = icon.kind, id = icon.id }
 	end
@@ -215,6 +240,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local placeRing: () -> ()
 	local function applyNames(cached: Canvas.Cached)
 		Canvas.applyNames(cached, function(entry: Canvas.Icon): string
+			if entry.nameKey then
+				return Text.now(entry.nameKey)
+			end
 			local selection = selectionOf(cached.mapId, entry)
 			return (Cards.hint(selection.kind, selection.id, Fusion.peek(level) or 1, selection.extra))
 		end)
@@ -240,7 +268,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 		local z = zoom()
 		uiScale.Scale = z
-		local size = view.AbsoluteSize / math.max(0.1, Fusion.peek(Scale.Value))
+		local size = viewSize()
 		local c = Fusion.peek(center)
 		current.canvas.Position = UDim2.fromOffset(size.X / 2 - c.X * z, size.Y / 2 - c.Y * z)
 	end
@@ -471,7 +499,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	menu.frame.Parent = dynamic
 	local hideMenu = menu.hide
 
-	local function openMenu(pixel: Vector2)
+	-- `marksOnly` (P8, the Mark button): the picker of named marks alone. The menu is kept inside the view.
+	local function openMenu(pixel: Vector2, marksOnly: boolean?)
 		if not current then
 			return
 		end
@@ -480,7 +509,15 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		if not map or math.abs(x) > map.size.x / 2 or math.abs(z) > map.size.z / 2 then
 			return
 		end
-		menu.open(pixel, { map = current.mapId, x = x, z = z }, zoom())
+		local zm = zoom()
+		local half = viewSize() / (2 * zm)
+		local c = Fusion.peek(center)
+		local size = Vector2.new(MENU_SIZE.X, if marksOnly then MENU_SIZE.Y else MENU_SHORT) / zm
+		local at = Vector2.new(
+			math.clamp(pixel.X, c.X - half.X, math.max(c.X - half.X, c.X + half.X - size.X)),
+			math.clamp(pixel.Y, c.Y - half.Y, math.max(c.Y - half.Y, c.Y + half.Y - size.Y))
+		)
+		menu.open(at, { map = current.mapId, x = x, z = z }, zm, marksOnly)
 		overlay.hideHint()
 		Sounds.play("click")
 	end
@@ -523,6 +560,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		local title, sub
 		if entry.kind == "cluster" then
 			title, sub = clusterHint(entry.extra)
+		elseif entry.kind == "mark" then
+			-- P8: the mark's short name, and where it is
+			local marks = Fusion.peek(marksState)
+			local mark = if type(marks) == "table" then marks[tonumber(entry.id) or 0] else nil
+			if type(mark) ~= "table" then
+				overlay.hideHint()
+				return
+			end
+			local icon = MapMarks.get(mark.icon)
+			title, sub = if icon then Text.now(icon.nameKey) else "", Cards.markName(mark)
 		else
 			title, sub = Cards.hint(entry.kind, entry.id, Fusion.peek(level) or 1, entry.extra)
 		end
@@ -568,11 +615,21 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end,
 		Ground = function()
 			hideMenu()
+			drawerOpen:set(false)
 			if card.isOpen() then
 				closeCard()
 			end
 		end,
 		Menu = openMenu,
+		Place = function(pixel: Vector2): boolean
+			if not Fusion.peek(markMode) then
+				return false
+			end
+			markMode:set(false)
+			hideMenu()
+			openMenu(pixel, true)
+			return true
+		end,
 	})
 
 	-- One set of connections for the icons and areas of the shown map.
@@ -667,6 +724,26 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 					end
 				end)
 			)
+			-- P8: the mark's name on hover
+			local markEntry: Selection? = nil
+			table.insert(
+				connections,
+				button.MouseEnter:Connect(function()
+					local index = button:GetAttribute("Index")
+					if type(index) == "number" then
+						markEntry = { kind = "mark", id = tostring(index) }
+						showHint(markEntry, Vector2.new(button.Position.X.Offset, button.Position.Y.Offset))
+					end
+				end)
+			)
+			table.insert(
+				connections,
+				button.MouseLeave:Connect(function()
+					if markEntry ~= nil and hoverEntry == markEntry then
+						showHint(nil, nil)
+					end
+				end)
+			)
 		end
 	end
 	table.insert(scope, unwire)
@@ -717,6 +794,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	scope:Observer(selected):onBind(function()
+		drawerOpen:set(false)
+		markMode:set(false)
 		show(Fusion.peek(selected))
 	end)
 	scope:Observer(zoomIndex):onChange(function()
@@ -794,6 +873,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 
 	-- Area rows in the list: zoom in on the area, outline it and open its card.
 	local function focusArea(area: Areas.Area)
+		drawerOpen:set(false)
 		if not current then
 			return
 		end
@@ -841,6 +921,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 
 	-- Search results: switch the map, zoom to the thing, open its card.
 	local function onSearch(result: MapSearch.Result)
+		drawerOpen:set(false)
 		local kind = result.kind
 		local extra: any = nil
 		local cardKind, cardId = kind, result.id
@@ -901,6 +982,75 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		zoomIndex:set(math.clamp(Fusion.peek(zoomIndex) + delta, 1, #ZOOMS))
 	end
 
+	-- P7: party members and the quest goal outside the view (arrows) or on another map (chips).
+	local edges = Edges.new(scope, {
+		View = view,
+		Top = if phone then Theme.Size.MinTouch + 16 else 10,
+		OnPick = function(map: string, x: number, z: number)
+			Sounds.play("click")
+			centerOn(map, x, z)
+		end,
+		Consume = function()
+			gestures.consume()
+		end,
+	})
+	local partyColor = Theme.tint(UiPalette.map.party)
+	local function edgeTargets(cached: Canvas.Cached): { Edges.Target }
+		local out: { Edges.Target } = {}
+		local hiddenNow = Fusion.peek(hidden)
+		local here = Fusion.peek(mapId) == cached.mapId
+		local position = if here then myPosition() else nil
+		local function add(entry: Edges.Target, map: Maps.MapDef, worldX: number, worldZ: number)
+			if entry.map == cached.mapId then
+				entry.pixel = Canvas.toPixel(cached, entry.x, entry.z)
+				if position then
+					entry.distance = math.sqrt((position.X - worldX) ^ 2 + (position.Z - worldZ) ^ 2)
+				end
+			else
+				entry.away = Text.now(map.nameKey)
+			end
+			table.insert(out, entry)
+		end
+		local target = Fusion.peek(QuestTrack.Target)
+		if
+			not hiddenNow.objective
+			and target
+			and type(target.map) == "string"
+			and target.x
+			and target.z
+			and Fusion.peek(QuestTrack.Tracked) == true
+		then
+			local map = Maps.get(target.map)
+			if map then
+				add({
+					glyph = "★",
+					color = Theme.Brass.Bright,
+					name = Text.now("worldmap.edge.quest"),
+					map = map.id,
+					x = target.x,
+					z = target.z,
+				}, map, map.offset.x + target.x, map.offset.z + target.z)
+			end
+		end
+		local party = State.Get({ "party" })
+		if not hiddenNow.party and type(party) == "table" and type(party.members) == "table" then
+			for _, member in party.members do
+				local map = if type(member.map) == "string" then Maps.get(member.map) else nil
+				if member.id ~= Players.LocalPlayer.UserId and map then
+					add({
+						glyph = "●",
+						color = partyColor,
+						name = tostring(member.name or ""),
+						map = map.id,
+						x = member.x - map.offset.x,
+						z = member.z - map.offset.z,
+					}, map, member.x, member.z)
+				end
+			end
+		end
+		return out
+	end
+
 	-- Moving markers (positions only) and the live card refresh.
 	local liveClock = 0
 	table.insert(
@@ -918,6 +1068,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				heading = math.deg(math.atan2(look.X, -look.Z))
 			end
 			overlay.step(current, me, heading, Fusion.peek(hidden), stack[1])
+			edges.step(edgeTargets(current), Fusion.peek(center), zoom(), viewSize())
 			liveClock += dt
 			if liveClock >= LIVE_REFRESH then
 				liveClock = 0
@@ -934,7 +1085,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	)
 
 	local filters = Panels.filters(scope, {
-		Position = UDim2.new(0, LIST_WIDTH + 20, 1, -56),
+		Position = if phone then UDim2.new(0, 8, 1, -8) else UDim2.new(0, listWidth + 8, 1, -56),
 		RightGap = DetailCard.WIDTH + 30,
 		Hidden = hidden,
 		Counts = counts,
@@ -950,44 +1101,330 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			filterHeight:set(filters.AbsoluteSize.Y)
 		end)
 	)
+	if phone then
+		-- P4: on the phone the filter panel is a drawer opened from the top icon (its own header folds it again)
+		filters.ZIndex = 32
+		scope:Observer(filterOpen):onBind(function()
+			filters.Visible = Fusion.peek(filterOpen) == true
+		end)
+	end
 
-	return {
-		scope:New("Frame")({
-			Name = "Left",
-			Size = UDim2.new(0, LIST_WIDTH, 1, 0),
-			BackgroundTransparency = 1,
-			[Children] = {
-				search.box,
-				scope:New("ScrollingFrame")({
-					Name = "MapList",
-					Position = UDim2.fromOffset(0, 50),
-					Size = UDim2.new(1, 0, 1, -50),
+	local function centreOnMe()
+		if Fusion.peek(selected) ~= Fusion.peek(mapId) then
+			selected:set(Fusion.peek(mapId) or "city")
+		end
+		local me = myPixel()
+		if me then
+			center:set(me)
+		end
+	end
+
+	-- P8: the Mark button. On: the next tap on the map opens the picker there; a second press cancels.
+	local function toggleMarkMode()
+		Sounds.play("click")
+		local marks = Fusion.peek(marksState)
+		if not Fusion.peek(markMode) and type(marks) == "table" and #marks >= Config.Nav.maxMarks then
+			Toast.push(Text.now("worldmap.mark.full"), "warning", 3)
+			return
+		end
+		hideMenu()
+		if not Fusion.peek(markMode) then
+			closeCard() -- the phone's card sheet would cover the map
+		end
+		markMode:set(not Fusion.peek(markMode))
+	end
+	local markOnColor = scope:Computed(function(use): Color3
+		return if use(markMode) then Theme.Paper.Hover else Theme.Paper.Raised
+	end)
+	local markStroke = scope:New("UIStroke")({
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Color = Theme.Brass.Bright,
+		Thickness = 2,
+		Enabled = markMode,
+	})
+	-- "Where should the mark go?" at the bottom of the map while the button is on.
+	scope:New("TextLabel")({
+		Name = "MarkMode",
+		Parent = view,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -10),
+		Size = UDim2.fromOffset(0, 32),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Theme.Iron.Surface,
+		BackgroundTransparency = 0.1,
+		Visible = markMode,
+		Text = Text.T(scope, "worldmap.mark.mode"),
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Brass.Bright,
+		ZIndex = 30,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+			scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }),
+		},
+	})
+
+	-- The search box and the map list: a column left of the map on PC, a drawer over the map on the phone.
+	local left = scope:New("Frame")({
+		Name = "Left",
+		Size = UDim2.new(0, LIST_WIDTH, 1, 0),
+		BackgroundTransparency = 1,
+		[Children] = {
+			search.box,
+			scope:New("ScrollingFrame")({
+				Name = "MapList",
+				Position = UDim2.fromOffset(0, 50),
+				Size = UDim2.new(1, 0, 1, -50),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				ScrollBarThickness = 5,
+				ScrollBarImageColor3 = Theme.Paper.Rule,
+				Visible = scope:Computed(function(use): boolean
+					return not use(search.active)
+				end),
+				[Children] = {
+					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3) }),
+					Panels.mapList(scope, {
+						Selected = selected,
+						MapId = mapId,
+						Level = level,
+						Highlight = highlight,
+						OnArea = focusArea,
+					}) :: any,
+				},
+			}),
+			search.results,
+		},
+	}) :: Frame
+
+	if not phone then
+		return {
+			left :: Instance,
+			view,
+			Panels.bands(scope, {
+				Position = UDim2.fromOffset(listWidth + 10, 10),
+				Selected = selected,
+				Level = level,
+				OnlyRecommended = onlyRecommended,
+				ShowProfiles = showProfiles,
+			}),
+			filters,
+			card.frame,
+			Panels.bar(scope, {
+				Position = UDim2.new(0, listWidth, 1, 0),
+				Size = UDim2.new(1, -listWidth, 0, 40),
+				ZoomBy = zoomBy,
+				CentreOnMe = centreOnMe,
+			}),
+			-- P8: the Mark button right of the bar's + − "Centre on me" (34 + 34 + 140 px and the gaps)
+			scope:New("TextButton")({
+				Name = "MarkButton",
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, listWidth + 226, 1, -20),
+				Size = UDim2.fromOffset(140, 34),
+				BackgroundColor3 = markOnColor,
+				Text = scope:Computed(function(use): string
+					return `🚩 {Text.get(use, "worldmap.mark.button")}`
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Text,
+				[OnEvent("Activated")] = toggleMarkMode,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					markStroke,
+				},
+			}),
+		}
+	end
+
+	-- Phone (P4) ---------------------------------------------------------------------------------------------------
+	local queryBox = (search.box :: Instance):FindFirstChild("Query", true) :: TextBox?
+	left.Size = UDim2.new(0, LIST_WIDTH + 16, 1, 0)
+	left.BackgroundColor3 = Theme.Paper.Surface
+	left.BackgroundTransparency = 0.02
+	left.ZIndex = 40
+	left.Active = true
+	scope:Observer(drawerOpen):onBind(function()
+		left.Visible = Fusion.peek(drawerOpen) == true
+	end)
+	scope:New("UIPadding")({
+		Parent = left,
+		PaddingTop = UDim.new(0, 8),
+		PaddingLeft = UDim.new(0, 8),
+		PaddingBottom = UDim.new(0, 8),
+	})
+	scope:New("UIStroke")({ Parent = left, Color = Theme.Paper.Rule })
+
+	local function iconButton(order: number, props: { [any]: any }): Instance
+		local base: { [any]: any } = {
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Theme.Iron.Surface,
+			BackgroundTransparency = 0.1,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Body,
+			TextColor3 = Theme.Iron.Text,
+			ZIndex = 26,
+		}
+		for key, value in props do
+			base[key] = value
+		end
+		local children = base[Children] or {}
+		base[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({ ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Theme.Brass.Line }),
+			children,
+		}
+		return scope:New("TextButton")(base :: any)
+	end
+	local function toggleDrawer(focus: boolean)
+		Sounds.play("click")
+		local open = not Fusion.peek(drawerOpen) or focus
+		drawerOpen:set(open)
+		if open and focus and queryBox then
+			queryBox:CaptureFocus()
+		end
+	end
+
+	-- Top right of the map: search, the map list, the filters.
+	scope:New("Frame")({
+		Name = "TopIcons",
+		Parent = view,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0, 8),
+		Size = UDim2.fromOffset(0, Theme.Size.MinTouch),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		ZIndex = 26,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Right,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 6),
+			}),
+			iconButton(1, {
+				Name = "SearchIcon",
+				Text = "",
+				[OnEvent("Activated")] = function()
+					gestures.consume()
+					toggleDrawer(true)
+				end,
+				-- a drawn lens, as in the search box (the fonts have none)
+				[Children] = scope:New("Frame")({
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(18, 18),
 					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					CanvasSize = UDim2.new(),
-					AutomaticCanvasSize = Enum.AutomaticSize.Y,
-					ScrollBarThickness = 5,
-					ScrollBarImageColor3 = Theme.Paper.Rule,
-					Visible = scope:Computed(function(use): boolean
-						return not use(search.active)
-					end),
+					ZIndex = 27,
 					[Children] = {
-						scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3) }),
-						Panels.mapList(scope, {
-							Selected = selected,
-							MapId = mapId,
-							Level = level,
-							Highlight = highlight,
-							OnArea = focusArea,
-						}) :: any,
+						scope:New("Frame")({
+							Position = UDim2.fromOffset(1, 1),
+							Size = UDim2.fromOffset(11, 11),
+							BackgroundTransparency = 1,
+							ZIndex = 27,
+							[Children] = {
+								scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+								scope:New("UIStroke")({ Color = Theme.Iron.Text, Thickness = 2 }),
+							},
+						}),
+						scope:New("Frame")({
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromOffset(14, 14),
+							Size = UDim2.fromOffset(3, 8),
+							Rotation = -45,
+							BackgroundColor3 = Theme.Iron.Text,
+							BorderSizePixel = 0,
+							ZIndex = 27,
+							[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+						}),
 					},
 				}),
-				search.results,
+			}),
+			iconButton(2, {
+				Name = "MapsIcon",
+				Text = scope:Computed(function(use): string
+					return `≡ {Text.get(use, "worldmap.phone.maps")}`
+				end),
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return if use(drawerOpen) then Theme.Iron.Raised else Theme.Iron.Surface
+				end),
+				[OnEvent("Activated")] = function()
+					gestures.consume()
+					toggleDrawer(false)
+				end,
+				[Children] = scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+			}),
+			iconButton(3, {
+				Name = "FiltersIcon",
+				Text = Text.T(scope, "worldmap.filter.title"),
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return if use(filterOpen) then Theme.Iron.Raised else Theme.Iron.Surface
+				end),
+				[OnEvent("Activated")] = function()
+					gestures.consume()
+					Sounds.play("click")
+					drawerOpen:set(false)
+					setFilterOpen(not Fusion.peek(filterOpen))
+				end,
+				[Children] = scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+			}),
+		},
+	})
+
+	-- Right edge, small: + − ◎ and the Mark button.
+	local function side(order: number, text: Fusion.UsedAs<string>, onClick: () -> (), extra: { any }?): Instance
+		return scope:New("TextButton")({
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(SIDE, SIDE),
+			BackgroundColor3 = if order == 4 then markOnColor else Theme.Iron.Surface,
+			BackgroundTransparency = 0.1,
+			Text = text,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Large,
+			TextColor3 = Theme.Iron.Text,
+			ZIndex = 26,
+			[OnEvent("Activated")] = function()
+				gestures.consume()
+				onClick()
+			end,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				(extra or {}) :: any,
 			},
-		}),
-		view,
+		})
+	end
+	scope:New("Frame")({
+		Name = "SideButtons",
+		Parent = view,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -8, 0.5, 0),
+		Size = UDim2.fromOffset(SIDE, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 26,
+		[Children] = {
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+			side(1, "+", function()
+				zoomBy(1)
+			end),
+			side(2, "−", function()
+				zoomBy(-1)
+			end),
+			side(3, "◎", centreOnMe),
+			side(4, "🚩", toggleMarkMode, { markStroke }),
+		},
+	})
+
+	return {
+		view :: Instance,
+		left,
 		Panels.bands(scope, {
-			Position = UDim2.fromOffset(LIST_WIDTH + 22, 10),
+			Position = UDim2.fromOffset(8, 8),
 			Selected = selected,
 			Level = level,
 			OnlyRecommended = onlyRecommended,
@@ -995,20 +1432,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		}),
 		filters,
 		card.frame,
-		Panels.bar(scope, {
-			Position = UDim2.new(0, LIST_WIDTH + 12, 1, 0),
-			Size = UDim2.new(1, -(LIST_WIDTH + 12), 0, 40),
-			ZoomBy = zoomBy,
-			CentreOnMe = function()
-				if Fusion.peek(selected) ~= Fusion.peek(mapId) then
-					selected:set(Fusion.peek(mapId) or "city")
-				end
-				local me = myPixel()
-				if me then
-					center:set(me)
-				end
-			end,
-		}),
 	}
 end
 

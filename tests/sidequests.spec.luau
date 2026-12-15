@@ -41,6 +41,12 @@ local KNOWN_TYPES = {
 	use = true,
 	deliver = true,
 	escort = true, -- S106: side_boneTree (Wanda leads); S107: side_ash_wells, side_ash_king; S108: side_fp_ledge, side_fp_boat
+	-- Q-typy-zadan: the encounter types (QuestEncounterService, Logic/QuestSpawns); side_fp_stampede's pack leader
+	defend = true,
+	packLeader = true,
+	track = true,
+	mechanic = true,
+	miniboss = true,
 }
 
 local function hasKey(key: string): boolean
@@ -285,7 +291,7 @@ describe("Side quest data", function()
 				end
 			end
 		end
-		expect(count).toBe(6)
+		expect(count).toBe(7) -- owner 2026-12-15: + the Master Angler by Wit's hut
 	end)
 
 	-- S108: every NPC of the Frost Peaks but the scout stands on a place of Areas/frostpeak npcSpots (position, facing)

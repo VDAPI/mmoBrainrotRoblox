@@ -64,6 +64,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PanelHeader = require(script.Parent.PanelHeader)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local StoryGuide = require(ReplicatedStorage.Shared.Logic.StoryGuide)
+local StoryGuideState = require(script.Parent.Parent.Parent.StoryGuideState)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
@@ -86,7 +87,8 @@ local HEADER = 28
 local GAP = 3
 local PAD_TOP, PAD_BOTTOM = 6, 8
 local GRIP, GRIP_TOUCH = 22, 30
-local GUIDE_W, GUIDE_H = 30, 28
+local GUIDE_W, GUIDE_H = 64, 28 -- audit R01 P2: the "Idź do" button (was "→")
+local GO_ENTRY = 56 -- an entry's "Idź do"
 local ARROW = 28
 local ELEMENT = "questTracker"
 -- S29: a finished objective pulses for this long (seconds), then keeps a soft green glow.
@@ -126,8 +128,9 @@ local function aimPoint(target: QuestTrack.Target?): Vector3?
 end
 
 export type Props = {
-	-- S25: "Guide" to the tracked quest's target (NavController).
-	Guide: ((target: QuestTrack.Target) -> ())?,
+	-- S25: the way to the tracked quest's target (NavController). Audit R01 P2 (2026-12-15): "Idź do", the walk along
+	-- the whole route.
+	GoTo: ((target: QuestTrack.Target) -> ())?,
 	-- Owner 2026-12-08 (POPRAWKI1 #8): an entry's "→" sets the quest the arrow, the minimap and the map lead to
 	-- (QuestController.Track; nil = the story quest).
 	Track: ((focus: QuestTrack.Focus) -> ())?,
@@ -510,7 +513,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local back = QuestText.returnTo(use, rowList)
 				if back ~= "" then
 					order += 1
-					local canGuide = props ~= nil and props.Guide ~= nil and guide ~= nil and guide.x ~= nil
+					local canGuide = props ~= nil and props.GoTo ~= nil and guide ~= nil and guide.x ~= nil
 					table.insert(
 						list,
 						s:New("Frame")({
@@ -520,7 +523,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							[Children] = {
 								s:New("UIPadding")({ PaddingLeft = UDim.new(0, INDENT) }),
 								s:New("TextLabel")({
-									Size = UDim2.new(1, if canGuide then -34 else 0, 1, 0),
+									Size = UDim2.new(1, if canGuide then -(GO_ENTRY + 4) else 0, 1, 0),
 									BackgroundTransparency = 1,
 									TextWrapped = true,
 									TextScaled = false,
@@ -536,16 +539,16 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 										Name = "GuideTurnIn",
 										AnchorPoint = Vector2.new(1, 0.5),
 										Position = UDim2.fromScale(1, 0.5),
-										Size = UDim2.fromOffset(30, 26),
+										Size = UDim2.fromOffset(GO_ENTRY, 26),
 										BackgroundColor3 = Theme.Iron.Raised,
 										BackgroundTransparency = 0.2,
-										Text = "→",
+										Text = Text.get(use, "nav.goTo"),
 										FontFace = Theme.Fonts.BodyBold,
 										TextSize = Theme.TextSize.Small,
 										TextColor3 = Theme.Brass.Bright,
 										[OnEvent("Activated")] = function()
-											if props and props.Guide and guide then
-												props.Guide(guide)
+											if props and props.GoTo and guide then
+												props.GoTo(guide)
 											end
 										end,
 										[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -642,36 +645,40 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				},
 			}) :: TextButton
 			Tooltip.attach(s, row, e.tip)
-			-- owner 2026-12-08 (POPRAWKI1 #8): "→" picks this quest for the arrow; on the one it leads to now it starts
-			-- the walk there ("Prowadź", like the header's →)
+			-- owner 2026-12-08 (POPRAWKI1 #8): the entry's button picks this quest for the arrow. Audit R01 P2 (2026-12-15,
+			-- one meaning): "Idź do" picks it and walks there at once (the quest's target follows the pick on the next frame)
 			if e.focusable and props and props.Track then
 				local side = if touch then ROW_TOUCH else ROW_PC
 				local focused = e.focused == true
 				local pick = s:New("TextButton")({
 					Name = "Pick",
 					LayoutOrder = 4,
-					Size = UDim2.fromOffset(side + 2, side - 2),
+					Size = UDim2.fromOffset(GO_ENTRY, side - 2),
 					AutoButtonColor = true,
 					BackgroundColor3 = if focused then Theme.Brass.Bright else Theme.Iron.Raised,
 					BackgroundTransparency = if focused then 0.1 else 0.35,
-					Text = "→",
+					Text = Text.get(use, "nav.goTo"),
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
-					TextColor3 = if focused then Theme.Iron.Surface else Theme.Iron.TextMuted,
+					TextColor3 = if focused then Theme.Iron.Surface else Theme.Iron.Text,
 					[OnEvent("Activated")] = function()
-						if focused then
+						local function go()
 							local target = Fusion.peek(QuestTrack.Target)
-							if props.Guide and target and target.x ~= nil then
-								props.Guide(target)
+							if props.GoTo and target and target.x ~= nil then
+								props.GoTo(target)
 							end
+						end
+						if focused then
+							go()
 						elseif props.Track then
 							props.Track(e.focus)
+							task.defer(go)
 						end
 					end,
 					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				}) :: TextButton
 				pick.Parent = row
-				Tooltip.attach(s, pick, Text.get(use, if focused then "tracker.pick.walk" else "tracker.pick.arrow"))
+				Tooltip.attach(s, pick, Text.get(use, "tracker.pick.walk"))
 			end
 			table.insert(list, row)
 			if isOpen and e.body then
@@ -867,17 +874,64 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				})
 			elseif nextQuest then
 				-- owner 2026-12-10 (the first hour): the story waits for a level; the tracker said nothing, now it says
-				-- from which level and sends the player to the side quests (the golden guide leads, Logic/StoryGuide)
-				local waitText = Text.get(use, "quest.tracker.storyWait", { level = StoryGuide.waitLevel(q, level) })
+				-- from which level and sends the player to the side quests (the golden guide leads, Logic/StoryGuide).
+				-- start-R02 (audit P8): how much EXP is still missing (a thin bar) and what the arrow leads to now
+				local waitLevel = StoryGuide.waitLevel(q, level) or nextQuest.level
+				local exp = tonumber(use(State.Value({ "character", "exp" }))) or 0
+				local missing = StoryGuide.waitMissing(level, exp, waitLevel)
+				local pct = math.clamp(math.ceil(missing * 100), 1, 100)
+				local waitText = Text.get(use, "quest.tracker.storyWait", { level = waitLevel })
+				local missText = Text.get(use, "quest.tracker.storyWaitMissing", { pct = pct })
+				local lead = use(StoryGuideState.Lead)
+				local leadText: string? = nil
+				if lead and lead.quest then
+					leadText = Text.get(
+						use,
+						"quest.tracker.storyWaitLead",
+						{ quest = Text.get(use, `quest.{lead.quest}.title`) }
+					)
+				elseif lead and lead.npc then
+					leadText = Text.get(use, "quest.tracker.storyWaitLead", { quest = npcName(lead.npc) })
+				end
 				local tipText = Text.get(use, "quest.tracker.storyWaitTip")
 				table.insert(questEntries, {
 					key = `wait:{nextQuest.id}`,
-					text = waitText,
+					text = `{waitText} · {missText}`,
 					color = Theme.Iron.TextMuted,
-					tip = `{waitText}\n{tipText}`,
+					tip = `{waitText} · {missText}\n{leadText or tipText}`,
 					openFirst = true,
 					body = function()
-						line(tipText, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
+						order += 1
+						table.insert(
+							list,
+							s:New("Frame")({
+								Name = "StoryWaitBar",
+								LayoutOrder = order,
+								Size = UDim2.new(1, 0, 0, 8),
+								BackgroundTransparency = 1,
+								[Children] = {
+									s:New("UIPadding")({
+										PaddingLeft = UDim.new(0, INDENT),
+										PaddingRight = UDim.new(0, INDENT),
+										PaddingTop = UDim.new(0, 2),
+										PaddingBottom = UDim.new(0, 2),
+									}),
+									Bar(s, {
+										Name = "Progress",
+										Size = UDim2.fromScale(1, 1),
+										Value = 1 - missing,
+										Max = 1,
+										Color = Theme.Brass.Bright,
+										Surface = "iron",
+									}),
+								},
+							})
+						)
+						if leadText then
+							line(leadText, Theme.Brass.Bright, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
+						else
+							line(tipText, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
+						end
 					end,
 				})
 			end
@@ -1144,7 +1198,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						-- what the grip, the guide button and the arrow leave
 						Size = scope:Computed(function(use): UDim2
 							local grip = if use(touch) then GRIP_TOUCH else GRIP
-							local guide = if use(touch) then Theme.Size.MinTouch else GUIDE_W
+							local guide = if use(touch) then math.max(GUIDE_W, Theme.Size.MinTouch) else GUIDE_W
 							return UDim2.new(1, -(grip + guide + ARROW + 16), 1, 0)
 						end),
 						BackgroundTransparency = 1,
@@ -1172,23 +1226,23 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						Size = scope:Computed(function(use): UDim2
 							local side = Theme.Size.MinTouch
 							return if use(touch)
-								then UDim2.fromOffset(side, side)
+								then UDim2.fromOffset(math.max(GUIDE_W, side), side)
 								else UDim2.fromOffset(GUIDE_W, GUIDE_H)
 						end),
 						BackgroundColor3 = Theme.Iron.Raised,
 						BackgroundTransparency = 0.2,
-						Text = "→",
+						Text = Text.T(scope, "nav.goTo"),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Brass.Bright,
 						Visible = scope:Computed(function(use): boolean
 							local target = use(QuestTrack.Target)
-							return props ~= nil and props.Guide ~= nil and target ~= nil and target.x ~= nil
+							return props ~= nil and props.GoTo ~= nil and target ~= nil and target.x ~= nil
 						end),
 						[OnEvent("Activated")] = function()
 							local target = Fusion.peek(QuestTrack.Target)
-							if props and props.Guide and target then
-								props.Guide(target)
+							if props and props.GoTo and target then
+								props.GoTo(target)
 							end
 						end,
 						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),

@@ -30,7 +30,7 @@ local function shownName(bossId: string?, attackId: string?, patternId: string?)
 end
 
 -- Telegraph colours of CombatFxController (ELEMENT_COLORS, TELEGRAPH_COLOR) and the mechanics / lethal of Config.
-local TELE_COLORS = { "#D64A3E", "#FF7A1A", "#7FD4FF", "#E8E25A", "#7ACB3A", CFG.lethalColor }
+local TELE_COLORS = { "#FF7A1A", "#7FD4FF", "#E8E25A", "#7ACB3A", CFG.cue.run, CFG.cue.together, CFG.lethalArea }
 for _, hex in CFG.mechanicColors do
 	table.insert(TELE_COLORS, hex)
 end
@@ -146,9 +146,8 @@ T.describe("Boss telegraph visibility (S160)", function()
 			local r, g, b = Contrast.rgb(v)
 			T.expect({ hex, math.max(r, g, b) >= 0.94 * 255 }).toEqual({ hex, true })
 		end
-		-- dark crimson of a lethal blow turns into a bright red rim
-		T.expect(Contrast.luminance(BossCast.vivid(CFG.lethalColor)) > Contrast.luminance(CFG.lethalColor) * 3)
-			.toBe(true)
+		-- a deep red is lifted towards white until it glows on dark ground
+		T.expect(Contrast.luminance(BossCast.vivid("#8B0A1E")) > Contrast.luminance("#8B0A1E") * 3).toBe(true)
 		local r, g, b = Contrast.rgb(BossCast.vivid("#808080"))
 		T.expect(r == g and g == b).toBe(true)
 	end)

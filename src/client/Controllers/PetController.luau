@@ -15,19 +15,47 @@
 -- client/Anim/PetRig (Logic/PetMotion: gaits by its pace, a sit after standing, wingbeats, a frog's hops, blinking):
 -- it stands on its feet (no whole-model hop or breath) and a flyer leans by its own motion. Far from the camera the
 -- bones are updated less often (ANIM_FAR) and not at all beyond ANIM_OFF.
+-- Owner 2026-12-15 (pets variant A, PetService): a fighting pet runs to the monster named by its model's PetTarget
+-- (melee pets to Data/PetCombat STYLE reach, ranged ones keep their place by the owner) and on every new PetStrike hops
+-- at it with a small flash (ranged: a short beam), larger for a skill (PetSkill). The damage is the server's.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local Library = require(script.Parent.Parent.Vfx.Library)
+local PetCombat = require(ReplicatedStorage.Shared.Data.PetCombat)
+local PetWindow = require(script.Parent.Parent.UI.Screens.PetWindow)
 local PetRig = require(script.Parent.Parent.Anim.PetRig)
 local PetWander = require(ReplicatedStorage.Shared.Logic.PetWander)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
+local WardrobeStart = require(script.Parent.Parent.UI.WardrobeStart)
 
 local PetController = {
 	Name = "PetController",
+	Deps = { "WindowManager" },
 }
+
+-- owner 2026-12-15 (pets variant A): the pet window (the HUD's pet ring, the wardrobe's pet tab)
+function PetController.Init(registry)
+	local WindowManager = registry.Get("WindowManager")
+	WindowManager.Register({
+		id = "pet",
+		titleKey = "window.pet.title",
+		size = Vector2.new(440, 370), -- small: it never hides much of the world (owner 2026-12-15)
+		build = function(windowScope: any)
+			return PetWindow(windowScope, {
+				ChangePet = function()
+					WardrobeStart.kind = "pet"
+					WindowManager.Close("wardrobe")
+					WindowManager.Open("wardrobe")
+				end,
+			})
+		end,
+	})
+end
 
 local FOLLOW_OFFSET = Vector3.new(2.6, 0, 2.4) -- the owner's back right, in the owner's space
 local TELEPORT_DISTANCE = 60
@@ -80,7 +108,40 @@ type PetState = {
 	still: number, -- seconds without moving (a skinned pet sits after a while)
 	shownYaw: number, -- the yaw of the last frame (the turn rate of a skinned pet's motion)
 	animAt: number, -- the clock of the bones' last update
+	strike: number, -- the last PetStrike seen
+	leap: number, -- seconds left of the strike hop
 }
+
+-- the fight look (owner 2026-12-15)
+local FIGHT = {
+	leap = 0.32, -- seconds of the strike hop
+	leapHeight = 1.4,
+	meleeGap = 2.2, -- studs a melee pet stands short of its reach from the monster's centre
+	followRange = 40, -- a target farther from the owner is ignored (the server's leash is 30)
+	flash = 1.6,
+	skillFlash = 3,
+}
+
+-- The monster model with attribute EntityId == id (cached until it leaves).
+local targetCache: { [string]: Model } = {}
+local function monsterModel(id: string): Model?
+	local cached = targetCache[id]
+	if cached and cached.Parent then
+		return cached
+	end
+	targetCache[id] = nil
+	local folder = Workspace:FindFirstChild("Monsters")
+	if not folder then
+		return nil
+	end
+	for _, child in folder:GetChildren() do
+		if child:IsA("Model") and child:GetAttribute("EntityId") == id then
+			targetCache[id] = child
+			return child
+		end
+	end
+	return nil
+end
 
 local function wrap(angle: number): number
 	return (angle + math.pi) % (2 * math.pi) - math.pi
@@ -232,6 +293,8 @@ function PetController.Start()
 			still = 0,
 			shownYaw = yawOf(look.X, look.Z),
 			animAt = 0,
+			strike = (pet:GetAttribute("PetStrike") :: number?) or 0,
+			leap = 0,
 		}
 		states[pet] = created
 		return created
@@ -292,6 +355,45 @@ function PetController.Start()
 			local mode =
 				PetWander.think(state.brain, dt, state.x, state.z, rootAt.X, rootAt.Z, ownerMoving, fx, fz, valid)
 
+			-- owner 2026-12-15: the fight (PetService's attributes): a melee pet runs to the monster, then hops on a strike
+			local petId = pet:GetAttribute("PetId")
+			local style = if type(petId) == "string" then PetCombat.STYLE[petId] else nil
+			local targetId = pet:GetAttribute("PetTarget")
+			local target = if type(targetId) == "string" then monsterModel(targetId) else nil
+			local targetAt = if target then target:GetPivot().Position else nil
+			if
+				targetAt
+				and Vector3.new(targetAt.X - rootAt.X, 0, targetAt.Z - rootAt.Z).Magnitude > FIGHT.followRange
+			then
+				targetAt = nil
+			end
+			if targetAt and style and not style.ranged then
+				local away = Vector3.new(state.x - targetAt.X, 0, state.z - targetAt.Z)
+				local stand = math.max(1, style.reach - FIGHT.meleeGap)
+				local dir = if away.Magnitude > 1e-3 then away.Unit else Vector3.xAxis
+				state.brain.tx, state.brain.tz = targetAt.X + dir.X * stand, targetAt.Z + dir.Z * stand
+				mode = "follow"
+			end
+			local strikeNo = pet:GetAttribute("PetStrike")
+			if type(strikeNo) == "number" and strikeNo ~= state.strike then
+				state.strike = strikeNo
+				if targetAt then
+					state.leap = FIGHT.leap
+					local def = Cosmetics.get(if type(petId) == "string" then petId else "")
+					local color = if def then Color3.fromHex(def.color) else Color3.new(1, 1, 1)
+					local skill = pet:GetAttribute("PetSkill")
+					local size = if skill == "basic" or skill == nil then FIGHT.flash else FIGHT.skillFlash
+					local hitAt = targetAt + Vector3.new(0, 2, 0)
+					-- an effect that fails never stops the pets' frame
+					pcall(function()
+						if style and style.ranged then
+							Library.beam(pet:GetPivot().Position, hitAt, color, 0.25, 0.15)
+						end
+						Library.impactFlash(hitAt, size, color, { simple = true })
+					end)
+				end
+			end
+
 			-- speed towards the brain's target, slowing down on arrival
 			local dx, dz = state.brain.tx - state.x, state.brain.tz - state.z
 			local distance = math.sqrt(dx * dx + dz * dz)
@@ -330,7 +432,9 @@ function PetController.Start()
 
 			-- facing: where it goes, else the owner (or the glance aside); turning is smoothed
 			local wantYaw: number
-			if pace > 0.4 then
+			if targetAt and (pace <= 0.4 or state.leap > 0) then
+				wantYaw = yawOf(targetAt.X - state.x, targetAt.Z - state.z)
+			elseif pace > 0.4 then
 				wantYaw = yawOf(state.vx, state.vz)
 			else
 				wantYaw = yawOf(rootAt.X - state.x, rootAt.Z - state.z) + state.brain.glance
@@ -356,6 +460,10 @@ function PetController.Start()
 				local lean = if groundY then normal:Lerp(Vector3.yAxis, 1 - MOVE.slopeLean).Unit else Vector3.yAxis
 				state.up = state.up:Lerp(lean, math.min(1, dt * 10)).Unit
 				up = state.up
+			end
+			if state.leap > 0 then
+				state.leap = math.max(0, state.leap - dt)
+				height += math.sin((1 - state.leap / FIGHT.leap) * math.pi) * FIGHT.leapHeight
 			end
 			local position = Vector3.new(state.x, height, state.z)
 			-- keep the facing flat to the slope (lookAt fails when face and up are parallel, never the case here)

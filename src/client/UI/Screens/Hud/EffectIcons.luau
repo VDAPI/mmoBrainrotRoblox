@@ -80,9 +80,26 @@ local GLYPHS: { [string]: Glyph } = {
 	sighted = { glyph = "◎", good = false }, -- S77: Draw a Bead, the source's hits on the bearer crit more
 	arcaneCharge = { glyph = "🔮", good = true }, -- S80: Arcane Charges (count in the corner)
 	empowered = { glyph = "★", good = true }, -- S80: Empowering Invocation (uses left in the corner)
+	-- Hunter A (Data/HunterRules): Focus charges and Momentum stacks (counts in the corner; Hud/HunterMeter too), the
+	-- Trophy Seal's bonus
+	focus = { glyph = "◎", good = true },
+	momentum = { glyph = "»", good = true },
+	trophySeal = { glyph = "🏆", good = true },
+	embers = { glyph = "🔥", good = true }, -- Kapłan A (pakiet C): the Slayer's Embers (count in the corner)
+	torment = { glyph = "▼", good = false }, -- Hunter A P4: Dive's Torment, less healing and shields
+	headhunter = { glyph = "❖", good = true }, -- Hunter A P5: Headhunter, +% per Elite (stacks in the corner)
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
-local ALWAYS_COUNT: { [string]: boolean } = { arcaneCharge = true, empowered = true, chill = true } -- S141: chill
+-- S141: chill; Hunter A: focus, momentum, headhunter; Kapłan A: embers
+local ALWAYS_COUNT: { [string]: boolean } = {
+	arcaneCharge = true,
+	empowered = true,
+	chill = true,
+	focus = true,
+	momentum = true,
+	embers = true,
+	headhunter = true,
+}
 
 -- S72: count / max / full only for the Fury counter.
 type Entry = {

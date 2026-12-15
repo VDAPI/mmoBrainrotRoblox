@@ -95,6 +95,41 @@ function Bus.publish(guildId: string, message: Message)
 	end)
 end
 
+-- One topic for every server (2026-12-15, audyt-spolecznosc members P1/P2) -----------------------------------------
+-- Config.GuildRecruit.topic: invitations by name to a player on another server ("inv") and accepted requests
+-- ("accepted"). Handled here at once too (the player may be on this server), the echo is ignored.
+
+local globalHandler: (message: Message) -> () = function(_message: Message) end
+
+-- Yields. Once from GuildService.Start.
+function Bus.subscribeGlobal(onMessage: (message: Message) -> ())
+	globalHandler = onMessage
+	local ok, err = pcall(function()
+		return MessagingService:SubscribeAsync(Config.GuildRecruit.topic, function(packet)
+			local message = packet.Data
+			if type(message) == "table" and message.s ~= Bus.ServerId and type(message.op) == "string" then
+				globalHandler(message)
+			end
+		end)
+	end)
+	if not ok then
+		warnOnce("MessagingService", err)
+	end
+end
+
+function Bus.publishGlobal(message: Message)
+	message.s = Bus.ServerId
+	task.spawn(globalHandler, message)
+	task.spawn(function()
+		local ok, err = pcall(function()
+			MessagingService:PublishAsync(Config.GuildRecruit.topic, message)
+		end)
+		if not ok then
+			warnOnce("MessagingService", err)
+		end
+	end)
+end
+
 -- Presence ----------------------------------------------------------------------------------------
 
 -- Marks members online (jobId) or offline (nil). Yields.

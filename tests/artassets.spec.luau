@@ -218,10 +218,18 @@ T.describe("Art files (S52)", function()
 			end
 		end
 		local unused = {}
+		-- Owner 2026-12-15 (audit R01 teleporty P2): the dungeon stones are gone (Logic/StoneRenames); their pictures stay
+		-- in the uploaded sheets until the next repack (tools/icons/import_png.py would blank the sheets' asset ids).
 		-- S118: quest objective items ("quest/<item>") are not items; tests/itemicons checks their texts.
 		for key in Atlas.PNG do
 			local quest = string.sub(key, 1, 6) == "quest/"
-			if not used[key] and not quest and not (string.sub(key, 1, 3) == "ui/" and Atlas.ICONS[key]) then
+			local old = string.sub(key, 1, 18) == "misc/stone_dungeon"
+			if
+				not used[key]
+				and not quest
+				and not old
+				and not (string.sub(key, 1, 3) == "ui/" and Atlas.ICONS[key])
+			then
 				table.insert(unused, key)
 			end
 		end

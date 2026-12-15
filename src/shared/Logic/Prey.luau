@@ -19,8 +19,9 @@ local REGION_MAPS = { "meadows", "duskwood", "ashen", "frostpeak" }
 
 export type Ground = { map: string, area: Areas.Area }
 
--- Hunting grounds that cover `level`; the nearest one by level when none does (never empty).
-function Prey.grounds(level: number): { Ground }
+-- Every hunting ground of the region maps (the contracts' pool), by map and level. Owner 2026-12-15: also the
+-- candidates of the day's route (Logic/DayRoute).
+function Prey.allGrounds(): { Ground }
 	local all: { Ground } = {}
 	for _, mapId in REGION_MAPS do
 		for _, area in AreaAdvice.sorted(mapId) do
@@ -29,6 +30,12 @@ function Prey.grounds(level: number): { Ground }
 			end
 		end
 	end
+	return all
+end
+
+-- Hunting grounds that cover `level`; the nearest one by level when none does (never empty).
+function Prey.grounds(level: number): { Ground }
+	local all = Prey.allGrounds()
 	local fit: { Ground } = {}
 	for _, ground in all do
 		if ground.area.lv[1] <= level and level <= ground.area.lv[2] then

@@ -7,6 +7,8 @@
 -- the effect icons' size; a phone keeps them at their own place.
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD tooltip at most 48 characters): the returning bonus's
 -- tooltip says the bonus; its minutes are the caption under the icon.
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): the weapon oil (character.oil, OilService) first after the returning
+-- bonus, next to the blessing on the name: its flask with the time left, the tooltip its name and the bonus.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,6 +17,7 @@ local BlessingBadge = require(script.Parent.BlessingBadge)
 local Blessings = require(ReplicatedStorage.Shared.Data.Blessings)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Families = require(ReplicatedStorage.Shared.Data.Families)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
@@ -101,6 +104,7 @@ end
 local function BlessingIcon(scope: Scope, position: Fusion.UsedAs<UDim2>, size: number?): Instance
 	local side = size or SIZE
 	local elixirs = State.Value({ "character", "elixirs" })
+	local oil = State.Value({ "character", "oil" })
 	local now = scope:Value(Clock.now())
 	local accumulator = 0
 	table.insert(
@@ -139,11 +143,40 @@ local function BlessingIcon(scope: Scope, position: Fusion.UsedAs<UDim2>, size: 
 		end)
 	)
 
-	-- Rebuilt only when the set of elixirs changes; the clock just updates each countdown text.
+	-- Rebuilt only when the set of elixirs (or the oil) changes; the clock just updates each countdown text.
 	local icons = scope:Computed(function(use, s: Scope): { Instance }
 		local list = {}
 		local t = Fusion.peek(now)
 		local order = 0
+		local saved = use(oil)
+		if type(saved) == "table" and saved.expiresAt > t then
+			order += 1
+			local itemId = `oil_{saved.family}`
+			local def = Items.get(itemId)
+			local family = Families.get(saved.family)
+			local expiresAt = saved.expiresAt
+			local name = if def and def.nameKey then Text.get(use, def.nameKey) else itemId
+			local effect = Text.get(use, "oil.hud", {
+				pct = Blessings.OIL_VALUE,
+				family = if family then Text.get(use, family.nameKey) else saved.family,
+			})
+			local tip = `{name}\n{effect}`
+			table.insert(
+				list,
+				icon(
+					s,
+					side,
+					order,
+					"💧",
+					if def then Theme.tint(def.icon.color) else Theme.Iron.Link,
+					s:Computed(function(use2): number
+						return Time.remaining(expiresAt, use2(now))
+					end),
+					tip,
+					itemId
+				)
+			)
+		end
 		for stat, expiresAt in (use(elixirs) or {}) :: { [string]: number } do
 			if expiresAt > t then
 				order += 1

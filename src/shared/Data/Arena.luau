@@ -65,7 +65,19 @@ export type ArenaShopEntry = {
 	group: "upgrade" | "look" | "cosmetic" | "blessing" | "travel",
 }
 -- S128: the reward of the best tier of a finished season (Data/Titles id, Data/Cosmetics ids, Dragon Shards by mail).
-export type SeasonReward = { title: string, cosmetics: { string }?, shards: number? }
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): `title` from Silver up (Bronze has none), `looks` = the
+-- slots of the season's rotating set (SEASON_LOOKS: "frame", "aura") resolved by ArenaRules.seasonReward, `tokens` =
+-- Arena Tokens outside the week cap (Bronze).
+export type SeasonReward = {
+	title: string?,
+	looks: { string }?,
+	cosmetics: { string }?,
+	shards: number?,
+	tokens: number?,
+}
+-- 2026-12-15 arena_ranking_wdr: one set of season looks (a frame and an aura with the set's sign); the sets go in turn,
+-- one per season (ArenaRules.seasonLook), so every month gives a frame and an aura the month before did not.
+export type SeasonLook = { id: string, frame: string, aura: string }
 -- S130 (DESIGN-17 §8): the Champion's Tournament reward of a place (1 champion, 2 finalist, 3 both semifinal
 -- losers): Dragon Shards, a timed title (Data/Titles req.kind "timed") for `titleDays` and cosmetics never sold
 -- (Data/Cosmetics obtain.event = "tourney"); everything by one mail parcel.
@@ -83,6 +95,12 @@ export type Tourney = {
 	-- owner 2026-12-11: place shards x clamp(players / fullAt, minShare, 1) (an empty bracket of friends pays less)
 	fullAt: number,
 	minShare: number,
+	-- 2026-12-15 turniej_wdr (audit P3/P4/P6/P7): a bracket group below `mergeBelow` confirmed players joins its
+	-- neighbour; announcements `remind` s before the start; the Hall keeps `hallKeep` champions a bracket
+	mergeBelow: number,
+	remind: { number },
+	confirmWarn: number,
+	hallKeep: number,
 	rewards: { TourneyReward },
 }
 
@@ -178,6 +196,13 @@ local LIMITS = { sameOpponentDaily = 3, history = 10 }
 local TOKENS = { win1v1 = 10, loss1v1 = 4, win3v3 = 12, loss3v3 = 5, firstMatches = 3, firstMul = 2 }
 local tokensWeekCap = 600
 
+-- 2026-12-15 arena_mecz_wdr (audit arena_mecz P4, P5): "Surrender" opens at the `after`-th second of a round's fight
+-- (a loss without tokens, like leaving). The queue says "usually about N min": the mean wait of this server's last
+-- `samples` offers of the mode (none older than `maxAge` s, at least `minSamples` of them), else `typical<mode>` s;
+-- after `wideAfter` s of waiting in the global queue it says "searching wider" instead.
+local SURRENDER = { after = 30 }
+local WAIT = { typical1v1 = 60, typical3v3 = 180, wideAfter = 120, samples = 12, minSamples = 3, maxAge = 3600 }
+
 -- S128: the arena shop (DESIGN-17 §6). Blessings of every line up to Heroic, the Return Stone and the arena
 -- cosmetics; nothing with bonuses. Owner 2026-10-31 (Data/Binding "currency"): the stones and blessings stay free.
 local SHOP_MAX_BLESSING_RARITY = 3 -- Heroic, DESIGN-17 §6
@@ -250,32 +275,63 @@ end
 -- S128: season rewards (DESIGN-17 §6), by the best tier of the finished season (ArenaRules.seasonTier), written out
 -- in full for every tier (a higher tier lists what the lower ones give). Titles are Data/Titles ids, cosmetics
 -- Data/Cosmetics ids (obtain.arena = "season"); shards go by mail.
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5, answers: Bronze without a title, the fifth tier is the
+-- Grandmaster): Bronze gives tokens only (the word "Gladiator" is earned from Silver); the frame and the aura come from
+-- the season's set (SEASON_LOOKS, a new one each month); Diamond adds its own ice aura, the Grandmaster a weapon look
+-- sold nowhere. Looks only, no stats (no pay2win).
 local SEASON_REWARDS: { [string]: SeasonReward } = {
-	bronze = { title = "arena_bronze" },
-	silver = { title = "arena_silver", cosmetics = { "frame_arena_season" } },
-	gold = { title = "arena_gold", cosmetics = { "frame_arena_season", "aura_arena_season" } },
-	diamond = { title = "arena_diamond", cosmetics = { "frame_arena_season", "aura_arena_season" }, shards = 150 },
-	master = { title = "arena_master", cosmetics = { "frame_arena_season", "aura_arena_season" }, shards = 300 },
+	bronze = { tokens = 50 },
+	silver = { title = "arena_silver", looks = { "frame" } },
+	gold = { title = "arena_gold", looks = { "frame", "aura" } },
+	diamond = {
+		title = "arena_diamond",
+		looks = { "frame", "aura" },
+		cosmetics = { "aura_arena_diamond" },
+		shards = 150,
+	},
+	master = {
+		title = "arena_master",
+		looks = { "frame", "aura" },
+		cosmetics = { "aura_arena_diamond", "weapon_arena_grandmaster" },
+		shards = 300,
+	},
+}
+-- 2026-12-15 arena_ranking_wdr: the season sets in turn (the first is the S128 frame and aura, now with the arena's
+-- sign); ArenaRules.seasonLook picks one by the month (January 2027 = the second, and so on).
+local SEASON_LOOKS: { SeasonLook } = {
+	{ id = "sand", frame = "frame_arena_season", aura = "aura_arena_season" },
+	{ id = "frost", frame = "frame_arena_frost", aura = "aura_arena_frost" },
+	{ id = "ember", frame = "frame_arena_ember", aura = "aura_arena_ember" },
+	{ id = "storm", frame = "frame_arena_storm", aura = "aura_arena_storm" },
+	{ id = "moon", frame = "frame_arena_moon", aura = "aura_arena_moon" },
+	{ id = "crown", frame = "frame_arena_crown", aura = "aura_arena_crown" },
 }
 local seasonMinPlayed = 5 -- rated matches of one mode in the finished season for that mode's peak to count (2026-12-11)
 
 -- S130 (DESIGN-17 §8): the Champion's Tournament. Offsets in seconds relative to the bracket start (the "tourney" slot
--- of Data/ScheduledEvents, Saturday 19:00 UTC): signups 18:00-18:50, the organizer at 18:55, `invite` s to accept.
--- Brackets are the arena brackets (ArenaRules). Rewards are mailed (the S129 parcel); every seeded player who showed
--- up gets `participantTokens` on top of the place reward (outside the weekly token cap, like the S129 event tokens).
+-- of Data/ScheduledEvents, Saturday 20:00 Polish time). 2026-12-15 turniej_wdr (owner: the audit's P4, signups the
+-- whole week and "I'm here" on Saturday): signups from Sunday 00:00 (open, 6 d 20 h before; the week before has
+-- ended at 23:00), the "I'm here" confirmation 19:30-19:55 (close .. organize; a late signup then is confirmed at
+-- once), the organizer at 19:55, `invite` s to accept. Brackets are the arena brackets (ArenaRules). Rewards are
+-- mailed (the S129 parcel); every seeded player who showed up gets `participantTokens` on top of the place reward
+-- (outside the weekly token cap, like the S129 event tokens); a confirmed player of a cancelled bracket gets them too.
 local function reward(def: TourneyReward): TourneyReward
 	return def
 end
 local TOURNEY: Tourney = {
 	cap = 32, -- signups taken per bracket; above it the highest 1v1 ratings get in (ties: earlier signup)
-	minPlayers = 4, -- fewer signed (at the close) or present (at the start) cancels the bracket
-	window = { open = -3600, close = -600, organize = -300, invite = 120 },
+	minPlayers = 4, -- fewer confirmed (at 19:55, after merging) or present (at the start) cancels the bracket
+	window = { open = -(6 * 86400 + 20 * 3600), close = -1800, organize = -300, invite = 120 },
 	fields = 4, -- fighting fields on a tournament server (a local tournament has one: Ristalle)
 	restBetween = 30, -- seconds a player rests after a match before the next one is called
-	hallWeeks = 4, -- champions kept per bracket on the Hall of Fame board
+	hallWeeks = 4, -- champions per bracket on the Hall of Fame board and the window's short list
 	participantTokens = 30,
 	fullAt = 16, -- players present at the start for the full place shards
 	minShare = 0.25, -- the least share of the place shards (4 players)
+	mergeBelow = 8, -- owner 2026-12-15 (audit P7): fewer confirmed players than this merge with the neighbour bracket
+	remind = { 86400, 3600 }, -- announcements a day and an hour before the start (audit P3)
+	confirmWarn = 1200, -- "15 minutes left to confirm" (the organizer comes 300 s before the start)
+	hallKeep = 260, -- champions kept per bracket in the Hall (5 years of Saturdays; the store key stays small)
 	rewards = {
 		reward({ place = 1, shards = 200, title = "tourney_champion", titleDays = 7, cosmetics = { "aura_champion" } }),
 		reward({ place = 2, shards = 100, cosmetics = { "frame_tourney" } }),
@@ -356,12 +412,16 @@ local Arena = {
 	-- S128
 	TOKENS = TOKENS,
 	tokensWeekCap = tokensWeekCap,
+	-- 2026-12-15 arena_mecz_wdr
+	SURRENDER = SURRENDER,
+	WAIT = WAIT,
 	SHOP_MAX_BLESSING_RARITY = SHOP_MAX_BLESSING_RARITY,
 	BLESSING_PRICE = BLESSING_PRICE,
 	SHOP = SHOP,
 	SHOP_GROUPS = SHOP_GROUPS,
 	shopByKey = shopByKey,
 	SEASON_REWARDS = SEASON_REWARDS,
+	SEASON_LOOKS = SEASON_LOOKS, -- 2026-12-15 arena_ranking_wdr
 	seasonMinPlayed = seasonMinPlayed,
 	-- S130
 	TOURNEY = TOURNEY,

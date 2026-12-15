@@ -17,12 +17,15 @@ local RunService = game:GetService("RunService")
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local EffectIcons = require(script.Parent.EffectIcons)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
+local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
+local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -46,6 +49,7 @@ export type Props = {
 }
 
 type Info = {
+	monsterId: string?,
 	nameKey: string?, -- monsters: localization key
 	name: string?, -- players: character name
 	classKey: string?,
@@ -67,8 +71,6 @@ local VARIANT_COLORS: { [string]: Color3 } = {
 	boss = Theme.Plate.Boss,
 }
 
-local BADGES: { [string]: string } = { elite = "★", elite2 = "★★", boss = "👑" }
-
 -- Attribute values are untyped; the server writes them, so read them as `any`.
 local function attr(model: Model, name: string): any
 	return model:GetAttribute(name)
@@ -89,6 +91,7 @@ local function read(model: Model): Info?
 		local capped: number? = if type(cap) == "number" then cap else nil
 		local myLevel = State.Get({ "character", "level" })
 		return {
+			monsterId = monsterId,
 			nameKey = attr(model, "NameKey") or (if def then def.nameKeys[variant] or def.nameKeys.normal else nil),
 			variant = variant,
 			level = attr(model, "Level") or 1,
@@ -116,8 +119,46 @@ local function read(model: Model): Info?
 	}
 end
 
+-- Elites audit 2026-12-15 (P5): the lines of "More ▸" under the frame (Logic/EliteInfo); nothing more on top.
+local function moreLines(use: Fusion.Use, i: Info): { string }
+	local e = i.monsterId and EliteInfo.of(i.monsterId, i.variant, i.level, i.cap)
+	if not e then
+		return {}
+	end
+	local lines: { string } = {}
+	local names: { string } = {}
+	for _, id in e.abilities do
+		table.insert(names, Text.get(use, `ability.{id}.name`))
+	end
+	if #names > 0 then
+		table.insert(lines, Text.get(use, "target.more.blows", { list = table.concat(names, ", ") }))
+	end
+	local loot: { string } = {}
+	for _, key in e.slots do
+		table.insert(loot, Text.get(use, key))
+	end
+	local rarity = Rarities.get(e.rarity)
+	if rarity then
+		table.insert(loot, Text.get(use, "target.more.upTo", { rarity = Text.get(use, rarity.nameKey) }))
+	end
+	if e.rarePct > 0 then
+		table.insert(loot, Text.get(use, "target.more.rare", { pct = e.rarePct }))
+	end
+	table.insert(lines, Text.get(use, "target.more.loot", { list = table.concat(loot, " · ") }))
+	if e.stunMul then
+		table.insert(lines, Text.get(use, "target.more.stuns"))
+	end
+	table.insert(lines, Text.get(use, "target.more.lock", { max = e.hitsUpTo }))
+	return lines
+end
+
 local function TargetFrame(scope: Scope, props: Props): Instance
 	local info = scope:Value(nil :: Info?)
+	local expanded = scope:Value(false) -- P5: "More ▸" opened (kept for the next Elite)
+	local isElite = scope:Computed(function(use): boolean
+		local i = use(info)
+		return i ~= nil and not i.isPlayer and EliteInfo.has(i.variant)
+	end)
 	local elapsed = 0
 	table.insert(
 		scope,
@@ -241,7 +282,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 						return ""
 					end
 					local name = if i.nameKey then Text.get(use, i.nameKey) else (i.name or "?")
-					local badge = BADGES[i.variant]
+					local badge = Nameplate.badge(i.variant)
 					local shown = if badge then `{badge} {name}` else name
 					return if i.locked then `🔒 {shown}` else shown
 				end),
@@ -304,6 +345,65 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					return if i and i.locked then Theme.Iron.TextMuted else Theme.Iron.Text
 				end),
 				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			-- elites audit 2026-12-15 (P5): "More ▸" on an Elite's level line, its panel under the frame
+			scope:New("TextButton")({
+				Name = "More",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, 0, 0, ICONS.inside.y + 10),
+				Size = PhoneLayout.Pick(scope, UDim2.fromOffset(110, Theme.Size.MinTouch), UDim2.fromOffset(110, 26)),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(isElite) and not use(strip)
+				end),
+				Text = scope:Computed(function(use): string
+					return Text.get(use, if use(expanded) then "target.less" else "target.more")
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Brass.Bright,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				ZIndex = 3,
+				[Fusion.OnEvent("Activated")] = function()
+					expanded:set(not Fusion.peek(expanded))
+				end,
+			}),
+			scope:New("Frame")({
+				Name = "MorePanel",
+				Position = UDim2.new(0, -Theme.Padding.Medium, 1, 44),
+				Size = UDim2.new(1, 2 * Theme.Padding.Medium, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundColor3 = Theme.Iron.Surface,
+				BackgroundTransparency = Theme.HudAlpha,
+				Visible = scope:Computed(function(use): boolean
+					return use(isElite) and use(expanded)
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+					scope:New("UIPadding")({
+						PaddingTop = UDim.new(0, 6),
+						PaddingBottom = UDim.new(0, 6),
+						PaddingLeft = UDim.new(0, Theme.Padding.Medium),
+						PaddingRight = UDim.new(0, Theme.Padding.Medium),
+					}),
+					scope:New("TextLabel")({
+						Name = "Lines",
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						Text = scope:Computed(function(use): string
+							local i = use(info)
+							return if i and use(expanded) then table.concat(moreLines(use, i), "\n") else ""
+						end),
+						TextWrapped = true,
+						FontFace = Theme.Fonts.BodyMedium,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Iron.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextYAlignment = Enum.TextYAlignment.Top,
+					}),
+				},
 			}),
 			-- PC and a tablet: under the frame
 			EffectIcons(scope, {
