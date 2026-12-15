@@ -12,10 +12,15 @@
 -- UI plan phase 1 (Studio audit 2026-10-31: the window blocked the first view of the world): instead of the window a
 -- toast says where the reward waits; the ☆ by the portrait (phone: in the ≡ drawer) shows with its "!" while it does,
 -- and the window opens from it or from the game menu's tile. The timing rules above stay, for the toast.
+-- start-R02 (audit "start_wow" P6, owner 2026-12-15: "okno nagrody dnia otwiera się samo raz, pierwszego dnia po
+-- samouczku"): an account that never claimed a reward gets the window itself instead of the toast, once (saved:
+-- account.settings.seen "loginAuto", Logic/FirstTime), after the tutorial: the seven days and the day 7 chest are the
+-- goal for tomorrow.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local FirstTimeState = require(script.Parent.Parent.UI.FirstTimeState)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local LoginReward = require(ReplicatedStorage.Shared.Logic.LoginReward)
 local LoginRewardWindow = require(script.Parent.Parent.UI.Screens.LoginReward)
@@ -101,7 +106,18 @@ local function check()
 			end
 			if not WindowManager.HasModal() and not WindowManager.AnyOpen() then
 				shownKey = keyNow()
-				Toast.push(Text.now("login.toast"), "info", TOAST_SECONDS) -- UI plan phase 1: no window on entry
+				local state = LoginReward.sanitize(State.Get({ "account", "login" }))
+				if
+					state.last == 0
+					and type(State.Get({ "account", "settings" })) == "table"
+					and not FirstTimeState.Seen.has("loginAuto")
+				then
+					-- start-R02: the very first reward opens its window once (the goal for tomorrow)
+					FirstTimeState.Seen.set("loginAuto", true)
+					WindowManager.Open("login")
+				else
+					Toast.push(Text.now("login.toast"), "info", TOAST_SECONDS) -- UI plan phase 1: no window on entry
+				end
 				break
 			end
 			task.wait(RETRY)

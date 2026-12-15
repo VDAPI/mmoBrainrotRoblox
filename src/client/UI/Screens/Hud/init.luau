@@ -42,6 +42,7 @@ local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local IconButton = require(script.Parent.Parent.Components.IconButton)
 local Keybinds = require(script.Parent.Parent.Keybinds)
 local LoginButton = require(script.LoginButton)
+local HudIntro = require(script.Parent.Parent.HudIntro)
 local LongPress = require(script.Parent.Parent.LongPress)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local LowHpVignette = require(script.LowHpVignette) -- S134f
@@ -78,6 +79,7 @@ local SeasonButton = require(script.SeasonButton) -- S152b
 local StackChip = require(script.StackChip) -- UI plan package A
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
+local Toast = require(script.Parent.Parent.Components.Toast)
 local WeeklyClock = require(script.Parent.Parent.WeeklyClock)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
@@ -100,7 +102,21 @@ export type MenuEntry = {
 	visible: ((use: Fusion.Use) -> boolean)?, -- S97: the button shows only while this is true (nil: always)
 	art: string?, -- owner 2026-12-07: the picture (Logic/UiArt key; nil: UiArt.menu(id))
 	open: (() -> ())?, -- owner 2026-12-07: what a click does (nil: opens the window `id`)
+	-- start-R02 (Logic/HudReveal.view): the level the view waits for while it stands grey with a padlock (nil: usable)
+	locked: ((use: Fusion.Use) -> number?)?,
 }
+
+-- start-R02: the glyph, picture and name of a view that may stand locked (grey, 🔒, "Arena · poz. 20").
+local LOCK_GLYPH = "🔒"
+local function lockedLevel(scope: Scope, entry: MenuEntry): Fusion.UsedAs<number?>
+	local locked = entry.locked
+	if locked == nil then
+		return nil
+	end
+	return scope:Computed(function(use): number?
+		return locked(use)
+	end)
+end
 
 export type Props = {
 	Menu: { MenuEntry },
@@ -510,6 +526,17 @@ local function barModel(scope: Scope, props: Props): BarModel
 	end
 	local function activate(entry: MenuEntry)
 		open:set(false)
+		local locked = entry.locked
+		local need = if locked then locked(Fusion.peek :: any) else nil
+		if need then
+			-- start-R02: a locked view only says when it opens
+			Toast.push(
+				Text.now("hud.locked.toast", { name = Text.now(entry.tooltipKey), level = need }),
+				"info",
+				4
+			)
+			return
+		end
 		local custom = entry.open
 		if custom then
 			custom()
@@ -558,17 +585,30 @@ local function menuButtons(
 	local buttons = {}
 	for _, entry in props.Menu do
 		local action = HudMenu.KEYS[entry.id]
-		table.insert(
-			buttons,
-			IconButton(scope, {
+		local need = lockedLevel(scope, entry)
+		local button = IconButton(scope, {
 				Name = entry.id,
 				LayoutOrder = scope:Computed(function(use): number
 					return placeOf(use(model.layout))[entry.id] or 0
 				end),
-				Icon = entry.icon,
-				ArtKey = entry.art or UiArt.menu(entry.id), -- S119
+				Icon = if need
+					then scope:Computed(function(use): string
+						return if use(need) then LOCK_GLYPH else entry.icon
+					end)
+					else entry.icon,
+				ArtKey = if need
+					then scope:Computed(function(use): string?
+						return if use(need) then nil else entry.art or UiArt.menu(entry.id)
+					end)
+					else entry.art or UiArt.menu(entry.id), -- S119
 				Hotkey = if action then Keybinds.Label(scope, action) else nil,
-				Tooltip = Text.T(scope, entry.tooltipKey),
+				Tooltip = if need
+					then scope:Computed(function(use): string
+						local name = Text.get(use, entry.tooltipKey)
+						local level = use(need)
+						return if level then Text.get(use, "hud.locked", { name = name, level = level }) else name
+					end)
+					else Text.T(scope, entry.tooltipKey),
 				-- FIX 2026-10-14: B's button stays lit for the backpack window itself (window id "character").
 				Active = if entry.id == "inventory"
 					then scope:Computed(function(use): boolean
@@ -592,7 +632,8 @@ local function menuButtons(
 					end
 				end,
 			})
-		)
+		HudIntro.attach(scope, button, entry.id) -- start-R02: a button that just appeared pulses with one sentence
+		table.insert(buttons, button)
 	end
 	if second then
 		return buttons
@@ -628,6 +669,10 @@ local DROPDOWN = table.freeze({ w = 270, row = 40, pad = 6, hint = 26 })
 
 local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Instance
 	local action = HudMenu.KEYS[entry.id]
+	local need = lockedLevel(scope, entry)
+	local isLocked = scope:Computed(function(use): boolean
+		return need ~= nil and use(need) ~= nil
+	end)
 	local hovered = scope:Value(false)
 	local pinnedNow = scope:Computed(function(use): boolean
 		return table.find(use(model.pinned), entry.id) ~= nil
@@ -663,9 +708,15 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			ArtIcon(scope, {
-				Key = entry.art or UiArt.menu(entry.id),
-				Glyph = entry.icon,
-				GlyphColor = Theme.Iron.Heading,
+				Key = scope:Computed(function(use): string?
+					return if use(isLocked) then nil else entry.art or UiArt.menu(entry.id)
+				end),
+				Glyph = scope:Computed(function(use): string
+					return if use(isLocked) then LOCK_GLYPH else entry.icon
+				end),
+				GlyphColor = scope:Computed(function(use): Color3
+					return if use(isLocked) then Theme.Iron.TextMuted else Theme.Iron.Heading
+				end),
 				ImageScale = 0.8,
 				Position = UDim2.fromOffset(4, 4),
 				Size = UDim2.fromOffset(DROPDOWN.row - 8, DROPDOWN.row - 8),
@@ -676,10 +727,17 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 				BackgroundTransparency = 1,
 				Position = UDim2.fromOffset(DROPDOWN.row + 2, 0),
 				Size = UDim2.new(1, -DROPDOWN.row - 70, 1, 0),
-				Text = Text.T(scope, entry.tooltipKey),
+				Text = scope:Computed(function(use): string
+					local name = Text.get(use, entry.tooltipKey)
+					local level = if need then use(need) else nil
+					return if level then Text.get(use, "hud.locked", { name = name, level = level }) else name
+				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = scope:Computed(function(use): Color3
+					if use(isLocked) then
+						return Theme.Iron.TextMuted
+					end
 					return if use(pinnedNow) then Theme.Brass.Bright else Theme.Iron.Text
 				end),
 				TextXAlignment = Enum.TextXAlignment.Left,
