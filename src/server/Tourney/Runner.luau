@@ -248,18 +248,20 @@ function Runner.start(spec: Spec): Handle
 			return
 		end
 		local a, c = m.a :: string, m.b :: string
-		local ok, err = pcall(hook, {
-			id = m.id,
-			round = m.round,
-			rounds = b.rounds,
-			a = a,
-			b = c,
-			nameA = names[a] or "?",
-			nameB = names[c] or "?",
-			field = field,
-			winner = winner,
-			score = score,
-		})
+		local ok, err = pcall(function()
+			hook({
+				id = m.id,
+				round = m.round,
+				rounds = b.rounds,
+				a = a,
+				b = c,
+				nameA = names[a] or "?",
+				nameB = names[c] or "?",
+				field = field,
+				winner = winner,
+				score = score,
+			})
+		end)
 		if not ok then
 			log:warn("tournament %s: onMatch failed: %s", spec.id, tostring(err))
 		end
@@ -563,7 +565,9 @@ function Runner.start(spec: Spec): Handle
 				spec.toast(player, "tourney.seedDecided", nil, "warning")
 			end
 		end
-		local ok, err = pcall(Bracket.settleBySeed, b)
+		local ok, err = pcall(function()
+			Bracket.settleBySeed(b)
+		end)
 		if not ok then
 			log:error("tournament %s %s: settle by seed failed: %s", spec.id, spec.bracket, tostring(err))
 			finish(nil, true)
