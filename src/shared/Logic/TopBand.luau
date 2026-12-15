@@ -240,7 +240,7 @@ end
 -- the HP fills it, the name, the phase and the time stand in it, the channel to break covers it while it runs; M starts
 -- under it. Review 2026-11-10: min(720, w - 16) wide and 64 tall it stood over the portrait, the Auto toggles, the
 -- minimap, ≡ and PvP, and left M 24 px on an 844 x 390 phone.
-TopBand.PHONE_BOSS_H = 20
+TopBand.PHONE_BOSS_H = 28 -- audit lochy R01 (P6): 20 -> 28 (the HP, the name and the clock on it)
 function TopBand.bossBar(device: Device, w: number, h: number): Rect
 	if device ~= "phone" then
 		local r = HudZones.pc(w, h, { bossBar = true, touch = device == "tablet" }).bossBar

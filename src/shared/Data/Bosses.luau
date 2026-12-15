@@ -489,7 +489,7 @@ boss({
 			shape = "circle",
 			target = "self",
 			radius = 14,
-			windup = 1.2,
+			windup = 1.4, -- audit lochy R01 (P4): 1.2 -> 1.4 (14 studs to run out of)
 			damage = 3.7,
 			cooldown = 14,
 			phases = { 1 },
@@ -795,5 +795,5 @@ return table.freeze({
 	-- Standing still: a fighter who stays within `radius` studs of one spot for `seconds` gets a circle of `size`
 	-- studs under its feet, `windup` s to step out, `damage` x the boss attack (a big blow to dodge, ~45 % of a Mage's
 	-- HP at the boss level); then its clock starts again.
-	STILL = table.freeze({ seconds = 5, radius = 5, size = 7, windup = 1.3, damage = 5 }),
+	STILL = table.freeze({ seconds = 5, radius = 5, size = 7, windup = 1.4, damage = 5 }), -- audit lochy R01: 1.3 -> 1.4
 })

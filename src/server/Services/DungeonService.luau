@@ -11,8 +11,8 @@
 -- through the exit portal.
 -- S60: Fortune of the winners (Logic/Luck.boss: Legendary multiplier, Unique -> Heroic, a second item), the class
 -- variety bonus on the boss EXP and a fight summary (damage share, healing, shields) on every winner's reward card.
--- Fighters see the state branch `boss` = { id, nameKey, hp, maxHp, phase, endsAt, enraged, shielded, staggered,
--- channel? } (S134: `channel` = { id, endsAt, need, done } while the boss channels a spell to break).
+-- Fighters see the state branch `boss` = { id, nameKey, hp, maxHp, phase, endsAt, enrageAt?, furyAt?, enraged, shielded,
+-- staggered, channel? } (S134: `channel` = { id, endsAt, need, done } while the boss channels a spell to break).
 -- S134f: a leader with a member able to come along asks "Ready?" first (Logic/ReadyCheck, state branch `readyCheck`,
 -- remote DungeonReady, 3-2-1, then the gate checks again); the fight summary comes from FightLogService (the S60 healing /
 -- shield / intercept books moved there) with the time, deaths, dodged blows and the party's loot on the reward card.
@@ -520,6 +520,10 @@ local function publish(run: Run)
 		maxHp = monster.stats.maxHp,
 		phase = boss.phase,
 		endsAt = run.endsAt,
+		-- audit lochy R01 (P6): when the enrage and the fury come (server time, whole seconds: the bar counts down to
+		-- them instead of the 15 min limit)
+		enrageAt = nil :: number?,
+		furyAt = nil :: number?,
 		enraged = boss.enraged,
 		shielded = monster.invulnerable == true,
 		staggered = boss:IsStaggered(), -- S134
@@ -527,6 +531,12 @@ local function publish(run: Run)
 		returns = run.returns, -- audit lochy-R01 P1: the party's comebacks left
 		maxReturns = Config.Boss.returns,
 	}
+	if not run.def.world then
+		local at = Workspace:GetServerTimeNow() - (os.clock() - boss.startedAt)
+		value.enrageAt = math.floor(at + run.def.enrageAfter + 0.5)
+		local fury = BossScaling.furyStart(run.def)
+		value.furyAt = if fury then math.floor(at + fury + 0.5) else nil
+	end
 	-- S134: the channel to break (end in server time, need / done as shares of the max HP)
 	local channel = boss:ChannelState()
 	if channel then

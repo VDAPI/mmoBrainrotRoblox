@@ -62,6 +62,9 @@ return table.freeze({
 	interceptWindow = 1, -- s: window of BuffCategories.caps.interceptPerSecond
 	-- S61: red zone registry (CombatService.RedZones).
 	redZoneGrace = 0.5, -- s a red zone stays registered after its windup when the cast never resolves
+	-- audit lochy R01 (P3, ping): a telegraphed area spares a fighter whose position this many s ahead at its current
+	-- pace lies outside it (the step out the server has not seen yet); never for the shared circle (standing in it counts)
+	areaGrace = 0.12,
 
 	-- Basic attack ranges in studs (DESIGN §24) and the lag tolerance the server allows on top.
 	meleeRange = 7,

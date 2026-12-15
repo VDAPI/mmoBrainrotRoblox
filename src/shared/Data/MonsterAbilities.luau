@@ -82,7 +82,7 @@ local ABILITIES: { [string]: Ability } = {
 		shape = "circle",
 		origin = "target",
 		radius = 7,
-		windup = 1.2,
+		windup = 1.4, -- audit lochy R01 (P4): 1.2 -> 1.4, a phone's ping and a 0.25 s reaction leave a step out
 		damage = 2.6,
 		cooldown = 11,
 		dash = { seconds = 0.35, arc = 0.35, arcMin = 1.2, arcMax = 4 },
@@ -93,7 +93,7 @@ local ABILITIES: { [string]: Ability } = {
 		origin = "self",
 		length = 20,
 		width = 6,
-		windup = 1.0,
+		windup = 1.3, -- audit lochy R01 (P4): 1.0 -> 1.3
 		damage = 2.8,
 		cooldown = 12,
 		dash = { seconds = 0.4, arc = 0 },
@@ -104,7 +104,7 @@ local ABILITIES: { [string]: Ability } = {
 		origin = "self",
 		radius = 11,
 		angle = 100,
-		windup = 1.0,
+		windup = 1.3, -- audit lochy R01 (P4): 1.0 -> 1.3
 		damage = 2.4,
 		cooldown = 9,
 	},

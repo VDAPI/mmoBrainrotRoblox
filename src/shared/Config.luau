@@ -501,16 +501,32 @@ local Config = {
 		lift = 0.2, -- studs above the ground
 		edgeThick = 0.45, -- S160: studs of height of the rim parts of cones and lines (they poke out of grass)
 		lightRange = 1.1, -- S160: a big blow's ground light reaches this x its radius (dark dungeons), at most 40
-		-- S134 (bosses 2.0): a big blow to dodge keeps its colour with a thicker rim; the party mechanics have their own
-		-- colours (split: the golden circle to stand in together, mark: the purple circle on the marked player)
+		-- S134 (bosses 2.0): a big blow to dodge has a thicker rim. Audit lochy R01 (owner 2026-12-15, WSPOLNE §4,
+		-- Logic/TelegraphCue): the RIM says what to do, the inside the element: orange = get out (every blow, the mark
+		-- dashed), gold = stand together (only the shared circle), blue = the safe place (a ring's centre, the thawed
+		-- circle), a lethal blow = white and black stripes (`stripes` pieces round a circle). The inside of the split
+		-- circle and of a mark (and the marked one's glow): mechanicColors
 		rimWidthAvoid = 1.3,
-		mechanicColors = { split = "#F2C14E", mark = "#A35BFF" },
+		cue = {
+			run = "#FF7A14",
+			together = "#FFE04A",
+			safe = "#4FC8FF",
+			stripes = { "#FFFFFF", "#141414" },
+			stripeCount = 8,
+			dashCount = 10, -- the mark's dashed rim: this many dashes round it
+		},
+		mechanicColors = { split = "#FFE04A", mark = "#A35BFF" },
 		markRange = 60, -- studs: the marked player's glow shows for players this close (and the marked one)
 		tagHeight = 4, -- studs above the split circle of its "Together" label
-		-- S134e: a lethal blow (an Elite II's Crushing Blow): dark crimson (not an element's colour, not the golden
-		-- split), the thick rim of a big blow and a faster pulse at the end (seconds per pulse instead of pulseFast)
-		lethalColor = "#8B0A1E",
+		-- S134e: a lethal blow (an Elite II's Crushing Blow): the thick rim of a big blow and a faster pulse at the end
+		-- (seconds per pulse instead of pulseFast); audit lochy R01: striped white and black (cue.stripes) over a pale
+		-- inside (lethalArea) instead of the dark crimson (owner's ban on dark red glows)
+		lethalArea = "#E8E8EC",
 		pulseLethal = 0.07,
+		-- audit lochy R01 (P3): a "tele" event carries its server time (t0); the client starts the area that much later
+		-- (at most pingMax s) so it fills with the server's blow, and the server spares a fighter who would be out of
+		-- the area within areaGrace s at its pace (Data/Combat.areaGrace)
+		pingMax = 0.3,
 		underColor = "#140C0A", -- S160: the dark under-rim
 		-- Studio review 2026-10-21 (Hrimvald's stomp ring and Vaelgrath's mark pale on snow, Azgor's meteor orange on
 		-- lava): the colours follow the ground under the telegraph (Logic/BossCast.onGround). Where the vivid rim
