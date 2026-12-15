@@ -74,15 +74,15 @@ end
 -- Rankings ---------------------------------------------------------------------------------------------------------
 -- powroty/rankingi 2026-12-15 (5 tabs): the tab strip on top on every device (`strip`, the board 8 px under it). The
 -- board: the title with its (i) and the end of the week / season, the filter strip (`filter`: the classes, the arena
--- brackets; the week's "All / Guild" is the window's title bar button), on a phone the one-line "Your week" card
--- (`cardLine`: the points, the place or top %, the goal bar and the claim button), the column heads, the rows (the
--- last week's winners and the podium are Sections in the list), the pinned own row "You" (`pinned`, always visible),
--- and on PC and a tablet the update time (`footer`). PC and a tablet show the week's card on the right (`card` wide).
+-- brackets; the week's "All / Guild" is the window's title bar button), the column heads (`head`, none on a phone), the
+-- rows (on PC and a tablet the podium is a Section in the list, `podium` its body; a phone has none and keeps 1-3 in
+-- the table), the pinned own row "You" (`pinned`, always visible), and on PC and a tablet the update time (`footer`).
+-- The week shows the card "Your week" on the right (`card` wide, on a phone too: its screen is wide and short), the
+-- last week's winners folded at its bottom.
 export type Rankings = {
 	strip: number,
 	title: number,
 	filter: number,
-	cardLine: number,
 	card: number,
 	headTop: number,
 	head: number,
@@ -93,8 +93,7 @@ export type Rankings = {
 	list: List,
 }
 
-WorldLayout.RANK_CARD = 250 -- the week's card on PC and a tablet
-WorldLayout.RANK_CARD_LINE = 52 -- the week's card as one line on a phone
+WorldLayout.RANK_CARD = 250 -- the week's card
 
 function WorldLayout.rankings(content: Size, device: Device, filter: boolean, _info: boolean, week: boolean?): Rankings
 	local touch = device ~= "pc"
@@ -103,9 +102,8 @@ function WorldLayout.rankings(content: Size, device: Device, filter: boolean, _i
 	local board = content.h - (strip + 8)
 	local title = if phone then 30 else 34
 	local filterH = if filter then STRIP else 0
-	local cardLine = if week and phone then WorldLayout.RANK_CARD_LINE else 0
-	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0) + (if cardLine > 0 then cardLine + 4 else 0)
-	local head = if phone then 26 else 30
+	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0)
+	local head = if phone then 0 else 30
 	local row = if touch then 44 else 40
 	local footerLines = if phone then 0 else 1
 	local footer = footerLines * 22
@@ -114,14 +112,13 @@ function WorldLayout.rankings(content: Size, device: Device, filter: boolean, _i
 		strip = strip,
 		title = title,
 		filter = filterH,
-		cardLine = cardLine,
-		card = if week and not phone then WorldLayout.RANK_CARD else 0,
+		card = if week then WorldLayout.RANK_CARD else 0,
 		headTop = headTop,
 		head = head,
 		pinned = row,
 		footer = footer,
 		footerLines = footerLines,
-		podium = (if touch then 104 else 118) + 8,
+		podium = if phone then 0 else (if touch then 104 else 118) + 8,
 		list = { top = top, height = board - top - row - 4 - footer, row = row, gap = 2 },
 	}
 end

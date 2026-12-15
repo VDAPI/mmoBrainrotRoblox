@@ -222,9 +222,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(constant("src/client/UI/Theme.luau", "\n%s*RowHeightTall = (%d+)")).toBe(WorldLayout.ROW_TALL)
 	end)
 
-	-- powroty/rankingi 2026-12-15: the rows counted under the podium as Data/Folds/World opens it on the device (open on
-	-- PC and a tablet, folded on a phone) and under the folded last week's winners on the week; the pinned own row and
-	-- the update time under the list, the week's card on the right (PC, tablet) or one line over the list (phone).
+	-- powroty/rankingi 2026-12-15: the rows counted under the podium as Data/Folds/World opens it on the device (PC and a
+	-- tablet; a phone has no podium); the pinned own row and the update time under the list, the week's card on the
+	-- right (the last week's winners folded in it).
 	T.it("rankings: the rows show 2 on a phone, 5 on PC, under the podium as it opens by default", function()
 		local problems: { string } = {}
 		for _, screen in screens() do
@@ -233,21 +233,20 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				for _, week in { false, true } do
 					local r = WorldLayout.rankings(content, screen.device, filter, false, week)
 					negatives(`{screen.name} rankings`, r, problems)
-					local open = SectionFold.default("rankPodium", screen.compact)
-					local skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
-					if week then
-						skip += WorldLayout.section(screen.device, false, 0, true) + r.list.gap
+					local skip = 0
+					if r.podium > 0 then
+						local open = SectionFold.default("rankPodium", screen.compact)
+						skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
+					elseif screen.device ~= "phone" then
+						table.insert(problems, `{screen.name}: no podium on {screen.device}`)
 					end
 					local rows = WorldLayout.rows(r.list, skip)
 					local want = wanted(screen.device, 2, 5)
 					if rows < want then
 						table.insert(problems, `{screen.name} filter {filter} week {week}: {rows} rows < {want}`)
 					end
-					if week and (r.card > 0) == (screen.device == "phone") then
-						table.insert(problems, `{screen.name}: the week's card {r.card} on {screen.device}`)
-					end
-					if week and (r.cardLine > 0) ~= (screen.device == "phone") then
-						table.insert(problems, `{screen.name}: the week's line {r.cardLine} on {screen.device}`)
+					if (r.card > 0) ~= (week == true) then
+						table.insert(problems, `{screen.name}: the week's card {r.card} (week {week})`)
 					end
 					-- the pinned row and the footer under the list
 					local board = content.h - (r.strip + 8)

@@ -1061,9 +1061,60 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 		return out
 	end
 
-	-- PC and a tablet: the card "Your week" on the right of the week's list.
-	local card = scope:New("Frame")({
+	-- PC and a tablet: the winners of the week before, folded at the bottom of the card (a phone: on top of the list).
+	local cardLastWeek = scope:Computed(function(use, s: Scope): Instance?
+		local snap = use(snapshot)
+		local last = if snap then snap.last else nil
+		if not last or #last.rows == 0 then
+			return nil
+		end
+		return Section.new(s, {
+			Id = "rankLastWeek",
+			Title = Text.T(s, "leaderboard.week.lastWinners"),
+			Summary = s:Computed(function(): string
+				local first = last.rows[1]
+				return if first then `1. {first.n}` else ""
+			end),
+			LayoutOrder = 30,
+			Build = function(s2: Scope): any
+				local out: { any } = {
+					s2:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
+				}
+				for i, row in last.rows do
+					table.insert(
+						out,
+						s2:New("Frame")({
+							LayoutOrder = i,
+							Size = UDim2.new(1, 0, 0, INFO),
+							BackgroundTransparency = 1,
+							[Children] = {
+								small(s2, { Size = UDim2.new(1, -84, 1, 0), Text = `{row.r}. {row.n}` }),
+								small(s2, {
+									AnchorPoint = Vector2.new(1, 0),
+									Position = UDim2.fromScale(1, 0),
+									Size = UDim2.new(0, 80, 1, 0),
+									TextXAlignment = Enum.TextXAlignment.Right,
+									Text = s2:Computed(function(use2): string
+										return points(use2, row.s)
+									end),
+								}),
+							},
+						})
+					)
+				end
+				return out
+			end,
+		})
+	end)
+
+	-- PC and a tablet: the card "Your week" on the right of the week's list (scrolls when the winners are open).
+	local card = scope:New("ScrollingFrame")({
 		Name = "WeekCard",
+		BorderSizePixel = 0,
+		ScrollBarThickness = 4,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = scope:Computed(function(use): UDim2
 			return UDim2.new(1, 0, 0, use(layout).headTop)
@@ -1124,7 +1175,7 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 					[Children] = goalBar(scope, 10),
 				}),
 			}),
-			goalRows(scope, 5) :: any,
+			goalRows(scope, 10) :: any,
 			small(scope, {
 				LayoutOrder = 20,
 				Text = scope:Computed(function(use): string
@@ -1135,44 +1186,11 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 				end),
 				TextColor3 = Theme.Paper.TextMuted,
 			}),
-			claimButton(scope, UDim2.new(1, 0, 0, Theme.Size.MinTouch), 21),
+			claimButton(scope, UDim2.new(1, 0, 0, Theme.Size.MinTouch), 6),
+			cardLastWeek :: any,
 		},
 	})
 
-	-- A phone: the card as one line over the list (the points and the standing, the goal bar, the claim button).
-	local cardLine = scope:New("Frame")({
-		Name = "WeekLine",
-		Position = scope:Computed(function(use): UDim2
-			local l = use(layout)
-			return UDim2.fromOffset(0, l.headTop - l.cardLine - 4)
-		end),
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, 0, 0, use(layout).cardLine)
-		end),
-		Visible = scope:Computed(function(use): boolean
-			return use(layout).cardLine > 0
-		end),
-		BackgroundColor3 = Theme.Paper.Raised,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
-			small(scope, {
-				Position = UDim2.fromOffset(0, 4),
-				Size = UDim2.new(1, -150, 0, 22),
-				RichText = true,
-				Text = scope:Computed(function(use): string
-					return `<b>{escape(points(use, use(myScore)))}</b>  ·  {escape(standing(use))}`
-				end),
-			}),
-			scope:New("Frame")({
-				Position = UDim2.fromOffset(4, 34),
-				Size = UDim2.new(1, -162, 0, 8),
-				BackgroundTransparency = 1,
-				[Children] = goalBar(scope, 8),
-			}),
-			claimButton(scope, UDim2.fromOffset(140, 44), 1, Vector2.new(1, 0.5), UDim2.fromScale(1, 0.5)),
-		},
-	})
 	-- The rows of the board (the scrolling list).
 	local rowsList = scope:Computed(function(use, s: Scope): { any }
 		local snap = use(snapshot)
@@ -1216,9 +1234,10 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 			note("leaderboard.loading", nil, 1)
 			return items
 		end
-		-- the winners of the week before, folded on top (powroty/rankingi: not under a hundred rows)
+		-- the winners of the week before, folded on top on a phone (powroty/rankingi: not under a hundred rows; PC and
+		-- a tablet show them in the card)
 		local last = snap.last
-		if week and last and #last.rows > 0 then
+		if week and l.card == 0 and last and #last.rows > 0 then
 			table.insert(
 				items,
 				Section.new(s, {
@@ -1242,7 +1261,8 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 				})
 			)
 		end
-		local hasPodium = format ~= "date" and #snap.rows > 0
+		-- a phone has no podium (rows 1-3 stay in the table: the short landscape screen keeps two rows)
+		local hasPodium = format ~= "date" and #snap.rows > 0 and l.podium > 0
 		if hasPodium then
 			table.insert(
 				items,
@@ -1412,7 +1432,6 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 					BackgroundTransparency = 1,
 					[Children] = filterStrip :: any,
 				}),
-				cardLine,
 				card,
 				scope:New("Frame")({
 					Name = "List",
@@ -1430,6 +1449,9 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 							Name = "Head",
 							Size = scope:Computed(function(use): UDim2
 								return UDim2.new(1, -8, 0, use(layout).head)
+							end),
+							Visible = scope:Computed(function(use): boolean
+								return use(layout).head > 0
 							end),
 							BackgroundTransparency = 1,
 							[Children] = scope:Computed(function(use, s: Scope): any
