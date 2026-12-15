@@ -51,6 +51,7 @@ local Bastion = require(script.Parent.Parent.Skills.Bastion)
 local Burn = require(Shared.Logic.Burn)
 local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
+local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
@@ -62,6 +63,7 @@ local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local Roll = require(Shared.Logic.Roll)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
@@ -162,6 +164,9 @@ type Runtime = {
 	extend: { [string]: { seconds: number, max: number, added: number } },
 	-- S80 review: empowered uses taken by casts whose hit has not landed yet (a hit delay longer than the GCD)
 	empowerPending: number,
+	-- Kaplan A I1 (Roll after Roll, behaviour cdCharges): charges per skillId (Logic/Roll), published as
+	-- { "skills", "charges", skillId } = { n, max, at, cd }; `cooldowns` keeps the time the next one is castable
+	charges: { [string]: { state: Roll.Charges, max: number, cd: number } },
 }
 
 local runtimes: { [Player]: Runtime } = {}
@@ -173,6 +178,16 @@ local chargeHolders: { [Player]: boolean } = {}
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
+end
+
+-- Kaplan A I1: every die face name of the roll skills (SetDiceFace accepts these)
+local DICE_FACES: { [string]: boolean } = {}
+for _, def in SkillData.byId do
+	for _, effect in def.effects or {} do
+		if effect.face then
+			DICE_FACES[effect.face] = true
+		end
+	end
 end
 
 local function runtime(player: Player): Runtime
@@ -189,6 +204,7 @@ local function runtime(player: Player): Runtime
 			reload = 0,
 			extend = {},
 			empowerPending = 0,
+			charges = {},
 		}
 		runtimes[player] = rt
 	end
@@ -329,6 +345,7 @@ function SkillService.SetNoCooldowns(player: Player, enabled: boolean)
 	rt.noCooldowns = enabled
 	if enabled then
 		table.clear(rt.cooldowns)
+		table.clear(rt.charges)
 		rt.gcd = 0
 		PlayerStateService.Set(player, { "skills" }, { cd = {}, gcd = 0, cdr = rt.cdr, reload = rt.reload })
 	end
@@ -360,6 +377,47 @@ local function publishCooldowns(player: Player)
 	local rt = runtime(player)
 	PlayerStateService.Set(player, { "skills", "cd" }, table.clone(rt.cooldowns))
 	PlayerStateService.Set(player, { "skills", "gcd" }, rt.gcd)
+	-- Kaplan A I1: charges (Roll after Roll); the client counts the ones back since from `at` and `cd`
+	local charges: { [string]: { [string]: number } } = {}
+	for id, entry in rt.charges do
+		charges[id] = { n = entry.state.stored, max = entry.max, at = entry.state.readyAt, cd = entry.cd }
+	end
+	PlayerStateService.Set(player, { "skills", "charges" }, charges)
+end
+
+-- Kaplan A I1 (Roll after Roll): the cooldown of a skill with charges follows its charges (castable while one is
+-- ready). A changed cooldown elsewhere (zeal) is honoured by the cast (castCharges).
+local function syncCharges(rt: Runtime, skillId: string, t: number)
+	local entry = rt.charges[skillId]
+	if not entry then
+		return
+	end
+	Roll.chargesNow(entry.state, t, entry.cd, entry.max)
+	local ready = Roll.nextReady(entry.state, t)
+	rt.cooldowns[skillId] = if ready > t then ready else nil
+end
+
+-- Spends a charge of a cast (cooldown just computed). Without cdCharges (> 1) the skill's charges are dropped and the
+-- plain cooldown is set.
+local function castCharges(rt: Runtime, skillId: string, t: number, cooldown: number, max: number?)
+	if not max or max <= 1 then
+		rt.charges[skillId] = nil
+		rt.cooldowns[skillId] = t + cooldown
+		return
+	end
+	local entry = rt.charges[skillId]
+	if not entry then
+		entry = { state = Roll.newCharges(max), max = max, cd = cooldown }
+		rt.charges[skillId] = entry
+	end
+	entry.max = max
+	entry.cd = cooldown
+	if not Roll.chargeCast(entry.state, t, cooldown, max) then
+		-- the cast check passed: another source shortened the cooldown, so the charge is back now
+		entry.state.readyAt = t
+		Roll.chargeCast(entry.state, t, cooldown, max)
+	end
+	syncCharges(rt, skillId, t)
 end
 
 -- Ends one skill's cooldown at once (Carnage kills reset Charge and Blade Whirl, ROZWOJ 10.4). The GCD stays.
@@ -371,6 +429,7 @@ function SkillService.ResetCooldown(player: Player, skillId: string): boolean
 		return false
 	end
 	rt.cooldowns[skillId] = nil
+	rt.charges[skillId] = nil -- Kaplan A I1: full charges
 	publishCooldowns(player)
 	return true
 end
@@ -379,6 +438,15 @@ end
 function SkillService.ReduceCooldown(player: Player, skillId: string, seconds: number)
 	local rt = runtimes[player]
 	if not rt or rt.noCooldowns or seconds <= 0 then
+		return
+	end
+	local entry = rt.charges[skillId]
+	if entry then
+		-- Kaplan A I1: the charge being restored comes back sooner
+		local t = now()
+		Roll.chargeReduce(entry.state, t, seconds)
+		syncCharges(rt, skillId, t)
+		publishCooldowns(player)
 		return
 	end
 	local ready = rt.cooldowns[skillId]
@@ -567,6 +635,7 @@ function SkillService.ResetAllCooldowns(player: Player)
 	end
 	interruptChannel(player, nil, false)
 	table.clear(rt.cooldowns)
+	table.clear(rt.charges)
 	rt.gcd = 0
 	publishCooldowns(player)
 end
@@ -944,6 +1013,10 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
+			local entry = rt.charges[skillId]
+			if entry then
+				Roll.chargeRefund(entry.state, entry.max) -- Kaplan A I1
+			end
 			rt.gcd = 0
 			publishCooldowns(player)
 		end
@@ -956,6 +1029,10 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
+			local entry = rt.charges[skillId]
+			if entry then
+				Roll.chargeRefund(entry.state, entry.max) -- Kaplan A I1
+			end
 			publishCooldowns(player)
 		end
 	end
@@ -1000,7 +1077,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
 		local cooldown = Skills.cooldown(skill, rank, Crossbow.cdrFor(skill.pool, rt.cdr, rt.reload), behaviour)
-		rt.cooldowns[skillId] = t + cooldown
+		castCharges(rt, skillId, t, cooldown, behaviour.cdCharges) -- Kaplan A I1: Roll after Roll
 		ctx.cooldown = cooldown -- S76: critCdr shortens this
 		publishCooldowns(player)
 	end
@@ -1403,6 +1480,33 @@ function SkillService.Start()
 		end
 		return ok, err
 	end)
+	-- Kaplan A I1 (Die in Hand): an ally rerolls the face of their last roll once
+	Net.Handle("RerollDice", function(player: Player): (boolean, string?)
+		if not character(player) or ResourceService.IsDead(player) then
+			return false, "error.wrongPhase"
+		end
+		return Dice.reroll(player)
+	end)
+	-- Kaplan A I1 (Loaded Dice): the favourite face of the player's dice (a face of a roll skill), "" = none
+	Net.Handle("SetDiceFace", function(player: Player, face: string): (boolean, string?)
+		local char = character(player)
+		if not char then
+			return false, "error.wrongPhase"
+		end
+		if face ~= "" and not DICE_FACES[face] then
+			return false, "error.badRequest"
+		end
+		local value: string? = if face == "" then nil else face
+		if char.diceFace ~= value then
+			PlayerStateService.Set(player, { "character", "diceFace" }, value)
+		end
+		return true, nil
+	end)
+	Dice.SetPublisher(function(player: Player, view: { [string]: any })
+		if PlayerStateService.HasState(player) and PlayerStateService.Get(player, { "skills" }) ~= nil then
+			PlayerStateService.Set(player, { "skills", "dice" }, view)
+		end
+	end)
 	-- S56: the one-time "character progression has changed" notice was seen.
 	Net.On("AckRework", function(player: Player)
 		if character(player) then
@@ -1454,10 +1558,12 @@ function SkillService.Start()
 		local rt = runtime(player)
 		table.clear(rt.cooldowns)
 		table.clear(rt.extend)
+		table.clear(rt.charges)
 		rt.gcd = 0
 		rt.cdr = Skills.cooldownReduction(CombatService.Hook(player, "cooldownReduction"))
 		rt.reload = CombatService.Hook(player, "quickReload")
 		PlayerStateService.Set(player, { "skills" }, { cd = {}, gcd = 0, cdr = rt.cdr, reload = rt.reload })
+		Dice.publish(player) -- Kaplan A I1: the Coin's next face survives a respawn
 	end)
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		hookCache[player] = nil
@@ -1478,6 +1584,7 @@ function SkillService.Start()
 		poolLock[player] = nil -- S137
 		phoenixReady[player] = nil -- S140
 		Bastion.forget(player) -- Cleric A, Last Ward's cooldown
+		Dice.forget(player) -- Kaplan A I1
 		task.defer(function()
 			runtimes[player] = nil
 			hookCache[player] = nil

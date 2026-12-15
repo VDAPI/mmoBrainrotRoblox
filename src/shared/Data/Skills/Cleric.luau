@@ -318,7 +318,7 @@ return Build.class("Cleric", "mana", "magic", {
 		cost = 40,
 		cooldown = 24,
 		radius = 30,
-		roll = {},
+		roll = { worst = "spring" }, -- Kaplan A I1: Sure Fate (rollSureFate) draws Spring once more
 		values = { crit = { 4, 8 }, haste = { 6, 12 }, regen = { 1, 2 }, boost = 0 },
 		effects = diceFaces(15),
 		breakpoints = Build.bp2(

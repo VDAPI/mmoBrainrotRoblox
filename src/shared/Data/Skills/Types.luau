@@ -147,6 +147,16 @@ export type SkillEffect = {
 --                                (one face, half its duration)
 --   rollDouble = pct              S70: pct % chance that a die roll gives two different faces
 --   steadfast = true              S70: damage does not interrupt the channel
+--   rollStreak = { after, mul }   Kaplan A I1 (Streak): `after` equal faces in a row on one ally make the next one
+--                                 certain at x mul (server/Skills/Dice keeps the memory per caster and ally)
+--   rollPreroll = true            I1 (Coin): the caster's own next face is drawn ahead and shown (skills.dice.next)
+--   rollFavorite = weight         I1 (Loaded Dice): the face the caster chose (character.diceFace, remote
+--                                 SetDiceFace) has this weight, the others 1
+--   rollSureFate = true           I1 (Sure Fate): the skill's roll.worst face is drawn once more (the 2nd draw stands)
+--   rollReroll = true             I1 (Die in Hand): each ally may once reroll the face of this roll (remote
+--                                 RerollDice) into a different face for the time left
+--   cdCharges = n                 I1 (Roll after Roll): the skill has n charges, each back after its cooldown
+--                                 (Logic/Roll charges; SkillService; state skills.charges[skillId] = { n, max, at })
 --   burst = { radius, pct }       S70: enemies within radius of the healed target take pct % magic attack as light
 --   stunSplash = { radius }       S71: a hit on a stunned target (also by the same cast) bursts: enemies within radius
 --                                take values.stunSplash % of the skill's damage (Final Verdict)
@@ -219,6 +229,12 @@ export type Breakpoint = {
 	roll: { half: boolean? }?,
 	rollDouble: number?,
 	steadfast: boolean?,
+	rollStreak: { after: number, mul: number }?,
+	rollPreroll: boolean?,
+	rollFavorite: number?,
+	rollSureFate: boolean?,
+	rollReroll: boolean?,
+	cdCharges: number?,
 	burst: { radius: number, pct: number }?,
 	stunSplash: { radius: number }?,
 	shieldBurst: { radius: number }?,
@@ -312,7 +328,8 @@ export type SkillDef = {
 	effects: { SkillEffect }?,
 	-- S70 (ROZWOJ 9.4): effects with face are dice faces; all = every face with one pointed face stronger, and
 	-- enemies within enemyRadius get the enemy effects
-	roll: { all: boolean?, enemyRadius: number? }?,
+	-- I1: worst = the face Sure Fate draws once more (rollSureFate)
+	roll: { all: boolean?, enemyRadius: number?, worst: string? }?,
 	-- S70: damage does not end this channel (Logic/Channel); set by the steadfast breakpoint
 	steadfast: boolean?,
 	-- S79: the channel goes on while the caster moves (Logic/Channel); set from the channelMove breakpoint

@@ -58,6 +58,7 @@ local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local DeadEye = require(Shared.Logic.DeadEye)
 local Drawbacks = require(Shared.Logic.Drawbacks)
+local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
 local Paths = require(Shared.Logic.Paths)
@@ -1147,10 +1148,12 @@ function Context.new(
 		-- Half (Prayer 5B): one face for half the duration. PvP: faces x Combat.pvp.fortuneBuff (7.6).
 		rollDice = function(opts: { half: boolean? }?)
 			local faces: { SkillData.SkillEffect } = {}
+			local names: { string } = {}
 			local skillEffects: { SkillData.SkillEffect } = skill.effects or {}
 			for _, effect in skillEffects do
 				if effect.face then
 					table.insert(faces, effect)
+					table.insert(names, effect.face :: string)
 				end
 			end
 			local count = #faces
@@ -1164,16 +1167,50 @@ function Context.new(
 			local double = if half then 0 else behaviour.rollDouble or 0
 			local durationMul = if half then 0.5 else 1
 			local pointed: { number }? = if all then { Roll.face(rng, count) } else nil
+			-- Kaplan A I1 (Logic/Roll, Skills/Dice): Streak, Coin, Loaded Dice, Sure Fate, Die in Hand; the dice only
+			local streak: { after: number, mul: number }? = if all then nil else behaviour.rollStreak
+			local preroll = not all and behaviour.rollPreroll == true
+			local draw: Roll.DrawOpts? = nil
+			if not all then
+				local weight: number? = behaviour.rollFavorite
+				local sureFate = behaviour.rollSureFate == true
+				draw = {
+					favorite = if weight then Roll.indexOf(names, character.diceFace) else nil,
+					favoriteWeight = weight,
+					worst = if sureFate and spec then Roll.indexOf(names, spec.worst) else nil,
+					sureFate = sureFate,
+				}
+			end
+			local prerollUsed = false
 			local function faceKey(index: number): string
-				return "@skills.face." .. (faces[index].face :: string)
+				return "@skills.face." .. names[index]
 			end
 			for _, ally in ctx.alliesInCircle(root.Position, skill.radius or 30) do
 				local entity = Entity.GetPlayerEntity(ally)
 				if not entity then
 					continue
 				end
-				local picked = pointed or Roll.pick(rng, count, double)
-				local multipliers = Roll.multipliers(count, picked, all, boost)
+				local picked: { number }
+				local multipliers: { number }
+				local streakHit = false
+				if pointed then
+					picked = pointed
+					multipliers = Roll.multipliers(count, picked, all, boost)
+				else
+					local forced = if preroll and ally == player then Roll.indexOf(names, Dice.next(player)) else nil
+					prerollUsed = prerollUsed or (preroll and ally == player)
+					local result = Roll.pickWith(rng, count, {
+						double = double,
+						forced = forced,
+						memory = if streak then Dice.memory(player, ally) else nil,
+						streakAfter = if streak then streak.after else nil,
+						streakMul = if streak then streak.mul else nil,
+						draw = draw,
+					})
+					picked = result.picked
+					multipliers = Roll.multipliersWith(count, result, boost)
+					streakHit = result.streak
+				end
 				local pvp = if services.Pvp.InPvpCombat(ally) then Combat.pvp.fortuneBuff else 1
 				for i, face in faces do
 					local m = multipliers[i]
@@ -1191,6 +1228,13 @@ function Context.new(
 				end
 				if all then
 					services.Toast(ally, "skills.wheelToast", { face = faceKey(picked[1]) }, "info")
+				elseif streakHit then
+					services.Toast(
+						ally,
+						"skills.dice.streakToast",
+						{ face = faceKey(picked[1]), mul = if streak then streak.mul else 1 },
+						"info"
+					)
 				elseif #picked > 1 then
 					services.Toast(
 						ally,
@@ -1201,6 +1245,34 @@ function Context.new(
 				else
 					services.Toast(ally, "skills.diceToast", { face = faceKey(picked[1]) }, "info")
 				end
+				if not all and behaviour.rollReroll then
+					-- Die in Hand: once, for the time the face has left, into another face (Roll.reroll)
+					local full = Skills.scaled(skill, faces[picked[1]].duration, rank) * durationMul
+					local startedAt = os.clock()
+					local old = table.clone(picked)
+					local strength = Roll.strength(boost) * pvp
+					Dice.offerReroll(ally, full, function(): boolean
+						local target = Entity.GetPlayerEntity(ally)
+						local left = full - (os.clock() - startedAt)
+						if not target or player.Parent == nil or left < 0.5 then
+							return false
+						end
+						for _, i in old do
+							services.StatusEffect.Remove(target, faces[i].kind, skill.id)
+						end
+						local face = Roll.reroll(rng, count, old)
+						local base = Skills.scaled(skill, faces[face].duration, rank)
+						ctx.applyEffect(target, faces[face], { scale = strength, durationMul = left / base })
+						ctx.fx({ v = "dieFace", t = target.id, k = faces[face].face, d = left })
+						services.Toast(ally, "skills.diceToast", { face = faceKey(face) }, "info")
+						return true
+					end)
+				end
+			end
+			if preroll and (prerollUsed or Dice.next(player) == nil) then
+				-- Coin: the caster's next face, drawn now (Loaded Dice and Sure Fate count)
+				local nextIndex = Roll.draw(rng, count, draw)
+				Dice.setNext(player, names[nextIndex])
 			end
 			if all and spec then
 				for _, enemy in ctx.enemiesInCircle(root.Position, spec.enemyRadius or 15) do
