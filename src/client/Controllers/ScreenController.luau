@@ -280,7 +280,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "skills",
 		titleKey = "window.skills.title",
-		size = Vector2.new(920, 640),
+		size = WindowManager.Size("L"), -- HUD R02: was 920 x 640
 		hotkey = HOTKEYS.skills,
 		build = function(scope: Scope)
 			return SkillsWindow(scope, { ShowModal = WindowManager.ShowModal, Preview = VfxController.Preview })
@@ -307,7 +307,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "inventory",
 		titleKey = "window.inventory.title",
-		size = Vector2.new(560, 640),
+		size = Vector2.new(560, 580), -- HUD R02: Logic/WindowFrame.BACKPACK (was 560 x 640)
 		hotkey = HOTKEYS.inventory,
 		build = function(scope: Scope)
 			return BackpackPanel(scope, { Actions = backpackActions })
@@ -318,7 +318,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "settings",
 		titleKey = "window.settings.title",
-		size = Vector2.new(640, 700),
+		size = WindowManager.Size("M"), -- HUD R02: was 640 x 700
 		build = function(s, close)
 			return GameMenu(s, close, { OpenWindow = WindowManager.Open, Settings = true })
 		end,

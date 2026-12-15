@@ -202,7 +202,7 @@ function LootComfortController.Init(registry)
 	WindowManager.Register({
 		id = "lootlog",
 		titleKey = "lootlog.title",
-		size = Vector2.new(520, 560),
+		size = WindowManager.Size("S"), -- HUD R02: was 520 x 560
 		build = function(scope: Scope)
 			return LootLog(scope)
 		end,

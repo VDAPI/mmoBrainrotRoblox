@@ -266,7 +266,7 @@ function PartyController.Init(registry)
 	WindowManager.Register({
 		id = "party",
 		titleKey = "window.party.title",
-		size = Vector2.new(660, 620), -- S134f: room for the tab strip (was 640 x 560)
+		size = WindowManager.Size("L"), -- HUD R02: was 660 x 620
 		hotkey = Enum.KeyCode.P,
 		-- S134f: the finder tab guides to a listing; owner 2026-12-09: "Recent fights" is a tab of this window
 		build = function(s)
@@ -283,7 +283,7 @@ function PartyController.Init(registry)
 	WindowManager.Register({
 		id = "profile",
 		titleKey = "window.profile.title",
-		size = Vector2.new(560, 640), -- S151b: room for the achievements section (the body scrolls)
+		size = WindowManager.Size("S"), -- HUD R02: was 560 x 640
 		build = function(s)
 			return ProfileWindow(s, profileData, {
 				-- S151b: "All" in the own profile (AchievementController from the registry: no Deps cycle)

@@ -376,7 +376,7 @@ function GatherController.Init(registry)
 	WindowManager.Register({
 		id = "stonepicker",
 		titleKey = "window.stonepicker.title",
-		size = Vector2.new(520, 460),
+		size = WindowManager.Size("S"), -- HUD R02: was 520 x 460
 		build = function(s)
 			return StonePicker(s, {
 				Index = stoneIndex,

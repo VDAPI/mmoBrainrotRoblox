@@ -61,7 +61,7 @@ function SeasonController.Init(registry)
 	WindowManager.Register({
 		id = "season",
 		titleKey = "season.window.title",
-		size = Vector2.new(1000, 660),
+		size = WindowManager.Size("L"), -- HUD R02: was 1000 x 660
 		hotkey = Enum.KeyCode.C, -- a fallback: WindowManager follows the win_season action
 		build = function(s)
 			return SeasonPass(s, {

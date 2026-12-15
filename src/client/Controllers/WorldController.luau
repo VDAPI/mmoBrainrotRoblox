@@ -780,7 +780,7 @@ function WorldController.Init(registry)
 	WindowManager.Register({
 		id = "map",
 		titleKey = "window.map.title",
-		size = Vector2.new(1180, 740), -- S20: up to ~85% of the screen (full screen on phones)
+		size = WindowManager.Size("L"), -- HUD R02: was 1180 x 740
 		hotkey = Enum.KeyCode.M,
 		build = WorldMapWindow,
 	})
@@ -788,7 +788,7 @@ function WorldController.Init(registry)
 		id = "areapicker",
 		titleKey = "window.areapicker.title",
 		-- review 2026-11-11: 5 areas with their profile line under the portal's warning on PC (WorldLayout.areaPicker)
-		size = Vector2.new(560, 720),
+		size = WindowManager.Size("L"), -- HUD R02: was 560 x 720
 		build = function(s)
 			return AreaPicker(s, {
 				MapId = pickerMap,
