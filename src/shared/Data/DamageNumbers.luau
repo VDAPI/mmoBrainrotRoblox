@@ -82,6 +82,8 @@ local DamageNumbers = {
 	phoneMaxPerTarget = 4,
 	-- walka-C: the skill's name over the target (its element's colour), pixels
 	skillNameSize = 21,
+	-- walka-C: "Zamrożony!" / "Ogłuszony!" over a monster as the control begins, pixels
+	calloutSize = 24,
 
 	-- Options of the "Damage numbers" setting (settings.dmgMode), in the menu's order.
 	modes = { "all", "mine", "off" },

@@ -332,6 +332,11 @@ local function playerHitEvent(
 	if not result.dodged and taken <= 0 then
 		event[blockedFlag(target)] = true
 	end
+	-- walka-C: the part absorb shields soaked of a blow that still went through, "80 (🛡120)"
+	local soaked = if result.dodged or taken <= 0 then 0 else math.floor(ResourceService.LastSoaked(target))
+	if soaked > 0 then
+		event.sh = soaked
+	end
 	return event
 end
 
@@ -1942,6 +1947,7 @@ local function monsterHitsPlayer(
 					a = math.floor(dealt),
 					c = false,
 					d = false,
+					th = true, -- walka-C: thorns, the number carries a spike
 				})
 			end
 		end

@@ -153,6 +153,9 @@ function ResourceService.IsGod(player: Player): boolean
 	return pool ~= nil and pool.god
 end
 
+-- walka-C: shield points soaked during the last Damage call per player (the "(🛡120)" of a blow that went through).
+local soakedLast: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
+
 -- Applies damage. Returns the HP actually removed and the damage left after the filters (shields, mana
 -- shield, protection), before clamping to the remaining HP: the number to show over the head (S22).
 function ResourceService.Damage(player: Player, amount: number, source: string?, attacker: any?): (number, number)
@@ -161,6 +164,7 @@ function ResourceService.Damage(player: Player, amount: number, source: string?,
 		return 0, 0
 	end
 	pool.lastCombat = os.clock()
+	soakedLast[player] = nil -- walka-C
 	if pool.god then
 		return 0, 0
 	end
@@ -215,8 +219,14 @@ function ResourceService.Heal(player: Player, amount: number, source: Player?): 
 end
 
 -- A shield of `source` soaked `amount` damage on `target` (S60; StatusEffectService's damage filter).
+-- walka-C: what absorb shields soaked of the last Damage call on `player` (0 when nothing).
+function ResourceService.LastSoaked(player: Player): number
+	return soakedLast[player] or 0
+end
+
 function ResourceService.ShieldAbsorbed(target: Player, amount: number, source: Player?)
 	if amount > 0 then
+		soakedLast[target] = (soakedLast[target] or 0) + amount
 		ResourceService.Healed:Fire(target, amount, source, "shield")
 	end
 end

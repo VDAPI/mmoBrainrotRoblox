@@ -70,6 +70,7 @@ local NavBar = require(script.NavBar)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
 local EffectIcons = require(script.EffectIcons)
+local RewardTicker = require(script.RewardTicker) -- walka-C
 local MobileSkills = require(script.MobileSkills)
 local PoolLabel = require(script.PoolLabel)
 local WalkPill = require(script.WalkPill)
@@ -1310,6 +1311,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				end
 			),
 			expBar(scope),
+			RewardTicker.new(scope), -- walka-C: the rewards of close kills in one line over the cast line
 			TargetFrame(scope, { Target = props.Target, OnPlayerMenu = props.OnPlayerMenu }),
 			-- package A: what the HUD column has no room for, behind '+N'
 			StackChip(scope),
