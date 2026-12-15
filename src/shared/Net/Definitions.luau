@@ -376,6 +376,10 @@ local Definitions: { [string]: Definition } = {
 	WhisperReady = { kind = "event", dir = "s2c" }, -- (channel name, character name, text to send) after "/w"
 	WhisperFailed = { kind = "event", dir = "s2c" }, -- (error key, name) after "/w"
 	SocialHintSeen = { kind = "event", dir = "c2s", rate = 0.5, args = {} }, -- the one-time player menu hint
+	-- Audit czat R01 P3 (ChatService): show an own item in a chat channel; (uid, "general" | "trade" | "party" | "guild"
+	-- | "whisper:<userId>"); the server also keeps Config.Chat.linkSeconds between two shown items
+	ChatShowItem = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "string" } },
+	ChatItemLine = { kind = "event", dir = "s2c" }, -- (TextChannel, userId, character name, item copy)
 	-- S150: friends 2.0 (FriendService). The window gets the runtime branch `friends` while it is open (FriendsWatch);
 	-- (friend userId) -> (ok, errKey?) for a join and a party invitation to another server
 	FriendJoin = { kind = "function", dir = "c2s", rate = 0.2, args = { "integer" } },

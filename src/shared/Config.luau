@@ -109,6 +109,17 @@ local Config = {
 		holdMove = 14, -- px: a finger moving further cancels the hold (camera drag)
 		followRefresh = 0.5, -- s: "Follow player" re-reads the target position
 	},
+	-- Audit czat R01 (2026-12-15): chat commands, party loot lines, item links (Logic/ChatCommand, Logic/ChatLoot,
+	-- ChatService, ChatController). Not balance (outside CONFIG_KEYS).
+	Chat = {
+		lootLineFrom = 2, -- Data/Rarities.UNIQUE: party loot of this rarity or better gets its own chat line
+		lootSummarySeconds = 10, -- s: lesser party loot of one member is counted into one line this long
+		linkSeconds = 3, -- s: one shown item per player this often (the remote's rate is the burst guard)
+		linkRecent = 5, -- shown items kept for the 🔍 list of the chat
+		linkTouchSeconds = 60, -- s: on touch the 🔍 button stays this long after the last shown item
+		bubbleDistance = 60, -- studs: speech bubbles over heads up to this far (Roblox default 100)
+		bubbleMax = 2, -- speech bubbles over one head at once
+	},
 	-- S150: friends 2.0 (Logic/Presence, Logic/FriendJoin, FriendService, Friends/Presence). Not balance (outside
 	-- CONFIG_KEYS). Platform limits (create.roblox.com, 2026-10): MemoryStore 1000 + 120 x CCU request units per minute
 	-- for the whole experience (GetAsync / SetAsync / RemoveAsync 1 unit, UpdateAsync >= 2), hash map value <= 32 KB,

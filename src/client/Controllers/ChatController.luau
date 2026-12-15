@@ -6,27 +6,44 @@
 -- whispers: S133 private channels per pair by character name (SocialService, "/w <character name>").
 -- S17: the tab labels of the trade and party channels are renamed locally to the player's language (the
 -- server names are "⚖ Trade" and "VaelthornParty_<id>"); the tab follows TextChannel.Name.
--- S123 (DESIGN-17 §4): the chat frame cosmetic of the speaker (player attribute CosmeticChatFrame): its glyphs around
--- the character name in the line (the name keeps its channel colour, the VIP star stays next to it; the frame the
--- player chose wins over any default VIP look) and the speech bubble's colours (OnBubbleAdded; nothing when bubbles
--- are off). The message text and its filtering never change.
+-- Audit czat R01 (owner 2026-12-15):
+--   P1 commands /o /h /p /g /r /ign (Logic/ChatCommand), made here on the client (Triggered fires only for the local
+--      player): with text they send it to that channel (TextChatService filters it) and make it the target, alone they
+--      only switch; /r is the last whisper that came in, /ign the ignore of the player menu (SocialController).
+--   P3 shown items: ChatItemLine from ChatService puts "Ala shows: [Name]" in the rarity colour into its channel and
+--      keeps the item for the 🔍 window (UI/ChatLink, Screens/ChatShown).
+--   P4/P5 the chat in the HUD's iron: window, input bar, tabs and speech bubbles take Theme.Iron and the game's
+--      font; bubbles dark with warm text, Config.Chat.bubbleMax over a head, Config.Chat.bubbleDistance far; the
+--      settings chatBubbles (bubbles on / off) and chatBig (larger text).
+--   P6 on a phone the window is see-through and closes after a sent line (its place: Hud/ChatDock).
+-- The chat frame cosmetic (S123) is gone (owner 2026-12-12; code removed 2026-12-15).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 local TextChatService = game:GetService("TextChatService")
 
-local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
-local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local ChatCommand = require(ReplicatedStorage.Shared.Logic.ChatCommand)
+local ChatLink = require(script.Parent.Parent.UI.ChatLink)
+local ChatShown = require(script.Parent.Parent.UI.Screens.ChatShown)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local ItemText = require(script.Parent.Parent.UI.ItemText)
+local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local ChatController = {
 	Name = "ChatController",
+	Deps = { "WindowManager" },
 }
 
--- S136: channel colours from Data/UiPalette.chat (contrast-tested on the Roblox chat window)
+local Registry: any
+
+-- S136: channel colours from Data/UiPalette.chat (contrast-tested on the chat window, UiPalette.chat.window)
 local COLORS: { [string]: Color3 } = {
 	general = Theme.Iron.Text,
 	trade = Theme.Chat.Trade,
@@ -35,6 +52,10 @@ local COLORS: { [string]: Color3 } = {
 	whisper = Theme.Chat.Whisper,
 	system = Theme.Brass.Bright,
 }
+
+-- Text sizes of the chat (normal, settings.chatBig).
+local TEXT_SIZE = 15
+local TEXT_SIZE_BIG = 19
 
 local function escape(text: string): string
 	return (string.gsub(text, "[<>&]", { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;" }))
@@ -58,33 +79,51 @@ local function kindOf(channel: TextChannel?): string?
 	return nil
 end
 
--- S123: the chat frame cosmetic of a player, nil without one.
-local function chatFrameOf(player: Player?): Cosmetics.Def?
-	local id = player and player:GetAttribute("CosmeticChatFrame")
-	local def = if type(id) == "string" then Cosmetics.get(id) else nil
-	return if def and def.kind == "chatframe" then def else nil
+local function isIgnored(userId: number): boolean
+	local ignored = State.Get({ "account", "social", "ignored" })
+	return type(ignored) == "table" and ignored[tostring(userId)] ~= nil
 end
+
+local function nameOf(player: Player?): string
+	local model = player and player.Character
+	local charName = model and model:GetAttribute("CharName")
+	return if type(charName) == "string" then charName else (if player then player.DisplayName else "?")
+end
+
+-- The "[Channel] " label of a line in a channel of `kind` ("" in the general channel).
+local function label(kind: string?): string
+	if not kind or kind == "general" or kind == "system" then
+		return ""
+	end
+	local color = COLORS[kind] or Theme.Iron.Text
+	return `<font color="#{color:ToHex()}">[{Text.now(`chat.channel.{kind}`)}]</font> `
+end
+
+-- P1: the last whisper channel a line from someone else came in (the target of /r).
+local lastWhisper: TextChannel? = nil
 
 local function onIncoming(message: TextChatMessage): TextChatMessageProperties?
 	local properties = Instance.new("TextChatMessageProperties")
 	local kind = kindOf(message.TextChannel)
 	local source = message.TextSource
 	-- S133: the server does not deliver lines of an ignored player (SocialService); a line that still arrives is blanked
-	local ignored = State.Get({ "account", "social", "ignored" })
-	if source and type(ignored) == "table" and ignored[tostring(source.UserId)] ~= nil then
+	if source and isIgnored(source.UserId) then
 		properties.Text = ""
 		properties.PrefixText = ""
 		return properties
 	end
 	if source then
+		if kind == "whisper" and source.UserId ~= Players.LocalPlayer.UserId then
+			lastWhisper = message.TextChannel
+		end
 		local player = Players:GetPlayerByUserId(source.UserId)
 		local model = player and player.Character
-		local charName = model and model:GetAttribute("CharName")
 		local tag = model and model:GetAttribute("GuildTag")
 		local color = COLORS[kind or "general"] or Theme.Iron.Text
 		local parts = {}
-		if kind and kind ~= "general" then
-			table.insert(parts, `<font color="#{color:ToHex()}">[{Text.now(`chat.channel.{kind}`)}]</font>`)
+		local channelLabel = label(kind)
+		if channelLabel ~= "" then
+			table.insert(parts, (string.sub(channelLabel, 1, -2)))
 		end
 		if type(tag) == "string" and tag ~= "" then
 			table.insert(parts, `<font color="#{Theme.Brass.Bright:ToHex()}">[{escape(tag)}]</font>`)
@@ -92,20 +131,7 @@ local function onIncoming(message: TextChatMessage): TextChatMessageProperties?
 		if player and player:GetAttribute("Vip") == true then
 			table.insert(parts, `<font color="#{Theme.Brass.Bright:ToHex()}">★</font>`)
 		end
-		local name = if type(charName) == "string" then charName else (if player then player.DisplayName else "?")
-		local decor = CosmeticRules.chatDecor(chatFrameOf(player))
-		if decor then
-			local around = Color3.fromHex(decor.color):ToHex()
-			local own = color:ToHex()
-			local left = `<font color="#{around}">{escape(decor.left)}</font>`
-			local right = `<font color="#{around}">{escape(decor.right)}</font>`
-			table.insert(
-				parts,
-				`{left}<font color="#{own}"><b>{escape(name)}</b></font>{right}<font color="#{own}"><b>:</b></font>`
-			)
-		else
-			table.insert(parts, `<font color="#{color:ToHex()}"><b>{escape(name)}:</b></font>`)
-		end
+		table.insert(parts, `<font color="#{color:ToHex()}"><b>{escape(nameOf(player))}:</b></font>`)
 		properties.PrefixText = table.concat(parts, " ")
 	elseif kind == "system" or kind == nil then
 		if not string.find(message.Text, "<font", 1, true) then
@@ -128,9 +154,7 @@ local function relabel(channel: Instance)
 		local other = if a == Players.LocalPlayer.UserId then b else a
 		local player = if type(other) == "number" then Players:GetPlayerByUserId(other) else nil
 		if player then
-			local model = player.Character
-			local charName = model and model:GetAttribute("CharName")
-			local name = if type(charName) == "string" then charName else player.DisplayName
+			local name = nameOf(player)
 			pcall(function()
 				channel.Name = `✉ {name}`
 			end)
@@ -145,30 +169,194 @@ local function relabel(channel: Instance)
 	end
 end
 
--- S123: the speech bubble in the colours of the speaker's chat frame (nil = the default bubble).
-local function onBubble(message: TextChatMessage, _adornee: Instance): any
-	local source = message.TextSource
-	local player = source and Players:GetPlayerByUserId(source.UserId)
-	local bubble = CosmeticRules.bubble(chatFrameOf(player))
-	if not bubble then
-		return nil
+-- P1: channels ------------------------------------------------------------------------------------------------------
+
+local function hasMe(channel: TextChannel): boolean
+	local me = Players.LocalPlayer.UserId
+	for _, source in channel:GetChildren() do
+		if source:IsA("TextSource") and source.UserId == me then
+			return true
+		end
 	end
-	local ok, properties = pcall(function(): Instance
-		local p = Instance.new("BubbleChatMessageProperties")
-		p.BackgroundColor3 = Color3.fromHex(bubble.bg)
-		p.TextColor3 = Color3.fromHex(bubble.text)
-		return p
+	return false
+end
+
+local function general(): TextChannel?
+	local channels = TextChatService:FindFirstChild("TextChannels")
+	local channel = channels and channels:FindFirstChild("RBXGeneral")
+	return if channel and channel:IsA("TextChannel") then channel else nil
+end
+
+-- The channel of `kind` ("trade", "party", "guild") this player is in.
+local function channelOf(kind: string): TextChannel?
+	for _, channel in TextChatService:GetDescendants() do
+		if channel:IsA("TextChannel") and channel:GetAttribute("VaelthornChannel") == kind and hasMe(channel) then
+			return channel
+		end
+	end
+	return nil
+end
+
+local MISSING: { [string]: string } = {
+	party = "chat.cmd.noParty",
+	guild = "chat.cmd.noGuild",
+	reply = "chat.cmd.noReply",
+	trade = "error.internal",
+	general = "error.internal",
+}
+
+local function runCommand(message: string)
+	local parsed = ChatCommand.parse(message)
+	if not parsed then
+		return
+	end
+	if parsed.action == "ignore" then
+		if parsed.text == "" then
+			Toast.push(Text.now("chat.cmd.ignoreUsage"), "info")
+		else
+			Registry.Get("SocialController").IgnoreByName(parsed.text)
+		end
+		return
+	end
+	local channel: TextChannel? = nil
+	if parsed.action == "general" then
+		channel = general()
+	elseif parsed.action == "reply" then
+		local last = lastWhisper
+		channel = if last and last.Parent and hasMe(last) then last else nil
+	else
+		channel = channelOf(parsed.action)
+	end
+	if not channel then
+		Toast.push(Text.now(MISSING[parsed.action] or "error.internal"), "info")
+		return
+	end
+	local target = channel :: TextChannel
+	local config = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
+	if config then
+		config.TargetTextChannel = target
+	end
+	if parsed.text ~= "" then
+		local text = parsed.text
+		task.spawn(function()
+			pcall(function()
+				target:SendAsync(text)
+			end)
+		end)
+	end
+end
+
+local function makeCommands()
+	for action, aliases in ChatCommand.ALIASES do
+		local command = Instance.new("TextChatCommand")
+		command.Name = `VaelthornCmd_{action}`
+		command.PrimaryAlias = `/{aliases[1]}`
+		command.SecondaryAlias = `/{aliases[2]}`
+		command.Triggered:Connect(function(source: TextSource, message: string)
+			if source.UserId == Players.LocalPlayer.UserId then
+				runCommand(message)
+			end
+		end)
+		command.Parent = TextChatService
+	end
+end
+
+-- P3: shown items ---------------------------------------------------------------------------------------------------
+
+local function onItemLine(channel: any, userId: any, name: any, item: any)
+	if typeof(channel) ~= "Instance" or not channel:IsA("TextChannel") then
+		return
+	end
+	if type(userId) ~= "number" or type(name) ~= "string" or type(item) ~= "table" or type(item.id) ~= "string" then
+		return
+	end
+	if isIgnored(userId) then
+		return
+	end
+	local kind = kindOf(channel)
+	local color = COLORS[kind or "general"] or Theme.Iron.Text
+	local who = `<font color="#{color:ToHex()}"><b>{escape(name)}</b></font>`
+	local link = ItemText.chatLink(ItemText.name(item.id, item.up, item.el), item.rarity)
+	local ok = pcall(function()
+		(channel :: TextChannel):DisplaySystemMessage(
+			label(kind) .. Text.now("chat.link.line", { name = who, item = link })
+		)
 	end)
-	return if ok then properties else nil
+	if ok then
+		ChatLink.push({ item = item, name = name, at = os.clock() })
+	end
+end
+
+-- P4/P5: the look ---------------------------------------------------------------------------------------------------
+
+local function set(object: Instance?, property: string, value: any)
+	if object then
+		pcall(function()
+			(object :: any)[property] = value
+		end)
+	end
+end
+
+local function applyLook()
+	local big = State.Get({ "account", "settings", "chatBig" }) == true
+	local size = if big then TEXT_SIZE_BIG else TEXT_SIZE
+	local touch = Fusion.peek(Device.Touch) == true
+	local window = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+	set(window, "BackgroundColor3", Theme.Chat.Window)
+	set(window, "BackgroundTransparency", if touch then 0.45 else 0.3)
+	set(window, "TextColor3", Theme.Iron.Text)
+	set(window, "TextStrokeTransparency", 1)
+	set(window, "FontFace", Theme.Fonts.Body)
+	set(window, "TextSize", size)
+	local input = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
+	set(input, "BackgroundColor3", Theme.Iron.Surface)
+	set(input, "BackgroundTransparency", 0.15)
+	set(input, "TextColor3", Theme.Iron.Text)
+	set(input, "PlaceholderColor3", Theme.Iron.TextMuted)
+	set(input, "TextStrokeTransparency", 1)
+	set(input, "FontFace", Theme.Fonts.Body)
+	set(input, "TextSize", size)
+	local tabs = TextChatService:FindFirstChildOfClass("ChannelTabsConfiguration")
+	set(tabs, "BackgroundColor3", Theme.Iron.Surface)
+	set(tabs, "BackgroundTransparency", 0.15)
+	set(tabs, "HoverBackgroundColor3", Theme.Iron.Hover)
+	set(tabs, "TextColor3", Theme.Iron.TextMuted)
+	set(tabs, "SelectedTabTextColor3", Theme.Brass.Bright)
+	set(tabs, "TextStrokeTransparency", 1)
+	set(tabs, "FontFace", Theme.Fonts.BodyBold)
+	set(tabs, "TextSize", size)
+	local bubbles = TextChatService:FindFirstChildOfClass("BubbleChatConfiguration")
+	set(bubbles, "Enabled", State.Get({ "account", "settings", "chatBubbles" }) ~= false)
+	set(bubbles, "BackgroundColor3", Theme.Iron.Surface)
+	set(bubbles, "BackgroundTransparency", 0.1)
+	set(bubbles, "TextColor3", Theme.Iron.Text)
+	set(bubbles, "FontFace", Theme.Fonts.Body)
+	set(bubbles, "TextSize", size + 1)
+	set(bubbles, "MaxBubbles", Config.Chat.bubbleMax)
+	set(bubbles, "MaxDistance", Config.Chat.bubbleDistance)
+	set(bubbles, "MinimizeDistance", Config.Chat.bubbleDistance * 0.6)
+	set(bubbles, "TailVisible", true)
+end
+
+function ChatController.Init(registry)
+	Registry = registry
+	registry.Get("WindowManager").Register({
+		id = "chatshown",
+		titleKey = "chat.shown.title",
+		size = Vector2.new(460, 420),
+		build = function(s)
+			return ChatShown(s)
+		end,
+	})
+	ChatLink.OpenShown = ChatController.OpenShown
+end
+
+function ChatController.OpenShown()
+	Registry.Get("WindowManager").Open("chatshown")
 end
 
 function ChatController.Start()
 	TextChatService.OnIncomingMessage = onIncoming
-	-- S123: typed loosely: the callback may be missing from older analyzer definitions (create.roblox.com:
-	-- TextChatService.OnBubbleAdded(message, adornee) -> BubbleChatMessageProperties?)
-	pcall(function()
-		(TextChatService :: any).OnBubbleAdded = onBubble
-	end)
 	for _, child in TextChatService:GetChildren() do
 		relabel(child)
 	end
@@ -182,6 +370,20 @@ function ChatController.Start()
 			relabel(child)
 		end
 	end)
+	makeCommands()
+	-- P6: on a phone the open chat covers the game; it closes after a sent line (SetCore may be refused: then it stays)
+	TextChatService.SendingMessage:Connect(function()
+		if Fusion.peek(Device.Touch) == true then
+			pcall(function()
+				StarterGui:SetCore("ChatActive", false)
+			end)
+		end
+	end)
+	Net.On("ChatItemLine", onItemLine)
+	applyLook()
+	scope:Observer(State.Value({ "account", "settings", "chatBubbles" })):onChange(applyLook)
+	scope:Observer(State.Value({ "account", "settings", "chatBig" })):onChange(applyLook)
+	scope:Observer(Device.Touch):onChange(applyLook)
 end
 
 return ChatController

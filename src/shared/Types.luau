@@ -486,6 +486,10 @@ export type Settings = {
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)
+	-- audit czat 2026-12-15: speech bubbles over heads, party loot lines in the chat, larger chat text
+	chatBubbles: boolean,
+	chatLoot: boolean,
+	chatBig: boolean,
 }
 
 -- S133: a friend or an ignored player (account.social, key tostring(userId)): the character name at the time, the class

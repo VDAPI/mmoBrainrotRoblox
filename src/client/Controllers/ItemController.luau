@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local ActionMenu = require(script.Parent.Parent.UI.Components.ActionMenu)
 local Binding = require(ReplicatedStorage.Shared.Logic.Binding)
+local ChatLink = require(script.Parent.Parent.UI.ChatLink)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
@@ -530,6 +531,13 @@ local function openMenu(slotId: string)
 			end,
 		})
 	end
+	-- audit czat 2026-12-15: "Show in chat" (on PC also Shift+click, DragDrop.LinkHandler)
+	table.insert(options, {
+		label = Text.now("inventory.action.showChat"),
+		run = function()
+			ChatLink.show(item.uid)
+		end,
+	})
 	if #options == 0 then
 		return
 	end
@@ -554,6 +562,16 @@ function ItemController.Init(registry)
 	UIController.AddDragVisual(function(slotId: string): any
 		return ItemController.DragVisual(slotId)
 	end)
+	-- audit czat 2026-12-15: Shift+click on an own item (backpack or worn) shows it in the chat
+	DragDrop.LinkHandler = function(slotId: string): boolean
+		local kind = parse(slotId)
+		local item = if kind == "inv" or kind == "eq" then ItemController.ItemAt(slotId) else nil
+		if not item then
+			return false
+		end
+		ChatLink.show(item.uid)
+		return true
+	end
 	DragDrop.AddHandlers({
 		owns = function(slotId: string): boolean
 			local kind = parse(slotId)

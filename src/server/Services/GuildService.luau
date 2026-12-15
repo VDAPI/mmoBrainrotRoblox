@@ -558,7 +558,8 @@ local function chat(player: Player, text: string)
 	end
 	local filtered = filter(player, text)
 	if filtered and filtered ~= "" and guildOf[player] == guildId then
-		Bus.publish(guildId, { op = "chat", n = nameOf(player), t = filtered })
+		-- audit czat 2026-12-15: `u` lets the members on other servers drop the line of a player they ignore
+		Bus.publish(guildId, { op = "chat", n = nameOf(player), t = filtered, u = player.UserId })
 	end
 end
 

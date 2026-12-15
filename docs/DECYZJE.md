@@ -6848,3 +6848,13 @@
   opcja `autoGrindElite` (domyślnie wyłączona) każe walczyć do końca. Elita II i boss jak dotąd (`bossNear`).
 - Pominięte (lean): ruch Elity II zależny od rodziny (P3 druga część: przyzwanie, teleport to nowe mechaniki), portret
   Elity II z modelu na karcie mapy (P8: grafika; dziś glif ★★ i podgląd 3D), linijka klimatu na banerze Elity II.
+## Audyt czatu R01 (2026-12-15, właściciel: „akceptuję wszystko”)
+- Komendy czatu /o /h /p /g /r /ign (`Logic/ChatCommand`, tworzone na kliencie w `ChatController`): z tekstem wysyłają
+  na kanał i ustawiają go, same przełączają. Łupy grupy w czacie tylko od Unikatu w górę, w kolorze rzadkości; resztę
+  jedna linia na członka co 10 s (`Logic/ChatLoot`, `Config.Chat`); ustawienie `chatLoot` wyłącza je u gracza.
+- Pokaż na czacie: Shift+klik albo menu przedmiotu; serwer (`ChatService`, `ChatShowItem`) sprawdza uid w plecaku lub
+  na postaci i kanał, w którym gracz jest, i rozsyła kopię przedmiotu (linia bez tekstu gracza, z id przedmiotu).
+  Linii czatu nie da się kliknąć, więc 🔍 obok okna czatu otwiera 5 ostatnio pokazanych z pełnym dymkiem.
+- Czat w żelazie HUD (okno, pole, zakładki, dymki), dymki domyślnie włączone z wyłącznikiem `chatBubbles`, większy
+  tekst `chatBig`; na telefonie czat na środku lewej krawędzi (55% wysokości) zamiast na portrecie. Ramki czatu
+  usunięte z kodu (stary zapis `equipped.chatframe` nie jest czytany: `SLOT_KINDS` go odrzuca).

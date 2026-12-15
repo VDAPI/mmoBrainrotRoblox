@@ -67,9 +67,19 @@ local function onLine(name: string?, textOrKey: string, args: any)
 		return
 	end
 	if name then
-		-- A player's line from another server (already filtered by the sender's server).
-		local color = Theme.Iron.Success:ToHex()
-		display(`<font color="#{color}">{escape(tagPrefix())}{escape(tostring(name))}:</font> {escape(textOrKey)}`)
+		-- A player's line from another server (already filtered by the sender's server). Audit czat 2026-12-15: like a
+		-- line of this server (the [Guild] label and the guild colour, ChatController) and dropped from an ignored player.
+		local from = if type(args) == "table" then tonumber(args.u) else nil
+		local ignored = State.Get({ "account", "social", "ignored" })
+		if from and type(ignored) == "table" and ignored[tostring(from)] ~= nil then
+			return
+		end
+		local color = Theme.Chat.Guild:ToHex()
+		local label = `<font color="#{color}">[{escape(Text.now("chat.channel.guild"))}]</font>`
+		display(
+			`{label} <font color="#{Theme.Brass.Bright:ToHex()}">{escape(tagPrefix())}</font>`
+				.. `<font color="#{color}"><b>{escape(tostring(name))}:</b></font> {escape(textOrKey)}`
+		)
 	else
 		local color = Theme.Brass.Bright:ToHex()
 		local text = Text.now(textOrKey, NotificationController.ResolveArgs(args))

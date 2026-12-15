@@ -803,6 +803,10 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							toggle(scope, "robloxAvatar", false),
 							"menu.robloxAvatar.hint"
 						),
+						-- audit czat 2026-12-15: speech bubbles (the (i) lists the chat commands), party loot lines, larger text
+						row(scope, 6, "menu.chatBubbles", toggle(scope, "chatBubbles", true), "menu.chat.info"),
+						row(scope, 7, "menu.chatLoot", toggle(scope, "chatLoot", true), "menu.chatLoot.info"),
+						row(scope, 8, "menu.chatBig", toggle(scope, "chatBig", false)),
 					},
 				}),
 				Section.new(scope, {
