@@ -1,4 +1,13 @@
-"""miasto.koszary v3: "Dziedziniec Zelaznej Przysiegi", the Warrior's place in Vaelthorn (next to the Donzon).
+"""miasto.koszary v4: "Dziedziniec Zelaznej Przysiegi", the Warrior's place in Vaelthorn (next to the Donzon).
+
+v4 (owner: "a square at the back, e.g. a training yard"): v3 plus the TRAINING YARD behind the barracks, on a higher
+terrace (z +3) cut into the hillside that keeps rising behind the plot. A vaulted gate passage through the west part
+of the back wing (six steps inside) leads up from the courtyard. The yard is packed sand with a paved strip along the
+wing; its sides stand proud of the slope at the front (palisade on a retaining wall) and turn into stepped retaining
+walls holding the hill at the back; the back wall (z 8) is a cut into the hill with buttresses. In the yard: a quintain
+(turning Saracen with a shield and a sandbag) in a ring of trampled earth, a row of five straw men, six pell posts,
+a balance beam / hurdles / scaling wall course, two throwing butts with javelins, a lean-to with water barrels and
+a trough, a weapon rack, and the instructor's tower with a drum, a horn, a banner and a brazier; two banner poles.
 
 v3 (critic 3.8/5): the barracks stand on a real hillside, on two terraces: the open courtyard (z 0) and a paved
 forecourt (z -4.5), each reached by a flight of nine steps from the street (z -9.5). Retaining walls of small coursed
@@ -20,12 +29,12 @@ import bpy, bmesh, sys, os, math, random, time
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v03'
+VER = 'v04'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3]
 SAMPLES = 32
-RES = (1280, 800)
+RES = (1280, 720)
 if '--shots' in argv:
     SHOTS = [int(s) for s in argv[argv.index('--shots') + 1].split(',')]
 if '--samples' in argv:
@@ -416,11 +425,12 @@ def window(M, u, sill, w, h, lit, shutters=None):
             sill - 0.45, sill + h + 0.5)
 
 
-def door(M, u, w=3.8, h=6.8, lamp=True, lit=False):
+def door(M, u, w=3.8, h=6.8, lamp=True, lit=False, leaf=True):
     spring = h - w / 2
     m = M @ T(u, 0, 0)
-    prism(opening_pts(w, spring), 0.2, 'okna' if lit else 'deski', m, y0=0.0, back=False, sides=False)
-    if not lit:  # iron straps (the planks come from the WoodPlanks material)
+    if leaf:
+        prism(opening_pts(w, spring), 0.2, 'okna' if lit else 'deski', m, y0=0.0, back=False, sides=False)
+    if leaf and not lit:  # iron straps (the planks come from the WoodPlanks material)
         for zz in (spring * 0.25, spring * 0.75):
             block(m, -w * 0.46, w * 0.46, zz - 0.11, zz + 0.11, 0.2, 0.3, 'metal', bottom=False)
     for s in (-1, 1):  # jamb stones, alternately long and short
@@ -445,9 +455,13 @@ def facade(origin, t, n, L, items, seed, H=H2, size=(4.4, 2.1), courses=True, li
     """items: ('w', u, lit_ground, lit_upper) / ('d', u) / ('dw', u, lit_upper) / ('s', u) slits / ('W', u, sill, w, h, lit)."""
     M = frame(origin, t, n)
     holes = []
+    gaps = []
     for it in items:
         k = it[0]
-        if k == 'w':
+        if k == 'g':  # open gate (passage), from the courtyard / from the yard: ('g', u, height)
+            holes.append(door(M, it[1], w=GW, h=it[2], leaf=False))
+            gaps.append((it[1] - GW / 2 - 1.3, it[1] + GW / 2 + 1.3))
+        elif k == 'w':
             holes.append(window(M, it[1], 2.4, 2.3, 4.2, it[2]))
             holes.append(window(M, it[1], H1 + 1.6, 2.3, 4.0, it[3]))
         elif k == 'd':
@@ -468,7 +482,9 @@ def facade(origin, t, n, L, items, seed, H=H2, size=(4.4, 2.1), courses=True, li
     # plinth course, floor string course, eaves cornice
     block(M, -0.15, L + 0.15, 0.0, 1.2, 0.0, 0.5, 'kamien_ciemny')
     if courses:
-        block(M, -0.1, L + 0.1, H1 - 0.05, H1 + 0.4, 0.0, 0.42, 'kamien_jasny')
+        cuts = [-0.1] + [c for g in sorted(gaps) for c in g] + [L + 0.1]
+        for a, b in zip(cuts[::2], cuts[1::2]):  # string course broken over a tall gate
+            block(M, a, b, H1 - 0.05, H1 + 0.4, 0.0, 0.42, 'kamien_jasny')
     block(M, -0.2, L + 0.2, H - 0.7, H, 0.0, 0.6, 'kamien_jasny')
     bands = [(-1, L + 1, H1 - 0.05, H1 + 0.4)] if courses else []
     if keep < 1.0:  # back faces: plain dressed stone with only some blocks standing out
@@ -669,8 +685,8 @@ def round_shield(M, r=1.3, navy=True):
     block(M, -0.12, 0.12, -r * 0.95, r * 0.95, -0.2, -0.1, 'metal', bottom=False)
 
 
-def weapon_rack(x, y, rot=0.0, n=5):
-    M = T(x, y, 0) @ R(rot, 'Z')
+def weapon_rack(x, y, rot=0.0, n=5, z0=0.0):
+    M = T(x, y, z0) @ R(rot, 'Z')
     L = 7.0
     for s in (-1, 1):
         limb((s * L / 2, -0.8, 0), (s * L / 2, 0, 4.6), 0.18, 0.16, 'drewno', seg=5, M=M)
@@ -769,7 +785,7 @@ def counter_and_arcade(x_wall=22.0, y0=-14.0, y1=0.0):
 
 ZS = -9.5  # street level at the foot of the lower flight
 ZL = -4.5  # lower terrace (forecourt)
-TX, TY0, TY1 = 31.5, -26.0, 28.0  # upper terrace (courtyard, z = 0): half width, front and back edge
+TX, TY0, TY1 = 31.5, -26.0, 25.0  # upper terrace (courtyard, z = 0): half width, front and back edge
 LX, LY0 = 24.0, -44.0  # lower terrace: half width, front edge (back edge = TY0)
 SW = 7.5  # half width of both flights
 NST, DEP = 9, 1.1  # steps per flight, tread depth
@@ -779,6 +795,17 @@ PLX, PLY0, PLY1, PLH = 9.0, -4.0, 16.6, 3.0  # statue plinth against the pavilio
 ST = (0.0, 6.7, PLH)  # statue origin on the plinth top
 ST_ROT = 25.0  # turned towards the stairs' right so his kneeling side faces the approach
 RING = (-13.0, -15.0, 6.0)  # sand ring centre and radius (12 studs across)
+# v4 training yard behind the back wing
+PX, PY0, PY1 = TX, 25.0, 64.0  # yard: half width, front edge (back face of the wing), back edge
+ZP, ZM, ZB = 3.0, 5.5, 8.0  # yard level, top of the middle side walls, top of the back walls (cut into the hill)
+YS1, YS2 = 46.0, 55.0  # side walls step up here (proud of the slope in front, retaining the hill behind)
+GX = -18.0  # gate passage axis through the back wing
+GW, GH = 4.6, 8.2  # gate width and crown height (from the courtyard)
+RISE = 13.0  # the hillside keeps rising behind the plot
+
+
+def wall_top(y):
+    return ZP if y < YS1 else (ZM if y < YS2 else ZB)
 
 
 def _sstep(a, b, x):
@@ -793,27 +820,41 @@ def gfun(x, y):
     amp = _sstep(-56.0, -40.0, y)
     z += amp * (0.7 * math.sin(x * 0.21 + 1.3) * math.cos(y * 0.17) + 0.4 * math.sin(x * 0.5 + y * 0.33))
     z += 2.6 * _sstep(33.0, 48.0, abs(x)) * amp
+    z += RISE * _sstep(30.0, 84.0, y)
+    if y >= PY0 - 0.01:  # the yard is cut into the slope: the ground meets the top of its walls
+        dx, dy = max(0.0, abs(x) - PX), max(0.0, y - PY1)
+        pd = math.hypot(dx, dy)
+        top = ZB if dy > 0 else wall_top(y)
+        cap = ZP - 0.4 + (top - 0.3 - (ZP - 0.4)) * min(pd, 1.0) + 0.6 * max(0.0, pd - 1.0)
+        z = min(z, cap)
     return z
+
+
+def in_yard(x, y, m=0.0):
+    return abs(x) <= PX + m and PY0 - m <= y <= PY1 + m
 
 
 def _inside(x, y, m=0.0):
     return ((abs(x) < TX - m and TY0 + m < y < TY1 - m) or (abs(x) < LX - m and LY0 + m < y < TY0 + 1)
-            or (abs(x) < SW + 1.6 - m and LY0 - NST * DEP - 0.2 + m < y < LY0 + 1))
+            or (abs(x) < SW + 1.6 - m and LY0 - NST * DEP - 0.2 + m < y < LY0 + 1)
+            or (abs(x) < PX - m and PY0 - 1 < y < PY1 - m))
 
 
 def ground():
-    """Terrain skirt of the plot (x +-46, y -60..40): grass on the flats, bare earth on the steeper faces."""
-    xs = [-46.0 + 92.0 * i / 14 for i in range(15)]
-    ys = [-60.0 + 100.0 * j / 16 for j in range(17)]
+    """Terrain skirt of the plot (x +-46, y -60..90): grass on the flats, bare earth on the steeper faces. The grid
+    lines follow the yard walls so that no face crosses the yard."""
+    xs = [-46.0, -40.0, -35.0, -PX - 1.0, -PX, -24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0, PX, PX + 1.0, 35.0, 40.0, 46.0]
+    ys = [-60.0 + 6.25 * j for j in range(14)] + [PY0, 30.0, 35.5, 40.5, YS1, 50.5, YS2, 59.5, PY1, PY1 + 2.0, 72.0,
+                                                  80.0]
     vv = {}
     for i, x in enumerate(xs):
         for j, y in enumerate(ys):
             vv[i, j] = bm.verts.new((x, y, gfun(x, y)))
     g, e = MAT_IDX['mech'], MAT_IDX['ziemia']
-    for i in range(14):
-        for j in range(16):
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
             cs = [(xs[i], ys[j]), (xs[i + 1], ys[j]), (xs[i + 1], ys[j + 1]), (xs[i], ys[j + 1])]
-            if all(_inside(x, y, 1.0) for x, y in cs):
+            if all(_inside(x, y, 1.0) for x, y in cs) or all(in_yard(x, y, 0.01) for x, y in cs):
                 continue
             f = bm.faces.new((vv[i, j], vv[i + 1, j], vv[i + 1, j + 1], vv[i, j + 1]))
             f.normal_update()
@@ -912,10 +953,9 @@ def terraces():
         a, b = SW + 1.4, TX
         o = (-b, TY0, 0) if s < 0 else (a, TY0, 0)
         retain(o, (1, 0, 0), (0, -1, 0), b - a, 0.0, 3 + s, seg=4.0, quo=(s < 0, s > 0))
-        retain((s * TX, TY0 if s > 0 else TY1, 0), (0, 1, 0) if s > 0 else (0, -1, 0), (s, 0, 0), TY1 - TY0, 0.0,
-               7 + s, seg=6.75, keep=0.55)
+        retain((s * TX, TY0 if s > 0 else PY0, 0), (0, 1, 0) if s > 0 else (0, -1, 0), (s, 0, 0), PY0 - TY0, 0.0,
+               7 + s, seg=6.4, keep=0.55)
         low_wall(min(s * a, s * b) + 0.0, max(s * a, s * b), TY0 + 0.55, 0.0)
-    retain((TX, TY1, 0), (-1, 0, 0), (0, 1, 0), 2 * TX, 0.0, 9, seg=9.0, keep=0.0, coping=False)
     # lower terrace (forecourt): front wall split by flight B, sides
     for s in (-1, 1):
         a, b = SW + 1.4, LX
@@ -1008,19 +1048,275 @@ def plinth():
             rot=((math.degrees(a), 'Z'), (7, 'X')))
 
 
+# ------------------------------------------------------------------------------------------------------ training yard (v4)
+
+
+def inner_wall(o, t, n, L, z0, z1, seed, th=1.2):
+    """Retaining wall seen from the yard (n points into the yard), the hill behind it: dark footing, coursed
+    blocks on the mortar core, a coping that spans the wall."""
+    M = frame(Vector(o), t, n)
+    block(M, 0.0, L, z0, z0 + 0.8, 0.0, 0.45, 'kamien_ciemny', bottom=False, sides=False)
+    if z1 - z0 > 2.0:
+        ashlar(M, L, z0 + 0.8, z1 - 0.4, size=(4.2, 1.75), seed=seed, light=0.2, dark=0.3, quoins=False, moss=0.1)
+    block(M, -0.15, L + 0.15, z1 - 0.4, z1, -th, 0.4, 'kamien_jasny', bottom=False)
+
+
+def pier(x, y, top):
+    zg = min(gfun(x + math.copysign(2.0, x), y), ZP) - 1.0
+    box((x, y, (zg + top + 0.4) / 2), (2.4, 1.8, top + 0.4 - zg), 'kamien')
+    box((x, y, top + 0.55), (2.8, 2.2, 0.3), 'kamien_jasny')
+    cyl((x, y, top + 0.7), 0.7, 0.0, 0.6, 'kamien_ciemny', seg=4, rot=(45, 'Z'))
+
+
+def palisade(x, y0, y1, z, h=3.6, step=1.55, seed=0):
+    """Sharpened stakes on the wall top with two rails on the yard side."""
+    r = random.Random(seed)
+    n = int((y1 - y0) / step)
+    s = 1 if x > 0 else -1
+    for i in range(n + 1):
+        y = y0 + (y1 - y0) * i / n
+        hh = h * r.uniform(0.85, 1.12)
+        mat = 'drewno' if i % 5 else 'deski'
+        cyl((x, y, z - 0.2), 0.6, 0.55, hh, mat, seg=4, rot=(45, 'Z'))
+        cyl((x, y, z - 0.2 + hh), 0.55, 0.0, 0.9, mat, seg=4, rot=(45, 'Z'))
+    for zz in (z + h - 0.9,):
+        limb((x - s * 0.5, y0, zz), (x - s * 0.5, y1, zz), 0.14, 0.14, 'drewno', seg=4, smooth=False)
+
+
+def straw_man(x, y, rot, seed=0):
+    r = random.Random(seed)
+    M = T(x, y, ZP) @ R(rot, 'Z') @ R(r.uniform(-6, 6), 'Y')
+    limb((0, 0, -0.3), (0, 0, 6.4), 0.2, 0.18, 'drewno', seg=4, M=M, smooth=False)
+    limb((0, 0, 1.9), (0, 0, 3.4), 0.55, 0.8, 'sloma', seg=6, M=M)  # straw hips and legs bundle
+    limb((0, 0, 3.2), (0, 0, 4.9), 0.95, 1.15, 'plotno', seg=6, M=M)  # sacking tunic, broad shoulders
+    limb((-2.1, 0, 4.6), (2.1, 0, 4.4 + r.uniform(-0.3, 0.3)), 0.16, 0.16, 'drewno', seg=4, M=M, smooth=False)
+    limb((0, 0, 4.9), (0, 0.15, 6.3), 0.6, 0.3, 'sloma', seg=6, M=M)  # sack head tied at the top
+
+
+def pell(x, y, h, wrap=True):
+    limb((x, y, ZP - 0.2), (x, y, ZP + h), 0.34, 0.3, 'drewno', seg=5)
+    if wrap:
+        cyl((x, y, ZP + h * 0.45), 0.42, 0.4, 1.2, 'plotno', seg=5)
+
+
+def quintain(x, y, rot):
+    """Turning Saracen: post on a stone drum, a straw torso with an iron helm, a cross arm with a shield on one end
+    and a sandbag on a chain on the other; a ring of trampled earth round it."""
+    M = T(x, y, ZP) @ R(rot, 'Z')
+    cyl((x, y, ZP - 0.05), 6.2, 6.2, 0.15, 'ziemia', seg=11)
+    cyl((0, 0, 0), 1.7, 1.45, 0.7, 'kamien_ciemny', seg=8, M=M)
+    cyl((0, 0, 0.7), 1.5, 1.5, 0.15, 'kamien_jasny', seg=8, M=M)
+    limb((0, 0, 0.6), (0, 0, 7.9), 0.34, 0.3, 'drewno', seg=6, M=M)
+    cyl((0, 0, 7.6), 0.55, 0.55, 0.5, 'metal', seg=6, M=M)
+    limb((0, 0, 8.0), (0, 0, 10.2), 0.8, 0.95, 'sloma', seg=7, M=M)
+    box((0, 0, 9.4), (2.2, 1.6, 1.2), 'sztandar_kraj', M)  # red tabard
+    ball((0, 0, 10.85), 0.62, 'plotno', M=M, u=7, v=4)
+    cyl((0, 0, 10.75), 0.72, 0.32, 0.95, 'metal', seg=7, M=M)
+    limb((-4.8, 0, 9.3), (4.8, 0, 9.3), 0.2, 0.2, 'drewno', seg=5, M=M)
+    round_shield(M @ T(4.4, -0.45, 8.7), 1.5, navy=False)
+    limb((-4.6, 0, 9.3), (-4.6, 0, 7.3), 0.06, 0.06, 'metal', seg=3, M=M)
+    ball((-4.6, 0, 6.4), 0.9, 'plotno', M=M, sc=(1, 1, 1.3), u=7, v=4)
+
+
+def tower(x, y):
+    """Instructor's tower against the back wall: four posts, a plank deck level with the wall top, braces, a ladder,
+    a pyramid roof, the drum and the horn on the deck, a banner hanging from the front rail."""
+    zd = ZB + 1.0
+    hx, hy = 2.6, 2.2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            limb((x + sx * hx, y + sy * hy, ZP - 0.2), (x + sx * hx, y + sy * hy, zd + 4.4), 0.3, 0.26, 'drewno', seg=4,
+                 smooth=False)
+    box((x, y, zd), (2 * hx + 1.0, 2 * hy + 1.0, 0.45), 'deski')
+    for sx in (-1, 1):  # braces under the deck
+        limb((x + sx * hx, y - hy, ZP + 0.8), (x - sx * hx, y - hy, zd - 0.4), 0.13, 0.13, 'drewno', seg=4, smooth=False)
+        limb((x + sx * hx, y + hy, ZP + 0.8), (x + sx * hx, y - hy, zd - 0.4), 0.13, 0.13, 'drewno', seg=4, smooth=False)
+    for (a, b) in (((-hx, -hy), (hx, -hy)), ((-hx, -hy), (-hx, hy)), ((hx, -hy), (hx, hy))):  # railing
+        box((x + (a[0] + b[0]) / 2, y + (a[1] + b[1]) / 2, zd + 1.3),
+            (abs(b[0] - a[0]) + 0.4, abs(b[1] - a[1]) + 0.4, 0.25), 'drewno')
+    cyl((x, y, zd + 4.3), 4.4, 0.0, 3.4, 'dach', seg=4, rot=(45, 'Z'))
+    cyl((x, y, zd + 4.1), 4.5, 4.5, 0.25, 'dach_listwy', seg=4, rot=(45, 'Z'))
+    limb((x, y, zd + 7.3), (x, y, zd + 10.5), 0.08, 0.08, 'metal', seg=4)
+    sheet(lambda u, v: Vector((x + 0.1 + 2.4 * u, y + 0.25 * math.sin(u * 4), zd + 10.4 - 1.3 * v + 0.5 * u * v)),
+          3, 1, 0.06, 'sztandar_kraj')
+    lb, lt = Vector((0, y - hy - 2.4, ZP)), Vector((0, y - hy - 0.3, zd + 1.5))  # ladder at the front left
+    for xx in (x - hx + 0.5, x - hx + 1.6):
+        limb(lb + Vector((xx, 0, 0)), lt + Vector((xx, 0, 0)), 0.09, 0.09, 'drewno', seg=3, smooth=False)
+    for k in range(5):
+        p = lb + (lt - lb) * (k + 0.6) / 6
+        limb(p + Vector((x - hx + 0.5, 0, 0)), p + Vector((x - hx + 1.6, 0, 0)), 0.07, 0.07, 'drewno', seg=3,
+             smooth=False)
+    # drum and horn
+    cyl((x + 1.0, y + 0.3, zd + 0.2), 0.95, 0.95, 1.1, 'sztandar_kraj', seg=8)
+    cyl((x + 1.0, y + 0.3, zd + 1.3), 1.0, 1.0, 0.12, 'plotno', seg=8)
+    for s in (-1, 1):
+        limb((x + 1.0 + s * 0.4, y - 0.3, zd + 1.45), (x + 1.0 + s * 0.9, y - 0.9, zd + 2.1), 0.06, 0.04, 'drewno', seg=3)
+    limb((x - 1.4, y - hy + 0.1, zd + 2.6), (x - 0.2, y - hy + 0.1, zd + 2.0), 0.08, 0.32, 'zloto', seg=6)
+    banner((x, y - hy - 0.3, zd + 1.0), (1, 0, 0), (0, -1, 0), 3.4, 5.2, seed=0.9)
+
+
+def target(x, y, rot):
+    """Throwing butt on an easel: straw drum, oxblood ring and a gold eye, two javelins stuck in it."""
+    M = T(x, y, ZP) @ R(rot, 'Z')
+    for (a, b) in (((-1.1, -0.5, 0), (-0.6, 0.0, 4.2)), ((1.1, -0.5, 0), (0.6, 0.0, 4.2)), ((0, 1.8, 0), (0, 0.2, 4.0))):
+        limb(a, b, 0.13, 0.11, 'drewno', seg=3, M=M, smooth=False)
+    F = M @ T(0, 0.3, 3.0) @ R(90, 'X')
+    cyl((0, 0, 0), 1.6, 1.6, 0.9, 'sloma', seg=8, M=F)
+    cyl((0, 0, 0.9), 1.1, 1.1, 0.06, 'sztandar_kraj', seg=8, M=F)
+    cyl((0, 0, 0.93), 0.45, 0.45, 0.06, 'zloto', seg=6, M=F)
+    r = random.Random(int(x * 7))
+    for k in range(1):
+        p = Vector((r.uniform(-0.8, 0.8), -0.5, 3.0 + r.uniform(-0.8, 0.8)))
+        q = p + Vector((r.uniform(-0.6, 0.6), -3.6, r.uniform(-0.9, -0.3)))
+        limb(p, q, 0.06, 0.06, 'drewno', seg=3, M=M, smooth=False)
+
+
+def lean_to(x, y0, y1):
+    """Lean-to against the west palisade: roof of planks on three posts, three water barrels and a trough."""
+    xf = x + 5.4
+    zt, zf = ZP + 4.4, ZP + 3.4
+    for k in range(3):
+        y = y0 + (y1 - y0) * k / 2
+        limb((xf, y, ZP - 0.2), (xf, y, zf + 0.2), 0.22, 0.2, 'drewno', seg=4, smooth=False)
+        limb((x + 0.6, y, zt - 0.3), (xf, y, zf), 0.14, 0.14, 'drewno', seg=4, smooth=False)
+    ang = math.degrees(math.atan2(zt - zf, xf - x))
+    run = math.hypot(xf - x + 1.2, zt - zf)
+    for k in range(2):
+        c = Vector((x + (xf - x + 1.2) * (k + 0.5) / 2, (y0 + y1) / 2, zt - (zt - zf + 0.25) * (k + 0.5) / 2 + 0.35))
+        box((0, 0, 0), (run / 2 + 0.3, y1 - y0 + 1.6, 0.3), ('deski', 'drewno')[k], T(*c) @ R(ang, 'Y'))
+    for k, yy in enumerate((y0 + 1.2, y0 + 3.2, y0 + 5.0)):
+        cyl((x + 2.4 + (k % 2) * 0.6, yy, ZP), 0.95, 0.85, 2.1, 'drewno', seg=8)
+        if k == 1:
+            cyl((x + 2.4 + (k % 2) * 0.6, yy, ZP + 1.3), 1.0, 1.0, 0.18, 'metal', seg=8)
+    box((x + 2.6, y1 - 2.4, ZP + 0.55), (2.0, 4.2, 1.1), 'deski')
+    box((x + 2.6, y1 - 2.4, ZP + 1.08), (1.6, 3.8, 0.06), 'szklo')  # water in the trough
+
+
+def course(x0, y0):
+    """Obstacle course along the east side: three hurdles, a balance beam on trestles, a plank scaling wall."""
+    for k in range(2):
+        y = y0 + 1.6 + k * 3.6
+        for s in (-1, 1):
+            box((x0 + s * 1.8, y, ZP + 0.7), (0.3, 0.3, 1.4), 'drewno')
+        box((x0, y, ZP + 1.3), (3.9, 0.22, 0.22), 'drewno')
+    yb0, yb1 = y0 + 9.0, y0 + 20.0
+    for k in range(3):
+        y = yb0 + (yb1 - yb0) * k / 2
+        for s in (-1, 1):
+            limb((x0 + s * 0.9, y, ZP - 0.1), (x0 - s * 0.2, y, ZP + 2.0), 0.12, 0.12, 'drewno', seg=4, smooth=False)
+    limb((x0, yb0 - 0.6, ZP + 2.0), (x0, yb1 + 0.6, ZP + 2.15), 0.33, 0.3, 'drewno', seg=6)
+    box((x0 - 6.5, yb1 - 2.0, ZP + 2.4), (5.0, 0.6, 4.8), 'deski')  # scaling wall
+    box((x0 - 6.5, yb1 - 2.0, ZP + 4.9), (5.4, 0.9, 0.25), 'drewno')
+    for s in (-1, 1):
+        limb((x0 - 6.5 + s * 2.2, yb1 - 1.7, ZP + 4.6), (x0 - 6.5 + s * 2.2, yb1 + 1.3, ZP - 0.1), 0.13, 0.13, 'drewno',
+             seg=4, smooth=False)
+    limb((x0 - 6.0, yb1 - 2.4, ZP + 4.8), (x0 - 5.8, yb1 - 2.6, ZP + 0.6), 0.07, 0.07, 'plotno', seg=3)
+    box((x0, (y0 + yb1) / 2 + 1.0, ZP + 0.07), (4.6, yb1 - y0 + 3.0, 0.1), 'ziemia')  # trampled lane
+
+
+def yard_floor():
+    """Paved strip along the wing (yard level), packed sand beyond."""
+    r = random.Random(41)
+    box((0, (PY0 + PY1) / 2, (ZP + ZS - 1.2) / 2), (2 * PX - 0.2, PY1 - PY0, ZP - ZS + 1.2 - 0.12), 'fuga')
+    y, row = PY0 + 0.1, 0
+    while y < PY0 + 4.5:
+        x = -PX + 0.3 + (1.7 if row % 2 else 0.0)
+        while x < PX - 0.4:
+            w = min(3.6 * r.uniform(0.8, 1.2), PX - 0.3 - x)
+            if w > 0.8:
+                zt = ZP + 0.1 + r.uniform(-0.03, 0.03)
+                block(I4, x + 0.1, x + w - 0.1, zt - 0.14, zt, y + 0.1, y + 2.15, r.choice(('plyty', 'plyty_jasne',
+                      'kamien')), bottom=False, sides=False)
+            x += w
+        y += 2.25
+        row += 1
+    box((0, (PY0 + 4.6 + PY1) / 2, ZP - 0.02), (2 * PX - 0.1, PY1 - PY0 - 4.6, 0.1), 'piasek')
+    block(I4, -PX + 0.2, PX - 0.2, ZP - 0.05, ZP + 0.18, PY0 + 4.5, PY0 + 4.9, 'kamien_jasny', bottom=False)  # kerb
+
+
+def yard_walls():
+    """Front half: the yard stands proud of the slope (retaining wall + palisade). Back half: stepped retaining
+    walls hold the hill, the back wall is a cut into the hillside with buttresses."""
+    th = 1.2
+    for s in (-1, 1):
+        o = (s * PX, PY0 if s > 0 else YS1, 0)
+        retain(o, (0, s, 0), (s, 0, 0), YS1 - PY0, ZP, 31 + s, seg=5.25, quo=(False, False), size=(3.2, 1.5))
+        box((s * (PX - 0.75), (PY0 + YS1) / 2, ZP + 0.1), (1.5, YS1 - PY0, 0.3), 'kamien_jasny')
+        for (ya, yb, top) in ((YS1, YS2, ZM), (YS2, PY1 + th, ZB)):
+            xo = s * (PX + th)
+            box((s * (PX + th / 2), (ya + yb) / 2, (ZS - 1.0 + top) / 2), (th, yb - ya, top - ZS + 1.0), 'fuga')
+            retain((xo, ya if s > 0 else yb, 0), (0, s, 0), (s, 0, 0), yb - ya, top, 35 + s + int(ya), seg=4.5,
+                   quo=(False, False), keep=0.35, size=(3.2, 1.5))
+            if s > 0:
+                inner_wall((PX, min(yb, PY1), 0), (0, -1, 0), (-1, 0, 0), min(yb, PY1) - ya, ZP, top, 40 + int(ya))
+            else:
+                inner_wall((-PX, ya, 0), (0, 1, 0), (1, 0, 0), min(yb, PY1) - ya, ZP, top, 50 + int(ya))
+        palisade(s * (PX - 0.6), PY0 + 0.6, YS1 - 0.8, ZP, seed=60 + s)
+    box((0, PY1 + th / 2, (ZP - 1.0 + ZB) / 2), (2 * PX, th, ZB - ZP + 1.0), 'fuga')
+    inner_wall((PX, PY1, 0), (-1, 0, 0), (0, -1, 0), 2 * PX, ZP, ZB, 70)
+    for x in (-21.0, -8.0, 8.0, 21.0):  # buttresses
+        prism([(0.0, ZP), (1.9, ZP), (1.9, ZP + 0.8), (0.35, ZB - 0.6), (0.0, ZB - 0.6)], 1.7, 'kamien',
+              T(x, PY1, 0) @ R(-90, 'Z'), back=False)
+    for s in (-1, 1):
+        pier(s * (PX + 0.6), YS1, ZM)
+        pier(s * (PX + 0.6), YS2, ZB)
+        pier(s * (PX + 0.6), PY1 + 0.4, ZB)
+        box((s * (PX - 0.75), PY0 - 0.05, ZP / 2), (1.5, 0.1, ZP), 'kamien')  # beside the wing ends
+
+
+def gate_passage():
+    """Vaulted passage through the back wing: lining (walls and barrel vault), six steps up to the yard."""
+    sp = GH - GW / 2
+    prism(arch_pts(GW, sp, 0.6, seg=6), 8.0, 'kamien_ciemny', T(GX, 21.0, 0))
+    box((GX, 21.0, 0.05), (GW, 8.0, 0.1), 'plyty')
+    tread = 0.9
+    for k in range(6):
+        y = PY0 - (6 - k) * tread
+        top = 0.5 * (k + 1)
+        box((GX, (y + PY0) / 2, top / 2), (GW - 0.05, PY0 - y, top), 'kamien' if k % 2 else 'kamien_jasny')
+
+
+def training_yard():
+    yard_floor()
+    yard_walls()
+    gate_passage()
+    quintain(2.0, 41.0, 28)
+    for k, x in enumerate((-27.0, -22.6, -18.2, -13.8)):
+        straw_man(x, 51.5 + (k % 2) * 0.8, -6 + 5 * k, seed=k)
+    for k, (x, y) in enumerate(((15.5, 31.5), (19.5, 31.5), (23.5, 31.5), (17.5, 35.0), (21.5, 35.0), (25.5, 35.0))):
+        pell(x, y, 5.4 + 0.5 * (k % 3), wrap=(k % 2 == 0))
+    course(24.0, 42.0)
+    for k, x in enumerate((-23.0, -15.5)):
+        target(x, PY1 - 2.6, 4 - 8 * k)
+    lean_to(-PX + 0.3, 30.0, 41.0)
+    tower(2.0, PY1 - 3.6)
+    fire_basket(-4.2, PY1 - 6.0, 4.4, ZP)
+    for s in (-1, 1):  # banner poles at the back corners
+        x = s * 28.0
+        limb((x, PY1 - 2.0, ZP - 0.2), (x, PY1 - 2.0, ZP + 15.0), 0.22, 0.18, 'drewno', seg=5)
+        cyl((x, PY1 - 2.0, ZP + 14.9), 0.4, 0.0, 0.9, 'zloto', seg=4)
+        limb((x - 1.8, PY1 - 2.0, ZP + 14.4), (x + 1.8, PY1 - 2.0, ZP + 14.4), 0.1, 0.1, 'metal', seg=4)
+        sheet(lambda u, v, x=x, s=s: Vector((x + (u - 0.5) * 3.4, PY1 - 2.3 + 0.3 * math.sin(u * 5 + s + v * 2),
+                                             ZP + 14.3 - 7.5 * v + (2.0 * v * v * (1 - abs(u - 0.5) * 2)))), 2, 3,
+              0.1, 'sztandar')
+
+
 def build():
     ground()
     terraces()
     paving()
     # ---- wings (mortar cores), 2 storeys
-    box((0, 21.0, H2 / 2), (60, 8, H2), 'fuga')  # back wing
+    gx0, gx1, gtop = GX - GW / 2 - 0.6, GX + GW / 2 + 0.6, GH + 0.6  # back wing, split by the gate passage
+    box(((-30 + gx0) / 2, 21.0, H2 / 2), (gx0 + 30, 8, H2), 'fuga')
+    box(((gx1 + 30) / 2, 21.0, H2 / 2), (30 - gx1, 8, H2), 'fuga')
+    box((GX, 21.0, (gtop + H2) / 2), (gx1 - gx0, 8, H2 - gtop), 'fuga')
     for s in (-1, 1):
         box((s * 26, 0.5, H2 / 2), (8, 33, H2), 'fuga')  # side wings y[-16, 17]
     box(((PAV[0] + PAV[1]) / 2, (PAV[2] + PAV[3]) / 2, PAV_H / 2), (PAV[1] - PAV[0], PAV[3] - PAV[2], PAV_H), 'fuga')
     # ---- courtyard facades (smaller blocks than v2: more joints)
     CS = (4.0, 1.85)
-    facade(Vector((-22, 17, 0)), (1, 0, 0), (0, -1, 0), 13, [('w', 4.0, True, False), ('w', 9.8, False, True)], 1,
-           size=CS)
+    facade(Vector((-22, 17, 0)), (1, 0, 0), (0, -1, 0), 13, [('g', GX + 22, GH), ('W', GX + 22, 10.9, 2.0, 3.4, True),
+                                                             ('w', 9.8, False, True)], 1, size=CS)
     facade(Vector((9, 17, 0)), (1, 0, 0), (0, -1, 0), 13, [('w', 3.2, False, True), ('dw', 9.2, True)], 2, size=CS)
     facade(Vector((-22, -16, 0)), (0, 1, 0), (1, 0, 0), 33,
            [('w', 4.0, True, False), ('w', 11.0, False, True), ('dw', 18.5, False), ('w', 26.0, True, True)], 3,
@@ -1043,10 +1339,14 @@ def build():
     facade(Vector((30, 17, 0)), (0, 1, 0), (1, 0, 0), 8, [('s', 4.0)], 13, size=(3.6, 1.7), keep=0.5, tops=False)
     for s in (-1, 1):
         gable_end(Vector((s * 30, 21, 0)), (0, -s, 0), (s, 0, 0), H2, 4.0, 5.6, 14 + s)
-    facade(Vector((30, 25, 0)), (-1, 0, 0), (0, 1, 0), 21, [('s', 5.0), ('s', 15.0, True)], 16, size=(4.4, 2.0),
-           courses=False, keep=0.2, tops=False)
-    facade(Vector((-9, 25, 0)), (-1, 0, 0), (0, 1, 0), 21, [('s', 6.0, True), ('s', 16.0)], 17, size=(4.4, 2.0),
-           courses=False, keep=0.2, tops=False)
+    # back faces of the wing now look onto the training yard (z ZP): a lit armoury window, the gate, upper windows
+    HB = H2 - ZP
+    M16 = facade(Vector((30, 25, ZP)), (-1, 0, 0), (0, 1, 0), 21, [('W', 11.0, 1.2, 2.2, 3.4, True), ('W', 4.0, 6.4, 1.8, 3.2, True),
+                                                                   ('W', 17.0, 6.4, 1.8, 3.2, False)], 16, H=HB,
+                 size=(4.0, 1.85), courses=False, keep=0.35, tops=False)
+    facade(Vector((-9, 25, ZP)), (-1, 0, 0), (0, 1, 0), 21, [('g', -9 - GX, GH - ZP), ('W', 3.5, 6.4, 1.8, 3.2, True),
+                                                             ('W', 15.5, 6.4, 1.8, 3.2, False)], 17, H=HB,
+           size=(4.0, 1.85), courses=False, keep=0.35, tops=False)
     # ---- pavilion of the oath: the statue kneels against it; tall lit window above, lanterns, emblem
     x0, x1, y0, y1 = PAV
     PM = facade(Vector((x0, y0, 0)), (1, 0, 0), (0, -1, 0), x1 - x0,
@@ -1060,8 +1360,10 @@ def build():
         block(Ms, 0.0, y1 - y0, H2, PAV_H - 0.7, 0.0, 0.05, 'kamien_ciemny', bottom=False, sides=False)
         block(Ms, -0.2, y1 - y0 + 0.2, PAV_H - 0.7, PAV_H, 0.0, 0.6, 'kamien_jasny', bottom=False)
         ashlar(Ms, y1 - y0, H2 + 1.0, PAV_H - 0.7, size=(3.4, 1.7), seed=21 + s, light=0.45, keep=0.5, tops=False)
-    facade(Vector((x1, y1, 0)), (-1, 0, 0), (0, 1, 0), x1 - x0, [('s', 9.0, True)], 23, H=PAV_H, size=(3.6, 1.8),
-           courses=False, light=0.4, keep=0.2, tops=False)
+    facade(Vector((x1, y1, ZP)), (-1, 0, 0), (0, 1, 0), x1 - x0, [('s', 9.0, True)], 23, H=PAV_H - ZP, size=(3.6, 1.8),
+           courses=False, light=0.4, keep=0.35, tops=False)
+    for s in (-1, 1):  # the pavilion's short sides beside the wing, now seen from the yard
+        box((s * (x1 + 0.05), 26.0, (ZP + H2) / 2), (0.1, 2.0, H2 - ZP), 'kamien_ciemny')
     walls = [(Vector((x0, y0, 0)), (1, 0, 0), (0, -1, 0), x1 - x0), (Vector((x1, y0, 0)), (0, 1, 0), (1, 0, 0), y1 - y0),
              (Vector((x1, y1, 0)), (-1, 0, 0), (0, 1, 0), x1 - x0), (Vector((x0, y1, 0)), (0, -1, 0), (-1, 0, 0), y1 - y0)]
     for wi, (o, t, n, L) in enumerate(walls):
@@ -1091,6 +1393,7 @@ def build():
     banner((12.0, 16.6, 15.2), (1, 0, 0), (0, -1, 0), 3.6, 11.0, seed=1.7)
     banner((-21.4, 3.0, 15.2), (0, 1, 0), (1, 0, 0), 3.0, 9.0, seed=2.5)
     # ---- the statue against the back: low plinth, kneeling knight
+    training_yard()
     plinth()
     statue(*ST, rot=ST_ROT)
     patina()
@@ -1269,6 +1572,8 @@ def scenery(sc):
     vv = [[g.verts.new((x, y, far(x, y) - 0.06)) for x in xs] for y in ys]
     for j in range(N):
         for i in range(N):
+            if any(in_yard(xs[a], ys[b], 0.5) for a in (i, i + 1) for b in (j, j + 1)):
+                continue  # the model's own ground covers the yard and its walls
             g.faces.new((vv[j][i], vv[j][i + 1], vv[j + 1][i + 1], vv[j + 1][i]))
     obj('terrain', g, haze_material('grass', '#3F5B36', 1.0, dist=900.0, haze='#3A4A6A'))
     r = random.Random(4)
@@ -1286,7 +1591,7 @@ def scenery(sc):
         a = r.uniform(0, 2 * math.pi)
         d = 26 + r.expovariate(1 / 45.0)
         x, y = math.cos(a) * d, math.sin(a) * d * 0.9 + 4
-        if _inside(x, y, -1.5) or (-66 < y < -53) or d > 220:
+        if _inside(x, y, -1.5) or in_yard(x, y, 2.0) or (-66 < y < -53) or d > 220:
             continue
         z = far(x, y)
         b = tg[k % 2]
@@ -1373,7 +1678,8 @@ def render(sc):
         lo = bpy.data.objects.new('fire%d' % k, ld)
         lo.location = (x, y, z)
         sc.collection.objects.link(lo)
-    for (x, y, z, e) in ((2.0, -6.0, 9.0, 3200), (-8.0, -3.0, 15.0, 1200), (-7.4, 15.4, 8.0, 400), (7.4, 15.4, 8.0, 400), (18.2, 14.5, 5.0, 500)):
+    for (x, y, z, e) in ((2.0, -6.0, 9.0, 3200), (-8.0, -3.0, 15.0, 1200), (-7.4, 15.4, 8.0, 400), (7.4, 15.4, 8.0, 400), (18.2, 14.5, 5.0, 500),
+                         (-22.0, 26.4, 6.6, 1400)):  # last: lantern at the yard gate
         ld = bpy.data.lights.new('hall', 'POINT')
         ld.energy = e
         ld.color = (1.0, 186 / 255, 110 / 255)
@@ -1408,9 +1714,10 @@ def render(sc):
     sc.camera = cam
     shots = {
         1: ((-21.0, -47.0, ZL + 9.0), (1.0, -6.0, 7.0), 20),  # 3/4 from the forecourt at player eye height
-        2: ((-60.0, -100.0, 62.0), (0.0, -10.0, 0.0), 30),  # game camera, ~35 deg down, further out
-        3: ((-82.0, -132.0, 2.0), (0.0, -4.0, 9.0), 40),  # silhouette on a light background
+        2: ((-30.0, -38.0, 96.0), (0.0, 26.0, 0.0), 24),  # game camera from high up: courtyard and training yard
+        3: ((-5.0, 62.0, ZB + 5.5), (-9.0, 29.0, 4.5), 18),  # from the training yard towards the pavilion and gate
         4: ((-19.0, -8.0, 7.0), (0.0, 6.0, 11.0), 22),  # optional: the statue from inside the courtyard
+        5: ((-82.0, -132.0, 2.0), (0.0, -4.0, 9.0), 40),  # optional: silhouette on a light background
     }
     for k in SHOTS:
         loc, tgt, lens = shots[k]
@@ -1418,7 +1725,7 @@ def render(sc):
         cam_d.lens = lens
         cam_d.clip_end = 3000
         look_at(cam, tgt)
-        if k == 3:
+        if k == 5:  # silhouette (v03 shot 3), kept as an option
             sc.view_layers[0].material_override = make_material('sil', '#1E1E22', 1.0, 0, 0)
             for o in scen:
                 o.hide_render = True
