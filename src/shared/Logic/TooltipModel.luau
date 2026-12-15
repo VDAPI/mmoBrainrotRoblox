@@ -45,11 +45,12 @@
 -- Line fields: `text` (may hold rich text), `role` (what the line is, for tests and the admin dump), `tone`
 -- (colour role), `hex` (explicit colour, overrides tone), `size`, `font`; bonus rows have `kind = "bonus"`,
 -- `quality` 0..1, `tier` (Data/Bonuses) and `legendary` / `mythic` from it. S62: weapons and off-hands get a "Trait"
--- section (name + line, Data/ItemTraits colour), only for live traits. S134g roles: `head`, `rarity`, `speedDps`,
+-- section (name + line, Data/ItemTraits colour), only for live traits. S134g roles: `head`, `rarity`,
 -- `gap` (a thin space between stat groups), `fxTitle` / `fx` / `fxClass` (skill effects), `replaces`, `compareNote`;
--- 2026-10-31: `lost` (a stat or line of the worn item this one lacks, red, among the statistics).
--- Every bonus, trait and effect row carries a `detail` reference that `TooltipModel.details` turns into the details
--- panel (S68).
+-- 2026-10-31: `lost` (a stat or line of the worn item this one lacks, among the statistics).
+-- Owner 2026-12-15: every number is a `kind = "row"` line (`label`, `value`, `delta`, `deltaTone`; roles `stat`, `bonus`,
+-- `lost`, the weapon's `speed` / `dps`, the more view's `after`), one row per stat; `compareWith` names what the changes
+-- are against. The full view's rows keep a `detail` reference for `TooltipModel.details` (the admin dump and the wiki).
 
 local Binding = require("./Binding")
 local Blessings = require("../Data/Blessings")
@@ -1674,7 +1675,7 @@ local COMPACT_KEEP: { [string]: boolean } = {
 	value = true,
 }
 
--- Roles folded into one compact line (mainShort, traitShort, fxShort) or counted in "+N more".
+-- Roles folded into one compact line (traitShort, fxShort) or counted in "+N more".
 local STAT_ROLES: { [string]: boolean } = { stat = true, bonus = true, gap = true, lost = true }
 -- The skill effect lines of the full view (folded into one compact line of names).
 local STAT_FX: { [string]: boolean } = { fxTitle = true, fx = true, fxPool = true, fxClass = true }

@@ -12,10 +12,8 @@
 -- shows the change of each number against what equipping it takes off (Logic/ItemCompare: rings the weaker one, a
 -- two-hander also the off-hand; only items the character can equip now, never a worn one), in every window and on
 -- touch. The worn item's own tooltip shows when its equipment slot is pointed at.
--- S68 (STATY 11): every bonus line and the trait section open a details panel (TooltipModel.details). Touch: a tap
--- on the line or its "i" icon in the open tooltip (holding a slot stays the action menu; DragDrop.SetBlocker keeps
--- taps on the panels away from the slots below). PC: holding the "item_details" key (default Alt) pins the tooltip,
--- then pointing at a line opens its details next to it.
+-- S68 (STATY 11): holding the "item_details" key (default Alt) pins the tooltip on PC (it stops following the mouse).
+-- The S68 details panel itself is gone (2026-12-09: the more view says it in place; owner 2026-12-15: its code removed).
 -- 2026-10-21 (owner: descriptions too long): the tooltip opens compact (TooltipModel view "compact": name, head, rarity,
 -- main value, the first stat rows, trait and effects in one line each, a price only where it matters). Holding the
 -- details key shows the full tooltip (and pins it, as above); on touch the "More ›" / "Less ▼" row switches, and every
@@ -27,17 +25,20 @@
 -- slots of a window there), off the rectangle a window registers with ItemTooltip.avoid (its Załóż / Użyj buttons).
 -- Review 2026-11-10: on touch it stands at the top of its half, under the full-screen window's title bar, and keeps
 -- off the window's action strip at the bottom (WindowFrame.rect's footer: the backpack's Załóż / Użyj / Podziel bar, a
--- pinned Footer) as well as what windows register; it had followed the slot's height down over that bar. The S68
--- details panel stands where Popover.place puts it in the same safe area (it was kept in the whole viewport, under the
--- top bar and the home indicator), and its touch "×" is a 44-px target.
+-- pinned Footer) as well as what windows register; it had followed the slot's height down over that bar.
 -- Review 2026-11-11: the panel is never taller than its room (Popover.awayRoom on touch: under the title bar, over the
 -- action strip; the safe area on PC): its lines scroll and on touch "Więcej ›" / "Mniej ▼" stays pinned under them
--- (the full view of a mythic item ran 100-400 px off a phone's bottom with "Mniej ▼"). Scrolling the lines closes an
--- open details panel, which stands at its row's place; a new item or view starts at the top.
+-- (the full view of a mythic item ran 100-400 px off a phone's bottom with "Mniej ▼"); a new item or view starts at the
+-- top.
 -- Owner 2026-12-09 ("show all the stats"; "Alt shows nothing new, it even confuses"): the compact view lists every
 -- statistic with its change; holding the details key (or "More ›") shows TooltipModel's "more" view, the compact lines
 -- with only what they lack in place (each line's range, the DPS's make-up, what the trait and effects do). Its lines
 -- carry no details references, so the S68 details panel no longer opens; an item with nothing more has no hint.
+-- Owner 2026-12-15 (audit przedmioty-opisy): every number is a row in strictly fixed columns (statRow: the name on the
+-- left, the value right-aligned in a measured column, the change in a measured column of its own; a lost row struck
+-- through with "—"), "Compared with: …" over the statistics in every view, on PC the hovered panel by the cursor and
+-- the worn ones further (a two-hander: the weapon and the off-hand, one under the other), and in the more view the
+-- "After equipping" box (TooltipModel.afterRows: StatCalc, as the server computes the character).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -98,8 +99,6 @@ local VALUE = Color3.fromHex(VALUE_HEX)
 -- rows that end in a gold coin.
 local VALUE_ROLES: { [string]: boolean } = {
 	stat = true,
-	speedDps = true,
-	mainShort = true,
 	rarityBonus = true,
 	effect = true,
 	duration = true,

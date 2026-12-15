@@ -48,7 +48,17 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
 - Modal: treść 90, bez powtarzania tytułu; „Więcej ▸” 240; przycisk 14.
 - (i): 240, najwyżej 3 zdania, bez list. „Więcej ▸” w oknie: 300.
 - Dymki:
-  - skrócony dymek przedmiotu: najwyżej 10 linii po 60;
+  - dymek przedmiotu (właściciel 2026-12-15, `TooltipModel` + `Components/ItemTooltip`): każda statystyka to wiersz w
+    ściśle stałych kolumnach: nazwa przy lewej (krótka, `tipStat.*`, najwyżej 20 znaków, pilnuje test), liczba
+    wyrównana do prawej we własnej kolumnie, zmiana w osobnej kolumnie (szerokości kolumn mierzone `TextMeasure` dla
+    całego dymka, nigdy zgadywane). Jeden wiersz na stat (płaskie i % razem: „Życie 112 +1,4%”, linie każdej rzadkości
+    łączą się z bazą). Zmiana: „(+N)” zielona, „(−N)” czerwona, „(=)” szara, oba człony „(+15 · −0,9%)”, nowy stat
+    znaczek „nowe”. Strata: przekreślona szara nazwa, „—”, czerwona zmiana, wiersz w swojej grupie. Nad statystykami
+    zawsze „Porównanie z: …” (też telefon; pierścień „(słabszy z dwóch)”). Na PC wskazany przedmiot przy kursorze,
+    założony dalej, przy broni dwuręcznej broń i tarcza jedna pod drugą. Alt / „Więcej ›” dodaje tylko to, czego brak
+    (zakresy, rozbicie, co robi linia, cecha, efekty) i ramkę „Po założeniu”: 1–4 sumy postaci przed → po, liczone
+    `StatCalc` jak na serwerze, tylko te, które się zmieniają. Jedna cena (u kupca „Sprzedasz za” zamiast „Wartość”),
+    „+N” tylko w nazwie. Poza statystykami najwyżej `COMPACT_MAX_OTHER` linii po 60; statystyki zawsze wszystkie;
   - dymek paska umiejętności: najwyżej 5 linii po 60;
   - skrót umiejętności i węzła: 60; próg: 48.
 - Rozmowy:
