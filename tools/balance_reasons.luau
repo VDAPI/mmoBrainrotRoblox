@@ -7700,6 +7700,10 @@ return {
 				session = "S152",
 				why = "new module: the season pass pace. Points: kill 2, elite 10, elite2 40, boss 150, worldBoss 200, quest 60, side 40, contract 40, daily 80, weekly 250, worldEvent 120, bloodMoon 150, arena 20, achievement 50; 1000 a tier (40 tiers); 400 monster points a UTC day; growing cap 6500 x week of the season; catch-up x1.5 below 0.6 x tiers x elapsed share; 14 grace days. Model (Balance.targetsS152): 1 h a day finishes 40 tiers in week 8, 2-4 h a day in week 7 (the cap), 2 h a day from week 5 35-36 tiers, monster points 27 % at 2 h a day",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty/przepustka (Przepustka 2.0, owner accepted the audit): 50 tiers of 1000; monsters 300 a UTC day (was 400, with a toast); weekly cap 7000 x week (was 6500); dayGoal 1000 (the window's today line); new sources firstWin 150 (once a UTC day: a won boss, world boss, world event, Blood Moon or arena match) and challenge 300 (7 weekly challenges from a pool of 12, goals 1-300, open until the season ends); achievement 50 -> deed 50 (the Chronicle of Deeds, off while DEED_ACTIVE is false); STARS: points over the cap and after the last tier are season stars, 2000 each, 10 give the season star aura. Model (Balance.targetsS152, the standard 8-week season 2): 1-4 h a day reach the cap every week and finish 50 tiers in week 8, 1 h from week 5 41-45 tiers, 2 h from week 5 50, monster points 22-30 %",
+			},
 		},
 		["Config:Returning*"] = {
 			{

@@ -78,7 +78,7 @@ Na koniec:
 
 Ceny za Smoczą Walutę (sklep, garderoba) są w grze (`Data/Products.shop`, `Data/Cosmetics`); w Creator Hub nic
 się dla nich nie ustawia.
-Przepustka sezonu (`season_pass`, S152) to ścieżka premium kupowana raz na sezon za 800
+Przepustka sezonu (`season_pass`, S152) to ścieżka premium kupowana raz na sezon za 550
 Smoczej Waluty (`Data/Products.seasonPass`): bez własnego produktu Robux, w Creator Hub nic do utworzenia.
 Natychmiastowe odrodzenie na ekranie śmierci kosztuje 5 Smoczej Waluty (`Config.RespawnNowCost`, W28):
 bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 15 R$ usunięty).
@@ -142,23 +142,22 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 | `gold_small` | gold | 50 | - | 35,71 | 49,50 | 2/dzień |
 | `gold_medium` | gold | 100 | - | 71,41 | 99 | 1/dzień |
 | `gold_large` | gold | 300 | - | 214,24 | 297 | 1/tydzień |
-| `season_pass` | season | 800 | - | 571,31 | 792 | 1/sezon |
+| `season_pass` | season | 550 | - | 392,78 | 544,50 | 1/sezon |
 
 ### Kosmetyki za Smoczą Walutę (przedziały cen wg rodzaju)
 
 | Rodzaj | Sztuk | Min | Mediana | Max | Max w R$ (najdrożej) |
 |---|---|---|---|---|---|
-| outfit | 36 | 300 | 700 | 1 200 | 1 188 |
+| outfit | 76 | 300 | 1 000 | 1 500 | 1 485 |
 | aura | 4 | 500 | 500 | 650 | 643,50 |
 | trail | 2 | 250 | 250 | 250 | 247,50 |
 | weapon | 3 | 400 | 400 | 500 | 495 |
 | pet | 6 | 400 | 600 | 1 200 | 1 188 |
-| mountskin | 4 | 350 | 500 | 900 | 891 |
+| mountskin | 18 | 350 | 700 | 1 100 | 1 089 |
 | dye | 6 | 30 | 30 | 60 | 59,40 |
 | frame | 5 | 100 | 200 | 300 | 297 |
-| chatframe | 4 | 100 | 150 | 250 | 247,50 |
 | title | 5 | 100 | 200 | 250 | 247,50 |
-| emote | 6 | 50 | 80 | 120 | 118,80 |
+| emote | 20 | 50 | 80 | 150 | 148,50 |
 | levelup | 4 | 250 | 350 | 400 | 396 |
 | look | 18 | 150 | 200 | 350 | 346,50 |
 
