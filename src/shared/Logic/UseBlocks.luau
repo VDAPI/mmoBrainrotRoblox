@@ -32,8 +32,21 @@ export type Reason =
 local UseBlocks = {}
 
 UseBlocks.LISTS = table.freeze({
-	-- DESIGN-17 §3: duel and arena (DuelService / ArenaService), boss dungeon, the 15 s PvP lock, Blood Moon, tournament
-	fullElixir = table.freeze({ "dead", "duel", "arena", "dungeon", "pvpLock", "bloodMoon", "tourney" }),
+	-- DESIGN-17 §3: duel and arena (DuelService / ArenaService), boss dungeon, the 15 s PvP lock, Blood Moon, tournament;
+	-- AUD-sklep (2026-12-15, audit mikstury P4): never in a contest either: the world boss circle, a running world event
+	-- and a living Elite II or boss close by
+	fullElixir = table.freeze({
+		"dead",
+		"duel",
+		"arena",
+		"dungeon",
+		"pvpLock",
+		"bloodMoon",
+		"tourney",
+		"worldBoss",
+		"worldEvent",
+		"bossNear",
+	}),
 	-- DESIGN-17 §3: city, caves and dungeons, red zone, arena, Blood Moon, on a mount, dead; S131: a tournament bracket
 	-- too (a local bracket waits on Ristalle between its matches; arena / tournament servers are "arena" already)
 	lure = table.freeze({ "dead", "city", "underground", "redZone", "arena", "tourney", "bloodMoon", "mounted" }),

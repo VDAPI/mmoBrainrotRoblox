@@ -235,6 +235,9 @@ export type CharacterData = {
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item
 	gold: number,
+	-- AUD-sklep (2026-12-15): gold of the Dragon Shop gold packs still in the purse (Logic/PaidGold; nil = none, no
+	-- migration): it may not go to another player while PolicyService forbids trading paid items
+	paidGold: number?,
 	location: Location,
 	hp: number,
 	mana: number,
@@ -627,6 +630,10 @@ export type VipState = {
 	respawnN: number,
 	recallAt: number,
 	months: { [string]: boolean },
+	-- AUD-sklep (2026-12-15, audit vip P5): the end time (unix) of the subscription already warned about (0 = none)
+	-- and whether a subscription was seen active (the letter after it ends); no migration, Vip.sanitize
+	endWarned: number?,
+	subSeen: boolean?,
 }
 
 -- S152 (docs/DESIGN.md §21b): the season pass of the account (Logic/Season): the season id ("" = none), its points,

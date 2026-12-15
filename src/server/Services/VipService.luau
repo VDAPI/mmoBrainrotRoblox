@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
+local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Time = require(Shared.Logic.Time)
 local Types = require(Shared.Types)
@@ -31,8 +32,11 @@ local VipService = {
 		"TravelService",
 		"DeathService",
 		"CosmeticService",
+		"MailService", -- AUD-sklep: the "VIP ended" letter
 	},
 }
+
+local log = Log.new("VipService")
 
 local REFRESH_EVERY = 60 -- seconds: midnight UTC and a new month while in game (not a balance number)
 
@@ -43,6 +47,7 @@ local MonetizationService: any
 local TravelService: any
 local DeathService: any
 local CosmeticService: any
+local MailService: any
 
 local busy: { [Player]: boolean } = {}
 
@@ -74,6 +79,12 @@ local function grantMonth(player: Player, data: Types.AccountData, monthKey: str
 	return given
 end
 
+-- "dd.mm.yyyy" of a UTC time (the VIP window's format).
+local function dateText(t: number): string
+	local year, month, day = Time.civil(t)
+	return string.format("%02d.%02d.%04d", day, month, year)
+end
+
 -- Daily shards and the cosmetic of the month for a player with VIP (nothing without VIP or a profile).
 function VipService.Refresh(player: Player)
 	local data = account(player)
@@ -97,6 +108,43 @@ function VipService.Refresh(player: Player)
 	if stateOf(data).months[monthKey] ~= true then
 		grantMonth(player, data, monthKey)
 	end
+	-- AUD-sklep (2026-12-15, audit vip P5): a subscription seen active gets the letter once it ends; one that does
+	-- not renew gets a toast Config.Vip.endWarnDays before its end
+	local status = MonetizationService.SubscriptionStatus(player, "vip")
+	if status and status.active then
+		if not stateOf(data).subSeen then
+			writeState(player, Vip.markSubSeen(stateOf(data), true))
+		end
+		if Vip.endWarnDue(stateOf(data), status.renewing, status.endsAt, now) then
+			writeState(player, Vip.markEndWarned(stateOf(data), status.endsAt :: number))
+			Net.Fire(player, "Toast", "vip.endingSoon", { date = dateText(status.endsAt :: number) }, "info")
+		end
+	end
+end
+
+-- AUD-sklep (audit vip P5): the subscription seen active is over (the API answered, no VIP now): one letter that the
+-- VIP cosmetics stay. Never while the answer is unknown, never for "VIP forever".
+local function checkEnded(player: Player)
+	local data = account(player)
+	if not data or not PlayerStateService.HasState(player) or not stateOf(data).subSeen then
+		return
+	end
+	local status = MonetizationService.SubscriptionStatus(player, "vip")
+	if status == nil or status.active or MonetizationService.HasVip(player) then
+		return
+	end
+	writeState(player, Vip.markSubSeen(stateOf(data), false))
+	DataService.Save(player)
+	task.spawn(function()
+		local ok, err = MailService.Send(player.UserId, {
+			from = "system",
+			subjectKey = "mail.subject.vipEnded",
+			once = `vipEnded:{stateOf(data).endWarned}:{Time.dayNumber(Clock.now())}`,
+		})
+		if not ok then
+			log:warn("VIP ended letter for %s failed: %s", player.Name, tostring(err))
+		end
+	end)
 end
 
 -- The free return to the city (remote VipRecall).
@@ -227,6 +275,7 @@ function VipService.Init(registry)
 	TravelService = registry.Get("TravelService")
 	DeathService = registry.Get("DeathService")
 	CosmeticService = registry.Get("CosmeticService")
+	MailService = registry.Get("MailService")
 end
 
 function VipService.Start()
@@ -235,6 +284,8 @@ function VipService.Start()
 	MonetizationService.VipChanged:Connect(function(player: Player, active: boolean)
 		if active then
 			VipService.Refresh(player)
+		else
+			checkEnded(player)
 		end
 	end)
 	PlayerStateService.Ready:Connect(function(player: Player)
@@ -252,6 +303,8 @@ function VipService.Start()
 			for _, player in Players:GetPlayers() do
 				if MonetizationService.HasVip(player) then
 					task.spawn(VipService.Refresh, player)
+				else
+					task.spawn(checkEnded, player) -- AUD-sklep: an end found on join (status read after the profile)
 				end
 			end
 		end

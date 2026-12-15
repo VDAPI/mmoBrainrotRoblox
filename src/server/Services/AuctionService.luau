@@ -27,6 +27,7 @@ local KeyStore = require(script.Parent.Parent.Market.KeyStore)
 local Log = require(Shared.Util.Log)
 local Market = require(Shared.Data.Market)
 local Net = require(Shared.Net)
+local PaidGold = require(Shared.Logic.PaidGold)
 local Notify = require(script.Parent.Parent.Market.Notify)
 local Rarities = require(Shared.Data.Rarities)
 local StoneRenames = require(Shared.Logic.StoneRenames)
@@ -59,6 +60,7 @@ local AuctionService = {
 		"NpcService",
 		"MailService",
 		"MonetizationService", -- S121: VIP listings limit and fee (depends on none of the above)
+		"PlayerPolicyService", -- AUD-sklep: paid gold and IsPaidItemTradingAllowed
 	},
 }
 
@@ -70,6 +72,7 @@ local MonetizationService: any
 local InventoryService: any
 local NpcService: any
 local MailService: any
+local PlayerPolicyService: any
 
 local store: KeyStore.KeyStore
 local busy: { [Player]: boolean } = {}
@@ -330,6 +333,18 @@ local function buy(player: Player, id: string, expectedPrice: number): (boolean,
 	if char.gold < expectedPrice or expectedPrice < 1 then
 		return false, "shop.error.gold"
 	end
+	-- AUD-sklep (2026-12-15): gold bought in the Dragon Shop pays another player only where PolicyService allows
+	-- trading paid items (Logic/PaidGold)
+	local paidOk, paidErr = PaidGold.canGive(
+		expectedPrice,
+		char.gold,
+		char.paidGold,
+		PlayerPolicyService.PaidTradingAllowed(player),
+		"auction.error.paidGold"
+	)
+	if not paidOk then
+		return false, paidErr
+	end
 	-- Gold is reserved first and refunded on any failure.
 	addGold(player, -expectedPrice)
 	local ok, written, err = store:update(key(id), function(current: any?)
@@ -558,6 +573,7 @@ function AuctionService.Init(registry)
 	NpcService = registry.Get("NpcService")
 	MailService = registry.Get("MailService")
 	MonetizationService = registry.Get("MonetizationService")
+	PlayerPolicyService = registry.Get("PlayerPolicyService")
 	store = KeyStore.new(Config.AuctionStoreName, DataService.HasDataStoreAccess)
 end
 

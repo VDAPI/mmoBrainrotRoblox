@@ -8,6 +8,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Device = require(script.Parent.Parent.Parent.Device)
+
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local CurrencyIcon = require(script.Parent.Parent.Parent.Components.CurrencyIcon)
@@ -58,6 +60,11 @@ export type CardSpec = {
 	tooltip: UsedAs<string>?, -- on the whole card (PC: hover, phone: long press)
 	rich: boolean?, -- S123: the subtitle is rich text (an old price struck through)
 	highlight: boolean?, -- W28: a brass frame instead of the thin rule (the VIP card)
+	-- AUD-sklep (audit sklep-robux P6): a short line under the button (why it is disabled; "" = none): a phone has no
+	-- hover for the tooltip
+	buttonNote: UsedAs<string>?,
+	-- AUD-sklep (P6): on a touch screen the right side goes under the text (wide button rows: VIP, season pass)
+	stackOnTouch: boolean?,
 }
 
 -- W28: the card is a row (tile | text column | right side) in a UIListLayout and grows with its subtitle, so a long
@@ -69,6 +76,7 @@ local PAD = 10
 local TITLE_HEIGHT = 26
 local BADGE_RESERVE = 116
 local RIGHT_HEIGHT = 56
+local NOTE_HEIGHT = 18
 
 local function tile(scope: Scope, spec: CardSpec): Instance
 	if spec.item then
@@ -124,10 +132,20 @@ function Cards.card(scope: Scope, spec: CardSpec): Instance
 			end)
 		)
 	end
+	-- AUD-sklep P6: stacked = the right side wraps under the text (touch screens, cards that ask for it)
+	local stacked = scope:Computed(function(use): boolean
+		return spec.stackOnTouch == true and use(Device.Touch)
+	end)
+	local note = spec.buttonNote
 	local textColumn = scope:New("Frame")({
 		Name = "Text",
 		LayoutOrder = 2,
-		Size = UDim2.new(1, -(TILE + right + GAP * 2), 0, 0),
+		Size = scope:Computed(function(use): UDim2
+			if use(stacked) then
+				return UDim2.new(1, -(TILE + GAP + PAD), 0, 0)
+			end
+			return UDim2.new(1, -(TILE + right + GAP * 2), 0, 0)
+		end),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		[Children] = {
@@ -249,6 +267,7 @@ function Cards.card(scope: Scope, spec: CardSpec): Instance
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, GAP),
+				Wraps = spec.stackOnTouch == true,
 			}),
 			scope:New("Frame")({
 				Name = "Tile",
@@ -262,9 +281,35 @@ function Cards.card(scope: Scope, spec: CardSpec): Instance
 			scope:New("Frame")({
 				Name = "Right",
 				LayoutOrder = 3,
-				Size = UDim2.fromOffset(right, RIGHT_HEIGHT),
+				Size = scope:Computed(function(use): UDim2
+					local height = if note ~= nil and use(note) ~= "" then RIGHT_HEIGHT + NOTE_HEIGHT else RIGHT_HEIGHT
+					if use(stacked) then
+						return UDim2.new(1, -PAD, 0, height)
+					end
+					return UDim2.fromOffset(right, height)
+				end),
 				BackgroundTransparency = 1,
-				[Children] = { spec.button :: any },
+				[Children] = {
+					spec.button :: any,
+					(if note ~= nil
+						then scope:New("TextLabel")({
+							Name = "Note",
+							AnchorPoint = Vector2.new(1, 1),
+							Position = UDim2.new(1, -10, 1, 0),
+							Size = UDim2.new(1, -10, 0, NOTE_HEIGHT),
+							BackgroundTransparency = 1,
+							Visible = scope:Computed(function(use): boolean
+								return use(note) ~= ""
+							end),
+							Text = note,
+							FontFace = Theme.Fonts.Body,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Right,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						})
+						else nil) :: any,
+				},
 			}),
 		} :: any,
 	}) :: Frame
@@ -351,7 +396,8 @@ end
 function Cards.buyButton(scope: Scope, text: UsedAs<string>, disabled: UsedAs<boolean>?, onClick: () -> ()): Instance
 	return Cards.priceButton(scope, {
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0),
+		-- AUD-sklep: centred in the top RIGHT_HEIGHT, so a note line can sit under it
+		Position = UDim2.new(1, -10, 0, RIGHT_HEIGHT / 2),
 		Size = UDim2.fromOffset(180, 48),
 		Variant = "primary",
 		TextSize = Theme.TextSize.Small,

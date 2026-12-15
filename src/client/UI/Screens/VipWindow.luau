@@ -6,6 +6,7 @@
 -- Opened from the game menu, the Passes tab of the Dragon Shop and the VIP card there; no key. The server decides
 -- everything (MonetizationService, VipService); this window only shows the replicated branches and asks.
 
+local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -50,19 +51,26 @@ function VipWindow.date(t: number): string
 	return string.format("%02d.%02d.%04d", day, month, year)
 end
 
--- The status line of the VIP branch (also the VIP card of the shop).
+-- "dd.mm" of a UTC time (the status line).
+local function shortDate(t: number): string
+	local _, month, day = Time.civil(t)
+	return string.format("%02d.%02d", day, month)
+end
+
+-- AUD-sklep (audit vip P5): a subscription that will not renew (the status line turns yellow).
+function VipWindow.ending(vip: VipBranch): boolean
+	return vip.sub == true and vip.renewing == false
+end
+
+-- The status line of the VIP branch (also the VIP card of the shop). AUD-sklep (audit vip P5): "Active · renews on
+-- 15.01" or "Active · ends on 15.01"; the date is the end of the paid cycle (CycleEndTime).
 function VipWindow.statusText(use: Fusion.Use, vip: VipBranch): string
 	if vip.sub then
-		local text = Text.get(use, "vip.status.sub")
-		if vip.renewing == true then
-			text ..= ", " .. Text.get(use, "vip.status.renewing")
-		elseif vip.renewing == false then
-			text ..= ", " .. Text.get(use, "vip.status.ending")
+		if vip.endsAt and vip.renewing ~= nil then
+			local key = if vip.renewing then "vip.status.renewsOn" else "vip.status.endsOn"
+			return Text.get(use, key, { date = shortDate(vip.endsAt) })
 		end
-		if vip.endsAt then
-			text ..= " " .. Text.get(use, "vip.status.until", { date = VipWindow.date(vip.endsAt) })
-		end
-		return text
+		return Text.get(use, "vip.status.sub")
 	elseif vip.pass or vip.active then
 		return Text.get(use, "vip.status.pass")
 	end
@@ -75,12 +83,53 @@ function VipWindow.subscribeSoon(): boolean
 	return sub == nil or Premium.subscriptionState(sub, RunService:IsStudio()) == "soon"
 end
 
--- "Subscribe" / "Soon" (hidden while VIP is active). `width` and `layout` place it.
+-- AUD-sklep (2026-12-15, audit vip P4): the subscription's price from Roblox (DisplayPrice of
+-- MarketplaceService:GetSubscriptionProductInfoAsync, asked once per session in pcall; never typed in), nil until known.
+local priceScope = Fusion.scoped(Fusion)
+local price: Fusion.Value<string?> = priceScope:Value(nil :: string?)
+local priceAsked = false
+
+local function askPrice()
+	if priceAsked then
+		return
+	end
+	priceAsked = true
+	local sub = Products.getSubscription("vip")
+	if not sub or sub.subscriptionId == "" then
+		return
+	end
+	task.spawn(function()
+		local ok, info = pcall(function(): any
+			-- typed as any: the subscription API may be missing from the analyzer's type definitions
+			return (MarketplaceService :: any):GetSubscriptionProductInfoAsync(sub.subscriptionId)
+		end)
+		local shown = if ok and type(info) == "table" then info.DisplayPrice else nil
+		if type(shown) == "string" and shown ~= "" then
+			price:set(shown)
+		else
+			priceAsked = false -- try again next time a button is built
+		end
+	end)
+end
+
+-- "Subscribe · <price> / month" / "Soon" (hidden while VIP is active). `width` and `layout` place it.
 function VipWindow.subscribeButton(scope: Scope, vip: Fusion.UsedAs<any>, props: { [string]: any }): Instance
 	local soon = VipWindow.subscribeSoon()
+	if not soon then
+		askPrice()
+	end
 	local button = Button(scope, {
 		Variant = "primary",
-		Text = Text.T(scope, if soon then "premium.soon" else "premium.subscribe"),
+		Text = scope:Computed(function(use): string
+			if soon then
+				return Text.get(use, "premium.soon")
+			end
+			local shown = use(price)
+			if shown then
+				return Text.get(use, "premium.subscribe.price", { price = shown })
+			end
+			return Text.get(use, "premium.subscribe")
+		end),
 		Disabled = soon,
 		Size = props.Size,
 		Position = props.Position,
@@ -277,6 +326,9 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 				FontFace = Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = scope:Computed(function(use): Color3
+					if VipWindow.ending(branch(use(vip))) then
+						return Theme.Paper.Warning -- AUD-sklep P5: ends without renewing
+					end
 					return if use(active) then Theme.Paper.Success else Theme.Paper.TextMuted
 				end),
 				TextXAlignment = Enum.TextXAlignment.Left,
@@ -305,6 +357,17 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 	for i, row in Vip.BENEFITS do
 		table.insert(benefitRows, benefitRow(scope, i, row))
 	end
+	-- AUD-sklep (audit vip P4): the value of a month in one line, for a player without VIP
+	local valueLine = label(scope, {
+		LayoutOrder = 99,
+		Text = Text.T(scope, "vip.value", { n = Config.Vip.dailyShards * 30 }),
+		FontFace = Theme.Fonts.BodyBold,
+		TextColor3 = Theme.Paper.Heading,
+		Visible = scope:Computed(function(use): boolean
+			return not use(active)
+		end),
+	})
+	table.insert(benefitRows, valueLine)
 	-- 2026-10-21 (owner: too many detailed descriptions): one short line, what VIP never gives behind its "i"
 	table.insert(benefitRows, Cards.note(scope, 100, "vip.noPower", "vip.noPower.info"))
 

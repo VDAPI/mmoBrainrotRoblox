@@ -7246,3 +7246,28 @@
   2 stosy najbliższemu niezatrutemu potworowi w 8 m (max 10 nosicieli); wada: bezpośrednie trafienia −35%.
 - Kolory VFX: zieleń jadu (#7ACB3A, jaśniejsza mgła, mech kręgu), bez czerwieni. Dopiski poza pakietem: Context (1 wiersz
   groty), Movement.fire (zdarzenie sideł), HunterSnares.onSpring, CombatFxController („venom”, „venomJump”).
+- 2026-12-15 (AUD-sklep, audyt sklep-robux P1, właściciel zaakceptował polecane opcje): wszystko ze Smoczego Sklepu
+  (zwoje, kamienie, eliksir, plecaki) wiąże się od razu i na zawsze (`Data/Binding` source `shop` = pickup,
+  `Logic/Binding.LOCKED_SOURCES.shop`): bez handlu, aukcji, poczty i Zwoju Odwiązania. Zastępuje „zwoje ze sklepu wolne”
+  z 2026-10-31. Kupione wcześniej (bez znacznika źródła) zostają wolne.
+- 2026-12-15 (AUD-sklep, zamyka otwartą sprawę z 2026-12-09): `IsPaidItemTradingAllowed` obsłużone. Złoto z paczek
+  Smoczego Sklepu liczy się w `character.paidGold` (`Logic/PaidGold`, maleje razem z sakiewką); gracz bez zgody Roblox
+  (albo przed odpowiedzią PolicyService) nie da go w handlu, nie wyśle innemu kontu i nie zapłaci nim na aukcji.
+- 2026-12-15 (AUD-sklep): Zwój Odwiązania i Zwój Zapomnienia: limitem jest wiązanie (polecana opcja P1): kupione za ◆
+  nie trafią na aukcję, więc nie ma zamiany Robux → złoto; dziennego limitu nie dodano.
+- 2026-12-15 (AUD-sklep, audyt mikstury P4): Eliksir Pełni nie działa też przy bossie świata, w czasie wydarzenia
+  świata i przy żywej Elicie II / bossie obok (`UseBlocks.LISTS.fullElixir`: worldBoss, worldEvent, bossNear).
+- 2026-12-15 (AUD-sklep, audyt vip P6, pytanie 2): opłata aukcyjna VIP wyrównana do 5% (`Config.Vip.auctionFeeMul` = 1,
+  zmienia S121); VIP zostaje +5 ofert. Tekst (i): „Bez doświadczenia, łupów i statystyk. Smoczą Walutę wydajesz w sklepie
+  jak każdy.”
+- 2026-12-15 (AUD-sklep, audyt vip): po kalendarzu kosmetyków VIP (ostatni 2027-04) miesiące idą w kółko po puli w
+  kolejności (`Vip.monthCosmetic`); gdy konto ma już kosmetyk miesiąca, dostaje następny brakujący z puli. Nowe kosmetyki
+  (P1, 12 miesięcy) nadal do zrobienia przez grafików: wystarczy dopisać `obtain.vipMonth`.
+- 2026-12-15 (AUD-sklep, audyt vip P4/P5/P7): cena VIP na przycisku z Roblox (`GetSubscriptionProductInfoAsync`
+  DisplayPrice, bez wpisywania), linia „W miesiąc: 450 ◆ i kosmetyk na zawsze”; stan „Aktywny · odnowi się / kończy się
+  dd.mm” (żółty, gdy się nie odnowi), toast 3 dni przed końcem (`Config.Vip.endWarnDays`) i list po wygaśnięciu;
+  „Do miasta” VIP to kafel `vipRecall` (tylko z VIP), wiersz z ustawień zniknął.
+- 2026-12-15 (AUD-sklep, audyt sklep-robux P5/P6): plakietki „Wygoda” / „Kowal · limit” / „Złoto · limit” / „Wygląd”,
+  losowe wpisy z „Losowy wynik” i szansami pod (i); napis „nigdy na siłę postaci” zastąpiony prawdziwym; przycisk po
+  limicie „Jutro (10/10)” / „Od pon.”, powód pod przyciskiem; karty VIP i przepustki na telefonie mają przyciski pod
+  opisem (`Cards.stackOnTouch`).

@@ -12,7 +12,8 @@
 -- place of the S129 / S151b / S152b / S153 rows and the S121 "VIP" button; "Return to the city (VIP)" stays a row.
 -- UI plan phase 3: the settings (language, the sections, the code, the folded ones) are their own window ("settings",
 -- `Extra.Settings`). Owner 2026-12-09: the gear on the HUD bar and Esc open it; the tile menu is gone (every tile is a
--- view of the bar's "⋯" dropdown), so "Switch character" and the VIP row head the settings.
+-- view of the bar's "⋯" dropdown), so "Switch character" and the VIP row head the settings. AUD-sklep (2026-12-15, audit
+-- vip P7): the VIP row left the settings for the "vipRecall" tile (ScreenController) and the VIP window's button.
 -- UI plan E (owner 2026-11-10, "nic się nie zwija"): the settings groups are Sections saved on the account (Data/Folds/
 -- Menu, the same fold on every device and after a relog; Details forgot them each session): Dźwięk, Grafika, Walka and
 -- Interfejs open, Łup i handel, Społeczność and the hotkeys folded; the hotkeys are not shown on touch (no keyboard).
@@ -21,8 +22,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Button = require(script.Parent.Parent.Components.Button)
-local Clock = require(ReplicatedStorage.Shared.Util.Clock)
-local Config = require(ReplicatedStorage.Shared.Config)
 local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local Device = require(script.Parent.Parent.Device)
@@ -44,9 +43,7 @@ local Text = require(script.Parent.Parent.Text)
 local TextCaps = require(ReplicatedStorage.Shared.Logic.TextCaps)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Theme)
-local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
-local Vip = require(ReplicatedStorage.Shared.Logic.Vip)
 
 local Children = Fusion.Children
 
@@ -316,68 +313,6 @@ export type Tile = {
 -- S121: what the menu may open (ScreenController passes WindowManager.Open); UI plan phase 1: the tiles.
 export type Extra = { OpenWindow: ((id: string) -> ())?, Settings: boolean? }
 
--- S121: "Return to the city (VIP)" only with VIP (disabled with the countdown or in town); UI plan phase 1: the "VIP"
--- button beside it is a tile now.
-local function vipRow(scope: Scope, close: () -> ()): Instance
-	local active = State.Value({ "vip", "active" })
-	local vipState = State.Value({ "account", "vip" })
-	local map = State.Value({ "character", "location", "map" })
-	local now = scope:Value(Clock.now())
-	local alive = true
-	table.insert(scope, function()
-		alive = false
-	end)
-	task.spawn(function()
-		while alive do
-			task.wait(1)
-			if alive then
-				now:set(Clock.now())
-			end
-		end
-	end)
-	local left = scope:Computed(function(use): number
-		return Vip.recallLeft(use(vipState), use(now))
-	end)
-	local isVip = scope:Computed(function(use): boolean
-		return use(active) == true
-	end)
-	return scope:New("Frame")({
-		LayoutOrder = 2,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-		Visible = isVip,
-		[Children] = {
-			Button(scope, {
-				Size = UDim2.fromScale(1, 1),
-				Variant = "secondary",
-				Disabled = scope:Computed(function(use): boolean
-					return use(left) > 0 or use(map) == Config.StartingMap
-				end),
-				Text = scope:Computed(function(use): string
-					local wait = use(left)
-					if wait > 0 then
-						return `{Text.get(use, "menu.vipRecall")} · {Time.format(wait)}`
-					end
-					return Text.get(use, "menu.vipRecall")
-				end),
-				OnClick = function()
-					task.spawn(function()
-						local ok, err, args = Net.Invoke("VipRecall")
-						if ok then
-							Sounds.play("levelUp")
-							close()
-						else
-							Sounds.play("error")
-							local resolved = if type(args) == "table" then args else nil
-							Toast.push(Text.now(err or "error.internal", resolved), "error")
-						end
-					end)
-				end,
-			}),
-		},
-	})
-end
-
 -- S122: the Cloak of Luring row right after the sound rows, only while the account has cloak time (no dead switch).
 local function lureRow(scope: Scope): Instance
 	local lure = State.Value({ "account", "lure" })
@@ -603,8 +538,8 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 				PaddingRight = UDim.new(0, 10),
 			}),
 			-- Owner 2026-12-09 ("menu to powinny być po prostu ustawienia"): the gear and Esc open these settings; the
-			-- game menu's tiles live in the HUD bar's "⋯" dropdown, so the character switch and the VIP return to the
-			-- city head this window
+			-- game menu's tiles live in the HUD bar's "⋯" dropdown, so the character switch heads this window (AUD-sklep: the
+			-- VIP return to the city is a tile now, audit vip P7)
 			Button(scope, {
 				LayoutOrder = 1,
 				Text = Text.T(scope, "menu.switchCharacter"),
@@ -613,7 +548,6 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 				Disabled = busy,
 				OnClick = switchCharacter,
 			}),
-			vipRow(scope, close),
 			{
 				row(
 					scope,

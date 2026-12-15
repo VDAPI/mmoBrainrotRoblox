@@ -17112,3 +17112,17 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Testy: `mounts.spec` (tiery, najsłabszy max = drugi start, Kondycja, owies, pewny drop, migracja, sprzęt ½),
   `balance.spec` „S97 mounts” per tier, `paywall.spec` 7, `wikidump.spec`. Wiki: `mounts.json` (tier, zakres, pewne
   zabicie, poziomy każdego tieru), `MountTable`, strony mechaniki PL/EN; `docs/BALANS.md` sekcja wierzchowców.
+## AUD-sklep (2026-12-15)
+- Uczciwy sklep i zgodność z Roblox (audyty sklep-robux P1/P5/P6, vip P4–P7 + rotacja kosmetyków, mikstury P4).
+- Wiązanie: `Data/Binding` (`shop` = pickup), `Logic/Binding` (LOCKED_SOURCES), `PremiumShopService`; test `binding.spec`.
+- PolicyService: `PlayerPolicyService.PaidTradingAllowed`, `Logic/PaidGold` (nowy, test `paidgold.spec`),
+  `Types.CharacterData.paidGold`, `PlayerStateService.Set` (licznik maleje z sakiewką), `TradeService`, `MailService`,
+  `AuctionService`.
+- Eliksir Pełni: `Logic/UseBlocks` (+ test `premiumuse.spec`).
+- VIP: `Logic/Vip` (pula i rotacja, `endWarnDue`, `markSubSeen`, BENEFITS), `Config.Vip` (auctionFeeMul 1, endWarnDays),
+  `VipService` (toast, list `mail.subject.vipEnded`), `MonetizationService.SubscriptionStatus`, `VipWindow` (cena, stan,
+  wartość), `HudMenu.TILES` + `ScreenController` (kafel `vipRecall`), `GameMenu` (bez wiersza VIP); testy `vip.spec`,
+  `market.spec`, `paywall.spec`, `hudmenu.spec`.
+- Sklep: `Logic/Premium` (`tagOf`, `blockedText`), `PremiumShop/Cards` (`buttonNote`, `stackOnTouch`), `Items`, `Passes`,
+  `Cosmetics`; teksty PL/EN, wiki (`vip.benefit.auction`, dane).
+- Selene nie uruchomione (brak dostępu do Roblox API dump przez proxy); reszta `check` przeszła.

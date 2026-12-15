@@ -289,10 +289,13 @@ local Config = {
 	Vip = {
 		dailyShards = 15, -- Dragon Shards on the first VIP moment of a UTC day (account.vip.shardDay)
 		auctionExtraListings = 5, -- on top of Data/Market Auction.maxListings
-		auctionFeeMul = 0.5, -- sale fee multiplier, fixed on the listing when it is listed (deposit unchanged)
+		-- sale fee multiplier, fixed on the listing when it is listed (deposit unchanged). AUD-sklep (2026-12-15, audit vip
+		-- P6, owner accepted): 1 = the same 5 % as everyone (was 0.5 since S121); VIP keeps the extra listings
+		auctionFeeMul = 1,
 		freeRecallCooldown = 600, -- seconds between free returns to the city (the Stone of Return channel)
 		freeRespawnsPerDay = 1, -- instant respawns for free per UTC day (account.vip.respawnDay / respawnN)
 		statusRefresh = 1800, -- seconds: safety re-check of the subscription status while in game
+		endWarnDays = 3, -- AUD-sklep (audit vip P5): a toast this many days before a non-renewing subscription ends
 	},
 	-- S22: after the countdown the player picks "city" or "here"; no pick in this many seconds = the city.
 	DeathChoiceTimeout = 60,

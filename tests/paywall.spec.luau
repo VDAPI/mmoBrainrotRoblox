@@ -41,10 +41,11 @@ local ALLOWED_SUBSCRIPTIONS: { [string]: string } = { vip = "comfort and looks, 
 local ALLOWED_VIP_KEYS: { [string]: string } = {
 	dailyShards = "premium currency: buys only what passes this test",
 	auctionExtraListings = "comfort: more listings at once",
-	auctionFeeMul = "comfort: a lower sale fee, fixed on the listing",
+	auctionFeeMul = "comfort: a sale fee multiplier, fixed on the listing (1 since AUD-sklep: the same fee)",
 	freeRecallCooldown = "travel: the Stone of Return's channel without a stone",
 	freeRespawnsPerDay = "time: an instant respawn once a day",
 	statusRefresh = "technical: subscription re-check interval",
+	endWarnDays = "technical: a reminder before a subscription that does not renew ends",
 }
 local VIP_POWER_WORDS = { "exp", "gold", "drop", "luck", "stat", "dmg", "hp" }
 local ALLOWED_SHOP_KINDS: { [string]: string } = {

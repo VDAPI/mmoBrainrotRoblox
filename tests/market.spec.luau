@@ -56,7 +56,7 @@ T.describe("Auction rules", function()
 		T.expect(Auction.fee(1000)).toBe(50)
 		T.expect(Auction.payout(1000, 10)).toBe(960)
 		T.expect(Auction.feePctFor(false)).toBe(Market.Auction.feePct)
-		T.expect(Auction.feePctFor(true)).toBe(2.5)
+		T.expect(Auction.feePctFor(true)).toBe(Market.Auction.feePct) -- AUD-sklep: VIP pays the same fee
 		T.expect(Auction.fee(1000, 2.5)).toBe(25)
 		T.expect(Auction.payout(1000, 10, 2.5)).toBe(985)
 		T.expect(Auction.fee(999, 2.5)).toBe(24)

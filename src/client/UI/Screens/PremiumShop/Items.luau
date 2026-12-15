@@ -42,6 +42,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local Upgrade = require(ReplicatedStorage.Shared.Logic.Upgrade)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -72,17 +73,39 @@ local function accountOf(use: Fusion.Use, b: Branches): Premium.ShopAccount
 end
 
 -- The text of a disabled button and the reason line of the tooltip for a canBuy error.
-local function buttonText(use: Fusion.Use, entry: Products.ShopEntry, err: string?): string
-	if err == "premium.error.dailyLimit" or err == "premium.error.weeklyLimit" then
-		return Text.get(use, "premium.limitReached")
-	elseif err == "premium.error.soon" then
+-- AUD-sklep (audit sklep-robux P6): a used-up limit says when it comes back ("Tomorrow (10/10)", "From Mon.").
+local function buttonText(use: Fusion.Use, entry: Products.ShopEntry, err: string?, b: Branches): string
+	if err == "premium.error.soon" then
 		return Text.get(use, "premium.soon")
 	elseif err == "premium.error.owned" then
 		return Text.get(use, "premium.owned") -- S134d: Auto Potions forever
-	elseif err == "premium.error.randomRestricted" then
-		return Text.get(use, "premium.unavailableHere")
+	end
+	local key, _, args = Premium.blockedText(entry, err, accountOf(use, b), os.time())
+	if key then
+		return Text.get(use, key, args)
 	end
 	return `◆ {Format.number(entry.price)}`
+end
+
+-- AUD-sklep (audit sklep-robux P6): the short reason under a disabled button (a phone has no hover), "" when none.
+local function buttonNote(scope: Scope, entry: Products.ShopEntry, err: Fusion.UsedAs<string?>, b: Branches): any
+	return scope:Computed(function(use): string
+		local _, key, args = Premium.blockedText(entry, use(err), accountOf(use, b), os.time())
+		return if key then Text.get(use, key, args) else ""
+	end)
+end
+
+-- AUD-sklep (audit sklep-robux P5): the odds behind the (i) of a random entry (the smith's own rules).
+local function oddsOf(use: Fusion.Use, itemId: string): string?
+	local key = `premium.odds.{itemId}`
+	if not Locale.has(key) then
+		return nil
+	end
+	local parts = {}
+	for level = 1, Upgrade.MAX do
+		table.insert(parts, `+{level} {Upgrade.chance(level)}%`)
+	end
+	return Text.get(use, key, { odds = table.concat(parts, ", ") })
 end
 
 local function reasonOf(use: Fusion.Use, err: string?): string?
@@ -125,6 +148,9 @@ local function subtitle(use: Fusion.Use, entry: Products.ShopEntry, b: Branches)
 	end
 	local today, week = Premium.usedOf(entry, accountOf(use, b), os.time())
 	local parts = {}
+	if entry.random == true then
+		table.insert(parts, Text.get(use, "premium.random")) -- AUD-sklep P5: a random result says so first
+	end
 	if short then
 		table.insert(parts, Text.get(use, short))
 	end
@@ -154,6 +180,14 @@ local function itemCard(scope: Scope, entry: Products.ShopEntry, itemId: string,
 			arg = entry.key,
 		}
 	end
+	-- AUD-sklep P5: a random entry always has an (i) with its odds after the description
+	local info: Fusion.UsedAs<string>? = if entry.random == true
+		then scope:Computed(function(use): string
+			local desc = Text.get(use, descKey(entry), DESC_ARGS)
+			local odds = oddsOf(use, itemId)
+			return if odds then `{desc}\n\n{odds}` else desc
+		end)
+		else infoOf(scope, entry)
 	return Cards.card(scope, {
 		order = order,
 		glyph = if def then def.icon.glyph else "📜",
@@ -164,11 +198,13 @@ local function itemCard(scope: Scope, entry: Products.ShopEntry, itemId: string,
 		subtitle = scope:Computed(function(use): string
 			return subtitle(use, entry, b)
 		end),
-		info = infoOf(scope, entry),
+		info = info,
+		badge = Text.T(scope, `premium.tag.{Premium.tagOf(entry)}`),
+		buttonNote = buttonNote(scope, entry, err, b),
 		button = Cards.buyButton(
 			scope,
 			scope:Computed(function(use): string
-				return buttonText(use, entry, use(err))
+				return buttonText(use, entry, use(err), b)
 			end),
 			scope:Computed(function(use): boolean
 				return use(err) ~= nil
@@ -200,7 +236,7 @@ local function renameCard(scope: Scope, ctx: Cards.Ctx, entry: Products.ShopEntr
 		button = Cards.buyButton(
 			scope,
 			scope:Computed(function(use): string
-				return buttonText(use, entry, use(err))
+				return buttonText(use, entry, use(err), b)
 			end),
 			scope:Computed(function(use): boolean
 				return use(err) ~= nil
@@ -390,10 +426,12 @@ local function lureBuyCard(scope: Scope, entry: Products.ShopEntry, order: numbe
 			end)
 			else Text.T(scope, shortKey(entry) or descKey(entry)),
 		info = infoOf(scope, entry),
+		badge = Text.T(scope, `premium.tag.{Premium.tagOf(entry)}`),
+		buttonNote = buttonNote(scope, entry, err, b),
 		button = Cards.buyButton(
 			scope,
 			scope:Computed(function(use): string
-				return buttonText(use, entry, use(err))
+				return buttonText(use, entry, use(err), b)
 			end),
 			scope:Computed(function(use): boolean
 				return use(err) ~= nil
@@ -457,7 +495,8 @@ function Items.build(scope: Scope, ctx: Cards.Ctx): { any }
 			end
 		end
 	end)
-	local list: { any } = {}
+	-- AUD-sklep (audit sklep-robux P1): one line on top: what is bought here stays with the character
+	local list: { any } = { Cards.note(scope, 1, "premium.items.bound") }
 	for s, section in Premium.shopSections() do
 		local base = s * 100
 		local lureShown = false
