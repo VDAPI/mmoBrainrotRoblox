@@ -54,6 +54,7 @@ local Context = require(script.Parent.Parent.Skills.Context)
 local DamageText = require(Shared.Logic.DamageText)
 local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
+local Drawbacks = require(Shared.Logic.Drawbacks)
 local EffectStack = require(Shared.Logic.EffectStack)
 local Elements = require(script.Parent.Parent.Skills.Elements)
 local Exp = require(Shared.Logic.Exp)
@@ -1305,10 +1306,19 @@ function CombatService.DealDamage(
 	if options and options.basic then
 		params.basic = true -- S62 basicDmg
 	end
+	-- Kapłan A (Z): a keystone drawback, no crit at all (a guaranteedCrit stays unspent)
+	local noCrit = Drawbacks.on(hook(player, Drawbacks.HOOKS.noCrit))
+	if noCrit then
+		params.noCrit = true
+	end
 	local extra = if options and options.multiplier then options.multiplier else 1
 	-- One-shot buffs from the Hunter tree.
 	if selfEntity and not (options and options.consumeShot == false) then
-		if not (options and options.keepCrit) and StatusEffectService.Has(selfEntity, "guaranteedCrit") then
+		if
+			not (options and options.keepCrit)
+			and not noCrit
+			and StatusEffectService.Has(selfEntity, "guaranteedCrit")
+		then
 			params.forceCrit = true
 			StatusEffectService.Remove(selfEntity, "guaranteedCrit")
 		end

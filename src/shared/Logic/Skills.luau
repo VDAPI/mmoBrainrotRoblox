@@ -184,9 +184,10 @@ local NUMERIC_FIELDS = {
 -- skill (effects, selfEffects, allyEffects; S75), `add.<kind>Duration` only the `effects` of that kind (S75).
 -- S78: an effect deeply equal to one already on its list is not added again (values were summed).
 -- S76: `finisher` merges into def.finisher (each source overrides the fields it gives); castTime stays >= 0.
--- `enabled = false` (or Config.Skills.breakpoints off) drops the breakpoints, not the mods. `rank` comes from the
--- character level (S56); consumers call it through Logic/Paths.effectiveFor (choices = path.bp, mods =
--- Paths.skillMods). Never mutates the data; with no source returns the def itself.
+-- Kapłan A (Z): `scale` multiplies a values field after all of that (factors of several sources multiply; a field the
+-- skill lacks stays absent). `enabled = false` (or Config.Skills.breakpoints off) drops the breakpoints, not the mods.
+-- `rank` comes from the character level (S56); consumers call it through Logic/Paths.effectiveFor (choices = path.bp,
+-- mods = Paths.skillMods). Never mutates the data; with no source returns the def itself.
 function Skills.effective(
 	skill: SkillDef,
 	rank: number,
@@ -212,6 +213,7 @@ function Skills.effective(
 	local addDuration = 0
 	local addKind: { [string]: number } = {}
 	local jumps = 0
+	local scales: { [string]: number } = {} -- Kapłan A (Z): scale, multiplied over every source
 	local none: { [string]: number } = {}
 	-- S78: identical effects from several sources merge: their values were already summed (ROZWOJ 2.7)
 	local function addEffect(list: { SkillData.SkillEffect }, effect: SkillData.SkillEffect)
@@ -254,6 +256,9 @@ function Skills.effective(
 			-- ROZWOJ 2.7: every change adds to the current value (the base scales once)
 			def.values[field] = Skills.valueAt(def, field, rank) + amount
 		end
+		for field, factor in bp.scale or none do
+			scales[field] = (scales[field] or 1) * factor
+		end
 		for key, v in bp :: any do
 			if key == "effect" then
 				addEffect(effects, v)
@@ -267,13 +272,19 @@ function Skills.effective(
 					merged[field] = x
 				end
 				def.finisher = merged
-			elseif key ~= "add" and key ~= "mul" and key ~= "values" then
+			elseif key ~= "add" and key ~= "mul" and key ~= "values" and key ~= "scale" then
 				behaviour[key] = v -- later wins: breakpoint 5, breakpoint 10, nodes by row
 			end
 		end
 	end
 	if jumps ~= 0 then
 		def.values.jumps = Skills.valueAt(def, "jumps", rank) + jumps
+	end
+	-- Kapłan A (Z, keystone drawbacks): `scale` multiplies a values field after every addition (heal x0.6)
+	for field, factor in scales do
+		if def.values[field] ~= nil then
+			def.values[field] = Skills.valueAt(def, field, rank) * factor
+		end
 	end
 	-- S75: add.effectDuration lengthens every list (the self and party copies last as long as the skill);
 	-- add.<kind>Duration only `effects` of that kind

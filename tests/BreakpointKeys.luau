@@ -51,6 +51,9 @@ for _, key in
 		"channelMove",
 		"grantCharges", -- S80
 		"empower",
+		"scale", -- Kapłan A (Z)
+		"maxTargets",
+		"uncappedArea",
 		"effect",
 		"selfEffect",
 		"allyEffect",
