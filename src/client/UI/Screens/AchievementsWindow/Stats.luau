@@ -465,7 +465,7 @@ end
 
 -- The playtime now: the replicated value plus the time since it was last seen change (the server writes it into the
 -- save without replicating every minute).
-local function playtime(scope: Scope, ctx: Context.Ctx): Fusion.Computed<number>
+local function playtime(scope: Scope, ctx: Context.Ctx, minute: Fusion.Value<number>): Fusion.Computed<number>
 	local seen = scope:Value(os.clock())
 	local base = State.Value({ "character", "playtime" })
 	scope:Observer(base):onChange(function()
@@ -473,6 +473,7 @@ local function playtime(scope: Scope, ctx: Context.Ctx): Fusion.Computed<number>
 	end)
 	return scope:Computed(function(use): number
 		use(ctx.tick)
+		use(minute)
 		local value = use(base)
 		local start = use(seen)
 		return (if type(value) == "number" then value else 0) + math.max(0, os.clock() - start)
@@ -485,8 +486,7 @@ function Stats.page(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 	local cardSize = if phone then B.cardPhone else B.card
 	local measured = scope:Value(Vector2.zero)
 	local cellWidth = Stats.cellWidth(scope, measured, cardSize.w)
-	local played = playtime(scope, ctx)
-	-- the clock of the playtime card (a minute is enough)
+	-- the clock of the playtime card (half a minute is enough)
 	local minute = scope:Value(0)
 	local alive = true
 	table.insert(scope, function()
@@ -500,9 +500,9 @@ function Stats.page(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 			end
 		end
 	end)
+	local played = playtime(scope, ctx, minute)
 	local page = scope:Computed(function(use): StatsBook.Page
 		use(ctx.tick)
-		use(minute)
 		return StatsBook.page(
 			use(ctx.tab),
 			use(ctx.st),
