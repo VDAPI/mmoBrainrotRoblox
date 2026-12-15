@@ -954,7 +954,9 @@ local function build(api: Paths.Api)
 			local working = active[node.id] == true
 			local inactiveKey: string? = nil
 			if rank > 0 and not working then
-				if off.nodes[node.id] then
+				if node.soon then
+					inactiveKey = "paths.error.soon"
+				elseif off.nodes[node.id] then
 					inactiveKey = "cast.error.disabledByKeystone"
 				elseif node.weapon and not api.weaponOk(node.weapon, weapons) then
 					inactiveKey = "cast.error.pathWeapon"

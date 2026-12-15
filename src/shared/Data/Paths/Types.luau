@@ -43,6 +43,8 @@ export type PathNode = {
 	-- a node of direction X only characters whose direction is listed may buy (no touch limit for them); for owners of
 	-- X an ordinary node
 	bridge: { ["for"]: { string } }?,
+	-- drzewka 2.0: its effect is not in the code yet: it can be bought, but gives nothing (window: paths.error.soon)
+	soon: boolean?,
 }
 export type NodeVariant = {
 	weapon: WeaponReq,

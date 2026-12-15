@@ -9,7 +9,10 @@ local GamePaths = require("../src/shared/Logic/Paths")
 local PathData = require("../src/shared/Data/Paths")
 local PathTree = require("../src/shared/Data/Paths/Tree")
 local PathView = require("../src/shared/Logic/PathView")
+local SkillData = require("../src/shared/Data/Skills")
+local SkillPools = require("../src/shared/Logic/SkillPools")
 local T = require("./Test")
+local WarriorRules = require("../src/shared/Data/WarriorRules")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
 
@@ -614,6 +617,222 @@ T.describe("Drzewka 2.0: budget at 100 (§7)", function()
 	end)
 end)
 
+-- The Warrior on the new model (variant A, art/zespol/drzewka/wojownik/WPISY.md and HAKI.md); replaces S75's tests.
+T.describe("Drzewka 2.0: the Warrior, variant A", function()
+	local function warrior(level: number, nodes: { [string]: number }?): any
+		return {
+			class = "Warrior",
+			level = level,
+			path = { nodes = nodes or {}, bp = {} },
+			treeVersion = { Warrior = (GamePaths.treeOf("Warrior") :: any).version },
+		}
+	end
+
+	local function nodeOf(id: string): any
+		return GamePaths.findNode(id) :: any
+	end
+
+	T.it("three directions, trunks of 5 rows, 102 nodes, the skill rows", function()
+		local tree = GamePaths.treeOf("Warrior") :: any
+		T.expect(tree.version).toBe(1)
+		local ids, nodes, skills = {}, 0, {}
+		for _, dir in tree.directions do
+			table.insert(ids, dir.id)
+			local path = PathData.get(dir.id) :: any
+			T.expect(#path.trunk).toBe(5)
+			for _, row in path.rows do
+				for _, n in row.nodes do
+					nodes += 1
+					if n.kind == "skill" then
+						local def = SkillData.get(n.skill) :: any
+						T.expect({ n.id, row.kind, def.path, def.unlock }).toEqual({ n.id, "skill", dir.id, row.level })
+						table.insert(skills, n.id)
+					end
+				end
+			end
+		end
+		T.expect(ids).toEqual({ "guardian", "berserker", "champion" })
+		T.expect(nodes).toBe(102)
+		table.sort(skills)
+		T.expect(skills)
+			.toEqual({ "berserker_carnage", "champion_duel", "guardian_advanceOrder", "guardian_lastBastion" })
+	end)
+
+	T.it("Block and Parry: a shield blocks, a two-handed weapon parries, a bare one-hander does nothing", function()
+		local c = warrior(60)
+		for _ = 1, 5 do
+			c.path = GamePaths.buy(c, "guardian_frontline")
+		end
+		c.path = GamePaths.buy(c, "guardian_menace")
+		c.path = GamePaths.buy(c, "guardian_menace")
+		c.path = GamePaths.buy(c, "guardian_menace")
+		c.path = GamePaths.buy(c, "guardian_vow")
+		c.path = GamePaths.buy(c, "guardian_lastBastion")
+		c.path = GamePaths.buy(c, "guardian_grit")
+		T.expect(GamePaths.canBuy(c, "guardian_block")).toBe(true)
+		c.path = GamePaths.buy(c, "guardian_block")
+		local shield = GamePaths.passiveTotals(c, { main = "sword1h", offhand = "shield" })
+		T.expect({ shield.hooks.block ~= nil, shield.hooks.parry }).toEqual({ true, nil })
+		local two = GamePaths.passiveTotals(c, { main = "hammer2h" })
+		T.expect({ two.hooks.block, two.hooks.parry ~= nil }).toEqual({ nil, true })
+		local bare = GamePaths.passiveTotals(c, { main = "sword1h" })
+		T.expect({ bare.hooks.block, bare.hooks.parry }).toEqual({ nil, nil })
+	end)
+
+	T.it("reference builds: legal, 50 points, the Berserker's Fury the only damage reference", function()
+		local references, count = {}, 0
+		for _, path in GamePaths.pathsOf("Warrior") do
+			for _, build in path.reference do
+				count += 1
+				if build.damageReference then
+					table.insert(references, `{path.id}:{build.id}`)
+				end
+				local c = warrior(100)
+				for _, entry in build.nodes do
+					for _ = 1, entry[2] do
+						local ok, err = GamePaths.canBuy(c, entry[1])
+						T.expect({ build.id, entry[1], ok, err }).toEqual({ build.id, entry[1], true, nil })
+						if ok then
+							c.path = GamePaths.buy(c, entry[1])
+						end
+					end
+				end
+				T.expect({ build.id, GamePaths.spent(c) }).toEqual({ build.id, GamePaths.pointsFor("Warrior", 100) })
+				T.expect({ build.id, GamePaths.mainOf(c) }).toEqual({ build.id, path.id })
+				for key, option in build.bp or {} do
+					local skillId, at = string.match(key, "^(.+):(%d+)$")
+					local def = SkillData.get(skillId or "") :: any
+					local fine = (at == "5" or at == "10") and def ~= nil and (option == "a" or option == "b")
+					T.expect({ build.id, key, fine }).toEqual({ build.id, key, true })
+				end
+			end
+		end
+		T.expect(count).toBe(8)
+		T.expect(references).toEqual({ "berserker:fury" })
+	end)
+
+	T.it("the Champion's Duel works with its trunk's skill node", function()
+		local c = warrior(30)
+		c.equipment = { weapon = { id = "sword2h_1" } }
+		c.ranks = {}
+		for _, pool in SkillPools.ids("Warrior") do
+			c.ranks[pool] = { duel = 1 }
+		end
+		local weapons = GamePaths.weaponTypesOf(c.equipment)
+		T.expect((GamePaths.skillUsable(c, "duel", weapons))).toBe(false)
+		for _, step in { "champion_faceToFace", "champion_faceToFace", "champion_executioner", "champion_executioner" } do
+			c.path = GamePaths.buy(c, step)
+		end
+		c.path = GamePaths.buy(c, "champion_quickFeet")
+		c.path = GamePaths.buy(c, "champion_executioner")
+		c.path = GamePaths.buy(c, "champion_duel")
+		T.expect(GamePaths.mainOf(c)).toBe("champion")
+		T.expect({ GamePaths.skillUsable(c, "duel", weapons) }).toEqual({ true, nil })
+		local guardian = warrior(30)
+		guardian.ranks = c.ranks
+		guardian.equipment = c.equipment
+		T.expect((GamePaths.skillUsable(guardian, "duel", weapons))).toBe(false)
+	end)
+
+	T.it("a `soon` node can be bought but gives nothing; the window says Coming soon", function()
+		local soon = 0
+		for _, path in GamePaths.pathsOf("Warrior") do
+			for _, row in path.rows do
+				for _, n in row.nodes do
+					soon += if n.soon then 1 else 0
+				end
+			end
+		end
+		T.expect(soon > 0).toBe(true)
+		T.expect(nodeOf("berserker_amok").soon).toBe(true)
+		local c = warrior(30)
+		for _, id in { "berserker_bloodCall", "berserker_bloodCall", "berserker_wounds", "berserker_wounds" } do
+			c.path = GamePaths.buy(c, id)
+		end
+		c.path = GamePaths.buy(c, "berserker_amok")
+		local ids = {}
+		for _, entry in GamePaths.activeNodes(c, { main = "axe2h" }) do
+			ids[entry.node.id] = true
+		end
+		T.expect({ ids.berserker_bloodCall, ids.berserker_amok }).toEqual({ true, nil })
+		T.expect(GamePaths.passiveTotals(c, { main = "axe2h" }).hooks.furyDecay).toBeNil()
+		local view = PathView.tree(c, { main = "axe2h" }) :: any
+		local found: any = nil
+		for _, dir in view.directions do
+			for _, row in dir.trunk do
+				for _, n in row.nodes do
+					if n.id == "berserker_amok" then
+						found = n
+					end
+				end
+			end
+		end
+		T.expect({ found.active, found.inactiveKey }).toEqual({ false, "paths.error.soon" })
+		T.expect({ pl["paths.error.soon"], en["paths.error.soon"] }).toEqual({ "Wkrótce", "Coming soon" })
+	end)
+
+	T.it("the drawbacks' and Outpour's numbers come from Data/WarriorRules", function()
+		local oath = nodeOf("guardian_oathKeeper").values
+		T.expect({ oath.wardTaken, oath.wardLoss }).toEqual({ WarriorRules.ward.takenPct, WarriorRules.ward.lossPct })
+		local arena = nodeOf("champion_arenaLaw").values
+		T.expect({ arena.arenaPenalty, arena.arenaRadius, arena.arenaCrowd }).toEqual({
+			WarriorRules.soloArena.penalty,
+			WarriorRules.soloArena.radius,
+			WarriorRules.soloArena.crowd,
+		})
+		local exposed = nodeOf("champion_exposed").values
+		T.expect(exposed.exposedTime).toBe(WarriorRules.exposed.duration)
+		-- Outpour (bleedBurst) is a stack threshold the bleeds reach (WarriorService.burst), 3-5
+		local outpour = nodeOf("berserker_outpour").values.outpour
+		T.expect(outpour >= 3 and outpour <= WarriorRules.bleedStacks.max).toBe(true)
+		-- Blood Call: the Fury cap without Rage is furyAny, its "+1 -> +3 with Rage" furyMax
+		local call = nodeOf("berserker_bloodCall").passive.hooks
+		T.expect({ call.furyAny, call.furyMax, call.furyDamage })
+			.toEqual({ "bloodCallAny", "bloodCall", "bloodCallDmg" })
+	end)
+
+	T.it("migration: a saved Warrior with the old nodes gets every point back and keeps no old node", function()
+		local old = {
+			guardian_shieldMastery = 3,
+			guardian_stalwart = 3,
+			guardian_lastBastion2 = 2,
+			berserker_fury = 1,
+			berserker_frenzy = 3,
+			standard_fervor = 3,
+			standard_command = 3,
+			standard_advanceOrder = 1,
+		}
+		local c: any = {
+			class = "Warrior",
+			level = 60,
+			path = { nodes = table.clone(old), bp = { ["battleCry:5"] = "b" } },
+			buildOther = {
+				path = { nodes = { guardian_veteran = 3, standard_march = 2 }, bp = {} },
+				stats = {},
+				statPoints = 0,
+			},
+		}
+		local m = GamePaths.migrateTree(c) :: any
+		T.expect(m ~= nil).toBe(true)
+		T.expect(m.respec).toBe(true)
+		T.expect(m.versions.Warrior).toBe((GamePaths.treeOf("Warrior") :: any).version)
+		T.expect(next(m.path.nodes)).toBeNil()
+		T.expect(next(m.other.path.nodes)).toBeNil()
+		T.expect(m.other.respecFree).toBe(true)
+		T.expect(m.path.bp["battleCry:5"]).toBe("b")
+		c.path = m.path
+		c.buildOther = m.other
+		c.treeVersion = m.versions
+		T.expect(GamePaths.spent(c)).toBe(0)
+		T.expect(GamePaths.free(c)).toBe(GamePaths.pointsFor("Warrior", 60))
+		T.expect(GamePaths.migrateTree(c)).toBeNil()
+		local clamped = GamePaths.clampToLevel(c, c.level)
+		for id in clamped.nodes do
+			T.expect({ id, old[id] }).toEqual({ id, nil })
+		end
+	end)
+end)
+
 T.describe("Drzewka 2.0: texts", function()
 	T.it("the engine's keys exist in pl and en", function()
 		for _, key in
@@ -628,6 +847,7 @@ T.describe("Drzewka 2.0: texts", function()
 				"paths.error.polishNeedsKeystone",
 				"paths.error.bridgeOnly",
 				"paths.error.chooseLevel",
+				"paths.error.soon",
 				"paths.migrated",
 				"cast.error.disabledByKeystone",
 			}

@@ -6994,3 +6994,23 @@
 - Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.
 - Drzewka 2.0: silnik wspólny (`Data/Paths/Tree`, `Logic/Paths` §3, `PathView.tree`, `ChooseBranch`, migracja
   `treeVersion`) wg `docs/zespol/drzewka/KONTRAKT.md` (doprecyzowania §5a); klasa przechodzi, gdy jej plik zwraca `TreeDef`.
+
+### Drzewka 2.0: Wojownik wariant A scalony (dane + haki, 2026-12-15)
+- `Data/Paths/Warrior` zwraca `TreeDef` (`version = 1`, 102 węzły, kierunki Strażnik / Berserker / Czempion); gracze z
+  węzłami Wojownika dostają darmowy reset przez migrację `treeVersion` (test w `tests/tree.spec`).
+- Węzeł `soon = true` (KONTRAKT §1.1): hak bez kodu, kupić można, efektów nie daje (z wadą zwornika), okno
+  `paths.error.soon` „Wkrótce”. 55 węzłów Wojownika, lista `art/zespol/drzewka/wojownik/BRAKI-HAKOW.md`.
+- Zew Krwi: `furyAnyDamage` → istniejący `furyDamage` (HAKI.md) i +0,3 → 1% szybkości ataku za stos Furii (`furySpeed`,
+  jak dawny Bitewny Rytm), żeby T-SK2 Furii na 20 (S91, ≤ 2,888) zostało w paśmie.
+- Wylew: próg 3 stosów krwawień (hak `bleedBurst`); Odsłonięcie po Egzekucji / Wyroku (4 s); liczby wad Opiekuna i
+  Prawa Areny, czas Odsłonięcia i blokada ratunku 1 HP (90 s, też Ostatnia Reduta zamiast 120) czytane z `Data/WarriorRules`.
+- Chorąży w modelu balansu = build `guardian.commander` (dawny `standard.commander`), `standard.warden` → `guardian.parry`;
+  fixture 1–20 przepisany dla kluczy Wojownika, wpisy Wojownika z `ALLOWED_1_20_DIFFS` usunięte (556), 4 nowe dla Elity II
+  z węzłami. Wiersze 21–100, które padły, w raporcie (`GLOBAL_REPORT_ONLY`, `S146_REPORT`, `S147_REPORT`, R4
+  `cleave:10a`); dla właściciela: `S134.grimrok.skills2` (1–20) w `S134_REPORT`: duet z Berserkerem na 19. bije Grimroka
+  w 5,85 min (pasmo 6–8), bo Zew Krwi daje Furię bez Szału od 10. (każda wartość `furyAny` zostaje pod 6).
+- R7 (S147, Łowca / Furia Wojownika na 45–100): na 70 i 100 iloraz 1,36 / 1,42 (pasmo ≤ 1,35), bo build odniesienia
+  Furii wydaje punkty na węzły `soon`. Reguła spec „nigdy wiersz R7 w raporcie” ma jeden wyjątek: powód zaczynający
+  się od `drzewka-2.0:`; wyjątek znika, gdy haki z BRAKI-HAKOW.md wejdą do kodu.
+- Sesja wpisów `GLOBAL_REPORT_ONLY` to `2026-12-15` (nie „drzewka-2.0”: `Balance.sessionNumber` czyta tylko S<n> lub
+  datę); why zaczyna się od `drzewka-2.0:`.

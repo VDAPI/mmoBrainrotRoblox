@@ -373,14 +373,19 @@ T.describe("Balance S147: Hunter, Mage and bosses", function()
 		end
 	end
 	T.it(
-		"S147 targets (printed), never an R8 or R7 row in the report, R9 of the Mage only at 20 or with a reason",
+		"S147 targets (printed), never an R8 or R7 row in the report (R7: drzewka 2.0 only), R9 of the Mage only at 20 or with a reason",
 		function()
 			printReport("S147", rows, 60)
 			local ids: { [string]: boolean } = {}
 			for _, row in rows do
 				ids[row.id] = true
 				local prefix = string.sub(row.id, 1, 8)
-				if prefix == "S147.r8." or prefix == "S147.r7." then
+				-- drzewka 2.0 (2026-12-15): the R7 rows only while the rebuilt Warrior's hooks are `soon` (the Fury
+				-- reference spends points on inactive nodes; BRAKI-HAKOW.md), never another reason
+				local treeR7 = prefix == "S147.r7."
+					and type(row.report) == "string"
+					and string.sub(row.report, 1, 12) == "drzewka-2.0:"
+				if prefix == "S147.r8." or (prefix == "S147.r7." and not treeR7) then
 					T.expect({ row.id, row.report }).toEqual({ row.id, nil })
 				end
 				if string.sub(row.id, 1, 13) == "S147.r9.mage." and row.report ~= nil then
@@ -1878,14 +1883,23 @@ T.describe("Skill model (S85)", function()
 					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= at100.spent then
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
-					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19)
-					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(nil)
+					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0: the first
+					-- trunk point sets the direction (KONTRAKT §3.2)
+					local tree = Paths.isTree(classId)
+					if not tree then
+						T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(nil)
+					elseif not build.base then
+						T.expect({ build.key, Paths.mainOf(SkillModel.character(build, 19).character) })
+							.toEqual({ build.key, build.pathId })
+					end
 					local at20 = SkillModel.character(build, 20)
 					if at20.spent ~= Paths.pointsAt(20) and #at20.unbought == 0 then
 						error(`{classId} {build.key}: {at20.spent} of {Paths.pointsAt(20)} at 20 without a reason`, 0)
 					end
 					if build.base then
-						T.expect(Paths.mainOf(at20.character)).toBe(nil)
+						if not tree then
+							T.expect(Paths.mainOf(at20.character)).toBe(nil)
+						end
 						local rows = SkillModel.BASE[classId].rows
 						for nodeId in at100.character.path.nodes do
 							local _, _, row = Paths.findNode(nodeId)
@@ -1918,12 +1932,15 @@ T.describe("Skill model (S85)", function()
 		-- so the entry waits for its stacks; below 20 there is no Fury and minFury holds at the cap 0
 		local fury = variant(base, "test.fury", { rotation = { { skill = "brutalStrike", minFury = 5 } } })
 		local spFury = SkillModel.player(fury, 45)
-		T.expect(SkillModel.furyMax({ p = spFury.p, selfDirty = false })).toBe(6)
+		-- drzewka 2.0: the base buys row 1 of each direction it may (Guardian's trunk + Berserker's touch: Blood Call
+		-- 3 = +3 with Rage), so its cap is 9
+		T.expect(SkillModel.furyMax({ p = spFury.p, selfDirty = false })).toBe(9)
 		local rf = SkillModel.fight(spFury, { targets = one, unlimited = true })
 		T.expect((rf.casts.brutalStrike or 0) > 0).toBe(true)
 		T.expect(rf.firstCasts[1]).toBe("brutalStrike")
+		-- drzewka 2.0: below 20 the base's Blood Call (Berserker touch, rank 3) gives Fury without Rage (furyAny 5)
 		local young = SkillModel.player(fury, 15)
-		T.expect(SkillModel.furyMax({ p = young.p, selfDirty = false })).toBe(0)
+		T.expect(SkillModel.furyMax({ p = young.p, selfDirty = false })).toBe(5)
 		local ry = SkillModel.fight(young, { targets = { B.monster(B.GENERIC, 15) }, unlimited = true })
 		T.expect((ry.casts.brutalStrike or 0) > 0).toBe(true)
 		local area = variant(base, "test.area", { rotation = { { skill = "bladeWhirl", minEnemies = 2 } } })
@@ -2353,6 +2370,8 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			-- Rend at 10 stacks: the direct hit x Skills.furyMultiplier(furyDmg, 10)
 			local fury = SkillModel.byKey("berserker.fury")
 			local sp = SkillModel.player(fury, 70)
+			-- drzewka 2.0: the Hurricane's cap is Rage + Blood Call (9), not 10
+			local n = math.min(10, SkillModel.furyMax({ p = sp.p, selfDirty = false }))
 			local def, bp = effective(sp, "rend")
 			local hitOnly = table.clone(def)
 			hitOnly.effects = {}
@@ -2362,18 +2381,18 @@ T.describe("SkillModel: class mechanics (S86)", function()
 				local r = SkillModel.fight(SkillModel.player(only(fury, "rend"), 70), {
 					targets = { B.monster(B.GENERIC, 70) },
 					seconds = 1,
-					startFury = 10,
+					startFury = n,
 					override = { rend = { def = d, bp = bp } },
 				})
 				return r.by.rend or 0
 			end
 			local mul =
-				Skills.furyMultiplier(Skills.valueAt(def, def.furyConsume, Paths.skillRank(sp.character, "rend")), 10)
+				Skills.furyMultiplier(Skills.valueAt(def, def.furyConsume, Paths.skillRank(sp.character, "rend")), n)
 			-- the same Fury in both fights (10 stacks); only the furyConsume multiplier differs. S143: Rage's furyDamage
 			-- (+% per stack, CombatService.offensiveMultiplier) counts on the plain hit only: the consuming hit spent the
 			-- stacks first (Types/Offense)
 			local perStack = (sp.hooksAll or {}).furyDamage or 0
-			T.expect(near1(rendHit(hitOnly) / rendHit(plainHit), mul / (1 + perStack * 10 / 100), 0.01)).toBe(true)
+			T.expect(near1(rendHit(hitOnly) / rendHit(plainHit), mul / (1 + perStack * n / 100), 0.01)).toBe(true)
 		end
 	)
 
@@ -2794,7 +2813,7 @@ T.describe("Balance 20-100: paths", function()
 
 	T.it("definitions: Furia / Furia = 1, T-SK5 > 0, support = 4 x (1 + B) + S, mean Fury <= furyMax", function()
 		local fury = SkillModel.byKey("berserker.fury")
-		local commander = SkillModel.byKey("standard.commander")
+		local commander = SkillModel.byKey("guardian.commander")
 		for _, L in SkillModel.METRIC_LEVELS do
 			local row = { metric = "single60/fury", build = "berserker.fury", levels = { L } } :: any
 			T.expect(math.abs(SkillModel.TARGET_METRICS["single60/fury"](row, L) - 1) < 1e-12).toBe(true)

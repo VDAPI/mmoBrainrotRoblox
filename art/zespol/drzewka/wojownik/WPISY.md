@@ -161,3 +161,12 @@ Wszystkie powyższe wymagają też wpisów w `tests/SkillModel` (`HOOKS_MODELLED
 - **Wiki**: `npm run data` dopiero z silnikiem (stary `Data/Paths/init` nie czyta `TreeDef`).
 - `tests/fury.spec`: test Bitewnego Rytmu przepisany na Zew Krwi (limit z pasywką +1 → +3).
 - `tools/balance_reasons.luau`: powody `Paths/Warrior:*` i trzech `unlock` (sesja 2026-12-15).
+
+## 5. Integracja (dyrektor-tech, 2026-12-15)
+
+- Haki bez kodu → węzły `soon = true` (55, `BRAKI-HAKOW.md`); zamiana na istniejący hak tylko w Zewie Krwi
+  (`furyAnyDamage` → `furyDamage`), plus `furySpeed` 0,3 → 1 (T-SK2 Furii na 20).
+- Wylew: `outpour = 3` (próg stosów, jak w HAKI.md); Odsłonięcie: tekst „po Egzekucji / Wyroku, {exposedTime} s”;
+  `wardTaken`, `wardLoss`, `arenaPenalty`, `arenaRadius`, `arenaCrowd`, `exposedTime`, `redoubtCd`, `lastWordCd`
+  czytane z `Data/WarriorRules` (jedno źródło). Krótkie opisy `.short` dla Zewu Krwi, Wylewu, Odsłonięcia, Prawa Areny.
+- Glify bez czcionki Robloxa i krzyże (glyphs.spec) podmienione; en „Block and Parry” → „Block and Deflect” (cecha Parry).

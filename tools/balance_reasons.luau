@@ -6776,30 +6776,50 @@ return {
 				session = "S143",
 				why = "new: Stalwart (+1 % max HP) takes Fortitude's one rank (rows and need unchanged)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[4].nodes[guardian_intercept]*"] = {
 			{ session = "S143", why = "removed: Intercept is the one-handed O1" },
 		},
 		["Paths/Warrior:[guardian].rows[4].nodes[guardian_twinGuard]*"] = {
 			{ session = "S143", why = "new: Twin Guard (Intercept covers a second ally) takes Intercept's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[7].nodes[guardian_lastBastion]*"] = {
 			{ session = "S143", why = "moved to row 8 (the capstone, DESIGN-18 §7)" },
 		},
 		["Paths/Warrior:[guardian].rows[7].nodes[guardian_bashMastery]*"] = {
 			{ session = "S143", why = "new: Shield Bash Mastery (+0.5 s stun) takes Last Bastion's rank in row 7" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[8].nodes[guardian_shieldWall]*"] = {
 			{ session = "S143", why = "removed: Shield Wall is the one-handed U" },
 		},
 		["Paths/Warrior:[guardian].rows[8].nodes[guardian_lastBastion]*"] = {
 			{ session = "S143", why = "Last Bastion is the Guardian's capstone (row 8)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].rows[1].nodes[berserker_cleave]*"] = {
 			{ session = "S143", why = "removed: Cleave is the two-handed A1" },
 		},
 		["Paths/Warrior:[berserker].rows[1].nodes[berserker_scars]*"] = {
 			{ session = "S143", why = "new: Scars (+1 % max HP) take Cleave's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].rows[4].nodes[berserker_rend]*"] = {
 			{ session = "S143", why = "removed: Rend is the two-handed S2" },
@@ -6808,6 +6828,10 @@ return {
 			{
 				session = "S143",
 				why = "new: Frenzy (+0.3 % damage per Fury stack, only with Rage) takes Rend's one rank",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
 			},
 		},
 		["Paths/Warrior:[berserker].rows[7].nodes[berserker_titansWrath]*"] = {
@@ -6818,24 +6842,40 @@ return {
 				session = "S143",
 				why = "new: Reaper (Execute below 35 % instead of 30 %) takes Titan's Wrath's one rank",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[standard].rows[1].nodes[standard_battleCry]*"] = {
 			{ session = "S143", why = "removed: Battle Cry is the Warrior's common C3" },
 		},
 		["Paths/Warrior:[standard].rows[1].nodes[standard_pennant]*"] = {
 			{ session = "S143", why = "new: Pennant (+3 % armour) takes Battle Cry's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[standard].rows[4].nodes[standard_warBanner]*"] = {
 			{ session = "S143", why = "removed: War Banner is the one-handed K2" },
 		},
 		["Paths/Warrior:[standard].rows[4].nodes[standard_herald]*"] = {
 			{ session = "S143", why = "new: Herald (Battle Cry +4 s) takes War Banner's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[standard].rows[7].nodes[standard_crushingBlow]*"] = {
 			{ session = "S143", why = "removed: Crushing Blow is the one-handed S2" },
 		},
 		["Paths/Warrior:[standard].rows[7].nodes[standard_drill]*"] = {
 			{ session = "S143", why = "new: Drill (War Banner cooldown x0.85) takes Crushing Blow's one rank" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].rows[11].nodes[guardian_shieldWall2]*"] = {
 			{ session = "S143", why = "removed: row 11 upgrades the capstone, and Shield Wall is the one-handed U" },
@@ -6845,23 +6885,43 @@ return {
 				session = "S143",
 				why = "new: the capstone's upgrade (Last Bastion +1 / 2 s, reduction +2.5 / 5 points; Unbroken Wall's numbers)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].rows[2].nodes[berserker_rhythm].values.rhythmMax*"] = {
 			{
 				session = "S143",
 				why = "4-10 -> 2-4: on top of Rage's 6 stacks the cap is 8 / 9 / 10 (with 4-10 every rank hit maxStacks 10)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].reference[defender]*"] = {
 			{ session = "S143", why = "Unbroken Wall (Shield Wall) -> Unyielding Bastion (Last Bastion) in row 11" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[guardian].reference[loner]*"] = {
 			{ session = "S143", why = "Unbroken Wall (Shield Wall) -> Unyielding Bastion (Last Bastion) in row 11" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].reference[fury]*"] = {
 			{
 				session = "S143",
 				why = "the Two-Handed build: Battle Rhythm before the other directions' rows 1-2 (Fury from Rage at 20), the replaced nodes, Sunder / Execute / War Stomp in the rotation",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
 			},
 		},
 		["Paths/Warrior:[berserker].reference[butcher]*"] = {
@@ -7544,9 +7604,17 @@ return {
 				session = "S146",
 				why = "the node order: Rending Cuts (row 5) before Amok and the Standard-Bearer's row 1 (Cleave 10A's bleed stacks need its duration: R4 at 45 0 -> 0.26)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Paths/Warrior:[berserker].reference[butcher].nodes*"] = {
 			{ session = "S146", why = "the node order of the fury build (Rending Cuts before Amok)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior tree is a TreeDef; the old node / reference build is gone or rewritten (Paths/Warrior:*)",
+			},
 		},
 		["Skills/Cleric:[devotion].values.heal[2]"] = {
 			{ session = "S146", why = "25 -> 9: see heal[1] (T-SK5 at 95-100)" },

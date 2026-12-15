@@ -53,6 +53,11 @@
 
 ## Niedokończone (kod)
 
+- **Wojownik, drzewko 2.0 (wariant A, 2026-12-15):** 55 węzłów `soon` czeka na haki (lista i opis działania:
+  `art/zespol/drzewka/wojownik/BRAKI-HAKOW.md`); do tego czasu dają nic, okno pisze „Wkrótce”. Cele 21–100 Wojownika w
+  raporcie (`drzewka-2.0`), `S134.grimrok.skills2` (1–20) w raporcie dla właściciela (Zew Krwi). Okno K jeszcze nie czyta
+  `PathView.tree`; ikony Pojedynku w BRAKI-GRAFIK A8.
+
 - **Elity (audyt 2026-12-15):** pierścień i iskry pod elitą, gwiazdki na minimapie, „Więcej ›” w ramce celu, baner Elity
   II i przywódcy stad w łowiskach nieobejrzane w Studio Play (wielkość pierścienia na modelach Tripo, liczba przywódców
   na mapie, łowy przy przywódcy). Bez portretu Elity II na karcie mapy i bez ruchu Elity II zależnego od rodziny.

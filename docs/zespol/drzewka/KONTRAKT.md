@@ -56,6 +56,7 @@ export type TreeRow = {
 | `drawbackKey` | zwornik: klucz tekstu wady (okno: czerwony wiersz). Wymagany dla `kind = "keystone"` w rzędzie keystone. |
 | `disables` | zwornik: `{ nodes: { string }?, skills: { string }? }`: póki zwornik aktywny, te węzły nie działają, te umiejętności nie dają się rzucić (`cast.error.disabledByKeystone`). |
 | `bridge` | `{ for: { string } }`: węzeł „most” w kierunku X, który mogą kupić TYLKO postacie, których kierunek główny jest na liście `for` (dla nich nie liczy się do limitu dotyku). Dla właścicieli kierunku X zwykły węzeł. |
+| `soon` | `true` = efekt węzła nie ma jeszcze kodu (hak bez odbiorcy): węzeł da się kupić, ale nic nie daje (`activeNodes` go pomija, z wadą i `disables` zwornika), okno: `inactiveKey = "paths.error.soon"` („Wkrótce”). Test odbiorców haków go pomija; lista klasy w `art/zespol/drzewka/<klasa>/BRAKI-HAKOW.md`. |
 
 ## 2. `Layout` (zasady klasy, wszystko z danych)
 ```lua
@@ -150,7 +151,7 @@ trunk, branches }`, podgałąź `{ id, def, state, reasonKey?, points, rows }`, 
 kind, choice, nodes }`, węzeł jak wyżej plus `node` (z rozwiązanym wariantem broni), `canRefund`, `refundKey?`.
 `reasonKey` kierunku: `paths.error.chooseLevel | otherDirection | touchUsed`; podgałęzi: `chooseLevel | need |
 otherDirection | sideMax` (albo `branchMain` przy stanie `open` w trybie `explicit`). `inactiveKey`:
-`cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level`.
+`paths.error.soon | cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level`.
 
 ## 7. Testy
 - `tests/paths.spec.luau`: stare testy dla klas w starym modelu; nowe dla `TreeDef` (kształt, wyłączność, dotyk, boczna,

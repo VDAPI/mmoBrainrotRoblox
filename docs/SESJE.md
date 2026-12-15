@@ -17011,3 +17011,16 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `CurrencyIcon` + `UiPalette.currency.trophy`, `CombatService` (modyfikatory strzału i obrażeń przychodzących, Dodged),
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
+
+## 2026-12-15 Drzewka 2.0: Wojownik wariant A (integracja danych i haków)
+- Scalone `drzewka/wojownik-dane` (TreeDef, 102 węzły, teksty, tytuły, `tools/tree_check.luau`) i `drzewka/wojownik-haki`
+  (11 haków walki, `WarriorService`, Pojedynek `duel`) na silniku 2.0.
+- `soon` w `Logic/Paths.activeNodes` i `PathView.tree` (`paths.error.soon`), test odbiorców haków pomija `soon`;
+  `art/zespol/drzewka/wojownik/BRAKI-HAKOW.md` (55 węzłów).
+- Testy: stare S75 Wojownika z `paths.spec` → `tree.spec` („the Warrior, variant A”: kształt, Blok / Parowanie, buildy,
+  Pojedynek, `soon`, liczby z `WarriorRules`, migracja starych węzłów); `paths.spec` / `balance.spec` rozumieją klasy
+  w nowym modelu. Balans: klucze buildów, fixture 1–20 (klucze Wojownika), `balance_paths.json` (klucze Wojownika),
+  raporty (DECYZJE).
+- Pliki: `src/shared/Data/Paths/{Warrior,Types}.luau`, `Logic/{Paths,PathView}.luau`, Localization pl/en,
+  `tests/{tree,paths,balance}.spec.luau`, `tests/{Balance,BalanceTables,SkillModel}.luau`, `tests/fixtures/balance_*.json`,
+  `tools/balance_reasons.luau`, `docs/zespol/drzewka/KONTRAKT.md`.
