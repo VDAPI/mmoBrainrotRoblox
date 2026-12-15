@@ -414,7 +414,7 @@ local BOSSES: { [string]: BossTable } = {
 	vaelgrath = {
 		id = "vaelgrath",
 		level = 100,
-		named = { "unique_vaelgrath_fang", "unique_vaelgrath_scale", "unique_vaelgrath_eye" },
+		named = { "unique_vaelgrath_fang", "unique_vaelgrath_scale", "unique_vaelgrath_eye", "unique_vaelgrath_bow" },
 		materials = {
 			{ id = "essence_crystal", chance = 1, min = 3, max = 5 },
 			{ id = "legend_core", chance = 0.3, min = 1, max = 2 },

@@ -1,0 +1,66 @@
+--!strict
+-- Vaelgrath's own fight rules (audit lochy 2026-12-15, Entities/BossScripts/vaelgrath). Pure (Lune):
+--   * the frost storm of phase 3 chills before it freezes: every storm tick outside a brazier's warmth adds one of
+--     `pips` marks (shown over the character); only the last one hits, and every tick out there after it. Warmth
+--     clears the marks at once,
+--   * the flight of phase 2: the dragon circles the arena, makes `passes` breath runs across it along a strip through a
+--     fighter, then lands on a random spot with a shock wave. `flightPlan` gives the times from the take-off,
+--   * the finisher: at `finisherAt` of its health the dragon falls and the Thorn of Vael can be driven in.
+
+local VaelgrathFight = {}
+
+-- The next chill of a fighter: `warm` clears it, else one more mark (at most `pips`); `hit` = the freezing blow lands.
+function VaelgrathFight.chill(marks: number, warm: boolean, pips: number): (number, boolean)
+	if warm then
+		return 0, false
+	end
+	local next = math.min(pips, marks + 1)
+	return next, next >= pips
+end
+
+export type FlightPlan = {
+	rise: number, -- seconds to the full height
+	passes: { number }, -- the start of each pass's warning
+	land: number, -- the start of the landing's warning
+	total: number, -- touchdown
+}
+
+-- The flight's beats: the rise, `passes` runs `gap` seconds apart after a lap, the landing `warn` seconds long.
+function VaelgrathFight.flightPlan(passes: number, gap: number, warn: number): FlightPlan
+	local rise = 2
+	local list = {}
+	for i = 1, passes do
+		table.insert(list, rise + 3 + (i - 1) * gap)
+	end
+	local last = list[#list] or rise
+	local land = last + gap
+	return { rise = rise, passes = list, land = land, total = land + warn }
+end
+
+export type Spot = { x: number, z: number }
+
+-- The strip of a pass: it enters the arena at `angle` (radians) on the circle of `radius` and leaves 2 x `radius`
+-- further on, aimed through `through` (an offset from the centre; nil = the centre). Returns the start and end offsets.
+function VaelgrathFight.passLine(radius: number, angle: number, through: Spot?): (Spot, Spot)
+	local fx, fz = math.cos(angle) * radius, math.sin(angle) * radius
+	local aim = through or { x = 0, z = 0 }
+	local dx, dz = aim.x - fx, aim.z - fz
+	local len = math.sqrt(dx * dx + dz * dz)
+	if len < 1 then
+		dx, dz, len = -fx, -fz, radius
+	end
+	return { x = fx, z = fz }, { x = fx + dx / len * radius * 2, z = fz + dz / len * radius * 2 }
+end
+
+-- The flight path's waypoint `step` of `steps` on the circle of `radius` (offset from the centre).
+function VaelgrathFight.lapPoint(radius: number, step: number, steps: number): Spot
+	local a = step / steps * math.pi * 2
+	return { x = math.cos(a) * radius, z = math.sin(a) * radius }
+end
+
+-- Whether the finisher starts now: at or under `at` of the max HP, once.
+function VaelgrathFight.finisherDue(hp: number, at: number, done: boolean): boolean
+	return not done and hp > 0 and hp <= at
+end
+
+return VaelgrathFight

@@ -77,6 +77,7 @@ local COUNTERS: { [string]: CounterDef } = {
 	bloodMoon = { scope = "account", mode = "set" }, -- occurrence ids: two characters in one Blood Moon count once
 	invasions = { scope = "account", mode = "add" },
 	fullParty = { scope = "account", mode = "add" },
+	bossFeats = { scope = "account", mode = "set" }, -- audit lochy 2026-12-15: mastery feats (Logic/BossFeats)
 	trades = { scope = "account", mode = "add" },
 	mailSent = { scope = "account", mode = "add" },
 	friends = { scope = "account", mode = "max" },
@@ -165,6 +166,11 @@ ach("worldBoss1", "bosses", "worldBoss", 1, 25, { reward = { title = "ach_ancest
 ach("worldBoss2", "bosses", "worldBoss", 10, 25, { after = "worldBoss1", reward = { shards = 25 } })
 ach("worldBoss3", "bosses", "worldBoss", 50, 50, { after = "worldBoss2", reward = { cosmetic = "aura_ancestorfrost" } })
 ach("fullParty1", "bosses", "fullParty", 10, 25, { reward = { shards = 15 } })
+-- audit lochy 2026-12-15: mastery feats of a won fight (Logic/BossFeats), titles only (no power)
+ach("feat_az_coolhead", "bosses", "bossFeats", 1, 25, { key = "az_coolhead", reward = { title = "ach_coolhead" } })
+ach("feat_vg_warm", "bosses", "bossFeats", 1, 25, { key = "vg_warm", reward = { title = "ach_hearthkeeper" } })
+ach("feat_vg_zero", "bosses", "bossFeats", 1, 25, { key = "vg_zero", reward = { title = "ach_frostbreaker" } })
+ach("feat_vg_swift", "bosses", "bossFeats", 1, 50, { key = "vg_swift", reward = { title = "ach_dragonsbane" } })
 
 -- Exploration ----------------------------------------------------------------------------------------------------------
 ach("maps1", "explore", "maps", 0, 10, { all = "regions" })

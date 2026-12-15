@@ -25,6 +25,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BossFeats = require(ReplicatedStorage.Shared.Logic.BossFeats)
 local BossMechanics = require(ReplicatedStorage.Shared.Logic.BossMechanics)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
 local BossSchedule = require(ReplicatedStorage.Shared.Logic.BossSchedule)
@@ -60,6 +61,8 @@ export type Services = {
 	nameOf: (player: Player) -> string,
 	-- Owner 2026-12-09: party members on the arena map (alive or not); nil = no small-party rules (the world boss)
 	partySize: (() -> number)?,
+	-- audit lochy 2026-12-15: every fighter has won this boss before (nil: false); the story beats play short
+	veterans: (() -> boolean)?,
 	-- audit 2026-12-11: the party that entered the fight (HP of Data/Bosses.FEW): a member still behind the loading
 	-- screen when the boss spawns is not "on the arena map" yet, but the party is not smaller for it (nil: partySize)
 	startSize: (() -> number)?,
@@ -73,10 +76,15 @@ type Channel = { attack: Bosses.Attack, ability: any, startHp: number, endsAt: n
 export type Script = {
 	onPhase: ((boss: any, phase: number) -> ())?,
 	onEnrage: ((boss: any) -> ())?,
-	-- Every boss tick (arena hazards); `now` is os.clock().
-	onTick: ((boss: any, now: number) -> ())?,
+	-- Every boss tick (arena hazards); `now` is os.clock(). Audit lochy 2026-12-15: true = the script drives the boss
+	-- this tick (Vaelgrath's flight and fall): no shield cast, no schedule, no ambient pattern (marks still resolve).
+	onTick: ((boss: any, now: number) -> boolean?)?,
 	-- Cleanup of script-made objects when the boss is removed.
 	onDestroy: ((boss: any) -> ())?,
+	-- Audit lochy 2026-12-15: a fighter asked for the boss's finisher (Net BossFinisher; Vaelgrath's Thorn).
+	onFinisher: ((boss: any, player: Player) -> ())?,
+	-- Audit lochy 2026-12-15: the script's counts for the mastery feats (Logic/BossFeats.Stats: frozen, burns).
+	stats: ((boss: any) -> { [string]: number })?,
 }
 
 export type Boss = typeof(setmetatable(
@@ -112,6 +120,9 @@ export type Boss = typeof(setmetatable(
 		furyPulses: number,
 		nextFury: number,
 		still: { [Player]: { at: Vector3, since: number } },
+		-- audit lochy 2026-12-15: channels cast and broken (Logic/BossFeats)
+		channels: number,
+		broken: number,
 	},
 	Boss
 ))
@@ -200,6 +211,8 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		furyPulses = 0,
 		nextFury = 0,
 		still = {},
+		channels = 0,
+		broken = 0,
 	}, Boss)
 	if partyDamage ~= 1 then
 		monster.stats.attack = self.baseAttack * partyDamage
@@ -543,6 +556,7 @@ local function startChannel(self: Boss, attack: Bosses.Attack, ability: any)
 	monster.castEnd = now + spec.seconds
 	monster.castArea = nil
 	self.channel = { attack = attack, ability = ability, startHp = monster.hp, endsAt = now + spec.seconds }
+	self.channels += 1
 	self.services.telegraph(monster, ability, areaFor(self, attack, nil), { mechanic = "channel" })
 	self.services.announce("boss.mechanic.channel.start", { boss = `@{self.def.nameKey}` })
 end
@@ -581,6 +595,7 @@ local function stepMechanics(self: Boss, now: number)
 			self.channel = nil
 		elseif BossMechanics.channelBroken(channel.startHp, monster.hp, self.channelHp, spec.breakPct) then
 			self.channel = nil
+			self.broken += 1
 			self.staggerUntil = now + spec.stagger
 			monster.state = "cast"
 			monster.castEnd = now + spec.stagger
@@ -1004,10 +1019,11 @@ function Boss.Step(self: Boss, now: number)
 	stepSmallParty(self)
 	stepFury(self, now)
 	stepStill(self, now)
-	if self.script.onTick then
-		self.script.onTick(self, now)
-	end
+	local busy = self.script.onTick ~= nil and self.script.onTick(self, now) == true
 	stepMechanics(self, now)
+	if busy then
+		return
+	end
 	local extra = (BossTuning.extra :: any)[self.def.id]
 	-- Behind the helpers' shield: no schedule, but the shield attack keeps coming (FIX 2026-10-15).
 	if #self.shielded > 0 then
@@ -1080,16 +1096,43 @@ function Boss.Step(self: Boss, now: number)
 	end
 end
 
+-- Audit lochy 2026-12-15: a fighter asks for the finisher (the script checks that one is up).
+function Boss.Finisher(self: Boss, player: Player)
+	if self.script.onFinisher and self.monster:IsAlive() then
+		self.script.onFinisher(self, player)
+	end
+end
+
+-- Audit lochy 2026-12-15: the counts of the fight for the mastery feats (Logic/BossFeats.Stats).
+function Boss.FeatStats(self: Boss): BossFeats.Stats
+	local extra: { [string]: number } = if self.script.stats then self.script.stats(self) else {}
+	return {
+		seconds = os.clock() - self.startedAt,
+		phase = self.phase,
+		channels = self.channels,
+		broken = self.broken,
+		frozen = extra.frozen,
+		burns = extra.burns,
+	}
+end
+
 -- Hits every fighter standing in `area` with a telegraph-less attack (scripted hazards).
 function Boss.Hazard(self: Boss, ability: any, area: CFrame)
 	self.services.resolve(self.monster, ability, area)
 end
 
 -- Removes the boss and every summon (reset or cleanup after the kill).
-function Boss.Destroy(self: Boss)
-	if self.script.onDestroy then
+-- Audit lochy 2026-12-15: removes the script's arena objects once (the lava, the runes; also after a win, when the
+-- boss itself stays for its death).
+function Boss.EndScript(self: Boss)
+	if self.script.onDestroy and not (self :: any).scriptEnded then
+		(self :: any).scriptEnded = true
 		self.script.onDestroy(self)
 	end
+end
+
+function Boss.Destroy(self: Boss)
+	self:EndScript()
 	self:ClearMechanics()
 	for _, summon in self.summons do
 		if summon:IsAlive() then

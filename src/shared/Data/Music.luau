@@ -49,6 +49,13 @@ Music.tracks = table.freeze({
 	},
 	dungeon = { upload = "vs_music_dungeon", volume = 0.45, title = "Dungeon Ambience · yd", resume = true },
 	boss = { upload = "vs_music_boss", volume = 0.45, title = "Epic Boss Battle · Juhani Junkala" },
+	-- audit lochy 2026-12-15: own fight music of a boss (Music.BY_BOSS); until its file has an id the shared one plays
+	boss_azgor = { upload = "vs_music_boss_azgor", volume = 0.45, title = "Azgor (do wgrania, docs/DZWIEKI.md)" },
+	boss_vaelgrath = {
+		upload = "vs_music_boss_vaelgrath",
+		volume = 0.45,
+		title = "Vaelgrath (do wgrania, docs/DZWIEKI.md)",
+	},
 	worldboss = { upload = "vs_music_worldboss", volume = 0.45, title = "Determined Pursuit · Emma_MA" },
 	arena = { upload = "vs_music_arena", volume = 0.4, title = "Battle Theme A · cynicmusic" },
 	cutscene = { upload = "vs_music_cutscene", volume = 0.5, title = "Fantasy Orchestral Theme · joth" },
@@ -76,6 +83,11 @@ Music.BY_BIOME = table.freeze({
 	cave = "cave",
 	crypt = "dungeon",
 	dungeon = "dungeon",
+} :: { [string]: string })
+-- Audit lochy 2026-12-15: a dungeon boss with its own fight track (played once its file has an id, else `boss`).
+Music.BY_BOSS = table.freeze({
+	azgor = "boss_azgor",
+	vaelgrath = "boss_vaelgrath",
 } :: { [string]: string })
 -- Maps with a track of their own over their biome's (the arena server's sand is "grass").
 Music.BY_MAP = table.freeze({

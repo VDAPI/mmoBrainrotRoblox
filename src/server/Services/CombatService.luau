@@ -1410,6 +1410,10 @@ function CombatService.DealDamage(
 		if override and not result.dodged then
 			result.amount = override
 		end
+		-- audit lochy 2026-12-15: a boss bound by its script takes more (Azgor in the Chains: monster.damageTakenMul)
+		if monster.damageTakenMul and not result.dodged then
+			result.amount = math.floor(result.amount * monster.damageTakenMul)
+		end
 		if monster.invulnerable then
 			result.amount = 0
 		end
