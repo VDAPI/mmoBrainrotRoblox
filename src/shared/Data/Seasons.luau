@@ -293,9 +293,9 @@ return table.freeze({
 	EVENTS = table.freeze(EVENTS),
 	CHALLENGES = CHALLENGES,
 	CHALLENGES_PER_WEEK = 7,
-	-- deed: the Chronicle of Deeds gives points (SeasonService.Deed) and the window lists the source; false while
-	-- achievements are paused (Config.Achievements.paused)
-	DEED_ACTIVE = false,
+	-- deed: the Chronicle of Deeds gives points (SeasonService.Deed, AchievementService.DeedEarned for a deed earned in
+	-- play, never the quiet catch-up) and the window lists the source; on since the Chronicle (powroty/kronika merge)
+	DEED_ACTIVE = true,
 	TIER_POINTS = 1000, -- every tier the same
 	-- killPerDay: points of kill + elite a UTC day; weekCap: the points an account may hold at the end of week w of
 	-- the season are weekCap x w (a week missed is caught up later); dayGoal: "today" in the window (1 h of play)
