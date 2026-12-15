@@ -48,7 +48,7 @@ local Families = require("../src/shared/Data/Families")
 local Combat = require("../src/shared/Data/Combat")
 local Exp = require("../src/shared/Logic/Exp")
 local FightSim = require("../src/shared/Logic/FightSim")
-local GuildSkills = require("../src/shared/Data/GuildSkills")
+local Guild = require("../src/shared/Logic/Guild")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local ItemScore = require("../src/shared/Logic/ItemScore")
 local ItemTraits = require("../src/shared/Data/ItemTraits")
@@ -10385,7 +10385,8 @@ function Balance.luckProfile(id: string, level: number): LuckProfile
 		blessing = def.stats.dropBonus or 0
 	end
 	if spec.guild then
-		guild = spec.guild * (GuildSkills.byId.luck :: any).perLevel
+		-- 2026-12-15: levels 6-10 step higher (Logic/Guild.skillEffect)
+		guild = Guild.skillEffect("luck", spec.guild)
 	end
 	if spec.relic then
 		local item = makeItem(tierId("relic", ilvl), ilvl, spec.relic.rarity, spec.relic.up, {})

@@ -2268,6 +2268,7 @@ return {
 	-- S12: guilds
 	["window.guildfound.title"] = "Found a Guild",
 	["stat.potionDiscount"] = "Potion discount",
+	["stat.potionHeal"] = "Potion healing",
 	["guild.menu.invite"] = "Invite to guild",
 	["guild.tab.overview"] = "Overview",
 	["guild.tab.members"] = "Members",
@@ -2313,7 +2314,7 @@ return {
 	["guild.skill.fortune.name"] = "Fortune",
 	["guild.skill.fortune.desc"] = "+{value}% gold from monsters",
 	["guild.skill.healer.name"] = "Healer's Grace",
-	["guild.skill.healer.desc"] = "−{value}% potion prices",
+	["guild.skill.healer.desc"] = "+{value}% potion healing",
 	["guild.skill.expansion.name"] = "Expansion",
 	["guild.skill.expansion.desc"] = "+{value} member slots",
 	["guild.skill.luck.name"] = "Luck",

@@ -2268,6 +2268,7 @@ return {
 	-- S12: gildie
 	["window.guildfound.title"] = "Załóż gildię",
 	["stat.potionDiscount"] = "Zniżka na mikstury",
+	["stat.potionHeal"] = "Leczenie z mikstur",
 	["guild.menu.invite"] = "Zaproś do gildii",
 	["guild.tab.overview"] = "Przegląd",
 	["guild.tab.members"] = "Członkowie",
@@ -2313,7 +2314,7 @@ return {
 	["guild.skill.fortune.name"] = "Fortuna",
 	["guild.skill.fortune.desc"] = "+{value}% złota z potworów",
 	["guild.skill.healer.name"] = "Łaska Uzdrowiciela",
-	["guild.skill.healer.desc"] = "−{value}% ceny mikstur",
+	["guild.skill.healer.desc"] = "+{value}% leczenia z mikstur",
 	["guild.skill.expansion.name"] = "Rozbudowa",
 	["guild.skill.expansion.desc"] = "+{value} miejsc w gildii",
 	["guild.skill.luck.name"] = "Szczęście",

@@ -5,7 +5,7 @@
 -- re-read the record. Servers cache only guilds with members online on them.
 --
 -- Members see the state branch `guild` (record + member list with online/server), get the skill bonuses
--- through the "guild" modifier source (EXP, gold, drop, potion discount), the guild tag above their head
+-- through the "guild" modifier source (EXP, gold, drop, potion healing), the guild tag above their head
 -- (model attribute GuildTag), a guild TextChannel whose lines are relayed to the other servers, and
 -- system lines (joined, promoted, upgraded) in it. Characters keep `guildId`; when entering the world the
 -- membership is checked against the record (kicked or disbanded while offline -> cleared).
@@ -926,11 +926,30 @@ local function onEntered(player: Player, char: Types.CharacterData)
 	end
 	attach(player, data)
 	local member = data.members[key]
+	-- 2026-12-15 (audyt-spolecznosc P5): lastSeen for the feast cost (Guild.activeCount) in the same write
 	if member.name ~= char.name or member.level ~= char.level or member.class ~= char.class then
 		mutate(guildId, function(guild)
-			return Guild.touchMember(guild, key, char.name, char.class, char.level)
+			local touched = Guild.touchMember(guild, key, char.name, char.class, char.level)
+			local seen = Guild.seen(guild, key, os.time())
+			return touched or seen, if touched or seen then nil else "unchanged"
 		end)
+	else
+		Runtime.mutate(guildId, function(guild)
+			return Guild.seen(guild, key, os.time())
+		end, true)
 	end
+end
+
+-- 2026-12-15 (audyt-spolecznosc P5): leaving the world (switch, leave) stores lastSeen; quiet like the guild EXP.
+local function onLeaving(player: Player, char: Types.CharacterData)
+	local guildId = char.guildId
+	if not guildId then
+		return
+	end
+	local key = Guild.memberKey(player.UserId, char.id)
+	Runtime.mutate(guildId, function(guild)
+		return Guild.seen(guild, key, os.time())
+	end, true)
 end
 
 local function onDeleted(player: Player, char: Types.CharacterData)
@@ -1093,9 +1112,10 @@ function GuildService.Start()
 	CharacterService.CharacterEntered:Connect(function(player: Player, char: Types.CharacterData)
 		task.spawn(onEntered, player, char)
 	end)
-	CharacterService.CharacterLeaving:Connect(function(player: Player)
+	CharacterService.CharacterLeaving:Connect(function(player: Player, char: Types.CharacterData)
 		invites[player] = nil
 		detach(player)
+		task.spawn(onLeaving, player, char)
 	end)
 	CharacterService.CharacterDeleted:Connect(onDeleted)
 	CharacterService.ModelSpawned:Connect(Runtime.applyTag)

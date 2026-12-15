@@ -9005,5 +9005,59 @@ return {
 				why = "owner 2026-12-11: PvP keeps the old armour weight (x1) while monster hits use playerArmorMul",
 			},
 		},
+		["GuildSkills:HIGH_FROM"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.wisdom.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.fortune.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.luck.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.healer.perLevel"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: Healer's Grace = +2% potion healing per level (stat potionHeal, max +20%) instead of -4% potion prices",
+			},
+		},
+		["Stats:byId.potionHeal.*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50",
+			},
+		},
+		["GuildProgress:Rules.feastActiveDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the feast cost counts only members seen in the last 7 days",
+			},
+		},
+		["GuildProgress:Rules.feastMinPaying"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the feast cost counts at least 3 members",
+			},
+		},
+		["GuildProgress:FEAST_BONUS_MIN*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

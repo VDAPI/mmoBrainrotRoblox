@@ -150,6 +150,7 @@ local function stateFor(entry: Cache, player: Player): any
 			rank = member.rank,
 			contributed = member.contributed or 0,
 			joinedAt = member.joinedAt,
+			lastSeen = Guild.lastSeen(member), -- 2026-12-15 (audyt-spolecznosc P5)
 			week = thisWeek.contrib[key] or 0, -- S159g: guild EXP earned this week
 			online = here or job ~= nil,
 			server = if here then "here" elseif job then string.sub(job, 1, 8) else nil,
@@ -185,6 +186,7 @@ local function stateFor(entry: Cache, player: Player): any
 		week = { w = week, goals = thisWeek.goals, mine = if myKey then thisWeek.contrib[myKey] or 0 else 0 },
 		rally = if GuildProgress.rallyActive(data, week) then (data.rally :: any).to else nil,
 		feasts = data.feasts or {}, -- 2026-12-10: feast id -> end (os.time)
+		activeMembers = Guild.activeCount(data, now), -- 2026-12-15 (audyt-spolecznosc P5): members the feast cost counts
 		goldLeft = if goldLeft == math.huge then -1 else goldLeft, -- -1 = no limit (leader)
 		itemsLeft = if itemsLeft == math.huge then -1 else itemsLeft,
 	}

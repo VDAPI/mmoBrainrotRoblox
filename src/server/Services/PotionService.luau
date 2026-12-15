@@ -32,7 +32,7 @@ local UseGuards = require(script.Parent.Parent.UseGuards)
 
 local PotionService = {
 	Name = "PotionService",
-	Deps = { "PlayerStateService", "CharacterService", "InventoryService", "ResourceService" },
+	Deps = { "PlayerStateService", "CharacterService", "InventoryService", "ResourceService", "StatService" },
 	-- S126: (player, itemId) after an ordinary potion was drunk (never the Elixir of Wholeness)
 	Drank = Signal.new(),
 }
@@ -45,6 +45,7 @@ local PlayerStateService: any
 local CharacterService: any
 local InventoryService: any
 local ResourceService: any
+local StatService: any
 
 local KINDS: { [string]: boolean } = { hp = true, mana = true, energy = true }
 local readyAt: { [Player]: { [string]: number } } = {}
@@ -87,7 +88,8 @@ local function drink(player: Player, index: number): (boolean, string?, { [strin
 		return false, "potion.cooldown"
 	end
 	InventoryService.ConsumeAt(player, index)
-	ResourceService.Add(player, resource, use.amount or 0)
+	-- 2026-12-15 (audyt-spolecznosc P7): + potionHeal % (guild skill "healer")
+	ResourceService.Add(player, resource, Potions.restored(use.amount or 0, StatService.GetValue(player, "potionHeal")))
 	timers[resource] = t + Potions.interval(character.level)
 	PlayerStateService.Set(player, { "potions", resource }, timers[resource])
 	QuestEvents.fire(player, "potion", nil)
@@ -228,6 +230,7 @@ function PotionService.Init(registry)
 	CharacterService = registry.Get("CharacterService")
 	InventoryService = registry.Get("InventoryService")
 	ResourceService = registry.Get("ResourceService")
+	StatService = registry.Get("StatService")
 	InventoryService.UseHandlers.potion = function(player: Player, index: number)
 		return drink(player, index)
 	end

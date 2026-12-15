@@ -37,6 +37,9 @@ export type Member = {
 	rank: Rank,
 	joinedAt: number,
 	contributed: number,
+	-- 2026-12-15 (audyt-spolecznosc P5): os.time of the last entry into / exit from the world (nil in older records:
+	-- Guild.lastSeen reads joinedAt)
+	lastSeen: number?,
 	-- S159g: what the member took from the bank today (UTC day `d`): gold and items, for the daily limits
 	day: { d: number, gold: number, items: number }?,
 }
@@ -269,10 +272,16 @@ function Guild.skillLevel(skills: { [string]: number }?, id: string): number
 	return if skills then math.clamp(skills[id] or 0, 0, Guild.skillMax(id)) else 0
 end
 
--- Total effect of a skill at a level (EXP %, gold %, discount %, extra members, drop %).
+-- Total effect of a skill at a level (EXP %, gold %, potion healing %, extra members, drop %). 2026-12-15
+-- (audyt-spolecznosc P4): levels from GuildSkills.HIGH_FROM up add `perLevelHigh`.
 function Guild.skillEffect(id: string, level: number): number
 	local def = GuildSkills.get(id)
-	return if def then def.perLevel * math.clamp(level, 0, Guild.skillMax(id)) else 0
+	if not def then
+		return 0
+	end
+	local n = math.clamp(level, 0, Guild.skillMax(id))
+	local low = math.min(n, GuildSkills.HIGH_FROM - 1)
+	return def.perLevel * low + (def.perLevelHigh or def.perLevel) * (n - low)
 end
 
 -- Treasury cost of the next level, nil at max level / unknown skill.
@@ -288,7 +297,7 @@ function Guild.memberLimit(skills: { [string]: number }?): number
 	return Rules.baseMembers + Guild.skillEffect("expansion", Guild.skillLevel(skills, "expansion"))
 end
 
--- Derived stat bonuses for members: { expBonus, goldBonus, potionDiscount, dropBonus } (members skipped).
+-- Derived stat bonuses for members: { expBonus, goldBonus, potionHeal, dropBonus } (members skipped).
 function Guild.bonuses(skills: { [string]: number }?): { [string]: number }
 	local result = {}
 	for _, def in GuildSkills.list do
@@ -302,13 +311,47 @@ end
 
 -- Feasts (2026-12-10) ------------------------------------------------------------------------------
 
--- Treasury cost of a feast for a guild of `members` members.
+-- Treasury cost of a feast for a guild of `members` paying members (Guild.activeCount); 2026-12-15
+-- (audyt-spolecznosc P5): at least GuildProgress Rules.feastMinPaying.
 function Guild.feastCost(id: string, members: number): number?
 	local def = GuildSkills.feastById[id]
 	if not def then
 		return nil
 	end
-	return def.cost + def.perMember * math.max(1, members)
+	return def.cost + def.perMember * math.max(GuildProgressData.Rules.feastMinPaying, members)
+end
+
+-- 2026-12-15 (audyt-spolecznosc P3): minutes a feast lasts at guild `level` (GuildSkills `hours` plus every
+-- GuildProgress.FEAST_BONUS_MIN up to the level).
+function Guild.feastMinutes(id: string, level: number): number
+	local def = GuildSkills.feastById[id]
+	if not def then
+		return 0
+	end
+	local minutes = def.hours * 60
+	for at, extra in GuildProgressData.FEAST_BONUS_MIN do
+		if level >= at then
+			minutes += extra
+		end
+	end
+	return minutes
+end
+
+-- 2026-12-15 (audyt-spolecznosc P5): when a member was last in the world (joinedAt in records from before).
+function Guild.lastSeen(member: Member): number
+	return if type(member.lastSeen) == "number" then member.lastSeen else member.joinedAt or 0
+end
+
+-- Members who were in the world in the last GuildProgress Rules.feastActiveDays days (the feast cost counts them).
+function Guild.activeCount(guild: GuildData, now: number): number
+	local since = now - GuildProgressData.Rules.feastActiveDays * 86400
+	local n = 0
+	for _, member in guild.members do
+		if Guild.lastSeen(member) >= since then
+			n += 1
+		end
+	end
+	return n
 end
 
 -- Seconds left of a running feast (0 when none).
@@ -637,7 +680,7 @@ function Guild.feast(guild: GuildData?, actorKey: string, id: string, now: numbe
 	if Guild.feastLeft(g, id, now) > 0 then
 		return false, "guild.error.feastRunning"
 	end
-	local cost = Guild.feastCost(id, Guild.memberCount(g)) :: number
+	local cost = Guild.feastCost(id, Guild.activeCount(g, now)) :: number
 	if g.treasury < cost then
 		return false, "guild.error.treasury"
 	end
@@ -648,7 +691,7 @@ function Guild.feast(guild: GuildData?, actorKey: string, id: string, now: numbe
 			feasts[key] = ends
 		end
 	end
-	feasts[id] = now + def.hours * 3600
+	feasts[id] = now + Guild.feastMinutes(id, Guild.level(g)) * 60
 	g.feasts = feasts
 	local actor = g.members[actorKey]
 	Guild.addLog(g, { t = now, k = "feast", n = actor and actor.name, a = cost, x = id })
@@ -798,6 +841,27 @@ function Guild.touchMember(
 		return false, "unchanged"
 	end
 	member.name, member.class, member.level = name, class, level
+	bump(guild :: GuildData)
+	return true, nil
+end
+
+-- 2026-12-15 (audyt-spolecznosc P5): the member entered or left the world at `now`. Fails ("unchanged") when the
+-- stored time is less than SEEN_STEP old, so quick relogs do not write the record.
+local SEEN_STEP = 600
+
+function Guild.seen(guild: GuildData?, key: string, now: number): (boolean, string?)
+	local ok, err = alive(guild)
+	if not ok then
+		return false, err
+	end
+	local member = (guild :: GuildData).members[key]
+	if not member then
+		return false, "guild.error.notMember"
+	end
+	if type(member.lastSeen) == "number" and now - member.lastSeen < SEEN_STEP then
+		return false, "unchanged"
+	end
+	member.lastSeen = now
 	bump(guild :: GuildData)
 	return true, nil
 end

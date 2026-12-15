@@ -40,4 +40,10 @@ function Potions.interval(level: number): number
 	return Config.PotionCooldown * LevelCurves.at("potionCooldown", level)
 end
 
+-- 2026-12-15 (audyt-spolecznosc P7): what an ordinary potion of `amount` restores with the derived stat potionHeal
+-- (% more; guild skill "healer"), rounded.
+function Potions.restored(amount: number, potionHeal: number?): number
+	return math.floor(amount * (1 + math.max(0, potionHeal or 0) / 100) + 0.5)
+end
+
 return Potions

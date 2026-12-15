@@ -10,6 +10,8 @@ export type SkillDef = {
 	descKey: string, -- "{value}" = total effect at a level
 	stat: string, -- derived stat id, or "members"
 	perLevel: number,
+	-- 2026-12-15 (audyt-spolecznosc P4): the step of every level from HIGH_FROM up (costs unchanged); nil = perLevel
+	perLevelHigh: number?,
 	costs: { number }, -- costs[n] = treasury gold to reach level n
 	maxLevel: number?, -- 2026-12-10: below MAX_LEVEL (expansion stops at 45 members)
 }
@@ -18,6 +20,10 @@ export type SkillDef = {
 -- levels 6-10 are the long gold sink of a big guild (about 11 M gold per skill in total, the guild level gates them,
 -- Data/GuildProgress.SKILL_UNLOCK).
 local MAX_LEVEL = 10
+
+-- 2026-12-15 (audyt-spolecznosc P4): levels from this one add `perLevelHigh` (levels 6-10 cost up to 200x level 1,
+-- the same +2% felt like nothing).
+local HIGH_FROM = 6
 
 -- Shared cost curve; each skill scales it (EXP and luck are the strongest, so the most expensive).
 local BASE_COSTS = { 20000, 50000, 120000, 250000, 500000, 900000, 1400000, 2000000, 2800000, 4000000 }
@@ -31,11 +37,13 @@ local function costs(multiplier: number): { number }
 end
 
 local SKILLS: { SkillDef } = {
-	{ id = "wisdom", icon = "☆", stat = "expBonus", perLevel = 2, costs = costs(1.2) },
-	{ id = "fortune", icon = "💰", stat = "goldBonus", perLevel = 3, costs = costs(1) },
-	{ id = "healer", icon = "✚", stat = "potionDiscount", perLevel = 4, costs = costs(0.6) },
+	{ id = "wisdom", icon = "☆", stat = "expBonus", perLevel = 2, perLevelHigh = 3, costs = costs(1.2) },
+	{ id = "fortune", icon = "💰", stat = "goldBonus", perLevel = 3, perLevelHigh = 4, costs = costs(1) },
+	-- 2026-12-15 (audyt-spolecznosc P7): ordinary potions restore +2% per level (was -4% potion prices: potions cost a
+	-- sliver of the income, the discount changed nothing)
+	{ id = "healer", icon = "✚", stat = "potionHeal", perLevel = 2, costs = costs(0.6) },
 	{ id = "expansion", icon = "🚩", stat = "members", perLevel = 5, costs = costs(0.8), maxLevel = 5 },
-	{ id = "luck", icon = "☘", stat = "dropBonus", perLevel = 1, costs = costs(1.2) },
+	{ id = "luck", icon = "☘", stat = "dropBonus", perLevel = 1, perLevelHigh = 2, costs = costs(1.2) },
 } :: any
 
 local byId: { [string]: SkillDef } = {}
@@ -117,6 +125,7 @@ return table.freeze({
 	list = SKILLS,
 	byId = byId,
 	MAX_LEVEL = MAX_LEVEL,
+	HIGH_FROM = HIGH_FROM,
 	Rules = Rules,
 	get = function(id: string): SkillDef?
 		return byId[id]

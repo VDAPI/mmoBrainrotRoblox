@@ -6808,3 +6808,8 @@
   wszystko” bierze tylko przesyłki z zawartością. Enter w polu skarbca gildii nic nie robi (było: zawsze wpłata).
   Dołączenie z tablicy drużyn blokuje ignorowanie z kimkolwiek w drużynie. „Zaproś do gildii” w menu gracza wg prawa
   rangi (`Guild.can`), nie tylko przywódca/oficer. Czat drużyny celuje we własny kanał i wraca na Ogólny po wyjściu.
+- **2026-12-15 audyt-spolecznosc (gildia, balans):** umiejętności gildii od poz. 6 mają wyższy krok (`perLevelHigh`,
+  koszty bez zmian): Mądrość 20→25% EXP, Fortuna 30→35% złota, Szczęście 10→15% dropu na poz. 10. Łaska Uzdrowiciela
+  = nowa statystyka `potionHeal` (+2%/poz., max +20%, zwykłe mikstury HP/many/energii; było −4% ceny mikstur, zniżka
+  zostaje tylko od petów i pasywek). Koszt uczty liczy członków z `lastSeen` w 7 dniach (min. 3; `lastSeen` przy
+  wejściu i wyjściu, brak = `joinedAt`); poziomy gildii 11/13/17/19 dają +15 min każdej uczty (`FEAST_BONUS_MIN`).

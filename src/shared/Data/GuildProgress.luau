@@ -103,7 +103,15 @@ local Rules = table.freeze({
 	flushJitter = 30,
 	goldLimitMax = 10000000, -- highest daily gold limit a leader can set for a rank
 	itemLimitMax = 100,
+	-- 2026-12-15 (audyt-spolecznosc P5): a feast costs per member who played in the last `feastActiveDays` days, at
+	-- least `feastMinPaying` (a big guild no longer pays for members who left the game)
+	feastActiveDays = 7,
+	feastMinPaying = 3,
 })
+
+-- 2026-12-15 (audyt-spolecznosc P3): guild level -> extra minutes of every feast from that level on (the levels that
+-- gave only vault slots). Logic/Guild.feastMinutes adds them to GuildSkills feast `hours`.
+local FEAST_BONUS_MIN: { [number]: number } = { [11] = 15, [13] = 15, [17] = 15, [19] = 15 }
 
 -- Default rights and daily limits of the ranks below the leader (the leader may change them; deposit is always on).
 local RANK_DEFAULTS = {
@@ -156,6 +164,7 @@ return table.freeze({
 	LEVEL_EXP = LEVEL_EXP,
 	POINTS = POINTS,
 	SKILL_UNLOCK = SKILL_UNLOCK,
+	FEAST_BONUS_MIN = FEAST_BONUS_MIN,
 	GROUPS = GROUPS,
 	GOALS = GOALS,
 	goalById = byId,
