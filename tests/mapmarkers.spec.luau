@@ -3,6 +3,7 @@
 
 local MapMarkers = require("../src/shared/Logic/MapMarkers")
 local Npcs = require("../src/shared/Data/Npcs")
+local UiArtData = require("../src/shared/Data/UiArt")
 local UiPalette = require("../src/shared/Data/UiPalette")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
@@ -17,20 +18,57 @@ local function dist(a: MapMarkers.Placed, b: MapMarkers.Placed): number
 end
 
 describe("Map marker categories", function()
-	it("every category has a palette colour, a glyph and a name in both languages", function()
+	it("every category has a palette colour, a glyph and a filter; every filter a name in both languages", function()
 		local bad = {}
 		for _, category in MapMarkers.CATEGORIES do
-			local key = `worldmap.cat.{category.id}`
 			if
 				(UiPalette.map :: any)[category.color] == nil
 				or category.glyph == ""
-				or pl[key] == nil
-				or en[key] == nil
+				or MapMarkers.filterById[category.filter] == nil
 			then
 				table.insert(bad, category.id)
 			end
 		end
+		for _, filter in MapMarkers.FILTERS do
+			local key = `worldmap.cat.{filter.id}`
+			if pl[key] == nil or en[key] == nil or #filter.members == 0 then
+				table.insert(bad, filter.id)
+			end
+		end
 		expect(bad).toEqual({})
+	end)
+
+	-- Owner 2026-12-15 (audit R01 mapa-okno P5): about nine filters, no glyph shared by two filters (☠ stood for
+	-- dungeons and lairs, ⚔ for hunting grounds and events, ● for gathering and the party), pictures that exist.
+	it("nine filters, a sign per filter, pictures in the atlas", function()
+		expect(#MapMarkers.FILTERS).toBe(9)
+		local owner: { [string]: string } = {}
+		local clash = {}
+		for _, category in MapMarkers.CATEGORIES do
+			local other = owner[category.glyph]
+			if other and other ~= category.filter then
+				table.insert(clash, `{category.glyph} {other}/{category.filter}`)
+			end
+			owner[category.glyph] = category.filter
+			if category.art and UiArtData.ICONS[`mapa/{category.art}`] == nil then
+				table.insert(clash, `art {category.art}`)
+			end
+		end
+		expect(clash).toEqual({})
+		-- the open world's waggon posts and passes are ways
+		expect(MapMarkers.filterOf("outpost")).toBe("travel")
+		expect(MapMarkers.filterOf("pass")).toBe("travel")
+		expect(MapMarkers.filterCounts({ area = 4, exp = 4, shop = 2, bank = 1, party = 1, mark = 2 })).toEqual({
+			quest = 0,
+			services = 3,
+			npc = 0,
+			travel = 0,
+			danger = 0,
+			area = 4,
+			node = 0,
+			event = 0,
+			party = 3,
+		})
 	end)
 
 	it("NPC categories: quest mark first, then services, else plain", function()
@@ -62,15 +100,32 @@ end)
 
 describe("Map filter setting", function()
 	it("round-trips the hidden set and drops unknown ids", function()
-		local set = MapMarkers.hiddenSet({ "node", "npc", "nope", 5 })
-		expect(set).toEqual({ node = true, npc = true })
-		expect(MapMarkers.hiddenList(set)).toEqual({ "npc", "node" })
+		local set = MapMarkers.hiddenSet({ "node", "danger", "nope", 5 })
+		expect(set).toEqual({ node = true, dungeon = true, lair = true })
+		expect(MapMarkers.hiddenList(set)).toEqual({ "danger", "node" })
 		expect(MapMarkers.hiddenSet(nil)).toEqual({})
+	end)
+
+	it("a list saved before the nine filters hides the old ids' filters", function()
+		local set = MapMarkers.hiddenSet({ "smith", "exp", "worldboss", "mark" })
+		expect(set).toEqual({
+			shop = true,
+			smith = true,
+			bank = true,
+			exp = true,
+			area = true,
+			worldboss = true,
+			event = true,
+			party = true,
+			mark = true,
+		})
+		expect(MapMarkers.hiddenList(set)).toEqual({ "services", "area", "event", "party" })
 	end)
 
 	it("validates the saved list", function()
 		expect(MapMarkers.validHidden({})).toBe(true)
-		expect(MapMarkers.validHidden({ "node", "shop" })).toBe(true)
+		expect(MapMarkers.validHidden({ "node", "services" })).toBe(true)
+		expect(MapMarkers.validHidden({ "node", "shop" })).toBe(false)
 		expect(MapMarkers.validHidden({ "node", "node" })).toBe(false)
 		expect(MapMarkers.validHidden({ "bogus" })).toBe(false)
 		expect(MapMarkers.validHidden({ a = "node" })).toBe(false)
@@ -79,12 +134,15 @@ describe("Map filter setting", function()
 	end)
 
 	it("toggle, all and none", function()
-		local set = MapMarkers.toggle({}, "cave")
-		expect(set).toEqual({ cave = true })
-		expect(MapMarkers.toggle(set, "cave")).toEqual({})
+		local set = MapMarkers.toggle({}, "danger")
+		expect(set).toEqual({ dungeon = true, lair = true })
+		expect(MapMarkers.filterHidden(set, "danger")).toBe(true)
+		expect(MapMarkers.toggle(set, "danger")).toEqual({})
+		-- a symbol id toggles its filter
+		expect(MapMarkers.toggle({}, "cave")).toEqual({ travel = true, cave = true, outpost = true, pass = true })
 		expect(MapMarkers.setAll(true)).toEqual({})
 		local none = MapMarkers.setAll(false)
-		expect(#MapMarkers.hiddenList(none)).toBe(#MapMarkers.CATEGORIES)
+		expect(#MapMarkers.hiddenList(none)).toBe(#MapMarkers.FILTERS)
 	end)
 end)
 
