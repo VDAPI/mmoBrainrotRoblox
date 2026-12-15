@@ -16919,7 +16919,9 @@ Zgłoszenia właściciela z gry na żywo.
 
 ## 2026-12-15 drzewka 2.0 Mag: mechaniki Arkanisty (gałąź zespol/drzewka/mag-arcanist)
 - `server/Skills/Tree/Arcanist.luau` (moduł TreeHooks): Odzysk, Przeciążenie (cap Ładunków `chargeMax`), Naznaczenie
-  (warianty żywiołu), Tajemna Osłona, Odłamek Arkanów, cała gałąź Pojedynkowicz (bez Czytania Ruchów) i Egzekutor.
+  (warianty żywiołu), Tajemna Osłona, Odłamek Arkanów, cała gałąź Pojedynkowicz i Egzekutor;
+  most Runa Przerwania (`RuneService.InRuneOf` Runisty, wczytywany leniwie), Czytanie Ruchów (sygnał przy starcie
+  czaru wyzwanego; ikona nad głową czeka na klienta).
 - `shared/Logic/TreeArcanist.luau` + `tests/treearcanist.spec.luau`; nowa umiejętność `counterspell` (Data/Skills/Mage,
   SkillMotions, SkillVfx, Sfx, SgMage, teksty, `skill_timing`); `MageTree` węzły Arkanisty z `passive.hooks`.
 - Wspólne: `SkillService` (`GiveCharges`, `Casting`, cap z haka), `ResourceService.SetManaRegenBlock`,

@@ -624,6 +624,21 @@ local SkillVfx: { [string]: Entry } = {
 		releaseFx = { "sgmFireballShot" },
 		sg = true,
 	}),
+	-- drzewka 2.0: Elemental Burst, a small Fireball-like blast in the weapon's element
+	elementalBurst = e({
+		color = "element",
+		sound = "",
+		projectile = "orb",
+		launch = "both",
+		impact = { "sgmElemCore", "sgmFireballBlast", "sgmElemAsh" },
+		landsAfter = true,
+		telegraph = "circle",
+		shake = 0.2,
+		size = 0.8,
+		castFx = { "sgmFireballCast" },
+		releaseFx = { "sgmFireballShot" },
+		sg = true,
+	}),
 	-- the link's lightning comes from the VfxController chain branch; these pieces play on every target
 	chainLightning = e({
 		color = "element",

@@ -974,4 +974,25 @@ return Build.class("Mage", "mana", "magic", {
 		),
 		glyph = "⊙",
 	},
+	-- drzewka 2.0 (Destroyer, Storm row 40): a small blast of the weapon's status with charges (server/Skills/Tree/Destroyer:
+	-- DestroyerRules.burstCharges, one back every `cooldown` s; Deluge raises them, Cyclone's Eye gives one back).
+	{
+		id = "elementalBurst",
+		path = "destroyer",
+		unlock = 40,
+		maxLevel = 10,
+		type = "circleTarget",
+		delivery = "ranged",
+		cost = 25,
+		cooldown = 4,
+		range = 32,
+		radius = 5,
+		adaptive = true,
+		values = { dmg = { 60, 110 } },
+		breakpoints = Build.bp2({ a = { add = { radius = 1.5 } }, b = { values = { dmg = 15 } } }, {
+			a = { split = { count = 2, pct = 40, radius = 5 } },
+			b = { mul = { cooldown = 0.75 } },
+		}),
+		glyph = "✳",
+	},
 })

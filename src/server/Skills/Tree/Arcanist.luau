@@ -4,17 +4,20 @@
 -- hook is not 0 (`ctx.hook` / TreeHooks.hook); the numbers are the nodes' values; pure rules: Logic/TreeArcanist.
 -- Trunk: Recoup (mana of the spells that built a full Discharge back), Overflow (chargeMax: SkillService's charge cap),
 --   Brand (Discharge marks the target; fire: your burn on it never ends, ice: attack slow, lightning: the bolt jumps),
---   Arcane Ward (Mana Shield shrugs off a control once per arcaneWard s), bridge Arcane Shard.
+--   Arcane Ward (Mana Shield shrugs off a control once per arcaneWard s), bridges Arcane Shard and Break Rune
+--   (Runist's RuneService.InRuneOf; inactive until that service is in the game).
 -- Duelist: Mirror Shield (PvP: a spell within `mirror` s of Mana Shield goes back to its caster), Shadow Step (Blink
 --   uses), Blink Trail (a slowing trail), Power Window (spells on a target you control give 2 charges), Counterspell
 --   (the skill: breaks a player's channel / aim / beam or a monster's cast and locks it), Mage Hunter, Escapist,
---   Counter Master, Duel Oath (keystone: Discharge challenges its target), Duel's End, No Escape.
+--   Counter Master, Duel Oath (keystone: Discharge challenges its target), Duel's End, No Escape, Read Moves
+--   (a cue when the challenged starts a cast; the early preview over its head needs the client).
 -- Executor: Mana Well's guard (one blow does not break Evocation), Stacking, Pierce (a full Discharge: vulnerability),
 --   Split, Fuel, Last Drop (keystone: the Torrent runs while there is mana; no mana regeneration in combat), Torrent
 --   Echo, Decay, Torrent's Gift.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage.Shared
 
@@ -32,6 +35,7 @@ local CONTROL: { [string]: boolean } = { stun = true, freeze = true, root = true
 local ESCAPE_TYPES: { [string]: boolean } = { blink = true, charge = true }
 local JUMP_RADIUS = 12 -- studs: Brand's lightning jump and Split look this far for the next enemy
 local GIFT_RADIUS = 30 -- studs: Torrent's Gift's ally
+local BREAK_RADIUS = 60 -- studs around the Mage where Break Rune looks for casting enemies (runes stay near)
 local TRAIL = { seconds = 3, width = 5, pulse = 0.5 } -- Blink Trail's strip behind the blink
 
 local Arcanist: any = { id = ID }
@@ -207,6 +211,67 @@ local function trail(ctx: any, from: Vector3, to: Vector3, slow: number)
 	end
 end
 
+-- Break Rune (bridge from the Runist): Runist's RuneService (InRuneOf), loaded lazily; nil while it is not in the game.
+local runeService: any = false
+local function runes(): any?
+	if runeService == false then
+		local folder = ServerScriptService:FindFirstChild("Server")
+		local svc = folder and folder:FindFirstChild("Services")
+		local module = svc and svc:FindFirstChild("RuneService")
+		local ok, loaded = pcall(function()
+			return if module and module:IsA("ModuleScript") then (require :: any)(module) else nil
+		end)
+		runeService = if ok and loaded and loaded.InRuneOf then loaded else nil
+	end
+	return runeService
+end
+
+-- Break Rune: an enemy casting in one of `player`'s runes is interrupted (once per breakRune s per enemy). Polled at
+-- 4 Hz, so a cast is caught within 0.25 s of its start; a boss's attacks are not casts (Monster.InterruptCast).
+local function breakRune(player: Player, gap: number)
+	local service = runes()
+	local me = services.Entity.GetPlayerEntity(player)
+	local at = me and services.Entity.Position(me)
+	if not service or not at then
+		return
+	end
+	local s = st(player)
+	local gate = s.breakGate or setmetatable({}, { __mode = "k" })
+	s.breakGate = gate
+	local t = now()
+	local function ready(key: any, position: Vector3?): boolean
+		return position ~= nil and t >= (gate[key] or 0) and service.InRuneOf(player, position)
+	end
+	for _, entity in services.Entity.QueryMonsters(at, BREAK_RADIUS) do
+		local monster = entity.monster
+		if
+			monster
+			and monster.state == "cast"
+			and monster.InterruptCast
+			and ready(entity, services.Entity.Position(entity))
+		then
+			local broke, ability = monster:InterruptCast(0)
+			if broke then
+				gate[entity] = t + gap
+				if ability then
+					services.Combat.MonsterTelegraphCancel(monster, ability, nil)
+				end
+			end
+		end
+	end
+	for _, other in Players:GetPlayers() do
+		if other ~= player and services.Casting(other) and services.Pvp.CanAttack(player, other) then
+			local entity = services.Entity.GetPlayerEntity(other)
+			local position = entity and services.Entity.Position(entity)
+			if position and (position - at).Magnitude <= BREAK_RADIUS and ready(other, position) then
+				if services.Interrupt(other) then
+					gate[other] = t + gap
+				end
+			end
+		end
+	end
+end
+
 -- Hooks ----------------------------------------------------------------------------------------------------------
 
 function Arcanist.init(bound: any)
@@ -247,7 +312,7 @@ function Arcanist.init(bound: any)
 	end
 end
 
--- The 4 Hz watch: the challenge (fled, dead: Duel's End), Brand's endless burn, Escapist.
+-- The 4 Hz watch: the challenge (fled, dead: Duel's End), Brand's endless burn, Break Rune, Escapist.
 function Arcanist.watch(player: Player)
 	if player.Parent == nil then
 		watched[player] = nil
@@ -286,6 +351,18 @@ function Arcanist.watch(player: Player)
 		elseif t >= oath.untilAt then
 			s.oath = nil
 		else
+			-- Read Moves: a cue the moment the challenged starts a cast (a player's channel / aim / beam, a monster's
+			-- ability; a boss's attacks run on the Boss script and are not seen here)
+			if hook(player, "readMoves") > 0 then
+				local cast: any = if entity.kind == "player" and entity.player
+					then services.Casting(entity.player)
+					elseif entity.monster and entity.monster.state == "cast" then entity.monster.castAbility
+					else nil
+				if cast ~= nil and cast ~= oath.seen then
+					services.Toast(player, "path.arcanist.readMoves.cast", nil, "warning")
+				end
+				oath.seen = cast
+			end
 			local me = services.Entity.GetPlayerEntity(player)
 			local at = me and services.Entity.Position(me)
 			local distance = if at then services.Entity.BodyDistance(entity, at) else nil
@@ -314,6 +391,11 @@ function Arcanist.watch(player: Player)
 		if (s.brandTick or 0) <= t then
 			s.brandTick = t + 1
 		end
+	end
+	-- Break Rune
+	local gap = hook(player, "breakRune")
+	if gap > 0 then
+		breakRune(player, gap)
 	end
 	-- Escapist: low health recovers Blink (once per escapistCd s)
 	local threshold = hook(player, "escapistHp")

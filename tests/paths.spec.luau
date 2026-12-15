@@ -9,7 +9,6 @@ local Fixture = require("./fixtures/paths")
 local PartyBuffRules = require("./PartyBuffRules")
 local PathData = require("../src/shared/Data/Paths")
 local GamePaths = require("../src/shared/Logic/Paths")
-local MageTree = require("../src/shared/Data/Paths/MageTree")
 local ItemScore = require("../src/shared/Logic/ItemScore")
 local RankFill = require("./RankFill")
 local SkillPools = require("../src/shared/Logic/SkillPools")
@@ -20,23 +19,6 @@ local StatPlan = require("../src/shared/Logic/StatPlan")
 local T = require("./Test")
 local TableUtil = require("../src/shared/Util/TableUtil")
 local en = require("../src/shared/Data/Localization/en")
-
--- drzewka 2.0: the new skills of a tree-2.0 class (skill nodes of Data/Paths/MageTree) exist in Data/Skills before the
--- class switches its Data/Paths file; until then the old-model check skips them (they have no node there).
-local TREE_ONLY: { [string]: boolean } = {}
-for _, direction in (MageTree :: any).directions do
-	local rows = table.clone(direction.trunk)
-	for _, branch in direction.branches do
-		table.move(branch.rows, 1, #branch.rows, #rows + 1, rows)
-	end
-	for _, row in rows do
-		for _, node in row.nodes do
-			if node.kind == "skill" and node.skill then
-				TREE_ONLY[node.skill] = true
-			end
-		end
-	end
-end
 local pl = require("../src/shared/Data/Localization/pl")
 
 local P = GamePaths.withSource(Fixture.source)
@@ -238,6 +220,28 @@ local function hasRef(value: any, fields: { [string]: any }, bad: { string })
 end
 
 -- Structure check (K2) for every path of `classId` on `api`.
+-- drzewka 2.0: new path skills of the Mage tree 2.0 (Data/Paths/MageTree skill nodes) wait for the switch of
+-- Data/Paths/Mage; until then the live paths have no node for them.
+local TREE2_PENDING: { [string]: boolean } = {}
+do
+	local tree: any = require("../src/shared/Data/Paths/MageTree")
+	local function scan(rows: any)
+		for _, row in rows or {} do
+			for _, n in row.nodes or {} do
+				if n.kind == "skill" and n.skill then
+					TREE2_PENDING[n.skill] = true
+				end
+			end
+		end
+	end
+	for _, direction in tree.directions or {} do
+		scan(direction.trunk)
+		for _, branch in direction.branches or {} do
+			scan(branch.rows)
+		end
+	end
+end
+
 local function problems(api: any, classId: string): { string }
 	local out: { string } = {}
 	local function bad(what: string)
@@ -398,7 +402,7 @@ local function problems(api: any, classId: string): { string }
 			end
 		end
 		for _, skill in api.source.classSkills(classId) do
-			local pending = TREE_ONLY[skill.id] and skillNodes[skill.id] == nil -- drzewka 2.0 (TREE_ONLY)
+			local pending = TREE2_PENDING[skill.id] and (skillNodes[skill.id] or 0) == 0
 			if skill.path == pid and skillNodes[skill.id] ~= 1 and not pending then
 				bad(`{pid}: skill {skill.id} needs exactly one skill node`)
 			end

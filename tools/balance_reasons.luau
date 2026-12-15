@@ -178,6 +178,7 @@ return {
 		-- drzewka 2.0: the Mage tree A v2 loaded by nothing yet; it moves to BALANCE_MODULES (with a snapshot) when
 		-- Data/Paths/Mage returns it (zespol/drzewka/mag/WDROZENIE.md)
 		["Data/Paths/MageTree"] = "szkic",
+		["Data/Paths/DestroyerRules"] = "szkic", -- drzewka 2.0: the Destroyer's mechanic numbers, with MageTree
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
@@ -9070,6 +9071,12 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
+			},
+		},
+		["Skills/Mage:[elementalBurst]*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Mag: new Destroyer skill Elemental Burst (Storm row 40, 3 charges), PROJEKT A v2",
 			},
 		},
 	} :: { [string]: { Reason } },

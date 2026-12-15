@@ -407,6 +407,7 @@ local OWN: { [string]: Own } = {
 	-- Mage (S115): the element is heard in the hit (hit.<material>); spells by their shape
 	firebolt = { hint = "magic bolt fsst short", roll = 90, ids = { SWEEP }, pitch = { 1.02, 1.1 } },
 	fireball = { hint = "fireball explosion impact", roll = 120, ids = { BASS }, pitch = HEAVY },
+	elementalBurst = { hint = "small magic burst pop", roll = 100, ids = { BASS }, pitch = { 1.05, 1.12 } }, -- drzewka 2.0
 	iceShard = { hint = "glass whoosh ice crack", roll = 90, ids = { SNAP }, pitch = { 1.13, 1.15 } },
 	chainLightning = { hint = "electric zap chain crackle", roll = 100, ids = { PING, SNAP }, pitch = { 0.85, 0.9 } },
 	blink = { hint = "teleport fump magic", roll = 80, ids = { WHOOSH_04 }, pitch = { 1.1, 1.15 } },

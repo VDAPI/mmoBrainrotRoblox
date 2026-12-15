@@ -2442,8 +2442,9 @@ T.describe("S81 Mage base, B options and nodes", function()
 			arcaneDischarge = "arcanist:26",
 			arcaneTorrent = "arcanist:60",
 			counterspell = "arcanist:40", -- drzewka 2.0: the Duelist's skill (MageTree; no node in the old paths)
+			elementalBurst = "destroyer:40", -- drzewka 2.0 (Storm row 40, waits for the tree switch)
 		})
-		T.expect(actives).toBe(35) -- drzewka 2.0: + Counterspell
+		T.expect(actives).toBe(36) -- drzewka 2.0: + Elemental Burst, Counterspell
 		-- changed data (ROZWOJ 12.4, 12.5, 15.5.4)
 		local function v(id: string, field: string, rank: number): number
 			return Skills.valueAt(SkillData.get(id) :: any, field, rank)
