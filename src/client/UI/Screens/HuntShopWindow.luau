@@ -6,6 +6,8 @@
 -- essence come bound, potions, stones and blessings free (owner 2026-10-31, Data/Binding).
 -- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/VendorShop
 -- like every NPC that sells items (the groups one under another, no tabs; a card's bar under them).
+-- Hunter A P5: the Trophy entries (cosmetics and untradeable dyes) are priced in Trophies (character.hunt,
+-- Logic/Trophies); the wallet shows both currencies and the line the Trophies gained this week out of the cap.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,6 +18,7 @@ local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Data = require(ReplicatedStorage.Shared.Data.HuntShop)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HuntShop = require(ReplicatedStorage.Shared.Logic.HuntShop)
+local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
@@ -28,6 +31,7 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local Trophies = require(ReplicatedStorage.Shared.Logic.Trophies)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 
@@ -88,8 +92,19 @@ local function entryIcon(
 	end
 end
 
+-- The rules' wallet: the marks and weekly counter of the contracts and the Trophies (Logic/HuntShop.Wallet).
+local function walletOf(contract: any, hunt: any): HuntShop.Wallet
+	local state = Contracts.stateOf({ contract = contract })
+	return { marks = state.marks, shopWeek = state.shopWeek, trophies = Trophies.normalize(hunt).trophies }
+end
+
+local function priceOf(entry: Data.Entry, amount: number): VendorShop.Price
+	return { currency = if HuntShop.currencyOf(entry) == "trophy" then "trophy" else "huntmarks", amount = amount }
+end
+
 local function HuntShopWindow(scope: Scope, props: Props): Fusion.Child
 	local contract = State.Value({ "character", "quests", "contract" })
+	local hunt = State.Value({ "character", "hunt" })
 	local level = State.Value({ "character", "level" })
 	local class = State.Value({ "character", "class" })
 	local owned = State.Value({ "account", "cosmetics", "owned" })
@@ -145,7 +160,7 @@ local function HuntShopWindow(scope: Scope, props: Props): Fusion.Child
 	end)
 
 	local entries = scope:Computed(function(use): { VendorShop.Entry }
-		local state = Contracts.stateOf({ contract = use(contract) })
+		local state = walletOf(use(contract), use(hunt))
 		local lvl = use(level) or 1
 		local classId = use(class) or "Warrior"
 		local ownedMap = use(owned)
@@ -184,7 +199,7 @@ local function HuntShopWindow(scope: Scope, props: Props): Fusion.Child
 				NameColor = if entry.kind == "chest"
 					then ItemText.rarityName(HuntShop.chestRarity(entry) or Rarities.UNIQUE, "paper")
 					else nil,
-				Price = { currency = "huntmarks", amount = price },
+				Price = priceOf(entry, price),
 				Icon = entryIcon(entry, lvl, classId),
 				Tip = if grant then nil else name,
 				TipDetails = if entry.kind == "chest" then Text.get(use, `item.{entry.key}.desc`) else nil,
@@ -211,12 +226,22 @@ local function HuntShopWindow(scope: Scope, props: Props): Fusion.Child
 		Groups = groups,
 		Entries = entries,
 		Wallet = scope:Computed(function(use): { VendorShop.Price }
-			return { { currency = "huntmarks", amount = Contracts.stateOf({ contract = use(contract) }).marks } }
+			local wallet = walletOf(use(contract), use(hunt))
+			return {
+				{ currency = "huntmarks", amount = wallet.marks },
+				{ currency = "trophy", amount = wallet.trophies or 0 },
+			}
 		end),
 		Line = scope:Computed(function(use): string?
-			return if use(props.NpcId) == Contracts.HUNTMASTER then nil else Text.get(use, "huntshop.atHuntmaster")
+			if use(props.NpcId) ~= Contracts.HUNTMASTER then
+				return Text.get(use, "huntshop.atHuntmaster")
+			end
+			local got = Trophies.weekGot(use(hunt), Clock.now())
+			return Text.get(use, "huntshop.trophies", { n = got, cap = HunterRules.Trophies.weeklyCap })
 		end),
-		LineColor = Theme.Paper.Warning,
+		LineColor = scope:Computed(function(use): Color3?
+			return if use(props.NpcId) == Contracts.HUNTMASTER then nil else Theme.Paper.Warning
+		end),
 	})
 end
 

@@ -7054,6 +7054,17 @@
 - `CombatService.RegisterShotModifier` / `RegisterIncomingModifier` / `ShotPierce` / sygnał `Dodged`: bez rejestracji
   zachowanie bez zmian. Trofea (`character.hunt`) wiązane, 40/tydz., nigdy w sklepie za Robux (paywall.spec).
 
+### start-R02: pierwsza godzina gracza (właściciel przyjął audyt „audyt-start”, 2026-12-15)
+- Pierwsza walka w 2. minucie: quest `arrival` = przegoń 3 prywatne gobliny-złodziei na targu (`Logic/TutorialRaid`,
+  atrybut `RaidOwner`); łańcuch arrival → portal → pierwsze polowanie → Lekarka → Kowal → gearUp (+1 na nową broń).
+- Scena przybycia przy pierwszym wejściu (pomijalna, `Data/Cutscenes.INTRO`); `IntroService` jako jedyny ustawia
+  atrybut `VaelIntroDone`, na który czeka krok 1 samouczka (bezpiecznik 30 s). Zwiastun mrozu po 5 zabiciach na Łąkach.
+- Złota strzałka do poz. 20; gdy fabuła czeka: wątki poboczne przed kontraktami. Prezenty: 3 kamienie milowe
+  (poz. 3 moment umiejętności, poz. 7 `trail_scout`, poz. 10 pożyczony koń na 30 min).
+- Jedna karta awansu zamiast toastów; karty „Nowe!” czekają do końca walki; HUD odsłaniany wg `Config.Onboarding.hud`,
+  od `hudPeek` 18 szare z kłódką. Okno pierwszego cennego łupu i nagrody dnia (raz) otwierają się same.
+- Ekrany wczytywania, podróży, jaskini, bossa i odrodzenia = jeden moduł `ReplicatedFirst.Gate` (restart `rojo serve`).
+- Kreator: „Utwórz i graj” wchodzi od razu; imię losuje serwer (`NameGen`); czwarta klasa po polsku „Kapłan”.
 ### Grimrok i Morvane po audycie lochów (lochy-R01, właściciel 2026-12-15: „zgadzam się na wszystko”)
 
 - Grimrok to szkoła bossów (`Bosses.school`, `farFrom`): faza 1 tylko Zamach i Skok, faza 2 dochodzą Rozłupanie Ziemi,
@@ -7120,3 +7131,20 @@
 - Depozyt: złoto konta (account.deposit.gold, wpłata/wypłata bez opłaty przy Depozytariuszu), rozbudowa za złoto
   4 × +10 (60→100) za 5k/20k/60k/150k obok Skarbca (+60), „Dołóż do stosów”, nadmiar widoczny i tylko do wyjęcia.
 - Ikony: ikona zastępcza to w braki.luau brak; podbite atlasy idą najpierw do wgrania, do repo dopiero z nowymi id.
+### Pety A: poziomy i walka (właściciel 2026-12-15, `docs/zespol/pety/R02/LICZBY.md`)
+- Poziom 1 = dawna para z `Data/PetBonuses`; wzrost wg `Data/PetLevels.GROWTH` (liniowo do poz. 30, zaokrąglenie 0,1).
+  Stan na koncie `account.pets.levels[id] = { lv, xp }` i `account.pets.daily` (reconcile, bez migracji: stary pet = poz. 1).
+- Walka uproszczona: pet nie jest encją, nie ma prawdziwego HP (liczba tylko w (i)), nie obrywa od ataków obszarowych
+  i nie wycofuje się. Obrażenia `Monster:TakeDamage` ze źródłem = właściciel (zabójstwo, EXP, łup, zagrożenie gracza).
+  Bije tylko potwora z wpisem zagrożenia gracza w promieniu 30 st.; nigdy graczy. Ranked arena (`Arena/Match`):
+  `PetService.SetSuspended` wyłącza bonusy i walkę.
+- Umiejętności: Skok łowcy / Błysk chciwości = jedno trafienie 3%; Przebieg = 1,5% w cel i 1 potwora w 10 st.; Jadowity
+  język = 3 trafienia po 1% w 6 s. Podcięcie (−30% szybkości 4 s, nie bossy), Osłona (tarcza 8% HP, tylko zielona
+  strefa), Aport (poza walką podnosi własne worki z 25 st.), Zew drogi (+15 ruchu 6 s po walce, zielona strefa).
+- Atuty poz. 15 / 30 z R01 nie wdrożone (później).
+- Darmowe drogi: Lisek = osiągnięcie „Skarbnik” (50 Elit II), Żaba = „Bagienny Zapaśnik” (20 wygranych pojedynków)
+  zamiast questu bagiennego (za duży na tę rundę). `AchievementService` daje peta przez `PetLevels.FREE`.
+- Zadanie dnia peta: na zmianę 40 zabić albo 3 Elity, +150 PD w limicie walki. Suchar u Treserki 15 zł × poziom,
+  2 na dobę na konto (`account.pets.daily.bought`, `Shops.Entry.perDay`).
+- HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
+  „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.

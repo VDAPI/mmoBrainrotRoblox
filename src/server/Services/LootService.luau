@@ -357,6 +357,18 @@ function LootService.MailChests(runKey: string)
 	end
 end
 
+-- Owner 2026-12-15 (the pet's Fetch, PetService): ids of `owner`'s bags within `radius` studs of `position` (never a
+-- boss's closed chest).
+function LootService.BagsNear(owner: Player, position: Vector3, radius: number): { string }
+	local out: { string } = {}
+	for id, bag in bags do
+		if bag.owner == owner and not bag.chest and (bag.position - position).Magnitude <= radius then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
 -- Whether `player` has a first valuable drop bag (S155b) lying on the ground.
 function LootService.HasFirstBag(player: Player): boolean
 	for _, bag in bags do

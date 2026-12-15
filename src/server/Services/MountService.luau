@@ -11,6 +11,10 @@
 --     characters. Riding never survives entering the world.
 -- Other services call Interrupt / Dismount / IsRiding; quests give mounts through Grant; admins use Ride / SetLevel /
 -- Take (/mount).
+-- start-R02 (audit "pierwsza godzina" P5): Lend gives the borrowed horse of the level 10 gift (TutorialService):
+-- character.mounts.loan = { id, left }, ridden below the mount level through Logic/Mounts.loanView; `left` counts down
+-- by LOAN_TICK while the character is in the world, and at 0 the loan goes back (a dismount if it is ridden) with a
+-- toast that says how many levels to a mount of one's own.
 -- S97: upgrades at the stablemaster (MountUpgrade: Logic/Mounts.canUpgrade, gold and parts taken in one step), the
 -- active mount (MountSetActive), the boss roll of every winner (RollBossDrop, DungeonService), the account's mount
 -- skin on the ridden model (RefreshLook after CosmeticService equips one) and the premium mounts (a product handler
@@ -76,6 +80,7 @@ local counter = 0
 local busyRequest: { [Player]: boolean } = {} -- S97: one upgrade / choice at a time
 
 local CHECK_EVERY = 0.1
+local LOAN_TICK = 10 -- start-R02: seconds between two count-downs of the borrowed horses
 -- State branches of channels that keep the character busy (no mounting meanwhile).
 local BUSY_BRANCHES: { { string } } = {
 	{ "travel" },
@@ -129,9 +134,10 @@ local function check(player: Player): Mounts.Reason?
 		return "none"
 	end
 	local mapId, zoneKey = placeOf(player, character)
+	local mounts, level = Mounts.loanView(character.mounts, character.level)
 	return Mounts.canMount({
-		level = character.level,
-		mounts = character.mounts,
+		level = level,
+		mounts = mounts,
 		dead = ResourceService.IsDead(player),
 		inCombat = ResourceService.InCombat(player),
 		mapId = mapId,
@@ -207,7 +213,7 @@ function MountService.Ride(player: Player, force: boolean?): (boolean, string?)
 		return true, nil
 	end
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
-	local id = Mounts.activeOf(if character then character.mounts else nil)
+	local id = Mounts.activeOf(if character then (Mounts.loanView(character.mounts, character.level)) else nil)
 	if not character or not id then
 		return false, "mount.error.none"
 	end
@@ -296,7 +302,7 @@ function MountService.Request(player: Player, on: boolean): (boolean, string?)
 	if not root then
 		return false, "error.wrongPhase"
 	end
-	local _, lvl = Mounts.activeOf(character.mounts)
+	local _, lvl = Mounts.activeOf((Mounts.loanView(character.mounts, character.level)))
 	local duration = Mounts.mountTime(lvl)
 	counter += 1
 	local token = counter
@@ -349,6 +355,7 @@ function MountService.Grant(player: Player, id: string, source: string): boolean
 		owned = table.clone(state.owned or {}),
 		active = state.active,
 		riding = state.riding == true,
+		loan = state.loan,
 	}
 	if not Mounts.grant(copy, id) then
 		return false
@@ -389,13 +396,58 @@ function MountService.Take(player: Player, id: string): boolean
 	MountService.Interrupt(player)
 	local owned = table.clone(state.owned)
 	owned[id] = nil
-	local copy: Mounts.MountState = { owned = owned, active = nil, riding = riding[player] ~= nil }
+	local copy: Mounts.MountState = { owned = owned, active = nil, riding = riding[player] ~= nil, loan = state.loan }
 	if state.active ~= id then
 		copy.active = state.active
 	end
 	copy.active = Mounts.activeOf(copy)
 	PlayerStateService.Set(player, { "character", "mounts" }, copy)
 	return true
+end
+
+-- start-R02: lends mount `id` to the active character for `seconds` of play (the level 10 gift). False without a
+-- character, for an unknown mount or while a loan still runs.
+function MountService.Lend(player: Player, id: string, seconds: number): boolean
+	local state = stateOf(player)
+	local def = MountData.get(id)
+	if not state or not def or seconds <= 0 or Mounts.hasLoan(state) then
+		return false
+	end
+	PlayerStateService.Set(player, { "character", "mounts", "loan" }, { id = id, left = math.floor(seconds) })
+	log:info("%s borrows mount %s for %d s", player.Name, id, seconds)
+	return true
+end
+
+-- Counts the running loans down by `dt` seconds; a loan at 0 goes back (dismount when ridden on it) with a toast.
+local function tickLoans(dt: number)
+	for _, player in Players:GetPlayers() do
+		local character: Types.CharacterData? = if PlayerStateService.HasState(player)
+			then PlayerStateService.GetCharacter(player)
+			else nil
+		local state = if character then character.mounts else nil
+		local loan = if state then state.loan else nil
+		if character and state and type(loan) == "table" then
+			local left = (tonumber(loan.left) or 0) - dt
+			if left > 0 then
+				PlayerStateService.Set(player, { "character", "mounts", "loan", "left" }, math.floor(left))
+			else
+				local ride = riding[player]
+				if ride and ride.id == loan.id and not state.owned[loan.id] then
+					MountService.Interrupt(player)
+					MountService.Dismount(player, "loan")
+				end
+				PlayerStateService.Set(player, { "character", "mounts", "loan" }, nil)
+				local levels = math.max(0, Config.Mount.minLevel - character.level)
+				Net.Fire(
+					player,
+					"Toast",
+					if levels > 0 then "mount.loan.ended" else "mount.loan.endedNow",
+					{ n = levels },
+					"info"
+				)
+			end
+		end
+	end
 end
 
 -- S97 ---------------------------------------------------------------------------------------------------------------
@@ -564,6 +616,18 @@ function MountService.Start()
 			return MountService.Grant(player, entry.mount, "premium")
 		end)
 	end
+
+	task.spawn(function()
+		while true do
+			task.wait(LOAN_TICK)
+			local ok, err = pcall(function()
+				tickLoans(LOAN_TICK)
+			end)
+			if not ok then
+				log:warn("mount loans: %s", tostring(err))
+			end
+		end
+	end)
 
 	ResourceService.Damaged:Connect(function(player: Player, amount: number)
 		if amount > 0 then

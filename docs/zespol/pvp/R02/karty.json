@@ -1,0 +1,40 @@
+{
+ "id": "pvp-R02",
+ "tytul": "Nowa arena i Plac Czempionów",
+ "obszar": "pvp",
+ "data": "2026-12-15",
+ "opis": "Wdrożenie audytu wyglądu areny (zaakceptowany 13:38). Kod gotowy na gałęziach, na main trafi po Twojej ocenie. Rendery to szybkie podglądy z Blendera: bryła i światło się zgadzają, posągi na placu to zastępniki (prawdziwe figury buduje serwer w grze).",
+ "karty": [
+  {
+   "id": "pvp.arena_bryla",
+   "dzial": "Świat",
+   "tytul": "Ristalle: ośmiobok z Latarnią Areny",
+   "autor": "Dyrektor świata",
+   "etap": "Wdrożenie",
+   "wersja": "v1",
+   "opis": "Ośmiobok z 5 rzędami ław, dwa piętra arkad do 34 st. (było 8–15, niżej niż domy). 4 wieże bram ok. 46 st., na północnej Latarnia Areny z ogniem na 68 st., widoczna z miasta. Na piasku osłony: 2 kolumny, 2 złamane, podest i 2 murki (blokują ruch, nie zaklęcia). 8 koszy ognia, paleta C. Szmer tłumu, róg na start, wiwat po walce (dźwięki zastępcze do wgrania). Serwer areny: zmierzch, pierścień ośnieżonych szczytów. 725 części na arenę (budżet 1400).",
+   "gdzie": "Gałąź arena-bryla (44fe410). Miasto, południe: arena Ristalle; serwer areny i turnieju.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pvp/arena/arena_z_gory.png",
+    "/mnt/project-files/zespol/pvp/arena/arena_piasek.png",
+    "/mnt/project-files/zespol/pvp/arena/arena_z_ulicy.png"
+   ]
+  },
+  {
+   "id": "pvp.plac_czempionow",
+   "dzial": "Świat",
+   "tytul": "Plac Czempionów: aleja prawdziwych mistrzów",
+   "autor": "Dyrektor świata",
+   "etap": "Wdrożenie",
+   "wersja": "v1",
+   "opis": "Brukowana aleja od północnej bramy areny z 8 marmurowymi posągami: mistrzowie sezonu 1 na 1 (zachód) i turnieju (wschód) w swoim stroju, farbie, wyglądzie i z bronią, skala ×2, latarenka na cokole. Wygląd zapisuje się sam po meczu rankingowym i finale turnieju. Na końcu Ogień Czempionów i eksedra z 4 filarami, obie tablice sław we wnękach. Nowa uliczka Ścieżka Czempionów z drogowskazami i 4 latarniami.",
+   "gdzie": "Gałąź plac-czempionow (eb8eb5a). Miasto: za północną bramą areny.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pvp/plac/plac_aleja.png",
+    "/mnt/project-files/zespol/pvp/plac/plac_ptak.png",
+    "/mnt/project-files/zespol/pvp/plac/plac_eksedra.png",
+    "/mnt/project-files/zespol/pvp/plac/plac_gora.png"
+   ]
+  }
+ ]
+}

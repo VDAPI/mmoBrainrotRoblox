@@ -19,6 +19,11 @@
 -- Final UI review 2026-11-10: while the death screen shows (`paused`, UI/HudCover.Dead) what waits keeps its time: its
 -- wait and its combat hold count again once the screen closes, so a long death (5 s + 0.3 s a level, and up to 60 s of
 -- choosing) never drops the killer's name of a PvP death unseen; deadlines (alerts, prompts) still run.
+-- start-R02 (audit "start_godzina" P4, "start_wow" P3, "start_systemy" P1/P2; owner 2026-12-15: one level-up card
+-- instead of 4-6 toasts): the level-up card (`levelUp`) stands in the banner's place at the top for SECONDS.levelUp,
+-- never waits for the end of a fight (a level up is the moment) and waits up to WAIT_LEVELUP for a zone banner; the
+-- "Nowe!" card of an unlock (`unlock`) is a card that waits for the fight's end (HOLD.unlock) and up to ten minutes for
+-- its place, so a fight never takes it away unseen.
 
 local NoticeQueue = {}
 
@@ -31,8 +36,10 @@ export type Class =
 	| "invite"
 	| "bossReward"
 	| "legendary"
+	| "unlock"
 	| "fightResult"
 	| "betterItem"
+	| "levelUp"
 	| "banner"
 	| "toast"
 	| "bark"
@@ -108,8 +115,10 @@ NoticeQueue.ORDER = table.freeze({
 	"invite",
 	"bossReward",
 	"legendary",
+	"unlock",
 	"fightResult",
 	"betterItem",
+	"levelUp",
 	"banner",
 	"toast",
 	"bark",
@@ -128,8 +137,10 @@ local KIND: { [string]: Kind } = {
 	invite = "prompt" :: Kind,
 	bossReward = "card" :: Kind,
 	legendary = "card" :: Kind,
+	unlock = "card" :: Kind,
 	fightResult = "card" :: Kind,
 	betterItem = "card" :: Kind,
+	levelUp = "banner" :: Kind,
 	banner = "banner" :: Kind,
 	toast = "toast" :: Kind,
 	bark = "bark" :: Kind,
@@ -163,17 +174,23 @@ NoticeQueue.SECONDS = table.freeze({
 	alert = 3,
 	bark = 4,
 	card = 8,
+	levelUp = 3.5, -- start-R02: the level-up card (2.5-4 s, owner 2026-12-15)
+	unlock = 15, -- start-R02: the "Nowe!" card
 })
 
 NoticeQueue.MERGE = 10
 NoticeQueue.ERROR_GAP = 10
 
 -- Combat waits (seconds since the push), then the entry drops.
-NoticeQueue.HOLD = table.freeze({ toast = 10, crossServer = 30, bark = 30, betterItem = 30 })
+-- start-R02: the "Nowe!" card waits out a whole fight (up to ten minutes) instead of dropping.
+NoticeQueue.HOLD = table.freeze({ toast = 10, crossServer = 30, bark = 30, betterItem = 30, unlock = 600 })
 
 -- The longest wait for a place (seconds since the push) before an entry drops: a backlog never outlives its news.
 -- Alerts and prompts have none (a prompt has its deadline, an alert takes its place at once).
 NoticeQueue.WAIT = table.freeze({ toast = 20, banner = 60, bark = 10, card = 30 } :: { [string]: number })
+-- start-R02: the longest waits of the level-up card (behind a zone banner) and the "Nowe!" card.
+NoticeQueue.WAIT_LEVELUP = 120
+NoticeQueue.WAIT_UNLOCK = 600
 
 -- Final UI review 2026-11-10 (known item 4): the legendary card (a legendary or mythic drop, the first valuable drop)
 -- is the only way to the reveal (owner question UI 10: it opens from 'Szczegóły' only), and it lived 8 s and dropped
@@ -250,6 +267,10 @@ local function secondsOf(spec: Spec, kind: Kind): number?
 	local s = NoticeQueue.SECONDS
 	if kind == "toast" then
 		return if spec.tone == "error" then s.error else s.toast
+	elseif spec.class == "levelUp" then
+		return s.levelUp
+	elseif spec.class == "unlock" then
+		return s.unlock
 	elseif kind == "banner" then
 		local tone = spec.tone or "legendary"
 		local own = (s :: any)[tone]
@@ -275,6 +296,8 @@ local function holdOf(spec: Spec, kind: Kind): number?
 		return h.bark
 	elseif spec.class == "betterItem" then
 		return h.betterItem
+	elseif spec.class == "unlock" then
+		return h.unlock
 	end
 	return nil
 end
@@ -360,6 +383,8 @@ function NoticeQueue.push(q: Queue, now: number, spec: Spec): Entry?
 		hold = if spec.hold == false then nil elseif type(spec.hold) == "number" then spec.hold else holdOf(spec, kind),
 		wait = spec.wait
 			or (if spec.class == "legendary" then NoticeQueue.LEGENDARY.wait else nil)
+			or (if spec.class == "levelUp" then NoticeQueue.WAIT_LEVELUP else nil)
+			or (if spec.class == "unlock" then NoticeQueue.WAIT_UNLOCK else nil)
 			or NoticeQueue.WAIT[kind]
 			or math.huge,
 		crossServer = spec.crossServer == true,

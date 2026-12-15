@@ -60,6 +60,10 @@ local Definitions: { [string]: Definition } = {
 	DeleteCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = { "integer", "string" } },
 	PlayCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = { "integer" } },
 	SwitchCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
+	-- start-R02 kreator: a rolled free name for the creator (P4); the creator's "Mój awatar" preview: the server builds
+	-- the player's own Roblox avatar figure (P6, Players:CreateHumanoidModelFromDescription is server-only)
+	SuggestName = { kind = "function", dir = "c2s", rate = 1, burst = 3, args = {} },
+	AvatarPreview = { kind = "function", dir = "c2s", rate = 0.2, burst = 2, args = {} },
 	-- Safe placement (Placement): the server holds the character anchored at a spawn / teleport target until the
 	-- client has the ground under it streamed in. (token, target position) / (token)
 	GroundCheck = { kind = "event", dir = "s2c" },
@@ -200,7 +204,7 @@ local Definitions: { [string]: Definition } = {
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	UsePortal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string?" } }, -- (portal id, area id?) S22
 	UseCaveShortcut = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- audit 2026-12-15: the rope back in a cave
-	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId) shows the loading screen, (nil) hides it
+	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId, reason?) shows the loading screen, (nil) hides it
 	-- Own map marks (S25): (map, x, z, icon id) map-relative studs / (index); answer (ok, errorKey?)
 	MapMarkAdd = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number", "number", "string" } },
 	MapMarkRemove = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
@@ -287,6 +291,10 @@ local Definitions: { [string]: Definition } = {
 	QuestSay = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
 	-- S102: (sceneId) the client finished or skipped a queued story cutscene
 	CutsceneDone = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
+	-- start-R02: ("arrival" | "frostOmen") the client played or skipped an intro moment (IntroService); (kind, arg?) the
+	-- server's first kill ("firstKill", position), first skill ("firstSkill", skillId) and the omen's turn ("frostOmen")
+	IntroSeen = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	IntroMoment = { kind = "event", dir = "s2c" },
 	-- Hunting contracts (S99): (npcId) the contract board or the scout of the contract's region. S134k: also the
 	-- Huntmaster; ContractAccept takes every contract that NPC gives (-> ok, err, count), ContractTurnIn hands in every
 	-- finished one it takes (-> ok, err, sums); (npcId, level) one contract; (level) drops an active one
@@ -469,6 +477,8 @@ local Definitions: { [string]: Definition } = {
 	PremiumBuyCosmetic = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number?" } },
 	PremiumRename = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } }, -- (new character name)
 	CosmeticEquip = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?", "string?" } }, -- (kind, id | nil, mount id: taking a mount look off)
+	-- (treat item id) owner 2026-12-15: feed the active pet one treat from the backpack (PetService, Logic/PetProgress.feed)
+	PetFeed = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
 	-- (face, skin, hair), S132: free once, then gold at the barber (CosmeticService, Logic/CharacterLook.canChange)
 	-- W10: (face, skin, hair, hairColor?, brows?, beard?, build?, paint?, paintColor?): a missing field keeps its value;
 	-- owner 2026-12-07: (..., body?) the body editor's code, (..., detail?) the head detail; owner 2026-12-08: (...,
@@ -497,6 +507,8 @@ local Definitions: { [string]: Definition } = {
 	-- sees the rest itself) and skipping the rest (the S14 GuideDone is gone)
 	TutorialEvent = { kind = "event", dir = "c2s", rate = 2, args = { "string" } }, -- client steps only (Tutorial.clientAllowed)
 	TutorialSkip = { kind = "event", dir = "c2s", rate = 0.5, args = {} },
+	-- start-R02: a level gift's moment (Data/Tutorial.GIFTS `moment`, "skills": LevelGiftController lights the skills button)
+	LevelGift = { kind = "event", dir = "s2c" }, -- (moment)
 	BuySubscription = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (subscription key) prompt or simulated, S121
 	VipRecall = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- free return to the city (VIP), S121
 	PremiumFunnel = { kind = "event", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (funnel, step) S131: shop/VIP window funnel steps from the client

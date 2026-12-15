@@ -9,7 +9,7 @@
 --     sun rays, depth of field, contrast, clouds and the sky, scaled by the graphics level (Config.Graphics),
 --   * mood (S26): AmbienceController hands over the current area's light modulation (Data/Ambience), applied on
 --     top of the map's light and the day and night blend, re-applied ~10 times a second while it changes,
---   * loading screen on MapTransition (map name, levels, zone, a random tip), faded in and out,
+--   * loading screen on MapTransition (start-R02: the Gate look; map name, levels, zone, a tip on longer trips),
 --   * GroundCheck: the server holds the character anchored after a spawn or teleport until this client has the
 --     ground under the target streamed in (server Placement), answered with GroundReady,
 --   * portals (tag "Portal"): nameplate with the target map and levels, "Travel [E]" prompt; entering a red
@@ -19,6 +19,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -31,7 +32,9 @@ local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Gate = require(ReplicatedFirst.Gate)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
+local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -52,7 +55,6 @@ local WorldController = {
 	Deps = { "WindowManager", "SettingsController", "NavController", "MonsterViewController", "PartyController" },
 }
 
-local TIP_COUNT = 10
 local FADE = 0.35
 
 local scope = Fusion.scoped(Fusion)
@@ -395,87 +397,190 @@ end
 
 -- Loading screen ---------------------------------------------------------------------------------
 
-local loadingGui: ScreenGui
-local loadingFrame: CanvasGroup
-local loadingTitle: TextLabel
-local loadingSub: TextLabel
-local loadingTip: TextLabel
+-- start-R02 wczytywanie (audit P1-P8): the travel screen is the "Gate" of the join screen (ReplicatedFirst/Gate): the
+-- map's name like a road sign, its levels and zone, the front face of its painted sky under the navy shade, a bar and,
+-- on a longer trip only, a one-line tip (P6). While the join screen covers the entry it shows nothing of its own: the
+-- join screen takes the map's name and stays until the transition ends (P3, ScreenController). A death respawn is a
+-- short dark "Respawning..." (P8). VaelInTransit (a local player attribute) is true from MapTransition(map) to
+-- MapTransition(nil); ScreenController waits for it before the join screen goes.
+
+local TRANSIT_ATTRIBUTE = "VaelInTransit"
+local gate: Gate.Gate? = nil
+local loadingToken = 0 -- the latest showLoading call: an older fade never switches off a newer screen
+local tipAt: number? = nil -- when the current screen's tip came (P6: it stays readable)
 
 local function buildLoading()
-	loadingGui = Instance.new("ScreenGui")
-	loadingGui.Name = "Vaelthorn_Loading"
-	loadingGui.DisplayOrder = 100
-	loadingGui.IgnoreGuiInset = true
-	loadingGui.ResetOnSpawn = false
-	loadingGui.Enabled = false
-	loadingGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	loadingFrame = Instance.new("CanvasGroup")
-	loadingFrame.Size = UDim2.fromScale(1, 1)
-	loadingFrame.BackgroundColor3 = Theme.Iron.Sunken
-	loadingFrame.GroupTransparency = 1
-	loadingFrame.Parent = loadingGui
-	local function label(y: number, size: number, font: Font, color: Color3): TextLabel
-		local t = Instance.new("TextLabel")
-		t.AnchorPoint = Vector2.new(0.5, 0.5)
-		t.Position = UDim2.new(0.5, 0, 0.5, y)
-		t.Size = UDim2.new(0.8, 0, 0, size + 10)
-		t.BackgroundTransparency = 1
-		t.TextSize = size
-		t.FontFace = font
-		t.TextColor3 = color
-		t.TextWrapped = true
-		t.Parent = loadingFrame
-		return t
-	end
-	loadingTitle = label(-40, Theme.TextSize.Hero - 10, Theme.Fonts.Display, Theme.Brass.Bright)
-	loadingSub = label(14, Theme.TextSize.Large, Theme.Fonts.BodyBold, Theme.Iron.Text)
-	loadingTip = label(120, Theme.TextSize.Body, Theme.Fonts.Body, Theme.Iron.TextMuted)
+	gate = Gate.new("Vaelthorn_Loading", 100)
 end
 
-local loadingToken = 0 -- the latest showLoading call: an older fade never switches off a newer screen
+local function setTransit(on: boolean)
+	Players.LocalPlayer:SetAttribute(TRANSIT_ATTRIBUTE, if on then true else nil)
+end
 
-local function showLoading(mapId: string?)
+-- The join screen is up over the entry (after "Play", or the first join): the travel screen does not stack on it.
+local function joinCovering(): boolean
+	local join = Gate.join
+	return join ~= nil and join.isShown() and Players.LocalPlayer:GetAttribute("VaelUiReady") ~= true
+end
+
+-- The front face of the map's painted sky (its night one first: the cool dusk), else the Gate's own backdrop.
+local function mapBackdrop(mapId: string): number
+	local look = MapLooks.of(mapId)
+	for _, key in { look.paintedNight or "", look.painted or "" } do
+		local sky = MapLooks.paintedSkies[key]
+		if sky and sky.ids.ft > 0 then
+			return sky.ids.ft
+		end
+	end
+	return if Gate.Data.BACKDROP > 0 then Gate.Data.BACKDROP else Gate.Data.FALLBACK_BACKDROP
+end
+
+-- The map's name, its levels and zone, the zone's colour.
+local function mapHeadline(map: Maps.MapDef): (string, string, Color3)
+	local zone = Text.now(`zone.{map.zone}`)
+	local sub = if map.id == "city" then zone else `{map.minLevel}–{map.maxLevel} · {zone}`
+	local color = if map.zone == "red"
+		then Theme.ZoneText.Red
+		elseif map.zone == "yellow" then Theme.ZoneText.Yellow
+		else Theme.ZoneText.Green
+	return Text.now(map.nameKey), sub, color
+end
+
+-- A tip of the character's pool (P4: beginner up to level 15), without PC keys on a touch screen.
+local function randomTip(): string?
+	local level = State.Get({ "character", "level" })
+	local pool = Gate.Data.pool(if type(level) == "number" then level else nil)
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local first = math.random(1, #pool)
+	for k = 0, #pool - 1 do
+		local key = Gate.Data.tipKey(pool[(first + k - 1) % #pool + 1], touch, function(name: string): boolean
+			return Locale.has(name)
+		end)
+		if key then
+			return `{Text.now("loading.tip")}: {Text.now(key)}`
+		end
+	end
+	return nil
+end
+
+local function hideLoading()
 	loadingToken += 1
 	local token = loadingToken
-	if not mapId then
-		-- Studio check 2026-10-31 (the map's name, its levels and the tip stood over an open window): the screen is
-		-- switched off once its fade ends. The old check after FADE seconds could find it at 0.98 and leave it on,
-		-- invisible but drawn over every window (DisplayOrder 100).
-		local fade = TweenService:Create(loadingFrame, TweenInfo.new(FADE), { GroupTransparency = 1 })
-		fade.Completed:Connect(function()
-			if token == loadingToken then
-				loadingGui.Enabled = false
-			end
-		end)
-		fade:Play()
+	setTransit(false)
+	local screen = gate
+	if not screen or not screen.isShown() then
+		return
+	end
+	local hold = if tipAt then math.max(0, tipAt + Gate.Data.TRAVEL_TIP_HOLD - os.clock()) else 0
+	screen.setGoal(function(): number
+		return 1
+	end)
+	task.delay(hold, function()
+		if token == loadingToken then
+			-- Studio check 2026-10-31: switched off once its fade ends (Gate.hide), never left drawn at 0.98
+			screen.hide(FADE)
+		end
+	end)
+end
+
+local function showLoading(mapId: string?, reason: string?)
+	local screen = gate
+	if not mapId or not screen then
+		hideLoading()
 		return
 	end
 	local map = Maps.get(mapId)
 	if not map then
 		return
 	end
-	loadingTitle.Text = Text.now(map.nameKey)
-	local zone = Text.now(`zone.{map.zone}`)
-	loadingSub.Text = if map.id == "city" then zone else `{map.minLevel}–{map.maxLevel} · {zone}`
-	loadingSub.TextColor3 = if map.zone == "red"
-		then Theme.ZoneText.Red
-		elseif map.zone == "yellow" then Theme.ZoneText.Yellow
-		else Theme.ZoneText.Green
-	loadingTip.Text = `{Text.now("loading.tip")}: {Text.now(`tip.{math.random(1, TIP_COUNT)}`)}`
-	loadingGui.Enabled = true
-	TweenService:Create(loadingFrame, TweenInfo.new(FADE), { GroupTransparency = 0 }):Play()
-	-- Safety: never stay stuck behind the loading screen.
-	task.delay(8, function()
-		if token == loadingToken and loadingGui.Enabled then
-			showLoading(nil)
+	loadingToken += 1
+	local token = loadingToken
+	setTransit(true)
+	-- Safety: the transition flag never outlives a lost "done" (ScreenController's entry waits the same at most)
+	task.delay(Gate.Data.ENTRY_SAFETY, function()
+		if token == loadingToken then
+			setTransit(false)
+		end
+	end)
+	local title, sub, color = mapHeadline(map)
+	if joinCovering() then
+		if reason ~= "respawn" then
+			local join = Gate.join :: Gate.Gate
+			join.setMap(title, sub, color)
+			join.setBackdrop(mapBackdrop(map.id))
+		end
+		return
+	end
+	tipAt = nil
+	screen.setTip(nil)
+	if reason == "respawn" then
+		-- P8: no road sign for the same map; the map's name only when the respawn moves to another one
+		screen.setNotice(Text.now("loading.respawn"), if map.id ~= appliedMap then title else nil)
+		screen.setBackdrop(nil)
+		screen.setPanel(false, false)
+	else
+		screen.setMap(title, sub, color)
+		screen.setBackdrop(mapBackdrop(map.id))
+		screen.setPanel(true, false)
+		local from = os.clock()
+		screen.setProgress(0.05)
+		screen.setGoal(function(): number
+			return 0.05 + 0.85 * (1 - math.exp(-(os.clock() - from) / 2.5))
+		end)
+		-- P6: a quick trip shows the name only; a longer one gets a tip
+		task.delay(Gate.Data.TRAVEL_TIP_AFTER, function()
+			if token == loadingToken and screen.isShown() then
+				local tip = randomTip()
+				if tip then
+					screen.setTip(tip)
+					tipAt = os.clock()
+				end
+			end
+		end)
+	end
+	screen.show(FADE)
+	-- Safety (P3: longer than the server's ground hold, Placement.HOLD_TIMEOUT): never stuck behind the screen
+	task.delay(Gate.Data.TRAVEL_SAFETY, function()
+		if token == loadingToken and screen.isShown() then
+			hideLoading()
 		end
 	end)
 end
 
--- S102: for CutsceneController: whether the loading screen is up.
+-- S102: for CutsceneController: whether the loading screen is up. start-R02: also while a map transition runs or the
+-- join screen covers the world's entry (scenes and boss intros wait for the world to be seen).
 function WorldController.IsLoading(): boolean
-	local gui: ScreenGui? = loadingGui
-	return gui ~= nil and gui.Enabled
+	local screen = gate
+	if not screen then
+		return false
+	end
+	return screen.gui.Enabled
+		or Players.LocalPlayer:GetAttribute(TRANSIT_ATTRIBUTE) == true
+		or (State.Get({ "session", "phase" }) == "playing" and joinCovering())
+end
+
+-- start-R02 wczytywanie: what the join screen (ReplicatedFirst/Loading, no Shared there) needs to know, as local
+-- player attributes: the session phase, whether the account has a character (P4 greeting), and the level for the tip
+-- pool (the playing character's, else the highest on the account).
+local function gateContext()
+	local player = Players.LocalPlayer
+	local phase = State.Get({ "session", "phase" })
+	player:SetAttribute("VaelGatePhase", if type(phase) == "string" then phase else nil)
+	local best: number? = nil
+	local slots = State.Get({ "slots" })
+	if type(slots) == "table" and (phase == "select" or phase == "playing") then
+		for _, slot in slots do
+			if type(slot) == "table" and type(slot.level) == "number" then
+				best = math.max(best or 0, slot.level)
+			end
+		end
+		player:SetAttribute("VaelGateReturning", next(slots) ~= nil)
+	end
+	local level = State.Get({ "character", "level" })
+	if phase == "playing" and type(level) == "number" then
+		best = level
+	end
+	player:SetAttribute("VaelGateLevel", best)
 end
 
 -- Portals ----------------------------------------------------------------------------------------
@@ -967,12 +1072,13 @@ function WorldController.Start()
 		end)
 	end)
 
-	Net.On("MapTransition", function(mapId: string?)
-		showLoading(mapId)
+	-- (mapId, reason?): reason "respawn" for a death respawn (CharacterService), "enter" for the world's entry
+	Net.On("MapTransition", function(mapId: string?, reason: string?)
+		showLoading(mapId, reason)
 		-- Studio check 2026-10-31 (the map's name and the tip stood over the character select's slot cards): a screen
 		-- that comes while no character plays (a spawn cut short by a character switch never sends its "done") goes
 		-- after a moment, unless the character's entry follows it (its phase may land just after this message)
-		if mapId and State.Get({ "session", "phase" }) ~= "playing" then
+		if mapId and State.Get({ "session", "phase" }) ~= "playing" and not joinCovering() then
 			local token = loadingToken
 			task.delay(1, function()
 				if token == loadingToken and State.Get({ "session", "phase" }) ~= "playing" then
@@ -983,10 +1089,15 @@ function WorldController.Start()
 	end)
 	-- ...and leaving the world for the character select takes it down at once
 	scope:Observer(State.Value({ "session", "phase" })):onChange(function()
-		if State.Get({ "session", "phase" }) ~= "playing" and loadingGui and loadingGui.Enabled then
+		local screen = gate
+		local transit = Players.LocalPlayer:GetAttribute(TRANSIT_ATTRIBUTE) == true
+		if State.Get({ "session", "phase" }) ~= "playing" and ((screen and screen.isShown()) or transit) then
 			showLoading(nil)
 		end
 	end)
+	for _, path in { { "session", "phase" }, { "slots" }, { "character", "level" } } do
+		scope:Observer(State.Value(path)):onBind(gateContext)
+	end
 	-- Enter confirms the area picker (S22).
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 		if

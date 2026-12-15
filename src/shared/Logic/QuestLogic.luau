@@ -62,7 +62,9 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 			return 0
 		end
 		if t == "collect" then
-			return if roll < (objective.chance or 1) then 1 else 0
+			-- owner 2026-12-15: `collectMul` = 1 + the character's questDrop % (a travel pet, QuestService)
+			local mul = if type(data.collectMul) == "number" then data.collectMul else 1
+			return if roll < (objective.chance or 1) * mul then 1 else 0
 		end
 		return 1
 	elseif t == "gather" then

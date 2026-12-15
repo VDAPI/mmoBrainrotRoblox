@@ -654,19 +654,36 @@ function CutsceneController.Play(sceneId: string)
 	table.insert(replays, sceneId)
 end
 
+-- start-R02: a scene played by another controller (IntroController: the arrival flight, the omen): `music` = the story
+-- scene whose mood plays. While held no story scene starts and IsPlaying / Current report it. Returns the release.
+local held: { music: string }? = nil
+function CutsceneController.Hold(music: string): () -> ()
+	local mine = { music = music }
+	held = mine
+	return function()
+		if held == mine then
+			held = nil
+		end
+	end
+end
+
 -- Whether a cutscene is on screen.
 function CutsceneController.IsPlaying(): boolean
-	return playing ~= nil
+	return playing ~= nil or held ~= nil
 end
 
 -- Owner 2026-12-08: the id of the scene on screen (MusicController plays its mood's music), nil = none.
 function CutsceneController.Current(): string?
 	local current = playing
-	return if current then current.id else nil
+	if current then
+		return current.id
+	end
+	local hold = held
+	return if hold then hold.music else nil
 end
 
 local function poll()
-	if playing or not idle() then
+	if playing or held or not idle() then
 		return
 	end
 	local nextReplay = table.remove(replays, 1)

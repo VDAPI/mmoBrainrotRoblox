@@ -405,8 +405,9 @@ T.describe("Data: Items", function()
 		-- owner 2026-12-11: 14 monster parts and 5 rare materials of the Legendary / Mythic smith recipes
 		-- owner 2026-12-15 (audit R01 teleporty P2): the 5 dungeon stones and 5 everlasting ones are gone (4 stones left);
 		-- audit lochy-R01 (P4): 16 named Legendary boss weapons (4 bosses x 4 classes); audit lochy 2026-12-15: + Vaelgrath's
-		-- bow; lochy-R01: + Morvane's plate (22 uniques); owner 2026-12-15: 4 rods, 11 fish, 6 fishing finds
-		T.expect(count).toBe(39 * 21 + 30 + 23 + 9 + 22 + 25 + 4 + 3 + 3 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 14 + 5 + 16 + 21)
+		-- bow; lochy-R01: + Morvane's plate (22 uniques); owner 2026-12-15: 4 rods, 11 fish, 6 fishing finds, 3 pet treats (Data/PetTreats)
+		T.expect(count)
+			.toBe(39 * 21 + 30 + 23 + 9 + 22 + 25 + 4 + 3 + 3 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 14 + 5 + 16 + 21 + 3)
 	end)
 
 	T.it("class weapon types exist as item bases", function()

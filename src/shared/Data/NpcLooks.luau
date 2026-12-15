@@ -316,6 +316,8 @@ NpcLooks.npcs = table.freeze({
 	innkeeper = npc("worker", { add = { g("sash", "trim") }, look = { build = "build_strong", beard = "beard_full" } }),
 	miller_widow = npc("dress", F),
 	stablemaster = npc("worker", { add = { g("bracers", "leather") } }),
+	-- owner 2026-12-15: the Trainer (pets) beside him
+	trainer = npc("hunter", { female = true, add = { g("bracers", "leather") } }),
 	sergeant = npc("soldier", { look = { beard = "beard_moustache" } }),
 	barber = npc("merchant", { look = { beard = "beard_moustache", hair = "hair_slicked" } }),
 	arenamaster = npc("knight", { kit = "kit_warrior_dark", look = { beard = "beard_short" } }),
