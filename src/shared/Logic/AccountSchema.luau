@@ -56,6 +56,8 @@ function AccountSchema.accountTemplate(): AccountData
 		settings = {
 			lang = "",
 			volume = 0.8,
+			masterVolume = 1, -- audit R01 (ustawienia P2): the main volume over the three groups (reconcile)
+			mute = false, -- audit R01 (ustawienia P2): "Mute all" (reconcile)
 			dmgNumbers = true,
 			bindConfirm = true,
 			quickCast = false,

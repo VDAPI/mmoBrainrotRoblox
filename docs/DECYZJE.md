@@ -7284,3 +7284,17 @@
   podtypy zbroi/biżuterii), każda zmiana szuka od razu. „Dla mnie” (domyślnie włączone): klasa postaci i poziomy
   `poziom − 9 … poziom` (`forMeLevels`). Wiersz: główna wartość (obrażenia albo pancerz z bazy, bez linii) z ▲/▼ wobec
   założonego, czerwona ramka przy innej klasie lub za wysokim poziomie, cena za sztukę przy stosach.
+- **2026-12-15 AUD-sterowanie (audyt R01, właściciel przyjął polecane opcje):** lista graczy Robloxa wyłączona (Tab tylko
+  wybiera cel; zastępuje pytanie UI 6 z 2026-11-10). E tylko rozmowa i zbieranie, F tylko łup. Koło emotek zabiera kółko
+  myszy kamerze; slot umiejętności zdejmuje się przeciągnięciem poza pasek (PPM już nie). F10 nie do przypisania.
+- Kamera „Z góry”: ukryty zoom Robloxa nie schodzi poniżej `Config.Camera.topRobloxMinZoom` (bez pierwszej osoby), I / O
+  przybliżają; środkowy przycisk myszy = kamera za plecy w obu trybach. Napisy nigdy nie mają klawisza w nawiasie
+  („Plecak”, nie „Plecak (B)”; test w `keybinds.spec`).
+- Ustawienia w zakładkach (`Data/SettingsTabs`: Ogólne, Grafika, Dźwięk, Kamera i ruch, Walka, Powiadomienia,
+  Społeczność, Klawisze tylko PC), bez zwijanych sekcji. Suwaki głośności + „Głośność główna” + „Wycisz wszystko”
+  (`masterVolume`, `mute`), jedna wiadomość po puszczeniu suwaka; steppery wysyłają 0,4 s po ostatnim kliknięciu.
+- Z ustawień wyszły akcje: Płaszcz Przynęty (włącznik w Smoczym Sklepie), „Do miasta (VIP)” (okno VIP), „Pokaż mój awatar
+  Roblox” (Garderoba); kod nagrody na dole „Ogólne”. Stopka: „Zmień postać” i „Przywróć domyślne” (zakładka) z pytaniem.
+- Mikstury: 2 sloty (życie Z + zasób klasy X). Slot = rodzaj: gdy podpięta jakość się skończy, pije najbliższą posiadaną
+  (najpierw niższą, potem wyższą, w progu poziomu), slot od tej chwili na nią wskazuje, toast raz; tak samo
+  Samoczynne Mikstury i Samodzielne Łowy. Brak mikstur: toast i droga do Lekarza (najwyżej raz na minutę).

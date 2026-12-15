@@ -1157,8 +1157,9 @@ function TargetController.Start()
 		if input.UserInputType ~= Enum.UserInputType.Keyboard then
 			return
 		end
-		-- Studio test 2026-12-14: Roblox's player list folds on Tab and marks every Tab as processed, so the key never
-		-- reached the targeting; Tab counts unless the player is typing.
+		-- Studio test 2026-12-14: Roblox's player list folded on Tab and marked every Tab as processed, so the key never
+		-- reached the targeting; Tab counts unless the player is typing. The list is off since audit R01 (UIController);
+		-- the guard stays for a core GUI that might still take the key.
 		local tab = input.KeyCode == Enum.KeyCode.Tab and UserInputService:GetFocusedTextBox() == nil
 		if processed and not tab then
 			return

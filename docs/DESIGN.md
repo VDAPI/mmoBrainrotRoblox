@@ -683,7 +683,7 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 - Jakości Mała, Średnia i Duża bez wymagań poziomu; Wielka od 45., Potężna od 70. (S87, `Consumables` `level`,
   `Logic/Potions.requiredLevel`; te same progi dla HP, many i energii, także dla mikstur kupionych wcześniej: sklep,
   plecak i opis pokazują próg, picie poniżej progu odmawia).
-- 3 sloty mikstur na pasku (HP / Mana / Energia), klawisze Z / X / C, na mobile 3 okrągłe przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć.
+- 2 sloty mikstur na pasku (audyt R01, 2026-12-15): życie (Z) i zasób klasy (X: mana albo energia), na telefonie 2 przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć; gdy się skończy, slot pije najbliższą posiadaną (najpierw niższą, potem wyższą; `Logic/Potions.fallback`) i od tej chwili na nią wskazuje.
 - Gildia może dawać zniżkę u lekarza.
 
 ## 10. Alchemik

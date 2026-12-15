@@ -5,6 +5,8 @@
 -- sensitivity (UserInputService.MouseDeltaSensitivity), effects volume (S111: SoundGroup "Effects" of every combat,
 -- monster and interface sound, SfxController and UI/Sounds; the existing settings.volume row "Effects volume").
 -- Damage numbers, quick cast and confirmations are read where they are used.
+-- Audit R01 (ustawienia P2): the main volume (settings.masterVolume) scales the three groups, "Mute all" (settings.mute)
+-- silences them, and a value the settings window previews (UI/SettingsPreview) applies before the server echoes it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -15,6 +17,7 @@ local AutoQuality = require(ReplicatedStorage.Shared.Logic.AutoQuality)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
+local SettingsPreview = require(script.Parent.Parent.UI.SettingsPreview)
 local State = require(script.Parent.Parent.UI.State)
 
 local SettingsController = {
@@ -68,6 +71,35 @@ local function adjustAll()
 	end
 end
 
+-- Audit R01 (ustawienia P2): the volume settings with their defaults (AccountSchema), read through the preview.
+local VOLUMES = { "masterVolume", "volume", "musicVolume", "ambientVolume", "mute" }
+local DEFAULTS: { [string]: number } = { masterVolume = 1, volume = 0.8, musicVolume = 0.6, ambientVolume = 0.7 }
+
+local function setting(name: string): any
+	local preview = SettingsPreview.get(name)
+	if preview ~= nil then
+		return preview
+	end
+	return State.Get({ "account", "settings", name })
+end
+
+local function volume(name: string): number
+	local value = setting(name)
+	return if type(value) == "number" then value else DEFAULTS[name]
+end
+
+local function applyVolumes()
+	local master = if setting("mute") == true then 0 else volume("masterVolume")
+	musicGroup.Volume = master * volume("musicVolume")
+	ambientGroup.Volume = master * volume("ambientVolume")
+	sfxGroup.Volume = master * volume("volume")
+end
+
+local function applySensitivity()
+	local value = setting("cameraSens")
+	UserInputService.MouseDeltaSensitivity = if type(value) == "number" then value else 1
+end
+
 function SettingsController.Init()
 	musicGroup = Instance.new("SoundGroup")
 	musicGroup.Name = "VaelthornMusicGroup"
@@ -116,21 +148,23 @@ function SettingsController.Start()
 			task.defer(adjust, descendant)
 		end
 	end)
-	scope:Observer(State.Value({ "account", "settings", "musicVolume" })):onBind(function()
-		local value = State.Get({ "account", "settings", "musicVolume" })
-		musicGroup.Volume = if type(value) == "number" then value else 0.6
-	end)
-	scope:Observer(State.Value({ "account", "settings", "ambientVolume" })):onBind(function()
-		local value = State.Get({ "account", "settings", "ambientVolume" })
-		ambientGroup.Volume = if type(value) == "number" then value else 0.7
-	end)
-	scope:Observer(State.Value({ "account", "settings", "volume" })):onBind(function()
-		local value = State.Get({ "account", "settings", "volume" })
-		sfxGroup.Volume = if type(value) == "number" then value else 0.8
+	-- Audit R01 (ustawienia P2): each group's volume times the main volume, all 0 while "Mute all" is on; a slider's
+	-- value previews before the server has it (UI/SettingsPreview)
+	for _, name in VOLUMES do
+		scope:Observer(State.Value({ "account", "settings", name })):onBind(function()
+			SettingsPreview.settle(name, State.Get({ "account", "settings", name }))
+			applyVolumes()
+		end)
+	end
+	SettingsPreview.onChange(function(name: string)
+		if table.find(VOLUMES, name) or name == "cameraSens" then
+			applyVolumes()
+			applySensitivity()
+		end
 	end)
 	scope:Observer(State.Value({ "account", "settings", "cameraSens" })):onBind(function()
-		local value = State.Get({ "account", "settings", "cameraSens" })
-		UserInputService.MouseDeltaSensitivity = if type(value) == "number" then value else 1
+		SettingsPreview.settle("cameraSens", State.Get({ "account", "settings", "cameraSens" }))
+		applySensitivity()
 	end)
 end
 

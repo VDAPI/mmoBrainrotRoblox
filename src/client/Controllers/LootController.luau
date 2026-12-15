@@ -23,7 +23,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -797,26 +796,6 @@ local function onPicked(items: { ItemInstance })
 	end
 end
 
--- Nearest bag within pickup range (E key).
-local function nearestBag(): string?
-	local character = Players.LocalPlayer.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return nil
-	end
-	local best: string? = nil
-	local bestDistance = Config.LootPickupRange
-	for id, view in bags do
-		local distance = (view.position - root.Position).Magnitude
-		-- a boss chest opens only by holding its prompt (audit lochy-R01)
-		if distance <= bestDistance and not view.chest then
-			best = id
-			bestDistance = distance
-		end
-	end
-	return best
-end
-
 -- Seams 2026-11-11: `fn(items, carded)` runs for every pickup after this controller has shown its toasts and its card;
 -- `carded` is the item the legendary or first-drop card names (nil without one). Listen here, not to LootPicked: two
 -- handlers of one remote run in no set order, and the better-item card has to know which item the card names.
@@ -861,14 +840,8 @@ function LootController.Start()
 	Net.On("LootPicked", onPicked)
 	RunService.RenderStepped:Connect(animate)
 
-	UserInputService.InputBegan:Connect(function(input, processed)
-		if not processed and Keybinds.is(input.KeyCode, "interact") then
-			local id = nearestBag()
-			if id then
-				pickup(id)
-			end
-		end
-	end)
+	-- Audit R01 (sterowanie P3): E ("interact") no longer picks up the nearest bag; only F ("pickup", the bag's prompt)
+	-- does, so one E next to an NPC and a bag only opens the conversation (a boss chest is held open on its own E prompt).
 
 	-- Leaving the world hides the bags (the server forgets them after Config.LootLifetime).
 	State.Changed:Connect(function()

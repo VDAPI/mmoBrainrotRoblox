@@ -482,10 +482,24 @@ function ItemController.SetPotion(kind: string, itemId: string?)
 	invoke("SetPotionSlot", kind, itemId)
 end
 
+-- Audit R01 (mikstury P2): no potion of the kind at all shows the way to the Healer, at most once a minute.
+local NO_POTION_GUIDE_GAP = 60
+local lastHealerGuide = -math.huge
+
 function ItemController.UsePotion(kind: string)
 	task.spawn(function()
 		local ok, err, errArgs = Net.Invoke("UsePotion", kind)
-		if not ok and err ~= "potion.cooldown" then
+		if not ok and err == "potion.none" then
+			Sounds.play("error")
+			local now = os.clock()
+			local nav = NpcController.Nav
+			if now - lastHealerGuide >= NO_POTION_GUIDE_GAP and nav and nav.GuideToNpc("healer") then
+				lastHealerGuide = now
+				Toast.push(Text.now("potion.none.guide"), "info", 4)
+			else
+				Toast.push(Text.now("potion.none"), "error")
+			end
+		elseif not ok and err ~= "potion.cooldown" then
 			report(ok, err, errArgs) -- S122: elixir errors (cooldown and blocks too) always show: the player must know why
 		elseif ok then
 			local bar = State.Get({ "character", "potionBar" })
@@ -996,7 +1010,7 @@ function ItemController.Init(registry)
 	})
 end
 
--- Potion hotkeys (DESIGN §9 uses Z/X/C). Rebindable (S17). Owner 2026-12-11: one key (X) drinks the class
+-- Potion hotkeys (Z / X by default). Rebindable (S17). Owner 2026-12-11: one key (X) drinks the class
 -- resource potion, mana or energy by the character's class (V went to the Cloak of Luring).
 local POTION_ACTIONS: { [string]: string } = {
 	potion_hp = "hp",

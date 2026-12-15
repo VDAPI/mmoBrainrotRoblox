@@ -409,12 +409,17 @@ local function registerWindows()
 	})
 	-- UI plan phase 3: the settings in their own window; owner 2026-12-09: the bar's gear and Esc open it (the tile menu
 	-- is gone, its tiles are views of the bar's "⋯" dropdown)
+	-- audit R01 (ustawienia P1, P6): tabs in a column on the left (wider), the confirmations through ShowModal
 	WindowManager.Register({
 		id = "settings",
 		titleKey = "window.settings.title",
-		size = Vector2.new(640, 700),
+		size = Vector2.new(720, 700),
 		build = function(s, close)
-			return GameMenu(s, close, { OpenWindow = WindowManager.Open, Settings = true })
+			return GameMenu(
+				s,
+				close,
+				{ OpenWindow = WindowManager.Open, Settings = true, ShowModal = WindowManager.ShowModal }
+			)
 		end,
 	})
 end

@@ -1244,6 +1244,13 @@ local Config = {
 		underMax = 34,
 		-- Studs kept between the camera and a wall it would pass through.
 		wallMargin = 1.5,
+		-- Audit R01 (sterowanie P5): the hidden Roblox zoom under the top camera stays at least this far (studs), so a
+		-- hard scroll never drops it into first person (mouse locked in the middle, click-walk off)
+		topRobloxMinZoom = 8,
+		-- the Roblox default restored in the free mode
+		freeMinZoom = 0.5,
+		-- studs per press of I / O in the top mode (the wheel: CameraController WHEEL_STEP)
+		keyZoomStep = 6,
 	},
 	-- W02: the asset kit (Data/Kit, ReplicatedStorage.Assets.Kit): models in place of the generators' trees, rocks and
 	-- bushes. `enabled = false` (or the map in `skipMaps`) builds the old pieces, for comparing; the admin command /kit

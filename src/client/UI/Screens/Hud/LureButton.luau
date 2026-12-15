@@ -4,7 +4,7 @@
 -- frame), off (grey), paused (on, but the state branch `lure.blocked` names a block: amber frame, dimmed glyph and
 -- the reason in the tooltip). Owner 2026-12-11: click / tap USES it (UI/LureUse, like the key V): every ordinary
 -- monster around is pulled at once; the cooldown's seconds stand on the button until it is ready again. Switching
--- the cape on and off stays in the game menu and the Dragon Shop.
+-- the cape on and off is in the Dragon Shop (audit R01: no longer in the settings, ustawienia P5).
 -- Owner 2026-11-10 ("too much text"; UI plan package A): the tooltip is "Cloak of Luring: on · 2 h" (the time left
 -- without its word, it is the countdown under the icon too).
 -- Package A review (owner 2026-11-10): paused, the line says "paused" and the block's sentence is its details (it named

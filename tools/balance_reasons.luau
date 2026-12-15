@@ -292,6 +292,7 @@ return {
 		["Data/Npcs"] = "świat",
 		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
+		["Data/SettingsTabs"] = "świat", -- audit R01: the settings window's tabs and their setting names
 		["Data/Fish"] = "zbieractwo",
 		["Data/GatherNodes"] = "zbieractwo",
 		["Data/Experiments"] = "odkrycia", -- ALCH-2 2026-12-15: the Experiment Cauldron (recipes as sets, looks, short buffs)

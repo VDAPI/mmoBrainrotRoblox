@@ -17136,3 +17136,19 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - UI: `AuctionWindow/Browse` (pasek chipów, panel filtrów, wiersz z wartością i porównaniem, cena za szt., okno ilości),
   `Sell` (najtaniej/średnio, „Wstaw”, „−1%”, ostrzeżenie, potwierdzenie), `GearLayout.auctionBrowse`. Teksty PL/EN.
 - Testy: `market.spec` (przedziały, sort za sztukę, część stosu, ostrzeżenia, główna wartość), `gearlayout.spec`.
+## AUD-sterowanie (2026-12-15)
+- Audyty R01: sterowanie-pc P3, P5, P7; ustawienia P1, P2, P5, P6; mikstury-leczenie P1, P2 (P5: rząd wzmocnień już
+  stoi pod portretem, uczta od audytu gildii; reszta to HUD innego wątku).
+- Sterowanie: `UIController` (PlayerList off), `TargetController` (komentarz), `LootController` (bez E), `Data/Keybinds`
+  (bez F10), `EmoteWheel` (ContextAction na kółku), `CameraController` + `Config.Camera` (min. zoom, I/O, MMB),
+  `DragDrop.dropOutside` + `SkillController` + `Hud/SkillBar` (bez PPM), teksty `hud.menu.*`, `loot.pickup`, `tip.7`,
+  opisy Płaszcza.
+- Ustawienia: `UI/Screens/GameMenu` (zakładki, suwaki, podgląd kąta kamery, stopka), `Data/SettingsTabs`,
+  `UI/SettingsPreview`, `Components/Slider.OnRelease`, `SettingsController` (głośność główna, wyciszenie, podgląd),
+  `SettingsService` (`masterVolume`, `mute`, remote `ResetSettings`), `AccountSchema`, `ScreenController` (720×700,
+  `ShowModal`), `tools/balance_reasons` (SettingsTabs).
+- Mikstury: `Logic/Potions.ofResource` / `fallback`, `PotionService` (`slotPotion`, DrinkKind, HasPotion),
+  `Hud/PotionBar` (2 sloty, licznik zastępczej jakości), `HudZones.ACTION_BAR.potions = 2`, `ItemController`
+  (droga do Lekarza), DESIGN §9.
+- Testy: `potionfallback.spec`, `settingstabs.spec`, `keybinds.spec` (F10, brak klawiszy w nawiasach), `hudzones.spec`.
+- Selene nie uruchomione (brak dostępu do API dump Robloxa z sandboxa); StyLua, luau-lsp, Lune, wiki keys przechodzą.

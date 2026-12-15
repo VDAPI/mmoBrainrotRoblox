@@ -75,6 +75,8 @@ local Definitions: { [string]: Definition } = {
 	RedeemCode = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } }, -- (code), S17
 	ClaimLoginReward = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- S100: () -> (ok, errKey?, result?)
 	SetKeybind = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?" } }, -- (action | "*", key?), S17
+	-- audit R01 (ustawienia P6): (tab id of Data/SettingsTabs) puts that tab's settings back to their defaults
+	ResetSettings = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 
 	-- Stats and progression
 	AllocateStats = { kind = "function", dir = "c2s", rate = 2, args = { "table", "integer?" }, repeatable = true }, -- ({ str, dex, int, vit }, buildSlot?)
