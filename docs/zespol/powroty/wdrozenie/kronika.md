@@ -85,3 +85,35 @@ osobny agent). Scalający przenosi decyzje do `docs/DECYZJE.md`, a „co zrobion
 - Wiki nie przegenerowana (robi scalający): nowe tytuły, opisy czynów z `{n}`.
 - Wybór gabloty w profilu przez gracza, % graczy z czynem, zakładka magazynu za Chwałę.
 - `account.settings.achHint` i jego obsługa w `SettingsService` zostały (nieużywane, pole w schemacie).
+
+## Scalenie z main (2026-12-15, gałąź m-kronika)
+
+Scalone na `merge-powroty` (main + tytuły, bestiariusz, logowanie, przepustka). Obie strony zostały:
+
+- **Seria dni (wątek powtarzalne, f588b5f):** kamienie milowe 7/14/30/60 są czynami Kroniki o starych id `streak7`,
+  `streak14`, `streak30`, `streak60` (kategoria Droga, licznik konta `dayStreak`, zdarzenie `streak` z QuestService), z
+  tymi samymi nagrodami: tytuł `ach_steadfast`, ramka `frame_streak`, efekt awansu `levelup_streak`, tytuł `ach_unbroken`.
+  Rangi wg rzadkości tytułów: 7 i 14 Srebrny, 30 Złoty, 60 Legendarny. Nadrabianie czyta `account.dayStreak` (best /
+  count) raz na konto w `Achievements.backfill` (nie w dowodach postaci).
+- **Wyczyny bossów (wątek lochy, ef2a0be / 5ae5ec5):** `feat_az_coolhead`, `feat_vg_warm`, `feat_vg_zero`,
+  `feat_vg_swift` są wyczynami Kroniki (`feat = true`, kategoria Wyprawy, Złoty) na liczniku `bossFeats` (zdarzenie
+  `boss` z `feats`, `Logic/BossFeats`), z tytułami `ach_coolhead`, `ach_hearthkeeper`, `ach_frostbreaker`,
+  `ach_dragonsbane` (rzadkość epicka bez zmian). `vg_swift` (< 3,5 min) to coś innego niż `swift_vaelgrath` (< 5 min):
+  oba zostają. Kronika ma teraz 126 czynów (24 wyczyny, 11 sekretów), 4805 Chwały.
+- **Przepustka:** `Data/Seasons.DEED_ACTIVE = true`. Punkty za czyn idą tylko przez jedno połączenie
+  `AchievementService.DeedEarned` → `SeasonService.Deed` (czyn zdobyty w grze, nigdy ciche nadrabianie); stare
+  bezpośrednie wywołania `SeasonService.Add(…, "achievement")` / `SeasonService.Deed` w `handle` i w bestiariuszu
+  usunięte (punkty liczą się raz). Kamienie Chwały nie dają punktów sezonu.
+- **Bestiariusz:** zostają `bv`, `rec`, rekordy, „Pokaż na mapie”, nowe teksty `best.*` / `stats.*`. Czyny krain to teraz
+  `master_<kraina>` z nagrodą `best_<kraina>` (tytuł bestiariusza, ten sam moment), a `bestiary_all` daje `best_all`
+  (tytuł Kroniki `kr_beastsage` wypadł, dublował `best_all`). Stare tytuły `ach_lore_<kraina>` nakładały się z `best_*`:
+  nie są już celem (`Data/Titles legacy = true`, źródło „Dawne osiągnięcie”, poza wiki); kto zdobył osiągnięcie S151
+  (`character.ach.done.bestiary_<kraina>`), ten je zachowuje, katalog pokazuje je tylko posiadaczom
+  (`Logic/Titles.catalog`). Stare id `bestiary_<kraina>` nie wracają jako czyny (test).
+- **Księga:** zakładka „Kronika” stoi przed pięcioma zakładkami księgi (Walka, Bestiariusz, Wyprawy, Rzemiosło,
+  Społeczność); strona statystyk chowa się na Kronice, Kronika poza nią, bestiariusz z panelem jak dotąd.
+- **Tytuły:** blok Kroniki w `Data/Titles` bez własnych kolorów hex (kolor z rzadkości, zasada agenta tytułów), bez
+  podwójnego pola `rarity` w typie. Test „jedno słowo raz” (tytuły): `ach_hearthkeeper` → „Opiekun Ogniska” (był
+  „Strażnik Ogniska”), z przepustki `s2_nightwarden` → „Wartownik Nocy”, `s2_veteran` → „Bywalec Wilczej Nocy”.
+- **Nie ruszone, czeka:** `tests/balance.spec` „Balance ledger (S83)” pada już na `merge-powroty` (b6aef6b) przez 5
+  liczb walki z main bez wpisu powodu (wingBuffet, areaGrace, charge / cleave / leap windup); to nie z tego scalenia.
