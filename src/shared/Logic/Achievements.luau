@@ -30,6 +30,14 @@ local WorldBossData = require("../Data/WorldBoss")
 
 type AchDef = AchData.AchDef
 
+-- lochy-R01: "<boss>_<feat>" for a boss with that feat in Data/Bosses.feats
+local function isBossFeat(feat: string): boolean
+	local id, name = string.match(feat, "^(%w+)_(%w+)$")
+	local def = if id then Bosses.byId[id] else nil
+	local feats = if def then (def :: any).feats else nil
+	return feats ~= nil and name ~= nil and feats[name] ~= nil
+end
+
 export type Branch = {
 	c: { [string]: number },
 	s: { [string]: { [string]: boolean } },
@@ -633,10 +641,11 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 		if type(data.party) == "number" and data.party >= AchData.FULL_PARTY then
 			table.insert(out, add("fullParty"))
 		end
-		-- audit lochy 2026-12-15: the mastery feats of the fight (Logic/BossFeats)
+		-- audit lochy 2026-12-15: the mastery feats of the fight (Logic/BossFeats); lochy-R01: + "<boss>_<feat>" of
+		-- Data/Bosses.feats (DungeonService)
 		if type(data.feats) == "table" then
 			for _, feat in data.feats do
-				if type(feat) == "string" and table.find(BossFeats.ids, feat) then
+				if type(feat) == "string" and (table.find(BossFeats.ids, feat) or isBossFeat(feat)) then
 					table.insert(out, member("bossFeats", feat))
 				end
 			end

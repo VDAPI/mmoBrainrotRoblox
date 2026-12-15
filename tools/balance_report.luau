@@ -25,6 +25,7 @@ local B = require("../tests/Balance")
 local BalanceTables = require("../tests/BalanceTables")
 local Bosses = require("../src/shared/Data/Bosses")
 local Combat = require("../src/shared/Data/Combat")
+local Damage = require("../src/shared/Logic/Damage")
 local Config = require("../src/shared/Config")
 local Crafting = require("../src/shared/Data/Crafting")
 local Items = require("../src/shared/Data/Items")
@@ -4567,10 +4568,22 @@ do
 	add("### PvP")
 	add()
 	add(
-		"Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika). Kontrakty nie dają celu bezwzględnego (lista „Dla właściciela”)."
+		"Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika)."
 	)
 	add()
-	for _, L in { 45, 70, 100 } do
+	-- 2026-12-15 pvp_balans (audit pvp_strefy P5)
+	local P = Combat.pvp
+	add(
+		`Od 2026-12-15 (audyt pvp_strefy P5): cios i tyknięcie gracza w gracza ×{fmtValue(
+			Damage.pvpModifier(P.levelFrom),
+			"2"
+		)} do poz. {P.levelFrom}, liniowo do ×{fmtValue(Damage.pvpModifier(P.levelTo), "2")} na poz. {P.levelTo} (poziom napastnika, \`Damage.pvpModifier\`), a część jednego ciosu ponad {fmtValue(
+			P.hitKnee,
+			"%"
+		)} maks. HP celu liczy się ×{fmtValue(P.hitOver, "1")} (\`Damage.pvpKnee\`; w modelu średni cios, tyknięcia z tym samym udziałem). Cel właściciela: 6–15 s na każdym poziomie; \`balance.spec\` F.ttk pilnuje {B.PVP_TARGETS.ttk[1]}–{B.PVP_TARGETS.ttk[2]} s dla każdej pary. Przed zmianą: 3,4–13,3 s na 45, 1,3–7,5 s na 100.`
+	)
+	add()
+	for _, L in B.PVP_TARGETS.ttkLevels do
 		rows = {}
 		for _, a in SkillModel.PVP_ATTACKERS do
 			local cells = { a }

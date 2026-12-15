@@ -90,7 +90,6 @@ local ALLOWED_COSMETIC_KINDS: { [string]: string } = {
 	-- S123: looks only, DESIGN-17 §4
 	dye = "looks only, DESIGN-17 §4: the worn outfit's colours",
 	frame = "looks only, DESIGN-17 §4: a frame around the portrait",
-	chatframe = "looks only, DESIGN-17 §4: the name's frame in chat and the bubble",
 	title = "looks only, DESIGN-17 §4: a name over the head, nothing else",
 	emote = "looks only, DESIGN-17 §4: a gesture, never in combat",
 	levelup = "looks only, DESIGN-17 §4: the level-up picture",
@@ -1413,8 +1412,7 @@ T.describe("S130 tourney", function()
 		titleDays = "how long the title shows",
 		cosmetics = "looks never sold (obtain), no stats",
 	}
-	local LOOK_KINDS: { [string]: boolean } =
-		{ aura = true, frame = true, title = true, chatframe = true, trail = true }
+	local LOOK_KINDS: { [string]: boolean } = { aura = true, frame = true, title = true, trail = true }
 
 	-- every string value under a product: never a tournament reward
 	local function noReward(value: any, ids: { [string]: boolean }, where: string, seen: { [any]: boolean }?)

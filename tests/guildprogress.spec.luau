@@ -6,6 +6,7 @@ local GuildBank = require("../src/shared/Logic/GuildBank")
 local GuildBanners = require("../src/shared/Data/GuildBanners")
 local GuildProgress = require("../src/shared/Logic/GuildProgress")
 local GuildProgressData = require("../src/shared/Data/GuildProgress")
+local GuildSkills = require("../src/shared/Data/GuildSkills")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
 local T = require("./Test")
@@ -37,6 +38,10 @@ local function sample(): Guild.GuildData
 	assert(Guild.join(g, member(4, "Mem"), 400))
 	assert(Guild.setRank(g, LEADER, OFFICER, "officer"))
 	assert(Guild.setRank(g, LEADER, VETERAN, "veteran"))
+	-- ranks given long ago (no bank grace, Logic/GuildBank.graceLeft)
+	for _, m in g.members do
+		m.rankAt = nil
+	end
 	return g
 end
 
@@ -124,10 +129,18 @@ T.describe("Guild ranks and rights (S159g)", function()
 		end
 		T.expect(kinds).toEqual({ "join", "join", "join", "rank", "rank" })
 		for i = 1, Rules.logMax + 5 do
-			assert(Guild.deposit(g, MEMBER, i))
+			Guild.addLog(g, { t = i, k = "goal", a = i })
 		end
 		T.expect(#(g.log :: any)).toBe(Rules.logMax)
 		T.expect((g.log :: any)[Rules.logMax].a).toBe(Rules.logMax + 5)
+		-- 2026-12-15 (skarbiec P3): gold moves go to the bank ledger, not the guild log
+		local before = #(g.log :: any)
+		for i = 1, Rules.ledgerMax + 5 do
+			assert(Guild.deposit(g, MEMBER, i))
+		end
+		T.expect(#(g.log :: any)).toBe(before)
+		T.expect(#(g.ledger :: any)).toBe(Rules.ledgerMax)
+		T.expect((g.ledger :: any)[Rules.ledgerMax].a).toBe(Rules.ledgerMax + 5)
 	end)
 
 	T.it("banner looks open with the guild level; only the leader picks", function()
@@ -204,6 +217,83 @@ T.describe("Guild bank (S159g)", function()
 			.toEqual({ false, "guild.error.dailyLimit", nil })
 		local gold, items = GuildBank.left(g, g.members[VETERAN], 1)
 		T.expect({ gold, items }).toEqual({ 0, 0 })
+	end)
+
+	T.it("audyt 2026-12-15: a fresh rank waits, big withdrawals are red, stacks count by pieces", function()
+		local g = sample()
+		g.treasury = 100000
+		local now = 1000000
+		g.members[OFFICER].rankAt = now - 3600
+		T.expect(GuildBank.graceLeft(g.members[OFFICER], now)).toBe(Rules.bankGraceHours * 3600 - 3600)
+		T.expect({ GuildBank.withdrawGold(g, OFFICER, 10, now, 5) }).toEqual({ false, "guild.error.grace" })
+		T.expect(GuildBank.graceLeft(g.members[LEADER], now)).toBe(0)
+		local later = now + Rules.bankGraceHours * 3600
+		T.expect((GuildBank.withdrawGold(g, OFFICER, 500, later, 5))).toBe(true)
+		T.expect((g.ledger :: any)[#(g.ledger :: any)].w).toBe(nil)
+		local logged = #(g.log :: any)
+		T.expect((GuildBank.withdrawGold(g, OFFICER, 20000, later, 5))).toBe(true) -- over 10 % of the treasury
+		T.expect((g.ledger :: any)[#(g.ledger :: any)].w).toBe(true)
+		T.expect(#(g.log :: any)).toBe(logged + 1)
+		T.expect((g.log :: any)[#(g.log :: any)].w).toBe(true)
+		-- P6: a stack of 99 costs ceil(99 / stackUnit) of the daily items
+		T.expect(GuildBank.itemCost({ n = 1 })).toBe(1)
+		T.expect(GuildBank.itemCost({ n = Rules.stackUnit })).toBe(1)
+		T.expect(GuildBank.itemCost({ n = 99 })).toBe(math.ceil(99 / Rules.stackUnit))
+		local big = item("big")
+		big.n = Rules.stackUnit * Guild.limit(g, "veteran", "items") + 1
+		assert(GuildBank.putItem(g, MEMBER, big, 1, 0))
+		T.expect({ GuildBank.takeItem(g, VETERAN, 1, "big", 0, 1) }).toEqual({ false, "guild.error.stackLimit", nil })
+	end)
+
+	T.it("audyt 2026-12-15: week rows, podium and patrons of the week before", function()
+		local g = sample()
+		g.treasury = 0
+		assert(GuildBank.deposit(g, MEMBER, 300, 0, 10))
+		assert(GuildBank.deposit(g, OFFICER, 500, 0, 10))
+		assert(GuildBank.deposit(g, VETERAN, 100, 0, 10))
+		assert(GuildBank.deposit(g, MEMBER, 400, 0, 10))
+		T.expect(g.treasury).toBe(1300)
+		local podium = GuildBank.podium(g)
+		T.expect(#podium).toBe(3)
+		T.expect({ podium[1].name, podium[1].score }).toEqual({ "Mem", 700 })
+		T.expect(podium[2].name).toBe("Off")
+		-- put and take back gains nothing
+		assert(GuildBank.putItem(g, LEADER, item("x"), 1, 0, 10))
+		assert(GuildBank.takeItem(g, LEADER, 1, "x", 0, 1, 10))
+		T.expect(GuildBank.score(g.bankWeek and g.bankWeek.by[LEADER])).toBe(0)
+		local summary = GuildBank.summary(g, 10)
+		T.expect(summary[1].name).toBe("Mem")
+		T.expect(#GuildBank.summary(g, 11)).toBe(0)
+		-- the next week turns the podium into the patrons
+		local keys = GuildBank.ensureWeek(g, 11, 99)
+		T.expect(keys).toEqual({ MEMBER, OFFICER, VETERAN })
+		T.expect(GuildBank.isPatron(g, MEMBER, 11)).toBe(true)
+		T.expect(GuildBank.isPatron(g, MEMBER, 12)).toBe(false)
+		T.expect((g.log :: any)[#(g.log :: any)].k).toBe("patrons")
+		T.expect(GuildBank.ensureWeek(g, 11, 99)).toBe(nil)
+		-- a week rolled late is history only (no titles)
+		assert(GuildBank.deposit(g, MEMBER, 50, 0, 11))
+		T.expect(GuildBank.ensureWeek(g, 14, 99)).toBe(nil)
+		T.expect((g.patrons :: any).w).toBe(11)
+		-- deposits give no guild EXP (no pay2win)
+		T.expect(g.exp).toBe(0)
+	end)
+
+	T.it("audyt 2026-12-15: the treasury goal", function()
+		local g = sample()
+		local auto = GuildBank.goalOf(g, 0) :: GuildBank.Goal
+		T.expect(auto.auto).toBe(true)
+		T.expect(auto.locked).toBe(false)
+		T.expect({ GuildBank.setGoal(g, MEMBER, "skill", auto.id) }).toEqual({ false, "guild.error.permission" })
+		T.expect({ GuildBank.setGoal(g, LEADER, "skill", "nope") }).toEqual({ false, "error.badRequest" })
+		local feastId = (GuildSkills.feasts[1] :: any).id
+		T.expect((GuildBank.setGoal(g, LEADER, "feast", feastId))).toBe(true)
+		T.expect({ GuildBank.setGoal(g, LEADER, "feast", feastId) }).toEqual({ false, "guild.error.sameGoal" })
+		local goal = GuildBank.goalOf(g, 0) :: GuildBank.Goal
+		T.expect({ goal.kind, goal.id, goal.auto }).toEqual({ "feast", feastId, false })
+		T.expect(goal.cost > 0).toBe(true)
+		T.expect((GuildBank.setGoal(g, OFFICER, "", ""))).toBe(true) -- officers spend by default
+		T.expect((GuildBank.goalOf(g, 0) :: GuildBank.Goal).auto).toBe(true)
 	end)
 
 	T.it("moves inside the vault swap slots", function()
@@ -323,6 +413,30 @@ T.describe("Guild EXP and weekly goals (S159g)", function()
 		local work = GuildProgress.markClaimed(nil, week, goal.id)
 		T.expect({ GuildProgress.canClaim(g, MEMBER, 1, week, work) }).toEqual({ false, "guild.error.claimed" })
 		T.expect({ GuildProgress.canClaim(g, MEMBER, 1, week + 1, work) }).toEqual({ false, "guild.error.goalNotDone" })
+	end)
+
+	T.it("audit R01 (guild window): the client's goal states and the claimable goals behind the '!'", function()
+		local week = 2900
+		local goals = {
+			{ id = "a", n = 5, target = 5, done = true },
+			{ id = "b", n = 5, target = 5, done = true },
+			{ id = "c", n = 1, target = 5, done = false },
+		}
+		local view = { week = { w = week, goals = goals, mine = Rules.claimMin - 1 } }
+		T.expect(GuildProgress.goalStatus(nil, 1, nil, nil)).toBe("none")
+		T.expect(GuildProgress.goalStatus(view, 4, nil, nil)).toBe("none")
+		T.expect(GuildProgress.goalStatus(view, 1, nil, nil)).toBe("short")
+		T.expect(GuildProgress.goalStatus(view, 3, nil, nil)).toBe("open")
+		T.expect(GuildProgress.claimable(view, nil, nil)).toEqual({})
+		view.week.mine = Rules.claimMin
+		T.expect(GuildProgress.claimable(view, nil, nil)).toEqual({ 1, 2 })
+		-- taken on this character, or (its group) on another character of the account
+		local work = GuildProgress.markClaimed(nil, week, "a")
+		T.expect(GuildProgress.goalStatus(view, 1, work, nil)).toBe("claimed")
+		T.expect(GuildProgress.claimable(view, work, nil)).toEqual({ 2 })
+		-- last week's record takes nothing
+		T.expect(GuildProgress.claimable(view, GuildProgress.markClaimed(nil, week - 1, "a"), nil)).toEqual({ 1, 2 })
+		T.expect(GuildProgress.claimable(nil, nil, nil)).toEqual({})
 	end)
 
 	T.it("audit 2026-10-21: the shards of a goal group once per account and week", function()

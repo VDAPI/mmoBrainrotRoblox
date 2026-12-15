@@ -5,7 +5,8 @@
 local Blessings = require("./Blessings")
 local Bosses = require("./Bosses")
 
-export type Ingredient = { id: string, n: number }
+-- Owner 2026-12-15 (fishing finds, Logic/Ingredients): `alt` may stand in for up to `altMax` of `n` (taken first)
+export type Ingredient = { id: string, n: number, alt: string?, altMax: number? }
 
 export type Group = "blessing" | "travel" | "material" | "elixir"
 
@@ -69,7 +70,13 @@ local LINE_INGREDIENT_EPIC: { [string]: string } = {
 for _, line in Blessings.lines do
 	for rarity = 1, 4 do
 		local ingredients: { Ingredient } = {
-			{ id = BLESSING_HERB[rarity], n = 2 + rarity },
+			{
+				id = BLESSING_HERB[rarity],
+				n = 2 + rarity,
+				-- owner 2026-12-15: the Meadows' reed root (fishing find) stands in for the Meadowsweet
+				alt = if rarity == 1 then "find_reedroot" else nil,
+				altMax = if rarity == 1 then 2 + rarity else nil,
+			},
 			{
 				id = if rarity == 1
 					then LINE_INGREDIENT_COMMON[line] or LINE_INGREDIENT[line]
@@ -99,7 +106,11 @@ add({
 	id = "scroll_protection",
 	group = "travel",
 	result = { id = "scroll_protection", n = 1 },
-	ingredients = { { id = "essence_shard", n = 2 }, { id = "herb_moonpetal", n = 2 } },
+	-- owner 2026-12-15: cuttlefish ink (deep-water find) stands in for one Moonpetal
+	ingredients = {
+		{ id = "essence_shard", n = 2 },
+		{ id = "herb_moonpetal", n = 2, alt = "find_ink", altMax = 1 },
+	},
 	gold = 2000,
 	time = 20 * 60,
 	level = 20,
@@ -124,7 +135,7 @@ add({
 })
 -- Owner 2026-12-15 (audit R01 teleporty P2): the Everlasting Stone of Travel replaces the Everlasting Map Stone and the
 -- five everlasting dungeon stones (a dungeon's entrance is one of its places), brewed as the cheapest of them was (the
--- Meadows dungeon's: from the level that dungeon opens), so the gold way never costs more than before.
+-- Meadows dungeon's: from the level that dungeon opens). Owner 2026-12-15 evening: a prestige item, 200k gold (not 100k).
 add({
 	id = "stone_map_perm",
 	group = "travel",
@@ -134,7 +145,7 @@ add({
 		{ id = "essence_shard", n = 16 },
 		{ id = "rare_heartwood", n = 3 },
 	},
-	gold = 100000,
+	gold = 200000,
 	time = 4 * 3600,
 	level = 20 - Bosses.ENTRY_GAP,
 	short = true, -- "Everlasting Stone of Travel" and "... of Return" read alike in a narrow queue
@@ -158,6 +169,26 @@ add({
 	gold = 300,
 	time = 5 * 60,
 	level = 45,
+})
+
+-- Owner 2026-12-15 (round lowienie-R01): 5 shards fished from lava / an ice hole make the region's rare material
+add({
+	id = "transmute_emberheart",
+	group = "material",
+	result = { id = "rare_emberheart", n = 1 },
+	ingredients = { { id = "find_ember_shard", n = 5 } },
+	gold = 2000,
+	time = 15 * 60,
+	level = 45,
+})
+add({
+	id = "transmute_frostcore",
+	group = "material",
+	result = { id = "rare_frostcore", n = 1 },
+	ingredients = { { id = "find_frost_shard", n = 5 } },
+	gold = 4000,
+	time = 15 * 60,
+	level = 70,
 })
 
 -- Resistance elixirs (1 h, +15 %).

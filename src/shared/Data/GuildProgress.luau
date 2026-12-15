@@ -107,6 +107,17 @@ local Rules = table.freeze({
 	-- least `feastMinPaying` (a big guild no longer pays for members who left the game)
 	feastActiveDays = 7,
 	feastMinPaying = 3,
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec): the bank ledger keeps this many lines (P3); a rank given less than
+	-- `bankGraceHours` ago takes nothing out of the bank (P5, not the leader); a withdrawal of more than
+	-- `bigWithdrawShare` of the treasury is a red line in the guild log (P5); a stack in the vault counts one item of the
+	-- daily limit per `stackUnit` pieces (P6); the `patronCount` biggest givers of a week (gold + merchant value of the
+	-- items put in, minus what they took) are its patrons, with a cosmetic title for `patronDays` (P4, no guild EXP).
+	ledgerMax = 250,
+	bankGraceHours = 48,
+	bigWithdrawShare = 0.1,
+	stackUnit = 25,
+	patronCount = 3,
+	patronDays = 7,
 })
 
 -- 2026-12-15 (audyt-spolecznosc P3): guild level -> extra minutes of every feast from that level on (the levels that

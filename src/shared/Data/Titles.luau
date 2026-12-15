@@ -229,6 +229,14 @@ local specs: { TitleSpec } = {
 		rarity = "epic",
 		source = { key = "title.src.weekly" },
 	},
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec P4): one of the 3 biggest givers of a guild's bank in a week, 7 days
+	-- (mail `timedTitle`, GuildService). Cosmetic only.
+	{
+		id = "guild_patron",
+		nameKey = "title.guild_patron",
+		req = { kind = "timed" },
+		color = "#E8C66A",
+	},
 	-- S129 (DESIGN-17 §7): the top 100 of a Blood Moon region, 7 days from the end of the event (mail `timedTitle`);
 	-- not "bloodied" (10 PvP kills). Published on the wiki with the Blood Moon article (S131).
 	{
@@ -984,6 +992,18 @@ local specs: { TitleSpec } = {
 		nameKey = "title.kr_fortress",
 		req = { kind = "achievement", id = "inv_flawless" },
 		rarity = "epic",
+	},
+	{
+		id = "kr_quickaxe",
+		nameKey = "title.kr_quickaxe",
+		req = { kind = "achievement", id = "grimrok_fast" },
+		rarity = "rare",
+	},
+	{
+		id = "kr_unbowed",
+		nameKey = "title.kr_unbowed",
+		req = { kind = "achievement", id = "grimrok_flawless" },
+		rarity = "rare",
 	},
 	{
 		id = "kr_chronicler",

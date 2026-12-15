@@ -198,6 +198,12 @@ function Overlay.new(scope: Scope): Api
 	eventTime.Visible = false
 	counter(scales, eventTime)
 	local eventClock = 0
+	-- owner 2026-12-15: the fishing shoal (ShoalService) over its spot, under the events filter
+	local shoalMarker = plated(scales, frame, "≈", Theme.tint(UiPalette.map.fishing), Theme.TextSize.Body, 11)
+	local shoalTime = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
+	shoalTime.Size = UDim2.fromOffset(70, 18)
+	shoalTime.Visible = false
+	counter(scales, shoalTime)
 	-- S149b: the world boss over its barrow
 	local bossColor = Theme.tint(UiPalette.map.worldBoss)
 	local bossMarker = label(frame, "👑", bossColor, Theme.TextSize.Large, 12)
@@ -486,6 +492,16 @@ function Overlay.new(scope: Scope): Api
 					local t = Workspace:GetServerTimeNow()
 					eventTime.Text = Time.format((if event.phase == "warn" then event.startsAt else event.endsAt) - t)
 				end
+			end
+			local shoal = State.Get({ "shoal" })
+			local shoalOn = not hidden.event and type(shoal) == "table" and shoal.map == cached.mapId
+			shoalMarker.Visible = shoalOn
+			shoalTime.Visible = shoalOn
+			if shoalOn and type(shoal) == "table" then
+				local p = Canvas.toPixel(cached, shoal.x, shoal.z)
+				shoalMarker.Position = UDim2.fromOffset(p.X, p.Y)
+				shoalTime.Position = UDim2.fromOffset(p.X, p.Y + 26 / z)
+				shoalTime.Text = Time.format(shoal.endsAt - Workspace:GetServerTimeNow())
 			end
 			-- S149b: the world boss's live state over its barrow
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())

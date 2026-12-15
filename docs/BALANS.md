@@ -21312,42 +21312,51 @@ Leczenie za zabicie (E5): suma haka `killHeal` i po limicie `Traits.killHeal` (l
 
 ### PvP
 
-Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika). Kontrakty nie dają celu bezwzględnego (lista „Dla właściciela”).
+Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika).
+
+Od 2026-12-15 (audyt pvp_strefy P5): cios i tyknięcie gracza w gracza ×0,75 do poz. 20, liniowo do ×0,35 na poz. 100 (poziom napastnika, `Damage.pvpModifier`), a część jednego ciosu ponad 5% maks. HP celu liczy się ×0,2 (`Damage.pvpKnee`; w modelu średni cios, tyknięcia z tym samym udziałem). Cel właściciela: 6–15 s na każdym poziomie; `balance.spec` F.ttk pilnuje 5–18 s dla każdej pary. Przed zmianą: 3,4–13,3 s na 45, 1,3–7,5 s na 100.
+
+| napastnik → obrońca, 20 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
+| --- | --: | --: | --: | --: | --: |
+| berserker.fury | 13,4 (14,0 / 12,6) | 15,3 (15,9 / 14,6) | 13,3 (14,0 / 12,5) | 12,7 (13,3 / 11,9) | 14,9 (15,6 / 14,3) |
+| inquisitor.solo | 12,7 (12,7 / 12,1) | 16,7 (16,1 / 13,8) | 13,1 (13,1 / 12,4) | 12,9 (12,9 / 12,3) | 14,9 (14,7 / 13,2) |
+| marksman.kingslayer | 12,4 (12,7 / 11,6) | 14,3 (14,4 / 13,5) | 12,4 (12,7 / 11,5) | 11,7 (12,0 / 10,9) | 14,0 (14,2 / 13,3) |
+| destroyer.destroyerBoss | 12,3 (12,6 / 11,4) | 14,5 (14,6 / 13,6) | 12,5 (12,8 / 11,5) | 12,5 (12,8 / 11,6) | 13,8 (14,1 / 13,0) |
 
 | napastnik → obrońca, 45 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
 | --- | --: | --: | --: | --: | --: |
-| berserker.fury | 6,0 (6,2 / 5,0) | 8,6 (8,7 / 7,2) | 5,1 (5,3 / 4,3) | 4,6 (4,8 / 3,9) | 8,7 (8,9 / 7,3) |
-| inquisitor.solo | 8,8 (8,8 / 7,3) | 13,3 (12,9 / 11,0) | 8,1 (8,1 / 6,7) | 8,5 (8,5 / 7,1) | 12,5 (12,3 / 10,4) |
-| marksman.kingslayer | 4,4 (4,6 / 3,6) | 6,3 (6,5 / 5,2) | 3,7 (3,9 / 3,1) | 3,4 (3,6 / 2,8) | 6,4 (6,7 / 5,3) |
-| destroyer.destroyerBoss | 4,0 (4,2 / 3,3) | 5,9 (6,1 / 4,9) | 3,6 (3,9 / 3,0) | 3,8 (4,1 / 3,2) | 5,6 (5,9 / 4,6) |
+| berserker.fury | 11,8 (12,4 / 11,0) | 13,6 (14,1 / 12,9) | 11,3 (11,8 / 10,4) | 10,5 (11,0 / 9,7) | 13,6 (14,2 / 12,8) |
+| inquisitor.solo | 12,0 (12,0 / 11,4) | 13,4 (13,3 / 12,9) | 12,1 (12,1 / 11,4) | 11,9 (11,9 / 11,3) | 13,2 (13,1 / 12,6) |
+| marksman.kingslayer | 9,6 (9,8 / 8,8) | 11,2 (11,3 / 10,4) | 9,0 (9,3 / 8,2) | 8,4 (8,7 / 7,6) | 11,2 (11,3 / 10,4) |
+| destroyer.destroyerBoss | 9,8 (10,1 / 8,9) | 11,9 (12,1 / 11,0) | 9,5 (9,9 / 8,6) | 9,6 (10,0 / 8,7) | 11,5 (11,8 / 10,6) |
 
 | napastnik → obrońca, 70 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
 | --- | --: | --: | --: | --: | --: |
-| berserker.fury | 4,5 (4,6 / 3,8) | 6,2 (6,3 / 5,2) | 3,7 (3,7 / 3,1) | 2,8 (2,8 / 2,3) | 6,2 (6,3 / 5,2) |
-| inquisitor.solo | 6,6 (6,6 / 5,5) | 10,0 (9,7 / 8,3) | 6,0 (6,0 / 5,0) | 5,2 (5,2 / 4,4) | 9,2 (9,1 / 7,7) |
-| marksman.kingslayer | 3,0 (3,2 / 2,5) | 4,2 (4,4 / 3,5) | 2,5 (2,6 / 2,1) | 1,8 (2,0 / 1,5) | 4,2 (4,4 / 3,5) |
-| destroyer.destroyerBoss | 2,9 (3,1 / 2,4) | 4,3 (4,5 / 3,6) | 2,6 (2,7 / 2,1) | 2,3 (2,4 / 1,9) | 4,0 (4,2 / 3,3) |
+| berserker.fury | 11,5 (12,0 / 10,7) | 13,2 (13,6 / 12,4) | 11,1 (11,6 / 10,2) | 9,0 (9,4 / 8,1) | 13,0 (13,6 / 12,3) |
+| inquisitor.solo | 11,8 (11,8 / 11,2) | 13,3 (13,2 / 12,7) | 12,6 (12,6 / 11,8) | 11,0 (11,0 / 10,3) | 12,9 (12,9 / 12,4) |
+| marksman.kingslayer | 8,8 (9,0 / 8,0) | 10,2 (10,3 / 9,4) | 8,4 (8,7 / 7,6) | 6,7 (6,9 / 6,0) | 10,1 (10,3 / 9,4) |
+| destroyer.destroyerBoss | 9,3 (9,6 / 8,4) | 11,5 (11,6 / 10,5) | 9,2 (9,6 / 8,2) | 8,2 (8,5 / 7,3) | 10,9 (11,2 / 10,0) |
 
 | napastnik → obrońca, 100 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
 | --- | --: | --: | --: | --: | --: |
-| berserker.fury | 3,5 (3,5 / 2,9) | 4,7 (4,7 / 3,9) | 3,1 (3,1 / 2,6) | 2,1 (2,1 / 1,7) | 5,0 (5,1 / 4,2) |
-| inquisitor.solo | 5,1 (5,1 / 4,3) | 7,5 (7,3 / 6,3) | 5,0 (5,0 / 4,2) | 4,1 (4,1 / 3,4) | 7,1 (7,0 / 5,9) |
-| marksman.kingslayer | 2,2 (2,3 / 1,8) | 2,9 (3,0 / 2,4) | 1,9 (2,0 / 1,6) | 1,3 (1,4 / 1,1) | 3,1 (3,3 / 2,6) |
-| destroyer.destroyerBoss | 2,1 (2,3 / 1,8) | 3,1 (3,2 / 2,6) | 2,0 (2,2 / 1,7) | 1,7 (1,8 / 1,4) | 2,9 (3,1 / 2,4) |
+| berserker.fury | 11,9 (12,5 / 11,1) | 13,5 (13,9 / 12,7) | 12,2 (12,8 / 11,3) | 9,3 (9,7 / 8,5) | 13,6 (14,2 / 12,9) |
+| inquisitor.solo | 12,2 (12,2 / 11,6) | 13,5 (13,4 / 13,0) | 13,6 (13,6 / 12,8) | 11,4 (11,4 / 10,7) | 13,3 (13,2 / 12,7) |
+| marksman.kingslayer | 8,6 (8,9 / 7,9) | 9,9 (10,0 / 9,1) | 8,8 (9,1 / 7,9) | 6,5 (6,8 / 5,8) | 10,1 (10,2 / 9,4) |
+| destroyer.destroyerBoss | 9,7 (10,0 / 8,7) | 11,7 (11,8 / 10,7) | 10,1 (10,5 / 9,0) | 8,5 (8,8 / 7,6) | 11,3 (11,5 / 10,3) |
 
 Cechy warunkowe i obronne (STATY 8): wartość w PvP / w PvE w pojedynku lustrzanym (≤ 0,55).
 
 | cecha | 45 | 70 | 100 |
 | --- | --: | --: | --: |
-| beheading | 2,6% / 4,8% = 0,53 | 2,6% / 4,8% = 0,53 | 2,5% / 4,8% = 0,53 |
-| easyPrey | 2,8% / 5,5% = 0,52 | 2,8% / 5,5% = 0,52 | 2,9% / 5,5% = 0,51 |
-| runicSeal | 1,9% / 3,9% = 0,50 | 1,9% / 3,9% = 0,50 | 1,9% / 3,9% = 0,50 |
-| fullDraw | 3,3% / 6,5% = 0,50 | 2,9% / 5,7% = 0,50 | 2,7% / 5,3% = 0,50 |
-| bonebreaker | 3,1% / 6,5% = 0,49 | 3,1% / 6,4% = 0,49 | 3,1% / 6,4% = 0,49 |
-| swordplay | 4,1% / 9,4% = 0,44 | 6,5% / 14,7% = 0,44 | 10,0% / 22,8% = 0,44 |
-| parry | 1,4% / 2,9% = 0,48 | 1,4% / 3,0% = 0,47 | 1,4% / 3,0% = 0,47 |
-| savingBlow | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,49 | 1,3% / 2,6% = 0,49 |
-| elementalMight | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 |
+| beheading | 1,0% / 4,8% = 0,22 | 1,1% / 4,8% = 0,22 | 1,0% / 4,8% = 0,21 |
+| easyPrey | 1,3% / 5,5% = 0,24 | 1,5% / 5,5% = 0,26 | 1,4% / 5,5% = 0,25 |
+| runicSeal | 1,2% / 3,9% = 0,31 | 1,3% / 3,9% = 0,33 | 1,3% / 3,9% = 0,33 |
+| fullDraw | 1,6% / 6,5% = 0,25 | 1,6% / 5,7% = 0,28 | 1,4% / 5,3% = 0,27 |
+| bonebreaker | 2,9% / 6,5% = 0,45 | 0,6% / 6,4% = 0,10 | 3,1% / 6,4% = 0,49 |
+| swordplay | 0,8% / 9,4% = 0,09 | 1,4% / 14,7% = 0,09 | 6,8% / 22,8% = 0,30 |
+| parry | 0,3% / 2,9% = 0,12 | 0,4% / 3,0% = 0,13 | 0,4% / 3,0% = 0,12 |
+| savingBlow | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 |
+| elementalMight | 0,7% / 2,6% = 0,25 | 0,7% / 2,6% = 0,28 | 0,7% / 2,6% = 0,27 |
 
 Ogłuszenie Wstrząsem: 1,3% / 1,3% / 1,3% czasu walki (≤ 2%); tyknięcie umiejętności PvP / PvE 0,60.
 
@@ -21742,158 +21751,238 @@ Pomyślność (relikwia Kapłana Fortuny): +8,0% (Zwykła) do +15,0% (Mityczna +
 | E5 · Strażnik: Żniwo M+9 + myth_killHeal + 3× leg_killHeal · L100 | 15,00 | ≤ 15,00 | w paśmie | S88 (asertowane) |
 | E5 · Berserker „Rzeźnik”: Krwiopijca 3 + myth_killHeal + 1× leg_killHeal · L100 | 15,00 | ≤ 15,00 | w paśmie | S88 (asertowane) |
 | E5 · Berserker „Rzeźnik”: Krwiopijca 3 + myth_killHeal + 3× leg_killHeal · L100 | 15,00 | ≤ 15,00 | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → berserker.fury · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L20 | 13,40 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L20 | 15,26 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L20 | 13,34 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L20 | 12,68 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L20 | 14,94 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L20 | 12,74 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L20 | 16,66 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L20 | 13,06 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L20 | 12,87 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L20 | 14,86 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L20 | 12,43 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L20 | 14,28 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L20 | 12,37 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L20 | 11,73 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L20 | 13,99 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L20 | 12,28 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L20 | 14,45 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L20 | 12,46 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L20 | 12,48 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L20 | 13,84 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L45 | 11,83 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L45 | 13,64 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L45 | 11,28 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L45 | 10,54 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L45 | 13,57 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L45 | 12,04 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L45 | 13,43 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L45 | 12,11 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L45 | 11,92 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L45 | 13,16 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L45 | 9,56 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L45 | 11,17 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L45 | 9,05 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L45 | 8,42 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L45 | 11,16 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L45 | 9,80 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L45 | 11,92 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L45 | 9,52 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 9,63 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L45 | 11,52 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L70 | 11,49 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L70 | 13,17 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L70 | 11,13 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L70 | 8,99 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L70 | 13,02 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L70 | 11,83 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L70 | 13,27 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L70 | 12,65 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L70 | 10,98 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L70 | 12,95 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L70 | 8,77 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L70 | 10,19 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L70 | 8,42 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L70 | 6,68 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L70 | 10,12 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L70 | 9,30 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L70 | 11,46 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L70 | 9,23 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 8,17 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L70 | 10,94 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L100 | 11,92 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L100 | 13,47 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L100 | 12,25 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L100 | 9,34 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L100 | 13,64 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L100 | 12,21 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L100 | 13,50 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L100 | 13,63 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L100 | 11,39 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L100 | 13,25 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L100 | 8,61 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L100 | 9,87 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L100 | 8,81 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L100 | 6,54 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L100 | 10,08 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L100 | 9,65 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L100 | 11,65 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L100 | 10,07 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 8,49 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L100 | 11,26 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → berserker.fury · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → inquisitor.solo · L45 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → inquisitor.solo · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → marksman.kingslayer · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → marksman.kingslayer · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → destroyer.destroyerBoss · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → destroyer.destroyerBoss · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → guardian.loner · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → guardian.loner · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → guardian.loner · L45 | 0,2% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → berserker.fury · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → inquisitor.solo · L45 | 1,03 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → inquisitor.solo · L45 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → marksman.kingslayer · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → destroyer.destroyerBoss · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → guardian.loner · L45 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → guardian.loner · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → guardian.loner · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → berserker.fury · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → berserker.fury · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → inquisitor.solo · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → inquisitor.solo · L45 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → marksman.kingslayer · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → marksman.kingslayer · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → guardian.loner · L45 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → guardian.loner · L45 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → guardian.loner · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → berserker.fury · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → berserker.fury · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L45 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → guardian.loner · L45 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → guardian.loner · L45 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → guardian.loner · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.tick · tyknięcie umiejętności PvP / PvE · L45 | 0,60 | 0,59–0,61 | w paśmie | S88 (asertowane) |
-| F.half · beheading · L45 | 53,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · easyPrey · L45 | 51,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · runicSeal · L45 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · fullDraw · L45 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · bonebreaker · L45 | 48,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · swordplay · L45 | 44,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · parry · L45 | 47,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · savingBlow · L45 | 49,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · elementalMight · L45 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · beheading · L45 | 21,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · easyPrey · L45 | 23,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · runicSeal · L45 | 31,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · fullDraw · L45 | 25,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · bonebreaker · L45 | 44,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · swordplay · L45 | 9,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · parry · L45 | 11,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · savingBlow · L45 | 49,8% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · elementalMight · L45 | 25,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
 | F.stun · Wstrząs: ogłuszenie / czas walki · L45 | 1,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → berserker.fury · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → berserker.fury · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → inquisitor.solo · L70 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → inquisitor.solo · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → marksman.kingslayer · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → marksman.kingslayer · L70 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → destroyer.destroyerBoss · L70 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → destroyer.destroyerBoss · L70 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → guardian.loner · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → marksman.kingslayer · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → destroyer.destroyerBoss · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → guardian.loner · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → guardian.loner · L70 | 0,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → berserker.fury · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → inquisitor.solo · L70 | 1,03 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → inquisitor.solo · L70 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → marksman.kingslayer · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → destroyer.destroyerBoss · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → guardian.loner · L70 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → guardian.loner · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → guardian.loner · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → berserker.fury · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → berserker.fury · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → inquisitor.solo · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → inquisitor.solo · L70 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → marksman.kingslayer · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → marksman.kingslayer · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → guardian.loner · L70 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → guardian.loner · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → guardian.loner · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → berserker.fury · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → berserker.fury · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → guardian.loner · L70 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → guardian.loner · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → guardian.loner · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.tick · tyknięcie umiejętności PvP / PvE · L70 | 0,60 | 0,59–0,61 | w paśmie | S88 (asertowane) |
-| F.half · beheading · L70 | 53,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · easyPrey · L70 | 51,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · runicSeal · L70 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · fullDraw · L70 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · bonebreaker · L70 | 48,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · swordplay · L70 | 43,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · parry · L70 | 46,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · savingBlow · L70 | 49,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · elementalMight · L70 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · beheading · L70 | 22,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · easyPrey · L70 | 26,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · runicSeal · L70 | 33,3% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · fullDraw · L70 | 28,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · bonebreaker · L70 | 10,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · swordplay · L70 | 9,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · parry · L70 | 12,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · savingBlow · L70 | 49,8% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · elementalMight · L70 | 27,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
 | F.stun · Wstrząs: ogłuszenie / czas walki · L70 | 1,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → berserker.fury · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → berserker.fury · L100 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → inquisitor.solo · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → berserker.fury · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → inquisitor.solo · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → marksman.kingslayer · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → marksman.kingslayer · L100 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → destroyer.destroyerBoss · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → destroyer.destroyerBoss · L100 | 0,2% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → guardian.loner · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → marksman.kingslayer · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → destroyer.destroyerBoss · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → guardian.loner · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → guardian.loner · L100 | 0,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → berserker.fury · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → inquisitor.solo · L100 | 1,03 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → inquisitor.solo · L100 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → marksman.kingslayer · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → destroyer.destroyerBoss · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → guardian.loner · L100 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → guardian.loner · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → guardian.loner · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → berserker.fury · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → berserker.fury · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → inquisitor.solo · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → inquisitor.solo · L100 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → marksman.kingslayer · L100 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → marksman.kingslayer · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → guardian.loner · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → guardian.loner · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → guardian.loner · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → berserker.fury · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → berserker.fury · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → guardian.loner · L100 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → guardian.loner · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → guardian.loner · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.tick · tyknięcie umiejętności PvP / PvE · L100 | 0,60 | 0,59–0,61 | w paśmie | S88 (asertowane) |
-| F.half · beheading · L100 | 53,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · easyPrey · L100 | 51,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · runicSeal · L100 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · fullDraw · L100 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · bonebreaker · L100 | 48,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · swordplay · L100 | 43,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · parry · L100 | 46,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · savingBlow · L100 | 49,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · elementalMight · L100 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · beheading · L100 | 21,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · easyPrey · L100 | 24,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · runicSeal · L100 | 33,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · fullDraw · L100 | 26,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · bonebreaker · L100 | 48,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · swordplay · L100 | 29,8% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · parry · L100 | 12,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · savingBlow · L100 | 49,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · elementalMight · L100 | 26,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
 | F.stun · Wstrząs: ogłuszenie / czas walki · L100 | 1,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | G.cap · K1 + Fortuna: szczęście przed limitem · L45 | 47,94 | ≤ 100,00 | w paśmie | S88 (asertowane) |
 | G.cap · K2 + Fortuna: szczęście przed limitem · L45 | 78,03 | ≤ 100,00 | w paśmie | S88 (asertowane) |

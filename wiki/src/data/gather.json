@@ -6,6 +6,8 @@
     {"category":"herb","color":"#3F6B35","id":"bush_moonpetal","level":30,"loot":[{"chance":1,"id":"herb_moonpetal","max":2,"min":1}],"name":{"en":"Moonpetal","pl":"Księżycowy Płatek"},"respawn":45,"shape":"bush","time":1.5},
     {"category":"herb","color":"#3F6B35","id":"bush_nightshade","level":20,"loot":[{"chance":1,"id":"herb_nightshade","max":2,"min":1}],"name":{"en":"Nightshade","pl":"Psianka"},"respawn":45,"shape":"bush","time":1.5},
     {"category":"fishing","color":"#2F6FA3","id":"fishing_ashen","level":50,"loot":[],"name":{"en":"Lava fishing spot","pl":"Lawowe łowisko"},"respawn":0,"shape":"water","spot":"ashen","time":0,"tool":"fishing_rod"},
+    {"category":"fishing","color":"#2F6FA3","id":"fishing_coast_bay","level":10,"loot":[],"name":{"en":"Bay","pl":"Zatoka"},"respawn":0,"shape":"water","spot":"coast_bay","time":0,"tool":"fishing_rod"},
+    {"category":"fishing","color":"#2F6FA3","id":"fishing_coast_deep","level":15,"loot":[],"name":{"en":"Deep water","pl":"Głęboka woda"},"respawn":0,"shape":"water","spot":"coast_deep","time":0,"tool":"fishing_rod"},
     {"category":"fishing","color":"#2F6FA3","id":"fishing_duskwood","level":25,"loot":[],"name":{"en":"Swamp fishing spot","pl":"Bagienne łowisko"},"respawn":0,"shape":"water","spot":"duskwood","time":0,"tool":"fishing_rod"},
     {"category":"fishing","color":"#2F6FA3","id":"fishing_frostpeak","level":75,"loot":[],"name":{"en":"Ice hole","pl":"Przerębel"},"respawn":0,"shape":"water","spot":"frostpeak","time":0,"tool":"fishing_rod"},
     {"category":"fishing","color":"#2F6FA3","id":"fishing_meadows","level":1,"loot":[],"name":{"en":"Fishing spot","pl":"Łowisko"},"respawn":0,"shape":"water","spot":"meadows","time":0,"tool":"fishing_rod"},

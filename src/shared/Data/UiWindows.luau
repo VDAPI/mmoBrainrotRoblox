@@ -45,6 +45,7 @@ UiWindows.list = table.freeze({
 	huntshop = win("S136", "paper", { "UI/Screens/HuntShopWindow.luau" }),
 	wanderer = win("S136", "paper", { "UI/Screens/WanderingMerchantWindow.luau" }), -- S159w
 	portalshop = win("S136", "paper", { "UI/Screens/PortalShopWindow.luau" }), -- S160k
+	angler = win("S136", "paper", { "UI/Screens/AnglerWindow.luau" }), -- owner 2026-12-15: the Master Angler
 	auction = win("S136", "paper", { "UI/Screens/AuctionWindow" }),
 	-- powroty merge 2026-12-15: the one window of the daily / weekly notices (any board, the HUD line, the journal)
 	questboard = win("S136", "paper", { "UI/Screens/QuestBoard.luau" }),
@@ -59,6 +60,7 @@ UiWindows.list = table.freeze({
 	dungeon = win("S136", "paper", { "UI/Screens/DungeonWindow.luau" }),
 	login = win("S136", "paper", { "UI/Screens/LoginReward.luau" }),
 	lootlog = win("S136", "paper", { "UI/Screens/LootLog.luau" }),
+	chatshown = win("audyt-czat", "paper", { "UI/Screens/ChatShown.luau" }), -- 2026-12-15: items shown in the chat
 	stonepicker = win("S136", "paper", { "UI/Screens/StonePicker.luau" }),
 	premium = win("S136", "paper", { "UI/Screens/PremiumShop" }),
 	vip = win("S136", "paper", { "UI/Screens/VipWindow.luau" }),

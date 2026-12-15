@@ -323,6 +323,23 @@ local function activeIn(run: Run, player: Player): boolean
 	return stat ~= nil and (stat.dmg > 0 or stat.heal > 0 or stat.shield > 0 or stat.intercept > 0)
 end
 
+-- lochy-R01 (Data/Bosses.feats): the feats of a won fight for `player` ("<boss>_<feat>"), from the fight log.
+local function featsOf(run: Run, player: Player, winners: number): { string }
+	local feats = run.def.feats
+	local snap = if feats and run.fightId then FightLogService.Snapshot(run.fightId, player) else nil
+	if not feats or not snap then
+		return {}
+	end
+	local out = {}
+	if feats.fast and snap.time <= feats.fast then
+		table.insert(out, `{run.def.id}_fast`)
+	end
+	if feats.flawless and winners >= feats.flawless and snap.deaths == 0 then
+		table.insert(out, `{run.def.id}_flawless`)
+	end
+	return out
+end
+
 local function reward(run: Run): { [Player]: { any } }
 	local drops: { [Player]: { any } } = {}
 	local winners = present(run)
@@ -376,12 +393,16 @@ local function reward(run: Run): { [Player]: { any } }
 			local exp = math.floor(Exp.bossExpFor(char.level, def.level, expShares[i]) + 0.5)
 			LevelService.GiveExp(player, exp, "boss")
 			-- S151: `party` = the winners present (achievements: a won fight in a full party)
-			-- audit lochy 2026-12-15: `feats` = the mastery feats of the fight (Logic/BossFeats, achievements);
-			-- powroty/bestiariusz: `seconds` from the boss's appearance (the statistics book's quickest fight)
+			-- audit lochy 2026-12-15: `feats` = the mastery feats of the fight (Logic/BossFeats, achievements); lochy-R01:
+			-- + the player's own feats (Data/Bosses.feats); powroty/bestiariusz: `seconds` = the quickest fight record
+			local feats = table.clone(run.feats or {})
+			for _, feat in featsOf(run, player, n) do
+				table.insert(feats, feat)
+			end
 			QuestEvents.fire(
 				player,
 				"boss",
-				{ bossId = def.id, party = n, feats = run.feats, seconds = os.clock() - run.startedAt }
+				{ bossId = def.id, party = n, feats = feats, seconds = os.clock() - run.startedAt }
 			)
 			SeasonService.Add(player, "boss") -- S152: a won boss fight (Config.Boss.dailyRuns applies)
 			local gold = math.floor(shares[i] * (1 + StatService.GetValue(player, "goldBonus") / 100) + 0.5)
@@ -565,7 +586,13 @@ local function publish(run: Run)
 		channel = nil :: any,
 		returns = run.returns, -- audit lochy-R01 P1: the party's comebacks left
 		maxReturns = Config.Boss.returns,
+		falter = nil :: number?, -- lochy-R01: the finale's falter end (server time)
+		spoke = boss.spoke or nil,
 	}
+	local falter = boss:FalterEnds()
+	if falter then
+		value.falter = Workspace:GetServerTimeNow() + math.max(0, falter - os.clock())
+	end
 	if not run.def.world then
 		local at = Workspace:GetServerTimeNow() - (os.clock() - boss.startedAt)
 		value.enrageAt = math.floor(at + run.def.enrageAfter + 0.5)
@@ -590,8 +617,15 @@ end
 local function services(run: Run): Boss.Services
 	return {
 		spawnCustom = MonsterService.SpawnCustom,
-		spawnMonster = function(monsterId: string, level: number, at: CFrame, attributes: { [string]: any }?)
-			local monster = MonsterService.SpawnAt(monsterId, "normal", level, at, nil, attributes)
+		spawnMonster = function(
+			monsterId: string,
+			level: number,
+			at: CFrame,
+			attributes: { [string]: any }?,
+			variant: string?
+		)
+			local kind: "normal" | "elite" = if variant == "elite" then "elite" else "normal" -- lochy-R01
+			local monster = MonsterService.SpawnAt(monsterId, kind, level, at, nil, attributes)
 			if monster then
 				monster:SetCap(run.cap) -- S157: the helpers share the boss's cap
 			end
@@ -653,6 +687,14 @@ local function services(run: Run): Boss.Services
 				end
 			end
 			return math.max(n, #present(run))
+		end,
+		-- lochy-R01 (Data/Bosses.school): a threat's hint for the members who never beat this boss (account set)
+		hint = function(key: string)
+			for _, member in present(run) do
+				if PlayerStateService.Get(member, { "account", "ach", "s", "bosses", run.def.id }) ~= true then
+					Net.Fire(member, "BossHint", key)
+				end
+			end
 		end,
 	}
 end
@@ -1356,6 +1398,46 @@ function DungeonService.ForcePhase(player: Player, phase: number): boolean
 	return false
 end
 
+-- lochy-R01 (Morvane P2 "the queen's name"): a fighter on the boss's story quest speaks its name while it falters
+-- after the broken finale (ChannelSpec.finale.quest). Once per falter; the story line for the speaker, the others see
+-- who spoke (BossHint: the note line under the boss bar). Returns ok.
+local function speakName(player: Player): boolean
+	for _, run in runs do
+		local boss = run.boss
+		if boss and table.find(run.members, player) then
+			local finale = nil
+			for _, attack in run.def.attacks do
+				finale = finale or (attack.channel and attack.channel.finale)
+			end
+			local char = character(player)
+			local main = char and char.quests.main
+			if
+				not finale
+				or not finale.quest
+				or boss.spoke
+				or not boss:FalterEnds()
+				or not main
+				or main.id ~= finale.quest
+				or not table.find(fighters(run), player)
+			then
+				return false
+			end
+			boss.spoke = true
+			-- the story's lines go to the note line under the boss bar (BossHint), never over the fight's message
+			local name = nameOf(player)
+			for _, member in present(run) do
+				if member == player then
+					Net.Fire(member, "BossHint", `story.{run.def.id}.name`)
+				else
+					Net.Fire(member, "BossHint", `story.{run.def.id}.spoken`, { name = name })
+				end
+			end
+			return true
+		end
+	end
+	return false
+end
+
 function DungeonService.Init(registry)
 	SeasonService = registry.Get("SeasonService")
 	PlayerStateService = registry.Get("PlayerStateService")
@@ -1393,6 +1475,7 @@ function DungeonService.Start()
 			end
 		end
 	end)
+	Net.Handle("BossSpeakName", speakName) -- lochy-R01
 	PartyService.Changed:Connect(function(party: any)
 		for _, member in party.members do
 			cancelChecksWith(member)

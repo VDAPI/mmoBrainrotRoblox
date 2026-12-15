@@ -48,6 +48,9 @@ local Mail = table.freeze({
 	-- 2026-12-15: game, auction and admin parcels always fit up to this hard cap (gold from a sale is never lost)
 	maxParcelsGame = 300,
 	maxItemsPerParcel = 10,
+	-- audyt-spolecznosc 2026-12-15: a parcel that will go back or vanish this many days before its term turns red
+	-- in the mail window and is named in a notice at login (Logic/Mail.term)
+	warnDays = 2,
 })
 
 return table.freeze({

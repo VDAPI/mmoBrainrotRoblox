@@ -142,6 +142,9 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 					Size = 64,
 					LayoutOrder = i,
 					Placeholder = GLYPHS[slot],
+					-- 2026-12-15 (audyt-spolecznosc P8): the empty slot silhouettes of the character window, the glyph
+					-- only until they load
+					PlaceholderArt = UiArt.slot(slot),
 					EmptyTooltip = Text.get(use, `slot.{slot}`),
 				})
 			)

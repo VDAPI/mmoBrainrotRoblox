@@ -421,7 +421,7 @@ describe("textcaps T2: universal rules", function()
 		end
 		fail(problems, "another word for the party or its leader")
 		expect(pl["window.party.title"]).toBe("Grupa")
-		expect(pl["party.promote"]).toBe("Lider")
+		expect(pl["party.promote"]).toBe("Oddaj lidera") -- audyt-spolecznosc 2026-12-15 (druzyna P8)
 		expect(pl["guild.leader"]).toBe("Przywódca")
 		expect(string.find(pl["arena.team.ally"], "drużyna", 1, true) ~= nil).toBe(true)
 		expect(string.find(pl["arena.net.partyLeft"], "grupę", 1, true) ~= nil).toBe(true) -- the party, left for a match

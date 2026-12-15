@@ -295,10 +295,10 @@ UiPalette.zoneText = {
 	red = "#FF9080",
 }
 
--- S136: chat channel colours (ChatController) on the Roblox chat window (`window`, its default background).
--- General = iron.text, system = brass.bright.
+-- S136: chat channel colours (ChatController) on the chat window (`window`). General = iron.text, system = brass.bright.
+-- Audit czat 2026-12-15: the window is the HUD's iron (iron.sunken; it was Roblox's default #191B1D).
 UiPalette.chat = {
-	window = "#191B1D",
+	window = "#211910",
 	trade = "#E0A23B",
 	party = "#6FB3FF",
 	guild = "#6FD38A",

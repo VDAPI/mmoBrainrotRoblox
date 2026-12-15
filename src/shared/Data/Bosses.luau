@@ -22,7 +22,10 @@ local Families = require("./Families")
 -- (one golden circle rule for every boss: SPLIT below).
 -- S149: `count` = how many fighters are marked at once (without repeats, default 1)
 export type MarkSpec = { seconds: number, self: number, count: number? }
-export type ChannelSpec = { seconds: number, breakPct: number, stagger: number }
+export type ChannelSpec = { seconds: number, breakPct: number, stagger: number, finale: FinaleSpec? }
+-- lochy-R01 (Morvane P2 "the queen's name"): a channel broken in `phase` staggers the boss for `stagger` s instead and
+-- it takes `taken` x damage meanwhile (Monster.damageTakenMul); a fighter on `quest` may speak her name (DungeonService)
+export type FinaleSpec = { phase: number, stagger: number, taken: number, quest: string? }
 
 export type Attack = {
 	id: string,
@@ -45,6 +48,9 @@ export type Attack = {
 	delivery: ("melee" | "ranged")?,
 	-- S134: a big blow to dodge (the model counts it as dodged); never on a mechanic
 	avoid: boolean?,
+	-- lochy-R01 (Morvane P1): the area stays as a ground hazard for `linger` s after the blow (Entities/Boss draws it
+	-- and ticks BossTuning.hazards[boss][attack id] every second on whoever stands in it)
+	linger: number?,
 	-- S134: a party mechanic (Logic/BossMechanics) and its numbers
 	mechanic: ("split" | "mark" | "channel")?,
 	mark: MarkSpec?, -- seconds to the blast; self: the marked one's damage multiplier
@@ -59,6 +65,14 @@ export type Summon = {
 	count: number,
 	every: number?, -- repeat interval while the phase lasts
 	shield: boolean?, -- the boss is invulnerable while these summons live
+	-- lochy-R01 (Grimrok P6): helpers by the party at the start of the fight ([1] solo, [2] a pair; 3+ = `count`)
+	byParty: { number }?,
+	-- lochy-R01 (Morvane P4): a bigger helper (its variant), its own name (Localization) and where it rises: `anchors`
+	-- = map offsets (x, z) from the arena centre; each helper rises in front of its anchor and the boss script chains
+	-- it there
+	variant: ("normal" | "elite")?,
+	nameKey: string?,
+	anchors: { { number } }?,
 }
 
 export type BossDef = {
@@ -93,6 +107,15 @@ export type BossDef = {
 	world: boolean?,
 	-- S149: the lowest character level that gets the world boss reward (lower ones may help for nothing)
 	minLevel: number?,
+	-- lochy-R01 (Grimrok P2, the school of bosses): the first time each attack, pattern, shield or kiting throw comes in
+	-- a fight, a fighter who has never beaten this boss gets its short hint under the boss bar
+	-- (boss.<id>.hint.<key>; keys: attack ids, ambient pattern ids, "shield", "far", "stillQuake"); `farFrom` = the first
+	-- phase of the kiting throw (BossTuning.extra far)
+	school: { string }?,
+	farFrom: number?,
+	-- lochy-R01 (Grimrok P8): feats of a won fight (achievements "<id>_<feat>", Data/Achievements bossFeats): `fast` =
+	-- at most this many seconds, `flawless` = nobody died with at least this many winners
+	feats: { fast: number?, flawless: number? }?,
 }
 
 local list: { BossDef } = {}
@@ -107,6 +130,10 @@ local function boss(def: BossDef)
 	table.insert(all, def)
 	table.insert(if def.world then world else list, def)
 end
+
+-- lochy-R01 (Grimrok P5): the feet of the drum galleries of Grimrok's Chamber (Data/CaveShapes dungeon_meadows: the
+-- galleries at x = +-96), offsets from the fight's centre; the goblins come in from both sides in turn
+local GALLERIES = { { -80, -12 }, { 80, -12 }, { -80, 0 }, { 80, 0 }, { -80, 12 }, { 80, 12 } }
 
 boss({
 	id = "grimrok",
@@ -173,7 +200,7 @@ boss({
 			windup = 1.8,
 			damage = 8.2,
 			cooldown = 16,
-			phases = { 1, 2, 3 },
+			phases = { 2, 3 }, -- lochy-R01 (P2): a new threat of phase 2 (with the bombs)
 			avoid = true,
 		},
 		-- S134: the chieftain's boulder (split): stand together in the golden circle
@@ -185,14 +212,38 @@ boss({
 			windup = 3.0,
 			damage = 21,
 			cooldown = 24,
-			phases = { 2, 3 },
+			phases = { 3 }, -- lochy-R01 (P2): the last lesson, with the whirlwind
 			mechanic = "split",
 		},
 	},
+	-- lochy-R01 (P6): a shorter shield solo (4 goblins; 8 from two: 6 would take a pair under the 6-8 min goal of
+	-- Data/Bosses.FEW); P5: they come down under the drum galleries east and west (Summon.anchors)
 	summons = {
-		{ phase = 2, monster = "goblinScout", level = 19, count = 8, shield = true },
-		{ phase = 3, monster = "goblinScout", level = 20, count = 8, shield = true },
+		{
+			phase = 2,
+			monster = "goblinScout",
+			level = 19,
+			count = 8,
+			byParty = { 4 },
+			shield = true,
+			anchors = GALLERIES,
+		},
+		{
+			phase = 3,
+			monster = "goblinScout",
+			level = 20,
+			count = 8,
+			byParty = { 4 },
+			shield = true,
+			anchors = GALLERIES,
+		},
 	},
+	-- lochy-R01 (P2): the first boss teaches: phase 1 only the sweep and the leap, phase 2 adds the splitter and the
+	-- bombs (and the axes at a kiting fighter), phase 3 the boulder and the whirlwind; a hint at each first use
+	school = { "sweep", "leap", "stillQuake", "groundSplitter", "gr_bombs", "far", "shield", "boulder", "whirlwind" },
+	farFrom = 2,
+	-- P8: Grimrok in 4 minutes; no death in a party of 3 or more
+	feats = { fast = 240, flawless = 3 },
 	haste = { [3] = 1.25 },
 	enrageAfter = 480, -- owner 2026-12-09 (a boss must be hard solo): 600 -> 480, then the fury (FURY)
 	enrageDamage = 1.6,
@@ -245,17 +296,21 @@ boss({
 			phases = { 3 },
 			damageKind = "magic",
 		},
+		-- lochy-R01 (P1): a trap of the ground, not the tank's blow: about half the old blow (11.5), a big blow to dodge
+		-- (windup >= 1.8 s), and the cursed ground stays `linger` s (BossTuning.hazards.morvane.curseField per second)
 		{
 			id = "curseField",
 			shape = "circle",
 			target = "nearest",
 			radius = 9,
-			windup = 1.6,
-			damage = 11.5,
+			windup = 1.8,
+			damage = 6,
 			cooldown = 6.5,
 			phases = { 1, 2, 3 },
 			element = "poison",
 			damageKind = "magic",
+			avoid = true,
+			linger = 8,
 		},
 		{
 			id = "deathRing",
@@ -310,14 +365,28 @@ boss({
 			phases = { 2, 3 },
 			damageKind = "magic",
 			mechanic = "channel",
-			channel = { seconds = 5, breakPct = 0.012, stagger = 3 },
+			-- lochy-R01 (P2 "the queen's name"): broken in phase 3 she falters 6 s and takes +25 % damage
+			channel = {
+				seconds = 5,
+				breakPct = 0.012,
+				stagger = 3,
+				finale = { phase = 3, stagger = 6, taken = 1.25, quest = "morvane" },
+			},
 		},
 	},
+	-- lochy-R01 (P4, her own rhythm instead of Grimrok's): phase 2 = two big Crypt Wardens rising at two knights'
+	-- sarcophagi (the script chains them there), not eight skeletons; phase 3 has no wave (the ring and the spiral)
 	summons = {
-		-- S92: the waves at 36 / 37 (were 44 / 45): a party of 3 loses <= 110 % HP per member per wave (S32 limit;
-		-- summoned helpers hit without the group damage reduction, Balance.summonHelpers)
-		{ phase = 2, monster = "skeletonGuard", level = 36, count = 8, shield = true },
-		{ phase = 3, monster = "skeletonGuard", level = 37, count = 8, shield = true },
+		{
+			phase = 2,
+			monster = "skeletonGuard",
+			level = 36,
+			count = 2,
+			shield = true,
+			variant = "elite",
+			nameKey = "monster.cryptWarden",
+			anchors = { { 78, 25 }, { -78, 25 } },
+		},
 	},
 	enrageAfter = 480, -- owner 2026-12-09 (a boss must be hard solo): 600 -> 480, then the fury (FURY)
 	enrageDamage = 1.6,

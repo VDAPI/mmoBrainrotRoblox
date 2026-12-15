@@ -98,7 +98,9 @@ local LIST: { MountDef } = {
 		},
 	}),
 	-- S97 boss mounts: the horse plan with the boss's colours and gear (no saddlebags: room for the extras within
-	-- Anatomy.BUDGET.mount together with a skin). Grimrok: a heavy bay war horse in rough spiked iron with red paint.
+	-- Anatomy.BUDGET.mount together with a skin). Grimrok: a war warg (lochy-R01, owner 2026-12-15: the warg of its name;
+	-- the real model Mounts.assets.mount_grimrok walks as a canine), the procedural stand-in is the horse plan in rough
+	-- spiked iron with red paint (Anatomy has no wolf plan).
 	mount({
 		id = "mount_grimrok",
 		nameKey = "mount.mount_grimrok.name",
@@ -114,7 +116,8 @@ local LIST: { MountDef } = {
 			parts = { "saddle", "bridle", "peytral", "chamfron", "spikes", "warPaint" },
 		},
 	}),
-	-- Morvane: a pale ash horse, a tattered black caparison, mane and tail in a faint green-blue light, glowing eyes.
+	-- Morvane: a pale ash horse, a tattered black caparison, mane and tail in a faint green-blue light, glowing eyes
+	-- (lochy-R01: named a steed, "Upiorny Rumak", like its model; it was called a stag).
 	mount({
 		id = "mount_morvane",
 		nameKey = "mount.mount_morvane.name",

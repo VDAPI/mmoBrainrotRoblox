@@ -32,12 +32,14 @@ return table.freeze({
 		momentumOnDodge = "P2", -- Light Foot: a dodge gives Momentum and move %
 		momentumElusive = "P2", -- Elusive: a dodge and Disengage give full Momentum
 		huntersSnare = "P3", -- the Hunter's Snare node (the skill itself comes from the skill node)
-		snareBlast = "P3",
-		snareChain = "P3",
-		snareLure = "P3",
-		snareRing = "P3", -- keystone Killing Field
-		snareMobile = "P3",
-		snareFortress = "P3",
+		-- "your snares" (Snare.OWN_SNARES; Logic/HunterSnare, Skills/Types/Movement, Skills/HunterSnares):
+		snareBlast = "P3", -- Blast Snares: the value = % of the snare's hit the blast deals Snare.blastDelay s after
+		snareChain = "P3", -- Snare Chain: a blast (a spring without Blast Snares) sets off your snares in chainRadius
+		snareLure = "P3", -- Lure: the value = studs from the snare it pulls enemies in from as it springs (6)
+		snareRing = "P3", -- keystone Killing Field: a ring of regrowing snares; outside a ring less damage
+		snareMobile = "P3", -- Mobile Snares: Disengage leaves a snare where it took off
+		snareFortress = "P3", -- Fortress: the value = % less damage taken within fortressRadius of your snares (20)
+		snareTriple = "P3", -- Dense Snares: the value = snares Hunter's Snare lays (3)
 		falconCompanion = "P4",
 		falconMark = "P4",
 		falconTalons = "P4",

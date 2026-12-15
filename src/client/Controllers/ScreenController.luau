@@ -13,6 +13,7 @@ local CharacterSelect = require(script.Parent.Parent.UI.Screens.CharacterSelect)
 local ServerModeView = require(script.Parent.Parent.UI.ServerModeView)
 local CharacterWindow = require(script.Parent.Parent.UI.Screens.CharacterWindow)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FinderNav = require(script.Parent.Parent.UI.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GameMenu = require(script.Parent.Parent.UI.Screens.GameMenu)
 local BackpackPanel = require(script.Parent.Parent.UI.Screens.BackpackPanel)
@@ -82,8 +83,24 @@ end
 -- (S151b), MountController (S97), PremiumController (wardrobe, VIP), SeasonController (S152b), LoginRewardController
 -- (S100) and ReturningController ("What's new", S153); the emote wheel is EmoteController's (S123).
 local TILE_DEFS: { [string]: GameMenu.Tile } = {
-	guild = { id = "guild", icon = "🚩", art = UiArt.menu("guild"), labelKey = "menu.tile.guild" },
-	party = { id = "party", icon = "👥", art = UiArt.menu("party"), labelKey = "menu.tile.party" },
+	-- audit R01 (guild window P2): "!" while a weekly goal's ◆ waits
+	guild = {
+		id = "guild",
+		icon = "🚩",
+		art = UiArt.menu("guild"),
+		labelKey = "menu.tile.guild",
+		badge = MenuAttention.guild,
+	},
+	-- audit 2026-12-15: "!" after a party finder listing for the player's level (FinderController)
+	party = {
+		id = "party",
+		icon = "👥",
+		art = UiArt.menu("party"),
+		labelKey = "menu.tile.party",
+		badge = function(_s: Scope): Fusion.UsedAs<boolean>
+			return FinderNav.Badge
+		end,
+	},
 	friends = { id = "friends", icon = "☺", art = UiArt.menu("friends"), labelKey = "menu.tile.friends" },
 	-- "!" while parcels wait (the envelope in the corner shows their number)
 	mail = {

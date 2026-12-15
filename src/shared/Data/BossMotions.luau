@@ -68,16 +68,30 @@ local BY_BOSS: { [string]: BossMotion } = {
 	grimrok = boss({
 		attacks = {
 			sweep = { style = "gr_sweep", impact = "slash", shake = 0.3 },
-			leap = { style = "gr_leap", impact = "shockwave", cracks = true, shake = 0.6, arc = 6 },
+			-- lochy-R01: a war cry as he lands (his own upload; the shared roar until then)
+			leap = {
+				style = "gr_leap",
+				impact = "shockwave",
+				cracks = true,
+				shake = 0.6,
+				arc = 6,
+				sound = "boss.grimrok.cry",
+			},
 			whirlwind = { style = "gr_whirl", impact = "ringWave", shake = 0.4 },
-			-- S134: generic styles of Data/MonsterMotions until the boss gets its own
 			groundSplitter = { style = "gr_fissure", impact = "cracks", cracks = true, shake = 0.5 }, -- S159a
-			boulder = { style = "jumpSlam", impact = "meteor", cracks = true, shake = 0.6 },
+			-- lochy-R01: his own heave and throw (the bomb lob's arc; Data/BossStyles GA.boulder on the model)
+			boulder = { style = "gr_bombLob", impact = "meteor", cracks = true, shake = 0.6 },
 		},
 		patterns = {
-			gr_fissure = { style = "gr_fissure", windSound = "skill.taunt", sound = "skill.earthquake", shake = 0.5 },
+			-- lochy-R01: his own voice, not the Warrior's skills (Data/Sfx boss.grimrok.*; the owner's uploads)
+			gr_fissure = {
+				style = "gr_fissure",
+				windSound = "boss.grimrok.cry",
+				sound = "boss.grimrok.attack",
+				shake = 0.5,
+			},
 			gr_axeThrow = { style = "gr_axeThrow", sound = "swing.heavy" },
-			gr_axeFan = { style = "gr_axeFan", sound = "skill.bladeWhirl", shake = 0.2 },
+			gr_axeFan = { style = "gr_axeFan", sound = "swing.heavy", shake = 0.2 },
 			gr_bombs = { style = "gr_bombLob", sound = "swing.light" },
 			gr_quakeRing = { rides = "leap" },
 			gr_whirlAxes = { rides = "whirlwind" },
@@ -87,7 +101,7 @@ local BY_BOSS: { [string]: BossMotion } = {
 			shake = 0.5,
 			seconds = 1.2,
 			byPhase = { [3] = "gr_rage" },
-			sound = "skill.battleCry",
+			sound = "boss.grimrok.roar", -- lochy-R01 (was the Warrior's battle cry)
 			intro = true,
 		},
 		death = { style = "knees", light = "#FFB060", hold = 3, seconds = 2.5 },
@@ -117,7 +131,7 @@ local BY_BOSS: { [string]: BossMotion } = {
 			shake = 0.45,
 			seconds = 1.3,
 			byPhase = { [3] = "mv_rage" },
-			sound = "skill.blizzard",
+			sound = "boss.morvane.roar", -- lochy-R01: her wail (was the blizzard's wind)
 			intro = true,
 		},
 		death = { style = "dissolve", light = "#B48CFF", hold = 1.5, seconds = 3.5 },

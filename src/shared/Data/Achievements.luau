@@ -93,7 +93,7 @@ local COUNTERS: { [string]: CounterDef } = {
 	bloodMoon = { scope = "account", mode = "set" }, -- occurrence ids: two characters in one Blood Moon count once
 	invasions = { scope = "account", mode = "add" },
 	fullParty = { scope = "account", mode = "add" },
-	bossFeats = { scope = "account", mode = "set" }, -- audit lochy 2026-12-15: mastery feats (Logic/BossFeats)
+	bossFeats = { scope = "account", mode = "set" }, -- audit lochy 2026-12-15: mastery feats (Logic/BossFeats; lochy-R01: + Data/Bosses.feats)
 	trades = { scope = "account", mode = "add" },
 	mailSent = { scope = "account", mode = "add" },
 	friends = { scope = "account", mode = "max" },
@@ -471,6 +471,23 @@ deed(
 	"bossFeats",
 	1,
 	{ key = "vg_swift", feat = true, reward = { title = "ach_dragonsbane" } }
+)
+-- lochy-R01 (Grimrok P8, merged into the Chronicle): Grimrok's own feats (Data/Bosses.feats via the "boss" event)
+deed(
+	"grimrok_fast",
+	"explore",
+	"silver",
+	"bossFeats",
+	1,
+	{ key = "grimrok_fast", feat = true, reward = { title = "kr_quickaxe" } }
+)
+deed(
+	"grimrok_flawless",
+	"explore",
+	"silver",
+	"bossFeats",
+	1,
+	{ key = "grimrok_flawless", feat = true, reward = { title = "kr_unbowed" } }
 )
 -- craft ---------------------------------------------------------------------------------------------------------
 deed("craft_10", "craft", "bronze", "crafted", 10, { reward = { cosmetic = "dye_gold" } })
