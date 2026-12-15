@@ -203,8 +203,9 @@ describe("Daily sets: economy (S159)", function()
 		local cap = Dailies.weekShardCap()
 		expect(cap).toBe(29) -- 7 x 3 at a full streak + 8 for the week (DESIGN §20)
 		expect(cap <= 0.3 * 7 * Config.Vip.dailyShards).toBe(true)
-		-- the season pass takes 20+ weeks of full sets, the cheapest shop entry about two
-		expect(Products.seasonPass.price / cap >= 20).toBe(true)
+		-- the season pass (550 since powroty/przepustka 2026-12-15) takes 18+ weeks of full sets, longer than a season;
+		-- the cheapest shop entry about two
+		expect(Products.seasonPass.price / cap >= 18).toBe(true)
 		local cheapest = math.huge
 		for _, entry in Products.shop do
 			cheapest = math.min(cheapest, entry.price)

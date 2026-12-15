@@ -8170,6 +8170,10 @@ return {
 				session = "2026-12-09",
 				why = "owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty/przepustka: five season pass pets (s1 snow pup, ice wolf; s2 wolf pup, night owl, dusk wolf) get their own pair inside the same limits (a resistance, gold, loot, EXP 1 %, speed)",
+			},
 		},
 		["AreaProfiles:byId.gold.goldMul"] = {
 			{

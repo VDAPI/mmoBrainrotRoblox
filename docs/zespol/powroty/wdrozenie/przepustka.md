@@ -22,6 +22,11 @@ Gałąź `powroty/przepustka`. Raport: `docs/zespol/powroty/audyt/przepustka/RAP
   `SeasonService.Deed(player, n)`. Daje punkty i pokazuje się w zakładce „Punkty” tylko przy
   `Data/Seasons.DEED_ACTIVE = true` (teraz `false`, bo osiągnięcia są wstrzymane). Hak siedzi w AchievementService w
   miejscu starego wywołania; Kronika (inny agent) przełącza flagę, gdy ruszy.
+- **Pety przepustki** (s1: Śnieżny Szczeniak, Lodowy Wilk; s2: Szczenię Wilka, Nocna Sowa, Wilk Zmierzchu) noszą
+  istniejący szkielet (`Data/PetModels.MODEL`: psowate → `pet_hound`, sowa → `pet_owl`) we własnych kolorach i mają
+  własną parę premii w limitach `Data/PetBonuses` (bez statystyk walki), jak pety ze sklepu.
+- **Test ekonomii zestawów dnia** (`tests/dailies.spec`): przepustka 550 ◆ to 19 tygodni pełnych zestawów (było 27);
+  próg 20 → 18 (nadal dłużej niż sezon).
 - **Model tempa** (`Balance.targetsS152`) liczy standardowy sezon `Balance.seasonDef()` (ostatni w danych, 8 tygodni):
   1 h od tygodnia 1 → 45–50 stopni (model: 50 w 8. tygodniu, każdy dochodzi do limitu), 2 h → koniec w tygodniu 7–8,
   4 h → nigdy przed 8. (limit), 2 h od tygodnia 5 → co najmniej 40, potwory ≤ 50% (model 22–30%). Wpis powodu
@@ -51,7 +56,7 @@ Gałąź `powroty/przepustka`. Raport: `docs/zespol/powroty/audyt/przepustka/RAP
   `EVENTS`, `FIRST_WIN`, `CHALLENGES`, `LIMITS` 300/7000/dayGoal 1000, `STARS`, `DEED_ACTIVE`), `Data/Cosmetics`
   (10 nowych s1 + 31 s2 + 2 aury gwiazd; stroje s2 przez `restyle`), `Data/CosmeticStyles` (10 nowych stylów aur,
   śladów i efektów broni), `Data/Emotes` (`howl`, `wolfbow`), `Data/Titles` (7 tytułów z `rarity` + pole typu),
-  `Data/Products` (550).
+  `Data/Products` (550), `Data/PetModels` i `Data/PetBonuses` (5 petów).
 - Logika: `Logic/Season` (stan z gwiazdami, dniem, pierwszym zwycięstwem i wyzwaniami; `add` zwraca `AddInfo`;
   `challenges`, `challengeRows`, `openEarlier`, `stars`, `starDue`, `markStar`, `today`), `Logic/SeasonView` (pola
   gwiazd, dnia, tygodnia i wyzwań; `shownSources`, `forecast`, `previewTier`, `nextLook`), `Logic/WorldLayout.season`
@@ -67,7 +72,7 @@ Gałąź `powroty/przepustka`. Raport: `docs/zespol/powroty/audyt/przepustka/RAP
   `season.source.achievement`.
 - Testy: `season.spec`, `seasonview.spec` (nowe: wyzwania, pierwsze zwycięstwo, gwiazdy, dzień, prognoza, ciągłość
   sezonów, zachowanie nagród s1), `paywall.spec` (premium bez Płaszcza, aura gwiazd, `rarity` tytułu),
-  `cosmetics2.spec` (31 emotek), `worldlayout.spec` (3 zakładki, stopka), model `Balance.luau`.
+  `cosmetics2.spec` (31 emotek), `dailies.spec` (próg 18), `worldlayout.spec` (3 zakładki, stopka), model `Balance.luau`.
 - Docs: `docs/JAK-DODAC.md` (wpis przepustki), `docs/SKLEP-ID.md` (wygenerowany `tools/shop_report.luau`),
   `tools/balance_report.luau` (opis modelu).
 
