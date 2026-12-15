@@ -11864,6 +11864,6 @@ return {
 	["tutorial.giftLoan"] = "Level {level} gift: a borrowed horse for {min} min",
 	["tutorial.giftMoment.skills"] = "Level {level} gift: your first skill!",
 	["mount.loan.ended"] = "The horse is back in the stable. Your own in {n} levels!",
-	["mount.loan.endedNow"] = "The horse is back in the stable. Your own waits at the stable!",
+	["mount.loan.endedNow"] = "The horse is back. Your own waits at the stable!",
 	["cosmetic.trail_scout"] = "Scout's Trail",
 }

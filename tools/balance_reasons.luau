@@ -7740,6 +7740,10 @@ return {
 				session = "2026-12-10",
 				why = "owner 2026-12-10 (the first hour): GIFTS, a small gift on levels 2-4 and 6-10: 20 Small / Medium Health Potions, 4 Stones of Return, 1 Map Stone, a Guardian blessing and two blessings of the class's line (rarity 1 and 2, 30 min each); no EXP, gold, Fortune or essence, so the pace and the upgrade economy of 1-20 are unchanged (balance1_20 without new entries): comfort, not power",
 			},
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (audit 'pierwsza godzina' P5, fewer gifts but visible): GIFTS from eight packs to three milestones: level 3 the first skill's moment with 5 Small Health Potions (the first fights use them), level 7 the Scout's Trail (a look, price 0), level 10 a borrowed horse for 30 min of play (travel only, below Config.Mount.minLevel); stones, blessings and 15 potions dropped, still no EXP, gold, Fortune or power, old saves keep their count (no back pay)",
+			},
 		},
 		["Stats:Formula.energyRegenBase"] = {
 			{

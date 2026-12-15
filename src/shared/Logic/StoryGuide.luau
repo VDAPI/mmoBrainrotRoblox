@@ -150,11 +150,7 @@ local function best(list: { Quests.SideQuest }, level: number, byGap: boolean): 
 		else
 			local l1, g1 = key(quest)
 			local l2, g2 = key(out)
-			if
-				l1 < l2
-				or (l1 == l2 and g1 < g2)
-				or (l1 == l2 and g1 == g2 and sideOrder(quest, out))
-			then
+			if l1 < l2 or (l1 == l2 and g1 < g2) or (l1 == l2 and g1 == g2 and sideOrder(quest, out)) then
 				out = quest
 			end
 		end
@@ -233,7 +229,9 @@ function StoryGuide.pick(
 		return going
 	end
 	local nextOnes, freshOnes = arcOffers(quests, level)
-	for _, step in { { list = nextOnes, why = "arc", byGap = false }, { list = freshOnes, why = "arcNew", byGap = true } } do
+	for _, step in
+		{ { list = nextOnes, why = "arc", byGap = false }, { list = freshOnes, why = "arcNew", byGap = true } }
+	do
 		local quest = best(step.list, level, step.byGap)
 		local target = if quest then npcTarget(quest.giver) else nil
 		if quest and target then
