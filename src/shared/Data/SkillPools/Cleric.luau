@@ -43,7 +43,7 @@ local pools: Types.ClassPools = {
 		{
 			id = "hammer",
 			nameKey = "skills.pool.hammer",
-			glyph = "✚",
+			glyph = "⚒",
 			weapon = { main = { "mace1h", "flail1h" } },
 			plan = {
 				"holyStrike",

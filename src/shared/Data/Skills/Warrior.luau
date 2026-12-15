@@ -692,7 +692,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-		glyph = "✚",
+		glyph = "☘",
 	},
 	{
 		id = "spoilsOfWar", -- 2026-12-07 (C6: gold from monsters)

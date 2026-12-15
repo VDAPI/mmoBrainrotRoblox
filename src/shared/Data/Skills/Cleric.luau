@@ -66,7 +66,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { splash = { radius = 5, pct = 40 } }, b = { execute = 30 } },
 			{ a = { effect = { kind = "stun", duration = 0.8 } }, b = { healWounded = 30 } }
 		),
-		glyph = "✚",
+		glyph = "⚒",
 	},
 	{
 		id = "heal",
@@ -84,7 +84,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { secondTarget = 50 }, b = { selfHeal = 6 } },
 			{ a = { overhealShield = true }, b = { chainHeal = { jumps = 2, pct = 60 } } }
 		),
-		glyph = "✚",
+		glyph = "♥",
 	},
 	{
 		id = "radiance",
@@ -696,7 +696,7 @@ return Build.class("Cleric", "mana", "magic", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-		glyph = "✚",
+		glyph = "☘",
 	},
 	{
 		id = "pilgrimsGift", -- 2026-12-07 (C6: cheaper potions)

@@ -80,7 +80,7 @@ local Classes: { [Types.ClassId]: ClassDef } = {
 		offhandTypes = { "shield", "relic" },
 		basicAttack = { kind = "magic", ranged = false, style = "melee" },
 		color = "#E8C25A",
-		icon = "✚",
+		icon = "☀",
 	},
 }
 
