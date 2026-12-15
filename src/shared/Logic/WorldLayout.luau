@@ -187,6 +187,10 @@ end
 -- tiles and statistic cards fill whole columns of a UIGridLayout (`columns`, `cardColumns`), the scroll bar's room
 -- kept. tests/worldlayout.spec: every screen keeps 2 tile columns on a phone and 3 elsewhere, the tab labels fit the
 -- column, nothing negative.
+-- powroty/bestiariusz 2026-12-15: the tile carries the name in up to 2 lines, the step bar and the tier dots (112 x 132);
+-- a page of numbers opens with the band of 4 large numbers (`heroColumns` 4, or 2 x 2 when a column would be narrower
+-- than `heroCell`); the bestiary's panel has the preview over the details (`preview`, a phone's sheet `previewPhone`)
+-- and the bestiary's middle the bar of the summary and the filters (`top`, a phone `topPhone`: two rows).
 export type StatsBook = {
 	side: number,
 	gap: number,
@@ -196,6 +200,7 @@ export type StatsBook = {
 	columns: number,
 	card: { w: number, h: number },
 	cardColumns: number,
+	heroColumns: number,
 }
 
 WorldLayout.STATS_BOOK = table.freeze({
@@ -204,11 +209,18 @@ WorldLayout.STATS_BOOK = table.freeze({
 	gap = 8,
 	panel = 300,
 	scroll = 14, -- the scroll bar and the gap beside it
-	tile = table.freeze({ w = 112, h = 108 }),
-	tilePhone = table.freeze({ w = 100, h = 100 }),
+	tile = table.freeze({ w = 112, h = 132 }),
+	tilePhone = table.freeze({ w = 100, h = 124 }),
 	tileGap = 8,
-	card = table.freeze({ w = 210, h = 80 }),
-	cardPhone = table.freeze({ w = 206, h = 76 }),
+	card = table.freeze({ w = 210, h = 88 }),
+	cardPhone = table.freeze({ w = 206, h = 84 }),
+	hero = 92, -- a row of the band of large numbers
+	heroPhone = 84,
+	heroCell = 170, -- the narrowest column of the band (else 2 x 2)
+	preview = 150, -- the bestiary panel's model preview
+	previewPhone = 120, -- ... in a phone's sheet (the details keep ~170 px)
+	top = 52, -- the bestiary's summary and filters bar
+	topPhone = 96,
 	cardPad = 10, -- a card's padding left and right (its label fits the rest in one line)
 	heading = 36, -- a map's or a group's stone heading
 	tabPad = 14 + 6, -- SideTabs' padding left and right
@@ -245,6 +257,7 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 		columns = fill(room, tile.w, B.tileGap),
 		card = { w = card.w, h = card.h },
 		cardColumns = fill(room, card.w, B.tileGap),
+		heroColumns = if room >= 4 * B.heroCell then 4 else 2,
 	}
 end
 

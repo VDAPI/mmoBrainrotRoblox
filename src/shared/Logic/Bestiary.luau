@@ -517,6 +517,16 @@ local function abilityOf(entry: Entry): Ability?
 	return { id = id, nameKey = `ability.{id}.name`, hintKey = `best.ability.{id}` }
 end
 
+-- The lowest and highest level of the creatures of a map (its heading).
+function Bestiary.placeLevels(place: Place): { min: number, max: number }
+	local low, high = math.huge, 0
+	for _, row in place.rows do
+		low = math.min(low, row.levels.min)
+		high = math.max(high, row.levels.max)
+	end
+	return { min = if low == math.huge then 0 else low, max = high }
+end
+
 -- Everything the window shows of entry `id`, as far as its tier reveals it (nil for an unknown id).
 function Bestiary.view(branch: any, id: string): View?
 	local entry = Data.get(id)
@@ -967,6 +977,16 @@ function Bestiary.places(branch: any, region: string): { Place }
 		end
 	end
 	return out
+end
+
+-- The lowest and highest level of the creatures of a map (its heading).
+function Bestiary.placeLevels(place: Place): { min: number, max: number }
+	local low, high = math.huge, 0
+	for _, row in place.rows do
+		low = math.min(low, row.levels.min)
+		high = math.max(high, row.levels.max)
+	end
+	return { min = if low == math.huge then 0 else low, max = high }
 end
 
 -- Everything the window shows of entry `id`, as far as its tier reveals it (nil for an unknown id).
