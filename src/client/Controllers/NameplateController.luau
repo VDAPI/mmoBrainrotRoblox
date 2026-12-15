@@ -73,6 +73,9 @@ local VIP_TEXT = Theme.Iron.Sunken
 -- owner 2026-10-20 (837de9c8): a full dark outline
 local STROKE = Theme.Iron.Sunken
 local STROKE_ALPHA = 0
+-- powroty/tytuly 2026-12-15: the outline of a legendary title (a warm dark gold, still dark enough to read)
+local TITLE_GLOW = Color3.fromHex(UiPalette.announce.legendaryGlow)
+local TITLE_GLOW_ALPHA = 0
 
 local rootScope: Scope = Fusion.scoped(Fusion)
 local folder: Folder? = nil
@@ -275,6 +278,7 @@ local function build(model: Model, owner: Player)
 			hostile = use(hostile),
 			vip = use(vip) == true,
 			titleHex = if def then def.color else nil,
+			titleRarity = if def then def.rarity else nil,
 			guildTag = if type(tag) == "string" then tag else nil,
 			hurt = r > 0.002 and (r < 0.999 or use(recentHit)),
 			distance = use(plate.far),
@@ -292,8 +296,10 @@ local function build(model: Model, owner: Player)
 
 	local function stroked(props: { [any]: any }): { [any]: any }
 		props.BackgroundTransparency = 1
-		props.TextStrokeColor3 = STROKE
-		props.TextStrokeTransparency = STROKE_ALPHA
+		if props.TextStrokeColor3 == nil then
+			props.TextStrokeColor3 = STROKE
+			props.TextStrokeTransparency = STROKE_ALPHA
+		end
 		return props
 	end
 
@@ -344,7 +350,7 @@ local function build(model: Model, owner: Player)
 							local def = use(titleDef)
 							local season = use(titleSeason)
 							return if def
-								then TitleText.get(use, def, if type(season) == "string" then season else nil)
+								then TitleText.shown(use, def, if type(season) == "string" then season else nil)
 								else ""
 						end),
 						FontFace = Theme.Fonts.BodyMedium,
@@ -352,6 +358,13 @@ local function build(model: Model, owner: Player)
 						TextColor3 = scope:Computed(function(use): Color3
 							local hex = use(view).titleHex
 							return if hex then Theme.readable(hex, "hud") else Theme.Plain
+						end),
+						-- powroty/tytuly 2026-12-15: a legendary title glows warm instead of the dark outline
+						TextStrokeColor3 = scope:Computed(function(use): Color3
+							return if use(view).titleGlow then TITLE_GLOW else STROKE
+						end),
+						TextStrokeTransparency = scope:Computed(function(use): number
+							return if use(view).titleGlow then TITLE_GLOW_ALPHA else STROKE_ALPHA
 						end),
 					})),
 					scope:New("Frame")({
