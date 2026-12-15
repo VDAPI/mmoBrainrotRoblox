@@ -4,10 +4,11 @@
 --     while alone).
 --   afterCast: Focus Rune (Evocation places a mana rune), Transfer (Mana Shield on the selected ally becomes a shield
 --     paid with RUNE.transferPct % of your mana), Shared Shield alone (the O1 shields +sharedSolo % on you).
+--   canCast: Silence stops skills, Anchor stops dashes (blink, charge, guard).
 --   onStatusApplied: your control (stun, freeze, root, fear, silence, slow) on an enemy: Field Lord lengthens it
 --     (+fieldCc %), Bonds puts a vulnerability (+bonds %) for as long, Bond Chain passes a hard control to the nearest
 --     other enemy when it ends; your shields: Warden takes them off you, Counter Shield takes control off the bearer.
---   onEnemyDeath: Spill Rune (an enemy with your status dies: a slowing rune for spillRune s).
+--   event "spill" (Destroyer's Spill carried a status): Spill Rune, a slowing rune for spillRune s.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -38,12 +39,47 @@ end
 local CONTROL: { [string]: boolean } =
 	{ stun = true, freeze = true, root = true, fear = true, silence = true, slow = true }
 local HARD: { [string]: boolean } = { stun = true, freeze = true, root = true, fear = true, silence = true }
-local STATUS: { string } = { "burn", "slow", "chill", "freeze", "frostbite", "deepChill" }
 local O1_SHIELDS: { [string]: boolean } = { emberShield = true, iceBarrier = true, stormArmor = true }
+
+-- Spill Rune (bridge with the Destroyer): a status Spill carries from a dying enemy leaves a slowing rune under the
+-- first enemy it reached (one rune per death); TreeHooks event "spill" from Skills/Tree/Destroyer.
+local spilled: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function onSpill(player: Player, fromEntity: any, toEntity: any, _element: string?)
+	if not services or spilled[fromEntity] then
+		return
+	end
+	local seconds = hook(player, "spillRune")
+	local at = seconds > 0 and services.Entity.Position(toEntity)
+	if not at then
+		return
+	end
+	spilled[fromEntity] = true
+	runes().PlaceSmall(player, at, "spill", seconds, nil)
+end
 
 function Runist.init(bound: any)
 	services = bound
 	runes().Bind(bound)
+	-- the hooks file loaded this module, so it is required here, after its own load (no cycle)
+	local TreeHooks = require(script.Parent) :: any
+	TreeHooks.on("spill", onSpill)
+end
+
+-- Silence (Seal Cage) keeps every skill back; Anchor (a rune) keeps dashes back (blink, charge, guard's leap).
+local DASH: { [string]: boolean } = { blink = true, charge = true, guard = true }
+function Runist.canCast(player: Player, skill: any): (boolean, string?)
+	if not services then
+		return true, nil
+	end
+	local entity = services.Entity.GetPlayerEntity(player)
+	if not entity then
+		return true, nil
+	end
+	local status = services.StatusEffect
+	if status.Has(entity, "silence") or (DASH[skill.type] and status.Has(entity, "anchor")) then
+		return false, "cast.error.disabled"
+	end
+	return true, nil
 end
 
 function Runist.damageMul(ctx: any, entity: any, _opts: { [string]: any }): number
@@ -92,7 +128,7 @@ function Runist.afterCast(ctx: any)
 				if paid > 0 and services.Resource.SpendMana(player, paid) then
 					local duration = ctx.scaled(ctx.skill.duration)
 					runes().Shield(player, target, paid, duration, "runist_transfer", ctx)
-					ctx.fx({ v = "shield", t = target.id, d = duration })
+					ctx.fx({ t = target.id, d = duration })
 				end
 			end
 		end
@@ -181,22 +217,6 @@ function Runist.onStatusApplied(entity: any, kind: string, options: { [string]: 
 	end
 	if HARD[kind] and skillId ~= "runist_bondChain" and hook(source, "bondChain") > 0 and duration > 0 then
 		chain(source, entity, kind, duration)
-	end
-end
-
-function Runist.onEnemyDeath(entity: any, position: Vector3?, killer: Player?)
-	if not killer or not position or not services then
-		return
-	end
-	local seconds = hook(killer, "spillRune")
-	if seconds <= 0 then
-		return
-	end
-	for _, kind in STATUS do
-		if services.StatusEffect.FromSource(entity, kind, killer) then
-			runes().PlaceSmall(killer, position, "spill", seconds, nil)
-			return
-		end
 	end
 end
 

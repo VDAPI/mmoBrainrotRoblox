@@ -9075,7 +9075,7 @@ return {
 		["Skills/Mage:[sealCage]*"] = {
 			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
 		},
-		["Skills:RUNE*"] = {
+		["Skills/init:RUNE*"] = {
 			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
 		},
 		["BuffCategories:*"] = {

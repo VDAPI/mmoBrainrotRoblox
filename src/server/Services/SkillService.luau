@@ -628,7 +628,10 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 			if not root or ResourceService.IsDead(player) then
 				table.insert(events, "death")
 			else
-				if StatusEffectService.IsDisabled(ctx.caster) then
+				if
+					StatusEffectService.IsDisabled(ctx.caster)
+					and not TreeHooks.uninterruptible(player, channel.def) -- drzewka 2.0 (Bedrock)
+				then
 					table.insert(events, "disabled")
 				end
 				local settleUntil = settling[player]
@@ -796,14 +799,14 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			skill.radius = grown
 		end
 	end
-	skill = TreeHooks.adjustSkill(player, skill, behaviour) -- drzewka 2.0 (a changed copy or the same)
+	skill, behaviour = TreeHooks.adjustSkill(player, skill, behaviour) -- drzewka 2.0 (changed copies or the same)
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not caster or not root or ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
 	end
-	if StatusEffectService.IsDisabled(caster) or StatusEffectService.Has(caster, "silence") then -- drzewka 2.0: silence
+	if StatusEffectService.IsDisabled(caster) then
 		return false, "cast.error.disabled"
 	end
 	-- S142 (DESIGN-18 §4.1): no element check of its own any more (S18's wrongElement error): the weapon's element
@@ -811,11 +814,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- S74: a rooted guard cannot leap (like Charge); its self variant goes with it
 	if
 		(skill.type == "blink" or skill.type == "charge" or skill.type == "guard")
-		and (
-			StatusEffectService.IsRooted(caster)
-			or StatService.IsHeld(player)
-			or StatusEffectService.Has(caster, "anchor") -- drzewka 2.0 Mag: Runist's Anchor
-		)
+		and (StatusEffectService.IsRooted(caster) or StatService.IsHeld(player))
 	then
 		return false, "cast.error.disabled"
 	end
@@ -892,7 +891,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- Cost (S54: one formula with the bar and the description; Mage mana grows with the character level).
 	local costMods: Skills.CostMods = {
 		costReduce = StatService.GetValue(player, "costReduce"), -- S62 item saving
-		hooks = passiveHooks(player), -- S76: trapCost; S79: areaCost / spellCost; S80: chargeCost
+		-- S76: trapCost; S79: areaCost / spellCost; S80: chargeCost; drzewka 2.0: tree modules may change them
+		hooks = TreeHooks.costHooks(player, skill, passiveHooks(player)),
 		charges = charges, -- S80: Skills.cost counts them for damaging spells only
 	}
 	local cost = Skills.cost(skill, rank, char.level, char.class, costMods)
@@ -1179,7 +1179,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		if
 			player.Parent == nil
 			or ResourceService.IsDead(player)
-			or StatusEffectService.IsDisabled(caster)
+			or (StatusEffectService.IsDisabled(caster) and not TreeHooks.uninterruptible(player, skill)) -- drzewka 2.0
 			or player.Character ~= model
 		then
 			refund()

@@ -159,7 +159,6 @@ return table.freeze({
 		retortRadius = 8,
 		transferPct = 30,
 		cageBossSlow = 50,
-		cleanseGap = 8,
 	}),
 	-- S65 (STATY 3): Frostbite, +% damage from you on targets your ice slowed or froze, with any ice weapon;
 	-- the fixed hook "frostbite" of a wand (6) or staff (10) replaces it when higher.

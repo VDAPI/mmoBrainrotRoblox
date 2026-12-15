@@ -6825,3 +6825,13 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## Drzewka 2.0 Mag: mechaniki Runisty (2026-12-15)
+- Runy: `server/Services/RuneService` + czysta logika `shared/Logic/Runes` (testy `tests/runes.spec`), liczby
+  `Data/Skills.RUNE`. Do 3 Run Splotu na Maga (Władca Pola: 6), nowa wypycha najstarszą; puls co 1 s; replikacja jako
+  kotwica w `Workspace.Vaelthorn_Runes` (atrybuty), klient rysuje krąg teksturą `magicCircle` (bez symboli religijnych).
+- Kontrola Runisty (strach, uciszenie, kotwica, zamrożenie, ogłuszenie, unieruchomienie) działa na bossach i Elitach II jak
+  ogłuszenie gracza (`Traits.bossStun`, ×0,5); zamrożenie przez `ctx.freeze` (na bossie Głęboki Chłód). Klatka Pieczęci
+  bossów nie więzi, tylko spowalnia. Uciszenie / Kotwica blokują rzucanie przez `TreeHooks.canCast` (Runist).
+- Most Runa Rozlewu słucha zdarzenia TreeHooks „spill” (jedna runa na śmierć wroga). Osłony Runisty idą przez zwykły efekt
+  `shield` (onEnd dostaje resztę osłony: Odwet Osłony / Dar Many).

@@ -21,7 +21,7 @@
 --   id: string                                            -- for TreeHooks.state and logs
 --   init(services)                                        -- once, after SkillService.Init bound the services
 --   canCast(player, skill) -> (ok, errorKey?)             -- before cost and cooldown; first refusal wins
---   adjustSkill(player, skill, behaviour) -> SkillDef?    -- return a CHANGED COPY (table.clone) or nil; runs after
+--   adjustSkill(player, skill, behaviour) -> (SkillDef?, Behaviour?)  -- CHANGED COPIES (table.clone) or nil; after
 --                                                            effectiveFor + Broad Rings, before range / cost / cooldown
 --   cooldown(player, skill, seconds) -> seconds           -- the cooldown being set (after cdr); chained in order
 --   castTime(player, skill, seconds) -> seconds           -- aim / cast time of the cast; chained
@@ -30,8 +30,13 @@
 --   afterCast(ctx)                                        -- the handler succeeded (SkillService finished())
 --   uninterruptible(player, skill) -> boolean             -- any true: damage / knockback do not stop its channel
 --   damageMul(ctx, entity, opts) -> number                -- multiplies a skill hit (Context.damage); product of all
---   onSpellHit(ctx, entity, result, opts)                 -- a hit landed (result.amount > 0, not dodged)
---   onKill(ctx, entity, opts)                             -- that hit killed the enemy (monster or player)
+--   costHooks(player, skill, hooks) -> hooks?             -- the passive hooks Logic/Skills.cost reads for this cast
+--                                                            (areaCost, spellCost ...): return a CHANGED COPY or nil
+--   onSpellHit(ctx, entity, hit, opts)                    -- a hit landed: hit = { result: Damage.Result,
+--                                                            percent: number (of attack), killed: boolean }
+--   onKill(ctx, entity, hit, opts)                        -- that hit killed the enemy (monster or player)
+--   waveCenter(ctx, wave, center) -> Vector3?             -- circleSelf / circleTarget: move a wave's centre
+--   onWave(ctx, wave, center, enemies, last)              -- circleSelf / circleTarget: after a wave's hits
 --   onStatusApplied(entity, kind, options, source)        -- StatusEffectService.Apply succeeded; source = Player?
 --   onEnemyDeath(entity, position, killer)                -- a monster or player died; its effects are still
 --                                                            readable (StatusEffectService.Snapshot / FromSource)
@@ -46,31 +51,39 @@
 --   TreeHooks.hook(player, name)       -> number (SkillService.PassiveHook)
 --   TreeHooks.state(player, moduleId)  -> table kept per player until it leaves
 --   TreeHooks.now()                    -> os.clock()
+--   TreeHooks.on(event, fn) / TreeHooks.emit(event, ...)  -- events between directions (bridges). Emitted today:
+--       "spill" (player, fromEntity, toEntity, element)  -- Destroyer's Spill carried a status to toEntity
 --
 -- RULES
 --   A direction module never requires Skills/Context, SkillService or StatusEffectService at its top (Context and
 --   StatusEffectService require this file: a cycle). Use the services table (init / TreeHooks.services()) and the
 --   ctx you are given. Every call is pcall-protected: an error is a warn, never a broken cast.
---   Where the calls are: SkillService.cast (canCast, adjustSkill, cooldown, castTime, beforeCast, afterCast,
+--   Where the calls are: SkillService.cast (canCast, adjustSkill, costHooks, cooldown, castTime, beforeCast, afterCast,
 --   uninterruptible on damage / knockback), Context.damage (damageMul before DealDamage, onSpellHit / onKill after),
---   StatusEffectService.Apply (onStatusApplied), CombatService monster kill (onEnemyDeath, before MonsterKilled).
+--   StatusEffectService.Apply (onStatusApplied), CombatService monster kill (onEnemyDeath, before MonsterKilled), Types/Offense circleSelf / circleTarget
+--   (waveCenter, onWave).
+
+export type Hit = { result: any, percent: number, killed: boolean }
 
 export type Module = {
 	id: string,
 	init: ((services: any) -> ())?,
 	canCast: ((player: Player, skill: any) -> (boolean, string?))?,
-	adjustSkill: ((player: Player, skill: any, behaviour: any) -> any?)?,
+	adjustSkill: ((player: Player, skill: any, behaviour: any) -> (any?, any?))?,
 	cooldown: ((player: Player, skill: any, seconds: number) -> number)?,
+	costHooks: ((player: Player, skill: any, hooks: { [string]: number }) -> { [string]: number }?)?,
 	castTime: ((player: Player, skill: any, seconds: number) -> number)?,
 	beforeCast: ((ctx: any) -> ())?,
 	afterCast: ((ctx: any) -> ())?,
 	uninterruptible: ((player: Player, skill: any) -> boolean)?,
 	damageMul: ((ctx: any, entity: any, opts: { [string]: any }) -> number)?,
-	onSpellHit: ((ctx: any, entity: any, result: any, opts: { [string]: any }) -> ())?,
-	onKill: ((ctx: any, entity: any, opts: { [string]: any }) -> ())?,
+	onSpellHit: ((ctx: any, entity: any, hit: Hit, opts: { [string]: any }) -> ())?,
+	onKill: ((ctx: any, entity: any, hit: Hit, opts: { [string]: any }) -> ())?,
 	onStatusApplied: ((entity: any, kind: string, options: { [string]: any }, source: Player?) -> ())?,
 	onEnemyDeath: ((entity: any, position: Vector3?, killer: Player?) -> ())?,
 	onPlayerRemoving: ((player: Player) -> ())?,
+	waveCenter: ((ctx: any, wave: number, center: Vector3) -> Vector3?)?,
+	onWave: ((ctx: any, wave: number, center: Vector3, enemies: { any }, last: boolean) -> ())?,
 }
 
 -- Direction modules loaded from this folder, by name; a missing one is skipped.
@@ -152,18 +165,21 @@ function TreeHooks.canCast(player: Player, skill: any): (boolean, string?)
 	return true, nil
 end
 
-function TreeHooks.adjustSkill(player: Player, skill: any, behaviour: any): any
-	local current = skill
+function TreeHooks.adjustSkill(player: Player, skill: any, behaviour: any): (any, any)
+	local current, bp = skill, behaviour
 	for _, module in modules do
 		local fn = module.adjustSkill
 		if fn then
-			local ok, changed = safe("adjustSkill", fn, player, current, behaviour)
+			local ok, changed, changedBp = safe("adjustSkill", fn, player, current, bp)
 			if ok and changed ~= nil then
 				current = changed
 			end
+			if ok and changedBp ~= nil then
+				bp = changedBp
+			end
 		end
 	end
-	return current
+	return current, bp
 end
 
 function TreeHooks.cooldown(player: Player, skill: any, seconds: number): number
@@ -178,6 +194,20 @@ function TreeHooks.cooldown(player: Player, skill: any, seconds: number): number
 		end
 	end
 	return s
+end
+
+function TreeHooks.costHooks(player: Player, skill: any, hooks: { [string]: number }): { [string]: number }
+	local current = hooks
+	for _, module in modules do
+		local fn = module.costHooks
+		if fn then
+			local ok, changed = safe("costHooks", fn, player, skill, current)
+			if ok and type(changed) == "table" then
+				current = changed
+			end
+		end
+	end
+	return current
 end
 
 function TreeHooks.castTime(player: Player, skill: any, seconds: number): number
@@ -242,23 +272,73 @@ function TreeHooks.damageMul(ctx: any, entity: any, opts: { [string]: any }): nu
 end
 
 -- Context.damage after DealDamage: `killed` = the hit ended the enemy's life.
-function TreeHooks.afterHit(ctx: any, entity: any, result: any, opts: { [string]: any }, killed: boolean)
+function TreeHooks.afterHit(
+	ctx: any,
+	entity: any,
+	result: any,
+	opts: { [string]: any },
+	percent: number,
+	killed: boolean
+)
 	if not result or result.dodged or (result.amount or 0) <= 0 then
 		return
 	end
+	local hit: Hit = { result = result, percent = percent, killed = killed }
 	for _, module in modules do
 		local fn = module.onSpellHit
 		if fn then
-			safe("onSpellHit", fn, ctx, entity, result, opts)
+			safe("onSpellHit", fn, ctx, entity, hit, opts)
 		end
 	end
 	if killed then
 		for _, module in modules do
 			local fn = module.onKill
 			if fn then
-				safe("onKill", fn, ctx, entity, opts)
+				safe("onKill", fn, ctx, entity, hit, opts)
 			end
 		end
+	end
+end
+
+function TreeHooks.waveCenter(ctx: any, wave: number, center: Vector3): Vector3
+	local at = center
+	for _, module in modules do
+		local fn = module.waveCenter
+		if fn then
+			local ok, v = safe("waveCenter", fn, ctx, wave, at)
+			if ok and typeof(v) == "Vector3" then
+				at = v
+			end
+		end
+	end
+	return at
+end
+
+function TreeHooks.onWave(ctx: any, wave: number, center: Vector3, enemies: { any }, last: boolean)
+	for _, module in modules do
+		local fn = module.onWave
+		if fn then
+			safe("onWave", fn, ctx, wave, center, enemies, last)
+		end
+	end
+end
+
+-- Events between directions ---------------------------------------------------------------------------------------
+
+local listeners: { [string]: { (...any) -> () } } = {}
+
+function TreeHooks.on(event: string, fn: (...any) -> ())
+	local list = listeners[event]
+	if not list then
+		list = {}
+		listeners[event] = list
+	end
+	table.insert(list, fn)
+end
+
+function TreeHooks.emit(event: string, ...: any)
+	for _, fn in listeners[event] or {} do
+		safe(`emit {event}`, fn, ...)
 	end
 end
 

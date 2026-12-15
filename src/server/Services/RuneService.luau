@@ -12,7 +12,7 @@
 --   * Small runes (Spill Rune at a dying enemy, Focus Rune at Evocation) slow enemies / give allies mana.
 --   * Without runes: Last Breath and Unbroken Circle watch the allies within the party aura radius (AURA.radius).
 -- Each rune is a replicated anchor in Workspace.Vaelthorn_Runes (attributes Owner, SkillId, Kind, Radius, EndsAt,
--- Element); clients draw the circle and the glyph (VfxController). Control from runes never lands on bosses.
+-- Element); clients draw the circle and the glyph (VfxController). Control on bosses: Traits.bossStun (Control).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,6 +27,7 @@ local PathData = require(Shared.Data.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local Runes = require(Shared.Logic.Runes)
 local SkillData = require(Shared.Data.Skills)
+local Traits = require(Shared.Logic.Traits)
 
 local log = Log.new("Runes")
 
@@ -259,17 +260,21 @@ function RuneService.InRuneOf(player: Player, position: Vector3): boolean
 	return false
 end
 
--- Control of `kind` for `duration` s from `owner` (never on bosses and Elite II); lightning's stun also breaks a
--- player's channel. Field Lord, Bonds and Bond Chain hang on StatusEffectService.Apply (Skills/Tree/Runist).
+-- Control of `kind` for `duration` s from `owner`; lightning's stun also breaks a player's channel. Bosses and Elite II
+-- resist it like a player's stun: Traits.bossStun of the time (StatusEffectService.Apply shortens a stun itself; players
+-- get Config.PvpCcMultiplier there too). Field Lord, Bonds and Bond Chain hang on StatusEffectService.Apply
+-- (Skills/Tree/Runist).
 function RuneService.Control(owner: Player, entity: any, kind: string, duration: number, skillId: string): boolean
-	if duration <= 0 or not alive(entity) or StatusEffectService.IsBossLike(entity) then
+	if duration <= 0 or not alive(entity) then
 		return false
+	end
+	if kind ~= "stun" and StatusEffectService.IsBossLike(entity) then
+		duration = Traits.bossStun(duration)
 	end
 	local applied = StatusEffectService.Apply(entity, kind, {
 		duration = duration,
 		source = owner,
 		skillId = skillId,
-		notBoss = true,
 	})
 	if applied and kind == "stun" and entity.kind == "player" and entity.player and bound then
 		bound.Interrupt(entity.player)
@@ -576,9 +581,7 @@ local function pulseWeave(rec: Rec, t: number, strength: number)
 			local kind = Runes.circleKind(rec.element)
 			local seconds = Runes.circleDuration(rec.element, hook(owner, "runeCircleCc"))
 			if kind == "freeze" and ctx then
-				if not StatusEffectService.IsBossLike(enemy) then
-					ctx.freeze(enemy, seconds)
-				end
+				ctx.freeze(enemy, seconds) -- bosses and Elite II: Deep Chill (Logic/Chill)
 			else
 				RuneService.Control(owner, enemy, kind, seconds, "runist_runeCircle")
 			end
