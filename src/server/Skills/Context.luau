@@ -1294,7 +1294,12 @@ function Context.new(
 			local sharedCrit = behaviour.rollSharedCrit
 			local only = opts and opts.only
 			local exclude = opts and opts.exclude
-			local allies = if only then { only } else ctx.alliesInCircle(root.Position, skill.radius or 30)
+			-- Kapłan A (K): Golden Touch's selfOnlyDice, the faces land on the caster only
+			local allies = Drawbacks.diceAllies(
+				if only then { only } else ctx.alliesInCircle(root.Position, skill.radius or 30),
+				player,
+				services.PassiveHook(player, Drawbacks.HOOKS.selfOnlyDice)
+			)
 			for _, ally in allies do
 				local entity = Entity.GetPlayerEntity(ally)
 				if not entity or ally == exclude then

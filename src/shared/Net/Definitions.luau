@@ -129,6 +129,7 @@ local Definitions: { [string]: Definition } = {
 	CopyBuildSet = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- S58: copy the active set onto the other one
 	CastSkill = { kind = "function", dir = "c2s", rate = 8, args = { "string", "string?", "any?" }, repeatable = true }, -- (skillId, targetId?, aim: Vector3?)
 	RerollDice = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- Kaplan A I1 (Die in Hand): reroll my die face once
+	SpendPurse = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- Kapłan A K (Purse): every kept coin into one Gold Rush Fever
 	SetDiceFace = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- Kaplan A I1 (Loaded Dice): face name, "" = none
 	SkillFx = { kind = "event", dir = "s2c" }, -- skill visuals for players nearby
 
