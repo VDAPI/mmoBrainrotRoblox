@@ -482,7 +482,8 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 	local kind = props.Kind
 	local kindLook = look(kind)
 	local medallionSide = scope:Computed(function(use): number
-		return math.min(MEDALLION_MAX, use(height) - 8)
+		local h: number = use(height)
+		return math.min(MEDALLION_MAX, h - 8)
 	end)
 	local openProp, valueProp, infoProp, keepProp = props.Open, props.Value, props.Info, props.KeepValue
 	local hasValue = scope:Computed(function(use): boolean

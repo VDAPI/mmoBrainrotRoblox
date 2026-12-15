@@ -32,6 +32,12 @@
 -- Package A review (owner 2026-11-10): an objective's count stays whole ("0/12" read "0/1…"): only the name before it
 -- is cut (QuestRows.oneLine), the count stands in a label of its own after it, so a narrow tracker cuts the name in
 -- pixels too, never the count, and the area after the count is in the tooltip with the whole line.
+-- HUD R02 kolumna (audit hud.kolumna P1, P3, P5; owner 2026-12-15: smaller, the screen free): the tracker is a plate of
+-- the column (PanelHeader.plate, Kind "quests": the scroll medallion, the column's one width). One level of folding:
+-- the quests stand right under "Goals" (no "Quests" group header; its old fold is ignored), sorted from the highest
+-- level, each with a "Lv 38" plaque; the tracked one glows amber. The hunting contracts and the achievements are thin
+-- captions ("HUNTING CONTRACTS 1/2", PanelHeader.caption) that fold their rows. The move "≡" and size "↘" grips show
+-- only while the pointer is over the tracker on PC (the layout editor moves it on every device, UI/Screens/HudEditor).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -80,12 +86,12 @@ local Children, OnChange, OnEvent = Fusion.Children, Fusion.OnChange, Fusion.OnE
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local WIDTH = 300
 -- S156: the frame of the tracker around its scrolling body (PC; touch: `header` in the function)
 local HEADER = 28
 local GAP = 3
 local PAD_TOP, PAD_BOTTOM = 6, 8
-local GRIP, GRIP_TOUCH = 22, 30
+local GRIP = 22
+local GRIP_LINGER = 0.35 -- HUD R02: seconds the grips stay after the pointer leaves (to reach the tab)
 local GUIDE_W, GUIDE_H = 30, 28
 local ARROW = 28
 local ELEMENT = "questTracker"
@@ -230,7 +236,37 @@ export type Entry = {
 	focus: QuestTrack.Focus?,
 	focusable: boolean?,
 	focused: boolean?,
+	level: number?, -- HUD R02 (audit P5): the "Lv 38" plaque after the name
 }
+
+-- HUD R02 (audit P5): the tint of the tracked entry's amber glow
+local TRACKED_TINT = 0.8
+
+-- HUD R02 (audit P5): the small "Lv 38" plaque after an entry's name (its width follows the text, never cut).
+local function levelPlaque(s: Scope, text: string): Instance
+	return s:New("Frame")({
+		Name = "Level",
+		LayoutOrder = 2,
+		Size = UDim2.fromOffset(0, 16),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Theme.Iron.Sunken,
+		BackgroundTransparency = 0.2,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+			s:New("UIStroke")({ Color = Theme.Iron.Rule, Thickness = Theme.Stroke.Thin }),
+			s:New("UIPadding")({ PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }),
+			s:New("TextLabel")({
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = text,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Brass.Bright,
+			}),
+		},
+	})
+end
 
 -- Entries unfolded or folded by the player this session (key -> open).
 local openRows: { [string]: boolean } = {}
@@ -308,17 +344,15 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		foldNow: any
 	): boolean
 		local isFolded = TrackerFold.isFolded(foldNow, group)
+		-- HUD R02 (audit P5): a thin caption, the summary beside it (said nowhere else, so also while open)
 		table.insert(
 			out,
-			PanelHeader.new(s, {
+			PanelHeader.caption(s, {
 				Name = `Group_{group}`,
 				LayoutOrder = order,
 				Title = label,
 				Value = summary or "",
-				-- package A review: the group's summary is said nowhere else, so it stays while the group is open
-				KeepValue = true,
 				Open = not isFolded,
-				Color = Theme.Iron.Heading,
 				OnClick = function()
 					toggleFold(group)
 				end,
@@ -373,6 +407,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local function group(id: string, label: string, summary: string?): boolean
 			if not HudReveal.trackerGroup(id, stage) then
 				return false
+			end
+			-- HUD R02 (audit P5): the quests stand right under the tracker's header, no group line (and no fold)
+			if id == "quests" then
+				return true
 			end
 			if order > 0 then
 				gap()
@@ -583,12 +621,15 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			end
 			-- touch: a long press shows the tooltip, so its release does not fold the entry
 			local pressedAt: number? = nil
+			-- HUD R02 (audit P5): the tracked entry glows amber (a tint and a stripe at its left)
+			local glowing = e.focused == true
 			local row = s:New("TextButton")({
 				Name = key,
 				LayoutOrder = order,
 				Size = UDim2.new(1, 0, 0, if touch then ROW_TOUCH else ROW_PC),
 				AutoButtonColor = false,
-				BackgroundTransparency = 1,
+				BackgroundColor3 = Theme.Accent.Base,
+				BackgroundTransparency = if glowing then TRACKED_TINT else 1,
 				Text = "",
 				[OnEvent("InputBegan")] = function(input: InputObject)
 					pressedAt = if input.UserInputType == Enum.UserInputType.Touch then os.clock() else nil
@@ -608,11 +649,24 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						VerticalAlignment = Enum.VerticalAlignment.Center,
 						Padding = UDim.new(0, 6),
 					}),
+					s:New("UIPadding")({
+						PaddingLeft = UDim.new(0, if glowing then 4 else 0),
+						PaddingRight = UDim.new(0, if glowing then 2 else 0),
+					}),
+					if glowing then s:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any else nil,
+					if glowing
+						then s:New("UIStroke")({
+							Color = Theme.Glow.Ready,
+							Thickness = Theme.Stroke.Thin,
+							Transparency = 0.45,
+						}) :: any
+						else nil,
 					name,
+					if e.level then levelPlaque(s, Text.get(use, "hud.level", { level = e.level })) :: any else nil,
 					if PanelHeader.showsValue(e.progress, isOpen)
 						then s:New("TextLabel")({
 							Name = "Progress",
-							LayoutOrder = 2,
+							LayoutOrder = 3,
 							Size = UDim2.fromScale(0, 1),
 							AutomaticSize = Enum.AutomaticSize.X,
 							BackgroundTransparency = 1,
@@ -628,7 +682,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					if hasBody
 						then s:New("TextLabel")({
 								Name = "Fold",
-								LayoutOrder = 3,
+								LayoutOrder = 4,
 								Size = UDim2.new(0, 12, 1, 0),
 								BackgroundTransparency = 1,
 								-- one triangle the font draws (Builder Sans lacks ▾ / ▸): down when open, right when folded
@@ -649,7 +703,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local focused = e.focused == true
 				local pick = s:New("TextButton")({
 					Name = "Pick",
-					LayoutOrder = 4,
+					LayoutOrder = 5,
 					Size = UDim2.fromOffset(side + 2, side - 2),
 					AutoButtonColor = true,
 					BackgroundColor3 = if focused then Theme.Brass.Bright else Theme.Iron.Raised,
@@ -807,9 +861,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local isFocused = id == focusedSide
 			table.insert(questEntries, {
 				key = key,
-				text = `◆ {title}`,
+				text = title,
+				level = sideQuest.level,
 				progress = QuestRows.compact(rowList),
-				color = if rowList.complete then Theme.Iron.Success else Theme.Brass.Bright,
+				color = if rowList.complete then Theme.Iron.Success else Theme.Iron.Text,
 				tip = table.concat(tip, "\n"),
 				pulse = if rowList.complete then `{key}#all` else nil,
 				openFirst = isFocused,
@@ -840,6 +895,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				focusable = true,
 				focused = focus == nil,
 				text = title,
+				level = (quest :: any).level,
 				progress = QuestRows.compact(rowList),
 				color = if rowList.complete then Theme.Iron.Success else Theme.Brass.Bright,
 				tip = table.concat(tip, "\n"),
@@ -978,9 +1034,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		return out
 	end)
 
+	local touch = Device.Touch
 	-- S156: the saved place and size (UI/HudDrag: the entry being dragged until the save comes back)
 	local function widthOf(use: Fusion.Use, e: HudLayout.Entry?): number
-		return if e and e.w then e.w elseif use(PhoneLayout.Compact) then PhoneHud.TRACKER_WIDTH else WIDTH
+		if e and e.w then
+			return e.w
+		end
+		-- HUD R02 (audit P1): the column's one width on PC and a tablet
+		return if use(PhoneLayout.Compact) then PhoneHud.TRACKER_WIDTH else PanelHeader.width(use(touch) == true, false)
 	end
 	-- Owner 2026-12-08 (POPRAWKI1 #8, "moving and sizing the tracker is buggy"; Studio console: Fusion's
 	-- possiblyOutlives warnings from HudDrag's `placed` on every move of a drag): everything the drag handle's place
@@ -991,7 +1052,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	-- Package A review (owner 2026-11-10): on touch the header line is Hud/PanelHeader's height (44 on a tablet, a
 	-- phone's stack line of 52) with its buttons Theme.Size.MinTouch tall; a phone drops the paddings round it, so the
 	-- folded tracker is exactly one line of the stack (PhoneHud.LINE). It stood 28 high: a 42-px line, 28-px taps.
-	local touch = Device.Touch
 	local header = scope:Computed(function(use): number
 		return if use(touch) then PanelHeader.height(true, use(PhoneLayout.Compact)) else HEADER
 	end)
@@ -1086,6 +1146,26 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		return if place then bodyTo(use, e, place.top, place.bottom) else 0
 	end)
 	local position = HudSlots.position(scope, slot)
+	-- HUD R02 (audit P3): the grips only while the pointer is over the tracker on PC (or a drag runs); the layout
+	-- editor moves it on every device and hides them
+	local hovered = scope:Value(false)
+	local hoverTick = 0
+	local function enter()
+		hoverTick += 1
+		hovered:set(true)
+	end
+	local function leave()
+		hoverTick += 1
+		local mine = hoverTick
+		task.delay(GRIP_LINGER, function()
+			if hoverTick == mine then
+				hovered:set(false)
+			end
+		end)
+	end
+	local grips = scope:Computed(function(use): boolean
+		return use(hovered) and not use(touch) and not use(HudSlots.Editing)
+	end)
 
 	local frame = scope:New("Frame")({
 		Name = "QuestTracker",
@@ -1099,170 +1179,185 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local height = lineOf(use) + (if use(shut) then 0 else GAP + body)
 			return UDim2.fromOffset(use(width), height)
 		end),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = 1,
+		[OnEvent("MouseEnter")] = enter,
+		[OnEvent("MouseLeave")] = leave,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIPadding")({
-				PaddingTop = scope:Computed(function(use): UDim
-					return UDim.new(0, use(padTop))
-				end),
-				PaddingBottom = scope:Computed(function(use): UDim
-					return UDim.new(0, use(padBottom))
-				end),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
-			}),
-			scope:New("Frame")({
-				Name = "Header",
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 0, use(header))
-				end),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("TextButton")({
-						Name = "MoveGrip",
-						Size = scope:Computed(function(use): UDim2
-							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, use(header))
-						end),
-						BackgroundTransparency = 1,
-						Text = "≡",
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Body,
-						TextColor3 = Theme.Iron.TextMuted,
-						AutoButtonColor = false,
-						[OnEvent("InputBegan")] = function(input: InputObject)
-							handle.begin("move", input)
-						end,
-					}),
-					-- package A: the tracker's header line (Hud/PanelHeader at the header's own height)
-					scope:New("Frame")({
-						Name = "Title",
-						Position = scope:Computed(function(use): UDim2
-							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, 0)
-						end),
-						-- what the grip, the guide button and the arrow leave
-						Size = scope:Computed(function(use): UDim2
-							local grip = if use(touch) then GRIP_TOUCH else GRIP
-							local guide = if use(touch) then Theme.Size.MinTouch else GUIDE_W
-							return UDim2.new(1, -(grip + guide + ARROW + 16), 1, 0)
-						end),
-						BackgroundTransparency = 1,
-						[Children] = PanelHeader.new(scope, {
-							Title = Text.T(scope, "tracker.title"),
-							Open = scope:Computed(function(use): boolean
-								return not use(shut)
-							end),
-							Color = Theme.Iron.Heading,
-							Height = header,
-							OnClick = function()
-								if Fusion.peek(forced) and not Fusion.peek(collapsed) then
-									-- the column folded it: it stays open in the column before the others
-									HudSlots.bring("questTracker")
-									return
-								end
-								toggleFold("all")
-							end,
-						}),
-					}),
-					scope:New("TextButton")({
-						Name = "Guide",
-						AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.new(1, -(ARROW + 6), 0.5, 0),
-						Size = scope:Computed(function(use): UDim2
-							local side = Theme.Size.MinTouch
-							return if use(touch)
-								then UDim2.fromOffset(side, side)
-								else UDim2.fromOffset(GUIDE_W, GUIDE_H)
-						end),
-						BackgroundColor3 = Theme.Iron.Raised,
-						BackgroundTransparency = 0.2,
-						Text = "→",
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Brass.Bright,
-						Visible = scope:Computed(function(use): boolean
-							local target = use(QuestTrack.Target)
-							return props ~= nil and props.Guide ~= nil and target ~= nil and target.x ~= nil
-						end),
-						[OnEvent("Activated")] = function()
-							local target = Fusion.peek(QuestTrack.Target)
-							if props and props.Guide and target then
-								props.Guide(target)
-							end
-						end,
-						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					}),
-					scope:New("TextLabel")({
-						Name = "Arrow",
-						AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.fromScale(1, 0.5),
-						Size = UDim2.fromOffset(ARROW, ARROW),
-						BackgroundTransparency = 1,
-						Text = "▲", -- W28: the glyph the tutorial hint draws too ("⬆" is not in Builder Sans)
-						TextScaled = true,
-						FontFace = Theme.Fonts.BodyBold,
-						TextColor3 = Theme.Brass.Bright,
-						TextStrokeTransparency = 0.3,
-						Visible = scope:Computed(function(use): boolean
-							return use(arrow) ~= nil and use(QuestTrack.Tracked)
-						end),
-						Rotation = scope:Computed(function(use): number
-							return use(arrow) or 0
-						end),
-					}),
-				},
-			}),
-			scope:New("ScrollingFrame")({
-				Name = "Body",
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(0, use(header) + GAP)
-				end),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 0, use(bodyHeight))
-				end),
-				Visible = scope:Computed(function(use): boolean
-					return not use(shut)
-				end),
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				CanvasSize = UDim2.new(),
-				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				ScrollingDirection = Enum.ScrollingDirection.Y,
-				ScrollBarThickness = 4,
-				ScrollBarImageColor3 = Theme.Iron.Rule,
-				VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
-				[Children] = {
-					scope:New("UIListLayout")({
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 3),
-						[OnChange("AbsoluteContentSize")] = function(size: Vector2)
-							contentHeight:set(size.Y / Scale.get())
-						end,
-					}),
-					lines :: any,
-					achLines :: any,
-				},
-			}),
+			-- HUD R02 (audit P3): the move grip, a small tab left of the plate while the pointer is over it
 			scope:New("TextButton")({
-				Name = "SizeGrip",
-				AnchorPoint = Vector2.new(1, 1),
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 8, 1, use(padBottom))
+				Name = "MoveGrip",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromOffset(0, 0),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(GRIP, lineOf(use))
 				end),
-				Size = UDim2.fromOffset(18, 18),
-				BackgroundTransparency = 1,
-				Text = "↘",
+				Visible = grips,
+				BackgroundColor3 = Theme.Iron.Surface,
+				BackgroundTransparency = Theme.HudAlpha,
+				Text = "≡",
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Caption,
+				TextSize = Theme.TextSize.Body,
 				TextColor3 = Theme.Iron.TextMuted,
 				AutoButtonColor = false,
-				Visible = scope:Computed(function(use): boolean
-					return not use(shut)
-				end),
+				[OnEvent("MouseEnter")] = enter,
+				[OnEvent("MouseLeave")] = leave,
 				[OnEvent("InputBegan")] = function(input: InputObject)
-					handle.begin("size", input)
+					handle.begin("move", input)
 				end,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			}),
+			PanelHeader.plate(scope, {
+				Kind = "quests",
+				Content = scope:New("Frame")({
+					Name = "Inner",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					[Children] = {
+						scope:New("UIPadding")({
+							PaddingTop = scope:Computed(function(use): UDim
+								return UDim.new(0, use(padTop))
+							end),
+							PaddingBottom = scope:Computed(function(use): UDim
+								return UDim.new(0, use(padBottom))
+							end),
+							PaddingLeft = UDim.new(0, PanelHeader.PAD_LEFT),
+							PaddingRight = UDim.new(0, PanelHeader.PAD_RIGHT),
+						}),
+						scope:New("Frame")({
+							Name = "Header",
+							Size = scope:Computed(function(use): UDim2
+								return UDim2.new(1, 0, 0, use(header))
+							end),
+							BackgroundTransparency = 1,
+							[Children] = {
+								-- package A: the tracker's header line (Hud/PanelHeader at the header's own height); HUD R02: with
+								-- the scroll medallion, the move grip left of the plate (above)
+								scope:New("Frame")({
+									Name = "Title",
+									-- what the guide button and the arrow leave
+									Size = scope:Computed(function(use): UDim2
+										local guide = if use(touch) then Theme.Size.MinTouch else GUIDE_W
+										return UDim2.new(1, -(guide + ARROW + 12), 1, 0)
+									end),
+									BackgroundTransparency = 1,
+									[Children] = PanelHeader.new(scope, {
+										Kind = "quests",
+										Title = Text.T(scope, "tracker.title"),
+										Open = scope:Computed(function(use): boolean
+											return not use(shut)
+										end),
+										Height = header,
+										OnClick = function()
+											if Fusion.peek(forced) and not Fusion.peek(collapsed) then
+												-- the column folded it: it stays open in the column before the others
+												HudSlots.bring("questTracker")
+												return
+											end
+											toggleFold("all")
+										end,
+									}),
+								}),
+								scope:New("TextButton")({
+									Name = "Guide",
+									AnchorPoint = Vector2.new(1, 0.5),
+									Position = UDim2.new(1, -(ARROW + 6), 0.5, 0),
+									Size = scope:Computed(function(use): UDim2
+										local side = Theme.Size.MinTouch
+										return if use(touch)
+											then UDim2.fromOffset(side, side)
+											else UDim2.fromOffset(GUIDE_W, GUIDE_H)
+									end),
+									BackgroundColor3 = Theme.Iron.Raised,
+									BackgroundTransparency = 0.2,
+									Text = "→",
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = Theme.TextSize.Small,
+									TextColor3 = Theme.Brass.Bright,
+									Visible = scope:Computed(function(use): boolean
+										local target = use(QuestTrack.Target)
+										return props ~= nil and props.Guide ~= nil and target ~= nil and target.x ~= nil
+									end),
+									[OnEvent("Activated")] = function()
+										local target = Fusion.peek(QuestTrack.Target)
+										if props and props.Guide and target then
+											props.Guide(target)
+										end
+									end,
+									[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+								}),
+								scope:New("TextLabel")({
+									Name = "Arrow",
+									AnchorPoint = Vector2.new(1, 0.5),
+									Position = UDim2.fromScale(1, 0.5),
+									Size = UDim2.fromOffset(ARROW, ARROW),
+									BackgroundTransparency = 1,
+									Text = "▲", -- W28: the glyph the tutorial hint draws too ("⬆" is not in Builder Sans)
+									TextScaled = true,
+									FontFace = Theme.Fonts.BodyBold,
+									TextColor3 = Theme.Brass.Bright,
+									TextStrokeTransparency = 0.3,
+									Visible = scope:Computed(function(use): boolean
+										return use(arrow) ~= nil and use(QuestTrack.Tracked)
+									end),
+									Rotation = scope:Computed(function(use): number
+										return use(arrow) or 0
+									end),
+								}),
+							},
+						}),
+						scope:New("ScrollingFrame")({
+							Name = "Body",
+							Position = scope:Computed(function(use): UDim2
+								return UDim2.fromOffset(0, use(header) + GAP)
+							end),
+							Size = scope:Computed(function(use): UDim2
+								return UDim2.new(1, 0, 0, use(bodyHeight))
+							end),
+							Visible = scope:Computed(function(use): boolean
+								return not use(shut)
+							end),
+							BackgroundTransparency = 1,
+							BorderSizePixel = 0,
+							CanvasSize = UDim2.new(),
+							AutomaticCanvasSize = Enum.AutomaticSize.Y,
+							ScrollingDirection = Enum.ScrollingDirection.Y,
+							ScrollBarThickness = 4,
+							ScrollBarImageColor3 = Theme.Iron.Rule,
+							VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+							[Children] = {
+								scope:New("UIListLayout")({
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									Padding = UDim.new(0, 3),
+									[OnChange("AbsoluteContentSize")] = function(size: Vector2)
+										contentHeight:set(size.Y / Scale.get())
+									end,
+								}),
+								lines :: any,
+								achLines :: any,
+							},
+						}),
+						scope:New("TextButton")({
+							Name = "SizeGrip",
+							AnchorPoint = Vector2.new(1, 1),
+							Position = scope:Computed(function(use): UDim2
+								return UDim2.new(1, 8, 1, use(padBottom))
+							end),
+							Size = UDim2.fromOffset(18, 18),
+							BackgroundTransparency = 1,
+							Text = "↘",
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Caption,
+							TextColor3 = Theme.Iron.TextMuted,
+							AutoButtonColor = false,
+							Visible = scope:Computed(function(use): boolean
+								return use(grips) and not use(shut)
+							end),
+							[OnEvent("InputBegan")] = function(input: InputObject)
+								handle.begin("size", input)
+							end,
+						}),
+					},
+				}),
 			}),
 		},
 	}) :: Frame
