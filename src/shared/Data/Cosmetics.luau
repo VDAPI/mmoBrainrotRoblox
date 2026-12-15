@@ -697,6 +697,9 @@ add("aura_s1_winterheart", "aura", 0, "❄", "#CFE8FF", {
 -- S155 (docs/DESIGN.md §20 "Samouczek"): the title of the tutorial reward at level 5 (Data/Tutorial.REWARD), never sold
 -- (price 0, obtain.tutorial, never in the offer of the week); on the wiki with the next bulk data refresh.
 add("title_firststeps", "title", 0, "✏", "#C9B48A", { obtain = { tutorial = true }, title = "firststeps" })
+-- start-R02 (audit "pierwsza godzina" P5): the level 7 gift (Data/Tutorial.GIFTS cosmetic), a trail in the colours of
+-- Mira's scouts (the existing trail look, no new model), never sold (price 0, obtain.tutorial).
+add("trail_scout", "trail", 0, "≈", "#7FA36A", { color2 = "#D9C79A", obtain = { tutorial = true } })
 
 -- S132 (DESIGN-17 §9a): class outfits. Each replaces the default outfit of its class (Data/ClassLooks): per class
 -- three for Dragon Shards, one for the end of the story's chapter II and one for defeating Azgor with that class. All

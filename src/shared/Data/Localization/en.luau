@@ -12606,4 +12606,13 @@ return {
 	["tutorial.captionDone"] = "{title} · {total}/{total} ✓",
 	["tutorial.goal"] = "At level {level}: {reward}",
 	["tutorial.goalTitle"] = "a title",
+	-- start-R02 przewodnik
+	["quest.tracker.storyWaitMissing"] = "{pct}% to go",
+	["quest.tracker.storyWaitLead"] = "→ {quest}",
+	["tutorial.giftLook"] = "Level {level} gift: {name}",
+	["tutorial.giftLoan"] = "Level {level} gift: a borrowed horse for {min} min",
+	["tutorial.giftMoment.skills"] = "Level {level} gift: your first skill!",
+	["mount.loan.ended"] = "The horse is back in the stable. Your own in {n} levels!",
+	["mount.loan.endedNow"] = "The horse is back. Your own waits at the stable!",
+	["cosmetic.trail_scout"] = "Scout's Trail",
 }

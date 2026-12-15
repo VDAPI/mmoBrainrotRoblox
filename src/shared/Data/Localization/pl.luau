@@ -12604,4 +12604,13 @@ return {
 	["tutorial.captionDone"] = "{title} · {total}/{total} ✓",
 	["tutorial.goal"] = "Na {level}. poziomie: {reward}",
 	["tutorial.goalTitle"] = "tytuł",
+	-- start-R02 przewodnik
+	["quest.tracker.storyWaitMissing"] = "brakuje {pct}%",
+	["quest.tracker.storyWaitLead"] = "→ {quest}",
+	["tutorial.giftLook"] = "Prezent za poz. {level}: {name}",
+	["tutorial.giftLoan"] = "Prezent za poz. {level}: pożyczony koń na {min} min",
+	["tutorial.giftMoment.skills"] = "Prezent za poz. {level}: pierwsza umiejętność!",
+	["mount.loan.ended"] = "Koń wrócił do stajni. Za {n} poz. własny!",
+	["mount.loan.endedNow"] = "Koń wrócił do stajni. Własny czeka u stajennego!",
+	["cosmetic.trail_scout"] = "Ślad Zwiadowcy",
 }

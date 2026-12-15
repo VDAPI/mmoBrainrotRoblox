@@ -16,7 +16,7 @@
 -- grows), then it bursts open (lid wide, glow, the pillar for a Legendary / Mythic) and the reveal of a Legendary /
 -- Mythic shows by itself for 3 s (its card stays in the corner). The prompt says a closed chest goes by mail. P5: a
 -- Mythic has its own sound (ui.loot.mythic) and a gold pillar with a white core and violet sparks, a gold flash; no red.
--- that card passes over: the reveal has its own "Załóż". start-R02 (wow P4): the first valuable drop's card has its
+-- start-R02 (wow P4): the first valuable drop's card has its
 -- "Załóż" too and its reveal opens by itself, once per character.
 
 local Players = game:GetService("Players")

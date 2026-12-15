@@ -66,6 +66,7 @@ local TutorialService = {
 		"ZoneService",
 		"WorldService",
 		"EquipmentService",
+		"MountService", -- start-R02: the borrowed horse of the level 10 gift
 	},
 }
 
@@ -85,6 +86,7 @@ local MonsterService: any
 local ZoneService: any
 local WorldService: any
 local EquipmentService: any
+local MountService: any
 
 local busy: { [Player]: boolean } = {} -- a reward being mailed
 local rng = Rng.new()
@@ -320,9 +322,11 @@ function TutorialService.TryReward(player: Player): boolean
 	return true
 end
 
--- Owner 2026-12-10 (the first hour): the gifts of levels 2-10 (Data/Tutorial.GIFTS) on every level up and on entering
--- the world; an older save starts counting from its level (no back pay). Items to the backpack, else by mail; a toast
--- per item names the level. Yields when the backpack is full (the mail).
+-- Owner 2026-12-10 (the first hour): the level gifts (Data/Tutorial.GIFTS) on every level up and on entering the world;
+-- an older save starts counting from its level (no back pay). Items to the backpack, else by mail; a toast per item
+-- names the level. start-R02 (audit P5, three milestones): a gift's `moment` tells the client to light the skills
+-- button (LevelGift), its `cosmetic` goes to the account and is worn when its slot is free, its `loan` lends a mount
+-- (MountService.Lend). Yields when the backpack is full (the mail).
 function TutorialService.TryGifts(player: Player): boolean
 	local char = character(player)
 	if not char or busy[player] or PlayerStateService.GetPhase(player) ~= "playing" then
@@ -346,6 +350,30 @@ function TutorialService.TryGifts(player: Player): boolean
 			table.insert(items, Binding.apply(item, "reward"))
 			table.insert(lines, { level = gift.level, id = entry.id, n = entry.n })
 		end
+	end
+	-- start-R02: the milestones without items (the look, the borrowed horse, the skills moment)
+	for _, gift in due do
+		if gift.cosmetic and CosmeticService.Grant(player, gift.cosmetic, nil, true) then
+			CosmeticService.WearIfFree(player, gift.cosmetic)
+			Net.Fire(
+				player,
+				"Toast",
+				"tutorial.giftLook",
+				{ level = gift.level, name = `@cosmetic.{gift.cosmetic}` },
+				"success"
+			)
+		end
+		local loan = gift.loan
+		if loan and MountService.Lend(player, loan.mount, loan.minutes * 60) then
+			Net.Fire(player, "Toast", "tutorial.giftLoan", { level = gift.level, min = loan.minutes }, "success")
+		end
+		if gift.moment then
+			Net.Fire(player, "Toast", `tutorial.giftMoment.{gift.moment}`, { level = gift.level }, "success")
+			Net.Fire(player, "LevelGift", gift.moment)
+		end
+	end
+	if #items == 0 then
+		return true
 	end
 	local mailed = false
 	if InventoryService.CanFit(player, items) and not InventoryService.IsTradeLocked(player) then
@@ -450,6 +478,7 @@ function TutorialService.Init(registry)
 	ZoneService = registry.Get("ZoneService")
 	WorldService = registry.Get("WorldService")
 	EquipmentService = registry.Get("EquipmentService")
+	MountService = registry.Get("MountService")
 end
 
 function TutorialService.Start()
