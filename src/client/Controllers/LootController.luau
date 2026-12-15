@@ -510,24 +510,18 @@ local function openReveal(item: ItemInstance, titleKey: string?)
 			end
 		end
 	end
-	local title, line, accent = LegendReveal.summary(item, titleKey)
-	Notify.card({
-		class = "legendary",
-		title = title,
-		line = line,
-		accent = accent,
-		details = function()
-			Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
-				return LegendReveal.view(s, {
-					Item = item,
-					TitleKey = titleKey,
-					OnEquip = equip,
-					Close = close,
-					Sheet = sheet,
-				})
-			end, nil, LegendReveal.backdrop(item))
-		end,
-	})
+	-- HUD R02 komunikaty P3: the card's own look with "Reveal ▸" and "Equip" (LegendReveal.card)
+	Notify.card(LegendReveal.card(item, titleKey, function()
+		Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
+			return LegendReveal.view(s, {
+				Item = item,
+				TitleKey = titleKey,
+				OnEquip = equip,
+				Close = close,
+				Sheet = sheet,
+			})
+		end, nil, LegendReveal.backdrop(item))
+	end, equip))
 end
 
 local function onPicked(items: { ItemInstance })
@@ -543,22 +537,9 @@ local function onPicked(items: { ItemInstance })
 			firstPick = item
 		end
 	end
-	-- The card names its item: no "+1 <name>" toast for it in the same second (one home). The others: up to 4.
+	-- The card names its item (one home). HUD R02 komunikaty P5: the other items go to the quiet loot chronicle over the
+	-- card slot (LootComfortController, through OnPicked below), not to toasts.
 	local carded: ItemInstance? = reveal or firstPick
-	local shown = 0
-	for _, item in items do
-		if shown < 4 and item ~= carded then
-			shown += 1
-			Toast.push(
-				`<font color="#{ItemText.rarityName(item.rarity, "iron"):ToHex()}">{Text.now("loot.picked", {
-					n = item.n,
-					name = ItemText.name(item.id, item.up, item.el),
-				})}</font>`,
-				"info",
-				2.5
-			)
-		end
-	end
 	if reveal then
 		openReveal(reveal)
 	elseif firstPick then

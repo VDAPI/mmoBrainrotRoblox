@@ -261,8 +261,12 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 			.toBe(true)
 		local achievement = TopBand.BANNERS.achievement
 		local pushed = TopBand.underBars(achievement.top, 58, nil, k)
-		T.expect(math.abs(TopBand.toastTop({ achievement = true }, bar) - (pushed + achievement.bottom - achievement.top + TopBand.GAP)) < EPS)
-			.toBe(true)
+		T.expect(
+			math.abs(
+				TopBand.toastTop({ achievement = true }, bar)
+					- (pushed + achievement.bottom - achievement.top + TopBand.GAP)
+			) < EPS
+		).toBe(true)
 		T.expect(TopBand.toastTop({}, bar)).toBe(TopBand.TOAST_TOP)
 		-- package B: on every screen, with every bar, the band and everything placed in it stand GAP under the bar
 		local problems: { string } = {}
@@ -552,7 +556,8 @@ T.describe("HUD R02 komunikaty: smaller looks and the loot chronicle", function(
 				}).toEqual({ s.name, true, true, true, true })
 				-- clear of a card's place when the corner has room for both
 				if slot.bottom - slot.top >= tallest + TopBand.GAP + (r.bottom - r.top) then
-					T.expect({ s.name, r.bottom <= slot.bottom - tallest - TopBand.GAP + EPS }).toEqual({ s.name, true })
+					T.expect({ s.name, r.bottom <= slot.bottom - tallest - TopBand.GAP + EPS })
+						.toEqual({ s.name, true })
 				end
 			end
 		end

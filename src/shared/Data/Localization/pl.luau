@@ -12005,5 +12005,4 @@ return {
 	["hud.entry.zone.red"] = "PvP",
 	["hud.legend.reveal"] = "Odsłoń ▸", -- the legendary card's button: opens the reveal
 	["hud.legend.meta"] = "{rarity} · Lv {level}",
-	["hud.ach.more"] = "Szczegóły w oknie osiągnięć", -- the achievement ribbon's tooltip line (rewards inside)
 }

@@ -10,19 +10,27 @@
 -- OK or a tap beside it (a phone: a full-screen sheet).
 -- Review 2026-11-10: the view is the panel only; its veil (red for a mythic) is UI/Notify.details' own (`backdrop`):
 -- with a veil of its own over Notify's, the screen behind it went twice as dark.
+-- HUD R02 komunikaty P3 ("Legenda nie robi wow"): the card is the item's own (LegendReveal.card, the PC corner's card
+-- slot 318 x 152): the item's slot, its name in the rarity's colour, a rim in that colour that breathes and a sheen
+-- that runs across the card, and "Reveal ▸" and "Equip" on the card itself (the reveal still opens only from the
+-- card, owner question UI 10). A phone keeps UI/Notify's one line (a tap opens the reveal, which has "Equip").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Bonuses = require(ReplicatedStorage.Shared.Data.Bonuses)
 local Button = require(script.Parent.Parent.Components.Button)
+local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local IconState = require(script.Parent.Parent.IconState)
 local ItemEffects = require(ReplicatedStorage.Shared.Logic.ItemEffects)
 local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
+local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Notify = require(script.Parent.Parent.Notify)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -298,4 +306,176 @@ local function summary(item: Types.ItemInstance, titleKey: string?): (string, st
 	return title, ItemText.name(item.id, item.up, item.el), rarity.color
 end
 
-return { view = LegendReveal, summary = summary, backdrop = backdrop }
+-- HUD R02 P3: the card's own look on PC (UI/Notify.card `build`), 318 x 152 (HudZones.CARD_W, CARDS.legend).
+local CARD_PAD = 10
+local CARD_ICON = 56
+local CARD_HEAD = 22
+local function cardLook(item: Types.ItemInstance, title: string, reveal: () -> (), equip: () -> ())
+	local rarity = Rarities.get(item.rarity)
+	local rim = rarity.color
+	local nameColor = ItemText.rarityName(rarity.id, "iron")
+	local name = ItemText.name(item.id, item.up, item.el)
+	local meta = Text.now("hud.legend.meta", { rarity = Text.now(rarity.nameKey), level = item.ilvl })
+	return function(s: Scope, live: Notify.Live): Instance
+		local breath = s:Value(0)
+		local sheen = s:Value(-1)
+		local clock = 0
+		table.insert(
+			s,
+			RunService.RenderStepped:Connect(function(dt: number)
+				clock += dt
+				breath:set(math.sin(clock * 3) * 0.5 + 0.5)
+				-- the sheen crosses in 1.2 s, then rests 1.8 s
+				local t = clock % 3
+				sheen:set(if t < 1.2 then -1 + t / 1.2 * 2 else 1)
+			end)
+		)
+		local close = if Fusion.peek(Device.Touch) then Theme.Size.MinTouch else 32
+		local buttonW = (HudZones.CARD_W - 3 * CARD_PAD) / 2
+		return s:New("Frame")({
+			Name = "LegendCard",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Theme.Iron.Surface,
+			BackgroundTransparency = 0.04,
+			Active = true,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+				s:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = rim,
+					Thickness = s:Computed(function(use): number
+						return 2 + use(breath) * 1.5
+					end),
+					Transparency = s:Computed(function(use): number
+						return 0.35 - use(breath) * 0.35
+					end),
+				}),
+				-- the sheen: a pale band running across the card
+				s:New("Frame")({
+					Name = "Sheen",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundColor3 = Theme.Plain,
+					BackgroundTransparency = 0,
+					ZIndex = 1,
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+						s:New("UIGradient")({
+							Rotation = 20,
+							Offset = s:Computed(function(use): Vector2
+								return Vector2.new(use(sheen), 0)
+							end),
+							Transparency = NumberSequence.new({
+								NumberSequenceKeypoint.new(0, 1),
+								NumberSequenceKeypoint.new(0.45, 1),
+								NumberSequenceKeypoint.new(0.5, 0.88),
+								NumberSequenceKeypoint.new(0.55, 1),
+								NumberSequenceKeypoint.new(1, 1),
+							}),
+						}),
+					},
+				}),
+				s:New("TextLabel")({
+					Name = "Title",
+					Position = UDim2.fromOffset(CARD_PAD, CARD_PAD - 2),
+					Size = UDim2.new(1, -(2 * CARD_PAD + close), 0, CARD_HEAD),
+					BackgroundTransparency = 1,
+					Text = title,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = nameColor,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 2,
+				}),
+				Button(s, {
+					Name = "Close",
+					Surface = "iron",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -2, 0, 2),
+					Size = UDim2.fromOffset(close, close),
+					Variant = "ghost",
+					Text = "×",
+					OnClick = live.close,
+				}),
+				ItemSlot(s, {
+					Surface = "iron",
+					SlotId = `view:legend:{item.uid}`,
+					Item = item,
+					Size = CARD_ICON,
+					Position = UDim2.fromOffset(CARD_PAD, CARD_PAD + CARD_HEAD + 4),
+				}),
+				s:New("TextLabel")({
+					Name = "ItemName",
+					Position = UDim2.fromOffset(2 * CARD_PAD + CARD_ICON, CARD_PAD + CARD_HEAD + 8),
+					Size = UDim2.new(1, -(3 * CARD_PAD + CARD_ICON), 0, 26),
+					BackgroundTransparency = 1,
+					Text = name,
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = nameColor,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 2,
+				}),
+				s:New("TextLabel")({
+					Name = "Meta",
+					Position = UDim2.fromOffset(2 * CARD_PAD + CARD_ICON, CARD_PAD + CARD_HEAD + 36),
+					Size = UDim2.new(1, -(3 * CARD_PAD + CARD_ICON), 0, 18),
+					BackgroundTransparency = 1,
+					Text = meta,
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Tiny,
+					TextColor3 = Theme.Iron.TextMuted,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 2,
+				}),
+				Button(s, {
+					Name = "Reveal",
+					Surface = "iron",
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.new(0, CARD_PAD, 1, -CARD_PAD),
+					Size = UDim2.fromOffset(buttonW, Theme.Size.MinTouch),
+					Variant = "primary",
+					Text = Text.T(s, "hud.legend.reveal"),
+					TextSize = Theme.TextSize.Small,
+					OnClick = function()
+						live.close()
+						reveal()
+					end,
+				}),
+				Button(s, {
+					Name = "Equip",
+					Surface = "iron",
+					AnchorPoint = Vector2.new(1, 1),
+					Position = UDim2.new(1, -CARD_PAD, 1, -CARD_PAD),
+					Size = UDim2.fromOffset(buttonW, Theme.Size.MinTouch),
+					Variant = "secondary",
+					Text = Text.T(s, "reveal.equip"),
+					TextSize = Theme.TextSize.Small,
+					OnClick = function()
+						live.close()
+						equip()
+					end,
+				}),
+			},
+		})
+	end
+end
+
+-- HUD R02 P3: the legendary card (UI/Notify.card) of `item`: the summary's title and line, "Reveal ▸" (`reveal`: the
+-- full view, Notify.details) and "Equip" on PC, the reveal behind a phone's line.
+local function card(item: Types.ItemInstance, titleKey: string?, reveal: () -> (), equip: () -> ()): Notify.Card
+	local title, line, accent = summary(item, titleKey)
+	return {
+		class = "legendary",
+		title = title,
+		line = line,
+		accent = accent,
+		details = reveal,
+		action = { text = Text.now("reveal.equip"), run = equip },
+		build = cardLook(item, title, reveal, equip),
+	}
+end
+
+return { view = LegendReveal, summary = summary, backdrop = backdrop, card = card }

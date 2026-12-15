@@ -250,8 +250,7 @@ end
 -- The banners that go first among the banners: a mythic drop's and a world boss's (red), and the zone and area banners
 -- (where the player stands now, never late; the achievement and an announcement shown then wait and come back for the
 -- time they had left, so the achievement waits for the zone and area banners as before).
-local URGENT_TONES: { [string]: boolean } =
-	{ mythic = true, worldboss = true, zone = true, area = true, entry = true }
+local URGENT_TONES: { [string]: boolean } = { mythic = true, worldboss = true, zone = true, area = true, entry = true }
 
 local function secondsOf(spec: Spec, kind: Kind): number?
 	if spec.seconds then
