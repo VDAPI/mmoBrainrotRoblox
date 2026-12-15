@@ -520,3 +520,49 @@ T.describe("Kronika catch-up", function()
 		T.expect(Achievements.glory(st)).toBe(0)
 	end)
 end)
+
+T.describe("Merged from main (2026-12-15): the series of days and the boss mastery feats as Chronicle deeds", function()
+	T.it("one deed per series milestone (Data/Quests/Daily.STREAK_MILESTONES), the old ids and titles", function()
+		local Daily = require("../src/shared/Data/Quests/Daily")
+		for _, days in Daily.STREAK_MILESTONES do
+			local def = AchData.get(`streak{days}`) :: any
+			T.expect({ days, def ~= nil and def.counter == "dayStreak" and def.goal == days }).toEqual({ days, true })
+			T.expect({ days, pl[`ach.streak{days}.name`] ~= nil, en[`ach.streak{days}.name`] ~= nil })
+				.toEqual({ days, true, true })
+		end
+		T.expect((AchData.get("streak7") :: any).reward.title).toBe("ach_steadfast")
+		T.expect((AchData.get("streak60") :: any).reward.title).toBe("ach_unbroken")
+		T.expect(Achievements.scopeOf("dayStreak")).toBe("account")
+	end)
+
+	T.it("the streak event and the catch-up from account.dayStreak earn the series deeds", function()
+		local _, _, st = fresh()
+		local newly = event(st, "streak", { best = 14 })
+		T.expect({ contains(newly, "streak7"), contains(newly, "streak14"), contains(newly, "streak30") })
+			.toEqual({ true, true, false })
+		local account, character = fresh()
+		account.dayStreak = { count = 3, best = 31 }
+		local st2 = Achievements.state(account, character)
+		local pending = Achievements.applyAll(st2, Achievements.backfill(account, character))
+		T.expect({ contains(pending, "streak30"), contains(pending, "streak60") }).toEqual({ true, false })
+	end)
+
+	T.it("the boss mastery feats are feats of the Chronicle with their lochy titles", function()
+		local BossFeats = require("../src/shared/Logic/BossFeats")
+		local titles = {
+			az_coolhead = "ach_coolhead",
+			vg_warm = "ach_hearthkeeper",
+			vg_zero = "ach_frostbreaker",
+			vg_swift = "ach_dragonsbane",
+		}
+		for _, key in BossFeats.ids do
+			local def = AchData.get(`feat_{key}`) :: any
+			T.expect({ key, def ~= nil and def.feat == true and def.counter == "bossFeats" and def.key == key })
+				.toEqual({ key, true })
+			T.expect({ key, def and def.reward.title }).toEqual({ key, titles[key] })
+		end
+		local _, _, st = fresh()
+		local newly = event(st, "boss", { bossId = "vaelgrath", party = 2, feats = { "vg_warm", "nope" } })
+		T.expect({ contains(newly, "feat_vg_warm"), contains(newly, "feat_vg_zero") }).toEqual({ true, false })
+	end)
+end)
