@@ -1,4 +1,4 @@
-"""Infirmary "Pod Srebrna Lipa" (miasto.lecznica) for the city of Vaelthorn, version 1. Healer Mirela's place.
+"""Infirmary "Pod Srebrna Lipa" (miasto.lecznica) for the city of Vaelthorn, version 2. Healer Mirela's place.
 
 A timber-framed house (dark beams #3B2A1F on plaster #CFC7B6, stone plinth, jettied upper floor, steep slate roof)
 at the head of Herbalists' Lane. An old lime tree with silver, faintly glowing leaves grows up through the porch roof
@@ -9,6 +9,12 @@ bandages and vials and a shelf of jars; bunches of herbs hang under the porch an
 stands on the upper terrace. The plot sits on a slope: street ~6 studs below the yard, retaining walls step with the
 ground, stairs from the street, a hill rising behind. No red cross anywhere.
 
+v02 (critic notes): the crown is 30 flat leaf clumps in tiers stepping down from 8 limbs (two silver-greens
+#B8C4BE / #8FA39A, limbs and twigs show in the gaps) with 25 small mint Neon leaves; herb bunches are 5-7 thin stalks
+under a dark tie; cots have a rail frame on four legs, a sagging canvas sling, a blanket with a draped side and a
+fold; plank floor in three shades under the awning; one of the four lights of both ground floor front windows is
+mint (#BFF5DA, Neon) so the infirmary reads from the street.
+
 Accent light: mint-white #BFF5DA only in the lime crown (a few small Neon leaf clusters + one weak PointLight); the warm
 #FFB35C windows and lanterns stay the brightest things in the frame.
 
@@ -16,14 +22,14 @@ Every output mesh is named `<name>__<RobloxMaterial>`. Entrance faces -Y (Blende
 = 1 stud, Z up (GLB exported Y up: Blender (x, y, z) -> GLB (x, z, -y)). Origin: plot centre; upper terrace z = 0,
 yard z = -1.4, street ~ -6.5. No interior (the door is open onto a dark vestibule).
 
-python3 art/zespol/miasto/lecznica/build.py            -> v01.glb + triangle count
-python3 art/zespol/miasto/lecznica/build.py render N   -> also renders shot N (1..3) to v01_N.png
+python3 art/zespol/miasto/lecznica/build.py            -> v02.glb + triangle count
+python3 art/zespol/miasto/lecznica/build.py render N   -> also renders shot N (1..3) to v02_N.png
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v01'
+VERSION = 'v02'
 rnd = random.Random(23)
 
 
@@ -89,6 +95,10 @@ mat('BlanketA', '#2F4652', 'koc__Fabric', 0.97)
 mat('BlanketB', '#4B3A35', 'koc_brazowy__Fabric', 0.97)
 mat('Linen', '#D8CFB8', 'len__Fabric', 0.95)
 mat('Rope', '#7A6A52', 'lina__Fabric', 0.95)
+mat('Tie', '#2B2118', 'wiazanie__Fabric', 0.95)
+mat('PlankA', '#5C4433', 'deski__WoodPlanks', 0.9)
+mat('PlankB', '#7E6450', 'deski_jasne__WoodPlanks', 0.88)
+mat('PlankC', '#46352A', 'deski_ciemne__WoodPlanks', 0.92)
 mat('Hand', '#D8CFB8', 'dlon__SmoothPlastic', 0.8)
 mat('Vial', '#7FB8A4', 'fiolki__Glass', 0.15)
 mat('Jar', '#5A3A28', 'sloje__Glass', 0.2)
@@ -101,8 +111,8 @@ mat('FlowerR', '#B5524A', 'kwiaty__SmoothPlastic', 0.7)
 mat('Brew', '#2E4A30', 'wywar__SmoothPlastic', 0.3)
 mat('Bark', '#4A433C', 'kora__Wood', 0.95)
 mat('BarkD', '#332E2A', 'kora_ciemna__Wood', 0.97)
-mat('LimeA', '#E0E7E4', 'lipa_jasna__SmoothPlastic', 0.75)
-mat('LimeB', '#BFCDC7', 'lipa__SmoothPlastic', 0.8)
+mat('LimeA', '#B8C4BE', 'lipa_jasna__SmoothPlastic', 0.8)
+mat('LimeB', '#8FA39A', 'lipa__SmoothPlastic', 0.85)
 mat('LimeC', '#8C9E97', 'lipa_cien__SmoothPlastic', 0.85)
 mat('Mint', '#BFF5DA', 'lipa_blask__Neon', 0.5, 0.0, '#BFF5DA', 0.7)
 mat('Grass', '#557A45', 'trawa__Grass', 0.97)
@@ -112,6 +122,7 @@ mat('Moss', '#3F6136', 'mech__Grass', 1.0)
 mat('Cobble', '#7E7B76', 'bruk__Cobblestone', 0.95)
 mat('Water', '#17585F', 'woda__Glass', 0.1)
 mat('Glow', '#FFB35C', 'okna__Neon', 0.5, 0.0, '#FFB35C', 2.6)
+mat('MintPane', '#BFF5DA', 'okna_mieta__Neon', 0.5, 0.0, '#BFF5DA', 0.8)
 mat('Flame', '#FFB35C', 'swiatlo__Neon', 0.5, 0.0, '#FFB35C', 2.6)
 mat('Ember', '#FF7A30', 'zar__Neon', 0.5, 0.0, '#FF7A30', 1.6)
 mat('Core', '#FFD08A', 'ogien__Neon', 0.3, 0.0, '#FFD08A', 1.3)
@@ -342,6 +353,8 @@ for i in range(len(GX) - 1):
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         if in_house(cx, cy, -0.6) or in_plat(cx, cy):
             continue   # the terrace is paved (slabs below)
+        if 4.8 <= x0 and x1 <= 18.8 and 2.3 <= y0 and y1 <= 14.7:
+            continue   # plank floor under the awning (v02)
         yard = in_yard(cx, cy)
         tgt = bm_e if (yard or in_stairs(cx, cy)) else bm_g
         if yard:
@@ -561,12 +574,30 @@ def framing(rot, d, u0, u1, z0, z1, holes, rails, step=3.4, bw=0.5, proud=0.22, 
                 wbeam(rot, (pl, zt), (ql, zA), v0 + 0.01, v1 - 0.03, bw * 0.6, m, drop=dw + ('-x', '+x'))
 
 
-def window(rot, d, u, zb, w, h, lit, shutters=True, flowers=False, herbs=False):
+def tuft(c, s, m, seed, scale=(1.0, 0.8, 0.45)):
+    """Small flat octahedron (8 tris): a leaf tuft, a flower head, a glowing leaf."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    vs = [bm.verts.new(v) for v in ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((vs[i], vs[j], vs[4]))
+        bm.faces.new((vs[j], vs[i], vs[5]))
+    xform(bm, c, (0, 0, r.uniform(0, 3.14)), (s * scale[0], s * scale[1], s * scale[2]))
+    return link(bm, m)
+
+
+def window(rot, d, u, zb, w, h, lit, shutters=True, flowers=False, herbs=False, mint=False):
     """Glazing in a wall hole: warm (or dark) pane, cross bars, sill, shutters, optional flower or herb box."""
     vo = -d + 0.3
     a, b = u - w / 2, u + w / 2
     quad((L(rot, a, vo, zb), L(rot, b, vo, zb), L(rot, b, vo, zb + h), L(rot, a, vo, zb + h)),
          'Glow' if lit else 'DarkGlass')
+    if mint:   # one of the four lights glazed mint-white: the infirmary reads from the street (v02)
+        zm = zb + h * 0.62
+        q0, q1 = (u, b) if mint == 'right' else (a, u)
+        quad((L(rot, q0, vo - 0.03, zb), L(rot, q1, vo - 0.03, zb), L(rot, q1, vo - 0.03, zm), L(rot, q0, vo - 0.03, zm)),
+             'MintPane')
     wbox(rot, u - 0.1, u + 0.1, vo - 0.16, vo, zb, zb + h, 'WoodD', drop=('+y', '-z', '+z'))
     wbox(rot, a, b, vo - 0.16, vo, zb + h * 0.62 - 0.09, zb + h * 0.62 + 0.09, 'WoodD', drop=('+y',))
     wbox(rot, a - 0.35, b + 0.35, -d - 0.55, -d + 0.3, zb - 0.28, zb, 'Wood')
@@ -583,9 +614,9 @@ def window(rot, d, u, zb, w, h, lit, shutters=True, flowers=False, herbs=False):
         for k in range(3):
             uu = a + 0.4 + k * (w - 0.8) / 2
             p = L(rot, uu, -d - 0.75, zb - 0.1)
-            ico(0.4, p, ('HerbG', 'HerbS', 'HerbG')[k] if herbs else 'Leaf', sub=0, scale=(1.2, 0.8, 0.9))
+            tuft(p, 0.5, ('HerbG', 'HerbS', 'HerbG')[k] if herbs else 'Leaf', int(p[0] * 7 + k), scale=(1.0, 0.7, 0.8))
             if flowers:
-                ico(0.22, (p[0], p[1], p[2] + 0.24), 'FlowerY' if k % 2 else 'FlowerR', sub=0)
+                tuft((p[0], p[1], p[2] + 0.28), 0.26, 'FlowerY' if k % 2 else 'FlowerR', k, scale=(1, 1, 0.8))
 
 
 LOWER = dict(zb=3.0, h=3.8, w=2.4)
@@ -630,7 +661,8 @@ for floor, walls in ((0, walls_lower), (1, walls_upper)):
         for u, lit in s['win']:
             window(s['rot'], s['d'], u, W['zb'], W['w'], W['h'], lit, shutters=(k != 'back'),
                    flowers=(floor == 1 and k == 'front' and lit and u < 0),
-                   herbs=(floor == 1 and k in ('front', 'right') and lit and u >= 0))
+                   herbs=(floor == 1 and k in ('front', 'right') and lit and u >= 0),
+                   mint=(('right' if u < -3 else 'left') if (floor == 0 and k == 'front') else False))
 
 # plinth (stone base, height follows the outside ground) and sill beam
 outside = lambda x, y: PLAT
@@ -748,14 +780,36 @@ wall_lantern(D0 - 1.2, DY - 0.25, 4.6)
 DOOR_LIGHT = lantern_spots[-1]
 
 
+def stalk(p0, p1, r, m):
+    """Thin open triangular stalk between two points (6 tris)."""
+    d = Vector(p1) - Vector(p0)
+    bm = bmesh.new()
+    a = [bm.verts.new((math.cos(k * 2.094) * r, math.sin(k * 2.094) * r, 0)) for k in range(3)]
+    b = [bm.verts.new((math.cos(k * 2.094) * r * 0.5, math.sin(k * 2.094) * r * 0.5, d.length)) for k in range(3)]
+    for k in range(3):
+        j = (k + 1) % 3
+        bm.faces.new((a[k], a[j], b[j], b[k]))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(p0) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4(),
+                        verts=bm.verts)
+    return link(bm, m)
+
+
 def herb_bunch(x, y, ztop, seed):
+    """A bunch of 5-7 thin stalks tied at the top with dark twine, heads fanning out downwards."""
     r = random.Random(seed)
-    hh = r.uniform(0.25, 0.6)
-    cbox((0.05, 0.05, hh), (x, y, ztop - hh / 2), 'Rope')
     m = ('HerbG', 'HerbD', 'HerbS', 'HerbD')[r.randrange(4)]
-    L_ = r.uniform(0.9, 1.3)
-    cyl(r.uniform(0.28, 0.42), L_, (x, y, ztop - hh - L_), m, segs=5, r2=0.07,
-        rot=(r.uniform(-0.1, 0.1), r.uniform(-0.1, 0.1), r.uniform(0, 1)))
+    zt = ztop - r.uniform(0.15, 0.4)
+    cbox((0.06, 0.06, ztop - zt + 0.1), (x, y, (ztop + zt) / 2), 'Tie', drop=('+z', '-z'))
+    cbox((0.3, 0.3, 0.2), (x, y, zt - 0.05), 'Tie', rot=(0, 0, r.uniform(0, 1.5)), drop=('+z', '-z'))
+    n = r.randint(5, 7)
+    L_ = r.uniform(1.0, 1.5)
+    for k in range(n):
+        a = k * 2 * math.pi / n + r.uniform(-0.3, 0.3)
+        spread = r.uniform(0.25, 0.5)
+        p0 = (x + math.cos(a) * 0.06, y + math.sin(a) * 0.06, zt + 0.15)
+        p1 = (x + math.cos(a) * spread, y + math.sin(a) * spread, zt - L_ * r.uniform(0.8, 1.05))
+        stalk(p0, p1, r.uniform(0.07, 0.1), m)
 
 
 # herbs under the porch plate (a pole with bunches) and under the jetty on the west part of the front
@@ -767,8 +821,8 @@ while x < PX1 - 0.8:
         herb_bunch(x, PY0 + 0.6, PZF - 0.7, 100 + k)
     x += 0.75
     k += 1
-for i in range(6):
-    herb_bunch(CX - HX + 1.4 + i * 0.85, CY - JF + 0.3, Z1 - 0.95, 200 + i)
+for i in range(5):
+    herb_bunch(CX - HX + 1.4 + i * 1.0, CY - JF + 0.3, Z1 - 0.95, 200 + i)
 
 
 _sec('chimney, roof, dormer')
@@ -917,51 +971,95 @@ for k in range(9):
         continue
     cbox((1.4, 0.7, 0.6), (TX + math.cos(a) * 3.1, TY + math.sin(a) * 3.1, PLAT + 0.3), ('StoneM', 'StoneD')[k % 2],
          rot=(0, 0, a + math.pi / 2), drop=('-z',))
-# limbs: each from the upper trunk out to a crown cluster centre
 TOP = pts[-1]
+# limbs: from the upper trunk out and up; tiers of flat leaf clumps hang down from each limb (v02)
 CROWN = (TX + 0.4, TY + 2.5, 27.0)
-limbs = []
-for k in range(7):
-    a = k * 2 * math.pi / 7 + 0.4
+ROOF_X0, ROOF_X1, ROOF_Y0, ROOF_Y1 = CX - JX - 0.9, CX + JX + 0.9, CY - JF - 1.8, CY + HY + 1.8
+ROOF_RIDGE = Z2 + (HY + JF) / 2 * math.tan(math.radians(53)) + 0.6
+ROOF_YC = (CY - JF + CY + HY) / 2
+
+
+def roof_z(x, y):
+    """Top of the house roof under (x, y), or -inf off the roof (keeps the crown out of the slates)."""
+    if ROOF_X0 - 0.8 < x < ROOF_X1 + 0.8 and ROOF_Y0 - 0.8 < y < ROOF_Y1 + 0.8:
+        return ROOF_RIDGE - abs(y - ROOF_YC) * math.tan(math.radians(53))
+    return -1e9
+
+
+def leaf_clump(c, sx, sy, sz, m, seed, yaw=0.0, n=7):
+    """A flat, lumpy pad of leaves (~sx x sy x sz): domed top, flatter underside, uneven rim."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    top_c = bm.verts.new((0, 0, 0.55))
+    bot_c = bm.verts.new((0, 0, -0.42))
+    top, mid, bot = [], [], []
+    for i in range(n):
+        a = 2 * math.pi * (i + r.uniform(-0.2, 0.2)) / n
+        k = r.uniform(0.82, 1.12)
+        mid.append(bm.verts.new((math.cos(a) * k, math.sin(a) * k, r.uniform(-0.12, 0.1))))
+        a2 = a + math.pi / n
+        top.append(bm.verts.new((math.cos(a2) * 0.6 * k, math.sin(a2) * 0.6 * k, 0.38 + r.uniform(-0.05, 0.08))))
+        bot.append(bm.verts.new((math.cos(a2) * 0.62 * k, math.sin(a2) * 0.62 * k, -0.34)))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((top_c, top[i], top[j]))
+        bm.faces.new((top[i], mid[j], top[j]))
+        bm.faces.new((mid[i], mid[j], top[i]))
+        bm.faces.new((bot[i], mid[j], mid[i]))
+        bm.faces.new((bot[i], bot[j], mid[j]))
+        bm.faces.new((bot_c, bot[j], bot[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    xform(bm, c, (r.uniform(-0.08, 0.08), r.uniform(-0.08, 0.08), yaw), (sx / 2, sy / 2, sz))
+    return link(bm, m)
+
+
+def mint_leaf(c, s, seed):
+    return tuft(c, s, 'Mint', seed)
+
+
+limbs = []          # (base, end, outward unit dir)
+for k in range(8):
+    a = k * 2 * math.pi / 8 + 0.3 + tr.uniform(-0.15, 0.15)
     base = pts[3 + (k % 3)]
-    reach = tr.uniform(6.0, 9.5)
-    mid = (base[0] + math.cos(a) * reach * 0.5, base[1] + math.sin(a) * reach * 0.5 * 0.85, base[2] + tr.uniform(2.5, 4.0))
-    end = (base[0] + math.cos(a) * reach, base[1] + math.sin(a) * reach * 0.85, base[2] + tr.uniform(4.5, 8.0))
-    seg_between(base, mid, 0.55, 'Bark', segs=6, r2=0.38, caps=False)
-    seg_between(mid, end, 0.38, 'BarkD', segs=5, r2=0.15, caps=False)
-    limbs.append(end)
-seg_between(TOP, (TOP[0] + 0.3, TOP[1] + 0.6, TOP[2] + 6.0), 0.7, 'Bark', segs=6, r2=0.3, caps=False)
-# crown: clusters on a dome (three silver tones: light on top, shade below), a few glowing mint leaf clusters
-clusters = list(limbs) + [(TOP[0] + 0.3, TOP[1] + 0.6, TOP[2] + 6.5)]
-for i in range(30):
-    th = tr.uniform(0, 2 * math.pi)
-    ph = tr.uniform(0.0, 1.25)
-    clusters.append((CROWN[0] + math.cos(th) * math.sin(ph) * 10.5, CROWN[1] + math.sin(th) * math.sin(ph) * 9.0,
-                     CROWN[2] + math.cos(ph) * 6.5 - 1.0))
-for i, c in enumerate(clusters):
-    rel = (c[2] - (CROWN[2] - 6)) / 13.0
-    s = tr.uniform(3.0, 4.3)
-    m = 'LimeA' if rel > 0.5 else ('LimeB' if rel > 0.22 else 'LimeC')
-    if tr.random() < 0.18:
-        m = 'LimeB'
-    ico(s, c, m, sub=1, scale=(1.25, 1.15, 0.8), jitter=0.22, seed=300 + i)
-    # a lighter cap on top of the cluster: the silver sheen reads from far away
-    if rel > 0.25:
-        ico(s * 0.62, (c[0] + 0.3, c[1] - 0.3, c[2] + s * 0.42), 'LimeA', sub=0, scale=(1.2, 1.1, 0.6), jitter=0.2,
-            seed=600 + i)
+    reach = tr.uniform(7.5, 9.8)
+    ex, ey = base[0] + math.cos(a) * reach, base[1] + math.sin(a) * reach * 0.9
+    ez = max(base[2] + tr.uniform(8.0, 11.0), roof_z(ex, ey) + 3.2)
+    mid = (base[0] + math.cos(a) * reach * 0.45, base[1] + math.sin(a) * reach * 0.4, base[2] + (ez - base[2]) * 0.55)
+    seg_between(base, mid, 0.6, 'Bark', segs=6, r2=0.42, caps=False)
+    seg_between(mid, (ex, ey, ez), 0.42, 'BarkD', segs=5, r2=0.16, caps=False)
+    # one side twig hanging out of each limb: visible in the gaps between clumps
+    tw = (mid[0] + math.cos(a + 0.9) * 3.2, mid[1] + math.sin(a + 0.9) * 3.0, mid[2] + 1.6)
+    seg_between(mid, tw, 0.22, 'BarkD', segs=4, r2=0.08, caps=False)
+    limbs.append((mid, (ex, ey, ez), (math.cos(a), math.sin(a)), tw))
+LEADER = (TOP[0] + 0.3, TOP[1] + 0.8, TOP[2] + 9.5)
+seg_between(TOP, LEADER, 0.7, 'Bark', segs=6, r2=0.25, caps=False)
+
+# crown: 30 flat clumps in tiers stepping down and out from each limb end, two silver-greens (light on top)
+clumps = [(LEADER[0], LEADER[1], LEADER[2] + 0.6, 0)]
+for (mid, e, (dx, dy), tw) in limbs:
+    clumps.append((e[0], e[1], e[2] + 0.5, 0))                                               # tier 0 on the tip
+    clumps.append((e[0] + dx * 3.0 - dy * 0.9, e[1] + dy * 2.8 + dx * 0.9, e[2] - 1.3, 1))  # tier 1 out, down
+    clumps.append((e[0] + dx * 0.8 + dy * 2.6, e[1] + dy * 0.8 - dx * 2.6, e[2] - 2.5, 2))  # tier 2 side, lower
+    clumps.append((tw[0] + dx * 0.6, tw[1] + dy * 0.6, tw[2] - 0.4, 1 if tr.random() < 0.5 else 2))  # on the twig
+for k in range(2):     # two low pads hanging over the porch and the yard (the lowest layer)
+    a = (-1.2, -0.2)[k]
+    clumps.append((CROWN[0] + math.cos(a) * 8.5, CROWN[1] + math.sin(a) * 7.0, CROWN[2] - 8.0, 2))
+mint_spots = []
+for i, (x, y, z, tier) in enumerate(clumps):
+    z = max(z, roof_z(x, y) + 1.6)
+    w = tr.uniform(4.4, 5.4)
+    h = tr.uniform(1.4, 1.8)
+    m = 'LimeA' if tier == 0 or (tier == 1 and tr.random() < 0.35) else 'LimeB'
+    leaf_clump((x, y, z), w, w * tr.uniform(0.8, 1.0), h, m, 300 + i, yaw=tr.uniform(0, 6.28))
+    mint_spots.append((x, y, z, w))
 glow_pts = []
-for i in range(14):
-    th = tr.uniform(0, 2 * math.pi)
-    ph = tr.uniform(0.6, 1.6)
-    p = (CROWN[0] + math.cos(th) * math.sin(ph) * 11.2, CROWN[1] + math.sin(th) * math.sin(ph) * 9.8,
-         CROWN[2] + math.cos(ph) * 6.6 - 1.4)
-    ico(tr.uniform(0.5, 0.85), p, 'Mint', sub=0, scale=(1.3, 1.0, 0.6), jitter=0.2, seed=900 + i)
+for i in range(25):    # small glowing mint leaves on the rims and undersides of the clumps
+    x, y, z, w = mint_spots[i % len(mint_spots)]
+    a = tr.uniform(0, 6.28)
+    rr = w * 0.5 * tr.uniform(0.75, 1.0)
+    p = (x + math.cos(a) * rr, y + math.sin(a) * rr, z - tr.uniform(0.2, 0.6))
+    mint_leaf(p, tr.uniform(0.35, 0.55), 900 + i)
     glow_pts.append(p)
-# falling / hanging leaf sprays under the crown edge (silver), and fallen leaves on the paving
-for i in range(10):
-    th = tr.uniform(0, 2 * math.pi)
-    p = (CROWN[0] + math.cos(th) * 9.0, CROWN[1] + math.sin(th) * 7.8, CROWN[2] - 5.5 - tr.uniform(0, 1.5))
-    cyl(0.9, 2.2, p, 'LimeB', segs=5, r2=0.15, rot=(math.pi, 0, tr.uniform(0, 3)))
 
 
 _sec('canvas awning, cots, cauldron, crates')
@@ -982,6 +1080,16 @@ for x in ax_posts:
     beam3((x, AY0, az(AY0) - 0.1), (x, AY1, az(AY1) - 0.1), 0.3, 0.35, 'WoodD')      # rafters
 for y in (AY0, AY1):
     bb(AX0 - 0.3, AX1 + 0.3, y - 0.22, y + 0.22, az(y) - 0.55, az(y) - 0.1, 'WoodD')
+# plank floor (klepisko) under the awning: boards in three shades, a few cut short and patched (v02)
+fr = random.Random(57)
+nb = 11
+for i in range(nb):
+    y0 = 2.3 + (14.7 - 2.3) * i / nb
+    y1 = 2.3 + (14.7 - 2.3) * (i + 1) / nb - 0.08
+    cuts = [4.8, 18.8] if i % 3 else [4.8, fr.uniform(8.5, 15.0), 18.8]
+    for a, b in zip(cuts, cuts[1:]):
+        mm = ('PlankA', 'PlankB', 'PlankC')[fr.randrange(3)]
+        bb(a + 0.04, b - 0.04, y0, y1, YARD - 0.1, YARD + 0.1 + fr.uniform(-0.03, 0.03), mm, drop=('-z',))
 # canvas: sagging sheet between the rafters (3 bays x 6 rows), stained near the edges
 ny = 6
 for bi, (xa, xb) in enumerate(zip(ax_posts, ax_posts[1:])):
@@ -1020,15 +1128,30 @@ for x in (AX0, AX1):
     cbox((0.18, 0.18, 0.7), (x + sx * 1.8, AY0 - 2.6, YARD + 0.2), 'WoodL')
 # herbs drying on a pole under the awning front
 cbox((AX1 - AX0 - 0.6, 0.1, 0.1), ((AX0 + AX1) / 2, AY0 + 0.9, az(AY0 + 0.9) - 0.75), 'WoodD')
-for i in range(12):
-    x = AX0 + 0.8 + i * (AX1 - AX0 - 1.6) / 11
+for i in range(9):
+    x = AX0 + 0.8 + i * (AX1 - AX0 - 1.6) / 8
     herb_bunch(x, AY0 + 0.9, az(AY0 + 0.9) - 0.8, 400 + i)
 hang_lantern((AX0 + AX1) / 2, (AY0 + AY1) / 2 + 1.0, az((AY0 + AY1) / 2 + 1.0) - 0.4, drop_=1.4)
 AWN_LIGHT = lantern_spots[-1]
 
 
+def grid_sheet(P, us, vs, zf, m):
+    """Single-sided sheet over a (u, v) grid in cot space; zf(u, v) gives the height."""
+    bm = bmesh.new()
+    vv = [[bm.verts.new(P(u, v, zf(u, v))) for v in vs] for u in us]
+    for i in range(len(us) - 1):
+        for j in range(len(vs) - 1):
+            bm.faces.new((vv[i][j], vv[i + 1][j], vv[i + 1][j + 1], vv[i][j + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:          # face up
+        if f.normal.z < 0:
+            f.normal_flip()
+    return link(bm, m)
+
+
 def cot(x, y, yaw, blanket, seed, fold=True):
-    """Field cot: two side rails on X legs, canvas sling, a blanket draped over, a pillow."""
+    """Field cot: rail frame on four straight legs, a canvas sling sagging between the rails and wrapping over them,
+    a blanket following the sag with a draped side, a fold across it and a turned-down linen edge, a pillow."""
     r = random.Random(seed)
     Lc, Wc, Hc = 6.2, 2.4, 1.7
     c, s = math.cos(yaw), math.sin(yaw)
@@ -1036,25 +1159,49 @@ def cot(x, y, yaw, blanket, seed, fold=True):
     def P(u, v, z):
         return (x + u * c - v * s, y + u * s + v * c, z)
 
-    for sv in (-1, 1):
-        beam3(P(-Lc / 2, sv * Wc / 2, YARD + Hc), P(Lc / 2, sv * Wc / 2, YARD + Hc), 0.22, 0.22, 'WoodL')
-    for su in (-1, 1):
-        u = su * (Lc / 2 - 0.5)
-        beam3(P(u - 0.5, -Wc / 2, YARD), P(u + 0.5, Wc / 2, YARD + Hc), 0.18, 0.18, 'Wood')
-        beam3(P(u + 0.5, -Wc / 2, YARD), P(u - 0.5, Wc / 2, YARD + Hc), 0.18, 0.18, 'Wood')
-    cbox((Lc - 0.1, Wc - 0.1, 0.12), P(0, 0, YARD + Hc + 0.02), 'CanvasD', rot=(0, 0, yaw))
-    # blanket over most of the cot, hanging down the sides
-    bl = Lc * 0.68
-    bu = Lc / 2 - bl / 2 - 0.1
-    cbox((bl, Wc + 0.3, 0.22), P(bu - 0.4, 0, YARD + Hc + 0.18), blanket, rot=(0, 0, yaw))
-    for sv in (-1, 1):
-        cbox((bl, 0.1, 0.9), P(bu - 0.4, sv * (Wc / 2 + 0.17), YARD + Hc - 0.3), blanket, rot=(r.uniform(-0.05, 0.05), 0, yaw))
-    if fold:   # turned-down edge in linen
-        cbox((0.7, Wc + 0.34, 0.3), P(bu - 0.4 + bl / 2 - 0.2, 0, YARD + Hc + 0.26), 'Linen', rot=(0, 0, yaw))
-    cbox((1.3, Wc * 0.75, 0.5), P(Lc / 2 - 0.85, 0, YARD + Hc + 0.32), 'Linen', rot=(0.05, 0, yaw), bevel=0.12)
-    # a folded bandage roll on the blanket
-    if r.random() < 0.7:
-        cyl(0.22, 0.6, P(r.uniform(-1.5, 0.5), r.uniform(-0.5, 0.5), YARD + Hc + 0.5), 'Linen', segs=6,
+    top = YARD + Hc
+    for su in (-1, 1):            # legs (slightly splayed) and end rails
+        for sv in (-1, 1):
+            beam3(P(su * (Lc / 2 - 0.35), sv * (Wc / 2 - 0.05), top), P(su * (Lc / 2 - 0.2), sv * (Wc / 2 + 0.08), YARD),
+                  0.22, 0.22, 'Wood')
+        beam3(P(su * (Lc / 2 - 0.35), -Wc / 2, top - 0.75), P(su * (Lc / 2 - 0.35), Wc / 2, top - 0.75), 0.16, 0.16,
+              'Wood')
+        beam3(P(su * (Lc / 2 - 0.1), -Wc / 2 - 0.1, top), P(su * (Lc / 2 - 0.1), Wc / 2 + 0.1, top), 0.2, 0.2,
+              'WoodL')
+    for sv in (-1, 1):            # side rails, ends proud of the frame
+        beam3(P(-Lc / 2 - 0.15, sv * Wc / 2, top), P(Lc / 2 + 0.15, sv * Wc / 2, top), 0.24, 0.24, 'WoodL')
+    # canvas sling: sags in the middle, wraps over the rails and hangs a little outside
+    us = [-Lc / 2 + 0.1, -Lc / 4, 0.0, Lc / 4, Lc / 2 - 0.1]
+    vs = [-Wc / 2 - 0.2, -Wc / 2 + 0.05, -Wc / 4, Wc / 4, Wc / 2 - 0.05, Wc / 2 + 0.2]
+
+    def sling(u, v):
+        if abs(v) > Wc / 2:
+            return top - 0.12
+        t = 1 - (2 * v / Wc) ** 2
+        e = 1 - (2 * u / Lc) ** 4
+        return top + 0.13 - 0.32 * t * e
+
+    grid_sheet(P, us, vs, sling, 'CanvasD')
+    # blanket: follows the sling, hangs over one side (with an uneven hem), a fold ridge across, linen turn-down
+    bl0, bl1 = -Lc / 2 + 0.25, Lc / 2 - 1.75
+    bus = [bl0, bl0 + (bl1 - bl0) * 0.33, bl0 + (bl1 - bl0) * 0.66, bl1]
+    bvs = [-Wc / 2 - 0.12, -Wc / 4, Wc / 4, Wc / 2 + 0.12]
+    grid_sheet(P, bus, bvs, lambda u, v: sling(u, max(min(v, Wc / 2 - 0.06), -Wc / 2 + 0.06)) + 0.14, blanket)
+    side = 1 if r.random() < 0.5 else -1
+    bm = bmesh.new()             # draped side panel, hem lower at the foot end
+    a = [bm.verts.new(P(u, side * (Wc / 2 + 0.12), top + 0.02)) for u in bus]
+    b = [bm.verts.new(P(u, side * (Wc / 2 + 0.24), top - 0.7 - 0.25 * k + r.uniform(-0.1, 0.1))) for k, u in enumerate(bus)]
+    for k in range(len(bus) - 1):
+        bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]) if side > 0 else (a[k + 1], a[k], b[k], b[k + 1]))
+    link(bm, blanket)
+    uf = bl0 + (bl1 - bl0) * r.uniform(0.35, 0.55)          # fold ridge across the blanket
+    zf = sling(uf, 0) + 0.14
+    prism([(-0.35, 0.0), (0.0, 0.3), (0.35, 0.0)], Wc + 0.1, P(uf, 0, zf), blanket, rot=(0, 0, yaw + math.pi / 2))
+    if fold:   # turned-down edge in linen at the head end of the blanket
+        cbox((0.6, Wc + 0.28, 0.16), P(bl1 - 0.2, 0, sling(bl1, 0) + 0.3), 'Linen', rot=(0, 0.08, yaw))
+    cbox((1.2, Wc * 0.72, 0.42), P(Lc / 2 - 0.9, 0, sling(Lc / 2 - 0.9, 0) + 0.32), 'Linen', rot=(0, -0.1, yaw))
+    if r.random() < 0.7:     # a bandage roll on the blanket
+        cyl(0.2, 0.55, P(r.uniform(-1.6, -0.2), r.uniform(-0.4, 0.4), sling(-0.8, 0) + 0.45), 'Linen', segs=5,
             rot=(math.pi / 2, 0, yaw + r.uniform(-0.5, 0.5)))
 
 
@@ -1079,16 +1226,16 @@ for z in (YARD + 1.5, YARD + 3.0, YARD + 4.5):
         if sr.random() < 0.75:
             if sr.random() < 0.5:
                 hh = sr.uniform(0.6, 1.0)
-                cyl(0.28, hh, (x, AY1 - 0.75, z), 'Jar', segs=6, caps=True, bottom=False)
-                cyl(0.3, 0.12, (x, AY1 - 0.75, z + hh), 'Linen', segs=6)
+                cyl(0.28, hh, (x, AY1 - 0.75, z), 'Jar', segs=5, caps=True, bottom=False)
+                cyl(0.3, 0.12, (x, AY1 - 0.75, z + hh), 'Linen', segs=5)
             else:
                 hh = sr.uniform(0.7, 1.1)
-                cyl(0.2, hh, (x, AY1 - 0.75, z), 'Vial', segs=6, caps=True, bottom=False)
+                cyl(0.2, hh, (x, AY1 - 0.75, z), 'Vial', segs=4, caps=True, bottom=False)
                 cyl(0.09, 0.12, (x, AY1 - 0.75, z + hh + 0.3), 'WoodL', segs=4)
         x += sr.uniform(0.7, 1.0)
 # herb bundles also tied to the back rafter
-for i in range(8):
-    herb_bunch(AX0 + 1.0 + i * 1.6, AY1 - 0.3, az(AY1) - 0.6, 450 + i)
+for i in range(6):
+    herb_bunch(AX0 + 1.4 + i * 2.1, AY1 - 0.3, az(AY1) - 0.6, 450 + i)
 
 
 def crate(x, y, z, w, d, h, yaw, seed, content=None):
@@ -1106,8 +1253,8 @@ def crate(x, y, z, w, d, h, yaw, seed, content=None):
         cbox((w - 0.1, d - 0.1, 0.05), (x, y, bot - 0.1), 'Void', rot=(0, 0, yaw))
         for i in range(5):
             u = (i - 2) * (w - 0.5) / 4
-            cyl(0.24, d - 0.3, (x + u * c, y + u * s, bot + 0.1), 'Linen', segs=6, rot=(math.pi / 2, 0, yaw))
-        cyl(0.22, 0.9, (x + 0.2, y, z + h + 0.1), 'Linen', segs=6, rot=(math.pi / 2, 0, yaw + 0.9))
+            cyl(0.24, d - 0.3, (x + u * c, y + u * s, bot + 0.1), 'Linen', segs=5, rot=(math.pi / 2, 0, yaw))
+        cyl(0.22, 0.9, (x + 0.2, y, z + h + 0.1), 'Linen', segs=5, rot=(math.pi / 2, 0, yaw + 0.9))
     elif content == 'vials':
         bot = z + h - 0.5
         cbox((w - 0.1, d - 0.1, 0.05), (x, y, bot), 'Void', rot=(0, 0, yaw))
@@ -1270,7 +1417,7 @@ wall_lantern(WX - 2.35, WY - 0.3, 4.4, out=(0, -1), s=0.8)
 
 # rocks and moss on the knoll and the hill
 for i, (x, y, s, sub) in enumerate(((-27.5, -4.0, 2.4, 1), (-28.0, 2.5, 1.7, 0), (-26.0, -9.5, 1.4, 0),
-                                    (24.0, -6.0, 2.0, 1), (23.0, 6.0, 1.5, 0), (-12.0, 26.0, 2.3, 1),
+                                    (24.0, -6.0, 2.0, 0), (23.0, 6.0, 1.5, 0), (-12.0, 26.0, 2.3, 0),
                                     (8.0, 26.0, 1.8, 0), (25.0, 20.0, 2.0, 0), (-3.0, -15.0, 1.2, 0),
                                     (-18.0, -14.5, 1.5, 1), (22.0, -13.0, 1.3, 0))):
     z = g(x, y)

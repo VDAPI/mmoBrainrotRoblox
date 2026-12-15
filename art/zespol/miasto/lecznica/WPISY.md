@@ -1,6 +1,12 @@
-# miasto.lecznica v01: wpisy dla integracji (dyrektor-tech, teren-kompozytor, programista NPC)
+# miasto.lecznica v02: wpisy dla integracji (dyrektor-tech, teren-kompozytor, programista NPC)
 
-- GLB `v01.glb`: 55 siatek, każda nazwana `<nazwa>__<MateriałRoblox>` = jedna MeshPart z jednym materiałem i kolorem.
+- **v02** (poprawki krytyka): GLB `v02.glb`, 59 siatek, **19 932 trójkątów** (limit 20 000), nadal 6 PointLight
+  (te same pozycje; światło 4 lipy bez zmian). Nowe siatki: `okna_mieta__Neon` (#BFF5DA: 1 kwatera na 4 w obu oknach
+  parteru od frontu, x −17 i −12.5), `wiazanie__Fabric` (wiązania pęków ziół), `deski__WoodPlanks`,
+  `deski_jasne__WoodPlanks`, `deski_ciemne__WoodPlanks` (podłoga pod wiatą, top ≈ YARD + 0.1). Znikła `lipa_cien__SmoothPlastic`;
+  `lipa_jasna` = #B8C4BE, `lipa` = #8FA39A (30 płaskich kęp w koronie, CanCollide = false), `lipa_blask__Neon` = 25 małych
+  liści. Korona v02: kępy na z ≈ 17–31, nad dachem domu zawsze ≥ 1.6 nad połacią.
+- GLB `v01.glb` (stan v01, dalej aktualny poza zmianami wyżej): 55 siatek, każda nazwana `<nazwa>__<MateriałRoblox>` = jedna MeshPart z jednym materiałem i kolorem.
   Budżet: **19 833 trójkątów** (limit 20 000), bez wnętrza (drzwi otwarte na ciemną sień `sien__SmoothPlastic`).
   GLB bez świateł.
 - Osie: eksport glTF zamienia Blender (x, y, z) na (x, z, −y). Pozycje niżej są w układzie Blendera (1 = 1 stud, Z w górę);
