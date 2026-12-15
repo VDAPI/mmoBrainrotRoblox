@@ -39,6 +39,12 @@ local function gold(level: number): number
 	return 60 + level * 45
 end
 
+-- Q-fabula: the short quests of Mira's arc and the bridges of 45-99 pay a quarter of the gold of a story quest (more story
+-- quest per level, the gold per level about as before: tests/Balance G9, T-EC5)
+local function bridgeGold(level: number): number
+	return math.floor(gold(level) / 4)
+end
+
 -- A story quest definition: a MainQuest whose reward EXP may come from `weight` (settleStory, B2a) instead of a number.
 type MainDef = {
 	id: string,
@@ -831,7 +837,7 @@ q({
 	pages = 2,
 	objectives = { pack("ashVulture", "quest.foe.carrionKing", { area = "ashen_flats" }) },
 	weight = 1.88,
-	reward = { gold = gold(46) },
+	reward = { gold = bridgeGold(46) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("ashen", { 1 }),
 })
@@ -873,7 +879,7 @@ q({
 		track({ "ash_cairn_1", "ash_cairn_2", "ash_hyena_skull" }, "quest.use.readTracks", "darkCultist", "quest.foe.ashSpy"),
 	},
 	weight = 1.56,
-	reward = { gold = gold(48) },
+	reward = { gold = bridgeGold(48) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("ashen", { 1 }),
 })
@@ -923,7 +929,7 @@ q({
 		talk("shaman_ghasha", "quest.springDefence.ghasha"),
 	},
 	weight = 1.25,
-	reward = { gold = gold(51), items = { { id = "elixir_resFire", n = 2 } } },
+	reward = { gold = bridgeGold(51), items = { { id = "elixir_resFire", n = 2 } } },
 })
 -- S104 chapter III: the cold iron in the Abandoned Mine (the supply ledger of the orc overseers, Elites only)
 q({
@@ -969,7 +975,7 @@ q({
 	pages = 2,
 	objectives = { defend(2, "fireImp", { anchor = "colossus_eyes" }, 22, "place.colossus") },
 	weight = 1.12,
-	reward = { gold = gold(54) },
+	reward = { gold = bridgeGold(54) },
 })
 q({
 	id = "golems",
@@ -995,7 +1001,7 @@ q({
 	pages = 2,
 	objectives = { use("ash_dry_fountain", "quest.use.fountainNames", 2, "candles") },
 	weight = 1.5,
-	reward = { gold = gold(56) },
+	reward = { gold = bridgeGold(56) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("ashen", { 1 }),
 })
@@ -1033,7 +1039,7 @@ q({
 		miniboss("wyvern", "quest.foe.wyvernMother", { anchor = "ash_great_nest" }),
 	},
 	weight = 1.75,
-	reward = { gold = gold(58), items = { { id = "blessing_warrior_3", n = 1 } } },
+	reward = { gold = bridgeGold(58), items = { { id = "blessing_warrior_3", n = 1 } } },
 })
 -- S104 chapter III: the cult's harnesses on the wyverns of the Wyvern Lair (the sky road north)
 q({
@@ -1068,7 +1074,7 @@ q({
 		defend(3, "darkCultist", { map = "ashen", x = -668, z = -30 }, 26, "place.kesraCamp", "quest.foe.greyHand"),
 	},
 	weight = 1.28,
-	reward = { gold = gold(60) },
+	reward = { gold = bridgeGold(60) },
 	barks = { by = "scout_meadows", accept = 1 },
 	companion = mira("ashen", { 1 }),
 })
@@ -1114,7 +1120,7 @@ q({
 		track({ "ash_wagon_1", "ash_wagon_2", "ash_wagon_3" }, "quest.use.readTracks", "darkCultist", "quest.foe.frostCourier"),
 	},
 	weight = 1.5,
-	reward = { gold = gold(63) },
+	reward = { gold = bridgeGold(63) },
 })
 -- S104 chapter III: the Thorn's spearhead by the half-molten Chains of Winter; Brokk forges a setting of mithril
 q({
@@ -1151,7 +1157,7 @@ q({
 		use("ash_spring_stones", "quest.use.steam", 3, "incense"),
 	},
 	weight = 1.25,
-	reward = { gold = gold(65) },
+	reward = { gold = bridgeGold(65) },
 })
 -- S104 chapter III: Brokk walks through Deepforge with the player and unlocks the chained captives (a red zone)
 q({
@@ -1189,7 +1195,7 @@ q({
 	pages = 2,
 	objectives = { defend(2, "flameSmith", { anchor = "forge_chain_3" }, 22, "place.forgeHeart") },
 	weight = 1.25,
-	reward = { gold = gold(67), items = { { id = "elixir_resFire", n = 2 } } },
+	reward = { gold = bridgeGold(67), items = { { id = "elixir_resFire", n = 2 } } },
 })
 q({
 	id = "azgor",
@@ -1253,7 +1259,7 @@ q({
 	pages = 2,
 	objectives = { pack("yeti", "quest.foe.yetiElder", { area = "frostpeak_slopes" }) },
 	weight = 1.5,
-	reward = { gold = gold(71) },
+	reward = { gold = bridgeGold(71) },
 })
 -- Q-fabula chapter IV: the thorn roses Mira scratched on her way, then the courier who knows where she is held
 q({
@@ -1266,7 +1272,7 @@ q({
 		track({ "fp_cairn_ribbons", "fp_howl_offering" }, "quest.use.thornSign", "darkCultist", "quest.foe.snowCourier"),
 	},
 	weight = 1.5,
-	reward = { gold = gold(73) },
+	reward = { gold = bridgeGold(73) },
 })
 -- S105 chapter IV: Sigrun, the trappers' guide, came back alone to the abandoned camp in the valley
 q({
@@ -1300,7 +1306,7 @@ q({
 		defend(2, "snowLeopard", { map = "frostpeak", x = -548, z = -168 }, 24, "place.trapperCamp"), -- SITES.trapperCamp
 	},
 	weight = 1.25,
-	reward = { gold = gold(75), items = { { id = "potion_hp_5", n = 3 } } },
+	reward = { gold = bridgeGold(75), items = { { id = "potion_hp_5", n = 3 } } },
 })
 -- S105 chapter IV: Sigrun walks the player to the Ice Grotto; the trappers froze inside, Arne's journal
 q({
@@ -1337,7 +1343,7 @@ q({
 		mechanic({ "fp_boulders_1", "fp_boulders_2" }, "quest.use.scatterBoulders", "yeti", "quest.foe.boulderThrower"),
 	},
 	weight = 1.25,
-	reward = { gold = gold(77) },
+	reward = { gold = bridgeGold(77) },
 })
 -- S105 chapter IV: the climbers' camp under the Queen's Spire and the seal of the Ice Guard in a harpy nest
 q({
@@ -1377,7 +1383,7 @@ q({
 		),
 	},
 	weight = 1.25,
-	reward = { gold = gold(79) },
+	reward = { gold = bridgeGold(79) },
 })
 q({
 	id = "giants",
@@ -1402,7 +1408,7 @@ q({
 		pack("frostGiant", "quest.foe.tuskHunter", { area = "frostpeak_tundra" }),
 	},
 	weight = 1.25,
-	reward = { gold = gold(81) },
+	reward = { gold = bridgeGold(81) },
 })
 -- S105 chapter IV: the order's armour in the giants' hunting camp on the Mammoth Tundra
 q({
@@ -1433,7 +1439,7 @@ q({
 	pages = 2,
 	objectives = { track({ "fp_tusk_arch" }, "quest.use.thornSign", "frostGiant", "quest.foe.breachWatcher") },
 	weight = 1.25,
-	reward = { gold = gold(83) },
+	reward = { gold = bridgeGold(83) },
 })
 -- S105 chapter IV: Halvar leads the player across the tundra to the Giants' Breach of the Frozen Hold
 q({
@@ -1478,7 +1484,7 @@ q({
 		miniboss("frozenKnight", "quest.foe.iceJailer", { anchor = "hold_chapel" }),
 	},
 	weight = 2.25,
-	reward = { gold = gold(85), items = { { id = "blessing_hunter_4", n = 1 } } },
+	reward = { gold = bridgeGold(85), items = { { id = "blessing_hunter_4", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
 -- S105 chapter IV: the crystals of the Frozen Lake beat with the heart under the glacier
@@ -1510,7 +1516,7 @@ q({
 	pages = 2,
 	objectives = { talk("ghost_halgrim", "quest.miraBlood.halgrim") },
 	weight = 1.5,
-	reward = { gold = gold(87) },
+	reward = { gold = bridgeGold(87) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("frostpeak", { 1 }),
 })
@@ -1562,7 +1568,7 @@ q({
 		),
 	},
 	weight = 1.75,
-	reward = { gold = gold(89) },
+	reward = { gold = bridgeGold(89) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("frostpeak", { 1 }),
 })
@@ -1595,7 +1601,7 @@ q({
 	-- the buried camp (the Elite II lair frostpeak_buriedcamp of Areas/frostpeak)
 	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { map = "frostpeak", x = 546, z = 50 }) },
 	weight = 1.25,
-	reward = { gold = gold(91) },
+	reward = { gold = bridgeGold(91) },
 })
 q({
 	id = "glacier",
@@ -1620,7 +1626,7 @@ q({
 	pages = 2,
 	objectives = { defend(2, "dragonspawn", { map = "frostpeak", x = 560, z = 0 }, 24, "place.dragonStairs") },
 	weight = 1.5,
-	reward = { gold = gold(93) },
+	reward = { gold = bridgeGold(93) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("frostpeak", { 1 }),
 })
