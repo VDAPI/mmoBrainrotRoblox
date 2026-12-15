@@ -151,16 +151,12 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 	local level = State.Value({ "character", "level" })
 	local gold = State.Value({ "character", "gold" })
 	local inventory = State.Value({ "character", "inventory" })
-<<<<<<< HEAD
 	-- owner 2026-12-13: one look per mount (account.cosmetics.mountSkins)
 	local skins = State.Value({ "account", "cosmetics", "mountSkins" })
 	local function skinOf(map: any, id: string?): string?
 		local worn = if id and type(map) == "table" then map[id] else nil
 		return if type(worn) == "string" then worn else nil
 	end
-=======
-	local skin = State.Value({ "account", "cosmetics", "equipped", "mountskin" })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local picked = scope:Value(nil :: string?)
 
 	-- The mount shown on the right: the picked one, else the active one, else nothing.
@@ -329,14 +325,8 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 
 	local model: Model? = nil
 	local shown = scope:Computed(function(use): string
-<<<<<<< HEAD
 		local id = use(selected)
 		return `{id or ""}|{skinOf(use(skins), id) or ""}`
-=======
-		local id = use(selected) or ""
-		local s = use(skin)
-		return `{id}|{if type(s) == "string" then s else ""}`
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end)
 	local function rebuild()
 		if model then
@@ -347,12 +337,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		if not id then
 			return
 		end
-<<<<<<< HEAD
 		model = MountLook.preview(id, skinOf(Fusion.peek(skins), id))
-=======
-		local s = Fusion.peek(skin)
-		model = MountLook.preview(id, if type(s) == "string" then s else nil)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		if model then
 			model.Parent = viewport
 		end
@@ -440,11 +425,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			return out
 		end
 		-- Look (the account's mount skin) and the wardrobe.
-<<<<<<< HEAD
 		local skinId = skinOf(use(skins), def.id)
-=======
-		local skinId = use(skin)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local skinDef = if type(skinId) == "string" then Cosmetics.get(skinId) else nil
 		table.insert(
 			out,

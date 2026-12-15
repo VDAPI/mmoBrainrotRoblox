@@ -2,11 +2,7 @@
 -- Item slot interaction shared by the backpack, equipment and potion bar (DESIGN §23):
 --   mouse : click selects, drag & drop moves, double-click activates (equip / use / unequip)
 --   touch : tap selects, tap another slot moves there, tap the selected slot again activates,
-<<<<<<< HEAD
 --           press and hold (S29) opens the slot's action menu (equip / unequip / sell ...); on PC a right-click does
-=======
---           press and hold (S29) opens the slot's action menu (equip / unequip / sell ...)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- Slots register with an id ("inv:5", "eq:weapon", "pot:hp"); ItemController sets the drop/activate handlers.
 -- S31: "view:*" slots (shop rows, buyback, crafting, mail, auction, quest rewards ...) are owned here: no drag,
 -- drop or activation. On touch a tap selects the slot (ItemTooltip shows the selected slot's tooltip); a second
@@ -199,7 +195,6 @@ function DragDrop.register(ownerScope: Fusion.Scope<any>, object: GuiObject, slo
 				if not isView(slotId) then
 					pressed = { slotId = slotId, at = Vector2.new(input.Position.X, input.Position.Y) }
 				end
-<<<<<<< HEAD
 			elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
 				-- PC (audit 2026-12-15): right-click opens the same action menu as a held slot on touch.
 				if
@@ -215,8 +210,6 @@ function DragDrop.register(ownerScope: Fusion.Scope<any>, object: GuiObject, slo
 					Sounds.play("click")
 					owner.menu(slotId)
 				end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			elseif input.UserInputType == Enum.UserInputType.Touch then
 				pressDropped[slotId] = nil -- a new press: only its own drop below marks the slot again
 				if blocked(Vector2.new(input.Position.X, input.Position.Y)) then

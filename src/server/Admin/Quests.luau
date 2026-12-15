@@ -195,11 +195,7 @@ commands.side = function(player, args)
 				local list: { Quests.SideQuest } = Quests.Side.byArc[arc] or {}
 				for _, quest in list do
 					local state = if SideQuests.isDone(char.quests, quest.id)
-<<<<<<< HEAD
 						then "✓"
-=======
-						then "✔"
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 						elseif SideQuests.isActive(char.quests, quest.id) then "…"
 						elseif SideQuests.canAccept(char.quests, char.level, quest) then "!"
 						else "·"
@@ -280,11 +276,7 @@ commands.scene = function(player, args)
 				local value = scenes[scene.id]
 				reply(player, "admin.scene.line", {
 					id = scene.id,
-<<<<<<< HEAD
 					state = if value == true then "✓" elseif value == false then "…" else "·",
-=======
-					state = if value == true then "✔" elseif value == false then "…" else "·",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				})
 			end
 		elseif action == "reset" and QuestService.ResetScenes(player) then

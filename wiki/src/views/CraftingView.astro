@@ -26,13 +26,9 @@ const recipes = load("recipes");
 const gather = load("gather");
 const fish = load("fish");
 const npcs = load("npcs").npcs;
-<<<<<<< HEAD
 // owner 2026-12-15: the Great Forge's crafters forge (Data/Crafting.CRAFTERS); the blacksmith only upgrades
 const smith = npcs.find((n) => n.services.includes("weaponsmith"));
 const crafters = ["weaponsmith", "armorer", "jeweler"].flatMap((s) => npcs.filter((n) => n.services.includes(s)));
-=======
-const smith = npcs.find((n) => n.services.includes("blacksmith"));
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 const alchemist = npcs.find((n) => n.services.includes("alchemy"));
 const slots = load("items").slots;
 const ref = (id: string) => materialRef(id);
@@ -65,11 +61,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
       <div class="main">
         <section id="blacksmith">
           <SectionTitle>{t(lang, "craft.blacksmith")}</SectionTitle>
-<<<<<<< HEAD
           <p>{t(lang, "craft.blacksmith.text", { npc: crafters.map((c) => name(c.name, lang)).join(", ") })} {smith && <a href={npcLink(smith.id)!}>{t(lang, "craft.onMap")}</a>}</p>
-=======
-          <p>{t(lang, "craft.blacksmith.text", { npc: smith ? name(smith.name, lang) : "" })} {smith && <a href={npcLink(smith.id)!}>{t(lang, "craft.onMap")}</a>}</p>
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
           <table class="vw-table">
             <caption class="vw-sr">{t(lang, "craft.blacksmith")}</caption>
             <thead><tr><th scope="col">{t(lang, "craft.col.level")}</th><th scope="col">{t(lang, "craft.col.slot")}</th><th scope="col">{t(lang, "craft.col.gold")}</th><th scope="col">{t(lang, "craft.col.materials")}</th><th scope="col">{t(lang, "craft.col.items")}</th></tr></thead>

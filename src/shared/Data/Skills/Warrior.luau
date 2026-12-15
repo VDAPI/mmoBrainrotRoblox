@@ -692,11 +692,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-<<<<<<< HEAD
 		glyph = "☘",
-=======
-		glyph = "✚",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	},
 	{
 		id = "spoilsOfWar", -- 2026-12-07 (C6: gold from monsters)

@@ -259,12 +259,9 @@ T.describe("Leaderboards (S124)", function()
 		T.expect(Leaderboard.entryKey(123, "5")).toBe("123_5")
 		local user, slot = Leaderboard.parseKey("123_4")
 		T.expect({ user, slot }).toEqual({ 123, "4" })
-<<<<<<< HEAD
 		-- the test players of a Studio multi-client test have negative ids
 		local tester = Leaderboard.parseKey("-1_1")
 		T.expect(tester).toBe(-1)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		T.expect((Leaderboard.parseKey("g_abc"))).toBeNil()
 		T.expect((Leaderboard.parseKey("x"))).toBeNil()
 	end)
@@ -545,26 +542,11 @@ T.describe("S125 weekly EXP and the guild board", function()
 		return { s = s, m = { n = "Aria", c = "Mage", l = 30, u = 1, t = 0 }, cid = cid }
 	end
 
-<<<<<<< HEAD
 	T.it("has one board of levels gained, the rewards, the sources and both boards", function()
 		T.expect((Leaderboards :: any).WEEK_BRACKETS).toBeNil()
 		T.expect(Leaderboards.WEEK_SCALE).toBe(10000)
 		local rewards = Leaderboards.WEEK_REWARDS
 		T.expect(rewards.shards).toEqual({ 300, 200, 100 })
-=======
-	T.it("has four contiguous brackets, the rewards, the sources and both boards", function()
-		local brackets = Leaderboards.WEEK_BRACKETS
-		T.expect(brackets).toEqual({ { 1, 19 }, { 20, 44 }, { 45, 69 }, { 70, 100 } })
-		local nextLevel = 1
-		for _, b in brackets do
-			T.expect(b[1]).toBe(nextLevel)
-			T.expect(b[2] >= b[1]).toBe(true)
-			nextLevel = b[2] + 1
-		end
-		T.expect(nextLevel).toBe(MAX + 1)
-		local rewards = Leaderboards.WEEK_REWARDS
-		T.expect(rewards.shards).toEqual({ 100, 50, 25 })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		for i, n in rewards.shards do
 			T.expect(n > 0 and n == math.floor(n)).toBe(true)
 			if i > 1 then
@@ -586,17 +568,10 @@ T.describe("S125 weekly EXP and the guild board", function()
 		T.expect({ week.kind, week.scope, week.format, week.ttl }).toEqual({
 			"sorted",
 			"character",
-<<<<<<< HEAD
 			"levels",
 			Config.Leaderboard.weekTtl,
 		})
 		T.expect(week.parts).toEqual({ "week" })
-=======
-			"int",
-			Config.Leaderboard.weekTtl,
-		})
-		T.expect(week.parts).toEqual({ "week", "bracket" })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		T.expect(week.score).toBeNil()
 		local guild = Leaderboards.get("guild") :: Leaderboards.BoardDef
 		T.expect({ guild.kind, guild.scope, guild.format }).toEqual({ "ordered", "guild", "guild" })
@@ -606,33 +581,12 @@ T.describe("S125 weekly EXP and the guild board", function()
 		end
 	end)
 
-<<<<<<< HEAD
 	T.it("finds the weekly board ids", function()
 		T.expect(Leaderboard.weekMapName(2963)).toBe("exp_week_2963")
 		T.expect(Leaderboard.weekMapName(2963) ~= Leaderboard.weekMapName(2964)).toBe(true)
 		local def, parts = Leaderboard.resolve("exp_week_2963")
 		T.expect(def).toBe(Leaderboards.get("exp_week"))
 		T.expect(parts).toEqual({ "2963" })
-=======
-	T.it("finds brackets, labels and weekly board ids", function()
-		local cases = { { 1, 1 }, { 19, 1 }, { 20, 2 }, { 44, 2 }, { 45, 3 }, { 69, 3 }, { 70, 4 }, { 100, 4 } }
-		for _, c in cases do
-			T.expect({ c[1], Leaderboard.bracketOf(c[1]) }).toEqual({ c[1], c[2] })
-		end
-		T.expect(Leaderboard.bracketOf(0)).toBe(1)
-		T.expect(Leaderboard.bracketOf(101)).toBe(4)
-		T.expect(Leaderboard.bracketLabel(1)).toBe("1–19")
-		T.expect(Leaderboard.bracketLabel(4)).toBe("70–100")
-		T.expect(Leaderboard.bracketLabel(9)).toBe("")
-		T.expect(Leaderboard.weekMapName(2963, 2)).toBe("exp_week_2963_2")
-		T.expect(Leaderboard.weekMapName(2963, 1) ~= Leaderboard.weekMapName(2964, 1)).toBe(true)
-		T.expect(Leaderboard.weekMapName(2963, 1) ~= Leaderboard.weekMapName(2963, 2)).toBe(true)
-		local def, parts = Leaderboard.resolve("exp_week_2963_2")
-		T.expect(def).toBe(Leaderboards.get("exp_week"))
-		T.expect(parts).toEqual({ "2963", "2" })
-		T.expect(Leaderboard.PARTS.bracket({ now = 0, level = 50 })).toBe("3")
-		T.expect(Leaderboard.PARTS.bracket({ now = 0, bracket = 2 })).toBe("2")
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local tab: Leaderboards.TabDef? = nil
 		for _, t in Leaderboards.tabs do
 			if t.id == "week" then
@@ -641,45 +595,26 @@ T.describe("S125 weekly EXP and the guild board", function()
 		end
 		T.expect(tab ~= nil).toBe(true)
 		local weekTab = tab :: Leaderboards.TabDef
-<<<<<<< HEAD
 		T.expect(weekTab.filter).toBeNil()
 		local weekDef = Leaderboards.get(weekTab.boards[1]) :: Leaderboards.BoardDef
 		T.expect(Leaderboard.instanceId(weekDef, Leaderboard.partsAt(weekDef, MONDAY + 3600))).toBe("exp_week_2963")
 		T.expect((Leaderboard.resolve("guild"))).toBe(Leaderboards.get("guild"))
 		-- a client reads only the boards the window builds: this week (or within READ_GRACE of its start)
-=======
-		T.expect(weekTab.filter).toBe("bracket")
-		T.expect(Leaderboard.boardFor(weekTab, "4", MONDAY + 3600)).toBe("exp_week_2963_4")
-		T.expect(Leaderboard.boardFor(weekTab, "9", MONDAY)).toBe("exp_week_2963_4")
-		T.expect(Leaderboard.boardFor(weekTab, "2", nil)).toBeNil()
-		T.expect((Leaderboard.resolve("guild"))).toBe(Leaderboards.get("guild"))
-		-- a client reads only the boards the window builds: this week (or within READ_GRACE of its start), brackets 1..4
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local function readable(id: string, now: number): boolean
 			local d, p = Leaderboard.resolve(id)
 			return d ~= nil and Leaderboard.readable(d, p, now)
 		end
 		T.expect(readable("level", MONDAY)).toBe(true)
-<<<<<<< HEAD
 		T.expect(readable("exp_week_2963", MONDAY + 86400)).toBe(true)
 		T.expect(readable("exp_week_2962", MONDAY + 60)).toBe(true)
 		T.expect(readable("exp_week_2962", MONDAY + Leaderboard.READ_GRACE + 60)).toBe(false)
 		T.expect(readable("exp_week_2964", MONDAY + 60)).toBe(false)
 		for _, bad in { "exp_week_2963_1", "exp_week_2963_4", "exp_week_abc", "exp_week_02963" } do
-=======
-		T.expect(readable("exp_week_2963_1", MONDAY + 86400)).toBe(true)
-		T.expect(readable("exp_week_2963_4", MONDAY + 86400)).toBe(true)
-		T.expect(readable("exp_week_2962_2", MONDAY + 60)).toBe(true)
-		T.expect(readable("exp_week_2962_2", MONDAY + Leaderboard.READ_GRACE + 60)).toBe(false)
-		T.expect(readable("exp_week_2964_1", MONDAY + 60)).toBe(false)
-		for _, bad in { "exp_week_2963_0", "exp_week_2963_5", "exp_week_2963_01", "exp_week_2963_x", "exp_week_abc_1" } do
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			T.expect({ bad, readable(bad, MONDAY + 60) }).toEqual({ bad, false })
 		end
 		T.expect(Leaderboard.readable(Leaderboards.get("exp_week") :: any, nil, MONDAY)).toBe(false)
 	end)
 
-<<<<<<< HEAD
 	T.it("counts levels gained on the level the EXP was earned at", function()
 		local need = Exp.expToNext
 		-- half a level on 20 is worth as much as half a level on 90
@@ -720,23 +655,6 @@ T.describe("S125 weekly EXP and the guild board", function()
 		T.expect(Leaderboard.formatLevels(34217)).toBe("3.42")
 		T.expect(Leaderboard.formatLevels(34217, ",")).toBe("3,42")
 		T.expect(Leaderboard.formatLevels(0)).toBe("0.00")
-=======
-	T.it("adds weekly EXP without touching the input", function()
-		local first = Leaderboard.addWeekly(nil, 2963, 120)
-		T.expect(first).toEqual({ week = 2963, exp = 120, b = 0 })
-		local state = { week = 2963, exp = 500, b = 2 }
-		local more = Leaderboard.addWeekly(state, 2963, 40.7)
-		T.expect(more).toEqual({ week = 2963, exp = 540, b = 2 })
-		T.expect(state).toEqual({ week = 2963, exp = 500, b = 2 })
-		T.expect(Leaderboard.addWeekly(state, 2964, 10)).toEqual({ week = 2964, exp = 10, b = 0 })
-		T.expect(Leaderboard.addWeekly(state, 2963, -50)).toEqual(state)
-		T.expect(Leaderboard.addWeekly(state, 2963, 0 / 0)).toEqual(state)
-		T.expect(Leaderboard.addWeekly(state, 2963, math.huge)).toEqual(state)
-		T.expect(Leaderboard.addWeekly(state, 2963, 0)).toEqual(state)
-		T.expect(Leaderboard.weekExp({ expWeek = state }, 2963)).toBe(500)
-		T.expect(Leaderboard.weekExp({ expWeek = state }, 2964)).toBe(0)
-		T.expect(Leaderboard.weekExp({}, 2963)).toBe(0)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end)
 
 	T.it("builds the weekly entry and merges it as an absolute total", function()
@@ -748,11 +666,7 @@ T.describe("S125 weekly EXP and the guild board", function()
 			class = "Mage",
 			level = 30,
 			guildTag = "ORD",
-<<<<<<< HEAD
 			score = 4321.9,
-=======
-			exp = 4321.9,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			now = 50,
 		})
 		T.expect(entry.key).toBe("123_2")
@@ -795,16 +709,11 @@ T.describe("S125 weekly EXP and the guild board", function()
 		T.expect(reset.state).toBe("claimed")
 	end)
 
-<<<<<<< HEAD
 	T.it("plans the top three with shards and a title until a week after the next Monday", function()
-=======
-	T.it("plans the top three of every bracket with shards and a title until a week after the next Monday", function()
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local W = 2963
 		local function e(key: string, s: number, cid: string?): { key: string, value: any }
 			return { key = key, value = { s = s, m = { n = key, c = "Mage", l = 30, u = 0, t = 0 }, cid = cid } }
 		end
-<<<<<<< HEAD
 		local top = {
 			e("20_1", 300, "c"),
 			e("21_1", 0, "d"),
@@ -831,58 +740,17 @@ T.describe("S125 weekly EXP and the guild board", function()
 		T.expect(user).toBe(123)
 		local winners = Leaderboard.winnersOf(plan)
 		T.expect(winners[1]).toEqual({ p = 1, n = "24_1", c = "Mage", l = 30, e = 700 })
-=======
-		local tops = {
-			[1] = {},
-			[2] = { e("10_1", 500, "a"), e("11_1", 900, "b") },
-			[3] = {
-				e("20_1", 300, "c"),
-				e("21_1", 0, "d"),
-				e("bad", 999, "x"),
-				e("22_1", 300, "e"),
-				e("23_1", 300, "f"),
-				e("24_1", 700, "g"),
-			},
-		}
-		local plan = Leaderboard.payoutPlan(W, tops)
-		T.expect(#plan).toBe(5)
-		local untilTs = Time.weekStart(W + 1) + 7 * 86400
-		local got = {}
-		for _, p in plan do
-			table.insert(got, { p.bracket, p.place, p.key, p.userId, p.charId, p.shards, p.title, p.untilTs, p.exp })
-		end
-		T.expect(got).toEqual({
-			{ 2, 1, "11_1", 11, "b", 100, "weekly_diligent", untilTs, 900 },
-			{ 2, 2, "10_1", 10, "a", 50, "weekly_diligent", untilTs, 500 },
-			{ 3, 1, "24_1", 24, "g", 100, "weekly_diligent", untilTs, 700 },
-			{ 3, 2, "20_1", 20, "c", 50, "weekly_diligent", untilTs, 300 },
-			{ 3, 3, "22_1", 22, "e", 25, "weekly_diligent", untilTs, 300 },
-		})
-		T.expect(Leaderboard.payoutPlan(W, tops)).toEqual(plan)
-		local user = Leaderboard.parseKey("123_2")
-		T.expect(user).toBe(123)
-		local winners = Leaderboard.winnersOf(plan)
-		T.expect(winners[1]).toEqual({ b = 2, p = 1, n = "11_1", c = "Mage", l = 30, e = 900 })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		for _, w in winners do
 			for key in w do
 				T.expect({ key, key ~= "userId" and key ~= "key" and key ~= "charId" }).toEqual({ key, true })
 			end
 		end
-<<<<<<< HEAD
 		local rows = Leaderboard.winnerRows(winners)
 		T.expect(#rows).toBe(3)
 		T.expect({ rows[1].r, rows[1].s, rows[1].c }).toEqual({ 1, 700, "@class.Mage.name" })
 		-- winners of the old brackets (EXP) are not shown
 		T.expect(#Leaderboard.winnerRows({ { b = 2, p = 1, n = "Old", e = 900 } })).toBe(0)
 		T.expect(#Leaderboard.winnerRows(nil)).toBe(0)
-=======
-		local rows = Leaderboard.winnerRows(winners, 3)
-		T.expect(#rows).toBe(3)
-		T.expect({ rows[1].r, rows[1].s, rows[1].c }).toEqual({ 1, 700, "@class.Mage.name" })
-		T.expect(#Leaderboard.winnerRows(winners, 1)).toBe(0)
-		T.expect(#Leaderboard.winnerRows(nil, 1)).toBe(0)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end)
 
 	T.it("uses the S98 week", function()
@@ -890,7 +758,6 @@ T.describe("S125 weekly EXP and the guild board", function()
 		T.expect(Leaderboard.weekEndsIn(MONDAY + 3600)).toBe(7 * 86400 - 3600)
 		T.expect(Time.weekNumber(MONDAY + 3600)).toBe(2963)
 		T.expect(Leaderboard.PARTS.week({ now = MONDAY + 3600 })).toBe("2963")
-<<<<<<< HEAD
 		local me = Leaderboard.weekMe(
 			{ level = 50, expWeek = { week = 2963, exp = 77, b = 0, lv = 1.25 } },
 			{},
@@ -898,10 +765,6 @@ T.describe("S125 weekly EXP and the guild board", function()
 			false
 		)
 		T.expect(me).toEqual({ s = 12500 })
-=======
-		local me = Leaderboard.weekMe({ level = 50, expWeek = { week = 2963, exp = 77, b = 3 } }, {}, 2963, false)
-		T.expect(me).toEqual({ s = 77, b = 3 })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		T.expect(Leaderboard.weekMe({ level = 50 }, {}, 2963, true)).toEqual({ hidden = true })
 	end)
 
@@ -968,21 +831,11 @@ T.describe("S125 weekly EXP and the guild board", function()
 	T.it("fills the weekly and guild boards for /lb fake deterministically", function()
 		local a = Leaderboard.fakeWeekly(40, MONDAY)
 		T.expect(a).toEqual(Leaderboard.fakeWeekly(40, MONDAY))
-<<<<<<< HEAD
 		for i, f in a do
-=======
-		local seen = {}
-		for i, f in a do
-			seen[f.bracket] = true
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			if i > 1 then
 				T.expect(f.value.s < a[i - 1].value.s).toBe(true)
 			end
 		end
-<<<<<<< HEAD
-=======
-		T.expect(seen).toEqual({ [1] = true, [2] = true, [3] = true, [4] = true })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local g = Leaderboard.fakeGuilds(40, MONDAY)
 		T.expect(#g).toBe(30)
 		T.expect(g[1].key).toBe("g_fake1")
@@ -1006,17 +859,10 @@ T.describe("S126 arena boards", function()
 		T.expect(Leaderboard.PARTS.season({ now = 1793491200 })).toBe("202611")
 		T.expect(Leaderboard.PARTS.arenaBracket({ now = 0, arenaBracket = "60_79" })).toBe("60_79")
 		T.expect(Leaderboard.PARTS.arenaBracket({ now = 0, level = 45 })).toBe("40_59")
-<<<<<<< HEAD
 		-- the S125 weekly ids keep resolving
 		local week, weekParts = Leaderboard.resolve("exp_week_2963")
 		T.expect(week).toBe(Leaderboards.get("exp_week"))
 		T.expect(weekParts).toEqual({ "2963" })
-=======
-		-- the S125 weekly ids keep resolving (the bracket index is not an arena bracket)
-		local week, weekParts = Leaderboard.resolve("exp_week_2963_2")
-		T.expect(week).toBe(Leaderboards.get("exp_week"))
-		T.expect(weekParts).toEqual({ "2963", "2" })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end)
 
 	T.it("gives the arena tab one board per arena bracket of this season", function()

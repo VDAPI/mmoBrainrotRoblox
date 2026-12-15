@@ -76,11 +76,8 @@ end
 local sprinting: { [Player]: boolean? } = {}
 -- Admin /speed (S23): a fixed walk speed that wins over stats and sprint.
 local speedOverride: { [Player]: number? } = {}
-<<<<<<< HEAD
 -- Owner 2026-12-14: fighters stand still in the arena's countdown (Arena/Match); wins over everything.
 local held: { [Player]: boolean? } = {}
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local speedFactor: ((player: Player) -> number)? = nil
 -- S96: level of the mount ridden now (MountService), nil on foot.
@@ -92,13 +89,9 @@ local function applyWalkSpeed(player: Player)
 	local humanoid = model and model:FindFirstChildOfClass("Humanoid")
 	local override = speedOverride[player]
 	local speed: number? = nil
-<<<<<<< HEAD
 	if humanoid and held[player] then
 		speed = 0
 	elseif humanoid and override then
-=======
-	if humanoid and override then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		speed = override
 	elseif result and humanoid then
 		-- S96: one rule on foot and riding (riding: no buffs, passives or sprint; slows still count)
@@ -135,7 +128,6 @@ function StatService.RefreshWalkSpeed(player: Player)
 	applyWalkSpeed(player)
 end
 
-<<<<<<< HEAD
 -- Keeps the player on the spot (walk speed 0, no movement skills: SkillService) until it is let go.
 function StatService.SetHeld(player: Player, on: boolean)
 	if (held[player] == true) == on then
@@ -149,8 +141,6 @@ function StatService.IsHeld(player: Player): boolean
 	return held[player] == true
 end
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- Fixed walk speed for an admin (nil = back to normal).
 function StatService.SetSpeedOverride(player: Player, speed: number?)
 	speedOverride[player] = speed

@@ -1,14 +1,10 @@
 {
   "en": [
     {"id":"healer","kind":"npc","map":"city","texts":["Healer Mirela","Healer","Shop","shop store trade buy sell vendor armor weapon gear","Heal me","heal healer health potions"],"x":-120,"z":-134},
-<<<<<<< HEAD
     {"id":"blacksmith","kind":"npc","map":"city","texts":["Blacksmith Dorgan","Blacksmith","Upgrading","smith blacksmith forge upgrade transmute effect look dismantle","Shop","shop store trade buy sell vendor armor weapon gear"],"x":-160,"z":32},
     {"id":"weaponsmith","kind":"npc","map":"city","texts":["Weaponmaster Brannoc","Weaponsmith","Forge weapons","weaponsmith weapon shield quiver forge craft dismantle"],"x":-174,"z":32},
     {"id":"armorer","kind":"npc","map":"city","texts":["Armourer Hedda","Armourer","Forge armour","armourer armor armour helmet gloves boots forge craft dismantle"],"x":-152,"z":24},
     {"id":"jeweler","kind":"npc","map":"city","texts":["Jeweller Orsino","Jeweller","Forge jewellery","jeweller jeweler necklace ring talisman forge craft dismantle"],"x":-166,"z":23},
-=======
-    {"id":"blacksmith","kind":"npc","map":"city","texts":["Blacksmith Dorgan","Blacksmith","Forge","smith blacksmith forge upgrade craft dismantle","Shop","shop store trade buy sell vendor armor weapon gear"],"x":-160,"z":32},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"id":"vendor_warrior","kind":"npc","map":"city","texts":["Radwan the Armourer","Warriors' Armourer","Shop","shop store trade buy sell vendor armor weapon gear"],"x":-210,"z":-205},
     {"id":"vendor_cleric","kind":"npc","map":"city","texts":["Sister Milada","Temple Quartermaster","Shop","shop store trade buy sell vendor armor weapon gear"],"x":-110,"z":-130},
     {"id":"vendor_hunter","kind":"npc","map":"city","texts":["Mestwin the Huntsman","Hunters' Quartermaster","Shop","shop store trade buy sell vendor armor weapon gear"],"x":262,"z":21},
@@ -197,14 +193,10 @@
   "limit": 12,
   "pl": [
     {"id":"healer","kind":"npc","map":"city","texts":["Lekarka Mirela","Lekarka","Sklep","sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt","Ulecz mnie","leczenie lekarz zdrowie mikstury"],"x":-120,"z":-134},
-<<<<<<< HEAD
     {"id":"blacksmith","kind":"npc","map":"city","texts":["Kowal Dorgan","Kowal","Ulepszanie","kowal kuźnia ulepszanie przemiana efekt wygląd rozbijanie","Sklep","sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt"],"x":-160,"z":32},
     {"id":"weaponsmith","kind":"npc","map":"city","texts":["Mistrz Oręża Brannoc","Mistrz Oręża","Wykuj broń","płatnerz mistrz oręża broń tarcza kołczan wykuwanie kuźnia rozbijanie"],"x":-174,"z":32},
     {"id":"armorer","kind":"npc","map":"city","texts":["Zbrojmistrzyni Hedda","Zbrojmistrzyni","Wykuj zbroję","zbrojmistrz zbroja hełm rękawice buty wykuwanie kuźnia rozbijanie"],"x":-152,"z":24},
     {"id":"jeweler","kind":"npc","map":"city","texts":["Jubiler Orsino","Jubiler","Wykuj biżuterię","jubiler biżuteria naszyjnik pierścień talizman wykuwanie kuźnia rozbijanie"],"x":-166,"z":23},
-=======
-    {"id":"blacksmith","kind":"npc","map":"city","texts":["Kowal Dorgan","Kowal","Kuźnia","kowal kuźnia ulepszanie rozbijanie wytwarzanie","Sklep","sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt"],"x":-160,"z":32},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"id":"vendor_warrior","kind":"npc","map":"city","texts":["Zbrojmistrz Radwan","Zbrojmistrz Wojowników","Sklep","sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt"],"x":-210,"z":-205},
     {"id":"vendor_cleric","kind":"npc","map":"city","texts":["Siostra Agata","Kwatermistrzyni Świątyni","Sklep","sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt"],"x":-110,"z":-130},
     {"id":"vendor_hunter","kind":"npc","map":"city","texts":["Łowczy Mszczuj","Kwatermistrz Łowców","Sklep","sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt"],"x":262,"z":21},
@@ -402,10 +394,6 @@
     {"lang":"pl","query":"bór","results":["npc:hunter_borys","npc:scout_duskwood","map:duskwood","lair:meadows_poacherspen","monster:boar"]},
     {"lang":"pl","query":"krypta","results":["cave:duskwood_cave"]},
     {"lang":"en","query":"meadow","results":["map:meadows"]},
-<<<<<<< HEAD
     {"lang":"en","query":"smith","results":["npc:blacksmith","monster:flameSmith","npc:runesmith_brokk","npc:weaponsmith"]}
-=======
-    {"lang":"en","query":"smith","results":["npc:blacksmith","monster:flameSmith","npc:runesmith_brokk"]}
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   ]
 }

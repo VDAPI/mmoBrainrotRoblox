@@ -5,12 +5,8 @@
 -- spec.sides`), never "a" and "b": S128 3v3 is a new Data/Arena mode with three fighters a side.
 --   1. before the first round: the way back of every fighter, blessings suspended, the match potions;
 --   2. a round: revive and restore, effects cleared (the respawn shield too), cooldowns reset, a teleport to the
-<<<<<<< HEAD
 --      fighter's spot, "Round n of m", the countdown (nobody can walk: StatService.SetHeld),
 --      then the fight until the round time;
-=======
---      fighter's spot, "Round n of m", the countdown, then the fight until the round time;
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 --   3. every WATCH s: a fighter who stepped off the sand loses the round ("left"), a knockout (`lethal`) downs a
 --      fighter (1v1: the round ends), the end of time compares %HP (Logic/ArenaRules.roundOutcome); a real death (a
 --      reset, the void) downs the fighter too and DeathService.Recall brings it back on its spot at once;
@@ -183,7 +179,6 @@ function Match.new(
 		end
 	end
 
-<<<<<<< HEAD
 	-- Owner 2026-12-14: nobody walks before "Fight": the fighters stand on their spots through the countdown.
 	local function hold(on: boolean)
 		for _, f in fighters do
@@ -191,8 +186,6 @@ function Match.new(
 		end
 	end
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local function announce(key: string, args: { [string]: any }?)
 		for _, f in fighters do
 			if online(f) then
@@ -339,10 +332,7 @@ function Match.new(
 			return
 		end
 		finishing = true
-<<<<<<< HEAD
 		hold(false)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		result.forfeits = table.clone(forfeits)
 		self.result = result
 		self.phase = "done"
@@ -422,10 +412,7 @@ function Match.new(
 		self.phase = "countdown" :: Phase
 		self.endsAt = nil
 		prepareRound()
-<<<<<<< HEAD
 		hold(true)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		publish()
 		teleportAll(n)
 		if not pause(SETTLE) then
@@ -442,10 +429,7 @@ function Match.new(
 			end
 		end
 		self.phase = "fight" :: Phase
-<<<<<<< HEAD
 		hold(false)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local fightStart = os.clock()
 		local lastTeamPublish = fightStart
 		self.endsAt = serverNow() + mode.roundTime
@@ -482,11 +466,7 @@ function Match.new(
 				end
 			end
 			moveSpectators()
-<<<<<<< HEAD
 			if os.clock() - lastTeamPublish >= TEAM_PUBLISH then
-=======
-			if team and os.clock() - lastTeamPublish >= TEAM_PUBLISH then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				lastTeamPublish = os.clock()
 				publish()
 			end
@@ -656,10 +636,7 @@ function Match.new(
 		end
 		f.gone = true
 		forfeits[f.key] = true
-<<<<<<< HEAD
 		deps.Stat.SetHeld(player, false)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		deps.Blessing.SetSuspended(player, false)
 		checkForfeit()
 	end
@@ -732,14 +709,9 @@ function Match.new(
 	function self.snapshot(_self: Match, player: Player): { [string]: any }
 		local f = byPlayer[player]
 		return {
-<<<<<<< HEAD
 			-- audit 2026-12-15: 1 vs 1 too (a round past its time is decided by % HP, the rival's bar must show)
 			teams = teamsView(),
 			myTeam = if f then f.side else nil,
-=======
-			teams = if team then teamsView() else nil,
-			myTeam = if team and f then f.side else nil,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			id = spec.id,
 			mode = spec.mode,
 			phase = self.phase,

@@ -38,11 +38,7 @@ function TownSigns.list(): { Sign }
 	for _, id in ids do
 		local spot = Town.city.npcs[id]
 		local at = spot.at
-<<<<<<< HEAD
 		if not at or spot.noSign or seen[at] or not Town.special(at) then
-=======
-		if not at or seen[at] or not Town.special(at) then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			continue
 		end
 		local fx, fz = TownGeom.front(spot.facing)

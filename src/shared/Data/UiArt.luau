@@ -12,10 +12,7 @@ local ICONS: { [string]: Cell } = {
 	["efekty/effect_arcaneCharge"] = { atlas = "status", s = 1, x = 128, y = 512, h = "6a47c3e87a24" },
 	["efekty/effect_armorBreak"] = { atlas = "status", s = 1, x = 0, y = 0, h = "654ffa85b955" },
 	["efekty/effect_attackSlow"] = { atlas = "status", s = 1, x = 256, y = 512, h = "57e0c0aa654c" },
-<<<<<<< HEAD
 	["efekty/effect_bleed"] = { atlas = "status", s = 1, x = 640, y = 768, h = "3146e89f8d2b" },
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["efekty/effect_burn"] = { atlas = "status", s = 1, x = 256, y = 0, h = "93dbfb4f8feb" },
 	["efekty/effect_camouflage"] = { atlas = "status", s = 1, x = 384, y = 0, h = "1c59f2609b1b" },
 	["efekty/effect_carnage"] = { atlas = "status", s = 1, x = 384, y = 512, h = "3af1e71a29b2" },
@@ -125,7 +122,6 @@ local ICONS: { [string]: Cell } = {
 	["kosmetyki/dye_onyx"] = { atlas = "shop", s = 1, x = 384, y = 896, h = "c0ef05f72a03" },
 	["kosmetyki/dye_s1_glacier"] = { atlas = "shop", s = 1, x = 512, y = 896, h = "061347651397" },
 	["kosmetyki/dye_s1_midnight"] = { atlas = "shop", s = 1, x = 640, y = 896, h = "a3b834b5ecd0" },
-<<<<<<< HEAD
 	["kosmetyki/emote_beckon"] = { atlas = "shop", s = 4, x = 128, y = 896, h = "6a513a797598" },
 	["kosmetyki/emote_bow"] = { atlas = "shop", s = 1, x = 768, y = 896, h = "4689a4b6f09a" },
 	["kosmetyki/emote_cheer"] = { atlas = "shop", s = 1, x = 896, y = 896, h = "4013008711f7" },
@@ -155,37 +151,6 @@ local ICONS: { [string]: Cell } = {
 	["kosmetyki/emote_sit"] = { atlas = "shop", s = 2, x = 768, y = 0, h = "210b33923613" },
 	["kosmetyki/emote_stretch"] = { atlas = "shop", s = 5, x = 384, y = 128, h = "54f3aa8f35f1" },
 	["kosmetyki/emote_wave"] = { atlas = "shop", s = 2, x = 896, y = 0, h = "0b721f0e733b" },
-=======
-	["kosmetyki/emote_beckon"] = { atlas = "shop", s = 4, x = 128, y = 896, h = "9d88a6451562" },
-	["kosmetyki/emote_bow"] = { atlas = "shop", s = 1, x = 768, y = 896, h = "b8009aa12a34" },
-	["kosmetyki/emote_cheer"] = { atlas = "shop", s = 1, x = 896, y = 896, h = "d1231c5c8cae" },
-	["kosmetyki/emote_clap"] = { atlas = "shop", s = 4, x = 256, y = 896, h = "fa6a23080e55" },
-	["kosmetyki/emote_dance"] = { atlas = "shop", s = 4, x = 384, y = 896, h = "8f493bfb5e68" },
-	["kosmetyki/emote_dance2"] = { atlas = "shop", s = 4, x = 512, y = 896, h = "f2b1edc8e8d8" },
-	["kosmetyki/emote_dance3"] = { atlas = "shop", s = 4, x = 640, y = 896, h = "79c798d7cddd" },
-	["kosmetyki/emote_facepalm"] = { atlas = "shop", s = 4, x = 768, y = 896, h = "d293e6c9167d" },
-	["kosmetyki/emote_flex"] = { atlas = "shop", s = 4, x = 896, y = 896, h = "4fd88f708739" },
-	["kosmetyki/emote_headshake"] = { atlas = "shop", s = 5, x = 0, y = 0, h = "b9cf183bd07e" },
-	["kosmetyki/emote_heart"] = { atlas = "shop", s = 5, x = 128, y = 0, h = "39a8cbb7ebee" },
-	["kosmetyki/emote_jig"] = { atlas = "shop", s = 5, x = 256, y = 0, h = "3057e75d73f6" },
-	["kosmetyki/emote_joy"] = { atlas = "shop", s = 5, x = 384, y = 0, h = "2e1ca1d11435" },
-	["kosmetyki/emote_kneel"] = { atlas = "shop", s = 2, x = 0, y = 0, h = "170d7cff19bf" },
-	["kosmetyki/emote_laugh"] = { atlas = "shop", s = 5, x = 512, y = 0, h = "8dc1a127ca86" },
-	["kosmetyki/emote_lookout"] = { atlas = "shop", s = 5, x = 640, y = 0, h = "b9cdedd75721" },
-	["kosmetyki/emote_meditate"] = { atlas = "shop", s = 5, x = 768, y = 0, h = "963ce5a47518" },
-	["kosmetyki/emote_nap"] = { atlas = "shop", s = 5, x = 896, y = 0, h = "5e9e60917d1d" },
-	["kosmetyki/emote_nod"] = { atlas = "shop", s = 5, x = 0, y = 128, h = "13f45451cfc2" },
-	["kosmetyki/emote_point"] = { atlas = "shop", s = 2, x = 128, y = 0, h = "6790d420acc6" },
-	["kosmetyki/emote_ponder"] = { atlas = "shop", s = 2, x = 256, y = 0, h = "bd714a3e9398" },
-	["kosmetyki/emote_s1_breath"] = { atlas = "shop", s = 2, x = 384, y = 0, h = "157469137119" },
-	["kosmetyki/emote_s1_brushfrost"] = { atlas = "shop", s = 2, x = 512, y = 0, h = "25548b29f829" },
-	["kosmetyki/emote_sad"] = { atlas = "shop", s = 5, x = 128, y = 128, h = "e7cca0224215" },
-	["kosmetyki/emote_salute"] = { atlas = "shop", s = 2, x = 640, y = 0, h = "65c80624e9a6" },
-	["kosmetyki/emote_shrug"] = { atlas = "shop", s = 5, x = 256, y = 128, h = "3acaed78b3c7" },
-	["kosmetyki/emote_sit"] = { atlas = "shop", s = 2, x = 768, y = 0, h = "3c17ca8223c1" },
-	["kosmetyki/emote_stretch"] = { atlas = "shop", s = 5, x = 384, y = 128, h = "82fc755da37b" },
-	["kosmetyki/emote_wave"] = { atlas = "shop", s = 2, x = 896, y = 0, h = "51a2c19d273e" },
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["kosmetyki/frame_arena_season"] = { atlas = "shop", s = 2, x = 0, y = 128, h = "2434f2ebaf71" },
 	["kosmetyki/frame_bloodmoon"] = { atlas = "shop", s = 2, x = 128, y = 128, h = "51eb7997e7a2" },
 	["kosmetyki/frame_bronze"] = { atlas = "shop", s = 2, x = 256, y = 128, h = "68e4c942d38f" },
@@ -224,7 +189,6 @@ local ICONS: { [string]: Cell } = {
 	["kosmetyki/look_paint_tribal"] = { atlas = "shop", s = 5, x = 384, y = 384, h = "7212448051b4" },
 	["kosmetyki/look_skin_dusk"] = { atlas = "shop", s = 5, x = 512, y = 384, h = "cf89c34287fa" },
 	["kosmetyki/look_skin_frost"] = { atlas = "shop", s = 5, x = 640, y = 384, h = "dcfee1a227b2" },
-<<<<<<< HEAD
 	["kosmetyki/mountskin_cinder"] = { atlas = "shop", s = 2, x = 512, y = 384, h = "046eb0dc6a4b" },
 	["kosmetyki/mountskin_dapple"] = { atlas = "shop", s = 2, x = 640, y = 384, h = "38b217369083" },
 	["kosmetyki/mountskin_dragonslayer"] = { atlas = "shop", s = 2, x = 768, y = 384, h = "9cc9c1c1a1cd" },
@@ -251,20 +215,6 @@ local ICONS: { [string]: Cell } = {
 	["kosmetyki/mountskin_warg_frost"] = { atlas = "shop", s = 5, x = 256, y = 640, h = "d1c4b51e23c8" },
 	["kosmetyki/mountskin_warg_raider"] = { atlas = "shop", s = 5, x = 384, y = 640, h = "8fae032d76e0" },
 	["kosmetyki/mountskin_warg_shadow"] = { atlas = "shop", s = 5, x = 512, y = 640, h = "bdf4ad2ce063" },
-=======
-	["kosmetyki/mountskin_cinder"] = { atlas = "shop", s = 2, x = 512, y = 384, h = "446308182614" },
-	["kosmetyki/mountskin_dapple"] = { atlas = "shop", s = 2, x = 640, y = 384, h = "60ad6260d877" },
-	["kosmetyki/mountskin_dragonslayer"] = { atlas = "shop", s = 2, x = 768, y = 384, h = "075c641800d1" },
-	["kosmetyki/mountskin_gladiator"] = { atlas = "shop", s = 5, x = 768, y = 384, h = "0fe543d28c91" },
-	["kosmetyki/mountskin_herald"] = { atlas = "shop", s = 2, x = 896, y = 384, h = "be095ee61b37" },
-	["kosmetyki/mountskin_ivory"] = { atlas = "shop", s = 2, x = 0, y = 512, h = "33fedd46c758" },
-	["kosmetyki/mountskin_lantern"] = { atlas = "shop", s = 2, x = 128, y = 512, h = "d86b92842730" },
-	["kosmetyki/mountskin_meadow"] = { atlas = "shop", s = 2, x = 256, y = 512, h = "f2c905f9342a" },
-	["kosmetyki/mountskin_raven"] = { atlas = "shop", s = 2, x = 384, y = 512, h = "5a2c129345a7" },
-	["kosmetyki/mountskin_s1_frost"] = { atlas = "shop", s = 2, x = 512, y = 512, h = "b60d5a72ac20" },
-	["kosmetyki/mountskin_shade"] = { atlas = "shop", s = 2, x = 640, y = 512, h = "496b4778d665" },
-	["kosmetyki/mountskin_spring"] = { atlas = "shop", s = 2, x = 768, y = 512, h = "d71f3138c1a1" },
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["kosmetyki/outfit_cleric_ashen"] = { atlas = "shop", s = 2, x = 896, y = 512, h = "362fdbe4d01a" },
 	["kosmetyki/outfit_cleric_dawn"] = { atlas = "shop", s = 2, x = 0, y = 640, h = "2ce046d1d4c6" },
 	["kosmetyki/outfit_cleric_dawnguard"] = { atlas = "shop", s = 4, x = 896, y = 0, h = "438592e0cbc0" },
@@ -731,7 +681,6 @@ local SHEET_HASH: { [string]: string } = {
 	["ui_emblems_01.png"] = "76275a2f51de",
 	["ui_hud_01.png"] = "300bf67383f4",
 	["ui_map_01.png"] = "9d32f0d60761",
-<<<<<<< HEAD
 	["ui_shop_01.png"] = "2d39e68429d1",
 	["ui_shop_02.png"] = "02cc3ffd1b49",
 	["ui_shop_03.png"] = "72fb3aafbcf6",
@@ -741,17 +690,6 @@ local SHEET_HASH: { [string]: string } = {
 	["ui_skills_02.png"] = "52edeb2adf93",
 	["ui_skills_03.png"] = "1c173c1d3b63",
 	["ui_status_01.png"] = "7b087eb2c4a6",
-=======
-	["ui_shop_01.png"] = "29a59affc4d9",
-	["ui_shop_02.png"] = "719f5eeb669a",
-	["ui_shop_03.png"] = "72fb3aafbcf6",
-	["ui_shop_04.png"] = "797f2374062a",
-	["ui_shop_05.png"] = "977500756cec",
-	["ui_skills_01.png"] = "093ffdd90d5b",
-	["ui_skills_02.png"] = "52edeb2adf93",
-	["ui_skills_03.png"] = "1c173c1d3b63",
-	["ui_status_01.png"] = "38a0f2bc3efb",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }
 
 return table.freeze({

@@ -2017,14 +2017,10 @@ end
 -- Draws the look `spec` (Logic/CharacterLook.resolve) on `model`: body colours, the procedural garments (or the
 -- owner's models), the hairstyle and the face. Catalog pieces come from the description (server), so a preview shows
 -- the procedural garment for them and for the garments they cover (`hidden`).
-<<<<<<< HEAD
 -- `rigid` (owner 2026-12-13, "another outfit on the statues' chest", the same in the wardrobe): the layered looks'
 -- rigid stand-ins instead of the layers, for a figure no layered clothing fits on: a ViewportFrame never fits one
 -- (the raw layers stood off the body in their rest pose) and neither does a statue without its Humanoid.
 function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec, preview: boolean?, rigid: boolean?)
-=======
-function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec, preview: boolean?)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	AvatarBuild.clearProcedural(model)
 	local blocky = BodyLooks.current().blocky -- Studio test 2026-11-01: a block head keeps its decal face
 	if preview == true and spec.mode == "class" then
@@ -2089,14 +2085,9 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 		part = part,
 	}
 	-- owner 2026-12-07: the outfit's Blender kit replaces its garments and their catalog pieces
-<<<<<<< HEAD
 	-- owner 2026-12-11: a base kit's layered look (Data/LayeredLooks) covers its rigid cloth pieces (never in a preview
 	-- nor on a rigid figure)
 	local layered = LayeredLook.worn(spec.kit, preview == true or rigid == true, function(asset: string): boolean
-=======
-	-- owner 2026-12-11: a base kit's layered look (Data/LayeredLooks) covers its rigid cloth pieces (never in a preview)
-	local layered = LayeredLook.worn(spec.kit, preview == true, function(asset: string): boolean
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return layeredTemplate(asset) ~= nil
 	end)
 	local kitWorn = spec.kit ~= nil and spec.kitColors ~= nil and placeKit(ctx, spec.kit, spec.kitColors, layered)

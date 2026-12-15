@@ -104,11 +104,7 @@ local function goalCard(
 					if not d or not current then
 						return ""
 					end
-<<<<<<< HEAD
 					local mark = if current.done then "✓ " else ""
-=======
-					local mark = if current.done then "✔ " else ""
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 					return mark .. Text.get(use, d.nameKey)
 				end),
 				FontFace = Theme.Fonts.BodyBold,

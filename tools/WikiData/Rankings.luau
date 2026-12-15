@@ -22,19 +22,11 @@ S.file(
 		available = "bool", -- false = the exporter's placeholder (the page says "ranking in game")
 		updatedAt = "int", -- unix seconds of the fetch, 0 in the placeholder
 		boards = arr(rec("RankingBoard", {
-<<<<<<< HEAD
 			id = "string", -- level, level_<class>, exp_week, guild, hof_<class>
 			kind = "string", -- level | week | guild | hof (how the page shows `value`)
 			name = "name",
 			["class?"] = "string",
 			["bracket?"] = "string", -- unused since 2026-12-13 (the weekly brackets are gone)
-=======
-			id = "string", -- level, level_<class>, exp_week_<bracket>, guild, hof_<class>
-			kind = "string", -- level | week | guild | hof (how the page shows `value`)
-			name = "name",
-			["class?"] = "string",
-			["bracket?"] = "string", -- "1–19"
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			["week?"] = "int",
 			rows = arr(rec("RankingRow", {
 				rank = "int",
@@ -43,11 +35,7 @@ S.file(
 				["level?"] = "int",
 				["guild?"] = "string", -- tag
 				["members?"] = "int",
-<<<<<<< HEAD
 				value = "int", -- level / weekly levels gained x 10000 (Data/Leaderboards.WEEK_SCALE) / guild score (decoded) / the day a Hall of Fame entry was made
-=======
-				value = "int", -- level / weekly EXP / guild score (decoded) / the day a Hall of Fame entry was made
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			})),
 		})),
 	})
@@ -62,10 +50,6 @@ export type WikiBoard = {
 	instance: string, -- Data/Leaderboards instance id (the store name without the prefix)
 	limit: number,
 	class: string?,
-<<<<<<< HEAD
-=======
-	bracket: number?,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	week: number?,
 }
 
@@ -88,7 +72,6 @@ function Rankings.boards(week: number): { WikiBoard }
 	end
 	local weekDef = Leaderboards.get("exp_week")
 	if weekDef then
-<<<<<<< HEAD
 		-- owner 2026-12-13: one weekly board of levels gained (no brackets)
 		add({
 			id = "exp_week",
@@ -98,19 +81,6 @@ function Rankings.boards(week: number): { WikiBoard }
 			limit = Rankings.LIMITS.week,
 			week = week,
 		})
-=======
-		for bracket in Leaderboards.WEEK_BRACKETS do
-			add({
-				id = `exp_week_{bracket}`,
-				kind = "week",
-				def = weekDef,
-				instance = Leaderboard.weekMapName(week, bracket),
-				limit = Rankings.LIMITS.week,
-				bracket = bracket,
-				week = week,
-			})
-		end
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	local guild = Leaderboards.get("guild")
 	if guild then
@@ -133,10 +103,6 @@ function Rankings.header(board: WikiBoard): { [string]: any }
 		kind = board.kind,
 		name = Names.of(board.def.nameKey),
 		class = board.class,
-<<<<<<< HEAD
-=======
-		bracket = if board.bracket then Leaderboard.bracketLabel(board.bracket) else nil,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		week = board.week,
 		rows = {},
 	}

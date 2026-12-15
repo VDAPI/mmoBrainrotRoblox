@@ -531,11 +531,8 @@ local SCREEN_GUIS: { [string]: number } = {
 	["src/client/Controllers/WorldController.luau"] = 1,
 	["src/client/Controllers/FilmController.luau"] = 1, -- admin /film: the black screen between shots, not a message
 	["src/client/Vfx/Textures.luau"] = 1,
-<<<<<<< HEAD
 	-- 2026-12-13: the letterbox bars and the boss's title card at the boss gates and the arrival (a cinematic, not a message)
 	["src/client/Vfx/Cinematic.luau"] = 1,
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }
 
 -- The views of package B's messages (review 2026-11-10: their text sizes).

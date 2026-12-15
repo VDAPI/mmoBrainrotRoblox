@@ -5,10 +5,7 @@ local Config = require("../src/shared/Config")
 local FriendJoin = require("../src/shared/Logic/FriendJoin")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local Mail = require("../src/shared/Logic/Mail")
-<<<<<<< HEAD
 local Market = require("../src/shared/Data/Market")
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local Presence = require("../src/shared/Logic/Presence")
 local Rng = require("../src/shared/Logic/Rng")
 local Social = require("../src/shared/Logic/Social")
@@ -64,7 +61,6 @@ T.describe("Social.menuEntries", function()
 		T.expect(ids(full)).toEqual(Social.MENU_ORDER)
 		T.expect(ids(Social.menuEntries(ctx({ guildRank = "member" })))).toEqual(ids(Social.menuEntries(ctx())))
 		T.expect(table.find(ids(Social.menuEntries(ctx({ guildRank = "leader" }))), "guild") ~= nil).toBe(true)
-<<<<<<< HEAD
 		-- 2026-12-15: a Veteran with the invite right (rank defaults / leader's change) sees "Invite to guild"
 		T.expect(
 			table.find(ids(Social.menuEntries(ctx({ guildRank = "veteran", guildCanInvite = true }))), "guild") ~= nil
@@ -72,8 +68,6 @@ T.describe("Social.menuEntries", function()
 			.toBe(true)
 		T.expect(table.find(ids(Social.menuEntries(ctx({ guildRank = "officer", guildCanInvite = false }))), "guild"))
 			.toBe(nil)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end)
 
 	T.it("keeps unavailable actions greyed out with a reason", function()
@@ -436,7 +430,6 @@ T.describe("Social: letters", function()
 		anonymous.id, anonymous.fromId = "p5", nil
 		T.expect({ Mail.add(box, anonymous, 0) }).toEqual({ false, "error.badRequest" })
 	end)
-<<<<<<< HEAD
 
 	T.it("a full box stops letters from players but never the auction's gold (2026-12-15)", function()
 		local box = Mail.newBox()
@@ -459,6 +452,4 @@ T.describe("Social: letters", function()
 		T.expect({ Mail.add(box, letter, 0) }).toEqual({ false, "mail.error.full" })
 		T.expect({ Mail.add(box, parcel("a1", "auction"), 0) }).toEqual({ true })
 	end)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end)

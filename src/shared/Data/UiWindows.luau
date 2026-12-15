@@ -35,13 +35,10 @@ UiWindows.list = table.freeze({
 	-- S136
 	deposit = win("S136", "paper", { "UI/Screens/DepositWindow.luau" }),
 	blacksmith = win("S136", "paper", { "UI/Screens/BlacksmithWindow" }),
-<<<<<<< HEAD
 	-- owner 2026-12-15: the Great Forge's crafters (the same module, Mode = the crafter)
 	weaponsmith = win("S136", "paper", { "UI/Screens/BlacksmithWindow" }),
 	armorer = win("S136", "paper", { "UI/Screens/BlacksmithWindow" }),
 	jeweler = win("S136", "paper", { "UI/Screens/BlacksmithWindow" }),
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	alchemy = win("S136", "paper", { "UI/Screens/AlchemyWindow.luau" }),
 	backpacks = win("S136", "paper", { "UI/Screens/BackpackShop.luau" }),
 	unbind = win("S136", "paper", { "UI/Screens/UnbindPicker.luau" }),

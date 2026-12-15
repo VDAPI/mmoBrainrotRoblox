@@ -1,28 +1,15 @@
-<<<<<<< HEAD
 # Brakujące grafiki (jedna lista, stan 2026-12-14)
 
 Jedyna aktualna lista. Starsze (BRAKI-GRAFIK-3, -4, -5) są w `docs/archiwum/`.
 
 Sprawdzone w kodzie na `main` (039b6713, 2026-12-14: 0 brakujących obrazków, 0 przedmiotów bez ikony) skryptem w Lune: każdy obrazek, o który gra może poprosić
-=======
-# Brakujące grafiki (jedna lista, stan 2026-12-12)
-
-Jedyna aktualna lista. Starsze (BRAKI-GRAFIK-3, -4, -5) są w `docs/archiwum/`.
-
-Sprawdzone w kodzie na `main` (4881bd4b) skryptem w Lune: każdy obrazek, o który gra może poprosić
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 (`Logic/UiArtKeys` → `UiArt.cell`/`UiArt.single`), każdy przedmiot (`ItemIcons.candidates` → `ItemIconAtlas.PNG`),
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
-<<<<<<< HEAD
 **Dla Ciebie: 11 modeli Tripo (sekcja B) + wgrać 4 atlasy z nowymi ikonami emotek** (`ui_shop_01/02/04/05`, 14.12).
 **W trakcie: nic** (sekcja C). Id `ui_status_01` (wgrany 14.12) wpisuje wątek testów w Studio. `ui_shop_01/02/04/05` zmienione 14.12 (nowe ikony
 emotek): wcześniej wgrane wersje są nieaktualne, potrzebne nowe id.
-=======
-**Dla Ciebie: 1 obrazek AI (efekt Krwawienie, A2) + 11 modeli Tripo.** Reszta ikon zrobiona 12.12.
-**W trakcie: nic** (sekcja C: ikony strojów zrobione i wgrane 12.12).
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 Co się zmieniło od części 5 (2026-12-09):
 - Zrobione i usunięte z listy: 8 ikon unikatów Hrimvalda, fryzury `look_hair_mane` i `look_hair_warrior`.
@@ -42,29 +29,10 @@ Zasady:
 
 ---
 
-<<<<<<< HEAD
 ## A. Ikony AI — wszystkie zrobione
 ### A1. Umiejętności — ZROBIONE 2026-12-12 (atlas `ui_skills_03`, wgrany)
 
 ### A2. Efekt Krwawienie — ZROBIONE 2026-12-12 (atlas `ui_status_01`)
-=======
-## A. Ikony AI (ChatGPT) — 1 do zrobienia
-### A1. Umiejętności — ZROBIONE 2026-12-12 (atlas `ui_skills_03`, wgrany)
-
-### A2. Efekt (1)
-
-Folder `tylko_2d/efekty/`. Wklej najpierw Start, potem prompt. Efekt „Krwawienie” narysuj **bez krwi**: jako rozdarcie i pazury.
-
-**Start:**
-```
-We are painting status effect icons for a fantasy MMO on Roblox. Style: hand-painted, rich colours, World of Warcraft-like icon. Full square tile 1024x1024, dark background, one clear central symbol readable at 48 px, strong rim light. No text, no frame, no border. Never blood, wounds, gore, severed parts, raw meat or red splashes that could read as blood. Answer with one image.
-```
-
-- **Krwawienie (efekt)**
-```
-Icon `tylko_2d/efekty/effect_bleed.png`: "Bleeding" status effect, shown without any liquid: three deep glowing orange-white claw slashes torn across a dark leather patch, frayed cloth edges, small sparks. Dominant colour: dark leather and hot orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 ### A3. Tytuły znawcy regionu — ZROBIONE 2026-12-12 (atlas `ui_emblems_01`)
 
@@ -72,16 +40,12 @@ Icon `tylko_2d/efekty/effect_bleed.png`: "Bleeding" status effect, shown without
 
 ### A5. Kosmetyki — ZROBIONE 2026-12-12 (zarost, ozdoby, malunki, skóra, rząd gladiatora; atlasy `ui_shop_04/05`)
 
-<<<<<<< HEAD
 ### A6. Emotki — ZROBIONE 2026-12-14 (symboliczne, narysowane przez Claude)
 
 29 ikon narysowanych w kodzie (`tools/icons/emote_icons.py`: SVG → PNG, jeden symbol, gruby kontur, własny kolor
 każdej emotki), bez Gemini. Komórki zostały na swoich miejscach w atlasach `ui_shop_01/02/04/05`.
 Poprawka jednej ikony: zmień jej funkcję w skrypcie, `python tools/icons/emote_icons.py <folder> --only emote_x`,
 plik do `Graphics\tylko_2d\kosmetyki\`, potem `import_ui.py --only kosmetyki`.
-=======
-### A6. Emotki — ZROBIONE 2026-12-12 (atlasy `ui_shop_04/05`)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 ### A7. Przedmioty — ZROBIONE 2026-12-12 (atlas `items_19`)
 

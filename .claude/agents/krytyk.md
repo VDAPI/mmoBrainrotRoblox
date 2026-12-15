@@ -20,4 +20,6 @@ poprawki:
 2. …
 3. …
 ```
+Przy „miejsce” sprawdź też nadmiar funkcji: każda dodatkowa opcja, filtr czy przełącznik bez realnej potrzeby gracza albo z kosztem wydajności/ilości kodu obniża ocenę do ≤ 2 i trafia do poprawek jako „usuń”.
+
 Próg: średnia ≥ 4 i nic < 3 → NA STRONĘ. Nie chwal ogólnikami. Nie edytuj plików.

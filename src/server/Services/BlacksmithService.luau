@@ -7,11 +7,8 @@
 -- Transmutation together (Reroll.payment); "Change effect" (Logic/EffectReroll) replaces one skill effect of a
 -- Legendary / Mythic item for gold, essence and a Stone of Effect Transmutation. S154: item looks (Logic/Transmog,
 -- §6b): a look from the account's collection on a weapon or an off-hand for gold and essence.
-<<<<<<< HEAD
 -- Owner 2026-12-15: the forge is four NPCs: Dorgan (service blacksmith) upgrades, transmutes, changes effects and looks;
 -- the weaponsmith, armorer and jeweler craft their slots (Data/Crafting.CRAFTERS); all four dismantle.
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -70,7 +67,6 @@ local function nearSmith(player: Player): boolean
 	return NpcService.NearService(player, "blacksmith") ~= nil
 end
 
-<<<<<<< HEAD
 -- Owner 2026-12-15: a recipe is forged only near the crafter of its slot (Data/Crafting.CRAFTERS: weaponsmith, armorer,
 -- jeweler); Dorgan (blacksmith) no longer crafts.
 local function nearCrafter(player: Player, slot: string): boolean
@@ -91,8 +87,6 @@ local function nearForge(player: Player): boolean
 	return false
 end
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local function hasMaterials(player: Player, materials: { { id: string, n: number } }): boolean
 	for _, material in materials do
 		if InventoryService.Count(player, material.id) < material.n then
@@ -123,11 +117,7 @@ local function craft(player: Player, recipeId: string): (boolean, string?)
 	if not char or not recipe then
 		return false, "error.badRequest"
 	end
-<<<<<<< HEAD
 	if not nearCrafter(player, recipe.slot) then
-=======
-	if not nearSmith(player) then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return false, "npc.error.tooFar"
 	end
 	if char.gold < recipe.gold then
@@ -578,11 +568,7 @@ local function dismantle(player: Player, raw: { any }): (boolean, string?, any)
 	if not character(player) then
 		return false, "error.wrongPhase"
 	end
-<<<<<<< HEAD
 	if not nearForge(player) then
-=======
-	if not nearSmith(player) then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return false, "npc.error.tooFar"
 	end
 	local indices = {}
@@ -608,11 +594,7 @@ local function dismantleAll(player: Player, maxRarity: number): (boolean, string
 	if not char then
 		return false, "error.wrongPhase"
 	end
-<<<<<<< HEAD
 	if not nearForge(player) then
-=======
-	if not nearSmith(player) then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return false, "npc.error.tooFar"
 	end
 	-- "Dismantle all": Common, or Common and Unique (never valuable rarities).

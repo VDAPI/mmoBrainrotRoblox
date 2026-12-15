@@ -295,11 +295,7 @@ function TutorialService.TryGifts(player: Player): boolean
 					player,
 					"Toast",
 					"tutorial.gift",
-<<<<<<< HEAD
 					{ level = line.level, n = line.n, item = `#item:{line.id}:0` },
-=======
-					{ level = line.level, n = line.n, item = `@item.{line.id}.name` },
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 					"success"
 				)
 			end

@@ -224,7 +224,6 @@ local function applyTerrainColors(mapId: string)
 	end
 end
 
-<<<<<<< HEAD
 local eventTint: EventTint? = nil
 local eventTarget = 0
 local eventMix = 0
@@ -236,8 +235,6 @@ local function cloudColor(color: string): Color3
 	return if e and eventMix > 0 then base:Lerp(e.clouds, e.cloudsMix * eventMix) else base
 end
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- W01: bloom, sun rays, far blur and clouds of a map at the current graphics level, tweened over `seconds`.
 local function applyPost(map: Maps.MapDef, seconds: number, clock: number?)
 	local look = MapLooks.of(map.id)
@@ -267,11 +264,7 @@ local function applyPost(map: Maps.MapDef, seconds: number, clock: number?)
 		end
 		local c = clouds :: Clouds
 		c.Enabled = true
-<<<<<<< HEAD
 		TweenService:Create(c, info, { Cover = want.cover, Density = want.density, Color = cloudColor(want.color) })
-=======
-		TweenService:Create(c, info, { Cover = want.cover, Density = want.density, Color = Color3.fromHex(want.color) })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			:Play()
 	elseif clouds then
 		clouds.Enabled = false
@@ -316,18 +309,10 @@ export type EventTint = {
 	brightness: number, -- multiplier
 	saturation: number, -- added
 	haze: number, -- added
-<<<<<<< HEAD
 	clouds: Color3,
 	cloudsMix: number,
 	fade: number, -- seconds
 }
-=======
-	fade: number, -- seconds
-}
-local eventTint: EventTint? = nil
-local eventTarget = 0
-local eventMix = 0
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 function WorldController.SetEventTint(tint: EventTint?)
 	if tint then
@@ -1014,10 +999,7 @@ function WorldController.Start()
 	-- changes.
 	local accumulator = 0
 	local sinceMod = 0
-<<<<<<< HEAD
 	local cloudsDirty = false
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	RunService.Heartbeat:Connect(function(dt: number)
 		accumulator += dt
 		sinceMod += dt
@@ -1028,10 +1010,7 @@ function WorldController.Start()
 				then math.min(eventTarget, eventMix + dt / fade)
 				else math.max(eventTarget, eventMix - dt / fade)
 			modulationDirty = true
-<<<<<<< HEAD
 			cloudsDirty = true
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end
 		local cycle = accumulator >= 1
 		local mood = modulationDirty and sinceMod >= 0.1
@@ -1058,7 +1037,6 @@ function WorldController.Start()
 			-- the painted night sky swaps in by the hour (no-op while the key stays)
 			applySky(MapLooks.of(map.id), lightingProps.ClockTime)
 		end
-<<<<<<< HEAD
 		if cloudsDirty then
 			cloudsDirty = false
 			local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
@@ -1067,8 +1045,6 @@ function WorldController.Start()
 				clouds.Color = cloudColor(look.color)
 			end
 		end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		for key, value in lightingProps do
 			(Lighting :: any)[key] = value
 		end

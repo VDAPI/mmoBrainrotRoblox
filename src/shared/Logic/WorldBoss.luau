@@ -94,29 +94,9 @@ local function occurrenceOf(startsAt: number): Occurrence
 	}
 end
 
-<<<<<<< HEAD
 -- S149c: the hours the schedule's zone is ahead of UTC at `t` (EU rule, Logic/Schedule.utcOffset).
 function WorldBoss.utcOffset(t: number): number
 	return Schedule.utcOffset(t, Data.schedule.tz)
-=======
--- S149c: the last Sunday of `month` of `year` as a UTC day number (Logic/Time.fromCivil; ISO weekday 7 = Sunday).
-local function lastSunday(year: number, month: number): number
-	local day = Time.fromCivil(year, month, 31)
-	while Schedule.weekday(day * DAY) ~= 7 do
-		day -= 1
-	end
-	return day
-end
-
--- S149c: the hours the schedule's zone is ahead of UTC at `t` (EU rule: summer time from the last Sunday of March
--- 01:00 UTC to the last Sunday of October 01:00 UTC).
-function WorldBoss.utcOffset(t: number): number
-	local tz = Data.schedule.tz
-	local year = Time.civil(t)
-	local from = lastSunday(year, 3) * DAY + 3600
-	local to = lastSunday(year, 10) * DAY + 3600
-	return if t >= from and t < to then tz.dst else tz.std
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end
 
 -- Every start on local day `day` (the zone's calendar day with the UTC day number `day`), ascending, in UTC seconds.

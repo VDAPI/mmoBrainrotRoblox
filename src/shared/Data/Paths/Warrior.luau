@@ -81,11 +81,7 @@ local guardian: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S143: Fortitude is the one-handed P1; Stalwart takes its one rank
-<<<<<<< HEAD
 			node(G, "stalwart", "passive", 1, "🛡", {
-=======
-			node(G, "stalwart", "passive", 1, "✚", {
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				values = { stalwart = 1 },
 				passive = { pct = { maxHp = "stalwart" } },
 			}),
@@ -495,11 +491,7 @@ local standard: Types.PathDef = {
 					},
 				},
 			}),
-<<<<<<< HEAD
 			node(S, "rally", "modify", 3, "❖", {
-=======
-			node(S, "rally", "modify", 3, "✚", {
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				values = { rally = { 3, 9 } },
 				modify = {
 					skill = "battleCry",

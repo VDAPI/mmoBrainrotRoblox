@@ -364,7 +364,6 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		local c = Fusion.peek(classId)
 		return if type(c) == "string" then c else nil
 	end
-<<<<<<< HEAD
 	-- owner 2026-12-13: the mount whose looks the mount tab shows (picked with ‹ ›, else the active one, else the horse)
 	local function mountShown(use: any?): string
 		local picked = if use then use(shownMount) else Fusion.peek(shownMount)
@@ -372,23 +371,17 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		return picked or Mounts.activeOf(state) or "mount_horse"
 	end
 	local function equippedOf(acc: any, k: string, use: any?): string?
-=======
-	local function equippedOf(acc: any, k: string): string?
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		if type(acc) ~= "table" then
 			return nil
 		end
 		if k == "outfit" then
 			return CharacterLook.outfitOf(acc, myClass()) -- S132: the outfit of the active class
 		end
-<<<<<<< HEAD
 		if k == "mountskin" then
 			-- owner 2026-12-13: one look per mount
 			local worn = acc.cosmetics.mountSkins
 			return if type(worn) == "table" then worn[mountShown(use)] else nil
 		end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return if k == "pet" then acc.pets.equipped else acc.cosmetics.equipped[k]
 	end
 	-- S132: the class the filter shows (nil = "My class" / "Shared": the active class)
@@ -478,18 +471,10 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		if Fusion.peek(kind) == "mountskin" or (triedDef and triedDef.kind == "mountskin") then
 			orbit = MOUNT_ORBIT
 			shownOn(true)
-<<<<<<< HEAD
 			-- owner 2026-12-13: a tried look shows on the mount it fits, otherwise the shown mount wears its own look
 			local tryingSkin = triedDef ~= nil and triedDef.kind == "mountskin"
 			local mountId = if tryingSkin and triedDef and triedDef.mount then triedDef.mount else mountShown()
 			local skinId = if tryingSkin and triedDef then triedDef.id else equippedOf(acc, "mountskin")
-=======
-			local mountId = Fusion.peek(shownMount) or Mounts.activeOf(Fusion.peek(mountState)) or "mount_horse"
-			local skinId = if triedDef and triedDef.kind == "mountskin"
-				then triedDef.id
-				elseif type(acc) == "table" then acc.cosmetics.equipped.mountskin
-				else nil
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			local mount = MountLook.preview(mountId, skinId)
 			if mount then
 				mount:PivotTo(mount:GetPivot() * CFrame.new(0, -3, 0))
@@ -606,13 +591,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					model = figure
 					AvatarBuild.applyProcedural(figure, spec, true)
 				else
-<<<<<<< HEAD
 					-- owner 2026-12-13: a viewport fits no layered clothing (its raw layers stood off the body): the
 					-- layered looks' rigid stand-ins, as on the mannequin
 					AvatarBuild.applyProcedural(clone, spec, not same, true)
-=======
-					AvatarBuild.applyProcedural(clone, spec, not same)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				end
 			end
 		end
@@ -662,14 +643,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		end
 	end)
 	scope:Observer(shownMount):onChange(function()
-<<<<<<< HEAD
 		-- owner 2026-12-13: a look tried on another mount comes off when the shown mount changes
 		local triedDef = Cosmetics.get(Fusion.peek(tried) or "")
 		if triedDef and triedDef.kind == "mountskin" and triedDef.mount ~= Fusion.peek(shownMount) then
 			tried:set(nil)
 		end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		if Fusion.peek(kind) == "mountskin" then
 			rebuild()
 		end
@@ -733,14 +711,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		local k = use(kind)
 		local now = use(WeeklyClock.WeekStart)
 		local offer = WeeklyOffer.at(now)
-<<<<<<< HEAD
 		local equipped = if k == "title" then nil else equippedOf(acc, k, use)
 		local wornTitle = use(titleState)
 		local shownMountId = if k == "mountskin" then mountShown(use) else nil
-=======
-		local equipped = if k == "title" then nil else equippedOf(acc, k)
-		local wornTitle = use(titleState)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local balance = use(shards) or 0
 		use(Text.Lang)
 		-- S132: the class filter of the outfits and the class's default outfit first
@@ -761,11 +734,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			table.insert(list, {
 				Key = CLASS_DEFAULT,
 				Group = "owned",
-<<<<<<< HEAD
 				Name = if isOn then `✓ {name}` else name,
-=======
-				Name = if isOn then `✔ {name}` else name,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				Icon = swatch(
 					if classLook then classLook.outfit.colors.main else UiPalette.neutral.swatch,
 					if class then class.icon else "",
@@ -773,11 +742,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				),
 				Tip = name,
 				Caption = name,
-<<<<<<< HEAD
 				Badge = if isOn then "✓" else nil,
-=======
-				Badge = if isOn then "✔" else nil,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				Dim = not isMine,
 				Note = note,
 				Actions = if isOn
@@ -798,12 +763,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			if def.kind ~= k then
 				continue
 			end
-<<<<<<< HEAD
 			if k == "mountskin" and def.mount ~= shownMountId then
 				continue -- owner 2026-12-13: only the looks of the shown mount
 			end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			if k == "outfit" then
 				if f == "mine" and def.class ~= nil and def.class ~= mine then
 					continue
@@ -871,11 +833,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 						if k == "title" then
 							invoke("SetTitle", nil) -- hides the title (Titles.NONE)
 						else
-<<<<<<< HEAD
 							invoke("CosmeticEquip", def.kind, nil, def.mount)
-=======
-							invoke("CosmeticEquip", def.kind, nil)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 						end
 					end,
 				})
@@ -923,21 +881,13 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			table.insert(list, {
 				Key = def.id,
 				Group = group,
-<<<<<<< HEAD
 				Name = if isOn then `✓ {name}` else name,
-=======
-				Name = if isOn then `✔ {name}` else name,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				Price = if isOwned or earned then nil else { currency = "dragon", amount = price },
 				Icon = swatch(def.color, def.icon, UiArt.cosmetic(def.id)),
 				Tip = name,
 				TipDetails = if bonus ~= "" then bonus else nil,
 				Caption = if isOwned or earned then name else nil,
-<<<<<<< HEAD
 				Badge = if isOn then "✓" elseif price < def.price and not isOwned then "%" else nil,
-=======
-				Badge = if isOn then "✔" elseif price < def.price and not isOwned then "%" else nil,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				Dim = earned or (otherClass and isOwned),
 				Note = table.concat(notes, " · "),
 				Actions = actions,
@@ -1031,14 +981,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					return
 				end
 				selectedOutfit:set(i)
-<<<<<<< HEAD
 				-- owner 2026-12-13: a saved look goes on with the click on its tile (the Wear button under the tiles is
 				-- gone); an empty tile is only picked for "Save current"
 				if outfitAt(Fusion.peek(outfits), i) ~= nil then
 					invoke("OutfitWear", i)
 				end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			end,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -1083,7 +1030,6 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				if outfit == nil then
 					return Text.get(use, "wardrobe.outfit.empty")
 				end
-<<<<<<< HEAD
 				-- S132: the class the look was saved on; owner 2026-12-13: a click puts it on
 				local wearHint = Text.get(use, "wardrobe.outfit.clickToWear")
 				local class = if type(outfit.class) == "string" then Classes.get(outfit.class) else nil
@@ -1092,15 +1038,6 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					return `{outfitNames(use, outfit)} · {saved} · {wearHint}`
 				end
 				return `{outfitNames(use, outfit)} · {wearHint}`
-=======
-				-- S132: the class the look was saved on
-				local class = if type(outfit.class) == "string" then Classes.get(outfit.class) else nil
-				if class then
-					local saved = Text.get(use, "wardrobe.set.class", { class = Text.get(use, class.nameKey) })
-					return `{outfitNames(use, outfit)} · {saved}`
-				end
-				return outfitNames(use, outfit)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			end)
 		)
 		table.insert(tiles, tile)
@@ -1149,32 +1086,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				BackgroundTransparency = 1,
 				[Children] = tiles :: any,
 			}),
-<<<<<<< HEAD
 			-- owner 2026-12-13 ("two Wear buttons, the one under the looks does nothing"): no Wear button here any
 			-- more, a click on a saved look's tile puts it on (above); the one Wear is the picked card's
 			Button(scope, {
 				Position = UDim2.fromOffset(0, 22 + OUTFIT_TILE + 6),
 				Size = UDim2.new(1, 0, 0, 44),
-=======
-			Button(scope, {
-				Position = UDim2.fromOffset(0, 22 + OUTFIT_TILE + 6),
-				Size = UDim2.new(0.5, -4, 0, 44),
-				Variant = "secondary",
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(scope, "wardrobe.outfit.wear"),
-				Disabled = scope:Computed(function(use): boolean
-					local i = use(selectedOutfit)
-					return outfitAt(use(outfits), i) == nil or i > use(slots)
-				end),
-				OnClick = function()
-					invoke("OutfitWear", Fusion.peek(selectedOutfit))
-				end,
-			}),
-			Button(scope, {
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 0, 0, 22 + OUTFIT_TILE + 6),
-				Size = UDim2.new(0.5, -4, 0, 44),
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				Variant = "primary",
 				TextSize = Theme.TextSize.Small,
 				Text = Text.T(scope, "wardrobe.outfit.save"),
@@ -1264,11 +1180,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			end
 			return nil
 		end
-<<<<<<< HEAD
 		local id = equippedOf(acc, k, use)
-=======
-		local id = equippedOf(acc, k)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return if type(id) == "string" then Cosmetics.get(id) else nil
 	end
 	-- owner 2026-12-11: one side of the game outfit / Roblox avatar switch (lit while it is the worn one)
@@ -1496,15 +1408,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			-- S132: "Change appearance" (the look window) and the mode line over the preview of the look group
 			Button(scope, {
 				Name = "ChangeLook",
-<<<<<<< HEAD
 				-- under the try-on line of the outfit and dye tabs (Studio test 2026-12-14: the line covered it)
 				Position = scope:Computed(function(use): UDim2
 					local k = use(kind)
 					return UDim2.fromOffset(10, if k == "outfit" or k == "dye" then 44 else 10)
 				end),
-=======
-				Position = UDim2.fromOffset(10, 10),
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				Size = UDim2.fromOffset(190, 44),
 				Variant = "secondary",
 				TextSize = Theme.TextSize.Small,

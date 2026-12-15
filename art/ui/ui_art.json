@@ -18,15 +18,12 @@
    "i": 34,
    "src": "tylko_2d/efekty/effect_attackSlow.png"
   },
-<<<<<<< HEAD
   "efekty/effect_bleed": {
    "atlas": "status",
    "h": "3146e89f8d2b",
    "i": 53,
    "src": "tylko_2d/efekty/effect_bleed.png"
   },
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "efekty/effect_burn": {
    "atlas": "status",
    "h": "93dbfb4f8feb",
@@ -731,291 +728,175 @@
   },
   "kosmetyki/emote_beckon": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "6a513a797598",
-=======
-   "h": "9d88a6451562",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 249,
    "src": "tylko_2d/kosmetyki/emote_beckon.png"
   },
   "kosmetyki/emote_bow": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "4689a4b6f09a",
-=======
-   "h": "b8009aa12a34",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 62,
    "src": "tylko_2d/kosmetyki/emote_bow.png"
   },
   "kosmetyki/emote_cheer": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "4013008711f7",
-=======
-   "h": "d1231c5c8cae",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 63,
    "src": "tylko_2d/kosmetyki/emote_cheer.png"
   },
   "kosmetyki/emote_clap": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "5f76068ee71a",
-=======
-   "h": "fa6a23080e55",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 250,
    "src": "tylko_2d/kosmetyki/emote_clap.png"
   },
   "kosmetyki/emote_dance": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "0bc9d85bc6a4",
-=======
-   "h": "8f493bfb5e68",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 251,
    "src": "tylko_2d/kosmetyki/emote_dance.png"
   },
   "kosmetyki/emote_dance2": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "ef5efde05a43",
-=======
-   "h": "f2b1edc8e8d8",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 252,
    "src": "tylko_2d/kosmetyki/emote_dance2.png"
   },
   "kosmetyki/emote_dance3": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "594dce4d389a",
-=======
-   "h": "79c798d7cddd",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 253,
    "src": "tylko_2d/kosmetyki/emote_dance3.png"
   },
   "kosmetyki/emote_facepalm": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "3f878cd56fa0",
-=======
-   "h": "d293e6c9167d",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 254,
    "src": "tylko_2d/kosmetyki/emote_facepalm.png"
   },
   "kosmetyki/emote_flex": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "d7d0ecbc2cd0",
-=======
-   "h": "4fd88f708739",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 255,
    "src": "tylko_2d/kosmetyki/emote_flex.png"
   },
   "kosmetyki/emote_headshake": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "bf07a19b3b8c",
-=======
-   "h": "b9cf183bd07e",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 256,
    "src": "tylko_2d/kosmetyki/emote_headshake.png"
   },
   "kosmetyki/emote_heart": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "fda9d3630611",
-=======
-   "h": "39a8cbb7ebee",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 257,
    "src": "tylko_2d/kosmetyki/emote_heart.png"
   },
   "kosmetyki/emote_jig": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "e7170060ccf7",
-=======
-   "h": "3057e75d73f6",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 258,
    "src": "tylko_2d/kosmetyki/emote_jig.png"
   },
   "kosmetyki/emote_joy": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "885af34a0d2f",
-=======
-   "h": "2e1ca1d11435",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 259,
    "src": "tylko_2d/kosmetyki/emote_joy.png"
   },
   "kosmetyki/emote_kneel": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "d4d19bff58f0",
-=======
-   "h": "170d7cff19bf",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 64,
    "src": "tylko_2d/kosmetyki/emote_kneel.png"
   },
   "kosmetyki/emote_laugh": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "2a5be7ddbdd0",
-=======
-   "h": "8dc1a127ca86",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 260,
    "src": "tylko_2d/kosmetyki/emote_laugh.png"
   },
   "kosmetyki/emote_lookout": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "9b75764ca1ba",
-=======
-   "h": "b9cdedd75721",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 261,
    "src": "tylko_2d/kosmetyki/emote_lookout.png"
   },
   "kosmetyki/emote_meditate": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "431e8c6503d8",
-=======
-   "h": "963ce5a47518",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 262,
    "src": "tylko_2d/kosmetyki/emote_meditate.png"
   },
   "kosmetyki/emote_nap": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "ff41042535f1",
-=======
-   "h": "5e9e60917d1d",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 263,
    "src": "tylko_2d/kosmetyki/emote_nap.png"
   },
   "kosmetyki/emote_nod": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "f8f3bc376102",
-=======
-   "h": "13f45451cfc2",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 264,
    "src": "tylko_2d/kosmetyki/emote_nod.png"
   },
   "kosmetyki/emote_point": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "59c13d8cce5c",
-=======
-   "h": "6790d420acc6",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 65,
    "src": "tylko_2d/kosmetyki/emote_point.png"
   },
   "kosmetyki/emote_ponder": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "7e588a3086f1",
-=======
-   "h": "bd714a3e9398",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 66,
    "src": "tylko_2d/kosmetyki/emote_ponder.png"
   },
   "kosmetyki/emote_s1_breath": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "214d00f67364",
-=======
-   "h": "157469137119",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 67,
    "src": "tylko_2d/kosmetyki/emote_s1_breath.png"
   },
   "kosmetyki/emote_s1_brushfrost": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "e9c615ccf3b9",
-=======
-   "h": "25548b29f829",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 68,
    "src": "tylko_2d/kosmetyki/emote_s1_brushfrost.png"
   },
   "kosmetyki/emote_sad": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "adb4072ee045",
-=======
-   "h": "e7cca0224215",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 265,
    "src": "tylko_2d/kosmetyki/emote_sad.png"
   },
   "kosmetyki/emote_salute": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "14d4476a293c",
-=======
-   "h": "65c80624e9a6",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 69,
    "src": "tylko_2d/kosmetyki/emote_salute.png"
   },
   "kosmetyki/emote_shrug": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "b13a10fa73ea",
-=======
-   "h": "3acaed78b3c7",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 266,
    "src": "tylko_2d/kosmetyki/emote_shrug.png"
   },
   "kosmetyki/emote_sit": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "210b33923613",
-=======
-   "h": "3c17ca8223c1",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 70,
    "src": "tylko_2d/kosmetyki/emote_sit.png"
   },
   "kosmetyki/emote_stretch": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "54f3aa8f35f1",
-=======
-   "h": "82fc755da37b",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 267,
    "src": "tylko_2d/kosmetyki/emote_stretch.png"
   },
   "kosmetyki/emote_wave": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "0b721f0e733b",
-=======
-   "h": "51a2c19d273e",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 71,
    "src": "tylko_2d/kosmetyki/emote_wave.png"
   },
@@ -1249,27 +1130,18 @@
   },
   "kosmetyki/mountskin_cinder": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "046eb0dc6a4b",
-=======
-   "h": "446308182614",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 92,
    "src": "tylko_2d/kosmetyki/mountskin_cinder.png"
   },
   "kosmetyki/mountskin_dapple": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "38b217369083",
-=======
-   "h": "60ad6260d877",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 93,
    "src": "tylko_2d/kosmetyki/mountskin_dapple.png"
   },
   "kosmetyki/mountskin_dragonslayer": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "9cc9c1c1a1cd",
    "i": 94,
    "src": "tylko_2d/kosmetyki/mountskin_dragonslayer.png"
@@ -1319,37 +1191,17 @@
   "kosmetyki/mountskin_herald": {
    "atlas": "shop",
    "h": "3a542065e6cc",
-=======
-   "h": "075c641800d1",
-   "i": 94,
-   "src": "tylko_2d/kosmetyki/mountskin_dragonslayer.png"
-  },
-  "kosmetyki/mountskin_gladiator": {
-   "atlas": "shop",
-   "h": "0fe543d28c91",
-   "i": 286,
-   "src": "tylko_2d/kosmetyki/mountskin_gladiator.png"
-  },
-  "kosmetyki/mountskin_herald": {
-   "atlas": "shop",
-   "h": "be095ee61b37",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 95,
    "src": "tylko_2d/kosmetyki/mountskin_herald.png"
   },
   "kosmetyki/mountskin_ivory": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "06fd06f9140e",
-=======
-   "h": "33fedd46c758",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 96,
    "src": "tylko_2d/kosmetyki/mountskin_ivory.png"
   },
   "kosmetyki/mountskin_lantern": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "7847bdb732c0",
    "i": 97,
    "src": "tylko_2d/kosmetyki/mountskin_lantern.png"
@@ -1375,51 +1227,29 @@
   "kosmetyki/mountskin_meadow": {
    "atlas": "shop",
    "h": "923f28613243",
-=======
-   "h": "d86b92842730",
-   "i": 97,
-   "src": "tylko_2d/kosmetyki/mountskin_lantern.png"
-  },
-  "kosmetyki/mountskin_meadow": {
-   "atlas": "shop",
-   "h": "f2c905f9342a",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 98,
    "src": "tylko_2d/kosmetyki/mountskin_meadow.png"
   },
   "kosmetyki/mountskin_raven": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "c7906cc8dd2c",
-=======
-   "h": "5a2c129345a7",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 99,
    "src": "tylko_2d/kosmetyki/mountskin_raven.png"
   },
   "kosmetyki/mountskin_s1_frost": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "b32fba8a99f2",
-=======
-   "h": "b60d5a72ac20",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 100,
    "src": "tylko_2d/kosmetyki/mountskin_s1_frost.png"
   },
   "kosmetyki/mountskin_shade": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "c161f445d543",
-=======
-   "h": "496b4778d665",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
    "i": 101,
    "src": "tylko_2d/kosmetyki/mountskin_shade.png"
   },
   "kosmetyki/mountskin_spring": {
    "atlas": "shop",
-<<<<<<< HEAD
    "h": "5b22a81b64b3",
    "i": 102,
    "src": "tylko_2d/kosmetyki/mountskin_spring.png"
@@ -1454,12 +1284,6 @@
    "i": 300,
    "src": "tylko_2d/kosmetyki/mountskin_warg_shadow.png"
   },
-=======
-   "h": "d71f3138c1a1",
-   "i": 102,
-   "src": "tylko_2d/kosmetyki/mountskin_spring.png"
-  },
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "kosmetyki/outfit_cleric_ashen": {
    "atlas": "shop",
    "h": "362fdbe4d01a",
@@ -3802,15 +3626,9 @@
    "z0": -140
   },
   "ashen": {
-<<<<<<< HEAD
    "size": 1600,
    "x0": -800,
    "z0": -800
-=======
-   "size": 1952,
-   "x0": -976,
-   "z0": -976
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   },
   "ashen_cave": {
    "size": 864,
@@ -3853,15 +3671,9 @@
    "z0": -150
   },
   "duskwood": {
-<<<<<<< HEAD
    "size": 1600,
    "x0": -800,
    "z0": -800
-=======
-   "size": 1952,
-   "x0": -976,
-   "z0": -976
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   },
   "duskwood_barrow": {
    "size": 648,
@@ -3879,15 +3691,9 @@
    "z0": -324
   },
   "frostpeak": {
-<<<<<<< HEAD
    "size": 1600,
    "x0": -800,
    "z0": -800
-=======
-   "size": 1984,
-   "x0": -992,
-   "z0": -992
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   },
   "frostpeak_cave": {
    "size": 864,
@@ -3905,15 +3711,9 @@
    "z0": -324
   },
   "meadows": {
-<<<<<<< HEAD
    "size": 1600,
    "x0": -800,
    "z0": -800
-=======
-   "size": 2016,
-   "x0": -1008,
-   "z0": -1008
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   },
   "meadows_burrow": {
    "size": 648,
@@ -3935,7 +3735,6 @@
   "ui_emblems_01.png": "76275a2f51de",
   "ui_hud_01.png": "300bf67383f4",
   "ui_map_01.png": "9d32f0d60761",
-<<<<<<< HEAD
   "ui_shop_01.png": "2d39e68429d1",
   "ui_shop_02.png": "02cc3ffd1b49",
   "ui_shop_03.png": "72fb3aafbcf6",
@@ -3945,17 +3744,6 @@
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "1c173c1d3b63",
   "ui_status_01.png": "7b087eb2c4a6"
-=======
-  "ui_shop_01.png": "29a59affc4d9",
-  "ui_shop_02.png": "719f5eeb669a",
-  "ui_shop_03.png": "72fb3aafbcf6",
-  "ui_shop_04.png": "797f2374062a",
-  "ui_shop_05.png": "977500756cec",
-  "ui_skills_01.png": "093ffdd90d5b",
-  "ui_skills_02.png": "52edeb2adf93",
-  "ui_skills_03.png": "1c173c1d3b63",
-  "ui_status_01.png": "38a0f2bc3efb"
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
  },
  "singles": {
   "bossowie/boss_azgor": {

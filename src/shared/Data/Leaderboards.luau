@@ -10,13 +10,8 @@ local Classes = require("./Classes")
 local Config = require("../Config")
 
 export type Kind = "ordered" | "sorted" | "list"
-<<<<<<< HEAD
 export type Filter = "class" | "region" | "arenaBracket" -- S126: the arena brackets (Data/Arena.BRACKETS)
 export type Format = "level" | "int" | "date" | "guild" | "rating" | "time" | "levels" -- S125: "guild" = Logic/Leaderboard.decodeGuild; S126 arena rating; S156 minutes played; "levels" = weekly levels gained x WEEK_SCALE
-=======
-export type Filter = "class" | "bracket" | "region" | "arenaBracket" -- S126: the arena brackets (Data/Arena.BRACKETS)
-export type Format = "level" | "int" | "date" | "guild" | "rating" | "time" -- S125: "guild" = Logic/Leaderboard.decodeGuild; S126 arena rating; S156 minutes played
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 export type ListMode = "first" | "latest"
 
 export type BoardDef = {
@@ -26,11 +21,7 @@ export type BoardDef = {
 	scope: "character" | "guild", -- what an entry key names: "<userId>_<slot>" or "g_<guildId>" (S125)
 	score: string?, -- snapshot scorer in Logic/Leaderboard.SCORERS ("level"); nil = fed by a service (Submit / Add)
 	class: string?, -- Data/Classes id: only characters of this class
-<<<<<<< HEAD
 	parts: { string }?, -- instance parts resolved by Logic/Leaderboard.PARTS ("week", "season"; S126 "arenaBracket")
-=======
-	parts: { string }?, -- instance parts resolved by Logic/Leaderboard.PARTS ("week", "season"; S125 "bracket", S126 "arenaBracket")
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	ttl: number?, -- sorted: seconds an entry lives
 	max: number?, -- list: entries kept
 	mode: ListMode?, -- list: keep the first `max` forever / keep the latest `max`
@@ -45,7 +36,6 @@ export type Town = { panels: { PanelDef }, plinths: { PlinthDef } }
 
 local HOF_SIZE = 10 -- the first ten characters of each class at the top level (DESIGN-17 §5)
 
-<<<<<<< HEAD
 -- S125 (DESIGN-17 §5), owner 2026-12-13: ONE weekly ranking for every level, no brackets (a character crossed a
 -- bracket within a day). The score is the levels gained: every EXP portion / Exp.expToNext of the level the character
 -- was on at that moment, summed as a fraction (3.42 levels), so level 20 and level 90 have equal chances. Stored as a
@@ -59,17 +49,6 @@ local WEEK_SCALE = 10000
 -- (the old 4 x 100/50/25 = 700 shards a week -> 300/200/100 = 600).
 local WEEK_REWARDS = {
 	shards = { 300, 200, 100 },
-=======
--- S125 (DESIGN-17 §5): weekly EXP. One MemoryStore SortedMap per (week, bracket), TTL Config.Leaderboard.weekTtl.
--- The bracket is the character's level at its last write. Top 3 of every bracket get WEEK_REWARDS by mail after the
--- week ends (one server pays, guarded by the "paid_<week>" lock). Week = Logic/Time.weekNumber (Monday 00:00 UTC, S98).
-local WEEK_BRACKETS: { { number } } = { { 1, 19 }, { 20, 44 }, { 45, 69 }, { 70, 100 } }
-
--- Rewards per place (index 1..3): Dragon Shards and the timed title (Data/Titles, req.kind "timed"). Gameplay rewards,
--- never sold (tests/paywall.spec).
-local WEEK_REWARDS = {
-	shards = { 100, 50, 25 },
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	title = "weekly_diligent",
 	titleDays = 7, -- counted from the start of the next week (Logic/Leaderboard.payoutPlan)
 }
@@ -84,19 +63,6 @@ local WEEK_SOURCES: { [string]: boolean } = {
 	worldEvent = true,
 }
 
-<<<<<<< HEAD
-=======
-do
-	-- the brackets cover 1..Config.MaxLevel without gaps or overlaps
-	local nextLevel = 1
-	for i, b in WEEK_BRACKETS do
-		assert(b[1] == nextLevel and b[2] >= b[1], `Data/Leaderboards: WEEK_BRACKETS[{i}] must start at {nextLevel}`)
-		nextLevel = b[2] + 1
-	end
-	assert(nextLevel == Config.MaxLevel + 1, "Data/Leaderboards: WEEK_BRACKETS must end at Config.MaxLevel")
-end
-
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local list: { BoardDef } = {}
 
 local function ordered(id: string, class: string?)
@@ -143,13 +109,8 @@ for _, class in Classes.order do
 	table.insert(hofBoards, `hof_{string.lower(class)}`)
 end
 
-<<<<<<< HEAD
 -- S125: weekly levels gained, fed by LeaderboardService from LevelService.ExpGained (no scorer); instance id
 -- exp_week_<week> (Logic/Leaderboard.weekMapName; owner 2026-12-13: no brackets).
-=======
--- S125: weekly EXP, fed by LeaderboardService from LevelService.ExpGained (no scorer); instance id
--- exp_week_<week>_<bracket> (Logic/Leaderboard.weekMapName).
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 table.insert(
 	list,
 	{
@@ -157,15 +118,9 @@ table.insert(
 		kind = "sorted",
 		nameKey = "leaderboard.board.exp_week",
 		scope = "character",
-<<<<<<< HEAD
 		parts = { "week" },
 		ttl = Config.Leaderboard.weekTtl,
 		format = "levels",
-=======
-		parts = { "week", "bracket" },
-		ttl = Config.Leaderboard.weekTtl,
-		format = "int",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	} :: BoardDef
 )
 -- S125: guilds, the sum of the levels of the Config.Leaderboard.guildTop highest members (GuildService through
@@ -229,11 +184,7 @@ end
 local tabs: { TabDef } = {
 	{ id = "level", nameKey = "leaderboard.tab.level", boards = levelBoards, filter = "class", order = 1 },
 	{ id = "hof", nameKey = "leaderboard.tab.hof", boards = hofBoards, filter = "class", order = 2 },
-<<<<<<< HEAD
 	{ id = "week", nameKey = "leaderboard.tab.week", boards = { "exp_week" }, order = 3 },
-=======
-	{ id = "week", nameKey = "leaderboard.tab.week", boards = { "exp_week" }, filter = "bracket", order = 3 },
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	{ id = "guild", nameKey = "leaderboard.tab.guild", boards = { "guild" }, order = 4 },
 	-- S126: this season's arena board of an arena bracket
 	{ id = "arena", nameKey = "leaderboard.tab.arena", boards = { "arena" }, filter = "arenaBracket", order = 5 },
@@ -274,11 +225,7 @@ local Leaderboards = {
 	tabs = tabs,
 	TOWN = TOWN,
 	HOF_SIZE = HOF_SIZE,
-<<<<<<< HEAD
 	WEEK_SCALE = WEEK_SCALE,
-=======
-	WEEK_BRACKETS = WEEK_BRACKETS,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	WEEK_REWARDS = WEEK_REWARDS,
 	WEEK_SOURCES = WEEK_SOURCES,
 	get = function(id: string): BoardDef?

@@ -5,22 +5,14 @@
 --     (who was first stays higher). Integers below 2^53 (OrderedDataStore keeps whole numbers only).
 --     This is the only place where a leaderboard score depends on game data: a scorer gets the character, never the
 --     account, so no purchase can move it (DESIGN-17 §0.2, tests/paywall.spec);
-<<<<<<< HEAD
 --   * board instance ids: a board with `parts` (S125+ week, S121 season, S126 arena bracket) is "<id>_<part>_<part>";
-=======
---   * board instance ids: a board with `parts` (S125+ week, season, bracket) is "<id>_<part>_<part>";
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 --   * an in-memory board (the fallback of OrderedDataStore / SortedMap when the services are off, Studio and Lune);
 --   * write throttling: one write per board and entry key every `gap` seconds, deltas summed in between;
 --   * rows for the window: exclusions, metadata, the own row, the position or "outside the top";
 --   * short lists (Hall of Fame): first `max` forever or the latest `max`, ordered by the moment (idempotent);
 --   * the panels of the town board.
-<<<<<<< HEAD
 --   * S125: the weekly ranking (owner 2026-12-13: one board, levels gained; the character's week, the entry and its
 --     merge, the payout lock and plan) and the guild
-=======
---   * S125: weekly EXP (brackets, the character's week, the entry and its merge, the payout lock and plan) and the guild
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 --     score (sum of the highest member levels, older guild first on a tie).
 
 local Arena = require("../Data/Arena")
@@ -70,12 +62,8 @@ export type Row = {
 }
 -- The player's own line: rank, or level and percent outside the top, or below the minimum level, or hidden; for lists
 -- the free places left.
-<<<<<<< HEAD
 -- S125: `s` = own weekly levels gained (x Data/Leaderboards.WEEK_SCALE) / guild score, `none` = no guild (the guild
 -- board).
-=======
--- S125: `s` = own weekly EXP / guild score, `b` = own weekly bracket, `none` = no guild (the guild board).
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 export type Me = {
 	r: number?,
 	l: number?,
@@ -84,10 +72,6 @@ export type Me = {
 	below: number?,
 	left: number?,
 	s: number?,
-<<<<<<< HEAD
-=======
-	b: number?,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	none: boolean?,
 }
 export type Snapshot = {
@@ -99,11 +83,7 @@ export type Snapshot = {
 	at: number,
 	mode: "global" | "local",
 	loading: boolean?,
-<<<<<<< HEAD
 	-- S125: the winners of the previous week (exp_week only; place, name, class, level, levels gained)
-=======
-	-- S125: the winners of the previous week in this bracket (exp_week only; place, name, class, level, EXP)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	last: { week: number, rows: { Row } }?,
 }
 -- A list entry (Hall of Fame): entry key, name, class, userId, the moment, and `cid` = the character id (a slot key
@@ -193,26 +173,8 @@ Leaderboard.SCORERS = table.freeze({
 
 -- B2. Board ids -----------------------------------------------------------------------------------------------------
 
-<<<<<<< HEAD
 -- Context of the instance parts: the moment; S126 the level or the arena bracket id ("40_59").
 export type PartCtx = { now: number, level: number?, arenaBracket: string? }
-=======
--- S125: index of the bracket (1..#brackets) of a level, the level clamped to 1..Config.MaxLevel.
-function Leaderboard.bracketOf(level: number, brackets: { { number } }?): number
-	local list = brackets or Leaderboards.WEEK_BRACKETS
-	local l = math.clamp(math.floor(tonumber(level) or 1), 1, Config.MaxLevel)
-	for i, b in list do
-		if l >= b[1] and l <= b[2] then
-			return i
-		end
-	end
-	return if l < list[1][1] then 1 else #list
-end
-
--- Context of the instance parts: the moment, and S125 the level or the bracket index of the weekly board; S126 the
--- arena bracket id ("40_59").
-export type PartCtx = { now: number, level: number?, bracket: number?, arenaBracket: string? }
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 -- S126: the arena bracket id of a level (Data/Arena.BRACKETS), the lowest bracket below Data/Arena.MIN_LEVEL.
 local function arenaBracketOf(level: number?): string
@@ -226,12 +188,7 @@ local function arenaBracketOf(level: number?): string
 	return if l > last.max then last.id else Arena.BRACKETS[1].id
 end
 
-<<<<<<< HEAD
 -- Instance parts of boards with `parts` (Data/Leaderboards): the week of S98, the month of S121 ("YYYYMM").
-=======
--- Instance parts of boards with `parts` (Data/Leaderboards): the week of S98, the month of S121 ("YYYYMM"), S125 the
--- weekly bracket (index into Data/Leaderboards.WEEK_BRACKETS).
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 Leaderboard.PARTS = table.freeze({
 	week = function(ctx: PartCtx): string
 		return tostring(Time.weekNumber(ctx.now))
@@ -239,12 +196,6 @@ Leaderboard.PARTS = table.freeze({
 	season = function(ctx: PartCtx): string
 		return Time.monthKey(ctx.now)
 	end,
-<<<<<<< HEAD
-=======
-	bracket = function(ctx: PartCtx): string
-		return tostring(ctx.bracket or Leaderboard.bracketOf(ctx.level or 1))
-	end,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	-- S126: the arena bracket id (the last part of arena_<season>_<bracket>: it holds a "_")
 	arenaBracket = function(ctx: PartCtx): string
 		return ctx.arenaBracket or arenaBracketOf(ctx.level)
@@ -360,11 +311,6 @@ function Leaderboard.resolve(instanceId: string, list: { BoardDef }?): (BoardDef
 end
 
 -- The board of a tab for a filter value: filter "class" -> the board of that class (nil = the board without a class).
-<<<<<<< HEAD
-=======
--- S125: filter "bracket" -> the instance id of the first board at `now` for that bracket index ("1".."4"; nil
--- without `now`).
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 function Leaderboard.boardFor(tab: TabDef, filterValue: string?, now: number?): string?
 	if tab.filter == "arenaBracket" then
 		-- S126: this season's board of an arena bracket id (nil without `now`; an unknown id -> the lowest bracket)
@@ -384,27 +330,6 @@ function Leaderboard.boardFor(tab: TabDef, filterValue: string?, now: number?): 
 		end
 		return Leaderboard.instanceId(def, if #parts > 0 then parts else nil)
 	end
-<<<<<<< HEAD
-=======
-	if tab.filter == "bracket" then
-		local def = Leaderboards.get(tab.boards[1])
-		if not def or now == nil then
-			return nil
-		end
-		local count = #Leaderboards.WEEK_BRACKETS
-		local bracket = math.clamp(math.floor(tonumber(filterValue) or 1), 1, count)
-		local parts = {}
-		local names: { string } = def.parts or {}
-		for _, name in names do
-			local part = Leaderboard.PARTS[name]
-			if not part then
-				return nil
-			end
-			table.insert(parts, part({ now = now :: number, bracket = bracket }))
-		end
-		return Leaderboard.instanceId(def, if #parts > 0 then parts else nil)
-	end
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	if tab.filter == "class" then
 		for _, id in tab.boards do
 			local def = Leaderboards.get(id)
@@ -422,11 +347,7 @@ end
 Leaderboard.READ_GRACE = 3600
 
 -- S125: whether a client may read this instance (LeaderboardGet): a board without parts always; a board with parts
-<<<<<<< HEAD
 -- only for the period at `now` or READ_GRACE s before it (S126 and an arena bracket id). Any other id would make
-=======
--- only for the period at `now` or READ_GRACE s before it and a bracket in 1..#WEEK_BRACKETS. Any other id would make
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- the server open and read maps the client picks.
 function Leaderboard.readable(def: BoardDef, parts: { string }?, now: number): boolean
 	local names: { string } = def.parts or {}
@@ -436,16 +357,7 @@ function Leaderboard.readable(def: BoardDef, parts: { string }?, now: number): b
 	end
 	for i, name in names do
 		local value = got[i]
-<<<<<<< HEAD
 		if name == "arenaBracket" then
-=======
-		if name == "bracket" then
-			local b = tonumber(value)
-			if b == nil or tostring(b) ~= value or b < 1 or b > #Leaderboards.WEEK_BRACKETS then
-				return false
-			end
-		elseif name == "arenaBracket" then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			-- S126
 			if not isArenaBracket(value) then
 				return false
@@ -469,11 +381,7 @@ function Leaderboard.parseKey(key: string): (number?, string?)
 	if type(key) ~= "string" then
 		return nil, nil
 	end
-<<<<<<< HEAD
 	local user, slot = string.match(key, "^(%-?%d+)_(%w+)$") -- negative: the test players of a Studio server
-=======
-	local user, slot = string.match(key, "^(%d+)_(%w+)$")
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	if not user then
 		return nil, nil
 	end
@@ -732,13 +640,8 @@ function Leaderboard.rows(
 			row.m = if meta then meta.m else nil
 			row.v = if meta then meta.v else nil
 			row.c = nil
-<<<<<<< HEAD
 		elseif def.format == "int" or def.format == "rating" or def.format == "time" or def.format == "levels" then
 			-- S125: weekly levels gained, the level at the last write; S126: the arena rating, the level at the last write; S156
-=======
-		elseif def.format == "int" or def.format == "rating" or def.format == "time" then
-			-- S125: weekly EXP, the level at the last write; S126: the arena rating, the level at the last write; S156
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			-- minutes played
 			row.l = if meta then meta.l else nil
 		end
@@ -1000,7 +903,6 @@ function Leaderboard.fakeEntries(n: number, now: number): { { key: string, score
 	return out
 end
 
-<<<<<<< HEAD
 -- B10. Weekly ranking (S125) ----------------------------------------------------------------------------------------
 
 -- Owner 2026-12-13: one weekly board, the score = levels gained this week (Exp.levelsWorth summed) x WEEK_SCALE.
@@ -1010,14 +912,6 @@ export type WeeklyValue = { s: number, m: Meta, cid: string? }
 -- The character's week: `exp` = EXP gained, `lv` = levels gained (a fraction; nil in a state from before 2026-12-13,
 -- then Leaderboard.weekLevels converts `exp` on the current level), `b` = no longer used (the old bracket).
 export type ExpWeek = { week: number, exp: number, b: number, lv: number? }
-=======
--- B10. Weekly EXP (S125) --------------------------------------------------------------------------------------------
-
--- The value of a weekly entry (MemoryStore SortedMap, the shape of Stores.sorted { s, m } plus `cid`): the week's EXP,
--- the metadata (short keys: MemoryStore counts bytes) and the character id (a slot key comes back for a new character).
-export type WeeklyValue = { s: number, m: Meta, cid: string? }
-export type ExpWeek = { week: number, exp: number, b: number }
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 export type WeeklyInput = {
 	userId: number,
 	slot: number | string,
@@ -1026,11 +920,7 @@ export type WeeklyInput = {
 	class: string,
 	level: number,
 	guildTag: string?,
-<<<<<<< HEAD
 	score: number, -- levels gained x WEEK_SCALE (Leaderboard.weekScore)
-=======
-	exp: number,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	now: number,
 }
 -- One reward of a weekly payout (server only: userId and key never reach a client).
@@ -1038,10 +928,6 @@ export type Payout = {
 	key: string,
 	userId: number,
 	charId: string?,
-<<<<<<< HEAD
-=======
-	bracket: number,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	place: number,
 	shards: number,
 	title: string,
@@ -1049,7 +935,6 @@ export type Payout = {
 	name: string,
 	class: string?,
 	level: number?,
-<<<<<<< HEAD
 	score: number,
 }
 -- A winner as the payout record keeps it for the Rankings window: place, name, class, level, `e` = score. Records
@@ -1069,25 +954,6 @@ function Leaderboard.formatLevels(score: number, decimal: string?): string
 	local v = math.max(0, tonumber(score) or 0) / Leaderboards.WEEK_SCALE
 	local text = string.format("%.2f", math.floor(v * 100) / 100)
 	return if decimal then (string.gsub(text, "%.", decimal)) else text
-=======
-	exp: number,
-}
--- A winner as the payout record keeps it for the Rankings window: bracket, place, name, class, level, EXP.
-export type Winner = { b: number, p: number, n: string, c: string?, l: number?, e: number }
-export type Rewards = { shards: { number }, title: string, titleDays: number }
-
--- "1–19" (en dash; the same in every language, for mail subjects and the window).
-function Leaderboard.bracketLabel(index: number, brackets: { { number } }?): string
-	local b = (brackets or Leaderboards.WEEK_BRACKETS)[index]
-	return if b then `{b[1]}–{b[2]}` else ""
-end
-
--- The instance id of the weekly board of (week, bracket), e.g. "exp_week_2963_2"; Stores.sorted adds the store prefix,
--- tools/rankings_fetch builds the same name.
-function Leaderboard.weekMapName(week: number, bracket: number): string
-	local def = Leaderboards.get("exp_week") :: BoardDef
-	return Leaderboard.instanceId(def, { tostring(week), tostring(bracket) })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end
 
 -- Whether EXP of this LevelService.GiveExp source counts for the week (Data/Leaderboards.WEEK_SOURCES allowlist).
@@ -1095,7 +961,6 @@ function Leaderboard.countsForWeek(source: string?): boolean
 	return source ~= nil and Leaderboards.WEEK_SOURCES[source] == true
 end
 
-<<<<<<< HEAD
 local function finite(x: any): number
 	local n = tonumber(x) or 0
 	if n ~= n or n == math.huge or n == -math.huge then
@@ -1154,36 +1019,6 @@ end
 -- The entry of a character on the weekly board: key "<userId>_<slot>", the value and its sort key (= the score).
 function Leaderboard.weeklyEntry(input: WeeklyInput): { key: string, value: WeeklyValue, sortKey: number }
 	local exp = math.max(0, math.floor(finite(input.score)))
-=======
--- The new weekly state after `gained` EXP in `week` (the input is not changed): another week starts from 0, negative,
--- NaN and infinite amounts add nothing.
-function Leaderboard.addWeekly(state: ExpWeek?, week: number, gained: number): ExpWeek
-	local same = type(state) == "table" and state.week == week
-	local out: ExpWeek = {
-		week = week,
-		exp = if same then math.max(0, math.floor(tonumber((state :: ExpWeek).exp) or 0)) else 0,
-		b = if same then tonumber((state :: ExpWeek).b) or 0 else 0,
-	}
-	local g = tonumber(gained) or 0
-	if g == g and g > 0 and g < math.huge then
-		out.exp += math.floor(g)
-	end
-	return out
-end
-
--- The weekly EXP of a character in `week` (0 when its state is from another week).
-function Leaderboard.weekExp(character: any, week: number): number
-	local state = if type(character) == "table" then character.expWeek else nil
-	if type(state) == "table" and state.week == week then
-		return math.max(0, math.floor(tonumber(state.exp) or 0))
-	end
-	return 0
-end
-
--- The entry of a character on the weekly board: key "<userId>_<slot>", the value and its sort key (= EXP).
-function Leaderboard.weeklyEntry(input: WeeklyInput): { key: string, value: WeeklyValue, sortKey: number }
-	local exp = math.max(0, math.floor(tonumber(input.exp) or 0))
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	return {
 		key = Leaderboard.entryKey(input.userId, input.slot),
 		value = {
@@ -1236,7 +1071,6 @@ function Leaderboard.claimPayout(record: any?, jobId: string, now: number, stale
 	return out, nil
 end
 
-<<<<<<< HEAD
 -- The rewards of week `week` from the top of its board (entries as read): the first #rewards.shards entries with a
 -- score > 0 and a character key, ordered by score and then key ascending (the in-memory board's order; an equal score
 -- on places 3 and 4: only the lower key is rewarded). The title lasts until titleDays after the start of the next week
@@ -1275,58 +1109,6 @@ function Leaderboard.payoutPlan(week: number, top: { { key: string, value: any }
 			level = if type(meta.l) == "number" then meta.l else nil,
 			score = math.floor(e.value.s),
 		})
-=======
--- The rewards of week `week` from the tops of its brackets (`tops[bracket]` = entries as read): per bracket the first
--- #rewards.shards entries with EXP > 0 and a character key, ordered by EXP and then key ascending (the in-memory
--- board's order; equal EXP on places 3 and 4: only the lower key is rewarded). The title lasts until titleDays after
--- the start of the next week (an absolute term, whenever the mail is taken).
-function Leaderboard.payoutPlan(
-	week: number,
-	tops: { [number]: { { key: string, value: any } } },
-	rewards: Rewards?
-): { Payout }
-	local r: Rewards = rewards or (Leaderboards.WEEK_REWARDS :: any)
-	local untilTs = Time.weekStart(week + 1) + r.titleDays * 86400
-	local brackets = {}
-	for b in tops do
-		table.insert(brackets, b)
-	end
-	table.sort(brackets)
-	local out: { Payout } = {}
-	for _, b in brackets do
-		local list = {}
-		for _, e in tops[b] do
-			local v = e.value
-			local user = Leaderboard.parseKey(e.key)
-			if user and type(v) == "table" and type(v.s) == "number" and v.s > 0 then
-				table.insert(list, { key = e.key, value = v, user = user })
-			end
-		end
-		table.sort(list, function(x, y)
-			if x.value.s ~= y.value.s then
-				return x.value.s > y.value.s
-			end
-			return x.key < y.key
-		end)
-		for place = 1, math.min(#list, #r.shards) do
-			local e = list[place]
-			local meta = if type(e.value.m) == "table" then e.value.m else {}
-			table.insert(out, {
-				key = e.key,
-				userId = e.user,
-				charId = if type(e.value.cid) == "string" then e.value.cid else nil,
-				bracket = b,
-				place = place,
-				shards = r.shards[place],
-				title = r.title,
-				untilTs = untilTs,
-				name = if type(meta.n) == "string" then meta.n else "",
-				class = if type(meta.c) == "string" then meta.c else nil,
-				level = if type(meta.l) == "number" then meta.l else nil,
-				exp = math.floor(e.value.s),
-			})
-		end
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	return out
 end
@@ -1335,30 +1117,17 @@ end
 function Leaderboard.winnersOf(plan: { Payout }): { Winner }
 	local out: { Winner } = {}
 	for _, p in plan do
-<<<<<<< HEAD
 		table.insert(out, { p = p.place, n = p.name, c = p.class, l = p.level, e = p.score })
-=======
-		table.insert(out, { b = p.bracket, p = p.place, n = p.name, c = p.class, l = p.level, e = p.exp })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	return out
 end
 
-<<<<<<< HEAD
 -- Rows of the winners (place order); winners of the old brackets (`b`, EXP) are left out.
 function Leaderboard.winnerRows(winners: { Winner }?): { Row }
 	local out: { Row } = {}
 	local list: { Winner } = winners or {}
 	for _, w in list do
 		if type(w) == "table" and w.b == nil then
-=======
--- Rows of the winners of one bracket (place order).
-function Leaderboard.winnerRows(winners: { Winner }?, bracket: number): { Row }
-	local out: { Row } = {}
-	local list: { Winner } = winners or {}
-	for _, w in list do
-		if type(w) == "table" and w.b == bracket then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			table.insert(out, { r = w.p, n = w.n, c = Leaderboard.classKey(w.c), l = w.l, s = w.e })
 		end
 	end
@@ -1373,23 +1142,14 @@ function Leaderboard.weekEndsIn(now: number): number
 	return Time.weekStart(Time.weekNumber(now) + 1) - now
 end
 
-<<<<<<< HEAD
 -- The player's line under the weekly board: rank (from the rows) and the week's score.
-=======
--- The player's line under a weekly board: rank (from the rows), the week's EXP and the own bracket.
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 function Leaderboard.weekMe(character: any, rows: { Row }, week: number, excluded: boolean): Me
 	if excluded then
 		return { hidden = true }
 	end
 	return {
 		r = Leaderboard.rankOf(rows),
-<<<<<<< HEAD
 		s = Leaderboard.weekScore(character, week),
-=======
-		s = Leaderboard.weekExp(character, week),
-		b = Leaderboard.bracketOf(if type(character) == "table" then character.level else 1),
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	}
 end
 
@@ -1441,28 +1201,16 @@ function Leaderboard.guildMe(guild: any?, rows: { Row }): Me
 	return { r = Leaderboard.rankOf(rows), s = Leaderboard.guildScore(guild.members) }
 end
 
-<<<<<<< HEAD
 -- Test entries for /lb fake on the in-memory weekly board: the characters of fakeEntries with a week's score falling
 -- with the index (about 0.1 to 20 levels).
 function Leaderboard.fakeWeekly(n: number, now: number): { { key: string, value: WeeklyValue } }
-=======
--- Test entries for /lb fake on the in-memory weekly boards: the characters of fakeEntries with a week's EXP falling
--- with the index, each in the bracket of its level.
-function Leaderboard.fakeWeekly(n: number, now: number): { { key: string, bracket: number, value: WeeklyValue } }
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local out = {}
 	local fakes = Leaderboard.fakeEntries(n, now)
 	for i, fake in fakes do
 		table.insert(out, {
 			key = fake.key,
-<<<<<<< HEAD
 			value = {
 				s = math.floor((#fakes - i + 1) / #fakes * 20 * Leaderboards.WEEK_SCALE) + (i * 37) % 1000,
-=======
-			bracket = Leaderboard.bracketOf(fake.meta.l or 1),
-			value = {
-				s = (#fakes - i + 1) * 1000 + (i * 37) % 1000,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				m = fake.meta,
 				cid = `fake{i}`,
 			},

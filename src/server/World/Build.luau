@@ -342,14 +342,8 @@ function Build.spawnPoint(ctx: Context, x: number, z: number, lookX: number?, lo
 	p.CanQuery = false
 	p.Size = Vector3.new(6, 0.2, 6)
 	p.CFrame = CFrame.lookAt(position + Vector3.new(0, 0.15, 0), look)
-<<<<<<< HEAD
 	-- only a marker for the code (Studio test 2026-12-14: the neon plate was a yellow square under every arrival)
 	p.Transparency = 1
-=======
-	p.Color = Color3.fromHex("#C9A45C")
-	p.Material = Enum.Material.Neon
-	p.Transparency = 0.6
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	p:SetAttribute("MapId", ctx.map.id)
 	CollectionService:AddTag(p, "SpawnPoint")
 	p.Parent = ctx.folder

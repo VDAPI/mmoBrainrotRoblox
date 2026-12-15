@@ -510,11 +510,7 @@ commands.look = function(player, args)
 		root = string.format("%.1f × %.1f × %.1f", size[1], size[2], size[3]),
 		hip = string.format("%.2f", rig.hipHeight),
 		height = string.format("%.1f", rig.height),
-<<<<<<< HEAD
 		model = if present then "✓" else "×",
-=======
-		model = if present then "✔" else "×",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		missing = if #missing > 0 then table.concat(missing, ", ") else "-",
 	})
 end

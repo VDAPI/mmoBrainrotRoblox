@@ -1,6 +1,5 @@
 {
   "cosmetics": [
-<<<<<<< HEAD
     {"color":"#3E5B33","color2":"#6B4E2E","icon":"♣","id":"outfit_ranger","kind":"outfit","name":{"en":"Ranger's Garb","pl":"Strój Tropiciela"}},
     {"color":"#D8D2C0","color2":"#C9A45C","icon":"🛡","id":"outfit_paladin","kind":"outfit","name":{"en":"Paladin's Tabard","pl":"Tabard Paladyna"}},
     {"color":"#2A1A3A","color2":"#5A2A7A","icon":"🌙","id":"outfit_shadow","kind":"outfit","name":{"en":"Shadow Cloak","pl":"Płaszcz Cienia"}},
@@ -9,16 +8,6 @@
     {"color":"#7A2A12","color2":"#FF8A2A","icon":"♨","id":"outfit_ember","kind":"outfit","name":{"en":"Ember Raiment","pl":"Szaty Żaru"}},
     {"color":"#5E7A3A","color2":"#A88A5A","icon":"☘","id":"outfit_druid","kind":"outfit","name":{"en":"Druid's Mantle","pl":"Płaszcz Druida"}},
     {"color":"#F4EFE0","color2":"#FFD86A","icon":"☆","id":"outfit_saint","kind":"outfit","name":{"en":"Saint's Vestments","pl":"Szaty Świętego"}},
-=======
-    {"color":"#3E5B33","color2":"#6B4E2E","icon":"♣","id":"outfit_ranger","kind":"outfit","name":{"en":"Ranger's Garb","pl":"Strój Tropiciela"},"parts":["hood","cape"]},
-    {"color":"#D8D2C0","color2":"#C9A45C","icon":"✚","id":"outfit_paladin","kind":"outfit","name":{"en":"Paladin's Tabard","pl":"Tabard Paladyna"},"parts":["pauldrons","cape"]},
-    {"color":"#1E1E26","color2":"#5A2A7A","icon":"🌙","id":"outfit_shadow","kind":"outfit","name":{"en":"Shadow Cloak","pl":"Płaszcz Cienia"},"parts":["hood","mask"]},
-    {"color":"#6B1F2A","color2":"#E8C25A","icon":"👑","id":"outfit_royal","kind":"outfit","name":{"en":"Royal Regalia","pl":"Królewskie Regalia"},"parts":["crown","cape"]},
-    {"color":"#BFE3F2","color2":"#4A8FE7","icon":"❄","id":"outfit_frost","kind":"outfit","name":{"en":"Frostguard Plate","pl":"Zbroja Mroźnej Straży"},"parts":["pauldrons","crown"]},
-    {"color":"#7A2A12","color2":"#FF8A2A","icon":"♨","id":"outfit_ember","kind":"outfit","name":{"en":"Ember Raiment","pl":"Szaty Żaru"},"parts":["horns","cape"]},
-    {"color":"#5E7A3A","color2":"#A88A5A","icon":"☘","id":"outfit_druid","kind":"outfit","name":{"en":"Druid's Mantle","pl":"Płaszcz Druida"},"parts":["horns","hood"]},
-    {"color":"#F4EFE0","color2":"#FFD86A","icon":"☆","id":"outfit_saint","kind":"outfit","name":{"en":"Saint's Vestments","pl":"Szaty Świętego"},"parts":["halo","cape"]},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"color":"#FFD86A","color2":"#FFF6D0","icon":"✽","id":"aura_gold","kind":"aura","name":{"en":"Golden Aura","pl":"Złota Aura"}},
     {"color":"#6FD6FF","color2":"#FFFFFF","icon":"❄","id":"aura_frost","kind":"aura","name":{"en":"Frost Aura","pl":"Mroźna Aura"}},
     {"color":"#7A3AB0","color2":"#1E1430","icon":"🌙","id":"aura_shadow","kind":"aura","name":{"en":"Shadow Aura","pl":"Aura Cienia"}},
@@ -34,11 +23,7 @@
     {"color":"#9ED8FF","color2":"#FFFFFF","flies":true,"icon":"❖","id":"pet_wisp","kind":"pet","name":{"en":"Crystal Wisp","pl":"Kryształowy Duszek"}},
     {"color":"#4A4A52","color2":"#E8E4DA","flies":false,"icon":"🐈","id":"pet_cat","kind":"pet","name":{"en":"Cat","pl":"Kotek"}},
     {"color":"#5EA83A","color2":"#E8D85A","flies":false,"icon":"🐸","id":"pet_frog","kind":"pet","name":{"en":"Frog","pl":"Żaba"}},
-<<<<<<< HEAD
     {"color":"#B8B4AC","color2":"#5A3E24","icon":"🐎","id":"mountskin_dapple","kind":"mountskin","name":{"en":"Merchant's Pack","pl":"Kupiecki juk"}},
-=======
-    {"color":"#B8B4AC","color2":"#5A3E24","icon":"🐎","id":"mountskin_dapple","kind":"mountskin","name":{"en":"Dapple Grey","pl":"Siwy jabłkowity"}},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"color":"#24222A","color2":"#C8CCD2","icon":"🐎","id":"mountskin_raven","kind":"mountskin","name":{"en":"Raven Black","pl":"Kruczy"}},
     {"color":"#E8E0CC","color2":"#6E1F2E","icon":"🐎","id":"mountskin_ivory","kind":"mountskin","name":{"en":"Ivory","pl":"Kość słoniowa"}},
     {"color":"#E8E4DA","color2":"#B0202A","icon":"🐎","id":"mountskin_herald","kind":"mountskin","name":{"en":"Herald's Colours","pl":"Barwy herolda"}},
@@ -53,11 +38,7 @@
     {"color":"#7C8CFF","color2":"#E8ECFF","icon":"☆","id":"weapon_vip_starlight","kind":"weapon","name":{"en":"Starlit Edge","pl":"Gwiezdne Ostrze"}},
     {"color":"#F06C9B","color2":"#7CC46A","icon":"🌿","id":"aura_vip_bloodrose","kind":"aura","name":{"en":"Blood Rose","pl":"Krwawa Róża"}},
     {"color":"#8FD18B","color2":"#E8F6E0","icon":"≈","id":"trail_vip_thaw","kind":"trail","name":{"en":"Thaw","pl":"Roztopy"}},
-<<<<<<< HEAD
     {"color":"#1F2E5A","color2":"#E8C25A","icon":"👑","id":"outfit_vip_herald","kind":"outfit","name":{"en":"Herald's Garb","pl":"Strój Herolda"}},
-=======
-    {"color":"#1F2E5A","color2":"#E8C25A","icon":"👑","id":"outfit_vip_herald","kind":"outfit","name":{"en":"Herald's Garb","pl":"Strój Herolda"},"parts":["cape","crown"]},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"color":"#9A6A3A","color2":"#C8955A","icon":"□","id":"frame_bronze","kind":"frame","name":{"en":"Bronze Frame","pl":"Brązowa ramka"}},
     {"color":"#A8AEB6","color2":"#E8ECF0","icon":"❖","id":"frame_silver","kind":"frame","name":{"en":"Silver Frame","pl":"Srebrna ramka"}},
     {"color":"#1E2A4A","color2":"#7FB8FF","icon":"◈","id":"frame_runic","kind":"frame","name":{"en":"Runic Frame","pl":"Runiczna ramka"}},
@@ -105,11 +86,7 @@
     {"color":"#1A1A1E","color2":"#7A7A86","icon":"◐","id":"dye_onyx","kind":"dye","name":{"en":"Dye: Onyx","pl":"Barwnik: onyks"}},
     {"color":"#E8E0CC","color2":"#8A6A3A","icon":"◐","id":"dye_ivory","kind":"dye","name":{"en":"Dye: Ivory","pl":"Barwnik: kość słoniowa"}},
     {"color":"#B8902E","color2":"#3A2A1A","icon":"◐","id":"dye_gold","kind":"dye","name":{"en":"Dye: Gold","pl":"Barwnik: złoto"}},
-<<<<<<< HEAD
     {"color":"#4A3E2E","color2":"#7A2E22","icon":"✽","id":"outfit_wayfarer","kind":"outfit","name":{"en":"Wayfarer's Cloak","pl":"Płaszcz Wędrowca"}},
-=======
-    {"color":"#4A3E2E","color2":"#7A2E22","icon":"✽","id":"outfit_wayfarer","kind":"outfit","name":{"en":"Wayfarer's Cloak","pl":"Płaszcz Wędrowca"},"parts":["hood","cape"]},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"color":"#8A7A6A","color2":"#E8E0CC","flies":false,"icon":"🐕","id":"pet_hound","kind":"pet","name":{"en":"Hound","pl":"Chart"}},
     {"color":"#5BA8FF","color2":"#FFFFFF","icon":"★","id":"aura_valor","kind":"aura","name":{"en":"Aura of Valour","pl":"Aura Męstwa"}},
     {"color":"#8A5A2A","color2":"#D9B26A","icon":"⚔","id":"frame_gladiator","kind":"frame","name":{"en":"Gladiator's Frame","pl":"Ramka Gladiatora"}},
@@ -221,7 +198,6 @@
     {"color":"#C9A45C","icon":"☆","id":"look_detail_feather","kind":"look","name":{"en":"Head detail: Feather","pl":"Ozdoba: pióro za uchem"}},
     {"color":"#C9A45C","icon":"☆","id":"look_detail_beads","kind":"look","name":{"en":"Head detail: Braid beads","pl":"Ozdoba: paciorki we włosach"}},
     {"color":"#C9A45C","icon":"☆","id":"look_detail_monocle","kind":"look","name":{"en":"Head detail: Monocle","pl":"Ozdoba: monokl"}},
-<<<<<<< HEAD
     {"color":"#C9A45C","icon":"☆","id":"look_detail_circlet","kind":"look","name":{"en":"Head detail: Circlet","pl":"Ozdoba: diadem"}},
     {"color":"#F3EEDF","color2":"#D4AF37","icon":"☀","id":"mountskin_lion_sun","kind":"mountskin","name":{"en":"Sunmane","pl":"Grzywa Słońca"}},
     {"color":"#8E1B1B","color2":"#B9BEC6","icon":"⚔","id":"mountskin_lion_war","kind":"mountskin","name":{"en":"War Lion","pl":"Lew Wojenny"}},
@@ -237,9 +213,6 @@
     {"color":"#2E6DB4","color2":"#E8EEF5","icon":"☁","id":"mountskin_griffin_sky","kind":"mountskin","name":{"en":"Sky Griffin","pl":"Gryf Niebios"}},
     {"color":"#9E1B1B","color2":"#D4AF37","icon":"👑","id":"mountskin_griffin_gold","kind":"mountskin","name":{"en":"Golden Griffin","pl":"Złoty Gryf"}},
     {"color":"#B08A5A","color2":"#C8553D","icon":"✽","id":"mountskin_griffin_wild","kind":"mountskin","name":{"en":"Wild Griffin","pl":"Dziki Gryf"}}
-=======
-    {"color":"#C9A45C","icon":"☆","id":"look_detail_circlet","kind":"look","name":{"en":"Head detail: Circlet","pl":"Ozdoba: diadem"}}
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   ],
   "kinds": [
     {"id":"outfit","name":{"en":"Outfits","pl":"Stroje"}},

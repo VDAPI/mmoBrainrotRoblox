@@ -43,19 +43,11 @@ T.describe("Offer of the week (S123)", function()
 	end)
 
 	-- S132: 200 weeks (the pool grew by the class outfits)
-<<<<<<< HEAD
 	T.it("350 weeks: no repeat of the previous week, the whole pool rotates, discounts spread over kinds", function()
 		local pool = WeeklyOffer.pool()
 		local seen: { [string]: boolean } = {}
 		local kinds: { [string]: boolean } = {}
 		for week = 2963, 3312 do -- 2026-12-13: 350 weeks (14 mount looks joined the pool; the last one first shows in week 324)
-=======
-	T.it("200 weeks: no repeat of the previous week, the whole pool rotates, discounts spread over kinds", function()
-		local pool = WeeklyOffer.pool()
-		local seen: { [string]: boolean } = {}
-		local kinds: { [string]: boolean } = {}
-		for week = 2963, 3162 do
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			local offer = WeeklyOffer.forWeek(week)
 			local before = WeeklyOffer.raw(week - 1)
 			for _, id in offer.items do

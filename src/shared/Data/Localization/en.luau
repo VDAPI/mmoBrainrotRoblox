@@ -656,11 +656,7 @@ return {
 	["item.giant_rune.name"] = "Giant's Rune",
 	["item.giant_rune.desc"] = "Carried by frost giants. For Legendary weapons.",
 	["item.rare_heartwood.name"] = "Heartwood",
-<<<<<<< HEAD
 	["item.rare_heartwood.desc"] = "Rare material of the Meadows (Elites, Elite IIs, the boss). For Legendary and Mythic items.",
-=======
-	["item.rare_heartwood.desc"] = "Rare material of the Meadows (Elites, Elite IIs, the boss). For Legendary and Mythic smith items.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["item.rare_moonshard.name"] = "Moonshard",
 	["item.rare_moonshard.desc"] = "Rare material of the Dark Forest (Elites, Elite IIs, the boss). For Legendary and Mythic items.",
 	["item.rare_emberheart.name"] = "Emberheart",
@@ -1010,11 +1006,7 @@ return {
 	["tooltip.use.upgrade"] = "• blacksmith upgrades: +{from}…+{to}",
 	["tooltip.use.upgradeOnly"] = "• blacksmith upgrades: +{from}…+{to} ({rarities})",
 	["tooltip.use.alchemy"] = "• alchemy: {names}",
-<<<<<<< HEAD
 	["tooltip.use.crafting"] = "• Great Forge: items of tiers {from}–{to}",
-=======
-	["tooltip.use.crafting"] = "• blacksmith: items of tiers {from}–{to}",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["tooltip.use.quest"] = "• quests: {names}",
 	["tooltip.use.sell"] = "• selling to merchants",
 	["tooltip.use.andMore"] = "{names} and {n} more",
@@ -1451,7 +1443,6 @@ return {
 	["npc.healer.greeting"] = "Wounds, poisons, curses? A potion. For the rest, a bandage.",
 	["npc.blacksmith.name"] = "Blacksmith Dorgan",
 	["npc.blacksmith.greeting"] = "Steel remembers every blow.",
-<<<<<<< HEAD
 	["npc.blacksmith.greeting.info"] = "I upgrade, transmute bonuses and change looks. My neighbours do the forging.",
 	["npc.weaponsmith.name"] = "Weaponmaster Brannoc",
 	["npc.weaponsmith.greeting"] = "A blade is forged once and serves a lifetime.",
@@ -1462,9 +1453,6 @@ return {
 	["npc.jeweler.name"] = "Jeweller Orsino",
 	["npc.jeweler.greeting"] = "Every stone has a soul. I only give it a setting.",
 	["npc.jeweler.greeting.info"] = "Necklaces, rings and talismans. Bring ore and essence.",
-=======
-	["npc.blacksmith.greeting.info"] = "Bring me ore and essence and I'll make it remember you.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.alchemist.name"] = "Alchemist Ysolde",
 	["npc.alchemist.greeting"] = "Patience, traveller. Good elixirs take real time.",
 	["npc.merchant.name"] = "Merchant Bogdan",
@@ -1489,14 +1477,10 @@ return {
 	["npc.service.shop"] = "Shop",
 	["npc.service.heal"] = "Heal me",
 	["npc.service.deposit"] = "Vault",
-<<<<<<< HEAD
 	["npc.service.blacksmith"] = "Upgrading",
 	["npc.service.weaponsmith"] = "Forge weapons",
 	["npc.service.armorer"] = "Forge armour",
 	["npc.service.jeweler"] = "Forge jewellery",
-=======
-	["npc.service.blacksmith"] = "Forge",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.service.backpacks"] = "Backpacks",
 	["npc.service.alchemy"] = "Alchemy",
 	["npc.service.guild"] = "Guild",
@@ -1508,14 +1492,10 @@ return {
 	["heal.done"] = "You feel refreshed.",
 	["window.shop.title"] = "Shop",
 	["window.deposit.title"] = "Vault",
-<<<<<<< HEAD
 	["window.blacksmith.title"] = "Blacksmith",
 	["window.weaponsmith.title"] = "Weaponmaster",
 	["window.armorer.title"] = "Armourer",
 	["window.jeweler.title"] = "Jeweller",
-=======
-	["window.blacksmith.title"] = "Forge",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["window.backpacks.title"] = "Backpacks",
 	["window.npc.title"] = "Conversation",
 	["window.unbind.title"] = "Unbind an item",
@@ -1824,11 +1804,7 @@ return {
 	["tip.10"] = "In yellow zones only players with PvP enabled can fight each other.",
 
 	-- Admin (S08)
-<<<<<<< HEAD
 	["admin.usage.maps"] = "/maps: list maps (✓ = built)",
-=======
-	["admin.usage.maps"] = "/maps: list maps (✔ = built)",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["admin.usage.rebuild"] = "/rebuild <mapId>: rebuild a map",
 	["admin.usage.kit"] = "/kit on, off or auto: the asset kit (trees, rocks, bushes) instead of the blocks on this server, rebuilds the current map",
 	["admin.usage.nearby"] = "/nearby [radius]: spawners near you",
@@ -2070,13 +2046,8 @@ return {
 	["trade.gold"] = "Gold",
 	["trade.setGold"] = "Set",
 	["trade.value"] = "Value: {value}",
-<<<<<<< HEAD
 	["trade.acceptedMark"] = "✓ accepted",
 	["trade.confirmedMark"] = "✓✓ confirmed",
-=======
-	["trade.acceptedMark"] = "✔ accepted",
-	["trade.confirmedMark"] = "✔✔ confirmed",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["trade.accept"] = "Accept",
 	["trade.unaccept"] = "Change offer",
 	["trade.confirm"] = "Confirm",
@@ -2527,18 +2498,11 @@ return {
 	["arena.rules.1v1.short"] = "First to {wins} rounds · {potions} potions a match",
 	["arena.rules.3v3.short"] = "One round up to {time} · {potions} potions a match",
 	["arena.net.waitingLocal.short"] = "Nobody else is waiting now.",
-<<<<<<< HEAD
 	["arena.season.yourTier.short"] = "Season reward: {tier}",
 	["arena.season.yourTier.none"] = "Season reward: none yet",
 	["bloodmoon.desc.short"] = "Twice a week the regions become a PvP zone.",
 	["bloodmoon.window.localOnly.short"] = "This server's ranking only",
 	["leaderboard.week.rewards.short"] = "Top 3: title “{title}” and Dragon Shards",
-=======
-	["arena.season.yourTier.short"] = "Your tier: {tier}",
-	["bloodmoon.desc.short"] = "Twice a week the regions become a PvP zone.",
-	["bloodmoon.window.localOnly.short"] = "This server's ranking only",
-	["leaderboard.week.rewards.short"] = "Bracket top 3: title “{title}” and Dragon Shards",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["season.how.limits.short"] = "A tier is {tier} points. Monsters: up to {kill} a day.",
 	["season.soon.desc.short"] = "The next season has no date yet.",
 	["death.protectionNote.info"] = "Nobody can attack you, and your first attack ends the protection.",
@@ -3554,12 +3518,9 @@ return {
 	["menu.mapCloseOnWalk"] = 'Close the map on "Walk"',
 	["npc.healer.role"] = "Healer",
 	["npc.blacksmith.role"] = "Blacksmith",
-<<<<<<< HEAD
 	["npc.weaponsmith.role"] = "Weaponsmith",
 	["npc.armorer.role"] = "Armourer",
 	["npc.jeweler.role"] = "Jeweller",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.alchemist.role"] = "Alchemist",
 	["npc.merchant.role"] = "Merchant",
 	["npc.backpacker.role"] = "Bag maker",
@@ -3576,14 +3537,10 @@ return {
 	["worldmap.search.shop"] = "shop store trade buy sell vendor armor weapon gear",
 	["worldmap.search.heal"] = "heal healer health potions",
 	["worldmap.search.deposit"] = "bank vault deposit storage",
-<<<<<<< HEAD
 	["worldmap.search.blacksmith"] = "smith blacksmith forge upgrade transmute effect look dismantle",
 	["worldmap.search.weaponsmith"] = "weaponsmith weapon shield quiver forge craft dismantle",
 	["worldmap.search.armorer"] = "armourer armor armour helmet gloves boots forge craft dismantle",
 	["worldmap.search.jeweler"] = "jeweller jeweler necklace ring talisman forge craft dismantle",
-=======
-	["worldmap.search.blacksmith"] = "smith blacksmith forge upgrade craft dismantle",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["worldmap.search.backpacks"] = "backpack bag",
 	["worldmap.search.alchemy"] = "alchemist alchemy elixir",
 	["worldmap.search.guild"] = "guild clan",
@@ -3907,12 +3864,9 @@ return {
 	["npc.sergeant.line3"] = "Every bandit has someone selling him information. I am looking for that someone.",
 	["npc.sergeant.where"] = "at the guardhouse",
 	["npc.blacksmith.where"] = "at the forge",
-<<<<<<< HEAD
 	["npc.weaponsmith.where"] = "in the Great Forge",
 	["npc.armorer.where"] = "in the Great Forge",
 	["npc.jeweler.where"] = "in the Great Forge",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.farmer_bartosz.name"] = "Piast the Farmer",
 	["npc.farmer_bartosz.role"] = "Farmer",
 	["npc.farmer_bartosz.greeting"] = "Good soil. Only everything on it wants to eat or rob me.",
@@ -5071,11 +5025,7 @@ return {
 	["mount.mount_vaelgrath.desc"] = "Born in the shadow of dragon wings. Where it treads, the grass turns to frost.",
 	["mount.mount_royal.name"] = "Royal Griffin",
 	["mount.mount_royal.desc"] = "A griffin from Vaelthorn's royal stables, in armor of navy and gold.",
-<<<<<<< HEAD
 	["cosmetic.mountskin_dapple"] = "Merchant's Pack",
-=======
-	["cosmetic.mountskin_dapple"] = "Dapple Grey",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["cosmetic.mountskin_raven"] = "Raven Black",
 	["cosmetic.mountskin_ivory"] = "Ivory",
 	["cosmetic.mountskin_herald"] = "Herald's Colours",
@@ -5084,7 +5034,6 @@ return {
 	["cosmetic.mountskin_meadow"] = "Meadow Colours",
 	["cosmetic.mountskin_dragonslayer"] = "Dragonslayer's Colours",
 	["wardrobe.kind.mountskin"] = "Mounts",
-<<<<<<< HEAD
 	["wardrobe.mountskin.hint"] = "Every mount has its own looks: pick it with ‹ › over the preview.",
 	["cosmetic.mountskin_lion_sun"] = "Sunmane",
 	["cosmetic.mountskin_lion_war"] = "War Lion",
@@ -5100,9 +5049,6 @@ return {
 	["cosmetic.mountskin_griffin_sky"] = "Sky Griffin",
 	["cosmetic.mountskin_griffin_gold"] = "Golden Griffin",
 	["cosmetic.mountskin_griffin_wild"] = "Wild Griffin",
-=======
-	["wardrobe.mountskin.hint"] = "The look works on every mount you own.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["wardrobe.obtain.boss"] = "Loot: {boss}",
 	["wardrobe.obtain.quest"] = "Quest reward: {quest}",
 	["premium.error.notForSale"] = "This cannot be bought. It is earned in the game.",
@@ -8499,11 +8445,7 @@ return {
 	["backpack.overflow"] = "Overflow: take items out before adding new ones.",
 	["backpacks.withPockets"] = "({n} with Merchant's Pockets)",
 	["wardrobe.outfits"] = "Looks",
-<<<<<<< HEAD
 	["wardrobe.outfit.clickToWear"] = "Click to wear",
-=======
-	["wardrobe.outfit.wear"] = "Wear",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["wardrobe.outfit.save"] = "Save current",
 	["wardrobe.outfit.overwrite"] = "Overwrite look {n}?",
 	["wardrobe.outfit.saved"] = "Look {n} saved.",
@@ -8869,7 +8811,6 @@ return {
 	-- S125: weekly EXP, guild board, timed titles, mail with shards and a title
 	["leaderboard.tab.week"] = "This week",
 	["leaderboard.tab.guild"] = "Guilds",
-<<<<<<< HEAD
 	["leaderboard.board.exp_week"] = "This week: levels gained",
 	["leaderboard.board.guild"] = "Guilds: sum of levels",
 	["leaderboard.col.exp"] = "EXP",
@@ -8882,20 +8823,6 @@ return {
 	["leaderboard.week.outside"] = "Outside the top hundred: {levels} lvl this week",
 	["leaderboard.week.lastWinners"] = "Last week's winners",
 	["leaderboard.week.won"] = "Weekly ranking: place {place}, reward mailed.",
-=======
-	["leaderboard.board.exp_week"] = "This week: EXP gained",
-	["leaderboard.board.guild"] = "Guilds: sum of levels",
-	["leaderboard.col.exp"] = "EXP",
-	["leaderboard.col.score"] = "Score",
-	["leaderboard.col.members"] = "Members",
-	["leaderboard.week.resetIn"] = "New week in {d} d {h} h {m} min",
-	["leaderboard.week.rewards"] = "Top three of each bracket: the title “{title}” for {days} days and {first} / {second} / {third} Dragon Shards (by mail).",
-	["leaderboard.week.you"] = "You: place {rank} · {exp} EXP",
-	["leaderboard.week.outside"] = "Outside the top hundred: {exp} EXP this week",
-	["leaderboard.week.otherBracket"] = "Your bracket: levels {bracket}",
-	["leaderboard.week.lastWinners"] = "Last week's winners",
-	["leaderboard.week.won"] = "Weekly ranking: place {place} ({bracket}), reward mailed.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["leaderboard.guild.hint"] = "The score is the sum of the levels of the {n} highest members.",
 	["leaderboard.guild.yours"] = "Your guild: place {rank} · score {score}",
 	["leaderboard.guild.outside"] = "Your guild is outside the top hundred: score {score}",
@@ -8904,22 +8831,14 @@ return {
 	["title.weekly_diligent"] = "Most Diligent of the Week",
 	["title.timedGot"] = "New title: {title} (until {until}).",
 	["title.timedLeft"] = "({d} d {h} h left)",
-<<<<<<< HEAD
 	["mail.subject.weeklyRank"] = "Weekly ranking {week}: place {place}",
-=======
-	["mail.subject.weeklyRank"] = "Weekly ranking {week}: place {place}, levels {bracket}",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["mail.shards"] = "◆ {n} Dragon Shards",
 	["mail.title"] = "Title: {title} (until {until})",
 	["mail.titleExpired"] = "Title: {title} (expired)",
 	["admin.usage.rankweek"] = "/rankweek info | flush | pay [week] | reset | add <EXP>: the weekly ranking (check the week's end with /time)",
 	["admin.usage.rankguild"] = "/rankguild info | push: the guild's ranking score",
 	["admin.usage.timedtitle"] = "/timedtitle <id> [days]: timed title (0 = remove)",
-<<<<<<< HEAD
 	["admin.rank.week"] = "Week {week}, ends in {left}. Your week: {levels} lvl ({exp} EXP). Mode: {mock}. Previous week: {paid}.",
-=======
-	["admin.rank.week"] = "Week {week}, ends in {left}. Your EXP: {exp} (bracket {bracket}). Mode: {mock}. Previous week: {paid}.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["admin.rank.flushed"] = "Weekly score written.",
 	["admin.rank.paid"] = "Week {week} is already paid.",
 	["admin.rank.paying"] = "Week {week} payout: {n} parcels.",
@@ -8967,11 +8886,7 @@ return {
 	["npc.arenamaster.line1"] = "The rules are simple: two won rounds, three potions and no blessings. The rest is up to you.",
 	["npc.arenamaster.line2"] = "Whoever steps off the sand loses. Honour knows no excuses.",
 	["npc.arenamaster.line3"] = "Every month a new season begins. The best keep part of their glory, the rest start anew.",
-<<<<<<< HEAD
 	["npc.arenamaster.where"] = "by the south gate of Ristalle",
-=======
-	["npc.arenamaster.where"] = "by the north gate of Ristalle",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["worldmap.search.arena"] = "arena ranked duel fight rating season arena master",
 	["npc.service.arena"] = "Ranked arena",
 	["window.arena.title"] = "Arena",
@@ -9156,11 +9071,8 @@ return {
 	["arena.match.found3"] = "3 vs 3 match found",
 	["arena.offer.team"] = "Your team: {names}",
 	["arena.offer.them"] = "Opponents: {names}",
-<<<<<<< HEAD
 	["arena.team.you"] = "You",
 	["arena.team.rival"] = "Rival",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["arena.team.ally"] = "Your team",
 	["arena.team.enemy"] = "Opponents",
 	["arena.team.out"] = "{name} leaves the sand.",
@@ -9212,21 +9124,13 @@ return {
 	["worldmap.search.arenashop"] = "arena shop arena tokens blessings return stones transmutation stone essence upgrades weapon look mount frame gladiator aura",
 	["arena.season.rewards"] = "Rewards",
 	["arena.season.short"] = "{month}.{year}",
-<<<<<<< HEAD
 	["arena.season.minPlayed"] = "Matches this season: 1 vs 1 {n}/{min} · 3 vs 3 {n3}/{min}",
-=======
-	["arena.season.minPlayed"] = "Matches this season: {n}/{min}",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["arena.season.howTo"] = "You receive the reward for your best tier of the season when you first log in in the new season.",
 	["arena.season.rewarded"] = "Season rewards ({tier}) are in your wardrobe and mail.",
 	["arena.season.last"] = "For season {season}: {tier}",
 	["arena.season.range"] = "{min}–{max}",
 	["arena.season.rangeTop"] = "from {min}",
-<<<<<<< HEAD
 	["arena.season.yourTier"] = "Season reward now: {tier}. It counts your best season peak in a mode with at least {min} rated matches (1 vs 1 or 3 vs 3), not your current rating.",
-=======
-	["arena.season.yourTier"] = "Your tier now: {tier} (the best 1 vs 1 or 3 vs 3 peak)",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["mail.subject.arenaSeason"] = "Arena season reward {season}: {tier}",
 	["arena.hof.title"] = "Arena Hall of Fame, season {season}",
 	["arena.hof.empty"] = "The first arena season is still under way.",
@@ -9243,10 +9147,7 @@ return {
 	["leaderboard.podium.level"] = "Level {level}",
 	["leaderboard.podium.rating"] = "Rating {rating}",
 	["leaderboard.podium.exp"] = "{exp} EXP",
-<<<<<<< HEAD
 	["leaderboard.podium.levels"] = "{levels} lvl",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["leaderboard.col.time"] = "Time",
 	["leaderboard.time.m"] = "{m} min",
 	["leaderboard.time.hm"] = "{h} h {m} min",
@@ -9354,11 +9255,7 @@ return {
 	["tourney.title"] = "Champion's Tournament",
 	["tourney.tab"] = "Tournament",
 	["tourney.desc"] = "Every Saturday the best fighters of each bracket fight for the title of Champion of Vaelthorn.",
-<<<<<<< HEAD
 	["tourney.when"] = "Saturday {pl} Polish time ({local} your time)",
-=======
-	["tourney.when"] = "Saturday {utc} UTC ({local} your time)",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["tourney.phase.idle"] = "Signups open at {time}.",
 	["tourney.phase.signup"] = "Signups are open until {time}.",
 	["tourney.phase.closed"] = "Signups are closed. Invitations at {time}.",
@@ -9439,14 +9336,9 @@ return {
 	["arena.rewards.spend"] = "Spend tokens in the arena shop: upgrades, looks, blessings.",
 	["arena.rewards.season"] = "Season (a month)",
 	["arena.rewards.tourney"] = "Champion's Tournament (Saturday)",
-<<<<<<< HEAD
 	["tourney.rewards.info"] = "Rewards arrive by mail after the final, and the Champion's title lasts {days} days and their statue stands in the city. Every fighter gets {tokens} Arena Tokens. Shards are full from {full} players and shrink with fewer (min. {min}%).",
 	["tourney.rewards.titleDays"] = "{title} · {days} days",
 	["tourney.rewards.upTo"] = "up to {n}",
-=======
-	["tourney.rewards.info"] = "Rewards arrive by mail after the final. The Champion's title lasts {days} days and their statue stands in the city. Everyone who shows up gets {tokens} Arena Tokens.",
-	["tourney.rewards.titleDays"] = "{title} · {days} days",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["tourney.rewards.semis"] = "Semifinalists",
 	["tourney.rewards.everyone"] = "Every fighter",
 	["tourney.hall.none"] = "Nobody has won the Champion's title yet.",
@@ -11149,19 +11041,11 @@ return {
 	["ach.invasion2.name"] = "Shield of the Realms",
 	["ach.invasion2.desc"] = "Repel an Invasion (times: {goal}).",
 	["ach.craft1.name"] = "Journeyman",
-<<<<<<< HEAD
 	["ach.craft1.desc"] = "Forge {goal} items at the Great Forge.",
 	["ach.craft2.name"] = "Smith",
 	["ach.craft2.desc"] = "Forge {goal} items at the Great Forge.",
 	["ach.craft3.name"] = "Master Smith",
 	["ach.craft3.desc"] = "Forge {goal} items at the Great Forge.",
-=======
-	["ach.craft1.desc"] = "Forge {goal} items at the smith.",
-	["ach.craft2.name"] = "Smith",
-	["ach.craft2.desc"] = "Forge {goal} items at the smith.",
-	["ach.craft3.name"] = "Master Smith",
-	["ach.craft3.desc"] = "Forge {goal} items at the smith.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["ach.upgrade7.name"] = "Tempered Steel",
 	["ach.upgrade7.desc"] = "Upgrade an item to +7 or higher (times: {goal}).",
 	["ach.upgrade9.name"] = "Master of the Forge",
@@ -11460,11 +11344,7 @@ return {
 	["cosmetic.title_s1_frostwarden"] = "Title: Frostwarden",
 	["cosmetic.outfit_s1_frostwarden"] = "Frostwarden's Garb",
 	["cosmetic.weapon_s1_rime"] = "Rime on the Blade",
-<<<<<<< HEAD
 	["cosmetic.mountskin_s1_frost"] = "Frost Drake",
-=======
-	["cosmetic.mountskin_s1_frost"] = "Frost Steed",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["cosmetic.pet_s1_snowfox"] = "Snow Fox",
 	["cosmetic.levelup_s1_aurora"] = "Aurora Rise",
 	["cosmetic.aura_s1_winterheart"] = "Heart of Winter",
@@ -11663,13 +11543,8 @@ return {
 	["loot.firstDrop"] = "Something shines! Your first valuable find, pick it up.",
 	["reveal.titleFirst"] = "Your first valuable find!",
 	["unlock.dungeon"] = "Level {level}: first dungeon open. Find it on the map.",
-<<<<<<< HEAD
 	["unlock.mounts"] = "Level {level}: mounts! City stable and the “⋯” menu.",
 	["unlock.arena"] = "Level {level}: the PvP arena is open, in the “⋯” menu.",
-=======
-	["unlock.mounts"] = "Level {level}: mounts! Stable in the city, window under ⋯.",
-	["unlock.arena"] = "Level {level}: the PvP arena is open. Find it under ⋯.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["mail.subject.tutorial"] = "First steps reward",
 	["cosmetic.title_firststeps"] = "Title: First Steps",
 	["title.firststeps"] = "First Steps",
@@ -11975,7 +11850,6 @@ return {
 	["guild.sys.feast"] = "{name} holds the {feast} for {hours} h!",
 	["guild.log.feast"] = "{name} holds the {feast} (◉ {amount}).",
 	["guild.error.feastRunning"] = "This feast is already running.",
-<<<<<<< HEAD
 	-- 2026-12-13: the boss gates and the boss's arrival (Data/BossGates, BossGateController, BossIntroController)
 	["bossGate.level"] = "Level {level}",
 	["bossGate.grimrok.tag"] = "The war drums are already beating.",
@@ -11983,6 +11857,4 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }

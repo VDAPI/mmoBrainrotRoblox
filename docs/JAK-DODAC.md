@@ -568,16 +568,11 @@
   zostają, robiono pod obrys starej sztywnej szaty, więc nowa go trzyma (`kitview.kit_on_body(..., covered=True)` daje
   stary obrys), punkty poza klatką zewnętrzną (wypisuje build) tylko w zakryciach (wnętrze rękawa przy tułowiu).
   Import: Studio Import 3D wszystkich `lc_*.fbx`, potem `tools/studio/sort_imports.luau` w Command Bar
-<<<<<<< HEAD
   (`Assets.Layered.<nazwa>`: Accessory, Handle z WrapLayer; 2026-12-13: ustawia `Handle.DoubleSided` i to samo na
   kopiach `lr_*` w zestawie, bo ściany warstw są jednostronne i wnętrze rękawa / spódnicy prześwitywało; skrypt gry
   tej właściwości nie zapisze). W grze `Logic/LayeredLook.worn` (wszystkie warstwy są, nigdy w podglądzie ani na
   figurze `rigid` z `AvatarBuild.applyProcedural`: ViewportFrame i posąg bez Humanoida nie dopasowują warstw, surowe
   stały obok ciała) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
-=======
-  (`Assets.Layered.<nazwa>`: Accessory, Handle z WrapLayer). W grze `Logic/LayeredLook.worn` (wszystkie warstwy są,
-  nigdy w podglądzie) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   wyłączony: własne wagi). Test `layeredlook.spec`.
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
@@ -604,7 +599,6 @@
   `petrigs.spec`). Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
   na wiki: `python tools/pets/wiki_render.py wiki/public/img/mobs art/pets/pet_<id>.glb` i wpis `{ "fixed": true }`
   w `tools/wiki-renders/overrides.json` (wtedy `npm run renders` go nie nadpisuje), potem `npm run renders` (manifest).
-<<<<<<< HEAD
 
 ## Wygląd wierzchowca (2026-12-13)
 1. `Data/Cosmetics`: wpis `mountSkin("<id>", "mount_<wierzchowiec>", cena, ikona, fx)` (albo stary wygląd w
@@ -615,5 +609,3 @@
 3. Właściciel: Import 3D (Rig Type Custom) → `tools/studio/sort_imports.luau` → `Assets.MountGear` → Ctrl+S.
    Gra (`Util/MountGear`) skaluje i ustawia zestaw po kościach, `Anim/QuadRig` kopiuje ruch kości ciała na kości zestawu.
 4. Wygląd jest per wierzchowiec: `account.cosmetics.mountSkins[mountId]`; garderoba pokazuje wygląd na jego zwierzęciu.
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)

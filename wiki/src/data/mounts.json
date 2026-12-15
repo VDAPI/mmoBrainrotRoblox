@@ -20,11 +20,7 @@
     {"boss":"vaelgrath","chance":0.01,"color":"#DCE8F0","color2":"#9FD8F5","desc":{"en":"Born in the shadow of dragon wings. Where it treads, the grass turns to frost.","pl":"Zrodzony w cieniu smoczych skrzydeł. Tam, gdzie stąpa, trawa pokrywa się szronem."},"id":"mount_vaelgrath","kills":100,"name":{"en":"Vaelgrath's Frosthorn","pl":"Szronoróg Vaelgratha"},"source":"boss","startLevel":6}
   ],
   "skins": [
-<<<<<<< HEAD
     {"id":"mountskin_dapple","name":{"en":"Merchant's Pack","pl":"Kupiecki juk"},"source":"shop"},
-=======
-    {"id":"mountskin_dapple","name":{"en":"Dapple Grey","pl":"Siwy jabłkowity"},"source":"shop"},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"id":"mountskin_raven","name":{"en":"Raven Black","pl":"Kruczy"},"source":"shop"},
     {"id":"mountskin_ivory","name":{"en":"Ivory","pl":"Kość słoniowa"},"source":"shop"},
     {"id":"mountskin_herald","name":{"en":"Herald's Colours","pl":"Barwy herolda"},"source":"shop"},
@@ -34,7 +30,6 @@
     {"id":"mountskin_dragonslayer","name":{"en":"Dragonslayer's Colours","pl":"Barwy Pogromcy Smoka"},"quest":{"en":"Vaelgrath","pl":"Vaelgrath"},"source":"quest"},
     {"id":"mountskin_spring","name":{"en":"First Spring Tack","pl":"Rząd Pierwszej Wiosny"},"quest":{"en":"The First Spring","pl":"Pierwsza Wiosna"},"source":"quest"},
     {"id":"mountskin_lantern","name":{"en":"Lantern Warden's Caparison","pl":"Czaprak straży latarń"},"quest":{"en":"The Lamplighter","pl":"Latarnik"},"source":"quest"},
-<<<<<<< HEAD
     {"id":"mountskin_gladiator","name":{"en":"Gladiator's Barding","pl":"Rząd Gladiatora"},"source":"shop"},
     {"id":"mountskin_lion_sun","name":{"en":"Sunmane","pl":"Grzywa Słońca"},"source":"shop"},
     {"id":"mountskin_lion_war","name":{"en":"War Lion","pl":"Lew Wojenny"},"source":"shop"},
@@ -50,8 +45,5 @@
     {"id":"mountskin_griffin_sky","name":{"en":"Sky Griffin","pl":"Gryf Niebios"},"source":"shop"},
     {"id":"mountskin_griffin_gold","name":{"en":"Golden Griffin","pl":"Złoty Gryf"},"source":"shop"},
     {"id":"mountskin_griffin_wild","name":{"en":"Wild Griffin","pl":"Dziki Gryf"},"source":"shop"}
-=======
-    {"id":"mountskin_gladiator","name":{"en":"Gladiator's Barding","pl":"Rząd Gladiatora"},"source":"shop"}
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   ]
 }

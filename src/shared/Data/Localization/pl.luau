@@ -656,11 +656,7 @@ return {
 	["item.giant_rune.name"] = "Runa Olbrzyma",
 	["item.giant_rune.desc"] = "Nosi ją mroźny olbrzym. Do legendarnej broni.",
 	["item.rare_heartwood.name"] = "Serce Starodrzewu",
-<<<<<<< HEAD
 	["item.rare_heartwood.desc"] = "Rzadki materiał Łąk (elity, Elity II, boss). Do legendarnych i mitycznych przedmiotów w Wielkiej Kuźni.",
-=======
-	["item.rare_heartwood.desc"] = "Rzadki materiał Łąk (elity, Elity II, boss). Do legendarnych i mitycznych przedmiotów u kowala.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["item.rare_moonshard.name"] = "Odłamek Księżyca",
 	["item.rare_moonshard.desc"] = "Rzadki materiał Mrocznego Lasu (elity, Elity II, boss). Do legendarnych i mitycznych przedmiotów.",
 	["item.rare_emberheart.name"] = "Żarzące Serce",
@@ -1010,11 +1006,7 @@ return {
 	["tooltip.use.upgrade"] = "• ulepszanie u kowala: +{from}…+{to}",
 	["tooltip.use.upgradeOnly"] = "• ulepszanie u kowala: +{from}…+{to} ({rarities})",
 	["tooltip.use.alchemy"] = "• alchemia: {names}",
-<<<<<<< HEAD
 	["tooltip.use.crafting"] = "• Wielka Kuźnia: przedmioty z progów {from}–{to}",
-=======
-	["tooltip.use.crafting"] = "• kowal: przedmioty z progów {from}–{to}",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["tooltip.use.quest"] = "• questy: {names}",
 	["tooltip.use.sell"] = "• sprzedaż kupcom",
 	["tooltip.use.andMore"] = "{names} i {n} innych",
@@ -1451,7 +1443,6 @@ return {
 	["npc.healer.greeting"] = "Rany, trucizny, klątwy... Mam miksturę. Na resztę bandaż.",
 	["npc.blacksmith.name"] = "Kowal Dorgan",
 	["npc.blacksmith.greeting"] = "Stal pamięta każde uderzenie.",
-<<<<<<< HEAD
 	["npc.blacksmith.greeting.info"] = "Ulepszam, przemieniam premie i zmieniam wygląd. Wykuwanie jest u moich sąsiadów.",
 	["npc.weaponsmith.name"] = "Mistrz Oręża Brannoc",
 	["npc.weaponsmith.greeting"] = "Ostrze kuje się raz, a służy całe życie.",
@@ -1462,9 +1453,6 @@ return {
 	["npc.jeweler.name"] = "Jubiler Orsino",
 	["npc.jeweler.greeting"] = "Każdy kamień ma duszę. Ja tylko daję jej oprawę.",
 	["npc.jeweler.greeting.info"] = "Naszyjniki, pierścienie i talizmany. Przynieś kruszec i esencję.",
-=======
-	["npc.blacksmith.greeting.info"] = "Przynieś rudę i esencję, a zapamięta i Ciebie.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.alchemist.name"] = "Alchemiczka Ysolde",
 	["npc.alchemist.greeting"] = "Cierpliwości. Dobre eliksiry wymagają prawdziwego czasu.",
 	["npc.merchant.name"] = "Kupiec Tobiasz",
@@ -1489,14 +1477,10 @@ return {
 	["npc.service.shop"] = "Sklep",
 	["npc.service.heal"] = "Ulecz mnie",
 	["npc.service.deposit"] = "Depozyt",
-<<<<<<< HEAD
 	["npc.service.blacksmith"] = "Ulepszanie",
 	["npc.service.weaponsmith"] = "Wykuj broń",
 	["npc.service.armorer"] = "Wykuj zbroję",
 	["npc.service.jeweler"] = "Wykuj biżuterię",
-=======
-	["npc.service.blacksmith"] = "Kuźnia",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.service.backpacks"] = "Plecaki",
 	["npc.service.alchemy"] = "Alchemia",
 	["npc.service.guild"] = "Gildia",
@@ -1508,14 +1492,10 @@ return {
 	["heal.done"] = "Czujesz się odnowiony.",
 	["window.shop.title"] = "Sklep",
 	["window.deposit.title"] = "Depozyt",
-<<<<<<< HEAD
 	["window.blacksmith.title"] = "Kowal",
 	["window.weaponsmith.title"] = "Mistrz Oręża",
 	["window.armorer.title"] = "Zbrojmistrzyni",
 	["window.jeweler.title"] = "Jubiler",
-=======
-	["window.blacksmith.title"] = "Kuźnia",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["window.backpacks.title"] = "Plecaki",
 	["window.npc.title"] = "Rozmowa",
 	["window.unbind.title"] = "Rozwiąż przedmiot",
@@ -1824,11 +1804,7 @@ return {
 	["tip.10"] = "W żółtych strefach walczyć mogą tylko gracze z włączonym PvP.",
 
 	-- Admin (S08)
-<<<<<<< HEAD
 	["admin.usage.maps"] = "/maps: lista map (✓ = zbudowana)",
-=======
-	["admin.usage.maps"] = "/maps: lista map (✔ = zbudowana)",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["admin.usage.rebuild"] = "/rebuild <mapId>: przebuduj mapę",
 	["admin.usage.kit"] = "/kit on, off albo auto: zestaw modeli (drzewa, skały, krzaki) zamiast klocków na tym serwerze, przebudowuje bieżącą mapę",
 	["admin.usage.nearby"] = "/nearby [promień]: spawnery w pobliżu",
@@ -2070,13 +2046,8 @@ return {
 	["trade.gold"] = "Złoto",
 	["trade.setGold"] = "Ustaw",
 	["trade.value"] = "Wartość: {value}",
-<<<<<<< HEAD
 	["trade.acceptedMark"] = "✓ zaakceptowano",
 	["trade.confirmedMark"] = "✓✓ potwierdzono",
-=======
-	["trade.acceptedMark"] = "✔ zaakceptowano",
-	["trade.confirmedMark"] = "✔✔ potwierdzono",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["trade.accept"] = "Akceptuj",
 	["trade.unaccept"] = "Zmień ofertę",
 	["trade.confirm"] = "Potwierdź",
@@ -2527,18 +2498,11 @@ return {
 	["arena.rules.1v1.short"] = "Do {wins} wygranych rund · {potions} mikstury na mecz",
 	["arena.rules.3v3.short"] = "Jedna runda do {time} · {potions} mikstury na mecz",
 	["arena.net.waitingLocal.short"] = "Nikt inny teraz nie czeka.",
-<<<<<<< HEAD
 	["arena.season.yourTier.short"] = "Nagroda sezonu: {tier}",
 	["arena.season.yourTier.none"] = "Nagroda sezonu: jeszcze brak",
 	["bloodmoon.desc.short"] = "Dwa razy w tygodniu regiony stają się strefą PvP.",
 	["bloodmoon.window.localOnly.short"] = "Ranking tylko tego serwera",
 	["leaderboard.week.rewards.short"] = "Top 3: tytuł „{title}” i Smocza Waluta",
-=======
-	["arena.season.yourTier.short"] = "Twój próg: {tier}",
-	["bloodmoon.desc.short"] = "Dwa razy w tygodniu regiony stają się strefą PvP.",
-	["bloodmoon.window.localOnly.short"] = "Ranking tylko tego serwera",
-	["leaderboard.week.rewards.short"] = "Top 3 przedziału: tytuł „{title}” i Smocza Waluta",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["season.how.limits.short"] = "Stopień to {tier} pkt. Potwory: do {kill} pkt/dzień.",
 	["season.soon.desc.short"] = "Data kolejnego sezonu jeszcze nieznana.",
 	["death.protectionNote.info"] = "Nikt cię nie zaatakuje, a twój pierwszy atak kończy ochronę.",
@@ -3552,12 +3516,9 @@ return {
 	["menu.mapCloseOnWalk"] = "Zamykaj mapę przy „Idź”",
 	["npc.healer.role"] = "Lekarka",
 	["npc.blacksmith.role"] = "Kowal",
-<<<<<<< HEAD
 	["npc.weaponsmith.role"] = "Mistrz Oręża",
 	["npc.armorer.role"] = "Zbrojmistrzyni",
 	["npc.jeweler.role"] = "Jubiler",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.alchemist.role"] = "Alchemiczka",
 	["npc.merchant.role"] = "Kupiec",
 	["npc.backpacker.role"] = "Kaletniczka",
@@ -3574,14 +3535,10 @@ return {
 	["worldmap.search.shop"] = "sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt",
 	["worldmap.search.heal"] = "leczenie lekarz zdrowie mikstury",
 	["worldmap.search.deposit"] = "bank depozyt skarbiec schowek",
-<<<<<<< HEAD
 	["worldmap.search.blacksmith"] = "kowal kuźnia ulepszanie przemiana efekt wygląd rozbijanie",
 	["worldmap.search.weaponsmith"] = "płatnerz mistrz oręża broń tarcza kołczan wykuwanie kuźnia rozbijanie",
 	["worldmap.search.armorer"] = "zbrojmistrz zbroja hełm rękawice buty wykuwanie kuźnia rozbijanie",
 	["worldmap.search.jeweler"] = "jubiler biżuteria naszyjnik pierścień talizman wykuwanie kuźnia rozbijanie",
-=======
-	["worldmap.search.blacksmith"] = "kowal kuźnia ulepszanie rozbijanie wytwarzanie",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["worldmap.search.backpacks"] = "plecak torba sakwa",
 	["worldmap.search.alchemy"] = "alchemik alchemia eliksir",
 	["worldmap.search.guild"] = "gildia klan",
@@ -3905,12 +3862,9 @@ return {
 	["npc.sergeant.line3"] = "Każdy bandyta ma kogoś, kto mu sprzedaje informacje. Szukam tego kogoś.",
 	["npc.sergeant.where"] = "w wartowni",
 	["npc.blacksmith.where"] = "w kuźni",
-<<<<<<< HEAD
 	["npc.weaponsmith.where"] = "w Wielkiej Kuźni",
 	["npc.armorer.where"] = "w Wielkiej Kuźni",
 	["npc.jeweler.where"] = "w Wielkiej Kuźni",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["npc.farmer_bartosz.name"] = "Farmer Bartosz",
 	["npc.farmer_bartosz.role"] = "Farmer",
 	["npc.farmer_bartosz.greeting"] = "Ziemia dobra. Wszystko na niej chce mnie zjeść lub okraść.",
@@ -5069,11 +5023,7 @@ return {
 	["mount.mount_vaelgrath.desc"] = "Zrodzony w cieniu smoczych skrzydeł. Tam, gdzie stąpa, trawa pokrywa się szronem.",
 	["mount.mount_royal.name"] = "Królewski Gryf",
 	["mount.mount_royal.desc"] = "Gryf z królewskich stajni Vaelthornu, w zbroi z granatu i złota.",
-<<<<<<< HEAD
 	["cosmetic.mountskin_dapple"] = "Kupiecki juk",
-=======
-	["cosmetic.mountskin_dapple"] = "Siwy jabłkowity",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["cosmetic.mountskin_raven"] = "Kruczy",
 	["cosmetic.mountskin_ivory"] = "Kość słoniowa",
 	["cosmetic.mountskin_herald"] = "Barwy herolda",
@@ -5082,7 +5032,6 @@ return {
 	["cosmetic.mountskin_meadow"] = "Barwy Łąk",
 	["cosmetic.mountskin_dragonslayer"] = "Barwy Pogromcy Smoka",
 	["wardrobe.kind.mountskin"] = "Wierzchowce",
-<<<<<<< HEAD
 	["wardrobe.mountskin.hint"] = "Każdy wierzchowiec ma własne wyglądy: wybierz go strzałkami ‹ › nad podglądem.",
 	["cosmetic.mountskin_lion_sun"] = "Grzywa Słońca",
 	["cosmetic.mountskin_lion_war"] = "Lew Wojenny",
@@ -5098,9 +5047,6 @@ return {
 	["cosmetic.mountskin_griffin_sky"] = "Gryf Niebios",
 	["cosmetic.mountskin_griffin_gold"] = "Złoty Gryf",
 	["cosmetic.mountskin_griffin_wild"] = "Dziki Gryf",
-=======
-	["wardrobe.mountskin.hint"] = "Wygląd działa na każdego twojego wierzchowca.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["wardrobe.obtain.boss"] = "Łup: {boss}",
 	["wardrobe.obtain.quest"] = "Nagroda za quest: {quest}",
 	["premium.error.notForSale"] = "Tego nie da się kupić. Zdobywa się to w grze.",
@@ -8497,11 +8443,7 @@ return {
 	["backpack.overflow"] = "Nadmiar: wyjmij przedmiot, zanim dołożysz nowe.",
 	["backpacks.withPockets"] = "({n} z Kieszeniami Kupca)",
 	["wardrobe.outfits"] = "Zestawy",
-<<<<<<< HEAD
 	["wardrobe.outfit.clickToWear"] = "Kliknij, aby założyć",
-=======
-	["wardrobe.outfit.wear"] = "Załóż",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["wardrobe.outfit.save"] = "Zapisz obecny",
 	["wardrobe.outfit.overwrite"] = "Nadpisać zestaw {n}?",
 	["wardrobe.outfit.saved"] = "Zapisano zestaw {n}.",
@@ -8867,7 +8809,6 @@ return {
 	-- S125: weekly EXP, guild board, timed titles, mail with shards and a title
 	["leaderboard.tab.week"] = "Tydzień",
 	["leaderboard.tab.guild"] = "Gildie",
-<<<<<<< HEAD
 	["leaderboard.board.exp_week"] = "Tydzień: zdobyte poziomy",
 	["leaderboard.board.guild"] = "Gildie: suma poziomów",
 	["leaderboard.col.exp"] = "EXP",
@@ -8880,20 +8821,6 @@ return {
 	["leaderboard.week.outside"] = "Poza pierwszą setką: {levels} poz. w tym tygodniu",
 	["leaderboard.week.lastWinners"] = "Zwycięzcy poprzedniego tygodnia",
 	["leaderboard.week.won"] = "Tydzień: {place}. miejsce, nagroda na poczcie.",
-=======
-	["leaderboard.board.exp_week"] = "Tydzień: zdobyty EXP",
-	["leaderboard.board.guild"] = "Gildie: suma poziomów",
-	["leaderboard.col.exp"] = "EXP",
-	["leaderboard.col.score"] = "Wynik",
-	["leaderboard.col.members"] = "Członkowie",
-	["leaderboard.week.resetIn"] = "Nowy tydzień za {d} d {h} h {m} min",
-	["leaderboard.week.rewards"] = "Najlepsza trójka przedziału: tytuł „{title}” na {days} dni i {first} / {second} / {third} Smoczej Waluty (pocztą).",
-	["leaderboard.week.you"] = "Ty: miejsce {rank} · {exp} EXP",
-	["leaderboard.week.outside"] = "Poza pierwszą setką: {exp} EXP w tym tygodniu",
-	["leaderboard.week.otherBracket"] = "Twój przedział: poziomy {bracket}",
-	["leaderboard.week.lastWinners"] = "Zwycięzcy poprzedniego tygodnia",
-	["leaderboard.week.won"] = "Tydzień: {place}. miejsce ({bracket}), nagroda na poczcie.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["leaderboard.guild.hint"] = "Wynik to suma poziomów {n} najwyższych członków.",
 	["leaderboard.guild.yours"] = "Twoja gildia: miejsce {rank} · wynik {score}",
 	["leaderboard.guild.outside"] = "Twoja gildia poza pierwszą setką: wynik {score}",
@@ -8902,22 +8829,14 @@ return {
 	["title.weekly_diligent"] = "Najpilniejszy Tygodnia",
 	["title.timedGot"] = "Nowy tytuł: {title} (do {until}).",
 	["title.timedLeft"] = "(jeszcze {d} d {h} h)",
-<<<<<<< HEAD
 	["mail.subject.weeklyRank"] = "Ranking tygodnia {week}: {place}. miejsce",
-=======
-	["mail.subject.weeklyRank"] = "Ranking tygodnia {week}: {place}. miejsce, poziomy {bracket}",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["mail.shards"] = "◆ {n} Smoczej Waluty",
 	["mail.title"] = "Tytuł: {title} (do {until})",
 	["mail.titleExpired"] = "Tytuł: {title} (termin minął)",
 	["admin.usage.rankweek"] = "/rankweek info | flush | pay [tydzień] | reset | add <EXP>: ranking tygodnia (koniec tygodnia sprawdzisz po /time)",
 	["admin.usage.rankguild"] = "/rankguild info | push: wynik gildii w rankingu",
 	["admin.usage.timedtitle"] = "/timedtitle <id> [dni]: tytuł czasowy (0 = zdejmij)",
-<<<<<<< HEAD
 	["admin.rank.week"] = "Tydzień {week}, koniec za {left}. Twój tydzień: {levels} poz. ({exp} EXP). Tryb: {mock}. Poprzedni tydzień: {paid}.",
-=======
-	["admin.rank.week"] = "Tydzień {week}, koniec za {left}. Twój EXP: {exp} (przedział {bracket}). Tryb: {mock}. Poprzedni tydzień: {paid}.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["admin.rank.flushed"] = "Zapisano wynik tygodnia.",
 	["admin.rank.paid"] = "Tydzień {week} jest już wypłacony.",
 	["admin.rank.paying"] = "Wypłata tygodnia {week}: przesyłek {n}.",
@@ -8965,11 +8884,7 @@ return {
 	["npc.arenamaster.line1"] = "Zasady są proste: dwie wygrane rundy, trzy mikstury i żadnych błogosławieństw. Reszta zależy od ciebie.",
 	["npc.arenamaster.line2"] = "Kto schodzi z piasku, ten przegrywa. Honor nie zna wymówek.",
 	["npc.arenamaster.line3"] = "Co miesiąc zaczynamy nowy sezon. Najlepsi zachowują część chwały, reszta zaczyna od nowa.",
-<<<<<<< HEAD
 	["npc.arenamaster.where"] = "przy południowym wejściu Ristalle",
-=======
-	["npc.arenamaster.where"] = "przy północnym wejściu Ristalle",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["worldmap.search.arena"] = "arena ranking pojedynek walka rating sezon mistrz areny",
 	["npc.service.arena"] = "Arena rankingowa",
 	["window.arena.title"] = "Arena",
@@ -9154,11 +9069,8 @@ return {
 	["arena.match.found3"] = "Znaleziono mecz 3 na 3",
 	["arena.offer.team"] = "Twoja drużyna: {names}",
 	["arena.offer.them"] = "Przeciwnicy: {names}",
-<<<<<<< HEAD
 	["arena.team.you"] = "Ty",
 	["arena.team.rival"] = "Rywal",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["arena.team.ally"] = "Twoja drużyna",
 	["arena.team.enemy"] = "Przeciwnicy",
 	["arena.team.out"] = "{name} schodzi z piasku.",
@@ -9210,21 +9122,13 @@ return {
 	["worldmap.search.arenashop"] = "sklep areny żetony areny błogosławieństwa kamienie powrotu kamień przemiany esencja ulepszenia wygląd broni wierzchowiec ramka aura gladiatora",
 	["arena.season.rewards"] = "Nagrody",
 	["arena.season.short"] = "{month}.{year}",
-<<<<<<< HEAD
 	["arena.season.minPlayed"] = "Mecze w sezonie: 1 na 1 {n}/{min} · 3 na 3 {n3}/{min}",
-=======
-	["arena.season.minPlayed"] = "Mecze w sezonie: {n}/{min}",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["arena.season.howTo"] = "Nagrodę za najwyższy próg sezonu dostaniesz przy pierwszym wejściu w nowym sezonie.",
 	["arena.season.rewarded"] = "Nagrody sezonu ({tier}) w garderobie i na poczcie.",
 	["arena.season.last"] = "Za sezon {season}: {tier}",
 	["arena.season.range"] = "{min}–{max}",
 	["arena.season.rangeTop"] = "od {min}",
-<<<<<<< HEAD
 	["arena.season.yourTier"] = "Nagroda sezonu teraz: {tier}. Liczy się najwyższy szczyt sezonu w trybie, w którym masz co najmniej {min} meczów rankingowych (1 na 1 albo 3 na 3), a nie rating teraz.",
-=======
-	["arena.season.yourTier"] = "Twój próg teraz: {tier} (najlepszy szczyt 1 na 1 albo 3 na 3)",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["mail.subject.arenaSeason"] = "Nagroda sezonu areny {season}: {tier}",
 	["arena.hof.title"] = "Sala Sław Areny, sezon {season}",
 	["arena.hof.empty"] = "Pierwszy sezon areny jeszcze trwa.",
@@ -9241,10 +9145,7 @@ return {
 	["leaderboard.podium.level"] = "Poziom {level}",
 	["leaderboard.podium.rating"] = "Rating {rating}",
 	["leaderboard.podium.exp"] = "{exp} EXP",
-<<<<<<< HEAD
 	["leaderboard.podium.levels"] = "{levels} poz.",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["leaderboard.col.time"] = "Czas",
 	["leaderboard.time.m"] = "{m} min",
 	["leaderboard.time.hm"] = "{h} godz. {m} min",
@@ -9352,11 +9253,7 @@ return {
 	["tourney.title"] = "Turniej Czempiona",
 	["tourney.tab"] = "Turniej",
 	["tourney.desc"] = "Co sobotę najlepsi wojownicy każdego przedziału walczą o tytuł Czempiona Vaelthorn.",
-<<<<<<< HEAD
 	["tourney.when"] = "Sobota {pl} czasu polskiego (u ciebie {local})",
-=======
-	["tourney.when"] = "Sobota {utc} UTC (u ciebie {local})",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["tourney.phase.idle"] = "Zapisy otworzą się {time}.",
 	["tourney.phase.signup"] = "Zapisy trwają do {time}.",
 	["tourney.phase.closed"] = "Zapisy zamknięte. Zaproszenia o {time}.",
@@ -9437,14 +9334,9 @@ return {
 	["arena.rewards.spend"] = "Żetony wydasz w Sklepie areny: ulepszenia, wyglądy, błogosławieństwa.",
 	["arena.rewards.season"] = "Za sezon (miesiąc)",
 	["arena.rewards.tourney"] = "Turniej Czempiona (sobota)",
-<<<<<<< HEAD
 	["tourney.rewards.info"] = "Nagrody przychodzą pocztą po finale, a tytuł Czempiona trwa {days} dni, a w mieście staje jego posąg. Każdy uczestnik dostaje {tokens} Żetonów Areny. Odłamki są pełne od {full} graczy, przy mniejszej liczbie maleją (min. {min}%).",
 	["tourney.rewards.titleDays"] = "{title} · {days} dni",
 	["tourney.rewards.upTo"] = "do {n}",
-=======
-	["tourney.rewards.info"] = "Nagrody przychodzą pocztą po finale. Tytuł Czempiona trwa {days} dni, a w mieście staje jego posąg. Każdy, kto stawi się na turniej, dostaje {tokens} Żetonów Areny.",
-	["tourney.rewards.titleDays"] = "{title} · {days} dni",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["tourney.rewards.semis"] = "Półfinaliści",
 	["tourney.rewards.everyone"] = "Każdy uczestnik",
 	["tourney.hall.none"] = "Jeszcze nikt nie zdobył tytułu Czempiona.",
@@ -11147,19 +11039,11 @@ return {
 	["ach.invasion2.name"] = "Tarcza Krain",
 	["ach.invasion2.desc"] = "Odeprzyj Inwazję (razy: {goal}).",
 	["ach.craft1.name"] = "Czeladnik",
-<<<<<<< HEAD
 	["ach.craft1.desc"] = "Wykuj w Wielkiej Kuźni {goal} przedmiotów.",
 	["ach.craft2.name"] = "Kowal",
 	["ach.craft2.desc"] = "Wykuj w Wielkiej Kuźni {goal} przedmiotów.",
 	["ach.craft3.name"] = "Mistrz Kowalski",
 	["ach.craft3.desc"] = "Wykuj w Wielkiej Kuźni {goal} przedmiotów.",
-=======
-	["ach.craft1.desc"] = "Wykuj u kowala {goal} przedmiotów.",
-	["ach.craft2.name"] = "Kowal",
-	["ach.craft2.desc"] = "Wykuj u kowala {goal} przedmiotów.",
-	["ach.craft3.name"] = "Mistrz Kowalski",
-	["ach.craft3.desc"] = "Wykuj u kowala {goal} przedmiotów.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["ach.upgrade7.name"] = "Hartowana Stal",
 	["ach.upgrade7.desc"] = "Ulepsz przedmiot do +7 lub wyżej (razy: {goal}).",
 	["ach.upgrade9.name"] = "Mistrz Kuźni",
@@ -11458,11 +11342,7 @@ return {
 	["cosmetic.title_s1_frostwarden"] = "Tytuł: Strażnik Szronu",
 	["cosmetic.outfit_s1_frostwarden"] = "Strój Strażnika Szronu",
 	["cosmetic.weapon_s1_rime"] = "Szadź na Ostrzu",
-<<<<<<< HEAD
 	["cosmetic.mountskin_s1_frost"] = "Szronowy Smok",
-=======
-	["cosmetic.mountskin_s1_frost"] = "Szronowy Rumak",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["cosmetic.pet_s1_snowfox"] = "Śnieżny Lis",
 	["cosmetic.levelup_s1_aurora"] = "Awans Zorzy",
 	["cosmetic.aura_s1_winterheart"] = "Serce Zimy",
@@ -11661,13 +11541,8 @@ return {
 	["loot.firstDrop"] = "Coś błyszczy! Twój pierwszy cenny łup, podnieś go.",
 	["reveal.titleFirst"] = "Pierwszy cenny łup!",
 	["unlock.dungeon"] = "Poziom {level}: pierwszy loch otwarty. Szukaj go na mapie.",
-<<<<<<< HEAD
 	["unlock.mounts"] = "Poziom {level}: wierzchowce! Stajnia w mieście i menu „⋯”.",
 	["unlock.arena"] = "Poziom {level}: arena PvP otwarta. Wejście w menu „⋯”.",
-=======
-	["unlock.mounts"] = "Poziom {level}: wierzchowce! Stajnia w mieście, okno pod ⋯.",
-	["unlock.arena"] = "Poziom {level}: arena PvP otwarta. Wejście pod ⋯.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	["mail.subject.tutorial"] = "Nagroda za pierwsze kroki",
 	["cosmetic.title_firststeps"] = "Tytuł: Pierwsze Kroki",
 	["title.firststeps"] = "Pierwsze Kroki",
@@ -11973,7 +11848,6 @@ return {
 	["guild.sys.feast"] = "{name} wyprawia {feast} na {hours} h!",
 	["guild.log.feast"] = "{name} wyprawia {feast} (◉ {amount}).",
 	["guild.error.feastRunning"] = "Ta uczta już trwa.",
-<<<<<<< HEAD
 	-- 2026-12-13: the boss gates and the boss's arrival (Data/BossGates, BossGateController, BossIntroController)
 	["bossGate.level"] = "Poziom {level}",
 	["bossGate.grimrok.tag"] = "Bębny wojenne już grają.",
@@ -11981,6 +11855,4 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }

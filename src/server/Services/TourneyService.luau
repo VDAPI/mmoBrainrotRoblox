@@ -52,10 +52,7 @@ local Leaderboard = require(Shared.Logic.Leaderboard)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Rng = require(Shared.Logic.Rng)
-<<<<<<< HEAD
 local Schedule = require(Shared.Logic.Schedule)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local Runner = require(script.Parent.Parent.Tourney.Runner)
 local Sand = require(script.Parent.Parent.Arena.Sand)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
@@ -1025,14 +1022,10 @@ end
 local function onPhase(c: Current, from: Phase?)
 	if c.phase == "signup" then
 		if not c.test then
-<<<<<<< HEAD
 			local close = Tourney.times(c.startAt).close
 			announceAt("tourney.announce.open", {
 				time = `{Schedule.clockIn(close, Tourney.DEF.tz or { std = 0, dst = 0 })} PL / {Tourney.clockUtc(close)} UTC`,
 			})
-=======
-			announceAt("tourney.announce.open", { time = `{Tourney.clockUtc(Tourney.times(c.startAt).close)} UTC` })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end
 		task.spawn(modeOf, c.id, c.test)
 	elseif c.phase == "closed" then

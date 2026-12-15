@@ -13,10 +13,7 @@
 -- invitation takes the older one's place.
 
 local Players = game:GetService("Players")
-<<<<<<< HEAD
 local TextChatService = game:GetService("TextChatService")
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -24,10 +21,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-<<<<<<< HEAD
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
@@ -140,14 +134,11 @@ local function menuContext(use: Fusion.Use, target: Player): Social.MenuContext
 		friendsFull = Social.count(friends) >= Config.Social.maxFriends,
 		ignoredFull = Social.count(ignored) >= Config.Social.maxIgnored,
 		guildRank = use(State.Value({ "guild", "myRank" })),
-<<<<<<< HEAD
 		guildCanInvite = (function(): boolean
 			local guild = use(State.Value({ "guild" }))
 			local rank = if type(guild) == "table" then guild.myRank else nil
 			return Guild.can(rank, "invite", guild)
 		end)(),
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		targetInGuild = type(tag) == "string" and tag ~= "",
 		inMyParty = inMyParty,
 		notPartyLeader = notLeader,
@@ -381,7 +372,6 @@ function PartyController.Start()
 
 	watchHint()
 
-<<<<<<< HEAD
 	-- 2026-12-15: leaving or losing the party (kick, disband) points the chat back at the general channel, like the
 	-- guild does (GuildController)
 	scope:Observer(State.Value({ "party" })):onChange(function()
@@ -397,8 +387,6 @@ function PartyController.Start()
 		end
 	end)
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		local kind = input.UserInputType
 		if (kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch) and Fusion.peek(menuFor) then

@@ -90,11 +90,7 @@ commands.adminlog = function(player, args)
 			user = entry.user,
 			command = entry.command,
 			args = entry.args,
-<<<<<<< HEAD
 			ok = if entry.ok then "✓" else "×",
-=======
-			ok = if entry.ok then "✔" else "✖",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		})
 	end
 end

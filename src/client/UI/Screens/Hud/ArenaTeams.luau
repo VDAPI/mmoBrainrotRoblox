@@ -1,9 +1,5 @@
 --!strict
-<<<<<<< HEAD
 -- The arena HP panel on the HUD (S128, DESIGN-17 §6; 1 vs 1 too since the 2026-12-15 audit) (`arenaLive.match.teams`, refreshed by the
-=======
--- The 3v3 team panel on the HUD (S128, DESIGN-17 §6), only in a team match (`arenaLive.match.teams`, refreshed by the
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- server at most 4 times a second): two columns, the own team on the left (green-gold) and the opponents on the right
 -- (red); a row = the class sign, the name and an HP bar, a knocked out fighter greyed with "defeated". On a phone the
 -- panel folds to two rows of dots (3 + 3) coloured by HP and opens with a tap (44 px). The match timer and the potions
@@ -151,10 +147,7 @@ local function ArenaTeams(scope: Scope, _props: Props): Instance
 		local other = if mine == 1 then 2 else 1
 		local ours = m.teams[mine] or {}
 		local theirs = m.teams[other] or {}
-<<<<<<< HEAD
 		local duel = #ours <= 1 and #theirs <= 1 -- 1 vs 1: "You" / "Rival" (audit 2026-12-15)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		if use(folded) then
 			-- folded: two rows of dots by HP
 			local dots: { any } = {
@@ -208,13 +201,8 @@ local function ArenaTeams(scope: Scope, _props: Props): Instance
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 12),
 			}),
-<<<<<<< HEAD
 			column(s, 1, if duel then "arena.team.you" else "arena.team.ally", ours, ALLY),
 			column(s, 2, if duel then "arena.team.rival" else "arena.team.enemy", theirs, ENEMY),
-=======
-			column(s, 1, "arena.team.ally", ours, ALLY),
-			column(s, 2, "arena.team.enemy", theirs, ENEMY),
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		}
 	end)
 

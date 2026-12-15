@@ -4,11 +4,7 @@
 -- string of the game's code must be one a Roblox font draws: Builder Sans, Merriweather or the colour emoji font
 -- (tests/fixtures/fontglyphs, read from Roblox's own fonts by tools/fontcmap.luau) or the CJK fallback list
 -- (tests/fixtures/fontfallback). Comments are not checked. Safe picks for a symbol: × ‹ › « » ← ↑ → ↓ ▲ ▼ ▶ ◆ ◊ ■ □
-<<<<<<< HEAD
 -- ▣ ● ○ ◎ ◉ ★ ☆ ✓ ✽ ❖ ※ ≡ ⇄ ♥ ☀ ⚒ ☘ … and the colour emoji (⚔ 🛡 👑 ⚡ 🔥 ❄ 🌙 🏆 💰).
-=======
--- ▣ ● ○ ◎ ◉ ★ ☆ ✓ ✚ ✽ ❖ ※ ≡ ⇄ … and the colour emoji (⚔ 🛡 👑 ⚡ 🔥 ❄ 🌙 🏆 💰).
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local fs = require("@lune/fs")
 
@@ -20,7 +16,6 @@ local T = require("./Test")
 -- test fails once a listed file or folder is clean, so an entry goes with its last fix.
 local PENDING: { string } = {}
 
-<<<<<<< HEAD
 -- Owner's rule (2026-12-09, again 2026-12-15): no real religious symbols anywhere in the game. Crosses (✚ was the
 -- Cleric's, the heal's and the relic's glyph), the star of David, the crescent, the ankh, the dharma wheel, the om and
 -- the eye in a triangle never stand in a string; heals use ♥, holy light ☀, the Cleric's hammer ⚒.
@@ -56,8 +51,6 @@ do
 	RELIGIOUS[code] = true
 end
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- Never drawn by themselves: the emoji presentation selector, the joiner of emoji sequences and the keycap mark.
 local JOINERS = { [0xFE0E] = true, [0xFE0F] = true, [0x200D] = true, [0x20E3] = true }
 
@@ -225,7 +218,6 @@ T.describe("glyphs: every symbol the game shows is drawn by a Roblox font", func
 		-- a cleared file leaves PENDING
 		T.expect(clean).toEqual({})
 	end)
-<<<<<<< HEAD
 
 	T.it("no string in src holds a real religious symbol", function()
 		local files = {}
@@ -244,8 +236,6 @@ T.describe("glyphs: every symbol the game shows is drawn by a Roblox font", func
 		end
 		T.expect(problems).toEqual({})
 	end)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end)
 
 return nil

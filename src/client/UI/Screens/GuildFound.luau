@@ -78,11 +78,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			Size = UDim2.new(1, 0, 0, 26),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
-<<<<<<< HEAD
 				return `{if use(ok) then "✓" else "×"}  {Text.get(use, key, args)}`
-=======
-				return `{if use(ok) then "✔" else "×"}  {Text.get(use, key, args)}`
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			end),
 			FontFace = Theme.Fonts.BodyMedium,
 			TextSize = Theme.TextSize.Body,

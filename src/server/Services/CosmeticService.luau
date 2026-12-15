@@ -40,10 +40,7 @@ local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local ClassLooks = require(Shared.Data.ClassLooks)
 local CosmeticLook = require(Shared.Util.CosmeticLook)
 local Cosmetics = require(Shared.Data.Cosmetics)
-<<<<<<< HEAD
 local MountData = require(Shared.Data.Mounts)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local Log = require(Shared.Util.Log)
 local LookBuild = require(Shared.Util.LookBuild)
 local Lure = require(Shared.Logic.Lure)
@@ -388,13 +385,9 @@ local function onModel(player: Player, model: Model, described: boolean?)
 	end
 end
 
-<<<<<<< HEAD
 -- owner 2026-12-13: a mount look goes on the mount it fits (account.cosmetics.mountSkins[def.mount]); taking one off
 -- names the mount (`mount`).
 local function equip(player: Player, kind: string, id: string?, mount: string?): (boolean, string?)
-=======
-local function equip(player: Player, kind: string, id: string?): (boolean, string?)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local data = account(player)
 	if not data then
 		return false, "error.wrongPhase"
@@ -415,16 +408,12 @@ local function equip(player: Player, kind: string, id: string?): (boolean, strin
 		PlayerStateService.Set(player, { "account", "pets", "equipped" }, id)
 		spawnPet(player)
 	elseif kind == "mountskin" then
-<<<<<<< HEAD
 		local def = if id then Cosmetics.get(id) else nil
 		local target = if def then def.mount else mount
 		if type(target) ~= "string" or not MountData.get(target) then
 			return false, "error.badRequest"
 		end
 		PlayerStateService.Set(player, { "account", "cosmetics", "mountSkins", target }, id)
-=======
-		PlayerStateService.Set(player, { "account", "cosmetics", "equipped", kind }, id)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		mountService().RefreshLook(player)
 	else
 		PlayerStateService.Set(player, { "account", "cosmetics", "equipped", kind }, id)
@@ -497,7 +486,6 @@ function CosmeticService.Take(player: Player, id: string): boolean
 		if worn then
 			CosmeticService.RefreshAppearance(player)
 		end
-<<<<<<< HEAD
 	elseif def.kind == "mountskin" then
 		local mount = def.mount
 		local worn = data.cosmetics.mountSkins
@@ -508,15 +496,6 @@ function CosmeticService.Take(player: Player, id: string): boolean
 	elseif not isPet and data.cosmetics.equipped[def.kind] == id then
 		PlayerStateService.Set(player, { "account", "cosmetics", "equipped", def.kind }, nil)
 		applyLook(player)
-=======
-	elseif not isPet and data.cosmetics.equipped[def.kind] == id then
-		PlayerStateService.Set(player, { "account", "cosmetics", "equipped", def.kind }, nil)
-		if def.kind == "mountskin" then
-			mountService().RefreshLook(player)
-		else
-			applyLook(player)
-		end
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	DataService.Save(player)
 	CosmeticService.OwnedChanged(player, id)
@@ -566,12 +545,8 @@ local function wearOutfit(player: Player, index: number): (boolean, string?)
 		return false, "wardrobe.outfit.empty"
 	end
 	local looks, pet, classOutfit = Premium.applySet(outfit, char.class, data.cosmetics.owned, data.pets.owned)
-<<<<<<< HEAD
 	local loose: any = looks
 	loose.mountskin = nil -- owner 2026-12-13: mount looks live per mount, a saved look leaves them alone
-=======
-	local skinBefore = data.cosmetics.equipped.mountskin
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	PlayerStateService.Set(player, { "account", "cosmetics", "equipped" }, looks)
 	PlayerStateService.Set(player, { "account", "pets", "equipped" }, pet)
 	if classOutfit then
@@ -579,12 +554,6 @@ local function wearOutfit(player: Player, index: number): (boolean, string?)
 	end
 	CosmeticService.RefreshAppearance(player)
 	spawnPet(player)
-<<<<<<< HEAD
-=======
-	if looks.mountskin ~= skinBefore then
-		mountService().RefreshLook(player)
-	end
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	Net.Fire(player, "Toast", "wardrobe.outfit.worn", nil, "success")
 	return true, nil
 end

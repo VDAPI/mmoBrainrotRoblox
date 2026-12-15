@@ -6,14 +6,7 @@
     {"class":"Hunter","id":"level_hunter","kind":"level","name":{"en":"Level: Hunters","pl":"Poziom: Łowcy"},"rows":[]},
     {"class":"Mage","id":"level_mage","kind":"level","name":{"en":"Level: Mages","pl":"Poziom: Magowie"},"rows":[]},
     {"class":"Cleric","id":"level_cleric","kind":"level","name":{"en":"Level: Clerics","pl":"Poziom: Kapłani"},"rows":[]},
-<<<<<<< HEAD
     {"id":"exp_week","kind":"week","name":{"en":"This week: levels gained","pl":"Tydzień: zdobyte poziomy"},"rows":[]},
-=======
-    {"bracket":"1–19","id":"exp_week_1","kind":"week","name":{"en":"This week: EXP gained","pl":"Tydzień: zdobyty EXP"},"rows":[]},
-    {"bracket":"20–44","id":"exp_week_2","kind":"week","name":{"en":"This week: EXP gained","pl":"Tydzień: zdobyty EXP"},"rows":[]},
-    {"bracket":"45–69","id":"exp_week_3","kind":"week","name":{"en":"This week: EXP gained","pl":"Tydzień: zdobyty EXP"},"rows":[]},
-    {"bracket":"70–100","id":"exp_week_4","kind":"week","name":{"en":"This week: EXP gained","pl":"Tydzień: zdobyty EXP"},"rows":[]},
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
     {"id":"guild","kind":"guild","name":{"en":"Guilds: sum of levels","pl":"Gildie: suma poziomów"},"rows":[]},
     {"class":"Warrior","id":"hof_warrior","kind":"hof","name":{"en":"Warriors","pl":"Wojownicy"},"rows":[]},
     {"class":"Hunter","id":"hof_hunter","kind":"hof","name":{"en":"Hunters","pl":"Łowcy"},"rows":[]},

@@ -22,11 +22,8 @@ export type MenuContext = {
 	friendsFull: boolean?,
 	ignoredFull: boolean?,
 	guildRank: string?, -- the local player's guild rank ("leader" | "officer" | ...)
-<<<<<<< HEAD
 	-- 2026-12-15: the rank's "invite" right after the leader's changes (Logic/Guild.can); nil = leader and officer only
 	guildCanInvite: boolean?,
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	targetInGuild: boolean?,
 	inMyParty: boolean?, -- the target is already in the local player's party
 	notPartyLeader: boolean?, -- the local player is in a party and does not lead it
@@ -90,14 +87,10 @@ function Social.menuEntries(ctx: MenuContext): { MenuEntry }
 		or (if ctx.inMyParty then "social.reason.inMyParty" else nil)
 		or (if ctx.notPartyLeader then "social.reason.notLeader" else nil)
 	table.insert(list, entry("party", "social.menu.party", partyReason))
-<<<<<<< HEAD
 	local canInvite = if ctx.guildCanInvite ~= nil
 		then ctx.guildCanInvite
 		else ctx.guildRank == "leader" or ctx.guildRank == "officer"
 	if canInvite then
-=======
-	if ctx.guildRank == "leader" or ctx.guildRank == "officer" then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		table.insert(
 			list,
 			entry(

@@ -73,7 +73,6 @@ function Exp.applyExp(level: number, exp: number, gained: number, maxLevel: numb
 	return newLevel, newExp, newLevel - level
 end
 
-<<<<<<< HEAD
 -- Owner 2026-12-13 (the weekly ranking): the levels `gained` EXP is worth from (level, exp) - every part of it divided
 -- by expToNext of the level it falls on, summed as a fraction (3.42). At and past maxLevel the levels go on with the
 -- last real step (expToNext(maxLevel - 1)), so a level 100 character still scores like one on 99.
@@ -101,8 +100,6 @@ function Exp.levelsWorth(level: number, exp: number, gained: number, maxLevel: n
 	return out
 end
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- Stat points granted when going from `fromLevel` to `toLevel` (skill ranks come from the level, S56).
 function Exp.pointsForLevels(fromLevel: number, toLevel: number): number
 	return math.max(0, toLevel - fromLevel) * Progression.statPointsPerLevel

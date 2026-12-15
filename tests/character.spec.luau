@@ -530,19 +530,11 @@ T.describe("Class looks: creation and migration 9 (S132)", function()
 		local broken = account("broken")
 		broken.outfits = { { equipped = { outfit = "outfit_ranger" } } }
 		AccountSchema.migrate(broken)
-<<<<<<< HEAD
 		T.expect(broken.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} })
 		T.expect(broken.outfits).toEqual({ { equipped = { outfit = "outfit_ranger" } } })
 		local noEquipped = account({ owned = {} })
 		AccountSchema.migrate(noEquipped)
 		T.expect(noEquipped.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} })
-=======
-		T.expect(broken.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {} })
-		T.expect(broken.outfits).toEqual({ { equipped = { outfit = "outfit_ranger" } } })
-		local noEquipped = account({ owned = {} })
-		AccountSchema.migrate(noEquipped)
-		T.expect(noEquipped.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {} })
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end)
 end)
 

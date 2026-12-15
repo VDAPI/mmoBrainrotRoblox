@@ -238,11 +238,7 @@ local fortune: Types.PathDef = {
 				values = { luckyStep = { 2, 6 } },
 				passive = { flat = { dodge = "luckyStep" } },
 			}),
-<<<<<<< HEAD
 			node(F, "luckyHeal", "passive", 3, "♥", {
-=======
-			node(F, "luckyHeal", "passive", 3, "✚", {
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				values = { luckyHeal = { 100 / 3, 100 } },
 				passive = { hooks = { healCrit = "luckyHeal" } },
 			}),

@@ -11,14 +11,10 @@ export type Service =
 	"shop" -- buy / sell / buyback (shop id below)
 	| "heal" -- free full restore in the city
 	| "deposit"
-<<<<<<< HEAD
 	| "blacksmith" -- owner 2026-12-15: upgrades, transmutes, effects, looks and dismantling (no crafting any more)
 	| "weaponsmith" -- owner 2026-12-15: forges weapons and off-hands (Data/Crafting.CRAFTERS), dismantles
 	| "armorer" -- owner 2026-12-15: forges helmets, chest armour, gloves and boots, dismantles
 	| "jeweler" -- owner 2026-12-15: forges necklaces, rings and talismans, dismantles
-=======
-	| "blacksmith"
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	| "backpacks"
 	| "alchemy" -- S07
 	| "guild" -- S12
@@ -97,7 +93,6 @@ npc({
 	colors = { body = "#5A4636", accent = "#8E8E93" },
 	icon = "⚒",
 })
-<<<<<<< HEAD
 -- Owner 2026-12-15: the crafters of the Great Forge (Data/Crafting.CRAFTERS); Dorgan above only upgrades. The class
 -- vendors keep the Common items; these forge Unique .. Mythic from materials.
 npc({
@@ -133,8 +128,6 @@ npc({
 	colors = { body = "#3E2E4A", accent = "#D4AF37" },
 	icon = "◆",
 })
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- Class vendors (S95, DESIGN-15 §1): gear of one class each, at a place of that class (the castle keep, the temple,
 -- the hunters' lodge, the mages' tower); the dealer in the armoury only buys and sells back.
 local function classVendor(id: string, colors: { body: string, accent: string }, icon: string, x: number, z: number)
@@ -152,11 +145,7 @@ local function classVendor(id: string, colors: { body: string, accent: string },
 	})
 end
 classVendor("vendor_warrior", { body = "#5A2E2E", accent = "#C9CED6" }, "⚔", -210, -205)
-<<<<<<< HEAD
 classVendor("vendor_cleric", { body = "#E8E2D0", accent = "#C8A040" }, "☀", -110, -130)
-=======
-classVendor("vendor_cleric", { body = "#E8E2D0", accent = "#C8A040" }, "✚", -110, -130)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 classVendor("vendor_hunter", { body = "#3E5A34", accent = "#8A6A44" }, "↗", 262, 21)
 classVendor("vendor_mage", { body = "#2E3A6B", accent = "#8E7CC3" }, "❖", -246, -168)
 npc({

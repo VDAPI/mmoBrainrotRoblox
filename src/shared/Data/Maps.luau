@@ -434,7 +434,6 @@ local LIGHT = {
 		tint = "#D8D0FF",
 		saturation = -0.25,
 	}),
-<<<<<<< HEAD
 	-- Style guide C "cool dusk" (owner 2026-12-15, docs/wyglad/STYL.md): the game-wide reference mood. Blue evening,
 	-- low warm sun colour, haze that keeps the snowy peaks readable, warm lamps and windows carry the scene. Maps move
 	-- to it as they are rebuilt (city first); MapLooks values for it are in STYL.md.
@@ -461,8 +460,6 @@ local LIGHT = {
 		tint = "#DCE4FF",
 		saturation = -0.08,
 	}),
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }
 
 local Maps: { [string]: MapDef } = {}

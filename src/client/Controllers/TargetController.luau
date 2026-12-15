@@ -37,10 +37,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-<<<<<<< HEAD
 local TextChatService = game:GetService("TextChatService")
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -76,11 +73,8 @@ TargetController.Hover = scope:Value(nil :: Model?)
 
 local PICK_RADIUS = 70 -- pixels around the cursor that still count as clicking an enemy
 local TAB_RANGE = 60
-<<<<<<< HEAD
 local FRIEND_PENALTY = 1000 -- Tab: a player we cannot fight comes after every enemy in range
 local TARGET_LOST = 250 -- studs: a target this far is dropped, as the server does (a teleport, another map)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local RETARGET_RANGE = 35 -- studs: auto target only picks monsters this close
 local RETALIATE_RANGE = RETARGET_RANGE -- S134d: fight back only monsters this close
 local HOLD_PICK_RANGE = 30 -- studs from the character for "hold LMB" picks
@@ -143,7 +137,6 @@ local function entityModel(instance: Instance?): Model?
 end
 
 local function isAlive(model: Model): boolean
-<<<<<<< HEAD
 	if model.Parent == nil or model:GetAttribute("Dead") == true then
 		return false
 	end
@@ -151,9 +144,6 @@ local function isAlive(model: Model): boolean
 	-- them, after a teleport even across maps
 	local humanoid = if Players:GetPlayerFromCharacter(model) then model:FindFirstChildOfClass("Humanoid") else nil
 	return humanoid == nil or humanoid.Health > 0
-=======
-	return model.Parent ~= nil and model:GetAttribute("Dead") ~= true
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end
 
 local function isMonster(model: Model): boolean
@@ -422,11 +412,7 @@ local function candidates(includePlayers: boolean): { Model }
 	if includePlayers then
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
-<<<<<<< HEAD
 			if other ~= player and character and character:GetAttribute("EntityId") and isAlive(character) then
-=======
-			if other ~= player and character and character:GetAttribute("EntityId") then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				table.insert(list, character)
 			end
 		end
@@ -466,12 +452,9 @@ function TargetController.FindNearest(range: number, includePlayers: boolean, in
 				local facing = camera.CFrame.LookVector:Dot(offset.Unit)
 				if not inFront or facing > 0.2 then
 					local score = distance * (2 - facing)
-<<<<<<< HEAD
 					if not isMonster(model) and not isHostile(model) then
 						score += FRIEND_PENALTY -- enemies first, also in a 3v3 with the team in front
 					end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 					if score < bestScore then
 						best = model
 						bestScore = score
@@ -652,7 +635,6 @@ local function click(screenPosition: Vector2, touch: boolean?)
 	end
 end
 
-<<<<<<< HEAD
 -- Owner 2026-12-13 ("jak klikam zakladki chatu to postac mi chodzi"): a click on ANY interface never reaches the
 -- world (no walk, no attack, no target cleared). Checked on every click, whether or not Roblox marked it processed:
 --   * Roblox's own chat (TextChatService window, channel tabs, input bar) lives in CoreGui, which
@@ -752,15 +734,10 @@ local function overInterface(screenPosition: Vector2): boolean
 	if overCoreGui(screenPosition) then
 		return true
 	end
-=======
--- True when a visible window or button is under the screen point (GetMouseLocation coordinates).
-local function overInterface(screenPosition: Vector2): boolean
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local playerGui = player:FindFirstChildOfClass("PlayerGui")
 	if not playerGui then
 		return false
 	end
-<<<<<<< HEAD
 	local camera = Workspace.CurrentCamera
 	local screen = if camera then camera.ViewportSize else Vector2.new(1280, 720)
 	local point = screenPosition - GuiService:GetGuiInset()
@@ -773,19 +750,6 @@ local function overInterface(screenPosition: Vector2): boolean
 			continue -- a full-screen HUD layer
 		end
 		return true
-=======
-	local point = screenPosition - GuiService:GetGuiInset()
-	for _, object in playerGui:GetGuiObjectsAtPosition(point.X, point.Y) do
-		if not object.Visible then
-			continue
-		end
-		if object:IsA("GuiButton") or object:IsA("TextBox") or object:IsA("ScrollingFrame") then
-			return true
-		end
-		if object.Active and object.BackgroundTransparency < 0.95 then
-			return true
-		end
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	return false
 end
@@ -935,7 +899,6 @@ local function approachStep()
 		retarget()
 		return
 	end
-<<<<<<< HEAD
 	local root = myRoot()
 	if root and (target:GetPivot().Position - root.Position).Magnitude > TARGET_LOST then
 		TargetController.Clear()
@@ -949,12 +912,6 @@ local function approachStep()
 	if not approaching then
 		return
 	end
-=======
-	if not approaching then
-		return
-	end
-	local root = myRoot()
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local humanoid = myHumanoid()
 	if not root or not humanoid or humanoid.Health <= 0 then
 		return
@@ -1139,17 +1096,10 @@ end
 function TargetController.Start()
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-<<<<<<< HEAD
 			-- `processed` is also set by full-screen HUD layers, so it is not the test: any window, button,
 			-- label or Roblox chat under the cursor blocks the click (overInterface), processed or not.
 			local mouse = UserInputService:GetMouseLocation()
 			if overInterface(mouse) then
-=======
-			-- `processed` is also set by full-screen HUD layers; only a real window or button under the
-			-- cursor blocks the attack.
-			local mouse = UserInputService:GetMouseLocation()
-			if processed and overInterface(mouse) then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				return
 			end
 			holding = true
@@ -1164,7 +1114,6 @@ function TargetController.Start()
 			end
 			return
 		end
-<<<<<<< HEAD
 		if input.UserInputType ~= Enum.UserInputType.Keyboard then
 			return
 		end
@@ -1172,9 +1121,6 @@ function TargetController.Start()
 		-- reached the targeting; Tab counts unless the player is typing.
 		local tab = input.KeyCode == Enum.KeyCode.Tab and UserInputService:GetFocusedTextBox() == nil
 		if processed and not tab then
-=======
-		if processed or input.UserInputType ~= Enum.UserInputType.Keyboard then
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			return
 		end
 		if Keybinds.is(input.KeyCode, "target_next") then

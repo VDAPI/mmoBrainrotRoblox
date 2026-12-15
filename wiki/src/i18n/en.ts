@@ -95,11 +95,7 @@ export const en: Record<Key, string> = {
   "home.section.classes": "Classes",
   "home.section.classes.desc": "{n} classes and their skills",
   "home.section.crafting": "Crafting",
-<<<<<<< HEAD
   "home.section.crafting.desc": "Forge, alchemy, gathering, fishing",
-=======
-  "home.section.crafting.desc": "Blacksmith, alchemy, gathering, fishing",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "home.section.guides": "Guides",
   "home.section.guides.desc": "First steps and game mechanics",
   "home.monsterWeek": "Monster of the week",
@@ -554,21 +550,13 @@ export const en: Record<Key, string> = {
   "item.moreSources": "Show the rest ({n})",
   "item.monsterNote": "The chance is for this exact item: a monster rolls the slot, base and tier (loot groups on the monster page).",
   "item.craft": "Crafting and dismantling",
-<<<<<<< HEAD
   "item.craft.recipe": "Great Forge recipe",
-=======
-  "item.craft.recipe": "Blacksmith recipe",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "item.craft.elements": "Mage weapons have a recipe for every element (same cost).",
   "item.craft.dismantle": "Dismantling ({rarity})",
   "item.craft.refund": "Dismantling an upgraded item also returns half of the upgrade essences.",
   "item.usedFor": "Used for",
   "item.usedUpgrade": "Upgrading to {levels}",
-<<<<<<< HEAD
   "item.usedCrafting": "{n} Great Forge recipes",
-=======
-  "item.usedCrafting": "{n} blacksmith recipes",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "item.noCraft": "Not crafted or dismantled.",
   "item.otherTiers": "Other tiers",
   "item.gold": "gold",
@@ -614,13 +602,8 @@ export const en: Record<Key, string> = {
   "calc.after": "After the upgrade",
   "craft.title": "Crafting",
   "craft.lead": "Blacksmith, upgrading, dismantling, alchemy, gathering and fishing with numbers from the game data.",
-<<<<<<< HEAD
   "craft.blacksmith": "Great Forge",
   "craft.blacksmith.text": "The Great Forge: {npc}. Class vendors sell Common gear; here Unique, Heroic, Legendary and Mythic (armour only) gear is forged with random bonuses for gold, ore, monster parts and essence. No NPC sells ore: mine it or buy it from players.",
-=======
-  "craft.blacksmith": "Blacksmith",
-  "craft.blacksmith.text": "{npc} forges Unique and Heroic equipment with random bonuses for gold, ore, monster parts and essence. No NPC sells ore: mine it or buy it from players.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "craft.blacksmith.elements": "Mage weapons (wand, staff, runestaff) have a recipe for every element.",
   "craft.onMap": "Show on the map →",
   "craft.col.level": "Level",
@@ -1183,11 +1166,7 @@ export const en: Record<Key, string> = {
   "rankings.section.week": "This week",
   "rankings.section.guild": "Guilds",
   "rankings.section.hof": "Hall of Fame",
-<<<<<<< HEAD
   "rankings.week.note": "A week starts on Monday at midnight UTC. One ranking for every level: it counts levels gained this week, each experience point measured against the level it was earned on, so level 20 and level 90 have equal chances.",
-=======
-  "rankings.week.note": "A week starts on Monday at midnight UTC. Experience gained in the game this week counts.",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "rankings.guild.note": "A guild's score is the sum of the levels of its highest members.",
   "rankings.hof.note": "The first characters of each class to reach the top level. An entry stays for good.",
   "rankings.bracket": "Levels {bracket}",
@@ -1198,11 +1177,7 @@ export const en: Record<Key, string> = {
   "rankings.col.class": "Class",
   "rankings.col.level": "Level",
   "rankings.col.guild": "Guild",
-<<<<<<< HEAD
   "rankings.col.levels": "Levels gained",
-=======
-  "rankings.col.exp": "EXP",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "rankings.col.score": "Score",
   "rankings.col.members": "Members",
   "rankings.col.date": "Entered",

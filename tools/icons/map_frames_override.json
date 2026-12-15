@@ -23,7 +23,6 @@
     "x0": -140,
     "z0": -140,
     "size": 280
-<<<<<<< HEAD
   },
   "ashen": {
     "x0": -800,
@@ -44,7 +43,5 @@
     "x0": -800,
     "z0": -800,
     "size": 1600
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   }
 }

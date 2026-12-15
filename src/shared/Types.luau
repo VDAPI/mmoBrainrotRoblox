@@ -100,12 +100,8 @@ export type BuildSet = {
 export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean }
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
-<<<<<<< HEAD
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
 export type ExpWeek = { week: number, exp: number, b: number, lv: number? }
-=======
-export type ExpWeek = { week: number, exp: number, b: number }
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 -- S155: the hands-on tutorial (Logic/Tutorial): the current step (1-based), finished, skipped, the level reward taken,
 -- and the later steps already done (counted when their turn comes).
@@ -541,16 +537,12 @@ export type AccountData = {
 	deposit: { size: number, items: { [string]: ItemInstance } },
 	-- S132: classOutfits = the worn outfit per class (class id -> outfit id; none = the class's default look, migration 9
 	-- moved equipped.outfit here)
-<<<<<<< HEAD
 	cosmetics: {
 		owned: { [string]: boolean },
 		equipped: { [string]: string },
 		classOutfits: { [string]: string },
 		mountSkins: { [string]: string }, -- owner 2026-12-13: mount id -> worn mountskin id (AccountSchema moves the old slot on load)
 	},
-=======
-	cosmetics: { owned: { [string]: boolean }, equipped: { [string]: string }, classOutfits: { [string]: string } },
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	pets: { owned: { [string]: boolean }, equipped: string? },
 	settings: Settings,
 	purchases: { [string]: number },

@@ -44,7 +44,6 @@ local SHEETS: { [string]: string } = {
 	["ui_emblems_01.png"] = "rbxassetid://73292832044352",
 	["ui_hud_01.png"] = "rbxassetid://124807085258695",
 	["ui_map_01.png"] = "rbxassetid://112960563468152",
-<<<<<<< HEAD
 	["ui_shop_01.png"] = "rbxassetid://78227739753029",
 	["ui_shop_02.png"] = "rbxassetid://74648390640923",
 	["ui_shop_03.png"] = "rbxassetid://106433066557598",
@@ -54,17 +53,6 @@ local SHEETS: { [string]: string } = {
 	["ui_skills_02.png"] = "rbxassetid://94809828590778",
 	["ui_skills_03.png"] = "rbxassetid://112194165460068",
 	["ui_status_01.png"] = "rbxassetid://120339597298804",
-=======
-	["ui_shop_01.png"] = "rbxassetid://91801733049090",
-	["ui_shop_02.png"] = "rbxassetid://125520997241932",
-	["ui_shop_03.png"] = "rbxassetid://106433066557598",
-	["ui_shop_04.png"] = "rbxassetid://83423439981196",
-	["ui_shop_05.png"] = "rbxassetid://131914231133762",
-	["ui_skills_01.png"] = "rbxassetid://92037923766416",
-	["ui_skills_02.png"] = "rbxassetid://94809828590778",
-	["ui_skills_03.png"] = "rbxassetid://112194165460068",
-	["ui_status_01.png"] = "rbxassetid://121662497137627",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }
 
 return table.freeze(SHEETS)

@@ -111,11 +111,8 @@ local COSMETIC_FIELDS = {
 	look = true,
 	flies = true,
 	skin = true,
-<<<<<<< HEAD
 	mount = true, -- owner 2026-12-13: the mount a look fits (a look, no stat)
 	gear = true, -- its gear model (Assets.MountGear)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	obtain = true,
 	wiki = true,
 	-- S123

@@ -43,12 +43,8 @@ export type Bridge = { id: string, kind: "stone" | "wood", x: number, z: number,
 export type Square = { id: string, mat: string, poly: { Vec2 } }
 export type Special = { id: string, kind: string, x: number, z: number, w: number, d: number, rot: number }
 export type Stall = { id: string, x: number, z: number, rot: number, color: string, npc: string? }
-<<<<<<< HEAD
 -- `noSign` (owner 2026-12-15): a second NPC of a building (the forge's crafters); the building's sign stands by its lead
 export type Spot = { x: number, z: number, facing: number, at: string?, noSign: boolean? }
-=======
-export type Spot = { x: number, z: number, facing: number, at: string? }
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 export type District = { id: string, style: string, poly: { Vec2 } }
 
 export type Lot = {

@@ -73,11 +73,7 @@ local ZONE_COLORS = CardKit.ZONE_COLORS
 -- Owner 2026-12-09: only symbols Roblox's fonts draw (Builder Sans, the CJK subset, Twemoji), as Data/Npcs.
 local SERVICE_ICONS: { [string]: string } = {
 	shop = "⚖",
-<<<<<<< HEAD
 	heal = "♥",
-=======
-	heal = "✚",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	deposit = "🏦",
 	blacksmith = "⚒",
 	backpacks = "▣",

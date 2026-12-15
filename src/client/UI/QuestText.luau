@@ -160,11 +160,7 @@ function QuestText.returnTo(use: any, list: QuestRows.List): string
 	return if npc then Text.get(use, "quest.tracker.returnTo", { npc = Text.get(use, npc.nameKey) }) else ""
 end
 
-<<<<<<< HEAD
 -- S29: the rows as rich text lines for the journal and the NPC dialog: finished objectives green with a "✓" and a
-=======
--- S29: the rows as rich text lines for the journal and the NPC dialog: finished objectives green with a "✔" and a
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- soft glow, open ones with a bullet, then the "Return to: <NPC>" heading line when complete (`withReturn`).
 -- S135: the colours are the roles of `surface` ("paper" in the parchment windows, "iron" on dark ones).
 function QuestText.richRows(use: any, list: QuestRows.List, withReturn: boolean?, surface: string?): { string }

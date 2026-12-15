@@ -66,11 +66,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { splash = { radius = 5, pct = 40 } }, b = { execute = 30 } },
 			{ a = { effect = { kind = "stun", duration = 0.8 } }, b = { healWounded = 30 } }
 		),
-<<<<<<< HEAD
 		glyph = "⚒",
-=======
-		glyph = "✚",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	},
 	{
 		id = "heal",
@@ -88,11 +84,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { secondTarget = 50 }, b = { selfHeal = 6 } },
 			{ a = { overhealShield = true }, b = { chainHeal = { jumps = 2, pct = 60 } } }
 		),
-<<<<<<< HEAD
 		glyph = "♥",
-=======
-		glyph = "✚",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	},
 	{
 		id = "radiance",
@@ -704,11 +696,7 @@ return Build.class("Cleric", "mana", "magic", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-<<<<<<< HEAD
 		glyph = "☘",
-=======
-		glyph = "✚",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	},
 	{
 		id = "pilgrimsGift", -- 2026-12-07 (C6: cheaper potions)

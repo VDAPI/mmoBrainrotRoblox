@@ -43,11 +43,7 @@ local pools: Types.ClassPools = {
 		{
 			id = "hammer",
 			nameKey = "skills.pool.hammer",
-<<<<<<< HEAD
 			glyph = "⚒",
-=======
-			glyph = "✚",
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			weapon = { main = { "mace1h", "flail1h" } },
 			plan = {
 				"holyStrike",

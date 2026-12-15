@@ -7,10 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
 
 local Areas = require(game:GetService("ReplicatedStorage").Shared.Data.Areas)
-<<<<<<< HEAD
 local BossGates = require(game:GetService("ReplicatedStorage").Shared.Data.BossGates)
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local ArchFit = require(game:GetService("ReplicatedStorage").Shared.Logic.ArchFit)
 local BlueprintBuild = require(game:GetService("ReplicatedStorage").Shared.Util.BlueprintBuild)
 local CaveMouth = require(game:GetService("ReplicatedStorage").Shared.Data.CaveMouth)
@@ -1332,7 +1329,6 @@ end
 -- that breathes (client "glow", Controllers/TownFxController) with iron bands, a seam and a ring of glowing runes.
 -- The door stays the "E" prompt's part (PrimaryPart, DungeonController / DungeonService.gatePosition). W31 (Studio:
 -- the horns black on black in the dark caves, the sill half buried in the Moss Cave's floor): ember rims and runes on
-<<<<<<< HEAD
 -- the horns with a dim light each, the door on a sill just over the voxel floor (Data/Portals.GATE.rim, .sill,
 -- .gateBase).
 -- Owner 2026-12-13 ("bardziej wow, dopierdol"): every gate in its boss's theme (Data/BossGates): the stone, the portal's
@@ -1340,10 +1336,6 @@ end
 -- and rose window; an obsidian crown of spikes with lava; a frost dragon's brow, horns and fangs) and two obelisks
 -- with braziers beside it. Fires, lights, particles, the floor's rune circle, the sounds and the dread are the
 -- client's (Controllers/BossGateController); attributes GateTheme / GateBoss, attachments "GateFire" in the bowls.
-=======
--- the horns with a dim light each, the door on a sill just over the voxel floor (Data/Portals.GATE.sill, .rim,
--- .gateBase).
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local GATE_STONE = "#2A2428"
 local GATE_RUNE = "#FFB27A"
 
@@ -1354,7 +1346,6 @@ local function seatedBase(ctx: Context, x: number, z: number, rot: number?): CFr
 	return CFrame.new(Build.at(ctx, x, y, z)) * CFrame.Angles(0, math.rad(rot or 0), 0)
 end
 
-<<<<<<< HEAD
 type GateLook = { color: string, material: string }
 
 local function material(name: string): Enum.Material
@@ -1931,21 +1922,16 @@ local function gateCrest(ctx: Context, model: Model, base: CFrame, gate: any, to
 	end
 end
 
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number, rot: number?): Model
 	local base = seatedBase(ctx, x, z, rot)
 	local model = newModel(ctx, `Dungeon_{region}`, ctx.folder)
 	local G = Portals.GATE
 	local door = G.door
-<<<<<<< HEAD
 	-- 2026-12-13: the boss's theme (Data/BossGates); an unknown region keeps the old basalt and crimson
 	local gate = BossGates.get(region)
 	local stoneColor = if gate then gate.stone.color else GATE_STONE
 	local stoneMaterial = if gate then material(gate.stone.material) else Enum.Material.Basalt
 	local runeColor = if gate then gate.rune else GATE_RUNE
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	-- the horns from three studs under the ground to just over the lintel, their caps sloping up towards the door, the
 	-- gate `height` tall in all (the frames of the boss caves hang their teeth and skulls over it)
 	local top = G.lintel.y + G.lintel.h / 2
@@ -1954,13 +1940,8 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 			Name = "Horn",
 			Size = Vector3.new(G.horn, top + 3, G.horn),
 			CFrame = base * CFrame.new(side * Portals.GATE.hornX, (top - 3) / 2, 0),
-<<<<<<< HEAD
 			Color = hex(stoneColor),
 			Material = stoneMaterial,
-=======
-			Color = hex(GATE_STONE),
-			Material = Enum.Material.Basalt,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			CanQuery = true,
 		})
 		wedge(ctx, model, {
@@ -1969,13 +1950,8 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 			CFrame = base
 				* CFrame.new(side * G.hornX, (top + G.height) / 2, 0)
 				* CFrame.Angles(0, math.rad(-side * 90), 0),
-<<<<<<< HEAD
 			Color = hex(stoneColor),
 			Material = stoneMaterial,
-=======
-			Color = hex(GATE_STONE),
-			Material = Enum.Material.Basalt,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			CanCollide = false,
 		})
 		-- the ember rim down the horn's outer front edge and three runes up its face, a dim light from the rim
@@ -1985,20 +1961,12 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 			Name = "HornRim",
 			Size = Vector3.new(rim.w, top - 0.6, rim.d),
 			CFrame = base * CFrame.new(side * (G.hornX + G.horn / 2 - rim.w / 2), top / 2 + 0.2, front),
-<<<<<<< HEAD
 			Color = hex(runeColor),
-=======
-			Color = hex(GATE_RUNE),
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			Material = Enum.Material.Neon,
 			Transparency = rim.t,
 			CanCollide = false,
 		})
-<<<<<<< HEAD
 		light(glow, runeColor, rim.light, rim.brightness)
-=======
-		light(glow, GATE_RUNE, rim.light, rim.brightness)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		for k = 0, 2 do
 			part(ctx, model, {
 				Name = "HornRune",
@@ -2006,11 +1974,7 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 				CFrame = base
 					* CFrame.new(side * G.hornX, 4 + k * 4, front)
 					* CFrame.Angles(0, 0, math.rad((k % 2 * 2 - 1) * 18)),
-<<<<<<< HEAD
 				Color = hex(runeColor),
-=======
-				Color = hex(GATE_RUNE),
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				Material = Enum.Material.Neon,
 				Transparency = rim.t,
 				CanCollide = false,
@@ -2022,47 +1986,28 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 		Name = "Lintel",
 		Size = Vector3.new(L.w, L.h, L.d),
 		CFrame = base * CFrame.new(0, L.y, 0),
-<<<<<<< HEAD
 		Color = hex(stoneColor),
 		Material = stoneMaterial,
-=======
-		Color = hex(GATE_STONE),
-		Material = Enum.Material.Basalt,
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	})
 	part(ctx, model, {
 		Name = "Threshold",
 		Size = Vector3.new(Portals.GATE.sill.w, G.sill.h, G.sill.d),
 		CFrame = base * CFrame.new(0, G.sill.y, G.sill.z),
-<<<<<<< HEAD
 		Color = hex(stoneColor),
 		Material = stoneMaterial,
 	})
 	local doorColor = if gate then gate.core.color else "#B8322A"
-=======
-		Color = hex(GATE_STONE),
-		Material = Enum.Material.Basalt,
-	})
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local slab = part(ctx, model, {
 		Name = "Door",
 		Size = Vector3.new(Portals.GATE.door.w, door.h, door.d),
 		CFrame = base * CFrame.new(0, door.y, 0),
-<<<<<<< HEAD
 		Color = hex(doorColor),
-=======
-		Color = hex("#B8322A"),
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		Material = Enum.Material.Neon,
 		Transparency = 0.1,
 		CanCollide = true,
 	})
 	slab.CanQuery = true
-<<<<<<< HEAD
 	light(slab, if gate then gate.light else "#D64A3E", 26, 1.6)
-=======
-	light(slab, "#D64A3E", 26, 1.6)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	-- the door breathes on the client (W31)
 	slab:SetAttribute("Fx", "glow")
 	CollectionService:AddTag(slab, "TownFx")
@@ -2077,7 +2022,6 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 		Material = Enum.Material.Basalt,
 		CanCollide = false,
 	})
-<<<<<<< HEAD
 	portalLook(ctx, model, slab, if gate then BossGates.palette(region) else Portals.LOOK.gate)
 	if gate then
 		local sparkles = slab:FindFirstChild("Sparkles", true)
@@ -2093,9 +2037,6 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 		model:SetAttribute("GateTheme", gate.theme)
 		model:SetAttribute("GateBoss", gate.boss)
 	end
-=======
-	portalLook(ctx, model, slab, Portals.LOOK.gate)
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	model.PrimaryPart = slab
 	model:SetAttribute("DungeonRegion", region)
 	CollectionService:AddTag(model, "DungeonEntrance")

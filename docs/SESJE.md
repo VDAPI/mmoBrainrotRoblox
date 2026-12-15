@@ -16830,7 +16830,6 @@ Zgłoszenia właściciela z gry na żywo.
 - Nowe: `docs/MAPA-KODU.md` (gdzie co leży), `docs/STUDIO-PORZADKI.md` (śmieci w miejscu Studio, lista dla właściciela).
 - Uwaga: `tools/maps/fixture_ashen.luau` daje dziś inne wysokości niż `tests/fixtures/ashenHeights.luau` (Pustkowia
   zmieniły kształt 12-08); fixture zostawiony bez zmian.
-<<<<<<< HEAD
 
 ### Przezroczyste stroje, posągi, garderoba 2026-12-13 (wątek „Dopasuj stroje do awatarów Roblox”)
 - Przezroczystość: domyślna szata kapłana (12-11) prześwitywała pod rąbkiem i w rękawie (jednostronne ściany).
@@ -16910,5 +16909,3 @@ Zgłoszenia właściciela z gry na żywo.
   dłoni broni i zbroi.
 - UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
   i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)

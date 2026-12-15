@@ -614,7 +614,6 @@ local function start(region: string, leader: Player, members: { Player }, forced
 	task.delay(1.5, function()
 		if runs[region] == run then
 			announce(run, "dungeon.countdown", { boss = `@{def.nameKey}`, seconds = Bosses.COUNTDOWN })
-<<<<<<< HEAD
 			-- 2026-12-13 (owner: "bardziej wow"): the arrival scene (Controllers/BossIntroController); the boss rises
 			-- COUNTDOWN + 1 seconds after the start, this runs 1.5 s in
 			local centre = WorldService.GroundCFrame(mapId, 0, -10).Position
@@ -624,8 +623,6 @@ local function start(region: string, leader: Player, members: { Player }, forced
 					Net.Fire(member, "BossIntro", region, centre, spawnAt)
 				end
 			end
-=======
->>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end
 	end)
 	task.delay(Bosses.COUNTDOWN + 1, function()
