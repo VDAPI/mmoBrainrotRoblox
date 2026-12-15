@@ -276,10 +276,24 @@ local Config = {
 	-- within `provokeSeconds`; a character under `noviceLevel` (the novice shield, unless dropped for good:
 	-- character.pvp.noviceOff) neither hits players nor is hit. The Blood Moon keeps both.
 	PvpProtection = { gap = 10, provokeSeconds = 30, noviceLevel = 20 },
-	-- Duels on the city arena (S10).
+	-- Duels (S10; 2026-12-15 in place, DuelRing below).
 	DuelCountdown = 3,
 	DuelTimeLimit = 180,
 	DuelInviteSeconds = 30,
+	-- 2026-12-15 pvp_pojedynek: a duel in place (audit pvp_strefy P4; Logic/DuelSpot, DuelService). The challenge puts a
+	-- ring of `radius` studs on the ground between the two players (both within `range` of each other, in a yellow or
+	-- red zone outside the city and dungeons, no ring within `gap` of another ring); stepping `slack` past its edge
+	-- forfeits; other players are pushed `push` studs out of it. The result reaches players within `hear` studs of
+	-- the ring and the friends and guild mates of both. Nothing here is balance (no Balance dump key).
+	DuelRing = {
+		radius = 16,
+		range = 24,
+		gap = 4,
+		slack = 1.5,
+		rise = 18, -- above or below the ring's ground by more than this = out of the ring (a fall, a jump down)
+		push = 2,
+		hear = 60,
+	},
 	-- Trading (DESIGN §18, S10).
 	TradeRange = 20,
 	TradeConfirmDelay = 3,

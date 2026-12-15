@@ -6889,3 +6889,12 @@
   Tarcza nowicjusza do poz. 20 (poz. 1–19): nie bijesz graczy i nikt nie bije ciebie; zdjęcie przyciskiem na kropce PvP,
   nieodwracalne (`character.pvp.noviceOff`, atrybut `Novice`). Pojedynek i arena (reguły walki) omijają obie ochrony.
   Krwawy Księżyc ich nie omija; 0 pkt za ofiarę 10+ poz. niżej (było 8), czyli tylko za tę, która sprowokowała.
+## 2026-12-15 pvp_pojedynek: pojedynek w miejscu (audyt pvp_strefy P4, właściciel: „akceptuję wszystkie zmiany”)
+- Wyzwanie stawia krąg (`Config.DuelRing.radius` 16 st. promienia) ze sztandarem między graczami (do 24 st. od siebie),
+  bez teleportu i kolejki; wiele pojedynków naraz, kręgi min. 4 st. od siebie (`Logic/DuelSpot`, `World/DuelRing`).
+- Tylko strefa żółta/czerwona poza miastem, lochami, kręgiem i przedsionkiem bossa świata. W mieście **odmowa** z powodem
+  („Pojedynki tylko poza miastem…”), piasek Ristalle zostaje wyłącznie dla areny (pojedynki już nie biorą `Arena/Sand`).
+- Wyjście z kręgu (1,5 st. luzu, 18 st. w pionie) = poddanie; obcy są wypychani 2 st. za krawędź; nikt z zewnątrz nie
+  bije ani nie leczy pojedynkujących (fight rule „deny” + `PartyService.SetAllyOverride`, teraz lista źródeł).
+- Wynik (`duel.result`) tylko do graczy w 60 st. od kręgu oraz znajomych i gildii obu. Zaproszenie: poziom, klasa,
+  bilans (pod „Więcej ›”). Ustawienie konta `duels` = all / friends (i gildia) / none (Ustawienia → Społeczność).

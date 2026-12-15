@@ -1426,10 +1426,7 @@ local function sandFight(): (string?, { string }?)
 			return "arena", flat
 		end
 	end
-	local duel = DuelService.Fighters()
-	if duel then
-		return "duel", duel
-	end
+	-- 2026-12-15 pvp_pojedynek: duels happen in place (DuelService), never on the sand
 	return nil, nil
 end
 
