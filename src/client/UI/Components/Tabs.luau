@@ -15,6 +15,9 @@
 -- Owner 2026-12-09 (the wooden board, UI/Wood): the tabs are stone, like his reference's: a stone face with a lit top
 -- edge and a dark outline, the chosen one lighter with white text, the others darker with a muted label; when the row
 -- fits the strip, every tab takes the same width (at most MAX_WIDTH), so the row reads as one band of stone.
+-- HUD R02 F0b-1 (art/zespol/hud/okno, P4): the chosen tab is the board's navy with an amber top edge and the heading
+-- colour (it joins the board under it), the others stay stone with a muted label. A tab may carry a counter (`count`:
+-- things waiting there, an amber pill right of its label; 0 or nil hides it).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -32,7 +35,11 @@ local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
 type UsedAs<T> = Fusion.UsedAs<T>
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-export type Tab = { id: string, label: UsedAs<string> }
+export type Tab = {
+	id: string,
+	label: UsedAs<string>,
+	count: UsedAs<number?>?, -- HUD R02: the amber counter (0 / nil: none)
+}
 
 export type Props = {
 	Tabs: { Tab },
@@ -52,6 +59,8 @@ local EDGE = WindowFrame.TAB_EDGE
 local RULER = 100
 -- Owner 2026-12-09: the widest a tab of an even row grows.
 local MAX_WIDTH = 240
+-- HUD R02: the chosen tab's amber top edge.
+local EDGE_TOP = 3
 
 -- The width of ‹ / › on this device.
 local function chevronWidth(touch: boolean): number
@@ -87,6 +96,20 @@ local function Tabs(scope: Scope, props: Props): Instance
 	local textSize = scope:Computed(function(use): number
 		return use(fit).size
 	end)
+	-- HUD R02: each tab's counter text and the room it takes right of the label (0 without one).
+	local countText: { [string]: Fusion.Computed<string> } = {}
+	local badgeRoom: { [string]: Fusion.Computed<number> } = {}
+	for _, tab in props.Tabs do
+		local count = tab.count
+		local text = scope:Computed(function(use): string
+			return Wood.countText(if count ~= nil then use(count) else nil)
+		end)
+		countText[tab.id] = text
+		badgeRoom[tab.id] = scope:Computed(function(use): number
+			local w = Wood.badgeWidth(use, use(text))
+			return if w > 0 then w + Wood.BADGE_GAP else 0
+		end)
+	end
 	-- Owner 2026-12-09: one width for every tab when the row fits (nil: each as wide as its label, the strip scrolls).
 	local even = scope:Computed(function(use): number?
 		local f = use(fit)
@@ -98,7 +121,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 		local count = #props.Tabs
 		local each = math.floor((room - (count - 1) * WindowFrame.TAB_GAP) / count)
 		for _, tab in props.Tabs do
-			if TextCaps.width(TextCaps.plain(use(tab.label)), f.size) + 2 * f.pad > each then
+			if TextCaps.width(TextCaps.plain(use(tab.label)), f.size) + 2 * f.pad + use(badgeRoom[tab.id]) > each then
 				return nil
 			end
 		end
@@ -121,19 +144,22 @@ local function Tabs(scope: Scope, props: Props): Instance
 				local width = use(even)
 				if not width then
 					local f = use(fit)
-					width = TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, f.size) + 2 * f.pad
+					width = TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, f.size)
+						+ 2 * f.pad
+						+ use(badgeRoom[tab.id])
 				end
 				return UDim2.new(0, width, 1, -barSpace)
 			end),
 			-- stone: the chosen tab lighter (white text), a hovered one a step lighter, the others the dark face
+			-- HUD R02: the chosen tab is the board's navy, the others stone (a hovered one a step lighter)
 			BackgroundColor3 = scope:Computed(function(use): Color3
-				return Wood.stoneFace(use(isSelected), use(hovered))
+				return if use(isSelected) then Wood.Tokens.Raised else Wood.stoneFace(false, use(hovered))
 			end),
 			Text = tab.label,
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = textSize,
 			TextColor3 = scope:Computed(function(use): Color3
-				return if use(isSelected) then Theme.Stone.Text else Theme.Stone.TextMuted
+				return if use(isSelected) then Wood.Tokens.Heading else Theme.Stone.TextMuted
 			end),
 			TextWrapped = false,
 			TextTruncate = Enum.TextTruncate.AtEnd,
@@ -151,7 +177,10 @@ local function Tabs(scope: Scope, props: Props): Instance
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				scope:New("UIPadding")({
 					PaddingLeft = padding,
-					PaddingRight = padding,
+					-- the counter stands in the right padding, past the label
+					PaddingRight = scope:Computed(function(use): UDim
+						return UDim.new(0, use(fit).pad + use(badgeRoom[tab.id]))
+					end),
 				}),
 				scope:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -159,16 +188,32 @@ local function Tabs(scope: Scope, props: Props): Instance
 					Color = Theme.Stone.Edge,
 				}),
 				Wood.stoneLight(scope),
-				Wood.bevel(scope),
-				-- the chosen tab's brass line under its label
+				Wood.bevel(
+					scope,
+					scope:Computed(function(use): boolean
+						return not use(isSelected)
+					end)
+				),
+				-- HUD R02: the chosen tab's amber top edge (inside its padding: the frame spans the padding back)
 				scope:New("Frame")({
 					Name = "Mark",
-					AnchorPoint = Vector2.new(0.5, 1),
-					Position = UDim2.new(0.5, 0, 1, -3),
-					Size = UDim2.new(1, 0, 0, Theme.Stroke.Normal),
-					BackgroundColor3 = Theme.Brass.Bright,
+					Position = scope:Computed(function(use): UDim2
+						return UDim2.fromOffset(-use(fit).pad, 0)
+					end),
+					Size = scope:Computed(function(use): UDim2
+						return UDim2.new(1, use(fit).pad * 2 + use(badgeRoom[tab.id]), 0, EDGE_TOP)
+					end),
+					BackgroundColor3 = Wood.Tokens.Amber,
 					BorderSizePixel = 0,
 					Visible = isSelected,
+					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 2) }),
+				}),
+				Wood.badge(scope, {
+					Text = countText[tab.id],
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = scope:Computed(function(use): UDim2
+						return UDim2.new(1, use(badgeRoom[tab.id]), 0.5, 0)
+					end),
 				}),
 			},
 		}

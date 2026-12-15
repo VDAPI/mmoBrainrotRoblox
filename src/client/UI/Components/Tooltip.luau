@@ -10,6 +10,9 @@
 -- from its edges (the skill and potion bar's tooltips ran off the screen's bottom); on touch above the pressed
 -- element, under it when there is no room. Tooltip.SafeArea is that area for the layer's other popovers
 -- (ItemTooltip, InfoTip).
+-- HUD R02 F0b-1 (art/zespol/hud/dymki, one family of popovers): the navy panel of the item tooltip with a 2 px frame
+-- and forged corners (UI/Wood.corners) in brass, or in an item's rarity colour (the optional 5th argument of attach,
+-- a Data/Rarities id).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -17,11 +20,13 @@ local UserInputService = game:GetService("UserInputService")
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.Keybinds)
+local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Popover = require(ReplicatedStorage.Shared.Logic.Popover)
 local Scale = require(script.Parent.Parent.Scale)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local TipText = require(ReplicatedStorage.Shared.Logic.TipText)
+local Wood = require(script.Parent.Parent.Wood)
 
 local Children, Out = Fusion.Children, Fusion.Out
 
@@ -36,6 +41,7 @@ local MAX_WIDTH = 360
 local moduleScope = Fusion.scoped(Fusion)
 local currentText = moduleScope:Value(nil :: string?)
 local currentDetails = moduleScope:Value(nil :: string?)
+local currentRarity = moduleScope:Value(nil :: number?)
 -- The details key is held (PC) or the press held long (touch).
 local expanded = moduleScope:Value(false)
 -- What the tooltip stands next to (layer virtual pixels): the cursor (Popover.cursor) or, on touch, the element.
@@ -63,8 +69,16 @@ function Tooltip.rectOf(object: GuiObject): Popover.Rect
 	return { left = at.X, top = at.Y, right = at.X + size.X, bottom = at.Y + size.Y }
 end
 
-local function show(guiObject: GuiObject, text: string, details: string?, at: Popover.Rect, touch: boolean)
+local function show(
+	guiObject: GuiObject,
+	text: string,
+	details: string?,
+	at: Popover.Rect,
+	touch: boolean,
+	rarity: number?
+)
 	owner = guiObject
+	currentRarity:set(rarity)
 	currentText:set(text)
 	currentDetails:set(if details ~= "" then details else nil)
 	anchor:set(at)
@@ -95,7 +109,8 @@ function Tooltip.attach(
 	scope: Fusion.Scope<typeof(Fusion)>,
 	guiObject: GuiObject,
 	text: UsedAs<string>,
-	details: UsedAs<string?>?
+	details: UsedAs<string?>?,
+	rarity: UsedAs<number?>? -- HUD R02: the frame in this rarity's colour (Data/Rarities id)
 )
 	local function resolve(): string
 		return Fusion.peek(text)
@@ -103,12 +118,15 @@ function Tooltip.attach(
 	local function resolveDetails(): string?
 		return if details ~= nil then Fusion.peek(details) else nil
 	end
+	local function resolveRarity(): number?
+		return if rarity ~= nil then Fusion.peek(rarity) else nil
+	end
 
 	table.insert(
 		scope,
 		guiObject.MouseEnter:Connect(function(x, y)
 			if not UserInputService.TouchEnabled or UserInputService.MouseEnabled then
-				show(guiObject, resolve(), resolveDetails(), cursor(x, y), false)
+				show(guiObject, resolve(), resolveDetails(), cursor(x, y), false, resolveRarity())
 			end
 		end)
 	)
@@ -140,7 +158,7 @@ function Tooltip.attach(
 			expanded:set(false)
 			task.delay(LONG_PRESS, function()
 				if token == pressToken and guiObject.Parent then
-					show(guiObject, resolve(), resolveDetails(), Tooltip.rectOf(guiObject), true)
+					show(guiObject, resolve(), resolveDetails(), Tooltip.rectOf(guiObject), true, resolveRarity())
 				end
 			end)
 			task.delay(DETAILS_PRESS, function()
@@ -198,26 +216,35 @@ function Tooltip.mount(scope: Fusion.Scope<typeof(Fusion)>, parent: Instance)
 			end
 		end)
 	)
+	-- Logic/Popover from the measured size: right of the cursor (left of it at the right edge, rising at the bottom), on
+	-- touch above the element
+	local position = scope:Computed(function(use): UDim2
+		local own = use(tipSize) / use(Scale.Value)
+		local options: Popover.Options = if use(onTouch)
+			then { prefer = "above" :: Popover.Side }
+			else { prefer = "right" :: Popover.Side, gap = Popover.TOOLTIP.gap }
+		local rect = Popover.place(use(anchor), { w = own.X, h = own.Y }, use(Tooltip.SafeArea), options)
+		return UDim2.fromOffset(rect.left, rect.top)
+	end)
+	local visible = scope:Computed(function(use): boolean
+		return use(currentText) ~= nil
+	end)
+	-- HUD R02: the frame in brass, or in the rarity's colour of the item it names
+	local frameColor = scope:Computed(function(use): Color3
+		local r = use(currentRarity)
+		return if r then Theme.tint(Rarities.get(r).hex) else Wood.Tokens.BrassMid
+	end)
 	scope:New("TextLabel")({
 		Name = "Tooltip",
 		Parent = parent,
-		Visible = scope:Computed(function(use): boolean
-			return use(currentText) ~= nil
-		end),
+		Visible = visible,
 		-- Logic/Popover from the measured size: right of the cursor (left of it at the right edge, rising at the bottom),
 		-- on touch above the element
-		Position = scope:Computed(function(use): UDim2
-			local own = use(tipSize) / use(Scale.Value)
-			local options: Popover.Options = if use(onTouch)
-				then { prefer = "above" :: Popover.Side }
-				else { prefer = "right" :: Popover.Side, gap = Popover.TOOLTIP.gap }
-			local rect = Popover.place(use(anchor), { w = own.X, h = own.Y }, use(Tooltip.SafeArea), options)
-			return UDim2.fromOffset(rect.left, rect.top)
-		end),
+		Position = position,
 		[Out("AbsoluteSize")] = tipSize,
 		AutomaticSize = Enum.AutomaticSize.XY,
 		Size = UDim2.fromOffset(0, 0),
-		BackgroundColor3 = Theme.Iron.Surface, -- S135: tooltips on iron
+		BackgroundColor3 = Theme.ItemTip.Surface, -- HUD R02: one family of popovers (the item tooltip's navy)
 		Text = scope:Computed(function(use): string
 			local hint = if use(Device.Touch)
 				then Text.get(use, "tooltip.more.touch")
@@ -243,7 +270,11 @@ function Tooltip.mount(scope: Fusion.Scope<typeof(Fusion)>, parent: Instance)
 
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = frameColor,
+				Thickness = Theme.Stroke.Normal,
+			}),
 			scope:New("UIPadding")({
 				PaddingTop = UDim.new(0, 6),
 				PaddingBottom = UDim.new(0, 6),
@@ -252,6 +283,21 @@ function Tooltip.mount(scope: Fusion.Scope<typeof(Fusion)>, parent: Instance)
 			}),
 			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(MAX_WIDTH, math.huge) }),
 		},
+	})
+	-- the forged corners over it (a sibling: children of an automatically sized label would size it)
+	scope:New("Frame")({
+		Name = "TooltipCorners",
+		Parent = parent,
+		BackgroundTransparency = 1,
+		Interactable = false,
+		ZIndex = 101,
+		Visible = visible,
+		Position = position,
+		Size = scope:Computed(function(use): UDim2
+			local own = use(tipSize) / use(Scale.Value)
+			return UDim2.fromOffset(own.X, own.Y)
+		end),
+		[Children] = Wood.corners(scope, { Color = frameColor, Arm = 8, ZIndex = 101 }),
 	})
 end
 

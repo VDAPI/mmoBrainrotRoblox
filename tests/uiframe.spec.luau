@@ -519,15 +519,15 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 			"WindowFrame.FOOTER_GAP",
 		})
 		lacks(path, source, { "UDim2.new(1, -6, 0.5, 0)", "props.Size.X / 2 - 80)" })
-		-- the footer's rule stands outside the frame that holds the buttons' UIListLayout: a list lays out every
-		-- sibling, so a rule beside it became a full-width item across the middle of the row
+		-- the footer holds only the buttons' own frame with their UIListLayout (a list lays out every sibling, so a rule
+		-- beside it became a full-width item across the row); HUD R02 F0b-1 removed the dead rule altogether
 		local footerAt = assert(string.find(source, 'Name = "Footer"', 1, true), "Window's Footer")
-		local ruleAt = string.find(source, 'Name = "Rule"', footerAt, true)
 		local buttonsAt = string.find(source, 'Name = "Buttons"', footerAt, true)
 		local listAt = string.find(source, 'scope:New("UIListLayout")', footerAt, true)
-		if not (ruleAt and buttonsAt and listAt and ruleAt < buttonsAt and buttonsAt < listAt) then
-			error(`{path}: the footer's rule is not kept out of its buttons' UIListLayout`)
+		if not (buttonsAt and listAt and buttonsAt < listAt) then
+			error(`{path}: the footer's buttons do not keep their own UIListLayout`)
 		end
+		lacks(path, source, { 'Name = "Rule"' })
 		path = "src/client/Controllers/WindowManager.luau"
 		lacks(path, calls(path, { "WindowFrame.pair(", "WindowRules.partner(" }), { "local GAP = " })
 		calls("src/client/UI/Components/Modal.luau", { "WindowFrame.modal(", "WindowFrame.CLOSE_WIDE" })
