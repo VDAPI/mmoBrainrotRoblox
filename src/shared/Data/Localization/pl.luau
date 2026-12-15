@@ -5259,6 +5259,7 @@ return {
 	["quest.set.paid"] = "Zlecenie dnia {done}/{need}: {title}",
 	["quest.set.paidWeek"] = "Zlecenie tygodnia {done}/{need}: {title}",
 	["quest.set.waitsRoom"] = "{title} czeka: zrób miejsce w plecaku.",
+	["quest.reroll.ok"] = "Nowe zlecenie: {title}",
 	["quest.set.full"] = "Na dziś masz już komplet zleceń.",
 	["quest.reroll.atBoard"] = "Druga zamiana jest przy Tablicy Zleceń w mieście.",
 	["quest.chest.ready"] = "Skrzynia dnia gotowa!",

@@ -806,7 +806,7 @@ local function claimBossContract(player: Player): (boolean, string?)
 end
 
 -- S159: swaps open contract `index` for another template open at the level and not on the list, its progress from
--- zero. Powroty: Daily.REROLLS swaps a day anywhere, Daily.REROLLS_BOARD at the board on the plaza.
+-- zero. Powroty: Daily.REROLLS swaps a day anywhere, Daily.REROLLS_BOARD at any notice board (Data/Npcs.boards).
 local function reroll(player: Player, index: number): (boolean, string?)
 	local char = character(player)
 	if not char then
