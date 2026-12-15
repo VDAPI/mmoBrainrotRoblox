@@ -55,7 +55,7 @@
   ],
   "levelLockGap": 10,
   "mapCategories": [
-    {"color":"#F5C542","glyph":"!","id":"quest","live":false,"name":{"en":"Quests","pl":"Questy"},"shape":"round"},
+    {"color":"#E8C25A","glyph":"!","id":"quest","live":false,"name":{"en":"Quests","pl":"Questy"},"shape":"round"},
     {"color":"#E8C25A","glyph":"★","id":"objective","live":true,"name":{"en":"Quest target","pl":"Cel questa"},"shape":"round"},
     {"color":"#62D37E","glyph":"$","id":"shop","live":false,"name":{"en":"Shop","pl":"Sklep"},"shape":"round"},
     {"color":"#F08A3C","glyph":"⚒","id":"smith","live":false,"name":{"en":"Blacksmith","pl":"Kowal"},"shape":"round"},
@@ -67,6 +67,7 @@
     {"color":"#D9B98A","glyph":"∧","id":"pass","live":false,"name":{"en":"Mountain pass","pl":"Przełęcz"},"shape":"diamond"},
     {"color":"#E0453A","glyph":"☠","id":"dungeon","live":false,"name":{"en":"Dungeon and boss","pl":"Loch i boss"},"shape":"square"},
     {"color":"#FF9F1C","glyph":"❖","id":"lair","live":false,"name":{"en":"Elite hideout","pl":"Kryjówka Elity"},"shape":"square"},
+    {"color":"#D9A0FF","glyph":"★★","id":"room","live":false,"name":{"en":"Cave rooms","pl":"Sale jaskini"},"shape":"square"},
     {"color":"#9FE36B","glyph":"◆","id":"exp","live":false,"name":{"en":"EXP spot","pl":"Expowisko"},"shape":"square"},
     {"color":"#D8C27A","glyph":"◆","id":"area","live":false,"name":{"en":"Hunting grounds","pl":"Expowiska"},"shape":"square"},
     {"color":"#B8C4CC","glyph":"✽","id":"node","live":false,"name":{"en":"Gathering","pl":"Zbieractwo"},"shape":"round"},

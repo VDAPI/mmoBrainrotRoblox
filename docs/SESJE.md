@@ -17011,3 +17011,13 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `CurrencyIcon` + `UiPalette.currency.trophy`, `CombatService` (modyfikatory strzału i obrażeń przychodzących, Dodged),
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
+## 2026-12-15 Łowienie: żywe łowiska (runda lowienie-R01, wariant B)
+- Projekt: `docs/zespol/lowienie/R01/` (PROJEKT.md, karty.json), plansze `tools/lowienie/plansze.py`.
+- Dane: `Data/Rods` (nowy), `Data/Fish` (łowiska z wodą, znaleziska, legendy, ławice), `Items/Materials` (11 ryb,
+  6 znalezisk), `Items/Consumables` (4 wędki), `Recipes` (zamienniki, przemiany żaru i mrozu), `Crafting` (perły),
+  `GatherNodes`, `Npcs`/`NpcLooks`/`NpcStyles`/`Areas/meadows` (Mistrz Wędkarski), `UiWindows`, `ItemIcons` (aliasy).
+- Logika: `Logic/Angler` (statystyki wędki, rzut, koszty, kupno), `Logic/Ingredients` (zamienniki w przepisach).
+- Serwer: `FishingService` (wędki, rzut z `Angler.roll`, miejsce w plecaku przed rzutem), `ShoalService`, `AnglerService`
+  (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
+- Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
+- Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.

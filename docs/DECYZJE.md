@@ -7085,3 +7085,13 @@
   na 100. `balance.spec` F.ttk: każda para 5–18 s na 20/45/70/100. Pancerz PvP ×1, leczenie i tarcze ×0,7, kontrola
   ×0,5 bez zmian; arena, turniej i pojedynki mają te same reguły (jedna gałąź PvP w CombatService).
 - Skutek: cechy i linie ofensywne dają w PvP mniej niż dotąd (duże ciosy tną się na progu; F.half 0,1–0,5).
+### Łowienie: żywe łowiska (właściciel 2026-12-15, runda lowienie-R01, wariant B)
+- 5 wędek (`Data/Rods`): Prosta w mieście (300 zł), w porcie Dębowa 10/3000, Morska 20/15 000, Mistrzowska 45/120 000,
+  Lewiatana 75/500 000 + trofeum. Wędka zmienia tylko łowienie (zasięg, strefa, branie, szczęście, rodzaj wody), bez
+  statystyk walki. Ulepszanie +0..+5 u Mistrza Wędkarskiego bez porażek (złoto + ryby); kupno lepszej przenosi połowę plusa.
+- Każda woda daje własne znaleziska (`Data/Fish.spots[].finds`, `CRAFT_ONLY`): perły jako zamiennik części jubilera,
+  atrament za kwiat do Zwoju Ochrony, odłamki żaru/mrozu do przemiany (max 3 dziennie), skrzynie wraku/lodu. Zamiennik
+  w przepisie (`alt`, `altMax`, `Logic/Ingredients`) nigdy nie jest wymagany. Ryby i skrzynie z dzisiaj zostają.
+- Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
+- Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
+  (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).

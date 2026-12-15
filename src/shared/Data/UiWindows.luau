@@ -45,6 +45,7 @@ UiWindows.list = table.freeze({
 	huntshop = win("S136", "paper", { "UI/Screens/HuntShopWindow.luau" }),
 	wanderer = win("S136", "paper", { "UI/Screens/WanderingMerchantWindow.luau" }), -- S159w
 	portalshop = win("S136", "paper", { "UI/Screens/PortalShopWindow.luau" }), -- S160k
+	angler = win("S136", "paper", { "UI/Screens/AnglerWindow.luau" }), -- owner 2026-12-15: the Master Angler
 	auction = win("S136", "paper", { "UI/Screens/AuctionWindow" }),
 	questboard = win("S136", "paper", { "UI/Screens/QuestBoard.luau" }),
 	guild = win("S136", "paper", { "UI/Screens/GuildWindow" }),

@@ -298,6 +298,9 @@ export type CharacterData = {
 	-- the last level down there (its cooldown; nil = never)
 	expFrozen: boolean?, -- the old switch (2026-12-10): true = frozen until unfrozen at the monk
 	expFrozenUntil: number?, -- owner 2026-12-11: Util/Clock seconds the bought freeze ends at
+	-- owner 2026-12-15 (fishing, Logic/Angler.State; nil = nothing yet, no migration): rod id -> upgrade level, the UTC
+	-- day of `shards` and the rare-material shards fished that day
+	angler: { plus: { [string]: number }?, day: number?, shards: number? }?,
 	levelDownAt: number?, -- unused since owner 2026-12-12 removed the level down (kept for old saves)
 	reached100At: number?, -- S124: os.time() when the character reached Config.MaxLevel (leaderboard tie-break, Hall of Fame)
 	lbHidden: boolean?, -- S124: test / staff character left out of every leaderboard (/lb hide)
@@ -762,6 +765,9 @@ export type ClientState = {
 	worldEvent: { [string]: any }?,
 	-- S149: the world boss (Logic/WorldBoss.Public + `mine`, or `{ next }` outside an occurrence), WorldBossService
 	worldBoss: { [string]: any }?,
+	-- owner 2026-12-15: the shoal on this server (ShoalService; never saved): spot, map, x, z (map-relative), endsAt
+	-- (server time)
+	shoal: { spot: string, map: string, x: number, z: number, endsAt: number }?,
 	-- S101b: the quest companion (CompanionService; never saved): whose figure, for which quest, the phase of
 	-- Logic/Companion ("join" | "follow" | "lead" | "wait" | "arrived" | "back")
 	companion: CompanionState?,
