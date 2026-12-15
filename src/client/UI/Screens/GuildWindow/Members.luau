@@ -387,7 +387,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 				Button(s, {
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = UDim2.new(1, -64, 0.5, 0),
-					Size = UDim2.fromOffset(150, Theme.Size.ButtonHeightSmall),
+					Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
 					Variant = "primary",
 					TextSize = Theme.TextSize.Small,
 					Text = Text.T(s, "guild.requests.accept"),
@@ -398,7 +398,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 				Button(s, {
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = UDim2.new(1, -8, 0.5, 0),
-					Size = UDim2.fromOffset(48, Theme.Size.ButtonHeightSmall),
+					Size = UDim2.fromOffset(48, Theme.Size.MinTouch),
 					TextSize = Theme.TextSize.Small,
 					Text = "×",
 					OnClick = function()
@@ -458,7 +458,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 					Button(s, {
 						AnchorPoint = Vector2.new(1, 0.5),
 						Position = UDim2.fromScale(1, 0.5),
-						Size = UDim2.fromOffset(180, Theme.Size.ButtonHeightSmall),
+						Size = UDim2.fromOffset(180, Theme.Size.MinTouch),
 						Variant = "primary",
 						TextSize = Theme.TextSize.Small,
 						Text = Text.T(s, "guild.claim.button"),
@@ -496,7 +496,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 					Button(s, {
 						AnchorPoint = Vector2.new(1, 0.5),
 						Position = UDim2.fromScale(1, 0.5),
-						Size = UDim2.fromOffset(180, Theme.Size.ButtonHeightSmall),
+						Size = UDim2.fromOffset(180, Theme.Size.MinTouch),
 						TextSize = Theme.TextSize.Small,
 						Text = Text.T(s, "guild.recruit.change"),
 						OnClick = function()

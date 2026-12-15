@@ -132,7 +132,7 @@ local function NoGuild(scope: Scope, props: Props): Instance
 		),
 		Button(scope, {
 			LayoutOrder = 4,
-			Size = UDim2.fromOffset(200, Theme.Size.ButtonHeightSmall),
+			Size = UDim2.fromOffset(200, Theme.Size.MinTouch),
 			TextSize = Theme.TextSize.Small,
 			Text = Text.T(scope, "guild.none.showWay"),
 			Visible = props.GuideToGuildmaster ~= nil,
@@ -174,7 +174,7 @@ local function NoGuild(scope: Scope, props: Props): Instance
 						Button(s, {
 							AnchorPoint = Vector2.new(1, 0),
 							Position = UDim2.fromScale(1, 0),
-							Size = UDim2.fromOffset(120, Theme.Size.ButtonHeightSmall),
+							Size = UDim2.fromOffset(120, Theme.Size.MinTouch),
 							Variant = "primary",
 							TextSize = Theme.TextSize.Small,
 							Text = Text.T(s, "guild.none.accept"),
@@ -243,7 +243,7 @@ local function NoGuild(scope: Scope, props: Props): Instance
 				s:New("TextLabel")({
 					Position = UDim2.fromOffset(8, 10),
 					Size = UDim2.fromOffset(52, 52),
-					BackgroundColor3 = Color3.fromHex(colour.hex),
+					BackgroundColor3 = Theme.tint(colour.hex),
 					Text = emblem.glyph,
 					TextSize = Theme.TextSize.Large,
 					TextColor3 = Theme.Paper.Surface,
@@ -293,7 +293,7 @@ local function NoGuild(scope: Scope, props: Props): Instance
 				Button(s, {
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = UDim2.new(1, -8, 0.5, 0),
-					Size = UDim2.fromOffset(150, Theme.Size.ButtonHeightSmall),
+					Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
 					TextSize = Theme.TextSize.Small,
 					Variant = variant :: any,
 					Disabled = disabled,

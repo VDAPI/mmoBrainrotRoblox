@@ -359,7 +359,7 @@ local function Bank(scope: Scope): Instance
 				Button(s, {
 					AnchorPoint = Vector2.new(1, 0),
 					Position = UDim2.new(1, 0, 0, 0),
-					Size = UDim2.fromOffset(130, 30),
+					Size = UDim2.fromOffset(130, Theme.Size.MinTouch),
 					TextSize = Theme.TextSize.Small,
 					Text = Text.T(s, "guild.bank.goal.change"),
 					Visible = canSpend,
@@ -567,7 +567,7 @@ local function Bank(scope: Scope): Instance
 		return Button(s, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = position,
-			Size = UDim2.fromOffset(180, 30),
+			Size = UDim2.fromOffset(180, Theme.Size.MinTouch),
 			TextSize = Theme.TextSize.Small,
 			Text = Text.T(s, "guild.bank.ledger.open"),
 			OnClick = function()
@@ -579,11 +579,11 @@ local function Bank(scope: Scope): Instance
 	local function patronsLine(s: Scope, order: number, withLink: boolean): Instance
 		return s:New("Frame")({
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 30),
+			Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 			BackgroundTransparency = 1,
 			[Children] = {
 				InfoLine.new(s, {
-					Size = UDim2.new(1, if withLink then -190 else 0, 0, 30),
+					Size = UDim2.new(1, if withLink then -190 else 0, 0, Theme.Size.MinTouch),
 					Text = patronsText,
 					Info = Text.T(s, "guild.bank.patrons.info"),
 					Color = Theme.Paper.Text,
@@ -642,7 +642,7 @@ local function Bank(scope: Scope): Instance
 	local function segment(s: Scope, id: string, key: string, x: UDim): Instance
 		return Button(s, {
 			Position = UDim2.new(x, UDim.new(0, 0)),
-			Size = UDim2.fromOffset(150, 40),
+			Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
 			TextSize = Theme.TextSize.Small,
 			Variant = s:Computed(function(use): any
 				return if use(half) == id then "primary" else "secondary"
@@ -690,7 +690,7 @@ local function Bank(scope: Scope): Instance
 							}),
 							s:New("Frame")({
 								LayoutOrder = 3,
-								Size = UDim2.new(1, 0, 0, 40),
+								Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 								BackgroundTransparency = 1,
 								[Children] = {
 									segment(s, "stash", "guild.bank.tab.stash", UDim.new(0, 0)),
@@ -771,11 +771,11 @@ local function Bank(scope: Scope): Instance
 	local function backRow(s: Scope, order: number, text: Fusion.UsedAs<string>, info: Fusion.UsedAs<string>?): Instance
 		return s:New("Frame")({
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 40),
+			Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 			BackgroundTransparency = 1,
 			[Children] = {
 				Button(s, {
-					Size = UDim2.fromOffset(150, 40),
+					Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
 					TextSize = Theme.TextSize.Small,
 					Text = Text.T(s, "guild.bank.back"),
 					OnClick = function()
@@ -784,7 +784,7 @@ local function Bank(scope: Scope): Instance
 				}),
 				label(s, {
 					Position = UDim2.fromOffset(162, 0),
-					Size = UDim2.new(1, -200, 0, 40),
+					Size = UDim2.new(1, -200, 0, Theme.Size.MinTouch),
 					Text = text,
 					FontFace = Theme.Fonts.Display,
 					TextSize = Theme.TextSize.Body,
@@ -854,7 +854,7 @@ local function Bank(scope: Scope): Instance
 			end
 			if filter then
 				add(Button(inner, {
-					Size = UDim2.fromOffset(220, 40),
+					Size = UDim2.fromOffset(220, Theme.Size.MinTouch),
 					TextSize = Theme.TextSize.Small,
 					Text = Text.get(use, "guild.bank.ledger.all"), -- the chosen row is highlighted
 					OnClick = function()

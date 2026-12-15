@@ -352,9 +352,9 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 	local stroke = Theme.tint(UiPalette.map.worldBoss)
 	-- audit R01 P2: orange / yellow / green text on iron (the plate's boss orange, the zone texts)
 	local CROWD: { [string]: Color3 } = {
-		low = Color3.fromHex(UiPalette.plate.boss),
-		near = Color3.fromHex(UiPalette.zoneText.yellow),
-		ok = Color3.fromHex(UiPalette.zoneText.green),
+		low = Theme.tint(UiPalette.plate.boss),
+		near = Theme.tint(UiPalette.zoneText.yellow),
+		ok = Theme.tint(UiPalette.zoneText.green),
 	}
 	local crowdText = scope:Computed(function(use): string
 		return Text.get(use, "hud.worldboss.crowd", { n = use(crowdN), need = WorldBoss.Data.players[1] })

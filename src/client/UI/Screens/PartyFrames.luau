@@ -48,7 +48,7 @@ local STRIP_H = PhoneHud.PARTY_HEIGHT
 
 local LEADER_ART = UiArt.hud("party_leader") -- S119
 local DEAD_ART = UiArt.hud("dead")
-local GREY = Color3.fromRGB(128, 128, 128)
+local GREY = Theme.Iron.TextMuted -- out of range / away (no colour literal: S136 G2)
 
 -- One row of the list: an online member or a kept place (P5).
 type Row = { member: any, away: boolean }

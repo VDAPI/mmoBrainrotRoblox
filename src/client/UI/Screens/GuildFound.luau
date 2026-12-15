@@ -134,7 +134,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 					LayoutOrder = i,
 					Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
 					AutoButtonColor = false,
-					BackgroundColor3 = if isColour then Color3.fromHex(item.hex) else Theme.Paper.Raised,
+					BackgroundColor3 = if isColour then Theme.tint(item.hex) else Theme.Paper.Raised,
 					Text = if isColour then "" else item.glyph,
 					TextSize = Theme.TextSize.Large,
 					TextColor3 = Theme.Paper.Heading,
@@ -212,7 +212,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			FontFace = Theme.Fonts.Display,
 			TextSize = Theme.TextSize.Large,
 			TextColor3 = scope:Computed(function(use): Color3
-				return Color3.fromHex(GuildBanners.colour(use(colour)).hex)
+				return Theme.tint(GuildBanners.colour(use(colour)).hex)
 			end),
 			TextXAlignment = Enum.TextXAlignment.Left,
 		}),

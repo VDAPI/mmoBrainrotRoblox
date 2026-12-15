@@ -180,7 +180,7 @@ local function glyphTile(s: Scope, order: number, glyph: string, caption: string
 			BackgroundTransparency = 1,
 			Text = glyph,
 			FontFace = Theme.Fonts.BodyBold,
-			TextSize = 28,
+			TextSize = Theme.TextSize.Title,
 			TextColor3 = Theme.Paper.Heading,
 		}),
 		caption
@@ -766,7 +766,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 						Button(scope, {
 							AnchorPoint = Vector2.new(1, 0.5),
 							Position = UDim2.new(1, -6, 0.5, 0),
-							Size = UDim2.fromOffset(120, BAR_H - 10),
+							Size = UDim2.fromOffset(120, Theme.Size.MinTouch),
 							TextSize = Theme.TextSize.Small,
 							Text = Text.T(scope, "mail.undo"),
 							OnClick = undo,

@@ -9293,6 +9293,8 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: the party kill range (80, unchanged) moved from CombatService into data for the party frames and window",
+			},
+		},
 			["LootTables:bosses.grimrok.legendaryPerEmpty"] = {
 			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
 		},
