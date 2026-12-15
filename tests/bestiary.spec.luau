@@ -1,7 +1,7 @@
 --!strict
 -- S151c (docs/DESIGN.md §20c): the bestiary: the entries of every monster kind and boss, the tiers and what they reveal,
 -- the drops seen, the points inside the achievement summary, the family bonus and its cap, the complete regions (the
--- achievement bestiary_<region> with its title, also from the catch-up of old progress) and the save without migration.
+-- deed master_<region> with the title best_<region>, also from the catch-up of old progress) and the save without migration.
 -- powroty/bestiariusz 2026-12-15: four tiers 1/10/50/200 (bosses 1/3/10/25) from the raw kills, the filters, the
 -- named variants, how often the drops fall, the lore and the ability hints, the region titles, the map target.
 local AccountSchema = require("../src/shared/Logic/AccountSchema")
@@ -94,11 +94,16 @@ T.describe("Bestiary data (S151c)", function()
 	T.it("every region has entries and a title achievement of its own", function()
 		for _, region in BestiaryData.REGIONS do
 			T.expect({ region, #BestiaryData.forRegion(region) > 0 }).toEqual({ region, true })
-			local def = AchData.get(`bestiary_{region}`) :: any
+			-- merge powroty/kronika: the deed master_<region> gives the bestiary's title best_<region>
+			local def = AchData.get(`master_{region}`) :: any
 			T.expect({ region, def ~= nil and def.counter == "bestiaryRegions" and def.key == region })
 				.toEqual({ region, true })
 			local title = TitleData.get(def.reward.title) :: any
-			T.expect({ region, title ~= nil and title.req.kind == "achievement" and title.req.id == def.id })
+			T.expect({ region, title ~= nil and title.id == `best_{region}` and title.req.region == region })
+				.toEqual({ region, true })
+			-- the S151 title of the region stays only for whoever earned it (legacy: no deed gives it)
+			local legacy = TitleData.get(`ach_lore_{region}`) :: any
+			T.expect({ region, legacy ~= nil and legacy.legacy == true and AchData.get(legacy.req.id) == nil })
 				.toEqual({ region, true })
 		end
 	end)
@@ -370,13 +375,13 @@ T.describe("Bestiary rules (S151c)", function()
 		local entries = Achievements.entriesFor("bestiary", { region = "meadows" })
 		T.expect(#entries).toBe(1)
 		Achievements.applyAll(st, entries)
-		T.expect(table.find(Achievements.allPending(st), "bestiary_meadows") ~= nil).toBe(true)
+		T.expect(table.find(Achievements.allPending(st), "master_meadows") ~= nil).toBe(true)
 		-- the catch-up proves it from the save
 		local account2, character2, st2 = fresh()
 		master(st2.chr, "duskwood")
 		local pending = Achievements.applyAll(st2, Achievements.backfill(account2, character2))
-		T.expect(table.find(pending, "bestiary_duskwood") ~= nil).toBe(true)
-		T.expect(table.find(pending, "bestiary_meadows")).toBeNil()
+		T.expect(table.find(pending, "master_duskwood") ~= nil).toBe(true)
+		T.expect(table.find(pending, "master_meadows")).toBeNil()
 		local _ = account
 		local _ = character
 	end)

@@ -17,7 +17,7 @@
 -- that id; with `all` (a set counter) when the set holds every id of that group (Logic/Achievements.group, computed
 -- from the game data, so a new map, hideout or fish raises the goal by itself; a done deed stays done).
 -- `after` = the previous step of a series (same counter, lower goal); the window shows the current step.
--- Ids kept from S151 (slayer4, elite3, dodge3, bestiary_*, boss_*, bossAll, worldBoss1, worldBoss3, maps2, lairs2,
+-- Ids kept from S151 (slayer4, elite3, dodge3, boss_*, bossAll, worldBoss1, worldBoss3, maps2, lairs2,
 -- upgrade9, gather3) are the deeds that give the S151 rewards, so nobody loses a title or cosmetic: the new goal is
 -- never higher than the old one. Every other S151 id is left in old saves and read by nothing.
 -- Not a balance module (tools/balance_reasons NOT_BALANCE): the goals are milestones, not the pace of the game.
@@ -227,37 +227,40 @@ deed("void", "combat", "bronze", "feats", 1, { key = "void", secret = true, rewa
 deed("e2_flash", "combat", "gold", "feats", 1, { key = "e2_flash", secret = true, reward = { title = "kr_lightning" } })
 deed("phoenix", "combat", "silver", "feats", 1, { key = "phoenix", secret = true, reward = { title = "kr_phoenix" } })
 -- bestiary ------------------------------------------------------------------------------------------------------
+-- merge with powroty/bestiariusz: a mastered region gives the bestiary's own title best_<region> (Data/Titles req
+-- "bestiary", the same moment), the whole book best_all. The S151 ids bestiary_<region> and their titles ach_lore_<region>
+-- are not goals any more: whoever earned them keeps the title (character.ach.done of S151, Data/Titles `legacy`).
 deed(
-	"bestiary_meadows",
+	"master_meadows",
 	"bestiary",
 	"gold",
 	"bestiaryRegions",
 	1,
-	{ key = "meadows", reward = { title = "ach_lore_meadows" } }
+	{ key = "meadows", reward = { title = "best_meadows" } }
 )
 deed(
-	"bestiary_duskwood",
+	"master_duskwood",
 	"bestiary",
 	"gold",
 	"bestiaryRegions",
 	1,
-	{ key = "duskwood", reward = { title = "ach_lore_duskwood" } }
+	{ key = "duskwood", reward = { title = "best_duskwood" } }
 )
 deed(
-	"bestiary_ashen",
+	"master_ashen",
 	"bestiary",
 	"legendary",
 	"bestiaryRegions",
 	1,
-	{ key = "ashen", reward = { title = "ach_lore_ashen" } }
+	{ key = "ashen", reward = { title = "best_ashen" } }
 )
 deed(
-	"bestiary_frostpeak",
+	"master_frostpeak",
 	"bestiary",
 	"legendary",
 	"bestiaryRegions",
 	1,
-	{ key = "frostpeak", reward = { title = "ach_lore_frostpeak" } }
+	{ key = "frostpeak", reward = { title = "best_frostpeak" } }
 )
 deed(
 	"bestiary_all",
@@ -265,7 +268,7 @@ deed(
 	"legendary",
 	"bestiaryRegions",
 	0,
-	{ all = "bestiaryRegions", reward = { title = "kr_beastsage" } }
+	{ all = "bestiaryRegions", reward = { title = "best_all" } }
 )
 -- explore -------------------------------------------------------------------------------------------------------
 deed("boss_grimrok", "explore", "bronze", "bosses", 1, { key = "grimrok", reward = { cosmetic = "emote_cheer" } })

@@ -67,10 +67,6 @@ local KEPT = {
 	"slayer4",
 	"elite3",
 	"dodge3",
-	"bestiary_meadows",
-	"bestiary_duskwood",
-	"bestiary_ashen",
-	"bestiary_frostpeak",
 	"boss_grimrok",
 	"boss_morvane",
 	"boss_azgor",
@@ -82,8 +78,22 @@ local KEPT = {
 	"lairs2",
 	"upgrade9",
 	"gather3",
+	-- merged from main (2026-12-15): the series of days (powtarzalne) and the boss mastery feats (lochy)
+	"streak7",
+	"streak14",
+	"streak30",
+	"streak60",
+	"feat_az_coolhead",
+	"feat_vg_warm",
+	"feat_vg_zero",
+	"feat_vg_swift",
 }
 local OLD = {
+	-- merge with powroty/bestiariusz: the region deeds are master_<region>; the old ids keep only their legacy titles
+	"bestiary_meadows",
+	"bestiary_duskwood",
+	"bestiary_ashen",
+	"bestiary_frostpeak",
 	"slayer1",
 	"slayer2",
 	"slayer3",
@@ -194,8 +204,15 @@ T.describe("Kronika data", function()
 			seen[key] = id
 			if r.title then
 				local title = TitleData.get(r.title) :: any
-				T.expect({ id, title ~= nil and title.req.kind == "achievement" and title.req.id == id })
-					.toEqual({ id, true })
+				local def = AchData.get(id)
+				-- merge with powroty/bestiariusz: a bestiary deed gives the bestiary's own title of the same region
+				local own = title ~= nil and title.req.kind == "achievement" and title.req.id == id
+				local bestiary = title ~= nil
+					and title.req.kind == "bestiary"
+					and def ~= nil
+					and def.counter == "bestiaryRegions"
+					and title.req.region == def.key
+				T.expect({ id, own or bestiary }).toEqual({ id, true })
 			else
 				T.expect({ id, Cosmetics.get(r.cosmetic :: string) ~= nil }).toEqual({ id, true })
 			end

@@ -351,7 +351,7 @@ T.describe("Achievement titles (S151)", function()
 		local Achievements = require("../src/shared/Data/Achievements")
 		local n = 0
 		for _, def in TitleData.list do
-			if def.req.kind == "achievement" then
+			if def.req.kind == "achievement" and def.legacy ~= true then
 				n += 1
 				local id = (def.req :: any).id
 				local source: any = Achievements.get(id) or Achievements.milestone(id)
@@ -364,9 +364,34 @@ T.describe("Achievement titles (S151)", function()
 				end
 			end
 		end
-		-- S151: 7, S151c: + 4 bestiary regions, audit lochy: + 4 boss feats, Q-powtarzalne: + 2 of the series of days;
-		-- powroty/kronika: the deeds' and milestones' own titles
-		T.expect(n >= 17).toBe(true)
+		-- S151: 7, audit lochy: + 4 boss feats, Q-powtarzalne: + 2 of the series of days; powroty/kronika: the deeds' and
+		-- milestones' own titles (the 4 S151c bestiary regions are legacy since the merge with powroty/bestiariusz)
+		T.expect(n >= 13).toBe(true)
+	end)
+
+	T.it("legacy titles: kept by whoever earned them, never a goal, listed only once unlocked", function()
+		local Achievements = require("../src/shared/Data/Achievements")
+		local Titles = require("../src/shared/Logic/Titles")
+		local legacy = 0
+		for _, def in TitleData.list do
+			if def.legacy then
+				legacy += 1
+				T.expect({ def.id, def.req.kind, Achievements.get((def.req :: any).id) })
+					.toEqual({ def.id, "achievement", nil })
+				T.expect({ def.id, def.wiki }).toEqual({ def.id, false })
+			end
+		end
+		T.expect(legacy).toBe(4)
+		local function listed(character: any): boolean
+			for _, e in Titles.catalog(character) do
+				if e.id == "ach_lore_meadows" then
+					return true
+				end
+			end
+			return false
+		end
+		T.expect(listed({ level = 1, ach = { done = {} } })).toBe(false)
+		T.expect(listed({ level = 1, ach = { done = { bestiary_meadows = 1 } } })).toBe(true)
 	end)
 
 	T.it("the old level, story, duel and PvP titles keep their requirements", function()
@@ -409,7 +434,10 @@ T.describe("Title catalog (powroty/tytuly)", function()
 		for _, def in TitleData.list do
 			local req: any = def.req
 			local path = if req.kind == "mainPath" then PathData.get(req.path) else nil
-			if path == nil or path.class == c.class then
+			if def.legacy then
+				-- merge powroty/kronika: a locked legacy title is not listed
+				T.expect({ def.id, by[def.id] }).toEqual({ def.id, nil })
+			elseif path == nil or path.class == c.class then
 				expected += 1
 				T.expect({ def.id, by[def.id] ~= nil }).toEqual({ def.id, true })
 			else
@@ -452,7 +480,13 @@ T.describe("Title catalog (powroty/tytuly)", function()
 		for _, e in Titles.catalog(c) do
 			T.expect(e.current).toBe(false)
 		end
-		T.expect(#Titles.catalog(nil)).toBe(#TitleData.list)
+		local legacy = 0
+		for _, def in TitleData.list do
+			if def.legacy then
+				legacy += 1
+			end
+		end
+		T.expect(#Titles.catalog(nil)).toBe(#TitleData.list - legacy)
 	end)
 
 	T.it("a title another system appends shows up by itself, with its source and secret flag", function()

@@ -55,6 +55,9 @@ export type TitleSpec = {
 	bought: boolean?, -- premium currency / subscription / paid track: at most "rare", marked in the catalog
 	source: Source?, -- the catalog's "where from" line (default: by req.kind, Logic/Titles.sourceOf)
 	secret: boolean?, -- a locked secret title shows "???" in the catalog
+	-- merge powroty/kronika: no longer earned (its achievement is gone); kept by whoever has it, hidden in the catalog
+	-- while locked
+	legacy: boolean?,
 	wiki: boolean?, -- S105: false = left out of the wiki (tools/WikiData/Visibility) until published
 	-- S128: the name key has a {season} placeholder filled from character.arena.titles[tier] (Titles.argsOf); the
 	-- key "<nameKey>.plain" is the name without it
@@ -70,6 +73,7 @@ export type TitleDef = {
 	bought: boolean?,
 	source: Source?,
 	secret: boolean?,
+	legacy: boolean?,
 	wiki: boolean?,
 	seasonArg: boolean?,
 }
@@ -411,30 +415,44 @@ local specs: { TitleSpec } = {
 		req = { kind = "achievement", id = "upgrade9" },
 		rarity = "epic",
 	},
-	-- S151c: a complete region of the bestiary (every entry at its last tier, Data/Bestiary)
+	-- S151c: a complete region of the bestiary (every entry at its last tier, Data/Bestiary). Merge of powroty/kronika
+	-- with powroty/bestiariusz: legacy, no goal any more (the region's title is best_<region> below); whoever earned the
+	-- S151 achievement keeps it (character.ach.done), nobody else sees it in the catalog
 	{
 		id = "ach_lore_meadows",
 		nameKey = "title.ach_lore_meadows",
 		req = { kind = "achievement", id = "bestiary_meadows" },
 		rarity = "legendary",
+		legacy = true,
+		wiki = false,
+		source = { key = "title.src.legacy" },
 	},
 	{
 		id = "ach_lore_duskwood",
 		nameKey = "title.ach_lore_duskwood",
 		req = { kind = "achievement", id = "bestiary_duskwood" },
 		rarity = "legendary",
+		legacy = true,
+		wiki = false,
+		source = { key = "title.src.legacy" },
 	},
 	{
 		id = "ach_lore_ashen",
 		nameKey = "title.ach_lore_ashen",
 		req = { kind = "achievement", id = "bestiary_ashen" },
 		rarity = "legendary",
+		legacy = true,
+		wiki = false,
+		source = { key = "title.src.legacy" },
 	},
 	{
 		id = "ach_lore_frostpeak",
 		nameKey = "title.ach_lore_frostpeak",
 		req = { kind = "achievement", id = "bestiary_frostpeak" },
 		rarity = "legendary",
+		legacy = true,
+		wiki = false,
+		source = { key = "title.src.legacy" },
 	},
 	-- S155: the tutorial reward at level 5 (Data/Tutorial.REWARD.title, a cosmetic with obtain.tutorial)
 	{
@@ -628,12 +646,6 @@ local specs: { TitleSpec } = {
 		nameKey = "title.kr_phoenix",
 		req = { kind = "achievement", id = "phoenix" },
 		rarity = "rare",
-	},
-	{
-		id = "kr_beastsage",
-		nameKey = "title.kr_beastsage",
-		req = { kind = "achievement", id = "bestiary_all" },
-		rarity = "legendary",
 	},
 	{
 		id = "kr_morvanedusk",
@@ -999,6 +1011,7 @@ for _, spec in specs do
 		bought = spec.bought,
 		source = spec.source,
 		secret = spec.secret,
+		legacy = spec.legacy,
 		wiki = spec.wiki,
 		seasonArg = spec.seasonArg,
 	}
