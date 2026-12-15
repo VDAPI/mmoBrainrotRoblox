@@ -9142,4 +9142,14 @@ return {
 			{ session = "2026-12-15", why = "audyt lochy-R01 P4 (owner 2026-12-15): 1/3 of a boss's Legendaries are its named class weapon" },
 		},
 } :: { [string]: { Reason } },
+			},
+		},
+		-- 2026-12-15 pvp_ochrona
+		["ScheduledEvents:bloodMoon.levelGap"] = {
+			{
+				session = "2026-12-15",
+				why = "audit pvp_strefy P8: 8 -> 10 = Config.PvpProtection.gap; nobody hits a player 10+ levels lower unless provoked, so a victim that pays is one the killer could hunt freely",
+			},
+		},
+	} :: { [string]: { Reason } },
 }

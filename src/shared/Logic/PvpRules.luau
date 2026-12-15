@@ -6,6 +6,12 @@
 -- Party members are always protected; guild members unless the guild disabled the protection.
 -- Review 2026-11-10: `hostile` is the same rule from what the client sees (TargetController.IsEnemy), so a tapped skill
 -- never takes a party or guild member for an enemy.
+-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1, P2): level protection (nobody hits a player Config.PvpProtection.gap
+-- levels or more below unless provoked: that player hit them within provokeSeconds, PvpService tracks it) and the
+-- novice shield (under noviceLevel neither side fights, unless the character dropped it). Duels and arena matches are
+-- fight rules of PvpService and never reach canAttack, so both stay voluntary fights without these checks.
+
+local Config = require("../Config")
 
 export type Zone = "green" | "yellow" | "red"
 
@@ -20,6 +26,12 @@ export type Context = {
 	-- the zone the ATTACKER stands in (nil: not known, no check). Audit 2026-12-11: a green zone shelters both ways, so
 	-- nobody in the city's stands shoots a player on the Ristalle sand (a yellow zone) who cannot answer back.
 	attackerZone: Zone?,
+	-- 2026-12-15 pvp_ochrona: levels (nil: not known, no level check), provocation and the novice shields
+	attackerLevel: number?,
+	targetLevel: number?,
+	provoked: boolean?, -- the target hit the attacker within Config.PvpProtection.provokeSeconds
+	attackerNovice: boolean?,
+	targetNovice: boolean?,
 }
 
 local PvpRules = {}
@@ -36,6 +48,21 @@ function PvpRules.levelGap(attacker: Combatant, target: Combatant): boolean
 		and math.abs(attacker.level - target.level) >= PvpRules.RED_LEVEL_GAP
 end
 
+-- 2026-12-15 pvp_ochrona (P2): whether a character of `level` carries the novice shield (`dropped`: the player took it
+-- off for good, character.pvp.noviceOff).
+function PvpRules.novice(level: number, dropped: boolean?): boolean
+	return dropped ~= true and level < Config.PvpProtection.noviceLevel
+end
+
+-- 2026-12-15 pvp_ochrona (P1): whether a target of `targetLevel` is out of reach of an attacker of `attackerLevel`
+-- (gap or more levels below, the monsters' LevelLock gap) and did not provoke them. Unknown levels: never.
+function PvpRules.levelProtected(attackerLevel: number?, targetLevel: number?, provoked: boolean?): boolean
+	if attackerLevel == nil or targetLevel == nil or provoked == true then
+		return false
+	end
+	return attackerLevel - targetLevel >= Config.PvpProtection.gap
+end
+
 -- Returns (allowed, reasonKey?). Reason keys are localization keys "pvp.deny.<reason>".
 function PvpRules.canAttack(attacker: Combatant, target: Combatant, context: Context): (boolean, string?)
 	if context.sameParty then
@@ -46,6 +73,15 @@ function PvpRules.canAttack(attacker: Combatant, target: Combatant, context: Con
 	end
 	if context.zone == "green" or context.attackerZone == "green" then
 		return false, "pvp.deny.safeZone"
+	end
+	if context.attackerNovice then
+		return false, "pvp.deny.selfNovice"
+	end
+	if context.targetNovice then
+		return false, "pvp.deny.novice"
+	end
+	if PvpRules.levelProtected(context.attackerLevel, context.targetLevel, context.provoked) then
+		return false, "pvp.deny.lowLevel"
 	end
 	if context.zone == "red" then
 		if PvpRules.levelGap(attacker, target) then
@@ -77,8 +113,13 @@ export type Seen = {
 	duel: string?, -- their DuelId attribute
 	mySide: number?, -- our side in an arena match we fight in (nil: none)
 	side: number?, -- their side in that match (nil or 0: not a fighter of it)
-	level: number?, -- their Level attribute (audit 2026-12-15: the red zone's level gap; nil: no check)
-	myLevel: number?, -- our own level
+	-- 2026-12-15 pvp_ochrona: their / our Level and Novice attributes, and whether they hit us within
+	-- Config.PvpProtection.provokeSeconds (the `pvp.provokers` state branch from PvpService)
+	level: number?,
+	myLevel: number?,
+	novice: boolean?,
+	myNovice: boolean?,
+	provoked: boolean?,
 }
 
 -- Whether we may attack the player we see, as PvpService.CanAttack decides it: its fight rules first, as far as the
@@ -103,6 +144,11 @@ function PvpRules.hostile(seen: Seen): boolean
 		sameGuild = seen.sameGuild == true,
 		guildProtection = seen.guildProtection,
 		attackerZone = myZone,
+		attackerLevel = seen.myLevel,
+		targetLevel = seen.level,
+		provoked = seen.provoked == true,
+		attackerNovice = seen.myNovice == true,
+		targetNovice = seen.novice == true,
 	})
 	return allowed
 end
@@ -147,19 +193,23 @@ function PvpRules.canToggle(
 	return true, nil
 end
 
-export type Indicator = "off" | "on" | "forced" | "switching" | "locked"
+export type Indicator = "off" | "on" | "forced" | "switching" | "locked" | "novice"
 
 -- PvP dot next to a name (DESIGN §3.3, after the S17 tests): forced in red zones, switching while a toggle
 -- counts down, locked (grey, padlock) when the toggle cannot change (green zone or the post-combat lock),
 -- otherwise on/off. For other players only `enabled` and `zone` are known (pass nil for the rest).
+-- 2026-12-15 pvp_ochrona (P2): `novice` (the novice shield: no PvP in any zone) wins over everything.
 function PvpRules.indicator(
 	enabled: boolean,
 	zone: Zone?,
 	pendingTarget: boolean?,
 	lockedUntil: number?,
-	now: number
+	now: number,
+	novice: boolean?
 ): Indicator
-	if zone == "red" then
+	if novice then
+		return "novice"
+	elseif zone == "red" then
 		return "forced"
 	elseif pendingTarget ~= nil then
 		return "switching"

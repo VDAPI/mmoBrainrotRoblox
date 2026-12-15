@@ -6883,3 +6883,9 @@
 - Ogłoszenie z nazwą bossa i imieniem kapłana Fortuny (`loot.announce*Boss`), dopiero przy otwarciu skrzyni lub
   wysyłce pocztą. Mityk: słup złoty z białym rdzeniem i fioletowymi iskrami, złoty błysk, własny dźwięk
   `ui.loot.mythic` (bez id, do tego czasu dźwięk legendy).
+- **2026-12-15 pvp_ochrona (audyt pvp_strefy P1, P2, P8, właściciel: „akceptuję wszystkie”):** nie bijesz gracza
+  10+ poz. niżej (`Config.PvpProtection.gap` = luka `LevelLock`), chyba że on uderzył cię w ostatnich 30 s
+  (`PvpService.Provoked`, klient: `pvp.provokers`); przewaga poziomu (`Damage.levelGap`) nie działa gracz na gracza.
+  Tarcza nowicjusza do poz. 20 (poz. 1–19): nie bijesz graczy i nikt nie bije ciebie; zdjęcie przyciskiem na kropce PvP,
+  nieodwracalne (`character.pvp.noviceOff`, atrybut `Novice`). Pojedynek i arena (reguły walki) omijają obie ochrony.
+  Krwawy Księżyc ich nie omija; 0 pkt za ofiarę 10+ poz. niżej (było 8), czyli tylko za tę, która sprowokowała.

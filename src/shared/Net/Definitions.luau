@@ -464,6 +464,8 @@ local Definitions: { [string]: Definition } = {
 
 	-- PvP and death
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },
+	-- 2026-12-15 pvp_ochrona (P2): the novice shield taken off for good (confirmed on the client)
+	DropNoviceShield = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
 }

@@ -12068,4 +12068,14 @@ return {
 	["worldmap.card.pity"] = "Pech {n}/{max} (pewna legenda przy {max})",
 	["worldmap.card.legends"] = "Legendy bossa",
 	["best.section.bossLoot"] = "Łup bossa",
+	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1, P2)
+	["pvp.deny.lowLevel"] = "Za duża różnica poziomów: możesz tylko oddać, gdy zaatakuje.",
+	["pvp.deny.novice"] = "Ten gracz ma tarczę nowicjusza.",
+	["pvp.deny.selfNovice"] = "Masz tarczę nowicjusza: nie walczysz z graczami.",
+	["pvp.dot.novice"] = "Tarcza nowicjusza do poziomu {level}",
+	["pvp.novice.info"] = "Nie walczysz z graczami poza areną i pojedynkiem. Kliknij, by zdjąć ją na zawsze.",
+	["pvp.novice.dropTitle"] = "Zdjąć tarczę?",
+	["pvp.novice.dropMessage"] = "Gracze będą mogli cię atakować przed poziomem {level}. Tego nie cofniesz.",
+	["pvp.novice.drop"] = "Zdejmij",
 }

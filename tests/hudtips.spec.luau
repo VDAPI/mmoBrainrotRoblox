@@ -55,6 +55,7 @@ T.describe("HUD buttons' tooltips (package A review, owner 2026-11-10)", functio
 				end
 			end
 		end
+		states[PvpRules.indicator(false, "red", nil, nil, 0, true)] = true -- 2026-12-15 pvp_ochrona: the novice shield
 		for state in states do
 			for _, lang in LANGS do
 				local key = `pvp.dot.{state}`

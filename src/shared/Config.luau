@@ -271,6 +271,11 @@ local Config = {
 	BossStunMultiplier = 0.5,
 	-- A kill counts for the last player who hit the victim within this many seconds.
 	PvpKillCredit = 10,
+	-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1, P2, P8; Logic/PvpRules.canAttack): outside duels and arena matches
+	-- nobody hits a player `gap` levels or more below (the monsters' Config.LevelLock.gap) unless that player hit them
+	-- within `provokeSeconds`; a character under `noviceLevel` (the novice shield, unless dropped for good:
+	-- character.pvp.noviceOff) neither hits players nor is hit. The Blood Moon keeps both.
+	PvpProtection = { gap = 10, provokeSeconds = 30, noviceLevel = 20 },
 	-- Duels on the city arena (S10).
 	DuelCountdown = 3,
 	DuelTimeLimit = 180,

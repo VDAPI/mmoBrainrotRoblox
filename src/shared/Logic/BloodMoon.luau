@@ -77,6 +77,9 @@ end
 
 -- Points for defeating a player: 0 when the victim is levelGap or more levels below the killer, or after
 -- sameVictimMax kills of the same victim; a higher-level victim always counts. Nothing from the account comes in.
+-- 2026-12-15 pvp_ochrona (audit P8): the event only turns zones red, so PvpRules' level protection and novice shield
+-- hold; levelGap is the protection's gap (Config.PvpProtection.gap), so a victim the killer could not hunt (reachable
+-- only after it provoked the killer) never pays.
 function BloodMoon.playerPoints(ctx: KillCtx): number
 	if ctx.victimLevel <= ctx.killerLevel - Rules.levelGap then
 		return 0

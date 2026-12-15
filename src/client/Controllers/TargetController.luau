@@ -206,6 +206,20 @@ end
 -- the server: the attributes the server puts on every character (PvpZone, PvpEnabled, GuildTag: guild tags are unique;
 -- DuelId on both duelists while a duel runs) and our own state (party roster, guild tag and its protection setting,
 -- arena match).
+local function numberAttribute(model: Model?, name: string): number?
+	local value = if model then model:GetAttribute(name) else nil
+	return if type(value) == "number" then value else nil
+end
+
+-- 2026-12-15 pvp_ochrona (P1): whether `other` hit us recently enough to answer whatever the level gap (PvpService
+-- publishes `pvp.provokers`: UserId -> server time the provocation ends).
+local function provokedBy(other: Player?): boolean
+	local pvp = State.Get({ "pvp" })
+	local list = if other and type(pvp) == "table" then pvp.provokers else nil
+	local ends = if type(list) == "table" then list[tostring((other :: Player).UserId)] else nil
+	return type(ends) == "number" and ends > Workspace:GetServerTimeNow()
+end
+
 local function seen(model: Model): PvpRules.Seen
 	local other = Players:GetPlayerFromCharacter(model)
 	local mine = player.Character
@@ -225,9 +239,12 @@ local function seen(model: Model): PvpRules.Seen
 		duel = stringAttribute(model, "DuelId"),
 		mySide = mySide,
 		side = side,
-		-- audit 2026-12-15: the red zone's level gap (the Level attribute of every character, CharacterService)
+		-- 2026-12-15 pvp_ochrona (P1, P2): levels, novice shields, provocation
 		level = numberAttribute(model, "Level"),
 		myLevel = numberAttribute(mine, "Level"),
+		novice = model:GetAttribute("Novice") == true,
+		myNovice = mine ~= nil and mine:GetAttribute("Novice") == true,
+		provoked = provokedBy(other),
 	}
 end
 

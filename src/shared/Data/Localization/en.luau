@@ -12070,4 +12070,14 @@ return {
 	["worldmap.card.pity"] = "Bad luck {n}/{max} (certain legendary at {max})",
 	["worldmap.card.legends"] = "Boss legendaries",
 	["best.section.bossLoot"] = "Boss loot",
+	["bossIntro.skip"] = "Click or press any key to skip",
+	-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1, P2)
+	["pvp.deny.lowLevel"] = "Level gap too big: only if they attack you first.",
+	["pvp.deny.novice"] = "This player has a novice shield.",
+	["pvp.deny.selfNovice"] = "Your novice shield keeps you out of PvP.",
+	["pvp.dot.novice"] = "Novice shield up to level {level}",
+	["pvp.novice.info"] = "No fights with players outside the arena and duels. Click to drop it for good.",
+	["pvp.novice.dropTitle"] = "Drop the shield?",
+	["pvp.novice.dropMessage"] = "Players may attack you before level {level}. This cannot be undone.",
+	["pvp.novice.drop"] = "Drop",
 }

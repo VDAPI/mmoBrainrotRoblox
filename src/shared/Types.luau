@@ -300,6 +300,7 @@ export type CharacterData = {
 		duelsLost: number,
 		killsBy: { [string]: number }?,
 		deathsBy: { [string]: number }?,
+		noviceOff: boolean?, -- 2026-12-15 pvp_ochrona (P2): the novice shield taken off for good (PvpService)
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
@@ -634,7 +635,14 @@ export type DeathState = {
 	bloodMoon: boolean?, -- S129: died on a Blood Moon map during the event: no paid / VIP skip, no pass shortcut
 }
 
-export type PvpState = { pendingTarget: boolean?, switchAt: number?, lockedUntil: number? }
+-- 2026-12-15 pvp_ochrona (P1): `provokers` = UserId (string) -> server time until which that player's hit lets us
+-- answer them whatever the level gap (PvpService)
+export type PvpState = {
+	pendingTarget: boolean?,
+	switchAt: number?,
+	lockedUntil: number?,
+	provokers: { [string]: number }?,
+}
 
 -- S122: the Cloak of Luring at runtime (LureService; only while it has time and is on): the Locale key of the block
 -- that pauses it (Logic/UseBlocks.key) and how many monsters the last pulse drew.

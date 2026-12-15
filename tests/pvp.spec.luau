@@ -1,4 +1,5 @@
 --!strict
+local Config = require("../src/shared/Config")
 local PvpRules = require("../src/shared/Logic/PvpRules")
 local T = require("./Test")
 
@@ -49,6 +50,126 @@ T.describe("PvpRules.canAttack", function()
 		T.expect((PvpRules.canAttack(ON, ON, { zone = "red", attackerZone = "green" }))).toBe(false)
 		T.expect((PvpRules.canAttack(ON, ON, { zone = "yellow", attackerZone = "yellow" }))).toBe(true)
 		T.expect((PvpRules.canAttack(ON, ON, { zone = "red", attackerZone = "yellow" }))).toBe(true)
+	end)
+end)
+
+T.describe("PvpRules: level protection and the novice shield (2026-12-15 pvp_ochrona, audit P1 P2)", function()
+	local GAP = Config.PvpProtection.gap
+	local NOVICE = Config.PvpProtection.noviceLevel
+
+	T.it("the gap is the monsters' level lock gap", function()
+		T.expect(GAP).toBe(Config.LevelLock.gap)
+		T.expect(GAP).toBe(10)
+		T.expect(Config.PvpProtection.provokeSeconds).toBe(30)
+		T.expect(NOVICE).toBe(20)
+	end)
+
+	T.it("nobody hits a player gap+ levels below, in any zone, unless provoked", function()
+		for _, zone in { "yellow", "red" } do
+			local ok, reason = PvpRules.canAttack(ON, ON, { zone = zone :: any, attackerLevel = 50, targetLevel = 40 })
+			T.expect({ zone, ok, reason }).toEqual({ zone, false, "pvp.deny.lowLevel" })
+			T.expect((PvpRules.canAttack(ON, ON, { zone = zone :: any, attackerLevel = 50, targetLevel = 41 })))
+				.toBe(true)
+			T.expect((PvpRules.canAttack(ON, ON, {
+				zone = zone :: any,
+				attackerLevel = 50,
+				targetLevel = 40,
+				provoked = true,
+			}))).toBe(true)
+		end
+		-- the lower player may always hit the higher one (and so provoke them)
+		T.expect((PvpRules.canAttack(ON, ON, { zone = "red", attackerLevel = 40, targetLevel = 100 }))).toBe(true)
+		-- unknown levels: no level check
+		T.expect((PvpRules.canAttack(ON, ON, { zone = "red", attackerLevel = 100 }))).toBe(true)
+		-- the toggle still decides in a yellow zone after the level check passes
+		T.expect(select(2, PvpRules.canAttack(ON, OFF, { zone = "yellow", attackerLevel = 50, targetLevel = 45 })))
+			.toBe("pvp.deny.targetDisabled")
+		-- a green zone keeps its own reason
+		T.expect(select(2, PvpRules.canAttack(ON, ON, { zone = "green", attackerLevel = 90, targetLevel = 20 })))
+			.toBe("pvp.deny.safeZone")
+	end)
+
+	T.it("levelProtected", function()
+		T.expect(PvpRules.levelProtected(30, 30 - GAP, false)).toBe(true)
+		T.expect(PvpRules.levelProtected(30, 30 - GAP + 1, false)).toBe(false)
+		T.expect(PvpRules.levelProtected(30, 30 - GAP, true)).toBe(false)
+		T.expect(PvpRules.levelProtected(30 - GAP, 30, false)).toBe(false)
+		T.expect(PvpRules.levelProtected(nil, 1, false)).toBe(false)
+	end)
+
+	T.it("the novice shield: under level 20 unless dropped; neither side fights", function()
+		T.expect(PvpRules.novice(1)).toBe(true)
+		T.expect(PvpRules.novice(NOVICE - 1)).toBe(true)
+		T.expect(PvpRules.novice(NOVICE)).toBe(false)
+		T.expect(PvpRules.novice(5, true)).toBe(false)
+		for _, zone in { "yellow", "red" } do
+			local ok, reason = PvpRules.canAttack(ON, ON, { zone = zone :: any, targetNovice = true })
+			T.expect({ ok, reason }).toEqual({ false, "pvp.deny.novice" })
+			ok, reason = PvpRules.canAttack(ON, ON, { zone = zone :: any, attackerNovice = true })
+			T.expect({ ok, reason }).toEqual({ false, "pvp.deny.selfNovice" })
+			-- provocation does not lift a shield
+			T.expect((PvpRules.canAttack(ON, ON, { zone = zone :: any, targetNovice = true, provoked = true })))
+				.toBe(false)
+		end
+		-- party / guild reasons stay first
+		T.expect(select(2, PvpRules.canAttack(ON, ON, { zone = "red", sameParty = true, targetNovice = true })))
+			.toBe("pvp.deny.party")
+	end)
+
+	T.it("hostile reads levels, novice attributes and provocation", function()
+		local base = { zone = "red", pvpEnabled = false, myPvp = false, myLevel = 60, level = 50 }
+		T.expect(PvpRules.hostile(base :: any)).toBe(false)
+		local provoked = table.clone(base) :: any
+		provoked.provoked = true
+		T.expect(PvpRules.hostile(provoked)).toBe(true)
+		local close = table.clone(base) :: any
+		close.level = 51
+		T.expect(PvpRules.hostile(close)).toBe(true)
+		local shielded = table.clone(close) :: any
+		shielded.novice = true
+		T.expect(PvpRules.hostile(shielded)).toBe(false)
+		local mineShield = table.clone(close) :: any
+		mineShield.myNovice = true
+		T.expect(PvpRules.hostile(mineShield)).toBe(false)
+		-- a duel and an arena match decide before the protections (voluntary fights)
+		local duel = table.clone(base) :: any
+		duel.novice, duel.myDuel, duel.duel = true, "d1", "d1"
+		T.expect(PvpRules.hostile(duel)).toBe(true)
+		local arena = table.clone(base) :: any
+		arena.novice, arena.mySide, arena.side = true, 1, 2
+		T.expect(PvpRules.hostile(arena)).toBe(true)
+	end)
+
+	T.it("the indicator shows the shield over every other state", function()
+		T.expect(PvpRules.indicator(false, "red", nil, nil, 0, true)).toBe("novice")
+		T.expect(PvpRules.indicator(true, "yellow", true, 100, 50, true)).toBe("novice")
+		T.expect(PvpRules.indicator(false, "red", nil, nil, 0, false)).toBe("forced")
+	end)
+end)
+
+T.describe("Damage: no level advantage player on player (2026-12-15 pvp_ochrona, audit P1)", function()
+	local Damage = require("../src/shared/Logic/Damage")
+	local Rng = require("../src/shared/Logic/Rng")
+	local attacker = { level = 100, physAtk = 1000, magAtk = 0, critChance = 0, critDmg = 150 }
+	local defender = { armor = 0, mres = 0, level = 50 }
+	local function hit(pvp: boolean): number
+		local r = Damage.computeDamage(
+			attacker :: any,
+			defender :: any,
+			{ kind = "phys", pvp = pvp, canDodge = false, canCrit = false },
+			Rng.new(7)
+		)
+		return r.amount
+	end
+
+	T.it("a monster-style hit gets the gap bonus, the same hit on a player does not", function()
+		local pve, pvp = hit(false), hit(true)
+		local gapMul = Damage.levelGap(100, 50)
+		T.expect(gapMul > 1).toBe(true)
+		-- pvp = pve / gapMul x pvpModifier (both rolled from the same seed)
+		local Combat = require("../src/shared/Data/Combat")
+		local expected = pve / gapMul * Combat.pvpModifier
+		T.expect(math.abs(pvp - expected) <= 1).toBe(true)
 	end)
 end)
 

@@ -57,6 +57,7 @@ local Scale = require(script.Parent.Parent.Scale)
 local PotionBar = require(script.PotionBar)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local PvpDot = require(script.Parent.Parent.Components.PvpDot)
+local NoviceShield = require(script.Parent.Parent.NoviceShield)
 local PvpState = require(script.Parent.Parent.PvpState)
 local PvpSwitch = require(script.Parent.Parent.PvpSwitch)
 local SkillBar = require(script.SkillBar)
@@ -136,6 +137,8 @@ export type Props = {
 	SkillCost: ((skillId: string) -> (number, string?))?, -- owner 2026-10-21: the cost badge of a slot
 	SelectTarget: () -> (),
 	OnPlayerMenu: ((player: Player, at: Vector2) -> ())?,
+	-- 2026-12-15 pvp_ochrona (P2): the confirmation dialog of taking the novice shield off (WindowManager.ShowModal)
+	ShowModal: ((spec: any) -> ())?,
 }
 
 local SKILL_SLOTS = 10
@@ -189,7 +192,8 @@ end
 -- line, the state or the countdown ("Switching PvP: 7 s"); the zone's rules and, in a yellow zone, that the dot is the
 -- switch are its details (the details key or a longer press). Package A review: a touch held for that tooltip
 -- (Logic/PotionPress.TIP_HOLD) was reading it, so its release does not start a switch.
-local function pvpSwitch(scope: Scope): Instance
+-- 2026-12-15 pvp_ochrona (P2): while the novice shield holds the dot is a shield; a click asks to take it off for good.
+local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instance
 	local state = PvpState.indicator(scope)
 	local zone = State.Value({ "zone" })
 	local pvp = State.Value({ "pvp" })
@@ -225,7 +229,12 @@ local function pvpSwitch(scope: Scope): Instance
 		[OnEvent("Activated")] = function()
 			local heldFor = if pressedAt then os.clock() - pressedAt else 0
 			pressedAt = nil
-			if Fusion.peek(zoneType) == "yellow" and heldFor < PotionPress.TIP_HOLD then
+			if heldFor >= PotionPress.TIP_HOLD then
+				return
+			end
+			if Fusion.peek(state) == "novice" then
+				NoviceShield.confirm(showModal)
+			elseif Fusion.peek(zoneType) == "yellow" then
 				PvpSwitch.request()
 			end
 		end,
@@ -246,11 +255,13 @@ local function pvpSwitch(scope: Scope): Instance
 				local left = math.ceil(math.max(0, p.switchAt - use(now)))
 				return Text.get(use, "pvp.dot.switchingIn", { seconds = left })
 			end
-			return Text.get(use, `pvp.dot.{use(state)}`)
+			return Text.get(use, `pvp.dot.{use(state)}`, { level = Config.PvpProtection.noviceLevel })
 		end),
 		scope:Computed(function(use): string
 			local z = use(zoneType)
-			if z == "yellow" then
+			if use(state) == "novice" then
+				return Text.get(use, "pvp.novice.info")
+			elseif z == "yellow" then
 				return `{Text.get(use, "pvp.rules.yellow")}\n{Text.get(use, "pvp.dot.toggle")}`
 			end
 			return Text.get(use, `pvp.rules.{z}`)
@@ -259,7 +270,7 @@ local function pvpSwitch(scope: Scope): Instance
 	return button
 end
 
-local function portrait(scope: Scope): Instance
+local function portrait(scope: Scope, showModal: ((spec: any) -> ())?): Instance
 	local name = State.Value({ "character", "name" })
 	local hp = number(scope, { "character", "hp" })
 	local maxHp = number(scope, { "derived", "values", "maxHp" })
@@ -333,7 +344,7 @@ local function portrait(scope: Scope): Instance
 					}),
 				},
 			}),
-			pvpSwitch(scope),
+			pvpSwitch(scope, showModal),
 			-- Name row (S29): the name, then the active blessing's ★ with its countdown.
 			scope:New("Frame")({
 				Name = "NameRow",
@@ -1246,7 +1257,7 @@ local function Hud(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 		[Children] = {
 			LowHpVignette(scope), -- S134f: under every other HUD element
-			portrait(scope),
+			portrait(scope, props.ShowModal),
 			-- UI plan phase 2 (one row of effects): PC and tablet show the blessing (★ and its time), the elixirs and the
 			-- returning bonus first in the effects row under the portrait; a phone keeps the elixirs at their own place and
 			-- the blessing by the name
@@ -1342,7 +1353,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			SprintButton(scope, { Sprinting = props.Sprinting, OnToggle = props.OnSprint, Riding = props.Riding }),
 			MountButton.Touch(scope, { Riding = props.Riding, Has = props.HasMount, OnToggle = props.OnMount }),
 			LureTouchButton(scope), -- owner 2026-12-11: the Cloak of Luring, one tap
-			PvpToggle(scope),
+			PvpToggle(scope, { ShowModal = props.ShowModal }),
 			DeathScreen(scope, {
 				-- W28: "Top up" on the death screen opens the Dragon Shop on the currency tab
 				OpenShop = function()
