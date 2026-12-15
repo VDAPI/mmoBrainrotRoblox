@@ -67,9 +67,24 @@ export type Ctx = {
 	skillFree: Fusion.Computed<number>, -- free skill points of `pool` after the reservation
 	poolView: Fusion.Computed<PathView.PoolView?>, -- S139: the tree of `pool`
 	inventory: Fusion.Value<any>, -- S138: the backpack (the Scroll of Skill Renewal enables "Reset")
+	-- drzewka 2.0: Logic/PathView.tree of a class on the new tree (nil: the old paths, PathTab), the direction card
+	-- previewed before the choice, the branch segment of a narrow window, the other directions unfolded
+	tree: Fusion.Computed<any?>,
+	treePreview: Fusion.Value<string?>,
+	treeTab: Fusion.Value<string?>,
+	treeOpen: Fusion.Value<{ [string]: boolean }>,
 }
 
 local Context = {}
+
+-- drzewka 2.0: the tree view of the class when the engine has PathView.tree and the class is on the new model.
+function Context.treeOf(character: Paths.Char?): any?
+	local tree: any = (PathView :: any).tree
+	if not character or type(tree) ~= "function" then
+		return nil
+	end
+	return (tree :: (Paths.Char) -> any?)(character)
+end
 
 Context.DIRECTIONS = "directions"
 
@@ -217,6 +232,12 @@ function Context.new(scope: Scope, props: Props): Ctx
 		barPool = barPool,
 		respecFree = respecFree,
 		inventory = State.Value({ "character", "inventory" }),
+		tree = scope:Computed(function(use): any?
+			return Context.treeOf(use(character))
+		end),
+		treePreview = scope:Value(nil :: string?),
+		treeTab = scope:Value(nil :: string?),
+		treeOpen = scope:Value({} :: { [string]: boolean }),
 		activePool = activePool,
 		pool = pool,
 		reserve = reserve,
@@ -257,6 +278,9 @@ function Context.new(scope: Scope, props: Props): Ctx
 	scope:Observer(classId):onChange(function()
 		tab:set("")
 		direction:set(nil)
+		ctx.treePreview:set(nil)
+		ctx.treeTab:set(nil)
+		ctx.treeOpen:set({})
 		selected:set(nil)
 		sheet:set(false)
 	end)
