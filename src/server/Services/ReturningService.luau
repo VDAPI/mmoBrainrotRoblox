@@ -143,8 +143,8 @@ local function onReady(player: Player)
 	set(player, state)
 	setLastSeen(player, now)
 	if granted then
+		-- powroty 2026-12-15: no toast, the client's welcome card names the bonus (ReturningController)
 		log:info("%s is back after %.1f days: returning bonus", player.Name, (now - lastSeen) / DAY)
-		grant(player)
 	end
 end
 

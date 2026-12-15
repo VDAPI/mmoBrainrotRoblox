@@ -7,9 +7,8 @@
 -- It reports only the client steps (Tutorial.clientAllowed): "move" once the player walked Data/Tutorial.MOVE_STUDS
 -- steering (Tutorial.walk: the spawn pivot and teleports never count), "backpack" when the backpack window opens; the
 -- server counts the rest itself. The hint hides while a modal, a cutscene (the HUD layer is hidden), death or a dialog
--- window (NPC, quest, login reward, "What has changed") is up or the login reward / the letter still waits to open on
--- its own (their Pending), so on the first entry the letter comes first (S155b: the login reward waits for the end
--- of the tutorial instead, LoginRewardController). The "quest" step guides the path
+-- window (NPC, quest, login reward, "What has changed") is up (powroty 2026-12-15: the entry greetings wait for the
+-- end of the tutorial, EntryController, so the hint never waits for them). The "quest" step guides the path
 -- to the captain once (NavController.GuideToNpc) while no story quest is taken. W28: while the hint shows, every step
 -- with a world target (Logic/Tutorial.guide) drives the golden world guide (GuidePointerController: an arrow over the
 -- head, chevrons on the ground, a diamond over the target, an arrow at the screen's edge): the captain, in the city the
@@ -61,8 +60,6 @@ local TutorialController = {
 		"WindowManager",
 		"NavController",
 		"CutsceneController",
-		"LoginRewardController",
-		"ReturningController",
 		"GuidePointerController",
 		"TargetController",
 	},
@@ -72,8 +69,6 @@ local UIController: any
 local WindowManager: any
 local NavController: any
 local CutsceneController: any
-local LoginRewardController: any
-local ReturningController: any
 local GuidePointerController: any
 local TargetController: any
 
@@ -163,9 +158,6 @@ end
 local function blocked(): boolean
 	if WindowManager.HasModal() or CutsceneController.IsPlaying() or State.Get({ "death" }) ~= nil then
 		return true
-	end
-	if LoginRewardController.Pending() or ReturningController.Pending() then
-		return true -- the login reward or the letter opens on its own soon: they come first
 	end
 	for _, id in BLOCKING do
 		if Fusion.peek(WindowManager.IsOpen(id)) then
@@ -431,8 +423,6 @@ function TutorialController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
 	NavController = registry.Get("NavController")
 	CutsceneController = registry.Get("CutsceneController")
-	LoginRewardController = registry.Get("LoginRewardController")
-	ReturningController = registry.Get("ReturningController")
 	GuidePointerController = registry.Get("GuidePointerController")
 	TargetController = registry.Get("TargetController")
 	root = UIController.GetLayer("Screens")

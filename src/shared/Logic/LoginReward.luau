@@ -126,6 +126,12 @@ function LoginReward.flamePct(count: number): number
 	return pct
 end
 
+-- The flame's steps as text arguments (a, pa: the first step's days and %; b, pb: the last one's).
+function LoginReward.flameArgs(): { [string]: number }
+	local first, last = Data.flame[1], Data.flame[#Data.flame]
+	return { a = first.from, pa = first.pct, b = last.from, pb = last.pct }
+end
+
 -- The highest flame bonus in % (the balance model's worst case).
 function LoginReward.flameMax(): number
 	local pct = 0

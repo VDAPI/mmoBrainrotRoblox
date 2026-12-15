@@ -34,7 +34,14 @@ local log = Log.new("LoginRewardService")
 
 local LoginRewardService = {
 	Name = "LoginRewardService",
-	Deps = { "DataService", "PlayerStateService", "InventoryService", "MailService", "CosmeticService", "CharacterService" },
+	Deps = {
+		"DataService",
+		"PlayerStateService",
+		"InventoryService",
+		"MailService",
+		"CosmeticService",
+		"CharacterService",
+	},
 }
 
 -- cosmetic: the Data/Cosmetics id the account got (a milestone field); flame: the gold bonus in % that applied
@@ -257,9 +264,7 @@ function LoginRewardService.Claim(player: Player): (boolean, string?, Result?)
 		DataService.Save(player)
 		Analytics.custom(player, "LoginReward", day)
 	end
-	return true,
-		nil,
-		{ day = day, gold = gold, items = items, mailed = mailed, cosmetic = cosmetic, flame = flame }
+	return true, nil, { day = day, gold = gold, items = items, mailed = mailed, cosmetic = cosmetic, flame = flame }
 end
 
 function LoginRewardService.Init(registry)
