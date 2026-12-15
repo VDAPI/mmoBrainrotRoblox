@@ -10,10 +10,11 @@
 --   the corner's buttons; a touch screen that is not a phone the left side under the portrait (and the party frames)
 --   down to GAP over the thumbstick zone; a phone in landscape the left stack of Logic/PhoneHud.
 -- * The stack (`place`, `layout`): the arena queue's pill, the event panels (world boss, world event, Blood Moon,
---   tournament), the Elite II timers on a touch screen and the quest tracker, in that order, top down. An element the
---   player has moved (HudLayout) stays where it is and the others go round it: above it, under it or, when the column
---   has no room left, in a spare column beside it. The tracker takes the room left down to the floor (its list
---   scrolls), on a crowded screen down to its header and one line.
+--   tournament), the Elite II timers on a touch screen, the quest tracker and the timers panel (HUD R02), in that
+--   order, top down. An element the player has moved (HudLayout) stays where it is and the others go round it: above
+--   it, under it or, when the column has no room left, in a spare column beside it. The tracker takes the room left
+--   down to the floor or to the timers panel under it (its list scrolls), on a crowded screen down to its header and
+--   one line.
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"; UI plan package A): nothing of the
 -- stack goes past the column's floor any more. With no room the column first shrinks what may shrink (the tracker to
 -- its header and two lines), then folds the panels to their header line from the lowest up (and the tracker to its
@@ -69,8 +70,10 @@ HudStack.ORDER = table.freeze({
 	"tourney",
 	"elite",
 	"guide",
-	"timers", -- owner 2026-12-10: Hud/TimerPanel (daily / weekly sets, Elite II timers), over the quest tracker
 	"questTracker",
+	-- owner 2026-12-10: Hud/TimerPanel (daily / weekly sets, Elite II timers). HUD R02 kolumna (P12, owner
+	-- 2026-12-15): under the quest tracker, so it is the first to fold and to hide when the column has no room
+	"timers",
 })
 
 -- UI plan phase 4 (one spacing grid, plan §2 rule 7): the HUD stands MARGIN from the screen's edges everywhere
@@ -551,7 +554,21 @@ function HudStack.place(items: { Item }, column: Column, fixed: { Rect }): Place
 			end
 			local bottom = y + h
 			if item.grow and mode ~= "line" then
-				local limit = column.floor
+				-- HUD R02 kolumna (P12): a growing element leaves room under it for the shown elements after it (the
+				-- timers under the tracker)
+				local reserve = 0
+				for j = i + 1, #items do
+					local later = modes[j]
+					if later ~= "hidden" then
+						local laterItem = items[j]
+						reserve += gap
+							+ (if later == "line"
+								then laterItem.line or laterItem.h
+								elseif later == "least" then laterItem.least or laterItem.h
+								else laterItem.h)
+					end
+				end
+				local limit = column.floor - reserve
 				for _, r in taken do
 					if r.left < right and x < r.right and r.top >= y and r.top - gap < limit then
 						limit = r.top - gap
