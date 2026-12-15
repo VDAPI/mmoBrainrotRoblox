@@ -773,7 +773,9 @@ local function applyFor(
 		tourney = spec.origin == "tournament", -- S130: a history entry only
 	})
 	PlayerStateService.Set(player, { "character", "arena" }, new)
-	if info.rated then
+	-- 2026-12-15 arena_ranking_wdr (audit P4): the board (and so the Hall of Fame) from the seasonMinPlayed-th rated
+	-- match of the mode, the rule of the season rewards
+	if info.rated and ArenaRules.onBoard(new, mode) then
 		submitBoard(player, char, key, mode, ArenaRules.ratingOf(new, mode))
 	end
 	-- audit 2026-12-15 (P1): the "Match over" card of this match shows the result, the rating and the tokens itself
@@ -1856,20 +1858,23 @@ local function settleSeason(player: Player)
 		local copy = ArenaRules.copy(char.arena)
 		local last = copy.last :: Types.ArenaSeasonSummary
 		last.rewarded = true
-		copy.titles[reward.tier] = reward.season
+		-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): a title from Silver up; Bronze gives tokens (outside
+		-- the week's cap, like the event rewards)
+		if reward.title then
+			copy.titles[reward.tier] = reward.season
+		end
+		if reward.tokens > 0 then
+			copy = ArenaRules.addTokens(copy, reward.tokens, Clock.now(), { uncapped = true })
+		end
 		copy.pendingReward = { season = reward.season, tier = reward.tier, shards = reward.shards }
+		-- audit P6: the "End of season" card (ArenaSeasonCard) instead of a toast, until the player closes it
+		copy.card = reward.season
 		PlayerStateService.Set(player, { "character", "arena" }, copy)
 		DataService.Save(player)
 		TitleService.Refresh(player)
 		for _, id in reward.cosmetics do
 			CosmeticService.Grant(player, id)
 		end
-		toast(
-			player,
-			"arena.season.rewarded",
-			{ season = seasonText(reward.season), tier = `@arena.tier.{reward.tier}` },
-			"success"
-		)
 		Analytics.custom(player, `ArenaSeasonReward_{reward.tier}`, 1)
 	end
 	sendPending(player)
@@ -2272,6 +2277,20 @@ function ArenaService.Start()
 	Net.Handle("ArenaSpectate", spectate)
 	Net.Handle("ArenaStatus", status)
 	-- S128: the arena shop at the Arena Master (one purchase at a time)
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the "End of season" card was closed (only the season it shows)
+	Net.Handle("ArenaSeasonCardSeen", function(player: Player, season: string): (boolean, string?)
+		local char = character(player)
+		if not char or type(char.arena) ~= "table" or char.arena.card == nil then
+			return true, nil
+		end
+		if type(season) ~= "string" or char.arena.card ~= season then
+			return false, "error.badRequest"
+		end
+		local copy = ArenaRules.copy(char.arena)
+		copy.card = nil
+		PlayerStateService.Set(player, { "character", "arena" }, copy)
+		return true, nil
+	end)
 	Net.Handle("ArenaShopBuy", function(player: Player, key: string): (boolean, string?)
 		if shopBusy[player] then
 			return false, "error.busy"

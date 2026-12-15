@@ -65,7 +65,19 @@ export type ArenaShopEntry = {
 	group: "upgrade" | "look" | "cosmetic" | "blessing" | "travel",
 }
 -- S128: the reward of the best tier of a finished season (Data/Titles id, Data/Cosmetics ids, Dragon Shards by mail).
-export type SeasonReward = { title: string, cosmetics: { string }?, shards: number? }
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): `title` from Silver up (Bronze has none), `looks` = the
+-- slots of the season's rotating set (SEASON_LOOKS: "frame", "aura") resolved by ArenaRules.seasonReward, `tokens` =
+-- Arena Tokens outside the week cap (Bronze).
+export type SeasonReward = {
+	title: string?,
+	looks: { string }?,
+	cosmetics: { string }?,
+	shards: number?,
+	tokens: number?,
+}
+-- 2026-12-15 arena_ranking_wdr: one set of season looks (a frame and an aura with the set's sign); the sets go in turn,
+-- one per season (ArenaRules.seasonLook), so every month gives a frame and an aura the month before did not.
+export type SeasonLook = { id: string, frame: string, aura: string }
 -- S130 (DESIGN-17 §8): the Champion's Tournament reward of a place (1 champion, 2 finalist, 3 both semifinal
 -- losers): Dragon Shards, a timed title (Data/Titles req.kind "timed") for `titleDays` and cosmetics never sold
 -- (Data/Cosmetics obtain.event = "tourney"); everything by one mail parcel.
@@ -257,12 +269,36 @@ end
 -- S128: season rewards (DESIGN-17 §6), by the best tier of the finished season (ArenaRules.seasonTier), written out
 -- in full for every tier (a higher tier lists what the lower ones give). Titles are Data/Titles ids, cosmetics
 -- Data/Cosmetics ids (obtain.arena = "season"); shards go by mail.
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5, answers: Bronze without a title, the fifth tier is the
+-- Grandmaster): Bronze gives tokens only (the word "Gladiator" is earned from Silver); the frame and the aura come from
+-- the season's set (SEASON_LOOKS, a new one each month); Diamond adds its own ice aura, the Grandmaster a weapon look
+-- sold nowhere. Looks only, no stats (no pay2win).
 local SEASON_REWARDS: { [string]: SeasonReward } = {
-	bronze = { title = "arena_bronze" },
-	silver = { title = "arena_silver", cosmetics = { "frame_arena_season" } },
-	gold = { title = "arena_gold", cosmetics = { "frame_arena_season", "aura_arena_season" } },
-	diamond = { title = "arena_diamond", cosmetics = { "frame_arena_season", "aura_arena_season" }, shards = 150 },
-	master = { title = "arena_master", cosmetics = { "frame_arena_season", "aura_arena_season" }, shards = 300 },
+	bronze = { tokens = 50 },
+	silver = { title = "arena_silver", looks = { "frame" } },
+	gold = { title = "arena_gold", looks = { "frame", "aura" } },
+	diamond = {
+		title = "arena_diamond",
+		looks = { "frame", "aura" },
+		cosmetics = { "aura_arena_diamond" },
+		shards = 150,
+	},
+	master = {
+		title = "arena_master",
+		looks = { "frame", "aura" },
+		cosmetics = { "aura_arena_diamond", "weapon_arena_grandmaster" },
+		shards = 300,
+	},
+}
+-- 2026-12-15 arena_ranking_wdr: the season sets in turn (the first is the S128 frame and aura, now with the arena's
+-- sign); ArenaRules.seasonLook picks one by the month (January 2027 = the second, and so on).
+local SEASON_LOOKS: { SeasonLook } = {
+	{ id = "sand", frame = "frame_arena_season", aura = "aura_arena_season" },
+	{ id = "frost", frame = "frame_arena_frost", aura = "aura_arena_frost" },
+	{ id = "ember", frame = "frame_arena_ember", aura = "aura_arena_ember" },
+	{ id = "storm", frame = "frame_arena_storm", aura = "aura_arena_storm" },
+	{ id = "moon", frame = "frame_arena_moon", aura = "aura_arena_moon" },
+	{ id = "crown", frame = "frame_arena_crown", aura = "aura_arena_crown" },
 }
 local seasonMinPlayed = 5 -- rated matches of one mode in the finished season for that mode's peak to count (2026-12-11)
 
@@ -372,6 +408,7 @@ local Arena = {
 	SHOP_GROUPS = SHOP_GROUPS,
 	shopByKey = shopByKey,
 	SEASON_REWARDS = SEASON_REWARDS,
+	SEASON_LOOKS = SEASON_LOOKS, -- 2026-12-15 arena_ranking_wdr
 	seasonMinPlayed = seasonMinPlayed,
 	-- S130
 	TOURNEY = TOURNEY,

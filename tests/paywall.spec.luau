@@ -1196,7 +1196,9 @@ T.describe("S128 arena tokens, shop and season rewards", function()
 				})
 			end
 		end
-		T.expect(n).toBe(9) -- 2026-12-09: + two weapon looks and a mount look; 2026-12-12: no chat frame
+		-- 2026-12-09: + two weapon looks and a mount look; 2026-12-12: no chat frame; 2026-12-15 arena_ranking_wdr (owner
+		-- accepted audit P5): + five season sets (frame and aura), the Diamond aura and the Grandmaster weapon
+		T.expect(n).toBe(21)
 	end)
 
 	T.it("the arena shop sells only the allowed kinds, nothing with power", function()
@@ -1519,7 +1521,10 @@ local MOON_REWARD_FIELDS: { [string]: string } = {
 	shards = "Dragon Shards as a game reward",
 }
 -- Arena season reward fields (Data/Arena.SEASON_REWARDS): new field: owner's decision
-local SEASON_REWARD_FIELDS: { [string]: boolean } = { title = true, cosmetics = true, shards = true }
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit arena_ranking P5): `looks` (the month's set of looks: a frame and
+-- an aura, Data/Arena.SEASON_LOOKS) and `tokens` (Arena Tokens for Bronze, which has no title any more)
+local SEASON_REWARD_FIELDS: { [string]: boolean } =
+	{ title = true, cosmetics = true, shards = true, looks = true, tokens = true }
 -- The ranking, arena and event code that must never ask about purchases (C7); a missing file is skipped.
 local FAIR_FILES = {
 	"src/shared/Logic/Leaderboard.luau",

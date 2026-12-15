@@ -232,7 +232,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			for _, filter in { false, true } do
 				for _, info in { false, true } do
 					for _, week in { false, true } do
-						local r = WorldLayout.rankings(content, screen.device, filter, info, week)
+						-- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch (a filter board, no weekly line)
+						local modes = filter and not week
+						local r = WorldLayout.rankings(content, screen.device, filter, info, week, modes)
 						negatives(`{screen.name} rankings`, r, problems)
 						local open = SectionFold.default("rankPodium", screen.compact)
 						local skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
@@ -289,11 +291,13 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			if screen.device == "phone" then
 				local width = contentOf("rankings", screen).w - 30
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-					for _, board in { "exp_week", "arena", "arena3" } do
+					for _, board in { "exp_week", "arena" } do
 						local time = string.gsub(string.gsub(t["arena.time.dh"], "{d}", "88"), "{h}", "88")
 						local left = string.gsub(t["leaderboard.endsIn"], "{time}", time)
 						local title = `{t["leaderboard.board." .. board]} · {left}`
-						if TextCaps.width(title, 24) > width then
+						-- 2026-12-15 arena_ranking_wdr: the arena's title row also holds its mode switch
+						local room = if board == "arena" then width - WorldLayout.MODE_SWITCH.width else width
+						if TextCaps.width(title, 24) > room then
 							table.insert(problems, `{screen.name} {lang}: "{title}" wider than the board`)
 						end
 					end

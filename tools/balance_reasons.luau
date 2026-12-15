@@ -9173,5 +9173,12 @@ return {
 				why = "audit arena_mecz P5: the queue's 'usually about N min' (1v1 60 s, 3v3 180 s until this server has 3 offers of the last hour, mean of the last 12); 'searching wider' after 120 s",
 			},
 		},
+		-- 2026-12-15 arena_ranking_wdr
+		["Arena:SEASON_REWARDS.bronze.tokens"] = {
+			{
+				session = "2026-12-15",
+				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

@@ -318,6 +318,8 @@ local Definitions: { [string]: Definition } = {
 	ArenaSurrender = { kind = "function", dir = "c2s", rate = 0.5, args = {}, toggle = true },
 	-- S128: the arena shop at the Arena Master (Data/Arena.SHOP key); 3v3 joins with ArenaJoin("3v3")
 	ArenaShopBuy = { kind = "function", dir = "c2s", rate = 2, args = { "string" }, repeatable = true },
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the "End of season" card closed (season id)
+	ArenaSeasonCardSeen = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	-- S130: the Champion's Tournament (TourneyService); the state goes through the runtime branch `tourney`
 	TourneySignup = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true }, -- (true = sign up, false = withdraw)
 	TourneyRespond = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" } }, -- (accept the invitation)

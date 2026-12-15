@@ -6898,3 +6898,16 @@
   bije ani nie leczy pojedynkujących (fight rule „deny” + `PartyService.SetAllyOverride`, teraz lista źródeł).
 - Wynik (`duel.result`) tylko do graczy w 60 st. od kręgu oraz znajomych i gildii obu. Zaproszenie: poziom, klasa,
   bilans (pod „Więcej ›”). Ustawienie konta `duels` = all / friends (i gildia) / none (Ustawienia → Społeczność).
+### Rating i sezony areny: wdrożenie audytu arena_ranking (2026-12-15, właściciel: „akceptuję wszystkie zmiany”)
+- Dwie nazwy, nigdy dwa „progi”: „Ranga teraz” = próg z bieżącego ratingu (herb, pasek do następnego), „Nagroda
+  sezonu” = `ArenaRules.seasonProgress` (szczyt, 5 meczów w jednym trybie). „Poprzedni sezon” tą samą regułą
+  (`lastSeasonTier`), „Najwyżej: —” zamiast 0.
+- Herby progów rysowane kodem (`Logic/TierCrest`, `Components/TierCrest`: tarcza z cyfrą I–V), bez obrazka do wgrania.
+- Piąty próg to „Arcymistrz” (en „Grandmaster”, tytuł „Arcymistrz Areny”); id `master` zostaje (zapisy, tytuły).
+  NPC zostaje Mistrzem Areny; posąg „Najlepszy w przedziale”; tytuł 50 pojedynków „Zawadiaka”; tablica „Galeria Sław Areny”.
+- Brąz bez tytułu (50 Żetonów poza limitem tygodnia); tytuł od Srebra. Rama i aura z zestawu miesiąca
+  (`Data/Arena.SEASON_LOOKS`, 6 zestawów po kolei, `ArenaRules.seasonLook`); Diament: własna aura, Arcymistrz: wygląd
+  broni. Tylko wygląd. Progi stałe (1100/1300/1500/1700), przegląd po 2 sezonach.
+- Tablica sezonu (i Galeria Sław) od 5. meczu rankingowego w trybie (`ArenaRules.onBoard`); Rankingi: jedna zakładka
+  Arena z przełącznikiem 1 na 1 | 3 na 3, kolumna herbu, (i) z zasadami.
+- Koniec sezonu: karta (`character.arena.card`, `ArenaSeasonCardSeen`) zamiast toastu, raz na sezon.

@@ -877,6 +877,13 @@ T.describe("S126 arena boards", function()
 		T.expect(Leaderboard.boardFor(arenaTab, "40_59", 1793491200)).toBe("arena_202611_40_59")
 		T.expect(Leaderboard.boardFor(arenaTab, "nope", 1793491200)).toBe("arena_202611_20_39")
 		T.expect(Leaderboard.boardFor(arenaTab, "40_59", nil)).toBeNil()
+		-- 2026-12-15 arena_ranking_wdr (audit P3): one arena tab, its mode switch picks the board
+		T.expect(arenaTab.boards).toEqual({ "arena", "arena3" })
+		T.expect(Leaderboard.boardFor(arenaTab, "40_59", 1793491200, "arena3")).toBe("arena3_202611_40_59")
+		T.expect(Leaderboard.boardFor(arenaTab, "40_59", 1793491200, "level")).toBe("arena_202611_40_59")
+		for _, t in Leaderboards.tabs do
+			T.expect(t.id ~= "arena3").toBe(true)
+		end
 		local arena = Leaderboards.get("arena") :: Leaderboards.BoardDef
 		T.expect(Leaderboard.readable(arena, { "202611", "40_59" }, 1793491200)).toBe(true)
 		T.expect(Leaderboard.readable(arena, { "202611", "10_19" }, 1793491200)).toBe(false)
@@ -902,9 +909,11 @@ T.describe("S126 arena boards", function()
 		end, "1_1")
 		T.expect({ rows[1].n, rows[1].s, rows[1].l }).toEqual({ "Borg", 1300, 50 })
 		T.expect(rows[2].mine).toBe(true)
-		local character = { level = 45, arena = { rating = 1100 } }
+		local character = { level = 45, arena = { rating = 1100, played = 7, played3 = 2 } }
 		T.expect(Leaderboard.arenaMe(character, rows, false)).toEqual({ r = 2, s = 1100 })
 		T.expect(Leaderboard.arenaMe(character, {}, false)).toEqual({ s = 1100 })
+		-- 2026-12-15 arena_ranking_wdr (audit P4): on the board from the 5th rated match of the mode
+		T.expect(Leaderboard.arenaMe(character, {}, false, "rating3")).toEqual({ s = 1000, need = 3 })
 		T.expect(Leaderboard.arenaMe({ level = 12 }, rows, false)).toEqual({ below = 20 })
 		T.expect(Leaderboard.arenaMe(character, rows, true)).toEqual({ hidden = true })
 	end)

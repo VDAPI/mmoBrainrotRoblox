@@ -186,12 +186,17 @@ local tabs: { TabDef } = {
 	{ id = "hof", nameKey = "leaderboard.tab.hof", boards = hofBoards, filter = "class", order = 2 },
 	{ id = "week", nameKey = "leaderboard.tab.week", boards = { "exp_week" }, order = 3 },
 	{ id = "guild", nameKey = "leaderboard.tab.guild", boards = { "guild" }, order = 4 },
-	-- S126: this season's arena board of an arena bracket
-	{ id = "arena", nameKey = "leaderboard.tab.arena", boards = { "arena" }, filter = "arenaBracket", order = 5 },
-	-- S128: this season's 3v3 arena board of an arena bracket
-	{ id = "arena3", nameKey = "leaderboard.tab.arena3", boards = { "arena3" }, filter = "arenaBracket", order = 6 },
+	-- S126: this season's arena board of an arena bracket; 2026-12-15 arena_ranking_wdr (audit P3): one tab for both
+	-- modes, the window switches "1 na 1 | 3 na 3" between its boards (Logic/Leaderboard.boardFor `board`)
+	{
+		id = "arena",
+		nameKey = "leaderboard.tab.arena",
+		boards = { "arena", "arena3" },
+		filter = "arenaBracket",
+		order = 5,
+	},
 	-- S156: time in the world
-	{ id = "playtime", nameKey = "leaderboard.tab.playtime", boards = { "playtime" }, order = 7 },
+	{ id = "playtime", nameKey = "leaderboard.tab.playtime", boards = { "playtime" }, order = 6 },
 }
 
 local plinths: { PlinthDef } = {}

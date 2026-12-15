@@ -5,6 +5,9 @@
 -- on the sand with "Watch") and "Recent matches" (character.arena.history). On a PC the first two stand side by side,
 -- on a phone everything is one scrolling column. It reads `character.arena`, `arenaLive` and the window's status
 -- (ArenaController.Status); the reason a button is off is Logic/ArenaRules.canQueue on the same state as the server.
+-- 2026-12-15 arena_ranking_wdr (audit P1/P2): "Your arena" opens with "Rank now" (the tier crest, the tier and the
+-- rating, the bar to the next tier) and the season reward line ("Nagroda sezonu: Złoto ✓" or the matches missing);
+-- the rewards tab draws each tier with its crest and this month's set of looks.
 -- S130: a folder now (ArenaWindow/init); the "Tournament" tab is ArenaWindow/Tourney with its bracket
 -- (ArenaWindow/TourneyBracket); the window id stays "arena".
 -- S128: the Arena Tokens on top (balance, the week, the daily bonus left), three tabs ("Arena", "Arena shop", "Season
@@ -21,8 +24,7 @@
 -- match pays and where the tokens go; the "Rewards" tab shows everything the arena gives in three cards, each a row of
 -- chips (ArenaWindow/RewardChips): every match (tokens), the season's tiers, the Saturday tournament's places.
 -- Audit arena_mecz 2026-12-15 (owner: "akceptuję wszystkie zmiany"): on a touch screen the "Queue" card comes first
--- and "Your arena" is one line ("◆ 1214 Silver"; the bar, the way to the next tier and the season's end under its
--- "More"), so the window's main button needs no scrolling (P6); the queue says "usually about N min" (Logic/ArenaWait)
+-- so the window's main button needs no scrolling (P6); the queue says "usually about N min" (Logic/ArenaWait)
 -- or "searching wider" instead of the rating window it searches (P5).
 
 local Players = game:GetService("Players")
@@ -48,6 +50,7 @@ local ItemText = require(script.Parent.Parent.ItemText)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local RewardChips = require(script.RewardChips)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
+local TierCrest = require(script.Parent.Parent.Components.TierCrest)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local ServerModeView = require(script.Parent.Parent.ServerModeView)
@@ -87,20 +90,10 @@ local TIER_COLORS: { [string]: Color3 } = {}
 for id, hex in UiPalette.league :: { [string]: string } do
 	TIER_COLORS[id] = Theme.readable(hex, "paper")
 end
-local TIER_SIGN = "◆"
 local ROW = 30
 
 local function tierColor(id: string): Color3
 	return TIER_COLORS[id] or Theme.Paper.Text
-end
-
-local function tierMin(id: string): number
-	for _, tier in Arena.TIERS do
-		if tier.id == id then
-			return tier.min
-		end
-	end
-	return 0
 end
 
 -- "listopad 2026" of a season key.
@@ -290,23 +283,28 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	end)
 
 	-- Your arena -----------------------------------------------------------------------------------------------------
-	-- the bar to the next tier, the points missing and the season's end (audit 2026-12-15: under "More" on touch)
-	local function tierItems(use: Use, s: Scope): { any }
+	-- 2026-12-15 arena_ranking_wdr (audit P1/P2): "Rank now" (the crest, the tier and the rating of the chosen mode, the
+	-- bar to the next tier with its crest) is built from the state alone; the season's lines (the reward it holds, the
+	-- matches of each mode, the end) tick with the clock under it. The reward is the season's rule
+	-- (ArenaRules.seasonProgress), the rank is the rating now: two names, never two "tiers".
+	local rank = scope:Computed(function(use, s: Scope): any
 		local a = use(arena)
+		-- S128: the numbers of the chosen mode (Data/Arena Mode fields)
 		local m = Arena.MODES[use(props.Mode)] or Arena.MODES["1v1"]
 		local rating = tonumber(a[m.ratingField]) or Arena.ELO.start
-		local tier = ArenaRules.tierOf(rating)
-		local color = tierColor(tier)
-		local items: { any } = {}
-		local nextTier, missing = ArenaRules.tierProgress(rating)
-		local share = 1
-		if nextTier then
-			local from = tierMin(tier)
-			local to = tierMin(nextTier)
-			share = if to > from then math.clamp((rating - from) / (to - from), 0, 1) else 1
-		end
-		table.insert(
-			items,
+		local r = ArenaRules.rankOf(rating)
+		local color = tierColor(r.tier)
+		local column: { any } = {
+			s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+			label(s, 1, Text.get(use, "arena.rank.now"), nil, Theme.Paper.TextMuted),
+			label(
+				s,
+				2,
+				`{Text.get(use, `arena.tier.{r.tier}`)} · {rating}`,
+				Theme.TextSize.Title,
+				color,
+				Theme.Fonts.Display
+			),
 			s:New("Frame")({
 				LayoutOrder = 3,
 				Size = UDim2.new(1, 0, 0, 10),
@@ -314,31 +312,118 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 					s:New("Frame")({
-						Size = UDim2.fromScale(share, 1),
+						Size = UDim2.fromScale(r.share, 1),
 						BackgroundColor3 = color,
 						[Children] = { s:New("UICorner")({ CornerRadius = Theme.Corner.Round }) },
 					}),
 				},
+			}),
+		}
+		local nextTier = r.nextTier
+		if nextTier then
+			table.insert(
+				column,
+				s:New("Frame")({
+					LayoutOrder = 4,
+					Size = UDim2.new(1, 0, 0, 22),
+					BackgroundTransparency = 1,
+					[Children] = {
+						s:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+							Padding = UDim.new(0, 6),
+						}),
+						TierCrest(s, { Tier = nextTier, Height = 20, LayoutOrder = 1 }),
+						s:New("TextLabel")({
+							LayoutOrder = 2,
+							Size = UDim2.new(1, -26, 1, 0),
+							BackgroundTransparency = 1,
+							Text = Text.get(
+								use,
+								"arena.tier.next",
+								{ n = r.missing, tier = Text.get(use, `arena.tier.{nextTier}`) }
+							),
+							FontFace = Theme.Fonts.Body,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						}),
+					},
+				})
+			)
+		else
+			table.insert(column, label(s, 4, Text.get(use, "arena.tier.top"), nil, Theme.Paper.TextMuted))
+		end
+		return {
+			s:New("Frame")({
+				Name = "Rank",
+				LayoutOrder = 1,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, 12),
+					}),
+					TierCrest(s, { Tier = r.tier, Height = 64, LayoutOrder = 1 }),
+					s:New("Frame")({
+						LayoutOrder = 2,
+						Size = UDim2.new(1, -(math.ceil(64 * 0.84) + 12), 0, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						[Children] = column,
+					}),
+				},
+			}),
+		}
+	end)
+	-- the season's reward and its matches, then the end of the season (audit P1: "Nagroda sezonu: Złoto ✓" or what is
+	-- still missing; each mode's counter on its own)
+	local mine = scope:Computed(function(use, s: Scope): any
+		local a = use(arena)
+		local t = use(clock)
+		local season = ArenaRules.seasonOf(t)
+		local p = ArenaRules.seasonProgress(a, season)
+		local min = Arena.seasonMinPlayed
+		local items: { any } = {}
+		local rewardText = if p.tier
+			then Text.get(use, "arena.season.reward.got", { tier = Text.get(use, `arena.tier.{p.tier}`) })
+			else Text.get(use, "arena.season.reward.need", {
+				n = p.need,
+				mode = Text.get(use, `arena.mode.{p.needMode or Arena.MODE_ORDER[1]}`),
 			})
-		)
 		table.insert(
 			items,
 			label(
 				s,
-				4,
-				if nextTier
-					then Text.get(
-						use,
-						"arena.tier.next",
-						{ n = missing, tier = Text.get(use, `arena.tier.{nextTier}`) }
-					)
-					else Text.get(use, "arena.tier.top"),
-				nil,
-				Theme.Paper.TextMuted
+				5,
+				rewardText,
+				Theme.TextSize.Body,
+				if p.tier then tierColor(p.tier) else Theme.Paper.Text,
+				Theme.Fonts.BodyBold
 			)
 		)
-		local season = ArenaRules.seasonOf(use(clock))
-		local d, h = Time.split(ArenaRules.seasonEndsAt(season) - use(clock))
+		local enough = p.played >= min or p.played3 >= min
+		table.insert(
+			items,
+			label(
+				s,
+				6,
+				Text.get(use, "arena.season.minPlayed", {
+					n = math.min(p.played, min),
+					n3 = math.min(p.played3, min),
+					min = min,
+				}),
+				nil,
+				if enough then Theme.Paper.Success else Theme.Paper.Warning
+			)
+		)
+		local d, h = Time.split(ArenaRules.seasonEndsAt(season) - t)
 		table.insert(
 			items,
 			label(
@@ -350,70 +435,12 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		)
 		return items
-	end
-	local mine = scope:Computed(function(use, s: Scope): any
-		local a = use(arena)
-		-- S128: the numbers of the chosen mode (Data/Arena Mode fields)
-		local m = Arena.MODES[use(props.Mode)] or Arena.MODES["1v1"]
-		local rating = tonumber(a[m.ratingField]) or Arena.ELO.start
-		local tier = ArenaRules.tierOf(rating)
-		local color = tierColor(tier)
-		local items: { any } = {}
-		if use(touch) then
-			-- audit 2026-12-15 (P6): one line on touch, "◆ 1214 Silver" (the rest under "More")
-			table.insert(
-				items,
-				label(
-					s,
-					1,
-					`<font color="#{color:ToHex()}">{TIER_SIGN}</font> <b>{rating}</b>  {Text.get(
-						use,
-						`arena.tier.{tier}`
-					)}`,
-					Theme.TextSize.Body,
-					Theme.Paper.Text,
-					Theme.Fonts.BodyBold
-				)
-			)
-			return items
-		end
-		table.insert(
-			items,
-			label(
-				s,
-				1,
-				`<font color="#{color:ToHex()}">{TIER_SIGN}</font> {rating}`,
-				Theme.TextSize.Title,
-				Theme.Paper.Text,
-				Theme.Fonts.Display
-			)
-		)
-		table.insert(
-			items,
-			label(
-				s,
-				2,
-				`{Text.get(use, `arena.tier.{tier}`)} · {Text.get(
-					use,
-					if m.id == "3v3" then "arena.stats.rating3" else "arena.stats.rating"
-				)}`,
-				Theme.TextSize.Body,
-				color,
-				Theme.Fonts.BodyBold
-			)
-		)
-		for _, item in tierItems(use, s) do
-			table.insert(items, item)
-		end
-		return items
 	end)
 	-- 2026-10-21: the bracket, the season, this season's numbers and the last season, folded under "More"
 	local function mineDetails(use: Use, s: Scope): { any }
 		local a = use(arena)
 		local m = Arena.MODES[use(props.Mode)] or Arena.MODES["1v1"]
-		local rating = tonumber(a[m.ratingField]) or Arena.ELO.start
-		-- audit 2026-12-15 (P6): on touch the tier's way and the season's end fold here with the rest
-		local items: { any } = if use(touch) then tierItems(use, s) else {}
+		local items: { any } = {}
 		local bracket = Arena.bracket(ArenaRules.bracketOf(use(myLevel)) or "")
 		table.insert(
 			items,
@@ -432,7 +459,9 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		local wins = if current then tonumber(a[m.winsField]) or 0 else 0
 		local losses = if current then tonumber(a[m.lossesField]) or 0 else 0
 		local played = if current then tonumber(a[m.playedField]) or 0 else 0
-		local peak = if current and played > 0 then tonumber(a[m.peakField]) or rating else rating
+		-- audit P1: the season's best only once a won match set it ("—", never the 0 of the reset)
+		local peakValue = if current and played > 0 then tonumber(a[m.peakField]) or 0 else 0
+		local peak = if peakValue > Arena.ELO.floor then tostring(peakValue) else "—"
 		table.insert(
 			items,
 			label(
@@ -446,6 +475,8 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		)
 		local last = a.last
 		if type(last) == "table" then
+			-- audit P1: the last season by the rule of its reward (ArenaRules.lastSeasonTier), as the rewards tab says
+			local lastTier = ArenaRules.lastSeasonTier(last)
 			table.insert(
 				items,
 				label(
@@ -453,8 +484,9 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 					9,
 					Text.get(use, "arena.lastSeason", {
 						name = seasonName(use, last.season),
-						tier = Text.get(use, `arena.tier.{ArenaRules.tierOf(last.peak)}`),
-						peak = last.peak,
+						tier = if lastTier
+							then Text.get(use, `arena.tier.{lastTier}`)
+							else Text.get(use, "arena.lastSeason.none"),
 					}),
 					nil,
 					Theme.Paper.TextMuted
@@ -1030,15 +1062,8 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	-- counts the start). nil while no mode has Arena.seasonMinPlayed rated matches (no reward yet, ArenaRules.seasonReward;
 	-- audit 2026-12-15: it showed Bronze then). Not the rank of the Arena tab, which is the current rating.
 	local function seasonTierOf(a: any, t: number): string?
-		local current = a.season == ArenaRules.seasonOf(t) or a.season == ""
-		local peak = if current then tonumber(a.peak) or Arena.ELO.floor else Arena.ELO.floor
-		local peak3 = if current then tonumber(a.peak3) or Arena.ELO.floor else Arena.ELO.floor
-		local played = if current then tonumber(a.played) or 0 else 0
-		local played3 = if current then tonumber(a.played3) or 0 else 0
-		if played < Arena.seasonMinPlayed and played3 < Arena.seasonMinPlayed then
-			return nil
-		end
-		return ArenaRules.seasonTier(peak, peak3, played, played3)
+		-- 2026-12-15 arena_ranking_wdr: the one rule of the season's reward (Logic/ArenaRules.seasonProgress)
+		return ArenaRules.seasonProgress(a, ArenaRules.seasonOf(t)).tier
 	end
 	-- 2026-10-21: the own tier as one short line (built once: its "i" holds where the tier comes from and when the
 	-- reward arrives, and stays open while the tab ticks).
@@ -1116,12 +1141,14 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			local range = if nextTier
 				then Text.get(use, "arena.season.range", { min = tier.min, max = nextTier.min - 1 })
 				else Text.get(use, "arena.season.rangeTop", { min = tier.min })
+			-- 2026-12-15 arena_ranking_wdr (audit P5): this season's set of looks, Bronze's tokens, no Bronze title
 			local chips = if reward
-				then RewardChips.of(
-					use,
-					{ title = reward.title, cosmetics = reward.cosmetics, shards = reward.shards },
-					seasonTitle(use, reward.title, nil)
-				)
+				then RewardChips.of(use, {
+					title = reward.title,
+					cosmetics = ArenaRules.rewardCosmetics(reward, season),
+					shards = reward.shards,
+					tokens = reward.tokens,
+				}, if reward.title then seasonTitle(use, reward.title, nil) else nil)
 				else {}
 			local mineRow = tier.id == myTier
 			table.insert(
@@ -1145,27 +1172,41 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 							PaddingRight = UDim.new(0, 8),
 						}),
 						s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
-						label(
-							s,
-							1,
-							`<font color="#{tierColor(tier.id):ToHex()}">{TIER_SIGN}</font> {Text.get(
-								use,
-								`arena.tier.{tier.id}`
-							)} · {range}`,
-							Theme.TextSize.Body,
-							Theme.Paper.Text,
-							Theme.Fonts.BodyBold
-						),
+						-- audit P2: the tier's crest instead of the coloured sign
+						s:New("Frame")({
+							LayoutOrder = 1,
+							Size = UDim2.new(1, 0, 0, 28),
+							BackgroundTransparency = 1,
+							[Children] = {
+								s:New("UIListLayout")({
+									FillDirection = Enum.FillDirection.Horizontal,
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									VerticalAlignment = Enum.VerticalAlignment.Center,
+									Padding = UDim.new(0, 8),
+								}),
+								TierCrest(s, { Tier = tier.id, Height = 28, LayoutOrder = 1 }),
+								s:New("TextLabel")({
+									LayoutOrder = 2,
+									Size = UDim2.new(1, -32, 1, 0),
+									BackgroundTransparency = 1,
+									Text = `{Text.get(use, `arena.tier.{tier.id}`)} · {range}`,
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = Theme.TextSize.Body,
+									TextColor3 = Theme.Paper.Text,
+									TextXAlignment = Enum.TextXAlignment.Left,
+									TextTruncate = Enum.TextTruncate.AtEnd,
+								}),
+							},
+						}),
 						RewardChips.row(s, 2, chips),
 					},
 				})
 			)
 		end
 		local last = a.last
-		if type(last) == "table" and last.rewarded == true then
+		local lastTier = if type(last) == "table" then ArenaRules.lastSeasonTier(last) else nil
+		if type(last) == "table" and last.rewarded == true and lastTier then
 			local month, year = ArenaRules.seasonLabel(last.season)
-			local played, played3 = ArenaRules.seasonCounts(last)
-			local lastTier = ArenaRules.seasonTier(tonumber(last.peak) or 0, tonumber(last.peak3) or 0, played, played3)
 			table.insert(
 				items,
 				label(
@@ -1295,7 +1336,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 					end),
 				}),
 				-- audit 2026-12-15 (P6): on touch the queue first (its button without scrolling)
-				card(scope, mineOrder, "arena.section.mine", cardSize, { mine :: any, mineMore }),
+				card(scope, mineOrder, "arena.section.mine", cardSize, { rank :: any, mine :: any, mineMore }),
 				card(scope, 2, "arena.section.queue", cardSize, queueBody :: any, queueInfo),
 			},
 		}),

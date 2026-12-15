@@ -372,6 +372,9 @@ export type ArenaState = {
 	shopWeek: ArenaShopWeek?,
 	titles: { [string]: string }, -- [tier] = season id of the latest finished season at this tier (Data/Titles)
 	pendingReward: { season: string, tier: string, shards: number }?, -- the season mail still to send
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the season whose "End of season" card the player has not closed yet
+	-- (set with the reward, cleared by ArenaSeasonCardSeen)
+	card: string?,
 }
 -- S126: the runtime arena branch `arenaLive` (ArenaService; never saved): the queue, the offer, the match.
 export type ArenaLive = {
