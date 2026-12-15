@@ -154,7 +154,7 @@ export type Ctx = {
 	rollDice: (opts: { half: boolean? }?) -> (),
 	-- the lasting areas of a cast (S28): the breakpoint's zone and (S79) the areaLingering zone, both only on wave 1
 	-- (Logic/Skills.castZones); inCircle = enemies in a randomTarget circle (the hook zone's share)
-	lingering: (center: Vector3, percent: number, wave: number?, inCircle: number?) -> (),
+	lingering: (center: Vector3, percent: number, wave: number?, inCircle: number?, hookOnly: boolean?) -> (),
 	-- S69: healing field, every second share % of each ally's own heal of this skill; onTick adds extras (S70)
 	healZone: (
 		center: Vector3,
@@ -1184,9 +1184,11 @@ function Context.new(
 				end
 			end
 		end,
-		lingering = function(center: Vector3, percent: number, wave: number?, inCircle: number?)
-			-- S79 (ROZWOJ 14.4): the breakpoint's zone and the areaLingering zone (Elemental Trail) of the first wave
-			for _, zone in Skills.castZones(skill, behaviour, wave or 1, percent, hook("areaLingering"), inCircle or 0) do
+		lingering = function(center: Vector3, percent: number, wave: number?, inCircle: number?, hookOnly: boolean?)
+			-- S79 (ROZWOJ 14.4): the breakpoint's zone and the areaLingering zone (Elemental Trail) of the first wave;
+			-- drzewka 2.0: hookOnly = only the areaLingering zone (Star Crater's later waves)
+			local zoneBp: any = if hookOnly then {} else behaviour
+			for _, zone in Skills.castZones(skill, zoneBp, wave or 1, percent, hook("areaLingering"), inCircle or 0) do
 				startZone(center, zone)
 			end
 		end,
