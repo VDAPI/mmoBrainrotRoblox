@@ -132,3 +132,27 @@ Wątek „Upiększ wjazd do miasta i Łąki” trzyma się środka miasta, a wja
    *Domyślnie: ostrzeżenie.*
 3. Wóz z posterunku do odwiedzonych posterunków za drobne złoto? *Domyślnie: tak.*
 4. Wielkość: Łąki i Szczyty ok. 3× większe niż dziś, Bór i Pustkowia ok. 1,6×? *Domyślnie: tak, korekta po S6.*
+
+## 9. Charakterystyczne elementy krain (jeden model = jeden subagent)
+
+Właściciel 2026-12-15 12:24: elementy, po których poznaje się krainę, robimy jako osobne modele w Blenderze, każdy
+przez własnego subagenta (`modelarz-blender`, ocenia `krytyk`, potem karta na stronie odbioru), bardzo starannie.
+Każdy model: 3 rendery z tych samych ujęć + ujęcie z oczu gracza z drogi, budżet od `dyrektor-tech`, styl z
+przewodnika (`docs/zespol/styl/`). Lista startowa; `dyrektor-swiat` dopisuje przy szkicu dróg każdej krainy.
+
+| Kraina | Punkt orientacyjny (widać z daleka) | Elementy miejsc (expowiska, osady) | Zestaw powtarzalny (kit) |
+|---|---|---|---|
+| Przełęcze | wieża strażnicy Wilczego Wąwozu; kamienny bród ze spalonym mostem; Popielne Schody wykute w skale z dwoma posągami | brama posterunku, wóz i stajnia, ognisko obozowe | drogowskaz, barierka, schody skalne |
+| Szepczące Łąki | wiatrak na wzgórzu, krąg kamieni | farma, chata rybaka i pomost, kapliczka, ruiny, obóz bandytów, obóz goblinów, stare wyrobisko z rusztowaniem, wóz kupiecki | dąb, brzoza, płot, kamienny mostek, snopy, skały łąkowe |
+| Mroczny Bór | Serce Puszczy (olbrzymie stare drzewo) | nawiedzone ruiny, osada kultystów z ołtarzem, chaty na palach (Trolle Bagno), chata wiedźmy, drogowskaz Mglistego Rozstaju, urwiska z jaskinią | ciemna sosna, martwe drzewo, wielkie grzyby, korzenie, kładka na bagnie |
+| Spalone Pustkowia | wulkan z dymem | obóz Popielnych Orków, martwa oaza, spalone ruiny, posągi i szczątki golemów, turnie wywern z gniazdami, grobowce pustyni, kuźnia przy lawie | spalone drzewo, skała wulkaniczna, kryształy popiołu, most nad lawą, wydma |
+| Lodowe Szczyty | Iglica Wyrmów | ruiny Smoczej Świątyni, Lodowa Strażnica, posągi olbrzymów na przełęczy, chata nad zamarzniętym jeziorem, gniazda harpii, kości mamuta (bez krwi) | ośnieżona sosna, bryła lodu, lodowy kryształ, zaspa, lodowa skała |
+
+**Gotowe paczki:** tylko darmowe CC0 (np. Quaternius, Kenney), tylko jako baza do przeróbki w Blenderze i tylko gdy
+po przeróbce pasują do przewodnika stylu; płatnych paczek nie kupujemy (właściciel 2026-10-20). Punkty orientacyjne
+i przełęcze zawsze robimy od zera, bo to one mają być niepowtarzalne. Paczka idzie najwyżej na kit powtarzalny
+(drzewa, skały, płoty), i też przechodzi przez krytyka i kartę. Nic z krwią ani ranami (`tools/icons/content_block.json`).
+
+Kolejność: elementy danej krainy robimy w S4 tej krainy (po szarym terenie, żeby znać miejsce i skalę), przełęcze i
+punkty orientacyjne w S5. Wyjątek: punkty orientacyjne widoczne z miasta (wulkan, szczyty, Iglica w sylwetce) mogą
+iść wcześniej, równolegle z budową miasta.
