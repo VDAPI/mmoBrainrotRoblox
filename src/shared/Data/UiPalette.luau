@@ -192,6 +192,7 @@ UiPalette.currency = {
 	dragon = "#E5302A",
 	token = "#D9A441",
 	huntmarks = "#9BC46A",
+	trophy = "#C9A26B", -- Hunter A: Trophies (bone and bronze)
 }
 
 -- S136: medals of rankings, the arena and tournaments (places 1-3): a bright digit on an iron plaque (gold is not

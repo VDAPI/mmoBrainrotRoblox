@@ -1168,6 +1168,15 @@ SkillModel.R4_UTILITY = {
 	["huntersMark:10b"] = "osłabienie wroga: wartość w B Zwiadowcy (wiersz scout.support)",
 	["drive:5a"] = "geometria albo czas kontroli",
 	["drive:10b"] = "unieruchomienie (kontrola)",
+	-- Hunter A (P0 seeds): the direction skills open by no node yet; P3 / P4 / P8 measure their options
+	["huntersSnare:5a"] = "zalążek P0 (Sidło Łowcy, P3)",
+	["huntersSnare:5b"] = "zalążek P0 (Sidło Łowcy, P3)",
+	["huntersSnare:10a"] = "zalążek P0 (Sidło Łowcy, P3)",
+	["huntersSnare:10b"] = "zalążek P0 (Sidło Łowcy, P3)",
+	["falconDive:5a"] = "zalążek P0 (Nurkuj, P4)",
+	["falconDive:5b"] = "zalążek P0 (Nurkuj, P4)",
+	["falconDive:10a"] = "zalążek P0 (Nurkuj, P4)",
+	["falconDive:10b"] = "zalążek P0 (Nurkuj, P4)",
 	-- S145 (DESIGN-18 §6.4): the Cleric pools' control, geometry, heal-from-damage and weakening options
 	["consecrate:5a"] = "geometria albo czas kontroli",
 	["consecrate:10a"] = "spowolnienie (kontrola)",
@@ -1299,6 +1308,9 @@ SkillModel.R4_SUPPORT_BUILDS = {
 	-- S144 (DESIGN-18 §6.3): the Crossbow pool on the Trapper's crossbow (Kłusownik), the Bow's falcon and the Hunter's
 	-- Mark on the Scout; the Bow's other skills stay on "Królobójca" (R4_CLASS_BUILDS, a longbow)
 	heavyBolt = "trapper.poacher",
+	-- Hunter A (P0): the direction skills on their directions' builds (path "hunterA" until P6a)
+	huntersSnare = "trapper.poacher",
+	falconDive = "scout.partyHunter",
 	piercingArrow = "trapper.poacher",
 	frostTrap = "trapper.poacher",
 	camouflage = "trapper.poacher",

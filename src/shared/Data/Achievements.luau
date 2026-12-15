@@ -77,7 +77,7 @@ local COUNTERS: { [string]: CounterDef } = {
 	bloodMoon = { scope = "account", mode = "set" }, -- occurrence ids: two characters in one Blood Moon count once
 	invasions = { scope = "account", mode = "add" },
 	fullParty = { scope = "account", mode = "add" },
-	bossFeats = { scope = "account", mode = "set" }, -- audit lochy 2026-12-15: mastery feats (Logic/BossFeats)
+	bossFeats = { scope = "account", mode = "set" }, -- audit lochy 2026-12-15: mastery feats (Logic/BossFeats; lochy-R01: + Data/Bosses.feats)
 	trades = { scope = "account", mode = "add" },
 	mailSent = { scope = "account", mode = "add" },
 	friends = { scope = "account", mode = "max" },
@@ -158,6 +158,9 @@ ach("boss_grimrok", "bosses", "bosses", 1, 10, { key = "grimrok" })
 ach("boss_morvane", "bosses", "bosses", 1, 10, { key = "morvane" })
 ach("boss_azgor", "bosses", "bosses", 1, 25, { key = "azgor" })
 ach("boss_vaelgrath", "bosses", "bosses", 1, 25, { key = "vaelgrath", reward = { shards = 10 } })
+-- lochy-R01 (Grimrok P8): a reason to come back, no power (points only)
+ach("grimrok_fast", "bosses", "bossFeats", 1, 10, { key = "grimrok_fast" })
+ach("grimrok_flawless", "bosses", "bossFeats", 1, 10, { key = "grimrok_flawless" })
 ach("bossAll", "bosses", "bosses", 0, 50, { all = "dungeonBosses", reward = { title = "ach_fourslayer" } })
 ach("bossKills1", "bosses", "bossKills", 10, 10)
 ach("bossKills2", "bosses", "bossKills", 100, 25, { after = "bossKills1" })

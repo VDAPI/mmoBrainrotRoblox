@@ -193,8 +193,27 @@ z filtrem CC0), OGG, głośność jak reszta paczki (-16 LUFS muzyka). Najpierw 
 Meteor i kule ognia Azgora już teraz grają niżej niż czary Maga (`boss.azgor.meteor`, `boss.azgor.fireballs`, bez
 nowych plików).
 
+## Do wgrania: własne dźwięki Grimroka i Morvane (lochy-R01, 2026-12-15)
+
+Sloty są w kodzie. Dopóki pliku nie ma w `Data/AudioIds`, gra wspólny zestaw bossów (ryk, atak, śmierć, faza) albo
+wspólna muzyka `vs_music_boss`. Wystarczy wgrać plik o tej nazwie i dopisać jego id do `Data/AudioIds`.
+
+| plik | co | czego szukać (CC0) |
+|---|---|---|
+| vs_boss_grimrok_roar_1, vs_boss_grimrok_roar_2 | Grimrok: ryk (wejście, fazy) | goblin warchief roar |
+| vs_boss_grimrok_cry_1, vs_boss_grimrok_cry_2 | Grimrok: okrzyk przy Skoku i Rozłupaniu | goblin war cry, short shout |
+| vs_boss_grimrok_bomb_1, vs_boss_grimrok_bomb_2 | Grimrok: syk i wybuch bomby | fuse hiss, small bomb pop |
+| vs_boss_grimrok_attack_1 | Grimrok: cios | heavy cleaver chop |
+| vs_boss_grimrok_phase_1 | Grimrok: zmiana fazy | war drum boom |
+| vs_boss_grimrok_death_1 | Grimrok: śmierć | goblin death scream |
+| vs_boss_morvane_roar_1, vs_boss_morvane_roar_2 | Morvane: zawodzenie (wejście, fazy) | banshee wail |
+| vs_boss_morvane_phase_1 | Morvane: dzwon na zmianę fazy | deep bell toll |
+| vs_boss_morvane_attack_1 | Morvane: czar | dark spell cast |
+| vs_boss_morvane_death_1 | Morvane: śmierć | ghost wail fading |
+| vs_music_boss_grimrok | muzyka walki z Grimrokiem | bębny wojenne (tribal war drums loop) |
+| vs_music_boss_morvane | muzyka walki z Morvane | chór lub organy (dark choir / organ loop) |
+
 ## Dalej (opcjonalnie)
 
-- Grimrok i Morvane mają na razie wspólny zestaw (ryk, atak, śmierć, faza); własny zestaw bossa = nazwy w
-  `Sfx.BOSS_OWN` (plik bez ID gra wspólny).
+- Własny zestaw innego bossa = nazwy w `Sfx.BOSS_OWN` (plik bez ID gra wspólny).
 - Umiejętności nadal grają dźwięki Creator Store z S111–S145 (osobny etap, gdy właściciel zechce).

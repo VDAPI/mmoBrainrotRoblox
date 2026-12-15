@@ -66,7 +66,14 @@ local BossAttack = rec("BossAttack", {
 	["split?"] = rec("BossSplit", { missAll = "number" }),
 	["mark?"] = rec("BossMark", { seconds = "number", self = "number", ["count?"] = "int" }),
 	["delivery?"] = "string", -- S149: "ranged" = thrown from afar
-	["channel?"] = rec("BossChannel", { seconds = "number", breakPct = "number", stagger = "number" }),
+	["channel?"] = rec("BossChannel", {
+		seconds = "number",
+		breakPct = "number",
+		stagger = "number",
+		-- lochy-R01: broken in `phase` = a longer stagger with more damage taken (Morvane's name)
+		["finale?"] = rec("BossFinale", { phase = "int", stagger = "number", taken = "number", ["quest?"] = "string" }),
+	}),
+	["linger?"] = "number", -- lochy-R01: seconds the area stays as a ground hazard after the blow
 	dmgMin = "int",
 	dmgMax = "int",
 })
@@ -78,6 +85,11 @@ local BossSummon = rec("BossSummon", {
 	count = "int",
 	["every?"] = "number",
 	["shield?"] = "bool",
+	-- lochy-R01: helpers by the party ([1] solo, [2] a pair), a bigger named helper and where it rises
+	["byParty?"] = arr("int"),
+	["variant?"] = "string",
+	["nameKey?"] = "string",
+	["anchors?"] = arr(arr("number")),
 })
 
 local BossMaterial = rec("BossMaterial", { id = "ref:items", chance = "number", min = "int", max = "int" })

@@ -72,6 +72,7 @@ local NavBar = require(script.NavBar)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
 local EffectIcons = require(script.EffectIcons)
+local HunterMeter = require(script.HunterMeter) -- Hunter A: Focus / Momentum (P0 seed, P1 owns it)
 local GuildBadge = require(script.GuildBadge)
 local MobileSkills = require(script.MobileSkills)
 local PoolLabel = require(script.PoolLabel)
@@ -1322,6 +1323,18 @@ local function Hud(scope: Scope, props: Props): Instance
 					return use(casting) or use(walkLabel) ~= nil
 				end)
 			),
+			-- Hunter A: Focus / Momentum stacks over the cast line (draws nothing without them)
+			HunterMeter(scope, {
+				Model = myModel,
+				Position = PhoneLayout.Pick(
+					scope,
+					scope:Computed(function(use): UDim2
+						local place = use(PhoneLayout.Places).castBar
+						return UDim2.fromOffset(place.x + place.w / 2, place.y)
+					end),
+					HudSlots.point(scope, "castLine", 0.5, 0)
+				),
+			}),
 			-- owner 2026-12-07: "Idź: <target> ×" while the character walks by itself (the cast bar wins the line)
 			WalkPill.new(
 				scope,

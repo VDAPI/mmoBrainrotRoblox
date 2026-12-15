@@ -116,6 +116,10 @@ local CombatService = {
 	TelegraphResolved = Signal.new(),
 	-- S155: (player, monster entity) after a player's basic attack hit a monster (not dodged); TutorialService
 	BasicHit = Signal.new(),
+	-- Hunter A (P0; Momentum's Light Foot, Elusive): (player, attacker) after the player dodged a regular blow (the dodge
+	-- stat, not a miss of the attacker and not a block); attacker = the monster object (monster blows) or the attacking
+	-- Player (PvP). Red zones and hazards are dodged by moving (TelegraphResolved), never here.
+	Dodged = Signal.new(),
 }
 
 export type KillInfo = {
@@ -427,6 +431,40 @@ local function hook(player: Player, id: string): number
 end
 
 CombatService.Hook = hook
+
+-- Hunter A (P0): shot and incoming modifiers. Nobody registered = nothing changes.
+-- A shot modifier runs once per DealDamage of the player (monsters and players), right after "nextShot":
+-- fn(player, targetEntity, params (this hit's copy, Damage.Params), options (DealOptions?)) -> (mul, forceCrit?, pierce?)
+-- mul multiplies the hit (1 = none), forceCrit makes it crit, pierce = % of the hit a pierce of the caller passes on to
+-- the next enemy behind (the largest of the hit; read with CombatService.ShotPierce right after DealDamage). The
+-- modifier spends its own resource (Focus, Momentum) itself; options.noProc / basic / skill / delivery tell the hit.
+export type ShotModifier = (
+	player: Player,
+	target: any,
+	params: Damage.Params,
+	options: any?
+) -> (number, boolean?, number?)
+-- An incoming modifier: fn(player, source ("monster" | "pvp" | "intercept" | ...), attacker (monster object or Player)?)
+-- -> % less damage taken: one own entry of the damage reduction (multiplicative with the other own entries, under the
+-- BuffCategories damageReduction cap), like StatusEffectService.RegisterReductionProvider. 0 = nothing.
+export type IncomingModifier = (player: Player, source: string, attacker: any?) -> number
+
+local shotModifiers: { ShotModifier } = {}
+local incomingModifiers: { IncomingModifier } = {}
+local shotPierce: { [Player]: number? } = {}
+
+function CombatService.RegisterShotModifier(fn: ShotModifier)
+	table.insert(shotModifiers, fn)
+end
+
+function CombatService.RegisterIncomingModifier(fn: IncomingModifier)
+	table.insert(incomingModifiers, fn)
+end
+
+-- The pierce % the shot modifiers gave the player's last DealDamage (0 = none); Offense reads it after its main hit.
+function CombatService.ShotPierce(player: Player): number
+	return shotPierce[player] or 0
+end
 
 -- S143 (Logic/Block): the player's blocks of the last Data/Skills.BLOCK.window seconds, at most BLOCK.max (Vindicate).
 function CombatService.RecentBlocks(player: Player): number
@@ -1361,6 +1399,21 @@ function CombatService.DealDamage(
 			extra *= 1 + bonus / 100
 		end
 	end
+	-- Hunter A (P0): shot modifiers (Focus, Momentum, Trophy rules); none registered = no change
+	if #shotModifiers > 0 then
+		local pierce = 0
+		for _, modifier in shotModifiers do
+			local mul, crit, extraPierce = modifier(player, targetEntity, params, options)
+			extra *= mul
+			if crit then
+				params.forceCrit = true
+			end
+			if extraPierce and extraPierce > pierce then
+				pierce = extraPierce
+			end
+		end
+		shotPierce[player] = if pierce > 0 then pierce else nil
+	end
 	-- S77: Draw a Bead, only the caster's hits (ROZWOJ 11.3).
 	local sight = StatusEffectService.FromSource(targetEntity, "sighted", player)
 	if sight and sight.stats then
@@ -1476,6 +1529,8 @@ function CombatService.DealDamage(
 		result = Damage.computeDamage(attacker, defender, pvpParams, rng)
 		if result.blocked then
 			onBlock(target, targetEntity, true)
+		elseif result.dodged and pvpRegular and not result.missed then
+			CombatService.Dodged:Fire(target, player) -- Hunter A (P0)
 		end
 		if not result.dodged then
 			-- S63: Bonebreaker on the attacker (from players only) counts in PvP alone; monsters take full hits.
@@ -1935,6 +1990,9 @@ local function monsterHitsPlayer(
 		params.block = Traits.blockChance(hook(player, "block"), false)
 	end
 	local result = Damage.computeDamage(MonsterStats.asAttacker(monster.stats), defender, params, rng)
+	if result.dodged and regular and not result.missed and not result.blocked then
+		CombatService.Dodged:Fire(player, monster) -- Hunter A (P0)
+	end
 	if not result.dodged and monster.entity then
 		-- S63 (STATY 6): Bonebreaker on the monster; red zones and bosses come this way too.
 		local weaken = StatusEffectService.CategoryValue(monster.entity, "enemyDamageDown")
@@ -2671,6 +2729,21 @@ function CombatService.Init(registry)
 		return if guard > 0 and max > 0 and StatusEffectService.FuryStacks(player) >= max then guard else 0
 	end)
 
+	-- Hunter A (P0): the incoming modifiers as one own entry, combined like separate entries (1 - product of 1 - r)
+	StatusEffectService.RegisterReductionProvider(function(player: Player, source: string, attacker: any?): number
+		if #incomingModifiers == 0 then
+			return 0
+		end
+		local kept = 1
+		for _, modifier in incomingModifiers do
+			local r = modifier(player, source, attacker)
+			if r > 0 then
+				kept *= 1 - math.min(r, 100) / 100
+			end
+		end
+		return (1 - kept) * 100
+	end)
+
 	-- S64 (STATY 6): melee / ranged protection is one more own entry of this hit. The hit's facts live in
 	-- `incoming` only during ResourceService.Damage; S67 joins family resistance here the same way.
 	StatusEffectService.RegisterReductionProvider(function(player: Player, source: string): number
@@ -2834,6 +2907,7 @@ function CombatService.Start()
 		incoming[player] = nil
 		adminHooks[player] = nil
 		retaliateLast[player] = nil -- S140 / S141
+		shotPierce[player] = nil -- Hunter A (P0)
 	end)
 
 	local sealPolled = 0
