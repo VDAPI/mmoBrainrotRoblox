@@ -1,6 +1,6 @@
 {
  "id": "audyt-questy2",
- "tytul": "Questy: audyt głęboki (11 działów)",
+ "tytul": "Questy: audyt głęboki (12 działów)",
  "obszar": "questy",
  "data": "2026-12-15",
  "opis": "Każdy kawałek questów sprawdził osobny agent, potem krytyk. Rozwija wcześniejszą kartę „Questy” z audytu systemów. Oceń każdą propozycję: co ≥80 robimy w fazie 2, notatka zmienia kierunek.",
@@ -15,6 +15,19 @@
    "opis": "12 decyzji, które łączą wszystkie audyty: kolory (fabuła złoto, poboczne bursztyn, powtarzalne błękit), jedno słowo „Prowadź”, jedno zdanie celu „Teraz” wszędzie, „Prowadź” = 1 quest, „Śledź” = fabuła + 3, budżet EXP 14/8/3/10%, ogłoszenia dnia 4/6/8%, mini-bossowie 7/12/18, wzór posterunku. Pełna lista: docs/zespol/questy/R01/SPOJNE.md.",
    "gdzie": "Cały system questów",
    "obrazy": []
+  },
+  {
+   "id": "questy.zabij",
+   "dzial": "Questy",
+   "tytul": "Questy „zabij X” i potwory pod questy",
+   "autor": "Dyrektor gameplayu + balansista + pisarz",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Z Twojej gry: questy to w 64% czasu liczenie zabójstw. Potworów jest za mało: „zabij 12” to często 40–50 zabójstw, bo cel to mniejszość w strefie. Są też za słabe: w paśmie 70+ połowa celów ma niższy poziom niż quest, zwykły potwór pada w 2–3 ciosy. Proponuję 7 nowych typów zadań (zasadzka, obrona, przywódca stada, tropienie…), potwory questowe +1–3 poziomy, min. 1,5× celów w strefie i skalowanie przy kilku graczach.",
+   "gdzie": "Questy fabuły i poboczne, expowiska celu, tracker Cele",
+   "obrazy": [
+    "img/zabij.png"
+   ]
   },
   {
    "id": "questy.fabula",
