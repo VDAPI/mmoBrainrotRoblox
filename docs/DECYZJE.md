@@ -6816,3 +6816,26 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## 2026-12-15 walka-C: liczby i statusy (audyty walka-liczby, walka-statusy)
+- walka-C: nagrody z zabójstw w ciągu 1,5 s sumują się w jeden napis nad linią rzucania („+480 EXP · +42 zł ×4”,
+  `Logic/RewardTally`, `Hud/RewardTicker`); bez „+0 zł”, złoty kolor tylko dla łupu (napis nad głową znika).
+- walka-C: kolor liczb = dobrze/źle dla mnie: mój unik, blok, pudło potwora i tarcza w całości błękitne („guard”), mój cios
+  bez skutku szary, obrażenia sojusznika z drużyny przygaszona czerwień („ally”), krwawienie przydymiony róż. Kryt
+  „✽1 038!” ciepły pomarańcz (✦ nie ma w fontach Robloxa), „↩ Wraca” zamiast „Odwrót”, tarcza w całości „🛡 0”.
+- walka-C: kryt leczenia „+1 240!”, część pochłonięta przez tarczę „80 (🛡120)” (`ResourceService.LastSoaked`), ciernie
+  „※7”, scalone ciosy „1 240 ×5”; nazwa umiejętności 21 px w kolorze umiejętności, moje ciosy umiejętności z obrysem w tym
+  kolorze. Liczby skalują się ze skalą UI (0,7–1,15, min. 14 px), telefon max 4 liczby nad celem; bez nowego ustawienia.
+- walka-C: tryb tłumu sam: przy ≥ 8 innych graczach w 60 m „Wszystkie” działa jak „Moje i otrzymane”.
+- walka-C: „Ostatnie walki” po każdej walce: walka z potworami spoza bossa / Elity II / Inwazji to walka „field” gracza
+  (koniec 6 s po ostatnim ciosie albo przy śmierci, bez karty), zakładki „Tabela” / „Kto cię bił”; ostatnie ciosy w gracza
+  daje `FightLogService.LastHits(player, n)` (karta śmierci pasa F), wąskie okno ma listę walk jako rozwijane pole.
+- walka-C: ikony efektów w kolejności kontrola → ochrona → obrażenia co sekundę → reszta złych → dobre → liczniki
+  (`Logic/EffectOrder`), złe i dobre w osobnych rzędach, telefon 4 ikony, kontrola nigdy za „+N”; dobre efekty
+  `statBuff`/`damageReduction`/`hot`/`shield` po jednej ikonie na umiejętność („statBuff/battleCry:…”); na celu moje
+  efekty pełne, cudze przygaszone (atrybut `EffectBy`); dymek: nazwa + jedno zdanie, pod Alt siła/czas/kumulacje/kto/
+  kombinacja; liczniki „2/4” (Chłód) i złote „3/3” (Podpalenie, gdy kumulacji > 1).
+- walka-C: „Zamrożony!” / „Ogłuszony!” / „Unieruchomiony!” nad potworem z dźwiękiem przy wejściu kontroli (napis znika
+  razem z liczbami przy „Wyłączone”, bez osobnego przełącznika); aura osłabienia bez kropli, Rzeź pomarańczowa, prowokacja
+  pomarańczowa. Lodu nie upraszczam do 3 statusów: wymaga zmiany danych umiejętności Maga (frostbite/deepChill/chill
+  w Skills) — do decyzji sesji Maga.
