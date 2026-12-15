@@ -45,6 +45,7 @@ local Intercept = require(Shared.Logic.Intercept)
 local Paths = require(Shared.Data.Paths)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
+local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 
 local Log = require(Shared.Util.Log)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -453,6 +454,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	else
 		pending[entity.id] = true
 	end
+	TreeHooks.onStatusApplied(entity, kind, options :: any, options.source) -- drzewka 2.0
 	return true
 end
 
