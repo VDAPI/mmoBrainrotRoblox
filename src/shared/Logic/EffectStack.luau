@@ -409,16 +409,13 @@ local function parse(raw: any, now: number, split: boolean): { Shown }
 	end
 	local out: { Shown } = {}
 	for _, group in grouped(items, split) do
-		table.insert(
-			out,
-			{
-				kind = group.kind,
-				left = group.at - now,
-				value = group.value,
-				stacks = group.stacks,
-				skill = group.skill,
-			}
-		)
+		table.insert(out, {
+			kind = group.kind,
+			left = group.at - now,
+			value = group.value,
+			stacks = group.stacks,
+			skill = group.skill,
+		})
 	end
 	return out
 end
