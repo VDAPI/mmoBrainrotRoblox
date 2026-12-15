@@ -490,6 +490,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			-- PC and a tablet: under the frame
 			EffectIcons(scope, {
 				Model = props.Target,
+				Mine = true, -- walka-C: my effects on the target full, the others' dimmed
 				Position = UDim2.new(0, 0, 1, 10),
 				Size = 26,
 				Visible = scope:Computed(function(use): boolean
@@ -499,6 +500,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			-- a phone: in its own place (measured from the frame's padded corner, as the "⋯"), or in the frame
 			EffectIcons(scope, {
 				Model = props.Target,
+				Mine = true, -- walka-C: my effects on the target full, the others' dimmed
 				Position = UDim2.fromOffset(
 					PHONE_EFFECTS.x - PHONE_TARGET.x - Theme.Padding.Medium,
 					PHONE_EFFECTS.y - PHONE_TARGET.y - 8
@@ -511,6 +513,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			}),
 			EffectIcons(scope, {
 				Model = props.Target,
+				Mine = true, -- walka-C: my effects on the target full, the others' dimmed
 				Position = UDim2.fromOffset(0, ICONS.inside.y),
 				Size = ICONS.inside.size,
 				Max = ICONS.inside.max,

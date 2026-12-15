@@ -1,7 +1,7 @@
 --!strict
 -- Draws the server's batched "CombatFx" events locally (ARCHITECTURE §7):
 --   dmg    : floating damage number + hit flash. S29: text and style come from Logic/DamageText (our hits big
---            and white, "KRYT! 1 234" crits orange-gold with a pop, others' hits smaller and dimmer, hits on us
+--            and white, "✽1 234!" crits warm orange with a pop, others' hits smaller and dimmer, hits on us
 --            red, "Absorbed" / "Immune" / "Dodge", DoT ticks small in their element's colour); numbers of one
 --            target stack upwards instead of overlapping (DamageText.newStack: at most 6, fast hits merge)
 --   heal   : green "+N" (heals and heal-over-time ticks)
@@ -13,7 +13,8 @@
 --   tele   : red ground telegraph that fills during the windup (circle / cone / line / ring); S117: telegraphs 2.0
 --            (Vfx/GroundTelegraph: from the edge to the centre, pulsing rim, flash and effect at the blow)
 --            S134e: a lethal blow (`x`) dark crimson, thick-rimmed, pulsing faster at the end
---   reward : "+EXP · +gold" above our character
+--   reward : "+EXP · +gold" above our character; walka-C: added up over close kills into one line over the skill bar
+--            (Logic/RewardTally, Hud/RewardTicker: "+480 EXP · +42 zł ×4", never "+0 zł")
 --   hz / hzx / hzc : S159 dodgeable hazards (Vfx/HazardFx: projectiles, lobs, waves, rings, breaths); the caster
 --            poses (a boss pattern gathers like a telegraph), "hzx" bursts a bolt that hit, "hzc" clears a cast
 --   aw     : S159 a monster's basic attack draws back before the blow lands (its "atk" then strikes without a
@@ -32,6 +33,11 @@
 -- AttackMotions.SFX through Logic/SfxRules.attackKeys. A basic hit (dmg without `sk`) sprays sparks by the target's
 -- material (Data/HitFx, the material rule of the hit sounds; players are "armor") back towards the attacker, and the
 -- struck character leans away from the blow, a generated monster turns its body away (AnimationController).
+-- walka-C (owner 2026-12-15, audit walka-liczby): the colour says good or bad for me (what saved me light blue, my blow
+-- that came to nothing grey, a party member's damage dim red, crits warm orange "✽1 038!", gold only for loot); my skill
+-- hits keep white glyphs with an outline in the skill's colour, the skill's name is 21 px in that colour; the numbers
+-- follow the UI scale (a phone keeps at most DamageNumbers.phoneMaxPerTarget over one target); a crowd (at least
+-- DamageNumbers.crowdPlayers other players near, counted once a second) turns "all" into "mine" by itself.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -52,12 +58,12 @@ local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
-local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
 local HitFeel = require(ReplicatedStorage.Shared.Logic.HitFeel)
 local MonsterAbilities = require(ReplicatedStorage.Shared.Data.MonsterAbilities)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sfx = require(ReplicatedStorage.Shared.Data.Sfx)
 local SfxRules = require(ReplicatedStorage.Shared.Logic.SfxRules)
@@ -81,6 +87,9 @@ local Hazards = require(ReplicatedStorage.Shared.Logic.Hazards)
 local MonsterMotions = require(ReplicatedStorage.Shared.Data.MonsterMotions)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local MonsterCue = require(script.Parent.Parent.Vfx.MonsterCue) -- walka-D
+local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
+local RewardTicker = require(script.Parent.Parent.UI.Screens.Hud.RewardTicker)
+local Scale = require(script.Parent.Parent.UI.Scale)
 local LmShots = require(script.Parent.Parent.Vfx.LmShots)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local MotionFx = require(script.Parent.Parent.Vfx.MotionFx)
@@ -89,9 +98,9 @@ local Textures = require(script.Parent.Parent.Vfx.Textures)
 local HazardFx = require(script.Parent.Parent.Vfx.HazardFx)
 local WkFx = require(script.Parent.Parent.Vfx.WkFx)
 
--- S136: colours of the 3D effects (world, not interface): the old gold and magic blue of the legacy UI palette.
+-- S136: colours of the 3D effects (world, not interface): the old gold and magic blue of the legacy UI palette
+-- (walka-C: the plain gold went with the reward text; gold is the loot's).
 local WORLD_GOLD_BRIGHT = Color3.fromHex("#E8C25A")
-local WORLD_GOLD = Color3.fromHex("#C9A45C")
 local WORLD_MAGIC = Color3.fromHex("#4A8FE7")
 
 local CombatFxController = {
@@ -108,6 +117,7 @@ local CombatFxController = {
 
 local AnimationController: any
 local SfxController: any
+local VfxController: any
 local MonsterView: any
 local DungeonController: any = nil
 
@@ -126,11 +136,16 @@ local ELEMENT_COLORS: { [string]: Color3 } = {
 }
 
 -- S29: colours of the number styles (Data/DamageNumbers.styles); DoT ticks use DOT_COLORS by element.
+-- walka-C: crits warm orange (gold is the loot's alone), "guard" (what saved me) light blue, "ally" (a party member's
+-- damage taken) a dimmed red, a critical heal a brighter green.
 local STYLE_COLORS: { [string]: Color3 } = {
 	mine = Color3.new(1, 1, 1),
-	mineCrit = Color3.fromHex("#FFA62B"),
+	mineCrit = Color3.fromHex("#FF8A3D"),
 	other = Color3.fromHex("#E4DED2"),
-	otherCrit = Color3.fromHex("#F2C46A"),
+	otherCrit = Color3.fromHex("#E9A27A"),
+	guard = Color3.fromHex("#8FD3FF"),
+	ally = Color3.fromHex("#D98A84"),
+	healCrit = Color3.fromHex("#7DF28C"),
 	received = Color3.fromHex("#FF5A4E"),
 	receivedCrit = Color3.fromHex("#FF2E22"),
 	absorbed = Color3.fromHex("#A9B2BD"),
@@ -146,7 +161,7 @@ local DOT_COLORS: { [string]: Color3 } = {
 	ice = Color3.fromHex("#7FD4FF"),
 	lightning = Color3.fromHex("#E8E25A"),
 	poison = Color3.fromHex("#7ACB3A"),
-	bleed = Color3.fromHex("#D2382E"),
+	bleed = Color3.fromHex("#D97BA0"), -- walka-C: a dusky rose, never the red of damage taken (no blood)
 	holy = Color3.fromHex("#FFE8A0"),
 }
 local SHIELD_FLASH = Color3.fromHex("#9FC8FF")
@@ -293,6 +308,7 @@ type TextOptions = {
 	twitch: boolean?,
 	sheen: boolean?, -- W28: light top on the glyphs (crits, heals)
 	heavy: boolean?, -- W28: thicker outline (crits)
+	edge: Color3?, -- walka-C: the outline's colour (my skill hits: the skill's element) instead of the darkened hue
 }
 
 local stack = DamageText.newStack()
@@ -364,7 +380,7 @@ local function floatText(at: Vector3, text: string, color: Color3, size: number,
 	label.TextSize = size
 	label.TextTransparency = dim
 	label.Position = UDim2.fromScale(0.5, 0.5)
-	stroke.Color = color:Lerp(Color3.new(0, 0, 0), DamageNumbers.strokeDark)
+	stroke.Color = o.edge or color:Lerp(Color3.new(0, 0, 0), DamageNumbers.strokeDark)
 	stroke.Thickness = if o.heavy then DamageNumbers.strokeCrit else DamageNumbers.stroke
 	stroke.Transparency = dim
 	-- the gradient multiplies the text colour: white text, the gradient carries the hue
@@ -430,8 +446,73 @@ local function myEntityId(): string?
 	return if type(id) == "string" then id else nil
 end
 
+-- walka-C (SPOJNE 11): other players near, recounted every DamageNumbers.crowdCheck s (a loop over the players, not
+-- the monsters), and the entity ids of our party members (their damage taken shows as "ally").
+local crowd = 0
+local crowdAt = -math.huge
+local allies: DamageText.Allies = {}
+local alliesFrom: any = nil
+
+local function countCrowd()
+	local now = os.clock()
+	if now - crowdAt < DamageNumbers.crowdCheck then
+		return
+	end
+	crowdAt = now
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		crowd = 0
+		return
+	end
+	local count = 0
+	for _, other in Players:GetPlayers() do
+		local body = if other ~= player then other.Character else nil
+		local part = body and body:FindFirstChild("HumanoidRootPart")
+		if part and part:IsA("BasePart") and (part.Position - root.Position).Magnitude <= DamageNumbers.crowdRadius then
+			count += 1
+		end
+	end
+	crowd = count
+end
+
+local function partyAllies(): DamageText.Allies
+	local party = State.Get({ "party" })
+	if party == alliesFrom then
+		return allies
+	end
+	alliesFrom = party
+	local list: DamageText.Allies = {}
+	if type(party) == "table" and type(party.members) == "table" then
+		for _, member in party.members do
+			if type(member) == "table" and type(member.id) == "number" and member.id ~= player.UserId then
+				list[`p{member.id}`] = true
+			end
+		end
+	end
+	allies = list
+	return list
+end
+
 local function numberMode(): DamageText.Mode
-	return DamageText.mode(State.Get({ "account", "settings" }))
+	countCrowd()
+	return DamageText.effective(DamageText.mode(State.Get({ "account", "settings" })), crowd)
+end
+
+-- walka-C (P4): the numbers follow the UI scale within DamageNumbers' bounds, never under minSize pixels; a phone keeps
+-- fewer of them over one target.
+local function numberSize(size: number): number
+	local scale = math.clamp(Fusion.peek(Scale.Value), DamageNumbers.minScale, DamageNumbers.maxScale)
+	return math.max(DamageNumbers.minSize, math.floor(size * scale + 0.5))
+end
+
+local stackPhone: boolean? = nil
+local function fitStack()
+	local phone = Fusion.peek(PhoneLayout.Compact) == true
+	if phone ~= stackPhone then
+		stackPhone = phone
+		stack:setLimit(if phone then DamageNumbers.phoneMaxPerTarget else nil)
+	end
 end
 
 local function styleColor(result: DamageText.Result): Color3
@@ -442,14 +523,16 @@ local function styleColor(result: DamageText.Result): Color3
 end
 
 -- Draws one formatted number above `model`, stacked with the other numbers of `targetId` (S29).
-local function showNumber(model: Model, targetId: string, result: DamageText.Result, skill: boolean)
+-- walka-C: `edge` (my skill hits) outlines the number in the skill's colour.
+local function showNumber(model: Model, targetId: string, result: DamageText.Result, skill: boolean, edge: Color3?)
 	local style = DamageNumbers.styles[result.style] or DamageNumbers.styles.mine
 	local now = os.clock()
+	fitStack()
 	local placement = stack:add(targetId, now, result.style, result.amount)
 	if placement.action == "merge" then
 		local entry = live[placement.id]
 		if entry and not entry.done then
-			entry.label.Text = DamageText.sumText(result.style, placement.sum)
+			entry.label.Text = DamageText.sumText(result.style, placement.sum, placement.hits)
 			entry.scale.Scale = 1.15
 			play(entry, entry.scale, TweenInfo.new(DamageNumbers.popSeconds), { Scale = 1 })
 			return
@@ -464,15 +547,16 @@ local function showNumber(model: Model, targetId: string, result: DamageText.Res
 			finish(old)
 		end
 	end
-	local size = style.size + (if skill and result.style ~= "dot" then DamageNumbers.skillBonus else 0)
+	local size = numberSize(style.size + (if skill and result.style ~= "dot" then DamageNumbers.skillBonus else 0))
 	local entry = floatText(headPosition(model), result.text, styleColor(result), size, {
 		base = placement.slot * DamageNumbers.stackStep,
 		rise = style.rise,
 		dim = style.dim,
 		pop = style.pop,
 		twitch = result.crit,
-		sheen = result.crit or result.style == "heal",
+		sheen = result.crit or result.style == "heal" or result.style == "healCrit",
 		heavy = result.crit,
+		edge = edge,
 	})
 	entry.stackId = placement.id
 	entry.target = targetId
@@ -2234,7 +2318,7 @@ local function onDamage(event: { [string]: any })
 	end
 	local isMe = model == player.Character
 	local me = myEntityId()
-	local result = DamageText.format(event, me)
+	local result = DamageText.format(event, me, nil, partyAllies())
 	local amount = result.amount
 	local skill = if type(event.sk) == "string" then SkillData.get(event.sk) else nil
 	hitSounds(model, event, result)
@@ -2329,7 +2413,11 @@ local function onDamage(event: { [string]: any })
 	if not DamageText.visible(event, me, numberMode()) then
 		return
 	end
-	showNumber(model, event.e, result, skill ~= nil)
+	-- walka-C (P6, P3): my skill hit keeps its white glyphs with an outline in the skill's colour; the skill's name
+	-- takes that colour too (gold is the loot's)
+	local skillColor = if skill and VfxController then VfxController.SkillColor(skill.id) else nil
+	local mineStyle = result.style == "mine" or result.style == "mineCrit"
+	showNumber(model, event.e, result, skill ~= nil, if mineStyle and not event.dot then skillColor else nil)
 	if skill and amount > 0 and not isMe then
 		local key = `{event.s or event.by or "?"}:{skill.id}`
 		local now = os.clock()
@@ -2338,8 +2426,8 @@ local function onDamage(event: { [string]: any })
 			floatText(
 				headPosition(model) + Vector3.new(0, 1.2, 0),
 				Text.now(skill.nameKey),
-				WORLD_GOLD,
-				18,
+				skillColor or STYLE_COLORS.other,
+				numberSize(DamageNumbers.skillNameSize),
 				{ base = DamageNumbers.maxPerTarget * DamageNumbers.stackStep * 0.5, rise = 3.5 }
 			)
 		end
@@ -2352,7 +2440,7 @@ local function onHeal(event: { [string]: any })
 		return
 	end
 	local me = myEntityId()
-	local result = DamageText.format(event, me)
+	local result = DamageText.format(event, me, nil, partyAllies())
 	if result.style == "none" or not DamageText.visible(event, me, numberMode()) then
 		return
 	end
@@ -2559,17 +2647,9 @@ local function handle(event: { [string]: any })
 				State.Get({ "character", "expFrozenUntil" }),
 				WallClock.now()
 			)
-			local exp = if frozen then 0 else tonumber(event.exp) or 0
-			local text = Text.now(
-				if exp > 0 then "combat.reward" else "combat.rewardGold",
-				{ exp = Format.number(exp), gold = Format.number(event.gold or 0) }
-			)
-			-- S134k: the Hunter's Marks of handed in hunting contracts
-			local marks = tonumber(event.marks) or 0
-			if marks > 0 then
-				text ..= "  " .. Text.now("combat.rewardMarks", { n = Format.number(marks) })
-			end
-			floatText(headPosition(character) + Vector3.new(0, 1, 0), text, WORLD_GOLD, 22, { rise = 4 })
+			-- walka-C (P1): close kills add up into one line over the skill bar (Hud/RewardTicker), zero parts left out;
+			-- S134k: the Hunter's Marks of handed in hunting contracts count there too
+			RewardTicker.push(if frozen then 0 else event.exp, event.gold, event.marks)
 		end
 		-- Boss kill (S30): the reward card with the personal roll and the grind progress.
 		if type(event.boss) == "string" then
@@ -2605,7 +2685,8 @@ function CombatFxController.Init(registry)
 	MonsterView = registry.Get("MonsterViewController")
 	AnimationController = registry.Get("AnimationController")
 	SfxController = registry.Get("SfxController")
-	registry.Get("VfxController").SetShake(shake)
+	VfxController = registry.Get("VfxController")
+	VfxController.SetShake(shake)
 	AnimationController.OnRoar(onRoar) -- S117
 	-- S117 (E7): a boss's death shakes the camera of players near it
 	MonsterView.OnBossDeath(function(model: Model)
@@ -2635,6 +2716,24 @@ function CombatFxController.Init(registry)
 			return not camera or (camera.CFrame.Position - at).Magnitude <= Config.EffectRadius + 40
 		end,
 	})
+end
+
+-- walka-C (audit walka-statusy P4): a short word over `model` as a hard control begins ("Zamrożony!",
+-- StatusAuraController), with its sound; the word follows the damage numbers' setting (none while they are off).
+function CombatFxController.Callout(model: Model, text: string, color: Color3, sound: string?)
+	if sound then
+		SfxController.Play(sound, model, SfxController.WhoOf(model))
+	end
+	if numberMode() == "off" or not model.Parent then
+		return
+	end
+	floatText(
+		headPosition(model) + Vector3.new(0, 1.6, 0),
+		text,
+		color,
+		numberSize(DamageNumbers.calloutSize),
+		{ rise = 2, pop = 1.3, heavy = true, sheen = true }
+	)
 end
 
 -- Admin /anim (S22): plays a weapon's attack on our own character (no target, no damage). S110: `model` (an AnimLab

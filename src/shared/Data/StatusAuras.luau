@@ -429,18 +429,19 @@ StatusAuras.styles = table.freeze({
 			},
 		},
 	},
+	-- walka-C (audit walka-statusy P7): soft violet glows sinking, no dark drops (they read as blood)
 	weakened = {
 		color = "#8E6BC9",
 		motes = {
 			{
-				key = "darkSpark",
-				rate = 6,
+				key = "glow",
+				rate = 4,
 				motion = "fall",
 				where = "body",
-				size = 0.35,
+				size = 0.3,
 				life = { 0.7, 1.1 },
-				white = 0,
-				speed = { 0.6, 1.2 },
+				white = 0.2,
+				speed = { 0.4, 0.8 },
 			},
 		},
 	},
@@ -510,7 +511,7 @@ StatusAuras.kinds = table.freeze({
 	stormArmor = { style = "storm", priority = 60, color = "#8FD3FF" },
 	shield = { style = "barrier", priority = 55, color = "#9FD0FF" },
 	damageReduction = { style = "ward", priority = 50, color = "#C9D2DE" },
-	carnage = { style = "carnage", priority = 48, color = "#C21F2A" },
+	carnage = { style = "carnage", priority = 48, color = "#E8662A" }, -- walka-C: a fury orange, no blood red
 	statBuff = { style = "empower", priority = 45, color = "#FFC857" },
 	hot = { style = "regen", priority = 40, color = "#8FE388" },
 	camouflage = { style = "veil", priority = 35, color = "#8A93A0", ownOnly = true },
@@ -530,7 +531,7 @@ StatusAuras.kinds = table.freeze({
 	slow = { style = "slowed", priority = 45, color = "#7FA7D9" },
 	frostbite = { style = "chilled", priority = 44, color = "#A8E2FF" },
 	deepChill = { style = "chilled", priority = 44, color = "#A8E2FF" },
-	taunt = { style = "marked", priority = 40, color = "#E0533D" },
+	taunt = { style = "marked", priority = 40, color = "#FF9A3C" }, -- walka-C: orange, apart from the red marks
 	vulnerability = { style = "marked", priority = 38, color = "#E0533D" },
 	sighted = { style = "marked", priority = 38, color = "#FFB347" },
 	armorBreak = { style = "marked", priority = 36, color = "#C9A26B" },

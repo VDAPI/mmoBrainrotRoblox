@@ -17100,3 +17100,16 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - `MonsterViewController` (kopia ciała, kurz, elity), `MonsterPlateController` (dogasanie), `LootController` (wylot
   łupu, E zbiera wszystko), `GameMenu` (suwak w Walce), `SettingsService`, `Config` (Vfx.shake.hz, MonsterLook.corpse,
   deathPuff, Loot), Localization `menu.shake.info`.
+
+## walka-C (2026-12-15): liczby i statusy walki
+- Liczby: `Logic/DamageText` (style guard/ally/healCrit, `sh`, `th`, licznik ×N, `effective` tryb tłumu, `setLimit`),
+  `Data/DamageNumbers` (tłum, skala, telefon, rozmiar nazwy i napisu), `Logic/RewardTally`, `Hud/RewardTicker`,
+  `CombatFxController` (kolory, obrys żywiołu, skala, tłum, sojusznicy, `Callout`), `CombatService` (`sh`, `th`),
+  `ResourceService.LastSoaked`.
+- Statusy: `Logic/EffectOrder`, `Logic/EffectStack` (`decodeSplit`, `encodeOwners`/`decodeOwners`, `SPLIT_KINDS`),
+  `StatusEffectService` (skillId w kodzie, `EffectBy` na potworach), `Hud/EffectIcons`, `UI/EffectTip`, `TargetFrame`
+  (`Mine`), `StatusAuraController` (napisy kontroli), `Data/StatusAuras` (weakened, carnage, taunt).
+- Log walki: `Logic/LastHits`, `FightStats` (kind „field”, wyniki „done”/„death”), `FightLogService` (walki field,
+  `LastHits`, `hits` w podsumowaniu), `FightView.hits`, `FightLogController`, `FightLogWindow`; `Config.FightLog`.
+- Teksty PL/EN (`effect.*.short`, `fight.*`, `combat.callout.*`, `combat.tally.*`); testy `damagetext`, `rewardtally`,
+  `effectorder`, `lasthits`; reguły textcaps pakietu A.
