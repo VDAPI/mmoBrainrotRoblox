@@ -12,7 +12,7 @@
 -- word for "the rest of this text" in every window and modal; MoreText / LessText stay only for the windows that still
 -- pass their own words until they move to the standard header (packages D and E).
 -- HUD R02 kontrolki (family A, "Znaki strzałek"): the header's arrow is Components/Chevron (the atlas' brass chevron,
--- turned open) after the word; the word drops its own trailing › / ▼ / ▸ (the texts keep them for the places that
+-- turned open) after the word; the word drops its own trailing › / ▼ (the texts keep them for the places that
 -- still print them). Hover turns the word amber (Theme.Accent).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -50,9 +50,14 @@ local HEADER_PC = 26
 local CHEVRON = 14
 
 -- "Więcej ›" -> "Więcej": the header draws its own chevron.
+local MARKS = { "›", "▼", "▶", "▲" }
 local function bare(text: string): string
-	local out = string.gsub(text, "%s*[›▼▸▶▲]$", "")
-	return out
+	for _, mark in MARKS do
+		if #text > #mark and string.sub(text, -#mark) == mark then
+			return (string.gsub(string.sub(text, 1, -#mark - 1), "%s+$", ""))
+		end
+	end
+	return text
 end
 
 local Details = {}
