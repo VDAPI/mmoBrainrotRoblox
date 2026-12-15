@@ -282,6 +282,8 @@ local VARIANT_MATERIALS: { [string]: { MaterialDrop } } = {
 		{ id = "essence_shard", chance = 0.4, min = 1, max = 3 },
 		{ id = "essence_crystal", chance = 0.15, min = 1, max = 1 },
 		{ id = "scroll_protection", chance = 0.04, min = 1, max = 1 },
+		-- shop audit 2026-12-15 (owner): a small free road to the Stone of Bonus Transmutation outside the arena
+		{ id = "reroll_stone", chance = 0.02, min = 1, max = 1 },
 	},
 }
 
