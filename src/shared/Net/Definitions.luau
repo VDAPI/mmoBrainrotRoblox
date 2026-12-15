@@ -548,6 +548,9 @@ local Definitions: { [string]: Definition } = {
 	-- walka-A: Auto Hunt casts the skills marked "A" on the bar (skillId, on) -> (ok, errKey?); the end-of-hunt card
 	MarkAutoSkill = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" }, repeatable = true },
 	AutoGrindSummary = { kind = "event", dir = "s2c" }, -- (Logic/AutoGrind.summary table)
+
+	-- walka-F: dead, a party Cleric near: hold the return to the city (Config.DeathRecap.waitSeconds)
+	DeathWait = { kind = "function", dir = "c2s", rate = 1, args = {} },
 }
 
 return table.freeze(Definitions)

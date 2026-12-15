@@ -17113,3 +17113,8 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   `LastHits`, `hits` w podsumowaniu), `FightView.hits`, `FightLogController`, `FightLogWindow`; `Config.FightLog`.
 - Teksty PL/EN (`effect.*.short`, `fight.*`, `combat.callout.*`, `combat.tally.*`); testy `damagetext`, `rewardtally`,
   `effectorder`, `lasthits`; reguły textcaps pakietu A.
+
+## 2026-12-15 walka-F: śmierć i odrodzenie (audyt walka-smierc P1–P6)
+- `Logic/DeathRecap` (+ `tests/deathrecap.spec`), `Config.DeathRecap`; `DeathService` (bufor ciosów, `recap`/`place`/`chosen`/`cleric`/`waiting` w gałęzi `death`, remote `DeathWait`, pełne życie poza płatnym „Tutaj”, atrybut `SpawnProtected`); `CombatService.CurrentBlow` (nazwa zdolności / wzoru w czasie trafień).
+- `CharacterService.PlayDeathFall` i `BreakJointsOnDeath = false`; `Hud/DeathScreen` przebudowany (karta, rada, ostatnie ciosy, Kleryk, miejsca od razu, mały przycisk pomijania, szarość i dzwon); `Data/Sfx` `ui.death`; teksty PL/EN.
+- Nie zrobione: P7 (kapliczki, decyzja), P8 (księga statystyk), znak nad ciałem dla Kleryka i czaszka w ramce drużyny, uniesienie kamery.

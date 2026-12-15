@@ -7227,3 +7227,8 @@
   razem z liczbami przy „Wyłączone”, bez osobnego przełącznika); aura osłabienia bez kropli, Rzeź pomarańczowa, prowokacja
   pomarańczowa. Lodu nie upraszczam do 3 statusów: wymaga zmiany danych umiejętności Maga (frostbite/deepChill/chill
   w Skills) — do decyzji sesji Maga.
+
+## walka-F (śmierć, 2026-12-15)
+- walka-F: ekran śmierci ma kartę „Pokonał cię…” (`Logic/DeathRecap`: sprawca z poziomem i rangą, cios kończący, jedna rada wg typu, 5 ostatnich ciosów z 10 s pod (i)); bufor ciosów trzyma `DeathService` z `ResourceService.Damaged`, nazwę ciosu daje `CombatService.CurrentBlow`.
+- walka-F: jeden krok: miejsce wybiera się od razu i działa po liczniku; pełne życie w mieście, u wejścia do lochu i w najbliższym punkcie, 1 pkt życia tylko w płatnym „Tutaj”; atrybut gracza `SpawnProtected` przez 10 s ochrony. Kleryk z drużyny (Wskrzeszenie na pasku, 60 kroków) = „Czekaj” (2 min bez auto-powrotu). Kara bez zmian (S20), kapliczki (P7) nie.
+- walka-F: ciało gracza nie rozpada się (`BreakJointsOnDeath = false`), pada na kolano i bok (`CharacterService.PlayDeathFall`); ekran, szarość świata i niski dzwon (`ui.death`) po 0,8 s.

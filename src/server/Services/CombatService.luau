@@ -276,6 +276,15 @@ local redZones: { RedZone } = {}
 -- Audit pvp_strefy P7 (2026-12-15): + the skill of a PvP blow (IncomingSkill, the "Defeated by a player" card).
 local incoming: { [Player]: { delivery: string?, monster: any?, skill: string? } } = {}
 
+-- walka-F (death recap): the named monster blow being resolved right now (a telegraphed ability or a hazard pattern),
+-- set only around its hits; DeathService reads it in ResourceService.Damaged through CombatService.CurrentBlow.
+export type Blow = { id: string, area: boolean }
+local currentBlow: Blow? = nil
+
+function CombatService.CurrentBlow(): Blow?
+	return currentBlow
+end
+
 local function attackerState(player: Player): Attacker
 	local state = attackers[player]
 	if not state then
@@ -2458,7 +2467,10 @@ local function hazardHit(cast: any, inst: Hazards.Inst, player: Player)
 		element = opts.element :: any,
 		canDodge = false,
 	}
+	local previous = currentBlow -- walka-F
+	currentBlow = { id = opts.attackId or cast.patternId, area = true }
 	monsterHitsPlayer(monster, player, params, nil, opts.delivery, cast.pattern.big == true)
+	currentBlow = previous
 end
 
 local function insideArea(ability: MonsterAbilities.Ability, area: CFrame, position: Vector3): boolean
@@ -2699,7 +2711,7 @@ monsterStatus = function(monster: any, ability: MonsterAbilities.Ability, player
 	end
 end
 
-local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
+local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
 	local params: Damage.Params = {
 		kind = ability.damageKind or monster.stats.damageKind,
 		multiplier = ability.damage,
@@ -2808,6 +2820,14 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 			break
 		end
 	end
+end
+
+-- walka-F: the blow's id stays readable while its hits land (death recap).
+local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
+	local previous = currentBlow
+	currentBlow = { id = ability.id, area = true }
+	resolveAbilityHits(monster, ability, area, opts)
+	currentBlow = previous
 end
 
 -- Active red zones (a copy).

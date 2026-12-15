@@ -1363,6 +1363,21 @@ local Config = {
 	-- Streaming (S20, decision in docs/DECYZJE.md): also set in default.project.json (Workspace properties).
 	StreamingTargetRadius = 512,
 	StreamingMinRadius = 128,
+	-- walka-F (audyt walka-smierc): the death screen's "Defeated by..." card and the moment of death. `hits` blows within
+	-- `window` s before death are kept (DeathService ring, Logic/DeathRecap); `levelGap` levels above = the "come back later"
+	-- tip; `crowd` distinct attackers = the "one at a time" tip. A party Cleric with Resurrection on the bar within
+	-- `clericRange` studs of the body shows "can resurrect you" + "Wait" (holds the return to the city `waitSeconds`).
+	-- The screen and the grey world come `screenDelay` s after death (the fall plays first, `fallSeconds`).
+	DeathRecap = table.freeze({
+		hits = 5,
+		window = 10,
+		levelGap = 5,
+		crowd = 3,
+		clericRange = 60,
+		waitSeconds = 120,
+		screenDelay = 0.8,
+		fallSeconds = 0.9,
+	}),
 }
 
 return table.freeze(Config)
