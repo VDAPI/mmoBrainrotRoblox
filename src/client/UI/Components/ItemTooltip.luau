@@ -147,6 +147,8 @@ end
 
 local moduleScope = Fusion.scoped(Fusion)
 local shown = moduleScope:Value(nil :: ItemInstance?)
+-- audit przedmioty-ekwipunek P2: the item the tooltip shows now (read only; the backpack window's power bar)
+ItemTooltip.Shown = shown :: Fusion.Value<ItemInstance?>
 local emptyText = moduleScope:Value(nil :: string?)
 -- What the tooltip stands next to (layer virtual pixels): the cursor (Popover.cursor) or, on touch, the tapped slot.
 local anchorRect = moduleScope:Value(Popover.cursor(0, 0, 0))
