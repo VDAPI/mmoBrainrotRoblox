@@ -169,7 +169,7 @@ local function deedRow(s: Scope, order: number, live: Fusion.Computed<Row?>): In
 				Name = "Numbers",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, -(TIP + 8), 0, 6),
-				Size = UDim2.new(0, NUM_W, 0, Theme.TextSize.Body + 4),
+				Size = UDim2.fromOffset(NUM_W, Theme.TextSize.Body + 4),
 				BackgroundTransparency = 1,
 				Text = field(numbers, ""),
 				FontFace = Theme.Fonts.BodyBold,
@@ -188,7 +188,7 @@ local function deedRow(s: Scope, order: number, live: Fusion.Computed<Row?>): In
 				end, 0),
 				Max = 1,
 				Color = field(function(row: Row): Color3
-					return Color3.fromHex(rankHex(row.rank))
+					return Theme.readable(rankHex(row.rank), "paper")
 				end, Theme.Paper.TextMuted),
 				Surface = "paper",
 			}),
@@ -227,7 +227,7 @@ local function gloryCard(s: Scope, ctx: Context.Ctx, order: number): Instance
 		return Text.get(use, "ach.glory.next", { glory = nextM.glory, reward = table.concat(names, ", ") })
 	end)
 	local allText = s:Computed(function(use): string
-		local lines: { string } = { Text.get(use, "ach.glory.info") }
+		local lines: { string } = { Text.get(use, "ach.glory.info", { step = AchData.GLORY_STEP }) }
 		for _, m in AchievementView.milestones(use(ctx.st)) do
 			local names: { string } = {}
 			for _, line in m.reward do
@@ -272,7 +272,7 @@ local function gloryCard(s: Scope, ctx: Context.Ctx, order: number): Instance
 				Name = "Deeds",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, -TIP, 0, 0),
-				Size = UDim2.new(0, 160, 0, Theme.TextSize.Title + 4),
+				Size = UDim2.fromOffset(160, Theme.TextSize.Title + 4),
 				BackgroundTransparency = 1,
 				Text = s:Computed(function(use): string
 					local sum = use(summary)
@@ -302,7 +302,7 @@ local function gloryCard(s: Scope, ctx: Context.Ctx, order: number): Instance
 					local sum = use(summary)
 					return if sum.next then math.max(1, sum.next.glory - sum.prev) else 1
 				end),
-				Color = Color3.fromHex(UiPalette.deedRank.gold),
+				Color = Theme.readable(UiPalette.deedRank.gold, "paper"),
 				Surface = "paper",
 			}),
 			s:New("TextLabel")({

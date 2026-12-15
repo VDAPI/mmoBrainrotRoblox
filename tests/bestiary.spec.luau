@@ -193,14 +193,12 @@ T.describe("Bestiary rules (S151c)", function()
 		T.expect(Bestiary.familyBonus(branch)).toEqual({ animal = BestiaryData.FAMILY_CAP })
 	end)
 
-	T.it("points: each reached tier; inside the character's achievement summary, not the account's", function()
+	T.it("points: each reached tier (the bestiary's own, apart from the Kronika's Glory)", function()
 		local _, character, st = fresh()
 		Bestiary.addKill(st.chr, "wolf", 100)
 		local wolf = BestiaryData.get("wolf") :: any
 		T.expect(Bestiary.points(st.chr)).toBe(wolf.points[1] + wolf.points[2])
-		T.expect(AchievementView.summary(st, "character").bestiary.points).toBe(wolf.points[1] + wolf.points[2])
-		T.expect(AchievementView.summary(st, "account").bestiary.points).toBe(0)
-		T.expect(AchievementView.summary(st, "all").points).toBe(wolf.points[1] + wolf.points[2])
+		T.expect(AchievementView.summary(st).glory).toBe(0)
 		-- the client's read-only state sees the same
 		local view = AchievementView.read(nil, character)
 		T.expect(Bestiary.points(view.chr)).toBe(wolf.points[1] + wolf.points[2])

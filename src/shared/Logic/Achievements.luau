@@ -353,7 +353,14 @@ end
 -- A character counter changes on the character and in the account total (`only` "account": the total alone).
 -- Returns the deeds of the counter that are met and not done (done is written by the server together with the
 -- reward) and which branches changed. Unknown counters and bad values change nothing.
-function Achievements.apply(st: State, counter: string, mode: string, value: number, key: string?, only: string?): Applied
+function Achievements.apply(
+	st: State,
+	counter: string,
+	mode: string,
+	value: number,
+	key: string?,
+	only: string?
+): Applied
 	if AchData.COUNTERS[counter] == nil then
 		return { newly = {}, changed = false, chr = false, acc = false }
 	end
@@ -915,7 +922,8 @@ local function totalsOf(characters: { any }): { Entry }
 						union[id] = true
 					end
 				end
-				for id in provedSets[counter] or {} do
+				local provedSet: { [string]: boolean } = provedSets[counter] or {}
+				for id in provedSet do
 					union[id] = true
 				end
 				sets[counter] = union
@@ -940,7 +948,8 @@ local function totalsOf(characters: { any }): { Entry }
 			table.insert(out, { counter = counter, mode = "max", value = sums[counter], only = "account" })
 		end
 		local ids: { string } = {}
-		for id in sets[counter] or {} do
+		local union: { [string]: boolean } = sets[counter] or {}
+		for id in union do
 			table.insert(ids, id)
 		end
 		table.sort(ids)

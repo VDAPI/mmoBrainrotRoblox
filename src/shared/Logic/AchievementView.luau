@@ -320,7 +320,8 @@ end
 -- The next deed of `counter` not done yet (the lowest goal), nil when every one is done. Secrets are left out.
 function AchievementView.nextFor(st: State, counter: string): Row?
 	local best: AchDef? = nil
-	for _, def in AchData.byCounter[counter] or {} do
+	local defs: { AchDef } = AchData.byCounter[counter] or {}
+	for _, def in defs do
 		if def.secret or def.key or Achievements.isDone(st, def) then
 			continue
 		end

@@ -26,6 +26,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
+local Theme = require(script.Parent.Parent.UI.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
@@ -68,7 +69,7 @@ end
 
 local function rankColor(rank: any): Color3?
 	local hex = if type(rank) == "string" then UiPalette.deedRank[rank] else nil
-	return if hex then Color3.fromHex(hex) else nil
+	return if hex then Theme.readable(hex, "hud") else nil
 end
 
 local ROMAN = { "I", "II", "III", "IV", "V" }

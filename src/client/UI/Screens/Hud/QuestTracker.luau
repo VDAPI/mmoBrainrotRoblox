@@ -139,7 +139,13 @@ local ACH_ORDER = 100000
 local ACH_ROW = 40 -- PC; a phone row is Theme.Size.RowHeight (a tap target)
 
 -- powroty-kronika: the suggested deed: the name and "value / goal" over a thin bar in its rank's colour.
-local function deedRow(s: Scope, row: Fusion.Computed<AchievementView.Row?>, id: string, height: number, props: Props?): Instance
+local function deedRow(
+	s: Scope,
+	row: Fusion.Computed<AchievementView.Row?>,
+	id: string,
+	height: number,
+	props: Props?
+): Instance
 	return s:New("TextButton")({
 		Name = id,
 		LayoutOrder = ACH_ORDER + 1,
@@ -196,7 +202,7 @@ local function deedRow(s: Scope, row: Fusion.Computed<AchievementView.Row?>, id:
 				Color = s:Computed(function(use): Color3
 					local r = use(row)
 					local hex = if r then UiPalette.deedRank[r.rank] else nil
-					return if hex then Color3.fromHex(hex) else Theme.Brass.Bright
+					return if hex then Theme.readable(hex, "hud") else Theme.Brass.Bright
 				end),
 				Surface = "iron",
 			}),
@@ -911,11 +917,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local achLines = scope:Computed(function(use, s: Scope): { Instance }
 		local out: { Instance } = {}
 		local id = use(suggested)
-		if
-			use(collapsed)
-			or id == nil
-			or not HudReveal.trackerGroup("ach", HudReveal.stage(use(tutorial)))
-		then
+		if use(collapsed) or id == nil or not HudReveal.trackerGroup("ach", HudReveal.stage(use(tutorial))) then
 			return out
 		end
 		local touch = use(Device.Touch)

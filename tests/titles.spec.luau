@@ -344,19 +344,25 @@ T.describe("Achievement titles (S151)", function()
 			.toBe(false)
 	end)
 
-	T.it("every achievement title names an achievement with that title as reward, on the wiki since WIKI-3", function()
+	T.it("every achievement title names a deed or a Glory milestone with that title as reward", function()
 		local Achievements = require("../src/shared/Data/Achievements")
 		local n = 0
 		for _, def in TitleData.list do
 			if def.req.kind == "achievement" then
 				n += 1
-				local ach = Achievements.get((def.req :: any).id)
-				T.expect({ def.id, ach ~= nil and ach.reward ~= nil and ach.reward.title }).toEqual({ def.id, def.id })
+				local id = (def.req :: any).id
+				local source: any = Achievements.get(id) or Achievements.milestone(id)
+				T.expect({ def.id, source ~= nil and source.reward.title }).toEqual({ def.id, def.id })
 				T.expect({ def.id, def.wiki }).toEqual({ def.id, nil })
 				T.expect({ def.id, pl[def.nameKey] ~= nil, en[def.nameKey] ~= nil }).toEqual({ def.id, true, true })
+				-- powroty/kronika: the Kronika's own titles carry their rarity
+				if string.sub(def.id, 1, 3) == "kr_" then
+					T.expect({ def.id, def.rarity ~= nil }).toEqual({ def.id, true })
+				end
 			end
 		end
-		T.expect(n).toBe(11) -- S151: 7, S151c: + 4 bestiary regions
+		-- S151: 7, S151c: + 4 bestiary regions; powroty/kronika: the deeds' and milestones' own titles
+		T.expect(n >= 11).toBe(true)
 	end)
 
 	T.it("the old level, story, duel and PvP titles keep their requirements", function()

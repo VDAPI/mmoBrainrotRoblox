@@ -399,7 +399,7 @@ function AchievementService.SetCounter(player: Player, counter: string, value: n
 	if not def or not st then
 		return false
 	end
-	local roots = if def.scope == "account" then { "account" } else { "character", "account" }
+	local roots: { string } = if def.scope == "account" then { "account" } else { "character", "account" }
 	for _, root in roots do
 		local branch = if root == "account" then st.acc else st.chr
 		if def.mode == "set" then
