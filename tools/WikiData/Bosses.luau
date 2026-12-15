@@ -66,7 +66,14 @@ local BossAttack = rec("BossAttack", {
 	["split?"] = rec("BossSplit", { missAll = "number" }),
 	["mark?"] = rec("BossMark", { seconds = "number", self = "number", ["count?"] = "int" }),
 	["delivery?"] = "string", -- S149: "ranged" = thrown from afar
-	["channel?"] = rec("BossChannel", { seconds = "number", breakPct = "number", stagger = "number" }),
+	["channel?"] = rec("BossChannel", {
+		seconds = "number",
+		breakPct = "number",
+		stagger = "number",
+		-- lochy-R01: broken in `phase` = a longer stagger with more damage taken (Morvane's name)
+		["finale?"] = rec("BossFinale", { phase = "int", stagger = "number", taken = "number", ["quest?"] = "string" }),
+	}),
+	["linger?"] = "number", -- lochy-R01: seconds the area stays as a ground hazard after the blow
 	dmgMin = "int",
 	dmgMax = "int",
 })
@@ -78,6 +85,11 @@ local BossSummon = rec("BossSummon", {
 	count = "int",
 	["every?"] = "number",
 	["shield?"] = "bool",
+	-- lochy-R01: helpers by the party ([1] solo, [2] a pair), a bigger named helper and where it rises
+	["byParty?"] = arr("int"),
+	["variant?"] = "string",
+	["nameKey?"] = "string",
+	["anchors?"] = arr(arr("number")),
 })
 
 local BossMaterial = rec("BossMaterial", { id = "ref:items", chance = "number", min = "int", max = "int" })
@@ -301,11 +313,10 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 	local schedule = D.schedule
 	local times, winter, summer = {}, {}, {}
 	for _, t in schedule.times do
-		-- audit R01 P7: starts are { h, m, weekend? } (Polish time)
-		local h, m = (t :: any).h or t[1], (t :: any).m or t[2]
-		table.insert(times, hhmm(h, m))
-		table.insert(winter, hhmm(h - schedule.tz.std, m))
-		table.insert(summer, hhmm(h - schedule.tz.dst, m))
+		local tag = if t.weekend then " (Sat/Sun)" else ""
+		table.insert(times, hhmm(t.h, t.m) .. tag)
+		table.insert(winter, hhmm(t.h - schedule.tz.std, t.m) .. tag)
+		table.insert(summer, hhmm(t.h - schedule.tz.dst, t.m) .. tag)
 	end
 	local spot = D.spots[1]
 	local rows = {}

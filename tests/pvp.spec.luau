@@ -166,10 +166,64 @@ T.describe("Damage: no level advantage player on player (2026-12-15 pvp_ochrona,
 		local pve, pvp = hit(false), hit(true)
 		local gapMul = Damage.levelGap(100, 50)
 		T.expect(gapMul > 1).toBe(true)
-		-- pvp = pve / gapMul x pvpModifier (both rolled from the same seed)
-		local Combat = require("../src/shared/Data/Combat")
-		local expected = pve / gapMul * Combat.pvpModifier
+		-- pvp = pve / gapMul x pvpModifier at the attacker's level (both rolled from the same seed)
+		local expected = pve / gapMul * Damage.pvpModifier(100)
 		T.expect(math.abs(pvp - expected) <= 1).toBe(true)
+	end)
+end)
+
+T.describe("Damage: slower PvP at high levels (2026-12-15 pvp_balans, audit P5)", function()
+	local Damage = require("../src/shared/Logic/Damage")
+	local Combat = require("../src/shared/Data/Combat")
+	local P = Combat.pvp
+
+	T.it("the PvP multiplier falls with the attacker's level, flat outside levelFrom..levelTo", function()
+		local function near(a: number, b: number): boolean
+			return math.abs(a - b) < 1e-9
+		end
+		T.expect(near(Damage.pvpLevelMul(1), P.levelMulFrom)).toBe(true)
+		T.expect(near(Damage.pvpLevelMul(P.levelFrom), P.levelMulFrom)).toBe(true)
+		T.expect(near(Damage.pvpLevelMul(P.levelTo), P.levelMulTo)).toBe(true)
+		T.expect(near(Damage.pvpLevelMul(P.levelTo + 20), P.levelMulTo)).toBe(true)
+		T.expect(near(Damage.pvpModifier(20), 0.75)).toBe(true)
+		T.expect(near(Damage.pvpModifier(100), 0.35)).toBe(true)
+		local last = math.huge
+		for level = 1, 120 do
+			local m = Damage.pvpModifier(level)
+			T.expect(m <= last + 1e-12).toBe(true)
+			last = m
+		end
+	end)
+
+	T.it("a hit above the knee counts x hitOver past it; small hits and unknown max HP stay", function()
+		local hp = 10000
+		local knee = P.hitKnee * hp
+		T.expect(Damage.pvpKnee(knee * 0.5, hp)).toBe(knee * 0.5)
+		T.expect(Damage.pvpKnee(knee, hp)).toBe(knee)
+		T.expect(math.abs(Damage.pvpKnee(knee + 1000, hp) - (knee + 1000 * P.hitOver)) < 1e-9).toBe(true)
+		T.expect(Damage.pvpKnee(5000, nil)).toBe(5000)
+		-- monotonic: a bigger hit never deals less
+		T.expect(Damage.pvpKnee(3000, hp) > Damage.pvpKnee(2000, hp)).toBe(true)
+	end)
+
+	T.it("computeDamage in PvP uses the level multiplier; fromStats carries max HP", function()
+		local Rng = require("../src/shared/Logic/Rng")
+		local function hit(level: number, pvp: boolean): number
+			local a = { level = level, physAtk = 1000, magAtk = 0, critChance = 0, critDmg = 150 }
+			local d = { armor = 0, mres = 0, level = level }
+			return Damage.computeDamage(
+				a :: any,
+				d :: any,
+				{ kind = "phys", pvp = pvp, canDodge = false, canCrit = false },
+				Rng.new(11)
+			).amount
+		end
+		for _, level in { 20, 60, 100 } do
+			local expected = hit(level, false) * Damage.pvpModifier(level)
+			T.expect(math.abs(hit(level, true) - expected) <= 1).toBe(true)
+		end
+		local _, defender = Damage.fromStats(50, { maxHp = 4321 })
+		T.expect(defender.maxHp).toBe(4321)
 	end)
 end)
 

@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych dc80f288 (`wiki/src/data/meta.json`).
+> Odcisk danych 91451027 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1186,6 +1186,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Łuk Zawodzących Cieni | Morvane, Królowa Krypt | 45 | obr. 152, szybkość 1 | +{v}% Ataku fizycznego +6%, +{v} Zręczności +10, +{v}% szansy na zatrucie +5% |
 | Berło Krypt | Morvane, Królowa Krypt | 45 | obr. 53, obr. mag. 146, szybkość 1 | +{v}% Ataku magicznego +8%, +{v} Intelektu +12, +{v}% mocy leczenia +8% |
 | Całun Królowej | Morvane, Królowa Krypt | 45 | Pancerz 59,2, hp 89,5, mana 148,7, Odporność magiczna 81,9 | +{v} Intelektu +14, +{v} Many +120, Odporność na nieumarłych {v}% +10% |
+| Pancerz Strażnika Krypty | Morvane, Królowa Krypt | 45 | Pancerz 141,1, hp 177,7 | +{v} Witalności +14, +{v}% Życia +5%, Odporność na nieumarłych {v}% +10% |
 | Łuk z Żebra Smoka | Vaelgrath, Smok Mrozu | 100 | obr. 328, szybkość 1 | +{v}% Ataku fizycznego +8%, +{v} Zręczności +29, +{v}% Obrażeń krytycznych +18% |
 | Oko Zimy | Vaelgrath, Smok Mrozu | 100 | Atak magiczny % 15,1 | +{v}% Ataku magicznego +8%, +{v} Intelektu +29, Przebicie magii {v}% +10% |
 | Kieł Vaelgratha | Vaelgrath, Smok Mrozu | 100 | obr. 456, szybkość 0,85 | +{v}% Ataku fizycznego +11%, +{v} Siły +35, +{v}% Obrażeń krytycznych +40% |
@@ -1205,11 +1206,28 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
 | Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (14 receptur) |
+| Czarna Perła | 150 | — | — |
+| Odłamek Żaru | 60 | — | alchemik (1 receptur) |
+| Odłamek Mrozu | 100 | — | alchemik (1 receptur) |
+| Atrament Mątwy | 30 | — | — |
+| Perła | 40 | — | — |
+| Kłącze Tataraku | 6 | — | — |
 | Karp | 6 | — | — |
+| Żarowąż | 3000 | — | — |
+| Dorsz | 22 | — | — |
+| Mątwa | 34 | — | — |
 | Węgorz Bagienny | 24 | — | alchemik (1 receptur) |
+| Żarołuska | 70 | — | — |
+| Mroźna Paszcza | 4500 | — | — |
 | Złotopłetwy | 300 | — | alchemik (1 receptur) |
+| Lodowy Sum | 125 | — | — |
 | Lodopłetwy | 110 | — | — |
+| Ryba-Latarnia | 60 | — | — |
+| Makrela | 16 | — | — |
 | Magmopłetwy | 55 | — | — |
+| Król Mgieł | 1500 | — | — |
+| Rekin Mgielny | 46 | — | — |
+| Stary Wąsacz | 800 | — | — |
 | Szczupak | 14 | — | — |
 | Mroźna Łuska | 120 | — | kowal (392 przepisów) |
 | Runa Olbrzyma | 130 | — | kowal (175 przepisów) |
@@ -1223,19 +1241,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Księżycowy Płatek | 120 | zbieractwo | alchemik (4 receptur) |
 | Psianka | 12 | zbieractwo | alchemik (6 receptur) |
 | Róg Chochlika | 55 | — | kowal (25 przepisów) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów) |
+| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (910 przepisów) |
 | Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
 | Skóra Mamuta | 125 | — | kowal (84 przepisów) |
 | Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
 | Ruda Miedzi | 6 | zbieractwo | kowal (450 przepisów), alchemik (1 receptur) |
 | Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (2 receptur) |
 | Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów) |
-| Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów) |
-| Żarzące Serce | 200 | — | kowal (240 przepisów) |
-| Rdzeń Mrozu | 400 | — | kowal (338 przepisów) |
+| Ruda Srebra | 35 | zbieractwo | kowal (692 przepisów) |
+| Żarzące Serce | 200 | alchemik | kowal (240 przepisów) |
+| Rdzeń Mrozu | 400 | alchemik | kowal (338 przepisów) |
 | Serce Starodrzewu | 40 | — | kowal (90 przepisów), alchemik (1 receptur) |
-| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (1 receptur) |
-| Gwiezdny Metal | 600 | — | kowal (54 przepisów) |
+| Odłamek Księżyca | 90 | — | kowal (242 przepisów), alchemik (1 receptur) |
+| Gwiezdny Metal | 600 | — | kowal (55 przepisów) |
 | Kryształ Szronu | 120 | — | kowal (35 przepisów) |
 | Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
 | Totem Szamana | 14 | — | kowal (10 przepisów) |
@@ -1295,7 +1313,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Eliksir Odporności na Lód | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Błyskawice | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Truciznę | Mikstura | 1 | — | — | 60 |
-| Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Potrzebna do łowienia. | 300 | 25 |
+| Prosta Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Łowi w słodkiej wodzie; lepsze wędki ma Mistrz Wędkarski. | 300 | 25 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 300 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
 | Średnia Mikstura Energii | Mikstura | 1 | — | 60 | 15 |
@@ -1314,6 +1332,10 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Wielka Mikstura Many | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Many | Mikstura | 70 | — | 1800 | 450 |
 | Kamień Przemiany Bonusu | Zwój | 1 | Kowal bierze jeden przy każdej przemianie premii, razem ze złotem i esencją. Związany z kontem. | — | 1 |
+| Wędka Lewiatana | Narzędzie | 1 | Najlepsza wędka: każda woda, najszersza strefa, najwięcej znalezisk. Użyj, by wziąć do ręki. | — | 50000 |
+| Wędka Mistrzowska | Narzędzie | 1 | Łowi też w lawie i pod lodem: odłamki rzadkich materiałów. Użyj, by wziąć do ręki. | — | 12000 |
+| Wędka Dębowa | Narzędzie | 1 | Łowi też w wodzie przybrzeżnej. Szersza zielona strefa, szybsze branie, więcej znalezisk. Użyj, by wziąć do ręki. | — | 300 |
+| Wędka Morska | Narzędzie | 1 | Sięga głębokiego morza: rzadkie ryby, perły i atrament. Użyj, by wziąć do ręki. | — | 1500 |
 | Zwój Łowów | Zwój | 1 | Spisane ścieżki zwierzyny z leża bossa. Użyty dodaje czas Samodzielnych Łowów. Związany. | — | 1 |
 | Zwój Zapomnienia | Zwój | 1 | Resetuje punkty statystyk aktywnego zestawu. | 500 | 100 |
 | Zwój Ochrony | Zwój | 1 | Nieudane ulepszenie nie obniża przedmiotu. | — | 200 |

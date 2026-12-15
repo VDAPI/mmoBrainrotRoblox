@@ -231,6 +231,7 @@ describe("Window checklist (S135 G1)", function()
 					or entry.session == "S151b"
 					or entry.session == "S152b"
 					or entry.session == "S153"
+					or entry.session == "audyt-czat" -- 2026-12-15: the items shown in the chat
 			).toBe(true)
 			expect(entry.surface == "paper" or entry.surface == "iron").toBe(true)
 			if entry.surface == "iron" then

@@ -35,6 +35,8 @@ for _, key in
 		"burst",
 		"stunSplash", -- S71
 		"shieldBurst",
+		"extraTargets", -- Cleric A Bastion (package E)
+		"shieldPass",
 		"tauntNear", -- S73
 		"shieldPerHit",
 		"extendOnKill",
@@ -51,6 +53,17 @@ for _, key in
 		"channelMove",
 		"grantCharges", -- S80
 		"empower",
+		"scale", -- Kapłan A (Z)
+		"maxTargets",
+		"uncappedArea",
+		"renewRefresh", -- Cleric A Spring (package F)
+		"dormantHot",
+		"renewHop",
+		"zoneLimit",
+		"zoneCap",
+		"uncappedZone",
+		"pullReach", -- Kapłan A (C)
+		"followZone",
 		"effect",
 		"selfEffect",
 		"allyEffect",

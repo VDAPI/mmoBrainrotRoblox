@@ -321,7 +321,8 @@ redukcja = obronaEfektywna / (obronaEfektywna + 40·Latakującego + 200)      //
           (dla magii: odporność magiczna, ten sam wzór)
 obronaEfektywna = max(0, obronaCelu − przebicie)
 obrażenia = surowe × (1 − redukcja) × losowe(0.92..1.08) × kryt × (1 − odpŻywioł) × modPvP
-modPvP = 0.6 (gracz vs gracz)
+modPvP = 0.6 × mnożnik poziomu (gracz vs gracz; 0.75 do poz. 20 → 0.35 na 100, 2026-12-15)
+PvP: część ciosu ponad 5% maks. HP celu × 0.2 (Damage.pvpKnee, 2026-12-15)
 ```
 Trafienie: `szansaUniku = clamp(unikCelu − celność, 0, 30%)`. Wszystko liczone na serwerze w czystym module `Logic/Damage`.
 W walce PvP (10 s od ciosu gracza) leczenie i tarcze na celu działają ×0,7, a pech (`misfortune`) atakującego ×0,5;

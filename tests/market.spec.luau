@@ -159,8 +159,9 @@ T.describe("Mail rules", function()
 			assert(Mail.add(box, parcel(`p{i}`, nil), 0))
 		end
 		T.expect({ Mail.add(box, parcel("x", nil), 0) }).toEqual({ false, "mail.error.full" })
-		T.expect(#Mail.prune(box, 1000)).toBe(Market.Mail.maxParcelsGame)
-		T.expect(Mail.count(box)).toBe(0)
+		-- audyt-spolecznosc 2026-12-15: a parcel with something in it never vanishes at its term
+		T.expect(#Mail.prune(box, 1000)).toBe(0)
+		T.expect(Mail.count(box)).toBe(Market.Mail.maxParcelsGame)
 	end)
 
 	T.it("character parcels are private, account parcels shared", function()

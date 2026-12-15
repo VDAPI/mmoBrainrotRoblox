@@ -4,6 +4,9 @@
 -- (TRAP_SIDE_OFFSET studs, perpendicular to the hunter -> point line). Each waits `duration` and fires once on the
 -- first enemy inside: pull (ctx.pull), then values.dmg and the skill's enemy effects on everyone caught (on those
 -- hit when it deals damage), trapEnergy, and the breakpoint's echo (damage only).
+-- Hunter A (Logic/HunterSnare, Skills/HunterSnares): "your snares" (Hunter's Snare, Frost Trap, Snarefield) read the
+-- snare hooks: Dense Snares and Killing Field lay them in a ring (Killing Field's grow back), Lure pulls, Blast Snares
+-- explode after the spring, Snare Chain sets off the snares near; Disengage with Mobile Snares leaves one.
 -- The server moves the character itself (PivotTo) after raycasting for walls, so clients cannot teleport.
 -- S74 (ROZWOJ 10.3, 10.5, 14.2): guard leaps to an ally (Logic/GuardTarget picks one without a selection) and puts
 -- the intercept on them; banner plants a server object (Skills/Banner) whose circle pulses on PartyAuraService.
@@ -14,6 +17,9 @@ local Workspace = game:GetService("Workspace")
 local Banner = require(script.Parent.Parent.Banner)
 local Context = require(script.Parent.Parent.Context)
 local GuardTarget = require(ReplicatedStorage.Shared.Logic.GuardTarget)
+local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
+local HunterSnare = require(ReplicatedStorage.Shared.Logic.HunterSnare)
+local HunterSnares = require(script.Parent.Parent.HunterSnares)
 local PathsData = require(ReplicatedStorage.Shared.Data.Paths)
 local Push = require(script.Parent.Parent.Push)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
@@ -28,6 +34,7 @@ local Movement: { [string]: Handler } = {}
 local TRAP_CHECK = 0.25
 local RANGE_TOLERANCE = 5 -- as SkillService
 local NO_EFFECTS: { SkillData.SkillEffect } = {}
+local SNARE = HunterRules.Snare
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -95,6 +102,9 @@ Movement.charge = function(ctx)
 	return true, nil
 end
 
+-- Mobile Snares (Hunter A): defined below with the traps
+local mobileSnare: (ctx: Ctx, at: Vector3) -> ()
+
 Movement.blink = function(ctx)
 	local from = ctx.root.Position
 	local length = ctx.skill.length or 15
@@ -118,6 +128,10 @@ Movement.blink = function(ctx)
 	-- S65: a blink breaks the Runic Seal (any longer walk breaks it through CombatService's polling).
 	ctx.services.Combat.BreakSeal(ctx.player)
 	ctx.applyEffects(ctx.caster, "self")
+	-- Hunter A (Mobile Snares): Disengage leaves one of your snares where it took off
+	if ctx.skill.id == "disengage" and ctx.services.Combat.Hook(ctx.player, "snareMobile") > 0 then
+		mobileSnare(ctx, ctx.ground(from))
+	end
 	-- S28 breakpoint: a slowing trap where the caster stood.
 	local trap = ctx.bp.trap
 	if trap then
@@ -131,24 +145,70 @@ Movement.blink = function(ctx)
 	return true, nil
 end
 
--- One trap fires: damage and the enemy effects on everyone inside (only on those hit when it deals damage; the
--- trapRootDuration hook lengthens roots), trapEnergy once per trap, then the echo.
-local function fire(ctx: Ctx, at: Vector3, radius: number)
+-- How one trap acts: the cast's own (its radius, effects and dmg) or the snare Disengage leaves (Mobile Snares,
+-- drawn as Hunter's Snare: `look`). own = one of "your snares" (Logic/HunterSnare.isOwn): the snare hooks act on it.
+type Trap = {
+	radius: number,
+	effects: { SkillData.SkillEffect },
+	dmg: number?, -- % of attack on everyone caught; nil = no damage
+	own: boolean,
+	look: string?, -- the skill whose look the clients draw (the event's `s`) when it is not the cast's
+	regrow: boolean?, -- Killing Field: springs, then grows back Snare.ringRegrow s later while the cast lasts
+	echo: boolean, -- the breakpoint's echo follows the spring
+}
+
+-- An event of a trap: the cast's own, or in the look of `trap.look` (ctx.fx always names the cast's skill).
+local function trapFx(ctx: Ctx, trap: Trap, data: { [string]: any })
+	local look = trap.look
+	if look then
+		data.s = look
+		data.c = ctx.caster.id
+		ctx.services.Fx(ctx.player, data)
+	else
+		ctx.fx(data)
+	end
+end
+
+-- Blast Snares and Snare Chain after one of "your snares" sprang at `at`: snareBlast % of its hit around it
+-- Snare.blastDelay s later, then (or at once without the blast) the chain sets off your armed snares near it.
+local function afterSpring(ctx: Ctx, trap: Trap, at: Vector3)
 	local player = ctx.player
 	local Combat = ctx.services.Combat
+	local blast = HunterSnare.blastPercent(Combat.Hook(player, "snareBlast"), trap.dmg)
+	local chain = Combat.Hook(player, "snareChain") > 0
+	if blast > 0 then
+		task.delay(SNARE.blastDelay, function()
+			trapFx(ctx, trap, { v = "echo", p = at, r = SNARE.blastRadius })
+			for _, entity in ctx.enemiesInCircle(at, SNARE.blastRadius) do
+				ctx.damage(entity, blast, { from = at })
+			end
+			if chain then
+				HunterSnares.chain(player, at)
+			end
+		end)
+	elseif chain then
+		HunterSnares.chain(player, at)
+	end
+end
+
+-- One trap fires: damage and the enemy effects on everyone inside (only on those hit when it deals damage; the
+-- trapRootDuration hook lengthens roots), trapEnergy once per trap, then the echo and (your snares) the blast / chain.
+local function fire(ctx: Ctx, trap: Trap, at: Vector3)
+	local player = ctx.player
+	local Combat = ctx.services.Combat
+	local radius = trap.radius
 	local caught = ctx.enemiesInCircle(at, radius)
-	ctx.fx({ v = "trapTrigger", p = at, r = radius })
-	local hasDamage = ctx.skill.values.dmg ~= nil
+	trapFx(ctx, trap, { v = "trapTrigger", p = at, r = radius })
+	local dmg = trap.dmg
 	local rootBonus = Combat.Hook(player, "trapRootDuration")
-	local effects: { SkillData.SkillEffect } = ctx.skill.effects or NO_EFFECTS
 	for _, entity in caught do
 		local hit = true
-		if hasDamage then
-			local result = ctx.damage(entity, ctx.value("dmg"), { from = at })
+		if dmg then
+			local result = ctx.damage(entity, dmg, { from = at })
 			hit = result ~= nil and not result.dodged
 		end
 		if hit then
-			for _, effect in effects do
+			for _, effect in trap.effects do
 				-- the side rule of ctx.applyEffects; dice faces never come from a trap
 				if Skills.effectSide(ctx.skill, effect) == "enemy" and not effect.face then
 					if effect.kind == "root" and rootBonus > 0 then
@@ -169,50 +229,134 @@ local function fire(ctx: Ctx, at: Vector3, radius: number)
 	end
 	-- Breakpoint echo: damage only, a part of the area skill (1/3 on-hit chance, S63), no effects, no energy
 	local echo = ctx.bp.echo
-	if echo and hasDamage then
+	if echo and dmg and trap.echo then
 		task.delay(echo.delay, function()
 			ctx.fx({ v = "echo", p = at, r = radius })
 			for _, entity in ctx.enemiesInCircle(at, radius) do
-				ctx.damage(entity, ctx.value("dmg") * echo.pct / 100, { from = at })
+				ctx.damage(entity, dmg * echo.pct / 100, { from = at })
 			end
 		end)
 	end
+	if trap.own then
+		afterSpring(ctx, trap, at)
+	end
 end
 
--- One trap waits `lifetime` for the first enemy; a pulling trap fires after the pull has landed.
-local function arm(ctx: Ctx, at: Vector3, radius: number, lifetime: number, index: number?)
-	ctx.fx({ p = at, r = radius, d = lifetime, n = index })
+-- One trap waits `lifetime` for the first enemy; a pulling trap fires after the pull has landed. Your snares are
+-- live for Snare Chain and Fortress (Skills/HunterSnares) while armed; Lure widens the reach to snareLure studs and
+-- pulls everyone in it to the snare first; a ring snare of Killing Field grows back after Snare.ringRegrow s.
+local function arm(ctx: Ctx, trap: Trap, at: Vector3, lifetime: number, index: number?)
+	local player = ctx.player
 	local expires = os.clock() + lifetime
-	task.spawn(function()
-		while os.clock() < expires do
-			task.wait(TRAP_CHECK)
-			if #ctx.enemiesInCircle(at, radius) > 0 then
-				if ctx.pull(at) then
-					task.wait(Push.DURATION)
-				end
-				fire(ctx, at, radius)
+	local lure = if trap.own then ctx.services.Combat.Hook(player, "snareLure") else 0
+	local reach = math.max(trap.radius, lure)
+	local lay: () -> ()
+	lay = function()
+		local remaining = expires - os.clock()
+		if remaining <= 0 then
+			return
+		end
+		trapFx(ctx, trap, { p = at, r = trap.radius, d = remaining, n = index })
+		local done = false
+		local live: HunterSnares.Live? = nil
+		local function spring()
+			if done then
 				return
 			end
+			done = true
+			if live then
+				HunterSnares.remove(player, live)
+			end
+			if lure > 0 then
+				local pulled = false
+				for _, entity in ctx.enemiesInCircle(at, lure) do
+					Push.pull(entity, at)
+					pulled = true
+				end
+				if pulled then
+					trapFx(ctx, trap, { v = "pull", p = at, r = lure })
+					task.wait(Push.DURATION)
+				end
+			elseif not trap.look and ctx.pull(at) then
+				task.wait(Push.DURATION)
+			end
+			fire(ctx, trap, at)
+			if trap.regrow then
+				task.delay(SNARE.ringRegrow, lay)
+			end
 		end
-	end)
+		if trap.own then
+			live = HunterSnares.add(player, at, remaining, spring)
+		end
+		task.spawn(function()
+			while not done and os.clock() < expires do
+				task.wait(TRAP_CHECK)
+				if not done and #ctx.enemiesInCircle(at, reach) > 0 then
+					spring()
+					return
+				end
+			end
+		end)
+	end
+	lay()
+end
+
+-- Hunter A (Mobile Snares, HunterRules.Snare.mobile*): a snare without damage that holds Snare.root s (a slow on a
+-- boss or an Elite II), drawn as Hunter's Snare
+local MOBILE_EFFECTS: { SkillData.SkillEffect } =
+	{ { kind = "root", duration = SNARE.root, bossSlow = SNARE.mobileBossSlow } }
+
+mobileSnare = function(ctx: Ctx, at: Vector3)
+	HunterSnares.ensure(ctx.services.Combat)
+	arm(ctx, {
+		radius = SNARE.mobileRadius,
+		effects = MOBILE_EFFECTS,
+		dmg = nil,
+		own = true,
+		look = "huntersSnare",
+		echo = false,
+	}, at, SNARE.mobileLife, nil)
 end
 
 Movement.trap = function(ctx)
 	local origin = ctx.root.Position
 	local at = ctx.ground(ctx.point or origin)
-	local radius = ctx.skill.radius or 6
 	local lifetime = ctx.scaled(ctx.skill.duration)
+	local trap: Trap = {
+		radius = ctx.skill.radius or 6,
+		effects = ctx.skill.effects or NO_EFFECTS,
+		dmg = if ctx.skill.values.dmg ~= nil then ctx.value("dmg") else nil,
+		own = HunterSnare.isOwn(ctx.skill.id),
+		echo = true,
+	}
 	local count = math.max(1, math.floor((ctx.skill.hits or 1) + 0.5))
+	local ring = ctx.skill.ringRadius or 0
+	if trap.own then
+		-- Hunter A (Logic/HunterSnare): Dense Snares and Killing Field change how the snares lie
+		local Combat = ctx.services.Combat
+		HunterSnares.ensure(Combat)
+		local n, r, regrow = HunterSnare.layout(ctx.skill.id, {
+			snareTriple = Combat.Hook(ctx.player, "snareTriple"),
+			snareRing = Combat.Hook(ctx.player, "snareRing"),
+		})
+		if n then
+			count = math.max(count, n)
+			ring = r
+		end
+		if regrow then
+			trap.regrow = true
+			HunterSnares.addRing(ctx.player, at, ring + trap.radius, lifetime)
+		end
+	end
 	if count == 1 then
-		arm(ctx, at, radius, lifetime, nil)
+		arm(ctx, trap, at, lifetime, nil)
 		return true, nil
 	end
-	local ring = ctx.skill.ringRadius or 0
 	local points: { SkillGeom.Point } = if ring > 0
 		then SkillGeom.ringPoints(at.X, at.Z, ring, count, SkillGeom.angle(origin.X, origin.Z, at.X, at.Z))
 		else SkillGeom.sidePoints(origin.X, origin.Z, at.X, at.Z, count, SkillData.TRAP_SIDE_OFFSET)
 	for i, p in points do
-		arm(ctx, ctx.ground(Vector3.new(p.x, at.Y, p.z)), radius, lifetime, i)
+		arm(ctx, trap, ctx.ground(Vector3.new(p.x, at.Y, p.z)), lifetime, i)
 	end
 	return true, nil
 end

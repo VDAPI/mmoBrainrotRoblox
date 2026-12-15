@@ -237,6 +237,10 @@ local function obtainText(use: Fusion.Use, def: Cosmetics.Def): string
 		-- S134k: the Huntmaster's shop (Hunter's Marks)
 		local entry = HuntShop.byKey[def.id]
 		return Text.get(use, "wardrobe.obtain.hunt", { price = if entry then entry.price else 0 })
+	elseif obtain and obtain.hunt == "trophy" then
+		-- Hunter A P5: the Huntmaster's shop (Trophies)
+		local entry = HuntShop.byKey[def.id]
+		return Text.get(use, "wardrobe.obtain.trophy", { price = if entry then entry.price else 0 })
 	elseif obtain and obtain.pack then
 		-- S123: only in a starter pack
 		return Text.get(use, "wardrobe.obtain.pack", { pack = Text.get(use, `premium.pack.{obtain.pack}`) })

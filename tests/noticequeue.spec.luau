@@ -479,9 +479,13 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		T.expect(string.find(loot, "if shown < 4 and item ~= carded then", picked, true) ~= nil).toBe(true)
 		-- the card goes to the same item: the best legendary or mythic piece, else the first valuable drop
 		T.expect(
-			string.find(loot, "if reveal then\n\t\topenReveal(reveal)\n\telseif firstPick then", picked, true) ~= nil
-		)
-			.toBe(true)
+			string.find(
+				loot,
+				"if reveal then\n\t\topenReveal(reveal, nil, fromChest)\n\telseif firstPick then",
+				picked,
+				true
+			) ~= nil
+		).toBe(true)
 	end)
 
 	T.it("seams 2026-11-11: the better-item card passes over the item the legendary card names", function()

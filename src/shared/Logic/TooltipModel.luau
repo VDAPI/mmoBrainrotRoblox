@@ -56,6 +56,7 @@ local Blessings = require("../Data/Blessings")
 local Bonuses = require("../Data/Bonuses")
 local Classes = require("../Data/Classes")
 local Combat = require("../Data/Combat")
+local Damage = require("./Damage")
 local Config = require("../Config")
 local Crafting = require("../Data/Crafting")
 local Elements = require("../Data/Elements")
@@ -1424,6 +1425,16 @@ local function fraction(value: number, lang: string): string
 	return if lang == "pl" then (string.gsub(text, "%.", ",")) else text
 end
 
+-- 2026-12-15 pvp_balans (audit P5): a PvP multiplier `base` of hits or ticks with the level multiplier of
+-- Combat.pvp, as the range from levelFrom to levelTo ("0,75–0,35").
+local function pvpRange(base: number, lang: string): string
+	local P = Combat.pvp
+	return `{fraction(base * Damage.pvpLevelMul(P.levelFrom), lang)}–{fraction(
+		base * Damage.pvpLevelMul(P.levelTo),
+		lang
+	)}`
+end
+
 -- Compact view (2026-10-21) --------------------------------------------------------------------------------------
 
 -- The most lines of a compact tooltip besides its statistics (tests/tooltip.spec: every item with the hint line; a
@@ -1528,7 +1539,7 @@ local function traitInfo(item: ItemInstance, traitId: string, lang: string): str
 	local roll = ItemRoll.trait(item)
 	local power = if roll and roll.id == traitId then roll.power else ItemRoll.traitPower(item.rarity, item.up)
 	local args: { [string]: any } = TooltipModel.traitArgs(traitId, power, lang)
-	args.dot = fraction(Combat.pvp.dot, lang)
+	args.dot = pvpRange(Combat.pvp.dot, lang)
 	args.frost = fraction(Combat.pvp.frostbite, lang)
 	return Locale.T(key, args, lang)
 end
@@ -1844,13 +1855,14 @@ local function bonusDetails(item: ItemInstance, id: string, v: number, quality: 
 	local rows: { DetailRow } = {}
 	local cap = bonusCap(def, lang)
 	local mode = def.pvp or "same"
-	local pvpValue = if mode == "ticks"
-		then Combat.pvp.dot
-		elseif mode == "half" then (Combat.pvp :: any)[effectOf(def)] or Combat.pvpModifier
-		else Combat.pvpModifier
+	-- 2026-12-15 pvp_balans: hits and ticks show the range by level (Combat.pvp level multiplier), halves their own
+	local pvpText = if mode == "ticks"
+		then pvpRange(Combat.pvp.dot, lang)
+		elseif mode == "half" then fraction((Combat.pvp :: any)[effectOf(def)] or Combat.pvpModifier, lang)
+		else pvpRange(Combat.pvpModifier, lang)
 	local args: { [string]: any } = {
 		cap = cap or "",
-		pvp = fraction(pvpValue, lang),
+		pvp = pvpText,
 		threshold = math.floor(Combat.lowHpFraction * 100 + 0.5),
 		gap = traitNumber(Combat.resourceOnHitGap, lang),
 	}
@@ -1972,7 +1984,7 @@ local function traitDetails(item: ItemInstance, traitId: string, c: Ctx, lang: s
 	local roll = ItemRoll.trait(item)
 	local power = if roll and roll.id == traitId then roll.power else ItemRoll.traitPower(item.rarity, item.up)
 	local args: { [string]: any } = TooltipModel.traitArgs(traitId, power, lang)
-	args.dot = fraction(Combat.pvp.dot, lang)
+	args.dot = pvpRange(Combat.pvp.dot, lang)
 	args.frost = fraction(Combat.pvp.frostbite, lang)
 	local rows: { DetailRow } = {}
 	table.insert(rows, { role = "does", text = Locale.T(`trait.{traitId}.info`, args, lang), tone = "dark" })
@@ -2003,7 +2015,7 @@ local function traitDetails(item: ItemInstance, traitId: string, c: Ctx, lang: s
 		elseif def.pvp <= 0 then Locale.T("tooltip.detail.pvp.none", nil, lang)
 		elseif def.pvp >= 1 then Locale.T(
 			"tooltip.detail.pvp.same",
-			{ pvp = fraction(Combat.pvpModifier, lang) },
+			{ pvp = pvpRange(Combat.pvpModifier, lang) },
 			lang
 		)
 		else Locale.T("tooltip.detail.pvp.mul", { mul = fraction(def.pvp, lang) }, lang)

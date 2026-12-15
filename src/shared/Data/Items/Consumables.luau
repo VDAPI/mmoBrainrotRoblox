@@ -165,6 +165,12 @@ end
 other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 300, { kind = "none" }, false)
 -- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand
 other("fishing_rod", "tool", "tool", "🎣", "#8A6B4A", 25, 300, { kind = "rod" }, false)
+-- Owner 2026-12-15 (round lowienie-R01, Data/Rods): the Master Angler's rods (buy price = Data/Rods price, sold back
+-- for a tenth)
+other("rod_oak", "tool", "tool", "🎣", "#A8864A", 300, 3000, { kind = "rod" }, false)
+other("rod_sea", "tool", "tool", "🎣", "#3FA8B8", 1500, 15000, { kind = "rod" }, false)
+other("rod_master", "tool", "tool", "🎣", "#E88A3A", 12000, 120000, { kind = "rod" }, false)
+other("rod_leviathan", "tool", "tool", "🎣", "#A87AE0", 50000, 500000, { kind = "rod" }, false)
 
 -- Blessings (DESIGN §11): one item per line and rarity; using it starts the 1 h blessing.
 local BLESSING_COLORS: { [string]: string } = {

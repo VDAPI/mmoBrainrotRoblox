@@ -645,7 +645,7 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 	end
 	local party = State.Get({ "party" })
 	if type(party) ~= "table" then
-		return nil
+		return if target.seek then target else nil -- 2026-12-15 ("Go to" a friend): the last known place
 	end
 	for _, member in party.members do
 		if member.id == target.follow then
@@ -660,7 +660,7 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 			return moved
 		end
 	end
-	return nil
+	return if target.seek then target else nil
 end
 
 -- Whether the character already passed `waypoint` on the way to `nextPoint` (it stands beyond it, nearer the next one).

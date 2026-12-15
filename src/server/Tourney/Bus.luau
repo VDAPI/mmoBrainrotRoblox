@@ -61,7 +61,7 @@ local function parseLive(l: any): Live?
 		return nil
 	end
 	return {
-		r = l.r,
+		r = l.r :: string,
 		m = l.m,
 		a = a,
 		z = z,

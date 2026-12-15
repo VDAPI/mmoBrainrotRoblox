@@ -20,6 +20,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
+local Ingredients = require(ReplicatedStorage.Shared.Logic.Ingredients)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local ListRow = require(script.Parent.Parent.Components.ListRow)
@@ -147,14 +148,18 @@ local function recipeRow(scope: Scope, props: Props, recipe: Recipes.Recipe, ord
 					local inv = use(inventory)
 					local parts = {}
 					for _, ingredient in recipe.ingredients do
-						local have = count(inv, ingredient.id)
+						-- owner 2026-12-15: a stand-in (fishing find) counts too and is named after a slash
+						local have = Ingredients.have(ingredient, function(id: string): number
+							return count(inv, id)
+						end)
 						local color = if have >= ingredient.n
 							then Theme.hex(Theme.Paper.Success)
 							else Theme.hex(Theme.Paper.Danger)
-						table.insert(
-							parts,
-							`<font color="{color}">{ItemText.get(use, ingredient.id)} {have}/{ingredient.n}</font>`
-						)
+						local name = ItemText.get(use, ingredient.id)
+						if ingredient.alt then
+							name = `{name} / {ItemText.get(use, ingredient.alt)}`
+						end
+						table.insert(parts, `<font color="{color}">{name} {have}/{ingredient.n}</font>`)
 					end
 					local goldColor = if (use(gold) or 0) >= recipe.gold
 						then Theme.hex(Theme.Paper.Heading)

@@ -191,7 +191,8 @@ local function finish(duel: Duel, winner: Player?, reason: string)
 	local loser = if winner then opponent(duel, winner) else nil
 	for _, fighter in { duel.a, duel.b } do
 		if fighter.Parent then
-			QuestEvents.fire(fighter, "duel", { won = fighter == winner })
+			local opponent = if fighter == duel.a then duel.b else duel.a
+			QuestEvents.fire(fighter, "duel", { won = fighter == winner, with = opponent.UserId }) -- 2026-12-15: recently met
 		end
 	end
 	if winner and loser then
@@ -298,7 +299,9 @@ local function start(a: Player, b: Player, circle: DuelSpot.Circle, mapId: strin
 	mark(b, duel.id)
 	restore(a)
 	restore(b)
-	local ok, err = pcall(buildRing, duel)
+	local ok, err = pcall(function()
+		buildRing(duel)
+	end)
 	if not ok then
 		log:warn("duel ring failed: %s", tostring(err))
 	end
@@ -487,7 +490,9 @@ end
 local function watch()
 	for _, duel in duels do
 		if duel.phase ~= "done" then
-			local ok, err = pcall(watchOne, duel)
+			local ok, err = pcall(function()
+				watchOne(duel)
+			end)
 			if not ok then
 				log:error("duel %s watch failed: %s", duel.id, tostring(err))
 			end

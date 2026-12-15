@@ -14,6 +14,7 @@ local CharacterSelect = require(script.Parent.Parent.UI.Screens.CharacterSelect)
 local ServerModeView = require(script.Parent.Parent.UI.ServerModeView)
 local CharacterWindow = require(script.Parent.Parent.UI.Screens.CharacterWindow)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FinderNav = require(script.Parent.Parent.UI.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Gate = require(ReplicatedFirst.Gate)
 local GameMenu = require(script.Parent.Parent.UI.Screens.GameMenu)
@@ -83,15 +84,31 @@ end
 -- (S151b), MountController (S97), PremiumController (wardrobe, VIP), SeasonController (S152b), LoginRewardController
 -- (S100) and ReturningController ("What's new", S153); the emote wheel is EmoteController's (S123).
 local TILE_DEFS: { [string]: GameMenu.Tile } = {
-	-- start-R02: "!" after the level up that lets the character join (10) or found (20) a guild, until it opens
+	-- audit R01 (guild window P2): "!" while a weekly goal's ◆ waits; start-R02: also after the level up that lets the
+	-- character join (10) or found (20) a guild, until it opens
 	guild = {
 		id = "guild",
 		icon = "🚩",
 		art = UiArt.menu("guild"),
 		labelKey = "menu.tile.guild",
-		badge = MenuAttention.unlocked("guild"),
+		badge = function(s: Scope): Fusion.UsedAs<boolean>
+			local weekly = MenuAttention.guild(s)
+			local fresh = MenuAttention.unlocked("guild")(s)
+			return s:Computed(function(use): boolean
+				return use(weekly) or use(fresh)
+			end)
+		end,
 	},
-	party = { id = "party", icon = "👥", art = UiArt.menu("party"), labelKey = "menu.tile.party" },
+	-- audit 2026-12-15: "!" after a party finder listing for the player's level (FinderController)
+	party = {
+		id = "party",
+		icon = "👥",
+		art = UiArt.menu("party"),
+		labelKey = "menu.tile.party",
+		badge = function(_s: Scope): Fusion.UsedAs<boolean>
+			return FinderNav.Badge
+		end,
+	},
 	friends = { id = "friends", icon = "☺", art = UiArt.menu("friends"), labelKey = "menu.tile.friends" },
 	-- "!" while parcels wait (the envelope in the corner shows their number)
 	mail = {
