@@ -55,6 +55,7 @@ return table.freeze({
 		eliteHunt = "P5",
 		contract = "P5", -- keystone Contract
 		pursuit = "P5",
-		focusOnEliteHit = "P5",
+		focusOnEliteHit = "P5", -- Quarry Trail: the first hit on each Elite gives Focus, Elites on the party's minimaps
+		spotRare = "P5", -- Sighting: Elites, Elite II and bosses on the party's minimaps (Services/TrophyService)
 	}),
 })

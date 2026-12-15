@@ -5,6 +5,8 @@
 -- window's rule), room in the backpack (a full backpack refuses before anything is paid); then, without a yield, the
 -- marks and the weekly counter go and the items (Data/Binding "currency": chests and essence bound) or the cosmetic
 -- come. A chest rolls its item at once, like the day 7 chest of the login reward (Logic/LoginReward.rollItem).
+-- Hunter A P5: the Trophy entries (currency "trophy": cosmetics and untradeable dyes only) take Trophies from
+-- character.hunt (Logic/Trophies.spend; spending never frees the week's cap) instead of marks.
 --   HuntShopBuy(npcId, key, amount)
 
 local Players = game:GetService("Players")
@@ -27,6 +29,7 @@ local LoginReward = require(Shared.Logic.LoginReward)
 local Net = require(Shared.Net)
 local Rng = require(Shared.Logic.Rng)
 local Time = require(Shared.Logic.Time)
+local Trophies = require(Shared.Logic.Trophies)
 local Types = require(Shared.Types)
 
 local log = Log.new("HuntShopService")
@@ -68,7 +71,9 @@ local function buy(player: Player, npcId: string, key: string, amount: number): 
 	local owned = if type(account) == "table" and type(account.cosmetics) == "table"
 		then account.cosmetics.owned
 		else {}
-	local ok, err = HuntShop.canBuy(entry, state, char.level, week, amount, owned)
+	local wallet: HuntShop.Wallet =
+		{ marks = state.marks, shopWeek = state.shopWeek, trophies = Trophies.normalize(char.hunt).trophies }
+	local ok, err = HuntShop.canBuy(entry, wallet, char.level, week, amount, owned)
 	if not ok or not entry then
 		return false, err
 	end
@@ -102,10 +107,13 @@ local function buy(player: Player, npcId: string, key: string, amount: number): 
 	if #items > 0 and not InventoryService.CanFit(player, items) then
 		return false, "inventory.full"
 	end
-	-- no yield from here: the marks and the counter, then the goods
-	local wallet = Contracts.copy(state)
+	-- no yield from here: the marks (or Trophies) and the counter, then the goods
 	local cost = HuntShop.priceAt(entry, char.level) * amount
-	PlayerStateService.Set(player, { "character", "quests", "contract", "marks" }, state.marks - cost)
+	if HuntShop.currencyOf(entry) == "trophy" then
+		PlayerStateService.Set(player, { "character", "hunt" }, Trophies.spend(char.hunt, cost))
+	else
+		PlayerStateService.Set(player, { "character", "quests", "contract", "marks" }, state.marks - cost)
+	end
 	PlayerStateService.Set(
 		player,
 		{ "character", "quests", "contract", "shopWeek" },
