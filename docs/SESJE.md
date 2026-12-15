@@ -16909,3 +16909,10 @@ Zgłoszenia właściciela z gry na żywo.
   dłoni broni i zbroi.
 - UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
   i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).
+
+## 2026-12-15 audyt-spolecznosc: umiejętności i uczty gildii (karta zaakceptowana)
+- Balans (gałąź gildia-balans): poziomy 6–10 mocniejsze (`perLevelHigh`), Łaska Uzdrowiciela = `potionHeal` +2%/poz.,
+  koszt uczty od aktywnych w 7 dniach (`Guild.activeCount`, `lastSeen`, min. 3), dłuższe uczty na poz. gildii 11/13/17/19.
+- HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
+  Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
+- Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
