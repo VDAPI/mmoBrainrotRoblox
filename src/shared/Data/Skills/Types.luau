@@ -307,6 +307,11 @@ export type Breakpoint = {
 	-- zones move with the caster (Skills/Context.healZone, lingering)
 	pullReach: number?,
 	followZone: boolean?,
+	-- Cleric A (pakiet H, Logic/Frontline): allyLeap = a `target` skill cast on an allied player within `range` leaps
+	-- to them and heals pct % of its hit instead of striking; strikeCount = every `every`-th landed cast heals the party
+	-- within `radius` hpPct % of max HP. healZone on circleSelf (Consecrate) heals % of max HP without a heal value.
+	allyLeap: { range: number, pct: number }?,
+	strikeCount: { every: number, hpPct: number, radius: number }?,
 	effect: SkillEffect?,
 	selfEffect: SkillEffect?,
 	allyEffect: SkillEffect?,

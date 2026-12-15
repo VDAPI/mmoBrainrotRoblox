@@ -3,11 +3,13 @@
 -- short moment. Bosses do not move. A ray along the path stops the move before walls (Logic/Knockback gets the free
 -- fraction); the body is put back on the ground at the end and the monster's AI walks on from there.
 -- S80: Push.Moved tells SkillService when a player starts being moved (a beam ends, Logic/Channel "knockback").
+-- Cleric A (pakiet H): Push.leapTo moves the caster to an ally at once (Leap to the Wounded).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
 local Knockback = require(ReplicatedStorage.Shared.Logic.Knockback)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
@@ -153,6 +155,28 @@ function Push.pull(entity: any, to: Vector3): boolean
 	local gx, gz = Knockback.destination(p.X, p.Z, dx, dz, d, freeFraction(p, direction, d))
 	slide(entity, model, root, Vector3.new(gx, p.Y, gz))
 	return true
+end
+
+-- Cleric A (pakiet H, Leap to the Wounded): the caster leaps at once to Data/Skills.FRONTLINE.leapGap studs before
+-- `at` (Logic/Frontline.landing), stopped before walls, facing `at`. Returns where they stand.
+function Push.leapTo(player: Player, root: BasePart, at: Vector3): Vector3
+	local model = player.Character
+	local p = root.Position
+	local lx, lz = Frontline.landing(p.X, p.Z, at.X, at.Z)
+	local dx, dz = lx - p.X, lz - p.Z
+	local d = math.sqrt(dx * dx + dz * dz)
+	if not model or d < 0.5 then
+		return p
+	end
+	local direction = Vector3.new(dx / d, 0, dz / d)
+	local gx, gz = Knockback.destination(p.X, p.Z, direction.X, direction.Z, d, freeFraction(p, direction, d))
+	local destination = Vector3.new(gx, p.Y, gz)
+	local face = Vector3.new(at.X, p.Y, at.Z)
+	if (face - destination).Magnitude < 0.1 then
+		face = destination + direction
+	end
+	model:PivotTo(CFrame.lookAt(destination, face))
+	return destination
 end
 
 return Push

@@ -48,6 +48,8 @@
 -- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on adds an Embers stack (emberStacks
 -- hook) and counts for Forge of Wrath (cdrEveryN hook, services.ReduceCooldowns); a followZone cast's healing field and
 -- lingering zones stand at the caster at every tick.
+-- Cleric A (pakiet H, Logic/Frontline): a healing field of a skill without a heal of its own (Hallowed Ground on
+-- Consecrate) heals % of max HP; strikeCount (Rhythm) heals the party on every N-th landed main hit (Skills/Frontline).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -66,6 +68,7 @@ local Drawbacks = require(Shared.Logic.Drawbacks)
 local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
+local Frontline = require(Shared.Logic.Frontline)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Hammer = require(Shared.Logic.Hammer)
 local PartyLuck = require(Shared.Logic.PartyLuck)
@@ -77,6 +80,7 @@ local Shock = require(Shared.Logic.Shock)
 local Snare = require(Shared.Logic.Snare)
 local Spring = require(Shared.Logic.Spring)
 local SpringRoad = require(script.Parent.Spring)
+local FrontlineRoad = require(script.Parent.Frontline)
 local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
@@ -552,6 +556,13 @@ function Context.new(
 			local ally = ctx.wounded(root.Position, SkillData.WOUNDED_RADIUS)
 			if ally then
 				ctx.heal(ally, result.amount * behaviour.healWounded / 100)
+			end
+		end
+		-- Cleric A (H, Rhythm, Logic/Frontline): every strikeCount.every-th landed cast heals the party within its radius
+		local rhythm = behaviour.strikeCount
+		if rhythm and opts.primary and not result.dodged and FrontlineRoad.strike(player, skill.id, rhythm) then
+			for _, ally in ctx.alliesInCircle(root.Position, rhythm.radius) do
+				ctx.heal(ally, services.Stat.GetValue(ally, "maxHp") * rhythm.hpPct / 100)
 			end
 		end
 		-- S145 (Light Ray): its main hit heals the most wounded ally within WOUNDED_RADIUS (solo: the caster)
@@ -1417,6 +1428,7 @@ function Context.new(
 			local ticks = math.floor(duration)
 			local field = SpringRoad.zoneStart(player, skill.id, behaviour.zoneLimit)
 			local cap = Spring.zoneCap(skill.zoneCap, behaviour, hook("uncappedZone"))
+			local ownHeal = Frontline.hasOwnHeal(skill.values)
 			if ticks < 1 then
 				SpringRoad.zoneEnd(player, skill.id, field)
 			end
@@ -1447,7 +1459,14 @@ function Context.new(
 						allies = kept
 					end
 					for _, ally in allies do
-						local healed = ctx.heal(ally, ctx.healAmount(ally, "heal") * share / 100)
+						-- Cleric A (H, Hallowed Ground): a skill without a heal of its own heals share % of max HP
+						local amount = Frontline.zoneHeal(
+							ownHeal,
+							if ownHeal then ctx.healAmount(ally, "heal") else 0,
+							services.Stat.GetValue(ally, "maxHp"),
+							share
+						)
+						local healed = ctx.heal(ally, amount)
 						SpringRoad.manaTick(services, player, skill.id, healed)
 						local entity = if onTick then Entity.GetPlayerEntity(ally) else nil
 						if onTick and entity then

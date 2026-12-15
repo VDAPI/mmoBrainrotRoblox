@@ -64,6 +64,8 @@ for _, key in
 		"uncappedZone",
 		"pullReach", -- Kapłan A (C)
 		"followZone",
+		"allyLeap", -- Kapłan A (H)
+		"strikeCount",
 		"effect",
 		"selfEffect",
 		"allyEffect",

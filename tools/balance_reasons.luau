@@ -6211,6 +6211,12 @@ return {
 				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
 			},
 		},
+		["Skills/init:FRONTLINE*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan H: Healer Frontline road (Sacrifice keeps 10% HP; Leap to the Wounded lands 2 studs before the ally; Poured Light 15 studs)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",

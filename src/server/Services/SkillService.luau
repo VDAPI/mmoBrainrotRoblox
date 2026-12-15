@@ -57,6 +57,7 @@ local Crossbow = require(Shared.Logic.Crossbow)
 local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local Frontline = require(Shared.Logic.Frontline)
 local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
@@ -72,6 +73,7 @@ local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
 local Spring = require(Shared.Logic.Spring)
 local SpringRoad = require(script.Parent.Parent.Skills.Spring)
+local FrontlineRoad = require(script.Parent.Parent.Skills.Frontline)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
@@ -966,11 +968,32 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		point = v
 	end
-	local offensive = Skills.offensive(skill) -- S74
+	-- Cleric A (pakiet H, Leap to the Wounded, Logic/Frontline): a skill with allyLeap cast on an allied player within
+	-- the leap's range goes to them (Types/Offense.target heals instead of striking; no safe-zone refusal then)
+	local leapSpec = behaviour.allyLeap
+	local leapAlly = false
+	if
+		leapSpec
+		and target
+		and target.kind == "player"
+		and target.player
+		and target ~= caster
+		and PartyService.AreAllies(player, target.player)
+	then
+		if ResourceService.IsDead(target.player) then
+			return false, "cast.error.invalidTarget"
+		end
+		local distance = EntityService.BodyDistance(target, root.Position)
+		if not Frontline.leaps(leapSpec, true, false, if distance then distance - RANGE_TOLERANCE else math.huge) then
+			return false, "cast.error.range"
+		end
+		leapAlly = true
+	end
+	local offensive = Skills.offensive(skill) and not leapAlly -- S74
 	if offensive and ZoneService.GetPvpZone(player) == "green" then
 		return false, "cast.error.safeZone"
 	end
-	if skill.target == "enemy" then
+	if skill.target == "enemy" and not leapAlly then
 		if not target or target == caster then
 			return false, "cast.error.noTarget"
 		end
@@ -1024,12 +1047,37 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- S79 (resonance): the mana share before this cast pays (also with infinite resources)
 	local _, manaBefore = ResourceService.Get(player)
 	local manaFraction = manaBefore / math.max(1, StatService.GetValue(player, "maxMana"))
+	-- Cleric A (pakiet H, Sacrifice, Logic/Frontline.hpPay): HP the cast took instead of the mana it lacked
+	local paidHp = 0
 	if cost > 0 and resource and not rt.infiniteResources then
 		local ok = if resource == "mana"
 			then ResourceService.SpendMana(player, cost)
 			else ResourceService.SpendEnergy(player, cost)
+		if not ok and resource == "mana" then
+			local hp, mana = ResourceService.Get(player)
+			local price = Frontline.hpPay(
+				cost,
+				mana,
+				hp,
+				StatService.GetValue(player, "maxHp"),
+				SkillService.PassiveHook(player, Frontline.HOOKS.hpCost)
+			)
+			if price then
+				ResourceService.SetHp(player, hp - price)
+				paidHp = price
+				ok = true
+			end
+		end
 		if not ok then
 			return false, `cast.error.resource.{resource}`
+		end
+	end
+	-- the cost back (a refund, a cancelled aim): the HP when the cast paid with HP
+	local function payBack()
+		if paidHp > 0 then
+			ResourceService.Add(player, "hp", paidHp)
+		elseif cost > 0 and resource and not rt.infiniteResources then
+			ResourceService.Add(player, resource, cost)
 		end
 	end
 	-- S80 review: the empowered use this cast reserved (see the snapshot below); `consume` takes the stack off, else
@@ -1047,9 +1095,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	end
 	local function refund()
 		releaseEmpower(false)
-		if cost > 0 and resource and not rt.infiniteResources then
-			ResourceService.Add(player, resource, cost)
-		end
+		payBack()
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
 			local entry = rt.charges[skillId]
@@ -1063,9 +1109,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- S76: a cancelled aim gives the cost and this skill's cooldown back; the GCD stays.
 	local function refundAim()
 		releaseEmpower(false)
-		if cost > 0 and resource and not rt.infiniteResources then
-			ResourceService.Add(player, resource, cost)
-		end
+		payBack()
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
 			local entry = rt.charges[skillId]
@@ -1706,6 +1750,7 @@ function SkillService.Start()
 		Bastion.forget(player) -- Cleric A, Last Ward's cooldown
 		Dice.forget(player) -- Kaplan A I1
 		SpringRoad.forget(player) -- Cleric A F: Dew's window, Twin Springs' fields
+		FrontlineRoad.forget(player) -- Cleric A H: Rhythm's counts
 		task.defer(function()
 			runtimes[player] = nil
 			hookCache[player] = nil

@@ -60,6 +60,7 @@ local DamageText = require(Shared.Logic.DamageText)
 local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local Drawbacks = require(Shared.Logic.Drawbacks)
+local Frontline = require(Shared.Logic.Frontline)
 local EffectStack = require(Shared.Logic.EffectStack)
 local Elements = require(script.Parent.Parent.Skills.Elements)
 local Exp = require(Shared.Logic.Exp)
@@ -1608,6 +1609,30 @@ local function savingBlow(player: Player, selfEntity: any, attacker: Damage.Atta
 	end
 end
 
+-- Cleric A (pakiet H, Poured Light, Logic/Frontline.pouredShares): the damageHealsParty hook's share of a hit heals
+-- the wounded allies within Data/Skills.FRONTLINE.partyRadius of the attacker (never the attacker), split evenly,
+-- through Context.healFrom (heal bonuses, PvP scale, the fight summary).
+local function pouredLight(player: Player, selfEntity: any, dealt: number)
+	local pct = hook(player, Frontline.HOOKS.damageHealsParty)
+	local at = if pct > 0 and selfEntity then EntityService.Position(selfEntity) else nil
+	if not at then
+		return
+	end
+	local allies: { Player }, fractions: { number } = {}, {}
+	for _, ally in Context.alliesInCircle(player, at, SkillData.FRONTLINE.partyRadius) do
+		if ally ~= player then
+			local maxHp = StatService.GetValue(ally, "maxHp")
+			table.insert(allies, ally)
+			table.insert(fractions, if maxHp > 0 then ResourceService.Get(ally) / maxHp else 1)
+		end
+	end
+	for i, amount in Frontline.pouredShares(dealt, pct, fractions) do
+		if amount > 0 then
+			Context.healFrom(player, allies[i], amount)
+		end
+	end
+end
+
 function CombatService.DealDamage(
 	player: Player,
 	targetEntity: any,
@@ -1899,6 +1924,9 @@ function CombatService.DealDamage(
 				{ k = "heal", e = selfEntity.id, s = selfEntity.id, a = math.floor(healed) }
 			)
 		end
+	end
+	if not result.dodged and result.amount > 0 and not pvpImmune then
+		pouredLight(player, selfEntity, result.amount)
 	end
 	if not result.dodged and result.amount > 0 and not (options and options.noProc) then
 		savingBlow(player, selfEntity, attacker, result.amount, targetEntity.kind == "player")

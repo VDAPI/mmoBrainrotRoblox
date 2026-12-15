@@ -26,6 +26,8 @@
 -- in the circle their own heal of the skill on its first wave (ctx.healAmount, ctx.heal).
 -- Kapłan A (pakiet C, Logic/Hammer): circleSelf with the breakpoint's pullReach (Pull) waits Push.DURATION after the
 -- pull before its first wave.
+-- Cleric A (pakiet H, Logic/Frontline): `target` with the breakpoint's allyLeap on an allied player leaps to them and
+-- heals them instead of striking; circleSelf with a breakpoint healZone (Hallowed Ground) leaves a healing field.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -34,6 +36,7 @@ local Chain = require(ReplicatedStorage.Shared.Logic.Chain)
 local Chill = require(ReplicatedStorage.Shared.Logic.Chill)
 local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
+local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Push = require(script.Parent.Parent.Push)
 local Shock = require(ReplicatedStorage.Shared.Logic.Shock)
@@ -159,10 +162,32 @@ local function brandJump(ctx: Ctx, target: any)
 	end
 end
 
+-- Cleric A (H, Leap to the Wounded, Logic/Frontline): a cast SkillService let through on an allied player leaps the
+-- caster before them (Push.leapTo) and heals them allyLeap.pct % of the skill's hit; no damage, no enemy effects.
+local function allyLeap(ctx: Ctx, target: any): boolean
+	local spec = ctx.bp.allyLeap
+	local ally = target.player
+	if not spec or target.kind ~= "player" or not ally or ally == ctx.player or ctx.isEnemy(target) then
+		return false
+	end
+	local at = ctx.services.Entity.Position(target)
+	if not at then
+		return false
+	end
+	local from = ctx.root.Position
+	local landed = Push.leapTo(ctx.player, ctx.root, at)
+	ctx.fx({ v = "allyLeap", t = target.id, p = landed, from = from })
+	ctx.heal(ally, Frontline.leapHeal(ctx.attack(), ctx.value("dmg"), spec.pct))
+	return true
+end
+
 Offense.target = function(ctx)
 	local target = ctx.target
 	if not target then
 		return false, "cast.error.noTarget"
+	end
+	if allyLeap(ctx, target) then
+		return true, nil
 	end
 	local delay = ctx.skill.delay or 0
 	ctx.fx(if delay > 0 then { t = target.id, d = delay } else { t = target.id })
@@ -421,6 +446,12 @@ Offense.circleSelf = function(ctx)
 	local echo = ctx.bp.echo
 	if echo and hasDamage then
 		task.delay(start + (hits - 1) * interval + echo.delay, wave, hits + 1, ctx.value("dmg") * echo.pct / 100, false)
+	end
+	-- Cleric A (H, Hallowed Ground): a breakpoint healZone heals the allies in the circle every second (a skill without
+	-- a heal of its own: % of their max HP, Logic/Frontline.zoneHeal); followZone moves it with the caster
+	local zone = ctx.bp.healZone
+	if zone then
+		ctx.healZone(ctx.root.Position, radius, zone.duration, zone.pct)
 	end
 	-- Self effects (Taunt's armor buff).
 	ctx.applyEffects(ctx.caster, "self")
