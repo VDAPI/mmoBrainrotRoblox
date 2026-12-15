@@ -175,6 +175,9 @@ return {
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
 		["Data/Skills/Build"] = "sklejka",
+		-- drzewka 2.0: the Mage tree A v2 loaded by nothing yet; it moves to BALANCE_MODULES (with a snapshot) when
+		-- Data/Paths/Mage returns it (zespol/drzewka/mag/WDROZENIE.md)
+		["Data/Paths/MageTree"] = "szkic",
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
