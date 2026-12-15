@@ -158,7 +158,7 @@ function UiArtKeys.ids(): Ids
 end
 
 -- Every registry key the game can ask for, by atlas / single kind ("skills", "status", "emblems", "hud", "map",
--- "shop", "portrait", "boss", "dungeon", "painted").
+-- "shop", "portrait", "boss", "dungeon", "painted"; HUD R02: "hudicons", "hudframes", "hudfx", "loading").
 function UiArtKeys.byCategory(): { [string]: { string } }
 	local ids = UiArtKeys.ids()
 	local out: { [string]: { string } } = {
@@ -172,6 +172,10 @@ function UiArtKeys.byCategory(): { [string]: { string } }
 		boss = {},
 		dungeon = {},
 		painted = {},
+		hudicons = {},
+		hudframes = {},
+		hudfx = {},
+		loading = {},
 	}
 	local function add(cat: string, key: string)
 		table.insert(out[cat], key)
@@ -199,7 +203,7 @@ function UiArtKeys.byCategory(): { [string]: { string } }
 		add("emblems", UiArt.title(k))
 	end
 	for _, k in ids.menus do
-		add("hud", UiArt.menu(k))
+		add("hud", `hud/menu_{k}`) -- the silhouette key (UiArt.menu prefers hudicons once uploaded)
 	end
 	for _, k in ids.fixed.hud do
 		add("hud", UiArt.hud(k))
@@ -230,6 +234,18 @@ function UiArtKeys.byCategory(): { [string]: { string } }
 	end
 	for _, k in ids.maps do
 		add("painted", UiArt.map(k))
+	end
+	for _, k in UiArt.HUD.icons do
+		add("hudicons", UiArt.hudIcon(k))
+	end
+	for _, k in UiArt.HUD.frames do
+		add("hudframes", UiArt.hudFrame(k))
+	end
+	for _, k in UiArt.HUD.fx do
+		add("hudfx", UiArt.hudFx(k))
+	end
+	for _, k in UiArt.HUD.loading do
+		add("loading", UiArt.loading(k))
 	end
 	for _, list in out do
 		table.sort(list)
