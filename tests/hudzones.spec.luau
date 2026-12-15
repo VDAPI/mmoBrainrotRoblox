@@ -439,8 +439,9 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		-- the party rows (hud.grupa at ~80%) from eye height on the left edge, the bark under the last
 		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))
 		T.expect(busy.bark).toEqual(rect(22, 516, 402, 592))
-		-- owner 2026-12-07: the default bar of Logic/HudBar (eight views and the "⋯"), clear of the target band
-		T.expect(busy.menuBar).toEqual(rect(1366, 22, 1898, 74))
+		-- owner 2026-12-07: the default bar of Logic/HudBar, clear of the target band; HUD R02 P6: six views and one more
+		-- cell (Hud/MenuBelt draws 6 x 44 + the ☰ and the gear, 395 px, inside it)
+		T.expect(busy.menuBar).toEqual(rect(1486, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
 		T.expect(busy.column).toEqual(rect(1598, 356 + 52 + 52, 1898, 830))
