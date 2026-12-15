@@ -76,6 +76,7 @@ local PartyBonus = require(Shared.Logic.PartyBonus)
 local PartyLoot = require(Shared.Logic.PartyLoot)
 local Paths = require(Shared.Data.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local SkillData = require(Shared.Data.Skills)
@@ -1874,8 +1875,9 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 	if not myRoot or not targetPosition then
 		return
 	end
-	-- No fighting from inside a safe zone, or while stunned / frozen.
-	if ZoneService.GetPvpZone(player) == "green" then
+	-- No fighting from inside a safe zone (start-R02: but one's own raid goblins, server/TutorialRaid), or while stunned
+	-- / frozen.
+	if ZoneService.GetPvpZone(player) == "green" and not TutorialRaid.owns(player, target.monster) then
 		reject(player, state, now, "combat.reject.safeZone")
 		return
 	end

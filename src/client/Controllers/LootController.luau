@@ -16,6 +16,8 @@
 -- grows), then it bursts open (lid wide, glow, the pillar for a Legendary / Mythic) and the reveal of a Legendary /
 -- Mythic shows by itself for 3 s (its card stays in the corner). The prompt says a closed chest goes by mail. P5: a
 -- Mythic has its own sound (ui.loot.mythic) and a gold pillar with a white core and violet sparks, a gold flash; no red.
+-- that card passes over: the reveal has its own "Załóż". start-R02 (wow P4): the first valuable drop's card has its
+-- "Załóż" too and its reveal opens by itself, once per character.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -709,8 +711,10 @@ local function removeBag(id: string)
 end
 
 -- `auto` (audit lochy-R01, owner's answer to UI 10 for a boss chest): the reveal opens by itself for
--- CHEST_REVEAL_SECONDS; the card stays in the corner to open it again.
-local function openReveal(item: ItemInstance, titleKey: string?, auto: boolean?)
+-- CHEST_REVEAL_SECONDS; the card stays in the corner to open it again. `first` (start-R02, audit "pierwsza godzina"
+-- wow P4, owner 2026-12-15): the first valuable drop's card carries "Załóż" right away and its reveal opens by itself
+-- (once per character, the drop itself is once: an exception to UI 10).
+local function openReveal(item: ItemInstance, titleKey: string?, auto: boolean?, first: boolean?)
 	local function equip()
 		for key, owned in State.Get({ "character", "inventory" }) or {} do
 			if owned.uid == item.uid then
@@ -739,9 +743,12 @@ local function openReveal(item: ItemInstance, titleKey: string?, auto: boolean?)
 		details = function()
 			details(nil)
 		end,
+		action = if first then { text = Text.now("better.equip"), run = equip } else nil,
 	})
 	if auto then
 		details(CHEST_REVEAL_SECONDS)
+	elseif first then
+		details(nil)
 	end
 end
 
@@ -782,7 +789,7 @@ local function onPicked(items: { ItemInstance })
 	if reveal then
 		openReveal(reveal, nil, fromChest)
 	elseif firstPick then
-		openReveal(firstPick, "reveal.titleFirst")
+		openReveal(firstPick, "reveal.titleFirst", false, true)
 	end
 	-- then the listeners (the better-item card) with the item the card names, which they pass over
 	for _, fn in pickedListeners do
@@ -813,6 +820,19 @@ end
 -- Seams 2026-11-11: `fn(items, carded)` runs for every pickup after this controller has shown its toasts and its card;
 -- `carded` is the item the legendary or first-drop card names (nil without one). Listen here, not to LootPicked: two
 -- handlers of one remote run in no set order, and the better-item card has to know which item the card names.
+-- start-R02 (audit P3): the bag of the first valuable drop now on the ground (the tutorial's "loot" step points the
+-- golden guide at it), nil when there is none.
+function LootController.FirstBag(): Model?
+	for _, view in bags do
+		for _, item in view.items do
+			if firstUids[item.uid] then
+				return view.model
+			end
+		end
+	end
+	return nil
+end
+
 function LootController.OnPicked(fn: (items: { ItemInstance }, carded: ItemInstance?) -> ())
 	table.insert(pickedListeners, fn)
 end

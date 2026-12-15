@@ -11,8 +11,12 @@
 -- LoginRewardService), on that character even after a switch during the mail; the check runs on every level up and on
 -- entering the world.
 -- Characters made before S155 have reward = true.
--- The potion step: a new character stands in the city at full HP, and an ordinary potion is drunk at full anyway
--- (PotionService, owner 2026-11-10).
+-- start-R02 (audit "pierwsza godzina", owner 2026-12-15): the goblin raid on the market (Data/Tutorial.RAID): while the
+-- arrival quest wants its kills (Logic/TutorialRaid.wanted) a character in the city gets its own goblin thieves, which
+-- only it may fight there (server/TutorialRaid); they go when it leaves the city, finishes or leaves the game. The
+-- first kill drops the first valuable drop; picking it up is the "loot" step (LootService.FirstPicked), putting a
+-- weapon on after it the "equip" step (EquipmentService.Changed). The potion is no step any more: the first drink only
+-- ends the potion hint (Tutorial.drank; the client shows it under Data/Tutorial.POTION_HP).
 -- S155b: the first valuable drop (Data/Tutorial.FIRST_DROP, Tutorial.firstDrop): the first monster a new character
 -- gets loot credit for drops, in its own bag next to the usual one, a Heroic bound copy of the wielded weapon; the
 -- client shows the bag with a pillar and opens the reveal on pickup (LootService.SpawnBag `first`). Audit 2026-10-21:
@@ -34,6 +38,8 @@ local Net = require(Shared.Net)
 local Rng = require(Shared.Logic.Rng)
 local Tutorial = require(Shared.Logic.Tutorial)
 local TutorialData = require(Shared.Data.Tutorial)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
+local TutorialRaidLogic = require(Shared.Logic.TutorialRaid)
 local Types = require(Shared.Types)
 
 type ItemInstance = Types.ItemInstance
@@ -56,6 +62,10 @@ local TutorialService = {
 		"CosmeticService",
 		"MailService",
 		"LootService",
+		"MonsterService",
+		"ZoneService",
+		"WorldService",
+		"EquipmentService",
 	},
 }
 
@@ -71,10 +81,15 @@ local InventoryService: any
 local CosmeticService: any
 local MailService: any
 local LootService: any
+local MonsterService: any
+local ZoneService: any
+local WorldService: any
+local EquipmentService: any
 
 local busy: { [Player]: boolean } = {} -- a reward being mailed
 local rng = Rng.new()
 local FIRST_DROP_OFFSET = Vector3.new(3, 0, 0) -- studs between the first-drop bag and the monster's own bag
+local RAID_TICK = 1.5 -- seconds between two checks of the goblin raids (start-R02)
 
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
@@ -155,6 +170,80 @@ local function firstPicked(player: Player)
 	end
 	write(player, Tutorial.withDrop(state))
 	Analytics.custom(player, "FirstDrop", char.level)
+	TutorialService.Event(player, "loot") -- start-R02 (P3)
+end
+
+-- start-R02 (P2): the first drink ends the potion hint for good.
+local function drank(player: Player)
+	local before = stateOf(player)
+	if not before then
+		return
+	end
+	local after = Tutorial.drank(before)
+	if after ~= before then
+		write(player, after)
+	end
+end
+
+-- The goblin raid (start-R02) -----------------------------------------------------------------------------------------
+
+local raidBorn: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any -- raid goblin -> os.clock() of its spawn
+
+local function despawnRaid(player: Player)
+	for _, monster in TutorialRaid.of(player) do
+		TutorialRaid.remove(monster)
+		raidBorn[monster] = nil
+		MonsterService.Despawn(monster)
+	end
+end
+
+-- Brings the player's raid to what Logic/TutorialRaid.wanted says: missing goblins spawn on the free spots round the
+-- market, surplus ones (the quest done, the city left) go, and an untouched raid older than RAID.despawn starts over.
+local function updateRaid(player: Player)
+	local char = character(player)
+	local zone = ZoneService.GetZone(player)
+	local playing = PlayerStateService.GetPhase(player) == "playing"
+	local want = if char
+			and zone
+			and playing
+		then TutorialRaidLogic.wanted(zone.map, char.quests, Tutorial.sanitize(char.tutorial))
+		else 0
+	local alive = TutorialRaid.of(player)
+	local now = os.clock()
+	local raid = TutorialData.RAID
+	for _, monster in alive do
+		local born = raidBorn[monster] or now
+		local untouched = monster.hp >= monster.stats.maxHp and next(monster.threat) == nil
+		if #alive > want or (untouched and now - born > raid.despawn) then
+			TutorialRaid.remove(monster)
+			raidBorn[monster] = nil
+			MonsterService.Despawn(monster)
+		end
+	end
+	alive = TutorialRaid.of(player)
+	if #alive >= want or not zone then
+		return
+	end
+	local spots = TutorialRaidLogic.spots()
+	for i = #alive + 1, math.min(want, #spots) do
+		local spot = spots[i]
+		local at = WorldService.GroundCFrame(TutorialRaidLogic.MAP, spot[1], spot[2])
+		local monster = MonsterService.SpawnAt(
+			raid.monster,
+			"normal",
+			raid.level,
+			at,
+			nil,
+			{ AreaId = raid.area, [TutorialRaid.ATTRIBUTE] = player.UserId },
+			{ hpMul = raid.hpMul, atkMul = raid.atkMul },
+			{ noKit = true }
+		)
+		if monster then
+			monster.model:SetAttribute("NameKey", raid.nameKey)
+			TutorialRaid.add(monster, player)
+			raidBorn[monster] = now
+		end
+	end
 end
 
 -- The reward stacks (Data/Tutorial.REWARD.items); owner 2026-10-31: potions and stones are free (Data/Binding).
@@ -333,6 +422,7 @@ function TutorialService.SetStep(player: Player, id: string): boolean
 		reward = before.reward,
 		drop = before.drop,
 		gifts = before.gifts,
+		potion = before.potion,
 	}
 	write(player, after)
 	return true
@@ -356,6 +446,10 @@ function TutorialService.Init(registry)
 	CosmeticService = registry.Get("CosmeticService")
 	MailService = registry.Get("MailService")
 	LootService = registry.Get("LootService")
+	MonsterService = registry.Get("MonsterService")
+	ZoneService = registry.Get("ZoneService")
+	WorldService = registry.Get("WorldService")
+	EquipmentService = registry.Get("EquipmentService")
 end
 
 function TutorialService.Start()
@@ -371,9 +465,7 @@ function TutorialService.Start()
 	QuestService.MainAccepted:Connect(function(player: Player)
 		TutorialService.Event(player, "quest")
 	end)
-	PotionService.Drank:Connect(function(player: Player)
-		TutorialService.Event(player, "potion")
-	end)
+	PotionService.Drank:Connect(drank)
 	CombatService.BasicHit:Connect(function(player: Player)
 		TutorialService.Event(player, "attack")
 	end)
@@ -390,6 +482,26 @@ function TutorialService.Start()
 	end)
 
 	LootService.FirstPicked:Connect(firstPicked)
+	-- start-R02 (P3): a weapon put on once the first valuable drop is in the backpack
+	EquipmentService.Changed:Connect(function(player: Player, slot: string)
+		local state = stateOf(player)
+		if slot == "weapon" and state and state.drop then
+			TutorialService.Event(player, "equip")
+		end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(RAID_TICK)
+			for _, player in Players:GetPlayers() do
+				local ok, err = pcall(function()
+					updateRaid(player)
+				end)
+				if not ok then
+					log:warn("raid of %s: %s", player.Name, tostring(err))
+				end
+			end
+		end
+	end)
 
 	-- the level reward first, then the gifts (one after the other: both write character.tutorial)
 	local function rewards(player: Player)
@@ -405,10 +517,15 @@ function TutorialService.Start()
 		if char and (char.quests.main ~= nil or (tonumber(char.quests.mainDone) or 0) > 0) then
 			TutorialService.Event(player, "quest")
 		end
+		-- start-R02: the first valuable drop picked up before (a crash) still counts
+		if char and Tutorial.sanitize(char.tutorial).drop then
+			TutorialService.Event(player, "loot")
+		end
 		task.spawn(rewards, player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		busy[player] = nil
+		despawnRaid(player)
 	end)
 end
 

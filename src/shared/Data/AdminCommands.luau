@@ -197,7 +197,7 @@ cmd("character", "returning", {
 -- step, finish it
 cmd("character", "tutorial", {
 	enum("action", { "info", "reset", "step", "done" }),
-	enum("step", { "move", "quest", "backpack", "potion", "attack", "skill", "done" }, true),
+	enum("step", { "move", "quest", "attack", "skill", "loot", "equip", "done" }, true),
 })
 cmd("combat", "skillpreview", { str("id") })
 cmd("combat", "dummy", { int("level", 1, MAX_LEVEL, true) })
