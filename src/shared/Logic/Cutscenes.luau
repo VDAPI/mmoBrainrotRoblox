@@ -115,9 +115,173 @@ function Cutscenes.frame(shot: Shot, focus: Vec, facing: number?, t: number): (V
 	return eye, { x = focus.x, y = focus.y, z = focus.z }
 end
 
+-- start-R02: the intro moments (Data/Cutscenes.INTRO; IntroService, IntroController) ---------------------------------
+
+Cutscenes.FLIGHT_EVENTS = table.freeze({ title = true, gust = true, dragon = true, bell = true, snow = true })
+
+-- Whether a character has not played yet (IntroService on entry: such a character owes the arrival and the first
+-- moments; any other one has them marked as seen): level 1, no experience, no story quest handed in.
+function Cutscenes.isFresh(character: any): boolean
+	if type(character) ~= "table" then
+		return false
+	end
+	local quests = character.quests
+	if type(quests) ~= "table" then
+		return false
+	end
+	return character.level == 1 and character.exp == 0 and (quests.mainDone or 0) == 0 and quests.mainLast == nil
+end
+
+-- Seconds of a whole flight.
+function Cutscenes.flightSeconds(flight: Data.Flight): number
+	local total = 0
+	for _, leg in flight.legs do
+		total += leg.seconds
+	end
+	return total
+end
+
+-- Soft start and stop of a leg (smoothstep).
+function Cutscenes.ease(u: number): number
+	local k = math.clamp(u, 0, 1)
+	return k * k * (3 - 2 * k)
+end
+
+local function lerp(a: Vec, b: Vec, k: number): Vec
+	return { x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, z = a.z + (b.z - a.z) * k }
+end
+
+-- A point of the Catmull-Rom path through `points` at their moments `times` (ascending, 0..1) at moment `u`: the ends
+-- hold, a segment's outer neighbours are mirrored at the path's ends (no overshoot past the first or last key).
+function Cutscenes.path(points: { Vec }, times: { number }, u: number): Vec
+	local n = #points
+	assert(n > 0 and #times == n, "Cutscenes.path: points and times")
+	if n == 1 or u <= times[1] then
+		return points[1]
+	end
+	if u >= times[n] then
+		return points[n]
+	end
+	local i = 1
+	while i < n - 1 and u > times[i + 1] do
+		i += 1
+	end
+	local p1, p2 = points[i], points[i + 1]
+	local span = math.max(times[i + 1] - times[i], 1e-6)
+	local s = (u - times[i]) / span
+	local p0 = points[i - 1] or lerp(p2, p1, 2) -- p1 + (p1 - p2)
+	local p3 = points[i + 2] or lerp(p1, p2, 2) -- p2 + (p2 - p1)
+	local s2, s3 = s * s, s * s * s
+	local function axis(a: number, b: number, c: number, d: number): number
+		return 0.5 * ((2 * b) + (-a + c) * s + (2 * a - 5 * b + 4 * c - d) * s2 + (-a + 3 * b - 3 * c + d) * s3)
+	end
+	return {
+		x = axis(p0.x, p1.x, p2.x, p3.x),
+		y = axis(p0.y, p1.y, p2.y, p3.y),
+		z = axis(p0.z, p1.z, p2.z, p3.z),
+	}
+end
+
+-- The leg playing `seconds` into a flight and the seconds into that leg (the last leg holds its end).
+function Cutscenes.legAt(flight: Data.Flight, seconds: number): (number, number)
+	local start = 0
+	for i, leg in flight.legs do
+		if seconds < start + leg.seconds or i == #flight.legs then
+			return i, math.clamp(seconds - start, 0, leg.seconds)
+		end
+		start += leg.seconds
+	end
+	return 1, 0
+end
+
+export type OmenSpot = { height: number, distance: number, angle: number, visible: boolean }
+
+-- The omen's figure stands on the highest visible spot ahead (a hill); ties go to the one nearest straight ahead.
+-- nil: no visible spot (the omen waits for a better place).
+function Cutscenes.omenPick(spots: { OmenSpot }): number?
+	local best: number? = nil
+	local bestScore = -math.huge
+	for i, spot in spots do
+		if spot.visible then
+			local score = spot.height - math.abs(spot.angle) * 0.02
+			if score > bestScore then
+				best, bestScore = i, score
+			end
+		end
+	end
+	return best
+end
+
+-- Problems of the intro data (part of Cutscenes.validate).
+local function validateIntro(problems: { string })
+	local intro = Data.INTRO
+	local function bad(text: string)
+		table.insert(problems, `intro: {text}`)
+	end
+	local function needText(key: string)
+		if not (Locale.has(key, "pl") and Locale.has(key, "en")) then
+			bad(`no text {key}`)
+		end
+	end
+	local flight = intro.arrival
+	needText(flight.title)
+	needText(flight.epithet)
+	if Data.get(flight.music) == nil then
+		bad(`music scene {flight.music} unknown`)
+	end
+	if #flight.legs == 0 then
+		bad("a flight without legs")
+	end
+	for i, leg in flight.legs do
+		if not Maps.get(leg.map) then
+			bad(`leg {i}: unknown map {leg.map}`)
+		end
+		if leg.seconds <= intro.cut * 2 then
+			bad(`leg {i}: shorter than its cuts`)
+		end
+		if #leg.keys == 0 then
+			bad(`leg {i}: no keys`)
+		end
+		local last = -1
+		for _, k in leg.keys do
+			if k.t < 0 or k.t > 1 or k.t <= last then
+				bad(`leg {i}: key times must rise within 0..1`)
+			end
+			last = k.t
+		end
+		if leg.toPlayer and i ~= #flight.legs then
+			bad(`leg {i}: only the last leg may end at the player`)
+		end
+		for _, event in (leg.events or {}) :: { Data.FlightEvent } do
+			if not Cutscenes.FLIGHT_EVENTS[event.kind] then
+				bad(`leg {i}: unknown event {tostring(event.kind)}`)
+			end
+			if event.at < 0 or event.at > leg.seconds then
+				bad(`leg {i}: event {event.kind} outside the leg`)
+			end
+		end
+	end
+	local omen = intro.omen
+	if not Maps.get(omen.map) then
+		bad(`omen: unknown map {omen.map}`)
+	end
+	if not Data.FIGURES[omen.look] then
+		bad(`omen: unknown look {omen.look}`)
+	end
+	if not Npcs.get(omen.speaker) then
+		bad(`omen: unknown speaker {omen.speaker}`)
+	end
+	if Data.get(omen.music) == nil then
+		bad(`omen: music scene {omen.music} unknown`)
+	end
+	needText(omen.line)
+	needText(intro.firstSkill.epithet)
+end
+
 -- Problems of the cutscene data (for the test); empty = fine.
 function Cutscenes.validate(): { string }
 	local problems: { string } = {}
+	validateIntro(problems)
 	local seen: { [string]: boolean } = {}
 	for _, scene in Data.list do
 		local function bad(text: string)

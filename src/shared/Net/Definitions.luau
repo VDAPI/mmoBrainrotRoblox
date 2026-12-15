@@ -267,6 +267,10 @@ local Definitions: { [string]: Definition } = {
 	QuestSay = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
 	-- S102: (sceneId) the client finished or skipped a queued story cutscene
 	CutsceneDone = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
+	-- start-R02: ("arrival" | "frostOmen") the client played or skipped an intro moment (IntroService); (kind, arg?) the
+	-- server's first kill ("firstKill", position), first skill ("firstSkill", skillId) and the omen's turn ("frostOmen")
+	IntroSeen = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	IntroMoment = { kind = "event", dir = "s2c" },
 	-- Hunting contracts (S99): (npcId) the contract board or the scout of the contract's region. S134k: also the
 	-- Huntmaster; ContractAccept takes every contract that NPC gives (-> ok, err, count), ContractTurnIn hands in every
 	-- finished one it takes (-> ok, err, sums); (npcId, level) one contract; (level) drops an active one
