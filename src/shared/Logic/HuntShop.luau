@@ -1,7 +1,9 @@
 --!strict
 -- The Huntmaster's shop rules (S134k, Data/HuntShop): whether a character may buy an entry (marks, level, the weekly
 -- limit), what an entry gives at a level (potions of the level's quality) and the weekly counter. Pure (Lune): the
--- server (ContractService), the window and tests/huntshop.spec use the same functions.
+-- server (ContractService), the window and tests/huntshop.spec use the same functions. Shop audit 2026-12-15 (P5): the
+-- players see the marks as "Trofea Łowieckie" / "Hunting Trophies" (`currency.huntmarks.name`); the ids stay "marks".
+-- Essence: a weekly limit only where it is a reward (here, the arena, the caravan); gold shops sell it without one.
 
 local Classes = require("../Data/Classes")
 local Data = require("../Data/HuntShop")

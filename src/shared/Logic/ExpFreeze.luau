@@ -35,6 +35,16 @@ function ExpFreeze.freezeCost(level: number, optionId: string): number
 	return if option then priced(option, level) else 0
 end
 
+-- Shop audit 2026-12-15 (P3): the option's gold for one hour of freeze at this level, rounded (the window's comparison
+-- line; 0 for an unknown option).
+function ExpFreeze.perHour(level: number, optionId: string): number
+	local option = ExpFreeze.option(optionId)
+	if not option or option.seconds <= 0 then
+		return 0
+	end
+	return math.floor(priced(option, level) * 3600 / option.seconds + 0.5)
+end
+
 -- Seconds of freeze left: math.huge for the old switch (expFrozen = true), 0 when not frozen.
 function ExpFreeze.left(frozen: boolean?, frozenUntil: number?, now: number): number
 	if frozen == true then

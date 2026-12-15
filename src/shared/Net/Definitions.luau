@@ -259,8 +259,8 @@ local Definitions: { [string]: Definition } = {
 	ContractTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ContractAcceptOne = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } },
 	ContractAbandon = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
-	-- S160k: (stone item id of Data/PortalShop, "gold" | "piece" | "perm", amount of a purchase by the piece) at the
-	-- Portal Master for gold or Dragon Shards (Logic/PortalShop; owner 2026-12-08: no free copies)
+	-- S160k: (stone item id of Data/PortalShop, "gold" | "perm", amount of a purchase by the piece) at the Portal
+	-- Master: by the piece for gold, everlasting for Dragon Shards (Logic/PortalShop; shop audit 2026-12-15 P4)
 	PortalShopBuy = {
 		kind = "function",
 		dir = "c2s",
