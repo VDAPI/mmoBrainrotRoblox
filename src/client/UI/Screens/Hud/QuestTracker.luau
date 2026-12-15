@@ -815,10 +815,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				})
 			end
 		end
-		local contractOnTop = focus ~= nil and focus.kind == "contract"
-		if contractOnTop then
-			contractBlock()
-		end
+		-- HUD R02 (audit P5): the quests always come first, right under the header (they have no caption of their own,
+		-- so a contract caption over them would claim them); a tracked contract glows amber in its group instead of
+		-- moving on top
 
 		-- the story and the side quests: one entry each. Owner 2026-12-08 (POPRAWKI1 #8): every active side quest is here
 		-- (the tracked one first and unfolded, the others folded, at most SIDE_SHOWN, then "+N in Quests"), each with its
@@ -953,9 +952,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			end
 		end
 
-		if not contractOnTop then
-			contractBlock()
-		end
+		contractBlock()
 
 		-- owner 2026-12-10: the daily and weekly sets moved to the timers panel (Hud/TimerPanel)
 		return list
