@@ -170,7 +170,7 @@ losowymi stworami. Potwory z Tripo na Łąkach zostają (na razie). Każde expow
 |---|---|---|
 | Kupiecki Trakt / Obóz Bandytów | trakt z przewróconym, obrabowanym wozem kupca, rozsypane skrzynie i beczki, zasieki z kłód na drodze, obóz w lesie z namiotami i stosem łupów, klatka z jeńcem (kupiec, do uwolnienia w zadaniu), czatownia na drzewie | bandyci czatują przy wozie i wybiegają z zasadzki z obu stron drogi; herszt siedzi w obozie przy łupach |
 | Wilcze Wzgórza | legowisko w skałach, ogryzione kości zwierzyny, wydeptane ścieżki w trawie, samotne drzewo do wycia | wilki chodzą **watahą** (przewodnik + 3–5), krążą po stałej trasie po wzgórzach; zaatakujesz jednego, rusza cała wataha; wieczorem wycie |
-| Gobliński Obóz / Gobliński Kopiec | krzywe szałasy z łat i desek, palisada z zaostrzonych pali, totem z czaszkami zwierząt, kocioł nad ogniem, stos zrabowanych gratów, pułapki | gobliny kręcą się przy ogniskach i warsztatach; zwiadowca na palisadzie podnosi alarm i ściąga resztę |
+| Gobliński Obóz / Gobliński Kopiec | styl **chciwych złodziei złota**: krzywe szałasy z łat i desek, palisada z pali, sterty kradzionych błyskotek (kielichy, świeczniki, korony z blachy), worki i rozsypane monety, skrzynie z wyłamanymi zamkami, wóz z kradzionym towarem, kocioł nad ogniem, pułapki | gobliny kręcą się przy łupach i ogniskach, zwiadowca na palisadzie podnosi alarm; goblin z workiem złota ucieka, gdy oberwie |
 | Polana Królików | nory w pagórkach, koniczyna, płotek pola marchewek | króliki uciekają, wyskakują z nor |
 | Żabie Oczko | staw z sitowiem, kładka, liście grzybieni | ropuchy siedzą na liściach i wskakują do wody |
 | Dębowy Las | stare dęby, dziki ryj w ziemi, żołędzie, powalony pień | dziki ryją i szarżują, gdy podejdziesz za blisko |
@@ -184,7 +184,8 @@ Nawiedzone Ruiny = mgła i widma krążące po ruinach; Obóz Popielnych Orków 
 Turnie Wywern = gniazda na szczytach skał, wywerny krążą i nurkują; Pola Golemów = rozbite golemy, które wstają;
 Zbocza Yeti = jaskinie śnieżne, yeti rzuca śnieżkami/głazami; Skały Harpii = gniazda, harpie nurkują stadem.
 
-Zasada stała: nic z krwią ani ranami (padlina = kości i pióra), sceny ze zrabowanymi towarami opowiadają historię
+Zasada stała: każda frakcja ma własny, od razu rozpoznawalny styl (bandyci = zasadzka na trakcie i łupy z wozów,
+gobliny = chciwi złodzieje złota i błyskotek, kultyści = rytuał, orkowie = wojenny obóz). Nic z krwią ani ranami (padlina = kości i pióra), sceny ze zrabowanymi towarami opowiadają historię
 bez słów i mogą prowadzić do zadań (jeniec bandytów, zaginiony kupiec).
 
 **Później (nie teraz):** potwory na nowo w Blenderze, jeden subagent na potwora, każdy z kompletem animacji (chód,
