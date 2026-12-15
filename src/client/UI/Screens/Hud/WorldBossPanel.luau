@@ -18,6 +18,10 @@
 -- Owner 2026-11-10 ("too much text"; UI plan package A): the reward's reason is a short line ("Reward from level 30");
 -- the whole "{boss} in 7:42 · {place}" sentence is the header's "i" (written in the header's props, so the text scan
 -- holds it to the "i" and not to a HUD line).
+-- Audit lochy R01 (owner 2026-12-15): P2 "In the circle: 8 / ~10" under the state from the warning to the end of the
+-- fight (orange up to 7, yellow 8-9, green from 10, Logic/WorldBoss.crowdLevel), the same count in the other maps'
+-- line behind its "i"; P1 "Join the fight" over "Guide" while another server gathers more players (`gather`,
+-- WorldBossJoin; the server answers "stay" when this one holds the most, then the panel guides to the barrow).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +36,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local Net = require(ReplicatedStorage.Shared.Net)
 local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -39,6 +44,7 @@ local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
@@ -144,6 +150,20 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		local p = use(phase)
 		return use(full) and (p == "warn" or p == "active") and not use(inside)
 	end)
+	-- audit R01 P1: another server gathers more players (the server sends `gather` to characters of the reward's level)
+	local joinShown = scope:Computed(function(use): boolean
+		local b = use(current)
+		return use(guideShown) and b ~= nil and tonumber(b.gather) ~= nil
+	end)
+	-- audit R01 P2: the living players in the circle, from the warning to the end of the fight
+	local crowdShown = scope:Computed(function(use): boolean
+		local p = use(phase)
+		return use(full) and (p == "warn" or p == "active")
+	end)
+	local crowdN = scope:Computed(function(use): number
+		local b = use(current)
+		return if b then math.max(0, math.floor(tonumber(b.crowd) or 0)) else 0
+	end)
 	local button = scope:Computed(function(use): number
 		return if use(touch) then BUTTON_TOUCH else BUTTON_PC
 	end)
@@ -188,13 +208,21 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 					table.insert(rows, CHANNEL)
 				end
 			end
+			-- audit R01 P2: the crowd
+			if p == "warn" or p == "active" then
+				table.insert(rows, LINE)
+			end
 			if p == "active" or p == "slain" then
 				table.insert(rows, LINE)
 				table.insert(rows, REWARD)
 			end
-			-- "Guide" while outside the fighters' circle
+			-- "Guide" while outside the fighters' circle (audit R01 P1: "Join the fight" over it while it leads anywhere)
 			if (p == "warn" or p == "active") and not use(inside) then
 				table.insert(rows, use(button))
+				local b = use(current)
+				if b and tonumber(b.gather) ~= nil then
+					table.insert(rows, use(button))
+				end
 			end
 		end
 		-- folded: the header line alone; open: the rows under it and PAD at the bottom
@@ -316,6 +344,42 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		return Text.get(use, "hud.event.mineNo")
 	end)
 	local stroke = Theme.tint(UiPalette.map.worldBoss)
+	-- audit R01 P2: orange / yellow / green text on iron (the plate's boss orange, the zone texts)
+	local CROWD: { [string]: Color3 } = {
+		low = Color3.fromHex(UiPalette.plate.boss),
+		near = Color3.fromHex(UiPalette.zoneText.yellow),
+		ok = Color3.fromHex(UiPalette.zoneText.green),
+	}
+	local crowdText = scope:Computed(function(use): string
+		return Text.get(use, "hud.worldboss.crowd", { n = use(crowdN), need = WorldBoss.Data.players[1] })
+	end)
+	local crowdColor = scope:Computed(function(use): Color3
+		return CROWD[WorldBoss.crowdLevel(use(crowdN))]
+	end)
+	local function guideToBarrow()
+		local spot = WorldBoss.spot()
+		props.Guide({ map = WorldBoss.Data.map, x = spot.x, z = spot.z, labelKey = spot.nameKey })
+	end
+	local joining = false
+	local function joinFight()
+		if joining then
+			return
+		end
+		joining = true
+		task.spawn(function()
+			local ok, key = Net.Invoke("WorldBossJoin")
+			joining = false
+			if ok and key then
+				-- this server gathers the most: to the barrow
+				Toast.push(Text.now(key), "info", 3)
+				guideToBarrow()
+			elseif ok then
+				Toast.push(Text.now("worldboss.join.going"), "info", 3)
+			else
+				Toast.push(Text.now(key or "error.internal"), "error")
+			end
+		end)
+	end
 
 	local function line(
 		order: number,
@@ -371,12 +435,13 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 					end
 					local map = Maps.get(b.map)
 					local key, seconds = WorldBoss.lineOf(b, use(now))
-					return Text.get(use, key or "hud.worldboss.line", {
+					-- audit R01 P2: with the same count as on the boss's map
+					return `{Text.get(use, key or "hud.worldboss.line", {
 						boss = use(bossName),
 						time = Time.format(seconds or 0),
 						place = Text.get(use, WorldBoss.spot().nameKey),
 						map = if map then Text.get(use, map.nameKey) else b.map,
-					})
+					})} · {use(crowdText)}`
 				end),
 				OnClick = function()
 					if Fusion.peek(mode) == "line" then
@@ -399,9 +464,10 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 				end,
 			}),
 			line(2, LINE, stateText, Theme.Iron.Text, Theme.Fonts.BodyMedium, full),
+			line(3, LINE, crowdText, crowdColor, Theme.Fonts.BodyBold, crowdShown),
 			scope:New("Frame")({
 				Name = "HpRow",
-				LayoutOrder = 3,
+				LayoutOrder = 4,
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 0, BAR),
 				Visible = active,
@@ -420,14 +486,14 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 			}),
 			ChannelBar(scope, {
 				Name = "Channel",
-				LayoutOrder = 4,
+				LayoutOrder = 5,
 				Channel = channel,
 				Now = now,
 				Size = UDim2.new(1, 0, 0, CHANNEL),
 			}),
-			line(5, LINE, shareText, Theme.Iron.Text, Theme.Fonts.BodyBold, standing),
+			line(6, LINE, shareText, Theme.Iron.Text, Theme.Fonts.BodyBold, standing),
 			line(
-				6,
+				7,
 				REWARD,
 				rewardText,
 				scope:Computed(function(use): Color3
@@ -438,8 +504,21 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 			),
 			Button(scope, {
 				Surface = "iron",
+				Name = "Join",
+				LayoutOrder = 8,
+				Text = Text.T(scope, "worldboss.join.button"),
+				Variant = "primary",
+				TextSize = Theme.TextSize.Small,
+				Visible = joinShown,
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, use(button))
+				end),
+				OnClick = joinFight,
+			}),
+			Button(scope, {
+				Surface = "iron",
 				Name = "Guide",
-				LayoutOrder = 7,
+				LayoutOrder = 9,
 				Text = Text.T(scope, "hud.event.guide"),
 				Variant = "secondary",
 				TextSize = Theme.TextSize.Small,
@@ -447,10 +526,7 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.new(1, 0, 0, use(button))
 				end),
-				OnClick = function()
-					local spot = WorldBoss.spot()
-					props.Guide({ map = WorldBoss.Data.map, x = spot.x, z = spot.z, labelKey = spot.nameKey })
-				end,
+				OnClick = guideToBarrow,
 			}),
 		},
 	})

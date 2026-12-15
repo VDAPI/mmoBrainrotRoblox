@@ -7,11 +7,15 @@
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
 -- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2", "feast").
 -- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
+-- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
+-- ("worldboss", no rows): "👑 Hrimvald" with the next start ("18:00", "now" during the fight) and the luck ("Luck 12/30",
+-- rewarded fights without one of his items, Data/WorldBoss.reward.named.pityAt).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Elite2Timer = require(script.Parent.Elite2Timer)
@@ -33,6 +37,7 @@ local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
+local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
 local Children = Fusion.Children
 
@@ -61,6 +66,9 @@ local function TimerPanel(scope: Scope): Instance
 	local quests = State.Value({ "character", "quests" })
 	local tutorial = State.Value({ "character", "tutorial" })
 	local guild = State.Value({ "guild" })
+	local worldBoss = State.Value({ "worldBoss" })
+	local level = State.Value({ "character", "level" })
+	local pity = State.Value({ "character", "worldBossPity" })
 	local touch = Device.Touch
 	local e2 = Elite2Timer.state(scope)
 
@@ -232,6 +240,26 @@ local function TimerPanel(scope: Scope): Instance
 				title = Text.get(use, "tracker.group.feast"),
 				value = countdown(GuildBonus.soonest(use(guild), t)),
 				rows = rows,
+			})
+		end
+		-- audit lochy R01 P3: the world boss's line for a character of his reward level
+		local lv = use(level)
+		if type(lv) == "number" and lv >= WorldBoss.minLevel() then
+			local marker = WorldBoss.markerOf(use(worldBoss), t)
+			local when = if marker.state == "active"
+				then Text.get(use, "worldboss.timer.now")
+				elseif marker.state == "idle" or marker.state == "warn" then ClockText.hhmm(marker.at or t)
+				else ClockText.hhmm(WorldBoss.next(t).startsAt)
+			local p = use(pity)
+			local luck = Text.get(use, "worldboss.timer.luck", {
+				n = math.clamp(if type(p) == "number" then math.floor(p) else 0, 0, WorldBoss.Data.reward.named.pityAt),
+				max = WorldBoss.Data.reward.named.pityAt,
+			})
+			table.insert(out, {
+				id = "worldboss",
+				title = `👑 {Text.get(use, WorldBoss.def().nameKey)}`,
+				value = `{when} · {luck}`,
+				rows = {},
 			})
 		end
 		local timers = use(e2.list)

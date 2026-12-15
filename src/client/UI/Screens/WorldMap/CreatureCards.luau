@@ -36,11 +36,13 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local MonsterStats = require(ReplicatedStorage.Shared.Logic.MonsterStats)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local State = require(script.Parent.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
+local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local CardKit = require(script.Parent.CardKit)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
@@ -495,9 +497,15 @@ end
 -- for (10-20 players, the reward level in red when the player is below it), the blows to know (dodges and the shared,
 -- brand and channel mechanics) and the loot without percentages (the rarities of the one item, the materials, once per
 -- occurrence per account; "already claimed" for this occurrence). Guide leads to the barrow from any map.
+-- Audit lochy R01: P4 his own items for the viewer's class with the luck ("Luck 12/30") under the state, the blows
+-- folded under their title; P1 "Join the fight" while another server gathers more players (WorldBossJoin).
 function CreatureCards.worldBoss(ctx: Context): Spec?
 	local now = Clock.now()
-	local card = WorldBoss.cardOf(State.Get({ "worldBoss" }), { level = ctx.level, now = now })
+	local pity = State.Get({ "character", "worldBossPity" })
+	local card = WorldBoss.cardOf(
+		State.Get({ "worldBoss" }),
+		{ level = ctx.level, now = now, class = ctx.class, pity = if type(pity) == "number" then pity else 0 }
+	)
 	local stateLine: DetailCard.Line
 	if card.state == "sleeps" then
 		stateLine = ln(T("worldboss.card.sleeps", { time = ClockText.hhmm(card.at or now) }), Theme.Paper.Text, true)
@@ -542,6 +550,23 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		local item = Items.get(id)
 		table.insert(materialNames, if item and item.nameKey then T(item.nameKey) else id)
 	end
+	-- P4: his items for this class, the luck and (two of them) the no-duplicate rule
+	local named: { DetailCard.ItemRow } = {}
+	for i, id in card.named do
+		if Items.get(id) then
+			local item = ItemRoll.makeStack(id, 1, `mapcard:hrimvald:{i}`)
+			table.insert(
+				named,
+				{ item = item, text = ItemText.name(id), color = ItemText.rarityName(item.rarity, "paper") }
+			)
+		end
+	end
+	local namedLines: { DetailCard.Line } = {
+		ln(T("worldboss.card.luck", { n = card.luck, max = card.pityAt }), Theme.Paper.Heading, true),
+	}
+	if #card.named > 1 then
+		table.insert(namedLines, ln(T("worldboss.card.noDup"), Theme.Paper.TextMuted))
+	end
 	local loot: { DetailCard.Line } = {
 		ln(T("worldboss.card.item", { rarities = table.concat(rarityNames, ", ") }), Theme.Paper.Text),
 		ln(T("worldboss.card.materials", { list = table.concat(materialNames, ", ") }), Theme.Paper.Text),
@@ -549,27 +574,62 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 			then ln(T("worldboss.card.claimed"), Theme.Paper.Warning, true)
 			else ln(T("worldboss.card.once"), Theme.Paper.TextMuted),
 	}
-	local sections: { Section } = {
-		{
-			lines = {
-				ln(T(card.placeKey), Theme.Paper.Heading, true),
-				whereLine(ctx, card.map, card.x, card.z),
-				stateLine,
-				ln(T("worldboss.card.every.short", { times = WorldBoss.timesText() }), Theme.Paper.TextMuted),
-			},
-		},
-		{ lines = who },
-		{ title = T("worldboss.card.mechanics"), lines = blows },
-		{ title = T("worldboss.card.loot"), lines = loot },
+	local top: { DetailCard.Line } = {
+		ln(T(card.placeKey), Theme.Paper.Heading, true),
+		whereLine(ctx, card.map, card.x, card.z),
+		stateLine,
 	}
-	local actions = moveActions(ctx, {
+	if card.gather then
+		table.insert(top, ln(T("worldboss.card.gather", { n = card.gather }), Theme.Paper.Success, true))
+	end
+	table.insert(
+		top,
+		ln(
+			T("worldboss.card.every.short", { times = WorldBoss.timesText(), weekend = WorldBoss.timesText(true) }),
+			Theme.Paper.TextMuted
+		)
+	)
+	local sections: { Section } = {
+		{ lines = top },
+		{ lines = who },
+	}
+	if #named > 0 then
+		table.insert(sections, { title = T("worldboss.card.named"), lines = namedLines, items = named })
+	end
+	table.insert(sections, { title = T("worldboss.card.loot"), lines = loot })
+	-- the blows folded under their title (the card's "more")
+	table.insert(sections, { title = T("worldboss.card.mechanics"), lines = blows, shop = true })
+	local target = {
 		map = card.map,
 		x = card.x,
 		z = card.z,
 		kind = "worldboss",
 		id = WorldBoss.spot().id,
 		labelKey = card.placeKey,
-	})
+	}
+	local actions = moveActions(ctx, target)
+	if card.gather then
+		-- P1: to the server where more players gather (the server checks everything again); Guide steps back
+		actions[1].primary = false
+		table.insert(actions, 1, {
+			text = T("worldboss.join.button"),
+			primary = true,
+			onClick = function()
+				task.spawn(function()
+					local ok, key = Net.Invoke("WorldBossJoin")
+					if ok and key then
+						-- this server gathers the most: to the barrow
+						Toast.push(T(key), "info", 3)
+						ctx.guide(target)
+					elseif ok then
+						Toast.push(T("worldboss.join.going"), "info", 3)
+					else
+						Toast.push(T(key or "error.internal"), "error")
+					end
+				end)
+			end,
+		})
+	end
 	if ctx.here ~= card.map then
 		table.insert(actions, {
 			text = T("worldmap.action.showMap"),
@@ -590,7 +650,7 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		preview = { kind = "boss", id = card.boss, glyph = "👑", color = WORLD_BOSS_COLOR },
 		sections = sections,
 		actions = actions,
-		info = T("worldboss.card.every", { times = WorldBoss.timesText() }),
+		info = T("worldboss.card.every", { times = WorldBoss.timesText(), weekend = WorldBoss.timesText(true) }),
 	}
 end
 

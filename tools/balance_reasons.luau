@@ -7600,6 +7600,10 @@ return {
 				session = "S156",
 				why = "owner 2026-10-20: the world boss stays until it is killed, at most 2 h (was 15 min)",
 			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P7 (owner 2026-12-15): the window 2 h -> 90 min (5400 s); with 18:00 added and the gathering across servers the fight takes 6-23 min (Balance.targetsS149)",
+			},
 		},
 		["Rarities:get.f(1).frame.thickness"] = {
 			{ session = "S156", why = "looks only (owner 2026-10-20): thicker rarity frames on item slots" },
@@ -7655,6 +7659,10 @@ return {
 				session = "S156",
 				why = "S149c (owner 2026-10-20): 10:00 and 22:00 Polish time all year: local `times` {10, 0} / {22, 0} in the zone `tz` (CET +1, CEST +2 by the EU rule; 08 / 20 UTC in summer, 09 / 21 UTC in winter) instead of everyHours / offsetHour / minute; the loot model keeps ~0.67 fights a day for 2 h of play (Balance.S149)",
 			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P7/P3 (owner 2026-12-15, changes 2026-10-20): 18:00 and 22:00 every day, 10:00 on Saturday and Sunday only (times { h, m, weekend }); warnings 1800 / 600 / 120 s (a 30 min reminder, the gathering opens 15 min before)",
+			},
 		},
 		["WorldBoss:reward*"] = {
 			{
@@ -7694,6 +7702,24 @@ return {
 		},
 		["WorldBoss:players[2]"] = {
 			{ session = "S149b", why = "new field: see players[1]" },
+		},
+		["WorldBoss:crowdLow"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P2: the HUD's crowd count is orange up to 7, yellow 8-9, green from players[1] (10)",
+			},
+		},
+		["WorldBoss:gather*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P1 (owner 2026-12-15): the gathering across world servers from 15 min before the start (before 900), a message every 20 s, forgotten after 60 s, at most 25 players of the reward's level per server (cap), 30 s between two joins of one player",
+			},
+		},
+		["WorldBoss:emptyHeal*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 (problem 9, five never win): the boss heals 1 % of his HP a second once his circle stood empty for 60 s (no wearing him down in turns between deaths)",
+			},
 		},
 		["Seasons:*"] = {
 			{

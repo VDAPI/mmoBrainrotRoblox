@@ -1,7 +1,8 @@
 --!strict
 -- The world boss (S149, DESIGN §15.6): pure rules WorldBossService (and S149b's HUD, map and wiki) run. Every server
 -- computes the same occurrences from the UTC clock (Util/Clock.now passed in, never os.time): S149c a start at each
--- local `times` of the day in the `tz` zone (Europe/Warsaw with the EU summer time), id "wbYYYYMMDDHH" of the UTC
+-- local `times` of the day in the `tz` zone (Europe/Warsaw with the EU summer time; audit R01 P7: a `weekend` time only
+-- on Saturday and Sunday), id "wbYYYYMMDDHH" of the UTC
 -- start (the same on every server, the key of the one reward per account), warnings `warn` s before, the boss leaves `timeLimit` s after the start, the marker
 -- lingers `linger` s. An occurrence whose fight window meets a wall-clock event that blocks world events (the Blood
 -- Moon with its quiet time, Logic/Schedule.blocking) is skipped. The reward: Logic/Contribution with
@@ -37,6 +38,7 @@ export type Live = {
 	hp: number, -- 0..1
 	bossPhase: number,
 	channel: { id: string, endsAt: number, need: number, done: number }?,
+	crowd: number?, -- audit R01 P2: the living players in the fighters' circle
 }
 export type Mine = { points: number, pct: number, ok: boolean, reason: Reason? }
 -- What every client sees in the state branch `worldBoss` during an occurrence (times in Util/Clock seconds, x / z
@@ -57,6 +59,10 @@ export type Public = {
 	level: number,
 	minLevel: number,
 	channel: { id: string, endsAt: number, need: number, done: number }?,
+	crowd: number, -- audit R01 P2: the living players in the fighters' circle now
+	-- audit R01 P1: the characters of the reward's level on the best other world server, set only while "Join the
+	-- fight" would move the player to more of them (Logic/WorldBossGather.worth; WorldBossService adds it)
+	gather: number?,
 	mine: Mine?,
 }
 -- The branch outside an occurrence: the next start ("next at 14:00").
@@ -99,11 +105,21 @@ function WorldBoss.utcOffset(t: number): number
 	return Schedule.utcOffset(t, Data.schedule.tz)
 end
 
+-- Whether local day `day` (a UTC day number) is a Saturday or a Sunday (Logic/Schedule.weekday: ISO, 6 and 7).
+function WorldBoss.isWeekend(day: number): boolean
+	return Schedule.weekday(day * DAY) >= 6
+end
+
 -- Every start on local day `day` (the zone's calendar day with the UTC day number `day`), ascending, in UTC seconds.
+-- Audit R01 P7: a `weekend` time only on Saturday and Sunday.
 function WorldBoss.startsOn(day: number): { number }
 	local out: { number } = {}
+	local weekend = WorldBoss.isWeekend(day)
 	for _, hm in Data.schedule.times do
-		local naive = day * DAY + hm[1] * 3600 + hm[2] * 60
+		if hm.weekend == true and not weekend then
+			continue
+		end
+		local naive = day * DAY + hm.h * 3600 + hm.m * 60
 		-- the offset near that instant (no start falls near the 01:00 UTC switch)
 		local start = naive - WorldBoss.utcOffset(naive - Data.schedule.tz.std * 3600) * 3600
 		table.insert(out, start)
@@ -111,11 +127,14 @@ function WorldBoss.startsOn(day: number): { number }
 	return out
 end
 
--- S149c: the local start times as text ("10:00, 22:00"), the map card and the wiki.
-function WorldBoss.timesText(): string
+-- S149c: the local start times of every day as text ("18:00, 22:00"), the map card and the wiki; audit R01 P7: with
+-- `weekend` true the times of Saturday and Sunday only ("10:00", "" when none).
+function WorldBoss.timesText(weekend: boolean?): string
 	local parts: { string } = {}
 	for _, hm in Data.schedule.times do
-		table.insert(parts, string.format("%02d:%02d", hm[1], hm[2]))
+		if (hm.weekend == true) == (weekend == true) then
+			table.insert(parts, string.format("%02d:%02d", hm.h, hm.m))
+		end
 	end
 	return table.concat(parts, ", ")
 end
@@ -273,15 +292,49 @@ function WorldBoss.namedChance(f: number, dry: number): number
 	return math.clamp(n.chance * f + n.step * math.max(0, dry), 0, 1)
 end
 
+-- Audit R01 (problem 9, "five never win"): the share of his HP the boss heals over `dt` s after his circle stood
+-- empty for `emptyFor` s (Data/WorldBoss.emptyHeal), 0 before.
+function WorldBoss.emptyHeal(emptyFor: number, dt: number): number
+	local e = Data.emptyHeal
+	if emptyFor < e.after or dt <= 0 then
+		return 0
+	end
+	return e.rate * dt
+end
+
 -- S149c: the named items a class may get (reward.named.byClass; {} for an unknown class).
 function WorldBoss.namedOf(classId: string?): { string }
 	-- owner 2026-12-11: the named Mythic chest armours are crafted, never dropped (Loot.droppableNamed)
 	return Loot.droppableNamed((classId and Data.reward.named.byClass[classId]) or {}, Rarities.MYTHIC)
 end
 
--- S149c: the named item roll: (item id or nil, the new dry count). Uses the rng twice at most.
-function WorldBoss.rollNamed(classId: string?, f: number, dry: number, rng: Rng.Rng): (string?, number)
+-- Audit R01: the named items of the class the character has not got yet (`got` = character.worldBossGot), or all of
+-- them once it has every one ("no duplicate while the other one is missing").
+function WorldBoss.namedLeft(classId: string?, got: { string }?): { string }
 	local list = WorldBoss.namedOf(classId)
+	local have: { [string]: boolean } = {}
+	for _, id in (got or {}) :: { string } do
+		have[id] = true
+	end
+	local left: { string } = {}
+	for _, id in list do
+		if not have[id] then
+			table.insert(left, id)
+		end
+	end
+	return if #left > 0 then left else list
+end
+
+-- S149c: the named item roll: (item id or nil, the new dry count). Uses the rng twice at most. Audit R01: picked among
+-- the ones not got yet (`got`, WorldBoss.namedLeft).
+function WorldBoss.rollNamed(
+	classId: string?,
+	f: number,
+	dry: number,
+	rng: Rng.Rng,
+	got: { string }?
+): (string?, number)
+	local list = WorldBoss.namedLeft(classId, got)
 	if #list == 0 then
 		return nil, dry
 	end
@@ -289,6 +342,30 @@ function WorldBoss.rollNamed(classId: string?, f: number, dry: number, rng: Rng.
 		return rng:pick(list), 0
 	end
 	return nil, dry + 1
+end
+
+-- Audit R01: character.worldBossGot with `id` added (once; a copy).
+function WorldBoss.withGot(got: { string }?, id: string): { string }
+	local out: { string } = {}
+	for _, have in (got or {}) :: { string } do
+		if have == id then
+			return table.clone(got :: { string })
+		end
+		table.insert(out, have)
+	end
+	table.insert(out, id)
+	return out
+end
+
+-- Audit R01 P2: the colour step of the circle's crowd: "low" up to Data.crowdLow, "near" under players[1] (~10), "ok"
+-- from it.
+function WorldBoss.crowdLevel(n: number): "low" | "near" | "ok"
+	if n >= Data.players[1] then
+		return "ok"
+	elseif n > Data.crowdLow then
+		return "near"
+	end
+	return "low"
 end
 
 -- The one item: the drop level, then the rarity (reward.rarity, S149c: Legendary and Mythic times the factor `f`),
@@ -380,6 +457,8 @@ function WorldBoss.publicOf(occ: Occurrence, live: Live): Public
 		level = def.level,
 		minLevel = WorldBoss.minLevel(),
 		channel = live.channel,
+		crowd = math.max(0, math.floor(live.crowd or 0)),
+		gather = nil,
 		mine = nil,
 	}
 end
@@ -460,12 +539,18 @@ export type Card = {
 	attacks: { CardAttack },
 	rarities: { number }, -- of the one item, ascending
 	materials: { string },
+	-- audit R01 P4: his own items the viewer's class may get (Data/WorldBoss.reward.named), the viewer's luck (rewarded
+	-- fights without one, certain at `pityAt`) and whether "Join the fight" leads to a fuller server now
+	named: { string },
+	luck: number,
+	pityAt: number,
+	gather: number?,
 }
 
 local CARD_STATES: { [MarkerState]: CardState } =
 	{ idle = "sleeps", warn = "wakes", active = "fights", slain = "slain", left = "left" }
 
-function WorldBoss.cardOf(branch: any, viewer: { level: number, now: number }): Card
+function WorldBoss.cardOf(branch: any, viewer: { level: number, now: number, class: string?, pity: number? }): Card
 	local def = WorldBoss.def()
 	local spot = WorldBoss.spot()
 	local marker = WorldBoss.markerOf(branch, viewer.now)
@@ -506,6 +591,10 @@ function WorldBoss.cardOf(branch: any, viewer: { level: number, now: number }): 
 		attacks = attacks,
 		rarities = rarities,
 		materials = materials,
+		named = WorldBoss.namedOf(viewer.class),
+		luck = math.clamp(math.floor(tonumber(viewer.pity) or 0), 0, Data.reward.named.pityAt),
+		pityAt = Data.reward.named.pityAt,
+		gather = if isPublic(branch) and viewer.level >= WorldBoss.minLevel() then tonumber(branch.gather) else nil,
 	}
 end
 

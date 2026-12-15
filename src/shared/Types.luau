@@ -202,6 +202,9 @@ export type CharacterData = {
 	bossSeen: { [string]: boolean }?,
 	-- S149c: rewarded world boss fights since the last named item of the world boss (nil = 0, Logic/WorldBoss.rollNamed)
 	worldBossPity: number?,
+	-- audit lochy R01: the world boss's named items this character got (no duplicate while the class's other one is
+	-- missing, Logic/WorldBoss.namedLeft; nil = none)
+	worldBossGot: { string }?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
 	alchemy: { { recipeId: string, readyAt: number } },

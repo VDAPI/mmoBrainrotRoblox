@@ -1063,12 +1063,19 @@ wyników z menu. Liczby: `Data/ScheduledEvents`, `docs/BALANS.md` → „Krwawy 
 
 ### 15.6 Boss świata (S149)
 
-Dla graczy późnej gry: co 3 godziny według zegara UTC (02:00, 05:00 … 23:00) na każdym serwerze świata naraz (każdy
-liczy terminy sam, bez komunikacji między serwerami; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe
-Szczyty) budzi się Hrimvald, Praojciec Olbrzymów. Ogłoszenia 10 i 2 minuty przed i przy pojawieniu się; walka na
+Dla graczy późnej gry: codziennie o 18:00 i 22:00 czasu polskiego, w sobotę i niedzielę także o 10:00 (audyt lochy
+R01, właściciel 2026-12-15; zmienia decyzję z 2026-10-20) na każdym serwerze świata naraz (każdy liczy terminy sam z
+zegara; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe Szczyty) budzi się Hrimvald, Praojciec
+Olbrzymów. **Zbiórka między serwerami:** od 15 min przed startem do odejścia bossa publiczne serwery świata mówią sobie
+(MessagingService), ilu mają graczy z poziomem nagrody; „Dołącz do walki” (karta na mapie, panel HUD) zapisuje postać
+i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), prosto do przedsionka kurhanu; w Studio nic
+nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald 18:00 · Szczęście 12/30”, karta
+na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
 przerwania (zasady §16); boss nie zależy od liczby graczy (więcej graczy = krócej, pięciu nie wygrywa), nie ma tarczy,
-pomocnicy faz 2–3 nie dają łupu ani EXP. Po 60 minutach walki wpada w szał, po 2 godzinach bez zabicia odchodzi. Nagroda (EXP, złoto, materiały i jeden
+pomocnicy faz 2–3 nie dają łupu ani EXP; gdy nikt nie stoi w kręgu dłużej niż minutę, boss się leczy. Po 60 minutach
+walki wpada w szał, po 90 minutach bez zabicia odchodzi. Przedmiot Hrimvalda nie powtarza się, póki postaci brakuje
+drugiego z jej klasy (Łowca i Mag losują tylko broń: płaszcz i szata są u kowala). Nagroda (EXP, złoto, materiały i jeden
 przedmiot Heroiczny, Legendarny albo Mityczny; Heroiczny i Legendarny wiążą się po założeniu, Mityczny po podniesieniu,
 §5.6) dla każdego z poziomem od progu i udziałem jak w
 wydarzeniach świata (obrażenia, leczenie, tarcze, przejęte ciosy), **raz na konto na termin**: przejście na inny

@@ -605,7 +605,8 @@ boss({
 })
 
 -- S149: the world boss of the late game (Data/WorldBoss, WorldBossService): Hrimvald, the Forefather of Giants, wakes
--- on the Frost Peaks every 3 h for 10-20 players. No dungeon, no party scaling, no shield (an open-world boss is never
+-- on the Frost Peaks at fixed times (Data/WorldBoss.schedule: 18:00 and 22:00 Polish time, 10:00 at the weekend too) for
+-- 10-20 players. No dungeon, no party scaling, no shield (an open-world boss is never
 -- invulnerable); the helpers of phases 2-3 only add pressure. The numbers come from the S149 model
 -- (Balance.targetsS149: 10 players of level 99 in 9-12 min, 20 in 5-7, 5 never win).
 boss({
@@ -743,9 +744,10 @@ boss({
 		{ phase = 3, monster = "iceWolf", level = 95, count = 3 },
 	},
 	haste = { [3] = 1.2 },
-	enrageAfter = 3600, -- owner 2026-10-20: 13 min -> 60 min (the boss stays up to 2 h)
+	enrageAfter = 3600, -- owner 2026-10-20: 13 min -> 60 min (the boss stays up to 90 min, audit R01 P7)
 	enrageDamage = 1.6,
-	timeLimit = 7200, -- S149: then it leaves (WorldBossService); owner 2026-10-20: 15 min -> 2 h
+	-- S149: then it leaves (WorldBossService); owner 2026-10-20: 15 min -> 2 h; audit R01 P7 (owner 2026-12-15): 90 min
+	timeLimit = 5400,
 	look = { size = 6, aura = "#9FD8FF" },
 })
 
