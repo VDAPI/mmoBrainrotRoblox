@@ -84,6 +84,31 @@ py -3 tools/icons/import_png.py --check-ids
 - Wgranie: `docs/ANIMACJE.md` §9 (MCP `upload_image` przez lokalny `http.server` albo Bulk Import właściciela).
 - `build_final.py` (SVG S35) nie dotyka atlasów obrazków (`items_<n>.png` po `SVG_SHEETS`) poza pełną przebudową.
 
+## Podbicie czytelności ikon (2026-12-15, `enhance.py`)
+
+`import_png.py` (i pełna przebudowa `build_final.py`) przepuszcza każdą komórkę obrazka przez `tools/icons/enhance.py`:
+długie bronie (`staff`, `wand`, `runestaff`, `holystaff`, `scepter`, `spear2h`, łuki; też unikaty tych typów, typ z Lune
+`ids.luau`) dostają kadr na głowicę (rękojeść wychodzi poza pole; łuki tylko lekki zoom na uchwyt), wszystkie warstwy
+`b` jasny obrys 2 px i +15% jasności (warstwy barwione `m`/`a` tylko kadr). Źródła w `art/icons/src` zostają surowe
+(przebieg zawsze idzie ze źródeł, nigdy z atlasu, więc nie kumuluje się). Atlasy `art/icons/items_<n>.png` w repo to
+zawsze to, co jest wgrane (id w `Data/ItemIconSheets.luau`): podbite atlasy idą najpierw do wgrania (`enhance.py
+atlases`), do repo dopiero razem z nowymi id. Do tego czasu `import_png.py` przepakuje podbite komórki przy najbliższym
+imporcie (atlasy `items_4` … `items_19` pokażą się jako zmienione).
+
+```
+python3 tools/icons/enhance.py sample <out.png>      # próbka „przed → po” (24 ikony, slot gry i telefon 48 px)
+python3 tools/icons/enhance.py atlases <folder>      # atlasy items_<n>.png w obecnych komórkach (do wgrania)
+```
+
+Liczby (zoom, cel wypełnienia 35%, kolor obrysu) są stałymi na górze `enhance.py`.
+
+## Ikony do zrobienia: `braki.luau`
+
+`lune run tools/icons/braki.luau` liczy przedmiot jako brak, gdy pokazuje ikonę zastępczą (`ItemIcons.ownPicture`,
+`Candidate.fallback`: niższy próg, zwykła broń zamiast unikatu `uniq/<id>`, ikona innego materiału). Malowane waluty:
+`Graphics\tylko_2d\waluty\<gold|exp|dragon>.png` → klucz `ui/<nazwa>` (`import_graphics.py`), gra bierze je zamiast
+płaskich ikon.
+
 ## Grafiki interfejsu (S119)
 
 Wymaga: Python 3 + Pillow, Lune (lista id gry: `lune run tools/icons/ids.luau`, sekcja `ui`). Z katalogu repo:
