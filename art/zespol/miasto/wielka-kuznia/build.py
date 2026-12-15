@@ -1,4 +1,9 @@
-"""Wielka Kuznia v3 (miasto.wielka-kuznia): "the Forge under the Mountain".
+"""Wielka Kuznia v4 (miasto.wielka-kuznia): "the Forge under the Mountain".
+
+v4: dark basalt-grey crag (#4E545B / #5C6168, darker ledges #30343A) with a taller broken summit of slate spires;
+three Neon lava cracks (#FF7A30) run down the cliff from under the chimneys to the terrace; the iron hammer sign is
+replaced by a carved rune attic and gable with a forge emblem; lava runnels in the tunnel make the portal glow;
+cooler dark vault inside (#222938); no smoke anywhere. The v3 text below describes the older parts that remain.
 
 A stepped crag of grey slate cliffs (#5C6168 / #4E545B, basalt streaks) with two ledges and a broken crest of
 slate shards; three masonry chimneys with stone caps and glowing mouths rise out of it. In front: a coursed stone
@@ -30,7 +35,7 @@ def arg(name, default=None):
 
 RENDERS = [s for s in (arg('--render', '') or '').split(',') if s]
 SAMPLES = int(arg('--samples', '32'))
-VERSION = arg('--version', 'v03')
+VERSION = arg('--version', 'v04')
 EXPORT = '--no-glb' not in argv
 
 rng = random.Random(2207)
@@ -78,6 +83,8 @@ mat('skala_ciemna', 'Basalt', '#2A2421', 0.95)
 mat('lupek', 'Slate', '#4E545B', 0.85)
 mat('lupek_ciemny', 'Slate', '#3B4047', 0.88)
 mat('skala_szara', 'Slate', '#5C6168', 0.86)
+mat('polka', 'Slate', '#30343A', 0.9)
+mat('sklepienie', 'Slate', '#222938', 0.92)
 mat('trawa', 'Grass', '#557A45', 0.95)
 mat('trawa_ciemna', 'Grass', '#3F6136', 0.95)
 mat('ziemia', 'Ground', '#5F5242', 0.95)
@@ -100,7 +107,7 @@ mat('lawa', 'Neon', '#FF7A30', 0.4, 0, '#FF6A20', 4.5)
 mat('lawa_jasna', 'Neon', '#FFB347', 0.3, 0, '#FFA238', 9.0)
 mat('zar', 'Neon', '#FF5A16', 0.6, 0, '#FF4A0E', 4.0)
 mat('skorupa', 'CrackedLava', '#2E1A14', 0.9, 0, '#FF4A0E', 0.25)
-mat('runy', 'Neon', '#FFB35C', 0.4, 0, '#FFA040', 6.0)
+mat('runy', 'Neon', '#FFB35C', 0.4, 0, '#FF9A3A', 3.0)
 mat('woda', 'SmoothPlastic', '#17585F', 0.08)
 mat('szklo', 'Glass', '#D6ECF4', 0.05, 0, None, 0, 0.25)
 mat('klejnot_czerwony', 'Neon', '#D8384A', 0.15, 0, '#E0304A', 5.0)
@@ -405,17 +412,17 @@ for zi, z in enumerate(EXT_Z):
 
 
 def ext_mat(cen, k):
+    """v4: dark basalt-grey crag (#4E545B body, #5C6168 streaks), ledge bands darker, soot around the lava cracks."""
     x, y, z = cen
     if k in LEDGE:
-        return 'skala_szara'                                              # ledge tops catch the light
+        return 'polka'                                                    # darker ledge bands
+    for path in FISSURE_PTS:                                              # scorched rock beside the lava cracks
+        if min((Vector(cen) - q).length for q in path) < 3.2:
+            return 'sadza'
     n = noise.noise(Vector((x * 0.11 + y * 0.07, y * 0.11 - x * 0.05, z * 0.012 + 0.5)))
-    if 15.5 < x < 21.0 and y < 2 and z < ZC + 2:                          # soot down the ember gutter
-        return 'skala'
-    if n > 0.22:
+    if n > 0.30:
         return 'skala_szara'
-    if n < -0.38:
-        return 'skala'
-    if -0.12 < n < -0.05:
+    if n < -0.30 or -0.10 < n < -0.03:
         return 'lupek_ciemny'
     return 'lupek'
 
@@ -461,7 +468,120 @@ for (sx, sy, sd) in SKY:
     while p1.z < mountain_z(p1.x, p1.y) + 1.4:
         p1 += d * 0.5
     SKY_AX.append((p0, p1))
+
+
+# ---------------------------------------------------------------- v4: lava cracks down the crag (visible from the street)
+# Each crack follows the cliff surface (bilinear on the EXT rings) from under a chimney down to the terrace.
+# Spec: list of (ring index as float, ('x', front x) | ('u', column)); the front x is solved on the front half.
+def col_at_x(k, xt):
+    row = EXT[k]
+    best = None
+    for i in range(EXT_N // 2, EXT_N - 1):                                # front half (sin < 0)
+        a, b = Vector(row[i]), Vector(row[i + 1])
+        if (a.x - xt) * (b.x - xt) <= 0 and a.x != b.x:
+            u = i + (xt - a.x) / (b.x - a.x)
+            if best is None or min(a.y, b.y) < best[1]:
+                best = (u, min(a.y, b.y))
+    if best is None:
+        raise RuntimeError("col_at_x %d %.1f: front x range %s" % (k, xt, sorted(round(p[0], 1) for p in row if p[1] < EXT_CY)[::6]))
+    return best[0]
+
+
+def ext_at(kf, u):
+    k0 = max(0, min(len(EXT) - 2, int(math.floor(kf))))
+    t = kf - k0
+    i0 = int(math.floor(u)) % EXT_N
+    i1 = (i0 + 1) % EXT_N
+    f = u - math.floor(u)
+    lo = Vector(EXT[k0][i0]).lerp(Vector(EXT[k0][i1]), f)
+    hi = Vector(EXT[k0 + 1][i0]).lerp(Vector(EXT[k0 + 1][i1]), f)
+    return lo.lerp(hi, t)
+
+
+FISSURES = [
+    # west crack: from under the west chimney, down the front-left cliff, into a slot at the cliff foot
+    dict(spec=[(10.6, ('x', -12.0)), (10, ('x', -13.5)), (9, ('x', -15.0)), (8, ('x', -16.8)), (7, ('x', -15.6)),
+               (6, ('x', -17.6)), (5, ('x', -18.4)), (4, ('x', -17.2)), (3, ('x', -18.6)), (2, ('x', -17.4)),
+               (1, ('x', -17.8))], w=2.2, end=(-17.6, YF - 1.0, FLOOR + 0.2)),
+    # east crack: from the summit chimney down the front-right cliff into the basin beside the entrance
+    dict(spec=[(11.0, ('x', 5.0)), (10, ('x', 8.5)), (9, ('x', 12.0)), (8, ('x', 14.5)), (7, ('x', 16.5)),
+               (6, ('x', 17.0)), (5, ('x', 18.6)), (4, ('x', 17.8)), (3, ('x', 18.8)), (2, ('x', 18.0)),
+               (1, ('x', 18.4))], w=2.6, end=(18.5, YF - 1.6, FLOOR + 0.6)),
+    # west flank crack: long thin vein down the shoulder to the meadow
+    dict(spec=[(10.2, ('u', 33.2)), (9, ('u', 32.6)), (8, ('u', 32.9)), (7, ('u', 32.2)), (6, ('u', 31.6)),
+               (5, ('u', 31.9)), (4, ('u', 31.2)), (3, ('u', 31.5)), (2, ('u', 30.9)), (1, ('u', 31.2)),
+               (0.7, ('u', 31.0))], w=1.7, end=None),
+]
+FISSURE_PTS, FISSURE_GEO = [], []
+for fs in FISSURES:
+    ku = []
+    for kf, (kind, val) in fs['spec']:
+        u = val if kind == 'u' else col_at_x(min(len(EXT) - 1, int(round(kf))), val)
+        ku.append((kf, u))
+    pts, tans, wid = [], [], []
+    for j in range(len(ku) - 1):
+        (k0, u0), (k1, u1) = ku[j], ku[j + 1]
+        for s3 in range(3):
+            t = s3 / 3
+            kf, u = k0 + (k1 - k0) * t, u0 + (u1 - u0) * t
+            if 0 < s3:
+                u += 0.18 * (1 if (j + s3) % 2 else -1)                            # kinked, not straight
+            p = ext_at(kf, u)
+            du = ext_at(kf, u + 0.05) - ext_at(kf, u - 0.05)
+            pts.append(p)
+            tans.append(du.normalized())
+            wid.append(fs['w'] * (0.7 + 0.45 * abs(noise.noise(p * 0.3))) * (0.6 if j == 0 and s3 == 0 else 1.0))
+    p = ext_at(*ku[-1])
+    pts.append(p)
+    tans.append((ext_at(ku[-1][0], ku[-1][1] + 0.05) - ext_at(ku[-1][0], ku[-1][1] - 0.05)).normalized())
+    wid.append(fs['w'] * 0.8)
+    FISSURE_PTS.append(pts)
+    FISSURE_GEO.append((pts, tans, wid, fs['end']))
 loft(EXT, ext_mat, ext_skip, outward=True)
+section('lava_zewn')
+
+
+def crack_strip(m, pts, tans, wid, scale, off):
+    """Strip on the rock surface (one-sided, facing out of the mountain)."""
+    n = len(pts)
+    for i in range(n - 1):
+        q = []
+        for j in (i, i + 1):
+            p, L = pts[j], tans[j]
+            along = (pts[min(j + 1, n - 1)] - pts[max(j - 1, 0)]).normalized()
+            N = L.cross(along).normalized()
+            rad = Vector((p.x, p.y - EXT_CY, 0.0))
+            if N.dot(rad) < 0:
+                N = -N
+            w = wid[j] * scale / 2
+            q.append((p - L * w + N * off, p + L * w + N * off))
+        quad = [q[0][0], q[0][1], q[1][1], q[1][0]]
+        a, b, c = Vector(quad[0]), Vector(quad[1]), Vector(quad[2])
+        fn = (b - a).cross(c - a)
+        if fn.dot(Vector((quad[0].x, quad[0].y - EXT_CY, 0.0))) < 0:
+            quad = quad[::-1]
+        put(m, quad, [[0, 1, 2, 3]])
+
+
+for pts, tans, wid, end in FISSURE_GEO:
+    crack_strip('skorupa', pts, tans, wid, 1.9, 0.10)          # cooled crust lips
+    crack_strip('lawa', pts, tans, wid, 1.0, 0.24)             # molten stream
+    crack_strip('lawa_jasna', pts, tans, wid, 0.32, 0.34)      # hot core
+    if end:                                                    # the stream pours down onto the terrace
+        a = pts[-1]
+        ribbon('lawa', [a + Vector((0, -0.3, 0)), Vector(end)], 1.3, up=(0, 1, 0) if a.z - end[2] > 1.0 else (0, 0, 1),
+               thick=0.2)
+# west crack ends in a slot at the cliff foot (glowing seam with a stone kerb, under an iron grate)
+box('kamien_ciemny', (-17.6, YF - 1.0, FLOOR + 0.12), (6.4, 2.2, 0.24))
+box('lawa', (-17.6, YF - 1.0, FLOOR + 0.2), (5.2, 1.1, 0.1))
+box('lawa_jasna', (-17.4, YF - 1.0, FLOOR + 0.24), (3.6, 0.35, 0.06))
+for k in range(5):
+    box('zelazo', (-19.8 + k * 1.1, YF - 1.0, FLOOR + 0.32), (0.18, 1.6, 0.14))
+# flank crack ends in a small steaming pool in the meadow
+fp = FISSURE_GEO[2][0][-1]
+cyl('lawa', (fp.x - 0.8, fp.y - 0.8, ground_z(fp.x - 0.8, fp.y - 0.8) + 0.05), 1.8, 0.3, segs=8)
+ring('polka', (fp.x - 0.8, fp.y - 0.8, ground_z(fp.x - 0.8, fp.y - 0.8) - 0.3), 1.7, 2.5, 0.8, segs=8)
+section('gora')
 # crest cap (fan) under the summit chimney
 top = EXT[-1]
 cz_top = EXT_Z[-1] + 2.2
@@ -501,8 +621,13 @@ for k in range(16):
     out = Vector((math.cos(th), math.sin(th) * 0.6, 0))
     if k % 3 == 1:
         continue
-    shard(rng.choice(('lupek', 'skala_szara', 'lupek', 'skala')), (x, y, zt - 2.5 + ext_zoff(math.cos(th), math.sin(th), zt)),
-          rng.uniform(2.6, 5.0), rng.uniform(4, 14), n=5, lean=(out.x * rng.uniform(0.0, 0.3), out.y * 0.2))
+    shard(rng.choice(('lupek', 'skala_szara', 'lupek', 'lupek_ciemny')), (x, y, zt - 2.5 + ext_zoff(math.cos(th), math.sin(th), zt)),
+          rng.uniform(2.6, 5.0), rng.uniform(7, 17), n=5, lean=(out.x * rng.uniform(0.0, 0.3), out.y * 0.2))
+# v4: a taller, broken summit (three slate spires behind the summit chimney) so the crag reads as a peak
+for (x, y, r, h, lx, ly, m) in ((-4.5, 21.0, 4.6, 21.0, 0.10, 0.05, 'lupek'), (5.5, 23.0, 4.0, 25.0, -0.08, 0.02, 'lupek_ciemny'),
+                                (-0.5, 27.0, 5.2, 17.0, 0.0, -0.06, 'skala_szara'), (11.0, 18.0, 3.0, 12.0, -0.15, 0.0, 'lupek'),
+                                (-12.0, 25.0, 3.2, 11.0, 0.2, 0.0, 'lupek_ciemny')):
+    shard(m, (x, y, mountain_z(x, y) - 3.0), r, h, n=5, lean=(lx, ly), taper=0.18)
 for ledge_z, kk in ((27.4, 0.80), (37.8, 0.70)):
     for k in range(18):
         th = 2 * math.pi * (k + rng.uniform(-0.35, 0.35)) / 18
@@ -514,12 +639,12 @@ for ledge_z, kk in ((27.4, 0.80), (37.8, 0.70)):
             y = front_y(ledge_z) + 2.0
         if rng.random() < 0.3:
             continue
-        shard(rng.choice(('lupek', 'skala_szara', 'skala', 'lupek_ciemny')), (x, y, ledge_z - 1.2 + ext_zoff(math.cos(th), math.sin(th), ledge_z)),
+        shard(rng.choice(('lupek', 'skala_szara', 'polka', 'lupek_ciemny')), (x, y, ledge_z - 1.2 + ext_zoff(math.cos(th), math.sin(th), ledge_z)),
               rng.uniform(2.0, 3.4), rng.uniform(4.0, 8.5), n=4 + k % 2)
 # fallen blocks and talus at the cliff foot (sides of the terrace)
 for (x, y, r, h) in ((-27, -11, 3.4, 5.0), (-31, -7, 2.6, 3.4), (-36, -4, 3.8, 6.5), (27.5, -11.5, 3.2, 4.4),
                      (32, -7, 3.6, 6.0), (38, -2, 2.8, 3.8), (-40, 4, 3.0, 5.0), (41, 6, 3.2, 4.6)):
-    shard(rng.choice(('lupek', 'skala_szara', 'skala')), (x, y, ground_z(x, y) - 1.0), r, h, n=5, taper=0.5)
+    shard(rng.choice(('lupek', 'skala_szara', 'lupek_ciemny')), (x, y, ground_z(x, y) - 1.0), r, h, n=5, taper=0.5)
 section('misc')
 
 # ---------------------------------------------------------------- interior cave shell
@@ -559,17 +684,21 @@ for zr in INT_ZR:
 
 
 def int_mat(cen, k):
+    """v4: cool dark stone so the lava stays the brightest thing in the hall: blue-grey slate walls,
+    a darker cold vault, soot around the flue."""
     x, y, z = cen
     n = noise.noise(Vector((x * 0.12 + 3.0, y * 0.12, z * 0.03 + 2.0)))
     if z > FLOOR + 16.8:
         return 'sadza'
     if k == 0:
         return 'kamien_ciemny'
+    if z > FLOOR + 7.0:
+        return 'lupek_ciemny' if n > 0.3 else 'sklepienie'
     if n > 0.35:
-        return 'lupek'
-    if n < -0.45:
-        return 'kamien_ciemny'
-    return 'kamien'
+        return 'skala_szara'
+    if n < -0.3:
+        return 'lupek_ciemny'
+    return 'lupek'
 
 
 def int_skip(cen):
@@ -742,7 +871,7 @@ for ix in range(-12, 12):
                 (x1, y1, ground_z(x1, y1) - 0.05), (x0, y1, ground_z(x0, y1) - 0.05)], [[0, 1, 2, 3]])
 for (x, y, r, h) in ((-31, -27, 2.2, 2.6), (34, -33, 2.6, 3.0), (-15, -42, 1.6, 1.8), (17, -46, 2.0, 2.2),
                      (-38, -40, 3.0, 3.4), (12, -30, 1.4, 1.5), (-11, -31, 1.3, 1.4), (40, -20, 2.4, 3.2)):
-    shard(rng.choice(('lupek', 'skala_szara', 'skala')), (x, y, ground_z(x, y) - 0.6), r, h, n=5, taper=0.45)
+    shard(rng.choice(('lupek', 'skala_szara', 'lupek_ciemny')), (x, y, ground_z(x, y) - 0.6), r, h, n=5, taper=0.45)
 section('misc')
 
 # ================================================================================================ PORTAL
@@ -842,6 +971,11 @@ TL0, TL1 = PY1 - 0.2, YI + 0.6
 for sx in (-1, 1):
     box('kamien', (sx * (ARCH_R + 0.8), (TL0 + TL1) / 2, (FLOOR + ARCH_SPRING) / 2), (1.6, TL1 - TL0, ARCH_SPRING - FLOOR))
     box('kamien_ciemny', (sx * (ARCH_R + 0.2), (TL0 + TL1) / 2, FLOOR + 0.4), (0.4, TL1 - TL0, 0.8))
+    # v4: lava runnels along the tunnel floor: the portal glows orange from inside
+    box('kamien_ciemny', (sx * 3.4, (TL0 - 1.0 + YI + 0.5) / 2, FLOOR + 0.1), (1.2, YI + 1.5 - TL0, 0.2))
+    box('lawa', (sx * 3.4, (TL0 - 1.0 + YI + 0.5) / 2, FLOOR + 0.18), (0.7, YI + 1.4 - TL0, 0.1))
+    box('lawa_jasna', (sx * 3.4, (TL0 - 1.0 + YI + 0.5) / 2, FLOOR + 0.22), (0.22, YI + 1.3 - TL0, 0.06))
+    box('runy', (sx * (ARCH_R - 0.02), (TL0 + TL1) / 2, ARCH_SPRING - 0.4), (0.06, TL1 - TL0 - 1.0, 0.18))  # glowing rune band
 vault = [(-ARCH_R * math.cos(math.pi * k / SEG), ARCH_SPRING + ARCH_R * math.sin(math.pi * k / SEG)) for k in range(SEG + 1)]
 vault += [(-(ARCH_R + 1.4) * math.cos(math.pi * k / SEG), ARCH_SPRING + (ARCH_R + 1.4) * math.sin(math.pi * k / SEG))
           for k in range(SEG, -1, -1)]
@@ -891,64 +1025,52 @@ for k in range(NV):
     prism('kamien_jasny' if k % 2 == 0 or key else 'kamien_ciemny', pts, IP0 + 1.0, IP0 + 1.6)
 
 section('mlot')
-# ================================================================================================ HAMMER SIGN
-# giant iron hammer (2x v1) hanging upright over the cornice: head down, handle up, on two chains from the cliff
-HY = PY0 - 2.6
-HZ = PT + 4.4                     # head centre
-box('zelazo', (0, HY, HZ), (18.0, 5.0, 5.0), bevel=0.4)                  # head
+# ================================================================================================ RUNE LINTEL (v4)
+# v4: the hanging iron hammer read as a black crate. Now a massive carved stone attic + gable over the cornice:
+# a dark panel with a row of glowing runes, a raking cornice, and in the tympanum a round forge emblem
+# (two crossed hammers over an anvil, glowing ring) - stone reads as part of the masonry, the glow as the forge.
+AT0, AT1 = PT + 0.05, PT + 3.2                    # attic
+GT = AT1 + 6.4                                    # gable apex
+AW = PX + 1.2
+AY = PY0 - 0.65                                   # attic front face
+box('kamien', (0, AY + 1.0, (AT0 + AT1) / 2), (2 * AW, 2.0, AT1 - AT0))
+box('kamien_ciemny', (0, AY - 0.03, (AT0 + AT1) / 2), (2 * AW - 2.6, 0.08, 1.9))           # rune panel
+for i in range(19):
+    x = -9.0 + i * 1.0
+    if abs(x) < 0.6:
+        continue
+    h = 1.15 if i % 3 else 0.8
+    box('runy', (x, AY - 0.1, (AT0 + AT1) / 2), (0.2, 0.06, h), rot=(0, 0.4 * (-1) ** i, 0))
+    if i % 3 == 1:
+        box('runy', (x + 0.22, AY - 0.1, (AT0 + AT1) / 2 + 0.3 * (-1) ** (i // 2)), (0.5, 0.06, 0.16))
+for sx in (-1, 1):                                                                          # attic end blocks
+    box('kamien_jasny', (sx * (AW - 0.6), AY + 0.9, (AT0 + AT1) / 2), (1.6, 2.4, AT1 - AT0 + 0.3))
+box('kamien_jasny', (0, AY + 0.9, AT1 + 0.2), (2 * AW + 0.6, 2.4, 0.4))        # attic cornice
+prism('kamien', [(-AW + 0.4, AT1 + 0.4), (AW - 0.4, AT1 + 0.4), (0.0, GT)][::-1], AY + 0.2, AY + 2.2)   # gable
+ang = math.atan2(GT - AT1, AW)
+L = math.hypot(GT - AT1, AW) + 0.8
+for sx in (-1, 1):                                                                          # raking cornice
+    box('kamien_jasny', (sx * AW / 2, AY + 0.6, (AT1 + GT) / 2 + 0.55), (L, 1.4, 0.7), rot=(0, sx * ang, 0))
+box('kamien_jasny', (0, AY + 0.6, GT + 0.9), (1.6, 1.6, 1.4))                   # apex block
+box('sadza', (0, AY + 0.18, GT - 1.6), (3.2, 0.05, 2.0))                                    # soot from the forge
+EM = Vector((0, AY + 0.15, AT1 + 2.6))                                                      # forge emblem
+with frame(xform(EM, (math.pi / 2, 0, 0))):
+    cyl('kamien_ciemny', (0, 0, 0), 2.3, 0.3, segs=14)
+    ring('runy', (0, 0, -0.05), 2.3, 2.6, 0.3, segs=14)
 for sx in (-1, 1):
-    box('zelazo', (sx * 9.4, HY, HZ), (1.4, 5.8, 5.8), bevel=0.28)     # flared faces
-    box('stal', (sx * 10.2, HY, HZ), (0.3, 5.0, 5.0))
-    box('zelazo', (sx * 7.4, HY, HZ + 2.75), (1.0, 1.0, 0.9))          # chain eyes
-    box('zelazo', (sx * 9.2, YF - 0.5, HZ + 9.0), (1.6, 1.6, 1.6), bevel=0.2)   # anchors in the cliff
-    box('zelazo', (sx * 9.2, (YF + HY) / 2 - 0.3, HZ + 9.0), (0.7, abs(HY - YF) + 0.4, 0.7))
-    chain((sx * 9.2, HY, HZ + 8.6), (sx * 7.4, HY, HZ + 3.2), link=0.9, w=0.5)
-box('zar', (10.38, HY, HZ), (0.08, 4.0, 3.8))                           # freshly struck, still glowing face
-box('zloto', (0, HY, HZ), (2.4, 5.3, 5.3), bevel=0.12)                   # gold collar
-for sx in (-1, 1):
-    box('sadza', (sx * 4.6, HY - 2.52, HZ), (4.2, 0.05, 0.22))
-box('drewno', (0, HY, HZ + 7.4), (1.7, 1.7, 9.8), bevel=0.22)            # handle (up)
-for z in (HZ + 3.4, HZ + 9.6):
-    box('zelazo', (0, HY, z), (1.9, 1.9, 0.45))
-box('skora', (0, HY, HZ + 10.6), (1.9, 1.9, 1.6))
-box('zelazo', (0, HY, HZ + 11.8), (2.3, 2.3, 0.8), bevel=0.15)
-box('zelazo', (0, (YF + HY) / 2 - 0.3, HZ + 11.0), (0.6, abs(HY - YF) + 0.4, 0.6))   # stay to the cliff
+    with frame(xform((EM.x, EM.y - 0.25, EM.z + 0.2), (0, sx * 0.75, 0))):
+        box('drewno', (0, 0, -0.3), (0.32, 0.22, 3.2))
+        box('zelazo', (0, 0, 1.45), (1.5, 0.34, 0.75))
+box('zelazo', (EM.x, EM.y - 0.3, EM.z - 1.15), (2.0, 0.3, 0.5))                             # anvil top
+box('zelazo', (EM.x, EM.y - 0.3, EM.z - 1.6), (0.8, 0.3, 0.5))
+box('lawa', (EM.x, EM.y - 0.47, EM.z - 0.9), (1.4, 0.04, 0.12))                             # hot bar on the anvil
 
-# ================================================================================================ EMBER GUTTER (v3)
-# v3: no lavafall. A masonry slag tap high on the cliff feeds a narrow stone chute (rynna) with a 1.1-stud lava
-# ribbon (about 1/3 of the v2 fall) down the cliff into the basin beside the entrance.
+# ================================================================================================ BASIN (v4)
+# v4: the masonry slag tap and stone chute are gone (they read as a lamp post); the east lava crack in the cliff
+# now pours straight into the basin beside the entrance.
 section('rynna')
 GX = 18.0
 NICHE = Vector((18.5, YF - 4.6, FLOOR))
-TAP = Vector((GX, YF - 0.2, ZC - 3.0))
-box('kamien', (GX, YF - 0.3, TAP.z + 0.6), (4.6, 1.6, 4.6))                     # tap frame
-box('kamien_jasny', (GX, YF - 0.6, TAP.z + 3.1), (5.4, 2.2, 0.6))              # lintel / hood
-box('kamien_jasny', (GX, YF - 0.8, TAP.z - 1.75), (5.0, 2.4, 0.5))             # sill
-box('lawa_jasna', (GX, YF - 1.12, TAP.z + 0.6), (2.4, 0.06, 2.6))              # glowing mouth
-for k in range(3):
-    box('zelazo', (GX - 0.8 + k * 0.8, YF - 1.25, TAP.z + 0.6), (0.18, 0.18, 2.9))
-box('sadza', (GX, YF - 0.42, TAP.z + 4.6), (3.6, 0.05, 2.4))
-GUT = [Vector((GX, YF - 1.25, TAP.z - 1.6)), Vector((GX, YF - 1.25, FLOOR + 9.0)), Vector((GX, YF - 1.45, FLOOR + 3.4)),
-       Vector((GX + 0.2, YF - 3.0, FLOOR + 1.7)), Vector((NICHE.x, NICHE.y + 3.2, FLOOR + 1.3))]
-for i in range(len(GUT) - 1):
-    a, b = GUT[i], GUT[i + 1]
-    d = b - a
-    L = d.length
-    zx = d.normalized()
-    nref = Vector((0, -1, 0)) if abs(zx.z) > 0.7 else Vector((0, 0, 1))
-    yx = (nref - zx * nref.dot(zx)).normalized()
-    xx = yx.cross(zx)
-    R = Matrix((xx, yx, zx)).transposed().to_4x4()
-    with frame(Matrix.Translation(a) @ R):
-        box('kamien_ciemny', (0, -0.25, L / 2), (2.7, 0.6, L + 0.3))                  # chute bed
-        for sx in (-1, 1):
-            box('kamien', (sx * 1.1, 0.3, L / 2), (0.5, 0.9, L + 0.3))               # side walls
-        box('lawa', (0, 0.12, L / 2), (1.15, 0.14, L + 0.2))
-        box('lawa_jasna', (0.15, 0.2, L / 2), (0.35, 0.06, L))
-        n = int(L / 4.5)
-        for k in range(1, n + 1):
-            box('zelazo', (0, 0.25, k * L / (n + 1)), (3.0, 1.15, 0.35))              # iron brackets
-    box('kamien_ciemny', a + yx * 0.05, (2.9, 1.2, 1.0) if abs(zx.z) > 0.7 else (2.9, 1.0, 1.2))
 # the basin (niecka) beside the entrance + overflow into a crack at the cliff foot
 ring('kamien_ciemny', (NICHE.x, NICHE.y, FLOOR - 0.6), 3.0, 4.0, 1.5, segs=16)
 for k in range(8):
@@ -964,7 +1086,7 @@ for k in range(4):
           M=xform((NICHE.x + r * math.cos(a), NICHE.y + r * math.sin(a), FLOOR + 0.48), (math.pi / 2, 0, a)))
 ribbon('lawa', [(NICHE.x + 3.4, NICHE.y + 1.4, FLOOR + 0.12), (NICHE.x + 4.2, NICHE.y + 2.8, FLOOR + 0.1),
                 (22.6, YF - 0.8, FLOOR + 0.1)], 0.8, up=(0, 0, 1), thick=0.12)
-shard('skala', (23.2, YF + 0.2, FLOOR - 0.4), 1.8, 2.4, n=5, taper=0.5)
+shard('polka', (23.2, YF + 0.2, FLOOR - 0.4), 1.8, 2.4, n=5, taper=0.5)
 box('lawa_jasna', (22.6, YF - 0.3, FLOOR + 0.5), (1.0, 0.1, 0.9))                # glowing crack
 
 # ================================================================================================ CHIMNEYS (v3)
@@ -1167,11 +1289,11 @@ for (px, py) in PILLARS:
         r = rng.uniform(0.6, 0.85) if k else 1.0
         x, y = px + d * math.cos(a) * (1 if k else 0), py + d * math.sin(a) * (1 if k else 0)
         zt = top if k == 0 else rng.uniform(top - 3.5, top)
-        cyl(rng.choice(('skala', 'skala', 'lupek_ciemny')), (x, y, (FLOOR + 0.8 + zt) / 2), r, zt - FLOOR - 0.8, segs=6,
+        cyl(rng.choice(('polka', 'polka', 'lupek_ciemny')), (x, y, (FLOOR + 0.8 + zt) / 2), r, zt - FLOOR - 0.8, segs=6,
             rot=(0, 0, a2))
         if k and zt < top - 0.3:
             cyl('skala_ciemna', (x, y, zt + 0.12), r * 0.9, 0.25, segs=6, rot=(0, 0, a2))
-    rock('skala', (px, py, top - 1.6), (3.0, 3.0, 2.2), sub=1, amp=0.25)   # capital merging into the vault
+    rock('sklepienie', (px, py, top - 1.6), (3.0, 3.0, 2.2), sub=1, amp=0.25)   # capital merging into the vault
     box('zelazo', (px, py, FLOOR + 6.0), (2.9, 2.9, 0.3), rot=(0, 0, 0.3))  # iron band
 # ember cages on chains
 CAGES = [(-6.0, 2.5), (6.0, 2.5), (-6.5, 22.5), (6.5, 22.5)]
@@ -1504,9 +1626,10 @@ for m, vf in GEO.items():
 ALL = list(col_exp.objects)
 print('TRIS total', total)
 print('SECTIONS', {k: v for k, v in sorted(SEC_TRIS.items(), key=lambda kv: -kv[1])})
-print('EXTERIOR (gora+kominy+fasada+mlot+rynna)', sum(SEC_TRIS.get(k, 0) for k in ('gora', 'kominy', 'fasada', 'mlot', 'rynna')))
+print('EXTERIOR (gora+lava_zewn+kominy+fasada+mlot+rynna)', sum(SEC_TRIS.get(k, 0) for k in ('gora', 'lava_zewn', 'kominy', 'fasada', 'mlot', 'rynna')))
 for k, v in sorted(tris.items(), key=lambda kv: -kv[1]):
     print('  %-34s %6d' % (k, v))
+print("FISSURES top->mid->bottom", [(tuple(round(c, 1) for c in f[len(f) // 2])) for f in FISSURE_PTS], [(tuple(round(c, 1) for c in f[0]), tuple(round(c, 1) for c in f[-1])) for f in FISSURE_PTS])
 print('NPC', {k: (round(v[0], 2), round(v[1], 2), FLOOR, round(math.degrees(ST_ANG[k]), 1)) for k, v in NPC.items()})
 print('SMOKE', SMOKE_AT)
 print('OBJECTS', len(ALL))
@@ -1539,7 +1662,7 @@ if RENDERS:
         pass
     sc.render.threads_mode = 'FIXED'
     sc.render.threads = int(arg('--threads', '2'))
-    sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720
     sc.render.resolution_percentage = int(arg('--pct', '100'))
     sc.view_settings.view_transform = 'AgX' if '--agx' in argv else 'Standard'
     try:
@@ -1743,14 +1866,7 @@ if RENDERS:
         ob.location = loc
         return ob
 
-    for i, (sx, sy, sz) in enumerate(SMOKE_AT):
-        big = i == 0
-        puff((sx, sy, sz + 0.6), 2.4 if big else 1.5, glow_m)
-        for k in range(5 if big else 4):
-            t = k + 1
-            puff((sx + 2.0 * t ** 1.2, sy + 1.0 * t, sz + 2.0 + 3.0 * t), (2.4 if big else 1.6) + 0.9 * t, smoke_m)
-    for k in range(3):
-        puff((QV.x + 0.3 * k, QV.y, FLOOR + 3.0 + 1.3 * k), 0.9 + 0.4 * k, steam_m)
+    # v4: no smoke or steam in the renders either (the game makes them with particles)
 
     # ---- cool moonlight beams in the skylight wells (render only; in game a Beam or SpotLight)
     beam_m = smoke_mat('beam', '#8FA8E0', 0.05, '#6E8CD8', 0.12)
@@ -1793,15 +1909,15 @@ if RENDERS:
     MOON = (0.42, 0.56, 1.0)
     # interior: pool, river, furnace, station lanterns (the game uses <= 6 PointLights, see WPISY.md)
     light('POINT', (C.x, C.y, FLOOR + 3.5), 650, LAVA_C, 2.0)
-    light('POINT', (C.x, C.y, CZ + 4.0), 160, WARM, 1.0)
+    light('POINT', (C.x, C.y, CZ + 4.0), 60, WARM, 1.0)
     for x in (-16, -8, 8, 16):
         light('POINT', (x, C.y, FLOOR + 1.5), 200, LAVA_C, 1.5)
     for lp in LAMPS:
-        light('POINT', lp, 260, WARM, 0.4)
+        light('POINT', lp, 150, WARM, 0.4)
     light('POINT', (FU.x + 1.2, FU.y + 1.6, FLOOR + 2.0), 600, LAVA_C, 0.8)
     light('POINT', (WX + 2.0, 13.0, FLOOR + 6.0), 350, LAVA_C, 1.0)
     for (x, y) in CAGES:
-        light('POINT', (x, y, FLOOR + 8.3), 90, WARM, 0.4)
+        light('POINT', (x, y, FLOOR + 8.3), 50, WARM, 0.4)
     # skylights: cool moonlight down each well + a soft cool fill under it
     for p0, p1 in SKY_AX:
         d = (Vector(p1) - Vector(p0)).normalized()
@@ -1809,17 +1925,20 @@ if RENDERS:
         sp.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
         sp.data.spot_size = math.radians(16)
         sp.data.spot_blend = 0.4
-        light('POINT', Vector(p0) - d * 8.0, 700, MOON, 4.0)
-    # exterior: ember gutter, basin, fire baskets, stair bowls, chimney mouths
-    light('POINT', (GX, YF - 3.0, FLOOR + 12.0), 1200, LAVA_C, 1.5)
-    light('POINT', (GX, YF - 3.0, TAP.z + 0.5), 900, LAVA_C, 1.0)
+        light('POINT', Vector(p0) - d * 8.0, 1200, MOON, 4.0)
+    # exterior: lava cracks, basin, fire baskets, stair bowls, chimney mouths, portal glow
+    for pts in FISSURE_PTS:
+        for q in (pts[len(pts) // 4], pts[len(pts) // 2], pts[(3 * len(pts)) // 4]):
+            rad = Vector((q.x, q.y - EXT_CY, 0.0)).normalized()
+            light('POINT', q + rad * 3.0, 700, LAVA_C, 1.5)
     light('POINT', (NICHE.x, NICHE.y, FLOOR + 3.0), 1800, LAVA_C, 1.5)
     for sx in (-1, 1):
         light('POINT', (sx * (PX + 1.5), PY0 - 4.7, FLOOR + 7.0), 1500, WARM, 0.8)
         light('POINT', (sx * (STW + 0.9), TY0 - 0.2, FLOOR + 5.0), 450, WARM, 0.6)
         light('POINT', (sx * (STW + 0.7), LANDING[0] - 0.6, LANDING[2] + 5.0), 350, WARM, 0.6)
-    light('POINT', (0, YI - 1.0, FLOOR + 4.0), 900, LAVA_C, 2.0)   # glow spilling out of the tunnel
-    light('POINT', (0, HY - 6.0, HZ - 1.0), 1400, WARM, 1.5)       # hammer sign lit from the fire baskets
+    light('POINT', (0, YI - 1.0, FLOOR + 4.0), 2600, LAVA_C, 2.0)   # glow spilling out of the tunnel
+    light('POINT', (0, YI - 6.0, FLOOR + 2.0), 900, LAVA_C, 1.5)    # tunnel runnels
+    light('POINT', (0, AY - 7.0, AT1 + 1.0), 900, WARM, 1.5)        # rune lintel lit from the fire baskets
     for g in GLOW_AT:
         light('POINT', g, 900, LAVA_C, 1.0)
 
