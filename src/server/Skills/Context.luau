@@ -45,6 +45,8 @@
 -- player it hits (services.Interrupt, Logic/Channel "interrupt"; never a monster or a boss).
 -- Cleric A (package G1, Logic/HealerTrunk.relief): Soothing Hand (hook reliefHeal) in healFrom: a heal that restores HP
 -- to a target below HEALER.reliefBelow % gives it a damage reduction of the hook % for HEALER.reliefDuration s.
+-- Cleric A (package G2, Logic/HealerCrown): Bond (hook selfShare) in healFrom returns a share of a heal on another
+-- player to the healer; Rescue Flash multiplies every ctx.heal of its cast by ctx.healBoost (SkillService sets it).
 -- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on adds an Embers stack (emberStacks
 -- hook) and counts for Forge of Wrath (cdrEveryN hook, services.ReduceCooldowns); a followZone cast's healing field and
 -- lingering zones stand at the caster at every tick.
@@ -66,6 +68,7 @@ local Drawbacks = require(Shared.Logic.Drawbacks)
 local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
+local HealerCrown = require(Shared.Logic.HealerCrown)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Hammer = require(Shared.Logic.Hammer)
 local PartyLuck = require(Shared.Logic.PartyLuck)
@@ -135,6 +138,8 @@ export type Ctx = {
 	manaFraction: number,
 	-- S80: Arcane Charges and empowered of this cast, 1 = none
 	castMul: number,
+	-- Cleric A G2 (Rescue Flash): every heal of this cast (ctx.heal) x this, 1 = none
+	healBoost: number,
 	-- S80: Arcane Charges Arcane Discharge consumed (the clients grow the bolt, `ch`)
 	chargesSpent: number?,
 	-- S80: the CostMods this cast paid with (Arcane Torrent drains with the same)
@@ -354,6 +359,15 @@ function Context.healFrom(healer: Player, target: Player, amount: number): (numb
 		local maxHp = services.Stat.GetValue(target, "maxHp")
 		if services.Resource.Get(target) >= maxHp - 0.5 then
 			services.StatusEffect.GrowShield(Entity.GetPlayerEntity(target), healer, attempted - healed, fortress)
+		end
+	end
+	-- Cleric A G2, Bond (hook selfShare = %): a share of the HP restored to another player heals the healer
+	local share = HealerCrown.share(services.PassiveHook(healer, HealerCrown.HOOKS.selfShare), healed, target == healer)
+	if share > 0 and not services.Resource.IsDead(healer) then
+		local back = services.Resource.Heal(healer, share, healer)
+		local own = Entity.GetPlayerEntity(healer)
+		if back > 0 and own then
+			services.Combat.QueueFx(Entity.Position(own), { k = "heal", e = own.id, s = own.id, a = math.floor(back) })
 		end
 	end
 	if healed > 0 then
@@ -761,6 +775,7 @@ function Context.new(
 		tag = tag,
 		manaFraction = 0,
 		castMul = 1,
+		healBoost = 1,
 		chargesSpent = nil,
 		costMods = nil,
 		services = services,
@@ -1076,7 +1091,7 @@ function Context.new(
 			return result
 		end,
 		heal = function(target: Player, amount: number): (number, number)
-			return Context.healFrom(player, target, amount)
+			return Context.healFrom(player, target, amount * ctx.healBoost) -- G2 Rescue Flash
 		end,
 		shield = function(entity: any, amount: number, duration: number, opts: { [string]: any }?)
 			if amount <= 0 or duration <= 0 then
