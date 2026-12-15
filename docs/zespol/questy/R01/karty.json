@@ -1,0 +1,163 @@
+{
+ "id": "audyt-questy2",
+ "tytul": "Questy: audyt głęboki (11 działów)",
+ "obszar": "questy",
+ "data": "2026-12-15",
+ "opis": "Każdy kawałek questów sprawdził osobny agent, potem krytyk. Rozwija wcześniejszą kartę „Questy” z audytu systemów. Oceń każdą propozycję: co ≥80 robimy w fazie 2, notatka zmienia kierunek.",
+ "karty": [
+  {
+   "id": "questy.spojne",
+   "dzial": "Questy",
+   "tytul": "Wspólne zasady questów",
+   "autor": "Producent + krytyk",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "12 decyzji, które łączą wszystkie audyty: kolory (fabuła złoto, poboczne bursztyn, powtarzalne błękit), jedno słowo „Prowadź”, jedno zdanie celu „Teraz” wszędzie, „Prowadź” = 1 quest, „Śledź” = fabuła + 3, budżet EXP 14/8/3/10%, ogłoszenia dnia 4/6/8%, mini-bossowie 7/12/18, wzór posterunku. Pełna lista: docs/zespol/questy/R01/SPOJNE.md.",
+   "gdzie": "Cały system questów",
+   "obrazy": []
+  },
+  {
+   "id": "questy.fabula",
+   "dzial": "Questy",
+   "tytul": "Fabuła 1–100: tempo, Mira, finał",
+   "autor": "Dyrektor świata + pisarz",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Historia jest dobrze napisana, ale po poz. 45 rzednie: na Szczytach quest fabularny co ok. 2 h gry. Ilvar ginie bez walki (przytrzymaj 5 s), zakończenie czeka na poz. 100, Mira znika po Łąkach. Proponuję: Mirę (ostatnia z rodu Vael) przez całą grę, walkę z Ilvarem w 3 fazach, krótkie questy fabularne co 2 poziomy, mini-bossów (Basior 7, Herszt 12, Grimrok 18) i Cierń jako widoczną nagrodę.",
+   "gdzie": "Łańcuch fabuły 1–100, scenki rozdziałów, finał na Iglicy",
+   "obrazy": [
+    "img/fabula.png"
+   ]
+  },
+  {
+   "id": "questy.pierwsza-godzina",
+   "dzial": "Questy",
+   "tytul": "Pierwsza godzina: walka w 2. minucie",
+   "autor": "Dyrektor gameplayu + dyrektor świata",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Dziś nowy gracz przez ok. 7 minut chodzi po mieście (kapitan, lekarka, kowal, portal), zanim kogoś uderzy. Miksturę pije przy pełnym zdrowiu, haczyk fabuły dopiero ok. 35. minuty. Proponuję: walka i Heroiczny miecz w 2. minucie, mikstura gdy boli, kowal i lekarka na poz. 3, szron w lecie w 4. minucie, Mira od początku, mini-boss na poz. 7, pasek prezentów do poz. 10.",
+   "gdzie": "Start gry: plac, brama, Łąki, poziomy 1–15",
+   "obrazy": [
+    "img/pierwsza-godzina.png"
+   ]
+  },
+  {
+   "id": "questy.poboczne",
+   "dzial": "Questy",
+   "tytul": "Łuki poboczne: pamiątki i flagowce",
+   "autor": "Dyrektor świata + pisarz",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "109 questów pobocznych ma dobre historie, ale prawie każdy łuk kończy się losową zbroją, EXP jest mało, a 39 questów każe wracać do miasta. Proponuję pamiątkę (tytuł lub wygląd) za każdy łuk, tytuł za całą krainę, 4 dłuższe łuki flagowe z wyborem, który zmienia zakończenie, „Archiwum” Anzelma i zleceniodawców przy posterunkach.",
+   "gdzie": "NPC z „!” w każdej krainie, dziennik",
+   "obrazy": [
+    "img/poboczne.png"
+   ]
+  },
+  {
+   "id": "questy.dialogi",
+   "dzial": "Questy",
+   "tytul": "Okno rozmowy z NPC i questa",
+   "autor": "Projektant UI + pisarz",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Dziś przyjęcie questa to 6 kliknięć i 2 okna, a nagrodę widać dopiero na 3. stronie. Kroki „porozmawiaj” to quiz z oczywistą odpowiedzią, a odpowiedzi blokują „Dalej” i ukrywają efekt. Proponuję jedno okno z dużym portretem: krótkie zdanie, cel i nagroda od razu, „Przyjmij” w 2 kliknięciach, pytania nieobowiązkowe ze znaczkiem efektu, oddanie i następny quest bez zamykania okna.",
+   "gdzie": "Rozmowa z każdym NPC (E)",
+   "obrazy": [
+    "img/dialogi.png"
+   ]
+  },
+  {
+   "id": "questy.dziennik",
+   "dzial": "Questy",
+   "tytul": "Dziennik questów: zakładka Teraz",
+   "autor": "Projektant UI + dyrektor gameplayu",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Dziś trzeba przeklikać 6 zakładek, żeby zobaczyć, co robić; karty są wysokie i pełne tekstu, a dziennik nie mówi, gdzie iść. Proponuję zakładkę Teraz ze wszystkim, co trwa (gotowe do oddania na górze), zakładki z licznikami, jedną linię na quest z krainą i odległością, panel szczegółów, przyciski Prowadź i Śledź oraz Kronikę ukończonych.",
+   "gdzie": "Okno Questy (L), PC i telefon",
+   "obrazy": [
+    "img/dziennik.png"
+   ]
+  },
+  {
+   "id": "questy.cele",
+   "dzial": "Questy",
+   "tytul": "Tracker Cele: linia Teraz",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Na telefonie trackera prawie nie widać (mieści się 1 linia), a na PC to długa lista tytułów z 4 różnymi strzałkami. Proponuję na górze linię „Teraz” z krokiem, odległością i kompasem, klik w quest = Prowadź, najwyżej 6 wpisów, na telefonie pigułkę „Teraz”, wyraźne ukończenie celu i jedną linię „Odliczanie”.",
+   "gdzie": "HUD pod minimapą (PC), lewy stos (telefon)",
+   "obrazy": [
+    "img/cele.png"
+   ]
+  },
+  {
+   "id": "questy.znaczniki",
+   "dzial": "Questy",
+   "tytul": "Znaczniki questów i prowadzenie",
+   "autor": "Projektant UI + dyrektor świata",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Dziś każdy quest ma ten sam złoty „!”: nie widać, co jest historią, a co powtarzalną robotą. Po 15. poziomie znika prowadzenie, a strzałka idzie na przełaj przez skały. Proponuję: tarcza = fabuła, koło = poboczne, niebieski żeton = powtarzalne; romb celu z metrami na każdym poziomie; jodełki po drodze; strefa zabijania obrysowana na minimapie z licznikiem.",
+   "gdzie": "Nad NPC, minimapa, mapa (M), strzałka w świecie",
+   "obrazy": [
+    "img/znaczniki.png"
+   ]
+  },
+  {
+   "id": "questy.nagrody",
+   "dzial": "Questy",
+   "tytul": "Nagrody z questów i tempo EXP",
+   "autor": "Balansista + dyrektor gameplayu",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Na Łąkach prawie cały EXP dają questy, a po 20. poziomie nagle trzeba bić potwory. Od 45. poziomu dzienne ogłoszenia dają 2–3× więcej EXP niż cała fabuła. Fabuła nie daje sprzętu, a oddanie questu to krótki toast. Proponuję: fabuła 14% EXP, ogłoszenia dnia niżej (4/6/8%), przedmiot do wyboru co kilka questów, tytuł i okno „wow” na końcu rozdziału, EXP jako % paska.",
+   "gdzie": "Oddanie questu, okno questa, pasek EXP",
+   "obrazy": [
+    "img/nagrody.png"
+   ]
+  },
+  {
+   "id": "questy.powtarzalne",
+   "dzial": "Questy",
+   "tytul": "Tablica: Dziś, Tydzień, Łowy",
+   "autor": "Dyrektor gameplayu + projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Dzienne ogłoszenia płacą tyle samo za 5 ryb co za bossa, zadanie z wydarzeniem świata każe czekać nawet godzinę, seria zeruje się po jednym dniu przerwy, a nagrody odbiera się tylko w mieście. Proponuję: 3 zakładki, cel w tytule karty, nagrodę wg trudności (4/6/8%), serię z ochroną i nagrodami na 7/14/30 dzień, „Szlak dnia” i odbiór na każdej tablicy.",
+   "gdzie": "Tablica ogłoszeń na placu i w posterunkach",
+   "obrazy": [
+    "img/powtarzalne.png"
+   ]
+  },
+  {
+   "id": "questy.teksty",
+   "dzial": "Questy",
+   "tytul": "Teksty questów: krócej i spójniej",
+   "autor": "Pisarz + krytyk",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Fabuła jest dobra, ale cele pobocznych to wyliczanki, a nie jasne zdania, a „Opowieść” powtarza cele. Po angielsku 21 postaci ma inne imię, Lodowa Straż ma 3 nazwy, często wraca „przerzedź” i „Weź to”. Proponuję jedno zdanie celu pod tytułem (do 60 znaków), krótką opowieść zamiast instrukcji, najwyżej 3 strony rozmowy, słownik nazw z testem i jedno imię w obu językach.",
+   "gdzie": "Dziennik, rozmowa z NPC, tracker",
+   "obrazy": [
+    "img/teksty.png"
+   ]
+  },
+  {
+   "id": "questy.otwarty-swiat",
+   "dzial": "Questy",
+   "tytul": "Questy w jednym świecie",
+   "autor": "Dyrektor świata + dyrektor techniczny",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Questy wskazują dziś miejsca liczbami (90 kotwic, 13 celów, 11 eskort), a strzałka prowadzi przez portale. Po połączeniu krain cele trafiłyby w skały. Proponuję cele po nazwie miejsca, prowadzenie przez przełęcze, łańcuch Wilczego Wąwozu (19–21) zamiast questu „portal”, questy odkrywania, wydarzenia na drodze i łuki bandytów, wilków i goblinów.",
+   "gdzie": "Strzałka, eskorty, przejścia między krainami",
+   "obrazy": [
+    "img/otwarty-swiat.png"
+   ]
+  }
+ ]
+}
