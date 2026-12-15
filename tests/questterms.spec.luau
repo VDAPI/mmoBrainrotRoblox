@@ -117,7 +117,6 @@ describe("quest glossary (UI-ZASADY §3)", function()
 		["hud.stack.timers"] = "Odliczanie",
 		["timers.title"] = "Odliczanie",
 		["quest.history"] = "Kronika",
-		["tracker.pick.arrow"] = "Prowadź",
 		["tracker.pick.walk"] = "Prowadź",
 		["tracker.group.daily"] = "Ogłoszenia",
 		["tracker.group.weekly"] = "Ogłoszenia",
