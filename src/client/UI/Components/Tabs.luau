@@ -32,7 +32,9 @@ local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
 type UsedAs<T> = Fusion.UsedAs<T>
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-export type Tab = { id: string, label: UsedAs<string> }
+-- Audit R01 (guild window P2, P6): `icon` stands before the label (a tab may be its icon alone: label ""), `badge`
+-- lights a small "!" in the tab's corner while something waits there.
+export type Tab = { id: string, label: UsedAs<string>, icon: string?, badge: UsedAs<boolean>? }
 
 export type Props = {
 	Tabs: { Tab },
@@ -71,11 +73,23 @@ local function Tabs(scope: Scope, props: Props): Instance
 	local lastPos = scope:Value(Vector2.zero)
 	local lastSize = scope:Value(Vector2.zero)
 
+	-- Each tab's drawn text: its icon, then its label.
+	local labelOf: { UsedAs<string> } = {}
+	for index, tab in props.Tabs do
+		local icon = tab.icon
+		labelOf[index] = if icon
+			then scope:Computed(function(use): string
+				local label = use(tab.label)
+				return if label == "" then icon else `{icon} {label}`
+			end)
+			else tab.label
+	end
+
 	-- The look of the row for the strip's width (virtual pixels of the strip).
 	local fit = scope:Computed(function(use): WindowFrame.TabFit
 		local labels = {}
-		for _, tab in props.Tabs do
-			table.insert(labels, use(tab.label))
+		for index in props.Tabs do
+			table.insert(labels, use(labelOf[index]))
 		end
 		local unit = use(ruler).X / RULER
 		local room = if unit > 0 then use(stripSize).X / unit - 2 * EDGE else math.huge
@@ -97,8 +111,8 @@ local function Tabs(scope: Scope, props: Props): Instance
 		local room = use(stripSize).X / unit - 2 * EDGE
 		local count = #props.Tabs
 		local each = math.floor((room - (count - 1) * WindowFrame.TAB_GAP) / count)
-		for _, tab in props.Tabs do
-			if TextCaps.width(TextCaps.plain(use(tab.label)), f.size) + 2 * f.pad > each then
+		for index in props.Tabs do
+			if TextCaps.width(TextCaps.plain(use(labelOf[index])), f.size) + 2 * f.pad > each then
 				return nil
 			end
 		end
@@ -121,7 +135,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 				local width = use(even)
 				if not width then
 					local f = use(fit)
-					width = TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, f.size) + 2 * f.pad
+					width = TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, f.size) + 2 * f.pad
 				end
 				return UDim2.new(0, width, 1, -barSpace)
 			end),
@@ -129,7 +143,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				return Wood.stoneFace(use(isSelected), use(hovered))
 			end),
-			Text = tab.label,
+			Text = labelOf[index],
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = textSize,
 			TextColor3 = scope:Computed(function(use): Color3
@@ -170,6 +184,27 @@ local function Tabs(scope: Scope, props: Props): Instance
 					BorderSizePixel = 0,
 					Visible = isSelected,
 				}),
+				-- audit R01: the "!" while something waits in the tab (inside its corner: the strip clips past it)
+				if tab.badge
+					then scope:New("TextLabel")({
+							Name = "Badge",
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.new(1, -2, 0, 3),
+							Size = UDim2.fromOffset(18, 18),
+							BackgroundColor3 = Theme.Iron.Danger,
+							Visible = tab.badge,
+							Text = "!",
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Caption,
+							TextColor3 = Theme.Iron.DangerText,
+							ZIndex = 2,
+							[Children] = {
+								scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+								-- the tab's padding would push it in: it stands against the tab's own edge
+								scope:New("UIStroke")({ Color = Theme.Stone.Edge, Thickness = 1 }),
+							},
+						}) :: any
+					else nil,
 			},
 		}
 		-- the row's ends tell whether tabs stand past an edge of the strip

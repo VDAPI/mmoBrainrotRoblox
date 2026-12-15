@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 
 local Clock = require(Shared.Util.Clock)
+local Ingredients = require(Shared.Logic.Ingredients)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Log = require(Shared.Util.Log)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
@@ -74,12 +75,14 @@ local function startRecipe(player: Player, npcId: string, recipeId: string): (bo
 	if char.gold < recipe.gold then
 		return false, "shop.error.gold"
 	end
-	for _, ingredient in recipe.ingredients do
-		if InventoryService.Count(player, ingredient.id) < ingredient.n then
-			return false, "smith.missing"
-		end
+	-- owner 2026-12-15: an ingredient may have a stand-in (Logic/Ingredients: reed root, ink)
+	local plan = Ingredients.plan(recipe.ingredients, function(id: string): number
+		return InventoryService.Count(player, id)
+	end)
+	if not plan then
+		return false, "smith.missing"
 	end
-	for _, ingredient in recipe.ingredients do
+	for _, ingredient in plan do
 		InventoryService.Remove(player, ingredient.id, ingredient.n)
 	end
 	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)

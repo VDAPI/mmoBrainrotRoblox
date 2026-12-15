@@ -790,7 +790,7 @@ local function inviteLocal(c: Current): number
 		local players: { Player } = {}
 		for _, bracket in group do
 			byBracket[bracket] = group
-			for _, player in here[bracket] or {} do
+			for _, player in (here[bracket] or {}) :: { Player } do
 				table.insert(players, player)
 			end
 		end
@@ -859,7 +859,7 @@ local function startLocal(c: Current): number
 	for _, b in Arena.BRACKETS do
 		local entries = byBracket[b.id]
 		if entries then
-			local group = groupOf[b.id] or { b.id }
+			local group: { string } = groupOf[b.id] or { b.id }
 			-- signup order from the store (the local fake keeps it); the rating decides first anyway
 			for _, member in group do
 				local signups = Store.readSignups("local", c.id, member)
@@ -1057,7 +1057,7 @@ local function organize(c: Current)
 		local range = Tourney.groupRange(group)
 		local entries: { Tourney.Entry } = {}
 		for _, bracket in group do
-			for _, e in all[bracket] or {} do
+			for _, e in (all[bracket] or {}) :: { Tourney.Entry } do
 				table.insert(entries, e)
 			end
 		end
@@ -1107,7 +1107,9 @@ local function organize(c: Current)
 		end
 	end
 	for _, group in Tourney.groups(counts) do
-		local ok, err = pcall(groupOf, group)
+		local ok, err = pcall(function()
+			groupOf(group)
+		end)
 		if not ok then
 			log:error("tournament %s group %s: organizing failed: %s", c.id, group[1], tostring(err))
 		end
@@ -1202,7 +1204,7 @@ local function signup(player: Player, sign: boolean): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	local s = signed :: { id: string, bracket: string }
+	local s = (signed :: any) :: { id: string, bracket: string }
 	local mode: Mode = modeOf(c.id, c.test)
 	if not Store.unsign(mode, s.id, s.bracket, key) then
 		return false, "tourney.error.service"
@@ -1270,7 +1272,7 @@ local function watch(player: Player, bracket: string): (boolean, string?)
 	if c.phase ~= "running" or c.test or modes[c.id] ~= "global" or Arena.bracket(bracket) == nil then
 		return false, "tourney.error.noLive"
 	end
-	local record = records[`{c.id}_{bracket}`]
+	local record: Store.Record? = records[`{c.id}_{bracket}`]
 	if record == nil then
 		local ok, value = Store.readServer("global", c.id, bracket)
 		record = if ok then value else nil

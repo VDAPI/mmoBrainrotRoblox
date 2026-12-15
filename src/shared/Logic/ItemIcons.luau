@@ -74,6 +74,20 @@ local MATERIAL_ALIASES: { [string]: string } = {
 	rime_crystal = "mat/frost_scale",
 	mammoth_hide = "mat/yeti_fur",
 	giant_rune = "mat/frost_scale",
+	-- owner 2026-12-15: fishing finds, until their own pictures (docs/wyglad/BRAKI-GRAFIK.md)
+	find_reedroot = "mat/herb",
+	find_pearl = "mat/essence_shard",
+	find_black_pearl = "mat/essence_crystal",
+	find_ink = "mat/venom_sac",
+	find_ember_shard = "mat/magma_shard",
+	find_frost_shard = "mat/frost_scale",
+}
+-- owner 2026-12-15: the Master Angler's rods show the drawn rod (tinted only by name colour) until their own pictures
+local TOOL_ALIASES: { [string]: string } = {
+	rod_oak = "tool/fishing_rod",
+	rod_sea = "tool/fishing_rod",
+	rod_master = "tool/fishing_rod",
+	rod_leviathan = "tool/fishing_rod",
 }
 
 -- Code-drawn atlas key (Atlas.ICONS) of a definition and whether the accent comes from def.icon.color.
@@ -102,7 +116,7 @@ function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 		end
 		return MATERIAL_ALIASES[def.id] or `mat/{def.id}`, false
 	elseif def.category == "tool" then
-		return `tool/{def.id}`, false
+		return TOOL_ALIASES[def.id] or `tool/{def.id}`, false
 	end
 	local misc = DATA_ACCENT_MISC[def.category]
 	if misc then

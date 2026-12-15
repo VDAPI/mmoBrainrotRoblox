@@ -2,13 +2,18 @@
 -- Shared bits of the guild window tabs: server calls with error toasts, small labelled rows.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GuildProgressData = require(ReplicatedStorage.Shared.Data.GuildProgress)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
+local Sounds = require(script.Parent.Parent.Parent.Sounds)
+local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 
 local Children = Fusion.Children
 
@@ -32,6 +37,33 @@ function Common.modalInvoke(name: string, ...: any): (boolean, string?)
 		return false, Text.now(err or "error.internal")
 	end
 	return true, nil
+end
+
+-- Audit R01 (P1): takes the Dragon Shards of weekly goal `index` (the Goals tab's cards and the Overview's goals tile).
+function Common.claimGoal(index: number)
+	task.spawn(function()
+		if Common.invoke("GuildClaimGoal", index) then
+			Sounds.play("levelUp")
+			Toast.push(Text.now("guild.goal.claimedToast", { shards = GuildProgressData.Rules.claimShards }), "success")
+		end
+	end)
+end
+
+-- Audit R01 (P7): makes the guild's chat channel (Guild/Runtime: a TextChannel with the GuildId attribute) the chat
+-- target, one click instead of finding its tab in the chat window.
+function Common.focusChat()
+	local guildId = State.Get({ "character", "guildId" })
+	local config = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
+	for _, child in TextChatService:GetChildren() do
+		if child:IsA("TextChannel") and guildId ~= nil and child:GetAttribute("GuildId") == guildId then
+			if config then
+				config.TargetTextChannel = child
+			end
+			Toast.push(Text.now("guild.chat.ready"), "info")
+			return
+		end
+	end
+	Toast.push(Text.now("guild.chat.missing"), "error")
 end
 
 -- "Label: value" line.
