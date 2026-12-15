@@ -58,6 +58,7 @@ export type Aura = {
 	stats: { [string]: number }, -- resolved at the node's rank (x nodeScale); value categories: { value = n }
 	shape: "circle" | "behind",
 	radius: number,
+	othersOnly: boolean?, -- audyt-spolecznosc 2026-12-15 (P6): a class aura, never on its owner
 }
 export type EditAction = "buy" | "refund" | "chooseBp" | "changeBp" | "switchSet" | "copySet"
 -- dead (S58): only the build set actions read it; nil = false. level (S138): a refund below
