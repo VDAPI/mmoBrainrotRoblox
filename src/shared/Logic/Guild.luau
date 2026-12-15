@@ -7,6 +7,7 @@
 -- (`perms`, defaults in Data/GuildProgress.RANK_DEFAULTS), the guild level from `exp` (gates skill levels), the guild
 -- log, the banner. The vault lives in Logic/GuildBank, guild EXP and weekly goals in Logic/GuildProgress.
 
+local Config = require("../Config")
 local GuildProgressData = require("../Data/GuildProgress")
 local GuildBanners = require("../Data/GuildBanners")
 local GuildSkills = require("../Data/GuildSkills")
@@ -48,6 +49,14 @@ export type Member = {
 }
 
 export type Settings = { guildPvpProtection: boolean }
+
+-- 2026-12-15 (audyt-spolecznosc, members P1): how the guild takes new members from the guild board. "open" = anyone
+-- at `minLevel` joins at once, "ask" = a request an officer accepts, "closed" = invitations only (not on the board).
+export type RecruitMode = "open" | "ask" | "closed"
+export type Recruit = { mode: RecruitMode, minLevel: number, ad: string }
+
+-- A request to join (key = member key of the asking character), kept Config.GuildRecruit.requestDays.
+export type Request = { userId: number, charId: string, name: string, class: string, level: number, t: number }
 
 -- S159g: one line of the guild log (newest last). k = kind ("deposit" | "withdraw" | "put" | "take" | "upgrade" |
 -- "goal" | "level" | "join" | "leave" | "kick" | "rank"), n = member name, a = amount / level, i = item id, r = rarity,
@@ -104,6 +113,8 @@ export type GuildData = {
 	bankWeek: BankWeek?,
 	patrons: { w: number, keys: { string }, names: { string } }?,
 	bankGoal: { k: string, id: string }?,
+	recruit: Recruit?, -- 2026-12-15 (audyt-spolecznosc): nil = "ask" from level 1 without an ad
+	requests: { [string]: Request }?,
 }
 
 local Rules = GuildSkills.Rules
@@ -439,7 +450,17 @@ export type NewGuild = {
 	tag: string,
 	founder: Member,
 	now: number,
+	-- 2026-12-15 (audyt-spolecznosc, members P7): the banner picked in the founding form (level-1 emblems and colours)
+	banner: { e: string, c: string }?,
 }
+
+-- Whether an emblem and a colour are open to a guild at `level`.
+function Guild.bannerOpen(emblem: string, colour: string, level: number): boolean
+	return GuildBanners.isEmblem(emblem)
+		and GuildBanners.isColour(colour)
+		and GuildBanners.emblem(emblem).level <= level
+		and GuildBanners.colour(colour).level <= level
+end
 
 function Guild.create(info: NewGuild): GuildData
 	local founder = table.clone(info.founder)
@@ -462,7 +483,9 @@ function Guild.create(info: NewGuild): GuildData
 		vault = {},
 		log = {},
 		perms = {},
-		banner = { e = GuildBanners.DEFAULT_EMBLEM, c = GuildBanners.DEFAULT_COLOUR },
+		banner = if info.banner and Guild.bannerOpen(info.banner.e, info.banner.c, 1)
+			then { e = info.banner.e, c = info.banner.c }
+			else { e = GuildBanners.DEFAULT_EMBLEM, c = GuildBanners.DEFAULT_COLOUR },
 	}
 end
 
@@ -580,6 +603,7 @@ function Guild.transfer(guild: GuildData?, actorKey: string, targetKey: string):
 	target.rank = "leader"
 	g.members[actorKey].rank = "officer"
 	g.leaderCharId = targetKey
+	Guild.addLog(g, { t = os.time(), k = "leader", n = target.name }) -- 2026-12-15 (audyt-spolecznosc P6)
 	bump(g)
 	return true, nil
 end
@@ -752,6 +776,8 @@ function Guild.setMotd(guild: GuildData?, actorKey: string, text: string): (bool
 		return false, "guild.error.motd"
 	end
 	g.motd = text
+	local actor = g.members[actorKey]
+	Guild.addLog(g, { t = os.time(), k = "motd", n = actor and actor.name }) -- 2026-12-15 (audyt-spolecznosc P6)
 	bump(g)
 	return true, nil
 end
@@ -903,6 +929,268 @@ function Guild.seen(guild: GuildData?, key: string, now: number): (boolean, stri
 	member.lastSeen = now
 	bump(guild :: GuildData)
 	return true, nil
+end
+
+-- Recruitment, requests, absent leader (2026-12-15, audyt-spolecznosc members P1/P4) ------------------------------------
+
+local R = Config.GuildRecruit
+local DAY = 86400
+local MODES: { [string]: boolean } = { open = true, ask = true, closed = true }
+
+-- The recruitment of a guild (defaults for records without one: requests from level 1, no ad).
+function Guild.recruit(guild: any?): Recruit
+	local r = type(guild) == "table" and guild.recruit
+	if type(r) ~= "table" then
+		return { mode = "ask", minLevel = 1, ad = "" }
+	end
+	return {
+		mode = if MODES[r.mode] then r.mode else "ask",
+		minLevel = if type(r.minLevel) == "number" then r.minLevel else 1,
+		ad = if type(r.ad) == "string" then r.ad else "",
+	}
+end
+
+-- Whether a character of `level` may enter through the board: (ok, errorKey?). Checks the mode, the level and room.
+function Guild.canEnter(guild: GuildData?, level: number): (boolean, string?)
+	local ok, err = alive(guild)
+	if not ok then
+		return false, err
+	end
+	local g = guild :: GuildData
+	local r = Guild.recruit(g)
+	if r.mode == "closed" then
+		return false, "guild.error.closed"
+	end
+	if level < r.minLevel then
+		return false, "guild.error.minLevel"
+	end
+	if Guild.memberCount(g) >= Guild.memberLimit(g.skills) then
+		return false, "guild.error.full"
+	end
+	return true, nil
+end
+
+-- Members with "invite" set the recruitment; `ad` is the one line on the board (filtered by the server).
+function Guild.setRecruit(
+	guild: GuildData?,
+	actorKey: string,
+	mode: string,
+	minLevel: number,
+	ad: string
+): (boolean, string?)
+	local ok, err = alive(guild)
+	if not ok then
+		return false, err
+	end
+	local g = guild :: GuildData
+	if not Guild.can(rankOf(g, actorKey), "invite", g) then
+		return false, "guild.error.permission"
+	end
+	local length = utf8.len(ad)
+	if not MODES[mode] or minLevel ~= math.floor(minLevel) or minLevel < 1 or minLevel > Config.MaxLevel then
+		return false, "error.badRequest"
+	end
+	if length == nil or length > R.adMax then
+		return false, "guild.error.ad"
+	end
+	g.recruit = { mode = mode :: RecruitMode, minLevel = minLevel, ad = ad }
+	bump(g)
+	return true, nil
+end
+
+-- Drops requests older than Config.GuildRecruit.requestDays (no version bump: done inside other changes).
+function Guild.pruneRequests(guild: GuildData, now: number): number
+	local requests = guild.requests
+	if type(requests) ~= "table" then
+		return 0
+	end
+	local dropped = 0
+	for key, request in requests do
+		if type(request) ~= "table" or now - (tonumber(request.t) or 0) > R.requestDays * DAY then
+			requests[key] = nil
+			dropped += 1
+		end
+	end
+	return dropped
+end
+
+-- The requests waiting now, oldest first, each with its member key.
+function Guild.requestList(guild: any?, now: number): { Request & { key: string } }
+	local list = {}
+	local requests = type(guild) == "table" and guild.requests
+	if type(requests) ~= "table" then
+		return list
+	end
+	for key, request in requests do
+		if type(request) == "table" and now - (tonumber(request.t) or 0) <= R.requestDays * DAY then
+			local row = table.clone(request) :: any
+			row.key = key
+			table.insert(list, row)
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.t ~= b.t then
+			return a.t < b.t
+		end
+		return a.key < b.key
+	end)
+	return list
+end
+
+-- A character asks to join (guild "ask"). Fails when it may not enter, already asked or the list is full.
+function Guild.ask(guild: GuildData?, request: Request, now: number): (boolean, string?)
+	local ok, err = Guild.canEnter(guild, request.level)
+	if not ok then
+		return false, err
+	end
+	local g = guild :: GuildData
+	local key = Guild.memberKey(request.userId, request.charId)
+	if g.members[key] then
+		return false, "guild.error.alreadyMember"
+	end
+	Guild.pruneRequests(g, now)
+	local requests: { [string]: Request } = g.requests or {}
+	g.requests = requests
+	if requests[key] then
+		return false, "guild.error.asked"
+	end
+	local n = 0
+	for _ in requests do
+		n += 1
+	end
+	if n >= R.requestMax then
+		return false, "guild.error.requestsFull"
+	end
+	local entry = table.clone(request)
+	entry.t = now
+	requests[key] = entry
+	bump(g)
+	return true, nil
+end
+
+-- Takes a request back (the asking character, a join elsewhere). Fails ("unchanged") when there is none.
+function Guild.dropRequest(guild: GuildData?, key: string): (boolean, string?)
+	local ok, err = alive(guild)
+	if not ok then
+		return false, err
+	end
+	local g = guild :: GuildData
+	if not (g.requests and g.requests[key]) then
+		return false, "unchanged"
+	end
+	g.requests[key] = nil
+	bump(g)
+	return true, nil
+end
+
+-- An officer (the "invite" right) accepts or turns down a request; accepting makes the character a member
+-- (Guild.join: room checked again), offline too.
+function Guild.answer(
+	guild: GuildData?,
+	actorKey: string,
+	key: string,
+	accept: boolean,
+	now: number
+): (boolean, string?)
+	local ok, err = alive(guild)
+	if not ok then
+		return false, err
+	end
+	local g = guild :: GuildData
+	if not Guild.can(rankOf(g, actorKey), "invite", g) then
+		return false, "guild.error.permission"
+	end
+	Guild.pruneRequests(g, now)
+	local request = g.requests and g.requests[key]
+	if not request then
+		return false, "guild.error.requestGone"
+	end
+	if accept then
+		local joined, reason = Guild.join(g, {
+			userId = request.userId,
+			charId = request.charId,
+			name = request.name,
+			class = request.class,
+			level = request.level,
+			rank = "member",
+			joinedAt = now,
+			contributed = 0,
+		}, now)
+		if not joined then
+			return false, reason
+		end
+	end
+	(g.requests :: { [string]: Request })[key] = nil
+	bump(g)
+	return true, nil
+end
+
+-- Whether the leader has been away Config.GuildRecruit.claimDays or longer.
+function Guild.leaderAbsent(guild: GuildData, now: number): boolean
+	local leader = guild.members[guild.leaderCharId]
+	return leader == nil or now - Guild.lastSeen(leader) >= R.claimDays * DAY
+end
+
+-- The member who may take over a guild whose leader is away: the highest rank among the members seen in the last
+-- claimDays, then the longest in the guild (then the key, so every server agrees). nil while the leader plays.
+function Guild.claimCandidate(guild: GuildData, now: number): string?
+	if not Guild.leaderAbsent(guild, now) then
+		return nil
+	end
+	local since = now - R.claimDays * DAY
+	local best: string? = nil
+	for key, member in guild.members do
+		if key == guild.leaderCharId or Guild.lastSeen(member) < since then
+			continue
+		end
+		local current = best and guild.members[best]
+		if
+			not current
+			or Guild.outranks(member.rank, current.rank)
+			or (
+				member.rank == current.rank
+				and (
+					member.joinedAt < current.joinedAt
+					or (member.joinedAt == current.joinedAt and key < (best :: string))
+				)
+			)
+		then
+			best = key
+		end
+	end
+	return best
+end
+
+-- The candidate takes over: leader now, the absent leader becomes an officer (a line in the log).
+function Guild.claim(guild: GuildData?, key: string, now: number): (boolean, string?)
+	local ok, err = alive(guild)
+	if not ok then
+		return false, err
+	end
+	local g = guild :: GuildData
+	if not g.members[key] then
+		return false, "guild.error.notMember"
+	end
+	if Guild.claimCandidate(g, now) ~= key then
+		return false, "guild.error.claim"
+	end
+	local old = g.members[g.leaderCharId]
+	if old then
+		old.rank = "officer"
+	end
+	g.members[key].rank = "leader"
+	g.leaderCharId = key
+	Guild.addLog(g, { t = now, k = "claim", n = g.members[key].name })
+	bump(g)
+	return true, nil
+end
+
+-- The "last seen" of an offline member for the list: (locale key, whole days ago, away claimDays or longer).
+-- Keys "guild.seen.today" / ".yesterday" / ".days" ({n}).
+function Guild.seenText(lastSeen: number, now: number): (string, number, boolean)
+	local days = math.max(0, math.floor((now - lastSeen) / DAY))
+	local key = if days < 1 then "guild.seen.today" elseif days < 2 then "guild.seen.yesterday" else "guild.seen.days"
+	return key, days, days >= R.claimDays
 end
 
 -- Members sorted for display: rank, then level (desc), then name.

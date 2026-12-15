@@ -6895,3 +6895,12 @@
   przywódcy nie ma (zbędna opcja, GUST). Stos w schowku liczy się do dziennego limitu jako 1 przedmiot na 25 sztuk.
 - Nazwy: zakładka „Skarbiec”, złoto „Kasa gildii”, siatka „Schowek gildii”. Cel kasy wybiera ranga z prawem ulepszeń
   (`GuildSetBankGoal`), bez wyboru: najtańszy dostępny poziom umiejętności.
+- 2026-12-15 audyt-spolecznosc (członkowie gildii): tablica gildii z MemoryStore SortedMap (`Guild/Board`, wpis żyje
+  3 dni bez odświeżenia); tryby rekrutacji `open` (dołącza od razu) / `ask` (prośba, oficer z prawem `invite` odpowiada
+  także offline) / `closed` (poza tablicą); prośby w rekordzie gildii (20, 7 dni), postać trzyma ≤3 (`character.guildAsks`),
+  przyjęcie offline rozlicza się przy wejściu. Liczby w `Config.GuildRecruit`.
+- Zaproszenie po imieniu działa między serwerami (NameService.Lookup + temat `Config.GuildRecruit.topic`); zaproszenia
+  zostają 15 min na ekranie bez gildii. Przywództwo przejmuje po 30 dniach nieobecności najwyższa ranga aktywna w tym
+  czasie, potem najdłuższy staż (`Guild.claimCandidate`); przekazanie, przejęcie i zmiana wiadomości dnia idą do kroniki.
+- Herb: zostają gotowe godła (bez własnych obrazków); wybór już przy zakładaniu, godło w nazwie zakładki czatu. Rysowane
+  tarcze (P7) czekają na grafika. „Dołącz” na serwer członka nie powstał: wymaga drogi FriendJoin (tylko znajomi).
