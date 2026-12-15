@@ -1,6 +1,6 @@
 --!strict
--- Shared state of the achievements window, since owner 2026-12-09 a book of statistics (Logic/StatsBook; the
--- achievements themselves are paused, Config.Achievements.paused): the achievement counters and the bestiary read from
+-- Shared state of the book (the Kronika tab, powroty-kronika, and owner 2026-12-09's statistics, Logic/StatsBook): the
+-- counters, the deeds and the bestiary read from
 -- the replicated save at most every Config.Achievements.listRefresh seconds (the kill counters change many times a
 -- minute; `tick` also re-reads the character's PvP record), the chosen tab, the chosen bestiary entry and (phone) whether
 -- its sheet is open. A focus "best:<entry id>" opens the bestiary on that entry. The window computes no rule of its own.
@@ -80,7 +80,8 @@ function Context.new(scope: Scope, props: Props): Ctx
 	end)
 
 	local focusEntry = Context.bestiaryFocus(Fusion.peek(props.Focus))
-	local tab = scope:Value(if focusEntry then StatsBook.BESTIARY else StatsBook.DEFAULT)
+	-- powroty/kronika: the book opens on the Kronika (AchievementsWindow/Chronicle)
+	local tab = scope:Value(if focusEntry then StatsBook.BESTIARY else "chronicle")
 	local entry = scope:Value(if focusEntry then focusEntry.id else nil :: string?)
 	local sheet = scope:Value(focusEntry ~= nil)
 	-- a "View" while the window is open: the bestiary on that entry (its sheet on a phone)
