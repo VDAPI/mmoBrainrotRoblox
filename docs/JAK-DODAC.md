@@ -303,9 +303,14 @@
 - **Kryjówka Elity II** (S134i): wpis `lairs` w `Data/Areas/<mapa>` + `ELITE2_SLOTS[kind]` + `lair.<id>.name` (PL, EN);
   ubiór `Logic/WorldGen/Lairs`; po zmianie `python tools/arrivals_apply.py`; testy `tests/lairs.spec`, model
   `Balance.targetsS134i`.
-- **Sezon przepustki / źródło punktów** (S152): wpis w `Data/Seasons` (daty UTC, nagrody), źródło przez
-  `SeasonService.Add(player, source)`, nagroda tylko z listy w `paywall.spec` (reguły tylko w `Logic/Season`, test
-  `tests/season.spec`, model `Balance.targetsS152`); okno, HUD i karta w sklepie (S152b) tylko przez `Logic/SeasonView`.
+- **Sezon przepustki / źródło punktów** (S152; Przepustka 2.0 2026-12-15): wpis w `Data/Seasons` (start w poniedziałek
+  końca poprzedniego, bez dziury; 50 stopni, nagroda na każdym stopniu obu ścieżek przez `track(...)`, Płaszcz Przynęty
+  tylko na darmowej, `star` = kosmetyk za 10 gwiazd), kosmetyki z `obtain.season` (aura / ślad / efekt broni z własnym
+  stylem w `Data/CosmeticStyles`, tytuł z `rarity` w `Data/Titles`, emotka z ruchem w `Data/Emotes`); źródło przez
+  `SeasonService.Add(player, source)` (zdarzenie bez punktów: `Seasons.EVENTS`), czyn Kroniki przez `SeasonService.Deed`
+  (`Seasons.DEED_ACTIVE`), wyzwanie tygodnia = wpis w `Seasons.CHALLENGES` (źródła, cel) + `season.ch.<id>` (PL, EN);
+  nagroda tylko z listy w `paywall.spec` (reguły tylko w `Logic/Season`, test `tests/season.spec`, model
+  `Balance.targetsS152` na `Balance.seasonDef()`); okno, HUD i karta w sklepie tylko przez `Logic/SeasonView`.
 - **Wpis „Co się zmieniło”** (S153): `Data/Changelog` (id rosnące, dzień UTC) + `changelog.<id>.title/.body` (PL, EN;
   `<id>` = pole `key` wpisu); list pokazuje wpisy nowsze niż `account.returning.seen` (`Logic/Returning.letter`).
 - **Wygląd przedmiotu (transmog)** (S154): klucz wyglądu z `Transmog.lookOf(def)` (model progu z `ArtTiers` albo własny

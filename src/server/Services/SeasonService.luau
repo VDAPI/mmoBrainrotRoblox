@@ -5,9 +5,12 @@
 -- then its unclaimed rewards by mail once, key season_<id>_<userId>, parcel k > 1 with _<k>).
 -- Sources: SeasonService.Add(player, source, n?) called by the services that know the fact (QuestService,
 -- SideQuestService, ContractService, DungeonService, WorldEventService, WorldBossService, BloodMoonService,
--- ArenaService, AchievementService) plus CombatService.MonsterKilled for the credited players (kill / elite / elite2;
+-- ArenaService: "arena" and "arenaWin") plus CombatService.MonsterKilled for the credited players (kill / elite / elite2;
 -- bosses and summoned helpers are counted elsewhere or not at all). Never through LevelService.ExpGained: a level 100
--- character and quests without EXP count too.
+-- character and quests without EXP count too. powroty/przepustka 2026-12-15: the first win of the day and the weekly
+-- challenges come with the events (Logic/Season.add, with their toasts), points over the cap and after the last tier
+-- are season stars (the star cosmetic at STARS.reward, given at once); achievements call SeasonService.Deed (points only
+-- while Data/Seasons.DEED_ACTIVE, the Chronicle of Deeds' hook).
 -- Hot path: monster points change the in-memory state at once and are written at most once per FLUSH_EVERY seconds
 -- (and before the profile is released); every other source, a purchase and a claim write at once. The purchase never
 -- adds points (tests/paywall.spec "12."), and nothing here yields between a check and its write.
