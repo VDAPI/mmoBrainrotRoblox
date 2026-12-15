@@ -162,7 +162,6 @@ end
 
 local function Bank(scope: Scope): Instance
 	local guild = State.Value({ "guild" })
-	local gold = State.Value({ "character", "gold" })
 	local inventory = State.Value({ "character", "inventory" })
 	local backpack = State.Value({ "character", "equipment", "backpack" })
 	local pockets = State.Value({ "passes", "pockets" })
