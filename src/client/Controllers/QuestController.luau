@@ -350,6 +350,11 @@ function QuestController.Init(registry)
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
+				-- owner 2026-12-15: "Show on map" of the board's route
+				OpenMap = function(focus)
+					NavTarget.MapFocus:set(focus)
+					WindowManager.Open("map")
+				end,
 			})
 		end,
 	})

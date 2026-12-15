@@ -16977,3 +16977,20 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   z 3 mamutami. Teksty PL/EN, `balance_reasons`, wiki (`quests.json`), budżet questów bez zmian.
 - Narzędzie `tools/audit_quest_kills.luau` (udział zabij-N, LOW/THIN, walidacja spotkań); test `questspawns.spec`.
 - Brak: przeróbki treści Main/Side (inni agenci), zasadzki i eskorty, „obiekt ma HP” w obronie, pomiar obciążenia serwera.
+## Q-powtarzalne (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/powtarzalne.md`, makieta `img/powtarzalne.png`; zbudowane na `Logic/DayStreak` (00d873c).
+- Dane: `Data/Quests/Daily` (tier, `TIER_EXP`, `TIER_MARKS`, `tierOf`, `reward(level, template)`, `event` ukryty,
+  `BONUS.marks`, `STREAK_MILESTONES`), `Weekly` (`MARKS`), `Quests/Types` (`tier`), `Npcs` (`noticeBoard`, `boards`),
+  `Achievements` (licznik `dayStreak`, `streak7..60`), `Titles` (`ach_steadfast`, `ach_unbroken`), `Cosmetics`
+  (`frame_streak`, `levelup_streak`), `tools/balance_reasons`.
+- Logika: `DayStreak` (połowa po przerwie, `next`, `shields`, `adopt`, `nextMilestone`), `Dailies.series`, `DayRoute`
+  (nowy), `Prey.allGrounds`, `Contracts.giversOf` (wszystkie tablice), `Achievements` (zdarzenie `streak`, backfill
+  z `account.dayStreak.best`), `WorldLayout.questBoard` (nowy układ tablicy).
+- Serwer: `QuestService` (nagroda wg szablonu, Znaki w `give`, skrzynia dnia na wspólnej serii + `QuestEvents` `streak`),
+  `ContractService.GrantMarks`.
+- UI: `Screens/QuestBoard` od nowa wg makiety (zakładki Dziś/Tydzień/Łowy z licznikami, linia stanu z serią i ochroną,
+  karty z celem w tytule, kropki trudności, jedna linia nagrody, Skrzynia kompletu z progami, Szlak dnia z „Pokaż na
+  mapie”, stopka); `QuestController` (`OpenMap`). Teksty `board.*`, nazwa „Tablica ogłoszeń”, „Łowy na bossa”.
+- Testy: `dayroute.spec` (nowy), `daystreak`, `dailies`, `questcategories`, `achievements`, `titles`, `worldlayout`.
+- Brak: tablice w posterunkach (czekają na posterunki i model tablicy), znaczniki NPC tylko na tablicy miejskiej
+  (`NpcMarks.BOARD`), „Prey najpierw z terenu zlecenia” i przywódca stada co 10. zlecenie (inny wątek), słownik w UI-ZASADY §3.

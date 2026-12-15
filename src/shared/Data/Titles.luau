@@ -274,6 +274,19 @@ local list: { TitleDef } = {
 	},
 	-- S151 (docs/DESIGN.md §20b): achievement titles (Data/Achievements reward.title); on the wiki since WIKI-3
 	-- (2026-10-21: the owner wants the full information; the wiki's TitleTable names the achievement)
+	-- owner 2026-12-15: the series of days (Data/Achievements streak7 / streak60)
+	{
+		id = "ach_steadfast",
+		nameKey = "title.ach_steadfast",
+		req = { kind = "achievement", id = "streak7" },
+		color = "#E8C25A",
+	},
+	{
+		id = "ach_unbroken",
+		nameKey = "title.ach_unbroken",
+		req = { kind = "achievement", id = "streak60" },
+		color = "#FFB04A",
+	},
 	{
 		id = "ach_butcher",
 		nameKey = "title.ach_butcher",

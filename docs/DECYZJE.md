@@ -6938,3 +6938,14 @@
 - Nowe typy celów (`packLeader`, `defend`, `track`, `mechanic`, `miniboss`) to wspólne spotkania (`QuestEncounterService`),
   postęp zdarzeniem `encounter`; obrona: porażka = postęp 0, bez innej kary. Demo: `iceWatch` (obrona), `side_fp_stampede`
   (przywódca stada). Zasadzki i eskorty w osobnym etapie.
+### Q-powtarzalne: ogłoszenia, seria, tablica (właściciel 2026-12-15, audyt R01 powtarzalne)
+- Ogłoszenie dnia płaci wg trudności `Daily.tier` 1–3: 4/6/8% EXP poziomu (było płasko 9%) i 1/1/2 Znaki Łowcy; skrzynia
+  kompletu dnia +3 ↗, ogłoszenie tygodnia +2, skrzynia tygodnia +5 (`Weekly.MARKS`). Tydzień kompletów = 0,86 tempa sprzed S159.
+- Nic na liście dnia nie czeka na świat: szablon `event` ukryty (`hidden`), zostaje w tygodniowych.
+- Jedna seria konta (`Logic/DayStreak`): przerwa ponad ochronę zostawia połowę (`count // 2 + 1`), 1 dzień ochrony na
+  tydzień; skrzynia dnia płaci tę serię (`Dailies.series`, stara seria kompletów przejęta raz przez `DayStreak.adopt`).
+  Progi 7/14/30/60 (`Daily.STREAK_MILESTONES`) = osiągnięcia `streak7..60` (tytuł, ramka, efekt awansu, tytuł; licznik `dayStreak`).
+- Tablica to rodzaj NPC: `Npcs.noticeBoard` + `Npcs.boards`; każda tablica przyjmuje i oddaje ogłoszenia i zlecenia
+  łowieckie (`Contracts.giversOf`). Posterunek dostaje tablicę jedną linią (model tablicy robi wątek świata).
+- „Szlak dnia” (`Logic/DayRoute`): expowisko z największą liczbą otwartych celów walki (dzień, tydzień, aktywne zlecenia).
+- Co 10. zlecenie łowieckie jako przywódca stada: odłożone, czeka na nowy typ kroku (wątek typy-zadań).

@@ -55,6 +55,8 @@ local COUNTERS: { [string]: CounterDef } = {
 	mainDone = { scope = "character", mode = "max" },
 	sideDone = { scope = "character", mode = "add" },
 	contracts = { scope = "character", mode = "add" },
+	-- owner 2026-12-15: the longest series of days of the account (account.dayStreak.best, Logic/DayStreak)
+	dayStreak = { scope = "account", mode = "max" },
 	maps = { scope = "character", mode = "set" },
 	caves = { scope = "character", mode = "set" },
 	lairs = { scope = "character", mode = "set" },
@@ -229,6 +231,11 @@ ach("side2", "journey", "sideDone", 100, 25, { after = "side1", reward = { shard
 -- one contract per level 1-99 (Data/Quests/Contracts): 99 is all of them
 ach("contract1", "journey", "contracts", 25, 10)
 ach("contract2", "journey", "contracts", 99, 25, { after = "contract1" })
+-- owner 2026-12-15 (one series for the account, Data/Quests/Daily.STREAK_MILESTONES): cosmetic rewards of the series
+ach("streak7", "journey", "dayStreak", 7, 10, { reward = { title = "ach_steadfast" } })
+ach("streak14", "journey", "dayStreak", 14, 10, { after = "streak7", reward = { cosmetic = "frame_streak" } })
+ach("streak30", "journey", "dayStreak", 30, 25, { after = "streak14", reward = { cosmetic = "levelup_streak" } })
+ach("streak60", "journey", "dayStreak", 60, 50, { after = "streak30", reward = { title = "ach_unbroken" } })
 ach("collector1", "journey", "earnedCosmetics", 5, 10)
 ach("collector2", "journey", "earnedCosmetics", 15, 25, { after = "collector1" })
 

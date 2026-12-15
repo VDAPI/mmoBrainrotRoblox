@@ -584,6 +584,11 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 	dodge = function(data)
 		return amount("dodged", data.n)
 	end,
+	-- owner 2026-12-15: the account's series of days counted (Logic/DayStreak; `best` = its longest series)
+	streak = function(data)
+		local best = count(data.best, 0)
+		return if best > 0 then { max("dayStreak", best) } else {}
+	end,
 	social = function(data)
 		local out: { Entry } = {}
 		if type(data.friends) == "number" then
@@ -671,6 +676,12 @@ function Achievements.backfill(account: any, character: any): { Entry }
 	local out: { Entry } = {}
 	local acc = tableOf(account)
 	local chr = tableOf(character)
+	-- owner 2026-12-15: the account's longest series of days (Logic/DayStreak, whoever counted the day)
+	local series = tableOf(acc.dayStreak)
+	local best = math.floor(math.max(number(series.best), number(series.count)))
+	if best > 0 then
+		table.insert(out, max("dayStreak", best))
+	end
 	-- character
 	local level = math.floor(number(chr.level))
 	if level > 0 then
