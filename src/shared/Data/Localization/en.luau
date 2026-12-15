@@ -11897,4 +11897,8 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
+	-- HUD R02 kontrolki
+	["ui.number.max"] = "Max",
+	["menu.hudLayout.open"] = "Edit",
+	["menu.hudLayout.editInfo"] = "Move, hide or resize the HUD's elements. Reset puts them back.",
 }

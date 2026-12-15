@@ -11895,4 +11895,8 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- HUD R02 kontrolki
+	["ui.number.max"] = "Max",
+	["menu.hudLayout.open"] = "Ustaw",
+	["menu.hudLayout.editInfo"] = "Przesuń, ukryj albo powiększ elementy HUD. Reset przywraca ich miejsca.",
 }

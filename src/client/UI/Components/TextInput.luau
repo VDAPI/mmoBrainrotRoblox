@@ -3,6 +3,8 @@
 -- UI plan 2026-11-10 (package C): the box fills a frame too low for the box and the error line under it (a 44-px
 -- frame drew a 52-px box over what stood below); the error line then hangs under the frame. Placeholder: at most 20
 -- characters (Logic/TextCaps "placeholder").
+-- HUD R02 kontrolki (P5): the typed text in Body (20; Large 24 was too big for a reward code), and with `MaxLength` a
+-- small "8/20" counter at the box's right while it has focus or text (`Counter = true`).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +30,7 @@ export type Props = {
 	OnSubmit: ((text: string) -> ())?,
 	Name: string?,
 	Surface: Theme.SurfaceName?, -- S135 (default "paper")
+	Counter: boolean?, -- R02: the "n/MaxLength" counter (needs MaxLength)
 }
 
 local function clampLength(text: string, max: number?): string
@@ -44,6 +47,8 @@ end
 
 -- The default frame: the box and the error line under it.
 local ERROR_LINE = 22
+-- R02: the counter's room at the box's right
+local COUNTER_W = 44
 
 local function TextInput(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local roles = Theme.surface(props.Surface)
@@ -53,6 +58,8 @@ local function TextInput(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Ins
 		return type(err) == "string" and err ~= ""
 	end)
 	local errorLine = props.ErrorLine ~= false
+	local maxLength = props.MaxLength
+	local counter = maxLength ~= nil and props.Counter == true
 	local frameSize = props.Size or UDim2.new(1, 0, 0, Theme.Size.InputHeight + (if errorLine then ERROR_LINE else 0))
 	-- a frame given in pixels, too low for the box and the error line: the box fills it
 	local fill = scope:Computed(function(use): boolean
@@ -101,7 +108,7 @@ local function TextInput(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Ins
 				PlaceholderText = props.Placeholder,
 				PlaceholderColor3 = roles.TextMuted,
 				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = Theme.TextSize.Large,
+				TextSize = Theme.TextSize.Body,
 				TextColor3 = roles.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
 
@@ -136,8 +143,30 @@ local function TextInput(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Ins
 					}),
 					scope:New("UIPadding")({
 						PaddingLeft = UDim.new(0, Theme.Padding.Medium),
-						PaddingRight = UDim.new(0, Theme.Padding.Medium),
+						PaddingRight = UDim.new(0, Theme.Padding.Medium + (if counter then COUNTER_W else 0)),
 					}),
+					if counter
+						then scope:New("TextLabel")({
+							Name = "Counter",
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.new(1, Theme.Padding.Tiny, 0.5, 0),
+							Size = UDim2.fromOffset(COUNTER_W, Theme.TextSize.Tiny + 4),
+							BackgroundTransparency = 1,
+							Visible = scope:Computed(function(use): boolean
+								return use(focused) or use(props.Text) ~= ""
+							end),
+							Text = scope:Computed(function(use): string
+								return `{utf8.len(use(props.Text)) or 0}/{maxLength}`
+							end),
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Tiny,
+							TextColor3 = scope:Computed(function(use): Color3
+								local length = utf8.len(use(props.Text)) or 0
+								return if maxLength and length >= maxLength then roles.Heading else roles.TextMuted
+							end),
+							TextXAlignment = Enum.TextXAlignment.Right,
+						}) :: any
+						else nil,
 				},
 			}),
 			errorLabel :: any,
