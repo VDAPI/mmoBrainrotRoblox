@@ -274,7 +274,7 @@ end
 local DROPDOWN = table.freeze({ w = 270, row = 40, pad = 6, hint = 26 })
 -- HUD R02 (R02-PLAN §5): the "HUD layout" entry (UI/Screens/HudEditor), the dropdown's last row and a drawer cell
 local LAYOUT_ORDER = 1000
-local LAYOUT_GLYPH = "▦"
+local LAYOUT_GLYPH = "▣"
 
 local function openLayout()
 	HudEditor.open()

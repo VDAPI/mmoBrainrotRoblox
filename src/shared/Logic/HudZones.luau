@@ -130,11 +130,11 @@ HudZones.TARGET = table.freeze({
 -- Controllers/DungeonController: the boss bar, 720 x 112 centred. The band starts at MARGIN like the target frame
 -- (the plan's 22..134, package B moves the bar there; today it stands at 16). [proposed] An add or player target goes
 -- GAP under the bar (today the target frame lies under it).
--- HUD R02 (hud.cel: ~120 with the boss's cast line under the bar, here 85% of 720 x 120): 612 x 100. On PC the band
--- always keeps the room of the add frame (hud.cel P5: a low 330 x 46 frame under the bar, here 280 x 40), so the
--- messages under the band never jump when an add is picked.
-HudZones.BOSS_BAR = table.freeze({ w = 612, h = 100 })
-HudZones.ADD_FRAME = table.freeze({ w = 280, h = 40 })
+-- HUD R02 (hud.cel: ~120 with the boss's cast line under the bar; 85% wide, 80% tall of 720 x 120): 612 x 96. On PC
+-- the band always keeps the room of the add frame (hud.cel P5: a low 330 x 46 frame under the bar, here 280 x 38), so
+-- the messages under the band never jump when an add is picked, and start where they did before R02 (172 at 1080p).
+HudZones.BOSS_BAR = table.freeze({ w = 612, h = 96 })
+HudZones.ADD_FRAME = table.freeze({ w = 280, h = 38 })
 -- A tablet keeps the band before R02 (package uklad-2 gives it its own): 720 wide, the boss bar's room 112 tall, the
 -- target frame and its effects at the top centre.
 HudZones.BAND_TABLET = table.freeze({ w = 720, h = 112 })

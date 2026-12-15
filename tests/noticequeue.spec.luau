@@ -867,7 +867,8 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 		T.expect(TopBand.arenaState({ returnAt = 1234.5 })).toBe("return")
 		T.expect(TopBand.arenaState({ offer = {} })).toBeNil()
 		T.expect(TopBand.arenaState(nil)).toBeNil()
-		-- the return panel moves the band down as the match panel does
+		-- the return panel stands in the band as the match panel does (HUD R02: on PC the band keeps the boss bar's and
+		-- the add frame's room, which holds the arena panel, so the band no longer grows for it)
 		local facts: TopBand.Facts =
 			{ layerW = 1920, layerH = 1080, scale = 1, topBar = 0, device = "pc", arena = "return" }
 		local back = TopBand.zone(TopBand.context(facts))
@@ -875,7 +876,7 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 		T.expect(back.top).toBe(band.bottom + HudStack.GAP)
 		T.expect(
 			back.top
-				> TopBand.zone(TopBand.context({ layerW = 1920, layerH = 1080, scale = 1, topBar = 0, device = "pc" })).top
+				>= TopBand.zone(TopBand.context({ layerW = 1920, layerH = 1080, scale = 1, topBar = 0, device = "pc" })).top
 		).toBe(true)
 		-- the PC bark stands under the party's rows
 		for n = 0, 4 do
