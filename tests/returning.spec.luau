@@ -140,7 +140,10 @@ T.describe("Returning: the letter", function()
 	end)
 
 	T.it("markSeen keeps the highest id and never goes back", function()
-		local s = Returning.markSeen({ left = 5, at = 1, seen = 2, away = 0, gift = false }, { e(4, today), e(3, today) })
+		local s = Returning.markSeen(
+			{ left = 5, at = 1, seen = 2, away = 0, gift = false },
+			{ e(4, today), e(3, today) }
+		)
 		T.expect(s).toEqual({ left = 5, at = 1, seen = 4, away = 0, gift = false })
 		T.expect(Returning.markSeen(s, { e(1, today) }).seen).toBe(4)
 	end)

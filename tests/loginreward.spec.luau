@@ -30,7 +30,8 @@ T.describe("LoginReward: the Wanderer's Calendar", function()
 		T.expect(LoginReward.sanitize({ day = 5, last = 9, cycle = 3 })).toEqual({ day = 5, last = 9, cycle = 3 })
 		-- migration: the S100 { day = 0..7, last } is the same field of the first calendar
 		for day = 0, 7 do
-			T.expect(LoginReward.sanitize({ day = day, last = TODAY - 1 })).toEqual({ day = day, last = TODAY - 1, cycle = 0 })
+			T.expect(LoginReward.sanitize({ day = day, last = TODAY - 1 }))
+				.toEqual({ day = day, last = TODAY - 1, cycle = 0 })
 		end
 		T.expect(LoginReward.status(LoginReward.sanitize({ day = 7, last = TODAY - 1 }), TODAY).day).toBe(8)
 	end)

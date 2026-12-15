@@ -307,7 +307,13 @@
   `SeasonService.Add(player, source)`, nagroda tylko z listy w `paywall.spec` (reguły tylko w `Logic/Season`, test
   `tests/season.spec`, model `Balance.targetsS152`); okno, HUD i karta w sklepie (S152b) tylko przez `Logic/SeasonView`.
 - **Wpis „Co się zmieniło”** (S153): `Data/Changelog` (id rosnące, dzień UTC) + `changelog.<id>.title/.body` (PL, EN;
-  `<id>` = pole `key` wpisu); list pokazuje wpisy nowsze niż `account.returning.seen` (`Logic/Returning.letter`).
+  `<id>` = pole `key` wpisu); list pokazuje wpisy nowsze niż `account.returning.seen` (`Logic/Returning.letter`). Sam
+  otwiera się tylko po 7+ dniach przerwy (`Returning.letterDue`, kolejka `EntryController`), reszta graczy widzi „!” na
+  kafelku (powroty 2026-12-15).
+- **Pole Kalendarza Wędrowca / kosmetyk kamienia milowego** (powroty 2026-12-15): rytm 7 dni w `Data/LoginReward.days`
+  (28 pól to 4 × ten rytm), kosmetyk na polu 7/14/21/28 w `milestones` (`cosmetic` albo rotująca `pool` istniejących
+  wyglądów; tytuł = kosmetyk `obtain.login` + wpis w `Data/Titles` z `rarity`); płomień w `flame`. Logika tylko w
+  `Logic/LoginReward`, serię dni zapisuje tylko `LoginRewardService.TouchStreak` (`Logic/DayStreak`).
 - **Wygląd przedmiotu (transmog)** (S154): klucz wyglądu z `Transmog.lookOf(def)` (model progu z `ArtTiers` albo własny
   model bossa), wygląd dla typu tylko z wpisem w `WeaponLooks`; nowy wygląd z bossa = model w `WeaponLooks.assets` pod id
   przedmiotu.
