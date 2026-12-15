@@ -858,7 +858,12 @@ T.describe("Wiki export: building blocks", function()
 		-- S75: a hidden skill id that is also a monster ability id (Warrior's "cleave") is the ability in monsters.json
 		local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
 		for id in all do
-			leaks(`"{id}"`, id, if MonsterAbilities.byId[id] then "monsters.json" else nil)
+			-- Warrior tree A: the Champion's Duel shares its id with the quest objective type "duel" (quests.json)
+			local skip = if MonsterAbilities.byId[id]
+				then "monsters.json"
+				elseif id == "duel" then "quests.json"
+				else nil
+			leaks(`"{id}"`, id, skip)
 		end
 		for _, path in PathData.list do
 			if path.wiki == false then

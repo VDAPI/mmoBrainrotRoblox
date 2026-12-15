@@ -63,12 +63,13 @@ function Fury.consume(state: State): (State, number)
 	return { stacks = 0, base = 0, quietSince = state.quietSince, lastGain = state.lastGain }, state.stacks
 end
 
--- S143 (DESIGN-18 §6.2): the Fury cap of a character. Fury exists only with Rage (the two-handed school's passive, hook
--- `rage` > 0); then the furyMax hook (Rage and the Berserker's nodes), at most maxStacks. Without Rage: 0 (no Fury, so
--- the Fury nodes and furyConsume do nothing).
-function Fury.cap(furyMax: number, rage: number, maxStacks: number): number
+-- S143 (DESIGN-18 §6.2): the Fury cap of a character. With Rage (the two-handed school's passive, hook `rage` > 0) the
+-- furyMax hook (Rage and the Berserker's nodes), at most maxStacks. Without Rage: the furyAny hook (Warrior tree A,
+-- Call of Blood: a small Fury with any weapon), at most maxStacks; without both 0 (no Fury, so the Fury nodes and
+-- furyConsume do nothing).
+function Fury.cap(furyMax: number, rage: number, maxStacks: number, furyAny: number?): number
 	if rage <= 0 then
-		return 0
+		return math.clamp(math.floor(furyAny or 0), 0, maxStacks)
 	end
 	return math.clamp(math.floor(furyMax), 0, maxStacks)
 end

@@ -143,6 +143,9 @@ return {
 		{ path = "Data/WanderingMerchant", omit = { "spots", "look", "dyes", "blessingLines", "groups" } },
 		-- S149: the world boss (UTC schedule, the arena spot, contribution threshold, reward, item rarities)
 		{ path = "Data/WorldBoss" },
+		-- Warrior tree A (art/zespol/drzewka/wojownik/HAKI.md): the fixed parts of the Warrior's new path hooks; skill
+		-- lists, keys and weapon types are not balance
+		{ path = "Data/WarriorRules", omit = { "skills", "skillKey", "twoHanded" } },
 		-- S152: the season pass pace (points per source, tier size, the daily monster limit, the growing cap, the catch-up,
 		-- grace days); the seasons themselves (dates, tiers, reward lists) and the lookups are not balance
 		{ path = "Data/Seasons", omit = { "SEASONS", "list", "KILL_SOURCES", "WEEK" } },
@@ -9279,6 +9282,18 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: the feast cost counts at least 3 members",
+			},
+		},
+		["WarriorRules:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: fixed rules of the new Warrior hooks (parry x0.5, challenged memory/cap, Duel circle, bleed burst, interrupt lock, exposed, ward, Arena Law, still stance, shared last stand lock)",
+			},
+		},
+		["Skills/Warrior:[duel]*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: new Champion skill Duel (level 26, +15/20% both ways, others -20/25%, 30 s, 25 energy)",
 			},
 		},
 		["GuildProgress:FEAST_BONUS_MIN*"] = {

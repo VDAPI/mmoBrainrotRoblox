@@ -7,7 +7,7 @@ Sprawdzone w kodzie na `main` (039b6713, 2026-12-14: 0 brakujących obrazków, 0
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
-**Dla Ciebie: 11 modeli Tripo (sekcja B) + wgrać 4 atlasy z nowymi ikonami emotek** (`ui_shop_01/02/04/05`, 14.12).
+**Dla Ciebie: 2 ikony Wojownika (A8), 11 modeli Tripo (sekcja B) + wgrać 4 atlasy z nowymi ikonami emotek** (`ui_shop_01/02/04/05`, 14.12).
 **W trakcie: nic** (sekcja C). Id `ui_status_01` (wgrany 14.12) wpisuje wątek testów w Studio. `ui_shop_01/02/04/05` zmienione 14.12 (nowe ikony
 emotek): wcześniej wgrane wersje są nieaktualne, potrzebne nowe id.
 
@@ -29,7 +29,7 @@ Zasady:
 
 ---
 
-## A. Ikony AI — wszystkie zrobione
+## A. Ikony AI — do zrobienia tylko A8
 ### A1. Umiejętności — ZROBIONE 2026-12-12 (atlas `ui_skills_03`, wgrany)
 
 ### A2. Efekt Krwawienie — ZROBIONE 2026-12-12 (atlas `ui_status_01`)
@@ -48,6 +48,20 @@ Poprawka jednej ikony: zmień jej funkcję w skrypcie, `python tools/icons/emote
 plik do `Graphics\tylko_2d\kosmetyki\`, potem `import_ui.py --only kosmetyki`.
 
 ### A7. Przedmioty — ZROBIONE 2026-12-12 (atlas `items_19`)
+
+### A8. Wojownik, drzewko A — 2 ikony (nowe, 2026-12-15)
+
+Nowa umiejętność Czempiona „Pojedynek” (`duel`) i efekt „Wyzwany” (`challenged`). Do czasu ikon gra pokazuje znak ⚔.
+Ta sama rozmowa i **Start** co umiejętności (A1 w `docs/archiwum/BRAKI-GRAFIK-5.md`).
+
+- **Wojownik: Pojedynek**
+```
+Icon `tylko_2d/umiejetnosci/warrior/skill_duel.png`: "Duel" (the warrior challenges one enemy to single combat) - a longsword held out level, its point aimed at the viewer, a thin ring of red-orange ember light drawn on the ground around it, sparks along the edge. Dominant colour: steel and ember orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
+```
+- **Efekt: Wyzwany**
+```
+Icon `tylko_2d/efekty/effect_challenged.png`: "Challenged" (status: this enemy was challenged to a duel) - two steel swords crossed, a small ring of red-orange ember light around the crossing. Dominant colour: steel and ember orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
+```
 
 ---
 

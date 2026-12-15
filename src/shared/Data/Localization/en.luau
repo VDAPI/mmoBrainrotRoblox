@@ -12692,4 +12692,16 @@ return {
 	["tree.hunter.node.scout_elusive.name"] = "Elusive",
 	["tree.hunter.node.scout_elusive.desc"] = "A dodge and Disengage give full Momentum; Disengage 3 charges.",
 	["tree.hunter.node.scout_elusive.drawback"] = "−25% health.",
+	-- Warrior tree A: Duel (Champion) and the challenged mark
+	["skills.field.duel"] = "Duel bonus (%)",
+	["skills.field.others"] = "Less damage from other enemies (%)",
+	["skills.field.circle"] = "Duel circle (studs)",
+	["skill.duel.name"] = "Duel",
+	["skill.duel.desc"] = "Challenge an enemy for {challengedDuration} s: you both deal +{duel}% damage to each other, other enemies deal {others}% less to you. A player who leaves the {circle} stud circle is slowed by {slow}%.",
+	["skill.duel.short"] = "Challenge one enemy; everyone else hurts you less.",
+	["skill.duel.bp5"] = "Circle +4 studs",
+	["skill.duel.bp5b"] = "Lasts 2 s longer",
+	["skill.duel.bp10"] = "Other enemies deal 10 percentage points less",
+	["skill.duel.bp10b"] = "Duel bonus +5 percentage points",
+	["effect.challenged"] = "Challenged",
 }

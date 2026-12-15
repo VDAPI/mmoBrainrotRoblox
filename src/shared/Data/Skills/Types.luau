@@ -82,6 +82,8 @@ export type EffectKind =
 	| "emberShield"
 	-- S141 (Logic/Chill): the caster's chill counter on an enemy (stacks; Winter's Grip freezes at CHILL.threshold)
 	| "chill"
+	-- Warrior tree A (Duel, WarriorService): the source's challenged enemy; value = % more damage both ways between them
+	| "challenged"
 	-- S141: Deep Chill, the freeze of bosses and Elite II: value = % more damage from the source only (CombatService)
 	| "deepChill"
 	-- S141 (Ice Barrier): own; while it lasts a monster's melee blow on the bearer slows it by value % (CombatService)
