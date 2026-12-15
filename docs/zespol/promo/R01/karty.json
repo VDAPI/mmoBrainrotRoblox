@@ -3,7 +3,7 @@
  "tytul": "Promocja: plan krótkich filmów, Discord i reszta",
  "obszar": "promo",
  "data": "2026-12-15",
- "opis": "Cztery plany od czterech specjalistów, każdy po krytyku i poprawce (v2). To strategia, nie filmy: nowe nagrania powstaną po wejściu nowego wyglądu. Oceń każdy plan suwakiem; 80+ = robimy tak, niżej = poprawka wg Twojej notatki.",
+ "opis": "Trzy plany od trzech specjalistów, każdy po krytyku i poprawce. To strategia, nie filmy: nowe nagrania powstaną po wejściu nowego wyglądu. Discord ma osobny wątek (wybrałeś wariant C), więc tu go nie oceniasz. Oceń suwakiem; 80+ = robimy tak, niżej = poprawka wg Twojej notatki.",
  "karty": [
   {
    "id": "promo.strategia",
@@ -15,7 +15,9 @@
    "opis": "5 filmów tygodniowo (3 nowe + 2 warianty tego, co chwyciło), w tygodniu premiery 7. TikTok 20–35 s o 21:00 (weekend 18:00), Shorts 15–30 s tego samego dnia o 23:00. Po 48 h liczymy: ilu zostaje po 3 s, % do końca, udostępnienia; zwycięski format dostaje kolejne wersje, słaby wypada po 2 tygodniach.",
    "zmiana": "Twój czas ok. 1,5 h/tydz. (publikacja z telefonu + komentarze), resztę robi Claude. Konto TikTok zostaje osobiste (pełna muzyka trendów); link w bio dopiero od 1000 obserwujących, do tego czasu przypięty komentarz z kodem TIKTOK. Bez lektora AI.",
    "gdzie": "docs/zespol/promo/R01/STRATEGIA.md (repo) albo zespol/promo/R01/strategia/ w plikach projektu",
-   "obrazy": ["/mnt/project-files/zespol/promo/R01/strategia/makieta_kalendarz_8tyg.png"]
+   "obrazy": [
+    "/mnt/project-files/zespol/promo/R01/strategia/makieta_kalendarz_8tyg.png"
+   ]
   },
   {
    "id": "promo.formaty",
@@ -27,19 +29,10 @@
    "opis": "Serie: F1 4 PLAYERS. 1 BOSS., F2 THIS IS ON ROBLOX?!, F4 WAIT FOR THE MYTHIC, F6 WHICH CLASS ARE YOU?, F8 SOLO DEV BEFORE/AFTER, F10 SATISFYING LOOP. Każdy film: hak w 1. sekundzie, stawka, eskalacja, nagroda w ~75%, koniec łączy się z początkiem. Montaż dynamiczny jak film 1 v2 A, ale lżejszy dla ucha (maks. 3 warstwy dźwięku, bez wstrząsów i błysków).",
    "zmiana": "Pierwsze do nagrania: F8 (stary vs nowy wygląd), F1, F2. Film premierowy = F2 „IT'S OUT ON ROBLOX”. Kowal tylko jako złoty błysk +9, bez % (żeby nie wyglądało na hazard). Kadry na makietach to stary wygląd, tylko poglądowo.",
    "gdzie": "docs/zespol/promo/R01/FORMATY.md; scenorys F1 na drugim obrazku",
-   "obrazy": ["/mnt/project-files/zespol/promo/R01/formaty/przeglad_formatow_1600x900.png", "/mnt/project-files/zespol/promo/R01/formaty/scenorys_F1_boss_1080x1920.png"]
-  },
-  {
-   "id": "promo.discord",
-   "dzial": "Promocja",
-   "tytul": "Discord: mały serwer na start",
-   "autor": "Community manager",
-   "etap": "Koncepcja",
-   "wersja": "v2",
-   "opis": "Wariant A: 9 kanałów publicznych (rules, announcements, codes, general, lfg, media, polski, fora bug-reports i suggestions) + 2 głosowe + 2 ukryte dla zespołu. Server Guide z zadaniem „odbierz kod DISCORD”, onboarding z wyborem klasy jako kolorowej roli. Jeden bot (Bloxlink, połączenie konta Roblox).",
-   "zmiana": "Zakładamy razem T-14 przed premierą (ok. 1 h jednorazowo, instrukcja krok po kroku). Twój czas potem ok. 1 h/tydz.; teksty na tydzień pisze Claude. Co piątek „Weekly Chronicle”, raid na bossa świata co 2 tygodnie. Uwaga: Roblox nie pozwala pokazywać Discorda w grze, tylko w Social Links strony gry.",
-   "gdzie": "docs/zespol/promo/R01/DISCORD-PLAN.md + DISCORD-ZALACZNIK.md (gotowe teksty)",
-   "obrazy": ["/mnt/project-files/zespol/promo/R01/discord/makieta_kanaly_1600x900.png"]
+   "obrazy": [
+    "/mnt/project-files/zespol/promo/R01/formaty/przeglad_formatow_1600x900.png",
+    "/mnt/project-files/zespol/promo/R01/formaty/scenorys_F1_boss_1080x1920.png"
+   ]
   },
   {
    "id": "promo.inne",
@@ -51,7 +44,9 @@
    "opis": "Kolejność: najpierw gra trzyma graczy (pierwsza minuta, D1), potem strona gry (5 miniatur w personalizacji, średnio +8,5% kliknięć wg Roblox), potem darmowy ruch (filmy, Discord, Reddit, mali twórcy z kodem nagrody), na końcu reklama w Ads Manager. Reklama nie podnosi gry w poleceniach Roblox, tylko przyspiesza test.",
    "zmiana": "Start za 0 zł. Pierwsza reklama od T+14 i tylko gdy D1 ≥ 25%: 10 $/dzień przez 7 dni (ok. 260 zł). T-14 Discord + kanał YouTube, T-10 test z małą grupą, T-7 zgłoszenie eventu premierowego. Do zrobienia w grze (osobne zlecenie): prośba o powiadomienia, polecenia znajomych. Twój czas ok. 0,5 h/tydz.",
    "gdzie": "docs/zespol/promo/R01/INNE-KANALY.md",
-   "obrazy": ["/mnt/project-files/zespol/promo/R01/inne/lejek_os_premiery_1600x900.png"]
+   "obrazy": [
+    "/mnt/project-files/zespol/promo/R01/inne/lejek_os_premiery_1600x900.png"
+   ]
   }
  ]
 }
