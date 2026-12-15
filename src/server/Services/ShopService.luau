@@ -156,7 +156,7 @@ local function sell(player: Player, npcId: string, indices: { any }, batch: bool
 	local seen: { [number]: boolean } = {}
 	local total = 0
 	local sold = 0
-	local list = buyback[player] or {}
+	local list: { BuybackEntry } = buyback[player] or {}
 	buyback[player] = list
 	local sales: { BuybackEntry } = {}
 	local cleared: { [number]: false } = {} -- S134f: one inventory sync for the whole sale
@@ -189,15 +189,14 @@ local function sell(player: Player, npcId: string, indices: { any }, batch: bool
 	for _, entry in sales do
 		table.insert(list, 1, entry)
 	end
-	-- the whole latest batch stays (a quick sale of 30 items can be bought back whole)
-	local keep = 0
-	for _, entry in list do
-		if entry.batch then
-			keep += 1
+	-- the whole latest batch stays (a quick sale of 30 items can be bought back whole): the oldest single sales go
+	-- first, then nothing while only the batch is left above BUYBACK_SIZE
+	local i = #list
+	while #list > Shops.BUYBACK_SIZE and i >= 1 do
+		if not list[i].batch then
+			table.remove(list, i)
 		end
-	end
-	while #list > math.max(Shops.BUYBACK_SIZE, sold, keep) do
-		table.remove(list)
+		i -= 1
 	end
 	addGold(player, total)
 	publishBuyback(player)
