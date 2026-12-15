@@ -423,6 +423,9 @@ local function admit(player: Player, listing: Listing): (boolean, string?, boole
 	if listing.manual then
 		for id, request in requests do
 			if request.joiner == player then
+				if request.leader == leader and os.clock() < request.exp then
+					return true, nil, true -- already asked: no second prompt for the leader
+				end
 				requests[id] = nil -- one request at a time: the newest
 			end
 		end

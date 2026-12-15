@@ -6825,3 +6825,15 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## 2026-12-15: wyszukiwarka grup (audyt społeczności, właściciel: „akceptuję wszystko”)
+- Tablica „Grupy” jest wspólna dla wszystkich serwerów świata (`Finder/Global`: sorted map MemoryStore, wpis na lidera,
+  TTL 120 s, odczyt co 15 s); najpierw ogłoszenia z tego serwera. „Dołącz ›” na cudzym serwerze sprawdza tu, co się da,
+  i przenosi (`Arena/Transfer.toServer`, TeleportData `via = "finder"`); na serwerze lidera przyjęcie przechodzi te same
+  testy co zwykłe „Dołącz” (w tym ignorowanie lidera i członków). Studio, arena i serwer prywatny: tylko ten serwer.
+- „Dołącz” bez zgody lidera zostaje domyślne; lider może włączyć „Akceptuję ręcznie” (prośba ✓/× przez 30 s) i
+  „Odnawiaj sam” (ogłoszenie odnawia się, dopóki grupa nie jest pełna). Nowy członek: monit z klasą i poziomem, × wyrzuca.
+- Pasujące ogłoszenie (poziom, klasa, bez grupy) daje jedną linię w czacie systemowym i „!” na przycisku Grupa, najwyżej
+  raz na 120 s; wyłącznik `settings.finderChat` w Ustawieniach → Społeczność.
+- W tekstach zostaje „grupa” (test textcaps), więc zakładka to „Grupy”, a przyciski wejścia „Szukaj grupy”; „Łowisko”
+  na tablicy to „Expowisko”; cel Elity II nosi nazwę kryjówki; boss świata jest rodzajem w czasie wydarzenia.
