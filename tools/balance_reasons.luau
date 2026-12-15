@@ -7389,6 +7389,12 @@ return {
 				why = "new (Logic/Bastion, Cleric A Bastion road): Passing Shield 30 studs, Warden's shield 6 s, Last Ward 30 studs and 60 s cooldown, Living Fortress fuse 60 s",
 			},
 		},
+		["Skills/init:SPRING*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Spring, Cleric A Spring road): Stream copies Renew within 20 studs, Dormant Renew waits up to 20 s, Eternal Spring hops 30 studs below 90 % HP at most 4 times, Dew at most 2 % mana per second",
+			},
+		},
 		["SkillCurves:knots.lightRay*"] = {
 			{ session = "S145", why = "new: Light Ray on Holy Strike's knots before S145 x0.85" },
 		},

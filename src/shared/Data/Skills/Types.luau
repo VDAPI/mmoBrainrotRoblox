@@ -275,6 +275,17 @@ export type Breakpoint = {
 	-- uncappedArea lifts it (also the hook of the same name for every skill)
 	maxTargets: number?,
 	uncappedArea: boolean?,
+	-- Cleric A, the Spring road (package F, Logic/Spring, Data/Skills.SPRING): Heal refreshes the healer's Renew on its
+	-- target and copies it to the nearest wounded ally (renewRefresh); Renew on a full-HP ally waits for the first blow
+	-- (dormantHot) and hops at its end to a new wounded ally (renewHop); a healing field skill keeps at most zoneLimit
+	-- fields of the caster alive and gets that many charges; zoneCap = allies per field tick (the most wounded), lifted
+	-- by uncappedZone (also the hook of the same name)
+	renewRefresh: boolean?,
+	dormantHot: boolean?,
+	renewHop: boolean?,
+	zoneLimit: number?,
+	zoneCap: number?,
+	uncappedZone: boolean?,
 	effect: SkillEffect?,
 	selfEffect: SkillEffect?,
 	allyEffect: SkillEffect?,
@@ -329,6 +340,9 @@ export type SkillDef = {
 	-- Kapłan A (Z): at most this many enemies per area query of the cast, the nearest (Logic/Drawbacks.areaCap); nil =
 	-- no cap. The breakpoint field of the same name overrides it, uncappedArea (field or hook) lifts it.
 	maxTargets: number?,
+	-- Cleric A (F, Logic/Spring.zoneCap): at most this many allies per tick of the skill's healing field, the most
+	-- wounded; nil = no cap. The breakpoint field of the same name overrides it, uncappedZone (field or hook) lifts it.
+	zoneCap: number?,
 	furyConsume: string?, -- values field: bonus % per Fury stack; the cast consumes every stack (ROZWOJ 10.4)
 	values: { [string]: Scaled },
 	effects: { SkillEffect }?,
