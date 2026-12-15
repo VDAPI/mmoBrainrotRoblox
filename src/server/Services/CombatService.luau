@@ -189,6 +189,13 @@ local function pathService(): any
 	return PathService
 end
 
+-- Lazy: MountService already depends on services that depend on this one. Never call during Init.
+local MountServiceRef: any
+local function mountService(): any
+	MountServiceRef = MountServiceRef or Registry.Get("MountService")
+	return MountServiceRef
+end
+
 type Attacker = {
 	target: string?,
 	attack: boolean, -- false: target kept (skills, admin) but no auto-attack (the player walked away)
@@ -2181,6 +2188,11 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 		return
 	end
 	state.outOfRangeSince = nil
+	-- Audit wierzchowce P5 (2026-12-15): a basic attack dismounts like a skill (no kiting from the saddle).
+	local mounts = mountService()
+	if mounts and mounts.IsRiding(player) then
+		mounts.Dismount(player, "skill")
+	end
 	local speed = math.max(0.2, StatService.GetValue(player, "atkSpeed"))
 	state.nextAttack = now + 1 / speed
 	local params = basicParams(player)

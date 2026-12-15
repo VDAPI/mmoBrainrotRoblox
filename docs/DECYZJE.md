@@ -7208,3 +7208,5 @@
   (`LEGACY_UPGRADE` od dawnego poziomu startowego) − nowe osiągnięte poziomy, osobno złoto i każda część, nie mniej niż 0.
   Zwrot czeka w `mounts.refund` i `MountService` wypłaca go przy wejściu postaci do świata (złoto od razu, części ile
   zmieści plecak, reszta przy następnym wejściu): prościej niż wizyta u stajennego i bez przedmiotów w migracji.
+
+- 2026-12-15 audyt wierzchowce P5 (przekazane przez koordynatora, rekomendacja audytu): atak podstawowy z siodła zsiada jak umiejętność (CombatService.tryBasicAttack, gdy cel w zasięgu). Zmienia DESIGN-15 §2 „Walka”. Trafienie od gracza nadal nie zrzuca. P1 (nowy wierzchowiec słabszy od konia) rozwiązują tiery: najsłabszy na max = następny na starcie; P3 (licznik pecha) = pewny drop po ceil(2/szansa) zabiciach.
