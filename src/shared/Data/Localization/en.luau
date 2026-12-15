@@ -1311,6 +1311,8 @@ return {
 	["skills.face.spring"] = "Spring",
 	["skills.diceToast"] = "Roll of the Dice: {face}",
 	["skills.diceToastTwo"] = "Roll of the Dice: {a} and {b}",
+	["skills.dice.streakToast"] = "Streak! Roll of the Dice: {face} (×{mul})",
+	["skills.dice.noReroll"] = "You have no face to reroll.",
 	["skills.wheelToast"] = "The Wheel of Fortune points to: {face}",
 	["skills.angelSave"] = "Your Guardian Angel saved you from death.",
 	-- Class paths (S57, ROZWOJ 2.2-2.10)

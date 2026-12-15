@@ -194,6 +194,8 @@ export type CharacterData = {
 	mana: number,
 	energy: number,
 	blessing: { id: string, expiresAt: number }?,
+	-- Kaplan A I1 (Loaded Dice, behaviour rollFavorite): the die face the player chose (a face name; nil = none)
+	diceFace: string?,
 	-- S30: boss kills today (UTC day `day`, `n` kills) and pity counters (kills without a Legendary / Mythic).
 	bossRuns: { [string]: BossRun },
 	bossPity: { [string]: BossPity },
