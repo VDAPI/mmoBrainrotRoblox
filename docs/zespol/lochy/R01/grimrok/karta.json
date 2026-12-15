@@ -1,0 +1,15 @@
+{
+ "id": "lochy.grimrok",
+ "dzial": "Lochy i bossy",
+ "tytul": "Grimrok: pierwszy boss jako szkoła bossów",
+ "autor": "Audytor: Boss Grimrok",
+ "etap": "Koncepcja",
+ "wersja": "v1",
+ "opis": "Grimrok ma charakter (tasak, topory, bomby, tarcza z goblinów), ale jako pierwszy boss gry daje 6 zagrożeń w 1. minucie. Głaz Wodza mówi „wszyscy do kręgu”, a dla 1–3 graczy lepiej uciec (solo w kręgu 177 % HP). Solo na lvl 19–23 przegrywa z furią i gra tego nie mówi; 3 graczy ok. 3,5 min (cel ok. 3–4 min). Ten sam ryk i muzyka co inni bossowie; pusta arena.",
+ "zmiana": "Propozycje: P1 Głaz liczony na osobę (każdy w kręgu ok. 40 % HP, pusty krąg ok. 120 % HP dla każdego), jedna zasada także solo; P2 szkoła bossów: faza 1 tylko Zamach i Skok, potem po 2 nowe ataki, przy pierwszym zabiciu krótka wskazówka pod paskiem bossa; P3 „Dla 2–5 graczy, najlepiej 3” na bramie i w queście; P4 własne ryki i bębny wojenne; P5 zeskok z tronu, gobliny z galerii, palisady jako osłona; P6 krótsza tarcza (4/6/8 goblinów albo chorąży); P7 porządek w tekstach (warg, „zwiadowcy”); P8 osiągnięcia mistrzowskie bez mocy.",
+ "gdzie": "Jaskinia Mchów (Szepczące Łąki) → brama obozu → Komnata Grimroka, quest „Grimrok” lvl 18",
+ "obrazy": [
+  "arkusz.png",
+  "makieta_1.png"
+ ]
+}

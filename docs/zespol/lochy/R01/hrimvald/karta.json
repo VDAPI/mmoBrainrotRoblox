@@ -1,0 +1,16 @@
+{
+ "id": "lochy.hrimvald",
+ "dzial": "Lochy i bossy",
+ "tytul": "Boss świata Hrimvald: zbiórka zamiast pustego kurhanu",
+ "autor": "Audytor: Boss świata Hrimvald",
+ "etap": "Koncepcja",
+ "wersja": "v1",
+ "opis": "Hrimvald budzi się o 10:00 i 22:00 na każdym serwerze osobno; walka i nagrody są dobre (wkład, pewny przedmiot Hrimvalda po 30 walkach, paczka pocztą). Problemy: trzeba ~10 graczy 70+ na jednym serwerze naraz (zwykle ich nie ma), godziny mijają się z graczami, panel nie mówi, ilu was jest, przedmioty Hrimvalda i licznik szczęścia są niewidoczne.",
+ "zmiana": "Propozycje: P1 zbiórka między serwerami: przycisk „Dołącz do walki” 15 min przed, przenosi na serwer z największą liczbą chętnych; P2 licznik w panelu „W kręgu: 7 · potrzeba ~10”; P3 linia w Minutnikach „👑 Hrimvald 18:00” + ostrzeżenie 30 min przed; P4 karta pokazuje przedmioty Hrimvalda i „Szczęście 12/30”; P5 scena przebudzenia skutego lodem olbrzyma; P6 4 własne dźwięki Hrimvalda; P7 termin 18:00 i okno 90 min, 10:00 tylko w weekend (zmienia decyzję z 2026-10-20); P8 w fazie 3 najwyżej 2 wzory naraz, test z 20 graczami.",
+ "gdzie": "Lodowe Szczyty, Kurhan Praojca; panel HUD bossa, karta na mapie świata, karta nagrody",
+ "obrazy": [
+  "arkusz.png",
+  "makieta_1.png",
+  "makieta_2.png"
+ ]
+}

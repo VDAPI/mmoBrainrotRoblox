@@ -1,0 +1,16 @@
+{
+ "id": "lochy.lochy",
+ "dzial": "Lochy i bossy",
+ "tytul": "Lochy: wejście, śmierć, zegar i wyjście",
+ "autor": "Audytor: system lochów",
+ "etap": "Koncepcja",
+ "wersja": "v1",
+ "opis": "Loch to jedna sala z bossem za bramą w jaskini. Wejście, gotowość i scena przybycia są dobre. Problemy: kto padnie, odradza się w jaskini i nie wraca do walki; po 60 s gra wyrzuca z lochu, a nieodebrany łup zostaje w sali; okno mówi „Grupa 1–5 osób” i zegar 15:00, choć solo przegrywa z furią po ok. 9 min, a drużyna 3 graczy kończy w 2–3,5 min.",
+ "zmiana": "Propozycje (S = mała zmiana, M = średnia, L = duża): P1 powrót do walki przy wejściu do sali, 3 powroty na wejście do lochu (S/M); P2 nieotwarta skrzynia bossa trafia pocztą, na pasku „Wyjście za 0:45 · Wyjdź teraz” (S); P3 brama pisze „Dla 2–5 graczy, najlepiej 3”, zasady pod (i), przycisk „Szukaj drużyny” (S); P4 zegar „Szał za…/Furia za…”, limit ok. 10 min (S); P5 kolejka przy zajętym lochu (M); P6 walka 3 graczy ok. 4–5 min (więcej HP od 3 graczy) (M); P7 „Próby dziś 1/3”, porażka też się liczy (S); P8 krótki przedsionek z potworami przed salą (M/L); P9 porządki w nazwach i limitach poziomu (S).",
+ "gdzie": "Brama lochu w głębi jaskini regionu, sala bossa, pasek bossa, ekran śmierci, karta bossa na mapie",
+ "obrazy": [
+  "arkusz.png",
+  "makieta_1.png",
+  "makieta_2.png"
+ ]
+}

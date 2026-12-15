@@ -1,0 +1,16 @@
+{
+ "id": "lochy.azgor",
+ "dzial": "Lochy i bossy",
+ "tytul": "Boss Azgor: krąg, lawa i własna mechanika",
+ "autor": "Audytor: Boss Azgor",
+ "etap": "Koncepcja",
+ "wersja": "v1",
+ "opis": "Piękna arena, brama i ruch bossa. Problemy: złoty krąg Serca Wulkanu się nie opłaca (pusty krąg boli mniej niż wejście, solo w kręgu = śmierć); w 3 osoby walka trwa ok. 2 min, więc pole lawy prawie nie działa; mechaniki to ten sam zestaw co u innych bossów, wszystko pomarańczowe, wspólne dźwięki i muzyka.",
+ "zmiana": "Propozycje: P1 krąg zawsze się opłaca (w kręgu ok. 40% HP na osobę, pusty krąg 120%, jak u innych bossów); P2 lawa kurczy się wraz z HP Azgora, 3 s ostrzeżenia, pali tam, gdzie ją widać; P3 Kajdany: 3 złote runy, gracze stają na nich razem i skuwają Azgora na 8 s (+25% obrażeń); P4 teksty faz i questu mówią, co robić; P5 własne dźwięki i muzyka; P6 odlewy żaru zamiast golemów; P7 3 graczy ok. 4–5 min; P8 porządki w nagrodzie.",
+ "gdzie": "Spalone Pustkowia: Kuźnia Głębin, brama i Palenisko Azgora (loch bossa, lvl 70)",
+ "obrazy": [
+  "arkusz.png",
+  "makieta_1.png",
+  "makieta_2.png"
+ ]
+}
