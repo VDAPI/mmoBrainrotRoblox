@@ -266,7 +266,7 @@ end
 -- The journal's columns (PC and tablet): the stone tabs, the list and the details panel; a window too narrow for all
 -- three (and a phone) shows the tabs as icons on top and the list and the details as two screens.
 QuestRows.LAYOUT = table.freeze({
-	side = 176, -- the tab column (the label and its count badge on one line)
+	side = 192, -- the tab column (the label and its count badge on one line)
 	gap = 10,
 	listMin = 300, -- the list's narrowest (a row's title, its line and the count / place column)
 	panelMin = 360, -- the details panel's narrowest ("◎ Prowadź", "★ Śledź" and "⋯" on one line)

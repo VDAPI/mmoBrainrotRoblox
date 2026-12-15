@@ -207,3 +207,78 @@ describe("QuestRows.oneLine", function()
 		expect(string.find(src, "QuestRows.short(", 1, true) == nil).toBe(true)
 	end)
 end)
+
+-- Q-dziennik (audit docs/zespol/questy/R01/dziennik.md): the journal's tabs, its one sort rule, distances, directions,
+-- the columns and the chronicle's dates.
+describe("QuestRows journal", function()
+	it("has the Now tab first and the chronicle last, the daily and weekly notices in one tab", function()
+		expect(QuestRows.TABS[1]).toBe("now")
+		expect(QuestRows.TABS[#QuestRows.TABS]).toBe("chronicle")
+		expect(QuestRows.tabOf("daily")).toBe("notices")
+		expect(QuestRows.tabOf("weekly")).toBe("notices")
+		expect(QuestRows.tabOf("boss")).toBe("boss")
+		expect(QuestRows.tabOf("nope")).toBe(nil)
+		for _, id in QuestRows.TABS do
+			for _, lang in { "pl", "en" } do
+				expect(Locale.has(`quest.journal.tab.{id}`, lang)).toBe(true)
+			end
+		end
+	end)
+
+	it("sorts ready first, then led, followed, under way, offers; the hardest boss never on top", function()
+		local list = {
+			{ key = "offer:hard", level = 40, active = false },
+			{ key = "offer:near", level = 12, active = false },
+			{ key = "offer:low", level = 3, active = false },
+			{ key = "offer:next", level = 16, active = false },
+			{ key = "side:a", level = 10, active = true },
+			{ key = "side:b", level = 14, active = true, followed = true },
+			{ key = "main", level = 13, active = true, led = true },
+			{ key = "contract:c", level = 5, active = true, ready = true },
+		}
+		local keys = {}
+		for _, entry in QuestRows.journalSort(list, 14) do
+			table.insert(keys, entry.key)
+		end
+		expect(keys).toEqual({
+			"contract:c",
+			"main",
+			"side:b",
+			"side:a",
+			"offer:near",
+			"offer:low",
+			"offer:next",
+			"offer:hard",
+		})
+		-- the input stays as it was
+		expect(list[1].key).toBe("offer:hard")
+	end)
+
+	it("rounds distances and names the compass direction (north is -Z)", function()
+		expect(QuestRows.distance(0, 0)).toBe(1)
+		expect(QuestRows.distance(3, 4)).toBe(5)
+		expect(QuestRows.distance(0, 336)).toBe(340)
+		expect(QuestRows.bearing(0, -10)).toBe("n")
+		expect(QuestRows.bearing(10, 0)).toBe("e")
+		expect(QuestRows.bearing(0, 10)).toBe("s")
+		expect(QuestRows.bearing(-10, -10)).toBe("nw")
+		expect(QuestRows.bearing(10, 10)).toBe("se")
+		for _, dir in QuestRows.DIRECTIONS do
+			expect(Locale.has(`quest.journal.dir.{dir}`, "pl")).toBe(true)
+			expect(Locale.has(`quest.journal.dir.{dir}`, "en")).toBe(true)
+		end
+	end)
+
+	it("gives roman chapters, chronicle dates and the columns", function()
+		expect(QuestRows.roman(2)).toBe("II")
+		expect(QuestRows.roman(11)).toBe("11")
+		expect(QuestRows.dateText(0)).toBe("01.01.1970")
+		expect(QuestRows.dateText(1797292800)).toBe("15.12.2026")
+		local wide = QuestRows.layout(956)
+		expect(wide.columns).toBe(true)
+		expect(wide.side + wide.list + wide.panel + 2 * QuestRows.LAYOUT.gap).toBe(956)
+		expect(wide.panel >= QuestRows.LAYOUT.panelMin).toBe(true)
+		expect(QuestRows.layout(956, true).columns).toBe(false)
+		expect(QuestRows.layout(700).columns).toBe(false)
+	end)
+end)

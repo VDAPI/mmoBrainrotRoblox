@@ -1688,7 +1688,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						TextSize = Theme.TextSize.Small,
 						Text = Text.get(use, if followed then "quest.journal.followed" else "quest.journal.follow"),
 						OnClick = function()
-							follow(item.focus, not followed)
+							task.spawn(follow, item.focus, not followed) -- the server answers (a refusal shows its toast)
 						end,
 					})
 					if full then
