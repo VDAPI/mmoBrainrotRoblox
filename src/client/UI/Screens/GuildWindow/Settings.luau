@@ -1,7 +1,7 @@
 --!strict
 -- Guild window, "Settings" tab: PvP protection between members (leader switches it), S159g: the banner (emblem and
 -- colour, more with the guild level; the leader picks) and the rights table of the ranks below the leader (the leader
--- switches rights and sets daily bank limits, others read it), the chat channel hint, leave the guild, disband it
+-- switches rights and sets daily bank limits, others read it), leave the guild, disband it
 -- (leader, confirmed by typing the guild name).
 -- 2026-10-21 (owner: too many descriptions): every explanation is one short line or none, the long text behind an "i"
 -- (Components/InfoLine); the rights table is folded (Components/Details), the banner pickers too for everyone but the
@@ -75,7 +75,7 @@ local function bannerPicker(scope: Scope, guild: Fusion.Value<any>, isLeader: Fu
 					return if e == def.id then Theme.Paper.Selected else Theme.Paper.Raised
 				end),
 				Text = def.glyph,
-				TextScaled = true,
+				TextSize = Theme.TextSize.Large, -- audit R01 P8: no TextScaled (UI-ZASADY §8)
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = scope:Computed(function(use): Color3
 					local _, _, level = current(use)
@@ -114,7 +114,7 @@ local function bannerPicker(scope: Scope, guild: Fusion.Value<any>, isLeader: Fu
 					end
 					return if c == def.id then "✓" else ""
 				end),
-				TextScaled = true,
+				TextSize = Theme.TextSize.Small,
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = Theme.Plain,
 				TextStrokeTransparency = 0.3,
@@ -373,12 +373,6 @@ local function Settings(scope: Scope, showModal: (spec: any) -> ()): Instance
 			OnClick = function()
 				task.spawn(Common.invoke, "GuildSetting", "guildPvpProtection", not Fusion.peek(protection))
 			end,
-		}),
-		InfoLine.new(scope, {
-			LayoutOrder = 4,
-			Text = Text.T(scope, "guild.settings.chatHint.short"),
-			Info = Text.T(scope, "guild.settings.chatHint"),
-			Color = Theme.Paper.TextMuted,
 		}),
 		bannerPicker(scope, guild, isLeader) :: any,
 		rightsTable(scope, guild, isLeader, showModal) :: any,

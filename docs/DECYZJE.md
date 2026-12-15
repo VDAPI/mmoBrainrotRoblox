@@ -6904,3 +6904,14 @@
   czasie, potem najdłuższy staż (`Guild.claimCandidate`); przekazanie, przejęcie i zmiana wiadomości dnia idą do kroniki.
 - Herb: zostają gotowe godła (bez własnych obrazków); wybór już przy zakładaniu, godło w nazwie zakładki czatu. Rysowane
   tarcze (P7) czekają na grafika. „Dołącz” na serwer członka nie powstał: wymaga drogi FriendJoin (tylko znajomi).
+## Audyt R01: okno gildii (2026-12-15, właściciel: „akceptuję wszystko”)
+- Przegląd gildii to „tablica dnia”: herb, „[TAG] Nazwa” z (i) (przywódca, data „21.10.2026”), „💬 Czat gildii” (ustawia
+  kanał gildii jako cel czatu; podpowiedź z Ustawień znika), poziom i „n/limit członków · ● x online”, potem trzy kafle:
+  cele tygodnia z „Odbierz ◆” (pierwszy cel do odebrania; bez nagrody „Cele ▶”), twój wkład (EXP G tygodnia, dziś/limit),
+  „Działa teraz” (plakietki: umiejętności zielone, uczty z czasem i Zryw złote; pełne linie GuildText pod (i)). Skarbiec ◉
+  tylko w zakładce Skarbiec. Węższa niż 620 strona stawia kafle jeden pod drugim.
+- Znaczek „!” tylko dla ◆ czekającego na odbiór (`Logic/GuildProgress.goalStatus` / `claimable`, `MenuAttention.guild`):
+  na zakładce Cele i na kafelku / przycisku gildii w pasku HUD. `Components/Tabs` dostał `icon` i `badge`; zakładki gildii:
+  🏰 Przegląd, ★ Cele, 👥 Członkowie, ◉ Skarbiec, ⚡ Umiejętności, ⚙ (same koło).
+- Skrót EXP gildii to „EXP G” (en „GEXP”), bez ❖; teksty skarbca bez „przeciągaj”; bez `TextScaled` w herbie i pickerach
+  Sztandaru.
