@@ -11,7 +11,6 @@ local Areas = require("../Data/Areas")
 local Contracts = require("./Contracts")
 local Monsters = require("../Data/Monsters")
 local QuestFocus = require("./QuestFocus")
-local QuestLogic = require("./QuestLogic")
 local Quests = require("../Data/Quests")
 local SideQuests = require("./SideQuests")
 
@@ -101,10 +100,10 @@ function QuestZone.inside(zone: Zone?, map: string?, x: number?, z: number?): bo
 		return false
 	end
 	local r = zone.rect
-	return x >= math.min(r[1], r[3]) and x <= math.max(r[1], r[3]) and z >= math.min(r[2], r[4]) and z <= math.max(
-		r[2],
-		r[4]
-	)
+	return x >= math.min(r[1], r[3])
+		and x <= math.max(r[1], r[3])
+		and z >= math.min(r[2], r[4])
+		and z <= math.max(r[2], r[4])
 end
 
 return QuestZone

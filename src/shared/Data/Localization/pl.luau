@@ -12600,4 +12600,8 @@ return {
 	["tree.hunter.node.scout_elusive.name"] = "Nieuchwytny",
 	["tree.hunter.node.scout_elusive.desc"] = "Unik i Odskok dają pełny Pęd; Odskok 3 ładunki.",
 	["tree.hunter.node.scout_elusive.drawback"] = "−25% życia.",
+	-- R01 znaczniki
+	["menu.questGuideFull"] = "Pełne prowadzenie questa",
+	["menu.questGuideFull.info"] = "Strzałka nad głową i ślad na ziemi także na wyższych poziomach (domyślnie tylko do 15.). Wyłączone: tylko romb celu z odległością.",
+	["quest.zone.enter"] = "Jesteś w strefie: {what}",
 }

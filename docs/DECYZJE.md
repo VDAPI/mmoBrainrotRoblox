@@ -6992,3 +6992,7 @@
   loch Morvane to Grobowiec Morvane na dnie Krypty Zapomnianych. Nowy nazwany przedmiot: Pancerz Strażnika Krypty
   (Wojownik, Kapłan).
 - Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.
+- 2026-12-15 Q-znaczniki (audyt R01 znaczniki): kształt znacznika nad NPC = rodzaj (fabuła złota tarcza, poboczne
+  bursztynowe koło, powtarzalne błękitny żeton), stan = wypełnienie („?” do oddania zielone `mark.ready`, w toku pusty
+  szary kontur); fabuła nie szarzeje. Romb celu prowadzonego questa na każdym poziomie; strzałka i ślad po 15. poz.
+  tylko z ustawieniem `questGuideFull` (domyślnie wył.). NPC fabularny bez questa nie jest „!” na mapie.

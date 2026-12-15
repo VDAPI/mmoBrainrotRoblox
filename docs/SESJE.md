@@ -17011,3 +17011,20 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `CurrencyIcon` + `UiPalette.currency.trophy`, `CombatService` (modyfikatory strzału i obrażeń przychodzących, Dodged),
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
+
+## Q-znaczniki (2026-12-15)
+- Znaczniki nad NPC: `Logic/NpcMarks.allKinds` (mark + kind story/side/repeat + `more` „+N”, `rank`), `UI/NpcMarkState`
+  (`Kinds`, `look`, `styleOf`), nowy `UI/QuestMarkIcon` (własny Billboard z kształtów z Frame'ów, rozmiar w studach +
+  min. 30 px, zasięg 120/90/70, szary 30, w toku 60; chowa ikonę usługi `ServiceIcon` w tabliczce), `QuestController`.
+- Romb celu prowadzonego questa (QuestTrack.Target) w `GuidePointerController.questDiamond` na każdym poziomie, z metrami
+  i strzałką na krawędzi ekranu, w złocie `mark.story`; gaśnie w strefie polowania i po dojściu. Cel na innej mapie:
+  romb nad wyjściem (MapRoute). Ślad latarni zostaje wspólny (NavController), nie ruszany.
+- Strefa polowania: nowy `Logic/QuestZone` (+ `questzone.spec`), `UI/QuestZoneState`; obrys + „Wilki 3/8” na minimapie
+  i mapie świata (`Canvas.applyZone`), toast „Jesteś w strefie: …” przy wejściu (`StoryGuideController`).
+- Minimapa: gwiazdka celu przyklejona do krawędzi dysku (lekko przygaszona), gdy cel poza dyskiem lub na innej mapie.
+- Mapa: `MapMarkers` — usługi `story`/`quests` nie dają kategorii „quest” bez znacznika. Krawędziowa gwiazdka mapy w
+  `mark.story`. Kotwica „użyj”: złoty romb z „E”, AlwaysOnTop, 44 px, do 60 studów.
+- Ustawienie `questGuideFull` (Interfejs → „Pełne prowadzenie questa”): Types, AccountSchema, SettingsService,
+  GameMenu, `StoryGuide.pick(..., full)`.
+- Brak: przygaszanie pozostałych stref na minimapie, ✦ na potworach liczonych do questa, minimapowa kropka kotwicy,
+  podział efektów `QuestAnchorController` do `Vfx/QuestScenes`, grafiki kształtów od grafika (teraz Frame'y).

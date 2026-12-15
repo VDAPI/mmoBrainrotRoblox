@@ -68,7 +68,8 @@ end
 -- R01 znaczniki: the zone the player stood in at the last tick (its key), so entering says it once.
 local inZone: string? = nil
 
-local function zoneTick()
+-- Returns whether the player stands in the zone (a value for pcall's sake).
+local function zoneTick(): boolean
 	local zone = Fusion.peek(QuestZoneState.Zone)
 	local map = State.Get({ "character", "location", "map" })
 	local x, z = QuestText.mapPosition()
@@ -76,7 +77,7 @@ local function zoneTick()
 		and QuestZone.inside(zone, if type(map) == "string" then map else nil, x, z)
 	if not inside or not zone then
 		inZone = nil
-		return
+		return false
 	end
 	if inZone ~= zone.key then
 		inZone = zone.key
@@ -84,6 +85,7 @@ local function zoneTick()
 			Toast.push(Text.now("quest.zone.enter", { what = QuestZoneState.caption(zone, Text.now) }), "info", 4)
 		end
 	end
+	return true
 end
 
 function StoryGuideController.Init(registry)

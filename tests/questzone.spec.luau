@@ -26,7 +26,8 @@ describe("QuestZone", function()
 		expect(quest ~= nil).toBe(true)
 		local progress = QuestLogic.emptyProgress(quest.objectives)
 		progress[1] = 1
-		local zone = QuestZone.of({ main = { id = quest.id, progress = progress } }, "main", quest.level) :: QuestZone.Zone
+		local zone =
+			QuestZone.of({ main = { id = quest.id, progress = progress } }, "main", quest.level) :: QuestZone.Zone
 		expect(zone ~= nil).toBe(true)
 		local area, map = Areas.areaById(quest.objectives[1].area :: string)
 		expect(zone.area).toBe((area :: any).id)

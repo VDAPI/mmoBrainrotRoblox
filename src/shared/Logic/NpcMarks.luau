@@ -52,7 +52,11 @@ local function collect(quests: any, level: number, class: string?): { Source }
 	else
 		local nextQuest, ready = QuestLogic.nextMain(tonumber(quests.mainDone) or 0, level)
 		if nextQuest and ready then
-			add(nextQuest.giver, if NpcMarks.isLow(nextQuest.level, level) then "availableLow" else "available", "story")
+			add(
+				nextQuest.giver,
+				if NpcMarks.isLow(nextQuest.level, level) then "availableLow" else "available",
+				"story"
+			)
 		end
 	end
 	-- S27: side quests

@@ -1023,6 +1023,58 @@ function Canvas.get(mapId: string): Cached?
 	return cached
 end
 
+-- R01 znaczniki (owner 2026-12-15, znaczniki.md P6): the led quest's hunting zone outlined in the quest gold with its
+-- count ("Wolf 3/8") over it, in the areas layer; `zone` nil (or on another map) hides it.
+function Canvas.applyZone(cached: Cached, zone: { map: string, rect: { number } }?, caption: string?)
+	local layerFrame = cached.layers.areas
+	local frame = layerFrame:FindFirstChild("QuestZone") :: Frame?
+	if not zone or zone.map ~= cached.mapId then
+		if frame then
+			frame.Visible = false
+		end
+		return
+	end
+	local gold = Theme.Mark.Story
+	if not frame then
+		local created = Instance.new("Frame")
+		created.Name = "QuestZone"
+		created.BackgroundColor3 = gold
+		created.BackgroundTransparency = 0.86
+		created.BorderSizePixel = 0
+		created.ZIndex = 3
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = gold
+		stroke.Thickness = 3
+		stroke.Parent = created
+		local label = Instance.new("TextLabel")
+		label.Name = "Caption"
+		label.AnchorPoint = Vector2.new(0.5, 1)
+		label.Position = UDim2.new(0.5, 0, 0, -4)
+		label.Size = UDim2.fromOffset(200, 22)
+		label.BackgroundTransparency = 1
+		label.FontFace = Theme.Fonts.BodyBold
+		label.TextSize = Theme.TextSize.Body
+		label.TextColor3 = gold
+		label.TextStrokeColor3 = Theme.Shade
+		label.TextStrokeTransparency = 0.15
+		label.ZIndex = 4
+		label.Parent = created
+		created.Parent = layerFrame
+		frame = created
+	end
+	local f = frame :: Frame
+	local r = zone.rect
+	local a1 = Canvas.toPixel(cached, math.min(r[1], r[3]), math.min(r[2], r[4]))
+	local a2 = Canvas.toPixel(cached, math.max(r[1], r[3]), math.max(r[2], r[4]))
+	f.Position = UDim2.fromOffset(a1.X, a1.Y)
+	f.Size = UDim2.fromOffset(math.max(4, a2.X - a1.X), math.max(4, a2.Y - a1.Y))
+	local label = f:FindFirstChild("Caption") :: TextLabel?
+	if label then
+		label.Text = caption or ""
+	end
+	f.Visible = true
+end
+
 -- Map-relative position -> canvas pixel (zoom 1).
 function Canvas.toPixel(cached: Cached, x: number, z: number): Vector2
 	return MapSketch.toPixel(cached.sketch, cached.scale, x, z)

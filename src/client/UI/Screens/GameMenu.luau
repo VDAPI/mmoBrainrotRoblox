@@ -724,6 +724,14 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						-- S151: achievement toasts
 						row(scope, 4, "menu.achToasts", toggle(scope, "achToasts", true), "menu.achToasts.info"),
 						row(scope, 5, "menu.mapCloseOnWalk", toggle(scope, "mapCloseOnWalk", true)),
+						-- R01 znaczniki: the guide's arrow and trail past the story guide's level (default: the diamond)
+						row(
+							scope,
+							6,
+							"menu.questGuideFull",
+							toggle(scope, "questGuideFull", false),
+							"menu.questGuideFull.info"
+						),
 					},
 				}),
 				codeRow(scope),

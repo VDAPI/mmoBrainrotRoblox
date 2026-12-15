@@ -12602,4 +12602,8 @@ return {
 	["tree.hunter.node.scout_elusive.name"] = "Elusive",
 	["tree.hunter.node.scout_elusive.desc"] = "A dodge and Disengage give full Momentum; Disengage 3 charges.",
 	["tree.hunter.node.scout_elusive.drawback"] = "−25% health.",
+	-- R01 znaczniki
+	["menu.questGuideFull"] = "Full quest guidance",
+	["menu.questGuideFull.info"] = "The arrow over your head and the trail on the ground at higher levels too (by default only up to 15). Off: only the target diamond with its distance.",
+	["quest.zone.enter"] = "You are in the zone: {what}",
 }

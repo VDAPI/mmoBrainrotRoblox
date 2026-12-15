@@ -37,6 +37,9 @@
 -- the world map.
 -- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on this
 -- map: a wanted player's skull on a red plate, a foe remembered from the death card ❖; off the disc an arrow on its edge.
+-- R01 znaczniki (owner 2026-12-15, docs/zespol/questy/R01/znaczniki.md P6-P7): the quest star stays on the disc's edge
+-- (faded a little) while the target is out of the disc or on another map (then towards the way out, MapRoute), and the
+-- led quest's hunting zone (UI/QuestZoneState) is outlined in the quest gold with "Wolf 3/8" on it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -75,6 +78,7 @@ local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
+local QuestZoneState = require(script.Parent.Parent.Parent.QuestZoneState)
 local State = require(script.Parent.Parent.Parent.State)
 local ScoutRange = require(ReplicatedStorage.Shared.Logic.ScoutRange)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -348,6 +352,32 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local eventZoneCorner = Instance.new("UICorner")
 	eventZoneCorner.CornerRadius = UDim.new(0.5, 0)
 	eventZoneCorner.Parent = eventZone
+	-- R01 znaczniki: the led quest's hunting zone (an outline in the quest gold, its count on top), placed each tick
+	local questZone = Instance.new("Frame")
+	questZone.Name = "QuestZone"
+	questZone.BackgroundColor3 = Theme.tint(MAP.quest)
+	questZone.BackgroundTransparency = 0.88
+	questZone.BorderSizePixel = 0
+	questZone.ZIndex = 2
+	questZone.Visible = false
+	questZone.Parent = dynamic
+	local questZoneStroke = Instance.new("UIStroke")
+	questZoneStroke.Color = Theme.tint(MAP.quest)
+	questZoneStroke.Thickness = 2
+	questZoneStroke.Parent = questZone
+	local questZoneCaption = Instance.new("TextLabel")
+	questZoneCaption.Name = "Caption"
+	questZoneCaption.AnchorPoint = Vector2.new(0.5, 1)
+	questZoneCaption.Position = UDim2.fromScale(0.5, 0)
+	questZoneCaption.Size = UDim2.fromOffset(110, 14)
+	questZoneCaption.BackgroundTransparency = 1
+	questZoneCaption.FontFace = Theme.Fonts.BodyBold
+	questZoneCaption.TextScaled = true
+	questZoneCaption.TextColor3 = Theme.tint(MAP.quest)
+	questZoneCaption.TextStrokeColor3 = Theme.Shade
+	questZoneCaption.TextStrokeTransparency = 0.2
+	questZoneCaption.ZIndex = 3
+	questZoneCaption.Parent = questZone
 	local eventZoneStroke = Instance.new("UIStroke")
 	eventZoneStroke.Thickness = 1.5
 	eventZoneStroke.Parent = eventZone
@@ -900,11 +930,51 @@ local function Minimap(scope: Scope, props: Props): Instance
 				and target.x ~= nil
 				and target.z ~= nil
 				and Fusion.peek(QuestTrack.Tracked) == true
-			questStar.Visible = showQuest
-			if showQuest and target and target.x and target.z then
-				local p = at(target.x, target.z)
+			-- R01 znaczniki: off the disc (or on another map: towards the way out) the star sits on the disc's edge
+			local questPoint: Vector2? = nil
+			local questHere = false
+			if
+				not hide.objective
+				and target ~= nil
+				and target.x ~= nil
+				and target.z ~= nil
+				and Fusion.peek(QuestTrack.Tracked) == true
+			then
+				if showQuest then
+					questPoint, questHere = at(target.x, target.z), true
+				else
+					local exit = MapRoute.nextExit(currentMap, target.map, MapSketch.isBuilt)
+					if exit then
+						questPoint = at(exit.x, exit.z)
+					end
+				end
+			end
+			questStar.Visible = questPoint ~= nil
+			if questPoint then
+				local direction = questPoint - pixel
+				local pinned = not questHere or direction.Magnitude > EDGE
+				local p = if pinned and direction.Magnitude > 0.01 then pixel + direction.Unit * EDGE else questPoint
 				questStar.Position = UDim2.fromOffset(p.X, p.Y)
+				questStar.TextTransparency = if pinned then 0.25 else 0
+				questStar.BackgroundTransparency = if pinned then 0.3 else 0.08
 				table.insert(liveHints, { p = p, key = "worldmap.cat.objective" })
+			end
+			-- R01 znaczniki: the led quest's hunting zone on this map
+			local huntZone = Fusion.peek(QuestZoneState.Zone)
+			if huntZone and huntZone.map == currentMap and not hide.objective then
+				local r = huntZone.rect
+				local a1 = at(math.min(r[1], r[3]), math.min(r[2], r[4]))
+				local a2 = at(math.max(r[1], r[3]), math.max(r[2], r[4]))
+				questZone.Position = UDim2.fromOffset(a1.X, a1.Y)
+				questZone.Size = UDim2.fromOffset(math.max(4, a2.X - a1.X), math.max(4, a2.Y - a1.Y))
+				local caption = QuestZoneState.caption(huntZone, Text.now)
+				if questZoneCaption.Text ~= caption then
+					questZoneCaption.Text = caption
+				end
+				questZoneCaption.Rotation = uprightAngle
+				questZone.Visible = true
+			else
+				questZone.Visible = false
 			end
 			-- Guide target (S25): the target itself, or an arrow on the edge when it is out of view / elsewhere.
 			local nav = Fusion.peek(NavTarget.Target)
