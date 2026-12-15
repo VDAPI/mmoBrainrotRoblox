@@ -9273,9 +9273,6 @@ return {
 		["LootTables:BOSS_LEGEND_SHARE"] = {
 			{ session = "2026-12-15", why = "audyt lochy-R01 P4 (owner 2026-12-15): 1/3 of a boss's Legendaries are its named class weapon" },
 		},
-} :: { [string]: { Reason } },
-			},
-		},
 		-- 2026-12-15 pvp_ochrona
 		["ScheduledEvents:bloodMoon.levelGap"] = {
 			{
