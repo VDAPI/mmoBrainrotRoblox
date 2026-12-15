@@ -251,7 +251,7 @@ T.describe("Localized text calls (package A review, owner 2026-11-10)", function
 			-- the boss's channel bar read 'Przerwijcie zaklęcie · 2.5 s', the smith's Ulepsz preview 'Szansa na krytyk:
 			-- 2.5%' and a profile 'K/D 1.50' where the item tooltip says '2,5%' (the derived list: charactersections.spec)
 			local sites = {
-				["src/client/UI/Components/ChannelBar.luau"] = 1,
+				["src/client/UI/Components/CastLine.luau"] = 1, -- HUD R02 cel: ChannelBar draws through CastLine
 				["src/client/UI/Screens/BlacksmithWindow/Upgrade.luau"] = 1,
 				["src/client/UI/Screens/ProfileWindow.luau"] = 1,
 				["src/client/UI/Screens/CharacterWindow/DerivedList.luau"] = 2,

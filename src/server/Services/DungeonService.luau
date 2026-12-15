@@ -521,10 +521,7 @@ local function publish(run: Run)
 	}
 	local furyStart = BossScaling.furyStart(run.def)
 	if furyStart then
-		value.nextFury = serverAt(
-			run,
-			if boss.furyPulses > 0 then boss.nextFury else boss.startedAt + furyStart
-		)
+		value.nextFury = serverAt(run, if boss.furyPulses > 0 then boss.nextFury else boss.startedAt + furyStart)
 	end
 	-- HUD R02 hud.cel (P3): the helpers that still hold the boss's shield
 	for _, summon in boss.shielded do
