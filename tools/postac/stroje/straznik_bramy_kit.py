@@ -468,11 +468,47 @@ def to_object(piece, arm, mats):
 # atlas packing
 
 
+def _maxrects(items, commit):
+    """MaxRects packing (best short side fit) of (h, w, island, scale, rot) items into the ATLAS square."""
+    free = [(0, 0, ATLAS, ATLAS)]  # x, y, w, h
+    for h, w, i, s, rot in items:
+        best, score = None, None
+        for fx, fy, fw, fh in free:
+            if w <= fw and h <= fh:
+                sc = (min(fw - w, fh - h), max(fw - w, fh - h))
+                if score is None or sc < score:
+                    best, score = (fx, fy), sc
+        if best is None:
+            return False
+        x, y = best
+        if commit:
+            i.rect, i.scale, i.rot = (x, y, w, h), s, rot
+        nf = []
+        for fx, fy, fw, fh in free:
+            if x >= fx + fw or x + w <= fx or y >= fy + fh or y + h <= fy:
+                nf.append((fx, fy, fw, fh))
+                continue
+            if x > fx:
+                nf.append((fx, fy, x - fx, fh))
+            if x + w < fx + fw:
+                nf.append((x + w, fy, fx + fw - x - w, fh))
+            if y > fy:
+                nf.append((fx, fy, fw, y - fy))
+            if y + h < fy + fh:
+                nf.append((fx, y + h, fw, fy + fh - y - h))
+        # drop free rectangles inside others
+        free = [r for k, r in enumerate(nf)
+                if not any(k != m and q[0] <= r[0] and q[1] <= r[1] and q[0] + q[2] >= r[0] + r[2]
+                           and q[1] + q[3] >= r[1] + r[3] and (q != r or m < k) for m, q in enumerate(nf))]
+    return True
+
+
 def pack(islands):
-    """Shelf packing of the islands' stud rectangles at one density (binary search for the largest that fits)."""
+    """MaxRects packing of the islands' stud rectangles at one density (binary search for the largest that fits);
+    each island's own `density` scales its texels (more where the camera looks)."""
     isls = [i for i in islands if i.hi[0] > i.lo[0]]
 
-    def attempt(d, commit):
+    def items_at(d, order):
         items = []
         for i in isls:
             s = d * i.density
@@ -480,41 +516,25 @@ def pack(islands):
             rot = dv > du and not i.params.get("norot")
             if rot:
                 du, dv = dv, du
-            w = int(math.ceil(du)) + 2 * PAD
-            h = int(math.ceil(dv)) + 2 * PAD
-            items.append((h, w, i, s, rot))
-        items.sort(key=lambda t: (-t[0], -t[1]))
-        # shelves; a later, lower item may also go into the free space at the end of an earlier shelf
-        shelves = []  # [y, height, x_used]
-        ytop = 0
-        for h, w, i, s, rot in items:
-            if w > ATLAS:
-                return False
-            spot = None
-            for sh in shelves:
-                if sh[2] + w <= ATLAS and h <= sh[1]:
-                    spot = sh
-                    break
-            if spot is None:
-                if ytop + h > ATLAS:
-                    return False
-                spot = [ytop, h, 0]
-                shelves.append(spot)
-                ytop += h
-            if commit:
-                i.rect, i.scale, i.rot = (spot[2], spot[0], w, h), s, rot
-            spot[2] += w
-        return True
+            items.append((int(math.ceil(dv)) + 2 * PAD, int(math.ceil(du)) + 2 * PAD, i, s, rot))
+        keys = {"h": lambda t: (-t[0], -t[1]), "area": lambda t: -t[0] * t[1], "side": lambda t: -max(t[0], t[1]),
+                "w": lambda t: (-t[1], -t[0])}
+        items.sort(key=keys[order])
+        return items
 
-    lo, hi = 10.0, 1000.0
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        if attempt(mid, False):
-            lo = mid
-        else:
-            hi = mid
-    attempt(lo, True)
-    return lo
+    best = (0.0, "h")
+    for order in ("h", "area", "side", "w"):
+        lo, hi = 10.0, 1000.0
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            if _maxrects(items_at(mid, order), False):
+                lo = mid
+            else:
+                hi = mid
+        if lo > best[0]:
+            best = (lo, order)
+    _maxrects(items_at(best[0], best[1]), True)
+    return best[0]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -618,7 +638,7 @@ def outfit_materials(color_path, normal_path, name):
     nor = bpy.data.images.load(normal_path, check_existing=True)
     nor.colorspace_settings.name = "Non-Color"
     out = []
-    for slot, (rough, spec, metal) in enumerate(((0.82, 0.35, 0.0), (0.30, 0.6, 0.72))):
+    for slot, (rough, spec, metal) in enumerate(((0.82, 0.35, 0.0), (0.40, 0.5, 0.55))):
         mat = bpy.data.materials.new("%s_%s" % (name, ("cloth", "metal")[slot]))
         mat.use_nodes = True
         nt = mat.node_tree
