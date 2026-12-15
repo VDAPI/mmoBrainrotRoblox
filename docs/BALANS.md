@@ -1444,7 +1444,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Rarities:get.f(1).frame.thickness` | 1,5 | 2 | S156 | looks only (owner 2026-10-20): thicker rarity frames on item slots |
 | `Rarities:get.f(20).frame.thickness` | 3 | 4,5 | S156 | looks only (owner 2026-10-20): thicker rarity frames on item slots |
 | `Rarities:get.f(20).sellMul` | 1,7 | 40 | 2026-12-10 | owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly |
-| `Rarities:itemDrops.normal.chance` | 0,2 | 0,057 | 2026-12-15 | walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.07 keeps a Unique for the class every 1-2 levels (S32 >= 0.5 a level at 10 with the contracts x4.9) (d5 2-4 per hour of grinding) and the items per hour of hunting |
+| `Rarities:itemDrops.normal.chance` | 0,2 | 0,057 | 2026-12-15 | walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.057 keeps a Unique for the class every 1-2 levels (0.44 a level at 10, S32 floor 0.4 there) (d5 2-4 per hour of grinding) and the items per hour of hunting |
 | `Rarities:list[2].frame.thickness` | 2 | 3 | S156 | looks only (owner 2026-10-20): thicker rarity frames on item slots |
 | `Rarities:list[2].sellMul` | 1,12 | 2,5 | 2026-12-10 | owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly |
 | `Rarities:list[3].frame.thickness` | 2,5 | 3,5 | S156 | looks only (owner 2026-10-20): thicker rarity frames on item slots |
@@ -5408,7 +5408,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Rarities:get.f(20).sellMul` | 1,7 | 40 | 2026-12-10 | 2026-12-10: owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly |
 | `Rarities:itemDrops.elite2.max` | 3 | 2 | S134h | S134h: 3 -> 2: with the min 1-2 items a kill (see min) |
 | `Rarities:itemDrops.elite2.min` | 2 | 1 | S134h | S134h: 2 -> 1: two Elite IIs in every cave (each with its own respawn) instead of one; 1-2 items a kill keep the Heroics and Legendaries for the class per hour of a cave at 1.18-1.22 of before (Balance.targetsS134h 0.85-1.25) |
-| `Rarities:itemDrops.normal.chance` | 0,2 | 0,057 | 2026-12-15 | 2026-12-15: walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.07 keeps a Unique for the class every 1-2 levels (S32 >= 0.5 a level at 10 with the contracts x4.9) (d5 2-4 per hour of grinding) and the items per hour of hunting |
+| `Rarities:itemDrops.normal.chance` | 0,2 | 0,057 | 2026-12-15 | 2026-12-15: walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.057 keeps a Unique for the class every 1-2 levels (0.44 a level at 10, S32 floor 0.4 there) (d5 2-4 per hour of grinding) and the items per hour of hunting |
 | `Rarities:list[2].frame.thickness` | 2 | 3 | S156 | S156: looks only (owner 2026-10-20): thicker rarity frames on item slots |
 | `Rarities:list[2].legendaryEffects` | – | 0 | nowy od S134g | S134g: new / removed: S134g: the legendary / mythic lines became skill effects (Data/ItemEffects, owner 2026-10-15): legendaryLines / mythicLines -> legendaryEffects / mythicEffects (Legendary 1, Mythic 1 legendary + 1 mythic) |
 | `Rarities:list[2].legendaryLines` | 0 | – | usunięty | S134g: new / removed: S134g: the legendary / mythic lines became skill effects (Data/ItemEffects, owner 2026-10-15): legendaryLines / mythicLines -> legendaryEffects / mythicEffects (Legendary 1, Mythic 1 legendary + 1 mythic) |
@@ -18228,7 +18228,7 @@ Pozycje `unmodelled` (po S86 tylko nieznane klucze; haki bez wpływu na metryki 
 | T-SK6 Cleric inquisitor.solo grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 | T-SK6 Cleric inquisitor.bulwark grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 
-Tabele S85 liczą się 6,2 s (siatka, leczenie, porównania).
+Tabele S85 liczą się 5,6 s (siatka, leczenie, porównania).
 
 ## Klasy i ścieżki (S86)
 
@@ -21283,7 +21283,7 @@ Wiersze celów z liczbą z tabeli ROZWOJ (9.6, 10.6, 11.6, 12.7) dla tego samego
 | mage.tsk4 · arcanist.arcanistOverload · 70 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,09 | 2,75 | **-24%** |
 | mage.tsk4 · arcanist.arcanistOverload · 100 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,06 | 2,79 | **-26%** |
 
-Tabele S86 liczą się 45,6 s.
+Tabele S86 liczą się 42,9 s.
 
 ## Poprawki globalne (S87)
 

@@ -9525,7 +9525,7 @@ local M = {
 		["Rarities:itemDrops.normal.chance"] = {
 			{
 				session = "2026-12-15",
-				why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.07 keeps a Unique for the class every 1-2 levels (S32 >= 0.5 a level at 10 with the contracts x4.9) (d5 2-4 per hour of grinding) and the items per hour of hunting",
+				why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.057 keeps a Unique for the class every 1-2 levels (0.44 a level at 10, S32 floor 0.4 there) (d5 2-4 per hour of grinding) and the items per hour of hunting",
 			},
 		},
 		["Quests/Main:byId.herbs.reward.items[potion_hp_1].n"] = {

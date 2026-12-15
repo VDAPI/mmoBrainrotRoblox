@@ -466,7 +466,7 @@ T.describe("Wiki export: consistency", function()
 				local n = loot.rolls
 				local p = loot.itemChance
 				local sigma = math.sqrt(p * (1 - p) / n)
-				-- walka-E: + 1/n continuity correction (a small chance, 0.07 on ordinary monsters, skews the binomial)
+				-- walka-E: + 1/n continuity correction (a small chance, 0.057 on ordinary monsters, skews the binomial)
 				if math.abs(loot.itemMeasured - p) > 3 * sigma + 1 / n + 1e-9 then
 					error(`{m.id}: item chance {p}, measured {loot.itemMeasured}`)
 				end
