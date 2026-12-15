@@ -63,7 +63,7 @@ type Blow = { by: Player, skill: string?, amount: number }
 local lastBlow: { [Player]: Blow } = {}
 -- P7: who killed this player last (PvpRemember may only remember him) and the foes he remembers
 local killerOf: { [Player]: Player } = {}
-local foesOf: { [Player]: { Bounty.Foe } } = {}
+local foesOf: { [Player]: { Bounty.Foe }? } = {}
 -- whether the player had markers last tick (an empty list is sent once)
 local hadMarks: { [Player]: boolean } = {}
 
@@ -313,7 +313,7 @@ local function tick()
 		local map = mapOf(viewer)
 		local list: { Mark } = {}
 		local seen: { [number]: boolean } = {}
-		for _, mark in (if map then wanted[map] else nil) or {} do
+		for _, mark in ((if map then wanted[map] else nil) or {}) :: { Mark } do
 			if mark.id ~= viewer.UserId then
 				table.insert(list, mark)
 				seen[mark.id] = true
@@ -404,7 +404,9 @@ function BountyService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(Data.positionEvery)
-			local ok, err = pcall(tick)
+			local ok, err = pcall(function()
+				tick()
+			end)
 			if not ok then
 				warn(`BountyService tick: {err}`)
 			end
