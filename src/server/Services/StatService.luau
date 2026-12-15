@@ -80,6 +80,8 @@ local speedOverride: { [Player]: number? } = {}
 local held: { [Player]: boolean? } = {}
 
 local speedFactor: ((player: Player) -> number)? = nil
+-- alchemia: kociol (2026-12-15): a walk multiplier on foot (Lightfoot Tonic, ExperimentService), 1 = none
+local walkBonus: ((player: Player) -> number)? = nil
 -- S96: level of the mount ridden now (MountService), nil on foot.
 local mountProvider: ((player: Player) -> number?)? = nil
 
@@ -104,6 +106,9 @@ local function applyWalkSpeed(player: Player)
 			sprint = sprinting[player] == true and humanoid.Health > 0,
 			factor = if speedFactor then speedFactor(player) else 1,
 		})
+		if lvl == nil and walkBonus then
+			speed = (speed :: number) * walkBonus(player)
+		end
 	end
 	if humanoid and speed then
 		humanoid.WalkSpeed = speed
@@ -116,6 +121,11 @@ end
 -- S63: walk speed factor of status effects (StatusEffectService.SlowFactor of the player).
 function StatService.SetSpeedFactor(fn: (player: Player) -> number)
 	speedFactor = fn
+end
+
+-- alchemia: kociol (2026-12-15): the on-foot walk multiplier (ExperimentService; call RefreshWalkSpeed when it changes).
+function StatService.SetWalkBonus(fn: (player: Player) -> number)
+	walkBonus = fn
 end
 
 -- S96: level of the mount the player rides (nil on foot), registered by MountService.

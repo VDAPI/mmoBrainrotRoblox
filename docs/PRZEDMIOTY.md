@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych bd84a64e (`wiki/src/data/meta.json`).
+> Odcisk danych 412d72ea (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1339,4 +1339,34 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Wieczny Kamień Podróży | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie (także przed lochem) albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
 | Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Zwykły kamień, zużywa się. | 100 | 5 |
 | Wieczny Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
+| Napar Wędkarza | Mikstura | 1 | Pachnie mułem i deszczem. Ryby jakby wolniejsze. | — | 1 |
+| Eliksir Zorzy | Mikstura | 1 | Niebo północy zamknięte w szkle. | — | 15 |
+| Jesienny Wiatr | Mikstura | 1 | Pachnie mokrym lasem w październiku. | — | 15 |
+| Oddech Topielca | Mikstura | 1 | Kto to pił, czuje wodę w płucach. | — | 15 |
+| Smoczy Oddech | Mikstura | 1 | Pali w gardle. Dym idzie nosem. | — | 15 |
+| Żar Paleniska | Mikstura | 1 | Gorący w dłoni nawet po godzinie. | — | 15 |
+| Pióra Harpii | Mikstura | 1 | Lekki, wietrzny napój ze szczytów. | — | 15 |
+| Świetliki Mokradeł | Mikstura | 1 | Na dnie coś mruga, choć to tylko woda. | — | 15 |
+| Leśny Duch | Mikstura | 1 | Las zaczyna szeptać po imieniu. | — | 15 |
+| Szronowy Oddech | Mikstura | 1 | Oddech paruje nawet w lecie. | — | 15 |
+| Wywar Zbieracza | Mikstura | 1 | Gęsty, ziemisty wywar. Ręce same wiedzą, gdzie szukać. | — | 1 |
+| Mikstura Olbrzyma | Mikstura | 1 | Ciężka jak kamień. Kości trzeszczą, gdy rosną. | — | 15 |
+| Złota Łuska | Mikstura | 1 | Lśni jak skarb, którego nikt nie zgubił. | — | 15 |
+| Lekka Stopa | Mikstura | 1 | Lekki jak pióro napój. Droga sama ucieka spod nóg. | — | 1 |
+| Oczy Sowy | Mikstura | 1 | Noc przestaje być ciemna. | — | 15 |
+| Woda Kwiecista | Mikstura | 1 | Wiosna zamknięta w flakonie. | — | 15 |
+| Blask Pielgrzyma | Mikstura | 1 | Ciepłe światło nad głową, jak po długiej drodze. | — | 15 |
+| Szadź | Mikstura | 1 | Lód krąży wokół jak drobne lusterka. | — | 15 |
+| Rubinowa Poświata | Mikstura | 1 | Ciepły, czerwony blask jak węgle w kominku. | — | 15 |
+| Pieśń Run | Mikstura | 1 | Starsze niż miasto znaki budzą się pod stopami. | — | 15 |
+| Opary Cienia | Mikstura | 1 | Kto to wypije, staje się półcieniem. | — | 15 |
+| Wywar Skurczenia | Mikstura | 1 | Świat nagle robi się większy. | — | 15 |
+| Tlący Się Płaszcz | Mikstura | 1 | Dymi, choć nic się nie pali. | — | 15 |
+| Gwiezdny Pył | Mikstura | 1 | Odrobina nocnego nieba na skórze. | — | 15 |
+| Kamienna Skóra | Mikstura | 1 | Skóra szarzeje i sypie się z niej piasek. | — | 15 |
+| Iskry Burzy | Mikstura | 1 | Włosy stają dęba, w powietrzu czuć burzę. | — | 15 |
+| Ekstrakt Tropiciela | Mikstura | 1 | Gorzki wyciąg. Ziemia mówi, gdzie co rośnie. | — | 1 |
+| Ognik Wiedźmy | Mikstura | 1 | Fioletowe światełka, które nie chcą odejść. | — | 15 |
+| Bladość Upiora | Mikstura | 1 | Zimny jak dotyk z tamtej strony. | — | 15 |
+| Opar Wywerny | Mikstura | 1 | Zielonkawy, duszący opar. Lepiej stać z wiatrem. | — | 15 |
 | Zwój Przemiany | Zwój | 1 | Kowal przelosuje nim naraz wszystkie premie jednego przedmiotu (płacisz trzykrotność złota jednej przemiany, bez esencji). Związany z kontem. | — | 1 |

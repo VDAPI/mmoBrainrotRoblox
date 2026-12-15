@@ -53,6 +53,7 @@
 
 local Binding = require("./Binding")
 local Blessings = require("../Data/Blessings")
+local Experiments = require("../Data/Experiments")
 local Bonuses = require("../Data/Bonuses")
 local Classes = require("../Data/Classes")
 local Combat = require("../Data/Combat")
@@ -1132,6 +1133,16 @@ local function useEffectLines(b: Builder, def: ItemDef, lang: string): boolean
 	return true
 end
 
+-- alchemia: kociol (2026-12-15): a Strange Potion: its effect (cauldron.fx.<id>) and how long it lasts.
+local function strangeLines(b: Builder, def: ItemDef, lang: string)
+	local recipe = def.use and def.use.target and Experiments.get(def.use.target)
+	if not recipe then
+		return
+	end
+	b.add("effect", Locale.T(`cauldron.fx.{recipe.id}`, nil, lang), "dark", { font = "bold" })
+	b.add("duration", Locale.T("tooltip.blessingDuration", { minutes = recipe.minutes }, lang), "muted")
+end
+
 -- Tools: which gathering they allow (from GatherNodes.tool).
 local function toolLines(b: Builder, def: ItemDef, lang: string): boolean
 	local categories: { string } = {}
@@ -1318,6 +1329,8 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 		elixirLines(b, d, lang)
 	elseif use and use.kind == "oil" then
 		oilLines(b, d, lang)
+	elseif use and use.kind == "strange" then
+		strangeLines(b, d, lang)
 	else
 		described = useEffectLines(b, d, lang)
 	end
@@ -2145,6 +2158,8 @@ function TooltipModel.statLine(item: ItemInstance, def: ItemDef?, lang: string?)
 			return Locale.T(`tooltip.restores.{use.resource}`, { amount = Format.number(use.amount or 0) }, language)
 		elseif use and use.kind == "fullElixir" then
 			return Locale.T("tooltip.fullElixir.effect", nil, language)
+		elseif use and use.kind == "strange" and use.target and Experiments.get(use.target) then
+			return Locale.T(`cauldron.fx.{use.target}`, nil, language)
 		elseif use and use.kind == "elixir" and use.target then
 			return Locale.T(
 				"tooltip.elixir",

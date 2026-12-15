@@ -38,6 +38,7 @@
 -- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on this
 -- map: a wanted player's skull on a red plate, a foe remembered from the death card ❖; off the disc an arrow on its edge.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -51,6 +52,8 @@ local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
+local Experiment = require(ReplicatedStorage.Shared.Logic.Experiment)
+local Experiments = require(ReplicatedStorage.Shared.Data.Experiments)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
@@ -403,6 +406,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 		star.Visible = false
 		starPool[i] = star
 	end
+	-- alchemia: kociol (2026-12-15): the Tracker's Extract shows herb bushes and ore veins up for gathering nearby,
+	-- brightly, with an arrow on the edge for those past the disc
+	local trackPool: { TextLabel } = {}
+	for i = 1, Experiments.TRACK_MAX do
+		local mark = glyph(dynamic, "•", MAP.vein, Vector2.zero, 14, 5)
+		mark.TextStrokeTransparency = 0.2
+		mark.Visible = false
+		trackPool[i] = mark
+	end
+	local cauldronState = State.Value({ "character", "cauldron" })
 	local dotPool: { Frame } = {}
 	for i = 1, MONSTER_DOTS do
 		local dot = Instance.new("Frame")
@@ -1093,6 +1106,54 @@ local function Minimap(scope: Scope, props: Props): Instance
 						merchantArrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
 					end
 				end
+			end
+			-- alchemia: kociol (2026-12-15): the Tracker's Extract (live gathering nodes, nearest first)
+			local usedTrack = 0
+			local tracking =
+				Experiment.isActive(Experiment.sanitize(Fusion.peek(cauldronState)), "tracker", Clock.now())
+			if tracking then
+				local found: { { distance: number, at: Vector2, herb: boolean } } = {}
+				for _, node in CollectionService:GetTagged("GatherNode") do
+					local kind = node:GetAttribute("Kind")
+					local def = if type(kind) == "string" then GatherNodes.get(kind) else nil
+					if
+						node:IsA("Model")
+						and def
+						and (def.category == "herb" or def.category == "ore")
+						and node:GetAttribute("Available") == true
+					then
+						local pivot = node:GetPivot().Position
+						local distance = (pivot - root.Position).Magnitude
+						if distance <= Experiments.TRACK_RANGE then
+							local local_ = pivot - offset
+							table.insert(
+								found,
+								{ distance = distance, at = at(local_.X, local_.Z), herb = def.category == "herb" }
+							)
+						end
+					end
+				end
+				table.sort(found, function(a, b): boolean
+					return a.distance < b.distance
+				end)
+				for _, entry in found do
+					if usedTrack >= #trackPool then
+						break
+					end
+					usedTrack += 1
+					local mark = trackPool[usedTrack]
+					local direction = entry.at - pixel
+					local inside = direction.Magnitude <= EDGE
+					local p = if inside or direction.Magnitude < 0.01 then entry.at else pixel + direction.Unit * EDGE
+					mark.Position = UDim2.fromOffset(p.X, p.Y)
+					mark.Text = if inside then (if entry.herb then "☘" else "◆") else "▲"
+					mark.Rotation = if inside then 0 else math.deg(math.atan2(direction.Unit.X, -direction.Unit.Y))
+					mark.TextColor3 = Theme.tint(if entry.herb then MAP.bush else MAP.vein)
+					mark.Visible = true
+				end
+			end
+			for i = usedTrack + 1, #trackPool do
+				trackPool[i].Visible = false
 			end
 			-- Monsters nearby. Audit P5 (2026-12-15): as far as the disc shows at this zoom (up to MONSTER_RANGE_MAX), P3:
 			-- normal ones in the colour of their threat; elites audit 2026-12-15: Elites as their gold ★ / purple ★★ (one

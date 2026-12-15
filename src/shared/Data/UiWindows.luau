@@ -40,6 +40,7 @@ UiWindows.list = table.freeze({
 	armorer = win("S136", "paper", { "UI/Screens/BlacksmithWindow" }),
 	jeweler = win("S136", "paper", { "UI/Screens/BlacksmithWindow" }),
 	alchemy = win("S136", "paper", { "UI/Screens/AlchemyWindow.luau" }),
+	cauldron = win("S136", "paper", { "UI/Screens/CauldronWindow.luau" }), -- 2026-12-15: the Cauldron of Experiments
 	backpacks = win("S136", "paper", { "UI/Screens/BackpackShop.luau" }),
 	unbind = win("S136", "paper", { "UI/Screens/UnbindPicker.luau" }),
 	huntshop = win("S136", "paper", { "UI/Screens/HuntShopWindow.luau" }),

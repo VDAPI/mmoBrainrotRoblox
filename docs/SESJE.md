@@ -17025,3 +17025,15 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Testy: `alchemy.spec` (Błog. V, zioła wg poziomu, NPC grup, ×n, napary, oleje, wymiana), `gearlayout.spec` (żetony,
   stopka, kafle), `data.spec` (liczba itemów); `tools/balance_reasons` (ALCH-1), wiki przegenerowana.
 - Nie zrobione: wymiana części Legendarnych w obrębie krainy, ceny wiecznych kamieni (osobna decyzja), budynek apteki.
+
+## ALCH-2 2026-12-15: Kocioł Eksperymentów (Pakiet 2, wariant B)
+- Dane i logika: `Data/Experiments` (30 receptur, liczby efektów, miejsce kotła), `Data/Items/Strange` (30 Dziwnych
+  Mikstur), `Logic/Experiment` (dopasowanie zbioru, koszt, kolor mieszanki, podpowiedzi dnia, efekty, rozmiar);
+  test `experiment.spec`.
+- Serwer: `ExperimentService` (remote `BrewExperiment` / `BrewKnown`, ogłoszenie, efekty wyglądu, Lekka Stopa),
+  `World/Cauldron` (prefab albo `AlchemyCauldron`), haki w `GatherService`, `FishingService`, `StatService.SetWalkBonus`.
+- Klient: `CauldronController` (bulgotanie, dym, błysk odkrycia, dźwięki), `StrangeFxController` (rozmiar, duch, oczy,
+  oddech), `UI/Screens/CauldronWindow` (Warz + Księga), `UI/CauldronState`, minimapa (Ekstrakt Tropiciela).
+- Wspólne: `Types`, `AccountSchema`, `Achievements` (Data, Logic), `Titles`, `Cosmetics`, `CosmeticStyles`,
+  `CosmeticLook`, `Net/Definitions`, `ItemIcons`, `TooltipModel`, `WindowRules`, `UiWindows`, `Items/init`, `Items/Types`,
+  Localization (blok „alchemia: kociol”), `balance_reasons`, dane wiki, `PRZEDMIOTY.md`.

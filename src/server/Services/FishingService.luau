@@ -26,6 +26,9 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 
+local Clock = require(Shared.Util.Clock)
+local Experiment = require(Shared.Logic.Experiment)
+local Experiments = require(Shared.Data.Experiments)
 local Fish = require(Shared.Data.Fish)
 local RodBuild = require(Shared.Util.RodBuild)
 local GatherNodes = require(Shared.Data.GatherNodes)
@@ -259,9 +262,13 @@ local function startFishing(player: Player, uid: string, aim: any): (boolean, st
 		session.biteAt = os.clock()
 		PlayerStateService.Set(player, { "fishing", "phase" }, "bite")
 		setLook(player, "bite", session.at, nil)
+		-- alchemia: kociol (2026-12-15): the Angler's Brew widens the zone and slows the marker
+		local char: any = PlayerStateService.GetCharacter(player)
+		local angler =
+			Experiment.isActive(if char then Experiment.sanitize(char.cauldron) else nil, "angler", Clock.now())
 		Net.Fire(player, "FishingBite", session.id, {
-			zone = session.fish.zone,
-			speed = session.fish.speed,
+			zone = session.fish.zone * (if angler then Experiments.ANGLER.zoneMul else 1),
+			speed = session.fish.speed * (if angler then Experiments.ANGLER.speedMul else 1),
 			hits = Fish.HITS,
 			misses = Fish.MISSES,
 			shrink = Fish.ZONE_SHRINK,

@@ -190,6 +190,10 @@ local Definitions: { [string]: Definition } = {
 		repeatable = true,
 	},
 	CollectAlchemy = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (npcId) -> collected count
+	-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (ExperimentService). BrewExperiment({ itemId x2-3 }) and
+	-- BrewKnown(recipeId) -> (ok, err, { id?, found, first, seconds }); the result shows after Experiments.BREW_SECONDS
+	BrewExperiment = { kind = "function", dir = "c2s", rate = 1, args = { "table" } },
+	BrewKnown = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	UseBlessing = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (inv index), replaces active
 	StartGather = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (node uid) -> (ok, err, seconds)
 	CancelGather = { kind = "event", dir = "c2s", rate = 4, args = {} },

@@ -237,6 +237,9 @@ export type CharacterData = {
 	wanderer: { visit: number, counts: { [string]: number } }?,
 	-- ALCH-1: `n` = the order's size (Data/Recipes.ORDER_SIZES; nil = 1, older orders), cost, time and result x n
 	alchemy: { { recipeId: string, readyAt: number, n: number? } },
+	-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (Logic/Experiment.State): found pages (recipe id -> UTC
+	-- day), active Strange Potion effects (id -> Clock end), UTC day of the first brew, brews; reconcile + sanitize on load
+	cauldron: { found: { [string]: number }, fx: { [string]: number }, since: number, brews: number },
 	-- S11: main = the accepted story quest, daily = contracts.
 	quests: {
 		-- S102: `used` = anchors already counted by the `use` objectives of the active story quest (nil = none)
