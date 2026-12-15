@@ -11,7 +11,7 @@
 --   stats    {}                                          (StatService allocation)
 --   learn    { skillId }                                 (SkillService: SetHotbar, PutOnBar, auto-put on unlock)
 --   potion   {}                                          (PotionService)
---   duel     { won }                                     (DuelService, both fighters)
+--   duel     { won, with }                               (DuelService, both fighters; with = the opponent's userId)
 --   event    { eventId, kind, success, map }    (WorldEventService, every rewarded participant; S98 template
 --            "event" counts on the kind alone, S101)
 --   escort   { npc, quest }                               (S101b CompanionService: the leading companion arrived

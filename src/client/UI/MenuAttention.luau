@@ -6,11 +6,15 @@
 --   * the achievements tile after an achievement or a bestiary tier earned since the window was last open
 --     (MenuAttention.Achievements, set by AchievementController; S151c lit the HUD's ★ button, which UI plan phase 1
 --     took off the HUD).
+--   * the guild button while the Dragon Shards of a weekly goal wait (audit R01, guild window P2; owner 2026-12-15:
+--     in the HUD only for that), with the guild window's Goals tab (MenuAttention.GuildClaimable, also the Overview's
+--     one "Take ◆" button).
 -- UI plan phase 1: a tile of the game menu with its "!" lights the bar's ≡ (Logic/HudMenu.attention).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GuildProgress = require(ReplicatedStorage.Shared.Logic.GuildProgress)
 local State = require(script.Parent.State)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -61,6 +65,22 @@ function MenuAttention.statPoints(s: Scope): Fusion.Computed<boolean>
 	return s:Computed(function(use): boolean
 		local n = use(statPoints)
 		return type(n) == "number" and n > 0
+	end)
+end
+
+-- The goals whose ◆ this character can take now (indexes; Logic/GuildProgress.claimable over the client's guild
+-- branch, character.guildWork and account.guildShards).
+local guild = State.Value({ "guild" })
+local guildWork = State.Value({ "character", "guildWork" })
+local guildShards = State.Value({ "account", "guildShards" })
+MenuAttention.GuildClaimable = scope:Computed(function(use): { number }
+	return GuildProgress.claimable(use(guild), use(guildWork), use(guildShards))
+end)
+
+-- Badge of the guild button and the guild window's Goals tab: a goal's reward waits.
+function MenuAttention.guild(s: Scope): Fusion.Computed<boolean>
+	return s:Computed(function(use): boolean
+		return #use(MenuAttention.GuildClaimable) > 0
 	end)
 end
 

@@ -80,6 +80,11 @@ export type SideEntry = {
 export type PathState = {
 	nodes: { [string]: number }, -- nodeId -> rank
 	bp: { [string]: "a" | "b" }, -- "<skillId>:<5|10>" -> option; same shape as Logic/Skills.Choices
+	-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md §4; only classes whose Data/Paths file is a TreeDef): the direction
+	-- (Logic/Paths.mainOf), its main branch (short id, Logic/Paths.branchOf) and the touched direction
+	dir: string?,
+	branch: string?,
+	touch: string?,
 }
 -- S137 (DESIGN-18 §9): bought skill ranks per weapon pool (a missing entry = 0).
 export type PoolRanks = { [string]: { [string]: number } }
@@ -202,6 +207,8 @@ export type CharacterData = {
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
 	buildOther: BuildSet?,
+	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
+	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
@@ -283,6 +290,10 @@ export type CharacterData = {
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
 	-- goal rewards taken in week `week` (goal id -> true). Logic/GuildProgress; no migration, reconcile
 	guildWork: { day: number, today: number, week: number, claimed: { [string]: boolean } },
+	-- 2026-12-15 (audyt-spolecznosc guild members P1): requests to join waiting in guilds (guild id -> os.time asked;
+	-- at most Config.GuildRecruit.askMax) and the one-time "join a guild" hint (true = shown)
+	guildAsks: { [string]: number }?,
+	guildHint: boolean?,
 	-- S132 (DESIGN-17 §9a): face, skin and hair of the creator (Data/ClassLooks ids) and the one free look change
 	look: { face: string, skin: string, hair: string },
 	lookFree: boolean,
@@ -330,6 +341,10 @@ export type CharacterData = {
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
+	-- Hunter A (Data/HunterRules.Trophies, Logic/Trophies): bound Trophies of the character, `week` = the
+	-- Logic/Time.weekNumber of `weekGot` (trophies got that week, at most weeklyCap); every class has it (Party Spoils
+	-- gives other classes Trophies too). No migration: reconcile adds it to older characters.
+	hunt: HuntState,
 	visitedMaps: { [string]: boolean },
 	mapMarks: { MapMark }, -- S25: own map marks (Data/MapMarks icons, max Config.Nav.maxMarks)
 	-- S96: owned mounts (lvl 1..Config.Mount.maxLevel), the chosen one and whether riding now (never survives a
@@ -340,8 +355,12 @@ export type CharacterData = {
 	playtime: number,
 	-- S20: last items picked up (newest first, max 50) and Elite II respawn timers.
 	lootLog: { LootLogEntry }?,
+	trades: { TradeRecord }?, -- audit 2026-12-15 (handel P5): the last finished trades (Logic/Trade.record)
 	e2timers: { Elite2Timer }?,
 }
+
+-- Hunter A: Trophies (Data/HunterRules.Trophies)
+export type HuntState = { trophies: number, week: number, weekGot: number }
 
 -- S126 (DESIGN-17 §6): the ranked arena of a character. `history` and `last` go beyond the contract (DECYZJE S126).
 export type ArenaHistoryEntry = {
@@ -468,6 +487,21 @@ export type ArenaLive = {
 export type BossRun = { day: number, n: number, k: number? } -- n = attempts, k = kills
 export type BossPity = { leg: number, myth: number }
 
+-- Audit 2026-12-15 (handel P5, P8): a finished trade in the character's history (newest first, Config.Trade.historyMax):
+-- the trade id (the same in both profiles), os.time, the partner's character name and user id, what went each way
+-- (TradeLine: item id, count, upgrade, rarity and the uid in the giver's backpack) and the gold given / received.
+export type TradeLine = { id: string, n: number, up: number, r: number, uid: string }
+export type TradeRecord = {
+	id: string,
+	at: number,
+	with: string,
+	wid: number,
+	gave: { TradeLine },
+	got: { TradeLine },
+	gg: number,
+	gr: number,
+}
+
 export type LootLogEntry = {
 	id: string,
 	rarity: number,
@@ -519,6 +553,7 @@ export type Settings = {
 	barks: boolean, -- S101b: NPC comments during quests (BarkController)
 	robloxAvatar: boolean, -- S132: the player's Roblox avatar (standard R15 scales) instead of the class look
 	whispers: string, -- S133: "all" | "friends" (friends and guild mates only)
+	tradeFrom: string, -- audit 2026-12-15 (handel P6): "all" | "friends" (friends and guild mates) | "none"
 	friendAlerts: boolean, -- S133: the "<name> is in the game" toast
 	duels: string, -- 2026-12-15 pvp_pojedynek: who may challenge: "all" | "friends" (and guild) | "none"
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
@@ -527,17 +562,29 @@ export type Settings = {
 	cameraMode: string, -- W01: "free" | "top" (CameraController)
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
+	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)
+	-- audit czat 2026-12-15: speech bubbles over heads, party loot lines in the chat, larger chat text
+	chatBubbles: boolean,
+	chatLoot: boolean,
+	chatBig: boolean,
 }
 
 -- S133: a friend or an ignored player (account.social, key tostring(userId)): the character name at the time, the class
 -- and when the entry was made (os.time).
-export type SocialEntry = { name: string, class: string?, since: number }
-export type SocialData = { friends: { [string]: SocialEntry }, ignored: { [string]: SocialEntry } }
+-- 2026-12-15 (audyt-spolecznosc P6): a friend's level and the last time this account saw them in the game (seconds)
+export type SocialEntry = { name: string, class: string?, since: number, lvl: number?, seen: number? }
+-- 2026-12-15 (P7): a player met lately (party, trade, duel), newest first
+export type RecentEntry = { id: number, name: string, class: string?, at: number, why: string }
+export type SocialData = {
+	friends: { [string]: SocialEntry },
+	ignored: { [string]: SocialEntry },
+	recent: { RecentEntry }?,
+}
 
 -- S121 (DESIGN-17 §2): UTC day of the last daily shards, free respawns used on respawnDay, the last free recall
 -- (Clock seconds) and the months whose VIP cosmetic was given ("YYYYMM" -> true).

@@ -78,6 +78,14 @@ function BossScaling.phaseFor(hpFraction: number, thresholds: { number }): numbe
 	return phase
 end
 
+-- lochy-R01 (Grimrok P6): the helpers of a summon for a party of `party` (Data/Bosses Summon.byParty: [1] solo, [2] a
+-- pair; a bigger party and a summon without it: `count`).
+function BossScaling.summonCount(summon: Bosses.Summon, party: number): number
+	local byParty = summon.byParty
+	local n = math.max(1, math.floor(party))
+	return if byParty and byParty[n] then byParty[n] else summon.count
+end
+
 -- Attempts at this boss today (S30: runs store { day = UTC day number, n = attempts that day }). Since 2026-10-10 a
 -- failed run (timeout or wipe) uses an attempt too; `k` counts the kills only (older entries: k = n).
 function BossScaling.runsToday(runs: { [string]: Types.BossRun }?, bossId: string, now: number): number

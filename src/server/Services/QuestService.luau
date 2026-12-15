@@ -970,9 +970,15 @@ function QuestService.Start()
 		handle(player, kind, data)
 	end)
 	CombatService.MonsterKilled:Connect(function(info: any, credit: { Player })
-		-- Q-typy-zadan: everyone who helped (info.questCredit), not only the top damage dealer's party
-		local quest: { Player } = info.questCredit or credit
-		for _, player in quest do
+		-- Q-typy-zadan: everyone who helped (info.questCredit), not only the top damage dealer's party;
+		-- audyt-spolecznosc 2026-12-15: members killed in the fight keep the quest credit too (info.fallen)
+		local all: { Player } = table.clone(info.questCredit or credit)
+		for _, player in (info.fallen or {}) :: { Player } do
+			if not table.find(all, player) then
+				table.insert(all, player)
+			end
+		end
+		for _, player in all do
 			handle(player, "kill", {
 				monsterId = info.monsterId,
 				variant = info.variant,

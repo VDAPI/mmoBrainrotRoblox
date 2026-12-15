@@ -6,7 +6,8 @@ local ItemWeights = require("../ItemWeights")
 local SkillTypes = require("../Skills/Types")
 
 export type Scaled = SkillTypes.Scaled -- { rank 1, rank max } or a constant, as in skills
-export type WeaponReq = { main: { string }?, offhand: { string }? }
+-- element (drzewka 2.0, KONTRAKT §1.1): the Mage weapon's element (ItemRoll.elementOf); nil = any
+export type WeaponReq = { main: { string }?, offhand: { string }?, element: { string }? }
 export type NodeKind = "skill" | "passive" | "modify" | "aura" | "luck" | "keystone"
 export type PathNode = {
 	id: string, -- unique in the game: "<pathId>_<name>"; a skill node is "<pathId>_<skillId>"
@@ -31,8 +32,38 @@ export type PathNode = {
 	glyph: string,
 	nameKey: string, -- path.<pathId>.<name>.name (skill nodes: the skill's own keys)
 	descKey: string,
+	-- Drzewka 2.0 (KONTRAKT §1.1, only classes whose file returns a TreeDef read these):
+	cost: number?, -- points per rank (default 1)
+	-- the first variant whose weapon fits the worn weapon replaces these fields (Logic/Paths resolves it when it counts
+	-- effects); none fits = the base fields
+	variants: { NodeVariant }?,
+	drawbackKey: string?, -- keystone: the text key of its drawback (required in a keystone row)
+	-- keystone: while it works these nodes do not and these skills cannot be cast (cast.error.disabledByKeystone)
+	disables: { nodes: { string }?, skills: { string }? }?,
+	-- a node of direction X only characters whose direction is listed may buy (no touch limit for them); for owners of
+	-- X an ordinary node
+	bridge: { ["for"]: { string } }?,
 }
-export type PathRow = { choice: boolean, nodes: { PathNode } }
+export type NodeVariant = {
+	weapon: WeaponReq,
+	values: { [string]: Scaled }?,
+	passive: { flat: { [string]: string }?, pct: { [string]: string }?, hooks: { [string]: string }? }?,
+	modify: { skill: string, option: ("a" | "b")?, at: number?, bp: any }?,
+	descKey: string?,
+}
+-- Old classes: { choice, nodes } (level / need from ROWS). Drzewka 2.0: the direction's rows (trunk, then every branch)
+-- also carry their own level, need, scope, kind, branch (nil = trunk) and index inside their part (Data/Paths/Tree).
+export type TreeRowKind = "normal" | "choice" | "skill" | "keystone" | "polish"
+export type PathRow = {
+	choice: boolean,
+	nodes: { PathNode },
+	level: number?,
+	need: number?,
+	needScope: ("trunk" | "branch")?,
+	kind: TreeRowKind?,
+	branch: string?,
+	index: number?,
+}
 -- S71 (ROZWOJ 3.2, 7.5): a model build, the shape every class copies; read by tests and the balance model (S85), never
 -- by the game or the wiki. Rotation entries: `skill` (required) plus optional conditions, data only:
 -- target = "tank" | "mostWounded" | "meleeAllies" | "self" | "allyInZone" (an ally in a red zone, S75), minWounded,
@@ -80,6 +111,79 @@ export type PathDef = {
 	itemWeights: ItemWeights.ItemWeights?,
 	reference: { ReferenceBuild }, -- model builds; never on the wiki
 	wiki: boolean?, -- false = unpublished on the wiki (ROZWOJ 3.5; every direction published since S148)
+	-- Drzewka 2.0 (Data/Paths/Tree.expand): set on the direction of a TreeDef class; rows = trunk + every branch
+	tree: boolean?,
+	trunk: { PathRow }?,
+	branches: { Branch }?,
+}
+
+-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md) ----------------------------------------------------------------------
+export type TreeRow = {
+	level: number, -- character level that opens the row
+	need: number, -- points spent in the lower rows of its scope
+	needScope: ("trunk" | "branch")?, -- default: trunk rows and the first branch row "trunk", other branch rows "branch"
+	kind: TreeRowKind,
+	nodes: { PathNode },
+}
+export type BranchDef = {
+	id: string, -- unique in the direction; full id "<directionId>.<id>"
+	nameKey: string,
+	descKey: string,
+	glyph: string,
+	weaponLabel: string?, -- text key of the branch weapon label; description only
+	rows: { TreeRow },
+	reference: { ReferenceBuild }?,
+}
+export type DirectionDef = {
+	id: string,
+	class: string,
+	order: number,
+	role: Role,
+	nameKey: string,
+	descKey: string,
+	titleId: string,
+	weapon: WeaponReq,
+	statPlan: { [string]: number }?,
+	itemWeights: ItemWeights.ItemWeights?,
+	wiki: boolean?,
+	trunk: { TreeRow },
+	branches: { BranchDef },
+	reference: { ReferenceBuild }?,
+}
+export type Layout = {
+	chooseLevel: number,
+	directionPick: "firstPoint",
+	branchPick: "firstPoint" | "explicit",
+	side: { max: number, maxRows: number? },
+	touch: { rows: number, fromRow: number?, maxPoints: number? }?,
+	keystoneMax: number,
+	pointsEvery: number?, -- default Progression.pathPointsEvery
+	pointsBonus: number?, -- extra points from layout.chooseLevel on; default 0
+}
+export type TreeDef = {
+	version: number,
+	layout: Layout,
+	directions: { DirectionDef },
+}
+-- An expanded branch (Data/Paths/Tree.expand): its rows are the same tables as in the direction's `rows`, `first` is
+-- the index of its first row there.
+export type Branch = {
+	id: string,
+	fullId: string,
+	nameKey: string,
+	descKey: string,
+	glyph: string,
+	weaponLabel: string?,
+	rows: { PathRow },
+	first: number,
+	reference: { ReferenceBuild }?,
+}
+-- An expanded tree: the class's directions as PathDefs (tree = true).
+export type Tree = {
+	class: string,
+	version: number,
+	layout: Layout,
+	directions: { PathDef },
 }
 export type RowKind = "normal" | "choice" | "capstone" | "upgrade"
 export type RowDef = { level: number, need: number, kind: RowKind, twoPathExtra: boolean? }

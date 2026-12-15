@@ -183,8 +183,10 @@ function GuildProgress.apply(guild: GuildData, batch: Batch, week: number, now: 
 		if not goal.done and goal.n >= goal.target and def then
 			goal.done = true
 			goal.n = goal.target
-			guild.treasury += GuildProgress.goalGold(Guild.level(guild))
+			local gold = GuildProgress.goalGold(Guild.level(guild))
+			guild.treasury += gold
 			Guild.addLog(guild, { t = now, k = "goal", x = goal.id })
+			Guild.addLedger(guild, { t = now, k = "goal", a = gold, x = goal.id }) -- 2026-12-15: the bank ledger (P3)
 			table.insert(notes.goals, goal.id)
 			addExp(guild, def.exp, notes, now)
 		end
@@ -250,6 +252,42 @@ function GuildProgress.canClaim(
 		return false, "guild.error.claimedAccount"
 	end
 	return true, nil
+end
+
+-- Audit R01 (guild window P1, P2): the state of goal `index` as the client's guild branch shows it (`guild.week` =
+-- { w, goals, mine }, `mine` = this character's guild EXP of the week; `work` = character.guildWork, `shards` =
+-- account.guildShards): "claim" (its Dragon Shards wait), "claimed", "account" (taken on another character this week),
+-- "short" (done, but under Rules.claimMin guild EXP this week), "open" (not done) or "none" (no such goal).
+function GuildProgress.goalStatus(guild: any?, index: number, work: any?, shards: any?): string
+	local week = if type(guild) == "table" then guild.week else nil
+	local goal = if type(week) == "table" and type(week.goals) == "table" then week.goals[index] else nil
+	if type(goal) ~= "table" then
+		return "none"
+	end
+	if not goal.done then
+		return "open"
+	end
+	if type(work) == "table" and work.week == week.w and type(work.claimed) == "table" and work.claimed[goal.id] then
+		return "claimed"
+	end
+	if GuildProgress.shardsTaken(shards, week.w, goal.id) then
+		return "account"
+	end
+	return if (tonumber(week.mine) or 0) >= Rules.claimMin then "claim" else "short"
+end
+
+-- The goals whose Dragon Shards wait for this character (indexes, in order): the guild window's "Take ◆" and the "!"
+-- on the Goals tab and the HUD guild button.
+function GuildProgress.claimable(guild: any?, work: any?, shards: any?): { number }
+	local out = {}
+	local week = if type(guild) == "table" then guild.week else nil
+	local goals = if type(week) == "table" and type(week.goals) == "table" then week.goals else {}
+	for index in ipairs(goals) do
+		if GuildProgress.goalStatus(guild, index, work, shards) == "claim" then
+			table.insert(out, index)
+		end
+	end
+	return out
 end
 
 -- The work record after taking the reward of goal `goalId` in `week`.

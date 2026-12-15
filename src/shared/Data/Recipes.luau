@@ -124,7 +124,7 @@ add({
 })
 -- Owner 2026-12-15 (audit R01 teleporty P2): the Everlasting Stone of Travel replaces the Everlasting Map Stone and the
 -- five everlasting dungeon stones (a dungeon's entrance is one of its places), brewed as the cheapest of them was (the
--- Meadows dungeon's: from the level that dungeon opens), so the gold way never costs more than before.
+-- Meadows dungeon's: from the level that dungeon opens). Owner 2026-12-15 evening: a prestige item, 200k gold (not 100k).
 add({
 	id = "stone_map_perm",
 	group = "travel",
@@ -134,7 +134,7 @@ add({
 		{ id = "essence_shard", n = 16 },
 		{ id = "rare_heartwood", n = 3 },
 	},
-	gold = 100000,
+	gold = 200000,
 	time = 4 * 3600,
 	level = 20 - Bosses.ENTRY_GAP,
 	short = true, -- "Everlasting Stone of Travel" and "... of Return" read alike in a narrow queue
