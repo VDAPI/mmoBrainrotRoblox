@@ -133,7 +133,8 @@ T.describe("Tidy: one protection rule, plans with count and sum (audit 2026-12-1
 		local sellAll = assert(string.match(src, "local function sellAll(.-)\nend\n"))
 		T.expect(string.find(sellAll, "Tidy.sellPlan(", 1, true) ~= nil).toBe(true)
 		local sell = assert(string.match(src, "local function sell%(.-\nend\n"))
-		T.expect(string.find(sell, "math.max(Shops.BUYBACK_SIZE, sold, keep)", 1, true) ~= nil).toBe(true)
+		-- trimming the list drops only single sales, never the latest batch
+		T.expect(string.find(sell, "if not list[i].batch then", 1, true) ~= nil).toBe(true)
 		-- sorting waits for the end of a trade (a stack on the table must not move)
 		local inv = fs.readFile("src/server/Services/InventoryService.luau")
 		local sort = assert(string.match(inv, "local function sortInventory(.-)\nend\n"))

@@ -11858,7 +11858,7 @@ return {
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
 	-- przedmioty/plecak (audit 2026-12-15): backpack pages, item menu, "Porządki", the deposit's part withdraw
-	["backpack.next"] = "Next backpack: +{n} slots (level {level}) at the backpack merchant.",
+	["backpack.next"] = "Next backpack at the merchant: +{n} slots (lv {level})",
 	["backpacks.error.smaller"] = "This backpack is not bigger than the one you wear.",
 	["backpacks.more"] = "+{n} slots",
 	["backpacks.smaller"] = "Smaller",

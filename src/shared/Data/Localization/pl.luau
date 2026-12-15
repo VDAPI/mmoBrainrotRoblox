@@ -11856,7 +11856,7 @@ return {
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
 	-- przedmioty/plecak (audit 2026-12-15): backpack pages, item menu, "Porządki", the deposit's part withdraw
-	["backpack.next"] = "Następny plecak: +{n} miejsc (poziom {level}) u plecakarza.",
+	["backpack.next"] = "Następny plecak u plecakarza: +{n} miejsc (poz. {level})",
 	["backpacks.error.smaller"] = "Ten plecak nie jest większy od noszonego.",
 	["backpacks.more"] = "+{n} miejsc",
 	["backpacks.smaller"] = "Mniejszy",
