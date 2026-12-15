@@ -100,6 +100,8 @@ export type Effect = {
 	-- the copies CombatService makes when the bearer dies
 	spread: number?,
 	jump: number?,
+	-- Cleric A (pakiet M): a vulnerability that counts only for its source's hits (the Slayer's mark, Logic/Mark)
+	ownOnly: boolean?,
 }
 
 local EntityService: any
@@ -258,6 +260,7 @@ export type ApplyOptions = {
 	stacks: number?,
 	spread: number?, -- S76: kept on the effect (Effect.spread)
 	jump: number?, -- S76: kept on the effect (Effect.jump)
+	ownOnly: boolean?, -- Cleric A (pakiet M): kept on the effect (Effect.ownOnly)
 	keepLonger: boolean?, -- a refresh never ends the running effect sooner (EffectStack.restack; Frostbite)
 	-- S140 (Logic/Burn): accumulate pays the whole unpaid rest (no maxStacks x total cap): the player's one burn counts
 	-- its stacks (maxStacks) but keeps every hit's damage
@@ -446,6 +449,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	e.element = options.element
 	e.spread = options.spread
 	e.jump = options.jump
+	e.ownOnly = options.ownOnly
 	if kind == "statBuff" then
 		-- Same key: the stats merge (Battle Cry's attack + its breakpoint's armor), the later end wins.
 		local timed: EffectStack.Timed? = if running
@@ -587,6 +591,24 @@ function StatusEffectService.Max(entity: any, kind: string): number
 		best = math.max(best, effect.value)
 	end
 	return best
+end
+
+-- Cleric A (pakiet M): the strongest vulnerability on `entity` for hits of `player`: an ownOnly one (the Slayer's
+-- mark) counts only for its source.
+function StatusEffectService.VulnerabilityFor(entity: any, player: Player): number
+	local best = 0
+	for _, effect in active(entity, "vulnerability") do
+		if not effect.ownOnly or effect.source == player then
+			best = math.max(best, effect.value)
+		end
+	end
+	return best
+end
+
+-- Cleric A (pakiet M): the running entries of `kind` themselves (not copies): Logic/Mark reads them and CombatService
+-- arms a mark's jump on its entry.
+function StatusEffectService.Active(entity: any, kind: string): { Effect }
+	return active(entity, kind)
 end
 
 -- S80 (ROZWOJ 12.5): stacks, end and the value of one stack of the running entry of `kind` with the most stacks

@@ -26,6 +26,9 @@
 -- S76 (ROZWOJ 11.3, 11.4): no basic attacks while aiming (castTime, S80: and beams); every poison of a player goes through ApplyPoison
 -- (poisonSlow), poisonDamage sits in DotBonus, poisonedGuard is an own reduction against an attacker the player has
 -- poisoned, and a monster's death moves the rest of its poisons (poisonSpread) and marks (jump) to the nearest.
+--
+-- Cleric A (pakiet M, Logic/Mark): the Slayer's mark. A skill hit marks an unmarked enemy (markAfter), the owner's hits
+-- refresh and arm it (markBefore), the death of a marked monster pays the owner and moves an armed mark (markDeath).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -61,6 +64,7 @@ local Exp = require(Shared.Logic.Exp)
 local ItemTraits = require(Shared.Data.ItemTraits)
 local Items = require(Shared.Data.Items)
 local LevelLock = require(Shared.Logic.LevelLock)
+local Mark = require(Shared.Logic.Mark)
 local Log = require(Shared.Util.Log)
 local HazardPatterns = require(Shared.Data.HazardPatterns)
 local Hazards = require(Shared.Logic.Hazards)
@@ -673,6 +677,134 @@ function CombatService.ApplyPoison(player: Player, entity: any, options: any): b
 	return applied
 end
 
+-- Cleric A (pakiet M, Logic/Mark) -------------------------------------------------------------------------------
+
+local function markOptions(player: Player, value: number, duration: number, jump: number?): any
+	return {
+		duration = duration,
+		value = value,
+		source = player,
+		skillId = Mark.KEY,
+		category = "enemyWeak",
+		ownOnly = true,
+		jump = jump,
+	}
+end
+
+-- HP and max HP of a monster or a player entity; nil for anything else.
+local function entityHp(entity: any): (number?, number?)
+	if entity.kind == "monster" and entity.monster then
+		return entity.monster.hp, entity.monster.stats.maxHp
+	elseif entity.player then
+		return ResourceService.Get(entity.player), StatService.GetValue(entity.player, "maxHp")
+	end
+	return nil, nil
+end
+
+-- Before the damage of `player`'s skill hit on `entity` (hpAfter = the bearer's HP after it): the owner's running mark
+-- lasts at least markRefresh s more and, under markExecute % HP, is armed (the entry's jump, read at the death).
+local function markBefore(player: Player, entity: any, hpAfter: number, maxHp: number)
+	local t = Workspace:GetServerTimeNow()
+	local entries = StatusEffectService.Active(entity, "vulnerability")
+	local live = Mark.current(entries, t) :: any
+	if not live or live.source ~= player then
+		return
+	end
+	local hit = Mark.onHit(entries, player, t, 0, hook(player, Mark.HOOKS.refresh))
+	if hit then
+		StatusEffectService.Apply(
+			entity,
+			"vulnerability",
+			markOptions(player, live.value, hit.expiresAt - t, live.jump)
+		)
+	end
+	if Mark.executes(hpAfter, maxHp, hook(player, Mark.HOOKS.execute)) then
+		live.jump = SkillData.MARK.jumpRadius
+	end
+end
+
+-- After `player`'s skill hit: a living enemy without a mark gets one (the mark hook = its vulnerability %).
+local function markAfter(player: Player, entity: any)
+	local vuln = hook(player, Mark.HOOKS.mark)
+	if vuln <= 0 then
+		return
+	end
+	local t = Workspace:GetServerTimeNow()
+	local hit = Mark.onHit(StatusEffectService.Active(entity, "vulnerability"), player, t, vuln, 0)
+	if not hit or hit.action ~= "new" then
+		return
+	end
+	local hp, maxHp = entityHp(entity)
+	local armed = hp ~= nil
+		and maxHp ~= nil
+		and entity.kind == "monster"
+		and Mark.executes(hp, maxHp, hook(player, Mark.HOOKS.execute))
+	StatusEffectService.Apply(
+		entity,
+		"vulnerability",
+		markOptions(player, vuln, hit.expiresAt - t, if armed then SkillData.MARK.jumpRadius else nil)
+	)
+end
+
+-- The death of a monster marked by `owner` (the mark's copy `effect`, `left` seconds of it): mana (markMana), the
+-- blast around it (lastMark), the party heal (markTorch); an armed mark moves to the nearest unmarked monster.
+local function markDeath(owner: Player, dead: any, position: Vector3, effect: any, left: number)
+	local hooks: { [string]: number } = {}
+	for _, id in Mark.HOOKS do
+		hooks[id] = hook(owner, id)
+	end
+	local pay = Mark.payout(hooks, StatService.GetValue(owner, "maxMana"))
+	local alive = not ResourceService.IsDead(owner)
+	if alive and pay.mana > 0 then
+		ResourceService.Add(owner, "mana", pay.mana)
+	end
+	if alive and pay.blast > 0 then
+		local radius = SkillData.MARK.blastRadius
+		local params: any = { kind = "magic", multiplier = pay.blast, canDodge = false, isSkill = true }
+		local options: DealOptions = { noProc = true, delivery = "ranged", consumeShot = false }
+		for _, other in EntityService.QueryMonsters(position, radius + 4) do
+			local at = EntityService.Position(other)
+			if
+				other ~= dead
+				and other.monster
+				and other.monster:IsAlive()
+				and at
+				and Vector3.new(at.X - position.X, 0, at.Z - position.Z).Magnitude <= radius
+			then
+				CombatService.DealDamage(owner, other, params, nil, options)
+			end
+		end
+	end
+	if alive and pay.torch > 0 then
+		for _, member in PartyService.MembersInRange(owner, position, SkillData.MARK.torchRadius) do
+			local healed = ResourceService.Heal(member, StatService.GetValue(member, "maxHp") * pay.torch / 100, owner)
+			local entity = EntityService.GetPlayerEntity(member)
+			if healed > 0 and entity then
+				queueFx(
+					EntityService.Position(entity),
+					{ k = "heal", e = entity.id, s = entity.id, a = math.floor(healed) }
+				)
+			end
+		end
+	end
+	if effect.jump and effect.jump > 0 then
+		local t = Workspace:GetServerTimeNow()
+		local list: { Mark.Candidate } = {}
+		for _, entity in EntityService.QueryMonsters(position, SkillData.MARK.jumpRadius + 4) do
+			local p = EntityService.Position(entity)
+			if entity ~= dead and p and entity.monster and entity.monster:IsAlive() then
+				local marked = Mark.current(StatusEffectService.Active(entity, "vulnerability"), t) ~= nil
+				table.insert(list, { id = entity.id, x = p.X, z = p.Z, marked = marked })
+			end
+		end
+		local id = Mark.jumpTarget(position.X, position.Z, list)
+		local target = if id then EntityService.Get(id) else nil
+		if target then
+			StatusEffectService.Apply(target, "vulnerability", markOptions(owner, effect.value, left, nil))
+		end
+	end
+end
+
 -- S76 (ROZWOJ 11.4): Contagion (poisonSpread hook + the breakpoint's spread) and Wounded Trail (a vulnerability's
 -- jump). `effects` is StatusEffectService.Snapshot of the dead monster, read before it was unregistered; monsters only.
 local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
@@ -691,6 +823,10 @@ local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
 		local source: Player? = effect.source
 		local left = effect.expiresAt - t
 		if not source or source.Parent == nil or left <= 0.1 then
+			continue
+		end
+		if effect.kind == "vulnerability" and effect.skillId == Mark.KEY then
+			markDeath(source, dead, position, effect, left)
 			continue
 		end
 		if effect.kind == "poison" then
@@ -1343,7 +1479,8 @@ function CombatService.DealDamage(
 		params.critDmgAdd = (params.critDmgAdd or 0) + (sight.stats.critDmg or 0)
 	end
 	-- Hunter's Mark and other vulnerabilities on the target.
-	extra *= 1 + StatusEffectService.Max(targetEntity, "vulnerability") / 100
+	-- Pakiet M: the Slayer's mark (ownOnly) counts only for its owner.
+	extra *= 1 + StatusEffectService.VulnerabilityFor(targetEntity, player) / 100
 	-- S77: Weak Spot. Hits on the selected target build stacks (+1% each, up to the hook); a new target resets them.
 	-- Hits on other enemies neither build nor reset; noProc hits (falcon, splash, a pierce's second target) do not count.
 	local weakState: Attacker? = nil
@@ -1360,6 +1497,8 @@ function CombatService.DealDamage(
 		end
 	end
 	local targetPosition = EntityService.Position(targetEntity)
+	-- Pakiet M (Logic/Mark): a skill's own hit (not a basic attack, splash, tick or second hit) marks.
+	local markSkillHit = options ~= nil and options.skill ~= nil and not options.basic and not options.noProc
 	local result: Damage.Result
 	local pvpTarget: Player? = nil -- S64: the target player of the PvP branch (counter)
 	local pvpRegular = false
@@ -1411,6 +1550,10 @@ function CombatService.DealDamage(
 			ev = if untouched and monster.evading then true else nil,
 			sk = options and options.skill,
 		})
+		-- Pakiet M: the owner's skill hit refreshes and arms the mark before a killing blow snapshots it.
+		if markSkillHit and not result.dodged then
+			markBefore(player, targetEntity, math.max(0, monster.hp - result.amount), monster.stats.maxHp)
+		end
 		if result.amount > 0 then
 			monster:TakeDamage(result.amount, player)
 		end
@@ -1519,6 +1662,15 @@ function CombatService.DealDamage(
 			else targetEntity.player ~= nil and playerAlive(targetEntity.player)
 		if alive then
 			applyOnHit(player, targetEntity, result.dotBase or result.amount, options, targetEntity.kind == "player")
+			if markSkillHit and not pvpImmune then
+				if targetEntity.kind == "player" then
+					local hp, maxHp = entityHp(targetEntity)
+					if hp and maxHp then
+						markBefore(player, targetEntity, hp, maxHp)
+					end
+				end
+				markAfter(player, targetEntity)
+			end
 		end
 	end
 	local manaOnHit = hook(player, "manaOnHit")
