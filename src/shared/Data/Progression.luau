@@ -55,6 +55,9 @@ return table.freeze({
 	-- audyt-spolecznosc 2026-12-15 (owner): a member who hit or healed and died at most this many seconds before the
 	-- kill, within the party range, still gets the EXP share and the quest credit (no gold, no loot).
 	partyFallenSeconds = 15,
+	-- studs from the monster within which party members share a kill (CombatService); the party frames and window
+	-- show "far" past it (Logic/PartyView). Moved here from CombatService (audyt-spolecznosc 2026-12-15).
+	partyRange = 80,
 
 	-- S134d: % of a kill's EXP and gold a player gets while Auto Hunt walks for them (Logic/AutoGrind.reward; the EXP
 	-- goes with the source "autoGrind", outside the weekly EXP ranking). Item drops unchanged.

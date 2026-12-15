@@ -848,7 +848,7 @@ end
 -- Players who get EXP/gold/loot for a monster (DESIGN §15.1, §17): the top damage dealer, or their party
 -- members within PARTY_RANGE of the monster (alive). The top damage dealer comes first. S134b: their EXP and gold
 -- form a pool growing with the active, not carried members (Logic/PartyLoot, `poolMembers`).
-local PARTY_RANGE = 80
+local PARTY_RANGE = Progression.partyRange
 
 -- audyt-spolecznosc 2026-12-15 (owner): when a player died (os.clock) and where, and when they last healed or shielded
 -- someone else; a member killed in the fight keeps the EXP share and the quest credit of the kill (fallenOf).
