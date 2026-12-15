@@ -948,7 +948,7 @@ function Context.new(
 				onHit(entity, percent, result, opts)
 			end
 			-- drzewka 2.0: tree direction hooks (onSpellHit, onKill)
-			TreeHooks.afterHit(ctx, entity, result, opts, Context.isDead(entity))
+			TreeHooks.afterHit(ctx, entity, result, opts, percent, Context.isDead(entity))
 			-- S76 (Archer's Rhythm): the first crit of the cast shortens this skill's cooldown by critCdr % of it
 			local critCdr = behaviour.critCdr
 			if critCdr and result and result.crit and not opts.plain and not critCdrUsed and ctx.cooldown > 0 then
