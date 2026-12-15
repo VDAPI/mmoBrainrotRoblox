@@ -226,6 +226,9 @@ local defs: { [string]: Def } = {
 		0,
 		{ ui = true, ids = { "rbxassetid://15675043410" } }
 	),
+	-- audit lochy-R01 (P5): a Mythic's own reveal (no ids yet: the owner picks one; LootController falls back to
+	-- ui.loot.legendary meanwhile)
+	["ui.loot.mythic"] = d("deep bell toll with choir swell epic reveal", 0.8, 0, { ui = true, pitch = FLAT }),
 	["ui.levelup"] = d("level up fanfare short", 0.7, 0, { ui = true, ids = { "rbxassetid://12222253" } }),
 	["ui.quest"] = d("quest complete success jingle", 0.65, 0, { ui = true, ids = { "rbxassetid://10128760939" } }),
 	-- Owner 2026-12-08: taking a quest (an open book and a short string flourish; the fanfare played here before)

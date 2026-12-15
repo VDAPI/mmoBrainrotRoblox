@@ -94,12 +94,18 @@ local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
 end
 
--- S126: one slot (ArenaService); a list = the help group of that player instead of the party.
-local allyOverride: ((player: Player) -> { Player }?)? = nil
+-- S126: a list = the help group of that player instead of the party. 2026-12-15 pvp_pojedynek: several sources
+-- (ArenaService's match sides, DuelService's duelists alone), the first list given wins.
+local allyOverrides: { (player: Player) -> { Player }? } = {}
 
 local function overrideOf(player: Player): { Player }?
-	local fn = allyOverride
-	return if fn then fn(player) else nil
+	for _, fn in allyOverrides do
+		local list = fn(player)
+		if list then
+			return list
+		end
+	end
+	return nil
 end
 
 local function displayName(player: Player): string
@@ -125,9 +131,9 @@ function PartyService.Members(player: Player): { Player }
 	return if party then table.clone(party.members) else { player }
 end
 
--- S126: sets the ally override (one slot).
+-- S126: adds an ally override (2026-12-15: one more source each call, no longer one slot).
 function PartyService.SetAllyOverride(fn: (player: Player) -> { Player }?)
-	allyOverride = fn
+	table.insert(allyOverrides, fn)
 end
 
 function PartyService.HasAllyOverride(player: Player): boolean

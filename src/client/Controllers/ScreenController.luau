@@ -411,6 +411,7 @@ local function show(screen: "select" | "hud")
 			OnPlayerMenu = function(player: Player, at: Vector2)
 				PartyController.OpenMenu(player, at)
 			end,
+			ShowModal = WindowManager.ShowModal, -- 2026-12-15 pvp_ochrona (P2): the novice shield's dialog
 			OnAttack = TargetController.AttackNearest,
 			Sprinting = MovementController.Sprinting,
 			OnSprint = MovementController.ToggleSprint,

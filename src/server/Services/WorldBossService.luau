@@ -19,8 +19,16 @@
 -- S149c: the contribution factor f (Logic/WorldBoss.factor) multiplies the Legendary and Mythic weights and the chance of
 -- one of Hrimvald's own named items (character.worldBossPity, certain after 30 dry fights); a winner who is gone gets
 -- the reward by mail with the EXP and the pity applied the next time that character's mailbox is read (ApplyPending).
+-- Audit lochy R01 (owner 2026-12-15): P1 the gathering across servers (Logic/WorldBossGather): from 15 min ahead of a
+-- real occurrence to the boss's leave every public world server tells the others on a MessagingService topic how many
+-- characters of the reward's level it holds; "Join the fight" (WorldBossJoin) saves the character and moves it
+-- (Arena/Transfer.toServer) to the fullest one under the cap, where it lands in the barrow's vestibule (TeleportData
+-- via = "worldBoss"); nothing is sent or moved in Studio. P2 the branch's `crowd` (the living players in the circle)
+-- and `gather` (a fuller server exists). A boss alone in his circle for a minute heals (Data/WorldBoss.emptyHeal), and
+-- the named item never repeats while the class's other one is missing (character.worldBossGot).
 
 local HttpService = game:GetService("HttpService")
+local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -42,9 +50,12 @@ local Rarities = require(Shared.Data.Rarities)
 local Rng = require(Shared.Logic.Rng)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Time = require(Shared.Logic.Time)
+local Transfer = require(script.Parent.Parent.Arena.Transfer)
 local Types = require(Shared.Types)
+local UseBlocks = require(Shared.Logic.UseBlocks)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 local WorldBoss = require(Shared.Logic.WorldBoss)
+local Gather = require(Shared.Logic.WorldBossGather)
 
 local Data = WorldBoss.Data
 local log = Log.new("WorldBossService")
@@ -73,7 +84,15 @@ local WorldBossService = {
 }
 
 type Occurrence = WorldBoss.Occurrence
-type Winner = { userId: number, name: string, charId: string, level: number, class: string, pity: number }
+type Winner = {
+	userId: number,
+	name: string,
+	charId: string,
+	level: number,
+	class: string,
+	pity: number,
+	got: { string }?, -- audit R01: the named items that character got already (character.worldBossGot)
+}
 type State = "warn" | "active" | "slain" | "left"
 
 type Fight = {
@@ -93,6 +112,7 @@ type Fight = {
 	spawnedAt: number?, -- Clock time
 	endedAt: number?, -- Clock time of the kill or the leave
 	closed: boolean, -- the marker is gone (linger over); the occurrence stays so the boss never comes back
+	emptySince: number?, -- os.clock since the circle of the standing boss is empty (Data/WorldBoss.emptyHeal)
 }
 
 local PlayerStateService: any
@@ -113,6 +133,7 @@ local WorldEventService: any
 local FightLogService: any
 local PvpService: any
 local SeasonService: any -- S152: season pass points (registry.Get only, no Deps)
+local TravelService: any -- audit R01 P1: the arrival into the vestibule (registry.Get only, no Deps)
 
 local rng = Rng.new()
 local current: Fight? = nil
@@ -121,6 +142,11 @@ local lastSchedule: number? = nil -- Clock time of the previous schedule step (w
 local lastPublish = 0
 local lastSent: { [Player]: string } = {}
 local finished: { [string]: boolean } = {} -- occurrences already fought on this server (never twice)
+-- audit R01 P1: the other servers' last gathering messages (Logic/WorldBossGather), when this server sent its own
+local book: Gather.Book = {}
+local gatherSentAt = -math.huge
+local joinCooldown: { [Player]: number } = {}
+local arrived: { [Player]: boolean } = {}
 
 local BOSS_STEP = 0.1
 local SCHEDULE_STEP = 1
@@ -223,6 +249,7 @@ local function bankAdd(f: Fight, player: Player, field: "dmg" | "heal" | "shield
 				level = char.level,
 				class = char.class,
 				pity = tonumber(char.worldBossPity) or 0,
+				got = if type(char.worldBossGot) == "table" then table.clone(char.worldBossGot) else nil,
 			}
 		end
 	end
@@ -266,7 +293,82 @@ local function liveOf(f: Fight): WorldBoss.Live
 	if f.state == "slain" then
 		hp = 0
 	end
-	return { phase = f.state, hp = hp, bossPhase = f.bossPhase, channel = channel }
+	local crowd = if f.state == "warn" or f.state == "active" then #fighters() else 0
+	return { phase = f.state, hp = hp, bossPhase = f.bossPhase, channel = channel, crowd = crowd }
+end
+
+-- Gathering across servers (audit R01 P1) ----------------------------------------------------------------------
+
+local function isStudio(): boolean
+	return RunService:IsStudio()
+end
+
+-- Whether this server takes part: a public world server outside Studio.
+local function gathers(): boolean
+	return ServerMode.isWorld() and game.PrivateServerId == "" and not isStudio()
+end
+
+-- The characters of the reward's level on this server.
+local function readyHere(): number
+	local n = 0
+	for _, player in Players:GetPlayers() do
+		local char: Types.CharacterData? = if playing(player) then PlayerStateService.GetCharacter(player) else nil
+		if char and char.level >= WorldBoss.minLevel() then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- The occurrence whose gathering runs now (real ones only: an admin occurrence is this server's own), or nil.
+local function gatherOcc(f: Fight?): Occurrence?
+	if not f or f.forced or f.closed or (f.state ~= "warn" and f.state ~= "active") then
+		return nil
+	end
+	return if Gather.open(f.occ, now()) then f.occ else nil
+end
+
+-- The server "Join the fight" would send a player to now, or nil.
+local function gatherTarget(f: Fight?): Gather.Entry?
+	local occ = gatherOcc(f)
+	if not occ or not gathers() then
+		return nil
+	end
+	return Gather.pick(book, occ.id, readyHere(), os.time(), game.JobId)
+end
+
+-- Sends this server's message every `every` s while the gathering runs.
+local function stepGather()
+	local occ = gatherOcc(current)
+	if not occ or not gathers() or os.clock() - gatherSentAt < Gather.Data.every then
+		return
+	end
+	gatherSentAt = os.clock()
+	Gather.prune(book, os.time())
+	local free = math.max(0, Players.MaxPlayers - #Players:GetPlayers())
+	local message = Gather.message(game.JobId, occ.id, readyHere(), free, os.time())
+	task.spawn(function()
+		local ok, err = pcall(function()
+			MessagingService:PublishAsync(Gather.Data.topic, message)
+		end)
+		if not ok then
+			log:warn("gathering message not sent: %s", tostring(err))
+		end
+	end)
+end
+
+local function subscribeGather()
+	if not gathers() then
+		return
+	end
+	local ok, err = pcall(function()
+		MessagingService:SubscribeAsync(Gather.Data.topic, function(packet)
+			Gather.accept(book, packet.Data, game.JobId, os.time())
+		end)
+	end)
+	if not ok then
+		log:warn("MessagingService unavailable (%s): no gathering across servers", tostring(err))
+	end
 end
 
 local function publishTo(
@@ -275,7 +377,8 @@ local function publishTo(
 	base: WorldBoss.Public?,
 	per: { [Player]: number },
 	total: number,
-	idle: WorldBoss.Idle
+	idle: WorldBoss.Idle,
+	gatherN: number?
 )
 	if not PlayerStateService.HasState(player) then
 		return
@@ -291,6 +394,10 @@ local function publishTo(
 			ok, reason = WorldBoss.canReward(account, char.level, points, total, f.occ.id)
 		end
 		value.mine = WorldBoss.mineOf(points, total, ok, reason)
+		-- audit R01 P1: "Join the fight" only for a character of the reward's level
+		if gatherN and char and char.level >= WorldBoss.minLevel() then
+			value.gather = gatherN
+		end
 	end
 	local key = HttpService:JSONEncode(value)
 	if lastSent[player] == key then
@@ -307,12 +414,15 @@ local function publishAll()
 	local idle = WorldBoss.idleOf(t)
 	local base: WorldBoss.Public? = nil
 	local per, total = {}, 0
+	local gatherN: number? = nil
 	if f and not f.closed then
 		base = WorldBoss.publicOf(f.occ, liveOf(f))
 		per, total = contributions(f)
+		local target = gatherTarget(f)
+		gatherN = if target then target.n else nil
 	end
 	for _, player in Players:GetPlayers() do
-		publishTo(player, if base then f else nil, base, per, total, idle)
+		publishTo(player, if base then f else nil, base, per, total, idle, gatherN)
 	end
 end
 
@@ -351,7 +461,13 @@ end
 
 -- The rolled items of one winner: the item (rarity weights times the factor), the named item (S149c: chance times
 -- the factor plus the pity) and the materials. Returns the items and the new pity count.
-local function rollItems(level: number, classId: string, share: Share, pity: number): ({ Types.ItemInstance }, number)
+local function rollItems(
+	level: number,
+	classId: string,
+	share: Share,
+	pity: number,
+	got: { string }?
+): ({ Types.ItemInstance }, number, string?)
 	local items: { Types.ItemInstance } = {}
 	local drop = WorldBoss.rollItem(level, classId, rng, share.f)
 	if drop then
@@ -369,7 +485,7 @@ local function rollItems(level: number, classId: string, share: Share, pity: num
 	else
 		log:warn("no world boss item at level %d for %s", level, classId)
 	end
-	local namedId, dry = WorldBoss.rollNamed(classId, share.f, pity, rng)
+	local namedId, dry = WorldBoss.rollNamed(classId, share.f, pity, rng, got)
 	if namedId then
 		local def = Items.get(namedId)
 		if def then
@@ -385,7 +501,18 @@ local function rollItems(level: number, classId: string, share: Share, pity: num
 	for _, m in WorldBoss.rollMaterials(rng) do
 		table.insert(items, ItemRoll.makeStack(m.id, m.n, InventoryService.NewUid()))
 	end
-	return items, dry
+	return items, dry, namedId
+end
+
+-- Audit R01: character.worldBossGot of the current character with `namedId` added.
+local function addGot(player: Player, namedId: string?)
+	if not namedId then
+		return
+	end
+	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if char then
+		PlayerStateService.Set(player, { "character", "worldBossGot" }, WorldBoss.withGot(char.worldBossGot, namedId))
+	end
 end
 
 local function analyticsOf(player: Player, items: { Types.ItemInstance })
@@ -412,8 +539,10 @@ local function giveReward(player: Player, char: Types.CharacterData, share: Shar
 	local expBonus = StatService.GetValue(player, "expBonus")
 	local shownExp = if char.level >= 100 then 0 else math.floor(r.exp * (1 + expBonus / 100))
 	Net.Fire(player, "CombatFx", { { k = "reward", exp = shownExp, gold = r.gold } })
-	local items, dry = rollItems(char.level, char.class, share, tonumber(char.worldBossPity) or 0)
+	local items, dry, namedId =
+		rollItems(char.level, char.class, share, tonumber(char.worldBossPity) or 0, char.worldBossGot)
 	PlayerStateService.Set(player, { "character", "worldBossPity" }, dry)
+	addGot(player, namedId)
 	analyticsOf(player, items)
 	if #items > 0 then
 		if not InventoryService.IsTradeLocked(player) and InventoryService.CanFit(player, items) then
@@ -450,7 +579,7 @@ end
 -- occurrence id is the parcel's `once` key: one parcel per account and occurrence across all servers. Yields.
 local function mailAbsent(who: Winner, share: Share, occId: string)
 	local r = WorldBoss.reward(who.level, true)
-	local items, dry = rollItems(who.level, who.class, share, who.pity)
+	local items, dry, namedId = rollItems(who.level, who.class, share, who.pity, who.got)
 	local sent, err = MailService.Send(who.userId, {
 		from = "system",
 		subjectKey = "mail.subject.worldBossAbsent",
@@ -459,7 +588,7 @@ local function mailAbsent(who: Winner, share: Share, occId: string)
 		items = items,
 		charId = who.charId,
 		once = occId,
-		worldBoss = { occ = occId, exp = r.exp, named = dry == 0 },
+		worldBoss = { occ = occId, exp = r.exp, named = dry == 0, namedId = namedId },
 	})
 	if sent then
 		log:info("world boss reward of absent %s mailed (%s, %d items)", who.name, occId, #items)
@@ -470,7 +599,10 @@ end
 
 -- S149c: applies the EXP and the pity of world boss parcels (MailService, the first read of the character's mailbox
 -- after they arrived): once per account and occurrence (account.worldBoss.last, as a reward here).
-function WorldBossService.ApplyPending(player: Player, list: { { occ: string, exp: number, named: boolean } })
+function WorldBossService.ApplyPending(
+	player: Player,
+	list: { { occ: string, exp: number, named: boolean, namedId: string? } }
+)
 	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not char then
 		return
@@ -487,6 +619,9 @@ function WorldBossService.ApplyPending(player: Player, list: { { occ: string, ex
 		end
 		local dry = tonumber(char.worldBossPity) or 0
 		PlayerStateService.Set(player, { "character", "worldBossPity" }, if entry.named then 0 else dry + 1)
+		if type(entry.namedId) == "string" then
+			addGot(player, entry.namedId)
+		end
 		QuestEvents.fire(player, "worldboss", { occId = entry.occ, bossId = WorldBoss.def().id })
 		SeasonService.Add(player, "worldBoss")
 		Analytics.custom(player, "WorldBossRewardMailed", char.level)
@@ -816,6 +951,27 @@ local function stepSchedule()
 	end
 end
 
+-- Audit R01 ("five never win"): a boss whose circle stood empty for a while heals (Data/WorldBoss.emptyHeal).
+local function healAlone(f: Fight, boss: Boss.Boss)
+	if #fighters() > 0 then
+		f.emptySince = nil
+		return
+	end
+	local t = os.clock()
+	local since = f.emptySince
+	if not since then
+		f.emptySince = t
+		return
+	end
+	local share = WorldBoss.emptyHeal(t - since, BOSS_STEP)
+	local monster = boss.monster
+	if share <= 0 or monster.hp >= monster.stats.maxHp then
+		return
+	end
+	monster.hp = math.min(monster.stats.maxHp, monster.hp + math.max(1, math.floor(monster.stats.maxHp * share)))
+	monster.model:SetAttribute("Hp", monster.hp)
+end
+
 local function stepBoss()
 	local f = current
 	local boss = if f then f.boss else nil
@@ -827,6 +983,7 @@ local function stepBoss()
 		return
 	end
 	boss:Step(os.clock())
+	healAlone(f, boss)
 	for monster in f.helpers do
 		if monster.state == "dead" or monster.model.Parent == nil then
 			f.helpers[monster] = nil
@@ -983,6 +1140,98 @@ function WorldBossService.SetPhase(phase: number): boolean
 	return true
 end
 
+-- "Join the fight" (audit R01 P1) ------------------------------------------------------------------------------
+
+-- WorldBossJoin: (ok, key?). ok with a key = stay here (this server holds the most: the client guides to the barrow);
+-- ok without one = the teleport started (the character is saved first, Arena/Transfer.toServer).
+local function join(player: Player): (boolean, string?)
+	local char: Types.CharacterData? = if playing(player) then PlayerStateService.GetCharacter(player) else nil
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	if char.level < WorldBoss.minLevel() then
+		return false, "worldboss.join.level"
+	end
+	local f = current
+	if not gatherOcc(f) then
+		return false, "worldboss.join.closed"
+	end
+	if isStudio() then
+		return false, "worldboss.join.studio"
+	end
+	local block = UseGuards.first(player, UseBlocks.LISTS.friendJoin)
+	if block then
+		return false, UseBlocks.key("friendJoin", block)
+	end
+	local until_ = joinCooldown[player]
+	if Transfer.busy(player) or (until_ and os.clock() < until_) then
+		return false, "worldboss.join.busy"
+	end
+	local target = gatherTarget(f)
+	if not target then
+		return true, "worldboss.join.here"
+	end
+	joinCooldown[player] = os.clock() + Gather.Data.cooldown
+	Gather.sent(target)
+	local occId = (f :: Fight).occ.id
+	local ok, err = pcall(function()
+		Transfer.toServer(player, target.j, { via = "worldBoss", occ = occId }, function(result: string)
+			if player.Parent ~= nil then
+				local key = if result == "GameFull"
+					then "worldboss.join.full"
+					elseif result == "GameNotFound" or result == "GameEnded" then "worldboss.join.gone"
+					else "worldboss.join.failed"
+				Net.Fire(player, "Toast", key, nil, "error")
+			end
+		end)
+	end)
+	if not ok then
+		log:warn("world boss join of %s failed: %s", player.Name, tostring(err))
+		return false, "worldboss.join.failed"
+	end
+	Analytics.custom(player, "WorldBossJoin", target.n)
+	return true, nil
+end
+
+-- An arrival through "Join the fight" (TeleportData via = "worldBoss") lands in the barrow's vestibule while that
+-- occurrence still runs here; once per session.
+local function onArrival(player: Player)
+	if arrived[player] then
+		return
+	end
+	arrived[player] = true
+	local ok, joinData = pcall(function()
+		return player:GetJoinData()
+	end)
+	local data: any = if ok and type(joinData) == "table" then (joinData :: any).TeleportData else nil
+	if type(data) ~= "table" or data.via ~= "worldBoss" then
+		return
+	end
+	local f = current
+	if not f or f.closed or f.occ.id ~= data.occ or (f.state ~= "warn" and f.state ~= "active") then
+		return
+	end
+	if not TravelService or not WorldService.IsBuilt(Data.map) then
+		return
+	end
+	-- the model first (CharacterEntered comes before it stands)
+	local deadline = os.clock() + 15
+	while player.Parent ~= nil and not player.Character and os.clock() < deadline do
+		task.wait(0.5)
+	end
+	task.wait(1)
+	if player.Parent == nil or not player.Character or not playing(player) then
+		return
+	end
+	local spot = WorldBoss.spot()
+	local a = Data.antechamber
+	local ground = WorldService.FloorAt(Data.map, spot.x, spot.z - (spot.r + a.d))
+	local centre = WorldService.FloorAt(Data.map, spot.x, spot.z)
+	local at = CFrame.lookAt(ground + Vector3.new(0, 3, 0), Vector3.new(centre.X, ground.Y + 3, centre.Z))
+	TravelService.TeleportToMap(player, Data.map, at)
+	Net.Fire(player, "Toast", "worldboss.join.arrived", nil, "info")
+end
+
 -- The fight right now (tests of other services, S149b's HUD helpers).
 function WorldBossService.Current(): Fight?
 	return current
@@ -990,6 +1239,7 @@ end
 
 function WorldBossService.Init(registry)
 	SeasonService = registry.Get("SeasonService")
+	TravelService = registry.Get("TravelService")
 	PlayerStateService = registry.Get("PlayerStateService")
 	CharacterService = registry.Get("CharacterService")
 	ZoneService = registry.Get("ZoneService")
@@ -1059,12 +1309,18 @@ function WorldBossService.Start()
 	end)
 	CharacterService.CharacterEntered:Connect(function(player: Player)
 		lastSent[player] = nil
+		task.spawn(onArrival, player)
 	end)
+	-- audit R01 P1: the gathering across servers and "Join the fight"
+	subscribeGather()
+	Net.Handle("WorldBossJoin", join)
 	PlayerStateService.Ready:Connect(function(player: Player)
 		lastSent[player] = nil
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastSent[player] = nil
+		joinCooldown[player] = nil
+		arrived[player] = nil
 	end)
 	local bossClock, scheduleClock = 0, SCHEDULE_STEP
 	RunService.Heartbeat:Connect(function(dt)
@@ -1083,6 +1339,7 @@ function WorldBossService.Start()
 			scheduleClock = 0
 			local ok, err = pcall(function()
 				stepSchedule()
+				stepGather()
 			end)
 			if not ok then
 				log:error("world boss schedule failed: %s", tostring(err))

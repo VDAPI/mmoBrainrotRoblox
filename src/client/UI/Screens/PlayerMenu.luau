@@ -142,7 +142,8 @@ local function headOf(target: Player): Head
 			if type(zone) == "string" then zone :: any else nil,
 			nil,
 			nil,
-			0
+			0,
+			attr("Novice") == true -- 2026-12-15 pvp_ochrona (P2)
 		),
 	}
 end

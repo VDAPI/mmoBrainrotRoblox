@@ -12,10 +12,26 @@ local State = require(script.Parent.State)
 
 local PvpState = {}
 
+-- 2026-12-15 pvp_ochrona (P2): whether the local character carries the novice shield (Logic/PvpRules.novice from the
+-- level and character.pvp.noviceOff, the same test as PvpService.IsNovice).
+function PvpState.novice(scope: Fusion.Scope<typeof(Fusion)>): Fusion.Computed<boolean>
+	local level = State.Value({ "character", "level" })
+	local pvp = State.Value({ "character", "pvp" })
+	return scope:Computed(function(use): boolean
+		local l = use(level)
+		local p = use(pvp)
+		if type(l) ~= "number" then
+			return false
+		end
+		return PvpRules.novice(l, type(p) == "table" and p.noviceOff == true)
+	end)
+end
+
 function PvpState.indicator(scope: Fusion.Scope<typeof(Fusion)>): Fusion.Computed<string>
 	local enabled = State.Value({ "character", "pvpEnabled" })
 	local zone = State.Value({ "zone" })
 	local pvp = State.Value({ "pvp" })
+	local novice = PvpState.novice(scope)
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local accumulator = 0
 	table.insert(
@@ -36,7 +52,8 @@ function PvpState.indicator(scope: Fusion.Scope<typeof(Fusion)>): Fusion.Compute
 			if type(z) == "table" then z.pvp else nil,
 			if type(state) == "table" then state.pendingTarget else nil,
 			if type(state) == "table" then state.lockedUntil else nil,
-			use(now)
+			use(now),
+			use(novice)
 		)
 	end)
 end

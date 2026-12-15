@@ -5,15 +5,20 @@ local BossMechanics = require("../src/shared/Logic/BossMechanics")
 local T = require("./Test")
 
 T.describe("BossMechanics (S134)", function()
-	T.it("splitShare shares the blow among 1-5 players, nobody inside = missAll on everyone", function()
-		for inside = 1, 5 do
-			T.expect(BossMechanics.splitShare(20, inside, 0.25)).toBeNear(20 / inside, 1e-9)
+	T.it(
+		"splitPct: the golden circle rule (Data/Bosses.SPLIT), the same share for 1-5 inside, nobody = empty",
+		function()
+			local Bosses = require("../src/shared/Data/Bosses")
+			local rule = Bosses.SPLIT
+			for inside = 1, 5 do
+				T.expect(BossMechanics.splitPct(inside, rule)).toBe(rule.inside)
+			end
+			T.expect(BossMechanics.splitPct(0, rule)).toBe(rule.empty)
+			-- dungeon audit 2026-12-15: ~40 % of the own max HP inside (survived, also solo), ~120 % on everyone if empty
+			T.expect(rule.inside >= 0.3 and rule.inside <= 0.5).toBe(true)
+			T.expect(rule.empty >= 1).toBe(true)
 		end
-		T.expect(BossMechanics.splitShare(20, 0, 0.25)).toBeNear(5, 1e-9)
-		T.expect(BossMechanics.splitShare(20, 0, 0)).toBe(0)
-		-- three players together take less each than one alone, and the sum stays the blow
-		T.expect(BossMechanics.splitShare(20, 3, 0.25) * 3).toBeNear(20, 1e-9)
-	end)
+	)
 
 	T.it("markDamage: the marked one takes damage x self, the others the whole damage", function()
 		local spec = { seconds = 5, self = 0.4 }

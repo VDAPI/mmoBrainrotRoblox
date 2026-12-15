@@ -68,6 +68,9 @@ export type ItemDef = {
 	-- class (Classes.order form) for a shared one; read from the definition like fixedBonuses (Logic/ItemEffects.idsOf)
 	fx: ({ string } | { [string]: { string } })?,
 	bossId: string?,
+	-- Audit lochy-R01 (P4): a named Legendary boss weapon (Items/BossLegends): the boss that drops it. Rolled like its
+	-- generated type (no fixed bonuses), kept out of every monster's and the boss's random slot pools.
+	bossLegend: string?,
 	-- owner 2026-10-31 (Data/Binding, Logic/Binding): the item's own binding rule, over its category's; "pickup" =
 	-- bound from creation (named boss items, premium consumables and backpacks)
 	bind: ("none" | "equip" | "pickup")?,

@@ -122,7 +122,8 @@ return table.freeze({
 	groupDamageMul = table.freeze({ 1, 0.85, 0.72, 0.62 }),
 	-- Level advantage (FIX 2026-10-09, Logic/Damage.levelGap): an attacker levelGapFrom+ levels above the defender
 	-- gets +levelGapDmg damage and +levelGapCrit % crit chance per level from levelGapFrom on (6 levels = +10 %,
-	-- 7 = +20 %...), counted up to levelGapMaxSteps steps. Works both ways (player, monster, PvP).
+	-- 7 = +20 %...), counted up to levelGapMaxSteps steps. Works both ways (player, monster); not player on player
+	-- (2026-12-15 pvp_ochrona, Damage.computeDamage with params.pvp).
 	levelGapFrom = 6,
 	levelGapDmg = 0.10,
 	levelGapCrit = 5,

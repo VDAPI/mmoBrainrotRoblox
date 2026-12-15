@@ -8,8 +8,8 @@
 --     shaft and nests on ledges, a hoist rope with a net of crates, a long table with a map, candles and knives, a
 --     barrel bar, the lookout terrace with a rope rail, stakes with chains and a trough for the war boars,
 --   4 the chief's room ("wow"): a curtain of sacks, a rug, a bed of furs, a bound chest, heaps of loot (cloth, silver,
---     candlesticks, a chest of gold with a warm glow), a weapon rack, Bloody Ruben's wanted poster pinned with a dagger,
---     an iron perch with a crow skull, a chandelier of candles,
+--     candlesticks, a chest of gold with a warm glow), a weapon rack, the wanted poster of Ruben the Scar (the Elite II;
+--     renamed by the audit of 2026-12-15) pinned with a dagger, an iron perch with a crow skull, a chandelier of candles,
 --   5 the war boars' pen: a log fence by the walls, troughs, hay, a spiked harness, gnawed bones, the cage door. Pure.
 
 local Kit = require("./Kit")

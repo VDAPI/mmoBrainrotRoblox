@@ -162,7 +162,7 @@ export type DailyTemplate = {
 	hidden: boolean?, -- S98: in the data but never picked (Daily and Weekly templates)
 	-- S159: the template's group (Daily.SLOTS: every day has one "combat" and one "gather" task, the rest from any
 	-- group), its draw weight (default 1) and `pvp` (duels / arena: only in the free slots, lower weight)
-	slot: ("combat" | "gather" | "craft" | "social")?,
+	slot: ("combat" | "gather" | "craft" | "social" | "cave")?,
 	weight: number?,
 	pvp: boolean?,
 }

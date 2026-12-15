@@ -161,6 +161,7 @@ UiPalette.zone = {
 UiPalette.pvp = {
 	switching = "#F0962E",
 	locked = "#7C7F88",
+	novice = "#5B9BD5", -- 2026-12-15 pvp_ochrona (P2): the novice shield (a shield in the dot)
 }
 
 -- Server-wide drop announcements (Announcement, HUD): the dark backdrop gradients and the mythic text.
@@ -331,6 +332,7 @@ UiPalette.map = {
 	catLair = "#FF9F1C",
 	catArea = "#D8C27A",
 	catExp = "#9FE36B", -- owner 2026-12-07: EXP spot markers (the marker itself takes its level band colour)
+	catRoom = "#D9A0FF", -- audit 2026-12-15: cave rooms (the Elite II's ★★ and the room names)
 	plate = "#17110C", -- the dark disc behind every map symbol (reads on any terrain)
 	cluster = "#F2E28A", -- the ring of a cluster badge (several symbols in one)
 }

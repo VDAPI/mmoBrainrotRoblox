@@ -256,7 +256,11 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 		-- (a player defender from Damage.fromStats carries physTaken and the playerArmorMul armour)
 		defense *= Combat.pvp.armor / Combat.playerArmorMul
 	end
-	local gapMul, gapCrit = Damage.levelGap(attacker.level, defender.level)
+	-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1): no level advantage player on player, either way
+	local gapMul, gapCrit = 1, 0
+	if not params.pvp then
+		gapMul, gapCrit = Damage.levelGap(attacker.level, defender.level)
+	end
 	local amount = raw * (1 - Damage.reduction(defense, attacker.level)) * gapMul
 	amount *= rng:float(Combat.randomMin, Combat.randomMax)
 

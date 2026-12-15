@@ -693,16 +693,22 @@ T.describe("S128 arena data", function()
 
 	T.it("lists the season rewards of every tier, growing with the tier", function()
 		local previous: { string } = {}
-		for _, tier in Arena.TIERS do
+		local season = "202612"
+		for i, tier in Arena.TIERS do
 			local reward = Arena.SEASON_REWARDS[tier.id]
 			T.expect({ tier.id, reward ~= nil }).toEqual({ tier.id, true })
-			local title = TitleData.get(reward.title)
-			T.expect({ tier.id, title and title.req.kind, title and (title.req :: any).tier }).toEqual({
-				tier.id,
-				"arenaSeason",
-				tier.id,
-			})
-			local cosmetics = reward.cosmetics or {}
+			-- 2026-12-15 arena_ranking_wdr (owner): no title for Bronze, a title of its own tier from Silver
+			if i == 1 then
+				T.expect({ tier.id, reward.title, (reward.tokens or 0) > 0 }).toEqual({ tier.id, nil, true })
+			else
+				local title = TitleData.get(reward.title :: string)
+				T.expect({ tier.id, title and title.req.kind, title and (title.req :: any).tier }).toEqual({
+					tier.id,
+					"arenaSeason",
+					tier.id,
+				})
+			end
+			local cosmetics = ArenaRules.rewardCosmetics(reward, season)
 			for _, id in cosmetics do
 				local def = Cosmetics.get(id)
 				T.expect({ id, def and def.obtain and def.obtain.arena }).toEqual({ id, "season" })
@@ -718,6 +724,35 @@ T.describe("S128 arena data", function()
 		end
 		T.expect(shards).toEqual({ 0, 0, 0, 150, 300 })
 		T.expect(Arena.seasonMinPlayed).toBe(5)
+	end)
+
+	-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): a new set of looks every month, in turn
+	T.it("turns the season's set of looks every month, every set a frame and an aura of the season", function()
+		local ids: { [string]: boolean } = {}
+		for _, set in Arena.SEASON_LOOKS do
+			T.expect(ids[set.id]).toBeNil()
+			ids[set.id] = true
+			T.expect({ set.id, (Cosmetics.get(set.frame) :: any).kind }).toEqual({ set.id, "frame" })
+			T.expect({ set.id, (Cosmetics.get(set.aura) :: any).kind }).toEqual({ set.id, "aura" })
+		end
+		local n = #Arena.SEASON_LOOKS
+		T.expect(n >= 6).toBe(true)
+		local season = "202612"
+		local seen: { [string]: boolean } = {}
+		for _ = 1, n do
+			local set = ArenaRules.seasonLook(season)
+			T.expect(seen[set.id]).toBeNil()
+			seen[set.id] = true
+			local nextSeason = ArenaRules.nextSeason(season)
+			T.expect(ArenaRules.seasonLook(nextSeason).id ~= set.id).toBe(true)
+			season = nextSeason
+		end
+		T.expect(ArenaRules.seasonLook(season).id).toBe(ArenaRules.seasonLook("202612").id)
+		T.expect(ArenaRules.seasonLook("bad").id).toBe(Arena.SEASON_LOOKS[1].id)
+		-- the Grandmaster's own look and Diamond's aura are never sold
+		for _, id in { "aura_arena_diamond", "weapon_arena_grandmaster" } do
+			T.expect(Arena.shopOf(id)).toBeNil()
+		end
 	end)
 
 	T.it("seats each 3v3 side on the sand and benches it on its own stand", function()
@@ -993,6 +1028,47 @@ T.describe("S128 tokens", function()
 	end)
 end)
 
+-- 2026-12-15 arena_ranking_wdr (audit arena_ranking P1/P4): one language of the rank and the season's reward
+T.describe("audit P1/P4: rank now, season progress, last season, the board", function()
+	T.it("the rank of a rating: the tier, the next one and the way to it", function()
+		local r = ArenaRules.rankOf(1180)
+		T.expect({ r.tier, r.nextTier, r.missing }).toEqual({ "silver", "gold", 120 })
+		T.expect(math.abs(r.share - 0.4) < 1e-9).toBe(true)
+		local top = ArenaRules.rankOf(1800)
+		T.expect({ top.tier, top.nextTier, top.missing, top.share }).toEqual({ "master", nil, 0, 1 })
+		T.expect(ArenaRules.tierMin("gold")).toBe(1300)
+	end)
+
+	T.it("the season's reward needs 5 matches of one mode and says what is missing", function()
+		local p = ArenaRules.seasonProgress({ season = "202612", played = 3, played3 = 2, peak = 1250 }, "202612")
+		T.expect({ p.tier, p.played, p.played3, p.need, p.needMode }).toEqual({ nil, 3, 2, 2, "1v1" })
+		local q = ArenaRules.seasonProgress({ season = "202612", played = 1, played3 = 4, peak3 = 1320 }, "202612")
+		T.expect({ q.tier, q.need, q.needMode }).toEqual({ nil, 1, "3v3" })
+		local r = ArenaRules.seasonProgress({ season = "202612", played = 7, played3 = 2, peak = 1320 }, "202612")
+		T.expect({ r.tier, r.need }).toEqual({ "gold", 0 })
+		-- a state of the month before counts as nothing played
+		local old = ArenaRules.seasonProgress({ season = "202611", played = 9, peak = 1600 }, "202612")
+		T.expect({ old.tier, old.played, old.need }).toEqual({ nil, 0, 5 })
+	end)
+
+	T.it("the last season by the rule of its reward", function()
+		T.expect(ArenaRules.lastSeasonTier(nil)).toBeNil()
+		local few: any = { season = "202611", peak = 1350, played = 3, played3 = 0, rewarded = true }
+		T.expect(ArenaRules.lastSeasonTier(few)).toBeNil()
+		local one: any = { season = "202611", peak = 1350, peak3 = 1550, played = 6, played3 = 2, rewarded = true }
+		T.expect(ArenaRules.lastSeasonTier(one)).toBe("gold")
+	end)
+
+	T.it("a mode's board from its 5th rated match", function()
+		local one = Arena.MODES["1v1"]
+		local three = Arena.MODES["3v3"]
+		T.expect(ArenaRules.onBoard({ played = 4 }, one)).toBe(false)
+		T.expect(ArenaRules.onBoard({ played = 5 }, one)).toBe(true)
+		T.expect(ArenaRules.onBoard({ played = 9, played3 = 4 }, three)).toBe(false)
+		T.expect(ArenaRules.onBoard(nil, one)).toBe(false)
+	end)
+end)
+
 T.describe("S128 season rewards", function()
 	local function last(over: { [string]: any }): ArenaRules.ArenaSeasonSummary
 		local base: any = {
@@ -1030,6 +1106,12 @@ T.describe("S128 season rewards", function()
 		T.expect(master.season).toBe("202611")
 		local bronze = ArenaRules.seasonReward(last({ played = 5 })) :: any
 		T.expect({ bronze.tier, bronze.shards, #bronze.cosmetics }).toEqual({ "bronze", 0, 0 })
+		-- 2026-12-15 arena_ranking_wdr: Bronze has no title, it gives tokens; the looks are the season's set
+		T.expect({ bronze.title, bronze.tokens > 0 }).toEqual({ nil, true })
+		local set = ArenaRules.seasonLook("202611")
+		T.expect(master.cosmetics[1]).toBe(set.frame)
+		T.expect(master.cosmetics[2]).toBe(set.aura)
+		T.expect(table.find(master.cosmetics, "weapon_arena_grandmaster") ~= nil).toBe(true)
 		-- a summary written before S128 (no 3v3 fields)
 		local old: any =
 			{ season = "202610", rating = 1310, peak = 1350, wins = 5, losses = 1, played = 6, rewarded = false }

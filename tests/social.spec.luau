@@ -94,6 +94,21 @@ T.describe("Social.menuLayout (P1: three zones)", function()
 			.toBe("social.reason.notLeader")
 	end)
 
+	T.it(
+		"2026-12-15: a duel greyed out where it cannot start (the city, a dungeon), the server's reason shown",
+		function()
+			local list = Social.menuEntries(ctx({ duelBlocked = "duel.error.green" }))
+			T.expect(find(list, "duel").reasonKey).toBe("duel.error.green")
+			T.expect(find(list, "duel").enabled).toBe(false)
+			-- an arena server's reason first; an ignored player has no duel entry at all (P1 banner)
+			T.expect(
+				find(Social.menuEntries(ctx({ duelAllowed = false, duelBlocked = "duel.error.green" })), "duel").reasonKey
+			)
+				.toBe("social.reason.noDuelHere")
+			T.expect(find(Social.menuEntries(ctx()), "duel").enabled).toBe(true)
+		end
+	)
+
 	T.it("an ignored player: one banner with Stop, the profile and the report; every contact is gone", function()
 		local layout = Social.menuLayout(ctx({ isIgnored = true, guildRank = "leader" }))
 		T.expect(layout.banner).toEqual({ id = "ignore", labelKey = "social.menu.unignore", enabled = true })

@@ -87,7 +87,7 @@ local Config = {
 		serverMap = "TourneyServers", -- MemoryStore HashMap: organizer lock and tournament server records
 		hallStore = "TourneyHall", -- DataStore (KeyStore) with the last champions per bracket
 		topic = "Tourney", -- MessagingService topic { op, id, b, s } (<= 1 KB, never player lists)
-		signupTtl = 6 * 3600,
+		signupTtl = 8 * 86400, -- 2026-12-15 turniej_wdr: signups stay the whole week (Data/Arena.TOURNEY.window.open)
 		recordTtl = 3 * 3600,
 		lockTtl = 3600,
 		infoCache = 30, -- seconds a server keeps the signup count of a bracket
@@ -100,7 +100,10 @@ local Config = {
 		callWait = 90, -- seconds a called fighter of a local tournament may stay busy (fight, dungeon) before a walkover
 		emptyClose = 300, -- seconds a tournament server without anyone in the bracket waits before sending all home
 		probeRetry = 5, -- seconds before the second store probe when a tournament's mode is decided
-		forceMinutes = 20, -- S131: default start of /tourney force (minutes from now; signups open at once)
+		forceMinutes = 40, -- S131: default start of /tourney force (minutes from now; signups open at once)
+		-- 2026-12-15 turniej_wdr (audit P3/P5)
+		hudCount = 300, -- seconds between two reads of the signup counts shown in the HUD (brackets of signed players here)
+		watchCap = 10, -- spectators from other servers on a tournament server ("Watch"; the 32 fighters come first)
 	},
 	-- Mail and auction house (S13).
 	MailStoreName = "Vaelthorn_Mail_v1",
@@ -311,10 +314,29 @@ local Config = {
 	BossStunMultiplier = 0.5,
 	-- A kill counts for the last player who hit the victim within this many seconds.
 	PvpKillCredit = 10,
-	-- Duels on the city arena (S10).
+	-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1, P2, P8; Logic/PvpRules.canAttack): outside duels and arena matches
+	-- nobody hits a player `gap` levels or more below (the monsters' Config.LevelLock.gap) unless that player hit them
+	-- within `provokeSeconds`; a character under `noviceLevel` (the novice shield, unless dropped for good:
+	-- character.pvp.noviceOff) neither hits players nor is hit. The Blood Moon keeps both.
+	PvpProtection = { gap = 10, provokeSeconds = 30, noviceLevel = 20 },
+	-- Duels (S10; 2026-12-15 in place, DuelRing below).
 	DuelCountdown = 3,
 	DuelTimeLimit = 180,
 	DuelInviteSeconds = 30,
+	-- 2026-12-15 pvp_pojedynek: a duel in place (audit pvp_strefy P4; Logic/DuelSpot, DuelService). The challenge puts a
+	-- ring of `radius` studs on the ground between the two players (both within `range` of each other, in a yellow or
+	-- red zone outside the city and dungeons, no ring within `gap` of another ring); stepping `slack` past its edge
+	-- forfeits; other players are pushed `push` studs out of it. The result reaches players within `hear` studs of
+	-- the ring and the friends and guild mates of both. Nothing here is balance (no Balance dump key).
+	DuelRing = {
+		radius = 16,
+		range = 24,
+		gap = 4,
+		slack = 1.5,
+		rise = 18, -- above or below the ring's ground by more than this = out of the ring (a fall, a jump down)
+		push = 2,
+		hear = 60,
+	},
 	-- Trading (DESIGN §18, S10).
 	TradeRange = 20,
 	TradeConfirmDelay = 3,

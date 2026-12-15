@@ -5,7 +5,8 @@
 -- on top); 3 fixed lines and (S134g) two fixed skill effects per class that wears it; the bonuses
 -- below are fixed (no rolling; S32: an instance always shows the definition's current bonuses, attack bonuses
 -- are percentages since S32). Bind on pickup.
--- S149c: the world boss Hrimvald has eight of his own (two per class, Data/WorldBoss.reward.named), stronger than the
+-- S149c: the world boss Hrimvald has eight of his own (two per class, Data/WorldBoss.reward.named; the Hunter's mantle
+-- and the Mage's robe are smith-only since 2026-12-11, Data/LootRules.craftOnly), stronger than the
 -- dungeon ones: base stats x HRIMVALD_MUL (1.40 = 1.15 x a rolled Mythic's baseMul 1.22; the dungeon ones 1.26) and
 -- lines about 1.1 x Vaelgrath's (one-handed bows: the S88 cap of 2.5 x a rolled Mythic line) (tests/worldboss.spec "named items")
 

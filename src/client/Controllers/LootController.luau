@@ -11,6 +11,11 @@
 -- "+1 <name>" toast (one home, UI-ZASADY §1; seams 2026-11-11); the rest of the bag keeps its toasts. The pickup then
 -- goes on to the better-item card (LootComfortController, through LootController.OnPicked) with the carded item, which
 -- that card passes over: the reveal has its own "Załóż".
+-- Audit lochy-R01 (owner 2026-12-15): a dungeon boss's reward is a closed chest (the bag's `chest`): no pillar, sound or
+-- rarity colour until its owner holds E for a second (the lid shakes, a slit of light in the best item's rarity colour
+-- grows), then it bursts open (lid wide, glow, the pillar for a Legendary / Mythic) and the reveal of a Legendary /
+-- Mythic shows by itself for 3 s (its card stays in the corner). The prompt says a closed chest goes by mail. P5: a
+-- Mythic has its own sound (ui.loot.mythic) and a gold pillar with a white core and violet sparks, a gold flash; no red.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -66,6 +71,10 @@ type BagView = {
 	moved: boolean,
 	low: boolean,
 	phase: number,
+	chest: boolean, -- audit lochy-R01: a closed boss chest
+	opening: boolean, -- its prompt was held to the end (the open scene plays on removal)
+	slit: BasePart?, -- the light at the lid's seam while the prompt is held
+	holdAt: number, -- when the hold began (the shake grows)
 }
 
 local ItemController: any
@@ -74,9 +83,19 @@ local folder: Folder
 local bags: { [string]: BagView } = {}
 local busy: { [string]: boolean } = {}
 local firstUids: { [string]: boolean } = {} -- S155b: items of a first-drop bag (the reveal on pickup)
+local chestUids: { [string]: boolean } = {} -- audit lochy-R01: items of a boss chest (the reveal opens by itself)
 local pickedListeners: { (items: { ItemInstance }, carded: ItemInstance?) -> () } = {}
 
 local PILLAR_HEIGHT = 60
+-- Audit lochy-R01: the boss chest's hold, its closed colour, the open scene's life and the self-closing reveal.
+local CHEST_HOLD = 1
+local CHEST_ACCENT = Color3.fromHex("#C9A45C")
+local CHEST_OPEN_SECONDS = 7
+local CHEST_REVEAL_SECONDS = 3
+-- P5 / WSPOLNE 8: the Mythic pillar is gold with a white core and violet sparks, its flash gold (no red anywhere).
+local MYTHIC_GOLD = Color3.fromHex("#FFD36A")
+local MYTHIC_WHITE = Color3.fromHex("#FFF8E6")
+local MYTHIC_VIOLET = Color3.fromHex("#B98CFF")
 
 -- Whether an item gets the pillar / reveal (S30: the rarity's `reveal`, equipment only: a legendary blessing
 -- from a boss is not a legendary item drop).
@@ -106,6 +125,8 @@ local function labelText(items: { ItemInstance }): string
 	return name
 end
 
+local stopHold: (view: BagView) -> ()
+
 local function pickup(id: string)
 	if busy[id] then
 		return
@@ -114,6 +135,11 @@ local function pickup(id: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke("PickupLoot", id)
 		busy[id] = nil
+		local view = bags[id]
+		if not ok and view and view.chest then
+			view.opening = false -- audit lochy-R01: still closed (too far): the slit goes out
+			stopHold(view)
+		end
 		if not ok and err then
 			Sounds.play("error")
 			Toast.push(Text.now(err), if err == "loot.partial" then "warning" else "error")
@@ -123,18 +149,32 @@ end
 
 local function flashScreen(mythic: boolean)
 	Notify.flash(
-		if mythic then Color3.fromHex("#FF6A5E") else Color3.fromHex("#FFE7A0"),
+		if mythic then MYTHIC_GOLD else Color3.fromHex("#FFE7A0"),
 		if mythic then 0.15 else 0.25,
 		if mythic then 1.3 else 0.7
 	)
 end
 
--- Pillar of light over a bag with a legendary (orange) or mythic (red: wider, faster pulse, more sparks and a
--- second spiralling ring of embers) item.
+-- The fanfare of a Legendary / Mythic (P5: the Mythic's own bell and choir while it has a sound, else the Legendary's,
+-- else the old placeholder).
+local function revealSound(mythic: boolean)
+	if mythic and SfxController.Ui("ui.loot.mythic") then
+		return
+	end
+	if not SfxController.Ui("ui.loot.legendary") then
+		Sounds.play("levelUp")
+	end
+end
+
+-- Pillar of light over a bag with a legendary (orange) or mythic (audit lochy-R01 P5: gold with a white core, violet
+-- sparks and a second spiralling ring of violet and white embers; wider, faster pulse) item.
 local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef)
 	local mythic = rarity.id >= Rarities.MYTHIC
 	local width = if mythic then 3 else 2.2
-	local colors = rarity.frame.gradient or { rarity.color, rarity.color }
+	local colors = if mythic
+		then { MYTHIC_GOLD, MYTHIC_VIOLET }
+		else rarity.frame.gradient or { rarity.color, rarity.color }
+	local tone = if mythic then MYTHIC_GOLD else rarity.color
 	local beam = Instance.new("Part")
 	beam.Name = "LegendPillar"
 	beam.Anchored = true
@@ -143,7 +183,7 @@ local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef)
 	beam.CanTouch = false
 	beam.CastShadow = false
 	beam.Material = Enum.Material.Neon
-	beam.Color = rarity.color
+	beam.Color = tone
 	beam.Transparency = 0.35
 	beam.Shape = Enum.PartType.Cylinder
 	local height = if mythic then PILLAR_HEIGHT * 1.4 else PILLAR_HEIGHT
@@ -166,8 +206,15 @@ local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef)
 	sparks.EmissionDirection = Enum.NormalId.Right -- cylinder axis is X
 	sparks.Parent = beam
 	if mythic then
+		local core = beam:Clone()
+		core.Name = "Core"
+		core:ClearAllChildren()
+		core.Color = MYTHIC_WHITE
+		core.Transparency = 0.1
+		core.Size = Vector3.new(height, width * 0.35, width * 0.35)
+		core.Parent = model
 		local embers = Instance.new("ParticleEmitter")
-		embers.Color = ColorSequence.new(colors[2], colors[1])
+		embers.Color = ColorSequence.new(MYTHIC_VIOLET, MYTHIC_WHITE)
 		embers.LightEmission = 1
 		embers.Rate = 30
 		embers.Lifetime = NumberRange.new(0.8, 1.4)
@@ -177,7 +224,7 @@ local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef)
 		embers.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0) })
 		embers.Parent = beam
 		local light = Instance.new("PointLight")
-		light.Color = rarity.color
+		light.Color = MYTHIC_GOLD
 		light.Range = 24
 		light.Brightness = 4
 		light.Parent = beam
@@ -190,6 +237,53 @@ end
 -- quality it just lies there.
 local ENTRY = { drop = 0.5, stab = 0.3, rise = 0.6, height = 3.5, wobble = 0.4, ring = 2.6 }
 local clock = 0
+
+-- Audit lochy-R01: the colour a boss chest's light takes from its best item (a Mythic's gold, never its red).
+local function chestColor(items: { ItemInstance }): Color3
+	local best = LootLook.best(items)
+	if not best then
+		return CHEST_ACCENT
+	end
+	return if best.rarity >= Rarities.MYTHIC then MYTHIC_GOLD else ItemText.rarityColor(best.rarity)
+end
+
+-- Holding the chest's prompt: a slit of light at the lid's seam grows in the rarity's colour, the lid shakes (animate).
+local function startHold(view: BagView)
+	stopHold(view)
+	local color = chestColor(view.items)
+	local slit = Instance.new("Part")
+	slit.Name = "Slit"
+	slit.Anchored = true
+	slit.CanCollide = false
+	slit.CanQuery = false
+	slit.CanTouch = false
+	slit.CastShadow = false
+	slit.Material = Enum.Material.Neon
+	slit.Color = color
+	slit.Transparency = 1
+	slit.Size = Vector3.new(2.1, 0.08, 1.4)
+	slit.CFrame = view.ground * CFrame.new(0, math.max(0.6, view.built.top * 0.62), 0)
+	slit.Parent = view.model
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 10
+	light.Brightness = 0
+	light.Parent = slit
+	local info = TweenInfo.new(CHEST_HOLD, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	TweenService:Create(slit, info, { Transparency = 0.05, Size = Vector3.new(2.2, 0.16, 1.5) }):Play()
+	TweenService:Create(light, info, { Brightness = 4 }):Play()
+	view.slit = slit
+	view.holdAt = clock
+	SfxController.Ui("ui.loot")
+end
+
+stopHold = function(view: BagView)
+	if view.slit then
+		view.slit:Destroy()
+		view.slit = nil
+		view.built.look:PivotTo(view.built.rest)
+	end
+end
 
 local function easeOutBounce(t: number): number
 	local n, d = 7.5625, 2.75
@@ -274,6 +368,14 @@ local function animate(dt: number)
 			built.look:PivotTo(built.rest)
 		end
 		view.moved = offset ~= nil
+		-- audit lochy-R01: a held chest's lid shakes harder as the hold goes on
+		if view.slit and not view.low then
+			local k = math.min(1, (clock - view.holdAt) / CHEST_HOLD)
+			built.look:PivotTo(
+				built.rest * CFrame.Angles(0.03 * k * math.sin(clock * 55), 0, 0.03 * k * math.cos(clock * 47))
+			)
+			view.moved = true
+		end
 		local ring, ringRest = built.ring, built.ringRest
 		if ring and ringRest then
 			ring.CFrame = ringRest * CFrame.Angles(0, (clock * 0.35 + view.phase) % (math.pi * 2), 0)
@@ -306,8 +408,15 @@ local function groundAt(position: Vector3): Vector3
 end
 
 -- The name on a dark plate framed in the best item's rarity colour (W28; thicker from Unique), with the item's icon.
-local function namePlate(scope: any, gui: BillboardGui, items: { ItemInstance }, color: Color3): (TextLabel, any, any)
-	local best = LootLook.best(items)
+-- Audit lochy-R01: `chestText` names a closed boss chest instead (no icon, nothing about the items).
+local function namePlate(
+	scope: any,
+	gui: BillboardGui,
+	items: { ItemInstance },
+	color: Color3,
+	chestText: string?
+): (TextLabel, any, any)
+	local best = if chestText then nil else LootLook.best(items)
 	local plate = Instance.new("Frame")
 	plate.Name = "Plate"
 	plate.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -356,8 +465,11 @@ local function namePlate(scope: any, gui: BillboardGui, items: { ItemInstance },
 	label.TextSize = 18
 	label.TextColor3 = color
 	label.TextStrokeTransparency = 0.3
-	label.Text = labelText(items)
+	label.Text = chestText or labelText(items)
 	label.Parent = plate
+	if chestText then
+		(icon :: GuiObject).Visible = false
+	end
 	return label, def, element
 end
 
@@ -366,9 +478,10 @@ local function spawnBag(data: { [string]: any })
 		return
 	end
 	local items = data.items :: { ItemInstance }
-	local look = LootLook.of(items)
+	local chest = data.chest == true
+	local look = if chest then LootLook.chest(items, false) else LootLook.of(items)
 	local best = bestOf(items)
-	local color = if best then ItemText.rarityColor(best.rarity) else Theme.Iron.Heading
+	local color = if chest then CHEST_ACCENT elseif best then ItemText.rarityColor(best.rarity) else Theme.Iron.Heading
 	local position = data.position :: Vector3
 	local low = State.Get({ "account", "settings", "quality" }) == "low"
 	local seed = Rng.seedOf(tostring(data.id))
@@ -381,8 +494,8 @@ local function spawnBag(data: { [string]: any })
 
 	local light = Instance.new("PointLight")
 	light.Color = color
-	light.Range = if best and Rarities.get(best.rarity).valuable then 14 else 8
-	light.Brightness = if best and best.rarity > Rarities.COMMON then 1.6 else 0.8
+	light.Range = if not chest and best and Rarities.get(best.rarity).valuable then 14 else 8
+	light.Brightness = if chest or (best and best.rarity > Rarities.COMMON) then 1.6 else 0.8
 	light.Parent = root
 
 	local scope = Fusion.scoped(Fusion)
@@ -395,26 +508,46 @@ local function spawnBag(data: { [string]: any })
 	gui.LightInfluence = 0
 	gui.Adornee = root
 	gui.Parent = model
-	local label, iconDef, iconElement = namePlate(scope, gui, items, color)
+	local label, iconDef, iconElement =
+		namePlate(scope, gui, items, color, if chest then Text.now("loot.chest.name") else nil)
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = Text.now("loot.pickup")
-	prompt.ObjectText = ""
-	Keybinds.bindPrompt(prompt, "pickup")
+	prompt.ActionText = Text.now(if chest then "loot.chest.open" else "loot.pickup")
+	-- audit lochy-R01 (P3): the chest says what happens to it when left closed
+	prompt.ObjectText = if chest then Text.now("loot.chest.mailHint") else ""
+	Keybinds.bindPrompt(prompt, if chest then "interact" else "pickup")
 	prompt.MaxActivationDistance = Config.LootPickupRange
 	prompt.RequiresLineOfSight = false
-	prompt.HoldDuration = 0
+	prompt.HoldDuration = if chest then CHEST_HOLD else 0
 	prompt.Parent = root
 	prompt.Triggered:Connect(function()
+		local view = bags[data.id]
+		if view and view.chest then
+			view.opening = true
+		end
 		pickup(data.id)
 	end)
-
-	local click = Instance.new("ClickDetector")
-	click.MaxActivationDistance = Config.LootPickupRange + 2
-	click.Parent = root
-	click.MouseClick:Connect(function()
-		pickup(data.id)
-	end)
+	if chest then
+		prompt.PromptButtonHoldBegan:Connect(function()
+			local view = bags[data.id]
+			if view then
+				startHold(view)
+			end
+		end)
+		prompt.PromptButtonHoldEnded:Connect(function()
+			local view = bags[data.id]
+			if view and not view.opening then
+				stopHold(view)
+			end
+		end)
+	else
+		local click = Instance.new("ClickDetector")
+		click.MaxActivationDistance = Config.LootPickupRange + 2
+		click.Parent = root
+		click.MouseClick:Connect(function()
+			pickup(data.id)
+		end)
+	end
 
 	-- Pillar for the best revealable item (the server's `legendary` / `mythic` flags are the fallback).
 	local shine: ItemInstance? = nil
@@ -432,18 +565,23 @@ local function spawnBag(data: { [string]: any })
 		shine = shine or best
 		Toast.push(Text.now("loot.firstDrop"), "success", 6)
 	end
-	if not (shine or data.legendary) then
+	if chest then
+		-- audit lochy-R01: a closed chest tells nothing (its scene plays when opened)
+		shine = nil
+		for _, item in items do
+			chestUids[item.uid] = true
+		end
+		SfxController.Ui("ui.loot.rare")
+	elseif not (shine or data.legendary) then
 		-- S111: a new bag (Heroic or better: the rare sound)
 		SfxController.Ui(if best and best.rarity >= Rarities.HEROIC then "ui.loot.rare" else "ui.loot")
 	end
-	if shine or data.legendary then
+	if not chest and (shine or data.legendary) then
 		local rarity =
 			Rarities.get(if shine then shine.rarity elseif data.mythic then Rarities.MYTHIC else Rarities.LEGENDARY)
 		pillar(model, ground.Position, rarity)
-		-- S111: ui.loot.legendary, the old placeholder while it has no sound
-		if not SfxController.Ui("ui.loot.legendary") then
-			Sounds.play("levelUp")
-		end
+		-- S111: ui.loot.legendary, the old placeholder while it has no sound (P5: a Mythic its own)
+		revealSound(rarity.id >= Rarities.MYTHIC)
 		flashScreen(rarity.id >= Rarities.MYTHIC)
 	end
 
@@ -477,6 +615,10 @@ local function spawnBag(data: { [string]: any })
 		moved = false,
 		low = low,
 		phase = (seed % 628) / 100,
+		chest = chest,
+		opening = false,
+		slit = nil,
+		holdAt = 0,
 	}
 	bags[data.id] = view
 	if view.entering then
@@ -489,19 +631,86 @@ local function spawnBag(data: { [string]: any })
 	end
 end
 
+-- Audit lochy-R01 (P1, P5): the opened chest: the lid thrown wide over the best item's glow, a ring and sparks, the
+-- item's name rising over it, and for a Legendary / Mythic the pillar, its fanfare and the flash. Gone after a while.
+local function openScene(view: BagView)
+	local items = view.items
+	local best = LootLook.best(items)
+	local color = chestColor(items)
+	local seed = Rng.seedOf(view.id)
+	local built = LootModel.build(LootLook.chest(items, true), view.ground, color, seed, view.low)
+	local model = built.model
+	model.Name = `LootOpen_{view.id}`
+	local at = view.ground.Position
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 16
+	light.Brightness = 3
+	light.Parent = built.root
+	local scope = Fusion.scoped(Fusion)
+	if best then
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "Label"
+		gui.Size = UDim2.fromOffset(340, 34)
+		gui.StudsOffsetWorldSpace = Vector3.new(0, built.top + 0.6, 0)
+		gui.AlwaysOnTop = true
+		gui.MaxDistance = 60
+		gui.LightInfluence = 0
+		gui.Adornee = built.root
+		gui.Parent = model
+		namePlate(scope, gui, { best }, ItemText.rarityColor(best.rarity))
+		if not view.low then
+			TweenService:Create(
+				gui,
+				TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ StudsOffsetWorldSpace = Vector3.new(0, built.top + 3.2, 0) }
+			):Play()
+		end
+	end
+	model.Parent = folder
+	Library.ringWave(at + Vector3.new(0, 0.1, 0), 4, color, { seconds = 0.6 })
+	if not view.low then
+		Library.sparks(at + Vector3.new(0, 1.2, 0), color, {
+			key = "star",
+			count = 24,
+			speed = { 4, 10 },
+			life = { 0.6, 1.2 },
+			gravity = -2,
+		})
+	end
+	if best and revealable(best) then
+		local rarity = Rarities.get(best.rarity)
+		pillar(model, at, rarity)
+		revealSound(rarity.id >= Rarities.MYTHIC)
+		flashScreen(rarity.id >= Rarities.MYTHIC)
+	else
+		SfxController.Ui(if best and best.rarity >= Rarities.HEROIC then "ui.loot.rare" else "ui.loot")
+	end
+	task.delay(CHEST_OPEN_SECONDS, function()
+		model:Destroy()
+		Fusion.doCleanup(scope)
+	end)
+end
+
 local function removeBag(id: string)
 	local view = bags[id]
 	if view then
 		bags[id] = nil
+		if view.chest and view.opening then
+			openScene(view)
+		end
 		view.model:Destroy()
 		Fusion.doCleanup(view.scope)
 		for _, item in view.items do
 			firstUids[item.uid] = nil -- picked (LootPicked came first) or expired
+			chestUids[item.uid] = nil
 		end
 	end
 end
 
-local function openReveal(item: ItemInstance, titleKey: string?)
+-- `auto` (audit lochy-R01, owner's answer to UI 10 for a boss chest): the reveal opens by itself for
+-- CHEST_REVEAL_SECONDS; the card stays in the corner to open it again.
+local function openReveal(item: ItemInstance, titleKey: string?, auto: boolean?)
 	local function equip()
 		for key, owned in State.Get({ "character", "inventory" }) or {} do
 			if owned.uid == item.uid then
@@ -511,32 +720,43 @@ local function openReveal(item: ItemInstance, titleKey: string?)
 		end
 	end
 	local title, line, accent = LegendReveal.summary(item, titleKey)
+	local function details(seconds: number?)
+		Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
+			return LegendReveal.view(s, {
+				Item = item,
+				TitleKey = titleKey,
+				OnEquip = equip,
+				Close = close,
+				Sheet = sheet,
+			})
+		end, seconds, LegendReveal.backdrop(item))
+	end
 	Notify.card({
 		class = "legendary",
 		title = title,
 		line = line,
 		accent = accent,
 		details = function()
-			Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
-				return LegendReveal.view(s, {
-					Item = item,
-					TitleKey = titleKey,
-					OnEquip = equip,
-					Close = close,
-					Sheet = sheet,
-				})
-			end, nil, LegendReveal.backdrop(item))
+			details(nil)
 		end,
 	})
+	if auto then
+		details(CHEST_REVEAL_SECONDS)
+	end
 end
 
 local function onPicked(items: { ItemInstance })
 	-- Reveal the best legendary / mythic equipment piece of the pickup (S155b: or the first valuable drop).
 	local reveal: ItemInstance? = nil
 	local firstPick: ItemInstance? = nil
+	local fromChest = false
 	for _, item in items do
 		if revealable(item) and (reveal == nil or item.rarity > reveal.rarity) then
 			reveal = item
+		end
+		if chestUids[item.uid] then
+			chestUids[item.uid] = nil
+			fromChest = true
 		end
 		if firstUids[item.uid] then
 			firstUids[item.uid] = nil
@@ -560,7 +780,7 @@ local function onPicked(items: { ItemInstance })
 		end
 	end
 	if reveal then
-		openReveal(reveal)
+		openReveal(reveal, nil, fromChest)
 	elseif firstPick then
 		openReveal(firstPick, "reveal.titleFirst")
 	end
@@ -581,7 +801,8 @@ local function nearestBag(): string?
 	local bestDistance = Config.LootPickupRange
 	for id, view in bags do
 		local distance = (view.position - root.Position).Magnitude
-		if distance <= bestDistance then
+		-- a boss chest opens only by holding its prompt (audit lochy-R01)
+		if distance <= bestDistance and not view.chest then
 			best = id
 			bestDistance = distance
 		end

@@ -47,7 +47,8 @@ export type Parcel = {
 	-- audyt-spolecznosc 2026-12-15: opened in the mail window (MailRead); the envelope of the HUD counts the unread
 	read: boolean?,
 }
-export type WorldBossPart = { occ: string, exp: number, named: boolean, applied: boolean? }
+-- audit R01: `namedId` = the named item in the parcel (character.worldBossGot once applied)
+export type WorldBossPart = { occ: string, exp: number, named: boolean, namedId: string?, applied: boolean? }
 
 -- S128: `sent` = the once keys of parcels added (key -> os.time it is forgotten), kept after the parcel is claimed
 export type Box = { parcels: { [string]: Parcel }, sent: { [string]: number }? }

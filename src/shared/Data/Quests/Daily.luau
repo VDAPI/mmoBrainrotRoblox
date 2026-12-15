@@ -8,6 +8,7 @@
 -- Rewards of one contract: EXP (a share of the level's requirement), gold and essence dust. Outside the quest EXP
 -- budget (Data/QuestBudget); the extras model of tests/Balance (extrasExpPerHour) reads `dayExp`.
 
+local Caves = require("../Areas/Caves")
 local Exp = require("../../Logic/Exp")
 local Prey = require("../../Logic/Prey")
 local Rng = require("../../Logic/Rng")
@@ -21,6 +22,20 @@ end
 local LEVEL_RANGE = 5
 local function lvMin(level: number): number
 	return math.max(1, level - LEVEL_RANGE)
+end
+
+-- Audit "Jaskinie" P6 (owner 2026-12-15): the cave of a level for the daily cave contract: the one whose range holds
+-- it (the higher one where two meet), else the nearest by level.
+local function caveFor(level: number): string
+	local best, bestGap = Caves.list[1], math.huge
+	for _, cave in Caves.list do
+		local lv = cave.levels
+		local gap = if level < lv[1] then lv[1] - level elseif level > lv[2] then level - lv[2] else 0
+		if gap <= bestGap then
+			best, bestGap = cave, gap
+		end
+	end
+	return best.id
 end
 
 local templates: { Types.DailyTemplate } = {
@@ -50,6 +65,20 @@ local templates: { Types.DailyTemplate } = {
 		slot = "combat",
 		objective = function(level)
 			return { type = "kill", n = 5, variant = "elite", lvMin = lvMin(level) }
+		end,
+	},
+	{
+		-- Audit "Jaskinie" P6 (owner 2026-12-15): one a day from the first cave's level (its own slot, SLOTS): 3 Elites
+		-- or 1 Elite II of the cave of the level (only monsters of that cave count, QuestLogic `area`)
+		id = "cave",
+		minLevel = 7,
+		slot = "cave",
+		objective = function(level, rng)
+			local area = caveFor(level)
+			if rng and rng:chance(1 / 3) then
+				return { type = "kill", n = 1, variant = "elite2", area = area }
+			end
+			return { type = "kill", n = 3, variant = "elite", area = area }
 		end,
 	},
 	{
@@ -196,7 +225,9 @@ return table.freeze({
 	lvMin = lvMin,
 	PER_DAY = PER_DAY,
 	-- S159: the groups every day draws one contract from first (in this order); the rest come from any group
-	SLOTS = table.freeze({ "combat", "gather" }),
+	-- audit "Jaskinie" P6: "cave" = the daily cave contract (one a day from its level)
+	SLOTS = table.freeze({ "combat", "gather", "cave" }),
+	caveFor = caveFor,
 	REROLLS = 1, -- free rerolls of one open contract per character and day
 	STREAK_CAP = STREAK_CAP,
 	BONUS = BONUS,

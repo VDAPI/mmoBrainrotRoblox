@@ -111,8 +111,11 @@ local function face(scope: Scope, hall: Fusion.Value<any>, mode: Fusion.Value<an
 			local rows = if type(h) == "table" and type(h[b.id]) == "table" then h[b.id] else {}
 			for n = 1, math.max(1, math.min(#rows, Arena.TOURNEY.hallWeeks)) do
 				local row = rows[n]
+				-- 2026-12-15 turniej_wdr (audit P6): the champion's title count ("3×")
+				local wins = if row then tonumber(row.wins) or 1 else 1
+				local times = if wins > 1 then ` · {Text.get(use, "tourney.hall.times", { n = wins })}` else ""
 				local text = if row
-					then `{dateOf(use, row.id)}  {row.name} ({Text.get(use, `class.{row.class}.name`)})`
+					then `{dateOf(use, row.id)}  {row.name} ({Text.get(use, `class.{row.class}.name`)}){times}`
 					else "—"
 				table.insert(
 					out,

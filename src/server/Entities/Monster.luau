@@ -38,6 +38,7 @@ local Workspace = game:GetService("Workspace")
 local AreaProfiles = require(Shared.Data.AreaProfiles)
 local BasicBlow = require(Shared.Logic.BasicBlow)
 local BossMechanics = require(Shared.Logic.BossMechanics)
+local Bosses = require(Shared.Data.Bosses)
 local ChaseTest = require(Shared.Logic.ChaseTest)
 local Combat = require(Shared.Data.Combat)
 local Leash = require(Shared.Logic.Leash)
@@ -1570,12 +1571,11 @@ local function stepCast(self: Monster, now: number)
 		end
 		self.lastCast = now -- S134e: the kit's globalGap counts from here
 		self.nextAttack = now + attackInterval(self) * 0.5
-		-- S134c: a shared blow is split by everyone inside; nobody inside = missAll on every fighter (CombatService)
-		local split = if ability.mechanic == "split" then ability.split else nil
-		local opts = if split
+		-- S134c: a shared blow; 2026-12-15 the golden circle rule of every boss (Data/Bosses.SPLIT, CombatService)
+		local opts = if ability.mechanic == "split"
 			then {
 				split = true,
-				missAll = split.missAll,
+				splitRule = Bosses.SPLIT,
 				fighters = if self.fighters then self.fighters() else {},
 			}
 			else nil

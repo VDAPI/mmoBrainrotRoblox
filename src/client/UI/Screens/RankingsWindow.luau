@@ -15,6 +15,10 @@
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's window parts: a phone's
 -- class filter is the window's title bar button (Window.Parts `HeaderAction`, the shown value and "›"), so the tab
 -- strip keeps the screen's whole width.
+-- 2026-12-15 arena_ranking_wdr (audit arena_ranking P2/P3/P4): one "Arena" tab with a "1 na 1 | 3 na 3" switch (PC and
+-- a tablet: left of the brackets in the filter row; a phone: at the right of the title row), a column of the tier
+-- crest of each rating (Components/TierCrest), the own line with its crest and the matches still missing to be on the
+-- board, and the title's (i) with the arena's rules (the Hall of Fame, 5 matches, the crest = the rank now).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -39,6 +43,7 @@ local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local TierCrest = require(script.Parent.Parent.Components.TierCrest)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Window = require(script.Parent.Parent.Components.Window)
@@ -58,7 +63,18 @@ local ALL = "all" -- the filter value of the board without a class
 
 -- S136: `medal` draws the cell as an iron plaque with a bright digit (places 1-3: gold is not readable as text on
 -- parchment).
-type Cell = { text: string, width: number?, color: Color3?, bold: boolean?, rich: boolean?, medal: Color3? }
+-- 2026-12-15 arena_ranking_wdr: `crest` draws the cell as the crest of that arena tier.
+type Cell = {
+	text: string,
+	width: number?,
+	color: Color3?,
+	bold: boolean?,
+	rich: boolean?,
+	medal: Color3?,
+	crest: string?,
+}
+local CREST_COL = 30 -- the arena's crest column
+local CREST = 22 -- its crest's height
 
 local function sortedTabs(): { Leaderboards.TabDef }
 	local list = table.clone(Leaderboards.tabs)
@@ -102,10 +118,28 @@ local function filterValues(tab: Leaderboards.TabDef): { string }
 	return out
 end
 
-local function boardOf(tab: Leaderboards.TabDef, filter: string, now: number): string?
+-- 2026-12-15 arena_ranking_wdr (audit P3): the arena modes of a tab with more than one board (the mode whose
+-- Data/Arena board is one of the tab's), in Data/Arena.MODE_ORDER; empty for the other tabs.
+local function modesOf(tab: Leaderboards.TabDef?): { string }
+	local out = {}
+	if not tab or #tab.boards < 2 then
+		return out
+	end
+	for _, id in Arena.MODE_ORDER do
+		local mode = Arena.MODES[id]
+		if mode and mode.enabled and table.find(tab.boards, mode.board) then
+			table.insert(out, id)
+		end
+	end
+	return if #out > 1 then out else {}
+end
+
+local function boardOf(tab: Leaderboards.TabDef, filter: string, now: number, mode: string?): string?
 	if tab.filter == "arenaBracket" then
-		-- S126: this season's board of the arena bracket (the server clock with the /time offset, like the server)
-		return Leaderboard.boardFor(tab, filter, now)
+		-- S126: this season's board of the arena bracket (the server clock with the /time offset, like the server);
+		-- 2026-12-15: of the chosen mode
+		local def = if mode then Arena.MODES[mode] else nil
+		return Leaderboard.boardFor(tab, filter, now, if def then def.board else nil)
 	end
 	local id = Leaderboard.boardFor(tab, if filter == ALL then nil else filter)
 	if not id then
@@ -153,6 +187,23 @@ local function line(scope: Scope, cells: { Cell }, height: number, order: number
 		table.insert(children, scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }))
 	end
 	for i, cell in cells do
+		if cell.crest then
+			table.insert(
+				children,
+				scope:New("Frame")({
+					LayoutOrder = i,
+					Size = UDim2.new(0, cell.width or CREST_COL, 1, 0),
+					BackgroundTransparency = 1,
+					[Children] = TierCrest(scope, {
+						Tier = cell.crest,
+						Height = CREST,
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.fromScale(0, 0.5),
+					}),
+				})
+			)
+			continue
+		end
 		if cell.medal then
 			table.insert(
 				children,
@@ -223,8 +274,11 @@ local function headerCells(use: Use, format: string, touch: boolean): { Cell }
 		-- S125: place, name, (class, guild on PC), level, levels gained; S126: the arena rating in the last column; S156 time
 		local cells: { Cell } = {
 			{ text = Text.get(use, "leaderboard.col.rank"), width = if touch then 44 else 56, color = muted },
-			{ text = Text.get(use, "leaderboard.col.name"), color = muted },
 		}
+		if format == "rating" then
+			table.insert(cells, { text = "", width = CREST_COL }) -- 2026-12-15: the crest column
+		end
+		table.insert(cells, { text = Text.get(use, "leaderboard.col.name"), color = muted })
 		if not touch then
 			table.insert(cells, { text = Text.get(use, "leaderboard.col.class"), width = 150, color = muted })
 			table.insert(cells, { text = Text.get(use, "leaderboard.col.guild"), width = 110, color = muted })
@@ -305,8 +359,12 @@ local function rowCells(use: Use, row: Leaderboard.Row, format: string, touch: b
 		end
 		local cells: { Cell } = {
 			{ text = tostring(row.r), width = if touch then 44 else 56, color = color, bold = top, medal = medal },
-			{ text = nameText, color = color, bold = top, rich = true },
 		}
+		if format == "rating" then
+			-- 2026-12-15 arena_ranking_wdr (audit P2): the crest of the rating's tier (the rank now)
+			table.insert(cells, { text = "", width = CREST_COL, crest = ArenaRules.tierOf(row.s) })
+		end
+		table.insert(cells, { text = nameText, color = color, bold = top, rich = true })
 		if not touch then
 			local class = if row.c and string.sub(row.c, 1, 1) == "@" then Text.get(use, string.sub(row.c, 2)) else ""
 			table.insert(cells, { text = class, width = 150 })
@@ -530,6 +588,10 @@ local function meText(use: Use, snap: Leaderboard.Snapshot): string
 		if me.below then
 			return Text.get(use, "arena.bracket.none", { level = me.below })
 		end
+		if me.need then
+			-- 2026-12-15 arena_ranking_wdr (audit P4): on the board from the 5th rated match of the mode
+			return Text.get(use, "leaderboard.arena.need", { rating = me.s or 0, n = me.need })
+		end
 		if me.r then
 			return Text.get(use, "leaderboard.arena.you", { rank = me.r, rating = me.s or 0 })
 		end
@@ -572,6 +634,7 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 	local myLevel = State.Value({ "character", "level" })
 	local selected = scope:Value(if tabs[1] then tabs[1].id else "")
 	local filter = scope:Value(ALL)
+	local arenaMode = scope:Value(Arena.MODE_ORDER[1]) -- 2026-12-15 arena_ranking_wdr: the arena tab's mode
 	local snapshots = scope:Value({} :: { [string]: Leaderboard.Snapshot })
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local asked: { [string]: number } = {}
@@ -604,7 +667,14 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 	local clock = scope:Value(Clock.now())
 	local current = scope:Computed(function(use): string?
 		local tab = tabById(use(selected))
-		return if tab then boardOf(tab, use(filter), use(clock)) else nil
+		return if tab then boardOf(tab, use(filter), use(clock), use(arenaMode)) else nil
+	end)
+	-- 2026-12-15 arena_ranking_wdr: the modes of the chosen tab (the arena: "1v1", "3v3"; else none)
+	local modes = scope:Computed(function(use): { string }
+		return modesOf(tabById(use(selected)))
+	end)
+	local hasModes = scope:Computed(function(use): boolean
+		return #use(modes) > 0
 	end)
 
 	local function load(id: string?, force: boolean?)
@@ -673,6 +743,13 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 		return if id then use(snapshots)[id] else nil
 	end)
 
+	-- 2026-12-15 arena_ranking_wdr: the crest of the own rating under an arena board (nil elsewhere)
+	local myCrest = scope:Computed(function(use): string?
+		local snap = use(snapshot)
+		local me = if snap and snap.format == "rating" then snap.me else nil
+		return if me and me.s and not me.hidden then ArenaRules.tierOf(me.s) else nil
+	end)
+
 	local tabList = {}
 	for _, tab in tabs do
 		table.insert(tabList, { id = tab.id, label = Text.T(scope, tab.nameKey) })
@@ -727,6 +804,9 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 			})
 		elseif def and def.format == "date" then
 			return Text.get(use, "leaderboard.hof.hint", { n = Leaderboards.HOF_SIZE, level = Config.MaxLevel })
+		elseif def and def.format == "rating" then
+			-- 2026-12-15 arena_ranking_wdr (audit P3): the arena board's rules
+			return Text.get(use, "leaderboard.arena.info", { n = Config.Arena.hofSize, min = Arena.seasonMinPlayed })
 		end
 		return ""
 	end)
@@ -740,7 +820,14 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 		local id = use(current)
 		local def = if id then Leaderboard.resolve(id) else nil
 		local week = def ~= nil and def.id == "exp_week"
-		return WorldLayout.rankings(WorldLayout.CHROME, device, use(hasFilter), use(infoText) ~= "", week)
+		return WorldLayout.rankings(
+			WorldLayout.CHROME,
+			device,
+			use(hasFilter),
+			use(infoText) ~= "",
+			week,
+			use(hasModes)
+		)
 	end)
 	-- When the board was read, and the warning of a board of this server only (rich text).
 	local updated = scope:Computed(function(use): string
@@ -800,7 +887,26 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 			end)
 			list[#list + 1] = { id = value, label = label }
 		end
-		return Tabs(s, { Tabs = list, Selected = filter, Scroll = true, Size = UDim2.fromScale(1, 1) })
+		-- 2026-12-15 arena_ranking_wdr: right of the mode switch when the tab has one
+		local shift = if #use(modes) > 0 then WorldLayout.MODE_SWITCH.width + 8 else 0
+		return Tabs(s, {
+			Tabs = list,
+			Selected = filter,
+			Scroll = true,
+			Size = UDim2.new(1, -shift, 1, 0),
+			Position = UDim2.fromOffset(shift, 0),
+		})
+	end)
+	-- 2026-12-15 arena_ranking_wdr (audit P3): "1 na 1 | 3 na 3" of the arena tab, a strip of two tabs
+	local modeSwitch = scope:Computed(function(use, s: Scope): any
+		local list = {}
+		for _, id in use(modes) do
+			table.insert(list, { id = id, label = Text.T(s, `arena.mode.{id}`) })
+		end
+		if #list == 0 then
+			return nil
+		end
+		return Tabs(s, { Tabs = list, Selected = arenaMode, Size = UDim2.fromScale(1, 1) })
 	end)
 	-- A phone (WorldLayout gives the filter no strip there): the window's title bar button steps through the filter
 	-- (the shown value and "›"), so the tab strip keeps the screen's width and no button covers its last tab.
@@ -972,7 +1078,11 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 				InfoLine.new(scope, {
 					Name = "Title",
 					Size = scope:Computed(function(use): UDim2
-						return UDim2.new(1, 0, 0, use(layout).title)
+						-- 2026-12-15: a phone's arena title row keeps room for the mode switch at its right
+						local room = if use(hasModes) and use(layout).filter == 0
+							then WorldLayout.MODE_SWITCH.width + 8
+							else 0
+						return UDim2.new(1, -room, 0, use(layout).title)
 					end),
 					Text = scope:Computed(function(use): string
 						local id = use(current)
@@ -989,6 +1099,28 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 					Font = Theme.Fonts.Display,
 					TextSize = Theme.TextSize.Large,
 					Color = Theme.Paper.Heading,
+				}),
+				-- 2026-12-15 arena_ranking_wdr (audit P3): the arena's mode switch, left in the filter row (PC, tablet)
+				-- or at the right of the title row (a phone, which has no filter row)
+				scope:New("Frame")({
+					Name = "Modes",
+					AnchorPoint = scope:Computed(function(use): Vector2
+						return if use(layout).filter > 0 then Vector2.new(0, 0) else Vector2.new(1, 0)
+					end),
+					Position = scope:Computed(function(use): UDim2
+						local l = use(layout)
+						return if l.filter > 0 then UDim2.fromOffset(0, l.title + 4) else UDim2.fromScale(1, 0)
+					end),
+					Size = scope:Computed(function(use): UDim2
+						local l = use(layout)
+						return UDim2.fromOffset(
+							WorldLayout.MODE_SWITCH.width,
+							if l.filter > 0 then l.filter else l.title
+						)
+					end),
+					Visible = hasModes,
+					BackgroundTransparency = 1,
+					[Children] = modeSwitch :: any,
 				}),
 				scope:New("Frame")({
 					Name = "Filter",
@@ -1063,32 +1195,50 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 							TextXAlignment = Enum.TextXAlignment.Left,
 							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
-						scope:New("TextLabel")({
+						-- 2026-12-15 arena_ranking_wdr (audit P2): the own line of an arena board starts with the crest of
+						-- the own rating
+						scope:New("Frame")({
 							LayoutOrder = 1,
 							Size = UDim2.new(1, 0, 0, INFO),
 							BackgroundTransparency = 1,
-							RichText = true,
-							Text = scope:Computed(function(use): string
-								local snap = use(snapshot)
-								if not snap then
-									return ""
-								end
-								local text = escape(meText(use, snap))
-								-- review 2026-11-10: a phone's only footer line says first that this board is of this
-								-- server only (the whole warning is in the title's (i))
-								if snap.mode == "local" and use(layout).footerLines < 2 then
-									local warning = Theme.Paper.Warning:ToHex()
-									local short = escape(Text.get(use, "leaderboard.local.short"))
-									local mark = `<font color="#{warning}">{short}</font>`
-									return if text ~= "" then `{mark}  ·  {text}` else mark
-								end
-								return text
-							end),
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
+							[Children] = {
+								scope:New("UIListLayout")({
+									FillDirection = Enum.FillDirection.Horizontal,
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									VerticalAlignment = Enum.VerticalAlignment.Center,
+									Padding = UDim.new(0, 4),
+								}),
+								TierCrest(scope, { Tier = myCrest, Height = 20, LayoutOrder = 1 }),
+								scope:New("TextLabel")({
+									LayoutOrder = 2,
+									Size = scope:Computed(function(use): UDim2
+										return UDim2.new(1, if use(myCrest) then -(CREST_COL - 4) else 0, 0, INFO)
+									end),
+									BackgroundTransparency = 1,
+									RichText = true,
+									Text = scope:Computed(function(use): string
+										local snap = use(snapshot)
+										if not snap then
+											return ""
+										end
+										local text = escape(meText(use, snap))
+										-- review 2026-11-10: a phone's only footer line says first that this board is of this
+										-- server only (the whole warning is in the title's (i))
+										if snap.mode == "local" and use(layout).footerLines < 2 then
+											local warning = Theme.Paper.Warning:ToHex()
+											local short = escape(Text.get(use, "leaderboard.local.short"))
+											local mark = `<font color="#{warning}">{short}</font>`
+											return if text ~= "" then `{mark}  ·  {text}` else mark
+										end
+										return text
+									end),
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = Theme.TextSize.Small,
+									TextColor3 = Theme.Paper.Text,
+									TextXAlignment = Enum.TextXAlignment.Left,
+									TextTruncate = Enum.TextTruncate.AtEnd,
+								}),
+							},
 						}),
 						scope:New("TextLabel")({
 							LayoutOrder = 2,

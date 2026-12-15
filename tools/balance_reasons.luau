@@ -30,6 +30,8 @@ return {
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
 		{ path = "Data/Blessings", omit = LOOKS },
 		{ path = "Data/Bonuses" },
+		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (audit pvp_strefy P3)
+		{ path = "Data/Bounty" },
 		{ path = "Data/BossTuning" },
 		-- S149: `all` and `world` repeat the records of `byId` (the world boss is dumped there too)
 		{ path = "Data/Bosses", omit = { "all", "world", table.unpack(LOOKS) } },
@@ -171,6 +173,7 @@ return {
 		["Data/ItemIconAtlas"] = "generowane",
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
+		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
 		["Data/Areas/init"] = "sklejka",
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
@@ -286,11 +289,129 @@ return {
 				session = "2026-12-09",
 				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
 			},
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau): 1.15 -> 2.1",
+			},
 		},
 		["Bosses:FEW[2].damage"] = {
 			{
 				session = "2026-12-09",
 				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
+			},
+		},
+		["Bosses:FEW[3].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[3].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[4].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[4].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[5].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[5].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[1].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[2].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[3].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[4].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[5].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:SPLIT.inside"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 1, owner accepted): one golden circle rule for every boss and party size, solo too: each fighter inside takes 0.4 of its own max HP whoever else stands there, nobody inside = 1.2 on every fighter (kills); no defence (Logic/BossMechanics.splitPct)",
+			},
+		},
+		["Bosses:SPLIT.empty"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 1, owner accepted): one golden circle rule for every boss and party size, solo too: each fighter inside takes 0.4 of its own max HP whoever else stands there, nobody inside = 1.2 on every fighter (kills); no defence (Logic/BossMechanics.splitPct)",
+			},
+		},
+		["Bosses:byId.grimrok.partyHp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 7): Grimrok, the first boss, ~3-4 min for 3 players and ~6 for 2 with skills: x0.49 of the FEW party rows",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[boulder].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.azgor.attacks[volcanoHeart].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[iceComet].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.hrimvald.attacks[shatterStone].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["MonsterAbilities:byId.warlordRally.split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
 			},
 		},
 		["Bosses:FURY.after"] = {
@@ -4731,6 +4852,11 @@ return {
 				session = "2026-12-11",
 				why = "owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week",
 			},
+			-- 2026-12-15 turniej_wdr
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (tournament audit P3/P4/P6/P7 accepted): signups all week (open -6 d 20 h = Sunday 00:00 PL), \"I'm here\" 19:30-19:55 PL (close -1800, organizer -300 unchanged); a group under mergeBelow 8 confirmed merges with the next bracket (within cap 32); announcements 24 h and 1 h before (remind), 15 min before the confirmation ends (confirmWarn 1200); the Hall keeps hallKeep 260 champions a bracket (the full history), the board still shows hallWeeks 4. No reward number changed; a confirmed player of a cancelled group gets the existing participantTokens",
+			},
 		},
 		["ScheduledEvents:list[2]*"] = {
 			{
@@ -7601,6 +7727,10 @@ return {
 				session = "S156",
 				why = "owner 2026-10-20: the world boss stays until it is killed, at most 2 h (was 15 min)",
 			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P7 (owner 2026-12-15): the window 2 h -> 90 min (5400 s); with 18:00 added and the gathering across servers the fight takes 6-23 min (Balance.targetsS149)",
+			},
 		},
 		["Rarities:get.f(1).frame.thickness"] = {
 			{ session = "S156", why = "looks only (owner 2026-10-20): thicker rarity frames on item slots" },
@@ -7656,6 +7786,10 @@ return {
 				session = "S156",
 				why = "S149c (owner 2026-10-20): 10:00 and 22:00 Polish time all year: local `times` {10, 0} / {22, 0} in the zone `tz` (CET +1, CEST +2 by the EU rule; 08 / 20 UTC in summer, 09 / 21 UTC in winter) instead of everyHours / offsetHour / minute; the loot model keeps ~0.67 fights a day for 2 h of play (Balance.S149)",
 			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P7/P3 (owner 2026-12-15, changes 2026-10-20): 18:00 and 22:00 every day, 10:00 on Saturday and Sunday only (times { h, m, weekend }); warnings 1800 / 600 / 120 s (a 30 min reminder, the gathering opens 15 min before)",
+			},
 		},
 		["WorldBoss:reward*"] = {
 			{
@@ -7695,6 +7829,24 @@ return {
 		},
 		["WorldBoss:players[2]"] = {
 			{ session = "S149b", why = "new field: see players[1]" },
+		},
+		["WorldBoss:crowdLow"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P2: the HUD's crowd count is orange up to 7, yellow 8-9, green from players[1] (10)",
+			},
+		},
+		["WorldBoss:gather*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P1 (owner 2026-12-15): the gathering across world servers from 15 min before the start (before 900), a message every 20 s, forgotten after 60 s, at most 25 players of the reward's level per server (cap), 30 s between two joins of one player",
+			},
+		},
+		["WorldBoss:emptyHeal*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 (problem 9, five never win): the boss heals 1 % of his HP a second once his circle stood empty for 60 s (no wearing him down in turns between deaths)",
+			},
 		},
 		["Seasons:*"] = {
 			{
@@ -9022,6 +9174,13 @@ return {
 				why = "audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only",
 			},
 		},
+		-- 2026-12-15 pvp_list_gonczy
+		["Bounty:*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit pvp_strefy P3: brand 10 min, 3 different unprovoked victims = wanted 30 min; reward 20 x level (x2 max), about 5 min of grinding gold (BALANS gold/h), one paid poster per hour",
+			},
+		},
 		["Combat:pvp.armor"] = {
 			{
 				session = "2026-12-11",
@@ -9134,6 +9293,70 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: the party kill range (80, unchanged) moved from CombatService into data for the party frames and window",
+			["LootTables:bosses.grimrok.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.grimrok.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.grimrok.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:bosses.morvane.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.morvane.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.morvane.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:bosses.azgor.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.azgor.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.azgor.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:bosses.vaelgrath.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.vaelgrath.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.vaelgrath.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:BOSS_LEGEND_SHARE"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P4 (owner 2026-12-15): 1/3 of a boss's Legendaries are its named class weapon" },
+		},
+		-- 2026-12-15 pvp_ochrona
+		["ScheduledEvents:bloodMoon.levelGap"] = {
+			{
+				session = "2026-12-15",
+				why = "audit pvp_strefy P8: 8 -> 10 = Config.PvpProtection.gap; nobody hits a player 10+ levels lower unless provoked, so a victim that pays is one the killer could hunt freely",
+			},
+		},
+		-- 2026-12-15 arena_mecz_wdr
+		["Arena:SURRENDER*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit arena_mecz P4 (owner 2026-12-15): surrender from the 30th second of a round, a loss without tokens like leaving",
+			},
+		},
+		["Arena:WAIT*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit arena_mecz P5: the queue's 'usually about N min' (1v1 60 s, 3v3 180 s until this server has 3 offers of the last hour, mean of the last 12); 'searching wider' after 120 s",
+			},
+		},
+		-- 2026-12-15 arena_ranking_wdr
+		["Arena:SEASON_REWARDS.bronze.tokens"] = {
+			{
+				session = "2026-12-15",
+				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
 			},
 		},
 	} :: { [string]: { Reason } },

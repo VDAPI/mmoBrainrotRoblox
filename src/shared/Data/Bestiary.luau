@@ -24,6 +24,9 @@ export type Entry = {
 	tiers: { number }, -- kills per tier (ascending)
 	points: { number }, -- bestiary points per tier
 	drops: { string }, -- item ids it can drop (materials; bosses also their named items), in data order
+	-- audit lochy-R01 (P4): a dungeon boss's own named items (Legendary weapons, then Mythics): the "Boss loot" list
+	-- with a tick at the ones seen, shown from the first kill
+	loot: { string }?,
 }
 
 -- The world order of the regions (Data/Monsters region 1-4 = this index).
@@ -101,12 +104,29 @@ local function bossDrops(def: Bosses.BossDef): { string }
 	end
 	local loot = LootTables.bosses[def.id]
 	if loot then
+		-- audit lochy-R01 (P4): the named Legendary weapons first, then the named Mythics
+		for _, id in LootTables.bossLegends(def.id) do
+			addUnique(out, id)
+		end
 		for _, id in loot.named do
 			addUnique(out, id)
 		end
 		for _, m in loot.materials do
 			addUnique(out, m.id)
 		end
+	end
+	return out
+end
+
+-- Audit lochy-R01 (P4): the named items of a dungeon boss (nil for the world boss).
+local function bossLoot(def: Bosses.BossDef): { string }?
+	local loot = LootTables.bosses[def.id]
+	if def.world or not loot then
+		return nil
+	end
+	local out = LootTables.bossLegends(def.id)
+	for _, id in loot.named do
+		table.insert(out, id)
 	end
 	return out
 end
@@ -164,6 +184,7 @@ for index, region in REGIONS do
 				tiers = TIERS.boss,
 				points = POINTS.boss,
 				drops = bossDrops(def),
+				loot = bossLoot(def),
 			})
 		end
 	end

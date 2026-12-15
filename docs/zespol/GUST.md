@@ -35,7 +35,10 @@ Czyta każdy agent przed pracą (`docs/ZESPOL.md` §9). Nowsza reguła wygrywa z
 - Nic nie zasłania niczego, wszystko da się zwinąć (2026-11-10).
 
 ## Filmy i promocja
-- Montaż spokojny, dłuższe najlepsze ujęcia, nie chaos (2026-12-11).
+- Montaż DYNAMICZNY jak film 1 v2 A (cięcia w rytm), „dużo lepszy” od spokojnego v3; ale lżej dla ucha: maks. 3 warstwy
+  dźwięku, bez wstrząsów i białych błysków, bez „typowego głosu AI” (2026-12-11 16:45, właściciel o v4).
+- Filmy po angielsku, publikacja dopiero po premierze; kowal tylko jako złoty błysk +9 bez % (bez ramy hazardu)
+  (2026-12-10, 2026-12-15 promo-R01).
 
 ## Priorytety (2026-12-15)
 - Najpierw wygląd całej gry (miasto, góry, domy, areny, UI); potwory zostają z Tripo, nie robimy nowych modeli potworów.

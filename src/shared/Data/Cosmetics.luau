@@ -494,12 +494,42 @@ add("mountskin_gladiator", "mountskin", 0, "⚔", "#5A3E24", {
 		parts = { "peytral", "chamfron" },
 	},
 })
-add("frame_arena_season", "frame", 0, "☘", "#C9D1D9", {
+-- 2026-12-15 arena_ranking_wdr (audit P2/P5): the S128 season frame and aura are the first season set (Data/Arena
+-- SEASON_LOOKS "sand"), with the arena's crossed swords instead of the clover
+add("frame_arena_season", "frame", 0, "⚔", "#C9D1D9", {
 	color2 = "#8A9098",
 	obtain = { arena = "season" },
-	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "☘", glow = true },
+	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "⚔", glow = true },
 })
-add("aura_arena_season", "aura", 0, "☘", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+add("aura_arena_season", "aura", 0, "⚔", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): the other season sets, one a month in turn (Data/Arena
+-- SEASON_LOOKS), each a frame and an aura with the set's sign; Diamond's own ice aura and the Grandmaster's weapon
+-- look. Never sold (obtain.arena = "season"), looks only.
+for _, set in
+	{
+		{ id = "frost", sign = "❄", frame = { "#BFE4FF", "#5A86B0" }, aura = { "#A8DCFF", "#F2FAFF" } },
+		{ id = "ember", sign = "🔥", frame = { "#E08A3A", "#6A3418" }, aura = { "#FF7A5A", "#FFE08A" } },
+		{ id = "storm", sign = "⚡", frame = { "#9A8CFF", "#3A3478" }, aura = { "#8C7CFF", "#E6ECFF" } },
+		{ id = "moon", sign = "🌙", frame = { "#D6DAF0", "#4A5488" }, aura = { "#B0B4F0", "#5A68B8" } },
+		{ id = "crown", sign = "👑", frame = { "#F2C94E", "#7A5A18" }, aura = { "#D9A0FF", "#FFF0B0" } },
+	} :: { any }
+do
+	add(`frame_arena_{set.id}`, "frame", 0, set.sign, set.frame[1], {
+		color2 = set.frame[2],
+		obtain = { arena = "season" },
+		frame = { stroke = set.frame[1], stroke2 = set.frame[2], thickness = 5, ornament = set.sign, glow = true },
+	})
+	add(
+		`aura_arena_{set.id}`,
+		"aura",
+		0,
+		set.sign,
+		set.aura[1],
+		{ color2 = set.aura[2], obtain = { arena = "season" } }
+	)
+end
+add("aura_arena_diamond", "aura", 0, "◆", "#3AE0E0", { color2 = "#D8FBFF", obtain = { arena = "season" } })
+add("weapon_arena_grandmaster", "weapon", 0, "👑", "#B04AE0", { color2 = "#F4D8FF", obtain = { arena = "season" } })
 
 -- S129 (DESIGN-17 §7): the frame of the top 10 of a Blood Moon region, never sold (obtain.event); on the wiki with the
 -- Blood Moon article (S131).

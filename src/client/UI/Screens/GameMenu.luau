@@ -778,12 +778,22 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 								return Text.get(use, `menu.whispers.{value}`)
 							end, { "menu.whispers.all", "menu.whispers.friends" })
 						),
-						row(scope, 2, "menu.friendAlerts", toggle(scope, "friendAlerts", true)),
+						-- 2026-12-15 pvp_pojedynek: who may challenge me to a duel (DuelService refuses the others)
+						row(
+							scope,
+							2,
+							"menu.duels",
+							cycle(scope, "duels", "all", { "all", "friends", "none" }, function(use, value)
+								return Text.get(use, `menu.duels.{value}`)
+							end, { "menu.duels.all", "menu.duels.friends", "menu.duels.none" }),
+							"menu.duels.info"
+						),
+						row(scope, 3, "menu.friendAlerts", toggle(scope, "friendAlerts", true)),
 						-- S150: appear offline and who may join my server; 2026-12-15 (audyt-spolecznosc P8): they live in the
 						-- friends window under ⚙, here a link to it
 						row(
 							scope,
-							3,
+							4,
 							"menu.friendSettings",
 							Button(scope, {
 								Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
@@ -800,7 +810,7 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						-- S132: the server writes the setting and changes the look
 						row(
 							scope,
-							5,
+							6,
 							"menu.robloxAvatar",
 							toggle(scope, "robloxAvatar", false),
 							"menu.robloxAvatar.hint"

@@ -11,6 +11,7 @@ Serwer, na którym nowy gracz w 1 minutę wie, gdzie grać, gdzie kody, gdzie sz
 - C Pełne MMO: języki, ticket bot, giełda/LFG jako fora, auto-pokoje; od ok. 1000 osób.
 
 ## Ustalenia
-- Właściciel zakłada serwer sam; instrukcja: /mnt/project-files/promo/DISCORD.md (napisana dla B).
+- 2026-12-15 właściciel wybrał C (ocena 90): międzynarodowo od startu (EN + PL/ES/PT), zgłoszenia Ticket Tool (bug, pomysł, zakup, gracz, odwołanie), zachowane z B: role klas, fora z tagami, RoVer, wydarzenia Bossa Świata.
+- Właściciel zakłada serwer sam; instrukcja: /mnt/project-files/promo/DISCORD.md (kroki 0–19, dla C).
 - Bez kanałów 18+ (Discord 2026: konta niezweryfikowane w trybie nastolatka).
 - Kod DISCORD już w grze (Data/Codes).

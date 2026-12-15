@@ -8,6 +8,8 @@
 -- Roblox call in pcall; the in-memory path (no subscription, a local call) is the fake.
 -- S131: op "force" { id, t = start } (admin /tourney force): a real tournament forced on every server that hears it
 -- (`b` is empty); a server started after the message does not know it.
+-- 2026-12-15 turniej_wdr (audit P5, "live" on every server): op "live" { id, b = the lead bracket, l = Live }: a
+-- semifinal or the final of a tournament server started or ended (two names, a score; well under 1 KB).
 
 local HttpService = game:GetService("HttpService")
 local MessagingService = game:GetService("MessagingService")
@@ -19,7 +21,17 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 
 local log = Log.new("TourneyBus")
 
-export type Message = { op: "open" | "cancel" | "force", id: string, b: string, s: string?, t: number? }
+-- r = "semi" | "final", m = the match id, a / z = the two names, w = the winner's name once over, sc = its score
+-- ("2:1"), f = the field, g = the level range
+export type Live = { r: string, m: number, a: string, z: string, w: string?, sc: string?, f: number?, g: string }
+export type Message = {
+	op: "open" | "cancel" | "force" | "live",
+	id: string,
+	b: string,
+	s: string?,
+	t: number?,
+	l: Live?,
+}
 
 local Bus = {}
 
@@ -36,8 +48,35 @@ local function warnOnce(what: string, err: any)
 	end
 end
 
+local function short(v: any, max: number): string?
+	return if type(v) == "string" and #v <= max then v else nil
+end
+
+local function parseLive(l: any): Live?
+	if type(l) ~= "table" or (l.r ~= "semi" and l.r ~= "final") or type(l.m) ~= "number" then
+		return nil
+	end
+	local a, z, g = short(l.a, 40), short(l.z, 40), short(l.g, 16)
+	if not a or not z or not g then
+		return nil
+	end
+	return {
+		r = l.r,
+		m = l.m,
+		a = a,
+		z = z,
+		w = short(l.w, 40),
+		sc = short(l.sc, 8),
+		f = if type(l.f) == "number" then l.f else nil,
+		g = g,
+	}
+end
+
 local function parse(data: any): Message?
-	if type(data) ~= "table" or (data.op ~= "open" and data.op ~= "cancel" and data.op ~= "force") then
+	if
+		type(data) ~= "table"
+		or (data.op ~= "open" and data.op ~= "cancel" and data.op ~= "force" and data.op ~= "live")
+	then
 		return nil
 	end
 	if type(data.id) ~= "string" or #data.id > 32 or type(data.b) ~= "string" or #data.b > 16 then
@@ -46,12 +85,17 @@ local function parse(data: any): Message?
 	if data.op == "force" and type(data.t) ~= "number" then
 		return nil
 	end
+	local live = if data.op == "live" then parseLive(data.l) else nil
+	if data.op == "live" and live == nil then
+		return nil
+	end
 	return {
 		op = data.op,
 		id = data.id,
 		b = data.b,
 		s = if type(data.s) == "string" then data.s else nil,
 		t = if type(data.t) == "number" then data.t else nil,
+		l = live,
 	}
 end
 

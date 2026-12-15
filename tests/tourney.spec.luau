@@ -279,16 +279,16 @@ T.describe("Tourney T2: the rules", function()
 		T.expect(phase(start + w.open - 1)).toBe("idle")
 		T.expect(phase(start + w.open)).toBe("signup")
 		T.expect(phase(start + w.close - 1)).toBe("signup")
-		T.expect(phase(start + w.close)).toBe("closed")
-		T.expect(phase(start + w.organize - 1)).toBe("closed")
+		T.expect(phase(start + w.close)).toBe("confirm")
+		T.expect(phase(start + w.organize - 1)).toBe("confirm")
 		T.expect(phase(start + w.organize)).toBe("inviting")
 		T.expect(phase(start - 1)).toBe("inviting")
 		T.expect(phase(start)).toBe("running")
 		local p, nextStart = Tourney.phaseAt(start + DEF.duration)
 		T.expect(p).toBe("idle")
 		T.expect(nextStart).toBe(start + 7 * DAY)
-		-- a Tuesday at the same hour: nothing
-		T.expect(phase(start - 4 * DAY)).toBe("idle")
+		-- 2026-12-15 turniej_wdr: a Tuesday at the same hour is in the week's signups
+		T.expect(phase(start - 4 * DAY)).toBe("signup")
 		T.expect(Tourney.idOf(start)).toBe(Schedule.dateKey(start))
 		T.expect(string.match(Tourney.idOf(start), "^%d%d%d%d%d%d%d%d$") ~= nil).toBe(true)
 	end)
@@ -299,9 +299,14 @@ T.describe("Tourney T2: the rules", function()
 			false,
 			"tourney.error.level",
 		})
-		T.expect({ Tourney.canSignup({ level = 20, phase = "closed", signed = nil, id = id }) }).toEqual({
+		T.expect({ Tourney.canSignup({ level = 20, phase = "inviting", signed = nil, id = id }) }).toEqual({
 			false,
 			"tourney.error.closed",
+		})
+		-- 2026-12-15 turniej_wdr: a late signup in the confirmation is taken (and confirmed by the server)
+		T.expect({ Tourney.canSignup({ level = 20, phase = "confirm", signed = nil, id = id }) }).toEqual({
+			true,
+			nil,
 		})
 		T.expect({ Tourney.canSignup({ level = 30, phase = "signup", signed = { id = id }, id = id }) }).toEqual({
 			false,
@@ -312,7 +317,7 @@ T.describe("Tourney T2: the rules", function()
 				true,
 				nil,
 			})
-		T.expect({ Tourney.canSignup({ level = 19, phase = "closed", signed = nil, id = id }) }).toEqual({
+		T.expect({ Tourney.canSignup({ level = 19, phase = "inviting", signed = nil, id = id }) }).toEqual({
 			false,
 			"tourney.error.level",
 		})
@@ -325,6 +330,7 @@ T.describe("Tourney T2: the rules", function()
 			"tourney.error.notSigned",
 		})
 		T.expect({ Tourney.canUnsign({ phase = "signup", signed = { id = id }, id = id }) }).toEqual({ true, nil })
+		T.expect({ Tourney.canUnsign({ phase = "confirm", signed = { id = id }, id = id }) }).toEqual({ true, nil })
 	end)
 
 	T.it("brackets are the arena's", function()
@@ -335,11 +341,15 @@ T.describe("Tourney T2: the rules", function()
 		T.expect(Tourney.rangeOf("20_39")).toBe("20–39")
 	end)
 
-	T.it("the sort key: the higher rating first, then the earlier signup; clamped", function()
+	T.it("the sort key: the higher rating first, then the earlier signup; clamped; a week of signups fits", function()
 		T.expect(Tourney.sortKey(1500, 10) < Tourney.sortKey(1400, 0)).toBe(true)
 		T.expect(Tourney.sortKey(1500, 5) < Tourney.sortKey(1500, 6)).toBe(true)
 		T.expect(Tourney.sortKey(-50, -10)).toBe(Tourney.sortKey(0, 0))
-		T.expect(Tourney.sortKey(20000, 20000)).toBe(Tourney.sortKey(9999, 9999))
+		T.expect(Tourney.sortKey(20000, 2000000)).toBe(Tourney.sortKey(9999, 999999))
+		-- the whole signup week keeps the order of the signups (Monday before Friday) and stays below the next rating
+		local week = -TOURNEY.window.open
+		T.expect(Tourney.sortKey(1500, DAY) < Tourney.sortKey(1500, 5 * DAY)).toBe(true)
+		T.expect(Tourney.sortKey(1500, week) < Tourney.sortKey(1499, 0)).toBe(true)
 	end)
 
 	T.it("pick: all under the cap; above it the 32 best ratings, ties by the signup time", function()
@@ -422,7 +432,9 @@ T.describe("Tourney T3: data", function()
 		local week = 3000
 		for _, slot in DEF.slots do
 			local s = Schedule.startOf(slot, week, DEF.tz)
-			local from, to = s + TOURNEY.window.open, s + DEF.duration
+			-- 2026-12-15 turniej_wdr: the week's signups overlap everything by design; the players are needed from the
+			-- confirmation on
+			local from, to = s + TOURNEY.window.close, s + DEF.duration
 			for _, other in ScheduledEvents.list do
 				if other.key ~= DEF.key then
 					for _, os in other.slots do
@@ -442,9 +454,11 @@ T.describe("Tourney T3: data", function()
 		T.expect(TOURNEY.minPlayers).toBe(4)
 		local w = TOURNEY.window
 		T.expect(w.open < w.close and w.close < w.organize and w.organize < 0).toBe(true)
-		T.expect(w.open).toBe(-3600)
-		T.expect(w.close).toBe(-600)
+		-- 2026-12-15 turniej_wdr: signups from Sunday 00:00, "I'm here" 19:30-19:55, the organizer 19:55
+		T.expect(w.open).toBe(-(6 * DAY + 20 * 3600))
+		T.expect(w.close).toBe(-1800)
 		T.expect(w.organize).toBe(-300)
+		T.expect(TOURNEY.mergeBelow).toBe(8)
 		T.expect(w.invite).toBe(120)
 		T.expect(TOURNEY.fields).toBe(4)
 		for i = 1, TOURNEY.fields do
@@ -562,10 +576,12 @@ T.describe("S131 forced tournament", function()
 	end)
 
 	T.it("its signups are open at once and close at the usual offset", function()
-		local startAt = Tourney.forceStart(NOW, 20)
+		-- 2026-12-15 turniej_wdr: "I'm here" starts 30 min before the start (the admin's default is 40)
+		local startAt = Tourney.forceStart(NOW, 40)
 		T.expect(Tourney.phaseFor(startAt, NOW)).toBe("signup")
+		T.expect(Tourney.phaseFor(Tourney.forceStart(NOW, 20), NOW)).toBe("confirm")
 		local t = Tourney.times(startAt)
-		T.expect(Tourney.phaseFor(startAt, t.close)).toBe("closed")
+		T.expect(Tourney.phaseFor(startAt, t.close)).toBe("confirm")
 		T.expect(Tourney.phaseFor(startAt, t.organize)).toBe("inviting")
 		T.expect(Tourney.phaseFor(startAt, t.start)).toBe("running")
 		T.expect(Tourney.phaseFor(startAt, t.ends)).toBe("idle")
@@ -597,6 +613,266 @@ T.describe("S131 forced tournament", function()
 			T.expect(phase).toBe(Tourney.phaseFor(startAt, NOW + offset))
 		end
 	end)
+end)
+
+-- 2026-12-15 turniej_wdr (owner: the audit's P3-P7 accepted: signups all week, "I'm here" on Saturday, the brackets
+-- with fewer than 8 merged automatically, announcements before the start, the whole Hall, the safety stop by seeding).
+T.describe("Tourney T7: weekly signups and I'm here", function()
+	local WINTER = Tourney.startAt(1765800000) -- Saturday 2025-12-20 19:00 UTC (20:00 PL)
+	local SUMMER = Tourney.startAt(1760000000) -- Saturday 2025-10-11 18:00 UTC (20:00 PL)
+	local w = TOURNEY.window
+
+	T.it("signups run from Sunday 00:00 PL to Saturday 19:30 PL, then I'm here until 19:55", function()
+		for _, start in { WINTER, SUMMER } do
+			local tz = DEF.tz :: any
+			local open = start + w.open
+			T.expect(Schedule.weekday(open + Schedule.utcOffset(open, tz) * 3600)).toBe(7) -- Sunday in Poland
+			T.expect(Schedule.clockIn(open, tz)).toBe("00:00")
+			T.expect(Schedule.clockIn(start + w.close, tz)).toBe("19:30")
+			T.expect(Schedule.clockIn(start + w.organize, tz)).toBe("19:55")
+			-- Monday, Wednesday and Saturday afternoon: the signups of this Saturday
+			for _, before in { 5 * DAY, 3 * DAY, 4 * 3600 } do
+				local phase, at = Tourney.phaseAt(start - before)
+				T.expect({ before, phase, at }).toEqual({ before, "signup", start })
+			end
+			T.expect((Tourney.phaseAt(start + w.close))).toBe("confirm")
+			T.expect((Tourney.phaseAt(start + w.organize))).toBe("inviting")
+			-- after the tournament: an hour with nothing, then the next week's signups
+			local after = start + DEF.duration
+			local p1, next1 = Tourney.phaseAt(after)
+			T.expect({ p1, next1 }).toEqual({ "idle", start + 7 * DAY })
+			local p2, next2 = Tourney.phaseAt(start + 7 * DAY + w.open)
+			T.expect({ p2, next2 }).toEqual({ "signup", start + 7 * DAY })
+			T.expect(Tourney.phaseEnds("confirm", start)).toBe(start + w.organize)
+		end
+	end)
+
+	T.it("I'm here only in the confirmation, for this tournament's signup, once", function()
+		local id = Tourney.idOf(WINTER)
+		T.expect({ Tourney.canConfirm({ phase = "signup", signed = { id = id }, id = id }) }).toEqual({
+			false,
+			"tourney.error.notConfirm",
+		})
+		T.expect({ Tourney.canConfirm({ phase = "inviting", signed = { id = id }, id = id }) }).toEqual({
+			false,
+			"tourney.error.notConfirm",
+		})
+		T.expect({ Tourney.canConfirm({ phase = "confirm", signed = nil, id = id }) }).toEqual({
+			false,
+			"tourney.error.notSigned",
+		})
+		T.expect({ Tourney.canConfirm({ phase = "confirm", signed = { id = "20000101" }, id = id }) }).toEqual({
+			false,
+			"tourney.error.notSigned",
+		})
+		T.expect({ Tourney.canConfirm({ phase = "confirm", signed = { id = id, here = true }, id = id }) }).toEqual({
+			false,
+			"tourney.error.already",
+		})
+		T.expect({ Tourney.canConfirm({ phase = "confirm", signed = { id = id }, id = id }) }).toEqual({ true, nil })
+		T.expect(Tourney.signable("signup") and Tourney.signable("confirm")).toBe(true)
+		T.expect(Tourney.signable("inviting") or Tourney.signable("running") or Tourney.signable("idle")).toBe(false)
+	end)
+
+	T.it("a signup of Monday is not stale on Saturday; last week's is", function()
+		local id = Tourney.idOf(WINTER)
+		T.expect(Tourney.isStale({ id = id }, WINTER - 5 * DAY)).toBe(false)
+		T.expect(Tourney.isStale({ id = id }, WINTER + w.close + 60)).toBe(false)
+		T.expect(Tourney.isStale({ id = Tourney.idOf(WINTER - 7 * DAY) }, WINTER - 5 * DAY)).toBe(true)
+	end)
+
+	T.it("announcements: a day, an hour, the confirmation and its last 15 min, each crossed once", function()
+		local list = Tourney.reminders(WINTER)
+		local keys = {}
+		for _, r in list do
+			table.insert(keys, r.key)
+		end
+		T.expect(keys).toEqual({ "day", "hour", "confirm", "confirmEnds" })
+		T.expect(list[1].at).toBe(WINTER - DAY)
+		T.expect(list[2].at).toBe(WINTER - 3600)
+		T.expect(list[3].at).toBe(WINTER + w.close)
+		T.expect(list[4].at).toBe(WINTER - TOURNEY.confirmWarn)
+		-- 15 minutes before the organizer
+		T.expect(WINTER + w.organize - list[4].at).toBe(15 * 60)
+		local seen = 0
+		for t = WINTER - DAY - 5, WINTER, 1 do
+			seen += #Tourney.crossed(WINTER, t - 1, t)
+		end
+		T.expect(seen).toBe(4)
+		T.expect(#Tourney.crossed(WINTER, WINTER - 2 * DAY, WINTER)).toBe(4)
+		T.expect(#Tourney.crossed(WINTER, WINTER - DAY, WINTER - DAY)).toBe(0)
+	end)
+end)
+
+T.describe("Tourney T8: merging the small brackets", function()
+	local function counts(a: number, b: number, c: number, d: number): { [string]: number }
+		return { ["20_39"] = a, ["40_59"] = b, ["60_79"] = c, ["80_100"] = d }
+	end
+
+	T.it("full brackets stay apart; empty ones are left out", function()
+		T.expect(Tourney.groups(counts(8, 12, 20, 32))).toEqual({ { "20_39" }, { "40_59" }, { "60_79" }, { "80_100" } })
+		T.expect(Tourney.groups(counts(0, 0, 0, 0))).toEqual({})
+		T.expect(Tourney.groups(counts(0, 9, 0, 0))).toEqual({ { "40_59" } })
+		-- alone and small: nothing to merge with (the caller cancels it under 4)
+		T.expect(Tourney.groups(counts(3, 0, 0, 0))).toEqual({ { "20_39" } })
+	end)
+
+	T.it(
+		"from the lowest bracket up a group under 8 takes the next one; a last small group joins the one before",
+		function()
+			-- 20-39 with 3 takes 40-59
+			T.expect(Tourney.groups(counts(3, 10, 10, 10))).toEqual({ { "20_39", "40_59" }, { "60_79" }, { "80_100" } })
+			-- 60-79 with 5 takes 80-100
+			T.expect(Tourney.groups(counts(10, 9, 5, 20))).toEqual({ { "20_39" }, { "40_59" }, { "60_79", "80_100" } })
+			-- the last one small: it joins the group before it
+			T.expect(Tourney.groups(counts(10, 9, 12, 5))).toEqual({ { "20_39" }, { "40_59" }, { "60_79", "80_100" } })
+			-- a group of 8 takes nothing more
+			T.expect(Tourney.groups(counts(3, 5, 4, 4))).toEqual({ { "20_39", "40_59" }, { "60_79", "80_100" } })
+			-- the audit's example: 20-59 and 60-100
+			T.expect(Tourney.groups(counts(4, 5, 3, 6))).toEqual({ { "20_39", "40_59" }, { "60_79", "80_100" } })
+			-- everything small: one bracket of all
+			T.expect(Tourney.groups(counts(2, 1, 1, 2))).toEqual({ { "20_39", "40_59", "60_79", "80_100" } })
+			-- an empty bracket in between is skipped: 20-39 meets 60-79
+			T.expect(Tourney.groups(counts(5, 0, 6, 0))).toEqual({ { "20_39", "60_79" } })
+		end
+	)
+
+	T.it("a merge never goes over the cap (nobody confirmed is left out by it)", function()
+		T.expect(Tourney.groups(counts(5, 30, 0, 0))).toEqual({ { "20_39" }, { "40_59" } })
+		T.expect(Tourney.groups(counts(5, 30, 6, 0))).toEqual({ { "20_39" }, { "40_59" }, { "60_79" } })
+		T.expect(Tourney.groups(counts(5, 27, 0, 0))).toEqual({ { "20_39", "40_59" } })
+		for a = 0, 12 do
+			for b = 0, 12, 3 do
+				for c = 0, 33, 11 do
+					local cs = counts(a, b, c, 7)
+					local total, seen = 0, 0
+					for _, g in Tourney.groups(cs) do
+						local n = 0
+						for _, id in g do
+							n += cs[id]
+							seen += 1
+						end
+						T.expect(n <= TOURNEY.cap or #g == 1).toBe(true)
+						total += n
+					end
+					T.expect(total).toBe(a + b + c + 7)
+				end
+			end
+		end
+	end)
+
+	T.it("the range of a group, and the group of a bracket", function()
+		T.expect(Tourney.groupRange({ "20_39", "40_59" })).toBe("20–59")
+		T.expect(Tourney.groupRange({ "60_79", "80_100" })).toBe("60–100")
+		T.expect(Tourney.groupRange({ "40_59" })).toBe("40–59")
+		local groups = Tourney.groups(counts(4, 5, 3, 6))
+		T.expect(Tourney.groupOf(groups, "80_100")).toEqual({ "60_79", "80_100" })
+		T.expect(Tourney.groupOf({ { "20_39" } }, "40_59")).toBeNil()
+	end)
+
+	T.it("a cancelled bracket's confirmed get the participation tokens (rewardsFor nil place)", function()
+		local r = Tourney.rewardsFor(nil, true, nil)
+		T.expect({ r.shards, r.tokens, r.title }).toEqual({ 0, TOURNEY.participantTokens, nil })
+	end)
+end)
+
+T.describe("Tourney T9: the Hall and the safety stop", function()
+	T.it("titleCount: distinct tournaments of the same character, a merged group counted once", function()
+		local hall = {
+			["20_39"] = {
+				{ id = "20261205", key = "1_1", userId = 1, name = "Ania" },
+				{ id = "20261128", key = "1_1", userId = 1, name = "Ania" },
+			},
+			["40_59"] = { { id = "20261205", key = "1_1", userId = 1, name = "Ania" } }, -- the same merged final
+			["60_79"] = { { id = "20261121", key = "1_2", userId = 1, name = "Zbyszek" } },
+			["80_100"] = { { id = "20261114", userId = 2, name = "Bartek" } }, -- an old row without a key
+		}
+		T.expect(Tourney.titleCount(hall, { id = "20261212", key = "1_1", userId = 1, name = "Ania" })).toBe(3)
+		T.expect(Tourney.titleCount(hall, { id = "20261205", key = "1_1", userId = 1, name = "Ania" })).toBe(2)
+		T.expect(Tourney.titleCount(hall, { id = "20261212", key = "1_2", userId = 1, name = "Zbyszek" })).toBe(2)
+		T.expect(Tourney.titleCount(hall, { id = "20261212", userId = 2, name = "Bartek" })).toBe(2)
+		T.expect(Tourney.titleCount({}, { id = "20261212", key = "9_1", userId = 9, name = "Nowy" })).toBe(1)
+		T.expect(TOURNEY.hallKeep >= 52 * 4).toBe(true)
+	end)
+
+	T.it("settleBySeed: every open match to the higher seed, a champion and every place", function()
+		for n = 4, 32 do
+			local b = Bracket.new(keys(n))
+			-- a few fought results first: the lower seed wins the first ready match
+			local first = Bracket.ready(b)[1]
+			if first then
+				Bracket.report(b, first.id, first.b :: string, "win")
+			end
+			Bracket.settleBySeed(b)
+			T.expect({ n, Bracket.done(b) }).toEqual({ n, true })
+			T.expect({ n, Bracket.champion(b) ~= nil }).toEqual({ n, true })
+			for _, key in b.seeds do
+				T.expect({ n, key, Bracket.placeOf(b, key) ~= nil }).toEqual({ n, key, true })
+			end
+			for _, m in b.matches do
+				T.expect({ n, m.id, m.winner ~= nil }).toEqual({ n, m.id, true })
+			end
+		end
+		-- no result at all: the top seed is the champion
+		local b = Bracket.new(keys(8))
+		Bracket.settleBySeed(b)
+		T.expect(Bracket.champion(b)).toBe("1_1")
+		T.expect(Bracket.placeOf(b, "2_1")).toBe(2)
+		T.expect(b.matches[#b.matches].reason).toBe("seed")
+		-- an absent player still loses to a present one
+		local c = Bracket.new(keys(4))
+		Bracket.withdraw(c, "1_1")
+		Bracket.settleBySeed(c)
+		T.expect(Bracket.champion(c)).toBe("2_1")
+	end)
+end)
+
+T.describe("Tourney T10: the server wiring (2026-12-15)", function()
+	T.it(
+		"the organizer keeps the confirmed and merges; the handlers, the live bus and the seeding stop exist",
+		function()
+			local service = fs.readFile("src/server/Services/TourneyService.luau")
+			for _, needle in
+				{
+					"Tourney.groups(",
+					"e.here",
+					'Net.Handle("TourneyHere"',
+					'Net.Handle("TourneyWatch"',
+					'Net.Handle("TourneyHall"',
+					'op = "live"',
+					"r.Finish()",
+					"handle.Finish()",
+					"Tourney.crossed(",
+					"sendConsolation(",
+				}
+			do
+				T.expect({ needle, string.find(service, needle, 1, true) ~= nil }).toEqual({ needle, true })
+			end
+			local bus = fs.readFile("src/server/Tourney/Bus.luau")
+			T.expect(string.find(bus, '"live"', 1, true) ~= nil).toBe(true)
+			local defs = fs.readFile("src/shared/Net/Definitions.luau")
+			for _, name in { "TourneyHere", "TourneyWatch", "TourneyHall" } do
+				T.expect({ name, string.find(defs, `{name} = `, 1, true) ~= nil }).toEqual({ name, true })
+			end
+			for _, key in
+				{
+					"tourney.here",
+					"tourney.watch",
+					"tourney.notConfirmed",
+					"tourney.confirmNow",
+					"tourney.phase.confirm",
+					"tourney.announce.day",
+					"tourney.announce.hour",
+					"tourney.announce.confirm",
+					"tourney.announce.confirmEnds",
+					"tourney.hall.times",
+					"mail.subject.tourneyCancelled",
+				}
+			do
+				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+			end
+		end
+	)
 end)
 
 return nil

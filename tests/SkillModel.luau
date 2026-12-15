@@ -6537,6 +6537,10 @@ SkillModel.MEADOWS_REPORT = {
 	-- nie leczy tanka (definicja T-SK6 jest dla buildów leczących)
 	["R.meadows.tsk6.inquisitor.solo"] = true,
 	["R.meadows.tsk6.inquisitor.bulwark"] = true,
+	-- 2026-12-15 (dungeon audit, Data/Bosses.FEW: the party of 5 meets ~1.37 x Grimrok's HP): the convention fight
+	-- without skills runs longer than the mana of the plunder Cleric (0.97 of the tank's intake; the dungeon Healer
+	-- holds the band)
+	["R.meadows.tsk6.fortune.plunder"] = true,
 } :: { [string]: boolean }
 function SkillModel.targetsMeadows(): { B.TargetRow }
 	local rows: { B.TargetRow } = {}

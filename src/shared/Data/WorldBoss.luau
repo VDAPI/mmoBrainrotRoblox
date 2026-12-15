@@ -1,6 +1,7 @@
 --!strict
--- The world boss (S149, DESIGN §15.6): at fixed times of the day (S149c: 10:00 and 22:00 Polish time) each world server (Arena/ServerMode.isWorld) wakes
--- the same boss on the same spot of a late map, with no message between servers; 10-20 players fight it in the open,
+-- The world boss (S149, DESIGN §15.6): at fixed times of the day (audit R01 P7: 18:00 and 22:00 Polish time, 10:00 at
+-- the weekend too) each world server (Arena/ServerMode.isWorld) wakes the same boss on the same spot of a late map (the
+-- times from the clock; audit R01 P1: the servers only tell each other how many may come, `gather`); 10-20 players fight it in the open,
 -- everyone with enough contribution (Logic/Contribution, the S101 rule) and level gets one reward per account and
 -- occurrence. Logic/WorldBoss reads it, WorldBossService runs it; the boss itself (attacks, HP, `minLevel`, the time
 -- limit after which it leaves) is Data/Bosses[boss] (`world = true`).
@@ -18,18 +19,27 @@ export type Share = {
 	interceptMul: number,
 }
 export type MaterialDrop = { id: string, chance: number, min: number, max: number }
+-- a start in local time; `weekend` = on Saturday and Sunday only (audit lochy R01 P7)
+export type Start = { h: number, m: number, weekend: boolean? }
 
 return table.freeze({
 	boss = "hrimvald", -- Data/Bosses id (world = true)
 	map = "frostpeak", -- the Frost Peaks (70-100)
 	schedule = table.freeze({
-		-- S149c (owner 2026-10-20): twice a day, at 10:00 and 22:00 Polish time (Europe/Warsaw: CET = UTC+1, CEST = UTC+2
-		-- from the last Sunday of March 01:00 UTC to the last Sunday of October 01:00 UTC, Logic/WorldBoss.utcOffset), so
-		-- 08:00 / 20:00 UTC in summer and 09:00 / 21:00 UTC in winter: never over the Blood Moon (Tue / Thu 19:00-19:30
+		-- S149c (owner 2026-10-20) was 10:00 and 22:00 every day; audit lochy R01 P7 (owner 2026-12-15, changes the
+		-- decision of 2026-10-20): 18:00 and 22:00 every day, 10:00 on Saturday and Sunday only (`weekend`), Polish time
+		-- (Europe/Warsaw: CET = UTC+1, CEST = UTC+2 from the last Sunday of March 01:00 UTC to the last Sunday of October
+		-- 01:00 UTC, Logic/WorldBoss.utcOffset). With the 90 min window never over the Blood Moon (Tue / Thu 19:00-19:30
 		-- UTC with its quiet 10 min) nor the tournament start (Sat 19:00 UTC), tests/worldboss.spec
-		times = table.freeze({ table.freeze({ 10, 0 }), table.freeze({ 22, 0 }) }), -- local { hour, minute }, ascending
+		times = table.freeze({
+			table.freeze({ h = 10, m = 0, weekend = true } :: Start),
+			table.freeze({ h = 18, m = 0 } :: Start),
+			table.freeze({ h = 22, m = 0 } :: Start),
+		}), -- local time, ascending; `weekend` = Saturday and Sunday (the zone's calendar day) only
 		tz = table.freeze({ std = 1, dst = 2 }), -- hours ahead of UTC in winter and in summer (EU rule)
-		warn = table.freeze({ 600, 120 }), -- announcements, seconds before the start (descending)
+		-- announcements, seconds before the start (descending); audit R01 P3: 30 min first (the occurrence, its HUD line
+		-- and the map's "wakes in" start there)
+		warn = table.freeze({ 1800, 600, 120 }),
 		linger = 60, -- seconds the marker stays after the kill or the leave
 	}),
 	-- S149: the arena on the Icewatch plateau (area 88-100): dry, gentle ground in the whole circle, >= 120 studs from
@@ -48,6 +58,24 @@ return table.freeze({
 	}),
 	-- S149b: the party size the fight is made for (the map card, the HUD, the wiki; the S149 model's 10-20 players)
 	players = table.freeze({ 10, 20 }),
+	-- audit R01 P2: the HUD's "In the circle: 8 / ~10": orange up to `low`, yellow under players[1], green from it
+	crowdLow = 7,
+	-- audit R01 P1: the gathering across world servers (WorldBossService, Logic/WorldBossGather). From `before` s ahead
+	-- of the start to the boss's leave every public world server sends every `every` s on `topic` (MessagingService) how
+	-- many characters of the reward's level it holds and how many free places it has; "Join the fight" moves a player
+	-- of that level to the server with the most of them while it has fewer than `cap` (then the next one). A message
+	-- older than `stale` s is forgotten. A server sends nothing in Studio or on a private server.
+	gather = table.freeze({
+		topic = "vs_worldboss_gather",
+		before = 900,
+		every = 20,
+		stale = 60,
+		cap = 25,
+		cooldown = 30, -- seconds between two "Join the fight" of one player
+	}),
+	-- audit R01 problem 9 ("five never win"): a boss alone in his circle for `after` s heals `rate` of his HP a second,
+	-- so a small party cannot wear him down in turns between deaths
+	emptyHeal = table.freeze({ after = 60, rate = 0.01 }),
 	fighterReach = 30, -- fighters: alive players within r + this of the centre (also the PvP-free circle)
 	share = table.freeze({
 		min = 0.02,
@@ -79,8 +107,10 @@ return table.freeze({
 		-- S149c: the contribution factor f = clamp(lo + slope x s, lo, hi), s = own points / (all points / fighters
 		-- with points): x0.5 for a token share, x1 for an even one, x2 at most (Logic/WorldBoss.factor)
 		factor = table.freeze({ lo = 0.5, slope = 0.5, hi = 2.0 }),
-		-- S149c: a named item of his own (Data/Items/Uniques, two per class) on top of the item: chance x f, +step for
-		-- each rewarded fight without one (character.worldBossPity), certain after `pityAt` such fights
+		-- S149c: a named item of his own (Data/Items/Uniques, two per class; the Hunter's mantle and the Mage's robe are
+		-- smith-only since 2026-12-11, so those classes roll the weapon alone, Logic/WorldBoss.namedOf) on top of the item: chance x f, +step for
+		-- each rewarded fight without one (character.worldBossPity), certain after `pityAt` such fights; audit R01: one the
+		-- character got already (character.worldBossGot) only once it has every one of its class
 		named = table.freeze({
 			chance = 0.04,
 			step = 0.01,

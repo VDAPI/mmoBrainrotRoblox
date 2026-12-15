@@ -132,8 +132,9 @@ export type BloodMoonState = {
 
 -- S130: the character's Champion's Tournament (Logic/Tourney): the current signup (also in MemoryStore; cleared once
 -- that tournament is over), tournaments played (seeded and showed up), titles won and the best place (0 = none yet).
+-- 2026-12-15 turniej_wdr: `here` = "I'm here" confirmed on Saturday (only the confirmed are invited).
 export type TourneyState = {
-	signed: { id: string, bracket: string }?,
+	signed: { id: string, bracket: string, here: boolean? }?,
 	played: number,
 	won: number,
 	best: number,
@@ -149,8 +150,25 @@ export type TourneyClient = {
 	id: string,
 	server: string, -- Arena/ServerMode of this server ("world" | "arena" | "tournament")
 	test: boolean?, -- an admin test tournament (/tourney open) runs here
-	signed: { bracket: string }?,
-	invite: { expiresAt: number, range: string }?,
+	signed: { bracket: string, here: boolean? }?,
+	invite: { expiresAt: number, range: string }?, -- range: the group's (a merged one: "20–59")
+	-- 2026-12-15 turniej_wdr: the signups of the player's bracket (when read), the live semifinals and finals of every
+	-- bracket while the tournament runs (b = lead bracket, m = match, r = "semi" | "final", a / z = the names,
+	-- w = the winner, sc = "2:1", g = the range, watch = a seat can be had on its tournament server)
+	count: number?,
+	watch: {
+		{
+			b: string,
+			m: number,
+			r: string,
+			a: string,
+			z: string,
+			w: string?,
+			sc: string?,
+			g: string,
+			watch: boolean,
+		}
+	}?,
 	live: {
 		bracket: string,
 		range: string,
@@ -202,6 +220,9 @@ export type CharacterData = {
 	bossSeen: { [string]: boolean }?,
 	-- S149c: rewarded world boss fights since the last named item of the world boss (nil = 0, Logic/WorldBoss.rollNamed)
 	worldBossPity: number?,
+	-- audit lochy R01: the world boss's named items this character got (no duplicate while the class's other one is
+	-- missing, Logic/WorldBoss.namedLeft; nil = none)
+	worldBossGot: { string }?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
 	alchemy: { { recipeId: string, readyAt: number } },
@@ -301,6 +322,9 @@ export type CharacterData = {
 		duelsLost: number,
 		killsBy: { [string]: number }?,
 		deathsBy: { [string]: number }?,
+		noviceOff: boolean?, -- 2026-12-15 pvp_ochrona (P2): the novice shield taken off for good (PvpService)
+		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (Logic/Bounty.Outlaw, BountyService)
+		outlaw: { [string]: any }?,
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
@@ -371,6 +395,9 @@ export type ArenaState = {
 	shopWeek: ArenaShopWeek?,
 	titles: { [string]: string }, -- [tier] = season id of the latest finished season at this tier (Data/Titles)
 	pendingReward: { season: string, tier: string, shards: number }?, -- the season mail still to send
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the season whose "End of season" card the player has not closed yet
+	-- (set with the reward, cleared by ArenaSeasonCardSeen)
+	card: string?,
 }
 -- S126: the runtime arena branch `arenaLive` (ArenaService; never saved): the queue, the offer, the match.
 export type ArenaLive = {
@@ -384,6 +411,9 @@ export type ArenaLive = {
 		window: number?,
 		waitingLocal: boolean?,
 		members: { { name: string, class: string, level: number } }?, -- S128: a party team in the 3v3 queue
+		-- 2026-12-15 arena_mecz_wdr (P5): the usual wait of the mode (s, Logic/ArenaWait), past wideAfter in the global queue
+		typical: number?,
+		wide: boolean?,
 	}?,
 	penaltyUntil: number?,
 	-- S127: scope = where the match is played ("global": an arena server, "local": this server); fallback = a local
@@ -421,6 +451,14 @@ export type ArenaLive = {
 		tokens: number?, -- S128: the Arena Tokens this match gave (the result screen)
 		tokensReason: string?,
 		winner: number?, -- S128: the winning side once the match is decided (0 = none)
+		-- 2026-12-15 arena_mecz_wdr: the round's fight start (the surrender flag), the winner of each round (0 = draw),
+		-- the way back's time, "Again" offered, surrendered, the rating of the result (the "Match over" card)
+		fightAt: number?,
+		roundWins: { number }?,
+		backAt: number?,
+		again: boolean?,
+		quit: boolean?,
+		rating: { before: number, after: number, delta: number, rated: boolean }?,
 	}?,
 	transfer: ("toArena" | "home")?, -- S127: a teleport between servers is on its way (the client's overlay)
 	returnAt: number?, -- S127: on the arena server, the server time the way back starts
@@ -496,6 +534,7 @@ export type Settings = {
 	whispers: string, -- S133: "all" | "friends" (friends and guild mates only)
 	tradeFrom: string, -- audit 2026-12-15 (handel P6): "all" | "friends" (friends and guild mates) | "none"
 	friendAlerts: boolean, -- S133: the "<name> is in the game" toast
+	duels: string, -- 2026-12-15 pvp_pojedynek: who may challenge: "all" | "friends" (and guild) | "none"
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
@@ -664,7 +703,14 @@ export type DeathState = {
 	bloodMoon: boolean?, -- S129: died on a Blood Moon map during the event: no paid / VIP skip, no pass shortcut
 }
 
-export type PvpState = { pendingTarget: boolean?, switchAt: number?, lockedUntil: number? }
+-- 2026-12-15 pvp_ochrona (P1): `provokers` = UserId (string) -> server time until which that player's hit lets us
+-- answer them whatever the level gap (PvpService)
+export type PvpState = {
+	pendingTarget: boolean?,
+	switchAt: number?,
+	lockedUntil: number?,
+	provokers: { [string]: number }?,
+}
 
 -- S122: the Cloak of Luring at runtime (LureService; only while it has time and is on): the Locale key of the block
 -- that pauses it (Logic/UseBlocks.key) and how many monsters the last pulse drew.
@@ -708,6 +754,34 @@ export type ClientState = {
 	-- S129: the Blood Moon results of the occurrence (BloodMoonService): { id, phase, global, updatedAt, regions }
 	bloodMoonBoard: { [string]: any }?,
 	tourney: TourneyClient?, -- S130: TourneyService
+	-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7, BountyService): who beat us (until the respawn) and the
+	-- wanted / remembered players on our map
+	pvpDeath: PvpDeathCard?,
+	pvpMarks: { PvpMark }?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: the "Defeated by a player" card (the last blow when it was a direct hit)
+export type PvpDeathCard = {
+	id: number,
+	name: string,
+	level: number,
+	class: string,
+	skill: string?,
+	amount: number?,
+	remembered: boolean?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: a player on our map worth a marker: "wanted" (the poster, with its reward) or "foe"
+-- (remembered from the death card); world x / z
+export type PvpMark = {
+	id: number,
+	name: string,
+	level: number,
+	kind: string,
+	reward: number?,
+	map: string,
+	x: number,
+	z: number,
 }
 
 export type CompanionState = { npc: string, quest: string, mode: "follow" | "lead", phase: string }
