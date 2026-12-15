@@ -56,6 +56,7 @@ local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local EffectStack = require(Shared.Logic.EffectStack)
 local Elements = require(script.Parent.Parent.Skills.Elements)
+local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 local Exp = require(Shared.Logic.Exp)
 local ItemTraits = require(Shared.Data.ItemTraits)
 local Items = require(Shared.Data.Items)
@@ -992,6 +993,7 @@ local function onMonsterDied(monster: any)
 		end
 	end
 	local position = monster:Position()
+	TreeHooks.onEnemyDeath(monster.entity, position, monster.killedBy) -- drzewka 2.0: effects still readable
 	local zone = ZoneService.ZoneAt(position, "city")
 	local info: KillInfo = {
 		monsterId = monster.def.id,

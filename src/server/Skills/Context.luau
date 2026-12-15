@@ -58,6 +58,7 @@ local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local DeadEye = require(Shared.Logic.DeadEye)
 local Elements = require(script.Parent.Elements)
+local TreeHooks = require(script.Parent.Tree) -- drzewka 2.0
 local Faith = require(Shared.Logic.Faith)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Push)
@@ -223,6 +224,14 @@ function Context.hpFraction(entity: any): number?
 		return if maxHp > 0 then hp / maxHp else nil
 	end
 	return nil
+end
+
+-- drzewka 2.0: the enemy's life ended (monster not alive, player dead)
+function Context.isDead(entity: any): boolean
+	if entity.kind == "monster" then
+		return entity.monster == nil or not entity.monster:IsAlive()
+	end
+	return entity.player ~= nil and need().Resource.IsDead(entity.player)
 end
 
 -- Living party members of `player` within `radius` (flat) of `center`; without a party the player alone. S126: the
@@ -829,6 +838,7 @@ function Context.new(
 					keepCrit = true
 				end
 			end
+			multiplier *= TreeHooks.damageMul(ctx, entity, opts) -- drzewka 2.0
 			local result = services.Combat.DealDamage(player, entity, params, nil, {
 				multiplier = multiplier,
 				consumeShot = consume,
@@ -937,6 +947,8 @@ function Context.new(
 			if result and not result.dodged and result.amount > 0 and not opts.plain then
 				onHit(entity, percent, result, opts)
 			end
+			-- drzewka 2.0: tree direction hooks (onSpellHit, onKill)
+			TreeHooks.afterHit(ctx, entity, result, opts, Context.isDead(entity))
 			-- S76 (Archer's Rhythm): the first crit of the cast shortens this skill's cooldown by critCdr % of it
 			local critCdr = behaviour.critCdr
 			if critCdr and result and result.crit and not opts.plain and not critCdrUsed and ctx.cooldown > 0 then

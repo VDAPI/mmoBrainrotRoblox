@@ -54,6 +54,7 @@ local Faith = require(Shared.Logic.Faith)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
 local Context = require(script.Parent.Parent.Skills.Context)
+local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 local Log = require(Shared.Util.Log)
 local Movement = require(script.Parent.Parent.Skills.Types.Movement)
 local Net = require(Shared.Net)
@@ -794,6 +795,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			skill.radius = grown
 		end
 	end
+	skill = TreeHooks.adjustSkill(player, skill, behaviour) -- drzewka 2.0 (a changed copy or the same)
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -821,6 +823,10 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	local t = now()
 	if not rt.noCooldowns and (t < rt.gcd or t < (rt.cooldowns[skillId] or 0)) then
 		return false, "cast.error.cooldown"
+	end
+	local treeOk, treeErr = TreeHooks.canCast(player, skill) -- drzewka 2.0
+	if not treeOk then
+		return false, treeErr or "cast.error.disabled"
 	end
 
 	-- Target / point resolution and range.
@@ -969,10 +975,12 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 	end
 	ctx.castMul = castMul
+	TreeHooks.beforeCast(ctx) -- drzewka 2.0
 	if not rt.noCooldowns then
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
 		local cooldown = Skills.cooldown(skill, rank, Crossbow.cdrFor(skill.pool, rt.cdr, rt.reload), behaviour)
+		cooldown = TreeHooks.cooldown(player, skill, cooldown) -- drzewka 2.0
 		rt.cooldowns[skillId] = t + cooldown
 		ctx.cooldown = cooldown -- S76: critCdr shortens this
 		publishCooldowns(player)
@@ -1024,6 +1032,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			giveCharges(player, caster, nil)
 		end
 		releaseEmpower(true)
+		TreeHooks.afterCast(ctx) -- drzewka 2.0
 		-- S73 extendOnKill: a new cast starts from zero added seconds
 		local extend = behaviour.extendOnKill
 		if extend then
@@ -1107,7 +1116,12 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 
 	-- S76 (ROZWOJ 11.3, 14.3): aim first; the shot fires at the end without the motion's hit delay and without a new
 	-- range check (the arrow flies). A target that died or stopped being an enemy meanwhile gives everything back.
-	local castTime = skill.castTime or 0
+	local castTime = TreeHooks.castTime(player, skill, skill.castTime or 0) -- drzewka 2.0
+	if castTime ~= (skill.castTime or 0) then
+		skill = table.clone(skill)
+		skill.castTime = castTime
+		ctx.skill = skill
+	end
 	if castTime > 0 then
 		ctx.fx({
 			v = "cast",
@@ -1298,6 +1312,7 @@ function SkillService.Init(registry)
 	Banner.folder()
 	-- S65: shared helpers of Skills/Context (most wounded ally, heal an ally) for CombatService's Saving Blow.
 	Context.bind(services)
+	TreeHooks.bind(services) -- drzewka 2.0
 
 	StatService.RegisterModifierSource("passives", modifierSource)
 	CombatService.RegisterHookProvider(SkillService.PassiveHook)
@@ -1323,7 +1338,7 @@ function SkillService.Start()
 		local channel = rt and rt.channel
 		if moved and channel then
 			local stop, refund = Channel.stops(channel.kind, "knockback", channel.def)
-			if stop then
+			if stop and not TreeHooks.uninterruptible(moved, channel.def) then -- drzewka 2.0
 				closeChannel(moved, false, "cast.interrupted", refund)
 			end
 		end
@@ -1394,7 +1409,11 @@ function SkillService.Start()
 			-- S70: Logic/Channel decides (Prayer 10B steadfast keeps praying)
 			-- S76: never an aim (Channel.stops "castTime")
 			local channel = runtime(player).channel
-			if channel and (Channel.stops(channel.kind, "damage", channel.def)) then
+			if
+				channel
+				and Channel.stops(channel.kind, "damage", channel.def)
+				and not TreeHooks.uninterruptible(player, channel.def) -- drzewka 2.0 (Bedrock)
+			then
 				interruptChannel(player, "cast.interrupted")
 			end
 		end
@@ -1443,6 +1462,7 @@ function SkillService.Start()
 		settling[player] = nil -- S96
 		poolLock[player] = nil -- S137
 		phoenixReady[player] = nil -- S140
+		TreeHooks.playerRemoving(player) -- drzewka 2.0
 		task.defer(function()
 			runtimes[player] = nil
 			hookCache[player] = nil
