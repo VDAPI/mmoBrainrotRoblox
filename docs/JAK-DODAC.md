@@ -327,7 +327,11 @@
 - **Wpis bestiariusza** (S151c): nowy rodzaj w `Data/Monsters` albo boss w `Data/Bosses` sam staje się wpisem
   (`Data/Bestiary`, kraina z `region`); łupy z jego tabeli (`LootTables`). Stopnie, punkty i limit premii rodziny tylko
   w `Data/Bestiary`; widok tylko z `Logic/Bestiary` (`view`, `rows`, `regions`). Nowa kraina = wpis w `REGIONS` +
-  osiągnięcie `bestiary_<kraina>` z tytułem.
+  tytuł `best_<kraina>` (`req = { kind = "bestiary", region }`, z `rarity`) w bloku „Bestiariusz” `Data/Titles` + id
+  zwinięcia `best_<kraina>_<open|cave|dungeon>` w `Data/Folds/World` (pętla). Nowy potwór/boss potrzebuje opowieści
+  `monster.<id>.lore` / `boss.<id>.lore` (pl i en), a nowa zdolność Elity II wskazówki `best.ability.<id>`
+  (`tests/bestiary.spec`). Progi 1/10/50/200 (bossowie 1/3/10/25) liczone z surowych zabić: zmiana progów nie wymaga
+  migracji (powroty/bestiariusz 2026-12-15).
 - **Funkcja między serwerami** (S124–S130): moduł serwera z `pcall`, ponowieniami (`Market/Retry`), atrapą w pamięci
   (`Logic/MemoryFake`, `Leaderboard/Stores`) i stanem „tylko ten serwer” w oknie; limity w `Config`; serwery `arena` /
   `tournament` przez `Arena/ServerMode` (strażnik `ServerMode.isWorld()`); ogłoszenie na wszystkie serwery przez

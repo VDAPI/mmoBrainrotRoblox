@@ -200,6 +200,7 @@ export type StatsBook = {
 	columns: number,
 	card: { w: number, h: number },
 	cardColumns: number,
+	pageMiddle: number, -- the middle of a page of numbers (no panel on the right)
 	heroColumns: number,
 }
 
@@ -216,7 +217,7 @@ WorldLayout.STATS_BOOK = table.freeze({
 	cardPhone = table.freeze({ w = 206, h = 84 }),
 	hero = 92, -- a row of the band of large numbers
 	heroPhone = 84,
-	heroCell = 170, -- the narrowest column of the band (else 2 x 2)
+	heroCell = 190, -- the narrowest column of the band (else 2 x 2)
 	preview = 150, -- the bestiary panel's model preview
 	previewPhone = 120, -- ... in a phone's sheet (the details keep ~170 px)
 	top = 52, -- the bestiary's summary and filters bar
@@ -248,6 +249,8 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 	local tile = if phone then B.tilePhone else B.tile
 	local card = if phone then B.cardPhone else B.card
 	local room = math.max(0, middle - B.scroll)
+	local pageMiddle = middle + (if panel > 0 then panel + B.gap else 0)
+	local pageRoom = math.max(0, pageMiddle - B.scroll)
 	return {
 		side = side,
 		gap = B.gap,
@@ -257,7 +260,8 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 		columns = fill(room, tile.w, B.tileGap),
 		card = { w = card.w, h = card.h },
 		cardColumns = fill(room, card.w, B.tileGap),
-		heroColumns = if room >= 4 * B.heroCell then 4 else 2,
+		pageMiddle = pageMiddle,
+		heroColumns = if pageRoom >= 4 * B.heroCell then 4 else 2,
 	}
 end
 
