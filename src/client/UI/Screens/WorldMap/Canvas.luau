@@ -292,7 +292,7 @@ local function portalIcons(cached: Cached, layers: { [string]: Frame })
 				portal.target,
 				portal.x,
 				portal.z,
-				"⛰",
+				MapSymbol.glyph("cave"),
 				"cave",
 				UiArt.mapIcon("cave")
 			)
@@ -306,7 +306,7 @@ local function portalIcons(cached: Cached, layers: { [string]: Frame })
 				region,
 				portal.x,
 				portal.z,
-				"☠",
+				MapSymbol.glyph("dungeon"),
 				"dungeon",
 				UiArt.mapIcon("dungeon")
 			)
@@ -319,7 +319,7 @@ local function portalIcons(cached: Cached, layers: { [string]: Frame })
 				portal.id,
 				portal.x,
 				portal.z,
-				"◎",
+				MapSymbol.glyph("travel"),
 				"travel",
 				UiArt.mapIcon("portal")
 			)
@@ -332,7 +332,17 @@ end
 local function lairIcons(cached: Cached, layers: { [string]: Frame })
 	local data = Areas.byMap[cached.mapId]
 	for _, lair in (if data then data.lairs or {} else {}) :: { Areas.Lair } do
-		icon(cached, layers.icons, "lair", lair.id, lair.x, lair.z, "☠", "lair", UiArt.mapIcon("lair"))
+		icon(
+			cached,
+			layers.icons,
+			"lair",
+			lair.id,
+			lair.x,
+			lair.z,
+			MapSymbol.glyph("lair"),
+			"lair",
+			UiArt.mapIcon("lair")
+		)
 	end
 end
 
@@ -343,7 +353,17 @@ local function worldBossIcon(cached: Cached, layers: { [string]: Frame })
 		return
 	end
 	local spot = WorldBoss.spot()
-	icon(cached, layers.icons, "worldboss", spot.id, spot.x, spot.z, "👑", "worldboss", UiArt.mapIcon("worldboss"))
+	icon(
+		cached,
+		layers.icons,
+		"worldboss",
+		spot.id,
+		spot.x,
+		spot.z,
+		MapSymbol.glyph("worldboss"),
+		"worldboss",
+		UiArt.mapIcon("worldboss")
+	)
 end
 
 -- Owner 2026-12-07: an EXP spot per monster area of the map (Data/Areas), at the area's centre; colour, glyph and the
@@ -436,7 +456,7 @@ local function nodeIcons(cached: Cached, layers: { [string]: Frame })
 				item.id,
 				item.x,
 				item.z,
-				"●",
+				MapSymbol.glyph("node"),
 				"node",
 				UiArt.mapIcon("node", family),
 				color

@@ -312,27 +312,37 @@ UiPalette.map = {
 	lairCaption = "#F2C29A",
 	worldBoss = "#8FD8FF", -- S149b: the world boss's crown and its barrow (icy blue, apart from the event's red)
 	worldBossCaption = "#CDEBFA",
-	node = "#E8C25A",
-	vein = "#E8C25A",
+	-- Owner 2026-12-15 (minimap audit P3): gold is the quests' alone; ore is steel, the own flag rose, the guide
+	-- ("Go to") aquamarine, the animals' family tan (tests/uipalette: none of them near the quest's hue)
+	node = "#B8C4CC",
+	vein = "#B8C4CC",
 	bush = "#6FCF5A",
 	fishing = "#5AA8E8",
 	spawn = "#C9A45C",
 	quest = QUEST_GOLD,
-	guide = "#F2E28A",
-	flag = "#E8C25A",
+	guide = "#4FF0C8",
+	flag = "#FF8FC8",
 	event = "#E0564A",
 	party = "#4A8FE7",
 	npc = "#F2E8C9",
 	label = "#FFFFFF",
 	elite2 = "#C77BFF", -- the Elite II return timer line on the creature card
 	-- W28: monster dots on the minimap by family (Data/Families): one clear hue each, readable on the painted maps
-	famAnimal = "#F0C35A",
+	famAnimal = "#C98F6B",
 	famHumanoid = "#FF6A4A",
 	famUndead = "#B98CFF",
 	famBeast = "#FF9A3C",
 	famElemental = "#4FD8F0",
 	famDragon = "#5CE6A0",
 	dotOutline = "#140E0A",
+	-- Owner 2026-12-15 (minimap audit P3): monster dots by threat (Logic/LevelBand: grey band easy, green and white
+	-- even, yellow hard, red too strong), Elites ringed red; the compass's north on the iron rim (stone.face)
+	threatEasy = "#9A9A9A",
+	threatEven = "#5FCF6B",
+	threatHard = "#F08A3C",
+	threatDeadly = "#E0503F",
+	eliteRim = "#FF3B30",
+	compassNorth = "#FF9A8A",
 	-- Owner 2026-10-20 "Mapa": world map symbol categories (Logic/MapMarkers): one clear hue each, on a dark plate
 	catQuest = QUEST_GOLD, -- Q-fundament: was #F5C542, one quest gold (mark.story)
 	catShop = "#62D37E",
@@ -567,6 +577,27 @@ local function buildPairs(): { Pair }
 		add((tip :: any)[role], tip.header, UiPalette.MIN_TEXT, `itemTip.{role} on itemTip.header`)
 	end
 	add(tip.frame, tip.surface, UiPalette.MIN_EDGE, "itemTip.frame on itemTip.surface")
+	-- Owner 2026-12-15 (minimap audit P3, P4): the map's symbol and dot colours on the dark plate, north on the rim
+	local map = UiPalette.map
+	for _, key in
+		{
+			"quest",
+			"vein",
+			"node",
+			"flag",
+			"guide",
+			"famAnimal",
+			"threatEasy",
+			"threatEven",
+			"threatHard",
+			"threatDeadly",
+			"eliteRim",
+		}
+	do
+		add((map :: any)[key], map.plate, UiPalette.MIN_EDGE, `map.{key} on map.plate`)
+	end
+	add(map.compassNorth, UiPalette.stone.face, UiPalette.MIN_TEXT, "map.compassNorth on stone.face")
+	add(UiPalette.stone.text, UiPalette.stone.face, UiPalette.MIN_TEXT, "stone.text (compass) on stone.face")
 	return out
 end
 

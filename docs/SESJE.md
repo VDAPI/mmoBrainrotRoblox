@@ -16917,6 +16917,13 @@ Zgłoszenia właściciela z gry na żywo.
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
 
+## 2026-12-15 audyt-mapa faza 2 (wątek „Ulepsz mapę świata i minimapę”)
+
+5 gałęzi `zespol/mapa/*` scalonych: minimapa-s (Hud/Minimap, UiPalette.map, minimapZoom), mapa-symbole (MapMarkers,
+MapSymbol, WorldMap/Panels), mapa-okno-s (WorldMap/init, Overlay, Edges, GroundMenu, MapMarks, Logic/MapEdge),
+nawigacja-s (NavController, GuidePointer, StoryGuide, MapRoute.route, CardKit, QuestController), kamienie (Items,
+StonePlaces, StoneRenames, StonePicker, PortalShop, ItemSlot + UI/RestClock). Notatki rzeczy: `art/zespol/mapa/*/WPISY.md`.
+Czeka na S2 otwartego świata: mapa świat→kraina→okolica, malowana mapa w kafelkach, minimapa ciągła, wóz na posterunkach.
 ## Audyt lochy-R01: system lochów (pakiet `system`, 2026-12-15)
 P1 powroty do walki (DungeonService.ReturnsLeft/TakeReturn, DeathService, DeathScreen), P2 licznik wyjścia
 (DungeonController.exitBar, LeaveDungeon), P3/P7 teksty bramy i karty (DungeonWindow, CreatureCards, pl/en) z „Szukaj

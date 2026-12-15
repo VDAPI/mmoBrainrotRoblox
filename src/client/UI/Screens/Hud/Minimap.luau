@@ -26,6 +26,15 @@
 -- zoom). The level ranges at the closest zoom take a free spot or hide. The world map's filter (account setting
 -- `mapHide`) hides the same categories here (monster dots always stay). Party, own marks, the quest star and the event
 -- sit on round plates too.
+-- Owner 2026-12-15 (minimap audit R01, P3-P6, P8): monster dots by threat (LevelBand of the monster's level against the
+-- player's: grey easy, green even, orange hard, red too strong; Elites bigger, ringed red, with a skull), gold only for
+-- quests (UiPalette.map). One iron rim with the compass letters (they turn with the map in the rotating mode, every
+-- symbol and number stays upright) and the PvP zone as a small crest on the rim; + / - as rivets (PC under the pointer).
+-- The mouse wheel over the disc zooms, the step is saved (account setting `minimapZoom`); on a phone one rivet switches
+-- near / far. Monster dots reach as far as the disc shows (up to MONSTER_RANGE_MAX). A phone keeps plates at least
+-- PHONE_PLATE_MIN pixels on screen and shows only the six categories of PHONE_HIDE's complement (quest, party,
+-- passages, Elites, the guide target, boss / event). Hovering a symbol names it in a small bubble; a click still opens
+-- the world map.
 -- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on this
 -- map: a wanted player's skull on a red plate, a foe remembered from the death card ❖; off the disc an arrow on its edge.
 
@@ -38,12 +47,13 @@ local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local GroupColors = require(script.Parent.Parent.Parent.GroupColors)
+local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local MapSketch = require(script.Parent.Parent.Parent.MapSketch)
@@ -59,10 +69,11 @@ local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local NpcMarkState = require(script.Parent.Parent.Parent.NpcMarkState)
-local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
 local State = require(script.Parent.Parent.Parent.State)
 local ScoutRange = require(ReplicatedStorage.Shared.Logic.ScoutRange)
@@ -79,14 +90,31 @@ local WorldEvents = require(ReplicatedStorage.Shared.Logic.WorldEvents)
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+type UsedAs<T> = Fusion.UsedAs<T>
 
 local SIZE = 220
 local NAME_MIN = 11 -- the smallest text of the area's name under the minimap
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
-local MONSTER_RANGE = 140
-local MONSTER_DOTS = 60
+local ZOOM_DEFAULT = 2
+local ZOOM_SEND_DELAY = 0.6 -- s: wheel steps of a moment go to the server as one SetSetting (rate limit 2/s)
+local PHONE_NEAR, PHONE_FAR = 3, 1 -- the phone rivet's two steps
+-- Audit P5: monster dots as far as the disc shows, never past this (streaming radius 512, a dense hunting ground).
+local MONSTER_RANGE_MAX = 440
+local MONSTER_DOTS = 80
 local MAX_MARKS = 8
-local EDGE = SIZE / 2 - 14 -- pixels from the centre where the edge arrow sits
+local RING = 12 -- the iron rim, drawn over the disc's outer edge
+local INNER = SIZE / 2 - RING -- the visible radius of the map inside the rim
+local EDGE = INNER - 8 -- pixels from the centre where the edge arrow sits
+local NIT = 26 -- a rivet on the rim (+ / - on PC)
+local CREST = 24 -- the PvP zone crest on the rim
+local LETTER = 13 -- compass letters
+local HINT_RADIUS = 12 -- hover: how close (pixels) the pointer must be to a symbol
+-- Audit P6: on a phone the plates and the caption keep these sizes on screen (after the minimap's UIScale), and only
+-- quest, party, passages, Elites, the guide target and boss / event show; the rest is in the world map.
+local PHONE_PLATE_MIN = 16
+local PHONE_TEXT_MIN = 12
+local PHONE_HIDE: { [string]: boolean } =
+	{ shop = true, smith = true, bank = true, npc = true, node = true, mark = true, exp = true }
 local ELITE_PINS = 8 -- S78: edge markers of Elites beyond the disc (Scout's Eye)
 local ELITE_STARS = 10 -- elites audit 2026-12-15: Elites in the disc as their ★ / ★★ (Logic/Nameplate.badge)
 local ZONE_COLORS = {
@@ -94,15 +122,17 @@ local ZONE_COLORS = {
 	yellow = Theme.Zone.Yellow,
 	red = Theme.Zone.Red,
 }
+local ZONE_GLYPHS = { green = "✓", yellow = "!", red = "⚔" }
 -- S136: the drawing keeps its colours (Data/UiPalette.map)
 local MAP = UiPalette.map
 local ICONS: { [string]: { glyph: string, color: string } } = {
 	portal = { glyph = "◎", color = MAP.portal },
-	cave = { glyph = "⛰", color = MAP.cave },
-	dungeon = { glyph = "☠", color = MAP.dungeon },
-	node = { glyph = "•", color = MAP.node },
+	-- audit R01 mapa-okno P5: the same glyph as the world map's symbol (Logic/MapMarkers)
+	cave = { glyph = MapMarkers.byId.cave.glyph, color = MAP.cave },
+	dungeon = { glyph = MapMarkers.byId.dungeon.glyph, color = MAP.dungeon },
+	node = { glyph = MapMarkers.byId.node.glyph, color = MAP.node },
 	spawn = { glyph = "", color = MAP.spawn },
-	lair = { glyph = "☠", color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
+	lair = { glyph = MapMarkers.byId.lair.glyph, color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
 	worldBoss = { glyph = "👑", color = MAP.worldBoss }, -- S149b: the world boss's barrow (fixed) and the live boss
 }
 
@@ -139,6 +169,7 @@ type Candidate = {
 	priority: number,
 	mark: any,
 	faded: boolean?,
+	hint: string?, -- Locale key of its name (audit P8)
 }
 
 -- A moving marker's label on a round dark plate ringed in its colour (the world map's look).
@@ -169,22 +200,31 @@ local function ringOf(label: TextLabel, color: Color3)
 	end
 end
 
--- W28: the colour of a monster's dot: its family (Data/Families), so a glance tells beasts from undead from people;
--- unknown kinds keep the old group-size colour.
-local FAMILY_COLORS: { [string]: Color3 } = {
-	animal = Theme.tint(MAP.famAnimal),
-	humanoid = Theme.tint(MAP.famHumanoid),
-	undead = Theme.tint(MAP.famUndead),
-	beast = Theme.tint(MAP.famBeast),
-	elemental = Theme.tint(MAP.famElemental),
-	dragon = Theme.tint(MAP.famDragon),
+-- Audit P3 (owner 2026-12-15, replaces W28's family colours: the family stays in the world map and the bestiary): the
+-- colour of a monster's dot is its threat, from the same level bands as the hunting grounds' fill (Logic/LevelBand):
+-- grey easy (10+ levels under), green even (the green and white bands), orange hard, red too strong.
+local THREAT_COLORS: { [LevelBand.Band]: Color3 } = {
+	grey = Theme.tint(MAP.threatEasy),
+	green = Theme.tint(MAP.threatEven),
+	white = Theme.tint(MAP.threatEven),
+	yellow = Theme.tint(MAP.threatHard),
+	red = Theme.tint(MAP.threatDeadly),
 }
 local DOT_OUTLINE = Theme.tint(MAP.dotOutline)
-local function familyColor(model: Instance): Color3?
-	local id = model:GetAttribute("MonsterId")
-	local def = if type(id) == "string" then Monsters.get(id) else nil
-	local family = def and (def :: any).family
-	return if type(family) == "string" then FAMILY_COLORS[family] else nil
+local ELITE_RIM = Theme.tint(MAP.eliteRim)
+local function threatColor(model: Instance, playerLevel: number): Color3
+	local monsterLevel = model:GetAttribute("Level")
+	if type(monsterLevel) ~= "number" then
+		return THREAT_COLORS["white" :: LevelBand.Band]
+	end
+	return THREAT_COLORS[LevelBand.of(monsterLevel, playerLevel)]
+end
+
+-- Rotates a vector by `degrees` the way GuiObject.Rotation turns things on screen (clockwise, y down).
+local function turned(v: Vector2, degrees: number): Vector2
+	local a = math.rad(degrees)
+	local c, s = math.cos(a), math.sin(a)
+	return Vector2.new(v.X * c - v.Y * s, v.X * s + v.Y * c)
 end
 
 local function glyph(parent: Instance, text: string, color: string, position: Vector2, size: number, z: number?)
@@ -209,10 +249,49 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local labelsCovered = scope:Value(false) -- UI plan phase 2: an open window covers the minimap
 	local zone = State.Value({ "zone" })
 	local mapId = State.Value({ "character", "location", "map" })
-	local zoomIndex = scope:Value(2)
+	local zoomIndex = scope:Value(ZOOM_DEFAULT)
 	local scale = scope:Computed(function(use): number
 		return ZOOMS[use(zoomIndex)]
 	end)
+	-- Audit P5: the zoom step is the account's (SetSetting "minimapZoom"); the steps of a moment are sent once.
+	local savedZoom = State.Value({ "account", "settings", "minimapZoom" })
+	local zoomSending = false
+	local zoomToken = 0
+	scope:Observer(savedZoom):onBind(function()
+		local saved = Fusion.peek(savedZoom)
+		if not zoomSending and type(saved) == "number" then
+			zoomIndex:set(math.clamp(math.floor(saved), 1, #ZOOMS))
+		end
+	end)
+	local function setZoom(index: number)
+		index = math.clamp(index, 1, #ZOOMS)
+		if index == Fusion.peek(zoomIndex) then
+			return
+		end
+		zoomIndex:set(index)
+		zoomSending = true
+		zoomToken += 1
+		local token = zoomToken
+		task.delay(ZOOM_SEND_DELAY, function()
+			if token == zoomToken then
+				zoomSending = false
+				Net.Send("SetSetting", "minimapZoom", index)
+			end
+		end)
+	end
+	-- Audit P6: the minimap's UIScale on a phone (nil elsewhere): plates and the caption grow to stay readable.
+	local phoneScale = scope:Computed(function(use): number?
+		if not use(PhoneLayout.Compact) then
+			return nil
+		end
+		local place = use(PhoneLayout.Places).minimap
+		return if place and place.scale and place.scale > 0 then place.scale else nil
+	end)
+	-- A size of `base` pixels at scale 1, grown on a phone to keep `least` pixels on screen.
+	local function fit(base: number, least: number?): number
+		local factor = Fusion.peek(phoneScale)
+		return if factor then math.max(base, math.ceil((least or PHONE_PLATE_MIN) / factor)) else base
+	end
 
 	local canvas = scope:New("Frame")({
 		Name = "Canvas",
@@ -228,7 +307,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 	}) :: Frame
 	canvas.Parent = holder
 	local rotating = State.Value({ "account", "settings", "minimapRotate" })
-	local northPosition = scope:Value(UDim2.new(0.5, 0, 0, 12))
+	-- Audit P4: the map's turn on screen (degrees, 0 = north up); the compass letters ride the rim with it.
+	local mapTurn = scope:Value(0)
+	local playerPixel = Vector2.zero -- the canvas pixel under the disc's centre
 	local dynamic = scope:New("Frame")({
 		Name = "Dynamic",
 		BackgroundTransparency = 1,
@@ -339,15 +420,72 @@ local function Minimap(scope: Scope, props: Props): Instance
 		rim.Thickness = 1.5
 		rim.Transparency = 0.15
 		rim.Parent = dot
+		-- Audit P3: an Elite's skull (shown only on Elites)
+		local skull = Instance.new("TextLabel")
+		skull.Name = "Skull"
+		skull.AnchorPoint = Vector2.new(0.5, 0.5)
+		skull.Position = UDim2.fromScale(0.5, 0.5)
+		skull.Size = UDim2.fromScale(0.85, 0.85)
+		skull.BackgroundTransparency = 1
+		skull.Text = "☠"
+		skull.TextScaled = true
+		skull.FontFace = Theme.Fonts.BodyBold
+		skull.TextColor3 = Theme.tint(MAP.label)
+		skull.TextStrokeTransparency = 0.4
+		skull.ZIndex = 5
+		skull.Visible = false
+		skull.Parent = dot
 		dot.Parent = dynamic
 		dotPool[i] = dot
 	end
+	-- Audit P4: what stays upright while the map turns (the fixed symbols of a drawing join in `redraw`), and P6: the
+	-- moving markers' sizes at scale 1 (grown on a phone).
+	local uprightPool: { GuiObject } = { questStar, navGlyph, eventGlyph, bossGlyph, merchantGlyph }
+	local sized: { { label: GuiObject, base: number } } = {
+		{ label = questStar, base = MARKER },
+		{ label = navGlyph, base = 18 },
+		{ label = eventGlyph, base = MARKER + 2 },
+		{ label = bossGlyph, base = 22 },
+		{ label = merchantGlyph, base = 18 },
+	}
+	for _, label in markPool do
+		table.insert(uprightPool, label)
+		table.insert(sized, { label = label :: GuiObject, base = MARKER })
+	end
+	for _, label in partyPool do
+		table.insert(uprightPool, label)
+		table.insert(sized, { label = label :: GuiObject, base = MARKER - 2 })
+	end
+	for _, dot in dotPool do
+		table.insert(uprightPool, dot)
+	end
+	local dotBoost = 1 -- dots grow with the plates on a phone
+	scope:Observer(phoneScale):onBind(function()
+		for _, entry in sized do
+			local side = fit(entry.base)
+			entry.label.Size = UDim2.fromOffset(side, side)
+		end
+		dotBoost = fit(SYMBOL) / SYMBOL
+	end)
+	local uprightFixed: { GuiObject } = {} -- this drawing's symbols and level ranges
+	local uprightAngle = 0 -- the counter-rotation they carry now
+	-- Audit P8: what the pointer can name: this drawing's symbols and areas (canvas pixels) and the moving markers.
+	type Hint = { p: Vector2, key: string?, text: string? }
+	local fixedHints: { Hint } = {}
+	local areaHints: { { a1: Vector2, a2: Vector2, key: string, range: string } } = {}
+	local liveHints: { Hint } = {}
 
 	local current: MapSketch.Sketch? = nil
 	-- Owner 2026-10-20 "Mapa": the world map's filter (hidden categories) applies here too.
 	local hideSetting = State.Value({ "account", "settings", "mapHide" })
 	local hidden = scope:Computed(function(use): { [string]: boolean }
-		return MapMarkers.hiddenSet(use(hideSetting))
+		local set = MapMarkers.hiddenSet(use(hideSetting))
+		if use(phoneScale) then
+			for category in PHONE_HIDE do
+				set[category] = true
+			end
+		end
+		return set
 	end)
 	local redrawNow: () -> ()
 	local currentScale = 0
@@ -384,6 +522,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 			end
 		end
 		currentMap, currentScale = id, s
+		table.clear(uprightFixed)
+		table.clear(fixedHints)
+		table.clear(areaHints)
 		paintedShown = false
 		reliefShown = nil
 		current = MapSketch.get(id)
@@ -433,6 +574,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		-- level ranges at the closest zoom), under the icons.
 		local data = Areas.byMap[id]
 		local closest = s >= ZOOMS[#ZOOMS]
+		local phone = Fusion.peek(phoneScale) ~= nil -- no level ranges on a phone (the caption names the area)
 		local hide = Fusion.peek(hidden)
 		local levelLabels: { { area: Areas.Area, a1: Vector2, a2: Vector2, color: Color3 } } = {}
 		for _, area in (if data and not hide.area then data.areas else {}) :: { Areas.Area } do
@@ -449,7 +591,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 			f.BorderSizePixel = 0
 			f.ZIndex = 1
 			f.Parent = canvas
-			if closest then
+			table.insert(areaHints, { a1 = a1, a2 = a2, key = area.nameKey, range = `{area.lv[1]}–{area.lv[2]}` })
+			if closest and not phone then
 				table.insert(levelLabels, { area = area, a1 = a1, a2 = a2, color = color })
 			end
 		end
@@ -468,7 +611,30 @@ local function Minimap(scope: Scope, props: Props): Instance
 			local category = SKETCH_CATEGORY[icon.t]
 			if category and (category ~= "node" or s >= ZOOMS[2]) then
 				local family = if icon.id then string.match(icon.id, "^(%a+)_") else nil
+				local hint: string? = `worldmap.cat.{category}`
+				if icon.t == "portal" and icon.id then
+					local target = Maps.get(icon.id)
+					hint = if target then target.nameKey else hint
+				elseif icon.t == "cave" then
+					-- the sketch's cave has no id: the nearest cave portal of the map names it
+					local best, bestDistance = nil, math.huge
+					for _, portal in Portals.onMap(id) do
+						local d = (portal.x - icon.x) ^ 2 + (portal.z - icon.z) ^ 2
+						if portal.kind == "cave" and d < bestDistance then
+							best, bestDistance = portal, d
+						end
+					end
+					local target = best and Maps.get(best.target)
+					hint = if target then target.nameKey else hint
+				elseif icon.t == "dungeon" and icon.id then
+					local boss = Bosses.forRegion(icon.id)
+					hint = if boss then boss.nameKey else hint
+				elseif icon.t == "node" and icon.id then
+					local node = GatherNodes.get(icon.id)
+					hint = if node then node.nameKey else hint
+				end
 				add({
+					hint = hint,
 					key = `{icon.t}:{i}`,
 					category = category,
 					glyph = (ICONS[icon.t] or ICONS.node).glyph,
@@ -486,6 +652,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		-- S134i: the Elite II hideouts from the data (the living Elites nearby get their markers as before)
 		for _, lair in (if data then data.lairs or {} else {}) :: { Areas.Lair } do
 			add({
+				hint = lair.nameKey,
 				key = `lair:{lair.id}`,
 				category = "lair",
 				glyph = ICONS.lair.glyph,
@@ -517,6 +684,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if npc.map == id and not npc.decoration and not NpcMarkState.isHidden(npc.id) then
 				local mark = marks[npc.id]
 				add({
+					hint = npc.nameKey,
 					key = `npc:{npc.id}`,
 					category = MapMarkers.npcCategory(npc.services :: any, mark ~= nil),
 					glyph = npc.icon,
@@ -531,6 +699,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		if id == WorldBoss.Data.map then
 			local arena = WorldBoss.spot()
 			add({
+				hint = WorldBoss.def().nameKey,
 				key = "worldboss",
 				category = "worldboss",
 				glyph = ICONS.worldBoss.glyph,
@@ -540,9 +709,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 				faded = true,
 			})
 		end
+		local plateSide = fit(SYMBOL)
+		local nodeSide = fit(NODE_SYMBOL)
+		local artGrow = plateSide / SYMBOL
 		local function symbol(c: Candidate, at: Vector2)
 			local small = c.category == "node"
-			local side = if small then NODE_SYMBOL else SYMBOL
+			local side = if small then nodeSide else plateSide
 			local color = c.color or MapSymbol.color(c.category)
 			local holderFrame = Instance.new("Frame")
 			holderFrame.Name = c.key
@@ -551,7 +723,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 			holderFrame.Size = UDim2.fromOffset(side, side)
 			holderFrame.BackgroundTransparency = 1
 			holderFrame.ZIndex = 2
+			holderFrame.Rotation = uprightAngle
 			holderFrame.Parent = canvas
+			table.insert(uprightFixed, holderFrame)
+			table.insert(fixedHints, { p = at, key = c.hint })
 			local def = MapMarkers.byId[c.category]
 			local plate = MapSymbol.plate(holderFrame, if def then def.shape else "round", side, color, 2)
 			if c.faded then
@@ -562,17 +737,28 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if c.faded then
 				label.TextTransparency = 0.35
 			end
-			UiArtState.decorate(label, c.art, { tint = color, size = if small then NODE_ART else SYMBOL_ART })
+			UiArtState.decorate(
+				label,
+				c.art,
+				{ tint = color, size = math.floor((if small then NODE_ART else SYMBOL_ART) * artGrow + 0.5) }
+			)
 			local style = NpcMarkState.style(c.mark)
 			if style then
 				-- the quest mark as a badge on the plate's upper right (S25)
-				local badge = glyph(holderFrame, style.text, MAP.quest, Vector2.new(side - 1, 1), 13, 4)
+				local badge = glyph(
+					holderFrame,
+					style.text,
+					MAP.quest,
+					Vector2.new(side - 1, 1),
+					math.floor(13 * artGrow + 0.5),
+					4
+				)
 				badge.TextColor3 = style.color
 				badge.FontFace = Theme.Fonts.Display
 				badge.TextStrokeTransparency = 0
 			end
 		end
-		local layout = MapMarkers.layout(points, 1, { size = SYMBOL, spread = closest })
+		local layout = MapMarkers.layout(points, 1, { size = plateSide, spread = closest })
 		local obstacles: { { x: number, y: number } } = {}
 		for key, at in layout.placed do
 			symbol(candidates[key], Vector2.new(at.x, at.y))
@@ -605,7 +791,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			local text = `{entry.area.lv[1]}–{entry.area.lv[2]}`
 			local w = MapMarkers.textWidth(text, Theme.TextSize.Caption) + 4
 			local rect = { x0 = entry.a1.X, y0 = entry.a1.Y, x1 = entry.a2.X, y1 = entry.a2.Y }
-			local spot, cx, cy = MapMarkers.placeLabel(rect, w, Theme.TextSize.Caption, 1, obstacles, SYMBOL)
+			local spot, cx, cy = MapMarkers.placeLabel(rect, w, Theme.TextSize.Caption, 1, obstacles, plateSide)
 			if spot and cx and cy then
 				local levels = glyph(canvas, text, MAP.label, Vector2.new(cx, cy), 16, 2)
 				levels.TextScaled = false
@@ -613,6 +799,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 				levels.Size = UDim2.fromOffset(w, Theme.TextSize.Caption + 2)
 				levels.TextColor3 = entry.color
 				levels.TextStrokeTransparency = 0.1
+				levels.Rotation = uprightAngle
+				table.insert(uprightFixed, levels)
 			end
 		end
 	end
@@ -626,6 +814,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	scope:Observer(mapId):onChange(redraw)
 	scope:Observer(scale):onChange(redraw)
 	scope:Observer(level):onChange(redraw)
+	scope:Observer(phoneScale):onChange(redrawNow)
 	-- S119: redraw only when this map's painted picture appears or goes (its file loaded, /icons glyph | art);
 	-- other pictures loading (portraits, banners) leave the disc alone, the decorated icons refresh themselves.
 	local function repaint()
@@ -671,23 +860,32 @@ local function Minimap(scope: Scope, props: Props): Instance
 				-- The arrow shows where the character faces (S19), not the camera.
 				local facing = root.CFrame.LookVector
 				local characterHeading = math.deg(math.atan2(facing.X, -facing.Z))
-				if Fusion.peek(rotating) == true then
-					holder.Rotation = -heading
-					arrowRotation:set(characterHeading - heading)
-					local angle = math.rad(-heading)
-					local r = SIZE / 2 - 12
-					northPosition:set(UDim2.new(0.5, math.sin(angle) * r, 0.5, -math.cos(angle) * r))
-				else
-					holder.Rotation = 0
-					arrowRotation:set(characterHeading)
-					northPosition:set(UDim2.new(0.5, 0, 0, 12))
+				local turn = if Fusion.peek(rotating) == true then -heading else 0
+				holder.Rotation = turn
+				arrowRotation:set(characterHeading + turn)
+				-- the compass moves in whole degrees (no rim update for a camera that barely turns)
+				local rounded = math.floor(turn + 0.5)
+				if rounded ~= Fusion.peek(mapTurn) then
+					mapTurn:set(rounded)
+				end
+				-- symbols, numbers and skulls stay upright
+				if -turn ~= uprightAngle then
+					uprightAngle = -turn
+					for _, object in uprightPool do
+						object.Rotation = uprightAngle
+					end
+					for _, object in uprightFixed do
+						object.Rotation = uprightAngle
+					end
 				end
 			end
+			playerPixel = pixel
 			accumulator += dt
 			if accumulator < 0.4 then
 				return
 			end
 			accumulator = 0
+			table.clear(liveHints)
 			local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 			local function at(x: number, z: number): Vector2
 				return MapSketch.toPixel(sketch, currentScale, x, z)
@@ -705,6 +903,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if showQuest and target and target.x and target.z then
 				local p = at(target.x, target.z)
 				questStar.Position = UDim2.fromOffset(p.X, p.Y)
+				table.insert(liveHints, { p = p, key = "worldmap.cat.objective" })
 			end
 			-- Guide target (S25): the target itself, or an arrow on the edge when it is out of view / elsewhere.
 			local nav = Fusion.peek(NavTarget.Target)
@@ -725,6 +924,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if navPoint then
 				if navGlyph.Visible then
 					navGlyph.Position = UDim2.fromOffset(navPoint.X, navPoint.Y)
+					if nav then
+						table.insert(liveHints, { p = navPoint, key = nav.labelKey, text = nav.label })
+					end
 				else
 					local direction = navPoint - pixel
 					if direction.Magnitude > 0.01 then
@@ -751,6 +953,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 						local p = at(mark.x, mark.z)
 						label.Position = UDim2.fromOffset(p.X, p.Y)
 						label.Visible = true
+						table.insert(liveHints, { p = p, key = if icon then icon.nameKey else "worldmap.cat.mark" })
 					end
 				end
 			end
@@ -771,6 +974,11 @@ local function Minimap(scope: Scope, props: Props): Instance
 						local p = at(member.x - map.offset.x, member.z - map.offset.z)
 						partyPool[usedParty].Position = UDim2.fromOffset(p.X, p.Y)
 						partyPool[usedParty].Visible = true
+						table.insert(liveHints, {
+							p = p,
+							text = if type(member.name) == "string" then member.name else nil,
+							key = "worldmap.cat.party",
+						})
 					end
 				end
 			end
@@ -835,6 +1043,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 				eventGlyph.TextColor3 = Theme.tint(eventDef.color)
 				ringOf(eventGlyph, eventGlyph.TextColor3)
 				eventGlyph.TextTransparency = if event.phase == "warn" then 0.4 else 0
+				if eventGlyph.Visible then
+					table.insert(liveHints, { p = eventPoint, key = eventDef.nameKey })
+				end
 			end
 			-- S149b: the world boss while it wakes, fights or has just fallen
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())
@@ -847,6 +1058,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				if bossIn then
 					bossGlyph.Position = UDim2.fromOffset(bossPoint.X, bossPoint.Y)
 					bossGlyph.TextTransparency = fade
+					table.insert(liveHints, { p = bossPoint, key = WorldBoss.def().nameKey })
 				else
 					local direction = bossPoint - pixel
 					if direction.Magnitude > 0.01 then
@@ -871,6 +1083,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if merchantPoint then
 				if merchantIn then
 					merchantGlyph.Position = UDim2.fromOffset(merchantPoint.X, merchantPoint.Y)
+					table.insert(liveHints, { p = merchantPoint, key = "npc.wanderer.name" })
 				else
 					local direction = merchantPoint - pixel
 					if direction.Magnitude > 0.01 then
@@ -881,9 +1094,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 					end
 				end
 			end
-			-- Monsters nearby (S19: normal ones in the colour of their group size; elites audit 2026-12-15: elites as
-			-- their gold ★ / purple ★★, the edge arrows in the same colour).
-			-- S78: Elites up to MONSTER_RANGE + the Scout's Eye bonus; beyond the disc they get edge markers.
+			-- Monsters nearby. Audit P5 (2026-12-15): as far as the disc shows at this zoom (up to MONSTER_RANGE_MAX), P3:
+			-- normal ones in the colour of their threat; elites audit 2026-12-15: Elites as their gold ★ / purple ★★ (one
+			-- mark everywhere), the edge arrows in the same colour; past the star pool an Elite is a big dot with a skull.
+			-- S78: Elites up to that range + the Scout's Eye bonus; beyond the disc they get edge markers.
 			local eliteBonus = ScoutRange.bonus(
 				Fusion.peek(ownBonus),
 				if type(party) == "table" then party.members else nil,
@@ -893,21 +1107,21 @@ local function Minimap(scope: Scope, props: Props): Instance
 				root.Position.Z,
 				PathData.HOOK_RULES.scoutEye.shareRange
 			)
+			local range = math.min(MONSTER_RANGE_MAX, INNER / currentScale)
+			local playerLevel = Fusion.peek(level) or 1
 			local usedDots = 0
 			local usedStars = 0
 			local pins: { { distance: number, unit: Vector2, size: number, color: Color3 } } = {}
+			local seen: { { model: Model, p: Vector2, distance: number, variant: any } } = {}
 			local monsters = Workspace:FindFirstChild("Monsters")
 			if monsters then
 				for _, model in monsters:GetChildren() do
-					if usedDots >= MONSTER_DOTS then
-						break
-					end
 					if model:IsA("Model") and model:GetAttribute("Dead") ~= true then
 						local pivot = model:GetPivot().Position
 						local variant = model:GetAttribute("Variant")
 						local elite = variant == "elite" or variant == "elite2"
 						local distance = (pivot - root.Position).Magnitude
-						if distance <= MONSTER_RANGE + (if elite then eliteBonus else 0) then
+						if distance <= range + (if elite then eliteBonus else 0) then
 							local local_ = pivot - offset
 							local p = at(local_.X, local_.Z)
 							local direction = p - pixel
@@ -928,25 +1142,45 @@ local function Minimap(scope: Scope, props: Props): Instance
 								star.Size = UDim2.fromOffset(if variant == "elite2" then size * 1.6 else size, size)
 								star.Visible = true
 							else
-								usedDots += 1
-								-- W28: bigger dots (were 6 / 9 / 12) in the family's colour, elites ringed in gold
-								local size = if variant == "elite2" then 16 elseif variant == "elite" then 12 else 9
-								local dot = dotPool[usedDots]
-								dot.Position = UDim2.fromOffset(p.X, p.Y)
-								dot.Size = UDim2.fromOffset(size, size)
-								dot.BackgroundColor3 = familyColor(model)
-									or GroupColors.of(model:GetAttribute("GroupSize") :: number?)
-								local rim = dot:FindFirstChild("Rim") :: UIStroke?
-								if rim then
-									local elite = variant == "elite" or variant == "elite2"
-									rim.Color = if elite then Theme.Iron.Selected else DOT_OUTLINE
-									rim.Thickness = if variant == "elite2" then 3 elseif elite then 2.5 else 1.5
-								end
-								dot.Visible = true
+								table.insert(seen, { model = model, p = p, distance = distance, variant = variant })
 							end
 						end
 					end
 				end
+			end
+			-- more than the pool: Elites first, then the nearest
+			if #seen > MONSTER_DOTS then
+				table.sort(seen, function(a, b): boolean
+					local ea, eb =
+						a.variant == "elite" or a.variant == "elite2", b.variant == "elite" or b.variant == "elite2"
+					if ea ~= eb then
+						return ea
+					end
+					return a.distance < b.distance
+				end)
+			end
+			for i = 1, math.min(#seen, MONSTER_DOTS) do
+				local entry = seen[i]
+				local variant = entry.variant
+				local elite = variant == "elite" or variant == "elite2"
+				usedDots += 1
+				local size = math.floor(
+					(if variant == "elite2" then 20 elseif variant == "elite" then 16 else 9) * dotBoost + 0.5
+				)
+				local dot = dotPool[usedDots]
+				dot.Position = UDim2.fromOffset(entry.p.X, entry.p.Y)
+				dot.Size = UDim2.fromOffset(size, size)
+				dot.BackgroundColor3 = threatColor(entry.model, playerLevel)
+				local rim = dot:FindFirstChild("Rim") :: UIStroke?
+				if rim then
+					rim.Color = if elite then ELITE_RIM else DOT_OUTLINE
+					rim.Thickness = if variant == "elite2" then 3 elseif elite then 2.5 else 1.5
+				end
+				local skull = dot:FindFirstChild("Skull") :: TextLabel?
+				if skull then
+					skull.Visible = elite
+				end
+				dot.Visible = true
 			end
 			for i = usedDots + 1, MONSTER_DOTS do
 				dotPool[i].Visible = false
@@ -970,26 +1204,6 @@ local function Minimap(scope: Scope, props: Props): Instance
 			end
 		end)
 	)
-
-	local function zoomButton(text: string, delta: number, order: number): Instance
-		return scope:New("TextButton")({
-			LayoutOrder = order,
-			Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
-			BackgroundColor3 = Theme.Iron.Surface,
-			BackgroundTransparency = Theme.HudAlpha,
-			Text = text,
-			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Large,
-			TextColor3 = Theme.Iron.Text,
-			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-				scope:New("UIStroke")({ Color = Theme.Brass.Line, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
-			},
-			[OnEvent("Activated")] = function()
-				zoomIndex:set(math.clamp(Fusion.peek(zoomIndex) + delta, 1, #ZOOMS))
-			end,
-		})
-	end
 
 	local mapName = scope:Computed(function(use): string
 		local z = use(zone)
@@ -1058,9 +1272,17 @@ local function Minimap(scope: Scope, props: Props): Instance
 			}),
 			-- a long area name shrinks before it is cut (Studio test 2026-12-14: at Caption "Nawiedzone Ruiny · 24–31"
 			-- lost its levels)
+			-- audit P6: at least PHONE_TEXT_MIN on a phone's screen
 			scope:New("UITextSizeConstraint")({
-				MaxTextSize = Theme.TextSize.Body,
-				MinTextSize = NAME_MIN,
+				MaxTextSize = scope:Computed(function(use): number
+					local factor = use(phoneScale)
+					local phoneMin = if factor then math.ceil(PHONE_TEXT_MIN / factor) else Theme.TextSize.Body
+					return math.max(Theme.TextSize.Body, phoneMin)
+				end),
+				MinTextSize = scope:Computed(function(use): number
+					local factor = use(phoneScale)
+					return if factor then math.max(NAME_MIN, math.ceil(PHONE_TEXT_MIN / factor)) else NAME_MIN
+				end),
 			}),
 		},
 	}) :: TextLabel
@@ -1077,6 +1299,326 @@ local function Minimap(scope: Scope, props: Props): Instance
 	-- UI plan phase 4: + and − show while the pointer is over the minimap (always on a touch screen)
 	local hovered = scope:Value(false)
 
+	-- Audit P4: a point on the rim at `degrees` clockwise from the top (`inset` pixels in from the disc's edge), in the
+	-- root frame (the disc sits in its top right corner).
+	local function rimPoint(degrees: number, inset: number?): UDim2
+		local a = math.rad(degrees)
+		local r = SIZE / 2 - (inset or RING / 2)
+		return UDim2.new(1, -SIZE / 2 + math.sin(a) * r, 0, SIZE / 2 - math.cos(a) * r)
+	end
+	local function rivetLook(text: UsedAs<string>, side: UsedAs<number>): { Instance }
+		return {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			scope:New("UIStroke")({
+				Color = Theme.Stone.Edge,
+				Thickness = 1.5,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			}),
+			scope:New("TextLabel")({
+				Name = "Glyph",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = scope:Computed(function(use): UDim2
+					local px = use(side)
+					return UDim2.fromOffset(px, px)
+				end),
+				BackgroundTransparency = 1,
+				Text = text,
+				FontFace = Theme.Fonts.BodyBold,
+				TextScaled = true,
+				TextColor3 = Theme.Stone.Text,
+				ZIndex = 6,
+				[Children] = {
+					scope:New("UIPadding")({
+						PaddingTop = UDim.new(0.18, 0),
+						PaddingBottom = UDim.new(0.18, 0),
+						PaddingLeft = UDim.new(0.18, 0),
+						PaddingRight = UDim.new(0.18, 0),
+					}),
+				},
+			}),
+		}
+	end
+	-- + / − on PC (under the pointer) and on a tablet (always), on the rim's lower right
+	local rivetSide = scope:Computed(function(use): number
+		return if use(Device.Touch) == true then Theme.Size.MinTouch else NIT
+	end)
+	local function zoomRivet(text: string, delta: number, degrees: number): Instance
+		return scope:New("TextButton")({
+			Name = if delta > 0 then "ZoomIn" else "ZoomOut",
+			Visible = scope:Computed(function(use): boolean
+				if use(PhoneLayout.Compact) then
+					return false
+				end
+				return use(Device.Touch) == true or use(hovered)
+			end),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = rimPoint(degrees),
+			Size = scope:Computed(function(use): UDim2
+				local side = use(rivetSide)
+				return UDim2.fromOffset(side, side)
+			end),
+			BackgroundColor3 = Theme.Stone.Face,
+			AutoButtonColor = true,
+			Text = "",
+			ZIndex = 5,
+			[Children] = rivetLook(text, rivetSide),
+			[OnEvent("Activated")] = function()
+				setZoom(Fusion.peek(zoomIndex) + delta)
+			end,
+		})
+	end
+	-- the phone's rivet: near / far (a touch target of MinTouch on screen around a small rivet)
+	local phoneRivet = scope:New("TextButton")({
+		Name = "ZoomToggle",
+		Visible = scope:Computed(function(use): boolean
+			return use(phoneScale) ~= nil
+		end),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = rimPoint(225),
+		Size = scope:Computed(function(use): UDim2
+			local factor = use(phoneScale) or 1
+			local side = math.ceil(Theme.Size.MinTouch / factor)
+			return UDim2.fromOffset(side, side)
+		end),
+		BackgroundTransparency = 1,
+		Text = "",
+		ZIndex = 5,
+		[OnEvent("Activated")] = function()
+			setZoom(if Fusion.peek(zoomIndex) >= PHONE_NEAR then PHONE_FAR else PHONE_NEAR)
+		end,
+		[Children] = scope:New("Frame")({
+			Name = "Rivet",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = scope:Computed(function(use): UDim2
+				local factor = use(phoneScale) or 1
+				local side = math.ceil(22 / factor) -- 22 on screen
+				return UDim2.fromOffset(side, side)
+			end),
+			BackgroundColor3 = Theme.Stone.Face,
+			ZIndex = 5,
+			[Children] = rivetLook(
+				scope:Computed(function(use): string
+					return if use(zoomIndex) >= PHONE_NEAR then "−" else "+"
+				end),
+				scope:Computed(function(use): number
+					return math.ceil(22 / (use(phoneScale) or 1))
+				end)
+			),
+		}),
+	})
+	-- Audit P4: the compass letters ride the rim (they turn with the map; north up by default), north in its own colour
+	local compass: { Instance } = {}
+	for i, key in { "n", "e", "s", "w" } do
+		table.insert(
+			compass,
+			scope:New("TextLabel")({
+				Name = `Compass{string.upper(key)}`,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = scope:Computed(function(use): UDim2
+					return rimPoint((i - 1) * 90 + use(mapTurn))
+				end),
+				Size = UDim2.fromOffset(RING + 6, RING + 6),
+				BackgroundTransparency = 1,
+				Text = Text.T(scope, `minimap.compass.{key}`),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = scope:Computed(function(use): number
+					local factor = use(phoneScale)
+					return if factor then math.max(LETTER, math.ceil(PHONE_TEXT_MIN / factor)) else LETTER
+				end),
+				TextColor3 = if key == "n" then Theme.tint(MAP.compassNorth) else Theme.Stone.Text,
+				TextStrokeColor3 = Theme.Stone.Edge,
+				TextStrokeTransparency = 0.2,
+				ZIndex = 4,
+			})
+		)
+	end
+	-- Audit P4: the PvP zone as a small crest on the rim (top left) instead of a coloured ring; its tooltip names it
+	local zonePvp = scope:Computed(function(use): string
+		local z = use(zone)
+		return if type(z) == "table" and ZONE_COLORS[z.pvp] then z.pvp else "green"
+	end)
+	local crest = scope:New("Frame")({
+		Name = "ZoneCrest",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = rimPoint(315),
+		Size = scope:Computed(function(use): UDim2
+			local factor = use(phoneScale)
+			local side = if factor then math.max(CREST, math.ceil(PHONE_PLATE_MIN / factor)) else CREST
+			return UDim2.fromOffset(side, side)
+		end),
+		BackgroundColor3 = MapSymbol.PLATE_COLOR,
+		ZIndex = 5,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = UDim.new(0.3, 0) }),
+			scope:New("UIStroke")({
+				Thickness = 2,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = scope:Computed(function(use): Color3
+					return ZONE_COLORS[use(zonePvp)]
+				end),
+			}),
+			scope:New("TextLabel")({
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0.72, 0.72),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					return ZONE_GLYPHS[use(zonePvp)]
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextScaled = true,
+				TextColor3 = scope:Computed(function(use): Color3
+					return ZONE_COLORS[use(zonePvp)]
+				end),
+				ZIndex = 6,
+			}),
+		},
+	}) :: Frame
+	Tooltip.attach(
+		scope,
+		crest,
+		scope:Computed(function(use): string
+			return Text.get(use, `zone.{use(zonePvp)}`)
+		end)
+	)
+
+	-- Audit P8: the name bubble over the symbol under the pointer (the click still opens the world map)
+	local hint = scope:New("TextLabel")({
+		Name = "Hint",
+		Visible = false,
+		AnchorPoint = Vector2.new(0.5, 1),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, Theme.TextSize.Caption + 8),
+		BackgroundColor3 = Theme.Iron.Surface,
+		BackgroundTransparency = 0.05,
+		Text = "",
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Caption,
+		TextColor3 = Theme.Iron.Text,
+		ZIndex = 20,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Brass.Line,
+			}),
+			scope:New("UIPadding")({
+				PaddingLeft = UDim.new(0, 6),
+				PaddingRight = UDim.new(0, 6),
+			}),
+		},
+	}) :: TextLabel
+	local disc: Frame -- set below
+	local function hideHint()
+		hint.Visible = false
+	end
+	local function hintAt(screen: Vector2)
+		local size = disc.AbsoluteSize
+		if size.X <= 0 or not current or Fusion.peek(labelsCovered) then
+			hideHint()
+			return
+		end
+		-- the pointer in the disc's pixels, then on the canvas (undo the map's turn)
+		local d = (screen - disc.AbsolutePosition - size / 2) * (SIZE / size.X)
+		if d.Magnitude > INNER then
+			hideHint()
+			return
+		end
+		local q = playerPixel + turned(d, -holder.Rotation)
+		local best: Hint? = nil
+		local bestDistance = HINT_RADIUS * fit(SYMBOL) / SYMBOL
+		for _, list in { liveHints, fixedHints } do
+			for _, entry in list do
+				local distance = (entry.p - q).Magnitude
+				if distance < bestDistance and (entry.text or entry.key) then
+					best, bestDistance = entry, distance
+				end
+			end
+		end
+		local text: string? = nil
+		local at = q
+		if best then
+			text = best.text or (if best.key then Text.now(best.key) else nil)
+			at = best.p
+		else
+			-- over no symbol: the hunting ground under the pointer
+			for _, area in areaHints do
+				if q.X >= area.a1.X and q.X <= area.a2.X and q.Y >= area.a1.Y and q.Y <= area.a2.Y then
+					text = Text.now("area.label", { name = Text.now(area.key), range = area.range })
+					break
+				end
+			end
+		end
+		if not text or text == "" then
+			hideHint()
+			return
+		end
+		local offset = turned(at - playerPixel, holder.Rotation)
+		local y = SIZE / 2 + offset.Y
+		local below = y < 34 -- no room above near the disc's top
+		hint.AnchorPoint = Vector2.new(0.5, if below then 0 else 1)
+		hint.Position = UDim2.new(1, -SIZE / 2 + offset.X, 0, y + (if below then 14 else -14))
+		hint.Text = text
+		hint.Visible = true
+	end
+
+	disc = scope:New("CanvasGroup")({
+		Name = "Disc",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromOffset(SIZE, SIZE),
+		BackgroundColor3 = scope:Computed(function(use): Color3
+			local map = Maps.get(use(mapId) or "")
+			return MapSketch.background(if map then map.biome else "grass")
+		end),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			holder,
+			-- S25: click / tap = the world map, centred on the player. Audit P5 / P8: the wheel over it zooms, the
+			-- pointer over it names the symbol beneath (worked out from the drawing, so the button may stay on top).
+			scope:New("TextButton")({
+				Name = "OpenMap",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Text = "",
+				ZIndex = 9,
+				[OnEvent("Activated")] = function()
+					hideHint()
+					NavTarget.MapFocus:set({ zoom = 2 })
+					props.ShowWindow("map")
+				end,
+				[OnEvent("InputChanged")] = function(input: InputObject)
+					if input.UserInputType == Enum.UserInputType.MouseWheel then
+						setZoom(Fusion.peek(zoomIndex) + (if input.Position.Z > 0 then 1 else -1))
+					elseif input.UserInputType == Enum.UserInputType.MouseMovement then
+						hintAt(Vector2.new(input.Position.X, input.Position.Y))
+					end
+				end,
+				[OnEvent("MouseLeave")] = hideHint,
+			}),
+			scope:New("TextLabel")({
+				Name = "Player",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(22, 22),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					return if UiArtState.ready(use, PLAYER_ART) then "" else "▲"
+				end),
+				TextScaled = true,
+				TextColor3 = Theme.Iron.Link,
+				TextStrokeTransparency = 0,
+				Rotation = arrowRotation,
+				ZIndex = 10,
+				-- S119: the player silhouette (turns with the label) once loaded.
+				[Children] = ArtIcon.Image(scope, { Key = PLAYER_ART, Tint = Theme.Iron.Link, ZIndex = 10 }),
+			}),
+		},
+	}) :: Frame
+
 	local root = scope:New("Frame")({
 		Name = "Minimap",
 		LayoutOrder = 2,
@@ -1085,118 +1627,65 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end,
 		[OnEvent("MouseLeave")] = function()
 			hovered:set(false)
+			hideHint()
 		end,
 		Size = UDim2.fromOffset(SIZE + 44, SIZE + 46),
 		BackgroundTransparency = 1,
 		[Children] = {
 			PhoneLayout.UIScale(scope, "minimap"), -- W29
-			scope:New("CanvasGroup")({
-				Name = "Disc",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
-				Size = UDim2.fromOffset(SIZE, SIZE),
-				BackgroundColor3 = scope:Computed(function(use): Color3
-					local map = Maps.get(use(mapId) or "")
-					return MapSketch.background(if map then map.biome else "grass")
-				end),
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					holder,
-					-- S25: click / tap = the world map, centred on the player.
-					scope:New("TextButton")({
-						Name = "OpenMap",
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = "",
-						ZIndex = 9,
-						[OnEvent("Activated")] = function()
-							NavTarget.MapFocus:set({ zoom = 2 })
-							props.ShowWindow("map")
-						end,
-					}),
-					scope:New("TextLabel")({
-						Name = "Player",
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.5),
-						Size = UDim2.fromOffset(22, 22),
-						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							return if UiArtState.ready(use, PLAYER_ART) then "" else "▲"
-						end),
-						TextScaled = true,
-						TextColor3 = Theme.Iron.Link,
-						TextStrokeTransparency = 0,
-						Rotation = arrowRotation,
-						ZIndex = 10,
-						-- S119: the player silhouette (turns with the label) once loaded.
-						[Children] = ArtIcon.Image(scope, { Key = PLAYER_ART, Tint = Theme.Iron.Link, ZIndex = 10 }),
-					}),
-					scope:New("TextLabel")({
-						Name = "North",
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = northPosition,
-						Size = UDim2.fromOffset(16, 16),
-						BackgroundTransparency = 1,
-						Text = "N",
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Iron.Heading,
-						ZIndex = 10,
-					}),
-				},
-			}),
-			-- S136: the brass frame around the disc
+			disc,
+			-- Audit P4: one iron rim over the disc's edge (owner 2026-12-15: instead of the brass frame and the zone ring)
 			scope:New("Frame")({
-				Name = "Frame",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(1, -SIZE / 2, 0, SIZE / 2),
-				Size = UDim2.fromOffset(SIZE + 6, SIZE + 6),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					scope:New("UIStroke")({ Thickness = Theme.Size.FrameOuter, Color = Theme.Brass.Frame }),
-				},
-			}),
-			-- Ring with the zone colour
-			scope:New("Frame")({
-				Name = "Ring",
+				Name = "Rim",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.fromScale(1, 0),
 				Size = UDim2.fromOffset(SIZE, SIZE),
 				BackgroundTransparency = 1,
+				ZIndex = 3,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 					scope:New("UIStroke")({
-						Thickness = Theme.Stroke.Thick,
-						Color = scope:Computed(function(use): Color3
-							local z = use(zone)
-							return if type(z) == "table"
-								then ZONE_COLORS[z.pvp] or Theme.Iron.Heading
-								else Theme.Iron.Heading
-						end),
+						Thickness = RING,
+						Color = Theme.Stone.Face,
+						BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+					}),
+				},
+			}),
+			-- its two edges: dark outside, a light bevel inside
+			scope:New("Frame")({
+				Name = "RimEdge",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(SIZE, SIZE),
+				BackgroundTransparency = 1,
+				ZIndex = 3,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({
+						Thickness = 2,
+						Color = Theme.Stone.Edge,
+						BorderStrokePosition = Enum.BorderStrokePosition.Inner,
 					}),
 				},
 			}),
 			scope:New("Frame")({
-				Name = "Zoom",
-				-- W29: no zoom buttons on a phone in landscape (scaled they would be under MinTouch; the map window zooms);
-				-- UI plan phase 4: on PC only under the pointer
-				Visible = scope:Computed(function(use): boolean
-					if use(PhoneLayout.Compact) then
-						return false
-					end
-					return use(Device.Touch) == true or use(hovered)
-				end),
-				AnchorPoint = Vector2.new(0, 0),
-				Position = UDim2.fromOffset(0, SIZE - 2 * Theme.Size.MinTouch - 6),
-				Size = UDim2.fromOffset(Theme.Size.MinTouch, 2 * Theme.Size.MinTouch + 6),
+				Name = "RimBevel",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(1, -SIZE / 2, 0, SIZE / 2),
+				Size = UDim2.fromOffset(SIZE - 2 * RING, SIZE - 2 * RING),
 				BackgroundTransparency = 1,
+				ZIndex = 3,
 				[Children] = {
-					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-					zoomButton("+", 1, 1),
-					zoomButton("−", -1, 2),
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Thickness = 1, Color = Theme.Stone.Bevel, Transparency = 0.3 }),
 				},
 			}),
+			compass :: any,
+			crest,
+			zoomRivet("+", 1, 122),
+			zoomRivet("−", -1, 152),
+			phoneRivet,
+			hint,
 			-- UI plan phase 4 (plan §3 row 12): one caption under the disc instead of two lines: the monster area the
 			-- player stands in (S20: its name and levels in its band colour, S33: its profile's icon) or, outside one,
 			-- the map's or the zone's name; the tooltip names both. It sits inside the frame, so nothing hangs under it.
@@ -1208,6 +1697,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local covered = HudCover.covered(scope, root)
 	scope:Observer(covered):onBind(function()
 		labelsCovered:set(Fusion.peek(covered))
+		if Fusion.peek(covered) then
+			hideHint()
+		end
 	end)
 	return root
 end

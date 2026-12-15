@@ -790,7 +790,7 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 		preview = { kind = "boss", id = boss.id, glyph = "☠", color = Theme.Paper.Danger },
 		sections = sections,
 		actions = actions,
-		info = T("worldmap.card.group"),
+		info = T("worldmap.card.group", { n = limit }), -- Config.Boss.dailyRuns, like the short line
 	}
 end
 

@@ -90,7 +90,7 @@ describe("Boss quests (S98)", function()
 			expect(cave.boss).toBe(true)
 			expect(cave.region).toBe(def.region)
 			local items = q.reward.items or {}
-			expect(items[1].id).toBe("stone_dungeon_" .. def.region)
+			expect(items[1].id).toBe("stone_map") -- owner 2026-12-15: the dungeon stones became the Stone of Travel
 			expect(Items.get(items[1].id) ~= nil).toBe(true)
 			expect(q.reward.choice).toBeNil()
 		end

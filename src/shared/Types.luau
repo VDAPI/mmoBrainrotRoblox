@@ -494,6 +494,7 @@ export type Settings = {
 	ambientVolume: number, -- S26: area ambience loops (birds, wind, frogs, the waterfall)
 	quality: string, -- "high" | "medium" | "low" (W01: graphics level, Config.Graphics)
 	minimapRotate: boolean,
+	minimapZoom: number, -- owner 2026-12-15: the minimap's zoom step (1 = farthest; Hud/Minimap ZOOMS)
 	cameraSens: number, -- mouse/touch camera sensitivity multiplier
 	sellConfirm: boolean, -- ask before selling valuable items
 	-- S16: after a kill, target the next monster fighting us; S134d: standing without a target, fight back the

@@ -21,6 +21,18 @@ function MapSymbol.color(id: string): Color3
 	return Theme.tint(if type(hex) == "string" then hex else MAP.npc)
 end
 
+-- Glyph of a category (one-colour where a Roblox font has a fit; Logic/MapMarkers).
+function MapSymbol.glyph(id: string): string
+	local category = MapMarkers.byId[id]
+	return if category then category.glyph else "●"
+end
+
+-- Atlas key of a category's silhouette (Data/UiArt "mapa/..."), nil where it has none yet (the glyph stays).
+function MapSymbol.art(id: string): string?
+	local category = MapMarkers.byId[id]
+	return if category and category.art then `mapa/{category.art}` else nil
+end
+
 -- The dark plate of a symbol in its shape (round, diamond, square), ringed with `color`, centred in `parent`.
 function MapSymbol.plate(
 	parent: Instance,

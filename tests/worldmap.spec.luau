@@ -68,6 +68,18 @@ describe("World map data", function()
 			expect(pl[icon.nameKey] ~= nil and en[icon.nameKey] ~= nil).toBe(true)
 		end
 	end)
+
+	it("audit R01 P8: mark names are short and differ in each language", function()
+		for _, lang in { pl, en } :: { { [string]: string } } do
+			local seen = {}
+			for _, icon in MapMarks.list do
+				local name = lang[icon.nameKey]
+				expect(utf8.len(name) :: number <= 12).toBe(true)
+				expect(seen[name]).toBeNil()
+				seen[name] = true
+			end
+		end
+	end)
 end)
 
 describe("AccountSchema S25", function()

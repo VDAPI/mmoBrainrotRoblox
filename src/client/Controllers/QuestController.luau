@@ -55,6 +55,8 @@ local QuestController = {
 }
 
 local scope = Fusion.scoped(Fusion)
+-- Audit R01 P2: "Idź do" to a quest target (set in Start, once NavController is known).
+local walkToQuest: (target: QuestText.Target) -> () = function() end
 local WindowManager: any
 local NotificationController: any
 local SfxController: any
@@ -289,6 +291,11 @@ function QuestController.Init(registry)
 				OpenShop = function()
 					WindowManager.Open("huntshop") -- S134k: registered by NpcController
 				end,
+				-- audit R01 P2 (2026-12-15): a quest card's "Idź do" walks there
+				GoTo = function(target: QuestText.Target)
+					walkToQuest(target)
+					WindowManager.Close("quests")
+				end,
 				-- owner 2026-12-07: a quest card's "◎ Map" opens the world map on the quest's target (an NPC's card)
 				ShowOnMap = function(target: QuestText.Target)
 					NavTarget.MapFocus:set({
@@ -359,24 +366,26 @@ function QuestController.Init(registry)
 		end,
 	})
 	local Nav = registry.Get("NavController")
+	-- Audit R01 P2 (2026-12-15): "Idź do" of the tracker and the journal (the walk along the whole route)
+	walkToQuest = function(target: QuestText.Target)
+		local npc = if target.npc then Npcs.get(target.npc) else nil
+		Nav.Walk({
+			map = target.map,
+			x = target.x or 0,
+			z = target.z or 0,
+			npc = target.npc,
+			kind = if npc then "npc" else nil,
+			id = target.npc,
+			labelKey = if npc then npc.nameKey else "quest.tracker",
+		})
+	end
 	-- owner 2026-10-21: hidden under the loading / select screen (UI/HudGate)
 	local hud = HudGate.Layer(UIController.GetLayer("Screens"))
 	-- S101 / S129 / S130 / S149b: the world boss, world event, Blood Moon and tournament panels stand over the tracker;
 	-- owner 2026-10-21: in one column with it and the Elite II timers, round whatever the player moved (UI/HudSlots)
 	QuestTracker(scope, {
-		-- S25: the tracker's "→" guides to the quest target like "Guide" on the map.
-		Guide = function(target)
-			local npc = if target.npc then Npcs.get(target.npc) else nil
-			Nav.Guide({
-				map = target.map,
-				x = target.x or 0,
-				z = target.z or 0,
-				npc = target.npc,
-				kind = if npc then "npc" else nil,
-				id = target.npc,
-				labelKey = if npc then npc.nameKey else "quest.tracker",
-			})
-		end,
+		-- S25 / audit R01 P2 (2026-12-15): the tracker's "Idź do" walks to the quest target like "Idź do" on the map.
+		GoTo = walkToQuest,
 		-- owner 2026-12-08: an entry's "→" picks the quest the arrow leads to
 		Track = QuestController.Track,
 		-- S151b: a tracked achievement opens the achievements window on it (from the registry: no Deps cycle)
@@ -395,7 +404,7 @@ function QuestController.Init(registry)
 		hud
 	WorldBossPanel(scope, {
 		Guide = function(target)
-			Nav.Guide({ map = target.map, x = target.x, z = target.z, labelKey = target.labelKey })
+			Nav.Walk({ map = target.map, x = target.x, z = target.z, labelKey = target.labelKey })
 		end,
 		Sfx = function(key: string): boolean
 			return SfxController.Ui(key)
@@ -416,7 +425,7 @@ function QuestController.Init(registry)
 		hud
 	WorldEventPanel(scope, {
 		Guide = function(target)
-			Nav.Guide({ map = target.map, x = target.x, z = target.z, labelKey = target.labelKey })
+			Nav.Walk({ map = target.map, x = target.x, z = target.z, labelKey = target.labelKey })
 		end,
 	}).Parent =
 		hud
