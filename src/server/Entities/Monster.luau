@@ -1636,6 +1636,24 @@ local function regenerate(self: Monster, now: number, dt: number)
 	end
 end
 
+-- Warrior tree A (Interrupt, Data/WarriorRules.interrupt): breaks a cast or a blow being wound up the way a stun does,
+-- without holding the monster. True when a cast was broken (a blow's draw is broken silently).
+function Monster.Interrupt(self: Monster, now: number): boolean
+	if self.state == "dead" or self.state == "return" then
+		return false
+	end
+	self.windToken += 1
+	if self.state ~= "cast" then
+		return false
+	end
+	self.state = "chase"
+	self.castArea = nil
+	self.castAbility = nil
+	cancelDash(self)
+	resetProgress(self, now)
+	return true
+end
+
 -- One AI tick (MonsterService calls this at Combat.aiTickRate).
 function Monster.Step(self: Monster, now: number)
 	local state = self.state

@@ -858,6 +858,38 @@ motions.lastBastion = {
 	hit = 0.18,
 }
 
+-- Duel (Warrior tree A, Champion): the weapon drawn back over the shoulder, then thrust out at arm's length at the enemy
+-- (the challenge, hit 0.22) with the free hand pulled back; a short hold, then the guard comes up.
+local DUEL_POINT: Pose = merge(STAND, {
+	root = { -3, 10, 0, -0.1 },
+	rShoulder = { 92, 0, 6 },
+	rElbow = { 6, 0, 0 },
+	lShoulder = { 20, 0, -40 },
+	lElbow = { 70, 0, 0 },
+	waist = { -6, 14, 0 },
+})
+motions.duel = {
+	keys = {
+		k(
+			0.1,
+			merge(STAND, {
+				root = { 2, -6, 0, 0 },
+				rShoulder = { 130, 0, 30 },
+				rElbow = { 80, 0, 0 },
+				lShoulder = { 40, 0, -20 },
+				lElbow = { 60, 0, 0 },
+				waist = { 6, -10, 0 },
+			}),
+			"out"
+		),
+		k(0.22, DUEL_POINT, "snap"),
+		k(0.5, merge(DUEL_POINT, { rShoulder = { 88, 0, 6 }, waist = { -4, 12, 0 } }), "inOut"),
+		k(0.75, GUARD, "inOut"),
+	},
+	recover = 0.3,
+	hit = 0.22,
+}
+
 -- S74 (ROZWOJ 14.2): the six path skills.
 -- Intercept: a quick crouch behind the shield, then a leaping dive to the ally (airborne with the shield forward at the
 -- hit, 0.15, when the server moves the body), a heavy landing on bent knees and the guard taken over the ally.

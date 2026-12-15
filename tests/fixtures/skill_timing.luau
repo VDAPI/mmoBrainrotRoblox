@@ -250,6 +250,15 @@ local skills: { [string]: Timing } = {
 		loopTo = false,
 		lock = false,
 	},
+	duel = {
+		hitDelay = 0.22,
+		hit = 0.22,
+		release = false,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = false,
+	},
 	earthquake = {
 		hitDelay = 0.48,
 		hit = 0.48,

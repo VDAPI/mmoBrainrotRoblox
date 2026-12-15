@@ -82,6 +82,8 @@ local SkillGeom = require(Shared.Logic.SkillGeom)
 local Traits = require(Shared.Logic.Traits)
 local Types = require(Shared.Types)
 local Vigilance = require(Shared.Logic.Vigilance)
+local WarriorHooks = require(Shared.Logic.WarriorHooks)
+local WarriorRules = require(Shared.Data.WarriorRules)
 
 local log = Log.new("CombatService")
 
@@ -115,6 +117,9 @@ local CombatService = {
 	TelegraphResolved = Signal.new(),
 	-- S155: (player, monster entity) after a player's basic attack hit a monster (not dodged); TutorialService
 	BasicHit = Signal.new(),
+	-- Warrior tree A: (player, target entity, result, options?) after any hit of a player that was not dodged
+	-- (monsters and players; WarriorService: challenged, exposed, interruptLock, bleedBurst)
+	PlayerHit = Signal.new(),
 }
 
 export type KillInfo = {
@@ -772,6 +777,14 @@ local function classLineMul(player: Player, target: Player): number
 	)
 end
 
+-- Warrior tree A: other services add % damage of a player's hits on a target (WarriorService: challenged, Duel,
+-- Arena Law); like the hook providers, so this service never requires them.
+local offenseProviders: { (player: Player, targetEntity: any) -> number } = {}
+
+function CombatService.RegisterOffenseProvider(provider: (player: Player, targetEntity: any) -> number)
+	table.insert(offenseProviders, provider)
+end
+
 -- Damage multiplier from the attacker's legendary effects against this target.
 local function offensiveMultiplier(player: Player, targetEntity: any): number
 	local mult = 1
@@ -825,6 +838,10 @@ local function offensiveMultiplier(player: Player, targetEntity: any): number
 	local perEnemy = hook(player, "damagePerEnemy")
 	if perEnemy > 0 then
 		mult += perEnemy * enemiesNear(player) / 100
+	end
+	-- Warrior tree A (WarriorService): challenged, Duel, Arena Law
+	for _, provider in offenseProviders do
+		mult += provider(player, targetEntity) / 100
 	end
 	-- S72 Fury (ROZWOJ 10.4): +furyDamage % per stack.
 	local stacks = StatusEffectService.FuryStacks(player)
@@ -1018,6 +1035,38 @@ local function onMonsterDied(monster: any)
 end
 
 -- Damage pipeline --------------------------------------------------------------------------------------
+
+-- Warrior tree A (Bleed Burst): `amount` of the player's damage at once on `entity` (a monster or an attackable
+-- player), no roll, no multipliers (the bleed ticks had them), shown as a bleed number. Returns what was dealt.
+function CombatService.DotBurst(player: Player, entity: any, amount: number): number
+	if amount <= 0 or not entity or overCap(player, entity) then
+		return 0
+	end
+	local selfEntity = EntityService.GetPlayerEntity(player)
+	local at = EntityService.Position(entity)
+	local dealt = 0
+	if entity.kind == "monster" and entity.monster and entity.monster:IsAlive() then
+		local taken = entity.monster:TakeDamage(amount, player)
+		dealt = if type(taken) == "number" then taken else amount
+	elseif entity.kind == "player" and entity.player and PvpService.CanAttack(player, entity.player) then
+		local _, filtered = ResourceService.Damage(entity.player, amount, "bleed")
+		dealt = filtered
+	else
+		return 0
+	end
+	if at then
+		queueFx(at, {
+			k = "dmg",
+			e = entity.id,
+			s = if selfEntity then selfEntity.id else nil,
+			a = math.floor(dealt),
+			c = false,
+			d = false,
+			el = DamageText.dotElement("bleed"),
+		})
+	end
+	return dealt
+end
 
 -- S77 (ROZWOJ 11.5): Spotting. Basic attacks, Aimed Shot and the Royal Falcon's strikes leave a short vulnerability
 -- (enemyWeak: the strongest counts, so it fills the gaps between Hunter's Marks). Nothing without the node.
@@ -1237,7 +1286,7 @@ local function onBlock(player: Player, entity: any?, pvp: boolean)
 	local state = attackerState(player)
 	state.blocks = Block.record(state.blocks or {}, os.clock(), SkillData.BLOCK.window)
 	-- ROZWOJ 10.3: Block returns energy; only with block from path nodes (Parry alone gives none)
-	if CombatService.NodeHook(player, "block") > 0 then
+	if CombatService.NodeHook(player, "block") > 0 or CombatService.NodeHook(player, "parry") > 0 then
 		ResourceService.Add(player, "energy", HOOK_RULES.blockEnergy)
 	end
 	local heal = hook(player, "blockHeal")
@@ -1251,6 +1300,32 @@ local function onBlock(player: Player, entity: any?, pvp: boolean)
 	if healed > 0 and entity then
 		queueFx(EntityService.Position(entity), { k = "heal", e = entity.id, s = entity.id, a = math.floor(healed) })
 	end
+end
+
+-- Warrior tree A (Data/WarriorRules.parry): the block chance of a regular blow on `player` (block + parry share one
+-- chance and the cap) and whether a "block" roll is a parry (the parry hook, a two-handed weapon, no shield).
+local function guardOf(player: Player, pvp: boolean): (number, boolean)
+	local parry = hook(player, "parry")
+	local chance = Traits.blockChance(WarriorHooks.blockChance(hook(player, "block"), parry), pvp)
+	if parry <= 0 then
+		return chance, false
+	end
+	local types = EquipmentService.WeaponTypes(player)
+	local twoHanded = WarriorRules.parry.twoHanded[types.main or ""] == true
+	return chance, WarriorHooks.parries(parry, twoHanded, Block.hasShield(types.offhand))
+end
+
+-- A parried blow lands after all: rolled again without dodge, miss or block, at WarriorRules.parry.mul of its damage.
+local function landParry(attacker: any, defender: any, params: Damage.Params): Damage.Result
+	local again = table.clone(params)
+	again.canDodge = false
+	again.block = nil
+	local landed = Damage.computeDamage(attacker, defender, again, rng)
+	landed.amount = WarriorHooks.parried(landed.amount, WarriorRules.parry.mul)
+	if landed.dotBase then
+		landed.dotBase = WarriorHooks.parried(landed.dotBase, WarriorRules.parry.mul)
+	end
+	return landed
 end
 
 -- Defined after DealDamage (it calls it); the PvP branch of DealDamage calls it too.
@@ -1420,14 +1495,19 @@ function CombatService.DealDamage(
 			local miss = math.min(StatusEffectService.Max(selfEntity, "misfortune"), BuffCategories.caps.enemyMiss)
 			pvpParams.miss = miss * Combat.pvp.misfortune
 		end
+		local parrying = false
 		if pvpRegular then
 			-- S64 (STATY 8): the target's block, half after blockCap.
-			-- path nodes (Block, Shield Master; S75) join this sum through SkillService.PassiveHook (ROZWOJ 10.3)
-			pvpParams.block = Traits.blockChance(hook(target, "block"), true)
+			-- path nodes (Block, Shield Master; S75) join this sum through SkillService.PassiveHook (ROZWOJ 10.3);
+			-- Warrior tree A: the parry hook too (guardOf)
+			pvpParams.block, parrying = guardOf(target, true)
 		end
 		result = Damage.computeDamage(attacker, defender, pvpParams, rng)
 		if result.blocked then
 			onBlock(target, targetEntity, true)
+			if parrying then
+				result = landParry(attacker, defender, pvpParams)
+			end
 		end
 		if not result.dodged then
 			-- S63: Bonebreaker on the attacker (from players only) counts in PvP alone; monsters take full hits.
@@ -1476,6 +1556,9 @@ function CombatService.DealDamage(
 	end
 
 	ResourceService.MarkCombat(player)
+	if not result.dodged then
+		CombatService.PlayerHit:Fire(player, targetEntity, result, options)
+	end
 	if weakState and not result.dodged then
 		weakState.weakStacks = math.min(maxStacks, (weakState.weakStacks or 0) + 1)
 	end
@@ -1877,16 +1960,24 @@ local function monsterHitsPlayer(
 	end
 	local regular = baseParams.canDodge ~= false
 	local params = table.clone(baseParams)
+	local parrying = false
 	if regular then
 		if monster.entity then
 			-- S61: misfortune on the monster (regular attacks only; red zones come with canDodge = false, never miss).
 			params.miss = math.min(StatusEffectService.Max(monster.entity, "misfortune"), BuffCategories.caps.enemyMiss)
 		end
 		-- S64 (STATY 3, 5): the player's block (shield trait, lines, later nodes), regular blows only.
-		-- path nodes (Block, Shield Master; S75) join this sum through SkillService.PassiveHook (ROZWOJ 10.3)
-		params.block = Traits.blockChance(hook(player, "block"), false)
+		-- path nodes (Block, Shield Master; S75) join this sum through SkillService.PassiveHook (ROZWOJ 10.3);
+		-- Warrior tree A: the parry hook too (guardOf)
+		params.block, parrying = guardOf(player, false)
 	end
-	local result = Damage.computeDamage(MonsterStats.asAttacker(monster.stats), defender, params, rng)
+	local monsterAttacker = MonsterStats.asAttacker(monster.stats)
+	local result = Damage.computeDamage(monsterAttacker, defender, params, rng)
+	local parried = false
+	if result.blocked and parrying then
+		result = landParry(monsterAttacker, defender, params)
+		parried = true
+	end
 	if not result.dodged and monster.entity then
 		-- S63 (STATY 6): Bonebreaker on the monster; red zones and bosses come this way too.
 		local weaken = StatusEffectService.CategoryValue(monster.entity, "enemyDamageDown")
@@ -1896,7 +1987,7 @@ local function monsterHitsPlayer(
 	end
 	local playerEntity = EntityService.GetPlayerEntity(player)
 	local position = EntityService.Position(playerEntity or { model = player.Character } :: any)
-	if result.blocked then
+	if result.blocked or parried then
 		onBlock(player, playerEntity, false)
 	end
 	if style and monster.entity and playerEntity then

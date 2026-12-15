@@ -1898,8 +1898,9 @@ T.describe("S75 Warrior base and path skills", function()
 			lastBastion = "guardian:60",
 			carnage = "berserker:60",
 			advanceOrder = "standard:60",
+			duel = "champion:26", -- Warrior tree A (the Champion's trunk)
 		})
-		T.expect(actives).toBe(24)
+		T.expect(actives).toBe(25) -- Warrior tree A: + Duel
 	end)
 
 	T.it("Battle Cry works on the Warrior only (team copy comes from the Commander's Voice node)", function()

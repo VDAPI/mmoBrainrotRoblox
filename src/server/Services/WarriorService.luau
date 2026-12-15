@@ -1,0 +1,530 @@
+--!strict
+-- Warrior tree, variant A (art/zespol/drzewka/wojownik/HAKI.md): the server side of the Warrior's new path hooks.
+-- Pure rules in Logic/WarriorHooks, fixed numbers in Data/WarriorRules, hook values from the nodes (CombatService.Hook).
+--   challenged     Champion: the Duel's target (effect "challenged" from this player) or else the last enemy hit by a
+--                  single-target skill within WarriorRules.challenged.memory s: +hook % damage to it, -hook % from it
+--   duel           the skill's "challenged" effect: both sides +value % against each other, other enemies -others %
+--                  on the Warrior, a challenged player outside the circle is slowed (PvP: half as long, StatusEffect)
+--   exposed        a finisher's hit leaves a vulnerability of hook % (category enemyWeak: the strongest one counts)
+--   interruptLock  Shield Bash, War Stomp and Charge break a player's channel and lock that skill (x PvP CC), or a
+--                  monster's wind-up (never a boss or an Elite II)
+--   bleedBurst     at hook stacks of the player's bleeds on a target the unpaid rest falls at once (+ a splash)
+--   ward           the selected party member gets an intercept of hook %; the Warrior takes more; its death costs HP
+--   soloArena      one enemy nearby: +hook % dealt, -hook % taken; a crowd: +penalty % taken
+--   stillStance    standing still: -hook % damage taken
+--   lastStandShared  a lethal blow leaves 1 HP, then every such node waits WarriorRules.lastStand.lock together
+-- (parry and bleedStacks live in CombatService and StatusEffectService, furyAny in Logic/Fury.cap.)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage.Shared
+
+local Config = require(Shared.Config)
+local Paths = require(Shared.Logic.Paths)
+local SkillData = require(Shared.Data.Skills)
+local Skills = require(Shared.Logic.Skills)
+local WarriorHooks = require(Shared.Logic.WarriorHooks)
+local WarriorRules = require(Shared.Data.WarriorRules)
+
+local WarriorService = {
+	Name = "WarriorService",
+	Deps = {
+		"CombatService",
+		"StatusEffectService",
+		"SkillService",
+		"EntityService",
+		"ResourceService",
+		"PartyService",
+		"PvpService",
+		"StatService",
+		"CharacterService",
+		"PlayerStateService",
+	},
+}
+
+-- Effect kinds and keys of this service.
+local CHALLENGED = "challenged"
+local DUEL_SKILL = "duel"
+local WARD_LOSS_KEY = "warrior_wardLoss"
+-- The sources a duel or an arena counts (no damage over time, admin or world damage).
+local HIT_SOURCES: { [string]: boolean } = { monster = true, pvp = true, intercept = true }
+
+local CombatService: any
+local StatusEffectService: any
+local SkillService: any
+local EntityService: any
+local ResourceService: any
+local PartyService: any
+local PvpService: any
+local StatService: any
+local CharacterService: any
+local PlayerStateService: any
+
+local challenges: { [Player]: WarriorHooks.Challenge } = {}
+local duels: { [Player]: any } = {} -- the entity of the player's last Duel (checked against its effect)
+local stances: { [Player]: WarriorHooks.Stance } = {}
+local wards: { [Player]: Player } = {}
+local bursts: { [string]: number } = {} -- `<userId>|<entity id>` -> os.clock() of the last Bleed Burst
+local lastStandLock: { [Player]: number } = {}
+
+local function hook(player: Player, id: string): number
+	return CombatService.Hook(player, id)
+end
+
+-- The entity that struck: a Monster's entity for "monster" / "intercept", a Player's entity for "pvp".
+local function attackerEntity(source: string, attacker: any?): any?
+	if not attacker then
+		return nil
+	end
+	if source == "pvp" then
+		return EntityService.GetPlayerEntity(attacker)
+	end
+	return if type(attacker) == "table" then attacker.entity else nil
+end
+
+-- Challenged and Duel ------------------------------------------------------------------------------------------
+
+-- The player's Duel with its breakpoints (Logic/Paths.effectiveFor) and its rank (1 at least: the effect exists only
+-- after a cast); nil without a character.
+local function duelDef(player: Player): (SkillData.SkillDef?, number)
+	local char = PlayerStateService.GetCharacter(player)
+	if not char then
+		return nil, 1
+	end
+	local rank = math.max(1, Paths.skillRank(char, DUEL_SKILL))
+	local def = Paths.effectiveFor(char, DUEL_SKILL, Paths.weaponTypesOf(char.equipment), rank)
+	return def, rank
+end
+
+-- The running Duel effect of `player` on `entity`, or nil.
+local function duelOn(player: Player, entity: any?): any?
+	if not entity then
+		return nil
+	end
+	return StatusEffectService.FromSource(entity, CHALLENGED, player)
+end
+
+-- The entity of the player's running Duel, or nil.
+local function duelTarget(player: Player): any?
+	local entity = duels[player]
+	if entity and duelOn(player, entity) then
+		return entity
+	end
+	duels[player] = nil
+	return nil
+end
+
+-- Whether `entity` is the player's challenged one (the Duel's or the memory of a single-target hit).
+local function isChallenged(player: Player, entity: any?): boolean
+	if not entity then
+		return false
+	end
+	local duel = duelTarget(player)
+	if duel then
+		return duel == entity
+	end
+	return WarriorHooks.challenged(challenges[player], os.clock(), WarriorRules.challenged.memory) == entity.id
+end
+
+-- % more damage of the player's hits on `target`.
+local function offense(player: Player, target: any): number
+	local pct = WarriorHooks.challengedPct(
+		hook(player, "challenged"),
+		isChallenged(player, target),
+		WarriorRules.challenged.cap
+	)
+	local duel = duelOn(player, target)
+	if duel then
+		pct += duel.value
+	end
+	-- the challenged side of a Duel hits its Warrior harder too
+	if target.kind == "player" and target.player then
+		local me = EntityService.GetPlayerEntity(player)
+		local theirs = duelOn(target.player, me)
+		if theirs then
+			pct += theirs.value
+		end
+	end
+	local soloHook = hook(player, "soloArena")
+	if soloHook > 0 then
+		local dealt = WarriorHooks.soloArena(
+			soloHook,
+			WarriorService.EnemiesNear(player),
+			WarriorRules.soloArena.crowd,
+			WarriorRules.soloArena.penalty
+		)
+		pct += dealt
+	end
+	return pct
+end
+
+-- Enemies within WarriorRules.soloArena.radius: living monsters and players this one may attack.
+function WarriorService.EnemiesNear(player: Player): number
+	local entity = EntityService.GetPlayerEntity(player)
+	local at = entity and EntityService.Position(entity)
+	if not at then
+		return 0
+	end
+	local radius = WarriorRules.soloArena.radius
+	local count = 0
+	for _, other in EntityService.QueryMonsters(at, radius) do
+		if other.monster and other.monster:IsAlive() then
+			count += 1
+		end
+	end
+	for _, other in EntityService.QueryPlayers(at, radius) do
+		local p = other.player
+		if p and p ~= player and not ResourceService.IsDead(p) and (PvpService.CanAttack(player, p)) then
+			count += 1
+		end
+	end
+	return count
+end
+
+-- % less damage taken (own entries of StatusEffectService's reduction).
+local function reduction(player: Player, source: string, attacker: any?): number
+	if not HIT_SOURCES[source] then
+		return 0
+	end
+	local pct = 0
+	local from = attackerEntity(source, attacker)
+	local challengedHook = hook(player, "challenged")
+	if challengedHook > 0 and from and isChallenged(player, from) then
+		pct += WarriorHooks.challengedPct(challengedHook, true, WarriorRules.challenged.cap)
+	end
+	local duel = duelTarget(player)
+	if duel and from ~= duel then
+		local def, rank = duelDef(player)
+		if def then
+			pct += Skills.valueAt(def, "others", rank)
+		end
+	end
+	local soloHook = hook(player, "soloArena")
+	if soloHook > 0 then
+		local _, less = WarriorHooks.soloArena(
+			soloHook,
+			WarriorService.EnemiesNear(player),
+			WarriorRules.soloArena.crowd,
+			WarriorRules.soloArena.penalty
+		)
+		pct += less
+	end
+	local still = hook(player, "stillStance")
+	if still > 0 and WarriorHooks.stanceHeld(stances[player], os.clock(), WarriorRules.stillStance.after) then
+		pct += still
+	end
+	return pct
+end
+
+-- % more damage taken (StatusEffectService amplifiers).
+local function amplify(player: Player, source: string, attacker: any?): number
+	if not HIT_SOURCES[source] then
+		return 0
+	end
+	local pct = 0
+	-- the Duel: the challenged one (a monster or a player) hits the Warrior harder too
+	local from = attackerEntity(source, attacker)
+	local duel = duelTarget(player)
+	if duel and from == duel then
+		local effect = duelOn(player, duel)
+		if effect then
+			pct += effect.value
+		end
+	end
+	local soloHook = hook(player, "soloArena")
+	if soloHook > 0 then
+		local _, _, more = WarriorHooks.soloArena(
+			soloHook,
+			WarriorService.EnemiesNear(player),
+			WarriorRules.soloArena.crowd,
+			WarriorRules.soloArena.penalty
+		)
+		pct += more
+	end
+	if wards[player] and hook(player, "ward") > 0 then
+		pct += WarriorRules.ward.takenPct
+	end
+	return pct
+end
+
+-- Hits ---------------------------------------------------------------------------------------------------------
+
+local function burst(player: Player, target: any)
+	local threshold = hook(player, "bleedBurst")
+	if threshold <= 0 or not target then
+		return
+	end
+	local key = `{player.UserId}|{target.id}`
+	local t = os.clock()
+	local rules = WarriorRules.bleedBurst
+	local stacks = StatusEffectService.StacksBy(target, "bleed", player)
+	if not WarriorHooks.burstReady(stacks, threshold, bursts[key], t, rules.gap) then
+		return
+	end
+	local rest = StatusEffectService.DrainDot(target, "bleed", player)
+	local main, side = WarriorHooks.burstAmounts(rest, rules.splash)
+	if main <= 0 then
+		return
+	end
+	bursts[key] = t
+	local at = EntityService.Position(target)
+	CombatService.DotBurst(player, target, main)
+	if not at or side <= 0 then
+		return
+	end
+	for _, other in EntityService.QueryMonsters(at, rules.radius) do
+		if other ~= target and other.monster and other.monster:IsAlive() then
+			CombatService.DotBurst(player, other, side)
+		end
+	end
+	for _, other in EntityService.QueryPlayers(at, rules.radius) do
+		if other ~= target and other.player and other.player ~= player then
+			CombatService.DotBurst(player, other, side)
+		end
+	end
+end
+
+local function interrupt(player: Player, target: any, skillId: string)
+	local lock = hook(player, "interruptLock")
+	if lock <= 0 or not WarriorRules.interrupt.skills[skillId] then
+		return
+	end
+	if target.kind == "player" and target.player then
+		local seconds = WarriorHooks.lockSeconds(lock, true, Config.PvpCcMultiplier, WarriorRules.interrupt.maxLock)
+		SkillService.InterruptLock(target.player, seconds)
+	elseif target.kind == "monster" and target.monster and not StatusEffectService.IsBossLike(target) then
+		target.monster:Interrupt(os.clock())
+	end
+end
+
+local function onHit(player: Player, target: any, result: any, options: any?)
+	if not target or not result or result.dodged then
+		return
+	end
+	local skillId: string? = options and options.skill
+	local def = if skillId then SkillData.get(skillId) else nil
+	if def and skillId and not (options and options.secondary) then
+		if Skills.tag(def) == "single" and hook(player, "challenged") > 0 then
+			challenges[player] =
+				WarriorHooks.markHit(challenges[player] or WarriorHooks.newChallenge(), target.id, os.clock())
+		end
+		local exposed = hook(player, "exposed")
+		if exposed > 0 and result.amount > 0 and WarriorRules.exposed.skills[skillId] then
+			StatusEffectService.Apply(target, "vulnerability", {
+				duration = WarriorRules.exposed.duration,
+				value = exposed,
+				source = player,
+				skillId = WarriorRules.exposed.skillKey,
+				category = "enemyWeak",
+			})
+		end
+		interrupt(player, target, skillId)
+	end
+	if hook(player, "bleedBurst") > 0 then
+		-- after the skill's own effects (its bleed) landed
+		task.defer(burst, player, target)
+	end
+end
+
+-- Ward -----------------------------------------------------------------------------------------------------------
+
+local function wardPass()
+	local rules = WarriorRules.ward
+	for _, player in Players:GetPlayers() do
+		local share = hook(player, "ward")
+		if share <= 0 then
+			wards[player] = nil
+			continue
+		end
+		-- the party member the Warrior selected last stays the ward until another one is selected
+		local selected = CombatService.GetTarget(player)
+		local pick = selected and selected.player
+		if pick and pick ~= player and PartyService.SameParty(player, pick) then
+			wards[player] = pick
+		end
+		local ward = wards[player]
+		if not ward then
+			continue
+		end
+		if ward.Parent == nil or not PartyService.SameParty(player, ward) then
+			wards[player] = nil
+			continue
+		end
+		if ResourceService.IsDead(player) or ResourceService.IsDead(ward) then
+			continue
+		end
+		local wardEntity = EntityService.GetPlayerEntity(ward)
+		if wardEntity then
+			StatusEffectService.Apply(wardEntity, "intercept", {
+				duration = rules.refresh,
+				value = share,
+				source = player,
+				radius = rules.range,
+				skillId = rules.skillKey,
+			})
+		end
+	end
+end
+
+-- The ward died: every Warrior warding them loses WarriorRules.ward.lossPct % max HP for a while.
+local function wardDied(dead: Player)
+	local rules = WarriorRules.ward
+	for warrior, ward in wards do
+		if ward == dead and hook(warrior, "ward") > 0 then
+			local entity = EntityService.GetPlayerEntity(warrior)
+			if entity then
+				StatusEffectService.Apply(entity, "statBuff", {
+					duration = rules.lossDuration,
+					stats = { maxHp = -rules.lossPct },
+					pct = true,
+					skillId = WARD_LOSS_KEY,
+				})
+				StatService.Invalidate(warrior)
+			end
+		end
+	end
+end
+
+-- Still Stance and the Duel circle ---------------------------------------------------------------------------------
+
+local function stancePass()
+	local rules = WarriorRules.stillStance
+	local t = os.clock()
+	for _, player in Players:GetPlayers() do
+		if hook(player, "stillStance") <= 0 then
+			stances[player] = nil
+			continue
+		end
+		local entity = EntityService.GetPlayerEntity(player)
+		local at = entity and EntityService.Position(entity)
+		if at then
+			stances[player] = WarriorHooks.stanceStep(stances[player], at.X, at.Z, t, rules.tolerance)
+		else
+			stances[player] = nil
+		end
+	end
+end
+
+-- A challenged player who leaves the Duel's circle is slowed (StatusEffectService halves it on players).
+local function duelPass()
+	for player in duels do
+		local target = duelTarget(player)
+		if not target or target.kind ~= "player" or not target.player then
+			continue
+		end
+		local me = EntityService.GetPlayerEntity(player)
+		local mine = me and EntityService.Position(me)
+		local theirs = EntityService.Position(target)
+		if not mine or not theirs then
+			continue
+		end
+		local def, rank = duelDef(player)
+		local radius = if def then Skills.valueAt(def, "circle", rank) else WarriorRules.duel.radius
+		local offset = theirs - mine
+		if def and Vector3.new(offset.X, 0, offset.Z).Magnitude > radius then
+			StatusEffectService.Apply(target, "slow", {
+				duration = WarriorRules.duel.slowDuration,
+				value = Skills.valueAt(def, "slow", rank),
+				source = player,
+				skillId = DUEL_SKILL,
+				category = "enemySlow",
+			})
+		end
+	end
+end
+
+-- Last stand (shared) ----------------------------------------------------------------------------------------------
+
+local function lastStandFilter(player: Player, amount: number, source: string, _attacker: any?): number
+	local has = hook(player, "lastStandShared") > 0
+	if not has then
+		return amount
+	end
+	local hp = ResourceService.Get(player)
+	local t = os.clock()
+	local through, saved, lockUntil =
+		WarriorHooks.lastStand(hp, amount, source, has, lastStandLock[player], t, WarriorRules.lastStand.lock)
+	if saved and lockUntil then
+		lastStandLock[player] = lockUntil
+		WarriorService.LastStand:Fire(player)
+	end
+	return through
+end
+
+-- Lifecycle --------------------------------------------------------------------------------------------------------
+
+local Signal = require(ReplicatedStorage.Packages.Signal)
+-- (player) after a shared last stand saved the player (nodes may add their own answer: Last Bastion, immunity)
+WarriorService.LastStand = Signal.new()
+
+local function forget(player: Player)
+	challenges[player] = nil
+	duels[player] = nil
+	stances[player] = nil
+	wards[player] = nil
+	lastStandLock[player] = nil
+	local prefix = `{player.UserId}|`
+	for key in bursts do
+		if string.sub(key, 1, #prefix) == prefix then
+			bursts[key] = nil
+		end
+	end
+end
+
+function WarriorService.Init(registry)
+	CombatService = registry.Get("CombatService")
+	StatusEffectService = registry.Get("StatusEffectService")
+	SkillService = registry.Get("SkillService")
+	EntityService = registry.Get("EntityService")
+	ResourceService = registry.Get("ResourceService")
+	PartyService = registry.Get("PartyService")
+	PvpService = registry.Get("PvpService")
+	StatService = registry.Get("StatService")
+	CharacterService = registry.Get("CharacterService")
+	PlayerStateService = registry.Get("PlayerStateService")
+	CombatService.RegisterOffenseProvider(offense)
+	StatusEffectService.RegisterReductionProvider(reduction)
+	StatusEffectService.RegisterAmplifier(amplify)
+	ResourceService.SetDamageFilter(lastStandFilter, ResourceService.FilterPriority.lastStand)
+end
+
+function WarriorService.Start()
+	CombatService.PlayerHit:Connect(onHit)
+	-- the Duel's effect on an entity: remember whose Duel it is (the effect itself says how long it lasts)
+	StatusEffectService.Changed:Connect(function(entity: any, kind: string)
+		if kind ~= CHALLENGED then
+			return
+		end
+		for _, effect in StatusEffectService.Snapshot(entity) do
+			if effect.kind == CHALLENGED and effect.source then
+				duels[effect.source] = entity
+			end
+		end
+	end)
+	ResourceService.Died:Connect(wardDied)
+	CharacterService.CharacterLeaving:Connect(forget)
+	Players.PlayerRemoving:Connect(forget)
+
+	local wardClock, stanceClock, duelClock = 0, 0, 0
+	RunService.Heartbeat:Connect(function(dt: number)
+		wardClock += dt
+		stanceClock += dt
+		duelClock += dt
+		if stanceClock >= WarriorRules.stillStance.tick then
+			stanceClock = 0
+			stancePass()
+		end
+		if duelClock >= WarriorRules.duel.tick then
+			duelClock = 0
+			duelPass()
+		end
+		if wardClock >= WarriorRules.ward.tick then
+			wardClock = 0
+			wardPass()
+		end
+	end)
+end
+
+return WarriorService

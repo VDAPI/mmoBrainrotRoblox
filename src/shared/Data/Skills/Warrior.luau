@@ -11,6 +11,11 @@ local Types = require("./Types")
 
 local SHIELD = { offhand = { "shield" } }
 -- S143: typed apart (luau-lsp rejects a literal list of effects of different shapes, like Hunter's S77)
+-- Warrior tree A: the Champion's Duel (typed apart for the same reason)
+local DUEL_EFFECTS: { Types.SkillEffect } = {
+	{ kind = "challenged", duration = 6, value = "duel" },
+	{ kind = "taunt", duration = 6 },
+}
 local WAR_STOMP_EFFECTS: { Types.SkillEffect } = {
 	{ kind = "stun", duration = 1, notBoss = true },
 	{ kind = "attackSlow", duration = 4, value = "attackSlow", category = "enemyAttackSlow" },
@@ -727,5 +732,26 @@ return Build.class("Warrior", "energy", "phys", {
 		values = { atk = { 1, 6 } },
 		passive = { pct = { physAtk = "atk" } },
 		glyph = "⚒",
+	},
+	-- Warrior tree A (owner 2026-12-15, Champion's trunk, level 26): Duel. One enemy is challenged (effect
+	-- "challenged", WarriorService): both deal +duel % to each other, other enemies deal -others % to the Warrior, a
+	-- monster keeps its eyes on him (taunt), a challenged player outside `circle` studs is slowed by slow %.
+	{
+		id = "duel",
+		path = "champion",
+		unlock = 26,
+		maxLevel = 10,
+		type = "debuff",
+		delivery = "melee",
+		cost = 25,
+		cooldown = 30,
+		range = 15,
+		values = { duel = { 15, 20 }, others = { 20, 25 }, slow = 30, circle = 12 },
+		effects = DUEL_EFFECTS,
+		breakpoints = Build.bp2(
+			{ a = { values = { circle = 4 } }, b = { add = { effectDuration = 2 } } },
+			{ a = { values = { others = 10 } }, b = { values = { duel = 5 } } }
+		),
+		glyph = "⚔",
 	},
 })

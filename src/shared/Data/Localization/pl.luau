@@ -11895,4 +11895,16 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- Warrior tree A: Duel (Champion) and the challenged mark
+	["skills.field.duel"] = "Premia pojedynku (%)",
+	["skills.field.others"] = "Mniej obrażeń od innych wrogów (%)",
+	["skills.field.circle"] = "Krąg pojedynku (st.)",
+	["skill.duel.name"] = "Pojedynek",
+	["skill.duel.desc"] = "Wyzywasz wroga na {challengedDuration} s: obaj zadajecie sobie +{duel}% obrażeń, inni wrogowie zadają Ci {others}% mniej. Gracz, który wyjdzie z kręgu {circle} st., zwalnia o {slow}%.",
+	["skill.duel.short"] = "Wyzywasz wroga na pojedynek; reszta rani Cię słabiej.",
+	["skill.duel.bp5"] = "Krąg +4 st.",
+	["skill.duel.bp5b"] = "Trwa 2 s dłużej",
+	["skill.duel.bp10"] = "Inni wrogowie zadają o 10 pkt proc. mniej",
+	["skill.duel.bp10b"] = "Premia pojedynku +5 pkt proc.",
+	["effect.challenged"] = "Wyzwany",
 }

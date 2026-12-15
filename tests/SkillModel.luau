@@ -1288,6 +1288,8 @@ SkillModel.R4_PATH_BUILDS = {
 	scout = "scout.partyHunter",
 	destroyer = "destroyer.destroyerExp",
 	arcanist = "arcanist.arcanistBoss",
+	-- Warrior tree A: the Champion's Duel on the Guardian's build until the Champion has a reference build of its own
+	champion = "guardian.defender",
 } :: { [string]: string }
 SkillModel.R4_CLASS_BUILDS = {
 	Warrior = "berserker.fury",
@@ -2589,7 +2591,7 @@ local CARNAGE = PathData.HOOK_RULES.carnage
 -- mirrors StatusEffectService.FuryMax: the furyMax hook, at most HOOK_RULES.fury.maxStacks, only with Rage (S143,
 -- Logic/Fury.cap); 0 = no Fury
 local function furyMax(state: any): number
-	return Fury.cap(hook(state, "furyMax"), hook(state, "rage"), FURY.maxStacks)
+	return Fury.cap(hook(state, "furyMax"), hook(state, "rage"), FURY.maxStacks, hook(state, "furyAny"))
 end
 
 -- mirrors StatusEffectService.AddFury: one hit that dealt damage; Carnage adds HOOK_RULES.carnage.furyGain, S143 the
