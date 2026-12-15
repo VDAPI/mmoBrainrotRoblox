@@ -19,6 +19,7 @@ local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
+local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
@@ -31,13 +32,14 @@ local CFG = Config.LowHp
 -- colours, deep cherry inside to navy outside; every ring darkens what lies outside it, so the corners get all of
 -- them with the navy on top, the middle of each edge one or two cherry ones, the centre none.
 local RINGS = { 0.8, 0.92, 1.05, 1.2 }
+local CHERRY = Theme.mix(Theme.Resource.Hp, Theme.Shade, 0.6)
+local NAVY = Theme.mix(Theme.Iron.Sunken, Theme.Shade, 0.4)
 local RING_COLORS = {
-	Color3.fromHex("#5A1420"),
-	Color3.fromHex("#3A1424"),
-	Color3.fromHex("#1E1424"),
-	Color3.fromHex("#0B1020"),
+	CHERRY,
+	Theme.mix(CHERRY, NAVY, 0.35),
+	Theme.mix(CHERRY, NAVY, 0.7),
+	NAVY,
 }
-local CHERRY = Color3.fromHex("#5A1420")
 local OUTER = 4000 -- the stroke reaches past any screen
 
 -- Visible on screen: this frame and every GuiObject / ScreenGui above it is shown.

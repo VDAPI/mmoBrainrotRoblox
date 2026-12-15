@@ -45,17 +45,17 @@ Nieużywane po tej zmianie (do usunięcia przy sprzątaniu, jeśli nic innego ic
   maską, ekran wczytywania jako nocna brama ze śniegiem i latarnią rozpalaną postępem.
 
 ## SESJE (propozycja)
-- HUD R02 smierc: `Hud/DeathScreen` (karta 400×~510: latarnia w pierścieniu, „Poległeś”, linia zabójcy, pas kapłana,
-  kafle Miasto/Tutaj od razu, „Wstań teraz” wariant price, stopka; telefon poziomy: głowa obok płyty),
+- HUD R02 smierc: `Hud/DeathScreen` (karta 400×440 = `HudZones.DEATH`: latarnia w pierścieniu, „Poległeś”, linia
+  zabójcy, pas kapłana, kafle Miasto/Tutaj od razu, „Wstań teraz” wariant price, stopka),
   `Hud/LowHpVignette` (owal: atlas albo 4 zaokrąglone pierścienie), `src/first/Loading.client.luau` (brama, śnieg,
   latarnia, nazwane etapy, porada w jednej linii), `DeathService` (pick/picked, killer/killerKind/killerLv/mapId,
   reviver co 1 s, PartyService leniwie), `Logic/Respawn` (`atCountdownEnd`, `causeKey`, `causeOnly`),
   `tests/respawn.spec`.
 
 ## Dla innych pakietów
-- `uklad`: `HudZones.DEATH` (dziś 460×440, `least` 0,5) nie odpowiada nowej karcie (400×510 w pionie, 708×270 obok
-  siebie na niskim ekranie). DeathScreen liczy swoją skalę sam (`fitScale`); `HudZones.death()` do aktualizacji
-  (np. `{ w = 400, h = 510 }`), żeby testy stref widziały prawdziwy prostokąt.
+- `uklad`: karta mieści się dokładnie w `HudZones.DEATH` (460×440, skala `deathScale`), więc testy stref TopBand
+  zostają prawdziwe. Układ dwukolumnowy na telefonie (AUDYT) nie zrobiony: wymaga osobnego prostokąta w
+  `PhoneHud`/`HudZones` (pliki `uklad`); dziś telefon dostaje tę samą kartę ze skalą ≥ 0,5.
 - `postac`: P5 chce też pulsu na samym pasku życia przy niskim HP (Portrait), tego pliku nie ruszałem.
 - Chwila odrodzenia (słup światła + chip „Ochrona 9 s” przy pasku życia) z AUDYT „Dodatkowo” nie zrobiona: należy do
   `postac` / `efekty`.
