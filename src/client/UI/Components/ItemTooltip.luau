@@ -94,7 +94,7 @@ local GOOD = Theme.ItemTip.Good
 local BAD = Theme.ItemTip.Bad
 local BONUS = Theme.ItemTip.Text
 local VALUE_HEX = UiPalette.itemTip.value
-local VALUE = Color3.fromHex(VALUE_HEX)
+local VALUE = Theme.ItemTip.Value
 -- The model's roles whose numbers are drawn yellow (name white, value yellow), the footer under the thin rule, the
 -- rows that end in a gold coin.
 local VALUE_ROLES: { [string]: boolean } = {

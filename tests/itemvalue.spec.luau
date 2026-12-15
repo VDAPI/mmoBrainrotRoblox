@@ -128,7 +128,7 @@ end)
 T.describe("TooltipModel (S31)", function()
 	T.it("every category has its stats or effect and the value line", function()
 		local cases: { { id: string, role: string } } = {
-			{ id = "sword1h_15", role = "speedDps" }, -- S134g: speed and DPS in one line
+			{ id = "sword1h_15", role = "dps" }, -- owner 2026-12-15: the DPS is a row of its own
 			{ id = "shield_15", role = "stat" },
 			{ id = "helmet_heavy_15", role = "stat" },
 			{ id = "ring_15", role = "stat" },
@@ -154,8 +154,10 @@ T.describe("TooltipModel (S31)", function()
 	T.it("every item gets a value line and no raw keys in both languages", function()
 		for id in Items.byId do
 			for _, lang in { "pl", "en" } do
+				-- owner 2026-12-15: one price; at a merchant the offer ("Sprzedasz za") stands in place of the value
 				local text = texts(sample(id), { lang = lang, merchantOpen = true })
-				if not string.find(text, if lang == "pl" then "Wartość:" else "Value:", 1, true) then
+				local price = if lang == "pl" then { "Wartość:", "Sprzedasz za:" } else { "Value:", "Sells for:" }
+				if not (string.find(text, price[1], 1, true) or string.find(text, price[2], 1, true)) then
 					error(`{id}: no value line`)
 				end
 				if string.find(text, "tooltip%.") or string.find(text, "itemCat%.") then
