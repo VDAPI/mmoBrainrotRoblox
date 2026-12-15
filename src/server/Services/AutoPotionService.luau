@@ -34,6 +34,9 @@ local PotionService: any
 local ResourceService: any
 
 local published: { [Player]: string } = {}
+-- walka-E: os.clock() since a kind has been wanted (the dungeon reaction delay)
+local wantedSince: { [Player]: { [string]: number } } = {}
+local DUNGEON: { string } = { "dungeon" }
 local noneSaidAt: { [Player]: { [string]: number } } = {}
 local wasOwned: { [Player]: boolean } = {}
 
@@ -44,6 +47,7 @@ end
 
 local function forget(player: Player)
 	published[player] = nil
+	wantedSince[player] = nil
 	noneSaidAt[player] = nil
 	wasOwned[player] = nil
 end
@@ -105,10 +109,26 @@ local function step(player: Player): string?
 	local res = if resource == "mana" then mana else energy
 	local hpPct = pct(hp, ResourceService.Missing(player, "hp"))
 	local resPct = pct(res, ResourceService.Missing(player, resource))
-	for _, kind in AutoPotion.wants(state, hpPct, resPct) do
-		local ok, err = PotionService.DrinkKind(player, kind)
-		if not ok and err == "potion.none" then
-			sayNone(player, kind)
+	local dungeon = UseGuards.first(player, DUNGEON) ~= nil
+	local since: { [string]: number } = wantedSince[player] or {}
+	wantedSince[player] = since
+	local t = os.clock()
+	local wanted: { [string]: boolean } = {}
+	for _, kind in AutoPotion.wants(state, hpPct, resPct, dungeon) do
+		wanted[kind] = true
+		since[kind] = since[kind] or t
+		if AutoPotion.ready(since[kind], t, dungeon) then
+			local ok, err = PotionService.DrinkKind(player, kind)
+			if ok then
+				since[kind] = nil
+			elseif err == "potion.none" then
+				sayNone(player, kind)
+			end
+		end
+	end
+	for kind in since do
+		if not wanted[kind] then
+			since[kind] = nil
 		end
 	end
 	return nil

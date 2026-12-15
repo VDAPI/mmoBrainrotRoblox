@@ -9009,5 +9009,300 @@ return {
 				why = "owner 2026-12-11: PvP keeps the old armour weight (x1) while monster hits use playerArmorMul",
 			},
 		},
+		-- walka-E (2026-12-15): resources and pace (rest, potions, ordinary monsters, level advantage, Elite pairs)
+		["Items/Consumables:[potion_hp_1].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_1].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_1].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_1].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_2].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_2].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_3].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_3].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_4].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_4].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_5].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_5].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_2].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_hp_3].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_1].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_2].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_2].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_3].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_3].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_4].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_4].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_5].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_5].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_2].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_mana_3].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_1].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_2].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_2].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_3].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_3].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_4].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_4].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_5].use.pct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_5].use.amount"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_2].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Items/Consumables:[potion_energy_3].level"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Config:PotionCooldown"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["LevelCurves:curves.potionCooldown*"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of its pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70) instead of a flat amount, one 6 s interval at every level: a rescue in a fight, not a tap replacing the rest (chain potions were 4x faster than resting)",
+			},
+		},
+		["Stats:Formula.hpRegenPct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 12): the rest after a fight is short: HP and mana 3 % a second 5 s after the last hit, reached over a 3 s ramp (ResourceService), ~30 s to full instead of ~90 s; standing on a hunting ground falls from ~78 % to ~40 % of the time (Balance.pace restShare)",
+			},
+		},
+		["Stats:Formula.manaRestPct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 12): the rest after a fight is short: HP and mana 3 % a second 5 s after the last hit, reached over a 3 s ramp (ResourceService), ~30 s to full instead of ~90 s; standing on a hunting ground falls from ~78 % to ~40 % of the time (Balance.pace restShare)",
+			},
+		},
+		["Stats:Formula.regenRamp"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, SPOJNE 12): the rest after a fight is short: HP and mana 3 % a second 5 s after the last hit, reached over a 3 s ramp (ResourceService), ~30 s to full instead of ~90 s; standing on a hunting ground falls from ~78 % to ~40 % of the time (Balance.pace restShare)",
+			},
+		},
+		["Combat:variants.normal.hpMul"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P4): ordinary monsters fall in 4-6 s (Warrior / Hunter / Mage; Cleric ~8 s) instead of 6-8 s: their HP x0.7; Elites, Elite II and bosses unchanged",
+			},
+		},
+		["Combat:levelGapFrom"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P5): the level advantage counts from 3 levels, +6 % damage and +3 % crit a level (was from 6, +10 % / +5 %): 5 levels above ~ +18 %, the cap of 10 steps at 12 levels (+60 %); the player feels growing stronger on lower grounds, the EXP penalty from 6 levels below keeps the hunting grounds",
+			},
+		},
+		["Combat:levelGapDmg"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P5): the level advantage counts from 3 levels, +6 % damage and +3 % crit a level (was from 6, +10 % / +5 %): 5 levels above ~ +18 %, the cap of 10 steps at 12 levels (+60 %); the player feels growing stronger on lower grounds, the EXP penalty from 6 levels below keeps the hunting grounds",
+			},
+		},
+		["Combat:levelGapCrit"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P5): the level advantage counts from 3 levels, +6 % damage and +3 % crit a level (was from 6, +10 % / +5 %): 5 levels above ~ +18 %, the cap of 10 steps at 12 levels (+60 %); the player feels growing stronger on lower grounds, the EXP penalty from 6 levels below keeps the hunting grounds",
+			},
+		},
+		["Combat:elitePairMul"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P3): each Elite of a cave pair has x0.6 HP and damage (in place of the group damage x0.85): a pair costs ~110-130 % of the player's HP instead of 150-227 %, winnable with a potion",
+			},
+		},
+		["Config:Lure.maxPulled"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-tempo P6): the Cloak of Luring pulls at most 6 monsters (was 15: 9 of them killed a Warrior in ~9 s, while potions made him immortal)",
+			},
+		},
+		["Config:AutoPotion.dungeonDelay"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-zasoby Q3): Auto Potions stay in the boss dungeon but react like a human: a kind is drunk 0.5 s after it is wanted and the HP threshold counts at most 60 %",
+			},
+		},
+		["Config:AutoPotion.dungeonMaxPct"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-E (owner 2026-12-15, walka-zasoby Q3): Auto Potions stay in the boss dungeon but react like a human: a kind is drunk 0.5 s after it is wanted and the HP threshold counts at most 60 %",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

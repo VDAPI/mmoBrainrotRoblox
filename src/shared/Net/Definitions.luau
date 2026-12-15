@@ -458,6 +458,10 @@ local Definitions: { [string]: Definition } = {
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+
+	-- walka-E: a potion was drunk (resource "hp" | "mana" | "energy", restored amount, by Auto Potions): the slot's
+	-- flash, the sip sound and the "+N" by the bar (PotionBar / Hud)
+	PotionDrunk = { kind = "event", dir = "s2c" },
 }
 
 return table.freeze(Definitions)

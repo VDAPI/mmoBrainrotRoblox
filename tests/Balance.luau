@@ -1032,7 +1032,7 @@ function Balance.elite2Kite(p: Player, kind: string, level: number, opts: Elite2
 	local best = 0
 	for _, potion in Balance.hpPotions() do
 		if (potion.level or 1) <= p.level then
-			best = math.max(best, potion.heal)
+			best = math.max(best, potion.heal * maxHp) -- walka-E: a share of the pool
 		end
 	end
 	local interval = Potions.interval(p.level)
@@ -1324,7 +1324,7 @@ end
 function Balance.eliteCadence(classId: string, level: number): number
 	local p = Balance.player(classId, level)
 	local f = Balance.elite(p, Balance.GENERIC, level)
-	return f.seconds + f.hpLost / (Stats.Formula.hpRegenPct / 100) + Balance.BREAK + Balance.WALK
+	return f.seconds + FightSim.restSeconds(f.hpLost) + Balance.BREAK + Balance.WALK
 end
 
 -- The usual monster kind of a level on the Meadows (for EXP, gold and parts).
@@ -1365,8 +1365,7 @@ function Balance.pace(classId: string, level: number): Pace
 	local kind = Balance.kindAt(level)
 	local p = Balance.player(classId, level)
 	local fight = Balance.expectedGroup(p, kind, level)
-	local regen = Stats.Formula.hpRegenPct / 100
-	local rest = fight.hpLost / regen
+	local rest = FightSim.restSeconds(fight.hpLost)
 	local perFight = fight.seconds + rest + Balance.BREAK + Balance.WALK
 	local secondsPerKill = perFight / fight.members
 	local expPerKill = Balance.killExp(level, kind, level)
@@ -1416,7 +1415,10 @@ function Balance.potionGold(classId: string, level: number): number
 	local potions = {}
 	for q = 1, 5 do
 		local def = Items.get(`potion_hp_{q}`) :: any
-		table.insert(potions, { heal = def.use.amount, price = def.buyPrice })
+		-- walka-E: a share of the pool (Logic/Potions.restore), at the level the potion needs
+		if Potions.canDrink(def, level) then
+			table.insert(potions, { heal = Potions.restore(def, p.values.maxHp), price = def.buyPrice })
+		end
 	end
 	for n, w in weights do
 		local over = math.max(0, fight.bySize[n].hpLost - Balance.POTION_ABOVE) * p.values.maxHp
@@ -1704,10 +1706,12 @@ end
 
 -- Potions -------------------------------------------------------------------------------------------------------
 
+-- walka-E: `heal` is the share of max HP (0-1) a potion restores (Logic/Potions.share); Balance.potionHeal turns it
+-- into HP for a pool.
 export type Potion = { quality: number, heal: number, price: number, level: number }
 
 local defaultPotions: { Potion }? = nil
--- potion_hp_1..5 (Items): amount, buy price and level.
+-- potion_hp_1..5 (Items): share of the pool, buy price and level.
 function Balance.hpPotions(): { Potion }
 	if defaultPotions then
 		return defaultPotions
@@ -1718,7 +1722,7 @@ function Balance.hpPotions(): { Potion }
 		-- S87: the level a potion needs (Great 45, Mighty 70), the same function as PotionService and the shop
 		table.insert(
 			out,
-			{ quality = q, heal = def.use.amount, price = def.buyPrice, level = Potions.requiredLevel(def) }
+			{ quality = q, heal = Potions.share(def), price = def.buyPrice, level = Potions.requiredLevel(def) }
 		)
 	end
 	defaultPotions = out
@@ -1752,7 +1756,9 @@ function Balance.potionsAt(
 ): PotionUse
 	local p = Balance.cachedPlayer(classId, level)
 	local maxHp = p.values.maxHp
-	local need = hpLost * maxHp - Stats.Formula.hpRegenPct / 100 * maxHp * freeSeconds
+	-- walka-E: the rest starts Config.CombatTimeout after the fight and ramps up over regenRamp seconds
+	local restFree = math.max(0, freeSeconds - Config.CombatTimeout - Stats.Formula.regenRamp / 2)
+	local need = hpLost * maxHp - Stats.Formula.hpRegenPct / 100 * maxHp * restFree
 	local list = allowedPotions(level, potions)
 	if need <= 0 or #list == 0 then
 		return { quality = 0, drinks = 0, gold = 0, wait = 0 }
@@ -1760,23 +1766,25 @@ function Balance.potionsAt(
 	local interval = Potions.interval(level)
 	local fits = math.floor(freeSeconds / interval) + 1
 	for _, potion in list do
-		local drinks = math.ceil(need / potion.heal)
+		local drinks = math.ceil(need / (potion.heal * maxHp))
 		if drinks <= fits then
 			return { quality = potion.quality, drinks = drinks, gold = drinks * potion.price, wait = 0 }
 		end
 	end
 	local big = list[#list]
-	local drinks = math.ceil(need / big.heal)
+	local drinks = math.ceil(need / (big.heal * maxHp))
 	return { quality = big.quality, drinks = drinks, gold = drinks * big.price, wait = (drinks - fits) * interval }
 end
 
--- HP per second of the best allowed potion at the S54 interval (for the boss model).
-function Balance.potionHps(level: number, potions: { Potion }?): number
+-- HP per second of the best allowed potion at the S54 interval (for the boss model). walka-E: a potion restores a
+-- share of the pool, so the HP come from `maxHp` (default: the level's Warrior, Balance.cachedPlayer).
+function Balance.potionHps(level: number, potions: { Potion }?, maxHp: number?): number
 	local list = allowedPotions(level, potions)
 	if #list == 0 then
 		return 0
 	end
-	return list[#list].heal / Potions.interval(level)
+	local pool = maxHp or Balance.cachedPlayer("Warrior", math.clamp(level, 1, 100)).values.maxHp
+	return list[#list].heal * pool / Potions.interval(level)
 end
 
 -- Pace ----------------------------------------------------------------------------------------------------------
@@ -1861,7 +1869,6 @@ function Balance.paceAt(classId: string, level: number, opts: PaceOpts?): PaceAt
 	local def = kindDef(kindArg)
 	local kindName = if type(kindArg) == "string" then kindArg else "generic"
 	local p = Balance.cachedPlayer(classId, level)
-	local regen = Stats.Formula.hpRegenPct / 100
 	local free = Balance.BREAK + Balance.WALK
 	local fight = Balance.expectedGroup(p, def, level)
 	local secondsPerKill, restShare, potionUse, potionGoldPerKill = 0, 0, nil, 0
@@ -1883,7 +1890,7 @@ function Balance.paceAt(classId: string, level: number, opts: PaceOpts?): PaceAt
 		potionUse = { quality = quality, drinks = drinks, gold = gold, wait = wait }
 		potionGoldPerKill = gold / fight.members
 	else
-		local rest = fight.hpLost / regen
+		local rest = FightSim.restSeconds(fight.hpLost)
 		local perFight = fight.seconds + rest + free
 		secondsPerKill = perFight / fight.members
 		restShare = rest / perFight
@@ -1907,7 +1914,7 @@ function Balance.paceAt(classId: string, level: number, opts: PaceOpts?): PaceAt
 			goldPerKill = best.coinPerKill
 			dropPerKill = best.dropPerKill
 			local perFight = secondsPerKill * fight.members
-			restShare = math.min(1, best.hpLost / regen / perFight)
+			restShare = math.min(1, FightSim.restSeconds(best.hpLost) / perFight)
 		end
 	end
 	local expPerHour = expPerKill * 3600 / secondsPerKill
@@ -2232,7 +2239,7 @@ function Balance.potionGoldFor(classId: string, level: number, kind: any): numbe
 		if over > 0 then
 			local best = math.huge
 			for _, potion in list do
-				best = math.min(best, math.ceil(over / potion.heal) * potion.price)
+				best = math.min(best, math.ceil(over / (potion.heal * p.values.maxHp)) * potion.price)
 			end
 			cost = best
 		end
@@ -3506,14 +3513,15 @@ function Balance.bossNoSupport(bossId: string, n: number, level: number?, gear: 
 		mul[i] = skill / math.max(1e-9, Balance.dps(sp.p, m))
 	end
 	local fight = Balance.bossFight(bossId, team, { dpsMul = mul })
-	local potionHps = Balance.potionHps(L)
 	local best = allowedPotions(L)
-	local potionHeal = if #best > 0 then best[#best].heal else 0
 	local members: { NoSupportMember } = {}
 	for i, p in team do
 		local own = Balance.dps(p, m) * mul[i] * Balance.BOSS_UPTIME
 		local regen = p.values.hpRegenCombat or 0
 		local steal = math.min(p.values.lifesteal or 0, 15) / 100 * own -- mirrors Damage.computeDamage's cap of 15
+		-- walka-E: potions restore a share of the member's own pool
+		local potionHps = Balance.potionHps(L, nil, p.values.maxHp)
+		local potionHeal = if #best > 0 then best[#best].heal * p.values.maxHp else 0
 		local sustain = potionHps + regen + steal
 		local taken = fight.memberDps[i]
 		table.insert(members, {
@@ -5754,10 +5762,12 @@ function Balance.protectedFlow(ilvl: number): ProtectedFlow
 	}
 end
 
--- S93: gold per HP of the HP potion of `quality` (Data/Items/Consumables).
+-- S93: gold per HP of the HP potion of `quality` (Data/Items/Consumables). walka-E: per HP of the pool of the level the
+-- potion needs (its share of that level's Warrior).
 function Balance.potionGoldPerHp(quality: number): number
 	local item = Items.get(`potion_hp_{quality}`) :: any
-	return item.buyPrice / item.use.amount
+	local maxHp = Balance.cachedPlayer("Warrior", Potions.requiredLevel(item)).values.maxHp
+	return item.buyPrice / math.max(1, Potions.restore(item, maxHp))
 end
 
 -- S93 (K1): the rows of the Scorched Wastes beyond the S83 region rows (ids "R.ashen.<group>..."): Azgor, the pace,
@@ -10062,15 +10072,14 @@ function Balance.elitesPerHour(classId: string, level: number): (number, CaveSpa
 		return cached, cave
 	end
 	local p = Balance.cachedPlayer(classId, level)
-	local regen = Stats.Formula.hpRegenPct / 100
 	local free = Balance.BREAK + Balance.WALK
 	local t1, t2 = 0, 0
 	for _, e in cave.elites do
 		local def = Monsters.get(e.kind) :: any
 		local single = Balance.elite(p, def, level)
 		local pair = Balance.groupFight(p, FightSim.group(def, level, 2, "elite"))
-		t1 += single.seconds + single.hpLost / regen + free
-		t2 += pair.seconds + pair.hpLost / regen + free
+		t1 += single.seconds + FightSim.restSeconds(single.hpLost) + free
+		t2 += pair.seconds + FightSim.restSeconds(pair.hpLost) + free
 	end
 	t1 /= #cave.elites
 	t2 /= #cave.elites
@@ -11753,7 +11762,7 @@ end
 
 local function sustainOf(p: Player, level: number, dps: number): number
 	local steal = math.min(p.values.lifesteal or 0, 15) / 100 * dps
-	return Balance.potionHps(level) + (p.values.hpRegenCombat or 0) + steal
+	return Balance.potionHps(level, nil, p.values.maxHp) + (p.values.hpRegenCombat or 0) + steal
 end
 
 -- The Invasion of `team` (team[1] is the tank) on hunting ground `areaId` at event level `level`.

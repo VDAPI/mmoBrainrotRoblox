@@ -31,6 +31,7 @@ export type UseEffect = {
 	kind: "potion" | "teleport" | "scroll" | "blessing" | "elixir" | "fullElixir" | "autoGrind" | "rod" | "none",
 	resource: ("hp" | "mana" | "energy")?,
 	amount: number?,
+	pct: number?, -- walka-E: a potion's share of the pool it restores, % (Logic/Potions.restore)
 	target: string?, -- teleport / scroll specifics (S06–S07)
 	keep: boolean?, -- S160k: a teleport stone that is never used up (the Portal Master's everlasting stones)
 }

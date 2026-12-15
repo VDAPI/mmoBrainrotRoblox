@@ -19,7 +19,6 @@ local LootTables = require("../Data/LootTables")
 local MonsterStats = require("./MonsterStats")
 local Monsters = require("../Data/Monsters")
 local Rarities = require("../Data/Rarities")
-local Stats = require("../Data/Stats")
 
 local AreaRates = {}
 
@@ -144,8 +143,10 @@ function AreaRates.rates(
 	local profile = AreaProfiles.get(profileId)
 	local mods: AreaProfiles.Mods = profile or AreaProfiles.NEUTRAL
 	local fight = FightSim.expectedGroup(p, kind, level, skill, if profile then profile.sizeWeights else nil, mods)
-	local regen = Stats.Formula.hpRegenPct / 100
-	local perFight = fight.seconds + fight.hpLost / regen + AreaRates.BREAK + AreaRates.walkSeconds(profile)
+	local perFight = fight.seconds
+		+ FightSim.restSeconds(fight.hpLost)
+		+ AreaRates.BREAK
+		+ AreaRates.walkSeconds(profile)
 	local secondsPerKill = perFight / fight.members
 	local monsterLevel = MonsterStats.compute(kind, level, "normal").level
 	local kindReward = MonsterStats.kindReward(kind)

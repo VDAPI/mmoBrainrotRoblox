@@ -920,9 +920,9 @@ return {
 	["tooltip.ranged"] = "Dystansowa",
 	["tooltip.stack"] = "Ilość {n}",
 	["tooltip.capacity"] = "Pojemność {capacity} slotów",
-	["tooltip.restores.hp"] = "Przywraca {amount} życia",
-	["tooltip.restores.mana"] = "Przywraca {amount} many",
-	["tooltip.restores.energy"] = "Przywraca {amount} energii",
+	["tooltip.restores.hp"] = "Przywraca {pct}% życia",
+	["tooltip.restores.mana"] = "Przywraca {pct}% many",
+	["tooltip.restores.energy"] = "Przywraca {pct}% energii",
 	["tooltip.hintEquip"] = "Podwójny klik lub przytrzymanie: załóż",
 	["tooltip.hintUse"] = "Podwójny klik lub przytrzymanie: użyj",
 	-- S31: item categories, value, effects, material usage, shop row line

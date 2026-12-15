@@ -157,23 +157,28 @@ T.describe("Balance model: regions, quests, potions", function()
 
 	T.it("potionsAt: nothing to heal, the S54 interval and the potion levels", function()
 		T.expect(B.potionsAt("Warrior", 30, 0, 7).drinks).toBe(0)
-		-- a potion drunk at once and one more every interval: 6 s at 45, 1.5 s at 19
-		local big = { { quality = 1, heal = 1, price = 1, level = 1 } }
+		-- a potion drunk at once and one more every interval (walka-E: 6 s at every level; heal = share of the pool)
+		local big = { { quality = 1, heal = 0.1, price = 1, level = 1 } }
 		local at45 = B.potionsAt("Warrior", 45, 0.9, 0, big)
+		T.expect(at45.drinks).toBe(9)
 		T.expect(at45.wait).toBeNear((at45.drinks - 1) * 6, 1e-6)
 		local at19 = B.potionsAt("Warrior", 19, 0.9, 0, big)
-		T.expect(at19.wait).toBeNear((at19.drinks - 1) * 1.5, 1e-6)
+		T.expect(at19.wait).toBeNear((at19.drinks - 1) * 6, 1e-6)
 		-- a potion above the level is never chosen
 		local list = {
-			{ quality = 1, heal = 10, price = 1, level = 1 },
+			{ quality = 1, heal = 0.01, price = 1, level = 1 },
 			{ quality = 9, heal = 1e9, price = 1, level = 50 },
 		}
 		T.expect(B.potionsAt("Warrior", 40, 0.9, 7, list).quality).toBe(1)
 		T.expect(B.potionsAt("Warrior", 50, 0.9, 7, list).quality).toBe(9)
-		T.expect(B.potionHps(40, list)).toBeNear(10 / Potions.interval(40), 1e-9)
+		T.expect(B.potionHps(40, list, 1000)).toBeNear(10 / Potions.interval(40), 1e-9)
 		T.expect(Potions.interval(45)).toBeNear(6, 1e-9)
 		-- S87: on the real data Great (4) from 45, Mighty (5) from 70 (more to heal than any drink and no time:
 		-- the biggest allowed)
+		T.expect(B.potionsAt("Warrior", 9, 50, 0).quality).toBe(1) -- walka-E: Medium from 10, Large from 25
+		T.expect(B.potionsAt("Warrior", 10, 50, 0).quality).toBe(2)
+		T.expect(B.potionsAt("Warrior", 24, 50, 0).quality).toBe(2)
+		T.expect(B.potionsAt("Warrior", 25, 50, 0).quality).toBe(3)
 		T.expect(B.potionsAt("Warrior", 44, 50, 0).quality).toBe(3)
 		T.expect(B.potionsAt("Warrior", 45, 50, 0).quality).toBe(4)
 		T.expect(B.potionsAt("Warrior", 69, 50, 0).quality).toBe(4)

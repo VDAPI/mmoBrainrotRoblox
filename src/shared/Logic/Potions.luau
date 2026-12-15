@@ -1,11 +1,11 @@
 --!strict
--- Potion interval (S54, ROZWOJ 8, owner answer 28): Config.PotionCooldown x the "potionCooldown" level curve, so
--- 1.5 s up to level 20, 6 s at 45 and ~10 s from 70. The only source of the interval for PotionService, the potion
--- bar and the wiki. S87: the level a potion needs (requiredLevel, canDrink). Pure.
+-- Potion interval (S54, ROZWOJ 8): walka-E (owner 2026-12-15, changes answer 28 / S54) one Config.PotionCooldown
+-- (6 s) at every level; before, 1.5 s up to 20 growing to ~10 s from 70. The only source of the interval for
+-- PotionService, the potion bar and the wiki. S87: the level a potion needs (requiredLevel, canDrink). walka-E: how
+-- much a potion restores (restore: a share of the pool). Pure.
 
 local Config = require("../Config")
 local Items = require("../Data/Items")
-local LevelCurves = require("./LevelCurves")
 
 local Potions = {}
 
@@ -35,9 +35,23 @@ function Potions.fitsSlot(def: Items.ItemDef?, kind: string): boolean
 	return (use.kind == "potion" and use.resource == kind) or use.kind == "fullElixir"
 end
 
--- Seconds between two potions of the same kind at character level `level`.
-function Potions.interval(level: number): number
-	return Config.PotionCooldown * LevelCurves.at("potionCooldown", level)
+-- Seconds between two potions of the same kind at character level `level` (walka-E: the same at every level).
+function Potions.interval(_level: number): number
+	return Config.PotionCooldown
+end
+
+-- walka-E: the share of the pool (0-1) the potion `def` restores; 0 for anything that is not a potion.
+function Potions.share(def: Items.ItemDef?): number
+	local use = def and def.use
+	if not use or use.kind ~= "potion" then
+		return 0
+	end
+	return (use.pct or 0) / 100
+end
+
+-- walka-E: what the potion `def` restores to a pool of `maxPool` (whole number, PotionService and the tooltip).
+function Potions.restore(def: Items.ItemDef?, maxPool: number): number
+	return math.floor(Potions.share(def) * math.max(0, maxPool) + 0.5)
 end
 
 return Potions
