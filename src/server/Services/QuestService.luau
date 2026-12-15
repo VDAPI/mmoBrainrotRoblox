@@ -913,7 +913,12 @@ function QuestService.Start()
 		handle(player, kind, data)
 	end)
 	CombatService.MonsterKilled:Connect(function(info: any, credit: { Player })
-		for _, player in credit do
+		-- audyt-spolecznosc 2026-12-15: members killed in the fight keep the quest credit (info.fallen)
+		local all = table.clone(credit)
+		for _, player in (info.fallen or {}) :: { Player } do
+			table.insert(all, player)
+		end
+		for _, player in all do
 			handle(player, "kill", {
 				monsterId = info.monsterId,
 				variant = info.variant,

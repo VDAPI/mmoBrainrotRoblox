@@ -1257,6 +1257,9 @@ local Config = {
 			mythic = { id = "essence_crystal", n = 1 },
 		},
 	},
+	-- audyt-spolecznosc 2026-12-15 (PartyService): a member who loses the connection keeps the place this long; back
+	-- in time, they rejoin the party (and lead again, unless the lead was handed on by hand). Not balance.
+	PartyReconnectSeconds = 180,
 	-- Streaming (S20, decision in docs/DECYZJE.md): also set in default.project.json (Workspace properties).
 	StreamingTargetRadius = 512,
 	StreamingMinRadius = 128,

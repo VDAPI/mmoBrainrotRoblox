@@ -94,6 +94,15 @@ return table.freeze({
 		duration = 1.5, -- s of each refreshed buff
 		maxRadius = 40, -- data rule (ROZWOJ 7.3)
 	}),
+	-- audyt-spolecznosc 2026-12-15 (P6): one party aura per class, without a node. It works like a node's circle aura
+	-- (owner alive and in combat, receivers in combat within `radius`, the strongest per category) but never on its
+	-- owner, so solo play is unchanged; a party of different classes gets four different categories.
+	CLASS_AURAS = table.freeze({
+		Warrior = table.freeze({ category = "allyVigor", stats = table.freeze({ maxHp = 3 }), radius = 30 }),
+		Cleric = table.freeze({ category = "allyGuard", stats = table.freeze({ value = 3 }), radius = 30 }),
+		Mage = table.freeze({ category = "allyAttack", stats = table.freeze({ physAtk = 3, magAtk = 3 }), radius = 30 }),
+		Hunter = table.freeze({ category = "allyCrit", stats = table.freeze({ critChance = 2 }), radius = 30 }),
+	}),
 	-- S72 (ROZWOJ 10.3, 10.4): fixed parts of the path hook rules. Hook values come from the nodes (Warrior: S75);
 	-- these numbers are the rules around them. Not exported to the wiki (Data/Combat is exported whole, so they
 	-- do not live there). Later class engines add their own entries to this table (Hunter: S77).

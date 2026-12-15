@@ -9118,5 +9118,23 @@ return {
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
+		["Progression:partyFallenSeconds"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: a member killed in the fight (hit or healed, died within 15 s, in range) keeps the EXP share and quest credit",
+			},
+		},
+		["Paths/init:CLASS_AURAS*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: one small party aura per class for the other members (Warrior +3% HP, Cleric 3% less damage, Mage +3% attack, Hunter +2 crit), radius 30",
+			},
+		},
+		["Progression:partyRange"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the party kill range (80, unchanged) moved from CombatService into data for the party frames and window",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
