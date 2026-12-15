@@ -65,9 +65,10 @@ T.describe("BossSchedule (S87)", function()
 	T.it("the default rule reproduces the S87 control numbers (+-0.15 / min)", function()
 		-- S134: the data of bosses 2.0 (new attacks, longer cooldowns, phases of the big blows)
 		local CONTROL: { { string | number } } = {
-			{ "grimrok", 1, "sweep", 7.4 },
-			{ "grimrok", 1, "leap", 3.8 },
-			{ "grimrok", 1, "groundSplitter", 3.7 },
+			-- lochy-R01 (the school): phase 1 only the sweep and the leap, the splitter from phase 2
+			{ "grimrok", 1, "sweep", 7.5 },
+			{ "grimrok", 1, "leap", 3.7 },
+			{ "grimrok", 2, "groundSplitter", 3.7 },
 			{ "grimrok", 3, "sweep", 4.9 },
 			{ "grimrok", 3, "leap", 2.5 },
 			{ "grimrok", 3, "whirlwind", 2.5 },

@@ -298,7 +298,9 @@ local function start(a: Player, b: Player, circle: DuelSpot.Circle, mapId: strin
 	mark(b, duel.id)
 	restore(a)
 	restore(b)
-	local ok, err = pcall(buildRing, duel)
+	local ok, err = pcall(function()
+		buildRing(duel)
+	end)
 	if not ok then
 		log:warn("duel ring failed: %s", tostring(err))
 	end
@@ -487,7 +489,9 @@ end
 local function watch()
 	for _, duel in duels do
 		if duel.phase ~= "done" then
-			local ok, err = pcall(watchOne, duel)
+			local ok, err = pcall(function()
+				watchOne(duel)
+			end)
 			if not ok then
 				log:error("duel %s watch failed: %s", duel.id, tostring(err))
 			end

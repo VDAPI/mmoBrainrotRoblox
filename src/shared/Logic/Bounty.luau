@@ -166,7 +166,7 @@ end
 
 function Bounty.foes(foes: { Foe }?, now: number): { Foe }
 	local out: { Foe } = {}
-	for _, foe in foes or {} do
+	for _, foe in (foes or {}) :: { Foe } do
 		if foe.untilAt > now then
 			table.insert(out, foe)
 		end

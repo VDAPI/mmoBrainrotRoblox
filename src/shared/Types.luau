@@ -80,6 +80,11 @@ export type SideEntry = {
 export type PathState = {
 	nodes: { [string]: number }, -- nodeId -> rank
 	bp: { [string]: "a" | "b" }, -- "<skillId>:<5|10>" -> option; same shape as Logic/Skills.Choices
+	-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md §4; only classes whose Data/Paths file is a TreeDef): the direction
+	-- (Logic/Paths.mainOf), its main branch (short id, Logic/Paths.branchOf) and the touched direction
+	dir: string?,
+	branch: string?,
+	touch: string?,
 }
 -- S137 (DESIGN-18 §9): bought skill ranks per weapon pool (a missing entry = 0).
 export type PoolRanks = { [string]: { [string]: number } }
@@ -202,6 +207,8 @@ export type CharacterData = {
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
 	buildOther: BuildSet?,
+	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
+	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
@@ -327,6 +334,10 @@ export type CharacterData = {
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
+	-- Hunter A (Data/HunterRules.Trophies, Logic/Trophies): bound Trophies of the character, `week` = the
+	-- Logic/Time.weekNumber of `weekGot` (trophies got that week, at most weeklyCap); every class has it (Party Spoils
+	-- gives other classes Trophies too). No migration: reconcile adds it to older characters.
+	hunt: HuntState,
 	visitedMaps: { [string]: boolean },
 	mapMarks: { MapMark }, -- S25: own map marks (Data/MapMarks icons, max Config.Nav.maxMarks)
 	-- S96: owned mounts (lvl 1..Config.Mount.maxLevel), the chosen one and whether riding now (never survives a
@@ -339,6 +350,9 @@ export type CharacterData = {
 	lootLog: { LootLogEntry }?,
 	e2timers: { Elite2Timer }?,
 }
+
+-- Hunter A: Trophies (Data/HunterRules.Trophies)
+export type HuntState = { trophies: number, week: number, weekGot: number }
 
 -- S126 (DESIGN-17 §6): the ranked arena of a character. `history` and `last` go beyond the contract (DECYZJE S126).
 export type ArenaHistoryEntry = {

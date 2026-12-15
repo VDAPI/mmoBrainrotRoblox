@@ -1064,13 +1064,13 @@ end
 function ArenaRules.rewardCosmetics(reward: Arena.SeasonReward, season: string): { string }
 	local out: { string } = {}
 	local set: any = ArenaRules.seasonLook(season)
-	for _, slot in reward.looks or {} do
+	for _, slot in (reward.looks or {}) :: { string } do
 		local id = set[slot]
 		if type(id) == "string" and not table.find(out, id) then
 			table.insert(out, id)
 		end
 	end
-	for _, id in reward.cosmetics or {} do
+	for _, id in (reward.cosmetics or {}) :: { string } do
 		if not table.find(out, id) then
 			table.insert(out, id)
 		end

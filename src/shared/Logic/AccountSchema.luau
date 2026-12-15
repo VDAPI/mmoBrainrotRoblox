@@ -167,6 +167,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		barPool = "",
 		respecFree = false,
 		poolsVersion = 0,
+		-- drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version of the nodes (PathService migrates on a new version)
+		treeVersion = {},
 		buildSlot = 1,
 		reworkNotice = false,
 		potionBar = {},
@@ -234,6 +236,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		pvp = { kills = 0, deaths = 0, duelsWon = 0, duelsLost = 0 },
 		-- S126: the ranked arena (Data/Arena.ELO.start); no migration, reconcile adds it to older characters
 		arena = ArenaRules.emptyState(),
+		-- Hunter A (Data/HunterRules.Trophies): bound Trophies; no migration, reconcile adds it to older characters
+		hunt = { trophies = 0, week = 0, weekGot = 0 },
 		visitedMaps = { [Config.StartingMap] = true },
 		mapMarks = {},
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters

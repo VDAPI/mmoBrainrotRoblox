@@ -25,14 +25,23 @@
 -- direction (mainOf: the most ranks, at least MAIN_MIN_POINTS, a tie goes to the lower order) replaces the main path for
 -- the title, statPlan, item weights and the party sign. Node refunds below Progression.freeRespecLevel work anywhere out
 -- of combat (canEdit with ctx.level); from it they cost gold (PathService, Logic/SkillPoints.refundCost).
+-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md): a class whose Data/Paths file is a TreeDef (source.tree(classId))
+-- plays by §3 there: one direction (state.dir, from its first trunk point at layout.chooseLevel), a touch of one other
+-- direction's first trunk rows (state.touch), a main branch (state.branch) and side branches with limits, one keystone
+-- in the main branch, polish rows behind it, node costs (`cost`), bridges, weapon variants and keystone `disables`.
+-- Points are counted everywhere as rank x cost (old nodes cost 1, so the old rules read the same). Rows of a tree
+-- direction carry their own level / need / kind (Data/Paths/Tree); DIP_*, CAPSTONES_MAX, MAIN_MIN_POINTS, SKILL_ROWS
+-- and ROWS do not apply to them. Old classes keep every rule above unchanged.
 
 local Bases = require("../Data/Items/Bases")
 local Classes = require("../Data/Classes")
 local EffectStack = require("./EffectStack")
+local Elements = require("../Data/Elements")
 local ItemEffects = require("./ItemEffects")
 local Items = require("../Data/Items")
 local LuckData = require("../Data/Luck")
 local PathData = require("../Data/Paths")
+local PathTree = require("../Data/Paths/Tree")
 local Progression = require("../Data/Progression")
 local SkillData = require("../Data/Skills")
 local SkillPools = require("./SkillPools")
@@ -45,10 +54,26 @@ type PathDef = PathData.PathDef
 type PathNode = PathData.PathNode
 type SkillDef = SkillData.SkillDef
 
+type Tree = PathData.Tree
+type Layout = PathData.Layout
+
 export type WeaponReq = PathData.WeaponReq
-export type RowKind = PathData.RowKind
-export type WeaponTypes = { main: string?, offhand: string? }
-export type RowInfo = { index: number, level: number, need: number, kind: RowKind, choice: boolean, extra: boolean }
+-- Drzewka 2.0: a tree row kind ("normal" | "choice" | "skill" | "keystone" | "polish") next to the old ones
+export type RowKind = PathData.RowKind | PathData.TreeRowKind
+-- element (drzewka 2.0): the Mage weapon's element (Data/Elements.weaponElement), nil for other weapons
+export type WeaponTypes = { main: string?, offhand: string?, element: string? }
+-- Drzewka 2.0: branch = the row's branch (nil = trunk), at = its index inside the trunk / branch, scope = its need scope
+export type RowInfo = {
+	index: number,
+	level: number,
+	need: number,
+	kind: RowKind,
+	choice: boolean,
+	extra: boolean,
+	branch: string?,
+	at: number?,
+	scope: ("trunk" | "branch")?,
+}
 export type ActiveNode = { node: PathNode, path: PathDef, row: number, rank: number, scale: number }
 -- S61: flat positions (Logic has no Vector3) and a resolved party aura.
 export type Flat = { x: number, z: number }
@@ -73,6 +98,13 @@ export type EditCtx = {
 export type RefundOpts = { path: string?, fromRow: number?, points: number? }
 export type PathState = Types.PathState
 export type BuildSet = Types.BuildSet
+-- Drzewka 2.0 (KONTRAKT §5): Paths.migrateTree
+export type Migration = {
+	path: PathState,
+	other: BuildSet?,
+	versions: { [string]: number },
+	respec: boolean,
+}
 export type SetSwap = { active: BuildSet, other: BuildSet, slot: number } -- slot = the new buildSlot
 -- The part of a character the rules read (S58 / S59 pass narrow views, e.g. the inactive build set).
 export type Char = {
@@ -92,6 +124,8 @@ export type Source = {
 	path: (pathId: string) -> PathDef?,
 	skill: (skillId: string) -> SkillDef?,
 	classSkills: (classId: string) -> { SkillDef },
+	-- Drzewka 2.0: the expanded tree of a class in the new model (nil = the old model); a Source without it is all old
+	tree: ((classId: string) -> Tree?)?,
 }
 
 local ROWS = PathData.ROWS
@@ -190,6 +224,10 @@ local function weaponOk(req: WeaponReq?, weapons: WeaponTypes): boolean
 	if req.main and (weapons.main == nil or table.find(req.main, weapons.main) == nil) then
 		return false
 	end
+	-- drzewka 2.0: the Mage weapon's element
+	if req.element and (weapons.element == nil or table.find(req.element, weapons.element) == nil) then
+		return false
+	end
 	if req.offhand == nil then
 		return true
 	end
@@ -203,7 +241,7 @@ end
 -- one-handed weapon without one stays in the Sword and Shield pool, the skill is grey). nil = it fits.
 local function skillWeaponError(skill: SkillDef, weapons: WeaponTypes): string?
 	local req = skill.weapon
-	if req == nil or weaponOk(req, weapons) then
+	if req == nil or weaponOk(req :: any, weapons) then
 		return nil
 	end
 	if req.offhand and table.find(req.offhand, "shield") then
@@ -220,12 +258,17 @@ local function typeOfItem(item: any): string?
 	return if def then def.type else nil
 end
 
--- Base types in the weapon and off-hand slots (an empty slot = nil).
+-- Base types in the weapon and off-hand slots (an empty slot = nil); drzewka 2.0: the main weapon's element (the Mage).
 local function weaponTypesOf(equipment: { [string]: any }?): WeaponTypes
 	if type(equipment) ~= "table" then
 		return {}
 	end
-	return { main = typeOfItem(equipment.weapon), offhand = typeOfItem(equipment.offhand) }
+	local weapon = equipment.weapon
+	local element: string? = nil
+	if type(weapon) == "table" and type(weapon.id) == "string" then
+		element = Elements.weaponElement(Items.get(weapon.id) :: any, weapon.el)
+	end
+	return { main = typeOfItem(weapon), offhand = typeOfItem(equipment.offhand), element = element }
 end
 
 local function hasTeamEffect(effect: any): boolean
@@ -323,6 +366,19 @@ end
 
 local function pointsAt(level: number): number
 	return math.floor(level / Progression.pathPointsEvery)
+end
+
+-- Drzewka 2.0 (KONTRAKT §2): 1 point per layout.pointsEvery levels (default Progression.pathPointsEvery) and
+-- layout.pointsBonus from layout.chooseLevel on.
+local function layoutPointsAt(layout: Layout, level: number): number
+	local every = layout.pointsEvery or Progression.pathPointsEvery
+	local bonus = if level >= layout.chooseLevel then layout.pointsBonus or 0 else 0
+	return math.floor(level / every) + bonus
+end
+
+-- A node's points per rank (drzewka 2.0 `cost`; old nodes 1).
+local function nodeCost(node: PathNode): number
+	return node.cost or 1
 end
 
 -- S137 (DESIGN-18 §3.1): skill points of one weapon pool at `level` (Logic/SkillPoints.pointsAt).
@@ -438,7 +494,9 @@ end
 
 -- Sources -----------------------------------------------------------------------------------------------------------
 
-local function sourceOf(paths: { PathDef }, extraSkills: { SkillDef }?): Source
+-- trees (drzewka 2.0): classId -> expanded tree (Data/Paths.trees, Data/Paths/Tree.expand); its directions must be in
+-- `paths` too.
+local function sourceOf(paths: { PathDef }, extraSkills: { SkillDef }?, trees: { [string]: Tree }?): Source
 	local byId: { [string]: PathDef } = {}
 	local byClass: { [string]: { PathDef } } = {}
 	for _, path in paths do
@@ -490,7 +548,17 @@ local function sourceOf(paths: { PathDef }, extraSkills: { SkillDef }?): Source
 		classSkills = function(classId: string): { SkillDef }
 			return skillsOf[classId] or none
 		end,
+		tree = function(classId: string): Tree?
+			return if trees then trees[classId] else nil
+		end,
 	}
+end
+
+-- Drzewka 2.0: a source of one class in the new model (tests, the fixture): the TreeDef expanded for `classId`, plus
+-- the old paths of other classes (default none) and extra skills.
+local function sourceOfTree(classId: string, def: PathData.TreeDef, extraSkills: { SkillDef }?): Source
+	local tree = PathTree.expand(classId, def)
+	return sourceOf(tree.directions, extraSkills, { [classId] = tree })
 end
 
 -- The API over one source -------------------------------------------------------------------------------------------
@@ -578,7 +646,368 @@ local function buildApi(source: Source)
 		return source.path(pathId) ~= nil
 	end
 
-	local function rowsFor(classId: string): { RowInfo }
+	-- Drzewka 2.0 ------------------------------------------------------------------------------------------------------
+
+	local function treeOf(classId: string): Tree?
+		local get = source.tree
+		return if get then get(classId) else nil
+	end
+
+	-- A row's level: tree rows carry their own, old rows come from ROWS.
+	local function rowLevel(path: PathDef, r: number): number
+		local row = path.rows[r]
+		if row and row.level then
+			return row.level
+		end
+		local def = ROWS[r]
+		return if def then def.level else math.huge
+	end
+
+	local function isBridgeFor(node: PathNode, dir: string?): boolean
+		local bridge = node.bridge
+		return dir ~= nil and bridge ~= nil and table.find(bridge["for"], dir) ~= nil
+	end
+
+	-- Points (rank x cost) in one part of a tree direction: the trunk (branch nil) or a branch; only rows with index <
+	-- below (nil = all). skipBridgeFor: bridge nodes open to that direction are left out (they are not a touch).
+	local function partPoints(
+		nodes: { [string]: number },
+		path: PathDef,
+		branch: string?,
+		below: number?,
+		skipBridgeFor: string?
+	): number
+		local total = 0
+		for _, row in path.rows do
+			if row.branch == branch and (below == nil or (row.index or 0) < below) then
+				for _, node in row.nodes do
+					if not isBridgeFor(node, skipBridgeFor) then
+						total += rankIn(nodes, node.id) * nodeCost(node)
+					end
+				end
+			end
+		end
+		return total
+	end
+
+	local function branchDef(path: PathDef, id: any): PathData.Branch?
+		if type(id) ~= "string" or path.branches == nil then
+			return nil
+		end
+		for _, branch in path.branches do
+			if branch.id == id then
+				return branch
+			end
+		end
+		return nil
+	end
+
+	-- Points a row's `need` is compared with, by its scope (KONTRAKT §1): "trunk" = the direction's trunk rows below it
+	-- (a branch row: the whole trunk), "branch" = its branch's rows below it.
+	local function treeHave(nodes: { [string]: number }, path: PathDef, r: number): number
+		local row = path.rows[r]
+		if row.needScope == "branch" then
+			return partPoints(nodes, path, row.branch, row.index)
+		end
+		return partPoints(nodes, path, nil, if row.branch == nil then row.index else nil)
+	end
+
+	type TreeSt = { dir: string?, branch: string?, touch: string? }
+
+	-- The direction of a node map without a stored one: the one with branch points, else the most trunk points (a tie:
+	-- the lower order); nil without any.
+	local function deriveDir(tree: Tree, nodes: { [string]: number }): string?
+		for _, path in tree.directions do
+			for _, branch in (path.branches or {}) :: { PathData.Branch } do
+				if partPoints(nodes, path, branch.id) > 0 then
+					return path.id
+				end
+			end
+		end
+		local best: string?, bestPoints = nil, 0
+		for _, path in tree.directions do
+			local points = partPoints(nodes, path, nil)
+			if points > bestPoints then
+				best, bestPoints = path.id, points
+			end
+		end
+		return best
+	end
+
+	-- The main branch of a node map without a stored one: keystone / polish points first, then points above
+	-- side.maxRows, then the most points (a tie: the lower order).
+	local function deriveBranch(tree: Tree, path: PathDef, nodes: { [string]: number }): string?
+		local maxRows = tree.layout.side.maxRows
+		local best: string?, bestScore = nil, 0
+		for _, branch in (path.branches or {}) :: { PathData.Branch } do
+			local score = 0
+			for _, row in branch.rows do
+				local points = 0
+				for _, node in row.nodes do
+					points += rankIn(nodes, node.id) * nodeCost(node)
+				end
+				if points > 0 then
+					if row.kind == "keystone" or row.kind == "polish" then
+						score += 1e6
+					elseif maxRows and (row.index or 0) > maxRows then
+						score += 1e3
+					end
+					score += points
+				end
+			end
+			if score > bestScore then
+				best, bestScore = branch.id, score
+			end
+		end
+		return best
+	end
+
+	-- The state fields for `nodes` (KONTRAKT §3, §4). A stored dir stays while its trunk has points, a stored touch
+	-- while it has points outside bridges, a stored branch while it has points (an explicit pick also without).
+	-- derive = fill a missing or dead dir / branch from the nodes (load, reading, admin); without it they are cleared
+	-- (a refund: §3.5). touch is always the first other direction with trunk points when the stored one is gone.
+	local function settle(tree: Tree, nodes: { [string]: number }, prev: any, derive: boolean): TreeSt
+		local dirPath: PathDef? = nil
+		local stored = if type(prev) == "table" then prev else {}
+		if type(stored.dir) == "string" then
+			local path = source.path(stored.dir)
+			if path and path.class == tree.class and partPoints(nodes, path, nil) > 0 then
+				dirPath = path
+			end
+		end
+		if dirPath == nil and derive then
+			local id = deriveDir(tree, nodes)
+			dirPath = if id then source.path(id) else nil
+		end
+		if dirPath == nil then
+			return {}
+		end
+		local dir = dirPath.id
+		local touch: string? = nil
+		if type(stored.touch) == "string" and stored.touch ~= dir then
+			local path = source.path(stored.touch)
+			if path and path.class == tree.class and partPoints(nodes, path, nil, nil, dir) > 0 then
+				touch = path.id
+			end
+		end
+		if touch == nil then
+			for _, path in tree.directions do
+				if path.id ~= dir and partPoints(nodes, path, nil, nil, dir) > 0 then
+					touch = path.id
+					break
+				end
+			end
+		end
+		local branch: string? = nil
+		local own = branchDef(dirPath, stored.branch)
+		if own and (partPoints(nodes, dirPath, own.id) > 0 or tree.layout.branchPick == "explicit") then
+			branch = own.id
+		end
+		if branch == nil and derive then
+			branch = deriveBranch(tree, dirPath, nodes)
+		end
+		return { dir = dir, branch = branch, touch = touch }
+	end
+
+	-- Keystones bought in the tree before `stopAt` (tree order: directions, rows, nodes; nil = all), `skip` left out.
+	local function keystonesBefore(tree: Tree, nodes: { [string]: number }, stopAt: string?, skip: string?): number
+		local count = 0
+		for _, path in tree.directions do
+			for _, row in path.rows do
+				if row.kind == "keystone" then
+					for _, node in row.nodes do
+						if node.id == stopAt then
+							return count
+						end
+						if node.id ~= skip and rankIn(nodes, node.id) > 0 then
+							count += 1
+						end
+					end
+				end
+			end
+		end
+		return count
+	end
+
+	-- The §3 rules of one node of a tree class, without points, maxRank and the choice row. adding = may one more
+	-- rank be bought now (st = the state before); else = may the bought node stay (st = the state as it is).
+	local function treeRule(
+		tree: Tree,
+		level: number,
+		nodes: { [string]: number },
+		st: TreeSt,
+		found: Found,
+		adding: boolean
+	): string?
+		local layout = tree.layout
+		local node, path = found.node, found.path
+		local row = path.rows[found.row]
+		local at = row.index or found.row
+		if level < layout.chooseLevel then
+			return "paths.error.chooseLevel"
+		end
+		if level < rowLevel(path, found.row) then
+			return "paths.error.level"
+		end
+		local cost = if adding then nodeCost(node) else 0
+		local dir = st.dir
+		if dir == nil and adding and row.branch == nil then
+			dir = path.id -- the first trunk point picks the direction
+		end
+		if dir == nil then
+			return "paths.error.need"
+		end
+		local need = row.need or 0
+		local have: number
+		if dir ~= path.id and isBridgeFor(node, dir) then
+			-- a bridge: open to the listed directions, its need counted in the buyer's own trunk
+			local own = source.path(dir)
+			have = if own then partPoints(nodes, own, nil) else 0
+		elseif dir ~= path.id then
+			if node.bridge then
+				return "paths.error.bridgeOnly"
+			end
+			local touch = layout.touch
+			if row.branch ~= nil or touch == nil then
+				return "paths.error.otherDirection"
+			end
+			if st.touch ~= nil and st.touch ~= path.id then
+				return "paths.error.touchUsed"
+			end
+			if not adding and st.touch == nil then
+				return "paths.error.touchUsed"
+			end
+			local from = touch.fromRow or 1
+			if at < from or at >= from + touch.rows then
+				return "paths.error.touchRows"
+			end
+			if touch.maxPoints and partPoints(nodes, path, nil, nil, dir) + cost > touch.maxPoints then
+				return "paths.error.touchRows"
+			end
+			-- a touch from row fromRow counts need from that row's need on
+			local first = path.rows[from]
+			need -= if first and first.branch == nil then first.need or 0 else 0
+			have = partPoints(nodes, path, nil, at, dir)
+		else
+			if row.branch ~= nil then
+				local main = st.branch
+				if main == nil and adding and layout.branchPick == "firstPoint" then
+					main = row.branch -- the first point in a branch makes it the main one
+				end
+				if main == nil and adding then
+					return "paths.error.branchMain"
+				end
+				if main ~= row.branch then
+					if row.kind == "keystone" then
+						return "paths.error.keystoneOnlyMain"
+					elseif row.kind == "polish" then
+						return "paths.error.polishNeedsKeystone"
+					end
+					local maxRows = layout.side.maxRows
+					if maxRows and at > maxRows then
+						return "paths.error.sideRows"
+					end
+					-- side branches with points, in branch order: adding a new one needs a free side slot; a bought
+					-- one may stay among the first side.max
+					local has = partPoints(nodes, path, row.branch) > 0
+					if not adding or not has then
+						local others = 0
+						for _, branch in (path.branches or {}) :: { PathData.Branch } do
+							if branch.id == row.branch and not adding then
+								break
+							end
+							if branch.id ~= main and branch.id ~= row.branch then
+								if partPoints(nodes, path, branch.id) > 0 then
+									others += 1
+								end
+							end
+						end
+						if others >= layout.side.max then
+							return "paths.error.sideMax"
+						end
+					end
+				elseif row.kind == "keystone" then
+					local before = if adding
+						then keystonesBefore(tree, nodes, nil, node.id)
+						else keystonesBefore(tree, nodes, node.id, nil)
+					if before >= layout.keystoneMax then
+						return "skills.error.capstoneTaken"
+					end
+				elseif row.kind == "polish" then
+					local branch = branchDef(path, row.branch)
+					local keystone = false
+					for _, own in (if branch then branch.rows else {}) :: { PathData.PathRow } do
+						if own.kind == "keystone" then
+							for _, other in own.nodes do
+								if rankIn(nodes, other.id) > 0 then
+									keystone = true
+								end
+							end
+						end
+					end
+					if not keystone then
+						return "paths.error.polishNeedsKeystone"
+					end
+				end
+			end
+			have = treeHave(nodes, path, found.row)
+		end
+		if have < need then
+			return "paths.error.need"
+		end
+		return nil
+	end
+
+	-- The first broken rule of a tree class's node map (choice rows too) and its node; nil = every bought node may stay.
+	local function treeProblem(tree: Tree, level: number, nodes: { [string]: number }, st: TreeSt): (string?, string?)
+		for _, path in tree.directions do
+			for r, row in path.rows do
+				local taken = false
+				for _, node in row.nodes do
+					if rankIn(nodes, node.id) > 0 then
+						if row.choice and taken then
+							return "paths.error.choice", node.id
+						end
+						taken = true
+						local err = treeRule(tree, level, nodes, st, { node = node, path = path, row = r }, false)
+						if err then
+							return err, node.id
+						end
+					end
+				end
+			end
+		end
+		return nil, nil
+	end
+
+	-- The character's tree state, as stored when it still fits the nodes, else derived (settle with derive).
+	local function treeSt(character: Char, tree: Tree): TreeSt
+		local state = stateOf(character)
+		return settle(tree, state.nodes, state, true)
+	end
+
+	local function rowsFor(classId: string, pathId: string?): { RowInfo }
+		local tree = treeOf(classId)
+		if tree then
+			local path = if pathId then source.path(pathId) else tree.directions[1]
+			local out: { RowInfo } = {}
+			if path and path.class == classId then
+				for i, row in path.rows do
+					table.insert(out, {
+						index = i,
+						level = row.level or 0,
+						need = row.need or 0,
+						kind = row.kind or "normal",
+						choice = row.choice,
+						extra = false,
+						branch = row.branch,
+						at = row.index,
+						scope = row.needScope,
+					})
+				end
+			end
+			return out
+		end
 		local twoPaths = #source.pathsOf(classId) == 2
 		local out: { RowInfo } = {}
 		for i, row in ROWS do
@@ -594,12 +1023,13 @@ local function buildApi(source: Source)
 		return out
 	end
 
+	-- Points (rank x cost; old nodes cost 1, so ranks) in one row.
 	local function rowRanks(nodes: { [string]: number }, path: PathDef, row: number): number
 		local total = 0
 		local def = path.rows[row]
 		if def then
 			for _, node in def.nodes do
-				total += rankIn(nodes, node.id)
+				total += rankIn(nodes, node.id) * nodeCost(node)
 			end
 		end
 		return total
@@ -615,8 +1045,12 @@ local function buildApi(source: Source)
 	end
 
 	-- Ranks the character has in the rows below `row` of a path (the window's "have / need").
+	-- Drzewka 2.0: points by the row's need scope (treeHave).
 	local function ranksIn(character: Char, pathId: string, row: number): number
 		local path = source.path(pathId)
+		if path and path.tree then
+			return if path.rows[row] then treeHave(stateOf(character).nodes, path, row) else 0
+		end
 		return if path then ranksBelow(stateOf(character).nodes, path, row) else 0
 	end
 
@@ -626,7 +1060,7 @@ local function buildApi(source: Source)
 		for id, rank in nodes do
 			local found = find(id)
 			if found and found.path.class == classId and type(rank) == "number" and rank > 0 then
-				total += rank
+				total += rank * nodeCost(found.node)
 			end
 		end
 		return total
@@ -636,13 +1070,28 @@ local function buildApi(source: Source)
 		return spentOf(character.class, stateOf(character).nodes)
 	end
 
+	-- Path points of a class at `level` (drzewka 2.0: its layout; old classes pointsAt).
+	local function pointsFor(classId: string, level: number): number
+		local tree = treeOf(classId)
+		return if tree then layoutPointsAt(tree.layout, level) else pointsAt(level)
+	end
+
 	-- Free path points; negative after /node (the window shows max(0, ...)).
 	local function free(character: Char): number
-		return pointsAt(character.level) - spent(character)
+		return pointsFor(character.class, character.level) - spent(character)
 	end
 
 	local function rowOpen(character: Char, pathId: string, row: number): (boolean, string?)
 		local path = source.path(pathId)
+		if path and path.tree and path.class == character.class and path.rows[row] then
+			if character.level < rowLevel(path, row) then
+				return false, "paths.error.level"
+			end
+			if treeHave(stateOf(character).nodes, path, row) < (path.rows[row].need or 0) then
+				return false, "paths.error.need"
+			end
+			return true, nil
+		end
 		if not path or path.class ~= character.class or ROWS[row] == nil then
 			return false, "paths.error.unknown"
 		end
@@ -658,11 +1107,24 @@ local function buildApi(source: Source)
 
 	-- Ranks bought in one path (every row).
 	local function spentIn(nodes: { [string]: number }, path: PathDef): number
-		return ranksBelow(nodes, path, #ROWS + 1)
+		return ranksBelow(nodes, path, #path.rows + 1)
 	end
 
 	-- S138: does the path have its capstone (row kind "capstone") bought?
 	local function hasCapstone(nodes: { [string]: number }, path: PathDef): boolean
+		if path.tree then
+			-- drzewka 2.0: a bought keystone
+			for _, row in path.rows do
+				if row.kind == "keystone" then
+					for _, node in row.nodes do
+						if rankIn(nodes, node.id) > 0 then
+							return true
+						end
+					end
+				end
+			end
+			return false
+		end
 		for r, row in ROWS do
 			if row.kind == "capstone" and rowRanks(nodes, path, r) > 0 then
 				return true
@@ -684,8 +1146,25 @@ local function buildApi(source: Source)
 		return best
 	end
 
+	-- Drzewka 2.0 (KONTRAKT §3.6): a tree class's direction (state.dir).
 	local function mainOf(character: Char): string?
+		local tree = treeOf(character.class)
+		if tree then
+			return treeSt(character, tree).dir
+		end
 		return mainOfNodes(character.class, stateOf(character).nodes)
+	end
+
+	-- Drzewka 2.0: the main branch (short id) of a tree class's direction; nil before it and for old classes.
+	local function branchOf(character: Char): string?
+		local tree = treeOf(character.class)
+		return if tree then treeSt(character, tree).branch else nil
+	end
+
+	-- Drzewka 2.0: the touched direction of a tree class; nil without one and for old classes.
+	local function touchOf(character: Char): string?
+		local tree = treeOf(character.class)
+		return if tree then treeSt(character, tree).touch else nil
 	end
 
 	-- Ranks the character has in one direction (S138: the leading direction, the team node rule).
@@ -725,6 +1204,59 @@ local function buildApi(source: Source)
 		return count
 	end
 
+	-- Drzewka 2.0: the state after one more rank of a node (canBuy is the caller's job): dir from the first trunk point,
+	-- the main branch from the first point in a branch (firstPoint), touch from the first point in another trunk.
+	local function buyState(character: Char, tree: Tree?, found: Found): PathState
+		local state = stateOf(character)
+		local nodes = table.clone(state.nodes)
+		nodes[found.node.id] = rankIn(nodes, found.node.id) + 1
+		local out: PathState = { nodes = nodes, bp = table.clone(state.bp or {}) }
+		if tree == nil then
+			return out
+		end
+		local st = treeSt(character, tree)
+		local row = found.path.rows[found.row]
+		local dir = st.dir
+		local branch, touch = st.branch, st.touch
+		if dir == nil and row.branch == nil then
+			dir = found.path.id
+		end
+		if dir == found.path.id then
+			if row.branch ~= nil and branch == nil and tree.layout.branchPick == "firstPoint" then
+				branch = row.branch
+			end
+		elseif row.branch == nil and not isBridgeFor(found.node, dir) then
+			touch = found.path.id
+		end
+		out.dir, out.branch, out.touch = dir, branch, touch
+		return out
+	end
+
+	-- Drzewka 2.0: the state after one rank of a node back (KONTRAKT §3.5): the last trunk point of the direction
+	-- clears dir (and so branch and touch), the last point of the main branch clears branch.
+	local function refundOneState(character: Char, tree: Tree, found: Found): PathState
+		local state = stateOf(character)
+		local nodes = table.clone(state.nodes)
+		local rank = rankIn(nodes, found.node.id) - 1
+		nodes[found.node.id] = if rank > 0 then rank else nil :: any
+		local st = treeSt(character, tree)
+		local prev = { dir = st.dir, branch = st.branch, touch = st.touch }
+		local row = found.path.rows[found.row]
+		if row.branch ~= nil and row.branch == st.branch and found.path.id == st.dir then
+			if partPoints(nodes, found.path, row.branch) == 0 then
+				prev.branch = nil
+			end
+		end
+		local after = settle(tree, nodes, prev, false)
+		return {
+			nodes = nodes,
+			bp = table.clone(state.bp or {}),
+			dir = after.dir,
+			branch = after.branch,
+			touch = after.touch,
+		}
+	end
+
 	-- Buying a rank; the weapon is not a condition. S138: a capstone only while fewer than CAPSTONES_MAX other
 	-- directions have theirs ("skills.error.capstoneTaken"), the upgrade only in the direction with its capstone
 	-- ("paths.error.upgrade").
@@ -737,8 +1269,25 @@ local function buildApi(source: Source)
 		if rankIn(state.nodes, nodeId) >= found.node.maxRank then
 			return false, "paths.error.maxRank"
 		end
-		if free(character) < 1 then
+		if free(character) < nodeCost(found.node) then
 			return false, "paths.error.points"
+		end
+		local tree = treeOf(character.class)
+		if tree then
+			-- drzewka 2.0 (KONTRAKT §3)
+			local err = treeRule(tree, character.level, state.nodes, treeSt(character, tree), found, true)
+			if err then
+				return false, err
+			end
+			local row = found.path.rows[found.row]
+			if row.choice then
+				for _, other in row.nodes do
+					if other.id ~= nodeId and rankIn(state.nodes, other.id) > 0 then
+						return false, "paths.error.choice"
+					end
+				end
+			end
+			return true, nil
 		end
 		local open, err = rowOpen(character, found.path.id, found.row)
 		if not open then
@@ -772,6 +1321,18 @@ local function buildApi(source: Source)
 		if rank <= 0 then
 			return false, "paths.error.noRank"
 		end
+		local tree = treeOf(character.class)
+		if tree then
+			-- drzewka 2.0: every node that stays still keeps its rules (a set already broken, e.g. by /node, may shrink)
+			local after = refundOneState(character, tree, found)
+			if
+				treeProblem(tree, character.level, after.nodes, after :: any) ~= nil
+				and treeProblem(tree, character.level, state.nodes, treeSt(character, tree)) == nil
+			then
+				return false, "paths.error.needAbove"
+			end
+			return true, nil
+		end
 		local nodes = table.clone(state.nodes)
 		nodes[nodeId] = rank - 1
 		for r = found.row + 1, #ROWS do
@@ -792,6 +1353,53 @@ local function buildApi(source: Source)
 
 	local function copyState(state: PathState, nodes: { [string]: number }): PathState
 		return { nodes = nodes, bp = table.clone(state.bp or {}) }
+	end
+
+	-- Drzewka 2.0: refunds from the top of a tree class: the other directions first (last order first), the direction
+	-- `dir` last; in a direction its rows from the end (the last branch's top first, the trunk last). fromRow = an index
+	-- in the direction's rows; points = points (rank x cost), a rank whose cost passes the budget still goes.
+	local function treeRefundNodes(
+		tree: Tree,
+		nodesIn: { [string]: number },
+		opts: RefundOpts?,
+		dir: string?
+	): { [string]: number }
+		local nodes = table.clone(nodesIn)
+		local budget = if opts and opts.points then opts.points else math.huge
+		local fromRow = if opts and opts.fromRow then math.max(1, opts.fromRow) else 1
+		local only = opts and opts.path
+		local order: { PathDef } = {}
+		for p = #tree.directions, 1, -1 do
+			if tree.directions[p].id ~= dir then
+				table.insert(order, tree.directions[p])
+			end
+		end
+		local own = if dir then source.path(dir) else nil
+		if own then
+			table.insert(order, own)
+		end
+		for _, path in order do
+			if only == nil or path.id == only then
+				for r = #path.rows, fromRow, -1 do
+					local list = path.rows[r].nodes
+					for i = #list, 1, -1 do
+						local node = list[i]
+						local rank = rankIn(nodes, node.id)
+						while rank > 0 and budget > 0 do
+							rank -= 1
+							budget -= nodeCost(node)
+						end
+						if nodes[node.id] ~= nil then
+							nodes[node.id] = if rank > 0 then rank else nil :: any
+						end
+						if budget <= 0 then
+							return nodes
+						end
+					end
+				end
+			end
+		end
+		return nodes
 	end
 
 	-- Refunds ranks from the top (highest rows first, in a row from the last node, rank by rank). `path` limits it to
@@ -830,6 +1438,15 @@ local function buildApi(source: Source)
 
 	local function refund(character: Char, opts: RefundOpts?): PathState
 		local state = stateOf(character)
+		local tree = treeOf(character.class)
+		if tree then
+			local st = treeSt(character, tree)
+			local nodes = treeRefundNodes(tree, state.nodes, opts, st.dir)
+			local after = settle(tree, nodes, st, false)
+			local out = copyState(state, nodes)
+			out.dir, out.branch, out.touch = after.dir, after.branch, after.touch
+			return out
+		end
 		return copyState(state, refundNodes(character.class, state.nodes, opts))
 	end
 
@@ -843,7 +1460,7 @@ local function buildApi(source: Source)
 		if rankIn(stateOf(character).nodes, found.node.id) <= 0 then
 			return false
 		end
-		return character.level >= ROWS[found.row].level
+		return character.level >= rowLevel(found.path, found.row)
 	end
 
 	-- S137: may `skill` hold ranks in the pool (default: the active one)? A skill of the class and of the pool
@@ -898,39 +1515,64 @@ local function buildApi(source: Source)
 		return out
 	end
 
-	-- A base skill of the active pool (S137: "cast.error.wrongPool" for a skill of another pool), rank > 0, the skill's
-	-- own weapon (S143: SkillDef.weapon, Shield Bash's shield) and, for a path skill, the node's own weapon (every row;
-	-- S138: a direction has no weapon). S142: the Mage's element is its pool (no element check of its own).
-	local function skillUsable(character: Char, skillId: string, weapons: WeaponTypes): (boolean, string?)
-		local def = source.skill(skillId)
-		if def and def.class == character.class and def.path == nil then
-			local pool = SkillPools.activePool(character)
-			if pool and not SkillPools.memberDef(character.class, pool, def) then
-				return false, "cast.error.wrongPool"
+	-- Drzewka 2.0 (KONTRAKT §1.1): the node as it works with `weapons`: the first variant whose weapon fits replaces
+	-- values / passive / modify / descKey (a cached copy); none fits = the node itself.
+	local variantCache: { [PathNode]: { [number]: PathNode } } = {}
+	local function variantOf(node: PathNode, weapons: WeaponTypes): PathNode
+		local variants = node.variants
+		if variants == nil then
+			return node
+		end
+		for i, variant in variants do
+			if weaponOk(variant.weapon, weapons) then
+				local own = variantCache[node]
+				if own == nil then
+					own = {}
+					variantCache[node] = own
+				end
+				local hit = own[i]
+				if hit == nil then
+					local copy: any = table.clone(node)
+					copy.variants = nil
+					copy.variant = i
+					copy.values = variant.values or node.values
+					copy.passive = variant.passive or node.passive
+					copy.modify = variant.modify or node.modify
+					copy.descKey = variant.descKey or node.descKey
+					hit = copy :: PathNode
+					own[i] = hit
+				end
+				return hit
 			end
 		end
-		if skillRank(character, skillId) <= 0 then
-			return false, "cast.error.notLearned"
+		return node
+	end
+
+	-- Drzewka 2.0: what the keystones among `active` switch off (node ids and skill ids).
+	local function disabledIn(active: { ActiveNode }): { nodes: { [string]: boolean }, skills: { [string]: boolean } }
+		local out = { nodes = {}, skills = {} }
+		for _, entry in active do
+			local disables = entry.node.disables
+			if entry.node.kind == "keystone" and disables then
+				for _, id in (disables.nodes or {}) :: { string } do
+					out.nodes[id] = true
+				end
+				for _, id in (disables.skills or {}) :: { string } do
+					out.skills[id] = true
+				end
+			end
 		end
-		local skill = source.skill(skillId) :: SkillDef
-		local weaponErr = skillWeaponError(skill, weapons)
-		if weaponErr then
-			return false, weaponErr
-		end
-		if skill.path == nil then
-			return true, nil
-		end
-		local found = skillNode(skill) :: Found
-		if found.node.weapon and not weaponOk(found.node.weapon, weapons) then
-			return false, "cast.error.pathWeapon"
-		end
-		return true, nil
+		return out
 	end
 
 	-- B3 for any node, bought or not (S59; S138, DESIGN-18 §7): a team node of rows 1..DIP_ROWS works at node.dipScale or
 	-- DIP_SCALE while its direction has fewer than TEAM_FULL_POINTS ranks, everything else at 1. The one place of the
 	-- rule (activeNodes, the window).
 	local function nodeScale(character: Char, pathId: string, row: number, node: PathNode): number
+		local def = source.path(pathId)
+		if def and def.tree then
+			return 1 -- drzewka 2.0: no dip (KONTRAKT §3.8)
+		end
 		if row <= DIP_ROWS and isTeamNode(node) and pathSpent(character, pathId) < TEAM_FULL_POINTS then
 			return node.dipScale or DIP_SCALE
 		end
@@ -943,6 +1585,38 @@ local function buildApi(source: Source)
 		local out: { ActiveNode } = {}
 		local state = stateOf(character)
 		local paths = source.pathsOf(character.class)
+		if treeOf(character.class) then
+			-- drzewka 2.0: by direction order, then rows; variants resolved, keystone `disables` applied
+			for _, path in paths do
+				for r, row in path.rows do
+					if character.level >= rowLevel(path, r) then
+						for _, node in row.nodes do
+							local rank = math.min(rankIn(state.nodes, node.id), node.maxRank)
+							if rank > 0 and (node.weapon == nil or weaponOk(node.weapon, weapons)) then
+								table.insert(out, {
+									node = variantOf(node, weapons),
+									path = path,
+									row = r,
+									rank = rank,
+									scale = 1,
+								})
+							end
+						end
+					end
+				end
+			end
+			local off = disabledIn(out)
+			if next(off.nodes) == nil then
+				return out
+			end
+			local kept: { ActiveNode } = {}
+			for _, entry in out do
+				if not off.nodes[entry.node.id] then
+					table.insert(kept, entry)
+				end
+			end
+			return kept
+		end
 		for r, row in ROWS do
 			if character.level < row.level then
 				break
@@ -965,6 +1639,45 @@ local function buildApi(source: Source)
 			end
 		end
 		return out
+	end
+
+	-- A base skill of the active pool (S137: "cast.error.wrongPool" for a skill of another pool), rank > 0, the skill's
+	-- own weapon (S143: SkillDef.weapon, Shield Bash's shield) and, for a path skill, the node's own weapon (every row;
+	-- S138: a direction has no weapon). S142: the Mage's element is its pool (no element check of its own).
+	local function skillUsable(character: Char, skillId: string, weapons: WeaponTypes): (boolean, string?)
+		local def = source.skill(skillId)
+		if def and def.class == character.class and def.path == nil then
+			local pool = SkillPools.activePool(character)
+			if pool and not SkillPools.memberDef(character.class, pool, def) then
+				return false, "cast.error.wrongPool"
+			end
+		end
+		if skillRank(character, skillId) <= 0 then
+			return false, "cast.error.notLearned"
+		end
+		local skill = source.skill(skillId) :: SkillDef
+		local weaponErr = skillWeaponError(skill, weapons)
+		if weaponErr then
+			return false, weaponErr
+		end
+		if skill.path == nil then
+			if treeOf(character.class) and disabledIn(activeNodes(character, weapons)).skills[skillId] then
+				return false, "cast.error.disabledByKeystone" -- drzewka 2.0: a base skill switched off by a keystone
+			end
+			return true, nil
+		end
+		local found = skillNode(skill) :: Found
+		if found.node.weapon and not weaponOk(found.node.weapon, weapons) then
+			return false, "cast.error.pathWeapon"
+		end
+		if treeOf(character.class) then
+			-- drzewka 2.0: a skill (or its node) switched off by a working keystone
+			local off = disabledIn(activeNodes(character, weapons))
+			if off.skills[skillId] or off.nodes[found.node.id] then
+				return false, "cast.error.disabledByKeystone"
+			end
+		end
+		return true, nil
 	end
 
 	-- Raw luck fields of active nodes (ROZWOJ 6.3, S60): node.luck maps a Data/Luck field to a node.values field, at
@@ -1208,7 +1921,67 @@ local function buildApi(source: Source)
 	-- others go with their upgrades; a row without its requirement (or an upgrade without its capstone) goes with every
 	-- higher row of its path, and points above pointsAt(level) are refunded from the top. bp stays; the old `main` and
 	-- `freeUsed` are not copied. Deterministic.
+	-- Drzewka 2.0: clampToLevel of a tree class. Known nodes of the class with rank >= 1, cut to maxRank, rows of the
+	-- level (and nothing below layout.chooseLevel); a choice row keeps its first bought node; then, with the state
+	-- settled (stored fields when they fit, else derived), every node breaking a rule goes, until none does (a need
+	-- broken by that takes the rows above too); points above the level go from the top. Deterministic.
+	local function clampTree(character: Char, tree: Tree, level: number): PathState
+		local state = stateOf(character)
+		local nodes: { [string]: number } = {}
+		local saved: { [string]: number } = state.nodes or {}
+		for id, rank in saved do
+			local found = if type(id) == "string" then find(id) else nil
+			if found and found.path.class == tree.class and type(rank) == "number" and rank >= 1 then
+				if rowLevel(found.path, found.row) <= level and level >= tree.layout.chooseLevel then
+					nodes[id] = math.min(math.floor(rank), found.node.maxRank)
+				end
+			end
+		end
+		for _, path in tree.directions do
+			for _, row in path.rows do
+				if row.choice then
+					local keep = false
+					for _, node in row.nodes do
+						if nodes[node.id] then
+							if keep then
+								nodes[node.id] = nil
+							end
+							keep = true
+						end
+					end
+				end
+			end
+		end
+		local st = settle(tree, nodes, state, true)
+		for _ = 1, 1000 do
+			local err, nodeId = treeProblem(tree, level, nodes, st)
+			if err == nil or nodeId == nil then
+				break
+			end
+			nodes[nodeId] = nil
+			st = settle(tree, nodes, st, true)
+		end
+		local excess = spentOf(tree.class, nodes) - layoutPointsAt(tree.layout, level)
+		if excess > 0 then
+			nodes = treeRefundNodes(tree, nodes, { points = excess }, st.dir)
+			st = settle(tree, nodes, st, true)
+			for _ = 1, 1000 do
+				local err, nodeId = treeProblem(tree, level, nodes, st)
+				if err == nil or nodeId == nil then
+					break
+				end
+				nodes[nodeId] = nil
+				st = settle(tree, nodes, st, true)
+			end
+		end
+		return { nodes = nodes, bp = table.clone(state.bp or {}), dir = st.dir, branch = st.branch, touch = st.touch }
+	end
+
 	local function clampToLevel(character: Char, level: number): PathState
+		local tree = treeOf(character.class)
+		if tree then
+			return clampTree(character, tree, level)
+		end
 		local state = stateOf(character)
 		local classId = character.class
 		local nodes: { [string]: number } = {}
@@ -1390,6 +2163,10 @@ local function buildApi(source: Source)
 			path = {
 				nodes = if type(pathIn.nodes) == "table" then TableUtil.deepCopy(pathIn.nodes) else {},
 				bp = if type(pathIn.bp) == "table" then TableUtil.deepCopy(pathIn.bp) else {},
+				-- drzewka 2.0 (clampToLevel / cleanSet settle them)
+				dir = if type(pathIn.dir) == "string" then pathIn.dir else nil,
+				branch = if type(pathIn.branch) == "string" then pathIn.branch else nil,
+				touch = if type(pathIn.touch) == "string" then pathIn.touch else nil,
 			},
 			stats = stats,
 			statPoints = points,
@@ -1496,6 +2273,150 @@ local function buildApi(source: Source)
 		return if class then class.statPlan else {}, nil
 	end
 
+	-- Drzewka 2.0 (server writes) ------------------------------------------------------------------------------------
+
+	-- The state after buying one rank (call canBuy first); old classes: the nodes only.
+	local function buy(character: Char, nodeId: string): PathState
+		local found = find(nodeId)
+		assert(found, `Paths.buy: unknown node {nodeId}`)
+		return buyState(character, treeOf(character.class), found)
+	end
+
+	-- The state after refunding one rank (call canRefund first); old classes: the nodes only.
+	local function refundOne(character: Char, nodeId: string): PathState
+		local found = find(nodeId)
+		assert(found, `Paths.refundOne: unknown node {nodeId}`)
+		local tree = treeOf(character.class)
+		if tree then
+			return refundOneState(character, tree, found)
+		end
+		local state = stateOf(character)
+		local nodes = table.clone(state.nodes)
+		local rank = rankIn(nodes, nodeId) - 1
+		nodes[nodeId] = if rank > 0 then rank else nil :: any
+		return copyState(state, nodes)
+	end
+
+	-- The state with other nodes (a full reset, admin): a tree class settles dir / branch / touch from them (an empty
+	-- map clears them); old classes: the nodes only.
+	local function withNodes(character: Char, nodes: { [string]: number }): PathState
+		local state = stateOf(character)
+		local out = copyState(state, table.clone(nodes))
+		local tree = treeOf(character.class)
+		if tree then
+			local st = settle(tree, out.nodes, state, true)
+			out.dir, out.branch, out.touch = st.dir, st.branch, st.touch
+		end
+		return out
+	end
+
+	-- ChooseBranch (KONTRAKT §4, layout.branchPick "explicit"): the main branch of the character's direction. Allowed
+	-- while the current main branch has no points; branches with points become side ones and must fit their limits.
+	-- Third value: the new state (the same branch again: the state as it is).
+	local function chooseBranch(character: Char, dirId: string, branchId: string): (boolean, string?, PathState?)
+		local tree = treeOf(character.class)
+		if tree == nil or tree.layout.branchPick ~= "explicit" then
+			return false, "error.badRequest", nil
+		end
+		if character.level < tree.layout.chooseLevel then
+			return false, "paths.error.chooseLevel", nil
+		end
+		local path = source.path(dirId)
+		if path == nil or path.class ~= character.class or branchDef(path, branchId) == nil then
+			return false, "paths.error.unknown", nil
+		end
+		local st = treeSt(character, tree)
+		if st.dir == nil then
+			return false, "paths.error.need", nil
+		end
+		if st.dir ~= dirId then
+			return false, "paths.error.otherDirection", nil
+		end
+		local state = stateOf(character)
+		local out = copyState(state, table.clone(state.nodes))
+		out.dir, out.branch, out.touch = st.dir, st.branch, st.touch
+		if st.branch == branchId then
+			return true, nil, out
+		end
+		if st.branch ~= nil and partPoints(state.nodes, path, st.branch) > 0 then
+			return false, "paths.error.branchMain", nil
+		end
+		out.branch = branchId
+		local err = treeProblem(tree, character.level, out.nodes, out :: any)
+		if err then
+			return false, err, nil
+		end
+		return true, nil, out
+	end
+
+	-- Migration (KONTRAKT §5): a tree class whose saved character.treeVersion[class] differs from TreeDef.version gets
+	-- every node of both sets back (bp stays) and the new version; respec = some set had nodes (then both sets get
+	-- respecFree and the player a toast). nil = nothing to do (an old class, the same version).
+	local function migrateTree(character: any): Migration?
+		local tree = treeOf(character.class)
+		if tree == nil then
+			return nil
+		end
+		local saved = character.treeVersion
+		local versions: { [string]: number } = {}
+		if type(saved) == "table" then
+			for key, value in saved do
+				if type(key) == "string" and type(value) == "number" then
+					versions[key] = value
+				end
+			end
+		end
+		if versions[character.class] == tree.version then
+			return nil
+		end
+		versions[character.class] = tree.version
+		local state = stateOf(character)
+		local respec = next(state.nodes or {}) ~= nil
+		local other: BuildSet? = nil
+		if type(character.buildOther) == "table" then
+			local set = cloneSet(character.buildOther, character.class, character.level)
+			respec = respec or next(set.path.nodes) ~= nil
+			set.path = { nodes = {}, bp = set.path.bp }
+			other = set
+		end
+		if other and respec then
+			other.respecFree = true
+		end
+		return {
+			path = { nodes = {}, bp = table.clone(state.bp or {}) },
+			other = other,
+			versions = versions,
+			respec = respec,
+		}
+	end
+
+	-- Drzewka 2.0: skills and nodes switched off by the working keystones (cast.error.disabledByKeystone).
+	local function disabledOf(
+		character: Char,
+		weapons: WeaponTypes
+	): { nodes: { [string]: boolean }, skills: { [string]: boolean } }
+		if treeOf(character.class) == nil then
+			return { nodes = {}, skills = {} }
+		end
+		local all: { ActiveNode } = {}
+		local state = stateOf(character)
+		for _, path in source.pathsOf(character.class) do
+			for r, row in path.rows do
+				for _, node in row.nodes do
+					if
+						node.kind == "keystone"
+						and rankIn(state.nodes, node.id) > 0
+						and character.level >= rowLevel(path, r)
+						and (node.weapon == nil or weaponOk(node.weapon, weapons))
+					then
+						table.insert(all, { node = node, path = path, row = r, rank = 1, scale = 1 })
+					end
+				end
+			end
+		end
+		return disabledIn(all)
+	end
+
 	return {
 		ROWS = ROWS,
 		DIP_ROWS = DIP_ROWS,
@@ -1568,12 +2489,38 @@ local function buildApi(source: Source)
 		setView = setView,
 		cleanSet = cleanSet,
 		statPlan = statPlan,
+		-- drzewka 2.0
+		treeOf = treeOf,
+		isTree = function(classId: string): boolean
+			return treeOf(classId) ~= nil
+		end,
+		branchOf = branchOf,
+		touchOf = touchOf,
+		pointsFor = pointsFor,
+		nodeCost = nodeCost,
+		rowLevel = rowLevel,
+		partPoints = partPoints,
+		treeProblem = function(character: Char): (string?, string?)
+			local tree = treeOf(character.class)
+			if tree == nil then
+				return nil, nil
+			end
+			return treeProblem(tree, character.level, stateOf(character).nodes, treeSt(character, tree))
+		end,
+		buy = buy,
+		refundOne = refundOne,
+		withNodes = withNodes,
+		chooseBranch = chooseBranch,
+		migrateTree = migrateTree,
+		variantOf = variantOf,
+		disabledOf = disabledOf,
+		sourceOfTree = sourceOfTree,
 	}
 end
 
 build = buildApi
 
-local Paths = buildApi(sourceOf(PathData.list))
+local Paths = buildApi(sourceOf(PathData.list, nil, PathData.trees))
 export type Api = typeof(Paths)
 
 return Paths

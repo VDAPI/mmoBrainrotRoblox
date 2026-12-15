@@ -124,6 +124,7 @@ local Definitions: { [string]: Definition } = {
 	BuyNode = { kind = "function", dir = "c2s", rate = 8, args = { "string" } }, -- (nodeId)
 	RefundNode = { kind = "function", dir = "c2s", rate = 8, args = { "string" } }, -- (nodeId)
 	ResetPaths = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- refund every node (S138: gold from L20)
+	ChooseBranch = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string" } }, -- drzewka 2.0: (directionId, branchId), layout.branchPick "explicit"
 	ChooseBreakpoint = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer", "string" } }, -- (skillId, 5|10, "a"|"b")
 	SwitchBuildSet = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- S58: build set 1 <-> 2 (ROZWOJ 2.9)
 	CopyBuildSet = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- S58: copy the active set onto the other one
@@ -216,6 +217,11 @@ local Definitions: { [string]: Definition } = {
 	-- audit lochy 2026-12-15: a fighter drives the Thorn of Vael into the fallen Vaelgrath (the prompt on the boss while
 	-- its model attribute FinisherUntil is ahead; Controllers/BossArenaController)
 	BossFinisher = { kind = "event", dir = "c2s", rate = 2, args = {} },
+	-- lochy-R01: the note line under the boss bar (key, args?): a threat's hint (Data/Bosses.school) for a fighter who
+	-- never beat the boss, or a story line (the queen's name)
+	BossHint = { kind = "event", dir = "s2c" },
+	-- lochy-R01 (Morvane "the queen's name"): speak the name while the boss falters -> ok
+	BossSpeakName = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- S134f: the ready check at the dungeon gate (the asked member's answer: true = ready) -> (ok, errKey?)
 	DungeonReady = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true },
 	-- audit lochy-R01 P5: "Notify me" at a taken gate (region, true = join the queue, false = leave it) -> (ok, errKey?)

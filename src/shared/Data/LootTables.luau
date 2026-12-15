@@ -369,7 +369,8 @@ local BOSSES: { [string]: BossTable } = {
 	morvane = {
 		id = "morvane",
 		level = 45,
-		named = { "unique_morvane_shroud", "unique_morvane_scepter", "unique_morvane_bow" },
+		-- lochy-R01: + the Crypt Warden's Plate (the Warrior had no named piece of Morvane)
+		named = { "unique_morvane_shroud", "unique_morvane_scepter", "unique_morvane_bow", "unique_morvane_warden" },
 		materials = {
 			{ id = "essence_shard", chance = 1, min = 3, max = 5 },
 			{ id = "essence_crystal", chance = 0.8, min = 1, max = 2 },
