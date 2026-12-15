@@ -3970,6 +3970,10 @@ return {
 				session = "2026-12-15",
 				why = "powroty-dzienne (owner accepted the audit '3 z 5 + Skrzynia dnia'): 5 short contracts offered (hunt 12 + L/10, prey 6-12, elites 3, herbs 8, ore 6, fish 4), any 3 pay at once; a contract 0.10 of expToNext, gold 50 + 25 L, essence by band (dust x2 / shard / crystal from 70); the Daily Chest 0.12 + 0.02 x day of the 7-day streak cycle, 2 class-line blessings, shards 2/2/2/2/3/3/5 (27 a week with the weekly 8, was 29); at the level cap gold x3 + a crystal (chest + a Stone of Transmutation). A full day 0.42-0.56 of a level in ~20 min (was 0.41-0.47 in 60-90 min), a week of the cycle 4.95 levels (was 4.74)",
 			},
+			{
+				session = "2026-12-15",
+				why = "merge powroty-dzienne + Q-powtarzalne (both owner-accepted): 5 offered, any 3 pay at once at their tier 0.04 / 0.06 / 0.08 of expToNext and 1 / 1 / 2 Hunter's Marks (gold 50 + 25 L, essence by band), the Daily Chest 0.12 + 0.02 x cycle day with 3 marks; SLOTS combat, cave, gather, town. A week of the 7-day cycle 0.90 of the pre-S159 pace at the average tier (Q-powtarzalne band 0.80-0.95), 0.996 with three tier-3 notices every day (powroty allowed 1.10); shards 27 a week",
+			},
 		},
 		["Seasons:POINTS.daily"] = {
 			{ session = "S159", why = "4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day" },
@@ -9398,7 +9402,7 @@ return {
 				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
 			},
 		},
-			-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
 		["QuestSpawnRules:*"] = {
 			{
 				session = "2026-12-15",

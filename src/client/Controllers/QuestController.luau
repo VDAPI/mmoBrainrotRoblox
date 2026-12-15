@@ -31,7 +31,6 @@ local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
 local QuestTracker = require(script.Parent.Parent.UI.Screens.Hud.QuestTracker)
 local TimerPanel = require(script.Parent.Parent.UI.Screens.Hud.TimerPanel)
 local DailyPanel = require(script.Parent.Parent.UI.Screens.Hud.DailyPanel)
-local DailyWindow = require(script.Parent.Parent.UI.Screens.DailyWindow)
 local WorldBossPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldBossPanel)
 local WorldEventPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldEventPanel)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -76,17 +75,17 @@ function QuestController.OpenQuest(npcId: string, row: NpcQuests.Row)
 	WindowManager.Open("questnpc")
 end
 
+-- Powroty merge 2026-12-15: the board window is the one place of the daily and weekly notices; the HUD line opens it
+-- anywhere, the journal shows its Today / Week (the tab is shared between them).
+local boardTab = scope:Value("daily")
 function QuestController.OpenBoard()
 	WindowManager.Open("questboard")
 end
 
--- Powroty 2026-12-15: the "Zlecenia dnia" window (the HUD line, the journal and the board share its Dzień / Tydzień tab).
-local dailyTab = scope:Value("day")
+-- The board window on its "daily" or "weekly" tab, from anywhere (Hud/DailyPanel).
 function QuestController.OpenDailies(tab: string?)
-	if tab then
-		dailyTab:set(tab)
-	end
-	WindowManager.Open("dailies")
+	boardTab:set(if tab == "weekly" then "weekly" else "daily")
+	WindowManager.Open("questboard")
 end
 
 -- "◎": the world map on a quest's or contract's target (an NPC's card when it is one)
@@ -321,7 +320,11 @@ function QuestController.Init(registry)
 				end,
 				-- owner 2026-12-07: a quest card's "◎ Map" opens the world map on the quest's target (an NPC's card)
 				ShowOnMap = showOnMap,
-				DailyTab = dailyTab, -- powroty: the "Zlecenia dnia" tab
+				-- powroty merge: the journal's daily tab is the board's Today / Week ("Show on map" of its route)
+				OpenMap = function(focus)
+					NavTarget.MapFocus:set(focus)
+					WindowManager.Open("map")
+				end,
 				-- S102: watch a story cutscene again (CutsceneController from the registry: no Deps cycle)
 				Replay = function(sceneId: string)
 					local cutscenes = registry.Get("CutsceneController")
@@ -330,15 +333,6 @@ function QuestController.Init(registry)
 					end
 				end,
 			})
-		end,
-	})
-	-- powroty 2026-12-15: the "Zlecenia dnia" window (Hud/DailyPanel opens it anywhere)
-	WindowManager.Register({
-		id = "dailies",
-		titleKey = "window.dailies.title",
-		size = Vector2.new(960, 640),
-		build = function(s)
-			return DailyWindow(s, { Tab = dailyTab, ShowOnMap = showOnMap })
 		end,
 	})
 	WindowManager.Register({
@@ -381,6 +375,7 @@ function QuestController.Init(registry)
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
+				Tab = boardTab,
 				-- owner 2026-12-15: "Show on map" of the board's route
 				OpenMap = function(focus)
 					NavTarget.MapFocus:set(focus)

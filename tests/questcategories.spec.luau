@@ -191,7 +191,7 @@ describe("Weeks (S98)", function()
 		for _, entry in list do
 			table.insert(ids, entry.template)
 		end
-		expect(ids).toEqual({ "PIN" })
+		expect(ids).toEqual({ "prey", "cave", "fish", "handin", "upgrade" })
 	end)
 
 	it("puts one cave contract a day on the board from the first cave's level (audit Jaskinie P6)", function()

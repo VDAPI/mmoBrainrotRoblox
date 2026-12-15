@@ -6,7 +6,8 @@
 --   "📜 Skrzynia dnia!   Odbierz"     (pulsing) once Daily.PER_DAY are paid and the chest waits,
 --   "📜 Jutro: dzień 6   7:42"        after the chest, the streak's next day and the time to the new list.
 -- On PC and a tablet up to ROWS open contracts stand under it (the nearest to done first); a phone keeps the one 52-px
--- line. A click or a tap anywhere opens the "Zlecenia dnia" window (props.Open). Moved and scaled like the event panels
+-- line. A click or a tap opens the notice board window (props.Open, UI/Screens/QuestBoard); on the waiting chest the
+-- header's click opens the chest at once (DailyChest). Moved and scaled like the event panels
 -- (UI/HudDrag, HudLayout "dailies").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +20,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -89,7 +91,7 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 		local need = Quests.Daily.PER_DAY
 		local p = Dailies.progress(d.list, need)
 		if d.bonus == true then
-			local tomorrow = Dailies.tomorrowDay(use(dayStreak), today)
+			local tomorrow = Dailies.tomorrowDay(Dailies.series({ dayStreak = use(dayStreak) }, today), today)
 			return {
 				title = Text.get(use, "dailies.hud.tomorrow", { day = tomorrow }),
 				value = left,
@@ -290,7 +292,13 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 							if Fusion.peek(forced) then
 								HudSlots.bring("dailies")
 							end
-							props.Open()
+							-- powroty merge: the waiting chest opens with this one click, wherever the player is
+							local l = Fusion.peek(line)
+							if l and l.ready then
+								task.spawn(NetCall.invoke, "DailyChest")
+							else
+								props.Open()
+							end
 						end,
 					}),
 					rows :: any,

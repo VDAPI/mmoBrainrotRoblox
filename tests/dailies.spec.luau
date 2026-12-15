@@ -27,37 +27,49 @@ local function slotOf(entry: any): string?
 end
 
 describe("Daily sets: the draw (powroty)", function()
-	it(
-		"5 distinct contracts a day: two combat, one gather, one town first, never PvP there, PvP at most once",
-		function()
-			for day = 20000, 20200 do
-				for _, level in { 1, 12, 30, 60, 99 } do
-					local list = QuestLogic.dailyFor(777, "char-x", day, level)
-					expect(#list).toBe(Daily.OFFER)
-					expect(slotOf(list[1])).toBe("combat")
-					expect(slotOf(list[2])).toBe("combat")
-					expect(slotOf(list[3])).toBe("gather")
-					if level >= 5 then
-						expect(slotOf(list[4])).toBe("town")
-					end
-					local seen: { [string]: boolean } = {}
-					local pvp = 0
-					for i, entry in list do
-						expect(seen[entry.template]).toBeNil()
-						seen[entry.template] = true
-						local template = Daily.get(entry.template)
-						assert(template, entry.template)
-						expect(template.minLevel <= level).toBe(true)
-						if template.pvp then
-							pvp += 1
-							expect(i > #Daily.SLOTS).toBe(true)
+	-- merged with main (audit "Jaskinie" P6): the cave contract has its own slot from its level
+	it("5 distinct contracts a day: combat, cave, gather and town first, never PvP there, PvP at most once", function()
+		for day = 20000, 20200 do
+			for _, level in { 1, 6, 12, 30, 60, 99 } do
+				local list = QuestLogic.dailyFor(777, "char-x", day, level)
+				expect(#list).toBe(Daily.OFFER)
+				-- the slots with an open (non-PvP) template at this level, in order
+				local slots: { string } = {}
+				for _, slot in Daily.SLOTS do
+					for _, template in Daily.templates do
+						if
+							template.slot == slot
+							and template.minLevel <= level
+							and template.hidden ~= true
+							and template.pvp ~= true
+						then
+							table.insert(slots, slot)
+							break
 						end
 					end
-					expect(pvp <= Daily.MAX_PVP).toBe(true)
 				end
+				expect(slots[1]).toBe("combat")
+				expect(table.find(slots, "cave") ~= nil).toBe(level >= 7)
+				for i, slot in slots do
+					expect(slotOf(list[i])).toBe(slot)
+				end
+				local seen: { [string]: boolean } = {}
+				local pvp = 0
+				for i, entry in list do
+					expect(seen[entry.template]).toBeNil()
+					seen[entry.template] = true
+					local template = Daily.get(entry.template)
+					assert(template, entry.template)
+					expect(template.minLevel <= level).toBe(true)
+					if template.pvp then
+						pvp += 1
+						expect(i > #slots).toBe(true)
+					end
+				end
+				expect(pvp <= Daily.MAX_PVP).toBe(true)
 			end
 		end
-	)
+	end)
 
 	it("the weekly list offers 5, PvP at most once", function()
 		for week = 2900, 3000 do
@@ -353,7 +365,7 @@ describe("Daily sets: economy (powroty)", function()
 	-- Owner 2026-12-15 (audit R01 nagrody / powtarzalne, SPOJNE §2): a daily notice pays 4 / 6 / 8 % by difficulty
 	-- (6 % on average), so the story is the main source besides fighting. Merged with powroty (3 of 5 + the Daily
 	-- Chest by the cycle day): a week of the 7-day cycle at the average tier stays at 80-95% of the pre-S159 pace and
-	-- even three hardest notices every day stay under it.
+	-- even three hardest notices every day stay under the old pace.
 	it("the EXP of a week of the 7-day cycle stays at 80-95% of the pre-S159 pace", function()
 		for _, L in { 5, 20, 45, 70, 99 } do
 			local need = Exp.expToNext(L)
@@ -365,6 +377,10 @@ describe("Daily sets: economy (powroty)", function()
 			local before = (7 * 3 * 0.15 + 3 * 0.30 + 0.5) * need -- S11 / S98: 4.55 levels a week
 			expect(now <= before * 0.95).toBe(true)
 			expect(now >= before * 0.80).toBe(true)
+			-- three tier-3 notices every day: never above the pre-S159 pace (powroty allowed up to 1.10)
+			local hardest = now + 7 * Daily.PER_DAY * (Daily.reward(L, "elites").exp - Daily.reward(L).exp)
+			expect(Daily.tierOf("elites")).toBe(#Daily.TIER_EXP)
+			expect(hardest <= before).toBe(true)
 		end
 	end)
 

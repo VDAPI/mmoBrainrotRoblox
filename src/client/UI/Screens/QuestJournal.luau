@@ -10,8 +10,9 @@
 -- done / 99, the backlog, the active or next contract with "Track" and where to hand it in, the next three. S134k: every
 -- active contract grouped by hunting ground ("Track" / "Abandon"), the Hunter's Marks, "Accept all" / "Hand in all" at
 -- a giver (UI/NpcPresence) and the Huntmaster's shop, the contracts to take (folded) and the next three.
--- Powroty 2026-12-15 (audit "3 z 5 + Skrzynia dnia"): the daily tab is the "Zlecenia dnia" window's body (Dzień /
--- Tydzień, the streak, the chest; UI/Screens/DailyWindow); the weekly tab and the boss contract card left for it.
+-- Powroty 2026-12-15 (audit "3 z 5 + Skrzynia dnia", merged with the notice board of main): the daily tab is the
+-- board's Today / Week (UI/Screens/QuestBoard without its hunting tab); the weekly tab and the boss contract card left
+-- for it.
 -- S102: the story tab names the chapter over the active or next quest (story.chapter.<n>), lets the player read the
 -- offer pages again ("Recall the conversation", variants by earlier answers) and groups the story so far by chapter,
 -- one row per quest with "▶" to watch its cutscenes again (only scenes already watched; props.Replay).
@@ -37,7 +38,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ContractActions = require(script.Parent.Parent.ContractActions)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Cutscenes = require(ReplicatedStorage.Shared.Logic.Cutscenes)
-local DailyWindow = require(script.Parent.DailyWindow)
+local QuestBoard = require(script.Parent.QuestBoard)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
@@ -88,7 +89,8 @@ export type Props = {
 	ShowOnMap: ((target: QuestText.Target) -> ())?,
 	-- audit R01 P2 (2026-12-15): a card's "Idź do" (the walk to the quest's target), beside every "◎ Map"
 	GoTo: ((target: QuestText.Target) -> ())?,
-	DailyTab: Fusion.Value<string>?, -- powroty: the "Zlecenia dnia" body's Dzień / Tydzień (shared with the window)
+	-- powroty merge: "Show on map" of the daily tab's route (the tab is the notice board's Today / Week, QuestBoard)
+	OpenMap: ((focus: QuestBoard.MapFocus) -> ())?,
 }
 
 -- S102: whether a page key has text in both languages (page variants of `recall`).
@@ -941,7 +943,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			Tabs = tabList,
 			Scroll = true,
 		}),
-		-- powroty 2026-12-15: the daily tab is the "Zlecenia dnia" window's body (UI/Screens/DailyWindow)
+		-- powroty 2026-12-15: the daily tab is the notice board's Today / Week (UI/Screens/QuestBoard)
 		scope:New("Frame")({
 			Name = "Dailies",
 			Position = UDim2.fromOffset(0, stripBottom),
@@ -950,7 +952,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			Visible = scope:Computed(function(use): boolean
 				return use(tab) == "daily"
 			end),
-			[Children] = DailyWindow(scope, { Tab = props.DailyTab, ShowOnMap = props.ShowOnMap }),
+			[Children] = QuestBoard(scope, { OpenMap = props.OpenMap, Hunts = false }) :: any,
 		}),
 		scope:New("ScrollingFrame")({
 			Visible = scope:Computed(function(use): boolean
