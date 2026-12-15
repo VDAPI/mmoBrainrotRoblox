@@ -19,6 +19,10 @@
 -- active mount (MountSetActive), the boss roll of every winner (RollBossDrop, DungeonService), the account's mount
 -- skin on the ridden model (RefreshLook after CosmeticService equips one) and the premium mounts (a product handler
 -- per Data/Products.mounts entry; sold only while enabled).
+-- Owner 2026-12-15 (tiers): the ridden mount gathers Condition from the distance ridden (a RIDE_TICK sample of the root,
+-- jumps faster than the walk speed allows count nothing; flushed every RIDE_FLUSH points and on dismounting), MountFeed
+-- feeds oats for gold (Logic/Mounts.canFeed / feed), the shoeing needs the Condition, the boss mount is sure after
+-- MountState.pity kills (Logic/Mounts.pityKills) and the refund of the tier migration is paid on entering the world.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +32,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 local Bosses = require(Shared.Data.Bosses)
+local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local MountData = require(Shared.Data.Mounts)
@@ -36,6 +41,7 @@ local Mounts = require(Shared.Logic.Mounts)
 local Net = require(Shared.Net)
 local Products = require(Shared.Data.Products)
 local Rng = require(Shared.Logic.Rng)
+local Time = require(Shared.Logic.Time)
 local Types = require(Shared.Types)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 
@@ -78,6 +84,12 @@ local casting: { [Player]: Casting } = {}
 local riding: { [Player]: Riding } = {}
 local counter = 0
 local busyRequest: { [Player]: boolean } = {} -- S97: one upgrade / choice at a time
+-- 2026-12-15: the riding distance not yet turned into Condition (studs) and the last sampled root position
+type Track = { pos: Vector3, studs: number }
+local tracks: { [Player]: Track } = {}
+local RIDE_TICK = 1
+local RIDE_FLUSH = 5 -- Condition points gathered before they are written to the state
+local RIDE_SLACK = 1.5 -- a sample may cover WalkSpeed x tick x this (more = a teleport, not riding)
 
 local CHECK_EVERY = 0.1
 local LOAN_TICK = 10 -- start-R02: seconds between two count-downs of the borrowed horses
@@ -172,15 +184,68 @@ function MountService.IsRiding(player: Player): boolean
 	return riding[player] ~= nil
 end
 
--- Level of the mount ridden now (StatService walk speed), nil on foot.
-local function ridingLevel(player: Player): number?
+-- Level and id of the mount ridden now (StatService walk speed), nil on foot.
+local function ridingLevel(player: Player): (number?, string?)
 	local ride = riding[player]
 	if not ride then
-		return nil
+		return nil, nil
 	end
 	local state = stateOf(player)
 	local entry = state and state.owned[ride.id]
-	return if entry then math.clamp(entry.lvl, 1, Config.Mount.maxLevel) else 1
+	return if entry then math.clamp(entry.lvl, 1, Config.Mount.maxLevel) else 1, ride.id
+end
+
+local function today(): number
+	return Time.dayNumber(Clock.now())
+end
+
+-- Turns the whole RIDE points of the tracked distance into Condition of `mountId` (all whole points when `all`, else
+-- only from RIDE_FLUSH on). A toast when the next level's Condition is full.
+local function flushRide(player: Player, mountId: string, all: boolean)
+	local track = tracks[player]
+	local per = MountData.CONDITION.ridePerStuds
+	if not track or track.studs < per * (if all then 1 else RIDE_FLUSH) then
+		return
+	end
+	local points = math.floor(track.studs / per)
+	track.studs -= points * per
+	local state = stateOf(player)
+	if not state or not state.owned[mountId] then
+		return
+	end
+	local copy = Mounts.copy(state)
+	if Mounts.ride(copy, mountId, points, today()) <= 0 then
+		return
+	end
+	PlayerStateService.Set(player, { "character", "mounts" }, copy)
+	local entry = copy.owned[mountId]
+	local need = Mounts.condNeed(entry.lvl)
+	local def = MountData.get(mountId)
+	if need and Mounts.condOf(entry) >= need and def then
+		Net.Fire(player, "Toast", "mount.condReady", { mount = `@{def.nameKey}` }, "success")
+	end
+end
+
+-- One sample of every rider: the flat distance since the last one, if a horse could have covered it.
+local function sampleRiders()
+	for player, ride in riding do
+		local root = rootOf(player)
+		local track = tracks[player]
+		if not root then
+			continue
+		end
+		local pos = root.Position
+		if track then
+			local moved = ((pos - track.pos) * Vector3.new(1, 0, 1)).Magnitude
+			if moved <= ride.humanoid.WalkSpeed * RIDE_TICK * RIDE_SLACK + 1 then
+				track.studs += moved
+			end
+			track.pos = pos
+		else
+			tracks[player] = { pos = pos, studs = 0 }
+		end
+		flushRide(player, ride.id, false)
+	end
 end
 
 -- Removes the mount model and restores the rider (quiet unless reason == "place").
@@ -189,6 +254,10 @@ function MountService.Dismount(player: Player, reason: string?)
 	if not ride then
 		return
 	end
+	if PlayerStateService.HasState(player) and PlayerStateService.GetCharacter(player) then
+		flushRide(player, ride.id, true)
+	end
+	tracks[player] = nil
 	riding[player] = nil
 	if ride.model.Parent then
 		ride.model:Destroy()
@@ -270,6 +339,7 @@ function MountService.Ride(player: Player, force: boolean?): (boolean, string?)
 	weld.Parent = mount
 	mount.Parent = model
 	riding[player] = { model = mount, hipHeight = humanoid.HipHeight, id = id, humanoid = humanoid }
+	tracks[player] = { pos = root.Position, studs = 0 }
 	humanoid.HipHeight = seat.hipHeight
 	model:SetAttribute("Mount", id)
 	setRidingFlag(player, true)
@@ -351,12 +421,8 @@ function MountService.Grant(player: Player, id: string, source: string): boolean
 	if not state then
 		return false
 	end
-	local copy: Mounts.MountState = {
-		owned = table.clone(state.owned or {}),
-		active = state.active,
-		riding = state.riding == true,
-		loan = state.loan,
-	}
+	local copy = Mounts.copy(state)
+	copy.riding = state.riding == true
 	if not Mounts.grant(copy, id) then
 		return false
 	end
@@ -378,7 +444,7 @@ function MountService.SetLevel(player: Player, id: string, lvl: number): boolean
 		return false
 	end
 	local level = math.clamp(math.floor(lvl), 1, Config.Mount.maxLevel)
-	PlayerStateService.Set(player, { "character", "mounts", "owned", id }, { lvl = level })
+	PlayerStateService.Set(player, { "character", "mounts", "owned", id }, { lvl = level, cond = 0 })
 	StatService.RefreshWalkSpeed(player)
 	return true
 end
@@ -394,12 +460,10 @@ function MountService.Take(player: Player, id: string): boolean
 		MountService.Dismount(player, "admin")
 	end
 	MountService.Interrupt(player)
-	local owned = table.clone(state.owned)
-	owned[id] = nil
-	local copy: Mounts.MountState = { owned = owned, active = nil, riding = riding[player] ~= nil, loan = state.loan }
-	if state.active ~= id then
-		copy.active = state.active
-	end
+	local copy = Mounts.copy(state)
+	copy.owned[id] = nil
+	copy.riding = riding[player] ~= nil
+	copy.active = if state.active ~= id then state.active else nil
 	copy.active = Mounts.activeOf(copy)
 	PlayerStateService.Set(player, { "character", "mounts" }, copy)
 	return true
@@ -463,7 +527,7 @@ local function upgrade(player: Player, mountId: string): (boolean, string?)
 		return false, "mount.error.notNear"
 	end
 	local entry = character.mounts and character.mounts.owned[mountId]
-	local nextStep = if entry then Mounts.upgradeCost(entry.lvl + 1) else nil
+	local nextStep = if entry then Mounts.upgradeCost(mountId, entry.lvl + 1) else nil
 	local inv: { [string]: number } = {}
 	if nextStep then
 		for _, m in nextStep.materials do
@@ -482,7 +546,8 @@ local function upgrade(player: Player, mountId: string): (boolean, string?)
 		InventoryService.Remove(player, m.id, m.n)
 	end
 	local lvl = math.clamp(entry.lvl + 1, 1, Config.Mount.maxLevel)
-	-- SetLevel refreshes the walk speed (StatService asks Logic/Mounts.walkSpeed through the mount provider).
+	-- SetLevel spends the Condition and refreshes the walk speed (StatService asks Logic/Mounts.walkSpeed through the
+	-- mount provider).
 	MountService.SetLevel(player, mountId, lvl)
 	local def = MountData.get(mountId)
 	Net.Fire(
@@ -494,6 +559,28 @@ local function upgrade(player: Player, mountId: string): (boolean, string?)
 	)
 	Analytics.custom(player, "MountUpgrade", lvl)
 	DataService.Save(player)
+	return true, nil
+end
+
+-- MountFeed (2026-12-15): oats for gold, anywhere (Logic/Mounts.canFeed / feed; checked and paid without yielding).
+local function feed(player: Player, mountId: string): (boolean, string?)
+	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not character then
+		return false, "error.wrongPhase"
+	end
+	local day = today()
+	local ok, err, cost = Mounts.canFeed(character, mountId, day)
+	if not ok then
+		return false, err
+	end
+	local copy = Mounts.copy(character.mounts)
+	local gain = Mounts.feed(copy, mountId, day)
+	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
+		return gold - cost
+	end)
+	Analytics.gold(player, -cost, balance, "mountFeed")
+	PlayerStateService.Set(player, { "character", "mounts" }, copy)
+	Net.Fire(player, "Toast", "mount.fed", { n = gain }, "success")
 	return true, nil
 end
 
@@ -546,7 +633,16 @@ function MountService.RollBossDrop(player: Player, bossId: string, rng: Rng.Rng)
 		return {}
 	end
 	local owned: { [string]: any } = if character.mounts then character.mounts.owned else {}
-	local result = Mounts.rollBossDrop(bossId, owned, account.cosmetics.owned, rng)
+	local wanted = Mounts.bossMountOf(bossId)
+	local pity = character.mounts and character.mounts.pity
+	local kills = if wanted and type(pity) == "table" then tonumber(pity[bossId]) or 0 else 0
+	local result = Mounts.rollBossDrop(bossId, owned, account.cosmetics.owned, rng, kills)
+	-- 2026-12-15: count the kills without the mount (a Grant below copies the state, so the counter goes first)
+	if wanted and owned[wanted] == nil and character.mounts then
+		local counter = if type(pity) == "table" then table.clone(pity) else {}
+		counter[bossId] = if result.mount then nil else kills + 1
+		PlayerStateService.Set(player, { "character", "mounts", "pity" }, counter)
+	end
 	local out: Mounts.BossRoll = {}
 	if result.mount and MountService.Grant(player, result.mount, "boss") then
 		out.mount = result.mount
@@ -574,6 +670,43 @@ function MountService.RefreshLook(player: Player)
 	MountService.Ride(player, true)
 end
 
+-- 2026-12-15: pays what the tier migration owes (MountState.refund): the gold at once, the parts as far as the backpack
+-- takes them (the rest waits for the next entering).
+local function payRefund(player: Player)
+	local state = stateOf(player)
+	local refund = state and state.refund
+	if type(refund) ~= "table" then
+		return
+	end
+	local gold = math.max(0, math.floor(tonumber(refund.gold) or 0))
+	if gold > 0 then
+		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(have: number)
+			return have + gold
+		end)
+		Analytics.gold(player, gold, balance, "mountRefund")
+	end
+	local left: { [string]: number } = {}
+	local parts = 0
+	for id, n in (refund.materials or {}) :: { [string]: number } do
+		local leftover = InventoryService.GiveNew(player, id, n)
+		parts += n - leftover
+		if leftover > 0 then
+			left[id] = leftover
+		end
+	end
+	PlayerStateService.Set(
+		player,
+		{ "character", "mounts", "refund" },
+		if next(left) ~= nil then { gold = 0, materials = left } else nil
+	)
+	Net.Fire(player, "Toast", "mount.refund", { gold = gold, n = parts }, "success")
+	if next(left) ~= nil then
+		Net.Fire(player, "Toast", "inventory.full", nil, "warning")
+	end
+	DataService.Save(player)
+	log:info("%s got the mount tier refund: %d gold, %d parts", player.Name, gold, parts)
+end
+
 -- Forgets the riding state without touching a model that is gone (respawn, leaving).
 local function reset(player: Player)
 	if casting[player] then
@@ -582,6 +715,7 @@ local function reset(player: Player)
 	end
 	local ride = riding[player]
 	riding[player] = nil
+	tracks[player] = nil
 	if ride and ride.model.Parent then
 		ride.model:Destroy()
 	end
@@ -608,6 +742,18 @@ function MountService.Start()
 	Net.Handle("SetMounted", MountService.Request)
 	Net.Handle("MountUpgrade", lockedRequest(upgrade))
 	Net.Handle("MountSetActive", lockedRequest(setActive))
+	Net.Handle("MountFeed", lockedRequest(feed))
+	task.spawn(function()
+		while true do
+			task.wait(RIDE_TICK)
+			local ok, err = pcall(function()
+				sampleRiders()
+			end)
+			if not ok then
+				log:error("riding Condition failed: %s", tostring(err))
+			end
+		end
+	end)
 	-- S97: premium mounts. Registering never puts one on sale: MonetizationService sells a mount product only while
 	-- it is enabled (Logic/Premium.canBuyMount). Without an active character Grant is false, so the receipt waits
 	-- (NotProcessedYet) until the player enters the world with a character.
@@ -648,12 +794,16 @@ function MountService.Start()
 		reset(player)
 		StatService.RefreshWalkSpeed(player)
 	end)
-	CharacterService.CharacterEntered:Connect(reset)
+	CharacterService.CharacterEntered:Connect(function(player: Player)
+		reset(player)
+		payRefund(player)
+	end)
 	CharacterService.CharacterLeaving:Connect(reset)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		task.defer(function()
 			casting[player] = nil
 			riding[player] = nil
+			tracks[player] = nil
 			busyRequest[player] = nil
 		end)
 	end)

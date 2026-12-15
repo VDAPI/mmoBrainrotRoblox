@@ -174,9 +174,12 @@ T.describe("Backpack window sections", function()
 		local leftOpen = 64 + (4 * 72 + 3 * 12 + 22 + 40) + 32 + 34 + 64 + 5 * 8
 		T.expect(leftOpen <= content).toBe(true)
 		T.expect(height <= 760).toBe(true)
-		-- the statistics' column keeps a stat row on one line on PC
+		-- audit 2026-12-15: the left column is 400 (the 3D character among the slots), so the statistics' column takes
+		-- a stat row on two lines on PC (StatAllocator `Compact`: the controls under the name) and still fits them
 		local right = width - 2 * L.pad - (L.left + L.gutter + L.middle + L.gutter)
-		T.expect(right - L.scrollPad >= L.statsOneLine).toBe(true)
+		T.expect(L.left).toBe(400)
+		T.expect(right - L.scrollPad >= CharacterSections.statControls(true)).toBe(true)
+		T.expect(CharacterSections.columns(false, width - 2 * L.pad).compact).toBe(true)
 		T.expect(CharacterSections.columns(false, 1920)).toEqual({ wide = true, left = L.left, compact = false })
 	end)
 
@@ -185,9 +188,11 @@ T.describe("Backpack window sections", function()
 		function()
 			local L = CharacterSections.LAYOUT
 			-- owner 2026-11-10 (UI plan): the width is the window's content (WindowFrame.content), not the screen's
-			-- a 1280 wide tablet (1236 of content): three columns, one-line rows; a 1210 one: two-line rows
-			T.expect(CharacterSections.columns(true, 1236)).toEqual({ wide = true, left = L.left, compact = false })
-			T.expect(CharacterSections.columns(true, 1166)).toEqual({ wide = true, left = L.left, compact = true })
+			-- three columns while the statistics keep `statsMin` beside the 400-px left column (audit 2026-12-15): one-line
+			-- rows at 1400 of content, two-line rows at 1300; a 1280 wide tablet (1236 of content) takes two columns
+			T.expect(CharacterSections.columns(true, 1400)).toEqual({ wide = true, left = L.left, compact = false })
+			T.expect(CharacterSections.columns(true, 1300)).toEqual({ wide = true, left = L.left, compact = true })
+			T.expect(CharacterSections.columns(true, 1236).wide).toBe(false)
 			-- the three phones (safe-area insets left out, Roblox's top bar of 0, 36 or 58 real px, which the window
 			-- takes in virtual px, the compact title bar): two columns and the backpack keeps its 500 (the audit's 428
 			-- on 844x390 came from the screen's width)

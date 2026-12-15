@@ -21,19 +21,19 @@ Wszystkie swoje wierzchowce widzisz w oknie wierzchowców (<Key action="win_moun
 
 Wsiadanie trwa <Stat path="mounts.config.mountTime" format="s" />, a od <Stat path="mounts.config.fastFromLevel" /> poziomu wierzchowca tylko <Stat path="mounts.config.mountTimeFast" format="s" />. W tym czasie stoisz w miejscu: ruch, otrzymane obrażenia albo użycie umiejętności przerywają wsiadanie. W walce nie wsiądziesz. Dosiadasz i zsiadasz klawiszem <Key action="mount" /> albo przyciskiem na ekranie.
 
-Na wierzchowcu poruszasz się od <Stat path="mounts.config.baseMul" format="x" /> do <Stat path="mounts.config.maxMul" format="x" /> podstawowej szybkości, zależnie od poziomu wierzchowca. Premia do szybkości ruchu z ekwipunku działa także w siodle, z tym samym limitem <Stat path="stats.stats[moveSpeed].cap" format="pct" /> co pieszo. Wzmocnienia szybkości z umiejętności i sprint w siodle nie działają, za to spowolnienia działają normalnie.
+Na wierzchowcu poruszasz się od <Stat path="mounts.config.baseMul" format="x" /> do <Stat path="mounts.config.maxMul" format="x" /> podstawowej szybkości, zależnie od tieru i poziomu wierzchowca. Każdy wierzchowiec ma swój tier: najwolniejszy na najwyższym poziomie jest tak szybki jak następny tier na starcie. Premia do szybkości ruchu z ekwipunku liczy się w siodle w połowie (limit <Stat path="stats.stats[moveSpeed].cap" format="pct" /> jak pieszo, więc najwyżej połowa tego). Wzmocnienia szybkości z umiejętności i sprint w siodle nie działają, za to spowolnienia działają normalnie.
 
 Z siodła możesz walczyć atakiem podstawowym, a trafienie cię nie zrzuca. Użycie umiejętności zsiada automatycznie i umiejętność wykonuje się od razu. Mikstury działają jak zwykle. Konno jeździsz po mieście i otwartych krainach. W jaskiniach, lochach bossów i na arenie nie da się jeździć: przejście przez portal do takiego miejsca zsiada.
 
 ## Ulepszanie
 
-Każdy poziom wierzchowca dodaje trochę szybkości, aż do <Stat path="mounts.config.maxLevel" /> poziomu. Ulepszasz go u stajennego za złoto i części potworów z krainy, do której właśnie dorastasz. Każdy kolejny poziom wymaga też odpowiedniego poziomu postaci, więc pełne ulepszenie to cel na koniec gry. Okno wierzchowców pokazuje, czego brakuje, a przycisk ulepszenia działa tylko w pobliżu stajennego. Koszt jest taki sam dla każdego wierzchowca: wierzchowiec z wyższym poziomem startowym po prostu omija pierwsze stopnie.
+Każdy poziom wierzchowca dodaje trochę szybkości, aż do <Stat path="mounts.config.maxLevel" /> poziomu. Na poziom potrzeba Kondycji i podkucia u stajennego. Kondycję wierzchowiec zbiera w trasie (1 za każde <Stat path="mounts.config.ridePerStuds" /> studów jazdy, do <Stat path="mounts.config.rideDaily" /> dziennie) i z owsa: przycisk „Nakarm” w oknie wierzchowców daje +<Stat path="mounts.config.oatsCond" />, do <Stat path="mounts.config.oatsPerDay" /> razy dziennie, za złoto zależne od poziomu postaci. Podkucie kosztuje złoto i części potworów, a każdy tier ma własny cennik i wymagany poziom postaci. Okno wierzchowców pokazuje, czego brakuje, a przycisk ulepszenia działa tylko w pobliżu stajennego.
 
 <MountTable part="levels" />
 
 ## Wierzchowce z bossów
 
-Każdy z czterech bossów krain ma własnego wierzchowca. Po zwycięstwie każdy uczestnik walki ma osobny, rzadki rzut na wierzchowca tego bossa. Szansa jest stała: nie rośnie z liczbą zabić danego dnia i nie wpływa na nią szczęście drużyny. Wierzchowca, którego już masz, nie wylosujesz drugi raz. Limit wejść do lochu to <Stat path="bosses.dailyRuns" /> dziennie, więc na wierzchowca z bossa trzeba zwykle zapracować przez kilka tygodni. Zdobyty od razu trafia do twojej stajni, nie da się go sprzedać ani wymienić.
+Każdy z czterech bossów krain ma własnego wierzchowca. Po zwycięstwie każdy uczestnik walki ma osobny, rzadki rzut na wierzchowca tego bossa. Szansa jest stała: nie rośnie z liczbą zabić danego dnia i nie wpływa na nią szczęście drużyny. Pech ma jednak granicę: najpóźniej przy zabiciu równym dwukrotnej średniej wierzchowiec wypada na pewno (licznik jest osobny dla każdej postaci i bossa). Wierzchowca, którego już masz, nie wylosujesz drugi raz. Limit wejść do lochu to <Stat path="bosses.dailyRuns" /> dziennie, więc na wierzchowca z bossa trzeba zwykle zapracować przez kilka tygodni. Zdobyty od razu trafia do twojej stajni, nie da się go sprzedać ani wymienić.
 
 <MountTable part="mounts" />
 

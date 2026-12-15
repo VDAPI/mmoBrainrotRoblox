@@ -445,6 +445,16 @@ local Config = {
 		},
 		maxSeconds = 14 * 24 * 3600,
 	},
+	-- przedmioty/depozyt (audyt-plecak2, owner 2026-12-15): the account vault (Logic/Deposit, DepositService). Starts at
+	-- baseSize; the banker sells upgradeSlots more per step for character gold (a gold sink outside the pace model; ~2
+	-- levels of income at 20, ~4-5 at 45-70, like the backpacks), the "Skarbiec" pass adds Products.VAULT_PASS_SLOTS on
+	-- top. The account's gold in the vault (shared by the characters, no fee) is capped at maxGold.
+	Deposit = {
+		baseSize = 60,
+		upgradeSlots = 10,
+		upgradePrices = { 5000, 20000, 60000, 150000 },
+		maxGold = 1000000000,
+	},
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
 	DefaultCapacity = 20, -- inventory slots without a backpack item
@@ -459,8 +469,8 @@ local Config = {
 	-- Sprint (S18, DESIGN §24): walk speed multiplier while the sprint key is held.
 	SprintMultiplier = 1.35,
 	-- Mounts (S96, docs/DESIGN-15.md §2): from character level `minLevel`. Riding walk speed =
-	-- Stats.Formula.walkSpeed x mul, mul rising linearly from baseMul (mount level 1) to maxMul (mount level
-	-- maxLevel), one cap for every mount, times (1 + gear moveSpeed / 100) with the usual 30 cap; skill / path
+	-- Stats.Formula.walkSpeed x mul (Logic/Mounts.speedMul: the mount's tier and level, see Mount below), times
+	-- (1 + gear moveSpeed x gearOnMount / 100) with the usual 30 cap on the gear points; skill / path
 	-- speed buffs and sprint do not apply, slows do (S63 speed factor). Mounting takes mountTime seconds standing
 	-- still (mountTimeFast from mount level fastFromLevel); moving more than moveLimit studs, taking damage or using
 	-- a skill interrupts it. Levels are raised in S97.
@@ -469,15 +479,21 @@ local Config = {
 	-- Owner 2026-12-11: an Elite II locks only from 25 levels above (byVariant overrides the gap per variant; dungeon
 	-- bosses and their helpers keep `gap`).
 	LevelLock = { gap = 10, byVariant = { elite2 = 25 } },
+	-- Owner 2026-12-15 (mount tiers, docs/zespol/pety/R02/LICZBY.md §4, the "calmer" variant): every mount has a tier
+	-- (Data/Mounts `tier`) and 5 levels. Tier t starts at baseMul + tierStep x (t - 1) and reaches the next tier's start
+	-- at maxLevel (tier 1: x2.0 -> x2.15, tier 5: x2.6 -> x2.75). Gear moveSpeed counts x gearOnMount in the saddle
+	-- (Logic/Mounts.walkSpeed). A level needs Condition (riding, feeding: Data/Mounts.CONDITION) and the stablemaster's
+	-- shoeing (Data/Mounts.UPGRADE). moveLimit = studs the rider may move while mounting (not a speed cap).
 	Mount = {
 		minLevel = 20,
-		baseMul = 2.0, -- owner: 1.6 -> 2.0 and 2.0 -> 2.6 (a horse felt barely faster than the sprint, x1.35)
-		maxMul = 2.6,
-		maxLevel = 10,
+		baseMul = 2.0, -- owner: 1.6 -> 2.0 (a horse felt barely faster than the sprint, x1.35)
+		tierStep = 0.15,
+		maxLevel = 5,
 		mountTime = 1.5,
 		mountTimeFast = 1.0,
-		fastFromLevel = 5,
+		fastFromLevel = 3,
 		moveLimit = 2.5,
+		gearOnMount = 0.5,
 	},
 	-- Client decorations (S20, DESIGN §3.7): chunk size and radius per "World detail" setting (studs).
 	DecorChunk = 128,

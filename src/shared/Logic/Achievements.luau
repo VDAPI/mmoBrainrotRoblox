@@ -733,6 +733,10 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 		end
 		return out
 	end,
+	-- alchemia: kociol (2026-12-15): a recipe of the Cauldron of Experiments found (ExperimentService)
+	discover = function(data)
+		return if type(data.id) == "string" and data.id ~= "" then { member("discoveries", data.id) } else {}
+	end,
 	trade = function(_data)
 		return { add("trades") }
 	end,
@@ -912,6 +916,17 @@ local function proofOf(chr: { [any]: any }): { Entry }
 	-- S151c: the complete bestiary regions of the character
 	for _, region in Bestiary.completeRegions(chr.ach) do
 		table.insert(out, member("bestiaryRegions", region))
+	end
+	-- alchemia: kociol (2026-12-15): the pages of the Book of Alchemy found so far
+	local foundIds: { string } = {}
+	for id in tableOf(tableOf(chr.cauldron).found) do
+		if type(id) == "string" then
+			table.insert(foundIds, id)
+		end
+	end
+	table.sort(foundIds)
+	for _, id in foundIds do
+		table.insert(out, member("discoveries", id))
 	end
 	return out
 end

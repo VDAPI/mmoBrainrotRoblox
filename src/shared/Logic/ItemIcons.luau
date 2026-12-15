@@ -40,7 +40,9 @@ export type Resolved = {
 }
 -- Whether a sheet can be drawn (client: uploaded and loaded; default: it has an asset id).
 export type Ready = (sheet: number) -> boolean
-export type Candidate = { key: string, data: boolean }
+-- `fallback`: a stand-in picture (a lower tier, the plain weapon of a boss item, another material's icon), shown
+-- until the item's own picture exists; tools/icons/braki.luau lists such items as missing art.
+export type Candidate = { key: string, data: boolean, fallback: boolean? }
 
 local ItemIcons = {}
 
@@ -107,7 +109,7 @@ function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 	elseif def.category == "consumable" then
 		if string.sub(kind, 1, 7) == "potion_" then
 			return `pot/{math.clamp(def.tier or 1, 1, 5)}`, true
-		elseif kind == "elixir" then
+		elseif kind == "elixir" or kind == "oil" or kind == "strange" then -- ALCH-1 oils, ALCH-2 Strange Potions: wears the elixir's flask in its colour
 			return "pot/elixir", true
 		elseif kind == "pet_treat" then
 			return TREAT_ICONS[def.id], false
@@ -137,9 +139,12 @@ function ItemIcons.candidates(def: ItemDef): { Candidate }
 	local base, dataAccent = ItemIcons.keyOf(def)
 	local out: { Candidate } = {}
 	if def.category == "equipment" then
+		local named = ItemIcons.isNamed(def)
 		table.insert(out, { key = `uniq/{def.id}`, data = false })
-		for _, key in ArtTiers.iconKeys(`eq/{def.type}`, def.tier) do
-			table.insert(out, { key = key, data = false })
+		for i, key in ArtTiers.iconKeys(`eq/{def.type}`, def.tier) do
+			-- the exact tier of a plain item is its own; a boss item without `uniq/<id>` borrows the plain weapon
+			local own = i == 1 and not named and key == `eq/{def.type}@{def.tier}`
+			table.insert(out, { key = key, data = false, fallback = not own })
 		end
 	elseif base then
 		local group = string.match(base, "^(%a+)/")
@@ -154,9 +159,19 @@ function ItemIcons.candidates(def: ItemDef): { Candidate }
 		end
 	end
 	if base then
-		table.insert(out, { key = base, data = dataAccent })
+		-- shared icons standing in for an item's own picture: Legendary recipe parts (MATERIAL_ALIASES) and the rare
+		-- materials (drawn ore chunk); equipment's code-drawn "eq/<type>" is never a picture
+		local borrowed = def.category == "equipment"
+			or MATERIAL_ALIASES[def.id] ~= nil
+			or (def.category == "material" and def.type == "rare")
+		table.insert(out, { key = base, data = dataAccent, fallback = borrowed })
 	end
 	return out
+end
+
+-- Boss / named equipment (`unique_<boss>_<name>`) whose own picture is "uniq/<id>".
+function ItemIcons.isNamed(def: ItemDef): boolean
+	return def.category == "equipment" and string.sub(def.id, 1, 7) == "unique_"
 end
 
 -- Tint of the tier layer: the highest listed tier <= def.tier.
@@ -222,6 +237,19 @@ function ItemIcons.pick(def: ItemDef, ready: Ready?): (string?, Icon?, boolean)
 		end
 	end
 	return nil, nil, false
+end
+
+-- Key of the picture an item shows when every sheet is `ready` and whether it is the item's own (false: a stand-in,
+-- see Candidate.fallback; nil key: no picture at all, only the code-drawn icon).
+function ItemIcons.ownPicture(def: ItemDef, ready: Ready?): (string?, boolean)
+	local isReady: Ready = ready or ItemIcons.hasId
+	for _, c in ItemIcons.candidates(def) do
+		local png = Atlas.PNG[c.key]
+		if png and drawable(png, isReady) then
+			return c.key, not c.fallback
+		end
+	end
+	return nil, false
 end
 
 -- Layers of an item, bottom to top, or nil (no icon drawn yet: keep the glyph). `element` is the

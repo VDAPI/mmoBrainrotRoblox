@@ -4,7 +4,7 @@
 
 local Time = {}
 
-export type Order = { recipeId: string, readyAt: number }
+export type Order = { recipeId: string, readyAt: number, n: number? } -- ALCH-1: n = order size (nil = 1)
 
 -- UTC day index used for daily lockouts and quests.
 function Time.dayNumber(t: number): number

@@ -73,6 +73,8 @@
 - **/film (2026-12-10):** kamera do nagrań promocyjnych (`Data/FilmShots`, `FilmController`) nieuruchomiona w Roblox
   Player; ścieżki ujęć z dubli Studio, jazda konna mogła utknąć po ~5 s (ujęcie skrócone do 6 s). `/film crew` po
   poprawkach 2026-12-11 (dystans, leczenie, lądowanie wokół bossa) nieuruchomiony.
+  `/film actors` (2026-12-15, aktorzy sterowani przez serwer) nieuruchomiony: chodzenie figur, broń w dłoni, efekty
+  `Preview` na bossie, emotki rzędu.
 - **Zasięg do ciała celu (2026-12-11):** umiejętności na cel, wiązki i obszarówki liczą do ciała (wielkie bossy):
   nieobejrzane w Studio Play (wojownik przy nogach Hrimvalda, stożek łowcy, linia przez Vaelgratha).
 - **Pierwsza godzina (2026-12-10):** złota strzałka po samouczku, „Fabuła od poz. X”, okno NPC wraca po przyjęciu /
@@ -565,6 +567,9 @@
   Podgląd emotki i efektu awansu tylko na własnej postaci w świecie (nie w okienku garderoby).
 - **Wierzchowce (S97)**: wierzchowiec premium `mount_royal` wyłączony (`Data/Products.mounts`, `enabled = false`) do
   decyzji właściciela (cena w Robux, id produktu z Creator Hub).
+- **Wierzchowce: tiery i Kondycja (2026-12-15):** szybkości ×2,0–2,75 (5 tierów × 5 poziomów), Kondycja z jazdy i owsa,
+  pewny drop z bossa, migracja starych poziomów ze zwrotem; nieuruchomione w Studio (animacja nóg przy ×2,75 = 44 st./s,
+  `RIDER.stride` i `QuadStyles` sprawdzane dotąd do ~42 st./s).
 - **Gildie / aukcja / poczta**: brak zaproszeń do gildii między serwerami i siedziby gildii (S159g: pytanie do
   właściciela w `docs/SESJE.md`); aukcja bez podpowiedzi ceny, poczta bez
   pobrania.

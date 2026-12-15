@@ -2,14 +2,16 @@
 -- Dragon Shop, "Mounts" tab (S97 section moved here in S120): every premium mount on sale (Logic/Premium.mountOffers)
 -- for Robux through the native prompt, the same speed cap as every mount. The tab exists only while one is on sale
 -- (Premium.visibleTabs); today none is (Data/Products.mounts enabled = false), so the player does not see it.
--- 2026-10-21: the note is one short line, the rest (looks, starting level) behind its "i".
+-- 2026-10-21: the note is one short line, the rest (looks, starting level) behind its "i". 2026-12-15: the subtitle is
+-- the mount's speed range.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local Cards = require(script.Parent.Cards)
-local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
+local MountRules = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local Text = require(script.Parent.Parent.Parent.Text)
 
@@ -31,7 +33,11 @@ function Mounts.build(scope: Scope, _ctx: Cards.Ctx): { any }
 						return Text.get(use, def.nameKey)
 					end),
 					subtitle = scope:Computed(function(use): string
-						return Text.get(use, "mount.level", { lvl = def.startLevel, max = Config.Mount.maxLevel })
+						-- 2026-12-15: its speed range (tier 2 at most, like the first boss's mount)
+						return `×{AreaProfileText.mul(use, MountRules.speedMul(def.id, 1))} → ×{AreaProfileText.mul(
+							use,
+							MountRules.maxMulOf(def.id)
+						)}`
 					end),
 					button = Cards.robuxButton(scope, offer.productId, `R$ {offer.robux}`, function()
 						Cards.invoke("BuyProduct", offer.key)

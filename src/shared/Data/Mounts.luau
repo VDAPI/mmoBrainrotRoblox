@@ -1,8 +1,9 @@
 --!strict
 -- Mounts (S96, docs/DESIGN-15.md §2). A mount is owned per character (character.mounts.owned[id] = { lvl });
 -- its look is a procedural Anatomy rig (plan "horse") unless Mounts.assets names a real model in
--- ReplicatedStorage.Assets.Mounts (assets/Mounts/<model>.rbxm). Speed comes from Config.Mount and the mount
--- level only: mounts never give combat stats. S97: boss mounts (a flat personal roll of the winners, BOSS_DROPS),
+-- ReplicatedStorage.Assets.Mounts (assets/Mounts/<model>.rbxm). Speed comes from Config.Mount, the mount's tier and
+-- its level only (owner 2026-12-15: tiers 1-5, Logic/Mounts.speedMul): mounts never give combat stats. S97: boss
+-- mounts (a personal roll of the winners, BOSS_DROPS; 2026-12-15: sure after BOSS_PITY x the average kills),
 -- the premium mount (Data/Products.mounts, off until the owner decides), the upgrade curve UPGRADE (the
 -- stablemaster, gold and monster parts) and skins (Data/Cosmetics kind "mountskin", Logic/Mounts.lookWith).
 
@@ -27,7 +28,9 @@ export type Look = {
 export type MountDef = {
 	id: string, -- "mount_<name>"
 	nameKey: string, -- mount.<id>.name
-	startLevel: number, -- 1..Config.Mount.maxLevel: the mount level a fresh copy starts at
+	-- owner 2026-12-15: speed tier 1..5 (Config.Mount.baseMul + tierStep x (tier - 1) at level 1); tiers 3-5 only from
+	-- bosses, a premium mount never above tier 2. A fresh copy starts at level 1.
+	tier: number,
 	source: Source,
 	look: Look, -- plan "horse"; scale in `scale`
 	scale: number?, -- rig scale (default 1)
@@ -87,7 +90,7 @@ local LIST: { MountDef } = {
 	mount({
 		id = "mount_horse",
 		nameKey = "mount.mount_horse.name",
-		startLevel = 1,
+		tier = 1,
 		source = "quest",
 		look = {
 			plan = "horse",
@@ -104,7 +107,7 @@ local LIST: { MountDef } = {
 	mount({
 		id = "mount_grimrok",
 		nameKey = "mount.mount_grimrok.name",
-		startLevel = 3,
+		tier = 2,
 		source = "boss",
 		boss = "grimrok",
 		scale = 1.05,
@@ -121,7 +124,7 @@ local LIST: { MountDef } = {
 	mount({
 		id = "mount_morvane",
 		nameKey = "mount.mount_morvane.name",
-		startLevel = 4,
+		tier = 3,
 		source = "boss",
 		boss = "morvane",
 		look = {
@@ -143,7 +146,7 @@ local LIST: { MountDef } = {
 	mount({
 		id = "mount_azgor",
 		nameKey = "mount.mount_azgor.name",
-		startLevel = 5,
+		tier = 4,
 		source = "boss",
 		boss = "azgor",
 		look = {
@@ -160,7 +163,7 @@ local LIST: { MountDef } = {
 	mount({
 		id = "mount_vaelgrath",
 		nameKey = "mount.mount_vaelgrath.name",
-		startLevel = 6,
+		tier = 5,
 		source = "boss",
 		boss = "vaelgrath",
 		scale = 1.05,
@@ -174,11 +177,11 @@ local LIST: { MountDef } = {
 		},
 	}),
 	-- S97 premium (Data/Products.mounts, enabled = false until the owner decides): a snow-white charger in royal
-	-- barding. startLevel 4 = a middle boss mount, below the best one (6): buying never gives the best start.
+	-- barding. Tier 2 = the first boss's warg: buying never gives a faster mount than the first boss.
 	mount({
 		id = "mount_royal",
 		nameKey = "mount.mount_royal.name",
-		startLevel = 4,
+		tier = 2,
 		source = "premium",
 		product = "mount_royal",
 		wiki = false,
@@ -257,10 +260,9 @@ local ASSETS: { [string]: MountAsset } = {
 }
 Mounts.assets = table.freeze(ASSETS)
 
--- Upgrade to mount level n (DESIGN-15 §2, S97): character level needed, gold and monster parts. The same for every
--- mount (a boss mount starts higher, so it skips the first steps). Gold priced against the level income of the S84
--- model at `level` (tests/Balance.luau levelIncome: 0.4 of it for steps 2-4, 0.55 for 5-7, 0.7 for 8-10, rounded up
--- to 500); parts of the monsters of that level band (LootTables.PARTS); see docs/BALANS.md "Wierzchowce (S97)".
+-- Shoeing at the stablemaster (owner 2026-12-15, LICZBY §4): UPGRADE[tier][n] raises a mount of that tier to level n
+-- (character level needed, gold, monster parts of that level band). Gold priced like S97 against the level income of
+-- the S84 model at `level` (0.3-1.0 of it, balance.spec "S97 mounts"); see docs/BALANS.md "Wierzchowce".
 export type Material = { id: string, n: number }
 export type UpgradeStep = { level: number, gold: number, materials: { Material } }
 
@@ -272,6 +274,42 @@ local function step(level: number, gold: number, materials: { Material }): Upgra
 end
 
 Mounts.UPGRADE = table.freeze({
+	[1] = table.freeze({
+		[2] = step(20, 1500, { { id = "goblin_ear", n = 15 }, { id = "thick_hide", n = 10 } }),
+		[3] = step(25, 2000, { { id = "werewolf_claw", n = 12 } }),
+		[4] = step(30, 2500, { { id = "werewolf_claw", n = 20 }, { id = "ectoplasm", n = 10 } }),
+		[5] = step(35, 4000, { { id = "ectoplasm", n = 15 } }),
+	}),
+	[2] = table.freeze({
+		[2] = step(25, 2000, { { id = "werewolf_claw", n = 12 } }),
+		[3] = step(30, 2500, { { id = "werewolf_claw", n = 20 }, { id = "ectoplasm", n = 10 } }),
+		[4] = step(35, 4000, { { id = "ectoplasm", n = 15 } }),
+		[5] = step(40, 6000, { { id = "ectoplasm", n = 20 } }),
+	}),
+	[3] = table.freeze({
+		[2] = step(45, 7000, { { id = "ectoplasm", n = 20 } }),
+		[3] = step(50, 8500, { { id = "salamander_scale", n = 15 } }),
+		[4] = step(55, 10500, { { id = "salamander_scale", n = 15 }, { id = "magma_shard", n = 10 } }),
+		[5] = step(60, 12500, { { id = "salamander_scale", n = 15 }, { id = "magma_shard", n = 15 } }),
+	}),
+	[4] = table.freeze({
+		[2] = step(70, 22000, { { id = "magma_shard", n = 20 }, { id = "yeti_fur", n = 10 } }),
+		[3] = step(75, 24000, { { id = "yeti_fur", n = 20 } }),
+		[4] = step(80, 25500, { { id = "yeti_fur", n = 25 } }),
+		[5] = step(85, 28000, { { id = "yeti_fur", n = 20 }, { id = "frost_scale", n = 10 } }),
+	}),
+	[5] = table.freeze({
+		-- LICZBY had 20 yeti_fur + 15 frost_scale here: no level 90+ monster drops yeti fur (balance.spec), so 20 scales
+		[2] = step(100, 32000, { { id = "frost_scale", n = 20 } }),
+		[3] = step(100, 34000, { { id = "frost_scale", n = 20 } }),
+		[4] = step(100, 36000, { { id = "frost_scale", n = 25 } }),
+		[5] = step(100, 40000, { { id = "frost_scale", n = 30 } }),
+	}),
+}) :: { [number]: { [number]: UpgradeStep } }
+
+-- The S97 curve (one for every mount, levels 2..10) and the start levels of that time: only the one-time migration of
+-- old saves reads them (Logic/Mounts.migrateState: the refund of the shoeing paid then minus the new levels reached).
+Mounts.LEGACY_UPGRADE = table.freeze({
 	[2] = step(20, 1500, { { id = "goblin_ear", n = 15 }, { id = "thick_hide", n = 10 } }),
 	[3] = step(25, 2000, { { id = "werewolf_claw", n = 12 } }),
 	[4] = step(30, 2500, { { id = "werewolf_claw", n = 20 }, { id = "ectoplasm", n = 10 } }),
@@ -282,10 +320,35 @@ Mounts.UPGRADE = table.freeze({
 	[9] = step(80, 25500, { { id = "yeti_fur", n = 25 } }),
 	[10] = step(90, 32000, { { id = "yeti_fur", n = 20 }, { id = "frost_scale", n = 15 } }),
 }) :: { [number]: UpgradeStep }
+Mounts.LEGACY_START = table.freeze({
+	mount_horse = 1,
+	mount_grimrok = 3,
+	mount_morvane = 4,
+	mount_azgor = 5,
+	mount_vaelgrath = 6,
+	mount_royal = 4,
+}) :: { [string]: number }
+Mounts.LEGACY_MAX_LEVEL = 10
+
+-- Condition (owner 2026-12-15, LICZBY §4): every level also needs Condition, gathered by the mount that is ridden
+-- (1 per `ridePerStuds` studs, at most `rideDaily` a day per character) and by feeding it oats (`OATS`: bought and fed
+-- in one click from the mounts window, `cond` each, `perDay` a day, `goldPerLevel` x character level in gold).
+-- Condition stops at the need of the next level and is spent by the shoeing. Never for Robux.
+export type Condition = { toLevel: { [number]: number }, ridePerStuds: number, rideDaily: number }
+Mounts.CONDITION = table.freeze({
+	toLevel = table.freeze({ [2] = 300, [3] = 400, [4] = 500, [5] = 600 }),
+	ridePerStuds = 100,
+	rideDaily = 300,
+}) :: Condition
+
+export type Oats = { cond: number, perDay: number, goldPerLevel: number }
+Mounts.OATS = table.freeze({ cond = 50, perDay = 2, goldPerLevel = 15 }) :: Oats
 
 -- Personal boss drops (DESIGN-15 §2, S97): every winner of a kill rolls once for the boss's mount and once for its
 -- mount skin. Flat chances: no kills-today ladder (that is the item pity of LootTables.bosses), no luck, no party
 -- split. A roll is skipped when the character already owns the mount / the account already owns the skin.
+-- Owner 2026-12-15: the mount is sure on the ceil(BOSS_PITY / mountChance)-th kill without it (a per-character
+-- counter per boss, Logic/Mounts.pityKills); skins stay a flat roll.
 export type BossDrop = { mount: string?, mountChance: number?, skin: string?, skinChance: number? }
 
 local function drop(def: BossDrop): BossDrop
@@ -298,6 +361,8 @@ Mounts.BOSS_DROPS = table.freeze({
 	azgor = drop({ mount = "mount_azgor", mountChance = 0.012, skin = "mountskin_cinder", skinChance = 0.03 }),
 	vaelgrath = drop({ mount = "mount_vaelgrath", mountChance = 0.01 }),
 }) :: { [string]: BossDrop }
+
+Mounts.BOSS_PITY = 2
 
 local BY_ID: { [string]: MountDef } = {}
 for _, def in LIST do

@@ -8,6 +8,7 @@ local BossLegends = require("@self/BossLegends")
 local Consumables = require("@self/Consumables")
 local Generate = require("@self/Generate")
 local Materials = require("@self/Materials")
+local Strange = require("@self/Strange") -- alchemia: kociol (2026-12-15)
 local Types = require("@self/Types")
 local Uniques = require("@self/Uniques")
 
@@ -16,7 +17,7 @@ export type SlotGroup = Types.SlotGroup
 
 local byId: { [string]: ItemDef } = Generate.all()
 
-for _, list in { Materials, Consumables, Backpacks, Uniques, BossLegends } do
+for _, list in { Materials, Consumables, Backpacks, Uniques, BossLegends, Strange } do
 	for _, def in list do
 		assert(byId[def.id] == nil, `Items: duplicate id {def.id}`)
 		byId[def.id] = def

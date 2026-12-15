@@ -830,6 +830,57 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 2.2, range = 12, color = 2 },
 	}),
+	-- alchemia: kociol (2026-12-15) "Cauldron Vapours": coloured fumes curling up from the feet, bubbles and a few
+	-- sparks of a finished brew, the colour shifting from green to violet
+	aura_cauldron = style({
+		layers = {
+			{
+				at = "feet",
+				ring = 1.3,
+				texture = "smoke",
+				rate = 7,
+				life = { 2.2, 3 },
+				speed = 0.5,
+				dir = "up",
+				spread = 20,
+				size = { 1.2, 3 },
+				alpha = { 0.45, 1 },
+				light = 0.4,
+				rise = 0.7,
+				color = 3,
+			},
+			{
+				at = "shell",
+				ring = 1.1,
+				span = { -2.6, 1 },
+				texture = "glow",
+				rate = 5,
+				life = { 1.2, 1.8 },
+				speed = 0.3,
+				dir = "up",
+				spread = 20,
+				size = { 0.3, 0.1 },
+				alpha = { 0.1, 1 },
+				light = 0.6,
+				rise = 1.2,
+				color = 1,
+			},
+			{
+				at = "shell",
+				ring = 1.4,
+				span = { -1, 2 },
+				texture = "spark",
+				rate = 4,
+				life = { 0.8, 1.2 },
+				speed = 0.4,
+				size = { 0.2, 0 },
+				light = 1,
+				rise = 0.8,
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 0.9, range = 10, color = 1 },
+	}),
 	-- spirits of the ancestors: pale teal wisps and feathers drifting round the body
 	aura_ancestorfrost = style({
 		layers = {
@@ -1776,6 +1827,8 @@ function CosmeticStyles.has(id: string): boolean
 end
 
 CosmeticStyles.list = table.freeze(STYLES)
+-- alchemia: kociol (2026-12-15): the same layer format for the Strange Potions' looks (Data/Experiments)
+CosmeticStyles.style = style
 
 -- A flipbook texture shows its whole sheet on a still image (the wardrobe's decals): this single image stands in.
 CosmeticStyles.STILL = table.freeze({

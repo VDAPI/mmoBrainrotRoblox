@@ -575,7 +575,7 @@ local function registerWindows()
 		titleKey = "window.deposit.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
-			return DepositWindow(s)
+			return DepositWindow(s, { ShowModal = WindowManager.ShowModal })
 		end,
 	})
 	WindowManager.Register({

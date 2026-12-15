@@ -347,6 +347,10 @@ local function registerWindows()
 		LootLog = function()
 			WindowManager.Open("lootlog")
 		end,
+		-- audit 2026-12-15 (przedmioty-plecak, przedmioty-sortowanie): the item menu, "Porządki", the open deposit
+		Menu = ItemController.OpenMenu,
+		Tidy = ItemController.Tidy,
+		Deposit = ItemController.Deposit,
 	}
 	-- The bar's windows but the world map, the journal and the Dragon Shop (WorldController, QuestController,
 	-- PremiumController); the tiles' windows are their controllers' (TILE_DEFS).
@@ -376,11 +380,12 @@ local function registerWindows()
 			})
 		end,
 	})
-	-- The companion backpack next to service windows.
+	-- The companion backpack next to service windows. Audit 2026-12-15: 660 high, a whole page of 42 slots shows on PC
+	-- with the hint line too (Logic/GearLayout.backpack).
 	WindowManager.Register({
 		id = "inventory",
 		titleKey = "window.inventory.title",
-		size = Vector2.new(560, 640),
+		size = Vector2.new(560, 660),
 		hotkey = HOTKEYS.inventory,
 		build = function(scope: Scope)
 			return BackpackPanel(scope, { Actions = backpackActions })

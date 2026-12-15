@@ -624,6 +624,12 @@ add("levelup_streak", "levelup", 0, "★", "#FFC860", {
 	wiki = false,
 	levelup = { style = "embers", color = "#FFC860", color2 = "#FF8A3A" },
 })
+-- alchemia: kociol (2026-12-15): "Cauldron Vapours", every recipe of the Book of Alchemy found (achievement cauldron3)
+add("aura_cauldron", "aura", 0, "⚗", "#5AE0A8", {
+	color2 = "#9A6BFF",
+	obtain = { achievement = "cauldron3" },
+	wiki = false,
+})
 
 -- S152 (docs/DESIGN.md §21b): the rewards of season pass 1 "Season of Frost" (Data/Seasons), never sold (price 0,
 -- obtain.season, never in the offer of the week), kept for good after the season. Cold blues, silver and navy; looks

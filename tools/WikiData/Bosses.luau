@@ -184,7 +184,8 @@ S.file(
 			players = arr("int"),
 			pvpSafe = "bool",
 			sharePct = "number", -- share of all points needed for the reward ...
-			shareMonsters = "number", -- ... or this many normal monsters' HP of the boss level, the lower
+			-- ... or this many normal monsters' HP of the boss level, the lower (audit lochy R01 P4: none, the share alone)
+			["shareMonsters?"] = "number",
 			reward = rec("WorldBossReward", {
 				expKills = "int",
 				goldKills = "int",

@@ -1029,6 +1029,25 @@ local specs: { TitleSpec } = {
 		req = { kind = "achievement", id = "glory_3000" },
 		rarity = "legendary",
 	},
+	-- alchemia: kociol (2026-12-15): pages of the Book of Alchemy (Chronicle deeds cauldron1, cauldron2, cauldron25: 5, 15, 25)
+	{
+		id = "ach_cauldron_apprentice",
+		nameKey = "title.ach_cauldron_apprentice",
+		req = { kind = "achievement", id = "cauldron1" },
+		rarity = "common",
+	},
+	{
+		id = "ach_mad_alchemist",
+		nameKey = "title.ach_mad_alchemist",
+		req = { kind = "achievement", id = "cauldron2" },
+		rarity = "rare",
+	},
+	{
+		id = "ach_cauldron_master",
+		nameKey = "title.ach_cauldron_master",
+		req = { kind = "achievement", id = "cauldron25" },
+		rarity = "epic",
+	},
 }
 
 -- S59: character.title when the player hid the title; nil = never chose (powroty/tytuly 2026-12-15: no title shows,

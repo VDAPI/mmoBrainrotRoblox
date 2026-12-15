@@ -129,6 +129,9 @@
     {"color":"#8EC5FF","id":"kr_foxfriend","name":{"en":"Friend of the Fox","pl":"Przyjaciel Lisa"},"req":{"desc":{"en":"Defeat 50 Elite IIs. Reward: Fox.","pl":"Pokonaj 50 Elit II. Nagroda: Lisek."},"kind":"achievement","name":{"en":"Treasurer","pl":"Skarbnik"}}},
     {"color":"#8EC5FF","id":"kr_marshking","name":{"en":"King of the Marsh","pl":"Król Mokradeł"},"req":{"desc":{"en":"Win 20 duels. Reward: Frog.","pl":"Wygraj 20 pojedynków. Nagroda: Żaba."},"kind":"achievement","name":{"en":"Swamp Wrestler","pl":"Bagienny Zapaśnik"}}},
     {"color":"#8EC5FF","id":"kr_chronicler","name":{"en":"Chronicler","pl":"Kronikarz"},"req":{"kind":"achievement"}},
-    {"color":"#F2C14E","id":"kr_livinglegend","name":{"en":"Living Legend","pl":"Żywa Legenda"},"req":{"kind":"achievement"}}
+    {"color":"#F2C14E","id":"kr_livinglegend","name":{"en":"Living Legend","pl":"Żywa Legenda"},"req":{"kind":"achievement"}},
+    {"color":"#EFE3C6","id":"ach_cauldron_apprentice","name":{"en":"Cauldron Apprentice","pl":"Uczeń Kotła"},"req":{"desc":{"en":"Discover recipes in the Experiment Cauldron: 5.","pl":"Odkryj w Kotle Eksperymentów receptury: 5."},"kind":"achievement","name":{"en":"Cauldron Apprentice","pl":"Uczeń Kotła"}}},
+    {"color":"#8EC5FF","id":"ach_mad_alchemist","name":{"en":"Mad Alchemist","pl":"Szalony Alchemik"},"req":{"desc":{"en":"Discover recipes in the Experiment Cauldron: 15.","pl":"Odkryj w Kotle Eksperymentów receptury: 15."},"kind":"achievement","name":{"en":"Mad Alchemist","pl":"Szalony Alchemik"}}},
+    {"color":"#D2A6FF","id":"ach_cauldron_master","name":{"en":"Cauldron Master","pl":"Mistrz Kotła"},"req":{"desc":{"en":"Discover recipes in the Experiment Cauldron: 25.","pl":"Odkryj w Kotle Eksperymentów receptury: 25."},"kind":"achievement","name":{"en":"Cauldron Master","pl":"Mistrz Kotła"}}}
   ]
 }

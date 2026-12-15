@@ -180,7 +180,8 @@ T.describe("Kronika data", function()
 			T.expect({ rank, pl[`ach.rank.{rank}`] ~= nil, en[`ach.rank.{rank}`] ~= nil }).toEqual({ rank, true, true })
 		end
 		local n = #AchData.list
-		T.expect(n >= 100 and n <= 130).toBe(true)
+		-- about 120 at powroty, + Pets A (2) and the Cauldron (4) merged from main
+		T.expect(n >= 100 and n <= 140).toBe(true)
 	end)
 
 	T.it("about 110 deeds: thresholds, feats and secrets", function()

@@ -127,3 +127,9 @@ Scalone na `merge-powroty` (main + tytuły, bestiariusz, logowanie, przepustka).
   nagrodą-tytułem `kr_foxfriend` „Przyjaciel Lisa” / `kr_marshking` „Król Mokradeł” (rzadkie). Pet nie jest
   `reward.cosmetic` (zostaje w sklepie, `tests/petbonuses.spec`): `AchievementService.grant` daje go przez `PetLevels.FREE`
   (także przy cichym nadrabianiu).
+
+## Scalenie z main: Kocioł Eksperymentów (2026-12-15, `merge-powroty`)
+- Main dodał licznik `discoveries` i 3 osiągnięcia `cauldron1..3` (5/15/30 receptur; tytuły + aura `aura_cauldron` na 30).
+  Czyn daje jedną nagrodę, więc seria ma 4 kroki: `cauldron1` 5 brąz „Uczeń Kotła”, `cauldron2` 15 srebro „Szalony
+  Alchemik”, nowy `cauldron25` 25 złoto „Mistrz Kotła”, `cauldron3` 30 legendarny = aura (jej `obtain.achievement` bez
+  zmian). Tytuły dostały `rarity` (zwykły / rzadki / epicki) zamiast własnego `color`.

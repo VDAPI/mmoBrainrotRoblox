@@ -22,6 +22,7 @@ sys.path.insert(0, HERE)
 from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 import atlas_index  # noqa: E402
+import enhance  # noqa: E402
 from tiers import TIERS  # noqa: E402
 
 CELL, GRID, SIDE = 128, 8, 1024
@@ -219,9 +220,12 @@ def _atlas_path(atlas_dir, n):
     return os.path.join(atlas_dir, f"items_{n}.png")
 
 
-def pack(found, prev_png, svg_sheets, atlas_dir, key_color=None):
-    """New PNG index and atlas images. Returns (png, images {sheet: Image}, freed {linear cells}, made {key: cells})."""
-    made = {key: cells_of(key, layers, key_color) for key, layers in found.items()}
+def pack(found, prev_png, svg_sheets, atlas_dir, key_color=None, item_types=None):
+    """New PNG index and atlas images. Returns (png, images {sheet: Image}, freed {linear cells}, made {key: cells}).
+    audyt-plecak2: every cell goes through tools/icons/enhance.py (head crop of long weapons, light rim, +15%
+    brightness); `item_types` {unique id: type} lets boss weapons get the crop too."""
+    made = {key: [(layer, enhance.enhance(img, key, item_types, layer)) for layer, img in cells_of(key, layers, key_color)]
+            for key, layers in found.items()}
     used = {}
     for key, e in prev_png.items():
         for L in e["layers"]:
@@ -388,7 +392,7 @@ def run(root, dry_run=False, key_color=None, out_atlas=None, out_index=None, out
     index = atlas_index.parse(index_path)
     svg_sheets = index["svg_sheets"]
     found = scan(src, index["icons"])
-    png, images, freed, made = pack(found, index["png"], svg_sheets, atlas_dir, key_color)
+    png, images, freed, made = pack(found, index["png"], svg_sheets, atlas_dir, key_color, enhance.item_types(root))
     changed = []
     for n, img in images.items():
         p = _atlas_path(atlas_dir, n)
@@ -489,7 +493,8 @@ def selftest():
     sheet = Image.open(_atlas_path(os.path.join(work, "art", "icons"), sword["layers"][0]["sheet"])).convert("RGBA")
     cm = sheet.crop((sword["layers"][0]["x"], sword["layers"][0]["y"], sword["layers"][0]["x"] + CELL,
                      sword["layers"][0]["y"] + CELL)).getchannel("A").getbbox()
-    cb = sheet.crop((sword["layers"][1]["x"], sword["layers"][1]["y"], sword["layers"][1]["x"] + CELL,
+    sheet_b = Image.open(_atlas_path(os.path.join(work, "art", "icons"), sword["layers"][1]["sheet"])).convert("RGBA")
+    cb = sheet_b.crop((sword["layers"][1]["x"], sword["layers"][1]["y"], sword["layers"][1]["x"] + CELL,
                      sword["layers"][1]["y"] + CELL)).getchannel("A").getbbox()
     if not cm or not cb or not (cb[1] > CELL // 2 and cm[1] < CELL // 8):
         ok = False

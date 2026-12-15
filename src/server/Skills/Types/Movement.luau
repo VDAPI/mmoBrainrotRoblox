@@ -238,6 +238,7 @@ local function fire(ctx: Ctx, trap: Trap, at: Vector3)
 		end)
 	end
 	if trap.own then
+		HunterSnares.sprang(player, at, radius, caught) -- Hunter A P6c: Venom Tips, Thrift, Hunting Ground
 		afterSpring(ctx, trap, at)
 	end
 end

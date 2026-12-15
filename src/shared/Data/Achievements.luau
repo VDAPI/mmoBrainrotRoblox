@@ -86,6 +86,7 @@ local COUNTERS: { [string]: CounterDef } = {
 	fish = { scope = "character", mode = "add" },
 	bestiaryRegions = { scope = "character", mode = "set" }, -- S151c: complete bestiary regions (Logic/Bestiary)
 	deaths = { scope = "character", mode = "add" }, -- owner 2026-12-09: every death (the statistics book)
+	discoveries = { scope = "character", mode = "set" }, -- alchemia: kociol (2026-12-15): Book of Alchemy pages found
 	-- account only
 	bosses = { scope = "account", mode = "set" },
 	bossKills = { scope = "account", mode = "add" },
@@ -515,6 +516,33 @@ deed("reroll_10", "craft", "bronze", "rerolled", 10, { reward = { cosmetic = "em
 deed("reroll_100", "craft", "silver", "rerolled", 100, { after = "reroll_10", reward = { title = "kr_fatebender" } })
 deed("brew_25", "craft", "bronze", "brewed", 25, { reward = { cosmetic = "emote_meditate" } })
 deed("brew_250", "craft", "silver", "brewed", 250, { after = "brew_25", reward = { title = "kr_alchemist" } })
+-- alchemia: kociol (2026-12-15, merged into the Chronicle): pages of the Book of Alchemy (Data/Experiments, 30 in all),
+-- one reward a deed: the three cauldron titles at 5 / 15 / 25 pages, the aura "Cauldron Vapours" for every page
+deed("cauldron1", "craft", "bronze", "discoveries", 5, { reward = { title = "ach_cauldron_apprentice" } })
+deed(
+	"cauldron2",
+	"craft",
+	"silver",
+	"discoveries",
+	15,
+	{ after = "cauldron1", reward = { title = "ach_mad_alchemist" } }
+)
+deed(
+	"cauldron25",
+	"craft",
+	"gold",
+	"discoveries",
+	25,
+	{ after = "cauldron2", reward = { title = "ach_cauldron_master" } }
+)
+deed(
+	"cauldron3",
+	"craft",
+	"legendary",
+	"discoveries",
+	30,
+	{ after = "cauldron25", reward = { cosmetic = "aura_cauldron" } }
+)
 deed("gather_100", "craft", "bronze", "gathered", 100, { reward = { cosmetic = "dye_forest" } })
 deed("gather_1k", "craft", "silver", "gathered", 1000, { after = "gather_100", reward = { title = "kr_forager" } })
 deed("gather3", "craft", "gold", "gathered", 5000, { after = "gather_1k", reward = { cosmetic = "levelup_gatherer" } })
