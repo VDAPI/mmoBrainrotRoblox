@@ -453,6 +453,58 @@ local function disband(player: Player, confirmName: string): (boolean, string?)
 	end)
 end
 
+-- 2026-12-15 (audyt-spolecznosc, skarbiec P4): the patrons of the week that just ended get the cosmetic title by mail
+-- (once per guild, week and member, so a write retried on another server never sends it twice).
+local function grantPatrons(guildId: string, data: GuildData?, keys: { string }?)
+	if not data or not keys or not Registry then
+		return
+	end
+	local ok, mail = pcall(Registry.Get, "MailService")
+	local patrons = data.patrons
+	if not ok or not mail or type(patrons) ~= "table" then
+		return
+	end
+	local untilTs = os.time() + GuildProgressData.Rules.patronDays * 86400
+	for _, key in keys do
+		local member = data.members[key]
+		if member then
+			task.spawn(mail.Send, member.userId, {
+				from = "system",
+				subjectKey = "mail.subject.guildPatron",
+				args = { tag = data.tag },
+				charId = member.charId,
+				timedTitle = { id = "guild_patron", untilTs = untilTs },
+				once = `patron:{guildId}:{patrons.w}:{key}`,
+			})
+		end
+	end
+	notify(guildId, "guild.sys.patrons", { names = table.concat(patrons.names, ", ") })
+end
+
+-- 2026-12-15 (skarbiec): a bank write that first starts the new bank week (Logic/GuildBank.ensureWeek), then grants
+-- the patrons of the week before when this write ended it.
+local function bankMutate(guildId: string, fn: (guild: GuildData) -> (boolean, string?)): (boolean, string?, GuildData?)
+	local patronKeys: { string }? = nil
+	local week, now = Time.weekNumber(os.time()), os.time()
+	local ok, err, data = mutate(guildId, function(guild)
+		patronKeys = nil
+		if not guild or guild.disbanded then
+			return false, "guild.error.gone"
+		end
+		-- before the move (which would start the week itself); a refused move writes nothing (Runtime.mutate)
+		patronKeys = GuildBank.ensureWeek(guild, week, now)
+		local done, reason = fn(guild)
+		if not done then
+			patronKeys = nil
+		end
+		return done, reason
+	end)
+	if ok then
+		grantPatrons(guildId, data, patronKeys)
+	end
+	return ok, err, data
+end
+
 local function deposit(player: Player, amount: number): (boolean, string?)
 	local guildId, key = myGuild(player)
 	local char = character(player)
@@ -469,8 +521,9 @@ local function deposit(player: Player, amount: number): (boolean, string?)
 	PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
 		return gold - amount
 	end)
-	local ok, err = mutate(guildId, function(guild)
-		return Guild.deposit(guild, key, amount)
+	local week = Time.weekNumber(os.time())
+	local ok, err = bankMutate(guildId, function(guild)
+		return GuildBank.deposit(guild, key, amount, os.time(), week)
 	end)
 	if not ok then
 		PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
@@ -620,8 +673,13 @@ local function withdrawGold(player: Player, amount: number): (boolean, string?)
 	if not guildId or not key or not char then
 		return false, "guild.error.none"
 	end
-	local ok, err = mutate(guildId, function(guild)
-		return GuildBank.withdrawGold(guild, key, amount, os.time(), today())
+	if inCombat(player) then
+		return false, "guild.error.combat" -- 2026-12-15 (skarbiec): like taking an item
+	end
+	local big = false
+	local ok, err = bankMutate(guildId, function(guild)
+		big = GuildBank.isBig(amount, guild.treasury)
+		return GuildBank.withdrawGold(guild, key, amount, os.time(), today(), Time.weekNumber(os.time()))
 	end)
 	if not ok then
 		return false, err
@@ -644,7 +702,11 @@ local function withdrawGold(player: Player, amount: number): (boolean, string?)
 	end)
 	Analytics.gold(player, amount, balance, "guildWithdraw")
 	DataService.Save(player)
-	notify(guildId, "guild.sys.withdraw", { name = char.name, amount = amount })
+	notify(
+		guildId,
+		if big then "guild.sys.withdrawBig" else "guild.sys.withdraw",
+		{ name = char.name, amount = amount }
+	)
 	return true, nil
 end
 
@@ -675,8 +737,8 @@ local function putItem(player: Player, invIndex: number, slot: number?): (boolea
 	end
 	-- The item leaves first (no yield between the check and the change); back if the guild write fails.
 	InventoryService.SetSlot(player, invIndex, nil)
-	local ok, err = mutate(guildId, function(guild)
-		return GuildBank.putItem(guild, key, item, slot, os.time())
+	local ok, err = bankMutate(guildId, function(guild)
+		return GuildBank.putItem(guild, key, item, slot, os.time(), Time.weekNumber(os.time()))
 	end)
 	if not ok then
 		giveItem(player, item, invIndex)
@@ -706,8 +768,9 @@ local function takeItem(player: Player, slot: number, invIndex: number?): (boole
 		return false, "inventory.full"
 	end
 	local taken: any = nil
-	local ok, err = mutate(guildId, function(guild)
-		local done, reason, item = GuildBank.takeItem(guild, key, slot, wanted.uid, os.time(), today())
+	local ok, err = bankMutate(guildId, function(guild)
+		local done, reason, item =
+			GuildBank.takeItem(guild, key, slot, wanted.uid, os.time(), today(), Time.weekNumber(os.time()))
 		taken = item
 		return done, reason
 	end)
@@ -727,6 +790,34 @@ local function moveVault(player: Player, from: number, to: number): (boolean, st
 	return mutate(guildId, function(guild)
 		return GuildBank.move(guild, key, from, to)
 	end)
+end
+
+-- 2026-12-15 (skarbiec P2): what the treasury saves for ("skill" / "feast" + id, or "" for the automatic goal).
+local function setBankGoal(player: Player, kind: string, id: string): (boolean, string?)
+	local guildId, key = myGuild(player)
+	if not guildId or not key then
+		return false, "guild.error.none"
+	end
+	return mutate(guildId, function(guild)
+		return GuildBank.setGoal(guild, key, kind, id)
+	end)
+end
+
+-- 2026-12-15 (skarbiec P3): the whole bank ledger and this week's moves per member (only on request: the state
+-- branch carries the last lines).
+local function ledger(player: Player): (boolean, string?, any?)
+	local guildId = myGuild(player)
+	local entry = guildId and cache[guildId]
+	if not entry then
+		return false, "guild.error.none", nil
+	end
+	local data = entry.data
+	return true,
+		nil,
+		{
+			entries = data.ledger or {},
+			summary = GuildBank.summary(data, Time.weekNumber(os.time())),
+		}
 end
 
 local function setPerm(player: Player, rank: string, action: string, value: any): (boolean, string?)
@@ -841,12 +932,14 @@ local function flush(guildId: string)
 	pending[guildId] = nil
 	flushing[guildId] = true
 	local notes: GuildProgress.Notes? = nil
+	local patronKeys: { string }? = nil
 	local week, now = Time.weekNumber(os.time()), os.time()
 	local ok, err, data = Runtime.mutate(guildId, function(guild: GuildData?)
 		if not guild or guild.disbanded then
 			return false, "guild.error.gone"
 		end
 		notes = GuildProgress.apply(guild, batch, week, now)
+		patronKeys = GuildBank.ensureWeek(guild, week, now) -- 2026-12-15 (skarbiec P4): the week's patrons in time
 		return true, nil
 	end, true)
 	flushing[guildId] = nil
@@ -859,6 +952,10 @@ local function flush(guildId: string)
 		return
 	end
 	local n = notes :: GuildProgress.Notes?
+	if patronKeys then
+		Bus.publish(guildId, { op = "changed", v = if data then data.version else 0 })
+		grantPatrons(guildId, data, patronKeys)
+	end
 	if n and (#n.levels > 0 or #n.goals > 0 or n.rally) then
 		-- something members should see on every server now: the usual change notice, chat lines, board entry
 		Bus.publish(guildId, { op = "changed", v = if data then data.version else 0 })
@@ -1106,6 +1203,8 @@ function GuildService.Start()
 	Net.Handle("GuildPutItem", locked(putItem))
 	Net.Handle("GuildTakeItem", locked(takeItem))
 	Net.Handle("GuildMoveVault", locked(moveVault))
+	Net.Handle("GuildSetBankGoal", locked(setBankGoal)) -- 2026-12-15 (skarbiec P2)
+	Net.Handle("GuildLedger", ledger) -- 2026-12-15 (skarbiec P3): read only
 	Net.Handle("GuildSetPerm", locked(setPerm))
 	Net.Handle("GuildSetLimit", locked(setLimit))
 	Net.Handle("GuildSetBanner", locked(setBanner))

@@ -121,6 +121,18 @@ end
 
 -- Replication -------------------------------------------------------------------------------------
 
+-- 2026-12-15 (skarbiec P9): the newest LEDGER_TAIL lines of the bank ledger.
+local LEDGER_TAIL = 3
+local function ledgerTail(ledger: { Guild.LogEntry }?): { Guild.LogEntry }
+	local out = {}
+	if type(ledger) == "table" then
+		for i = math.max(1, #ledger - LEDGER_TAIL + 1), #ledger do
+			table.insert(out, ledger[i])
+		end
+	end
+	return out
+end
+
 local function stateFor(entry: Cache, player: Player): any
 	local data = entry.data
 	local myKey = entry.online[player]
@@ -153,6 +165,7 @@ local function stateFor(entry: Cache, player: Player): any
 			lastSeen = Guild.lastSeen(member), -- 2026-12-15 (audyt-spolecznosc P5)
 			week = thisWeek.contrib[key] or 0, -- S159g: guild EXP earned this week
 			online = here or job ~= nil,
+			patron = GuildBank.isPatron(data, key, week), -- 2026-12-15 (skarbiec P4)
 			server = if here then "here" elseif job then string.sub(job, 1, 8) else nil,
 		})
 	end
@@ -189,6 +202,12 @@ local function stateFor(entry: Cache, player: Player): any
 		activeMembers = Guild.activeCount(data, now), -- 2026-12-15 (audyt-spolecznosc P5): members the feast cost counts
 		goldLeft = if goldLeft == math.huge then -1 else goldLeft, -- -1 = no limit (leader)
 		itemsLeft = if itemsLeft == math.huge then -1 else itemsLeft,
+		-- 2026-12-15 (audyt-spolecznosc, skarbiec): the treasury goal (P2), the last bank lines (P9, the rest on
+		-- request: GuildLedger), this week's podium (P4) and seconds before a fresh rank may take (P5)
+		bankGoal = GuildBank.goalOf(data, now),
+		ledgerTail = ledgerTail(data.ledger),
+		podium = if type(data.bankWeek) == "table" and data.bankWeek.w == week then GuildBank.podium(data) else {},
+		graceLeft = GuildBank.graceLeft(me, now),
 	}
 end
 
