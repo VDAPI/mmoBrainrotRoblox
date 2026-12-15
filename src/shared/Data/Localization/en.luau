@@ -12080,4 +12080,18 @@ return {
 	["pvp.novice.dropTitle"] = "Drop the shield?",
 	["pvp.novice.dropMessage"] = "Players may attack you before level {level}. This cannot be undone.",
 	["pvp.novice.drop"] = "Drop",
+	-- 2026-12-15 pvp_list_gonczy: the killer's brand, the wanted poster and the "Defeated by a player" card
+	["bounty.marked"] = "Killer's brand: your victim did not fight back.",
+	["bounty.wantedSelf"] = "Wanted: everyone on this map can see you.",
+	["bounty.posted"] = "☠ Wanted: {name} · reward ◉ {gold}",
+	["bounty.postedFree"] = "☠ Wanted: {name}",
+	["bounty.claimed"] = "Bounty on {name}: ◉ {gold}",
+	["bounty.map.wanted"] = "{name} · ◉ {gold}",
+	["bounty.error.gone"] = "That player is no longer here.",
+	["bounty.card.title"] = "Defeated by a player",
+	["bounty.card.basic"] = "Basic attack",
+	["bounty.card.info"] = "Remember: for 5 min you see them on the minimap while you share a map. Killing players who do not fight back brings a brand, and three such kills a wanted poster with a reward.",
+	["bounty.card.ignore"] = "Ignore",
+	["bounty.card.remember"] = "Remember",
+	["bounty.card.remembered"] = "Remembered",
 }

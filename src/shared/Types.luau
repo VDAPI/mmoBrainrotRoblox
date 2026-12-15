@@ -301,6 +301,8 @@ export type CharacterData = {
 		killsBy: { [string]: number }?,
 		deathsBy: { [string]: number }?,
 		noviceOff: boolean?, -- 2026-12-15 pvp_ochrona (P2): the novice shield taken off for good (PvpService)
+		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (Logic/Bounty.Outlaw, BountyService)
+		outlaw: { [string]: any }?,
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
@@ -686,6 +688,34 @@ export type ClientState = {
 	-- S129: the Blood Moon results of the occurrence (BloodMoonService): { id, phase, global, updatedAt, regions }
 	bloodMoonBoard: { [string]: any }?,
 	tourney: TourneyClient?, -- S130: TourneyService
+	-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7, BountyService): who beat us (until the respawn) and the
+	-- wanted / remembered players on our map
+	pvpDeath: PvpDeathCard?,
+	pvpMarks: { PvpMark }?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: the "Defeated by a player" card (the last blow when it was a direct hit)
+export type PvpDeathCard = {
+	id: number,
+	name: string,
+	level: number,
+	class: string,
+	skill: string?,
+	amount: number?,
+	remembered: boolean?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: a player on our map worth a marker: "wanted" (the poster, with its reward) or "foe"
+-- (remembered from the death card); world x / z
+export type PvpMark = {
+	id: number,
+	name: string,
+	level: number,
+	kind: string,
+	reward: number?,
+	map: string,
+	x: number,
+	z: number,
 }
 
 export type CompanionState = { npc: string, quest: string, mode: "follow" | "lead", phase: string }

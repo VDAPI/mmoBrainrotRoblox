@@ -30,6 +30,8 @@ return {
 		{ path = "Data/Areas/meadows", pick = { "lv" } },
 		{ path = "Data/Blessings", omit = LOOKS },
 		{ path = "Data/Bonuses" },
+		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (audit pvp_strefy P3)
+		{ path = "Data/Bounty" },
 		{ path = "Data/BossTuning" },
 		-- S149: `all` and `world` repeat the records of `byId` (the world boss is dumped there too)
 		{ path = "Data/Bosses", omit = { "all", "world", table.unpack(LOOKS) } },
@@ -9040,6 +9042,13 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only",
+			},
+		},
+		-- 2026-12-15 pvp_list_gonczy
+		["Bounty:*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit pvp_strefy P3: brand 10 min, 3 different unprovoked victims = wanted 30 min; reward 20 x level (x2 max), about 5 min of grinding gold (BALANS gold/h), one paid poster per hour",
 			},
 		},
 		["Combat:pvp.armor"] = {

@@ -242,7 +242,8 @@ local redZones: { RedZone } = {}
 
 -- S64: the facts of the hit a player is taking, set only around ResourceService.Damage ("monster" / "pvp") so the
 -- protection provider (Init) knows the kind of blow.
-local incoming: { [Player]: { delivery: string?, monster: any? } } = {}
+-- Audit pvp_strefy P7 (2026-12-15): + the skill of a PvP blow (IncomingSkill, the "Defeated by a player" card).
+local incoming: { [Player]: { delivery: string?, monster: any?, skill: string? } } = {}
 
 local function attackerState(player: Player): Attacker
 	local state = attackers[player]
@@ -1021,6 +1022,13 @@ end
 
 -- S77 (ROZWOJ 11.5): Spotting. Basic attacks, Aimed Shot and the Royal Falcon's strikes leave a short vulnerability
 -- (enemyWeak: the strongest counts, so it fills the gaps between Hunter's Marks). Nothing without the node.
+-- Audit pvp_strefy P7 (2026-12-15): the skill id of the PvP blow `target` is taking right now (nil: a basic attack or
+-- no blow); read inside ResourceService.Damaged (BountyService: the last blow on the death card).
+function CombatService.IncomingSkill(target: Player): string?
+	local hit = incoming[target]
+	return if hit then hit.skill else nil
+end
+
 function CombatService.Spot(player: Player, entity: any)
 	local value = hook(player, "spotOnHit")
 	if value <= 0 then
@@ -1459,7 +1467,7 @@ function CombatService.DealDamage(
 		PvpService.RecordHit(player, target)
 		local taken = 0
 		if result.amount > 0 then
-			incoming[target] = { delivery = options and options.delivery }
+			incoming[target] = { delivery = options and options.delivery, skill = options and options.skill }
 			local _, filtered = ResourceService.Damage(target, result.amount, "pvp", player)
 			incoming[target] = nil
 			taken = filtered

@@ -12078,4 +12078,18 @@ return {
 	["pvp.novice.dropTitle"] = "Zdjąć tarczę?",
 	["pvp.novice.dropMessage"] = "Gracze będą mogli cię atakować przed poziomem {level}. Tego nie cofniesz.",
 	["pvp.novice.drop"] = "Zdejmij",
+	-- 2026-12-15 pvp_list_gonczy: the killer's brand, the wanted poster and the "Defeated by a player" card
+	["bounty.marked"] = "Piętno zabójcy: twoja ofiara nie walczyła.",
+	["bounty.wantedSelf"] = "List gończy: każdy na tej mapie cię widzi.",
+	["bounty.posted"] = "☠ List gończy: {name} · nagroda ◉ {gold}",
+	["bounty.postedFree"] = "☠ List gończy: {name}",
+	["bounty.claimed"] = "Nagroda za {name}: ◉ {gold}",
+	["bounty.map.wanted"] = "{name} · ◉ {gold}",
+	["bounty.error.gone"] = "Tego gracza już tu nie ma.",
+	["bounty.card.title"] = "Pokonał cię gracz",
+	["bounty.card.basic"] = "Atak podstawowy",
+	["bounty.card.info"] = "Zapamiętaj: przez 5 min widzisz go na minimapie, gdy jest na tej samej mapie. Kto zabija graczy, którzy nie walczą, dostaje piętno, a za trzy takie zabójstwa list gończy z nagrodą.",
+	["bounty.card.ignore"] = "Zignoruj",
+	["bounty.card.remember"] = "Zapamiętaj",
+	["bounty.card.remembered"] = "Zapamiętany",
 }

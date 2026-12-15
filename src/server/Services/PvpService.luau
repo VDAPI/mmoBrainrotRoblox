@@ -41,6 +41,9 @@ local PvpService = {
 	},
 	-- (killer: Player, victim: Player, mapId: string?) after a player defeated another (S129: Blood Moon points)
 	PlayerKilled = Signal.new(),
+	-- (attacker: Player, target: Player) on every PvP hit (RecordHit). Audit pvp_strefy P3 (2026-12-15): BountyService
+	-- tells a fair fight from an unprovoked kill.
+	HitRecorded = Signal.new(),
 }
 
 local PlayerStateService: any
@@ -186,6 +189,7 @@ function PvpService.RecordHit(attacker: Player, target: Player)
 		end
 		hits[attacker] = now()
 		publish(target, nil) -- CombatService marks PvP combat (which publishes) before it records the hit
+		PvpService.HitRecorded:Fire(attacker, target)
 	end
 end
 

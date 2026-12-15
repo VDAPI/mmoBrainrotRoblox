@@ -169,7 +169,9 @@ HudZones.THUMB = PhoneHud.THUMB
 -- Final UI review 2026-11-10: the message band treats it as a modal dialog (UI/HudCover.SetDeath): a message that
 -- would meet it waits until the screen closes (its alert line, toasts and a phone's M line stood on its title and
 -- countdown).
-HudZones.DEATH = table.freeze({ w = 460, h = 440, share = 0.92, edge = 8, least = 0.5 })
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): `card` = the "Defeated by a player" card with its gap, added to the
+-- height only after a PvP death (the content grows and scales as one).
+HudZones.DEATH = table.freeze({ w = 460, h = 440, share = 0.92, edge = 8, least = 0.5, card = 132 })
 
 -- The elements of src/client/UI/Screens/Hud that package A moves onto a HudZones place, by their Name: the place and
 -- the file under Screens/Hud that builds them (a Name can repeat in another file: the bark's NPC portrait). Only A's
@@ -359,17 +361,23 @@ function HudZones.barkSlot(state: State): Rect?
 	return box(MARGIN, top, HudZones.BARK.w, HudZones.BARK.h)
 end
 
--- The death screen's scale on a HUD layer `h` high (its UIScale).
-function HudZones.deathScale(h: number): number
+-- The death screen's content height (unscaled), with the "Defeated by a player" card or without.
+function HudZones.deathHeight(card: boolean?): number
 	local d = HudZones.DEATH
-	return math.clamp((h - 2 * d.edge) / d.h, d.least, 1)
+	return d.h + (if card then d.card else 0)
+end
+
+-- The death screen's scale on a HUD layer `h` high (its UIScale).
+function HudZones.deathScale(h: number, card: boolean?): number
+	local d = HudZones.DEATH
+	return math.clamp((h - 2 * d.edge) / HudZones.deathHeight(card), d.least, 1)
 end
 
 -- The death screen's content on a w x h HUD layer (PC, tablet or phone).
-function HudZones.death(w: number, h: number): Rect
+function HudZones.death(w: number, h: number, card: boolean?): Rect
 	local d = HudZones.DEATH
-	local k = HudZones.deathScale(h)
-	local cw, ch = math.min(w * d.share, d.w) * k, d.h * k
+	local k = HudZones.deathScale(h, card)
+	local cw, ch = math.min(w * d.share, d.w) * k, HudZones.deathHeight(card) * k
 	return centred(w / 2, (h - ch) / 2, cw, ch)
 end
 

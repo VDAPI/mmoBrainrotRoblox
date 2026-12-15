@@ -26,6 +26,8 @@
 -- zoom). The level ranges at the closest zoom take a free spot or hide. The world map's filter (account setting
 -- `mapHide`) hides the same categories here (monster dots always stay). Party, own marks, the quest star and the event
 -- sit on round plates too.
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on this
+-- map: a wanted player's skull on a red plate, a foe remembered from the death card ❖; off the disc an arrow on its edge.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -110,6 +112,9 @@ local NODE_SYMBOL = 13
 local SYMBOL_ART = 15
 local NODE_ART = 10
 local MARKER = 18 -- round plate of the moving markers (party, own marks, quest star, event)
+local PVP_MARKS = 4 -- P3 / P7: wanted players and remembered foes shown at once
+local PVP_WANTED = UiPalette.zone.red
+local PVP_FOE = UiPalette.zone.yellow
 -- sketch icon type -> symbol category (Logic/MapMarkers)
 local SKETCH_CATEGORY: { [string]: string } = { portal = "travel", cave = "cave", dungeon = "dungeon", node = "node" }
 local PRIORITY: { [string]: number } = {
@@ -287,6 +292,18 @@ local function Minimap(scope: Scope, props: Props): Instance
 		partyPool[i].Visible = false
 		onPlate(partyPool[i], Theme.tint(MAP.party))
 		UiArtState.decorate(partyPool[i], UiArt.mapIcon("party"), { size = NODE_ART + 2 })
+	end
+	-- P3 / P7: wanted players and remembered foes (in the disc: a plate; beyond it: an arrow on the edge)
+	local pvpPool: { TextLabel } = {}
+	local pvpArrows: { TextLabel } = {}
+	for i = 1, PVP_MARKS do
+		pvpPool[i] = glyph(dynamic, "☠", PVP_WANTED, Vector2.zero, MARKER, 6)
+		pvpPool[i].Visible = false
+		onPlate(pvpPool[i], Theme.tint(PVP_WANTED))
+		local arrow = glyph(dynamic, "▲", PVP_WANTED, Vector2.zero, 14, 8)
+		arrow.TextStrokeTransparency = 0
+		arrow.Visible = false
+		pvpArrows[i] = arrow
 	end
 	-- S78: Elites beyond the disc (Scout's Eye), nearest first.
 	local elitePins: { TextLabel } = {}
@@ -759,6 +776,38 @@ local function Minimap(scope: Scope, props: Props): Instance
 			end
 			for i = usedParty + 1, #partyPool do
 				partyPool[i].Visible = false
+			end
+			-- P3 / P7: wanted players and remembered foes on this map
+			local pvpMarks = State.Get({ "pvpMarks" })
+			local usedPvp = 0
+			if type(pvpMarks) == "table" then
+				for _, mark in pvpMarks do
+					if mark.map == currentMap and usedPvp < PVP_MARKS then
+						usedPvp += 1
+						local wanted = mark.kind == "wanted"
+						local color = Theme.tint(if wanted then PVP_WANTED else PVP_FOE)
+						local label, arrow = pvpPool[usedPvp], pvpArrows[usedPvp]
+						local p = at(mark.x - map.offset.x, mark.z - map.offset.z)
+						local inside = (p - pixel).Magnitude <= EDGE
+						label.Text = if wanted then "☠" else "❖"
+						label.TextColor3 = color
+						ringOf(label, color)
+						label.Position = UDim2.fromOffset(p.X, p.Y)
+						label.Visible = inside
+						arrow.TextColor3 = color
+						arrow.Visible = not inside
+						if not inside then
+							local unit = (p - pixel).Unit
+							local edge = pixel + unit * EDGE
+							arrow.Position = UDim2.fromOffset(edge.X, edge.Y)
+							arrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
+						end
+					end
+				end
+			end
+			for i = usedPvp + 1, PVP_MARKS do
+				pvpPool[i].Visible = false
+				pvpArrows[i].Visible = false
 			end
 			-- S101: the world event
 			local event = State.Get({ "worldEvent" })
