@@ -136,6 +136,70 @@ local function buy(player: Player, npcId: string, itemId: string, n: number): (b
 	return true, nil
 end
 
+-- Shops 2026-12-15 (class vendors' "Buy upgrades"): one piece of each listed class-vendor entry (keys as in `buy`) in
+-- one step: every entry passes the same checks as `buy`, the gold covers the sum and the backpack fits them all, or
+-- nothing is bought. Returns the gold paid.
+local function buySet(player: Player, npcId: string, keys: { any }): (boolean, string?, number?)
+	local char = character(player)
+	local shop = shopOf(npcId)
+	if not char or not shop or not shop.class or #keys == 0 or #keys > #Shops.VENDOR_SLOTS then
+		return false, "error.badRequest"
+	end
+	if not NpcService.Near(player, npcId) then
+		return false, "npc.error.tooFar"
+	end
+	local seen: { [string]: boolean } = {}
+	local picked: { Shops.Entry } = {}
+	local total = 0
+	for _, key in keys do
+		if type(key) ~= "string" or seen[key] then
+			return false, "error.badRequest"
+		end
+		seen[key] = true
+		local entry: Shops.Entry? = nil
+		for _, candidate in shop.entries do
+			if (candidate.key or candidate.item) == key then
+				entry = candidate
+			end
+		end
+		local def = entry and Items.get(entry.item)
+		if not entry or not def or not entry.ilvl or def.category ~= "equipment" then
+			return false, "shop.error.notSold"
+		end
+		if not ShopPrice.usableBy(entry, char.class) then
+			return false, "shop.error.class"
+		end
+		if char.level < (entry.level or 1) then
+			return false, "shop.error.level"
+		end
+		total += ShopService.Price(player, entry, char, shop)
+		table.insert(picked, entry)
+	end
+	if char.gold < total then
+		return false, "shop.error.gold"
+	end
+	local items: { ItemInstance } = {}
+	for _, entry in picked do
+		local item = ItemRoll.rollItem(
+			entry.item,
+			entry.ilvl :: number,
+			entry.rarity or Rarities.COMMON,
+			rng,
+			InventoryService.NewUid()
+		)
+		item.el = entry.el
+		table.insert(items, item)
+	end
+	if not InventoryService.CanFit(player, items) then
+		return false, "inventory.full"
+	end
+	addGold(player, -total)
+	for _, item in items do
+		InventoryService.AddItem(player, item)
+	end
+	return true, nil, total
+end
+
 local function sell(player: Player, npcId: string, indices: { any }): (boolean, string?, number?)
 	if InventoryService.IsTradeLocked(player) then
 		return false, "trade.error.locked"
@@ -297,6 +361,7 @@ end
 
 function ShopService.Start()
 	Net.Handle("Buy", buy)
+	Net.Handle("BuySet", buySet)
 	Net.Handle("SellAll", function(player: Player, npcId: string, maxRarity: number)
 		return sellAll(player, npcId, maxRarity)
 	end)
