@@ -41,8 +41,14 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | Ozdoba głowy | ≤ 1500 | wspólny atlas | |
 
 ## Rzeczy
-| Id | Rola | Pliki (tylko te rusza) | Wersja | Ocena | Stan |
+| Id | Rola | Pliki / gałąź | Wersja | Krytyk | Stan |
 |---|---|---|---|---|---|
-| `postac.cialo` | modelarz-postaci | `tools/postac/cialo.py`, `art/zespol/postac/cialo/` | v1 | – | w pracy |
-| `postac.straznik_bramy` | modelarz-postaci | `tools/postac/stroje/straznik_bramy.py`, `art/zespol/postac/straznik_bramy/` | v1 | – | czeka na ciało |
-| `postac.astrolog` | modelarz-postaci | `tools/postac/stroje/astrolog.py`, `art/zespol/postac/astrolog/` | v1 | – | czeka na ciało |
+| `postac.cialo` (B smukłe) | modelarz-postaci | `tools/postac/cialo_b.py`, `plansza_cialo.py`; `zespol/postac/cialo_b-v3` | v3 | 3.8 (plansza czytelna) | na stronie R01, czeka na wybór; A odpadł (v1), C odpadł (v2, za bliski B; buty z C wzięte do B) |
+| `postac.straznik_bramy` | modelarz-postaci | `tools/postac/stroje/straznik_bramy*.py`; `zespol/postac/straznik_bramy-v3` | v3 | 4.0 | na stronie R01 |
+| `postac.astrolog` | modelarz-postaci | `tools/postac/stroje/astrolog*.py`; `zespol/postac/astrolog-v4` | v4 | 4.0 | na stronie R01 |
+
+## Uwagi krytyka na następną wersję (gdy ocena właściciela < 80)
+- Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.
+- Strażnik: futro bez równego rzędu „zębów”, naramiennik z 3 płytek i mniej połysku, rękawy o 1,5 tonu ciemniejsze, luz poł od uda w biegu.
+- Astrolog: rękawy dzwon od łokcia, dół szaty z przodu ~2.8, haft na białej tunice, usunąć postrzępioną ciemną warstwę pod tuniką, jaśniejsza mapa nieba + duży znak na plecach, bez wpieczonych mięśni w AO.
+- Wszystkie: budżet 12000 jest wybrany prawie do zera; stroje stoją na ciele B v2 (B v3 ma dłuższe łydki) — przed integracją dopasować do zaakceptowanego ciała.
