@@ -6921,3 +6921,11 @@
   5+ → ×2,8; Grimrok ×0,49 tego dla 2+ (`partyHp`). Model z umiejętnościami: 3 graczy 4,0 (Grimrok) / 4,3–4,7 min,
   2 graczy 6,0–7,5 min, solo bez zmian (za ścianą furii). Przerwanie zaklęcia liczy się od HP sprzed zmiany (`channel`).
 - Fixture 1–20: różnice sekcji Grimroka w `ALLOWED_1_20_DIFFS` (2026-12-15).
+- Q-fundament (2026-12-15, SPOJNE §3–§7): jedna paleta questów `UiPalette.mark.story/side/repeat/ready/primary` (+
+  `markInk`); złoto mapy (`map.catQuest`, było #F5C542) i strzałki GuidePointer (było #F5C842) = `mark.story`. Globalny
+  zielony przycisk `primary` (właściciel 2026-12-09) zostaje; bursztyn `mark.primary` tylko w oknach questów.
+- Q-fundament: „Prowadź” = jeden quest (`character.quests.focus.lead`, remote `QuestLead`), „Śledź” = fabuła + do
+  `Config.Quest.followMax` 3 (telefon `followPhone` 1, `focus.follow`, remote `QuestFollow`); logika w
+  `Logic/QuestFocus`, nil = stary domyślny stan (bez migracji). `QuestTrack.Focus` zostaje jako prowadzony quest.
+- Q-fundament: zdanie celu `quest.<id>.goal` (≤60 zn., test `questterms.spec`), linia „Teraz” z `Logic/QuestGoal` /
+  `QuestText.goalLine`; bez `.goal` linia = bieżący krok. Słownik questów w UI-ZASADY §3 (Odliczanie, Kronika, Ogłoszenia).

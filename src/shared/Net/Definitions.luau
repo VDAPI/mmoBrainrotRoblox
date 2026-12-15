@@ -248,6 +248,10 @@ local Definitions: { [string]: Definition } = {
 	-- (npcId, questId) the right answer of a quest talk step (Logic/QuestTalk) counts its talk / deliver objective
 	QuestTalk = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
 	QuestAccept = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
+	-- Q-fundament (Logic/QuestFocus, character.quests.focus): lead the world guide to one quest (key, "main" = the
+	-- story) / follow (true) or stop following (false) a quest in the tracker: (key) / (key, on) -> (ok, errKey?)
+	QuestLead = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
+	QuestFollow = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" } },
 	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
 	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (contract index)
 	-- S159: one free reroll of an open daily contract a day (contract index)

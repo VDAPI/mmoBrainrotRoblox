@@ -39,6 +39,7 @@ local Net = require(Shared.Net)
 local Npcs = require(Shared.Data.Npcs)
 local NpcVisibility = require(Shared.Logic.NpcVisibility)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local QuestFocus = require(Shared.Logic.QuestFocus)
 local QuestLogic = require(Shared.Logic.QuestLogic)
 local QuestTalk = require(Shared.Logic.QuestTalk)
 local Quests = require(Shared.Data.Quests)
@@ -883,6 +884,40 @@ function QuestService.CompleteWeekly(player: Player): boolean
 	return true
 end
 
+-- Q-fundament (Logic/QuestFocus): the led quest and the followed ones of character.quests.focus. A choice that leaves
+-- the default writes nil (old saves stay as they were).
+local function saveFocus(player: Player, saved: QuestFocus.Saved)
+	PlayerStateService.Set(player, { "character", "quests", "focus" }, QuestFocus.write(saved))
+end
+
+-- (key) -> (ok, errKey?): lead the world guide to one active quest ("main" = the story).
+local function lead(player: Player, key: string): (boolean, string?)
+	local chr = character(player)
+	if not chr then
+		return false, "error.internal"
+	end
+	local ok, err, saved = QuestFocus.setLead(QuestFocus.read(chr.quests.focus), key, chr.quests)
+	if not ok then
+		return false, err
+	end
+	saveFocus(player, saved)
+	return true, nil
+end
+
+-- (key, on) -> (ok, errKey?): follow or stop following a quest in the tracker (the story plus Config.Quest.followMax).
+local function follow(player: Player, key: string, on: boolean): (boolean, string?)
+	local chr = character(player)
+	if not chr then
+		return false, "error.internal"
+	end
+	local ok, err, saved = QuestFocus.setFollow(QuestFocus.read(chr.quests.focus), key, on, chr.quests)
+	if not ok then
+		return false, err
+	end
+	saveFocus(player, saved)
+	return true, nil
+end
+
 function QuestService.Init(registry)
 	SeasonService = registry.Get("SeasonService")
 	PlayerStateService = registry.Get("PlayerStateService")
@@ -908,6 +943,8 @@ function QuestService.Start()
 	Net.Handle("BossContractClaim", claimBossContract)
 	Net.Handle("QuestSay", say)
 	Net.Handle("CutsceneDone", cutsceneDone)
+	Net.Handle("QuestLead", lead)
+	Net.Handle("QuestFollow", follow)
 
 	QuestEvents.Fired:Connect(function(player: Player, kind: string, data: { [string]: any })
 		handle(player, kind, data)

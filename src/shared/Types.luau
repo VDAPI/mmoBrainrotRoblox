@@ -272,6 +272,9 @@ export type CharacterData = {
 		},
 		-- S101b: dialogue answers, kept for good (Logic/Dialogue, recall): quest id -> answer id
 		said: { [string]: string },
+		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") and the followed ones ("Śledź") as quest keys; nil =
+		-- the story led and nothing else followed (no migration, QuestFocus.read cleans it)
+		focus: { lead: string?, follow: { string }? }?,
 	},
 	guildId: string?,
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
