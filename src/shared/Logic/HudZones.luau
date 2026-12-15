@@ -16,6 +16,13 @@
 -- and hides instead of passing the floor), package B the message band. All numbers are virtual pixels of the HUD's
 -- layer (Screens, which starts under Roblox's top bar), measured from its top-left corner; w x h is that layer's size
 -- (`layer`).
+-- HUD R02 (owner 2026-12-15, R01/PYTANIA P2 and P6 accepted; plan docs/zespol/hud/R02-PLAN.md §0 and §5): on PC the
+-- player and the target stand over the action bar ("console", Z1 moved down: the portrait over the bar's left half,
+-- the target frame mirrored over its right half, the cast line between them), the top left corner is empty, the
+-- party rows start at eye height on the left edge (Z2) with the bark and the chat under them, the top band holds only
+-- the boss bar (with its add frame) and the arena panel, the card slot keeps the right corner. Every new size is about
+-- 85% of the R01 mock-ups (owner: "smaller and more readable than the mock-ups", HUD in a fight <= 30% of a PC screen,
+-- the centre free). A tablet keeps the layout before R02 (its own pass is package uklad-2).
 
 local HudBar = require("./HudBar")
 local HudStack = require("./HudStack")
@@ -92,8 +99,12 @@ HudZones.AUTO_POPOVER = table.freeze({ w = 170, h = 72 })
 -- past it).
 HudZones.EFFECTS_CAP = 9
 
--- Z2. UI/Screens/PartyFrames: WIDTH x HEIGHT, a row every HudStack.PARTY_ROW from HudStack.PARTY_TOP.
+-- Z2. UI/Screens/PartyFrames: WIDTH x HEIGHT, a row every HudStack.PARTY_ROW from HudStack.PARTY_TOP (a tablet; PC
+-- before R02).
 HudZones.PARTY_FRAME = table.freeze({ w = 260, h = 58 })
+-- HUD R02 (hud.grupa P1: 393 x 90 at 1920, here ~80%): a PC party row, one every `row` from HudStack.PARTY_TOP (eye
+-- height on the left edge: the portrait left the corner above it). PartyFrames draws at most this (package grupa).
+HudZones.PARTY_PC = table.freeze({ w = 312, h = 72, row = 78 })
 HudZones.PARTY_MAX = 4
 -- Hud/BarkToast at its PC size. [proposed] GAP under the last party row: today it stands at x 16, 42 % down the
 -- screen, over party rows 3 and 4.
@@ -118,11 +129,32 @@ HudZones.TARGET = table.freeze({
 -- Controllers/DungeonController: the boss bar, 720 x 112 centred. The band starts at MARGIN like the target frame
 -- (the plan's 22..134, package B moves the bar there; today it stands at 16). [proposed] An add or player target goes
 -- GAP under the bar (today the target frame lies under it).
-HudZones.BOSS_BAR = table.freeze({ w = 720, h = 112 })
+-- HUD R02 (hud.cel: ~120 with the boss's cast line under the bar, here 85% of 720 x 120): 612 x 100. On PC the band
+-- always keeps the room of the add frame (hud.cel P5: a low 330 x 46 frame under the bar, here 280 x 40), so the
+-- messages under the band never jump when an add is picked.
+HudZones.BOSS_BAR = table.freeze({ w = 612, h = 100 })
+HudZones.ADD_FRAME = table.freeze({ w = 280, h = 40 })
 -- Hud/ArenaPanel's match and return panels on PC and a tablet take this size (UI/HudSlots.sizeOf) and hold their rows
 -- in it (tests/hudzones.spec). [proposed] 68 tall, GAP under the target's effects (they stood at 70 and 160, over the
 -- target frame).
 HudZones.ARENA_PANEL = table.freeze({ w = 420, h = 68 })
+
+-- Z1 on PC (HUD R02, P2 "life and mana by the action bar"): the console over the action bar, GAP over its top, left to
+-- right the portrait (hud.postac 340 x 112 at 85%: the medallion and the wedge with the bars), the cast line and the
+-- target frame (hud.cel, TARGET h 78 at 85%), each `w` wide, GAP apart, so the three stay inside the bar's width.
+-- Over the portrait its own effects row (`effects` tall); the Auto button stands in the medallion (hud.postac P4,
+-- `auto` px at `autoAt` from the portrait's corner), its popover opens over it. Over the target frame its effect icons
+-- (left, `targetEffectsW`) and a player target's 'Actions' button (right, `actions`), so nothing of the target meets
+-- the action bar under it or the card slot right of it.
+HudZones.CONSOLE = table.freeze({
+	portrait = table.freeze({ w = 300, h = 94 }),
+	target = table.freeze({ w = 300, h = 66 }),
+	effects = 34,
+	auto = 36,
+	autoAt = table.freeze({ x = 66, y = 54 }),
+	targetEffectsW = 196,
+	actions = table.freeze({ w = 96, h = 34 }),
+})
 
 -- Z4. Hud/Minimap's frame (SIZE 220 + 44; its height is counted in HudStack.RIGHT_TOP) and Hud/NavBar's WIDTH (the
 -- guide bar), both right-aligned in the menu over the minimap (Hud/init).
@@ -135,6 +167,10 @@ HudZones.WAITING_MAX = 4
 -- so the slot starts where the centred backpack window (1240 wide) ends on a 16:9 screen: at 330 a legendary card
 -- met that window by 12 px and waited while the player looked at the new item (tests/hudzones.spec).
 HudZones.CARD_W = 318
+-- HUD R02 (audit uklad problem 2: the card slot lay over the PvP toggle's and the mail's corner spots): the buttons of
+-- the corner a PC really draws. PvP is the dot of the portrait there (UI/PvpSwitch) and the mail sits in the row under
+-- the minimap (Hud/WaitingRow), so none: HudStack.fixed's PC spots only bound the column. `cornerButtons`.
+HudZones.CORNER_PC = table.freeze({} :: { string })
 HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, legend = 152 } :: { [string]: number })
 
 -- Z7. Hud/init's action bar: SKILL_SLOTS (Data/Skills.HOTBAR_SLOTS) slots of SLOT_SIZE, then a Gap frame
@@ -142,9 +178,11 @@ HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, 
 -- MountGap (Padding.Large) and the mount slot; every part `gap` apart (its UIListLayout), the bar 14 +
 -- Theme.Padding.Medium over the bottom. The widest bar (with the mount) is the zone.
 HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28 })
--- Hud/CastBar: 360 x 26, its bottom 100 over the layer's bottom.
-HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100 })
--- Hud/init's EXP bar: the full width less 8, 10 tall, 2 over the bottom.
+-- Hud/CastBar: a tablet's 360 x 26, its bottom 100 over the layer's bottom. PC (HUD R02): in the console between the
+-- portrait and the target frame, `pc` (CONSOLE's column width, 22 tall: 85%), bottom-aligned with them.
+HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.freeze({ w = 300, h = 22 }) })
+-- Hud/ExpBar: 10 tall, 2 over the bottom; a tablet's the full width less 2 x `inset`, PC's (HUD R02, audit uklad
+-- problem 7: the one thing that touched both edges) as wide as the action bar, under it.
 HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 2 })
 -- [inferred] Roblox's chat window, which Hud/ChatDock moves to the lower left on PC: about this many real pixels
 -- tall, give or take `spread`; its bottom GAP over the EXP bar (Hud/init: in Studio 2026-10-31 they touched while the
@@ -169,7 +207,8 @@ HudZones.THUMB = PhoneHud.THUMB
 -- Final UI review 2026-11-10: the message band treats it as a modal dialog (UI/HudCover.SetDeath): a message that
 -- would meet it waits until the screen closes (its alert line, toasts and a phone's M line stood on its title and
 -- countdown).
-HudZones.DEATH = table.freeze({ w = 460, h = 440, share = 0.92, edge = 8, least = 0.5 })
+-- HUD R02 (hud.smierc: 468 x ~600, here 85%): 396 x 510.
+HudZones.DEATH = table.freeze({ w = 396, h = 510, share = 0.92, edge = 8, least = 0.5 })
 
 -- The elements of src/client/UI/Screens/Hud that package A moves onto a HudZones place, by their Name: the place and
 -- the file under Screens/Hud that builds them (a Name can repeat in another file: the bark's NPC portrait). Only A's
@@ -178,19 +217,19 @@ HudZones.DEATH = table.freeze({ w = 460, h = 440, share = 0.92, edge = 8, least 
 -- minimap, the guide bar and the waiting row in its list; the target frame stands at addFrame under the boss bar.
 export type Element = { place: string, file: string }
 local elements: { [string]: Element } = {
-	Portrait = { place = "portrait", file = "init" },
+	Portrait = { place = "portrait", file = "Portrait" },
 	AutoButton = { place = "auto", file = "AutoGroup" },
 	AutoPanel = { place = "autoPopover", file = "AutoGroup" },
-	EffectsRow = { place = "effects", file = "init" },
+	EffectsRow = { place = "effects", file = "EffectsRow" },
 	TargetFrame = { place = "target", file = "TargetFrame" },
 	PlayerMenu = { place = "targetActions", file = "TargetFrame" },
 	ArenaMatch = { place = "arenaPanel", file = "ArenaPanel" },
 	ArenaReturn = { place = "arenaPanel", file = "ArenaPanel" },
-	Menu = { place = "menuBar", file = "init" },
+	Menu = { place = "menuBar", file = "MenuBelt" },
 	CastBar = { place = "castLine", file = "CastBar" },
 	PoolLabel = { place = "castLine", file = "PoolLabel" },
 	ActionBar = { place = "actionBar", file = "init" },
-	Exp = { place = "expBar", file = "init" },
+	Exp = { place = "expBar", file = "ExpBar" },
 	StackChip = { place = "chip", file = "StackChip" },
 }
 for _, element in elements do
