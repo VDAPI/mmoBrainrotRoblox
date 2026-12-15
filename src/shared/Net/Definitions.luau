@@ -192,7 +192,7 @@ local Definitions: { [string]: Definition } = {
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	UsePortal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string?" } }, -- (portal id, area id?) S22
 	UseCaveShortcut = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- audit 2026-12-15: the rope back in a cave
-	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId) shows the loading screen, (nil) hides it
+	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId, reason?) shows the loading screen, (nil) hides it
 	-- Own map marks (S25): (map, x, z, icon id) map-relative studs / (index); answer (ok, errorKey?)
 	MapMarkAdd = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number", "number", "string" } },
 	MapMarkRemove = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },

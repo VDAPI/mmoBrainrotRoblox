@@ -1789,15 +1789,29 @@ return {
 
 	-- Loading tips (S08)
 	["tip.1"] = "Elites and Elite II only live in caves, the red PvP zones.",
-	["tip.2"] = "A Stone of Return takes you to the capital after 5 s. Do not move or get hit.",
-	["tip.3"] = "Upgrades above +6 can fail. A Scroll of Protection keeps the item's level.",
+	["tip.2"] = "A Stone of Return takes you to the capital after 5 s in place.",
+	["tip.3"] = "Upgrades past +6 can fail. A Scroll of Protection saves them.",
 	["tip.4"] = "The alchemist brews in real time, even while you are offline.",
 	["tip.5"] = "Blessings last one hour. Only one can be active at a time.",
-	["tip.6"] = "Dismantle items you do not need. Essences are worth more than gold.",
-	["tip.7"] = "Press M to open the world map, Tab to target the nearest monster.",
-	["tip.8"] = "Bosses can be defeated once a day per character. The reset is at midnight UTC.",
+	["tip.6"] = "Dismantle what you do not need: essences beat gold.",
+	["tip.7"] = "M opens the world map, Tab targets the nearest monster.",
+	["tip.8"] = "Each boss falls once a day per character. Reset: 00:00 UTC.",
 	["tip.9"] = "Your vault is shared by all characters of your account.",
-	["tip.10"] = "In yellow zones only players with PvP enabled can fight each other.",
+	["tip.10"] = "In yellow zones only players with PvP on can fight.",
+	-- start-R02 wczytywanie: the beginner pool of the loading tips (Gate/Data, up to level 15), touch twins without
+	-- PC keys, the respawn notice (audit P4, P8)
+	["tip.start.1"] = "Quests guide you through your first levels.",
+	["tip.start.2"] = "A golden ! above a character means a new quest.",
+	["tip.start.3"] = "Press F to pick up loot from a bag.",
+	["tip.start.3.touch"] = "After a fight, walk up to the loot bag and pick it up.",
+	["tip.start.4"] = "Press B to open your backpack. Check it after fights.",
+	["tip.start.4.touch"] = "After a fight, check your backpack: loot may beat your gear.",
+	["tip.start.5"] = "Press M to open the world map.",
+	["tip.start.6"] = "New skills unlock as you gain levels.",
+	["tip.start.7"] = "No one can attack you in a safe zone.",
+	["tip.start.8"] = "Hunting grounds have levels. Look for the ones that suit you.",
+	["tip.start.9"] = "Drink potions in a fight: Z for health, X for mana or energy.",
+	["loading.respawn"] = "Respawning…",
 
 	-- Admin (S08)
 	["admin.usage.maps"] = "/maps: list maps (✓ = built)",

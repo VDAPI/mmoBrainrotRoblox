@@ -6,6 +6,7 @@
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -14,6 +15,7 @@ local ServerModeView = require(script.Parent.Parent.UI.ServerModeView)
 local CharacterWindow = require(script.Parent.Parent.UI.Screens.CharacterWindow)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Gate = require(ReplicatedFirst.Gate)
 local GameMenu = require(script.Parent.Parent.UI.Screens.GameMenu)
 local BackpackPanel = require(script.Parent.Parent.UI.Screens.BackpackPanel)
 local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
@@ -457,19 +459,29 @@ function ScreenController.Start()
 		show(if now == "playing" then "hud" else "select")
 		-- owner 2026-12-09: the join screen (ReplicatedFirst/Loading) fades out once the world is up; on the select
 		-- screen CharacterSelect says when its list is in (not while it still loads or auto-picks)
-		-- owner 2026-12-10: and stays over the entry until the character stands in the world (or 20 s)
+		-- owner 2026-12-10: and stays over the entry until the character stands in the world
+		-- start-R02 wczytywanie (audit P3): ...on streamed ground: it waits for the map transition to end too
+		-- (WorldController's VaelInTransit, cleared once the server releases the character), so no travel screen
+		-- shows between the two; at most Gate.Data.ENTRY_SAFETY seconds
 		if now == "playing" then
 			task.spawn(function()
 				local player = Players.LocalPlayer
 				local from = os.clock()
-				while os.clock() - from < 20 do
+				local function waiting(): boolean
+					return os.clock() - from < Gate.Data.ENTRY_SAFETY and Fusion.peek(phase) == "playing"
+				end
+				while waiting() do
 					local character = player.Character
 					if character and character:FindFirstChild("HumanoidRootPart") then
 						break
 					end
 					task.wait(0.1)
 				end
-				task.wait(0.6) -- the first frames of the world draw under it
+				task.wait(0.2) -- the entry's MapTransition comes before its model; let it land
+				while waiting() and player:GetAttribute("VaelInTransit") == true do
+					task.wait(0.1)
+				end
+				task.wait(0.3) -- the first frames of the world draw under it
 				if Fusion.peek(phase) == "playing" then
 					player:SetAttribute("VaelUiReady", true)
 				end
