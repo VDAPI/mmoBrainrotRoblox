@@ -87,7 +87,9 @@ function AccountSchema.accountTemplate(): AccountData
 			fightCard = true, -- S134f: the small after-fight card for Elite II and Invasion (reconcile)
 			petRing = true, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (reconcile)
 			clickMove = true, -- owner 2026-12-09: left click on the ground walks there (reconcile)
-			cameraMode = "free", -- W01: free camera or from above (reconcile)
+			-- W01: free camera or from above (reconcile). walka-G: a new account starts "auto" = from above on a touch
+			-- screen, free on PC (CameraController); older accounts keep their "free".
+			cameraMode = "auto",
 			appearOffline = false, -- S150: "Appear offline" (reconcile)
 			friendJoin = "friends", -- S150: who may join my server: friends or nobody (reconcile)
 			finderChat = true, -- 2026-12-15: the chat line of a matching party finder listing (reconcile)

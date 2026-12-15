@@ -7232,3 +7232,11 @@
 - walka-F: ekran śmierci ma kartę „Pokonał cię…” (`Logic/DeathRecap`: sprawca z poziomem i rangą, cios kończący, jedna rada wg typu, 5 ostatnich ciosów z 10 s pod (i)); bufor ciosów trzyma `DeathService` z `ResourceService.Damaged`, nazwę ciosu daje `CombatService.CurrentBlow`.
 - walka-F: jeden krok: miejsce wybiera się od razu i działa po liczniku; pełne życie w mieście, u wejścia do lochu i w najbliższym punkcie, 1 pkt życia tylko w płatnym „Tutaj”; atrybut gracza `SpawnProtected` przez 10 s ochrony. Kleryk z drużyny (Wskrzeszenie na pasku, 60 kroków) = „Czekaj” (2 min bez auto-powrotu). Kara bez zmian (S20), kapliczki (P7) nie.
 - walka-F: ciało gracza nie rozpada się (`BreakJointsOnDeath = false`), pada na kolano i bok (`CharacterService.PlayDeathFall`); ekran, szarość świata i niski dzwon (`ui.death`) po 0,8 s.
+- walka-G (audyt walki „telefon”, 2026-12-15): łuk umiejętności na telefonie pokazuje to samo co pasek PC (jeden model
+  `UI/SkillSlotState` dla `SkillBar` i `MobileSkills`); łuk promień 150 / krok 24° (140 na warstwie < 360 wysokości),
+  minimapa 0,4 na warstwie < 380; każdy cel dotyku ≥ 44 punkty ekranu i ≥ 4 px od sąsiada (`PhoneHud.problems`).
+- walka-G: skok Robloxa schowany na telefonie na stałe; własny „Skok” tylko poza walką, w rzędzie mikstur (nie „nad
+  sprintem”: 216 px nad dołem wchodził na pasek rzucania na niskich warstwach i na pasek przewodnika). Kamera nowego
+  konta „auto” = z góry na dotyku, swobodna na PC; stare konta zostają przy „free”. Celowanie przeciąganiem: start i
+  anulowanie 30 pkt, pełny zasięg 90 pkt (`PhoneHud.AIM`). Przesuwanie stron palcem po łuku i dymek z nazwą (P8) pominięte
+  (reguła GUST „Funkcje”; kolizja z celowaniem).

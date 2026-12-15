@@ -33,6 +33,7 @@ local HunterSnare = require(ReplicatedStorage.Shared.Logic.HunterSnare)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local SkillAim = require(ReplicatedStorage.Shared.Logic.SkillAim)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
@@ -581,8 +582,9 @@ local function onKeyDown(slot: number)
 end
 
 -- Touch aiming (S28): the dragged skill button aims; `drag` is the finger offset from the button in pixels.
-local AIM_DRAG = 26 -- pixels before a drag starts aiming
-local AIM_FULL = 150 -- pixels for the full range
+-- walka-G: Logic/PhoneHud.AIM (one threshold to start and to cancel, the full range at 90 points)
+local AIM_DRAG = PhoneHud.AIM.start
+local AIM_FULL = PhoneHud.AIM.full
 
 function SkillController.AimStart(slot: number): boolean
 	local skillId = SkillController.SkillInSlot(slot)

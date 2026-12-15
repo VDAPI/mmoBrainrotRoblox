@@ -215,7 +215,7 @@ T.describe("Localized text calls (package A review, owner 2026-11-10)", function
 		-- of its table under it, '245.3k (12%)' (FightTable: Format.short, on the card, the boss reward and the log)
 		T.expect({ pl = pl["format.decimal"], en = en["format.decimal"] }).toEqual({ pl = ",", en = "." })
 		local sites = {
-			["src/client/UI/Screens/Hud/SkillBar.luau"] = 1,
+			["src/client/UI/SkillSlotState.luau"] = 1, -- walka-G: the bar's and the arc's seconds
 			["src/client/UI/EffectTip.luau"] = 1, -- walka-C: the effect timers' texts moved out of Hud/EffectIcons
 			["src/client/UI/Screens/Hud/init.luau"] = 1,
 			["src/client/UI/Screens/Hud/WorldBossPanel.luau"] = 1,

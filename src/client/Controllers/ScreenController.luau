@@ -523,6 +523,8 @@ local function show(screen: "select" | "hud")
 			SkillUsable = SkillController.Usable,
 			SkillColor = SkillController.Color,
 			SkillCost = SkillController.Cost,
+			-- walka-G: the phone's "Cel" button walks the shared target list of walka-A (those hitting you first, then
+			-- the nearest, only visible ones), the same as Tab
 			SelectTarget = function()
 				TargetController.CycleTarget(false) -- walka-A: the same list as Tab (Logic/TargetCycle)
 			end,

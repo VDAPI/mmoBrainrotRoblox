@@ -891,6 +891,20 @@ function WorldLayout.fishing(layer: Size, topBar: number, compact: boolean): Fis
 			right = math.min(right, r.left)
 		end
 	end
+	-- walka-G: the wider skill arc of a short phone reaches up into the panel's band: a bottom place that meets the band
+	-- ends the panel on its left
+	for name, r in places do
+		if
+			not WorldLayout.FISHING_FREE[name]
+			and not WorldLayout.FISHING_UNDER[name]
+			and r.top >= layer.h / 2
+			and r.top < bottom
+			and r.left < right
+			and r.right > left
+		then
+			right = math.min(right, r.left)
+		end
+	end
 	left += F.margin
 	right -= F.margin
 	local width = math.min(F.width, right - left)

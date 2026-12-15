@@ -65,6 +65,7 @@ local PvpState = require(script.Parent.Parent.PvpState)
 local PvpSwitch = require(script.Parent.Parent.PvpSwitch)
 local RestMark = require(script.RestMark) -- walka-E
 local SkillBar = require(script.SkillBar)
+local JumpButton = require(script.JumpButton)
 local SprintButton = require(script.SprintButton)
 local BlessingBadge = require(script.BlessingBadge)
 local BlessingIcon = require(script.BlessingIcon)
@@ -1449,6 +1450,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				Cast = props.CastSlot,
 				Color = props.SkillColor,
 				Cost = props.SkillCost,
+				Usable = props.SkillUsable, -- walka-G: the PC bar's states on the arc
 				SelectTarget = props.SelectTarget,
 				AimStart = props.AimStart,
 				AimMove = props.AimMove,
@@ -1511,6 +1513,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				end,
 			}),
 			SprintButton(scope, { Sprinting = props.Sprinting, OnToggle = props.OnSprint, Riding = props.Riding }),
+			JumpButton(scope), -- walka-G: a phone's jump, out of combat only (Roblox's hidden)
 			MountButton.Touch(scope, { Riding = props.Riding, Has = props.HasMount, OnToggle = props.OnMount }),
 			LureTouchButton(scope), -- owner 2026-12-11: the Cloak of Luring, one tap
 			PvpToggle(scope, { ShowModal = props.ShowModal }),
