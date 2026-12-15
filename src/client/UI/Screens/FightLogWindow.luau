@@ -81,7 +81,7 @@ local function hitsList(s: Scope, use: Fusion.Use, hits: { FightView.Hit }, orde
 						PaddingRight = UDim.new(0, Theme.Padding.Small),
 					}),
 					s:New("TextLabel")({
-						Size = UDim2.new(0.6, 0, 0.55, 0),
+						Size = UDim2.fromScale(0.6, 0.55),
 						BackgroundTransparency = 1,
 						Text = Text.get(
 							use,
@@ -96,7 +96,7 @@ local function hitsList(s: Scope, use: Fusion.Use, hits: { FightView.Hit }, orde
 					}),
 					s:New("TextLabel")({
 						Position = UDim2.fromScale(0, 0.55),
-						Size = UDim2.new(0.6, 0, 0.45, 0),
+						Size = UDim2.fromScale(0.6, 0.45),
 						BackgroundTransparency = 1,
 						Text = Text.get(use, "fight.hits.hp", { hp = Format.number(hit.hp) }),
 						FontFace = Theme.Fonts.Body,
