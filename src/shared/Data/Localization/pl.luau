@@ -195,7 +195,17 @@ return {
 	["source.blessing"] = "Błogosławieństwo",
 	["source.passives"] = "Umiejętności pasywne",
 	["source.pet"] = "Zwierzak",
-	["source.guild"] = "Gildia",
+	["source.guild"] = "Umiejętności gildii",
+	["source.guildFeast"] = "Uczta gildii",
+	["source.guildRally"] = "Zryw gildii",
+	["guild.hud.skill"] = "{skill} {level}: {effect}",
+	["guild.hud.feast"] = "{feast}: {effect} ({time})",
+	["guild.hud.rally"] = "Zryw: +{exp}% EXP, +{gold}% złota",
+	["guild.hud.none"] = "Bez bonusów",
+	["guild.hud.time"] = "{h} h {m} min",
+	["guild.hud.timeMin"] = "{m} min",
+	["guild.sys.feastEnd"] = "{feast} dobiegła końca.",
+	["tracker.group.feast"] = "Uczty gildii",
 
 	-- Character window
 	["character.statsSaved"] = "Punkty statystyk rozdane.",

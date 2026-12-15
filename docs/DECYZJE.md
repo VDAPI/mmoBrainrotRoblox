@@ -6813,3 +6813,7 @@
   = nowa statystyka `potionHeal` (+2%/poz., max +20%, zwykłe mikstury HP/many/energii; było −4% ceny mikstur, zniżka
   zostaje tylko od petów i pasywek). Koszt uczty liczy członków z `lastSeen` w 7 dniach (min. 3; `lastSeen` przy
   wejściu i wyjściu, brak = `joinedAt`); poziomy gildii 11/13/17/19 dają +15 min każdej uczty (`FEAST_BONUS_MIN`).
+- **2026-12-15 audyt R01 gildia P1 (bonus gildii w HUD):** herb gildii w rzędzie efektów pod portretem (`Hud/GuildBadge`,
+  zajmuje jedno miejsce ikon efektów); w czasie uczty złota ramka i odliczanie, dymek z rozpiską źródeł
+  (`Logic/GuildBonus`, `UI/GuildText`). Uczty w „Minutnikach” (grupa `feast`) i w Przeglądzie; linijka w czacie na koniec
+  uczty (każdy serwer swoim członkom). Statystyki: trzy źródła `source.guild` (umiejętności), `source.guildFeast`, `source.guildRally`.
