@@ -1,6 +1,6 @@
-# Dom Alchemików v2 „Pracownia Odkryć”: wpisy dla integracji (dyrektor-tech, wątek alchemików)
+# Dom Alchemików v3 „Pracownia Odkryć”: wpisy dla integracji (dyrektor-tech, wątek alchemików)
 
-Model: `v02.glb` (z `build.py`, 24 958 trójkątów, 68 siatek + pusty węzeł `AlchemyCauldron`). 1 stud = 1 jednostka.
+Model: `v03.glb` (z `build.py`, 24 940 trójkątów, 70 siatek + pusty węzeł `AlchemyCauldron`). 1 stud = 1 jednostka.
 Środek modelu (0, 0, 0) = środek domu na poziomie ulicy. **Współrzędne niżej są już w osiach GLB/Roblox (Y w górę)**,
 względem tego środka: ulica leży po stronie **+Z** (front/wejście patrzy na +Z), posadzka sali i taras: y = 6.
 Przy wstawianiu na działkę „apteka” (środek (-200, 6), rot 180) obróć model frontem do ulicy. Obrys z podstawą
@@ -19,7 +19,12 @@ obwiedni, więc przesuń o (0, -21, 0), żeby wrócić do środka domu na poziom
   (`AlchemyCauldron_zielone__Neon`: gra może zmieniać mu kolor na kolor składników), żar, chochla.
 - `ChimneyTop__Brick`: gliniana nasadka na wylocie komina (emiter dymu).
 - Neon: `okna` #FFB35C (najjaśniejsze), wewnątrz `zielone` #5CCB7E, `fiolet` #9A78F0, `turkus` #44CFC2, `ogien` #FF8A3A;
-  szkła okien na zewnątrz przygaszone (v2): `szyba_zielona` #68AD7D, `szyba_fiolet` #8F7FC7, `szyba_turkus` #5DB3AB.
+  szkła okien na zewnątrz ściemnione o 40% (v3): `szyba_zielona` #3E684B, `szyba_fiolet` #564C77, `szyba_turkus` #386B67;
+  w każdym oknie i każdej szybie latarni wieży 3 z 4 kwater to ciepłe `okna`, kolor tylko w jednej (jasny fiolet
+  i turkus zostały we wnętrzu: butelki, kryształy, krąg).
+- v3: tynk ma osobny materiał od strony sali (`tynk_wn`, `tynk_wn_stary`, o 2 tony ciemniejszy niż `tynk`); posadzka to
+  nieregularne płyty różnej wielkości w 3 bliskich odcieniach (`posadzka`, `posadzka_jasna`, `posadzka_srednia`);
+  mury oporowe z mniejszych ciosów (wys. 0.5–0.8, dł. 0.8–1.7).
 - v2: mury oporowe, podmurówka i wieżyczka mają ciosy w 3 odcieniach (`kamien`/`kamien_jasny`/`kamien_ciemny`) na
   ciemnej zaprawie (`alch_zaprawa__Slate`), mech u stóp (`alch_mech__Grass`), smugi sadzy pod oknami; posadzka
   z mniejszym kontrastem, 4 pęknięte/osmalone płytki przy kotle (`alch_posadzka_ciemna__Slate`). Dym nie jest w modelu. Szkiełka w oknach
@@ -62,6 +67,6 @@ Każde wolne pole 3 × 3 wokół stóp (dywan r 2.4–2.6 pod NPC). Zastępuje t
 4. atanor + destylator: (-8.9, 7.8, -5.2), #FF8A3A, zasięg 12
 5. kryształy Orvela: (7.4, 10.2, 0.9), #8A66F0, zasięg 12
 6. żar pod kotłem: (0, 7.2, -0.2), #FF7A30, zasięg 8
-7. oranżeria wieżyczki: (16.5, 26.0, 12.4), #36CFC0, zasięg 22
+7. oranżeria wieżyczki: (16.5, 26.0, 12.4), #FFB35C (v3: ciepła, było #36CFC0), zasięg 22
 8. krąg transmutacji: (6.6, 7.5, 5.6), #36CFC0, zasięg 8
 v2: latarenki przy drzwiach i na schodach, szyld z kolbą, kinkiety i świece: tylko Neon (bez PointLight).
