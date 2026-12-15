@@ -81,11 +81,10 @@ local FOOTER_H = Theme.Size.MinTouch + 2 * Theme.Padding.Small
 -- a setting the server dropped (SetSetting 2/s) or refused shows its saved value again after this many seconds
 local RESYNC = 1.5
 
--- Segmented's own measures (Components/Segmented: MIN_SEGMENT, GAP, INSET) and the widest a segmented control may be
--- (tests/worldlayout.spec holds every segmented setting to it in pl and en, Logic/TextCaps' generous widths).
+-- Segmented's own measures (Components/Segmented: MIN_SEGMENT, GAP, INSET). tests/uifit.spec F8 holds every segmented
+-- and listed setting to CONTROL_MAX there in pl and en (Logic/TextCaps' generous widths), so a label keeps its room.
 local SEGMENT_MIN = 50
 local SEGMENT_PAD = 2 * Theme.Padding.Small
-local SEGMENT_MAX = 260
 -- a Select's room besides its text: the stripe, the padding and the chevron's compartment (Components/Select)
 local SELECT_PAD = 56
 local SELECT_MIN = 140
