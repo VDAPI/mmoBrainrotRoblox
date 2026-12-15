@@ -1,6 +1,6 @@
 --!strict
--- Ground menu of the world map (S25): opened by a double click / long press on the map. "Walk here" (only on
--- the player's map), "Guide here" and "Place a mark ▶" with the six icons of Data/MapMarks. It lives in the
+-- Ground menu of the world map (S25): opened by a double click / long press on the map. "Idź do" (audit R01 P2: one
+-- button, any map; it was "Walk here" and "Guide here") and "Place a mark ▶" with the six icons of Data/MapMarks. It lives in the
 -- canvas at the clicked point and is counter-scaled, so it keeps its size at every zoom.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,9 +22,9 @@ export type Point = { map: string, x: number, z: number }
 export type Props = {
 	Touch: Fusion.UsedAs<boolean>,
 	Scale: Fusion.UsedAs<number>, -- 1 / zoom
-	OnHere: Fusion.UsedAs<boolean>, -- the shown map is the player's map
+	OnHere: Fusion.UsedAs<boolean>, -- the shown map is the player's map (unused since "Idź do" goes anywhere)
 	OnWalk: (point: Point) -> (),
-	OnGuide: (point: Point) -> (),
+	OnGuide: (point: Point) -> (), -- unused since 2026-12-15 (one "Idź do")
 	OnMark: (point: Point, icon: string) -> (),
 	Consume: () -> (), -- tells the window a button took this press
 }
@@ -98,8 +98,8 @@ function GroundMenu.new(scope: Scope, props: Props): Api
 		})
 	end
 
-	button(1, "worldmap.menu.walk", take(props.OnWalk), props.OnHere).Parent = frame
-	button(2, "worldmap.menu.guide", take(props.OnGuide)).Parent = frame
+	-- audit R01 P2 (2026-12-15): one "Idź do" on every map (the walk goes through the portals on the way)
+	button(1, "nav.goTo", take(props.OnWalk)).Parent = frame
 	button(3, "worldmap.menu.mark", function()
 		props.Consume()
 		icons:set(not Fusion.peek(icons))

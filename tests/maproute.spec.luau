@@ -91,6 +91,45 @@ describe("MapRoute", function()
 		expect(exit.kind).toBe("dungeon")
 	end)
 
+	it("a route lists the way out and the landing on every map, then the goal", function()
+		local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "duskwood_den", x = 5, z = 7 })
+		assert(route, "route")
+		local maps = {}
+		for _, point in route do
+			table.insert(maps, point.map)
+		end
+		expect(maps).toEqual({ "city", "city", "duskwood", "duskwood", "duskwood_den", "duskwood_den" })
+		local first = route[2].exit
+		assert(first, "exit")
+		expect(first.kind).toBe("gate")
+		expect(route[2].exit).toEqual(MapRoute.nextExit("city", "duskwood_den"))
+		expect({ route[#route].x, route[#route].z }).toEqual({ 5, 7 })
+		-- the same map: the start and the goal, the straight leg between them
+		local here = MapRoute.route({ map = "meadows", x = 0, z = 0 }, { map = "meadows", x = 30, z = 40 })
+		assert(here, "here")
+		expect(#here).toBe(2)
+		expect(MapRoute.length(here)).toBe(50)
+		expect(MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "nowhere", x = 0, z = 0 })).toBeNil()
+	end)
+
+	it("the length counts only the legs inside one map", function()
+		local route = {
+			{ map = "a", x = 0, z = 0 },
+			{ map = "a", x = 3, z = 4 },
+			{ map = "b", x = 100, z = 100 },
+			{ map = "b", x = 100, z = 110 },
+		}
+		expect(MapRoute.length(route)).toBe(15)
+		expect(MapRoute.length(route, 2)).toBe(10)
+	end)
+
+	it("a portal back to the city lands at its gate", function()
+		local portal = Portals.get("duskwood_city")
+		assert(portal and portal.arrive, "portal")
+		local x, z = MapRoute.arrival(portal)
+		expect({ x, z }).toEqual({ portal.arrive.x, portal.arrive.z })
+	end)
+
 	it("unknown maps have no route", function()
 		expect(MapRoute.path("city", "nowhere")).toBeNil()
 		expect(MapRoute.path("nowhere", "city")).toBeNil()
