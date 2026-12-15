@@ -115,5 +115,8 @@ Scalone na `merge-powroty` (main + tytuły, bestiariusz, logowanie, przepustka).
 - **Tytuły:** blok Kroniki w `Data/Titles` bez własnych kolorów hex (kolor z rzadkości, zasada agenta tytułów), bez
   podwójnego pola `rarity` w typie. Test „jedno słowo raz” (tytuły): `ach_hearthkeeper` → „Opiekun Ogniska” (był
   „Strażnik Ogniska”), z przepustki `s2_nightwarden` → „Wartownik Nocy”, `s2_veteran` → „Bywalec Wilczej Nocy”.
-- **Nie ruszone, czeka:** `tests/balance.spec` „Balance ledger (S83)” pada już na `merge-powroty` (b6aef6b) przez 5
-  liczb walki z main bez wpisu powodu (wingBuffet, areaGrace, charge / cleave / leap windup); to nie z tego scalenia.
+- **Nie ruszone, czeka (padają już na `merge-powroty` b6aef6b, sprawdzone, nie z tego scalenia):** „Balance ledger
+  (S83)” (5 liczb walki z main bez powodu: wingBuffet, areaGrace, charge / cleave / leap windup), CosmeticStyles
+  (aura_arena_moon ~ aura_s1_starfrost), glyphs (▸ w `bossIntro.skipButton`, ⤒ w `Logic/TelegraphCue`), NoticeQueue /
+  TopBand.slots (3), textcaps (`loot.announce*`), uitheme (`Hud/WorldBossPanel` Color3.fromHex), wikidump
+  (`WikiData/Bosses` hhmm na nil).

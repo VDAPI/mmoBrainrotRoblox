@@ -434,10 +434,8 @@ T.describe("Title catalog (powroty/tytuly)", function()
 		for _, def in TitleData.list do
 			local req: any = def.req
 			local path = if req.kind == "mainPath" then PathData.get(req.path) else nil
-			if def.legacy then
-				-- merge powroty/kronika: a locked legacy title is not listed
-				T.expect({ def.id, by[def.id] }).toEqual({ def.id, nil })
-			elseif path == nil or path.class == c.class then
+			-- merge powroty/kronika: a locked legacy title is not listed
+			if def.legacy ~= true and (path == nil or path.class == c.class) then
 				expected += 1
 				T.expect({ def.id, by[def.id] ~= nil }).toEqual({ def.id, true })
 			else

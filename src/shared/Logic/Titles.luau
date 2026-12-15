@@ -290,9 +290,11 @@ function Titles.catalog(character: any, list: { TitleDef }?, ctx: Context?): { E
 	local out: { Entry } = {}
 	local order: { [string]: number } = {}
 	for index, def in list or TitleData.list do
-		local unlocked = forClass(def, class) and type(character) == "table" and meets(character, def, ctx)
+		local mine = forClass(def, class)
+		local unlocked: boolean = mine and type(character) == "table" and meets(character, def, ctx)
 		-- merge powroty/kronika: a legacy title (no longer earned) is listed only for whoever has it
-		if forClass(def, class) and (unlocked or def.legacy ~= true) then
+		local listed = mine and (def.legacy ~= true or meets(character, def, ctx))
+		if listed then
 			order[def.id] = index
 			table.insert(out, {
 				id = def.id,
