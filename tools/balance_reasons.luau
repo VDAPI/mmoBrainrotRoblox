@@ -9063,5 +9063,29 @@ return {
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
+		["Shops:BUYBACK_SIZE"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback keeps 20 sold items (valuable ones pinned) instead of 10",
+			},
+		},
+		["Shops:BUYBACK_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback is saved in the character for 24 h (relog, character switch, Arena)",
+			},
+		},
+		["Shops:REFUND_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: a purchase is returned for the full price within 5 minutes while unused",
+			},
+		},
+		["Shops:REFUND_KEEP"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: the last 10 purchases can be returned",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

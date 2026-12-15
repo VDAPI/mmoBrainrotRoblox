@@ -165,6 +165,11 @@ export type TourneyClient = {
 	}?,
 }
 
+-- Shop audit 2026-12-15 (Logic/ShopSell): an item sold to a trader, bought back for `price` within 24 h of `at`
+-- (os.time); and a purchase (`price` for all `n`) returned for the full price within 5 minutes.
+export type SoldEntry = { item: ItemInstance, price: number, at: number }
+export type BoughtEntry = { uid: string, id: string, n: number, price: number, at: number }
+
 export type CharacterData = {
 	id: string,
 	name: string,
@@ -298,6 +303,10 @@ export type CharacterData = {
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
 	visitedMaps: { [string]: boolean },
+	-- shop audit 2026-12-15: the buyback list (newest first, Data/Shops.BUYBACK_SIZE) and recent purchases that can be
+	-- returned (Logic/ShopSell); reconcile adds both to old characters
+	buyback: { SoldEntry },
+	bought: { BoughtEntry },
 	mapMarks: { MapMark }, -- S25: own map marks (Data/MapMarks icons, max Config.Nav.maxMarks)
 	-- S96: owned mounts (lvl 1..Config.Mount.maxLevel), the chosen one and whether riding now (never survives a
 	-- logout; MountService clears it)
