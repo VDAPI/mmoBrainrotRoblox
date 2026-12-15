@@ -158,7 +158,7 @@ local function classCard(
 		return use(selected) == class.id
 	end)
 	local hovered = scope:Value(false)
-	local color = Color3.fromHex(class.color)
+	local color = Theme.tint(class.color)
 	local portrait = UiArt.classPortrait(class.id)
 	UiArtState.ensureKey(portrait)
 	return scope:New("TextButton")({
@@ -201,14 +201,7 @@ local function classCard(
 				Name = "Portrait",
 				Key = portrait,
 				ScaleType = Enum.ScaleType.Crop,
-				Corner = Theme.Corner.Medium,
-				-- the cards not picked sit a little back
-				ImageColor = scope:Computed(function(use): Color3?
-					if use(isSelected) or use(hovered) then
-						return nil
-					end
-					return Color3.fromRGB(175, 175, 185)
-				end),
+				Corner = Theme.Corner.Medium, -- P1: no veil, the picked one shows by its frame
 			}),
 			-- the emblem when the portrait is missing
 			ArtIcon(scope, {
@@ -298,7 +291,7 @@ local function classIcon(scope: Scope, class: Classes.ClassDef, index: number, s
 		Size = UDim2.fromOffset(icon, icon),
 		AutoButtonColor = false,
 		Text = "",
-		BackgroundColor3 = Theme.mix(Theme.Iron.Sunken, Color3.fromHex(class.color), 0.35),
+		BackgroundColor3 = Theme.mix(Theme.Iron.Sunken, Theme.tint(class.color), 0.35),
 		[OnEvent("Activated")] = function()
 			Sounds.play("click")
 			selected:set(class.id)
@@ -557,7 +550,7 @@ local function Creator(scope: Scope, props: Props): Instance
 		Sounds.play("click")
 		rolling:set(true)
 		task.spawn(function()
-			local ok, result = Net.Invoke("SuggestName")
+			local ok, err, result = Net.Invoke("SuggestName")
 			if not alive then
 				return
 			end
@@ -566,7 +559,7 @@ local function Creator(scope: Scope, props: Props): Instance
 				name:set(result)
 			else
 				Sounds.play("error")
-				Toast.push(Text.now(if type(result) == "string" then result else "error.internal"), "error")
+				Toast.push(Text.now(if type(err) == "string" then err else "error.internal"), "error")
 			end
 		end)
 	end
@@ -587,10 +580,10 @@ local function Creator(scope: Scope, props: Props): Instance
 			if not alive then
 				return
 			end
-			busy:set(false)
 			if ok then
-				props.OnCreated(text)
+				props.OnCreated(text) -- stays busy: the screen enters the world now
 			else
+				busy:set(false)
 				Sounds.play("error")
 				errorKey:set(err or "error.internal")
 			end

@@ -467,6 +467,18 @@ end
 
 -- `spawn` (S127, an arena server): the character enters on that map and point; the saved location is kept aside
 -- (Runtime.home) and goes back into the profile before the session ends.
+-- start-R02 kreator (P6): the figure of the player's own avatar for the creator's preview, as the game would dress it
+-- (AvatarBuild.description in avatar mode: the avatar's body, clothing and accessories, scales clamped).
+local avatarFigures: { [Player]: Model } = {}
+
+local function dropAvatarFigure(player: Player)
+	local figure = avatarFigures[player]
+	avatarFigures[player] = nil
+	if figure then
+		figure:Destroy()
+	end
+end
+
 local function playCharacter(player: Player, slot: number, spawn: { map: string, at: CFrame }?): (boolean, string?)
 	if PlayerStateService.GetPhase(player) ~= "select" then
 		return false, "error.wrongPhase"
@@ -509,7 +521,7 @@ end
 
 -- start-R02 kreator (P4): a rolled name that is free and passes the text filter, or (false, errorKey).
 local suggestRng = Rng.new(os.time() % 2147483647)
-local function suggestName(player: Player): (boolean, string?)
+local function suggestName(player: Player): (boolean, string?, string?)
 	if PlayerStateService.GetPhase(player) ~= "select" then
 		return false, "error.wrongPhase"
 	end
@@ -521,7 +533,7 @@ local function suggestName(player: Player): (boolean, string?)
 			if valid then
 				local free, freeErr = NameService.IsAvailable(name, nil)
 				if free then
-					return true, name
+					return true, nil, name
 				end
 				err = if freeErr == "error.name.taken" then err else freeErr
 			else
@@ -532,18 +544,6 @@ local function suggestName(player: Player): (boolean, string?)
 	return false, err
 end
 
--- start-R02 kreator (P6): the figure of the player's own avatar for the creator's preview, as the game would dress it
--- (AvatarBuild.description in avatar mode: the avatar's body, clothing and accessories, scales clamped).
-local avatarFigures: { [Player]: Model } = {}
-
-local function dropAvatarFigure(player: Player)
-	local figure = avatarFigures[player]
-	avatarFigures[player] = nil
-	if figure then
-		figure:Destroy()
-	end
-end
-
 local function avatarPreview(player: Player): (boolean, string?)
 	if PlayerStateService.GetPhase(player) ~= "select" then
 		return false, "error.wrongPhase"
@@ -552,7 +552,8 @@ local function avatarPreview(player: Player): (boolean, string?)
 	if existing and existing.Parent then
 		return true, nil
 	end
-	local fetch = (Players :: any).GetHumanoidDescriptionFromUserIdAsync or (Players :: any).GetHumanoidDescriptionFromUserId
+	local fetch = (Players :: any).GetHumanoidDescriptionFromUserIdAsync
+		or (Players :: any).GetHumanoidDescriptionFromUserId
 	local ok, base = pcall(fetch, Players, player.UserId)
 	if not ok or typeof(base) ~= "Instance" or not base:IsA("HumanoidDescription") then
 		log:warn("no avatar description for %s: %s", player.Name, tostring(base))

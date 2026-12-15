@@ -564,7 +564,7 @@ WorldLayout.CREATOR = table.freeze({
 	dice = 52,
 	back = 120,
 	submit = 210,
-	submitPhone = 170,
+	submitPhone = 190,
 	classIcon = 44, -- phone: a class icon
 	classBack = 96, -- phone: "Wróć" in the icons' row
 	previewPhone = 0.62, -- phone: the preview's width from its height
@@ -595,29 +595,29 @@ function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: numb
 		-- the phone: the creator takes the header's room (the screen's title and subtitle hide while it is open)
 		local margin, gap, row = K.marginPhone, K.gapPhone, K.rowPhone
 		local top = topBar + 4
-		local width = math.max(0, layer.w - 2 * margin)
+		local cw = math.max(0, layer.w - 2 * margin)
 		local height = math.max(0, layer.h - 4 - top)
 		local status = 18
 		local footerH = status + 2 + row + 4
-		local previewW = math.floor(math.min(height * K.previewPhone, width * K.previewPhoneMax))
+		local previewW = math.floor(math.min(height * K.previewPhone, cw * K.previewPhoneMax))
 		local rightLeft = previewW + gap
-		local rightW = math.max(0, width - rightLeft)
+		local rightW = math.max(0, cw - rightLeft)
 		creator = {
 			phone = true,
 			left = margin,
 			top = top,
-			width = width,
+			width = cw,
 			height = height,
-			classes = { left = rightLeft, top = 0, right = width, bottom = K.classIcon },
+			classes = { left = rightLeft, top = 0, right = cw, bottom = K.classIcon },
 			preview = { left = 0, top = 0, right = previewW, bottom = height },
 			info = 0,
 			panel = {
 				left = rightLeft,
 				top = K.classIcon + gap,
-				right = width,
+				right = cw,
 				bottom = math.max(K.classIcon + gap, height - footerH - gap),
 			},
-			footer = { left = rightLeft, top = height - footerH, right = width, bottom = height },
+			footer = { left = rightLeft, top = height - footerH, right = cw, bottom = height },
 			statusTop = 0,
 			status = status,
 			rowTop = status + 2,
@@ -636,30 +636,30 @@ function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: numb
 		-- left, the language switch on the right) stands over it
 		local margin, gap, row = K.margin, K.gap, K.row
 		local top = math.max(12, topBar + 8) + K.heading + gap
-		local width = math.max(0, math.min(layer.w - 2 * margin, K.maxWidth))
+		local cw = math.max(0, math.min(layer.w - 2 * margin, K.maxWidth))
 		local height = math.max(0, layer.h - margin - top)
 		local status = 20
 		local footerH = 8 + status + 4 + row + 8
 		local stage = math.max(0, height - footerH)
-		local panelW = math.clamp(width - K.classes - 2 * gap - K.previewMin, K.panelMin, K.panel)
+		local panelW = math.clamp(cw - K.classes - 2 * gap - K.previewMin, K.panelMin, K.panel)
 		local previewLeft = K.classes + gap
-		local previewRight = width - panelW - gap
+		local previewRight = cw - panelW - gap
 		creator = {
 			phone = false,
-			left = (layer.w - width) / 2,
+			left = (layer.w - cw) / 2,
 			top = top,
-			width = width,
+			width = cw,
 			height = height,
 			classes = { left = 0, top = 0, right = K.classes, bottom = stage },
 			preview = { left = previewLeft, top = 0, right = previewRight, bottom = math.max(0, stage - K.info - gap) },
 			info = K.info,
-			panel = { left = previewRight + gap, top = 0, right = width, bottom = stage },
-			footer = { left = 0, top = stage, right = width, bottom = height },
+			panel = { left = previewRight + gap, top = 0, right = cw, bottom = stage },
+			footer = { left = 0, top = stage, right = cw, bottom = height },
 			statusTop = 8,
 			status = status,
 			rowTop = 8 + status + 4,
 			row = row,
-			input = math.max(0, width - K.dice - K.back - K.submit - 3 * gap),
+			input = math.max(0, cw - K.dice - K.back - K.submit - 3 * gap),
 			dice = K.dice,
 			back = K.back,
 			submit = K.submit,

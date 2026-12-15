@@ -51,11 +51,11 @@ local FACE_ORBIT = 3.6 -- close on the head
 local ATTACK_ORBIT = 15 -- further out while the attack plays, so its effect fits
 local ATTACK_SECONDS = 2.6 -- the attack's motion and effect, then the camera and the rest pose come back
 local REBUILD_EVERY = 0.12 -- seconds between two rebuilds of the figure (a body slider dragged)
-local BUTTON_H = 40
+local BUTTON_H = 44 -- Theme.Size.MinTouch: a touch target on a phone too
 
 -- The class's starting weapon (Data/Items.startingGear), the item the new hero gets in hand.
 local function startingWeapon(classId: string): Items.ItemDef?
-	for _, id in Items.startingGear[classId] or {} do
+	for _, id in (Items.startingGear[classId] or {}) :: { string } do
 		local def = Items.get(id)
 		if def and def.slot == "weapon" then
 			return def
@@ -66,7 +66,7 @@ end
 
 local function backdropOf(classId: string): Color3
 	local intro = ClassIntro.get(classId)
-	local tint = if intro then Color3.fromHex(intro.backdrop) else Theme.Iron.Surface
+	local tint = if intro then Theme.tint(intro.backdrop) else Theme.Iron.Surface
 	return Theme.mix(Theme.Iron.Sunken, tint, 0.55)
 end
 
@@ -155,7 +155,7 @@ local function ClassScene(scope: Scope, props: Props): Instance
 		end
 		local weapon = startingWeapon(classId)
 		if weapon and weapon.type then
-			local accent = Color3.fromHex(Rarities.get(Rarities.COMMON).hex)
+			local accent = Theme.tint(Rarities.get(Rarities.COMMON).hex)
 			WeaponBuild.attach(model, weapon.type, accent, "VaelthornWeapon", weapon)
 		end
 		PreviewRig.prepare(model)
@@ -268,7 +268,7 @@ local function ClassScene(scope: Scope, props: Props): Instance
 		Position = props.Position,
 		BackgroundTransparency = 1,
 		[Children] = {
-			viewport,
+			viewport :: any,
 			Button(scope, {
 				Name = "ShowAttack",
 				AnchorPoint = Vector2.new(0.5, 1),

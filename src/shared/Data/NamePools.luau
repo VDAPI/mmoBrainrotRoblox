@@ -7,6 +7,7 @@
 local NamePools = {}
 
 -- the voice of a name: "low" sounds male, "high" female; the creator rolls either
+-- stylua: ignore
 NamePools.starts = table.freeze({
 	low = table.freeze({
 		"Al", "Bar", "Cor", "Dar", "Ed", "Fen", "Gar", "Hal", "Is", "Jor", "Kael", "Lor", "Mar", "Nor", "Os", "Rag",
@@ -18,6 +19,7 @@ NamePools.starts = table.freeze({
 	}),
 })
 
+-- stylua: ignore
 NamePools.ends = table.freeze({
 	low = table.freeze({
 		"ric", "dor", "win", "mund", "gar", "eth", "vald", "ran", "ion", "rik", "ard", "bert", "gorn", "mir", "red",
@@ -29,6 +31,7 @@ NamePools.ends = table.freeze({
 	}),
 })
 
+-- stylua: ignore
 NamePools.whole = table.freeze({
 	"Aldric", "Selvira", "Branwen", "Kaelith", "Morwen", "Thalion", "Isolde", "Garrick", "Elowen", "Darian",
 	"Rhiannon", "Corvin", "Lyra", "Torvald", "Neris", "Edmund", "Maelis", "Halvard", "Ysolde", "Varian",

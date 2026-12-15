@@ -372,10 +372,10 @@ local function show(screen: "select" | "hud")
 	if screen == "select" then
 		WindowManager.SetHotkeysEnabled(false)
 		selectCamera()
-		CharacterSelect(scope, {
-			ShowModal = WindowManager.ShowModal,
-			Preview = VfxController.Preview, -- start-R02 kreator: the creator's "Show attack" (the skill's own effect)
-		}).Parent = layer
+		-- start-R02 kreator: Preview = the creator's "Show attack" (the skill's own effect)
+		local selectUi =
+			CharacterSelect(scope, { ShowModal = WindowManager.ShowModal, Preview = VfxController.Preview })
+		selectUi.Parent = layer
 	else
 		WindowManager.SetHotkeysEnabled(true)
 		gameCamera()
