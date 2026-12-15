@@ -141,7 +141,7 @@ Vip.BENEFITS = table.freeze({
 		},
 	},
 	{ key = "recall", icon = "↩", args = { min = Config.Vip.freeRecallCooldown // 60 } },
-	{ key = "respawn", icon = "✚", args = { n = Config.Vip.freeRespawnsPerDay } },
+	{ key = "respawn", icon = "♥", args = { n = Config.Vip.freeRespawnsPerDay } },
 	{ key = "month", icon = "❖" },
 } :: { Benefit })
 

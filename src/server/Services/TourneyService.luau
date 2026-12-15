@@ -52,6 +52,7 @@ local Leaderboard = require(Shared.Logic.Leaderboard)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Rng = require(Shared.Logic.Rng)
+local Schedule = require(Shared.Logic.Schedule)
 local Runner = require(script.Parent.Parent.Tourney.Runner)
 local Sand = require(script.Parent.Parent.Arena.Sand)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
@@ -1021,7 +1022,10 @@ end
 local function onPhase(c: Current, from: Phase?)
 	if c.phase == "signup" then
 		if not c.test then
-			announceAt("tourney.announce.open", { time = `{Tourney.clockUtc(Tourney.times(c.startAt).close)} UTC` })
+			local close = Tourney.times(c.startAt).close
+			announceAt("tourney.announce.open", {
+				time = `{Schedule.clockIn(close, Tourney.DEF.tz or { std = 0, dst = 0 })} PL / {Tourney.clockUtc(close)} UTC`,
+			})
 		end
 		task.spawn(modeOf, c.id, c.test)
 	elseif c.phase == "closed" then

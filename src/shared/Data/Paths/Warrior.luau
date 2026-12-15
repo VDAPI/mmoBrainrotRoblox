@@ -81,7 +81,7 @@ local guardian: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S143: Fortitude is the one-handed P1; Stalwart takes its one rank
-			node(G, "stalwart", "passive", 1, "✚", {
+			node(G, "stalwart", "passive", 1, "🛡", {
 				values = { stalwart = 1 },
 				passive = { pct = { maxHp = "stalwart" } },
 			}),
@@ -491,7 +491,7 @@ local standard: Types.PathDef = {
 					},
 				},
 			}),
-			node(S, "rally", "modify", 3, "✚", {
+			node(S, "rally", "modify", 3, "❖", {
 				values = { rally = { 3, 9 } },
 				modify = {
 					skill = "battleCry",

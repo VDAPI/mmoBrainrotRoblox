@@ -4736,6 +4736,10 @@ return {
 				session = "S130",
 				why = "the Champion's Tournament slot (DESIGN-17 §8): Saturday 19:00 UTC (weekday 6, hour 19, minute 0), an upper bound of 3 h for a bracket of 32 on 4 fields (usually 45-90 min), no general warnings (the tournament announces its signups itself), no block of S101 world events (quietBefore 0)",
 			},
+			{
+				session = "2026-12-15",
+				why = "PvP audit 2026-12-15: the owner's time is Saturday 20:00 Polish time (2026-10-13); 19:00 UTC was 21:00 PL in summer. Slot 20:00 local with tz std 1 / dst 2 (EU rule, Logic/Schedule.utcOffset): 19:00 UTC in winter, 18:00 UTC in summer",
+			},
 		},
 		-- S127 (DESIGN-17 §6): the arena server map; its level range is the arena's brackets (not a hunting ground)
 		["Maps:byId.arena_pit*"] = {

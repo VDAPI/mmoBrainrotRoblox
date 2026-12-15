@@ -25,6 +25,7 @@ local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local RewardChips = require(script.Parent.RewardChips)
+local Schedule = require(ReplicatedStorage.Shared.Logic.Schedule)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -181,20 +182,17 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			phase, startAt = t.phase :: Tourney.Phase, tonumber(t.startAt) :: number
 		end
 		local times = Tourney.times(startAt)
-		add(
-			label(
-				s,
-				0,
-				`📅 {Text.get(
-					use,
-					"tourney.when",
-					{ utc = ClockText.hhmm(startAt, true), ["local"] = ClockText.hhmm(startAt, false) }
-				)}`,
-				Theme.TextSize.Body,
-				Theme.Paper.Heading,
-				Theme.Fonts.BodyBold
-			)
-		)
+		add(label(
+			s,
+			0,
+			`📅 {Text.get(use, "tourney.when", {
+				pl = Schedule.clockIn(startAt, Tourney.DEF.tz or { std = 0, dst = 0 }),
+				["local"] = ClockText.hhmm(startAt, false),
+			})}`,
+			Theme.TextSize.Body,
+			Theme.Paper.Heading,
+			Theme.Fonts.BodyBold
+		))
 		local at = if phase == "idle"
 			then times.open
 			elseif phase == "signup" then times.close
@@ -347,7 +345,13 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 	local rewardsBody = scope:Computed(function(use, s: Scope): any
 		local items: { any } =
 			{ s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }) }
-		for _, row in RewardChips.tourney(use, s, 1) do
+		local info = use(props.Info)
+		local players = if type(info) == "table"
+				and type(info.count) == "number"
+				and info.count > 0
+			then info.count
+			else nil
+		for _, row in RewardChips.tourney(use, s, 1, players) do
 			table.insert(items, row)
 		end
 		local st = use(mine)

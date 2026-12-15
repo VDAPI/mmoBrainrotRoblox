@@ -393,6 +393,37 @@ def render(v, detail, title, sub, out):
                         d.line([(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0),
                                 (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)],
                                fill=fill, width=width)
+    # bridges where a road crosses a river (owner: nice bridges over the Meadows river)
+    def cross(a, b, c, e):
+        den = (b[0] - a[0]) * (e[1] - c[1]) - (b[1] - a[1]) * (e[0] - c[0])
+        if abs(den) < 1e-9:
+            return None
+        t = ((c[0] - a[0]) * (e[1] - c[1]) - (c[1] - a[1]) * (e[0] - c[0])) / den
+        u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+        return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), math.atan2(b[1] - a[1], b[0] - a[0])) if 0 <= t <= 1 and 0 <= u <= 1 else None
+
+    for kind, pts in ROADS:
+        if kind == "trail":
+            continue
+        for a, b in zip(pts, pts[1:]):
+            for riv in RIVERS:
+                for c, e in zip(riv, riv[1:]):
+                    hit = cross(a, b, c, e)
+                    if not hit:
+                        continue
+                    x, z, ang = hit
+                    L, Wd = 140, 46 if kind == "main" else 34
+                    ca, sa = math.cos(ang), math.sin(ang)
+                    corners = [(-L / 2, -Wd / 2), (L / 2, -Wd / 2), (L / 2, Wd / 2), (-L / 2, Wd / 2)]
+                    poly = [v.p(x + p * ca - q * sa, z + p * sa + q * ca) for p, q in corners]
+                    d.polygon(poly, fill=(150, 150, 156), outline=(40, 40, 44), width=max(2, int(3 * ui)))
+    # port boardwalks over the water and harbour houses
+    for x0, z0, x1, z1 in [(-500, 3480, 700, 3480), (-500, 3480, -500, 3700), (700, 3480, 700, 3640)]:
+        d.line([v.p(x0, z0), v.p(x1, z1)], fill=(120, 80, 45), width=max(3, int(30 * v.s)))
+    for hx, hz in [(-420, 3560), (-260, 3540), (300, 3540), (620, 3560), (-500, 3640)]:
+        q = 32 * v.s
+        cx_, cy_ = v.p(hx, hz)
+        d.rectangle([cx_ - q, cy_ - q * 0.7, cx_ + q, cy_ + q * 0.7], fill=(150, 90, 60), outline=(50, 30, 20))
     # city and port town
     for (tx_, tz_), trad, tname in [(CITY, 400, "MIASTO"), ((150, 3200), 190, "PORT MGIEŁ")]:
         draw_town(d, v, r, ui, tx_, tz_, trad, tname)

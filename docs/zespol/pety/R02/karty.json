@@ -1,0 +1,35 @@
+{
+ "id": "pety-R02",
+ "tytul": "Pety v2 i wierzchowce",
+ "obszar": "pety",
+ "data": "2026-12-15",
+ "opis": "Wariant A po notatce: pet walczy obok gracza (8–12% jego DPS, nie tankuje, nie bije graczy), bonusy odczuwalne (ruch do +10%), a wierzchowce mają tiery szybkości. Liczby w LICZBY.md.",
+ "karty": [
+  {
+   "id": "pety.walka",
+   "dzial": "Gameplay",
+   "tytul": "Walczący pet i mocniejsze bonusy",
+   "autor": "Balansista",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Pet ma HP, manę, atak podstawowy i 2 umiejętności kategorii (poz. 10 i 20), bije potwory za 8–12% DPS gracza, potwory w niego nie celują, w PvP nie walczy. Bonusy na poz. 30: ruch do 10% (pieszo), złoto do 15%, EXP do 8%; darmowy pet najlepszy w każdej kategorii.",
+   "gdzie": "Jeszcze nie w grze.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pety/R02/pet_walka.png"
+   ]
+  },
+  {
+   "id": "pety.wierzchowce",
+   "dzial": "Gameplay",
+   "tytul": "Tiery szybkości wierzchowców",
+   "autor": "Balansista",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Każdy wierzchowiec ma swój tier: od ×2,0 (koń) do ×2,8 (Szronoróg), 5 poziomów po +0,05 z karmienia, jazdy i podkucia; najsłabszy na max = drugi na starcie. Najszybsze tylko z bossów (pewny drop po 2× średniej), płatny Gryf co najwyżej tier 2.",
+   "gdzie": "Jeszcze nie w grze.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pety/R02/wierzchowce.png"
+   ]
+  }
+ ]
+}

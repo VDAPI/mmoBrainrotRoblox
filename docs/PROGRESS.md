@@ -23,7 +23,7 @@
 - Walka i balans 1–100: wzory w `Logic`, model `tests/Balance.luau`, raport `docs/BALANS.md` (generowany), księga
   powodów `tools/balance_reasons.luau`; bossowie lochów z harmonogramem (`Logic/BossSchedule`), boss świata (S149).
 - Przedmioty: rzadkości do Mitycznych, linie premii, cechy i efekty przedmiotów (S62–S68, S134g), ulepszanie +0..+9,
-  przemiana linii (S134j), transmog (S154), łup Elity II (S134h), rzemiosło u kowala.
+  przemiana linii (S134j), transmog (S154), łup Elity II (S134h), rzemiosło w Wielkiej Kuźni (Mistrz Oręża, Zbrojmistrzyni, Jubiler; Dorgan tylko ulepsza).
 - Treść: fabuła z przerywnikami (S102–S105), questy poboczne regionów (S106–S108), rozmowy i towarzysze (S101b),
   zlecenia łowieckie i sklep Łowczego (S99, S134k), budżet EXP questów (S98, S109), wydarzenia świata i Inwazja (S101),
   Krwawy Księżyc (S129), nagroda za logowanie (S100), osiągnięcia (S151; od 2026-12-09 wstrzymane, okno to księga

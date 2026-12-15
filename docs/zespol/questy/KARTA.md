@@ -9,6 +9,7 @@ Gracz zawsze wie, co robić teraz i dokąd iść, chce poznać dalszy ciąg hist
 | Id | Rola | Wersja | Ocena | Stan |
 |---|---|---|---|---|
 | questy.spojne | producent + krytyk | v1 | – | wspólne decyzje (R01/SPOJNE.md) |
+| questy.zabij | dyrektor-gameplay + balansista + pisarz | v1 | – | audyt (uwaga właściciela z gry) |
 | questy.fabula | dyrektor-swiat + pisarz | v1 | – | audyt |
 | questy.poboczne | dyrektor-swiat + pisarz | v1 | – | audyt |
 | questy.dialogi | projektant-ui + pisarz | v1 | – | audyt |

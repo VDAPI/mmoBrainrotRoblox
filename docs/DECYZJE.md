@@ -6817,3 +6817,11 @@
   zajmuje jedno miejsce ikon efektów); w czasie uczty złota ramka i odliczanie, dymek z rozpiską źródeł
   (`Logic/GuildBonus`, `UI/GuildText`). Uczty w „Minutnikach” (grupa `feast`) i w Przeglądzie; linijka w czacie na koniec
   uczty (każdy serwer swoim członkom). Statystyki: trzy źródła `source.guild` (umiejętności), `source.guildFeast`, `source.guildRally`.
+### Kuźnia na czterech NPC (właściciel 2026-12-15)
+- Kowal Dorgan (`blacksmith`) już nie wykuwa: ulepszanie, Przemiana, Efekt, Wygląd, Rozbijanie (i sprzedaż pyłu esencji).
+- Wykuwanie (Unikat..Mityczny) u trzech rzemieślników Wielkiej Kuźni, `Data/Crafting.CRAFTERS`: Mistrz Oręża Brannoc
+  (`weaponsmith`: broń, druga ręka), Zbrojmistrzyni Hedda (`armorer`: hełm, zbroja, rękawice, buty), Jubiler Orsino
+  (`jeweler`: naszyjnik, pierścień, talizman; osobny jubiler to wybór właściciela). Serwer wykuwa przepis tylko przy
+  rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
+- Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
+  Kuźni i rozstawienie robi wątek budowy miasta.

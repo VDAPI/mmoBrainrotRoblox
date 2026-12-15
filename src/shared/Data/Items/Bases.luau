@@ -353,7 +353,7 @@ local LIST: { Base } = {
 		classes = { CLERIC },
 		bonusGroup = "magicOffhand",
 		trait = "prosperity",
-		glyph = "✚",
+		glyph = "❖",
 		gender = "f",
 		stats = function(level)
 			return { magAtkPct = round1(RELIC_PCT + 0.03 * level), hpRegen = round1(0.5 + 0.05 * level) }

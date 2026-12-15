@@ -918,7 +918,7 @@ return Build.class("Mage", "mana", "magic", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-		glyph = "✚",
+		glyph = "☘",
 	},
 	{
 		id = "potionLore", -- 2026-12-07 (C6: cheaper potions)

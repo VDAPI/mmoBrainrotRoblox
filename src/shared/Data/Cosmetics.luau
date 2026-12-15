@@ -150,7 +150,7 @@ add(
 	"outfit_paladin",
 	"outfit",
 	450,
-	"✚",
+	"🛡",
 	"#D8D2C0",
 	{ weekly = true, color2 = "#C9A45C", parts = { "pauldrons", "cape" } }
 )

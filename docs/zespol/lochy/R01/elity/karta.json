@@ -1,0 +1,15 @@
+{
+ "id": "lochy.elity",
+ "dzial": "Lochy i bossy",
+ "tytul": "Potwory Elite: elitę widać i czuć",
+ "autor": "Audytor: Potwory Elite",
+ "etap": "Koncepcja",
+ "wersja": "v2",
+ "opis": "Elity I (w jaskiniach) i Elity II (jaskinie i kryjówki) mają dobre liczby i łup. Problemy: na nowych modelach 3D elita wygląda jak zwykły potwór (tylko 1,25× większa); cztery różne znaki elity (czerwone imię, złota kropka, ★/★★, 👑 jak boss); wszystkie 49 Elit I ma ten sam jeden cios; Elity I tylko w czerwonej strefie PvP. Do sprawdzenia w Studio: prawdopodobnie (z kodu) autopolowanie nie reaguje na bijącą Elitę I.",
+ "zmiana": "Propozycje: P1 pierścień i iskry pod każdą elitą (złoty / fioletowy, bez czerwieni); P2 jeden znak wszędzie: ★ Elita (złota), ★★ Elita II, 👑 tylko boss (zmienia zapis projektu „elita czerwona”); P3 Elita I z umiejętnością swojego gatunku (słabszą), Elita II z ruchem rodziny; P4 jeden przywódca stada (Elita I) na zwykłe łowisko (zmienia założenie projektu „elity tylko w jaskiniach”); P5 „Więcej ▸” w ramce celu: ciosy, łup, ogłuszenia ×½, blokada (Elitę I bijesz do jej poziomu +9, Elitę II do +24); P6 autopolowanie zatrzymuje się przy bijącej Elicie I (jeśli Studio potwierdzi); P7 baner Elity II na 2 s; P8 obrazek Elity II na karcie mapy.",
+ "gdzie": "Jaskinie regionów, kryjówki Elit II na mapach, tabliczki, ramka celu, minimapa, mapa świata",
+ "obrazy": [
+  "arkusz.png",
+  "makieta_1.png"
+ ]
+}
