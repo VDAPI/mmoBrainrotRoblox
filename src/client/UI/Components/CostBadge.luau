@@ -7,6 +7,9 @@
 -- about 17 real pixels tall on any screen (SkillCostBadge.textSize by the UI scale); a bar slot has it half over its
 -- top edge (top left), a button of the touch arc on its rim towards the attack button: never over the picture's
 -- centre, the cooldown's seconds or the key.
+-- HUD R02 (package `pasek`, audit hud.pasek P2 and the critic's second pass): a bar slot puts it on a 12-px plate in
+-- its lower left corner (Position / AnchorPoint / TextSize from Hud/SkillBar), and `Short` turns the plate red while
+-- the character lacks the resource.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +31,9 @@ export type Props = {
 	AnchorPoint: Fusion.UsedAs<Vector2>?,
 	-- the number's size (default: by the UI scale, CostBadge.TextSize)
 	TextSize: Fusion.UsedAs<number>?,
+	-- HUD R02 (audit hud.pasek P2): the character lacks the resource now: a red plate with a light number (the one
+	-- state channel of "no mana / energy"; the slot dims its picture)
+	Short: Fusion.UsedAs<boolean>?,
 }
 
 -- Mana and health a touch lighter (towards the HUD text), so the number reads on the dark plate.
@@ -65,8 +71,14 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 		return { text = text, color = color:Lerp(Theme.Iron.Text, LIGHTEN[key] or 0) }
 	end)
 	local size: Fusion.UsedAs<number> = props.TextSize or CostBadge.TextSize(scope)
+	local short = scope:Computed(function(use): boolean
+		return props.Short ~= nil and use(props.Short) == true
+	end)
 	local color = scope:Computed(function(use): Color3
 		local b = use(badge)
+		if use(short) then
+			return Theme.Badge.UrgentText
+		end
 		return if b then b.color else Theme.Iron.Text
 	end)
 	return scope:New("Frame")({
@@ -80,8 +92,12 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 			return UDim2.fromOffset(0, SkillCostBadge.plateHeight(use(size)))
 		end),
 		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = Theme.Iron.Sunken,
-		BackgroundTransparency = Theme.BadgeAlpha,
+		BackgroundColor3 = scope:Computed(function(use): Color3
+			return if use(short) then Theme.Badge.Urgent else Theme.Iron.Sunken
+		end),
+		BackgroundTransparency = scope:Computed(function(use): number
+			return if use(short) then 0 else Theme.BadgeAlpha
+		end),
 		Visible = scope:Computed(function(use): boolean
 			return use(badge) ~= nil
 		end),
@@ -91,7 +107,13 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Thin,
-				Color = color,
+				Color = scope:Computed(function(use): Color3
+					local b = use(badge)
+					if use(short) then
+						return Theme.Badge.Urgent:Lerp(Theme.Shade, 0.35)
+					end
+					return if b then b.color else Theme.Iron.Text
+				end),
 			}),
 			scope:New("UIPadding")({
 				PaddingLeft = UDim.new(0, SkillCostBadge.PAD),

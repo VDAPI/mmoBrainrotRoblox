@@ -11994,4 +11994,9 @@ return {
 	["death.riseNow"] = "Rise now",
 	["death.protectionShort"] = "1 HP · 10 s protection",
 	["death.owned"] = "You have ◆ {shards} · ◉ {gold}",
+	-- HUD R02 pasek
+	["hud.potion.wait"] = "{s} s",
+	["hud.cast.seconds"] = "{s} s",
+	["hud.cast.interrupted"] = "Interrupted",
+	["hud.expLine"] = "Lv {level} · {pct}% · {exp} / {need}",
 }

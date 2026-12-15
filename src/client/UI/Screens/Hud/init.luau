@@ -183,6 +183,7 @@ local function actionBar(scope: Scope, props: Props): Instance
 			slots :: any,
 		},
 	})
+	HudSlots.bind(scope, "actionBar", bar :: GuiObject, { hide = false }) -- HUD R02 pasek: move and scale, never hide
 	ChatDock(scope, bar :: GuiObject) -- UI plan phase 1: the chat in the lower left corner on PC, clear of the bar
 	return bar
 end
