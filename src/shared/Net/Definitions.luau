@@ -363,6 +363,10 @@ local Definitions: { [string]: Definition } = {
 	-- longer than a string argument, so the letter is one table checked by MailService) and sending a letter back
 	MailSend = { kind = "function", dir = "c2s", rate = 0.5, args = { "table" } },
 	MailReturn = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (parcel id)
+	-- audyt-spolecznosc 2026-12-15: a parcel opened in the mail window (P4, written in bursts) and reporting a
+	-- player's letter (P7, logged for the moderators; the client ignores the sender too)
+	MailRead = { kind = "event", dir = "c2s", rate = 4, args = { "string" } }, -- (parcel id)
+	MailReport = { kind = "function", dir = "c2s", rate = 0.2, args = { "string" } }, -- (parcel id)
 
 	-- Friends, ignored players and whispers (S133, SocialService)
 	FriendInvite = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId) same server

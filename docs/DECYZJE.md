@@ -6866,3 +6866,12 @@
   „NOWE”, zdjęte jako cień, złoto miga, po zmianie odliczanie 5 s (`Config.Trade.changedDelay`). Stos idzie częściowo.
 - Wymiana zapisuje wpis ze wspólnym id i uid w obu postaciach (`character.trades`, 20 ostatnich, „Historia” w oknie) i w
   DataStore `Vaelthorn_TradeLog_v1` dla obsługi. Liczby w tekstach błędów z Config (zwrot `(ok, key, args)`, `NetCall.invoke` wypełnia).
+## 2026-12-15 audyt-spolecznosc: poczta
+- Przesyłka z zawartością nigdy nie znika: list gracza po terminie wraca do nadawcy (przy wejściu odbiorcy,
+  `MailService.bounceExpired`), nagroda gry/aukcji czeka bez terminu; wygasa tylko pusta. Czerwony termin i dymek przy
+  wejściu na `Market.Mail.warnDays` (2) dni przed. „Odbierz nagrody” nie rusza listów od graczy.
+- Skrzynki pocztowe to dane (`Data/Mailboxes`): przy lądowaniu każdego portalu i bramy oraz obok NPC osad, model
+  `Market/MailboxModel`; odbiór i wysyłka rzeczy przy dowolnej skrzynce lub Aukcjonerze, „Prowadź ›” do najbliższej.
+- Okno: zakładki Nagrody · Aukcja · Listy, pole `read` (MailRead, zapis paczką co 3 s), koperta liczy tylko nowe
+  (bez liczby, gdy jest coś do odebrania). Spam: limit 20 listów na konto, opłata max(10, poziom) + 10/przedmiot,
+  do obcych (nie znajomy, nie gildia) od 10. poz., „Zgłoś” (log serwera + ignoruj). „Za pobraniem” pominięte.
