@@ -27,6 +27,8 @@ local Device = require(script.Parent.Parent.UI.Device)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
+local HunterSnare = require(ReplicatedStorage.Shared.Logic.HunterSnare)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
@@ -200,6 +202,12 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 		nearest =
 			TargetController.FindNearest(SkillAim.reach(def.type, def.range, def.radius, def.length), false, false)
 	end
+	-- Hunter A (Hunter's Snare): the middle of the nearest group of enemies (Logic/HunterSnare.clusterPoint)
+	local group: HunterSnare.Point? = nil
+	if skill.autoAim == "cluster" then
+		local range = def.range or 30
+		group = HunterSnare.clusterPoint(TargetController.EnemyOffsets(range + HunterRules.Snare.clusterRadius), range)
+	end
 	local source = SkillAim.source({
 		kind = skill.type,
 		mode = skill.target,
@@ -207,8 +215,12 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 		target = enemy,
 		nearest = nearest ~= nil,
 		ally = ally,
+		autoAim = skill.autoAim,
+		group = group ~= nil,
 	})
-	if (source == "target" or source == "ally") and model then
+	if source == "cluster" and group then
+		return root.Position + Vector3.new(group.x, 0, group.z)
+	elseif (source == "target" or source == "ally") and model then
 		return model:GetPivot().Position
 	elseif (source == "nearest" or source == "nearby") and nearest then
 		if source == "nearest" then

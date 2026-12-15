@@ -520,14 +520,14 @@ local SkillVfx: { [string]: Entry } = {
 		releaseFx = { "sghDriveLoose" },
 		sg = true,
 	}),
-	-- Hunter A (seeds of P0; P3 and P4 own these blocks): Hunter's Snare in the class colour with the snare pieces,
-	-- Dive with the Royal Falcon's dive pieces
+	-- Hunter A (P3 Hunter's Snare, P4 Dive): Hunter's Snare in amber (its steel jaws, the plate's teeth) with green
+	-- leaves and vines (Vfx/SgHunter sghHunt*), never the Frost Trap's ice; Dive with the Royal Falcon's dive pieces
 	huntersSnare = e({
-		color = "class",
+		color = "#E0A232",
 		sound = "",
 		toss = { from = 0.14, to = 0.14 },
-		impact = { "snare", "sghFieldArm" },
-		trigger = { "sghSnareCore", "sghFieldSnap" },
+		impact = { "snare", "sghHuntArm" },
+		trigger = { "sghSnareCore", "sghFieldSnap", "sghHuntSnap" },
 		flash = 1.2,
 		size = 0.5,
 		sg = true,
