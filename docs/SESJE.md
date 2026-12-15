@@ -17011,3 +17011,10 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `CurrencyIcon` + `UiPalette.currency.trophy`, `CombatService` (modyfikatory strzału i obrażeń przychodzących, Dodged),
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
+
+## SKLEPY-2026-12-15: wdrożenie audytu sklepów (5 pakietów)
+- Pliki: Components/VendorShop, Screens/ShopWindow, Logic/ShopGroups, Logic/ShopSell (nowy), Services/ShopService, Data/Shops,
+  DragDrop, BackpackPanel; Data+Logic/WanderingMerchant, Hud/TimerPanel; ArenaWindow/Shop (nowy), Data/Arena, LootTables;
+  Data/Npcs (offer), Screens/ExpFreezeWindow (nowy), PortalShop*, MapSearch, WindowManager (title(use)); Net: BuySet, Refund,
+  Buyback(uid), bez SellAll. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
+- Dane wiki nie przegenerowane: `wikidump` pada na main (WikiData/Bosses:290, światowy boss, cudza zmiana).

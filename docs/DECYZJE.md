@@ -6992,3 +6992,10 @@
   loch Morvane to Grobowiec Morvane na dnie Krypty Zapomnianych. Nowy nazwany przedmiot: Pancerz Strażnika Krypty
   (Wojownik, Kapłan).
 - Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.
+
+## Audyt sklepów, faza 2 (2026-12-15, właściciel przyjął wszystkie propozycje)
+- Kupiec klasowy: domyślnie próg gracza + następny (ShopGroups.near), ▲/= i poziom na karcie, „Kup ulepszenia” (remote BuySet, wszystko albo nic), Kleryk ciężka/lekka zbroja osobno, Mag pasek broni na żywioł; czerwona cena, gdy nie stać (VendorShop.Entry.Short). Przesunięcie towaru o 2 poziomy w dół: później.
+- Sprzedaż: odkup w danych postaci (20, 24 h, cenne przypięte), „Sprzedaj śmieci ›” z podglądem (SellAll usunięty), 2 zakładki, prawy klik sprzedaje, zwrot zakupu 5 min (Refund).
+- Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
+- Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
+- Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).

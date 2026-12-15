@@ -644,7 +644,7 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
   innej klasy (`shop.error.class`, przed poziomem). Wiersze tworzone leniwie.
 - **Skupiec** (`fence`, Skupiec Bertold) w zbrojowni przy rynku: tylko skup i odkup (okno bez zakładki „Kup”), pasek
   z „Prowadź” i usługa „Gdzie kupię sprzęt?” prowadzą do sprzedawcy klasy gracza. Skup i odkup działają też u każdego
-  sprzedawcy (wspólna lista odkupu).
+  sprzedawcy (wspólna lista odkupu: 20 miejsc, 24 h w danych postaci, cenne przypięte; zwrot zakupu do 5 min; audyt sklepów 2026-12-15).
 - Cele questów mogą wskazywać sprzedawcę klasy gracza: `npc = "classVendor"` w celach `talk` / `deliver`
   (`QuestLogic.npcFor`).
 
