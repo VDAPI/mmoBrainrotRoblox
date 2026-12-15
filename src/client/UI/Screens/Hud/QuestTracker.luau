@@ -78,6 +78,7 @@ local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local StoryGuide = require(ReplicatedStorage.Shared.Logic.StoryGuide)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
+local QuestSpawns = require(ReplicatedStorage.Shared.Logic.QuestSpawns)
 local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
 local Scale = require(script.Parent.Parent.Parent.Scale)
@@ -331,6 +332,18 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		end)
 	)
 
+	-- Q-cele: " · in the area 4" after an open kill / collect step's count (the living targets where the player stands,
+	-- QuestSpawnService; QuestText.objective says it in the whole line, which the tracker only shows in the tooltip)
+	local questLive = State.Value({ "questLive" })
+	local function liveOf(use: Fusion.Use, row: QuestRows.Row?): string
+		if row == nil or row.done then
+			return ""
+		end
+		local key = QuestSpawns.liveKey(row.objective)
+		local all = if key then use(questLive) else nil
+		local n = if type(all) == "table" and key then all[key] else nil
+		return if type(n) == "number" then Text.get(use, "quest.obj.live", { n = n }) else ""
+	end
 	local function npcNameOf(use: Fusion.Use, npcId: string?): string
 		local npc = npcId and Npcs.get(npcId)
 		return if npc then Text.get(use, npc.nameKey) else ""
@@ -365,15 +378,16 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local key = use(QuestTrack.Lead)
 		local level = use(levelValue) or 1
 		local ref = QuestFocus.parse(key)
-		local function fromLine(title: string, line: QuestGoal.Line, kind: Color3): Now
+		local function fromLine(title: string, line: QuestGoal.Line, kind: Color3, rowList: QuestRows.List): Now
 			local tip = { title }
 			if line.step and line.step ~= line.text then
 				table.insert(tip, line.step)
 			end
+			local live = if line.index and line.progress then liveOf(use, rowList.rows[line.index]) else ""
 			return {
 				title = title,
 				text = line.text,
-				progress = line.progress,
+				progress = if line.progress then line.progress .. live else nil,
 				tip = table.concat(tip, "\n"),
 				color = if line.ready then Theme.Mark.Ready else kind,
 			}
@@ -383,7 +397,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local entry = SideQuests.activeOf(q)[ref.id :: string]
 			if side and type(entry) == "table" then
 				local title = Text.get(use, `quest.{side.id}.title`)
-				return fromLine(title, QuestText.goalLine(use, side, entry.progress, q), Theme.Mark.Side)
+				local rowList = QuestText.rows(use, side.objectives, entry.progress, side.turnIn)
+				return fromLine(title, QuestText.goalLine(use, side, entry.progress, q), Theme.Mark.Side, rowList)
 			end
 		elseif ref and ref.kind == "contract" then
 			local t = contractOf(use, q, key)
@@ -392,14 +407,15 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local turnIn = if target and target.npc then target.npc else Contracts.BOARD
 				local list = QuestText.rows(use, t.contract.objectives, t.entry.progress, turnIn)
 				local title = QuestText.contractTitle(lookupOf(use), t.contract)
-				return fromLine(title, QuestGoal.now(list, nil, QuestText.returnTo(use, list)), Theme.Mark.Repeat)
+				return fromLine(title, QuestGoal.now(list, nil, QuestText.returnTo(use, list)), Theme.Mark.Repeat, list)
 			end
 		end
 		local main = q.main
 		local quest = if type(main) == "table" then Quests.Main.get(main.id) else nil
 		if quest and main then
 			local title = Text.get(use, `quest.{quest.id}.title`)
-			return fromLine(title, QuestText.goalLine(use, quest, main.progress, q), Theme.Mark.Story)
+			local rowList = QuestText.rows(use, quest.objectives, main.progress, quest.turnIn)
+			return fromLine(title, QuestText.goalLine(use, quest, main.progress, q), Theme.Mark.Story, rowList)
 		end
 		local nextQuest, ready = QuestLogic.nextMain(q.mainDone or 0, level)
 		if nextQuest and ready then
@@ -728,7 +744,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local name = part("Name", head, true)
 				local labels = { name }
 				if count then
-					table.insert(labels, part("Count", count, false))
+					-- Q-cele: "3/8 · in the area 4" (the count stays whole, the name is cut)
+					table.insert(labels, part("Count", count .. liveOf(use, row), false))
 				end
 				order += 1
 				table.insert(

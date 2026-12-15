@@ -6963,3 +6963,7 @@
   łowieckie (`Contracts.giversOf`). Posterunek dostaje tablicę jedną linią (model tablicy robi wątek świata).
 - „Szlak dnia” (`Logic/DayRoute`): expowisko z największą liczbą otwartych celów walki (dzień, tydzień, aktywne zlecenia).
 - Co 10. zlecenie łowieckie jako przywódca stada: odłożone, czeka na nowy typ kroku (wątek typy-zadań).
+- Q-cele (2026-12-15): tracker „Cele” = linia „Teraz” prowadzonego questa (QuestText.goalLine, odległość, kompas) +
+  lista `QuestTrack.Shown`, max 6 linii (`Logic/TrackerPlan`), „+N w Questach” otwiera dziennik; klik w nazwę =
+  Prowadź, trójkąt tylko rozwija, jeden przycisk „Prowadź”; zlecenia i osiągnięcia w jednej linii „Łowy 2 · Osiągnięcia 1”
+  (TrackerFold „extras”, zwinięta). Telefon: pigułka „Teraz” w miejscu nagłówka, tap rozwija listę.
