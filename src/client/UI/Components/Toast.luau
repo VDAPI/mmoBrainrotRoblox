@@ -9,6 +9,10 @@
 -- UI plan package B, texts: a toast is one short line (at most 60 characters, Logic/TextCaps). When there is more to
 -- say (`info`, NotificationController: the key's ".info" text) the toast ends with a drawn "i" (a circle with the
 -- letter, owner S68: not the sign) and a click or tap on it opens the whole text (UI/Notify.details) and closes it.
+-- HUD R02 komunikaty P1 ("four volumes": a toast is the SPEECH volume): a pill as wide as its line (at most
+-- Logic/TopBand.TOAST_WIDTH, was 520 for every toast) with the kind's round sign at its left (success a drawn tick,
+-- warning "!", error a drawn cross, info "i"), so the kind does not hang on the edge's colour alone (colour-blind
+-- players); the edge keeps the kind's colour.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,7 +21,9 @@ local RequestGuard = require(ReplicatedStorage.Shared.Logic.RequestGuard)
 local SoftRequire = require(script.Parent.Parent.SoftRequire)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
+local TextCaps = require(ReplicatedStorage.Shared.Logic.TextCaps)
 local Theme = require(script.Parent.Parent.Theme)
+local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
 -- Studio check 2026-10-31 (UI/SoftRequire): about 25 controllers require the toasts, so the new message door is soft
 -- here; without it (not synced yet) the toasts show nothing instead of taking those controllers down.
 local Notify = SoftRequire(
@@ -58,6 +64,11 @@ local ICON = 18
 local ICON_GAP = 6
 local INFO_SECONDS = 6
 local INFO_WIDTH = 460
+-- HUD R02: the kind's round sign at the pill's left, its gap to the text, the pill's ends.
+local SIGN = 26
+local SIGN_GAP = 10
+local PILL_PAD = 10
+local PILL_RADIUS = UDim.new(0, 22)
 
 -- W28: callers toast a failed request as Text.now(err); "too fast" / "already done" answers
 -- (RequestGuard.SILENT: a merged double click, a rate limit, a slot the click before already emptied) show nothing.
@@ -140,25 +151,84 @@ local function infoIcon(s: Scope): Instance
 	})
 end
 
--- The toast's look in the place UI/Notify gives it: the text, "×N" when it came again, the "i" when it has `info`.
+-- A drawn stroke of a sign (the tick's and the cross's arms), `length` x 3 turned `angle` degrees round its centre.
+local function arm(s: Scope, x: number, y: number, length: number, angle: number): Instance
+	return s:New("Frame")({
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(x, y),
+		Size = UDim2.fromOffset(length, 3),
+		Rotation = angle,
+		BorderSizePixel = 0,
+		BackgroundColor3 = Theme.Iron.Surface,
+		[Children] = s:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+	})
+end
+
+-- The kind's round sign (HUD R02 P1): a filled circle in the kind's colour with a tick, "!", a cross or "i".
+local function sign(s: Scope, kind: Kind): Instance
+	local mark: { Instance }
+	if kind == "success" then
+		mark = { arm(s, 0.38, 0.58, 8, 45), arm(s, 0.58, 0.5, 13, -50) }
+	elseif kind == "error" then
+		mark = { arm(s, 0.5, 0.5, 13, 45), arm(s, 0.5, 0.5, 13, -45) }
+	else
+		mark = {
+			s:New("TextLabel")({
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Text = if kind == "warning" then "!" else "i",
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Iron.Surface,
+			}),
+		}
+	end
+	return s:New("Frame")({
+		Name = "Sign",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromScale(0, 0.5),
+		Size = UDim2.fromOffset(SIGN, SIGN),
+		BackgroundColor3 = ACCENT[kind],
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+			mark :: any,
+		},
+	})
+end
+
+-- HUD R02 P1: the pill's width for `text` (Logic/TextCaps' generous model of the drawn line, the sign, the "i" and
+-- UI/Notify's padding), between TopBand.TOAST_MIN and TopBand.TOAST_WIDTH: a short line gets a short pill.
+function Toast.widthOf(text: string, info: boolean?): number
+	local line = TextCaps.width(TextCaps.plain(text), Theme.TextSize.Body) * 1.12
+	local inset = SIGN + SIGN_GAP + (if info then ICON + ICON_GAP else 0)
+	local width = math.ceil(line + inset + 2 * Theme.Padding.Large)
+	return math.clamp(width, TopBand.TOAST_MIN, TopBand.TOAST_WIDTH)
+end
+
+-- The toast's look in the place UI/Notify gives it: the kind's sign, the text, "×N" when it came again, the "i" when
+-- it has `info`.
 local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> Instance
 	return function(s: Scope, live: Live): Instance
-		local padX = if live.phone then Theme.Padding.Small else Theme.Padding.Large
+		local padL = if live.phone then Theme.Padding.Small else PILL_PAD
+		local padR = if live.phone then Theme.Padding.Small else Theme.Padding.Medium
+		local lead = SIGN + SIGN_GAP
 		local inset = if info then ICON + ICON_GAP else 0
 		local children: { Instance } = {
-			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UICorner")({ CornerRadius = if live.phone then Theme.Corner.Small else PILL_RADIUS }),
 			s:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,
 				Color = ACCENT[kind],
 			}),
 			s:New("UIPadding")({
-				PaddingLeft = UDim.new(0, padX),
-				PaddingRight = UDim.new(0, padX),
+				PaddingLeft = UDim.new(0, padL),
+				PaddingRight = UDim.new(0, padR),
 			}),
+			sign(s, kind),
 			s:New("TextLabel")({
 				BackgroundTransparency = 1,
-				Size = UDim2.new(1, -inset, 1, 0),
+				Position = UDim2.fromOffset(lead, 0),
+				Size = UDim2.new(1, -(lead + inset), 1, 0),
 				Text = s:Computed(function(use): string
 					local n = use(live.count)
 					return if n > 1 then `{text}  ×{n}` else text
@@ -168,6 +238,7 @@ local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> I
 				TextSize = if live.phone then Theme.TextSize.Small else Theme.TextSize.Body,
 				TextColor3 = Theme.Iron.Text,
 				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
 				-- review 2026-11-10: a phone's toast is at most M tall (Logic/TopBand.slots): its end shows cut
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
@@ -206,7 +277,8 @@ function Toast.push(text: string, kind: Kind?, duration: number?, info: string?)
 		text = text,
 		tone = tone,
 		seconds = duration or (if info then INFO_SECONDS else nil),
-		inset = if info then ICON + ICON_GAP else nil,
+		w = Toast.widthOf(text, info ~= nil),
+		inset = SIGN + SIGN_GAP + (if info then ICON + ICON_GAP else 0),
 		build = view(text, tone, info),
 	})
 	if handle and tone == "error" then
