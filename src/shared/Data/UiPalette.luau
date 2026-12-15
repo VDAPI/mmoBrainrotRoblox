@@ -245,6 +245,16 @@ UiPalette.plate = {
 	trail = "#F2E6C9", -- the HP bar's trail fill (a bar, not text)
 }
 
+-- powroty/tytuly 2026-12-15 (audit "osiagniecia" §d): the four title rarities (Data/Titles `rarity`), on the nameplate
+-- (the HUD tile) and in the backpack's title catalog (paper): common cream, rare blue, epic violet, legendary gold
+-- (drawn "◆ Name ◆", Logic/Titles.decorate). A locked title in the catalog is paper.textMuted whatever its rarity.
+UiPalette.titleRarity = {
+	common = "#EFE3C6",
+	rare = "#8EC5FF",
+	epic = "#D2A6FF",
+	legendary = "#F2C14E",
+}
+
 -- S136: NPC quest marks (NpcMarkState): plates, minimap and world map.
 -- Q-fundament (docs/zespol/questy/R01/SPOJNE.md §3): the one quest palette. Kind by hue: `story` gold, `side` amber,
 -- `repeat` blue (board, daily / weekly, hunting contracts); `ready` green only for "ready to hand in"; `primary` the
@@ -547,6 +557,13 @@ local function buildPairs(): { Pair }
 	end
 	for _, key in { "normal", "elite", "elite2", "boss" } do
 		add((UiPalette.plate :: any)[key], hud, UiPalette.MIN_TEXT, `plate.{key} on the HUD tile`)
+	end
+	-- powroty/tytuly 2026-12-15: title rarities on the nameplate and on the catalog's rows (selected = the worn one)
+	for key, hex in UiPalette.titleRarity :: { [string]: string } do
+		add(hex, hud, UiPalette.MIN_TEXT, `titleRarity.{key} on the HUD tile`)
+		for _, bg in { "surface", "raised", "sunken", "selected", "hover" } do
+			add(hex, (paper :: any)[bg], UiPalette.MIN_TEXT, `titleRarity.{key} on paper.{bg}`)
+		end
 	end
 	for key, hex in UiPalette.mark :: { [string]: string } do
 		add(hex, hud, UiPalette.MIN_TEXT, `mark.{key} on the HUD tile`)

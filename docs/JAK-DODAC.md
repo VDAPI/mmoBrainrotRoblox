@@ -285,9 +285,15 @@
   `Sfx.WEAPON_UPLOADS`, nowy typ broni: `Sfx.WEAPON_GROUP`) i w tabeli `docs/DZWIEKI.md`; ID wpisuje
   `tools/audio/wgraj_dzwieki.py` do `Data/AudioIds`. **Muzyka**: utwór w `Data/Music.tracks` (+ `BY_BIOME` / `BY_MAP` /
   `SCENE_MOOD`), wybór w `Logic/MusicPick`, granie `MusicController`.
-- **Tytuł ścieżki** (S59): wpis w `Data/Titles` (`id = "path_<pathId>"`, `req = { kind = "mainPath", path = "<pathId>" }`)
-  i `title.path_<pathId>` (PL, EN); okno umiejętności rysuje ścieżkę samo z `Data/Paths` (`Logic/PathView`), opis
-  węzła dostaje argumenty z `Paths.nodeArgs`.
+- **Tytuł** (powroty/tytuly 2026-12-15): wpis w `Data/Titles` w bloku swojego systemu na końcu listy: `id`,
+  `nameKey = "title.<id>"` (PL, EN, nazwa jedyna w grze, test `titles.spec`), `req` i `rarity` ("common" | "rare" |
+  "epic" | "legendary"; kolor z `Data/UiPalette.titleRarity`, bez własnego hexa; typ `Titles.Rarity`). Kupiony
+  (◆, VIP, płatna ścieżka) ma `bought = true` i najwyżej "rare". Gdy domyślne „skąd” z `req.kind` mówi za mało:
+  `source = { key = "title.src.<x>", args? }` (argument `"@klucz"` to klucz Localization). `secret = true` ukrywa nazwę
+  zablokowanego. Katalog w Plecaku (`TitleChooser`, `Titles.catalog`) i tabliczka pokazują go same.
+- **Tytuł ścieżki** (S59): wpis w `Data/Titles` (`id = "path_<pathId>"`, `req = { kind = "mainPath", path = "<pathId>" }`,
+  `rarity = "common"`) i `title.path_<pathId>` (PL, EN); okno umiejętności rysuje ścieżkę samo z `Data/Paths`
+  (`Logic/PathView`), opis węzła dostaje argumenty z `Paths.nodeArgs`. Od powroty/tytuly nie jest domyślnym tytułem.
 - **Produkt premium** (S120–S131): wpis w `Data/Products` (id `0` / `""`), przyznanie przez
   `MonetizationService.RegisterProduct` albo istniejącą ścieżkę (paragon idempotentny), sprawdzenie na serwerze przez
   `Premium.canBuy` (okno liczy to samo), przypadek w `tests/paywall.spec.luau` (listy dozwolonych z powodem; wyjątek jak

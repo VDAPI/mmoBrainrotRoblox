@@ -708,7 +708,12 @@ T.describe("S123 cosmetics 2 and starter packs", function()
 				n += 1
 				local where = `titles.{def.id}`
 				T.expect({ where, byTitle[def.id] }).toEqual({ where, req.id })
-				fieldsWithin(def :: any, { id = true, nameKey = true, req = true, color = true }, where)
+				-- powroty/tytuly 2026-12-15: + the presentation fields (rarity, its colour, the bought mark, the source line)
+				fieldsWithin(
+					def :: any,
+					{ id = true, nameKey = true, req = true, color = true, rarity = true, bought = true, source = true },
+					where
+				)
 				fieldsWithin(req, { kind = true, id = true }, `{where}.req`)
 			end
 		end

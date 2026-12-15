@@ -45,6 +45,16 @@ describe("Nameplate view (S135)", function()
 		expect(v.titleHex).toBe("#E8C25A")
 	end)
 
+	-- powroty/tytuly 2026-12-15: a legendary title glows, only while it shows
+	it("a legendary title glows", function()
+		expect(Nameplate.view(input({ titleHex = "#F2C14E", titleRarity = "legendary" })).titleGlow).toBe(true)
+		expect(Nameplate.view(input({ titleHex = "#8EC5FF", titleRarity = "rare" })).titleGlow).toBe(false)
+		expect(Nameplate.view(input({ titleRarity = "legendary" })).titleGlow).toBe(false)
+		local far = Config.Nameplate.detailDistance + 1
+		local v = Nameplate.view(input({ distance = far, titleHex = "#F2C14E", titleRarity = "legendary" }))
+		expect(v.titleGlow).toBe(false)
+	end)
+
 	it("keeps the guild tag, drops an empty one", function()
 		expect(Nameplate.view(input({ guildTag = "VLT" })).guildTag).toBe("VLT")
 		expect(Nameplate.view(input({ guildTag = "" })).guildTag).toBeNil()
