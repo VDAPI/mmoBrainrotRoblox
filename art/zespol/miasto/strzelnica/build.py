@@ -1,4 +1,4 @@
-"""miasto.strzelnica v3: "Gniazdo Sokolnikow" (Falconers' Nest), the Hunter class landmark at the Meadows gate.
+"""miasto.strzelnica v4: "Gniazdo Sokolnikow" (Falconers' Nest), the Hunter class landmark at the Meadows gate.
 
 Style C "Chlodny zmierzch" (docs/wyglad/STYL.md). An ancient tree stands on a raised stone terrace (retaining wall
 of fitted blocks, stairs down to the range) and grows into a broken piece of the city wall; its roots pour over the
@@ -11,19 +11,25 @@ v3: falcon head 1.5x, pushed out in front of a crown trimmed by ~30%; the plaza 
 range 3 studs below the vendor plaza, block retaining wall and steps between them); the plot is a real slope (model
 terrain from about -5 in the south-west to +13 behind the terrace); no ivy decals; corner turret with merlons on the
 old wall, rock piles hide the root "posts" at the wall feet.
+v4: the falcon is carved from paler wood (#8A6646, about two tones above the dark crown) with a dark horn beak and
+warm #FFB35C eyes, 3 studs further out in front of the leaves; target centres ochre / rust (#8E3A2A); the vendor
+plaza breaks at its edges (a low block retaining wall with steps under the gate, the ground there 4.6 lower, a rocky
+east bank 5 lower, rocks on the corners, a cobbled path); wall blocks ~40% smaller, the darkest stone (#5E5C59) on
+the ground rows and under coping / merlons; new "Tor Lowiecki": plank boar, stag and wolf on the west slope and a
+swinging target on the range.
 
 Units: 1 Blender unit = 1 stud, Z up, entrance towards -Y, plaza about 70 x 60 centred on the origin (plaza z = 0,
 terrace top z = ZT). Every exported mesh holds one material and is named strzelnica_<zone>_<mat>__<RobloxMaterial>.
 GLB is exported Y up (glTF): Blender (x, y, z) -> glTF/Roblox (x, z, -y), so Blender -Y is Roblox +Z.
 
-    python3 build.py                 build + export v03.glb + print triangle counts
-    python3 build.py --shot 1|2|3    build + render v03_<n>.png (Cycles CPU)
+    python3 build.py                 build + export v04.glb + print triangle counts
+    python3 build.py --shot 1|2|3    build + render v04_<n>.png (Cycles CPU)
 """
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Matrix, Euler, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v03'
+VER = 'v04'
 argv = sys.argv[1:]
 SHOT = int(argv[argv.index('--shot') + 1]) if '--shot' in argv else 0
 SAMPLES = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 32
@@ -79,7 +85,14 @@ MATDEFS = {
     'cloth': ('#1E2A44', 0.85, 0, 0, 'Fabric'),
     'roof': ('#343B47', 0.9, 0, 0, 'Slate'),
     'glow': ('#FFB35C', 0.5, 0, 4.5, 'Neon'),
-    'eye': ('#7FDA5E', 0.3, 0, 3.0, 'Neon'),
+    'eye': ('#FFB35C', 0.4, 0, 3.0, 'Neon'),
+    # v4: the falcon is carved from paler, weathered wood (~2 tones above the dark crown) with a dark horn beak
+    'falcon': ('#8A6646', 0.75, 0, 0, 'Wood'),
+    'falcon_mid': ('#A07A52', 0.72, 0, 0, 'Wood'),
+    'falcon_dark': ('#634832', 0.8, 0, 0, 'Wood'),
+    'beak': ('#2F2B28', 0.55, 0, 0, 'SmoothPlastic'),
+    'ochre': ('#B5893E', 0.85, 0, 0, 'Fabric'),
+    'cobble': ('#7E7B76', 0.9, 0, 0, 'Cobblestone'),
 }
 MATS = {}
 MAT_ORDER = list(MATDEFS)
@@ -328,7 +341,8 @@ def slab(loc, size, mat, rot_z=0.0, omit='+y'):
          (-sx, -sy, sz), (sx, -sy, sz), (sx, sy, sz), (-sx, sy, sz)]
     f = {'-z': (3, 2, 1, 0), '+z': (4, 5, 6, 7), '-y': (0, 1, 5, 4), '+y': (2, 3, 7, 6),
          '-x': (3, 0, 4, 7), '+x': (1, 2, 6, 5)}
-    faces = [fc for k, fc in f.items() if k != omit]
+    om = (omit,) if isinstance(omit, str) or omit is None else tuple(omit)
+    faces = [fc for k, fc in f.items() if k not in om]
     return add_mesh(v, faces, mat, M(loc, (0, 0, rot_z)))
 
 
@@ -401,9 +415,35 @@ def trend(x, y):
         t -= min(6.0, 0.2 * (-30 - y))
     if x < -40:
         t -= min(5.0, 0.22 * (-40 - x))
-    if x > 40:
+    if x > 40 and y > 10:
         t += min(3.0, 0.12 * (x - 40))
+    if x > 46 and y <= 10:
+        t -= min(3.0, 0.1 * (x - 46))
     return t + 2.2 * noise.noise(Vector((x * 0.045, y * 0.045, 0.7)))
+
+
+PSY = -30.0        # vendor plaza south edge (gate side): a retaining wall, the ground below is DROP lower
+PEX = 42.0         # vendor plaza east edge: a rocky bank down by DROP
+DROP = 4.6
+SWX1 = 24.0        # the south retaining wall runs from XW to here; further east the bank is rocky
+GATE_HW = 3.4      # half width of the gap with steps under the antler gate
+
+
+def clamp01(v):
+    return max(0.0, min(1.0, v))
+
+
+def edge_drop(x, y):
+    """v4: the vendor plaza is no longer a flat deck: its south and east edges break down by about 4.5-5 studs."""
+    d = 0.0
+    if y < PSY and x > XW - 8.0:
+        width = 0.35 + 2.8 * clamp01((x - SWX1 + 2.0) / 4.0)   # sharp under the wall, a rocky slope further east
+        t = clamp01((PSY - y) / width)
+        d = max(d, DROP * t * t * (3 - 2 * t) * clamp01((x - (XW - 8.0)) / 8.0))
+    if x > PEX and y < 10.0:
+        t = clamp01((x - PEX) / 3.2)
+        d = max(d, (DROP + 0.6) * t * t * (3 - 2 * t) * clamp01((10.0 - y) / 8.0))
+    return d
 
 
 def H(x, y):
@@ -420,7 +460,7 @@ def H(x, y):
         hs += w * r[4]
     s = min(1.0, dmin / 14.0)
     s = s * s * (3 - 2 * s)
-    return hs / ws + trend(x, y) * s
+    return hs / ws + trend(x, y) * s - edge_drop(x, y)
 
 
 def on_platform(x, y):
@@ -428,8 +468,8 @@ def on_platform(x, y):
 
 
 use('ground')
-breaks_x = [XW, -40.0, TX0, TX1, 42.0]
-breaks_y = [-30.0, -24.0, EY, 19.0, TY1]
+breaks_x = [XW, -40.0, TX0, TX1, 42.0, 44.2]
+breaks_y = [-30.0, -30.4, -33.2, -24.0, EY, 19.0, TY1]
 
 
 def grid_lines(a0, a1, step, breaks):
@@ -444,8 +484,8 @@ def grid_lines(a0, a1, step, breaks):
     return out
 
 
-gx = grid_lines(TEXT[0], TEXT[1], 5.2, breaks_x)
-gy = grid_lines(TEXT[2], TEXT[3], 5.25, breaks_y)
+gx = grid_lines(TEXT[0], TEXT[1], 6.0, breaks_x)
+gy = grid_lines(TEXT[2], TEXT[3], 6.0, breaks_y)
 gbm = CUR[0].bm
 GV = [[gbm.verts.new((x, y, H(x, y) - 0.02)) for x in gx] for y in gy]
 gfaces = []
@@ -481,28 +521,38 @@ for k in range(7):
     add_mesh([(x, y, ZT + 0.04) for x, y in poly], [tuple(range(7))], 'grass')
 
 # retaining wall: fitted blocks in 3 stone shades over the dark mortar (the gaps read as joints)
-ROW_H = 1.8
+ROW_H = 1.1   # v4: blocks ~40% smaller than v3 (1.8 rows, 2.6-4.2 wide)
 
 
-def block_course(x0, x1, y_face, z0, z1, rot_z=0.0, cx=0.0, cy=0.0, skip=None):
-    """Rows of blocks on a face along +X (local), protruding towards -Y; optional rotation about (cx, cy)."""
+def block_course(x0, x1, y_face, z0, z1, rot_z=0.0, cx=0.0, cy=0.0, skip=None, dark_top=True):
+    """Rows of blocks on a face along +X (local), protruding towards -Y; optional rotation about (cx, cy).
+    v4: smaller blocks of uneven size; the darkest shade (#5E5C59) on the ground row(s) and under the coping or
+    merlons, lighter stone in between. Each block is only its front and top face (4 triangles): the side gaps read
+    as joints against the dark mortar behind."""
     nrow = max(1, round((z1 - z0) / ROW_H))
     rh = (z1 - z0) / nrow
     Rz = Matrix.Rotation(math.radians(rot_z), 4, 'Z')
     for row in range(nrow):
-        x = x0 + (R.uniform(0.3, 1.4) if row % 2 else 0.0)
-        while x < x1 - 0.4:
-            w = min(R.uniform(2.6, 4.2), x1 - x)
-            if w < 0.8:
+        x = x0 + (R.uniform(0.3, 0.9) if row % 2 else 0.0)
+        hj = R.uniform(-0.08, 0.08)
+        edge = row == 0 or (row == 1 and nrow > 4) or (dark_top and row == nrow - 1)
+        while x < x1 - 0.3:
+            w = min(R.choice((R.uniform(1.3, 1.9), R.uniform(1.9, 2.6))), x1 - x)
+            if w < 0.6:
                 break
             xm = x + w / 2
             if skip and skip(xm):
                 x += w
                 continue
-            zc = z0 + rh * (row + 0.5)
-            p = Rz @ Vector((xm, y_face - 0.2 + R.uniform(-0.05, 0.08), zc))
-            mat = R.choices(('stone', 'stone_dark', 'stone_light'), (5, 4, 1))[0]
-            slab((p.x + cx, p.y + cy, p.z), (w - 0.2, 0.55, rh - 0.18), mat, rot_z=rot_z + R.uniform(-1, 1))
+            zc = z0 + rh * (row + 0.5) + hj
+            p = Rz @ Vector((xm, y_face - 0.2 + R.uniform(-0.06, 0.1), zc))
+            if edge:
+                mat = R.choices(('stone_dark', 'stone'), (5, 1))[0]
+            else:
+                mat = R.choices(('stone', 'stone_light', 'stone_dark'), (5, 3, 1))[0]
+            bh = rh - R.uniform(0.14, 0.24)
+            slab((p.x + cx, p.y + cy, p.z), (w - 0.18, 0.5, bh), mat, rot_z=rot_z + R.uniform(-1.2, 1.2),
+                 omit=('+y', '-z', '-x', '+x'))
             x += w
 
 
@@ -570,6 +620,43 @@ for sx in (-1, 1):
             (EY - N_TS * RUN - 0.4, 1.2)]
     prism([(y, z) for y, z in poly], -0.45, 0.45, 'stone_dark', M((x, 0, 0), (90, 0, 90)))
     slab((x, EY - N_TS * RUN * 0.5 - 0.2, 0), (1.0, 1.0, 1.0), 'stone', omit=None)
+
+# v4: the south edge of the vendor plaza (gate side) is a low retaining wall of small blocks; the ground below is
+# ~4.6 studs lower, steps go down under the antler gate; the east edge breaks into a rocky bank; rocks on the corners
+box(((XW + SWX1) / 2, PSY - 0.2, -(DROP + 0.7) / 2), (SWX1 - XW, 0.4, DROP + 0.7), 'mortar')
+block_course(XW, SWX1, PSY - 0.4, -DROP - 0.3, 0.0, skip=lambda xm: abs(xm) < GATE_HW + 0.2, dark_top=False)
+x = XW
+while x < SWX1 - 0.4:
+    w = min(R.uniform(2.0, 2.8), SWX1 - x)
+    if abs(x + w / 2) > GATE_HW + 0.6:
+        slab((x + w / 2, PSY - 0.35, 0.2), (w - 0.1, 1.1, 0.4), R.choice(('stone_light', 'stone')), omit=('-z', '+y'))
+    x += w
+NGS = 6
+for i in range(NGS):
+    top = -DROP * i / NGS  # the first block is a landing flush with the plaza
+    slab((0.0, PSY - 0.4 - 0.95 * (i + 0.5), (top - DROP - 1.2) / 2), (2 * GATE_HW, 0.97, top + DROP + 1.2),
+         'stone_light' if i % 2 else 'stone', omit=('-z', '+y'))
+for sx in (-1, 1):
+    poly = [(PSY - 0.3, -DROP - 1.0), (PSY - 0.3, 0.5), (PSY - 1.2, 0.5), (PSY - 0.95 * NGS - 0.5, -DROP + 0.6),
+            (PSY - 0.95 * NGS - 0.5, -DROP - 1.0)]
+    prism(poly, -0.5, 0.5, 'stone_dark', M((sx * (GATE_HW + 0.5), 0, 0), (90, 0, 90)))
+# rocks: plaza corners, the wall ends and along the east bank
+for k, (rx, ry, rz, sx_, sy_, sz_) in enumerate((
+        (XW - 0.8, PSY - 1.2, -2.6, 2.6, 2.4, 2.9), (SWX1 + 1.2, PSY - 1.0, -1.9, 2.4, 2.2, 2.6),
+        (PEX + 0.6, PSY - 0.6, -1.8, 3.0, 2.8, 3.0), (PEX + 1.0, EY + 0.5, -0.6, 2.8, 2.6, 3.0),
+        (PEX + 1.4, -22.0, -2.0, 2.0, 2.6, 2.0), (PEX + 1.2, -9.0, -1.8, 1.8, 2.8, 2.2),
+        (SWX1 + 6.0, PSY - 2.6, -3.4, 2.0, 1.6, 1.8), (-40.6, -24.8, -4.2, 2.4, 2.2, 2.6))):
+    blob((rx, ry, rz), (sx_, sy_, sz_), 1, 'rock' if k % 2 else 'rock_dark', amp=0.3, freq=0.9, smooth=False,
+         seed=70 + k)
+# a cobbled path from the gate to the terrace stair breaks up the bare plaza, grass creeps in at the edges
+path = [(-GATE_HW, PSY - 0.05), (GATE_HW, PSY - 0.05), (3.6, -24.0), (2.4, -18.0), (-1.6, -13.5), (SXC + SW / 2, -9.6),
+        (SXC - SW / 2, -9.6), (-8.4, -13.0), (-4.6, -18.5), (-3.8, -24.5)]
+add_mesh([(x, y, 0.03) for x, y in path], [tuple(range(len(path)))], 'cobble')
+for (cx, cy, rx, ry) in ((36.0, -27.5, 4.5, 2.2), (39.5, -16.0, 2.4, 5.0), (-8.5, -27.5, 3.0, 2.0),
+                         (16.0, -28.6, 4.0, 1.4)):
+    poly = [(cx + math.cos(2 * math.pi * q / 7) * rx * R.uniform(0.7, 1.1),
+             cy + math.sin(2 * math.pi * q / 7) * ry * R.uniform(0.7, 1.1)) for q in range(7)]
+    add_mesh([(x, y, 0.04) for x, y in poly], [tuple(range(7))], 'grass')
 
 # ---------------------------------------------------------------------------------------------------- tree (on the terrace)
 
@@ -864,7 +951,7 @@ WK = 0.62                     # wing feathers shortened so the span stays about 
 fa = math.degrees(FRONT) + 90  # local -Y -> world FRONT
 FDIR = Vector((math.cos(FRONT), math.sin(FRONT), 0))
 FSIDE = Vector((-FDIR.y, FDIR.x, 0))
-FB = Vector((PC.x, PC.y, 0)) + FDIR * (PR + 3.2) + Vector((0, 0, PZ - 2.5))  # out past the deck rim, under the crown
+FB = Vector((PC.x, PC.y, 0)) + FDIR * (PR + 6.2) + Vector((0, 0, PZ - 2.5))  # v4: 3 studs further out, clear of the leaves
 FM = M(FB, (0, 0, fa), (FS, FS, FS))
 # carved supports: a thick post from the trunk under the deck up to the neck, two side struts and a cantilever pair
 beam(trunk_axis(PZ - 9) + FDIR * (trunk_r(PZ - 9) - 0.6), FB + Vector((0, 0, 0.6)), 2.0, 2.0, 'carved_dark')
@@ -876,34 +963,35 @@ for sx in (-1, 1):
 
 
 def falcon_parts():
-    cyl((0, 0, 0), 2.0, 1.7, 3.4, 10, 'carved_dark')
-    blobM(M((0, 0, 5.4), (8, 0, 0), (2.4, 3.0, 2.45)), 2, 'carved', amp=0.06, smooth=False)       # skull
+    cyl((0, 0, 0), 2.0, 1.7, 3.4, 10, 'falcon_dark')
+    blobM(M((0, 0, 5.4), (8, 0, 0), (2.4, 3.0, 2.45)), 2, 'falcon', amp=0.06, smooth=False)       # skull
     # carved feather layers on the cheeks and nape (lighter wood, give the shape a readable relief)
     for sx in (-1, 1):
         for k in range(4):
-            prism([(-0.55, 0), (0.55, 0), (0.0, 2.0)], -0.14, 0.14, 'carved_mid' if k % 2 else 'carved_dark',
+            prism([(-0.55, 0), (0.55, 0), (0.0, 2.0)], -0.14, 0.14, 'falcon_mid' if k % 2 else 'falcon_dark',
                   M((sx * (2.1 - k * 0.12), 0.3 + k * 0.75, 6.6 - k * 0.55), (100, sx * 12, sx * (70 + k * 6))))
     # crown feathers sweeping back
     for i, (x, z, ln) in enumerate(((0, 7.4, 4.4), (-1.0, 7.0, 3.8), (1.0, 7.0, 3.8), (-1.9, 6.4, 3.0),
                                     (1.9, 6.4, 3.0))):
-        prism([(-0.5, 0), (0.5, 0), (0.15, ln), (-0.15, ln)], -0.2, 0.2, 'carved_mid' if i else 'carved_dark',
+        prism([(-0.5, 0), (0.5, 0), (0.15, ln), (-0.15, ln)], -0.2, 0.2, 'falcon_mid' if i else 'falcon_dark',
               M((x, 1.2, z), (90 + 25, 0, x * 8)))
     for sx in (-1, 1):
-        blobM(M((sx * 1.35, -1.95, 6.35), (0, sx * 18, sx * -12), (1.3, 1.35, 0.5)), 1, 'carved_dark', smooth=False)
-        blobM(M((sx * 1.6, -1.8, 5.7), (0, 0, 0), (0.42, 0.42, 0.42)), 1, 'eye', smooth=False)
-        blobM(M((sx * 1.95, -1.2, 4.3), (12, sx * 10, 0), (0.6, 0.9, 1.5)), 1, 'carved_dark', smooth=False)
-    # hooked beak in matte brass
+        blobM(M((sx * 1.35, -1.95, 6.35), (0, sx * 18, sx * -12), (1.3, 1.35, 0.5)), 1, 'falcon_dark', smooth=False)
+        blobM(M((sx * 1.6, -1.8, 5.7), (0, 0, 0), (0.5, 0.42, 0.5)), 1, 'eye', smooth=False)
+        blobM(M((sx * 1.62, -2.16, 5.72), (0, 0, 0), (0.2, 0.12, 0.22)), 1, 'beak', smooth=False)
+        blobM(M((sx * 1.95, -1.2, 4.3), (12, sx * 10, 0), (0.6, 0.9, 1.5)), 1, 'falcon_dark', smooth=False)
+    # hooked beak of dark horn, a brass cere at its root (v4: reads against the pale wood and the dark crown)
     tube([(0, -2.2, 5.6), (0, -3.6, 5.6), (0, -4.9, 5.15), (0, -5.7, 4.3), (0, -5.8, 3.4), (0, -5.4, 2.9)],
-         [1.35, 1.15, 0.9, 0.6, 0.32, 0.06], 7, 'brass', smooth=False)
-    tube([(0, -2.1, 4.4), (0, -3.6, 4.2), (0, -4.6, 4.0)], [0.95, 0.6, 0.1], 6, 'brass', smooth=False)
-    blobM(M((0, -2.4, 5.5), (0, 0, 0), (1.45, 0.6, 1.0)), 1, 'carved_dark', smooth=False)           # cere
+         [1.35, 1.15, 0.9, 0.6, 0.32, 0.06], 7, 'beak', smooth=False)
+    tube([(0, -2.1, 4.4), (0, -3.6, 4.2), (0, -4.6, 4.0)], [0.95, 0.6, 0.1], 6, 'beak', smooth=False)
+    blobM(M((0, -2.4, 5.5), (0, 0, 0), (1.45, 0.6, 1.0)), 1, 'brass', smooth=False)                 # cere
     for k in range(9):                                                                               # neck ruff
         a = 2 * math.pi * k / 9
-        prism([(-0.7, 0), (0.7, 0), (0.0, 2.8)], -0.15, 0.15, 'carved_mid' if k % 2 else 'carved_dark',
+        prism([(-0.7, 0), (0.7, 0), (0.0, 2.8)], -0.15, 0.15, 'falcon_mid' if k % 2 else 'falcon_dark',
               M((math.cos(a) * 1.9, math.sin(a) * 1.9, 3.9), (-120, 0, math.degrees(a) + 90)))
     # wings: long feather planks spread almost flat to the sides, swept a little back
     for sx in (-1, 1):
-        blobM(M((sx * 2.1, 0.6, 3.7), (0, 0, 0), (1.3, 1.0, 0.9)), 1, 'carved_dark', smooth=False)   # shoulder
+        blobM(M((sx * 2.1, 0.6, 3.7), (0, 0, 0), (1.3, 1.0, 0.9)), 1, 'falcon_dark', smooth=False)   # shoulder
         for k in range(8):
             e = math.radians(3 + k * 4.2)
             b = math.radians(4 + k * 5.5)
@@ -912,12 +1000,12 @@ def falcon_parts():
             root = Vector((sx * 2.0, 0.7 + k * 0.1, 3.5 + k * 0.1))
             Mx = basis_M(root, d, (0, -1, 0.2))
             prism([(-0.62, 0), (0.62, 0), (0.55, ln * 0.82), (0.0, ln), (-0.55, ln * 0.82)], -0.16, 0.16,
-                  'carved' if k % 2 == 0 else 'carved_mid', Mx)
+                  'falcon' if k % 2 == 0 else 'falcon_mid', Mx)
         for k in range(4):  # short coverts over the roots
             e = math.radians(6 + k * 7)
             d = Vector((sx * math.cos(e), 0.15, math.sin(e)))
             Mx = basis_M(Vector((sx * 2.0, 0.45, 3.7 + k * 0.15)), d, (0, -1, 0.2))
-            prism([(-0.55, 0), (0.55, 0), (0.45, 2.6), (0.0, 3.2), (-0.45, 2.6)], -0.12, 0.12, 'carved_dark',
+            prism([(-0.55, 0), (0.55, 0), (0.45, 2.6), (0.0, 3.2), (-0.45, 2.6)], -0.12, 0.12, 'falcon_dark',
                   Mx @ M((0, 0, -0.25)))
 
 
@@ -1125,7 +1213,7 @@ for i, x in enumerate(TARGETS):
     Tm = M(c, (90 + 10, 0, J(6)))
     XF[0] = Tm
     tube([(0, 0, -0.5), (0, 0, 0.45)], [2.5, 2.5], 14, 'hay', caps=True, smooth=False)
-    for k, (rr, mat) in enumerate(((2.25, 'cream'), (1.7, 'tgt_black'), (1.15, 'tgt_red'), (0.5, 'brass'))):
+    for k, (rr, mat) in enumerate(((2.25, 'cream'), (1.7, 'tgt_black'), (1.15, 'ochre'), (0.5, 'tgt_red'))):
         add_mesh([(rr * math.cos(2 * math.pi * q / 14), rr * math.sin(2 * math.pi * q / 14), 0.47 + k * 0.03)
                   for q in range(14)], [tuple(range(14))], mat)
     XF[0] = Matrix()
@@ -1138,8 +1226,8 @@ for i, x in enumerate(TARGETS):
         if j == 0:
             off = Vector((R.uniform(-0.3, 0.3), 0, R.uniform(-0.3, 0.3)))
         arrow(c + off + front * 0.3, -front + Vector((J(0.15), 0, J(0.1))), fletch='cloth' if (i + j) % 2 else 'cream')
-for k in range(3):
-    arrow(Vector((R.uniform(-36, -26), 5.0, R.uniform(0.6, 2.6))), (J(0.2), 1, J(0.1)))
+for k in range(3):  # v4: keep the random stream, the stray arrows in the backstop are dropped (budget)
+    Vector((R.uniform(-36, -26), 5.0, R.uniform(0.6, 2.6))), (J(0.2), 1, J(0.1))
 for k in range(2):
     arrow(Vector((R.uniform(-30, -16), R.uniform(-4, 1), 0.0)), (J(0.4), 0.6, -1))
 
@@ -1170,6 +1258,65 @@ for k in range(4):
 
 # the whole range stands on the lower tier
 bmesh.ops.translate(grp('range').bm, vec=(0, 0, ZL), verts=list(grp('range').bm.verts))
+
+# ---------------------------------------------------------------------------------------------------- hunting course (v4)
+# "Tor Lowiecki": plank silhouettes of a boar, a stag and a wolf staked on the west slope below the range (shot from
+# the range fence) and a swinging round target hung from a gallows on the range.
+
+use('hunt')
+BOAR = [(-2.5, 0.9), (-2.4, 2.0), (-1.6, 2.7), (-0.7, 3.0), (-0.3, 3.4), (0.1, 3.0), (0.5, 3.35), (0.9, 2.95),
+        (1.5, 2.6), (2.3, 2.0), (3.3, 1.2), (3.3, 0.8), (2.7, 0.85), (2.5, 0.5), (2.3, 0.9), (1.8, 1.0),
+        (1.6, 0.0), (1.1, 0.0), (1.0, 0.8), (-1.2, 0.8), (-1.4, 0.0), (-1.9, 0.0), (-2.1, 0.9)]
+STAG = [(-2.4, 2.0), (-2.6, 3.0), (-2.2, 3.3), (1.3, 3.4), (1.8, 4.7), (1.9, 5.6), (2.5, 5.5), (3.1, 5.0), (2.5, 4.5),
+        (2.4, 3.6), (1.9, 2.4), (1.7, 0.0), (1.2, 0.0), (1.1, 2.0), (-1.3, 2.0), (-1.5, 0.0), (-2.0, 0.0)]
+ANTLER = [(1.95, 5.5), (1.4, 7.3), (1.75, 7.4), (2.05, 6.4), (2.7, 7.2), (3.0, 7.0), (2.4, 5.6)]
+WOLF = [(-2.4, 1.7), (-3.3, 2.2), (-3.2, 2.5), (-2.3, 2.3), (-2.1, 2.7), (0.8, 2.9), (1.5, 3.5), (1.7, 4.2), (2.0, 3.7),
+        (3.0, 3.2), (3.0, 2.8), (2.0, 2.5), (1.8, 1.6), (1.6, 0.0), (1.1, 0.0), (1.0, 1.6), (-1.6, 1.6), (-1.8, 0.0),
+        (-2.3, 0.0)]
+
+
+def ring(Mx, u, v, r, n, mat, off):
+    add_mesh([(off, u + r * math.cos(2 * math.pi * q / n), v + r * math.sin(2 * math.pi * q / n)) for q in range(n)],
+             [tuple(range(n)) if off > 0 else tuple(reversed(range(n)))], mat, Mx)
+
+
+for k, (poly, mat, y, sc_, mark) in enumerate(((BOAR, 'wood_light', -19.0, 1.75, (0.2, 1.9)),
+                                               (STAG, 'hide_pale', -7.0, 1.6, (0.0, 2.7)),
+                                               (WOLF, 'wood_light', 5.0, 1.7, (0.0, 2.2)))):
+    x = -46.0 + (0.8 if k == 1 else 0.0)
+    gz = H(x, y) - 0.25
+    Mx = M((x, y, gz), (0, 0, R.uniform(-8, 8)), (1, sc_, sc_))
+    prism(poly, -0.18, 0.18, mat, Mx @ M((0, 0, 0), (90, 0, 90)))
+    if poly is STAG:
+        prism(ANTLER, -0.12, 0.12, 'bone', Mx @ M((0, 0, 0), (90, 0, 90)))
+    # dark batten nailed across the planks on the back and a brace into the slope
+    slab(Mx @ Vector((-0.3, mark[0], mark[1] + 0.2)), (0.2, 4.0, 0.35), 'wood_dark', omit='+x')
+    beam(Mx @ Vector((-0.3, mark[0], mark[1])), Mx @ Vector((-2.6, mark[0], -0.3)), 0.25, 0.25, 'wood_dark')
+    # painted kill zone on both faces: ochre ring, rust centre
+    for off in (0.2, -0.2):
+        ring(Mx, mark[0], mark[1], 0.75, 8, 'ochre', off)
+        ring(Mx, mark[0], mark[1], 0.32, 6, 'tgt_red', off * 1.1)
+    if k != 1:
+        arrow(Mx @ Vector((-0.1, mark[0] + 0.3, mark[1] - 0.2)), (-1, 0.15, 0.05), fletch='cloth' if k else 'cream')
+
+# swinging target: a gallows on the range, the round target hangs on two ropes, caught mid-swing
+PG = Vector((-36.0, -3.0, ZL))
+for sx in (-1, 1):
+    beam(PG + Vector((sx * 3.2, 0, 0)), PG + Vector((sx * 2.7, 0, 7.4)), 0.38, 0.38, 'wood_dark')
+beam(PG + Vector((-3.6, 0, 7.3)), PG + Vector((3.6, 0, 7.3)), 0.42, 0.42, 'wood')
+SWING = math.radians(16)
+PT = PG + Vector((0, -math.sin(SWING) * 4.6, 7.1 - math.cos(SWING) * 4.6))
+for sx in (-1, 1):
+    beam(PG + Vector((sx * 1.0, 0, 7.1)), PT + Vector((sx * 0.8, 0, 1.6)), 0.08, 0.08, 'rope')
+Tm = M(PT, (90 - 16, 0, 0))
+XF[0] = Tm
+tube([(0, 0, -0.25), (0, 0, 0.25)], [1.7, 1.7], 10, 'hay', caps=False, smooth=False)
+for zz, sgn in ((0.27, 1), (-0.27, -1)):
+    for k, (rr, mat) in enumerate(((1.7, 'cream'), (1.15, 'ochre'), (0.5, 'tgt_red'))):
+        pts = [(rr * math.cos(2 * math.pi * q / 10), rr * math.sin(2 * math.pi * q / 10), zz + sgn * k * 0.02)
+               for q in range(10)]
+        add_mesh(pts, [tuple(range(10)) if sgn > 0 else tuple(reversed(range(10)))], mat)
+XF[0] = Matrix()
 
 # ---------------------------------------------------------------------------------------------------- vendor counter (plaza, at the foot of the terrace)
 
@@ -1268,10 +1415,10 @@ def lantern(top, hang=0.0):
         beam(t, t - Vector((0, 0, hang)), 0.05, 0.05, 'iron')
         t = t - Vector((0, 0, hang))
     cyl(t - Vector((0, 0, 0.55)), 0.65, 0.12, 0.55, 4, 'iron', rot=(0, 0, 45), caps=False)
-    box(t - Vector((0, 0, 1.2)), (0.62, 0.62, 1.0), 'glow')
+    slab(t - Vector((0, 0, 1.2)), (0.62, 0.62, 1.0), 'glow', omit='+z')
     for sx in (-1, 1):
-        box(t + Vector((sx * 0.34, sx * 0.34, -1.2)), (0.1, 0.1, 1.15), 'iron')
-    box(t - Vector((0, 0, 1.78)), (0.82, 0.82, 0.16), 'iron')
+        slab(t + Vector((sx * 0.34, sx * 0.34, -1.2)), (0.1, 0.1, 1.15), 'iron', omit=('+z', '-z'))
+    slab(t - Vector((0, 0, 1.78)), (0.82, 0.82, 0.16), 'iron', omit='+z')
     LANTERNS.append(XF[0] @ (t - Vector((0, 0, 1.2))))
 
 
@@ -1302,7 +1449,7 @@ lantern(plank_pts[NP // 2] + side * 1.55 + Vector((0, 0, 2.9)), hang=0.4)  # bri
 
 ZONES = {'tree': 'drzewo', 'leaves': 'drzewo', 'stair': 'drzewo', 'deck': 'drzewo', 'falcon': 'sokol',
          'hut': 'drzewo', 'bridge': 'drzewo', 'base': 'taras', 'ground': 'teren', 'wall': 'taras', 'tower': 'plac', 'range': 'plac',
-         'vendor': 'plac', 'gate': 'plac', 'lanterns': 'plac'}
+         'vendor': 'plac', 'gate': 'plac', 'lanterns': 'plac', 'hunt': 'tor'}
 
 
 def build_objects():
@@ -1390,7 +1537,7 @@ try:
 except Exception:
     pass
 sc.cycles.max_bounces = 4
-sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+sc.render.resolution_x, sc.render.resolution_y = 1280, 720
 sc.render.resolution_percentage = 100
 sc.view_settings.view_transform = 'Standard'  # AgX washes the Neon out to white
 try:
@@ -1490,7 +1637,7 @@ else:
     bm = bmesh.new()
     rows = []
     for k in range(16):
-        y = -30.0 - k * 5.0
+        y = PSY - 0.95 * NGS - 0.6 - k * 5.0  # v4: starts at the foot of the gate steps
         x = 1.5 * math.sin(k * 0.5)
         rows.append([bm.verts.new((x + sx * (4.5 + 0.08 * k), y, H_far(x + sx * 4.5, y) + 0.08)) for sx in (-1, 1)])
     for k in range(15):
@@ -1583,7 +1730,7 @@ else:
         lo = bpy.data.objects.new('lamp', l)
         lo.location = p
         sc.collection.objects.link(lo)
-    for p in LANTERNS[6:]:
+    for p in []:  # v4: only the 6 in-game PointLights; the other lanterns glow by Neon alone
         l = bpy.data.lights.new('lamp', 'POINT')
         l.energy = 250
         l.color = (1.0, 186 / 255, 110 / 255)
@@ -1599,7 +1746,7 @@ sc.camera = cam
 cam_d.clip_end = 3000
 if SHOT == 1:     # 3/4 from the player's eye height, on the plaza
     cam.location = (CAM1[0], CAM1[1], H(*CAM1) + 5.5)
-    target = Vector((2.0, 4.0, 26.0))
+    target = Vector((2.0, 4.0, 35.0))  # v4: 1280x720 frame, aimed a little higher so the head stays in
     cam_d.lens = 19
 elif SHOT == 2:   # game camera, ~35 degrees down, further away
     cam.location = (-74.0, -112.0, 96.0)
