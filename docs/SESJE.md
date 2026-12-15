@@ -16916,3 +16916,15 @@ Zgłoszenia właściciela z gry na żywo.
 - HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
+
+## ALCH-2 2026-12-15: Kocioł Eksperymentów (Pakiet 2, wariant B)
+- Dane i logika: `Data/Experiments` (30 receptur, liczby efektów, miejsce kotła), `Data/Items/Strange` (30 Dziwnych
+  Mikstur), `Logic/Experiment` (dopasowanie zbioru, koszt, kolor mieszanki, podpowiedzi dnia, efekty, rozmiar);
+  test `experiment.spec`.
+- Serwer: `ExperimentService` (remote `BrewExperiment` / `BrewKnown`, ogłoszenie, efekty wyglądu, Lekka Stopa),
+  `World/Cauldron` (prefab albo `AlchemyCauldron`), haki w `GatherService`, `FishingService`, `StatService.SetWalkBonus`.
+- Klient: `CauldronController` (bulgotanie, dym, błysk odkrycia, dźwięki), `StrangeFxController` (rozmiar, duch, oczy,
+  oddech), `UI/Screens/CauldronWindow` (Warz + Księga), `UI/CauldronState`, minimapa (Ekstrakt Tropiciela).
+- Wspólne: `Types`, `AccountSchema`, `Achievements` (Data, Logic), `Titles`, `Cosmetics`, `CosmeticStyles`,
+  `CosmeticLook`, `Net/Definitions`, `ItemIcons`, `TooltipModel`, `WindowRules`, `UiWindows`, `Items/init`, `Items/Types`,
+  Localization (blok „alchemia: kociol”), `balance_reasons`, dane wiki, `PRZEDMIOTY.md`.

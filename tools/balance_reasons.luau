@@ -266,6 +266,8 @@ return {
 		["Data/Keybinds"] = "świat",
 		["Data/Fish"] = "zbieractwo",
 		["Data/GatherNodes"] = "zbieractwo",
+		["Data/Experiments"] = "odkrycia", -- ALCH-2 2026-12-15: the Experiment Cauldron (recipes as sets, looks, short buffs)
+		["Data/Items/Strange"] = "odkrycia", -- ALCH-2 2026-12-15: Strange Potions generated from Data/Experiments
 	} :: { [string]: string },
 	reasons = {
 		["Bosses:FEW[1].hp"] = {

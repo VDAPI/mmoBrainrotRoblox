@@ -6825,3 +6825,18 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+### Kocioł Eksperymentów, ALCH-2 (2026-12-15, wariant B alchemii)
+- 30 receptur w `Data/Experiments` (zbiory 2–3 różnych składników: zioła, części, ryby, rudy, esencje; kolejność bez
+  znaczenia). Warka kosztuje składniki i 20 × poziom złota; serwer rozstrzyga od razu, odsłona po 8 s (bulgotanie i dym
+  w kolorze mieszanki widzą wszyscy). Kilku graczy może warzyć jednocześnie.
+- Pudło = Mętny Wywar od razu jako opary wokół postaci przez 2 min (efekt, nie przedmiot: nie zaśmieca plecaka).
+- Zapis `character.cauldron` (odkrycia z dniem UTC, efekty, dzień pierwszej warki, liczba warek): szablon +
+  `Experiment.sanitize` w `AccountSchema.migrate`, bez podbijania wersji schematu (równolegle Pakiet 1).
+- Księga: każda strona ma pierwszą podpowiedź; od pierwszej warki co dzień UTC jedna kolejna strona (od najniższego
+  poziomu) pokazuje drugą. Pierwsze odkrycie receptury na serwerze ogłaszane.
+- Tytuły i aura „Opary Kotła” przez osiągnięcia (licznik `discoveries`, tryb set): 5 / 15 / 30 odkryć.
+- Mikstury pożyteczne (Zbieracza, Wędkarza, Lekka Stopa, Tropiciela) wiązane i niesprzedawalne; wyglądowe handlowalne.
+  Rozmiar postaci rysuje tylko klient (`ScaleTo`), hitbox serwera bez zmian; wyłączony w PvP, arenie, pojedynku,
+  turnieju i na wierzchowcu. Lekka Stopa tylko poza walką i nie na wierzchowcu.
+- Kocioł stoi tymczasowo w mieście na (-200, 32) (`Experiments.CAULDRON`); Part/Model `AlchemyCauldron` w Workspace ma
+  pierwszeństwo przed prefabem. `Data/Experiments` i `Data/Items/Strange` w NOT_BALANCE („odkrycia”).

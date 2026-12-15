@@ -12,6 +12,7 @@ local Config = require("../Config")
 local ContractRules = require("./Contracts")
 local Contracts = require("../Data/Quests/Contracts")
 local Exp = require("./Exp")
+local Experiment = require("./Experiment")
 local ItemEffects = require("./ItemEffects")
 local Items = require("../Data/Items")
 local Rarities = require("../Data/Rarities")
@@ -177,6 +178,9 @@ function AccountSchema.characterTemplate(): CharacterData
 		bossRuns = {},
 		bossPity = {},
 		alchemy = {},
+		-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (Logic/Experiment); reconcile adds it to older
+		-- characters and every load cleans it (Experiment.sanitize), no schema step
+		cauldron = { found = {}, fx = {}, since = 0, brews = 0 },
 		quests = {
 			main = nil,
 			mainDone = 0,
@@ -723,6 +727,8 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 			local classId = if type(character.class) == "string" then character.class else nil
 			legendItems(character.equipment, classId)
 			legendItems(character.inventory, classId)
+			-- alchemia: kociol (2026-12-15): unknown recipes and broken numbers out of the cauldron state (idempotent)
+			character.cauldron = Experiment.sanitize(character.cauldron)
 		end
 	end
 	if type(data.deposit) == "table" then
