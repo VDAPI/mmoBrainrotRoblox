@@ -165,6 +165,9 @@ export type DailyTemplate = {
 	slot: ("combat" | "gather" | "craft" | "social")?,
 	weight: number?,
 	pvp: boolean?,
+	-- owner 2026-12-15 (audit R01 powtarzalne): the daily contract's difficulty, 1-3 (Daily.TIER_EXP / TIER_MARKS;
+	-- nil = Daily's default)
+	tier: number?,
 }
 
 -- S98 (docs/DESIGN-15.md §3.3): a hunting contract of Data/Quests/Contracts (filled by S99), one per level 1-99, id

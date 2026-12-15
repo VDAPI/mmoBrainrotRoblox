@@ -413,45 +413,25 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect({ one, narrow }).toEqual({ 1, 60 - B.scroll })
 	end)
 
-	T.it("quest board: 2 cards under the hunting block (folded on a phone); the tabs and the set's line fit", function()
-		-- Review 2026-11-10: folded, the block's title says what waits (the counts in the header row, not a summary
-		-- line that would cost a phone its second card)
+	T.it("quest board: tabs, the status panel, at least one row of cards and the side column fit", function()
+		-- owner 2026-12-15 (audit R01 powtarzalne): the board reads its layout from WorldLayout.questBoard
 		local src = fs.readFile("src/client/UI/Screens/QuestBoard.luau")
-		T.expect(string.find(src, "return if use2(open) then header else folded", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(src, "WorldLayout.questBoard(", 1, true) ~= nil).toBe(true)
 		local problems: { string } = {}
+		local B = WorldLayout.BOARD
 		for _, screen in screens() do
 			local content = contentOf("questboard", screen)
-			-- the folded title in its header row (Components/Section: the padding 4 each side, the arrow 18, two gaps
-			-- 6, the (i) 44 on touch and 28 on PC)
-			local room = content.w - 8 - 18 - 12 - (if screen.touch then 44 else 28)
-			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-				local ready = string.gsub(t["contract.board.ready"], "{n}", "99")
-				local take = string.gsub(t["contract.board.take"], "{n}", "99")
-				local folded = `{t["contract.board.title"]} · {ready} · {take}`
-				if TextCaps.width(folded, WorldLayout.BODY) > room then
-					table.insert(problems, `{screen.name} {lang}: "{folded}" wider than its header`)
-				end
+			local b = WorldLayout.questBoard(content, screen.device)
+			negatives(`{screen.name} questboard`, b, problems)
+			local rows = WorldLayout.rows(b.list)
+			if rows < 1 then
+				table.insert(problems, `{screen.name}: {rows} rows of cards < 1`)
 			end
-			for _, hunt in { false, true } do
-				local b = WorldLayout.questBoard(content, screen.device, hunt, screen.device ~= "phone")
-				negatives(`{screen.name} questboard`, b, problems)
-				local rows = WorldLayout.rows(b.list)
-				if rows < 2 then
-					table.insert(problems, `{screen.name} hunt {hunt}: {rows} cards < 2`)
-				end
-				if b.tabsWidth > 0 then
-					for lang, texts in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-						local need = TextCaps.width(texts["quest.board.daily"], 17)
-							+ TextCaps.width(texts["quest.board.weekly"], 17)
-							+ 48
-						if need > b.tabsWidth then
-							table.insert(problems, `{screen.name} {lang}: tabs {need} > {b.tabsWidth}`)
-						end
-					end
-					if content.w - b.tabsWidth - 8 < 300 then
-						table.insert(problems, `{screen.name}: the set's line {content.w - b.tabsWidth - 8} < 300`)
-					end
-				end
+			-- a card is at least 240 wide (title, bar, reward line and the 120 button)
+			local cardW = (content.w - b.side - (if b.side > 0 then B.gap else 0) - 14 - (b.columns - 1) * B.gap)
+				/ b.columns
+			if cardW < 240 then
+				table.insert(problems, `{screen.name}: cards {math.floor(cardW)} wide < 240`)
 			end
 		end
 		T.expect(problems).toEqual({})

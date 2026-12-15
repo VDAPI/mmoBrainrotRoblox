@@ -31,6 +31,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local Clock = require(Shared.Util.Clock)
 local Cutscenes = require(Shared.Logic.Cutscenes)
+local DayStreak = require(Shared.Logic.DayStreak)
 local Dailies = require(Shared.Logic.Dailies)
 local Dialogue = require(Shared.Logic.Dialogue)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -187,7 +188,17 @@ local function give(player: Player, reward: Quests.Reward)
 	if reward.cosmetic then
 		CosmeticService.Grant(player, reward.cosmetic)
 	end
-	Net.Fire(player, "CombatFx", { { k = "reward", exp = reward.exp, gold = reward.gold } })
+	-- owner 2026-12-15 (audit R01 powtarzalne): the notices and their chests pay a few Hunter's Marks (the hunting
+	-- contracts pay theirs in ContractService.turnIn)
+	local marks = reward.marks or 0
+	if marks > 0 then
+		ContractService.GrantMarks(player, marks)
+	end
+	Net.Fire(
+		player,
+		"CombatFx",
+		{ { k = "reward", exp = reward.exp, gold = reward.gold, marks = if marks > 0 then marks else nil } }
+	)
 end
 
 -- S102: queues the cutscenes a story event triggers (Logic/Cutscenes.triggered) that this character never had: once
@@ -559,11 +570,18 @@ giveDailyBonus = function(player: Player)
 	PlayerStateService.Set(player, { "character", "quests", "daily", "bonus" }, true)
 	local state = dailiesState(player)
 	local shardsDue = Dailies.dayShardsDue(state, today, char.level)
-	local new, streak = Dailies.fullDay(state, today)
 	if shardsDue then
+		local new = table.clone(state)
 		new.shardDay = today
+		PlayerStateService.Set(player, { "account", "dailies" }, new)
 	end
-	PlayerStateService.Set(player, { "account", "dailies" }, new)
+	-- owner 2026-12-15: one series for the account (Logic/DayStreak): the chest pays the shared series with today
+	-- counted (the login counts the day too; touching again the same day changes nothing)
+	local series = Dailies.series(PlayerStateService.Get(player, { "account" }), today)
+	local touched = DayStreak.touch(series, today)
+	PlayerStateService.Set(player, { "account", "dayStreak" }, touched)
+	local streak = touched.count
+	QuestEvents.fire(player, "streak", { best = touched.best }) -- the series' milestones (Data/Achievements)
 	local reward = Quests.Daily.bonus(char.level, streak)
 	give(player, reward)
 	local shards = if shardsDue then reward.shards or 0 else 0
@@ -622,7 +640,7 @@ local function claim(player: Player, index: number): (boolean, string?)
 	if entry.progress < entry.objective.n then
 		return false, "quest.error.notDone"
 	end
-	local reward = Quests.Daily.reward(char.level)
+	local reward = Quests.Daily.reward(char.level, entry.template) -- owner 2026-12-15: by the notice's difficulty
 	-- S159: the last contract of the set also pays the bonus, so both need the space
 	local last = lastOfSet(char.quests.daily, index)
 	local bonusItems = if last then Quests.Daily.bonus(char.level, 1).items else nil

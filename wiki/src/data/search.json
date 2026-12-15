@@ -1113,7 +1113,7 @@
     {"id":"teacher","key":"mistrz eldwin master eldwin","map":"city","name":{"en":"Master Eldwin","pl":"Mistrz Eldwin"},"type":"npc"},
     {"id":"guildmaster","key":"mistrz gildii varek guildmaster varek","map":"city","name":{"en":"Guildmaster Varek","pl":"Mistrz Gildii Varek"},"type":"npc"},
     {"id":"auctioneer","key":"aukcjonerka selma auctioneer selma","map":"city","name":{"en":"Auctioneer Selma","pl":"Aukcjonerka Selma"},"type":"npc"},
-    {"id":"questboard","key":"tablica zlecen notice board","map":"city","name":{"en":"Notice Board","pl":"Tablica Zleceń"},"type":"npc"},
+    {"id":"questboard","key":"tablica ogloszen notice board","map":"city","name":{"en":"Notice Board","pl":"Tablica ogłoszeń"},"type":"npc"},
     {"id":"captain","key":"kapitan aldric captain aldric","map":"city","name":{"en":"Captain Aldric","pl":"Kapitan Aldric"},"type":"npc"},
     {"id":"scout_meadows","key":"zwiadowczyni mira scout mira","map":"meadows","name":{"en":"Scout Mira","pl":"Zwiadowczyni Mira"},"type":"npc"},
     {"id":"scout_duskwood","key":"zwiadowca borin scout borin","map":"duskwood","name":{"en":"Scout Borin","pl":"Zwiadowca Borin"},"type":"npc"},

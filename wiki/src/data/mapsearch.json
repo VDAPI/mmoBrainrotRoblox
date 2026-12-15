@@ -209,7 +209,7 @@
     {"id":"teacher","kind":"npc","map":"city","texts":["Mistrz Eldwin","Nauczyciel","Sklep","sklep handel kupno sprzedaż sprzedawca zbroja broń sprzęt"],"x":-100,"z":-134},
     {"id":"guildmaster","kind":"npc","map":"city","texts":["Mistrz Gildii Varek","Mistrz Gildii","Gildia","gildia klan"],"x":-150,"z":-122},
     {"id":"auctioneer","kind":"npc","map":"city","texts":["Aukcjonerka Selma","Aukcjonerka","Dom aukcyjny","aukcja dom aukcyjny targ","Poczta","poczta list przesyłka"],"x":-16,"z":-14},
-    {"id":"questboard","kind":"npc","map":"city","texts":["Tablica Zleceń","Zlecenia dzienne","Zlecenia","zlecenia questy tablica dzienne"],"x":28,"z":-68},
+    {"id":"questboard","kind":"npc","map":"city","texts":["Tablica ogłoszeń","Zlecenia dzienne","Zlecenia","zlecenia questy tablica dzienne"],"x":28,"z":-68},
     {"id":"captain","kind":"npc","map":"city","texts":["Kapitan Aldric","Kapitan straży","Quest","zadanie quest fabuła"],"x":-40,"z":6},
     {"id":"scout_meadows","kind":"npc","map":"meadows","texts":["Zwiadowczyni Mira","Zwiadowczyni","Quest","zadanie quest fabuła"],"x":-690,"z":-36},
     {"id":"scout_duskwood","kind":"npc","map":"duskwood","texts":["Zwiadowca Borin","Zwiadowca","Quest","zadanie quest fabuła"],"x":-690,"z":-36},

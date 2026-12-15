@@ -32,6 +32,8 @@
     {"color":"#E8C25A","id":"arena_gold","name":{"en":"Gold Gladiator","pl":"Gladiator Złota"},"req":{"kind":"arenaSeason","tier":"gold"}},
     {"color":"#8FD8FF","id":"arena_diamond","name":{"en":"Diamond Gladiator","pl":"Gladiator Diamentu"},"req":{"kind":"arenaSeason","tier":"diamond"}},
     {"color":"#FF9F1C","id":"arena_master","name":{"en":"Arena Master","pl":"Mistrz Areny"},"req":{"kind":"arenaSeason","tier":"master"}},
+    {"color":"#E8C25A","id":"ach_steadfast","name":{"en":"Steadfast","pl":"Wytrwały"},"req":{"desc":{"en":"Keep a series of 7 days.","pl":"Utrzymaj serię 7 dni."},"kind":"achievement","name":{"en":"Steadfast","pl":"Wytrwały"}}},
+    {"color":"#FFB04A","id":"ach_unbroken","name":{"en":"Unbroken","pl":"Niezłomny"},"req":{"desc":{"en":"Keep a series of 60 days.","pl":"Utrzymaj serię 60 dni."},"kind":"achievement","name":{"en":"Unbroken","pl":"Niezłomny"}}},
     {"color":"#C8463A","id":"ach_butcher","name":{"en":"Butcher of the Peaks","pl":"Rzeźnik Szczytów"},"req":{"desc":{"en":"Slay 50000 monsters.","pl":"Zabij 50000 potworów."},"kind":"achievement","name":{"en":"Butcher of the Peaks","pl":"Rzeźnik Szczytów"}}},
     {"color":"#7EC4E0","id":"ach_elusive","name":{"en":"The Elusive","pl":"Nieuchwytny"},"req":{"desc":{"en":"Dodge 1000 telegraphed blows.","pl":"Uniknij 1000 zapowiedzianych ciosów."},"kind":"achievement","name":{"en":"The Elusive","pl":"Nieuchwytny"}}},
     {"color":"#FF9F1C","id":"ach_fourslayer","name":{"en":"Slayer of the Four","pl":"Pogromca Czterech"},"req":{"desc":{"en":"Defeat every dungeon boss (4).","pl":"Pokonaj wszystkich bossów lochów (4)."},"kind":"achievement","name":{"en":"Slayer of the Four","pl":"Pogromca Czterech"}}},

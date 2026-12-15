@@ -3824,6 +3824,10 @@ return {
 				session = "S159",
 				why = "owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec)",
 			},
+			{
+				session = "2026-12-15",
+				why = "Q-powtarzalne (owner, SPOJNE §2): a daily notice pays by difficulty tier 0.04 / 0.06 / 0.08 of expToNext (was a flat 0.09) and 1 / 1 / 2 Hunter's Marks, the set chest 3 marks; the world event never drawn (hidden); series milestones 7/14/30/60 (cosmetic). A full week of sets 0.86 of the pre-S159 pace (was 1.04)",
+			},
 		},
 		["Seasons:POINTS.daily"] = {
 			{ session = "S159", why = "4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day" },
@@ -3836,6 +3840,10 @@ return {
 			{
 				session = "S159",
 				why = "owner 2026-10-20: a weekly contract 0.25 of expToNext (was 0.30), hunts in the level range, a hand-in template (8); set bonus 0.20 of expToNext, essence, 8 shards once per account and week from level 10, no gold (T-EC3); the boss contract unchanged",
+			},
+			{
+				session = "2026-12-15",
+				why = "Q-powtarzalne: a weekly notice pays 2 Hunter's Marks, the set chest 5 (MARKS)",
 			},
 		},
 		-- S100 (docs/DESIGN-15.md §5): the login reward
