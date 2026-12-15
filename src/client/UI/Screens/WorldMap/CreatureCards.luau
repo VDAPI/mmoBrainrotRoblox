@@ -620,10 +620,10 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 			bold = true,
 		},
 		{
-			text = T("worldmap.card.runsToday", {
+			-- audit lochy-R01 P7: "Attempts today 1/3", after the last one "next attempt tomorrow"
+			text = T(if done >= limit then "worldmap.card.runsDone" else "worldmap.card.runsToday", {
 				n = done,
 				limit = limit,
-				time = Time.format(BossScaling.untilReset(now)),
 			}),
 			color = if done >= limit then Theme.Paper.Warning else Theme.Paper.Success,
 		},
@@ -644,7 +644,7 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 		table.insert(lines, { text = luckLine, color = Theme.Paper.Heading })
 	end
 	table.insert(lines, {
-		text = T("worldmap.card.group.short", { n = limit }),
+		text = T("worldmap.card.group.short"), -- audit lochy-R01 P3: "For 2-5 players, best 3"
 		color = Theme.Paper.TextMuted,
 	})
 	table.insert(lines, whereLine(ctx, gate.map, gate.x, gate.z))

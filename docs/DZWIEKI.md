@@ -136,6 +136,18 @@ GitHub z plikami licencji/podziękowań: `lavenderdotpet/CC0-Public-Domain-Sound
 | vs_ui_worldboss_victory_1 | boss świata pokonany | Victory Fanfare Short · cynicmusic |
 | vs_ui_achievement_1 | osiągnięcie | Music Jingles · Kenney |
 
+## Sygnały bossów (do wgrania, audyt lochy R01 P7)
+
+Cztery krótkie (0,5–1 s), wyraźnie różne sygnały walki z bossem. Do czasu wgrania grają zastępstwa (podane obok),
+więc gra działa bez nich. Pliki: `Downloads\do_wgrania`, potem skrypt jak wyżej (nazwa pliku = nazwa poniżej).
+
+| Plik | Do czego | Teraz gra (zastępstwo) |
+|---|---|---|
+| vs_boss_signal_run_1 | wielki cios: uciekaj (alarm z napisem) | alarm zwykłego ostrzeżenia, niżej |
+| vs_boss_signal_together_1 | złoty krąg: stańcie razem | róg bossa świata (vs_ui_worldboss_spawn_1) |
+| vs_boss_signal_mark_1 | piętno na graczu: odejdź od grupy | aggro nieumarłego, niżej |
+| vs_boss_signal_channel_1 | zaklęcie do przerwania | dźwięk rzucania czaru, niżej |
+
 ## Muzyka (14)
 
 Wszystkie CC0 (opengameart.org; pliki z repozytoriów `feuvan/abyssfire`, `Kaesual/grudgelands`,

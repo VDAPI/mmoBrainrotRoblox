@@ -2,7 +2,8 @@
 -- The numbers behind the boss gates' show (Data/BossGates): how much dread a player feels at a distance from the door
 -- (0 far away .. 1 at the door, smooth both ends), mixing a value between its far and near ends, when the boss's roar
 -- comes next, and the arrival flight's camera at a moment (height, distance and turn round the arena's centre, eased).
--- Pure (Controllers/BossGateController, Controllers/BossIntroController).
+-- Pure (Controllers/BossGateController, Controllers/BossIntroController). Since lochy R01 also the gate's mood from
+-- today's attempts and the plate over the door.
 
 local GateDread = {}
 
@@ -69,6 +70,43 @@ function GateDread.plan(left: number, minFlight: number, first: boolean): "full"
 		return "full"
 	end
 	return "short"
+end
+
+-- Lochy R01 (owner 2026-12-15, audit "bramy" P1): what the gate knows of today's attempts. "ready" = attempts left and
+-- the boss not beaten today, "beaten" = beaten today with attempts left (the gate goes quiet: no roar, no heartbeat),
+-- "spent" = every attempt of today used (the gate sleeps: dim runes and light, no roar, no drone).
+export type GateMood = "ready" | "beaten" | "spent"
+
+function GateDread.mood(runs: number, kills: number, limit: number): GateMood
+	local mood: GateMood = if runs >= limit then "spent" elseif kills > 0 then "beaten" else "ready"
+	return mood
+end
+
+-- The one-line plate over the door: a localisation key and its arguments. `canEnter` = the character's level is high
+-- enough ("⚔ ready" on a ready gate).
+function GateDread.plate(
+	mood: GateMood,
+	runs: number,
+	kills: number,
+	limit: number,
+	level: number,
+	canEnter: boolean
+): (string, { [string]: any })
+	local args = { n = math.min(runs, limit), limit = limit, level = level }
+	if mood == "spent" then
+		return if kills > 0 then "bossGate.plate.spentBeaten" else "bossGate.plate.spent", args
+	end
+	if mood == "beaten" then
+		return "bossGate.plate.beaten", args
+	end
+	return if canEnter then "bossGate.plate.ready" else "bossGate.plate.level", args
+end
+
+-- The arrival scene's cards (audit "bramy" P2/P3): the first fight with a boss gets the camera's flight, the letterbox
+-- bars while it flies and the big title card; every later one the summoning, the burst and a small card at the top.
+-- `first` = the character never fought this boss (character.bossSeen, set by the server).
+function GateDread.arrival(first: boolean): { flight: boolean, bars: boolean, big: boolean }
+	return { flight = first, bars = first, big = first }
 end
 
 -- The name and the epithet of a boss from its full name ("Grimrok, Wódz Goblinów" -> "Grimrok", "Wódz Goblinów").

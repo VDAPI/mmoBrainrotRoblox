@@ -2,8 +2,8 @@
 -- Boss dungeons (DESIGN §16). One group at a time per dungeon on a server. The leader (or a solo player)
 -- enters at the gate in the cave; party members within 20 studs come along if they meet the level
 -- (boss − 5) and have kills left today (S30: Config.Boss.dailyRuns per boss; others are told why they stay).
--- After a 5 s countdown the boss appears (Entities/Boss). The run fails after 15 minutes or when nobody is left
--- fighting: everyone is sent out and the boss resets. On a kill: EXP and gold from the party pool (S134b,
+-- After a 5 s countdown the boss appears (Entities/Boss). The run fails at its time limit (Logic/DungeonRules) or when
+-- nobody is left fighting: everyone is sent out and the boss resets. On a kill: EXP and gold from the party pool (S134b,
 -- Logic/PartyLoot); every winner gets one item
 -- in an own bag nobody else sees (FIX 2026-10-09, Loot.rollBossItem: Mythic 1 %, Legendary 6 %, +1 % each per kill
 -- of this boss today, else Unique / Heroic) with materials and a chance of a legendary blessing; one daily run used
@@ -11,11 +11,15 @@
 -- through the exit portal.
 -- S60: Fortune of the winners (Logic/Luck.boss: Legendary multiplier, Unique -> Heroic, a second item), the class
 -- variety bonus on the boss EXP and a fight summary (damage share, healing, shields) on every winner's reward card.
--- Fighters see the state branch `boss` = { id, nameKey, hp, maxHp, phase, endsAt, enraged, shielded, staggered,
--- channel? } (S134: `channel` = { id, endsAt, need, done } while the boss channels a spell to break).
+-- Fighters see the state branch `boss` = { id, nameKey, hp, maxHp, phase, endsAt, enrageAt?, furyAt?, enraged, shielded,
+-- staggered, channel? } (S134: `channel` = { id, endsAt, need, done } while the boss channels a spell to break).
 -- S134f: a leader with a member able to come along asks "Ready?" first (Logic/ReadyCheck, state branch `readyCheck`,
 -- remote DungeonReady, 3-2-1, then the gate checks again); the fight summary comes from FightLogService (the S60 healing /
 -- shield / intercept books moved there) with the time, deaths, dodged blows and the party's loot on the reward card.
+-- Audit lochy-R01 (owner 2026-12-15, Logic/DungeonRules): a member who falls may come back at the arena's entry
+-- (Config.Boss.returns per party and entry, DeathService asks TakeReturn); the run's limit ends at the fury's wall (~10
+-- min); after a win the state branch `dungeonExit` counts down to the release ("Leave now": LeaveDungeon); a taken gate
+-- keeps a queue of leaders ("Notify me": DungeonQueue), a free dungeon waits Config.Boss.queueHold s for the first one.
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -34,6 +38,7 @@ local Boss = require(script.Parent.Parent.Entities.Boss)
 local BossScaling = require(Shared.Logic.BossScaling)
 local Bosses = require(Shared.Data.Bosses)
 local Clock = require(Shared.Util.Clock)
+local DungeonRules = require(Shared.Logic.DungeonRules)
 local Exp = require(Shared.Logic.Exp)
 local FightStats = require(Shared.Logic.FightStats)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -102,6 +107,10 @@ type Run = {
 	fightId: number?, -- S134f: the FightLogService fight while the boss is up (healing, shields, intercepts: S60 / S61)
 	-- S157 (Logic/LevelLock): the highest level that may fight the boss and its helpers (nil: /boss spawn, no cap)
 	cap: number?,
+	-- audit lochy-R01 P1: comebacks left to the party in this entry (Config.Boss.returns); a fallen member respawns at the
+	-- arena's entry instead of the cave while any are left and the run is neither won nor lost
+	returns: number,
+	failed: boolean,
 }
 
 local PlayerStateService: any
@@ -131,6 +140,8 @@ end
 
 local rng = Rng.new()
 local runs: { [string]: Run } = {}
+-- audit lochy-R01 P5: the gate queue of each region (Logic/DungeonRules; leaders' UserIds)
+local queues: { [string]: DungeonRules.Queue } = {}
 
 -- S134f: a ready check at a dungeon gate (one per dungeon; the dungeon counts as busy meanwhile).
 type Pending = {
@@ -217,8 +228,16 @@ local function clearState(player: Player)
 	end
 end
 
+-- audit lochy-R01 P2: the exit countdown after a win (state `dungeonExit` = { at = server time everyone is sent out })
+local function clearExit(player: Player)
+	if player.Parent ~= nil and PlayerStateService.HasState(player) then
+		PlayerStateService.Set(player, { "dungeonExit" }, nil)
+	end
+end
+
 local function sendOut(run: Run, player: Player)
 	clearState(player)
+	clearExit(player)
 	local cave = caveOf(run.region)
 	local at = entranceCFrame(run.region)
 	if cave and onMap(player, run.mapId) then
@@ -263,6 +282,7 @@ local function fail(run: Run, key: string)
 		FightLogService.End(run.fightId, "fail") -- S134f
 		run.fightId = nil
 	end
+	run.failed = true
 	useAttempt(run)
 	announce(run, key, { boss = `@{run.def.nameKey}` })
 	task.delay(2.5, function()
@@ -473,8 +493,10 @@ local function win(run: Run)
 	end
 	run.boss = nil
 	announce(run, "dungeon.victory", { boss = `@{run.def.nameKey}` })
+	local exitAt = Workspace:GetServerTimeNow() + Bosses.RELEASE_AFTER
 	for _, member in present(run) do
 		clearState(member)
+		PlayerStateService.Set(member, { "dungeonExit" }, { at = exitAt })
 	end
 	local drops = reward(run, position)
 	-- S134f: the after-fight summary of every party member (the reward card already has it; the fight log keeps it)
@@ -498,11 +520,23 @@ local function publish(run: Run)
 		maxHp = monster.stats.maxHp,
 		phase = boss.phase,
 		endsAt = run.endsAt,
+		-- audit lochy R01 (P6): when the enrage and the fury come (server time, whole seconds: the bar counts down to
+		-- them instead of the 15 min limit)
+		enrageAt = nil :: number?,
+		furyAt = nil :: number?,
 		enraged = boss.enraged,
 		shielded = monster.invulnerable == true,
 		staggered = boss:IsStaggered(), -- S134
 		channel = nil :: any,
+		returns = run.returns, -- audit lochy-R01 P1: the party's comebacks left
+		maxReturns = Config.Boss.returns,
 	}
+	if not run.def.world then
+		local at = Workspace:GetServerTimeNow() - (os.clock() - boss.startedAt)
+		value.enrageAt = math.floor(at + run.def.enrageAfter + 0.5)
+		local fury = BossScaling.furyStart(run.def)
+		value.furyAt = if fury then math.floor(at + fury + 0.5) else nil
+	end
 	-- S134: the channel to break (end in server time, need / done as shares of the max HP)
 	local channel = boss:ChannelState()
 	if channel then
@@ -588,6 +622,8 @@ end
 local function start(region: string, leader: Player, members: { Player }, forced: boolean?): Run
 	local def = Bosses.forRegion(region) :: Bosses.BossDef
 	local mapId = `dungeon_{region}`
+	-- audit lochy-R01 P4: the limit ends at the real wall (the fury), not at a 15:00 nobody reaches
+	local limit = DungeonRules.timeLimit(def)
 	local run: Run = {
 		region = region,
 		def = def,
@@ -596,8 +632,8 @@ local function start(region: string, leader: Player, members: { Player }, forced
 		leaderName = nameOf(leader),
 		members = members,
 		startedAt = os.clock(),
-		endsAt = Workspace:GetServerTimeNow() + def.timeLimit + Bosses.COUNTDOWN,
-		deadline = os.clock() + def.timeLimit + Bosses.COUNTDOWN,
+		endsAt = Workspace:GetServerTimeNow() + limit + Bosses.COUNTDOWN,
+		deadline = os.clock() + limit + Bosses.COUNTDOWN,
 		boss = nil,
 		cleared = false,
 		releaseAt = nil,
@@ -605,11 +641,14 @@ local function start(region: string, leader: Player, members: { Player }, forced
 		warned = {},
 		fightId = nil,
 		cap = if forced then nil else LevelLock.maxLevel(def.level),
+		returns = Config.Boss.returns,
+		failed = false,
 	}
 	runs[region] = run
 	for i, member in members do
 		local x = (i - (#members + 1) / 2) * 5
-		task.spawn(TravelService.TeleportToMap, member, mapId, WorldService.GroundCFrame(mapId, x, 55))
+		-- lochy R01 (audit "bramy" P6): the party starts 40 studs from the fight's centre (0, -10), was 65
+		task.spawn(TravelService.TeleportToMap, member, mapId, WorldService.GroundCFrame(mapId, x, 30))
 	end
 	task.delay(1.5, function()
 		if runs[region] == run then
@@ -620,7 +659,15 @@ local function start(region: string, leader: Player, members: { Player }, forced
 			local spawnAt = Workspace:GetServerTimeNow() + Bosses.COUNTDOWN - 0.5
 			for _, member in run.members do
 				if member.Parent then
-					Net.Fire(member, "BossIntro", region, centre, spawnAt)
+					-- lochy R01 (audit "bramy" P3): the camera's flight and the big card only at the character's first
+					-- fight with this boss (kept for good in character.bossSeen)
+					local char = character(member)
+					local seen = char and char.bossSeen
+					local first = not (type(seen) == "table" and seen[def.id] == true)
+					if char and first then
+						PlayerStateService.Set(member, { "character", "bossSeen", def.id }, true)
+					end
+					Net.Fire(member, "BossIntro", region, centre, spawnAt, first)
 				end
 			end
 		end
@@ -660,7 +707,7 @@ local function blocker(player: Player, def: Bosses.BossDef): (string?, number?)
 	end
 	local now = Clock.now()
 	if BossScaling.isLocked(char.bossRuns, def.id, now, Config.Boss.dailyRuns) then
-		return "dungeon.reason.locked", BossScaling.untilReset(now)
+		return "dungeon.reason.locked", nil -- audit lochy-R01 P7: "next attempt tomorrow", no countdown
 	end
 	if ResourceService.IsDead(player) then
 		return "dungeon.reason.dead", nil
@@ -690,6 +737,80 @@ local function nearEntrance(player: Player, region: string, range: number?): boo
 	return at ~= nil and root ~= nil and (root.Position - at).Magnitude <= (range or Portals.SERVER_RANGE)
 end
 
+-- audit lochy-R01 P5: the gate queue ---------------------------------------------------------------------------
+
+local function queueOf(region: string): DungeonRules.Queue
+	local queue = queues[region]
+	if not queue then
+		queue = DungeonRules.newQueue()
+		queues[region] = queue
+	end
+	return queue
+end
+
+-- The party's leader (the queue holds leaders).
+local function leaderOf(player: Player): Player
+	local party = PartyService.Get(player)
+	return if party then party.leader else player
+end
+
+local function online(id: number): boolean
+	return Players:GetPlayerByUserId(id) ~= nil
+end
+
+-- The leader a free dungeon waits for (Config.Boss.queueHold), nil when it waits for nobody.
+local function heldFor(region: string, now: number): number?
+	local queue = queues[region]
+	if not queue or not queue.held or now >= queue.heldUntil or runs[region] or checks[region] then
+		return nil
+	end
+	return queue.held
+end
+
+-- A free dungeon calls the first waiting leader (and the party) to the gate.
+local function stepQueues(now: number)
+	for region, queue in queues do
+		if not runs[region] and not checks[region] then
+			local id = DungeonRules.advance(queue, now, Config.Boss.queueHold, online)
+			local leader = id and Players:GetPlayerByUserId(id)
+			local def = Bosses.forRegion(region)
+			if leader and def then
+				for _, member in PartyService.Members(leader) do
+					Net.Fire(
+						member,
+						"Toast",
+						"dungeon.queue.free",
+						{ boss = `@{def.nameKey}`, seconds = Config.Boss.queueHold },
+						"success"
+					)
+				end
+			end
+		end
+	end
+end
+
+-- DungeonQueue(region, join): "Notify me" at a taken gate (the leader), or leaving the line.
+local function queueAnswer(player: Player, region: string, join: boolean): (boolean, string?)
+	local def = Bosses.forRegion(region)
+	if not def then
+		return false, "error.badRequest"
+	end
+	local queue = queueOf(region)
+	if not join then
+		DungeonRules.leave(queue, player.UserId)
+		return true, nil
+	end
+	if not PartyService.IsLeader(player) then
+		return false, "dungeon.notLeader"
+	end
+	local held = heldFor(region, os.clock())
+	if not runs[region] and not checks[region] and (held == nil or held == player.UserId) then
+		return false, "dungeon.queue.notBusy"
+	end
+	DungeonRules.join(queue, player.UserId)
+	return true, nil
+end
+
 local function info(player: Player, region: string): (boolean, string?, any)
 	local def = Bosses.forRegion(region)
 	if not def then
@@ -699,6 +820,12 @@ local function info(player: Player, region: string): (boolean, string?, any)
 	local members = {}
 	local self = character(player)
 	local now = Clock.now()
+	-- P5: the place in the gate queue of the player's leader, and whom a free dungeon waits for
+	local leaderId = leaderOf(player).UserId
+	local queue = queues[region]
+	local place = if queue then DungeonRules.position(queue, leaderId) else nil
+	local held = heldFor(region, os.clock())
+	local heldBy = if held and held ~= leaderId then Players:GetPlayerByUserId(held) else nil
 	-- ROZWOJ 6.4: the chance with the party's Fortune (the whole party; solo the player).
 	local chances = Loot.bossChances(
 		def.id,
@@ -733,9 +860,15 @@ local function info(player: Player, region: string): (boolean, string?, any)
 			required = BossScaling.requiredLevel(def.level),
 			maxLevel = LevelLock.maxLevel(def.level), -- S157
 			built = WorldService.IsBuilt(`dungeon_{region}`),
-			busy = run ~= nil or checks[region] ~= nil, -- S134f: a ready check holds the gate too
-			leaderName = if run then run.leaderName else nil,
+			busy = run ~= nil or checks[region] ~= nil or heldBy ~= nil, -- S134f: a ready check holds the gate too
+			leaderName = if run then run.leaderName elseif heldBy then nameOf(heldBy) else nil,
 			endsAt = if run then run.endsAt else nil,
+			-- P5: the gate waits for another leader from the queue until this server time
+			heldUntil = if heldBy and queue
+				then Workspace:GetServerTimeNow() + math.max(0, queue.heldUntil - os.clock())
+				else nil,
+			queuePlace = place, -- nil: not waiting; 0: the dungeon waits for this party
+			queueLength = if queue then #queue.ids else 0,
 			isLeader = PartyService.IsLeader(player),
 			members = members,
 			-- S30: today's kills of this boss, the limit, seconds to the reset and the personal roll chances.
@@ -951,9 +1084,17 @@ local function enter(player: Player, region: string): (boolean, string?)
 	if checkOf(player) then
 		return false, "dungeon.ready.waiting"
 	end
+	-- P5: a free dungeon waits a moment for the first party in the gate queue
+	local queue = queues[region]
+	if queue and not DungeonRules.mayEnter(queue, player.UserId, os.clock()) then
+		return false, "dungeon.queue.held"
+	end
 	local reason = blocker(player, def)
 	if reason then
 		return false, reason
+	end
+	if queue then
+		DungeonRules.entered(queue, player.UserId)
 	end
 	local entering = gather(player, def, PartyService.Members(player))
 	if #entering < 2 then
@@ -980,6 +1121,7 @@ end
 local function step()
 	local now = os.clock()
 	stepChecks(now) -- S134f
+	stepQueues(now) -- audit lochy-R01 P5
 	for _, run in runs do
 		if run.cleared then
 			if (run.releaseAt and now >= run.releaseAt) or #present(run) == 0 then
@@ -1039,6 +1181,47 @@ function DungeonService.InRun(player: Player): boolean
 		end
 	end
 	return false
+end
+
+-- audit lochy-R01 P1: the fight `player` fell in (a member on the run's map, neither won nor lost), or nil.
+local function fightOf(player: Player): Run?
+	for _, run in runs do
+		if table.find(run.members, player) and not run.cleared and not run.failed and onMap(player, run.mapId) then
+			return run
+		end
+	end
+	return nil
+end
+
+-- P1 (DeathService): the party's comebacks left in the fight `player` fell in, nil when there is no such fight.
+function DungeonService.ReturnsLeft(player: Player): number?
+	local run = fightOf(player)
+	return if run then run.returns else nil
+end
+
+-- P1 (DeathService, "back to the fight"): spends one of the party's comebacks and returns where `player` stands up (the
+-- arena's entry, facing the boss), or nil when none is left (the cave as before).
+function DungeonService.TakeReturn(player: Player): CFrame?
+	local run = fightOf(player)
+	if not run or run.returns <= 0 then
+		return nil
+	end
+	run.returns -= 1
+	announce(run, "dungeon.returned", { name = nameOf(player) })
+	local at = WorldService.GroundCFrame(run.mapId, 0, 30) -- where the party arrives (start)
+	local centre = WorldService.GroundCFrame(run.mapId, 0, -10).Position
+	return CFrame.lookAt(at.Position, Vector3.new(centre.X, at.Position.Y, centre.Z))
+end
+
+-- P2: "Leave now" after a win (the exit countdown): out to the gate at once.
+local function leaveNow(player: Player): (boolean, string?)
+	for _, run in runs do
+		if run.cleared and table.find(run.members, player) and onMap(player, run.mapId) then
+			sendOut(run, player)
+			return true, nil
+		end
+	end
+	return false, "error.wrongPhase"
 end
 
 -- S57 (ROZWOJ 2.7, 2.9, 2.10): at the entrance of some boss dungeon (on its cave map, within 52 studs of the gate's
@@ -1148,6 +1331,9 @@ function DungeonService.Start()
 	Net.Handle("EnterDungeon", enter)
 	-- S134f: the ready check (answers; a member who leaves the party, dies or quits calls it off)
 	Net.Handle("DungeonReady", readyAnswer)
+	-- audit lochy-R01: the gate queue (P5) and "Leave now" after a win (P2)
+	Net.Handle("DungeonQueue", queueAnswer)
+	Net.Handle("LeaveDungeon", leaveNow)
 	PartyService.Changed:Connect(function(party: any)
 		for _, member in party.members do
 			cancelChecksWith(member)
@@ -1180,6 +1366,9 @@ function DungeonService.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		cancelChecksWith(player) -- S134f
+		for _, queue in queues do
+			DungeonRules.leave(queue, player.UserId)
+		end
 		for _, run in runs do
 			local index = table.find(run.members, player)
 			if index and run.leader == player and #run.members > 1 then

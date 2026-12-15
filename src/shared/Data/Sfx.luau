@@ -192,10 +192,26 @@ local defs: { [string]: Def } = {
 	["skill.default.trap"] = d("trap set metal click", 0.6, 90, { ids = { "rbxassetid://12222170" } }),
 	["skill.default.call"] = d("hawk screech bird call", 0.6, 90, { ids = { "rbxassetid://15675062723" } }),
 	["telegraph.warn"] = d("warning alarm magic hum short", 0.55, 120, { ids = { "rbxassetid://12221990" } }),
-	-- S134: the party mechanics of bosses 2.0 (no ids yet: the owner picks them, docs/ASSETS.md)
-	["boss.mechanic.mark"] = d("dark curse brand ominous whisper", 0.7, 150),
-	["boss.mechanic.split"] = d("heavy rumble incoming impact gather", 0.7, 150),
-	["boss.mechanic.channel"] = d("magic channel spell chant rising", 0.7, 200),
+	-- S134: the party mechanics of bosses 2.0. Audit lochy R01 (P7): each its own sound (they were silent): stand-ins
+	-- from the pack and the Creator Store until the owner uploads the signal files (UPLOADS, docs/DZWIEKI.md)
+	["boss.mechanic.mark"] = d(
+		"dark curse brand ominous whisper",
+		0.7,
+		150,
+		{ pitch = { 0.88, 0.9 }, ids = { AudioIds.vs_mob_undead_aggro_1 or "rbxassetid://12221990" } }
+	),
+	["boss.mechanic.split"] = d(
+		"heavy rumble incoming impact gather",
+		0.7,
+		150,
+		{ pitch = FLAT, ids = { AudioIds.vs_ui_worldboss_spawn_1 or "rbxassetid://12221944" } }
+	),
+	["boss.mechanic.channel"] = d(
+		"magic channel spell chant rising",
+		0.7,
+		200,
+		{ pitch = { 0.86, 0.9 }, ids = { "rbxassetid://15675012262" } }
+	),
 	-- Interface (2D).
 	["ui.loot"] = d(
 		"item pickup bag rustle",
@@ -233,12 +249,13 @@ local defs: { [string]: Def } = {
 	["ui.worldboss.spawn"] = d("deep war horn blast distant giant awakening", 0.7, 0, { ui = true, pitch = FLAT }),
 	["ui.worldboss.victory"] = d("epic victory fanfare choir short", 0.7, 0, { ui = true, pitch = FLAT }),
 	-- S151: an achievement done (Hud/AchievementToast); silent until the owner picks an id (docs/ASSETS.md)
-	-- S160: the warning banner of a boss's big attack (the telegraph's alarm, lower and louder)
+	-- S160: the warning banner of a boss's big attack; audit lochy R01 (P7): no longer the very sound of the plain
+	-- warning: its stand-in plays lower until the owner's "get out" signal is uploaded (UPLOADS)
 	["ui.boss.danger"] = d(
 		"boss big attack warning alarm deep",
 		0.8,
 		0,
-		{ ui = true, pitch = FLAT, cooldown = 1, ids = { "rbxassetid://12221990" } }
+		{ ui = true, pitch = { 0.86, 0.86 }, cooldown = 1, ids = { "rbxassetid://12221990" } }
 	),
 	["ui.achievement"] = d("achievement unlocked bright chime short", 0.6, 0, { ui = true, pitch = FLAT }),
 }
@@ -736,6 +753,11 @@ local UPLOADS: { [string]: { string } } = {
 	["ui.worldboss.spawn"] = { "vs_ui_worldboss_spawn_1" },
 	["ui.worldboss.victory"] = { "vs_ui_worldboss_victory_1" },
 	["ui.achievement"] = { "vs_ui_achievement_1" },
+	-- audit lochy R01 (P7): the boss signals (to upload: docs/DZWIEKI.md "Sygnały bossów")
+	["ui.boss.danger"] = { "vs_boss_signal_run_1" },
+	["boss.mechanic.split"] = { "vs_boss_signal_together_1" },
+	["boss.mechanic.mark"] = { "vs_boss_signal_mark_1" },
+	["boss.mechanic.channel"] = { "vs_boss_signal_channel_1" },
 }
 Sfx.WEAPON_UPLOADS = table.freeze({
 	["weapon.blade.swing"] = series("vs_w_blade_swing", 3),

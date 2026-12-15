@@ -15,6 +15,11 @@
 -- and 64 tall, which left M 24 px: now the HP fills the strip with the name and the phase on it and the time at its
 -- end (the HP numbers are the target frame's), the channel to break covers it while it runs. A new fight message
 -- takes the place of the last one at once.
+-- Audit lochy-R01 (owner 2026-12-15): after a win the boss bar's place shows "Exit in 0:45 · Leave now" (state
+-- `dungeonExit`, LeaveDungeon), the gate window gets "Find a party" (PartyController.OpenFinder with this boss).
+-- Audit lochy R01 (P6, Logic/BossClock): the HP bar carries a mark at each phase threshold (70 %, 35 %; a passed one
+-- dims) and the clock counts to the enrage ("Enrage in 2:10"), then to the fury, then the limit; a phone's strip is
+-- TopBand.PHONE_BOSS_H (28) tall.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,7 +27,9 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local BossReward = require(script.Parent.Parent.UI.Screens.BossReward)
+local Button = require(script.Parent.Parent.UI.Components.Button)
 local Device = require(script.Parent.Parent.UI.Device)
+local BossClock = require(ReplicatedStorage.Shared.Logic.BossClock)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
 local ChannelBar = require(script.Parent.Parent.UI.Components.ChannelBar)
@@ -36,6 +43,7 @@ local HudGate = require(script.Parent.Parent.UI.HudGate)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
@@ -65,7 +73,8 @@ local ANNOUNCE_SECONDS = 3
 local region = scope:Value(nil :: string?)
 local announcement: Notify.Handle? = nil -- the fight's last message on the alert line
 
-local PHONE_TIME = 64 -- a phone's "⌛ m:ss" at the strip's end
+local PHONE_TIME = 118 -- a phone's clock at the strip's end ("Szał za m:ss")
+local MAX_MARKS = 3 -- phase marks on the HP bar (bosses have 2 thresholds)
 
 local function bossBar(): Instance
 	local boss = State.Value({ "boss" })
@@ -99,6 +108,39 @@ local function bossBar(): Instance
 		return scope:Computed(function(use): T
 			return if use(phone) then strip else pc
 		end)
+	end
+	-- audit lochy R01 (P6): the phase thresholds of this boss as marks on the HP bar (a passed one dims)
+	local marks = scope:Computed(function(use): { number }
+		local b = use(boss)
+		local def = if type(b) == "table" and type(b.id) == "string" then Bosses.get(b.id) else nil
+		return BossClock.marks(if def then def.phases else nil)
+	end)
+	local function phaseMarks(): { Instance }
+		local out = {}
+		for i = 1, MAX_MARKS do
+			table.insert(
+				out,
+				scope:New("Frame")({
+					Name = `PhaseMark{i}`,
+					AnchorPoint = Vector2.new(0.5, 0),
+					BorderSizePixel = 0,
+					ZIndex = 3,
+					Size = UDim2.new(0, 3, 1, 0),
+					BackgroundColor3 = Theme.Brass.Bright,
+					Visible = scope:Computed(function(use): boolean
+						return use(marks)[i] ~= nil
+					end),
+					Position = scope:Computed(function(use): UDim2
+						return UDim2.fromScale(use(marks)[i] or 0, 0)
+					end),
+					BackgroundTransparency = scope:Computed(function(use): number
+						local share = use(marks)[i]
+						return if share and use(ratio) < share then 0.6 else 0
+					end),
+				})
+			)
+		end
+		return out
 	end
 	return scope:New("Frame")({
 		Name = "BossBar",
@@ -179,6 +221,7 @@ local function bossBar(): Instance
 						TextStrokeTransparency = 0.3,
 						ZIndex = 2,
 					}),
+					phaseMarks() :: any,
 				},
 			}),
 			-- S134: the channel bar (purple fill = damage dealt of the damage that breaks it, the time left);
@@ -195,7 +238,8 @@ local function bossBar(): Instance
 					Size = pick(UDim2.new(1, -220, 0, 22), UDim2.fromScale(1, 1)),
 				}),
 			}),
-			-- The fight lasts at most Bosses.timeLimit; the time left turns yellow under 3 min and red under 1 min.
+			-- The fight lasts at most Bosses.timeLimit; the clock counts to the enrage, the fury (red), then the limit;
+			-- it turns yellow under 3 min and red under 1 min.
 			-- A phone: "⌛ m:ss" at the strip's right end.
 			scope:New("TextLabel")({
 				Name = "TimeLeft",
@@ -210,8 +254,14 @@ local function bossBar(): Instance
 					if type(b) ~= "table" then
 						return ""
 					end
-					local left = Time.format(Time.remaining(b.endsAt or 0, use(now)))
-					if use(phone) then
+					-- audit lochy R01 (P6): the enrage, then the fury, then the limit (Logic/BossClock)
+					local kind, seconds = BossClock.next(b, use(now))
+					local left = Time.format(seconds)
+					if kind == "enrage" then
+						return `⌛ {Text.get(use, "boss.enrageIn", { time = left })}`
+					elseif kind == "fury" then
+						return `⌛ {Text.get(use, "boss.furyIn", { time = left })}`
+					elseif use(phone) then
 						return `⌛ {left}`
 					end
 					return `⌛ {Text.get(use, "boss.timeLeft", { time = left })}`
@@ -220,13 +270,105 @@ local function bossBar(): Instance
 				TextSize = pick(Theme.TextSize.Large, Theme.TextSize.Small),
 				TextColor3 = scope:Computed(function(use): Color3
 					local b = use(boss)
-					local left = if type(b) == "table" then Time.remaining(b.endsAt or 0, use(now)) else math.huge
+					if type(b) ~= "table" then
+						return Theme.Iron.Text
+					end
+					local kind, left = BossClock.next(b, use(now))
+					if kind == "fury" then
+						return Theme.Iron.Danger
+					end
 					return if left <= 60
 						then Theme.Iron.Danger
 						elseif left <= 180 then Theme.Iron.Warning
 						else Theme.Iron.Text
 				end),
 				TextStrokeTransparency = 0.25,
+			}),
+		},
+	})
+end
+
+-- Audit lochy-R01 P2: after a win, where the boss bar stood: "Exit in 0:45" and "Leave now" (state `dungeonExit`).
+local function exitBar(): Instance
+	local exit = State.Value({ "dungeonExit" })
+	local map = State.Value({ "character", "location", "map" }) -- gone through the exit portal: no countdown left
+	local now = scope:Value(Workspace:GetServerTimeNow())
+	table.insert(
+		scope,
+		RunService.Heartbeat:Connect(function()
+			if Fusion.peek(exit) ~= nil then
+				now:set(Workspace:GetServerTimeNow())
+			end
+		end)
+	)
+	local phone = scope:Computed(function(use): boolean
+		return use(PhoneLayout.Compact)
+	end)
+	local rect = scope:Computed(function(use): TopBand.Rect
+		local size: Vector2 = use(Scale.HudSize)
+		local device: TopBand.Device = if use(phone) then "phone" elseif use(Device.Touch) then "tablet" else "pc"
+		return TopBand.bossBar(device, size.X, size.Y)
+	end)
+	local leaving = false
+	return scope:New("Frame")({
+		Name = "DungeonExit",
+		Position = scope:Computed(function(use): UDim2
+			local r = use(rect)
+			return UDim2.fromOffset(r.left, r.top)
+		end),
+		Size = scope:Computed(function(use): UDim2
+			local r = use(rect)
+			return UDim2.fromOffset(r.right - r.left, math.max(36, math.min(52, r.bottom - r.top)))
+		end),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			local at = use(map)
+			return type(use(exit)) == "table" and type(at) == "string" and string.sub(at, 1, 8) == "dungeon_"
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 12),
+			}),
+			scope:New("TextLabel")({
+				Name = "Left",
+				LayoutOrder = 1,
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.fromScale(0, 1),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					local e = use(exit)
+					local at = if type(e) == "table" and type(e.at) == "number" then e.at else 0
+					return Text.get(use, "dungeon.exitIn", { time = Time.format(Time.remaining(at, use(now))) })
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = scope:Computed(function(use): number
+					return if use(phone) then Theme.TextSize.Small else Theme.TextSize.Large
+				end),
+				TextColor3 = Theme.Brass.Bright,
+				TextStrokeTransparency = 0.3,
+			}),
+			Button(scope, {
+				Name = "LeaveNow",
+				LayoutOrder = 2,
+				Surface = "iron",
+				Variant = "secondary",
+				Size = UDim2.new(0, 170, 1, 0),
+				TextSize = Theme.TextSize.Small,
+				Text = Text.T(scope, "dungeon.leaveNow"),
+				OnClick = function()
+					if leaving then
+						return
+					end
+					leaving = true
+					task.spawn(function()
+						NetCall.invoke("LeaveDungeon")
+						leaving = false
+					end)
+				end,
 			}),
 		},
 	})
@@ -365,10 +507,19 @@ function DungeonController.Init(registry)
 				Close = function()
 					WindowManager.Close("dungeon")
 				end,
+				-- audit lochy-R01 P3: the party finder with this boss
+				FindParty = function()
+					local at = Fusion.peek(region)
+					if at then
+						WindowManager.Close("dungeon")
+						RegistryRef.Get("PartyController").OpenFinder("boss", at) -- the finder's boss targets are regions
+					end
+				end,
 			})
 		end,
 	})
 	bossBar().Parent = HudGate.Layer(UIController.GetLayer("Screens")) -- owner 2026-10-21: not over the loading screen
+	exitBar().Parent = HudGate.Layer(UIController.GetLayer("Screens")) -- audit lochy-R01 P2
 	ReadyCheck.watch(scope) -- S134f: the ready check at the gate (a prompt)
 end
 

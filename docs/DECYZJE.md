@@ -6840,3 +6840,11 @@
 - Kamienie: 14 → 4 (Powrotu, Podróży i wieczne), loch = miejsce Kamienia Podróży; stare zamieniane 1:1
   (Logic/StoneRenames). Odpoczynek przedmiotu z `cd` widoczny na polu (UI/RestClock). Do decyzji właściciela: podróż
   pod loch Łąk 500 → 800 zł, przepis wiecznego kamienia 500 tys. → 100 tys. zł.
+### Lochy: powroty, wyjście, uczciwy zegar, kolejka (audyt lochy-R01, właściciel 2026-12-15)
+- Śmierć w trwającej walce z bossem: zamiast „U wejścia do lochu” przycisk „Do walki (n)”: wstajesz przy wejściu na
+  arenę z 50% HP. Drużyna ma `Config.Boss.returns` = 3 powroty na wejście; wybicie wszystkich dalej kończy próbę.
+- Limit walki = start furii + `Config.Boss.furyGrace` (60 s) = ok. 10 min (`Logic/DungeonRules.timeLimit`), nie 15:00.
+- Po zwycięstwie w miejscu paska bossa „Wyjście za 0:45” + „Wyjdź teraz” (stan `dungeonExit`, remote `LeaveDungeon`).
+- Brama: „Dla 2–5 graczy, najlepiej 3” z zasadami pod (i), „Próby dziś 1/3” (po trzeciej „następna próba jutro”),
+  „Szukaj grupy” otwiera wyszukiwarkę z tym bossem. Zajęta brama: „Powiadom mnie” (kolejka liderów, miejsce w oknie);
+  wolny loch czeka `queueHold` = 60 s na pierwszego z kolejki (toast do całej grupy).

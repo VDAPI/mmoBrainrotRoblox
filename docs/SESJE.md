@@ -16924,3 +16924,8 @@ MapSymbol, WorldMap/Panels), mapa-okno-s (WorldMap/init, Overlay, Edges, GroundM
 nawigacja-s (NavController, GuidePointer, StoryGuide, MapRoute.route, CardKit, QuestController), kamienie (Items,
 StonePlaces, StoneRenames, StonePicker, PortalShop, ItemSlot + UI/RestClock). Notatki rzeczy: `art/zespol/mapa/*/WPISY.md`.
 Czeka na S2 otwartego świata: mapa świat→kraina→okolica, malowana mapa w kafelkach, minimapa ciągła, wóz na posterunkach.
+## Audyt lochy-R01: system lochów (pakiet `system`, 2026-12-15)
+P1 powroty do walki (DungeonService.ReturnsLeft/TakeReturn, DeathService, DeathScreen), P2 licznik wyjścia
+(DungeonController.exitBar, LeaveDungeon), P3/P7 teksty bramy i karty (DungeonWindow, CreatureCards, pl/en) z „Szukaj
+grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 limit ok. 10 min i P5 kolejka przy bramie
+(`Logic/DungeonRules`, remote DungeonQueue). Test: `tests/dungeonrules.spec.luau`.

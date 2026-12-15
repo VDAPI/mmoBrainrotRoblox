@@ -210,10 +210,14 @@ local Definitions: { [string]: Definition } = {
 	EnterDungeon = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (region)
 	BossAnnounce = { kind = "event", dir = "s2c" }, -- (key, args) big centred message (boss fights, duels)
 	-- 2026-12-13: the boss's arrival scene in its chamber (region, arena centre: Vector3, spawnAt: server time the boss
-	-- rises); Controllers/BossIntroController
+	-- rises, first: boolean = the character's first fight with this boss, lochy R01); Controllers/BossIntroController
 	BossIntro = { kind = "event", dir = "s2c" },
 	-- S134f: the ready check at the dungeon gate (the asked member's answer: true = ready) -> (ok, errKey?)
 	DungeonReady = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true },
+	-- audit lochy-R01 P5: "Notify me" at a taken gate (region, true = join the queue, false = leave it) -> (ok, errKey?)
+	DungeonQueue = { kind = "function", dir = "c2s", rate = 2, args = { "string", "boolean" } },
+	-- audit lochy-R01 P2: "Leave now" during the exit countdown after a win -> (ok, errKey?)
+	LeaveDungeon = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- S134f: after a boss / Elite II / Invasion fight, the party's table (FightLogService) { kind, key, nameKey,
 	-- outcome, time, rows, deaths, dodged, aimed, drop? }
 	FightSummary = { kind = "event", dir = "s2c" },

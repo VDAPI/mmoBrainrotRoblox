@@ -9,6 +9,9 @@
 --           UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the
 --           warning is UI/Notify's alert line (at most 28 characters) in the band under the target, on a dark plate
 --           edged in the telegraph's colour, until the blow; no separate layer over the windows any more.
+-- Audit lochy R01 (P2): the cast's one big symbol (Logic/TelegraphCue: 🏃 get out, 👥 together, ↗ walk away, ⤒ jump,
+-- ◎ into the centre, ⚔ break it, 🛡 the tank's) stands left of the bar, as tall as the whole bar; the bar's colour is
+-- the command's (orange, gold, white for a lethal blow), not the element's.
 -- Both are interface, so low quality keeps them (they are the warning itself). The time runs on Vfx/Clock (AnimLab
 -- freezes it).
 
@@ -40,6 +43,7 @@ type Bar = {
 	fill: Frame,
 	stroke: UIStroke,
 	label: TextLabel,
+	icon: TextLabel,
 	start: number,
 	seconds: number,
 	big: boolean,
@@ -94,6 +98,7 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 	gui.LightInfluence = 0
 	gui.MaxDistance = CFG.barRange
 	gui.ResetOnSpawn = false
+	gui.ClipsDescendants = false -- the symbol stands left of the bar
 	gui.Size = UDim2.fromOffset(px.X, px.Y)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, offsetOf(caster, root, top), 0)
 	-- above the 62 px name plate centred on the same point
@@ -108,6 +113,19 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 	label.TextStrokeColor3 = EDGE
 	label.TextStrokeTransparency = 0
 	label.Parent = gui
+	local icon = Instance.new("TextLabel")
+	icon.Name = "Icon"
+	icon.BackgroundTransparency = 1
+	icon.AnchorPoint = Vector2.new(1, 0)
+	icon.Position = UDim2.new(0, -2, 0, 0)
+	icon.Size = UDim2.fromOffset(px.Y, px.Y)
+	icon.FontFace = FONT
+	icon.TextScaled = true
+	icon.TextColor3 = WHITE
+	icon.TextStrokeColor3 = EDGE
+	icon.TextStrokeTransparency = 0
+	icon.Text = ""
+	icon.Parent = gui
 	local back = Instance.new("Frame")
 	back.Name = "Bar"
 	back.AnchorPoint = Vector2.new(0.5, 1)
@@ -140,6 +158,7 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 		fill = fill,
 		stroke = stroke,
 		label = label,
+		icon = icon,
 		start = 0,
 		seconds = 1,
 		big = big,
@@ -181,8 +200,17 @@ local function run()
 end
 
 -- A cast bar over `caster`: `name` filling over `seconds` (at least Logic/BossCast.MIN_BAR) in `color`; `top`: the
--- world height of the caster's top its name plate uses (MonsterViewController.top), nil for its body's box.
-function BossCastBar.cast(caster: Model, name: string, seconds: number, color: Color3, big: boolean, top: number?)
+-- world height of the caster's top its name plate uses (MonsterViewController.top), nil for its body's box; `icon`: the
+-- command's symbol (Logic/TelegraphCue) left of the bar.
+function BossCastBar.cast(
+	caster: Model,
+	name: string,
+	seconds: number,
+	color: Color3,
+	big: boolean,
+	top: number?,
+	icon: string?
+)
 	local root = caster:FindFirstChild("HumanoidRootPart") or caster.PrimaryPart
 	if not root or not root:IsA("BasePart") or name == "" then
 		return
@@ -203,6 +231,8 @@ function BossCastBar.cast(caster: Model, name: string, seconds: number, color: C
 	bars[caster] = bar
 	local vivid = Color3.fromHex(BossCast.vivid("#" .. color:ToHex()))
 	bar.label.Text = name
+	bar.icon.Text = icon or ""
+	bar.icon.TextColor3 = vivid
 	bar.label.TextColor3 = vivid:Lerp(WHITE, 0.55)
 	bar.fill.BackgroundColor3 = vivid
 	bar.stroke.Color = vivid:Lerp(WHITE, 0.4)

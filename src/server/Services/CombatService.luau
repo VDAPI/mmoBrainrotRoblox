@@ -2211,7 +2211,8 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 		m = mechanic, -- S134: the boss mechanic (TelegraphOpts)
 		f = if followEntity then followEntity.id else nil, -- S134: the marked player's entity (the circle follows it)
 		cw = if opts then opts.castWindup else nil, -- S134: the boss's gesture when it differs from `t`
-		x = if opts and opts.lethal then true else nil, -- S134e: a lethal blow (Config.Telegraph.lethalColor)
+		x = if opts and opts.lethal then true else nil, -- S134e: a lethal blow (striped rim, Config.Telegraph.cue)
+		t0 = Workspace:GetServerTimeNow(), -- audit lochy R01 (P3): the client fills the area by the server's clock
 	})
 	if not moving then
 		vigilance(monster, ability)
@@ -2240,6 +2241,19 @@ export type ResolveOpts = {
 	maxHpPct: number?,
 }
 
+-- Audit lochy R01 (P3, ping): a fighter on its way out whose position Combat.areaGrace s ahead at its current pace lies
+-- outside the area (the step out the server has not seen yet) is spared.
+local function stepsOut(player: Player, ability: MonsterAbilities.Ability, area: CFrame, position: Vector3): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return false
+	end
+	local v = root.AssemblyLinearVelocity
+	local ahead = position + Vector3.new(v.X, 0, v.Z) * Combat.areaGrace
+	return not insideArea(ability, area, ahead)
+end
+
 local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
 	local params: Damage.Params = {
 		kind = ability.damageKind or monster.stats.damageKind,
@@ -2262,7 +2276,12 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 			local position = EntityService.Position(entity)
 			-- a split counts only the living (a body left in the circle neither takes a share nor cancels `missAll`)
 			local counts = not o.split or playerAlive(player)
-			if counts and position and insideArea(ability, area, position) then
+			if
+				counts
+				and position
+				and insideArea(ability, area, position)
+				and (o.split or not stepsOut(player, ability, area, position))
+			then
 				table.insert(inside, player)
 			end
 		end

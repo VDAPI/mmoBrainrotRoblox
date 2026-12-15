@@ -100,6 +100,8 @@ end
 export type Options = {
 	FightLog: FightLogWindow.Props?,
 	Guide: ((place: any, labelKey: string) -> ())?,
+	-- audit lochy-R01 P3: open on the finder tab with this target picked ("Find a party" at a boss gate)
+	Preset: { kind: string, id: string }?,
 }
 
 local function PartyWindow(scope: Scope, options: Options): Fusion.Child
@@ -462,7 +464,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 	-- S134f: the members (as before) and the party finder board ("Looking for a party") in two tabs. Owner 2026-12-09
 	-- ("niech będzie to samo okno cały czas, tylko zmienia się nakładka"): "Recent fights" is the third tab of this
 	-- window, no longer a window of its own.
-	local tab = scope:Value("members")
+	local tab = scope:Value(if options.Preset then "finder" else "members")
 	local members = scope:New("Frame")({
 		Name = "Members",
 		Position = sized(function(l)
@@ -487,7 +489,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 				Position = UDim2.fromOffset(0, use(layout).tabs),
 				Size = UDim2.new(1, 0, 1, -use(layout).tabs),
 				BackgroundTransparency = 1,
-				[Children] = { PartyFinder(s, { Guide = options.Guide }) },
+				[Children] = { PartyFinder(s, { Guide = options.Guide, Preset = options.Preset }) },
 			}),
 		}
 	end)

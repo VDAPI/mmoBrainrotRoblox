@@ -311,11 +311,13 @@ local LOOK = table.freeze({
 		core = table.freeze({ t = 0.35, color = "#8A66FF" }),
 		swirl = "#A48CFF",
 	}),
-	-- owner 2026-11-01: the doors of the boss chambers (World/Prefabs.dungeonGate), crimson
+	-- owner 2026-11-01: the doors of the boss chambers (World/Prefabs.dungeonGate); the fallback of a gate without a
+	-- theme (Data/BossGates has one for every boss). Lochy R01 (audit "bramy"): ember instead of crimson (changes the
+	-- decision of 2026-11-01: no dark red glows)
 	gate = table.freeze({
-		veil = table.freeze({ t = 0.35, color = "#7A1210" }),
-		core = table.freeze({ t = 0.55, color = "#E8502A" }),
-		swirl = "#FFB08A",
+		veil = table.freeze({ t = 0.35, color = "#A8702A" }),
+		core = table.freeze({ t = 0.55, color = "#E8902A" }),
+		swirl = "#FFD08A",
 	}),
 })
 local CLEARANCE: { [Kind]: { center: { number }, half: { number } } } = {
