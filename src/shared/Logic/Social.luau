@@ -22,6 +22,8 @@ export type MenuContext = {
 	friendsFull: boolean?,
 	ignoredFull: boolean?,
 	guildRank: string?, -- the local player's guild rank ("leader" | "officer" | ...)
+	-- 2026-12-15: the rank's "invite" right after the leader's changes (Logic/Guild.can); nil = leader and officer only
+	guildCanInvite: boolean?,
 	targetInGuild: boolean?,
 	inMyParty: boolean?, -- the target is already in the local player's party
 	notPartyLeader: boolean?, -- the local player is in a party and does not lead it
@@ -85,7 +87,10 @@ function Social.menuEntries(ctx: MenuContext): { MenuEntry }
 		or (if ctx.inMyParty then "social.reason.inMyParty" else nil)
 		or (if ctx.notPartyLeader then "social.reason.notLeader" else nil)
 	table.insert(list, entry("party", "social.menu.party", partyReason))
-	if ctx.guildRank == "leader" or ctx.guildRank == "officer" then
+	local canInvite = if ctx.guildCanInvite ~= nil
+		then ctx.guildCanInvite
+		else ctx.guildRank == "leader" or ctx.guildRank == "officer"
+	if canInvite then
 		table.insert(
 			list,
 			entry(

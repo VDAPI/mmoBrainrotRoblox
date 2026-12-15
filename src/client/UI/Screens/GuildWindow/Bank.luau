@@ -184,7 +184,8 @@ local function Bank(scope: Scope): Instance
 								Text = amount,
 								MaxLength = 10,
 								Placeholder = Text.T(scope, "guild.deposit.placeholder"),
-								OnSubmit = deposit,
+								-- 2026-12-15: no OnSubmit; the field serves both deposit and withdraw, so Enter must not
+								-- pick one (it used to always deposit)
 							}),
 							Button(scope, {
 								AnchorPoint = Vector2.new(1, 0),

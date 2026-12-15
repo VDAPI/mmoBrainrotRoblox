@@ -5,6 +5,7 @@ local Config = require("../src/shared/Config")
 local FriendJoin = require("../src/shared/Logic/FriendJoin")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local Mail = require("../src/shared/Logic/Mail")
+local Market = require("../src/shared/Data/Market")
 local Presence = require("../src/shared/Logic/Presence")
 local Rng = require("../src/shared/Logic/Rng")
 local Social = require("../src/shared/Logic/Social")
@@ -60,6 +61,13 @@ T.describe("Social.menuEntries", function()
 		T.expect(ids(full)).toEqual(Social.MENU_ORDER)
 		T.expect(ids(Social.menuEntries(ctx({ guildRank = "member" })))).toEqual(ids(Social.menuEntries(ctx())))
 		T.expect(table.find(ids(Social.menuEntries(ctx({ guildRank = "leader" }))), "guild") ~= nil).toBe(true)
+		-- 2026-12-15: a Veteran with the invite right (rank defaults / leader's change) sees "Invite to guild"
+		T.expect(
+			table.find(ids(Social.menuEntries(ctx({ guildRank = "veteran", guildCanInvite = true }))), "guild") ~= nil
+		)
+			.toBe(true)
+		T.expect(table.find(ids(Social.menuEntries(ctx({ guildRank = "officer", guildCanInvite = false }))), "guild"))
+			.toBe(nil)
 	end)
 
 	T.it("keeps unavailable actions greyed out with a reason", function()
@@ -421,5 +429,27 @@ T.describe("Social: letters", function()
 		local anonymous = table.clone(parcel)
 		anonymous.id, anonymous.fromId = "p5", nil
 		T.expect({ Mail.add(box, anonymous, 0) }).toEqual({ false, "error.badRequest" })
+	end)
+
+	T.it("a full box stops letters from players but never the auction's gold (2026-12-15)", function()
+		local box = Mail.newBox()
+		local function parcel(id: string, from: string): any
+			return {
+				id = id,
+				from = from,
+				subjectKey = "mail.subject.returned",
+				gold = 5,
+				items = {},
+				createdAt = 0,
+				expiresAt = Mail.LIFETIME,
+			}
+		end
+		for i = 1, Market.Mail.maxParcels do
+			T.expect({ Mail.add(box, parcel("s" .. i, "system"), 0) }).toEqual({ true })
+		end
+		local letter = parcel("l1", "player")
+		letter.fromId, letter.subject, letter.body = 7, "Hej", ""
+		T.expect({ Mail.add(box, letter, 0) }).toEqual({ false, "mail.error.full" })
+		T.expect({ Mail.add(box, parcel("a1", "auction"), 0) }).toEqual({ true })
 	end)
 end)

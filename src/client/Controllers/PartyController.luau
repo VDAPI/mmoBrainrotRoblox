@@ -13,6 +13,7 @@
 -- invitation takes the older one's place.
 
 local Players = game:GetService("Players")
+local TextChatService = game:GetService("TextChatService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -20,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
@@ -132,6 +134,11 @@ local function menuContext(use: Fusion.Use, target: Player): Social.MenuContext
 		friendsFull = Social.count(friends) >= Config.Social.maxFriends,
 		ignoredFull = Social.count(ignored) >= Config.Social.maxIgnored,
 		guildRank = use(State.Value({ "guild", "myRank" })),
+		guildCanInvite = (function(): boolean
+			local guild = use(State.Value({ "guild" }))
+			local rank = if type(guild) == "table" then guild.myRank else nil
+			return Guild.can(rank, "invite", guild)
+		end)(),
 		targetInGuild = type(tag) == "string" and tag ~= "",
 		inMyParty = inMyParty,
 		notPartyLeader = notLeader,
@@ -364,6 +371,21 @@ function PartyController.Start()
 	end)
 
 	watchHint()
+
+	-- 2026-12-15: leaving or losing the party (kick, disband) points the chat back at the general channel, like the
+	-- guild does (GuildController)
+	scope:Observer(State.Value({ "party" })):onChange(function()
+		if type(State.Get({ "party" })) == "table" then
+			return
+		end
+		local config = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
+		local target = config and config.TargetTextChannel
+		if config and target and target:GetAttribute("VaelthornChannel") == "party" then
+			local channels = TextChatService:FindFirstChild("TextChannels")
+			local general = channels and channels:FindFirstChild("RBXGeneral")
+			config.TargetTextChannel = if general and general:IsA("TextChannel") then general else nil
+		end
+	end)
 
 	UserInputService.InputBegan:Connect(function(input, processed)
 		local kind = input.UserInputType
