@@ -855,7 +855,7 @@ function BestiaryTab.lines(
 	end
 	text(progress, Theme.Fonts.BodyBold, Theme.TextSize.Small, Theme.Brass.Bright)
 	if view.familyPct > 0 and family then
-		body(Text.get(use, "best.bonusLine", { pct = view.familyPct, family = Text.get(use, family.nameKey) }))
+		body(Text.get(use, "best.bonus.short", { pct = view.familyPct, family = Text.get(use, family.nameKey) }))
 	end
 
 	local open = use(opened)
