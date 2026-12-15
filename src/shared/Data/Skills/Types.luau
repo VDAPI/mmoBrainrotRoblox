@@ -240,6 +240,13 @@ export type Breakpoint = {
 	-- S80: the effect "empowered" (pct % for the next `uses` damaging spells) when the channel completes (Empowering
 	-- Invocation, S81)
 	empower: { pct: number, uses: number }?,
+	-- Kapłan A (Z, Logic/Skills.effective): values field -> factor, applied after every addition (a drawback's heal
+	-- x0.6 is { healHp = 0.6, healMag = 0.6 }); factors of several sources multiply
+	scale: { [string]: number }?,
+	-- Kapłan A (Z, Logic/Drawbacks.areaCap): at most this many enemies per area query of the cast (the nearest);
+	-- uncappedArea lifts it (also the hook of the same name for every skill)
+	maxTargets: number?,
+	uncappedArea: boolean?,
 	effect: SkillEffect?,
 	selfEffect: SkillEffect?,
 	allyEffect: SkillEffect?,
@@ -291,6 +298,9 @@ export type SkillDef = {
 	randomTarget: boolean?,
 	damageKind: ("phys" | "magic")?,
 	holy: boolean?, -- light damage (Cleric, Divine Wrath)
+	-- Kapłan A (Z): at most this many enemies per area query of the cast, the nearest (Logic/Drawbacks.areaCap); nil =
+	-- no cap. The breakpoint field of the same name overrides it, uncappedArea (field or hook) lifts it.
+	maxTargets: number?,
 	furyConsume: string?, -- values field: bonus % per Fury stack; the cast consumes every stack (ROZWOJ 10.4)
 	values: { [string]: Scaled },
 	effects: { SkillEffect }?,

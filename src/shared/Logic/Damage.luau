@@ -53,6 +53,7 @@ export type Params = {
 	canCrit: boolean?, -- default true
 	canDodge: boolean?, -- default true
 	forceCrit: boolean?, -- always crit (Hunter's Camouflage)
+	noCrit: boolean?, -- Kapłan A (Z, Logic/Drawbacks): never crits, over forceCrit too (the noCrit hook)
 	miss: number?, -- S61: % chance the attacker misses (misfortune on the attacker; already x0.5 in PvP)
 	armorBreak: number?, -- % armour removed by armour break, before pierce; set by CombatService
 	isSkill: boolean?, -- skill damage: attacker.skillDmg
@@ -266,7 +267,7 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 
 	local crit = false
 	local critChance = Damage.critChance(attacker, params, gapCrit) / 100
-	if params.forceCrit or (params.canCrit ~= false and rng:chance(critChance)) then
+	if not params.noCrit and (params.forceCrit or (params.canCrit ~= false and rng:chance(critChance))) then
 		crit = true
 		amount *= Damage.critMultiplier(attacker.critDmg + (params.critDmgAdd or 0), defender.critResist)
 	end

@@ -293,7 +293,9 @@ Support.hot = function(ctx)
 	ctx.fx({ t = entity.id, d = duration })
 	-- the sum at the cast: heal bonuses, healPower and one crit roll per target (S71)
 	local mul = Context.healFactor(ctx.player, player, false)
-	hotOn(ctx, entity, ctx.healAmount(player, "heal") * mul, duration)
+	if mul > 0 then -- Kapłan A (Z): 0 = noSelfHeal on the bearer
+		hotOn(ctx, entity, ctx.healAmount(player, "heal") * mul, duration)
+	end
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then
 		ctx.fx({ t = otherEntity.id, d = duration, n = 2 })

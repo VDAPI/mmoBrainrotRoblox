@@ -57,6 +57,7 @@ local Crossbow = require(Shared.Logic.Crossbow)
 local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local DeadEye = require(Shared.Logic.DeadEye)
+local Drawbacks = require(Shared.Logic.Drawbacks)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
 local Paths = require(Shared.Logic.Paths)
@@ -268,6 +269,10 @@ end
 -- over time (its sum at the cast) and per shield.
 function Context.healFactor(healer: Player, target: Player, shield: boolean): (number, boolean)
 	local services = need()
+	-- Kapłan A (Z): noSelfHeal, the bearer's heals (and heals over time) skip the bearer
+	if not Drawbacks.healLands(healer == target, shield, services.PassiveHook(healer, Drawbacks.HOOKS.noSelfHeal)) then
+		return 0, false
+	end
 	local result = services.Stat.Get(healer)
 	local values: { [string]: number } = if result then result.values else {}
 	local mul = 1 + (values.healPower or 0) / 100
@@ -281,7 +286,10 @@ function Context.healFactor(healer: Player, target: Player, shield: boolean): (n
 		}, target ~= healer, fraction)
 		mul *= 1 + bonus / 100
 	end
-	local chance = Skills.healCritChance(values.critChance or 0, services.PassiveHook(healer, "healCrit"))
+	local chance = Drawbacks.healCritChance(
+		Skills.healCritChance(values.critChance or 0, services.PassiveHook(healer, "healCrit")),
+		services.PassiveHook(healer, Drawbacks.HOOKS.noHealCrit)
+	)
 	local crit = chance > 0 and rng:chance(chance)
 	if crit then
 		mul *= SkillData.HEAL_CRIT_MUL
@@ -441,6 +449,22 @@ function Context.new(
 			if p and isEnemy(entity) and test(p, 0) then
 				table.insert(found, entity)
 			end
+		end
+		-- Kapłan A (Z): a skill's maxTargets keeps the nearest; uncappedArea (field or hook) lifts it
+		local cap = if (behaviour.maxTargets or skill.maxTargets) ~= nil
+			then Drawbacks.areaCap(skill.maxTargets, behaviour, hook(Drawbacks.HOOKS.uncappedArea))
+			else nil
+		if cap ~= nil and #found > cap then
+			local distances: { number } = {}
+			for i, entity in found do
+				local p = Entity.Position(entity)
+				distances[i] = if p then flat(p - center).Magnitude else math.huge
+			end
+			local kept = {}
+			for _, i in Drawbacks.nearest(distances, cap) do
+				table.insert(kept, found[i])
+			end
+			return kept
 		end
 		return found
 	end
@@ -1043,6 +1067,9 @@ function Context.new(
 				-- S73 (ROZWOJ 7.5, 14.2): hpPct % of the target's max HP per second with the caster's heal bonuses,
 				-- healPower and one crit roll at the application (Context.healFactor); PvP x0.7 on the tick (S61)
 				local factor = Context.healFactor(player, entity.player, false)
+				if factor <= 0 then
+					return -- Kapłan A (Z): noSelfHeal, no heal over time on the bearer
+				end
 				tickAmount = services.Stat.GetValue(entity.player, "maxHp")
 					* ctx.resolve(effect.hpPct)
 					/ 100
