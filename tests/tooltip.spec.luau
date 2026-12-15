@@ -446,7 +446,7 @@ T.describe("TooltipModel.details (S68)", function()
 		end
 		local none = Locale.T("tooltip.detail.pvp.none", nil, "pl")
 		T.expect((rowOf(details("vs_undead"), "pvp") :: any).text).toBe(none)
-		local only = Locale.T("tooltip.detail.pvp.only", { pvp = "0,6" }, "pl")
+		local only = Locale.T("tooltip.detail.pvp.only", { pvp = "0,75–0,35" }, "pl")
 		T.expect(Combat.pvpModifier).toBe(0.6)
 		T.expect((rowOf(details("vs_mage"), "pvp") :: any).text).toBe(only)
 		local cap = rowOf(details("res_undead"), "cap") :: any
@@ -483,7 +483,7 @@ T.describe("TooltipModel.details (S68)", function()
 					local pvpKey = `trait.{traitId}.pvp`
 					if Locale.has(pvpKey, lang) then
 						local args: any = TooltipModel.traitArgs(traitId, (ItemRoll.trait(item) :: any).power, lang)
-						args.dot = if lang == "pl" then "0,6" else "0.6"
+						args.dot = if lang == "pl" then "0,75–0,35" else "0.75–0.35" -- 2026-12-15 pvp_balans: by level
 						args.frost = if lang == "pl" then "0,5" else "0.5"
 						T.expect((rowOf(details, "pvp") :: any).text).toBe(Locale.T(pvpKey, args, lang))
 					end

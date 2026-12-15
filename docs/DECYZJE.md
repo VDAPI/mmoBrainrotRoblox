@@ -7075,3 +7075,13 @@
 - Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.
 - Drzewka 2.0: silnik wspólny (`Data/Paths/Tree`, `Logic/Paths` §3, `PathView.tree`, `ChooseBranch`, migracja
   `treeVersion`) wg `docs/zespol/drzewka/KONTRAKT.md` (doprecyzowania §5a); klasa przechodzi, gdy jej plik zwraca `TreeDef`.
+
+## 2026-12-15 pvp_balans: wolniejsza walka gracz na gracza (audyt pvp_strefy P5, właściciel zaakceptował)
+- Cios i tyknięcie gracza w gracza ×0,75 do poz. 20, liniowo do ×0,35 na poz. 100 (poziom napastnika;
+  `Combat.pvp.levelMulFrom/To` × `pvpModifier` 0,6, `Damage.pvpModifier`). Część jednego ciosu ponad 5 % maks. HP celu
+  liczy się ×0,2 (`Combat.pvp.hitKnee/hitOver`, `Damage.pvpKnee`, po liniach klas w CombatService); tyknięcia z tego
+  ciosu dostają ten sam udział. Sam mnożnik nie wystarcza: rozrzut klas rośnie z ×2,8 (20) do ×5,9 (100).
+- Czas zabicia pary tego samego poziomu: 11,7–16,7 s (20), 8,4–13,6 (45), 6,7–13,3 (70), 6,5–13,6 (100); było 1,3–7,5 s
+  na 100. `balance.spec` F.ttk: każda para 5–18 s na 20/45/70/100. Pancerz PvP ×1, leczenie i tarcze ×0,7, kontrola
+  ×0,5 bez zmian; arena, turniej i pojedynki mają te same reguły (jedna gałąź PvP w CombatService).
+- Skutek: cechy i linie ofensywne dają w PvP mniej niż dotąd (duże ciosy tną się na progu; F.half 0,1–0,5).
