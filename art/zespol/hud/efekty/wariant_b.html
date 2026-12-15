@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="../postac/postac.css">
+<link rel="stylesheet" href="efekty.css">
+<style>
+.tile{display:flex;flex-direction:column;align-items:center;gap:12px;width:40px}
+.tnum{font:800 12px/1 var(--body-font);color:#FFE6E0;text-shadow:0 1px 1px #000;margin-top:-2px}
+/* klejnoty długich buffów wpuszczone w dolną krawędź klina */
+.gem{position:absolute;width:26px;height:26px;border-radius:50%;z-index:6;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 45% 30%,#4E3C1E,#181006 80%);box-shadow:0 0 0 1px #000,0 0 0 3px var(--long),0 0 0 4px #000,0 0 10px #F2C26388}
+.gem img,.gem svg{width:18px;height:18px;filter:drop-shadow(0 1px 0 #000)}
+.lanelbl{position:absolute;font:800 12px/1 var(--body-font);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 2px #000}
+</style>
+</head><body>
+<div class="screen brama">
+  <div class="label-chip" style="top:auto;bottom:10px;left:auto;right:10px">hud.efekty · wariant B: dwa pasy + klejnoty w klinie</div>
+  <div class="ghosthud">
+    <div class="abs minimap" style="right:22px;top:60px"></div>
+    <div class="abs hud pad" style="left:470px;top:22px;width:340px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span style="color:#FF9C8E">Wilkołak z Mgieł</span><span class="lv">Lv 39</span></div><div class="bar hp" style="margin-top:4px"><i style="width:44%"></i></div></div>
+  </div>
+  <div class="pf" style="left:22px;top:22px" data-hp="62" data-ghost="70" data-hpt="1 240/2 000" data-mp="80" data-mpt="640/800" data-en="55" data-ent="55/100" data-auto="on" data-pips="011" data-pvp="g"></div>
+  <!-- klejnoty: błogosławieństwo, odporność na ogień, odporność na lód -->
+  <span class="gem" style="left:180px;top:122px"><svg viewBox="0 0 24 24"><path d="M12 1.5 L14.9 8.3 L22.3 8.9 L16.7 13.7 L18.4 21 L12 17.1 L5.6 21 L7.3 13.7 L1.7 8.9 L9.1 8.3 Z" fill="#F2C263" stroke="#100C08" stroke-width="2" stroke-linejoin="round"/></svg></span>
+  <span class="gem" style="left:214px;top:122px"><img src="../ikony/svg/A/sk_fire.svg"></span>
+  <span class="gem" style="left:248px;top:122px"><img src="../ikony/svg/A/sk_ice.svg"></span>
+
+  <!-- pas złych: duże, czas zawsze jako pasek + liczba -->
+  <div class="rail" style="left:22px;top:160px;gap:8px;padding:10px 12px 10px">
+    <span class="rv" style="left:3px;top:3px"></span><span class="rv" style="right:3px;top:3px"></span>
+    <div class="tile"><span class="ef bad" data-s="40" data-i="sk_lightning" data-t="30"></span><span class="tnum">2 s</span></div>
+    <div class="tile"><span class="ef bad" data-s="40" data-i="sk_poison" data-t="70" data-stk="3"></span><span class="tnum">8 s</span></div>
+    <div class="tile"><span class="ef bad" data-s="40" data-i="root" data-t="45"></span><span class="tnum">5 s</span></div>
+    <div class="tile"><span class="ef bad" data-s="40" data-i="sk_slash" data-t="85"></span><span class="tnum">12 s</span></div>
+    <div class="tile"><span class="ef bad" data-s="40" data-i="sk_curse" data-t="55"></span><span class="tnum">9 s</span></div>
+  </div>
+  <!-- pas dobrych: małe, bez liczb, tylko wycinek -->
+  <div class="rail" style="left:22px;top:254px;gap:5px;padding:8px 10px 14px">
+    <span class="ef good" data-s="26" data-i="rage" data-cnt="7"></span>
+    <span class="ef good" data-s="26" data-i="sk_shield" data-p="20"></span>
+    <span class="ef good" data-s="26" data-i="sk_heal" data-p="80"></span>
+    <span class="ef good" data-s="26" data-i="up" data-p="40"></span>
+    <span class="ef good" data-s="26" data-i="sk_whirl" data-p="60"></span>
+    <span class="ef good" data-s="26" data-i="sk_fire" data-p="10"></span>
+    <span class="ef good lasting" data-s="26" data-i="sk_arrow"></span>
+  </div>
+
+  <span class="callout" data-n="1" style="left:290px;top:170px;max-width:280px">Złe w osobnym pasie, 40 px, czas zawsze: pasek i liczba (jak Lost Ark).</span>
+  <span class="callout" data-n="2" style="left:290px;top:256px;max-width:280px">Dobre niżej, 26 px, bez liczb: tylko wycinek.</span>
+  <span class="callout" data-n="3" style="left:378px;top:112px;max-width:260px">Długie buffy jako złote klejnoty w klinie; minuty po najechaniu.</span>
+</div>
+<script src="../_kit/kit.js"></script><script src="../postac/postac.js"></script><script src="efekty.js"></script>
+</body></html>

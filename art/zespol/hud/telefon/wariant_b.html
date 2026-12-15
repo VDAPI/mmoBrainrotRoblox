@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../postac/postac.css"><link rel="stylesheet" href="tel.css">
+<style>body{background:#000;margin:0}.fxs{position:absolute;display:flex;gap:6px}
+.slab{position:absolute;border-radius:12px;background:linear-gradient(180deg,#0B0F18AA,#0B0F18CC);box-shadow:0 0 0 1px #000,0 0 0 2px #4A526966,0 10px 24px #0008}
+.rowno{position:absolute;font-size:12px;font-weight:800;color:var(--hud-muted);text-shadow:0 1px 2px #000}</style></head><body>
+<div class="screen phone">
+  <div class="notch"></div><div class="safe" style="left:47px"></div><div class="safe" style="left:797px"></div>
+  <div class="pf" style="left:50px;top:6px" data-phone data-hp="64" data-ghost="70" data-hpt="1 640/2 560" data-mp="55" data-mpt="407/740" data-en="80" data-ent="80/100"></div>
+  <div class="fxs" style="left:176px;top:106px"><span class="fx" data-sym="star" data-col="#FFE08A"></span><span class="fx" data-sym="flame" data-col="#FFA060"></span><span class="fx debuff" data-sym="snow" data-col="#9FD4FF"></span></div>
+  <div class="iron" style="left:54px;top:160px;width:196px;height:34px;padding:0 10px;display:flex;align-items:center;gap:8px"><span class="t">Wilcze stado</span><span class="m">7/12</span></div>
+  <div class="zone" style="left:77px;top:212px;width:195px;height:132px"><b>Gałka Robloxa</b></div>
+  <div class="stick" style="left:118px;top:234px;width:112px;height:112px"></div>
+  <div class="iron" style="left:312px;top:8px;width:178px;height:46px;padding:5px 9px"><div style="display:flex;align-items:center;gap:6px"><span class="t" style="color:#FFB4A8">Wilk Szronu</span><span class="lv" style="font-size:12px">38</span></div><div class="bar hp" style="height:11px;margin-top:5px"><i style="width:46%"></i></div></div>
+  <div class="abs minimap" style="left:697px;top:8px;width:100px;height:100px"></div>
+  <div class="abs bar exp thin" style="left:47px;top:364px;width:750px;height:4px;opacity:.8"><i style="width:38%"></i></div>
+  <div class="atk sq" style="left:732px;top:304px;width:100px;height:100px;--sw:62%"><span class="sw"></span><img src="../ikony/svg/A/attack.svg">
+    <i class="rv" style="left:5px;top:5px"></i><i class="rv" style="right:5px;top:5px"></i><i class="rv" style="left:5px;bottom:5px"></i><i class="rv" style="right:5px;bottom:5px"></i></div>
+
+  <div class="callout" data-n="1" style="left:300px;top:66px;max-width:210px">Płytki 44 px bez tła, Atak zajmuje 2×2</div>
+  <div class="callout" data-n="2" style="left:300px;top:112px;max-width:210px">Umiejętności w „L” wokół Ataku</div>
+  <div class="callout" data-n="3" style="left:300px;top:158px;max-width:210px">Mikstury i Strona w kolumnie, Skok na dole</div>
+  <div class="callout" data-n="4" style="left:300px;top:204px;max-width:210px">Cel: przytrzymaj Atak; reszta w szufladzie</div>
+</div>
+<script>
+// komórka (c od prawej, r od dołu) → środek; płytka 44, skok 62 (44 + 2×5 obręczy + 8 odstępu)
+function C(c,r){return {x:763-62*c,y:335-62*r};}
+function at(c,r,o){var p=C(c,r);o.x=p.x;o.y=p.y;o.size=44;o.st=((o.st||'')+' sq').trim();return o;}
+window.TEL={safe:[47,0,797,369],minGap:8,
+ free:[
+  at(2,0,{ic:'sk_whirl',st:'ready',cost:20}),at(2,1,{ic:'sk_slash',cd:4,p:62}),at(2,2,{ic:'sk_lightning',st:'ready',cost:35}),
+  at(1,2,{ic:'sk_shield',st:'no',cost:60,ct:'bad'}),at(0,2,{ic:'sk_fire',st:'ready',cost:45}),
+  at(4,0,{ic:'jump'}),at(3,0,{ic:'it_potion_hp',keep:1,n:12}),at(3,1,{ic:'it_potion_mp',keep:1,n:8}),at(3,2,{page:'1',pips:[1,0,1,1,0]}),
+  {ic:'drawer',x:660,y:32,size:44},
+  {ic:'auto',st:'on',x:77,y:122,size:44},{ic:'sprint',st:'on',x:139,y:122,size:44}],
+ walls:[[732,304,57,'atak'],[747,58,52,'mapa'],[160,290,56,'gałka']]};
+</script>
+<script src="../_kit/kit.js"></script><script src="../postac/postac.js"></script><script src="tel.js"></script>
+</body></html>

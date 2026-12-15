@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../postac/postac.css"><link rel="stylesheet" href="../telefon/tel.css"><link rel="stylesheet" href="ikony.css">
+<style>body{background:#000;margin:0}
+/* szuflada ☰: 2 rzędy, na lewo od łuków umiejętności, pod paskiem górnych przycisków (x 274–530, y 62–174) */
+.drawer{left:274px;top:62px;padding:11px;display:grid;grid-template-columns:repeat(5,42px);gap:6px}
+.p{position:absolute}
+</style></head><body>
+<div class="screen phone">
+  <div class="reach" style="left:520px;top:120px;width:500px;height:500px;background:radial-gradient(circle,#FFB35C1C 0,#FFB35C0C 45%,#0000 70%)"></div>
+  <div class="notch"></div><div class="safe" style="left:47px"></div><div class="safe" style="left:797px"></div>
+  <div class="pf" style="left:50px;top:6px" data-phone data-hp="64" data-ghost="70" data-hpt="1 640/2 560" data-mp="55" data-mpt="407/740" data-en="80" data-ent="80/100"></div>
+  <div class="iron" style="left:54px;top:160px;width:196px;height:34px;padding:0 10px;display:flex;align-items:center;gap:8px"><span class="t">Wilcze stado</span><span class="m">7/12</span></div>
+  <div class="zone" style="left:77px;top:212px;width:195px;height:132px"><b>Joystick</b></div>
+  <div class="stick" style="left:118px;top:234px;width:112px;height:112px"></div>
+  <div class="iron" style="left:312px;top:8px;width:178px;height:46px;padding:5px 9px"><div style="display:flex;align-items:center;gap:6px"><span class="t" style="color:#FFB4A8">Wilk Szronu</span><span class="lv" style="font-size:12px">38</span></div><div class="bar hp" style="height:11px;margin-top:5px"><i style="width:46%"></i></div></div>
+  <div class="abs minimap" style="left:697px;top:8px;width:100px;height:100px"></div>
+  <div class="abs bar exp thin" style="left:47px;top:364px;width:750px;height:4px;opacity:.8"><i style="width:38%"></i></div>
+
+  <div class="iron drawer">
+    <span class="tok" style="--s:42px"><img src="svg/A/inventory.svg"><img class="badge" src="svg/A/st_new.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/skills.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/quests.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/map.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/character.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/party.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/guild.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/login.svg"><img class="badge" src="svg/A/st_new.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/premium.svg"></span>
+    <span class="tok" style="--s:42px"><img src="svg/A/more.svg"></span>
+  </div>
+  <span class="p tok" style="--s:34px;left:760px;top:116px"><img src="svg/A/mail.svg"><span class="n">2</span></span>
+
+  <div class="callout" data-n="1" style="left:284px;top:190px;max-width:215px">☰: szuflada 2 rzędy obok łuku, łuk odkryty</div>
+  <div class="callout" data-n="2" style="left:284px;top:248px;max-width:205px">Poczta pod mapą przy krawędzi, poza łukiem</div>
+  <div class="callout" data-n="3" style="left:284px;top:298px;max-width:205px">Auto i Sprint pod postacią, Koń i Przynęta przy ☰</div>
+</div>
+<script>
+window.TEL={A:[718,292],atk:76,sw:62,safe:[47,0,797,369],minGap:8,
+ rings:[
+  {R:112,size:46,a0:160,da:34,items:[
+    {ic:'sk_whirl',st:'ready',cost:20},{ic:'sk_slash',cd:4,p:62},{ic:'sk_lightning',st:'ready',cost:35},
+    {ic:'sk_shield',st:'no',cost:60,ct:'bad'},{ic:'sk_fire',st:'ready',cost:45}]},
+  {R:180,size:46,a0:166,da:21.5,items:[
+    {ic:'jump'},{ic:'it_potion_hp',keep:1,n:12},{ic:'it_potion_mp',keep:1,n:8,cd:9,p:30},{ic:'target'},{page:'1',pips:[1,0,1,1,0]}]}],
+ free:[{ic:'drawer',st:'on',x:660,y:32,size:44},{ic:'mount',x:598,y:32,size:44},{ic:'lure',x:536,y:32,size:44},
+       {ic:'auto',st:'on',x:77,y:122,size:44},{ic:'sprint',st:'on',x:139,y:122,size:44}],
+ walls:[[747,58,52,'mapa'],[160,290,56,'joystick'],[777,133,20,'poczta']]};
+</script>
+<script src="../_kit/kit.js"></script><script src="../postac/postac.js"></script><script src="../telefon/tel.js"></script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="okno.css">
+<style>
+.rbx{left:0;top:0;right:0;height:36px;display:flex;gap:8px;align-items:center;padding-left:10px;background:linear-gradient(#000A,#0000)}
+.rbx span{width:28px;height:28px;border-radius:8px;background:#FFFFFF22;border:1px solid #FFFFFF30}
+.wt { left:0; top:36px; width:844px; height:354px; }
+.wt .ow-side { width:58px; padding-top:6px; gap:3px; }
+.wt .ow-stab { height:46px; justify-content:center; padding:0; position:relative; } .wt .ow-stab .ry, .wt .ow-stab img { width:28px; height:28px; }
+.wt .ow-stab .n { position:absolute; right:3px; top:3px; margin:0; }
+.wt .ow-board { padding:10px 16px 10px 10px; display:grid; grid-template-columns:1fr 220px; gap:10px; }
+.wt .grid { grid-template-columns:repeat(7,1fr); }
+.card { background:#0006; box-shadow:inset 0 0 0 1px #FFFFFF0C, inset 0 2px 6px #0009; border-radius:4px; padding:8px 10px; font-size:13px; display:flex; flex-direction:column; gap:5px; }
+.card .nm { font-family:var(--title-font); font-weight:700; color:var(--r-heroic); font-size:15px; }
+.card .st { color:var(--muted); } .card .st b { color:var(--text); }
+.wt .ow-foot { height:48px; padding-top:6px; }
+.wt .btn { height:40px; }
+.wal { position:absolute; left:14px; display:flex; gap:8px; top:13px; }
+</style></head><body>
+<div class="screen phone dim">
+  <div class="rbx abs"><span></span><span></span></div>
+  <div class="ow tel abs wt">
+    <div class="ow-head">
+      <div class="ow-back"><b>◀</b> Kowal</div>
+      <div class="plqw"><div class="plq"><span>Plecak</span></div></div>
+      <div class="ow-x">×</div>
+    </div>
+    <div class="ow-body">
+      <div class="ow-side">
+        <div class="ow-stab on"><img src="../ikony/svg/A/inventory.svg"></div><div class="ow-stab"><i data-i="sword"></i></div><div class="ow-stab"><i data-i="shield"></i></div><div class="ow-stab"><i data-i="potion" data-c="r"></i><span class="n">4</span></div><div class="ow-stab"><i data-i="gem" data-c="b"></i></div>
+      </div>
+      <div class="ow-board">
+        <div class="grid">
+          <div class="cellx r3"><i data-i="sword"></i></div><div class="cellx"><i data-i="shield"></i></div><div class="cellx"><i data-i="helmet"></i></div><div class="cellx"><i data-i="potion" data-c="r"></i><s>12</s></div><div class="cellx"><i data-i="potion" data-c="b"></i><s>5</s></div><div class="cellx"><i data-i="meat"></i><s>8</s></div><div class="cellx"><i data-i="scroll"></i></div>
+          <div class="cellx"><i data-i="log"></i><s>20</s></div><div class="cellx"><i data-i="chain"></i></div><div class="cellx"><i data-i="ring"></i></div><div class="cellx"><i data-i="glove"></i></div><div class="cellx"><i data-i="boot"></i></div><div class="cellx"><i data-i="ore"></i><s>7</s></div><div class="cellx e"></div>
+          <div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div>
+          <div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div><div class="cellx e"></div>
+        </div>
+        <div class="card">
+          <div class="nm">Miecz Strażnika +3</div>
+          <div class="st">Obrażenia <b>42–51</b></div>
+          <div class="st">Wytrzymałość <b style="color:var(--warn)">18/60</b></div>
+          <div class="more">Więcej ▸</div>
+        </div>
+        <div class="ow-fade"></div><div class="ow-scroll"><i style="--t:2%;--h:60%"></i></div>
+      </div>
+    </div>
+    <div class="ow-foot">
+      <div class="wal"><span class="pl gold">● 1 240</span><span class="pl"><img src="../ikony/svg/A/inventory.svg" style="width:16px;height:16px">23/40</span></div>
+      <span class="btn primary">Daj kowalowi</span>
+    </div>
+  </div>
+  <div class="callout" data-n="1" style="left:84px;top:5px">Pełny ekran, rama 8 px</div>
+  <div class="callout" data-n="2" style="left:560px;top:5px">„◀ Kowal” lewo, × prawo</div>
+  <div class="callout" data-n="3" style="left:290px;top:5px">Zakładki jako ikony: +44 px treści</div>
+</div>
+<script src="okno.js"></script><script src="ryciny.js"></script><script src="../_kit/kit.js"></script>
+</body></html>

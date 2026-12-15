@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="rama.css"><link rel="stylesheet" href="modal.css">
+<style>
+.screen{background-position:center 35%;}
+.lb{position:absolute;left:0;right:0;background:#05070C;z-index:2}
+.lb.top{top:0;height:64px;box-shadow:0 10px 30px #000}
+.lb.bot{bottom:0;height:170px;background:linear-gradient(#05070CE8,#05070C);box-shadow:0 -14px 40px #000C}
+.lb.bot::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#0000,var(--plaque-edge),#0000)}
+.vign{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 45%,#0000 40%,#000A 100%);z-index:1}
+.who{position:absolute;left:150px;bottom:110px;z-index:3;display:flex;align-items:baseline;gap:16px}
+.who .nm{font-family:var(--title-font);font-weight:700;font-size:36px;color:var(--heading);letter-spacing:.02em;text-shadow:0 2px 0 #000,0 0 22px #FFB35C66}
+.who .r{font:700 12px var(--body-font);letter-spacing:.3em;text-transform:uppercase;color:var(--label)}
+.sub{position:absolute;left:150px;right:470px;bottom:34px;z-index:3;font-family:var(--title-font);font-size:20px;line-height:1.5;color:#F3EEE2;text-shadow:0 2px 4px #000}
+
+.ribbons{position:absolute;right:28px;top:200px;z-index:3;display:flex;flex-direction:column;gap:10px;width:390px}
+.rib{position:relative;display:flex;align-items:center;gap:12px;height:46px;padding:0 18px 0 12px;font:600 16px var(--body-font);color:var(--text);
+ background:linear-gradient(90deg,#141A2CEE,#1E2640E6);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 50%,100% 100%,14px 100%,0 50%);
+ box-shadow:inset 0 0 0 1px #FFFFFF14;text-shadow:0 1px 2px #000}
+.rib::after{content:"";position:absolute;left:14px;top:0;bottom:0;width:3px;background:var(--board-line)}
+.rib.hot{background:linear-gradient(90deg,#5A3A12F2,#2A1E10E6);}
+.rib.hot::after{background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+.rib.q{color:var(--heading)}
+.rib.said{opacity:.45}
+.rib .kb{margin-left:8px}
+.prog{position:absolute;left:0;right:0;bottom:8px;z-index:3;display:flex;justify-content:center;gap:6px}
+.prog i{width:28px;height:3px;border-radius:2px;background:#FFFFFF33}.prog i.on{background:var(--accent2)}
+.skip{position:absolute;right:20px;top:20px;z-index:3;font:600 13px var(--body-font);color:var(--hud-muted)}
+.hpmini{position:absolute;left:20px;top:20px;z-index:3;width:160px}
+.npcglow{position:absolute;left:470px;top:250px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#FFB35C33,#0000 70%);z-index:1}
+.portr{position:absolute;left:22px;bottom:22px;width:116px;height:116px;z-index:4}
+.rib .ry{width:22px;height:22px}
+</style></head><body>
+<div class="screen">
+  <div class="vign"></div><div class="npcglow"></div>
+  <div class="lb top"></div><div class="lb bot"></div>
+  <div class="label-chip" data-rodzina-label style="z-index:5;top:76px"></div>
+  <div class="skip"><span class="kb">Esc</span> wyjdź z rozmowy</div>
+  <div class="medal portr" style="--mc:#6C4A2E"><img src="bust.svg"></div>
+  <div class="who"><span class="nm">Mistrz Borwin</span><span class="r">Kowal z Bramy Północnej</span></div>
+  <div class="sub">Stal z przełęczy pęka na mrozie. Przynieś rudę ze Szronowych Kopalń, a wykuję ci ostrze, które przetrwa zimę.</div>
+  <div class="ribbons">
+    <div class="rib hot"><span class="kb">1</span>Gdzie są Szronowe Kopalnie?</div>
+    <div class="rib"><span class="kb">2</span>Ile zapłacisz za rudę?</div>
+    <div class="rib said"><span class="kb">3</span>Kim jesteś?</div>
+    <div class="rib q"><span class="mk" style="width:22px;height:22px;font-size:13px;margin-left:8px">!</span>Przyjmij: Ruda z przełęczy</div>
+    <div class="rib"><span class="kb">5</span><i data-i="flame" data-c="a"></i>Pokaż kuźnię</div>
+  </div>
+  <div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
+  <div class="callout" data-n="1" style="left:262px;top:78px;max-width:300px">Kinowy pas: HUD znika, kamera zza ramienia na NPC, czarne pasy</div>
+  <div class="callout" data-n="2" style="left:880px;top:150px;max-width:330px">Odpowiedzi, quest i usługi jako wstęgi z klawiszami 1–5</div>
+  <div class="callout" data-n="3" style="left:880px;top:490px;max-width:280px">Tylko rozmowy fabularne; handel i kowal zostają w dolnym pasie A</div>
+</div>
+<script src="medal.js"></script><script src="ryciny.js"></script><script src="../_kit/kit.js"></script></body></html>

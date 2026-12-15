@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="pk/postac.css"><link rel="stylesheet" href="kolumna.css">
+<style>
+/* WARIANT B: pionowy rząd medalionów + jedna rozwinięta karta */
+.medrail{position:absolute;right:22px;top:244px;width:52px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.medrail::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:4px;transform:translateX(-50%);border-radius:2px;
+  background:linear-gradient(90deg,#05070C,var(--hud-edge) 45%,var(--hud-edge2) 70%,#05070C);box-shadow:0 0 0 1px #000A}
+.med{position:relative;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:1}
+.med .core{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 38% 32%,var(--k2),var(--k) 55%,#0A0C14);box-shadow:0 0 0 1px #000, 0 0 0 3px #4A5268, 0 0 0 4px #000, inset 0 0 0 1.5px var(--hud-edge),0 0 14px color-mix(in srgb,var(--k) 70%,transparent)}
+.med .core svg{width:20px;height:20px;fill:#FFF4DA;filter:drop-shadow(0 1px 1px #000)}
+.med .prog{position:absolute;inset:0;width:48px;height:48px}
+.med .prog circle{fill:none;stroke-width:4}
+.med .prog .t{stroke:#000000AA}.med .prog .v{stroke:var(--k2);stroke-linecap:round}
+.med .val{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);padding:0 6px;border-radius:8px;background:#0B0F18E6;border:1px solid #9BA3B6;
+  font-size:12.5px;font-weight:800;color:#FFF4DA;white-space:nowrap;line-height:16px;text-shadow:0 1px 1px #000;z-index:2}
+.med.sel .core{box-shadow:0 0 0 1px #000,0 0 0 3px var(--accent2),0 0 18px var(--accent2)}
+.med.dim{opacity:.85}
+.card{position:absolute;right:88px;width:232px}
+.card::after{content:"";position:absolute;right:-9px;top:14px;width:12px;height:12px;transform:rotate(45deg);background:#20263A;border-top:2px solid #9BA3B6;border-right:2px solid #3C4352;z-index:5}
+[data-r="C"] .card::after{border-color:#FFB35C88}
+.card .pn{width:232px}
+</style></head><body>
+<div class="screen">
+  <div class="label-chip" data-rodzina-label style="left:auto;right:10px;top:auto;bottom:10px"></div>
+  <div class="ghost" data-ghost="pc"></div>
+
+  <div class="medrail" id="rail"></div>
+  <div class="card" style="top:381px" data-p="questsFull"></div>
+
+  <div class="callout" data-n="1" style="right:330px;top:250px">Każde wydarzenie to medalion z pierścieniem postępu: HP bossa, faza, czas</div>
+  <div class="callout" data-n="2" style="right:330px;top:330px">Otwarta jest jedna karta naraz, przy swoim medalionie</div>
+  <div class="callout" data-n="3" style="right:330px;top:548px">Kolumna ma stałą wysokość: nic nie zwija się samo, „+N” nie jest potrzebne</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="kolumna.js"></script><script src="pk/postac.js"></script>
+<script>
+function med(k,icon,p,val,cls){var C=2*Math.PI*21;return '<div class="med '+k+' '+(cls||'')+'"><svg class="prog" viewBox="0 0 48 48"><circle class="t" cx="24" cy="24" r="21"/>'+
+ (p?'<circle class="v" cx="24" cy="24" r="21" stroke-dasharray="'+(C*p/100)+' '+C+'" transform="rotate(-90 24 24)"/>':'')+'</svg><span class="core">'+KOL.ic(icon)+'</span>'+(val?'<span class="val">'+val+'</span>':'')+'</div>';}
+document.getElementById('rail').innerHTML=
+ med('k-boss','crown',64,'64%')+med('k-event','swords',33,'2/6')+med('k-quest','scroll',58,'7/12','sel')+med('k-time','glass',66,'0:52')+med('k-moon','moon',0,'9:41','dim');
+</script></body></html>

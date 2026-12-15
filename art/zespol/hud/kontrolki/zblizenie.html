@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../okno/okno.css"><link rel="stylesheet" href="kontrolki.css">
+<style>
+.sheet{height:900px;padding:18px 28px;position:relative;overflow:hidden}
+.sheet h1{font-size:27px;margin:0 0 2px}
+.sheet .sub{font-size:14px;margin:0 0 8px}
+.ow{height:784px;--hh:44px}
+.ow .ow-board{padding:8px 16px 10px 14px}
+.blk .line{margin-bottom:8px}
+.ow .plq{font-size:16px;height:30px}
+.bg{display:grid;grid-template-columns:104px repeat(4,1fr);gap:7px 10px;align-items:center}
+.bg .h{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--label);text-align:center}
+.bg .rl{font-size:12px;font-weight:700;color:var(--muted)}
+.bg > div{display:flex;justify-content:center}
+.bg > .rl{justify-content:flex-start}
+.blk .ksec{margin:0 0 6px}
+.line{display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.cap{font-size:12px;color:var(--muted);font-weight:700;min-width:70px}
+.slotw{position:relative;display:inline-block;margin-top:8px}
+</style></head><body>
+<div class="sheet">
+ <div class="label-chip" data-rodzina-label style="left:auto;right:28px;top:22px"></div>
+ <h1>Kontrolki okien: jedna biblioteka</h1>
+ <p class="sub">Każda kontrolka w stanach: zwykły · najechany · wciśnięty · wyłączony (i błąd tam, gdzie ma sens). Cel dotyku 44+, przycisk 40 PC / 52 telefon.</p>
+
+ <div style="display:grid;grid-template-columns:732px 1fr;gap:16px">
+  <!-- LEWA: przyciski + pola -->
+  <div class="ow nonit"><div class="ow-head"><div class="plqw"><div class="plq"><i class="gem"></i><span>Przyciski i pola</span><i class="gem"></i></div></div></div><div class="ow-body"><div class="ow-board blk">
+   <div class="ksec"><span class="ar"></span>Przyciski<span class="rule"></span></div>
+   <div class="bg">
+    <span></span><span class="h">zwykły</span><span class="h">najechany</span><span class="h">wciśnięty</span><span class="h">wyłączony</span>
+    <span class="rl">Główny</span><div><span class="kb p">Przyjmij</span></div><div><span class="kb p hov">Przyjmij</span></div><div><span class="kb p prs">Przyjmij</span></div><div><span class="kb p dis"><svg class="lk"><use href="#k-lock"/></svg>Przyjmij</span></div>
+    <span class="rl">Zwykły</span><div><span class="kb">Anuluj</span></div><div><span class="kb hov">Anuluj</span></div><div><span class="kb prs">Anuluj</span></div><div><span class="kb dis">Anuluj</span></div>
+    <span class="rl">Niebezpieczny</span><div><span class="kb d">Sprzedaj</span></div><div><span class="kb d hov">Sprzedaj</span></div><div><span class="kb d prs">Sprzedaj</span></div><div><span class="kb d dis">Sprzedaj</span></div>
+    <span class="rl">Tekstowy</span><div><span class="kb g">Pomiń</span></div><div><span class="kb g hov">Pomiń</span></div><div><span class="kb g prs">Pomiń</span></div><div><span class="kb g dis">Pomiń</span></div>
+   </div>
+   <div class="line" style="margin-top:10px;align-items:flex-start;gap:18px">
+    <span class="cap" style="margin-top:12px">Z ceną</span>
+    <div><span class="kb p price">Kup<span class="pc"><i class="coin-i"></i>1 250</span></span></div>
+    <div><span class="kb p price hov">Kup<span class="pc"><i class="gem-i"></i>40</span></span></div>
+    <div><span class="kb p price dis short">Kup<span class="pc"><i class="coin-i"></i>9 800</span></span><span class="reason"><svg><use href="#k-lock"/></svg>Brakuje 3 120 złota</span></div>
+   </div>
+
+   <div class="ksec" style="margin-top:6px"><span class="ar"></span>Pola i wybór<span class="rule"></span></div>
+   <div class="line"><span class="cap">Przełącznik</span><span class="ksw"></span><span class="ksw on"></span><span class="ksw on hov"></span><span class="ksw dis"></span>
+     <span style="width:6px"></span><span class="kseg"><span>Niska</span><span class="on">Średnia</span><span class="hov">Wysoka</span></span></div>
+   <div class="line"><span class="cap">Suwak</span>
+     <span class="ksl" style="--v:80%;--w:150px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val">80%</span></span>
+     <span class="ksl hov prs" style="--v:35%;--w:150px"><span class="tr"><span class="fi"></span><span class="mid" style="--m:50%"></span><span class="kn"></span></span><span class="val">−3</span></span>
+     <span class="ksl dis" style="--v:50%;--w:100px"><span class="tr"><span class="fi"></span><span class="kn"></span></span></span></div>
+   <div class="line" style="align-items:flex-start;height:184px">
+     <span class="cap" style="margin-top:10px">Lista</span>
+     <span class="ksel" style="--w:150px"><span class="lb">Swobodna</span><span class="ch"><svg class="chev"><use href="#k-cv"/></svg></span></span>
+     <span class="ksel open" style="--w:170px"><span class="lb">Wszystkie</span><span class="ch"><svg class="chev"><use href="#k-cv"/></svg></span>
+       <span class="klist"><div class="on">Wszystkie</div><div class="hov">Moje i otrzymane</div><div>Tylko moje</div><div>Wyłączone</div></span></span>
+     <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="ksel hov" style="--w:150px"><span class="lb">Wysoka</span><span class="ch"><svg class="chev"><use href="#k-cv"/></svg></span></span>
+      <span class="ksel dis" style="--w:150px"><span class="lb">Niedostępne</span><span class="ch"><svg class="chev"><use href="#k-cv"/></svg></span></span>
+      <span class="knum"><b class="off">−</b><i>1</i><b>+</b><b class="max">Max</b></span>
+     </div>
+   </div>
+   <div class="line" style="align-items:flex-start;margin-bottom:0">
+     <span class="cap" style="margin-top:12px">Tekst</span>
+     <span class="kin" style="--w:150px"><span class="ph">Kod nagrody</span></span>
+     <span class="kin foc" style="--w:150px">ZIMA2026<span class="caret"></span><span class="cnt">8/20</span></span>
+     <div><span class="kin err" style="--w:170px">XMAS<span class="cnt">4/20</span></span><div class="kerr"><svg><use href="#k-warn"/></svg>Kod nieważny</div></div>
+   </div>
+  </div></div></div>
+
+  <!-- PRAWA: sekcje, wiersze, info, waluty, plakietki -->
+  <div class="ow nonit"><div class="ow-head"><div class="plqw"><div class="plq"><i class="gem"></i><span>Sekcje i plakietki</span><i class="gem"></i></div></div></div><div class="ow-body"><div class="ow-board blk">
+   <div class="ksec fold hov" style="margin-bottom:6px"><span class="ar"><svg class="chev"><use href="#k-cv"/></svg></span>Łup i handel<span class="rule"></span><span class="sum">Filtr: Unikatowe+</span></div>
+   <div class="ksec fold" style="margin-bottom:10px"><span class="ar"><svg class="chev"><use href="#k-cv"/></svg></span>Statystyki<span class="rule"></span><span class="sum acc">+3 pkt</span></div>
+   <div class="krows" style="margin-bottom:8px">
+    <div class="krow hov"><span class="nm">Miecz strażnika</span><span class="kcur"><i class="coin-i"></i>340</span></div>
+    <div class="krow sel"><span class="nm">Hełm wartownika</span><span class="kpill eq"><svg><use href="#k-check"/></svg>Założone</span></div>
+   </div>
+   <div class="kfold open"><div class="krow"><span class="stripe" style="background:#6FCF5A"></span><span class="nm">Szare Wzgórza</span><i data-i="star" data-c="a" style="width:18px;height:18px"></i><span class="ar"><svg class="chev"><use href="#k-cv"/></svg></span></div>
+     <div class="bd">Poziom <b>18–24</b> · Wilki, Bandyci <span class="ki" style="width:15px;height:15px;font-size:10px">i</span> &nbsp;<span class="kb p sm" style="margin-left:6px">Podróż</span></div></div>
+   <div class="kfold"><div class="krow"><span class="stripe" style="background:#E0547A"></span><span class="nm"><svg class="ico" style="width:14px;height:14px;color:var(--muted);margin-right:6px"><use href="#k-lock"/></svg>Mroźna Przełęcz</span><span class="ar"><svg class="chev"><use href="#k-cv"/></svg></span></div></div>
+
+   <div class="ksec" style="margin-top:10px"><span class="ar"></span>(i) i Więcej<span class="rule"></span></div>
+   <div style="position:relative;height:120px">
+    <div style="font-size:13px">Odczucie trafień <span class="ki on">i</span> <span class="ki hov" style="margin-left:8px">i</span></div>
+    <div class="kpop" style="left:0;top:28px;width:300px;--ax:110px"><h4>Odczucie trafień</h4>Wstrząs kamery i krótkie zatrzymanie przy trafieniach. <em>0</em> wyłącza.</div>
+    <div style="position:absolute;right:0;top:0;text-align:right"><span class="kmore">Więcej <svg><use href="#k-cr"/></svg></span><br><span class="kmore open hov" style="margin-top:8px">Mniej <svg><use href="#k-cr"/></svg></span></div>
+   </div>
+
+   <div class="ksec"><span class="ar"></span>Waluty · koszt · stan<span class="rule"></span></div>
+   <div class="line"><span class="kwallet"><span class="kcur"><i class="coin-i"></i>12 480</span><span class="kcur"><i class="gem-i"></i>65</span><span class="kcur"><i class="tok-i"></i>14</span><span class="kcur"><i class="hm-i"></i>7</span></span><span class="kcur short"><i class="coin-i"></i>9 800</span></div>
+   <div class="line" style="gap:12px">
+    <span class="slotw"><span class="slot"><span class="kcost mana">25</span><i data-i="flame" data-c="r"></i></span></span>
+    <span class="slotw"><span class="slot"><span class="kcost en">40</span><i data-i="swords"></i></span></span>
+    <span class="slotw"><span class="slot" style="filter:saturate(.4)"><span class="kcost no">60</span><i data-i="gem" data-c="b"></i></span></span>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;max-width:300px;margin-top:6px"><span class="kpill new">Nowe</span><span class="kpill ok"><svg><use href="#k-check"/></svg>Gotowe</span><span class="kpill lock"><svg><use href="#k-lock"/></svg>Zablokowane</span><span class="kpill sale">−20%</span><span class="kpill req">Poz. 24</span><span class="kpill time"><svg><use href="#k-clock"/></svg>2:14</span><span class="kdot"></span></div>
+   </div>
+  </div></div></div>
+ </div>
+</div>
+<script src="../okno/okno.js"></script><script src="../okno/ryciny.js"></script><script src="ikony.js"></script><script src="../_kit/kit.js"></script></body></html>

@@ -1,0 +1,132 @@
+/* hud.postac v1 (poprawka): WZÓR ramki postaci dla całej rodziny HUD.
+   Medalion z kutego żelaza (młotkowana faktura, brązowa obręcz, herb z cierniem Vaelthornu, ciepłe światło latarni z prawej)
+   + klin z kutego żelaza (profil 3 px, jaśniejsza górna krawędź, nity w rogach) z paskami.
+   Bazuje na zmiennych kit.css (rodziny A/B/C). Kopiuj .pf-* do swoich makiet. */
+.pf { position:absolute; width:340px; height:112px; }
+
+/* ---- klin z kutego żelaza ---- */
+.pf-plate { position:absolute; left:56px; top:6px; width:284px; height:100px;
+  clip-path:polygon(0 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,0 100%);
+  background:linear-gradient(180deg,#A9B2C6 0,#5D6680 2px,#3A4258 4px,#252B3B 55%,#11151F 100%);
+  filter:drop-shadow(0 4px 6px #000C); }
+/* wnętrze (ciemny panel z lekką fakturą), profil 3 px */
+.pf-plate::before { content:""; position:absolute; inset:3px;
+  clip-path:polygon(0 0,calc(100% - 22.5px) 0,100% 50%,calc(100% - 22.5px) 100%,0 100%);
+  background:
+    linear-gradient(180deg,#FFFFFF12,#0000 22%),
+    radial-gradient(120% 140% at 85% 0%,#FFB35C14,#0000 55%),
+    repeating-linear-gradient(115deg,#FFFFFF04 0 2px,#0000 2px 5px),
+    linear-gradient(180deg,#1C2334,#0E121C); }
+/* brązowa żyłka wpuszczona w żelazo */
+.pf-plate::after { content:""; position:absolute; inset:6px 28px 6px 6px; border:1px solid color-mix(in srgb,var(--hud-edge) 45%,transparent); border-radius:2px; box-shadow:inset 0 1px 0 #FFFFFF10, 0 1px 0 #00000080; pointer-events:none; }
+.pf-tip { position:absolute; left:calc(56px + 284px - 15px); top:50px; width:9px; height:9px; border-radius:50%; z-index:3;
+  background:radial-gradient(circle at 35% 35%,#FFF6DA,var(--hud-edge) 50%,#2A1C0A 85%); box-shadow:0 0 0 1px #000, 0 0 8px #FFB35C88; }
+.pf-in { position:absolute; left:120px; right:36px; top:13px; bottom:13px; display:flex; flex-direction:column; gap:3px; z-index:2; }
+.pf-name { height:18px; display:flex; align-items:center; gap:7px; font-family:var(--title-font); font-weight:700; font-size:16px; color:var(--heading); text-shadow:0 1px 0 #000, 0 0 6px #000; white-space:nowrap; overflow:hidden; }
+.pf-name .t { overflow:hidden; text-overflow:ellipsis; min-width:0; }
+/* nity (ćwieki) */
+.pf-rv { position:absolute; width:8px; height:8px; border-radius:50%; z-index:3;
+  background:radial-gradient(circle at 35% 30%,#FFF3D2 0,#D7B06A 30%,#7A5A26 62%,#2A1C0A 90%); box-shadow:0 1px 1px #000, 0 0 0 1px #00000099; }
+
+/* VIP: plakietka przy nicku (premium.svg + 12 px) */
+.pf-vip { flex:none; display:inline-flex; align-items:center; gap:3px; height:17px; padding:0 6px 0 3px; border-radius:3px;
+  font-family:var(--body-font); font-weight:900; font-size:12px; letter-spacing:.06em; color:#2A1704;
+  background:linear-gradient(180deg,#FFF0B8,#E2AE48 55%,#9A6A18); border:1px solid #2A1A04; box-shadow:0 0 8px #FFC86066, inset 0 1px 0 #FFFFFFAA; text-shadow:none; }
+.pf-vip img { width:14px; height:14px; filter:drop-shadow(0 0 1px #0008); }
+
+/* ---- paski ---- */
+.pb { position:relative; height:16px; background:linear-gradient(#04060A,#10141F); border-radius:3px; box-shadow:inset 0 2px 3px #000, 0 0 0 1px #000, 0 1px 0 #FFFFFF14; overflow:hidden; }
+.pb.hpb { height:24px; border-radius:4px; }
+.pb > .f, .pb > .g, .pb > .s, .pb > .h { position:absolute; top:0; bottom:0; left:0; }
+.pb > .f { z-index:2; border-radius:3px 1px 1px 3px; }
+.pb > .f::before { content:""; position:absolute; left:0; right:0; top:0; height:45%; background:linear-gradient(#FFFFFF50,#FFFFFF0C); border-radius:3px 1px 0 0; }
+.pb > .f::after { content:""; position:absolute; right:0; top:0; bottom:0; width:2px; background:#FFFFFFCC; box-shadow:0 0 6px #FFF; }
+.pb.hpb > .f { background:linear-gradient(180deg,var(--hp2),var(--hp) 60%,#7E1C18); }
+.pb.mp > .f { background:linear-gradient(180deg,var(--mana2),var(--mana) 60%,#1B3F80); }
+.pb.en > .f { background:linear-gradient(180deg,var(--energy2),var(--energy) 60%,#8A5F12); }
+.pb > .g { z-index:1; background:linear-gradient(180deg,#FFFFFF,#E8E2D6); }
+.pb > .s { z-index:2; background:repeating-linear-gradient(-55deg,#CFE6FF 0 4px,#8FB7E6 4px 8px); box-shadow:inset 0 2px 0 #FFFFFFAA, inset 0 -2px 0 #3E6EA8; opacity:.95; }
+.pb > .s.over { box-shadow:inset 2px 0 0 #FFFFFF, inset 0 2px 0 #FFFFFFAA, 0 0 8px #BFE0FF; }
+.pb > .h { z-index:1; background:repeating-linear-gradient(90deg,#FFB4A6AA 0 6px,#F07A6A99 6px 8px); box-shadow:inset 0 0 0 1px #FFD0C866; }
+.pb .chev { position:absolute; z-index:3; top:0; bottom:0; display:flex; align-items:center; font-weight:900; font-size:15px; color:#FFE6DE; text-shadow:0 0 4px #FFFFFF, 0 1px 1px #0008; letter-spacing:-3px; }
+/* liczba zawsze na ciemnej pigułce (nad duchem, tarczą i leczeniem), min. 12 px */
+.pb > .n { position:absolute; inset:0; z-index:4; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.pb > .n b { display:inline-flex; align-items:baseline; gap:3px; padding:0 7px; height:14px; line-height:14px; border-radius:7px;
+  background:#00000099; box-shadow:0 0 0 1px #000000CC, inset 0 1px 0 #FFFFFF14;
+  font-family:var(--body-font); font-weight:800; font-size:12px; color:#fff; text-shadow:0 1px 1px #000; letter-spacing:.02em; white-space:nowrap; }
+.pb.hpb > .n b { height:19px; line-height:19px; border-radius:10px; font-size:15px; padding:0 9px; }
+.pb > .n small { font-weight:700; font-size:12px; color:#D8DCE6; }
+
+/* niskie życie */
+.pb.low > .f { background:linear-gradient(180deg,#FF8070,#E8332A 60%,#8E1A14); box-shadow:0 0 10px #FF4A3A; }
+.pf.low .pf-plate { background:linear-gradient(180deg,#FFB0A0 0,#C2463A 2px,#7A1E16 4px,#3A1210 60%,#1A0808); filter:drop-shadow(0 0 10px #FF3A2AAA); }
+.pf.low .pf-ring .band { stroke:url(#pfLow); }
+.pf.low .pf-ring .rim { stroke:#FF5A44; opacity:.9; }
+
+/* ---- medalion ---- */
+.pf-med { position:absolute; left:0; top:0; width:108px; height:108px; z-index:5; }
+.pf-ring { position:absolute; inset:0; overflow:visible; filter:drop-shadow(0 4px 5px #000D); z-index:2; pointer-events:none; }
+.pf-por { position:absolute; left:19px; top:19px; width:70px; height:70px; border-radius:50%; overflow:hidden; z-index:1;
+  background:radial-gradient(circle at 70% 30%,#FFB35C40,#0000 45%),radial-gradient(circle at 45% 35%,#46588A,#1A2442 62%,#0A0F1E); }
+.pf-por svg { position:absolute; inset:0; width:100%; height:100%; }
+/* szkło: odblask i cień wewnętrzny nad portretem */
+.pf-por::after { content:""; position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(ellipse 60% 34% at 36% 16%,#FFFFFF38,#FFFFFF00 70%);
+  box-shadow:inset 0 0 12px #000, inset 0 -8px 12px #000A, inset 4px 0 8px #FFB35C22; }
+/* tabliczka poziomu: kuta płytka z dwoma nitami */
+.pf-lv { position:absolute; left:54px; bottom:-4px; transform:translateX(-50%); min-width:56px; height:22px; padding:0 13px; white-space:nowrap; display:flex; align-items:center; justify-content:center; z-index:6;
+  font-family:var(--title-font); font-weight:900; font-size:13px; color:var(--heading); text-shadow:0 1px 0 #000, 0 0 4px #000;
+  background:linear-gradient(180deg,#8892AA 0,#4A5269 2px,#2A3044 45%,#141823); border-radius:3px;
+  box-shadow:0 0 0 1px #000, inset 0 0 0 1px color-mix(in srgb,var(--hud-edge) 70%,transparent), 0 3px 4px #000C;
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%); }
+.pf-lv::before, .pf-lv::after { content:""; position:absolute; top:8px; width:5px; height:5px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#FFF0C8,#B98A4A 55%,#2A1C0A); }
+.pf-lv::before { left:6px; } .pf-lv::after { right:6px; }
+/* PvP: tarczka na lewej górze medalionu (PC, cel 30 px) */
+.pf-pvp { position:absolute; left:-4px; top:6px; width:30px; height:34px; z-index:7; filter:drop-shadow(0 2px 2px #000); }
+.pf-pvp > svg { position:absolute; inset:0; }
+.pf-pvp img { position:absolute; left:4px; top:5px; width:22px; height:22px; }
+.pf-pvp.g img { opacity:.55; }
+.pf-pvp .x { position:absolute; left:4px; top:14px; width:22px; height:2.5px; background:#F4E6C4; transform:rotate(-40deg); box-shadow:0 0 0 1px #0A2A10; border-radius:2px; }
+/* przycisk Auto (zadokowany w prawym dole medalionu) */
+.pf-auto { position:absolute; left:80px; top:70px; width:38px; height:38px; z-index:8; border-radius:50%;
+  background:radial-gradient(circle at 40% 30%,#4A5470,#161B2C 70%);
+  box-shadow:0 0 0 2px #000, 0 0 0 4px #4A5269, 0 0 0 5px #000, 0 3px 6px #000C, inset 0 1px 0 #FFFFFF33;
+  display:flex; align-items:center; justify-content:center; }
+.pf-auto img { width:24px; height:24px; opacity:.6; filter:grayscale(.6); }
+.pf-auto .arc { position:absolute; inset:-6px; border-radius:50%; }
+.pf-auto.on { background:radial-gradient(circle at 40% 30%,#7A5422,#2A1A08 70%);
+  box-shadow:0 0 0 2px #000, 0 0 0 4px var(--hud-edge), 0 0 0 5px #000, 0 0 16px var(--lamp), inset 0 0 8px #FFB35C66; }
+.pf-auto.on img { opacity:1; filter:drop-shadow(0 0 4px #FFB35C); }
+.pf-auto.on .arc { background:conic-gradient(from 20deg,#0000 0 62%,#FFD08A 78%,#FFF4D6 80%,#0000 81%); -webkit-mask:radial-gradient(circle,#0000 22px,#000 23px 25px,#0000 26px); mask:radial-gradient(circle,#0000 22px,#000 23px 25px,#0000 26px); }
+.pf-pips { position:absolute; left:50%; bottom:-13px; transform:translateX(-50%); display:flex; gap:3px; }
+.pf-pips i { width:7px; height:7px; border-radius:50%; background:#2A3045; border:1px solid #000; }
+.pf-pips i.on { background:radial-gradient(circle at 35% 35%,#FFF4D6,#FFB35C 60%); box-shadow:0 0 5px var(--lamp); }
+/* VIP: herb dostaje złotą obwódkę i blask */
+.pf.vip .pf-ring .crest-rim { stroke:#FFE08A; filter:drop-shadow(0 0 3px #FFC860); }
+
+/* rodziny */
+[data-r="B"] .pf-lv { border-radius:0; }
+[data-r="C"] .pf-plate { background:linear-gradient(180deg,#FFD08A 0,#B07A3A 2px,#2C3A5C 4px,#1A2238 60%,#0C1020); }
+
+/* ---- efekty (rycinowe symbole, nie emoji) ---- */
+.fxs { display:flex; gap:6px; }
+.fxs .fx { width:32px; height:32px; border-radius:5px; border:1px solid #000; background:linear-gradient(180deg,#2A3350,#121828); box-shadow:0 0 0 1px #3E9A4A, inset 0 1px 0 #FFFFFF18, 0 2px 4px #000A; }
+.fxs .fx.debuff { box-shadow:0 0 0 1px #C4473A, inset 0 1px 0 #FFFFFF18, 0 2px 4px #000A; background:linear-gradient(180deg,#3A2026,#1A0E12); }
+.sym { display:inline-flex; width:100%; height:100%; align-items:center; justify-content:center; }
+.sym svg { width:66%; height:66%; overflow:visible; }
+
+/* przygaszona reszta HUD */
+.ghosthud { position:absolute; inset:0; opacity:.38; filter:saturate(.6); }
+.ghosthud .slot img, .ghosthud .ibtn img { width:60%; height:60%; }
+
+/* ---- telefon: skala 0,72; życie 30 px (21,6 px), mana i energia obok siebie z liczbami (11 px na ekranie) ---- */
+.pf.ph { transform:scale(.72); transform-origin:0 0; }
+.pf.ph .pf-pvp { display:none; }
+.pf.ph .pf-in { gap:4px; top:11px; bottom:11px; }
+.pf.ph .pf-name { font-size:20px; height:22px; }
+.pf.ph .pb.hpb { height:30px; } .pf.ph .pb.hpb > .n b { font-size:18px; height:24px; line-height:24px; border-radius:12px; }
+.pf.ph .pb.mp, .pf.ph .pb.en { height:20px; flex:1; }
+.pf.ph .pb.mp > .n b, .pf.ph .pb.en > .n b, .pf.ph .pb > .n small { font-size:15.5px; }
+.pf.ph .pb.mp > .n b, .pf.ph .pb.en > .n b { height:18px; line-height:18px; padding:0 6px; }
+.pf.ph .pf-lv { font-size:17px; height:26px; }
+.pf-duo { display:flex; gap:6px; }

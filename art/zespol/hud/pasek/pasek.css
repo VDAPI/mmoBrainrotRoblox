@@ -1,0 +1,143 @@
+/* hud.pasek: wspólne style makiet paska akcji (na bazie ../_kit/kit.css, działa w ?r=A|B|C) */
+
+/* ---- podstawa paska: żelazna listwa z kutymi końcami ---- */
+.ab-base { position:relative; display:flex; align-items:flex-end; gap:10px; padding:9px 14px 8px; }
+.ab-base::before { /* blacha pod slotami: lekki fazowany pas */
+  content:""; position:absolute; left:0; right:0; bottom:0; height:100%; border-radius:var(--hud-radius);
+  background:linear-gradient(180deg,#FFFFFF0A,#0000 30%), repeating-linear-gradient(90deg,#0000 0 30px,#00000018 30px 31px);
+  pointer-events:none; }
+.ab-cap { position:absolute; bottom:-2px; width:26px; height:calc(100% + 10px); pointer-events:none; }
+.ab-cap svg { width:100%; height:100%; display:block; }
+.ab-cap.l { left:-18px; } .ab-cap.r { right:-18px; transform:scaleX(-1); }
+.grp { display:flex; gap:5px; align-items:flex-end; position:relative; }
+.sep { width:10px; align-self:stretch; display:flex; align-items:center; justify-content:center; }
+.sep i { width:6px; height:6px; transform:rotate(45deg); background:var(--hud-edge); box-shadow:0 0 6px var(--accent2); }
+
+/* ---- slot paska ---- */
+.ps { position:relative; width:var(--s,56px); height:var(--s,56px); flex:none; border-radius:7px;
+  background:radial-gradient(circle at 50% 35%,#34406A,#141B2E 75%); border:2px solid #05070C;
+  box-shadow:0 0 0 1px var(--hud-edge2), inset 0 0 12px #000D, inset 0 1px 0 #FFFFFF22;
+  display:flex; align-items:center; justify-content:center; font-size:calc(var(--s,52px) * .54); }
+[data-r="B"] .ps { border-radius:2px; box-shadow:0 0 0 1px var(--hud-edge), inset 0 0 12px #000D; }
+[data-r="C"] .ps { border-radius:11px; border:1px solid #FFFFFF22; }
+.ps .ico { position:absolute; inset:3px; z-index:1; border-radius:5px; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 32%,var(--e1,#34406A),var(--e2,#141B2E) 78%); box-shadow:inset 0 0 6px 2px #000E, inset 0 1px 0 #FFFFFF1C; }
+.ps .ico svg { width:84%; height:84%; margin-top:-14%; filter:drop-shadow(0 0 1px #FFFFFF33) drop-shadow(0 2px 1px #000C); }
+[data-r="B"] .ps .ico { border-radius:1px; } [data-r="C"] .ps .ico { border-radius:9px; }
+/* kafel w kolorze żywiołu (ciemny gradient) */
+[data-e="fire"]{--e1:#8A3414;--e2:#1E0905} [data-e="ice"]{--e1:#235C80;--e2:#06121E} [data-e="storm"]{--e1:#6A5614;--e2:#191304}
+[data-e="arcane"]{--e1:#55307F;--e2:#12091F} [data-e="light"]{--e1:#75602A;--e2:#1B1508} [data-e="neutral"]{--e1:#454E66;--e2:#10141E}
+[data-e="bad"]{--e1:#5A1A14;--e2:#160604}
+/* klawisz: płytka w prawym dolnym rogu */
+.ps .k { position:absolute; z-index:6; right:-3px; bottom:-4px; min-width:19px; height:19px; padding:0 4px; border-radius:4px;
+  background:#0B0F18E6; border:1px solid var(--hud-edge); color:var(--hud-text); font:800 12px/17px var(--body-font); text-align:center; text-shadow:0 1px 1px #000; }
+/* koszt: płytka w lewym dolnym rogu, w obrysie paska (zmienia decyzję z 2026-10-21: koszt nie wisi już nad ramką) */
+.ps .c { position:absolute; z-index:6; left:-3px; bottom:-4px; height:19px; padding:0 4px; border-radius:4px; background:#0B0F18E6;
+  border:1px solid var(--mana2); color:#B8D4FF; font:800 12px/17px var(--body-font); text-shadow:0 1px 1px #000; }
+.ps .c.en { border-color:var(--energy2); color:#FFE08A; }
+/* odnowienie: tarcza zegara + sekundy */
+.ps .cd { position:absolute; inset:0; z-index:3; border-radius:5px; background:conic-gradient(from 0deg,#000000A8 var(--p,40%),#0000 0);
+  display:flex; align-items:center; justify-content:center; font:800 calc(var(--s,52px) * .36)/1 var(--body-font); color:#fff; text-shadow:0 0 3px #000,0 1px 2px #000; }
+.ps .cd::after { /* jasna wskazówka zegara na krawędzi tarczy */
+  content:""; position:absolute; inset:0; border-radius:5px; background:conic-gradient(from 0deg,#0000 calc(var(--p,40%) - 1.2%),#FFD08ACC var(--p,40%),#0000 calc(var(--p,40%) + .6%)); }
+/* globalne odnowienie: cienki bursztynowy obwód, bez cyfr */
+.ps .gcd { position:absolute; inset:-5px; z-index:5; border-radius:11px; padding:3px; filter:drop-shadow(0 0 3px #FFB35C);
+  background:conic-gradient(from 0deg,var(--lamp) var(--g,60%),#00000066 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+/* gotowe: spokojny rant; właśnie gotowe: błysk */
+.ps.rdy { box-shadow:0 0 0 1px var(--accent2), 0 0 8px #FFB35C66, inset 0 0 12px #000D; }
+.ps.flash { box-shadow:0 0 0 2px var(--lampHot), 0 0 18px var(--lamp), 0 0 32px #FFB35C88, inset 0 0 14px #FFD08A88; }
+.ps.flash::after { content:""; position:absolute; inset:0; z-index:4; border-radius:5px; background:linear-gradient(120deg,#0000 30%,#FFF4D6AA 48%,#0000 62%); }
+/* brak many/energii: ikona przygaszona, koszt na czerwonej płytce */
+.ps.nores .ico { filter:grayscale(.7) brightness(.55); }
+.ps.nores::after { content:""; position:absolute; inset:0; z-index:2; border-radius:5px; background:linear-gradient(0deg,#2F6FD055,#0000 70%); }
+.ps.nores .c { background:#8E2A20; border-color:#FF8A7E; color:#fff; box-shadow:0 0 8px #C4473A; }
+/* poza zasięgiem: szare + czerwony klawisz + czerwona kreska u dołu */
+.ps.far .ico { filter:grayscale(1) brightness(.6); }
+.ps.far .k { background:#8E2A20; border-color:#FF8A7E; color:#fff; }
+.ps.far::after { content:""; position:absolute; left:8px; right:8px; top:4px; height:3px; z-index:2; border-radius:2px; background:#E8574A; box-shadow:0 0 6px #C4473A; }
+/* zły żywioł broni: szare + znak w rogu */
+.ps.elem .ico { filter:grayscale(1) brightness(.5); }
+.ps .mark { position:absolute; z-index:6; right:-5px; top:-5px; width:22px; height:22px; border-radius:50%; background:#0B0F18E6; border:1px solid #FF8A7E; display:flex; align-items:center; justify-content:center; }
+.ps .mark svg { width:18px; height:18px; }
+/* pusty: miejsce do upuszczenia */
+.ps.empty { background:#0B0F1899; box-shadow:0 0 0 1px #FFFFFF14, inset 0 0 10px #000C; }
+.ps.empty::before { content:""; position:absolute; inset:6px; border:1px dashed #FFFFFF26; border-radius:4px; }
+.ps.drop::before { border:2px dashed var(--accent2); background:#FFB35C14; }
+/* najechany / wciśnięty */
+.ps.hov { box-shadow:0 0 0 2px var(--lampHot), inset 0 0 12px #000D; background:radial-gradient(circle at 50% 35%,#46548A,#1A2238 75%); }
+.ps.prs { transform:translateY(2px) scale(.94); box-shadow:0 0 0 1px var(--hud-edge2), inset 0 0 18px #000; }
+/* aktywne (przełączana umiejętność albo trwający kanał) */
+.ps.act { box-shadow:0 0 0 2px #7FD8F0, 0 0 12px #7FD8F088, inset 0 0 12px #000D; }
+.ps .cnt { position:absolute; z-index:6; right:-3px; top:-5px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:#0B0F18E6; border:1px solid var(--hud-edge2); font:800 12px/16px var(--body-font); color:#fff; text-align:center; }
+
+/* mikstury i płaszcz: okrągłe flakony w żelaznym pierścieniu */
+.ps.pot, .ps.pot .ico { border-radius:50%; }
+.ps.pot .cd { border-radius:50%; } .ps.pot .cd::after { border-radius:50%; }
+.ps.pot.zero .ico { filter:grayscale(1) brightness(.45); }
+.ps.pot .lvl { position:absolute; inset:auto 7px 6px 7px; height:4px; border-radius:2px; background:#0008; overflow:hidden; z-index:2; }
+.ps.lure .ico, .ps.round .ico { border-radius:50%; } .ps.round { border-radius:50%; }
+.ps .ico img { width:76%; height:76%; filter:drop-shadow(0 2px 1px #000C); }
+.ps.lure { border-radius:50%; box-shadow:0 0 0 1px var(--accent2), 0 0 10px #FFB35C55, inset 0 0 12px #000D; }
+.ps.lure.paused { box-shadow:0 0 0 2px var(--warn), inset 0 0 12px #000D; } .ps.lure.paused .ico img { opacity:.45; }
+
+/* przełącznik zestawu (I / II) przy lewym końcu paska */
+.setsw { display:flex; flex-direction:column; gap:3px; align-self:center; }
+.setsw b { width:22px; height:22px; border-radius:4px; display:flex; align-items:center; justify-content:center; font:800 12px/1 var(--title-font);
+  background:#0B0F18; border:1px solid var(--hud-edge2); color:var(--hud-muted); }
+.setsw b.on { background:linear-gradient(var(--accent2),var(--accent)); color:var(--accent-text); border-color:#000; box-shadow:0 0 8px #FFB35C66; }
+
+/* linia rzucania własnego czaru */
+.cast { position:relative; width:340px; height:24px; border-radius:12px; background:#0B0F18E0; border:1px solid #000; box-shadow:0 0 0 1px var(--hud-edge2), 0 4px 12px #0009; overflow:visible; }
+.cast > i { position:absolute; left:0; top:0; bottom:0; border-radius:12px; background:linear-gradient(90deg,var(--mana),var(--mana2)); box-shadow:0 0 12px #5B9BF099; }
+.cast > i::after { content:""; position:absolute; right:-2px; top:-3px; bottom:-3px; width:4px; border-radius:2px; background:#E8F2FF; box-shadow:0 0 8px #fff; }
+.cast.aim > i { background:linear-gradient(90deg,var(--hp),var(--hp2)); box-shadow:0 0 12px #E85A4899; }
+.cast.brk { box-shadow:0 0 0 1px #C4473A, 0 0 12px #C4473A88; } .cast.brk > i { background:#5A2A2A; box-shadow:none; } .cast.brk > i::after { display:none; }
+.cast .nm, .cast .tm { position:absolute; top:0; bottom:0; display:flex; align-items:center; font:700 13px/1 var(--body-font); color:#fff; text-shadow:0 1px 2px #000,0 0 3px #000; z-index:2; }
+.cast .nm { left:34px; } .cast .tm { right:12px; font-weight:800; }
+.cast .ci { position:absolute; left:-4px; top:-5px; width:32px; height:32px; border-radius:50%; z-index:3; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 32%,var(--e1,#34406A),var(--e2,#141B2E) 78%); border:2px solid #000; box-shadow:0 0 0 1px var(--hud-edge), inset 0 0 6px 1px #000D; }
+.cast .ci svg { width:24px; height:24px; }
+
+/* pasek EXP: cienki, z kreskami co 10% i płytką poziomu */
+.xp { position:relative; height:10px; background:#07090F; border-top:1px solid #000; box-shadow:0 -1px 0 #FFFFFF10; }
+.xp > i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(180deg,var(--exp2),var(--exp) 60%,#5A3592); }
+.xp > i::after { content:""; position:absolute; right:0; top:-1px; bottom:-1px; width:3px; background:#E9DAFF; box-shadow:0 0 8px #B58CF0; }
+.xp .gain { position:absolute; top:0; bottom:0; background:#E9DAFF88; }
+.xp .ticks { position:absolute; inset:0; background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),#000000B0 calc(10% - 1px) 10%); pointer-events:none; }
+.xp .rd { position:absolute; bottom:14px; padding:3px 9px; border-radius:6px; background:#0B0F18EE; border:1px solid var(--exp2); color:#E9DAFF; font:700 12px/1 var(--body-font); white-space:nowrap; box-shadow:0 2px 8px #000A; }
+.xp.up > i { background:linear-gradient(180deg,#FFF1C8,var(--lampHot) 40%,var(--lamp)); box-shadow:0 0 18px var(--lamp); }
+
+/* plakietka awansu nad paskiem */
+.lvup { display:inline-flex; align-items:center; gap:10px; padding:6px 16px 6px 8px; border-radius:30px; background:linear-gradient(180deg,#2A1E0ECC,#120C06EE);
+  border:1px solid var(--lampHot); box-shadow:0 0 24px #FFB35C88, 0 0 0 1px #000; }
+.lvup .crest { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:900 16px/1 var(--title-font); color:var(--accent-text);
+  background:radial-gradient(circle at 40% 35%,#FFF1C8,var(--lamp) 60%,#8A5A1A); border:2px solid #000; }
+.lvup .t { font:900 18px/1.1 var(--title-font); color:var(--heading); text-shadow:0 2px 0 #000; }
+.lvup .s { font:600 12px/1.2 var(--body-font); color:var(--hud-muted); }
+
+/* podpisy na planszy */
+.lab { margin-top:12px; text-align:center; font:700 14px/1.2 var(--body-font); color:var(--label); }
+.lab small { display:block; font-weight:500; font-size:12px; color:var(--muted); margin-top:3px; }
+.st { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:16px 6px 12px; }
+
+/* kule mikstur (z wariantu B, teraz w wersji głównej): poziom płynu = ile zostało, liczba na plakietce nad płynem */
+.fw { position:relative; flex:none; }
+.flask { position:relative; width:var(--f,76px); height:var(--f,76px); border-radius:50%; border:3px solid #05070C; background:#0A0E18; overflow:hidden;
+  box-shadow:0 0 0 2px var(--hud-edge), 0 0 0 4px #05070C, 0 6px 16px #000A, inset 0 0 14px #000; }
+[data-r="A"] .flask { box-shadow:0 0 0 2px var(--hud-edge), 0 0 0 4px #05070C, 0 -1px 0 4px #E0B07055, 0 6px 16px #000A, inset 0 0 14px #000; }
+.flask .lq { position:absolute; left:0; right:0; bottom:0; }
+.flask .lq::before { content:""; position:absolute; left:0; right:0; top:-3px; height:6px; border-radius:50%; background:#FFFFFF30; }
+.flask .lq.hp { background:radial-gradient(ellipse at 50% 0%,#FF8A7E,var(--hp) 40%,#5A1410); }
+.flask .lq.mn { background:radial-gradient(ellipse at 50% 0%,#9CC4FF,var(--mana) 40%,#10264D); }
+.flask .lq.en { background:radial-gradient(ellipse at 50% 0%,#FFE7A0,var(--energy) 40%,#5A3A08); }
+.flask::after { content:""; position:absolute; left:14px; top:8px; width:20px; height:12px; border-radius:50%; background:#FFFFFF40; transform:rotate(-25deg); z-index:3; }
+.flask .n { position:absolute; left:50%; top:60%; transform:translate(-50%,-50%); z-index:4; min-width:30px; padding:2px 6px; border-radius:7px;
+  background:#0B0F18E6; border:1px solid var(--hud-edge2); font:800 16px/1.1 var(--body-font); color:#fff; text-align:center; text-shadow:0 1px 2px #000; }
+.flask .cdr { position:absolute; inset:0; border-radius:50%; background:conic-gradient(#000000B0 var(--p),#0000 0); z-index:2; }
+.flask .cdr::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(#0000 calc(var(--p) - 1.2%),#FFD08ACC var(--p),#0000 calc(var(--p) + .6%)); }
+.flask .t { position:absolute; left:50%; top:11%; transform:translateX(-50%); z-index:4; font:800 12px/1 var(--body-font); color:var(--lampHot); text-shadow:0 0 3px #000,0 1px 2px #000; }
+.flask.zero .n { color:#FF8A7E; border-color:#FF8A7E; }
+.fw > .k { position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); z-index:5; min-width:20px; height:19px; padding:0 5px; border-radius:4px;
+  background:#0B0F18E6; border:1px solid var(--hud-edge); color:var(--hud-text); font:800 12px/17px var(--body-font); text-align:center; }
+.portrait svg { width:72%; height:72%; }

@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="ikony.css">
+<style>
+.sheet{height:560px;box-sizing:border-box;overflow:hidden}
+.grp{font:700 13px var(--body-font);letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin:12px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.c{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:10px;background:var(--hud-bg);border:1px solid #b98a4a44}
+.c .nm{font:700 13px var(--body-font);color:var(--hud-text);white-space:nowrap}
+.c .fn{font:600 12px var(--body-font);color:var(--hud-muted)}
+.c .r{display:flex;gap:6px;align-items:center}
+.sq{flex:none;width:var(--s);height:var(--s);border-radius:6px;background:linear-gradient(160deg,#2A3350,#121828);border:2px solid #000;box-shadow:0 0 0 1px #b98a4a88,inset 0 0 10px #000c;display:flex;align-items:center;justify-content:center}
+.sq img{width:84%;height:84%}
+.sq.sil img{filter:brightness(0) invert(.9) sepia(.4)}
+</style></head><body>
+<div class="sheet">
+  <h1>Symbole do użycia: umiejętności, efekty, przedmioty</h1>
+  <p class="sub">Rycina: jeden kolor żywiołu, gruby ciemny kontur, światło z góry-lewej. Plik <b>svg/A/sk_*.svg</b> i <b>it_*.svg</b>, 64 · 40 · 24 px; sylwetka do barwienia w atlasie.</p>
+  <div class="grp">Umiejętności i efekty (sk_)</div><div class="grid" id="sk"></div>
+  <div class="grp">Przedmioty (it_) · Ustawienia i czat</div><div class="grid" id="it"></div>
+</div>
+<script src="ikony.js"></script>
+<script>
+const cell=([id,n])=>`<div class="c"><span class="sq" style="--s:64px"><img src="svg/A/${id}.svg"></span><span class="nm">${n}</span><span class="r"><span class="sq" style="--s:36px"><img src="svg/A/${id}.svg"></span><span class="sq" style="--s:22px"><img src="svg/A/${id}.svg"></span><span class="sq sil" style="--s:36px"><img src="svg/sylwetka/${id}.svg"></span></span><span class="fn">${id}</span></div>`;
+document.getElementById('sk').innerHTML=IKONY.filter(x=>x[2]=='sk').map(cell).join('');
+document.getElementById('it').innerHTML=IKONY.filter(x=>x[2]=='it'||x[0]=='settings'||x[0]=='chat').map(cell).join('');
+</script>
+<script src="../_kit/kit.js"></script></body></html>

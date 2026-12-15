@@ -1,0 +1,17 @@
+{
+"id": "hud.kolumna",
+"dzial": "Interfejs: HUD",
+"tytul": "Kolumna paneli",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Prawa kolumna HUD: Cele (questy), Minutniki i panele wydarzeń (boss świata, Inwazja, Krwawy Księżyc, turniej). Nowy wygląd to jedna żelazna listwa z kutymi płytkami jednej szerokości, medalion i pasek koloru rodzaju, zwinięte linie i „+N” z medalionami.",
+"zmiana": "Panele nie są już osobnymi pudełkami o różnej szerokości, tylko kutymi płytkami na jednej listwie. Zamiast emoji jest medalion rodzaju i pasek 5 px. Uchwyty widać tylko po najechaniu. Minutniki stoją pod Celami i zwijają się pierwsze. Cele: jeden poziom, wiersze 22 px, plakietka Lv. Telefon: jedna linia z najpilniejszym i kafel „+3” 44×44.",
+"gdzie": "PC: prawa kolumna pod minimapą; telefon: lewy stos pod portretem",
+"obrazy": [
+"makieta_pc.png",
+"zblizenie.png",
+"wariant_b.png",
+"makieta_tel.png"
+]
+}

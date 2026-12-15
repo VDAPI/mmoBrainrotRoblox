@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="../postac/postac.css">
+<link rel="stylesheet" href="efekty.css">
+<style>
+/* przyciski kciuka z hud.postac (Auto, PvP) */
+.tb{position:absolute;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 40% 30%,#4A5470,#161B2C 70%);box-shadow:0 0 0 2px #000,0 0 0 4px #4A5269,0 0 0 5px #000,0 3px 6px #000C,inset 0 1px 0 #FFFFFF33}
+.tb img{width:28px;height:28px}
+.tb.on{background:radial-gradient(circle at 40% 30%,#7A5422,#2A1A08 70%);box-shadow:0 0 0 2px #000,0 0 0 4px var(--hud-edge),0 0 0 5px #000,0 0 14px var(--lamp),inset 0 0 8px #FFB35C66}
+.tb .pf-pips{bottom:-12px}
+/* licznik dobrych: jeden zielony żeton */
+.gchip{position:relative;width:44px;height:44px;flex:none;border-radius:10px;background:radial-gradient(circle at 45% 28%,#2E4660,#101828 78%);
+ box-shadow:0 0 0 1px #000,inset 0 0 0 2px var(--buff),inset 0 3px 0 #FFFFFF22,0 0 8px #62D49A55;display:flex;align-items:center;justify-content:center;gap:2px;color:#DFFBEA;font:900 18px/1 var(--body-font)}
+.gchip svg{width:14px;height:14px}
+.gchip.open{box-shadow:0 0 0 1px #000,inset 0 0 0 2px #fff,0 0 12px var(--buff)}
+.x44{position:absolute;width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#2A3246,#10141F);box-shadow:0 0 0 1px #000,inset 0 2px 0 #A9B2C6,inset 0 0 0 3px #3A4258;color:var(--hud-text);font:900 22px/1 var(--body-font)}
+.grid{display:grid;grid-template-columns:repeat(4,32px);gap:16px 10px;margin-top:4px}
+.grid .ef{--s:32px}
+</style>
+</head><body>
+<div class="screen phone">
+  <div class="label-chip" data-rodzina-label style="left:auto;right:150px;top:auto;bottom:8px;font-size:12px"></div>
+  <div class="ghosthud">
+    <div class="abs minimap" style="right:8px;top:8px;width:110px;height:110px"></div>
+    <div class="abs" style="left:26px;bottom:24px;width:110px;height:110px;border-radius:50%;background:#FFFFFF14;border:2px solid #FFFFFF33"></div>
+    <div class="abs" style="right:20px;bottom:20px;display:flex;gap:8px;align-items:flex-end"><span class="slot" data-sym="flame"></span><span class="slot" data-sym="shield"></span><span class="slot lg" data-sym="sword"></span></div>
+  </div>
+  <!-- cel -->
+  <div class="abs hud pad" style="left:350px;top:8px;width:220px;padding:6px 10px;opacity:.8"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px"><span style="color:#FF9C8E">Wilkołak z Mgieł</span><span class="lv" style="font-size:11px">Lv 39</span></div><div class="bar hp" style="margin-top:4px;height:10px"><i style="width:44%"></i></div></div>
+  <div class="rail" style="left:350px;top:60px;padding:9px 8px 14px;gap:6px">
+    <span class="ef bad mine" data-s="30" data-i="sk_fire" data-t="40" data-stk="5"></span>
+    <span class="ef bad mine" data-s="30" data-i="sk_ice" data-t="20" data-sec="3"></span>
+    <span class="ef bad other" data-s="26" data-i="sk_poison" data-t="60"></span>
+  </div>
+
+  <!-- ramka postaci = medalion hud.postac (telefon) -->
+  <div class="pf" style="left:8px;top:8px" data-phone data-hp="62" data-ghost="70" data-hpt="1 240/2 000" data-mp="80" data-mpt="640/800" data-en="55" data-ent="55/100"></div>
+  <div class="tb on" style="left:10px;top:98px"><img src="../ikony/svg/A/auto.svg"><span class="pf-pips"><i></i><i class="on"></i><i class="on"></i></span></div>
+
+  <!-- rząd efektów: kapsuła | max 3 złe 40 px (+2 w pigułce) | dobre jako jeden licznik -->
+  <div class="rail" style="left:64px;top:92px;padding:9px 8px 14px">
+    <span class="rv" style="left:3px;top:3px"></span><span class="rv" style="right:3px;top:3px"></span>
+    <span class="cap" data-s="40" data-q="80" data-min="24m" data-plus="+3"></span>
+    <span class="sep"></span>
+    <span class="ef bad" data-s="40" data-i="sk_lightning" data-t="15" data-sec="2"></span>
+    <span class="ef bad" data-s="40" data-i="sk_poison" data-t="70" data-stk="3"></span>
+    <span class="ef bad" data-s="40" data-i="root" data-t="45" data-stk="+2"></span>
+    <span class="sep"></span>
+    <span class="gchip open">7<svg viewBox="0 0 24 24"><path d="M12 3 L21 13 H3 Z" fill="#62D49A" stroke="#100C08" stroke-width="2" stroke-linejoin="round"/></svg></span>
+  </div>
+
+  <!-- lista dobrych po dotknięciu licznika: zamyka × (44 px), dotyk obok albo 4 s -->
+  <div class="iron fxlist" style="left:120px;top:168px;width:250px;padding:8px 12px 14px">
+    <span class="notch" style="left:180px"></span>
+    <span class="rv" style="left:4px;top:4px"></span>
+    <div class="head" style="font-size:11px">Dobre · 7</div>
+    <div class="grid">
+      <span class="ef good" data-i="rage" data-cnt="7/10"></span>
+      <span class="ef good" data-i="sk_shield" data-p="20"></span>
+      <span class="ef good" data-i="sk_heal" data-p="80"></span>
+      <span class="ef good" data-i="up" data-p="40"></span>
+      <span class="ef good" data-i="sk_whirl" data-p="60"></span>
+      <span class="ef good" data-i="sk_fire" data-p="10"></span>
+      <span class="ef good lasting" data-i="sk_arrow"></span>
+    </div>
+    <span class="x44" style="right:6px;top:6px">×</span>
+  </div>
+
+  <span class="callout" data-n="1" style="left:420px;top:150px;max-width:230px;font-size:11px">Na wierzchu tylko złe (max 3, 40 px). Dobre w jednym zielonym liczniku.</span>
+  <span class="callout" data-n="2" style="left:420px;top:198px;max-width:230px;font-size:11px">Dotyk licznika lub kapsuły: lista; × albo dotyk obok zamyka.</span>
+  <span class="callout" data-n="3" style="left:480px;top:66px;max-width:150px;font-size:11px">Cel: moje efekty pierwsze.</span>
+</div>
+<script src="../_kit/kit.js"></script><script src="../postac/postac.js"></script><script src="efekty.js"></script>
+</body></html>

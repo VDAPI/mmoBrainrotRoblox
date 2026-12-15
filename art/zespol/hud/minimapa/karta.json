@@ -1,0 +1,17 @@
+{
+"id": "hud.minimapa",
+"dzial": "Interfejs: HUD",
+"tytul": "Róg z minimapą",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Prawy górny róg: belka z kutego żelaza (6 ikon, ☰, zębatka), medalion minimapy z nocną mapą terenu (drogi, las, rzeka, światła osady, winieta), tarcza strefy, zegar gry, tablica obszaru, prowadzenie, „czeka” w obręczy. Wariant B: astrolabium z łukiem nieba.",
+"zmiana": "Zamiast 8–13 ikon w dwóch rzędach 6 + ☰ + zębatka w stałym miejscu, ikony rycinowe zamiast emoji. Czerwone „!” i puls → bursztynowa iskra i liczba. Mapa wygląda jak teren nocą, nie schemat. Jedna obręcz, strefa jako tarcza, nowy zegar. Róg kończy się na ~334 px; na telefonie „czeka” w ☰.",
+"gdzie": "HUD, prawy górny róg (PC, tablet, telefon)",
+"obrazy": [
+"makieta_pc.png",
+"zblizenie.png",
+"makieta_tel.png",
+"wariant_b.png"
+]
+}

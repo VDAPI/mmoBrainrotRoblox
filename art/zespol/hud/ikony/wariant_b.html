@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="ikony.css">
+<style>
+.sheet{height:840px;box-sizing:border-box;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.c{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:10px;background:var(--hud-bg);border:1px solid #b98a4a44}
+.c .nm{font:700 12px var(--body-font);color:var(--hud-text);white-space:nowrap}
+.c .r{display:flex;gap:8px;align-items:center}
+.ib{flex:none;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.2);background:linear-gradient(180deg,#2a3245,#161b27);border:1.5px solid #b98a4a;box-shadow:0 2px 4px #000a,inset 0 1px 0 #ffffff18;display:flex;align-items:center;justify-content:center}
+.ib img{width:86%;height:86%}
+.grp{font:700 13px var(--body-font);letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin:10px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.tile{height:80px;border-radius:6px;background:linear-gradient(180deg,#2b3144,#1c2130);border:1px solid #000;box-shadow:inset 0 0 0 1px #3a4157;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+.tile img{width:44px;height:44px}
+.tile span{font:600 12px var(--body-font);color:var(--text)}
+.tile .b{position:absolute;right:4px;top:4px;width:22px;height:22px}
+.pair{display:flex;gap:10px;justify-content:center;align-items:center;background:#0008;border-radius:10px;padding:10px 14px;font:600 13px var(--body-font);color:var(--muted)}
+</style></head><body>
+<div class="sheet">
+  <h1>Wariant B · ikony „ilustrowane”</h1>
+  <p class="sub">Każda rzecz ma własny kolor (plecak skóra, gildia granat, sklep szafir), cieniowanie i ten sam gruby kontur. Bez żetonu: siedzą prosto w przycisku HUD.</p>
+  <div id="g"></div>
+  <div class="grp">W oknie menu gry (kafle 84 × 80, „!” = znak „Nowe”)</div>
+  <div class="win"><span class="rv tl"></span><span class="rv tr"></span><span class="rv bl"></span><span class="rv br"></span><div class="board" style="padding:10px"><div class="tiles" id="t"></div></div></div>
+  <div class="grp">Ten sam symbol: A · B · sylwetka do atlasu (barwiona jak dziś) · 32 px</div>
+  <div class="pair" id="p"></div>
+</div>
+<script src="ikony.js"></script>
+<script>
+let h='<div class="grid">';
+for(const [id,n,g] of IKONY.filter(x=>['okno','social','akcja','stan'].includes(x[2])&&!['settings','chat'].includes(x[0]))){h+=`<div class="c"><span class="ib" style="--s:64px"><img src="svg/B/${id}.svg"></span><span class="r"><span class="ib" style="--s:32px"><img src="svg/B/${id}.svg"></span></span><span class="nm">${n.replace(/ [◆⚙☰⋯]/,'')}</span></div>`}
+document.getElementById('g').innerHTML=h+'</div>';
+const T=[["guild","Gildia"],["party","Grupa",1],["friends","Przyjaciele"],["mail","Poczta",1],["arena","Arena"],["rankings","Ranking"],["season","Przepustka",1],["login","Nagroda dnia",1]];
+document.getElementById('t').innerHTML=T.map(x=>`<div class="tile"><img src="svg/B/${x[0]}.svg"><span>${x[1]}</span>${x[2]?'<img class="b" src="svg/B/st_new.svg">':''}</div>`).join('');
+const P=["inventory","skills","map","pvp"];
+document.getElementById('p').innerHTML=P.map(id=>`<span class="tok" style="--s:48px"><img src="svg/A/${id}.svg"></span><span class="ib" style="--s:48px"><img src="svg/B/${id}.svg"></span><span class="ib" style="--s:48px"><img src="svg/sylwetka/${id}.svg" style="filter:sepia(1) saturate(2) hue-rotate(-10deg) brightness(.95)"></span><span class="ib" style="--s:32px"><img src="svg/B/${id}.svg"></span><span style="width:10px"></span>`).join('');
+</script>
+<script src="../_kit/kit.js"></script></body></html>

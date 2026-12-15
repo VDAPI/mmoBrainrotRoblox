@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="../postac/postac.css">
+<link rel="stylesheet" href="efekty.css">
+</head><body>
+<div class="screen">
+  <div class="label-chip" data-rodzina-label style="left:auto;right:10px;top:auto;bottom:10px"></div>
+  <div class="ghosthud">
+    <div class="abs minimap" style="right:22px;top:60px"></div>
+    <div class="abs" style="left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:5px"><span class="slot" data-sym="flame"></span><span class="slot" data-sym="sword"></span><span class="slot" data-sym="shield"></span><span class="slot" data-sym="wind"></span><span class="slot" data-sym="star"></span><span class="slot empty"></span><span class="slot" data-sym="potion"></span><span class="slot" data-sym="snow"></span></div>
+  </div>
+  <!-- cel (przygaszony lekko, efekty celu pod nim) -->
+  <div class="abs hud pad" style="left:470px;top:22px;width:340px;opacity:.8"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span style="color:#FF9C8E">Wilkołak z Mgieł</span><span class="lv">Lv 39</span></div><div class="bar hp" style="margin-top:4px"><i style="width:44%"></i></div></div>
+
+  <!-- ramka postaci = medalion hud.postac -->
+  <div class="pf" style="left:22px;top:22px" data-hp="62" data-ghost="70" data-hpt="1 240/2 000" data-mp="80" data-mpt="640/800" data-en="55" data-ent="55/100" data-auto="on" data-pips="011" data-pvp="g"></div>
+
+  <!-- RZĄD EFEKTÓW na kutej listwie pod klinem: kapsuła | złe 34 px | dobre 28 px | +N -->
+  <div class="rail" style="left:22px;top:146px">
+    <span class="rv" style="left:3px;top:3px"></span><span class="rv" style="right:3px;top:3px"></span>
+    <span class="cap" data-q="80" data-min="24m" data-plus="+3"></span>
+    <span class="sep"></span>
+    <span class="ef bad" data-s="34" data-i="sk_lightning" data-t="15" data-sec="2"></span>
+    <span class="ef bad" data-s="34" data-i="sk_poison" data-t="70" data-stk="3"></span>
+    <span class="ef bad" data-s="34" data-i="root" data-t="45"></span>
+    <span class="ef bad" data-s="34" data-i="sk_slash" data-t="85"></span>
+    <span class="ef bad" data-s="34" data-i="sk_curse" data-t="55"></span>
+    <span class="sep"></span>
+    <span class="ef good" data-s="28" data-i="rage" data-cnt="7/10"></span>
+    <span class="ef good" data-s="28" data-i="sk_shield" data-p="20"></span>
+    <span class="ef good end" data-s="28" data-i="sk_heal" data-p="92" data-sec="1"></span>
+    <span class="ef good more open" data-s="28" data-n="+4"></span>
+  </div>
+
+  <!-- lista pod +4 (jedna naraz, najechanie) -->
+  <div class="iron fxlist" style="left:216px;top:214px;width:220px;padding:8px 12px 6px">
+    <span class="notch" style="right:12px"></span>
+    <span class="rv" style="left:4px;top:4px"></span><span class="rv" style="right:4px;top:4px"></span>
+    <div class="head">Dobre · 4 więcej</div>
+    <div class="li"><span class="ef good" data-s="20" data-i="up"></span>Siła +12<b>18 s</b></div>
+    <div class="li"><span class="ef good" data-s="20" data-i="sk_whirl"></span>Unik +15%<b>9 s</b></div>
+    <div class="li"><span class="ef good" data-s="20" data-i="sk_fire"></span>Tarcza żaru<b>14 s</b></div>
+    <div class="li"><span class="ef good lasting" data-s="20" data-i="sk_arrow"></span>Następny strzał<b>do użycia</b></div>
+  </div>
+
+  <!-- EFEKTY CELU: moje złe pierwsze i większe, cudze przygaszone, dobre celu na końcu -->
+  <div class="rail" style="left:478px;top:84px">
+    <span class="rv" style="left:3px;top:3px"></span><span class="rv" style="right:3px;top:3px"></span>
+    <span class="ef bad mine" data-s="32" data-i="sk_fire" data-t="40" data-stk="5"></span>
+    <span class="ef bad mine" data-s="32" data-i="sk_ice" data-t="20" data-sec="3"></span>
+    <span class="ef bad other" data-s="26" data-i="sk_poison" data-t="60"></span>
+    <span class="sep"></span>
+    <span class="ef good" data-s="26" data-i="sk_shield" data-p="60"></span>
+  </div>
+
+  <span class="callout" data-n="1" style="left:22px;top:236px;max-width:184px">Złe: ośmiokąt, czerwień, pasek czasu. Dobre: zaokrąglone, mniejsze.</span>
+  <span class="callout" data-n="2" style="left:22px;top:298px;max-width:184px">Liczba sekund dopiero w ostatnich 10 s; ostatnie 3 s biały błysk.</span>
+  <span class="callout" data-n="3" style="left:22px;top:360px;max-width:184px">Złota kapsuła: błogosławieństwo i eliksiry w minutach, +3 = ile ich.</span>
+  <span class="callout" data-n="4" style="left:700px;top:98px;max-width:220px">Na celu moje efekty pierwsze (bursztynowa kreska), cudze przygaszone.</span>
+</div>
+<script src="../_kit/kit.js"></script><script src="../postac/postac.js"></script><script src="efekty.js"></script>
+</body></html>
