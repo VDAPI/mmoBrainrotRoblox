@@ -6834,3 +6834,17 @@
 - Brama: „Dla 2–5 graczy, najlepiej 3” z zasadami pod (i), „Próby dziś 1/3” (po trzeciej „następna próba jutro”),
   „Szukaj grupy” otwiera wyszukiwarkę z tym bossem. Zajęta brama: „Powiadom mnie” (kolejka liderów, miejsce w oknie);
   wolny loch czeka `queueHold` = 60 s na pierwszego z kolejki (toast do całej grupy).
+
+## 2026-12-15 audyt lochy: elity (karta `docs/zespol/lochy/R01/elity`, właściciel przyjął 14:03)
+- Jeden znak elity: ★ Elita (złota, było łososiowo-czerwona), ★★ Elita II (fiolet), 👑 tylko boss; tabliczka, ramka celu,
+  minimapa i karta mapy świata czytają `Logic/Nameplate.badge`. Pod elitą pierścień + iskry (`EliteMarkController`,
+  style `eliteMark` / `elite2Mark` w `Data/StatusAuras`), niezależne od modelu (działa na modelach Tripo).
+- Elita używa zdolności swojego rodzaju w słabszej wersji (`MonsterAbilities.ELITE_OWN`: ×0,7 obrażeń, +0,5 s, ×1,3
+  odnowienia); model balansu jej nie liczy (jak Ciężkiego Ciosu: telegraf do uniknięcia).
+- Przywódca stada (`Combat.packLeader`): pierwsza grupa każdego łowiska map regionów od 3. poziomu ma Elitę na czele (≥ 2
+  zwykłych), powrót przywódcy 180–300 s. Zmienia „Elity tylko w jaskiniach” (DESIGN §15.1).
+- Samodzielne Łowy a Elita: dziś Elity nie spotkają (łowy są zablokowane w czerwonej strefie i w Krwawym Księżycu), ale
+  przywódcy stad by je zabijali bez odpowiedzi. Teraz: Elita atakuje łowcę → stop „atakuje cię Elita” (`eliteNear`),
+  opcja `autoGrindElite` (domyślnie wyłączona) każe walczyć do końca. Elita II i boss jak dotąd (`bossNear`).
+- Pominięte (lean): ruch Elity II zależny od rodziny (P3 druga część: przyzwanie, teleport to nowe mechaniki), portret
+  Elity II z modelu na karcie mapy (P8: grafika; dziś glif ★★ i podgląd 3D), linijka klimatu na banerze Elity II.

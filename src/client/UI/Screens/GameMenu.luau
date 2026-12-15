@@ -686,6 +686,14 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						row(scope, 6, "menu.fightCard", toggle(scope, "fightCard", true), "menu.fightCard.info"),
 						-- owner 2026-12-09: walking with a left click on the ground
 						row(scope, 7, "menu.clickMove", toggle(scope, "clickMove", true), "menu.clickMove.info"),
+						-- elites audit 2026-12-15 (P6): Auto Hunt against an Elite that attacks
+						row(
+							scope,
+							8,
+							"menu.autoGrindElite",
+							toggle(scope, "autoGrindElite", false),
+							"menu.autoGrindElite.info"
+						),
 					},
 				}),
 				Section.new(scope, {

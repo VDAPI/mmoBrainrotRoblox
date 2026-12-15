@@ -34,6 +34,7 @@ local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local LootTables = require(ReplicatedStorage.Shared.Data.LootTables)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local MonsterStats = require(ReplicatedStorage.Shared.Logic.MonsterStats)
+local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
@@ -295,8 +296,14 @@ function CreatureCards.monster(ctx: Context, kind: string, extra: any?): Spec?
 		})
 	end
 	return {
-		icon = if variant == "elite2" then "👑" elseif variant == "elite" then "★" else "⚔",
-		iconColor = if variant == "normal" then color else Theme.Paper.Heading,
+		-- elites audit 2026-12-15 (one mark everywhere): ★ Elite (gold), ★★ Elite II (purple); 👑 is only a boss's
+		icon = Nameplate.badge(variant) or "⚔",
+		iconColor = if variant == "normal"
+			then color
+			else Theme.readable(
+				if variant == "elite2" then UiPalette.plate.elite2 else UiPalette.plate.elite,
+				"paper"
+			),
 		-- S119: Elite II has no picture of its own (glyph).
 		art = if variant == "elite2"
 			then nil
@@ -389,7 +396,7 @@ function CreatureCards.cave(ctx: Context, caveId: string): Spec?
 		accent = Theme.Paper.Danger,
 		back = ctx.back,
 		preview = if cave.elite2[1]
-			then { kind = "monster", id = cave.elite2[1], variant = "elite2", glyph = "👑" }
+			then { kind = "monster", id = cave.elite2[1], variant = "elite2", glyph = "★★" }
 			else nil,
 		sections = sections,
 		actions = actions,
@@ -472,7 +479,7 @@ function CreatureCards.lair(ctx: Context, lairId: string): Spec?
 		subtitleColor = color,
 		accent = LAIR_COLOR,
 		back = ctx.back,
-		preview = { kind = "monster", id = lair.elite2, variant = "elite2", glyph = "👑" },
+		preview = { kind = "monster", id = lair.elite2, variant = "elite2", glyph = "★★" },
 		sections = sections,
 		actions = actions,
 	}

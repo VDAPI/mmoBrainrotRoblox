@@ -8005,6 +8005,18 @@ return {
 				why = "S162t (owner 2026-11-01, DESIGN §13a): the level 78 main quest also gives one Everlasting Map Stone (unset, set by the character on its first use, rests 30 min after a teleport); travel comfort, no EXP, gold or power",
 			},
 		},
+		["Combat:packLeader*"] = {
+			{
+				session = "2026-12-15",
+				why = "elites audit P4 (owner accepted 2026-12-15 14:03): new: one pack leader (an Elite of the group's main kind with at least 2 followers) in every hunting ground of a region map from level 3, back 180-300 s after its death; the Elite's own numbers (Data/Combat.variants) unchanged",
+			},
+		},
+		["MonsterAbilities:ELITE_OWN*"] = {
+			{
+				session = "2026-12-15",
+				why = "elites audit P3 (owner accepted 2026-12-15 14:03): new: an Elite also uses its kind's ability at 0.7 x the damage, +0.5 s windup and 1.3 x the cooldown of its Elite II's (telegraphed, dodgeable like Heavy Blow; the balance model counts neither)",
+			},
+		},
 		["Skills/Warrior:[battleHardened]*"] = {
 			{
 				session = "2026-12-07",

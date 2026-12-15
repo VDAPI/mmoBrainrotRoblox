@@ -458,6 +458,9 @@ export type Settings = {
 	-- S16: after a kill, target the next monster fighting us; S134d: standing without a target, fight back the
 	-- nearest attacker in place (no chasing)
 	autoTarget: boolean,
+	-- elites audit 2026-12-15 (P6): Auto Hunt fights an Elite that attacks the hunter to the end (false: it stops with
+	-- "An Elite attacks you")
+	autoGrindElite: boolean?,
 	-- S20: loot comfort and world detail
 	betterItem: boolean, -- "Better item!" card
 	lootHideBelow: number, -- hide equipment bags below this rarity (0 = off)

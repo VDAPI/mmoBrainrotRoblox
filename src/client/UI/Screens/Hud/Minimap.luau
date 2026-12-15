@@ -51,6 +51,7 @@ local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapRelief = require(ReplicatedStorage.Shared.Logic.MapRelief)
 local MapReliefState = require(script.Parent.Parent.Parent.MapReliefState)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
+local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -84,6 +85,7 @@ local MONSTER_DOTS = 60
 local MAX_MARKS = 8
 local EDGE = SIZE / 2 - 14 -- pixels from the centre where the edge arrow sits
 local ELITE_PINS = 8 -- S78: edge markers of Elites beyond the disc (Scout's Eye)
+local ELITE_STARS = 10 -- elites audit 2026-12-15: Elites in the disc as their ★ / ★★ (Logic/Nameplate.badge)
 local ZONE_COLORS = {
 	green = Theme.Zone.Green,
 	yellow = Theme.Zone.Yellow,
@@ -292,6 +294,14 @@ local function Minimap(scope: Scope, props: Props): Instance
 		pin.TextStrokeTransparency = 0.3
 		pin.Visible = false
 		elitePins[i] = pin
+	end
+	-- elites audit 2026-12-15 (one mark everywhere): an Elite is its gold ★, an Elite II its purple ★★, as on its plate
+	local starPool: { TextLabel } = {}
+	for i = 1, ELITE_STARS do
+		local star = glyph(dynamic, "★", MAP.label, Vector2.zero, 18, 5)
+		star.TextStrokeTransparency = 0
+		star.Visible = false
+		starPool[i] = star
 	end
 	local dotPool: { Frame } = {}
 	for i = 1, MONSTER_DOTS do
@@ -785,7 +795,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 					end
 				end
 			end
-			-- Monsters nearby (S19: normal ones in the colour of their group size, elites gold).
+			-- Monsters nearby (S19: normal ones in the colour of their group size; elites audit 2026-12-15: elites as
+			-- their gold ★ / purple ★★, the edge arrows in the same colour).
 			-- S78: Elites up to MONSTER_RANGE + the Scout's Eye bonus; beyond the disc they get edge markers.
 			local eliteBonus = ScoutRange.bonus(
 				Fusion.peek(ownBonus),
@@ -797,7 +808,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 				PathData.HOOK_RULES.scoutEye.shareRange
 			)
 			local usedDots = 0
-			local pins: { { distance: number, unit: Vector2, size: number } } = {}
+			local usedStars = 0
+			local pins: { { distance: number, unit: Vector2, size: number, color: Color3 } } = {}
 			local monsters = Workspace:FindFirstChild("Monsters")
 			if monsters then
 				for _, model in monsters:GetChildren() do
@@ -818,7 +830,17 @@ local function Minimap(scope: Scope, props: Props): Instance
 									distance = distance,
 									unit = direction.Unit,
 									size = if variant == "elite2" then 17 else 14,
+									color = if variant == "elite2" then Theme.Plate.Elite2 else Theme.Plate.Elite,
 								})
+							elseif elite and usedStars < ELITE_STARS then
+								usedStars += 1
+								local star = starPool[usedStars]
+								local size = if variant == "elite2" then 24 else 18
+								star.Text = Nameplate.badge(variant :: string) or "★"
+								star.TextColor3 = if variant == "elite2" then Theme.Plate.Elite2 else Theme.Plate.Elite
+								star.Position = UDim2.fromOffset(p.X, p.Y)
+								star.Size = UDim2.fromOffset(if variant == "elite2" then size * 1.6 else size, size)
+								star.Visible = true
 							else
 								usedDots += 1
 								-- W28: bigger dots (were 6 / 9 / 12) in the family's colour, elites ringed in gold
@@ -843,6 +865,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 			for i = usedDots + 1, MONSTER_DOTS do
 				dotPool[i].Visible = false
 			end
+			for i = usedStars + 1, ELITE_STARS do
+				starPool[i].Visible = false
+			end
 			table.sort(pins, function(a, b): boolean
 				return a.distance < b.distance
 			end)
@@ -853,6 +878,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 					local edge = pixel + entry.unit * EDGE
 					pin.Position = UDim2.fromOffset(edge.X, edge.Y)
 					pin.Size = UDim2.fromOffset(entry.size, entry.size)
+					pin.TextColor3 = entry.color
 					pin.Rotation = math.deg(math.atan2(entry.unit.X, -entry.unit.Y))
 				end
 			end

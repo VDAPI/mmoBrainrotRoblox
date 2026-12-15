@@ -116,6 +116,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	autoTarget = function(value)
 		return type(value) == "boolean"
 	end,
+	-- elites audit 2026-12-15 (P6): Auto Hunt fights an attacking Elite (true) or stops (false, default)
+	autoGrindElite = function(value)
+		return type(value) == "boolean"
+	end,
 	-- owner 2026-12-09: walking with a left click on the ground (ClickMoveController)
 	clickMove = function(value)
 		return type(value) == "boolean"

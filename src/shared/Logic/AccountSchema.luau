@@ -58,6 +58,7 @@ function AccountSchema.accountTemplate(): AccountData
 			shake = 1,
 			sellConfirm = true,
 			autoTarget = true,
+			autoGrindElite = false, -- elites audit 2026-12-15: Auto Hunt stops when an Elite attacks (reconcile)
 			groupRings = true,
 			betterItem = true,
 			lootHideBelow = 0,

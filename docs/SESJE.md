@@ -16922,3 +16922,14 @@ P1 powroty do walki (DungeonService.ReturnsLeft/TakeReturn, DeathService, DeathS
 (DungeonController.exitBar, LeaveDungeon), P3/P7 teksty bramy i karty (DungeonWindow, CreatureCards, pl/en) z „Szukaj
 grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 limit ok. 10 min i P5 kolejka przy bramie
 (`Logic/DungeonRules`, remote DungeonQueue). Test: `tests/dungeonrules.spec.luau`.
+
+## 2026-12-15 audyt lochy: elity (pakiet `elity`)
+- Znak: `Logic/Nameplate` (`BADGES`, `badge`), `Data/UiPalette.plate.elite` złoty, `MonsterPlateController` (gwiazdki przed
+  imieniem), `Hud/TargetFrame` („Więcej ›”, `Logic/EliteInfo`), `Hud/Minimap` (★ / ★★ zamiast kropek elit, kolor strzałek),
+  `WorldMap/CreatureCards` (★★ zamiast 👑 dla Elity II).
+- Wygląd: `Controllers/EliteMarkController` (pierścień `CylinderHandleAdornment` + `Vfx/StatusAura`), `Data/StatusAuras`
+  (`eliteMark`, `elite2Mark`, `eliteRadius`, `eliteMax`, `eliteRing`). Baner: `Hud/Elite2Banner`.
+- Walka: `Data/MonsterAbilities` (`ELITE_OWN`, `own`), `Entities/Monster`. Przywódcy: `Data/Combat.packLeader`,
+  `Services/MonsterService` (spawnGroup, refillGroup, OnDied, rejestracja). Autołowy: `Logic/AutoGrind` (`eliteAttacks`,
+  `eliteNear`, `fightElite`), `AutoGrindService`, ustawienie `autoGrindElite` (Types, AccountSchema, SettingsService,
+  GameMenu). Testy: `eliteinfo.spec`, `autogrind.spec`, `nameplate.spec`. Powody balansu w `tools/balance_reasons`.
