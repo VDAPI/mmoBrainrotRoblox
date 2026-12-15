@@ -201,6 +201,12 @@ unique("unique_vaelgrath_eye", "orb", "vaelgrath", 100, "◉", {
 	{ stat = "int", v = 29 },
 	{ stat = "magicPierce", v = 10 },
 }, { "iceShard_shatter", "frostNova_maelstrom" })
+-- audit lochy 2026-12-15 (P7): the Hunter's own Vaelgrath item (a one-handed weapon's numbers like the eye's)
+unique("unique_vaelgrath_bow", "bow", "vaelgrath", 100, "↗", {
+	{ stat = "physAtk", v = 8 },
+	{ stat = "dex", v = 29 },
+	{ stat = "critDmg", v = 18 },
+}, { "arrowRain_second", "doubleShot_instinct" })
 -- S149c: Hrimvald, the Frost Forefather (the world boss, 100): two per class, frost and old stone
 local HRIMVALD: Opts = { mul = HRIMVALD_MUL }
 unique("unique_hrimvald_axe", "axe2h", "hrimvald", 100, "⚒", {

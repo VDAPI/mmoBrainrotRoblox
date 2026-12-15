@@ -17,6 +17,7 @@
 local AchData = require("../Data/Achievements")
 local Areas = require("../Data/Areas")
 local Bestiary = require("./Bestiary")
+local BossFeats = require("./BossFeats")
 local Bosses = require("../Data/Bosses")
 local Config = require("../Config")
 local Cosmetics = require("../Data/Cosmetics")
@@ -489,6 +490,14 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 		end
 		if type(data.party) == "number" and data.party >= AchData.FULL_PARTY then
 			table.insert(out, add("fullParty"))
+		end
+		-- audit lochy 2026-12-15: the mastery feats of the fight (Logic/BossFeats)
+		if type(data.feats) == "table" then
+			for _, feat in data.feats do
+				if type(feat) == "string" and table.find(BossFeats.ids, feat) then
+					table.insert(out, member("bossFeats", feat))
+				end
+			end
 		end
 		return out
 	end,

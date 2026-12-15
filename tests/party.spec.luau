@@ -373,12 +373,13 @@ describe("Boss data", function()
 		local morvane = Bosses.get("morvane")
 		assert(grimrok and morvane, "bosses")
 		expect((grimrok.haste or {})[3]).toBe(1.25)
-		-- 2026-10-10: every boss calls two shield waves (phases 2 and 3); S134: 8 helpers for every party.
+		-- 2026-10-10: every boss calls two waves (phases 2 and 3); S134: 8 helpers for every party; audit lochy
+		-- 2026-12-15: Azgor 4 at his level, Vaelgrath's phase 2 spawn fight beside the flying dragon (no shield)
 		for _, def in Bosses.list do
 			expect(#def.summons).toBe(2)
 			for _, summon in def.summons do
-				expect(summon.count).toBe(8)
-				expect(summon.shield).toBe(true)
+				expect(summon.count).toBe(if def.id == "azgor" then 4 else 8)
+				expect(summon.shield).toBe(if def.id == "vaelgrath" and summon.phase == 2 then nil else true)
 				expect(summon.every).toBe(nil)
 			end
 		end

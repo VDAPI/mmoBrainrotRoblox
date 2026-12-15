@@ -672,6 +672,23 @@ for _, boss in Bosses.all do -- S149: the world boss too
 	defs[`boss.{boss.id}.death`] = d(hints.death, 0.8, 200, { pitch = BOSS_PITCH })
 	defs[`boss.{boss.id}.phase`] = d(hints.phase, 0.8, 200, { pitch = BOSS_PITCH })
 end
+-- Audit lochy 2026-12-15 (Azgor P5): the boss's meteor and fireballs sound lower and heavier than the Mage's spells of
+-- the same name, so the ear tells the boss's blow from an ally's (Data/BossMotions patterns az_meteor, az_fireballs).
+local BOSS_TAKES: { { string } } = {
+	{ "boss.azgor.meteor", "skill.meteor", "skill.meteor.cast" },
+	{ "boss.azgor.fireballs", "skill.pyroblast", "skill.fireball.cast" },
+}
+for _, take in BOSS_TAKES do
+	for i = 2, 3 do
+		local base = defs[take[i]]
+		if base then
+			local copy = table.clone(base)
+			copy.ids = table.clone(base.ids)
+			copy.pitch = { 0.7, 0.78 }
+			defs[if i == 2 then take[1] else `{take[1]}.cast`] = copy
+		end
+	end
+end
 
 -- Owner 2026-12-08: the weapon groups' keys (WEAPON_GROUP). Ids only from the owner's uploads (WEAPON_UPLOADS);
 -- a key without one stays silent and the motion's key plays instead.
@@ -794,13 +811,43 @@ for _, family in Families.ids do
 		UPLOADS[`mob.{family}.{slot}`] = { `vs_mob_{family}_{slot}_1` }
 	end
 end
-for _, boss in Bosses.all do -- one set for every boss until a boss has its own
-	UPLOADS[`boss.{boss.id}.roar`] = series("vs_boss_roar", 2)
-	UPLOADS[`boss.{boss.id}.attack`] = { "vs_boss_attack_1" }
-	UPLOADS[`boss.{boss.id}.death`] = { "vs_boss_death_1" }
-	UPLOADS[`boss.{boss.id}.phase`] = { "vs_boss_phase_1" }
+-- Audit lochy 2026-12-15: a boss's own sounds (docs/DZWIEKI.md "Do wgrania"); a slot whose own file has no id yet plays
+-- the shared set (Sfx.UPLOAD_FALLBACK).
+Sfx.BOSS_OWN = table.freeze({
+	azgor = table.freeze({
+		roar = { "vs_boss_azgor_roar_1" },
+		attack = { "vs_boss_azgor_attack_1" },
+		death = { "vs_boss_azgor_death_1" },
+		phase = { "vs_boss_azgor_phase_1" },
+	}),
+	vaelgrath = table.freeze({
+		roar = { "vs_boss_vaelgrath_roar_1" },
+		attack = { "vs_boss_vaelgrath_breath_1" },
+		death = { "vs_boss_vaelgrath_fall_1" },
+		phase = { "vs_boss_vaelgrath_phase_1" },
+	}),
+} :: { [string]: { [string]: { string } } })
+local FALLBACK: { [string]: { string } } = {}
+for _, boss in Bosses.all do -- one shared set for every boss without its own
+	local shared: { [string]: { string } } = {
+		roar = series("vs_boss_roar", 2),
+		attack = { "vs_boss_attack_1" },
+		death = { "vs_boss_death_1" },
+		phase = { "vs_boss_phase_1" },
+	}
+	local own = Sfx.BOSS_OWN[boss.id]
+	for slot, names in shared do
+		local key = `boss.{boss.id}.{slot}`
+		if own and own[slot] then
+			UPLOADS[key] = own[slot]
+			FALLBACK[key] = names
+		else
+			UPLOADS[key] = names
+		end
+	end
 end
 Sfx.UPLOADS = UPLOADS
+Sfx.UPLOAD_FALLBACK = FALLBACK
 
 -- The ids of `names` that are in `ids` (Data/AudioIds), in order.
 function Sfx.uploadedIds(names: { string }, ids: { [string]: string }): { string }
@@ -820,6 +867,9 @@ function Sfx.applyUploads(table_: { [string]: Def }, ids: { [string]: string })
 	for key, names in UPLOADS do
 		local def = table_[key]
 		local found = Sfx.uploadedIds(names, ids)
+		if #found == 0 and FALLBACK[key] then
+			found = Sfx.uploadedIds(FALLBACK[key], ids) -- audit lochy 2026-12-15: a boss's own file not uploaded yet
+		end
 		if def and #found > 0 then
 			def.ids = found
 			if not def.ui then

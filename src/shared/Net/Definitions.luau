@@ -213,6 +213,9 @@ local Definitions: { [string]: Definition } = {
 	-- 2026-12-13: the boss's arrival scene in its chamber (region, arena centre: Vector3, spawnAt: server time the boss
 	-- rises, first: boolean = the character's first fight with this boss, lochy R01); Controllers/BossIntroController
 	BossIntro = { kind = "event", dir = "s2c" },
+	-- audit lochy 2026-12-15: a fighter drives the Thorn of Vael into the fallen Vaelgrath (the prompt on the boss while
+	-- its model attribute FinisherUntil is ahead; Controllers/BossArenaController)
+	BossFinisher = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	-- S134f: the ready check at the dungeon gate (the asked member's answer: true = ready) -> (ok, errKey?)
 	DungeonReady = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true },
 	-- audit lochy-R01 P5: "Notify me" at a taken gate (region, true = join the queue, false = leave it) -> (ok, errKey?)

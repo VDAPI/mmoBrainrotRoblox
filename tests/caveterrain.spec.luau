@@ -744,11 +744,13 @@ describe("Cave engine: lava (S50)", function()
 		"keeps Azgor's Furnace: flat to his burning ring, no liquid within 80, nothing standing in the circle",
 		function()
 			local consts = BossConsts.scriptConsts(fs.readFile("src/server/Entities/BossScripts/azgor.luau"))
-			local lavaR = assert(consts.LAVA_RADIUS, "LAVA_RADIUS")
-			expect(lavaR).toBe(64)
+			-- audit lochy 2026-12-15: the lava burns from the safe circle (SAFE_START at most) over the moat to LAVA_OUTER;
+			-- the flat floor stays to the arena's ring (74)
+			expect(assert(consts.SAFE_START, "SAFE_START")).toBe(50)
+			expect((assert(consts.LAVA_OUTER, "LAVA_OUTER")) >= 96).toBe(true)
 			local shape = CaveShapes.byMap.dungeon_ashen
 			local arena = assert(shape.arena, "arena")
-			expect(lavaR + 10 <= arena.r).toBe(true)
+			local lavaR = arena.r - 10
 			local T = assert(CaveTerrain.get("dungeon_ashen"))
 			for r = 0, 80, 4 do
 				for a = 0, 35 do

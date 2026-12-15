@@ -4862,7 +4862,7 @@ return {
 			-- 2026-12-15 turniej_wdr
 			{
 				session = "2026-12-15",
-				why = "owner 2026-12-15 (tournament audit P3/P4/P6/P7 accepted): signups all week (open -6 d 20 h = Sunday 00:00 PL), \"I'm here\" 19:30-19:55 PL (close -1800, organizer -300 unchanged); a group under mergeBelow 8 confirmed merges with the next bracket (within cap 32); announcements 24 h and 1 h before (remind), 15 min before the confirmation ends (confirmWarn 1200); the Hall keeps hallKeep 260 champions a bracket (the full history), the board still shows hallWeeks 4. No reward number changed; a confirmed player of a cancelled group gets the existing participantTokens",
+				why = 'owner 2026-12-15 (tournament audit P3/P4/P6/P7 accepted): signups all week (open -6 d 20 h = Sunday 00:00 PL), "I\'m here" 19:30-19:55 PL (close -1800, organizer -300 unchanged); a group under mergeBelow 8 confirmed merges with the next bracket (within cap 32); announcements 24 h and 1 h before (remind), 15 min before the confirmation ends (confirmWarn 1200); the Hall keeps hallKeep 260 champions a bracket (the full history), the board still shows hallWeeks 4. No reward number changed; a confirmed player of a cancelled group gets the existing participantTokens',
 			},
 		},
 		["ScheduledEvents:list[2]*"] = {
@@ -9252,44 +9252,83 @@ return {
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
-			["LootTables:bosses.grimrok.legendaryPerEmpty"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		["LootTables:bosses.grimrok.legendaryPerEmpty"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
 		},
 		["LootTables:bosses.grimrok.legendaryPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
 		},
 		["LootTables:bosses.grimrok.mythicPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
 		},
 		["LootTables:bosses.morvane.legendaryPerEmpty"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
 		},
 		["LootTables:bosses.morvane.legendaryPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
 		},
 		["LootTables:bosses.morvane.mythicPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
 		},
 		["LootTables:bosses.azgor.legendaryPerEmpty"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
 		},
 		["LootTables:bosses.azgor.legendaryPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
 		},
 		["LootTables:bosses.azgor.mythicPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
 		},
 		["LootTables:bosses.vaelgrath.legendaryPerEmpty"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight",
+			},
 		},
 		["LootTables:bosses.vaelgrath.legendaryPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one",
+			},
 		},
 		["LootTables:bosses.vaelgrath.mythicPityAt"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)",
+			},
 		},
 		["LootTables:BOSS_LEGEND_SHARE"] = {
-			{ session = "2026-12-15", why = "audyt lochy-R01 P4 (owner 2026-12-15): 1/3 of a boss's Legendaries are its named class weapon" },
+			{
+				session = "2026-12-15",
+				why = "audyt lochy-R01 P4 (owner 2026-12-15): 1/3 of a boss's Legendaries are its named class weapon",
+			},
 		},
 		-- 2026-12-15 pvp_ochrona
 		["ScheduledEvents:bloodMoon.levelGap"] = {
@@ -9430,6 +9469,67 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		-- 2026-12-15 lochy azgor-vaelgrath
+		["BossTuning:chains*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Azgor P3: the Chains (three golden runes, 6 s window, 8 s bound, +25 % damage taken, every 30 s for 15 s)",
+			},
+		},
+		["BossTuning:hazards.vaelgrath.flightBreath"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P3: the flight's breath pass (a line to step out of), like the tail swipe's blow",
+			},
+		},
+		["BossTuning:hazards.vaelgrath.landing"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P3: the shock wave of the landing after the flight",
+			},
+		},
+		["Bosses:byId.azgor.summons*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Azgor P6: 4 helpers at the boss's level instead of 8 weak ones (each leaves slag safe from the lava)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[avalanche].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the avalanche belongs to phase 2)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[blizzard].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the hail of ice belongs to the sky, phase 2)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[frostTomb].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the tomb belongs to the ground, phase 1)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[iceComet].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the ice comet belongs to the sky, phase 2)",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[tailSwipe].phases*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P4: one thought per phase (the tail belongs to the ground, phase 1)",
+			},
+		},
+		["Items/Uniques:[unique_vaelgrath_bow]*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-lochy Vaelgrath P7: the Hunter's named bow (a one-handed weapon's lines like the Eye of Winter)",
 			},
 		},
 	} :: { [string]: { Reason } },

@@ -446,8 +446,10 @@ boss({
 	summons = {
 		-- S93: the waves at 58 / 59 (were 69 / 70): a party of 3 loses <= 110 % HP per member per wave (S32 limit;
 		-- summoned helpers hit without the group damage reduction, Balance.summonHelpers)
-		{ phase = 2, monster = "fireGolem", level = 58, count = 8, shield = true },
-		{ phase = 3, monster = "fireGolem", level = 59, count = 8, shield = true },
+		-- audit lochy 2026-12-15 (P6): 4 helpers at the boss's level instead of 8 weak ones; each leaves a patch of slag
+		-- the lava does not burn (BossScripts/azgor)
+		{ phase = 2, monster = "fireGolem", level = 70, count = 4, shield = true },
+		{ phase = 3, monster = "fireGolem", level = 70, count = 4, shield = true },
 	},
 	haste = { [3] = 1.2 },
 	enrageAfter = 480, -- owner 2026-12-09 (a boss must be hard solo): 600 -> 480, then the fury (FURY)
@@ -471,6 +473,8 @@ boss({
 	attack = "melee",
 	damageKind = "magic",
 	phases = { 0.7, 0.35 },
+	-- audit lochy 2026-12-15 (P4, one thought per phase): 1 "the ground" (breath, wings, tail, tomb), 2 "the sky" (the
+	-- flight, the hail of ice, the comet, the avalanche), 3 "fire and ice" (the braziers' storm, the ring, Absolute Zero)
 	attacks = {
 		{
 			id = "frostBreath",
@@ -504,7 +508,7 @@ boss({
 			windup = 1.8,
 			damage = 6.2,
 			cooldown = 14,
-			phases = { 1, 2 },
+			phases = { 1 },
 			avoid = true,
 		},
 		{
@@ -515,7 +519,7 @@ boss({
 			windup = 1.8,
 			damage = 4.4,
 			cooldown = 16,
-			phases = { 2, 3 },
+			phases = { 2 },
 			element = "ice",
 			damageKind = "magic",
 		},
@@ -543,7 +547,7 @@ boss({
 			windup = 2.0,
 			damage = 7,
 			cooldown = 14,
-			phases = { 2, 3 },
+			phases = { 2 },
 			element = "ice",
 			damageKind = "magic",
 			avoid = true,
@@ -557,7 +561,7 @@ boss({
 			windup = 3.2,
 			damage = 17.7,
 			cooldown = 26,
-			phases = { 1, 3 },
+			phases = { 2 },
 			element = "ice",
 			damageKind = "magic",
 			mechanic = "split",
@@ -571,7 +575,7 @@ boss({
 			windup = 1.2,
 			damage = 7.1,
 			cooldown = 24,
-			phases = { 1, 2 },
+			phases = { 1 },
 			element = "ice",
 			damageKind = "magic",
 			mechanic = "mark",
@@ -594,7 +598,9 @@ boss({
 		},
 	},
 	summons = {
-		{ phase = 2, monster = "dragonspawn", level = 86, count = 8, shield = true },
+		-- audit lochy 2026-12-15: phase 2 is the flight (BossScripts/vaelgrath): the spawn fight beside the dragon, no
+		-- shield (the flight itself is the window it cannot be hit)
+		{ phase = 2, monster = "dragonspawn", level = 86, count = 8 },
 		{ phase = 3, monster = "dragonspawn", level = 87, count = 8, shield = true },
 	},
 	haste = { [3] = 1.2 },

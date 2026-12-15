@@ -298,6 +298,31 @@ local list: { TitleDef } = {
 		req = { kind = "achievement", id = "worldBoss1" },
 		color = "#8FD8FF",
 	},
+	-- audit lochy 2026-12-15: mastery feats of Azgor and Vaelgrath (Logic/BossFeats)
+	{
+		id = "ach_coolhead",
+		nameKey = "title.ach_coolhead",
+		req = { kind = "achievement", id = "feat_az_coolhead" },
+		color = "#FFB347",
+	},
+	{
+		id = "ach_hearthkeeper",
+		nameKey = "title.ach_hearthkeeper",
+		req = { kind = "achievement", id = "feat_vg_warm" },
+		color = "#FFC97A",
+	},
+	{
+		id = "ach_frostbreaker",
+		nameKey = "title.ach_frostbreaker",
+		req = { kind = "achievement", id = "feat_vg_zero" },
+		color = "#8FD8FF",
+	},
+	{
+		id = "ach_dragonsbane",
+		nameKey = "title.ach_dragonsbane",
+		req = { kind = "achievement", id = "feat_vg_swift" },
+		color = "#B8E6FF",
+	},
 	{
 		id = "ach_cartographer",
 		nameKey = "title.ach_cartographer",

@@ -457,6 +457,7 @@ Balance.NAMED_TARGETS = {
 	unique_vaelgrath_fang = { "Warrior" },
 	unique_vaelgrath_scale = { "Warrior", "Cleric" },
 	unique_vaelgrath_eye = { "Mage" },
+	unique_vaelgrath_bow = { "Hunter" }, -- audit lochy 2026-12-15
 } :: { [string]: { string } }
 
 -- S88 targets of the defence, the class checks, PvP and luck (STATY 5, 7, 8, 14; ROZWOJ 1 pt 31, 6.1, 6.3).

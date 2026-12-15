@@ -29,9 +29,10 @@ T.describe("Balance model: boss schedule", function()
 		{ "azgor", 3, "flameCleave", 5.1 },
 		{ "azgor", 3, "meteor", 2.6 },
 		{ "azgor", 3, "inferno", 2.5 },
-		{ "vaelgrath", 3, "frostBreath", 4.7 },
-		{ "vaelgrath", 3, "blizzard", 3.1 },
-		{ "vaelgrath", 3, "glacialRing", 2.4 },
+		-- audit lochy 2026-12-15 (P4): the hail moved to phase 2, phase 3 keeps the breath, the ring and Absolute Zero
+		{ "vaelgrath", 2, "blizzard", 3.4 },
+		{ "vaelgrath", 3, "frostBreath", 4.9 },
+		{ "vaelgrath", 3, "glacialRing", 3.3 },
 	}
 
 	T.it("the S83 list order reproduces the control numbers (+-0.15 / min)", function()
