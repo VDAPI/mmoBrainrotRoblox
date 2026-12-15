@@ -15,6 +15,8 @@
 -- and 64 tall, which left M 24 px: now the HP fills the strip with the name and the phase on it and the time at its
 -- end (the HP numbers are the target frame's), the channel to break covers it while it runs. A new fight message
 -- takes the place of the last one at once.
+-- Audit lochy-R01 (owner 2026-12-15): after a win the boss bar's place shows "Exit in 0:45 · Leave now" (state
+-- `dungeonExit`, LeaveDungeon), the gate window gets "Find a party" (PartyController.OpenFinder with this boss).
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +24,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local BossReward = require(script.Parent.Parent.UI.Screens.BossReward)
+local Button = require(script.Parent.Parent.UI.Components.Button)
 local Device = require(script.Parent.Parent.UI.Device)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
@@ -36,6 +39,7 @@ local HudGate = require(script.Parent.Parent.UI.HudGate)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
@@ -232,6 +236,92 @@ local function bossBar(): Instance
 	})
 end
 
+-- Audit lochy-R01 P2: after a win, where the boss bar stood: "Exit in 0:45" and "Leave now" (state `dungeonExit`).
+local function exitBar(): Instance
+	local exit = State.Value({ "dungeonExit" })
+	local map = State.Value({ "character", "location", "map" }) -- gone through the exit portal: no countdown left
+	local now = scope:Value(Workspace:GetServerTimeNow())
+	table.insert(
+		scope,
+		RunService.Heartbeat:Connect(function()
+			if Fusion.peek(exit) ~= nil then
+				now:set(Workspace:GetServerTimeNow())
+			end
+		end)
+	)
+	local phone = scope:Computed(function(use): boolean
+		return use(PhoneLayout.Compact)
+	end)
+	local rect = scope:Computed(function(use): TopBand.Rect
+		local size: Vector2 = use(Scale.HudSize)
+		local device: TopBand.Device = if use(phone) then "phone" elseif use(Device.Touch) then "tablet" else "pc"
+		return TopBand.bossBar(device, size.X, size.Y)
+	end)
+	local leaving = false
+	return scope:New("Frame")({
+		Name = "DungeonExit",
+		Position = scope:Computed(function(use): UDim2
+			local r = use(rect)
+			return UDim2.fromOffset(r.left, r.top)
+		end),
+		Size = scope:Computed(function(use): UDim2
+			local r = use(rect)
+			return UDim2.fromOffset(r.right - r.left, math.max(36, math.min(52, r.bottom - r.top)))
+		end),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			local at = use(map)
+			return type(use(exit)) == "table" and type(at) == "string" and string.sub(at, 1, 8) == "dungeon_"
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 12),
+			}),
+			scope:New("TextLabel")({
+				Name = "Left",
+				LayoutOrder = 1,
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.fromScale(0, 1),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					local e = use(exit)
+					local at = if type(e) == "table" and type(e.at) == "number" then e.at else 0
+					return Text.get(use, "dungeon.exitIn", { time = Time.format(Time.remaining(at, use(now))) })
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = scope:Computed(function(use): number
+					return if use(phone) then Theme.TextSize.Small else Theme.TextSize.Large
+				end),
+				TextColor3 = Theme.Brass.Bright,
+				TextStrokeTransparency = 0.3,
+			}),
+			Button(scope, {
+				Name = "LeaveNow",
+				LayoutOrder = 2,
+				Surface = "iron",
+				Variant = "secondary",
+				Size = UDim2.new(0, 170, 1, 0),
+				TextSize = Theme.TextSize.Small,
+				Text = Text.T(scope, "dungeon.leaveNow"),
+				OnClick = function()
+					if leaving then
+						return
+					end
+					leaving = true
+					task.spawn(function()
+						NetCall.invoke("LeaveDungeon")
+						leaving = false
+					end)
+				end,
+			}),
+		},
+	})
+end
+
 -- The fight's messages (countdown, phases, victory, wipe; S103 the story's line) on UI/Notify's alert line; a new one
 -- takes the last one's place at once (the countdown's "3" never comes back after "Walcz!").
 local function showAnnouncement(text: string)
@@ -365,10 +455,19 @@ function DungeonController.Init(registry)
 				Close = function()
 					WindowManager.Close("dungeon")
 				end,
+				-- audit lochy-R01 P3: the party finder with this boss
+				FindParty = function()
+					local at = Fusion.peek(region)
+					if at then
+						WindowManager.Close("dungeon")
+						RegistryRef.Get("PartyController").OpenFinder("boss", at) -- the finder's boss targets are regions
+					end
+				end,
 			})
 		end,
 	})
 	bossBar().Parent = HudGate.Layer(UIController.GetLayer("Screens")) -- owner 2026-10-21: not over the loading screen
+	exitBar().Parent = HudGate.Layer(UIController.GetLayer("Screens")) -- audit lochy-R01 P2
 	ReadyCheck.watch(scope) -- S134f: the ready check at the gate (a prompt)
 end
 

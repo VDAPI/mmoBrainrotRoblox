@@ -41,6 +41,8 @@ type Listing = PartyFinder.Listing
 export type Props = {
 	-- Guide to a place (map-relative); nil = no "Guide" buttons.
 	Guide: ((place: PartyFinder.Place, labelKey: string) -> ())?,
+	-- audit lochy-R01 P3: the target picked at first ("Find a party" at a boss gate); nil = the nearest one
+	Preset: { kind: string, id: string }?,
 }
 
 local ROW = 64
@@ -126,6 +128,16 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		wantMax:set(nil)
 	end
 	pickNearest()
+	local preset = props.Preset
+	if preset and table.find(PartyFinder.KINDS, preset.kind :: Kind) then
+		kind:set(preset.kind :: Kind)
+		pickNearest()
+		for i, t in Fusion.peek(targets) do
+			if t.id == preset.id then
+				targetIndex:set(i)
+			end
+		end
+	end
 	local target = scope:Computed(function(use): PartyFinder.Target?
 		local list = use(targets)
 		return list[math.clamp(use(targetIndex), 1, math.max(1, #list))]

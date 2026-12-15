@@ -16916,3 +16916,9 @@ Zgłoszenia właściciela z gry na żywo.
 - HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
+
+## Audyt lochy-R01: system lochów (pakiet `system`, 2026-12-15)
+P1 powroty do walki (DungeonService.ReturnsLeft/TakeReturn, DeathService, DeathScreen), P2 licznik wyjścia
+(DungeonController.exitBar, LeaveDungeon), P3/P7 teksty bramy i karty (DungeonWindow, CreatureCards, pl/en) z „Szukaj
+grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 limit ok. 10 min i P5 kolejka przy bramie
+(`Logic/DungeonRules`, remote DungeonQueue). Test: `tests/dungeonrules.spec.luau`.

@@ -15,6 +15,8 @@
 -- Final UI review 2026-11-10: the content's size is Logic/HudZones.DEATH, and while the player is dead it is handed to
 -- UI/HudCover (SetDeath): the message band keeps its alert line, toasts and a phone's M line off it, and what waits
 -- comes after the screen closes (the killer's toast of a PvP death among them).
+-- Audit lochy-R01 P1 (owner 2026-12-15): in a running boss fight with comebacks left the dungeon choice reads "Back to
+-- the fight (2)" (the comebacks left, the live count of the boss branch); without any, the entrance as before.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -84,6 +86,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local death = State.Value({ "death" })
 	local shards = State.Value({ "account", "dragonShards" })
 	local gold = State.Value({ "character", "gold" })
+	local boss = State.Value({ "boss" })
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local busy = scope:Value(false)
 
@@ -333,6 +336,12 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Text = scope:Computed(function(use): string
 					local d = use(death)
 					if d and d.dungeon then
+						-- P1: the party's comebacks left (live while the fight runs)
+						local b = use(boss)
+						local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
+						if left and left > 0 then
+							return `{keyHint(2)}{Text.get(use, "death.backToFight", { n = left })}`
+						end
 						return `{keyHint(2)}{Text.get(use, "death.respawnEntrance")}`
 					end
 					local price = use(hereCost)

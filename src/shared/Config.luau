@@ -933,6 +933,13 @@ local Config = {
 		dailyRuns = 3,
 		readyTimeout = 20,
 		readyCountdown = 3,
+		-- audit lochy-R01 (owner 2026-12-15, Logic/DungeonRules): `returns` comebacks at the arena's entry per party and
+		-- entry, standing up with `returnHp` of the health (P1); the run ends `furyGrace` s past the fury's start (P4:
+		-- ~10 min, the real wall); a free dungeon waits `queueHold` s for the first leader in the gate queue (P5).
+		returns = 3,
+		returnHp = 0.5, -- the share of the max health a comeback stands up with
+		furyGrace = 60,
+		queueHold = 60,
 	},
 	-- S134f: party finder board (Logic/PartyFinder, PartyFinderService): level bands per target kind (the leader
 	-- may only narrow them), listing lifetime (s), per-server cap, publish throttle (s). Not balance.

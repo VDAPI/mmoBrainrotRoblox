@@ -244,6 +244,15 @@ function PartyController.OpenProfile(userId: number)
 	end)
 end
 
+-- Audit lochy-R01 P3 ("Find a party" at a boss gate): the party window on its finder tab with this target picked.
+local finderPreset: { kind: string, id: string }? = nil
+
+function PartyController.OpenFinder(kind: string, id: string)
+	finderPreset = { kind = kind, id = id }
+	WindowManager.Close("party")
+	WindowManager.Open("party")
+end
+
 function PartyController.OpenMenu(target: Player, at: Vector2)
 	if target == Players.LocalPlayer then
 		return
@@ -271,7 +280,10 @@ function PartyController.Init(registry)
 		-- S134f: the finder tab guides to a listing; owner 2026-12-09: "Recent fights" is a tab of this window
 		build = function(s)
 			local log = Registry.Get("FightLogController")
+			local preset = finderPreset
+			finderPreset = nil
 			return PartyWindow(s, {
+				Preset = preset,
 				FightLog = { Recent = log.Recent, Selected = log.Selected },
 				Guide = function(place: any, labelKey: string)
 					local nav = Registry.Get("NavController")
