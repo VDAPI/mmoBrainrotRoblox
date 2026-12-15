@@ -675,6 +675,9 @@ export type ClientState = {
 	-- S129: the Blood Moon results of the occurrence (BloodMoonService): { id, phase, global, updatedAt, regions }
 	bloodMoonBoard: { [string]: any }?,
 	tourney: TourneyClient?, -- S130: TourneyService
+	-- Q-typy-zadan: living targets of the "kill N in an area" objectives of the areas the player stands in, by
+	-- Logic/QuestSpawns.liveKey (QuestSpawnService; the tracker's "· in the area N")
+	questLive: { [string]: number }?,
 }
 
 export type CompanionState = { npc: string, quest: string, mode: "follow" | "lead", phase: string }

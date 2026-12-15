@@ -244,6 +244,33 @@ function SideQuests.advance(
 		entry.progress[i] = objective.n
 		return { i }
 	end
+	-- Q-typy-zadan: an encounter event (QuestEncounterService) names its quest and objective; only that one counts. A
+	-- failed defence ("fail") sets that objective back to 0; a guardian's point adds its anchor to `used`.
+	if kind == "encounter" then
+		local i = data.index
+		local objective = if data.quest == quest.id and type(i) == "number" then quest.objectives[i] else nil
+		if not objective or (entry.progress[i] or 0) >= objective.n then
+			return {}
+		end
+		if data.step == "fail" then
+			if objective.type ~= "defend" or (entry.progress[i] or 0) <= 0 then
+				return {}
+			end
+			entry.progress[i] = 0
+			return { i }
+		end
+		local event = table.clone(data)
+		event.used = entry.used
+		local add = QuestLogic.amount(objective, kind, event, 0)
+		if add <= 0 then
+			return {}
+		end
+		entry.progress[i] = math.min(objective.n, (entry.progress[i] or 0) + add)
+		if type(data.anchor) == "string" and not table.find(entry.used, data.anchor) then
+			table.insert(entry.used, data.anchor)
+		end
+		return { i }
+	end
 	local event = data
 	if kind == "talk" or kind == "use" then
 		event = table.clone(data)
@@ -257,7 +284,8 @@ function SideQuests.advance(
 	return changed
 end
 
--- The `use` objective of an active quest that still needs this anchor (index), or nil.
+-- The `use` objective of an active quest that still needs this anchor (index), or nil (Q-typy-zadan: `mechanic` and
+-- `track` too, SideQuests.anchorsOpen).
 function SideQuests.pendingUse(entry: any, quest: QuestLike, anchor: string): number?
 	if type(entry) ~= "table" then
 		return nil
@@ -268,9 +296,8 @@ function SideQuests.pendingUse(entry: any, quest: QuestLike, anchor: string): nu
 	end
 	for i, objective in quest.objectives do
 		if
-			objective.type == "use"
-			and QuestLogic.usesAnchor(objective, anchor)
-			and ((entry.progress or {})[i] or 0) < objective.n
+			((entry.progress or {})[i] or 0) < objective.n
+			and table.find(SideQuests.anchorsOpen(objective, used), anchor) ~= nil
 		then
 			return i
 		end
@@ -278,13 +305,34 @@ function SideQuests.pendingUse(entry: any, quest: QuestLike, anchor: string): nu
 	return nil
 end
 
+-- The anchors an objective may use now (not used yet): every one of a `use` or (Q-typy-zadan) `mechanic` objective, the
+-- next one of a `track` trail only; none for other types.
+function SideQuests.anchorsOpen(objective: Quests.Objective, used: { string }): { string }
+	local t = objective.type
+	if t == "track" then
+		local next = QuestLogic.trackNext(objective, used)
+		return if next then { next } else {}
+	end
+	if t ~= "use" and t ~= "mechanic" then
+		return {}
+	end
+	local out: { string } = {}
+	local anchors: { string } = objective.anchors or { objective.anchor :: string }
+	for _, anchor in anchors do
+		if not table.find(used, anchor) then
+			table.insert(out, anchor)
+		end
+	end
+	return out
+end
+
 -- The open `use` objectives of one quest entry into `out` (anchors not used yet, first come first served).
+-- Q-typy-zadan: the objects of `mechanic` and the next trace of `track` objectives too.
 local function openAnchors(out: { [string]: AnchorTarget }, id: string, quest: QuestLike, entry: any, main: boolean?)
 	for i, objective in quest.objectives do
-		if objective.type == "use" and ((entry.progress or {})[i] or 0) < objective.n then
-			local anchors: { string } = objective.anchors or { objective.anchor :: string }
-			for _, anchor in anchors do
-				if not table.find(entry.used or {}, anchor) and out[anchor] == nil then
+		if ((entry.progress or {})[i] or 0) < objective.n then
+			for _, anchor in SideQuests.anchorsOpen(objective, entry.used or {}) do
+				if out[anchor] == nil then
 					out[anchor] = { quest = id, index = i, main = main }
 				end
 			end

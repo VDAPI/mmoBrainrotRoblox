@@ -27,6 +27,21 @@
 --   escort   (S101b) walk with the leading companion `npc` to x/z on `map` (within `radius`; `via` = waypoints of
 --            the way there, `place` = locale key of the goal): counted only by CompanionService when the leading
 --            companion arrives with the player (`QuestEvents.fire(player, "escort", { npc, quest })`)
+-- Q-typy-zadan (2026-12-15, Logic/QuestSpawns, Data/QuestSpawnRules; the servers QuestEncounterService and
+-- QuestSpawnService). Encounters shared by every player near with the objective open; their monsters never stand below
+-- the quest's level. The point of an encounter = `anchor` (a quest anchor) or `map` + x/z, or the middle of `area`:
+--   packLeader  (n = 1) the Elite leader `monster` (named by `name`, a locale key) with `guards` (default
+--               QuestSpawnRules.pack.guards) normal `guard` (default `monster`) at its point; it spawns when a player
+--               comes within `radius` (default pack.trigger) or into `area`; counts when the leader falls
+--   defend      (n = waves) hold the circle of `radius` around the point (`place` = locale key of its name): waves of
+--               `monster` scaled by the players in the circle, each in a time limit; a failure (time out, nobody left)
+--               sets the progress back to 0; `name` = a named Elite in the last wave
+--   track       (n = #anchors + 1) use the trail's `anchors` in their order (`action` / `hold` like `use`), then the
+--               quarry: an Elite `monster` (`name`) at the last anchor (or x/z) spawns near it
+--   mechanic    (n = #anchors) use each of `anchors` (`action` / `hold`): it wakes its guardian, an Elite `monster`
+--               (`name`); the point counts when the guardian falls
+--   miniboss    (n = 1) the named Elite `monster` (`name`) of this quest only, at its point; stronger
+--               (QuestSpawnRules.miniboss), it comes back only for players who still need it
 -- S27: `kill` and `collect` take `area` (a monster area id): only monsters of groups from that area count.
 -- `line` (S102): `talk` / `deliver` only: what the NPC says about the quest while it is active (NpcDialog).
 -- S102: `use`, `deliver`, `reach` with a place and `area` work in the story too (Logic/SideQuests.QuestLike, mainEntry).
@@ -64,6 +79,9 @@ export type Objective = {
 	via: { { x: number, z: number } }?, -- S101b escort: waypoints between the start and x/z
 	line: string?, -- S102 talk / deliver: locale key the NPC says while the quest is active
 	lvMin: number?, -- S159 kill: the lowest monster level that counts
+	name: string?, -- Q-typy-zadan: locale key of a named foe (packLeader, defend, track, mechanic, miniboss)
+	guard: string?, -- Q-typy-zadan packLeader: the guards' kind (default `monster`)
+	guards: number?, -- Q-typy-zadan packLeader: number of guards (default QuestSpawnRules.pack.guards)
 }
 
 -- S101b: dialogue (DESIGN-15 §3.5): choices, recall, barks, companion. Every field is optional; a quest without them

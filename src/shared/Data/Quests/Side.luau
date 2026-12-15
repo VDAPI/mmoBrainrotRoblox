@@ -1939,7 +1939,17 @@ side({
 	requires = { "side_fp_tusks" },
 	objectives = {
 		kill(12, "iceMammoth", "frostpeak_tundra"),
-		kill(6, "frostGiant", "frostpeak_tundra"),
+		-- Q-typy-zadan (zabij.md: "the Old Bull and the drovers"): the herd's old drover, an Elite frost giant with three
+		-- maddened mammoths, waits on the tundra for whoever comes (was kill 6 frostGiant in frostpeak_tundra)
+		{
+			type = "packLeader",
+			n = 1,
+			monster = "frostGiant",
+			guard = "iceMammoth",
+			guards = 3,
+			area = "frostpeak_tundra",
+			name = "quest.foe.oldDrover",
+		},
 	},
 	barks = { accept = 1, half = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(2, { Talk.answer("war"), Talk.answer("pity", Talk.focus(2)), Talk.answer("many") }),

@@ -24,6 +24,7 @@ local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
+local QuestSpawns = require(ReplicatedStorage.Shared.Logic.QuestSpawns)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local State = require(script.Parent.State)
@@ -46,9 +47,23 @@ end
 function QuestText.objective(use: any, objective: Objective, have: number, turnIn: string?): string
 	local t = objective.type
 	local count = `{math.min(have, objective.n)}/{objective.n}`
+	-- Q-typy-zadan: the encounter types (packLeader, defend, track, mechanic, miniboss) by Logic/QuestSpawns.label
+	local encounter = QuestSpawns.label(objective, have, function(key: string, args: { [string]: any }?): string
+		return Text.get(use, key, args)
+	end)
+	if encounter then
+		return encounter
+	end
 	-- S27: "in <area>" after kill / collect objectives limited to a monster area.
 	local area = objective.area and Areas.areaById(objective.area)
 	local where = if area then Text.get(use, "quest.obj.inArea", { area = Text.get(use, area.nameKey) }) else ""
+	-- Q-typy-zadan: "· in the area 4" = living targets in the area while the player stands there (QuestSpawnService)
+	local liveKey = if have < objective.n then QuestSpawns.liveKey(objective) else nil
+	local liveAll = if liveKey then use(State.Value({ "questLive" })) else nil
+	local live = if type(liveAll) == "table" and liveKey then liveAll[liveKey] else nil
+	if type(live) == "number" then
+		where ..= Text.get(use, "quest.obj.live", { n = live })
+	end
 	if t == "talk" then
 		local npc = Npcs.get(objectiveNpc(objective.npc) or "")
 		return Text.get(use, "quest.obj.talk", { npc = if npc then Text.get(use, npc.nameKey) else "?" })
@@ -333,6 +348,20 @@ local function objectiveTarget(objective: Objective, used: { string }, turnIn: s
 		return { map = objective.map, x = objective.x, z = objective.z }
 	elseif (t == "kill" or t == "collect") and objective.area then
 		return areaTarget(objective.area)
+	elseif t == "track" or t == "mechanic" then
+		-- Q-typy-zadan: the next trace / an object not done yet, then the quarry's lair (Logic/QuestSpawns.point)
+		for _, id in SideQuests.anchorsOpen(objective, used) do
+			local anchor, mapId = Areas.anchorById(id)
+			if anchor and mapId then
+				return { map = mapId, x = anchor.x, z = anchor.z }
+			end
+		end
+	end
+	if QuestSpawns.isEncounter(objective) and t ~= "mechanic" then
+		local point = QuestSpawns.point(objective)
+		if point then
+			return { map = point.map, x = point.x, z = point.z, place = objective.place }
+		end
 	end
 	return nil
 end

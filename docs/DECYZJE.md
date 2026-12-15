@@ -6848,3 +6848,12 @@
   opcja `autoGrindElite` (domyślnie wyłączona) każe walczyć do końca. Elita II i boss jak dotąd (`bossNear`).
 - Pominięte (lean): ruch Elity II zależny od rodziny (P3 druga część: przyzwanie, teleport to nowe mechaniki), portret
   Elity II z modelu na karcie mapy (P8: grafika; dziś glif ★★ i podgląd 3D), linijka klimatu na banerze Elity II.
+### Q-typy-zadan: typy zadań i potwory questów (2026-12-15, audyt `questy/R01/zabij.md`)
+- Potwory questów regułą, nie ręcznie: `Data/QuestSpawnRules` + `Logic/QuestSpawns`. Poziom = quest +1..+3 (elita
+  +2..+3), nigdy niżej. Cel „zabij N w strefie”: gracz w strefie → ≥ ceil(1,5 × min(N zostało, 8)) żywych celów
+  z poziomem ≥ questu (min 3, +3 za każdego innego gracza, max 18), dosypywane co 3 s przy graczach (`QuestSpawnService`).
+- Zabójstwo liczy się do questów każdemu z ≥ 10% obrażeń w promieniu 80 (i jego drużynie), nie tylko liderowi
+  (`CombatService.ResolveQuestCredit`, `KillInfo.questCredit`); EXP i łup bez zmian.
+- Nowe typy celów (`packLeader`, `defend`, `track`, `mechanic`, `miniboss`) to wspólne spotkania (`QuestEncounterService`),
+  postęp zdarzeniem `encounter`; obrona: porażka = postęp 0, bez innej kary. Demo: `iceWatch` (obrona), `side_fp_stampede`
+  (przywódca stada). Zasadzki i eskorty w osobnym etapie.

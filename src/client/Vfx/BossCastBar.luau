@@ -117,7 +117,7 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 	icon.Name = "Icon"
 	icon.BackgroundTransparency = 1
 	icon.AnchorPoint = Vector2.new(1, 0)
-	icon.Position = UDim2.new(0, -2, 0, 0)
+	icon.Position = UDim2.fromOffset(-2, 0)
 	icon.Size = UDim2.fromOffset(px.Y, px.Y)
 	icon.FontFace = FONT
 	icon.TextScaled = true

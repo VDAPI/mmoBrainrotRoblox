@@ -33,7 +33,9 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
 - **Przedmioty, plecak, kowal**: `InventoryService`, `EquipmentService`, `BlacksmithService`, `LootService` →
   `ItemController`, `UI/Screens/BackpackPanel`, `BlacksmithWindow/` → `Data/Items/`, `Data/ItemTraits`, `Logic/ItemBest`.
 - **Questy, zlecenia, dzienne**: `QuestService`, `SideQuestService`, `ContractService` → `QuestController`,
-  `QuestJournal`, `QuestDialog` → `Data/Quests/`, `Data/QuestBudget` (+ `tools/quest_budget.luau`).
+  `QuestJournal`, `QuestDialog` → `Data/Quests/`, `Data/QuestBudget` (+ `tools/quest_budget.luau`). Potwory questów i
+  spotkania (Q-typy-zadan): `QuestSpawnService`, `QuestEncounterService` → `Logic/QuestSpawns`, `Data/QuestSpawnRules`
+  (+ `tools/audit_quest_kills.luau`).
 - **NPC i sklepy**: `NpcService`, `ShopService` → `NpcController`, `UI/NpcWindow`, `Components/VendorShop` → `Data/Npcs`, `Data/Shops`.
 - **Mapy, podróż, portale**: `WorldService`, `TravelService`, `ZoneService` → `WorldController`, `AreaController`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.

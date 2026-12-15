@@ -94,6 +94,8 @@ return {
 		{ path = "Data/Progression" },
 		-- S98: the quest EXP budget and the new quest lists (boss, weekly, the S99 contracts)
 		{ path = "Data/QuestBudget" },
+		-- Q-typy-zadan: the level, population, credit and encounter rules of quest monsters (Logic/QuestSpawns)
+		{ path = "Data/QuestSpawnRules" },
 		{ path = "Data/Quests/Boss" },
 		-- S99: RULES.penalty are the rotation weights of Logic/ContractGen (which area, not how much)
 		{ path = "Data/Quests/Contracts", omit = { "penalty" } },
@@ -9073,6 +9075,25 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
+			},
+		},
+			-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		["QuestSpawnRules:*"] = {
+			{
+				session = "2026-12-15",
+				why = "typy-zadan: quest monsters at quest level +1..+3 (Elites +2..+3), 1.5 x N living targets in the goal area refilled every 3 s (+3 per extra player, max 18), quest credit for >= 10% of the damage, the pack / defence / trail / guardian / mini-boss encounter rules",
+			},
+		},
+		["Quests/Main:byId.iceWatch.objectives[2].*"] = {
+			{
+				session = "2026-12-15",
+				why = "typy-zadan: iceWatch kill 12 frozen knights -> defend the keep, 3 waves (6 + 3 per extra player) with the Frost Commander",
+			},
+		},
+		["Quests/Side:byArc.fp_bones[side_fp_stampede].objectives[2].*"] = {
+			{
+				session = "2026-12-15",
+				why = "typy-zadan: side_fp_stampede kill 6 frost giants -> the pack leader Old Drover (Elite frost giant) with 3 mammoths",
 			},
 		},
 	} :: { [string]: { Reason } },

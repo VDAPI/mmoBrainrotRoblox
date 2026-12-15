@@ -16933,3 +16933,15 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `Services/MonsterService` (spawnGroup, refillGroup, OnDied, rejestracja). Autołowy: `Logic/AutoGrind` (`eliteAttacks`,
   `eliteNear`, `fightElite`), `AutoGrindService`, ustawienie `autoGrindElite` (Types, AccountSchema, SettingsService,
   GameMenu). Testy: `eliteinfo.spec`, `autogrind.spec`, `nameplate.spec`. Powody balansu w `tools/balance_reasons`.
+## Q-typy-zadan (2026-12-15)
+- Silnik nowych typów celów questa: `Data/Quests/Types` (`packLeader`, `defend`, `track`, `mechanic`, `miniboss`; pola
+  `name`, `guard`, `guards`), `Logic/QuestLogic` (`trackNext`, zdarzenie `encounter`), `Logic/SideQuests` (`anchorsOpen`:
+  ślady tropu i obiekty mechaniki jako kotwice „użyj”, porażka obrony), `Logic/QuestSpawns` (poziomy, populacja, udział,
+  punkty, wyzwalacze, etykiety, walidacja), `Data/QuestSpawnRules`.
+- Serwer: `QuestEncounterService` (spotkania), `QuestSpawnService` (populacja celów „zabij N w strefie”, budżet 60,
+  stan `questLive`), `CombatService.ResolveQuestCredit` (≥ 10% obrażeń), `QuestService` liczy `info.questCredit`.
+- Klient: `UI/QuestText` (etykiety nowych typów, „· w strefie N”, punkty nowych typów); wiki `WikiData/Quests` (etykiety).
+- Demo: `iceWatch` obj. 2 → obrona Dziedzińca (3 fale, Komtur Szronu), `side_fp_stampede` obj. 2 → Stary Poganiacz
+  z 3 mamutami. Teksty PL/EN, `balance_reasons`, wiki (`quests.json`), budżet questów bez zmian.
+- Narzędzie `tools/audit_quest_kills.luau` (udział zabij-N, LOW/THIN, walidacja spotkań); test `questspawns.spec`.
+- Brak: przeróbki treści Main/Side (inni agenci), zasadzki i eskorty, „obiekt ma HP” w obronie, pomiar obciążenia serwera.
