@@ -487,7 +487,7 @@ T.describe("Save (S151)", function()
 		-- S151b: the character branch carries the tracked ids too
 		-- S151c: and the bestiary's kills and drops seen
 		T.expect(AccountSchema.characterTemplate().ach)
-			.toEqual({ c = {}, s = {}, done = {}, track = {}, b = {}, bd = {} })
+			.toEqual({ c = {}, s = {}, done = {}, track = {}, b = {}, bd = {}, bv = {}, rec = {} })
 		T.expect(AccountSchema.accountTemplate().settings.achToasts).toBe(true)
 		local old: any = AccountSchema.accountTemplate()
 		old.ach = nil
@@ -498,7 +498,7 @@ T.describe("Save (S151)", function()
 		T.expect(old.schema).toBe(AccountSchema.CURRENT)
 		T.expect(old.ach).toEqual({ c = {}, s = {}, done = {}, paid = {} })
 		-- S151b: track, S151c: b / bd
-		T.expect(old.characters["1"].ach).toEqual({ c = {}, s = {}, done = {}, track = {}, b = {}, bd = {} })
+		T.expect(old.characters["1"].ach).toEqual({ c = {}, s = {}, done = {}, track = {}, b = {}, bd = {}, bv = {}, rec = {} })
 		T.expect(old.settings.achToasts).toBe(true)
 		local kept: any = AccountSchema.accountTemplate()
 		kept.ach = { c = { trades = 4 }, s = {}, done = { trade1 = 9 }, paid = {} }
