@@ -11855,4 +11855,10 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- walka-D (2026-12-15): monster cues and telegraphs
+	["combat.slip"] = "Wymknąłeś się!",
+	["combat.interrupt"] = "Przerwano!",
+	["cast.interruptedBar"] = "Przerwano",
+	["cast.interruptible"] = "⚡ {name}",
+	["cast.decimal"] = ",",
 }

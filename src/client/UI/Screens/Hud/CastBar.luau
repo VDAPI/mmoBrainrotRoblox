@@ -6,11 +6,14 @@
 -- Owner 2026-11-10 ("things covering each other"; UI plan package A): it stands in the zone map's cast line
 -- (Logic/HudZones `castLine` on PC and a tablet, Logic/PhoneHud `castBar` on a phone), which it shares with the weapon
 -- pool's name (Hud/PoolLabel): while a cast runs the bar wins and the name waits.
+-- walka-telegrafy P6 (2026-12-15, owner): a skill's picture on the left, the seconds left on the right, aiming in
+-- amber (not the life colour); a cast that ends early (moved, hit) flashes red with "Interrupted" for 0.4 s.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -18,12 +21,18 @@ local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-type Channel = { label: string, endsAt: number, duration: number, aiming: boolean? }
+type Channel = { label: string, endsAt: number, duration: number, aiming: boolean?, skill: string?, glyph: string? }
+
+local AIM_COLOR = Color3.fromHex("#E8A33A") -- amber: aiming
+local BROKEN_COLOR = Color3.fromHex("#C8402F")
+local BROKEN_SECONDS = 0.4
+local EARLY = 0.15 -- seconds before its end a cast that stops counts as finished, not interrupted
 
 local function CastBar(scope: Scope): Instance
 	local skillChannel = State.Value({ "skills", "channel" })
@@ -82,9 +91,33 @@ local function CastBar(scope: Scope): Instance
 				endsAt = c.endsAt,
 				duration = c.duration or 3,
 				aiming = aiming,
+				skill = if skill then skill.id else nil,
+				glyph = if skill then skill.glyph else nil,
 			}
 		end
 		return nil
+	end)
+	-- walka-telegrafy P6: a cast that stopped well before its end was interrupted: the bar stays red for BROKEN_SECONDS
+	local brokenUntil = scope:Value(0)
+	local last: Channel? = nil
+	scope:Observer(channel):onChange(function()
+		local c = Fusion.peek(channel)
+		local before = last
+		last = c
+		if c == nil and before and Workspace:GetServerTimeNow() < before.endsAt - EARLY then
+			brokenUntil:set(Workspace:GetServerTimeNow() + BROKEN_SECONDS)
+		end
+	end)
+	local broken = scope:Computed(function(use): boolean
+		return use(now) < use(brokenUntil)
+	end)
+	local artKey = scope:Computed(function(use): string?
+		local c = use(channel)
+		return if c and c.skill then UiArt.skill(c.skill) else nil
+	end)
+	local hasIcon = scope:Computed(function(use): boolean
+		local c = use(channel)
+		return c ~= nil and c.skill ~= nil
 	end)
 	local progress = scope:Computed(function(use): number
 		local c = use(channel)
@@ -103,25 +136,69 @@ local function CastBar(scope: Scope): Instance
 		BackgroundColor3 = Theme.Resource.Track,
 		Visible = scope:Computed(function(use): boolean
 			local c = use(channel)
-			return c ~= nil and use(now) < c.endsAt
+			return (c ~= nil and use(now) < c.endsAt) or use(broken)
 		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
 			scope:New("Frame")({
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromScale(use(progress), 1)
+					return UDim2.fromScale(if use(broken) then 1 else use(progress), 1)
 				end),
 				BackgroundColor3 = scope:Computed(function(use): Color3
+					if use(broken) then
+						return BROKEN_COLOR
+					end
 					local c = use(channel)
-					return if c and c.aiming then Theme.Resource.Hp else Theme.Resource.Mana
+					return if c and c.aiming then AIM_COLOR else Theme.Resource.Mana
 				end),
 				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			}),
+			-- the skill's picture (its glyph until the picture loads), a square on the left
+			ArtIcon(scope, {
+				Key = artKey,
+				Glyph = scope:Computed(function(use): string
+					local c = use(channel)
+					return if c and c.glyph then c.glyph else ""
+				end),
+				GlyphColor = Theme.Iron.Text,
+				Size = UDim2.fromScale(1, 1),
+				Corner = Theme.Corner.Small,
+				ZIndex = 3,
+				Visible = scope:Computed(function(use): boolean
+					return use(hasIcon) and not use(broken)
+				end),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },
+				Children = scope:New("UIAspectRatioConstraint")({ AspectRatio = 1 }),
+			}),
+			-- the seconds left on the right
+			scope:New("TextLabel")({
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -6, 0, 0),
+				Size = UDim2.new(0, 40, 1, 0),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					local c = use(channel)
+					if not c or use(broken) then
+						return ""
+					end
+					local left = string.format("%.1f", math.max(0, c.endsAt - use(now)))
+					return (string.gsub(left, "%.", Text.get(use, "cast.decimal")))
+				end),
+				FontFace = Theme.Fonts.Numbers,
+				TextSize = Theme.TextSize.Small,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				TextColor3 = Theme.Iron.Text,
+				TextStrokeTransparency = 0.4,
+				ZIndex = 2,
 			}),
 			scope:New("TextLabel")({
 				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
+					if use(broken) then
+						return Text.get(use, "cast.interruptedBar")
+					end
 					local c = use(channel)
 					return if c then c.label else ""
 				end),

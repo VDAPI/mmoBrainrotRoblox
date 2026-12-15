@@ -2718,6 +2718,7 @@ function CombatService.Init(registry)
 				a = ability.id,
 				ip = true,
 				cf = area,
+				r = ability.radius or ability.length,
 			})
 		end,
 		-- S72 Menace (ROZWOJ 10.3): the threat hook raises the threat of every damage of the player (not the credit).

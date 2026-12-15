@@ -76,6 +76,7 @@ local HazardPatterns = require(ReplicatedStorage.Shared.Data.HazardPatterns)
 local Hazards = require(ReplicatedStorage.Shared.Logic.Hazards)
 local MonsterMotions = require(ReplicatedStorage.Shared.Data.MonsterMotions)
 local Library = require(script.Parent.Parent.Vfx.Library)
+local MonsterCue = require(script.Parent.Parent.Vfx.MonsterCue) -- walka-D
 local LmShots = require(script.Parent.Parent.Vfx.LmShots)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local MotionFx = require(script.Parent.Parent.Vfx.MotionFx)
@@ -1546,6 +1547,10 @@ local function castName(bossId: string?, attackId: string?, patternId: string?):
 	return nil
 end
 
+-- walka-telegrafy P5 (2026-12-15): studs around a telegraph's area in which its warning banner and alarm still play
+-- (only the players it endangers hear it; the others see the bar over the caster)
+local DANGER_MARGIN = 4
+
 local function announceCast(
 	caster: Model?,
 	casterId: string?,
@@ -1553,18 +1558,26 @@ local function announceCast(
 	seconds: number,
 	color: Color3,
 	info: BossCast.Info,
-	at: Vector3
+	at: Vector3,
+	reach: number?,
+	interruptible: boolean?
 )
 	local bannerKey = BossCast.banner(info)
 	if caster and name then
 		-- the bar stands over the name plate, so it measures the top the plate does (MonsterView.top)
 		local top = if MonsterView then MonsterView.top(caster) else nil
-		BossCastBar.cast(caster, name, seconds, color, bannerKey ~= nil, top)
+		BossCastBar.cast(caster, name, seconds, color, bannerKey ~= nil, top, interruptible)
 	end
 	if not bannerKey or not name then
 		return
 	end
 	local root = playerRoot()
+	if reach then
+		-- walka-telegrafy P5: a ground area warns only whoever stands in it (or near its edge)
+		if not root or Library.flat(root.Position - at).Magnitude > reach + DANGER_MARGIN then
+			return
+		end
+	end
 	local near = root ~= nil and (root.Position - at).Magnitude <= Config.BossCast.bannerRange
 	if not near and caster then
 		local casterRoot = caster:FindFirstChild("HumanoidRootPart")
@@ -1627,7 +1640,9 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 		return
 	end
 	local follow: Model? = nil
-	local key: string? = nil
+	-- walka-telegrafy P1: a cast a stun can break is keyed by its caster and attack (its "teleCancel" `ip` drops it)
+	local interruptible = event.ip == true
+	local key: string? = if interruptible and casterId and attackId then `{casterId}|{attackId}` else nil
 	-- S134e: a lethal blow (an Elite II's Crushing Blow, field `x`): dark crimson, the thick rim, a faster pulse
 	local lethal = event.x == true
 	if lethal then
@@ -1648,6 +1663,7 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 	end
 	local first = firstOfGroup(event)
 	if first then
+		local reach = (tonumber(event.r) or 0) + (tonumber(event.l) or 0)
 		announceCast(
 			caster,
 			casterId,
@@ -1655,7 +1671,9 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 			windup,
 			color,
 			{ mechanic = mechanic, lethal = lethal },
-			area.Position
+			area.Position,
+			if follow or reach <= 0 then nil else reach,
+			interruptible
 		)
 	end
 	local low = lowQuality()
@@ -1763,6 +1781,27 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 			end
 		end,
 	})
+end
+
+-- walka-telegrafy P1 (2026-12-15): a monster's cast broken by a stun ("teleCancel" with `ip`): its circle shatters
+-- (pale shards instead of the blow), "Interrupted!" over it, a glass sound, a flinch, and its cast bar flashes.
+local SHARD_COLOR = Color3.fromHex("#F4EEE0")
+local function interruptCast(event: { [string]: any })
+	if type(event.e) == "string" and type(event.a) == "string" then
+		GroundTelegraph.cancel(`{event.e}|{event.a}`, true)
+	end
+	local caster = findModel(if type(event.e) == "string" then event.e else nil)
+	local area = event.cf
+	if typeof(area) == "CFrame" and not lowQuality() then
+		local radius = math.clamp(tonumber(event.r) or 6, 3, 12)
+		Library.rockBurst(area.Position, radius, 0.6, SHARD_COLOR, {})
+	end
+	if caster then
+		BossCastBar.interrupt(caster)
+		MonsterCue.interrupt(caster)
+		SfxController.Play("combat.interrupt", caster, "party", sourceOf(caster))
+		AnimationController.MonsterHit(caster, nil)
+	end
 end
 
 -- S134: a boss mark gone before its blast ("teleCancel"): its circle and glow stop, no blow.
@@ -2207,7 +2246,16 @@ local function handle(event: { [string]: any })
 			AnimationController.MonsterAttack(attacker, w, false, nil, nil, draw)
 		end
 	elseif kind == "teleCancel" then
-		cancelMark(event) -- S134
+		if event.ip == true then
+			interruptCast(event) -- walka-telegrafy P1
+		else
+			cancelMark(event) -- S134
+		end
+	elseif kind == "alert" then
+		MonsterCue.alert(findModel(if type(event.e) == "string" then event.e else nil)) -- walka-ai P5
+	elseif kind == "slip" then
+		MonsterCue.slip() -- walka-telegrafy P3
+		SfxController.Ui("combat.slip")
 	elseif kind == "blow" then
 		channelBlow(event) -- S134
 	elseif kind == "reward" then

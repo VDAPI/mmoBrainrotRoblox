@@ -11857,4 +11857,10 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
+	-- walka-D (2026-12-15): monster cues and telegraphs
+	["combat.slip"] = "You slipped out!",
+	["combat.interrupt"] = "Interrupted!",
+	["cast.interruptedBar"] = "Interrupted",
+	["cast.interruptible"] = "⚡ {name}",
+	["cast.decimal"] = ".",
 }
