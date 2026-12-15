@@ -114,4 +114,18 @@ T.describe("S134d AutoPotion state", function()
 	end)
 end)
 
+-- walka-E: in a dungeon run the HP threshold counts at most dungeonMaxPct and a kind waits dungeonDelay
+T.describe("walka-E AutoPotion in a dungeon", function()
+	T.it("caps the HP threshold and delays the drink only in a dungeon", function()
+		local s = state({ on = true, untilTs = NOW + 60, hp = 80, res = 30 })
+		local cap = Config.AutoPotion.dungeonMaxPct
+		T.expect(AutoPotion.wants(s, 70, 100)).toEqual({ "hp" })
+		T.expect(AutoPotion.wants(s, cap + 5, 100, true)).toEqual({})
+		T.expect(AutoPotion.wants(s, cap, 100, true)).toEqual({ "hp" })
+		T.expect(AutoPotion.ready(10, 10, false)).toBe(true)
+		T.expect(AutoPotion.ready(10, 10 + Config.AutoPotion.dungeonDelay / 2, true)).toBe(false)
+		T.expect(AutoPotion.ready(10, 10 + Config.AutoPotion.dungeonDelay, true)).toBe(true)
+	end)
+end)
+
 return nil

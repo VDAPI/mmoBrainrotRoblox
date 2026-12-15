@@ -932,9 +932,9 @@ return {
 	["tooltip.ranged"] = "Dystansowa",
 	["tooltip.stack"] = "Ilość {n}",
 	["tooltip.capacity"] = "Pojemność {capacity} slotów",
-	["tooltip.restores.hp"] = "Przywraca {amount} życia",
-	["tooltip.restores.mana"] = "Przywraca {amount} many",
-	["tooltip.restores.energy"] = "Przywraca {amount} energii",
+	["tooltip.restores.hp"] = "Przywraca {pct}% życia",
+	["tooltip.restores.mana"] = "Przywraca {pct}% many",
+	["tooltip.restores.energy"] = "Przywraca {pct}% energii",
 	["tooltip.hintEquip"] = "Podwójny klik lub przytrzymanie: załóż",
 	["tooltip.hintUse"] = "Podwójny klik lub przytrzymanie: użyj",
 	-- S31: item categories, value, effects, material usage, shop row line
@@ -13202,4 +13202,10 @@ return {
 	["fish.shoal.start"] = "Ławica: {place} ({map}), {minutes} min.",
 	["admin.fish.shoal"] = "Ławica wystartowała.",
 	["admin.fish.noShoal"] = "Na tym serwerze nie ma łowisk.",
+	-- walka-E: the combat / rest mark by the portrait (Hud/RestMark)
+	["hud.combat.fight"] = "W walce",
+	["hud.combat.fight.more"] = "Życie wraca bardzo powoli. Odpoczynek zacznie się {seconds} s po ostatnim ciosie.",
+	["hud.combat.rest"] = "Odpoczynek",
+	["hud.combat.rest.more"] = "Życie i mana wracają {pct}% na sekundę.",
+	["character.armorShare"] = "−{pct}% obrażeń od zwykłych ciosów potworów na Twoim poziomie", -- walka-E: the armour row's (i)
 }

@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Config = require(Shared.Config)
+local Formula = require(Shared.Data.Stats).Formula
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Types = require(Shared.Types)
 local UseGuards = require(script.Parent.Parent.UseGuards)
@@ -85,6 +86,13 @@ function ResourceService.SetDamageFilter(filter: DamageFilter, priority: number)
 	table.insert(damageFilters, at, { filter = filter, priority = priority })
 end
 
+-- walka-E: the player's "InCombat" attribute (the HUD's swords / moon by the portrait), written only when it flips.
+local function markCombatFlag(player: Player, inCombat: boolean)
+	if player:GetAttribute("InCombat") ~= inCombat then
+		player:SetAttribute("InCombat", inCombat)
+	end
+end
+
 local function maxOf(player: Player, id: string): number
 	return math.max(1, StatService.GetValue(player, id))
 end
@@ -142,6 +150,7 @@ function ResourceService.MarkCombat(player: Player)
 	local pool = pools[player]
 	if pool then
 		pool.lastCombat = os.clock()
+		markCombatFlag(player, true)
 	end
 end
 
@@ -170,6 +179,7 @@ function ResourceService.Damage(player: Player, amount: number, source: string?,
 		return 0, 0
 	end
 	pool.lastCombat = os.clock()
+	markCombatFlag(player, true)
 	if pool.god then
 		return 0, 0
 	end
@@ -268,6 +278,11 @@ function ResourceService.Add(player: Player, resource: "hp" | "mana" | "energy",
 	return after - before
 end
 
+-- walka-E: the maximum of a resource (potions restore a share of it, Logic/Potions.restore).
+function ResourceService.Max(player: Player, resource: "hp" | "mana" | "energy"): number
+	return maxOf(player, if resource == "hp" then "maxHp" elseif resource == "mana" then "maxMana" else "maxEnergy")
+end
+
 -- Missing amount of a resource (0 when full).
 function ResourceService.Missing(player: Player, resource: "hp" | "mana" | "energy"): number
 	local pool = pools[player]
@@ -347,13 +362,20 @@ local function regenerate(dt: number)
 			continue
 		end
 		local v = result.values
-		local inCombat = os.clock() - pool.lastCombat < Config.CombatTimeout
-		local hpRate = if inCombat then v.hpRegenCombat else v.hpRegen
-		-- S158: the energy base regenerates slower in combat (Data/Stats energyRegenCombatMul); mana keeps its rate
+		local since = os.clock() - pool.lastCombat
+		local inCombat = since < Config.CombatTimeout
+		markCombatFlag(player, inCombat)
+		-- walka-E (SPOJNE 12): out of combat HP and mana climb from the combat rates to the rest rates over
+		-- Formula.regenRamp seconds (3 % a second each, ~30 s from empty to full)
+		local rest = if inCombat then 0 else math.clamp((since - Config.CombatTimeout) / Formula.regenRamp, 0, 1)
+		local combatHp = v.hpRegenCombat or 0
+		local hpRate = combatHp + (v.hpRegen - combatHp) * rest
+		local baseMana = v.manaRegen + math.max(0, (v.manaRegenRest or v.manaRegen) - v.manaRegen) * rest
+		-- S158: the energy base regenerates slower in combat (Data/Stats energyRegenCombatMul)
 		local energyRate = if inCombat then v.energyRegenCombat or v.energyRegen else v.energyRegen
 		pool.hp = math.min(v.maxHp, pool.hp + hpRate * dt)
 		-- G1 Calm Breath: the factor is asked only while mana is missing
-		local manaRate = if pool.mana < v.maxMana then v.manaRegen * manaRegenFactor(player) else v.manaRegen
+		local manaRate = if pool.mana < v.maxMana then baseMana * manaRegenFactor(player) else baseMana
 		pool.mana = math.min(v.maxMana, pool.mana + manaRate * dt)
 		pool.energy = math.min(v.maxEnergy, pool.energy + energyRate * dt)
 		publish(player, pool)

@@ -5448,12 +5448,13 @@ end
 
 -- mirrors PotionService: the biggest allowed quality (Balance.potionHps rule) every Potions.interval(L), drunk when
 -- the pool has room for it or a ready cast lacks the resource (DECYZJE).
-local function potionAmount(resource: string, level: number): number
+-- walka-E: a potion restores a share of the pool (Logic/Potions.restore of `pool`).
+local function potionAmount(resource: string, level: number, pool: number): number
 	local best = 0
 	for q = 1, 5 do
 		local def: any = Items.get(`potion_{resource}_{q}`)
 		if def and (def.level or 1) <= level then
-			best = math.max(best, def.use.amount)
+			best = math.max(best, Potions.restore(def, pool))
 		end
 	end
 	return best
@@ -5742,10 +5743,11 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 			end
 		end
 	end
-	local potionAmountNow = if o.potions then potionAmount(sp.resource, sp.level) else 0
+	local resourcePool = if sp.resource == "energy" then sp.p.values.maxEnergy else sp.p.values.maxMana
+	local potionAmountNow = if o.potions then potionAmount(sp.resource, sp.level, resourcePool or 0) else 0
 	local potionEvery = Potions.interval(sp.level)
 	local nextPotion = 0
-	local hpPotion = if o.hpPotions then potionAmount("hp", sp.level) else 0
+	local hpPotion = if o.hpPotions then potionAmount("hp", sp.level, sp.p.values.maxHp) else 0
 	local nextHpPotion = 0
 	local sealStill = traitParam("runicSeal", "still")
 	local steps = math.floor(T / A.dt + 0.5)

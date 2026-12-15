@@ -306,16 +306,17 @@ T.describe("Damage", function()
 		T.expect(d.level).toBe(7)
 	end)
 
-	T.it("level advantage: +10 % damage and +5 % crit per level from 6 levels on, both ways, capped", function()
-		local mul, crit = Damage.levelGap(20, 15)
+	-- walka-E (owner 2026-12-15): from 3 levels, +6 % damage and +3 % crit a level (was from 6, +10 % / +5 %)
+	T.it("level advantage: +6 % damage and +3 % crit per level from 3 levels on, both ways, capped", function()
+		local mul, crit = Damage.levelGap(20, 18)
 		T.expect(mul).toBe(1)
 		T.expect(crit).toBe(0)
-		mul, crit = Damage.levelGap(20, 14)
-		T.expect(mul).toBeNear(1.1)
-		T.expect(crit).toBe(5)
-		mul, crit = Damage.levelGap(20, 12)
-		T.expect(mul).toBeNear(1.3)
-		T.expect(crit).toBe(15)
+		mul, crit = Damage.levelGap(20, 17)
+		T.expect(mul).toBeNear(1.06)
+		T.expect(crit).toBe(3)
+		mul, crit = Damage.levelGap(20, 15)
+		T.expect(mul).toBeNear(1.18)
+		T.expect(crit).toBe(9)
 		mul, crit = Damage.levelGap(14, 20)
 		T.expect(mul).toBe(1)
 		T.expect(crit).toBe(0)
@@ -328,17 +329,17 @@ T.describe("Damage", function()
 	T.it("level advantage raises the damage of a hit", function()
 		local noCrit: Damage.Params = { kind = "phys", canCrit = false }
 		local even = Damage.computeDamage(attacker(), defender({ level = 10 }), noCrit, Rng.new(21))
-		local ahead = Damage.computeDamage(attacker({ level = 18 }), defender({ level = 10 }), noCrit, Rng.new(21))
-		-- same rolls and no armor, so only the rounding differs
-		T.expect(ahead.amount).toBeNear(even.amount * 1.3, 1)
+		local ahead = Damage.computeDamage(attacker({ level = 15 }), defender({ level = 10 }), noCrit, Rng.new(21))
+		-- same rolls and no armor, so only the rounding differs (walka-E: 5 levels = 3 steps of 6 %)
+		T.expect(ahead.amount).toBeNear(even.amount * 1.18, 1)
 	end)
 
 	-- S134e: the owner's Elite II L66 against his Mage L48 (the rule works monster -> player too), and a lethal blow
 	-- (canCrit = false) never crits even with the full gap crit of +50 %
-	T.it("S134e: levelGap(66, 48) = (2.0, 50) and (1, 0) the other way; canCrit = false never crits", function()
+	T.it("S134e: levelGap(66, 48) = (1.6, 30) and (1, 0) the other way; canCrit = false never crits", function()
 		local mul, crit = Damage.levelGap(66, 48)
-		T.expect(mul).toBeNear(2.0)
-		T.expect(crit).toBe(50)
+		T.expect(mul).toBeNear(1 + Combat.levelGapMaxSteps * Combat.levelGapDmg) -- walka-E: the cap, +60 %
+		T.expect(crit).toBe(Combat.levelGapMaxSteps * Combat.levelGapCrit)
 		mul, crit = Damage.levelGap(48, 66)
 		T.expect(mul).toBe(1)
 		T.expect(crit).toBe(0)
@@ -371,7 +372,7 @@ T.describe("MonsterStats", function()
 		local s = MonsterStats.compute(kind, 10, "normal")
 		T.expect(s.level).toBe(10)
 		local hp = Combat.monsterHpBase + Combat.monsterHpComp * Combat.monsterHpFactor * 10 ^ Combat.monsterHpExponent
-		T.expect(s.maxHp).toBe(math.floor(hp + 0.5))
+		T.expect(s.maxHp).toBe(math.floor(hp * Combat.variants.normal.hpMul + 0.5)) -- walka-E: ordinary x0.7
 		T.expect(s.attack).toBeNear(Combat.monsterAtkBase + Combat.monsterAtkFactor * 10 ^ Combat.monsterAtkExponent)
 		T.expect(s.armor).toBe(Combat.monsterArmorPerLevel * 10)
 		T.expect(s.mres).toBe(Combat.monsterMresPerLevel * 10)
@@ -410,7 +411,7 @@ T.describe("MonsterStats", function()
 			attack = "ranged",
 			range = 28,
 		}, 20, "normal")
-		T.expect(tough.maxHp).toBe(math.floor(MonsterStats.baseHp(20) * 2 + 0.5))
+		T.expect(tough.maxHp).toBe(math.floor(MonsterStats.baseHp(20) * 2 * Combat.variants.normal.hpMul + 0.5))
 		T.expect(tough.attack).toBeNear(MonsterStats.baseAttack(20) * 0.5)
 		T.expect(tough.armor).toBe(Combat.monsterArmorPerLevel * 20 * 3)
 		T.expect(tough.mres).toBe(Combat.monsterMresPerLevel * 20 * 2)
@@ -490,8 +491,9 @@ T.describe("MonsterStats", function()
 	end)
 
 	T.it("gold follows DESIGN §5.5", function()
-		T.expect(MonsterStats.gold(10, "normal", 0)).toBe(21) -- 10 x 3 x 0.7
-		T.expect(MonsterStats.gold(10, "normal", 1)).toBe(39) -- 10 x 3 x 1.3
+		-- walka-E: ordinary monsters pay x0.3 (Combat.goldVariantMultiplier.normal; they fall ~3.4x more often)
+		T.expect(MonsterStats.gold(10, "normal", 0)).toBe(6) -- 10 x 3 x 0.7 x 0.3
+		T.expect(MonsterStats.gold(10, "normal", 1)).toBe(12) -- 10 x 3 x 1.3 x 0.3
 		T.expect(MonsterStats.gold(10, "elite", 0.5)).toBe(120)
 		T.expect(MonsterStats.gold(10, "elite2", 0.5)).toBe(360)
 	end)

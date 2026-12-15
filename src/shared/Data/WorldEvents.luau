@@ -87,7 +87,7 @@ return table.freeze({
 			-- the same time (owner's x1.25 = 0.92-1.01: the commander's part kills slower), 3.8-4.8 x the pace
 			-- convention (resting between fights); tests/balance.spec "Balance: Invasion (S134c)" S134d rows
 			mods = table.freeze({ hpMul = 1.3, atkMul = 1.2 }),
-			expMul = 1.4,
+			expMul = 1.45, -- walka-E (2026-12-15): 1.4 -> 1.45, grinding with potions is faster (4-6 s ordinary monsters)
 			-- S134c: the commander's blows on top of its own ability (Data/MonsterAbilities; list order = priority,
 			-- its own ability last) and the gap after each cast (like Data/BossTuning.globalGap)
 			commanderAbilities = table.freeze({ "warlordCleave", "warlordLeap", "warlordRally" }),
@@ -135,8 +135,12 @@ return table.freeze({
 	reward = table.freeze({
 		-- EXP = expKills x Exp.monsterExp(level, "normal"); S101 F2: the largest one-decimal value keeping one event every
 		-- 2 h of play <= 3 % of every level 1-99 (worst L3, Hunter, 2.86 %; L3 grinds at monsterExpMul 0.5)
-		expKills = 1.9,
-		goldKills = 18, -- gold = goldKills x MonsterStats.gold(level, "normal", 0.5) (S134c: 12 -> 18, a harder event)
+		-- walka-E (2026-12-15): 1.9 -> 11.8, the same rule after expToNext x4.9 and ~6x the kills per hour at low levels
+		-- (8.6 once the hunting contracts got their x4.9 too; worst L19, Cleric, 2.97 %)
+		expKills = 8.6,
+		-- gold = goldKills x MonsterStats.gold(level, "normal", 0.5) (S134c: 12 -> 18, a harder event; walka-E: 18 -> 60,
+		-- the same gold after Combat.goldVariantMultiplier.normal 1 -> 0.3)
+		goldKills = 60,
 		failMul = 0.5, -- time ran out: half EXP and gold, no chest
 		-- Same shape as Data/LoginReward.chest (S100) plus the class bias of Loot.pickItem.
 		chest = table.freeze({

@@ -216,9 +216,15 @@ local function scaleAmount(n: number, mul: number, rng: Rng.Rng): number
 	return math.max(1, whole)
 end
 
-local function rollMaterials(list: { LootTables.MaterialDrop }, rng: Rng.Rng, into: { MaterialDrop }, mul: number?)
+local function rollMaterials(
+	list: { LootTables.MaterialDrop },
+	rng: Rng.Rng,
+	into: { MaterialDrop },
+	mul: number?,
+	chanceMul: number?
+)
 	for _, drop in list do
-		if rng:chance(drop.chance) then
+		if rng:chance(drop.chance * (chanceMul or 1)) then
 			table.insert(into, { id = drop.id, n = scaleAmount(rng:int(drop.min, drop.max), mul or 1, rng) })
 		end
 	end
@@ -267,8 +273,11 @@ function Loot.rollMonsterLoot(
 		end
 	end
 
-	rollMaterials(tableDef.materials, rng, result.materials, mods.materialMul)
-	rollMaterials(tableDef.variantMaterials[variant] or {}, rng, result.materials, mods.materialMul)
+	-- walka-E: ordinary monsters drop their materials Combat.normalMaterialMul as often (they fall ~3.4x more often;
+	-- on the chance, as a single piece cannot be scaled below 1)
+	local chanceMul = if variant == "normal" then Combat.normalMaterialMul else 1
+	rollMaterials(tableDef.materials, rng, result.materials, mods.materialMul, chanceMul)
+	rollMaterials(tableDef.variantMaterials[variant] or {}, rng, result.materials, mods.materialMul, chanceMul)
 	result.gold = MonsterStats.gold(level, variant, rng:next())
 	return result
 end

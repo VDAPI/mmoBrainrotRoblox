@@ -30,6 +30,7 @@ local Bar = require(script.Parent.Parent.Components.Bar)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local DeathScreen = require(script.DeathScreen)
+local DrinkPop = require(script.DrinkPop) -- walka-E
 local PremiumShop = require(script.Parent.PremiumShop)
 local Device = require(script.Parent.Parent.Device)
 local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
@@ -62,6 +63,7 @@ local PvpDot = require(script.Parent.Parent.Components.PvpDot)
 local NoviceShield = require(script.Parent.Parent.NoviceShield)
 local PvpState = require(script.Parent.Parent.PvpState)
 local PvpSwitch = require(script.Parent.Parent.PvpSwitch)
+local RestMark = require(script.RestMark) -- walka-E
 local SkillBar = require(script.SkillBar)
 local SprintButton = require(script.SprintButton)
 local BlessingBadge = require(script.BlessingBadge)
@@ -167,7 +169,8 @@ local EFFECT_ICON = 30 -- UI plan phase 2: the effects row's icons (Hud/EffectIc
 -- effect icons before '+N'
 local EFFECTS_PHONE = 3
 -- UI plan phase 4: the portrait is 340 x 110 (Logic/HudStack.PORTRAIT; it was 400 x 136): the emblem (68) with the
--- level on its lower edge, the PvP dot and the name in the top row, the three bars (20 tall, 4 apart) under the name.
+-- level on its lower edge, the PvP dot and the name in the top row, the bars under the name. walka-E: two bars, a
+-- thicker HP (26) and the class resource only (20; mana or energy), 4 apart; the ⚔ / 🌙 mark after the name.
 local PORTRAIT = HudStack.PORTRAIT
 local P = table.freeze({
 	pad = 10,
@@ -175,7 +178,7 @@ local P = table.freeze({
 	level = { x = 44, y = 88, w = 56, h = 22 },
 	dot = { x = 96, y = 18 },
 	name = { x = 114, y = 4, h = 28 },
-	bars = { x = 88, y = 36, h = 20, gap = 4 },
+	bars = { x = 88, y = 36, h = 20, hp = 26, gap = 4 },
 })
 
 local function number(scope: Scope, path: { string }): Fusion.Computed<number>
@@ -298,6 +301,16 @@ local function portrait(scope: Scope, showModal: ((spec: any) -> ())?, openPet: 
 	local class = scope:Computed(function(use): Classes.ClassDef?
 		return Classes.get(use(classId) or "")
 	end)
+	-- walka-E: only the class's own resource (a class has mana or energy, never both)
+	local energyClass = scope:Computed(function(use): boolean
+		local c = use(class)
+		return c ~= nil and c.resource == "energy"
+	end)
+	local mana = number(scope, { "character", "mana" })
+	local maxMana = number(scope, { "derived", "values", "maxMana" })
+	local energy = number(scope, { "character", "energy" })
+	local maxEnergy = number(scope, { "derived", "values", "maxEnergy" })
+	local resRect = { y = P.bars.hp + P.bars.gap, h = P.bars.h }
 
 	return scope:New("Frame")({
 		Name = "Portrait",
@@ -403,12 +416,13 @@ local function portrait(scope: Scope, showModal: ((spec: any) -> ())?, openPet: 
 						[Children] = scope:New("UISizeConstraint")({ MaxSize = Vector2.new(170, 28) }),
 					}),
 					-- UI plan package A: a phone too shows the blessing first in the effects row (no slot by the name)
+					RestMark(scope, { LayoutOrder = 2, Size = 22 }), -- walka-E
 				},
 			}),
 			scope:New("Frame")({
 				Name = "Bars",
 				Position = UDim2.fromOffset(P.bars.x, P.bars.y),
-				Size = UDim2.new(1, -P.bars.x - P.pad, 0, 3 * P.bars.h + 2 * P.bars.gap),
+				Size = UDim2.new(1, -P.bars.x - P.pad, 0, P.bars.hp + P.bars.h + P.bars.gap),
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("UIListLayout")({
@@ -417,7 +431,7 @@ local function portrait(scope: Scope, showModal: ((spec: any) -> ())?, openPet: 
 					}),
 					Bar(scope, {
 						Name = "Hp",
-						Size = UDim2.new(1, 0, 0, P.bars.h),
+						Size = UDim2.new(1, 0, 0, P.bars.hp),
 						LayoutOrder = 1,
 						Value = hp,
 						Max = maxHp,
@@ -427,27 +441,33 @@ local function portrait(scope: Scope, showModal: ((spec: any) -> ())?, openPet: 
 						Ghost = true, -- W28
 						Pulse = lowHpPulse(scope, hp, maxHp),
 					}),
+					-- walka-E: the class resource bar (mana or energy), the other one is never used by the class
 					Bar(scope, {
-						Name = "Mana",
+						Name = "Resource",
 						Size = UDim2.new(1, 0, 0, P.bars.h),
 						LayoutOrder = 2,
-						Value = number(scope, { "character", "mana" }),
-						Max = number(scope, { "derived", "values", "maxMana" }),
-						Color = Theme.Resource.Mana,
-						Label = Text.T(scope, "hud.mana"),
-						ShowNumbers = true,
-					}),
-					Bar(scope, {
-						Name = "Energy",
-						Size = UDim2.new(1, 0, 0, P.bars.h),
-						LayoutOrder = 3,
-						Value = number(scope, { "character", "energy" }),
-						Max = number(scope, { "derived", "values", "maxEnergy" }),
-						Color = Theme.Resource.Energy,
-						Label = Text.T(scope, "hud.energy"),
+						Value = scope:Computed(function(use): number
+							return if use(energyClass) then use(energy) else use(mana)
+						end),
+						Max = scope:Computed(function(use): number
+							return if use(energyClass) then use(maxEnergy) else use(maxMana)
+						end),
+						Color = scope:Computed(function(use): Color3
+							return if use(energyClass) then Theme.Resource.Energy else Theme.Resource.Mana
+						end),
+						Label = scope:Computed(function(use): string
+							return Text.get(use, if use(energyClass) then "hud.energy" else "hud.mana")
+						end),
 						ShowNumbers = true,
 					}),
 				},
+			}),
+			-- walka-E: a potion's flash and "+N" over the bars
+			DrinkPop(scope, {
+				Position = UDim2.fromOffset(P.bars.x, P.bars.y),
+				Size = UDim2.new(1, -P.bars.x - P.pad, 0, P.bars.hp + P.bars.h + P.bars.gap),
+				HpRect = { y = 0, h = P.bars.hp },
+				ResRect = resRect,
 			}),
 		},
 	})

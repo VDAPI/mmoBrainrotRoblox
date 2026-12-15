@@ -360,7 +360,7 @@ local Config = {
 	EffectRadius = 150,
 
 	-- Items (DESIGN §5.5, §9).
-	PotionCooldown = 1.5, -- seconds, per potion kind
+	PotionCooldown = 6, -- seconds, per potion kind; walka-E: one interval at every level (was 1.5 x a level curve)
 	-- S122 (DESIGN-17 §3): Elixir of Wholeness (potion_full): own cooldown, uses per character and UTC day. Where it
 	-- does not work: Logic/UseBlocks.LISTS.fullElixir.
 	FullElixir = { cooldown = 180, dailyLimit = 10 },
@@ -368,11 +368,24 @@ local Config = {
 	-- its HUD button: one use pulls every ordinary idle monster within `radius` studs and `levelGap` levels onto the
 	-- player at once (at most `maxPulled` fighting the player), then waits `cooldown` s (a use that pulls nothing does
 	-- not start it); `pullThreat` = threat of the pull (any real hit outweighs it); `tick` = LureService loop step.
-	Lure = { cooldown = 30, radius = 40, levelGap = 10, maxPulled = 15, pullThreat = 1, tick = 1 },
+	-- walka-E (owner 2026-12-15, walka-tempo P6): at most 6 fighting (was 15: 9 monsters killed a Warrior in ~9 s).
+	Lure = { cooldown = 30, radius = 40, levelGap = 10, maxPulled = 6, pullThreat = 1, tick = 1 },
 	-- S134d: Auto Potions (account.autoPotion, Logic/AutoPotion): the HP / class resource thresholds the player may set
 	-- (% of the maximum, `step` apart; 0 switches a threshold off), the default thresholds, the AutoPotionService loop
 	-- step and how often "no potion" may be said per kind (s). Where it does not work: Logic/UseBlocks.LISTS.autoPotion.
-	AutoPotion = { minPct = 10, maxPct = 90, step = 5, hp = 50, res = 30, tick = 0.25, noneEvery = 60 },
+	-- walka-E (owner 2026-12-15): in a dungeon run the HP threshold counts at most `dungeonMaxPct` and a kind is drunk
+	-- only after it has been wanted for `dungeonDelay` s (a human's reaction, not a 0.25 s reflex).
+	AutoPotion = {
+		minPct = 10,
+		maxPct = 90,
+		step = 5,
+		hp = 50,
+		res = 30,
+		tick = 0.25,
+		noneEvery = 60,
+		dungeonMaxPct = 60,
+		dungeonDelay = 0.5,
+	},
 	-- S134d: Auto Hunt (account.autoGrind, Logic/AutoGrind). The banked time runs only while hunting, at most
 	-- `dailySeconds` per UTC day; `scrollSeconds` = one Scroll of the Hunt. AutoGrindService: loop step `tick`, the bank
 	-- saved every `saveEvery` s; stops: no kill for `stuckSeconds`, `leaveMargin` studs outside the hunting ground,
@@ -728,6 +741,8 @@ local Config = {
 			-- S105: chapter IV and the finale (the Frost Peaks, 70-100): the great potions before the Grotto and the rite
 			potion_hp_5 = 2,
 			potion_mana_5 = 2,
+			-- walka-E: the Medium potion (from 10) for chapter II answers before level 25 (the Large is from 25 now)
+			potion_hp_2 = 2,
 		},
 	},
 	-- NPC comments during quests (S101b, Logic/Barks + BarkController; client only, no effect on play). Seconds

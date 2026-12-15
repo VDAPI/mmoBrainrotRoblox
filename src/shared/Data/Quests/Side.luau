@@ -728,7 +728,7 @@ side({
 	barks = { accept = 1, half = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(4, {
 		Talk.answer("promise"),
-		Talk.answer("come", Talk.gift("potion_hp_3", 2)),
+		Talk.answer("come", Talk.gift("potion_hp_2", 2)), -- walka-E: Large from 25
 	}),
 	recall = { p1 = "side_boneTree" },
 })

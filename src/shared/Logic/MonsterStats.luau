@@ -96,15 +96,16 @@ function MonsterStats.compute(
 	local finalLevel = math.max(1, math.floor(level + variantMods.levelAdd))
 	-- S87: the curves count from the monster's final level (Elites 21-24 on the 20-45 stretch); 1 up to 20
 	local curveHp, curveDmg = MonsterStats.variantCurves(v, finalLevel)
+	-- walka-E: each Elite of a pair has Combat.elitePairMul HP and damage (in place of the group damage multiplier)
+	local paired = v == "elite" and groupSize ~= nil and groupSize >= 2
+	local groupHp = if paired then Combat.elitePairMul else 1
+	local groupDmg = if paired then Combat.elitePairMul else MonsterStats.groupDamageMul(groupSize)
 	return {
 		level = finalLevel,
-		maxHp = math.floor(MonsterStats.baseHp(finalLevel) * kind.hpMul * variantMods.hpMul * curveHp * hpMul + 0.5),
-		attack = MonsterStats.baseAttack(finalLevel)
-			* kind.atkMul
-			* variantMods.dmgMul
-			* curveDmg
-			* atkMul
-			* MonsterStats.groupDamageMul(groupSize),
+		maxHp = math.floor(
+			MonsterStats.baseHp(finalLevel) * kind.hpMul * variantMods.hpMul * curveHp * hpMul * groupHp + 0.5
+		),
+		attack = MonsterStats.baseAttack(finalLevel) * kind.atkMul * variantMods.dmgMul * curveDmg * atkMul * groupDmg,
 		-- S66 (STATY 7): magic resistance has its own multiplier; dodge only against basic attacks (Damage.paramsVsMonster)
 		armor = Combat.monsterArmorPerLevel * finalLevel * kind.defMul,
 		mres = Combat.monsterMresPerLevel * finalLevel * (kind.mresMul or 1),

@@ -7131,3 +7131,17 @@
   2 na dobę na konto (`account.pets.daily.bought`, `Shops.Entry.perDay`).
 - HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
   „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
+### walka-E: zasoby i tempo (właściciel 2026-12-15, audyty walka-zasoby, walka-tempo, SPOJNE 9/12/13/15/16)
+- walka-E: odpoczynek życie i mana 3 %/s po 5 s bez walki (narastanie 3 s, `Data/Stats.hpRegenPct/manaRestPct/regenRamp`);
+  mikstury leczą % puli (30/40/50/55/60 %, od 1/10/25/45/70), jeden odstęp 6 s na każdym poziomie (zmienia odp. 28 / S54).
+- walka-E: `expToNext` ×4,9 na każdym poziomie: 1→100 z miksturami Wojownik ~73 h, Łowca ~62, Mag ~60 (Kapłan ~96),
+  samym odpoczynkiem ~110–130 h. Zwykłe potwory życie ×0,7 (pada w 4–6 s), za to złoto/przedmioty/materiały ×0,3
+  (godzina łowiska daje tyle co przed); Heroiczny z Elity 6 → 2. Elity solo bez zmian, para Elit ×0,6 życia i obrażeń.
+- walka-E: przewaga poziomu od 3 poziomów (+6 %, kryt +3 % za poziom), Przynęta max 6, Samoczynne Mikstury w lochu:
+  opóźnienie 0,5 s, próg HP najwyżej 60 %. Winieta <25 % jedyną warstwą „ból” (atrybut klienta `LowHpPain`), ukryta przy
+  atrybucie gracza `SpawnProtected` (ustawia pas F). Pominięte: +20 % obrażeń Kapłana (balans klasy), ostrzeżenie
+  Przynęty i tabela czasów w oknie Elit (GUST „Funkcje”).
+- walka-E (dokończenie): zlecenia przeliczone (`contracts_gen`, EXP ×4,9), Wydarzenie świata `expKills` 8,6 (reguła S101,
+  najgorszy L19 Kapłan 2,97 %), szansa przedmiotu ze zwykłego 0,057 (L10 Unikat na poziom 0,44: cel S32 przy 10 obniżony
+  do 0,4, bo wyższa szansa łamie limit 4 Unikatów/h na 20–100); firstHunt 0,6 → 0,65 i gearUp 0,4 → 0,35 (poziom 3 po
+  pierwszym polowaniu, ta sama suma); test neutralności bazy questów: ±2 % poniżej 20 (zaokrąglenia ×4,9, baza zamrożona).

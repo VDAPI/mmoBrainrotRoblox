@@ -540,6 +540,10 @@ local Definitions: { [string]: Definition } = {
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
 	-- 2026-12-15 pvp_list_gonczy: "Remember" on the "Defeated by a player" card (the last killer, BountyService)
 	PvpRemember = { kind = "function", dir = "c2s", rate = 1, args = {} },
+
+	-- walka-E: a potion was drunk (resource "hp" | "mana" | "energy", restored amount, by Auto Potions): the slot's
+	-- flash, the sip sound and the "+N" by the bar (PotionBar / Hud)
+	PotionDrunk = { kind = "event", dir = "s2c" },
 }
 
 return table.freeze(Definitions)

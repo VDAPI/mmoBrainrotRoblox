@@ -17055,3 +17055,12 @@ przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `
 `QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
 błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
 `tests/petbonuses.spec.luau`.
+## 2026-12-15 walka-E: zasoby i tempo
+- Liczby: `Data/Stats` (odpoczynek), `Data/Items/Consumables` (% puli), `Config` (PotionCooldown 6, Lure.maxPulled 6,
+  AutoPotion.dungeonMaxPct/dungeonDelay), `Data/LevelCurves` (expToNext ×4,9, bez potionCooldown), `Data/Combat`
+  (normal hpMul 0,7, elitePairMul, levelGap*, złoto zwykłych ×0,3, normalMaterialMul), `Data/Rarities`, `WorldEvents`,
+  `WorldBoss`, `QuestBudget` (przeliczony), `Quests/*`; wpisy w `tools/balance_reasons.luau`, model `tests/Balance*`.
+- Kod: `ResourceService` (odpoczynek z narastaniem), `PotionService`, `AutoPotionService` + `Logic/AutoPotion` (loch),
+  `Logic/Potions`, `Logic/MonsterStats` (para Elit), `Logic/Loot`, `Logic/Damage` (pancerz w %, `DerivedList`).
+- UI: `Hud/PotionBar` (Z życie, X zasób klasy, błysk, „A”, licznik żółty <10, pulsujący Z), `Hud/DrinkPop`, `Hud/RestMark`
+  (⚔/☾), `Hud/LowHpVignette` (`SpawnProtected`, `LowHpPain`), `UI/PotionFeedback`, `Sfx ui.potion`.
