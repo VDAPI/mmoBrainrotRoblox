@@ -1352,6 +1352,8 @@ return {
 	["paths.error.keystoneOnlyMain"] = "Zwornik tylko w podgałęzi głównej.",
 	["paths.error.polishNeedsKeystone"] = "Najpierw kup zwornik tej podgałęzi.",
 	["paths.error.bridgeOnly"] = "Ten węzeł jest tylko dla innych kierunków.",
+	["paths.error.bridgeMax"] = "Masz już najwięcej mostów.",
+	["paths.error.skillSoon"] = "Ta umiejętność jeszcze nie działa.",
 	["paths.error.chooseLevel"] = "Kierunek wybierzesz na wyższym poziomie.",
 	["paths.migrated"] = "Drzewko jest nowe. Punkty wróciły. Wybierz kierunek.",
 	["paths.confirm.reset.paid"] = "Zwrócić wszystkie węzły kierunków za {gold} złota?\nPrzełomy zostają.",

@@ -7260,3 +7260,6 @@
   LootLifetime; worki personal/first i skrzynia bossa tylko dla właściciela. Zmiana S134d: „Zbierz wszystko” (12 m) i
   zbieranie przez Łowy są darmowe, przepustka Auto-łup = zbieranie bez naciskania. Filtr „ukryj” zamienia przedmiot w
   złoto po cenie u kupca. Łup grupy od Heroika: kolejka w obrębie klasy (Logic/PartyLoot.Queue). Jedna linia łupu.
+- Drzewka 2.0 (prośby klas, KONTRAKT §5a2): romb `choice` w każdym rzędzie (polish z ≥ 2 węzłami sam), `layout.bridgeMax`
+  (domyślnie 1, właściciel nie kupuje mostu), węzeł brakującej umiejętności = nieaktywny `paths.error.skillSoon`, kolor
+  kierunku `"#RRGGBB"`, klucze tekstów węzłów mogą się powtarzać.

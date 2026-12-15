@@ -1352,6 +1352,8 @@ return {
 	["paths.error.keystoneOnlyMain"] = "A keystone only in the main branch.",
 	["paths.error.polishNeedsKeystone"] = "Buy this branch's keystone first.",
 	["paths.error.bridgeOnly"] = "This node is only for other directions.",
+	["paths.error.bridgeMax"] = "You have the most bridges already.",
+	["paths.error.skillSoon"] = "This skill does not work yet.",
 	["paths.error.chooseLevel"] = "You choose a direction at a higher level.",
 	["paths.migrated"] = "The tree is new. Your points are back. Choose a direction.",
 	["paths.confirm.reset.paid"] = "Refund every direction node for {gold} gold?\nBreakthroughs stay.",
