@@ -7317,3 +7317,12 @@
 - 2026-12-15 (właściciel przyjął audyt R01 zbieranie P1–P3): węzły rud i ziół są osobiste. Zebrany węzeł gaśnie tylko u tego gracza (żyła wybrana do skały, ścięta roślina, zegar „Wraca za 0:42”, szary znaczek na minimapie) na czas odnowienia (60 / 45 s), inni widzą go pełnym i mogą zbierać ten sam węzeł naraz (`Logic/GatherSpot`, stan `gatherSpent`, pamięć serwera po UserId).
 - 2026-12-15 (P2): każda ruda i zioło co chwilę błyska gwiazdką w kolorze surowca, najbliższy węzeł w zasięgu ma ciepły obrys, na minimapie ⛏ / 🌿 (`Data/GatherLooks.glint` / `near`).
 - 2026-12-15 (P3): kopanie to prawdziwy kilof w ręce (`Util/PickBuild`, z części: w repo nie ma modelu kilofa, a kilof potworów to dwa klocki) i 3 uderzenia z odpryskami, iskrami i dźwiękiem kamienia; zioła: przyklęk, szarpnięcie i zerwanie z liśćmi; przy sukcesie kawałek rudy / gałązka leci do gracza. Broń (i wędka) chowa się na czas zbierania (`Logic/GatherPose`, `GatherLookController`).
+## 2026-12-15 audyt R01 wydarzenia świata i Krwawy Księżyc (właściciel zaakceptował propozycje)
+- Wydarzenia świata startują co godzinę o :40 (UTC, więc i czasu polskiego), rodzaj losowany z godziny (ten sam na każdym
+  serwerze), godzina nachodząca na bossa świata albo Krwawy Księżyc przepada (`Logic/EventCalendar`); zapowiedź 5 min.
+- Okno bossa świata blokuje wydarzenia tylko do jego śmierci albo odejścia (`EventCalendar.bossBlocks` z `finished`).
+- Zapowiedź i start wydarzenia tylko dla postaci od 10 poz. niżej do `maxLevelAbove` wyżej; Elita II, dowódca i koniec
+  tylko dla graczy w promieniu i uczestników. Banery wydarzeń i kupca stalowo-niebieskie; kupiec 2 banery (10 min, przyjazd).
+- Kalendarz w Minutnikach (grupa `events`, domyślnie zwinięta), panel wydarzenia na każdej mapie jako nagłówek i jedna linia.
+- Krwawy Księżyc: blokady (Eliksir Pełni, Płaszcz, Samoczynne Mikstury, Samodzielne Łowy, przeskok) tylko w regionach
+  wydarzenia i ich jaskiniach; Elita 3 pkt, Elita II 10 pkt (dla drużyny w zasięgu, jak EXP). EXP inwazji zostaje ×1,4.

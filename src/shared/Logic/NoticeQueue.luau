@@ -212,10 +212,14 @@ function NoticeQueue.new(device: Device, now: number?): Queue
 	return { device = device, now = now or 0, seq = 0, entries = {}, errors = {}, paused = false }
 end
 
--- A banner's tone from its key: a world boss's (red, 15 s), a mythic drop's or the Blood Moon's (red), else gold.
+-- A banner's tone from its key: a world boss's (red, 15 s), a mythic drop's or the Blood Moon's (red), a world event's
+-- or the wandering merchant's (audit R01 P4: steel blue, apart from the gold of the loot), else gold.
 function NoticeQueue.bannerTone(key: string): string
 	if string.sub(key, 1, 10) == "worldboss." then
 		return "worldboss"
+	end
+	if string.sub(key, 1, 6) == "event." or string.sub(key, 1, 18) == "wanderer.announce." then
+		return "event"
 	end
 	if string.find(key, "announceMythic", 1, true) or string.sub(key, 1, 10) == "bloodmoon." then
 		return "mythic"

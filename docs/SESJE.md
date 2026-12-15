@@ -17172,3 +17172,18 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   zaślepka kilofa usunięta. Teksty `gather.back`, `gather.depleted` (PL/EN), `gather.busy` usunięty. DESIGN §12.
   Test `tests/gatherspot.spec`.
 - Bez przeglądu w Studio (kąty pozy kilofa i przyklęku, wielkość błysku do oceny na żywo).
+## AUD-wydarzenia (2026-12-15)
+- Audyty `wydarzenia-swiata` (P1–P4, P8) i `krwawy-ksiezyc` (P2, P4), decyzje w `docs/DECYZJE.md`.
+- P2: `Logic/EventCalendar` (sloty :40, `kindOf`, `slotBlocked`, `bossBlocks`, `list`/`upcoming`/`week`),
+  `Data/WorldEvents.schedule` (`minute`, `warn` 300, `retry` 30, bez interval/jitter/first/gapAfter),
+  `WorldEventService` (`idle`: slot z zegara, `/event next` jako jednorazowy start), `Logic/WorldEvents` bez
+  `firstStart`/`nextStart`/`retryAt`.
+- P1: `Hud/TimerPanel` grupa „Wydarzenia” (4 najbliższe w czasie gracza, klik otwiera mapę / okno Księżyca / turniej,
+  „ⓘ Tydzień i ogłoszenia”), `UI/EventLog` (10 ostatnich ogłoszeń), `TrackerFold` grupa `events`, `QuestController.OpenEvent`.
+- P3: `Hud/WorldEventPanel` na każdej mapie (dla postaci w oknie poziomów), wiersz miejsca z „Prowadź” pod nagłówkiem.
+- P4: `AnnounceService.To`, `WorldEvents.concerns`, `Data/WorldEvents.notice`; `NoticeQueue.bannerTone` „event”,
+  `Components/Announcement` + `UiPalette.announce.event*`; kupiec `Data/WanderingMerchant.schedule.banners`.
+- P8: `WorldBossService.blocks` przez `EventCalendar.bossBlocks(…, finished)`.
+- Krwawy Księżyc P2: `BloodMoon.consumableBlocked(active, mapId)`, rejestracja w `BloodMoonService` z mapą gracza; P4:
+  `ScheduledEvents.bloodMoon.points` 3 / 10. Teksty blokad i zasad PL/EN, wiki (strona wydarzeń świata, dane).
+- Testy: `eventcalendar.spec` (nowy), `worldevents`, `wanderingmerchant`, `paywall`, `bloodmoon`, `noticequeue`.

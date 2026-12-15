@@ -17,6 +17,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local LevelUpCard = require(script.Parent.Parent.UI.LevelUpCard)
 local Text = require(script.Parent.Parent.UI.Text)
 local Announcement = require(script.Parent.Parent.UI.Components.Announcement)
+local EventLog = require(script.Parent.Parent.UI.EventLog)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
@@ -121,6 +122,8 @@ function NotificationController.Start()
 		local text = Text.now(key, escapeArgs(args))
 		-- UI plan phase 2 (Studio 2026-10-31: the same announcement in the banner and in the chat): the banner only
 		Announcement.push(text, nil, nil, { key = key, crossServer = string.sub(key, -6) == "Global" })
+		-- audit R01 P4: the world's events are kept for the Timers panel's (i) too
+		EventLog.add(key, text, os.time())
 	end)
 end
 

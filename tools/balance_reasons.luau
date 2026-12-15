@@ -10387,5 +10387,35 @@ return {
 				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): a new stat: a higher chance of quest items from kills (the travel pets, up to +25 %)",
 			},
 		},
+		["WorldEvents:schedule*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P2: fixed world event starts every hour at :40 (Logic/EventCalendar) instead of interval 3600 +-600 per server; warning 5 min (was 2), retry 30 s until the slot's start",
+			},
+		},
+		["WorldEvents:notice*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P4: the warning and start banners only for characters from 10 levels under to maxLevelAbove over the event",
+			},
+		},
+		["WanderingMerchant:schedule.warn*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-wydarzenia P4: the merchant warns once, 10 min before (the 1 min banner dropped; 2 banners a visit)",
+			},
+		},
+		["ScheduledEvents:bloodMoon.points.elite"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite 1 -> 3 points (credit: the party in range)",
+			},
+		},
+		["ScheduledEvents:bloodMoon.points.elite2"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite II 5 -> 10 points (credit: the party in range)",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
