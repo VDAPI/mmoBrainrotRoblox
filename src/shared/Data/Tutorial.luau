@@ -37,7 +37,7 @@ export type Gift = {
 	level: number,
 	items: { RewardItem },
 	blessing: number?,
-	moment: "skills"?, -- start-R02: the client marks the skills button (Controllers/LevelGiftController)
+	moment: string?, -- start-R02 ("skills"): the client marks the skills button (Controllers/LevelGiftController)
 	cosmetic: string?, -- start-R02: Data/Cosmetics id given to the account and worn when its slot is free
 	loan: { mount: string, minutes: number }?, -- start-R02: a borrowed mount (MountService.Lend)
 }

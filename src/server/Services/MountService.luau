@@ -620,7 +620,9 @@ function MountService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(LOAN_TICK)
-			local ok, err = pcall(tickLoans, LOAN_TICK)
+			local ok, err = pcall(function()
+				tickLoans(LOAN_TICK)
+			end)
 			if not ok then
 				log:warn("mount loans: %s", tostring(err))
 			end

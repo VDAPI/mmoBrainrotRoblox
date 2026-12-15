@@ -25,7 +25,6 @@ local PULSE_SPEED = 4 -- rad/s
 local BUTTON = "skills" -- the HUD menu button (Screens/Hud: Name = the window id)
 local DRAWER = "MenuToggle" -- the phone drawer's button (Logic/Tutorial.DRAWER)
 
-local gui: ScreenGui? = nil
 local frame: Frame? = nil
 local stroke: UIStroke? = nil
 local untilAt = 0
@@ -59,20 +58,21 @@ local function find(name: string): GuiObject?
 	return nil
 end
 
-local function build(): (Frame, UIStroke)
-	if frame and stroke and gui and gui.Parent then
+-- The outline lives in the target button's own ScreenGui (no screen of its own: tests/topband), moved there when the
+-- button's screen changes.
+local function build(host: LayerCollector): (Frame, UIStroke)
+	if frame and stroke then
+		if frame.Parent ~= host then
+			frame.Parent = host
+		end
 		return frame, stroke
 	end
-	local screen = Instance.new("ScreenGui")
-	screen.Name = "LevelGiftMoment"
-	screen.IgnoreGuiInset = true
-	screen.ResetOnSpawn = false
-	screen.DisplayOrder = 40
 	local box = Instance.new("Frame")
-	box.Name = "Outline"
+	box.Name = "LevelGiftOutline"
 	box.BackgroundTransparency = 1
 	box.Active = false
 	box.Visible = false
+	box.ZIndex = 50
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = Theme.Corner.Medium
 	corner.Parent = box
@@ -81,9 +81,8 @@ local function build(): (Frame, UIStroke)
 	line.Color = Theme.Brass.Bright
 	line.Thickness = Theme.Stroke.Thick
 	line.Parent = box
-	box.Parent = screen
-	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	gui, frame, stroke = screen, box, line
+	box.Parent = host
+	frame, stroke = box, line
 	return box, line
 end
 
@@ -95,18 +94,20 @@ local function stop()
 end
 
 local function step()
-	local box, line = build()
 	if os.clock() >= untilAt or Fusion.peek(WindowManager.IsOpen("skills")) then
 		stop()
 		return
 	end
 	local target = find(BUTTON) or find(DRAWER)
-	if not target then
-		box.Visible = false
+	local host = if target then target:FindFirstAncestorWhichIsA("LayerCollector") else nil
+	if not target or not host then
+		if frame then
+			frame.Visible = false
+		end
 		return
 	end
-	local screen = gui :: ScreenGui
-	local at = target.AbsolutePosition - screen.AbsolutePosition
+	local box, line = build(host)
+	local at = target.AbsolutePosition - host.AbsolutePosition
 	box.Position = UDim2.fromOffset(at.X - PAD, at.Y - PAD)
 	box.Size = UDim2.fromOffset(target.AbsoluteSize.X + 2 * PAD, target.AbsoluteSize.Y + 2 * PAD)
 	line.Transparency = 0.7 * (math.sin(os.clock() * PULSE_SPEED) + 1) / 2
@@ -121,7 +122,9 @@ local function showSkills()
 	running = true
 	task.spawn(function()
 		while running do
-			local ok, err = pcall(step)
+			local ok, err = pcall(function()
+				step()
+			end)
 			if not ok then
 				warn("LevelGiftController:", err)
 				stop()
