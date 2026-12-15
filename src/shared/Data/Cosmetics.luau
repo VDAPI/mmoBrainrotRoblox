@@ -13,7 +13,8 @@
 -- S123 (DESIGN-17 §4):
 --   dye      : recolours the worn outfit (main and second colour); one slot, does nothing without an outfit
 --   frame    : a frame around the portrait (HUD, character window, profile); account-wide, one slot
---   chatframe: (removed 2026-12-12 by the owner: none left; the kind stays so old saves still read)
+--   (chatframe: removed 2026-12-12 by the owner, kind and code gone 2026-12-15; an old save's equipped.chatframe is
+--   never read: CosmeticRules.SLOT_KINDS refuses it in saved looks)
 --   title    : a bought title; the title itself lives in Data/Titles with req { kind = "cosmetic", id }
 --   emote    : a gesture played from the emote wheel or "/e <alias>"; every owned emote is available, no slot
 --   levelup  : the effect shown to everyone when the character levels up; one slot
@@ -42,7 +43,6 @@ export type Kind =
 	| "mountskin"
 	| "dye"
 	| "frame"
-	| "chatframe"
 	| "title"
 	| "emote"
 	| "levelup"
@@ -91,8 +91,6 @@ export type Obtain = {
 -- frame: the stroke (a gradient from stroke to stroke2) `thickness` px at an 84 px portrait, an ornament glyph in the
 -- four corners and a soft second stroke (glow).
 export type Frame = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
--- chatframe: the glyphs around the name in the chat window, their colour, the speech bubble's background and text.
-export type ChatFrame = { left: string, right: string, color: string, bubble: string, bubbleText: string }
 export type LevelUpStyle = "pillar" | "rings" | "runes" | "embers" | "frost"
 export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
 -- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour).
@@ -120,7 +118,6 @@ export type Def = {
 	wiki: boolean?, -- S105: false = left out of the wiki until published (tools/WikiData/Visibility)
 	-- S123 (DESIGN-17 §4): one field per new kind
 	frame: Frame?,
-	chat: ChatFrame?,
 	title: string?, -- id in Data/Titles
 	emote: string?, -- id in Data/Emotes
 	levelup: LevelUp?,

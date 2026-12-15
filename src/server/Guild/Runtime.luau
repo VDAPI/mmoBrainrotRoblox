@@ -365,7 +365,7 @@ function Runtime.onMessage(guildId: string, message: Bus.Message)
 	elseif message.op == "chat" then
 		-- Local players already saw it through the TextChannel.
 		if message.s ~= Bus.ServerId and type(message.t) == "string" then
-			Net.FireList(players, "GuildChatLine", tostring(message.n), message.t, nil)
+			Net.FireList(players, "GuildChatLine", tostring(message.n), message.t, { u = tonumber(message.u) })
 		end
 	elseif message.op == "sys" and type(message.k) == "string" then
 		Net.FireList(players, "GuildChatLine", nil, message.k, message.a)

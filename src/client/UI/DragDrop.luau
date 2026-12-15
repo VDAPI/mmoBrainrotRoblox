@@ -39,6 +39,8 @@ DragDrop.SellHandler = nil :: ((index: number) -> ())?
 -- the open shop's toggle (returns true when it took the click).
 DragDrop.Marked = scope:Value({} :: { [string]: string })
 DragDrop.MarkHandler = nil :: ((slotId: string) -> boolean)?
+-- Audit czat 2026-12-15: a Shift+click on a slot shows its item in the chat (ItemController sets it; true = handled).
+DragDrop.LinkHandler = nil :: ((slotId: string) -> boolean)?
 -- Slot id being dragged and the pointer position for the drag preview, in GUI space (InputObject.Position); the
 -- ghost converts it into its layer with Scale.toLayer (FIX 2026-10-14: the layers ignore the top bar inset).
 DragDrop.Dragging = scope:Value(nil :: string?)
@@ -324,7 +326,17 @@ UserInputService.InputEnded:Connect(function(input)
 	if not press then
 		return
 	end
-	-- A click: mark for selling (shop open), select, or activate on double click.
+	-- A click: show in the chat (Shift), mark for selling (shop open), select, or activate on double click.
+	local link = DragDrop.LinkHandler
+	if
+		link
+		and (UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift))
+		and link(press.slotId)
+	then
+		lastClick = nil
+		Sounds.play("click")
+		return
+	end
 	if mark(press.slotId) then
 		lastClick = nil
 		return

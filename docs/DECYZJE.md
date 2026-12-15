@@ -6825,3 +6825,14 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## Audyt czatu R01 (2026-12-15, właściciel: „akceptuję wszystko”)
+- Komendy czatu /o /h /p /g /r /ign (`Logic/ChatCommand`, tworzone na kliencie w `ChatController`): z tekstem wysyłają
+  na kanał i ustawiają go, same przełączają. Łupy grupy w czacie tylko od Unikatu w górę, w kolorze rzadkości; resztę
+  jedna linia na członka co 10 s (`Logic/ChatLoot`, `Config.Chat`); ustawienie `chatLoot` wyłącza je u gracza.
+- Pokaż na czacie: Shift+klik albo menu przedmiotu; serwer (`ChatService`, `ChatShowItem`) sprawdza uid w plecaku lub
+  na postaci i kanał, w którym gracz jest, i rozsyła kopię przedmiotu (linia bez tekstu gracza, z id przedmiotu).
+  Linii czatu nie da się kliknąć, więc 🔍 obok okna czatu otwiera 5 ostatnio pokazanych z pełnym dymkiem.
+- Czat w żelazie HUD (okno, pole, zakładki, dymki), dymki domyślnie włączone z wyłącznikiem `chatBubbles`, większy
+  tekst `chatBig`; na telefonie czat na środku lewej krawędzi (55% wysokości) zamiast na portrecie. Ramki czatu
+  usunięte z kodu (stary zapis `equipped.chatframe` nie jest czytany: `SLOT_KINDS` go odrzuca).

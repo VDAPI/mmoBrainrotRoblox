@@ -83,6 +83,9 @@ function AccountSchema.accountTemplate(): AccountData
 			hudBar = {}, -- owner 2026-12-07: the HUD bar's pinned views ({} = Logic/HudBar.DEFAULT; reconcile)
 			trackerFold = {}, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold; reconcile)
 			sections = {}, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold; reconcile)
+			chatBubbles = true, -- audit czat 2026-12-15: speech bubbles over heads (ChatController; reconcile)
+			chatLoot = true, -- audit czat 2026-12-15: party loot lines in the chat (LootService; reconcile)
+			chatBig = false, -- audit czat 2026-12-15: larger chat text (ChatController; reconcile)
 		},
 		purchases = {},
 		dailyLimits = { day = 0, protectScrolls = 0 },

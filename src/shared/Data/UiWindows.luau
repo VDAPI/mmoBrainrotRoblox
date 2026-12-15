@@ -58,6 +58,7 @@ UiWindows.list = table.freeze({
 	dungeon = win("S136", "paper", { "UI/Screens/DungeonWindow.luau" }),
 	login = win("S136", "paper", { "UI/Screens/LoginReward.luau" }),
 	lootlog = win("S136", "paper", { "UI/Screens/LootLog.luau" }),
+	chatshown = win("audyt-czat", "paper", { "UI/Screens/ChatShown.luau" }), -- 2026-12-15: items shown in the chat
 	stonepicker = win("S136", "paper", { "UI/Screens/StonePicker.luau" }),
 	premium = win("S136", "paper", { "UI/Screens/PremiumShop" }),
 	vip = win("S136", "paper", { "UI/Screens/VipWindow.luau" }),
