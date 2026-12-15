@@ -19,7 +19,7 @@
 -- numbers.
 -- S151c: the bestiary (Logic/Bestiary, character.ach.b / bd): kills of monsters (MonsterKilled, no boss helpers) and
 -- bosses (the rewarded wins of QuestEvents "boss" / "worldboss"), drops seen (QuestEvents "drop"); a crossed tier sends
--- AchievementDone { bestiary, tier, points }, a complete region counts in bestiaryRegions (deed bestiary_<region>), and
+-- AchievementDone { bestiary, tier, points }, a complete region counts in bestiaryRegions (deed master_<region>), and
 -- the mastered entries give the hook vs_<family> through CombatService.RegisterHookProvider (cached per character).
 -- powroty/bestiariusz 2026-12-15 (owner accepted the audit): the bestiary is knowledge, not an achievement reward, so it
 -- works while the achievements are paused: every crossed tier sends its notice (tier 1 = "new entry"), the mastered
