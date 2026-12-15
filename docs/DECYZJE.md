@@ -6992,3 +6992,5 @@
   loch Morvane to Grobowiec Morvane na dnie Krypty Zapomnianych. Nowy nazwany przedmiot: Pancerz Strażnika Krypty
   (Wojownik, Kapłan).
 - Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.
+- Drzewka 2.0: silnik wspólny (`Data/Paths/Tree`, `Logic/Paths` §3, `PathView.tree`, `ChooseBranch`, migracja
+  `treeVersion`) wg `docs/zespol/drzewka/KONTRAKT.md` (doprecyzowania §5a); klasa przechodzi, gdy jej plik zwraca `TreeDef`.
