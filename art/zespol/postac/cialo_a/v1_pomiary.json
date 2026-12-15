@@ -1,0 +1,35 @@
+{
+ "wysokosc": 5.264,
+ "szerokosc_barkow": 3.24,
+ "szerokosc_tulowia": 1.64,
+ "glebokosc_tulowia": 0.9,
+ "dol_stop": -2.126,
+ "trojkaty": 4226,
+ "trojkaty_bez_glowy": 1512,
+ "trojkaty_czesci": {
+  "LowerTorso": 108,
+  "UpperTorso": 108,
+  "Head": 2714,
+  "LeftUpperArm": 108,
+  "LeftLowerArm": 108,
+  "LeftHand": 108,
+  "RightUpperArm": 108,
+  "RightLowerArm": 108,
+  "RightHand": 108,
+  "LeftUpperLeg": 108,
+  "LeftLowerLeg": 108,
+  "LeftFoot": 108,
+  "RightUpperLeg": 108,
+  "RightLowerLeg": 108,
+  "RightFoot": 108
+ },
+ "klocek": {
+  "wysokosc": 5.142,
+  "szerokosc_barkow": 4.0,
+  "szerokosc_tulowia": 2.0,
+  "glebokosc_tulowia": 1.0,
+  "dol_stop": -2.003,
+  "trojkaty": 6142,
+  "trojkaty_bez_glowy": 3428
+ }
+}
