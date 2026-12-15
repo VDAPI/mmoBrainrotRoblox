@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 412d72ea (`wiki/src/data/meta.json`).
+> Odcisk danych 603e55d5 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1206,11 +1206,28 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
 | Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (14 receptur) |
+| Czarna Perła | 150 | — | — |
+| Odłamek Żaru | 60 | — | alchemik (1 receptur) |
+| Odłamek Mrozu | 100 | — | alchemik (1 receptur) |
+| Atrament Mątwy | 30 | — | — |
+| Perła | 40 | — | — |
+| Kłącze Tataraku | 6 | — | — |
 | Karp | 6 | — | — |
+| Żarowąż | 3000 | — | — |
+| Dorsz | 22 | — | — |
+| Mątwa | 34 | — | — |
 | Węgorz Bagienny | 24 | — | alchemik (1 receptur) |
+| Żarołuska | 70 | — | — |
+| Mroźna Paszcza | 4500 | — | — |
 | Złotopłetwy | 300 | — | alchemik (1 receptur) |
+| Lodowy Sum | 125 | — | — |
 | Lodopłetwy | 110 | — | — |
+| Ryba-Latarnia | 60 | — | — |
+| Makrela | 16 | — | — |
 | Magmopłetwy | 55 | — | — |
+| Król Mgieł | 1500 | — | — |
+| Rekin Mgielny | 46 | — | — |
+| Stary Wąsacz | 800 | — | — |
 | Szczupak | 14 | — | — |
 | Mroźna Łuska | 120 | — | kowal (392 przepisów), alchemik (1 receptur) |
 | Runa Olbrzyma | 130 | — | kowal (175 przepisów) |
@@ -1233,7 +1250,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów) |
 | Ruda Srebra | 35 | zbieractwo | kowal (692 przepisów) |
 | Żarzące Serce | 200 | alchemik | kowal (240 przepisów), alchemik (2 receptur) |
-| Rdzeń Mrozu | 400 | — | kowal (338 przepisów), alchemik (8 receptur) |
+| Rdzeń Mrozu | 400 | alchemik | kowal (338 przepisów), alchemik (8 receptur) |
 | Serce Starodrzewu | 40 | alchemik | kowal (90 przepisów), alchemik (1 receptur) |
 | Odłamek Księżyca | 90 | alchemik | kowal (242 przepisów), alchemik (2 receptur) |
 | Gwiezdny Metal | 600 | — | kowal (55 przepisów) |
@@ -1296,7 +1313,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Eliksir Odporności na Lód | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Błyskawice | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Truciznę | Mikstura | 1 | — | — | 60 |
-| Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Potrzebna do łowienia. | 300 | 25 |
+| Prosta Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Łowi w słodkiej wodzie; lepsze wędki ma Mistrz Wędkarski. | 300 | 25 |
 | Duży Napar Energii | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
 | Wielki Napar Energii | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
 | Potężny Napar Energii | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
@@ -1330,6 +1347,10 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Wielka Mikstura Many | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Many | Mikstura | 70 | — | 1800 | 450 |
 | Kamień Przemiany Bonusu | Zwój | 1 | Kowal bierze jeden przy każdej przemianie premii, razem ze złotem i esencją. Związany z kontem. | — | 1 |
+| Wędka Lewiatana | Narzędzie | 1 | Najlepsza wędka: każda woda, najszersza strefa, najwięcej znalezisk. Użyj, by wziąć do ręki. | — | 50000 |
+| Wędka Mistrzowska | Narzędzie | 1 | Łowi też w lawie i pod lodem: odłamki rzadkich materiałów. Użyj, by wziąć do ręki. | — | 12000 |
+| Wędka Dębowa | Narzędzie | 1 | Łowi też w wodzie przybrzeżnej. Szersza zielona strefa, szybsze branie, więcej znalezisk. Użyj, by wziąć do ręki. | — | 300 |
+| Wędka Morska | Narzędzie | 1 | Sięga głębokiego morza: rzadkie ryby, perły i atrament. Użyj, by wziąć do ręki. | — | 1500 |
 | Zwój Łowów | Zwój | 1 | Spisane ścieżki zwierzyny z leża bossa. Użyty dodaje czas Samodzielnych Łowów. Związany. | — | 1 |
 | Zwój Zapomnienia | Zwój | 1 | Resetuje punkty statystyk aktywnego zestawu. | 500 | 100 |
 | Zwój Ochrony | Zwój | 1 | Nieudane ulepszenie nie obniża przedmiotu. | — | 200 |

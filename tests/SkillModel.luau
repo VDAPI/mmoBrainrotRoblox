@@ -9211,6 +9211,14 @@ function SkillModel.targetsS88(): { B.TargetRow }
 	end
 	-- F: PvP
 	local P = B.PVP_TARGETS
+	-- 2026-12-15 pvp_balans (audit P5): the time to kill of every pair stays in P.ttk at every level
+	for _, L in P.ttkLevels do
+		for _, a in SkillModel.PVP_ATTACKERS do
+			for _, d in SkillModel.PVP_DEFENDERS do
+				add("F.ttk", `{a} → {d} · L{L}`, SkillModel.pvpPair(a, d, L).seconds, P.ttk[1], P.ttk[2], L)
+			end
+		end
+	end
 	for _, L in levels do
 		for _, a in SkillModel.PVP_ATTACKERS do
 			for _, d in SkillModel.PVP_DEFENDERS do

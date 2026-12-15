@@ -129,6 +129,9 @@ local Definitions: { [string]: Definition } = {
 	SwitchBuildSet = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- S58: build set 1 <-> 2 (ROZWOJ 2.9)
 	CopyBuildSet = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- S58: copy the active set onto the other one
 	CastSkill = { kind = "function", dir = "c2s", rate = 8, args = { "string", "string?", "any?" }, repeatable = true }, -- (skillId, targetId?, aim: Vector3?)
+	RerollDice = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- Kaplan A I1 (Die in Hand): reroll my die face once
+	SpendPurse = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- Kapłan A K (Purse): every kept coin into one Gold Rush Fever
+	SetDiceFace = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- Kaplan A I1 (Loaded Dice): face name, "" = none
 	SkillFx = { kind = "event", dir = "s2c" }, -- skill visuals for players nearby
 
 	-- City (S06). All validate the distance to the NPC on the server.
@@ -201,6 +204,9 @@ local Definitions: { [string]: Definition } = {
 	StowRod = { kind = "event", dir = "c2s", rate = 2, args = {} }, -- owner 2026-12-10: the rod back into the backpack (an attack starts)
 	FishingBite = { kind = "event", dir = "s2c" }, -- (sessionId, { zone, speed, hits, timeLimit })
 	FishingResult = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } }, -- (sessionId, hits)
+	-- owner 2026-12-15 (Master Angler, AnglerService): (npcId, rod id) buy a rod / upgrade a rod one level (-> ok, err, plus)
+	AnglerBuy = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
+	AnglerUpgrade = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	UsePortal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string?" } }, -- (portal id, area id?) S22
 	UseCaveShortcut = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- audit 2026-12-15: the rope back in a cave

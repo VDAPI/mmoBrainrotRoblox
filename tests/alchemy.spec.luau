@@ -305,14 +305,15 @@ describe("Blessings", function()
 end)
 
 describe("Gathering", function()
-	it("defines 5 ores, 5 herbs and 4 fishing spots", function()
+	-- owner 2026-12-15: + 2 spots of the Misty Coast (coast_bay, coast_deep)
+	it("defines 5 ores, 5 herbs and 6 fishing spots", function()
 		local counts = { ore = 0, herb = 0, fishing = 0 }
 		for _, kind in GatherNodes.list do
 			counts[kind.category] += 1
 		end
 		expect(counts.ore).toBe(5)
 		expect(counts.herb).toBe(5)
-		expect(counts.fishing).toBe(4)
+		expect(counts.fishing).toBe(6)
 	end)
 
 	it("uses the DESIGN §12 timings", function()

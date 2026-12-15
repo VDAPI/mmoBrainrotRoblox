@@ -43,6 +43,18 @@ return table.freeze({
 		-- owner 2026-12-11: a player's armour against players counts x this instead of playerArmorMul (PvP keeps the
 		-- old armour weight; Damage.computeDamage)
 		armor = 1,
+		-- 2026-12-15 pvp_balans (audit pvp_strefy P5): time to kill of a same-level pair 5-18 s at every level (mostly
+		-- 6-15; docs/BALANS.md PvP; was 1.3-7.5 s at 100). Hits and ticks of a player on a player x levelMul on top of
+		-- pvpModifier / pvp.dot, by the attacker's level: levelMulFrom up to levelFrom, linearly to levelMulTo at
+		-- levelTo (a hit x0.75 at 20 -> x0.35 at 100; Damage.pvpModifier).
+		levelFrom = 20,
+		levelTo = 100,
+		levelMulFrom = 1.25,
+		levelMulTo = 7 / 12,
+		-- the part of one player hit above hitKnee x the target's max HP counts x hitOver (Damage.pvpKnee): the big
+		-- hits of the high levels (crits, skills) shrink most, small hits stay; ticks carry the hit's share
+		hitKnee = 0.05,
+		hitOver = 0.2,
 	}),
 	-- S64 (STATY 3, 5, 6, 8): defensive and conditional item traits.
 	blockCap = 25, -- % block chance from every source (Parry trait, blockChance lines, Block / Shield Master nodes)

@@ -345,6 +345,7 @@ NpcLooks.npcs = table.freeze({
 	-- the Meadows
 	farmer_bartosz = npc("worker", { add = { g("wreath", "trim") } }),
 	fisher_wit = npc("worker"),
+	angler_master = npc("worker"), -- owner 2026-12-15
 	woodcutter_gerwazy = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),
 	merchant_lucjan = npc("merchant"),
 	miner_dobromir = npc("worker", { add = { g("bracers", "leather") }, look = { build = "build_strong" } }),

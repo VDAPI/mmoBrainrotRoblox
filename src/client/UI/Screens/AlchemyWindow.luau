@@ -116,7 +116,12 @@ local function canBrew(ctx: Ctx, recipe: Recipes.Recipe, n: number): boolean
 		return false
 	end
 	for _, ingredient in recipe.ingredients do
-		if count(ctx.inventory, ingredient.id) < ingredient.n * n then
+		-- owner 2026-12-15: a stand-in (fishing find) counts too, up to its cap x n
+		local have = count(ctx.inventory, ingredient.id)
+		if ingredient.alt then
+			have += math.min(count(ctx.inventory, ingredient.alt), (ingredient.altMax or 0) * n)
+		end
+		if have < ingredient.n * n then
 			return false
 		end
 	end
@@ -191,7 +196,19 @@ local function recipeRow(s: Scope, props: Props, ctx: Ctx, recipe: Recipes.Recip
 		for i, ingredient in recipe.ingredients do
 			table.insert(
 				chips,
-				chip(s, recipe, i, ingredient.id, count(ctx.inventory, ingredient.id), ingredient.n * n)
+				chip(
+					s,
+					recipe,
+					i,
+					ingredient.id,
+					count(ctx.inventory, ingredient.id)
+						+ (
+							if ingredient.alt
+								then math.min(count(ctx.inventory, ingredient.alt), (ingredient.altMax or 0) * n)
+								else 0
+						),
+					ingredient.n * n
+				)
 			)
 		end
 	end

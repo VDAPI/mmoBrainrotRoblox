@@ -17037,3 +17037,26 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Wspólne: `Types`, `AccountSchema`, `Achievements` (Data, Logic), `Titles`, `Cosmetics`, `CosmeticStyles`,
   `CosmeticLook`, `Net/Definitions`, `ItemIcons`, `TooltipModel`, `WindowRules`, `UiWindows`, `Items/init`, `Items/Types`,
   Localization (blok „alchemia: kociol”), `balance_reasons`, dane wiki, `PRZEDMIOTY.md`.
+
+## 2026-12-15 Łowienie: żywe łowiska (runda lowienie-R01, wariant B)
+- Projekt: `docs/zespol/lowienie/R01/` (PROJEKT.md, karty.json), plansze `tools/lowienie/plansze.py`.
+- Dane: `Data/Rods` (nowy), `Data/Fish` (łowiska z wodą, znaleziska, legendy, ławice), `Items/Materials` (11 ryb,
+  6 znalezisk), `Items/Consumables` (4 wędki), `Recipes` (zamienniki, przemiany żaru i mrozu), `Crafting` (perły),
+  `GatherNodes`, `Npcs`/`NpcLooks`/`NpcStyles`/`Areas/meadows` (Mistrz Wędkarski), `UiWindows`, `ItemIcons` (aliasy).
+- Logika: `Logic/Angler` (statystyki wędki, rzut, koszty, kupno), `Logic/Ingredients` (zamienniki w przepisach).
+- Serwer: `FishingService` (wędki, rzut z `Angler.roll`, miejsce w plecaku przed rzutem), `ShoalService`, `AnglerService`
+  (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
+- Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
+- Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.
+
+
+## 2026-12-15 Łowca A P4: Sokół Towarzysz + Nurkuj
+- Nowe: `Logic/Falcon`, `Services/HunterFalconService` (stały sokół, Oznaczenie i wada Władcy przez
+  `RegisterShotModifier`, Idealny Duet przez sygnał `CombatService.Crit` Kapłana, z dodanym 3. argumentem options), `tests/hunterfalcon.spec`.
+- `Skills/Companion` (sloty cast / perm / second, `touch`: Oznaczenie, Oślepienie, Utrapienie, Gwizd; `autoDive`,
+  `flyDive`), `Types/Support.falconDive`, `SkillService` (needsFalcon, Nurkuj na sojusznika, `ContextFor`),
+  `VfxController` (drugi ptak `b = 2`), `SkillVfx.falconDive.extras`, `HunterRules.Falcon` (scan, linger, czasy).
+- Wpisy we wspólnych: `StatusEffectService.DEBUFFS.torment`, `EffectIcons.torment`, `effect.torment` PL/EN.
+- Hooki: falconCompanion, falconMark (+6%), falconTalons (×2), diveBlind (chybia 20%, 3 s), diveInterrupt, diveShield
+  (10% HP, 6 s), diveHealCut (−20%, 5 s), duetDive (co ≥ 4 s, ×2 ciosu), sovereign (Oznaczenie +15%, nurkuje co 2 s,
+  własne ciosy −30%). Wszystko martwe przy hooku 0.

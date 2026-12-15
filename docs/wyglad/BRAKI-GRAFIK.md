@@ -87,6 +87,10 @@ Opcjonalnie (dziś to przebarwione modele, działają): własny `snowLeopard` (r
 
 ## C. W trakcie — nic
 
+Łowienie (2026-12-15): 4 nowe wędki mają model Prostej Wędki z innym kolorem szczytówki, a 6 znalezisk (korzeń
+trzciny, perła, czarna perła, atrament, odłamek żaru, odłamek mrozu) ikony zastępcze (`ItemIcons.MATERIAL_ALIASES`).
+Do zrobienia razem z rundą wyglądu portu.
+
 Zrobione 2026-12-12: 56 ikon strojów (16 klas, 40 z arkusza; render modeli gry w Blenderze) i nowa ikona Shadow
 w atlasie `ui_shop_04`, 23 starsze ikony strojów bez ciemnego tła w `ui_shop_02`; wyglądy broni z areny
 (`weapon_gladiator`, `weapon_arenastar`) w `ui_shop_03`. Oba arkusze strojów wgrane 12.12 15:27, id w `Data/UiArtSheets`.

@@ -357,6 +357,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local eventGlyph = glyph(dynamic, "⚔", MAP.event, Vector2.zero, MARKER + 2, 6)
 	eventGlyph.Visible = false
 	onPlate(eventGlyph, Theme.tint(MAP.event))
+	-- owner 2026-12-15: the fishing shoal (ShoalService), under the events filter
+	local shoalGlyph = glyph(dynamic, "≈", MAP.fishing, Vector2.zero, MARKER + 2, 6)
+	shoalGlyph.Visible = false
+	onPlate(shoalGlyph, Theme.tint(MAP.fishing))
 	-- S149b: the live world boss (in the disc) and the arrow towards it (out of the disc)
 	local bossGlyph = glyph(dynamic, ICONS.worldBoss.glyph, ICONS.worldBoss.color, Vector2.zero, 22, 7)
 	bossGlyph.Visible = false
@@ -1059,6 +1063,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 				if eventGlyph.Visible then
 					table.insert(liveHints, { p = eventPoint, key = eventDef.nameKey })
 				end
+			end
+			local shoal = State.Get({ "shoal" })
+			local shoalPoint = if not hide.event
+					and type(shoal) == "table"
+					and shoal.map == currentMap
+				then at(shoal.x, shoal.z)
+				else nil
+			shoalGlyph.Visible = shoalPoint ~= nil and (shoalPoint - pixel).Magnitude <= EDGE
+			if shoalPoint then
+				shoalGlyph.Position = UDim2.fromOffset(shoalPoint.X, shoalPoint.Y)
 			end
 			-- S149b: the world boss while it wakes, fights or has just fallen
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())

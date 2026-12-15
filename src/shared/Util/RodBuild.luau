@@ -46,8 +46,9 @@ local function along(y: number): CFrame
 end
 
 -- Builds the rod into `model` (an R15 or R6 character) and returns its main part, or nil without a right hand.
--- An old rod is replaced.
-function RodBuild.attach(model: Model): BasePart?
+-- An old rod is replaced. Owner 2026-12-15: `accent` = the rod's colour (Data/Rods via its item icon) on the tip
+-- and the ring, so the port's rods read apart until their own models come.
+function RodBuild.attach(model: Model, accent: string?): BasePart?
 	local hand = model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")
 	if not hand or not hand:IsA("BasePart") then
 		return nil
@@ -77,7 +78,7 @@ function RodBuild.attach(model: Model): BasePart?
 		"ShaftTip",
 		Vector3.new(UPPER, 0.08, 0.08),
 		along(half + LOWER + UPPER / 2),
-		"#7A5634",
+		accent or "#7A5634",
 		Enum.Material.Wood
 	)
 	piece(
@@ -85,7 +86,7 @@ function RodBuild.attach(model: Model): BasePart?
 		"Ring",
 		Vector3.new(0.12, 0.18, 0.18),
 		along(half + LOWER + UPPER - 0.06),
-		"#D64A3E",
+		if accent then accent else "#D64A3E",
 		Enum.Material.SmoothPlastic
 	)
 	-- the reel hangs under the grip (rod frame -Z is down while the rod points forward)

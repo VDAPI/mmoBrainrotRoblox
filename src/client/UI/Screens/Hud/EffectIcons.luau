@@ -85,11 +85,13 @@ local GLYPHS: { [string]: Glyph } = {
 	focus = { glyph = "◎", good = true },
 	momentum = { glyph = "»", good = true },
 	trophySeal = { glyph = "🏆", good = true },
+	embers = { glyph = "🔥", good = true }, -- Kapłan A (pakiet C): the Slayer's Embers (count in the corner)
+	torment = { glyph = "▼", good = false }, -- Hunter A P4: Dive's Torment, less healing and shields
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
--- S141: chill; Hunter A: focus, momentum
+-- S141: chill; Hunter A: focus, momentum; Kapłan A: embers
 local ALWAYS_COUNT: { [string]: boolean } =
-	{ arcaneCharge = true, empowered = true, chill = true, focus = true, momentum = true }
+	{ arcaneCharge = true, empowered = true, chill = true, focus = true, momentum = true, embers = true }
 
 -- S72: count / max / full only for the Fury counter.
 type Entry = {

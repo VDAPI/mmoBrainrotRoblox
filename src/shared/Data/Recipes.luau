@@ -10,7 +10,8 @@ local Blessings = require("./Blessings")
 local Bosses = require("./Bosses")
 local Items = require("./Items")
 
-export type Ingredient = { id: string, n: number }
+-- Owner 2026-12-15 (fishing finds, Logic/Ingredients): `alt` may stand in for up to `altMax` of `n` (taken first)
+export type Ingredient = { id: string, n: number, alt: string?, altMax: number? }
 
 export type Group = "blessing" | "potion" | "elixir" | "oil" | "travel" | "material" | "exchange"
 
@@ -102,7 +103,15 @@ local LINE_INGREDIENT_EPIC: { [string]: string } = {
 
 for _, line in Blessings.lines do
 	for rarity = 1, 5 do
-		local ingredients: { Ingredient } = { { id = BLESSING_HERB[rarity], n = 2 + rarity } }
+		local ingredients: { Ingredient } = {
+			{
+				id = BLESSING_HERB[rarity],
+				n = 2 + rarity,
+				-- owner 2026-12-15: the Meadows' reed root (fishing find) stands in for the Meadowsweet
+				alt = if rarity == 1 then "find_reedroot" else nil,
+				altMax = if rarity == 1 then 2 + rarity else nil,
+			},
+		}
 		if rarity == 5 then
 			for _, ingredient in BLESSING_LEGENDARY do
 				table.insert(ingredients, ingredient)
@@ -187,7 +196,11 @@ add({
 	id = "scroll_protection",
 	group = "material",
 	result = { id = "scroll_protection", n = 1 },
-	ingredients = { { id = "essence_shard", n = 2 }, { id = "herb_nightshade", n = 2 } },
+	-- owner 2026-12-15: cuttlefish ink (deep-water find) stands in for one herb
+	ingredients = {
+		{ id = "essence_shard", n = 2 },
+		{ id = "herb_nightshade", n = 2, alt = "find_ink", altMax = 1 },
+	},
 	gold = 2000,
 	time = 20 * 60,
 	level = 20,
@@ -246,6 +259,26 @@ add({
 	gold = 300,
 	time = 5 * 60,
 	level = 45,
+})
+
+-- Owner 2026-12-15 (round lowienie-R01): 5 shards fished from lava / an ice hole make the region's rare material
+add({
+	id = "transmute_emberheart",
+	group = "material",
+	result = { id = "rare_emberheart", n = 1 },
+	ingredients = { { id = "find_ember_shard", n = 5 } },
+	gold = 2000,
+	time = 15 * 60,
+	level = 45,
+})
+add({
+	id = "transmute_frostcore",
+	group = "material",
+	result = { id = "rare_frostcore", n = 1 },
+	ingredients = { { id = "find_frost_shard", n = 5 } },
+	gold = 4000,
+	time = 15 * 60,
+	level = 70,
 })
 
 -- Resistance elixirs (1 h, +15 %).

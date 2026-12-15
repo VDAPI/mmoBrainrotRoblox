@@ -7113,3 +7113,31 @@
   turnieju i na wierzchowcu. Lekka Stopa tylko poza walką i nie na wierzchowcu.
 - Kocioł stoi tymczasowo w mieście na (-200, 32) (`Experiments.CAULDRON`); Part/Model `AlchemyCauldron` w Workspace ma
   pierwszeństwo przed prefabem. `Data/Experiments` i `Data/Items/Strange` w NOT_BALANCE („odkrycia”).
+
+## 2026-12-15 pvp_balans: wolniejsza walka gracz na gracza (audyt pvp_strefy P5, właściciel zaakceptował)
+- Cios i tyknięcie gracza w gracza ×0,75 do poz. 20, liniowo do ×0,35 na poz. 100 (poziom napastnika;
+  `Combat.pvp.levelMulFrom/To` × `pvpModifier` 0,6, `Damage.pvpModifier`). Część jednego ciosu ponad 5 % maks. HP celu
+  liczy się ×0,2 (`Combat.pvp.hitKnee/hitOver`, `Damage.pvpKnee`, po liniach klas w CombatService); tyknięcia z tego
+  ciosu dostają ten sam udział. Sam mnożnik nie wystarcza: rozrzut klas rośnie z ×2,8 (20) do ×5,9 (100).
+- Czas zabicia pary tego samego poziomu: 11,7–16,7 s (20), 8,4–13,6 (45), 6,7–13,3 (70), 6,5–13,6 (100); było 1,3–7,5 s
+  na 100. `balance.spec` F.ttk: każda para 5–18 s na 20/45/70/100. Pancerz PvP ×1, leczenie i tarcze ×0,7, kontrola
+  ×0,5 bez zmian; arena, turniej i pojedynki mają te same reguły (jedna gałąź PvP w CombatService).
+- Skutek: cechy i linie ofensywne dają w PvP mniej niż dotąd (duże ciosy tną się na progu; F.half 0,1–0,5).
+### Łowienie: żywe łowiska (właściciel 2026-12-15, runda lowienie-R01, wariant B)
+- 5 wędek (`Data/Rods`): Prosta w mieście (300 zł), w porcie Dębowa 10/3000, Morska 20/15 000, Mistrzowska 45/120 000,
+  Lewiatana 75/500 000 + trofeum. Wędka zmienia tylko łowienie (zasięg, strefa, branie, szczęście, rodzaj wody), bez
+  statystyk walki. Ulepszanie +0..+5 u Mistrza Wędkarskiego bez porażek (złoto + ryby); kupno lepszej przenosi połowę plusa.
+- Każda woda daje własne znaleziska (`Data/Fish.spots[].finds`, `CRAFT_ONLY`): perły jako zamiennik części jubilera,
+  atrament za kwiat do Zwoju Ochrony, odłamki żaru/mrozu do przemiany (max 3 dziennie), skrzynie wraku/lodu. Zamiennik
+  w przepisie (`alt`, `altMax`, `Logic/Ingredients`) nigdy nie jest wymagany. Ryby i skrzynie z dzisiaj zostają.
+- Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
+- Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
+  (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).
+
+
+### Łowca A P4: Sokół Towarzysz i Nurkuj (2026-12-15)
+- Łowca A P4 (Sokolnik): stały sokół (hook `falconCompanion`) wylatuje tylko w walce (skan co 1 s), odlatuje 5 s po
+  walce; bije co 2 s za 25% broni rosnące jak Sokół od rangi 1 (ranga kupiona, inaczej z poziomu, min. 1; łuk i kusza).
+  Sokół K2 łuku z tym węzłem = drugi ptak na 20 s. ★ Władca Łowów: „Znak +15%” czytany jako Oznaczenie sokoła (6 → 21%).
+- Nurkuj: bije sokołem (skill `falconDive`, Szpony ×2), Sokola Tarcza = Nurkuj na sojusznika z grupy pomocy (tarcza
+  10% jego max HP, 6 s); Utrapienie = efekt `torment` (tylko healCut 20%, 5 s, PvP); Gwizd przerywa tylko graczy.

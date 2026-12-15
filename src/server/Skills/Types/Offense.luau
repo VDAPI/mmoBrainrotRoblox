@@ -24,6 +24,8 @@
 -- S145 (Logic/Faith, DESIGN-18 §6.4): `target` of a brand skill with the Inquisitor's Wandering Brand lands the burn on
 -- the nearest other enemy too (brandJump % of it); circleSelf with values.healHp / healMag (Holy Nova) heals the allies
 -- in the circle their own heal of the skill on its first wave (ctx.healAmount, ctx.heal).
+-- Kapłan A (pakiet C, Logic/Hammer): circleSelf with the breakpoint's pullReach (Pull) waits Push.DURATION after the
+-- pull before its first wave.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -374,7 +376,9 @@ Offense.circleSelf = function(ctx)
 	local hasDamage = ctx.skill.values.dmg ~= nil
 	local hits = ctx.skill.hits or 1
 	local interval = ctx.skill.interval or 0.4
-	ctx.pull(ctx.root.Position)
+	-- Kapłan A (pakiet C, Pull): with pullReach the waves wait for the pulled enemies (Push.DURATION)
+	local pulled = ctx.pull(ctx.root.Position)
+	local start = if pulled and ctx.bp.pullReach then Push.DURATION else 0
 	local function wave(n: number, percent: number, last: boolean)
 		local center = ctx.root.Position
 		ctx.fx({ p = center, r = radius, n = n })
@@ -411,12 +415,12 @@ Offense.circleSelf = function(ctx)
 		end
 	end
 	for n = 1, hits do
-		task.delay((n - 1) * interval, wave, n, ctx.value("dmg"), n == hits)
+		task.delay(start + (n - 1) * interval, wave, n, ctx.value("dmg"), n == hits)
 	end
 	-- Breakpoint: one more wave later (Earthquake's aftershock).
 	local echo = ctx.bp.echo
 	if echo and hasDamage then
-		task.delay((hits - 1) * interval + echo.delay, wave, hits + 1, ctx.value("dmg") * echo.pct / 100, false)
+		task.delay(start + (hits - 1) * interval + echo.delay, wave, hits + 1, ctx.value("dmg") * echo.pct / 100, false)
 	end
 	-- Self effects (Taunt's armor buff).
 	ctx.applyEffects(ctx.caster, "self")

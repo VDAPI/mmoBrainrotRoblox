@@ -33,6 +33,7 @@ export type Service =
 	| "portalshop" -- S160k: the Portal Master's teleport stones for Dragon Shards (Data/PortalShop)
 	| "expreset" -- owner 2026-12-08: the Monk of Oblivion, the current level's EXP back to 0 for gold (Logic/ExpReset)
 	| "expfreeze" -- owner 2026-12-10: the Monk of Oblivion, no EXP gained until unfrozen (Logic/ExpFreeze)
+	| "angler" -- owner 2026-12-15: the Master Angler, rods and their upgrades (AnglerService)
 
 export type NpcDef = {
 	id: string,
@@ -437,6 +438,15 @@ meadowsfolk(
 	{ body = "#4A5A4A", accent = "#8A7A5A" },
 	"🎣",
 	{ services = { "talk", "shop" }, shop = "fisher" }
+)
+-- Owner 2026-12-15 (round lowienie-R01, AnglerService): sells the port's rods and upgrades every rod; stands by Wit's
+-- hut until Port Mgieł exists.
+meadowsfolk(
+	"angler_master",
+	"angler",
+	{ body = "#2F4A5A", accent = "#C9A45C" },
+	"🎣",
+	{ services = { "talk", "angler" } }
 )
 meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "🪓")
 meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "⚖")

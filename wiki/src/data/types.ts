@@ -39,6 +39,8 @@ export interface AlchemyRecipe {
 }
 
 export interface Amount {
+  alt?: string; // id in items.json
+  altMax?: number;
   id: string; // id in items.json
   n: number;
 }
@@ -643,6 +645,8 @@ export interface CosmeticsFile {
 }
 
 export interface CraftAmount {
+  alt?: string; // id in items.json
+  altMax?: number;
   id: string; // id in items.json
   n: number;
 }

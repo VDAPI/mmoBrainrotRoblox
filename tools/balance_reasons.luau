@@ -20,6 +20,8 @@ local LOOKS = { "look", "size", "aura", "color", "icon", "glyph", "parts", "colo
 return {
 	BALANCE_MODULES = {
 		{ path = "Data/AreaProfiles" },
+		-- owner 2026-12-15: fishing rods (prices, levels, fishing numbers, upgrade steps)
+		{ path = "Data/Rods" },
 		-- S126: the ranked arena (Elo, tiers, brackets, the queue window, match rules); VENUES are geometry, the
 		-- lookups are functions of an id
 		{ path = "Data/Arena", omit = { "VENUES", "bracket", "mode", "venue", "shopOf", "shopByKey" } },
@@ -6294,6 +6296,24 @@ return {
 			{ session = "S140", why = "new: Ember Shield burns one attacker at most once per 1 s" },
 		},
 		["Skills/init:PHOENIX*"] = { { session = "S140", why = "new: Phoenix Heart's fire blast reaches 8 studs" } },
+		["Skills/init:HEALER*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan G1: new Healer trunk rules (Soothing Hand below 35 % for 3 s, Calm Breath after 3 s without a cast)",
+			},
+		},
+		["Skills/init:MARK*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan M: new Slayer mark (8 s; Last Mark blast 6 studs, Torch 10 studs, Execution jump 12 studs)",
+			},
+		},
+		["Skills/init:HAMMER*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",
@@ -7480,6 +7500,24 @@ return {
 			{
 				session = "S145",
 				why = "new (Logic/Faith): Guiding Light's ward 6 s, at most 20 % of the target's max HP; the Wandering Brand's jump radius 8 studs",
+			},
+		},
+		["Skills/init:BASTION*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Bastion, Cleric A Bastion road): Passing Shield 30 studs, Warden's shield 6 s, Last Ward 30 studs and 60 s cooldown, Living Fortress fuse 60 s",
+			},
+		},
+		["Luck:coin*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Coin, Cleric A Golden Loot road): a coin lies 20 s, is picked up from 3 studs, the Magnet pulls at 40 studs/s, Golden Fever lasts at most 60 s, at most 10 coins on the ground per player",
+			},
+		},
+		["Skills/init:SPRING*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Spring, Cleric A Spring road): Stream copies Renew within 20 studs, Dormant Renew waits up to 20 s, Eternal Spring hops 30 studs below 90 % HP at most 4 times, Dew at most 2 % mana per second",
 			},
 		},
 		["SkillCurves:knots.lightRay*"] = {
@@ -9556,7 +9594,7 @@ return {
 				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
 			},
 		},
-			-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
 		["QuestSpawnRules:*"] = {
 			{
 				session = "2026-12-15",
@@ -9908,6 +9946,151 @@ return {
 			{
 				session = "2026-12-15",
 				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): Elite leap 1.2 -> 1.4 s, reaction time on a phone",
+			},
+		},
+		-- 2026-12-15 pvp_balans
+		["Combat:pvp.level*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner accepted audit pvp_strefy P5 (2026-12-15): same-level time to kill was 3.4-13.3 s at 45 and 1.3-7.5 s at 100 (Marksman on Destroyer 1.3 s); a hit falling 0.75 at 20 -> 0.35 at 100 (levelMul 1.25 -> 7/12 of pvpModifier 0.6, ticks the same) and the part of one hit above 5 % of the target's max HP x0.2 give 11.7-16.7 s at 20, 8.4-13.6 at 45, 6.7-13.3 at 70, 6.5-13.6 at 100 (balance.spec F.ttk 5-18 s); a multiplier alone cannot (the class spread grows from x2.8 at 20 to x5.9 at 100); armour x1 unchanged",
+			},
+		},
+		["Combat:pvp.hit*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner accepted audit pvp_strefy P5 (2026-12-15): same-level time to kill was 3.4-13.3 s at 45 and 1.3-7.5 s at 100 (Marksman on Destroyer 1.3 s); a hit falling 0.75 at 20 -> 0.35 at 100 (levelMul 1.25 -> 7/12 of pvpModifier 0.6, ticks the same) and the part of one hit above 5 % of the target's max HP x0.2 give 11.7-16.7 s at 20, 8.4-13.6 at 45, 6.7-13.3 at 70, 6.5-13.6 at 100 (balance.spec F.ttk 5-18 s); a multiplier alone cannot (the class spread grows from x2.8 at 20 to x5.9 at 100); armour x1 unchanged",
+			},
+		},
+		["Rods:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Consumables:[rod_*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[find_*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_cinderwyrm*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_cod*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_cuttlefish*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_emberscale*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_frostjaw*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_icecatfish*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_lanternfish*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_mackerel*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_mistking*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_mistshark*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Items/Materials:[fish_oldwhisker*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.transmute_emberheart*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.transmute_frostcore*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_fortune_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_guardian_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_hunter_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_sage_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.blessing_warrior_1.ingredients[herb_meadowsweet].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["Recipes:byId.scroll_protection.ingredients[herb_moonpetal].altMax"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
 			},
 		},
 	} :: { [string]: { Reason } },
