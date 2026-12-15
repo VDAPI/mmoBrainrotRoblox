@@ -156,3 +156,37 @@ i przełęcze zawsze robimy od zera, bo to one mają być niepowtarzalne. Paczka
 Kolejność: elementy danej krainy robimy w S4 tej krainy (po szarym terenie, żeby znać miejsce i skalę), przełęcze i
 punkty orientacyjne w S5. Wyjątek: punkty orientacyjne widoczne z miasta (wulkan, szczyty, Iglica w sylwetce) mogą
 iść wcześniej, równolegle z budową miasta.
+
+## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
+
+Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z
+losowymi stworami. Potwory z Tripo na Łąkach zostają (na razie). Każde expowisko dostaje w S4 swojej krainy
+**scenę** (kilka modeli z §9, każdy osobny subagent) i, gdzie pasuje, **zachowanie grupy** (`programista` +
+`balansista`). Ocena: karta z ujęciem z drogi + krótki film z potworami w ruchu.
+
+**Szepczące Łąki (pełna lista):**
+
+| Expowisko | Scena (modele) | Zachowanie potworów |
+|---|---|---|
+| Kupiecki Trakt / Obóz Bandytów | trakt z przewróconym, obrabowanym wozem kupca, rozsypane skrzynie i beczki, zasieki z kłód na drodze, obóz w lesie z namiotami i stosem łupów, klatka z jeńcem (kupiec, do uwolnienia w zadaniu), czatownia na drzewie | bandyci czatują przy wozie i wybiegają z zasadzki z obu stron drogi; herszt siedzi w obozie przy łupach |
+| Wilcze Wzgórza | legowisko w skałach, ogryzione kości zwierzyny, wydeptane ścieżki w trawie, samotne drzewo do wycia | wilki chodzą **watahą** (przewodnik + 3–5), krążą po stałej trasie po wzgórzach; zaatakujesz jednego, rusza cała wataha; wieczorem wycie |
+| Gobliński Obóz / Gobliński Kopiec | krzywe szałasy z łat i desek, palisada z zaostrzonych pali, totem z czaszkami zwierząt, kocioł nad ogniem, stos zrabowanych gratów, pułapki | gobliny kręcą się przy ogniskach i warsztatach; zwiadowca na palisadzie podnosi alarm i ściąga resztę |
+| Polana Królików | nory w pagórkach, koniczyna, płotek pola marchewek | króliki uciekają, wyskakują z nor |
+| Żabie Oczko | staw z sitowiem, kładka, liście grzybieni | ropuchy siedzą na liściach i wskakują do wody |
+| Dębowy Las | stare dęby, dziki ryj w ziemi, żołędzie, powalony pień | dziki ryją i szarżują, gdy podejdziesz za blisko |
+| Krucze Pole | zaniedbane pole, strach na wróble, padlina zwierząt bez krwi, stary płot | kruki siedzą na płocie i strachu, zrywają się stadem |
+| Stare Wyrobisko | rusztowania, wózki na szynach, rozbite skrzynie z rudą, zawalony szyb | potwory wychodzą z szybu i zza wózków |
+| Niedźwiedzi Jar | wodospad, legowisko w jaskini pod skałą, rozbity ul z miodem | niedźwiedź pilnuje legowiska, młode trzymają się blisko |
+
+**Pozostałe krainy (ta sama zasada; pełne listy w S4 danej krainy):** Osada Kultystów = ołtarz, świece, sztandary,
+kultyści w kręgu przy rytuale; Trolle Bagno = chaty na palach, kości ryb, trolle śpią i budzą się na hałas;
+Nawiedzone Ruiny = mgła i widma krążące po ruinach; Obóz Popielnych Orków = kuźnia, palisada, bębny, patrole;
+Turnie Wywern = gniazda na szczytach skał, wywerny krążą i nurkują; Pola Golemów = rozbite golemy, które wstają;
+Zbocza Yeti = jaskinie śnieżne, yeti rzuca śnieżkami/głazami; Skały Harpii = gniazda, harpie nurkują stadem.
+
+Zasada stała: nic z krwią ani ranami (padlina = kości i pióra), sceny ze zrabowanymi towarami opowiadają historię
+bez słów i mogą prowadzić do zadań (jeniec bandytów, zaginiony kupiec).
+
+**Później (nie teraz):** potwory na nowo w Blenderze, jeden subagent na potwora, każdy z kompletem animacji (chód,
+atak, cios, śmierć) i do sprawdzenia przez właściciela w Blenderze przed przyjęciem. Osobny etap po S4, kraina po
+krainie; Łąki zostają z modelami z Tripo.
