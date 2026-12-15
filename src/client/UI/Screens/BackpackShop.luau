@@ -21,6 +21,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
+local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 
@@ -87,13 +88,13 @@ local function BackpackShop(scope: Scope, npcId: Fusion.UsedAs<string?>): Fusion
 			end
 			local notes = { capacity }
 			if offer.state == "bigger" then
-				table.insert(notes, 1, Text.get(use, "backpacks.more", { n = offer.more }))
+				local more = Text.get(use, "backpacks.more", { n = offer.more })
+				table.insert(notes, 1, `<font color="{Theme.hex(Theme.Paper.Success)}">{more}</font>`)
 			end
-			if smaller then
-				-- nothing to warn about: the card is only dimmed
-			elseif not levelOk then
+			-- a smaller backpack is only dimmed, without a red note
+			if not smaller and not levelOk then
 				table.insert(notes, VendorShop.red(Text.get(use, "tooltip.requiresLevel", { level = def.level })))
-			elseif not goldOk and not isCurrent then
+			elseif not smaller and not goldOk and not isCurrent then
 				table.insert(notes, VendorShop.red(Text.get(use, "shop.error.gold")))
 			end
 			table.insert(out, {
