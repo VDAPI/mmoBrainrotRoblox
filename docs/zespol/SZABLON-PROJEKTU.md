@@ -1,7 +1,7 @@
 # Szablon pracy zespołem agentów (dla każdego nowego projektu)
 
 > Spisane 2026-12-15 na podstawie pracy nad Vaelthorn. Plik nie zależy od konkretnej gry: kopiujesz go do nowego
-> projektu, zmieniasz nazwy działów i od razu działa. Wzorcowe pliki do skopiowania wymienia §9.
+> projektu, zmieniasz nazwy działów i od razu działa. Wzorcowe pliki do skopiowania wymienia §10.
 
 ## 1. Zasada w jednym zdaniu
 
@@ -95,9 +95,25 @@ w głównym czacie.
   to nowym commitem.
 - Pamięć projektu: jeden plik na temat. Zapisujemy w niej to, o co następny wątek musiałby znowu pytać właściciela.
 
-## 9. Start nowego projektu (kroki)
+## 9. Model i wysiłek dobiera agent sam (właściciel 2026-12-15)
 
-1. Wklej instrukcje z §10 do ustawień nowego projektu.
+Każdy, kto uruchamia agenta (Prowadzący, kierownik działu), dobiera model i poziom wysiłku do trudności zadania:
+w wywołaniu narzędzia Agent `model` (fable / opus / sonnet / haiku) i `effort` (low / medium / high / xhigh / max).
+Wątki mogą zmienić swój model i wysiłek tak samo. Domyślnie:
+
+| Rodzaj pracy | Model | Wysiłek |
+|---|---|---|
+| Przewodnik stylu, architektura, trudny błąd, którego nikt nie naprawił | opus / fable | max |
+| Dyrektorzy, krytyk, kierownik działu, projekt systemu, złożony kod | opus | high |
+| Typowy specjalista (model 3D, UI, VFX, teksty, balans, zwykły kod) | sonnet albo opus | medium–high |
+| Proste i mechaniczne (rendery wg skryptu, atlasy, przenosiny plików, raporty, wpisy) | haiku albo sonnet | low |
+
+Jeśli wersja nie przeszła krytyka dwa razy, następną robi mocniejszy model albo z wyższym wysiłkiem. Proste zadania
+nie dostają max: szkoda czasu i limitu.
+
+## 10. Start nowego projektu (kroki)
+
+1. Wklej instrukcje z §11 do ustawień nowego projektu.
 2. Skopiuj z repo Vaelthorn (`VDAPI/mmoBrainrotRoblox`): `docs/ZESPOL.md` (pełne zasady, do przerobienia na nowy
    projekt), `docs/zespol/_SZABLON-KARTY.md`, `.claude/agents/*.md` (briefy ról: zmień nazwy narzędzi i ścieżki)
    oraz `tools/review/` (strona ocen). Zacznij od pustego `docs/zespol/GUST.md` z regułami z §7.
@@ -105,7 +121,7 @@ w głównym czacie.
 4. Runda 0, kalibracja: 4–8 rzeczy, które już istnieją, na stronę. Oceny właściciela dają pierwsze reguły gustu.
 5. Faza 0: przewodnik stylu i audyty działów (§3). Potem budowa w rundach (§4).
 
-## 10. Tekst do wklejenia jako instrukcje projektu
+## 11. Tekst do wklejenia jako instrukcje projektu
 
 ```
 Pracujemy zespołem agentów. Rozmawiam tylko z Prowadzącym w czacie projektu (tekstem albo głosem).
@@ -122,6 +138,8 @@ Zasady: raz, a porządnie; mniej funkcji, a każda opcja musi zasłużyć na mie
 mało tekstu na wierzchu, szczegóły pod (i); nie otwierać prac, o które nie prosiłem; moje decyzje są ostateczne.
 Technika: każda rzecz ma swoje pliki, pliki wspólne zmienia tylko agent techniczny, blokada na narzędzia
 na moim PC, bezpieczny push na main (bez force-pusha, bez znaczników konfliktu, testy przechodzą).
+Model i wysiłek: każdy agent sam dobiera model (fable/opus/sonnet/haiku) i wysiłek (low…max) do trudności
+zadania; krytyk, dyrektorzy i trudny kod mocno, proste i mechaniczne rzeczy lekko.
 Do mnie po każdej rundzie jedna krótka wiadomość z linkiem do strony ocen. Pisz po polsku.
 Pełne zasady: docs/zespol/SZABLON-PROJEKTU.md i docs/ZESPOL.md w repo VDAPI/mmoBrainrotRoblox.
 ```

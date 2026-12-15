@@ -26,6 +26,7 @@ local Shared = ReplicatedStorage.Shared
 
 local AreaAdvice = require(Shared.Logic.AreaAdvice)
 local Areas = require(Shared.Data.Areas)
+local CaveRooms = require(Shared.Logic.CaveRooms)
 local Config = require(Shared.Config)
 local Items = require(Shared.Data.Items)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
@@ -49,6 +50,7 @@ local TravelService = {
 		"DeathService",
 		"WorldService",
 		"MountService", -- S96: a teleport to a cave or a dungeon dismounts
+		"PvpService", -- audit 2026-12-15: no rope back out of a PvP fight
 	},
 }
 
@@ -62,6 +64,7 @@ local CharacterService: any
 local DeathService: any
 local WorldService: any
 local MountService: any
+local PvpService: any
 
 -- S126: a guard returns an error key to refuse a player's own travel.
 export type Guard = (player: Player) -> string?
@@ -207,6 +210,46 @@ local function usePortal(player: Player, portalId: string, areaId: string?): (bo
 	portalBusy[player] = true
 	task.spawn(function()
 		TravelService.TeleportToMap(player, portal.target, at)
+		portalBusy[player] = nil
+	end)
+	return true, nil
+end
+
+-- Audit "Jaskinie" P4 (owner 2026-12-15): the rope in the deepest room of a cave (Logic/CaveRooms.shortcut) takes
+-- the player back to the cave's respawn point by the entrance (one way), not in the middle of a PvP fight.
+local function useCaveShortcut(player: Player): (boolean, string?)
+	local char = PlayerStateService.GetCharacter(player)
+	local mapId = if char then char.location.map else nil
+	local cave = if mapId then Areas.caves.get(mapId) else nil
+	local spot = if cave then CaveRooms.shortcut(cave) else nil
+	local map = if mapId then Maps.get(mapId) else nil
+	if not cave or not spot or not map then
+		return false, "error.badRequest"
+	end
+	if ResourceService.IsDead(player) or portalBusy[player] then
+		return false, "error.wrongPhase"
+	end
+	local refused = guarded(player)
+	if refused then
+		return false, refused
+	end
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false, "error.wrongPhase"
+	end
+	local dx = root.Position.X - map.offset.x - spot.x
+	local dz = root.Position.Z - map.offset.z - spot.z
+	if math.sqrt(dx * dx + dz * dz) > CaveRooms.SHORTCUT_RANGE + 2 then
+		return false, "npc.error.tooFar"
+	end
+	if PvpService.InPvpCombat(player) then
+		return false, "caveshortcut.combat"
+	end
+	interrupt(player, false)
+	portalBusy[player] = true
+	task.spawn(function()
+		TravelService.TeleportToMap(player, cave.id)
 		portalBusy[player] = nil
 	end)
 	return true, nil
@@ -604,12 +647,14 @@ function TravelService.Init(registry)
 	DeathService = registry.Get("DeathService")
 	WorldService = registry.Get("WorldService")
 	MountService = registry.Get("MountService")
+	PvpService = registry.Get("PvpService")
 	InventoryService.UseHandlers.teleport = useStone
 end
 
 function TravelService.Start()
 	Net.Handle("UseMapStone", useMapStone)
 	Net.Handle("UsePortal", usePortal)
+	Net.Handle("UseCaveShortcut", useCaveShortcut) -- audit 2026-12-15
 	CharacterService.CharacterEntered:Connect(function(player: Player, char: Types.CharacterData)
 		TravelService.MarkVisited(player, char.location.map)
 	end)

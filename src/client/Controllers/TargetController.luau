@@ -192,6 +192,11 @@ local function matchSides(name: any): (number?, number)
 end
 
 -- A string attribute of a model (nil when missing or of another type).
+local function numberAttribute(model: Model?, name: string): number?
+	local value = if model then model:GetAttribute(name) else nil
+	return if type(value) == "number" then value else nil
+end
+
 local function stringAttribute(model: Model?, name: string): string?
 	local value = if model then model:GetAttribute(name) else nil
 	return if type(value) == "string" then value else nil
@@ -220,6 +225,9 @@ local function seen(model: Model): PvpRules.Seen
 		duel = stringAttribute(model, "DuelId"),
 		mySide = mySide,
 		side = side,
+		-- audit 2026-12-15: the red zone's level gap (the Level attribute of every character, CharacterService)
+		level = numberAttribute(model, "Level"),
+		myLevel = numberAttribute(mine, "Level"),
 	}
 end
 

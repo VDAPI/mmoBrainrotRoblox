@@ -231,6 +231,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			return { kind = "node", id = icon.id, extra = { map = mapOf, x = icon.x, z = icon.z } }
 		elseif icon.kind == "exp" then
 			return { kind = "area", id = icon.id, extra = { map = mapOf } }
+		elseif icon.kind == "room" then
+			return { kind = "cave", id = mapOf } -- audit 2026-12-15: a cave room opens the cave's card
 		end
 		return { kind = icon.kind, id = icon.id }
 	end
@@ -238,6 +240,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local placeRing: () -> ()
 	local function applyNames(cached: Canvas.Cached)
 		Canvas.applyNames(cached, function(entry: Canvas.Icon): string
+			if entry.nameKey then
+				return Text.now(entry.nameKey)
+			end
 			local selection = selectionOf(cached.mapId, entry)
 			return (Cards.hint(selection.kind, selection.id, Fusion.peek(level) or 1, selection.extra))
 		end)

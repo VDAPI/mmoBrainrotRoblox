@@ -37,6 +37,8 @@ export type Candidate = {
 	distance: number,
 	fightsOther: boolean, -- has threat on a player who is neither the hunter nor in the hunter's party
 	attacksMe: boolean, -- fighting the hunter right now
+	-- elites audit 2026-12-15 (P6): the hunter's setting lets Auto Hunt fight an Elite that attacks it
+	fightElite: boolean?,
 }
 
 -- One spawner group of the hunting ground (map-relative or world x / z, the same frame as the position).
@@ -51,6 +53,8 @@ export type Snapshot = {
 	todayLeft: number,
 	outside: boolean, -- off the hunting ground (plus the margin) or on another map
 	bossNear: boolean,
+	-- elites audit 2026-12-15 (P6): an Elite (Elite I) attacks the hunter and its setting says stop
+	eliteAttacks: boolean?,
 	hpPct: number,
 	autoPotionHp: boolean, -- Auto Potions active with an HP threshold
 	hasHpPotion: boolean, -- the potion of the HP bar slot is in the backpack
@@ -67,6 +71,7 @@ export type StopReason =
 	| "daily"
 	| "left"
 	| "bossNear"
+	| "eliteNear"
 	| "lowHp"
 	| "noPotions"
 	| "bagFull"
@@ -81,6 +86,7 @@ local STOPS: { StopReason } = {
 	"daily",
 	"left",
 	"bossNear",
+	"eliteNear",
 	"lowHp",
 	"noPotions",
 	"bagFull",
@@ -142,8 +148,11 @@ end
 -- Whether Auto Hunt may fight this monster: an ordinary monster of a spawner of the hunting ground `areaId` (never an
 -- Elite, Elite II, boss, boss helper or world event monster), one the player may target, within levelGap levels,
 -- fighting nobody outside the hunter's party (no stolen kills).
+-- Elites audit 2026-12-15 (P6): an Elite (the pack leader of the ground) only while it attacks the hunter and the
+-- hunter's setting says fight (else AutoGrind.eliteAttacks stops the hunt).
 function AutoGrind.eligible(c: Candidate, playerLevel: number, areaId: string): boolean
-	return c.variant == "normal"
+	local kind = c.variant == "normal" or (c.variant == "elite" and c.attacksMe and c.fightElite == true)
+	return kind
 		and not c.boss
 		and not c.summoned
 		and c.fromSpawner
@@ -151,6 +160,20 @@ function AutoGrind.eligible(c: Candidate, playerLevel: number, areaId: string): 
 		and c.targetable
 		and not c.fightsOther
 		and math.abs(c.level - playerLevel) <= Config.AutoGrind.levelGap
+end
+
+-- Elites audit 2026-12-15 (P6): whether an Elite attacks the hunter while its setting says stop (`fight` false). Elite
+-- IIs and bosses stop the hunt anyway (bossNear).
+function AutoGrind.eliteAttacks(candidates: { Candidate }, fight: boolean): boolean
+	if fight then
+		return false
+	end
+	for _, c in candidates do
+		if c.variant == "elite" and c.attacksMe then
+			return true
+		end
+	end
+	return false
 end
 
 -- The target: an eligible monster hitting the player (nearest), else the nearest eligible one within seekRadius.
@@ -296,6 +319,8 @@ function AutoGrind.stopReason(s: Snapshot): (StopReason?, string?)
 		return "left", nil
 	elseif s.bossNear then
 		return "bossNear", nil
+	elseif s.eliteAttacks then
+		return "eliteNear", nil
 	elseif not s.autoPotionHp and s.hpPct < c.stopHpPct then
 		return "lowHp", nil
 	elseif s.autoPotionHp and not s.hasHpPotion then

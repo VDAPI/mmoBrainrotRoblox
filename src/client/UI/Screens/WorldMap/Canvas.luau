@@ -31,6 +31,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
@@ -71,7 +72,7 @@ function Canvas.step(step: number): number
 	return math.clamp(Canvas.BASE + step - 1, 1, #Canvas.ZOOMS)
 end
 
-export type IconKind = "npc" | "portal" | "cave" | "dungeon" | "node" | "lair" | "worldboss" | "exp"
+export type IconKind = "npc" | "portal" | "cave" | "dungeon" | "node" | "lair" | "worldboss" | "exp" | "room"
 
 export type Icon = {
 	kind: IconKind,
@@ -97,6 +98,7 @@ export type Icon = {
 	services: { string }?, -- NPCs
 	art: string?,
 	area: Areas.Area?, -- EXP spots: the monster area (its card opens on a click)
+	nameKey: string?, -- audit 2026-12-15: a cave room's name (its caption, always shown)
 }
 
 export type AreaEntry = {
@@ -134,7 +136,7 @@ export type Cached = {
 }
 
 local PRIORITY: { [IconKind]: number } =
-	{ portal = 40, cave = 40, worldboss = 35, dungeon = 30, lair = 30, exp = 25, npc = 20, node = 10 }
+	{ portal = 40, cave = 40, worldboss = 35, dungeon = 30, lair = 30, exp = 25, room = 22, npc = 20, node = 10 }
 local MAP = UiPalette.map
 local PLATE_COLOR = Theme.tint(MAP.plate)
 local CLUSTER_COLOR = Theme.tint(MAP.cluster)
@@ -373,6 +375,34 @@ local function expIcons(cached: Cached, layers: { [string]: Frame })
 		local x, z = AreaAdvice.centre(area)
 		local entry = icon(cached, layers.icons, "exp", area.id, x, z, "◆", "exp", nil)
 		entry.area = area
+	end
+end
+
+-- Audit "Jaskinie" P1 (owner 2026-12-15): the rooms of a cave with their names under them (always, like the EXP
+-- spots' levels) and ★★ on the plate of an Elite II's fixed room (Logic/CaveRooms: from the data, never whether it
+-- lives); the other rooms show only their name (no plate). A click opens the cave's card.
+local function roomIcons(cached: Cached, layers: { [string]: Frame })
+	local cave = Areas.caves.get(cached.mapId)
+	if not cave then
+		return
+	end
+	for _, room in CaveRooms.list(cave) do
+		local entry = icon(
+			cached,
+			layers.icons,
+			"room",
+			`{cave.id}:{room.index}`,
+			room.x,
+			room.z,
+			if room.elite2 then "★★" else "",
+			"room",
+			nil
+		)
+		entry.nameKey = room.nameKey
+		if not room.elite2 then
+			entry.plate.Visible = false
+			entry.base, entry.priority = entry.base - 2, entry.priority - 2
+		end
 	end
 end
 
@@ -695,7 +725,11 @@ function Canvas.applyLayout(
 		if entry.caption then
 			entry.caption.Visible = false
 			-- EXP spots show their levels without the switch
-			if (labels or entry.kind == "exp") and entry.button.Visible and entry.caption.Text ~= "" then
+			if
+				(labels or entry.kind == "exp" or entry.kind == "room")
+				and entry.button.Visible
+				and entry.caption.Text ~= ""
+			then
 				table.insert(named, entry)
 			end
 		end
@@ -978,6 +1012,7 @@ function Canvas.get(mapId: string): Cached?
 	lairIcons(cached, layers) -- S134i
 	worldBossIcon(cached, layers) -- S149b
 	expIcons(cached, layers) -- owner 2026-12-07
+	roomIcons(cached, layers) -- audit 2026-12-15
 	npcIcons(cached, layers)
 	nodeIcons(cached, layers)
 	local count = #canvas:GetDescendants()

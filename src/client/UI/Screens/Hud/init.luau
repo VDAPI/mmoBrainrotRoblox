@@ -22,6 +22,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local AreaBanner = require(script.AreaBanner)
+local Elite2Banner = require(script.Elite2Banner)
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local AutoGroup = require(script.AutoGroup)
 local AttackButton = require(script.AttackButton)
@@ -1329,6 +1330,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			NavBar(scope, { ShowWindow = props.ShowWindow, StopGuide = props.StopGuide, Phone = true }),
 			ZoneBanner(scope),
 			AreaBanner(scope),
+			Elite2Banner(scope), -- elites audit 2026-12-15 (P7): the first contact with an Elite II
 			AttackButton(scope, { OnAttack = props.OnAttack }),
 			-- owner 2026-10-21: parcels waiting, over the target button on a phone; UI plan phase 2: PC and tablet in the
 			-- row under the minimap (Hud/WaitingRow)

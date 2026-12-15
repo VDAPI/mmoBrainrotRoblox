@@ -1,5 +1,6 @@
 --!strict
--- Special abilities of Elite II monsters (DESIGN §15.1): telegraphed area attacks. Data only.
+-- Special abilities of Elite II monsters (DESIGN §15.1): telegraphed area attacks. Data only. Elites audit 2026-12-15:
+-- an Elite uses its kind's ability too, weaker (ELITE_OWN, `own`).
 --
 -- shape:  "circle" (radius) | "cone" (radius + angle in degrees) | "line" (length x width)
 -- origin: "self" (around the monster) | "target" (centred on the current target's position) | "random" (S134c: under
@@ -298,9 +299,36 @@ local KITS: { [string]: Kit } = {
 	elite = { abilities = { "heavyBlow" }, globalGap = 2.5 },
 }
 
+-- Elites audit 2026-12-15 (P3): an Elite (Elite I) uses its kind's own ability too, weaker than its Elite II: this share
+-- of the damage, this many seconds longer to dodge, this many times the cooldown. Heavy Blow stays first in its kit.
+local ELITE_OWN = table.freeze({ damage = 0.7, windup = 0.5, cooldown = 1.3 })
+
+local eliteOwn: { [string]: Ability } = {}
+for id, ability in ABILITIES do
+	local copy = table.clone(ability)
+	copy.damage = ability.damage * ELITE_OWN.damage
+	copy.windup = ability.windup + ELITE_OWN.windup
+	copy.cooldown = ability.cooldown * ELITE_OWN.cooldown
+	eliteOwn[id] = table.freeze(copy)
+end
+
 return table.freeze({
 	byId = ABILITIES,
 	KITS = KITS,
+	ELITE_OWN = ELITE_OWN,
+	-- The kind's own ability as `variant` uses it (Entities/Monster): an Elite II as written, an Elite the weaker copy
+	-- (ELITE_OWN), any other variant none.
+	own = function(id: string?, variant: string): Ability?
+		if id == nil then
+			return nil
+		end
+		if variant == "elite2" then
+			return ABILITIES[id]
+		elseif variant == "elite" then
+			return eliteOwn[id]
+		end
+		return nil
+	end,
 	kit = function(variant: string): Kit?
 		return KITS[variant]
 	end,

@@ -498,6 +498,27 @@ local function fightRooms(cave: AreaTypes.Cave): { AreaTypes.Room }
 	return list
 end
 
+-- S134h: the rooms of a cave's two Elite IIs: A in the deepest (easternmost) fighting room, B in the fighting room
+-- farthest from A (nil with a single fighting room). The map and the minimap mark them ★★ (Logic/CaveRooms): fixed
+-- places from the data, never whether the Elite II lives.
+function AreaSpawns.elite2Rooms(cave: AreaTypes.Cave): (AreaTypes.Room, AreaTypes.Room?)
+	local rooms = fightRooms(cave)
+	local deepest = rooms[1]
+	for _, room in rooms do
+		if room.x > deepest.x then
+			deepest = room
+		end
+	end
+	local far, farD = nil :: AreaTypes.Room?, -1
+	for _, room in rooms do
+		local d = (room.x - deepest.x) ^ 2 + (room.z - deepest.z) ^ 2
+		if room ~= deepest and d > farD then
+			far, farD = room, d
+		end
+	end
+	return deepest, far
+end
+
 -- 2026-12-09: a fresh place for a normal group of a cave: a random fighting room, anywhere in its spawn area (0.65 r,
 -- as the generated groups), `gap` studs from the points in `taken`. nil when none was found.
 function AreaSpawns.randomCaveSpot(
@@ -571,12 +592,7 @@ function AreaSpawns.cave(cave: AreaTypes.Cave, opts: { pairChance: number? }?): 
 	end
 
 	-- Elite II A in the deepest (easternmost) room (S134h: a fixed kind, no `choices`).
-	local deepest = rooms[1]
-	for _, room in rooms do
-		if room.x > deepest.x then
-			deepest = room
-		end
-	end
+	local deepest, far = AreaSpawns.elite2Rooms(cave)
 	local elite2Respawn = AreaSpawns.elite2Respawn(range[2])
 	add("elite2", "elite2", { cave.elite2[1] }, deepest, elite2Respawn)
 
@@ -601,16 +617,32 @@ function AreaSpawns.cave(cave: AreaTypes.Cave, opts: { pairChance: number? }?): 
 
 	-- S134h: Elite II B (the cave's second kind) in the fighting room farthest from A, on its own spawner and respawn;
 	-- placed last so that its rolls never move the other spawners.
-	if cave.elite2[2] then
-		local far, farD = nil :: AreaTypes.Room?, -1
-		for _, room in rooms do
-			local d = (room.x - deepest.x) ^ 2 + (room.z - deepest.z) ^ 2
-			if room ~= deepest and d > farD then
-				far, farD = room, d
-			end
+	if cave.elite2[2] and far then
+		add("elite2b", "elite2", { cave.elite2[2] }, far, elite2Respawn)
+	end
+	-- Audit "Jaskinie" P5 (2026-12-15): `extraGroups` more normal groups in the thinnest caves (about 0.35-0.45 normal
+	-- monsters per 1000 studs² of fighting rooms everywhere), one per room from the biggest; placed after everything
+	-- else so that no other spawner moves. A negative value takes the last normal groups away (the densest cave).
+	local cut = -math.min(0, cave.extraGroups or 0)
+	for i = #spawners, 1, -1 do
+		if cut == 0 then
+			break
 		end
-		if far then
-			add("elite2b", "elite2", { cave.elite2[2] }, far, elite2Respawn)
+		if spawners[i].variant == "normal" then
+			table.remove(spawners, i)
+			cut -= 1
+		end
+	end
+	if (cave.extraGroups or 0) > 0 then
+		local bySize = table.clone(rooms)
+		table.sort(bySize, function(a, b)
+			return a.r > b.r
+		end)
+		for i = 1, cave.extraGroups :: number do
+			n += 1
+			local count = rng:weighted(AreaSpawns.GROUP_SIZE_WEIGHTS)
+			local room = bySize[(i - 1) % #bySize + 1]
+			add(`group_{n}`, "normal", members(cave.normal, count, rng), room, AreaSpawns.RESPAWN)
 		end
 	end
 	return spawners

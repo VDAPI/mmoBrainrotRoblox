@@ -60,6 +60,8 @@ MapMarkers.CATEGORIES = {
 	{ id = "pass", glyph = "∧", color = "catCave", shape = "diamond", filter = "travel" },
 	{ id = "dungeon", glyph = "☠", color = "catDungeon", shape = "square", filter = "danger", art = "map_dungeon" },
 	{ id = "lair", glyph = "❖", color = "catLair", shape = "square", filter = "danger", art = "map_lair" },
+	-- audit 2026-12-15 (caves): the rooms of a cave (names; ★★ = an Elite II's fixed room)
+	{ id = "room", glyph = "★★", color = "catRoom", shape = "square", filter = "danger" },
 	-- owner 2026-12-07 ("oznaczenie expowisk"): one marker per monster area with its level range (Data/Areas); owner
 	-- 2026-12-15: the area's tint and its marker are one filter
 	{ id = "exp", glyph = "◆", color = "catExp", shape = "square", filter = "area" },
@@ -188,6 +190,7 @@ local KIND_CATEGORY: { [string]: string } = {
 	area = "area",
 	monster = "area",
 	npc = "npc",
+	room = "room",
 }
 function MapMarkers.kindCategory(kind: string): string
 	return KIND_CATEGORY[kind] or "npc"

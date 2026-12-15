@@ -232,11 +232,12 @@ UiPalette.HUD_TILES = {
 	Contrast.mix(iron.raised, UiPalette.WORLD_BRIGHT, UiPalette.HUD_ALPHA),
 }
 
--- S136: monster name colours on the plate (DESIGN §15.1: elite red, Elite II purple, boss orange), lightened from the
--- S18 values to reach 4.5:1 on the HUD tile.
+-- S136: monster name colours on the plate (DESIGN §15.1: Elite gold, Elite II purple, boss orange), lightened from the
+-- S18 values to reach 4.5:1 on the HUD tile. Elites audit 2026-12-15 (one mark everywhere, no red): Elite gold (was
+-- salmon red #FF9080), the colour of its ★ and of its ring on the ground.
 UiPalette.plate = {
 	normal = "#F3E6C4",
-	elite = "#FF9080",
+	elite = "#FFC94D",
 	elite2 = "#D9A0FF",
 	boss = "#FF9F1C",
 	trail = "#F2E6C9", -- the HP bar's trail fill (a bar, not text)
@@ -340,6 +341,7 @@ UiPalette.map = {
 	catLair = "#FF9F1C",
 	catArea = "#D8C27A",
 	catExp = "#9FE36B", -- owner 2026-12-07: EXP spot markers (the marker itself takes its level band colour)
+	catRoom = "#D9A0FF", -- audit 2026-12-15: cave rooms (the Elite II's ★★ and the room names)
 	plate = "#17110C", -- the dark disc behind every map symbol (reads on any terrain)
 	cluster = "#F2E28A", -- the ring of a cluster badge (several symbols in one)
 }

@@ -17,7 +17,8 @@
 1. Bij potwory w strefie odpowiedniej do poziomu → EXP + złoto + drop.
 2. Drop: losowa rzadkość, losowe bonusy. Lepsze zakładasz (przedmiot się wiąże), gorsze sprzedajesz, rozbijasz na materiały albo wystawiasz na aukcję.
 3. Materiały + złoto → ulepszanie u kowala (+0 do +9, ryzyko spadku poziomu).
-4. Elity w jaskiniach (czerwona strefa, PvP zawsze) → lepszy drop, ryzyko ze strony graczy.
+4. Elity w jaskiniach (czerwona strefa, PvP zawsze) → lepszy drop, ryzyko ze strony graczy; poza tym jeden przywódca
+   stada (Elita) w każdym łowisku od 3. poziomu (audyt elit 2026-12-15, §15.1).
 5. Boss w lochu (do 3 razy dziennie) w grupie do 5 osób → grind legend i mityków (rzut osobisty z rosnącą szansą).
 6. Poziom w górę → punkty statystyk i ścieżek, rangi umiejętności rosną same → nowe strefy.
 7. Społeczne: grupa, gildia z umiejętnościami, handel, aukcja, arena.
@@ -898,8 +899,20 @@ magicznego; leczenie i wzmocnienia działają tylko na Kapłana i jego drużynę
 
 ### 15.1 Zasady
 
-- Każdy **rodzaj** potwora ma 3 warianty: **zwykły**, **Elita** (poziom +2, HP ×3, obrażenia ×1.25, większy model ×1.25, czerwona nazwa), **Elita II** (poziom +4, HP ×10, obrażenia ×1.35, model ×1.5, fioletowa aura, 1 specjalna zdolność z telegrafem). (S32; wcześniej ×4 / ×1.5 i ×12 / ×2.)
+- Każdy **rodzaj** potwora ma 3 warianty: **zwykły**, **Elita** (poziom +2, HP ×3, obrażenia ×1.25, większy model ×1.25, złota nazwa ★), **Elita II** (poziom +4, HP ×10, obrażenia ×1.35, model ×1.5, fioletowa aura, fioletowa nazwa ★★, 1 specjalna zdolność z telegrafem). (S32; wcześniej ×4 / ×1.5 i ×12 / ×2.)
+- **Jeden znak elity** (audyt elit 2026-12-15; zmienia „czerwona nazwa” Elity z S18/S136): ★ Elita (złota), ★★ Elita II
+  (fioletowa), 👑 tylko boss; tak samo na tabliczce (przed imieniem), w ramce celu, na minimapie (gwiazdki zamiast kropek,
+  strzałki na brzegu w tym kolorze) i na karcie mapy świata. Pod każdą elitą świecący pierścień (Elita złoty z iskrami,
+  Elita II podwójny fioletowy z wolną runą), na każdym modelu, także Tripo (`EliteMarkController`). Bez czerwieni.
+  Ramka celu elity ma „Więcej ›”: ciosy, łup (grupy miejsc Elity II, najlepsza rzadkość, rzadki materiał), krótsze
+  ogłuszenia Elity II i „Bijesz ją do poziomu N” (`Logic/EliteInfo`). Elita II przy pierwszym kontakcie (70 st.) daje
+  krótki baner (★★ imię, „Elita II · ciosy”).
 - **Blokada poziomu** (właściciel 2026-10-20, zasada Margonem; S156 `Config.LevelLock.gap` 10, S157 reszta; `Logic/LevelLock`): postać o 10 lub więcej poziomów wyższa od Elity, Elity II, bossa lochu albo jego pomocnika nie zadaje mu obrażeń (ciosy, umiejętności, obszar, DoT, odbicia), nie daje zagrożenia, nie dostaje udziału w zabiciu i nie wchodzi do lochu takiego bossa (tylko ona, reszta drużyny tak). Leczenie i wzmocnienia drużyny wolno. Cel widać na szaro z kłódką i „Za wysoki poziom (maks. N)” (N = poziom potwora + 9); taki potwór sam jej nie atakuje. Zwykłe potwory, boss świata z pomocnikami i potwory wydarzeń świata bez blokady.
+- **Przywódca stada** (audyt elit 2026-12-15, P4; zmienia „Elity tylko w jaskiniach”): w każdym łowisku map regionów od
+  3. poziomu (`Combat.packLeader`) jedna grupa idzie z Elitą swojego głównego rodzaju na czele (co najmniej 2 zwykłych
+  za nią). Przywódca wraca 3–5 min po śmierci (jego stado w swoim zwykłym rytmie), łup i blokada poziomu jak Elita.
+  Samodzielne Łowy nigdy nie zaczynają walki z Elitą; gdy Elita zaatakuje łowcę, łowy się zatrzymują („atakuje cię
+  Elita”), a z opcją „Samodzielne Łowy walczą z Elitą” walczą do końca.
 - Elity i Elity II **w jaskiniach** (czerwone strefy), zasady w §3.5 (S134i: Elity II także w kryjówkach na mapach
   regionów, §3.6, bez ogłoszenia, powrót ×1,5): 2 rodzaje Elit i 2 Elity II (S134h, każda ze swoim łupem §5.5) na jaskinię, odrodzenie Elity II 300 + 3 × poziom jaskini s ±15% (S134e: ok. 6 min na 20., 8 min na 66., 10 min na 100.; wcześniej 480 + 12 × poziom), ogłoszenie na mapie przy pojawieniu się.
 - **Zestawy Elit** (S134e, `Data/MonsterAbilities.KITS`, wybór `Logic/MonsterCast`): Elita II ma obok własnej zdolności
@@ -907,7 +920,9 @@ magicznego; leczenie i wzmocnienia działają tylko na Kapłana i jego drużynę
   nigdy krytyk, co 16 s, ciemny karmin i komunikat dla celu), **Doskok** (gdy cel ucieka 2,5 s i stoi 12–45 st. dalej:
   krąg 6 st. pod nim, 1,4 s, ×3,2, Elita II ląduje w kręgu poza strefą bezpieczną i w smyczy, co 10 s) i **rzut** w
   uciekający cel (do 42 st., co interwał × 1,3, ×1,25 ataku, zwykły cios dystansowy). Między zdolnościami zestawu 2,5 s.
-  Elita ma **Ciężki Cios** (stożek 10 st. / 90°, 1,8 s, ×7, bez krytyka, co 14 s), bez doskoku i rzutu. Dowódca i czempion
+  Elita ma **Ciężki Cios** (stożek 10 st. / 90°, 1,8 s, ×7, bez krytyka, co 14 s), bez doskoku i rzutu, a od audytu
+  elit 2026-12-15 także zdolność swojego rodzaju w słabszej wersji (×0,7 obrażeń, +0,5 s ostrzeżenia, ×1,3 odnowienia;
+  `MonsterAbilities.ELITE_OWN`). Dowódca i czempion
   wydarzeń świata walczą bez zestawu.
 - **Przewaga poziomu = zabójczość** (S134e): Druzgocący Cios i rzut rosną z przewagą poziomu potwora nad graczem
   (`Damage.levelGap` od 6 poziomów; Druzgocący dodatkowo +2%/poziom za 1–5 poziomów, rzut +30%/poziom do 15): na
@@ -1048,12 +1063,19 @@ wyników z menu. Liczby: `Data/ScheduledEvents`, `docs/BALANS.md` → „Krwawy 
 
 ### 15.6 Boss świata (S149)
 
-Dla graczy późnej gry: co 3 godziny według zegara UTC (02:00, 05:00 … 23:00) na każdym serwerze świata naraz (każdy
-liczy terminy sam, bez komunikacji między serwerami; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe
-Szczyty) budzi się Hrimvald, Praojciec Olbrzymów. Ogłoszenia 10 i 2 minuty przed i przy pojawieniu się; walka na
+Dla graczy późnej gry: codziennie o 18:00 i 22:00 czasu polskiego, w sobotę i niedzielę także o 10:00 (audyt lochy
+R01, właściciel 2026-12-15; zmienia decyzję z 2026-10-20) na każdym serwerze świata naraz (każdy liczy terminy sam z
+zegara; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe Szczyty) budzi się Hrimvald, Praojciec
+Olbrzymów. **Zbiórka między serwerami:** od 15 min przed startem do odejścia bossa publiczne serwery świata mówią sobie
+(MessagingService), ilu mają graczy z poziomem nagrody; „Dołącz do walki” (karta na mapie, panel HUD) zapisuje postać
+i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), prosto do przedsionka kurhanu; w Studio nic
+nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald 18:00 · Szczęście 12/30”, karta
+na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
 przerwania (zasady §16); boss nie zależy od liczby graczy (więcej graczy = krócej, pięciu nie wygrywa), nie ma tarczy,
-pomocnicy faz 2–3 nie dają łupu ani EXP. Po 60 minutach walki wpada w szał, po 2 godzinach bez zabicia odchodzi. Nagroda (EXP, złoto, materiały i jeden
+pomocnicy faz 2–3 nie dają łupu ani EXP; gdy nikt nie stoi w kręgu dłużej niż minutę, boss się leczy. Po 60 minutach
+walki wpada w szał, po 90 minutach bez zabicia odchodzi. Przedmiot Hrimvalda nie powtarza się, póki postaci brakuje
+drugiego z jej klasy (Łowca i Mag losują tylko broń: płaszcz i szata są u kowala). Nagroda (EXP, złoto, materiały i jeden
 przedmiot Heroiczny, Legendarny albo Mityczny; Heroiczny i Legendarny wiążą się po założeniu, Mityczny po podniesieniu,
 §5.6) dla każdego z poziomem od progu i udziałem jak w
 wydarzeniach świata (obrażenia, leczenie, tarcze, przejęte ciosy), **raz na konto na termin**: przejście na inny

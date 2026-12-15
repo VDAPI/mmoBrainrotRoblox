@@ -46,6 +46,7 @@ local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
+local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -61,6 +62,7 @@ local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapRelief = require(ReplicatedStorage.Shared.Logic.MapRelief)
 local MapReliefState = require(script.Parent.Parent.Parent.MapReliefState)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
+local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -112,6 +114,7 @@ local PHONE_TEXT_MIN = 12
 local PHONE_HIDE: { [string]: boolean } =
 	{ shop = true, smith = true, bank = true, npc = true, node = true, mark = true, exp = true }
 local ELITE_PINS = 8 -- S78: edge markers of Elites beyond the disc (Scout's Eye)
+local ELITE_STARS = 10 -- elites audit 2026-12-15: Elites in the disc as their ★ / ★★ (Logic/Nameplate.badge)
 local ZONE_COLORS = {
 	green = Theme.Zone.Green,
 	yellow = Theme.Zone.Yellow,
@@ -145,6 +148,7 @@ local PRIORITY: { [string]: number } = {
 	worldboss = 35,
 	dungeon = 30,
 	lair = 30,
+	room = 28, -- audit 2026-12-15: an Elite II's fixed room in a cave (★★)
 	npc = 20,
 	node = 10,
 }
@@ -373,6 +377,14 @@ local function Minimap(scope: Scope, props: Props): Instance
 		pin.TextStrokeTransparency = 0.3
 		pin.Visible = false
 		elitePins[i] = pin
+	end
+	-- elites audit 2026-12-15 (one mark everywhere): an Elite is its gold ★, an Elite II its purple ★★, as on its plate
+	local starPool: { TextLabel } = {}
+	for i = 1, ELITE_STARS do
+		local star = glyph(dynamic, "★", MAP.label, Vector2.zero, 18, 5)
+		star.TextStrokeTransparency = 0
+		star.Visible = false
+		starPool[i] = star
 	end
 	local dotPool: { Frame } = {}
 	for i = 1, MONSTER_DOTS do
@@ -632,6 +644,24 @@ local function Minimap(scope: Scope, props: Props): Instance
 				priority = PRIORITY.lair,
 			})
 		end
+		-- audit "Jaskinie" P1 (2026-12-15): in a cave the ★★ of the Elite IIs' fixed rooms (from the data, never whether
+		-- they live) and, at the closest zoom, the rooms' names where they cover no symbol
+		local cave = Areas.caves.get(id)
+		local roomLabels: { CaveRooms.Room } = {}
+		for _, room in (if cave and not hide.room then CaveRooms.list(cave) else {}) :: { CaveRooms.Room } do
+			if room.elite2 then
+				add({
+					key = `room:{room.index}`,
+					category = "room",
+					glyph = "★★",
+					p = MapSketch.toPixel(sketch, s, room.x, room.z),
+					priority = PRIORITY.room,
+				})
+			end
+			if closest then
+				table.insert(roomLabels, room)
+			end
+		end
 		for _, npc in Npcs.list do
 			-- S104: NPCs the character does not see yet are left out
 			if npc.map == id and not npc.decoration and not NpcMarkState.isHidden(npc.id) then
@@ -721,6 +751,23 @@ local function Minimap(scope: Scope, props: Props): Instance
 		for _, group in layout.clusters do
 			symbol(candidates[group.members[1]], Vector2.new(group.x, group.y))
 			table.insert(obstacles, { x = group.x, y = group.y })
+		end
+		for _, room in roomLabels do
+			local text = Text.now(room.nameKey)
+			local w = MapMarkers.textWidth(text, Theme.TextSize.Small) + 4
+			local c = MapSketch.toPixel(sketch, s, room.x, room.z)
+			local half = room.r * s * 0.7
+			local rect = { x0 = c.X - half, y0 = c.Y - half, x1 = c.X + half, y1 = c.Y + half }
+			local spot, cx, cy = MapMarkers.placeLabel(rect, w, Theme.TextSize.Small, 1, obstacles, SYMBOL)
+			if spot and cx and cy then
+				local name = glyph(canvas, text, MAP.label, Vector2.new(cx, cy), 14, 2)
+				name.TextScaled = false
+				name.TextSize = Theme.TextSize.Small
+				name.Size = UDim2.fromOffset(w, Theme.TextSize.Small + 2)
+				name.TextColor3 = Theme.tint(MAP.catRoom)
+				name.TextStrokeTransparency = 0.1
+				table.insert(obstacles, { x = cx, y = cy })
+			end
 		end
 		-- level ranges (closest zoom) only where they cover no symbol
 		for _, entry in levelLabels do
@@ -998,8 +1045,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 					end
 				end
 			end
-			-- Monsters nearby. Audit P5: as far as the disc shows at this zoom (up to MONSTER_RANGE_MAX), P3: in the colour
-			-- of their threat, Elites bigger, ringed red, with a skull.
+			-- Monsters nearby. Audit P5 (2026-12-15): as far as the disc shows at this zoom (up to MONSTER_RANGE_MAX), P3:
+			-- normal ones in the colour of their threat; elites audit 2026-12-15: Elites as their gold ★ / purple ★★ (one
+			-- mark everywhere), the edge arrows in the same colour; past the star pool an Elite is a big dot with a skull.
 			-- S78: Elites up to that range + the Scout's Eye bonus; beyond the disc they get edge markers.
 			local eliteBonus = ScoutRange.bonus(
 				Fusion.peek(ownBonus),
@@ -1013,7 +1061,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 			local range = math.min(MONSTER_RANGE_MAX, INNER / currentScale)
 			local playerLevel = Fusion.peek(level) or 1
 			local usedDots = 0
-			local pins: { { distance: number, unit: Vector2, size: number } } = {}
+			local usedStars = 0
+			local pins: { { distance: number, unit: Vector2, size: number, color: Color3 } } = {}
 			local seen: { { model: Model, p: Vector2, distance: number, variant: any } } = {}
 			local monsters = Workspace:FindFirstChild("Monsters")
 			if monsters then
@@ -1032,7 +1081,17 @@ local function Minimap(scope: Scope, props: Props): Instance
 									distance = distance,
 									unit = direction.Unit,
 									size = if variant == "elite2" then 17 else 14,
+									color = if variant == "elite2" then Theme.Plate.Elite2 else Theme.Plate.Elite,
 								})
+							elseif elite and usedStars < ELITE_STARS then
+								usedStars += 1
+								local star = starPool[usedStars]
+								local size = if variant == "elite2" then 24 else 18
+								star.Text = Nameplate.badge(variant :: string) or "★"
+								star.TextColor3 = if variant == "elite2" then Theme.Plate.Elite2 else Theme.Plate.Elite
+								star.Position = UDim2.fromOffset(p.X, p.Y)
+								star.Size = UDim2.fromOffset(if variant == "elite2" then size * 1.6 else size, size)
+								star.Visible = true
 							else
 								table.insert(seen, { model = model, p = p, distance = distance, variant = variant })
 							end
@@ -1077,6 +1136,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 			for i = usedDots + 1, MONSTER_DOTS do
 				dotPool[i].Visible = false
 			end
+			for i = usedStars + 1, ELITE_STARS do
+				starPool[i].Visible = false
+			end
 			table.sort(pins, function(a, b): boolean
 				return a.distance < b.distance
 			end)
@@ -1087,6 +1149,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 					local edge = pixel + entry.unit * EDGE
 					pin.Position = UDim2.fromOffset(edge.X, edge.Y)
 					pin.Size = UDim2.fromOffset(entry.size, entry.size)
+					pin.TextColor3 = entry.color
 					pin.Rotation = math.deg(math.atan2(entry.unit.X, -entry.unit.Y))
 				end
 			end
@@ -1126,6 +1189,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if area then
 				return AreaProfileText.escape(area)
 					.. AreaProfileText.iconRich((use(AreaState.Current) :: any).profile, " ", "iron")
+			end
+			-- audit 2026-12-15: in a cave the room the player stands in (★★ an Elite II's room), else the cave
+			local room = use(AreaState.CaveRoom)
+			if room then
+				local name = Text.get(use, room.nameKey)
+				return AreaProfileText.escape(if room.elite2 then `★★ {name}` else name)
 			end
 			return AreaProfileText.escape(use(mapName))
 		end),
@@ -1172,7 +1241,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 		scope,
 		caption,
 		scope:Computed(function(use): string
-			local area = use(areaName)
+			local room = use(AreaState.CaveRoom)
+			local area = use(areaName) or (if room then Text.get(use, room.nameKey) else nil)
 			local map = use(mapName)
 			return if area and map ~= "" then `{map} · {area}` else area or map
 		end)

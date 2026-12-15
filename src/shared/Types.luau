@@ -202,6 +202,9 @@ export type CharacterData = {
 	bossSeen: { [string]: boolean }?,
 	-- S149c: rewarded world boss fights since the last named item of the world boss (nil = 0, Logic/WorldBoss.rollNamed)
 	worldBossPity: number?,
+	-- audit lochy R01: the world boss's named items this character got (no duplicate while the class's other one is
+	-- missing, Logic/WorldBoss.namedLeft; nil = none)
+	worldBossGot: { string }?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
 	alchemy: { { recipeId: string, readyAt: number } },
@@ -459,6 +462,9 @@ export type Settings = {
 	-- S16: after a kill, target the next monster fighting us; S134d: standing without a target, fight back the
 	-- nearest attacker in place (no chasing)
 	autoTarget: boolean,
+	-- elites audit 2026-12-15 (P6): Auto Hunt fights an Elite that attacks the hunter to the end (false: it stops with
+	-- "An Elite attacks you")
+	autoGrindElite: boolean?,
 	-- S20: loot comfort and world detail
 	betterItem: boolean, -- "Better item!" card
 	lootHideBelow: number, -- hide equipment bags below this rarity (0 = off)

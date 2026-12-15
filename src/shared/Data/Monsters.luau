@@ -3,7 +3,8 @@
 -- Names: localization keys "monster.<id>.<variant>" (variant = normal | elite | elite2).
 -- Stats: Logic/MonsterStats from level x multipliers below x variant (Data/Combat.variants).
 -- Elites and Elite II spawn in caves (red zones) and, as world event commanders and champions (S101), in open
--- regions; `elites = false` kinds have no elite variants.
+-- regions; elites audit 2026-12-15: one Elite leads a pack in every hunting ground from level 3 (Combat.packLeader);
+-- `elites = false` kinds have no elite variants.
 -- S66: every kind names its family (Data/Families) and maybe one of its defence traits
 
 local Families = require("./Families")

@@ -271,7 +271,8 @@ function Monster.new(
 	model.Parent = parent
 	root:SetNetworkOwner(nil)
 
-	local ability = if variant == "elite2" and def.ability then MonsterAbilities.get(def.ability) else nil
+	-- elites audit 2026-12-15 (P3): an Elite fights as its kind too (its ability, weaker than its Elite II's)
+	local ability = MonsterAbilities.own(def.ability, variant)
 
 	local self = setmetatable({
 		def = def,

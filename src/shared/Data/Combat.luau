@@ -136,6 +136,11 @@ return table.freeze({
 	-- S134i: the Elite II of a hideout on the open map (Logic/AreaSpawns.lair) respawns this many times slower than a cave's
 	-- of its top level (Balance.targetsS134i: the hour of a band at most 1.35 of the caves alone)
 	lairElite2RespawnMul = 1.5,
+	-- Elites audit 2026-12-15 (P4, owner accepted 14:03): a pack leader in every hunting ground of a region map whose
+	-- levels start at `fromLevel` or later (Services/MonsterService): one group of the area comes with one Elite of its
+	-- main kind leading at least `followers` ordinary members; the leader comes back `respawn` seconds after its death
+	-- (its followers keep the area's respawn). Solo content without PvP (the caves' Elites stay as they are).
+	packLeader = table.freeze({ fromLevel = 3, followers = 2, respawn = table.freeze({ min = 180, max = 300 }) }),
 
 	-- Variants (DESIGN §15.1).
 	variants = table.freeze({
