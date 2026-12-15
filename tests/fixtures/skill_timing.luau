@@ -287,6 +287,15 @@ local skills: { [string]: Timing } = {
 		loopTo = false,
 		lock = false,
 	},
+	elementalBurst = { -- drzewka 2.0 (motion = fireball)
+		hitDelay = 0.38,
+		hit = 0.38,
+		release = 0.38,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = false,
+	},
 	fireball = {
 		hitDelay = 0.38,
 		hit = 0.38,
@@ -927,6 +936,7 @@ local circleTarget: { [string]: CircleTarget } = {
 	cataclysm = { projectile = false, waves = true },
 	drive = { projectile = false, waves = false },
 	fireball = { projectile = "orb", waves = false },
+	elementalBurst = { projectile = "orb", waves = false }, -- drzewka 2.0
 	firewall = { projectile = false, waves = false },
 	hammerOfHeaven = { projectile = false, waves = false },
 	meteor = { projectile = false, waves = false },

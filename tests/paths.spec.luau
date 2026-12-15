@@ -220,6 +220,28 @@ local function hasRef(value: any, fields: { [string]: any }, bad: { string })
 end
 
 -- Structure check (K2) for every path of `classId` on `api`.
+-- drzewka 2.0: new path skills of the Mage tree 2.0 (Data/Paths/MageTree skill nodes) wait for the switch of
+-- Data/Paths/Mage; until then the live paths have no node for them.
+local TREE2_PENDING: { [string]: boolean } = {}
+do
+	local tree: any = require("../src/shared/Data/Paths/MageTree")
+	local function scan(rows: any)
+		for _, row in rows or {} do
+			for _, n in row.nodes or {} do
+				if n.kind == "skill" and n.skill then
+					TREE2_PENDING[n.skill] = true
+				end
+			end
+		end
+	end
+	for _, direction in tree.directions or {} do
+		scan(direction.trunk)
+		for _, branch in direction.branches or {} do
+			scan(branch.rows)
+		end
+	end
+end
+
 local function problems(api: any, classId: string): { string }
 	local out: { string } = {}
 	local function bad(what: string)
@@ -380,7 +402,8 @@ local function problems(api: any, classId: string): { string }
 			end
 		end
 		for _, skill in api.source.classSkills(classId) do
-			if skill.path == pid and skillNodes[skill.id] ~= 1 then
+			local pending = TREE2_PENDING[skill.id] and (skillNodes[skill.id] or 0) == 0
+			if skill.path == pid and skillNodes[skill.id] ~= 1 and not pending then
 				bad(`{pid}: skill {skill.id} needs exactly one skill node`)
 			end
 		end

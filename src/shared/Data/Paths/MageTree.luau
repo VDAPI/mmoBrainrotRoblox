@@ -151,37 +151,39 @@ local destroyer = {
 		row(13, 2, "normal", {
 			-- ELEMENT: a status of the Mage on a dying enemy goes on
 			node(D, "spill", "passive", "≈", 2, {
+				values = { jumps = 2, slow = 0 },
 				variants = elements(D, "spill", {
-					fire = { jumps = 2 },
+					fire = { jumps = 2, slow = 0 },
 					ice = { jumps = 2, slow = 30 },
-					lightning = { jumps = 3 },
+					lightning = { jumps = 3, slow = 0 },
 				}),
-				todo = "on the death of an enemy with the Mage's status: burn to 2 nearest / chill + 30% slow / arc 3 jumps",
+				-- server/Skills/Tree/Destroyer (spill): burn to the nearest / slow / arc jumps
+				passive = { hooks = { spillJumps = "jumps", spillSlow = "slow" } },
 			}),
 		}),
 		row(16, 4, "choice", {
 			node(D, "hordes", "passive", "◎", 2, {
 				values = { hordes = -20, hordesMin = 4 },
-				-- today: every area spell costs less; the 4+ targets condition is the todo
-				passive = { hooks = { areaCost = "hordes" } },
-				todo = "areaCost only when the previous area cast hit hordesMin+ enemies",
+				-- areaCost only after an area cast that hit hordesMin+ enemies (Skills/Tree/Destroyer costHooks)
+				passive = { hooks = { hordes = "hordes", hordesMin = "hordesMin" } },
 			}),
 			node(D, "focusRing", "passive", "◉", 2, {
 				values = { focusRing = 25 },
-				todo = "an area spell that hits exactly one enemy: +focusRing% (and a smaller circle on the client)",
+				passive = { hooks = { focusRing = "focusRing" } },
 			}),
 		}),
 		row(20, 6, "normal", {
 			-- ELEMENT: the Elemental Trail ground (areaLingering, the element's zone) plus the element's extra
 			node(D, "trace", "passive", "♨", 3, {
-				values = { trace = 2 },
-				passive = { hooks = { areaLingering = "trace" } },
+				values = { trace = 2, freezeAfter = 0, boltEvery = 0 },
+				passive = {
+					hooks = { areaLingering = "trace", traceFreeze = "freezeAfter", traceBolt = "boltEvery" },
+				},
 				variants = elements(D, "trace", {
-					fire = { trace = 2 },
-					ice = { trace = 2, freezeAfter = 3 },
-					lightning = { trace = 2, boltEvery = 1 },
+					fire = { trace = 2, freezeAfter = 0, boltEvery = 0 },
+					ice = { trace = 2, freezeAfter = 3, boltEvery = 0 },
+					lightning = { trace = 2, freezeAfter = 0, boltEvery = 1 },
 				}),
-				todo = "ice: freezeAfter s in the zone freezes; lightning: a bolt from the zone every boltEvery s",
 			}),
 		}),
 		row(24, 9, "choice", {
@@ -198,7 +200,7 @@ local destroyer = {
 		row(30, 0, "normal", {
 			bridge(D, "shards", A, "✳", {
 				values = { shards = 30, shardsRadius = 6 },
-				todo = "an Arcane Discharge kill splashes shards% of its damage on enemies within shardsRadius",
+				passive = { hooks = { shards = "shards", shardsRadius = "shardsRadius" } },
 			}),
 			bridge(D, "blastRunes", R, "☄", {
 				values = { blastRunes = 2 },
@@ -214,58 +216,76 @@ local destroyer = {
 			glyph = "☄",
 			rows = branchRows(
 				node(D, "burden", "passive", "⛰", 2, {
+					-- heavyCd: the text's number; the rule is Data/Paths/DestroyerRules.heavyCd
 					values = { burden = 30, burdenCast = 0.4, heavyCd = 20 },
-					todo = "spells with cooldown >= heavyCd: +burden% damage, +burdenCast s cast; with Calm the larger counts",
+					passive = { hooks = { burden = "burden", burdenCast = "burdenCast" } },
 				}),
 				{
 					node(D, "gravity", "passive", "◉", 2, {
 						values = { gravity = 2 },
-						todo = "a heavy spell pulls the enemies it hits gravity studs to its centre",
+						passive = { hooks = { gravity = "gravity" } },
 					}),
 					node(D, "rift", "passive", "⛰", 2, {
 						values = { rift = 6 },
-						todo = "a heavy spell leaves a status crater for rift s that blocks the way",
+						passive = { hooks = { rift = "rift" } },
 					}),
 				},
 				node(D, "calm", "passive", "○", 2, {
 					values = { calm = 40, calmWait = 3, calmRadius = 20 },
-					todo = "calmWait s without a cast: the next area spell +calm% and calmRadius% wider (not with Burden)",
+					passive = { hooks = { calm = "calm", calmWait = "calmWait", calmRadius = "calmRadius" } },
 				}),
 				skill(D, "cataclysm", 2),
 				{
 					-- ELEMENT
 					node(D, "detonation", "passive", "✴", 3, {
+						values = { blast = 60, shatter = 0, jumps = 0 },
 						variants = elements(D, "detonation", {
-							fire = { blast = 60 },
-							ice = { shatter = 80 },
-							lightning = { jumps = 4 },
+							fire = { blast = 60, shatter = 0, jumps = 0 },
+							ice = { blast = 0, shatter = 80, jumps = 0 },
+							lightning = { blast = 0, shatter = 0, jumps = 4 },
 						}),
-						todo = "the end of Cataclysm detonates: burns explode / frozen shatter / shocked chain",
+						passive = {
+							hooks = { detonateBlast = "blast", detonateShatter = "shatter", detonateJumps = "jumps" },
+						},
 					}),
 					node(D, "bedrock", "passive", "■", 3, {
-						todo = "heavy spells (cooldown >= heavyCd) cannot be interrupted",
+						values = { bedrock = 1 },
+						passive = { hooks = { bedrock = "bedrock" } },
 					}),
 				},
 				node(D, "doomEcho", "passive", "↗", 3, {
 					values = { doomEcho = 2 },
-					todo = "after Cataclysm the next heavy spell recovers doomEcho x faster",
+					passive = { hooks = { doomEcho = "doomEcho" } },
 				}),
 				node(D, "apocalypse", "keystone", "☄", 4, {
 					values = { apocalypse = 1.5, apocalypseCap = 2.1, missiles = -50, lockout = 1.5 },
 					drawbackKey = "path.destroyer.apocalypse.drawback",
-					todo = "heavy spells x apocalypse (with Burden / Calm at most apocalypseCap); drawback: projectiles "
-						.. "missiles%, lockout s without casts after a heavy spell",
+					passive = {
+						hooks = {
+							apocalypse = "apocalypse",
+							apocalypseCap = "apocalypseCap",
+							apocalypseMissiles = "missiles",
+							apocalypseLock = "lockout",
+						},
+					},
 				}),
 				node(D, "skyfire", "modify", "🔥", 6, {
-					values = { skyfire = 4 },
-					todo = "Cataclysm leaves a field for skyfire s that pulls a second time (bp lingering + pull)",
+					values = { skyfire = 4, skyfirePct = 20 },
+					-- the field (bp lingering); the second pull half way: Skills/Tree/Destroyer
+					modify = {
+						skill = "cataclysm",
+						bp = { lingering = { pct = ref("skyfirePct"), duration = ref("skyfire"), kind = "element" } },
+					},
+					passive = { hooks = { skyfire = "skyfire" } },
 				}),
 				{
 					node(D, "starCrater", "passive", "★", 8, {
-						todo = "every Cataclysm wave leaves an Elemental Trail zone",
+						values = { starCrater = 1 },
+						passive = { hooks = { starCrater = "starCrater" } },
 					}),
 					node(D, "doomStar", "passive", "☆", 8, {
-						todo = "one enemy in Cataclysm's circle: every wave strikes only it",
+						values = { doomStar = 1 },
+						passive = { hooks = { doomStar = "doomStar" } },
 					}),
 				}
 			),
@@ -278,57 +298,64 @@ local destroyer = {
 			rows = branchRows(
 				-- ELEMENT
 				node(D, "chain", "passive", "↗", 2, {
-					values = { chainCd = 8 },
+					values = { chainCd = 8, slow = 0, jumps = 0 },
 					variants = elements(D, "chain", {
-						fire = { chainCd = 8 },
-						ice = { chainCd = 8, slow = 20 },
-						lightning = { chainCd = 8, jumps = 2 },
+						fire = { chainCd = 8, slow = 0, jumps = 0 },
+						ice = { chainCd = 8, slow = 20, jumps = 0 },
+						lightning = { chainCd = 8, slow = 0, jumps = 2 },
 					}),
-					todo = "an area spell with cooldown <= chainCd jumps to 1 more enemy: burns / slows / jumps twice",
+					passive = { hooks = { chainCd = "chainCd", chainSlow = "slow", chainJumps = "jumps" } },
 				}),
 				{
 					node(D, "tailwind", "passive", "»", 2, {
-						todo = "every spell is cast while running at full speed (castMove 100 on all)",
+						values = { tailwind = 1 },
+						passive = { hooks = { tailwind = "tailwind" } },
 					}),
 					node(D, "converge", "passive", "◎", 2, {
-						todo = "chain jumps return to the enemy with the most health",
+						values = { converge = 1 },
+						passive = { hooks = { converge = "converge" } },
 					}),
 				},
 				node(D, "wrath", "modify", "⚡", 2, {
 					values = { wrath = 0.5 },
 					modify = { skill = "elementalVortex", bp = { cdrPerTarget = { sec = ref("wrath"), max = 5 } } },
-					todo = "the design counts the hits of every spell, not only the Vortex's own (extension)",
+					-- the other spells' hits shorten the Vortex too (Skills/Tree/Destroyer)
+					passive = { hooks = { wrath = "wrath" } },
 				}),
 				skill(D, "elementalBurst", 2, "✳"),
 				{
 					node(D, "leap", "passive", "»", 3, {
-						todo = "Blink through an enemy leaves a status blast",
+						values = { leap = 40 },
+						passive = { hooks = { leap = "leap" } },
 					}),
-					node(D, "deluge", "modify", "✳", 3, {
+					node(D, "deluge", "passive", "✳", 3, {
 						values = { deluge = 5 },
-						todo = "Elemental Burst has deluge charges instead of 3 (modify, once the skill exists)",
+						-- Elemental Burst's charges (Skills/Tree/Destroyer, Logic/TreeDestroyer.burstMax)
+						passive = { hooks = { deluge = "deluge" } },
 					}),
 				},
 				node(D, "cycloneEye", "passive", "◉", 3, {
-					todo = "a chain jump through your Vortex gives back 1 Elemental Burst charge",
+					values = { cycloneEye = 1 },
+					passive = { hooks = { cycloneEye = "cycloneEye" } },
 				}),
 				node(D, "endlessStorm", "keystone", "⚡", 4, {
 					values = { stormBurn = 2, stormGap = 2 },
 					drawbackKey = "path.destroyer.endlessStorm.drawback",
 					disables = { nodes = { "destroyer_cascade", "destroyer_tailwind" } },
-					todo = "the Vortex lasts while it hits an enemy every stormGap s; it burns stormBurn% mana a second",
+					passive = { hooks = { stormBurn = "stormBurn", stormGap = "stormGap" } },
 				}),
 				node(D, "stormHeart", "passive", "❖", 6, {
 					values = { stormHeart = 10 },
-					todo = "every stormHeart-th chain jump makes a small vortex that pulls",
+					passive = { hooks = { stormHeart = "stormHeart" } },
 				}),
 				{
 					node(D, "livingBolt", "passive", "⚡", 8, {
 						values = { livingBolt = 6 },
-						todo = "livingBolt+ enemies in the Vortex: chains have no distance limit",
+						passive = { hooks = { livingBolt = "livingBolt" } },
 					}),
 					node(D, "anchoredVortex", "passive", "◎", 8, {
-						todo = "the Vortex sticks to an elite or a boss and follows it",
+						values = { anchoredVortex = 1 },
+						passive = { hooks = { anchoredVortex = "anchoredVortex" } },
 					}),
 				}
 			),

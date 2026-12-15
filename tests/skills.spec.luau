@@ -2441,8 +2441,9 @@ T.describe("S81 Mage base, B options and nodes", function()
 			cataclysm = "destroyer:60",
 			arcaneDischarge = "arcanist:26",
 			arcaneTorrent = "arcanist:60",
+			elementalBurst = "destroyer:40", -- drzewka 2.0 (Storm row 40, waits for the tree switch)
 		})
-		T.expect(actives).toBe(34)
+		T.expect(actives).toBe(35)
 		-- changed data (ROZWOJ 12.4, 12.5, 15.5.4)
 		local function v(id: string, field: string, rank: number): number
 			return Skills.valueAt(SkillData.get(id) :: any, field, rank)

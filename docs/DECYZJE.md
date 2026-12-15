@@ -6825,3 +6825,13 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## Drzewka 2.0 Mag: mechaniki Niszczyciela (2026-12-15)
+- Wspólne punkty zaczepienia kierunków: `server/Skills/Tree` (TreeHooks, opis API w nagłówku); moduły
+  `Tree/<Kierunek>.luau` ładują się same. Węzły dają `passive.hooks`, moduł czyta je przez `PassiveHook`.
+- „Ciężki czar” = czar z obrażeniami i odnowieniem z danych ≥ `DestroyerRules.heavyCd` (20 s; breakpointy i przedmioty
+  go nie odbierają). Brzemię i Cisza się nie mnożą (większy), Apokalipsa ×1,5, razem najwyżej ×2,1.
+- Błyskawica nie ma statusu: adaptacyjne trafienie błyskawicą Niszczyciela z Rozlewem / Detonacją / Przeskokiem
+  zostawia znacznik `shocked` (3 s). Rozprysk Żywiołu: ładunki w module (`Logic/TreeDestroyer`), nie w SkillService.
+- Unlock Wiru (10) i Kataklizmu (40) oraz węzeł Rozprysku w grze: przy przełączeniu `Data/Paths/Mage` na MageTree
+  (stary Paths/Mage wymaga 26/60; do tego czasu `tests/paths.spec` przepuszcza nowe umiejętności MageTree bez węzła).

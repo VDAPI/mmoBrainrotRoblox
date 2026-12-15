@@ -3165,6 +3165,22 @@ motions.fireball = {
 	},
 }
 
+-- drzewka 2.0: Elemental Burst, Fireball's throw flung low from the hip with the body turned (a quick small blast)
+local BURST_TURN: Pose = { waist = { 0, 35, 0 }, root = { 4, 12, 0, -0.1 }, rElbow = { 20, 0, 0 } }
+motions.elementalBurst = {
+	keys = {
+		k(0.12, merge(FIREBALL_GATHER, BURST_TURN), "out"),
+		k(0.28, merge(FIREBALL_GATHER, BURST_TURN), "inOut"),
+		k(0.34, merge(FIREBALL_CHEST, BURST_TURN), "in"),
+		k(0.38, merge(FIREBALL_PUSH, BURST_TURN), "snap"),
+		k(0.48, merge(FIREBALL_AFTER, BURST_TURN), "out"),
+		k(0.62, FIREBALL_SETTLE, "inOut"),
+	},
+	recover = 0.3,
+	release = 0.38,
+	hit = 0.38,
+}
+
 -- Chain Lightning: the right arm thrust up and back with the crackling ball, the body coiled over the back leg and the
 -- left hand aiming (0.1), cocked at the top of the arc (0.2), then slammed forward and down like a pitch with a step at
 -- the release (0.26), the arm running on down across the body.
