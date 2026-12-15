@@ -9079,6 +9079,8 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
+			},
+		},
 		["Items/Consumables:[stone_dungeon*"] = {
 			{
 				session = "2026-12-15",

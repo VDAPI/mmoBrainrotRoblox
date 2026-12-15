@@ -16916,3 +16916,11 @@ Zgłoszenia właściciela z gry na żywo.
 - HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
+
+## 2026-12-15 audyt-mapa faza 2 (wątek „Ulepsz mapę świata i minimapę”)
+
+5 gałęzi `zespol/mapa/*` scalonych: minimapa-s (Hud/Minimap, UiPalette.map, minimapZoom), mapa-symbole (MapMarkers,
+MapSymbol, WorldMap/Panels), mapa-okno-s (WorldMap/init, Overlay, Edges, GroundMenu, MapMarks, Logic/MapEdge),
+nawigacja-s (NavController, GuidePointer, StoryGuide, MapRoute.route, CardKit, QuestController), kamienie (Items,
+StonePlaces, StoneRenames, StonePicker, PortalShop, ItemSlot + UI/RestClock). Notatki rzeczy: `art/zespol/mapa/*/WPISY.md`.
+Czeka na S2 otwartego świata: mapa świat→kraina→okolica, malowana mapa w kafelkach, minimapa ciągła, wóz na posterunkach.

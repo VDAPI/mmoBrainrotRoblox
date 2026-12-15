@@ -122,11 +122,12 @@ local ZONE_GLYPHS = { green = "✓", yellow = "!", red = "⚔" }
 local MAP = UiPalette.map
 local ICONS: { [string]: { glyph: string, color: string } } = {
 	portal = { glyph = "◎", color = MAP.portal },
-	cave = { glyph = "⛰", color = MAP.cave },
-	dungeon = { glyph = "☠", color = MAP.dungeon },
-	node = { glyph = "•", color = MAP.node },
+	-- audit R01 mapa-okno P5: the same glyph as the world map's symbol (Logic/MapMarkers)
+	cave = { glyph = MapMarkers.byId.cave.glyph, color = MAP.cave },
+	dungeon = { glyph = MapMarkers.byId.dungeon.glyph, color = MAP.dungeon },
+	node = { glyph = MapMarkers.byId.node.glyph, color = MAP.node },
 	spawn = { glyph = "", color = MAP.spawn },
-	lair = { glyph = "☠", color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
+	lair = { glyph = MapMarkers.byId.lair.glyph, color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
 	worldBoss = { glyph = "👑", color = MAP.worldBoss }, -- S149b: the world boss's barrow (fixed) and the live boss
 }
 
@@ -581,7 +582,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			local category = SKETCH_CATEGORY[icon.t]
 			if category and (category ~= "node" or s >= ZOOMS[2]) then
 				local family = if icon.id then string.match(icon.id, "^(%a+)_") else nil
-				local hint: string? = "worldmap.cat." .. category
+				local hint: string? = `worldmap.cat.{category}`
 				if icon.t == "portal" and icon.id then
 					local target = Maps.get(icon.id)
 					hint = if target then target.nameKey else hint
@@ -1157,7 +1158,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 			scope:New("UITextSizeConstraint")({
 				MaxTextSize = scope:Computed(function(use): number
 					local factor = use(phoneScale)
-					return math.max(Theme.TextSize.Body, if factor then math.ceil(PHONE_TEXT_MIN / factor) else 0)
+					local phoneMin = if factor then math.ceil(PHONE_TEXT_MIN / factor) else Theme.TextSize.Body
+					return math.max(Theme.TextSize.Body, phoneMin)
 				end),
 				MinTextSize = scope:Computed(function(use): number
 					local factor = use(phoneScale)

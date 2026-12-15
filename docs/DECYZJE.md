@@ -6825,3 +6825,18 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## 2026-12-15 audyt-mapa (właściciel zaakceptował 4 audyty: mapa M, minimapa, „Idź do”, teleporty)
+
+- Minimapa: kropki potworów w kolorze zagrożenia (LevelBand, jak expowiska; zmienia W28), Elita większa z czerwoną
+  obwódką i ☠; złoto tylko dla questów. Jedna żelazna ramka z N/E/S/W, symbole zawsze prosto, strefa PvP jako herb.
+  Kółko myszy przybliża, stopień w ustawieniu `minimapZoom`; telefon: min. 16 px plakietki, 6 kategorii na wierzchu.
+- Mapa M: 9 filtrów zamiast 17, każdy symbol własny znak (MapMarkers.FILTERS); legenda „Znak = rodzaj / Kolor = poziom”.
+  Strzałki na krawędzi dla grupy i celu questa (Logic/MapEdge, WorldMap/Edges), przycisk „Znacznik” i 6 nazwanych
+  znaczników, telefon bez pasa listy (szuflady).
+- Jeden przycisk „Idź do” (zamiast Prowadź/Idź) w trackerze, dzienniku, kartach mapy i menu ziemi; idzie też na inną
+  mapę przez portale (staje przy portalu, który o coś pyta); przerywa go spadek HP. Strzałka fabuły tylko podsuwa cel
+  temu samemu śladowi (`NavController.Suggest`). `MapRoute.route(from, to)` = punkt pod drogi otwartego świata (S2).
+- Kamienie: 14 → 4 (Powrotu, Podróży i wieczne), loch = miejsce Kamienia Podróży; stare zamieniane 1:1
+  (Logic/StoneRenames). Odpoczynek przedmiotu z `cd` widoczny na polu (UI/RestClock). Do decyzji właściciela: podróż
+  pod loch Łąk 500 → 800 zł, przepis wiecznego kamienia 500 tys. → 100 tys. zł.
