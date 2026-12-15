@@ -148,7 +148,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					local size = Fusion.peek(PhoneLayout.Compact) and PhoneHud.SKILL or SIZE
 					ringSize:set(2 * PhoneHud.AIM.full * size / button.AbsoluteSize.X)
 				end
-				local aiming = false
+				local dragging = false
 				local moved: RBXScriptConnection
 				local ended: RBXScriptConnection
 				moved = UserInputService.InputChanged:Connect(function(other: InputObject)
@@ -157,9 +157,9 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					end
 					local drag = Vector2.new(other.Position.X, other.Position.Y) - origin
 					if props.AimMove then
-						aiming = props.AimMove(s, drag) or aiming
+						dragging = props.AimMove(s, drag) or dragging
 					end
-					if aiming then
+					if dragging then
 						aimingAt:set(i)
 					end
 				end)
@@ -172,7 +172,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					if Fusion.peek(aimingAt) == i then
 						aimingAt:set(nil)
 					end
-					if aiming and props.AimEnd then
+					if dragging and props.AimEnd then
 						local drag = Vector2.new(other.Position.X, other.Position.Y) - origin
 						suppress[i] = true
 						task.delay(0.3, function()
@@ -288,7 +288,8 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 			BackgroundTransparency = Theme.HudAlpha,
 			Text = text,
 			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Small,
+			-- a round 52 holds "Target" at Caption (50 px), not at Small (57)
+			TextSize = PhoneLayout.Pick(scope, Theme.TextSize.Caption, Theme.TextSize.Small),
 			TextColor3 = Theme.Iron.Heading,
 			[OnEvent("Activated")] = onClick,
 			[Children] = {

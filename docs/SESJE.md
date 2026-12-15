@@ -16909,3 +16909,11 @@ Zgłoszenia właściciela z gry na żywo.
   dłoni broni i zbroi.
 - UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
   i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).
+### walka-G: walka na telefonie (2026-12-15)
+- `Logic/PhoneHud`: łuk 150/24° (`arcRadius`, `skillCenter(i, h)`), okrągłe 52 „↻ 1/2” i „Cel” w kolumnie przy łuku,
+  kropki strony 2 (`pageDots`), 2 mikstury, poczta i `jump` w rzędzie mikstur, `AIM`, `MIN_POINTS`, `TOUCH_GAP`,
+  `gap`, `points`, minimapa 0,4 < 380, `ARC_DEVICES` (+812×375); `problems` łapie < 44 pkt i zbyt bliskie cele.
+- `UI/SkillSlotState` (nowy, wspólny zegar), `Hud/SkillBar` i `Hud/MobileSkills` na nim; `Hud/JumpButton` (nowy);
+  `SkillController` (`PhoneHud.AIM`); `CameraController`, `AccountSchema`, `GameMenu` (kamera „auto”);
+  `ScreenController` (adapter „Cel”); `Logic/WorldLayout` (panel łowienia omija wyższy łuk). Testy: `phonehud.spec`,
+  `skillcostbadge.spec`.

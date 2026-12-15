@@ -6816,3 +6816,11 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+- walka-G (audyt walki „telefon”, 2026-12-15): łuk umiejętności na telefonie pokazuje to samo co pasek PC (jeden model
+  `UI/SkillSlotState` dla `SkillBar` i `MobileSkills`); łuk promień 150 / krok 24° (140 na warstwie < 360 wysokości),
+  minimapa 0,4 na warstwie < 380; każdy cel dotyku ≥ 44 punkty ekranu i ≥ 4 px od sąsiada (`PhoneHud.problems`).
+- walka-G: skok Robloxa schowany na telefonie na stałe; własny „Skok” tylko poza walką, w rzędzie mikstur (nie „nad
+  sprintem”: 216 px nad dołem wchodził na pasek rzucania na niskich warstwach i na pasek przewodnika). Kamera nowego
+  konta „auto” = z góry na dotyku, swobodna na PC; stare konta zostają przy „free”. Celowanie przeciąganiem: start i
+  anulowanie 30 pkt, pełny zasięg 90 pkt (`PhoneHud.AIM`). Przesuwanie stron palcem po łuku i dymek z nazwą (P8) pominięte
+  (reguła GUST „Funkcje”; kolizja z celowaniem).
