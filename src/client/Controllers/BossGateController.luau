@@ -9,9 +9,15 @@
 --   * the sounds: the theme's loops at the gate, a low drone of dread and, right at the door, a heartbeat,
 --   * the dread (Logic/GateDread): from `dread.far` studs to the door everything grows, the circle and the horns' runes
 --     light up, the lights brighten, the portal's core thickens, the pull speeds up, the sounds swell,
---   * the boss's roar through the door now and then (a flare of the door's light, a small shake),
---   * the reveal: the first time in a session a player walks up to a gate, the letterbox bars and the boss's title card
---     (Vfx/Cinematic), the roar, a shockwave from the door and a flash.
+--   * the boss's roar through the door now and then (a flare of the door's light; lochy R01: every 30-50 s, no shake,
+--     none while the dungeon window is open),
+--   * the reveal: the first time in a session a player walks up to a gate (lochy R01: only while the character never
+--     fought this boss, character.bossSeen), the letterbox bars and the boss's title card (Vfx/Cinematic), the roar,
+--     a shockwave from the door, a flash and the one shake,
+--   * lochy R01 (audit "bramy" P1): the gate knows today's attempts (character.bossRuns, Logic/GateDread.mood): an iron
+--     plate over the door in one line ("Lv. 20 · tries 1/3 · ⚔ ready", "✓ Defeated · tries today 1/3", "... · new
+--     tomorrow"); beaten today it goes quiet (no roar, no heartbeat, less dread), with no attempts left it sleeps (dim
+--     runes and lights, no drone).
 -- Everything is client-only and dies with the gate's model (streaming). Low graphics: the circle, the particles at the
 -- level's share, no lights from the fires.
 
@@ -24,7 +30,11 @@ local SoundService = game:GetService("SoundService")
 local Shared = ReplicatedStorage.Shared
 
 local BossGates = require(Shared.Data.BossGates)
+local BossScaling = require(Shared.Logic.BossScaling)
 local Bosses = require(Shared.Data.Bosses)
+local Clock = require(Shared.Util.Clock)
+local Config = require(Shared.Config)
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GateDread = require(Shared.Logic.GateDread)
 local GraphicsLevel = require(Shared.Logic.GraphicsLevel)
 local Portals = require(Shared.Data.Portals)
@@ -35,16 +45,18 @@ local Library = require(script.Parent.Parent.Vfx.Library)
 local SgKit = require(script.Parent.Parent.Vfx.SgKit)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
+local Theme = require(script.Parent.Parent.UI.Theme)
 local Textures = require(script.Parent.Parent.Vfx.Textures)
 
 local BossGateController = {
 	Name = "BossGateController",
-	Deps = { "SfxController", "SettingsController", "WorldController" },
+	Deps = { "SfxController", "SettingsController", "WorldController", "WindowManager" },
 }
 
 local SfxController: any
 local SettingsController: any
 local WorldController: any
+local WindowManager: any
 
 local G = BossGates.GATE
 local STEP = 0.1 -- seconds between the dread updates
@@ -73,6 +85,8 @@ type GateFx = {
 	circleBase: number,
 	flare: number, -- extra light after a roar or the reveal (fades)
 	dread: number,
+	mood: GateDread.GateMood,
+	plate: TextLabel?,
 	nextRoar: number,
 	alive: boolean,
 }
@@ -283,6 +297,65 @@ local function setLoop(s: Sound, volume: number)
 	end
 end
 
+-- Lochy R01 (P1): the iron plate over the door, one line (Logic/GateDread.plate).
+local function plate(fx: GateFx, folder: Instance)
+	local P = G.plate
+	local anchor = holder(folder, "GatePlate", Vector3.one, fx.base * CFrame.new(0, P.y, P.z))
+	local board = Instance.new("BillboardGui")
+	board.Name = "GatePlate"
+	board.Size = UDim2.fromScale(P.w, P.h) -- studs: the plate is part of the gate, not a screen label
+	board.MaxDistance = P.far
+	board.LightInfluence = 0
+	board.AlwaysOnTop = false
+	board.ResetOnSpawn = false
+	board.Parent = anchor
+	local back = Instance.new("Frame")
+	back.Size = UDim2.fromScale(1, 1)
+	back.BackgroundColor3 = Theme.Iron.Surface
+	back.BackgroundTransparency = 0.12
+	back.BorderSizePixel = 0
+	back.Parent = board
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.18, 0)
+	corner.Parent = back
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Theme.Brass.Frame
+	stroke.Thickness = 2
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = back
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(0.94, 0.74)
+	label.BackgroundTransparency = 1
+	label.TextScaled = true
+	label.FontFace = Theme.Fonts.BodyBold
+	label.TextColor3 = Theme.Iron.Text
+	label.Text = ""
+	label.Parent = back
+	fx.plate = label
+end
+
+-- Today's attempts at the gate's boss: the gate's mood and the plate's line (Logic/GateDread).
+local function readMood(fx: GateFx): (GateDread.GateMood, string)
+	local runs = State.Get({ "character", "bossRuns" })
+	local list = if type(runs) == "table" then runs else nil
+	local now = Clock.now()
+	local n = BossScaling.runsToday(list, fx.boss.id, now)
+	local k = BossScaling.killsToday(list, fx.boss.id, now)
+	local limit = Config.Boss.dailyRuns
+	local level = State.Get({ "character", "level" })
+	local canEnter = type(level) == "number" and level >= BossScaling.requiredLevel(fx.boss.level)
+	local mood: GateDread.GateMood = GateDread.mood(n, k, limit)
+	local key, args = GateDread.plate(mood, n, k, limit, fx.boss.level, canEnter)
+	return mood, Text.now(key, args)
+end
+
+-- Whether this character has fought the boss already (character.bossSeen, written by DungeonService).
+local function seen(bossId: string): boolean
+	return State.Get({ "character", "bossSeen", bossId }) == true
+end
+
 local tries: { [Model]: number } = {} -- a gate whose parts or attributes are not there yet tries again
 local RETRIES = 10
 
@@ -364,6 +437,8 @@ decorate = function(instance: Instance)
 		circleBase = 0,
 		flare = 0,
 		dread = 0,
+		mood = "ready",
+		plate = nil,
 		nextRoar = os.clock() + 6,
 		alive = true,
 	}
@@ -376,6 +451,7 @@ decorate = function(instance: Instance)
 		end
 	end
 	circle(fx, folder)
+	plate(fx, folder)
 	for _, spec in gate.loops do
 		table.insert(fx.loops, { sound = loop(door, spec.id, spec.pitch), volume = spec.volume })
 	end
@@ -396,7 +472,7 @@ local function bossName(boss: Bosses.BossDef): (string, string?)
 	return GateDread.splitName(Text.now(boss.nameKey))
 end
 
--- The roar through the door: the boss's voice, a flare of the door's light, a small shake.
+-- The roar through the door: the boss's voice and a flare of the door's light (lochy R01: no shake, only the reveal's).
 local function roar(fx: GateFx, strength: number)
 	if SfxController then
 		SfxController.Play(
@@ -408,7 +484,6 @@ local function roar(fx: GateFx, strength: number)
 		)
 	end
 	fx.flare = math.max(fx.flare, 1.6 * strength)
-	CameraShake.Kick(G.roar.shake * strength)
 end
 
 -- The reveal: the bars, the title card, the roar, a wave from the door and a flash.
@@ -434,11 +509,28 @@ local function reveal(fx: GateFx)
 	fx.flare = 3
 end
 
-local function update(fx: GateFx, dt: number, now: number)
+local function update(fx: GateFx, dt: number, now: number): (number, number)
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local distance = if root and root:IsA("BasePart") then (root.Position - fx.door.Position).Magnitude else math.huge
+	local flat = if root and root:IsA("BasePart")
+		then Vector3.new(root.Position.X - fx.floorPos.X, 0, root.Position.Z - fx.floorPos.Z).Magnitude
+		else math.huge
+	-- lochy R01 (P1): today's attempts quiet the gate (beaten) or put it to sleep (none left)
+	local mood: GateDread.GateMood, line: string = readMood(fx)
+	fx.mood = mood
+	local label = fx.plate
+	if label and label.Text ~= line then
+		label.Text = line
+	end
+	local S = G.sleep
 	local target = GateDread.level(distance, G.dread.near, G.dread.far)
+	if mood == "spent" then
+		target = 0
+	elseif mood == "beaten" then
+		target = math.min(target, S.beatenDread)
+	end
+	local dim = if mood == "spent" then S.light else 1
 	-- the dread follows the distance softly (a step closer never jumps the sounds)
 	fx.dread += (target - fx.dread) * math.min(1, dt * 3)
 	local d = fx.dread
@@ -450,9 +542,12 @@ local function update(fx: GateFx, dt: number, now: number)
 			* (if distance < G.dread.far * 1.3 then 1 else 0)
 	end
 	local pulse = GateDread.pulse(now, 2.4 - d, d)
-	fx.doorLight.Brightness = GateDread.mix(G.light.far, G.light.near, d) * (0.85 + 0.3 * pulse) + fx.flare
-	fx.spot.Brightness = GateDread.mix(G.light.spotFar, G.light.spotNear, d) + fx.flare * 0.6
+	fx.doorLight.Brightness = (GateDread.mix(G.light.far, G.light.near, d) * (0.85 + 0.3 * pulse) + fx.flare) * dim
+	fx.spot.Brightness = (GateDread.mix(G.light.spotFar, G.light.spotNear, d) + fx.flare * 0.6) * dim
 	local runeT = GateDread.mix(G.runes.far, G.runes.near, d) * (1 - 0.4 * pulse)
+	if mood == "spent" then
+		runeT = math.max(runeT, S.runes)
+	end
 	for _, r in fx.runes do
 		r.Transparency = math.clamp(runeT - fx.flare * 0.2, 0, 1)
 	end
@@ -462,22 +557,33 @@ local function update(fx: GateFx, dt: number, now: number)
 	for _, f in fx.fires do
 		local l = f.light
 		if l then
-			l.Brightness = f.base * (0.8 + 0.4 * rng:NextNumber()) * (0.8 + 0.5 * d) + fx.flare * 0.5
+			l.Brightness = (f.base * (0.8 + 0.4 * rng:NextNumber()) * (0.8 + 0.5 * d) + fx.flare * 0.5) * dim
 		end
 	end
 	for _, l in fx.loops do
-		setLoop(l.sound, l.volume * (if distance < G.sound.far then 0.4 + 0.6 * d else 0))
+		setLoop(l.sound, l.volume * dim * (if distance < G.sound.far then 0.4 + 0.6 * d else 0))
 	end
 	setLoop(fx.drone, BossGates.DRONE.volume * d ^ 1.5)
-	-- the boss's roar through the door
+	-- the boss's roar through the door: only at a gate still waiting for its fight today, never while the party reads
+	-- the dungeon window (lochy R01, P4)
 	if distance < G.roar.within and now >= fx.nextRoar then
 		fx.nextRoar = now + GateDread.nextRoar(G.roar.every, d, rng:NextNumber())
-		roar(fx, 0.6 + 0.6 * d)
+		local reading = WindowManager ~= nil and Fusion.peek(WindowManager.IsOpen("dungeon"))
+		if mood == "ready" and not reading then
+			roar(fx, 0.6 + 0.6 * d)
+		end
 	end
-	if not revealed[fx.region] and distance < G.reveal.within and not WorldController.IsLoading() then
+	if
+		not revealed[fx.region]
+		and distance < G.reveal.within
+		and not WorldController.IsLoading()
+		and not seen(fx.boss.id)
+	then
 		reveal(fx)
 	end
-	return d
+	-- the heartbeat: only at a ready gate, within the last few studs of the door (P4)
+	local beat = if mood == "ready" then GateDread.level(flat, 2.5, G.sound.heartbeatWithin) else 0
+	return d, beat
 end
 
 local spinAt = 0
@@ -515,20 +621,19 @@ local function frame(dt: number)
 			gates[model] = nil
 			continue
 		end
-		strongest = math.max(strongest, update(fx, math.min(stepDt, 0.5), now))
+		local _, beat = update(fx, math.min(stepDt, 0.5), now)
+		strongest = math.max(strongest, beat)
 	end
 	-- the heartbeat right at a door (2D)
 	local hb = heartbeat
 	if hb then
-		local v = if strongest > G.sound.heartbeatAt
-			then BossGates.HEARTBEAT.volume * (strongest - G.sound.heartbeatAt) / (1 - G.sound.heartbeatAt)
-			else 0
-		setLoop(hb, v)
+		setLoop(hb, BossGates.HEARTBEAT.volume * strongest)
 	end
 end
 
--- For BossIntroController: the title card of a boss (also marks its gate as revealed).
-function BossGateController.Title(bossId: string, big: boolean, seconds: number)
+-- For BossIntroController: the title card of a boss (also marks its gate as revealed). `size` "big" = the first
+-- fight's card in the middle, "small" = every later fight's card at the top under the boss's bar (lochy R01, P2).
+function BossGateController.Title(bossId: string, size: "big" | "small", seconds: number)
 	local boss = Bosses.get(bossId)
 	local gate = BossGates.ofBoss(bossId)
 	if not boss or not gate then
@@ -542,8 +647,9 @@ function BossGateController.Title(bossId: string, big: boolean, seconds: number)
 		line = `{Text.now("bossGate.level", { level = boss.level })}  ·  {Text.now(gate.tagKey)}`,
 		color = color(gate.light),
 		seconds = seconds,
-		y = if big then 0.5 else 0.7,
-		big = big,
+		y = if size == "big" then 0.5 else BossGates.INTRO.small.y,
+		big = size == "big",
+		small = size == "small",
 	})
 end
 
@@ -551,6 +657,7 @@ function BossGateController.Init(registry)
 	SfxController = registry.Get("SfxController")
 	SettingsController = registry.Get("SettingsController")
 	WorldController = registry.Get("WorldController")
+	WindowManager = registry.Get("WindowManager")
 end
 
 function BossGateController.Start()

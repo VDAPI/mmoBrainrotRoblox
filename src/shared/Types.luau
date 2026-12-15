@@ -197,6 +197,9 @@ export type CharacterData = {
 	-- S30: boss kills today (UTC day `day`, `n` kills) and pity counters (kills without a Legendary / Mythic).
 	bossRuns: { [string]: BossRun },
 	bossPity: { [string]: BossPity },
+	-- Lochy R01 (audit "bramy" P3): bosses this character has fought at least once (boss id -> true; nil = none, no
+	-- migration): the arrival's camera flight and the gate's big card only before the first fight
+	bossSeen: { [string]: boolean }?,
 	-- S149c: rewarded world boss fights since the last named item of the world boss (nil = 0, Logic/WorldBoss.rollNamed)
 	worldBossPity: number?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)

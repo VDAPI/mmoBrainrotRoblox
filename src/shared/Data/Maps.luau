@@ -267,16 +267,18 @@ local LIGHT = {
 		tint = "#F4F0C8",
 		saturation = 0.04,
 	}),
+	-- Lochy R01 (audit "bramy" P5, docs/wyglad/STYL.md "cool dusk"): a cool slate-navy base, the warmth only from the
+	-- camp's fires and torches (was brown #6E5748 with a rusty fog)
 	dungeonGoblin = lighting({
 		clockTime = 0,
 		brightness = 0.9,
-		ambient = "#6E5748",
-		outdoorAmbient = "#5D4A3A",
-		fogColor = "#2F1D16",
+		ambient = "#5E6678",
+		outdoorAmbient = "#4C5466",
+		fogColor = "#1A1F2A",
 		fogEnd = 440,
-		atmosphere = { density = 0.4, haze = 0.4, glare = 0, color = "#43261A", decay = "#20130D" },
-		tint = "#FFD8B8",
-		saturation = 0.02,
+		atmosphere = { density = 0.4, haze = 0.4, glare = 0, color = "#283244", decay = "#12161E" },
+		tint = "#E6ECFA",
+		saturation = -0.04,
 	}),
 	-- S49: presets of Duskwood's caves on the engine
 	-- W01 (Studio): silver blue around the moon shaft (§4.3)
@@ -315,16 +317,16 @@ local LIGHT = {
 		tint = "#E0F6EA",
 		saturation = -0.12,
 	}),
-	-- W01 (Studio): readable violet tomb
+	-- W01 (Studio): readable violet tomb; lochy R01 (P5): cooler, slate-navy with a hint of violet
 	dungeonTomb = lighting({
 		clockTime = 0,
 		brightness = 0.9,
-		ambient = "#72689A",
-		outdoorAmbient = "#5C5480",
-		fogColor = "#161220",
+		ambient = "#626A8C",
+		outdoorAmbient = "#505678",
+		fogColor = "#141824",
 		fogEnd = 440,
-		atmosphere = { density = 0.4, haze = 0.4, glare = 0, color = "#2A2440", decay = "#120E20" },
-		tint = "#E2DEFF",
+		atmosphere = { density = 0.4, haze = 0.4, glare = 0, color = "#262C42", decay = "#10121E" },
+		tint = "#E2E4FF",
 		saturation = -0.08,
 	}),
 	-- S50: presets of the Ashen Wastes' caves on the engine
@@ -364,17 +366,18 @@ local LIGHT = {
 		tint = "#FFE8D4",
 		saturation = 0.06,
 	}),
-	-- W01 (Studio): less saturated red, the arena floor readable
+	-- W01 (Studio): the arena floor readable; lochy R01 (P5): cool slate rock, the warmth only from the lava, a grey
+	-- amber ash fog (was a rusty red #4C1D12, close to the banned dark red glow)
 	dungeonFurnace = lighting({
 		clockTime = 0,
 		brightness = 0.9,
-		ambient = "#8E6252",
-		outdoorAmbient = "#76503E",
-		fogColor = "#4C1D12",
+		ambient = "#666A76",
+		outdoorAmbient = "#545862",
+		fogColor = "#2C2924",
 		fogEnd = 480,
-		atmosphere = { density = 0.4, haze = 0.4, glare = 0, color = "#662A13", decay = "#2A100A" },
-		tint = "#FFDCC4",
-		saturation = 0.06,
+		atmosphere = { density = 0.4, haze = 0.4, glare = 0, color = "#46403A", decay = "#1C1A17" },
+		tint = "#F2EEE8",
+		saturation = 0,
 	}),
 	-- S51: presets of the Frost Peaks' caves on the engine
 	caveIce = lighting({

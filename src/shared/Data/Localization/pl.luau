@@ -11894,5 +11894,11 @@ return {
 	["bossGate.morvane.tag"] = "Umarli strzegą jej snu.",
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
-	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	["bossIntro.skip"] = "Spacja lub Esc: pomiń",
+	["bossIntro.skipButton"] = "Pomiń ▸",
+	["bossGate.plate.ready"] = "Poz. {level} · próby {n}/{limit} · ⚔ gotowy",
+	["bossGate.plate.level"] = "Poz. {level} · próby {n}/{limit}",
+	["bossGate.plate.beaten"] = "✓ Pokonany · próby dziś {n}/{limit}",
+	["bossGate.plate.spentBeaten"] = "✓ Pokonany · próby dziś {n}/{limit} · nowe jutro",
+	["bossGate.plate.spent"] = "Próby dziś {n}/{limit} · następna próba jutro",
 }

@@ -11896,5 +11896,11 @@ return {
 	["bossGate.morvane.tag"] = "The dead guard her sleep.",
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
-	["bossIntro.skip"] = "Click or press any key to skip",
+	["bossIntro.skip"] = "Space or Esc: skip",
+	["bossIntro.skipButton"] = "Skip ▸",
+	["bossGate.plate.ready"] = "Lv. {level} · tries {n}/{limit} · ⚔ ready",
+	["bossGate.plate.level"] = "Lv. {level} · tries {n}/{limit}",
+	["bossGate.plate.beaten"] = "✓ Defeated · tries today {n}/{limit}",
+	["bossGate.plate.spentBeaten"] = "✓ Defeated · tries today {n}/{limit} · new tomorrow",
+	["bossGate.plate.spent"] = "Tries today {n}/{limit} · next try tomorrow",
 }

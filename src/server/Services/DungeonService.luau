@@ -609,7 +609,8 @@ local function start(region: string, leader: Player, members: { Player }, forced
 	runs[region] = run
 	for i, member in members do
 		local x = (i - (#members + 1) / 2) * 5
-		task.spawn(TravelService.TeleportToMap, member, mapId, WorldService.GroundCFrame(mapId, x, 55))
+		-- lochy R01 (audit "bramy" P6): the party starts 40 studs from the fight's centre (0, -10), was 65
+		task.spawn(TravelService.TeleportToMap, member, mapId, WorldService.GroundCFrame(mapId, x, 30))
 	end
 	task.delay(1.5, function()
 		if runs[region] == run then
@@ -620,7 +621,15 @@ local function start(region: string, leader: Player, members: { Player }, forced
 			local spawnAt = Workspace:GetServerTimeNow() + Bosses.COUNTDOWN - 0.5
 			for _, member in run.members do
 				if member.Parent then
-					Net.Fire(member, "BossIntro", region, centre, spawnAt)
+					-- lochy R01 (audit "bramy" P3): the camera's flight and the big card only at the character's first
+					-- fight with this boss (kept for good in character.bossSeen)
+					local char = character(member)
+					local seen = char and char.bossSeen
+					local first = not (type(seen) == "table" and seen[def.id] == true)
+					if char and first then
+						PlayerStateService.Set(member, { "character", "bossSeen", def.id }, true)
+					end
+					Net.Fire(member, "BossIntro", region, centre, spawnAt, first)
 				end
 			end
 		end
