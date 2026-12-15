@@ -1,0 +1,72 @@
+{
+  "rzecz": "postac.astrolog",
+  "wersja": "v3",
+  "trojkaty_warstwy": {
+    "L1_Tunika": 848,
+    "L2_Szata": 2616,
+    "L3_Wierzch": 3128,
+    "L4_Pas": 1682,
+    "L5_Ozdoby": 2344,
+    "L6_Buty": 1336
+  },
+  "trojkaty_razem": 11954,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "tekstury": {
+    "atlas": "1024 (v3_atlas.png)",
+    "normal": "1024 (v3_normal.png)",
+    "mr": "512 (v3_mr.png)",
+    "emisja": "512 (v3_emisja.png)"
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 83.7,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest i walk (klatka chodu z cialo_b)",
+    "rest": 80,
+    "walk": 76,
+    "elementy": {
+      "rest:sleeve_Left>UpperTorso": 12,
+      "rest:sleeve_Right>UpperTorso": 12,
+      "walk:sleeve_Right>UpperTorso": 11,
+      "walk:sleeve_Left>UpperTorso": 10,
+      "rest:trousers_Left>LowerTorso": 6,
+      "rest:trousers_Right>LowerTorso": 6,
+      "rest:boot_shaft_Left>LeftFoot": 6,
+      "rest:boot_shaft_Right>RightFoot": 6,
+      "walk:trousers_Left>LowerTorso": 6,
+      "walk:trousers_Right>LowerTorso": 6,
+      "walk:boot_shaft_Left>LeftFoot": 6,
+      "walk:boot_shaft_Right>RightFoot": 6,
+      "rest:robe_torso>LeftUpperArm": 5,
+      "rest:robe_torso>RightUpperArm": 5,
+      "walk:robe_torso>LeftUpperArm": 5,
+      "rest:boot_Left>LeftFoot": 4,
+      "rest:boot_Right>RightFoot": 4,
+      "walk:robe_torso>RightUpperArm": 4,
+      "walk:boot_Left>LeftFoot": 4,
+      "walk:boot_Right>RightFoot": 4,
+      "rest:tunic_torso>RightUpperArm": 2,
+      "rest:tunic_torso>LeftUpperArm": 2,
+      "rest:tunic_collar>UpperTorso": 2,
+      "rest:boot_Left>LeftLowerLeg": 2,
+      "rest:boot_Right>RightLowerLeg": 2,
+      "walk:tunic_torso>RightUpperArm": 2,
+      "walk:tunic_torso>LeftUpperArm": 2,
+      "walk:tunic_collar>UpperTorso": 2,
+      "walk:boot_Left>LeftLowerLeg": 2,
+      "walk:boot_Right>RightLowerLeg": 2,
+      "rest:tunic_cuff_Left>LeftHand": 1,
+      "rest:trousers_Left>LeftFoot": 1,
+      "rest:tunic_cuff_Right>RightHand": 1,
+      "rest:trousers_Right>RightFoot": 1,
+      "walk:tunic_cuff_Left>LeftHand": 1,
+      "walk:trousers_Left>LeftFoot": 1,
+      "walk:tunic_cuff_Right>RightHand": 1,
+      "walk:trousers_Right>RightFoot": 1
+    },
+    "uwaga": "Wszystkie trafienia to zakryte konce czesci schowane pod inna warstwa: gora rekawa pod szata przy barku, pas spodni w miednicy, dol cholewy w bucie, szata pod pacha pod rekawem, mankiet koszuli w dloni. W ruchu nie przybywa zadnych nowych (rest 80, walk 76); nic z ciala nie wychodzi przez wierzch stroju na renderach chodu."
+  }
+}

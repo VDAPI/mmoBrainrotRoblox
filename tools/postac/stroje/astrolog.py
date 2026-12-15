@@ -23,7 +23,12 @@ Layers (separate objects, each a future layered accessory, all on one 1024 atlas
               with a crescent moon
   L6_Buty     soft boots with gently turned-up toes and a brass bead, a turned plum cuff with stars, an ankle strap
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/astrolog.py --templates DIR --out DIR [--variant v2a|v2b|both]
+v3 (default): v2b + a short half-cape to the shoulder blades (sky map with the ecliptic, brass galloon, arched hem),
+the stole's back drop, a lighter stole with a wider gold edge, linen slubs instead of a woven checker, raised gold
+embroidery (normal map v3_normal.png), fewer scattered stars, straight boot toes, belled sleeves with an elbow seam,
+a blackened bronze astrolabe rim round a light dial; trimmed segment counts to fit 12000 triangles.
+
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/astrolog.py --templates DIR --out DIR [--variant v3|v2a|v2b|both]
      [--no-render] [--fast]   (prints triangles per layer and the clipping check: outfit vertices inside the body
      in the rest and walk poses)
 """
@@ -52,11 +57,14 @@ import astrolog_paint as P  # noqa: E402
 from astrolog_geo import Piece, X, Y, Z, ss, interp, lerp  # noqa: E402
 
 ATLAS = 1024
+VARIANT = "v3"  # set by build_variant (v3 = v2b + the critic's fixes)
 SLOTS = ["velvet", "silk", "linen", "leather", "metal", "crystal", "thread", "gem"]
 
 # palette (direction C "cool dusk"); v2: three cloths (navy, plum, cream linen) + brass
 NAVY, NIGHT, PLUM, LINEN = "#1E2A44", "#22304A", "#4B3A55", "#CFC7B6"
 PLUM_DARK = "#2C1B34"
+STOLE = "#5A3D6A"  # v3: the stole two tones lighter than v2b's PLUM_DARK (readable on the navy from the camera)
+SKY = "#18213A"  # v3: the half-cape's night sky (the navy, a tone deeper)
 MOON_SILVER = "#868A94"  # v2: the sash's moon phases, silver at ~60 % brightness
 BRASS, CANDLE, LEATHER = "#B08A4A", "#FFB35C", "#3B2A1F"
 GOLD_T, SILVER_T = "#D9B45E", "#C9CED6"
@@ -402,12 +410,80 @@ def lay_big_const(specs, col=GOLD_T):
     return f
 
 
+def lay_elbow_seam(sv_frac, col):
+    """v3: the sleeve's elbow: a seam round the sleeve with stitches and soft crease shading on both sides."""
+    def f(cv):
+        sv0 = cv.H * sv_frac
+        d0 = np.abs(cv.sv - sv0)
+        crease = np.exp(-(d0 / 0.05) ** 2) * 0.22 + np.exp(-((cv.sv - sv0 - 0.09) / 0.03) ** 2) * 0.08 * \
+            (0.5 + 0.5 * np.sin(cv.su * 40.0))
+        cv.mul(1 - crease)
+        c = P.rgb8(P.hexf(col) * 0.45)
+        cs = P.rgb8(P.hexf(GOLD_T) * 0.8)
+
+        def draw(d):
+            _, y = cv.px(0, sv0)
+            d.line((0, y, cv.w, y), fill=c, width=max(2, int(0.01 * cv.ppu)))
+            step = max(4, int(0.03 * cv.ppu))
+            for x in range(0, cv.w, step):
+                d.line((x, y - 0.012 * cv.ppu, x + step * 0.5, y - 0.012 * cv.ppu), fill=cs, width=1)
+        cv.overlay(draw, relief=0.0)
+    return f
+
+
+def lay_planisphere():
+    """v3: the half-cape's sky map read from behind: declination circles round the celestial pole (at the neck),
+    dashed meridians, the ecliptic as a bold off-centre candle-gold circle with twelve zodiac marks, two big
+    constellations on the shoulder blades and a few stars."""
+    def f(cv):
+        gold = P.rgb8(P.hexf(GOLD_T))
+        silver = P.rgb8(P.hexf(SILVER_T) * 0.8)
+        candle = P.rgb8(P.hexf("#F0A24E"))
+        pole = (0.0, cv.H + 0.12)
+
+        def circle(d, c, rad, col, width, dash=0):
+            cx, cy = cv.px(*c)
+            R = rad * cv.ppu
+            if not dash:
+                d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=col, width=width)
+                return
+            n = max(12, int(2 * math.pi * rad / dash))
+            for k in range(0, n, 2):
+                d.arc((cx - R, cy - R, cx + R, cy + R), 360.0 * k / n, 360.0 * (k + 1) / n, fill=col, width=width)
+
+        def draw(d):
+            w1 = max(1, int(0.008 * cv.ppu))
+            for rad, col, dash in ((0.42, silver, 0), (0.68, gold, 0), (0.95, silver, 0.035)):
+                circle(d, pole, rad, col, w1, dash)
+            px, py = cv.px(*pole)
+            for a in range(195, 346, 15):
+                ca, sa = math.cos(math.radians(a)), -math.sin(math.radians(a))
+                for k in range(3, 26, 2):
+                    r0, r1 = k * 0.05 * cv.ppu, (k + 1) * 0.05 * cv.ppu
+                    d.line((px + r0 * ca, py + r0 * sa, px + r1 * ca, py + r1 * sa), fill=silver, width=1)
+            # the ecliptic
+            ec = (0.20, cv.H - 0.10)
+            circle(d, ec, 0.66, candle, max(2, int(0.022 * cv.ppu)))
+            ex, ey = cv.px(*ec)
+            for k in range(12):
+                a = math.radians(15 + 30 * k)
+                x = ex + 0.66 * cv.ppu * math.cos(a)
+                y = ey + 0.66 * cv.ppu * math.sin(a)
+                r = 0.03 * cv.ppu
+                d.polygon(P.star_pts(x, y, r, 4, 0.3, -90 + 45 * (k % 2)), fill=gold)
+        cv.overlay(draw)
+        P.stars_zones(cv, 10, (GOLD_T, GOLD_T, SILVER_T), size=(0.018, 0.04), sparse=3.0)
+        for name, su, sv, size, rot in (("kasjopeja", -0.62, 0.40, 0.17, 12.0), ("labedz", 0.66, 0.36, 0.15, -10.0)):
+            P.big_constellation(cv, name, su, sv, size, GOLD_T, rot)
+    return f
+
+
 def styles(variant="v2a"):
     hem_band = lay_band("bottom", 0.20, PLUM, GOLD_T, motif="stars", spacing=0.17)
     hem_moons = lay_band("bottom", 0.075, NAVY, GOLD_T, motif="moons", motif_col="#E3D9BF", spacing=0.13,
                          offset=0.215, lines=0, motif_size=0.5)
     torso_const = lay_big_const([("wielki_woz", 0.0, 0.50, 0.30, 10.0)]) if variant == "v2b" else (lambda cv: None)
-    return {
+    st = {
         "robe_skirt": dict(col=NAVY, weave=0.045, mottle=0.08, fold_amount=0.30, layers=[
             lay_zone_stars(26, bottom=0.62, edges=0.24, sparse=2.6),
             lay_big_const([("wielki_woz", 0.0, 0.60, 0.40, -8.0), ("orion", ("edge", -1, 0.36), 0.56, 0.22, 4.0),
@@ -482,6 +558,73 @@ def styles(variant="v2a"):
         "plate": dict(kind="brass", patina=0.5, engrave=engrave_plate()),
         "crystal": dict(kind="crystal"),
         "tassel": dict(col="#C9A55A", weave=0.0, mottle=0.08, fold_amount=0, layers=[lay_lines_v(0.01, "#7E6330")]),
+    }
+    if variant == "v3":
+        st.update(styles_v3())
+    return st
+
+
+def styles_v3():
+    """v3 (critic of v2b): no woven checker on the cream linen and the plum cuffs (linen slubs only), 60 % fewer
+    scattered stars on the sleeves and the hem, raised gold embroidery (relief -> normal map), the stole two tones
+    lighter with a 50 % wider gold edge, the half-cape's sky map, a darker astrolabe rim round a lighter dial."""
+    hem_band = lay_band("bottom", 0.20, PLUM, GOLD_T, motif="stars", spacing=0.17)
+    hem_moons = lay_band("bottom", 0.075, NAVY, GOLD_T, motif="moons", motif_col="#E3D9BF", spacing=0.13,
+                         offset=0.215, lines=0, motif_size=0.5)
+    emb = 0.7  # relief of the embroidery
+    return {
+        "robe_skirt": dict(col=NAVY, weave=0.0, slub=0.05, mottle=0.08, fold_amount=0.30, relief=emb, layers=[
+            lay_zone_stars(10, cols=(GOLD_T, GOLD_T, SILVER_T), bottom=0.55, edges=0.2, sparse=1.0),
+            lay_big_const([("wielki_woz", 0.0, 0.60, 0.40, -8.0), ("orion", ("edge", -1, 0.36), 0.56, 0.22, 4.0),
+                           ("lira", ("edge", 1, 0.34), 0.62, 0.2, -8.0)]),
+            lay_seams((-0.5, 0.5), NAVY),
+            hem_band, hem_moons,
+            lay_band("edges", 0.085, PLUM, GOLD_T, motif="stars", spacing=0.15, motif_size=0.38)]),
+        "robe_torso": dict(col=NAVY, weave=0.0, slub=0.05, mottle=0.08, fold_amount=0.2, relief=emb, layers=[
+            lay_zone_stars(10, cols=(GOLD_T, GOLD_T, SILVER_T), edges=0.2, sparse=0.9),
+            lay_band("edges", 0.065, PLUM, GOLD_T, motif="stars", spacing=0.11, motif_size=0.36)]),
+        "sleeve": dict(col=NAVY, weave=0.0, slub=0.05, mottle=0.08, fold_amount=0.3, relief=emb, layers=[
+            lay_zone_stars(10, cols=(GOLD_T, GOLD_T, SILVER_T), size=(0.018, 0.04), bottom=0.3, sparse=0.9),
+            lay_elbow_seam(0.45, NAVY)]),
+        "robe_cuff": dict(col=PLUM, weave=0.0, slub=0.07, mottle=0.06, relief=emb, layers=[
+            lay_band("bottom", 0.06, BRAID, "#6B5226", motif="dots", spacing=0.07, lines=1),
+            lay_stars(6, cols=(GOLD_T,), size=(0.018, 0.03), avoid_bottom=0.07)]),
+        "lining": dict(col=PLUM, weave=0.0, slub=0.06, mottle=0.08, fold_amount=0.25, density=0.7),
+        "stole": dict(col=STOLE, weave=0.0, slub=0.05, mottle=0.08, fold_amount=0.22, relief=emb, layers=[
+            lay_zone_stars(22, cols=(GOLD_T,), size=(0.016, 0.032), bottom=0.9),
+            lay_big_const([("orion", 0.0, 0.10, 0.10, 0.0), ("lira", 0.0, 0.205, 0.075, 0.0)]),
+            lay_band("bottom", 0.07, GOLD_T, "#7A5C2C", motif="stars", motif_col="#5C4524", spacing=0.09, lines=1),
+            lay_band("edges", 0.027, "#C9A55A", "#7A5C2C", motif="dots", motif_col="#7A5C2C", lines=1,
+                     spacing=0.05, motif_size=0.25)]),
+        "stole_back": dict(col=STOLE, weave=0.0, slub=0.05, mottle=0.08, fold_amount=0.22, relief=emb, layers=[
+            lay_big_const([("labedz", 0.0, 0.42, 0.085, 0.0)]),
+            lay_zone_stars(22, cols=(GOLD_T,), size=(0.016, 0.03), bottom=0.25, top=0.12),
+            lay_band("bottom", 0.06, GOLD_T, "#7A5C2C", motif="stars", motif_col="#5C4524", spacing=0.09, lines=1),
+            lay_band("edges", 0.027, "#C9A55A", "#7A5C2C", motif="dots", motif_col="#7A5C2C", lines=1,
+                     spacing=0.05, motif_size=0.25)]),
+        "capelet": dict(col=SKY, weave=0.0, slub=0.04, mottle=0.07, fold_amount=0.24, relief=emb, layers=[
+            lay_planisphere(),
+            lay_band("bottom", 0.085, BRAID, "#5C4524", motif="stars", motif_col="#3A2A16", spacing=0.12),
+            lay_band("edges", 0.05, BRAID, "#5C4524", motif="dots", motif_col="#3A2A16", spacing=0.09, lines=1)]),
+        "tunic": dict(col=LINEN, weave=0.0, slub=0.07, mottle=0.05, relief=0.4, layers=[
+            lay_buttons(), lay_band("top", 0.05, PLUM, GOLD_T, motif="diamonds", spacing=0.07)]),
+        "tunic_collar": dict(col=LINEN, weave=0.0, slub=0.07, mottle=0.05, relief=0.4, layers=[
+            lay_band("bottom", 0.16, PLUM, GOLD_T, motif="diamonds", spacing=0.07, offset=0.02)]),
+        "tunic_skirt": dict(col=LINEN, weave=0.0, slub=0.07, mottle=0.06, fold_amount=0.2, relief=0.4, layers=[
+            lay_band("bottom", 0.07, PLUM, GOLD_T, motif="diamonds", spacing=0.08)]),
+        "tunic_cuff": dict(col=LINEN, weave=0.0, slub=0.07, mottle=0.05, fold_amount=0.3, layers=[
+            lay_band("bottom", 0.04, PLUM, GOLD_T, motif="dots", spacing=0.05, lines=1)]),
+        "boot_cuff": dict(col=PLUM, weave=0.0, slub=0.06, mottle=0.07, relief=emb, layers=[
+            lay_stars(5, cols=(GOLD_T,), size=(0.015, 0.028), avoid_bottom=0.05),
+            lay_band("bottom", 0.04, BRAID, "#5C4524", motif="dots", motif_col="#3A2A16", spacing=0.06, lines=1)]),
+        "sash": dict(col=PLUM, weave=0.0, slub=0.06, mottle=0.08, fold_amount=0.3, relief=0.5, layers=[
+            lay_moons_line(0.15, 0.05),
+            lay_band("bottom", 0.025, GOLD_T, GOLD_T, motif="dots", motif_col=GOLD_T, lines=0, spacing=1),
+            lay_band("top", 0.025, GOLD_T, GOLD_T, motif="dots", motif_col=GOLD_T, lines=0, spacing=1)]),
+        # the astrolabe: a dark bronze rim (bright ticks) round a light polished dial, a bright rete
+        "plate": dict(kind="brass", col="#E6CA86", patina=0.12, engrave=engrave_plate("#5A4220"), relief=-0.5),
+        "limb": dict(kind="brass", col="#2E2112", patina=0.25, engrave=engrave_ticks(96, "#E9CF8C"), relief=0.4),
+        "rete": dict(kind="brass", col="#E2C27C", patina=0.12),
     }
 
 
@@ -624,8 +767,8 @@ def tunic():
         # ruffled linen cuff round the wrist (pivot 0.08), out of the robe's cuff
         prof = [(-0.07, 0.178, 0.226), (0.02, 0.172, 0.218), (0.12, 0.168, 0.212)]
         c = [Vector((sx * 0.99, -0.01, z)) for z, _, _ in prof]
-        rows = [G.ring(cc, a, b, 2.2, 18) for cc, (z, a, b) in zip(c, prof)]
-        rows, F = fold_rows(rows, c, [0.016, 0.006, 0.0], 9)
+        rows = [G.ring(cc, a, b, 2.2, 14 if VARIANT == "v3" else 18) for cc, (z, a, b) in zip(c, prof)]
+        rows, F = fold_rows(rows, c, [0.016, 0.006, 0.0], 7 if VARIANT == "v3" else 9)
         pcs.append(Piece("tunic_cuff_" + side, "L1_Tunika", "linen", "tunic_cuff", side + "LowerArm", rows=rows,
                          closed=True, fold=F))
         # trousers (over the body's knee-length ones), tucked into the boots
@@ -655,7 +798,7 @@ def robe():
     for z in zs:
         a, b, cy, amp = skirt_at(z)
         g = interp(z, zs, SK_G[::-1])
-        rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, 45, -90 + g, 270 - g))
+        rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, 41 if VARIANT == "v3" else 45, -90 + g, 270 - g))
         cents.append(Vector((0, cy, z)))
         amps.append(amp)
     rows, F = fold_rows(rows, cents, amps, 12, phase=0.4, edge_fade=0.08, closed=False)
@@ -668,13 +811,21 @@ def robe():
         # sleeve over body B v2's arm (sleeve dome 0.224 under the shoulder slope, skin 0.185, forearm 0.18 -> 0.14)
         prof = [(0.14, 0.236), (0.32, 0.246), (0.52, 0.256), (0.76, 0.266), (1.00, 0.272), (1.24, 0.280),
                 (1.42, 0.276), (1.54, 0.232), (1.62, 0.15)]
+        amps = [0.0, 0.006, 0.012, 0.014, 0.01, 0.0, 0, 0, 0]
+        if VARIANT == "v3":
+            # a light bell: +20 % at the cuff (0.27 -> 0.325), a pinch and deeper folds at the elbow (pivot 0.80)
+            prof = [(0.14, 0.325), (0.32, 0.312), (0.52, 0.298), (0.68, 0.284), (0.80, 0.266), (0.92, 0.274),
+                    (1.08, 0.276), (1.24, 0.280), (1.42, 0.276), (1.54, 0.232), (1.62, 0.15)]
+            amps = [0.004, 0.010, 0.014, 0.016, 0.006, 0.014, 0.010, 0.0, 0, 0, 0]
         c = [Vector((sx * (0.985 - 0.55 * max(0.0, z - 1.37)), 0.0, z)) for z, _ in prof]
         rows = [G.ring(cc, r, r * 0.97, 2.1, 12) for cc, (z, r) in zip(c, prof)]
-        rows, F = fold_rows(rows, c, [0.0, 0.006, 0.012, 0.014, 0.01, 0.0, 0, 0, 0], 5, phase=1.0 * sx)
+        rows, F = fold_rows(rows, c, amps, 5, phase=1.0 * sx)
         pcs.append(Piece("sleeve_" + side, "L2_Szata", "velvet", "sleeve", w_arm(side), rows=rows, closed=True,
                          fold=F, caps=(None, Vector((sx * 0.80, 0, 1.66)))))
         # turned-back cuff: the hem rolls in (a lip under the cuff gives it thickness)
         prof = [(0.05, 0.252), (0.02, 0.290), (0.12, 0.276), (0.21, 0.262)]
+        if VARIANT == "v3":
+            prof = [(0.05, 0.300), (0.02, 0.352), (0.12, 0.346), (0.21, 0.338)]
         rows = [G.ring(Vector((sx * 0.99, 0, z)), r, r * 0.98, 2.1, 16) for z, r in prof]
         pcs.append(Piece("robe_cuff_" + side, "L2_Szata", "velvet", "robe_cuff", side + "LowerArm", rows=rows,
                          closed=True, inside=Vector((sx * 0.99, 0, 0.12))))
@@ -743,6 +894,145 @@ def collar(hbvh, z_top, flare_a, flare_b, lean, t0, t1, name="collar", rim=0.035
     pcs.append(Piece(name + "_binding", "L3_Wierzch", "metal", "brass", "UpperTorso",
                      rows=G.tube_rows(path, rim * 0.5 + 0.012, 4, closed_path=False), closed=True, uvmode="norm",
                      inside=Vector((0, 0.1, 2.2))))
+    return pcs
+
+
+def hull_radius(pts2, t):
+    """The radius of the convex hull of 2D points pts2 along the ray from the origin at angle t (radians)."""
+    import itertools  # noqa: F401
+    P2 = sorted(set((round(a, 5), round(b, 5)) for a, b in pts2))
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, hi = [], []
+    for q in P2:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+            lo.pop()
+        lo.append(q)
+    for q in reversed(P2):
+        while len(hi) >= 2 and cross(hi[-2], hi[-1], q) <= 0:
+            hi.pop()
+        hi.append(q)
+    hull = lo[:-1] + hi[:-1]
+    d = (math.cos(t), math.sin(t))
+    best = 0.0
+    for k in range(len(hull)):
+        a, b = hull[k], hull[(k + 1) % len(hull)]
+        e = (b[0] - a[0], b[1] - a[1])
+        den = d[0] * e[1] - d[1] * e[0]
+        if abs(den) < 1e-9:
+            continue
+        r = (a[0] * e[1] - a[1] * e[0]) / den
+        s_ = (a[0] * d[1] - a[1] * d[0]) / den
+        if r > 0 and -1e-6 <= s_ <= 1 + 1e-6:
+            best = max(best, r)
+    return best
+
+
+def capelet(under):
+    """v3: a short half-cape to the shoulder blades (the back read from the player's camera): it rises from the
+    neckline round the standing collar, lies over the shoulders and the tops of the sleeves (the cross-section is
+    the convex hull of the robe and the sleeves, so the shoulders round over the arm instead of a flat shelf), open
+    in front; the hem is an arc that drops 0.15 to the middle of the back. Outside a navy sky map (planisphere,
+    ecliptic), plum lining, a brass galloon along the hem and the front edges."""
+    bvh = grid_bvh(under)
+    C, R = 29, 6
+    cy = 0.03
+    rows = []
+    for j in range(R):
+        s_ = j / (R - 1)  # 0 = the hem, 1 = the neck
+        row = []
+        for i in range(C):
+            f = i / (C - 1)
+            t0 = lerp(-44.0, -30.0, s_)
+            t = math.radians(lerp(t0, 180.0 - t0, f))
+            back = max(0.0, math.sin(t))
+            z_hem = 1.30 - 0.15 * back ** 1.4 + 0.02 * max(0.0, -math.sin(t))
+            z = lerp(z_hem, 1.87, s_ ** 0.8)
+            row.append((t, z))
+        rows.append(row)
+    # radius per point: the hull of the outer surfaces hit by rays from outside at that height
+    out = []
+    folds = []
+    for j, row in enumerate(rows):
+        s_ = j / (R - 1)
+        pts = []
+        for i, (t, z) in enumerate(row):
+            hits = []
+            for a in range(0, 360, 8):
+                ar = math.radians(a)
+                o = Vector((3.0 * math.cos(ar), cy + 3.0 * math.sin(ar), z))
+                h = bvh.ray_cast(o, Vector((-math.cos(ar), -math.sin(ar), 0)), 3.5)
+                if h[0] is not None:
+                    hits.append((h[0].x, h[0].y - cy))
+            if len(hits) < 3:
+                hits = [(0.5 * math.cos(math.radians(a)), 0.4 * math.sin(math.radians(a))) for a in range(0, 360, 30)]
+            margin = lerp(0.075, 0.04, s_)
+            r = hull_radius(hits, t) + margin
+            pts.append(Vector((r * math.cos(t), cy + r * math.sin(t), z)))
+        out.append(pts)
+    cents = [Vector((0, cy, sum(q.z for q in r) / len(r))) for r in out]
+    out, F = fold_rows(out, cents, [0.026, 0.018, 0.008, 0.0, 0.0, 0.0], 13, phase=0.3, edge_fade=0.05,
+                       closed=False)
+    # the hem waves with the folds
+    for i, q in enumerate(out[0]):
+        q.z += 0.02 * F[0][i]
+    wt = w_shoulders(0.55, z0=1.80, z1=1.40, x0=0.70, x1=1.10)
+    pcs = [Piece("capelet", "L3_Wierzch", "velvet", "capelet", wt, rows=out, closed=False, fold=F,
+                 double={"thick": 0.024, "style": "lining", "slot": "silk", "density": 0.45},
+                 inside=Vector((0, cy, 1.45)))]
+    hem = out[0]
+    path = [out[j][0] for j in range(R - 2, 0, -1)] + hem + [out[j][-1] for j in range(1, R - 1)]
+    path = [q + (q - Vector((0, cy, q.z))).normalized() * 0.008 for q in path]
+    pcs.append(Piece("capelet_galloon", "L3_Wierzch", "metal", "brass", wt,
+                     rows=G.tube_rows(path, 0.026, 3, closed_path=False), closed=True, uvmode="norm",
+                     inside=Vector((0, cy, 1.4))))
+    return pcs
+
+
+def stole_back(under, top):
+    """v3: the stole's back drop: a strip from the back of the neck down over the half-cape to below its hem
+    (~0.8 studs, the Swan embroidered on it), gold fringe and a tassel; a brass star where it leaves the neck."""
+    bvh = grid_bvh(under)
+    cs = []
+    y_prev = None
+    # it runs on below the cape's hem to just above the belt (~0.45 studs of the stole visible under the cape)
+    for z in (top.z - 0.02, 1.70, 1.55, 1.40, 1.27, 1.16, 1.06, 0.96, 0.86, 0.76):
+        h = bvh.ray_cast(Vector((0, 3.0, z)), Vector((0, -1, 0)), 6.0)
+        y = (h[0].y if h[0] is not None else 0.5) + 0.03
+        if y_prev is not None and z < 1.45:
+            y = max(y, y_prev - 0.02)  # it hangs: below the cape's hem it does not go back in
+        y_prev = y
+        cs.append(Vector((0, y, z)))
+    cs = cs[::-1]
+    rows, folds = [], []
+    L = len(cs)
+    for k, c in enumerate(cs):
+        tg = (cs[min(k + 1, L - 1)] - cs[max(k - 1, 0)]).normalized()
+        n = Vector((0, 1, 0))
+        n = (n - tg * n.dot(tg)).normalized()
+        across = tg.cross(n).normalized()
+        w = interp(c.z, [0.95, 1.3, 1.85], [0.32, 0.30, 0.23])
+        hang = ss(1.25, 1.0, c.z)
+        rows.append([c - across * (w / 2) - n * 0.004, c - across * (w / 4) + n * 0.008, c + n * 0.011,
+                     c + across * (w / 4) + n * 0.008, c + across * (w / 2) - n * 0.004])
+        folds.append([0.0, 0.5 * hang, -0.3 * hang, 0.5 * hang, 0.0])
+    wt = w_fixed({"UpperTorso": 1.0})
+    pcs = [Piece("stole_back", "L3_Wierzch", "velvet", "stole_back", wt, rows=rows, closed=False, fold=folds,
+                 double={"thick": 0.026, "style": "lining", "slot": "silk", "density": 0.4},
+                 inside=cs[L // 2] + Vector((0, -0.3, 0)))]
+    e = rows[0]
+    fr = [[q + Vector((0, 0, -0.09)) for q in e], [q.copy() for q in e]]
+    pcs.append(Piece("stole_back_fringe", "L3_Wierzch", "thread", "fringe", wt, rows=fr, closed=False,
+                     double={"thick": 0.012, "style": "fringe", "slot": "thread", "density": 0.5},
+                     inside=e[2] + Vector((0, -0.3, -0.05))))
+    tp = e[2] + Vector((0, 0.01, -0.09))
+    trows = G.lathe(tp, Z, [(0.05, -0.15), (0.044, -0.09), (0.022, -0.04), (0.032, -0.028), (0.032, -0.004),
+                            (0.014, 0.0)], 6 if VARIANT == "v3" else 8)
+    pcs.append(Piece("stole_back_tassel", "L3_Wierzch", "thread", "tassel", wt, rows=trows, closed=True,
+                     caps=(tp - Z * 0.155, tp + Z * 0.01), uvmode="norm", share="tassel"))
+    sc = rows[-2][2] + Vector((0, 0.02, 0))
+    pcs += star_clasp(sc, Vector((0, 1, 0.25)), 0.085, "stole_back_star", layer="L3_Wierzch")
     return pcs
 
 
@@ -829,7 +1119,7 @@ def stole(under):
         for m, q in enumerate((e[0], e[-1])):
             top = q + Vector((0, 0, -0.03))
             trows = G.lathe(top, Z, [(0.05, -0.16), (0.044, -0.095), (0.022, -0.04), (0.032, -0.028),
-                                     (0.032, -0.004), (0.014, 0.0)], 8)
+                                     (0.032, -0.004), (0.014, 0.0)], 6 if VARIANT == "v3" else 8)
             pcs.append(Piece(f"stole_tassel_{side}_{m}", "L3_Wierzch", "thread", "tassel", wt, rows=trows,
                              closed=True, caps=(top - Z * 0.165, top + Z * 0.01), uvmode="norm", share="tassel"))
     return pcs
@@ -879,7 +1169,7 @@ def sash_and_belt():
         # tassel under the end
         e = path[-1]
         trows = G.lathe(e, Z, [(0.058, -0.17), (0.05, -0.10), (0.024, -0.045), (0.036, -0.03), (0.036, -0.005),
-                               (0.016, 0.0)], 10)
+                               (0.016, 0.0)], 8 if VARIANT == "v3" else 10)
         tas = Piece(name + "_tassel", "L4_Pas", "thread", "tassel", pc.weights, rows=trows, closed=True,
                     caps=(e - Z * 0.175, e + Z * 0.01), uvmode="norm", share="tassel")
         return [pc, tas]
@@ -971,16 +1261,24 @@ def boots():
     BF = [(0.41, 0.170, 0.40, 0.05, 2.4), (0.33, 0.225, 0.50, 0.0, 2.8), (0.18, 0.258, 0.56, -0.006, 3.0),
           (-0.08, 0.272, 0.47, -0.006, 3.2), (-0.34, 0.266, 0.31, -0.006, 3.0), (-0.52, 0.232, 0.27, 0.004, 2.6),
           (-0.66, 0.166, 0.245, 0.026, 2.3), (-0.75, 0.108, 0.245, 0.062, 2.1), (-0.80, 0.064, 0.268, 0.118, 2.0)]
+    tip_y, tip_z = -0.818, 0.30
+    if VARIANT == "v3":
+        # v3: a straight toe (no curl), 0.06 shorter: it no longer peeps out under the hem in profile
+        BF = [(0.41, 0.170, 0.40, 0.05, 2.4), (0.33, 0.225, 0.50, 0.0, 2.8), (0.18, 0.258, 0.56, -0.006, 3.0),
+              (-0.08, 0.272, 0.47, -0.006, 3.2), (-0.32, 0.266, 0.32, -0.006, 3.0), (-0.48, 0.236, 0.27, -0.006, 2.7),
+              (-0.60, 0.180, 0.235, -0.004, 2.4), (-0.68, 0.120, 0.205, 0.004, 2.2), (-0.73, 0.070, 0.18, 0.02, 2.0)]
+        tip_y, tip_z = -0.748, 0.10
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         x = sx * 0.34
         rows = []
         for y, hw, top, bot, n in BF:
             c = Vector((x, y, g + (top + bot) / 2))
             rows.append(G.ring(c, hw, (top - bot) / 2, n, 12, u=X, v=-Z))
-        tip = Vector((x, -0.818, g + 0.30))
+        tip = Vector((x, tip_y, g + tip_z))
         pcs.append(Piece("boot_" + side, "L6_Buty", "leather", "boot", w_foot(side), rows=rows, closed=True,
                          caps=(Vector((x, 0.445, g + 0.22)), tip), inside=Vector((x, 0, g + 0.25))))
-        bead = gem(tip + Vector((0, -0.004, 0.012)), Vector((0, -0.7, 1)), 0.03, "boot_bead_" + side,
+        bead = gem(tip + (Vector((0, 0.03, 0.07)) if VARIANT == "v3" else Vector((0, -0.004, 0.012))),
+                   Vector((0, -0.7, 1)), 0.03, "boot_bead_" + side,
                    "L6_Buty", side + "Foot", share="beads")
         bead.slot, bead.style = "metal", "brass"
         pcs.append(bead)
@@ -993,7 +1291,7 @@ def boots():
         pcs.append(Piece("boot_shaft_" + side, "L6_Buty", "leather", "boot", w_foot(side), rows=rows, closed=True,
                          fold=F))
         prof = [(-1.26, 0.350, 0.360), (-1.18, 0.334, 0.344), (-1.11, 0.320, 0.330)]
-        rows = [G.ring(Vector((x, 0.03, z)), a, b, 2.1, 18) for z, a, b in prof]
+        rows = [G.ring(Vector((x, 0.03, z)), a, b, 2.1, 15 if VARIANT == "v3" else 18) for z, a, b in prof]
         for i, p in enumerate(rows[0]):
             p.z += -0.035 * math.sin(math.pi * (i % 3) / 3.0) ** 0.7
         pcs.append(Piece("boot_cuff_" + side, "L6_Buty", "velvet", "boot_cuff", side + "LowerLeg", rows=rows,
@@ -1016,18 +1314,21 @@ def bracers_rings():
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         prof = [(0.28, 0.268, 0.264), (0.292, 0.284, 0.280), (0.31, 0.279, 0.275), (0.40, 0.276, 0.272),
                 (0.49, 0.279, 0.275), (0.508, 0.285, 0.281), (0.52, 0.268, 0.264)]
-        rows = [G.ring(Vector((sx * 0.99, 0, z)), a, b, 2.2, 18) for z, a, b in prof]
+        if VARIANT == "v3":  # over the sleeve's bell (0.31 at 0.3 .. 0.30 at 0.5): a wide band gathering it
+            prof = [(z, a + 0.064 - 0.03 * (z - 0.28), b + 0.064 - 0.03 * (z - 0.28)) for z, a, b in prof]
+        rows = [G.ring(Vector((sx * 0.99, 0, z)), a, b, 2.2, 12 if VARIANT == "v3" else 18) for z, a, b in prof]
         pcs.append(Piece("bracer_" + side, "L5_Ozdoby", "metal", "bracer", side + "LowerArm", rows=rows,
                          closed=True, inside=Vector((sx * 0.99, 0, 0.40))))
         # a ring on the hand with a crystal (hand: wrist 0.08, mitten 0.12 x 0.20)
         z = -0.20 if sx > 0 else -0.26
         path = []
-        for q in range(16):
-            a = 2 * math.pi * q / 16
+        nq = 10 if VARIANT == "v3" else 16  # v3: budget (a finger ring, small from any camera)
+        for q in range(nq):
+            a = 2 * math.pi * q / nq
             px, py = G.se(a, 0.134, 0.222, 2.4)
             path.append(Vector((sx * 0.997 + px, -0.015 + py, z)))
         pcs.append(Piece("ring_" + side, "L5_Ozdoby", "metal", "brass", side + "Hand",
-                         rows=G.tube_rows(path, 0.016, 4), closed=True, uvmode="norm",
+                         rows=G.tube_rows(path, 0.016, 3 if VARIANT == "v3" else 4), closed=True, uvmode="norm",
                          inside=Vector((sx * 0.997, -0.015, z)), share="rings"))
         pcs.append(gem(Vector((sx * 0.997, -0.245, z)), Vector((0, -1, 0)), 0.032, "ring_gem_" + side,
                        "L5_Ozdoby", side + "Hand"))
@@ -1060,6 +1361,7 @@ def astrolabe():
     up = f.cross(r).normalized()
     C = Vector((0, -0.60, 1.03))
     W = "UpperTorso"
+    RB = "rete" if VARIANT == "v3" else "brass"  # v3: a bright rete over the light dial, inside the dark rim
     prof = [(0.20, -0.03), (0.315, -0.025), (0.315, 0.02), (0.262, 0.026), (0.17, 0.028), (0.08, 0.030)]
     rows = G.lathe(C, f, prof, 24)
     pcs.append(Piece("astro_plate", "L5_Ozdoby", "metal", "plate", W, rows=rows, closed=True, uvmode="norm",
@@ -1068,11 +1370,12 @@ def astrolabe():
     def circle(c, rad, n):
         return [c + (r * math.cos(2 * math.pi * k / n) + up * math.sin(2 * math.pi * k / n)) * rad for k in range(n)]
 
-    pcs.append(Piece("astro_limb", "L5_Ozdoby", "metal", "limb", W,
+    # v3: the rim is blackened bronze (a matte slot, so it stays dark under the key light) round the light dial
+    pcs.append(Piece("astro_limb", "L5_Ozdoby", "leather" if VARIANT == "v3" else "metal", "limb", W,
                      rows=G.tube_rows(circle(C + f * 0.004, 0.335, 24), 0.038, 5), closed=True, uvmode="norm",
                      inside=C))
     rc = C + up * 0.05 + f * 0.045
-    pcs.append(Piece("astro_rete", "L5_Ozdoby", "metal", "brass", W,
+    pcs.append(Piece("astro_rete", "L5_Ozdoby", "metal", RB, W,
                      rows=G.tube_rows(circle(rc, 0.195, 20), 0.015, 4), closed=True, uvmode="norm", inside=rc))
     # rete pointers: flame-like spikes from the rete ring outward
     rot = G.mat_look(f)
@@ -1085,23 +1388,23 @@ def astrolabe():
         # outline in the prism's x/z plane, around rc (rc is above C by 0.05 along up)
         outl = [(x, z + 0.0) for x, z in outl]
         v, fc = G.prism(outl, 0.012, rc, rot)
-        pcs.append(Piece(f"astro_pointer_{k}", "L5_Ozdoby", "metal", "brass", W, verts=v, faces=fc, inside=rc))
+        pcs.append(Piece(f"astro_pointer_{k}", "L5_Ozdoby", "metal", RB, W, verts=v, faces=fc, inside=rc))
     v, fc = G.rounded_box(C + f * 0.062, (0.66, 0.018, 0.048), 0.006, rot=rot @ Matrix.Rotation(math.radians(35), 3, "Y"))
-    pcs.append(Piece("astro_rule", "L5_Ozdoby", "metal", "brass", W, verts=v, faces=fc, inside=C))
+    pcs.append(Piece("astro_rule", "L5_Ozdoby", "metal", RB, W, verts=v, faces=fc, inside=C))
     hub = C + f * 0.06
-    pcs.append(Piece("astro_hub", "L5_Ozdoby", "metal", "brass", W,
+    pcs.append(Piece("astro_hub", "L5_Ozdoby", "metal", RB, W,
                      rows=G.tube_rows(circle(hub, 0.085, 12), 0.017, 3), closed=True, uvmode="norm", inside=hub))
     grows = G.lathe(C + f * 0.03, f, [(0.088, 0.0), (0.094, 0.035), (0.074, 0.08), (0.034, 0.112)], 10)
     pcs.append(Piece("astro_crystal", "L5_Ozdoby", "crystal", "crystal", W, rows=grows, closed=True, uvmode="norm",
                      caps=(C + f * 0.025, C + f * 0.125)))
     # throne: knob + ring at the top
     kn = C + up * 0.36
-    pcs.append(Piece("astro_knob", "L5_Ozdoby", "metal", "brass", W,
+    pcs.append(Piece("astro_knob", "L5_Ozdoby", "metal", RB, W,
                      rows=G.lathe(kn - up * 0.03, up, [(0.03, 0.0), (0.045, 0.025), (0.03, 0.05)], 8),
                      closed=True, uvmode="norm", caps=(kn - up * 0.035, kn + up * 0.055), share="knobs"))
     tc = C + up * 0.445
     path = [tc + (up * math.cos(2 * math.pi * k / 12) + f * math.sin(2 * math.pi * k / 12)) * 0.05 for k in range(12)]
-    pcs.append(Piece("astro_shackle", "L5_Ozdoby", "metal", "brass", W, rows=G.tube_rows(path, 0.014, 4),
+    pcs.append(Piece("astro_shackle", "L5_Ozdoby", "metal", RB, W, rows=G.tube_rows(path, 0.014, 4),
                      closed=True, uvmode="norm", inside=tc, share="rings"))
     scale_pieces(pcs, C, ASTRO_SCALE)
     global CRYSTAL_GLOW
@@ -1111,11 +1414,13 @@ def astrolabe():
 
 def clasps_and_chains(left, right, throne, normal_l, normal_r, between=True):
     pcs = []
+    LINK = 0.115 if VARIANT == "v3" else 0.085  # v3: fewer, larger links (budget; they read better from afar)
     pcs += star_clasp(left, normal_l, 0.095, "clasp_L")
     pcs += star_clasp(right, normal_r, 0.095, "clasp_R")
     pcs += chain_links(left + Vector((0, -0.02, -0.04)), throne, Vector((0.03 * (-1 if left.x > 0 else 1), -0.04,
-                                                                        -0.05)), name="astrochain_L")
-    pcs += chain_links(right + Vector((0, -0.02, -0.04)), throne, Vector((0.03, -0.04, -0.05)), name="astrochain_R")
+                                                                        -0.05)), name="astrochain_L", link=LINK)
+    pcs += chain_links(right + Vector((0, -0.02, -0.04)), throne, Vector((0.03, -0.04, -0.05)), name="astrochain_R",
+                       link=LINK)
     if between:
         pcs += chain_links(left + Vector((0, -0.01, 0.0)), right + Vector((0, -0.01, 0.0)),
                            Vector((0, -0.05, -0.10)), name="clasps_chain", link=0.055, wire=0.009)
@@ -1127,8 +1432,9 @@ def circlet(hbvh):
     for z, off in ((2.80, 0.018), (2.815, 0.036), (2.875, 0.036), (2.89, 0.018)):
         row = []
         c = Vector((0, 0, z))
-        for i in range(32):
-            t = math.radians(90 + 360 * i / 32)
+        nc = 24 if VARIANT == "v3" else 32
+        for i in range(nc):
+            t = math.radians(90 + 360 * i / nc)
             d = Vector((math.cos(t), math.sin(t), 0))
             hit = hbvh.ray_cast(c, d, 3.0)
             h = (hit[0] - c).length if hit[0] is not None else 0.6
@@ -1163,6 +1469,19 @@ def outfit(variant, body):
         pcs += mant
         pcs += collar(hb, z_top=2.50, flare_a=0.98, flare_b=0.90, lean=0.18, t0=-28.0, t1=208.0)
         top = mant[0].rows[-2]  # the row under the neckline
+    elif variant == "v3":
+        col = collar(hb, z_top=2.22, flare_a=0.74, flare_b=0.64, lean=0.08, t0=-24.0, t1=204.0, rim=0.035,
+                     top_wave=0.0, n_rows=4)
+        pcs += col
+        cap = capelet([p for p in rb + col if p.kind == "grid" and not p.name.startswith("robe_cuff")])
+        pcs += cap
+        under = [p for p in rb + sb + cap[:1] if p.kind == "grid"]
+        st_pcs = stole(under)
+        pcs += st_pcs
+        neck_back = max((q for p in st_pcs if p.name.startswith("stole_L") or p.name.startswith("stole_R")
+                         for q in p.rows[-1]), key=lambda q: q.y)
+        pcs += stole_back(under, neck_back)
+        top = cap[0].rows[-2]  # the clasps pin the half-cape's front corners (one row under the neck)
     else:
         pcs += stole([p for p in rb + sb if p.kind == "grid"])
         col = collar(hb, z_top=2.22, flare_a=0.74, flare_b=0.64, lean=0.08, t0=-24.0, t1=204.0, rim=0.035,
@@ -1185,8 +1504,8 @@ SLOT_STYLE = {"metal": "brass", "leather": "tube", "crystal": "crystal"}
 
 def paint_atlas(pcs, sty, density):
     """Paints every piece's rectangle(s) into a 2048 canvas (2x) and returns a 1024 RGB float array."""
-    big = np.zeros((ATLAS * P.S, ATLAS * P.S, 3), np.float32)
-    big[:] = P.hexf(NAVY)
+    big = np.zeros((ATLAS * P.S, ATLAS * P.S, 4), np.float32)
+    big[..., :3] = P.hexf(NAVY)
     done = set()
     for k, p in enumerate(pcs):
         for which in ("out", "in"):
@@ -1222,21 +1541,52 @@ def paint_atlas(pcs, sty, density):
             else:
                 cv = P.Canvas(w, h, p.W, p.H, closed=True, seed=k * 7 + 1)
                 P.paint_piece(cv, st)
-            big[y:y + h, x:x + w] = cv.img
+            tile = np.dstack([cv.img, cv.hgt])
+            big[y:y + h, x:x + w] = tile
             # bleed: extend the rectangle's border by a few pixels (mip/bake margin)
             for b in range(1, 5 * P.S):
                 if y - b >= 0:
-                    big[y - b, x:x + w] = cv.img[0]
+                    big[y - b, x:x + w] = tile[0]
                 if y + h - 1 + b < big.shape[0]:
-                    big[y + h - 1 + b, x:x + w] = cv.img[-1]
+                    big[y + h - 1 + b, x:x + w] = tile[-1]
             for b in range(1, 5 * P.S):
                 if x - b >= 0:
                     big[max(0, y - 5 * P.S):y + h + 5 * P.S, x - b] = big[max(0, y - 5 * P.S):y + h + 5 * P.S, x]
                 if x + w - 1 + b < big.shape[1]:
                     big[max(0, y - 5 * P.S):y + h + 5 * P.S, x + w - 1 + b] = \
                         big[max(0, y - 5 * P.S):y + h + 5 * P.S, x + w - 1]
-    im = Image.fromarray((np.clip(big, 0, 1) * 255).astype(np.uint8), "RGB").resize((ATLAS, ATLAS), Image.LANCZOS)
-    return np.asarray(im, dtype=np.float32) / 255.0
+    col, hgt = big[..., :3], big[..., 3]
+    if np.abs(hgt).max() > 0:
+        # v3: raised embroidery: light from the upper left on the soft height (a lit edge, a 1 px shadow)
+        hs = blur(hgt, 1.6 * P.S / 2)
+        gy, gx = np.gradient(hs)
+        lit = np.clip(-(gx + gy) * 2.2, -0.45, 0.45)
+        col = col * (1 + lit[..., None])
+    im = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8), "RGB").resize((ATLAS, ATLAS), Image.LANCZOS)
+    h1 = np.asarray(Image.fromarray(hgt.astype(np.float32), "F").resize((ATLAS, ATLAS), Image.BILINEAR))
+    return np.asarray(im, dtype=np.float32) / 255.0, h1
+
+
+def blur(a, sigma):
+    """Separable Gaussian blur of a 2D float array."""
+    r = max(1, int(math.ceil(sigma * 3)))
+    x = np.arange(-r, r + 1, dtype=np.float32)
+    k = np.exp(-(x / max(1e-3, sigma)) ** 2 / 2)
+    k /= k.sum()
+    pad = np.pad(a, r, mode="edge")
+    t = sum(k[i] * pad[r:pad.shape[0] - r, i:i + a.shape[1]] for i in range(2 * r + 1))
+    tp = np.pad(t, ((r, r), (0, 0)), mode="edge")
+    return sum(k[i] * tp[i:i + a.shape[0], :] for i in range(2 * r + 1))
+
+
+def normal_map(h, strength=6.0):
+    """Tangent-space normal map (OpenGL, +Y up the UV v) from a height array in image rows (y down)."""
+    hs = blur(h, 0.9)
+    gy, gx = np.gradient(hs)
+    nx, ny = -gx * strength, gy * strength  # image y runs down, v runs up
+    nz = np.ones_like(nx)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    return np.stack([nx / ln * 0.5 + 0.5, ny / ln * 0.5 + 0.5, nz / ln * 0.5 + 0.5], axis=-1)
 
 
 def to_image(name, arr, colorspace="sRGB"):
@@ -1299,7 +1649,7 @@ def property_maps(pcs, objs):
     return np.asarray(mr, dtype=np.float32) / 255.0, np.asarray(em, dtype=np.float32) / 255.0
 
 
-def make_layer_materials(layers, atlas_img, mr_img, em_img, ao_img=None):
+def make_layer_materials(layers, atlas_img, mr_img, em_img, ao_img=None, nrm_img=None):
     """One material per layer: base colour = the atlas, roughness/metallic/sheen from the MR map, emission from the
     emissive map (the astrolabe's crystal and the gems)."""
     mats = {}
@@ -1324,6 +1674,13 @@ def make_layer_materials(layers, atlas_img, mr_img, em_img, ao_img=None):
         et.image = em_img
         nt.links.new(et.outputs["Color"], bsdf.inputs["Emission Color"])
         bsdf.inputs["Emission Strength"].default_value = EMISSION
+        if nrm_img is not None:
+            nt_ = nt.nodes.new("ShaderNodeTexImage")
+            nt_.image = nrm_img
+            nm = nt.nodes.new("ShaderNodeNormalMap")
+            nm.uv_map = "UVMap"
+            nt.links.new(nt_.outputs["Color"], nm.inputs["Color"])
+            nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
         if ao_img is not None:
             ao = nt.nodes.new("ShaderNodeTexImage")
             ao.image = ao_img
@@ -1475,7 +1832,7 @@ def closeup_render(out, name, yaw=-38.0):
     return path
 
 
-def player_render(body, out, name):
+def player_render(body, out, name, yaw_deg=-30.0, label_text=None):
     """Roblox-like camera: FOV 70, 35 studs from the character, pitched 35 degrees down, on cobbles at dusk."""
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = 1280, 720
@@ -1514,7 +1871,7 @@ def player_render(body, out, name):
     cam.data.sensor_fit = "VERTICAL"
     cam.data.angle = math.radians(70)
     tgt = Vector((0, 0, 1.0))
-    yaw, pitch = math.radians(-30), math.radians(35)
+    yaw, pitch = math.radians(yaw_deg), math.radians(35)
     d = Vector((math.sin(yaw) * math.cos(pitch), -math.cos(yaw) * math.cos(pitch), math.sin(pitch)))
     cam.location = tgt + d * 35
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
@@ -1529,6 +1886,8 @@ def player_render(body, out, name):
     im.paste(crop, (W - 250, 10))
     ImageDraw.Draw(im).rectangle((W - 251, 9, W - 9, 291), outline=(230, 226, 214))
     ImageDraw.Draw(im).text((W - 246, 294), "wycinek x2", fill=(230, 226, 214))
+    if label_text:
+        ImageDraw.Draw(im).text((12, 10), label_text, fill=(230, 226, 214))
     im.save(path)
     lclib.remove([gr, lamp])
     return path
@@ -1538,10 +1897,13 @@ def player_render(body, out, name):
 
 
 def check_clipping(body, objs, poses=("rest", "walk"), tol=0.012):
-    """Counts outfit vertices inside the body's parts (deformed, per pose) and prints the worst pieces. A vertex is
-    inside a part when it lies behind the nearest face of that part by more than tol."""
+    """Counts outfit vertices inside the body (deformed, per pose) and prints the worst pieces. v3: a vertex is
+    inside a body part when rays in 3 directions cross that part's surface an odd number of times (majority) and
+    it lies deeper than tol under the surface (v2's nearest-face sign test counted false hits next to the body's
+    open shells, e.g. the knee-length trouser hem)."""
+    dirs = [Vector((0.31, 0.27, 0.91)).normalized(), Vector((-0.83, 0.42, -0.36)).normalized(),
+            Vector((0.12, -0.95, 0.29)).normalized()]
     report = {}
-    dg = bpy.context.evaluated_depsgraph_get()
     for pose in poses:
         body.pose(pose)
         dg = bpy.context.evaluated_depsgraph_get()
@@ -1554,24 +1916,40 @@ def check_clipping(body, objs, poses=("rest", "walk"), tol=0.012):
             bm = bmesh.new()
             bm.from_mesh(me)
             bm.transform(ev.matrix_world)
-            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-            parts[name] = (BVHTree.FromBMesh(bm), 1.0)
+            lo = Vector([min(v.co[i] for v in bm.verts) for i in range(3)])
+            hi = Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
+            parts[name] = (BVHTree.FromBMesh(bm), lo, hi)
             bm.free()
             ev.to_mesh_clear()
+
+        def crossings(bvh, p, d):
+            n, o = 0, p.copy()
+            for _ in range(16):
+                hit = bvh.ray_cast(o, d, 8.0)
+                if hit[0] is None:
+                    break
+                n += 1
+                o = hit[0] + d * 1e-4
+            return n
+
         for ob in objs:
             ev = ob.evaluated_get(dg)
             me = ev.to_mesh()
             ranges = [(a, int(b), int(c)) for a, b, c in (r.split(",") for r in ob["piece_ranges"].split(";"))]
             for k, v in enumerate(me.vertices):
                 p = ev.matrix_world @ v.co
-                for pname, (bvh, sign) in parts.items():
-                    loc, nrm, _, dist = bvh.find_nearest(p, 0.3)
-                    if loc is None:
+                for pname, (bvh, lo, hi) in parts.items():
+                    if any(p[i] < lo[i] - 1e-3 or p[i] > hi[i] + 1e-3 for i in range(3)):
                         continue
-                    if sign * (p - loc).dot(nrm) < -tol:
-                        piece = next((a for a, b, c in ranges if b <= k < c), "?")
-                        key = (pose, piece, pname)
-                        report[key] = report.get(key, 0) + 1
+                    odd = sum(crossings(bvh, p, d) % 2 for d in dirs)
+                    if odd < 2:
+                        continue
+                    loc, nrm, _, dist = bvh.find_nearest(p, 1.0)
+                    if loc is None or dist < tol:
+                        continue
+                    piece = next((a for a, b, c in ranges if b <= k < c), "?")
+                    key = (pose, piece, pname)
+                    report[key] = report.get(key, 0) + 1
             ev.to_mesh_clear()
     body.pose("rest")
     for key in sorted(report, key=lambda k: -report[k])[:40]:
@@ -1581,6 +1959,10 @@ def check_clipping(body, objs, poses=("rest", "walk"), tol=0.012):
 
 
 def build_variant(variant, templates, out, render=True, fast=False, check=True):
+    global VARIANT, EMISSION
+    VARIANT = variant
+    if variant == "v3":
+        EMISSION = 5.0  # v3: the crystal glows, but no longer drowns the dial
     lclib.clear()
     body = cialo_b.build(templates)
     pcs = outfit(variant, body)
@@ -1591,7 +1973,7 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
             p.dens *= 0.3  # long thin cords (galloon, binding): a short strip is enough, no tall shelf in the atlas
     density = G.pack(pcs, ATLAS)
     print(f"[{variant}] pieces {len(pcs)}  texel density {density:.1f} px/stud")
-    albedo = paint_atlas(pcs, sty, density)
+    albedo, height = paint_atlas(pcs, sty, density)
     atlas_img = to_image(f"astro_{variant}_albedo", albedo)
     ao_img = bpy.data.images.new(f"astro_{variant}_ao", ATLAS, ATLAS, alpha=False, float_buffer=False)
     ao_img.colorspace_settings.name = "Non-Color"
@@ -1600,7 +1982,14 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         layers.setdefault(p.layer, []).append(p)
     mr_img = bpy.data.images.new(f"astro_{variant}_mrtmp", PROP_SIZE, PROP_SIZE, alpha=False)
     em_img = bpy.data.images.new(f"astro_{variant}_emtmp", PROP_SIZE, PROP_SIZE, alpha=False)
-    mats = make_layer_materials(sorted(layers), atlas_img, mr_img, em_img, ao_img)
+    nrm_img = None
+    if variant == "v3":
+        os.makedirs(out, exist_ok=True)
+        npath = os.path.join(out, f"{variant}_normal.png")
+        Image.fromarray((np.clip(normal_map(height), 0, 1) * 255).astype(np.uint8), "RGB").save(npath)
+        nrm_img = bpy.data.images.load(npath)
+        nrm_img.colorspace_settings.name = "Non-Color"
+    mats = make_layer_materials(sorted(layers), atlas_img, mr_img, em_img, ao_img, nrm_img)
     objs, tris = [], {}
     for lname in sorted(layers):
         ob, t = G.make_object(lname, layers[lname], ATLAS, SLOTS, [mats[lname]], body.arm)
@@ -1655,12 +2044,21 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     result = {"tris": tris, "total": total, "density": density, "pieces": [p.name for p in pcs]}
     if check:
         result["clip"] = sum(result_clip.values())
+        result["clip_by_pose"] = {pose: sum(v for k, v in result_clip.items() if k[0] == pose) for pose in ("rest", "walk")}
+        result["clip_pieces"] = {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in sorted(result_clip.items(), key=lambda kv: -kv[1])}
     if render:
-        title = ("Astrolog Zmierzchu %s - %s" % (variant, "mantolet + nizszy kolnierz-wachlarz" if variant == "v2a"
-                                                  else "stula + wysoki stojacy kolnierz"))
+        title = ("Astrolog Zmierzchu %s - %s" % (variant, {
+            "v2a": "mantolet + nizszy kolnierz-wachlarz", "v2b": "stula + wysoki stojacy kolnierz",
+            "v3": "stula + kolnierz + polpeleryna z mapa nieba"}[variant]))
         result["sheet"] = sheet_render(body, out, f"{variant}_arkusz.png", title)
         result["close"] = closeup_render(out, f"{variant}_zblizenie.png")
-        result["player"] = player_render(body, out, f"{variant}_kamera_gracza.png")
+        if variant == "v3":
+            result["player"] = player_render(body, out, f"{variant}_kamera_gracza.png", 160.0,
+                                             "kamera gracza: zza plecow, 35 st., 35 studow, chod")
+            result["player_front"] = player_render(body, out, f"{variant}_kamera_przod.png", -30.0,
+                                                   "kamera gracza: z przodu, 35 st., 35 studow, chod")
+        else:
+            result["player"] = player_render(body, out, f"{variant}_kamera_gracza.png")
     return result
 
 
@@ -1670,7 +2068,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="both")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
@@ -1678,7 +2076,26 @@ def main():
     vs = ["v2a", "v2b"] if args.variant == "both" else [args.variant]
     for v in vs:
         r = build_variant(v, templates, args.out, render=not args.no_render, fast=args.fast)
-        print(v, {k: r[k] for k in r if k != "pieces"})
+        print(v, {k: r[k] for k in r if k not in ("pieces", "clip_pieces")})
+        if v == "v3":
+            import json
+            meas = {
+                "rzecz": "postac.astrolog", "wersja": v,
+                "trojkaty_warstwy": r["tris"], "trojkaty_razem": r["total"],
+                "limity": {"stroj": 12000, "warstwa": 4000},
+                "w_limicie": r["total"] <= 12000 and max(r["tris"].values()) <= 4000,
+                "tekstury": {"atlas": "1024 (v3_atlas.png)", "normal": "1024 (v3_normal.png)",
+                             "mr": "512 (v3_mr.png)", "emisja": "512 (v3_emisja.png)"},
+                "materialy_na_warstwe": 1,
+                "gestosc_tekseli_px_na_stud": round(r["density"], 1),
+                "przebicia": {"metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz "
+                                        "0.012 studa), pozy rest i walk (klatka chodu z cialo_b)",
+                              "rest": r.get("clip_by_pose", {}).get("rest"),
+                              "walk": r.get("clip_by_pose", {}).get("walk"),
+                              "elementy": r.get("clip_pieces", {})},
+            }
+            with open(os.path.join(args.out, "v3_pomiary.json"), "w", encoding="utf-8") as fh:
+                json.dump(meas, fh, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":

@@ -65,6 +65,8 @@ class Canvas:
         self.edge = half - np.abs(self.su)  # distance to the open edge (studs)
         self.inside = self.edge > -0.02
         self.img = np.zeros((h, w, 3), np.float32)
+        self.hgt = np.zeros((h, w), np.float32)  # v3: embroidery relief (0..1), turned into a normal map
+        self.relief = 0.0  # v3: default relief of overlays (0 = flat print), from the style
         self.ppu = w / W  # px per stud
 
     def px(self, su, sv):
@@ -74,14 +76,20 @@ class Canvas:
         v = sv / self.H
         return float(np.interp(v, self.V[::-1, 0], self.half[::-1, 0]))
 
-    def overlay(self, draw_fn):
-        """draw_fn(ImageDraw) on a transparent layer, composited over the image."""
+    def overlay(self, draw_fn, relief=None):
+        """draw_fn(ImageDraw) on a transparent layer, composited over the image. relief (v3): the shapes are raised
+        thread (height = relief) or, negative, engraved; None = the canvas default (cv.relief)."""
         lay = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
         draw_fn(d)
         a = np.asarray(lay, dtype=np.float32) / 255.0
         al = a[..., 3:4]
         self.img = self.img * (1 - al) + a[..., :3] * al
+        r = self.relief if relief is None else relief
+        if r > 0:
+            self.hgt = np.maximum(self.hgt, al[..., 0] * r)
+        elif r < 0:
+            self.hgt = np.minimum(self.hgt, al[..., 0] * r)
 
     def mul(self, m):
         self.img *= m[..., None] if m.ndim == 2 else m
@@ -91,11 +99,27 @@ class Canvas:
 # layers
 
 
-def base(cv, col, weave=0.05, mottle=0.07, weave_period=0.035, diag=False):
+def slub_noise(cv, amount):
+    """Linen slubs: thin uneven threads along and across (stretched noise), no regular checker."""
+    out = np.zeros((cv.h, cv.w), np.float32)
+    for horiz in (True, False):
+        if horiz:
+            small = cv.rng.random((max(2, cv.h // 2), max(2, cv.w // 24))).astype(np.float32)
+        else:
+            small = cv.rng.random((max(2, cv.h // 24), max(2, cv.w // 2))).astype(np.float32)
+        im = Image.fromarray((small * 255).astype(np.uint8), "L").resize((cv.w, cv.h), Image.BICUBIC)
+        a = np.asarray(im, dtype=np.float32) / 255.0 * 2 - 1
+        out += np.sign(a) * np.abs(a) ** 1.6
+    return out * 0.5 * amount
+
+
+def base(cv, col, weave=0.05, mottle=0.07, weave_period=0.035, diag=False, slub=0.0):
     c = hexf(col)
     n1 = value_noise(cv.h, cv.w, max(6, cv.ppu * 0.35), cv.rng)
     n2 = value_noise(cv.h, cv.w, max(3, cv.ppu * 0.08), cv.rng)
     k = 1 + mottle * n1 + mottle * 0.4 * n2
+    if slub > 0:
+        k = k + slub_noise(cv, slub)
     if weave > 0:
         p = weave_period
         if diag:
@@ -373,6 +397,7 @@ def leather(cv, col="#3B2A1F", stitch_edges=True, stitch_rows=None):
 def paint_piece(cv, st, fold=None, row_v=None):
     """Applies a style dict (see astrolog.py STYLES)."""
     kind = st.get("kind", "cloth")
+    cv.relief = st.get("relief", 0.0)
     if kind == "brass":
         brass(cv, st.get("col", "#B08A4A"), st.get("patina", 0.55), st.get("engrave"))
     elif kind == "leather":
@@ -385,7 +410,7 @@ def paint_piece(cv, st, fold=None, row_v=None):
         cv.mul(1 + 0.15 * value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), cv.rng))
     else:
         base(cv, st["col"], weave=st.get("weave", 0.05), mottle=st.get("mottle", 0.07),
-             weave_period=st.get("weave_period", 0.035), diag=st.get("diag", False))
+             weave_period=st.get("weave_period", 0.035), diag=st.get("diag", False), slub=st.get("slub", 0.0))
         if st.get("fold_amount", 0.24) and fold is not None:
             fold_shade(cv, fold, st.get("fold_amount", 0.24), row_v)
         if st.get("gradient"):
@@ -418,27 +443,40 @@ CONST_EDGES = {
 }
 
 
-def big_constellation(cv, name, su, sv, size, col="#D9B45E", rot=0.0, star_col="#F2DDA0"):
+def big_constellation(cv, name, su, sv, size, col="#D9B45E", rot=0.0, star_col="#F2DDA0", thread=1.0):
     """A large embroidered constellation: a solid couched gold thread joining 5-7 eight-point stars."""
     pts0 = CONSTELLATIONS[name]
     ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     pts = [(su + size * (x * ca - y * sa), sv + size * (x * sa + y * ca)) for x, y in pts0]
 
-    def draw(d):
-        pp = [cv.px(a, b) for a, b in pts]
-        lw = max(2, int(0.013 * cv.ppu))
-        shade = rgb8(hexf(col) * 0.55)
+    pp = [cv.px(a, b) for a, b in pts]
+    lw = max(2, int(0.013 * cv.ppu * thread))
+    o = max(1, S)  # 1 px of the final 1024 atlas
+    shade = rgb8(hexf(col) * 0.32)
+    light = rgb8(np.minimum(hexf(col) * 1.45, 1.0))
+
+    def shadow(d):
         for i, j in CONST_EDGES[name]:
             (x0, y0), (x1, y1) = pp[i], pp[j]
-            d.line((x0 + 1, y0 + 1, x1 + 1, y1 + 1), fill=shade, width=lw)
-            d.line((x0, y0, x1, y1), fill=rgb8(hexf(col)), width=lw)
+            d.line((x0 + o, y0 + o, x1 + o, y1 + o), fill=shade, width=lw + o)
         for m, (x, y) in enumerate(pp):
             r = (0.05 if m == 0 else 0.032) * cv.ppu * max(0.6, size / 0.35)
-            d.polygon(star_pts(x + 1, y + 1, r, 8, 0.36, 0), fill=shade)
+            d.polygon(star_pts(x + o, y + o, r * 1.08, 8, 0.36, 0), fill=shade)
+
+    def draw(d):
+        for i, j in CONST_EDGES[name]:
+            (x0, y0), (x1, y1) = pp[i], pp[j]
+            d.line((x0, y0, x1, y1), fill=rgb8(hexf(col)), width=lw)
+            # the light edge of the couched thread (upper left)
+            d.line((x0 - o * 0.5, y0 - o * 0.5, x1 - o * 0.5, y1 - o * 0.5), fill=light, width=max(1, lw // 3))
+        for m, (x, y) in enumerate(pp):
+            r = (0.05 if m == 0 else 0.032) * cv.ppu * max(0.6, size / 0.35)
             d.polygon(star_pts(x, y, r, 8, 0.36, 0), fill=rgb8(hexf(col)))
+            d.polygon(star_pts(x - o * 0.5, y - o * 0.5, r * 0.62, 8, 0.36, 0), fill=light)
             d.polygon(star_pts(x, y, r * 0.55, 4, 0.3, -45), fill=rgb8(hexf(star_col)))
             d.ellipse((x - r * 0.16, y - r * 0.16, x + r * 0.16, y + r * 0.16), fill=rgb8(hexf("#FFF1CF")))
-    cv.overlay(draw)
+    cv.overlay(shadow, relief=0.0)
+    cv.overlay(draw, relief=1.0)
 
 
 def stars_zones(cv, density, cols, size=(0.02, 0.045), bottom=0.0, top=0.0, edges=0.0, sparse=0.0, seed_avoid=()):
