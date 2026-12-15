@@ -1,18 +1,35 @@
-"""Body variant C "Heroiczny" (docs/zespol/postac/KARTA.md, Ciało): a stylised R15 body for Vaelthorn instead of the
-block body (owner 2026-12-15: "za bardzo kwadratowa, boxy"; not a human body, a bit slimmer).
+"""Body variant C "Heroiczny" v2 (docs/zespol/postac/KARTA.md, Ciało): a stylised R15 body for Vaelthorn instead of
+the block body (owner 2026-12-15: "za bardzo kwadratowa, boxy"; not a human body, a bit slimmer).
 
-A fantasy-game hero, not a realistic one: no muscles, no fingers (the hand is a rounded mitten with a thumb lobe), a
-triangle silhouette (shoulders ~1.95, waist ~1.15, hips ~1.35, the chest a little forward), round limbs that taper
-(upper arm 0.6 -> forearm 0.5, thigh 0.62 -> calf 0.48), legs ~10% longer against the torso than the block body's,
-feet like boots with a toe. The head is the block head from Roblox's template, unchanged (the game's faces and hair
-fit it), on a short round neck. Every joint is a ball: a limb's end is a half sphere round its joint and the next
-part starts with a smaller sphere round the same point, so bending never opens a gap.
+A fantasy-game hero, not a realistic one: no muscles, no fingers (a rounded mitten with a thumb lobe), a triangle
+silhouette but a moderate one (shoulders 1.8 across the torso, waist ~1.1, hips ~1.4, the chest a little forward),
+round limbs that taper (upper arm 0.5 -> forearm 0.43, thigh 0.69 -> calf 0.54), legs ~10% longer against the torso
+than the block body's, and boots: a sole with a heel and an arch, a toe, a shaft with a turned-down cuff. The head is
+the block head from Roblox's template, unchanged (the game's faces and hair fit it), on a short round neck.
+
+Every joint is a ball inside a ball: a limb's end is a dome round its joint and the next part starts with a smaller
+dome round the same point, so bending never opens a gap. Round the elbows, wrists and knees the normals are made
+cylindrical (along the limb), so where the two domes cut each other there is no shading ring; the shoulder is a low,
+flat cap under the torso's shoulder line, so the shoulder runs down into the arm without a ball.
+
+v2 against v1 (critic 3.2/5): boots instead of bare oval feet, ankle 0.1 higher; shoulders 1.95 -> 1.8, thighs and
+calves 12% thicker; the joint rings shaded away, the shoulder cap 20% smaller and lower; renders with a trial outfit
+(short shirt, knee breeches as plain shells over the body, the boots).
+
+API (outfit modellers import it as the base body, like cialo_b):
+
+    import cialo_c
+    body = cialo_c.build(templates)   # adds to the current scene (lclib.clear() first if you want it empty)
+    body.parts["LeftUpperArm"]        # 15 R15 parts (Roblox names), each skinned rigidly to its bone (= body.geo)
+    body.arm                          # the armature, bones named like lclib.BONES, heads at the joints
+    body.joints["LeftElbow"]          # Motor6D pivots (world Vector), Roblox joint names
+    body.pose("walk")                 # "rest" / "walk" / "reach" / "sit" (lclib.set_pose)
 
     /tmp/bpyenv/bin/python -I tools/postac/cialo_c.py --templates DIR --out DIR [--no-render]
         DIR (templates): Roblox's BlockyCharacter.fbx (not in the repo)
-        -> OUT/cialo_c.glb (15 parts skinned rigidly to the R15 armature), OUT/v1_cialo_c.png (rest and walk, front,
-           3/4, side, back), OUT/v1_porownanie.png (block body | variant C, front and side, same camera), the
-           measurements on stdout
+        -> OUT/cialo_c_v2.glb (15 parts skinned rigidly to the R15 armature, materials skin / boot / sole),
+           OUT/v2_widoki.png (rest and walk, front, 3/4, side, back, trial outfit), OUT/v2_zblizenie.png (boot,
+           knee and elbow close up, bare body), the measurements on stdout
 
 Blender axes as tools/layered/lclib.py: +Z up, the figure faces -Y, its left is +X; 1 unit = 1 stud.
 """
@@ -24,31 +41,34 @@ import sys
 
 import bpy  # noqa: I001 (first: bpy as a module brings bmesh and mathutils)
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "layered"))
 import lclib as L  # noqa: E402
 
 SKIN = "#D9B596"
+BOOT = "#4A3326"
+SOLE_C = "#211A15"
 SHIRT = "#2F4652"
-SHORTS = "#CFC7B6"
+PANTS = "#6B5A47"
 
 # ---------------------------------------------------------------------------------------------------------------
 # proportions (left side; the right side is the mirror in x)
 
 SOLE = -2.10  # the block body's sole is at -2.003: the legs are longer
 HEAD_DZ = 0.014  # the template head moved up a hair (its bottom at 1.95): room for the neck
+LEG = 1.12  # v2: thighs and calves 12% thicker than v1
 
 PIVOT = {
     "LowerTorso": Vector((0.0, 0.0, 0.0)),
     "UpperTorso": Vector((0.0, 0.0, 0.42)),  # waist
     "Head": Vector((0.0, 0.0, 1.86)),  # neck
-    "LeftUpperArm": Vector((1.12, 0.0, 1.47)),  # shoulder
-    "LeftLowerArm": Vector((1.20, 0.02, 0.94)),  # elbow
-    "LeftHand": Vector((1.21, 0.0, 0.32)),  # wrist
+    "LeftUpperArm": Vector((0.95, 0.0, 1.36)),  # shoulder (v1 1.12, 1.47: in with the narrower torso, and lower)
+    "LeftLowerArm": Vector((1.01, 0.02, 0.84)),  # elbow
+    "LeftHand": Vector((1.02, 0.0, 0.27)),  # wrist
     "LeftUpperLeg": Vector((0.36, 0.0, 0.0)),  # hip
-    "LeftLowerLeg": Vector((0.36, -0.01, -0.98)),  # knee
-    "LeftFoot": Vector((0.36, 0.0, -1.84)),  # ankle
+    "LeftLowerLeg": Vector((0.36, -0.01, -0.93)),  # knee
+    "LeftFoot": Vector((0.36, 0.0, -1.74)),  # ankle (v1 -1.84)
 }
 for _k in list(PIVOT):
     if _k.startswith("Left"):
@@ -57,8 +77,17 @@ for _k in list(PIVOT):
 PIVOT["Root"] = Vector((0, 0, 0))
 PIVOT["HumanoidRootNode"] = Vector((0, 0, 0))
 
+# Roblox Motor6D name -> the bone whose head is that joint
+JOINT_BONE = {
+    "Root": "LowerTorso", "Waist": "UpperTorso", "Neck": "Head",
+    "LeftShoulder": "LeftUpperArm", "LeftElbow": "LeftLowerArm", "LeftWrist": "LeftHand",
+    "RightShoulder": "RightUpperArm", "RightElbow": "RightLowerArm", "RightWrist": "RightHand",
+    "LeftHip": "LeftUpperLeg", "LeftKnee": "LeftLowerLeg", "LeftAnkle": "LeftFoot",
+    "RightHip": "RightUpperLeg", "RightKnee": "RightLowerLeg", "RightAnkle": "RightFoot",
+}
+
 N_LIMB = 12  # points round a limb ring
-N_TORSO = 22  # points round a torso ring
+N_TORSO = 20  # points round a torso ring
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -170,19 +199,22 @@ class Mesh:
 def upper_torso():
     m = Mesh()
     n = N_TORSO
-    # (z, hx, hy_back, hy_front, cy): waist 1.15, chest forward, shoulders 1.95, the trapezius sloping to the neck
+    # (z, hx, hy_back, hy_front, cy): waist 1.1, chest forward, shoulders 1.8 (v1 1.95), the trapezius sloping to the
+    # neck and on, over the low shoulder cap, into the arm
     prof = [
-        (0.36, 0.53, 0.30, 0.30, 0.0),
-        (0.46, 0.585, 0.33, 0.33, 0.0),
-        (0.72, 0.66, 0.35, 0.36, 0.0),
-        (1.00, 0.79, 0.38, 0.43, 0.0),
-        (1.26, 0.90, 0.40, 0.48, 0.0),
-        (1.48, 0.965, 0.39, 0.45, 0.0),
-        (1.63, 0.975, 0.34, 0.37, 0.0),
-        (1.73, 0.88, 0.29, 0.30, 0.0),
-        (1.81, 0.50, 0.235, 0.235, 0.0),
+        (0.24, 0.64, 0.35, 0.35, 0.0),  # flush with the hips' top (lower torso), normals matched: no belt ring
+        (0.34, 0.60, 0.335, 0.335, 0.0),
+        (0.46, 0.56, 0.32, 0.32, 0.0),
+        (0.72, 0.62, 0.34, 0.35, 0.0),
+        (1.00, 0.73, 0.37, 0.41, 0.0),
+        (1.24, 0.835, 0.385, 0.45, 0.0),
+        (1.55, 0.90, 0.335, 0.37, 0.0),
+        (1.65, 0.80, 0.29, 0.30, 0.0),
+        (1.74, 0.55, 0.245, 0.25, 0.0),
+        (1.80, 0.36, 0.225, 0.225, 0.0),
     ]
-    rings = [ring(0, cy, z, hx, hb, n, 2.3 if z < 1.7 else 2.0, front=hf) for z, hx, hb, hf, cy in prof]
+    rings = [ring(0, cy, z, hx, hb, n, 2.4 if z < 0.3 else 2.3 if z < 1.7 else 2.0, front=hf)
+             for z, hx, hb, hf, cy in prof]
     # the neck, round, into the head (its bottom at 1.95)
     for z, r in ((1.87, 0.222), (2.0, 0.21)):
         rings.append(ring(0, 0.0, z, r, r * 0.95, n))
@@ -195,11 +227,11 @@ def lower_torso():
     n = N_TORSO
     prof = [
         (-0.16, 0.42, 0.26),
-        (-0.08, 0.60, 0.33),
-        (0.04, 0.665, 0.37),
-        (0.18, 0.675, 0.37),
-        (0.47, 0.575, 0.325),
-        (0.56, 0.52, 0.29),
+        (0.0, 0.67, 0.36),
+        (0.16, 0.685, 0.365),
+        (0.30, 0.60, 0.33),
+        (0.42, 0.53, 0.30),
+        (0.50, 0.47, 0.27),
     ]
     rings = [ring(0, 0, z, hx, hy, n, 2.4) for z, hx, hy in prof]
     m.loft(rings, Vector((0, 0.0, -0.21)), None)
@@ -209,16 +241,18 @@ def lower_torso():
 def upper_arm():
     m = Mesh()
     S, E = PIVOT["LeftUpperArm"], PIVOT["LeftLowerArm"]
-    mid = [(1.05, 1.185, 0.01, 0.275, 0.28), (1.25, 1.16, 0.0, 0.295, 0.30)]
-    m.limb(S, (0.31, 0.30), mid, E, (0.262, 0.262), m_top=2, top_h=0.25)
+    # the shoulder cap: radius 0.25 (v1 0.31, -20%), a low flat dome (0.17 high): its top (1.57) under the torso's
+    # shoulder line, so the line runs from the neck over the cap down the arm
+    mid = [(1.0, 1.0, 0.01, 0.222, 0.228), (1.19, 0.98, 0.0, 0.24, 0.245)]
+    m.limb(S, (0.25, 0.25), mid, E, (0.212, 0.212), m_top=2, top_h=0.17, bot_h=0.16)
     return m
 
 
 def lower_arm():
     m = Mesh()
     E, W = PIVOT["LeftLowerArm"], PIVOT["LeftHand"]
-    mid = [(0.50, 1.21, 0.0, 0.19, 0.195), (0.76, 1.205, 0.015, 0.245, 0.25)]
-    m.limb(E, (0.25, 0.25), mid, W, (0.168, 0.172), m_top=2, m_bot=1)
+    mid = [(0.45, 1.02, 0.0, 0.165, 0.17), (0.68, 1.015, 0.015, 0.21, 0.215)]
+    m.limb(E, (0.204, 0.204), mid, W, (0.15, 0.152), m_top=1, m_bot=1, bot_h=0.11)
     return m
 
 
@@ -226,55 +260,88 @@ def hand():
     m = Mesh()
     W = PIVOT["LeftHand"]
     n = N_LIMB
+    x0, z0 = W.x + 0.005, W.z
     # a mitten: flat across the palm (x), wide front to back (y), rounded tip
-    prof = [(0.17, 1.215, -0.015, 0.13, 0.215), (0.02, 1.215, -0.025, 0.135, 0.23), (-0.10, 1.215, -0.025, 0.12, 0.2)]
-    eqt = ring(W.x, W.y, W.z, 0.158, 0.165, n)
+    prof = [(z0 - 0.15, x0, -0.015, 0.125, 0.205), (z0 - 0.29, x0, -0.025, 0.13, 0.22),
+            (z0 - 0.40, x0, -0.025, 0.115, 0.19)]
+    eqt = ring(W.x, W.y, W.z, 0.142, 0.146, n)
     rings = [ring(cx, cy, z, hx, hy, n) for z, cx, cy, hx, hy in prof]
-    low, pole = dome(rings[-1], Vector((1.215, -0.025, -0.10)), 0.12, 2, up=False)
+    low, pole = dome(rings[-1], Vector((x0, -0.025, z0 - 0.40)), 0.115, 1, up=False)
     rings = list(reversed(low)) + list(reversed(rings)) + [eqt]
-    high, tp = dome(eqt, W, 0.155, 1, up=True)
+    high, tp = dome(eqt, W, 0.14, 1, up=True)
     m.loft(rings + high, pole, tp)
     # the thumb lobe, in front and towards the body
-    m.ellipsoid(Vector((1.145, -0.17, 0.10)), (0.075, 0.085, 0.13), n=8, m=1)
+    m.ellipsoid(Vector((x0 - 0.07, -0.16, z0 - 0.21)), (0.072, 0.08, 0.125), n=6, m=1)
     return m
 
 
 def upper_leg():
     m = Mesh()
     H, K = PIVOT["LeftUpperLeg"], PIVOT["LeftLowerLeg"]
-    mid = [(-0.62, 0.36, -0.01, 0.275, 0.28), (-0.30, 0.365, 0.0, 0.305, 0.31)]
-    m.limb(H, (0.31, 0.31), mid, K, (0.248, 0.248), m_top=1)
+    g = LEG
+    mid = [(-0.60, 0.36, -0.01, 0.275 * g, 0.28 * g), (-0.28, 0.365, 0.0, 0.305 * g, 0.31 * g)]
+    m.limb(H, (0.31 * g, 0.31 * g), mid, K, (0.245 * g, 0.245 * g), m_top=1, bot_h=0.17)
     return m
 
 
 def lower_leg():
     m = Mesh()
     K, A = PIVOT["LeftLowerLeg"], PIVOT["LeftFoot"]
-    mid = [(-1.55, 0.36, 0.0, 0.2, 0.2), (-1.22, 0.36, 0.015, 0.24, 0.245)]
-    m.limb(K, (0.236, 0.236), mid, A, (0.18, 0.18), m_top=2, m_bot=1)
+    g = LEG
+    mid = [(-1.47, 0.36, 0.0, 0.2 * g, 0.2 * g), (-1.20, 0.36, 0.015, 0.24 * g, 0.245 * g)]
+    m.limb(K, (0.236 * g, 0.236 * g), mid, A, (0.17 * g, 0.17 * g), m_top=1, m_bot=1)
     return m
 
 
+# the boot, lengthwise from the heel (+y) to the toe (-y): (y, bottom, sole top, top, half width), z from SOLE
+BOOT_SECTIONS = [
+    (0.255, 0.015, 0.125, 0.27, 0.15),
+    (0.215, 0.0, 0.13, 0.40, 0.205),
+    (0.03, 0.0, 0.13, 0.40, 0.215),
+    (-0.06, 0.045, 0.085, 0.34, 0.21),
+    (-0.25, 0.0, 0.06, 0.265, 0.238),
+    (-0.50, 0.012, 0.068, 0.20, 0.212),
+    (-0.60, 0.035, 0.085, 0.165, 0.15),
+]
+BOOT_TIP = (-0.645, 0.065, 0.13)  # (y, z, -)
+
+
+def boot_section(cx, cy, zb, zs, zt, w):
+    """13 points round a boot's cross-section (x across, z up), counter-clockwise seen from the toe: a flat sole with
+    a lip (the sole a little wider than the upper, so it reads as a sole), the upper rounded to the instep."""
+    right = [
+        (0.84 * w, zb),
+        (w, zb + min(0.02, (zs - zb) * 0.4)),
+        (w, zs),
+        (0.9 * w, zs + 0.012),
+        (0.93 * w, zs + 0.5 * (zt - zs)),
+        (0.62 * w, zt - 0.12 * (zt - zs)),
+    ]
+    pts = [(x, z) for x, z in right] + [(0.0, zt)] + [(-x, z) for x, z in reversed(right)]
+    return [Vector((cx + x, cy, z)) for x, z in pts]
+
+
 def foot():
-    """A boot: flat sole, the toe forward (-y) and a little up, heel round, the ankle a ball."""
+    """A boot: sole with a heel block and an arch, a toe, a shaft round the ankle with a turned-down cuff."""
     m = Mesh()
     A = PIVOT["LeftFoot"]
-    n = 14
     cx = A.x + 0.01
-    # (z, hx, back, front, cy)
+    rings = [boot_section(cx, A.y + y, SOLE + zb, SOLE + zs, SOLE + zt, w) for y, zb, zs, zt, w in BOOT_SECTIONS]
+    # lofted heel (first) to toe (last); the caps: a pole behind the heel, a pole at the toe tip
+    m.loft(rings, Vector((cx, A.y + 0.275, SOLE + 0.13)), Vector((cx, A.y + BOOT_TIP[0], SOLE + BOOT_TIP[1])))
+    # the shaft and the cuff, round the ankle (the leg comes down into it)
+    n = 10
+    sc = Vector((A.x, A.y + 0.025, 0))
     prof = [
-        (SOLE, 0.245, 0.245, 0.53, 0.0),
-        (SOLE + 0.045, 0.265, 0.27, 0.62, 0.0),
-        (SOLE + 0.12, 0.265, 0.275, 0.60, 0.0),
-        (SOLE + 0.18, 0.24, 0.26, 0.45, 0.0),
-        (SOLE + 0.22, 0.205, 0.225, 0.29, 0.0),
-        (A.z, 0.18, 0.19, 0.2, 0.0),
+        (SOLE + 0.22, 0.215, 0.23),
+        (A.z + 0.12, 0.238, 0.245),  # a decagon: its flats (0.95 r) clear the 12-sided leg inside
+        (A.z + 0.135, 0.268, 0.274),  # the cuff, turned down
+        (A.z + 0.22, 0.275, 0.28),
+        (A.z + 0.26, 0.268, 0.273),
+        (A.z + 0.275, 0.24, 0.245),
     ]
-    rings = [ring(cx, cy, z, hx, hb, n, 2.2, front=hf) for z, hx, hb, hf, cy in prof]
-    eq = ring(A.x, A.y, A.z, 0.172, 0.172, n)
-    rings[-1] = eq
-    high, tp = dome(eq, A, 0.17, 1, up=True)
-    m.loft(rings + high, Vector((cx, 0.08, SOLE)), tp, flat_bottom=True)
+    sh = [ring(sc.x, sc.y, z, hx, hy, n) for z, hx, hy in prof]
+    m.loft(sh, None, Vector((sc.x, sc.y, A.z + 0.25)))
     return m
 
 
@@ -295,17 +362,31 @@ BUILDERS = {
     "RightFoot": (foot, True),
 }
 
+# where the shading is made cylindrical: part -> [(joint bone, the limb's other end bone, band half height)]
+SMOOTH_JOINTS = {
+    "UpperArm": [("LowerArm", "UpperArm", 0.24)],
+    "LowerArm": [("LowerArm", "Hand", 0.24), ("Hand", "LowerArm", 0.17)],
+    "Hand": [("Hand", "LowerArm", 0.15)],
+    "UpperLeg": [("LowerLeg", "UpperLeg", 0.28)],
+    "LowerLeg": [("LowerLeg", "Foot", 0.28)],
+}
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # the body
 
 
-class Body:
-    """Like lclib.Body for what set_pose and the renders need: `arm` (the R15 armature), `geo` (part -> object)."""
+class Body(L.Body):
+    """lclib.Body plus `.parts` (= `.geo`), `.joints` (Roblox Motor6D names), `.pose(name)`."""
 
     def __init__(self):
-        self.arm = None
-        self.geo = {}
+        super().__init__()
+        self.parts = self.geo
+        self.joints = {}
+        self.tris = {}
+
+    def pose(self, name):
+        L.set_pose(self, name)
 
 
 def bone_table():
@@ -319,19 +400,61 @@ def bone_table():
     return out
 
 
-def finish(ob):
+def smoothstep(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+def finish(ob, part):
+    """Weighted normals (the flat soles stay flat), then round the elbows, wrists and knees the normals turned
+    cylindrical about the limb's axis, blending back to the surface's own within the band: the parent's dome and the
+    child's start, where they cut each other, shade the same, so there is no ring."""
     wn = ob.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
     wn.keep_sharp = True
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.modifier_apply(modifier=wn.name)
+    side = "Left" if part.startswith("Left") else "Right" if part.startswith("Right") else ""
+    rules = SMOOTH_JOINTS.get(part[len(side):]) if side else None
+    me = ob.data
+    vn = [Vector(v.normal) for v in me.vertices]
+    if part == "UpperTorso":  # where it overlaps the hips, the normals of the hips' surface (outward, a bit down)
+        for v in me.vertices:
+            if v.co.z < 0.36:
+                rad = Vector((v.co.x, v.co.y, 0))
+                if rad.length > 0.2:
+                    t = 1.0 - smoothstep(0.28, 0.36, v.co.z)
+                    vn[v.index] = vn[v.index].lerp((rad.normalized() + Vector((0, 0, -0.25))).normalized(), t)
+        me.normals_split_custom_set_from_vertices([tuple(n.normalized()) for n in vn])
+        return
+    if not rules:
+        return
+    for jb, _other, band in rules:
+        c = PIVOT[side + jb]
+        # the axis of the limb through this joint: the segment it belongs to (elbow: the upper arm's line)
+        seg = (PIVOT[side + ("UpperArm" if jb == "LowerArm" else "UpperLeg" if jb == "LowerLeg" else "LowerArm")] - c)
+        ax = seg.normalized()
+        for v in me.vertices:
+            d = v.co - c
+            h = d.dot(ax)
+            if abs(h) > band:
+                continue
+            rad = d - ax * h
+            if rad.length < 0.05:
+                continue
+            t = 1.0 - smoothstep(0.55 * band, band, abs(h))
+            vn[v.index] = vn[v.index].lerp(rad.normalized(), t).normalized()
+    me.normals_split_custom_set_from_vertices([tuple(n) for n in vn])
 
 
 def build(templates, prefix="C_"):
+    """Builds body C in the current scene; returns a Body."""
     body = Body()
-    body.arm = L.build_armature(bone_table(), name=prefix + "Armature")
+    body.bones = bone_table()
+    body.joints = {j: PIVOT[b].copy() for j, b in JOINT_BONE.items()}
+    body.arm = L.build_armature(body.bones, name=prefix + "Armature")
     for part, (fn, mirror) in BUILDERS.items():
         ob = fn().to_object(prefix + part, mirror=mirror)
-        finish(ob)
+        finish(ob, part)
         L.skin_whole(ob, body.arm, part)
         body.geo[part] = ob
     # the head: the template's block head, unchanged
@@ -339,33 +462,60 @@ def build(templates, prefix="C_"):
     src = next(o for o in new if o.name == "Head_Geo")
     me = L.baked_mesh(src, prefix + "Head")
     L.remove(new)
-    me.transform(__import__("mathutils").Matrix.Translation((0, 0, HEAD_DZ)))
+    me.transform(Matrix.Translation((0, 0, HEAD_DZ)))
     ob = L.link(bpy.data.objects.new(prefix + "Head", me))
     L.skin_whole(ob, body.arm, "Head")
     body.geo["Head"] = ob
+    for k, o in body.geo.items():
+        body.tris[k] = sum(len(p.vertices) - 2 for p in o.data.polygons)
     bpy.context.view_layer.update()
     return body
 
 
-def load_block(templates):
-    """The block body (lclib's loader without the clothing cage), for the comparison."""
-    body = Body()
-    new = L.import_fbx(os.path.join(templates, L.BLOCKY))
-    src = next(o for o in new if o.type == "ARMATURE")
-    W = src.matrix_world
-    bones = {}
-    for b in src.data.bones:
-        if b.name in L.BONE_NAMES:
-            zz = (W.to_3x3() @ b.matrix_local.to_3x3()).col[2].normalized()
-            bones[b.name] = (W @ b.head_local, W @ b.tail_local, zz)
-    meshes = {o.name[:-4]: L.baked_mesh(o, "B_" + o.name) for o in new if o.type == "MESH" and o.name.endswith("_Geo")}
-    L.remove(new)
-    body.arm = L.build_armature(bones, name="B_Armature")
-    for part, me in meshes.items():
-        ob = L.link(bpy.data.objects.new("B_" + part, me))
-        L.skin_whole(ob, body.arm, part)
-        body.geo[part] = ob
-    return body
+# ---------------------------------------------------------------------------------------------------------------
+# the trial outfit (renders only: plain shells over the body, each skinned to its part)
+
+
+def shell(body, part, keep, off, name, thick=0.018):
+    """A copy of `part`'s faces for which keep(centre) is true, pushed out `off` along the normals, with a thickness
+    (a hem where it is cut)."""
+    src = body.geo[part]
+    me = src.data.copy()
+    me.name = name
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(f.calc_center_median())], context="FACES")
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * (off(v.co) if callable(off) else off)
+    bm.to_mesh(me)
+    bm.free()
+    for a in [a.name for a in me.attributes if a.name in ("custom_normal", "sharp_face")]:
+        me.attributes.remove(me.attributes[a])
+    ob = L.link(bpy.data.objects.new(name, me))
+    for p in me.polygons:
+        p.use_smooth = True
+    so = ob.modifiers.new("Solidify", "SOLIDIFY")
+    so.thickness = thick
+    so.offset = 1.0
+    so.use_rim = True
+    L.skin_whole(ob, body.arm, part)
+    ob.modifiers.move(len(ob.modifiers) - 1, 0)  # the armature after the solidify
+    return ob
+
+
+def trial_outfit(body):
+    """Short-sleeved shirt (to the hip, sleeves to mid upper arm), knee breeches, the boots are the body's."""
+    out = []
+    # the shirt's hem flares a little over the breeches' waistband (no two shells at the same distance)
+    hem = lambda c: 0.03 + 0.028 * (1.0 - smoothstep(0.26, 0.46, c.z))  # noqa: E731
+    out.append((shell(body, "UpperTorso", lambda c: c.z < 1.76, hem, "O_Shirt"), "shirt"))
+    for s in ("Left", "Right"):
+        out.append((shell(body, s + "UpperArm", lambda c: c.z > 1.06, 0.02, "O_Sleeve" + s, 0.014), "shirt"))
+        kz = PIVOT[s + "LowerLeg"].z + 0.10
+        out.append((shell(body, s + "UpperLeg", lambda c, kz=kz: c.z > kz, 0.028, "O_Leg" + s), "pants"))
+    out.append((shell(body, "LowerTorso", lambda c: c.z < 0.30, 0.032, "O_Pants"), "pants"))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -407,31 +557,33 @@ def width_at(body, part, z0, z1):
     return 2 * max(abs(p.x) for p in pts) if pts else 0.0
 
 
+def depth_at(body, part, z0, z1):
+    pts = [p for p in evaluated_points(body.geo[part]) if z0 <= p.z <= z1]
+    return (max(p.x for p in pts) - min(p.x for p in pts)) if pts else 0.0
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # materials and renders
 
 
-def dress(body, mats, sleeve_z, shorts_z, neck_z=1.83):
-    """Skin everywhere, the base shirt on the UpperTorso (and short sleeves above `sleeve_z`), the shorts on the
-    LowerTorso and the thighs above `shorts_z`."""
-    skin, shirt, shorts = mats
+def is_sole(part, c):
+    """A boot face that belongs to the sole (dark): under the lip line, higher under the heel."""
+    A = PIVOT[part]
+    under_heel = c.y - A.y > -0.01
+    return c.z < SOLE + (0.128 if under_heel else 0.064) and abs(c.y - A.y) < 0.66
+
+
+def paint_body(body, mats):
+    """skin / boot / sole materials on the body (also what the .glb carries)."""
+    skin, boot, sole = mats
     for part, ob in body.geo.items():
         me = ob.data
         me.materials.clear()
-        for m in (skin, shirt, shorts):
+        for m in (skin, boot, sole):
             me.materials.append(m)
+        foot = part.endswith("Foot")
         for p in me.polygons:
-            c = p.center
-            k = 0
-            if part == "UpperTorso":
-                k = 1 if c.z < neck_z else 0
-            elif part == "LowerTorso":
-                k = 2
-            elif part.endswith("UpperArm") and c.z > sleeve_z:
-                k = 1
-            elif part.endswith("UpperLeg") and c.z > shorts_z:
-                k = 2
-            p.material_index = k
+            p.material_index = (2 if is_sole(part, p.center) else 1) if foot else 0
 
 
 def setup_scene(samples=24, res=(300, 440)):
@@ -456,20 +608,23 @@ def setup_scene(samples=24, res=(300, 440)):
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 6.4
     sc.camera = cam
-    mats = (
-        L.preview_material("skin", L.hex_rgb(SKIN), "Plastic"),
-        L.preview_material("shirt", L.hex_rgb(SHIRT)),
-        L.preview_material("shorts", L.hex_rgb(SHORTS)),
-    )
+    mats = {
+        "skin": L.preview_material("skin", L.hex_rgb(SKIN), "Plastic"),
+        "boot": L.preview_material("boot", L.hex_rgb(BOOT), "Leather"),
+        "sole": L.preview_material("sole", L.hex_rgb(SOLE_C), "Leather"),
+        "shirt": L.preview_material("shirt", L.hex_rgb(SHIRT)),
+        "pants": L.preview_material("pants", L.hex_rgb(PANTS)),
+    }
     return cam, mats
 
 
-def shoot(cam, view, path, centre=Vector((0, 0, 0.55))):
+def shoot(cam, view, path, centre=Vector((0, 0, 0.55)), scale=6.4, yaw=None):
     from PIL import Image
 
     sc = bpy.context.scene
-    yaw = math.radians(L.VIEWS[view][0])
+    yaw = math.radians(L.VIEWS[view][0] if yaw is None else yaw)
     d = Vector((math.sin(yaw), -math.cos(yaw), 0.18)).normalized()
+    cam.data.ortho_scale = scale
     cam.location = centre + d * 12
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = path
@@ -479,19 +634,14 @@ def shoot(cam, view, path, centre=Vector((0, 0, 0.55))):
     return im
 
 
-def show(body, on):
-    for ob in body.geo.values():
-        ob.hide_render = not on
-
-
 def render_sheet(body, cam, path, poses=("rest", "walk"), views=("front", "three", "side", "back"), res=(300, 440)):
     from PIL import Image
 
     tiles = []
     for pose in poses:
-        L.set_pose(body, pose)
+        body.pose(pose)
         tiles.append([shoot(cam, v, path + f".{pose}.{v}.png") for v in views])
-    L.set_pose(body, "rest")
+    body.pose("rest")
     w, h = res
     sheet = Image.new("RGB", (w * len(views), h * len(poses)), (40, 40, 40))
     for j, row in enumerate(tiles):
@@ -500,33 +650,30 @@ def render_sheet(body, cam, path, poses=("rest", "walk"), views=("front", "three
     sheet.save(path)
 
 
-def render_compare(block, body, cam, path, res=(300, 440)):
-    """Block body | variant C, front then side, the same orthographic camera: the scale is the same in every tile."""
-    from PIL import Image, ImageDraw
+def render_close(body, cam, path, res=(300, 440)):
+    """The bare body close up: the boot from the 3/4 front, the knee and elbow bent in the walk from the side and
+    3/4, the shoulder from the 3/4 back."""
+    from PIL import Image
 
+    shots = [
+        ("rest", -30.0, Vector((0.36, 0, -1.6)), 1.6),
+        ("walk", -90.0, Vector((0.2, 0, -0.9)), 2.6),
+        ("walk", -38.0, Vector((0.6, 0, 0.6)), 2.6),
+        ("rest", 150.0, Vector((0.5, 0, 1.2)), 2.2),
+    ]
     tiles = []
-    for view in ("front", "side"):
-        for b, label in ((block, "BlockyCharacter"), (body, "wariant C")):
-            show(block, b is block)
-            show(body, b is body)
-            im = shoot(cam, view, path + f".{label}.{view}.png")
-            ImageDraw.Draw(im).text((8, 8), f"{label} - {'przod' if view == 'front' else 'bok'}", fill=(20, 20, 20))
-            tiles.append(im)
-    show(block, False)
-    show(body, True)
+    for pose, yaw, c, s in shots:
+        body.pose(pose)
+        tiles.append(shoot(cam, None, path + f".{pose}.{yaw}.png", centre=c, scale=s, yaw=yaw))
+    body.pose("rest")
     w, h = res
     sheet = Image.new("RGB", (w * len(tiles), h), (40, 40, 40))
     for i, im in enumerate(tiles):
         sheet.paste(im, (i * w, 0))
-    # the sole and the top of the head of both, as lines across (the same camera: the same rows)
     sheet.save(path)
 
 
-def export_glb(body, path, mats):
-    skin = mats[0]
-    for ob in body.geo.values():
-        ob.data.materials.clear()
-        ob.data.materials.append(skin)
+def export_glb(body, path):
     bpy.ops.object.select_all(action="DESELECT")
     body.arm.select_set(True)
     for ob in body.geo.values():
@@ -541,33 +688,41 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--samples", type=int, default=24)
+    ap.add_argument("--only", default="", help="sheet / close: one render only")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     L.clear()
     body = build(a.templates)
     cam, mats = setup_scene(a.samples)
-    export_glb(body, os.path.join(a.out, "cialo_c.glb"), mats)
+    paint_body(body, (mats["skin"], mats["boot"], mats["sole"]))
+    export_glb(body, os.path.join(a.out, "cialo_c_v2.glb"))
     m = measure(body)
-    L.set_pose(body, "walk")
+    body.pose("walk")
     mw = measure(body)
-    L.set_pose(body, "rest")
-    block = load_block(a.templates)
-    mb = measure(block)
-    print("MEASURE variant C: height %.3f (block %.3f, %+.1f%%), shoulders (torso) %.3f, width with arms %.3f "
-          "(block %.3f), waist %.3f, hips %.3f, tris body %d + head %d (block body %d + head %d), walk height %.3f"
-          % (m["height"], mb["height"], 100 * (m["height"] / mb["height"] - 1), m["shoulders"], m["width"],
-             mb["width"], width_at(body, "UpperTorso", 0.44, 0.5), width_at(body, "LowerTorso", 0.0, 0.25),
-             m["tris_body"], m["tris_head"], mb["tris_body"], mb["tris_head"], mw["height"]))
-    print("MEASURE legs/torso: C %.3f block %.3f" % (
-        (PIVOT["LeftUpperLeg"].z - SOLE) / (1.80 - PIVOT["LeftUpperLeg"].z), (0.035 + 2.003) / (1.997 - 0.035)))
+    body.pose("rest")
+    g = lambda part, z0, z1: width_at(body, part, z0, z1)  # noqa: E731
+    print("MEASURE C v2: height %.3f, shoulders (torso) %.3f, width with arms %.3f, waist %.3f, hips %.3f, "
+          "tris body %d + head %d, walk height %.3f" % (
+              m["height"], m["shoulders"], m["width"], g("UpperTorso", 0.44, 0.5), g("LowerTorso", 0.0, 0.25),
+              m["tris_body"], m["tris_head"], mw["height"]))
+    print("MEASURE limbs (diameter in x): upper arm %.3f, forearm %.3f, thigh %.3f, calf %.3f, boot length %.3f" % (
+        depth_at(body, "LeftUpperArm", 1.17, 1.21), depth_at(body, "LeftLowerArm", 0.66, 0.70),
+        depth_at(body, "LeftUpperLeg", -0.3, -0.26), depth_at(body, "LeftLowerLeg", -1.22, -1.18),
+        (lambda p: max(v.y for v in p) - min(v.y for v in p))(evaluated_points(body.geo["LeftFoot"]))))
     print("TRIS", m["tris"])
     if a.no_render:
         return
-    dress(body, mats, 1.25, -0.55)
-    dress(block, mats, 1.45, -0.55, 9.0)
-    show(block, False)
-    render_sheet(body, cam, os.path.join(a.out, "v1_cialo_c.png"))
-    render_compare(block, body, cam, os.path.join(a.out, "v1_porownanie.png"))
+    for ob in bpy.data.objects:  # Cycles: no jagged shadow terminator on the low-poly smooth surfaces
+        if ob.type == "MESH":
+            ob.shadow_terminator_geometry_offset = 0.25
+            ob.shadow_terminator_normal_offset = 0.1
+    if a.only in ("", "close"):
+        render_close(body, cam, os.path.join(a.out, "v2_zblizenie.png"))
+    if a.only in ("", "sheet"):
+        for ob, mk in trial_outfit(body):
+            ob.data.materials.clear()
+            ob.data.materials.append(mats[mk])
+        render_sheet(body, cam, os.path.join(a.out, "v2_widoki.png"))
 
 
 if __name__ == "__main__":
