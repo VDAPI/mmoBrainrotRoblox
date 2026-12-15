@@ -470,7 +470,17 @@ Balance.DEFENCE_TARGETS = {
 	dodgeTime = 1.10, -- B5: fight time against an agile kind / GENERIC
 }
 Balance.GUARD_EHP_MAX = 0.12 -- E1: both traits of the Guardian's set, EHP with / without both - 1
-Balance.PVP_TARGETS = { ratio = 0.90, tickShare = 0.02, tick = { 0.59, 0.61 }, half = 0.55, stun = 0.02 }
+Balance.PVP_TARGETS = {
+	ratio = 0.90,
+	tickShare = 0.02,
+	tick = { 0.59, 0.61 },
+	half = 0.55,
+	stun = 0.02,
+	-- 2026-12-15 pvp_balans (audit pvp_strefy P5): time to kill (s) of every same-level pair (Combat.pvp level
+	-- multiplier and hit knee) at ttkLevels; the owner's aim is 6-15 s, the band allows the edges
+	ttk = { 5, 18 },
+	ttkLevels = { 20, 45, 70, 100 },
+}
 Balance.FORTUNE_UNIQUES = { 1.20, 1.35 } -- G2: Uniques per hour with / without a full Priest of Fortune, profile K1
 
 -- D3 (answer 23): family and class lines at level 100, ItemRoll.bonusRange: the Common range and the Mythic top.
@@ -8822,6 +8832,9 @@ export type SituationCtx = {
 	-- S88 (F1): the target is a player (Balance.pvpDuel): every trait with its PvP rule (STATY 8, mirrors the PvP
 	-- branches of CombatService); nil = against monsters, every number as before
 	pvp: boolean?,
+	-- 2026-12-15 pvp_balans: in PvP, the share Damage.pvpKnee leaves of this player's hits (its lifesteal and Saving
+	-- Blow heal from the hit after the knee); nil = 1
+	kneeShare: number?,
 }
 
 local bossFights: { [string]: BossFight } = {}
@@ -9323,12 +9336,16 @@ function Balance.traitTerms(p: Player, m: any, situation: string | SituationCtx,
 	local stealMul = if pvp then Combat.pvp.lifesteal else 1 -- mirrors Damage.computeDamage (PvP lifesteal)
 	if lifesteal > 0 then
 		-- in PvP the heal comes from the hit after pvpModifier (Damage.computeDamage, CombatService:savingBlow)
-		local steal = math.min(lifesteal, lsCap) / 100 * hitDps * stealMul * (if pvp then Combat.pvpModifier else 1)
+		local steal = math.min(lifesteal, lsCap)
+			/ 100
+			* hitDps
+			* stealMul
+			* (if pvp then Damage.pvpModifier(ctx.level) else 1)
 		termOf(if saving then "savingBlow" else nil, "lifesteal").sustain += steal
 	end
 	if saving then -- mirrors CombatService:savingBlow
 		local pct = if pvp then Traits.pvpValue(saving.value, pvpBy.traitSavingBlow) else saving.value
-		local dealt = hitDps * (if pvp then Combat.pvpModifier else 1)
+		local dealt = hitDps * (if pvp then Damage.pvpModifier(ctx.level) * (ctx.kneeShare or 1) else 1)
 		termOf("savingBlow", "").sustain += Traits.savingSelfShare(pct, lifesteal) / 100 * dealt
 	end
 
@@ -11364,33 +11381,57 @@ local function pvpSide(a: Player, b: Player, o: PvpOpts, seconds: number): PvpSi
 			pvp = pvp,
 		}
 	end
+	-- x hits y (tx, ty: their trait terms): hits and ticks per s, regular attacks that land and one skill per
+	-- skillInterval per s (Concussion's procs, Damage.pvpKnee) and the share Damage.pvpKnee leaves of the average hit
+	local function hitsOn(x: Player, y: Player, tx: any, ty: any): (number, number, number, number)
+		local m = asTarget(y)
+		local v = x.values
+		-- block and the crit resistance of the defender on the attacker's hits (FightSim.dps has neither)
+		local bs = S.basicShare[x.classId] or 0.5
+		local hitShare = 1 - Damage.dodgeChance(m.dodge, v.accuracy or 0)
+		local basic = (1 + (v.basicDmg or 0) / 100) * hitShare
+		local skill = (1 / bs - 1) * (1 + (v.skillDmg or 0) / 100)
+		local basicFrac = basic / math.max(1e-9, basic + skill)
+		local _, _, block = Damage.avoidance(0, 0, 0, Traits.blockChance(y.hooks.block or 0, pvp))
+		local c = math.min(v.critChance or 0, 100) / 100
+		local critDmg = v.critDmg or 150
+		local critFix = (1 + c * (Damage.critMultiplier(critDmg, y.values.critResist) - 1))
+			/ (1 + c * (critDmg / 100 - 1))
+		local hitMul = critFix * (1 - basicFrac * block)
+		if pvp then
+			hitMul *= Damage.pvpModifier(x.level) -- 2026-12-15 pvp_balans: x Combat.pvp level multiplier
+			if o.classLines then
+				hitMul *= Damage.classLineMul(
+					x.hooks[Bonuses.classLine("vs_", y.classId)] or 0,
+					y.hooks[Bonuses.classLine("res_", x.classId)] or 0
+				)
+			end
+		end
+		-- the defender's own traits slow, weaken and stun the attacker (its takenMul)
+		local hits = tx.baseDps * (1 + tx.hitAdd) * hitMul * ty.takenMul
+		local ticks = tx.baseDps * tx.dotAdd * ty.takenMul
+		local procHits = math.max(0.1, v.atkSpeed or 1) * hitShare + 1 / S.skillInterval
+		local share = 1
+		if pvp then
+			-- 2026-12-15 pvp_balans (audit P5): the average hit through Damage.pvpKnee (exact while every hit lies on
+			-- one side of the knee); ticks take the level multiplier and the hit's share, as CombatService's dotBase
+			local hit = hits / procHits
+			share = if hit > 0 then Damage.pvpKnee(hit, y.values.maxHp or 1) / hit else 1
+			hits *= share
+			ticks *= Damage.pvpLevelMul(x.level) * share
+		end
+		return hits, ticks, procHits, share
+	end
 	local ta = Balance.traitTerms(a, asTarget(b), ctxOf(a, b))
 	local tb = Balance.traitTerms(b, asTarget(a), ctxOf(b, a))
-	local m = asTarget(b)
-	local v = a.values
-	-- block and the crit resistance of the defender on the attacker's hits (FightSim.dps has neither)
-	local bs = S.basicShare[a.classId] or 0.5
-	local hitShare = 1 - Damage.dodgeChance(m.dodge, v.accuracy or 0)
-	local basic = (1 + (v.basicDmg or 0) / 100) * hitShare
-	local skill = (1 / bs - 1) * (1 + (v.skillDmg or 0) / 100)
-	local basicFrac = basic / math.max(1e-9, basic + skill)
-	local _, _, block = Damage.avoidance(0, 0, 0, Traits.blockChance(b.hooks.block or 0, pvp))
-	local c = math.min(v.critChance or 0, 100) / 100
-	local critDmg = v.critDmg or 150
-	local critFix = (1 + c * (Damage.critMultiplier(critDmg, b.values.critResist) - 1)) / (1 + c * (critDmg / 100 - 1))
-	local hitMul = critFix * (1 - basicFrac * block)
 	if pvp then
-		hitMul *= Combat.pvpModifier
-		if o.classLines then
-			hitMul *= Damage.classLineMul(
-				a.hooks[Bonuses.classLine("vs_", b.classId)] or 0,
-				b.hooks[Bonuses.classLine("res_", a.classId)] or 0
-			)
-		end
+		-- the defender's lifesteal and Saving Blow heal from its hits after the knee (CombatService)
+		local _, _, _, shareB = hitsOn(b, a, tb, ta)
+		local ctxB = ctxOf(b, a)
+		ctxB.kneeShare = shareB
+		tb = Balance.traitTerms(b, asTarget(a), ctxB)
 	end
-	-- the defender's own traits slow, weaken and stun the attacker (its takenMul)
-	local hits = ta.baseDps * (1 + ta.hitAdd) * hitMul * tb.takenMul
-	local ticks = ta.baseDps * ta.dotAdd * tb.takenMul
+	local hits, ticks, procHits = hitsOn(a, b, ta, tb)
 	local heal = tb.sustain + (b.values.hpRegenCombat or 0)
 	local dps = hits + ticks
 	-- Concussion of the attacker: stuns per s x the stun (mirrors the traitTerms formula; x PvpCcMultiplier)
@@ -11399,7 +11440,6 @@ local function pvpSide(a: Player, b: Player, o: PvpOpts, seconds: number): PvpSi
 	if shock then
 		local onHit = shock.def.onHit :: ItemTraits.OnHit
 		local chance = Traits.chance(shock.value, 0, 1) / 100
-		local procHits = math.max(0.1, v.atkSpeed or 1) * hitShare + 1 / S.skillInterval
 		local per = 1 / ((onHit.gap or 0) + 1 / math.max(1e-9, chance * procHits))
 		stun = per * onHit.duration * (if pvp then Config.PvpCcMultiplier else 1)
 	end
@@ -11417,7 +11457,8 @@ export type PvpDuel = { ab: PvpSide, ba: PvpSide }
 -- F1: a duel of two players of the same level (the S32 convention: basic attacks and skills as SKILL_DPS, no
 -- rotation): time to kill in both directions. Every trait with its PvP rule (traitTerms with ctx.pvp), pvpModifier
 -- once on hits, Combat.pvp.dot once on ticks, block and counter halves, lifesteal half, class lines with
--- classLineCap (`classLines`).
+-- classLineCap (`classLines`); 2026-12-15 pvp_balans: hits and ticks x the level multiplier, the average hit through
+-- Damage.pvpKnee.
 function Balance.pvpDuel(a: Player, b: Player, opts: PvpOpts?): PvpDuel
 	local o: PvpOpts = opts or {}
 	if o.seconds then

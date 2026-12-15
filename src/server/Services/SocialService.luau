@@ -1,7 +1,14 @@
 --!strict
 -- Friends, ignored players, presence and whispers (S133).
---   * Lists in account.social (Logic/Social, limits in Config.Social). A friendship is mutual: a request needs both
---     players on this server (popup with a countdown) and the acceptance writes both accounts. Ending it (or ignoring)
+--   * Lists in account.social (Logic/Social, limits in Config.Social). A friendship is mutual: a request to a player on
+--     this server is a popup with a countdown and the acceptance writes both accounts. 2026-12-15 (audyt-spolecznosc
+--     P2, changes S133): a request by character name or to a player elsewhere (another server or offline) waits in the
+--     target's record (`req`, Config.Social.requestDays) and shows in their friends window (runtime branch
+--     `friendRequests`); accepting there writes the own account and the sender's directly (here) or through their
+--     record (`add`, applied by their server at once through Notify or at their next login). P4: a refusal stops the
+--     same sender for Config.Social.declineWait (`no` in the record), and one player sends at most
+--     Config.Social.invitesMax requests in Config.Social.invitesWindow.
+--   * P7: players met lately (a party, a trade, a duel) go to account.social.recent (Logic/Social.addRecent). Ending it (or ignoring)
 --     writes the own account at once and the other one directly when that player is here; otherwise a "drop" goes to
 --     the other player's record in the DataStore Config.Social.storeName ("Social_<userId>") and a Notify "socialSync"
 --     makes their server apply it now (or their next login does). A drop only removes a friendship older than itself.
@@ -44,7 +51,7 @@ type SocialEntry = Types.SocialEntry
 
 local SocialService = {
 	Name = "SocialService",
-	Deps = { "DataService", "PlayerStateService", "CharacterService", "NameService" },
+	Deps = { "DataService", "PlayerStateService", "CharacterService", "NameService", "PartyService" },
 }
 
 local ONLINE_TOPIC = "Vaelthorn_FriendOnline"
@@ -52,6 +59,7 @@ local ServerId = HttpService:GenerateGUID(false) -- the echo of our own announce
 local ANNOUNCE_GAP = 60 -- s: one "is in the game" per player and minute (character switches)
 
 local DataService: any
+local PartyService: any
 local PlayerStateService: any
 local CharacterService: any
 local NameService: any
@@ -62,35 +70,19 @@ local invites: { [Player]: Invite } = {}
 local synced: { [Player]: boolean } = {}
 local announcedAt: { [number]: number } = {}
 local channels: { [string]: TextChannel } = {}
+local requests: { [Player]: { [string]: Social.Request } } = {} -- P2: the requests waiting for this player
+local sentTimes: { [number]: { number } } = {} -- P4: when each sender sent requests (Social.rateAllow)
+local refused: { [string]: number } = {} -- P4: "<target>:<sender>" -> os.time() of a refusal on this server
 
 -- Record ---------------------------------------------------------------------------------------------------------
 
-type Record = { ignored: { [string]: boolean }, drop: { [string]: number } }
+type Record = Social.Record
 
 local function recordKey(userId: number): string
 	return `Social_{userId}`
 end
 
-local function normalizeRecord(value: any): Record
-	local record: Record = { ignored = {}, drop = {} }
-	if type(value) == "table" then
-		if type(value.ignored) == "table" then
-			for key, flag in value.ignored do
-				if type(key) == "string" and flag == true then
-					record.ignored[key] = true
-				end
-			end
-		end
-		if type(value.drop) == "table" then
-			for key, at in value.drop do
-				if type(key) == "string" and type(at) == "number" then
-					record.drop[key] = at
-				end
-			end
-		end
-	end
-	return record
-end
+local normalizeRecord = Social.normalizeRecord
 
 -- Account lists ----------------------------------------------------------------------------------------------------
 
@@ -152,6 +144,9 @@ local function mirrorIgnores(player: Player)
 	store:update(recordKey(player.UserId), function(current: any?)
 		local record = normalizeRecord(current)
 		record.ignored = wanted
+		for key in wanted do
+			record.req[key] = nil -- an ignored player's request goes too
+		end
 		return record, nil
 	end)
 end
@@ -179,18 +174,33 @@ local function dropOther(userId: number, fromUserId: number)
 	end
 end
 
--- Applies the drops waiting in the player's record and repairs the ignore mirror. Yields.
+-- P2: the requests waiting for the player, as the runtime branch `friendRequests` (newest first; nil when none).
+local function publishRequests(player: Player)
+	if not PlayerStateService.HasState(player) then
+		return
+	end
+	local list = Social.requestList(requests[player] or {})
+	PlayerStateService.Set(player, { "friendRequests" }, if #list > 0 then list else nil)
+end
+
+-- Applies what waits in the player's record: drops (friendships the other side ended), adds (requests the other side
+-- accepted while this player was elsewhere) and requests (shown in the friends window, a toast for new ones), and
+-- repairs the ignore mirror. Yields.
 local function syncRecord(player: Player)
 	local ok, value = store:get(recordKey(player.UserId))
 	if not ok or player.Parent ~= Players then
 		return
 	end
+	local now = os.time()
 	local record = normalizeRecord(value)
+	local pruned = Social.pruneRecord(record, now)
 	local data = copyOf(player)
 	if not data then
 		return
 	end
 	local applied: { [string]: number } = {}
+	local added: { [string]: number } = {}
+	local refusedAdds: { number } = {}
 	local changed = false
 	for key, at in record.drop do
 		applied[key] = at
@@ -200,9 +210,40 @@ local function syncRecord(player: Player)
 			changed = true
 		end
 	end
+	for key, a in record.add do
+		added[key] = a.t
+		local userId = tonumber(key) :: number
+		if data.friends[key] then
+			continue
+		end
+		local okAdd = Social.addFriend(data, userId, { name = a.n, class = a.c, since = a.t })
+		if okAdd then
+			changed = true
+			Net.Fire(player, "Toast", "social.friendAdded", { name = a.n }, "success")
+		else
+			table.insert(refusedAdds, userId) -- ignored meanwhile or a full list: the other side drops it too
+		end
+	end
 	if changed then
 		writeSocial(player, data)
 	end
+	for _, userId in refusedAdds do
+		task.spawn(dropOther, userId, player.UserId)
+	end
+	local known = requests[player] or {}
+	for key, r in record.req do
+		if not known[key] and not data.ignored[key] then
+			Net.Fire(player, "Toast", "friends.request.new", { name = r.n }, "info")
+		end
+	end
+	local waiting: { [string]: Social.Request } = {}
+	for key, r in record.req do
+		if not data.ignored[key] and not data.friends[key] then
+			waiting[key] = r
+		end
+	end
+	requests[player] = waiting
+	publishRequests(player)
 	local mirrorDiffers = false
 	for key in data.ignored do
 		if not record.ignored[key] then
@@ -214,7 +255,13 @@ local function syncRecord(player: Player)
 			mirrorDiffers = true
 		end
 	end
-	if next(applied) == nil and not mirrorDiffers then
+	local stale = false
+	for key in record.req do
+		if not waiting[key] then
+			stale = true
+		end
+	end
+	if next(applied) == nil and next(added) == nil and not mirrorDiffers and not pruned and not stale then
 		return
 	end
 	local wanted: { [string]: boolean } = {}
@@ -223,9 +270,20 @@ local function syncRecord(player: Player)
 	end
 	store:update(recordKey(player.UserId), function(current: any?)
 		local r = normalizeRecord(current)
+		Social.pruneRecord(r, os.time())
 		for key, at in applied do
 			if r.drop[key] == at then
 				r.drop[key] = nil
+			end
+		end
+		for key, t in added do
+			if r.add[key] and r.add[key].t == t then
+				r.add[key] = nil
+			end
+		end
+		for key in r.req do
+			if wanted[key] or (data.friends[key] and not waiting[key]) then
+				r.req[key] = nil
 			end
 		end
 		r.ignored = wanted
@@ -399,12 +457,82 @@ end
 
 -- Friends ----------------------------------------------------------------------------------------------------------
 
+-- P4: remembers a refusal of `fromUserId` by `player` (this server at once, other servers through the record). Yields.
+local function noteRefusal(player: Player, fromUserId: number)
+	local now = os.time()
+	refused[`{player.UserId}:{fromUserId}`] = now
+	store:update(recordKey(player.UserId), function(current: any?)
+		local record = normalizeRecord(current)
+		Social.pruneRecord(record, now)
+		record.no[Social.key(fromUserId)] = now
+		record.req[Social.key(fromUserId)] = nil
+		return record, nil
+	end)
+end
+
+-- P4: whether `player` may send one more request now (counts it when so).
+local function takeSend(player: Player): boolean
+	local ok, kept = Social.rateAllow(sentTimes[player.UserId], os.time())
+	sentTimes[player.UserId] = kept
+	return ok
+end
+
+-- P2: a request to a player who is not on this server (another server or offline): it waits in their record. Yields.
+local function requestFar(player: Player, userId: number): (boolean, string?)
+	local char = character(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	if not takeSend(player) then
+		return false, "social.error.tooManyRequests"
+	end
+	local now = os.time()
+	local fromKey = Social.key(player.UserId)
+	local ok, _, err = store:update(recordKey(userId), function(current: any?)
+		local record = normalizeRecord(current)
+		local put, why = Social.putRequest(record, fromKey, { n = char.name, c = char.class :: string, t = now }, now)
+		if not put then
+			return nil, why
+		end
+		return record, nil
+	end)
+	if not ok then
+		return false, err or "error.internal"
+	end
+	Notify.send(userId, "socialSync", nil)
+	return true, nil
+end
+
+local respondRequest: (player: Player, userId: number, accept: boolean) -> (boolean, string?)
+
+-- A friend request: a popup when the target is on this server, else a request in their record (P2). Yields.
 local function invite(player: Player, userId: number): (boolean, string?)
-	local target = Players:GetPlayerByUserId(userId)
-	if target == player then
+	if userId == player.UserId then
 		return false, "social.error.self"
 	end
-	if not playing(target) or not character(player) then
+	local mine = socialOf(player)
+	if not character(player) or not mine then
+		return false, "error.wrongPhase"
+	end
+	if Social.isFriend(mine, userId) then
+		return false, "social.error.alreadyFriend"
+	end
+	if Social.isIgnored(mine, userId) then
+		return false, "social.error.youIgnore"
+	end
+	if Social.count(mine.friends) >= Config.Social.maxFriends then
+		return false, "social.error.friendsFull"
+	end
+	-- the other one already asked: asking back accepts
+	local waiting = requests[player]
+	if waiting and waiting[Social.key(userId)] then
+		return respondRequest(player, userId, true)
+	end
+	local target = Players:GetPlayerByUserId(userId)
+	if not target then
+		return requestFar(player, userId)
+	end
+	if not playing(target) then
 		return false, "party.error.notFound"
 	end
 	local t = target :: Player
@@ -412,26 +540,43 @@ local function invite(player: Player, userId: number): (boolean, string?)
 	if ignored then
 		return false, ignored
 	end
-	local mine, theirs = socialOf(player), socialOf(t)
-	if not mine or not theirs then
+	local theirs = socialOf(t)
+	if not theirs then
 		return false, "error.wrongPhase"
-	end
-	if Social.isFriend(mine, userId) then
-		return false, "social.error.alreadyFriend"
-	end
-	if Social.count(mine.friends) >= Config.Social.maxFriends then
-		return false, "social.error.friendsFull"
 	end
 	if Social.count(theirs.friends) >= Config.Social.maxFriends then
 		return false, "social.error.targetFull"
 	end
 	local pending = invites[t]
 	if pending and pending.expiresAt > os.clock() then
-		return false, "party.error.pending"
+		return false, if pending.from == player then "social.error.requestPending" else "social.error.inviteWaiting"
+	end
+	local refusedAt = refused[`{t.UserId}:{player.UserId}`]
+	if refusedAt and os.time() - refusedAt < Config.Social.declineWait then
+		return false, "social.error.declinedWait"
+	end
+	if not takeSend(player) then
+		return false, "social.error.tooManyRequests"
 	end
 	invites[t] = { from = player, expiresAt = os.clock() + Config.Social.inviteSeconds }
 	Net.Fire(t, "FriendInvited", nameOf(player), Config.Social.inviteSeconds)
 	return true, nil
+end
+
+-- P2: a request by character name (this server first, then any account through NameService). Yields.
+local function inviteByName(player: Player, name: string): (boolean, string?)
+	local here = findHere(name)
+	if here then
+		return invite(player, here.UserId)
+	end
+	local ok, userId = NameService.Lookup(name)
+	if not ok then
+		return false, "error.internal"
+	end
+	if not userId then
+		return false, "social.error.noSuchName"
+	end
+	return invite(player, userId)
 end
 
 local function respond(player: Player, accept: boolean): (boolean, string?)
@@ -443,6 +588,7 @@ local function respond(player: Player, accept: boolean): (boolean, string?)
 	local from = pending.from
 	if not accept then
 		Net.Fire(from, "Toast", "social.friendDeclined", { name = nameOf(player) }, "info")
+		task.spawn(noteRefusal, player, from.UserId)
 		return true, nil
 	end
 	local ignored = Ignores.check(player, from)
@@ -466,6 +612,75 @@ local function respond(player: Player, accept: boolean): (boolean, string?)
 	writeSocial(from, theirs)
 	Net.Fire(player, "Toast", "social.friendAdded", { name = theirEntry.name }, "success")
 	Net.Fire(from, "Toast", "social.friendAdded", { name = myEntry.name }, "success")
+	return true, nil
+end
+
+-- P2: the answer to a request waiting in the player's record (the friends window). Yields.
+respondRequest = function(player: Player, userId: number, accept: boolean): (boolean, string?)
+	local key = Social.key(userId)
+	local waiting = requests[player]
+	local r = waiting and waiting[key]
+	if not waiting or not r then
+		return false, "social.error.requestGone"
+	end
+	local mine = copyOf(player)
+	local myEntry = entryOf(player)
+	if not mine or not myEntry then
+		return false, "error.wrongPhase"
+	end
+	waiting[key] = nil
+	publishRequests(player)
+	if not accept then
+		local other = Players:GetPlayerByUserId(userId)
+		if other then
+			Net.Fire(other, "Toast", "social.friendDeclined", { name = myEntry.name }, "info")
+		end
+		task.spawn(noteRefusal, player, userId)
+		return true, nil
+	end
+	local ok, err = Social.addFriend(mine, userId, { name = r.n, class = r.c, since = os.time() })
+	if not ok and err ~= "social.error.alreadyFriend" then
+		waiting[key] = r
+		publishRequests(player)
+		return false, err
+	end
+	local other = Players:GetPlayerByUserId(userId)
+	local theirs = if other then copyOf(other) else nil
+	if other and theirs then
+		local ok2, err2 = Social.addFriend(theirs, player.UserId, myEntry)
+		if not ok2 and err2 ~= "social.error.alreadyFriend" then
+			waiting[key] = r
+			publishRequests(player)
+			return false, if err2 == "social.error.friendsFull" then "social.error.targetFull" else err2
+		end
+		writeSocial(other, theirs)
+		Net.Fire(other, "Toast", "social.friendAdded", { name = myEntry.name }, "success")
+	end
+	writeSocial(player, mine)
+	Net.Fire(player, "Toast", "social.friendAdded", { name = r.n }, "success")
+	local myKey = Social.key(player.UserId)
+	local now = os.time()
+	task.spawn(function()
+		store:update(recordKey(player.UserId), function(current: any?)
+			local record = normalizeRecord(current)
+			record.req[key] = nil
+			return record, nil
+		end)
+		if other and theirs then
+			return
+		end
+		local queued = store:update(recordKey(userId), function(current: any?)
+			local record = normalizeRecord(current)
+			record.add[myKey] = { n = myEntry.name, c = myEntry.class, t = now }
+			record.req[myKey] = nil
+			return record, nil
+		end)
+		if queued then
+			Notify.send(userId, "socialSync", nil)
+		else
+			log:warn("could not queue the friendship %d -> %d", player.UserId, userId)
+		end
+	end)
 	return true, nil
 end
 
@@ -525,6 +740,11 @@ local function ignore(player: Player, userId: number, knownName: string?): (bool
 	if invites[player] and invites[player].from.UserId == userId then
 		invites[player] = nil
 	end
+	local waiting = requests[player]
+	if waiting and waiting[Social.key(userId)] then
+		waiting[Social.key(userId)] = nil
+		publishRequests(player)
+	end
 	task.spawn(function()
 		if wasFriend then
 			dropOther(userId, player.UserId)
@@ -561,6 +781,51 @@ local function unignore(player: Player, userId: number): (boolean, string?)
 	task.spawn(mirrorIgnores, player)
 	return true, nil
 end
+
+-- Recently met (P7) and last seen (P6) ---------------------------------------------------------------------------
+
+-- Writes `other` into `player`'s recently met list (one side).
+local function metOne(player: Player, other: Player, why: string)
+	if player == other or not PlayerStateService.HasState(player) then
+		return
+	end
+	local char = character(other)
+	local data = socialOf(player)
+	if not char or not data then
+		return
+	end
+	local list, changed = Social.addRecent(
+		Social.normalize(data).recent,
+		{ id = other.UserId, name = char.name, class = char.class :: string, at = 0, why = why },
+		os.time()
+	)
+	if changed then
+		PlayerStateService.Set(player, { "account", "social", "recent" }, list)
+	end
+end
+
+-- Both sides of a meeting ("party" | "trade" | "duel").
+function SocialService.Met(a: Player, b: Player, why: string)
+	metOne(a, b, why)
+	metOne(b, a, why)
+end
+
+-- P6: the level and "last seen" of `userId` in the friend entries of the players on this server.
+local function noteSeen(userId: number, level: number?)
+	local key = Social.key(userId)
+	local now = os.time()
+	for _, player in Players:GetPlayers() do
+		local data = socialOf(player)
+		local friend = data and data.friends[key]
+		if friend and Social.seenDue(friend, now, level) then
+			PlayerStateService.Set(player, { "account", "social", "friends", key, "seen" }, now)
+			if level then
+				PlayerStateService.Set(player, { "account", "social", "friends", key, "lvl" }, level)
+			end
+		end
+	end
+end
+SocialService.NoteSeen = noteSeen
 
 -- "is in the game" ---------------------------------------------------------------------------------
 
@@ -633,6 +898,7 @@ function SocialService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	CharacterService = registry.Get("CharacterService")
 	NameService = registry.Get("NameService")
+	PartyService = registry.Get("PartyService")
 	store = KeyStore.new(Config.Social.storeName, DataService.HasDataStoreAccess)
 	Ignores.setReader(function(userId: number)
 		local player = Players:GetPlayerByUserId(userId)
@@ -667,7 +933,9 @@ function SocialService.Start()
 	TextChatService.DescendantAdded:Connect(guardChannel)
 
 	Net.Handle("FriendInvite", invite)
+	Net.Handle("FriendInviteName", inviteByName)
 	Net.Handle("FriendRespond", respond)
+	Net.Handle("FriendRequestRespond", respondRequest)
 	Net.Handle("FriendRemove", removeFriend)
 	Net.Handle("IgnoreAdd", function(player: Player, userId: number)
 		return ignore(player, userId, nil)
@@ -703,10 +971,41 @@ function SocialService.Start()
 	end)
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		invites[player] = nil
+		local char = character(player)
+		if char then
+			noteSeen(player.UserId, char.level) -- P6: friends here keep the level and the time
+		end
+	end)
+	-- P7: party members (dungeons go as a party), trades and duels (QuestEvents `with`)
+	PartyService.Changed:Connect(function(party: any)
+		local members: { Player } = if type(party) == "table" and type(party.members) == "table"
+			then party.members
+			else {}
+		for i, a in members do
+			for j = i + 1, #members do
+				SocialService.Met(a, members[j], "party")
+			end
+		end
+	end)
+	QuestEvents.Fired:Connect(function(player: Player, kind: string, data: { [string]: any })
+		if (kind == "trade" or kind == "duel") and type(data.with) == "number" and data.arena ~= true then
+			local other = Players:GetPlayerByUserId(data.with)
+			if other then
+				metOne(player, other, kind)
+			end
+		end
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		invites[player] = nil
+		requests[player] = nil
 		synced[player] = nil
+		sentTimes[player.UserId] = nil
+		local now = os.time()
+		for key, at in refused do
+			if now - at >= Config.Social.declineWait then
+				refused[key] = nil
+			end
+		end
 		for target, pending in invites do
 			if pending.from == player then
 				invites[target] = nil

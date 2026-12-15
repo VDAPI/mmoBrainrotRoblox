@@ -14,7 +14,7 @@ local arr, map, rec = S.arr, S.map, S.rec
 
 local Crafting = {}
 
-local Amount = rec("CraftAmount", { id = "ref:items", n = "int" })
+local Amount = rec("CraftAmount", { id = "ref:items", n = "int", ["alt?"] = "ref:items", ["altMax?"] = "int" })
 local Range = rec("CraftRange", { id = "ref:items", min = "int", max = "int" })
 
 S.file(

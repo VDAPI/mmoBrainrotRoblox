@@ -53,9 +53,11 @@ return table.freeze({
 	-- Blessing line of each class (never "fortune": the login reward gives no EXP bonus, DESIGN-15 §3.2 pace).
 	classLine = table.freeze({ Warrior = "warrior", Hunter = "hunter", Mage = "sage", Cleric = "guardian" }),
 	chest = table.freeze({
-		-- Rarities.UNIQUE / HEROIC weights (numeric keys: Data stays free of Data/Rarities for two constants). 0.15
-		-- Heroics a week = 4.3% of the D5 floor over 7 h of play (0.5 / h; T-LR5 <= 5%; 35% would be 10%).
-		rarity = table.freeze({ [2] = 85, [3] = 15 }),
+		-- Rarities.UNIQUE / HEROIC weights (numeric keys: Data stays free of Data/Rarities for two constants). S100:
+		-- Unique 85 / Heroic 15. start-R02 (owner 2026-12-15, audit "start_wow" P6: the day 7 chest is the goal for
+		-- tomorrow and gives at least a Heroic): always Heroic, 1 a week = 28.6% of the D5 floor over 7 h of play
+		-- (T-LR5 <= 30%).
+		rarity = table.freeze({ [3] = 100 }),
 		-- the item binds on pickup: the "reward" source of Data/Binding (no alt-account farming for the market)
 	}),
 })

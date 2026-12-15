@@ -17012,6 +17012,49 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
 
+## 2026-12-15 start-R02: pierwsza godzina gracza (6 paczek, notatki w docs/zespol/start/R02/)
+- Audyt `docs/zespol/start/R01/` (6 kart na stronie odbioru, przyjęte przez właściciela), wdrożenie w 6 gałęziach
+  `zespol/start/*` scalonych na main: wczytywanie (`src/first/Gate/`), kreator (`ClassScene`, `Data/ClassIntro`,
+  `NamePools`, `Logic/NameGen`), samouczek (`Logic/TutorialRaid`, `server/TutorialRaid`, kroki i questy 1–6, pierwszy
+  łup w `LootController`), przewodnik (`Logic/StoryGuide`, `UI/StoryGuideState`, `LevelGiftController`, `MountService.Lend`),
+  awans (`UI/LevelUpCard`, `HudIntro`, `FirstTime*`, `Unlocks`, `HudReveal`, `LoginReward`), sceny (`IntroService`,
+  `IntroController`, `Vfx/IntroFx`, `Data/Cutscenes.INTRO`).
+- Przy scaleniu: `tools/WikiData/Bosses` czyta starty bossa świata `{ h, m }` (wikidump padał na main).
+- Brak: przegląd w Studio (ujęcia sceny, miejsca goblinów, karta awansu, kadry kreatora), logo i tło stylu C do wgrania
+  (haki w `src/first/Gate/Data.luau`), dźwięk dzwonu, questy Miry 1–6 bez „zabij X” (audyt godzina P7).
+## 2026-12-15 Łowienie: żywe łowiska (runda lowienie-R01, wariant B)
+- Projekt: `docs/zespol/lowienie/R01/` (PROJEKT.md, karty.json), plansze `tools/lowienie/plansze.py`.
+- Dane: `Data/Rods` (nowy), `Data/Fish` (łowiska z wodą, znaleziska, legendy, ławice), `Items/Materials` (11 ryb,
+  6 znalezisk), `Items/Consumables` (4 wędki), `Recipes` (zamienniki, przemiany żaru i mrozu), `Crafting` (perły),
+  `GatherNodes`, `Npcs`/`NpcLooks`/`NpcStyles`/`Areas/meadows` (Mistrz Wędkarski), `UiWindows`, `ItemIcons` (aliasy).
+- Logika: `Logic/Angler` (statystyki wędki, rzut, koszty, kupno), `Logic/Ingredients` (zamienniki w przepisach).
+- Serwer: `FishingService` (wędki, rzut z `Angler.roll`, miejsce w plecaku przed rzutem), `ShoalService`, `AnglerService`
+  (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
+- Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
+- Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.
+
+
+## 2026-12-15 Łowca A P4: Sokół Towarzysz + Nurkuj
+- Nowe: `Logic/Falcon`, `Services/HunterFalconService` (stały sokół, Oznaczenie i wada Władcy przez
+  `RegisterShotModifier`, Idealny Duet przez sygnał `CombatService.Crit` Kapłana, z dodanym 3. argumentem options), `tests/hunterfalcon.spec`.
+- `Skills/Companion` (sloty cast / perm / second, `touch`: Oznaczenie, Oślepienie, Utrapienie, Gwizd; `autoDive`,
+  `flyDive`), `Types/Support.falconDive`, `SkillService` (needsFalcon, Nurkuj na sojusznika, `ContextFor`),
+  `VfxController` (drugi ptak `b = 2`), `SkillVfx.falconDive.extras`, `HunterRules.Falcon` (scan, linger, czasy).
+- Wpisy we wspólnych: `StatusEffectService.DEBUFFS.torment`, `EffectIcons.torment`, `effect.torment` PL/EN.
+- Hooki: falconCompanion, falconMark (+6%), falconTalons (×2), diveBlind (chybia 20%, 3 s), diveInterrupt, diveShield
+  (10% HP, 6 s), diveHealCut (−20%, 5 s), duetDive (co ≥ 4 s, ×2 ciosu), sovereign (Oznaczenie +15%, nurkuje co 2 s,
+  własne ciosy −30%). Wszystko martwe przy hooku 0.
+
+
+## Pety A: poziomy i walka 2026-12-15
+Wariant A „Towarzysz z walki” (liczby R02 bez wierzchowców). Dane: `Data/PetLevels`, `Data/PetCombat`,
+`Data/PetTreats`, `Data/PetBonuses` (LIMITS, `atLevel`/`flatAt`), 3 przysmaki w `Items/Consumables`, Treserka
+(`Npcs`, `Town/npcExtra`, `NpcLooks`, `NpcStyles`, `Shops.trainer`), stat `questDrop`, 2 osiągnięcia. Logika:
+`Logic/PetProgress`. Serwer: `PetService` (PD z zabić / bossów / Łowów ×0,5, limity dnia, karmienie `PetFeed`, drop
+przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `ShopService` (limit dzienny),
+`QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
+błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
+`tests/petbonuses.spec.luau`.
 ## SKLEPY-2026-12-15: wdrożenie audytu sklepów (5 pakietów)
 - Pliki: Components/VendorShop, Screens/ShopWindow, Logic/ShopGroups, Logic/ShopSell (nowy), Services/ShopService, Data/Shops,
   DragDrop, BackpackPanel; Data+Logic/WanderingMerchant, Hud/TimerPanel; ArenaWindow/Shop (nowy), Data/Arena, LootTables;

@@ -1,0 +1,193 @@
+--!strict
+-- Owner 2026-12-15 (round lowienie-R01, AnglerService): the Master Angler's rods. One card per rod (Data/Rods): not
+-- carried = "Buy" (its level, gold and, for the Leviathan rod, Master +5 and a legendary fish), carried = "Upgrade
+-- +N" with its cost (gold and fish). The bar's second line is the rod's fishing numbers; the rules sit behind the "i".
+-- Drawn by Components/VendorShop like every NPC that sells items. Works only at the Master Angler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Angler = require(ReplicatedStorage.Shared.Logic.Angler)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
+local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
+local ItemText = require(script.Parent.Parent.ItemText)
+local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
+local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Rods = require(ReplicatedStorage.Shared.Data.Rods)
+local Sounds = require(script.Parent.Parent.Sounds)
+local State = require(script.Parent.Parent.State)
+local Text = require(script.Parent.Parent.Text)
+local Theme = require(script.Parent.Parent.Theme)
+local Toast = require(script.Parent.Parent.Components.Toast)
+local VendorShop = require(script.Parent.Parent.Components.VendorShop)
+
+type Scope = Fusion.Scope<typeof(Fusion)>
+
+export type Props = {
+	NpcId: Fusion.UsedAs<string?>, -- the NPC the player talks to (NpcController.Current)
+}
+
+local function count(inv: any, itemId: string): number
+	local n = 0
+	for _, item in inv or {} do
+		if item.id == itemId then
+			n += item.n
+		end
+	end
+	return n
+end
+
+local function isAngler(npcId: string?): boolean
+	local def = npcId and Npcs.get(npcId)
+	return def ~= nil and table.find(def.services, "angler" :: any) ~= nil
+end
+
+local function rodIcon(itemId: string): (s: Scope, size: number) -> Instance
+	return function(s: Scope, size: number): Instance
+		return ItemSlot(s, {
+			SlotId = `view:angler:{itemId}`,
+			Item = ItemRoll.makeStack(itemId, 1, `preview:{itemId}`),
+			Size = size,
+			TooltipCtx = { merchantOpen = false, hints = false },
+		})
+	end
+end
+
+local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
+	local gold = State.Value({ "character", "gold" })
+	local level = State.Value({ "character", "level" })
+	local inventory = State.Value({ "character", "inventory" })
+	local angler = State.Value({ "character", "angler" })
+	local busy = scope:Value(false)
+
+	local function call(remote: string, rodId: string, okKey: string)
+		if Fusion.peek(busy) then
+			return
+		end
+		local npcId = Fusion.peek(props.NpcId)
+		if not npcId or not isAngler(npcId) then
+			return
+		end
+		busy:set(true)
+		task.spawn(function()
+			local ok, err, plus = Net.Invoke(remote, npcId, rodId)
+			busy:set(false)
+			if ok then
+				Sounds.play("levelUp")
+				Toast.push(Text.now(okKey, { name = ItemText.name(rodId), plus = plus or 0 }), "success")
+			else
+				NetCall.fail(err)
+			end
+		end)
+	end
+
+	local entries = scope:Computed(function(use): { VendorShop.Entry }
+		local inv = use(inventory)
+		local state = use(angler)
+		local purse = use(gold) or 0
+		local lvl = use(level) or 1
+		local locked = use(busy) or not isAngler(use(props.NpcId))
+		local function owns(id: string): boolean
+			return count(inv, id) > 0
+		end
+		local function have(id: string): number
+			return count(inv, id)
+		end
+		local trophies = if Angler.trophyOf(have) then 1 else 0
+		local out: { VendorShop.Entry } = {}
+		for _, rod in Rods.list do
+			local plus = Angler.plusOf(state, rod.id)
+			local stats = Angler.stats(rod.id, plus) :: Angler.Stats
+			local name = ItemText.get(use, rod.id) .. (if plus > 0 then ` +{plus}` else "")
+			local numbers = Text.get(use, "angler.stats", {
+				range = stats.range,
+				zone = math.floor(stats.zone * 100 + 0.5),
+				bite = math.floor(stats.bite * 100 + 0.5),
+				luck = stats.luck,
+			})
+			local entry: VendorShop.Entry
+			if owns(rod.id) then
+				local ok, err, cost = Angler.canUpgrade(rod.id, state, purse, owns, have)
+				local note = numbers
+				if cost then
+					note = `{numbers}  ·  {Text.get(use, "angler.upCost", {
+						gold = Format.number(cost.gold),
+						n = cost.n,
+						fish = ItemText.get(use, cost.fish),
+					})}`
+				end
+				if not ok and err and err ~= "angler.maxPlus" then
+					note = `{note}  {VendorShop.red(Text.get(use, err))}`
+				end
+				entry = {
+					Key = rod.id,
+					Group = "rods",
+					Name = name,
+					Icon = rodIcon(rod.id),
+					Badge = "✓",
+					Note = note,
+					Actions = {
+						{
+							Text = if err == "angler.maxPlus"
+								then Text.get(use, "angler.max")
+								else Text.get(use, "angler.upgrade", { plus = plus + 1 }),
+							Disabled = not ok or locked,
+							Run = function()
+								call("AnglerUpgrade", rod.id, "angler.upgraded")
+							end,
+						},
+					},
+				}
+			else
+				local ok, err = Angler.canBuy(rod.id, lvl, purse, state, owns, trophies)
+				local note = numbers
+				if not ok and err then
+					note = `{note}  {VendorShop.red(Text.get(use, err, { level = rod.level }))}`
+				end
+				entry = {
+					Key = rod.id,
+					Group = "rods",
+					Name = name,
+					Price = { currency = "gold", amount = rod.price },
+					Icon = rodIcon(rod.id),
+					Dim = not ok,
+					Note = note,
+					Actions = {
+						{
+							Text = Text.get(use, "shop.buy"),
+							Disabled = not ok or locked,
+							Run = function()
+								call("AnglerBuy", rod.id, "angler.bought")
+							end,
+						},
+					},
+				}
+			end
+			table.insert(out, entry)
+		end
+		return out
+	end)
+
+	return VendorShop.new(scope, {
+		Groups = scope:Computed(function(use): { VendorShop.Group }
+			return { { Id = "rods", Title = Text.get(use, "angler.group.rods") } }
+		end),
+		Entries = entries,
+		Wallet = scope:Computed(function(use): { VendorShop.Price }
+			return { { currency = "gold", amount = use(gold) or 0 } }
+		end),
+		Line = scope:Computed(function(use): string?
+			return Text.get(use, if isAngler(use(props.NpcId)) then "angler.intro.short" else "angler.atMaster")
+		end),
+		LineColor = scope:Computed(function(use): Color3?
+			return if isAngler(use(props.NpcId)) then nil else Theme.Paper.Warning
+		end),
+		Info = scope:Computed(function(use): string?
+			return Text.get(use, "angler.intro")
+		end),
+	})
+end
+
+return AnglerWindow

@@ -72,6 +72,27 @@ local MATERIAL_ALIASES: { [string]: string } = {
 	rime_crystal = "mat/frost_scale",
 	mammoth_hide = "mat/yeti_fur",
 	giant_rune = "mat/frost_scale",
+	-- owner 2026-12-15: fishing finds, until their own pictures (docs/wyglad/BRAKI-GRAFIK.md)
+	find_reedroot = "mat/herb",
+	find_pearl = "mat/essence_shard",
+	find_black_pearl = "mat/essence_crystal",
+	find_ink = "mat/venom_sac",
+	find_ember_shard = "mat/magma_shard",
+	find_frost_shard = "mat/frost_scale",
+}
+-- owner 2026-12-15: the Master Angler's rods show the drawn rod (tinted only by name colour) until their own pictures
+local TOOL_ALIASES: { [string]: string } = {
+	rod_oak = "tool/fishing_rod",
+	rod_sea = "tool/fishing_rod",
+	rod_master = "tool/fishing_rod",
+	rod_leviathan = "tool/fishing_rod",
+}
+
+-- Owner 2026-12-15 (pets variant A): the pet treats borrow material pictures until they get their own.
+local TREAT_ICONS: { [string]: string } = {
+	pet_treat_rusk = "mat/thick_hide",
+	pet_treat_honey = "mat/herb",
+	pet_treat_bone = "mat/cursed_bone",
 }
 
 -- Code-drawn atlas key (Atlas.ICONS) of a definition and whether the accent comes from def.icon.color.
@@ -88,6 +109,8 @@ function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 			return `pot/{math.clamp(def.tier or 1, 1, 5)}`, true
 		elseif kind == "elixir" then
 			return "pot/elixir", true
+		elseif kind == "pet_treat" then
+			return TREAT_ICONS[def.id], false
 		elseif kind == "blessing" then
 			local line = string.match(def.id, "^blessing_(%a+)_")
 			return if line then `bless/{line}` else nil, false
@@ -100,7 +123,7 @@ function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 		end
 		return MATERIAL_ALIASES[def.id] or `mat/{def.id}`, false
 	elseif def.category == "tool" then
-		return `tool/{def.id}`, false
+		return TOOL_ALIASES[def.id] or `tool/{def.id}`, false
 	end
 	local misc = DATA_ACCENT_MISC[def.category]
 	if misc then

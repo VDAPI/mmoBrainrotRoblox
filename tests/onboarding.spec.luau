@@ -103,7 +103,8 @@ T.describe("Onboarding: unlocks on a level up", function()
 		for _, e in Unlocks.LIST do
 			byId[e.id] = e
 			T.expect({ e.id, pl[e.textKey] ~= nil, en[e.textKey] ~= nil }).toEqual({ e.id, true, true })
-			T.expect({ e.id, e.level > 1 }).toEqual({ e.id, true })
+			-- start-R02: fishing comes with the first rod, not a level
+			T.expect({ e.id, e.level > 1 or e.item ~= nil }).toEqual({ e.id, true })
 		end
 		T.expect(byId.mounts.level).toBe(Config.Mount.minLevel)
 		T.expect(byId.arena.level).toBe(Arena.MIN_LEVEL)

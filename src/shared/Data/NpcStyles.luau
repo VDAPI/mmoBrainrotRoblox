@@ -1769,6 +1769,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	innkeeper = { role = "innkeeper" },
 	miller_widow = { role = "elder" },
 	stablemaster = { role = "stablemaster" },
+	trainer = { role = "hunter" }, -- owner 2026-12-15: the Trainer (pets)
 	sergeant = { role = "captain", pace = false },
 	barber = { role = "barber" },
 	arenamaster = { role = "captain", pace = false },
@@ -1777,6 +1778,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	oblivion_monk = { role = "priest", pace = false },
 	farmer_bartosz = { role = "laborer" },
 	fisher_wit = { role = "fisher" },
+	angler_master = { role = "fisher" }, -- owner 2026-12-15
 	woodcutter_gerwazy = { role = "laborer" },
 	merchant_lucjan = {
 		role = "merchant",

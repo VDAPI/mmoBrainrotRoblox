@@ -148,17 +148,16 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 
 | Rodzaj | Sztuk | Min | Mediana | Max | Max w R$ (najdrożej) |
 |---|---|---|---|---|---|
-| outfit | 36 | 300 | 700 | 1 200 | 1 188 |
+| outfit | 76 | 300 | 1 000 | 1 500 | 1 485 |
 | aura | 4 | 500 | 500 | 650 | 643,50 |
 | trail | 2 | 250 | 250 | 250 | 247,50 |
 | weapon | 3 | 400 | 400 | 500 | 495 |
 | pet | 6 | 400 | 600 | 1 200 | 1 188 |
-| mountskin | 4 | 350 | 500 | 900 | 891 |
+| mountskin | 18 | 350 | 700 | 1 100 | 1 089 |
 | dye | 6 | 30 | 30 | 60 | 59,40 |
 | frame | 5 | 100 | 200 | 300 | 297 |
-| chatframe | 4 | 100 | 150 | 250 | 247,50 |
 | title | 5 | 100 | 200 | 250 | 247,50 |
-| emote | 6 | 50 | 80 | 120 | 118,80 |
+| emote | 20 | 50 | 80 | 150 | 148,50 |
 | levelup | 4 | 250 | 350 | 400 | 396 |
 | look | 18 | 150 | 200 | 350 | 346,50 |
 

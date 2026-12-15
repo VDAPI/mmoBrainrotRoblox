@@ -32,6 +32,7 @@ local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local State = require(script.Parent.State)
 local Text = require(script.Parent.Text)
 local Theme = require(script.Parent.Theme)
+local TutorialData = require(ReplicatedStorage.Shared.Data.Tutorial)
 
 local QuestText = {}
 
@@ -315,6 +316,11 @@ end
 -- An objective's area: a named area (its middle) or a cave id (review S102): inside that cave the cave itself (no
 -- point, the arrow rests), elsewhere the mouth on its region map like AreaAdvice.caveFor.
 local function areaTarget(areaId: string?): Target?
+	-- start-R02: the goblin raid of the arrival quest stands on the city's market (Data/Tutorial.RAID), no named area
+	local raid = TutorialData.RAID
+	if areaId == raid.area then
+		return { map = raid.map, x = raid.x, z = raid.z, place = raid.placeKey }
+	end
 	local area, mapId = Areas.areaById(areaId or "")
 	if area and mapId then
 		local x, z = AreaAdvice.centre(area)

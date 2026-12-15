@@ -79,7 +79,7 @@ Basics.CONFIG_KEYS = {
 
 -- Schemas ----------------------------------------------------------------------------------------------------
 
-local Amount = rec("Amount", { id = "ref:items", n = "int" })
+local Amount = rec("Amount", { id = "ref:items", n = "int", ["alt?"] = "ref:items", ["altMax?"] = "int" })
 local AmountRange = rec("AmountRange", { id = "ref:items", min = "int", max = "int", ["chance?"] = "number" })
 
 S.file(

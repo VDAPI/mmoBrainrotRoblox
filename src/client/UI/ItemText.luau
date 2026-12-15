@@ -47,13 +47,28 @@ function ItemText.rarityName(rarity: number?, surface: string?): Color3
 	return if surface == "iron" then r.nightColor else Theme.readable(r.nightHex, "paper")
 end
 
--- Resolves "#item:<id>:<up>" message arguments (announcements) into a localized item name.
+-- Resolves "#item:<id>:<up>" message arguments (announcements) into a localized item name. Audit czat 2026-12-15:
+-- "#item:<id>:<up>:<rarity>" (party loot in the chat) is the name in brackets in the rarity's colour (rich text).
 function ItemText.resolveArg(value: string): string?
-	local id, up = string.match(value, "^#item:([%w_]+):?(%d*)$")
+	local id, up, rarity = string.match(value, "^#item:([%w_]+):?(%d*):?(%d*)$")
 	if not id then
 		return nil
 	end
-	return ItemText.name(id, tonumber(up))
+	local name = ItemText.name(id, tonumber(up))
+	local r = tonumber(rarity)
+	if r then
+		return ItemText.chatLink(name, r)
+	end
+	return name
+end
+
+local ESCAPES = { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;" }
+
+-- An item name as the chat shows it: "[name]" in the rarity's colour on iron (rich text, the name escaped).
+function ItemText.chatLink(name: string, rarity: number?): string
+	local safe = string.gsub(name, "[<>&]", ESCAPES)
+	local color = ItemText.rarityName(rarity, "iron"):ToHex()
+	return '<font color="#' .. color .. '"><b>[' .. safe .. "]</b></font>"
 end
 
 return ItemText

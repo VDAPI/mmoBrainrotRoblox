@@ -90,7 +90,6 @@ local ALLOWED_COSMETIC_KINDS: { [string]: string } = {
 	-- S123: looks only, DESIGN-17 §4
 	dye = "looks only, DESIGN-17 §4: the worn outfit's colours",
 	frame = "looks only, DESIGN-17 §4: a frame around the portrait",
-	chatframe = "looks only, DESIGN-17 §4: the name's frame in chat and the bubble",
 	title = "looks only, DESIGN-17 §4: a name over the head, nothing else",
 	emote = "looks only, DESIGN-17 §4: a gesture, never in combat",
 	levelup = "looks only, DESIGN-17 §4: the level-up picture",
@@ -1386,8 +1385,7 @@ T.describe("S130 tourney", function()
 		titleDays = "how long the title shows",
 		cosmetics = "looks never sold (obtain), no stats",
 	}
-	local LOOK_KINDS: { [string]: boolean } =
-		{ aura = true, frame = true, title = true, chatframe = true, trail = true }
+	local LOOK_KINDS: { [string]: boolean } = { aura = true, frame = true, title = true, trail = true }
 
 	-- every string value under a product: never a tournament reward
 	local function noReward(value: any, ids: { [string]: boolean }, where: string, seen: { [any]: boolean }?)
@@ -2250,6 +2248,40 @@ T.describe("Paywall: Hunter A Trophies are never bought", function()
 			noTrophy(Shops, "Shops")
 		end
 	)
+
+	-- P5: the Huntmaster's Trophy cosmetics (Data/Cosmetics obtain.hunt = "trophy") are never sold for shards or Robux
+	T.it("the Trophy cosmetics cost nothing in shards, never in the offer of the week or a product", function()
+		local HuntShop = require("../src/shared/Data/HuntShop")
+		local trophyIds: { [string]: boolean } = {}
+		for _, def in Cosmetics.list do
+			if def.obtain and def.obtain.hunt == "trophy" then
+				trophyIds[def.id] = true
+				T.expect({ def.id, def.price, def.weekly == true }).toEqual({ def.id, 0, false })
+			end
+		end
+		for _, entry in HuntShop.ENTRIES do
+			if entry.currency == "trophy" then
+				T.expect({ entry.key, entry.kind, trophyIds[entry.id] == true })
+					.toEqual({ entry.key, "cosmetic", true })
+			end
+		end
+		local function scan(value: any, where: string, seen: { [any]: boolean })
+			if type(value) == "string" and trophyIds[value] then
+				error(`{where}: gives the Trophy cosmetic {value}`, 0)
+			elseif type(value) == "table" and not seen[value] then
+				seen[value] = true
+				for k, v in value do
+					scan(k, where, seen)
+					scan(v, `{where}.{tostring(k)}`, seen)
+				end
+			end
+		end
+		local raw: any = Products
+		for _, field in { "shop", "passes", "subscriptions", "starterPacks", "mounts", "shardPacks" } do
+			scan(raw[field] or {}, `Products.{field}`, {})
+		end
+		scan(Shops, "Shops", {})
+	end)
 end)
 
 return nil

@@ -29,6 +29,8 @@
   Krwawy Księżyc (S129), nagroda za logowanie (S100), osiągnięcia (S151; od 2026-12-09 wstrzymane, okno to księga
   statystyk z bestiariuszem według map), samouczek z działaniem (S155), zestawy zleceń
   dziennych i tygodniowych z premią, serią, zamianą i Smoczymi Odłamkami (S159).
+- Pety (2026-12-15, wariant A): poziomy 1–30 z PD (walka i przysmaki, limity dnia), bonusy kategorii rosną z poziomem,
+  pet walczy obok gracza (`PetService`), Treserka z Sucharami przy stajni, okno peta i pierścień PD przy portrecie.
 - Społeczne: drużyna i tablica „Szukam drużyny”, gildie (S159g: poziomy, cele tygodnia, skarbiec przedmiotów, rangi z
   uprawnieniami, kronika, sztandar), poczta, aukcja, czat, znajomi 2.0 między serwerami (S150).
 - PvP i rankingi: arena 1v1 / 3v3 na osobnych serwerach, turnieje, Sala Sław (S124–S130).
@@ -60,6 +62,12 @@
 - **Skrzynia bossa lochu (2026-12-15, audyt lochy-R01):** nieobejrzana w Studio Play (przytrzymanie E, szpara, scena
   otwarcia, pierścień skrzyń w drużynie); `ui.loot.mythic` bez dźwięku (gra dźwięk legendy); 16 nazwanych legend bez
   własnych modeli i ikon (wygląd typu); słup legendy/mityka widzi tylko właściciel skrzyni.
+- **Łowienie, żywe łowiska (2026-12-15):** nieobejrzane w Studio Play (okno Mistrza Wędkarskiego, kolor wędki, ławica).
+  Brak: znacznik ławicy na mapie i minimapie, łowiska na Wybrzeżu Mgieł (wątek świata), modele 4 nowych wędek i ikony
+  znalezisk (na razie aliasy).
+
+- **Pety A (2026-12-15):** bez atutów poz. 15 / 30, pet bez prawdziwego HP (nie obrywa, nie wycofuje się), Żaba
+  za 20 wygranych pojedynków zamiast questu bagiennego (DECYZJE). Nieobejrzane w Studio Play.
 - **Przełącznik awatar Roblox / strój z gry (2026-12-11):** nieobejrzany w Studio Play (awatar z własnym ciałem i
   ubraniem, przyciski w garderobie, wyłączone suwaki ciała).
 - **/film (2026-12-10):** kamera do nagrań promocyjnych (`Data/FilmShots`, `FilmController`) nieuruchomiona w Roblox

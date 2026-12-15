@@ -95,17 +95,62 @@ touch = { rows = 2 }, keystoneMax = 1 }`. Łowca: `side = { max = 1 }` (bez limi
 - Nowe błędy (`paths.error.*`, pl+en dodaje silnik): `otherDirection`, `touchUsed`, `touchRows`, `branchMain`,
   `sideMax`, `sideRows`, `keystoneOnlyMain`, `polishNeedsKeystone`, `bridgeOnly`, `chooseLevel`.
 - Stan postaci: `path = { nodes, bp, dir?, branch?, touch? }` (dodatkowe pola w tym samym `PathState`, `cleanSet`
-  je czyści / odtwarza z węzłów).
+  je czyści / odtwarza z węzłów). `branch` = krótkie id podgałęzi (`"wall"`, nie `"tGuard.wall"`).
+- `ChooseBranch`: `rate = 2`, `args = { "string", "string" }`; tylko gdy podgałąź główna nie ma jeszcze punktów.
+- Rzucanie: `Paths.skillUsable` zwraca `cast.error.disabledByKeystone` dla umiejętności (bazowej albo z węzła)
+  wyłączonej działającym zwornikiem (SkillService, pasek i okno czytają to samo).
 
 ## 5. Migracja
 - `TreeDef.version` różna od zapisanej (`character.treeVersion[classId]`) → wszystkie węzły tej klasy zwrócone
   (punkty wracają), `respecFree = true`, toast `paths.migrated` („Drzewko jest nowe. Punkty wróciły. Wybierz kierunek.”).
   Przełomy A/B umiejętności i punkty umiejętności bez zmian.
 
+## 5a. Doprecyzowania silnika (wdrożone 2026-12-15, `drzewka/silnik`)
+- Punkty liczone wszędzie jako ranga × `cost` (`need`, `spent`, `free`, dotyk `maxPoints`, zwrot `points`). Stare węzły
+  kosztują 1, więc stare reguły liczą tak samo.
+- `pointsBonus` dochodzi od `layout.chooseLevel` (wcześniej i tak nic się nie kupi).
+- Zwornik ponad `keystoneMax` → istniejący klucz `skills.error.capstoneTaken` (bez nowego klucza).
+- Dotyk ponad `touch.maxPoints` → `paths.error.touchRows`. Dotyk od `fromRow`: `need` rzędu liczony od `need` rzędu
+  `fromRow` (pierwszy rząd dotyku ma 0), punkty tylko w pniu tamtego kierunku.
+- Most: `need` sprawdzany w punktach własnego pnia kupującego (scope ignorowany); węzeł z `bridge` dla kierunku spoza
+  `for` (i nie właściciela) → `paths.error.bridgeOnly`, nawet w rzędach dotyku.
+- Punkt w podgałęzi bez kierunku → `paths.error.need`; `explicit` bez wybranej głównej → `paths.error.branchMain`.
+- Po zwrocie ostatniego punktu głównej (`firstPoint`) zostaje boczna w swoich limitach; odczyt (`branchOf`) wyprowadza
+  wtedy główną z punktów (ta z zwornikiem/szlifem, potem z rzędami ponad `maxRows`, potem najwięcej punktów).
+- Brak zapisanego `dir` / `branch` (stary zapis, admin) = wyprowadzenie z węzłów: kierunek z punktami w podgałęzi, inaczej
+  najwięcej punktów w pniu (remis: niższy `order`); `touch` = pierwszy inny kierunek z punktami w pniu.
+- Migracja: bez węzłów w obu zestawach zapisuje tylko wersję (bez toastu i `respecFree`); z węzłami `respecFree = true`
+  na obu zestawach. Szablon postaci ma `treeVersion = {}`.
+- `Paths.weaponTypesOf` zwraca też `element` (żywioł broni głównej, `Data/Elements.weaponElement`).
+- Testy silnika: `tests/tree.spec.luau` (nie `paths.spec`), budżet na 100. liczony automatycznie dla każdej klasy z
+  `Paths.treeOf(classId) ~= nil`.
+
+### 5b. API
+- Dane: `Data/Paths.treeOf(classId)` / `.trees` (rozwinięte drzewo: `{ class, version, layout, directions }`), kierunek
+  w `list` / `byId` / `byClass` jak `PathDef` z `tree = true`, `rows` = pień + rzędy podgałęzi (każdy rząd: `level`,
+  `need`, `needScope`, `kind`, `branch` (nil = pień), `index` w swojej części, `choice`), `trunk`, `branches`
+  (`{ id, fullId, nameKey, descKey, glyph, weaponLabel?, rows, first, reference? }`). `Data/Paths/Tree.expand` sprawdza
+  kształt (asercje przy starcie).
+- `Logic/Paths` (dla klas w nowym modelu; dla starych zwracają stare wyniki): `treeOf`, `isTree`, `mainOf` (= dir),
+  `branchOf`, `touchOf`, `pointsFor(classId, level)`, `nodeCost`, `rowLevel`, `partPoints(nodes, path, branch?, below?)`,
+  `rowsFor(classId, pathId?)` (RowInfo z `branch`, `at`, `scope`), `ranksIn` (punkty wg scope), `canBuy` / `canRefund`,
+  `buy(char, nodeId)` / `refundOne(char, nodeId)` / `withNodes(char, nodes)` (nowy `PathState`), `chooseBranch(char,
+  dirId, branchId) -> (ok, err, state)`, `migrateTree(char) -> { path, other?, versions, respec }?`, `variantOf(node,
+  weapons)`, `disabledOf(char, weapons) -> { nodes, skills }`, `treeProblem(char)`, `sourceOfTree(classId, treeDef,
+  skills?)` (testy).
+
 ## 6. Okno (Mag) czyta z `Logic/PathView` (rozszerzane przez silnik)
 `PathView.tree(character)` → `{ layout, dir, branch, touch, free, spent, directions = { { id, state = "main" | "touch" |
 "open" | "locked", reasonKey?, trunk = rows, branches = { { id, state = "main" | "side" | "open" | "locked", rows } } } } }`,
 każdy węzeł `{ id, rank, maxRank, cost, can = bool, reasonKey?, active = bool, inactiveKey?, drawbackKey?, kind }`.
+
+Wdrożone: `PathView.tree(character, weapons?)` (weapons domyślnie z `character.equipment`; `nil` dla starej klasy) →
+`{ layout, version, dir, branch, touch, free, spent, directions }`; kierunek `{ id, def, state, reasonKey?, points (pień),
+trunk, branches }`, podgałąź `{ id, def, state, reasonKey?, points, rows }`, rząd `{ index, at, level, need, have,
+kind, choice, nodes }`, węzeł jak wyżej plus `node` (z rozwiązanym wariantem broni), `canRefund`, `refundKey?`.
+`reasonKey` kierunku: `paths.error.chooseLevel | otherDirection | touchUsed`; podgałęzi: `chooseLevel | need |
+otherDirection | sideMax` (albo `branchMain` przy stanie `open` w trybie `explicit`). `inactiveKey`:
+`cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level`.
 
 ## 7. Testy
 - `tests/paths.spec.luau`: stare testy dla klas w starym modelu; nowe dla `TreeDef` (kształt, wyłączność, dotyk, boczna,
@@ -120,3 +165,37 @@ każdy węzeł `{ id, rank, maxRank, cost, can = bool, reasonKey?, active = bool
 ## 8. Kolejność
 1. Silnik + fixture + testy na `main` (stare klasy działają jak dziś).  2. Klasy po kolei podmieniają swój plik.
 3. Okno K czyta `PathView.tree`; do czasu przejścia klasy pokazuje stare drzewko.
+
+## 9. Jak przejść klasą (krok po kroku)
+1. Przepisz `src/shared/Data/Paths/<Klasa>.luau`, żeby zwracał `TreeDef` (wzór: `tests/fixtures/tree.luau`):
+   `version = 1`, `layout` (§2), `directions` (2–4), każdy kierunek z polami dawnego `PathDef` (bez `rows`) plus
+   `trunk` (rzędy `{ level, need, kind, nodes }`) i `branches` (2–3, `{ id, nameKey, descKey, glyph, rows }`).
+   Id węzłów `<kierunek>_<nazwa>`; rząd `keystone` = jeden węzeł `kind = "keystone"` z `drawbackKey`; `polish` tylko po
+   zworniku; `skill` = węzły `kind = "skill"`. Koszty przez `cost`, wymogi broni przez `weapon` / `variants`.
+   ```lua
+   return {
+     version = 1,
+     layout = { chooseLevel = 10, directionPick = "firstPoint", branchPick = "firstPoint",
+       side = { max = 1, maxRows = 3 }, touch = { rows = 2 }, keystoneMax = 1 },
+     directions = {
+       { id = "guardian", class = "Warrior", order = 1, role = "tank", nameKey = "path.guardian.name",
+         descKey = "path.guardian.desc", titleId = "path_guardian", weapon = {},
+         trunk = { { level = 10, need = 0, kind = "normal", nodes = { ... } }, ... },
+         branches = { { id = "bastion", nameKey = "...", descKey = "...", glyph = "...", rows = { ... } }, ... } },
+       ...
+     },
+   }
+   ```
+2. Umiejętności kierunku: `SkillDef.path` = id kierunku, `unlock` = poziom rzędu ze swoim węzłem `skill`.
+3. Teksty: `path.<kierunek>.<węzeł>.name/.desc`, nazwy i opisy podgałęzi, `drawbackKey` zworników (pl + en).
+4. `lune run tests/run.luau`: `tree.spec` sam sprawdzi budżet na 100. (kierunek + główna ≤ punkty, całość legalna >
+   punkty), `paths.spec` dalej sprawdza stare klasy. Kształt pilnuje `Data/Paths/Tree.expand` (asercje przy starcie).
+5. Haki / efekty nowych węzłów jak dziś (`passive.hooks`, `HOOK_RULES`); buildy wzorcowe w `BranchDef.reference`.
+6. Gracze: przy wejściu `PathService` porówna `character.treeVersion[klasa]` z `version` i zwróci węzły (toast
+   `paths.migrated`). Każda późniejsza przebudowa drzewka = `version + 1`.
+7. Wiki i stare okno czytają `rows` jak dotąd (pień + podgałęzie po kolei); okno K przechodzi na `PathView.tree`.
+
+Przykład z fixture (`tests/tree.spec.luau`): postać Warrior na 50. kupuje `tGuard_t1a` (kierunek `tGuard`), pień do 9
+pkt, `tGuard_ward1` (główna `ward`), `tGuard_wall1` (boczna), a `tGuard_banner1` dostaje `paths.error.sideMax`;
+`tFury_t1a` to dotyk (`touch = "tFury"`), potem `tDuel_t1a` → `paths.error.touchUsed`; zwornik `tGuard_wallKs` w głównej
+`wall` wyłącza `tGuard_t1b` i umiejętność `charge` (`cast.error.disabledByKeystone`).

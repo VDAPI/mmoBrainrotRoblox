@@ -21,6 +21,7 @@ local Items = require(Shared.Data.Items)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Npcs = require(Shared.Data.Npcs)
+local PetProgress = require(Shared.Logic.PetProgress)
 local Potions = require(Shared.Logic.Potions)
 local Rarities = require(Shared.Data.Rarities)
 local Rng = require(Shared.Logic.Rng)
@@ -28,6 +29,7 @@ local ShopPrice = require(Shared.Logic.ShopPrice)
 local ShopSell = require(Shared.Logic.ShopSell)
 local Shops = require(Shared.Data.Shops)
 local Types = require(Shared.Types)
+local Clock = require(Shared.Util.Clock)
 
 local log = Log.new("ShopService")
 local rng = Rng.new()
@@ -35,6 +37,7 @@ local rng = Rng.new()
 local ShopService = {
 	Name = "ShopService",
 	Deps = {
+		"DataService", -- owner 2026-12-15: the account's daily shop counter (the Trainer's rusk)
 		"PlayerStateService",
 		"InventoryService",
 		"NpcService",
@@ -45,6 +48,7 @@ local ShopService = {
 
 type ItemInstance = Types.ItemInstance
 
+local DataService: any
 local PlayerStateService: any
 local InventoryService: any
 local NpcService: any
@@ -120,6 +124,20 @@ local function buy(player: Player, npcId: string, itemId: string, n: number): (b
 		return false, "shop.error.level"
 	end
 	local count = math.clamp(n, 1, def.maxStack)
+	-- owner 2026-12-15: a daily limit per account (the Trainer's rusk), counted in account.pets.daily.bought
+	local daily: PetProgress.Daily? = nil
+	if entry.perDay then
+		local data = DataService.GetData(player)
+		if not data then
+			return false, "error.wrongPhase"
+		end
+		daily = PetProgress.today(data.pets.daily, Clock.now())
+		local left = entry.perDay - (daily :: PetProgress.Daily).bought
+		if left <= 0 then
+			return false, "shop.error.daily"
+		end
+		count = math.min(count, left)
+	end
 	local total = ShopService.Price(player, entry, char, shop) * count
 	if char.gold < total then
 		return false, "shop.error.gold"
@@ -139,6 +157,10 @@ local function buy(player: Player, npcId: string, itemId: string, n: number): (b
 	addGold(player, -total)
 	InventoryService.AddItem(player, item)
 	rememberPurchase(player, char, item, total)
+	if daily then
+		daily.bought += count
+		PlayerStateService.Set(player, { "account", "pets", "daily" }, daily)
+	end
 	return true, nil
 end
 
@@ -378,6 +400,7 @@ local function buyBackpack(player: Player, npcId: string, itemId: string): (bool
 end
 
 function ShopService.Init(registry)
+	DataService = registry.Get("DataService")
 	PlayerStateService = registry.Get("PlayerStateService")
 	InventoryService = registry.Get("InventoryService")
 	NpcService = registry.Get("NpcService")

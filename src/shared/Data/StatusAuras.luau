@@ -519,6 +519,8 @@ StatusAuras.kinds = table.freeze({
 	guaranteedCrit = { style = "focus", priority = 24, color = "#FFE27A" },
 	nextShot = { style = "focus", priority = 22, color = "#FFE27A" },
 	nextBasic = { style = "focus", priority = 22, color = "#FFE27A" },
+	-- Hunter A P1: charged Focus, sparks and a flicker at the hands (the bow / crossbow) while a charge waits
+	focus = { style = "focus", priority = 23, color = "#FFE27A" },
 	-- bad
 	stun = { style = "stunned", priority = 95, color = "#FFE27A" },
 	freeze = { style = "frozen", priority = 92, color = "#A8E2FF" },

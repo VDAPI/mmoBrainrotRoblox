@@ -26,6 +26,11 @@
 -- S76 (ROZWOJ 11.3, 11.4): no basic attacks while aiming (castTime, S80: and beams); every poison of a player goes through ApplyPoison
 -- (poisonSlow), poisonDamage sits in DotBonus, poisonedGuard is an own reduction against an attacker the player has
 -- poisoned, and a monster's death moves the rest of its poisons (poisonSpread) and marks (jump) to the nearest.
+--
+-- Cleric A (pakiet M, Logic/Mark): the Slayer's mark. A skill hit marks an unmarked enemy (markAfter), the owner's hits
+-- refresh and arm it (markBefore), the death of a marked monster pays the owner and moves an armed mark (markDeath).
+-- Kapłan A (pakiet C, Logic/Hammer): Wave (stunSpread hook) spreads a player's stun to the enemies around the stunned
+-- one (StatusEffectService.Stunned -> spreadStun).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -54,12 +59,15 @@ local Context = require(script.Parent.Parent.Skills.Context)
 local DamageText = require(Shared.Logic.DamageText)
 local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
+local Drawbacks = require(Shared.Logic.Drawbacks)
 local EffectStack = require(Shared.Logic.EffectStack)
 local Elements = require(script.Parent.Parent.Skills.Elements)
 local Exp = require(Shared.Logic.Exp)
 local ItemTraits = require(Shared.Data.ItemTraits)
 local Items = require(Shared.Data.Items)
 local LevelLock = require(Shared.Logic.LevelLock)
+local Mark = require(Shared.Logic.Mark)
+local Hammer = require(Shared.Logic.Hammer)
 local Log = require(Shared.Util.Log)
 local HazardPatterns = require(Shared.Data.HazardPatterns)
 local Hazards = require(Shared.Logic.Hazards)
@@ -75,7 +83,9 @@ local Luck = require(Shared.Logic.Luck)
 local PartyBonus = require(Shared.Logic.PartyBonus)
 local PartyLoot = require(Shared.Logic.PartyLoot)
 local Paths = require(Shared.Data.Paths)
+local Progression = require(Shared.Data.Progression)
 local Push = require(script.Parent.Parent.Skills.Push)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local SkillData = require(Shared.Data.Skills)
@@ -120,6 +130,9 @@ local CombatService = {
 	-- stat, not a miss of the attacker and not a block); attacker = the monster object (monster blows) or the attacking
 	-- Player (PvP). Red zones and hazards are dodged by moving (TelegraphResolved), never here.
 	Dodged = Signal.new(),
+	-- Kaplan A I2 (Shared Chance): (player, target entity) after a player's hit landed as a crit (damage > 0); Hunter A
+	-- P4 (Perfect Duet) reads the third argument, the hit's options (DealOptions?)
+	Crit = Signal.new(),
 }
 
 export type KillInfo = {
@@ -136,6 +149,8 @@ export type KillInfo = {
 	luck: Luck.MonsterLuck?, -- S60: luck of the credited group (nil for bosses)
 	finisher: Player?, -- S72: the player who dealt the killing blow (Monster.killedBy); credit is unchanged
 	lair: string?, -- S151: the Elite II hideout of the monster's spawner (MonsterService.LairOf; achievements)
+	-- audyt-spolecznosc 2026-12-15: party members killed in the fight (ResolveKillCredit); quest credit only
+	fallen: { Player }?,
 	-- Q-typy-zadan: who the kill counts for in quests (CombatService.ResolveQuestCredit: the reward credit + everyone with
 	-- QuestSpawnRules.credit.share of the damage and their party, within range); only QuestService reads it
 	questCredit: { Player }?,
@@ -714,6 +729,180 @@ function CombatService.ApplyPoison(player: Player, entity: any, options: any): b
 	return applied
 end
 
+-- Cleric A (pakiet M, Logic/Mark) -------------------------------------------------------------------------------
+
+local function markOptions(player: Player, value: number, duration: number, jump: number?): any
+	return {
+		duration = duration,
+		value = value,
+		source = player,
+		skillId = Mark.KEY,
+		category = "enemyWeak",
+		ownOnly = true,
+		jump = jump,
+	}
+end
+
+-- HP and max HP of a monster or a player entity; nil for anything else.
+local function entityHp(entity: any): (number?, number?)
+	if entity.kind == "monster" and entity.monster then
+		return entity.monster.hp, entity.monster.stats.maxHp
+	elseif entity.player then
+		return ResourceService.Get(entity.player), StatService.GetValue(entity.player, "maxHp")
+	end
+	return nil, nil
+end
+
+-- Before the damage of `player`'s skill hit on `entity` (hpAfter = the bearer's HP after it): the owner's running mark
+-- lasts at least markRefresh s more and, under markExecute % HP, is armed (the entry's jump, read at the death).
+local function markBefore(player: Player, entity: any, hpAfter: number, maxHp: number)
+	local t = Workspace:GetServerTimeNow()
+	local entries = StatusEffectService.Active(entity, "vulnerability")
+	local live = Mark.current(entries, t) :: any
+	if not live or live.source ~= player then
+		return
+	end
+	local hit = Mark.onHit(entries, player, t, 0, hook(player, Mark.HOOKS.refresh))
+	if hit then
+		StatusEffectService.Apply(
+			entity,
+			"vulnerability",
+			markOptions(player, live.value, hit.expiresAt - t, live.jump)
+		)
+	end
+	if Mark.executes(hpAfter, maxHp, hook(player, Mark.HOOKS.execute)) then
+		live.jump = SkillData.MARK.jumpRadius
+	end
+end
+
+-- After `player`'s skill hit: a living enemy without a mark gets one (the mark hook = its vulnerability %).
+local function markAfter(player: Player, entity: any)
+	local vuln = hook(player, Mark.HOOKS.mark)
+	if vuln <= 0 then
+		return
+	end
+	local t = Workspace:GetServerTimeNow()
+	local hit = Mark.onHit(StatusEffectService.Active(entity, "vulnerability"), player, t, vuln, 0)
+	if not hit or hit.action ~= "new" then
+		return
+	end
+	local hp, maxHp = entityHp(entity)
+	local armed = hp ~= nil
+		and maxHp ~= nil
+		and entity.kind == "monster"
+		and Mark.executes(hp, maxHp, hook(player, Mark.HOOKS.execute))
+	StatusEffectService.Apply(
+		entity,
+		"vulnerability",
+		markOptions(player, vuln, hit.expiresAt - t, if armed then SkillData.MARK.jumpRadius else nil)
+	)
+end
+
+-- The death of a monster marked by `owner` (the mark's copy `effect`, `left` seconds of it): mana (markMana), the
+-- blast around it (lastMark), the party heal (markTorch); an armed mark moves to the nearest unmarked monster.
+local function markDeath(owner: Player, dead: any, position: Vector3, effect: any, left: number)
+	local hooks: { [string]: number } = {}
+	for _, id in Mark.HOOKS do
+		hooks[id] = hook(owner, id)
+	end
+	local pay = Mark.payout(hooks, StatService.GetValue(owner, "maxMana"))
+	local alive = not ResourceService.IsDead(owner)
+	if alive and pay.mana > 0 then
+		ResourceService.Add(owner, "mana", pay.mana)
+	end
+	if alive and pay.blast > 0 then
+		local radius = SkillData.MARK.blastRadius
+		local params: any = { kind = "magic", multiplier = pay.blast, canDodge = false, isSkill = true }
+		local options: DealOptions = { noProc = true, delivery = "ranged", consumeShot = false }
+		for _, other in EntityService.QueryMonsters(position, radius + 4) do
+			local at = EntityService.Position(other)
+			if
+				other ~= dead
+				and other.monster
+				and other.monster:IsAlive()
+				and at
+				and Vector3.new(at.X - position.X, 0, at.Z - position.Z).Magnitude <= radius
+			then
+				CombatService.DealDamage(owner, other, params, nil, options)
+			end
+		end
+	end
+	if alive and pay.torch > 0 then
+		for _, member in PartyService.MembersInRange(owner, position, SkillData.MARK.torchRadius) do
+			local healed = ResourceService.Heal(member, StatService.GetValue(member, "maxHp") * pay.torch / 100, owner)
+			local entity = EntityService.GetPlayerEntity(member)
+			if healed > 0 and entity then
+				queueFx(
+					EntityService.Position(entity),
+					{ k = "heal", e = entity.id, s = entity.id, a = math.floor(healed) }
+				)
+			end
+		end
+	end
+	if effect.jump and effect.jump > 0 then
+		local t = Workspace:GetServerTimeNow()
+		local list: { Mark.Candidate } = {}
+		for _, entity in EntityService.QueryMonsters(position, SkillData.MARK.jumpRadius + 4) do
+			local p = EntityService.Position(entity)
+			if entity ~= dead and p and entity.monster and entity.monster:IsAlive() then
+				local marked = Mark.current(StatusEffectService.Active(entity, "vulnerability"), t) ~= nil
+				table.insert(list, { id = entity.id, x = p.X, z = p.Z, marked = marked })
+			end
+		end
+		local id = Mark.jumpTarget(position.X, position.Z, list)
+		local target = if id then EntityService.Get(id) else nil
+		if target then
+			StatusEffectService.Apply(target, "vulnerability", markOptions(owner, effect.value, left, nil))
+		end
+	end
+end
+
+-- Kapłan A (pakiet C, Logic/Hammer) ------------------------------------------------------------------------------
+
+-- Wave (stunSpread hook = % of the time): a stun of `source` on `entity` stuns the other enemies of `source` within
+-- HAMMER.spreadRadius for that share of `duration`; never bosses or Elite II, the copies never spread again.
+local function spreadStun(entity: any, source: Player, duration: number)
+	local pct = hook(source, Hammer.HOOKS.stunSpread)
+	local seconds = Hammer.spreadDuration(duration, pct)
+	local at = EntityService.Position(entity)
+	if seconds <= 0 or not at or source.Parent == nil then
+		return
+	end
+	local reach = SkillData.HAMMER.spreadRadius + 4
+	local byId: { [any]: any } = {}
+	local list: { Hammer.Candidate } = {}
+	local function consider(other: any)
+		local p = EntityService.Position(other)
+		if p and other ~= entity then
+			byId[other.id] = other
+			table.insert(list, { id = other.id, x = p.X, z = p.Z, bossLike = StatusEffectService.IsBossLike(other) })
+		end
+	end
+	for _, other in EntityService.QueryMonsters(at, reach) do
+		if other.monster and other.monster:IsAlive() and not other.monster:LockedFor(source) then
+			consider(other)
+		end
+	end
+	for _, other in EntityService.QueryPlayers(at, reach) do
+		local p = other.player
+		if p and p ~= source and playerAlive(p) and PvpService.CanAttack(source, p) then
+			consider(other)
+		end
+	end
+	for _, id in Hammer.spreadTargets(entity.id, at.X, at.Z, list) do
+		local applied = StatusEffectService.Apply(byId[id], "stun", {
+			duration = seconds,
+			source = source,
+			skillId = Hammer.SPREAD_KEY,
+			notBoss = true,
+			spreadCopy = true,
+		})
+		if applied then
+			queueFx(at, { k = "trait", v = "stunSpread", s = entity.id, t = id })
+		end
+	end
+end
+
 -- S76 (ROZWOJ 11.4): Contagion (poisonSpread hook + the breakpoint's spread) and Wounded Trail (a vulnerability's
 -- jump). `effects` is StatusEffectService.Snapshot of the dead monster, read before it was unregistered; monsters only.
 local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
@@ -732,6 +921,10 @@ local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
 		local source: Player? = effect.source
 		local left = effect.expiresAt - t
 		if not source or source.Parent == nil or left <= 0.1 then
+			continue
+		end
+		if effect.kind == "vulnerability" and effect.skillId == Mark.KEY then
+			markDeath(source, dead, position, effect, left)
 			continue
 		end
 		if effect.kind == "poison" then
@@ -888,21 +1081,53 @@ end
 -- Players who get EXP/gold/loot for a monster (DESIGN §15.1, §17): the top damage dealer, or their party
 -- members within PARTY_RANGE of the monster (alive). The top damage dealer comes first. S134b: their EXP and gold
 -- form a pool growing with the active, not carried members (Logic/PartyLoot, `poolMembers`).
-local PARTY_RANGE = 80
+local PARTY_RANGE = Progression.partyRange
 
-function CombatService.ResolveKillCredit(monster: any): { Player }
+-- audyt-spolecznosc 2026-12-15 (owner): when a player died (os.clock) and where, and when they last healed or shielded
+-- someone else; a member killed in the fight keeps the EXP share and the quest credit of the kill (fallenOf).
+local diedAt: { [Player]: { at: number, position: Vector3? } } = {}
+local supportedAt: { [Player]: number } = {}
+
+-- The second list (audyt-spolecznosc 2026-12-15): party members of the top damage dealer who are still dead, died at
+-- most Progression.partyFallenSeconds ago within PARTY_RANGE of the monster and hit it or healed / shielded an ally in
+-- that window before dying. They get the EXP share and the quest credit, never gold or loot (owner's answer).
+function CombatService.ResolveKillCredit(monster: any): ({ Player }, { Player })
 	local top = monster:TopDamager()
 	if not top then
-		return {}
+		return {}, {}
 	end
 	local credit = { top }
-	for _, member in PartyService.MembersInRange(top, monster:Position(), PARTY_RANGE) do
+	local position = monster:Position()
+	for _, member in PartyService.MembersInRange(top, position, PARTY_RANGE) do
 		-- S157: a member over the monster's level cap gets no share (no EXP, gold, loot or quest credit)
 		if member ~= top and not monster:LockedFor(member) then
 			table.insert(credit, member)
 		end
 	end
-	return credit
+	local fallen: { Player } = {}
+	local now = os.clock()
+	local window = Progression.partyFallenSeconds
+	for _, member in PartyService.Members(top) do
+		local death = diedAt[member]
+		if
+			member ~= top
+			and death
+			and now - death.at <= window
+			and ResourceService.IsDead(member)
+			and death.position ~= nil
+			and position ~= nil
+			and (death.position - position).Magnitude <= PARTY_RANGE
+			and not monster:LockedFor(member)
+		then
+			local hit = (monster.damageBy[member] or 0) > 0
+			local support = supportedAt[member]
+			local helped = support ~= nil and support >= death.at - window
+			if hit or helped then
+				table.insert(fallen, member)
+			end
+		end
+	end
+	return credit, fallen
 end
 
 -- Q-typy-zadan (zabij.md: helping instead of stealing kills): the players a kill counts for in quests: the reward
@@ -939,7 +1164,7 @@ end
 -- S134b: the credited players for the party pool (Logic/PartyLoot): level and whether they fought. Active = in
 -- combat (ResourceService.MarkCombat: hits, casts incl. heals and shields, being hit) or damage on this monster; the
 -- top damage dealer always counts.
-local function poolMembers(credit: { Player }, monster: any): { PartyLoot.Member }
+local function poolMembers(credit: { Player }, monster: any, fallen: { Player }?): { PartyLoot.Member }
 	local members: { PartyLoot.Member } = {}
 	for i, player in credit do
 		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
@@ -948,6 +1173,11 @@ local function poolMembers(credit: { Player }, monster: any): { PartyLoot.Member
 			active = i == 1 or ResourceService.InCombat(player) or (monster.damageBy[player] or 0) > 0,
 		})
 	end
+	-- audyt-spolecznosc 2026-12-15: members killed in the fight fought, so they grow the EXP pool (after the living)
+	for _, player in (fallen or {}) :: { Player } do
+		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+		table.insert(members, { level = if character then character.level else 0, active = true })
+	end
 	return members
 end
 
@@ -955,7 +1185,15 @@ end
 -- with the kind reward, the area profile's EXP multiplier (S33) and the class variety bonus (S60), before the
 -- level difference), `goldShare` = their gold (already with the area's gold multiplier and the pool);
 -- `luckGold` = Fortune's gold % (S60), added to the player's own goldBonus.
-local function reward(player: Player, monster: any, baseExp: number, goldShare: number, luckGold: number)
+-- `expOnly` (audyt-spolecznosc 2026-12-15): a member killed in the fight, EXP without gold or the kill heal.
+local function reward(
+	player: Player,
+	monster: any,
+	baseExp: number,
+	goldShare: number,
+	luckGold: number,
+	expOnly: boolean?
+)
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not character then
 		return
@@ -968,7 +1206,7 @@ local function reward(player: Player, monster: any, baseExp: number, goldShare: 
 	exp = math.floor(exp * QuestBudget.monsterExpMul(character.level) + 0.5)
 	local goldBonus = StatService.GetValue(player, "goldBonus")
 	local goldMul = MonsterStats.goldLevelMultiplier(character.level, level)
-	local gold = math.floor(goldShare * goldMul * (1 + (goldBonus + luckGold) / 100) + 0.5)
+	local gold = if expOnly then 0 else math.floor(goldShare * goldMul * (1 + (goldBonus + luckGold) / 100) + 0.5)
 	local expBonus = StatService.GetValue(player, "expBonus")
 	-- S134d: a player in Auto Hunt gets x Progression.autoGrindExpPct / GoldPct after the pool, the level difference
 	-- and the quest budget, with the EXP source "autoGrind" (never in the weekly ranking). Per player: a party member
@@ -979,10 +1217,12 @@ local function reward(player: Player, monster: any, baseExp: number, goldShare: 
 		exp, gold, source = AutoGrind.reward(exp, gold)
 	end
 	LevelService.GiveExp(player, exp, source)
-	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
-		return current + gold
-	end)
-	Analytics.gold(player, gold, balance, source)
+	if gold > 0 then
+		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
+			return current + gold
+		end)
+		Analytics.gold(player, gold, balance, source)
+	end
 	-- killHeal: lines, legends and Reaping (S64, the axe's trait); monsters only, so never in PvP. S88: capped by
 	-- Traits.killHeal (the lifesteal cap).
 	local killHeal = Traits.killHeal(hook(player, "killHeal"))
@@ -1016,7 +1256,7 @@ local function onMonsterDied(monster: any)
 			table.remove(redZones, i)
 		end
 	end
-	local credit = CombatService.ResolveKillCredit(monster)
+	local credit, fallen = CombatService.ResolveKillCredit(monster)
 	local areaId = monster.model:GetAttribute("AreaId") :: string?
 	local luck: Luck.MonsterLuck? = nil
 	-- S149: the world boss's helpers (noReward) give neither EXP nor gold
@@ -1053,16 +1293,21 @@ local function onMonsterDied(monster: any)
 		-- S32: tougher kinds pay more EXP and gold (MonsterStats.kindReward). S134b: one pool per kill, the shares by
 		-- Logic/PartyLoot (solo unchanged).
 		local level = monster.stats.level
-		local pool = poolMembers(credit, monster)
+		local pool = poolMembers(credit, monster, fallen)
+		local livingPool = table.move(pool, 1, #credit, 1, {})
 		-- S134d: an Invasion zone monster pays x its expMul
 		local expTotal = Exp.monsterExp(level, monster.variant)
 			* MonsterStats.kindReward(monster.def)
 			* (mods.expMul * varietyMul)
 			* (monster.expMul or 1)
 		local expShares = PartyLoot.expShares(expTotal, pool, level)
-		local shares = PartyLoot.goldShares(total, pool, level, rng)
+		-- audyt-spolecznosc 2026-12-15: gold among the living only; the fallen get their EXP share (after the living)
+		local shares = PartyLoot.goldShares(total, livingPool, level, rng)
 		for i, player in credit do
 			reward(player, monster, expShares[i], shares[i], groupLuck.gold)
+		end
+		for j, player in fallen do
+			reward(player, monster, expShares[#credit + j], 0, 0, true)
 		end
 	end
 	local position = monster:Position()
@@ -1081,6 +1326,7 @@ local function onMonsterDied(monster: any)
 		luck = luck,
 		finisher = monster.killedBy,
 		lair = MonsterService.LairOf(monster),
+		fallen = if #fallen > 0 then fallen else nil,
 		questCredit = CombatService.ResolveQuestCredit(monster, credit),
 	}
 	CombatService.MonsterKilled:Fire(info, credit, credit[1])
@@ -1387,10 +1633,19 @@ function CombatService.DealDamage(
 	if options and options.basic then
 		params.basic = true -- S62 basicDmg
 	end
+	-- Kapłan A (Z): a keystone drawback, no crit at all (a guaranteedCrit stays unspent)
+	local noCrit = Drawbacks.on(hook(player, Drawbacks.HOOKS.noCrit))
+	if noCrit then
+		params.noCrit = true
+	end
 	local extra = if options and options.multiplier then options.multiplier else 1
 	-- One-shot buffs from the Hunter tree.
 	if selfEntity and not (options and options.consumeShot == false) then
-		if not (options and options.keepCrit) and StatusEffectService.Has(selfEntity, "guaranteedCrit") then
+		if
+			not (options and options.keepCrit)
+			and not noCrit
+			and StatusEffectService.Has(selfEntity, "guaranteedCrit")
+		then
 			params.forceCrit = true
 			StatusEffectService.Remove(selfEntity, "guaranteedCrit")
 		end
@@ -1422,7 +1677,8 @@ function CombatService.DealDamage(
 		params.critDmgAdd = (params.critDmgAdd or 0) + (sight.stats.critDmg or 0)
 	end
 	-- Hunter's Mark and other vulnerabilities on the target.
-	extra *= 1 + StatusEffectService.Max(targetEntity, "vulnerability") / 100
+	-- Pakiet M: the Slayer's mark (ownOnly) counts only for its owner.
+	extra *= 1 + StatusEffectService.VulnerabilityFor(targetEntity, player) / 100
 	-- S77: Weak Spot. Hits on the selected target build stacks (+1% each, up to the hook); a new target resets them.
 	-- Hits on other enemies neither build nor reset; noProc hits (falcon, splash, a pierce's second target) do not count.
 	local weakState: Attacker? = nil
@@ -1439,6 +1695,8 @@ function CombatService.DealDamage(
 		end
 	end
 	local targetPosition = EntityService.Position(targetEntity)
+	-- Pakiet M (Logic/Mark): a skill's own hit (not a basic attack, splash, tick or second hit) marks.
+	local markSkillHit = options ~= nil and options.skill ~= nil and not options.basic and not options.noProc
 	local result: Damage.Result
 	local pvpTarget: Player? = nil -- S64: the target player of the PvP branch (counter)
 	local pvpRegular = false
@@ -1494,6 +1752,10 @@ function CombatService.DealDamage(
 			ev = if untouched and monster.evading then true else nil,
 			sk = options and options.skill,
 		})
+		-- Pakiet M: the owner's skill hit refreshes and arms the mark before a killing blow snapshots it.
+		if markSkillHit and not result.dodged then
+			markBefore(player, targetEntity, math.max(0, monster.hp - result.amount), monster.stats.maxHp)
+		end
 		if result.amount > 0 then
 			monster:TakeDamage(result.amount, player)
 		end
@@ -1539,15 +1801,22 @@ function CombatService.DealDamage(
 			local mul = offensiveMultiplier(player, targetEntity) * extra * weakenMul
 			-- S67 (STATY 8): class lines only here, after CanAttack (on top of the 0.6 of computeDamage). Ticks
 			-- take dotBase from before the class lines (S63 keeps them on the bare hit).
-			local dotBase = math.max(1, math.floor((result.dotBase or result.amount) * mul))
-			result.amount = math.max(1, math.floor(result.amount * mul * classLineMul(player, target)))
+			-- 2026-12-15 pvp_balans (audit P5): the hit after every multiplier goes through Damage.pvpKnee (big hits
+			-- on players count less); its ticks take the attacker's PvP level multiplier and the same share
+			local full = result.amount * mul * classLineMul(player, target)
+			local kneed = Damage.pvpKnee(full, defender.maxHp)
+			local share = if full > 0 then kneed / full else 1
+			local level = attacker.level
+			local dotBase =
+				math.max(1, math.floor((result.dotBase or result.amount) * mul * Damage.pvpLevelMul(level) * share))
+			result.amount = math.max(1, math.floor(kneed))
 			result.dotBase = dotBase
 		else
 			result.dotBase = 0
 		end
 		local override = attackerState(player).damageOverride
 		if override and not result.dodged then
-			result.amount = math.floor(override * Combat.pvpModifier)
+			result.amount = math.floor(override * Damage.pvpModifier(attacker.level))
 			result.dotBase = override
 		end
 		if style and selfEntity then
@@ -1604,7 +1873,19 @@ function CombatService.DealDamage(
 			else targetEntity.player ~= nil and playerAlive(targetEntity.player)
 		if alive then
 			applyOnHit(player, targetEntity, result.dotBase or result.amount, options, targetEntity.kind == "player")
+			if markSkillHit and not pvpImmune then
+				if targetEntity.kind == "player" then
+					local hp, maxHp = entityHp(targetEntity)
+					if hp and maxHp then
+						markBefore(player, targetEntity, hp, maxHp)
+					end
+				end
+				markAfter(player, targetEntity)
+			end
 		end
+	end
+	if result.crit and not result.dodged and result.amount > 0 then
+		CombatService.Crit:Fire(player, targetEntity, options)
 	end
 	local manaOnHit = hook(player, "manaOnHit")
 	if manaOnHit > 0 and result.amount > 0 then
@@ -1874,8 +2155,9 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 	if not myRoot or not targetPosition then
 		return
 	end
-	-- No fighting from inside a safe zone, or while stunned / frozen.
-	if ZoneService.GetPvpZone(player) == "green" then
+	-- No fighting from inside a safe zone (start-R02: but one's own raid goblins, server/TutorialRaid), or while stunned
+	-- / frozen.
+	if ZoneService.GetPvpZone(player) == "green" and not TutorialRaid.owns(player, target.monster) then
 		reject(player, state, now, "combat.reject.safeZone")
 		return
 	end
@@ -2818,6 +3100,8 @@ end
 
 function CombatService.Start()
 	Net.On("SetTarget", onSetTarget)
+	-- Kapłan A (pakiet C): Wave spreads a player's stun (stunSpread hook)
+	StatusEffectService.Stunned:Connect(spreadStun)
 
 	-- Bleed / poison / burn ticks show as small numbers in their element's colour, heal-over-time ticks as
 	-- green "+N" (S29). `amount` is what the tick really did (after shields; healed HP).
@@ -2908,6 +3192,19 @@ function CombatService.Start()
 		adminHooks[player] = nil
 		retaliateLast[player] = nil -- S140 / S141
 		shotPierce[player] = nil -- Hunter A (P0)
+		diedAt[player] = nil
+		supportedAt[player] = nil
+	end)
+	-- audyt-spolecznosc 2026-12-15: the death time and place, and heals / shields on others (ResolveKillCredit)
+	ResourceService.Died:Connect(function(player: Player)
+		local model = player.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		diedAt[player] = { at = os.clock(), position = if root then root.Position else nil }
+	end)
+	ResourceService.Healed:Connect(function(target: Player, _amount: number, source: Player?)
+		if source and source ~= target then
+			supportedAt[source] = os.clock()
+		end
 	end)
 
 	local sealPolled = 0

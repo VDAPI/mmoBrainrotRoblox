@@ -16,6 +16,11 @@
 --   * every client draws the cast, the bobber on its line, the bite and the reel from the character's attributes
 --     FishPhase ("cast" | "wait" | "bite" | "reel"), FishAt (the bobber's spot), FishCatch (the rarity of a fish on the
 --     hook while reeling, 0 = none) (Controllers/FishingLookController, Logic/FishPose).
+-- Owner 2026-12-15 (round lowienie-R01 variant B, Logic/Angler): five rods (Data/Rods). The rod in the hand (attribute
+-- RodId, RodRange) sets the cast range, the green zone, the bite delay and the luck; a rod that reaches the spot's
+-- water also catches its deep fish and finds (Data/Fish finds: a chest, an item, a rare-material shard capped per day
+-- in character.angler). A shoal on the spot (ShoalService) bites faster, doubles finds and may give the legendary
+-- fish. E at a spot takes the best rod of the backpack into the hand.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -26,7 +31,11 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 
+local Angler = require(Shared.Logic.Angler)
 local Fish = require(Shared.Data.Fish)
+local Items = require(Shared.Data.Items)
+local Rods = require(Shared.Data.Rods)
+local Time = require(Shared.Logic.Time)
 local RodBuild = require(Shared.Util.RodBuild)
 local GatherNodes = require(Shared.Data.GatherNodes)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -49,6 +58,7 @@ local FishingService = {
 		"EquipmentService", -- owner 2026-12-10: the weapon goes away while the rod is in the hand
 		"CombatService",
 		"SkillService",
+		"ShoalService", -- owner 2026-12-15: shoals
 	},
 }
 
@@ -56,7 +66,10 @@ type Session = {
 	id: string,
 	nodeUid: string,
 	spot: string,
-	fish: Fish.FishEntry,
+	fish: Fish.FishEntry, -- the minigame's numbers (a find uses FIND_GAME)
+	catch: Angler.Catch,
+	stats: Angler.Stats,
+	shoal: boolean,
 	biteAt: number?, -- os.clock() of the bite
 	start: Vector3,
 	at: Vector3, -- where the bobber floats
@@ -71,12 +84,16 @@ local MountService: any
 local EquipmentService: any
 local CombatService: any
 local SkillService: any
+local ShoalService: any
+
+-- owner 2026-12-15: a find on the hook plays like a middling fish
+local FIND_GAME: Fish.FishEntry = { id = "", weight = 1, rarity = 3, zone = 0.3, speed = 0.55 }
 
 local rng = Rng.new()
 local sessions: { [Player]: Session } = {}
 local autoSuccess: { [Player]: boolean } = {}
 -- owner 2026-12-10: who holds the rod (its model and the watch on the Mount attribute)
-local rods: { [Player]: { model: Model, part: BasePart, mountWatch: RBXScriptConnection } } = {}
+local rods: { [Player]: { model: Model, part: BasePart, mountWatch: RBXScriptConnection, rod: string } } = {}
 -- bumped on every new look of the line, so a late reel end never clears a newer cast
 local lookToken: { [Player]: number } = {}
 
@@ -127,20 +144,45 @@ local function clear(player: Player, toastKey: string?, reel: boolean?)
 	end
 end
 
+-- Chest loot (the old sunken chest, the wreck's and the frozen chests): drops + the gold.
+local function chestDrops(drops: { { id: string, n: number } })
+	for _, entry in Fish.CHEST_LOOT do
+		if rng:chance(entry.chance) then
+			table.insert(drops, { id = entry.id, n = rng:int(entry.min, entry.max) })
+		end
+	end
+end
+
 local function catch(player: Player, session: Session): (boolean, string?, any)
 	local char = PlayerStateService.GetCharacter(player)
 	if not char then
 		return false, "error.wrongPhase"
 	end
 	local spot = Fish.get(session.spot)
-	local drops: { { id: string, n: number } } = { { id = session.fish.id, n = 1 } }
-	local chest = spot ~= nil and rng:chance(spot.chestChance)
-	if chest then
-		for _, entry in Fish.CHEST_LOOT do
-			if rng:chance(entry.chance) then
-				table.insert(drops, { id = entry.id, n = rng:int(entry.min, entry.max) })
-			end
+	local c = session.catch
+	local drops: { { id: string, n: number } } = {}
+	local chest = false
+	local shownId: string
+	local rarity: number
+	if c.kind == "find" and c.find then
+		local f = c.find
+		shownId = f.id
+		rarity = 4
+		if f.chest then
+			chest = true
+		else
+			table.insert(drops, { id = f.id, n = c.n })
 		end
+	else
+		local fish = c.fish or session.fish
+		shownId = fish.id
+		rarity = fish.rarity
+		table.insert(drops, { id = fish.id, n = 1 })
+		-- the old sunken chest stays for every rod everywhere
+		chest = spot ~= nil and rng:chance(spot.chestChance)
+	end
+	if chest then
+		chestDrops(drops)
 	end
 	local stacks = {}
 	for _, drop in drops do
@@ -152,6 +194,17 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 	for _, drop in drops do
 		InventoryService.GiveNew(player, drop.id, drop.n)
 	end
+	if c.kind == "find" and c.find and c.find.shard then
+		local today = Time.dayNumber(os.time())
+		PlayerStateService.Update(player, { "character", "angler" }, function(state: Angler.State?)
+			local next: Angler.State = if state then table.clone(state) else {}
+			if next.day ~= today then
+				next.day, next.shards = today, 0
+			end
+			next.shards = (next.shards or 0) + c.n
+			return next
+		end)
+	end
 	local gold = 0
 	if chest then
 		gold = char.level * Fish.CHEST_GOLD
@@ -160,26 +213,56 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 		end)
 		Analytics.gold(player, gold, balance, "fishing")
 	end
-	reelLook(player, session.at, session.fish.rarity)
-	log:info("%s caught %s%s", player.Name, session.fish.id, if chest then " + chest" else "")
-	QuestEvents.fire(player, "fish", { fishId = session.fish.id })
-	return true, nil, { fish = session.fish.id, rarity = session.fish.rarity, chest = chest, gold = gold }
+	reelLook(player, session.at, rarity)
+	log:info("%s caught %s%s", player.Name, shownId, if chest then " + chest" else "")
+	QuestEvents.fire(player, "fish", { fishId = shownId, chest = chest }) -- chest: a pet treat (PetService)
+	if c.legendary then
+		Net.Fire(player, "Toast", "fish.legendary", { name = `@item.{shownId}.name` }, "success")
+	end
+	return true,
+		nil,
+		{
+			fish = if c.kind == "find" and c.find and c.find.chest then nil else shownId,
+			find = c.kind == "find",
+			n = c.n,
+			rarity = rarity,
+			chest = chest,
+			gold = gold,
+			legendary = c.legendary == true,
+		}
 end
 
-local hold: (player: Player) -> (boolean, string?)
+local hold: (player: Player, rodId: string?) -> (boolean, string?)
+
+-- The rods the backpack holds (item ids).
+local function rodsIn(player: Player): { string }
+	local out = {}
+	for _, rod in Rods.list do
+		if InventoryService.Count(player, rod.id) > 0 then
+			table.insert(out, rod.id)
+		end
+	end
+	return out
+end
+
+local function statsOf(player: Player, rodId: string): Angler.Stats?
+	local char = PlayerStateService.GetCharacter(player)
+	return Angler.stats(rodId, Angler.plusOf(char and char.angler, rodId))
+end
+
+function FishingService.RodsIn(player: Player): { string }
+	return rodsIn(player)
+end
 
 -- Where the bobber lands: `aim` when it is water near the player and the spot, else the spot's pond.
-local function castSpot(node: any, root: BasePart, aim: any): Vector3
+local function castSpot(node: any, root: BasePart, aim: any, range: number): Vector3
 	local pond = node.model and node.model:GetAttribute("Pond")
 	local centre: Vector3 = if typeof(pond) == "Vector3" and pond ~= Vector3.zero then pond else node.position
 	if typeof(aim) ~= "Vector3" then
 		return centre
 	end
 	local flat = Vector3.new(1, 0, 1)
-	if
-		((aim - root.Position) * flat).Magnitude > Fish.CAST_RANGE
-		or ((aim - centre) * flat).Magnitude > Fish.POND_RANGE
-	then
+	if ((aim - root.Position) * flat).Magnitude > range or ((aim - centre) * flat).Magnitude > Fish.POND_RANGE then
 		return centre
 	end
 	-- the water's surface under the aim (terrain water only)
@@ -208,7 +291,7 @@ local function startFishing(player: Player, uid: string, aim: any): (boolean, st
 	if not GatherService.InRange(player, node) then
 		return false, "npc.error.tooFar"
 	end
-	if InventoryService.Count(player, node.kind.tool or "fishing_rod") < 1 then
+	if #rodsIn(player) == 0 then
 		FishingService.Stow(player)
 		return false, "gather.needTool.fishing_rod"
 	end
@@ -221,16 +304,34 @@ local function startFishing(player: Player, uid: string, aim: any): (boolean, st
 	end
 	local spot = Fish.get(node.kind.spot)
 	local root = rootOf(player)
-	if not spot or not root then
+	local held = rods[player]
+	local stats = held and statsOf(player, held.rod)
+	if not spot or not root or not stats then
 		return false, "error.badRequest"
 	end
+	local char = PlayerStateService.GetCharacter(player)
+	local shoal = ShoalService.IsActive(node.kind.spot)
+	local catchRoll =
+		Angler.roll(rng, stats, spot, shoal, Angler.shardsLeft(char and char.angler, Time.dayNumber(os.time())))
+	-- audit 2026-12-15 (P5): a full backpack says so before the cast, not after a won minigame
+	local dropId = if catchRoll.kind == "fish" and catchRoll.fish
+		then catchRoll.fish.id
+		elseif catchRoll.find and not catchRoll.find.chest then catchRoll.find.id
+		else nil
+	if dropId and not InventoryService.CanFit(player, { ItemRoll.makeStack(dropId, catchRoll.n, "check") }) then
+		return false, "inventory.full"
+	end
+	local entry = if catchRoll.kind == "fish" and catchRoll.fish then catchRoll.fish else FIND_GAME
 	local session: Session = {
 		id = HttpService:GenerateGUID(false),
 		nodeUid = uid,
 		spot = node.kind.spot,
-		fish = Fish.pick(spot, rng:next()),
+		fish = entry,
+		catch = catchRoll,
+		stats = stats,
+		shoal = shoal,
 		start = root.Position,
-		at = castSpot(node, root, aim),
+		at = castSpot(node, root, aim, stats.range),
 	}
 	sessions[player] = session
 	PlayerStateService.Set(player, { "fishing" }, { sessionId = session.id, phase = "waiting", node = uid })
@@ -241,7 +342,8 @@ local function startFishing(player: Player, uid: string, aim: any): (boolean, st
 		end
 	end)
 
-	local delay = Fish.CAST_SECONDS + rng:float(Fish.BITE_MIN, Fish.BITE_MAX)
+	local biteMin, biteMax = Angler.biteRange(stats, shoal)
+	local delay = Fish.CAST_SECONDS + rng:float(biteMin, biteMax)
 	task.spawn(function()
 		local biteAt = os.clock() + delay
 		while os.clock() < biteAt do
@@ -260,7 +362,7 @@ local function startFishing(player: Player, uid: string, aim: any): (boolean, st
 		PlayerStateService.Set(player, { "fishing", "phase" }, "bite")
 		setLook(player, "bite", session.at, nil)
 		Net.Fire(player, "FishingBite", session.id, {
-			zone = session.fish.zone,
+			zone = Angler.zone(session.stats, session.fish),
 			speed = session.fish.speed,
 			hits = Fish.HITS,
 			misses = Fish.MISSES,
@@ -317,31 +419,48 @@ function FishingService.Stow(player: Player)
 	rod.part:Destroy()
 	if rod.model.Parent then
 		rod.model:SetAttribute("RodOut", nil)
+		rod.model:SetAttribute("RodId", nil)
+		rod.model:SetAttribute("RodRange", nil)
 	end
 	EquipmentService.SetStowed(player, false)
 end
 
 -- Takes the rod into the hand (it must be in the backpack): off the mount, the weapon away.
-function hold(player: Player): (boolean, string?)
+function hold(player: Player, rodId: string?): (boolean, string?)
 	local model = player.Character
-	if not model or not PlayerStateService.GetCharacter(player) or ResourceService.IsDead(player) then
+	local char = PlayerStateService.GetCharacter(player)
+	if not model or not char or ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
 	end
-	if InventoryService.Count(player, "fishing_rod") < 1 then
+	-- owner 2026-12-15: the rod used in the backpack, else the best one the character's level allows
+	local rod = if rodId then Rods.get(rodId) else nil
+	if rod and rod.level > char.level then
+		return false, "fish.rodLevel"
+	end
+	local id = if rod then rod.id else Angler.bestRod(rodsIn(player), char.level)
+	if not id or InventoryService.Count(player, id) < 1 then
 		return false, "gather.needTool.fishing_rod"
+	end
+	local stats = statsOf(player, id)
+	if rods[player] then
+		FishingService.Stow(player)
 	end
 	MountService.Dismount(player, "action")
 	EquipmentService.SetStowed(player, true)
-	local part = RodBuild.attach(model)
+	local def = Items.get(id)
+	local part = RodBuild.attach(model, def and def.icon and def.icon.color)
 	if not part then
 		EquipmentService.SetStowed(player, false)
 		return false, "error.wrongPhase"
 	end
 	model:SetAttribute("RodOut", true)
+	model:SetAttribute("RodId", id)
+	model:SetAttribute("RodRange", if stats then stats.range else Fish.CAST_RANGE)
 	Net.Fire(player, "Toast", "fish.rodInHand", nil, "info")
 	rods[player] = {
 		model = model,
 		part = part,
+		rod = id,
 		mountWatch = model:GetAttributeChangedSignal("Mount"):Connect(function()
 			local mount = model:GetAttribute("Mount")
 			if type(mount) == "string" and mount ~= "" then
@@ -353,12 +472,20 @@ function hold(player: Player): (boolean, string?)
 end
 
 -- Use kind "rod" (the backpack's "Use"): in the hand, or away again.
-local function useRod(player: Player): (boolean, string?)
-	if rods[player] then
+local function useRod(player: Player, _index: number, item: any): (boolean, string?)
+	local held = rods[player]
+	local id = if type(item) == "table" and type(item.id) == "string" then item.id else nil
+	if held and (id == nil or held.rod == id) then
 		FishingService.Stow(player)
 		return true
 	end
-	return hold(player)
+	return hold(player, id) -- another rod: swap
+end
+
+-- The rod in the hand (item id) or nil.
+function FishingService.Held(player: Player): string?
+	local held = rods[player]
+	return held and held.rod
 end
 
 -- A new body or leaving: the rod went with the old body; forget it without building anything on that body.
@@ -391,6 +518,7 @@ function FishingService.Init(registry)
 	EquipmentService = registry.Get("EquipmentService")
 	CombatService = registry.Get("CombatService")
 	SkillService = registry.Get("SkillService")
+	ShoalService = registry.Get("ShoalService")
 	InventoryService.UseHandlers.rod = useRod
 end
 

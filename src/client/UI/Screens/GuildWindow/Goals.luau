@@ -18,12 +18,10 @@ local GuildProgress = require(ReplicatedStorage.Shared.Logic.GuildProgress)
 local GuildProgressData = require(ReplicatedStorage.Shared.Data.GuildProgress)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
-local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
-local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 
 local Children = Fusion.Children
 
@@ -65,20 +63,9 @@ local function goalCard(
 		return if current then GuildProgressData.goalById[current.id] else nil
 	end)
 	-- "claim" | "claimed" | "account" (taken on another character this week) | "short" (not enough guild EXP this
-	-- week) | "open"
+	-- week) | "open" (Logic/GuildProgress.goalStatus; the Overview's goals tile reads the same)
 	local status = scope:Computed(function(use): string
-		local g, current = use(guild), use(goal)
-		if type(g) ~= "table" or not current or not current.done then
-			return "open"
-		end
-		local w = use(work)
-		if type(w) == "table" and w.week == g.week.w and type(w.claimed) == "table" and w.claimed[current.id] then
-			return "claimed"
-		end
-		if GuildProgress.shardsTaken(use(shards), g.week.w, current.id) then
-			return "account"
-		end
-		return if (g.week.mine or 0) >= Rules.claimMin then "claim" else "short"
+		return GuildProgress.goalStatus(use(guild), index, use(work), use(shards))
 	end)
 	return scope:New("Frame")({
 		LayoutOrder = 10 + index,
@@ -193,12 +180,7 @@ local function goalCard(
 					return Text.get(use, "guild.goal.open")
 				end),
 				OnClick = function()
-					task.spawn(function()
-						if Common.invoke("GuildClaimGoal", index) then
-							Sounds.play("levelUp")
-							Toast.push(Text.now("guild.goal.claimedToast", { shards = Rules.claimShards }), "success")
-						end
-					end)
+					Common.claimGoal(index)
 				end,
 			}),
 		},

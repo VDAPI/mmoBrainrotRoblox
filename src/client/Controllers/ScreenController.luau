@@ -6,6 +6,7 @@
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -13,11 +14,14 @@ local CharacterSelect = require(script.Parent.Parent.UI.Screens.CharacterSelect)
 local ServerModeView = require(script.Parent.Parent.UI.ServerModeView)
 local CharacterWindow = require(script.Parent.Parent.UI.Screens.CharacterWindow)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FinderNav = require(script.Parent.Parent.UI.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Gate = require(ReplicatedFirst.Gate)
 local GameMenu = require(script.Parent.Parent.UI.Screens.GameMenu)
 local BackpackPanel = require(script.Parent.Parent.UI.Screens.BackpackPanel)
 local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
 local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
+local HudIntro = require(script.Parent.Parent.UI.HudIntro)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local Mail = require(ReplicatedStorage.Shared.Logic.Mail)
 local MenuAttention = require(script.Parent.Parent.UI.MenuAttention) -- S155b
@@ -80,8 +84,31 @@ end
 -- (S151b), MountController (S97), PremiumController (wardrobe, VIP), SeasonController (S152b), LoginRewardController
 -- (S100) and ReturningController ("What's new", S153); the emote wheel is EmoteController's (S123).
 local TILE_DEFS: { [string]: GameMenu.Tile } = {
-	guild = { id = "guild", icon = "🚩", art = UiArt.menu("guild"), labelKey = "menu.tile.guild" },
-	party = { id = "party", icon = "👥", art = UiArt.menu("party"), labelKey = "menu.tile.party" },
+	-- audit R01 (guild window P2): "!" while a weekly goal's ◆ waits; start-R02: also after the level up that lets the
+	-- character join (10) or found (20) a guild, until it opens
+	guild = {
+		id = "guild",
+		icon = "🚩",
+		art = UiArt.menu("guild"),
+		labelKey = "menu.tile.guild",
+		badge = function(s: Scope): Fusion.UsedAs<boolean>
+			local weekly = MenuAttention.guild(s)
+			local fresh = MenuAttention.unlocked("guild")(s)
+			return s:Computed(function(use): boolean
+				return use(weekly) or use(fresh)
+			end)
+		end,
+	},
+	-- audit 2026-12-15: "!" after a party finder listing for the player's level (FinderController)
+	party = {
+		id = "party",
+		icon = "👥",
+		art = UiArt.menu("party"),
+		labelKey = "menu.tile.party",
+		badge = function(_s: Scope): Fusion.UsedAs<boolean>
+			return FinderNav.Badge
+		end,
+	},
 	friends = { id = "friends", icon = "☺", art = UiArt.menu("friends"), labelKey = "menu.tile.friends" },
 	-- "!" while parcels wait (the envelope in the corner shows their number)
 	mail = {
@@ -91,8 +118,9 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 		labelKey = "menu.tile.mail",
 		badge = function(s: Scope): Fusion.UsedAs<boolean>
 			local mail = State.Value({ "mail" })
+			local fresh = MenuAttention.unlocked("mail")(s) -- start-R02: sending letters just unlocked
 			return s:Computed(function(use): boolean
-				return (Mail.badge(use(mail))) > 0
+				return (Mail.badge(use(mail))) > 0 or use(fresh)
 			end)
 		end,
 	},
@@ -122,8 +150,8 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 		art = UiArt.menu("mounts"),
 		labelKey = "menu.tile.mounts",
 		badge = MenuAttention.unlocked("mounts"),
-		visible = function(use: Fusion.Use): boolean
-			return use(MountController.Access) == true and ServerModeView.isWorld()
+		visible = function(_use: Fusion.Use): boolean
+			return ServerModeView.isWorld() -- start-R02: the level (or an owned mount) is HudReveal.view's
 		end,
 	},
 	wardrobe = { id = "wardrobe", icon = "👑", art = UiArt.menu("wardrobe"), labelKey = "menu.tile.wardrobe" },
@@ -170,11 +198,39 @@ end
 
 -- UI plan phase 4 (Logic/HudReveal): the bar's buttons come with the tutorial; owner 2026-11-10: per button again
 -- (the hubs are gone), the backpack's and the skills' with its "backpack" step, the ≡ from the start.
+-- start-R02 (owner 2026-12-15): after the tutorial they keep coming with the level (HudReveal.view: the map and the
+-- quests at its end, the shop and the party at 3, the guild at 10 or with a guild); the arena, the mounts and VIP
+-- stay hidden and from level 18 stand grey with a padlock and their level (`lockedAt`). A view that appears pulses
+-- for 3 s with one sentence (UI/HudIntro).
 local tutorialState = State.Value({ "character", "tutorial" })
+local levelState = State.Value({ "character", "level" })
+local guildState = State.Value({ "character", "guildId" })
+local mailState = State.Value({ "mail" })
+
+local function viewOf(use: Fusion.Use, id: string): HudReveal.View
+	local level = use(levelState)
+	-- a mount bought early shows the stable; parcels waiting (a level gift mailed) show the mail before its level
+	local owns = if id == "mounts"
+		then use(MountController.Access) == true
+		elseif id == "mail" then Mail.badge(use(mailState)) > 0
+		else false
+	return HudReveal.view(id, HudReveal.stage(use(tutorialState)), {
+		level = if type(level) == "number" then level else 1,
+		guild = use(guildState) ~= nil,
+		owns = owns,
+	})
+end
 
 local function revealed(id: string): (use: Fusion.Use) -> boolean
 	return function(use: Fusion.Use): boolean
-		return HudReveal.button(id, HudReveal.stage(use(tutorialState)))
+		return viewOf(use, id) ~= "hidden"
+	end
+end
+
+-- The level a view waits for while it stands locked (Hud MenuEntry.locked).
+local function lockedAt(id: string): (use: Fusion.Use) -> number?
+	return function(use: Fusion.Use): number?
+		return if viewOf(use, id) == "locked" then HudReveal.levelOf(id) else nil
 	end
 end
 
@@ -213,7 +269,14 @@ local MENU: { Hud.MenuEntry } = {
 	},
 	{ id = "map", icon = "◎", hotkey = "M", tooltipKey = "hud.menu.map", visible = revealedInWorld("map") },
 	{ id = "quests", icon = "✏", hotkey = "L", tooltipKey = "hud.menu.quests", visible = revealedInWorld("quests") },
-	{ id = "premium", icon = "◆", hotkey = nil, tooltipKey = "hud.menu.shop", visible = revealed("premium") },
+	{
+		id = "premium",
+		icon = "◆",
+		hotkey = nil,
+		tooltipKey = "hud.menu.shop",
+		visible = revealed("premium"),
+		locked = lockedAt("premium"),
+	},
 	-- UI plan phase 1: "!" while a tile of the game menu has one
 	-- owner 2026-12-09 ("menu to powinny być po prostu ustawienia"): the gear opens the settings; every former tile of the
 	-- game menu is a view of the bar's "⋯" dropdown (its "!" shows there)
@@ -237,6 +300,7 @@ for _, tile in TILES do
 		visible = function(use: Fusion.Use): boolean
 			return shown(use) and (tileVisible == nil or tileVisible(use))
 		end,
+		locked = lockedAt(tile.id),
 	})
 end
 for _, id in HudBar.VIEWS do
@@ -354,6 +418,50 @@ local function gameCamera()
 	CameraController.Release("select")
 end
 
+-- start-R02: the views usable now (shown, not locked) of the pinned bar; one that joins them later in this HUD pulses
+-- with its sentence (UI/HudIntro). What shows when the HUD is built is the baseline (no pulse on entering).
+local REVEAL_SETTLE = 4
+
+local function watchReveal(scope: Scope)
+	HudIntro.reset()
+	local saved = State.Value({ "account", "settings", "hudBar" })
+	local usable = scope:Computed(function(use): { [string]: boolean }
+		local out: { [string]: boolean } = {}
+		for _, id in HudBar.pinned(use(saved)) do
+			for _, entry in BAR_VIEWS do
+				if entry.id == id then
+					local visible = entry.visible
+					local locked = entry.locked
+					if (visible == nil or visible(use)) and (locked == nil or locked(use) == nil) then
+						out[id] = true
+					end
+				end
+			end
+		end
+		return out
+	end)
+	local before = Fusion.peek(usable)
+	-- the character's state may still be arriving: what changes in the first seconds is the baseline too
+	local settled = os.clock() + REVEAL_SETTLE
+	scope:Observer(usable):onChange(function()
+		local now = Fusion.peek(usable)
+		if os.clock() < settled then
+			before = now
+			return
+		end
+		local fresh: { string } = {}
+		for _, id in HudBar.pinned(Fusion.peek(saved)) do
+			if now[id] and not before[id] then
+				table.insert(fresh, id)
+			end
+		end
+		before = now
+		if #fresh > 0 then
+			HudIntro.queue(fresh)
+		end
+	end)
+end
+
 local function show(screen: "select" | "hud")
 	if current == screen then
 		return
@@ -372,9 +480,10 @@ local function show(screen: "select" | "hud")
 	if screen == "select" then
 		WindowManager.SetHotkeysEnabled(false)
 		selectCamera()
-		CharacterSelect(scope, {
-			ShowModal = WindowManager.ShowModal,
-		}).Parent = layer
+		-- start-R02 kreator: Preview = the creator's "Show attack" (the skill's own effect)
+		local selectUi =
+			CharacterSelect(scope, { ShowModal = WindowManager.ShowModal, Preview = VfxController.Preview })
+		selectUi.Parent = layer
 	else
 		WindowManager.SetHotkeysEnabled(true)
 		gameCamera()
@@ -426,6 +535,7 @@ local function show(screen: "select" | "hud")
 		if name then
 			Toast.push(Text.now("toast.enterWorld", { name = name }), "success")
 		end
+		watchReveal(scope)
 	end
 end
 
@@ -457,19 +567,29 @@ function ScreenController.Start()
 		show(if now == "playing" then "hud" else "select")
 		-- owner 2026-12-09: the join screen (ReplicatedFirst/Loading) fades out once the world is up; on the select
 		-- screen CharacterSelect says when its list is in (not while it still loads or auto-picks)
-		-- owner 2026-12-10: and stays over the entry until the character stands in the world (or 20 s)
+		-- owner 2026-12-10: and stays over the entry until the character stands in the world
+		-- start-R02 wczytywanie (audit P3): ...on streamed ground: it waits for the map transition to end too
+		-- (WorldController's VaelInTransit, cleared once the server releases the character), so no travel screen
+		-- shows between the two; at most Gate.Data.ENTRY_SAFETY seconds
 		if now == "playing" then
 			task.spawn(function()
 				local player = Players.LocalPlayer
 				local from = os.clock()
-				while os.clock() - from < 20 do
+				local function waiting(): boolean
+					return os.clock() - from < Gate.Data.ENTRY_SAFETY and Fusion.peek(phase) == "playing"
+				end
+				while waiting() do
 					local character = player.Character
 					if character and character:FindFirstChild("HumanoidRootPart") then
 						break
 					end
 					task.wait(0.1)
 				end
-				task.wait(0.6) -- the first frames of the world draw under it
+				task.wait(0.2) -- the entry's MapTransition comes before its model; let it land
+				while waiting() and player:GetAttribute("VaelInTransit") == true do
+					task.wait(0.1)
+				end
+				task.wait(0.3) -- the first frames of the world draw under it
 				if Fusion.peek(phase) == "playing" then
 					player:SetAttribute("VaelUiReady", true)
 				end

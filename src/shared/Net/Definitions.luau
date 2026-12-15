@@ -60,6 +60,10 @@ local Definitions: { [string]: Definition } = {
 	DeleteCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = { "integer", "string" } },
 	PlayCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = { "integer" } },
 	SwitchCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
+	-- start-R02 kreator: a rolled free name for the creator (P4); the creator's "Mój awatar" preview: the server builds
+	-- the player's own Roblox avatar figure (P6, Players:CreateHumanoidModelFromDescription is server-only)
+	SuggestName = { kind = "function", dir = "c2s", rate = 1, burst = 3, args = {} },
+	AvatarPreview = { kind = "function", dir = "c2s", rate = 0.2, burst = 2, args = {} },
 	-- Safe placement (Placement): the server holds the character anchored at a spawn / teleport target until the
 	-- client has the ground under it streamed in. (token, target position) / (token)
 	GroundCheck = { kind = "event", dir = "s2c" },
@@ -123,10 +127,14 @@ local Definitions: { [string]: Definition } = {
 	BuyNode = { kind = "function", dir = "c2s", rate = 8, args = { "string" } }, -- (nodeId)
 	RefundNode = { kind = "function", dir = "c2s", rate = 8, args = { "string" } }, -- (nodeId)
 	ResetPaths = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- refund every node (S138: gold from L20)
+	ChooseBranch = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string" } }, -- drzewka 2.0: (directionId, branchId), layout.branchPick "explicit"
 	ChooseBreakpoint = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer", "string" } }, -- (skillId, 5|10, "a"|"b")
 	SwitchBuildSet = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- S58: build set 1 <-> 2 (ROZWOJ 2.9)
 	CopyBuildSet = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- S58: copy the active set onto the other one
 	CastSkill = { kind = "function", dir = "c2s", rate = 8, args = { "string", "string?", "any?" }, repeatable = true }, -- (skillId, targetId?, aim: Vector3?)
+	RerollDice = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- Kaplan A I1 (Die in Hand): reroll my die face once
+	SpendPurse = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- Kapłan A K (Purse): every kept coin into one Gold Rush Fever
+	SetDiceFace = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- Kaplan A I1 (Loaded Dice): face name, "" = none
 	SkillFx = { kind = "event", dir = "s2c" }, -- skill visuals for players nearby
 
 	-- City (S06). All validate the distance to the NPC on the server.
@@ -191,10 +199,13 @@ local Definitions: { [string]: Definition } = {
 	StowRod = { kind = "event", dir = "c2s", rate = 2, args = {} }, -- owner 2026-12-10: the rod back into the backpack (an attack starts)
 	FishingBite = { kind = "event", dir = "s2c" }, -- (sessionId, { zone, speed, hits, timeLimit })
 	FishingResult = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } }, -- (sessionId, hits)
+	-- owner 2026-12-15 (Master Angler, AnglerService): (npcId, rod id) buy a rod / upgrade a rod one level (-> ok, err, plus)
+	AnglerBuy = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
+	AnglerUpgrade = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	UsePortal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string?" } }, -- (portal id, area id?) S22
 	UseCaveShortcut = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- audit 2026-12-15: the rope back in a cave
-	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId) shows the loading screen, (nil) hides it
+	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId, reason?) shows the loading screen, (nil) hides it
 	-- Own map marks (S25): (map, x, z, icon id) map-relative studs / (index); answer (ok, errorKey?)
 	MapMarkAdd = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number", "number", "string" } },
 	MapMarkRemove = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
@@ -248,11 +259,18 @@ local Definitions: { [string]: Definition } = {
 		kind = "function",
 		dir = "c2s",
 		rate = 1,
-		args = { "string", "string", "integer", "integer", "table" },
+		args = { "string", "string", "integer", "integer", "table", "boolean", "boolean" }, -- + manual, auto (2026-12-15)
 	},
 	FinderCancel = { kind = "function", dir = "c2s", rate = 2, args = {}, toggle = true },
 	FinderJoin = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (listing id) -> (ok, errKey?)
 	FinderWatch = { kind = "event", dir = "c2s", rate = 2, args = { "boolean" } }, -- the board is open (state `finder`)
+	-- audit 2026-12-15 (party finder): the leader's answer to a join request (requestId, accept) -> (ok, errKey?); the
+	-- request (requestId, name, classId, level, seconds); a new member from the board (userId, name, classId, level);
+	-- a new listing matching the player ({ id, name, nameKey, kind, min, max, far }: the chat line and the "!")
+	FinderAnswer = { kind = "function", dir = "c2s", rate = 2, args = { "integer", "boolean" } },
+	FinderRequest = { kind = "event", dir = "s2c" },
+	FinderJoined = { kind = "event", dir = "s2c" },
+	FinderNotice = { kind = "event", dir = "s2c" },
 
 	-- Quests (S11)
 	-- (npcId, questId) the right answer of a quest talk step (Logic/QuestTalk) counts its talk / deliver objective
@@ -274,6 +292,10 @@ local Definitions: { [string]: Definition } = {
 	QuestSay = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
 	-- S102: (sceneId) the client finished or skipped a queued story cutscene
 	CutsceneDone = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
+	-- start-R02: ("arrival" | "frostOmen") the client played or skipped an intro moment (IntroService); (kind, arg?) the
+	-- server's first kill ("firstKill", position), first skill ("firstSkill", skillId) and the omen's turn ("frostOmen")
+	IntroSeen = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	IntroMoment = { kind = "event", dir = "s2c" },
 	-- Hunting contracts (S99): (npcId) the contract board or the scout of the contract's region. S134k: also the
 	-- Huntmaster; ContractAccept takes every contract that NPC gives (-> ok, err, count), ContractTurnIn hands in every
 	-- finished one it takes (-> ok, err, sums); (npcId, level) one contract; (level) drops an active one
@@ -346,7 +368,7 @@ local Definitions: { [string]: Definition } = {
 	TradeRequest = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId)
 	TradeInvited = { kind = "event", dir = "s2c" }, -- (fromName, seconds)
 	TradeRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },
-	TradeAddItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer" } }, -- (inventory index)
+	TradeAddItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (inventory index, count?) audit 2026-12-15: a part of a stack
 	TradeRemoveItem = { kind = "function", dir = "c2s", rate = 10, args = { "string" } }, -- (item uid)
 	TradeSetGold = { kind = "function", dir = "c2s", rate = 6, args = { "number" }, repeatable = true },
 	TradeAccept = { kind = "function", dir = "c2s", rate = 4, args = { "boolean" }, toggle = true },
@@ -354,11 +376,11 @@ local Definitions: { [string]: Definition } = {
 	TradeCancel = { kind = "event", dir = "c2s", rate = 2, args = {} },
 
 	-- Guilds (S12). Member keys are "<userId>:<characterId>".
-	GuildCreate = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "string" } }, -- (name, tag) at the guild master
+	GuildCreate = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "string", "string?", "string?" } }, -- (name, tag, emblem?, colour?) at the guild master
 	GuildInvite = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId)
 	GuildInviteName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (character name)
 	GuildInvited = { kind = "event", dir = "s2c" }, -- (guildName, tag, fromName, seconds)
-	GuildRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },
+	GuildRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean", "string?" } }, -- (accept, guildId? = the newest)
 	GuildLeave = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
 	GuildKick = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (member key)
 	GuildSetRank = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- (member key, "officer"|"member")
@@ -381,6 +403,16 @@ local Definitions: { [string]: Definition } = {
 	GuildSetLimit = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string", "integer" } }, -- (rank, "gold"|"items", n)
 	GuildSetBanner = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- (emblem id, colour id)
 	GuildClaimGoal = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (goal index 1..3)
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec): the treasury goal ("skill" | "feast" | "", id) and the bank ledger
+	GuildSetBankGoal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } },
+	GuildLedger = { kind = "function", dir = "c2s", rate = 1, burst = 3, args = {} },
+	-- 2026-12-15 (audyt-spolecznosc guild members): the guild board, requests, recruitment, taking over from an absent leader
+	GuildBoardGet = { kind = "function", dir = "c2s", rate = 0.5, burst = 3, args = {} }, -- -> (true, board entries)
+	GuildAsk = { kind = "function", dir = "c2s", rate = 1, args = { "string", "boolean" } }, -- (guildId, cancel)
+	GuildAnswer = { kind = "function", dir = "c2s", rate = 2, burst = 5, args = { "string", "boolean" } }, -- (member key, accept)
+	GuildSetRecruit = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "integer", "string" } }, -- (mode, minLevel, ad)
+	GuildClaim = { kind = "function", dir = "c2s", rate = 0.2, args = {} },
+	GuildHintSeen = { kind = "event", dir = "c2s", rate = 0.2, args = {} }, -- the one-time "join a guild" hint
 
 	-- Mail and auction house (S13)
 	MailClaim = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (parcel id) at the mailbox
@@ -390,19 +422,32 @@ local Definitions: { [string]: Definition } = {
 	-- longer than a string argument, so the letter is one table checked by MailService) and sending a letter back
 	MailSend = { kind = "function", dir = "c2s", rate = 0.5, args = { "table" } },
 	MailReturn = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (parcel id)
+	-- audyt-spolecznosc 2026-12-15: a parcel opened in the mail window (P4, written in bursts) and reporting a
+	-- player's letter (P7, logged for the moderators; the client ignores the sender too)
+	MailRead = { kind = "event", dir = "c2s", rate = 4, args = { "string" } }, -- (parcel id)
+	MailReport = { kind = "function", dir = "c2s", rate = 0.2, args = { "string" } }, -- (parcel id)
 
 	-- Friends, ignored players and whispers (S133, SocialService)
-	FriendInvite = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId) same server
+	-- (userId) 2026-12-15 (P2): any server or offline; a player elsewhere gets a request in their record
+	FriendInvite = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } },
 	FriendInvited = { kind = "event", dir = "s2c" }, -- (fromName, seconds)
 	FriendRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },
 	FriendRemove = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId)
 	IgnoreAdd = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId)
 	IgnoreName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (character name)
+	-- 2026-12-15 (audyt-spolecznosc P2): a friend request by character name; the answer to a request that waited in
+	-- the record (userId, accept); the waiting ones are the runtime branch `friendRequests`
+	FriendInviteName = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } },
+	FriendRequestRespond = { kind = "function", dir = "c2s", rate = 2, args = { "integer", "boolean" } },
 	IgnoreRemove = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId)
 	WhisperOpen = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId) -> (ok, err, channel, name)
 	WhisperReady = { kind = "event", dir = "s2c" }, -- (channel name, character name, text to send) after "/w"
 	WhisperFailed = { kind = "event", dir = "s2c" }, -- (error key, name) after "/w"
 	SocialHintSeen = { kind = "event", dir = "c2s", rate = 0.5, args = {} }, -- the one-time player menu hint
+	-- Audit czat R01 P3 (ChatService): show an own item in a chat channel; (uid, "general" | "trade" | "party" | "guild"
+	-- | "whisper:<userId>"); the server also keeps Config.Chat.linkSeconds between two shown items
+	ChatShowItem = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "string" } },
+	ChatItemLine = { kind = "event", dir = "s2c" }, -- (TextChannel, userId, character name, item copy)
 	-- S150: friends 2.0 (FriendService). The window gets the runtime branch `friends` while it is open (FriendsWatch);
 	-- (friend userId) -> (ok, errKey?) for a join and a party invitation to another server
 	FriendJoin = { kind = "function", dir = "c2s", rate = 0.2, args = { "integer" } },
@@ -433,6 +478,8 @@ local Definitions: { [string]: Definition } = {
 	PremiumBuyCosmetic = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number?" } },
 	PremiumRename = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } }, -- (new character name)
 	CosmeticEquip = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?", "string?" } }, -- (kind, id | nil, mount id: taking a mount look off)
+	-- (treat item id) owner 2026-12-15: feed the active pet one treat from the backpack (PetService, Logic/PetProgress.feed)
+	PetFeed = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
 	-- (face, skin, hair), S132: free once, then gold at the barber (CosmeticService, Logic/CharacterLook.canChange)
 	-- W10: (face, skin, hair, hairColor?, brows?, beard?, build?, paint?, paintColor?): a missing field keeps its value;
 	-- owner 2026-12-07: (..., body?) the body editor's code, (..., detail?) the head detail; owner 2026-12-08: (...,
@@ -461,6 +508,8 @@ local Definitions: { [string]: Definition } = {
 	-- sees the rest itself) and skipping the rest (the S14 GuideDone is gone)
 	TutorialEvent = { kind = "event", dir = "c2s", rate = 2, args = { "string" } }, -- client steps only (Tutorial.clientAllowed)
 	TutorialSkip = { kind = "event", dir = "c2s", rate = 0.5, args = {} },
+	-- start-R02: a level gift's moment (Data/Tutorial.GIFTS `moment`, "skills": LevelGiftController lights the skills button)
+	LevelGift = { kind = "event", dir = "s2c" }, -- (moment)
 	BuySubscription = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (subscription key) prompt or simulated, S121
 	VipRecall = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- free return to the city (VIP), S121
 	PremiumFunnel = { kind = "event", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (funnel, step) S131: shop/VIP window funnel steps from the client

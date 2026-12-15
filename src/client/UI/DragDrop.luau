@@ -36,12 +36,17 @@ DragDrop.Selected = scope:Value(nil :: string?)
 DragDrop.TAP_SLOP = LONG_PRESS_SLOP
 -- Set by an open shop window (S17): a backpack item dropped on "shopsell:*" is sold through it.
 DragDrop.SellHandler = nil :: ((index: number) -> ())?
+-- 2026-12-15 (audyt-spolecznosc, skarbiec P8): set by the guild window's Bank tab while it is open; a touch menu of a
+-- backpack item offers "Put in the stash" through it (ItemController).
+DragDrop.VaultHandler = nil :: ((index: number) -> ())?
 -- FIX 2026-10-15: backpack slots marked for selling ("inv:N" -> the item's uid, so a moved item drops its mark) and
 -- the open shop's toggle (returns true when it took the click).
 DragDrop.Marked = scope:Value({} :: { [string]: string })
 DragDrop.MarkHandler = nil :: ((slotId: string) -> boolean)?
 -- Shop audit 2026-12-15 (P4): the open shop sells the marked slots (the phone's sell bar under the backpack).
 DragDrop.SellMarked = nil :: (() -> ())?
+-- Audit czat 2026-12-15: a Shift+click on a slot shows its item in the chat (ItemController sets it; true = handled).
+DragDrop.LinkHandler = nil :: ((slotId: string) -> boolean)?
 -- Slot id being dragged and the pointer position for the drag preview, in GUI space (InputObject.Position); the
 -- ghost converts it into its layer with Scale.toLayer (FIX 2026-10-14: the layers ignore the top bar inset).
 DragDrop.Dragging = scope:Value(nil :: string?)
@@ -336,7 +341,17 @@ UserInputService.InputEnded:Connect(function(input)
 	if not press then
 		return
 	end
-	-- A click: mark for selling (shop open), select, or activate on double click.
+	-- A click: show in the chat (Shift), mark for selling (shop open), select, or activate on double click.
+	local link = DragDrop.LinkHandler
+	if
+		link
+		and (UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift))
+		and link(press.slotId)
+	then
+		lastClick = nil
+		Sounds.play("click")
+		return
+	end
 	if mark(press.slotId) then
 		lastClick = nil
 		return

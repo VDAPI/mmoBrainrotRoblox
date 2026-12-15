@@ -39,11 +39,16 @@ local scope = Fusion.scoped(Fusion)
 MountController.Riding = State.Value({ "character", "mounts", "riding" })
 local owned = State.Value({ "character", "mounts", "owned" })
 local level = State.Value({ "character", "level" })
+local loan = State.Value({ "character", "mounts", "loan" })
 
--- The character owns a mount and is old enough to ride it (the HUD shows the mount buttons).
+-- The character owns a mount and is old enough to ride it (the HUD shows the mount buttons); start-R02: or rides the
+-- borrowed horse of the level 10 gift (Logic/Mounts.loanView; the server clears the loan when it runs out).
 MountController.Has = scope:Computed(function(use): boolean
 	local list = use(owned)
 	local lvl = use(level)
+	if type(use(loan)) == "table" and type(lvl) == "number" and lvl < Config.Mount.minLevel then
+		return true
+	end
 	return type(list) == "table" and next(list) ~= nil and type(lvl) == "number" and lvl >= Config.Mount.minLevel
 end)
 

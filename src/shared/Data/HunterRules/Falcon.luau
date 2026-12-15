@@ -22,4 +22,13 @@ return table.freeze({
 	sovereignMark = 15, -- Lord of the Hunt: + % of the Mark
 	sovereignDive = 2, -- Lord of the Hunt: seconds between dives
 	sovereignShots = 30, -- Lord of the Hunt (drawback): % less damage of your shots
+	-- P4 (Logic/Falcon, Services/HunterFalconService, Skills/Companion)
+	scan = 1, -- seconds between the service's checks of who needs the permanent falcon (players with the hook only)
+	linger = 5, -- seconds out of combat before the permanent falcon flies away
+	markDuration = 4, -- Marked Prey: seconds the falcon's target stays marked after its last strike or dive
+	autoDiveMul = 2, -- x strike damage of the permanent falcon's own dives (Lord of the Hunt, Perfect Duet)
+	duetGap = 4, -- Perfect Duet: at most one crit-dive every this many seconds
+	blindDuration = 3, -- Blinding: seconds of the miss
+	healCutDuration = 5, -- Torment: seconds of the cut
+	diveShieldDuration = 6, -- Falcon Shield: seconds of the shield
 })

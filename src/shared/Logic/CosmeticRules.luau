@@ -132,24 +132,6 @@ function CosmeticRules.levelUpStyle(def: Def?): LevelUpLook
 	return { style = look.style, color = look.color, color2 = look.color2 or look.color }
 end
 
--- The glyphs and colour around the name in chat, nil without a chat frame.
-function CosmeticRules.chatDecor(def: Def?): { left: string, right: string, color: string }?
-	local chat = if def and def.kind == "chatframe" then def.chat else nil
-	if not chat then
-		return nil
-	end
-	return { left = chat.left, right = chat.right, color = chat.color }
-end
-
--- The speech bubble's colours, nil without a chat frame.
-function CosmeticRules.bubble(def: Def?): { bg: string, text: string }?
-	local chat = if def and def.kind == "chatframe" then def.chat else nil
-	if not chat then
-		return nil
-	end
-	return { bg = chat.bubble, text = chat.bubbleText }
-end
-
 -- The portrait frame look, nil without a frame.
 function CosmeticRules.frameOf(id: string?): Cosmetics.Frame?
 	local def = if type(id) == "string" then Cosmetics.get(id) else nil

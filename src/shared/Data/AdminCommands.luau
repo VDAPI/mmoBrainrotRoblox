@@ -197,7 +197,7 @@ cmd("character", "returning", {
 -- step, finish it
 cmd("character", "tutorial", {
 	enum("action", { "info", "reset", "step", "done" }),
-	enum("step", { "move", "quest", "backpack", "potion", "attack", "skill", "done" }, true),
+	enum("step", { "move", "quest", "attack", "skill", "loot", "equip", "done" }, true),
 })
 cmd("combat", "skillpreview", { str("id") })
 cmd("combat", "dummy", { int("level", 1, MAX_LEVEL, true) })
@@ -325,7 +325,7 @@ cmd("world", "daytime", { str("hour"), enum("mode", { "hold" }, true) })
 -- seconds); also list, stop, and FilmController's own steps "prep <shot>" and "end" (Admin/Film)
 cmd("world", "film", { str("what"), str("arg", true) })
 cmd("world", "nodes", { enum("action", { "respawn", "count" }) })
-cmd("world", "fish", { enum("action", { "auto" }) })
+cmd("world", "fish", { enum("action", { "auto", "shoal" }) })
 cmd("world", "maps", {})
 cmd("world", "rebuild", { ref("map", "map") }, { danger = true })
 -- W02: the asset kit (Data/Kit) on or off for this server, then the current map is rebuilt

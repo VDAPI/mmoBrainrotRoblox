@@ -422,7 +422,7 @@ describe("textcaps T2: universal rules", function()
 		end
 		fail(problems, "another word for the party or its leader")
 		expect(pl["window.party.title"]).toBe("Grupa")
-		expect(pl["party.promote"]).toBe("Lider")
+		expect(pl["party.promote"]).toBe("Oddaj lidera") -- audyt-spolecznosc 2026-12-15 (druzyna P8)
 		expect(pl["guild.leader"]).toBe("Przywódca")
 		expect(string.find(pl["arena.team.ally"], "drużyna", 1, true) ~= nil).toBe(true)
 		expect(string.find(pl["arena.net.partyLeft"], "grupę", 1, true) ~= nil).toBe(true) -- the party, left for a match
@@ -556,7 +556,6 @@ describe("textcaps T4: coverage of the scan", function()
 			{ "death.error.gold", "toast" }, -- return false, "key"
 			{ "social.whisper.otherServer", "modalBody" }, -- an error the client shows in a modal (NOT_TOASTED)
 			{ "tourney.notPicked", "toast" }, -- through the service's own helper
-			{ "paths.toast.pointSoon", "toast" }, -- local key = if ... then (if soon then "a" else "b") else ...
 			{ "arena.net.cancelled.noShow", "toast" }, -- back home from the arena server
 			{ "boss.morvane.phase3", "alert" }, -- the boss's announce
 			{ "dungeon.timeout", "alert" }, -- DungeonService fail(run, key) -> announce

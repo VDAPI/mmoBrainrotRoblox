@@ -928,6 +928,11 @@ end
 
 -- S157: whether `player` is over the monster's level cap (Logic/LevelLock; no cap = never).
 local function lockedFor(self: Monster, player: Player?): boolean
+	-- start-R02: a raid goblin of a new character's first minutes (server/TutorialRaid) is its owner's only
+	local owner = self.model:GetAttribute("RaidOwner")
+	if owner ~= nil and player ~= nil and player.UserId ~= owner then
+		return true
+	end
 	local cap = self.capLevel
 	if cap == nil or player == nil then
 		return false
@@ -1522,8 +1527,9 @@ local function stepChase(self: Monster, now: number)
 		return
 	end
 
-	-- Do not follow players into safe zones.
-	if self.ctx.isSafePosition(targetPosition) then
+	-- Do not follow players into safe zones (start-R02: a raid goblin of a new character's first minutes fights in the
+	-- city, server/TutorialRaid; it only ever targets its owner).
+	if self.ctx.isSafePosition(targetPosition) and self.model:GetAttribute("RaidOwner") == nil then
 		self.threat[target] = nil
 		return
 	end
