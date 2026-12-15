@@ -69,10 +69,13 @@ end
 
 -- Audit R01 (ustawienia P2): the volume settings with their defaults (AccountSchema), read through the preview.
 local VOLUMES = { "masterVolume", "volume", "uiVolume", "musicVolume", "ambientVolume", "mute" }
-local DEFAULTS: { [string]: number } = { masterVolume = 1 }
-for _, group in GROUP_OPTIONS do
-	DEFAULTS[group.key] = group.default
-end
+local DEFAULTS: { [string]: number } = {
+	masterVolume = 1,
+	[GROUP_OPTIONS.music.key] = GROUP_OPTIONS.music.default,
+	[GROUP_OPTIONS.ambient.key] = GROUP_OPTIONS.ambient.default,
+	[GROUP_OPTIONS.sfx.key] = GROUP_OPTIONS.sfx.default,
+	[GROUP_OPTIONS.ui.key] = GROUP_OPTIONS.ui.default,
+}
 
 local function setting(name: string): any
 	local preview = SettingsPreview.get(name)
