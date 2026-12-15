@@ -8,6 +8,10 @@
 -- equipment goes to the character's loot log (last 50, with source monster and map).
 -- Audit 2026-10-21: FirstPicked fires when the first valuable drop (a `first` bag, S155b) reaches the backpack; the
 -- tutorial marks it then, so a bag left to expire comes again on the next kill (HasFirstBag stops a second one meanwhile).
+-- Audit lochy-R01 (P1, P3, P6; owner 2026-12-15): a dungeon boss gives every winner a closed chest (SpawnChest) instead
+-- of a bag: opened by holding E (the client's prompt; PickupLoot), announced only then with the boss's name (and the
+-- Fortune priest's), and never lost: what does not fit a full backpack, a chest left closed when the dungeon is released
+-- (MailChests), when its owner leaves or switches character, or when it expires goes by mail ("Loot from <boss>").
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -25,6 +29,7 @@ local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
 local Loot = require(Shared.Logic.Loot)
 local LootFilter = require(Shared.Logic.LootFilter)
+local Market = require(Shared.Data.Market)
 local Net = require(Shared.Net)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local PartyLoot = require(Shared.Logic.PartyLoot)
@@ -64,6 +69,14 @@ type Bag = {
 	source: string?, -- monster kind (loot log)
 	luckFrom: string?, -- S60: the priest whose Fortune counted on this boss roll
 	first: boolean?, -- S155b: the first valuable drop of a new character (TutorialService; pillar and reveal)
+	-- audit lochy-R01: a dungeon boss's chest (SpawnChest): its boss, the run it belongs to, its owner's account and
+	-- character (the mail), whether its drops were announced
+	chest: boolean?,
+	bossId: string?,
+	runKey: string?,
+	userId: number?,
+	charId: string?,
+	announced: boolean?,
 }
 
 local LOOT_LOG_SIZE = 50
@@ -81,6 +94,8 @@ local PICKUP_TOLERANCE = 4
 
 local bags: { [string]: Bag } = {}
 local rng = Rng.new()
+local Registry: any
+local MailService: any
 
 local function summary(bag: Bag): { [string]: any }
 	local items = {}
@@ -96,6 +111,8 @@ local function summary(bag: Bag): { [string]: any }
 		best = bag.best,
 		personal = bag.personal == true,
 		first = bag.first == true,
+		chest = bag.chest == true,
+		boss = bag.bossId,
 		expiresIn = bag.expiresAt - os.clock(),
 	}
 end
@@ -110,25 +127,39 @@ end
 -- Server-wide announcement of an equipment drop whose rarity announces (only `category == "equipment"`, so a
 -- Mythic blessing never does). Returns whether it announced.
 -- `luckFrom` (S60): the priest whose Fortune raised a boss's Legendary chance; named in the Legendary announcement.
-local function announceDrop(player: Player, item: ItemInstance, luckFrom: string?): boolean
+-- Audit lochy-R01 (P6): `bossId` names the boss in the line ("⚜ Ala wins [Axe] from Grimrok!"); the priest's name
+-- rides in its own line (the old luck line repeated the plain one and lost it).
+local function announceDrop(
+	player: Player,
+	item: ItemInstance,
+	luckFrom: string?,
+	bossId: string?,
+	name: string?
+): boolean
 	local kind = Rarities.get(item.rarity).announce
 	if kind == nil or not isEquipment(item) then
 		return false
 	end
-	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
-	local name = if character then character.name else player.Name
-	local args = { player = name, item = `#item:{item.id}:{item.up}`, rarity = item.rarity }
+	if not name then
+		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+		name = if character then character.name else player.Name
+	end
+	local args: { [string]: any } = { player = name, item = `#item:{item.id}:{item.up}`, rarity = item.rarity }
+	local suffix = ""
+	if bossId then
+		args.from = `@boss.{bossId}.from`
+		suffix = "Boss"
+	end
 	if kind == "mythic" then
 		Analytics.custom(player, "MythicDrop", item.ilvl)
-		AnnounceService.Global("loot.announceMythic", "loot.announceMythicGlobal", args)
+		AnnounceService.Global(`loot.announceMythic{suffix}`, `loot.announceMythic{suffix}Global`, args)
 	else
 		Analytics.custom(player, "LegendaryDrop", item.ilvl)
 		if luckFrom then
-			local luckArgs = table.clone(args) :: { [string]: any }
-			luckArgs.cleric = luckFrom
-			AnnounceService.Global("loot.announceLuck", "loot.announceLuckGlobal", luckArgs)
+			args.cleric = luckFrom
+			AnnounceService.Global(`loot.announceLuck{suffix}`, `loot.announceLuck{suffix}Global`, args)
 		else
-			AnnounceService.Global("loot.announce", "loot.announceGlobal", args)
+			AnnounceService.Global(`loot.announce{suffix}`, `loot.announce{suffix}Global`, args)
 		end
 	end
 	return true
@@ -151,6 +182,43 @@ local function decision(player: Player, item: ItemInstance): LootFilter.Decision
 		tonumber(settings.lootAutoFrom),
 		MonetizationService.HasPass(player, "autoLoot")
 	)
+end
+
+-- A new bag in the server's list (the caller tells the client).
+local function newBag(
+	owner: Player,
+	position: Vector3,
+	items: { ItemInstance },
+	source: string?,
+	personal: boolean?,
+	luckFrom: string?,
+	first: boolean?
+): Bag
+	local legendary, mythic, best = false, false, Rarities.COMMON
+	for _, item in items do
+		if isEquipment(item) then
+			local rarity = Rarities.get(item.rarity)
+			legendary = legendary or rarity.reveal
+			mythic = mythic or rarity.id == Rarities.MYTHIC
+			best = math.max(best, rarity.id)
+		end
+	end
+	local bag: Bag = {
+		id = HttpService:GenerateGUID(false),
+		owner = owner,
+		position = position,
+		items = items,
+		expiresAt = os.clock() + Config.LootLifetime,
+		legendary = legendary,
+		mythic = mythic,
+		best = best,
+		personal = personal,
+		source = source,
+		luckFrom = luckFrom,
+		first = first,
+	}
+	bags[bag.id] = bag
+	return bag
 end
 
 -- Creates a bag for `owner` at `position` (also used by /legend). Returns the bag id. Items the owner's
@@ -178,35 +246,114 @@ function LootService.SpawnBag(
 	if #items == 0 then
 		return nil
 	end
-	local legendary, mythic, best = false, false, Rarities.COMMON
-	for _, item in items do
-		if isEquipment(item) then
-			local rarity = Rarities.get(item.rarity)
-			legendary = legendary or rarity.reveal
-			mythic = mythic or rarity.id == Rarities.MYTHIC
-			best = math.max(best, rarity.id)
-		end
-	end
-	local bag: Bag = {
-		id = HttpService:GenerateGUID(false),
-		owner = owner,
-		position = position,
-		items = items,
-		expiresAt = os.clock() + Config.LootLifetime,
-		legendary = legendary,
-		mythic = mythic,
-		best = best,
-		personal = personal,
-		source = source,
-		luckFrom = luckFrom,
-		first = first,
-	}
-	bags[bag.id] = bag
+	local bag = newBag(owner, position, items, source, personal, luckFrom, first)
 	Net.Fire(owner, "LootSpawn", summary(bag))
 	for _, item in items do
 		announceDrop(owner, item, luckFrom)
 	end
 	return bag.id
+end
+
+-- Audit lochy-R01 (P1): the closed chest of a dungeon boss's winner `owner` at `position` (always kept whole: the
+-- reward card speaks of it, the loot filter never hides anything). Nothing is announced before it is opened (or
+-- mailed). `runKey` ties it to the run whose release mails it (MailChests).
+function LootService.SpawnChest(
+	owner: Player,
+	position: Vector3,
+	items: { ItemInstance },
+	bossId: string,
+	luckFrom: string?,
+	runKey: string
+): string?
+	if #items == 0 then
+		return nil
+	end
+	local character: Types.CharacterData? = PlayerStateService.GetCharacter(owner)
+	local bag = newBag(owner, position, items, bossId, true, luckFrom, nil)
+	bag.chest = true
+	bag.bossId = bossId
+	bag.runKey = runKey
+	bag.userId = owner.UserId
+	bag.charId = if character then character.id else nil
+	Net.Fire(owner, "LootSpawn", summary(bag))
+	return bag.id
+end
+
+-- Audit lochy-R01 (P6): a chest's drops are announced once, when it is opened or mailed.
+local function announceChest(bag: Bag, items: { ItemInstance })
+	if bag.announced then
+		return
+	end
+	bag.announced = true
+	local owner = bag.owner
+	if owner.Parent == nil then
+		return -- gone: the mail still brings it, the server line needs a player for its analytics
+	end
+	for _, item in items do
+		announceDrop(owner, item, bag.luckFrom, bag.bossId)
+	end
+end
+
+local function mailService(): any
+	if MailService == nil and Registry then
+		local ok, service = pcall(Registry.Get, "MailService")
+		MailService = if ok and service then service else false
+	end
+	return MailService or nil
+end
+
+-- Audit lochy-R01 (P3): `items` of chest `bag` go to its owner's character by mail ("Loot from <boss>", parcels of
+-- at most Market.Mail.maxItemsPerParcel items). Yields (the Mail DataStore); call in its own thread.
+local function mailChest(bag: Bag, items: { ItemInstance })
+	local mail = mailService()
+	if #items == 0 then
+		return
+	end
+	if not mail or not bag.userId then
+		warn(`LootService: chest loot of {bag.userId} not mailed (no mail service)`)
+		return
+	end
+	local per = Market.Mail.maxItemsPerParcel
+	for first = 1, #items, per do
+		local part = table.move(items, first, math.min(#items, first + per - 1), 1, {})
+		local sent, err = mail.Send(bag.userId, {
+			from = "system",
+			subjectKey = "mail.subject.bossLoot",
+			args = { from = `@boss.{bag.bossId or ""}.from` },
+			items = part,
+			charId = bag.charId,
+		})
+		if not sent then
+			warn(`LootService: chest loot of {bag.userId} not mailed: {tostring(err)}`)
+		end
+	end
+	local owner = bag.owner
+	if owner.Parent ~= nil then
+		mail.Refresh(owner)
+		Net.Fire(owner, "Toast", "loot.chestMailed", { from = `@boss.{bag.bossId or ""}.from` }, "info")
+	end
+end
+
+-- Removes chest `bag` and mails all it still holds (announced first, if it never was).
+local function sendChest(bag: Bag)
+	if bags[bag.id] ~= bag then
+		return
+	end
+	bags[bag.id] = nil
+	if bag.owner.Parent ~= nil then
+		Net.Fire(bag.owner, "LootRemove", bag.id)
+	end
+	announceChest(bag, bag.items)
+	task.spawn(mailChest, bag, bag.items)
+end
+
+-- Audit lochy-R01 (P3): the dungeon run `runKey` is released: every chest of it still closed goes by mail.
+function LootService.MailChests(runKey: string)
+	for _, bag in table.clone(bags) do
+		if bag.chest and bag.runKey == runKey then
+			sendChest(bag)
+		end
+	end
 end
 
 -- Whether `player` has a first valuable drop bag (S155b) lying on the ground.
@@ -300,6 +447,15 @@ function LootService.Pickup(
 				part.n = item.n - leftover
 				table.insert(picked, part)
 			end
+		end
+	end
+	-- audit lochy-R01 (P3): an opened chest never stays half full: the rest goes by mail at once
+	if bag.chest then
+		bags[bagId] = nil
+		announceChest(bag, bag.items)
+		if #remaining > 0 then
+			task.spawn(mailChest, bag, remaining)
+			remaining = {}
 		end
 	end
 	if #picked > 0 then
@@ -481,6 +637,7 @@ function LootService.BagCount(): number
 end
 
 function LootService.Init(registry)
+	Registry = registry
 	PlayerStateService = registry.Get("PlayerStateService")
 	CharacterService = registry.Get("CharacterService")
 	CombatService = registry.Get("CombatService")
@@ -498,10 +655,15 @@ function LootService.Start()
 	end)
 
 	-- Bags belong to the character that earned them: switching characters or leaving drops them.
+	-- Audit lochy-R01 (P3): a boss chest goes by mail instead.
 	local function dropBagsOf(player: Player)
-		for id, bag in bags do
+		for id, bag in table.clone(bags) do
 			if bag.owner == player then
-				bags[id] = nil
+				if bag.chest then
+					sendChest(bag)
+				else
+					bags[id] = nil
+				end
 			end
 		end
 	end
@@ -515,7 +677,8 @@ function LootService.Start()
 			task.wait(0.5)
 			for _, bag in table.clone(bags) do
 				local owner = bag.owner
-				if owner.Parent and MonetizationService.HasPass(owner, "autoLoot") then
+				-- a boss chest is opened by hand (audit lochy-R01 P1; never lost: it goes by mail)
+				if not bag.chest and owner.Parent and MonetizationService.HasPass(owner, "autoLoot") then
 					local root = owner.Character and owner.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 					local retryAt = (bag :: any).autoRetryAt or 0
 					if
@@ -540,8 +703,10 @@ function LootService.Start()
 		while true do
 			task.wait(5)
 			local now = os.clock()
-			for id, bag in bags do
-				if now >= bag.expiresAt then
+			for id, bag in table.clone(bags) do
+				if now >= bag.expiresAt and bag.chest then
+					sendChest(bag) -- audit lochy-R01 (P3)
+				elseif now >= bag.expiresAt then
 					bags[id] = nil
 					if bag.owner.Parent then
 						Net.Fire(bag.owner, "LootRemove", id)

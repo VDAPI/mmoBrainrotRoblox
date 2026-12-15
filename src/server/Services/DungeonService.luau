@@ -9,6 +9,10 @@
 -- of this boss today, else Unique / Heroic) with materials and a chance of a legendary blessing; one daily run used
 -- for everyone present, a server announcement; the dungeon is released 60 s later or when everybody has left
 -- through the exit portal.
+-- Audit lochy-R01 (owner 2026-12-15): the item and the rest stand in a closed chest in the arena's middle (opened by
+-- holding E; LootService.SpawnChest), the character's pity counters (character.bossPity, no reset at midnight) make a
+-- Legendary / Mythic certain after a run of bad luck (Loot.bossChances), and a chest still closed when the dungeon is
+-- released goes by mail (LootService.MailChests).
 -- S60: Fortune of the winners (Logic/Luck.boss: Legendary multiplier, Unique -> Heroic, a second item), the class
 -- variety bonus on the boss EXP and a fight summary (damage share, healing, shields) on every winner's reward card.
 -- Fighters see the state branch `boss` = { id, nameKey, hp, maxHp, phase, endsAt, enrageAt?, furyAt?, enraged, shielded,
@@ -111,6 +115,7 @@ type Run = {
 	-- arena's entry instead of the cave while any are left and the run is neither won nor lost
 	returns: number,
 	failed: boolean,
+	key: string, -- audit lochy-R01 (P3): the run's id on its winners' chests (LootService.MailChests on release)
 }
 
 local PlayerStateService: any
@@ -258,6 +263,8 @@ local function finish(run: Run)
 		sendOut(run, member)
 	end
 	runs[run.region] = nil
+	-- audit lochy-R01 (P3): a chest nobody opened before the release goes by mail
+	LootService.MailChests(run.key)
 end
 
 -- A failed run (timeout or wipe) uses one of today's attempts of everyone who entered, without a kill (no bonus to
@@ -313,7 +320,7 @@ local function activeIn(run: Run, player: Player): boolean
 	return stat ~= nil and (stat.dmg > 0 or stat.heal > 0 or stat.shield > 0 or stat.intercept > 0)
 end
 
-local function reward(run: Run, position: Vector3): { [Player]: { any } }
+local function reward(run: Run): { [Player]: { any } }
 	local drops: { [Player]: { any } } = {}
 	local winners = present(run)
 	local n = #winners
@@ -344,12 +351,17 @@ local function reward(run: Run, position: Vector3): { [Player]: { any } }
 	-- FIX 2026-10-09: every winner gets exactly one item (and the materials) in an own bag only they see and can
 	-- pick up; the Legendary / Mythic chances grow with the character's kills of this boss today.
 	local blessingChance = Bosses.LEGENDARY_BLESSING_CHANCE / n
+	-- Audit lochy-R01 (P1): the winners' chests stand in a ring in the middle of the arena (one in the centre solo)
+	local centre = WorldService.GroundCFrame(run.mapId, 0, -10).Position
+	local goal = Loot.pityGoal(def.id)
 	-- S134f: the cards go out after every bag is rolled (each card lists the party's loot)
 	local cards: { { player: Player, card: { [string]: any } } } = {}
 	for i, player in winners do
 		local char = character(player)
 		if char then
 			local killsToday = BossScaling.killsToday(char.bossRuns, def.id, now)
+			-- audit lochy-R01 (P2): the pity counters of this boss (no reset at midnight)
+			local pity = Loot.pityOf(char.bossPity, def.id)
 			local runsToday = BossScaling.runsToday(char.bossRuns, def.id, now)
 			PlayerStateService.Set(
 				player,
@@ -374,13 +386,15 @@ local function reward(run: Run, position: Vector3): { [Player]: { any } }
 				local items = {}
 				-- S134c: the boss item is always at the boss level, also for a lower winner (no clamp to the
 				-- character's level; an item above it waits in the backpack like any loot)
-				local drop = Loot.rollBossItem(bossTable, killsToday, char.class :: string, rng, bossLuck)
+				local drop = Loot.rollBossItem(bossTable, killsToday, char.class :: string, rng, bossLuck, pity)
 				local extraDrop = Loot.rollBossExtra(bossTable, char.class :: string, rng, bossLuck)
 				if drop then
 					gotLeg, gotMyth = drop.rarity == Rarities.LEGENDARY, drop.rarity == Rarities.MYTHIC
 					upgraded = drop.upgraded == true
 				end
 				gotExtra = extraDrop ~= nil
+				pity = Loot.nextPity(pity, if drop then drop.rarity else nil)
+				PlayerStateService.Set(player, { "character", "bossPity", def.id }, pity)
 				for _, rolled in { drop, extraDrop } :: { Loot.ItemDrop? } do
 					if rolled then
 						local item = ItemRoll.rollItem(
@@ -405,7 +419,13 @@ local function reward(run: Run, position: Vector3): { [Player]: { any } }
 					table.insert(items, ItemRoll.makeStack(`blessing_{line}_5`, 1, HttpService:GenerateGUID(false)))
 				end
 				if #items > 0 then
-					LootService.SpawnBag(player, position + Vector3.new(0, 0, 3), items, def.id, true, luckFrom)
+					-- audit lochy-R01 (P1): a closed chest in the arena's middle, not a bag at the boss's feet
+					local at = centre
+					if n > 1 then
+						local angle = (i - 1) / n * math.pi * 2
+						at = centre + Vector3.new(math.cos(angle) * 5, 0, math.sin(angle) * 5)
+					end
+					LootService.SpawnChest(player, at, items, def.id, luckFrom, run.key)
 				end
 				-- S134f: what the bag holds, for the "Party loot" lines of the cards and the fight summary
 				local listed = {}
@@ -431,7 +451,7 @@ local function reward(run: Run, position: Vector3): { [Player]: { any } }
 			-- S132: the class outfit of this boss for every winner of that class (obtain.bossWin; no roll, rng unused)
 			CosmeticService.GrantBossWin(player, def.id, char.class :: string)
 			-- The chances of the next kill today.
-			local chances = Loot.bossChances(def.id, killsToday + 1, bossLuck)
+			local chances = Loot.bossChances(def.id, killsToday + 1, bossLuck, pity)
 			table.insert(cards, {
 				player = player,
 				card = {
@@ -439,8 +459,12 @@ local function reward(run: Run, position: Vector3): { [Player]: { any } }
 					exp = exp,
 					gold = gold,
 					boss = def.id,
-					gotLeg = gotLeg,
-					gotMyth = gotMyth,
+					-- audit lochy-R01 (P1): the card no longer tells the item; the chest does when opened
+					chest = bossTable ~= nil,
+					gotLeg = false,
+					gotMyth = false,
+					pity = pity.leg, -- P2: kills without a Legendary ("Bad luck 7/15")
+					pityAt = goal.leg,
 					leg = chances.legendary,
 					myth = chances.mythic,
 					runs = runsToday + 1,
@@ -471,7 +495,8 @@ local function reward(run: Run, position: Vector3): { [Player]: { any } }
 				table.insert(others, { n = nameOf(other), items = drops[other] })
 			end
 		end
-		card.drop = FightStats.dropView(drops[player], others, Rarities.LEGENDARY)
+		-- audit lochy-R01 (P1): own items stay in the closed chest (the card does not tell them)
+		card.drop = FightStats.dropView(nil, others, Rarities.LEGENDARY)
 		Net.Fire(player, "CombatFx", { card })
 	end
 	AnnounceService.Server("announce.boss", { name = run.leaderName, boss = `@{def.nameKey}` })
@@ -480,7 +505,6 @@ end
 
 local function win(run: Run)
 	local boss = run.boss
-	local position = if boss then boss.monster:Position() else Vector3.zero
 	run.cleared = true
 	run.releaseAt = os.clock() + Bosses.RELEASE_AFTER
 	if boss then
@@ -498,7 +522,7 @@ local function win(run: Run)
 		clearState(member)
 		PlayerStateService.Set(member, { "dungeonExit" }, { at = exitAt })
 	end
-	local drops = reward(run, position)
+	local drops = reward(run)
 	-- S134f: the after-fight summary of every party member (the reward card already has it; the fight log keeps it)
 	if run.fightId then
 		FightLogService.End(run.fightId, "win", { drops = drops })
@@ -637,6 +661,7 @@ local function start(region: string, leader: Player, members: { Player }, forced
 		boss = nil,
 		cleared = false,
 		releaseAt = nil,
+		key = HttpService:GenerateGUID(false),
 		lastState = 0,
 		warned = {},
 		fightId = nil,
@@ -827,10 +852,12 @@ local function info(player: Player, region: string): (boolean, string?, any)
 	local held = heldFor(region, os.clock())
 	local heldBy = if held and held ~= leaderId then Players:GetPlayerByUserId(held) else nil
 	-- ROZWOJ 6.4: the chance with the party's Fortune (the whole party; solo the player).
+	local pity = if self then Loot.pityOf(self.bossPity, def.id) else nil
 	local chances = Loot.bossChances(
 		def.id,
 		if self then BossScaling.killsToday(self.bossRuns, def.id, now) else 0,
-		bossLuckOf(PartyService.Members(player))
+		bossLuckOf(PartyService.Members(player)),
+		pity
 	)
 	local leaderRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	for _, member in PartyService.Members(player) do
@@ -877,6 +904,8 @@ local function info(player: Player, region: string): (boolean, string?, any)
 			resetIn = BossScaling.untilReset(now),
 			legChance = chances.legendary,
 			mythChance = chances.mythic,
+			pity = if pity then pity.leg else 0, -- audit lochy-R01 (P2)
+			pityAt = Loot.pityGoal(def.id).leg,
 		}
 end
 

@@ -675,10 +675,13 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 	local limit = Config.Boss.dailyRuns
 	-- S60: with the group's Fortune (the same function as the roll).
 	local luck = GroupLuck.now()
+	-- audit lochy-R01 (P2): the character's bad-luck counter of this boss
+	local pity = Loot.pityOf(State.Get({ "character", "bossPity" }), boss.id)
 	local chances = Loot.bossChances(
 		boss.id,
 		BossScaling.killsToday(if type(runs) == "table" then runs else nil, boss.id, now),
-		luck
+		luck,
+		pity
 	)
 	local lines: { DetailCard.Line } = {
 		{
@@ -713,6 +716,10 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 			),
 			bold = true,
 		},
+		{
+			text = T("worldmap.card.pity", { n = pity.leg, max = Loot.pityGoal(boss.id).leg }),
+			color = Theme.Paper.Text,
+		},
 	}
 	local luckLine = GroupLuck.line(nil, luck)
 	if luckLine then
@@ -736,7 +743,23 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 			})
 		end
 	end
+	-- audit lochy-R01 (P4): the boss's named Legendary weapons, ✓ at the ones this character has seen drop
+	local legends: { DetailCard.ItemRow } = {}
+	local seen = State.Get({ "character", "ach", "bd", boss.id })
+	for i, id in LootTables.bossLegends(boss.id) do
+		local item = ItemRoll.makeStack(id, 1, `mapcard:legend:{i}`)
+		item.rarity = Rarities.LEGENDARY
+		local got = type(seen) == "table" and seen[id] == true
+		table.insert(legends, {
+			item = item,
+			text = (if got then "✓ " else "") .. ItemText.name(id),
+			color = ItemText.rarityName(Rarities.LEGENDARY, "paper"),
+		})
+	end
 	local sections: { Section } = { { lines = lines } }
+	if #legends > 0 then
+		table.insert(sections, { title = T("worldmap.card.legends"), items = legends })
+	end
 	if #items > 0 then
 		table.insert(sections, { title = T("worldmap.card.uniques"), items = items })
 	end

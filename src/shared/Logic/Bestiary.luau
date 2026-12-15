@@ -36,6 +36,7 @@ export type View = Row & {
 	cave: boolean?,
 	attack: { Line }?, -- REVEAL.portrait: melee / ranged, physical / magic
 	drops: { Drop }?, -- REVEAL.drops
+	loot: { Drop }?, -- audit lochy-R01 (P4): a dungeon boss's named items from the first kill, ticked when seen
 	defence: string?, -- REVEAL.drops: the family defence trait (Data/Families)
 	weak: { Line }?, -- REVEAL.weak
 	steps: { { goal: number, points: number, done: boolean } },
@@ -420,8 +421,15 @@ function Bestiary.view(branch: any, id: string): View?
 		row.cave = entry.cave
 		row.attack = attackOf(entry)
 	end
+	local seen = if type(branch) == "table" and type(branch.bd) == "table" then branch.bd[id] else nil
+	if entry.loot and row.known then
+		local loot: { Drop } = {}
+		for _, itemId in entry.loot do
+			table.insert(loot, { id = itemId, seen = type(seen) == "table" and seen[itemId] == true })
+		end
+		row.loot = loot
+	end
 	if tier >= Data.REVEAL.drops then
-		local seen = if type(branch) == "table" and type(branch.bd) == "table" then branch.bd[id] else nil
 		local drops: { Drop } = {}
 		for _, itemId in entry.drops do
 			table.insert(drops, { id = itemId, seen = type(seen) == "table" and seen[itemId] == true })

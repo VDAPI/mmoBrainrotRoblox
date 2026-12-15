@@ -16933,3 +16933,12 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `Services/MonsterService` (spawnGroup, refillGroup, OnDied, rejestracja). Autołowy: `Logic/AutoGrind` (`eliteAttacks`,
   `eliteNear`, `fightElite`), `AutoGrindService`, ustawienie `autoGrindElite` (Types, AccountSchema, SettingsService,
   GameMenu). Testy: `eliteinfo.spec`, `autogrind.spec`, `nameplate.spec`. Powody balansu w `tools/balance_reasons`.
+## 2026-12-15 audyt lochy-R01 / lup: skrzynia bossa, pech, poczta łupu, nazwane legendy
+- `Data/LootTables` (pity, `legends`, `BOSS_LEGEND_SHARE`, `bossLegends`), `Data/Items/BossLegends` (nowy),
+  `Items/Types.bossLegend`, `Logic/Loot` (`pityOf`, `nextPity`, `pityGoal`, `bossChances`/`rollBossItem` z `pity`),
+  `Logic/LootLook.chest`, `Data/Bestiary` + `Logic/Bestiary` (`loot`), `Data/Sfx` (`ui.loot.mythic`).
+- `LootService` (`SpawnChest`, `MailChests`, poczta skrzyń, ogłoszenia z bossem), `DungeonService` (skrzynie, pity,
+  karta), admin `/bosspity [boss] [zabicia] [puste]`.
+- Klient: `LootController` (skrzynia, przytrzymanie, scena otwarcia, słup mityka, auto-odsłonięcie), `UI/Components/
+  PityBar`, `BossReward`, `DungeonWindow`, `WorldMap/CreatureCards`, `AchievementsWindow/BestiaryTab`.
+- Testy: `tests/bossloot.spec.luau`, `data.spec` (+16 przedmiotów).

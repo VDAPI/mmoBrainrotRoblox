@@ -48,7 +48,7 @@ local Loot = {}
 -- Equipment definition ids grouped by slot group and tier: SLOT_TIER[group][tier] = { defId }
 local SLOT_TIER: { [string]: { [number]: { string } } } = {}
 for id, def in Items.byId do
-	if def.category == "equipment" and def.slot and def.tier and not def.fixedBonuses then
+	if def.category == "equipment" and def.slot and def.tier and not def.fixedBonuses and not def.bossLegend then
 		local group = SLOT_TIER[def.slot]
 		if not group then
 			group = {}
@@ -299,28 +299,90 @@ end
 
 -- Boss item of each winner (FIX 2026-10-09, DESIGN §16) ------------------------------------------------------
 
+-- Audit lochy-R01 (P2): a character's pity counters of one boss (character.bossPity[id]): kills since the last
+-- Legendary or better (`leg`) and since the last Mythic (`myth`); never reset at midnight.
+export type Pity = { leg: number, myth: number }
+
+local function count(value: any): number
+	return if type(value) == "number"
+			and value == value
+			and value >= 0
+			and value < math.huge
+		then math.floor(value)
+		else 0
+end
+
+-- The pity counters of `bossId` in a character's `bossPity` branch (garbage reads as 0).
+function Loot.pityOf(branch: any, bossId: string): Pity
+	local entry = if type(branch) == "table" then branch[bossId] else nil
+	if type(entry) ~= "table" then
+		return { leg = 0, myth = 0 }
+	end
+	return { leg = count(entry.leg), myth = count(entry.myth) }
+end
+
+-- The counters after a kill whose item had `rarity` (nil: no item): a Mythic clears both, a Legendary `leg`.
+function Loot.nextPity(pity: Pity, rarity: number?): Pity
+	if rarity == Rarities.MYTHIC then
+		return { leg = 0, myth = 0 }
+	elseif rarity == Rarities.LEGENDARY then
+		return { leg = 0, myth = pity.myth + 1 }
+	end
+	return { leg = pity.leg + 1, myth = pity.myth + 1 }
+end
+
+-- The kills to the certain Legendary / Mythic of `bossId` (0 for an unknown boss).
+function Loot.pityGoal(bossId: string): { leg: number, myth: number }
+	local boss = LootTables.bosses[bossId]
+	return {
+		leg = if boss then boss.legendaryPityAt or 0 else 0,
+		myth = if boss then boss.mythicPityAt or 0 else 0,
+	}
+end
+
 -- Chances (0..1) of a Legendary and a Mythic item for a winner who already killed this boss `killsToday` times
 -- today (UTC): the base chance + perKill per kill; Fortune multiplies the Legendary chance only (S60).
+-- Audit lochy-R01 (P2): with the character's `pity` the Legendary chance grows by legendaryPerEmpty per kill without
+-- one instead (no reset at midnight); the kill that would be the legendaryPityAt-th without a Legendary is a certain
+-- one, the mythicPityAt-th without a Mythic a certain Mythic. Without counters (simulations, tools) the day's kills
+-- stand in for them as before.
 local function chancesOf(
 	boss: LootTables.BossTable,
 	killsToday: number?,
-	luck: BossLuck?
+	luck: BossLuck?,
+	pity: Pity?
 ): { legendary: number, mythic: number }
 	local kills = math.max(0, math.floor(killsToday or 0))
 	local mul = if luck and luck.legendaryMul then luck.legendaryMul else 1
+	local legendary = boss.legendaryChance + boss.perKill * kills
+	local mythic = boss.mythicChance + boss.perKill * kills
+	if pity then
+		legendary = boss.legendaryChance + (boss.legendaryPerEmpty or boss.perKill) * pity.leg
+		if boss.legendaryPityAt and pity.leg + 1 >= boss.legendaryPityAt then
+			legendary = 1
+		end
+		if boss.mythicPityAt and pity.myth + 1 >= boss.mythicPityAt then
+			mythic = 1
+		end
+	end
 	return {
-		legendary = math.clamp((boss.legendaryChance + boss.perKill * kills) * mul, 0, 1),
-		mythic = math.clamp(boss.mythicChance + boss.perKill * kills, 0, 1),
+		legendary = math.clamp(legendary * mul, 0, 1),
+		mythic = math.clamp(mythic, 0, 1),
 	}
 end
 
 -- The one function every shown and rolled boss chance goes through (dungeon card, world map, reward card, roll).
-function Loot.bossChances(bossId: string, killsToday: number?, luck: BossLuck?): { legendary: number, mythic: number }
+function Loot.bossChances(
+	bossId: string,
+	killsToday: number?,
+	luck: BossLuck?,
+	pity: Pity?
+): { legendary: number, mythic: number }
 	local boss = LootTables.bosses[bossId]
 	if not boss then
 		return { legendary = 0, mythic = 0 }
 	end
-	return chancesOf(boss, killsToday, luck)
+	return chancesOf(boss, killsToday, luck, pity)
 end
 
 -- A Unique / Heroic boss item (the common branch of rollBossItem and the second item of rollBossExtra).
@@ -337,15 +399,16 @@ end
 -- class instead, so a Mythic always fits the winner's class), else Legendary (class-usable with
 -- Config.BossLoot.legendaryClassShare), else a Unique / Heroic item. Weapons come first (LootTables.bossSlots).
 -- Fortune (S60): the Legendary chance times luck.legendaryMul; a Unique becomes Heroic with luck.upgrade (no extra
--- roll without upgrade, so the Rng sequence is unchanged).
+-- roll without upgrade, so the Rng sequence is unchanged). `pity` (audit lochy-R01): the character's counters (chancesOf).
 function Loot.rollBossItem(
 	boss: LootTables.BossTable,
 	killsToday: number?,
 	classId: string?,
 	rng: Rng.Rng,
-	luck: BossLuck?
+	luck: BossLuck?,
+	pity: Pity?
 ): ItemDrop?
-	local chances = chancesOf(boss, killsToday, luck)
+	local chances = chancesOf(boss, killsToday, luck, pity)
 	local slots = LootTables.bossSlots
 	local roll = rng:next()
 	if roll < chances.mythic then
@@ -366,6 +429,12 @@ function Loot.rollBossItem(
 		return if defId then { defId = defId, ilvl = boss.level, rarity = Rarities.MYTHIC, forClass = classId } else nil
 	end
 	if roll < chances.mythic + chances.legendary then
+		-- Audit lochy-R01 (P4): the boss's named weapon of the winner's class with BOSS_LEGEND_SHARE (no draw for a
+		-- table without named weapons, so the Rng sequence of such tables is unchanged)
+		local named = if boss.legends and classId then boss.legends[classId] else nil
+		if named and Items.get(named) and rng:chance(LootTables.BOSS_LEGEND_SHARE) then
+			return { defId = named, ilvl = boss.level, rarity = Rarities.LEGENDARY }
+		end
 		local defId = Loot.pickItem(slots, boss.level, Config.BossLoot.legendaryClassShare, classId, rng)
 		return Loot.keepDroppable(
 			if defId then { defId = defId, ilvl = boss.level, rarity = Rarities.LEGENDARY } else nil,

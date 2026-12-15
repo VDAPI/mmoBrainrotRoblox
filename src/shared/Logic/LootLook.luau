@@ -67,7 +67,8 @@ local HALO: { [number]: number } = { [1] = 0, [2] = 0.55, [3] = 0.75, [4] = 0.9,
 -- Sparks per second by rarity id.
 local SPARKS: { [number]: number } = { [1] = 0, [2] = 2, [3] = 5, [4] = 8, [5] = 12 }
 -- A chest's lid: ajar on a heap of items (a thin line of light), open wider from Heroic (the light spills out).
-LootLook.LID = table.freeze({ ajar = 0.14, open = 0.36 })
+-- `boss`: an opened dungeon boss chest (audit lochy-R01), thrown wide.
+LootLook.LID = table.freeze({ ajar = 0.14, open = 0.36, boss = 0.9 })
 
 -- The best item of a bag: the highest rarity; among equal ones equipment first, then the one with a weapon look.
 function LootLook.best(items: { ItemInstance }): ItemInstance?
@@ -110,6 +111,25 @@ function LootLook.of(items: { ItemInstance }): Look
 		shaft = rarity == Rarities.HEROIC,
 		lid = if kind ~= "chest" then 0 elseif rarity >= Rarities.HEROIC then LootLook.LID.open else LootLook.LID.ajar,
 	}
+end
+
+-- Audit lochy-R01 (P1): a dungeon boss's chest. Closed (`open` false): the lid shut, no halo, ring, sparks or shaft, so
+-- nothing tells the rarity before the owner opens it. Opened: the lid thrown wide over the best item's full glow.
+function LootLook.chest(items: { ItemInstance }, open: boolean): Look
+	local look = LootLook.of(items)
+	look.kind = "chest"
+	look.itemType = nil
+	look.pose = nil
+	if not open then
+		look.halo = 0
+		look.ring = false
+		look.sparks = 0
+		look.shaft = false
+		look.lid = 0
+	else
+		look.lid = LootLook.LID.boss
+	end
+	return look
 end
 
 return LootLook

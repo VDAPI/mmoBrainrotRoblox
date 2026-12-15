@@ -171,6 +171,7 @@ return {
 		["Data/ItemIconAtlas"] = "generowane",
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
+		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
 		["Data/Areas/init"] = "sklejka",
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
@@ -9101,5 +9102,44 @@ return {
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
-	} :: { [string]: { Reason } },
+			["LootTables:bosses.grimrok.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.grimrok.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.grimrok.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:bosses.morvane.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.morvane.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.morvane.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:bosses.azgor.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.azgor.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.azgor.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:bosses.vaelgrath.legendaryPerEmpty"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): +1.5 points to the Legendary chance per kill without one, no reset at midnight" },
+		},
+		["LootTables:bosses.vaelgrath.legendaryPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): the 15th kill without a Legendary is a certain one" },
+		},
+		["LootTables:bosses.vaelgrath.mythicPityAt"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P2 (owner 2026-12-15): a certain Mythic on the 60th kill without one (Vaelgrath 90)" },
+		},
+		["LootTables:BOSS_LEGEND_SHARE"] = {
+			{ session = "2026-12-15", why = "audyt lochy-R01 P4 (owner 2026-12-15): 1/3 of a boss's Legendaries are its named class weapon" },
+		},
+} :: { [string]: { Reason } },
 }

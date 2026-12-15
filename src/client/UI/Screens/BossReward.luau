@@ -32,6 +32,7 @@ local FightLoot = require(script.Parent.Parent.Components.FightLoot)
 local FightTable = require(script.Parent.Parent.Components.FightTable)
 local FightView = require(script.Parent.Parent.FightView)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local PityBar = require(script.Parent.Parent.Components.PityBar)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Motion)
@@ -60,6 +61,9 @@ export type Reward = {
 	gold: number?,
 	gotLeg: boolean?,
 	gotMyth: boolean?,
+	chest: boolean?, -- audit lochy-R01 (P1): the item waits in a closed chest (the card does not tell it)
+	pity: number?, -- P2: kills of this boss without a Legendary ("Bad luck 7/15")
+	pityAt: number?, -- the one that is certain
 	leg: number?, -- chance for the next kill, 0..1
 	myth: number?,
 	runs: number?,
@@ -156,9 +160,11 @@ local function BossReward(scope: Scope, props: Props): Instance
 	local resultKey = if reward.gotMyth
 		then "dungeon.reward.mythic"
 		elseif reward.gotLeg then "dungeon.reward.legendary"
+		elseif reward.chest then "dungeon.reward.chest"
 		else "dungeon.reward.none"
-	local resultColor = if reward.gotMyth
-		then ItemText.rarityName(mythic.id, "paper")
+	local resultColor = if reward.chest and not (reward.gotMyth or reward.gotLeg)
+		then Theme.Paper.Heading
+		elseif reward.gotMyth then ItemText.rarityName(mythic.id, "paper")
 		elseif reward.gotLeg then ItemText.rarityName(legendary.id, "paper")
 		else Theme.Paper.TextMuted
 
@@ -342,6 +348,11 @@ local function BossReward(scope: Scope, props: Props): Instance
 				Theme.Fonts.BodyBold
 			),
 		}
+		-- audit lochy-R01 (P2): the bad-luck bar of this boss (the certain Legendary in the (i))
+		local pityAt = tonumber(reward.pityAt) or 0
+		if pityAt > 0 then
+			table.insert(dungeonLines, PityBar(scope, { Value = reward.pity or 0, Max = pityAt, LayoutOrder = 6 }))
+		end
 	end
 	-- S149b: the world boss: the reward or the reason, then the next occurrence
 	local worldLines: { Instance } = {}
@@ -496,6 +507,8 @@ local function summary(reward: Reward): (string, string, Color3)
 	elseif reward.gotLeg then
 		local legendary = Rarities.get(Rarities.LEGENDARY)
 		return title, Text.now("dungeon.reward.legendary"), legendary.color
+	elseif reward.chest then
+		return title, Text.now("dungeon.reward.chest"), Theme.Brass.Bright
 	end
 	return title,
 		Text.now("combat.reward", { exp = Format.number(reward.exp or 0), gold = Format.number(reward.gold or 0) }),

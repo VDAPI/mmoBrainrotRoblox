@@ -6865,3 +6865,21 @@
 - **P5** Gęstość zwykłych potworów 0,38–0,42 na 1000 st² sal walki w każdej jaskini (`extraGroups` w `Data/Areas/Caves`).
 - **P6** Codziennie jedno „Zlecenie jaskini” na tablicy od 7. poziomu (własny slot `cave`): 3 Elity albo (1/3) 1 Elita II
   jaskini poziomu postaci. Trofeum jaskini (P6, druga część), P7–P9 jeszcze nie.
+
+## 2026-12-15 audyt lochy-R01: łup z bossów lochów (karta `lup`, zaakceptowana)
+- Boss lochu daje każdemu zwycięzcy zamkniętą skrzynię na środku areny (pierścień 5 st. przy drużynie), nie worek:
+  przytrzymanie E 1 s (szpara świeci kolorem rzadkości, wieko drga), potem otwarta skrzynia, nazwa przedmiotu, słup
+  dla legendy/mityka; odsłonięcie legendy/mityka z bossa pokazuje się samo na 3 s (odpowiedź na pytanie UI 10 tylko dla
+  bossa). Karta nagrody nie zdradza przedmiotu („Twoja skrzynia czeka na arenie.”). Auto-łup skrzyń nie otwiera.
+- Łup nie przepada: nadmiar przy pełnym plecaku, skrzynia zamknięta przy zwolnieniu lochu, wyjściu z gry, zmianie
+  postaci albo po `LootLifetime` idą pocztą („Łup z Grimroka”, `mail.subject.bossLoot`).
+- Pech (character.bossPity, bez zerowania o północy): legenda +1,5 pkt za puste zabicie (zamiast +1 pkt dziennie),
+  15. puste zabicie = pewna legenda; mityk dalej +1 pkt za zabicie dziś, 60. zabicie bez mityka = pewny (Vaelgrath 90).
+  Bez liczników (symulacje, narzędzia, testy balansu) dalej liczy się dzienna drabinka. Pasek „Pech 7/15” na karcie
+  nagrody, w oknie lochu i na karcie mapy.
+- Nazwane legendy: 16 broni (`Items/BossLegends`, po jednej na klasę u każdego bossa), 1/3 legend z bossa; wyglądają
+  jak swój typ do czasu własnego modelu. Lista „Łup bossa” z ✓ w bestiariuszu (od 1. zabicia) i „Legendy bossa” na
+  karcie mapy. Nazwane ozdoby z P4 i P7 (pierwsze zwycięstwo = legenda) nie teraz.
+- Ogłoszenie z nazwą bossa i imieniem kapłana Fortuny (`loot.announce*Boss`), dopiero przy otwarciu skrzyni lub
+  wysyłce pocztą. Mityk: słup złoty z białym rdzeniem i fioletowymi iskrami, złoty błysk, własny dźwięk
+  `ui.loot.mythic` (bez id, do tego czasu dźwięk legendy).
