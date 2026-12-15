@@ -407,6 +407,7 @@ local function codeRow(scope: Scope, props: { LayoutOrder: number?, Visible: Fus
 				Text = code,
 				Placeholder = Text.T(scope, "codes.placeholder"),
 				MaxLength = 24,
+				Counter = true,
 				Size = UDim2.new(1, -(redeemW + Theme.Padding.Small), 0, Theme.Size.MinTouch),
 				OnSubmit = function()
 					redeem()
