@@ -138,11 +138,13 @@ function WorldLayout.rankings(
 end
 
 -- Season pass ------------------------------------------------------------------------------------------------------
--- The header (PC and tablet: the season, its tier, when it ends, the points bar and the week's limits; a phone: the
--- season, when it ends and its (i) and the tier on one line over a thin points bar, the limits behind the (i)), the
--- toolbar (the tabs, a plain WindowFrame.tabStrip, and the claim and unlock buttons), then PC the horizontal strip of
--- tiers, touch a list of tier rows under their heads (the list's own top padding 4; a phone's rows 50: the icon 40, the
--- name and the state one line each).
+-- powroty/przepustka 2026-12-15 ("Przepustka 2.0", the audit's sketch): the header (the season and when it ends on the
+-- left, the tier in a ring with the bar of the tier and its (i) on the right; a phone: one line over a thin bar), the
+-- toolbar (the tabs Rewards | Challenges n/7 | Points and "today" on the right), the body and the footer (the goal at
+-- the last tier, "Unlock premium" and "Claim (n)"). PC: the reward preview on the left (`preview`) beside the strip of
+-- tiers (free over premium) and the folded challenges of the week under it (`challenges`). Touch: a list of tier rows
+-- under their heads (a phone's rows 50: the icon 40, the name and the state one line each); a tap opens the preview as
+-- a sheet from the bottom.
 export type Season = {
 	header: number,
 	toolbar: number,
@@ -154,18 +156,23 @@ export type Season = {
 	tabsWidth: number,
 	list: List,
 	columns: number,
+	preview: number, -- PC: the width of the reward preview (0 on touch: a sheet)
+	footer: number, -- 0 on a phone
+	challenges: number, -- PC: the height of the folded challenges under the strip
 }
 
-WorldLayout.SEASON_STRIP = table.freeze({ col = 128, tierRow = 28, cell = 134, side = 112 })
+WorldLayout.SEASON_STRIP = table.freeze({ col = 88, tierRow = 28, cell = 84, side = 96 })
 
 function WorldLayout.season(content: Size, device: Device): Season
 	local phone = device == "phone"
-	local header = if device == "pc" then 128 elseif phone then 40 else 120
+	local header = if phone then 40 else 72
 	local toolbar, gap = TABS, 8 -- Theme.Padding.Small
 	local heads = if phone then 24 else 28
+	local footer = if phone then 0 else 56 -- a phone: "Claim" in the toolbar, "Unlock" in the preview sheet
 	local top = header + toolbar + gap + heads + 4 + 4
 	local strip = WorldLayout.SEASON_STRIP
 	local row = if phone then 50 else 96
+	local preview = if device == "pc" then 260 else 0
 	return {
 		header = header,
 		toolbar = toolbar,
@@ -174,17 +181,20 @@ function WorldLayout.season(content: Size, device: Device): Season
 		row = row,
 		icon = if phone then 40 else 48,
 		tierCol = if phone then 52 else 64,
-		tabsWidth = if phone then 240 else 360,
-		list = { top = top, height = content.h - top, row = row, gap = gap },
-		-- PC: tier columns that show in the strip
-		columns = math.floor((content.w - strip.side + gap) / (strip.col + gap)),
+		tabsWidth = if phone then 330 else 420,
+		list = { top = top, height = content.h - top - footer - (if footer > 0 then gap else 0), row = row, gap = gap },
+		-- PC: tier columns that show in the strip beside the preview
+		columns = math.floor((content.w - preview - gap - strip.side + gap) / (strip.col + gap)),
+		preview = preview,
+		footer = footer,
+		challenges = 112,
 	}
 end
 
 -- The PC strip's height: the tier row and the two tracks.
 function WorldLayout.seasonStrip(): number
 	local strip = WorldLayout.SEASON_STRIP
-	return 4 + strip.tierRow + 6 + strip.cell + 6 + strip.cell
+	return 4 + strip.tierRow + 6 + strip.cell + 6 + strip.cell + 12
 end
 
 -- The statistics book (the achievements window) ----------------------------------------------------------------------

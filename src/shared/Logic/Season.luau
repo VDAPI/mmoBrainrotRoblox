@@ -61,20 +61,58 @@ local function maxTierOf(id: string): number
 end
 
 local function copy(state: SeasonState): SeasonState
+	local ch: { [string]: { [string]: number } } = {}
+	for week, row in state.ch do
+		ch[week] = table.clone(row)
+	end
 	return {
 		id = state.id,
 		points = state.points,
 		day = state.day,
 		dayKill = state.dayKill,
+		dayPts = state.dayPts,
+		win = state.win,
+		over = state.over,
+		star = state.star,
 		premium = state.premium,
 		free = table.clone(state.free),
 		prem = table.clone(state.prem),
 		mailed = table.clone(state.mailed),
+		ch = ch,
 	}
 end
 
+-- The challenge progress of a saved state: week ("1".."weeks") -> challenge id -> count (1..goal), only the challenges
+-- of that week (Season.challenges).
+local function challengeMap(value: any, id: string): { [string]: { [string]: number } }
+	local out: { [string]: { [string]: number } } = {}
+	local def = Seasons.get(id)
+	if type(value) ~= "table" or not def then
+		return out
+	end
+	for key, row in value do
+		local week = tonumber(key)
+		if week and week == math.floor(week) and week >= 1 and week <= def.weeks and type(row) == "table" then
+			local clean: { [string]: number } = {}
+			local any = false
+			for _, c in Season.challenges(def, week) do
+				local n = math.min(whole(row[c.id]), c.goal)
+				if n > 0 then
+					clean[c.id] = n
+					any = true
+				end
+			end
+			if any then
+				out[tostring(week)] = clean
+			end
+		end
+	end
+	return out
+end
+
 -- A full, valid state from whatever was saved: missing or wrong fields get their defaults, points are whole and
--- >= 0, the claimed maps keep only tiers 1..tiers of the season set to true, `mailed` only string ids set to true.
+-- >= 0, the claimed maps keep only tiers 1..tiers of the season set to true, `mailed` only string ids set to true,
+-- the challenges only those of their week (Season.challenges) up to their goal.
 function Season.sanitize(state: any): SeasonState
 	local s = if type(state) == "table" then state else {}
 	local id = if type(s.id) == "string" then s.id else ""
@@ -92,10 +130,15 @@ function Season.sanitize(state: any): SeasonState
 		points = whole(s.points),
 		day = whole(s.day),
 		dayKill = whole(s.dayKill),
+		dayPts = whole(s.dayPts),
+		win = whole(s.win),
+		over = whole(s.over),
+		star = s.star == true,
 		premium = s.premium == true,
 		free = tiersMap(s.free, maxTier),
 		prem = tiersMap(s.prem, maxTier),
 		mailed = mailed,
+		ch = challengeMap(s.ch, id),
 	}
 end
 
@@ -166,37 +209,117 @@ function Season.lineAt(def: SeasonDef, now: number): number
 	return math.floor(Seasons.CATCHUP.behind * def.tiers * Seasons.TIER_POINTS * share)
 end
 
--- Adds the points of `n` (default 1) events of `source`. Order: the base points, the catch-up bonus up to the line,
--- the daily monster limit (kill and elite), the growing cap. Returns the new state, the points gained and why fewer
--- than the source's points were gained ("cap", "killCap", "noSeason", "unknown"), nil when nothing was cut.
+-- The 7 challenges of week `week` of the season: a rotation of Data/Seasons.CHALLENGES (consecutive entries from
+-- (week - 1) x CHALLENGES_PER_WEEK, wrapping), the same for every account.
+function Season.challenges(def: SeasonDef, week: number): { Seasons.Challenge }
+	local pool = Seasons.CHALLENGES
+	local out: { Seasons.Challenge } = {}
+	if week < 1 or week > def.weeks or #pool == 0 then
+		return out
+	end
+	local per = math.min(Seasons.CHALLENGES_PER_WEEK, #pool)
+	local first = ((week - 1) * per) % #pool
+	for i = 0, per - 1 do
+		table.insert(out, pool[(first + i) % #pool + 1])
+	end
+	return out
+end
+
+export type ChallengeRow = { week: number, challenge: Seasons.Challenge, n: number, done: boolean }
+
+-- The challenges of `week` with this state's progress.
+function Season.challengeRows(state: any, def: SeasonDef, week: number): { ChallengeRow }
+	local s = Season.sanitize(state)
+	local row = if s.id == def.id then s.ch[tostring(week)] or {} else {}
+	local out: { ChallengeRow } = {}
+	for _, c in Season.challenges(def, week) do
+		local n = row[c.id] or 0
+		table.insert(out, { week = week, challenge = c, n = n, done = n >= c.goal })
+	end
+	return out
+end
+
+-- The challenges of the weeks before `week` still open (they never expire before the season ends), oldest first.
+function Season.openEarlier(state: any, def: SeasonDef, week: number): { ChallengeRow }
+	local out: { ChallengeRow } = {}
+	for w = 1, math.min(week, def.weeks + 1) - 1 do
+		for _, r in Season.challengeRows(state, def, w) do
+			if not r.done then
+				table.insert(out, r)
+			end
+		end
+	end
+	return out
+end
+
+-- Season stars: whole STARS.points of the points over the cap and after the last tier, and the points to the next.
+function Season.stars(state: any): (number, number)
+	local over = Season.sanitize(state).over
+	return over // Seasons.STARS.points, over % Seasons.STARS.points
+end
+
+-- Whether the season's star cosmetic is due (STARS.reward stars, not given yet).
+function Season.starDue(state: any, def: SeasonDef): boolean
+	local s = Season.sanitize(state)
+	return def.star ~= nil and s.id == def.id and not s.star and (Season.stars(s)) >= Seasons.STARS.reward
+end
+
+-- The state with the star cosmetic given.
+function Season.markStar(state: any): SeasonState
+	local out = Season.sanitize(state)
+	out.star = true
+	return out
+end
+
+-- Every point of the UTC day of `now` (tiers and stars).
+function Season.today(state: any, now: number): number
+	local s = Season.sanitize(state)
+	return if s.day == Time.dayNumber(now) then s.dayPts else 0
+end
+
+export type AddInfo = {
+	done: { string }, -- challenges finished by this event (POINTS.challenge each, in the points)
+	firstWin: boolean, -- the first win of the day (POINTS.firstWin, in the points)
+	over: number, -- points over the cap or after the last tier: season stars
+}
+
+-- Adds `n` (default 1) events of `source` (a key of POINTS, or an EVENTS key that only counts). Order: the base
+-- points with the catch-up bonus up to the line, the daily monster limit on them (kill and elite), then the flat
+-- bonuses (the first win of the day, finished challenges of the weeks so far), then the growing cap: what it cuts and
+-- everything after the last tier becomes season stars (`over`). Returns the new state, the tier points gained, why
+-- fewer than asked were gained ("cap": over the week's cap, "stars": after the last tier, "killCap", "noSeason",
+-- "unknown"; nil when nothing was cut) and what else happened (AddInfo).
 function Season.add(
 	state: any,
 	def: SeasonDef?,
 	source: string,
 	now: number,
 	n: number?
-): (SeasonState, number, string?)
+): (SeasonState, number, string?, AddInfo)
 	local s = Season.sanitize(state)
-	local base = Seasons.POINTS[source]
+	local info: AddInfo = { done = {}, firstWin = false, over = 0 }
+	local base = Seasons.POINTS[source] or (if Seasons.EVENTS[source] then 0 else nil)
 	if base == nil then
-		return s, 0, "unknown"
+		return s, 0, "unknown", info
 	end
 	if def == nil or s.id ~= def.id or not Season.running(def, now) then
-		return s, 0, "noSeason"
+		return s, 0, "noSeason", info
 	end
 	local count = math.max(1, math.floor(num(n or 1)))
-	local raw = base * count
-	local gain = raw
-	local below = Season.lineAt(def, now) - s.points
-	if below > 0 then
-		gain = raw + math.min(math.floor(raw * Seasons.CATCHUP.mul) - raw, below)
-	end
-	local reason: string? = nil
 	local out = copy(s)
 	local today = Time.dayNumber(now)
 	if out.day ~= today then
 		out.day = today
 		out.dayKill = 0
+		out.dayPts = 0
+	end
+	local reason: string? = nil
+	local max = def.tiers * Seasons.TIER_POINTS
+	-- the base points with the catch-up, the daily monster limit on them
+	local gain = base * count
+	local below = Season.lineAt(def, now) - s.points
+	if below > 0 and s.points < max then
+		gain += math.min(math.floor(gain * Seasons.CATCHUP.mul) - gain, below)
 	end
 	if Seasons.KILL_SOURCES[source] then
 		local room = math.max(0, Seasons.LIMITS.killPerDay - out.dayKill)
@@ -204,17 +327,43 @@ function Season.add(
 			gain = room
 			reason = "killCap"
 		end
-	end
-	local room = math.max(0, Season.capAt(def, now) - out.points)
-	if gain > room then
-		gain = room
-		reason = "cap"
-	end
-	if Seasons.KILL_SOURCES[source] then
 		out.dayKill += gain
 	end
+	-- flat bonuses
+	if Seasons.FIRST_WIN[source] and out.win ~= today then
+		out.win = today
+		info.firstWin = true
+		gain += Seasons.POINTS.firstWin
+	end
+	for week = 1, Season.week(def, now) do
+		for _, c in Season.challenges(def, week) do
+			if table.find(c.sources, source) then
+				local key = tostring(week)
+				local row = out.ch[key] or {}
+				local before = row[c.id] or 0
+				if before < c.goal then
+					local after = math.min(c.goal, before + count)
+					row[c.id] = after
+					out.ch[key] = row
+					if after >= c.goal then
+						table.insert(info.done, c.id)
+						gain += Seasons.POINTS.challenge
+					end
+				end
+			end
+		end
+	end
+	-- the growing cap: the rest is stars
+	local room = math.max(0, Season.capAt(def, now) - out.points)
+	if gain > room then
+		info.over = gain - room
+		gain = room
+		reason = if out.points >= max then "stars" else "cap"
+	end
 	out.points += gain
-	return out, gain, reason
+	out.over += info.over
+	out.dayPts += gain + info.over
+	return out, gain, reason, info
 end
 
 -- The reward of `tier` on `track`, or nil.

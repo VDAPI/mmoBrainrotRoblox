@@ -127,7 +127,21 @@ function AccountSchema.accountTemplate(): AccountData
 		ach = { c = {}, s = {}, done = {}, paid = {} },
 		-- S152: the season pass (Logic/Season; read through Season.sanitize); no migration (reconcile). seasonPrev (the
 		-- previous season during its grace days) is optional and has no default.
-		season = { id = "", points = 0, day = 0, dayKill = 0, premium = false, free = {}, prem = {}, mailed = {} },
+		season = {
+			id = "",
+			points = 0,
+			day = 0,
+			dayKill = 0,
+			dayPts = 0, -- powroty/przepustka 2026-12-15: dayPts, win, over, star, ch (reconcile, no migration)
+			win = 0,
+			over = 0,
+			star = false,
+			premium = false,
+			free = {},
+			prem = {},
+			mailed = {},
+			ch = {},
+		},
 		-- S153: the returning player's bonus and the last changelog entry read (Logic/Returning; read through
 		-- Returning.sanitize); no migration (reconcile)
 		-- powroty 2026-12-15: away = whole days of the last break, gift = the welcome gift waits (Config.Returning)

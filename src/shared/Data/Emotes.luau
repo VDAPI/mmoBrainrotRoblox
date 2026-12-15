@@ -617,6 +617,81 @@ local list: { Emote } = {
 			recover = 0.4,
 		},
 	},
+	-- powroty/przepustka 2026-12-15 (season pass 2 "Wolf Night", free track): a wolf's howl at the moon: a crouch, then
+	-- the chest and the head thrown back, the hands cupped at the mouth, held, the voice fading.
+	{
+		id = "howl",
+		aliases = { "howl", "wyj" },
+		fx = { glyph = "🌙", color = "#E8E8FF", from = 0.6, every = 0.6, count = 3, size = 1.1 },
+		motion = {
+			smooth = true,
+			keys = keys(
+				k(
+					0.3,
+					merge(
+						bend(0.35),
+						both({ rShoulder = { 20, 10, 0 }, rElbow = { 40, 0, 0 } }),
+						{ waist = { -14, 0, 0 }, neck = { -10, 0, 0 } }
+					)
+				),
+				k(
+					0.7,
+					merge(
+						both({ rShoulder = { 70, 24, 0 }, rElbow = { 120, 0, 0 } }),
+						{ waist = { 16, 0, 0 }, neck = { 38, 0, 0 }, root = { 0, 0, 0, 0.05 } }
+					)
+				),
+				beat(1, 0.4, 4, function(i: number): Pose
+					local swell = i % 2 == 0
+					return merge(
+						both({ rShoulder = { if swell then 74 else 68, 24, 0 }, rElbow = { 124, 0, 0 } }),
+						{ waist = { if swell then 18 else 14, 0, 0 }, neck = { if swell then 42 else 36, 0, 0 } }
+					)
+				end),
+				k(
+					2.8,
+					merge(
+						both({ rShoulder = { 10, 6, 0 }, rElbow = { 16, 0, 0 } }),
+						{ waist = { 2, 0, 0 }, neck = { 4, 0, 0 } }
+					)
+				)
+			),
+			recover = 0.5,
+		},
+	},
+	{
+		-- powroty/przepustka 2026-12-15 (season pass 2, premium track): the wolf's bow: the right hand on the chest, a
+		-- deep bow with the head low, a slow rise looking up.
+		id = "wolfbow",
+		aliases = { "wolfbow", "poklonwilka" },
+		fx = { glyph = "🐺", color = "#D8D4F0", from = 0.5, every = 0.8, count = 1, size = 1.2 },
+		motion = {
+			smooth = true,
+			keys = keys(
+				k(0.3, { rShoulder = { 40, 40, 0 }, rElbow = { 110, 0, 0 }, lShoulder = { 6, 0, -12 } }),
+				k(0.9, {
+					rShoulder = { 46, 44, 0 },
+					rElbow = { 116, 0, 0 },
+					lShoulder = { -10, 0, -20 },
+					waist = { -44, 0, 0 },
+					neck = { -24, 0, 0 },
+					rHip = { 10, 0, 2 },
+					lHip = { -6, 0, -2 },
+				}),
+				k(1.6, {
+					rShoulder = { 46, 44, 0 },
+					rElbow = { 116, 0, 0 },
+					lShoulder = { -10, 0, -20 },
+					waist = { -46, 0, 0 },
+					neck = { -26, 0, 0 },
+					rHip = { 10, 0, 2 },
+					lHip = { -6, 0, -2 },
+				}),
+				k(2.4, { rShoulder = { 20, 20, 0 }, rElbow = { 50, 0, 0 }, waist = { 0, 0, 0 }, neck = { 12, 0, 0 } })
+			),
+			recover = 0.5,
+		},
+	},
 	-- 2026-12-12 (owner: better emotes): new gestures ----------------------------------------------------------------
 	{
 		-- A belly laugh: hands on the belly, the body rocking back and forth, the head thrown back.
