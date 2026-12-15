@@ -458,6 +458,8 @@ local Definitions: { [string]: Definition } = {
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+	-- walka-F: dead, a party Cleric near: hold the return to the city (Config.DeathRecap.waitSeconds)
+	DeathWait = { kind = "function", dir = "c2s", rate = 1, args = {} },
 }
 
 return table.freeze(Definitions)

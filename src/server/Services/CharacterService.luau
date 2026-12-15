@@ -5,12 +5,15 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 local CharacterFactory = require(Shared.Logic.CharacterFactory)
 local CharacterLook = require(Shared.Logic.CharacterLook)
+local Config = require(Shared.Config)
 local Classes = require(Shared.Data.Classes)
 local Log = require(Shared.Util.Log)
 local MapTerrain = require(Shared.Logic.MapTerrain)
@@ -283,6 +286,9 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?)
 	end
 	-- S132: the game's motions (S110-S117) and the saddle (S96) assume R15; R6 from the game settings still plays
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.BreakJointsOnDeath = false -- walka-F: the body falls whole (PlayDeathFall), the outfit never scatters
+	end
 	if humanoid and humanoid.RigType ~= Enum.HumanoidRigType.R15 then
 		if not warnedRig then
 			warnedRig = true
@@ -312,6 +318,51 @@ function CharacterService.Respawn(player: Player, at: CFrame?, mapId: string?)
 	if PlayerStateService.GetPhase(player) == "playing" then
 		spawnModel(player, at, mapId)
 	end
+end
+
+-- walka-F (audyt walka-smierc P2): the dead body sinks to a knee and lies down on its side over
+-- Config.DeathRecap.fallSeconds (two tweens of the anchored root; the joints stay, BreakJointsOnDeath is off). Server
+-- side, so every client sees the same fall; the model stays until the respawn replaces it.
+function CharacterService.PlayDeathFall(player: Player)
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not model or not root or root.Anchored then
+		return
+	end
+	local start = root.CFrame
+	local look = start.LookVector
+	local facing = CFrame.lookAt(start.Position, start.Position + Vector3.new(look.X, 0, look.Z))
+	if look.X == 0 and look.Z == 0 then
+		facing = CFrame.new(start.Position)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { model }
+	local hit = Workspace:Raycast(start.Position, Vector3.new(0, -12, 0), params)
+	local groundY = if hit then hit.Position.Y else start.Position.Y - 3
+	local fall = Config.DeathRecap.fallSeconds
+	local kneel = facing * CFrame.new(0, -1.1, 0) * CFrame.Angles(math.rad(-18), 0, 0)
+	local lie = (facing - facing.Position + Vector3.new(start.Position.X, groundY + 1, start.Position.Z))
+		* CFrame.Angles(0, 0, math.rad(84))
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.Anchored = true
+	local first = TweenService:Create(
+		root,
+		TweenInfo.new(fall * 0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ CFrame = kneel }
+	)
+	first.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and root.Parent then
+			TweenService
+				:Create(
+					root,
+					TweenInfo.new(fall * 0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ CFrame = lie }
+				)
+				:Play()
+		end
+	end)
+	first:Play()
 end
 
 -- Leaves the world back to the selection screen. Safe to call in any phase.
