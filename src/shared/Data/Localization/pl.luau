@@ -1861,6 +1861,10 @@ return {
 	["party.error.inParty"] = "Ten gracz jest już w grupie.",
 	["party.error.pending"] = "Ten gracz ma już zaproszenie.",
 	["party.error.expired"] = "Zaproszenie wygasło.",
+	-- audyt-spolecznosc 2026-12-15: party play (druzyna P1-P8)
+	["party.disconnected"] = "{name} stracił połączenie. Miejsce czeka {minutes} min.",
+	["party.rejoined"] = "{name} wrócił do grupy.",
+	-- /druzyna
 
 	-- Dungeons and bosses (S09)
 	["window.dungeon.title"] = "Loch bossa",

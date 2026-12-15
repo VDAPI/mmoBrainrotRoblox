@@ -1861,6 +1861,10 @@ return {
 	["party.error.inParty"] = "That player is already in a party.",
 	["party.error.pending"] = "That player already has an invitation.",
 	["party.error.expired"] = "The invitation has expired.",
+	-- audyt-spolecznosc 2026-12-15: party play (druzyna P1-P8)
+	["party.disconnected"] = "{name} lost the connection. The place is kept for {minutes} min.",
+	["party.rejoined"] = "{name} is back in the party.",
+	-- /druzyna
 
 	-- Dungeons and bosses (S09)
 	["window.dungeon.title"] = "Boss dungeon",
