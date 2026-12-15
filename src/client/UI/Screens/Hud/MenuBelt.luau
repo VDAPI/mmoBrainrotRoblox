@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Device = require(script.Parent.Parent.Parent.Device)
+local HudEditor = require(script.Parent.Parent.HudEditor) -- HUD R02
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
@@ -271,6 +272,63 @@ end
 -- key, "!"); a click opens the view, a right click or a held touch pins or unpins it. Under the bar's right end on PC
 -- and a tablet, left of the drawer's button on a phone; it scrolls where the screen is short.
 local DROPDOWN = table.freeze({ w = 270, row = 40, pad = 6, hint = 26 })
+-- HUD R02 (R02-PLAN §5): the "HUD layout" entry (UI/Screens/HudEditor), the dropdown's last row and a drawer cell
+local LAYOUT_ORDER = 1000
+local LAYOUT_GLYPH = "▦"
+
+local function openLayout()
+	HudEditor.open()
+end
+
+-- The dropdown's "HUD layout" row: icon and name like the views' rows, a click opens the layout mode.
+local function layoutRow(scope: Scope, model: BarModel): Instance
+	local hovered = scope:Value(false)
+	return scope:New("TextButton")({
+		Name = "HudLayout",
+		AutoButtonColor = false,
+		Text = "",
+		Size = UDim2.new(1, 0, 0, DROPDOWN.row),
+		LayoutOrder = LAYOUT_ORDER,
+		BackgroundColor3 = Theme.Iron.Raised,
+		BackgroundTransparency = scope:Computed(function(use): number
+			return if use(hovered) then 0 else 1
+		end),
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[OnEvent("Activated")] = function()
+			model.open:set(false)
+			openLayout()
+		end,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			ArtIcon(scope, {
+				Key = UiArt.hudIcon("settings"),
+				Glyph = LAYOUT_GLYPH,
+				GlyphColor = Theme.Iron.Heading,
+				ImageScale = 0.8,
+				Position = UDim2.fromOffset(4, 4),
+				Size = UDim2.fromOffset(DROPDOWN.row - 8, DROPDOWN.row - 8),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+			}),
+			scope:New("TextLabel")({
+				Name = "Label",
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(DROPDOWN.row + 2, 0),
+				Size = UDim2.new(1, -DROPDOWN.row - 8, 1, 0),
+				Text = Text.T(scope, "menu.hudLayout"),
+				FontFace = Theme.Fonts.BodyMedium,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Iron.Text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+		},
+	})
+end
 
 local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Instance
 	local action = HudMenu.KEYS[entry.id]
@@ -389,7 +447,7 @@ local function dropdown(scope: Scope, props: Props, model: BarModel, covered: Fu
 	end)
 	local height = scope:Computed(function(use): number
 		local size: Vector2 = use(Scale.HudSize)
-		local want = DROPDOWN.hint + #use(model.layout).rows * DROPDOWN.row + 2 * DROPDOWN.pad
+		local want = DROPDOWN.hint + (#use(model.layout).rows + 1) * DROPDOWN.row + 2 * DROPDOWN.pad
 		return math.max(DROPDOWN.row * 2, math.min(want, size.Y - use(top) - HudStack.MARGIN))
 	end)
 	return scope:New("Frame")({
@@ -434,6 +492,7 @@ local function dropdown(scope: Scope, props: Props, model: BarModel, covered: Fu
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
 					rows :: any,
+					layoutRow(scope, model),
 				},
 			}),
 		},
@@ -590,6 +649,20 @@ local function drawer(scope: Scope, props: Props, model: BarModel): { Instance }
 	})
 	season.LayoutOrder = DRAWER_EXTRA + 1
 	table.insert(cells, season)
+	table.insert(
+		cells,
+		IconButton(scope, {
+			Name = "HudLayout",
+			LayoutOrder = DRAWER_EXTRA + 2,
+			Icon = LAYOUT_GLYPH,
+			ArtKey = UiArt.hudIcon("settings"),
+			Tooltip = Text.T(scope, "menu.hudLayout"),
+			OnClick = function()
+				close()
+				openLayout()
+			end,
+		})
+	)
 	-- the "!" of the drawer's buttons and of its "⋯" dropdown (owner 2026-12-07: the views on the drawer's bar)
 	local hidden = dropdownBadge(scope, model)
 	local cell = Theme.Size.IconButton

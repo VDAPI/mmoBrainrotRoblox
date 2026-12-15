@@ -66,6 +66,21 @@ describe("HUD bar and game menu tiles (UI plan phase 1)", function()
 		expect(Tutorial.DRAWER).toBe("MenuToggle")
 	end)
 
+	it("HUD R02: the '⋯' dropdown and a phone's drawer open the HUD layout mode", function()
+		local belt = fs.readFile("src/client/UI/Screens/Hud/MenuBelt.luau")
+		expect(string.find(belt, "require(script.Parent.Parent.HudEditor)", 1, true) ~= nil).toBe(true)
+		expect(string.find(belt, "HudEditor.open()", 1, true) ~= nil).toBe(true)
+		local start = assert(string.find(belt, "local function drawer(", 1, true))
+		local stop = assert(string.find(belt, "\nend\n", start, true))
+		expect(string.find(string.sub(belt, start, stop), "openLayout()", 1, true) ~= nil).toBe(true)
+		expect(string.find(belt, "layoutRow(scope, model)", 1, true) ~= nil).toBe(true)
+		for _, lang in { pl, en } do
+			expect(type((lang :: any)["menu.hudLayout"])).toBe("string")
+		end
+		local editor = fs.readFile("src/client/UI/Screens/HudEditor.luau")
+		expect(string.find(editor, "function HudEditor.open()", 1, true) ~= nil).toBe(true)
+	end)
+
 	it("no window is on the bar and a tile at once, and none twice", function()
 		local seen: { [string]: boolean } = {}
 		for _, list in { HudMenu.BAR, HudMenu.TILES } do
