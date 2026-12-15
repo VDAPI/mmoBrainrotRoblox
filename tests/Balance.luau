@@ -1215,10 +1215,12 @@ function Balance.dropValue(monsterLevel: number, variant: string, partId: string
 	for _, mat in tableDef.variantMaterials[variant] or {} do
 		table.insert(list, mat)
 	end
+	-- walka-E: ordinary monsters drop their materials Combat.normalMaterialMul as often (Loot.rollMonsterLoot)
+	local own = if variant == "normal" then Combat.normalMaterialMul else 1
 	for _, mat in list do
 		local def = Items.get(mat.id) :: any
 		if def and not def.noSell then -- 2026-12-11: merchants refuse noSell materials (the smith's rare ones)
-			materials += mat.chance * (mat.min + mat.max) / 2 * def.price
+			materials += mat.chance * own * (mat.min + mat.max) / 2 * def.price
 		end
 	end
 	return count * value + materials, count

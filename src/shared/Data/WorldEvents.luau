@@ -135,8 +135,12 @@ return table.freeze({
 	reward = table.freeze({
 		-- EXP = expKills x Exp.monsterExp(level, "normal"); S101 F2: the largest one-decimal value keeping one event every
 		-- 2 h of play <= 3 % of every level 1-99 (worst L3, Hunter, 2.86 %; L3 grinds at monsterExpMul 0.5)
-		expKills = 1.9,
-		goldKills = 18, -- gold = goldKills x MonsterStats.gold(level, "normal", 0.5) (S134c: 12 -> 18, a harder event)
+		-- walka-E (2026-12-15): 1.9 -> 11.8, the same rule after expToNext x4.9 and ~6x the kills per hour at low levels
+		-- (worst 2.98 %)
+		expKills = 11.8,
+		-- gold = goldKills x MonsterStats.gold(level, "normal", 0.5) (S134c: 12 -> 18, a harder event; walka-E: 18 -> 60,
+		-- the same gold after Combat.goldVariantMultiplier.normal 1 -> 0.3)
+		goldKills = 60,
 		failMul = 0.5, -- time ran out: half EXP and gold, no chest
 		-- Same shape as Data/LoginReward.chest (S100) plus the class bias of Loot.pickItem.
 		chest = table.freeze({

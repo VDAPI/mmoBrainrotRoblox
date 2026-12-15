@@ -60,8 +60,10 @@ return table.freeze({
 		-- EXP = expKills x Exp.monsterExp(character level, "normal"), gold = goldKills x MonsterStats.gold(character
 		-- level, "normal", 0.5) (like S101, from the character's level); S149c (owner 2026-10-20): x2 now that he comes
 		-- twice a day (one fight ~25 % of a level at 80-99, tests/Balance S149.exp.*)
-		expKills = 32,
-		goldKills = 48,
+		-- walka-E (2026-12-15): 32 -> 157 (expToNext x4.9: one fight stays ~25 % of a level at 80-99) and 48 -> 160 (the
+		-- same gold after Combat.goldVariantMultiplier.normal 1 -> 0.3)
+		expKills = 157,
+		goldKills = 160,
 		materials = table.freeze({
 			table.freeze({ id = "essence_crystal", chance = 1, min = 2, max = 4 }),
 			table.freeze({ id = "legend_core", chance = 0.25, min = 1, max = 1 }),

@@ -9519,5 +9519,7 @@ return {
 		["Quests/Main:byId.moonstone.reward.items[potion_hp_3].n"] = { { session = "2026-12-15", why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level" } },
 		["Rarities:dropWeights.elite[2]"] = { { session = "2026-12-15", why = "walka-E: the short rest makes cave Elites fall ~3x more often per hour; Heroic weight 6 -> 2 (freed share to Unique) keeps a Heroic about every 1-2 h of Elites (d5, S32 drops)" } },
 		["Rarities:dropWeights.elite[3]"] = { { session = "2026-12-15", why = "walka-E: the short rest makes cave Elites fall ~3x more often per hour; Heroic weight 6 -> 2 (freed share to Unique) keeps a Heroic about every 1-2 h of Elites (d5, S32 drops)" } },
+		["WorldEvents:reward.expKills"] = { { session = "2026-12-15", why = "walka-E: 1.9 -> 11.8, the S101 rule (largest one-decimal value keeping one event every 2 h <= 3 % of every level) after expToNext x4.9 and the faster kills" } },
+		["WorldEvents:reward.goldKills"] = { { session = "2026-12-15", why = "walka-E: 18 -> 60, the same event gold after Combat.goldVariantMultiplier.normal 1 -> 0.3" } },
 	} :: { [string]: { Reason } },
 }
