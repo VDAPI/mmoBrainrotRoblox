@@ -11869,7 +11869,7 @@ return {
 	["inventory.menuHint"] = "Prawy klik: menu przedmiotu",
 	["inventory.menuHint.touch"] = "Przytrzymaj: menu przedmiotu",
 	["inventory.purse"] = "Sakiewka: pozostałe waluty",
-	["tidy.button"] = "Porządki ▾",
+	["tidy.button"] = "Porządki ▼",
 	["tidy.title"] = "Porządki",
 	["tidy.rule"] = "Zablokowane, związane i nazwane przedmioty zawsze zostają.",
 	["tidy.option.sell"] = "{label}: {n} szt. (+{gold} złota)",

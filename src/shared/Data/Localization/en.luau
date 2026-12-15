@@ -11871,7 +11871,7 @@ return {
 	["inventory.menuHint"] = "Right click: item menu",
 	["inventory.menuHint.touch"] = "Hold: item menu",
 	["inventory.purse"] = "Purse: other currencies",
-	["tidy.button"] = "Tidy up ▾",
+	["tidy.button"] = "Tidy up ▼",
 	["tidy.title"] = "Tidy up",
 	["tidy.rule"] = "Locked, bound and named items always stay.",
 	["tidy.option.sell"] = "{label}: {n} pcs (+{gold} gold)",

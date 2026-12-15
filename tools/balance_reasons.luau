@@ -9009,5 +9009,26 @@ return {
 				why = "owner 2026-12-11: PvP keeps the old armour weight (x1) while monster hits use playerArmorMul",
 			},
 		},
+		-- przedmioty/plecak
+		["Items/Backpacks:[backpack_premium_100].price"] = {
+			{
+				session = "audyt-plecak2",
+				why = "owner 2026-12-15 (audit przedmioty-plecak q2): a Dragon Shop backpack sells to a merchant for 1 gold once replaced (was noSell)",
+			},
+		},
+		-- przedmioty/plecak
+		["Items/Backpacks:[backpack_premium_150].price"] = {
+			{
+				session = "audyt-plecak2",
+				why = "owner 2026-12-15 (audit przedmioty-plecak q2): a Dragon Shop backpack sells to a merchant for 1 gold once replaced (was noSell)",
+			},
+		},
+		-- przedmioty/plecak
+		["Items/Backpacks:[backpack_premium_200].price"] = {
+			{
+				session = "audyt-plecak2",
+				why = "owner 2026-12-15 (audit przedmioty-plecak q2): a Dragon Shop backpack sells to a merchant for 1 gold once replaced (was noSell)",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

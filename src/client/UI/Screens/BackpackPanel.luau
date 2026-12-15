@@ -19,7 +19,7 @@
 -- page tabs on the left (Logic/BackpackPages; only with more than one page; a filter shows its items from every page),
 -- the last row closed by padlocks of the next backpack (a click says where to get it); the action bar: the main
 -- action on the left (green), Split and the padlock, the bin alone at the right edge; the loot log as a 📜 in the
--- header; the purse (gold as a number, "▸" opens the other currencies in the hint line); "Porządki ▾" next to "Sortuj"
+-- header; the purse (gold as a number, "▶" opens the other currencies in the hint line); "Porządki ▼" next to "Sortuj"
 -- while a merchant or the deposit is open; "Sortuj" waits for the end of a trade; the four filters stay ("Mikstury"
 -- only potions and the like, scrolls, stones and the rod under "Materiały i inne").
 
@@ -633,7 +633,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 	})
 	Tooltip.attach(scope, purse :: GuiObject, Text.T(scope, "inventory.purse"))
 
-	-- The header's right group: the slots, the loot log, "Porządki ▾" (a service open) and "Sortuj".
+	-- The header's right group: the slots, the loot log, "Porządki ▼" (a service open) and "Sortuj".
 	local right = scope:New("Frame")({
 		Name = "Right",
 		AnchorPoint = Vector2.new(1, 0),
@@ -727,7 +727,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 	})
 
 	return {
-		-- Header: the purse (gold, "▸" for the rest), slots, loot log, tidy, sort
+		-- Header: the purse (gold, "▶" for the rest), slots, loot log, tidy, sort
 		scope:New("Frame")({
 			Name = "Header",
 			Size = scope:Computed(function(use): UDim2
@@ -774,7 +774,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 							end),
 							BackgroundTransparency = 1,
 							Text = scope:Computed(function(use): string
-								return if use(purseOpen) then "▾" else "▸"
+								return if use(purseOpen) then "▼" else "▶"
 							end),
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Body,
