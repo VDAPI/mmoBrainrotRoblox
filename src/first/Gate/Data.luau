@@ -24,20 +24,22 @@ Data.MUSIC_UPLOAD = "vs_music_menu"
 Data.MUSIC_VOLUME = 0.4
 
 -- Colours (hex): the cool dusk of STYL.md "UI: granat i łupek jako tło", gold accents, cream text.
-Data.COLOR = {
-	night = "#0B1120", -- the shade over the backdrop, the screen's base
-	panel = "#141D33",
-	sunken = "#0E1526",
-	text = "#F3EAD3",
-	muted = "#C9C3B3",
-	frame = "#B08A4E",
-	gold = "#E8C25A",
-	goldLight = "#FFF1C2",
-	goldDeep = "#B8862E",
-	halo = "#FFB547",
-	ember = "#FF9A3C",
-	emberLight = "#FFD27A",
-}
+Data.COLOR = (
+	{
+		night = "#0B1120", -- the shade over the backdrop, the screen's base
+		panel = "#141D33",
+		sunken = "#0E1526",
+		text = "#F3EAD3",
+		muted = "#C9C3B3",
+		frame = "#B08A4E",
+		gold = "#E8C25A",
+		goldLight = "#FFF1C2",
+		goldDeep = "#B8862E",
+		halo = "#FFB547",
+		ember = "#FF9A3C",
+		emberLight = "#FFD27A",
+	}
+) :: { [string]: string }
 
 -- Fixed text sizes in pixels (P5, docs/UI-ZASADY.md "Bez TextScaled"; Theme.TextSize Body 20, Small 17). A screen
 -- larger than 1280 x 720 scales the whole block up (Gate), a phone never goes under these.

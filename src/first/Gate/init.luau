@@ -588,8 +588,7 @@ function Gate.new(name: string, displayOrder: number): Gate
 		fadeToken += 1
 		local token = fadeToken
 		wanted = false
-		local tween =
-			TweenService:Create(root, TweenInfo.new(fade, Enum.EasingStyle.Quad), { GroupTransparency = 1 })
+		local tween = TweenService:Create(root, TweenInfo.new(fade, Enum.EasingStyle.Quad), { GroupTransparency = 1 })
 		tween.Completed:Connect(function()
 			if token == fadeToken then
 				gui.Enabled = false

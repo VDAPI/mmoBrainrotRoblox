@@ -161,8 +161,7 @@ task.spawn(function()
 	sound.Parent = SoundService
 	sound:Play()
 	-- quiet at first; the "Music" group's default volume (0.6) applies by hand until SettingsController makes it
-	TweenService:Create(sound, TweenInfo.new(3, Enum.EasingStyle.Sine), { Volume = GateData.MUSIC_VOLUME * 0.6 })
-		:Play()
+	TweenService:Create(sound, TweenInfo.new(3, Enum.EasingStyle.Sine), { Volume = GateData.MUSIC_VOLUME * 0.6 }):Play()
 	local function fadeOut()
 		local tween = TweenService:Create(sound, TweenInfo.new(1.5, Enum.EasingStyle.Sine), { Volume = 0 })
 		tween.Completed:Connect(function()

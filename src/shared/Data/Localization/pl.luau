@@ -1792,12 +1792,12 @@ return {
 	["loading.tip"] = "Porada",
 
 	-- Loading tips (S08)
-	["tip.1"] = "Elity i Elity II żyją tylko w jaskiniach, czerwonych strefach PvP.",
-	["tip.2"] = "Kamień Powrotu przenosi do stolicy po 5 s. Nie ruszaj się i nie daj się trafić.",
-	["tip.3"] = "Ulepszenia powyżej +6 mogą się nie udać. Zwój Ochrony chroni poziom przedmiotu.",
+	["tip.1"] = "Elity i Elity II żyją tylko w jaskiniach w czerwonych strefach.",
+	["tip.2"] = "Kamień Powrotu zabiera do stolicy po 5 s stania bez ruchu.",
+	["tip.3"] = "Ulepszenia ponad +6 mogą zawieść. Zwój Ochrony chroni poziom.",
 	["tip.4"] = "Alchemik warzy w czasie rzeczywistym, nawet gdy jesteś offline.",
-	["tip.5"] = "Błogosławieństwa trwają godzinę. Aktywne może być tylko jedno naraz.",
-	["tip.6"] = "Rozbijaj niepotrzebne przedmioty. Esencje są warte więcej niż złoto.",
+	["tip.5"] = "Błogosławieństwo trwa godzinę. Aktywne jest tylko jedno naraz.",
+	["tip.6"] = "Rozbijaj zbędne przedmioty. Esencje są warte więcej niż złoto.",
 	["tip.7"] = "M otwiera mapę świata, Tab wybiera najbliższego potwora.",
 	["tip.8"] = "Bossa można pokonać raz dziennie na postać. Reset o północy UTC.",
 	["tip.9"] = "Depozyt jest wspólny dla wszystkich postaci na koncie.",
