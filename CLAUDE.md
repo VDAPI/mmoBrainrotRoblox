@@ -35,6 +35,7 @@ przedmiotów czyta STATY); odstępstwa idą do `docs/DECYZJE.md`, a kontrakt pop
   pusty (S83).
 
 ## Gdzie co leży
+- Praca zespołem agentów w rundach (role, strona ocen, kto co rusza): `docs/ZESPOL.md`, briefy ról `.claude/agents/`.
 - Pełna mapa (system → pliki, narzędzia, dokumenty): `docs/MAPA-KODU.md`.
 - `src/shared` → `ReplicatedStorage.Shared`: `Config`, `Types`, `Net/`, `Data/` (tabele), `Logic/` (czyste funkcje), `Util/`.
 - `src/server` → `ServerScriptService.Server`: `Services/` (1 plik = 1 serwis), `World/`.

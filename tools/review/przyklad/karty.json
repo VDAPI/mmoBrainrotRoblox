@@ -1,0 +1,28 @@
+{
+ "id": "kalibracja-R00",
+ "tytul": "Runda 0: kalibracja gustu",
+ "obszar": "kalibracja",
+ "data": "2026-12-15",
+ "opis": "Rzeczy zrobione w ostatnich dniach. Twoje oceny trafią do pliku gustu, który czyta cały zespół.",
+ "karty": [
+  {"id": "kalibracja.pety", "dzial": "Postacie i stworzenia", "tytul": "Osiem petów", "autor": "Modelarz postaci", "etap": "Model", "wersja": "v1",
+   "opis": "Lis, lis śnieżny, ogar, kot, sowa, smok, żaba i ognik z Blendera: skóra, tekstura i animacje chodu.",
+   "gdzie": "Okno petów, pet chodzi za postacią.", "obrazy": ["/mnt/project-files/pety_nowe/podglad.png"]},
+  {"id": "kalibracja.stroj_plate", "dzial": "Postacie i stworzenia", "tytul": "Strój: płytowa zbroja", "autor": "Modelarz postaci", "etap": "W grze", "wersja": "v1",
+   "opis": "Zbroja warstwowa z błękitem i złotymi lamówkami, z tyłu granatowa peleryna. Dół: ta sama zbroja w ruchu.",
+   "gdzie": "Garderoba, stroje Wojownika.", "obrazy": ["/mnt/project-files/stroje-warstwowe/2026-12-12/podglad/plate.png"]},
+  {"id": "kalibracja.stroj_wizard", "dzial": "Postacie i stworzenia", "tytul": "Strój: czarodziej", "autor": "Modelarz postaci", "etap": "W grze", "wersja": "v1",
+   "opis": "Czerwona szata z szerokimi rękawami, niebieskie obszycie ze złotymi rombami, kapelusz z rondem.",
+   "gdzie": "Garderoba, stroje Maga.", "obrazy": ["/mnt/project-files/stroje-warstwowe/2026-12-12/podglad/wizard.png"]},
+  {"id": "kalibracja.emotki", "dzial": "Grafika UI", "tytul": "Ikony emotek", "autor": "Grafik 2D", "etap": "W grze", "wersja": "v2",
+   "opis": "29 symboli rysowanych w kodzie: jeden gruby znak, mocny kontur, własny kolor, granatowe tło.",
+   "zmiana": "Wcześniej cała postać w pozie, nieczytelna z daleka.", "gdzie": "Koło emotek pod klawiszem T.",
+   "obrazy": ["/mnt/project-files/emotki-2026-12-14/podglad.png"]},
+  {"id": "kalibracja.ozdoby", "dzial": "Postacie i stworzenia", "tytul": "Ozdoby głowy", "autor": "Modelarz postaci", "etap": "Model", "wersja": "v1",
+   "opis": "Opaska, diadem, kolczyki, przepaska na oko, pióro, koraliki, monokl: każda w 3 ujęciach.",
+   "gdzie": "Kreator wyglądu, zakładka ozdób.", "obrazy": ["/mnt/project-files/wyglad-2026-12-12/do_wgrania/podglad_ozdoby.png"]},
+  {"id": "kalibracja.ikony_garderoby", "dzial": "Grafika UI", "tytul": "Ikony w garderobie", "autor": "Grafik 2D", "etap": "W grze", "wersja": "v1",
+   "opis": "Kafelki kosmetyków w garderobie (aury, ślady, efekty broni).",
+   "gdzie": "Garderoba, półka z kartami.", "obrazy": ["/mnt/project-files/garderoba-2026-12-12/ikony_podglad.png"]}
+ ]
+}

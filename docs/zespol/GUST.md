@@ -1,0 +1,29 @@
+# Gust właściciela (reguły z ocen i decyzji)
+
+Czyta każdy agent przed pracą (`docs/ZESPOL.md` §9). Nowsza reguła wygrywa ze starszą. Format: reguła (data, skąd).
+
+## Ogólne
+- Ma być pięknie, nie „byle jak”: lepiej mniej rzeczy, ale dopieszczonych (2026-12-15, start zespołu).
+- Poważne fantasy, nie kreskówka; mechaniki uzależniające, ale świat na serio (plan gry).
+- Żadnej krwi, ran ani gore na obrazach wgrywanych do Roblox (2026-10-14, moderacja konta).
+- Właściciel wgrywa wszystko naraz z jednego folderu `Downloads\do_wgrania\…` (2026-10-21).
+
+## Wygląd świata
+- Średniowieczne miasto XIV–XV w., stare, ciemne drewno, tynk złamany, kamień, ciepłe światło (docs/miasto/MIASTO.md).
+- Bez płatnych paczek assetów; własne modele z Blendera/Tripo (2026-10-20).
+- Mapy nie są kwadratowe; krawędź mapy naturalna (MapRim, 2026-12-08).
+
+## Postać, stroje, efekty
+- Ciało blokowe R15, kilka twarzy w kreatorze (2026-11-01).
+- Stroje klas BOGATE: peleryny, naramienniki, pasy, ozdoby; zwykłe stroje były „brzydkie” (2026-11-01, 2026-12-07).
+- Aury, ślady i efekty broni mają być wyraźnie widoczne i każdy inny; „wciąż słabe” to typowa uwaga (2026-12-12).
+- Podglądy 3D w oknach nie kręcą się same (2026-12-09).
+- Ikony emotek: jeden gruby symbol, mocny kontur, czytelne z daleka, nie cała postać (2026-12-13).
+
+## UI
+- Mało tekstu na wierzchu, szczegóły pod (i) / „Więcej ▸” / Alt (2026-10-21, docs/UI-ZASADY.md).
+- Okna drewniane, HUD żelazny (2026-12-09).
+- Nic nie zasłania niczego, wszystko da się zwinąć (2026-11-10).
+
+## Filmy i promocja
+- Montaż spokojny, dłuższe najlepsze ujęcia, nie chaos (2026-12-11).
