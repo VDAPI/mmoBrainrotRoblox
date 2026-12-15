@@ -23,6 +23,8 @@
 -- Owner 2026-10-21 ("show my level over my head and VIP when owned"): "Lv 37" small before the name (model attribute
 -- Level, LevelService keeps it current) and a small gold "VIP" tag after it (player attribute Vip,
 -- MonetizationService), on every plate including yours.
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3): a skull before the level while the player is branded (model
+-- attribute Outlaw = "marked": red) or wanted ("wanted": gold, the colour of the reward), BountyService; yours too.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -202,6 +204,7 @@ local function build(model: Model, owner: Player)
 		return use(pvpEnabled) == true or use(pvpZone) == "red"
 	end)
 
+	local outlaw = attributeValue(scope, model, "Outlaw") -- P3: "marked" | "wanted" | nil
 	local title = attributeValue(scope, model, "Title")
 	local titleSeason = attributeValue(scope, model, "TitleSeason") -- S128: the season of an arena title
 	local titleDef = scope:Computed(function(use): any
@@ -368,6 +371,22 @@ local function build(model: Model, owner: Player)
 								SortOrder = Enum.SortOrder.LayoutOrder,
 								Padding = UDim.new(0, 3),
 							}),
+							-- P3 (2026-12-15): the killer's brand / the wanted poster
+							scope:New("TextLabel")(stroked({
+								Name = "Outlaw",
+								LayoutOrder = -1,
+								Size = UDim2.fromOffset(CFG.nameSize + 2, CFG.nameSize + 2),
+								Visible = scope:Computed(function(use): boolean
+									local status = use(outlaw)
+									return status == "marked" or status == "wanted"
+								end),
+								Text = "☠",
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = CFG.nameSize + 2,
+								TextColor3 = scope:Computed(function(use): Color3
+									return if use(outlaw) == "wanted" then Theme.Brass.Bright else NAME_COLORS.hostile
+								end),
+							})),
 							-- Owner 2026-10-21: the level before the name ("Lv 37")
 							scope:New("TextLabel")(stroked({
 								Name = "Level",

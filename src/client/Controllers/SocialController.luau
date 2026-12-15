@@ -330,7 +330,45 @@ local function respond(kind: InviteKind, accept: boolean)
 	task.spawn(invoke, REMOTE[kind], accept)
 end
 
-local function showInvite(kind: InviteKind, from: string, seconds: number, guild: string?)
+-- 2026-12-15 pvp_pojedynek: under the duel invitation's 'Więcej ›' the challenger's duel record and the rules.
+local DUEL_MORE = 52
+
+local function duelMore(info: { [string]: any }): (s: Scope, phone: boolean) -> Instance
+	return function(s: Scope, _phone: boolean): Instance
+		local function line(order: number, text: any): Instance
+			return s:New("TextLabel")({
+				LayoutOrder = order,
+				Size = UDim2.new(1, 0, 0, 22),
+				BackgroundTransparency = 1,
+				Text = text,
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Iron.Text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			})
+		end
+		return s:New("Frame")({
+			Name = "DuelInfo",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			[Children] = {
+				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
+				s:New("UIPadding")({ PaddingLeft = UDim.new(0, Theme.Padding.Small) }),
+				line(
+					1,
+					Text.T(s, "duel.invite.record", {
+						won = if type(info.won) == "number" then info.won else 0,
+						lost = if type(info.lost) == "number" then info.lost else 0,
+					})
+				),
+				line(2, Text.T(s, "duel.invite.rules")),
+			},
+		})
+	end
+end
+
+local function showInvite(kind: InviteKind, from: string, seconds: number, guild: string?, info: { [string]: any }?)
 	Sounds.play("levelUp")
 	local old = invites[kind]
 	if old then
@@ -347,8 +385,18 @@ local function showInvite(kind: InviteKind, from: string, seconds: number, guild
 				elseif kind == "friend" then "social.friendInvited"
 				elseif kind == "friendParty" then "friends.party.invited"
 				else "trade.invited"
-			return Text.get(use, key, { name = from, seconds = left, guild = guild or "" })
+			local level: any = if info and type(info.level) == "number" then info.level else "?"
+			local class = if info and type(info.class) == "string"
+				then Text.get(use, `class.{info.class}.name`)
+				else "?"
+			return Text.get(
+				use,
+				key,
+				{ name = from, seconds = left, guild = guild or "", level = level, class = class }
+			)
 		end,
+		more = if kind == "duel" and info then duelMore(info) else nil,
+		moreHeight = if kind == "duel" and info then DUEL_MORE else nil,
 		accept = function()
 			respond(kind, true)
 		end,
@@ -449,8 +497,8 @@ function SocialController.Init(registry)
 end
 
 function SocialController.Start()
-	Net.On("DuelInvited", function(from: string, seconds: number)
-		showInvite("duel", from, seconds)
+	Net.On("DuelInvited", function(from: string, seconds: number, info: any)
+		showInvite("duel", from, seconds, nil, if type(info) == "table" then info else nil)
 	end)
 	Net.On("TradeInvited", function(from: string, seconds: number)
 		showInvite("trade", from, seconds)

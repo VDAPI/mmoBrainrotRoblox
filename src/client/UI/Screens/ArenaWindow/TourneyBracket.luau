@@ -142,6 +142,8 @@ local function TourneyBracket(scope: Scope, props: Props): Instance
 				note = Text.get(use, "tourney.byeShort")
 			elseif m.reason == "walkover" then
 				note = Text.get(use, "tourney.walkoverShort")
+			elseif m.reason == "seed" then
+				note = Text.get(use, "tourney.seedShort") -- 2026-12-15 turniej_wdr: the safety stop's seeding
 			end
 			table.insert(
 				items,

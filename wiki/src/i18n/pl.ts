@@ -1261,7 +1261,7 @@ export const pl = {
   "sched.points.min": "Punkty potrzebne do nagrody za udział",
   "sched.eliteChance": "Szansa, że grupa wróci jako Elita",
   "sched.signup": "Zapisy",
-  "sched.signupRange": "od {from} do {to} min przed startem",
+  "sched.signupRange": "przez cały tydzień, do {to} min przed startem (potem „Jestem”)",
   "sched.cap": "Miejsca w przedziale",
   "sched.minPlayers": "Najmniej graczy w przedziale",
   "sched.invite": "Czas na przyjęcie zaproszenia",

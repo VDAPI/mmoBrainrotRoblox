@@ -1,11 +1,13 @@
 --!strict
 -- PvP state dot next to a name (S18, DESIGN §3.3): green off, red on / forced, orange pulsing while
 -- switching, grey with a padlock when it cannot change. Hover / long press explains the state.
+-- 2026-12-15 pvp_ochrona (audit pvp_strefy P2): blue with a shield while the novice shield holds (state "novice").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local ArtIcon = require(script.Parent.ArtIcon)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -32,6 +34,7 @@ local COLORS: { [string]: Color3 } = {
 	forced = Theme.Zone.Red,
 	switching = Theme.Pvp.Switching,
 	locked = Theme.Pvp.Locked,
+	novice = Theme.Pvp.Novice,
 }
 
 local function PvpDot(scope: Scope, props: Props): Frame
@@ -76,6 +79,18 @@ local function PvpDot(scope: Scope, props: Props): Frame
 				end),
 				Label = { TextScaled = true },
 			}),
+			ArtIcon(scope, {
+				Name = "Shield",
+				Key = UiArt.hud("slot_offhand"), -- the shield silhouette of the equipment slot
+				Glyph = "🛡",
+				GlyphColor = Theme.Iron.Text,
+				ImageScale = 0.75,
+				Size = UDim2.fromScale(1, 1),
+				Visible = scope:Computed(function(use): boolean
+					return use(props.State) == "novice"
+				end),
+				Label = { TextScaled = true },
+			}),
 		},
 	}) :: Frame
 	if props.Tooltip ~= false then
@@ -83,7 +98,7 @@ local function PvpDot(scope: Scope, props: Props): Frame
 			scope,
 			dot,
 			scope:Computed(function(use): string
-				return Text.get(use, `pvp.dot.{use(props.State)}`)
+				return Text.get(use, `pvp.dot.{use(props.State)}`, { level = Config.PvpProtection.noviceLevel })
 			end)
 		)
 	end

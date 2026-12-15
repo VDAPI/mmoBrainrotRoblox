@@ -1,9 +1,9 @@
 ---
 title: PvP
-description: "Combat zones, the PvP toggle, who can attack you, reduced damage between players, arena duels and titles."
+description: "Combat zones, the PvP toggle, who can attack you, reduced damage between players, duels and titles."
 key: pvp
 order: 6
-updated: 2026-10-08
+updated: 2026-12-15
 tags: [Zones, Duels]
 ---
 
@@ -38,9 +38,9 @@ Your party and your guild are always protected, whatever the zone. A guild leade
 In a yellow zone, turn PvP off and walk away: the toggle works once the lock ends. In a red zone, run for the cave exit or fight back with your party.
 </Callout>
 
-## Arena and duels
+## Duels
 
-On the city arena you can challenge a player to a duel, even in the green zone. An invitation lasts <Stat path="mechanics.config.DuelInviteSeconds" format="s" />, the fight starts after a <Stat path="mechanics.config.DuelCountdown" format="s" /> countdown and lasts at most <Stat path="mechanics.config.DuelTimeLimit" format="min" />. During a duel you only fight each other and nobody loses items.
+Right-click a player and pick "Challenge to a duel". The duel takes place where you stand: a ring with a banner appears on the ground, no trip to the city and no queue. It works in yellow and red zones, outside the city, dungeons and the world boss's circle; a server can run many duels at once. An invitation lasts <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> and shows the challenger's level, class and duel record. The fight starts after a <Stat path="mechanics.config.DuelCountdown" format="s" /> countdown and lasts at most <Stat path="mechanics.config.DuelTimeLimit" format="min" />. You fight down to 1 HP, then both get full health back; leaving the ring means surrender. Nobody else can hit you, heal you or step into the ring. The result is seen by players nearby and by your friends and guilds. In the settings (Social) you choose who may challenge you: everyone, friends and guild, or nobody.
 
 ## Titles
 

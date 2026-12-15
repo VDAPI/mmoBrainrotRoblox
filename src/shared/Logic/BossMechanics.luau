@@ -3,8 +3,9 @@
 -- (`split`, `mark`, `channel`). Pure: the server (Entities/Boss, CombatService.MonsterResolve) and the balance model
 -- (tests/Balance.bossFight) read the same rules. No data requires, no Roblox API.
 --
---   split    the blow lands on the area; everyone inside shares it (damage / inside each); nobody inside = every
---            fighter takes `missAll` of the full damage
+--   split    the golden circle (2026-12-15, one rule for every boss and party size, Data/Bosses.SPLIT): everyone
+--            inside takes `inside` of its own max HP, whoever else stands there; nobody inside = every fighter takes
+--            `empty` of its own max HP (kills); no defence, no dodge
 --   mark     a random fighter is marked for `seconds`; then a circle around the marked one's position at that moment:
 --            the others inside take `damage`, the marked one `damage x self` (walk away from the party). S149: `count`
 --            fighters at once (without repeats, default 1); each circle blasts on its own, so a marked one standing in
@@ -14,7 +15,7 @@
 
 local BossMechanics = {}
 
-export type SplitSpec = { missAll: number }
+export type SplitRule = { inside: number, empty: number }
 export type MarkSpec = { seconds: number, self: number, count: number? }
 export type ChannelSpec = { seconds: number, breakPct: number, stagger: number }
 export type Mechanic = "split" | "mark" | "channel"
@@ -23,18 +24,14 @@ export type Mechanic = "split" | "mark" | "channel"
 export type Attack = {
 	avoid: boolean?,
 	mechanic: Mechanic?,
-	split: SplitSpec?,
 	mark: MarkSpec?,
 	channel: ChannelSpec?,
 }
 
--- Damage multiplier for each player standing in a `split` area: `total` shared by `inside` players; nobody inside =
--- `total x missAll` for every fighter.
-function BossMechanics.splitShare(total: number, inside: number, missAll: number): number
-	if inside <= 0 then
-		return total * missAll
-	end
-	return total / inside
+-- Share of its own max HP each target of a `split` blow takes: `inside` players in the circle (any number) take
+-- `rule.inside` each; nobody inside = `rule.empty` on every fighter.
+function BossMechanics.splitPct(inside: number, rule: SplitRule): number
+	return if inside > 0 then rule.inside else rule.empty
 end
 
 -- Damage multiplier of a `mark` blast on one player inside it: the marked one takes `damage x self`, the others

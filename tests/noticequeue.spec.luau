@@ -931,30 +931,33 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 	T.it("final UI review 2026-11-10: no message meets the death screen's content, on any screen", function()
 		local problems: { string } = {}
 		local states: { HudZones.State } = { {}, { bossBar = true }, { target = "monster", party = 4 } }
+		-- 2026-12-15 pvp_list_gonczy: with the "Defeated by a player" card too
 		for _, s in screens() do
-			-- the content in the HUD's layer (Hud/DeathScreen), moved under the top bar as the Toasts layer sees it
-			local death = down(HudZones.death(s.hudW, s.hudH), s.bar)
-			if
-				death.left < -1e-6
-				or death.right > s.w + 1e-6
-				or death.top < s.bar - 1e-6
-				or death.bottom > s.h + 1e-6
-			then
-				table.insert(problems, `{s.name}: the death screen {show(death)} leaves the HUD's layer`)
-			end
-			for _, state in states do
-				local ctx = contextOf(s, state)
-				ctx.items = items(s.device)
-				ctx.card = if s.device == "pc" then "legend" else nil
-				ctx.bark = s.device == "pc"
-				ctx.modals = { death }
-				local placed = TopBand.slots(ctx)
-				local all: { [string]: Rect } = table.clone(placed.rects)
-				all.card = placed.card
-				all.bark = placed.bark
-				for id, r in all do
-					if TopBand.meets(r, death) then
-						table.insert(problems, `{s.name}: the {id} {show(r)} meets the death screen {show(death)}`)
+			for _, card in { false, true } do
+				-- the content in the HUD's layer (Hud/DeathScreen), moved under the top bar as the Toasts layer sees it
+				local death = down(HudZones.death(s.hudW, s.hudH, card), s.bar)
+				if
+					death.left < -1e-6
+					or death.right > s.w + 1e-6
+					or death.top < s.bar - 1e-6
+					or death.bottom > s.h + 1e-6
+				then
+					table.insert(problems, `{s.name}: the death screen {show(death)} leaves the HUD's layer`)
+				end
+				for _, state in states do
+					local ctx = contextOf(s, state)
+					ctx.items = items(s.device)
+					ctx.card = if s.device == "pc" then "legend" else nil
+					ctx.bark = s.device == "pc"
+					ctx.modals = { death }
+					local placed = TopBand.slots(ctx)
+					local all: { [string]: Rect } = table.clone(placed.rects)
+					all.card = placed.card
+					all.bark = placed.bark
+					for id, r in all do
+						if TopBand.meets(r, death) then
+							table.insert(problems, `{s.name}: the {id} {show(r)} meets the death screen {show(death)}`)
+						end
 					end
 				end
 			end
@@ -966,8 +969,11 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 		local screen = fs.readFile("src/client/UI/Screens/Hud/DeathScreen.luau")
 		T.expect(string.find(screen, "HudCover.SetDeath(content)", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(screen, "HudCover.ClearDeath(content)", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(screen, "HudZones.deathScale(size.Y)", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(screen, "Size = UDim2.new(DEATH.share, 0, 0, DEATH.h)", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(screen, "HudZones.deathScale(size.Y, use(hasCard))", 1, true) ~= nil).toBe(true)
+		T.expect(
+			string.find(screen, "UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasCard)))", 1, true) ~= nil
+		)
+			.toBe(true)
 		local notify = fs.readFile("src/client/UI/Notify.luau")
 		T.expect(string.find(notify, "for _, r in Fusion.peek(HudCover.Death) do", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(notify, "paused = Fusion.peek(HudCover.Dead),", 1, true) ~= nil).toBe(true)

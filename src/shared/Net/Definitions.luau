@@ -313,13 +313,22 @@ local Definitions: { [string]: Definition } = {
 	ArenaStatus = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- S127: leave the arena server now (after the result); ArenaRespond also answers a global offer (same arguments)
 	ArenaReturnNow = { kind = "function", dir = "c2s", rate = 0.5, args = {}, toggle = true },
+	-- 2026-12-15 arena_mecz_wdr: after the match "Again" (back + the same mode's queue); "Surrender" (from 30 s of a round)
+	ArenaAgain = { kind = "function", dir = "c2s", rate = 0.5, args = {}, toggle = true },
+	ArenaSurrender = { kind = "function", dir = "c2s", rate = 0.5, args = {}, toggle = true },
 	-- S128: the arena shop at the Arena Master (Data/Arena.SHOP key); 3v3 joins with ArenaJoin("3v3")
 	ArenaShopBuy = { kind = "function", dir = "c2s", rate = 2, args = { "string" }, repeatable = true },
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the "End of season" card closed (season id)
+	ArenaSeasonCardSeen = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	-- S130: the Champion's Tournament (TourneyService); the state goes through the runtime branch `tourney`
 	TourneySignup = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true }, -- (true = sign up, false = withdraw)
 	TourneyRespond = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" } }, -- (accept the invitation)
 	TourneyLeave = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- back to the world from a tournament server
 	TourneyInfo = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- signup count, mode, hall
+	-- 2026-12-15 turniej_wdr: "I'm here" (Saturday's confirmation), watch a live bracket (bracket id), the whole Hall
+	TourneyHere = { kind = "function", dir = "c2s", rate = 1, args = {} },
+	TourneyWatch = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } },
+	TourneyHall = { kind = "function", dir = "c2s", rate = 0.2, args = {} },
 	TradeRequest = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId)
 	TradeInvited = { kind = "event", dir = "s2c" }, -- (fromName, seconds)
 	TradeRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },
@@ -464,8 +473,12 @@ local Definitions: { [string]: Definition } = {
 
 	-- PvP and death
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },
+	-- 2026-12-15 pvp_ochrona (P2): the novice shield taken off for good (confirmed on the client)
+	DropNoviceShield = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+	-- 2026-12-15 pvp_list_gonczy: "Remember" on the "Defeated by a player" card (the last killer, BountyService)
+	PvpRemember = { kind = "function", dir = "c2s", rate = 1, args = {} },
 }
 
 return table.freeze(Definitions)

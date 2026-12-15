@@ -38,7 +38,28 @@ export type Queue3Input = {
 	sameBracket: boolean,
 	anyBusy: boolean,
 }
-export type SeasonRewardOut = { season: string, tier: string, title: string, cosmetics: { string }, shards: number }
+-- 2026-12-15 arena_ranking_wdr: `title` nil for Bronze (titles from Silver), `tokens` = Arena Tokens (Bronze).
+export type SeasonRewardOut = {
+	season: string,
+	tier: string,
+	title: string?,
+	cosmetics: { string },
+	shards: number,
+	tokens: number,
+}
+-- 2026-12-15 arena_ranking_wdr (audit P1): the season's reward as the window shows it now: `tier` = the reward tier
+-- (nil until a mode has seasonMinPlayed rated matches), the rated matches of each mode, and `need` / `needMode` = how
+-- many more matches of the closest mode give a reward (0 when it is there already).
+export type SeasonProgress = {
+	tier: string?,
+	played: number,
+	played3: number,
+	need: number,
+	needMode: string?,
+}
+-- 2026-12-15 arena_ranking_wdr (audit P1): a rating's rank: the tier, the next one, the points missing and the share of
+-- the way from this tier's floor to the next one (1 at the top tier).
+export type Rank = { tier: string, nextTier: string?, missing: number, share: number }
 -- `fallback` (S127): a local offer after the global wait (Logic/ArenaQueue.localOffer): declining it costs nothing.
 export type Pairing = { mode: string, bracket: string, sides: { { Ticket } }, fallback: boolean? }
 export type MatchSpec = {
@@ -195,6 +216,28 @@ function ArenaRules.tierProgress(rating: number): (string?, number)
 		end
 	end
 	return nil, 0
+end
+
+-- The lowest rating of a tier (0 for an unknown id).
+function ArenaRules.tierMin(id: string): number
+	for _, tier in Arena.TIERS do
+		if tier.id == id then
+			return tier.min
+		end
+	end
+	return 0
+end
+
+-- 2026-12-15 arena_ranking_wdr (audit P1, "Rank now"): the rank of a rating with the way to the next tier.
+function ArenaRules.rankOf(rating: number): Rank
+	local tier = ArenaRules.tierOf(rating)
+	local nextTier, missing = ArenaRules.tierProgress(rating)
+	local share = 1
+	if nextTier then
+		local from, to = ArenaRules.tierMin(tier), ArenaRules.tierMin(nextTier)
+		share = if to > from then math.clamp((rating - from) / (to - from), 0, 1) else 1
+	end
+	return { tier = tier, nextTier = nextTier, missing = missing, share = share }
 end
 
 -- Queue --------------------------------------------------------------------------------------------------------------
@@ -537,6 +580,9 @@ local function copy(state: ArenaState): ArenaState
 	end
 	if type(s.pendingReward) == "table" then
 		out.pendingReward = table.clone(s.pendingReward)
+	end
+	if type(s.card) == "string" then
+		out.card = s.card -- 2026-12-15 arena_ranking_wdr
 	end
 	if type(s.history) == "table" then
 		local list = {}
@@ -948,9 +994,88 @@ function ArenaRules.seasonReward(last: ArenaSeasonSummary?): SeasonRewardOut?
 		season = last.season,
 		tier = tier,
 		title = reward.title,
-		cosmetics = if reward.cosmetics then table.clone(reward.cosmetics) else {},
+		cosmetics = ArenaRules.rewardCosmetics(reward, last.season),
 		shards = reward.shards or 0,
+		tokens = reward.tokens or 0,
 	}
+end
+
+-- 2026-12-15 arena_ranking_wdr (audit P1): the tier of a closed season by the rule of its reward (each mode needs
+-- seasonMinPlayed rated matches); nil when no mode had them (no reward). The window's "Last season" uses it.
+function ArenaRules.lastSeasonTier(last: ArenaSeasonSummary?): string?
+	if type(last) ~= "table" then
+		return nil
+	end
+	local played, played3 = seasonCounts(last)
+	if played < Arena.seasonMinPlayed and played3 < Arena.seasonMinPlayed then
+		return nil
+	end
+	return ArenaRules.seasonTier(tonumber(last.peak) or 0, tonumber(last.peak3) or 0, played, played3)
+end
+
+-- 2026-12-15 arena_ranking_wdr (audit P1): the season reward the state holds at `season` (a state of another month
+-- counts as a new season: nothing played yet).
+function ArenaRules.seasonProgress(state: any, season: string): SeasonProgress
+	local s = if type(state) == "table" then state else {}
+	local current = s.season == season or s.season == "" or s.season == nil
+	local min = Arena.seasonMinPlayed
+	local played = if current then tonumber(s.played) or 0 else 0
+	local played3 = if current then tonumber(s.played3) or 0 else 0
+	local tier: string? = nil
+	if played >= min or played3 >= min then
+		local floor = Arena.ELO.floor
+		local peak = if current then tonumber(s.peak) or floor else floor
+		local peak3 = if current then tonumber(s.peak3) or floor else floor
+		tier = ArenaRules.seasonTier(peak, peak3, played, played3)
+	end
+	local need, needMode = 0, nil
+	if tier == nil then
+		local enabled = ArenaRules.enabledModes()
+		need = min
+		for _, mode in enabled do
+			local n = if mode.playedField == "played3" then played3 else played
+			if min - n < need or needMode == nil then
+				need, needMode = min - n, mode.id
+			end
+		end
+	end
+	return { tier = tier, played = played, played3 = played3, need = need, needMode = needMode }
+end
+
+-- 2026-12-15 arena_ranking_wdr (audit P4): whether a character's results of `mode` go on the season's board (and so
+-- into the Hall of Fame of the season): from the seasonMinPlayed-th rated match of the mode, the rule of the rewards.
+function ArenaRules.onBoard(state: any, mode: Mode): boolean
+	local played = if type(state) == "table" then tonumber(state[mode.playedField]) or 0 else 0
+	return played >= Arena.seasonMinPlayed
+end
+
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): the set of season looks of `season` (Data/Arena.SEASON_LOOKS
+-- in turn by the month; January 2027 is the set after December 2026).
+function ArenaRules.seasonLook(season: string): Arena.SeasonLook
+	local looks = Arena.SEASON_LOOKS
+	local year, month = Time.monthLabel(season)
+	if not year or not month then
+		return looks[1]
+	end
+	return looks[(year * 12 + month - 1) % #looks + 1]
+end
+
+-- 2026-12-15 arena_ranking_wdr: the cosmetics of a tier's reward in `season` (the set's looks first, then the tier's own).
+function ArenaRules.rewardCosmetics(reward: Arena.SeasonReward, season: string): { string }
+	local out: { string } = {}
+	local set: any = ArenaRules.seasonLook(season)
+	for _, slot in reward.looks or {} do
+		local id = set[slot]
+		if type(id) == "string" and not table.find(out, id) then
+			table.insert(out, id)
+		end
+	end
+	for _, id in reward.cosmetics or {} do
+		if not table.find(out, id) then
+			table.insert(out, id)
+		end
+	end
+	return out
 end
 
 -- Month and year of a season for "{month}.{year}" ("202611" -> "11", "2026"); ("?", "?") for a bad key.

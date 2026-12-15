@@ -7,6 +7,11 @@
 -- on the city arena counts as PvP enabled. DuelService installs a rule that overrides everything for duelists.
 -- S126: fight rules are a list (AddFightRule): duels (DuelService) and ranked matches (ArenaService); the first verdict
 -- that is not nil wins.
+-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1, P2, P8): level protection (no hits on a player Config.PvpProtection.gap
+-- levels or more below unless that player hit us within provokeSeconds: `hitBy`, published to the provoked player as
+-- `pvp.provokers` so the client targets them too) and the novice shield (model attribute Novice; DropNoviceShield
+-- takes it off for good, character.pvp.noviceOff). Fight rules (duels, arena matches) still decide first; the Blood
+-- Moon only turns zones red, so both protections hold there too.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +41,9 @@ local PvpService = {
 	},
 	-- (killer: Player, victim: Player, mapId: string?) after a player defeated another (S129: Blood Moon points)
 	PlayerKilled = Signal.new(),
+	-- (attacker: Player, target: Player) on every PvP hit (RecordHit). Audit pvp_strefy P3 (2026-12-15): BountyService
+	-- tells a fair fight from an unprovoked kill.
+	HitRecorded = Signal.new(),
 }
 
 local PlayerStateService: any
@@ -50,6 +58,8 @@ local ARENA_ZONE = "zone.arena"
 
 -- Last player hit per victim (kill credit).
 local lastHit: { [Player]: { attacker: Player, at: number } } = {}
+-- 2026-12-15 pvp_ochrona (P1): when each player last hit another: hitBy[victim][hitter] = server time (provocation).
+local hitBy: { [Player]: { [Player]: number } } = {}
 -- Fight rules (S126; S10 had one duel rule): "allow" / "deny" / nil (no opinion) for an attacker-target pair.
 local fightRules: { (attacker: Player, target: Player) -> string? } = {}
 
@@ -70,6 +80,30 @@ local function runtime(player: Player): Runtime
 	return rt
 end
 
+-- 2026-12-15 pvp_ochrona (P1): the players who hit `player` within Config.PvpProtection.provokeSeconds, by UserId
+-- (string) -> server time the provocation ends; expired entries are dropped here. Nil when none.
+local function provokers(player: Player): { [string]: number }?
+	local hits = hitBy[player]
+	if not hits then
+		return nil
+	end
+	local list: { [string]: number } = {}
+	local t = now()
+	for hitter, at in hits do
+		local ends = at + Config.PvpProtection.provokeSeconds
+		if ends <= t or hitter.Parent == nil then
+			hits[hitter] = nil
+		else
+			list[tostring(hitter.UserId)] = ends
+		end
+	end
+	if next(hits) == nil then
+		hitBy[player] = nil
+		return nil
+	end
+	return list
+end
+
 local function publish(player: Player, switchAt: number?)
 	local rt = runtime(player)
 	local lockedUntil = if rt.lastPvpCombat then rt.lastPvpCombat + Config.PvpCombatLock else nil
@@ -77,6 +111,7 @@ local function publish(player: Player, switchAt: number?)
 		pendingTarget = rt.pendingTarget,
 		switchAt = switchAt,
 		lockedUntil = if lockedUntil and lockedUntil > now() then lockedUntil else nil,
+		provokers = provokers(player),
 	})
 end
 
@@ -101,6 +136,31 @@ function PvpService.InCombatLock(player: Player): boolean
 	return last ~= nil and last + Config.PvpCombatLock > now()
 end
 
+-- 2026-12-15 pvp_ochrona (P2): whether the player carries the novice shield (under Config.PvpProtection.noviceLevel
+-- and not dropped).
+function PvpService.IsNovice(player: Player): boolean
+	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not character then
+		return false
+	end
+	local pvp = character.pvp
+	return PvpRules.novice(character.level, type(pvp) == "table" and pvp.noviceOff == true)
+end
+
+-- 2026-12-15 pvp_ochrona (P1): whether `target` hit `attacker` within Config.PvpProtection.provokeSeconds.
+function PvpService.Provoked(attacker: Player, target: Player): boolean
+	local hits = hitBy[attacker]
+	local at = hits and hits[target]
+	return at ~= nil and now() - at < Config.PvpProtection.provokeSeconds
+end
+
+local function applyNovice(player: Player)
+	local model = player.Character
+	if model then
+		model:SetAttribute("Novice", if PvpService.IsNovice(player) then true else nil)
+	end
+end
+
 function PvpService.IsEnabled(player: Player): boolean
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	return character ~= nil and (character.pvpEnabled or PvpService.InArena(player))
@@ -121,6 +181,15 @@ end
 function PvpService.RecordHit(attacker: Player, target: Player)
 	if attacker ~= target then
 		lastHit[target] = { attacker = attacker, at = os.clock() }
+		-- 2026-12-15 pvp_ochrona (P1): the hit provokes the target; it may answer for provokeSeconds whatever the levels
+		local hits = hitBy[target]
+		if not hits then
+			hits = {}
+			hitBy[target] = hits
+		end
+		hits[attacker] = now()
+		publish(target, nil) -- CombatService marks PvP combat (which publishes) before it records the hit
+		PvpService.HitRecorded:Fire(attacker, target)
 	end
 end
 
@@ -205,13 +274,18 @@ function PvpService.CanAttack(attacker: Player, target: Player): (boolean, strin
 			return false, verdict -- S149: a rule's own deny key (the world boss's PvP-free circle)
 		end
 	end
-	-- audit 2026-12-15 (P3 Jaskinie): the levels for the red zone's level gap
-	local attackerChar = PlayerStateService.GetCharacter(attacker)
-	local targetChar = PlayerStateService.GetCharacter(target)
+	local mine: Types.CharacterData? = PlayerStateService.GetCharacter(attacker)
+	local theirs: Types.CharacterData? = PlayerStateService.GetCharacter(target)
 	return PvpRules.canAttack(
-		{ pvpEnabled = PvpService.IsEnabled(attacker), level = if attackerChar then attackerChar.level else nil },
-		{ pvpEnabled = PvpService.IsEnabled(target), level = if targetChar then targetChar.level else nil },
+		{ pvpEnabled = PvpService.IsEnabled(attacker), level = if mine then mine.level else nil },
+		{ pvpEnabled = PvpService.IsEnabled(target), level = if theirs then theirs.level else nil },
 		{
+			-- 2026-12-15 pvp_ochrona (P1, P2): levels, provocation and novice shields
+			attackerLevel = if mine then mine.level else nil,
+			targetLevel = if theirs then theirs.level else nil,
+			provoked = PvpService.Provoked(attacker, target),
+			attackerNovice = PvpService.IsNovice(attacker),
+			targetNovice = PvpService.IsNovice(target),
 			zone = ZoneService.GetPvpZone(target),
 			attackerZone = ZoneService.GetPvpZone(attacker), -- audit 2026-12-11: no shots out of a green zone
 			sameParty = PartyService.SameParty(attacker, target),
@@ -255,6 +329,20 @@ local function request(player: Player, enabled: boolean): (boolean, string?)
 			cancelPending(player)
 		end
 	end)
+	return true, nil
+end
+
+-- 2026-12-15 pvp_ochrona (P2): takes the novice shield off for good (the client confirms first).
+local function dropNovice(player: Player): (boolean, string?)
+	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not character then
+		return false, "error.wrongPhase"
+	end
+	if not PvpService.IsNovice(player) then
+		return true, nil
+	end
+	PlayerStateService.Set(player, { "character", "pvp", "noviceOff" }, true)
+	applyNovice(player)
 	return true, nil
 end
 
@@ -332,9 +420,18 @@ function PvpService.Start()
 	UseGuards.register("arena", PvpService.InArena, "PvpService") -- S122 Logic/UseBlocks (Ristalle sand)
 	UseGuards.register("pvpLock", PvpService.InCombatLock, "PvpService") -- S122 Logic/UseBlocks
 	Net.Handle("SetPvp", request)
+	Net.Handle("DropNoviceShield", dropNovice) -- 2026-12-15 pvp_ochrona (P2)
 
-	CharacterService.ModelSpawned:Connect(function(player: Player)
+	CharacterService.ModelSpawned:Connect(function(player: Player, model: Model?)
 		applyAttribute(player, PvpService.IsEnabled(player))
+		-- 2026-12-15 pvp_ochrona (P2): the Novice attribute, again whenever the level changes (LevelService)
+		applyNovice(player)
+		local character = model or player.Character
+		if character then
+			character:GetAttributeChangedSignal("Level"):Connect(function()
+				applyNovice(player)
+			end)
+		end
 	end)
 	-- The arena switches the nameplate colour too.
 	ZoneService.ZoneChanged:Connect(function(player: Player)
@@ -363,6 +460,7 @@ function PvpService.Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		lastHit[player] = nil
+		hitBy[player] = nil
 		task.defer(function()
 			runtimes[player] = nil
 		end)

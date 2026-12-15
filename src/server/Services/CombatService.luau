@@ -242,7 +242,8 @@ local redZones: { RedZone } = {}
 
 -- S64: the facts of the hit a player is taking, set only around ResourceService.Damage ("monster" / "pvp") so the
 -- protection provider (Init) knows the kind of blow.
-local incoming: { [Player]: { delivery: string?, monster: any? } } = {}
+-- Audit pvp_strefy P7 (2026-12-15): + the skill of a PvP blow (IncomingSkill, the "Defeated by a player" card).
+local incoming: { [Player]: { delivery: string?, monster: any?, skill: string? } } = {}
 
 local function attackerState(player: Player): Attacker
 	local state = attackers[player]
@@ -1021,6 +1022,13 @@ end
 
 -- S77 (ROZWOJ 11.5): Spotting. Basic attacks, Aimed Shot and the Royal Falcon's strikes leave a short vulnerability
 -- (enemyWeak: the strongest counts, so it fills the gaps between Hunter's Marks). Nothing without the node.
+-- Audit pvp_strefy P7 (2026-12-15): the skill id of the PvP blow `target` is taking right now (nil: a basic attack or
+-- no blow); read inside ResourceService.Damaged (BountyService: the last blow on the death card).
+function CombatService.IncomingSkill(target: Player): string?
+	local hit = incoming[target]
+	return if hit then hit.skill else nil
+end
+
 function CombatService.Spot(player: Player, entity: any)
 	local value = hook(player, "spotOnHit")
 	if value <= 0 then
@@ -1459,7 +1467,7 @@ function CombatService.DealDamage(
 		PvpService.RecordHit(player, target)
 		local taken = 0
 		if result.amount > 0 then
-			incoming[target] = { delivery = options and options.delivery }
+			incoming[target] = { delivery = options and options.delivery, skill = options and options.skill }
 			local _, filtered = ResourceService.Damage(target, result.amount, "pvp", player)
 			incoming[target] = nil
 			taken = filtered
@@ -2226,13 +2234,14 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 	end
 end
 
--- S134 (bosses 2.0, Logic/BossMechanics): how a boss blow lands. `split`: everyone inside shares the damage, nobody
--- inside = `missAll` of it on every one of `fighters`; `marked` (a mark's blast): that player takes damage x
+-- S134 (bosses 2.0, Logic/BossMechanics): how a boss blow lands. `split` (2026-12-15, the golden circle rule
+-- `splitRule` = Data/Bosses.SPLIT): everyone inside takes `inside` of its own max HP, nobody inside = `empty` of its own
+-- max HP on every one of `fighters`; `marked` (a mark's blast): that player takes damage x
 -- `markSelf` (also outside the area), the others inside the full damage; `all` (an unbroken channel): every one of
 -- `fighters`, no area. Every hit goes through monsterHitsPlayer with its own multiplier.
 export type ResolveOpts = {
 	split: boolean?,
-	missAll: number?,
+	splitRule: BossMechanics.SplitRule?,
 	fighters: { Player }?,
 	marked: Player?,
 	markSelf: number?,
@@ -2274,7 +2283,7 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 		for _, entity in EntityService.QueryPlayers(area.Position, reach) do
 			local player = entity.player :: Player
 			local position = EntityService.Position(entity)
-			-- a split counts only the living (a body left in the circle neither takes a share nor cancels `missAll`)
+			-- a split counts only the living (a body left in the circle neither takes a blow nor stops the `empty` one)
 			local counts = not o.split or playerAlive(player)
 			if
 				counts
@@ -2290,11 +2299,12 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 		end
 	end
 	local targets: { Player } = inside
-	if o.maxHpPct then
+	-- each target loses `pct` of its own max HP (no defence, no dodge): the fury, the golden circle
+	local function hitMaxHp(pct: number)
 		for _, player in targets do
 			if playerAlive(player) then
 				local hp = ResourceService.Get(player)
-				local amount = math.floor((hp + ResourceService.Missing(player, "hp")) * o.maxHpPct)
+				local amount = math.floor((hp + ResourceService.Missing(player, "hp")) * pct)
 				local _, taken = ResourceService.Damage(player, amount, "monster", monster)
 				local playerEntity = EntityService.GetPlayerEntity(player)
 				if playerEntity then
@@ -2309,45 +2319,47 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 				end
 			end
 		end
+	end
+	if o.maxHpPct then
+		hitMaxHp(o.maxHpPct)
 		return
 	end
-	local multiplier = ability.damage
-	if o.split then
-		multiplier = BossMechanics.splitShare(ability.damage, #inside, o.missAll or 0)
+	if o.split and o.splitRule then
 		if #inside == 0 then
 			targets = fighters
 		end
-	end
-	for _, player in targets do
-		local hit = params
-		if o.marked or multiplier ~= ability.damage then
-			hit = table.clone(params)
-			hit.multiplier = if o.marked
-				then BossMechanics.markDamage(
+		hitMaxHp(BossMechanics.splitPct(#inside, o.splitRule))
+	else
+		for _, player in targets do
+			local hit = params
+			if o.marked then
+				hit = table.clone(params)
+				hit.multiplier = BossMechanics.markDamage(
 					player == o.marked,
 					ability.damage,
 					{ seconds = 0, self = o.markSelf or 1 }
 				)
-				else multiplier
-		end
-		if ability.lethal then
-			-- S134e: the lethal blow's ramp of the monster's level advantage (Logic/MonsterCast.lethalMul; from 6 levels
-			-- Damage.levelGap in computeDamage adds its own)
-			local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
-			local mul = MonsterCast.lethalMul(ability, monster.stats.level, if character then character.level else 1)
-			if mul ~= 1 then
-				hit = table.clone(hit)
-				hit.multiplier = (hit.multiplier or 1) * mul
 			end
+			if ability.lethal then
+				-- S134e: the lethal blow's ramp of the monster's level advantage (Logic/MonsterCast.lethalMul; from 6
+				-- levels Damage.levelGap in computeDamage adds its own)
+				local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+				local mul =
+					MonsterCast.lethalMul(ability, monster.stats.level, if character then character.level else 1)
+				if mul ~= 1 then
+					hit = table.clone(hit)
+					hit.multiplier = (hit.multiplier or 1) * mul
+				end
+			end
+			monsterHitsPlayer(
+				monster,
+				player,
+				hit,
+				nil,
+				ability.delivery,
+				BossMechanics.isAvoidable(ability :: any) or ability.lethal == true or monster.isBoss == true
+			)
 		end
-		monsterHitsPlayer(
-			monster,
-			player,
-			hit,
-			nil,
-			ability.delivery,
-			BossMechanics.isAvoidable(ability :: any) or ability.lethal == true or monster.isBoss == true
-		)
 	end
 	for i, zone in redZones do
 		if zone.monster == monster and zone.ability == ability and zone.area == area then

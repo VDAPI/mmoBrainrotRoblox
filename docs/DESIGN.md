@@ -1372,6 +1372,9 @@ nazw obcych) i tabelą własnej drużyny.
   tytuł + Laur Areny (ramka); Złoto + Aura Zwycięzcy Sezonu; Diament + 150 Smoczych Odłamków; Mistrz + 300 SO i tytuł
   „Mistrz Areny <sezon>”. Tytuł jest jeden (najwyższego progu), nosi sezon; późniejszy sezon na tym samym progu zmienia
   sezon w tytule. List w poczcie zawsze (odłamki jako załącznik od Diamentu), ponawiany, gdy poczta nie działa.
+  2026-12-15 (audyt arena_ranking, `docs/DECYZJE.md`): Brąz bez tytułu (50 Żetonów), tytuł od Srebra; rama i aura z
+  zestawu miesiąca (`Data/Arena.SEASON_LOOKS`); Diament własna aura, piąty próg „Arcymistrz” (tytuł „Arcymistrz Areny”)
+  z wyglądem broni; zamiast toastu karta „Koniec sezonu”. Tablica i Galeria Sław od 5. meczu w trybie.
 - **Sala Sław Areny (S128):** plansza przy wschodniej stronie Ristalle: top 10 każdego przedziału zakończonego sezonu,
   z przodu 1 na 1, z tyłu 3 na 3, i cztery cokoły ze zwycięzcami 1 na 1 przedziałów. Budowana raz na sezon przez
   pierwszy serwer (15 min po zmianie sezonu); w pierwszym sezonie napis „Pierwszy sezon areny jeszcze trwa.”.

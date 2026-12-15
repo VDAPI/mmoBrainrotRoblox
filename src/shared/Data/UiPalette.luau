@@ -161,6 +161,7 @@ UiPalette.zone = {
 UiPalette.pvp = {
 	switching = "#F0962E",
 	locked = "#7C7F88",
+	novice = "#5B9BD5", -- 2026-12-15 pvp_ochrona (P2): the novice shield (a shield in the dot)
 }
 
 -- Server-wide drop announcements (Announcement, HUD): the dark backdrop gradients and the mythic text.

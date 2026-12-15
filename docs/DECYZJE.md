@@ -6879,3 +6879,59 @@
 - **P5** Gęstość zwykłych potworów 0,38–0,42 na 1000 st² sal walki w każdej jaskini (`extraGroups` w `Data/Areas/Caves`).
 - **P6** Codziennie jedno „Zlecenie jaskini” na tablicy od 7. poziomu (własny slot `cave`): 3 Elity albo (1/3) 1 Elita II
   jaskini poziomu postaci. Trofeum jaskini (P6, druga część), P7–P9 jeszcze nie.
+
+## 2026-12-15 audyt lochy-R01: łup z bossów lochów (karta `lup`, zaakceptowana)
+- Boss lochu daje każdemu zwycięzcy zamkniętą skrzynię na środku areny (pierścień 5 st. przy drużynie), nie worek:
+  przytrzymanie E 1 s (szpara świeci kolorem rzadkości, wieko drga), potem otwarta skrzynia, nazwa przedmiotu, słup
+  dla legendy/mityka; odsłonięcie legendy/mityka z bossa pokazuje się samo na 3 s (odpowiedź na pytanie UI 10 tylko dla
+  bossa). Karta nagrody nie zdradza przedmiotu („Twoja skrzynia czeka na arenie.”). Auto-łup skrzyń nie otwiera.
+- Łup nie przepada: nadmiar przy pełnym plecaku, skrzynia zamknięta przy zwolnieniu lochu, wyjściu z gry, zmianie
+  postaci albo po `LootLifetime` idą pocztą („Łup z Grimroka”, `mail.subject.bossLoot`).
+- Pech (character.bossPity, bez zerowania o północy): legenda +1,5 pkt za puste zabicie (zamiast +1 pkt dziennie),
+  15. puste zabicie = pewna legenda; mityk dalej +1 pkt za zabicie dziś, 60. zabicie bez mityka = pewny (Vaelgrath 90).
+  Bez liczników (symulacje, narzędzia, testy balansu) dalej liczy się dzienna drabinka. Pasek „Pech 7/15” na karcie
+  nagrody, w oknie lochu i na karcie mapy.
+- Nazwane legendy: 16 broni (`Items/BossLegends`, po jednej na klasę u każdego bossa), 1/3 legend z bossa; wyglądają
+  jak swój typ do czasu własnego modelu. Lista „Łup bossa” z ✓ w bestiariuszu (od 1. zabicia) i „Legendy bossa” na
+  karcie mapy. Nazwane ozdoby z P4 i P7 (pierwsze zwycięstwo = legenda) nie teraz.
+- Ogłoszenie z nazwą bossa i imieniem kapłana Fortuny (`loot.announce*Boss`), dopiero przy otwarciu skrzyni lub
+  wysyłce pocztą. Mityk: słup złoty z białym rdzeniem i fioletowymi iskrami, złoty błysk, własny dźwięk
+  `ui.loot.mythic` (bez id, do tego czasu dźwięk legendy).
+- **2026-12-15 pvp_ochrona (audyt pvp_strefy P1, P2, P8, właściciel: „akceptuję wszystkie”):** nie bijesz gracza
+  10+ poz. niżej (`Config.PvpProtection.gap` = luka `LevelLock`), chyba że on uderzył cię w ostatnich 30 s
+  (`PvpService.Provoked`, klient: `pvp.provokers`); przewaga poziomu (`Damage.levelGap`) nie działa gracz na gracza.
+  Tarcza nowicjusza do poz. 20 (poz. 1–19): nie bijesz graczy i nikt nie bije ciebie; zdjęcie przyciskiem na kropce PvP,
+  nieodwracalne (`character.pvp.noviceOff`, atrybut `Novice`). Pojedynek i arena (reguły walki) omijają obie ochrony.
+  Krwawy Księżyc ich nie omija; 0 pkt za ofiarę 10+ poz. niżej (było 8), czyli tylko za tę, która sprowokowała.
+## 2026-12-15 pvp_pojedynek: pojedynek w miejscu (audyt pvp_strefy P4, właściciel: „akceptuję wszystkie zmiany”)
+- Wyzwanie stawia krąg (`Config.DuelRing.radius` 16 st. promienia) ze sztandarem między graczami (do 24 st. od siebie),
+  bez teleportu i kolejki; wiele pojedynków naraz, kręgi min. 4 st. od siebie (`Logic/DuelSpot`, `World/DuelRing`).
+- Tylko strefa żółta/czerwona poza miastem, lochami, kręgiem i przedsionkiem bossa świata. W mieście **odmowa** z powodem
+  („Pojedynki tylko poza miastem…”), piasek Ristalle zostaje wyłącznie dla areny (pojedynki już nie biorą `Arena/Sand`).
+- Wyjście z kręgu (1,5 st. luzu, 18 st. w pionie) = poddanie; obcy są wypychani 2 st. za krawędź; nikt z zewnątrz nie
+  bije ani nie leczy pojedynkujących (fight rule „deny” + `PartyService.SetAllyOverride`, teraz lista źródeł).
+- Wynik (`duel.result`) tylko do graczy w 60 st. od kręgu oraz znajomych i gildii obu. Zaproszenie: poziom, klasa,
+  bilans (pod „Więcej ›”). Ustawienie konta `duels` = all / friends (i gildia) / none (Ustawienia → Społeczność).
+### Rating i sezony areny: wdrożenie audytu arena_ranking (2026-12-15, właściciel: „akceptuję wszystkie zmiany”)
+- Dwie nazwy, nigdy dwa „progi”: „Ranga teraz” = próg z bieżącego ratingu (herb, pasek do następnego), „Nagroda
+  sezonu” = `ArenaRules.seasonProgress` (szczyt, 5 meczów w jednym trybie). „Poprzedni sezon” tą samą regułą
+  (`lastSeasonTier`), „Najwyżej: —” zamiast 0.
+- Herby progów rysowane kodem (`Logic/TierCrest`, `Components/TierCrest`: tarcza z cyfrą I–V), bez obrazka do wgrania.
+- Piąty próg to „Arcymistrz” (en „Grandmaster”, tytuł „Arcymistrz Areny”); id `master` zostaje (zapisy, tytuły).
+  NPC zostaje Mistrzem Areny; posąg „Najlepszy w przedziale”; tytuł 50 pojedynków „Zawadiaka”; tablica „Galeria Sław Areny”.
+- Brąz bez tytułu (50 Żetonów poza limitem tygodnia); tytuł od Srebra. Rama i aura z zestawu miesiąca
+  (`Data/Arena.SEASON_LOOKS`, 6 zestawów po kolei, `ArenaRules.seasonLook`); Diament: własna aura, Arcymistrz: wygląd
+  broni. Tylko wygląd. Progi stałe (1100/1300/1500/1700), przegląd po 2 sezonach.
+- Tablica sezonu (i Galeria Sław) od 5. meczu rankingowego w trybie (`ArenaRules.onBoard`); Rankingi: jedna zakładka
+  Arena z przełącznikiem 1 na 1 | 3 na 3, kolumna herbu, (i) z zasadami.
+- Koniec sezonu: karta (`character.arena.card`, `ArenaSeasonCardSeen`) zamiast toastu, raz na sezon.
+
+
+## 2026-12-15 lochy: jeden złoty krąg i długość walki w drużynie (audyt lochów, właściciel zaakceptował)
+- Złoty krąg („razem”, każdy atak typu split: Grimrok, Azgor, Vaelgrath, Hrimvald, Rozkaz dowódcy Inwazji): każdy w kręgu
+  traci 40 % swojego max HP niezależnie od liczby osób (także solo), pusty krąg zadaje każdemu 120 % (zabija); bez
+  obrony i uniku (`Data/Bosses.SPLIT`, `BossMechanics.splitPct`). Zastępuje dzielenie ciosu i `missAll` z S134.
+- HP bossa lochu od liczby graczy na starcie (`Data/Bosses.FEW`): 1 → ×1,4 (bez zmian), 2 → ×2,1, 3 → ×2,4, 4 → ×2,6,
+  5+ → ×2,8; Grimrok ×0,49 tego dla 2+ (`partyHp`). Model z umiejętnościami: 3 graczy 4,0 (Grimrok) / 4,3–4,7 min,
+  2 graczy 6,0–7,5 min, solo bez zmian (za ścianą furii). Przerwanie zaklęcia liczy się od HP sprzed zmiany (`channel`).
+- Fixture 1–20: różnice sekcji Grimroka w `ALLOWED_1_20_DIFFS` (2026-12-15).

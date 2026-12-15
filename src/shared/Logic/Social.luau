@@ -28,6 +28,8 @@ export type MenuContext = {
 	inMyParty: boolean?, -- the target is already in the local player's party
 	notPartyLeader: boolean?, -- the local player is in a party and does not lead it
 	duelAllowed: boolean, -- false on arena / tournament servers
+	-- 2026-12-15 pvp_pojedynek: why a duel cannot start where we stand (Logic/DuelSpot.placeReason: the city, a dungeon)
+	duelBlocked: string?,
 	arenaChallenge: boolean?, -- an arena invitation by name exists (S126-S127 have none: always false in the game)
 	canReport: boolean?, -- a client API that opens the Roblox report dialog works
 	following: boolean?, -- "Follow player" is running for this target
@@ -78,7 +80,11 @@ function Social.menuEntries(ctx: MenuContext): { MenuEntry }
 	table.insert(list, entry("trade", "social.menu.trade", ignored))
 	table.insert(
 		list,
-		entry("duel", "social.menu.duel", ignored or (if ctx.duelAllowed then nil else "social.reason.noDuelHere"))
+		entry(
+			"duel",
+			"social.menu.duel",
+			ignored or (if ctx.duelAllowed then ctx.duelBlocked else "social.reason.noDuelHere")
+		)
 	)
 	if ctx.arenaChallenge then
 		table.insert(list, entry("arena", "social.menu.arena", ignored))

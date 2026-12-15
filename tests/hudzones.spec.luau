@@ -594,9 +594,10 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		end
 	end)
 
-	T.it("the arena's match and return panels hold their rows in the arena place on PC and a tablet", function()
+	T.it("the arena's match panel holds its rows in the arena place; the result card's texts fit", function()
 		-- package A review (owner 2026-11-10, "things covering each other"): the return panel grew to 140 px under its
-		-- AutomaticSize and stood in the message zone with its button, where the result's toast shows
+		-- AutomaticSize and stood in the message zone with its button, where the result's toast shows. Audit arena_mecz
+		-- 2026-12-15: the "Match over" card (Hud/ArenaResult) replaced the return panel and the result line
 		local path = "src/client/UI/Screens/Hud/ArenaPanel.luau"
 		local src = fs.readFile(path)
 		local function has(literal: string)
@@ -608,46 +609,28 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 			return tonumber(string.match(src, `\nlocal {name} = (%d+)\n`)) or error(`{path}: no local {name}`)
 		end
 		local place = HudZones.ARENA_PANEL
-		-- both take the place's size; nothing grows past it
+		-- it takes the place's size; nothing grows past it
 		has('local zoneSize = HudSlots.sizeOf(scope, "arenaPanel")')
 		has("return use(zoneSize)")
-		has("Size = zoneSize,")
 		T.expect(string.find(src, "AutomaticSize", 1, true)).toBe(nil)
-		-- the match panel: paddings 6 and 8, the score row, 2 apart, the round line (after the match the result line
-		-- stands in its place)
+		-- the match panel: paddings 6 and 8, the score row, 2 apart, the round line
 		has("PaddingTop = PhoneLayout.Pick(scope, UDim.new(0, 0), UDim.new(0, 6)),")
 		has("PaddingBottom = UDim.new(0, 8),")
 		has("Padding = UDim.new(0, 2),")
-		has("return use(rows) and (use(compact) or not use(hasResult))")
 		T.expect(6 + number("SCORE") + 2 + number("ROUND") + 8).toBe(place.h)
-		-- the return panel: paddings 6, at most three lines (the 3v3 result, the tokens, the countdown) beside its
-		-- button, MinTouch (44) tall for a tablet
-		local line, button = number("LINE"), number("BACK_BUTTON")
-		has("PaddingTop = UDim.new(0, 6),")
-		has("PaddingBottom = UDim.new(0, 6),")
-		has("Size = UDim2.new(1, -(BACK_BUTTON + 8), 1, 0),")
-		has("Size = UDim2.fromOffset(BACK_BUTTON, Theme.Size.MinTouch),")
-		T.expect(6 + 3 * line + 6 <= place.h).toBe(true)
-		T.expect(6 + 44 + 6 <= place.h).toBe(true)
-		-- each text on one line at Theme.TextSize.Small (17): PC's result line across the panel (paddings 12), the
-		-- return panel's lines beside the button, the button's label within its side paddings (Theme.Padding.Medium)
-		has("TextSize = Theme.TextSize.Small,")
-		local room = place.w - 2 * 12
-		local beside = room - button - 8
-		local function fits(where: string, text: string, width: number)
-			local w = TextCaps.width(text, 17)
-			T.expect({ where, text, w <= width }).toEqual({ where, text, true })
-		end
+		-- the surrender flag spans both rows at the right edge, MinTouch wide (the rows keep clear of it)
+		T.expect(number("FLAG") >= 44).toBe(true)
+		has("Size = UDim2.fromOffset(FLAG, SCORE + 2 + ROUND),")
+		has("return UDim2.new(1, if use(canFlag) then -2 * FLAG else 0, 0, height)")
+		-- the card's buttons (each half of the card's 460 less paddings 2 x 20 and their gap 10) hold their labels on
+		-- one line at Body (20) within the button's side paddings (Theme.Padding.Medium)
+		local card = fs.readFile("src/client/UI/Screens/Hud/ArenaResult.luau")
+		T.expect(string.find(card, "local WIDTH = 460", 1, true) ~= nil).toBe(true)
+		local half = (460 - 2 * 20 - 10) / 2 - 2 * 14
 		for _, lang in { "pl", "en" } do
-			local tokens = Locale.T("arena.tokens.match", { n = 999 }, lang)
-			for _, key in { "arena.result3.win", "arena.result3.loss", "arena.result3.draw" } do
-				local result = Locale.T(key, nil, lang)
-				fits(`{lang} match panel`, `{result}  ·  {tokens}`, room)
-				fits(`{lang} return panel`, result, beside)
+			for _, text in { Locale.T("arena.end.again", nil, lang), Locale.T("arena.end.back", { s = 8 }, lang) } do
+				T.expect({ lang, text, TextCaps.width(text, 20) <= half }).toEqual({ lang, text, true })
 			end
-			fits(`{lang} return panel`, tokens, beside)
-			fits(`{lang} return panel`, Locale.T("arena.net.returnIn", { s = 99 }, lang), beside)
-			fits(`{lang} return button`, Locale.T("arena.net.returnNow", nil, lang), button - 2 * 14)
 		end
 	end)
 

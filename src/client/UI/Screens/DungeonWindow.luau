@@ -89,6 +89,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 	end)
 
 	local bossRuns = State.Value({ "character", "bossRuns" })
+	local bossPity = State.Value({ "character", "bossPity" }) -- audit lochy-R01 (P2)
 	local grind = scope:Computed(function(use): string
 		local region = use(props.Region)
 		local boss = if region then Bosses.forRegion(region) else nil
@@ -99,10 +100,12 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 		local t = use(now)
 		local done = BossScaling.runsToday(if type(runs) == "table" then runs else nil, boss.id, t)
 		local luck = GroupLuck.use(use)
+		local pity = Loot.pityOf(use(bossPity), boss.id)
 		local chances = Loot.bossChances(
 			boss.id,
 			BossScaling.killsToday(if type(runs) == "table" then runs else nil, boss.id, t),
-			luck
+			luck,
+			pity
 		)
 		-- P7: "Attempts today 1/3", after the last one "next attempt tomorrow"
 		local runsLine = Text.get(
@@ -115,7 +118,8 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			myth = math.floor(chances.mythic * 100 + 0.5),
 		})
 		local luckLine = GroupLuck.line(use, luck)
-		return runsLine .. "\n" .. chanceLine .. (if luckLine then "\n" .. luckLine else "")
+		local pityLine = Text.get(use, "worldmap.card.pity", { n = pity.leg, max = Loot.pityGoal(boss.id).leg })
+		return runsLine .. "\n" .. chanceLine .. "\n" .. pityLine .. (if luckLine then "\n" .. luckLine else "")
 	end)
 
 	local members = scope:Computed(function(use, s: Scope): { Instance }

@@ -57,6 +57,9 @@
   II i przywódcy stad w łowiskach nieobejrzane w Studio Play (wielkość pierścienia na modelach Tripo, liczba przywódców
   na mapie, łowy przy przywódcy). Bez portretu Elity II na karcie mapy i bez ruchu Elity II zależnego od rodziny.
 
+- **Skrzynia bossa lochu (2026-12-15, audyt lochy-R01):** nieobejrzana w Studio Play (przytrzymanie E, szpara, scena
+  otwarcia, pierścień skrzyń w drużynie); `ui.loot.mythic` bez dźwięku (gra dźwięk legendy); 16 nazwanych legend bez
+  własnych modeli i ikon (wygląd typu); słup legendy/mityka widzi tylko właściciel skrzyni.
 - **Przełącznik awatar Roblox / strój z gry (2026-12-11):** nieobejrzany w Studio Play (awatar z własnym ciałem i
   ubraniem, przyciski w garderobie, wyłączone suwaki ciała).
 - **/film (2026-12-10):** kamera do nagrań promocyjnych (`Data/FilmShots`, `FilmController`) nieuruchomiona w Roblox

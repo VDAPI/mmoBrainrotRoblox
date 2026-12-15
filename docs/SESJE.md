@@ -16940,3 +16940,21 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `Services/MonsterService` (spawnGroup, refillGroup, OnDied, rejestracja). Autołowy: `Logic/AutoGrind` (`eliteAttacks`,
   `eliteNear`, `fightElite`), `AutoGrindService`, ustawienie `autoGrindElite` (Types, AccountSchema, SettingsService,
   GameMenu). Testy: `eliteinfo.spec`, `autogrind.spec`, `nameplate.spec`. Powody balansu w `tools/balance_reasons`.
+## 2026-12-15 audyt lochy-R01 / lup: skrzynia bossa, pech, poczta łupu, nazwane legendy
+- `Data/LootTables` (pity, `legends`, `BOSS_LEGEND_SHARE`, `bossLegends`), `Data/Items/BossLegends` (nowy),
+  `Items/Types.bossLegend`, `Logic/Loot` (`pityOf`, `nextPity`, `pityGoal`, `bossChances`/`rollBossItem` z `pity`),
+  `Logic/LootLook.chest`, `Data/Bestiary` + `Logic/Bestiary` (`loot`), `Data/Sfx` (`ui.loot.mythic`).
+- `LootService` (`SpawnChest`, `MailChests`, poczta skrzyń, ogłoszenia z bossem), `DungeonService` (skrzynie, pity,
+  karta), admin `/bosspity [boss] [zabicia] [puste]`.
+- Klient: `LootController` (skrzynia, przytrzymanie, scena otwarcia, słup mityka, auto-odsłonięcie), `UI/Components/
+  PityBar`, `BossReward`, `DungeonWindow`, `WorldMap/CreatureCards`, `AchievementsWindow/BestiaryTab`.
+- Testy: `tests/bossloot.spec.luau`, `data.spec` (+16 przedmiotów).
+### Rating i sezony areny, audyt arena_ranking P1–P7 (2026-12-15)
+- Logika: `ArenaRules` (`rankOf`, `tierMin`, `seasonProgress`, `lastSeasonTier`, `onBoard`, `seasonLook`,
+  `rewardCosmetics`, nagroda z `tokens`), `Logic/TierCrest`, `Leaderboard.boardFor(..., board)`, `arenaMe.need`,
+  `WorldLayout.rankings(..., modes)`, `MODE_SWITCH`. Dane: `Data/Arena` (`SEASON_REWARDS`, `SEASON_LOOKS`),
+  `Data/Cosmetics` + `CosmeticStyles` (5 zestawów ram i aur, aura Diamentu, broń Arcymistrza), `Data/Leaderboards`.
+- Serwer: `ArenaService` (tablica od 5 meczów, nagroda bez tytułu Brązu, Żetony, `card`, `ArenaSeasonCardSeen`).
+- Klient: `ArenaWindow` (Ranga teraz, Nagroda sezonu, herby), `RankingsWindow`, `ArenaOffer`, `ArenaFameController`,
+  nowy `ArenaSeasonCardController`, `Components/TierCrest`. Testy: `arena`, `leaderboard`, `tiercrest`, `worldlayout`,
+  `paywall`, `wikidump`.

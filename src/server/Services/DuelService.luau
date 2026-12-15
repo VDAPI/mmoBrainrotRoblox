@@ -1,15 +1,21 @@
 --!strict
--- Duels on the city arena (S10). A player challenges another (context menu); the other accepts within 30 s.
--- One duel at a time: later pairs wait in a queue. Both fighters are teleported to opposite sides of the
--- arena, a 3-2-1 countdown runs, then only they can hit each other (PvpService duel rule; others are kept
--- off the arena). A blow that would kill leaves 1 HP and ends the duel; leaving the arena forfeits; after
--- Config.DuelTimeLimit seconds it is a draw. Both are fully restored afterwards; the result is announced
--- on the server and counted in the characters' PvP statistics.
--- S126: the sand is shared with ranked matches (Arena/Sand: one FIFO line in the order of the requests); a player in a
--- ranked match or with a match offer cannot duel (ArenaService, taken lazily: it depends on this service).
--- Review 2026-11-10: while a duel runs (the countdown too) both duelists' character models carry the same DuelId
--- attribute, so every client knows the pair the duel rule lets fight whatever party or guild (Logic/PvpRules.hostile:
--- duelists are enemies to each other and to nobody else; party and guild protect everyone else, on the sand too).
+-- Duels (S10). A player challenges another (context menu); the other accepts within Config.DuelInviteSeconds.
+-- 2026-12-15 pvp_pojedynek (audit pvp_strefy P4, owner "akceptuję wszystkie zmiany"): the duel happens in place. The
+-- challenge puts a ring (Config.DuelRing.radius) with a banner on the ground between the two players (World/DuelRing),
+-- no teleport, no queue: any number of duels run on a server at once as long as their rings keep apart. The place
+-- must be a yellow or red zone outside the city, the dungeons, the world boss's circle and Ristalle's sand
+-- (Logic/DuelSpot.placeReason / ringReason); the city refuses with a short reason (Ristalle's sand stays the ranked
+-- arena's, the owner's answer to the audit's question 3). A 3-2-1 countdown runs, then only the two can hit each other
+-- (PvpService fight rule); nobody else can hit them, help them (PartyService ally override) or stand in the ring
+-- (pushed out). A blow that would kill leaves 1 HP and ends the duel; stepping out of the ring forfeits; after
+-- Config.DuelTimeLimit seconds it is a draw. Both are fully restored afterwards; the result reaches only the players
+-- within Config.DuelRing.hear studs of the ring and the friends and guild mates of both (no longer the whole server),
+-- and is counted in the characters' PvP statistics. The invitation shows the challenger's level, class and duel
+-- record; the account setting `duels` ("all" | "friends" | "none") says who may challenge.
+-- S126: a player in a ranked match or with a match offer cannot duel (ArenaService, taken lazily: it depends on this
+-- service). Review 2026-11-10: while a duel runs (the countdown too) both duelists' character models carry the same
+-- DuelId attribute, so every client knows the pair the duel rule lets fight whatever party or guild
+-- (Logic/PvpRules.hostile: duelists are enemies to each other and to nobody else).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,14 +23,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Config = require(Shared.Config)
+local DuelRing = require(script.Parent.Parent.World.DuelRing)
+local DuelSpot = require(Shared.Logic.DuelSpot)
+local Ignores = require(script.Parent.Parent.Social.Ignores) -- S133
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
-local Town = require(Shared.Data.Town)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
-local Sand = require(script.Parent.Parent.Arena.Sand)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
-local Ignores = require(script.Parent.Parent.Social.Ignores) -- S133
+local Social = require(Shared.Logic.Social)
 local Types = require(Shared.Types)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 
@@ -39,19 +46,21 @@ local DuelService = {
 		"PvpService",
 		"ZoneService",
 		"WorldService",
-		"TravelService",
-		"AnnounceService",
+		"PartyService",
 	},
 }
 
--- The Ristalle of the city plan (S21, Town.city.arena): centre and half size of the sand (the yellow zone
--- "zone.arena"), the exit for spectators and the two start points of the fighters.
-local PLAN = Town.city.arena
-local ARENA = { map = "city", x = PLAN.x, z = PLAN.z, half = PLAN.half }
-local EXIT = { x = PLAN.exit[1], z = PLAN.exit[2] }
-local STARTS = { { x = PLAN.duel[1][1], z = PLAN.duel[1][2] }, { x = PLAN.duel[2][1], z = PLAN.duel[2][2] } }
-
-type Duel = { a: Player, b: Player, phase: "countdown" | "fight" | "done", startedAt: number, sand: string }
+type Duel = {
+	id: string,
+	a: Player,
+	b: Player,
+	phase: "countdown" | "fight" | "done",
+	startedAt: number,
+	map: string,
+	circle: DuelSpot.Circle,
+	groundY: number, -- the world Y of the ground under the ring's centre
+	ring: Model?,
+}
 
 local PlayerStateService: any
 local CharacterService: any
@@ -59,10 +68,12 @@ local ResourceService: any
 local PvpService: any
 local ZoneService: any
 local WorldService: any
-local TravelService: any
-local AnnounceService: any
+local PartyService: any
 local Registry: any
 local ArenaService: any
+
+local HIP = 3 -- a character's root over its feet
+local PUSH_TOAST_GAP = 5 -- seconds between two "the ring is closed" toasts to one bystander
 
 -- S126 (S60 pattern): ArenaService depends on this service; never called during Init.
 local function arenaService(): any
@@ -74,10 +85,10 @@ local function arenaService(): any
 end
 
 local invites: { [Player]: { from: Player, expiresAt: number } } = {}
-local queue: { { a: Player, b: Player } } = {}
-local current: Duel? = nil
-local sandRequest: string? = nil -- S126: the request of the next queued duel waiting in Arena/Sand
-local nextSand = 0
+local duels: { [string]: Duel } = {}
+local byPlayer: { [Player]: Duel } = {}
+local pushToast: { [Player]: number } = {}
+local nextId = 0
 
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
@@ -88,39 +99,27 @@ local function nameOf(player: Player): string
 	return if char then char.name else player.DisplayName
 end
 
+local function running(player: Player): Duel?
+	local duel = byPlayer[player]
+	return if duel and duel.phase ~= "done" then duel else nil
+end
+
 local function inDuel(player: Player): boolean
-	local duel = current
-	return duel ~= nil and duel.phase ~= "done" and (duel.a == player or duel.b == player)
+	return running(player) ~= nil
 end
 
 function DuelService.InDuel(player: Player): boolean
 	return inDuel(player)
 end
 
--- S126: the names of the duel on the sand now (the arena window's "On the sand"), nil without one.
-function DuelService.Fighters(): { string }?
-	local duel = current
-	if not duel or duel.phase == "done" then
-		return nil
-	end
-	local function name(player: Player): string
-		local char = PlayerStateService.GetCharacter(player)
-		return if char then char.name else player.DisplayName
-	end
-	return { name(duel.a), name(duel.b) }
-end
-
-local function opponent(player: Player): Player?
-	local duel = current
-	if not duel then
-		return nil
-	end
+local function opponent(duel: Duel, player: Player): Player?
 	return if duel.a == player then duel.b elseif duel.b == player then duel.a else nil
 end
 
-local function onArena(player: Player): boolean
-	local zone = ZoneService.GetZone(player)
-	return zone ~= nil and zone.nameKey == "zone.arena"
+local function rootOf(player: Player): BasePart?
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root else nil
 end
 
 -- Review 2026-11-10: the duel's id on the duelist's character model (nil clears it), read by the clients.
@@ -148,7 +147,38 @@ local function restore(player: Player)
 	end
 end
 
-local startNext: () -> ()
+-- Whether `other` is on `fighter`'s friends list (friendship is written on both accounts).
+local function friendOf(fighter: Player, other: Player): boolean
+	if not PlayerStateService.HasState(fighter) then
+		return false
+	end
+	return Social.isFriend(PlayerStateService.Get(fighter, { "account", "social" }), other.UserId)
+end
+
+local function guildOf(fighter: Player, other: Player): boolean
+	local a, b = character(fighter), character(other)
+	return a ~= nil and b ~= nil and a.guildId ~= nil and a.guildId == b.guildId
+end
+
+-- The result to the players near the ring and the friends and guild mates of both (Logic/DuelSpot.hears).
+local function announce(duel: Duel, winner: Player, loser: Player)
+	local args = { winner = nameOf(winner), loser = nameOf(loser) }
+	for _, player in Players:GetPlayers() do
+		if player ~= duel.a and player ~= duel.b and PlayerStateService.HasState(player) then
+			local char = character(player)
+			local root = rootOf(player)
+			local distance: number? = nil
+			if char and root and char.location.map == duel.map then
+				distance = Vector2.new(root.Position.X - duel.circle.x, root.Position.Z - duel.circle.z).Magnitude
+			end
+			local friend = friendOf(duel.a, player) or friendOf(duel.b, player)
+			local guild = guildOf(duel.a, player) or guildOf(duel.b, player)
+			if DuelSpot.hears(distance, friend, guild) then
+				Net.Fire(player, "Announce", "duel.result", args)
+			end
+		end
+	end
+end
 
 local function finish(duel: Duel, winner: Player?, reason: string)
 	if duel.phase == "done" then
@@ -158,7 +188,7 @@ local function finish(duel: Duel, winner: Player?, reason: string)
 	-- the duel rule stops deciding at once (phase "done"), so the clients drop the pair now, not after the restore
 	mark(duel.a, nil)
 	mark(duel.b, nil)
-	local loser = if winner == duel.a then duel.b elseif winner == duel.b then duel.a else nil
+	local loser = if winner then opponent(duel, winner) else nil
 	for _, fighter in { duel.a, duel.b } do
 		if fighter.Parent then
 			QuestEvents.fire(fighter, "duel", { won = fighter == winner })
@@ -166,60 +196,134 @@ local function finish(duel: Duel, winner: Player?, reason: string)
 	end
 	if winner and loser then
 		PvpService.CountDuel(winner, loser)
-		AnnounceService.Server("duel.result", { winner = nameOf(winner), loser = nameOf(loser) })
+		announce(duel, winner, loser)
 		both(duel, "duel.won", { name = nameOf(winner) })
 	else
 		both(duel, "duel.draw", nil)
 	end
-	log:info("duel %s vs %s ended (%s)", duel.a.Name, duel.b.Name, reason)
+	log:info("duel %s: %s vs %s ended (%s)", duel.id, duel.a.Name, duel.b.Name, reason)
+	local ringModel = duel.ring
+	duel.ring = nil
+	if ringModel then
+		DuelRing.fade(ringModel, 1.4)
+	end
 	task.delay(1.5, function()
 		restore(duel.a)
 		restore(duel.b)
-		if current == duel then
-			current = nil
+		duels[duel.id] = nil
+		for _, fighter in { duel.a, duel.b } do
+			if byPlayer[fighter] == duel then
+				byPlayer[fighter] = nil
+			end
 		end
-		Sand.release("duel", duel.sand)
-		startNext()
 	end)
 end
 
-local function start(a: Player, b: Player, sand: string)
-	local duel: Duel = { a = a, b = b, phase = "countdown", startedAt = os.clock(), sand = sand }
-	current = duel
-	-- from the countdown on, as the duel rule: nobody else may hit them (the sand id is unique per duel)
-	mark(a, sand)
-	mark(b, sand)
+-- The place of a duel between `a` and `b` where they stand now: (reason?, circle?, mapId?, ground Y?).
+local function place(a: Player, b: Player): (string?, DuelSpot.Circle?, string?, number?)
+	local ca, cb = character(a), character(b)
+	local ra, rb = rootOf(a), rootOf(b)
+	if not ca or not cb or not ra or not rb then
+		return "duel.error.state", nil, nil, nil
+	end
+	local mapId = ca.location.map
+	local map = Maps.get(mapId)
+	local za, zb = ZoneService.GetZone(a), ZoneService.GetZone(b)
+	local pa, pb = ra.Position, rb.Position
+	local reason = DuelSpot.placeReason({
+		sameMap = mapId == cb.location.map and map ~= nil,
+		biome = if map then map.biome else nil,
+		zones = { ZoneService.GetPvpZone(a), ZoneService.GetPvpZone(b) },
+		zoneNames = { if za then za.nameKey else "", if zb then zb.nameKey else "" },
+		distance = Vector2.new(pa.X - pb.X, pa.Z - pb.Z).Magnitude,
+	})
+	if reason or not map then
+		return reason or "duel.error.state", nil, nil, nil
+	end
+	local circle = DuelSpot.circle(pa.X, pa.Z, pb.X, pb.Z)
+	local rings: { DuelSpot.Circle } = {}
+	for _, other in duels do
+		if other.phase ~= "done" and other.map == mapId then
+			table.insert(rings, other.circle)
+		end
+	end
+	reason = DuelSpot.ringReason(circle, rings, DuelSpot.worldBossCircles(mapId, map.offset.x, map.offset.z))
+	if reason then
+		return reason, nil, nil, nil
+	end
+	-- the ground under the centre, the ray from a little over the lower fighter's feet (a cave's ceiling stays above)
+	local feet = math.min(pa.Y, pb.Y) - HIP
+	local ground =
+		WorldService.FloorAt(mapId, circle.x - map.offset.x, circle.z - map.offset.z, feet - map.offset.y + 6)
+	return nil, circle, mapId, ground.Y
+end
+
+local function buildRing(duel: Duel)
+	local map = Maps.get(duel.map)
+	local ra, rb = rootOf(duel.a), rootOf(duel.b)
+	if not map then
+		return
+	end
+	local c = duel.circle
+	local fromY = duel.groundY - map.offset.y + 6
+	local function floorAt(dx: number, dz: number): Vector3
+		return WorldService.FloorAt(duel.map, c.x - map.offset.x + dx, c.z - map.offset.z + dz, fromY)
+	end
+	local ax, az = if ra then ra.Position.X else c.x - 1, if ra then ra.Position.Z else c.z
+	local bx, bz = if rb then rb.Position.X else c.x + 1, if rb then rb.Position.Z else c.z
+	local px, pz = DuelSpot.bannerSpot(c, ax, az, bx, bz)
+	-- the banner a stud outside the edge, so the dashes run in front of it
+	local ox, oz = (px - c.x) / c.r, (pz - c.z) / c.r
+	local bannerAt = floorAt(px - c.x + ox, pz - c.z + oz)
+	duel.ring = DuelRing.build(`Duel_{duel.id}`, Vector3.new(c.x, duel.groundY, c.z), c.r, floorAt, bannerAt)
+end
+
+local function start(a: Player, b: Player, circle: DuelSpot.Circle, mapId: string, groundY: number)
+	nextId += 1
+	local duel: Duel = {
+		id = `duel{nextId}`,
+		a = a,
+		b = b,
+		phase = "countdown",
+		startedAt = os.clock(),
+		map = mapId,
+		circle = circle,
+		groundY = groundY,
+	}
+	duels[duel.id] = duel
+	byPlayer[a] = duel
+	byPlayer[b] = duel
+	-- from the countdown on, as the duel rule: nobody else may hit them (the id is unique per duel)
+	mark(a, duel.id)
+	mark(b, duel.id)
 	restore(a)
 	restore(b)
-	local map = Maps.get(ARENA.map)
-	local origin = if map then Vector3.new(map.offset.x, map.offset.y, map.offset.z) else Vector3.zero
-	local spots = {
-		WorldService.GroundCFrame(ARENA.map, STARTS[1].x, STARTS[1].z),
-		WorldService.GroundCFrame(ARENA.map, STARTS[2].x, STARTS[2].z),
-	}
-	for i, player in { a, b } do
-		local spot = spots[i].Position
-		local face = Vector3.new(origin.X + ARENA.x, spot.Y, origin.Z + ARENA.z)
-		task.spawn(TravelService.TeleportToMap, player, ARENA.map, CFrame.lookAt(spot, face))
+	local ok, err = pcall(buildRing, duel)
+	if not ok then
+		log:warn("duel ring failed: %s", tostring(err))
 	end
 	task.spawn(function()
-		task.wait(1.5)
+		task.wait(0.6) -- the ring rises
 		for n = Config.DuelCountdown, 1, -1 do
-			if current ~= duel or duel.phase == "done" then
+			if duel.phase == "done" then
 				return
 			end
 			both(duel, "duel.count", { n = n })
 			task.wait(1)
 		end
-		if current == duel and duel.phase == "countdown" then
+		if duel.phase == "countdown" then
 			duel.phase = "fight"
 			duel.startedAt = os.clock()
 			both(duel, "duel.fight", nil)
+			local ringModel = duel.ring
+			if ringModel then
+				DuelRing.flare(ringModel)
+			end
 		end
 	end)
 end
 
--- A duel heals and teleports, so it must not rescue anyone from a fight or a dungeon (S14 security pass).
+-- A duel heals, so it must not rescue anyone from a fight (S14 security pass).
 local function blockedReason(player: Player): string?
 	local char = character(player)
 	if not char or ResourceService.IsDead(player) then
@@ -227,10 +331,6 @@ local function blockedReason(player: Player): string?
 	end
 	if ResourceService.InCombat(player) then
 		return "duel.error.combat"
-	end
-	local map = Maps.get(char.location.map)
-	if map and map.biome == "dungeon" then
-		return "duel.error.state"
 	end
 	-- S126: not during a ranked match or while a match offer waits
 	local arena = arenaService()
@@ -240,40 +340,19 @@ local function blockedReason(player: Player): string?
 	return nil
 end
 
--- The sand is ours (S126 Arena/Sand): the first queued pair that can still fight starts; none -> the sand goes on.
-local function onSand(id: string)
-	if sandRequest == id then
-		sandRequest = nil
+-- What the invitation shows of the challenger: level, class and duel record (character.pvp).
+local function inviteInfo(player: Player): { [string]: any }
+	local char = character(player)
+	if not char then
+		return {}
 	end
-	while #queue > 0 do
-		local pair = table.remove(queue, 1) :: { a: Player, b: Player }
-		if pair.a.Parent and pair.b.Parent and character(pair.a) and character(pair.b) then
-			local reason = blockedReason(pair.a) or blockedReason(pair.b)
-			if reason then
-				for _, p in { pair.a, pair.b } do
-					Net.Fire(p, "Toast", reason, nil, "warning")
-				end
-			else
-				start(pair.a, pair.b, id)
-				startNext()
-				return
-			end
-		end
-	end
-	Sand.release("duel", id)
-end
-
--- S126: one request of the duel queue waits in Arena/Sand at a time (the queue's first pair takes it).
-startNext = function()
-	if sandRequest or #queue == 0 then
-		return
-	end
-	nextSand += 1
-	local id = `duel{nextSand}`
-	sandRequest = id
-	Sand.request("duel", id, function()
-		onSand(id)
-	end)
+	local pvp = char.pvp
+	return {
+		level = char.level,
+		class = char.class,
+		won = if pvp then pvp.duelsWon or 0 else 0,
+		lost = if pvp then pvp.duelsLost or 0 else 0,
+	}
 end
 
 local function challenge(player: Player, userId: number): (boolean, string?)
@@ -291,12 +370,21 @@ local function challenge(player: Player, userId: number): (boolean, string?)
 	if inDuel(player) or inDuel(target) then
 		return false, "duel.error.busy"
 	end
+	local setting = PlayerStateService.Get(target, { "account", "settings", "duels" })
+	local refused = DuelSpot.settingReason(setting, friendOf(target, player), guildOf(target, player))
+	if refused then
+		return false, refused
+	end
+	local blocked = blockedReason(player) or place(player, target)
+	if blocked then
+		return false, blocked
+	end
 	local pending = invites[target]
 	if pending and pending.expiresAt > os.clock() then
 		return false, "party.error.pending"
 	end
 	invites[target] = { from = player, expiresAt = os.clock() + Config.DuelInviteSeconds }
-	Net.Fire(target, "DuelInvited", nameOf(player), Config.DuelInviteSeconds)
+	Net.Fire(target, "DuelInvited", nameOf(player), Config.DuelInviteSeconds, inviteInfo(player))
 	return true, nil
 end
 
@@ -318,34 +406,59 @@ local function respond(player: Player, accept: boolean): (boolean, string?)
 	if blocked then
 		return false, blocked
 	end
-	table.insert(queue, { a = challenger, b = player })
-	startNext()
-	if #queue > 0 and (queue[#queue].a == challenger and queue[#queue].b == player) then
-		-- still waiting: the place of the duel request on the sand plus the duels before this pair (S126)
-		local place = (if sandRequest then Sand.position(sandRequest) or 1 else 1) + #queue - 1
-		for _, p in { challenger, player } do
-			Net.Fire(p, "Toast", "duel.queued", { n = place }, "info")
-		end
+	-- where they stand now (they may have walked during the invitation)
+	local reason, circle, mapId, groundY = place(challenger, player)
+	if reason or not circle or not mapId or not groundY then
+		local key = reason or "duel.error.state"
+		Net.Fire(challenger, "Toast", key, nil, "warning")
+		return false, key
 	end
+	start(challenger, player, circle, mapId, groundY)
 	return true, nil
 end
 
--- Keeps the duel alive: forfeits, timeout and clearing the arena of spectators.
-local function watch()
-	local duel = current
-	if not duel or duel.phase == "done" then
+-- A bystander in a ring is put just outside its edge, facing away from it.
+local function pushOut(duel: Duel, player: Player, root: BasePart)
+	local map = Maps.get(duel.map)
+	local model = player.Character
+	if not map or not model then
 		return
 	end
+	local x, z = DuelSpot.pushOut(duel.circle, root.Position.X, root.Position.Z)
+	local floor = WorldService.FloorAt(duel.map, x - map.offset.x, z - map.offset.z, root.Position.Y - map.offset.y + 4)
+	local at = floor + Vector3.new(0, HIP + 0.5, 0)
+	local away = Vector3.new(x - duel.circle.x, 0, z - duel.circle.z)
+	model:PivotTo(CFrame.lookAt(at, at + (if away.Magnitude > 0.01 then away.Unit else Vector3.xAxis)))
+	local last = pushToast[player]
+	if not last or os.clock() - last > PUSH_TOAST_GAP then
+		pushToast[player] = os.clock()
+		Net.Fire(player, "Toast", "duel.ringClosed", nil, "info")
+	end
+end
+
+-- Whether a duelist is out of the ring: no character root, another map, or past the edge (Logic/DuelSpot.left).
+local function outOfRing(duel: Duel, player: Player): boolean
+	local root = rootOf(player)
+	local char = character(player)
+	if not root or not char or char.location.map ~= duel.map then
+		return true
+	end
+	local p = root.Position
+	return DuelSpot.left(duel.circle, p.X, p.Z, p.Y - HIP - duel.groundY)
+end
+
+-- Keeps one duel alive: forfeits, timeout and the ring kept clear of bystanders.
+local function watchOne(duel: Duel)
 	for _, player in { duel.a, duel.b } do
 		if player.Parent == nil or not character(player) then
-			finish(duel, opponent(player), "left")
+			finish(duel, opponent(duel, player), "left")
 			return
 		end
 	end
 	if duel.phase == "fight" then
 		for _, player in { duel.a, duel.b } do
-			if not onArena(player) then
-				finish(duel, opponent(player), "forfeit")
+			if outOfRing(duel, player) then
+				finish(duel, opponent(duel, player), "forfeit")
 				return
 			end
 		end
@@ -354,16 +467,30 @@ local function watch()
 			return
 		end
 	end
-	-- Spectators off the sand while a duel runs.
 	for _, player in Players:GetPlayers() do
-		if player ~= duel.a and player ~= duel.b and onArena(player) and character(player) then
-			task.spawn(
-				TravelService.TeleportToMap,
-				player,
-				ARENA.map,
-				WorldService.GroundCFrame(ARENA.map, EXIT.x, EXIT.z)
-			)
-			Net.Fire(player, "Toast", "duel.arenaBusy", nil, "warning")
+		if not inDuel(player) then
+			local root = rootOf(player)
+			local char = character(player)
+			if
+				root
+				and char
+				and char.location.map == duel.map
+				and math.abs(root.Position.Y - HIP - duel.groundY) <= Config.DuelRing.rise
+				and DuelSpot.inside(duel.circle, root.Position.X, root.Position.Z)
+			then
+				pushOut(duel, player, root)
+			end
+		end
+	end
+end
+
+local function watch()
+	for _, duel in duels do
+		if duel.phase ~= "done" then
+			local ok, err = pcall(watchOne, duel)
+			if not ok then
+				log:error("duel %s watch failed: %s", duel.id, tostring(err))
+			end
 		end
 	end
 end
@@ -376,36 +503,31 @@ function DuelService.Init(registry)
 	PvpService = registry.Get("PvpService")
 	ZoneService = registry.Get("ZoneService")
 	WorldService = registry.Get("WorldService")
-	TravelService = registry.Get("TravelService")
-	AnnounceService = registry.Get("AnnounceService")
+	PartyService = registry.Get("PartyService")
 
-	-- Duelists may only hit each other (and only once the fight started); nobody else may hit them.
+	-- Duelists may only hit each other (and only once the fight started); nobody else may hit them, and they hit
+	-- nobody else.
 	PvpService.SetDuelRule(function(attacker: Player, target: Player): string?
-		local duel = current
-		if not duel or duel.phase == "done" then
+		local mine, theirs = running(attacker), running(target)
+		if mine == nil and theirs == nil then
 			return nil
 		end
-		local attackerIn = attacker == duel.a or attacker == duel.b
-		local targetIn = target == duel.a or target == duel.b
-		if attackerIn and targetIn then
-			return if duel.phase == "fight" then "allow" else "deny"
+		if mine ~= nil and mine == theirs then
+			return if mine.phase == "fight" then "allow" else "deny"
 		end
-		if attackerIn or targetIn then
-			return "deny"
-		end
-		return nil
+		return "deny"
 	end)
 
 	-- A blow that would kill a duelist leaves 1 HP and ends the duel. Runs last (FilterPriority.duel): the knockout must
 	-- see the amount after reductions and shields, or a blow a shield would soak ends the duel.
 	ResourceService.SetDamageFilter(function(player: Player, amount: number, _source: string, _attacker: any?): number
-		local duel = current
-		if not duel or duel.phase ~= "fight" or (player ~= duel.a and player ~= duel.b) then
+		local duel = running(player)
+		if not duel or duel.phase ~= "fight" then
 			return amount
 		end
 		local hp = ResourceService.Get(player)
 		if amount >= hp then
-			finish(duel, opponent(player), "knockout")
+			finish(duel, opponent(duel, player), "knockout")
 			return math.max(0, hp - 1)
 		end
 		return amount
@@ -414,6 +536,10 @@ end
 
 function DuelService.Start()
 	UseGuards.register("duel", DuelService.InDuel, "DuelService") -- S122 Logic/UseBlocks
+	-- nobody outside helps a duelist and a duelist helps nobody (heals, shields, auras go by PartyService.Allies)
+	PartyService.SetAllyOverride(function(player: Player): { Player }?
+		return if inDuel(player) then { player } else nil
+	end)
 	Net.Handle("DuelChallenge", challenge)
 	Net.Handle("DuelRespond", respond)
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
@@ -421,23 +547,19 @@ function DuelService.Start()
 	end)
 	-- review 2026-11-10: a model built anew during the duel (a new look) carries its id again
 	CharacterService.ModelSpawned:Connect(function(player: Player)
-		local duel = current
-		if duel and inDuel(player) then
-			mark(player, duel.sand)
+		local duel = running(player)
+		if duel then
+			mark(player, duel.id)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		invites[player] = nil
+		pushToast[player] = nil
 	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			local ok, err = pcall(function()
-				watch()
-			end)
-			if not ok then
-				log:error("duel watch failed: %s", tostring(err))
-			end
+			watch()
 		end
 	end)
 end

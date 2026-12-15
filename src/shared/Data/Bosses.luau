@@ -13,13 +13,13 @@
 -- the arena centre until all of them are dead; helpers drop nothing.
 -- S134 (bosses 2.0): a boss never scales with the party (HP = HP_BASE x hpMul, fixed helper count); it is built for
 -- 3-5 players, solo only with overpowered gear. `avoid` = a big blow to dodge (60-90 % of a Mage's HP, windup >= 1.8 s);
--- `mechanic` = a party mechanic (Logic/BossMechanics): `split` (stand together in the golden circle, the blow is
--- shared), `mark` (the marked player walks away from the party), `channel` (break the spell with damage).
+-- `mechanic` = a party mechanic (Logic/BossMechanics): `split` (stand together in the golden circle: SPLIT, the same
+-- for every boss and every party size; the attack's `damage` is not used), `mark` (the marked player walks away from the party), `channel` (break the spell with damage).
 
 local Families = require("./Families")
 
--- S134: the numbers of a party mechanic (rules in Logic/BossMechanics).
-export type SplitSpec = { missAll: number }
+-- S134: the numbers of a party mechanic (rules in Logic/BossMechanics). 2026-12-15: a split has no numbers of its own
+-- (one golden circle rule for every boss: SPLIT below).
 -- S149: `count` = how many fighters are marked at once (without repeats, default 1)
 export type MarkSpec = { seconds: number, self: number, count: number? }
 export type ChannelSpec = { seconds: number, breakPct: number, stagger: number }
@@ -47,7 +47,6 @@ export type Attack = {
 	avoid: boolean?,
 	-- S134: a party mechanic (Logic/BossMechanics) and its numbers
 	mechanic: ("split" | "mark" | "channel")?,
-	split: SplitSpec?, -- missAll: share of the damage every fighter takes when nobody stands inside
 	mark: MarkSpec?, -- seconds to the blast; self: the marked one's damage multiplier
 	-- seconds of the spell (= windup), breakPct: share of the max HP that breaks it, stagger: seconds stunned after
 	channel: ChannelSpec?,
@@ -68,6 +67,8 @@ export type BossDef = {
 	region: string, -- dungeon region, map "dungeon_<region>"
 	level: number,
 	hpMul: number?, -- S32: on top of BossScaling.hpMultiplier() = HP_BASE (S134: no party scaling), default 1
+	-- 2026-12-15: x the party HP of FEW for 2+ players (each boss's fight length goal), default 1
+	partyHp: number?,
 	atkMul: number,
 	defMul: number,
 	mresMul: number?, -- S66: magic resistance multiplier, default 1; armour keeps defMul
@@ -118,6 +119,8 @@ boss({
 	-- carry the danger. S91: 3-5 players of level 19 need 4-6 min in the S83 / S87 model (hpMul 1.4 -> 1.2); the
 	-- sweep at the tank is heavier (4.5 -> 6) so a dungeon Healer heals 1.0-2.0 of the tank's damage (T-SK6).
 	hpMul = 1.2,
+	-- 2026-12-15 (dungeon audit): the first boss, 3 players ~3-4 min (Data/Bosses.FEW)
+	partyHp = 0.49,
 	atkMul = 0.32,
 	defMul = 1.3,
 	speed = 0.9,
@@ -184,7 +187,6 @@ boss({
 			cooldown = 24,
 			phases = { 2, 3 },
 			mechanic = "split",
-			split = { missAll = 0.25 },
 		},
 	},
 	summons = {
@@ -424,7 +426,6 @@ boss({
 			element = "fire",
 			damageKind = "magic",
 			mechanic = "split",
-			split = { missAll = 0.25 },
 		},
 		-- S134: the cinder brand (mark): the marked fighter carries the blast away from the party
 		{
@@ -560,7 +561,6 @@ boss({
 			element = "ice",
 			damageKind = "magic",
 			mechanic = "split",
-			split = { missAll = 0.25 },
 		},
 		-- S134: the frost tomb (mark): the marked fighter carries the blast away from the party
 		{
@@ -692,7 +692,7 @@ boss({
 			damageKind = "magic",
 			avoid = true,
 		},
-		-- the shared blow for 10+ players: ~700 % of a Mage's HP split by everyone in the circle
+		-- the shared blow (the golden circle rule, SPLIT)
 		{
 			id = "shatterStone",
 			shape = "circle",
@@ -703,7 +703,6 @@ boss({
 			cooldown = 30,
 			phases = { 1, 2, 3 },
 			mechanic = "split",
-			split = { missAll = 0.086 },
 		},
 		-- three brands at once (S149 `count`); the circles may overlap
 		{
@@ -784,13 +783,24 @@ return table.freeze({
 	-- (the old entry level; BossScaling.questLevel, Exp.bossExpFor)
 	QUEST_GAP = 5,
 	-- Owner 2026-12-09 ("a boss must be hard to kill solo, doable in a party"; dungeon bosses only, the world boss keeps
-	-- its S149 rules; Logic/BossScaling, Entities/Boss). A party of 1 or 2 at the start of the fight: the boss gets
-	-- `hp` x its HP, and while only 1 or 2 members are on the arena map, `damage` x its damage (every blow, hazard
-	-- and summon wave stays as it is). 3+ players: the S134 boss.
+	-- its S149 rules; Logic/BossScaling, Entities/Boss). The party at the start of the fight (5+ = [5]): the boss gets
+	-- `hp` x its HP (2+ players also x the boss's `partyHp`), and while only 1 or 2 members are on the arena map,
+	-- `damage` x its damage (every blow, hazard and summon wave stays as it is). 2026-12-15 (dungeon audit, one goal
+	-- for every dungeon boss): 3 players ~4-5 min (Grimrok, the first, ~3-4), 2 players ~6-8, solo still loses to the
+	-- fury; the HP grows a little from 3 to 5 players (lune run tools/diag/boss_solo_diag.luau). `channel`: x the boss
+	-- HP without FEW that a channel's breakPct counts from (the 2026-12-09 numbers: the longer fight does not make the
+	-- spell harder to break; BossScaling.channelShare).
 	FEW = table.freeze({
-		[1] = table.freeze({ hp = 1.4, damage = 1.5 }),
-		[2] = table.freeze({ hp = 1.15, damage = 1.2 }),
-	}) :: { [number]: { hp: number, damage: number } },
+		[1] = table.freeze({ hp = 1.4, damage = 1.5, channel = 1.4 }),
+		[2] = table.freeze({ hp = 2.1, damage = 1.2, channel = 1.15 }),
+		[3] = table.freeze({ hp = 2.4, damage = 1, channel = 1 }),
+		[4] = table.freeze({ hp = 2.6, damage = 1, channel = 1 }),
+		[5] = table.freeze({ hp = 2.8, damage = 1, channel = 1 }),
+	}) :: { [number]: { hp: number, damage: number, channel: number } },
+	-- 2026-12-15 (dungeon audit, one rule for every boss and every party size, solo too): the golden circle (`split`).
+	-- Each fighter standing inside at the blow takes `inside` of its own max HP, whoever else stands there; nobody
+	-- inside = every fighter takes `empty` of its own max HP (kills). No defence, no dodge (Logic/BossMechanics).
+	SPLIT = table.freeze({ inside = 0.4, empty = 1.2 }),
 	-- The fury after the enrage: `after` s past enrageAfter, every `every` s, every fighter loses `pct` of its max HP
 	-- (no defence, no dodge), `grow` more with each pulse: a hard wall a few pulses past the enrage, whatever the gear.
 	FURY = table.freeze({ after = 60, every = 6, pct = 0.2, grow = 0.1 }),

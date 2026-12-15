@@ -337,7 +337,13 @@ function QuestController.Init(registry)
 	}).Parent =
 		hud
 	-- owner 2026-12-10: the daily / weekly sets and the Elite II timers in a panel of their own, apart from the quests
-	TimerPanel(scope).Parent = hud
+	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab
+	TimerPanel(scope, {
+		OpenTourney = function()
+			registry.Get("ArenaController").OpenTourney()
+		end,
+	}).Parent =
+		hud
 	WorldBossPanel(scope, {
 		Guide = function(target)
 			Nav.Walk({ map = target.map, x = target.x, z = target.z, labelKey = target.labelKey })
@@ -377,6 +383,7 @@ function QuestController.Init(registry)
 			Arena.InviteHidden:set(false)
 		end,
 		Leave = Arena.TourneyLeave,
+		Camera = registry.Get("TourneyWatchController"), -- 2026-12-15 turniej_wdr: the field camera of a spectator
 	}).Parent =
 		hud
 end

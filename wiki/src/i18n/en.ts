@@ -1263,7 +1263,7 @@ export const en: Record<Key, string> = {
   "sched.points.min": "Points needed for the participation reward",
   "sched.eliteChance": "Chance that a group comes back as an Elite",
   "sched.signup": "Signups",
-  "sched.signupRange": "from {from} to {to} min before the start",
+  "sched.signupRange": "all week, until {to} min before the start (then “I'm here”)",
   "sched.cap": "Places in a range",
   "sched.minPlayers": "Fewest players in a range",
   "sched.invite": "Time to accept the invitation",

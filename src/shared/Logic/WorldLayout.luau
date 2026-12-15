@@ -39,6 +39,7 @@ WorldLayout.ROW = 48
 WorldLayout.ROW_TALL = 64
 -- A scrolling tab strip (Components/Tabs `Scroll`, the bar's room under the row) and a plain one.
 local STRIP = WindowFrame.tabStrip(true).height
+local TOUCH_ROW = 44 -- Theme.Size.MinTouch: a row holding touch buttons (the arena's mode switch on a phone)
 local TABS = WindowFrame.tabStrip(false).height
 
 -- The device of a screen: a touch screen is a phone while compact (UI/PhoneLayout.Compact).
@@ -78,6 +79,7 @@ end
 -- keeps the screen's width), the column heads, the rows (the podium of the first three is a Section in the list:
 -- rankPodium, folded on a phone) and the footer (PC: the week's countdown, my place, the update time; a phone keeps
 -- only my place, the countdown goes into the title row, the update time behind the title's (i)).
+-- 2026-12-15 arena_ranking_wdr: `modes` = the board has a mode switch (the arena tab).
 -- Review 2026-11-10: the weekly board's rewards line (`rewards`, its height at the top of the rows: Small 17 and its
 -- padding 6, one line) shows on PC and a tablet only; a phone keeps its rows, the rewards are behind the title's (i).
 export type Rankings = {
@@ -95,19 +97,25 @@ export type Rankings = {
 }
 
 WorldLayout.REWARDS_LINE = 23
+-- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch: two buttons ("1 na 1", "3 na 3") and the gap between.
+WorldLayout.MODE_SWITCH = table.freeze({ button = 72, gap = 4, width = 148 })
 
 function WorldLayout.rankings(
 	content: Size,
 	device: Device,
 	filter: boolean,
 	info: boolean,
-	rewards: boolean?
+	rewards: boolean?,
+	modes: boolean?
 ): Rankings
 	local touch = device ~= "pc"
 	local phone = device == "phone"
 	local strip = if touch then STRIP else 0
 	local board = content.h - (if touch then strip + 8 else 0)
-	local title = if phone then 30 else 34
+	-- 2026-12-15 arena_ranking_wdr (audit P3): a board with modes (the arena: "1 na 1 | 3 na 3") has its mode switch
+	-- in the filter row on PC and a tablet (left of the brackets); a phone has no filter row (its bracket is the title
+	-- bar's button), so the switch stands at the right of its title row, which grows to a touch button's height
+	local title = if phone then (if modes then TOUCH_ROW else 30) else 34
 	local filterH = if filter and not phone then STRIP else 0
 	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0)
 	local head = if phone then 26 else 30

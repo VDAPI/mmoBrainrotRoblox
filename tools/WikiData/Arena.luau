@@ -176,10 +176,21 @@ function ArenaWiki.build(ctx: any): any
 			local row: { [string]: any } = {
 				tier = t.id,
 				name = Names.of(`arena.tier.{t.id}`),
-				title = seasonTitle(r.title),
+				-- 2026-12-15 arena_ranking_wdr: no title for Bronze (titles from Silver)
+				title = if r.title then seasonTitle(r.title) else nil,
 				currency = (r.shards or 0) > 0,
 			}
-			looks(r.cosmetics, row)
+			-- 2026-12-15 arena_ranking_wdr: the frame and aura of a season come from the month's set; the wiki names
+			-- the first set's (and the tier's own aura over it: Diamond, Grandmaster)
+			local ids: { string } = {}
+			local set: any = Arena.SEASON_LOOKS[1]
+			for _, slot in r.looks or {} do
+				table.insert(ids, set[slot])
+			end
+			for _, id in r.cosmetics or {} do
+				table.insert(ids, id)
+			end
+			looks(ids, row)
 			table.insert(seasonRewards, row)
 		end
 	end
