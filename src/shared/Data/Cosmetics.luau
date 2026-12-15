@@ -759,7 +759,7 @@ canine(
 	{ chibi = 0.85, snout = 1.1, ears = 1.2, tail = 1.9, mane = 1 }
 )
 -- Season 1: the star aura
-season("aura_s1_starfrost", "aura", "★", "#B0A0F0", { color2 = "#E8F4FF" })
+season("aura_s1_starfrost", "aura", "★", "#88B0E8", { color2 = "#E8F4FF" })
 -- Season 2 "Wolf Night": free track
 season("emote_s2_howl", "emote", "🐺", "#B8B0D8", { emote = "howl" })
 frame("frame_s2_fang", "🌙", "#4A3A6A", "#D8D4E8", 4)

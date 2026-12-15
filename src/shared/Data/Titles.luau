@@ -235,7 +235,7 @@ local specs: { TitleSpec } = {
 		id = "guild_patron",
 		nameKey = "title.guild_patron",
 		req = { kind = "timed" },
-		color = "#E8C66A",
+		rarity = "epic",
 	},
 	-- S129 (DESIGN-17 §7): the top 100 of a Blood Moon region, 7 days from the end of the event (mail `timedTitle`);
 	-- not "bloodied" (10 PvP kills). Published on the wiki with the Blood Moon article (S131).

@@ -17033,3 +17033,14 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Hooki: falconCompanion, falconMark (+6%), falconTalons (×2), diveBlind (chybia 20%, 3 s), diveInterrupt, diveShield
   (10% HP, 6 s), diveHealCut (−20%, 5 s), duetDive (co ≥ 4 s, ×2 ciosu), sovereign (Oznaczenie +15%, nurkuje co 2 s,
   własne ciosy −30%). Wszystko martwe przy hooku 0.
+
+## Powroty (2026-12-15): wdrożenie audytu pętli powrotu
+- Wątek „Ulepsz zadania dzienne i osiągnięcia”. Audyt: `docs/zespol/powroty/audyt/`, runda `audyt-powroty`; właściciel przyjął
+  wszystko. 7 gałęzi `powroty/*` (dzienne, logowanie, przepustka, kronika, tytuly, bestiariusz, rankingi) od 00d873c, potem
+  scalenia z main (arena 0e68eb4, lochy, questy/powtarzalne f588b5f) na `merge-powroty`. Opisy i pliki każdej części:
+  `docs/zespol/powroty/wdrozenie/*.md`.
+- Nowe/ważne pliki: `Logic/DayStreak`, `Logic/WeekPoints`, `Logic/Records`, `Hud/DailyPanel`, `Controllers/EntryController`,
+  `AchievementsWindow/Chronicle`, `CharacterWindow/TitleChooser`, `RankingsWindow`, `SeasonPass`, `QuestBoard`, `LoginReward`.
+- Testy po złożeniu: zielone poza `npcplates` (pada też na main, wątek łowienia: angler_master / fisher_wit).
+- Zostaje: opisy `docs/DESIGN.md` §11/§19a/§20/§21b i `docs/UI-ZASADY.md` §6 opisują jeszcze stare systemy; rekompensata dla
+  kupujących przepustkę za 800 ◆ (decyzja właściciela); ikony PNG nowych kosmetyków sezonu 2.

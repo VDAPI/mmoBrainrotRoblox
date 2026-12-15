@@ -38,7 +38,7 @@
     {"cosmetic":"weapon_arenastar","group":"look","id":"weapon_arenastar","kind":"cosmetic","name":{"en":"Arena Star","pl":"Gwiazda Areny"},"tokens":2400},
     {"cosmetic":"frame_gladiator","group":"cosmetic","id":"frame_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Frame","pl":"Ramka Gladiatora"},"tokens":250},
     {"cosmetic":"title_ironwill","group":"cosmetic","id":"title_ironwill","kind":"cosmetic","name":{"en":"Title: Iron Will","pl":"Tytuł: Żelazna Wola"},"tokens":400},
-    {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Veteran of the Ristalle","pl":"Tytuł: Weteran Ristalle"},"tokens":600},
+    {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Lion of the Ristalle","pl":"Tytuł: Lew Ristalle"},"tokens":600},
     {"cosmetic":"aura_gladiator","group":"cosmetic","id":"aura_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Aura","pl":"Aura Gladiatora"},"tokens":1200},
     {"group":"upgrade","id":"reroll_stone","item":"reroll_stone","kind":"item","name":{"en":"Stone of Bonus Transmutation","pl":"Kamień Przemiany Bonusu"},"tokens":40,"weekly":2},
     {"group":"upgrade","id":"effect_stone","item":"effect_stone","kind":"item","name":{"en":"Stone of Effect Transmutation","pl":"Kamień Przemiany Efektu"},"tokens":60,"weekly":1},
