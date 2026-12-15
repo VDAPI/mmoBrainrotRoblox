@@ -161,7 +161,7 @@ Wątek „Upiększ wjazd do miasta i Łąki” trzyma się środka miasta, a wja
 3. Wóz z posterunku do odwiedzonych posterunków za drobne złoto? *Domyślnie: tak.*
 4. Wielkość v2 (teren ok. 4,5× dziś, z wybrzeżem ok. 5×): zostaje, a przycinamy dopiero, jeśli S1 pokaże problem z telefonem/startem? *Domyślnie: tak.*
 
-5. Wybrzeże Mgieł: co sprzedają kupcy w porcie? *Domyślnie: rybak (wędki, przynęty, skup ryb), kupiec zamorski
+5. Wybrzeże Mgieł: co sprzedają kupcy w porcie? Właściciel: lepsze wędki + ich ulepszanie, unikalne towary (§12). *Domyślnie reszta: rybak (przynęty, skup ryb), kupiec zamorski
    (rzadkie materiały i barwniki za złoto, asortyment zmienia się co tydzień), szkutnik z kosmetykami „morskimi”
    (wygląd wierzchowca/stroju, bez statystyk).* Wybrzeże bez limitu poziomu, expowiska 10–20? *Domyślnie: tak.*
 
@@ -236,3 +236,23 @@ w S4/S6, wydajność sprawdza `dyrektor-tech`):
   (`Data/Spawns`, notatka spawny 12-09).
 - Budżet: potwory poza ok. 160 studami od gracza są tylko sylwetką (`MonsterViewController`), więc więcej potworów
   kosztuje głównie serwer; S1 mierzy to razem z terenem.
+
+## 12. Uwagi właściciela do v2/v3 (2026-12-15 ~13:25)
+
+Układ v2 i wybrzeże v3 przyjęte. Do tego:
+- **Rzeka Łąk do morza z ładnymi mostami.** Rzeka płynie z gór przez Łąki do morza, a w każdym miejscu, gdzie droga
+  ją przecina, stoi osobny, ładny most (kamienny łukowy na trakcie, drewniany na bocznych drogach); każdy most to
+  osobny model (§9). Na mapie v3 mosty są zaznaczone automatycznie na skrzyżowaniach dróg z rzekami.
+- **Mroczny Bór nigdy płaski.** To wyżyna: wzgórza, tarasy, wąwozy, korzenie i skały; drogi wspinają się i
+  schodzą, polany expowisk leżą na różnych wysokościach. Zasada dla `teren-kompozytor` w S4 Boru.
+- **Każde miejsce potworów ma swoje otoczenie** (zasada §10 dla wszystkich krain), np.:
+  - Kurhan Kultystów: budowle kultystów, ich własne wymyślone symbole i sztandary (żadnych prawdziwych symboli
+    religijnych), ołtarz, kręgi świec.
+  - Wiedźmie Moczary: chata wiedźmy z fiolkami i kotłami, nieudane eksperymenty (np. człowiek z głową królika),
+    klatki, suszone zioła. Bez krwi i ran.
+- **Skróty przez góry są trudniejsze:** Ścieżka Przemytników, Stara Sztolnia, Wiszący Most i Szlak Olbrzymów są
+  wąskie, mają mocniejsze grupy i elity (i pułapki), więc są szybsze, ale ryzykowne.
+- **Port Mgieł = małe miasteczko na wodzie:** pomosty nad wodą, domy na palach, chata rybaka, szkutnik, unikalne
+  towary. **Lepsze wędki** kupuje się i ulepsza w porcie; podstawowa wędka jest w mieście.
+- **Wędkarstwo i alchemicy** dostają własne nowe wątki (zakłada koordynator); ten plan tylko rezerwuje im miejsce
+  (port: wędki, alchemik: w mieście / osadach).
