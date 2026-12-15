@@ -104,12 +104,21 @@ T.describe("Leaderboards (S124)", function()
 				end
 			end
 		end
-		local levelTab = Leaderboards.tabs[1]
+		-- powroty/rankingi 2026-12-15: five tabs, the week first
+		local ids = {}
+		for _, tab in Leaderboards.tabs do
+			table.insert(ids, tab.id)
+		end
+		T.expect(ids).toEqual({ "week", "level", "guild", "arena", "hof" })
+		T.expect(Leaderboard.boardFor(Leaderboards.tabs[1], nil)).toBe("week")
+		local levelTab = Leaderboards.tabs[2]
 		T.expect(Leaderboard.boardFor(levelTab, nil)).toBe("level")
-		T.expect(Leaderboard.boardFor(Leaderboards.tabs[2], nil)).toBeNil()
+		T.expect(Leaderboard.boardFor(Leaderboards.tabs[5], nil)).toBeNil()
 		for _, panel in Leaderboards.TOWN.panels do
 			for _, id in panel.boards do
-				T.expect({ panel.id, id, Leaderboards.get(id) ~= nil }).toEqual({ panel.id, id, true })
+				-- "@lastWeek" is the server's pseudo board of the last week's winners
+				local real = id == "@lastWeek" or Leaderboards.get(id) ~= nil
+				T.expect({ panel.id, id, real }).toEqual({ panel.id, id, true })
 			end
 		end
 		for i, plinth in Leaderboards.TOWN.plinths do
@@ -491,6 +500,11 @@ T.describe("Leaderboards (S124)", function()
 		T.expect(rows[1].l).toBe(MAX)
 		local hofList = { { k = "1_1", n = "First", c = "Warrior", at = now } }
 		local function read(id: string): Leaderboard.Snapshot?
+			if id == "@lastWeek" then
+				local winners = { { p = 1, n = "Week", c = "Mage", l = 40, e = 3600, k = "pts" } }
+				local weekRows = Leaderboard.winnerRows(winners :: any)
+				return { id = id, kind = "sorted", format = "points", rows = weekRows, at = now, mode = "local" }
+			end
 			local def = Leaderboards.get(id) :: Leaderboards.BoardDef
 			if def.kind == "list" then
 				return {
@@ -509,7 +523,9 @@ T.describe("Leaderboards (S124)", function()
 			return { id = id, kind = def.kind, format = def.format, rows = rows, at = now, mode = "local" }
 		end
 		local panels = Leaderboard.townPanels(Leaderboards.TOWN.panels, read)
-		T.expect(#panels).toBe(2)
+		T.expect(#panels).toBe(3)
+		T.expect(panels[3].id).toBe("week")
+		T.expect({ panels[3].columns[1].rows[1].n, panels[3].columns[1].rows[1].s }).toEqual({ "Week", 3600 })
 		T.expect(#panels[1].columns).toBe(1)
 		T.expect(#panels[1].columns[1].rows).toBe(Config.Leaderboard.townTop)
 		T.expect(#panels[2].columns).toBe(#Classes.order)
@@ -530,162 +546,121 @@ T.describe("Leaderboards (S124)", function()
 	end)
 end)
 
--- S125 (DESIGN-17 §5): weekly EXP (brackets, the week, the entry and its merge, the payout lock and plan), the guild
--- score and the save fields. The SortedMap and DataStore calls are not here: the server only calls these functions.
-T.describe("S125 weekly EXP and the guild board", function()
+-- S125, powroty/rankingi 2026-12-15: the weekly ranking of Diligence Points per account (the boards, the entry and
+-- its merge, the payout lock and plan with the band 4-10, the own line), the guilds by the week and the save fields.
+-- The SortedMap and DataStore calls are not here: the server only calls these functions (Logic/WeekPoints:
+-- tests/weekpoints.spec).
+T.describe("S125 weekly Diligence Points and the guilds' week", function()
 	local AccountSchema = require("../src/shared/Logic/AccountSchema")
 	local TitleData = require("../src/shared/Data/Titles")
 	local Time = require("../src/shared/Logic/Time")
+	local WeekPoints = require("../src/shared/Logic/WeekPoints")
 	local MONDAY = 1791763200 -- 2026-10-12 00:00 UTC, week 2963 (S98)
+	local W = 2963
 
-	local function weekly(s: number, cid: string?): Leaderboard.WeeklyValue
-		return { s = s, m = { n = "Aria", c = "Mage", l = 30, u = 1, t = 0 }, cid = cid }
+	local function weekly(points: number, at: number?): Leaderboard.WeeklyValue
+		return {
+			s = WeekPoints.encode(points, at or MONDAY + 60, W),
+			m = { n = "Aria", c = "Mage", l = 30, t = 0 },
+		}
 	end
 
-	T.it("has one board of levels gained, the rewards, the sources and both boards", function()
+	T.it("has the week and guild boards, the rewards, the sources and the titles", function()
 		T.expect((Leaderboards :: any).WEEK_BRACKETS).toBeNil()
-		T.expect(Leaderboards.WEEK_SCALE).toBe(10000)
+		T.expect(Leaderboards.WEEK_SCALE).toBe(10)
+		T.expect(Leaderboards.WEEK_POINTS.dayCap).toBe(360)
+		T.expect(Leaderboards.WEEK_POINTS.minLevel).toBe(10)
 		local rewards = Leaderboards.WEEK_REWARDS
 		T.expect(rewards.shards).toEqual({ 300, 200, 100 })
-		for i, n in rewards.shards do
-			T.expect(n > 0 and n == math.floor(n)).toBe(true)
-			if i > 1 then
-				T.expect(n < rewards.shards[i - 1]).toBe(true)
-			end
-		end
+		T.expect(rewards.band).toEqual({ from = 4, to = 10, shards = 40 })
+		T.expect(rewards.topPct).toBe(10)
 		T.expect(rewards.titleDays).toBe(7)
-		local title = TitleData.get(rewards.title) :: TitleData.TitleDef
-		T.expect(title ~= nil).toBe(true)
-		T.expect(title.req.kind).toBe("timed")
+		for _, id in { rewards.title, rewards.topTitle } do
+			local title = TitleData.get(id) :: TitleData.TitleDef
+			T.expect({ id, title ~= nil }).toEqual({ id, true })
+			T.expect(title.req.kind).toBe("timed")
+			T.expect({ id, pl[`title.{id}`] ~= nil, en[`title.{id}`] ~= nil }).toEqual({ id, true, true })
+		end
 		T.expect(Leaderboards.WEEK_SOURCES.admin).toBeNil()
 		for _, source in { "monster", "boss", "quest", "contract", "worldEvent" } do
 			T.expect({ source, Leaderboard.countsForWeek(source) }).toEqual({ source, true })
 		end
-		T.expect(Leaderboard.countsForWeek("admin")).toBe(false)
+		-- kills with the Lure Cloak (CombatService source "lure") never count
+		for _, source in { "admin", "purchase", "lure" } do
+			T.expect({ source, Leaderboard.countsForWeek(source) }).toEqual({ source, false })
+		end
 		T.expect(Leaderboard.countsForWeek(nil)).toBe(false)
-		T.expect(Leaderboard.countsForWeek("purchase")).toBe(false)
-		local week = Leaderboards.get("exp_week") :: Leaderboards.BoardDef
-		T.expect({ week.kind, week.scope, week.format, week.ttl }).toEqual({
-			"sorted",
-			"character",
-			"levels",
-			Config.Leaderboard.weekTtl,
-		})
+		local week = Leaderboards.get("week") :: Leaderboards.BoardDef
+		T.expect({ week.kind, week.scope, week.format }).toEqual({ "sorted", "account", "points" })
 		T.expect(week.parts).toEqual({ "week" })
 		T.expect(week.score).toBeNil()
-		local guild = Leaderboards.get("guild") :: Leaderboards.BoardDef
-		T.expect({ guild.kind, guild.scope, guild.format }).toEqual({ "ordered", "guild", "guild" })
-		T.expect(guild.score).toBeNil()
+		local guild = Leaderboards.get("guild_week") :: Leaderboards.BoardDef
+		T.expect({ guild.kind, guild.scope, guild.format }).toEqual({ "sorted", "guild", "guild" })
+		T.expect(guild.parts).toEqual({ "week" })
+		for _, gone in { "exp_week", "guild", "playtime" } do
+			T.expect({ gone, Leaderboards.get(gone) }).toEqual({ gone, nil } :: any)
+		end
 		for _, key in { week.nameKey, guild.nameKey, "leaderboard.tab.week", "leaderboard.tab.guild" } do
 			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 		end
+		-- the (i) text names the real rules: the daily cap, the minimum level and every reward
+		T.expect(placeholders(pl["leaderboard.week.rules"])).toEqual(placeholders(en["leaderboard.week.rules"]))
 	end)
 
 	T.it("finds the weekly board ids", function()
-		T.expect(Leaderboard.weekMapName(2963)).toBe("exp_week_2963")
-		T.expect(Leaderboard.weekMapName(2963) ~= Leaderboard.weekMapName(2964)).toBe(true)
-		local def, parts = Leaderboard.resolve("exp_week_2963")
-		T.expect(def).toBe(Leaderboards.get("exp_week"))
+		T.expect(Leaderboard.weekMapName(W)).toBe("week_2963")
+		T.expect(Leaderboard.guildWeekName(W)).toBe("guild_week_2963")
+		T.expect(Leaderboard.weekMapName(W) ~= Leaderboard.weekMapName(W + 1)).toBe(true)
+		local def, parts = Leaderboard.resolve("week_2963")
+		T.expect(def).toBe(Leaderboards.get("week"))
 		T.expect(parts).toEqual({ "2963" })
-		local tab: Leaderboards.TabDef? = nil
-		for _, t in Leaderboards.tabs do
-			if t.id == "week" then
-				tab = t
-			end
-		end
-		T.expect(tab ~= nil).toBe(true)
-		local weekTab = tab :: Leaderboards.TabDef
+		local gdef, gparts = Leaderboard.resolve("guild_week_2963")
+		T.expect(gdef).toBe(Leaderboards.get("guild_week"))
+		T.expect(gparts).toEqual({ "2963" })
+		local weekTab = Leaderboards.tabs[1]
+		T.expect(weekTab.id).toBe("week")
 		T.expect(weekTab.filter).toBeNil()
 		local weekDef = Leaderboards.get(weekTab.boards[1]) :: Leaderboards.BoardDef
-		T.expect(Leaderboard.instanceId(weekDef, Leaderboard.partsAt(weekDef, MONDAY + 3600))).toBe("exp_week_2963")
-		T.expect((Leaderboard.resolve("guild"))).toBe(Leaderboards.get("guild"))
-		-- a client reads only the boards the window builds: this week (or within READ_GRACE of its start)
+		T.expect(Leaderboard.instanceId(weekDef, Leaderboard.partsAt(weekDef, MONDAY + 3600))).toBe("week_2963")
 		local function readable(id: string, now: number): boolean
 			local d, p = Leaderboard.resolve(id)
 			return d ~= nil and Leaderboard.readable(d, p, now)
 		end
-		T.expect(readable("level", MONDAY)).toBe(true)
-		T.expect(readable("exp_week_2963", MONDAY + 86400)).toBe(true)
-		T.expect(readable("exp_week_2962", MONDAY + 60)).toBe(true)
-		T.expect(readable("exp_week_2962", MONDAY + Leaderboard.READ_GRACE + 60)).toBe(false)
-		T.expect(readable("exp_week_2964", MONDAY + 60)).toBe(false)
-		for _, bad in { "exp_week_2963_1", "exp_week_2963_4", "exp_week_abc", "exp_week_02963" } do
+		T.expect(readable("week_2963", MONDAY + 86400)).toBe(true)
+		T.expect(readable("guild_week_2963", MONDAY + 86400)).toBe(true)
+		T.expect(readable("week_2962", MONDAY + 60)).toBe(true)
+		T.expect(readable("week_2962", MONDAY + Leaderboard.READ_GRACE + 60)).toBe(false)
+		T.expect(readable("week_2964", MONDAY + 60)).toBe(false)
+		for _, bad in { "week_2963_1", "week_abc", "week_02963", "exp_week_2963" } do
 			T.expect({ bad, readable(bad, MONDAY + 60) }).toEqual({ bad, false })
 		end
-		T.expect(Leaderboard.readable(Leaderboards.get("exp_week") :: any, nil, MONDAY)).toBe(false)
+		T.expect(Leaderboard.readable(Leaderboards.get("week") :: any, nil, MONDAY)).toBe(false)
 	end)
 
-	T.it("counts levels gained on the level the EXP was earned at", function()
-		local need = Exp.expToNext
-		-- half a level on 20 is worth as much as half a level on 90
-		T.expect(Exp.levelsWorth(20, 0, need(20) / 2, MAX)).toBe(0.5)
-		T.expect(Exp.levelsWorth(90, 0, need(90) / 2, MAX)).toBe(0.5)
-		-- EXP crossing a level: the rest of the old level, then a share of the next one
-		local half = need(30) / 2
-		local gained = half + need(31) / 4
-		T.expect(math.abs(Exp.levelsWorth(30, half, gained, MAX) - 0.75) < 1e-9).toBe(true)
-		-- at the top level the last real step goes on
-		T.expect(Exp.levelsWorth(MAX, 0, need(MAX - 1), MAX)).toBe(1)
-		T.expect(math.abs(Exp.levelsWorth(MAX - 1, 0, need(MAX - 1) * 2, MAX) - 2) < 1e-9).toBe(true)
-		for _, bad in { 0, -5, 0 / 0, math.huge } do
-			T.expect(Exp.levelsWorth(10, 0, bad, MAX)).toBe(0)
-		end
-	end)
-
-	T.it("adds weekly levels without touching the input, converting an old state", function()
-		local first = Leaderboard.addWeekly(nil, 2963, 120, 0.25, 10)
-		T.expect(first).toEqual({ week = 2963, exp = 120, b = 0, lv = 0.25 })
-		local state = { week = 2963, exp = 500, b = 0, lv = 1.5 }
-		local more = Leaderboard.addWeekly(state, 2963, 40.7, 0.5, 30)
-		T.expect(more).toEqual({ week = 2963, exp = 540, b = 0, lv = 2 })
-		T.expect(state).toEqual({ week = 2963, exp = 500, b = 0, lv = 1.5 })
-		T.expect(Leaderboard.addWeekly(state, 2964, 10, 0.1, 30)).toEqual({ week = 2964, exp = 10, b = 0, lv = 0.1 })
-		for _, bad in { -50, 0 / 0, math.huge, 0 } do
-			T.expect(Leaderboard.addWeekly(state, 2963, bad, bad, 30)).toEqual(state)
-		end
-		-- a state from before 2026-12-13 (EXP only, a bracket) is counted on the current level
-		local old = { week = 2963, exp = Exp.expToNext(40) * 3, b = 3 }
-		local converted = Leaderboard.addWeekly(old :: any, 2963, 0, 0, 40)
-		T.expect(math.abs((converted.lv :: number) - 3) < 1e-9).toBe(true)
-		T.expect(converted.b).toBe(0)
-		T.expect(Leaderboard.weekScore({ level = 40, expWeek = old }, 2963)).toBe(30000)
-		T.expect(Leaderboard.weekScore({ expWeek = state }, 2963)).toBe(15000)
-		T.expect(Leaderboard.weekScore({ expWeek = state }, 2964)).toBe(0)
-		T.expect(Leaderboard.weekScore({}, 2963)).toBe(0)
-		T.expect(Leaderboard.formatLevels(34217)).toBe("3.42")
-		T.expect(Leaderboard.formatLevels(34217, ",")).toBe("3,42")
-		T.expect(Leaderboard.formatLevels(0)).toBe("0.00")
-	end)
-
-	T.it("builds the weekly entry and merges it as an absolute total", function()
-		local entry = Leaderboard.weeklyEntry({
+	T.it("builds the account's weekly entry and merges it as an absolute total", function()
+		local e = Leaderboard.weeklyEntry({
 			userId = 123,
-			slot = 2,
-			charId = "c1",
 			name = "Aria",
 			class = "Mage",
 			level = 30,
 			guildTag = "ORD",
-			score = 4321.9,
-			now = 50,
+			score = 4321,
+			at = MONDAY + 100,
+			week = W,
 		})
-		T.expect(entry.key).toBe("123_2")
-		T.expect(entry.sortKey).toBe(4321)
-		T.expect(entry.value).toEqual({
-			s = 4321,
-			m = { n = "Aria", c = "Mage", g = "ORD", l = 30, u = 123, t = 50 },
-			cid = "c1",
+		-- one entry per account, whatever character earned the points
+		T.expect(e.key).toBe("123_w")
+		T.expect((Leaderboard.parseKey(e.key))).toBe(123)
+		T.expect(WeekPoints.decode(e.sortKey)).toBe(4321)
+		T.expect(e.value).toEqual({
+			s = e.sortKey,
+			m = { n = "Aria", c = "Mage", g = "ORD", l = 30, t = 0 },
 		})
-		-- nothing stored -> the entry
-		T.expect(Leaderboard.mergeWeekly(nil, weekly(10, "c1"))).toEqual(weekly(10, "c1"))
-		-- a retry with the same total changes nothing
-		T.expect(Leaderboard.mergeWeekly(weekly(10, "c1"), weekly(10, "c1"))).toEqual(weekly(10, "c1"))
-		-- a later, higher total wins
-		T.expect(Leaderboard.mergeWeekly(weekly(10, "c1"), weekly(25, "c1"))).toEqual(weekly(25, "c1"))
+		T.expect(Leaderboard.mergeWeekly(nil, weekly(10))).toEqual(weekly(10))
+		T.expect(Leaderboard.mergeWeekly(weekly(10), weekly(10))).toEqual(weekly(10))
+		T.expect(Leaderboard.mergeWeekly(weekly(10), weekly(25))).toEqual(weekly(25))
 		-- an older, lower total from another server never replaces a higher one
-		T.expect(Leaderboard.mergeWeekly(weekly(25, "c1"), weekly(10, "c1"))).toBeNil()
-		-- a new character on the slot replaces the entry of the deleted one
-		T.expect(Leaderboard.mergeWeekly(weekly(25, "c1"), weekly(3, "c2"))).toEqual(weekly(3, "c2"))
+		T.expect(Leaderboard.mergeWeekly(weekly(25), weekly(10))).toBeNil()
 	end)
 
 	T.it("claims the payout lock once, lets a stale lock be taken over and keeps what was sent", function()
@@ -693,118 +668,167 @@ T.describe("S125 weekly EXP and the guild board", function()
 		T.expect(err).toBeNil()
 		T.expect(record).toEqual({ state = "claimed", job = "jobA", at = 1000, sent = {}, winners = {} })
 		local claimed =
-			{ state = "claimed", job = "jobA", at = 1000, sent = { ["1_1"] = true }, winners = { { b = 1 } } }
+			{ state = "claimed", job = "jobA", at = 1000, sent = { ["1_w"] = true }, winners = { { p = 1 } } }
 		T.expect({ Leaderboard.claimPayout(claimed, "jobB", 1100, 900) }).toEqual({ nil, "busy" })
 		local taken = Leaderboard.claimPayout(claimed, "jobB", 2000, 900)
 		T.expect(taken.job).toBe("jobB")
-		T.expect(taken.at).toBe(2000)
-		T.expect(taken.sent).toEqual({ ["1_1"] = true })
-		T.expect(taken.winners).toEqual({ { b = 1 } })
+		T.expect(taken.sent).toEqual({ ["1_w"] = true })
+		T.expect(taken.winners).toEqual({ { p = 1 } })
 		T.expect(claimed.job).toBe("jobA")
-		local again = Leaderboard.claimPayout(claimed, "jobA", 1100, 900)
-		T.expect(again.job).toBe("jobA")
-		T.expect(again.sent).toEqual({ ["1_1"] = true })
 		T.expect({ Leaderboard.claimPayout({ state = "done" }, "jobA", 1100, 900) }).toEqual({ nil, "done" })
 		local reset = Leaderboard.claimPayout({ state = "reset", at = 1 }, "jobC", 5, 900)
 		T.expect(reset.state).toBe("claimed")
 	end)
 
-	T.it("plans the top three with shards and a title until a week after the next Monday", function()
-		local W = 2963
-		local function e(key: string, s: number, cid: string?): { key: string, value: any }
-			return { key = key, value = { s = s, m = { n = key, c = "Mage", l = 30, u = 0, t = 0 }, cid = cid } }
+	T.it("plans the top three with shards and a title and places 4-10 with the band's shards", function()
+		local function e(key: string, points: number, at: number?): { key: string, value: any }
+			return {
+				key = key,
+				value = { s = WeekPoints.encode(points, at or MONDAY + 60, W), m = { n = key, c = "Mage", l = 30 } },
+			}
 		end
 		local top = {
-			e("20_1", 300, "c"),
-			e("21_1", 0, "d"),
-			e("bad", 999, "x"),
-			e("22_1", 300, "e"),
-			e("23_1", 300, "f"),
-			e("24_1", 700, "g"),
+			e("20_w", 3000, MONDAY + 50),
+			e("21_w", 0),
+			e("bad", 9999),
+			e("22_w", 3000, MONDAY + 70),
+			e("23_w", 3000, MONDAY + 90),
+			e("24_w", 7000),
 		}
+		for i = 30, 40 do
+			table.insert(top, e(`{i}_w`, 100 - i))
+		end
 		local plan = Leaderboard.payoutPlan(W, top)
-		T.expect(#plan).toBe(3)
+		T.expect(#plan).toBe(10)
 		local untilTs = Time.weekStart(W + 1) + 7 * 86400
 		local got = {}
 		for _, p in plan do
-			table.insert(got, { p.place, p.key, p.userId, p.charId, p.shards, p.title, p.untilTs, p.score })
+			table.insert(got, { p.place, p.key, p.userId, p.shards, p.title or false, p.score })
 		end
 		T.expect(got).toEqual({
-			{ 1, "24_1", 24, "g", 300, "weekly_diligent", untilTs, 700 },
-			{ 2, "20_1", 20, "c", 200, "weekly_diligent", untilTs, 300 },
-			{ 3, "22_1", 22, "e", 100, "weekly_diligent", untilTs, 300 },
-		})
+			-- equal points: who got there first is higher
+			{ 1, "24_w", 24, 300, "weekly_diligent", 7000 },
+			{ 2, "20_w", 20, 200, "weekly_diligent", 3000 },
+			{ 3, "22_w", 22, 100, "weekly_diligent", 3000 },
+			{ 4, "23_w", 23, 40, false, 3000 },
+			{ 5, "30_w", 30, 40, false, 70 },
+			{ 6, "31_w", 31, 40, false, 69 },
+			{ 7, "32_w", 32, 40, false, 68 },
+			{ 8, "33_w", 33, 40, false, 67 },
+			{ 9, "34_w", 34, 40, false, 66 },
+			{ 10, "35_w", 35, 40, false, 65 },
+		} :: any)
+		T.expect(plan[1].untilTs).toBe(untilTs)
 		T.expect(Leaderboard.payoutPlan(W, top)).toEqual(plan)
 		T.expect(#Leaderboard.payoutPlan(W, {})).toBe(0)
-		local user = Leaderboard.parseKey("123_2")
-		T.expect(user).toBe(123)
 		local winners = Leaderboard.winnersOf(plan)
-		T.expect(winners[1]).toEqual({ p = 1, n = "24_1", c = "Mage", l = 30, e = 700 })
+		T.expect(winners[1]).toEqual({ p = 1, n = "24_w", c = "Mage", l = 30, e = 7000, k = "pts" })
 		for _, w in winners do
 			for key in w do
-				T.expect({ key, key ~= "userId" and key ~= "key" and key ~= "charId" }).toEqual({ key, true })
+				T.expect({ key, key ~= "userId" and key ~= "key" }).toEqual({ key, true })
 			end
 		end
-		local rows = Leaderboard.winnerRows(winners)
+		local rows = Leaderboard.winnerRows(winners, 3)
 		T.expect(#rows).toBe(3)
-		T.expect({ rows[1].r, rows[1].s, rows[1].c }).toEqual({ 1, 700, "@class.Mage.name" })
-		-- winners of the old brackets (EXP) are not shown
+		T.expect({ rows[1].r, rows[1].s, rows[1].c }).toEqual({ 1, 7000, "@class.Mage.name" })
+		-- winners of the old rules (levels or EXP) are not shown
 		T.expect(#Leaderboard.winnerRows({ { b = 2, p = 1, n = "Old", e = 900 } })).toBe(0)
 		T.expect(#Leaderboard.winnerRows(nil)).toBe(0)
 	end)
 
-	T.it("uses the S98 week", function()
-		T.expect(Leaderboard.weekEndsIn(Time.weekStart(2963))).toBe(7 * 86400)
+	T.it("gives the own line: rank or top N%, the goals, the points left today", function()
+		T.expect(Leaderboard.weekEndsIn(Time.weekStart(W))).toBe(7 * 86400)
 		T.expect(Leaderboard.weekEndsIn(MONDAY + 3600)).toBe(7 * 86400 - 3600)
-		T.expect(Time.weekNumber(MONDAY + 3600)).toBe(2963)
 		T.expect(Leaderboard.PARTS.week({ now = MONDAY + 3600 })).toBe("2963")
-		local me = Leaderboard.weekMe(
-			{ level = 50, expWeek = { week = 2963, exp = 77, b = 0, lv = 1.25 } },
-			{},
-			2963,
-			false
-		)
-		T.expect(me).toEqual({ s = 12500 })
-		T.expect(Leaderboard.weekMe({ level = 50 }, {}, 2963, true)).toEqual({ hidden = true })
+		local now = MONDAY + 3600
+		local state = WeekPoints.new()
+		state = (WeekPoints.gain(state, now, 40, WeekPoints.rate(40) * 150))
+		T.expect(WeekPoints.score(state, W)).toBe(1500)
+		local scores = {}
+		for i = 1, 100 do
+			table.insert(scores, i * 100)
+		end
+		local dist = WeekPoints.dist(scores, W, now)
+		local me = Leaderboard.weekMe(state, 40, {}, W, false, dist, now)
+		T.expect(me.s).toBe(1500)
+		T.expect(me.r).toBeNil()
+		T.expect(me.pct).toBe(86)
+		T.expect(me.cut).toBe(9100)
+		T.expect(me.toTop).toBe(7600)
+		T.expect(me.reach).toBe(1)
+		T.expect(me.got).toBe(0)
+		T.expect(me.today).toBe(210)
+		T.expect(me.n).toBe(100)
+		T.expect(me.below).toBeNil()
+		-- on the board: the place, no percent
+		local rows = { { r = 1, n = "X", s = 9000 }, { r = 2, n = "Me", s = 1500, mine = true } } :: { Leaderboard.Row }
+		local onBoard = Leaderboard.weekMe(state, 40, rows, W, false, dist, now)
+		T.expect({ onBoard.r, onBoard.pct }).toEqual({ 2, nil } :: any)
+		-- a distribution of another week is not used
+		local old = Leaderboard.weekMe(state, 40, {}, W, false, WeekPoints.dist(scores, W - 1, now), now)
+		T.expect({ old.pct, old.cut, old.n }).toEqual({ nil, nil, nil } :: any)
+		T.expect(Leaderboard.weekMe(state, 5, {}, W, false, nil, now).below).toBe(10)
+		T.expect(Leaderboard.weekMe(state, 40, {}, W, true, nil, now)).toEqual({ hidden = true })
+		T.expect(Leaderboard.weekMe(nil, 40, {}, W, false, nil, now).s).toBe(0)
 	end)
 
-	T.it("scores a guild by its highest member levels, the older guild first on a tie", function()
-		local members = {}
+	T.it("scores a guild's week by its best members' points, a member's points only grow", function()
+		local points = {}
 		for i = 1, 12 do
-			members[`m{i}`] = { level = i * 5 }
+			points[tostring(i)] = i * 50
 		end
-		T.expect(Leaderboard.guildScore(members)).toBe(15 + 20 + 25 + 30 + 35 + 40 + 45 + 50 + 55 + 60)
-		T.expect(Leaderboard.guildScore({ a = { level = 10 }, b = { level = 20 }, c = { level = 7 } })).toBe(37)
-		T.expect(Leaderboard.guildScore({})).toBe(0)
-		T.expect(Leaderboard.guildScore(nil)).toBe(0)
-		local high = Leaderboard.encodeGuild(300, 5000)
-		local low = Leaderboard.encodeGuild(299, 1)
-		local older = Leaderboard.encodeGuild(300, 4000)
-		T.expect(high > low).toBe(true)
-		T.expect(older > high).toBe(true)
-		T.expect(Leaderboard.decodeGuild(high)).toBe(300)
-		T.expect(Leaderboard.decodeGuild(Leaderboard.encodeGuild(0, MONDAY))).toBe(0)
-		local max = Leaderboard.encodeGuild(1000, 0)
-		T.expect(max < 2 ^ 53).toBe(true)
-		T.expect(Leaderboard.decodeGuild(max)).toBe(1000)
+		T.expect(Leaderboard.guildWeekScore(points, 10)).toBe(150 + 200 + 250 + 300 + 350 + 400 + 450 + 500 + 550 + 600)
+		T.expect(Leaderboard.guildWeekScore({ a = 10, b = 20, c = 0 }, 10)).toBe(30)
+		T.expect(Leaderboard.guildWeekScore({}, 10)).toBe(0)
+		T.expect(Leaderboard.guildWeekScore(nil, 10)).toBe(0)
+		local meta = { n = "Order", g = "ORD", l = 60, m = 3, t = 0 }
+		local first = Leaderboard.mergeGuildWeek(nil, 7, 1200, meta) :: Leaderboard.GuildWeekValue
+		T.expect(first.p).toEqual({ ["7"] = 1200 })
+		local more = Leaderboard.mergeGuildWeek(first, 8, 800, meta) :: Leaderboard.GuildWeekValue
+		T.expect(more.p).toEqual({ ["7"] = 1200, ["8"] = 800 })
+		T.expect(more.s).toBe(Leaderboard.guildWeekScore(more.p))
+		-- a retried or older lower write changes nothing
+		T.expect(Leaderboard.mergeGuildWeek(more, 7, 1000, meta)).toBeNil()
+		T.expect(Leaderboard.mergeGuildWeek(more, 7, 1200, meta)).toBeNil()
+		-- a member who left is dropped when the member list is given
+		local left = Leaderboard.mergeGuildWeek(more, 7, 1300, meta, { ["7"] = true }) :: Leaderboard.GuildWeekValue
+		T.expect(left.p).toEqual({ ["7"] = 1300 })
 		T.expect(Leaderboard.guildKey("abc")).toBe("g_abc")
 		T.expect((Leaderboard.parseKey("g_abc"))).toBeNil()
-		local def = Leaderboards.get("guild") :: Leaderboards.BoardDef
-		local rows = Leaderboard.rows(def, { { key = "g_abc", score = high } }, function()
-			return { n = "Order", g = "ORD", l = 60, m = 12, t = 0 }
+		local def = Leaderboards.get("guild_week") :: Leaderboards.BoardDef
+		local rows = Leaderboard.rows(def, { { key = "g_abc", score = 2000, value = meta } }, function()
+			return nil
 		end, function()
 			return false
 		end, "g_abc")
-		T.expect({ rows[1].s, rows[1].m, rows[1].g, rows[1].n, rows[1].mine })
-			.toEqual({ 300, 12, "ORD", "Order", true })
+		T.expect({ rows[1].s, rows[1].m, rows[1].g, rows[1].n, rows[1].mine, rows[1].c })
+			.toEqual({ 2000, 3, "ORD", "Order", true, nil } :: any)
 		T.expect(Leaderboard.guildMe(nil, rows)).toEqual({ none = true })
-		T.expect(Leaderboard.guildMe({ members = { a = { level = 9 } } }, rows)).toEqual({ r = 1, s = 9 })
+		T.expect(Leaderboard.guildMe({ members = {} }, rows)).toEqual({ r = 1, s = 2000 })
+		T.expect(Leaderboard.guildMe({ members = {} }, {}, 55)).toEqual({ s = 55 })
+		-- the "Guild" filter: one row per account (its highest character), by the week's points
+		local members = {
+			c1 = { userId = 7, name = "Low", class = "Mage", level = 20 },
+			c2 = { userId = 7, name = "High", class = "Warrior", level = 50 },
+			c3 = { userId = 8, name = "Other", class = "Cleric", level = 30 },
+			c4 = { userId = 9, name = "Idle", class = "Hunter", level = 40 },
+		}
+		local memberRows = Leaderboard.guildMemberRows(members, { ["7"] = 1300, ["8"] = 2000 }, 7)
+		local got = {}
+		for _, r in memberRows do
+			table.insert(got, { r.r, r.n, r.s, r.mine or false })
+		end
+		T.expect(got).toEqual({ { 1, "Other", 2000, false }, { 2, "High", 1300, true }, { 3, "Idle", 0, false } })
 	end)
 
-	T.it("reads the weekly metadata from the entry itself", function()
-		local def = Leaderboards.get("exp_week") :: Leaderboards.BoardDef
+	T.it("reads the weekly metadata from the entry itself and shows whole points", function()
+		local def = Leaderboards.get("week") :: Leaderboards.BoardDef
 		local rows = Leaderboard.rows(def, {
-			{ key = "5_1", score = 900, value = { n = "Week", c = "Hunter", l = 33, u = 5, t = 0 } },
+			{
+				key = "5_w",
+				score = WeekPoints.encode(900, MONDAY + 10, W),
+				value = { n = "Week", c = "Hunter", l = 33, t = 0 },
+			},
 		}, function()
 			return { n = "Stale", c = "Mage", l = 1, t = 0 }
 		end, function()
@@ -813,17 +837,18 @@ T.describe("S125 weekly EXP and the guild board", function()
 		T.expect({ rows[1].n, rows[1].c, rows[1].l, rows[1].s }).toEqual({ "Week", "@class.Hunter.name", 33, 900 })
 	end)
 
-	T.it("adds the weekly and timed title fields from the template, without a migration", function()
-		local template = AccountSchema.characterTemplate()
-		T.expect(template.expWeek).toEqual({ week = 0, exp = 0, b = 0 })
-		T.expect(template.timedTitles).toEqual({})
+	T.it("keeps the week per account in the save, from the template without a migration", function()
+		local template = AccountSchema.accountTemplate() :: any
+		T.expect(template.weekPts).toEqual(WeekPoints.new())
+		local character = AccountSchema.characterTemplate()
+		T.expect(character.timedTitles).toEqual({})
 		T.expect(AccountSchema.CURRENT).toBe(14) -- S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
 		local data: any = {
 			schema = AccountSchema.CURRENT,
 			characters = { ["1"] = { id = "x", name = "Old", class = "Mage", level = 40 } },
 		}
 		AccountSchema.migrate(data)
-		T.expect(data.characters["1"].expWeek).toEqual({ week = 0, exp = 0, b = 0 })
+		T.expect(data.weekPts).toEqual(WeekPoints.new())
 		T.expect(data.characters["1"].timedTitles).toEqual({})
 		T.expect(data.characters["1"].level).toBe(40)
 	end)
@@ -832,6 +857,7 @@ T.describe("S125 weekly EXP and the guild board", function()
 		local a = Leaderboard.fakeWeekly(40, MONDAY)
 		T.expect(a).toEqual(Leaderboard.fakeWeekly(40, MONDAY))
 		for i, f in a do
+			T.expect(string.sub(f.key, -2)).toBe("_w")
 			if i > 1 then
 				T.expect(f.value.s < a[i - 1].value.s).toBe(true)
 			end
@@ -839,7 +865,8 @@ T.describe("S125 weekly EXP and the guild board", function()
 		local g = Leaderboard.fakeGuilds(40, MONDAY)
 		T.expect(#g).toBe(30)
 		T.expect(g[1].key).toBe("g_fake1")
-		T.expect(Leaderboard.decodeGuild(g[1].score) > Leaderboard.decodeGuild(g[2].score)).toBe(true)
+		T.expect(g[1].value.s > g[2].value.s).toBe(true)
+		T.expect(g[1].value.s).toBe(Leaderboard.guildWeekScore(g[1].value.p))
 	end)
 end)
 
@@ -859,9 +886,9 @@ T.describe("S126 arena boards", function()
 		T.expect(Leaderboard.PARTS.season({ now = 1793491200 })).toBe("202611")
 		T.expect(Leaderboard.PARTS.arenaBracket({ now = 0, arenaBracket = "60_79" })).toBe("60_79")
 		T.expect(Leaderboard.PARTS.arenaBracket({ now = 0, level = 45 })).toBe("40_59")
-		-- the S125 weekly ids keep resolving
-		local week, weekParts = Leaderboard.resolve("exp_week_2963")
-		T.expect(week).toBe(Leaderboards.get("exp_week"))
+		-- the weekly ids keep resolving
+		local week, weekParts = Leaderboard.resolve("week_2963")
+		T.expect(week).toBe(Leaderboards.get("week"))
 		T.expect(weekParts).toEqual({ "2963" })
 	end)
 
@@ -940,43 +967,13 @@ T.describe("S126 arena boards", function()
 	end)
 end)
 
-T.describe("Leaderboard playtime (S156)", function()
-	T.it("scores whole minutes, nothing under a minute", function()
-		local score = Leaderboard.SCORERS.playtime
-		T.expect(score({ playtime = 59 }, 0)).toBe(nil)
-		T.expect(score({ playtime = 125 }, 0)).toBe(2)
-		T.expect(score({}, 0)).toBe(nil)
-	end)
-	T.it("has a board, a tab and both languages", function()
-		local def = Leaderboards.get("playtime")
-		T.expect(def ~= nil).toBe(true)
-		T.expect((def :: any).score).toBe("playtime")
-		T.expect((def :: any).format).toBe("time")
-		local found = false
+T.describe("Leaderboard playtime (S156, removed in powroty/rankingi)", function()
+	T.it("has no board or tab that rewards time in the game", function()
+		T.expect(Leaderboards.get("playtime")).toBeNil()
+		T.expect((Leaderboard.SCORERS :: any).playtime).toBeNil()
 		for _, tab in Leaderboards.tabs do
-			if tab.id == "playtime" then
-				found = true
-			end
+			T.expect(tab.id ~= "playtime").toBe(true)
 		end
-		T.expect(found).toBe(true)
-		for _, key in
-			{ "leaderboard.board.playtime", "leaderboard.tab.playtime", "leaderboard.col.time", "leaderboard.time.you" }
-		do
-			T.expect(pl[key] ~= nil and en[key] ~= nil).toBe(true)
-			T.expect(placeholders(pl[key])).toEqual(placeholders(en[key]))
-		end
-	end)
-	T.it("gives the own place and minutes", function()
-		local def = Leaderboards.get("playtime") :: any
-		local rows = Leaderboard.rows(def, { entry("1_1", 300), entry("2_1", 90) }, function()
-			return nil
-		end, function()
-			return false
-		end, "2_1")
-		local me = Leaderboard.timeMe({ level = 30, playtime = 90 * 60 + 20 }, rows, CFG, false)
-		T.expect(me.r).toBe(2)
-		T.expect(me.s).toBe(90)
-		T.expect(Leaderboard.timeMe({ level = 1, playtime = 600 }, rows, CFG, false).below).toBe(CFG.minLevel)
 	end)
 end)
 

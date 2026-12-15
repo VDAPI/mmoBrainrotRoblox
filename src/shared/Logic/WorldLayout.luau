@@ -39,7 +39,6 @@ WorldLayout.ROW = 48
 WorldLayout.ROW_TALL = 64
 -- A scrolling tab strip (Components/Tabs `Scroll`, the bar's room under the row) and a plain one.
 local STRIP = WindowFrame.tabStrip(true).height
-local TOUCH_ROW = 44 -- Theme.Size.MinTouch: a row holding touch buttons (the arena's mode switch on a phone)
 local TABS = WindowFrame.tabStrip(false).height
 
 -- The device of a screen: a touch screen is a phone while compact (UI/PhoneLayout.Compact).
@@ -73,30 +72,30 @@ function WorldLayout.section(device: Device, open: boolean, body: number, summar
 end
 
 -- Rankings ---------------------------------------------------------------------------------------------------------
--- PC: the tab column on the left (`side`, the board 12 px right of it); touch: the tab strip on top (`strip`, the board
--- 8 px under it; both WindowFrame.tabStrip with the bar's room). The board: the title with its (i), the filter strip
--- (on a phone the window's title bar button, Components/Window HeaderAction, steps through the filter, so the strip
--- keeps the screen's width), the column heads, the rows (the podium of the first three is a Section in the list:
--- rankPodium, folded on a phone) and the footer (PC: the week's countdown, my place, the update time; a phone keeps
--- only my place, the countdown goes into the title row, the update time behind the title's (i)).
--- 2026-12-15 arena_ranking_wdr: `modes` = the board has a mode switch (the arena tab).
--- Review 2026-11-10: the weekly board's rewards line (`rewards`, its height at the top of the rows: Small 17 and its
--- padding 6, one line) shows on PC and a tablet only; a phone keeps its rows, the rewards are behind the title's (i).
+-- powroty/rankingi 2026-12-15 (5 tabs): the tab strip on top on every device (`strip`, the board 8 px under it). The
+-- board: the title with its (i) and the end of the week / season, the filter strip (`filter`: the classes, the arena
+-- brackets; the week's "All / Guild" is the window's title bar button), the column heads (`head`, none on a phone), the
+-- rows (on PC and a tablet the podium is a Section in the list, `podium` its body; a phone has none and keeps 1-3 in
+-- the table), the pinned own row "You" (`pinned`, always visible), and on PC and a tablet the update time (`footer`).
+-- The week shows the card "Your week" on the right (`card` wide, on a phone too: its screen is wide and short), the
+-- last week's winners folded at its bottom.
+-- 2026-12-15 arena_ranking_wdr: `modes` = the board has a mode switch (the arena tab, "1 na 1 | 3 na 3"), left of
+-- the brackets in the filter row (WorldLayout.MODE_SWITCH); the filter row exists on every device, so no extra room.
 export type Rankings = {
-	side: number,
 	strip: number,
 	title: number,
 	filter: number,
+	card: number,
 	headTop: number,
 	head: number,
+	pinned: number,
 	footer: number,
 	footerLines: number,
 	podium: number,
-	rewards: number,
 	list: List,
 }
 
-WorldLayout.REWARDS_LINE = 23
+WorldLayout.RANK_CARD = 250 -- the week's card
 -- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch: two buttons ("1 na 1", "3 na 3") and the gap between.
 WorldLayout.MODE_SWITCH = table.freeze({ button = 72, gap = 4, width = 148 })
 
@@ -104,36 +103,34 @@ function WorldLayout.rankings(
 	content: Size,
 	device: Device,
 	filter: boolean,
-	info: boolean,
-	rewards: boolean?,
+	_info: boolean,
+	week: boolean?,
 	modes: boolean?
 ): Rankings
 	local touch = device ~= "pc"
 	local phone = device == "phone"
-	local strip = if touch then STRIP else 0
-	local board = content.h - (if touch then strip + 8 else 0)
-	-- 2026-12-15 arena_ranking_wdr (audit P3): a board with modes (the arena: "1 na 1 | 3 na 3") has its mode switch
-	-- in the filter row on PC and a tablet (left of the brackets); a phone has no filter row (its bracket is the title
-	-- bar's button), so the switch stands at the right of its title row, which grows to a touch button's height
-	local title = if phone then (if modes then TOUCH_ROW else 30) else 34
-	local filterH = if filter and not phone then STRIP else 0
+	local strip = STRIP
+	local board = content.h - (strip + 8)
+	local title = if phone then 30 else 34
+	local filterH = if filter or modes then STRIP else 0
 	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0)
-	local head = if phone then 26 else 30
-	local footerLines = if phone then 1 elseif info then 3 else 2
-	local footer = footerLines * 22 + (if phone then 0 else 4)
+	local head = if phone then 0 else 30
+	local row = if touch then 44 else 40
+	local footerLines = if phone then 0 else 1
+	local footer = footerLines * 22
 	local top = headTop + head + 2
 	return {
-		side = if touch then 0 else 200,
 		strip = strip,
 		title = title,
 		filter = filterH,
+		card = if week then WorldLayout.RANK_CARD else 0,
 		headTop = headTop,
 		head = head,
+		pinned = row,
 		footer = footer,
 		footerLines = footerLines,
-		podium = (if touch then 104 else 118) + 8,
-		rewards = if rewards and not phone then WorldLayout.REWARDS_LINE else 0,
-		list = { top = top, height = board - top - footer - 2, row = if touch then 44 else 40, gap = 2 },
+		podium = if phone then 0 else (if touch then 104 else 118) + 8,
+		list = { top = top, height = board - top - row - 4 - footer, row = row, gap = 2 },
 	}
 end
 

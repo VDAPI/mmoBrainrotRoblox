@@ -11,9 +11,9 @@
 --   * rows for the window: exclusions, metadata, the own row, the position or "outside the top";
 --   * short lists (Hall of Fame): first `max` forever or the latest `max`, ordered by the moment (idempotent);
 --   * the panels of the town board.
---   * S125: the weekly ranking (owner 2026-12-13: one board, levels gained; the character's week, the entry and its
---     merge, the payout lock and plan) and the guild
---     score (sum of the highest member levels, older guild first on a tie).
+--   * S125, powroty/rankingi 2026-12-15: the weekly ranking of Diligence Points per account (Logic/WeekPoints: the
+--     entry, its merge, the payout lock and plan with places 1-3 and 4-10, the player's line with "top N%") and the
+--     guilds by the week (the sum of the best members' points, the "Guild" filter's rows).
 
 local Arena = require("../Data/Arena")
 local Classes = require("../Data/Classes")
@@ -21,6 +21,7 @@ local Config = require("../Config")
 local Exp = require("./Exp")
 local Leaderboards = require("../Data/Leaderboards")
 local Time = require("./Time")
+local WeekPoints = require("./WeekPoints")
 
 export type BoardDef = Leaderboards.BoardDef
 export type TabDef = Leaderboards.TabDef
@@ -62,8 +63,10 @@ export type Row = {
 }
 -- The player's own line: rank, or level and percent outside the top, or below the minimum level, or hidden; for lists
 -- the free places left.
--- S125: `s` = own weekly levels gained (x Data/Leaderboards.WEEK_SCALE) / guild score, `none` = no guild (the guild
--- board).
+-- S125: `s` = own week points (x Data/Leaderboards.WEEK_SCALE) / guild score, `none` = no guild (the guild board).
+-- powroty/rankingi (the week): `pct` = "top N%" outside the rows, `toTop` = points x SCALE missing to the top-share
+-- line (`cut` = that line), `got` / `reach` = goals claimed / reached, `today` = whole points left today, `n` =
+-- accounts in the week.
 export type Me = {
 	r: number?,
 	l: number?,
@@ -74,6 +77,13 @@ export type Me = {
 	s: number?,
 	none: boolean?,
 	need: number?, -- 2026-12-15 arena_ranking_wdr: arena rated matches of the mode still missing to be on its board
+	pct: number?,
+	toTop: number?,
+	got: number?,
+	reach: number?,
+	today: number?,
+	n: number?,
+	cut: number?, -- the lowest points x SCALE inside the top share (the week's distribution)
 }
 export type Snapshot = {
 	id: string,
@@ -164,11 +174,6 @@ end
 Leaderboard.SCORERS = table.freeze({
 	level = function(c: any, now: number): number?
 		return Leaderboard.levelScore(c.level, c.exp, c.reached100At, now)
-	end,
-	-- S156: whole minutes in the world (CharacterService adds the session time to `playtime`)
-	playtime = function(c: any, _now: number): number?
-		local minutes = math.floor((tonumber(c.playtime) or 0) / 60)
-		return if minutes > 0 then minutes else nil
 	end,
 }) :: { [string]: (character: any, now: number) -> number? }
 
@@ -638,15 +643,17 @@ function Leaderboard.rows(
 			row.l = level
 			row.p = if frac then math.floor(frac * 100) else nil
 		elseif def.format == "guild" then
-			-- S125: the decoded sum of levels, the members and the highest level from the metadata
-			row.s = Leaderboard.decodeGuild(e.score)
+			-- powroty/rankingi: the guild's week points x SCALE, the members and the highest level from the metadata
 			row.l = if meta then meta.l else nil
 			row.m = if meta then meta.m else nil
 			row.v = if meta then meta.v else nil
 			row.c = nil
-		elseif def.format == "int" or def.format == "rating" or def.format == "time" or def.format == "levels" then
-			-- S125: weekly levels gained, the level at the last write; S126: the arena rating, the level at the last write; S156
-			-- minutes played
+		elseif def.format == "points" then
+			-- powroty/rankingi: the account's week points x SCALE (the sort key decoded), the level at the last write
+			row.s = WeekPoints.decode(e.score)
+			row.l = if meta then meta.l else nil
+		elseif def.format == "int" or def.format == "rating" then
+			-- S126: the arena rating, the level at the last write
 			row.l = if meta then meta.l else nil
 		end
 		table.insert(out, row)
@@ -735,18 +742,6 @@ function Leaderboard.me(character: any, rows: { Row }, cfg: Cfg, excluded: boole
 		pct = if need > 0 then math.clamp(math.floor((tonumber(character.exp) or 0) / need * 100), 0, 99) else 0
 	end
 	return { l = level, p = pct }
-end
-
--- S156: the player's line under the playtime board: the rank (from the rows) and the own minutes in `s`.
-function Leaderboard.timeMe(character: any, rows: { Row }, cfg: Cfg, excluded: boolean): Me
-	if excluded then
-		return { hidden = true }
-	end
-	if not Leaderboard.eligible(character, cfg) then
-		return { below = cfg.minLevel }
-	end
-	local minutes = Leaderboard.SCORERS.playtime(character, 0) or 0
-	return { r = Leaderboard.rankOf(rows), s = minutes }
 end
 
 -- S126: the player's line under an arena board: the rank (from the rows) and the own rating; `below` = the arena
@@ -917,57 +912,57 @@ function Leaderboard.fakeEntries(n: number, now: number): { { key: string, score
 	return out
 end
 
--- B10. Weekly ranking (S125) ----------------------------------------------------------------------------------------
+-- B10. Weekly ranking (S125; powroty/rankingi 2026-12-15: Diligence Points per account) ------------------------------
 
--- Owner 2026-12-13: one weekly board, the score = levels gained this week (Exp.levelsWorth summed) x WEEK_SCALE.
--- The value of a weekly entry (MemoryStore SortedMap, the shape of Stores.sorted { s, m } plus `cid`): the week's score,
--- the metadata (short keys: MemoryStore counts bytes) and the character id (a slot key comes back for a new character).
-export type WeeklyValue = { s: number, m: Meta, cid: string? }
--- The character's week: `exp` = EXP gained, `lv` = levels gained (a fraction; nil in a state from before 2026-12-13,
--- then Leaderboard.weekLevels converts `exp` on the current level), `b` = no longer used (the old bracket).
-export type ExpWeek = { week: number, exp: number, b: number, lv: number? }
+-- The value of a weekly entry (MemoryStore SortedMap, the shape of Stores.sorted): the sort key (Logic/WeekPoints.encode
+-- of the account's points) and short metadata (MemoryStore counts bytes: name, class, guild tag, level only).
+export type WeeklyValue = { s: number, m: Meta }
 export type WeeklyInput = {
 	userId: number,
-	slot: number | string,
-	charId: string,
 	name: string,
 	class: string,
 	level: number,
 	guildTag: string?,
-	score: number, -- levels gained x WEEK_SCALE (Leaderboard.weekScore)
-	now: number,
+	score: number, -- points x WeekPoints.SCALE (whole)
+	at: number, -- when the points last grew
+	week: number,
 }
--- One reward of a weekly payout (server only: userId and key never reach a client).
+-- One reward of a weekly payout (server only: userId and key never reach a client). `title` = nil for places
+-- without a title (the band 4-10).
 export type Payout = {
 	key: string,
 	userId: number,
-	charId: string?,
 	place: number,
 	shards: number,
-	title: string,
+	title: string?,
 	untilTs: number,
 	name: string,
 	class: string?,
 	level: number?,
 	score: number,
 }
--- A winner as the payout record keeps it for the Rankings window: place, name, class, level, `e` = score. Records
--- from before 2026-12-13 also hold `b` (the bracket; `e` was EXP then): those are not shown.
-export type Winner = { b: number?, p: number, n: string, c: string?, l: number?, e: number }
-export type Rewards = { shards: { number }, title: string, titleDays: number }
+-- A winner as the payout record keeps it for the Rankings window: place, name, class, level, `e` = points x SCALE,
+-- `k` = "pts" (records from before 2026-12-15 hold levels or EXP in `e`: those are not shown).
+export type Winner = { b: number?, p: number, n: string, c: string?, l: number?, e: number, k: string? }
+export type Band = { from: number, to: number, shards: number }
+export type Rewards = { shards: { number }, title: string, titleDays: number, band: Band? }
 
--- The instance id of the weekly board of `week`, e.g. "exp_week_2963"; Stores.sorted adds the store prefix,
+-- The entry key of an account on the weekly board ("<userId>_w": parseKey reads the user back).
+function Leaderboard.weekKey(userId: number): string
+	return `{math.floor(userId)}_w`
+end
+
+-- The instance id of the weekly board of `week`, e.g. "week_2963"; Stores.sorted adds the store prefix,
 -- tools/rankings_fetch builds the same name.
 function Leaderboard.weekMapName(week: number): string
-	local def = Leaderboards.get("exp_week") :: BoardDef
+	local def = Leaderboards.get("week") :: BoardDef
 	return Leaderboard.instanceId(def, { tostring(week) })
 end
 
--- "3,42" / "3.42": a weekly score (levels x WEEK_SCALE) with two decimals.
-function Leaderboard.formatLevels(score: number, decimal: string?): string
-	local v = math.max(0, tonumber(score) or 0) / Leaderboards.WEEK_SCALE
-	local text = string.format("%.2f", math.floor(v * 100) / 100)
-	return if decimal then (string.gsub(text, "%.", decimal)) else text
+-- The instance id of the guilds' board of `week` ("guild_week_2963").
+function Leaderboard.guildWeekName(week: number): string
+	local def = Leaderboards.get("guild_week") :: BoardDef
+	return Leaderboard.instanceId(def, { tostring(week) })
 end
 
 -- Whether EXP of this LevelService.GiveExp source counts for the week (Data/Leaderboards.WEEK_SOURCES allowlist).
@@ -975,90 +970,27 @@ function Leaderboard.countsForWeek(source: string?): boolean
 	return source ~= nil and Leaderboards.WEEK_SOURCES[source] == true
 end
 
-local function finite(x: any): number
-	local n = tonumber(x) or 0
-	if n ~= n or n == math.huge or n == -math.huge then
-		return 0
-	end
-	return n
-end
-
--- The levels gained in a state of `week` (0 for another week). A state from before 2026-12-13 has only `exp`: it is
--- divided by expToNext of `level` (the current one) - the closest guess, and it keeps the running week (owner: recalculate).
-function Leaderboard.weekLevels(state: any, week: number, level: number?): number
-	if type(state) ~= "table" or state.week ~= week then
-		return 0
-	end
-	if state.lv ~= nil then
-		return math.max(0, finite(state.lv))
-	end
-	local exp = math.max(0, math.floor(finite(state.exp)))
-	if exp <= 0 then
-		return 0
-	end
-	local l = math.clamp(math.floor(tonumber(level) or 1), 1, Config.MaxLevel - 1)
-	return exp / math.max(1, Exp.expToNext(l))
-end
-
--- The new weekly state after `gained` EXP worth `levels` levels in `week` (the input is not changed): another week
--- starts from 0, negative, NaN and infinite amounts add nothing; an old state is converted on `level` first.
-function Leaderboard.addWeekly(state: ExpWeek?, week: number, gained: number, levels: number?, level: number?): ExpWeek
-	local same = type(state) == "table" and state.week == week
-	local out: ExpWeek = {
-		week = week,
-		exp = if same then math.max(0, math.floor(finite((state :: ExpWeek).exp))) else 0,
-		b = 0,
-		lv = Leaderboard.weekLevels(state, week, level),
-	}
-	local g = finite(gained)
-	if g > 0 then
-		out.exp += math.floor(g)
-	end
-	local l = finite(levels)
-	if l > 0 then
-		out.lv = (out.lv :: number) + l
-	end
-	return out
-end
-
--- The weekly score of a character in `week`: levels gained x WEEK_SCALE, a whole number (0 for another week).
-function Leaderboard.weekScore(character: any, week: number): number
-	if type(character) ~= "table" then
-		return 0
-	end
-	local levels = Leaderboard.weekLevels(character.expWeek, week, character.level)
-	return math.max(0, math.floor(levels * Leaderboards.WEEK_SCALE + 1e-6))
-end
-
--- The entry of a character on the weekly board: key "<userId>_<slot>", the value and its sort key (= the score).
+-- The entry of an account on the weekly board: key, value and its sort key.
 function Leaderboard.weeklyEntry(input: WeeklyInput): { key: string, value: WeeklyValue, sortKey: number }
-	local exp = math.max(0, math.floor(finite(input.score)))
+	local sortKey = WeekPoints.encode(input.score, input.at, input.week)
 	return {
-		key = Leaderboard.entryKey(input.userId, input.slot),
+		key = Leaderboard.weekKey(input.userId),
 		value = {
-			s = exp,
-			m = {
-				n = input.name,
-				c = input.class,
-				g = input.guildTag,
-				l = input.level,
-				u = input.userId,
-				t = input.now,
-			},
-			cid = input.charId,
+			s = sortKey,
+			m = { n = input.name, c = input.class, g = input.guildTag, l = input.level, t = 0 },
 		},
-		sortKey = exp,
+		sortKey = sortKey,
 	}
 end
 
 -- The UpdateAsync step of a weekly write (no side effects): the absolute week total wins when it is not lower, so a
--- retried write never counts twice and an older, lower total from another server never replaces a higher one; a new
--- character on the slot (other `cid`) replaces the entry. nil = nothing to write.
-function Leaderboard.mergeWeekly(current: WeeklyValue?, incoming: WeeklyValue): WeeklyValue?
-	if type(current) ~= "table" or type(current.s) ~= "number" or current.cid ~= incoming.cid then
+-- retried write never counts twice and an older, lower total from another server never replaces a higher one.
+-- nil = nothing to write.
+function Leaderboard.mergeWeekly(current: any?, incoming: WeeklyValue): WeeklyValue?
+	if type(current) ~= "table" or type(current.s) ~= "number" then
 		return incoming
 	end
-	if incoming.s >= current.s then
+	if WeekPoints.decode(incoming.s) >= WeekPoints.decode(current.s) then
 		return incoming
 	end
 	return nil
@@ -1085,10 +1017,10 @@ function Leaderboard.claimPayout(record: any?, jobId: string, now: number, stale
 	return out, nil
 end
 
--- The rewards of week `week` from the top of its board (entries as read): the first #rewards.shards entries with a
--- score > 0 and a character key, ordered by score and then key ascending (the in-memory board's order; an equal score
--- on places 3 and 4: only the lower key is rewarded). The title lasts until titleDays after the start of the next week
--- (an absolute term, whenever the mail is taken).
+-- The rewards of week `week` from the top of its board (entries as read, `value` = the stored { s, m }): entries with
+-- points and an account key, by sort key (points, then who got there first) and key. Places 1..#shards get shards
+-- and the title (until titleDays after the start of the next week, an absolute term); places band.from..band.to get
+-- band.shards.
 function Leaderboard.payoutPlan(week: number, top: { { key: string, value: any } }, rewards: Rewards?): { Payout }
 	local r: Rewards = rewards or (Leaderboards.WEEK_REWARDS :: any)
 	local untilTs = Time.weekStart(week + 1) + r.titleDays * 86400
@@ -1096,7 +1028,7 @@ function Leaderboard.payoutPlan(week: number, top: { { key: string, value: any }
 	for _, e in top do
 		local v = e.value
 		local user = Leaderboard.parseKey(e.key)
-		if user and type(v) == "table" and type(v.s) == "number" and v.s > 0 then
+		if user and type(v) == "table" and type(v.s) == "number" and WeekPoints.decode(v.s) > 0 then
 			table.insert(list, { key = e.key, value = v, user = user })
 		end
 	end
@@ -1106,48 +1038,60 @@ function Leaderboard.payoutPlan(week: number, top: { { key: string, value: any }
 		end
 		return x.key < y.key
 	end)
+	local band = r.band
+	local last = math.max(#r.shards, if band then band.to else 0)
 	local out: { Payout } = {}
-	for place = 1, math.min(#list, #r.shards) do
+	for place = 1, math.min(#list, last) do
 		local e = list[place]
+		local shards = r.shards[place]
+		local title: string? = if shards then r.title else nil
+		if not shards and band and place >= band.from and place <= band.to then
+			shards = band.shards
+		end
+		if not shards then
+			continue
+		end
 		local meta = if type(e.value.m) == "table" then e.value.m else {}
 		table.insert(out, {
 			key = e.key,
 			userId = e.user,
-			charId = if type(e.value.cid) == "string" then e.value.cid else nil,
 			place = place,
-			shards = r.shards[place],
-			title = r.title,
+			shards = shards,
+			title = title,
 			untilTs = untilTs,
 			name = if type(meta.n) == "string" then meta.n else "",
 			class = if type(meta.c) == "string" then meta.c else nil,
 			level = if type(meta.l) == "number" then meta.l else nil,
-			score = math.floor(e.value.s),
+			score = WeekPoints.decode(e.value.s),
 		})
 	end
 	return out
 end
 
--- The public part of a plan (kept in the payout record for the Rankings window): no keys, user or character ids.
+-- The public part of a plan (kept in the payout record for the Rankings window): no keys or user ids.
 function Leaderboard.winnersOf(plan: { Payout }): { Winner }
 	local out: { Winner } = {}
 	for _, p in plan do
-		table.insert(out, { p = p.place, n = p.name, c = p.class, l = p.level, e = p.score })
+		table.insert(out, { p = p.place, n = p.name, c = p.class, l = p.level, e = p.score, k = "pts" })
 	end
 	return out
 end
 
--- Rows of the winners (place order); winners of the old brackets (`b`, EXP) are left out.
-function Leaderboard.winnerRows(winners: { Winner }?): { Row }
+-- Rows of the winners (place order, at most `max`); winners of older rules (no `k`) are left out.
+function Leaderboard.winnerRows(winners: { Winner }?, max: number?): { Row }
 	local out: { Row } = {}
 	local list: { Winner } = winners or {}
 	for _, w in list do
-		if type(w) == "table" and w.b == nil then
+		if type(w) == "table" and w.k == "pts" and type(w.p) == "number" then
 			table.insert(out, { r = w.p, n = w.n, c = Leaderboard.classKey(w.c), l = w.l, s = w.e })
 		end
 	end
 	table.sort(out, function(a, b)
 		return a.r < b.r
 	end)
+	while max and #out > max do
+		table.remove(out)
+	end
 	return out
 end
 
@@ -1156,95 +1100,193 @@ function Leaderboard.weekEndsIn(now: number): number
 	return Time.weekStart(Time.weekNumber(now) + 1) - now
 end
 
--- The player's line under the weekly board: rank (from the rows) and the week's score.
-function Leaderboard.weekMe(character: any, rows: { Row }, week: number, excluded: boolean): Me
+-- The player's line under the weekly board: the rank (from the rows), the account's points (x SCALE), "top N%" from
+-- the distribution, the points still missing to the top-share line, the goals reached and claimed, the points left
+-- today, and `below` = the minimum level when the character is under it.
+function Leaderboard.weekMe(
+	state: any,
+	level: number,
+	rows: { Row },
+	week: number,
+	excluded: boolean,
+	dist: WeekPoints.Dist?,
+	now: number
+): Me
 	if excluded then
 		return { hidden = true }
 	end
-	return {
-		r = Leaderboard.rankOf(rows),
-		s = Leaderboard.weekScore(character, week),
+	local s = WeekPoints.sanitize(state)
+	local score = WeekPoints.score(s, week)
+	local rank = Leaderboard.rankOf(rows)
+	local d = if dist and dist.w == week then dist else nil
+	local cut = WeekPoints.cut(d, Leaderboards.WEEK_REWARDS.topPct)
+	local me: Me = {
+		r = rank,
+		s = score,
+		pct = if rank then nil else WeekPoints.pctOf(d, score),
+		toTop = if cut and score < cut then cut - score else nil,
+		got = if s.w == week then s.got else 0,
+		reach = WeekPoints.reached(score),
+		today = WeekPoints.leftToday(s, now),
+		n = if d then d.n else nil,
+		cut = cut,
 	}
+	if math.floor(tonumber(level) or 0) < Leaderboards.WEEK_POINTS.minLevel then
+		me.below = Leaderboards.WEEK_POINTS.minLevel
+	end
+	return me
 end
 
--- B11. Guilds (S125) ------------------------------------------------------------------------------------------------
-
-Leaderboard.GUILD_BASE = 1e10
+-- B11. Guilds (S125; powroty/rankingi 2026-12-15: by the week) --------------------------------------------------------
 
 function Leaderboard.guildKey(guildId: string): string
 	return "g_" .. guildId
 end
 
--- The guild score: the sum of the `top` (default Config.Leaderboard.guildTop) highest member levels; nothing else of
--- the guild (treasury, skills) counts (DESIGN-17 §0.2).
-function Leaderboard.guildScore(members: { [string]: { level: number } }?, top: number?): number
-	local levels = {}
-	local list: { [string]: { level: number } } = members or {}
-	for _, m in list do
-		if type(m) == "table" then
-			table.insert(levels, math.max(0, math.floor(tonumber(m.level) or 0)))
+-- The week score of a guild: the sum of the `top` (default Config.Leaderboard.guildTop) best members' points x SCALE
+-- (`points` = { [userId text] = points }); nothing else of the guild (treasury, skills, levels) counts.
+function Leaderboard.guildWeekScore(points: { [string]: number }?, top: number?): number
+	local list = {}
+	local all: { [string]: number } = points or {}
+	for _, v in all do
+		if type(v) == "number" and v > 0 then
+			table.insert(list, math.floor(v))
 		end
 	end
-	table.sort(levels, function(a, b)
+	table.sort(list, function(a, b)
 		return a > b
 	end)
 	local sum = 0
-	for i = 1, math.min(#levels, top or Config.Leaderboard.guildTop) do
-		sum += levels[i]
+	for i = 1, math.min(#list, top or Config.Leaderboard.guildTop) do
+		sum += list[i]
 	end
 	return sum
 end
 
--- The board value of a guild: score x 10^10 + (10^10 - 1 - createdAt), so on an equal score the older guild is higher.
--- A whole number below 2^53 for any score up to 900000.
-function Leaderboard.encodeGuild(score: number, createdAt: number): number
-	local base = Leaderboard.GUILD_BASE
-	local at = math.clamp(math.floor(tonumber(createdAt) or 0), 0, base - 1)
-	return math.max(0, math.floor(score)) * base + (base - 1 - at)
+-- The value of a guild's week entry { s, m, p }: `m` = the guild's metadata, `p` = every member account's points
+-- (userId text -> points x SCALE), the member's value only grows (a retried write never lowers it); members gone from
+-- `members` (a set of userId texts, when given) are dropped. nil = nothing changes.
+export type GuildWeekValue = { s: number, m: Meta, p: { [string]: number } }
+function Leaderboard.mergeGuildWeek(
+	current: any?,
+	userId: number,
+	points: number,
+	meta: Meta,
+	members: { [string]: boolean }?
+): GuildWeekValue?
+	local p: { [string]: number } = {}
+	if type(current) == "table" and type(current.p) == "table" then
+		for k, v in current.p do
+			if type(k) == "string" and type(v) == "number" and (members == nil or members[k]) then
+				p[k] = v
+			end
+		end
+	end
+	local key = tostring(math.floor(userId))
+	local before = p[key] or 0
+	local value = math.max(0, math.floor(tonumber(points) or 0))
+	if value <= before and type(current) == "table" and members == nil then
+		return nil
+	end
+	p[key] = math.max(before, value)
+	return { s = Leaderboard.guildWeekScore(p), m = meta, p = p }
 end
 
-function Leaderboard.decodeGuild(value: number): number
-	return math.max(0, math.floor(value / Leaderboard.GUILD_BASE))
-end
-
--- The player's line under the guild board: no guild, or the rank (from the rows) and the guild's score.
-function Leaderboard.guildMe(guild: any?, rows: { Row }): Me
+-- The player's line under the guilds' board: no guild, or the rank (from the rows) and the guild's score.
+function Leaderboard.guildMe(guild: any?, rows: { Row }, score: number?): Me
 	if type(guild) ~= "table" or guild.disbanded then
 		return { none = true }
 	end
-	return { r = Leaderboard.rankOf(rows), s = Leaderboard.guildScore(guild.members) }
+	local rank = Leaderboard.rankOf(rows)
+	local s = score
+	if s == nil and rank then
+		s = rows[rank].s
+	end
+	return { r = rank, s = s or 0 }
 end
 
--- Test entries for /lb fake on the in-memory weekly board: the characters of fakeEntries with a week's score falling
--- with the index (about 0.1 to 20 levels).
+-- Rows of the "Guild" filter of the week: the members of the player's guild (one row per account: the name and class
+-- of its character with the highest level in the guild) by their week points, the own account marked.
+function Leaderboard.guildMemberRows(members: any, points: { [string]: number }?, myUserId: number?): { Row }
+	local best: { [number]: any } = {}
+	if type(members) == "table" then
+		for _, m in members do
+			if type(m) == "table" and type(m.userId) == "number" then
+				local b = best[m.userId]
+				if not b or (tonumber(m.level) or 0) > (tonumber(b.level) or 0) then
+					best[m.userId] = m
+				end
+			end
+		end
+	end
+	local list = {}
+	for user, m in best do
+		local pts = if points then points[tostring(user)] else nil
+		table.insert(list, { user = user, m = m, s = math.floor(tonumber(pts) or 0) })
+	end
+	table.sort(list, function(a, b)
+		if a.s ~= b.s then
+			return a.s > b.s
+		end
+		return tostring(a.m.name) < tostring(b.m.name)
+	end)
+	local out: { Row } = {}
+	for i, e in list do
+		table.insert(out, {
+			r = i,
+			n = if type(e.m.name) == "string" then e.m.name else "",
+			c = Leaderboard.classKey(if type(e.m.class) == "string" then e.m.class else nil),
+			l = tonumber(e.m.level),
+			s = e.s,
+			mine = if myUserId ~= nil and e.user == myUserId then true else nil,
+		})
+	end
+	return out
+end
+
+-- Test entries for /lb fake on the in-memory weekly board: the characters of fakeEntries as accounts with points
+-- falling with the index (about 1 to 2000).
 function Leaderboard.fakeWeekly(n: number, now: number): { { key: string, value: WeeklyValue } }
 	local out = {}
 	local fakes = Leaderboard.fakeEntries(n, now)
+	local week = Time.weekNumber(now)
 	for i, fake in fakes do
+		local points = math.floor((#fakes - i + 1) / #fakes * 2000 * WeekPoints.SCALE) + (i * 37) % 10
 		table.insert(out, {
-			key = fake.key,
+			key = `0{i}_w`,
 			value = {
-				s = math.floor((#fakes - i + 1) / #fakes * 20 * Leaderboards.WEEK_SCALE) + (i * 37) % 1000,
-				m = fake.meta,
-				cid = `fake{i}`,
+				s = WeekPoints.encode(points, now - i * 60, week),
+				m = { n = fake.meta.n, c = fake.meta.c, l = fake.meta.l, t = 0 },
 			},
 		})
 	end
 	return out
 end
 
--- Test guilds for /lb fake (at most 30): key "g_fake<i>", score falling with the index.
-function Leaderboard.fakeGuilds(n: number, now: number): { { key: string, score: number, meta: Meta } }
+-- Test guilds for /lb fake (at most 30): key "g_fake<i>", the week score falling with the index.
+function Leaderboard.fakeGuilds(n: number, now: number): { { key: string, value: GuildWeekValue } }
 	local out = {}
 	local count = math.clamp(math.floor(n), 0, 30)
 	for i = 1, count do
 		local members = math.max(1, 12 - (i - 1) % 12)
-		local highest = math.max(1, Config.MaxLevel - (i - 1) * 3)
-		local counted = math.min(members, Config.Leaderboard.guildTop)
+		local p = {}
+		for j = 1, members do
+			p[tostring(-1000 * i - j)] = math.max(10, (40 - i) * 120 - j * 37)
+		end
 		table.insert(out, {
 			key = Leaderboard.guildKey(`fake{i}`),
-			score = Leaderboard.encodeGuild(math.max(1, highest * counted - i), now - i * 86400),
-			meta = { n = `Guild {i}`, g = `T{i}`, l = highest, m = members, t = now, v = math.clamp(21 - i, 1, 20) },
+			value = {
+				s = Leaderboard.guildWeekScore(p),
+				m = {
+					n = `Guild {i}`,
+					g = `T{i}`,
+					l = math.max(1, Config.MaxLevel - i * 3),
+					m = members,
+					t = now,
+					v = math.clamp(21 - i, 1, 20),
+				},
+				p = p,
+			},
 		})
 	end
 	return out

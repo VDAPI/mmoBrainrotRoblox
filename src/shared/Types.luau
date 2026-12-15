@@ -101,7 +101,20 @@ export type MountState = { owned: { [string]: { lvl: number } }, active: string?
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
-export type ExpWeek = { week: number, exp: number, b: number, lv: number? }
+export type ExpWeek = { week: number, exp: number, b: number, lv: number? } -- S125, unused since powroty/rankingi
+-- powroty/rankingi 2026-12-15: Logic/WeekPoints.State (kept here so Types needs no Logic require)
+export type WeekPts = {
+	w: number,
+	p: number,
+	day: number,
+	dp: number,
+	at: number,
+	got: number,
+	pw: number,
+	pp: number,
+	top: number,
+	seen: number,
+}
 
 -- S155: the hands-on tutorial (Logic/Tutorial): the current step (1-based), finished, skipped, the level reward taken,
 -- and the later steps already done (counted when their turn comes).
@@ -649,6 +662,8 @@ export type AccountData = {
 	guildShards: { week: number, groups: { [string]: boolean } },
 	-- S160k: the Portal Master's everlasting stones bought by the account (Data/PortalShop item id -> true)
 	portalStones: { [string]: boolean },
+	-- powroty/rankingi 2026-12-15: the weekly Diligence Points (Logic/WeekPoints.State)
+	weekPts: WeekPts,
 }
 
 -- Character summary shown on the selection screen.

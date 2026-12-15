@@ -164,7 +164,7 @@ local Config = {
 		refresh = 300, -- s: one server reads the top of one board at most this often (DESIGN-17 §0.4)
 		writeGap = 60, -- s: one entry key is written at most this often (and once more on leave)
 		top = 100, -- entries kept per board read
-		townTop = 10, -- rows on the town board
+		townTop = 6, -- rows of the highest levels on the town board (powroty/rankingi: the last week's top 3 under them)
 		minLevel = 5, -- characters below this level are not written (saves requests for brand-new characters)
 		excludeAdmins = true, -- characters of Config.AdminUserIds are never written and are filtered out on read
 		orderedPrefix = "Vaelthorn_LB_v1_", -- + board instance id: OrderedDataStore per permanent board
@@ -183,13 +183,24 @@ local Config = {
 		enterDelay = 10, -- s after entering the world before the entry write (the guild record loads in the meantime)
 		retryFailed = 60, -- s before a failed board read is tried again
 		-- S125: weekly EXP and the guild board (one write per key every writeGap s, like every board)
-		weekTtl = 8 * 86400, -- s: weekly SortedMap entries outlive the week, so the next week can pay it out
+		weekTtl = 8 * 86400, -- s: the longest a weekly SortedMap entry may live (each write sets the end of its week + weekKeep)
+		-- powroty/rankingi 2026-12-15: light weekly entries (account-wide { s, m }), the distribution scan, the guild week
+		weekKeep = 86400, -- s a weekly entry lives after its week ended (the payout runs payoutGrace s after the end)
+		weekMinPoints = 5, -- whole points before an account is written to the week's map at all (saves MemoryStore memory)
+		distEvery = 600, -- s between scans of the whole week's map (place / "top N%" outside the top 100), one server
+		distJitter = 60,
+		distPages = 50, -- GetRangeAsync pages of 200 a scan reads at most (10000 accounts)
+		distLockStale = 300, -- s after which a scan claimed by another server may be taken over
+		guildWeekGap = 300, -- s between two writes of one member's points to the guild's week entry
+		guildFilterCache = 300, -- s the "Guild" filter of the week keeps a read guild entry
+		historyWeeks = 8, -- the winners of this many past weeks in the "Fame" tab
+		historyCache = 1800, -- s a server keeps the read history
 		payoutGrace = 300, -- s after the week ends before any server tries to pay (the last writes land)
 		payoutCheck = 300, -- s between payout checks (with ±payoutJitter)
 		payoutJitter = 60,
 		payoutLockStale = 900, -- s after which a claimed but unfinished payout may be taken over by another server
 		payoutStore = "Vaelthorn_LBPayouts_v1", -- DataStore: "paid_<week>" -> payout record (lock, sent, winners)
-		guildTop = 10, -- highest member levels summed for the guild score
+		guildTop = 10, -- best members whose weekly points make the guild's week score (powroty/rankingi; S125: their levels)
 	},
 	-- S129 (DESIGN-17 §7, §0.4): Blood Moon technical limits (not in CONFIG_KEYS). Rules and rewards:
 	-- Data/ScheduledEvents.bloodMoon. MemoryStore retries: Leaderboard/Stores (Market/Retry).

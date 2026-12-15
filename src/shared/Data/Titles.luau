@@ -59,6 +59,8 @@ export type TitleSpec = {
 	-- S128: the name key has a {season} placeholder filled from character.arena.titles[tier] (Titles.argsOf); the
 	-- key "<nameKey>.plain" is the name without it
 	seasonArg: boolean?,
+	-- 2026-12-15 (powroty): how rare the title is (the titles' agent fills it for every title)
+	rarity: ("common" | "rare" | "epic" | "legendary")?,
 }
 
 export type TitleDef = {
@@ -525,6 +527,15 @@ local specs: { TitleSpec } = {
 		nameKey = "title.s2_alpha",
 		req = { kind = "cosmetic", id = "title_s2_alpha" },
 		rarity = "legendary",
+	},
+	-- powroty/rankingi 2026-12-15: the weekly ranking's top 10% ("Czołówka", 7 days from the next Monday, given by
+	-- LeaderboardService when the account plays; Data/Leaderboards.WEEK_REWARDS.topTitle)
+	{
+		id = "weekly_top",
+		nameKey = "title.weekly_top",
+		req = { kind = "timed" },
+		color = "#C8D8E8",
+		rarity = "rare",
 	},
 }
 

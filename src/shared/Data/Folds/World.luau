@@ -5,6 +5,10 @@
 local folds: { [string]: boolean | { pc: boolean, phone: boolean } } = {
 	-- the rankings' podium of the first three (RankingsWindow): a phone keeps its rows
 	rankPodium = { pc = true, phone = false },
+	-- powroty/rankingi 2026-12-15: the winners of the week before (on top of the week's list) and of the last weeks
+	-- (the Fame tab), folded: one summary line
+	rankLastWeek = false,
+	rankWeeks = false,
 	-- the hunting contracts' block over the board's tabs (QuestBoard)
 	boardHunt = { pc = true, phone = false },
 	-- the quest journal (QuestJournal): the story so far (up to 70 rows) and the finished side arcs

@@ -160,6 +160,9 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S160k: the Portal Master's everlasting stones the account bought (Data/PortalShop item id -> true; read
 		-- through Logic/PortalShop.owned); no migration (reconcile)
 		portalStones = {},
+		-- powroty/rankingi 2026-12-15: the account's weekly Diligence Points (Logic/WeekPoints; read through
+		-- WeekPoints.sanitize); no migration (reconcile): the new week board starts from 0
+		weekPts = { w = 0, p = 0, day = 0, dp = 0, at = 0, got = 0, pw = 0, pp = 0, top = 0, seen = 0 },
 	}
 end
 
@@ -230,7 +233,7 @@ function AccountSchema.characterTemplate(): CharacterData
 		levelDownAt = nil, -- owner 2026-12-10: the last level down at the monk (no migration)
 		reached100At = nil, -- S124: set by LevelService at Config.MaxLevel (no migration)
 		lbHidden = nil, -- S124: /lb hide (no migration)
-		expWeek = { week = 0, exp = 0, b = 0 }, -- S125: weekly EXP ranking (no migration, reconcile)
+		expWeek = { week = 0, exp = 0, b = 0 }, -- S125: unused since powroty/rankingi 2026-12-15 (account.weekPts)
 		timedTitles = {}, -- S125: timed titles, title id -> until (no migration, reconcile)
 		-- S129: the last Blood Moon (Logic/BloodMoon.newState); no migration, reconcile adds it to older characters
 		bloodMoon = { id = "", points = 0, kills = {}, regions = {}, at = 0, paid = false },

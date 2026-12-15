@@ -4752,6 +4752,29 @@ return {
 				session = "2026-12-13",
 				why = "new: the weekly score (levels gained, a fraction) is stored as a whole number x 10000 (SortedMap sort keys, 2 decimals shown)",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: the week scores Diligence Points (minutes of typical EXP gain), kept in tenths (x 10)",
+			},
+		},
+		-- powroty-rankingi 2026-12-15 (owner accepted the audit): Diligence Points
+		["Leaderboards:WEEK_RATE*"] = {
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: EXP per minute of grinding per level from the pace model (tools/week_rate.luau, Warrior, the hunting-ground kind of the level): 1 point = 1 minute of typical EXP gain, so level 20 and 90 have equal chances",
+			},
+		},
+		["Leaderboards:WEEK_POINTS*"] = {
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: at most 360 points (6 h) a UTC day, so the week rewards coming back daily, not a 16 h weekend; counted from level 10, so fresh characters do not farm the week",
+			},
+		},
+		["Leaderboards:WEEK_TIERS*"] = {
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: goals for everyone at 2 / 5 / 10 h of play: gold 50 x level and one login-day of potions, two login-days of essence, one Unique item for the class; game rewards only, no shards",
+			},
 		},
 		["Leaderboards:WEEK_REWARDS*"] = {
 			{
@@ -4761,6 +4784,10 @@ return {
 			{
 				session = "2026-12-13",
 				why = "owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700)",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: places 4-10 get 40 shards (880 a week), the top 10% a 7-day title; top 3 unchanged",
 			},
 		},
 		-- S126 (DESIGN-17 §6): the ranked arena

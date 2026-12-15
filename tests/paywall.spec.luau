@@ -891,7 +891,6 @@ end)
 -- add theirs with a comment); none may read the account, purchases, VIP, passes or shards.
 local ALLOWED_SCORERS: { [string]: string } = {
 	level = "level, EXP and the moment of the top level (S124)",
-	playtime = "the character's minutes in the world (S156)",
 }
 
 T.describe("Rankings (S124)", function()
@@ -934,11 +933,12 @@ T.describe("Rankings (S124)", function()
 	end)
 end)
 
--- S125 (DESIGN-17 §0.2, §5): the weekly ranking counts EXP from an allowlist of game sources, the guild board the
--- member levels only; boards without a scorer are fed by LeaderboardService and listed here (S126+ add theirs).
+-- S125 (DESIGN-17 §0.2, §5): the weekly ranking counts EXP from an allowlist of game sources (powroty/rankingi
+-- 2026-12-15: as Diligence Points from the EXP before every bonus, Lure Cloak kills never), the guilds' board the
+-- members' week points only; boards without a scorer are fed by LeaderboardService and listed here (S126+ add theirs).
 local SERVICE_BOARDS: { [string]: string } = {
-	exp_week = "weekly EXP from Data/Leaderboards.WEEK_SOURCES (S125)",
-	guild = "the sum of the highest member levels, Logic/Leaderboard.guildScore (S125)",
+	week = "Diligence Points from Data/Leaderboards.WEEK_SOURCES, EXP before bonuses, Logic/WeekPoints (powroty)",
+	guild_week = "the sum of the best members' week points, Logic/Leaderboard.guildWeekScore (powroty)",
 	arena = "the 1v1 arena rating from match results only, Logic/ArenaRules.applyResult (S126)",
 	arena3 = "the 3v3 arena rating from match results only, Logic/ArenaRules.applyResult (S128)",
 }
@@ -985,18 +985,32 @@ T.describe("S125 rankings", function()
 		end
 	end)
 
-	T.it("the guild score depends only on the member levels", function()
-		local function guild(treasury: number, skills: { [string]: number }): any
-			return {
-				members = { a = { level = 40, contributed = 9 }, b = { level = 55 }, c = { level = 12 } },
-				treasury = treasury,
-				skills = skills,
-			}
-		end
-		local poor = guild(0, {})
-		local rich = guild(1e9, { wealth = 5, might = 5 })
-		T.expect(Leaderboard.guildScore(poor.members)).toBe(Leaderboard.guildScore(rich.members))
-		T.expect(Leaderboard.guildScore(rich.members)).toBe(107)
+	T.it("the guild's week score depends only on the members' week points", function()
+		local meta = { n = "Order", t = 0 }
+		local poor = Leaderboard.mergeGuildWeek({ s = 0, m = meta, p = { ["1"] = 400 } }, 2, 550, meta) :: any
+		local rich = Leaderboard.mergeGuildWeek(
+			{ s = 0, m = meta, p = { ["1"] = 400 }, treasury = 1e9, skills = { wealth = 5 } },
+			2,
+			550,
+			meta
+		) :: any
+		T.expect(poor.s).toBe(rich.s)
+		T.expect(rich.s).toBe(950)
+		T.expect(rich.treasury).toBeNil()
+	end)
+
+	T.it("Lure Cloak kills and EXP bonuses never move the week (powroty/rankingi)", function()
+		local fs = require("@lune/fs")
+		T.expect(Leaderboards.WEEK_SOURCES.lure).toBeNil()
+		T.expect(Leaderboard.countsForWeek("lure")).toBe(false)
+		local combat = fs.readFile("src/server/Services/CombatService.luau")
+		T.expect(string.find(combat, "if monster.lured == true then", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(combat, 'source = "lure"', 1, true) ~= nil).toBe(true)
+		local lure = fs.readFile("src/server/Services/LureService.luau")
+		T.expect(string.find(lure, ".lured = true", 1, true) ~= nil).toBe(true)
+		-- the points come from the EXP before pets, elixirs and the VIP (LevelService.ExpGained's `amount`)
+		local service = fs.readFile("src/server/Services/LeaderboardService.luau")
+		T.expect(string.find(service, "WeekPoints.gain(", 1, true) ~= nil).toBe(true)
 	end)
 
 	T.it("rewards are shards and a timed title only, and players cannot mail shards", function()
@@ -1006,7 +1020,15 @@ T.describe("S125 rankings", function()
 			table.insert(fields, key)
 		end
 		table.sort(fields)
-		T.expect(fields).toEqual({ "shards", "title", "titleDays" })
+		T.expect(fields).toEqual({ "band", "shards", "title", "titleDays", "topPct", "topTitle" })
+		T.expect(rewards.band.shards > 0).toBe(true)
+		-- the goals of every player (powroty/rankingi): game rewards only, never shards
+		local GOAL_FIELDS = { points = true, goldPerLevel = true, potions = true, essence = true, chest = true }
+		for i, tier in Leaderboards.WEEK_TIERS do
+			for key in tier :: any do
+				T.expect({ i, key, GOAL_FIELDS[key] == true }).toEqual({ i, key, true })
+			end
+		end
 		local box = Mail.newBox()
 		local parcel: Mail.Parcel = {
 			id = "p",
@@ -1533,6 +1555,7 @@ local SEASON_REWARD_FIELDS: { [string]: boolean } =
 -- The ranking, arena and event code that must never ask about purchases (C7); a missing file is skipped.
 local FAIR_FILES = {
 	"src/shared/Logic/Leaderboard.luau",
+	"src/shared/Logic/WeekPoints.luau",
 	"src/shared/Logic/Elo.luau",
 	"src/shared/Logic/ArenaRules.luau",
 	"src/shared/Logic/ArenaQueue.luau",

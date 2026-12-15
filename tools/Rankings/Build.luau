@@ -6,8 +6,8 @@
 --
 -- responses = {
 --   week = <Logic/Time.weekNumber of the fetch>,
---   boards = { [wiki board id] = { entries = { { key, value: number } } } (level, guild: ordered data stores)
---                                | { items = { { key, value = { s, m, cid } } } } (weekly sorted maps)
+--   boards = { [wiki board id] = { entries = { { key, value: number } } } (level: ordered data stores)
+--                                | { items = { { key, value = { s, m, ... } } } } (the week, the guilds: sorted maps)
 --                                | { list = { ListEntry } } (Hall of Fame) },
 --   meta = { [entry key] = Logic/Leaderboard.Meta },
 -- }
@@ -16,6 +16,7 @@ local Json = require("../WikiData/Json")
 local Leak = require("../WikiData/Leak")
 local Leaderboard = require("../../src/shared/Logic/Leaderboard")
 local Rankings = require("../WikiData/Rankings")
+local WeekPoints = require("../../src/shared/Logic/WeekPoints")
 local Schema = require("../WikiData/Schema")
 
 local Build = {}
@@ -48,21 +49,19 @@ local function rowsOf(board: Rankings.WikiBoard, data: any, meta: { [string]: an
 			table.insert(rows, row)
 		end
 	end
-	if board.kind == "level" or board.kind == "guild" then
+	if board.kind == "level" then
 		for _, e in if type(data.entries) == "table" then data.entries else {} do
 			local m = meta[e.key]
 			local value = int(e.value)
 			if not usable(m) or not value then
 				continue
 			end
-			if board.kind == "level" then
-				local level = Leaderboard.decodeLevel(value)
-				add({ name = m.n, class = text(m.c), guild = text(m.g), level = level, value = level })
-			else
-				add({ name = m.n, guild = text(m.g), members = int(m.m), value = Leaderboard.decodeGuild(value) })
-			end
+			local level = Leaderboard.decodeLevel(value)
+			add({ name = m.n, class = text(m.c), guild = text(m.g), level = level, value = level })
 		end
-	elseif board.kind == "week" then
+	elseif board.kind == "week" or board.kind == "guild" then
+		-- powroty/rankingi: both weekly sorted maps carry their metadata; the week's sort key holds the points
+		-- (WeekPoints.decode, x WEEK_SCALE), the guilds' score is the points sum itself
 		local items = {}
 		for _, item in if type(data.items) == "table" then data.items else {} do
 			local v = item.value
@@ -78,7 +77,17 @@ local function rowsOf(board: Rankings.WikiBoard, data: any, meta: { [string]: an
 		end)
 		for _, item in items do
 			local m = item.m
-			add({ name = m.n, class = text(m.c), guild = text(m.g), level = int(m.l), value = item.s })
+			if board.kind == "week" then
+				add({
+					name = m.n,
+					class = text(m.c),
+					guild = text(m.g),
+					level = int(m.l),
+					value = WeekPoints.decode(item.s),
+				})
+			else
+				add({ name = m.n, guild = text(m.g), members = int(m.m), value = item.s })
+			end
 		end
 	elseif board.kind == "hof" then
 		for _, e in if type(data.list) == "table" then data.list else {} do
