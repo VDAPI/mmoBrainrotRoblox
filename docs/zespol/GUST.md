@@ -9,6 +9,10 @@ Czyta każdy agent przed pracą (`docs/ZESPOL.md` §9). Nowsza reguła wygrywa z
 - Właściciel wgrywa wszystko naraz z jednego folderu `Downloads\do_wgrania\…` (2026-10-21).
 
 ## Wygląd świata
+- Styl gry = kierunek C „Chłodny zmierzch” (granatowy wieczór, ciepłe okna i latarnie, ośnieżone szczyty), biblia
+  `docs/wyglad/STYL.md` (2026-12-15, runda styl-R01).
+- Teren nigdy płaski: wyżyny, tarasy, przełęcze, przejścia pod górą / skalne łuki, droga w górę i w dół; osady gęste
+  i na różnych poziomach; mury idą za terenem (2026-12-15, ocena sceny próbnej: „za mało domków, za płasko, nudne”).
 - Średniowieczne miasto XIV–XV w., stare, ciemne drewno, tynk złamany, kamień, ciepłe światło (docs/miasto/MIASTO.md).
 - Bez płatnych paczek assetów; własne modele z Blendera/Tripo (2026-10-20).
 - Mapy nie są kwadratowe; krawędź mapy naturalna (MapRim, 2026-12-08).
