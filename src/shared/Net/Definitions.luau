@@ -450,6 +450,12 @@ local Definitions: { [string]: Definition } = {
 
 	-- Leaderboards (S124): (board instance id) -> (true, Logic/Leaderboard.Snapshot) | (false, errorKey)
 	LeaderboardGet = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	-- powroty/rankingi 2026-12-15: claim goal I-III of the week (the next one in order) -> (true, { tier, gold, items,
+	-- mailed }) | (false, errorKey); the "Guild" filter of the week -> (true, { Row }) | (false, errorKey); the winners of
+	-- the last weeks -> (true, { { week, rows } })
+	LeaderboardClaim = { kind = "function", dir = "c2s", rate = 1, args = { "number" } },
+	LeaderboardGuildWeek = { kind = "function", dir = "c2s", rate = 1, args = {} },
+	LeaderboardHistory = { kind = "function", dir = "c2s", rate = 1, args = {} },
 
 	-- Profiles (S15)
 	PlayerProfile = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId) same server

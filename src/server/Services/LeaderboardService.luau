@@ -41,17 +41,20 @@ local TownBoard = require(script.Parent.Parent.Leaderboard.TownBoard)
 
 local Arena = require(Shared.Data.Arena)
 local ArenaRules = require(Shared.Logic.ArenaRules)
+local Binding = require(Shared.Logic.Binding)
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
-local Exp = require(Shared.Logic.Exp)
 local Guild = require(Shared.Logic.Guild)
+local ItemRoll = require(Shared.Logic.ItemRoll)
 local Leaderboard = require(Shared.Logic.Leaderboard)
 local Leaderboards = require(Shared.Data.Leaderboards)
 local Log = require(Shared.Util.Log)
+local LoginReward = require(Shared.Logic.LoginReward)
 local Net = require(Shared.Net)
 local Rng = require(Shared.Logic.Rng)
 local Time = require(Shared.Logic.Time)
 local Types = require(Shared.Types)
+local WeekPoints = require(Shared.Logic.WeekPoints)
 
 local log = Log.new("LeaderboardService")
 
@@ -64,6 +67,7 @@ local LeaderboardService = {
 		"LevelService",
 		"AnnounceService",
 		"WorldService",
+		"InventoryService",
 	},
 	-- (instanceId) after a board was read or changed on this server
 	Refreshed = Cache.Refreshed,
@@ -75,6 +79,7 @@ local PlayerStateService: any
 local CharacterService: any
 local LevelService: any
 local AnnounceService: any
+local InventoryService: any
 local GuildService: any
 local MailService: any
 
@@ -87,28 +92,38 @@ local hofSettled: { [string]: boolean } = {} -- key -> in the list already, or t
 local working = false
 local lastForcedRefresh = -math.huge
 
--- S125 weekly EXP and payouts
+-- S125 / powroty/rankingi: weekly points and payouts
 type WeekSnap = {
-	key: string,
 	userId: number,
-	slot: string,
-	charId: string,
 	name: string,
 	class: string,
 	level: number,
 	tag: string?,
-	expWeek: Types.ExpWeek,
+	guildId: string?,
+	guildMeta: Leaderboard.Meta?,
+	guildUsers: { [string]: boolean }?,
+	state: WeekPoints.State,
 }
+type ItemInstance = Types.ItemInstance
+local LAST_WEEK = "@lastWeek" -- the town board's pseudo board of the last week's winners
 local rng = Rng.new()
 local dirtyWeek: { [Player]: boolean } = {} -- the week total changed since the last write
 local weekBusy: { [Player]: boolean } = {}
-local weekLast: { [string]: number } = {} -- entry key -> os.time() of the last weekly write (writeGap)
+local weekLast: { [number]: number } = {} -- userId -> os.time() of the last weekly write (writeGap)
+local guildLast: { [number]: number } = {} -- userId -> os.time() of the last write to the guild's week entry
+local guildPoints: { [string]: { at: number, p: { [string]: number } } } = {} -- "<week>|<guildId>" -> members' points
+local claimBusy: { [Player]: boolean } = {}
 local weekInFlight = 0 -- weekly writes still running (BindToClose waits for them)
 local paidWeeks: { [number]: boolean } = {}
 local paying = false
--- the winners of the last paid week this server knows (from its payout or the record); plan = with keys (server only)
-local lastPaid: { week: number, winners: { Leaderboard.Winner }, plan: { Leaderboard.Payout } }? = nil
-local wonToasted: { [string]: boolean } = {} -- "<week>|<entry key>|<charId>" -> the winner saw the toast here
+local dist: { [number]: WeekPoints.Dist } = {} -- week -> the last distribution this server read or scanned
+local distBusy = false
+-- the last paid week this server knows (from its payout or the record): winners for the window, the plan with user
+-- ids (server only), the top-share line (points x SCALE)
+local lastPaid: { week: number, winners: { Leaderboard.Winner }, plan: { Leaderboard.Payout }, cut: number? }? = nil
+local wonToasted: { [string]: boolean } = {} -- "<week>|<entry key>" -> the winner saw the toast here
+local history: { at: number, weeks: { { week: number, rows: { Leaderboard.Row } } } }? = nil
+local TitleService: any
 
 -- S60 pattern: GuildService depends on nothing here at Init time; S125 makes it depend on this service.
 local function guildService(): any
@@ -117,6 +132,15 @@ local function guildService(): any
 		GuildService = if ok then service else false
 	end
 	return GuildService or nil
+end
+
+-- powroty/rankingi: the timed titles of the week, lazily.
+local function titleService(): any
+	if TitleService == nil and Registry then
+		local ok, service = pcall(Registry.Get, "TitleService")
+		TitleService = if ok then service else false
+	end
+	return TitleService or nil
 end
 
 -- S125: the mail service, lazily (it does not depend on this service, but nothing here needs it at Init time).
@@ -245,79 +269,141 @@ local function submitCharacter(player: Player, character: any, key: string, forc
 	return true
 end
 
--- Weekly EXP (S125) ---------------------------------------------------------------------------------------------------
+-- Weekly Diligence Points (S125; powroty/rankingi 2026-12-15) -------------------------------------------------------
 
 local function weekNow(): number
 	return Time.weekNumber(Clock.now())
 end
 
+-- The week's entries live until the week ended + weekKeep (asked at every write), never longer than weekTtl.
+local function weekTtl(week: number): () -> number
+	return function(): number
+		local left = Time.weekStart(week + 1) + CFG.weekKeep - Clock.now()
+		return math.clamp(left, 60, CFG.weekTtl)
+	end
+end
+
 local function weekStore(week: number): Stores.Board
-	return Stores.sorted(Leaderboard.weekMapName(week), CFG.weekTtl)
+	return Stores.sorted(Leaderboard.weekMapName(week), weekTtl(week))
+end
+
+local function guildWeekStore(week: number): Stores.Board
+	return Stores.sorted(Leaderboard.guildWeekName(week), weekTtl(week))
+end
+
+local function weekState(player: Player): WeekPoints.State
+	return WeekPoints.sanitize(PlayerStateService.Get(player, { "account", "weekPts" }))
+end
+
+local function setWeekState(player: Player, state: WeekPoints.State)
+	PlayerStateService.Set(player, { "account", "weekPts" }, state)
+end
+
+-- The guild record of the player (GuildService.Data) or nil.
+local function guildData(player: Player): any?
+	local gs = guildService()
+	if not gs then
+		return nil
+	end
+	local ok, data = pcall(gs.Data, player)
+	return if ok and type(data) == "table" and not data.disbanded then data else nil
+end
+
+-- The metadata of a guild's week entry and the set of its member accounts (userId texts).
+local function guildMetaOf(data: any, now: number): (Leaderboard.Meta, { [string]: boolean })
+	local count, highest = 0, 0
+	local users: { [string]: boolean } = {}
+	for _, m in if type(data.members) == "table" then data.members else {} do
+		count += 1
+		highest = math.max(highest, tonumber(m.level) or 0)
+		if type(m.userId) == "number" then
+			users[tostring(m.userId)] = true
+		end
+	end
+	return { n = data.name, g = data.tag, l = highest, m = count, t = now, v = Guild.level(data) }, users
 end
 
 -- A copy of what a weekly write needs, taken before any yield (the character may leave meanwhile).
-local function weekSnap(player: Player, character: any): WeekSnap?
-	local slot = PlayerStateService.Get(player, { "session", "slot" })
-	if not character or slot == nil or type(character.expWeek) ~= "table" then
-		return nil
+local function weekSnap(player: Player, character: any, state: WeekPoints.State): WeekSnap
+	local data = guildData(player)
+	local guildMeta, guildUsers = nil, nil
+	if data then
+		guildMeta, guildUsers = guildMetaOf(data, os.time())
 	end
-	local state = character.expWeek
 	return {
-		key = Leaderboard.entryKey(player.UserId, slot),
 		userId = player.UserId,
-		slot = tostring(slot),
-		charId = character.id,
 		name = character.name,
 		class = character.class,
 		level = character.level,
-		tag = guildTag(player),
-		expWeek = { week = state.week or 0, exp = state.exp or 0, b = 0, lv = state.lv },
+		tag = if data and type(data.tag) == "string" and data.tag ~= "" then data.tag else nil,
+		guildId = if data and type(data.id) == "string" then data.id else nil,
+		guildMeta = guildMeta,
+		guildUsers = guildUsers,
+		state = table.clone(state),
 	}
 end
 
--- Writes the week score of a snapshot to the week's map (yields). Owner 2026-12-13: one board, no brackets.
-local function writeWeekSnapNow(snap: WeekSnap): boolean
-	local state = snap.expWeek
-	local score = Leaderboard.weekScore({ expWeek = state, level = snap.level }, state.week)
-	if state.week <= 0 or score <= 0 then
+-- Writes the account's week total of a snapshot to the week's map, and (at most every guildWeekGap s, or `forceGuild`)
+-- the member's points to the guild's week entry (yields). Accounts under weekMinPoints are not written (MemoryStore
+-- memory). Returns ok.
+local function writeWeekSnapNow(snap: WeekSnap, forceGuild: boolean?): boolean
+	local state = snap.state
+	local week = state.w
+	local score = WeekPoints.score(state, week)
+	if week <= 0 or score < CFG.weekMinPoints * WeekPoints.SCALE then
 		return true
 	end
 	local entry = Leaderboard.weeklyEntry({
 		userId = snap.userId,
-		slot = snap.slot,
-		charId = snap.charId,
 		name = snap.name,
 		class = snap.class,
 		level = snap.level,
 		guildTag = snap.tag,
 		score = score,
-		now = os.time(),
+		at = state.at,
+		week = week,
 	})
-	local id = Leaderboard.weekMapName(state.week)
-	local ok = weekStore(state.week).update(entry.key, function(current: any?): any?
+	local ok = weekStore(week).update(entry.key, function(current: any?): any?
 		return Leaderboard.mergeWeekly(current, entry.value)
 	end)
 	if ok then
 		Cache.putMeta(entry.key, entry.value.m)
-		Cache.mergeLocal(id, entry.key, entry.value.s)
+		Cache.mergeLocal(Leaderboard.weekMapName(week), entry.key, entry.sortKey)
+	end
+	local guildId = snap.guildId
+	local now = os.time()
+	if guildId and snap.guildMeta and (forceGuild or now - (guildLast[snap.userId] or 0) >= CFG.guildWeekGap) then
+		guildLast[snap.userId] = now
+		local key = Leaderboard.guildKey(guildId)
+		local meta = snap.guildMeta :: Leaderboard.Meta
+		local okGuild, written = guildWeekStore(week).update(key, function(current: any?): any?
+			return Leaderboard.mergeGuildWeek(current, snap.userId, score, meta, snap.guildUsers)
+		end)
+		if okGuild and type(written) == "table" then
+			Cache.putMeta(key, meta)
+			Cache.mergeLocal(Leaderboard.guildWeekName(week), key, written.s)
+			guildPoints[`{week}|{guildId}`] = { at = now, p = written.p }
+		elseif not okGuild then
+			guildLast[snap.userId] = nil
+		end
 	end
 	return ok
 end
 
 -- writeWeekSnapNow counted in weekInFlight: BindToClose waits for these writes too (S125 C2).
-local function writeWeekSnap(snap: WeekSnap): boolean
+local function writeWeekSnap(snap: WeekSnap, forceGuild: boolean?): boolean
 	weekInFlight += 1
-	local called, ok = pcall(writeWeekSnapNow, snap)
+	local called, ok = pcall(writeWeekSnapNow, snap, forceGuild)
 	weekInFlight -= 1
 	if not called then
-		log:warn("weekly write of %s failed: %s", snap.key, tostring(ok))
+		log:warn("weekly write of %d failed: %s", snap.userId, tostring(ok))
 		return false
 	end
 	return ok
 end
 
 -- The weekly write of an online player (the worker, /rankweek flush). Another write of the same player is skipped.
-local function writeWeekly(player: Player)
+local function writeWeekly(player: Player, forceGuild: boolean?)
 	if weekBusy[player] then
 		return
 	end
@@ -326,52 +412,86 @@ local function writeWeekly(player: Player)
 		dirtyWeek[player] = nil
 		return
 	end
-	local snap = weekSnap(player, character)
-	if not snap then
-		dirtyWeek[player] = nil
-		return
-	end
+	local snap = weekSnap(player, character, weekState(player))
 	weekBusy[player] = true
-	dirtyWeek[player] = nil -- EXP gained while this write yields marks it again
-	weekLast[snap.key] = os.time()
-	local ok = writeWeekSnap(snap)
+	dirtyWeek[player] = nil -- points gained while this write yields mark it again
+	weekLast[player.UserId] = os.time()
+	local ok = writeWeekSnap(snap, forceGuild)
 	weekBusy[player] = nil
-	local now = PlayerStateService.GetCharacter(player)
-	local same = now ~= nil and now.id == snap.charId and type(now.expWeek) == "table"
-	if not ok and same and player.Parent then
+	if not ok and player.Parent then
 		dirtyWeek[player] = true -- the next round tries again
-		log:warn("weekly write of %s failed; trying again later", snap.key)
+		log:warn("weekly write of %d failed; trying again later", snap.userId)
 	end
 end
 
-local function onExpGained(player: Player, gained: number, source: string?, levels: number?)
+-- The title of the last paid week for this account, once: a top-3 place -> the winners' title, inside the top share
+-- (the record's `cut`) -> the top share's title ("Czołówka"). Given to the character in the world (the points belong
+-- to the account). Called on entering the world, after a payout and when the week turns while playing.
+local function grantWeekTitle(player: Player)
+	local paid = lastPaid
+	if not paid or PlayerStateService.GetPhase(player) ~= "playing" then
+		return
+	end
+	local state = WeekPoints.roll(weekState(player), weekNow())
+	if state.top >= paid.week then
+		return
+	end
+	local rewards = Leaderboards.WEEK_REWARDS
+	local title: string? = nil
+	for _, p in paid.plan do
+		if p.userId == player.UserId and p.title then
+			title = p.title
+		end
+	end
+	local points = if state.pw == paid.week then state.pp elseif state.w == paid.week then state.p else 0
+	if not title and paid.cut and paid.cut > 0 and math.floor(points + 1e-6) >= paid.cut then
+		title = rewards.topTitle
+	end
+	if not title then
+		return
+	end
+	local titles = titleService()
+	if not titles then
+		return
+	end
+	local untilTs = Time.weekStart(paid.week + 1) + rewards.titleDays * 86400
+	if Clock.now() >= untilTs then
+		return
+	end
+	if titles.GrantTimed(player, title, untilTs) then
+		state.top = paid.week
+		setWeekState(player, state)
+		Net.Fire(player, "Toast", "leaderboard.week.titleGot", { title = "@title." .. title .. "" }, "success")
+	end
+end
+
+local function onExpGained(player: Player, gained: number, source: string?, _levels: number?, base: number?)
 	if not Leaderboard.countsForWeek(source) then
 		return
 	end
 	local character = PlayerStateService.GetCharacter(player)
-	if not character or excludedPlayer(player, character) then
+	if not character or excludedPlayer(player, character) or PlayerStateService.GetPhase(player) ~= "playing" then
 		return
 	end
+	local old = weekState(player)
 	local week = weekNow()
-	local old = character.expWeek
-	if type(old) == "table" and old.week ~= week and old.week > 0 and dirtyWeek[player] then
+	if old.w ~= week and old.w > 0 and dirtyWeek[player] then
 		-- the week turned while playing: the old total goes to the old week's map first
-		local snap = weekSnap(player, character)
-		if snap then
-			task.spawn(writeWeekSnap, snap)
-		end
+		task.spawn(writeWeekSnap, weekSnap(player, character, old), true)
 		dirtyWeek[player] = nil
 	end
-	PlayerStateService.Set(
-		player,
-		{ "character", "expWeek" },
-		Leaderboard.addWeekly(old, week, gained, levels, character.level)
-	)
+	local state, added = WeekPoints.gain(old, Clock.now(), character.level, base or gained)
+	setWeekState(player, state)
+	if old.w ~= state.w then
+		grantWeekTitle(player)
+	end
+	if added <= 0 then
+		return
+	end
 	dirtyWeek[player] = true
-	local key = LeaderboardService.KeyOf(player)
-	if key and weekLast[key] == nil then
+	if weekLast[player.UserId] == nil then
 		-- the first write lands within one writeGap, spread so servers do not write in step
-		weekLast[key] = os.time() - rng:int(0, CFG.writeGap)
+		weekLast[player.UserId] = os.time() - rng:int(0, CFG.writeGap)
 	end
 end
 
@@ -383,10 +503,80 @@ local function weeklyTick()
 			dirtyWeek[player] = nil
 			continue
 		end
-		local key = LeaderboardService.KeyOf(player)
-		if key and not weekBusy[player] and now - (weekLast[key] or 0) >= CFG.writeGap then
+		if not weekBusy[player] and now - (weekLast[player.UserId] or 0) >= CFG.writeGap then
 			task.spawn(writeWeekly, player)
 		end
+	end
+end
+
+-- The distribution of the week (WeekPoints.Dist): one record "dist_<week>" in the payout store, scanned again by one
+-- server (a claim in the record) once it is distEvery s old. Every server reads it at most every distEvery s.
+local function scanDist(week: number): WeekPoints.Dist?
+	local ok, scores = weekStore(week).scan(CFG.distPages)
+	if not ok then
+		return nil
+	end
+	local list = {}
+	for _, sortKey in scores do
+		table.insert(list, WeekPoints.decode(sortKey))
+	end
+	return WeekPoints.dist(list, week, os.time())
+end
+
+local function refreshDistNow(week: number): boolean
+	local now = os.time()
+	local key = "dist_" .. week
+	local okRead, record = Stores.payouts:get(key)
+	if not okRead then
+		return true
+	end
+	local known = WeekPoints.readDist(if type(record) == "table" then record.dist else nil)
+	if known and now - known.at < CFG.distEvery then
+		dist[week] = known
+		return true
+	end
+	local okClaim = Stores.payouts:update(key, function(current: any?): (any?, string?)
+		local r: any = if type(current) == "table" then table.clone(current) else {}
+		local d = WeekPoints.readDist(r.dist)
+		if d and now - d.at < CFG.distEvery then
+			return nil, "fresh"
+		end
+		if r.job and r.job ~= game.JobId and now - (tonumber(r.claimAt) or 0) < CFG.distLockStale then
+			return nil, "busy"
+		end
+		r.job = game.JobId
+		r.claimAt = now
+		return r, nil
+	end)
+	if not okClaim then
+		if known then
+			dist[week] = known
+		end
+		return true
+	end
+	local fresh = scanDist(week)
+	if not fresh then
+		return true
+	end
+	dist[week] = fresh
+	Stores.payouts:update(key, function(current: any?): (any?, string?)
+		local r: any = if type(current) == "table" then table.clone(current) else {}
+		r.dist = fresh
+		r.job = nil
+		return r, nil
+	end)
+	return true
+end
+
+local function refreshDist(week: number)
+	if distBusy then
+		return
+	end
+	distBusy = true
+	local okRun, err = pcall(refreshDistNow, week)
+	distBusy = false
+	if not okRun then
+		Stores.warnOnce("weekly distribution", err)
 	end
 end
 
@@ -395,23 +585,24 @@ local function payoutRecord(week: number): (boolean, any?)
 	return Stores.payouts:get("paid_" .. week)
 end
 
--- "Your character won" once per server for the active character of an online winner of the last paid week.
+-- "Your place" once per server for an online winner of the last paid week.
 local function toastWinners()
 	local paid = lastPaid
 	if not paid then
 		return
 	end
 	for _, player in Players:GetPlayers() do
-		local character = PlayerStateService.GetCharacter(player)
-		if character then
-			for _, p in paid.plan do
-				local mark = `{paid.week}|{p.key}|{character.id}`
-				if p.userId == player.UserId and p.charId == character.id and not wonToasted[mark] then
-					wonToasted[mark] = true
-					Net.Fire(player, "Toast", "leaderboard.week.won", { place = p.place }, "success")
-				end
+		if PlayerStateService.GetPhase(player) ~= "playing" then
+			continue
+		end
+		for _, p in paid.plan do
+			local mark = `{paid.week}|{p.key}`
+			if p.userId == player.UserId and not wonToasted[mark] then
+				wonToasted[mark] = true
+				Net.Fire(player, "Toast", "leaderboard.week.won", { place = p.place }, "success")
 			end
 		end
+		grantWeekTitle(player)
 	end
 end
 
@@ -423,8 +614,10 @@ local function rememberPaid(week: number, record: any)
 		week = week,
 		winners = if type(record.winners) == "table" then record.winners else {},
 		plan = if type(record.plan) == "table" then record.plan else {},
+		cut = tonumber(record.cut),
 	}
 	toastWinners()
+	Cache.Refreshed:Fire(LAST_WEEK)
 end
 
 -- Updates the payout record while this server holds the lock ("busy" otherwise).
@@ -437,8 +630,9 @@ local function updateOwned(week: number, fn: (record: any) -> (any?, string?)): 
 	end)
 end
 
--- Pays week `week` (yields): the lock, the plan (kept in the record before anything is sent), then per winner "mark,
--- mail, unmark on failure", then "done". Returns ("paid" | "done" | "busy" | "failed", parcels sent now).
+-- Pays week `week` (yields): the lock, the plan (the top 10 and the top-share line from a full scan, kept in the record
+-- before anything is sent), then per winner "mark, mail, unmark on failure", then "done". The titles are given by
+-- grantWeekTitle when the account plays. Returns ("paid" | "done" | "busy" | "failed", parcels sent now).
 local function payWeek(week: number): (string, number)
 	local now = os.time()
 	local ok, record, err = Stores.payouts:update("paid_" .. week, function(current: any?): (any?, string?)
@@ -457,7 +651,8 @@ local function payWeek(week: number): (string, number)
 	end
 	local plan: { Leaderboard.Payout } = if type(record.plan) == "table" then record.plan else {}
 	if type(record.plan) ~= "table" then
-		local want = #Leaderboards.WEEK_REWARDS.shards + 2 -- room for entries without a score or a character key
+		local rewards = Leaderboards.WEEK_REWARDS
+		local want = rewards.band.to + 5 -- room for excluded accounts
 		local okTop, entries = weekStore(week).top(want)
 		if not okTop then
 			return "failed", 0
@@ -469,13 +664,20 @@ local function payWeek(week: number): (string, number)
 				table.insert(list, { key = e.key, value = e.raw })
 			end
 		end
+		local whole = scanDist(week)
+		if not whole then
+			return "failed", 0
+		end
 		local planned = Leaderboard.payoutPlan(week, list)
+		local cut = WeekPoints.cut(whole, rewards.topPct) or 0
 		local okPlan, _, planErr = updateOwned(week, function(r: any): (any?, string?)
 			if type(r.plan) == "table" then
 				return nil, "planned" -- planned by this server before a retry
 			end
 			r.plan = planned
 			r.winners = Leaderboard.winnersOf(planned)
+			r.cut = cut
+			r.n = whole.n
 			return r, nil
 		end)
 		if not okPlan and planErr ~= "planned" then
@@ -519,8 +721,7 @@ local function payWeek(week: number): (string, number)
 					week = { key = "leaderboard.date", args = weekDate },
 				},
 				shards = p.shards,
-				timedTitle = { id = p.title, untilTs = p.untilTs },
-				charId = p.charId,
+				once = `week_{week}_{p.userId}`,
 			})
 		end
 		if not okSend then
@@ -545,7 +746,8 @@ local function payWeek(week: number): (string, number)
 	end
 	paidWeeks[week] = true
 	rememberPaid(week, done)
-	log:info("week %d paid: %d parcels now, %d winners", week, sent, #plan)
+	history = nil
+	log:info("week %d paid: %d parcels now, %d places", week, sent, #plan)
 	return "paid", sent
 end
 
@@ -590,36 +792,182 @@ local function checkPayout()
 	runPayout(week)
 end
 
--- Guilds (S125) ----------------------------------------------------------------------------------------------------------
+-- The winners of the last Config.Leaderboard.historyWeeks paid weeks (newest first), read at most every historyCache
+-- s (yields: one GetAsync per week).
+local function readHistory(): { { week: number, rows: { Leaderboard.Row } } }
+	local now = os.time()
+	if history and now - history.at < CFG.historyCache then
+		return history.weeks
+	end
+	local weeks = {}
+	local current = weekNow()
+	for w = current - 1, current - CFG.historyWeeks, -1 do
+		local ok, record = payoutRecord(w)
+		if ok and type(record) == "table" and record.state == "done" then
+			local rows = Leaderboard.winnerRows(record.winners, #Leaderboards.WEEK_REWARDS.shards)
+			if #rows > 0 then
+				table.insert(weeks, { week = w, rows = rows })
+			end
+		end
+	end
+	history = { at = now, weeks = weeks }
+	return weeks
+end
 
--- The guild board entry of a guild record (GuildService after every change it wrote): the score and the metadata, or
--- the removal of a disbanded / empty guild. Throttled per guild like every board (the last queued score wins).
+-- Goals I-III (Data/Leaderboards.WEEK_TIERS): the reward of goal `tier` for `char` as gold and item instances.
+local function tierReward(char: Types.CharacterData, tier: number): (number, { ItemInstance })
+	local def = Leaderboards.WEEK_TIERS[tier]
+	local items: { ItemInstance } = {}
+	local gold = 0
+	if def.goldPerLevel then
+		gold = def.goldPerLevel * char.level
+	end
+	if def.potions then
+		local day = LoginReward.contents(2, char.level, char.class)
+		for _, entry in day.items do
+			table.insert(items, ItemRoll.makeStack(entry.id, entry.n * def.potions, InventoryService.NewUid()))
+		end
+	end
+	if def.essence then
+		local band = LoginReward.essenceAt(char.level)
+		table.insert(items, ItemRoll.makeStack(band.item, band.n * def.essence, InventoryService.NewUid()))
+	end
+	if def.chest then
+		local drop = LoginReward.rollItem(char.level, char.class, def.chest, rng)
+		if drop then
+			local item =
+				ItemRoll.rollItem(drop.defId, drop.ilvl, drop.rarity, rng, InventoryService.NewUid(), drop.forClass)
+			Binding.apply(item, "reward") -- binds on pickup (Data/Binding: no alt-account farming for the market)
+			table.insert(items, item)
+		else
+			local fallback = LoginReward.chestFallback(char.level)
+			table.insert(items, ItemRoll.makeStack(fallback.id, fallback.n, InventoryService.NewUid()))
+		end
+	end
+	return gold, items
+end
+
+-- Claims goal `tier` of this week (the next one in order) for the character in the world (yields when mailed):
+-- (ok, error key?, { tier, gold, items, mailed }).
+function LeaderboardService.ClaimTier(player: Player, tier: number): (boolean, string?, any?)
+	if claimBusy[player] then
+		return false, "leaderboard.error.busy"
+	end
+	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not char or PlayerStateService.GetPhase(player) ~= "playing" then
+		return false, "error.internal"
+	end
+	if excludedPlayer(player, char) then
+		return false, "leaderboard.meHidden"
+	end
+	if InventoryService.IsTradeLocked(player) then
+		return false, "trade.error.locked"
+	end
+	local week = weekNow()
+	local before = WeekPoints.roll(weekState(player), week)
+	local next = WeekPoints.claimable(before, week)
+	if next == nil or next ~= tier then
+		return false, "leaderboard.week.error.notYet"
+	end
+	local after = table.clone(before)
+	after.got = tier
+	local gold, items = tierReward(char, tier)
+	local mailed = false
+	if InventoryService.CanFit(player, items) then
+		setWeekState(player, after)
+		if gold > 0 then
+			local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
+				return current + gold
+			end)
+			Analytics.gold(player, gold, balance, "weekGoal")
+		end
+		for _, item in items do
+			InventoryService.AddItem(player, item)
+		end
+	else
+		local mail = mailService()
+		if not mail then
+			return false, "error.internal"
+		end
+		claimBusy[player] = true
+		setWeekState(player, after)
+		local sent = mail.Send(player.UserId, {
+			from = "system",
+			subjectKey = "mail.subject.weekGoal",
+			args = { n = tier },
+			gold = gold,
+			items = items,
+			charId = char.id,
+		})
+		claimBusy[player] = nil
+		if not sent then
+			if player.Parent ~= nil and PlayerStateService.HasState(player) then
+				setWeekState(player, before)
+			end
+			return false, "leaderboard.week.error.mail"
+		end
+		mailed = true
+		if player.Parent ~= nil then
+			mail.Refresh(player)
+		end
+	end
+	DataService.Save(player)
+	Analytics.custom(player, "WeekGoal", tier)
+	return true, nil, { tier = tier, gold = gold, items = items, mailed = mailed }
+end
+
+-- Rows of the "Guild" filter of the week: the player's guild members by their week points (the guild entry read at
+-- most every guildFilterCache s per guild, the own account from its live state). (ok, rows | error key)
+function LeaderboardService.GuildWeek(player: Player): (boolean, any)
+	local data = guildData(player)
+	if not data then
+		return false, "leaderboard.guild.none"
+	end
+	local week = weekNow()
+	local cacheKey = `{week}|{data.id}`
+	local known = guildPoints[cacheKey]
+	if not known or os.time() - known.at >= CFG.guildFilterCache then
+		local ok, value = guildWeekStore(week).get(Leaderboard.guildKey(data.id))
+		if ok then
+			local read = { at = os.time(), p = if type(value) == "table" and type(value.p) == "table" then value.p else {} }
+			guildPoints[cacheKey] = read
+			known = read
+		end
+	end
+	local points: { [string]: number } = table.clone(if known then known.p else {})
+	points[tostring(player.UserId)] = WeekPoints.score(WeekPoints.roll(weekState(player), week), week)
+	return true, Leaderboard.guildMemberRows(data.members, points, player.UserId)
+end
+
+-- The winners of the last weeks for the "Fame" tab (yields on a cold cache).
+function LeaderboardService.History(): { { week: number, rows: { Leaderboard.Row } } }
+	return readHistory()
+end
+
+-- Guilds (S125; powroty/rankingi: by the week) --------------------------------------------------------------------------
+
+-- GuildService after every change of a guild record it made: a disbanded guild leaves this week's board (members'
+-- points reach it with their own week writes).
 function LeaderboardService.SubmitGuild(data: any)
 	if type(data) ~= "table" or type(data.id) ~= "string" then
 		return
 	end
 	local key = Leaderboard.guildKey(data.id)
-	local count, highest = 0, 0
-	for _, m in if type(data.members) == "table" then data.members else {} do
+	local count = 0
+	for _ in if type(data.members) == "table" then data.members else {} do
 		count += 1
-		highest = math.max(highest, tonumber(m.level) or 0)
 	end
-	local now = os.time()
 	if data.disbanded or count == 0 then
-		LeaderboardService.Remove("guild", key)
-		lastMeta[key] = nil
-		Leaderboard.queue(throttle, Leaderboard.META_BOARD, key, { remove = true }, now, CFG.writeGap)
+		local week = weekNow()
+		local id = Leaderboard.guildWeekName(week)
+		task.spawn(function()
+			guildWeekStore(week).remove(key)
+		end)
+		Cache.mergeLocal(id, key, nil)
 		Cache.putMeta(key, nil)
 		return
 	end
-	local score = Leaderboard.encodeGuild(Leaderboard.guildScore(data.members), tonumber(data.createdAt) or 0)
-	-- S159g: `v` = the guild level (shown on the board; not part of the score)
-	LeaderboardService.Submit(
-		"guild",
-		key,
-		score,
-		{ n = data.name, g = data.tag, l = highest, m = count, t = now, v = Guild.level(data) }
-	)
+	Cache.putMeta(key, (guildMetaOf(data, os.time())))
 end
 
 -- Public API ----------------------------------------------------------------------------------------------------------
@@ -744,24 +1092,37 @@ local function snapshotOf(instanceId: string, player: Player?, wait: boolean): L
 	else
 		local guild: any = nil
 		if def.scope == "guild" then
-			-- S125: the own row of the guild board is the player's guild
-			local gs = guildService()
-			if player and gs then
-				local ok, data = pcall(gs.Data, player)
-				guild = if ok then data else nil
-			end
+			-- S125: the own row of the guilds' board is the player's guild
+			guild = if player then guildData(player) else nil
 			myKey = if type(guild) == "table" and type(guild.id) == "string"
 				then Leaderboard.guildKey(guild.id)
 				else nil
+		elseif def.scope == "account" then
+			myKey = if player then Leaderboard.weekKey(player.UserId) else nil
 		end
 		rows = Leaderboard.rows(def, entries or {}, Cache.metaOf, excludedUser, myKey)
 		if def.scope == "guild" then
 			me = if player then Leaderboard.guildMe(guild, rows) else nil
-		elseif def.id == "exp_week" then
-			-- S125: the week's score of the character, the winners of the week before
+		elseif def.id == "week" then
+			-- powroty/rankingi: the account's points (live, not the last write), its place or "top N%", the goals, the
+			-- winners of the week before (top 10)
 			local week = tonumber(parts and parts[1]) or weekNow()
 			if player and character then
-				me = Leaderboard.weekMe(character, rows, week, excludedPlayer(player, character))
+				local state = WeekPoints.roll(weekState(player), week)
+				local mine = Leaderboard.rankOf(rows)
+				if mine then
+					-- the live score in the own row (the map has the last write, at most writeGap s old)
+					rows[mine].s = math.max(rows[mine].s, WeekPoints.score(state, week))
+				end
+				me = Leaderboard.weekMe(
+					state,
+					character.level,
+					rows,
+					week,
+					excludedPlayer(player, character),
+					dist[week],
+					Clock.now()
+				)
 			end
 			local paid = lastPaid
 			if paid and paid.week == week - 1 then
@@ -781,11 +1142,6 @@ local function snapshotOf(instanceId: string, player: Player?, wait: boolean): L
 					end
 				end
 				me = Leaderboard.arenaMe(character, rows, excludedPlayer(player, character), field)
-			end
-		elseif def.format == "time" then
-			-- S156: the own place and minutes in the world
-			if player and character then
-				me = Leaderboard.timeMe(character, rows, CFG, excludedPlayer(player, character))
 			end
 		elseif player and character and (def.class == nil or def.class == character.class) then
 			me = Leaderboard.me(character, rows, CFG, excludedPlayer(player, character))
@@ -1036,15 +1392,14 @@ function LeaderboardService.SetHidden(player: Player, hidden: boolean): boolean
 	if hidden then
 		removeArena(key, character) -- S126 (before removeCharacter: its release covers these writes)
 		removeCharacter(key, character)
-		-- S125: and the entry of this week
-		local state = character.expWeek
+		-- S125: and the account's entry of this week (powroty/rankingi: one per account)
 		dirtyWeek[player] = nil
-		if type(state) == "table" and state.week == weekNow() then
-			task.spawn(function()
-				weekStore(state.week).remove(key)
-				Cache.mergeLocal(Leaderboard.weekMapName(state.week), key, nil)
-			end)
-		end
+		local week = weekNow()
+		local weekKey = Leaderboard.weekKey(player.UserId)
+		task.spawn(function()
+			weekStore(week).remove(weekKey)
+			Cache.mergeLocal(Leaderboard.weekMapName(week), weekKey, nil)
+		end)
 	else
 		LeaderboardService.SubmitPlayer(player, true)
 	end
@@ -1117,8 +1472,11 @@ function LeaderboardService.Fake(n: number): boolean
 		end)
 	end
 	for _, g in Leaderboard.fakeGuilds(n, now) do
-		Stores.ordered("guild").set(g.key, g.score, nil)
-		Cache.putMeta(g.key, g.meta)
+		local value = g.value
+		guildWeekStore(week).update(g.key, function(): any?
+			return value
+		end)
+		Cache.putMeta(g.key, value.m)
 	end
 	for class, entries in byClass do
 		local def = hofBoardOf(class)
@@ -1154,41 +1512,41 @@ end
 
 -- Admin (/rankweek, /rankguild; S125) -------------------------------------------------------------------------------------
 
-export type WeekInfo = { week: number, left: string, exp: number, levels: string, mock: string, paid: string }
+export type WeekInfo = { week: number, left: string, points: number, today: number, mock: string, paid: string }
 
 function LeaderboardService.WeekInfo(player: Player): WeekInfo
 	local now = Clock.now()
 	local week = Time.weekNumber(now)
-	local character = PlayerStateService.GetCharacter(player)
 	local d, h, m = Time.split(Leaderboard.weekEndsIn(now))
+	local state = WeekPoints.roll(weekState(player), week)
 	return {
 		week = week,
 		left = `{d}d {h}h {m}m`,
-		exp = if character
-				and type(character.expWeek) == "table"
-				and character.expWeek.week == week
-			then math.floor(tonumber(character.expWeek.exp) or 0)
-			else 0,
-		levels = Leaderboard.formatLevels(Leaderboard.weekScore(character, week)),
+		points = WeekPoints.whole(WeekPoints.score(state, week)),
+		today = WeekPoints.leftToday(state, now),
 		mock = "@admin.rank.mode." .. Stores.mode("sorted"),
 		paid = "@admin.rank.state." .. (if paidWeeks[week - 1] then "done" elseif paying then "running" else "open"),
 	}
 end
 
--- Writes the player's week total now, past the write gap (yields). False when the character is left out.
+-- Writes the player's week total now, past the write gap and the guild gap (yields), and scans the distribution
+-- again. False when the character is left out.
 function LeaderboardService.WeekFlush(player: Player): boolean
 	local character = PlayerStateService.GetCharacter(player)
 	if not character or excludedPlayer(player, character) then
 		return false
 	end
-	writeWeekly(player)
-	local state = character.expWeek
-	if type(state) == "table" then
-		local def = Leaderboards.get("exp_week")
-		local id = Leaderboard.weekMapName(state.week)
+	writeWeekly(player, true)
+	local week = weekNow()
+	for _, id in { "week", "guild_week" } do
+		local def = Leaderboards.get(id)
 		if def then
-			Cache.refresh(def, id, true)
+			Cache.refresh(def, Leaderboard.instanceId(def, { tostring(week) }), true)
 		end
+	end
+	local fresh = scanDist(week)
+	if fresh then
+		dist[week] = fresh
 	end
 	return true
 end
@@ -1214,67 +1572,74 @@ function LeaderboardService.WeekReset(): (boolean, number)
 	end
 	for _, w in { week, week - 1 } do
 		weekStore(w).clear()
-		local def = Leaderboards.get("exp_week")
-		if def then
-			Cache.refresh(def, Leaderboard.weekMapName(w), true)
+		guildWeekStore(w).clear()
+		for _, id in { "week", "guild_week" } do
+			local def = Leaderboards.get(id)
+			if def then
+				Cache.refresh(def, Leaderboard.instanceId(def, { tostring(w) }), true)
+			end
 		end
-		Stores.payouts:update("paid_" .. w, function(): (any?, string?)
-			return { state = "reset", at = os.time() }, nil
-		end)
+		for _, key in { "paid_" .. w, "dist_" .. w } do
+			Stores.payouts:update(key, function(): (any?, string?)
+				return { state = "reset", at = os.time() }, nil
+			end)
+		end
 		paidWeeks[w] = nil
+		dist[w] = nil
 	end
 	lastPaid = nil
+	history = nil
 	table.clear(wonToasted)
+	table.clear(guildPoints)
 	return true, week
 end
 
--- Adds `amount` EXP to the character's week only, worth what it would be on the current level (no real EXP; tests of
--- the ranking). False when left out.
+-- Adds `amount` EXP (before bonuses) to the account's week only, worth what it would be on the current level, with
+-- the day's cap (no real EXP; tests of the ranking). False when left out.
 function LeaderboardService.WeekAdd(player: Player, amount: number): boolean
 	local character = PlayerStateService.GetCharacter(player)
 	if not character or excludedPlayer(player, character) or LeaderboardService.KeyOf(player) == nil then
 		return false
 	end
-	local week = weekNow()
-	local levels = Exp.levelsWorth(character.level, character.exp, amount, Config.MaxLevel)
-	PlayerStateService.Set(
-		player,
-		{ "character", "expWeek" },
-		Leaderboard.addWeekly(character.expWeek, week, amount, levels, character.level)
-	)
+	local state = WeekPoints.gain(weekState(player), Clock.now(), character.level, amount)
+	setWeekState(player, state)
 	dirtyWeek[player] = true
 	return true
 end
 
--- The guild of the player on the guild board: (score, rank?) or nil without a guild.
+-- /weekreset expweek: the account's week from 0 (the goals too; the previous week and the given title stay).
+function LeaderboardService.WeekClear(player: Player)
+	local state = WeekPoints.roll(weekState(player), weekNow())
+	state.p = 0
+	state.dp = 0
+	state.got = 0
+	state.at = 0
+	setWeekState(player, state)
+	dirtyWeek[player] = nil
+end
+
+-- The guild of the player on this week's guilds' board: (whole points, rank?) or nil without a guild.
 function LeaderboardService.GuildInfo(player: Player): (number?, number?)
-	local gs = guildService()
-	local data = if gs then gs.Data(player) else nil
-	if type(data) ~= "table" then
+	local data = guildData(player)
+	if not data then
 		return nil, nil
 	end
 	local key = Leaderboard.guildKey(data.id)
-	local entries: { Leaderboard.Entry } = Cache.get("guild") or {}
-	local rank: number? = nil
+	local entries: { Leaderboard.Entry } = Cache.get(Leaderboard.guildWeekName(weekNow())) or {}
 	for i, e in entries do
 		if e.key == key then
-			rank = i
-			break
+			return WeekPoints.whole(e.score), i
 		end
 	end
-	return Leaderboard.guildScore(data.members), rank
+	return 0, nil
 end
 
--- Writes the player's guild entry now, past the throttle.
+-- Writes the player's points to the guild's week entry now, past the guild gap (yields).
 function LeaderboardService.GuildPush(player: Player): boolean
-	local gs = guildService()
-	local data = if gs then gs.Data(player) else nil
-	if type(data) ~= "table" then
+	if not guildData(player) then
 		return false
 	end
-	LeaderboardService.SubmitGuild(data)
-	Leaderboard.release(throttle, Leaderboard.guildKey(data.id))
-	task.spawn(flush, false)
+	writeWeekly(player, true)
 	return true
 end
 
@@ -1287,6 +1652,7 @@ function LeaderboardService.Init(registry)
 	CharacterService = registry.Get("CharacterService")
 	LevelService = registry.Get("LevelService")
 	AnnounceService = registry.Get("AnnounceService")
+	InventoryService = registry.Get("InventoryService")
 	Stores.init(DataService.HasDataStoreAccess)
 end
 
@@ -1311,23 +1677,23 @@ function LeaderboardService.Start()
 				LeaderboardService.SubmitPlayer(player)
 			end
 		end)
-		-- owner 2026-12-13: a week total from before the one-board ranking (EXP only, no `lv`) is converted to levels
-		-- and written to the new board, so the running week keeps everyone's progress
-		local state = character.expWeek
-		if
-			type(state) == "table"
-			and state.lv == nil
-			and state.week == weekNow()
-			and (tonumber(state.exp) or 0) > 0
-			and not excludedPlayer(player, character)
-		then
-			PlayerStateService.Set(
-				player,
-				{ "character", "expWeek" },
-				Leaderboard.addWeekly(state, state.week, 0, 0, character.level)
-			)
-			dirtyWeek[player] = true
+		-- powroty/rankingi: the account's week turns here too (the previous week's points are kept for its title), and
+		-- once per account the notice that the week now counts Diligence Points from 0 (the old levels-gained
+		-- totals were not carried over: they favoured fresh characters)
+		local before = weekState(player)
+		local state = WeekPoints.roll(before, weekNow())
+		local first = state.seen == 0
+		if first then
+			state = table.clone(state)
+			state.seen = 1
 		end
+		if state ~= before then
+			setWeekState(player, state)
+		end
+		if first then
+			Net.Fire(player, "Toast", "leaderboard.week.newRules", nil, "info")
+		end
+		grantWeekTitle(player)
 		toastWinners()
 	end)
 
@@ -1337,15 +1703,13 @@ function LeaderboardService.Start()
 		if key then
 			submitCharacter(player, character, key, true)
 		end
-		-- S125: the week total "and on leave", past the write gap, from a copy taken now
+		-- S125: the week total "and on leave", past the write gap, from a copy taken now (and the guild's entry)
 		if dirtyWeek[player] and not excludedPlayer(player, character) then
-			local snap = weekSnap(player, character)
-			if snap then
-				task.spawn(writeWeekSnap, snap)
-			end
+			task.spawn(writeWeekSnap, weekSnap(player, character, weekState(player)), true)
 		end
 		dirtyWeek[player] = nil
 		weekBusy[player] = nil
+		claimBusy[player] = nil
 	end)
 
 	CharacterService.CharacterDeleted:Connect(function(player: Player, character: Types.CharacterData, slotKey: string?)
@@ -1354,15 +1718,8 @@ function LeaderboardService.Start()
 			removeArena(key, character) -- S126 (before removeCharacter: its release covers these writes)
 			removeCharacter(key, character)
 			hofSettled[key] = nil
-			-- S125: the entry of this week (the slot key may go to a new character: mergeWeekly compares cid)
-			local state = character.expWeek
-			if type(state) == "table" and state.week == weekNow() then
-				task.spawn(function()
-					weekStore(state.week).remove(key)
-					Cache.mergeLocal(Leaderboard.weekMapName(state.week), key, nil)
-				end)
-			end
-			weekLast[key] = nil
+			-- powroty/rankingi: the week belongs to the account, so a deleted character takes nothing away (and a new one
+			-- on the slot starts nothing new)
 		end
 	end)
 
@@ -1379,7 +1736,40 @@ function LeaderboardService.Start()
 		return true, snapshot
 	end)
 
+	-- powroty/rankingi: goals I-III of the week, the "Guild" filter of the week, the winners of the last weeks
+	Net.Handle("LeaderboardClaim", function(player: Player, tier: number)
+		if tier ~= math.floor(tier) or tier < 1 or tier > #Leaderboards.WEEK_TIERS then
+			return false, "error.badRequest"
+		end
+		local ok, err, result = LeaderboardService.ClaimTier(player, tier)
+		if not ok then
+			return false, err
+		end
+		return true, result
+	end)
+	Net.Handle("LeaderboardGuildWeek", function(player: Player)
+		return LeaderboardService.GuildWeek(player)
+	end)
+	Net.Handle("LeaderboardHistory", function(_player: Player)
+		return true, LeaderboardService.History()
+	end)
+
 	TownBoard.start(function(boardId: string): Leaderboard.Snapshot?
+		if boardId == LAST_WEEK then
+			-- powroty/rankingi: the last paid week's top 3 for the town board
+			local paid = lastPaid
+			local rows = if paid
+				then Leaderboard.winnerRows(paid.winners, #Leaderboards.WEEK_REWARDS.shards)
+				else {}
+			return {
+				id = LAST_WEEK,
+				kind = "sorted",
+				format = "points",
+				rows = rows,
+				at = os.time(),
+				mode = Stores.mode("sorted"),
+			}
+		end
 		return snapshotOf(boardId, nil, false)
 	end, LeaderboardService.List, Cache.Refreshed)
 
@@ -1394,6 +1784,15 @@ function LeaderboardService.Start()
 			if tick % 5 == 0 then
 				refreshBoards(false)
 			end
+		end
+	end)
+
+	-- powroty/rankingi: the week's distribution ("top N%" outside the top 100), read or scanned every distEvery s
+	task.spawn(function()
+		task.wait(rng:int(5, 30))
+		while true do
+			refreshDist(weekNow())
+			task.wait(CFG.distEvery + rng:int(-CFG.distJitter, CFG.distJitter))
 		end
 	end)
 

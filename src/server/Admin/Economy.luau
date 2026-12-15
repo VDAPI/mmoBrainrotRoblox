@@ -35,6 +35,7 @@ local InventoryService = Context.services.InventoryService
 local BlessingService = Context.services.BlessingService
 local TradeService = Context.services.TradeService
 local MailService = Context.services.MailService
+local LeaderboardService = Context.services.LeaderboardService
 local AuctionService = Context.services.AuctionService
 local CosmeticService = Context.services.CosmeticService
 local LoginRewardService = Context.services.LoginRewardService
@@ -399,17 +400,12 @@ commands.weekreset = function(player, args)
 			return
 		end
 	elseif what == "expweek" then
-		local char = PlayerStateService.GetCharacter(player)
-		if not char then
+		-- powroty/rankingi: the account's Diligence Points of this week (LeaderboardService.WeekClear)
+		if not PlayerStateService.GetCharacter(player) then
 			reply(player, "admin.needCharacter")
 			return
 		end
-		local old = char.expWeek
-		PlayerStateService.Set(
-			player,
-			{ "character", "expWeek" },
-			{ week = Time.weekNumber(Clock.now()), exp = 0, b = if old then old.b else 0 }
-		)
+		LeaderboardService.WeekClear(player)
 	else
 		reply(player, "admin.usage.weekreset")
 		return

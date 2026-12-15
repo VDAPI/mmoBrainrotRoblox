@@ -133,6 +133,10 @@ local function pull(player: Player): number
 	end
 	local pulled = 0
 	for _, c in Lure.pick(candidates, character.level, fighting) do
+		-- powroty/rankingi: the pulled group's kills never count for the weekly ranking (CombatService source "lure")
+		for _, member in MonsterService.GroupOf(c.ref) do
+			(member :: any).lured = true
+		end
 		c.ref:AddThreat(player, Config.Lure.pullThreat)
 		pulled += math.max(1, c.cost)
 	end
