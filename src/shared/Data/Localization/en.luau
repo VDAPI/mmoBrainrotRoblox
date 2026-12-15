@@ -11994,4 +11994,19 @@ return {
 	["death.riseNow"] = "Rise now",
 	["death.protectionShort"] = "1 HP · 10 s protection",
 	["death.owned"] = "You have ◆ {shards} · ◉ {gold}",
+	-- HUD R02 minimapa
+	["hud.clock.dawn"] = "Dawn", -- the game clock's tooltip (Hud/GameClock): the part of the day
+	["hud.clock.day"] = "Day",
+	["hud.clock.dusk"] = "Dusk",
+	["hud.clock.night"] = "Night",
+	["hud.clock.toDusk"] = "{part} · dusk in {n} min", -- real minutes to the next dusk
+	["hud.clock.toDawn"] = "{part} · dawn in {n} min", -- real minutes to the next dawn
+	["hud.minimap.zoomIn"] = "Zoom in",
+	["hud.minimap.zoomOut"] = "Zoom out",
+	["hud.bar.group.character"] = "Character", -- the ☰ list's group headings (Hud/MenuBelt)
+	["hud.bar.group.social"] = "Social",
+	["hud.bar.group.rivalry"] = "Rivalry",
+	["hud.bar.group.rewards"] = "Rewards",
+	["hud.bar.pin"] = "Pin to the belt",
+	["hud.bar.unpin"] = "Unpin from the belt",
 }

@@ -257,7 +257,8 @@ describe("HudBar.belt: HUD R02 P6, six pins, the ☰ and the gear in fixed cells
 		expect(r2).toEqual({})
 		expect(rest).toEqual({ "f", "g" })
 		-- a second row takes what passes the first; no room at all lists everything under the ☰
-		r1, r2, rest = HudBar.belt({ "a", "b", "c", "d", "e", "f", "g" }, room, HudBar.width(1, ICON, GAP), ICON, GAP, 2, 9)
+		r1, r2, rest =
+			HudBar.belt({ "a", "b", "c", "d", "e", "f", "g" }, room, HudBar.width(1, ICON, GAP), ICON, GAP, 2, 9)
 		expect(r2).toEqual({ "f" })
 		expect(rest).toEqual({ "g" })
 		r1, r2, rest = HudBar.belt({ "a" }, 10, 0, ICON, GAP, 2, 9)
@@ -280,7 +281,10 @@ describe("HudBar.belt: HUD R02 P6, six pins, the ☰ and the gear in fixed cells
 		for _, id in HudBar.VIEWS do
 			if id ~= HudBar.GEAR then
 				local group = HudBar.GROUP_OF[id]
-				expect({ id, group ~= nil and table.find(HudBar.GROUPS :: { string }, group) ~= nil }).toEqual({ id, true })
+				expect({ id, group ~= nil and table.find(HudBar.GROUPS :: { string }, group) ~= nil }).toEqual({
+					id,
+					true,
+				})
 			end
 		end
 	end)

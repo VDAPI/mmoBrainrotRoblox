@@ -5,13 +5,15 @@
 -- the "!" badge and a slowly pulsing brass frame; the tooltip names the tier with the points of the current tier. Opens
 -- the season pass window (SeasonController); C and the game menu's tile open it at any time.
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): "<season> · 12/30".
+-- HUD R02 (hud.minimapa P2): no endless pulse: the number of rewards to claim on an amber badge, red ("!") only in an
+-- ended season's grace days (unclaimed rewards are lost), one 2 s flash of the amber rim when a reward arrives.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconButton = require(script.Parent.Parent.Parent.Components.IconButton)
+local MenuAttention = require(script.Parent.Parent.Parent.MenuAttention)
 local SeasonState = require(script.Parent.Parent.Parent.SeasonState)
 local SeasonView = require(ReplicatedStorage.Shared.Logic.SeasonView)
 local Seasons = require(ReplicatedStorage.Shared.Data.Seasons)
@@ -29,7 +31,6 @@ export type Props = {
 }
 
 local SIZE = 44
-local PULSE_SPEED = 3 -- rad/s
 local GLYPH = "❖"
 
 local function SeasonButton(scope: Scope, props: Props): Instance
@@ -37,17 +38,15 @@ local function SeasonButton(scope: Scope, props: Props): Instance
 	local badge = scope:Computed(function(use): boolean
 		return SeasonView.claimCount(use(view)) > 0
 	end)
-	local pulse = scope:Value(0)
-	table.insert(
-		scope,
-		RunService.Heartbeat:Connect(function()
-			if Fusion.peek(badge) then
-				pulse:set((math.sin(os.clock() * PULSE_SPEED) + 1) / 2)
-			elseif Fusion.peek(pulse) ~= 0 then
-				pulse:set(0)
-			end
-		end)
-	)
+	local count = scope:Computed(function(use): number
+		return SeasonView.claimCount(use(view))
+	end)
+	-- an ended season's grace days: what is not claimed now is lost
+	local urgent = scope:Computed(function(use): boolean
+		local v = use(view)
+		return v.mode == "grace" and SeasonView.claimCount(v) > 0
+	end)
+	local flash = MenuAttention.flash(scope, badge)
 	local tooltip = scope:Computed(function(use): string
 		local v = use(view)
 		local def = v.def
@@ -82,10 +81,14 @@ local function SeasonButton(scope: Scope, props: Props): Instance
 			IconButton(scope, {
 				Name = "SeasonPassButton",
 				Icon = GLYPH,
-				ArtKey = UiArt.hud("season"),
+				-- HUD R02: the drawn amber ticket (hudicons) once uploaded, else the old silhouette
+				ArtKey = if UiArt.idOf(UiArt.fileOf(UiArt.hudIcon("season")))
+					then UiArt.hudIcon("season")
+					else UiArt.hud("season"),
 				Size = UDim2.fromOffset(SIZE, SIZE),
 				Tooltip = tooltip,
-				Badge = badge,
+				Urgent = urgent,
+				Count = count,
 				OnClick = props.Open,
 			}),
 			scope:New("Frame")({
@@ -94,16 +97,13 @@ local function SeasonButton(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				Active = false,
 				ZIndex = 2,
-				Visible = badge,
+				Visible = flash,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = Theme.Brass.Bright,
+						Color = Theme.Glow.Lamp,
 						Thickness = Theme.Stroke.Thick,
-						Transparency = scope:Computed(function(use): number
-							return 0.6 * use(pulse)
-						end),
 					}),
 				},
 			}),

@@ -5,15 +5,18 @@
 -- pulsing gold frame; the tooltip names the streak day. Opens the login window (LoginRewardController); the game
 -- menu's tile opens it at any time.
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): "Daily reward: day 3/7".
+-- HUD R02 (hud.minimapa P2): no endless pulse and no red "!": an amber spark (a reward waits, nothing is lost) and
+-- one 2 s flash of the amber rim when it arrives (UI/MenuAttention.flash); the drawn login icon (hudicons) once loaded.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconButton = require(script.Parent.Parent.Parent.Components.IconButton)
 local LoginReward = require(ReplicatedStorage.Shared.Logic.LoginReward)
+local MenuAttention = require(script.Parent.Parent.Parent.MenuAttention)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -27,20 +30,12 @@ export type Props = {
 }
 
 local SIZE = 44
-local PULSE_SPEED = 3 -- rad/s
 
 local function LoginButton(scope: Scope, props: Props): Instance
-	local pulse = scope:Value(0)
-	table.insert(
-		scope,
-		RunService.Heartbeat:Connect(function()
-			if Fusion.peek(props.Badge) == true then
-				pulse:set((math.sin(os.clock() * PULSE_SPEED) + 1) / 2)
-			elseif Fusion.peek(pulse) ~= 0 then
-				pulse:set(0)
-			end
-		end)
-	)
+	local waiting = scope:Computed(function(use): boolean
+		return use(props.Badge) == true
+	end)
+	local flash = MenuAttention.flash(scope, waiting)
 	local tooltip = scope:Computed(function(use): string
 		local status = use(props.Status)
 		if not status then
@@ -53,14 +48,16 @@ local function LoginButton(scope: Scope, props: Props): Instance
 		Position = props.Position,
 		Size = UDim2.fromOffset(SIZE, SIZE),
 		BackgroundTransparency = 1,
-		Visible = props.Badge,
+		Visible = waiting,
 		[Children] = {
 			IconButton(scope, {
 				Name = "LoginRewardButton",
 				Icon = "☆",
+				-- HUD R02: the drawn chest (hudicons) once uploaded, else the glyph
+				ArtKey = UiArt.hudIcon("login"),
 				Size = UDim2.fromOffset(SIZE, SIZE),
 				Tooltip = tooltip,
-				Badge = props.Badge,
+				Spark = waiting,
 				OnClick = props.Open,
 			}),
 			scope:New("Frame")({
@@ -69,16 +66,13 @@ local function LoginButton(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				Active = false,
 				ZIndex = 2,
-				Visible = props.Badge,
+				Visible = flash,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = Theme.Brass.Bright,
+						Color = Theme.Glow.Lamp,
 						Thickness = Theme.Stroke.Thick,
-						Transparency = scope:Computed(function(use): number
-							return 0.6 * use(pulse)
-						end),
 					}),
 				},
 			}),

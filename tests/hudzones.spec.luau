@@ -511,8 +511,13 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(t.effectsW).toBe(26 * 8 + 28)
 		T.expect(t.effectsH).toBe(26 + 14)
 		-- the minimap's frame (its height is in HudStack.RIGHT_TOP), the guide bar, the arena panel, the party rows
-		has(hud .. "Minimap.luau", "local SIZE = 220")
-		has(hud .. "Minimap.luau", "UDim2.fromOffset(SIZE + 44, SIZE + 46)")
+		-- HUD R02 minimapa: the frame keeps the zone's size, the medallion (disc 188) stands inside it
+		has(hud .. "Minimap.luau", "local FRAME_W = HudZones.MINIMAP_W")
+		has(
+			hud .. "Minimap.luau",
+			"local FRAME_H = HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * HudStack.GAP"
+		)
+		has(hud .. "Minimap.luau", "Size = UDim2.fromOffset(FRAME_W, FRAME_H)")
 		T.expect(HudZones.MINIMAP_W).toBe(220 + 44)
 		T.expect(HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * HudStack.GAP).toBe(220 + 46)
 		has(hud .. "NavBar.luau", `local WIDTH = {HudZones.GUIDE_W}`)
