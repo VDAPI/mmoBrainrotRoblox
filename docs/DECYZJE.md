@@ -7183,3 +7183,12 @@
   łamania pancerza na 6 s; Rozłupany Pancerz 10% na 10 s (enemyArmor, cała drużyna). Samotny Wilk: 15 m = 50 studów.
   Cierpliwość trzyma Znak Łowcy na wybranym celu do jego śmierci. Niewzruszony: pełne Skupienie = brak odrzutu
   (`Push.RegisterSteady`), przyciąganie działa.
+## 2026-12-15 PROMO-AKTORZY: `/film actors` (aktorzy sterowani przez serwer do scen drużynowych)
+- Właściciel nagrywa sam w Roblox Player, więc sceny drużyny (4 graczy na bossie, 4 klasy w rzędzie) grają aktorzy:
+  figury jak postać gracza (ciało i strój klasy z `AvatarBuild`, broń klasy z `WeaponBuild` w kolorze mitycznym ze
+  światłem i efektem broni, tabliczka z imieniem i „Lv 100”), bez danych, zapisu i encji; znikają na `stop`, `/film stop`
+  i przy wyjściu prowadzącego. Liczby i stroje w `FilmShots.actors` / `ACTOR_*`, pozycje w `Logic/FilmActors`.
+- Umiejętności aktora nie idą przez `SkillService` (cała ścieżka rzutu stoi na danych gracza): serwer wysyła
+  `AdminClient "film" { actorCast }`, klienci grają `VfxController.Preview` (ten sam ruch i te same efekty co okno
+  umiejętności i AnimLab), a obrażenia to prawdziwy cios prowadzącego × `ACTOR_DAMAGE` przez `CombatService.DealDamage`
+  (liczby, aggro i łup prowadzącego). Leczenie kapłana tylko wizualne (prowadzący ma /god).

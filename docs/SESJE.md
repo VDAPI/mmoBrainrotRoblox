@@ -17082,3 +17082,13 @@ przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `
 `QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
 błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
 `tests/petbonuses.spec.luau`.
+## 2026-12-15 PROMO-AKTORZY: `/film actors [n|line|stop]`
+- Nowe: `Admin/FilmActors` (budowa figur, pętla walki, rząd, sprzątanie), `Logic/FilmActors` (klasy aktorów, miejsce roli
+  wokół bossa, rząd) + `tests/filmactors.spec`.
+- `Data/FilmShots` (`actors`, `ACTOR_*`, `ACTOR_TAG`), `Admin/Film` (`Film.Actors`, `nearestBoss` z `FilmActors`,
+  `/film stop` zdejmuje aktorów), `Admin/World` (`/film actors`), `Data/AdminCommands` (opis), teksty `admin.film.actors*`
+  i `admin.usage.film` PL/EN.
+- Klient: `FilmController` (`actorCast` -> `VfxController.Preview`, `actorLine` -> `AnimationController.Emote`),
+  `VfxController.Preview` (4. argument `ally`: leczenie / buff ląduje na sojuszniku), `NameplateController` (tabliczka
+  dla modelu z tagiem aktora, bez gracza), `AnimationController` (warstwa życia także dla aktorów).
+- Brak: nieuruchomione w grze (ruch po terenie, chwyt broni na figurze, emotki w rzędzie, liczby obrażeń).

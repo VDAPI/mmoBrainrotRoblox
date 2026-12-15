@@ -343,6 +343,81 @@ FilmShots.CREW_TELEPORT = 8 -- studs from the leader where the crew lands when n
 FilmShots.CREW_BOSS_NEAR = 120 -- studs: a boss this near the leader gets the crew landed round it at the role's radius
 FilmShots.CREW_HEAL_GAP = { 3, 5 } :: FilmPath.Pair -- seconds between a healer's heals
 
+-- /film actors (PROMO-AKTORZY 2026-12-15, owner: "the party scenes without other players"): up to ACTOR_MAX figures
+-- built like player characters (class body and outfit, the class weapon in mythic colour with a weapon effect, the
+-- name plate with "Lv ACTOR_LEVEL") fight the nearest boss beside the leader (Admin/FilmActors, Logic/FilmActors).
+-- Each stands `distance` studs off the boss's body, `angle` degrees off the boss-to-leader line (melee in front,
+-- ranged 25-35 studs to the side / back, the healer behind the party), faces the boss and casts the skills of its
+-- class's crew role in turn (the healer heals every ACTOR_HEAL_GAP seconds); the clients play the real skill motion
+-- and pieces (VfxController.Preview) and the server deals the leader's damage x ACTOR_DAMAGE to the boss (loot goes
+-- to the leader). `/film actors line`: a row beside the leader, everyone in its class's `emote`.
+export type ActorKit = {
+	name: string,
+	weapon: string, -- Data/WeaponLooks type in hand
+	offhand: string?,
+	fx: string?, -- weapon cosmetic (Data/Cosmetics kind "weapon") for the glow
+	angle: number,
+	distance: number,
+	emote: string, -- Data/Emotes id of the line shot
+}
+
+FilmShots.actors = {
+	Warrior = {
+		name = "Kael",
+		weapon = "sword1h",
+		offhand = "shield",
+		fx = "weapon_flame",
+		angle = 25,
+		distance = 4,
+		emote = "flex",
+	},
+	Mage = {
+		name = "Lyra",
+		weapon = "staff",
+		offhand = "orb",
+		fx = "weapon_flame",
+		angle = 70,
+		distance = 30,
+		emote = "ponder",
+	},
+	Hunter = {
+		name = "Ryn",
+		weapon = "longbow",
+		offhand = "quiver",
+		fx = "weapon_frost",
+		angle = -110,
+		distance = 28,
+		emote = "salute",
+	},
+	Cleric = {
+		name = "Elden",
+		weapon = "scepter",
+		offhand = "tome",
+		fx = "weapon_holy",
+		angle = -12,
+		distance = 40,
+		emote = "bow",
+	},
+} :: { [string]: ActorKit }
+
+FilmShots.ACTOR_TAG = "VaelthornFilmActor" -- CollectionService tag of an actor's model (name plate, living layer)
+FilmShots.ACTOR_ORDER = { "Warrior", "Mage", "Hunter", "Cleric" } -- who plays first (the leader's class skipped)
+FilmShots.ACTOR_DEFAULT = 3 -- /film actors without a number
+FilmShots.ACTOR_LEVEL = 100 -- "Lv" on the plates
+FilmShots.ACTOR_DAMAGE = 2 -- multiplier of the leader's attack for one actor cast (Damage.Params.multiplier)
+FilmShots.ACTOR_CAST_GAP = { 1.6, 2.6 } :: FilmPath.Pair -- seconds between an actor's casts
+FilmShots.ACTOR_HEAL_GAP = { 3, 5 } :: FilmPath.Pair -- seconds between the healer's heals
+FilmShots.ACTOR_HIT_LAG = 0.15 -- seconds after the motion's hit time the damage lands (the pieces fly first)
+FilmShots.ACTOR_SLACK = 4 -- studs off its spot before an actor walks back to it
+FilmShots.ACTOR_WALK = 18 -- actor walk speed (studs/s)
+FilmShots.ACTOR_BESIDE = 6 -- studs between the leader and an actor with no boss near (and on spawning)
+FilmShots.ACTOR_LINE_GAP = 5 -- studs between two figures of the line
+FilmShots.ACTOR_SECONDS = 3600 -- the actors go by themselves after this long
+FilmShots.ACTOR_TICK = 0.25 -- seconds between two steps of the actors' loop
+FilmShots.ACTOR_LEASH = 120 -- studs off its spot at which an actor is put there instead of walking (the leader teleported)
+FilmShots.ACTOR_FX_RADIUS = 150 -- studs: players this near an actor see its casts and emotes
+FilmShots.ACTOR_LINE_SETTLE = 0.3 -- seconds after the line is set up before the emotes start
+
 FilmShots.list = list
 FilmShots.byId = {} :: { [string]: Shot }
 for _, shot in list do
