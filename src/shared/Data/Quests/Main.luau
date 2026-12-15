@@ -183,7 +183,7 @@ q({
 	turnIn = "scout_meadows",
 	pages = 2,
 	objectives = { { type = "kill", n = 5, monster = "rabbit" }, { type = "loot", n = 1 } },
-	reward = { exp = exp(2, 0.6), gold = gold(2) },
+	reward = { exp = exp(2, 0.65), gold = gold(2) }, -- walka-E: 0.6 -> 0.65 (level 3 by its end), gearUp 0.4 -> 0.35
 	barks = { accept = 1, half = 1, done = 1 },
 })
 q({
@@ -196,7 +196,7 @@ q({
 	-- owner 2026-10-23: the bigger backpack comes with the quest (it was the reward of "equip an item", read as
 	-- "equip the new backpack"); equipping it counts for the objective (EquipmentService)
 	start = { { id = "backpack_30", n = 1 } },
-	reward = { exp = exp(2, 0.4), gold = gold(2) },
+	reward = { exp = exp(2, 0.35), gold = gold(2) }, -- walka-E: 0.4 -> 0.35 (moved to firstHunt, same total)
 	barks = { accept = 1, half = 1, done = 1 },
 })
 q({

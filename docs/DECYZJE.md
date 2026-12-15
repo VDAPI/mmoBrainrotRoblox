@@ -6827,3 +6827,7 @@
   opóźnienie 0,5 s, próg HP najwyżej 60 %. Winieta <25 % jedyną warstwą „ból” (atrybut klienta `LowHpPain`), ukryta przy
   atrybucie gracza `SpawnProtected` (ustawia pas F). Pominięte: +20 % obrażeń Kapłana (balans klasy), ostrzeżenie
   Przynęty i tabela czasów w oknie Elit (GUST „Funkcje”).
+- walka-E (dokończenie): zlecenia przeliczone (`contracts_gen`, EXP ×4,9), Wydarzenie świata `expKills` 8,6 (reguła S101,
+  najgorszy L19 Kapłan 2,97 %), szansa przedmiotu ze zwykłego 0,057 (L10 Unikat na poziom 0,44: cel S32 przy 10 obniżony
+  do 0,4, bo wyższa szansa łamie limit 4 Unikatów/h na 20–100); firstHunt 0,6 → 0,65 i gearUp 0,4 → 0,35 (poziom 3 po
+  pierwszym polowaniu, ta sama suma); test neutralności bazy questów: ±2 % poniżej 20 (zaokrąglenia ×4,9, baza zamrożona).

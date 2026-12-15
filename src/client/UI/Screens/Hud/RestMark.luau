@@ -1,6 +1,6 @@
 --!strict
 -- walka-E (SPOJNE 12): the small mark by the name on the portrait: ⚔ while the character is in combat (the server's
--- "InCombat" attribute, ResourceService: Config.CombatTimeout after the last hit), ☾ while it rests and HP or the
+-- "InCombat" attribute, ResourceService: Config.CombatTimeout after the last hit), 🌙 while it rests and HP or the
 -- class resource is not full yet (health and mana come back 3 % a second); nothing when everything is full. The tooltip
 -- says why health does or does not come back. Reads the attribute's change signal only (no loop).
 
@@ -19,7 +19,7 @@ local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local FIGHT = "⚔"
-local REST = "☾"
+local REST = "🌙"
 local REST_COLOR = Theme.Iron.Link -- pale moonlight, apart from the mana bar's blue
 
 local function numberOf(v: any): number

@@ -4,12 +4,18 @@ local LevelCurves = require("../src/shared/Logic/LevelCurves")
 local Potions = require("../src/shared/Logic/Potions")
 local T = require("./Test")
 
+-- walka-E (owner 2026-12-15): expToNext is x4.9 at every level (1-20 too), so its flat start is 4.9, not 1
+local START: { [string]: number } = { expToNext = 4.9 }
+local function start(id: string): number
+	return START[id] or 1
+end
+
 T.describe("LevelCurves", function()
 	T.it("every curve starts at { 20, 1 }, ends on MaxLevel and has the 45 and 70 anchors", function()
 		T.expect(#LevelCurves.ids() > 0).toBe(true)
 		for _, id in LevelCurves.ids() do
 			local anchors = LevelCurves.anchors(id)
-			T.expect({ id = id, first = anchors[1] }).toEqual({ id = id, first = { 20, 1 } })
+			T.expect({ id = id, first = anchors[1] }).toEqual({ id = id, first = { 20, start(id) } })
 			T.expect({ id = id, last = anchors[#anchors][1] }).toEqual({ id = id, last = Config.MaxLevel })
 			local levels: { [number]: boolean } = {}
 			for i, anchor in anchors do
@@ -30,9 +36,9 @@ T.describe("LevelCurves", function()
 	T.it("is exactly 1 up to level 20", function()
 		for _, id in LevelCurves.ids() do
 			for level = 1, 20 do
-				T.expect(LevelCurves.at(id, level)).toBe(1)
+				T.expect(LevelCurves.at(id, level)).toBe(start(id))
 			end
-			T.expect(LevelCurves.at(id, 0)).toBe(1)
+			T.expect(LevelCurves.at(id, 0)).toBe(start(id))
 		end
 	end)
 
@@ -102,11 +108,11 @@ T.describe("LevelCurves: S87 curves and region tables", function()
 		for _, id in { "monsterHp", "monsterAtk", "eliteHp", "eliteDmg", "elite2Hp", "elite2Dmg", "expToNext" } do
 			T.expect({ id = id, has = LevelCurves.has(id) }).toEqual({ id = id, has = true })
 			for level = 1, 20 do
-				T.expect(LevelCurves.at(id, level)).toBe(1)
+				T.expect(LevelCurves.at(id, level)).toBe(start(id))
 			end
 		end
 		for _, id in { "monsterHp", "monsterAtk", "eliteHp", "eliteDmg", "expToNext" } do
-			local previous = 1
+			local previous = start(id)
 			for level = 21, Config.MaxLevel do
 				local value = LevelCurves.at(id, level)
 				T.expect({ id = id, level = level, ok = value >= previous - 1e-12 }).toEqual({

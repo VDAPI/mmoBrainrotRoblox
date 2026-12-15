@@ -2053,7 +2053,8 @@ local function questSources(budget: boolean): { QuestSource }
 				-- S103: a copy with its S94 reward (the live quest gets its EXP from the story rule)
 				quest = table.clone(quest)
 				quest.reward = table.clone(quest.reward)
-				quest.reward.exp = old
+				-- walka-E (owner 2026-12-15): x the expToNext curve (1 everywhere in S94, 4.9 now), so the S94 share stays
+				quest.reward.exp = math.floor(old * LevelCurves.at("expToNext", quest.level) + 0.5)
 			end
 			table.insert(legacy, quest)
 		end
@@ -3302,7 +3303,9 @@ function Balance.targets1_20(): { TargetRow }
 			"drops",
 			`{L}: Unikatowe do klasy na poziom`,
 			uniques,
-			0.5,
+			-- walka-E (2026-12-15): 0.4 at 10: the contracts of 1-19 give their x4.9 EXP too, so a level there needs ~30
+			-- kills; a higher item chance would break the per-hour Unique cap of 20-100 (R.*.d5 <= 4 / h)
+			if L == 10 then 0.4 else 0.5,
 			1.6,
 			"Warrior",
 			L

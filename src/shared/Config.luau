@@ -635,6 +635,8 @@ local Config = {
 			-- S105: chapter IV and the finale (the Frost Peaks, 70-100): the great potions before the Grotto and the rite
 			potion_hp_5 = 2,
 			potion_mana_5 = 2,
+			-- walka-E: the Medium potion (from 10) for chapter II answers before level 25 (the Large is from 25 now)
+			potion_hp_2 = 2,
 		},
 	},
 	-- NPC comments during quests (S101b, Logic/Barks + BarkController; client only, no effect on play). Seconds

@@ -157,7 +157,7 @@ local function DerivedList(scope: Scope, props: Props): { Instance }
 						-- walka-E: what the armour means against monsters of the own level
 						local level = use(charLevel)
 						local share = Damage.armorShare(use(value), if type(level) == "number" then level else 1)
-						local pct = string.gsub(string.format("%.0f", share * 100), "%.", mark)
+						local pct = math.round(share * 100)
 						table.insert(lines, Text.get(use, "character.armorShare", { pct = pct }))
 					end
 					return table.concat(lines, "\n")

@@ -4839,15 +4839,8 @@ if stats.kindReward then
 		`- EXP i złoto rodzaju × mnożnik HP^{hpExp} × (mnożnik ataku × szybkość)^{atkExp} × rewardMul rodzaju (S92, domyślnie 1).`
 	)
 end
-local curve = {}
-for _, L in { 20, 45, 70, 100 } do
-	table.insert(curve, `{L}: {fmtValue(Config.PotionCooldown * LevelCurves.at("potionCooldown", L), "1")} s`)
-end
 add(
-	`- Mikstury (S54): odstęp \`Potions.interval\` = {Config.PotionCooldown} s × krzywa \`potionCooldown\` ({table.concat(
-		curve,
-		", "
-	)}).`
+	`- Mikstury (walka-E, zmienia S54): odstęp \`Potions.interval\` = {Config.PotionCooldown} s na każdym poziomie; mikstura przywraca procent puli (Mała 30 %, Średnia 40 % od 10., Duża 50 % od 25.).`
 )
 add(
 	"  Model łańcuchowy: regeneracja poza walką w przerwie, potem najtańsza dozwolona jakość (`level` ≤ poziom), której"

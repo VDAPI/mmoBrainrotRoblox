@@ -3503,12 +3503,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
 		before = 0.5047823277,
-		after = 0.5538839417,
+		after = 0.4401371233,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
 		before = 9.897692701,
-		after = 38.10691034,
+		after = 30.28119184,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Heroiczne do klasy/h (Elity)"] = {
@@ -3518,12 +3518,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
 		before = 0.8899157903,
-		after = 0.8209817201,
+		after = 0.6775135614,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
 		before = 17.44932922,
-		after = 56.48309048,
+		after = 46.61256013,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Heroiczne do klasy/h (Elity)"] = {
@@ -3533,12 +3533,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
 		before = 1.161937798,
-		after = 1.001458607,
+		after = 0.824366081,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
 		before = 22.78309408,
-		after = 68.89980094,
+		after = 56.71593265,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Heroiczne do klasy/h (Elity)"] = {
@@ -3548,12 +3548,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
 		before = 0.04994701876,
-		after = 0.1079835372,
+		after = 0.06149116681,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
 		before = 0.9793533091,
-		after = 7.429207925,
+		after = 4.230558432,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Heroiczne do klasy/h (Elity)"] = {
@@ -3563,22 +3563,22 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
 		before = 0.07201092668,
-		after = 0.1453363908,
+		after = 0.08344719646,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
 		before = 1.411978955,
-		after = 9.999063695,
+		after = 5.741121188,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
 		before = 0.2231985964,
-		after = 0.3028088177,
+		after = 0.2370891097,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
 		before = 4.376443066,
-		after = 20.83307999,
+		after = 16.31160025,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|bandit 12|2 graczy HP"] = {
@@ -10171,19 +10171,9 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.2867154226,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Kara złota za różnicę poziomów (gracz 20)|10|EXP"] = {
-		before = 35.39125,
-		after = 35.9375,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Kara złota za różnicę poziomów (gracz 20)|10|złoto"] = {
 		before = 18.75,
 		after = 5.625,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Kara złota za różnicę poziomów (gracz 20)|14|EXP"] = {
-		before = 177.8795,
-		after = 180.625,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Kara złota za różnicę poziomów (gracz 20)|14|złoto"] = {
@@ -10191,29 +10181,14 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 12.025,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Kara złota za różnicę poziomów (gracz 20)|15|EXP"] = {
-		before = 227.735,
-		after = 231.25,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Kara złota za różnicę poziomów (gracz 20)|15|złoto"] = {
 		before = 45,
 		after = 14,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Kara złota za różnicę poziomów (gracz 20)|18|EXP"] = {
-		before = 283.13,
-		after = 287.5,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Kara złota za różnicę poziomów (gracz 20)|18|złoto"] = {
 		before = 54,
 		after = 16,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Kara złota za różnicę poziomów (gracz 20)|20|EXP"] = {
-		before = 322.522,
-		after = 327.5,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Kara złota za różnicę poziomów (gracz 20)|20|złoto"] = {
@@ -11013,7 +10988,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|godziny"] = {
 		before = 0.005940498411,
-		after = 0.01871033315,
+		after = 0.01049536233,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|odpoczynek"] = {
@@ -11028,7 +11003,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|zabicia"] = {
 		before = 0.8353545545,
-		after = 7.285211229,
+		after = 4.086561736,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|złoto/h"] = {
@@ -11038,17 +11013,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|EXP/h"] = {
 		before = 5657.545977,
-		after = 27223.26696,
+		after = 19935.14825,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|EXP/zabicie"] = {
-		before = 74.865,
-		after = 102.235,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|godziny"] = {
 		before = 0.06929277402,
-		after = 0.1256011588,
+		after = 0.0962122419,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|odpoczynek"] = {
@@ -11063,7 +11033,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|zabicia"] = {
 		before = 5.236453014,
-		after = 33.44523771,
+		after = 25.61951921,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|złoto/h"] = {
@@ -11073,17 +11043,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|EXP/h"] = {
 		before = 6262.045972,
-		after = 30191.51727,
+		after = 22108.74887,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|EXP/zabicie"] = {
-		before = 83.328,
-		after = 113.792,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|godziny"] = {
 		before = 0.07480722665,
-		after = 0.1353207828,
+		after = 0.1036576096,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|odpoczynek"] = {
@@ -11098,7 +11063,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|zabicia"] = {
 		before = 5.621715298,
-		after = 35.90357627,
+		after = 27.50264088,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|złoto/h"] = {
@@ -11108,17 +11073,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|EXP/h"] = {
 		before = 6279.181592,
-		after = 31178.10072,
+		after = 22211.11387,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|EXP/zabicie"] = {
-		before = 84.064,
-		after = 118.002,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|godziny"] = {
 		before = 0.08781484679,
-		after = 0.1542266922,
+		after = 0.1214380478,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|odpoczynek"] = {
@@ -11133,7 +11093,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|zabicia"] = {
 		before = 6.559352035,
-		after = 40.74926988,
+		after = 32.08596199,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|złoto/h"] = {
@@ -11143,17 +11103,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|EXP/h"] = {
 		before = 6723.827698,
-		after = 33307.46276,
+		after = 23728.06011,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|EXP/zabicie"] = {
-		before = 88.86669095,
-		after = 124.7436152,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|godziny"] = {
 		before = 0.09530035672,
-		after = 0.1677679609,
+		after = 0.1321004384,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|odpoczynek"] = {
@@ -11168,7 +11123,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|zabicia"] = {
 		before = 7.210611436,
-		after = 44.7952795,
+		after = 35.27178866,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|złoto/h"] = {
@@ -11178,17 +11133,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|EXP/h"] = {
 		before = 7153.507713,
-		after = 37022.46781,
+		after = 26361.78129,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|EXP/zabicie"] = {
-		before = 103.0668017,
-		after = 144.5024415,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|godziny"] = {
 		before = 0.1029506977,
-		after = 0.1734941718,
+		after = 0.1366757348,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|odpoczynek"] = {
@@ -11203,7 +11153,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|zabicia"] = {
 		before = 7.145449341,
-		after = 44.45033816,
+		after = 35.01721451,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|złoto/h"] = {
@@ -11213,17 +11163,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|EXP/h"] = {
 		before = 7979.071857,
-		after = 41063.33918,
+		after = 29239.07645,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|EXP/zabicie"] = {
-		before = 112.1609312,
-		after = 157.252657,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|godziny"] = {
 		before = 0.1051092028,
-		after = 0.178116339,
+		after = 0.1403169989,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|odpoczynek"] = {
@@ -11238,7 +11183,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|zabicia"] = {
 		before = 7.477415465,
-		after = 46.51146622,
+		after = 36.64093587,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|złoto/h"] = {
@@ -11248,17 +11193,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|EXP/h"] = {
 		before = 8933.932811,
-		after = 45444.10897,
+		after = 32773.22212,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|EXP/zabicie"] = {
-		before = 125.5563383,
-		after = 174.0993271,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|godziny"] = {
 		before = 0.1060076999,
-		after = 0.181759229,
+		after = 0.1413744209,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|odpoczynek"] = {
@@ -11273,7 +11213,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|zabicia"] = {
 		before = 7.542953877,
-		after = 47.44352748,
+		after = 36.90212188,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|złoto/h"] = {
@@ -11283,17 +11223,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|EXP/h"] = {
 		before = 9315.696446,
-		after = 48237.29514,
+		after = 34787.60226,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|EXP/zabicie"] = {
-		before = 127.4606497,
-		after = 176.7398895,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|godziny"] = {
 		before = 0.1139878476,
-		after = 0.1919818695,
+		after = 0.1493257083,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|odpoczynek"] = {
@@ -11308,7 +11243,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|zabicia"] = {
 		before = 8.331011878,
-		after = 52.39726087,
+		after = 40.75519274,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|złoto/h"] = {
@@ -11318,17 +11253,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|EXP/h"] = {
 		before = 9314.312422,
-		after = 47932.41875,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|EXP/zabicie"] = {
-		before = 135.669122,
-		after = 188.1219473,
+		after = 34567.73258,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|godziny"] = {
 		before = 0.1269941534,
-		after = 0.2152156082,
+		after = 0.1673971778,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|odpoczynek"] = {
@@ -11343,7 +11273,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|zabicia"] = {
 		before = 8.718735722,
-		after = 54.83573181,
+		after = 42.65186351,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|złoto/h"] = {
@@ -11353,17 +11283,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|EXP/h"] = {
 		before = 9979.622959,
-		after = 51309.98411,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|EXP/zabicie"] = {
-		before = 145.106974,
-		after = 201.2086915,
+		after = 37003.55325,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|godziny"] = {
 		before = 0.1312701667,
-		after = 0.222662528,
+		after = 0.1731894777,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|odpoczynek"] = {
@@ -11378,7 +11303,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|zabicia"] = {
 		before = 9.028006949,
-		after = 56.7809009,
+		after = 44.16483843,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|złoto/h"] = {
@@ -11393,7 +11318,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|godziny"] = {
 		before = 0.01148894855,
-		after = 0.03093858819,
+		after = 0.0173546719,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|odpoczynek"] = {
@@ -11408,7 +11333,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|zabicia"] = {
 		before = 1.111021557,
-		after = 9.697846117,
+		after = 5.439903609,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|złoto/h"] = {
@@ -11418,17 +11343,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|EXP/h"] = {
 		before = 2022.549388,
-		after = 7181.744005,
+		after = 7198.445736,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|EXP/zabicie"] = {
 		before = 28.99562614,
-		after = 28.49855826,
+		after = 28.56483398,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|godziny"] = {
 		before = 0.02293363939,
-		after = 0.05624555805,
+		after = 0.03147714476,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|odpoczynek"] = {
@@ -11443,7 +11368,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|zabicia"] = {
 		before = 1.599703972,
-		after = 14.17409245,
+		after = 7.932359021,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|złoto/h"] = {
@@ -11453,17 +11378,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|EXP/h"] = {
 		before = 1920.323379,
-		after = 9617.683963,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|EXP/zabicie"] = {
-		before = 28.22724204,
-		after = 38.62217402,
+		after = 7029.140644,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|godziny"] = {
 		before = 0.03891205215,
-		after = 0.06777348979,
+		after = 0.05201684817,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|odpoczynek"] = {
@@ -11478,7 +11398,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|zabicia"] = {
 		before = 2.647220134,
-		after = 16.87693721,
+		after = 12.95322232,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|złoto/h"] = {
@@ -11488,17 +11408,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|EXP/h"] = {
 		before = 2284.534234,
-		after = 11864.00642,
+		after = 8661.125047,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|EXP/zabicie"] = {
-		before = 36.00110889,
-		after = 49.31430786,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|godziny"] = {
 		before = 0.04829409666,
-		after = 0.08114016934,
+		after = 0.06234604229,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|odpoczynek"] = {
@@ -11513,7 +11428,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|zabicia"] = {
 		before = 3.064614412,
-		after = 19.52065297,
+		after = 14.99917322,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|złoto/h"] = {
@@ -11523,17 +11438,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|EXP/h"] = {
 		before = 3385.882899,
-		after = 15516.35614,
+		after = 11362.37103,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|EXP/zabicie"] = {
-		before = 43.78878182,
-		after = 59.52328293,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|godziny"] = {
 		before = 0.04521145467,
-		after = 0.08603197738,
+		after = 0.06590169627,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|odpoczynek"] = {
@@ -11548,7 +11458,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|zabicia"] = {
 		before = 3.495888326,
-		after = 22.42656545,
+		after = 17.17906236,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|złoto/h"] = {
@@ -11558,17 +11468,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|EXP/h"] = {
 		before = 3514.544987,
-		after = 17179.31702,
+		after = 12408.39817,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|EXP/zabicie"] = {
-		before = 48.95501261,
-		after = 67.55949405,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|godziny"] = {
 		before = 0.05765011458,
-		after = 0.1028860567,
+		after = 0.07990291274,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|odpoczynek"] = {
@@ -11583,7 +11488,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|zabicia"] = {
 		before = 4.138777837,
-		after = 26.16230642,
+		after = 20.3180543,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|złoto/h"] = {
@@ -11593,17 +11498,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/h"] = {
 		before = 4030.721649,
-		after = 19860.43687,
+		after = 14344.93631,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/zabicie"] = {
-		before = 57.23657928,
-		after = 79.1157233,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|godziny"] = {
 		before = 0.06426896666,
-		after = 0.1137746092,
+		after = 0.08835913207,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|odpoczynek"] = {
@@ -11618,7 +11518,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|zabicia"] = {
 		before = 4.525957325,
-		after = 28.56086438,
+		after = 22.18081174,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|złoto/h"] = {
@@ -11628,17 +11528,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/h"] = {
 		before = 4207.829017,
-		after = 21859.40605,
+		after = 15788.76587,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/zabicie"] = {
-		before = 54.42189335,
-		after = 75.22510096,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|godziny"] = {
 		before = 0.0765878946,
-		after = 0.128564535,
+		after = 0.09984521858,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|odpoczynek"] = {
@@ -11653,7 +11548,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|zabicia"] = {
 		before = 5.921674999,
-		after = 37.35913064,
+		after = 29.01368224,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|złoto/h"] = {
@@ -11663,182 +11558,182 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|EXP zadań poziomu"] = {
 		before = 2390.955504,
-		after = 10205.78183,
+		after = 11720.78183,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|h"] = {
 		before = 0.1495426638,
-		after = 0.2078082024,
+		after = 0.2077846685,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|h / h − 1"] = {
 		before = 1.047875941,
-		after = 1.05370092,
+		after = 1.05346812,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|m (średnia h z 5 poziomów)"] = {
 		before = 0.1285062259,
-		after = 0.1787746436,
+		after = 0.1787886665,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|EXP zadań poziomu"] = {
 		before = 2857.398792,
-		after = 12194.83508,
+		after = 14004.83508,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|h"] = {
 		before = 0.1613851468,
-		after = 0.2238762916,
+		after = 0.2238554951,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|m (średnia h z 5 poziomów)"] = {
 		before = 0.1401307107,
-		after = 0.1945356455,
+		after = 0.1945276999,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|EXP zadań poziomu"] = {
 		before = 3475.224527,
-		after = 14900.55347,
+		after = 17030.55347,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|h"] = {
 		before = 0.1716426666,
-		after = 0.2375849189,
+		after = 0.2376038664,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|m (średnia h z 5 poziomów)"] = {
 		before = 0.1510600866,
-		after = 0.2094031144,
+		after = 0.2094083653,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|EXP zadań poziomu"] = {
 		before = 4038.025252,
-		after = 17315.34499,
+		after = 19791.34499,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|h"] = {
 		before = 0.1823654441,
-		after = 0.2522006121,
+		after = 0.2521962843,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|m (średnia h z 5 poziomów)"] = {
 		before = 0.1615292393,
-		after = 0.2237374938,
+		after = 0.2237358002,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|EXP zadań poziomu"] = {
 		before = 4641.172669,
-		after = 19903.5176,
+		after = 22749.5176,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|h"] = {
 		before = 0.192549714,
-		after = 0.2663801337,
+		after = 0.2665095058,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|m (średnia h z 5 poziomów)"] = {
 		before = 0.1714971271,
-		after = 0.2375700317,
+		after = 0.237589964,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|EXP zadań poziomu"] = {
 		before = 5286.154701,
-		after = 22664.94514,
+		after = 25904.94514,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|h"] = {
 		before = 0.1965525686,
-		after = 0.2735457778,
+		after = 0.273694739,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|h / h − 1"] = {
 		before = 1.020788681,
-		after = 1.026900069,
+		after = 1.026960514,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|m (średnia h z 5 poziomów)"] = {
 		before = 0.180899108,
-		after = 0.2507175468,
+		after = 0.2507719781,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|16|EXP zadań poziomu"] = {
 		before = 5891.177165,
-		after = 25213.42743,
+		after = 28873.42743,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|16|h"] = {
 		before = 0.2066082346,
-		after = 0.2875515892,
+		after = 0.2873818605,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|16|m (średnia h z 5 poziomów)"] = {
 		before = 0.1899437256,
-		after = 0.2634526063,
+		after = 0.2634772512,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|17|EXP zadań poziomu"] = {
 		before = 6605.639051,
-		after = 28268.73248,
+		after = 32371.73248,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|17|h"] = {
 		before = 0.2151526808,
-		after = 0.2997867251,
+		after = 0.2996200311,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|17|m (średnia h z 5 poziomów)"] = {
 		before = 0.1986457284,
-		after = 0.2758929676,
+		after = 0.2758804842,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|18|EXP zadań poziomu"] = {
 		before = 7358.404267,
-		after = 31489.6776,
+		after = 36059.6776,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|18|h"] = {
 		before = 0.2241978376,
-		after = 0.3121302638,
+		after = 0.3119682664,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|18|m (średnia h z 5 poziomów)"] = {
 		before = 0.2070122071,
-		after = 0.2878788979,
+		after = 0.2878348806,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|19|EXP zadań poziomu"] = {
 		before = 8149.472812,
-		after = 34874.99582,
+		after = 39936.99582,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|19|h"] = {
 		before = 0.2313562011,
-		after = 0.3226867141,
+		after = 0.3225019434,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|19|m (średnia h z 5 poziomów)"] = {
 		before = 0.2147735045,
-		after = 0.299140214,
+		after = 0.2990333681,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|1|EXP zadań poziomu"] = {
 		before = 306.7924602,
-		after = 1505.813117,
+		after = 1556.813117,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|2|EXP przeniesione"] = {
 		before = 206.7924602,
-		after = 1015.813117,
+		after = 1066.813117,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|2|EXP zadań poziomu"] = {
 		before = 128.5462418,
-		after = 633.4356013,
+		after = 581.4356013,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|EXP przeniesione"] = {
 		before = 126.3387019,
-		after = 624.248718,
+		after = 623.248718,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|EXP zadań poziomu"] = {
@@ -11848,147 +11743,147 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|h"] = {
 		before = 0.04504205797,
-		after = 0.06466208225,
+		after = 0.06465012304,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|m (średnia h z 5 poziomów)"] = {
 		before = 0.01501401932,
-		after = 0.02155402742,
+		after = 0.02155004101,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|EXP zadań poziomu"] = {
 		before = 457.601495,
-		after = 1954.094193,
+		after = 2242.094193,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|h"] = {
 		before = 0.07775578156,
-		after = 0.1105044991,
+		after = 0.1104986884,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|h / h − 1"] = {
 		before = 1.726292827,
-		after = 1.708953613,
+		after = 1.709179862,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|m (średnia h z 5 poziomów)"] = {
 		before = 0.03069945988,
-		after = 0.04379164533,
+		after = 0.04378720286,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|m / m − 1"] = {
 		before = 2.04471962,
-		after = 2.03171521,
+		after = 2.031884897,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|EXP zadań poziomu"] = {
 		before = 675.3872965,
-		after = 2885.620591,
+		after = 3311.620591,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|h"] = {
 		before = 0.08659581014,
-		after = 0.1229606788,
+		after = 0.1230298587,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|m (średnia h z 5 poziomów)"] = {
 		before = 0.04187872993,
-		after = 0.05962545203,
+		after = 0.05963573403,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|EXP zadań poziomu"] = {
 		before = 931.4566966,
-		after = 3977.987003,
+		after = 4569.987003,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|h"] = {
 		before = 0.1032627227,
-		after = 0.1450712823,
+		after = 0.1451603281,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|h / h − 1"] = {
 		before = 1.192467886,
-		after = 1.179818489,
+		after = 1.179878849,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|m (średnia h z 5 poziomów)"] = {
 		before = 0.06253127446,
-		after = 0.0886397085,
+		after = 0.08866779964,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|EXP zadań poziomu"] = {
 		before = 1256.222031,
-		after = 5379.055063,
+		after = 6163.055063,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h"] = {
 		before = 0.1169957872,
-		after = 0.1632475741,
+		after = 0.1632005392,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h / h − 1"] = {
 		before = 1.132991501,
-		after = 1.125292143,
+		after = 1.124277834,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|m (średnia h z 5 poziomów)"] = {
 		before = 0.0859304319,
-		after = 0.1212892233,
+		after = 0.1213079075,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|EXP zadań poziomu"] = {
 		before = 1606.423745,
-		after = 6876.979784,
+		after = 7877.979784,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|h"] = {
 		before = 0.1300196807,
-		after = 0.1805287151,
+		after = 0.1805591098,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m (średnia h z 5 poziomów)"] = {
 		before = 0.1029259564,
-		after = 0.1444625499,
+		after = 0.1444897048,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m / m − 1"] = {
 		before = 1.197782371,
-		after = 1.191058413,
+		after = 1.191098815,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|EXP zadań poziomu"] = {
 		before = 1998.980171,
-		after = 8553.69755,
+		after = 9798.69755,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|h"] = {
 		before = 0.1427102751,
-		after = 0.1972174441,
+		after = 0.1972386867,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|m (średnia h z 5 poziomów)"] = {
 		before = 0.1159168551,
-		after = 0.1618051389,
+		after = 0.1618377045,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|m / m − 1"] = {
 		before = 1.126215963,
-		after = 1.12004903,
+		after = 1.120063915,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z rodzajami Łąk (`kindAt`)|h"] = {
 		before = 2.78995164,
-		after = 3.760403689,
+		after = 3.760083983,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z zadaniem Grimroka|h"] = {
 		before = 1.756420319,
-		after = 2.72288666,
+		after = 2.445981893,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19|h"] = {
 		before = 2.633735273,
-		after = 3.667743505,
+		after = 3.667453995,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Trzy wilki na poziomie gracza (bez umiejętności)|Cleric 3|HP"] = {
@@ -12576,11 +12471,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 54.38755726,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|10|EXP"] = {
-		before = 74.865,
-		after = 102.235,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|10|EXP do poziomu"] = {
 		before = 3237,
 		after = 15863,
@@ -12594,11 +12484,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|10|złoto"] = {
 		before = 30,
 		after = 9,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|11|EXP"] = {
-		before = 83.328,
-		after = 113.792,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|11|EXP do poziomu"] = {
@@ -12616,11 +12501,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 10,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|12|EXP"] = {
-		before = 84.064,
-		after = 118.002,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|12|EXP do poziomu"] = {
 		before = 4553,
 		after = 22308,
@@ -12634,11 +12514,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|12|złoto"] = {
 		before = 36,
 		after = 11,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|13|EXP"] = {
-		before = 92.352,
-		after = 129.636,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|13|EXP do poziomu"] = {
@@ -12656,11 +12531,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 12,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|14|EXP"] = {
-		before = 100.64,
-		after = 141.1,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|14|EXP do poziomu"] = {
 		before = 6081,
 		after = 29799,
@@ -12674,11 +12544,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|14|złoto"] = {
 		before = 42,
 		after = 13,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|15|EXP"] = {
-		before = 109.52,
-		after = 153.55,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|15|EXP do poziomu"] = {
@@ -12696,11 +12561,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 14,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|16|EXP"] = {
-		before = 122.6,
-		after = 170,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|16|EXP do poziomu"] = {
 		before = 7820,
 		after = 38320,
@@ -12714,11 +12574,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|16|złoto"] = {
 		before = 48,
 		after = 14,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|17|EXP"] = {
-		before = 131.795,
-		after = 182.75,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|17|EXP do poziomu"] = {
@@ -12736,11 +12591,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 15,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|18|EXP"] = {
-		before = 140.99,
-		after = 195.5,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|18|EXP do poziomu"] = {
 		before = 9767,
 		after = 47858,
@@ -12754,11 +12604,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|18|złoto"] = {
 		before = 54,
 		after = 16,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|19|EXP"] = {
-		before = 150.798,
-		after = 209.1,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|19|EXP do poziomu"] = {
@@ -12789,11 +12634,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|1|złoto"] = {
 		before = 3,
 		after = 1,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|20|EXP"] = {
-		before = 322.522,
-		after = 327.5,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|20|EXP do poziomu"] = {
@@ -12828,7 +12668,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|3|EXP"] = {
 		before = 28,
-		after = 27.52,
+		after = 27.584,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|3|EXP do poziomu"] = {
@@ -12846,11 +12686,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 3,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|4|EXP"] = {
-		before = 27.258,
-		after = 37.296,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|4|EXP do poziomu"] = {
 		before = 617,
 		after = 3024,
@@ -12864,11 +12699,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|4|złoto"] = {
 		before = 12,
 		after = 4,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|5|EXP"] = {
-		before = 34.397,
-		after = 47.117,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|5|EXP do poziomu"] = {
@@ -12886,11 +12716,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 5,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|6|EXP"] = {
-		before = 41.856,
-		after = 56.896,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|6|EXP do poziomu"] = {
 		before = 1264,
 		after = 6193,
@@ -12904,11 +12729,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|6|złoto"] = {
 		before = 18,
 		after = 5,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|7|EXP"] = {
-		before = 47.196,
-		after = 65.132,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|7|EXP do poziomu"] = {
@@ -12926,11 +12746,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Zwykły potwór (mnożniki rodzaju 1)|8|EXP"] = {
-		before = 55.18,
-		after = 76.273,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Zwykły potwór (mnożniki rodzaju 1)|8|EXP do poziomu"] = {
 		before = 2139,
 		after = 10483,
@@ -12944,11 +12759,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Zwykły potwór (mnożniki rodzaju 1)|8|złoto"] = {
 		before = 24,
 		after = 7,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Zwykły potwór (mnożniki rodzaju 1)|9|EXP"] = {
-		before = 63.24,
-		after = 87.414,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|9|EXP do poziomu"] = {
@@ -12973,12 +12783,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|10|z zabić"] = {
 		before = 157.0935904,
-		after = 301.0071394,
+		after = 230.5756729,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
 		before = 82.56756972,
-		after = 226.7956982,
+		after = 173.7286724,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|11|mikstury"] = {
@@ -12988,12 +12798,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|11|z zabić"] = {
 		before = 185.5166048,
-		after = 359.0357627,
+		after = 275.0264088,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|11|ze sprzedaży dropu"] = {
 		before = 94.70936832,
-		after = 263.0321341,
+		after = 201.4862885,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|12|mikstury"] = {
@@ -13003,12 +12813,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|12|z zabić"] = {
 		before = 236.1366733,
-		after = 448.2419687,
+		after = 352.9455819,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|12|ze sprzedaży dropu"] = {
 		before = 117.5924621,
-		after = 320.7389414,
+		after = 252.5497393,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|13|mikstury"] = {
@@ -13018,27 +12828,27 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|13|z zabić"] = {
 		before = 270.6010043,
-		after = 517.2567905,
+		after = 407.2878304,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
 		before = 120.7155324,
-		after = 347.1457615,
+		after = 273.3424609,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|14|mikstury"] = {
 		before = 17.46665395,
-		after = 29.63355877,
+		after = 23.34480967,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|14|z zabić"] = {
 		before = 307.3456044,
-		after = 591.7885973,
+		after = 466.2009135,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|14|ze sprzedaży dropu"] = {
 		before = 143.2060133,
-		after = 398.7004458,
+		after = 314.0893773,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|15|mikstury"] = {
@@ -13048,12 +12858,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|15|z zabić"] = {
 		before = 344.5975592,
-		after = 666.8624095,
+		after = 525.342776,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
 		before = 157.9288793,
-		after = 442.9352591,
+		after = 348.9368051,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|16|mikstury"] = {
@@ -13063,12 +12873,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|16|z zabić"] = {
 		before = 370.7924314,
-		after = 680.2259233,
+		after = 529.0875544,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
 		before = 167.4624501,
-		after = 477.6664581,
+		after = 371.5344703,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|17|mikstury"] = {
@@ -13078,52 +12888,52 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|17|z zabić"] = {
 		before = 410.9084983,
-		after = 760.1110341,
+		after = 591.2231133,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
 		before = 201.3197188,
-		after = 570.2430887,
+		after = 443.5416395,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|18|mikstury"] = {
 		before = 21.3124651,
-		after = 36.55715454,
+		after = 28.43457568,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|18|z zabić"] = {
 		before = 453.043577,
-		after = 844.2602273,
+		after = 656.6753246,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|18|ze sprzedaży dropu"] = {
 		before = 212.3952404,
-		after = 612.3309408,
+		after = 476.2780554,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|19|mikstury"] = {
 		before = 28.08713273,
-		after = 37.85393394,
+		after = 29.44322562,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|19|z zabić"] = {
 		before = 495.175837,
-		after = 928.8464044,
+		after = 722.4674269,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|19|ze sprzedaży dropu"] = {
 		before = 229.261811,
-		after = 664.995533,
+		after = 517.2411815,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|1|z zabić"] = {
 		before = 2.595174466,
-		after = 7.544259326,
+		after = 4.23187201,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
 		before = 3.776130176,
-		after = 11.48852098,
+		after = 6.444363626,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|2|mikstury"] = {
@@ -13133,57 +12943,57 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|2|z zabić"] = {
 		before = 6.903164081,
-		after = 20.08536574,
+		after = 11.26667223,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
 		before = 5.576021134,
-		after = 18.0191115,
+		after = 10.1076289,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|3|mikstury"] = {
 		before = 2.843918172,
-		after = 9.449394964,
+		after = 5.288239347,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|3|z zabić"] = {
 		before = 14.90927731,
-		after = 44.03428772,
+		after = 24.64325534,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|3|ze sprzedaży dropu"] = {
 		before = 8.957714907,
-		after = 30.19840422,
+		after = 16.90017086,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|4|mikstury"] = {
 		before = 4.706169127,
-		after = 11.25129147,
+		after = 8.635481546,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|4|z zabić"] = {
 		before = 32.89620228,
-		after = 69.90819453,
+		after = 53.65525595,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|4|ze sprzedaży dropu"] = {
 		before = 17.60349483,
-		after = 45.15424551,
+		after = 34.65634631,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|5|mikstury"] = {
 		before = 7.491279674,
-		after = 13.01376864,
+		after = 9.999448816,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|5|z zabić"] = {
 		before = 48.11299698,
-		after = 102.1550067,
+		after = 78.49330879,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
 		before = 26.39774728,
-		after = 68.30414266,
+		after = 52.48316587,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|6|mikstury"] = {
@@ -13193,42 +13003,42 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|6|z zabić"] = {
 		before = 65.83171926,
-		after = 117.3107776,
+		after = 89.86169409,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|6|ze sprzedaży dropu"] = {
 		before = 33.88955272,
-		after = 90.69382219,
+		after = 69.4727345,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|7|mikstury"] = {
 		before = 7.357827265,
-		after = 17.44153761,
+		after = 13.54536954,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|7|z zabić"] = {
 		before = 90.15366439,
-		after = 162.8243123,
+		after = 126.4518948,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
 		before = 46.45088325,
-		after = 123.5907355,
+		after = 95.98248853,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|8|mikstury"] = {
 		before = 8.046146355,
-		after = 19.04057625,
+		after = 14.78720783,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|8|z zabić"] = {
 		before = 112.6713948,
-		after = 207.3773695,
+		after = 161.0524924,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
 		before = 55.6861365,
-		after = 150.7319778,
+		after = 117.0607997,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|9|mikstury"] = {
@@ -13238,27 +13048,27 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|9|z zabić"] = {
 		before = 137.5910288,
-		after = 257.1985608,
+		after = 199.7444048,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|9|ze sprzedaży dropu"] = {
 		before = 78.98005002,
-		after = 217.5248567,
+		after = 168.9331888,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|suma|mikstury"] = {
 		before = 177.8305576,
-		after = 174.2412162,
+		after = 133.478358,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|suma|z zabić"] = {
 		before = 3742.876002,
-		after = 7086.074391,
+		after = 5506.233453,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
 		before = 1804.476776,
-		after = 5080.290078,
+		after = 3944.769577,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 } :: { [string]: AllowedDiff }

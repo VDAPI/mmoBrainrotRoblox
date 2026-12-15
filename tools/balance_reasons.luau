@@ -25,7 +25,7 @@ local WALKA_E_EXP: { Reason } = {
 	},
 }
 
-return {
+local M = {
 	BALANCE_MODULES = {
 		{ path = "Data/AreaProfiles" },
 		-- S126: the ranked arena (Elo, tiers, brackets, the queue window, match rules); VENUES are geometry, the
@@ -9525,7 +9525,7 @@ return {
 		["Rarities:itemDrops.normal.chance"] = {
 			{
 				session = "2026-12-15",
-				why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.057 keeps a Unique for the class every 1-2 levels (d5 2-4 per hour of grinding) and the items per hour of hunting",
+				why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest); item chance 0.20 -> 0.07 keeps a Unique for the class every 1-2 levels (S32 >= 0.5 a level at 10 with the contracts x4.9) (d5 2-4 per hour of grinding) and the items per hour of hunting",
 			},
 		},
 		["Quests/Main:byId.herbs.reward.items[potion_hp_1].n"] = {
@@ -9567,7 +9567,7 @@ return {
 		["WorldEvents:reward.expKills"] = {
 			{
 				session = "2026-12-15",
-				why = "walka-E: 1.9 -> 11.8, the S101 rule (largest one-decimal value keeping one event every 2 h <= 3 % of every level) after expToNext x4.9 and the faster kills",
+				why = "walka-E: 1.9 -> 8.6 (worst L19 Cleric 2.97 %), the S101 rule (largest one-decimal value keeping one event every 2 h <= 3 % of every level) after expToNext x4.9 and the faster kills",
 			},
 		},
 		["WorldEvents:reward.goldKills"] = {
@@ -9584,3 +9584,13 @@ return {
 		},
 	} :: { [string]: { Reason } },
 }
+
+-- walka-E (2026-12-15): every hunting contract's EXP is a share of expToNext (tools/contracts_gen.luau), so x4.9 too
+for n = 1, 99 do
+	local key = `Quests/Contracts:byId.contract_{n}.reward.exp`
+	local list = table.clone(M.reasons[key] or {})
+	table.insert(list, WALKA_E_EXP[1])
+	M.reasons[key] = list
+end
+
+return M

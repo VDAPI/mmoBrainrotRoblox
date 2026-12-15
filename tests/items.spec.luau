@@ -265,7 +265,7 @@ T.describe("ItemRoll", function()
 end)
 
 T.describe("Loot", function()
-	T.it("normal monsters drop items about 20 % of the time", function()
+	T.it("normal monsters drop items about 7 % of the time (walka-E: was 20 %)", function()
 		local rng = Rng.new(11)
 		local withItems = 0
 		for _ = 1, 20000 do
@@ -273,7 +273,7 @@ T.describe("Loot", function()
 				withItems += 1
 			end
 		end
-		T.expect(withItems / 20000).toBeNear(0.20, 0.015)
+		T.expect(withItems / 20000).toBeNear(0.07, 0.007)
 	end)
 
 	T.it("drop bonus multiplies the chance", function()
@@ -284,7 +284,7 @@ T.describe("Loot", function()
 				withItems += 1
 			end
 		end
-		T.expect(withItems / 20000).toBeNear(0.40, 0.02)
+		T.expect(withItems / 20000).toBeNear(0.14, 0.012)
 	end)
 
 	-- S134h: 2-3 -> 1-2 items (two Elite IIs in every cave, Data/Rarities ITEM_DROPS.elite2)

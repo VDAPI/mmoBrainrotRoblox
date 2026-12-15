@@ -146,7 +146,7 @@ local EFFECT_ICON = 30 -- UI plan phase 2: the effects row's icons (Hud/EffectIc
 local EFFECTS_PHONE = 3
 -- UI plan phase 4: the portrait is 340 x 110 (Logic/HudStack.PORTRAIT; it was 400 x 136): the emblem (68) with the
 -- level on its lower edge, the PvP dot and the name in the top row, the bars under the name. walka-E: two bars, a
--- thicker HP (26) and the class resource only (20; mana or energy), 4 apart; the ⚔ / ☾ mark after the name.
+-- thicker HP (26) and the class resource only (20; mana or energy), 4 apart; the ⚔ / 🌙 mark after the name.
 local PORTRAIT = HudStack.PORTRAIT
 local P = table.freeze({
 	pad = 10,
