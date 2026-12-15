@@ -244,8 +244,11 @@ local context: Monster.Context = {
 		then
 			return false
 		end
-		-- start-R02: a raid goblin goes for its owner in the city too (server/TutorialRaid)
-		return ZoneService.GetPvpZone(player) ~= "green" or TutorialRaid.owns(player, _monster)
+		-- start-R02: a raid goblin goes only for its owner, in the city too (server/TutorialRaid)
+		if _monster.model:GetAttribute(TutorialRaid.ATTRIBUTE) ~= nil then
+			return TutorialRaid.owns(player, _monster)
+		end
+		return ZoneService.GetPvpZone(player) ~= "green"
 	end,
 	isDisabled = function(monster): boolean
 		return monster.entity ~= nil and StatusEffectService.IsDisabled(monster.entity)

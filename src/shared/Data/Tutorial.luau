@@ -55,11 +55,14 @@ Tutorial.FIRST_DROP = table.freeze({
 -- raid on the market. While the arrival quest wants its kills (or the tutorial still waits for its attack / skill step)
 -- a character standing in the city gets its own goblin thieves round the stalls, `count` of them less the kills it
 -- already has. They are goblinScout models (Data/Monsters, the thieves of the Meadows' burrows) at `level` with the
--- multipliers below, named `nameKey`, private to that player (only it may hit them and they go only for it, also in
+-- multipliers below, named `nameKey` and tagged `area`, private to that player (only it may hit them and they go only for it, also in
 -- the city's green zone: server/TutorialRaid). Places: TownPlaces.freeNear round (x, z) within `spread` (Logic/
 -- TutorialRaid). A kill pays like any level-1 monster (EXP, gold, loot); the first one drops FIRST_DROP below.
 Tutorial.RAID = table.freeze({
 	monster = "goblinScout",
+	area = "cityRaid", -- the AreaId of the goblins: the arrival quest's kill objective counts only these
+	map = "city",
+	placeKey = "place.cityMarket", -- the quest tracker's and the golden arrow's name of the spot (UI/QuestText)
 	nameKey = "monster.goblinThief.normal",
 	level = 1,
 	count = 3,

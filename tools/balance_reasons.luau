@@ -9009,5 +9009,35 @@ return {
 				why = "owner 2026-12-11: PvP keeps the old armour weight (x1) while monster hits use playerArmorMul",
 			},
 		},
+		["Quests/Main:byId.arrival.objectives[1].n"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15, audit 'pierwsza godzina'): the arrival quest is the goblin raid on the market, 3 kills",
+			},
+		},
+		["Quests/Main:indexOf.firstHunt"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["Quests/Main:indexOf.healer"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["Quests/Main:indexOf.portal"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
+		["Quests/Main:indexOf.smith"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner 2026-12-15): the healer and the smith follow the first hunt (portal straight after the raid)",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

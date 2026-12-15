@@ -924,6 +924,11 @@ end
 
 -- S157: whether `player` is over the monster's level cap (Logic/LevelLock; no cap = never).
 local function lockedFor(self: Monster, player: Player?): boolean
+	-- start-R02: a raid goblin of a new character's first minutes (server/TutorialRaid) is its owner's only
+	local owner = self.model:GetAttribute("RaidOwner")
+	if owner ~= nil and player ~= nil and player.UserId ~= owner then
+		return true
+	end
 	local cap = self.capLevel
 	if cap == nil or player == nil then
 		return false

@@ -14,18 +14,19 @@ local TutorialData = require("../Data/Tutorial")
 
 local TutorialRaid = {}
 
--- The story quest whose kill objective the raid fills, and the map it happens on.
+-- The story quest whose kill objective (on the raid's area, Data/Tutorial.RAID.area) the raid fills, and the map it
+-- happens on.
 TutorialRaid.QUEST = "arrival"
-TutorialRaid.MAP = "city"
+TutorialRaid.MAP = TutorialData.RAID.map
 
--- The index of the arrival quest's raid objective (a kill on the raid's map), nil when the data has none.
+-- The index of the arrival quest's raid objective (a kill in the raid's area), nil when the data has none.
 function TutorialRaid.objective(): number?
 	local quest = Quests.Main.get(TutorialRaid.QUEST)
 	if not quest then
 		return nil
 	end
 	for i, objective in quest.objectives do
-		if objective.type == "kill" and objective.map == TutorialRaid.MAP then
+		if objective.type == "kill" and objective.area == TutorialData.RAID.area then
 			return i
 		end
 	end
@@ -78,10 +79,15 @@ function TutorialRaid.spots(): { { number } }
 			table.insert(out, { x, z })
 		end
 	end
-	if #out < raid.count then
-		local x, z = TownPlaces.freeNear(raid.x, raid.z, 40)
-		while x and z and #out < raid.count do
-			table.insert(out, { x + #out * 5, z })
+	-- a crowded ring: the nearest free points further out, still apart
+	local tries = 0
+	while #out < raid.count and tries < 16 do
+		tries += 1
+		local a = tries * 2.4
+		local r = raid.spread + tries * 3
+		local x, z = TownPlaces.freeNear(raid.x + math.cos(a) * r, raid.z + math.sin(a) * r, 24)
+		if x and z and far(x, z) then
+			table.insert(out, { x, z })
 		end
 	end
 	cache = out

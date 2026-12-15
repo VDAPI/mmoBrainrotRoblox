@@ -499,4 +499,20 @@ function Tutorial.moved(walked: number): boolean
 	return walked >= TutorialData.MOVE_STUDS
 end
 
+-- start-R02 (P7): degrees of camera turn after one sample with a yaw change of `delta` degrees (wrapped to -180..180);
+-- a jump over MAX_TURN in one sample is a snap (a teleport, a cutscene's end), not the player turning.
+local MAX_TURN = 45
+function Tutorial.turn(turned: number, delta: number): number
+	local d = math.abs((delta + 180) % 360 - 180)
+	if d > MAX_TURN then
+		return turned
+	end
+	return turned + d
+end
+
+-- Whether the camera turned far enough (Tutorial.turn) for the "move" step.
+function Tutorial.looked(turned: number): boolean
+	return turned >= TutorialData.LOOK_DEGREES
+end
+
 return Tutorial

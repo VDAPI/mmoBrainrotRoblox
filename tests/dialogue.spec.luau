@@ -347,13 +347,14 @@ describe("Dialogue: answers (S101b T1)", function()
 	end)
 
 	it("canSay on the story's text page: the next quest at its giver, or in progress at the turn-in NPC", function()
+		-- start-R02: the healer's quest is the 4th, from Mira after the first hunt
 		local quest = fakeMain()
-		expect(Dialogue.canSay(quests({ mainDone = 1 }), 1, "main", quest, "yes", "captain")).toBe(true)
-		expect(select(2, Dialogue.canSay(quests({ mainDone = 1 }), 1, "main", quest, "yes", "healer"))).toBe(
+		expect(Dialogue.canSay(quests({ mainDone = 3 }), 1, "main", quest, "yes", "scout_meadows")).toBe(true)
+		expect(select(2, Dialogue.canSay(quests({ mainDone = 3 }), 1, "main", quest, "yes", "healer"))).toBe(
 			"quest.say.notOffered"
 		)
 		-- not the next story quest (chain)
-		expect(select(2, Dialogue.canSay(quests({ mainDone = 0 }), 1, "main", quest, "yes", "captain"))).toBe(
+		expect(select(2, Dialogue.canSay(quests({ mainDone = 2 }), 1, "main", quest, "yes", "scout_meadows"))).toBe(
 			"quest.say.notOffered"
 		)
 		local running = quests({ main = { id = "healer", progress = { 1, 0 } }, mainDone = 1 })
@@ -510,9 +511,9 @@ describe("Barks: comments (S101b T2)", function()
 		-- the S98 boss quests have no comments
 		expect(Barks.events(before, sideState({ boss_grimrok = { progress = { 0 }, used = {} } }))).toEqual({})
 		-- the story first; a story quest that appears complete says done
-		local main = quests({ main = { id = "arrival", progress = { 1 } }, side = accepted.side })
+		local main = quests({ main = { id = "portal", progress = { 1 } }, side = accepted.side })
 		expect(Barks.events(before, main)).toEqual({
-			{ quest = "arrival", kind = "main", event = "done" },
+			{ quest = "portal", kind = "main", event = "done" },
 			{ quest = "side_bears", kind = "side", event = "accept" },
 		})
 		-- missing tables are tolerated
@@ -600,7 +601,8 @@ describe("Barks: comments (S101b T2)", function()
 	end)
 
 	it("required: half only with two objective units or more", function()
-		expect(Barks.required(assert(Quests.Main.get("arrival")))).toEqual({ "accept", "done" })
+		expect(Barks.required(assert(Quests.Main.get("portal")))).toEqual({ "accept", "done" })
+		expect(Barks.required(assert(Quests.Main.get("arrival")))).toEqual({ "accept", "half", "done" })
 		expect(Barks.required(assert(Quests.Main.get("healer")))).toEqual({ "accept", "half", "done" })
 		expect(Barks.required(assert(Quests.Side.get("side_den")))).toEqual({ "accept", "half", "done" })
 	end)
@@ -609,7 +611,8 @@ describe("Barks: comments (S101b T2)", function()
 		local function problems(quest: any): number
 			return #Barks.validate({ quest })
 		end
-		local arrival: any = table.clone(assert(Quests.Main.get("arrival")))
+		local arrival: any = table.clone(assert(Quests.Main.get("healer")))
+		arrival.objectives = { { type = "talk", n = 1, npc = "captain" } }
 		arrival.barks = { accept = 1, half = 1, done = 1 }
 		expect(problems(arrival)).toBe(1)
 		arrival.barks = { accept = 1, near = 1 }

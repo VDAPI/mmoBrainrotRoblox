@@ -27,11 +27,13 @@ function TutorialRaid.owns(player: Player, monster: any): boolean
 	return monster ~= nil and owners[monster] == player and monster:IsAlive()
 end
 
--- The raid goblins of `player` still alive.
+-- The raid goblins of `player` still alive (the dead ones of any player are forgotten on the way).
 function TutorialRaid.of(player: Player): { any }
 	local out = {}
 	for monster, owner in owners do
-		if owner == player and monster:IsAlive() then
+		if not monster:IsAlive() then
+			owners[monster] = nil
+		elseif owner == player then
 			table.insert(out, monster)
 		end
 	end

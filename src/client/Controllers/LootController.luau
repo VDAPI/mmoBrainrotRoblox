@@ -10,7 +10,8 @@
 -- M zone) and the reveal opens from its 'Szczegóły', never by itself. The card names that item, so it gets no
 -- "+1 <name>" toast (one home, UI-ZASADY §1; seams 2026-11-11); the rest of the bag keeps its toasts. The pickup then
 -- goes on to the better-item card (LootComfortController, through LootController.OnPicked) with the carded item, which
--- that card passes over: the reveal has its own "Załóż".
+-- that card passes over: the reveal has its own "Załóż". start-R02 (wow P4): the first valuable drop's card has its
+-- "Załóż" too and its reveal opens by itself, once per character.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -501,7 +502,9 @@ local function removeBag(id: string)
 	end
 end
 
-local function openReveal(item: ItemInstance, titleKey: string?)
+-- start-R02 (audit "pierwsza godzina" wow P4, owner 2026-12-15): the first valuable drop's card carries "Załóż" right
+-- away and its reveal opens by itself (`first`; once per character, the drop itself is once: an exception to UI 10).
+local function openReveal(item: ItemInstance, titleKey: string?, first: boolean?)
 	local function equip()
 		for key, owned in State.Get({ "character", "inventory" }) or {} do
 			if owned.uid == item.uid then
@@ -511,23 +514,28 @@ local function openReveal(item: ItemInstance, titleKey: string?)
 		end
 	end
 	local title, line, accent = LegendReveal.summary(item, titleKey)
+	local function details()
+		Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
+			return LegendReveal.view(s, {
+				Item = item,
+				TitleKey = titleKey,
+				OnEquip = equip,
+				Close = close,
+				Sheet = sheet,
+			})
+		end, nil, LegendReveal.backdrop(item))
+	end
 	Notify.card({
 		class = "legendary",
 		title = title,
 		line = line,
 		accent = accent,
-		details = function()
-			Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
-				return LegendReveal.view(s, {
-					Item = item,
-					TitleKey = titleKey,
-					OnEquip = equip,
-					Close = close,
-					Sheet = sheet,
-				})
-			end, nil, LegendReveal.backdrop(item))
-		end,
+		details = details,
+		action = if first then { text = Text.now("better.equip"), run = equip } else nil,
 	})
+	if first then
+		details()
+	end
 end
 
 local function onPicked(items: { ItemInstance })
@@ -562,7 +570,7 @@ local function onPicked(items: { ItemInstance })
 	if reveal then
 		openReveal(reveal)
 	elseif firstPick then
-		openReveal(firstPick, "reveal.titleFirst")
+		openReveal(firstPick, "reveal.titleFirst", true)
 	end
 	-- then the listeners (the better-item card) with the item the card names, which they pass over
 	for _, fn in pickedListeners do
@@ -592,6 +600,19 @@ end
 -- Seams 2026-11-11: `fn(items, carded)` runs for every pickup after this controller has shown its toasts and its card;
 -- `carded` is the item the legendary or first-drop card names (nil without one). Listen here, not to LootPicked: two
 -- handlers of one remote run in no set order, and the better-item card has to know which item the card names.
+-- start-R02 (audit P3): the bag of the first valuable drop now on the ground (the tutorial's "loot" step points the
+-- golden guide at it), nil when there is none.
+function LootController.FirstBag(): Model?
+	for _, view in bags do
+		for _, item in view.items do
+			if firstUids[item.uid] then
+				return view.model
+			end
+		end
+	end
+	return nil
+end
+
 function LootController.OnPicked(fn: (items: { ItemInstance }, carded: ItemInstance?) -> ())
 	table.insert(pickedListeners, fn)
 end
