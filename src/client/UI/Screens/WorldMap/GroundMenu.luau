@@ -1,7 +1,9 @@
 --!strict
 -- Ground menu of the world map (S25): opened by a double click / long press on the map. "Walk here" (only on
--- the player's map), "Guide here" and "Place a mark ▶" with the six icons of Data/MapMarks. It lives in the
+-- the player's map), "Guide here" and "Place a mark ▶" with the six marks of Data/MapMarks. It lives in the
 -- canvas at the clicked point and is counter-scaled, so it keeps its size at every zoom.
+-- Audit R01 P8 (owner 2026-12-15): the picker lists each mark as its icon and short name ("Cel", "Elita"…), and the
+-- window's "Mark" button opens the menu with the picker alone (`open(..., true)`).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -31,7 +33,7 @@ export type Props = {
 
 export type Api = {
 	frame: Frame,
-	open: (pixel: Vector2, point: Point, zoom: number) -> (),
+	open: (pixel: Vector2, point: Point, zoom: number, marksOnly: boolean?) -> (),
 	hide: () -> (),
 }
 
@@ -40,6 +42,7 @@ local GroundMenu = {}
 function GroundMenu.new(scope: Scope, props: Props): Api
 	local point: Point? = nil
 	local icons = scope:Value(false)
+	local marksOnly = scope:Value(false) -- opened by the window's "Mark" button: the picker alone
 	local frame = scope:New("Frame")({
 		Name = "GroundMenu",
 		Size = UDim2.fromOffset(200, 0),
@@ -66,6 +69,7 @@ function GroundMenu.new(scope: Scope, props: Props): Api
 		frame.Visible = false
 		point = nil
 		icons:set(false)
+		marksOnly:set(false)
 	end
 
 	-- Runs `action` with the menu's point after closing the menu.
@@ -98,42 +102,78 @@ function GroundMenu.new(scope: Scope, props: Props): Api
 		})
 	end
 
-	button(1, "worldmap.menu.walk", take(props.OnWalk), props.OnHere).Parent = frame
-	button(2, "worldmap.menu.guide", take(props.OnGuide)).Parent = frame
+	local notOnly = scope:Computed(function(use): boolean
+		return not use(marksOnly)
+	end)
+	button(
+		1,
+		"worldmap.menu.walk",
+		take(props.OnWalk),
+		scope:Computed(function(use): boolean
+			return use(props.OnHere) == true and not use(marksOnly)
+		end)
+	).Parent =
+		frame
+	button(2, "worldmap.menu.guide", take(props.OnGuide), notOnly).Parent = frame
 	button(3, "worldmap.menu.mark", function()
 		props.Consume()
 		icons:set(not Fusion.peek(icons))
-	end).Parent =
+	end, notOnly).Parent =
 		frame
 
+	-- One row per mark: its icon (silhouette once loaded, else the glyph) and its short name.
 	local iconButtons: { Instance } = {}
 	for i, icon in MapMarks.list do
+		local tint = Theme.readable(icon.color, "paper", 3)
 		table.insert(
 			iconButtons,
 			scope:New("TextButton")({
+				Name = icon.id,
 				LayoutOrder = i,
-				Size = UDim2.fromOffset(40, 40),
-				BackgroundColor3 = Theme.Paper.Raised,
-				Text = scope:Computed(function(use): string
-					return if UiArtState.ready(use, UiArt.mark(icon.id)) then "" else icon.glyph
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, if use(props.Touch) then 42 else 32)
 				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Large,
-				TextColor3 = Theme.readable(icon.color, "paper", 3),
+				BackgroundColor3 = Theme.Paper.Raised,
+				Text = "",
 				ZIndex = 47,
 				[OnEvent("Activated")] = take(function(p: Point)
 					props.OnMark(p, icon.id)
 				end),
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("TextLabel")({
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0, 18, 0.5, 0),
+						Size = UDim2.fromOffset(28, 28),
+						BackgroundTransparency = 1,
+						Text = scope:Computed(function(use): string
+							return if UiArtState.ready(use, UiArt.mark(icon.id)) then "" else icon.glyph
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = tint,
+						ZIndex = 48,
+					}),
 					-- S119: the mark's silhouette in its colour once loaded.
 					ArtIcon.Image(scope, {
 						Key = UiArt.mark(icon.id),
-						Tint = Theme.readable(icon.color, "paper", 3),
-						Size = UDim2.fromScale(0.6, 0.6),
-						Position = UDim2.fromScale(0.5, 0.5),
+						Tint = tint,
+						Size = UDim2.fromOffset(22, 22),
+						Position = UDim2.new(0, 18, 0.5, 0),
 						AnchorPoint = Vector2.new(0.5, 0.5),
-						ZIndex = 47,
+						ZIndex = 48,
+					}),
+					scope:New("TextLabel")({
+						Position = UDim2.fromOffset(36, 0),
+						Size = UDim2.new(1, -40, 1, 0),
+						BackgroundTransparency = 1,
+						Text = Text.T(scope, icon.nameKey),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						ZIndex = 48,
 					}),
 				},
 			})
@@ -145,20 +185,19 @@ function GroundMenu.new(scope: Scope, props: Props): Api
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
-		Visible = icons,
+		Visible = scope:Computed(function(use): boolean
+			return use(icons) or use(marksOnly)
+		end),
 		[Children] = {
-			scope:New("UIGridLayout")({
-				CellSize = UDim2.fromOffset(40, 40),
-				CellPadding = UDim2.fromOffset(4, 4),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}),
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 			iconButtons :: any,
 		},
 	})
 
-	local function open(pixel: Vector2, at: Point, zoom: number)
+	local function open(pixel: Vector2, at: Point, zoom: number, only: boolean?)
 		point = at
 		icons:set(false)
+		marksOnly:set(only == true)
 		frame.Position = UDim2.fromOffset(pixel.X + 6 / zoom, pixel.Y + 6 / zoom)
 		frame.Visible = true
 	end
