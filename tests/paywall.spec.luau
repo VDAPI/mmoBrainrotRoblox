@@ -708,7 +708,7 @@ T.describe("S123 cosmetics 2 and starter packs", function()
 				n += 1
 				local where = `titles.{def.id}`
 				T.expect({ where, byTitle[def.id] }).toEqual({ where, req.id })
-				fieldsWithin(def :: any, { id = true, nameKey = true, req = true, color = true }, where)
+				fieldsWithin(def :: any, { id = true, nameKey = true, req = true, color = true, rarity = true }, where)
 				fieldsWithin(req, { kind = true, id = true }, `{where}.req`)
 			end
 		end
@@ -1977,7 +1977,7 @@ end)
 local ALLOWED_SEASON_REWARDS: { [string]: string } = {
 	cosmetic = "looks: a cosmetic with obtain.season, never sold",
 	item = "only stone_return, bound: travel comfort (ALLOWED_SEASON_ITEMS)",
-	lure = "DESIGN-17 §3 exception: Cloak of Luring time like lure_1h",
+	lure = "DESIGN-17 §3 exception: Cloak of Luring time like lure_1h; free track only (powroty 2026-12-15: it speeds up play, so never for shards)",
 }
 local ALLOWED_SEASON_ITEMS: { [string]: string } = { stone_return = "travel: teleport to the city, bound" }
 
@@ -1997,12 +1997,19 @@ T.describe("Paywall S152: season pass", function()
 		local n = 0
 		for _, def in Seasons.list do
 			for _, track in { "free", "premium" } do
-				for tier, reward in (def.rewards :: any)[track] do
+				local rewards: { [any]: any } = table.clone((def.rewards :: any)[track])
+				if track == "free" and def.star then
+					-- powroty 2026-12-15: the star cosmetic is earned by play on both tracks
+					rewards.star = { kind = "cosmetic", id = def.star }
+				end
+				for tier, reward in rewards do
 					n += 1
 					local where = `{def.id}.{track}[{tier}]`
 					if not ALLOWED_SEASON_REWARDS[reward.kind] then
 						error(`{where}: kind {tostring(reward.kind)} is not in ALLOWED_SEASON_REWARDS`)
 					end
+					-- the premium track never gives Cloak of Luring time (a paid speed-up of play)
+					T.expect({ where, track == "premium" and reward.kind == "lure" }).toEqual({ where, false })
 					scan(reward, where)
 					if reward.kind == "cosmetic" then
 						local c = Cosmetics.get(reward.id or "")

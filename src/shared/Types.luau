@@ -508,10 +508,17 @@ export type SeasonState = {
 	points: number,
 	day: number,
 	dayKill: number,
+	-- powroty/przepustka 2026-12-15: every point of `day`, the day of the last first win, points over the cap and
+	-- after the last tier (season stars), the star cosmetic given, weekly challenges (week -> id -> count)
+	dayPts: number,
+	win: number,
+	over: number,
+	star: boolean,
 	premium: boolean,
 	free: { [string]: boolean },
 	prem: { [string]: boolean },
 	mailed: { [string]: boolean },
+	ch: { [string]: { [string]: number } },
 }
 
 -- S121: a saved look: the equipped cosmetic per kind (without "pet") and the pet. S132: `class` = the class it was

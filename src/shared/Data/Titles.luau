@@ -38,6 +38,8 @@ export type TitleDef = {
 	-- S128: the name key has a {season} placeholder filled from character.arena.titles[tier] (Titles.argsOf); the
 	-- key "<nameKey>.plain" is the name without it
 	seasonArg: boolean?,
+	-- 2026-12-15 (powroty): how rare the title is (the titles window colours it); every title gets one
+	rarity: ("common" | "rare" | "epic" | "legendary")?,
 }
 
 local list: { TitleDef } = {
@@ -347,6 +349,56 @@ local list: { TitleDef } = {
 		nameKey = "title.firststeps",
 		req = { kind = "cosmetic", id = "title_firststeps" },
 		color = "#C9B48A",
+	},
+	-- powroty/przepustka 2026-12-15 ("Przepustka 2.0", Data/Seasons): season pass titles, cosmetics with obtain.season
+	{
+		id = "s1_icebound",
+		nameKey = "title.s1_icebound",
+		req = { kind = "cosmetic", id = "title_s1_icebound" },
+		color = "#9ED8FF",
+		rarity = "epic",
+	},
+	{
+		id = "s2_tracker",
+		nameKey = "title.s2_tracker",
+		req = { kind = "cosmetic", id = "title_s2_tracker" },
+		color = "#B8A8D8",
+		rarity = "rare",
+	},
+	{
+		id = "s2_veteran",
+		nameKey = "title.s2_veteran",
+		req = { kind = "cosmetic", id = "title_s2_veteran" },
+		color = "#C8C0E0",
+		rarity = "epic",
+	},
+	{
+		id = "s2_moonhunter",
+		nameKey = "title.s2_moonhunter",
+		req = { kind = "cosmetic", id = "title_s2_moonhunter" },
+		color = "#D8D4F0",
+		rarity = "rare",
+	},
+	{
+		id = "s2_nightwarden",
+		nameKey = "title.s2_nightwarden",
+		req = { kind = "cosmetic", id = "title_s2_nightwarden" },
+		color = "#A8A0E8",
+		rarity = "epic",
+	},
+	{
+		id = "s2_packleader",
+		nameKey = "title.s2_packleader",
+		req = { kind = "cosmetic", id = "title_s2_packleader" },
+		color = "#C8B8F0",
+		rarity = "epic",
+	},
+	{
+		id = "s2_alpha",
+		nameKey = "title.s2_alpha",
+		req = { kind = "cosmetic", id = "title_s2_alpha" },
+		color = "#E8D8A8",
+		rarity = "legendary",
 	},
 }
 

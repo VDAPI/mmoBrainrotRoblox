@@ -285,7 +285,7 @@ T.describe("Cosmetics 2: ownership and emotes (S123)", function()
 			end
 			T.expect({ emote.id, n }).toEqual({ emote.id, 1 })
 		end
-		T.expect(#Emotes.list).toBe(29) -- S152: two of season pass 1 (breath, brushfrost); 2026-12-12: 19 new
+		T.expect(#Emotes.list).toBe(31) -- S152: two of season pass 1 (breath, brushfrost); 2026-12-12: 19 new; powroty 2026-12-15: two of season pass 2 (howl, wolfbow)
 		T.expect(Emotes.COOLDOWN).toBe(3)
 	end)
 end)

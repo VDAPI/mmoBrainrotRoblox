@@ -303,7 +303,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	T.it("season pass: at least 3 tier rows on a phone; PC shows its strip and 5 tiers", function()
+	T.it("season pass: at least 3 tier rows on a phone; PC shows its strip, the challenges and 5 tiers", function()
 		local src = fs.readFile("src/client/UI/Screens/SeasonPass.luau")
 		T.expect(string.find(src, "local left = phoneWhen(use, use(view))", 1, true) ~= nil).toBe(true)
 		local problems: { string } = {}
@@ -312,8 +312,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			local s = WorldLayout.season(content, screen.device)
 			negatives(`{screen.name} season`, s, problems)
 			if screen.device == "pc" then
-				if content.h - (s.header + s.toolbar + s.gap) < WorldLayout.seasonStrip() then
-					table.insert(problems, `{screen.name}: the strip is cut`)
+				local body = content.h - (s.header + s.toolbar + s.gap + s.footer + s.gap)
+				if body < WorldLayout.seasonStrip() + s.gap + s.challenges then
+					table.insert(problems, `{screen.name}: the strip and the challenges are cut`)
 				end
 				if s.columns < 5 then
 					table.insert(problems, `{screen.name}: {s.columns} tier columns`)
@@ -344,8 +345,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			-- the two tabs fit their strip
 			for lang, texts in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 				local need = 0
-				for _, key in { "season.tab.rewards", "season.tab.how" } do
-					need += TextCaps.width(texts[key], 17) + 24
+				for _, key in { "season.tab.rewards", "season.tab.challenges", "season.tab.how" } do
+					local label = if key == "season.tab.challenges" then `{texts[key]} 7/7` else texts[key]
+					need += TextCaps.width(label, 17) + 24
 				end
 				if need > s.tabsWidth then
 					table.insert(problems, `{screen.name} {lang}: the tabs need {need} > {s.tabsWidth}`)

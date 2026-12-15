@@ -253,7 +253,7 @@ local function bestiaryKill(player: Player, id: string, n: number?)
 		if Bestiary.regionComplete(st.chr, entry.region) then
 			local newly = applyEntries(player, st, Achievements.entriesFor("bestiary", { region = entry.region }))
 			if grantAndTell(player, st, newly) > 0 then
-				SeasonService.Add(player, "achievement", 1)
+				SeasonService.Deed(player, 1) -- powroty 2026-12-15: the Chronicle's hook (Data/Seasons.DEED_ACTIVE)
 			end
 		end
 	end
@@ -308,8 +308,9 @@ local function handle(player: Player, kind: string, data: { [string]: any }?)
 		Net.Fire(player, "AchievementDone", payload)
 	end
 	if #granted > 0 then
-		-- S152: an achievement earned in play (never the catch-up of old progress on entering)
-		SeasonService.Add(player, "achievement", #granted)
+		-- S152: an achievement earned in play (never the catch-up of old progress on entering); powroty 2026-12-15: a
+		-- deed of the Chronicle, season points only while Data/Seasons.DEED_ACTIVE
+		SeasonService.Deed(player, #granted)
 	end
 end
 

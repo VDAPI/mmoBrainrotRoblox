@@ -757,6 +757,9 @@ local function applyFor(
 	QuestEvents.fire(player, "duel", { won = score >= 1, arena = true })
 	if result.reason ~= "aborted" then
 		SeasonService.Add(player, "arena") -- S152: a played match (win or not), never an aborted one
+		if score >= 1 then
+			SeasonService.Add(player, "arenaWin") -- powroty 2026-12-15: the first win of the day and the challenges
+		end
 	end
 	local delta = if info.delta > 0 then `+{info.delta}` else tostring(info.delta)
 	local outcome: "win" | "loss" | "draw" = if score >= 1 then "win" elseif score <= 0 then "loss" else "draw"
