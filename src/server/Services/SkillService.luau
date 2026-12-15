@@ -887,7 +887,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- Cost (S54: one formula with the bar and the description; Mage mana grows with the character level).
 	local costMods: Skills.CostMods = {
 		costReduce = StatService.GetValue(player, "costReduce"), -- S62 item saving
-		hooks = passiveHooks(player), -- S76: trapCost; S79: areaCost / spellCost; S80: chargeCost
+		-- S76: trapCost; S79: areaCost / spellCost; S80: chargeCost; drzewka 2.0: tree modules may change them
+		hooks = TreeHooks.costHooks(player, skill, passiveHooks(player)),
 		charges = charges, -- S80: Skills.cost counts them for damaging spells only
 	}
 	local cost = Skills.cost(skill, rank, char.level, char.class, costMods)

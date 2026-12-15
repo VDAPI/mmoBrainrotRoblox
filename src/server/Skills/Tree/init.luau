@@ -30,8 +30,11 @@
 --   afterCast(ctx)                                        -- the handler succeeded (SkillService finished())
 --   uninterruptible(player, skill) -> boolean             -- any true: damage / knockback do not stop its channel
 --   damageMul(ctx, entity, opts) -> number                -- multiplies a skill hit (Context.damage); product of all
---   onSpellHit(ctx, entity, result, opts)                 -- a hit landed (result.amount > 0, not dodged)
---   onKill(ctx, entity, opts)                             -- that hit killed the enemy (monster or player)
+--   costHooks(player, skill, hooks) -> hooks?             -- the passive hooks Logic/Skills.cost reads for this cast
+--                                                            (areaCost, spellCost ...): return a CHANGED COPY or nil
+--   onSpellHit(ctx, entity, hit, opts)                    -- a hit landed: hit = { result: Damage.Result,
+--                                                            percent: number (of attack), killed: boolean }
+--   onKill(ctx, entity, hit, opts)                        -- that hit killed the enemy (monster or player)
 --   onStatusApplied(entity, kind, options, source)        -- StatusEffectService.Apply succeeded; source = Player?
 --   onEnemyDeath(entity, position, killer)                -- a monster or player died; its effects are still
 --                                                            readable (StatusEffectService.Snapshot / FromSource)
@@ -51,9 +54,11 @@
 --   A direction module never requires Skills/Context, SkillService or StatusEffectService at its top (Context and
 --   StatusEffectService require this file: a cycle). Use the services table (init / TreeHooks.services()) and the
 --   ctx you are given. Every call is pcall-protected: an error is a warn, never a broken cast.
---   Where the calls are: SkillService.cast (canCast, adjustSkill, cooldown, castTime, beforeCast, afterCast,
+--   Where the calls are: SkillService.cast (canCast, adjustSkill, costHooks, cooldown, castTime, beforeCast, afterCast,
 --   uninterruptible on damage / knockback), Context.damage (damageMul before DealDamage, onSpellHit / onKill after),
 --   StatusEffectService.Apply (onStatusApplied), CombatService monster kill (onEnemyDeath, before MonsterKilled).
+
+export type Hit = { result: any, percent: number, killed: boolean }
 
 export type Module = {
 	id: string,
@@ -61,13 +66,14 @@ export type Module = {
 	canCast: ((player: Player, skill: any) -> (boolean, string?))?,
 	adjustSkill: ((player: Player, skill: any, behaviour: any) -> any?)?,
 	cooldown: ((player: Player, skill: any, seconds: number) -> number)?,
+	costHooks: ((player: Player, skill: any, hooks: { [string]: number }) -> { [string]: number }?)?,
 	castTime: ((player: Player, skill: any, seconds: number) -> number)?,
 	beforeCast: ((ctx: any) -> ())?,
 	afterCast: ((ctx: any) -> ())?,
 	uninterruptible: ((player: Player, skill: any) -> boolean)?,
 	damageMul: ((ctx: any, entity: any, opts: { [string]: any }) -> number)?,
-	onSpellHit: ((ctx: any, entity: any, result: any, opts: { [string]: any }) -> ())?,
-	onKill: ((ctx: any, entity: any, opts: { [string]: any }) -> ())?,
+	onSpellHit: ((ctx: any, entity: any, hit: Hit, opts: { [string]: any }) -> ())?,
+	onKill: ((ctx: any, entity: any, hit: Hit, opts: { [string]: any }) -> ())?,
 	onStatusApplied: ((entity: any, kind: string, options: { [string]: any }, source: Player?) -> ())?,
 	onEnemyDeath: ((entity: any, position: Vector3?, killer: Player?) -> ())?,
 	onPlayerRemoving: ((player: Player) -> ())?,
@@ -180,6 +186,20 @@ function TreeHooks.cooldown(player: Player, skill: any, seconds: number): number
 	return s
 end
 
+function TreeHooks.costHooks(player: Player, skill: any, hooks: { [string]: number }): { [string]: number }
+	local current = hooks
+	for _, module in modules do
+		local fn = module.costHooks
+		if fn then
+			local ok, changed = safe("costHooks", fn, player, skill, current)
+			if ok and type(changed) == "table" then
+				current = changed
+			end
+		end
+	end
+	return current
+end
+
 function TreeHooks.castTime(player: Player, skill: any, seconds: number): number
 	local s = seconds
 	for _, module in modules do
@@ -242,21 +262,29 @@ function TreeHooks.damageMul(ctx: any, entity: any, opts: { [string]: any }): nu
 end
 
 -- Context.damage after DealDamage: `killed` = the hit ended the enemy's life.
-function TreeHooks.afterHit(ctx: any, entity: any, result: any, opts: { [string]: any }, killed: boolean)
+function TreeHooks.afterHit(
+	ctx: any,
+	entity: any,
+	result: any,
+	opts: { [string]: any },
+	percent: number,
+	killed: boolean
+)
 	if not result or result.dodged or (result.amount or 0) <= 0 then
 		return
 	end
+	local hit: Hit = { result = result, percent = percent, killed = killed }
 	for _, module in modules do
 		local fn = module.onSpellHit
 		if fn then
-			safe("onSpellHit", fn, ctx, entity, result, opts)
+			safe("onSpellHit", fn, ctx, entity, hit, opts)
 		end
 	end
 	if killed then
 		for _, module in modules do
 			local fn = module.onKill
 			if fn then
-				safe("onKill", fn, ctx, entity, opts)
+				safe("onKill", fn, ctx, entity, hit, opts)
 			end
 		end
 	end
