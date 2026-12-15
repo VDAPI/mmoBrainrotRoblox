@@ -73,7 +73,13 @@ T.describe("HUD layout (S156)", function()
 		T.expect(HudLayout.valid({ questTracker = { x = 0.45, y = 0.02 } })).toBe(true)
 		local drag = fs.readFile("src/client/UI/HudDrag.luau")
 		T.expect(string.find(drag, "HudLayout.usable(rect, screen.X, screen.Y,", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(drag, "if not free and use(live) == nil then", 1, true) ~= nil).toBe(true)
+		-- HUD R02: the layout editor's draft stands where the player puts it (its drop slides off reserved places)
+		T.expect(
+			string.find(drag, "if not free and use(live) == nil and not use(HudSlots.Editing) then", 1, true) ~= nil
+		)
+			.toBe(true)
+		local editor = fs.readFile("src/client/UI/Screens/HudEditor.luau")
+		T.expect(string.find(editor, "HudLayout.nearestUsable(", 1, true) ~= nil).toBe(true)
 		-- owner 2026-12-08: a drop on a reserved place slides to the nearest free one (HudLayout.nearestUsable)
 		T.expect(string.find(drag, "local _, free, rect = placed(Fusion.peek, now)", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(drag, "HudLayout.nearestUsable(", 1, true) ~= nil).toBe(true)
@@ -88,11 +94,13 @@ T.describe("HUD layout (S156)", function()
 			T.expect(HudLayout.valid({ [id] = { x = 0.1, y = 0.6, s = 3 } })).toBe(false)
 			T.expect(HudLayout.valid({ [id] = { x = 0.1, y = 0.6, s = 0 / 0 } })).toBe(false)
 		end
-		-- HUD R02 (dostosowanie): every element scales 0.70–1.30, the tracker too
+		-- HUD R02 (dostosowanie): every element scales 0.70–1.30, the sized tracker keeps 1 (it takes w and h)
 		T.expect(HudLayout.valid({ questTracker = { x = 0, y = 0, s = 1 } })).toBe(true)
+		T.expect(HudLayout.valid({ questTracker = { x = 0, y = 0, s = 1.1 } })).toBe(false)
 		T.expect(HudLayout.clampScale("worldEvent", 9)).toBe(1.3)
 		T.expect(HudLayout.clampScale("worldEvent", 0.1)).toBe(0.7)
-		T.expect(HudLayout.clampScale("questTracker", 2)).toBe(1.3)
+		T.expect(HudLayout.clampScale("questTracker", 2)).toBe(1)
+		T.expect(HudLayout.stepScale("questTracker", 1, 1)).toBe(1)
 		T.expect(HudLayout.clampScale("junk", 2)).toBe(1)
 		T.expect(HudLayout.scaleOf(nil)).toBe(1)
 		local e = HudLayout.entryAt(100, 400, 1000, 800, nil, nil, 1.234)
@@ -278,8 +286,10 @@ T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2
 			seen[id] = true
 			local def = HudLayout.ELEMENTS[id]
 			T.expect(type(def.zone)).toBe("string")
-			T.expect(def.minS).toBe(HudLayout.SCALE_MIN)
-			T.expect(def.maxS).toBe(HudLayout.SCALE_MAX)
+			-- a sized element (the quest tracker) takes a width and height instead of a scale
+			T.expect(def.minS).toBe(if def.resize then 1 else HudLayout.SCALE_MIN)
+			T.expect(def.maxS).toBe(if def.resize then 1 else HudLayout.SCALE_MAX)
+			T.expect(HudLayout.canScale(id)).toBe(not def.resize)
 			-- every element has a name in the editor in both languages
 			T.expect(Locale.has(`hud.layout.el.{id}`, "pl")).toBe(true)
 			T.expect(Locale.has(`hud.layout.el.{id}`, "en")).toBe(true)
@@ -327,7 +337,8 @@ T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2
 	end)
 
 	T.it("reads an old flat save as both devices and writes the per-device form", function()
-		local old = { questTracker = { x = 0.7, y = 0.3, w = 300, h = 400 }, worldEvent = { x = 0.1, y = 0.5, s = 1.5 } }
+		local old =
+			{ questTracker = { x = 0.7, y = 0.3, w = 300, h = 400 }, worldEvent = { x = 0.1, y = 0.5, s = 1.5 } }
 		T.expect(HudLayout.valid(old)).toBe(false) -- 1.5 is past the new range: never sent again as it is
 		local now = HudLayout.normalize(old)
 		T.expect(HudLayout.valid(now)).toBe(true)
@@ -338,7 +349,11 @@ T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2
 		T.expect(HudLayout.scaleOf(old.worldEvent)).toBe(1.3)
 		T.expect(HudLayout.entryOf(old, "phone", "worldEvent")).toEqual({ x = 0.1, y = 0.5, s = 1.3 })
 		-- junk is dropped, half places and scales of 1 vanish, an entry with nothing left is gone
-		local messy = { minimap = { x = 0.2, s = 1, hidden = false, z = 3 }, junk = { x = 0, y = 0 }, portrait = { hidden = true } }
+		local messy = {
+			minimap = { x = 0.2, s = 1, hidden = false, z = 3 },
+			junk = { x = 0, y = 0 },
+			portrait = { hidden = true },
+		}
 		T.expect(HudLayout.normalize(messy)).toEqual({ pc = {}, phone = {} })
 		T.expect(HudLayout.normalize(nil)).toEqual({ pc = {}, phone = {} })
 		T.expect(HudLayout.normalize({ pc = { minimap = { x = 2, y = -1, s = 0.849 } } }).pc.minimap).toEqual({
@@ -430,7 +445,8 @@ T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2
 			portrait = { left = 100, top = 0, right = 200, bottom = 50 }, -- touches the minimap only
 			auto = { left = 120, top = 20, right = 160, bottom = 60 }, -- in the portrait and the chat
 		}
-		T.expect(HudLayout.overlaps(rects)).toEqual({ { "auto", "chat" }, { "auto", "portrait" }, { "chat", "minimap" } })
+		T.expect(HudLayout.overlaps(rects))
+			.toEqual({ { "auto", "chat" }, { "auto", "portrait" }, { "chat", "minimap" } })
 		T.expect(HudLayout.overlaps(rects, { minimap = true })).toEqual({ { "chat", "minimap" } })
 		T.expect(HudLayout.overlaps(rects, {})).toEqual({})
 		T.expect(HudLayout.meets(rects.minimap, rects.portrait)).toBe(false)
@@ -985,7 +1001,11 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 		-- final UI review 2026-11-10 (a service window with its backpack left the column's panels and the party rows
 		-- half in sight beside it): the event panels, the arena's teams and the party rows step out of sight under a
 		-- window that covers them and keep their slots
-		T.expect(string.find(drag, "HudCover.bind(scope, frame, props.Visible)", 1, true) ~= nil).toBe(true)
+		-- (HUD R02: and while the player hid them)
+		T.expect(
+			string.find(drag, "HudCover.bind(scope, frame, HudSlots.shown(scope, handle.id, props.Visible))", 1, true)
+				~= nil
+		).toBe(true)
 		T.expect(string.find(drag, "Visible = props.Visible", 1, true)).toBeNil()
 		for _, path in { "src/client/UI/Screens/Hud/ArenaTeams.luau", "src/client/UI/Screens/PartyFrames.luau" } do
 			T.expect(string.find(fs.readFile(path), "HudCover%.bind%(%s*scope,%s*root,") ~= nil).toBe(true)

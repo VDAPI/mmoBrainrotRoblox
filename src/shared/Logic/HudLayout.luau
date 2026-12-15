@@ -58,6 +58,7 @@ HudLayout.SNAP = 8
 HudLayout.DEVICES = table.freeze({ "pc", "phone" } :: { Device })
 
 type Spec = { zone: string, phone: string?, hide: boolean?, only: Device?, resize: boolean? }
+-- A sized element (`resize`: the quest tracker) changes its width and height instead of a scale (minS = maxS = 1).
 -- id -> spec, in the editor's order. `hide = false`: never hidden (life, actions, the way into the menu).
 local SPECS: { { id: string, spec: Spec } } = {
 	{ id = "portrait", spec = { zone = "portrait", hide = false } },
@@ -107,8 +108,8 @@ for i, item in SPECS do
 		maxW = if resize then 560 else 0,
 		minH = if resize then 120 else 0,
 		maxH = if resize then 1000 else 0,
-		minS = HudLayout.SCALE_MIN,
-		maxS = HudLayout.SCALE_MAX,
+		minS = if resize then 1 else HudLayout.SCALE_MIN,
+		maxS = if resize then 1 else HudLayout.SCALE_MAX,
 		zone = spec.zone,
 		phone = spec.phone,
 		hide = spec.hide ~= false,
@@ -239,6 +240,12 @@ function HudLayout.stepScale(id: string, s: number, dir: number): number
 	return math.floor(HudLayout.clampScale(id, target) * 100 + 0.5) / 100
 end
 
+-- Whether the player may scale element `id` (a sized element changes its width and height instead).
+function HudLayout.canScale(id: string): boolean
+	local def = HudLayout.ELEMENTS[id]
+	return def ~= nil and def.minS ~= nil and def.maxS ~= nil and def.maxS > def.minS
+end
+
 -- Whether the player may hide element `id`.
 function HudLayout.canHide(id: string): boolean
 	local def = HudLayout.ELEMENTS[id]
@@ -246,7 +253,7 @@ function HudLayout.canHide(id: string): boolean
 end
 
 -- Whether element `id` shows on `device` at all (the phone's own buttons are not on a PC).
-function HudLayout.onDevice(id: string, device: Device): boolean
+function HudLayout.onDevice(id: string, device: string): boolean
 	local def = HudLayout.ELEMENTS[id]
 	return def ~= nil and (def.only == nil or def.only == device)
 end
@@ -424,7 +431,7 @@ local function cleanMap(map: any): { [string]: Entry }
 	if type(map) == "table" then
 		for id, entry in map do
 			if type(id) == "string" then
-				out[id] = HudLayout.cleanEntry(id, entry)
+				(out :: any)[id] = HudLayout.cleanEntry(id, entry)
 			end
 		end
 	end
@@ -445,37 +452,37 @@ end
 
 -- The device a HUD is laid out for: a phone (Logic/PhoneHud.compact) or anything else (PC, tablet).
 function HudLayout.deviceOf(compact: boolean): Device
-	return if compact then "phone" else "pc"
+	return (if compact then "phone" else "pc") :: Device
 end
 
 -- The clean `{ [id] = Entry }` of `device` in a saved value.
-function HudLayout.forDevice(value: any, device: Device): { [string]: Entry }
+function HudLayout.forDevice(value: any, device: string): { [string]: Entry }
 	return (HudLayout.normalize(value) :: any)[device]
 end
 
 -- The clean entry of element `id` on `device` (nil: its built-in place, size and scale, shown).
-function HudLayout.entryOf(value: any, device: Device, id: string): Entry?
+function HudLayout.entryOf(value: any, device: string, id: string): Entry?
 	return HudLayout.forDevice(value, device)[id]
 end
 
 -- A copy of a saved value (per-device form) with element `id` on `device` set to `entry` (nil, or an entry with
 -- nothing left: back to its built-in place).
-function HudLayout.setEntry(value: any, device: Device, id: string, entry: Entry?): Layout
+function HudLayout.setEntry(value: any, device: string, id: string, entry: Entry?): Layout
 	local out = HudLayout.normalize(value)
 	local map = (out :: any)[device] :: { [string]: Entry }
-	map[id] = if entry then HudLayout.cleanEntry(id, entry) else nil
+	(map :: any)[id] = if entry then HudLayout.cleanEntry(id, entry) else nil
 	return out
 end
 
 -- A copy of a saved value with every element of `device` back to its built-in place (the other device kept).
-function HudLayout.resetDevice(value: any, device: Device): Layout
-	local out = HudLayout.normalize(value)
-	;(out :: any)[device] = {}
+function HudLayout.resetDevice(value: any, device: string): Layout
+	local out = HudLayout.normalize(value);
+	(out :: any)[device] = {}
 	return out
 end
 
 -- The ids hidden on `device`, in the editor's order.
-function HudLayout.hiddenIds(value: any, device: Device): { string }
+function HudLayout.hiddenIds(value: any, device: string): { string }
 	local map = HudLayout.forDevice(value, device)
 	local out: { string } = {}
 	for _, id in HudLayout.IDS do
@@ -489,7 +496,14 @@ end
 
 -- The top-left corner of a w x h element moved to (x, y), kept whole on a screenW x screenH layer (pinned to the
 -- top-left edge when it is larger than the layer).
-function HudLayout.inside(x: number, y: number, w: number, h: number, screenW: number, screenH: number): (number, number)
+function HudLayout.inside(
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	screenW: number,
+	screenH: number
+): (number, number)
 	return math.clamp(x, 0, math.max(0, screenW - w)), math.clamp(y, 0, math.max(0, screenH - h))
 end
 

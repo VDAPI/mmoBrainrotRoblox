@@ -11914,6 +11914,7 @@ return {
 	["hud.layout.locked"] = "This element cannot be hidden",
 	["hud.layout.overlap"] = "Elements overlap ({n})",
 	["hud.layout.scale"] = "{n}%",
+	["hud.layout.resetOne"] = "Reset",
 	["hud.layout.drag"] = "Move",
 	["hud.layout.el.portrait"] = "Portrait and health",
 	["hud.layout.el.auto"] = "Auto button",

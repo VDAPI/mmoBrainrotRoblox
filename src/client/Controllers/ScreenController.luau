@@ -17,6 +17,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GameMenu = require(script.Parent.Parent.UI.Screens.GameMenu)
 local BackpackPanel = require(script.Parent.Parent.UI.Screens.BackpackPanel)
 local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
+local HudEditor = require(script.Parent.Parent.UI.Screens.HudEditor)
 local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local Mail = require(ReplicatedStorage.Shared.Logic.Mail)
@@ -421,6 +422,12 @@ local function show(screen: "select" | "hud")
 			end,
 		}).Parent =
 			layer
+		-- HUD R02 (dostosowanie): the "Układ HUD" overlay over the HUD (opened by HudEditor.open)
+		HudEditor.mount(scope, UIController.GetLayer("Modals"), {
+			CloseWindows = WindowManager.CloseAll,
+			SetEscape = WindowManager.SetEscapeOverride,
+			SetHotkeys = WindowManager.SetHotkeysEnabled,
+		})
 		local name = State.Get({ "character", "name" })
 		if name then
 			Toast.push(Text.now("toast.enterWorld", { name = name }), "success")

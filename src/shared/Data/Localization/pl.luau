@@ -11912,6 +11912,7 @@ return {
 	["hud.layout.locked"] = "Tego elementu nie można ukryć",
 	["hud.layout.overlap"] = "Elementy zachodzą na siebie ({n})",
 	["hud.layout.scale"] = "{n}%",
+	["hud.layout.resetOne"] = "Przywróć",
 	["hud.layout.drag"] = "Przesuń",
 	["hud.layout.el.portrait"] = "Portret i życie",
 	["hud.layout.el.auto"] = "Przycisk Auto",
