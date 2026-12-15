@@ -12,6 +12,7 @@
 
 local Config = require("../Config")
 local Contracts = require("./Contracts")
+local Dailies = require("./Dailies")
 local NpcVisibility = require("./NpcVisibility")
 local QuestLogic = require("./QuestLogic")
 local QuestTalk = require("./QuestTalk")
@@ -64,23 +65,13 @@ function NpcMarks.all(quests: any, level: number, class: string?): { [string]: M
 		end
 	end
 	do
-		local ready, open = false, false
-		local daily = quests.daily
-		if type(daily) == "table" and type(daily.list) == "table" then
-			for _, entry in daily.list do
-				if type(entry) == "table" and not entry.claimed and type(entry.objective) == "table" then
-					if (tonumber(entry.progress) or 0) >= (tonumber(entry.objective.n) or 1) then
-						ready = true
-					else
-						open = true
-					end
-				end
-			end
-		end
+		-- powroty: contracts pay at once and the chests open anywhere; the board's "?" says something waits (a contract
+		-- the backpack had no room for, a chest), its grey "?" that the day's or week's set is still open
+		local dailyReady, dailyOpen = Dailies.waiting(quests.daily, Quests.Daily.PER_DAY)
 		-- S98: weekly contracts and the boss contract
 		local weeklyReady, weeklyOpen = QuestLogic.weeklyOpen(quests.weekly)
-		ready = ready or weeklyReady > 0
-		open = open or weeklyOpen > 0
+		local ready = dailyReady > 0 or weeklyReady > 0
+		local open = dailyOpen > 0 or weeklyOpen > 0
 		if ready then
 			put(NpcMarks.BOARD, "turnIn")
 		elseif open then

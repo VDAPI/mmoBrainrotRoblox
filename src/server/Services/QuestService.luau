@@ -1,7 +1,8 @@
 --!strict
 -- Quests (DESIGN §20). The story: one accepted main quest at a time (character.quests.main), taken from its
--- giver NPC once the level allows it and handed in at its turn-in NPC. Daily contracts: 3 per UTC day
--- (Logic/QuestLogic.dailyFor), active automatically, rewards collected at the board on the plaza.
+-- giver NPC once the level allows it and handed in at its turn-in NPC. Daily contracts (powroty 2026-12-15, "3 z 5 +
+-- Skrzynia dnia"): Daily.OFFER per UTC day (Logic/QuestLogic.dailyFor), active automatically, any Daily.PER_DAY pay the
+-- moment they are done, then the Daily Chest opens anywhere (DailyChest); the board gives a second swap.
 -- Progress comes from QuestEvents (combat, gathering, fishing, upgrades, …), kills (CombatService credit),
 -- levels, map changes and talking to NPCs. Rewards check the backpack space first. S27: every event also goes to
 -- the side quests (SideQuestService.Handle) and, S99, to the hunting contract (ContractService.Handle).
@@ -30,9 +31,12 @@ local Analytics = require(script.Parent.Parent.Analytics)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local Clock = require(Shared.Util.Clock)
+local Config = require(Shared.Config)
+local Contracts = require(Shared.Logic.Contracts)
 local Cutscenes = require(Shared.Logic.Cutscenes)
 local DayStreak = require(Shared.Logic.DayStreak)
 local Dailies = require(Shared.Logic.Dailies)
+local ExpFreeze = require(Shared.Logic.ExpFreeze)
 local Dialogue = require(Shared.Logic.Dialogue)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Log = require(Shared.Util.Log)
@@ -86,9 +90,10 @@ local Registry: any -- S101b: CompanionService during play (it is not in Deps: n
 
 local rng = Rng.new()
 
--- S159: the set bonuses (defined with the claims)
-local giveDailyBonus: (player: Player) -> ()
-local giveWeeklyBonus: (player: Player) -> ()
+-- powroty: a done contract pays at once (defined with the claims)
+local payDaily: (player: Player, index: number, auto: boolean) -> (boolean, string?)
+local payWeekly: (player: Player, index: number, auto: boolean) -> (boolean, string?)
+local payBoss: (player: Player, auto: boolean) -> (boolean, string?)
 
 -- S101b: the companion follows the active quests (Logic/Companion.want).
 local function refreshCompanion(player: Player)
@@ -106,6 +111,22 @@ local function itemArg(item: string): string
 	return `@quest.item.{item}`
 end
 
+-- Powroty: what the draw needs to know beyond the level: whether the character has a quest to hand in (a hunting
+-- contract to take or running, the story quest, a side quest running), so "hand in" is never impossible.
+local function drawContext(char: Types.CharacterData): QuestLogic.DrawContext
+	local quests: any = char.quests
+	local state = Contracts.stateOf(quests)
+	local active = if type(quests.side) == "table" then quests.side.active else nil
+	local side = type(active) == "table" and next(active) ~= nil
+	local handin = #state.active > 0 or #Contracts.eligible(state, char.level) > 0 or quests.main ~= nil or side
+	return { handin = handin }
+end
+
+-- Powroty: the character gains no EXP (the level cap, the Monk's freeze): the contracts pay gold instead.
+local function noExp(char: Types.CharacterData): boolean
+	return char.level >= Config.MaxLevel or ExpFreeze.isFrozen(char.expFrozen, char.expFrozenUntil, Clock.now())
+end
+
 -- Daily contracts of today (regenerated on a new UTC day).
 local function ensureDaily(player: Player)
 	local char = character(player)
@@ -117,7 +138,7 @@ local function ensureDaily(player: Player)
 	if daily.day == today and #daily.list > 0 then
 		return
 	end
-	local list = QuestLogic.dailyFor(player.UserId, char.id, today, char.level)
+	local list = QuestLogic.dailyFor(player.UserId, char.id, today, char.level, drawContext(char))
 	PlayerStateService.Set(
 		player,
 		{ "character", "quests", "daily" },
@@ -143,15 +164,16 @@ local function ensureWeekly(player: Player)
 	if type(weekly) ~= "table" or weekly.week ~= week then
 		PlayerStateService.Set(player, { "character", "quests", "weekly" }, {
 			week = week,
-			list = QuestLogic.weeklyFor(player.UserId, char.id, week, char.level),
+			list = QuestLogic.weeklyFor(player.UserId, char.id, week, char.level, drawContext(char)),
 			rerolls = 0,
+			swaps = 0,
 			boss = bossContract(char.level),
 			bonus = false,
 		})
 		return
 	end
 	if type(weekly.list) ~= "table" or #weekly.list == 0 then
-		local list = QuestLogic.weeklyFor(player.UserId, char.id, week, char.level)
+		local list = QuestLogic.weeklyFor(player.UserId, char.id, week, char.level, drawContext(char))
 		if #list > 0 then
 			PlayerStateService.Set(player, { "character", "quests", "weekly", "list" }, list)
 		end
@@ -160,6 +182,37 @@ local function ensureWeekly(player: Player)
 		local contract = bossContract(char.level)
 		if contract then
 			PlayerStateService.Set(player, { "character", "quests", "weekly", "boss" }, contract)
+		end
+	end
+end
+
+-- Powroty (audit S8): after a level up the contracts nobody started follow the new level (QuestLogic.relevel: the
+-- hunt's count, the prey's hunting ground), not the level of the morning.
+local function relevelSets(player: Player)
+	local char = character(player)
+	if not char then
+		return
+	end
+	local daily: any = char.quests.daily
+	if
+		type(daily) == "table"
+		and type(daily.list) == "table"
+		and not Dailies.locked(daily.list, Quests.Daily.PER_DAY)
+	then
+		local seed = QuestLogic.daySeed(player.UserId, daily.day or 0)
+		for index, entry in QuestLogic.relevel(Quests.Daily.templates, daily.list, seed, char.id, char.level) do
+			PlayerStateService.Set(player, { "character", "quests", "daily", "list", index } :: { any }, entry)
+		end
+	end
+	local weekly: any = char.quests.weekly
+	if
+		type(weekly) == "table"
+		and type(weekly.list) == "table"
+		and not Dailies.locked(weekly.list, Quests.Weekly.PER_WEEK)
+	then
+		local seed = QuestLogic.weekSeed(player.UserId, weekly.week or 0)
+		for index, entry in QuestLogic.relevel(Quests.Weekly.templates, weekly.list, seed, char.id, char.level) do
+			PlayerStateService.Set(player, { "character", "quests", "weekly", "list", index } :: { any }, entry)
 		end
 	end
 end
@@ -261,19 +314,28 @@ local function handle(player: Player, kind: string, data: { [string]: any })
 			end
 		end
 	end
-	local daily = char.quests.daily
-	for index, entry in daily.list do
-		if not entry.claimed and entry.progress < entry.objective.n then
-			local add = QuestLogic.amount(entry.objective, kind, data, rng:next())
-			if add > 0 then
-				local value = math.min(entry.objective.n, entry.progress + add)
-				PlayerStateService.Set(
-					player,
-					{ "character", "quests", "daily", "list", index, "progress" } :: { any },
-					value
-				)
-				if value >= entry.objective.n then
-					Net.Fire(player, "Toast", "quest.dailyDone", { title = `@daily.{entry.template}.title` }, "success")
+	-- powroty: a new day / week first (the clock loop below runs once a minute), then the sets; a done contract pays
+	-- at once while the set has room (Daily.PER_DAY / Weekly.PER_WEEK), the rest of the list is locked after that
+	ensureDaily(player)
+	ensureWeekly(player)
+	local daily: any = char.quests.daily
+	if not Dailies.locked(daily.list, Quests.Daily.PER_DAY) then
+		for index, entry in daily.list do
+			if Dailies.locked(daily.list, Quests.Daily.PER_DAY) then
+				break -- the third contract just finished: the rest of today's list is locked
+			end
+			if not entry.claimed and entry.progress < entry.objective.n then
+				local add = QuestLogic.amount(entry.objective, kind, data, rng:next())
+				if add > 0 then
+					local value = math.min(entry.objective.n, entry.progress + add)
+					PlayerStateService.Set(
+						player,
+						{ "character", "quests", "daily", "list", index, "progress" } :: { any },
+						value
+					)
+					if value >= entry.objective.n then
+						payDaily(player, index, true)
+					end
 				end
 			end
 		end
@@ -281,24 +343,23 @@ local function handle(player: Player, kind: string, data: { [string]: any })
 	-- S98: weekly contracts and the boss contract
 	local weekly: any = char.quests.weekly
 	if type(weekly) == "table" then
-		for index, entry in weekly.list or {} do
-			if not entry.claimed and entry.progress < entry.objective.n then
-				local add = QuestLogic.amount(entry.objective, kind, data, rng:next())
-				if add > 0 then
-					local value = math.min(entry.objective.n, entry.progress + add)
-					PlayerStateService.Set(
-						player,
-						{ "character", "quests", "weekly", "list", index, "progress" } :: { any },
-						value
-					)
-					if value >= entry.objective.n then
-						Net.Fire(
+		if not Dailies.locked(weekly.list, Quests.Weekly.PER_WEEK) then
+			for index, entry in weekly.list or {} do
+				if Dailies.locked(weekly.list, Quests.Weekly.PER_WEEK) then
+					break
+				end
+				if not entry.claimed and entry.progress < entry.objective.n then
+					local add = QuestLogic.amount(entry.objective, kind, data, rng:next())
+					if add > 0 then
+						local value = math.min(entry.objective.n, entry.progress + add)
+						PlayerStateService.Set(
 							player,
-							"Toast",
-							"quest.weeklyDone",
-							{ title = `@weekly.{entry.template}.title` },
-							"success"
+							{ "character", "quests", "weekly", "list", index, "progress" } :: { any },
+							value
 						)
+						if value >= entry.objective.n then
+							payWeekly(player, index, true)
+						end
 					end
 				end
 			end
@@ -309,7 +370,7 @@ local function handle(player: Player, kind: string, data: { [string]: any })
 			local value = boss.progress + 1
 			PlayerStateService.Set(player, { "character", "quests", "weekly", "boss", "progress" }, value)
 			if value >= need then
-				Net.Fire(player, "Toast", "quest.bossContractDone", {}, "success")
+				payBoss(player, true)
 			end
 		end
 	end
@@ -524,32 +585,7 @@ local function cutsceneDone(player: Player, sceneId: string): (boolean, string?)
 	return true, nil
 end
 
--- S159: whether collecting contract `index` of a period (daily / weekly state) completes the set with its bonus due.
-local function lastOfSet(period: any, index: number): boolean
-	if type(period) ~= "table" or period.bonus == true or type(period.list) ~= "table" then
-		return false
-	end
-	for i, entry in period.list do
-		if i ~= index and not entry.claimed then
-			return false
-		end
-	end
-	return true
-end
-
-local function joinItems(
-	a: { { id: string, n: number } }?,
-	b: { { id: string, n: number } }?
-): { { id: string, n: number } }
-	local out: { { id: string, n: number } } = table.clone(a or {})
-	local more: { { id: string, n: number } } = b or {}
-	for _, item in more do
-		table.insert(out, item)
-	end
-	return out
-end
-
--- S159: the account's Dragon Shards of a set bonus (MonetizationService.addShards pattern).
+-- S159: the account's Dragon Shards of a chest (MonetizationService.addShards pattern).
 local function addShards(player: Player, amount: number, reason: string)
 	local total = PlayerStateService.Update(player, { "account", "dragonShards" }, function(n: number)
 		return (n or 0) + amount
@@ -561,170 +597,83 @@ local function dailiesState(player: Player): Dailies.State
 	return Dailies.sanitize(PlayerStateService.Get(player, { "account", "dailies" }))
 end
 
--- S159: the daily set bonus, once per character and day (the bonus flag is written before anything is given).
-giveDailyBonus = function(player: Player)
-	local char = character(player)
-	if not char or not Dailies.bonusDue(char.quests.daily) then
-		return
-	end
-	local today = char.quests.daily.day
-	PlayerStateService.Set(player, { "character", "quests", "daily", "bonus" }, true)
-	local state = dailiesState(player)
-	local shardsDue = Dailies.dayShardsDue(state, today, char.level)
-	if shardsDue then
-		local new = table.clone(state)
-		new.shardDay = today
-		PlayerStateService.Set(player, { "account", "dailies" }, new)
-	end
-	-- owner 2026-12-15: one series for the account (Logic/DayStreak): the chest pays the shared series with today
-	-- counted (the login counts the day too; touching again the same day changes nothing)
-	local series = Dailies.series(PlayerStateService.Get(player, { "account" }), today)
-	local touched = DayStreak.touch(series, today)
-	PlayerStateService.Set(player, { "account", "dayStreak" }, touched)
-	local streak = touched.count
-	QuestEvents.fire(player, "streak", { best = touched.best }) -- the series' milestones (Data/Achievements)
-	local reward = Quests.Daily.bonus(char.level, streak)
-	give(player, reward)
-	local shards = if shardsDue then reward.shards or 0 else 0
-	if shards > 0 then
-		addShards(player, shards, "daily_set")
-	end
-	Net.Fire(player, "Toast", if shards > 0 then "quest.dailyBonus" else "quest.dailyBonusNoShards", {
-		streak = streak,
-		shards = shards,
-	}, "success")
-end
-
--- S159: the weekly set bonus, once per character and week.
-giveWeeklyBonus = function(player: Player)
-	local char = character(player)
-	local weekly: any = if char then char.quests.weekly else nil
-	if not char or not Dailies.bonusDue(weekly) then
-		return
-	end
-	PlayerStateService.Set(player, { "character", "quests", "weekly", "bonus" }, true)
-	local state = dailiesState(player)
-	local shardsDue = Dailies.weekShardsDue(state, weekly.week, char.level)
-	if shardsDue then
-		local new = table.clone(state)
-		new.shardWeek = weekly.week
-		PlayerStateService.Set(player, { "account", "dailies" }, new)
-	end
-	local reward = Quests.Weekly.bonus(char.level)
-	give(player, reward)
-	local shards = if shardsDue then reward.shards or 0 else 0
-	if shards > 0 then
-		addShards(player, shards, "weekly_set")
-	end
-	Net.Fire(
-		player,
-		"Toast",
-		if shards > 0 then "quest.weeklyBonus" else "quest.weeklyBonusNoShards",
-		{ shards = shards },
-		"success"
-	)
-end
-
-local function claim(player: Player, index: number): (boolean, string?)
+-- Powroty: pays daily contract `index` (done, fewer than Daily.PER_DAY paid). `auto` = the moment it got done (a full
+-- backpack then only tells the player; the contract waits in the window, DailyClaim pays it anywhere).
+payDaily = function(player: Player, index: number, auto: boolean): (boolean, string?)
 	local char = character(player)
 	if not char then
 		return false, "error.wrongPhase"
 	end
-	if not NpcService.NearService(player, "quests") then
-		return false, "npc.error.tooFar"
+	local daily: any = char.quests.daily
+	local need = Quests.Daily.PER_DAY
+	local ok, err = Dailies.canPay(daily, index, need)
+	if not ok then
+		return false, err
 	end
-	ensureDaily(player)
-	local entry = char.quests.daily.list[index]
-	if not entry or entry.claimed then
-		return false, "error.badRequest"
-	end
-	if entry.progress < entry.objective.n then
-		return false, "quest.error.notDone"
-	end
-	local reward = Quests.Daily.reward(char.level, entry.template) -- owner 2026-12-15: by the notice's difficulty
-	-- S159: the last contract of the set also pays the bonus, so both need the space
-	local last = lastOfSet(char.quests.daily, index)
-	local bonusItems = if last then Quests.Daily.bonus(char.level, 1).items else nil
-	if not canFit(player, joinItems(reward.items, bonusItems)) then
+	local entry = daily.list[index]
+	-- owner 2026-12-15 (Q-powtarzalne): by the notice's difficulty tier
+	local reward = Dailies.payout(Quests.Daily.reward(char.level, entry.template), char.level, noExp(char))
+	if not canFit(player, reward.items) then
+		if auto then
+			Net.Fire(player, "Toast", "quest.set.waitsRoom", { title = `@daily.{entry.template}.title` }, "warning")
+		end
 		return false, "inventory.full"
 	end
 	PlayerStateService.Set(player, { "character", "quests", "daily", "list", index, "claimed" } :: { any }, true)
 	give(player, reward)
-	SeasonService.Add(player, "daily") -- S152
-	Net.Fire(player, "QuestCompleted", `daily.{entry.template}.title`)
-	if last then
-		giveDailyBonus(player)
+	SeasonService.Add(player, "daily") -- S152 (powroty: 3 contracts and the chest, 4 x 60 a full day as before)
+	local paid = Dailies.progress(daily.list, need).claimed
+	Net.Fire(player, "Toast", "quest.set.paid", {
+		title = `@daily.{entry.template}.title`,
+		done = paid,
+		need = need,
+	}, "success")
+	if paid >= need and daily.bonus ~= true then
+		Net.Fire(player, "QuestCompleted", "quest.chest.ready")
 	end
 	return true, nil
 end
 
--- S159: rerolls daily contract `index` (one free reroll a day, anywhere): another template open at the level and not
--- on the list, its progress from zero.
-local function reroll(player: Player, index: number): (boolean, string?)
+payWeekly = function(player: Player, index: number, auto: boolean): (boolean, string?)
 	local char = character(player)
 	if not char then
 		return false, "error.wrongPhase"
 	end
-	ensureDaily(player)
-	local daily: any = char.quests.daily
-	local ok, err = Dailies.canReroll(daily, index)
+	local weekly: any = char.quests.weekly
+	local need = Quests.Weekly.PER_WEEK
+	local ok, err = Dailies.canPay(weekly, index, need)
 	if not ok then
 		return false, err
 	end
-	local swaps = (daily.swaps or 0) + 1
-	local entry = QuestLogic.rerollDaily(daily.list, index, player.UserId, char.id, daily.day, char.level, swaps)
-	if not entry then
-		return false, "quest.reroll.none"
-	end
-	PlayerStateService.Set(player, { "character", "quests", "daily", "swaps" }, swaps)
-	PlayerStateService.Set(player, { "character", "quests", "daily", "list", index } :: { any }, entry)
-	return true, nil
-end
-
--- S98: collects weekly contract `index` at the board.
-local function claimWeekly(player: Player, index: number): (boolean, string?)
-	local char = character(player)
-	if not char then
-		return false, "error.wrongPhase"
-	end
-	if not NpcService.NearService(player, "quests") then
-		return false, "npc.error.tooFar"
-	end
-	ensureWeekly(player)
-	local weekly: any = char.quests.weekly
-	local entry = if type(weekly) == "table" and type(weekly.list) == "table" then weekly.list[index] else nil
-	if not entry or entry.claimed then
-		return false, "error.badRequest"
-	end
-	if entry.progress < entry.objective.n then
-		return false, "quest.error.notDone"
-	end
-	local reward = Quests.Weekly.reward(char.level)
-	local last = lastOfSet(weekly, index)
-	local bonusItems = if last then Quests.Weekly.bonus(char.level).items else nil
-	if not canFit(player, joinItems(reward.items, bonusItems)) then
+	local entry = weekly.list[index]
+	local reward = Dailies.payout(Quests.Weekly.reward(char.level, char.class), char.level, noExp(char))
+	if not canFit(player, reward.items) then
+		if auto then
+			Net.Fire(player, "Toast", "quest.set.waitsRoom", { title = `@weekly.{entry.template}.title` }, "warning")
+		end
 		return false, "inventory.full"
 	end
 	PlayerStateService.Set(player, { "character", "quests", "weekly", "list", index, "claimed" } :: { any }, true)
 	give(player, reward)
 	SeasonService.Add(player, "weekly") -- S152
-	Net.Fire(player, "QuestCompleted", `weekly.{entry.template}.title`)
-	if last then
-		giveWeeklyBonus(player)
+	local paid = Dailies.progress(weekly.list, need).claimed
+	Net.Fire(player, "Toast", "quest.set.paidWeek", {
+		title = `@weekly.{entry.template}.title`,
+		done = paid,
+		need = need,
+	}, "success")
+	if paid >= need and weekly.bonus ~= true then
+		Net.Fire(player, "QuestCompleted", "quest.chest.readyWeek")
 	end
 	return true, nil
 end
 
--- S98: collects the week's boss contract at the board.
-local function claimBossContract(player: Player): (boolean, string?)
+-- The week's boss contract: pays the moment the second win is in (powroty: no walk to the board).
+payBoss = function(player: Player, auto: boolean): (boolean, string?)
 	local char = character(player)
 	if not char then
 		return false, "error.wrongPhase"
 	end
-	if not NpcService.NearService(player, "quests") then
-		return false, "npc.error.tooFar"
-	end
-	ensureWeekly(player)
 	local weekly: any = char.quests.weekly
 	local boss = if type(weekly) == "table" then weekly.boss else nil
 	if not boss or boss.claimed then
@@ -733,14 +682,194 @@ local function claimBossContract(player: Player): (boolean, string?)
 	if boss.progress < Quests.Weekly.bossContract.n then
 		return false, "quest.error.notDone"
 	end
-	local reward = Quests.Weekly.bossReward(char.level)
+	local reward = Dailies.payout(Quests.Weekly.bossReward(char.level, char.class), char.level, noExp(char))
 	if not canFit(player, reward.items) then
+		if auto then
+			Net.Fire(player, "Toast", "quest.set.waitsRoom", { title = "@quest.bossContract.title" }, "warning")
+		end
 		return false, "inventory.full"
 	end
 	PlayerStateService.Set(player, { "character", "quests", "weekly", "boss", "claimed" }, true)
 	give(player, reward)
 	SeasonService.Add(player, "weekly") -- S152: the boss contract counts as a weekly contract
 	Net.Fire(player, "QuestCompleted", "quest.bossContract.title")
+	return true, nil
+end
+
+-- Powroty: counts today on the account's one streak of days (LoginRewardService does it on entering the world; a chest
+-- opened after midnight without a new entry counts the new day here, DayStreak.touch is idempotent). Merged with
+-- Q-powtarzalne: the series of an old save takes over its streak of full sets (Dailies.series) and the series'
+-- milestones fire (Data/Achievements).
+local function touchStreak(player: Player, today: number): any
+	local account = PlayerStateService.Get(player, { "account" })
+	local series = Dailies.series(account, today)
+	local new, changed = DayStreak.touch(series, today)
+	local adopted = series.last ~= DayStreak.sanitize(account and account.dayStreak).last
+	if changed or adopted then
+		PlayerStateService.Set(player, { "account", "dayStreak" }, new)
+		QuestEvents.fire(player, "streak", { best = new.best })
+	end
+	return new
+end
+
+-- Powroty: the Daily Chest, one click anywhere once Daily.PER_DAY contracts are paid (once per character and day; the
+-- flag is written before anything is given). Its tier and EXP follow the streak's day (Dailies.chestDay); shards once
+-- per account and day.
+local function openDailyChest(player: Player): (boolean, string?)
+	local char = character(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	ensureDaily(player)
+	local daily: any = char.quests.daily
+	if daily.bonus == true then
+		return false, "quest.chest.taken"
+	end
+	if not Dailies.bonusDue(daily, Quests.Daily.PER_DAY) then
+		return false, "quest.chest.notReady"
+	end
+	local today = daily.day
+	local day = Dailies.chestDay(touchStreak(player, today), today)
+	local reward = Dailies.payout(Quests.Daily.bonus(char.level, day, char.class), char.level, noExp(char), true)
+	if not canFit(player, reward.items) then
+		return false, "inventory.full"
+	end
+	PlayerStateService.Set(player, { "character", "quests", "daily", "bonus" }, true)
+	local state = dailiesState(player)
+	local shards = if Dailies.dayShardsDue(state, today, char.level) then reward.shards or 0 else 0
+	if shards > 0 then
+		local new = table.clone(state)
+		new.shardDay = today
+		PlayerStateService.Set(player, { "account", "dailies" }, new)
+	end
+	give(player, reward)
+	if shards > 0 then
+		addShards(player, shards, "daily_set")
+	end
+	SeasonService.Add(player, "daily") -- the fourth 60 of a full day (Data/Seasons POINTS.daily)
+	Net.Fire(player, "Toast", "quest.chest.opened", {
+		tier = `@quest.chest.tier.{Quests.Daily.tier(day)}`,
+		day = day,
+		shards = shards,
+	}, "success")
+	return true, nil
+end
+
+-- Powroty: the weekly chest (S159's weekly set bonus), one click anywhere once Weekly.PER_WEEK contracts are paid.
+local function openWeeklyChest(player: Player): (boolean, string?)
+	local char = character(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	ensureWeekly(player)
+	local weekly: any = char.quests.weekly
+	if type(weekly) ~= "table" or weekly.bonus == true then
+		return false, "quest.chest.taken"
+	end
+	if not Dailies.bonusDue(weekly, Quests.Weekly.PER_WEEK) then
+		return false, "quest.chest.notReady"
+	end
+	local reward = Dailies.payout(Quests.Weekly.bonus(char.level), char.level, noExp(char), true)
+	if not canFit(player, reward.items) then
+		return false, "inventory.full"
+	end
+	PlayerStateService.Set(player, { "character", "quests", "weekly", "bonus" }, true)
+	local state = dailiesState(player)
+	local shards = if Dailies.weekShardsDue(state, weekly.week, char.level) then reward.shards or 0 else 0
+	if shards > 0 then
+		local new = table.clone(state)
+		new.shardWeek = weekly.week
+		PlayerStateService.Set(player, { "account", "dailies" }, new)
+	end
+	give(player, reward)
+	if shards > 0 then
+		addShards(player, shards, "weekly_set")
+	end
+	Net.Fire(player, "Toast", "quest.chest.openedWeek", { shards = shards }, "success")
+	return true, nil
+end
+
+-- A done contract the backpack had no room for, paid now (anywhere).
+local function claim(player: Player, index: number): (boolean, string?)
+	ensureDaily(player)
+	return payDaily(player, index, false)
+end
+
+local function claimWeekly(player: Player, index: number): (boolean, string?)
+	ensureWeekly(player)
+	return payWeekly(player, index, false)
+end
+
+local function claimBossContract(player: Player): (boolean, string?)
+	ensureWeekly(player)
+	return payBoss(player, false)
+end
+
+-- S159: swaps open contract `index` for another template open at the level and not on the list, its progress from
+-- zero. Powroty: Daily.REROLLS swaps a day anywhere, Daily.REROLLS_BOARD at any notice board (Data/Npcs.boards).
+local function reroll(player: Player, index: number): (boolean, string?)
+	local char = character(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	ensureDaily(player)
+	local daily: any = char.quests.daily
+	local atBoard = NpcService.NearService(player, "quests")
+	local limit = if atBoard then Quests.Daily.REROLLS_BOARD else Quests.Daily.REROLLS
+	local ok, err = Dailies.canReroll(daily, index, limit, Quests.Daily.PER_DAY)
+	if not ok then
+		if err == "quest.reroll.used" and not atBoard and (daily.swaps or 0) < Quests.Daily.REROLLS_BOARD then
+			return false, "quest.reroll.atBoard"
+		end
+		return false, err
+	end
+	local swaps = (daily.swaps or 0) + 1
+	local entry = QuestLogic.rerollDaily(
+		daily.list,
+		index,
+		player.UserId,
+		char.id,
+		daily.day,
+		char.level,
+		swaps,
+		drawContext(char)
+	)
+	if not entry then
+		return false, "quest.reroll.none"
+	end
+	PlayerStateService.Set(player, { "character", "quests", "daily", "swaps" }, swaps)
+	PlayerStateService.Set(player, { "character", "quests", "daily", "list", index } :: { any }, entry)
+	return true, nil
+end
+
+-- Powroty: one free swap of an open weekly contract a week, anywhere (audit S4: no forced PvP or hand-in).
+local function rerollWeekly(player: Player, index: number): (boolean, string?)
+	local char = character(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	ensureWeekly(player)
+	local weekly: any = char.quests.weekly
+	local ok, err = Dailies.canReroll(weekly, index, Quests.Weekly.REROLLS, Quests.Weekly.PER_WEEK)
+	if not ok then
+		return false, err
+	end
+	local swaps = (weekly.swaps or 0) + 1
+	local entry = QuestLogic.rerollWeekly(
+		weekly.list,
+		index,
+		player.UserId,
+		char.id,
+		weekly.week,
+		char.level,
+		swaps,
+		drawContext(char)
+	)
+	if not entry then
+		return false, "quest.reroll.none"
+	end
+	PlayerStateService.Set(player, { "character", "quests", "weekly", "swaps" }, swaps)
+	PlayerStateService.Set(player, { "character", "quests", "weekly", "list", index } :: { any }, entry)
 	return true, nil
 end
 
@@ -831,7 +960,7 @@ function QuestService.RerollDaily(player: Player): boolean
 	end
 	local today = Time.dayNumber(Clock.now())
 	local rerolls = (char.quests.daily.rerolls or 0) + 1
-	local list = QuestLogic.dailyFor(player.UserId, `{char.id}#{rerolls}`, today, char.level)
+	local list = QuestLogic.dailyFor(player.UserId, `{char.id}#{rerolls}`, today, char.level, drawContext(char))
 	PlayerStateService.Set(
 		player,
 		{ "character", "quests", "daily" },
@@ -840,19 +969,26 @@ function QuestService.RerollDaily(player: Player): boolean
 	return true
 end
 
--- S159 /daily complete: fills every daily contract (to test collecting them and the set bonus).
+-- S159 /daily complete: finishes open daily contracts until Daily.PER_DAY are done, paying each (to test the chest).
 function QuestService.CompleteDaily(player: Player): boolean
 	local char = character(player)
 	if not char then
 		return false
 	end
 	ensureDaily(player)
-	for index, entry in char.quests.daily.list do
-		PlayerStateService.Set(
-			player,
-			{ "character", "quests", "daily", "list", index, "progress" } :: { any },
-			entry.objective.n
-		)
+	local daily: any = char.quests.daily
+	for index, entry in daily.list do
+		if Dailies.locked(daily.list, Quests.Daily.PER_DAY) then
+			break
+		end
+		if not entry.claimed and entry.progress < entry.objective.n then
+			PlayerStateService.Set(
+				player,
+				{ "character", "quests", "daily", "list", index, "progress" } :: { any },
+				entry.objective.n
+			)
+			payDaily(player, index, true)
+		end
 	end
 	return true
 end
@@ -869,8 +1005,9 @@ function QuestService.RerollWeekly(player: Player): boolean
 	local rerolls = (weekly.rerolls or 0) + 1
 	PlayerStateService.Set(player, { "character", "quests", "weekly" }, {
 		week = week,
-		list = QuestLogic.weeklyFor(player.UserId, `{char.id}#{rerolls}`, week, char.level),
+		list = QuestLogic.weeklyFor(player.UserId, `{char.id}#{rerolls}`, week, char.level, drawContext(char)),
 		rerolls = rerolls,
+		swaps = 0,
 		boss = weekly.boss,
 		bonus = false,
 	})
@@ -886,18 +1023,25 @@ function QuestService.CompleteWeekly(player: Player): boolean
 	ensureWeekly(player)
 	local weekly: any = char.quests.weekly
 	for index, entry in weekly.list do
-		PlayerStateService.Set(
-			player,
-			{ "character", "quests", "weekly", "list", index, "progress" } :: { any },
-			entry.objective.n
-		)
+		if Dailies.locked(weekly.list, Quests.Weekly.PER_WEEK) then
+			break
+		end
+		if not entry.claimed and entry.progress < entry.objective.n then
+			PlayerStateService.Set(
+				player,
+				{ "character", "quests", "weekly", "list", index, "progress" } :: { any },
+				entry.objective.n
+			)
+			payWeekly(player, index, true)
+		end
 	end
-	if weekly.boss then
+	if weekly.boss and not weekly.boss.claimed then
 		PlayerStateService.Set(
 			player,
 			{ "character", "quests", "weekly", "boss", "progress" },
 			Quests.Weekly.bossContract.n
 		)
+		payBoss(player, true)
 	end
 	return true
 end
@@ -957,6 +1101,9 @@ function QuestService.Start()
 	Net.Handle("QuestTurnIn", turnIn)
 	Net.Handle("DailyClaim", claim)
 	Net.Handle("DailyReroll", reroll) -- S159
+	Net.Handle("DailyChest", openDailyChest) -- powroty
+	Net.Handle("WeeklyChest", openWeeklyChest)
+	Net.Handle("WeeklyReroll", rerollWeekly)
 	Net.Handle("WeeklyClaim", claimWeekly)
 	Net.Handle("BossContractClaim", claimBossContract)
 	Net.Handle("QuestSay", say)
@@ -984,6 +1131,7 @@ function QuestService.Start()
 		-- S134k: `gained` lets ContractService take the contracts of every new level (auto)
 		handle(player, "level", { level = level, gained = gained })
 		ensureWeekly(player) -- S98: the boss contract from the first boss's entry level
+		relevelSets(player) -- powroty: unstarted contracts follow the new level
 	end)
 	ZoneService.ZoneChanged:Connect(function(player: Player, zone: any)
 		handle(player, "reach", { map = zone.map })

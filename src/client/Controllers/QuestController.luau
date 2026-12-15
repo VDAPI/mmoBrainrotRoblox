@@ -30,6 +30,7 @@ local BloodMoonPanel = require(script.Parent.Parent.UI.Screens.Hud.BloodMoonPane
 local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
 local QuestTracker = require(script.Parent.Parent.UI.Screens.Hud.QuestTracker)
 local TimerPanel = require(script.Parent.Parent.UI.Screens.Hud.TimerPanel)
+local DailyPanel = require(script.Parent.Parent.UI.Screens.Hud.DailyPanel)
 local WorldBossPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldBossPanel)
 local WorldEventPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldEventPanel)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -74,8 +75,29 @@ function QuestController.OpenQuest(npcId: string, row: NpcQuests.Row)
 	WindowManager.Open("questnpc")
 end
 
+-- Powroty merge 2026-12-15: the board window is the one place of the daily and weekly notices; the HUD line opens it
+-- anywhere, the journal shows its Today / Week (the tab is shared between them).
+local boardTab = scope:Value("daily")
 function QuestController.OpenBoard()
 	WindowManager.Open("questboard")
+end
+
+-- The board window on its "daily" or "weekly" tab, from anywhere (Hud/DailyPanel).
+function QuestController.OpenDailies(tab: string?)
+	boardTab:set(if tab == "weekly" then "weekly" else "daily")
+	WindowManager.Open("questboard")
+end
+
+-- "◎": the world map on a quest's or contract's target (an NPC's card when it is one)
+local function showOnMap(target: QuestText.Target)
+	NavTarget.MapFocus:set({
+		map = target.map,
+		x = target.x,
+		z = target.z,
+		zoom = 3,
+		card = if target.npc then { kind = "npc", id = target.npc } else nil,
+	})
+	WindowManager.Open("map")
 end
 
 -- S134k: the journal on the hunting contracts tab (the Huntmaster's and the scouts' contract rows).
@@ -297,14 +319,10 @@ function QuestController.Init(registry)
 					WindowManager.Close("quests")
 				end,
 				-- owner 2026-12-07: a quest card's "◎ Map" opens the world map on the quest's target (an NPC's card)
-				ShowOnMap = function(target: QuestText.Target)
-					NavTarget.MapFocus:set({
-						map = target.map,
-						x = target.x,
-						z = target.z,
-						zoom = 3,
-						card = if target.npc then { kind = "npc", id = target.npc } else nil,
-					})
+				ShowOnMap = showOnMap,
+				-- powroty merge: the journal's daily tab is the board's Today / Week ("Show on map" of its route)
+				OpenMap = function(focus)
+					NavTarget.MapFocus:set(focus)
 					WindowManager.Open("map")
 				end,
 				-- S102: watch a story cutscene again (CutsceneController from the registry: no Deps cycle)
@@ -357,6 +375,7 @@ function QuestController.Init(registry)
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
+				Tab = boardTab,
 				-- owner 2026-12-15: "Show on map" of the board's route
 				OpenMap = function(focus)
 					NavTarget.MapFocus:set(focus)
@@ -394,7 +413,13 @@ function QuestController.Init(registry)
 		end,
 	}).Parent =
 		hud
-	-- owner 2026-12-10: the daily / weekly sets and the Elite II timers in a panel of their own, apart from the quests
+	-- powroty 2026-12-15: the daily contracts' line of its own (one click opens the window), apart from the timers
+	DailyPanel(scope, {
+		Open = function()
+			QuestController.OpenDailies()
+		end,
+	}).Parent = hud
+	-- owner 2026-12-10: the Elite II timers (and the feasts) in a panel of their own, apart from the quests
 	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab
 	TimerPanel(scope, {
 		OpenTourney = function()
