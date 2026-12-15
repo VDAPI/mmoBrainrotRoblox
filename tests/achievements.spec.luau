@@ -498,7 +498,8 @@ T.describe("Save (S151)", function()
 		T.expect(old.schema).toBe(AccountSchema.CURRENT)
 		T.expect(old.ach).toEqual({ c = {}, s = {}, done = {}, paid = {} })
 		-- S151b: track, S151c: b / bd
-		T.expect(old.characters["1"].ach).toEqual({ c = {}, s = {}, done = {}, track = {}, b = {}, bd = {}, bv = {}, rec = {} })
+		T.expect(old.characters["1"].ach)
+			.toEqual({ c = {}, s = {}, done = {}, track = {}, b = {}, bd = {}, bv = {}, rec = {} })
 		T.expect(old.settings.achToasts).toBe(true)
 		local kept: any = AccountSchema.accountTemplate()
 		kept.ach = { c = { trades = 4 }, s = {}, done = { trade1 = 9 }, paid = {} }

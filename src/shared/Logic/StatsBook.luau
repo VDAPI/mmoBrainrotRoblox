@@ -212,7 +212,9 @@ local function combat(st: Achievements.State, character: any, now: number, playt
 		sub = if killerName then { key = "stats.sub.times", args = { n = times } } else nil,
 	}
 	local lastDeath = if type(rec.lastDeath) == "table" then rec.lastDeath else nil
-	local deathMap = if lastDeath and type(lastDeath.map) == "string" and lastDeath.map ~= ""
+	local deathMap = if lastDeath
+			and type(lastDeath.map) == "string"
+			and lastDeath.map ~= ""
 		then `map.{lastDeath.map}.name`
 		else nil
 	local lastCard: Card = {

@@ -35,6 +35,8 @@ export type Branch = {
 	paidHere: { [string]: boolean }?, -- S151b: character branch only, the shards this character received
 	b: { [string]: number }?, -- S151c: character branch only, the bestiary kills (Logic/Bestiary)
 	bd: { [string]: { [string]: boolean } }?, -- S151c: character branch only, the bestiary drops seen
+	bv: { [string]: { [string]: number } }?, -- powroty/bestiariusz: the bestiary's named variants slain
+	rec: { [string]: any }?, -- powroty/bestiariusz: the statistics book's records (Logic/Records)
 }
 export type State = { acc: Branch, chr: Branch }
 export type Entry = { counter: string, mode: string, value: number, key: string? }

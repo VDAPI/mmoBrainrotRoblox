@@ -406,7 +406,13 @@ local function filterButton(s: Scope, filter: Fusion.Value<string>, id: string, 
 end
 
 -- One number of the summary: the label over the value.
-local function summaryNumber(s: Scope, order: number, key: string, value: Fusion.Computed<string>, gold: boolean): Instance
+local function summaryNumber(
+	s: Scope,
+	order: number,
+	key: string,
+	value: Fusion.Computed<string>,
+	gold: boolean
+): Instance
 	return s:New("Frame")({
 		Name = key,
 		LayoutOrder = order,
@@ -453,7 +459,7 @@ local function topBar(scope: Scope, ctx: Context.Ctx, filter: Fusion.Value<strin
 	end
 	local numbers = scope:New("Frame")({
 		Name = "Summary",
-		Size = if phone then UDim2.new(1, 0, 0, 46) else UDim2.new(0.38, 0, 1, 0),
+		Size = if phone then UDim2.new(1, 0, 0, 46) else UDim2.fromScale(0.38, 1),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("UIListLayout")({
@@ -504,7 +510,7 @@ local function topBar(scope: Scope, ctx: Context.Ctx, filter: Fusion.Value<strin
 				Name = "Filters",
 				AnchorPoint = Vector2.new(1, 1),
 				Position = UDim2.fromScale(1, 1),
-				Size = if phone then UDim2.new(1, 0, 0, Theme.Size.MinTouch) else UDim2.new(0.62, 0, 1, 0),
+				Size = if phone then UDim2.new(1, 0, 0, Theme.Size.MinTouch) else UDim2.fromScale(0.62, 1),
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("UIListLayout")({
@@ -694,7 +700,7 @@ local function axis(s: Scope, use: Fusion.Use, view: Bestiary.View, order: numbe
 				Name = `Step{i}`,
 				AnchorPoint = Vector2.new(x, 0),
 				Position = UDim2.fromScale(x, 0),
-				Size = UDim2.new(1 / n, 0, 1, 0),
+				Size = UDim2.fromScale(1 / n, 1),
 				BackgroundTransparency = 1,
 				ZIndex = 2,
 				[Children] = {
@@ -948,11 +954,7 @@ function BestiaryTab.lines(
 			for _, drop in view.drops do
 				if drop.seen then
 					local name = ItemName.get(lang, drop.id)
-					body(
-						if drop.freq
-							then `• {name} · {Text.get(use, `best.freq.{drop.freq}`)}`
-							else `• {name}`
-					)
+					body(if drop.freq then `• {name} · {Text.get(use, `best.freq.{drop.freq}`)}` else `• {name}`)
 				else
 					body(`• {Text.get(use, "best.unknown")}`, true)
 				end
@@ -1121,13 +1123,8 @@ end
 -- PC and a tablet: the panel at the right edge (shown while the bestiary tab is open).
 function BestiaryTab.panel(scope: Scope, ctx: Context.Ctx, width: number): Instance
 	local holder = preview(scope, ctx, B.preview)
-	local button, bottom = mapButton(
-		scope,
-		ctx,
-		UDim2.fromScale(0, 1),
-		UDim2.new(1, 0, 0, Theme.Size.MinTouch),
-		Vector2.new(0, 1)
-	)
+	local button, bottom =
+		mapButton(scope, ctx, UDim2.fromScale(0, 1), UDim2.new(1, 0, 0, Theme.Size.MinTouch), Vector2.new(0, 1))
 	return scope:New("Frame")({
 		Name = "BestiaryDetails",
 		AnchorPoint = Vector2.new(1, 0),
@@ -1163,13 +1160,8 @@ function BestiaryTab.sheet(scope: Scope, ctx: Context.Ctx): Instance
 	local holder = preview(scope, ctx, B.previewPhone) :: Frame
 	holder.Position = UDim2.fromOffset(0, BACK + GAP)
 	local backWidth = BACK + 72
-	local button = mapButton(
-		scope,
-		ctx,
-		UDim2.fromScale(1, 0),
-		UDim2.new(1, -(backWidth + GAP), 0, BACK),
-		Vector2.new(1, 0)
-	)
+	local button =
+		mapButton(scope, ctx, UDim2.fromScale(1, 0), UDim2.new(1, -(backWidth + GAP), 0, BACK), Vector2.new(1, 0))
 	local bottom = scope:Computed(function(): number
 		return 0
 	end)
