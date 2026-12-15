@@ -25,6 +25,8 @@
 -- allies without a shield at full strength (Twin Shield); with bp.shieldPass the unspent rest of an expiring shield
 -- moves once to the most wounded ally without a shield near its bearer (Passing Shield); the fortressShield hook makes
 -- the shields of BASTION.shields last BASTION.fortressFuse s (Living Fortress; its overheal: Skills/Context.healFrom).
+-- Kaplan A I2 (Lucky Heal): a Heal with bp.healDie rolls a die; a hit gives the healed ally one face of Roll of the
+-- Dice for half its time (Skills/Context.healDie, Logic/PartyLuck).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -255,6 +257,10 @@ Support.heal = function(ctx)
 	local player, entity = allyTarget(ctx)
 	ctx.fx({ t = entity.id })
 	healOne(ctx, player, entity, ctx.healAmount(player, "heal"))
+	-- Kaplan A I2 (Lucky Heal): the die of the Heal may give the healed ally a face (first target only)
+	if ctx.bp.healDie then
+		Context.healDie(ctx, player)
+	end
 	local healed: { [Player]: boolean } = { [player] = true }
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then

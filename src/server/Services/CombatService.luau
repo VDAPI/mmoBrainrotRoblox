@@ -120,6 +120,8 @@ local CombatService = {
 	TelegraphResolved = Signal.new(),
 	-- S155: (player, monster entity) after a player's basic attack hit a monster (not dodged); TutorialService
 	BasicHit = Signal.new(),
+	-- Kaplan A I2 (Shared Chance): (player, target entity) after a player's hit landed as a crit (damage > 0)
+	Crit = Signal.new(),
 }
 
 export type KillInfo = {
@@ -1672,6 +1674,9 @@ function CombatService.DealDamage(
 				markAfter(player, targetEntity)
 			end
 		end
+	end
+	if result.crit and not result.dodged and result.amount > 0 then
+		CombatService.Crit:Fire(player, targetEntity)
 	end
 	local manaOnHit = hook(player, "manaOnHit")
 	if manaOnHit > 0 and result.amount > 0 then

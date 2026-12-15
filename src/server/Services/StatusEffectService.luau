@@ -43,6 +43,7 @@ local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
 local Damage = require(Shared.Logic.Damage)
 local EffectStack = require(Shared.Logic.EffectStack)
+local PartyLuck = require(Shared.Logic.PartyLuck)
 local Fury = require(Shared.Logic.Fury)
 local Intercept = require(Shared.Logic.Intercept)
 local Paths = require(Shared.Data.Paths)
@@ -102,6 +103,9 @@ export type Effect = {
 	jump: number?,
 	-- Cleric A (pakiet M): a vulnerability that counts only for its source's hits (the Slayer's mark, Logic/Mark)
 	ownOnly: boolean?,
+	-- Kaplan A I2 (Long Streak): seconds Extend added with a cap since the application at `extendedFor` (appliedAt)
+	extended: number?,
+	extendedFor: number?,
 }
 
 local EntityService: any
@@ -491,7 +495,15 @@ end
 
 -- S73 extendOnKill: every running effect on `entity` that `source` applied with `skillId` lasts `seconds` longer.
 -- Stats do not change, so only the icons are refreshed (pending, like a plain refresh). True when one was extended.
-function StatusEffectService.Extend(entity: any, source: Player, skillId: string, seconds: number): boolean
+-- Kaplan A I2 (Long Streak): with `cap` each application gains at most `cap` s in total (Logic/PartyLuck.extendBy;
+-- a reapplication starts from nothing).
+function StatusEffectService.Extend(
+	entity: any,
+	source: Player,
+	skillId: string,
+	seconds: number,
+	cap: number?
+): boolean
 	local list = entity and effects[entity.id]
 	if not list or seconds <= 0 then
 		return false
@@ -501,8 +513,19 @@ function StatusEffectService.Extend(entity: any, source: Player, skillId: string
 	local extended = false
 	for _, effect in list do
 		if effect.sourceKey == sourceKey and effect.skillId == skillId and effect.expiresAt > t then
-			effect.expiresAt += seconds
-			extended = true
+			local add = seconds
+			if cap then
+				if effect.extendedFor ~= effect.appliedAt then
+					effect.extended = 0
+					effect.extendedFor = effect.appliedAt
+				end
+				add = PartyLuck.extendBy(effect.extended or 0, { seconds = seconds, max = cap })
+				effect.extended = (effect.extended or 0) + add
+			end
+			if add > 0 then
+				effect.expiresAt += add
+				extended = true
+			end
 		end
 	end
 	if extended then
@@ -564,6 +587,21 @@ end
 -- S76 (Toxicologist, poisonedGuard): an active effect of `kind` on `entity` that `player` applied.
 function StatusEffectService.HasFrom(entity: any, kind: string, player: Player): boolean
 	return StatusEffectService.FromSource(entity, kind, player) ~= nil
+end
+
+-- Kaplan A I2 (Shared Chance): `entity` has a running effect of any kind that `player` applied with `skillId`.
+function StatusEffectService.HasSkillFrom(entity: any, player: Player, skillId: string): boolean
+	local list = entity and effects[entity.id]
+	if not list then
+		return false
+	end
+	local t = now()
+	for _, effect in list do
+		if effect.source == player and effect.skillId == skillId and effect.expiresAt > t then
+			return true
+		end
+	end
+	return false
 end
 
 -- S76: copies of the active effects of `entity` (read before it is unregistered: poison spread, mark jump).

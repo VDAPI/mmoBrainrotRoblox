@@ -61,6 +61,7 @@ local Drawbacks = require(Shared.Logic.Drawbacks)
 local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
+local PartyLuck = require(Shared.Logic.PartyLuck)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Push)
 local Rng = require(Shared.Logic.Rng)
@@ -98,6 +99,9 @@ export type Services = {
 
 -- S70: options of ctx.applyEffect: value (and resolved stats) x scale, duration x durationMul.
 export type EffectOptions = { scale: number?, durationMul: number? }
+
+-- S70 / Kaplan A I2: options of ctx.rollDice
+export type RollOpts = { half: boolean?, only: Player?, exclude: Player? }
 
 export type Ctx = {
 	player: Player,
@@ -152,7 +156,8 @@ export type Ctx = {
 	-- S141 (Logic/Chill): an ice freeze of `duration` s through applyEffect (bosses and Elite II: Deep Chill)
 	freeze: (entity: any, duration: number) -> (),
 	-- S70 (ROZWOJ 9.4): Fortune's dice / wheel for the party around the caster; half = one face, half the duration
-	rollDice: (opts: { half: boolean? }?) -> (),
+	-- Kaplan A I2: only = one ally (Lucky Heal), exclude = everyone but this player (Eternal Wheel)
+	rollDice: (opts: RollOpts?) -> (),
 	-- the lasting areas of a cast (S28): the breakpoint's zone and (S79) the areaLingering zone, both only on wave 1
 	-- (Logic/Skills.castZones); inCircle = enemies in a randomTarget circle (the hook zone's share)
 	lingering: (center: Vector3, percent: number, wave: number?, inCircle: number?) -> (),
@@ -177,6 +182,9 @@ export type Ctx = {
 }
 
 local Context = {}
+
+-- S70: the skill whose faces every roll gives (Prayer 5B, Lucky Heal, Eternal Wheel: Context.diceFor)
+local DICE_SKILL = "fortuneDice"
 
 -- S70: the server's one source of dice rolls (Logic/Roll; tests pass a fixed seed to Roll directly).
 local rng = Rng.new()
@@ -1146,7 +1154,7 @@ function Context.new(
 		-- radius gets one rolled face (rollDouble: maybe two); Wheel (roll.all): every face, the pointed one (rolled
 		-- once per cast) at 1 + boost/100, and enemies within roll.enemyRadius get the enemy effects (misfortune).
 		-- Half (Prayer 5B): one face for half the duration. PvP: faces x Combat.pvp.fortuneBuff (7.6).
-		rollDice = function(opts: { half: boolean? }?)
+		rollDice = function(opts: RollOpts?)
 			local faces: { SkillData.SkillEffect } = {}
 			local names: { string } = {}
 			local skillEffects: { SkillData.SkillEffect } = skill.effects or {}
@@ -1185,10 +1193,30 @@ function Context.new(
 			local function faceKey(index: number): string
 				return "@skills.face." .. names[index]
 			end
-			for _, ally in ctx.alliesInCircle(root.Position, skill.radius or 30) do
+			-- Kaplan A I2 (Logic/PartyLuck): Fortune Favours the Bold (stronger faces of a wounded caster), Long Streak
+			-- (a roll in a fight lengthens the faces the ally has), Shared Chance (an ally's crit gives the caster mana)
+			local bold = PartyLuck.boldMul(
+				services.Resource.Get(player),
+				services.Stat.GetValue(player, "maxHp"),
+				behaviour.rollBold
+			)
+			local extend = if behaviour.rollExtend and services.Resource.InCombat(player)
+				then behaviour.rollExtend
+				else nil
+			local sharedCrit = behaviour.rollSharedCrit
+			local only = opts and opts.only
+			local exclude = opts and opts.exclude
+			local allies = if only then { only } else ctx.alliesInCircle(root.Position, skill.radius or 30)
+			for _, ally in allies do
 				local entity = Entity.GetPlayerEntity(ally)
-				if not entity then
+				if not entity or ally == exclude then
 					continue
+				end
+				if extend then
+					services.StatusEffect.Extend(entity, player, skill.id, extend.seconds, extend.max)
+				end
+				if sharedCrit and ally ~= player then
+					Dice.share(ally, player, sharedCrit, skill.id)
 				end
 				local picked: { number }
 				local multipliers: { number }
@@ -1211,7 +1239,7 @@ function Context.new(
 					multipliers = Roll.multipliersWith(count, result, boost)
 					streakHit = result.streak
 				end
-				local pvp = if services.Pvp.InPvpCombat(ally) then Combat.pvp.fortuneBuff else 1
+				local pvp = (if services.Pvp.InPvpCombat(ally) then Combat.pvp.fortuneBuff else 1) * bold
 				for i, face in faces do
 					local m = multipliers[i]
 					if m > 0 then
@@ -1378,6 +1406,30 @@ function Context.new(
 		end,
 	}
 	return ctx
+end
+
+-- S70 / Kaplan A I2: Roll of the Dice as `player` would cast it (rank from the level, at least 1, their breakpoint
+-- choices and nodes), whether they know it or not: Prayer 5B, Lucky Heal and Eternal Wheel roll through it.
+function Context.diceFor(player: Player, character: Types.CharacterData, caster: any, root: BasePart): Ctx?
+	local dice = SkillData.get(DICE_SKILL)
+	if not dice then
+		return nil
+	end
+	local rank = math.max(1, Skills.rankAt(dice, character.level))
+	local def, behaviour = Paths.effectiveFor(character, dice.id, Paths.weaponTypesOf(character.equipment), rank)
+	return Context.new(player, def, rank, character, caster, root, need(), behaviour)
+end
+
+-- Kaplan A I2 (Lucky Heal, Heal bp.healDie): the die of a Heal; a hit gives `target` one face for half its time.
+function Context.healDie(ctx: Ctx, target: Player)
+	local hit = PartyLuck.healDie(rng, ctx.bp.healDie)
+	if not hit then
+		return
+	end
+	local dice = Context.diceFor(ctx.player, ctx.character, ctx.caster, ctx.root)
+	if dice then
+		dice.rollDice({ half = true, only = target })
+	end
 end
 
 return Context
