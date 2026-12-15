@@ -1,0 +1,397 @@
+"""Hand-painted atlas for the "Astrolog Zmierzchu" outfit: every piece's rectangle painted from its style.
+
+Painted at 2x (2048) and filtered down to 1024. Layers per grid piece, in the piece's own physical coordinates
+(su across, sv up from the hem, studs): base colour with a weave and soft mottling, fold shading (valleys darker,
+ridges lighter, from the piece's fold values), scattered embroidered stars and constellations, bands (hem, top, open
+edges) with star motifs, seams with stitches, light edges. Metal: brass with patina in the low spots, engraved stars
+and rings, bright rims. The baked AO is multiplied in afterwards (astrolog.py).
+"""
+
+import math
+import random
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+S = 2  # supersampling
+
+
+def hexf(h):
+    h = h.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], dtype=np.float32)
+
+
+def rgb8(c):
+    c = np.clip(np.asarray(c, dtype=np.float32), 0, 1)
+    return tuple(int(round(x * 255)) for x in c)
+
+
+def value_noise(h, w, cell, rng):
+    """Smooth noise in [-1, 1] (bicubic upscaled random grid; cell in px)."""
+    gh, gw = max(2, int(h / cell) + 2), max(2, int(w / cell) + 2)
+    g = rng.random((gh, gw)).astype(np.float32)
+    im = Image.fromarray((g * 255).astype(np.uint8), "L").resize((int(gw * cell), int(gh * cell)), Image.BICUBIC)
+    a = np.asarray(im, dtype=np.float32)[:h, :w] / 255.0
+    return a * 2 - 1
+
+
+def star_pts(cx, cy, r, points=5, inner=0.42, rot=-90.0):
+    out = []
+    for k in range(points * 2):
+        rr = r if k % 2 == 0 else r * inner
+        a = math.radians(rot + 180.0 * k / points)
+        out.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    return out
+
+
+class Canvas:
+    """One piece's rectangle: float RGB array + PIL overlay for shapes; physical <-> pixel mapping."""
+
+    def __init__(self, w, h, W, H, row_v=None, row_len=None, closed=True, seed=1):
+        self.w, self.h, self.W, self.H = w, h, W, H
+        self.rng = np.random.default_rng(seed)
+        self.rand = random.Random(seed)
+        self.closed = closed
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        self.U = (xx + 0.5) / w
+        self.V = 1.0 - (yy + 0.5) / h
+        self.su = (self.U - 0.5) * W
+        self.sv = self.V * H
+        if row_v is not None and row_len is not None:
+            half = np.interp(self.V, np.array(row_v), np.array(row_len) / 2.0).astype(np.float32)
+        else:
+            half = np.full_like(self.V, W / 2.0)
+        self.half = half
+        self.edge = half - np.abs(self.su)  # distance to the open edge (studs)
+        self.inside = self.edge > -0.02
+        self.img = np.zeros((h, w, 3), np.float32)
+        self.ppu = w / W  # px per stud
+
+    def px(self, su, sv):
+        return ((su / self.W + 0.5) * self.w, (1.0 - sv / self.H) * self.h)
+
+    def half_at(self, sv):
+        v = sv / self.H
+        return float(np.interp(v, self.V[::-1, 0], self.half[::-1, 0]))
+
+    def overlay(self, draw_fn):
+        """draw_fn(ImageDraw) on a transparent layer, composited over the image."""
+        lay = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        draw_fn(d)
+        a = np.asarray(lay, dtype=np.float32) / 255.0
+        al = a[..., 3:4]
+        self.img = self.img * (1 - al) + a[..., :3] * al
+
+    def mul(self, m):
+        self.img *= m[..., None] if m.ndim == 2 else m
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# layers
+
+
+def base(cv, col, weave=0.05, mottle=0.07, weave_period=0.035, diag=False):
+    c = hexf(col)
+    n1 = value_noise(cv.h, cv.w, max(6, cv.ppu * 0.35), cv.rng)
+    n2 = value_noise(cv.h, cv.w, max(3, cv.ppu * 0.08), cv.rng)
+    k = 1 + mottle * n1 + mottle * 0.4 * n2
+    if weave > 0:
+        p = weave_period
+        if diag:
+            wv = np.sin(2 * math.pi * (cv.su + cv.sv) / p) * np.sin(2 * math.pi * (cv.su - cv.sv) / (p * 1.7))
+        else:
+            wv = 0.6 * np.sin(2 * math.pi * cv.su / p) + 0.6 * np.sin(2 * math.pi * cv.sv / p)
+            wv = np.sign(wv) * np.abs(wv) ** 0.5 * 0.7
+        k = k + weave * wv
+    cv.img[:] = c[None, None, :] * k[..., None]
+
+
+def fold_shade(cv, fold, amount=0.22, row_v=None):
+    """fold: R x C values (-1 valley .. 1 ridge); mapped along each row by its own length."""
+    if fold is None:
+        return
+    F = np.asarray(fold, dtype=np.float32)
+    R, C = F.shape
+    rv = np.array(row_v if row_v is not None else np.linspace(0, 1, R), dtype=np.float32)
+    jf = np.interp(cv.V, rv, np.arange(R, dtype=np.float32))
+    frac = np.clip((cv.su + cv.half) / np.maximum(1e-4, 2 * cv.half), 0, 1)
+    segs = C if cv.closed else C - 1
+    fi = frac * segs
+    j0 = np.clip(np.floor(jf).astype(int), 0, R - 1)
+    j1 = np.clip(j0 + 1, 0, R - 1)
+    tj = jf - np.floor(jf)
+    i0 = np.floor(fi).astype(int)
+    ti = fi - i0
+    i1 = i0 + 1
+    if cv.closed:
+        i0, i1 = i0 % C, i1 % C
+    else:
+        i0, i1 = np.clip(i0, 0, C - 1), np.clip(i1, 0, C - 1)
+    f = (F[j0, i0] * (1 - ti) * (1 - tj) + F[j0, i1] * ti * (1 - tj) + F[j1, i0] * (1 - ti) * tj
+         + F[j1, i1] * ti * tj)
+    cv.mul(1 + amount * np.where(f < 0, f * 1.25, f * 0.8))
+
+
+def stars(cv, density, cols, size=(0.025, 0.06), hem_boost=0.0, hem_h=0.6, avoid_bottom=0.0, avoid_top=0.0,
+          edge_margin=0.0, eight=0.25, glow=None):
+    """Scattered embroidered stars: 4-, 5- and 8-point, in thread colours `cols`."""
+    area = cv.W * cv.H
+    n = int(area * density * (1 + hem_boost * 0.5))
+    rnd = cv.rand
+    pts = []
+    tries = 0
+    while len(pts) < n and tries < n * 30:
+        tries += 1
+        sv = rnd.uniform(avoid_bottom, cv.H - avoid_top)
+        if hem_boost > 0 and sv > hem_h and rnd.random() < hem_boost * 0.6:
+            continue
+        half = cv.half_at(sv)
+        su = rnd.uniform(-half + edge_margin, half - edge_margin)
+        r = rnd.uniform(*size)
+        if any((su - a) ** 2 + (sv - b) ** 2 < (r + c + 0.02) ** 2 for a, b, c in pts):
+            continue
+        pts.append((su, sv, r))
+
+    def draw(d):
+        for su, sv, r in pts:
+            x, y = cv.px(su, sv)
+            rp = r * cv.ppu
+            col = rgb8(hexf(rnd.choice(cols)))
+            kind = rnd.random()
+            if kind < eight:
+                d.polygon(star_pts(x, y, rp, 8, 0.38, rnd.uniform(0, 45)), fill=col)
+            elif kind < 0.6:
+                d.polygon(star_pts(x, y, rp, 4, 0.3, -90 + rnd.uniform(-10, 10)), fill=col)
+            else:
+                d.polygon(star_pts(x, y, rp * 0.85, 5, 0.45, -90 + rnd.uniform(-20, 20)), fill=col)
+            d.ellipse((x - rp * 0.18, y - rp * 0.18, x + rp * 0.18, y + rp * 0.18), fill=rgb8(hexf("#FFF1CF")))
+    cv.overlay(draw)
+    return pts
+
+
+def constellations(cv, count, col, dot="#E9E2CF", avoid_bottom=0.0, avoid_top=0.0, scale=1.0):
+    """Small constellations: 3-6 dots joined by a thin thread line (dashed), a bigger star at one end."""
+    rnd = cv.rand
+
+    def draw(d):
+        for _ in range(count):
+            sv = rnd.uniform(avoid_bottom + 0.1, max(avoid_bottom + 0.11, cv.H - avoid_top - 0.1))
+            half = cv.half_at(sv)
+            if half < 0.2:
+                continue
+            su = rnd.uniform(-half + 0.12, half - 0.12)
+            k = rnd.randint(3, 6)
+            pts = [(su, sv)]
+            ang = rnd.uniform(0, 2 * math.pi)
+            for _ in range(k - 1):
+                ang += rnd.uniform(-1.1, 1.1)
+                step = rnd.uniform(0.07, 0.15) * scale
+                pts.append((pts[-1][0] + math.cos(ang) * step, pts[-1][1] + math.sin(ang) * step))
+            pp = [cv.px(a, b) for a, b in pts]
+            lw = max(1, int(0.006 * cv.ppu))
+            for (x0, y0), (x1, y1) in zip(pp, pp[1:]):
+                # dashed thread line
+                L = math.hypot(x1 - x0, y1 - y0)
+                nd = max(2, int(L / (0.018 * cv.ppu)))
+                for s in range(0, nd, 2):
+                    t0, t1 = s / nd, min(1, (s + 1) / nd)
+                    d.line((x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0, x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1),
+                           fill=rgb8(hexf(col)), width=lw)
+            for m, (x, y) in enumerate(pp):
+                r = (0.014 if m else 0.03) * cv.ppu * scale
+                if m == 0:
+                    d.polygon(star_pts(x, y, r * 1.4, 4, 0.3), fill=rgb8(hexf("#F2D79A")))
+                d.ellipse((x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6), fill=rgb8(hexf(dot)))
+    cv.overlay(draw)
+
+
+def band(cv, where, width, ground, line, motif="stars", motif_col=None, spacing=0.16, offset=0.0, lines=2,
+         motif_size=0.42):
+    """A trim band: where = "bottom" (along the hem), "top", or "edges" (both open edges, along sv).
+    Ground fill, `lines` thin gold lines at its borders, a motif repeated along it."""
+    g, lc = hexf(ground), hexf(line)
+    if where == "bottom":
+        m = (cv.sv >= offset) & (cv.sv < offset + width)
+    elif where == "top":
+        m = (cv.sv > cv.H - offset - width) & (cv.sv <= cv.H - offset)
+    else:
+        m = (cv.edge >= offset - 0.02) & (cv.edge < offset + width) & cv.inside
+    # ground: keep a bit of the cloth's own grain
+    grain = cv.img.mean(axis=2, keepdims=True) / max(1e-3, float(cv.img.mean()))
+    fill = g[None, None, :] * (0.85 + 0.15 * grain)
+    cv.img = np.where(m[..., None], fill, cv.img)
+    lw = max(1.0, 0.012 * cv.ppu)
+    mc = motif_col or line
+    rnd = cv.rand
+
+    def draw(d):
+        if where in ("bottom", "top"):
+            for k in range(lines):
+                s = (offset + (0.015 if k == 0 else width - 0.015)) if where == "bottom" else \
+                    (cv.H - offset - (0.015 if k == 0 else width - 0.015))
+                _, y = cv.px(0, s)
+                d.line((0, y, cv.w, y), fill=rgb8(lc), width=int(lw))
+            sv = (offset + width / 2) if where == "bottom" else (cv.H - offset - width / 2)
+            half = cv.half_at(sv)
+            n = max(1, int(2 * half / spacing))
+            for k in range(n + 1):
+                su = -half + (k + 0.5) * (2 * half / (n + 1))
+                x, y = cv.px(su, sv)
+                r = width * motif_size * cv.ppu
+                motif_draw(d, motif, x, y, r, k, mc, rnd)
+        else:
+            for side in (-1, 1):
+                pts_in, pts_out = [], []
+                for yy in range(0, cv.h, 2):
+                    sv = (1.0 - (yy + 0.5) / cv.h) * cv.H
+                    half = cv.half_at(sv)
+                    for k, store in ((0.015, pts_out), (width - 0.015, pts_in)):
+                        su = side * (half - offset - k)
+                        store.append(cv.px(su, sv))
+                for pl in (pts_out, pts_in)[:lines]:
+                    d.line(pl, fill=rgb8(lc), width=int(lw))
+                n = max(1, int(cv.H / spacing))
+                for k in range(n):
+                    sv = (k + 0.5) * cv.H / n
+                    half = cv.half_at(sv)
+                    su = side * (half - offset - width / 2)
+                    x, y = cv.px(su, sv)
+                    motif_draw(d, motif, x, y, width * motif_size * cv.ppu, k, mc, rnd)
+    cv.overlay(draw)
+
+
+def motif_draw(d, motif, x, y, r, k, col, rnd):
+    c = rgb8(hexf(col))
+    if motif == "stars":
+        if k % 2 == 0:
+            d.polygon(star_pts(x, y, r, 8, 0.4, 0), fill=c)
+            d.ellipse((x - r * .2, y - r * .2, x + r * .2, y + r * .2), fill=rgb8(hexf("#FFE7B0")))
+        else:
+            d.ellipse((x - r * .28, y - r * .28, x + r * .28, y + r * .28), fill=c)
+            d.polygon(star_pts(x, y, r * 0.6, 4, 0.25, -90), fill=c)
+    elif motif == "diamonds":
+        d.polygon([(x, y - r), (x + r * .7, y), (x, y + r), (x - r * .7, y)], outline=c, width=max(1, int(r * .18)))
+        d.ellipse((x - r * .22, y - r * .22, x + r * .22, y + r * .22), fill=c)
+    elif motif == "moons":
+        moon(d, x, y, r, (k % 8) / 8.0, c)
+    elif motif == "dots":
+        d.ellipse((x - r * .3, y - r * .3, x + r * .3, y + r * .3), fill=c)
+    elif motif == "studs":
+        d.ellipse((x - r * .5, y - r * .5, x + r * .5, y + r * .5), fill=c)
+        d.ellipse((x - r * .2, y - r * .35, x + r * .05, y - r * .1), fill=rgb8(hexf("#F4E2B0")))
+
+
+def moon(d, x, y, r, phase, col, dark=(40, 34, 52)):
+    """A moon phase disc: phase 0 new .. 0.5 full .. 1 new."""
+    d.ellipse((x - r, y - r, x + r, y + r), outline=col, width=max(1, int(r * 0.12)))
+    if abs(phase - 0.5) < 0.07:
+        d.ellipse((x - r, y - r, x + r, y + r), fill=col)
+        return
+    if phase < 0.06 or phase > 0.94:
+        return
+    d.ellipse((x - r, y - r, x + r, y + r), fill=col)
+    off = (phase - 0.5) * 4 * r if phase < 0.5 else (phase - 0.5) * 4 * r
+    sx = -off if phase < 0.5 else off
+    d.ellipse((x - r + sx * 0.9, y - r, x + r + sx * 0.9, y + r), fill=dark)
+    d.ellipse((x - r, y - r, x + r, y + r), outline=col, width=max(1, int(r * 0.12)))
+
+
+def seams(cv, at_su, col, stitch=True):
+    """Vertical seams at given su positions (fractions of the half length, -1..1): a darker line with stitches."""
+    rnd = cv.rand
+
+    def draw(d):
+        for f in at_su:
+            pts = []
+            for yy in range(0, cv.h, 2):
+                sv = (1.0 - (yy + 0.5) / cv.h) * cv.H
+                pts.append(cv.px(f * cv.half_at(sv), sv))
+            d.line(pts, fill=rgb8(hexf(col) * 0.55), width=max(1, int(0.008 * cv.ppu)))
+            if stitch:
+                step = max(3, int(0.03 * cv.ppu))
+                for k in range(0, len(pts) - 1, max(1, step // 2)):
+                    x, y = pts[k]
+                    d.line((x + 0.01 * cv.ppu, y, x + 0.01 * cv.ppu, y + step * 0.5),
+                           fill=rgb8(hexf(col) * 1.25), width=1)
+    cv.overlay(draw)
+
+
+def rows_lines(cv, svs, col, width=0.01):
+    def draw(d):
+        for s in svs:
+            _, y = cv.px(0, s)
+            d.line((0, y, cv.w, y), fill=rgb8(hexf(col)), width=max(1, int(width * cv.ppu)))
+    cv.overlay(draw)
+
+
+def edge_light(cv, amount=0.18, width=0.03, top=True, bottom=True, edges=True):
+    k = np.zeros_like(cv.V)
+    if bottom:
+        k = np.maximum(k, 1 - np.clip(cv.sv / width, 0, 1))
+    if top:
+        k = np.maximum(k, 1 - np.clip((cv.H - cv.sv) / width, 0, 1))
+    if edges and not cv.closed:
+        k = np.maximum(k, 1 - np.clip(cv.edge / width, 0, 1))
+    cv.mul(1 + amount * k)
+
+
+def brass(cv, col="#B08A4A", patina=0.55, engrave=None, rims=True):
+    base(cv, col, weave=0.0, mottle=0.10)
+    n = value_noise(cv.h, cv.w, max(4, cv.ppu * 0.06), cv.rng)
+    n2 = value_noise(cv.h, cv.w, max(3, cv.ppu * 0.02), cv.rng)
+    pat = np.clip((n * 0.7 + n2 * 0.5 - 0.25) * 1.6, 0, 1) * patina
+    green = hexf("#4D5A44")
+    cv.img = cv.img * (1 - pat[..., None] * 0.65) + green[None, None, :] * pat[..., None] * 0.45
+    # brushed streaks
+    st = value_noise(cv.h, max(4, cv.w // 8), 2, cv.rng)
+    st = np.asarray(Image.fromarray(((st + 1) * 127).astype(np.uint8)).resize((cv.w, cv.h), Image.BILINEAR),
+                    dtype=np.float32) / 127 - 1
+    cv.mul(1 + 0.05 * st)
+    if rims:
+        edge_light(cv, 0.35, 0.025, edges=True)
+    if engrave:
+        engrave(cv)
+
+
+def leather(cv, col="#3B2A1F", stitch_edges=True, stitch_rows=None):
+    base(cv, col, weave=0.0, mottle=0.12)
+    n = value_noise(cv.h, cv.w, max(2, cv.ppu * 0.012), cv.rng)
+    cv.mul(1 + 0.06 * n)
+    sc = rgb8(hexf(col) * 1.9)
+
+    def draw(d):
+        step = max(4, int(0.035 * cv.ppu))
+        for s in (stitch_rows or []):
+            _, y = cv.px(0, s)
+            for x in range(0, cv.w, step):
+                d.line((x, y, x + step * 0.55, y), fill=sc, width=max(1, int(0.007 * cv.ppu)))
+    cv.overlay(draw)
+    edge_light(cv, 0.25, 0.02, edges=stitch_edges)
+
+
+def paint_piece(cv, st, fold=None, row_v=None):
+    """Applies a style dict (see astrolog.py STYLES)."""
+    kind = st.get("kind", "cloth")
+    if kind == "brass":
+        brass(cv, st.get("col", "#B08A4A"), st.get("patina", 0.55), st.get("engrave"))
+    elif kind == "leather":
+        leather(cv, st.get("col", "#3B2A1F"), stitch_rows=st.get("stitch_rows"))
+    elif kind == "crystal":
+        c0, c1 = hexf("#FFB35C"), hexf("#FFF0C8")
+        r = np.clip(np.abs(cv.U - 0.5) * 2, 0, 1)
+        t = (1 - r) ** 1.5
+        cv.img = c0[None, None, :] * (1 - t[..., None]) + c1[None, None, :] * t[..., None]
+        cv.mul(1 + 0.15 * value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), cv.rng))
+    else:
+        base(cv, st["col"], weave=st.get("weave", 0.05), mottle=st.get("mottle", 0.07),
+             weave_period=st.get("weave_period", 0.035), diag=st.get("diag", False))
+        if st.get("fold_amount", 0.24) and fold is not None:
+            fold_shade(cv, fold, st.get("fold_amount", 0.24), row_v)
+        if st.get("gradient"):
+            g0, g1 = st["gradient"]
+            cv.mul(g0 + (g1 - g0) * np.clip(cv.V, 0, 1))
+    for layer in st.get("layers", []):
+        layer(cv)
+    if kind == "cloth":
+        edge_light(cv, st.get("edge_light", 0.14), 0.03)
