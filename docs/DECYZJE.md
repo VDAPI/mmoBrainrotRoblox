@@ -7263,3 +7263,18 @@
 - Drzewka 2.0 (prośby klas, KONTRAKT §5a2): romb `choice` w każdym rzędzie (polish z ≥ 2 węzłami sam), `layout.bridgeMax`
   (domyślnie 1, właściciel nie kupuje mostu), węzeł brakującej umiejętności = nieaktywny `paths.error.skillSoon`, kolor
   kierunku `"#RRGGBB"`, klucze tekstów węzłów mogą się powtarzać.
+
+### Łowca A P6a: drzewko Łowcy w modelu 2.0 (2026-12-15)
+- `Data/Paths/Hunter` zwraca `TreeDef` (wersja 1: stare węzły wracają z darmowym resetem): Snajper / Traper / Sokolnik
+  (id `marksman`/`trapper`/`scout`), pień 10/16/22/28/34, podgałęzie 40–76 i ★ 82; węzeł i romb 3 pkt, ★ 8 (wymaga 6 węzłów
+  swojej podgałęzi), bez rang; rzędy podgałęzi otwiera poziom i cały pień (boczna w dowolnych rzędach); `side.max` 1,
+  bez dotyku. Każdy węzeł = hook (`HunterRules.HOOKS`, liczba w wartości); łuk/kusza przez `variants` (Skupienie 30/50,
+  Zatrute Ostrza 1/2); ★ Jeden Strzał wyłącza Odliczanie. Martwe Oko = stary hook `deadEye` 100, Uwięzienie =
+  `trapRootDuration` 1 (działają od razu); hooki Snajpera `marks*` (P6b) to przełączniki 1; Odwrót / Nieuchwytny =
+  `disengageCharges` 1 / 2 (P6d); Mistrz Sideł `huntersSnareCharges` 1, Oko Łowcy, Kolczasty Deszcz, Podatność i Sokół
+  Strażnik czekają na odbiorcę (właściciel `P6a` w `HOOKS`; `huntertree.spec` sprawdza resztę).
+- Sidło Łowcy (pień Trapera 16), Nurkuj z Sokołem Towarzyszem (pień Sokolnika 10), Nagonka (pień Sokolnika 28, było 60).
+- Buildy wzorcowe po 2 na kierunek (id ze starego drzewka; `trapper.poisoner` = „Plaga z łuku”, `scout.tracker` =
+  „Cień Areny” z kuszą); różnice 1–20 w `ALLOWED_1_20_DIFFS`. Model balansu nie zna jeszcze nowych zasad (P8).
+- Nazwy kolidujące z cechami przedmiotów: Nękanie → Szarpanie, Żniwiarz → Dobijający Jad, Jadowe Groty → Zatrute Ostrza
+  (en Paralysis → Numbing Venom, Reaper → Finishing Venom); P7 może je dopracować.
