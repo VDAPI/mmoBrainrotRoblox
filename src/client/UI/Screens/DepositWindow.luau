@@ -425,7 +425,7 @@ local function DepositWindow(scope: Scope, props: Props?): Fusion.Child
 						Variant = "primary",
 						TextSize = Theme.TextSize.Small,
 						Text = scope:Computed(function(use): string
-							return `⇶ {Text.get(use, "deposit.stack")}`
+							return Text.get(use, "deposit.stack")
 						end),
 						Disabled = scope:Computed(function(use): boolean
 							return not use(canStack)

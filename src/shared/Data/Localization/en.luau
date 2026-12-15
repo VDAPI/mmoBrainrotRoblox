@@ -11875,7 +11875,7 @@ return {
 	["deposit.gold.placeholder"] = "Amount",
 	["deposit.gold.done"] = "Done: ◉ {gold}",
 	["deposit.overflow"] = "Overflow: take out only",
-	["deposit.info"] = 'The vault is shared by every character of the account: items (bound ones too) and gold, no fees. 4 upgrades of +10 slots for gold (up to 100); the Vault pass adds +60. "Add to stacks" moves everything from the backpack that already lies in the vault.',
+	["deposit.info"] = 'Shared by every character of the account: items (bound ones too) and gold, no fees. 4 upgrades of +10 slots for gold (up to 100); the Vault pass adds +60. "Add to stacks" moves everything from the backpack that already lies in the vault.',
 	["deposit.error.noStacks"] = "Nothing in your backpack matches a stack in the vault.",
 	["deposit.error.maxSize"] = "The vault has every gold upgrade already.",
 	["deposit.error.amount"] = "Enter an amount above zero.",

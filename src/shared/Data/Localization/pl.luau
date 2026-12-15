@@ -11873,7 +11873,7 @@ return {
 	["deposit.gold.placeholder"] = "Kwota",
 	["deposit.gold.done"] = "Gotowe: ◉ {gold}",
 	["deposit.overflow"] = "Nadmiar: tylko do wyjęcia",
-	["deposit.info"] = "Depozyt jest wspólny dla wszystkich postaci konta: przedmioty (także związane) i złoto, bez opłat. Za złoto 4 rozbudowy po +10 miejsc (do 100), przepustka Skarbiec dokłada +60. „Dołóż do stosów” przenosi z plecaka wszystko, co już leży w depozycie.",
+	["deposit.info"] = "Wspólny dla wszystkich postaci konta: przedmioty (także związane) i złoto, bez opłat. Za złoto 4 rozbudowy po +10 miejsc (do 100), przepustka Skarbiec dokłada +60. „Dołóż do stosów” przenosi z plecaka wszystko, co już leży w depozycie.",
 	["deposit.error.noStacks"] = "Nic z plecaka nie pasuje do stosów w depozycie.",
 	["deposit.error.maxSize"] = "Depozyt ma już wszystkie rozbudowy za złoto.",
 	["deposit.error.amount"] = "Podaj kwotę: liczbę większą od zera.",
