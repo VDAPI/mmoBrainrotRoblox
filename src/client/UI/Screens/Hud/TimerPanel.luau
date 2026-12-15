@@ -5,7 +5,8 @@
 -- the weekly set (progress and the time to the new week) and the Elite II respawn timers (Hud/Elite2Timer). It shows
 -- only while one of them has something to say. Like the event panels it is moved by its tab and scaled by its corner
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
--- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2").
+-- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2", "feast").
+-- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,6 +16,7 @@ local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Elite2Timer = require(script.Parent.Elite2Timer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GuildBonus = require(ReplicatedStorage.Shared.Logic.GuildBonus)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
@@ -58,6 +60,7 @@ type Group = { id: string, title: string, value: string, rows: { (s: Scope, orde
 local function TimerPanel(scope: Scope): Instance
 	local quests = State.Value({ "character", "quests" })
 	local tutorial = State.Value({ "character", "tutorial" })
+	local guild = State.Value({ "guild" })
 	local touch = Device.Touch
 	local e2 = Elite2Timer.state(scope)
 
@@ -214,6 +217,22 @@ local function TimerPanel(scope: Scope): Instance
 					rows = setRows(weeklyList, wp),
 				})
 			end
+		end
+		-- audit R01 P1: the guild's running feasts, one line each with the time to its end
+		local feasts = GuildBonus.feasts(use(guild), t)
+		if #feasts > 0 and HudReveal.trackerGroup("feast", stage) then
+			local rows = {}
+			for _, feast in feasts do
+				local name = Text.get(use, feast.def.nameKey)
+				local effect = Text.get(use, feast.def.descKey, { value = feast.def.value })
+				table.insert(rows, textRow(name, countdown(feast.left), Theme.Brass.Bright, effect))
+			end
+			table.insert(out, {
+				id = "feast",
+				title = Text.get(use, "tracker.group.feast"),
+				value = countdown(GuildBonus.soonest(use(guild), t)),
+				rows = rows,
+			})
 		end
 		local timers = use(e2.list)
 		if #timers > 0 and HudReveal.trackerGroup("e2", stage) then

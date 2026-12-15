@@ -195,7 +195,17 @@ return {
 	["source.blessing"] = "Blessing",
 	["source.passives"] = "Passive skills",
 	["source.pet"] = "Pet",
-	["source.guild"] = "Guild",
+	["source.guild"] = "Guild skills",
+	["source.guildFeast"] = "Guild feast",
+	["source.guildRally"] = "Guild rally",
+	["guild.hud.skill"] = "{skill} {level}: {effect}",
+	["guild.hud.feast"] = "{feast}: {effect} ({time})",
+	["guild.hud.rally"] = "Rally: +{exp}% EXP, +{gold}% gold",
+	["guild.hud.none"] = "No bonuses",
+	["guild.hud.time"] = "{h} h {m} min",
+	["guild.hud.timeMin"] = "{m} min",
+	["guild.sys.feastEnd"] = "The {feast} has ended.",
+	["tracker.group.feast"] = "Guild feasts",
 
 	-- Character window
 	["character.statsSaved"] = "Stat points allocated.",

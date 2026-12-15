@@ -70,6 +70,7 @@ local NavBar = require(script.NavBar)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
 local EffectIcons = require(script.EffectIcons)
+local GuildBadge = require(script.GuildBadge)
 local MobileSkills = require(script.MobileSkills)
 local PoolLabel = require(script.PoolLabel)
 local WalkPill = require(script.WalkPill)
@@ -1215,6 +1216,14 @@ local function Hud(scope: Scope, props: Props): Instance
 	-- owner 2026-12-07: the HUD bar's pinned views and its "⋯" dropdown (Logic/HudBar)
 	local model = barModel(scope, props)
 	local menuRoot, barDropdown, barRow2 = menu(scope, props, model)
+	-- audit R01 P1: the guild badge takes one of the effect icons' places in the row
+	local effectsCap = PhoneLayout.Pick(scope, EFFECTS_PHONE, HudZones.EFFECTS_CAP)
+	local guildState = State.Value({ "guild" })
+	local effectsMax = scope:Computed(function(use): number
+		local cap = use(effectsCap)
+		local g = use(guildState)
+		return if type(g) == "table" and g.id ~= nil then math.max(1, cap - 1) else cap
+	end)
 	local phoneCastLine = scope:Computed(function(use): UDim2
 		local place = use(PhoneLayout.Places).castBar
 		return UDim2.fromOffset(place.x + place.w / 2, place.y + place.h)
@@ -1260,13 +1269,16 @@ local function Hud(scope: Scope, props: Props): Instance
 						BackgroundTransparency = 1,
 						[Children] = BlessingBadge.new(scope, 1),
 					}),
-					scope:Hydrate(BlessingIcon(scope, UDim2.new(), EFFECT_ICON))({ LayoutOrder = 2 }),
+					-- audit R01 P1: the guild's emblem (its bonus, gold while a feast runs); it takes one effect icon's room, so
+					-- the row stays as long as before
+					GuildBadge.new(scope, EFFECT_ICON, 2),
+					scope:Hydrate(BlessingIcon(scope, UDim2.new(), EFFECT_ICON))({ LayoutOrder = 3 }),
 					-- package A: at most HudZones.EFFECTS_CAP icons (a phone's row fewer), then '+N' with the rest
 					scope:Hydrate(EffectIcons(scope, {
 						Model = myModel,
 						Size = EFFECT_ICON,
-						Max = PhoneLayout.Pick(scope, EFFECTS_PHONE, HudZones.EFFECTS_CAP),
-					}))({ LayoutOrder = 3 }),
+						Max = effectsMax,
+					}))({ LayoutOrder = 4 }),
 				},
 			}),
 			-- UI plan phase 2: the Cloak of Luring, Auto Hunt and Auto Potions behind one "Auto" button right of the
