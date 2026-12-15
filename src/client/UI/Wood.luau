@@ -14,7 +14,7 @@
 --   badge    an amber counter pill (tabs)
 --   stone    a stone face for unchosen tabs and plain buttons: a lighter top, a lit top edge, a dark outline
 -- Colours: Theme.Wood / Theme.Stone / Theme.Paper (Data/UiPalette). The family A tones that UiPalette does not carry
--- yet (brass ramp, navy plaque, amber) are Wood.Tokens below, TODO(F0a) (docs/zespol/hud/R02/WPISY-f0b1.md).
+-- yet (brass ramp, navy plaque, amber) are Wood.Tokens below.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -34,24 +34,22 @@ local Wood = {}
 local W = Theme.Wood
 local S = Theme.Stone
 
--- TODO(F0a): family A tones (art/zespol/hud/_kit/kit.css, okno/okno.css: brass #F3D9A0 / #B98A4A / #4E3416, navy
--- plaque #232A3E / #141823, amber #E5A54A / #C9862F) until Data/UiPalette has these roles. Built from the nearest
--- Theme roles meanwhile (the interface keeps no colour literal, tests/uitheme.spec); WPISY-f0b1.md lists the roles to
--- add, then each token points at its own role.
+-- Family A tones of the frame (art/zespol/hud/_kit/kit.css, okno/okno.css), each from a Theme role (Data/UiPalette
+-- brass / accent / paper; the plaque reuses the navy of the item tooltip). The interface keeps no colour literal.
 local INK = Theme.Shade
 Wood.Tokens = table.freeze({
-	BrassHi = Theme.mix(Theme.Brass.Bright, Theme.Plain, 0.45), -- brass ramp: light, middle, dark
+	BrassHi = Theme.Brass.Light, -- brass ramp: light, middle, dark
 	BrassMid = Theme.Brass.Frame,
-	BrassLo = Theme.mix(Theme.Brass.Frame, INK, 0.6),
+	BrassLo = Theme.Brass.Dark,
 	BrassEdge = Theme.mix(Theme.Wood.Edge, INK, 0.4), -- the dark line round a brass piece
 	PlaqueTop = Theme.ItemTip.Header, -- navy ribbon of the title plaque, top to bottom
 	Plaque = Theme.ItemTip.Surface,
 	PlaqueLow = Theme.mix(Theme.ItemTip.Surface, INK, 0.45),
 	PlaqueText = Theme.Iron.Text,
-	Amber = Theme.Iron.Warning, -- the chosen tab's edge, counters, gems (kit --accent2)
-	AmberDeep = Theme.mix(Theme.Iron.Warning, INK, 0.15), -- kit --accent
-	AmberText = Theme.Iron.Surface, -- text on amber
-	Raised = Theme.mix(Theme.ItemTip.Header, Theme.Plain, 0.05), -- the chosen tab: the board's lighter navy
+	Amber = Theme.Accent.Top, -- the chosen tab's edge, counters, gems (kit --accent2)
+	AmberDeep = Theme.Accent.Base, -- kit --accent
+	AmberText = Theme.Accent.Text, -- text on amber
+	Raised = Theme.Paper.Raised, -- the chosen tab: the board's lighter navy
 	Heading = Theme.Paper.Heading, -- the chosen tab's label
 	Label = Theme.Paper.Label, -- a section's engraved title
 	Danger = Theme.Wood.CloseHover, -- a danger dialog's frame glow

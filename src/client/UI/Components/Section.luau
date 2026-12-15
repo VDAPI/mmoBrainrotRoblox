@@ -153,7 +153,7 @@ function Section.new(scope: Scope, props: Props): Instance
 	local open = Section.Open(id)
 	local roles = Theme.surface(props.Surface)
 	local hovered = scope:Value(false)
-	-- the engraved title: the board's label colour (TODO(F0a): Theme.Paper.Label once it is the family A label)
+	-- the engraved title: the board's label colour
 	local titleColor = if props.Surface == "iron" then roles.Label else Wood.Tokens.Label
 	local summaryProp, accentProp, infoProp = props.Summary, props.Accent, props.Info
 	local summary = scope:Computed(function(use): string

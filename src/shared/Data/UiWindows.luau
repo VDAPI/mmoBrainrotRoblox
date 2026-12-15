@@ -94,6 +94,7 @@ UiWindows.SCREENS = table.freeze({
 	["UI/Screens/ArenaOffer.luau"] = "paper",
 	["UI/Screens/ReadyCheck.luau"] = "paper",
 	["UI/Screens/PlayerMenu.luau"] = "paper",
+	["UI/Screens/HudEditor.luau"] = "iron", -- HUD R02: the "Układ HUD" layout mode over the HUD
 } :: { [string]: SurfaceName })
 
 -- The surface a window draws on (unknown ids: parchment).
