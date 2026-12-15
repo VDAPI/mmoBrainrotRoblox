@@ -11992,4 +11992,6 @@ return {
 	["death.riseNow"] = "Wstań teraz",
 	["death.protectionShort"] = "1 HP · 10 s ochrony",
 	["death.owned"] = "Masz ◆ {shards} · ◉ {gold}",
+	-- HUD R02 kolumna
+	["hud.kolumna.arenaQueue"] = "{mode} · {time}", -- the arena's queue pill (its medallion replaces the glyph)
 }

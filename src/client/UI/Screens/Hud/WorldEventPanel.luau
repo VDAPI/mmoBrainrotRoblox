@@ -15,6 +15,8 @@
 -- on PC, folded on a phone), and the column folds it there too while it has no room (UI/HudSlots.forced).
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): the Invasion's line says
 -- the phase ("Phase 2/6"), the bar under it the progress; the live monsters and the kills sit in the line's tooltip.
+-- HUD R02 kolumna (audit P1, P2): the column's one width and iron plate with the event's strip and medallion
+-- (PanelHeader.plate, Kind "event"); the title is the kind's name without its glyph, the bar keeps the kind's colour.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -27,7 +29,6 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local PanelHeader = require(script.Parent.PanelHeader)
-local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
@@ -47,8 +48,6 @@ export type Props = {
 	Guide: (target: GuideTarget) -> (),
 }
 
-local WIDTH_PC = 280
-local WIDTH_TOUCH = 220
 local PAD = 8
 local GAP = 3
 local LINE = 20
@@ -127,7 +126,7 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 	-- package A review (owner 2026-11-10): on a phone a line of the stack, PhoneHud.PANEL_WIDTH wide, so it stands
 	-- beside the stack's '+N' chip (wider, it went behind the chip)
 	local function widthOf(use: Fusion.Use): number
-		return if use(PhoneLayout.Compact) then PhoneHud.PANEL_WIDTH elseif use(touch) then WIDTH_TOUCH else WIDTH_PC
+		return PanelHeader.width(use(touch) == true, use(PhoneLayout.Compact))
 	end
 	local handle = HudDrag.new(scope, "worldEvent", function(use)
 		return widthOf(use)
@@ -174,13 +173,13 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 		})
 	end
 
-	-- the header: the kind's glyph and name, and the time; the line under it: the hunting ground and the time in words
+	-- the header: the kind's name (HUD R02: the medallion says it is an event, no glyph), and the time; the line under it: the hunting ground and the time in words
 	local title = scope:Computed(function(use): string
 		local def = use(kindDef)
 		if not use(current) or not def then
 			return ""
 		end
-		return `{def.glyph} {Text.get(use, def.nameKey)}`
+		return Text.get(use, def.nameKey)
 	end)
 	local value = scope:Computed(function(use): string
 		local e = use(current)
@@ -242,24 +241,21 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 	local body = scope:New("Frame")({
 		Name = "Body",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = 1,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = color, Thickness = Theme.Stroke.Thin }),
 			scope:New("UIPadding")({
 				PaddingBottom = scope:Computed(function(use): UDim
 					return UDim.new(0, if use(folded) then 0 else PAD)
 				end),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, PanelHeader.PAD_LEFT),
+				PaddingRight = UDim.new(0, PanelHeader.PAD_RIGHT),
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
 			PanelHeader.new(scope, {
 				LayoutOrder = 1,
+				Kind = "event",
 				Title = title,
 				Value = value,
-				Color = color,
 				Open = unfolded,
 				OnClick = function()
 					if Fusion.peek(forced) then
@@ -349,7 +345,7 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 			end),
 			handle.corner
 		),
-		Content = body,
+		Content = PanelHeader.plate(scope, { Kind = "event", Content = body }),
 	})
 end
 

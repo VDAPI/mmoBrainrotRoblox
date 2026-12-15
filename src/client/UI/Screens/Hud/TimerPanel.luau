@@ -7,6 +7,10 @@
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
 -- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2", "feast").
 -- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
+-- HUD R02 kolumna (audit hud.kolumna P1, P2, P4; owner's P12): the panel stands UNDER the quest tracker (Logic/HudStack
+-- ORDER), so it folds and hides first; it is a plate of the column (PanelHeader.plate, Kind "timers": the hourglass
+-- medallion, no glyph in the title) and its groups are thin captions (PanelHeader.caption: one level of folding), not
+-- a second row of panel headers.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -22,7 +26,6 @@ local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PanelHeader = require(script.Parent.PanelHeader)
-local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local QuestText = require(script.Parent.Parent.Parent.QuestText)
@@ -38,12 +41,10 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local WIDTH_PC = 280
-local WIDTH_TOUCH = 240
 local PAD = 8
 local GAP = 3
 local ROW_PC, ROW_TOUCH = 22, 28
-local INDENT = 12
+local INDENT = 4 -- HUD R02: rows under a thin caption, one level
 
 -- "0:52" under a day, "2d 5h" for longer (the weekly set)
 local function countdown(left: number): string
@@ -275,7 +276,7 @@ local function TimerPanel(scope: Scope): Instance
 		local row = rowHeight(use)
 		h += PAD
 		for _, g in use(groups) do
-			h += GAP + use(header)
+			h += GAP + PanelHeader.captionHeight(use(touch) == true)
 			if not TrackerFold.isFolded(foldNow, g.id) then
 				h += #g.rows * (row + GAP)
 			end
@@ -286,7 +287,7 @@ local function TimerPanel(scope: Scope): Instance
 		return heightOf(use, use(folded))
 	end)
 	local function widthOf(use: Fusion.Use): number
-		return if use(PhoneLayout.Compact) then PhoneHud.PANEL_WIDTH elseif use(touch) then WIDTH_TOUCH else WIDTH_PC
+		return PanelHeader.width(use(touch) == true, use(PhoneLayout.Compact))
 	end
 	local handle = HudDrag.new(scope, "timers", function(use)
 		return widthOf(use)
@@ -328,14 +329,12 @@ local function TimerPanel(scope: Scope): Instance
 			local id = g.id
 			table.insert(
 				out,
-				PanelHeader.new(s, {
+				PanelHeader.caption(s, {
 					Name = `Group_{id}`,
 					LayoutOrder = order,
 					Title = g.title,
 					Value = g.value,
-					KeepValue = true,
 					Open = not isFolded,
-					Color = Theme.Iron.Heading,
 					OnClick = function()
 						toggleFold(id)
 					end,
@@ -354,26 +353,22 @@ local function TimerPanel(scope: Scope): Instance
 	local body = scope:New("Frame")({
 		Name = "Body",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIPadding")({
 				PaddingBottom = scope:Computed(function(use): UDim
 					return UDim.new(0, if use(folded) then 0 else PAD)
 				end),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, PanelHeader.PAD_LEFT),
+				PaddingRight = UDim.new(0, PanelHeader.PAD_RIGHT),
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
 			PanelHeader.new(scope, {
 				LayoutOrder = 1,
-				Title = scope:Computed(function(use): string
-					return `⌛ {Text.get(use, "timers.title")}`
-				end),
+				Kind = "timers",
+				Title = Text.T(scope, "timers.title"),
 				Value = value,
-				Color = Theme.Brass.Bright,
 				Open = unfolded,
 				OnClick = function()
 					if Fusion.peek(forced) then
@@ -395,7 +390,7 @@ local function TimerPanel(scope: Scope): Instance
 			return UDim2.fromOffset(widthOf(use), use(height))
 		end),
 		Visible = HudSlots.visible(scope, slot, shown, handle.corner),
-		Content = body,
+		Content = PanelHeader.plate(scope, { Kind = "timers", Content = body }),
 	})
 end
 

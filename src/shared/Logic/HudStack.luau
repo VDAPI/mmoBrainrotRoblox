@@ -561,11 +561,10 @@ function HudStack.place(items: { Item }, column: Column, fixed: { Rect }): Place
 					local later = modes[j]
 					if later ~= "hidden" then
 						local laterItem = items[j]
-						reserve += gap
-							+ (if later == "line"
-								then laterItem.line or laterItem.h
-								elseif later == "least" then laterItem.least or laterItem.h
-								else laterItem.h)
+						reserve += gap + (if later == "line"
+							then laterItem.line or laterItem.h
+							elseif later == "least" then laterItem.least or laterItem.h
+							else laterItem.h)
 					end
 				end
 				local limit = column.floor - reserve
