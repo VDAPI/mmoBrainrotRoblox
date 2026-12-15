@@ -7,6 +7,7 @@ local Classes = require("./Classes")
 local Cleric = require("@self/Cleric")
 local Hunter = require("@self/Hunter")
 local Mage = require("@self/Mage")
+local Tree = require("@self/Tree")
 local Types = require("@self/Types")
 local Warrior = require("@self/Warrior")
 
@@ -20,6 +21,15 @@ export type Role = Types.Role
 export type PathDef = Types.PathDef
 export type RowKind = Types.RowKind
 export type RowDef = Types.RowDef
+export type TreeDef = Types.TreeDef
+export type TreeRow = Types.TreeRow
+export type TreeRowKind = Types.TreeRowKind
+export type BranchDef = Types.BranchDef
+export type DirectionDef = Types.DirectionDef
+export type Layout = Types.Layout
+export type NodeVariant = Types.NodeVariant
+export type Branch = Types.Branch
+export type Tree = Types.Tree
 
 -- ROZWOJ 2.2: row levels and the ranks needed in the lower rows of the same path. Rows 3, 6, 9 pick 1 of 2 nodes,
 -- row 8 is the capstone (one node, rank 1; S138: CAPSTONES_MAX per set), row 11 its upgrade (one node, rank 2; only in
@@ -38,7 +48,8 @@ local ROWS: { RowDef } = {
 	{ level = 90, need = 28, kind = "upgrade" },
 }
 
-local byClassFile: { [string]: { PathDef } } = {
+-- Drzewka 2.0 (KONTRAKT §0): a file returns either the old list of PathDefs or a TreeDef (it has `layout`).
+local byClassFile: { [string]: any } = {
 	Warrior = Warrior,
 	Hunter = Hunter,
 	Mage = Mage,
@@ -49,17 +60,26 @@ local list: { PathDef } = {}
 local byId: { [string]: PathDef } = {}
 local byClass: { [string]: { PathDef } } = {}
 local nodeIds: { [string]: boolean } = {}
+local trees: { [string]: Tree } = {}
 
 for _, classId in Classes.order do
-	local own = table.clone(byClassFile[classId] or {})
-	table.sort(own, function(a: PathDef, b: PathDef): boolean
-		return a.order < b.order
-	end)
+	local file = byClassFile[classId]
+	local own: { PathDef }
+	if Tree.isTree(file) then
+		local tree = Tree.expand(classId, file)
+		trees[classId] = tree
+		own = table.clone(tree.directions)
+	else
+		own = table.clone(file or {})
+		table.sort(own, function(a: PathDef, b: PathDef): boolean
+			return a.order < b.order
+		end)
+	end
 	byClass[classId] = own
 	for _, path in own do
 		assert(byId[path.id] == nil, `Paths: duplicate id {path.id}`)
 		assert(path.class == classId, `Paths: {path.id} is in the {classId} file but has class {path.class}`)
-		assert(#path.rows == #ROWS, `Paths: {path.id} needs {#ROWS} rows`)
+		assert(path.tree or #path.rows == #ROWS, `Paths: {path.id} needs {#ROWS} rows`)
 		byId[path.id] = path
 		table.insert(list, path)
 		for _, row in path.rows do
@@ -143,7 +163,12 @@ return table.freeze({
 	list = list,
 	byId = byId,
 	byClass = byClass,
+	-- Drzewka 2.0: the expanded trees of the classes in the new model (classId -> Tree); Logic/Paths.treeOf
+	trees = trees,
 	get = function(id: string): PathDef?
 		return byId[id]
+	end,
+	treeOf = function(classId: string): Tree?
+		return trees[classId]
 	end,
 })

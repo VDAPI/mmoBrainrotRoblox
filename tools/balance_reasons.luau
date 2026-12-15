@@ -99,7 +99,7 @@ return {
 		{ path = "Data/Paths/Mage" },
 		{ path = "Data/Paths/Warrior" },
 		-- list / byId / byClass are the records of the class files (dumped there)
-		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass" } },
+		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass", "trees" } },
 		{ path = "Data/Progression" },
 		-- S98: the quest EXP budget and the new quest lists (boss, weekly, the S99 contracts)
 		{ path = "Data/QuestBudget" },
@@ -183,6 +183,7 @@ return {
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
+		["Data/Paths/Tree"] = "generator", -- drzewka 2.0: expands a class TreeDef (no numbers)
 		["Data/Areas/init"] = "sklejka",
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
@@ -9574,6 +9575,10 @@ return {
 			},
 		},
 		["Recipes:byId.stone_map_perm*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 22:40: the Everlasting Stone of Travel is a prestige item, recipe gold 100k -> 200k (owner's compromise 150-200k); the Meadows dungeon trip at 800 gold confirmed",
+			},
 			{
 				session = "2026-12-15",
 				why = "audit R01 teleporty P2 (owner 2026-12-15): one recipe for the Everlasting Stone of Travel, brewed as the cheapest old one it replaces (the Meadows dungeon stone: 100k gold, copper, shards, heartwood, 4 h, from level 10), so the gold way never costs more",
