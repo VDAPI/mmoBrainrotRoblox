@@ -59,8 +59,6 @@ export type TitleSpec = {
 	-- S128: the name key has a {season} placeholder filled from character.arena.titles[tier] (Titles.argsOf); the
 	-- key "<nameKey>.plain" is the name without it
 	seasonArg: boolean?,
-	-- 2026-12-15 (powroty): how rare the title is (the titles' agent fills it for every title)
-	rarity: ("common" | "rare" | "epic" | "legendary")?,
 }
 
 export type TitleDef = {
@@ -534,7 +532,6 @@ local specs: { TitleSpec } = {
 		id = "weekly_top",
 		nameKey = "title.weekly_top",
 		req = { kind = "timed" },
-		color = "#C8D8E8",
 		rarity = "rare",
 	},
 }
