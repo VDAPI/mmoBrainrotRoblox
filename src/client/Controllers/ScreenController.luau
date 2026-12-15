@@ -413,6 +413,8 @@ local function show(screen: "select" | "hud")
 			SkillUsable = SkillController.Usable,
 			SkillColor = SkillController.Color,
 			SkillCost = SkillController.Cost,
+			-- walka-G: the phone's "Cel" button. One adapter: point it at the shared target list of the combat audit
+			-- "target" (those hitting you first, then the nearest, only visible ones) once TargetController has it.
 			SelectTarget = function()
 				local found = TargetController.FindNearest(60, true, false)
 				if found then

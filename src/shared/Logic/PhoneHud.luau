@@ -90,6 +90,10 @@ PhoneHud.RADIUS_SHORT = 140
 PhoneHud.RADIUS_SHORT_BELOW = 360
 PhoneHud.ANGLES = { 183, 159, 135, 111, 87 }
 PhoneHud.CORNER = { x = 8, y = 24 } -- y clears the EXP bar
+-- walka-G: drag aiming from a skill button (SkillController.AimMove, Hud/MobileSkills), in points of the screen: the
+-- drag starts aiming at `start` (releasing closer cancels), the full range at `full` (it was 150: a thumb by the
+-- screen's edge reached 20-50 % of it).
+PhoneHud.AIM = table.freeze({ start = 30, full = 90 })
 
 -- The left column: the row under the portrait (Auto, then the buffs), the stack from STACK_TOP in LINE-px lines down
 -- to STACK_BOTTOM over the layer's bottom or 8 over the thumb zone's top (THUMB_TOP of the layer's height), whichever

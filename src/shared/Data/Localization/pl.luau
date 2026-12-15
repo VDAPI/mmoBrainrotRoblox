@@ -1427,7 +1427,7 @@ return {
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "Więcej", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
 	["hud.bar.hint"] = "PPM / przytrzymaj: przypnij", -- owner 2026-12-07: the "⋯" dropdown's hint
-	["hud.page"] = "Umiejętności {page}/2",
+	["hud.page"] = "↻ {page}/2", -- walka-G: round 52 button (the long label did not fit)
 	["menu.quickCast"] = "Rzucanie na kursor",
 	["admin.usage.cd"] = "/cd off|on: wyłącz / włącz odnowienie umiejętności",
 	["admin.usage.res"] = "/res inf|off: nieskończona mana i energia",
@@ -11855,4 +11855,6 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- walka-G: the phone's own jump button (Hud/JumpButton, out of combat)
+	["hud.jump"] = "Skok",
 }

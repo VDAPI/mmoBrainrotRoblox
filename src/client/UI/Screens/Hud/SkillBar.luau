@@ -8,23 +8,20 @@
 -- over the slot's top edge (~17 real pixels on any screen; never over the picture's centre, the seconds or the key).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local CostBadge = require(script.Parent.Parent.Parent.Components.CostBadge)
-local Crossbow = require(ReplicatedStorage.Shared.Logic.Crossbow)
 local DragDrop = require(script.Parent.Parent.Parent.DragDrop)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
-local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local SkillInfo = require(script.Parent.Parent.Parent.SkillInfo)
+local SkillSlotState = require(script.Parent.Parent.Parent.SkillSlotState)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
@@ -44,37 +41,8 @@ export type Props = {
 
 local function SkillBar(scope: Scope, props: Props): { Instance }
 	local hotbar = State.Value({ "character", "hotbar" })
-	local classId = State.Value({ "character", "class" })
-	local level = State.Value({ "character", "level" })
-	local pathState = State.Value({ "character", "path" })
-	local equipment = State.Value({ "character", "equipment" })
-	local ranks = State.Value({ "character", "ranks" }) -- S137: bought ranks per weapon pool
-	-- The character as Logic/Paths reads it, tracked by `use`.
-	local function charOf(use: any): Paths.Char
-		return {
-			class = use(classId) or "",
-			level = use(level) or 1,
-			path = use(pathState),
-			equipment = use(equipment),
-			ranks = use(ranks),
-		}
-	end
-	local cooldowns = State.Value({ "skills" })
-	local now = scope:Value(Workspace:GetServerTimeNow())
-	local tick = scope:Value(0) -- refreshes range / resource checks
-
-	local accumulator = 0
-	table.insert(
-		scope,
-		RunService.Heartbeat:Connect(function(dt)
-			now:set(Workspace:GetServerTimeNow())
-			accumulator += dt
-			if accumulator >= 0.2 then
-				accumulator = 0
-				tick:set(Fusion.peek(tick) + 1)
-			end
-		end)
-	)
+	local charOf = SkillSlotState.charOf
+	local tick = SkillSlotState.Tick
 
 	local slots = {}
 	for index = 1, SkillData.HOTBAR_SLOTS do
@@ -82,65 +50,10 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 			local bar = use(hotbar)
 			return if type(bar) == "table" then bar[tostring(index)] else nil
 		end)
-		local skill = scope:Computed(function(use): SkillData.SkillDef?
-			local id = use(skillId)
-			return if id then SkillData.get(id) else nil
-		end)
-		local remaining = scope:Computed(function(use): number
-			local id = use(skillId)
-			local state = use(cooldowns)
-			if not id or type(state) ~= "table" then
-				return 0
-			end
-			local t = use(now)
-			local readyAt = math.max(if state.cd then state.cd[id] or 0 else 0, state.gcd or 0)
-			return math.max(0, readyAt - t)
-		end)
-		local fraction = scope:Computed(function(use): number
-			local s = use(skill)
-			local left = use(remaining)
-			if not s or left <= 0 then
-				return 0
-			end
-			local state = use(cooldowns)
-			local cdr = if type(state) == "table" and type(state.cdr) == "number" then state.cdr else 0
-			-- S144: Quick Reload on the Crossbow's skills (Logic/Crossbow.cdrFor, as SkillService)
-			local reload = if type(state) == "table" and type(state.reload) == "number" then state.reload else 0
-			local c = charOf(use)
-			local rank = math.max(1, Paths.skillRank(c, s.id))
-			local def, behaviour = Paths.effectiveFor(c, s.id, Paths.weaponTypesOf(c.equipment), rank)
-			-- S64: as the server counts it
-			local total =
-				math.max(SkillData.GCD, Skills.cooldown(def, rank, Crossbow.cdrFor(s.pool, cdr, reload), behaviour))
-			return math.clamp(left / total, 0, 1)
-		end)
-		-- S28: a short flash when a real cooldown (not just the global one) ends.
-		local flash = scope:Value(1)
-		local wasCooling = false
-		scope:Observer(remaining):onChange(function()
-			local left = Fusion.peek(remaining)
-			if left > SkillData.GCD + 0.05 then
-				wasCooling = true
-			elseif left <= 0 and wasCooling then
-				wasCooling = false
-				flash:set(0.15)
-				task.delay(0.12, function()
-					flash:set(0.5)
-				end)
-				task.delay(0.24, function()
-					flash:set(1)
-				end)
-			end
-		end)
-		local usable = scope:Computed(function(use): { resource: boolean, range: boolean, element: boolean }
-			use(tick)
-			local id = use(skillId)
-			if not id then
-				return { resource = true, range = true, element = true }
-			end
-			local resource, range, element = props.Usable(id)
-			return { resource = resource, range = range, element = element }
-		end)
+		-- walka-G: one model with the phone's arc (UI/SkillSlotState)
+		local state = SkillSlotState.new(scope, skillId, props.Usable)
+		local skill = state.skill
+		local usable = state.usable
 
 		local artKey = scope:Computed(function(use): string?
 			local id = use(skillId)
@@ -198,85 +111,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 						PaddingRight = UDim.new(0.15, 0),
 					}),
 				}),
-				-- Weapon of the wrong element (Mage, S18): greyed out.
-				scope:New("Frame")({
-					Name = "ElementTint",
-					Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = Theme.Shade,
-					BackgroundTransparency = 0.4,
-					Visible = scope:Computed(function(use): boolean
-						return use(skill) ~= nil and not use(usable).element
-					end),
-					ZIndex = 2,
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				}),
-				-- Ready again (S28)
-				scope:New("Frame")({
-					Name = "ReadyFlash",
-					Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = Theme.Iron.Selected,
-					BackgroundTransparency = flash,
-					ZIndex = 6,
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				}),
-				-- Out of range of the target: greyed (S28)
-				scope:New("Frame")({
-					Name = "RangeTint",
-					Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = Theme.Shade,
-					BackgroundTransparency = 0.55,
-					Visible = scope:Computed(function(use): boolean
-						return use(skill) ~= nil and not use(usable).range
-					end),
-					ZIndex = 2,
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				}),
-				-- Not enough mana / energy: red (S28)
-				scope:New("Frame")({
-					Name = "ResourceTint",
-					Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = Theme.Resource.Hp,
-					BackgroundTransparency = 0.55,
-					Visible = scope:Computed(function(use): boolean
-						return use(skill) ~= nil and not use(usable).resource
-					end),
-					ZIndex = 2,
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				}),
-				-- Cooldown sweep
-				scope:New("Frame")({
-					Name = "Cooldown",
-					AnchorPoint = Vector2.new(0, 1),
-					Position = UDim2.fromScale(0, 1),
-					Size = scope:Computed(function(use): UDim2
-						return UDim2.fromScale(1, use(fraction))
-					end),
-					BackgroundColor3 = Theme.Shade,
-					BackgroundTransparency = 0.35,
-					ZIndex = 3,
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				}),
-				scope:New("TextLabel")({
-					Name = "Seconds",
-					BackgroundTransparency = 1,
-					Size = UDim2.fromScale(1, 1),
-					Text = scope:Computed(function(use): string
-						local left = use(remaining)
-						if left <= SkillData.GCD then
-							return ""
-						end
-						if left >= 10 then
-							return tostring(math.ceil(left))
-						end
-						-- "2,5" in Polish (format.decimal)
-						return (string.gsub(string.format("%.1f", left), "%.", Text.get(use, "format.decimal")))
-					end),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Iron.Text,
-					TextStrokeTransparency = 0.2,
-					ZIndex = 4,
-				}),
+				SkillSlotState.overlays(scope, state, Theme.Corner.Small, Theme.TextSize.Body) :: any,
 				if props.Cost
 					then CostBadge.new(scope, { SkillId = skillId, Cost = props.Cost, Tick = tick })
 					else nil :: any,

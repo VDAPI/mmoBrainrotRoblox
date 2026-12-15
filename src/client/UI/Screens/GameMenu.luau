@@ -18,6 +18,7 @@
 -- Interfejs open, Łup i handel, Społeczność and the hotkeys folded; the hotkeys are not shown on touch (no keyboard).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Button = require(script.Parent.Parent.Components.Button)
@@ -108,6 +109,9 @@ end
 -- Two-state switch bound to a boolean setting (`default` when unset).
 -- Button cycling a setting through `values` (S20), labelled by `label(value)`; `keys` (the values' locale keys) size
 -- it to its longest value.
+-- walka-G: the camera a new account's "auto" gives (CameraController.topMode): from above on a touch screen
+local autoCamera = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then "top" else "free"
+
 local function cycle(
 	scope: Scope,
 	name: string,
@@ -123,11 +127,12 @@ local function cycle(
 		Size = UDim2.fromOffset(if keys then cycleWidth(keys) else CYCLE_MIN, 44),
 		Text = scope:Computed(function(use): string
 			local current = use(value)
-			return label(use, if current == nil then default else current)
+			-- walka-G: a stored value outside `values` (the camera's "auto") reads as `default`
+			return label(use, if current == nil or table.find(values, current) == nil then default else current)
 		end),
 		OnClick = function()
 			local current = Fusion.peek(value)
-			if current == nil then
+			if current == nil or table.find(values, current) == nil then
 				current = default
 			end
 			local index = table.find(values, current) or 0
@@ -661,7 +666,8 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							scope,
 							3,
 							"menu.cameraMode",
-							cycle(scope, "cameraMode", "free", { "free", "top" }, function(use, value)
+							-- walka-G: a new account's "auto" shows what it is now (CameraController)
+							cycle(scope, "cameraMode", autoCamera, { "free", "top" }, function(use, value)
 								return Text.get(use, `menu.cameraMode.{value}`)
 							end, { "menu.cameraMode.free", "menu.cameraMode.top" })
 						),

@@ -472,7 +472,7 @@ export type Settings = {
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
-	cameraMode: string, -- W01: "free" | "top" (CameraController)
+	cameraMode: string, -- W01: "free" | "top" (CameraController); walka-G: "auto" for a new account
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)

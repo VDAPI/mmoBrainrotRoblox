@@ -6,9 +6,14 @@
 -- the button cancels); a tap casts as before.
 -- Owner 2026-10-21: the cost on the button like the bar (Components/CostBadge); on its rim towards the attack button
 -- (Logic/SkillCostBadge.arcPlate: the page and target buttons stand outside the arc).
+-- walka-G (combat audit "phone"): the buttons show what the PC bar shows (UI/SkillSlotState: the cooldown sweep with
+-- seconds, red without mana / energy, grey for a wrong element or out of range, the ready flash); the arc's places come
+-- from the layer (Logic/PhoneHud: radius 150, 140 on the shortest layer); the page button is round "↻ 1/2" with five
+-- dots over it, lit for the skills of the other page that are ready; the target button round "Cel". Drag aiming: the
+-- full range at PhoneHud.AIM.full points, a ring of that reach round the button while aiming, a "×" on the button (back
+-- onto it cancels), one threshold for starting and for cancelling.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
@@ -20,6 +25,7 @@ local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local SkillCostBadge = require(ReplicatedStorage.Shared.Logic.SkillCostBadge)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
+local SkillSlotState = require(script.Parent.Parent.Parent.SkillSlotState)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -34,6 +40,8 @@ export type Props = {
 	Color: (skillId: string) -> Color3,
 	-- owner 2026-10-21: the cost a cast takes now and its resource (SkillController.Cost; nil: no badge)
 	Cost: ((skillId: string) -> (number, string?))?,
+	-- walka-G: SkillController.Usable (resource, range, element), as the PC bar
+	Usable: (skillId: string) -> (boolean, boolean, boolean),
 	SelectTarget: () -> (),
 	-- S28 drag aiming (SkillController.AimStart / AimMove / AimEnd).
 	AimStart: ((slot: number) -> boolean)?,
@@ -41,7 +49,8 @@ export type Props = {
 	AimEnd: ((slot: number, cast: boolean) -> ())?,
 }
 
-local CANCEL_RADIUS = 34 -- pixels: releasing this close to the button cancels an aim
+-- walka-G: releasing this close to the button cancels an aim (the same distance starts it, PhoneHud.AIM)
+local CANCEL_RADIUS = PhoneHud.AIM.start
 
 -- Arc around the attack button: angles in degrees (owner 2026-10-21: the corner's places in Logic/HudStack).
 local ARC = HudStack.ARC
@@ -53,19 +62,17 @@ local ANGLES = ARC.angles
 local function MobileSkills(scope: Scope, props: Props): Instance
 	local page = scope:Value(0)
 	local hotbar = State.Value({ "character", "hotbar" })
-	-- refreshes the cost badges (twice a second, only while the buttons show)
-	local tick = scope:Value(0)
-	local acc = 0
-	table.insert(
-		scope,
-		RunService.Heartbeat:Connect(function(dt)
-			acc += dt
-			if acc >= 0.5 and Fusion.peek(Device.Touch) then
-				acc = 0
-				tick:set(Fusion.peek(tick) + 1)
-			end
+	local tick = SkillSlotState.Tick -- refreshes the cost badges and the checks
+	-- the hotbar's skill in slot `slot`
+	local function skillAt(slot: Fusion.UsedAs<number>): Fusion.Computed<string?>
+		return scope:Computed(function(use): string?
+			local bar = use(hotbar)
+			return if type(bar) == "table" then bar[tostring(use(slot))] else nil
 		end)
-	)
+	end
+	-- the button being dragged to aim (nil: none) and the aim ring's diameter in this layer's pixels
+	local aimingAt = scope:Value(nil :: number?)
+	local ringSize = scope:Value(0)
 
 	local buttons = {}
 	local buttonsByIndex: { [number]: GuiObject } = {}
@@ -74,9 +81,10 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 		local slot = scope:Computed(function(use): number
 			return use(page) * 5 + i
 		end)
-		local skillId = scope:Computed(function(use): string?
-			local bar = use(hotbar)
-			return if type(bar) == "table" then bar[tostring(use(slot))] else nil
+		local skillId = skillAt(slot)
+		local state = SkillSlotState.new(scope, skillId, props.Usable)
+		local aiming = scope:Computed(function(use): boolean
+			return use(aimingAt) == i
 		end)
 		-- S119: the skill's picture fills the round button once loaded (the glyph or slot number otherwise).
 		local artKey = scope:Computed(function(use): string?
@@ -86,24 +94,19 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 		local artShown = ArtIcon.Shown(scope, artKey)
 		local rad = math.rad(angle)
 		local offset = Vector2.new(math.cos(rad), -math.sin(rad)) * RADIUS
-		-- W29: a tighter arc of smaller buttons around the corner attack button on a phone in landscape
-		local phoneX, phoneY = PhoneHud.skillCenter(i)
 		local button = scope:New("TextButton")({
 			Name = `MobileSkill{i}`,
 			Visible = scope:Computed(function(use): boolean
 				return use(slot) <= SkillData.HOTBAR_SLOTS
 			end),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = PhoneLayout.Pick(
+			-- W29 / walka-G: the arc of the layer on a phone in landscape (Logic/PhoneHud `skill1`..`skill5`)
+			AnchorPoint = PhoneLayout.Anchor(scope, `skill{i}`, Vector2.new(0.5, 0.5)),
+			Position = PhoneLayout.Position(
 				scope,
-				UDim2.new(1, phoneX, 1, phoneY),
+				`skill{i}`,
 				UDim2.new(1, CENTER.X + offset.X, 1, CENTER.Y + offset.Y)
 			),
-			Size = PhoneLayout.Pick(
-				scope,
-				UDim2.fromOffset(PhoneHud.SKILL, PhoneHud.SKILL),
-				UDim2.fromOffset(SIZE, SIZE)
-			),
+			Size = PhoneLayout.Size(scope, `skill{i}`, UDim2.fromOffset(SIZE, SIZE)),
 			AutoButtonColor = true,
 			BackgroundColor3 = Theme.Iron.Raised, -- S136: the iron slot
 			BackgroundTransparency = Theme.HudAlpha,
@@ -115,7 +118,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 				end
 				return if skill then skill.glyph else tostring(use(slot) % 10)
 			end),
-			TextScaled = true,
+			TextSize = Theme.TextSize.Large,
 			FontFace = Theme.Fonts.BodyBold,
 			TextColor3 = scope:Computed(function(use): Color3
 				local id = use(skillId)
@@ -140,6 +143,11 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 				local origin = if button
 					then button.AbsolutePosition + button.AbsoluteSize / 2
 					else Vector2.new(input.Position.X, input.Position.Y)
+				-- the ring's reach in the layer's pixels: AIM.full screen points over the button's own scale
+				if button and button.AbsoluteSize.X > 0 then
+					local size = Fusion.peek(PhoneLayout.Compact) and PhoneHud.SKILL or SIZE
+					ringSize:set(2 * PhoneHud.AIM.full * size / button.AbsoluteSize.X)
+				end
 				local aiming = false
 				local moved: RBXScriptConnection
 				local ended: RBXScriptConnection
@@ -151,6 +159,9 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					if props.AimMove then
 						aiming = props.AimMove(s, drag) or aiming
 					end
+					if aiming then
+						aimingAt:set(i)
+					end
 				end)
 				ended = UserInputService.InputEnded:Connect(function(other: InputObject)
 					if other ~= input then
@@ -158,6 +169,9 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					end
 					moved:Disconnect()
 					ended:Disconnect()
+					if Fusion.peek(aimingAt) == i then
+						aimingAt:set(nil)
+					end
 					if aiming and props.AimEnd then
 						local drag = Vector2.new(other.Position.X, other.Position.Y) - origin
 						suppress[i] = true
@@ -184,6 +198,51 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					Position = UDim2.fromScale(0.5, 0.5),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Corner = UDim.new(0.5, 0),
+				}),
+				-- walka-G: the PC bar's states (the overlays fill the whole button: 1 / 0.6 of the padded box)
+				scope:New("Frame")({
+					Name = "State",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromScale(1 / 0.6, 1 / 0.6),
+					BackgroundTransparency = 1,
+					ZIndex = 2,
+					[Children] = SkillSlotState.overlays(scope, state, Theme.Corner.Round, Theme.TextSize.Body) :: any,
+				}),
+				-- walka-G: while aiming, the reach round the button and a "×" on it (back onto it cancels)
+				scope:New("Frame")({
+					Name = "AimRing",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = scope:Computed(function(use): UDim2
+						return UDim2.fromOffset(use(ringSize), use(ringSize))
+					end),
+					BackgroundTransparency = 1,
+					Visible = aiming,
+					ZIndex = 7,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+						scope:New("UIStroke")({
+							Color = Theme.Brass.Bright,
+							Thickness = Theme.Stroke.Normal,
+							Transparency = 0.3,
+						}),
+					},
+				}),
+				scope:New("TextLabel")({
+					Name = "AimCancel",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromScale(1 / 0.6, 1 / 0.6),
+					BackgroundColor3 = Theme.Shade,
+					BackgroundTransparency = 0.3,
+					Visible = aiming,
+					Text = "×",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Large,
+					TextColor3 = Theme.Iron.Text,
+					ZIndex = 8,
+					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 				}),
 				-- the plate's centre from the button's (the content box inside the 20 % padding has the same centre)
 				if props.Cost
@@ -216,13 +275,15 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 		place: string,
 		position: UDim2,
 		text: Fusion.UsedAs<string>,
-		onClick: () -> ()
+		onClick: () -> (),
+		extra: Instance?
 	)
+		-- walka-G: round 52 on a phone (44 points), the tablet's 84 x 44 otherwise
 		return scope:New("TextButton")({
 			Name = name,
 			AnchorPoint = PhoneLayout.Anchor(scope, place, Vector2.new(0.5, 0.5)),
 			Position = PhoneLayout.Position(scope, place, position),
-			Size = UDim2.fromOffset(HudStack.SMALL.w, HudStack.SMALL.h),
+			Size = PhoneLayout.Size(scope, place, UDim2.fromOffset(HudStack.SMALL.w, HudStack.SMALL.h)),
 			BackgroundColor3 = Theme.Iron.Raised,
 			BackgroundTransparency = Theme.HudAlpha,
 			Text = text,
@@ -231,11 +292,55 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 			TextColor3 = Theme.Iron.Heading,
 			[OnEvent("Activated")] = onClick,
 			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UICorner")({
+					CornerRadius = PhoneLayout.Pick(scope, Theme.Corner.Round, Theme.Corner.Small),
+				}),
 				scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+				extra :: any,
 			},
 		})
 	end
+
+	-- walka-G (P3): five dots over the page button, one per skill of the other page, lit while it is ready
+	local dots = {}
+	for i = 1, 5 do
+		local other = scope:Computed(function(use): number
+			return (1 - use(page)) * 5 + i
+		end)
+		local state = SkillSlotState.new(scope, skillAt(other), props.Usable)
+		table.insert(
+			dots,
+			scope:New("Frame")({
+				Name = `Dot{i}`,
+				LayoutOrder = i,
+				Size = UDim2.fromOffset(PhoneHud.DOTS.dot, PhoneHud.DOTS.dot),
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return if use(state.ready) then Theme.Iron.Success else Theme.Iron.TextMuted
+				end),
+				BackgroundTransparency = scope:Computed(function(use): number
+					return if use(state.skill) == nil then 1 elseif use(state.ready) then 0 else 0.5
+				end),
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			})
+		)
+	end
+	local pageDots = scope:New("Frame")({
+		Name = "PageDots",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 0, -(PhoneHud.DOTS.y - PhoneHud.PAGE_Y - 52)),
+		Size = UDim2.fromOffset(5 * PhoneHud.DOTS.dot + 4 * PhoneHud.DOTS.gap, PhoneHud.DOTS.h),
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, PhoneHud.DOTS.gap),
+			}),
+			dots :: any,
+		},
+	})
 
 	return scope:New("Frame")({
 		Name = "MobileSkills",
@@ -248,12 +353,14 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 				"Page",
 				"page",
 				UDim2.new(1, HudStack.PAGE.x, 1, HudStack.PAGE.y),
+				-- walka-G: "↻ 1/2" (the long "Skills 1/2" did not fit)
 				scope:Computed(function(use): string
 					return Text.get(use, "hud.page", { page = use(page) + 1 })
 				end),
 				function()
 					page:set(1 - Fusion.peek(page))
-				end
+				end,
+				pageDots
 			),
 			smallButton(
 				"Target",
