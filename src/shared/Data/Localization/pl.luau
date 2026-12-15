@@ -11192,6 +11192,7 @@ return {
 	["best.attack.ranged"] = "Atakuje z dystansu",
 	["best.damage.phys"] = "obrażenia fizyczne",
 	["best.damage.magic"] = "obrażenia magiczne",
+	["best.bonus"] = "Twoja premia: +{pct}% obrażeń przeciw rodzinie: {family}. Każdy opanowany gatunek tej rodziny daje +{per}%, najwyżej {cap}%.",
 	["best.ability"] = "Elita II: {name} ({hint})",
 	["best.ability.leap"] = "wyjdź z kręgu, w który skacze",
 	["best.ability.charge"] = "zejdź w bok z linii szarży",

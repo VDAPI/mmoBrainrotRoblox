@@ -11194,6 +11194,7 @@ return {
 	["best.attack.ranged"] = "Attacks from range",
 	["best.damage.phys"] = "physical damage",
 	["best.damage.magic"] = "magic damage",
+	["best.bonus"] = "Your bonus: +{pct}% damage against the family: {family}. Every mastered kind of this family gives +{per}%, at most {cap}%.",
 	["best.ability"] = "Elite II: {name} ({hint})",
 	["best.ability.leap"] = "step out of the circle it leaps into",
 	["best.ability.charge"] = "step aside out of its charge line",

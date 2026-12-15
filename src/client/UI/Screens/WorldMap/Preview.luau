@@ -38,7 +38,6 @@ type Entry = { key: string, model: Model, height: number, width: number, front: 
 local CACHE_SIZE = 5
 local FOV = 34
 local DRAG_TURN = 0.012 -- radians per pixel of a drag
-local SILHOUETTE = Color3.fromRGB(14, 11, 9)
 
 local Preview = {}
 
@@ -180,7 +179,7 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 
 	local function show(spec: Spec?)
 		local wanted = if spec and spec.kind ~= "glyph" then `{spec.kind}:{spec.id}:{spec.variant or ""}` else nil
-		viewport.ImageColor3 = if spec and spec.silhouette then SILHOUETTE else Color3.new(1, 1, 1)
+		viewport.ImageColor3 = if spec and spec.silhouette then Theme.Shade else Theme.Plain
 		if wanted and current and current.key == wanted then
 			return -- the same model is already shown (a card refresh)
 		end

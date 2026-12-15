@@ -54,6 +54,9 @@ local BACK = 44 -- a phone sheet's top row (Back)
 local AXIS = 60 -- the tiers' axis in the details
 local DOT = 7
 local LINE = Theme.TextSize.Small + 2
+-- a long name or tier label shrinks to this before it would be cut (owner: the whole name, never "…")
+local NAME_MIN = 12
+local LABEL_MIN = 11
 
 -- The sign of a family on a known monster's tile (owner: the beasts and the animals apart).
 local FAMILY_GLYPH: { [string]: string } = {
@@ -261,7 +264,7 @@ local function tile(
 				TextColor3 = if row.known then Theme.Paper.Text else Theme.Paper.TextMuted,
 				TextYAlignment = Enum.TextYAlignment.Top,
 				[Children] = {
-					s:New("UITextSizeConstraint")({ MaxTextSize = Theme.TextSize.Small, MinTextSize = 12 }),
+					s:New("UITextSizeConstraint")({ MaxTextSize = Theme.TextSize.Small, MinTextSize = NAME_MIN }),
 				},
 			}),
 			-- known: the bar of the step and the dots with "41/50"
@@ -745,7 +748,10 @@ local function axis(s: Scope, use: Fusion.Use, view: Bestiary.View, order: numbe
 							elseif i == n then Enum.TextXAlignment.Right
 							else Enum.TextXAlignment.Center,
 						[Children] = {
-							s:New("UITextSizeConstraint")({ MaxTextSize = Theme.TextSize.Small, MinTextSize = 11 }),
+							s:New("UITextSizeConstraint")({
+								MaxTextSize = Theme.TextSize.Small,
+								MinTextSize = LABEL_MIN,
+							}),
 						},
 					}),
 				},
@@ -861,7 +867,12 @@ function BestiaryTab.lines(
 	end
 	text(progress, Theme.Fonts.BodyBold, Theme.TextSize.Small, Theme.Brass.Bright)
 	if view.familyPct > 0 and family then
-		body(Text.get(use, "best.bonus.short", { pct = view.familyPct, family = Text.get(use, family.nameKey) }))
+		body(Text.get(use, "best.bonus", {
+			pct = view.familyPct,
+			family = Text.get(use, family.nameKey),
+			per = BestiaryData.FAMILY_PCT,
+			cap = BestiaryData.FAMILY_CAP,
+		}))
 	end
 
 	local open = use(opened)
