@@ -1268,6 +1268,7 @@ return {
 	["effect.respawnShield"] = "Ochrona po odrodzeniu",
 	["effect.sighted"] = "Na muszce",
 	["effect.arcaneCharge"] = "Ładunki Arkanów",
+	["effect.embers"] = "Żar",
 	["effect.empowered"] = "Wzmocnienie",
 	["effect.damageReduction"] = "Redukcja obrażeń",
 	["effect.shield"] = "Tarcza",

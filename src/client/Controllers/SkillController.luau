@@ -26,6 +26,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.UI.Device)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
+local Hammer = require(ReplicatedStorage.Shared.Logic.Hammer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -754,6 +755,14 @@ function SkillController.Cost(skillId: string): (number, string?)
 		charges = SkillController.ArcaneCharges(), -- S80
 	}
 	local cost = Skills.cost(def, rank, State.Get({ "character", "level" }) or 1, skill.class, mods)
+	-- Kapłan A (pakiet C, Logic/Hammer): full Embers make the ember skill free, as on the server
+	local character = player.Character
+	if Hammer.spendsEmbers(skillId) and character then
+		local embers = EffectStack.stacksOf(character:GetAttribute("Effects"), "embers", Workspace:GetServerTimeNow())
+		if Hammer.emberFull(embers, (mods.hooks or {})[Hammer.HOOKS.embers] or 0) then
+			cost = 0
+		end
+	end
 	if def.type == "beam" then
 		-- S80: a beam needs the mana of one tick (Skills.drain, as the server counts it)
 		cost = Skills.drain(

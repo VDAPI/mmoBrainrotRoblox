@@ -6031,6 +6031,12 @@ return {
 				why = "drzewka/kaplan M: new Slayer mark (8 s; Last Mark blast 6 studs, Torch 10 studs, Execution jump 12 studs)",
 			},
 		},
+		["Skills/init:HAMMER*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",

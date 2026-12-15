@@ -1268,6 +1268,7 @@ return {
 	["effect.respawnShield"] = "Respawn protection",
 	["effect.sighted"] = "Sighted",
 	["effect.arcaneCharge"] = "Arcane Charges",
+	["effect.embers"] = "Embers",
 	["effect.empowered"] = "Empowered",
 	["effect.damageReduction"] = "Damage reduction",
 	["effect.shield"] = "Shield",

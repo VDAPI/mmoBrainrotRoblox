@@ -56,6 +56,8 @@ for _, key in
 		"scale", -- Kapłan A (Z)
 		"maxTargets",
 		"uncappedArea",
+		"pullReach", -- Kapłan A (C)
+		"followZone",
 		"effect",
 		"selfEffect",
 		"allyEffect",

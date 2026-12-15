@@ -89,6 +89,8 @@ export type EffectKind =
 	-- S142 (Storm Armor, Logic/Shock): own; while it lasts a monster's melee blow on the bearer is struck back for
 	-- value % of the bearer's magic attack in lightning (at most once per Data/Skills.SHOCK.armorGap s per attacker)
 	| "stormArmor"
+	-- Kapłan A (pakiet C, Logic/Hammer): own; the Slayer's Embers, stacks up to the emberStacks hook (Data/Skills.HAMMER)
+	| "embers"
 
 export type SkillEffect = {
 	kind: EffectKind,
@@ -269,6 +271,11 @@ export type Breakpoint = {
 	-- uncappedArea lifts it (also the hook of the same name for every skill)
 	maxTargets: number?,
 	uncappedArea: boolean?,
+	-- Kapłan A (pakiet C, Logic/Hammer): the cast first pulls the enemies within its radius + pullReach studs
+	-- (Logic/Skills.pullRadius; circleSelf hits after Push.DURATION); followZone = the cast's healing field and lingering
+	-- zones move with the caster (Skills/Context.healZone, lingering)
+	pullReach: number?,
+	followZone: boolean?,
 	effect: SkillEffect?,
 	selfEffect: SkillEffect?,
 	allyEffect: SkillEffect?,

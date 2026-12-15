@@ -72,6 +72,9 @@ local StatusEffectService = {
 	-- Cleric A, Bastion: (player, caster: Player?) after a shield of BASTION.shields took a blow that would have killed
 	-- the player without it (once per application).
 	ShieldSaved = Signal.new(),
+	-- Kapłan A (pakiet C, Logic/Hammer): (entity, source: Player, duration: number) after a player's stun landed that is
+	-- not itself a spread copy (CombatService spreads it with the stunSpread hook)
+	Stunned = Signal.new(),
 }
 
 export type Effect = {
@@ -261,6 +264,7 @@ export type ApplyOptions = {
 	spread: number?, -- S76: kept on the effect (Effect.spread)
 	jump: number?, -- S76: kept on the effect (Effect.jump)
 	ownOnly: boolean?, -- Cleric A (pakiet M): kept on the effect (Effect.ownOnly)
+	spreadCopy: boolean?, -- Kapłan A (pakiet C): a stun spread by stunSpread (never spreads again, no Stunned)
 	keepLonger: boolean?, -- a refresh never ends the running effect sooner (EffectStack.restack; Frostbite)
 	-- S140 (Logic/Burn): accumulate pays the whole unpaid rest (no maxStacks x total cap): the player's one burn counts
 	-- its stacks (maxStacks) but keeps every hit's damage
@@ -467,6 +471,10 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 		changed(entity, kind)
 	else
 		pending[entity.id] = true
+	end
+	local source = options.source
+	if kind == "stun" and source and not options.spreadCopy then
+		StatusEffectService.Stunned:Fire(entity, source, options.duration)
 	end
 	return true
 end

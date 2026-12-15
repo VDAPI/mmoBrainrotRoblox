@@ -53,6 +53,7 @@ local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
 local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
+local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
 local Context = require(script.Parent.Parent.Skills.Context)
@@ -455,6 +456,24 @@ function SkillService.ReduceCooldown(player: Player, skillId: string, seconds: n
 	end
 	rt.cooldowns[skillId] = math.max(now(), ready - seconds)
 	publishCooldowns(player)
+end
+
+-- Kapłan A (pakiet C, Forge of Wrath): shortens every running cooldown (charges too) by `seconds`. The GCD stays.
+function SkillService.ReduceCooldowns(player: Player, seconds: number)
+	local rt = runtimes[player]
+	if not rt or rt.noCooldowns or seconds <= 0 then
+		return
+	end
+	local ids: { [string]: boolean } = {}
+	for id in rt.cooldowns do
+		ids[id] = true
+	end
+	for id in rt.charges do
+		ids[id] = true
+	end
+	for id in ids do
+		SkillService.ReduceCooldown(player, id, seconds)
+	end
 end
 
 -- Arcane Charges (S80) ---------------------------------------------------------------------------------------
@@ -896,6 +915,16 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	if not caster or not root or ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
 	end
+	-- Kapłan A (pakiet C, Logic/Hammer): full Embers make this cast of the ember skill free and its radius larger
+	local embers = Hammer.spendsEmbers(skillId)
+		and Hammer.emberFull(
+			StatusEffectService.StacksFrom(caster, "embers", player, Hammer.EMBER_KEY),
+			SkillService.PassiveHook(player, Hammer.HOOKS.embers)
+		)
+	if embers and skill.radius then
+		skill = table.clone(skill)
+		skill.radius = Hammer.emberRadius(skill.radius :: number)
+	end
 	if StatusEffectService.IsDisabled(caster) then
 		return false, "cast.error.disabled"
 	end
@@ -981,6 +1010,9 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		charges = charges, -- S80: Skills.cost counts them for damaging spells only
 	}
 	local cost = Skills.cost(skill, rank, char.level, char.class, costMods)
+	if embers then
+		cost = 0
+	end
 	local resource = skill.resource
 	-- S79 (resonance): the mana share before this cast pays (also with infinite resources)
 	local _, manaBefore = ResourceService.Get(player)
@@ -1051,6 +1083,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	ctx.target = target
 	ctx.point = point
 	ctx.manaFraction = manaFraction
+	if embers then
+		-- Kapłan A (pakiet C): the Embers are spent by this cast (it adds none)
+		StatusEffectService.TakeStacks(caster, "embers", player, Hammer.EMBER_KEY)
+		ctx.embersSpent = true
+	end
 	ctx.costMods = costMods
 	-- S80 (ROZWOJ 12.5): a snapshot of the charges and empowered for every hit of this cast (waves, echo, splash,
 	-- the Torrent's ticks)
@@ -1395,6 +1432,7 @@ function SkillService.Init(registry)
 		end,
 		PassiveHook = SkillService.PassiveHook,
 		ReduceCooldown = SkillService.ReduceCooldown, -- S76: critCdr
+		ReduceCooldowns = SkillService.ReduceCooldowns, -- Kapłan A (pakiet C): Forge of Wrath
 		WeaponElement = weaponElement,
 		WeaponSpeed = weaponSpeed,
 	}
