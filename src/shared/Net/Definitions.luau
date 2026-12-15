@@ -315,7 +315,7 @@ local Definitions: { [string]: Definition } = {
 	TradeRequest = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId)
 	TradeInvited = { kind = "event", dir = "s2c" }, -- (fromName, seconds)
 	TradeRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },
-	TradeAddItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer" } }, -- (inventory index)
+	TradeAddItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (inventory index, count?) audit 2026-12-15: a part of a stack
 	TradeRemoveItem = { kind = "function", dir = "c2s", rate = 10, args = { "string" } }, -- (item uid)
 	TradeSetGold = { kind = "function", dir = "c2s", rate = 6, args = { "number" }, repeatable = true },
 	TradeAccept = { kind = "function", dir = "c2s", rate = 4, args = { "boolean" }, toggle = true },

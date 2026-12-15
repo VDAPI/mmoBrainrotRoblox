@@ -236,7 +236,8 @@ end
 -- `list` with `entry` first, at most `max` records (newest first). Returns a new list.
 function Trade.pushHistory(list: { Types.TradeRecord }?, entry: Types.TradeRecord, max: number): { Types.TradeRecord }
 	local out = { entry }
-	for _, old in list or {} do
+	local previous: { Types.TradeRecord } = list or {}
+	for _, old in previous do
 		if #out >= max then
 			break
 		end
