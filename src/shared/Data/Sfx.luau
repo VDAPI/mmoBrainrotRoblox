@@ -241,6 +241,14 @@ local defs: { [string]: Def } = {
 		{ ui = true, pitch = FLAT, cooldown = 1, ids = { "rbxassetid://12221990" } }
 	),
 	["ui.achievement"] = d("achievement unlocked bright chime short", 0.6, 0, { ui = true, pitch = FLAT }),
+	-- walka-F (audyt walka-smierc P2): the low bell as the world greys at death (Hud/DeathScreen); the checked tonal
+	-- stinger played slow and low until the owner picks a real bell (docs/ASSETS.md)
+	["ui.death"] = d(
+		"low funeral bell toll single",
+		0.6,
+		0,
+		{ ui = true, pitch = { 0.5, 0.5 }, ids = { "rbxassetid://15675043410" } }
+	),
 }
 
 -- Own skill keys of the sample (hints by what the skill does).
