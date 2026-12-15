@@ -20,11 +20,13 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local LOOT = Config.Loot
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local ItemIcon = require(script.Parent.Parent.UI.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
+local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local LegendReveal = require(script.Parent.Parent.UI.Screens.LegendReveal)
 local LootLook = require(ReplicatedStorage.Shared.Logic.LootLook)
@@ -66,6 +68,7 @@ type BagView = {
 	moved: boolean,
 	low: boolean,
 	phase: number,
+	fly: Vector3?, -- walka-B: the flight's start in the rest's frame (out of the monster's body), nil = the usual entry
 }
 
 local ItemController: any
@@ -253,7 +256,20 @@ local function animate(dt: number)
 		local built = view.built
 		local age = clock - view.born
 		local offset: CFrame? = nil
-		if view.entering then
+		local fly = view.fly
+		if view.entering and fly then
+			-- walka-B: out of the body along an arc to its spot, then the landing ring
+			local p = math.clamp(age / LOOT.flySeconds, 0, 1)
+			if p >= 1 then
+				view.fly = nil
+				view.entering = false
+				view.landed = true
+				landing(view)
+			else
+				local eased = 1 - (1 - p) * (1 - p)
+				offset = CFrame.new(fly * (1 - eased) + Vector3.new(0, LOOT.arc * 4 * p * (1 - p), 0))
+			end
+		elseif view.entering then
 			offset = entryOffset(built.entry, age)
 			local landAt = if built.entry == "stab" then ENTRY.stab elseif built.entry == "rise" then 0 else 0.3
 			if not view.landed and age >= landAt then
@@ -303,6 +319,57 @@ local function groundAt(position: Vector3): Vector3
 	groundParams.FilterDescendantsInstances = skip
 	local hit = Workspace:Raycast(position + Vector3.new(0, 3, 0), Vector3.new(0, -9, 0), groundParams)
 	return if hit then hit.Position else position
+end
+
+-- walka-B (audit walka-reakcje P2): where a drop at the server's point `position` lies, and the chest it flies out of
+-- (nil: no dead monster there, it lands on the point as before). The spot is past the body's edge towards our
+-- character, inside the pickup range; drops of one moment near one point fan out.
+local recent: { { at: Vector3, time: number, count: number } } = {}
+local function landingSpot(position: Vector3): (Vector3, Vector3?)
+	local monsters = Workspace:FindFirstChild("Monsters")
+	local body: Model? = nil
+	local nearest = LOOT.fanNear * 2
+	if monsters then
+		for _, child in monsters:GetChildren() do
+			if child:IsA("Model") then
+				-- a dead one first (the drop may come a moment before its Dead attribute)
+				local d = (child:GetPivot().Position - position).Magnitude
+					- (if child:GetAttribute("Dead") == true then 1 else 0)
+				if d < nearest then
+					body, nearest = child, d
+				end
+			end
+		end
+	end
+	if not body then
+		return position, nil
+	end
+	local box, size = MonsterBox.of(body)
+	local radius = math.clamp(math.max(size.X, size.Z) / 2, 0.8, Config.LootPickupRange / 2)
+	local chest = box.Position + Vector3.new(0, size.Y * 0.2, 0)
+	-- the fan: the n-th drop of this moment near this point turns +a, -a, +2a, -2a ...
+	local now = clock
+	local index = 0
+	for i = #recent, 1, -1 do
+		local entry = recent[i]
+		if now - entry.time > LOOT.fanWindow then
+			table.remove(recent, i)
+		elseif (entry.at - position).Magnitude <= LOOT.fanNear then
+			entry.count += 1
+			entry.time = now
+			index = entry.count
+		end
+	end
+	if index == 0 then
+		table.insert(recent, { at = position, time = now, count = 0 })
+	end
+	local character = Players.LocalPlayer.Character
+	local towards = if character then character:GetPivot().Position - position else Vector3.zero
+	local flat = Vector3.new(towards.X, 0, towards.Z)
+	local dir = if flat.Magnitude > 0.1 then flat.Unit else Vector3.new(0, 0, 1)
+	local step = math.ceil(index / 2) * (if index % 2 == 1 then 1 else -1)
+	dir = CFrame.Angles(0, math.rad(LOOT.fan * step), 0):VectorToWorldSpace(dir)
+	return position + dir * (radius + LOOT.gap), chest
 end
 
 -- The name on a dark plate framed in the best item's rarity colour (W28; thicker from Unique), with the item's icon.
@@ -373,7 +440,10 @@ local function spawnBag(data: { [string]: any })
 	local low = State.Get({ "account", "settings", "quality" }) == "low"
 	local seed = Rng.seedOf(tostring(data.id))
 	local yaw = (seed % 3600) / 3600 * math.pi * 2
-	local ground = CFrame.new(groundAt(position)) * CFrame.Angles(0, yaw, 0)
+	-- walka-B: the drop lands just past the dead body's edge towards us (fanned with drops of the same moment), and
+	-- flies there out of its chest
+	local spot, chest = landingSpot(position)
+	local ground = CFrame.new(groundAt(spot)) * CFrame.Angles(0, yaw, 0)
 	local built = LootModel.build(look, ground, color, seed, low)
 	local model = built.model
 	model.Name = `Loot_{data.id}`
@@ -479,6 +549,9 @@ local function spawnBag(data: { [string]: any })
 		phase = (seed % 628) / 100,
 	}
 	bags[data.id] = view
+	if view.entering and chest then
+		view.fly = built.rest:PointToObjectSpace(chest)
+	end
 	if view.entering then
 		-- the first frame already shows the look at its entry's start
 		local offset = entryOffset(built.entry, 0)
@@ -570,23 +643,28 @@ local function onPicked(items: { ItemInstance })
 	end
 end
 
--- Nearest bag within pickup range (E key).
-local function nearestBag(): string?
+-- The bags within pickup range, nearest first, at most Config.Loot.gatherMax (E key; walka-B: all of them at once).
+local function bagsInRange(): { string }
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
-		return nil
+		return {}
 	end
-	local best: string? = nil
-	local bestDistance = Config.LootPickupRange
+	local found: { { id: string, distance: number } } = {}
 	for id, view in bags do
 		local distance = (view.position - root.Position).Magnitude
-		if distance <= bestDistance then
-			best = id
-			bestDistance = distance
+		if distance <= Config.LootPickupRange then
+			table.insert(found, { id = id, distance = distance })
 		end
 	end
-	return best
+	table.sort(found, function(a, b)
+		return a.distance < b.distance
+	end)
+	local ids = {}
+	for i = 1, math.min(#found, LOOT.gatherMax) do
+		table.insert(ids, found[i].id)
+	end
+	return ids
 end
 
 -- Seams 2026-11-11: `fn(items, carded)` runs for every pickup after this controller has shown its toasts and its card;
@@ -622,8 +700,8 @@ function LootController.Start()
 
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and Keybinds.is(input.KeyCode, "interact") then
-			local id = nearestBag()
-			if id then
+			-- walka-B (audit walka-reakcje P7): E picks every drop in range, the nearest first
+			for _, id in bagsInRange() do
 				pickup(id)
 			end
 		end

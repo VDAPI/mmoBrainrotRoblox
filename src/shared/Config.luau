@@ -366,6 +366,11 @@ local Config = {
 	},
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
+	-- walka-B (audit walka-reakcje P2, P7): a new drop flies out of the dead monster's body (Loot.flySeconds s, an arc
+	-- Loot.arc studs high) to a spot just past its edge (Loot.gap studs) towards us, several drops of one moment in a fan
+	-- (Loot.fan degrees apart, within Loot.fanWindow s and Loot.fanNear studs); E picks up to Loot.gatherMax drops in
+	-- range at once. Looks only: the server's pickup point and range stay.
+	Loot = { flySeconds = 0.45, arc = 2.5, gap = 1.2, fan = 28, fanWindow = 0.4, fanNear = 3, gatherMax = 6 },
 	DefaultCapacity = 20, -- inventory slots without a backpack item
 
 	-- Live monsters allowed on one server (spawners stop when reached).
@@ -453,7 +458,8 @@ local Config = {
 		-- removes it after CorpseSeconds): `lead` s before that a local copy of its look takes over (as a boss's clone),
 		-- at most maxCopies at once and within `range` studs; otherwise (low quality, far) the look fades over the last
 		-- `fallback` s of CorpseSeconds
-		corpse = { hold = 1.6, fade = 1, lead = 0.15, maxCopies = 4, range = 90, fallback = 0.6 },
+		-- (`plateLinger`: s the HP plate stays after the death, its bar draining to zero)
+		corpse = { hold = 1.6, fade = 1, lead = 0.15, maxCopies = 4, range = 90, fallback = 0.6, plateLinger = 0.35 },
 		fullIn = 160,
 		fullOut = 180,
 		fullInLow = 110,

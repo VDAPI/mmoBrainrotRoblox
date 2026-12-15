@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local ArtIcon = require(script.Parent.Parent.UI.Components.ArtIcon)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupColors = require(script.Parent.Parent.UI.GroupColors)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
@@ -118,6 +119,16 @@ local function build(model: Model)
 	-- The white "trail" lags behind the red fill, so every hit reads as a chunk of HP going away.
 	local trail =
 		scope:Tween(ratio, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.15))
+	-- walka-B (audit walka-reakcje P6): the plate lingers Config.MonsterLook.corpse.plateLinger s after the death, so
+	-- the last chunk of HP and its trail drain to zero before it goes
+	local gone = scope:Value(model:GetAttribute("Dead") == true)
+	scope:Observer(dead):onChange(function()
+		if Fusion.peek(dead) == true then
+			task.delay(Config.MonsterLook.corpse.plateLinger, function()
+				gone:set(true)
+			end)
+		end
+	end)
 	local hpText = scope:Computed(function(use): string
 		return `{math.max(0, math.ceil(use(hp) or 0))} / {use(maxHp) or 0}`
 	end)
@@ -167,7 +178,7 @@ local function build(model: Model)
 			return Vector3.new(0, use(offset), 0)
 		end),
 		Enabled = scope:Computed(function(use): boolean
-			return use(dead) ~= true
+			return use(gone) ~= true
 		end),
 		[Children] = {
 			-- S136: the name on an iron plate with a brass edge, as on the players' nameplates
