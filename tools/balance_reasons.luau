@@ -183,6 +183,7 @@ return {
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
+		["Data/Paths/Tree"] = "generator", -- drzewka 2.0: expands a class TreeDef (no numbers)
 		["Data/Areas/init"] = "sklejka",
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields

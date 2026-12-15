@@ -167,6 +167,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		barPool = "",
 		respecFree = false,
 		poolsVersion = 0,
+		-- drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version of the nodes (PathService migrates on a new version)
+		treeVersion = {},
 		buildSlot = 1,
 		reworkNotice = false,
 		potionBar = {},

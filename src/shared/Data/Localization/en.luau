@@ -1340,7 +1340,7 @@ return {
 	["paths.error.noRank"] = "This node has no rank bought.",
 	["paths.error.needAbove"] = "Refund the higher rows first.",
 	["paths.error.upgrade"] = "Buy this direction's capstone first.",
-	["paths.error.otherDirection"] = "That is another direction. Changing direction = a reset at the Teacher.",
+	["paths.error.otherDirection"] = "Another direction. Changing it = a reset at the Teacher.",
 	["paths.error.touchUsed"] = "You already touch another direction.",
 	["paths.error.touchRows"] = "A touch covers only the first trunk rows of another direction.",
 	["paths.error.branchMain"] = "Choose your main branch first.",

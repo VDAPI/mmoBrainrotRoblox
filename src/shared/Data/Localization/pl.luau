@@ -1340,7 +1340,7 @@ return {
 	["paths.error.noRank"] = "Ten węzeł nie ma kupionej rangi.",
 	["paths.error.needAbove"] = "Najpierw zwróć punkty z wyższych rzędów.",
 	["paths.error.upgrade"] = "Najpierw kup zwieńczenie tego kierunku.",
-	["paths.error.otherDirection"] = "To inny kierunek. Zmiana kierunku = reset u Nauczyciela.",
+	["paths.error.otherDirection"] = "Inny kierunek. Zmiana kierunku = reset u Nauczyciela.",
 	["paths.error.touchUsed"] = "Dotykasz już innego kierunku.",
 	["paths.error.touchRows"] = "Dotyk obejmuje tylko pierwsze rzędy pnia innego kierunku.",
 	["paths.error.branchMain"] = "Najpierw wybierz podgałąź główną.",
