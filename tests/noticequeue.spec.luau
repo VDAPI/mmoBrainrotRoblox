@@ -490,7 +490,7 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		-- the item on: the better-item card hears the pickup from LootController, after the card, with its item
 		local loot = fs.readFile("src/client/Controllers/LootController.luau")
 		local picked = string.find(loot, "local function onPicked(", 1, true) :: number
-		local card = string.find(loot, 'openReveal(firstPick, "reveal.titleFirst", true)', picked, true)
+		local card = string.find(loot, 'openReveal(firstPick, "reveal.titleFirst", false, true)', picked, true)
 		local listeners = string.find(loot, "task.spawn(fn, items, carded)", picked, true)
 		T.expect(card ~= nil and listeners ~= nil and (card :: number) < (listeners :: number)).toBe(true)
 		local comfort = fs.readFile("src/client/Controllers/LootComfortController.luau")

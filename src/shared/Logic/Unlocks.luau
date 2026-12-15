@@ -101,6 +101,12 @@ local function firstBlessing(): number
 end
 
 local function sorted(list: { Entry }): { Entry }
+	-- start-R02 merge: the level gifts hold no blessing any more (3 milestones), so the blessing card only comes back
+	-- with a gift that holds one
+	local first = firstBlessing()
+	if first > 0 then
+		table.insert(list, entry("blessing", first, { icon = "☆", window = "inventory" }))
+	end
 	table.sort(list, function(a: Entry, b: Entry): boolean
 		if a.level ~= b.level then
 			return a.level < b.level
@@ -112,7 +118,6 @@ end
 
 Unlocks.LIST = table.freeze(sorted({
 	entry("paths", Progression.pathPointsEvery, { icon = "★", window = "skills" }),
-	entry("blessing", firstBlessing(), { icon = "☆", window = "inventory" }),
 	entry("mail", Config.PlayerMail.minLevel, { icon = "✉", window = "mail", mark = "mail" }),
 	entry("dungeon", dungeonLevel, { icon = "☠", show = "dungeon" }),
 	entry("guild", Config.Onboarding.hud.guild, { icon = "🚩", window = "guild", mark = "guild" }),

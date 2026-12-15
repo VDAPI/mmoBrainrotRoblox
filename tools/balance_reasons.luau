@@ -9596,6 +9596,8 @@ return {
 			{
 				session = "2026-12-15",
 				why = "Łowca A P0: seed of the Falconer's direction skill Dive (no node opens it yet; P4 sets the numbers)",
+			},
+		},
 		["Quests/Main:byId.arrival.objectives[1].n"] = {
 			{
 				session = "2026-12-15",

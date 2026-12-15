@@ -6972,3 +6972,15 @@
   kierunki `marksman`/`trapper`/`scout`, podgałęzie `kingslayer`/`bountyHunter`, `snarer`/`poisoner`, `guide`/`skirmisher`.
 - `CombatService.RegisterShotModifier` / `RegisterIncomingModifier` / `ShotPierce` / sygnał `Dodged`: bez rejestracji
   zachowanie bez zmian. Trofea (`character.hunt`) wiązane, 40/tydz., nigdy w sklepie za Robux (paywall.spec).
+
+### start-R02: pierwsza godzina gracza (właściciel przyjął audyt „audyt-start”, 2026-12-15)
+- Pierwsza walka w 2. minucie: quest `arrival` = przegoń 3 prywatne gobliny-złodziei na targu (`Logic/TutorialRaid`,
+  atrybut `RaidOwner`); łańcuch arrival → portal → pierwsze polowanie → Lekarka → Kowal → gearUp (+1 na nową broń).
+- Scena przybycia przy pierwszym wejściu (pomijalna, `Data/Cutscenes.INTRO`); `IntroService` jako jedyny ustawia
+  atrybut `VaelIntroDone`, na który czeka krok 1 samouczka (bezpiecznik 30 s). Zwiastun mrozu po 5 zabiciach na Łąkach.
+- Złota strzałka do poz. 20; gdy fabuła czeka: wątki poboczne przed kontraktami. Prezenty: 3 kamienie milowe
+  (poz. 3 moment umiejętności, poz. 7 `trail_scout`, poz. 10 pożyczony koń na 30 min).
+- Jedna karta awansu zamiast toastów; karty „Nowe!” czekają do końca walki; HUD odsłaniany wg `Config.Onboarding.hud`,
+  od `hudPeek` 18 szare z kłódką. Okno pierwszego cennego łupu i nagrody dnia (raz) otwierają się same.
+- Ekrany wczytywania, podróży, jaskini, bossa i odrodzenia = jeden moduł `ReplicatedFirst.Gate` (restart `rojo serve`).
+- Kreator: „Utwórz i graj” wchodzi od razu; imię losuje serwer (`NameGen`); czwarta klasa po polsku „Kapłan”.
