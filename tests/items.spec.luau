@@ -925,7 +925,7 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 		heavycrossbow = { "marksman" },
 		quiver = { "marksman", "trapper", "scout" },
 		wand = { "destroyer", "arcanist" },
-		staff = { "destroyer" },
+		staff = { "destroyer", "runist" }, -- drzewka 2.0: the Runist's icon weapon (Data/Paths/MageTree)
 		runestaff = { "arcanist" },
 		tome = { "arcanist" },
 		orb = { "destroyer" },

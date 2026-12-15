@@ -140,6 +140,13 @@ local list: { TitleDef } = {
 		req = { kind = "mainPath", path = "arcanist" },
 		color = "#A884FF",
 	},
+	-- drzewka 2.0: the Mage's third direction (Data/Paths/MageTree)
+	{
+		id = "path_runist",
+		nameKey = "title.path_runist",
+		req = { kind = "mainPath", path = "runist" },
+		color = "#5FC9B0",
+	},
 	-- S121: published on the wiki together with the VIP article (S131)
 	{ id = "vip", nameKey = "title.vip", req = { kind = "vip" }, color = "#F2C94C" },
 	-- S123 (DESIGN-17 §4): bought titles (Data/Cosmetics kind "title"); names unlike the ranking and arena titles of

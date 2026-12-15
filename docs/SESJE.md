@@ -17031,3 +17031,12 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
 - Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
 - Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.
+
+## 2026-12-15 drzewka 2.0 Mag: integracja i przełączenie (gałąź zespol/drzewka/mag-int)
+- Scalone: `zespol/drzewka/mag` (dane + okno K), `mag-arcanist` (z Niszczycielem), `mag-runist`, `origin/main` (silnik).
+- `Data/Paths/Mage.luau` → `return require("./MageTree")`; `MageTree`: rzędy 30 / 88 jako `choice`, buildy wzorcowe;
+  `Data/Skills/Mage` unlock 10 / 40; `Data/Titles` + teksty `title.path_runist`; 22 krótkie opisy węzłów (`.short`).
+- `Logic/TreeLayout`: most z `node.node.bridge` (widok `PathView.tree`), rząd z `choice` z widoku.
+- Testy: `paths.spec` (stare reguły tylko dla klas w starym modelu, nowe testy drzewa Maga), `tree.spec` (przykład starej
+  klasy: Kapłan), `skills.spec`, `titles.spec`, `items.spec`, `treelayout.spec` (prawdziwy widok Maga);
+  `tools/WikiData/Skills` (poziom rzędu drzewa); `balance_reasons` (Paths/Mage, DestroyerRules, unlocki).

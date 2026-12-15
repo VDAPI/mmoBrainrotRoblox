@@ -53,6 +53,12 @@
 
 ## Niedokończone (kod)
 
+- **Drzewka 2.0 Mag (2026-12-15, gałąź `zespol/drzewka/mag-int`, nie na `main`):** Mag na `MageTree`, ale model balansu
+  (`tests/Balance`, `SkillModel`, fixture 1–20) zna tylko stare ścieżki Maga: baza klasy kupuje rzędy 1–2 każdego
+  kierunku, nowe haki niewycenione, pasma T-SK4 / S147 / regiony poza zakresem (ok. 95 testów balansu). Czeka na sesję
+  balansu. Silnik: `bridgeMax`, polish + choice, most niekupowalny dla właściciela. Okno K bez przycisku „Wybierz”
+  (Mag: `firstPoint`); wiki planer v3 nie rysuje drzewa 2.0 (eksport działa).
+
 - **Elity (audyt 2026-12-15):** pierścień i iskry pod elitą, gwiazdki na minimapie, „Więcej ›” w ramce celu, baner Elity
   II i przywódcy stad w łowiskach nieobejrzane w Studio Play (wielkość pierścienia na modelach Tripo, liczba przywódców
   na mapie, łowy przy przywódcy). Bez portretu Elity II na karcie mapy i bez ruchu Elity II zależnego od rodziny.

@@ -1057,7 +1057,7 @@ function Skills.skillVectors(paths: { any }, seed: number, hidden: { [string]: b
 				for r, row in path.rows do
 					for _, node in row.nodes do
 						if node.kind == "skill" and node.skill and visible(node.skill) then
-							local level = PathData.ROWS[r].level
+							local level = row.level or PathData.ROWS[r].level -- drzewka 2.0: a tree row has its own level
 							local c = make(maxLevel, {})
 							greedy(PathLogic, c, path, r - 1)
 							c.path.nodes[node.id] = 1

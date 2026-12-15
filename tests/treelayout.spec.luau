@@ -186,6 +186,46 @@ describe("TreeLayout", function()
 		expect((TreeLayout.findNode(v, "guardian_t_1a"))).toBe(v.directions[1].trunk[1].nodes[1])
 	end)
 
+	it("the real view of the Mage tree (PathView.tree): bridges, the master choice, the other directions", function()
+		local Paths = require("../src/shared/Logic/Paths")
+		local PathView = require("../src/shared/Logic/PathView")
+		local c: any = { class = "Mage", level = 100, path = { nodes = {}, bp = {} } }
+		for _, id in
+			{
+				"destroyer_elementalVortex",
+				"destroyer_spill",
+				"destroyer_hordes",
+				"destroyer_trace",
+				"destroyer_mantle",
+				"destroyer_burden",
+			}
+		do
+			c.path = Paths.buy(c, id)
+		end
+		local view = PathView.tree(c, { main = "staff", element = "fire" })
+		local m = TreeLayout.build(view, { width = 920 })
+		expect(m.mode).toBe("tree")
+		expect(m.dir).toBe("destroyer")
+		expect(m.branch).toBe("doom")
+		local f = m.focus :: TreeLayout.DirectionModel
+		expect(#f.columns).toBe(2)
+		expect(f.columns[1].main).toBe(true)
+		expect(f.columns[1].rows[9].choice).toBe(true)
+		-- the Destroyer's own bridge row (for the others) and an open bridge in the Arcanist's trunk
+		local bridges = 0
+		for _, n in f.trunk[6].nodes do
+			bridges += if n.bridge then 1 else 0
+		end
+		expect(bridges).toBe(2)
+		local arcanist: any = nil
+		for _, o in m.others do
+			if o.id == "arcanist" then
+				arcanist = o
+			end
+		end
+		expect(arcanist ~= nil and arcanist.bridge).toBe(true)
+	end)
+
 	it("tolerates missing fields", function()
 		local m = TreeLayout.build({}, { width = 400 })
 		expect(m.mode).toBe("pick")

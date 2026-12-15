@@ -386,7 +386,7 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "elementalVortex",
 		path = "destroyer",
-		unlock = 26,
+		unlock = 10,
 		maxLevel = 10,
 		type = "circleSelf",
 		delivery = "melee",
@@ -409,7 +409,7 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "cataclysm",
 		path = "destroyer",
-		unlock = 60,
+		unlock = 40,
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
@@ -492,7 +492,7 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "arcaneDischarge",
 		path = "arcanist",
-		unlock = 26,
+		unlock = 10,
 		maxLevel = 10,
 		type = "projectile",
 		delivery = "ranged",
@@ -510,7 +510,7 @@ return Build.class("Mage", "mana", "magic", {
 	{
 		id = "arcaneTorrent",
 		path = "arcanist",
-		unlock = 60,
+		unlock = 40,
 		maxLevel = 10,
 		type = "beam",
 		delivery = "ranged",

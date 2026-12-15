@@ -459,7 +459,7 @@ T.describe("Drzewka 2.0: migration (§5)", function()
 		local m = P.migrateTree(char(5))
 		T.expect(m.respec).toBe(false)
 		T.expect(m.versions.Warrior).toBe(1)
-		T.expect(GamePaths.migrateTree({ class = "Mage", level = 5, path = { nodes = {}, bp = {} } })).toBeNil()
+		T.expect(GamePaths.migrateTree({ class = "Cleric", level = 5, path = { nodes = {}, bp = {} } })).toBeNil()
 	end)
 end)
 
@@ -499,7 +499,7 @@ T.describe("Drzewka 2.0: PathView.tree (§6)", function()
 		T.expect(ks.reasonKey).toBe("paths.error.level")
 		T.expect(guard.trunk[2].nodes[2].reasonKey).toBe("paths.error.choice")
 		-- an old class has no tree view
-		T.expect(PathView.tree({ class = "Mage", level = 40, path = { nodes = {}, bp = {} } })).toBeNil()
+		T.expect(PathView.tree({ class = "Cleric", level = 40, path = { nodes = {}, bp = {} } })).toBeNil()
 	end)
 
 	T.it("a bought node without its weapon is inactive with a reason", function()

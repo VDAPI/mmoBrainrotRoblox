@@ -23,6 +23,7 @@
     {"color":"#7EC4E0","id":"path_scout","name":{"en":"Scout","pl":"Zwiadowca"},"req":{"kind":"mainPath","path":"scout"}},
     {"color":"#E0743C","id":"path_destroyer","name":{"en":"Destroyer","pl":"Niszczyciel"},"req":{"kind":"mainPath","path":"destroyer"}},
     {"color":"#A884FF","id":"path_arcanist","name":{"en":"Arcanist","pl":"Arkanista"},"req":{"kind":"mainPath","path":"arcanist"}},
+    {"color":"#5FC9B0","id":"path_runist","name":{"en":"Runist","pl":"Runista"},"req":{"kind":"mainPath","path":"runist"}},
     {"color":"#F2C94C","id":"vip","name":{"en":"VIP","pl":"VIP"},"req":{"kind":"vip"}},
     {"color":"#F0D27A","id":"weekly_diligent","name":{"en":"Most Diligent of the Week","pl":"Najpilniejszy Tygodnia"},"req":{"days":7,"kind":"timed"}},
     {"color":"#E8C66A","id":"guild_patron","name":{"en":"Guild Patron","pl":"Mecenas Gildii"},"req":{"kind":"timed"}},

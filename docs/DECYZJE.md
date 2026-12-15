@@ -7119,3 +7119,15 @@
 - Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
 - Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
   (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).
+
+## Drzewka 2.0 Mag: przełączenie na MageTree (2026-12-15, gałąź zespol/drzewka/mag-int)
+- `Data/Paths/Mage` zwraca `MageTree` (TreeDef, version 1). Unlock: Wir i Wyładowanie 10, Kataklizm i Strumień 40.
+- Silnik nie zna jeszcze `layout.bridgeMax` ani rzędu „polish + choice”, a właściciel kierunku może kupić własny most
+  (KONTRAKT §1.1). Do poprawki silnika: rząd mostów (30) i rząd mistrzowski (88) mają `kind = "choice"` (88: `need` 24
+  wymaga zwornika i rzędu 72, więc działa jak polish; pole `polish = true` czeka na silnik); `bridgeMax` zostaje w danych.
+- Buildy wzorcowe Maga (10 starych id) przeniesione do `MageTree` na nowe węzły (Zagłada / Egzekutor jako główne, 3 rzędy
+  Burzy / Pojedynkowicza jako boczna); model balansu nie wycenia nowych haków i nie zna bazy klasy w nowym modelu
+  (`SkillModel.BASE` kupuje rzędy 1–2 każdego kierunku): pasma balansu Maga wymagają sesji balansu.
+- Wartość węzła Odłamki: `shardSplash` (klucz `shards` jest zakazany na wiki, `WikiData/Leak`); hak dalej `shards`.
+- Tytuł `path_runist` (bez grafiki w atlasie `tytuly/`). Węzeł Więzy po angielsku „Binding” (kolizja odmiany z cechą
+  Bonebreaker w `data.spec`).

@@ -106,6 +106,14 @@ function TreeLayout.nodeState(node: any): NodeState
 	return "locked"
 end
 
+-- A bridge node: the view's own flag, else the node data PathView carries in `node` (KONTRAKT §6: `node.bridge`).
+local function isBridge(node: any): boolean
+	if node.bridge ~= nil and node.bridge ~= false then
+		return true
+	end
+	return type(node.node) == "table" and node.node.bridge ~= nil and node.node.bridge ~= false
+end
+
 local function nodeModel(node: any): NodeModel
 	return {
 		id = str(node.id) or "",
@@ -120,7 +128,7 @@ local function nodeModel(node: any): NodeModel
 			then str(node.inactiveKey) or "paths.node.inactive"
 			else nil,
 		drawbackKey = str(node.drawbackKey),
-		bridge = node.bridge ~= nil and node.bridge ~= false,
+		bridge = isBridge(node),
 	}
 end
 
@@ -136,7 +144,8 @@ local function rowModels(rows: any, dimFrom: number?, dimKinds: { [string]: bool
 			index = i,
 			level = num(row.level, 0),
 			kind = kind,
-			choice = kind == "choice",
+			-- a polish row may be a choice too (the view's `choice` flag)
+			choice = kind == "choice" or row.choice == true,
 			keystone = kind == "keystone",
 			dim = (dimFrom ~= nil and i >= dimFrom) or (dimKinds ~= nil and dimKinds[kind] == true),
 			reasonKey = str(row.reasonKey),
@@ -205,7 +214,7 @@ local function hasBridge(dir: any): boolean
 	local function scan(rows: any): boolean
 		for _, row in list(rows) do
 			for _, node in list(row.nodes) do
-				if node.bridge and (node.can == true or num(node.rank, 0) > 0) then
+				if isBridge(node) and (node.can == true or num(node.rank, 0) > 0) then
 					return true
 				end
 			end

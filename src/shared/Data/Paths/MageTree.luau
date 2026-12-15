@@ -7,9 +7,10 @@
 -- Every node has one rank and costs 2-8 points: trunk 12 + branch 14 + keystone 4 + master 14 = 44 of the 50 points
 -- of level 100; the side branch (6) and a bridge (4) tempt for the other 6 (54 in all, so 4 always stay unbought).
 -- Nodes marked ELEMENT change with the weapon's element (`variants`, weapon.element = fire / ice / lightning).
--- `todo` = a mechanic no hook covers yet; the list with files and sizes: zespol/drzewka/mag/WDROZENIE.md. Until the
--- engine (Logic/Paths, Paths/Types TreeDef) is on main this file is loaded by nothing but the checks; then
--- Data/Paths/Mage returns it (and the skill unlocks move: Vortex and Discharge to 10, Cataclysm and Torrent to 40).
+-- `todo` = a mechanic no hook covers yet; the list with files and sizes: zespol/drzewka/mag/WDROZENIE.md.
+-- Data/Paths/Mage returns this file (2026-12-15; skill unlocks: Vortex, Discharge and Rune of Weaving 10, Cataclysm and
+-- Torrent 40). Engine gaps (KONTRAKT 5a, fixed by the engine thread): `layout.bridgeMax` (one bridge per character) is
+-- not enforced and a direction's owner may buy its own bridges, so each bridge row is a choice (one of the two).
 
 local SkillData = require("../Skills")
 
@@ -109,8 +110,10 @@ local function branchRows(
 		row(52, 11, "normal", { r52 }),
 		row(60, 14, "keystone", { key }),
 		row(72, 18, "polish", { r72 }),
-		-- one of the two (QUESTION for the engine: a polish row with two nodes is a choice; `choice` marks it)
-		row(88, 24, "polish", r88, { choice = true }),
+		-- one of the two after the keystone. The engine has no "polish + choice" row yet (KONTRAKT 5a), so it is a choice
+		-- row: its need (24 branch points) is reachable only with the keystone and row 72 bought, so it stays a
+		-- keystone-only row of the main branch. `polish = true` marks it for the engine fix (WDROZENIE, questions).
+		row(88, 24, "choice", r88, { polish = true }),
 	}
 end
 
@@ -197,10 +200,10 @@ local destroyer = {
 			}),
 		}),
 		-- bridges of the other directions into the Destroyer's column
-		row(30, 0, "normal", {
+		row(30, 0, "choice", {
 			bridge(D, "shards", A, "✳", {
-				values = { shards = 30, shardsRadius = 6 },
-				passive = { hooks = { shards = "shards", shardsRadius = "shardsRadius" } },
+				values = { shardSplash = 30, shardsRadius = 6 }, -- not "shards" (a wiki-forbidden key, Leak)
+				passive = { hooks = { shards = "shardSplash", shardsRadius = "shardsRadius" } },
 			}),
 			bridge(D, "blastRunes", R, "☄", {
 				values = { blastRunes = 2 },
@@ -448,7 +451,7 @@ local arcanist = {
 				modify = { skill = "evocation", bp = { empower = { pct = ref("invocation"), uses = 3 } } },
 			}),
 		}),
-		row(30, 0, "normal", {
+		row(30, 0, "choice", {
 			bridge(A, "shard", D, "✴", {
 				values = { shardMin = 3, shardRadius = 4, shardPct = 50 },
 				passive = { hooks = { shardMin = "shardMin", shardRadius = "shardRadius", shardPct = "shardPct" } },
@@ -700,7 +703,7 @@ local runist = {
 				passive = { hooks = { anchor = "anchor" } },
 			}),
 		}),
-		row(30, 0, "normal", {
+		row(30, 0, "choice", {
 			bridge(R, "spillRune", D, "≈", {
 				values = { spillRune = 3 },
 				-- an enemy dying with your status (Spill's moment) leaves the slowing rune (Skills/Tree/Runist)
@@ -855,6 +858,636 @@ local runist = {
 			),
 		},
 	},
+}
+
+-- Reference builds (balance model only, never the game or the wiki; tests/Balance, tests/SkillModel) ------------------
+-- drzewka 2.0 (2026-12-15): the ten builds of the old Data/Paths/Mage keep their ids, weapons, breakpoints, rotations,
+-- rank orders and bars; their nodes are the new tree's in row order: the Destroyer's main branch Doom (it has
+-- Cataclysm) with the first three rows of Storm, the Arcanist's main branch Executor (Arcane Torrent) with the first
+-- three rows of Duelist (44 + 6 = 50 points). The model does not price most new hooks yet (WDROZENIE); the balance
+-- sessions tune the builds, and the Runist gets its own when its numbers are modelled.
+
+local function build(
+	id: string,
+	main: string,
+	stats: { [string]: number },
+	nodes: { { any } },
+	bp: { [string]: "a" | "b" },
+	rotation: { { [string]: any } },
+	areaCap: number?,
+	element: string?,
+	ranks: { string }?,
+	bar: { string }?
+): any
+	return {
+		id = id,
+		bar = bar,
+		areaCap = areaCap,
+		weapon = { main = main, element = element },
+		nodes = nodes,
+		bp = bp,
+		stats = stats,
+		rotation = rotation,
+		ranks = ranks,
+	}
+end
+
+local function destroyerNodes(row16: string, row24: string): { { any } }
+	return {
+		{ "destroyer_elementalVortex", 1 },
+		{ "destroyer_spill", 1 },
+		{ row16, 1 },
+		{ "destroyer_trace", 1 },
+		{ row24, 1 },
+		{ "destroyer_burden", 1 },
+		{ "destroyer_gravity", 1 },
+		{ "destroyer_calm", 1 },
+		{ "destroyer_cataclysm", 1 },
+		{ "destroyer_detonation", 1 },
+		{ "destroyer_doomEcho", 1 },
+		{ "destroyer_apocalypse", 1 },
+		{ "destroyer_skyfire", 1 },
+		{ "destroyer_starCrater", 1 },
+		-- the side branch (Storm) last: its points never decide the main branch
+		{ "destroyer_chain", 1 },
+		{ "destroyer_tailwind", 1 },
+		{ "destroyer_wrath", 1 },
+	}
+end
+
+-- The base breakpoints both boss builds take (ROZWOJ 12.2: B is single target and damage).
+local BASE_BOSS_BP: { [string]: "a" | "b" } = {
+	["firebolt:5"] = "b",
+	["firebolt:10"] = "b",
+	["fireball:10"] = "b",
+	["meteor:5"] = "b",
+	["iceShard:5"] = "b",
+	["iceShard:10"] = "b",
+	["chainLightning:5"] = "b",
+	["chainLightning:10"] = "b",
+	["firewall:5"] = "b",
+	["firewall:10"] = "b",
+	["frostNova:10"] = "b",
+}
+
+local function withBase(extraBp: { [string]: any }): { [string]: "a" | "b" }
+	local out: { [string]: any } = table.clone(BASE_BOSS_BP)
+	for key, option in extraBp do
+		out[key] = option
+	end
+	return out
+end
+
+-- S140: the fire pool of the area variant: A options (area and burn), Rain of Meteors' 10B
+local FIRE_AREA_BP: { [string]: "a" | "b" } = {
+	["flameWave:5"] = "a",
+	["flameWave:10"] = "a",
+	["pyroblast:5"] = "a",
+	["pyroblast:10"] = "a",
+	["combustion:5"] = "b",
+	["combustion:10"] = "b",
+	["immolate:5"] = "a",
+	["immolate:10"] = "b",
+	["meteorStorm:10"] = "b",
+}
+-- S140: the fire pool of the single-target variant: B options
+local FIRE_SINGLE_BP: { [string]: "a" | "b" } = {
+	["flameWave:5"] = "b",
+	["flameWave:10"] = "b",
+	["pyroblast:5"] = "b",
+	["pyroblast:10"] = "b",
+	["combustion:5"] = "b",
+	["combustion:10"] = "b",
+	["immolate:5"] = "b",
+	["immolate:10"] = "b",
+}
+
+-- S141: the ice pool of the area variant: B (damage) options but Frozen Orb's and Glacial Spike's 5A (radius, splash),
+-- Deep Freeze's 10A (more freezes) and Blizzard's 5A (one more wave)
+local ICE_AREA_BP: { [string]: "a" | "b" } = {
+	["hailstorm:5"] = "b",
+	["hailstorm:10"] = "b",
+	["glacialSpike:5"] = "a",
+	["glacialSpike:10"] = "b",
+	["frozenOrb:5"] = "a",
+	["frozenOrb:10"] = "b",
+	["deepFreeze:5"] = "b",
+	["deepFreeze:10"] = "a",
+	["shatter:5"] = "a",
+	["shatter:10"] = "b",
+	["blizzard:5"] = "a",
+	["blizzard:10"] = "b",
+}
+-- S141: the ice pool of the single-target variant: B options
+local ICE_SINGLE_BP: { [string]: "a" | "b" } = {
+	["hailstorm:5"] = "b",
+	["hailstorm:10"] = "b",
+	["glacialSpike:5"] = "b",
+	["glacialSpike:10"] = "b",
+	["frozenOrb:5"] = "b",
+	["frozenOrb:10"] = "b",
+	["deepFreeze:5"] = "b",
+	["deepFreeze:10"] = "b",
+	["shatter:5"] = "b",
+	["shatter:10"] = "b",
+	["blizzard:5"] = "b",
+	["blizzard:10"] = "b",
+}
+
+-- S142: the lightning pool of the area variant: A options of the area skills (jumps, bolts, radius, splash, width), B
+-- of the rest
+local LIGHTNING_AREA_BP: { [string]: "a" | "b" } = {
+	["lightningBolt:5"] = "b",
+	["lightningBolt:10"] = "b",
+	["chainLightning:5"] = "a",
+	["chainLightning:10"] = "b",
+	["staticShock:5"] = "b",
+	["staticShock:10"] = "b",
+	["thunderStrike:5"] = "a",
+	["thunderStrike:10"] = "b",
+	["firewall:5"] = "a",
+	["firewall:10"] = "b",
+	["ballLightning:5"] = "a",
+	["ballLightning:10"] = "b",
+	["lightningLance:5"] = "b",
+	["lightningLance:10"] = "b",
+	["tempest:5"] = "a",
+	["tempest:10"] = "b",
+}
+-- S142: the lightning pool of the single-target variant: B options
+local LIGHTNING_SINGLE_BP: { [string]: "a" | "b" } = {
+	["lightningBolt:5"] = "b",
+	["lightningBolt:10"] = "b",
+	["staticShock:5"] = "b",
+	["staticShock:10"] = "b",
+	["thunderStrike:5"] = "b",
+	["thunderStrike:10"] = "b",
+	["ballLightning:5"] = "b",
+	["ballLightning:10"] = "b",
+	["lightningLance:5"] = "b",
+	["lightningLance:10"] = "b",
+	["tempest:5"] = "b",
+	["tempest:10"] = "b",
+}
+
+local function merged(a: { [string]: any }, b: { [string]: any }): { [string]: "a" | "b" }
+	local out: { [string]: any } = table.clone(a)
+	for key, option in b do
+		out[key] = option
+	end
+	return out
+end
+
+-- S140: the skill ranks of the fire variants, bought in this order (DESIGN-18 §13): the rotation's core first, the
+-- passives at their unlock, utility last (the model never casts Blink, Ember Shield or Mana Shield)
+local FIRE_AREA_RANKS = {
+	"fireball",
+	"firebolt",
+	"flameWave",
+	"pyroblast",
+	"kindling",
+	"meteor",
+	"elementalVortex",
+	"combustion",
+	"immolate",
+	"focus",
+	"phoenixHeart",
+	"meteorStorm",
+	"cataclysm",
+	"evocation",
+	"blink",
+	"emberShield",
+	"manaShield",
+}
+local FIRE_SINGLE_RANKS = {
+	"firebolt",
+	"fireball",
+	"pyroblast",
+	"flameWave",
+	"kindling",
+	"meteor",
+	"arcaneDischarge",
+	"immolate",
+	"combustion",
+	"focus",
+	"phoenixHeart",
+	"arcaneTorrent",
+	"meteorStorm",
+	"evocation",
+	"blink",
+	"emberShield",
+	"manaShield",
+}
+
+-- S141: the skill ranks of the ice variants (the same rule as the fire ones)
+local ICE_AREA_RANKS = {
+	"hailstorm",
+	"iceShard",
+	"frostNova",
+	"glacialSpike",
+	"wintersGrip",
+	"frozenOrb",
+	"elementalVortex",
+	"deepFreeze",
+	"shatter",
+	"focus",
+	"iceBlood",
+	"blizzard",
+	"cataclysm",
+	"evocation",
+	"blink",
+	"iceBarrier",
+	"manaShield",
+}
+local ICE_SINGLE_RANKS = {
+	"iceShard",
+	"glacialSpike",
+	"hailstorm",
+	"frostNova",
+	"wintersGrip",
+	"arcaneDischarge",
+	"deepFreeze",
+	"shatter",
+	"focus",
+	"frozenOrb",
+	"iceBlood",
+	"arcaneTorrent",
+	"blizzard",
+	"evocation",
+	"blink",
+	"iceBarrier",
+	"manaShield",
+}
+
+-- S142: the skill ranks of the lightning variants (the same rule as the fire and ice ones)
+local LIGHTNING_AREA_RANKS = {
+	"chainLightning",
+	"lightningBolt",
+	"staticShock",
+	"thunderStrike",
+	"overcharge",
+	"firewall",
+	"elementalVortex",
+	"ballLightning",
+	"lightningLance",
+	"focus",
+	"conductor",
+	"tempest",
+	"cataclysm",
+	"evocation",
+	"blink",
+	"stormArmor",
+	"manaShield",
+}
+local LIGHTNING_SINGLE_RANKS = {
+	"lightningBolt",
+	"thunderStrike",
+	"chainLightning",
+	"staticShock",
+	"overcharge",
+	"arcaneDischarge",
+	"firewall",
+	"lightningLance",
+	"focus",
+	"conductor",
+	"ballLightning",
+	"arcaneTorrent",
+	"tempest",
+	"evocation",
+	"blink",
+	"stormArmor",
+	"manaShield",
+}
+
+-- S147 (DESIGN-18 §4.1, §13): the 8 slots of the bar of the element variants in priority (the first ones the character
+-- can cast at a level); the mean builds of three elements cast at most 8 actives of one pool anyway
+local FIRE_AREA_BAR = {
+	"meteorStorm",
+	"cataclysm",
+	"elementalVortex",
+	"meteor",
+	"flameWave",
+	"combustion",
+	"fireball",
+	"pyroblast",
+	"immolate",
+	"firebolt",
+}
+local FIRE_SINGLE_BAR = {
+	"arcaneTorrent",
+	"arcaneDischarge",
+	"pyroblast",
+	"immolate",
+	"combustion",
+	"meteor",
+	"fireball",
+	"firebolt",
+	"evocation",
+}
+local ICE_AREA_BAR = {
+	"blizzard",
+	"cataclysm",
+	"elementalVortex",
+	"frozenOrb",
+	"hailstorm",
+	"frostNova",
+	"glacialSpike",
+	"deepFreeze",
+	"shatter",
+	"iceShard",
+}
+local ICE_SINGLE_BAR = {
+	"arcaneTorrent",
+	"arcaneDischarge",
+	"deepFreeze",
+	"glacialSpike",
+	"shatter",
+	"frostNova",
+	"iceShard",
+	"frozenOrb",
+	"hailstorm",
+	"evocation",
+}
+local LIGHTNING_AREA_BAR = {
+	"tempest",
+	"cataclysm",
+	"elementalVortex",
+	"firewall",
+	"ballLightning",
+	"chainLightning",
+	"thunderStrike",
+	"lightningLance",
+	"staticShock",
+	"lightningBolt",
+}
+local LIGHTNING_SINGLE_BAR = {
+	"arcaneTorrent",
+	"arcaneDischarge",
+	"thunderStrike",
+	"lightningLance",
+	"staticShock",
+	"firewall",
+	"chainLightning",
+	"lightningBolt",
+	"evocation",
+}
+
+destroyer.reference = {
+	build(
+		"destroyerExp",
+		"staff", -- the balance model averages the three elements (ROZWOJ 12.7)
+		destroyer.statPlan :: any,
+		destroyerNodes("destroyer_hordes", "destroyer_cascade"),
+		{ ["firewall:10"] = "b", ["meteorStorm:10"] = "b" },
+		{
+			{ skill = "elementalVortex", minEnemies = 2 },
+			{ skill = "cataclysm" },
+			{ skill = "meteorStorm" },
+			{ skill = "meteor" },
+			{ skill = "frostNova", minEnemies = 2 },
+			{ skill = "firewall" },
+			{ skill = "fireball" },
+			{ skill = "chainLightning" },
+			{ skill = "iceShard" },
+			{ skill = "lightningBolt" }, -- S142: the lightning pool's S1 (Fire Bolt is fire only)
+			{ skill = "firebolt" },
+		},
+		3.0
+	),
+	build(
+		"destroyerBoss",
+		"staff",
+		destroyer.statPlan :: any,
+		destroyerNodes("destroyer_focusRing", "destroyer_mantle"),
+		withBase({
+			["meteorStorm:5"] = "b",
+			["meteorStorm:10"] = "b",
+			["elementalVortex:5"] = "b",
+			["cataclysm:5"] = "b",
+			["cataclysm:10"] = "b",
+		}),
+		-- ROZWOJ gives no boss rotation: every damaging spell on cooldown, the strongest first
+		{
+			{ skill = "cataclysm" },
+			{ skill = "meteorStorm" },
+			{ skill = "meteor" },
+			{ skill = "firewall" },
+			{ skill = "frostNova" },
+			{ skill = "elementalVortex" },
+			{ skill = "fireball" },
+			{ skill = "chainLightning" },
+			-- S142: the S2 and K1 of every pool (every damaging spell on cooldown, the strongest first)
+			{ skill = "thunderStrike" },
+			{ skill = "pyroblast" },
+			{ skill = "glacialSpike" },
+			{ skill = "staticShock" },
+			{ skill = "flameWave" },
+			{ skill = "iceShard" },
+			{ skill = "lightningBolt" },
+			{ skill = "firebolt" },
+		},
+		3.0
+	),
+	-- S140: the Destroyer with a fire weapon (the fire pool alone): area first, burns stacked for Combustion
+	build(
+		"destroyerFire",
+		"staff",
+		destroyer.statPlan :: any,
+		destroyerNodes("destroyer_hordes", "destroyer_cascade"),
+		FIRE_AREA_BP,
+		{
+			{ skill = "elementalVortex", minEnemies = 2 },
+			{ skill = "cataclysm" },
+			{ skill = "meteorStorm" },
+			{ skill = "meteor" },
+			{ skill = "flameWave" },
+			{ skill = "combustion" },
+			{ skill = "fireball" },
+			{ skill = "pyroblast" },
+			{ skill = "immolate" },
+			{ skill = "firebolt" },
+		},
+		3.0,
+		"fire",
+		FIRE_AREA_RANKS,
+		FIRE_AREA_BAR
+	),
+	-- S141: the Destroyer with an ice weapon (the ice pool alone): area and slows first, freezes for Shatter
+	build(
+		"destroyerIce",
+		"staff",
+		destroyer.statPlan :: any,
+		destroyerNodes("destroyer_hordes", "destroyer_cascade"),
+		merged(withBase({}), ICE_AREA_BP),
+		{
+			{ skill = "elementalVortex", minEnemies = 2 },
+			{ skill = "cataclysm" },
+			{ skill = "blizzard" },
+			{ skill = "frozenOrb" },
+			{ skill = "hailstorm" },
+			{ skill = "frostNova", minEnemies = 2 },
+			{ skill = "deepFreeze" },
+			{ skill = "glacialSpike" },
+			{ skill = "shatter" },
+			{ skill = "iceShard" },
+		},
+		3.0,
+		"ice",
+		ICE_AREA_RANKS,
+		ICE_AREA_BAR
+	),
+	-- S142: the Destroyer with a lightning weapon (the lightning pool alone): area first, jumps and bolts
+	build(
+		"destroyerLightning",
+		"staff",
+		destroyer.statPlan :: any,
+		destroyerNodes("destroyer_hordes", "destroyer_cascade"),
+		merged(withBase({}), LIGHTNING_AREA_BP),
+		{
+			{ skill = "elementalVortex", minEnemies = 2 },
+			{ skill = "cataclysm" },
+			{ skill = "tempest" },
+			{ skill = "firewall" },
+			{ skill = "ballLightning" },
+			{ skill = "chainLightning" },
+			{ skill = "thunderStrike" },
+			{ skill = "lightningLance" },
+			{ skill = "staticShock" },
+			{ skill = "lightningBolt" },
+		},
+		3.0,
+		"lightning",
+		LIGHTNING_AREA_RANKS,
+		LIGHTNING_AREA_BAR
+	),
+}
+
+-- Arcanist ------------------------------------------------------------------------------------------------------
+-- S140: Arcane Ward and Quick Discharge for the moved skill nodes, Arcane Mind's two more ranks (will 3 -> 1).
+local function arcanistNodes(row16: string): { { any } }
+	return {
+		{ "arcanist_arcaneDischarge", 1 },
+		{ "arcanist_recoup", 1 },
+		{ row16, 1 },
+		{ "arcanist_brand", 1 },
+		{ "arcanist_invocation", 1 },
+		{ "arcanist_manaWell", 1 },
+		{ "arcanist_execution", 1 },
+		{ "arcanist_pierce", 1 },
+		{ "arcanist_arcaneTorrent", 1 },
+		{ "arcanist_unbroken", 1 },
+		{ "arcanist_fuel", 1 },
+		{ "arcanist_lastDrop", 1 },
+		{ "arcanist_torrentEcho", 1 },
+		{ "arcanist_decay", 1 },
+		-- the side branch (Duelist) last: its points never decide the main branch
+		{ "arcanist_mirror", 1 },
+		{ "arcanist_shadowStep", 1 },
+		{ "arcanist_powerWindow", 1 },
+	}
+end
+
+local ARCANIST_ROTATION: { { [string]: any } } = {
+	{ skill = "evocation", maxManaPct = 35 },
+	{ skill = "arcaneDischarge", minCharges = 4 },
+	{ skill = "arcaneTorrent", minManaPct = 90 }, -- "at full mana", with room for regeneration
+	{ skill = "meteor" },
+	{ skill = "fireball" },
+	{ skill = "firewall" },
+	{ skill = "frostNova" },
+	{ skill = "chainLightning" },
+	{ skill = "iceShard" },
+	{ skill = "lightningBolt" }, -- S142
+	{ skill = "firebolt" },
+}
+
+arcanist.reference = {
+	build(
+		"arcanistBoss",
+		"runestaff",
+		arcanist.statPlan :: any,
+		arcanistNodes("arcanist_resonance"),
+		withBase({}),
+		ARCANIST_ROTATION
+	),
+	build(
+		"arcanistOverload",
+		"runestaff",
+		arcanist.statPlan :: any,
+		arcanistNodes("arcanist_overflow"),
+		withBase({}),
+		ARCANIST_ROTATION
+	),
+	-- S140: the Arcanist with a fire weapon: one target at range (no Flame Wave), Pyroblast and Immolate on stacked burns
+	build(
+		"arcanistFire",
+		"runestaff",
+		arcanist.statPlan :: any,
+		arcanistNodes("arcanist_resonance"),
+		merged(withBase({}), FIRE_SINGLE_BP),
+		{
+			{ skill = "evocation", maxManaPct = 35 },
+			{ skill = "arcaneDischarge", minCharges = 4 },
+			{ skill = "arcaneTorrent", minManaPct = 90 },
+			{ skill = "pyroblast" },
+			{ skill = "immolate" },
+			{ skill = "combustion" },
+			{ skill = "meteor" },
+			{ skill = "fireball" },
+			{ skill = "firebolt" },
+		},
+		nil,
+		"fire",
+		FIRE_SINGLE_RANKS,
+		FIRE_SINGLE_BAR
+	),
+	-- S141: the Arcanist with an ice weapon: one target, Deep Freeze then Glacial Spike and Shatter on the frozen target
+	build(
+		"arcanistIce",
+		"runestaff",
+		arcanist.statPlan :: any,
+		arcanistNodes("arcanist_resonance"),
+		merged(withBase({}), ICE_SINGLE_BP),
+		{
+			{ skill = "evocation", maxManaPct = 35 },
+			{ skill = "arcaneDischarge", minCharges = 4 },
+			{ skill = "arcaneTorrent", minManaPct = 90 },
+			{ skill = "deepFreeze" },
+			{ skill = "glacialSpike" },
+			{ skill = "shatter" },
+			{ skill = "frostNova" },
+			{ skill = "frozenOrb" },
+			{ skill = "hailstorm" },
+			{ skill = "iceShard" },
+		},
+		nil,
+		"ice",
+		ICE_SINGLE_RANKS,
+		ICE_SINGLE_BAR
+	),
+	-- S142: the Arcanist with a lightning weapon: one target, Thunder Strike and the sure crit of the Lance
+	build(
+		"arcanistLightning",
+		"runestaff",
+		arcanist.statPlan :: any,
+		arcanistNodes("arcanist_resonance"),
+		merged(withBase({}), LIGHTNING_SINGLE_BP),
+		{
+			{ skill = "evocation", maxManaPct = 35 },
+			{ skill = "arcaneDischarge", minCharges = 4 },
+			{ skill = "arcaneTorrent", minManaPct = 90 },
+			{ skill = "thunderStrike" },
+			{ skill = "lightningLance" },
+			{ skill = "staticShock" },
+			{ skill = "firewall" },
+			{ skill = "chainLightning" },
+			{ skill = "lightningBolt" },
+		},
+		nil,
+		"lightning",
+		LIGHTNING_SINGLE_RANKS,
+		LIGHTNING_SINGLE_BAR
+	),
 }
 
 -- QUESTIONS for the engine (WDROZENIE.md): bridgeMax (one bridge per character) and the polish row's choice.
