@@ -13,6 +13,9 @@
 -- variety bonus on the boss EXP and a fight summary (damage share, healing, shields) on every winner's reward card.
 -- Fighters see the state branch `boss` = { id, nameKey, hp, maxHp, phase, endsAt, enraged, shielded, staggered,
 -- channel? } (S134: `channel` = { id, endsAt, need, done } while the boss channels a spell to break).
+-- HUD R02 hud.cel (P4, P3): also `enrageAt` (server time of the enrage), `furyPulses` and `nextFury` (server time of
+-- the next fury pulse; the first one while none came yet) and `shieldAdds` (the living helpers that shield the boss),
+-- so the boss bar shows the clock to the enrage, the fury after it and how many helpers still hold the shield.
 -- S134f: a leader with a member able to come along asks "Ready?" first (Logic/ReadyCheck, state branch `readyCheck`,
 -- remote DungeonReady, 3-2-1, then the gate checks again); the fight summary comes from FightLogService (the S60 healing /
 -- shield / intercept books moved there) with the time, deaths, dodged blows and the party's loot on the reward card.
@@ -102,6 +105,9 @@ type Run = {
 	fightId: number?, -- S134f: the FightLogService fight while the boss is up (healing, shields, intercepts: S60 / S61)
 	-- S157 (Logic/LevelLock): the highest level that may fight the boss and its helpers (nil: /boss spawn, no cap)
 	cap: number?,
+	-- HUD R02 hud.cel: server time minus os.clock() at the run's start, so the times the fight state shows from the
+	-- boss's os.clock() moments stay the same number every publish (no resend for a jitter of the clocks)
+	offset: number,
 }
 
 local PlayerStateService: any
@@ -485,6 +491,11 @@ local function win(run: Run)
 	log:info("%s cleared by %s's group (%d)", run.def.id, run.leaderName, #run.members)
 end
 
+-- HUD R02 hud.cel: an os.clock() moment of the fight as server time, rounded to a tenth of a second.
+local function serverAt(run: Run, clock: number): number
+	return math.floor((clock + run.offset) * 10 + 0.5) / 10
+end
+
 local function publish(run: Run)
 	local boss = run.boss
 	if not boss then
@@ -502,7 +513,25 @@ local function publish(run: Run)
 		shielded = monster.invulnerable == true,
 		staggered = boss:IsStaggered(), -- S134
 		channel = nil :: any,
+		-- HUD R02 hud.cel (P4): the enrage and the fury in server time (whole tenths, the same number every publish)
+		enrageAt = serverAt(run, boss.startedAt + run.def.enrageAfter),
+		furyPulses = boss.furyPulses,
+		nextFury = nil :: number?,
+		shieldAdds = 0,
 	}
+	local furyStart = BossScaling.furyStart(run.def)
+	if furyStart then
+		value.nextFury = serverAt(
+			run,
+			if boss.furyPulses > 0 then boss.nextFury else boss.startedAt + furyStart
+		)
+	end
+	-- HUD R02 hud.cel (P3): the helpers that still hold the boss's shield
+	for _, summon in boss.shielded do
+		if summon:IsAlive() then
+			value.shieldAdds += 1
+		end
+	end
 	-- S134: the channel to break (end in server time, need / done as shares of the max HP)
 	local channel = boss:ChannelState()
 	if channel then
@@ -605,6 +634,7 @@ local function start(region: string, leader: Player, members: { Player }, forced
 		warned = {},
 		fightId = nil,
 		cap = if forced then nil else LevelLock.maxLevel(def.level),
+		offset = Workspace:GetServerTimeNow() - os.clock(),
 	}
 	runs[region] = run
 	for i, member in members do

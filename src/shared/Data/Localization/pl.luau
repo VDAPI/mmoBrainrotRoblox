@@ -11992,4 +11992,23 @@ return {
 	["death.riseNow"] = "Wstań teraz",
 	["death.protectionShort"] = "1 HP · 10 s ochrony",
 	["death.owned"] = "Masz ◆ {shards} · ◉ {gold}",
+	-- HUD R02 cel
+	["hud.target.rank.elite"] = "ELITA", -- the target frame's rank plaque by the name
+	["hud.target.rank.elite2"] = "ELITA II",
+	["hud.target.rank.boss"] = "BOSS",
+	["hud.target.rank.pvp"] = "PVP", -- another player that may be attacked
+	["hud.target.cap"] = "maks. Lv {max}", -- a monster over the player's level cap
+	["hud.target.guards"] = "osłania", -- a boss helper that holds the boss's shield
+	["hud.boss.toEnrage"] = "do szału", -- under the time on the boss bar's clock
+	["hud.boss.toFury"] = "do furii",
+	["hud.boss.pulses"] = "×{n}", -- fury pulses so far
+	["hud.boss.fury"] = "furia {time} s", -- seconds to the next fury pulse
+	["hud.boss.adds"] = "osłona ×{n}", -- helpers still holding the boss's shield
+	["hud.boss.limit"] = "Limit {time}", -- the fight's hard time limit left
+	["hud.boss.strip.enrage"] = "szał {time}", -- a phone's boss strip
+	["hud.boss.strip.fury"] = "furia ×{n}",
+	["hud.cast.interrupt"] = "PRZERWIJ", -- a channel the party breaks with damage
+	["hud.cast.seconds"] = "{time} s",
+	["hud.cast.channel"] = "Zaklęcie", -- a channel without a name of its own
+	["hud.layout.el.bossBar"] = "Pasek bossa",
 }

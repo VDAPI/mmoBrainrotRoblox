@@ -68,6 +68,8 @@ local SPECS: { { id: string, spec: Spec } } = {
 	{ id = "bark", spec = { zone = "bark" } },
 	{ id = "target", spec = { zone = "target" } },
 	{ id = "castBar", spec = { zone = "castLine", phone = "castBar" } },
+	-- HUD R02 cel: the dungeon boss bar (Components/BossBar; a phone: the strip over M)
+	{ id = "bossBar", spec = { zone = "bossBar", phone = "bossBar" } },
 	{ id = "arena", spec = { zone = "arena", phone = "stack" } },
 	{ id = "minimap", spec = { zone = "minimap" } },
 	{ id = "menuBar", spec = { zone = "menuBar", phone = "menuToggle", hide = false } },

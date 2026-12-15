@@ -279,7 +279,7 @@ end
 
 T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2026-12-15)", function()
 	T.it("lists every HUD element with a zone, and the ones that never hide", function()
-		T.expect(#HudLayout.IDS).toBe(33)
+		T.expect(#HudLayout.IDS).toBe(34)
 		local seen: { [string]: boolean } = {}
 		for _, id in HudLayout.IDS do
 			T.expect(seen[id]).toBeNil()
