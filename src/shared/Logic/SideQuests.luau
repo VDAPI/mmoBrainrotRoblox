@@ -284,6 +284,15 @@ function SideQuests.advance(
 	return changed
 end
 
+-- Q-fabula: an objective with `after` waits (no anchor of it is open) until that earlier objective is complete.
+function SideQuests.waiting(objective: Quests.Objective, progress: { number }?, objectives: { Quests.Objective }): boolean
+	local after = objective.after
+	if after == nil or objectives[after] == nil then
+		return false
+	end
+	return ((progress or {})[after] or 0) < objectives[after].n
+end
+
 -- The `use` objective of an active quest that still needs this anchor (index), or nil (Q-typy-zadan: `mechanic` and
 -- `track` too, SideQuests.anchorsOpen).
 function SideQuests.pendingUse(entry: any, quest: QuestLike, anchor: string): number?
@@ -297,6 +306,7 @@ function SideQuests.pendingUse(entry: any, quest: QuestLike, anchor: string): nu
 	for i, objective in quest.objectives do
 		if
 			((entry.progress or {})[i] or 0) < objective.n
+			and not SideQuests.waiting(objective, entry.progress, quest.objectives)
 			and table.find(SideQuests.anchorsOpen(objective, used), anchor) ~= nil
 		then
 			return i
@@ -330,7 +340,10 @@ end
 -- Q-typy-zadan: the objects of `mechanic` and the next trace of `track` objectives too.
 local function openAnchors(out: { [string]: AnchorTarget }, id: string, quest: QuestLike, entry: any, main: boolean?)
 	for i, objective in quest.objectives do
-		if ((entry.progress or {})[i] or 0) < objective.n then
+		if
+			((entry.progress or {})[i] or 0) < objective.n
+			and not SideQuests.waiting(objective, entry.progress, quest.objectives)
+		then
 			for _, anchor in SideQuests.anchorsOpen(objective, entry.used or {}) do
 				if out[anchor] == nil then
 					out[anchor] = { quest = id, index = i, main = main }

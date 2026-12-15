@@ -135,6 +135,80 @@ local function reach(map: string, x: number?, z: number?, radius: number?, place
 	return { type = "reach", n = 1, map = map, x = x, z = z, radius = radius, place = place }
 end
 
+-- Q-fabula (2026-12-15, docs/zespol/questy/R01/fabula.md, zabij.md): the encounter objectives of Data/Quests/Types in
+-- the story. `at` = where it happens: { area = id } (a pack comes out as the player walks in, a mini-boss stands at the
+-- area's landmark), { anchor = id } or { map = id, x = .., z = .. }; `name` = the foe's locale key (quest.foe.<id>).
+type At = { area: string?, anchor: string?, map: string?, x: number?, z: number? }
+
+local function encounter(kind: string, n: number, monster: string, name: string?, at: At): Objective
+	return {
+		type = kind,
+		n = n,
+		monster = monster,
+		name = name,
+		area = at.area,
+		anchor = at.anchor,
+		map = at.map,
+		x = at.x,
+		z = at.z,
+	}
+end
+
+-- A named Elite leader with its guards (QuestSpawnRules.pack).
+local function pack(monster: string, name: string, at: At): Objective
+	return encounter("packLeader", 1, monster, name, at)
+end
+
+-- A named, stronger Elite of this quest only; `phases` = a fight in phases (Types.QuestPhase).
+local function miniboss(monster: string, name: string, at: At, phases: { Types.QuestPhase }?): Objective
+	local o = encounter("miniboss", 1, monster, name, at)
+	o.phases = phases
+	return o
+end
+
+-- Hold a circle for `waves` waves of `monster` (`name`: a named Elite in the last one).
+local function defend(waves: number, monster: string, at: At, radius: number, place: string, name: string?): Objective
+	local o = encounter("defend", waves, monster, name, at)
+	o.radius = radius
+	o.place = place
+	return o
+end
+
+-- A trail of traces (`anchors` in their order), then the quarry (an Elite) at the last one.
+local function track(anchors: { string }, action: string, monster: string, name: string): Objective
+	local o = encounter("track", #anchors + 1, monster, name, {})
+	o.anchors = anchors
+	o.action = action
+	o.hold = 2
+	return o
+end
+
+-- Objects that each wake their guardian (an Elite); a point when the guardian falls.
+local function mechanic(anchors: { string }, action: string, monster: string, name: string): Objective
+	local o = encounter("mechanic", #anchors, monster, name, {})
+	o.anchors = anchors
+	o.action = action
+	o.hold = 2
+	return o
+end
+
+-- An anchor objective that opens only once objective `index` of its quest is complete (Logic/SideQuests.waiting).
+local function after(index: number, o: Objective): Objective
+	o.after = index
+	return o
+end
+
+-- Q-fabula: Mira (the Meadows scout, the last of House Vael, docs/zespol/questy/R01/fabula.md §1) walks with the player
+-- in the chapters II-IV: a clone of her figure joins by the scout of that land (quest.<id>.comp.join1 / back1).
+local MIRA_FROM: { [string]: { x: number, z: number } } = {
+	duskwood = { x = -682, z = -28 },
+	ashen = { x = -684, z = -26 },
+	frostpeak = { x = -684, z = -46 },
+}
+local function mira(map: string, during: { number }): Types.CompanionDef
+	return Talk.follow("scout_meadows", map, during, { join = 1, back = 1 }, MIRA_FROM[map])
+end
+
 -- Tutorial (city and the meadows) ----------------------------------------------------------------------
 q({
 	id = "arrival",
@@ -495,8 +569,9 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 2,
 	objectives = {
-		{ type = "kill", n = 12, monster = "forestWraith" },
-		{ type = "collect", n = 5, monster = "forestWraith", item = "wraithEssence", chance = 0.4 },
+		-- Q-fabula: one kill step (zabij.md); the wraith that holds the others is a pack leader
+		collect(5, "wraithEssence", "forestWraith", 0.6, "duskwood_ruins"),
+		pack("forestWraith", "quest.foe.boundWraith", { area = "duskwood_ruins" }),
 	},
 	weight = 4.55,
 	reward = { gold = gold(24) },
@@ -524,6 +599,24 @@ q({
 		-- the chapel = the site `chapel` of Areas/duskwood
 		Talk.answer("way", Talk.hint("duskwood", 4, -586, "place.chapel")),
 	}),
+})
+-- Q-fabula chapter II: Mira comes to Duskwood with Aldric's letters; her mother's pendant bears the thorn rose of the
+-- stained glass, and the cult has been watching the manor (scene miraSign)
+q({
+	id = "miraSign",
+	level = 26,
+	giver = "scout_duskwood",
+	turnIn = "scout_duskwood",
+	pages = 3,
+	objectives = {
+		reach("duskwood", 4, -586, 22, "place.chapel"), -- Areas/duskwood SITES.chapel
+		use("chapel_window", "quest.use.pendant", 2, "candles"),
+		pack("darkCultist", "quest.foe.greyHunter", { map = "duskwood", x = -130, z = -436 }), -- SITES.manor
+	},
+	weight = 5.5,
+	reward = { gold = gold(26), items = { { id = "potion_hp_3", n = 3 } } },
+	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	companion = mira("duskwood", { 1, 2, 3 }),
 })
 q({
 	id = "ents",
@@ -565,8 +658,9 @@ q({
 	turnIn = "captain",
 	pages = 2,
 	objectives = {
-		{ type = "kill", n = 15, monster = "darkCultist" },
-		{ type = "collect", n = 3, monster = "darkCultist", item = "cultSigil", chance = 0.3 },
+		-- Q-fabula: the chapter's mini-boss, Brother Wendel the Apostate, carries Ilvar's order to find Mira
+		kill(8, "darkCultist", "duskwood_cultvillage"),
+		miniboss("darkCultist", "quest.foe.apostate", { area = "duskwood_cultvillage" }),
 	},
 	weight = 3.58,
 	reward = { gold = gold(30), items = { { id = "backpack_80", n = 1 } } },
@@ -645,8 +739,7 @@ q({
 	pages = 3,
 	objectives = {
 		talk("witch_ragna", "quest.witchCounsel.ragna"),
-		kill(8, "marshWitch", "duskwood_witchmarsh"),
-		collect(3, "boneChime", "marshWitch", 0.4, "duskwood_witchmarsh"),
+		collect(3, "boneChime", "marshWitch", 0.5, "duskwood_witchmarsh"), -- Q-fabula: one kill step
 	},
 	weight = 1.02,
 	-- the Large potion: the Great one needs level 45 (Logic/Potions.requiredLevel)
@@ -658,7 +751,7 @@ q({
 		-- Ragna's place by the stilt village (Areas/duskwood npcSpots.ragna)
 		Talk.answer("way", Talk.hint("duskwood", 416, 592, "place.stiltVillage")),
 	}),
-	companion = Talk.follow("witch_ragna", "duskwood", { 2, 3 }, { join = 1, back = 1 }),
+	companion = Talk.follow("witch_ragna", "duskwood", { 2 }, { join = 1, back = 1 }),
 })
 -- S103 chapter II: the cult's seal on the Crypt Gate and the first sight of Ilvar (a projection in the frost)
 q({
@@ -708,6 +801,7 @@ q({
 	reward = {
 		gold = gold(44) * 2,
 		items = { { id = "blessing_fortune_3", n = 1 }, { id = "essence_crystal", n = 2 } },
+		cosmetic = "weapon_thorn_shaft", -- Q-fabula: the Thorn of Vael, stage 1 (the shaft)
 	},
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(3, { Talk.answer("rest"), Talk.answer("anzelm"), Talk.answer("east", Talk.focus(3)) }),
@@ -723,10 +817,23 @@ q({
 	giver = "captain",
 	turnIn = "scout_ashen",
 	pages = 3,
-	objectives = { { type = "reach", n = 1, map = "ashen" }, { type = "kill", n = 15, monster = "salamander" } },
+	objectives = { { type = "reach", n = 1, map = "ashen" }, kill(10, "salamander", "ashen_flats") },
 	weight = 2.06,
 	reward = { gold = gold(45), items = { { id = "backpack_100", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
+})
+-- Q-fabula chapter III: Mira brings Aldric's letters to Kesra's camp; Anzelm's own warns that the cult asks about her
+q({
+	id = "miraLetters",
+	level = 46,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = { pack("ashVulture", "quest.foe.carrionKing", { area = "ashen_flats" }) },
+	weight = 1.2,
+	reward = { gold = gold(46) },
+	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	companion = mira("ashen", { 1 }),
 })
 -- S104 chapter III: Brokk leads the player down to his caravan on the dry bed of the Dead Oasis
 q({
@@ -753,6 +860,22 @@ q({
 	barks = { by = "runesmith_brokk", accept = 1, half = 1, done = 1, death = 1 },
 	choices = Talk.onPage(2, { Talk.answer("notes"), Talk.answer("hands"), Talk.answer("count") }),
 	companion = Talk.lead("runesmith_brokk", "ashen", { 1 }, { join = 1, wait = 3, arrive = 2, back = 1 }),
+})
+-- Q-fabula chapter III: someone follows Mira's tracks around the camp; Mira reads them, the trail ends at the hyenas'
+-- skull with a cult spy
+q({
+	id = "ribcageSpy",
+	level = 48,
+	giver = "runesmith_brokk",
+	turnIn = "runesmith_brokk",
+	pages = 2,
+	objectives = {
+		track({ "ash_cairn_1", "ash_cairn_2", "ash_hyena_skull" }, "quest.use.readTracks", "darkCultist", "quest.foe.ashSpy"),
+	},
+	weight = 1,
+	reward = { gold = gold(48) },
+	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	companion = mira("ashen", { 1 }),
 })
 -- S104 chapter III: the captives of the caravan and Ghasha in the cages of the ash orcs' warcamp
 q({
@@ -783,10 +906,24 @@ q({
 	giver = "scout_ashen",
 	turnIn = "scout_ashen",
 	pages = 2,
-	objectives = { { type = "kill", n = 20, monster = "ashOrc" }, { type = "gather", n = 5, node = "vein_silver" } },
+	objectives = { kill(12, "ashOrc", "ashen_warcamp"), { type = "gather", n = 5, node = "vein_silver" } },
 	weight = 2.33,
 	reward = { gold = gold(50) },
 	barks = { accept = 1, half = 1, done = 1 },
+})
+-- Q-fabula chapter III: the warchief's son comes for the shaman who freed the captives; hold the Hot Spring
+q({
+	id = "springDefence",
+	level = 51,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = {
+		defend(2, "ashOrc", { anchor = "ash_spring_stones" }, 22, "place.hotSpring", "quest.foe.warchiefSon"),
+		talk("shaman_ghasha", "quest.springDefence.ghasha"),
+	},
+	weight = 1,
+	reward = { gold = gold(51), items = { { id = "elixir_resFire", n = 2 } } },
 })
 -- S104 chapter III: the cold iron in the Abandoned Mine (the supply ledger of the orc overseers, Elites only)
 q({
@@ -823,6 +960,17 @@ q({
 	choices = Talk.onPage(1, { Talk.answer("how"), Talk.answer("colossus", Talk.focus(2)), Talk.answer("why") }),
 	recall = { p3 = "deadOasis" },
 })
+-- Q-fabula chapter III: the imps come for the heat the ember cores left at the Sleeping Colossus
+q({
+	id = "emberWatch",
+	level = 54,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = { defend(2, "fireImp", { anchor = "colossus_eyes" }, 22, "place.colossus") },
+	weight = 0.9,
+	reward = { gold = gold(54) },
+})
 q({
 	id = "golems",
 	level = 55,
@@ -830,12 +978,26 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = {
-		{ type = "kill", n = 15, monster = "fireGolem" },
-		{ type = "kill", n = 10, monster = "desertScorpion" },
+		kill(10, "fireGolem", "ashen_golemfields"),
+		pack("desertScorpion", "quest.foe.scorpionMatron", { area = "ashen_golemfields" }), -- Q-fabula: one kill step
 	},
 	weight = 1.55,
 	reward = { gold = gold(55), items = { { id = "elixir_resFire", n = 3 } } },
 	barks = { accept = 1, half = 1, done = 1 },
+})
+-- Q-fabula chapter III: Mira reads the names on the dry fountain of the burnt town and tells the player of her mother
+-- (scene miraFountain)
+q({
+	id = "miraFountain",
+	level = 56,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = { use("ash_dry_fountain", "quest.use.fountainNames", 2, "candles") },
+	weight = 1.2,
+	reward = { gold = gold(56) },
+	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	companion = mira("ashen", { 1 }),
 })
 -- S104 chapter III: Brother Kaspar and the cracked bell of the burnt town (a witness of Ilvar)
 q({
@@ -846,7 +1008,7 @@ q({
 	pages = 3,
 	objectives = {
 		talk("hermit_kaspar", "quest.burntTemple.kaspar"),
-		kill(12, "fireImp", "ashen_burntruins"),
+		kill(8, "fireImp", "ashen_burntruins"),
 		use("temple_bell", "quest.use.bell", 3, "candles"),
 	},
 	weight = 1.55,
@@ -858,6 +1020,20 @@ q({
 		Talk.answer("way", Talk.hint("ashen", 175, 634, "place.kasparThreshold")),
 		Talk.answer("candles"),
 	}),
+})
+-- Q-fabula chapter III mini-boss: the Wyvern Mother on the Great Nest, the cult's harness on her neck
+q({
+	id = "wyvernMother",
+	level = 58,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = {
+		use("ash_wyvern_lookout", "quest.use.watchSky", 2, "tracks"),
+		miniboss("wyvern", "quest.foe.wyvernMother", { anchor = "ash_great_nest" }),
+	},
+	weight = 1.4,
+	reward = { gold = gold(58), items = { { id = "blessing_warrior_3", n = 1 } } },
 })
 -- S104 chapter III: the cult's harnesses on the wyverns of the Wyvern Lair (the sky road north)
 q({
@@ -880,6 +1056,22 @@ q({
 		Talk.answer("north"),
 	}),
 })
+-- Q-fabula chapter III: the Grey Hand raids Kesra's camp; while the player holds the gate, the cult takes Mira north
+-- (scene miraTaken, Ilvar's projection)
+q({
+	id = "miraTaken",
+	level = 60,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = {
+		defend(3, "darkCultist", { map = "ashen", x = -668, z = -30 }, 26, "place.kesraCamp", "quest.foe.greyHand"),
+	},
+	weight = 1.6,
+	reward = { gold = gold(60) },
+	barks = { by = "scout_meadows", accept = 1 },
+	companion = mira("ashen", { 1 }),
+})
 -- S104 chapter III: Ilvar's letter in the stone caravan on the Ash Road
 q({
 	id = "ashRoad",
@@ -889,7 +1081,7 @@ q({
 	pages = 3,
 	objectives = {
 		use("stone_caravan", "quest.use.stoneWagon", 3, "search"),
-		kill(10, "basilisk", "ashen_ashroad"),
+		kill(8, "basilisk", "ashen_ashroad"),
 	},
 	weight = 0.76,
 	reward = { gold = gold(61) },
@@ -904,11 +1096,25 @@ q({
 	pages = 3,
 	objectives = {
 		{ type = "reach", n = 1, map = "ashen_cave" },
-		{ type = "kill", n = 6, monster = "renegadeDwarf", variant = "elite" },
+		-- Q-fabula (zabij.md, "cave + Elites"): the renegades' thane in the Smelter instead of six Elites
+		pack("renegadeDwarf", "quest.foe.anvilThane", { anchor = "forge_chain_1" }),
 	},
 	weight = 0.98,
 	reward = { gold = gold(62), items = { { id = "backpack_130", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
+})
+-- Q-fabula chapter III: the robbed wagons on the Ash Road lead to the courier who saw Mira carried north
+q({
+	id = "miraTrail",
+	level = 63,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = {
+		track({ "ash_wagon_1", "ash_wagon_2", "ash_wagon_3" }, "quest.use.readTracks", "darkCultist", "quest.foe.frostCourier"),
+	},
+	weight = 1.2,
+	reward = { gold = gold(63) },
 })
 -- S104 chapter III: the Thorn's spearhead by the half-molten Chains of Winter; Brokk forges a setting of mithril
 q({
@@ -932,6 +1138,20 @@ q({
 		Talk.answer("who"),
 	}),
 	recall = { done = "emberCores" },
+})
+-- Q-fabula chapter III: Ghasha's vision in the steam of the Hot Spring: Mira alive in the ice, a banner over her
+q({
+	id = "ghashaVision",
+	level = 65,
+	giver = "runesmith_brokk",
+	turnIn = "runesmith_brokk",
+	pages = 2,
+	objectives = {
+		talk("shaman_ghasha", "quest.ghashaVision.ghasha"),
+		use("ash_spring_stones", "quest.use.steam", 3, "incense"),
+	},
+	weight = 1,
+	reward = { gold = gold(65) },
 })
 -- S104 chapter III: Brokk walks through Deepforge with the player and unlocks the chained captives (a red zone)
 q({
@@ -960,6 +1180,17 @@ q({
 		{ x = -238, z = 6 }
 	),
 })
+-- Q-fabula chapter III: Brokk opens the way to Azgor's hall; hold the Heart of the Forge against the flame smiths
+q({
+	id = "azgorGate",
+	level = 67,
+	giver = "scout_ashen",
+	turnIn = "scout_ashen",
+	pages = 2,
+	objectives = { defend(2, "flameSmith", { anchor = "forge_chain_3" }, 22, "place.forgeHeart") },
+	weight = 1,
+	reward = { gold = gold(67), items = { { id = "elixir_resFire", n = 2 } } },
+})
 q({
 	id = "azgor",
 	level = 68,
@@ -982,7 +1213,8 @@ q({
 		talk("brother_anzelm", "quest.coldFire.anzelm"),
 	},
 	weight = 1.48,
-	reward = { gold = gold(69), items = { { id = "blessing_guardian_4", n = 1 } } },
+	-- Q-fabula: the Thorn of Vael, stage 2 (the spearhead set on the shaft)
+	reward = { gold = gold(69), items = { { id = "blessing_guardian_4", n = 1 } }, cosmetic = "weapon_thorn_head" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, {
 		Talk.answer("dorgan", Talk.focus(1)),
@@ -996,22 +1228,45 @@ q({
 -- §2.5, S105. Sigrun and the ghost of Halgrim stand on Areas/frostpeak npcSpots; the anchors are in Areas/frostpeak and
 -- in the frostpeak_hold cave. The band 70-99 is on the story rule (STORY_BANDS 70: the chapter shares TARGET.main of
 -- the band by weight, the old frostpeak, giants and glacier too); vaelgrath (the boss quest) keeps the reward S97
--- pinned, firstSpring (level 100, nothing left to earn) gives no EXP. Fifteen new quests (on the wiki since S109)
+-- pinned, firstSpring (Q-fabula: level 99 and on the rule, endAndBeginning at 100 gives no EXP). Fifteen new quests (on the wiki since S109)
 -- between the four old ones; their ids are a contract with S108 (trappersCamp, iceGrotto, iceWatch, dragonTemple).
 q({
 	id = "frostpeak",
-	level = 72,
+	level = 70, -- Q-fabula: from 72, so the Peaks start where chapter III ends
 	giver = "captain",
 	turnIn = "scout_frostpeak",
 	pages = 3,
 	objectives = {
 		{ type = "reach", n = 1, map = "frostpeak" },
-		{ type = "kill", n = 20, monster = "iceWolf" },
-		{ type = "kill", n = 15, monster = "yeti" },
+		kill(10, "iceWolf", "frostpeak_valley"), -- Q-fabula: one kill step; the yeti went to miraNorth
 	},
 	weight = 2,
 	reward = { gold = gold(72), items = { { id = "backpack_160", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
+})
+-- Q-fabula chapter IV: an empty cult cage in the Yeti Elder's den; the wyverns rested here with Mira
+q({
+	id = "miraNorth",
+	level = 71,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = { pack("yeti", "quest.foe.yetiElder", { area = "frostpeak_slopes" }) },
+	weight = 1.2,
+	reward = { gold = gold(71) },
+})
+-- Q-fabula chapter IV: the thorn roses Mira scratched on her way, then the courier who knows where she is held
+q({
+	id = "ribbonCairn",
+	level = 73,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = {
+		track({ "fp_cairn_ribbons", "fp_howl_offering" }, "quest.use.thornSign", "darkCultist", "quest.foe.snowCourier"),
+	},
+	weight = 1.2,
+	reward = { gold = gold(73) },
 })
 -- S105 chapter IV: Sigrun, the trappers' guide, came back alone to the abandoned camp in the valley
 q({
@@ -1033,6 +1288,19 @@ q({
 		Talk.answer("sigrun"),
 		Talk.answer("alone"),
 	}),
+})
+-- Q-fabula chapter IV: the leopards come to the trappers' camp at night; hold it with Sigrun
+q({
+	id = "sigrunSnares",
+	level = 75,
+	giver = "trapper_sigrun",
+	turnIn = "trapper_sigrun",
+	pages = 2,
+	objectives = {
+		defend(2, "snowLeopard", { map = "frostpeak", x = -548, z = -168 }, 24, "place.trapperCamp"), -- SITES.trapperCamp
+	},
+	weight = 1,
+	reward = { gold = gold(75), items = { { id = "potion_hp_5", n = 3 } } },
 })
 -- S105 chapter IV: Sigrun walks the player to the Ice Grotto; the trappers froze inside, Arne's journal
 q({
@@ -1058,6 +1326,19 @@ q({
 	-- from her place in the camp up the Yeti Slopes to the Grotto's mouth; she stays outside (another map)
 	companion = Talk.follow("trapper_sigrun", "frostpeak", { 1 }, { join = 1, wait = 1, back = 1 }),
 })
+-- Q-fabula chapter IV: the yeti throw boulders on the trail to the Hold; scatter their heaps
+q({
+	id = "avalancheWatch",
+	level = 77,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = {
+		mechanic({ "fp_boulders_1", "fp_boulders_2" }, "quest.use.scatterBoulders", "yeti", "quest.foe.boulderThrower"),
+	},
+	weight = 1,
+	reward = { gold = gold(77) },
+})
 -- S105 chapter IV: the climbers' camp under the Queen's Spire and the seal of the Ice Guard in a harpy nest
 q({
 	id = "harpyRocks",
@@ -1080,16 +1361,48 @@ q({
 		Talk.answer("where", Talk.hint("frostpeak", -464, 606, "area.frostpeak_harpyrocks")),
 	}),
 })
+-- Q-fabula chapter IV: the runes of the Guard on the colossi of the old road; the giants camped below wake
+q({
+	id = "colossusRoad",
+	level = 79,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = {
+		mechanic(
+			{ "fp_colossus_north", "fp_colossus_south" },
+			"quest.use.colossusRunes",
+			"frostGiant",
+			"quest.foe.stoneWarden"
+		),
+	},
+	weight = 1,
+	reward = { gold = gold(79) },
+})
 q({
 	id = "giants",
 	level = 80,
 	giver = "scout_frostpeak",
 	turnIn = "scout_frostpeak",
 	pages = 2,
-	objectives = { { type = "kill", n = 15, monster = "frostGiant" }, { type = "upgrade", n = 1, up = 5 } },
+	objectives = { kill(10, "frostGiant", "frostpeak_pass"), { type = "upgrade", n = 1, up = 5 } },
 	weight = 1.44,
 	reward = { gold = gold(80), items = { { id = "elixir_resIce", n = 3 } } },
 	barks = { accept = 1, half = 1, done = 1 },
+})
+-- Q-fabula chapter IV: the tusk hunters by the tundra's map stone, where Halvar will wait for the march on the Hold
+q({
+	id = "tundraStone",
+	level = 81,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = {
+		reach("frostpeak", 277, -336, 20, "place.tundraStone"), -- the tundra's map stone (frozenHold's companion start)
+		pack("frostGiant", "quest.foe.tuskHunter", { area = "frostpeak_tundra" }),
+	},
+	weight = 1,
+	reward = { gold = gold(81) },
 })
 -- S105 chapter IV: the order's armour in the giants' hunting camp on the Mammoth Tundra
 q({
@@ -1100,7 +1413,7 @@ q({
 	pages = 2,
 	objectives = {
 		use("hunting_camp", "quest.use.gatherArmor", 3, "armor"),
-		kill(12, "iceMammoth", "frostpeak_tundra"),
+		kill(10, "iceMammoth", "frostpeak_tundra"),
 	},
 	weight = 1.44,
 	reward = { gold = gold(82) },
@@ -1110,6 +1423,17 @@ q({
 		Talk.answer("herd", Talk.focus(2)),
 		Talk.answer("mammoths"),
 	}),
+})
+-- Q-fabula chapter IV: a giant scout watches the road to the Breach from under the tusk arch
+q({
+	id = "breachWatch",
+	level = 83,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = { track({ "fp_tusk_arch" }, "quest.use.thornSign", "frostGiant", "quest.foe.breachWatcher") },
+	weight = 1,
+	reward = { gold = gold(83) },
 })
 -- S105 chapter IV: Halvar leads the player across the tundra to the Giants' Breach of the Frozen Hold
 q({
@@ -1142,6 +1466,21 @@ q({
 		{ x = 277, z = -336 }
 	),
 })
+-- Q-fabula chapter IV mini-boss: Mira in the ice of the Hold's chapel and the Ice Jailer by her (scene miraFreed)
+q({
+	id = "miraRescue",
+	level = 85,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 3,
+	objectives = {
+		reach("frostpeak_hold"),
+		miniboss("frozenKnight", "quest.foe.iceJailer", { anchor = "hold_chapel" }),
+	},
+	weight = 1.8,
+	reward = { gold = gold(85), items = { { id = "blessing_hunter_4", n = 1 } } },
+	barks = { accept = 1, done = 1 },
+})
 -- S105 chapter IV: the crystals of the Frozen Lake beat with the heart under the glacier
 q({
 	id = "frozenLake",
@@ -1150,7 +1489,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	objectives = {
-		kill(12, "iceElemental", "frostpeak_lake"),
+		kill(10, "iceElemental", "frostpeak_lake"),
 		use("crystal_garden", "quest.use.shatter", 3, "shatter"),
 	},
 	weight = 1.44,
@@ -1161,6 +1500,19 @@ q({
 		-- the anchor crystal_garden of Areas/frostpeak
 		Talk.answer("where", Talk.hint("frostpeak", 300, 632, "area.frostpeak_lake")),
 	}),
+})
+-- Q-fabula chapter IV: Halgrim knows the queen's blood in Mira; what Ilvar took from her
+q({
+	id = "miraBlood",
+	level = 87,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = { talk("ghost_halgrim", "quest.miraBlood.halgrim") },
+	weight = 1.2,
+	reward = { gold = gold(87) },
+	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	companion = mira("frostpeak", { 1 }),
 })
 -- S105 chapter IV: the seal of the Ice Guard to the last brother in the Ice Watch (the delivery moved here from
 -- oathWords: the giver of oathWords is Halgrim himself, DECYZJE S105)
@@ -1194,6 +1546,26 @@ q({
 	choices = Talk.onPage(3, { Talk.answer("light"), Talk.answer("seal") }),
 	recall = { p1 = "iceGrotto" },
 })
+-- Q-fabula chapter IV: the banner of House Vael behind the brothers' shields on the Watch's wall (scene vaelBanner)
+q({
+	id = "vaelBanner",
+	level = 89,
+	giver = "ghost_halgrim",
+	turnIn = "ghost_halgrim",
+	pages = 2,
+	objectives = {
+		mechanic(
+			{ "fp_watch_shield_1", "fp_watch_shield_2", "fp_watch_shield_3" },
+			"quest.use.takeShield",
+			"frozenKnight",
+			"quest.foe.oathbreaker"
+		),
+	},
+	weight = 1.4,
+	reward = { gold = gold(89) },
+	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	companion = mira("frostpeak", { 1 }),
+})
 -- S105 chapter IV: the Frost Flower broken and the oath of the Guard sworn by the sword in the ice (the Thorn whole)
 q({
 	id = "oathWords",
@@ -1207,10 +1579,22 @@ q({
 		kill(4, "frozenKnight", "frostpeak_hold", "elite"),
 	},
 	weight = 1.44,
-	reward = { gold = gold(90) * 2, items = { { id = "blessing_guardian_4", n = 1 } } },
+	-- Q-fabula: the Thorn of Vael, stage 3 (whole, sworn by the Guard)
+	reward = { gold = gold(90) * 2, items = { { id = "blessing_guardian_4", n = 1 } }, cosmetic = "weapon_thorn_whole" },
 	barks = { accept = 1, half = 1, done = 1, death = 1 },
 	choices = Talk.onPage(4, { Talk.answer("brothers"), Talk.answer("you"), Talk.answer("words") }),
 	recall = { done = "oathWords" },
+})
+-- Q-fabula chapter IV: the brood priest holds the buried pilgrims' camp below the temple terraces
+q({
+	id = "pilgrimCamp",
+	level = 91,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { area = "frostpeak_buriedcamp" }) },
+	weight = 1,
+	reward = { gold = gold(91) },
 })
 q({
 	id = "glacier",
@@ -1226,6 +1610,19 @@ q({
 	reward = { gold = gold(92), items = { { id = "backpack_200", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
+-- Q-fabula chapter IV: Mira plants the banner of Vael on the Dragon Stairs; hold the camp of the scouts
+q({
+	id = "stairsCamp",
+	level = 93,
+	giver = "scout_frostpeak",
+	turnIn = "scout_frostpeak",
+	pages = 2,
+	objectives = { defend(2, "dragonspawn", { map = "frostpeak", x = 560, z = 0 }, 24, "place.dragonStairs") },
+	weight = 1.2,
+	reward = { gold = gold(93) },
+	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	companion = mira("frostpeak", { 1 }),
+})
 -- S105 chapter IV: the cult's waking song in the Dragon Temple; Ilvar on the sanctuary's steps
 q({
 	id = "dragonTemple",
@@ -1234,7 +1631,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 3,
 	objectives = {
-		kill(15, "dragonspawn", "frostpeak_temple"),
+		kill(10, "dragonspawn", "frostpeak_temple"),
 		use("temple_altars", "quest.use.snuff", 3, "snuff"),
 		use("temple_colossus", "quest.use.snuff", 3, "snuff"),
 	},
@@ -1364,9 +1761,14 @@ q({
 	pages = 4,
 	objectives = {
 		reach("frostpeak", 628, -574, 24, "place.summit"), -- Areas/frostpeak SITES.summitRite
-		kill(8, "dragonspawn", "frostpeak_wyrmspire"),
-		kill(8, "frostWyrm", "frostpeak_wyrmspire"),
-		use("summit_rite", "quest.use.breakRite", 5, "rite"),
+		-- Q-fabula (fabula.md §2): Brother Ilvar fights in three phases instead of a hold after sixteen kills: the voice
+		-- (he alone), the frost (ice elementals shield him), the statue (the frozen brothers of the Guard shield him)
+		miniboss("necromancer", "quest.foe.ilvar", { map = "frostpeak", x = 628, z = -574 }, {
+			{ at = 0.66, guard = "iceElemental", guards = 3, shield = true, say = "quest.voiceOfWinter.phase2" },
+			{ at = 0.33, guard = "frozenKnight", guards = 3, shield = true, say = "quest.voiceOfWinter.phase3" },
+		}),
+		-- the rite is broken only once he has fallen (Logic/SideQuests.waiting)
+		after(2, use("summit_rite", "quest.use.breakRite", 5, "rite")),
 	},
 	weight = 0.6,
 	reward = { gold = gold(99) * 2, items = { { id = "blessing_sage_4", n = 1 } } },
@@ -1386,21 +1788,34 @@ q({
 	),
 })
 -- S105 finale: the Thorn of Vael in the Heart of Winter, the hundredth level, and the first spring of Vaelthorn
+-- S105 finale: the Thorn of Vael in the Heart of Winter and the first spring of Vaelthorn. Q-fabula: the epilogue right
+-- after the rite, without the wall of level 100 (fabula.md §3); level 100 is endAndBeginning
 q({
 	id = "firstSpring",
-	level = 100,
+	level = 99,
 	giver = "scout_frostpeak",
 	turnIn = "captain",
 	pages = 4,
 	objectives = {
 		use("summit_thorn", "quest.use.thorn", 5, "thorn"),
-		{ type = "level", n = 1, level = 100 },
 	},
-	-- level 100 needs no EXP (nothing to share of the band 70-99): gold, the title thornbearer (Data/Titles) and the skin
-	reward = { exp = 0, gold = gold(100) * 3, cosmetic = "mountskin_spring" },
+	weight = 1,
+	-- gold, the title thornbearer (Data/Titles) and the skin
+	reward = { gold = gold(100) * 3, items = { { id = "stone_return", n = 1 } }, cosmetic = "mountskin_spring" },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(4, { Talk.answer("stay"), Talk.answer("city"), Talk.answer("thorn") }),
 	recall = { done = "eveOfBattle" },
+})
+-- Q-fabula: level 100 on its own after the story (fabula.md §3, "The End and the Beginning"): the title springwarden
+q({
+	id = "endAndBeginning",
+	level = 100,
+	giver = "captain",
+	turnIn = "captain",
+	pages = 2,
+	objectives = { { type = "level", n = 1, level = 100 } },
+	-- level 100 needs no EXP (nothing left to earn)
+	reward = { exp = 0, gold = gold(100) },
 })
 
 -- S102 (B2a): one EXP rule for the story. A quest with `weight` gets floor(scale(band) x expToNext(level) x weight),
