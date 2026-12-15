@@ -23,7 +23,8 @@ local DEFS: { { capacity: number, level: number, buyPrice: number, color: string
 }
 
 -- 2026-10-10: backpacks from the premium shop (Data/Products, Dragon Shards): no level requirement, never sold by
--- the backpack merchant (buyPrice 0) nor bought by any merchant (noSell; the value only shows in the tooltip).
+-- the backpack merchant (buyPrice 0). Owner 2026-12-15 (audit przedmioty-plecak, question 2): a merchant takes one for
+-- 1 gold once a bigger backpack replaced it, so it is no dead slot (it was noSell).
 local PREMIUM: { { capacity: number, color: string } } = {
 	{ capacity = 100, color = "#5FD3C4" },
 	{ capacity = 150, color = "#C77BFF" },
@@ -60,10 +61,9 @@ for _, def in PREMIUM do
 		maxStack = 1,
 		nameKey = `item.{id}.name`,
 		icon = { glyph = "▣", color = def.color },
-		price = def.capacity * 10,
+		price = 1,
 		buyPrice = 0,
 		capacity = def.capacity,
-		noSell = true,
 		-- owner 2026-10-31: binds when equipped, as before (Data/Binding); other backpacks never bind
 		bind = "equip",
 	})

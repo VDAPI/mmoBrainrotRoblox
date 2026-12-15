@@ -4,9 +4,13 @@
 -- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/VendorShop
 -- like every NPC that sells items: the backpacks as cards (the slot's tooltip with the price), the picked one's bar
 -- with its capacity, the level it needs and "Buy and equip".
+-- Audit 2026-12-15 (przedmioty-plecak P4): each card says what it gives, "+N miejsc" over the worn backpack
+-- (Logic/BackpackPages.offer); a backpack not bigger than the worn one is not sold ("Mniejszy", the server refuses it
+-- too); buying keeps the items in their places (ShopService.buyBackpack).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BackpackPages = require(ReplicatedStorage.Shared.Logic.BackpackPages)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
@@ -67,10 +71,14 @@ local function BackpackShop(scope: Scope, npcId: Fusion.UsedAs<string?>): Fusion
 		local lvl = use(level) or 1
 		local purse = use(gold) or 0
 		local withPockets = use(pockets) == true
+		local wornDef = if worn then Items.get(worn.id) else nil
+		local wornCapacity = if wornDef and wornDef.capacity then wornDef.capacity else Inventory.capacityOf(nil, false)
 		local out: { VendorShop.Entry } = {}
 		for _, def in defs do
 			local price = def.buyPrice or 0
-			local isCurrent = worn ~= nil and worn.id == def.id
+			local offer = BackpackPages.offer(def, if worn then worn.id else nil, wornCapacity)
+			local isCurrent = offer.state == "current"
+			local smaller = offer.state == "smaller"
 			local levelOk = lvl >= def.level
 			local goldOk = purse >= price
 			local capacity = Text.get(use, "backpacks.capacity", { capacity = def.capacity or 0 })
@@ -78,7 +86,12 @@ local function BackpackShop(scope: Scope, npcId: Fusion.UsedAs<string?>): Fusion
 				capacity ..= " " .. Text.get(use, "backpacks.withPockets", { n = Inventory.capacityOf(def.id, true) })
 			end
 			local notes = { capacity }
-			if not levelOk then
+			if offer.state == "bigger" then
+				table.insert(notes, 1, Text.get(use, "backpacks.more", { n = offer.more }))
+			end
+			if smaller then
+				-- nothing to warn about: the card is only dimmed
+			elseif not levelOk then
 				table.insert(notes, VendorShop.red(Text.get(use, "tooltip.requiresLevel", { level = def.level })))
 			elseif not goldOk and not isCurrent then
 				table.insert(notes, VendorShop.red(Text.get(use, "shop.error.gold")))
@@ -98,13 +111,19 @@ local function BackpackShop(scope: Scope, npcId: Fusion.UsedAs<string?>): Fusion
 					})
 				end,
 				Badge = if isCurrent then "✓" else nil,
-				Dim = isCurrent or not levelOk or not goldOk,
+				Dim = isCurrent or smaller or not levelOk or not goldOk,
 				Note = table.concat(notes, " · "),
 				Actions = {
 					{
-						Text = Text.get(use, if isCurrent then "backpacks.current" else "backpacks.buy"),
+						Text = Text.get(
+							use,
+							if isCurrent
+								then "backpacks.current"
+								elseif smaller then "backpacks.smaller"
+								else "backpacks.buy"
+						),
 						Width = BUTTON,
-						Disabled = isCurrent or not levelOk or not goldOk,
+						Disabled = isCurrent or smaller or not levelOk or not goldOk,
 						Run = function()
 							buy(def.id, def.level)
 						end,

@@ -15,6 +15,7 @@
 
 local fs = require("@lune/fs")
 
+local BackpackPages = require("../src/shared/Logic/BackpackPages")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local Combat = require("../src/shared/Data/Combat")
 local Config = require("../src/shared/Config")
@@ -42,7 +43,7 @@ type Size = GearLayout.Size
 -- The registered sizes (the NPC windows: UI/NpcWindow = WindowFrame.NPC, owner 2026-12-07) (ScreenController, NpcController, MarketController, PremiumController, SocialController).
 local WINDOWS: { [string]: Size } = {
 	character = { w = 1240, h = 720 },
-	inventory = { w = 560, h = 640 },
+	inventory = { w = 560, h = 660 }, -- audit 2026-12-15: a whole page of 42 with the hint line on PC
 	skills = { w = 920, h = 640 },
 	blacksmith = WindowFrame.NPC,
 	auction = WindowFrame.NPC,
@@ -332,25 +333,44 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		for _, case in backpackCases() do
 			local slot = if case.touch then GearLayout.BACKPACK.touchSlot else GearLayout.BACKPACK.slot
 			for _, hinted in { false, true } do
-				local b = GearLayout.backpack(case.area, slot, hinted, case.touch)
-				local rects: { [string]: Rect } =
-					{ header = b.header, tabs = b.tabs, grid = b.grid, actions = b.actions }
-				if b.hint then
-					rects.hint = b.hint
-				end
-				check(case, rects)
-				inFooter(case, "actions", b.actions)
-				T.expect({ case.name, hinted, b.rows >= (if case.touch then 2 else 5) })
-					.toEqual({ case.name, hinted, true })
-				T.expect({ case.name, b.columns >= 6 }).toEqual({ case.name, true })
-				-- the grid really holds those rows (its padding and the gaps between them)
-				local B = GearLayout.BACKPACK
-				T.expect({ case.name, hinted, b.grid.bottom - b.grid.top >= 4 + b.rows * slot + (b.rows - 1) * B.gap })
-					.toEqual({ case.name, hinted, true })
-				if case.touch then
-					-- the sort button (the header's height) and the action buttons are touch targets
-					T.expect({ case.name, b.header.bottom - b.header.top, b.actions.bottom - b.actions.top })
-						.toEqual({ case.name, GearLayout.TOUCH, GearLayout.TOUCH })
+				for _, paged in { false, true } do
+					local b = GearLayout.backpack(case.area, slot, hinted, case.touch, paged)
+					local rects: { [string]: Rect } =
+						{ header = b.header, tabs = b.tabs, grid = b.grid, actions = b.actions }
+					if b.hint then
+						rects.hint = b.hint
+					end
+					if b.pages then
+						rects.pages = b.pages
+					end
+					T.expect({ case.name, paged, b.pages ~= nil }).toEqual({ case.name, paged, paged })
+					check(case, rects)
+					inFooter(case, "actions", b.actions)
+					T.expect({ case.name, hinted, b.rows >= (if case.touch then 2 else 5) })
+						.toEqual({ case.name, hinted, true })
+					-- audit 2026-12-15 (pages of 42): a page is 6 rows of 7, so the grid keeps 7 columns beside the page
+					-- tabs, and on PC a whole page shows without scrolling
+					T.expect({ case.name, paged, b.columns }).toEqual({ case.name, paged, BackpackPages.COLUMNS })
+					if not case.touch then
+						T.expect({ case.name, hinted, b.rows >= BackpackPages.PAGE / BackpackPages.COLUMNS })
+							.toEqual({ case.name, hinted, true })
+					end
+					if b.pages then
+						-- the page tabs are touch targets wide
+						T.expect(b.pages.right - b.pages.left >= GearLayout.TOUCH).toBe(true)
+					end
+					-- the grid really holds those rows (its padding and the gaps between them)
+					local B = GearLayout.BACKPACK
+					T.expect({
+						case.name,
+						hinted,
+						b.grid.bottom - b.grid.top >= 4 + b.rows * slot + (b.rows - 1) * B.gap,
+					}).toEqual({ case.name, hinted, true })
+					if case.touch then
+						-- the sort button (the header's height) and the action buttons are touch targets
+						T.expect({ case.name, b.header.bottom - b.header.top, b.actions.bottom - b.actions.top })
+							.toEqual({ case.name, GearLayout.TOUCH, GearLayout.TOUCH })
+					end
 				end
 			end
 		end

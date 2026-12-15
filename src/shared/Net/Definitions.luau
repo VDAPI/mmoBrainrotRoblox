@@ -458,6 +458,11 @@ local Definitions: { [string]: Definition } = {
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+
+	-- przedmioty/plecak (audit 2026-12-15): the whole latest quick-sale batch back (npcId) -> (ok, err?, count);
+	-- part of a deposit stack into the backpack (deposit index, amount)
+	BuybackBatch = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
+	WithdrawPart = { kind = "function", dir = "c2s", rate = 4, args = { "integer", "integer" } },
 }
 
 return table.freeze(Definitions)
