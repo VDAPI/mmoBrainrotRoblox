@@ -12110,7 +12110,7 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
-	["bossIntro.skipButton"] = "Pomiń ▸",
+	["bossIntro.skipButton"] = "Pomiń ›",
 	["bossGate.plate.ready"] = "Poz. {level} · próby {n}/{limit} · ⚔ gotowy",
 	["bossGate.plate.level"] = "Poz. {level} · próby {n}/{limit}",
 	["bossGate.plate.beaten"] = "✓ Pokonany · próby dziś {n}/{limit}",
