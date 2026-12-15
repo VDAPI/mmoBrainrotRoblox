@@ -365,7 +365,13 @@ local Config = {
 		maxSeconds = 14 * 24 * 3600,
 	},
 	LootLifetime = 120, -- seconds a loot bag stays
-	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
+	LootPickupRange = 12, -- studs (+ lag tolerance in LootService); "gather all" takes every bag you may take within it
+	-- przedmioty/lup (audit 2026-12-15, owner): a bag is only its dropper's for `reserved` s, then anyone near may take
+	-- it until it expires (personal reward bags stay the owner's); a free bag is sent to players within `shareRange`
+	-- studs; Auto Hunt gathers its bags within `huntRange`; the plate counts down and blinks in the last `blink` s;
+	-- near bags (`cluster` studs) share one plate; the HUD shows the free backpack slots at `fewSlots` or fewer; a
+	-- party's equipment from rarity `queueFrom` (Heroic) goes by turns (Logic/PartyLoot), the rest at random.
+	Loot = { reserved = 60, shareRange = 45, huntRange = 40, blink = 20, cluster = 6, fewSlots = 5, queueFrom = 3 },
 	DefaultCapacity = 20, -- inventory slots without a backpack item
 
 	-- Live monsters allowed on one server (spawners stop when reached).

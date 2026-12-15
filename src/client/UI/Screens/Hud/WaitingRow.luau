@@ -3,12 +3,14 @@
 -- for "something waits"): a row of small buttons under the minimap, right-aligned, each only while its thing waits:
 -- the mail envelope with the number of parcels (Hud/MailButton), the login reward ☆ (Hud/LoginButton), the season
 -- pass ❖ with a reward to claim (Hud/SeasonButton) and the Blood Moon 🌙 while its results are still published after
--- the event (its panel shows the event itself). PC and tablet: in the menu's column under the minimap, or
+-- the event (its panel shows the event itself), and the backpack with its few free slots (Hud/BackpackSlots, audit
+-- przedmioty-lup P6). PC and tablet: in the menu's column under the minimap, or
 -- under the guide bar while one shows; the quest tracker's column starts under it (UI/HudSlots.Waiting,
 -- Logic/HudStack.WAITING). A phone in landscape keeps the drawer (≡) and the envelope by the skill arc.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BackpackSlots = require(script.Parent.BackpackSlots)
 local BloodMoonView = require(script.Parent.Parent.Parent.BloodMoonView)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
@@ -54,8 +56,10 @@ local function WaitingRow(scope: Scope, props: Props): Instance
 	local bloodMoonResults = scope:Computed(function(use): boolean
 		return use(BloodMoonView.Phase) == "ended"
 	end)
+	local freeSlots = BackpackSlots.free(scope)
 	local any = scope:Computed(function(use): boolean
 		return (Mail.badge(use(mail))) > 0
+			or BackpackSlots.shows(use(freeSlots))
 			or use(props.LoginBadge) == true
 			or SeasonView.claimCount(use(SeasonState.View)) > 0
 			or use(bloodMoonResults)
@@ -124,6 +128,12 @@ local function WaitingRow(scope: Scope, props: Props): Instance
 					props.OpenWindow("bloodmoon")
 				end,
 			}),
+			BackpackSlots.new(scope, {
+				LayoutOrder = 5,
+				Open = function()
+					props.ShowWindow("inventory")
+				end,
+			}, freeSlots),
 		},
 	}) :: Frame
 	-- UI plan phase 2: out of sight while an open window covers it (UI/HudCover); the row keeps its height, so the

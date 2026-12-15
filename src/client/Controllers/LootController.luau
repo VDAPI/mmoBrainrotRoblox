@@ -11,6 +11,12 @@
 -- "+1 <name>" toast (one home, UI-ZASADY §1; seams 2026-11-11); the rest of the bag keeps its toasts. The pickup then
 -- goes on to the better-item card (LootComfortController, through LootController.OnPicked) with the carded item, which
 -- that card passes over: the reveal has its own "Załóż".
+-- Audit przedmioty-lup 2026-12-15 (owner): one F / E / tap / click gathers every bag the player may take in range
+-- (PickupLootNear; the prompt says "Zbierz (3)" over several, never the key: the prompt draws it); a bag is the
+-- dropper's for Config.Loot.reserved s (plate tag "twój"), then anyone near may take it ("wolny"; the server sends it to
+-- the players near it then); its last Config.Loot.blink s it counts down and blinks; near bags share the best one's
+-- plate with the count of all their items; a pickup shows one loot line (Components/LootLine) and adds to the
+-- session's summary (UI/LootSession).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,9 +33,12 @@ local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local LegendReveal = require(script.Parent.Parent.UI.Screens.LegendReveal)
+local LootBags = require(ReplicatedStorage.Shared.Logic.LootBags)
+local LootLine = require(script.Parent.Parent.UI.Components.LootLine)
 local LootLook = require(ReplicatedStorage.Shared.Logic.LootLook)
 local LootModel = require(script.Parent.Parent.Vfx.LootModel)
 local Net = require(ReplicatedStorage.Shared.Net)
+local LootSession = require(script.Parent.Parent.UI.LootSession)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
@@ -51,6 +60,14 @@ type BagView = {
 	id: string,
 	model: Model,
 	label: TextLabel,
+	gui: BillboardGui,
+	plate: Frame,
+	tag: TextLabel, -- "twój" / "wolny" / the countdown
+	badge: TextLabel, -- the items of the near bags under this plate
+	prompt: ProximityPrompt,
+	rule: LootBags.BagRule,
+	expiresAt: number, -- os.clock()
+	best: number, -- best rarity (the shared plate's leader)
 	position: Vector3, -- the server's point (pickup range)
 	items: { ItemInstance },
 	scope: any, -- the name plate's icon (a Fusion scope)
@@ -72,7 +89,7 @@ local ItemController: any
 local SfxController: any
 local folder: Folder
 local bags: { [string]: BagView } = {}
-local busy: { [string]: boolean } = {}
+local busy = false
 local firstUids: { [string]: boolean } = {} -- S155b: items of a first-drop bag (the reveal on pickup)
 local pickedListeners: { (items: { ItemInstance }, carded: ItemInstance?) -> () } = {}
 
@@ -98,22 +115,20 @@ local function labelText(items: { ItemInstance }): string
 	end
 	local name = ItemText.name(best.id, best.up, best.el)
 	if best.n > 1 then
-		name ..= ` x{best.n}`
-	end
-	if #items > 1 then
-		return Text.now("loot.bagItems", { name = name, more = #items - 1 })
+		name ..= ` ×{best.n}`
 	end
 	return name
 end
 
-local function pickup(id: string)
-	if busy[id] then
+-- One press gathers every bag the player may take in range (the server picks them).
+local function pickup()
+	if busy then
 		return
 	end
-	busy[id] = true
+	busy = true
 	task.spawn(function()
-		local ok, err = Net.Invoke("PickupLoot", id)
-		busy[id] = nil
+		local ok, err = Net.Invoke("PickupLootNear")
+		busy = false
 		if not ok and err then
 			Sounds.play("error")
 			Toast.push(Text.now(err), if err == "loot.partial" then "warning" else "error")
@@ -305,8 +320,11 @@ local function groundAt(position: Vector3): Vector3
 	return if hit then hit.Position else position
 end
 
--- The name on a dark plate framed in the best item's rarity colour (W28; thicker from Unique), with the item's icon.
-local function namePlate(scope: any, gui: BillboardGui, items: { ItemInstance }, color: Color3): (TextLabel, any, any)
+-- The name on a dark plate framed in the best item's rarity colour (W28; thicker from Unique), with the item's icon,
+-- the ownership tag or the countdown, and the count of the items of the near bags under it.
+type Plate = { frame: Frame, label: TextLabel, tag: TextLabel, badge: TextLabel, def: any, element: any }
+
+local function namePlate(scope: any, gui: BillboardGui, items: { ItemInstance }, color: Color3): Plate
 	local best = LootLook.best(items)
 	local plate = Instance.new("Frame")
 	plate.Name = "Plate"
@@ -358,7 +376,39 @@ local function namePlate(scope: any, gui: BillboardGui, items: { ItemInstance },
 	label.TextStrokeTransparency = 0.3
 	label.Text = labelText(items)
 	label.Parent = plate
-	return label, def, element
+	local tag = Instance.new("TextLabel")
+	tag.Name = "Tag"
+	tag.LayoutOrder = 3
+	tag.Size = UDim2.fromOffset(0, 26)
+	tag.AutomaticSize = Enum.AutomaticSize.X
+	tag.BackgroundTransparency = 1
+	tag.FontFace = Theme.Fonts.BodyMedium
+	tag.TextSize = Theme.TextSize.Caption
+	tag.TextColor3 = Theme.Iron.TextMuted
+	tag.Text = ""
+	tag.Visible = false
+	tag.Parent = plate
+	local badge = Instance.new("TextLabel")
+	badge.Name = "Count"
+	badge.LayoutOrder = 4
+	badge.Size = UDim2.fromOffset(0, 22)
+	badge.AutomaticSize = Enum.AutomaticSize.X
+	badge.BackgroundColor3 = Theme.Iron.Sunken
+	badge.BackgroundTransparency = 0.1
+	badge.FontFace = Theme.Fonts.BodyBold
+	badge.TextSize = Theme.TextSize.Caption
+	badge.TextColor3 = Theme.Iron.Text
+	badge.Text = ""
+	badge.Visible = false
+	badge.Parent = plate
+	local badgeCorner = Instance.new("UICorner")
+	badgeCorner.CornerRadius = UDim.new(1, 0)
+	badgeCorner.Parent = badge
+	local badgePad = Instance.new("UIPadding")
+	badgePad.PaddingLeft = UDim.new(0, 6)
+	badgePad.PaddingRight = UDim.new(0, 6)
+	badgePad.Parent = badge
+	return { frame = plate, label = label, tag = tag, badge = badge, def = def, element = element }
 end
 
 local function spawnBag(data: { [string]: any })
@@ -395,7 +445,7 @@ local function spawnBag(data: { [string]: any })
 	gui.LightInfluence = 0
 	gui.Adornee = root
 	gui.Parent = model
-	local label, iconDef, iconElement = namePlate(scope, gui, items, color)
+	local plate = namePlate(scope, gui, items, color)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = Text.now("loot.pickup")
@@ -405,16 +455,12 @@ local function spawnBag(data: { [string]: any })
 	prompt.RequiresLineOfSight = false
 	prompt.HoldDuration = 0
 	prompt.Parent = root
-	prompt.Triggered:Connect(function()
-		pickup(data.id)
-	end)
+	prompt.Triggered:Connect(pickup)
 
 	local click = Instance.new("ClickDetector")
 	click.MaxActivationDistance = Config.LootPickupRange + 2
 	click.Parent = root
-	click.MouseClick:Connect(function()
-		pickup(data.id)
-	end)
+	click.MouseClick:Connect(pickup)
 
 	-- Pillar for the best revealable item (the server's `legendary` / `mythic` flags are the fallback).
 	local shine: ItemInstance? = nil
@@ -432,7 +478,9 @@ local function spawnBag(data: { [string]: any })
 		shine = shine or best
 		Toast.push(Text.now("loot.firstDrop"), "success", 6)
 	end
-	if not (shine or data.legendary) then
+	-- a bag someone else dropped (free now, audit przedmioty-lup) comes without the sound and the flash
+	local mine = tonumber(data.owner) == nil or tonumber(data.owner) == Players.LocalPlayer.UserId
+	if mine and not (shine or data.legendary) then
 		-- S111: a new bag (Heroic or better: the rare sound)
 		SfxController.Ui(if best and best.rarity >= Rarities.HEROIC then "ui.loot.rare" else "ui.loot")
 	end
@@ -440,11 +488,13 @@ local function spawnBag(data: { [string]: any })
 		local rarity =
 			Rarities.get(if shine then shine.rarity elseif data.mythic then Rarities.MYTHIC else Rarities.LEGENDARY)
 		pillar(model, ground.Position, rarity)
-		-- S111: ui.loot.legendary, the old placeholder while it has no sound
-		if not SfxController.Ui("ui.loot.legendary") then
-			Sounds.play("levelUp")
+		if mine then
+			-- S111: ui.loot.legendary, the old placeholder while it has no sound
+			if not SfxController.Ui("ui.loot.legendary") then
+				Sounds.play("levelUp")
+			end
+			flashScreen(rarity.id >= Rarities.MYTHIC)
 		end
-		flashScreen(rarity.id >= Rarities.MYTHIC)
 	end
 
 	-- the halo breathes
@@ -458,15 +508,28 @@ local function spawnBag(data: { [string]: any })
 	end
 
 	model.Parent = folder
+	local now = os.clock()
 	local view: BagView = {
 		id = data.id,
 		model = model,
-		label = label,
+		label = plate.label,
+		gui = gui,
+		plate = plate.frame,
+		tag = plate.tag,
+		badge = plate.badge,
+		prompt = prompt,
+		rule = {
+			owner = tonumber(data.owner) or Players.LocalPlayer.UserId,
+			personal = data.personal == true,
+			reservedUntil = now + (tonumber(data.reservedIn) or 0),
+		},
+		expiresAt = now + (tonumber(data.expiresIn) or Config.LootLifetime),
+		best = if best then best.rarity else Rarities.COMMON,
 		position = position,
 		items = items,
 		scope = scope,
-		iconDef = iconDef,
-		iconElement = iconElement,
+		iconDef = plate.def,
+		iconElement = plate.element,
 		built = built,
 		ground = ground,
 		color = color,
@@ -543,22 +606,16 @@ local function onPicked(items: { ItemInstance })
 			firstPick = item
 		end
 	end
-	-- The card names its item: no "+1 <name>" toast for it in the same second (one home). The others: up to 4.
+	-- The card names its item: the loot line leaves it out (one home); the rest is one line (audit przedmioty-lup P2).
 	local carded: ItemInstance? = reveal or firstPick
-	local shown = 0
+	local rest: { ItemInstance } = {}
 	for _, item in items do
-		if shown < 4 and item ~= carded then
-			shown += 1
-			Toast.push(
-				`<font color="#{ItemText.rarityName(item.rarity, "iron"):ToHex()}">{Text.now("loot.picked", {
-					n = item.n,
-					name = ItemText.name(item.id, item.up, item.el),
-				})}</font>`,
-				"info",
-				2.5
-			)
+		if item ~= carded then
+			table.insert(rest, item)
 		end
 	end
+	LootLine.push(rest)
+	LootSession.addItems(items)
 	if reveal then
 		openReveal(reveal)
 	elseif firstPick then
@@ -570,23 +627,78 @@ local function onPicked(items: { ItemInstance })
 	end
 end
 
--- Nearest bag within pickup range (E key).
-local function nearestBag(): string?
+-- The bags within pickup range (all of them may be taken: the client only gets bags the player may take, and its own
+-- reserved ones).
+local function inRange(): number
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
-		return nil
+		return 0
 	end
-	local best: string? = nil
-	local bestDistance = Config.LootPickupRange
-	for id, view in bags do
-		local distance = (view.position - root.Position).Magnitude
-		if distance <= bestDistance then
-			best = id
-			bestDistance = distance
+	local n = 0
+	for _, view in bags do
+		if (view.position - root.Position).Magnitude <= Config.LootPickupRange then
+			n += 1
 		end
 	end
-	return best
+	return n
+end
+
+-- A few times a second: near bags share one plate, the tags and countdowns, the blink of the last seconds and the
+-- prompt's "Zbierz (n)".
+local PLATE_TICK = 0.25
+local plateClock = 0
+local function updatePlates(dt: number)
+	plateClock += dt
+	if plateClock < PLATE_TICK then
+		return
+	end
+	plateClock = 0
+	local now = os.clock()
+	local me = Players.LocalPlayer.UserId
+	local list: { LootBags.PlateBag } = {}
+	for id, view in bags do
+		table.insert(list, {
+			id = id,
+			x = view.position.X,
+			z = view.position.Z,
+			rarity = view.best,
+			born = view.born,
+			items = #view.items,
+		})
+	end
+	local leaderOf, counts = LootBags.plates(list, Config.Loot.cluster)
+	local near = inRange()
+	local action = if near > 1 then Text.now("loot.gather", { n = near }) else Text.now("loot.pickup")
+	for id, view in bags do
+		local leads = leaderOf[id] == id
+		view.gui.Enabled = leads
+		if leads then
+			local count = counts[id] or #view.items
+			view.badge.Visible = count > 1
+			if count > 1 then
+				view.badge.Text = Text.now("loot.count", { n = count })
+			end
+			local left = view.expiresAt - now
+			local tag = LootBags.tag(view.rule, me, now, view.expiresAt, Config.Loot.blink)
+			if left <= Config.Loot.blink then
+				view.tag.Visible = true
+				view.tag.Text = Text.now("loot.seconds", { n = math.max(0, math.ceil(left)) })
+				-- the last seconds: the plate blinks and fades
+				local pulse = 0.5 + 0.5 * math.sin(now * 6)
+				view.plate.BackgroundTransparency = 0.3 + 0.4 * pulse
+				view.label.TextTransparency = 0.45 * pulse
+			else
+				view.tag.Visible = tag ~= nil
+				if tag then
+					view.tag.Text = Text.now(`loot.tag.{tag}`)
+				end
+			end
+		end
+		if view.prompt.ActionText ~= action then
+			view.prompt.ActionText = action
+		end
+	end
 end
 
 -- Seams 2026-11-11: `fn(items, carded)` runs for every pickup after this controller has shown its toasts and its card;
@@ -613,29 +725,51 @@ function LootController.Start()
 			view.items = items
 			view.label.Text = labelText(items)
 			local best = LootLook.best(items)
+			view.best = if best then best.rarity else Rarities.COMMON
 			view.iconDef:set(if best then Items.get(best.id) else nil)
 			view.iconElement:set(if best then best.el else nil)
 		end
 	end)
 	Net.On("LootPicked", onPicked)
-	RunService.RenderStepped:Connect(animate)
-
-	UserInputService.InputBegan:Connect(function(input, processed)
-		if not processed and Keybinds.is(input.KeyCode, "interact") then
-			local id = nearestBag()
-			if id then
-				pickup(id)
+	-- the session's gold: kills (CombatFx "reward", drawn by CombatFxController) and the hidden items' price
+	Net.On("LootGold", function(gold: number)
+		LootSession.addGold(tonumber(gold) or 0)
+	end)
+	Net.On("CombatFx", function(batch: any)
+		if type(batch) ~= "table" then
+			return
+		end
+		for _, fx in batch do
+			if type(fx) == "table" and fx.k == "reward" then
+				LootSession.addGold(tonumber(fx.gold) or 0)
 			end
 		end
 	end)
+	RunService.RenderStepped:Connect(function(dt: number)
+		animate(dt)
+		updatePlates(dt)
+	end)
 
-	-- Leaving the world hides the bags (the server forgets them after Config.LootLifetime).
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if not processed and Keybinds.is(input.KeyCode, "interact") and inRange() > 0 then
+			pickup()
+		end
+	end)
+
+	-- Leaving the world hides the bags (the server forgets them after Config.LootLifetime) and ends the session's
+	-- summary.
+	local playing = false
 	State.Changed:Connect(function()
-		if State.Get({ "session", "phase" }) ~= "playing" then
+		local now = State.Get({ "session", "phase" }) == "playing"
+		if not now then
 			for id in bags do
 				removeBag(id)
 			end
+			if playing then
+				LootSession.reset()
+			end
 		end
+		playing = now
 	end)
 end
 
