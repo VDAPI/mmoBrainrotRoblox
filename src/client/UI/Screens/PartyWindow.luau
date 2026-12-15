@@ -21,6 +21,7 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.Device)
 local FightLogWindow = require(script.Parent.FightLogWindow)
+local FinderNav = require(script.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
@@ -462,7 +463,17 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 	-- S134f: the members (as before) and the party finder board ("Looking for a party") in two tabs. Owner 2026-12-09
 	-- ("niech będzie to samo okno cały czas, tylko zmienia się nakładka"): "Recent fights" is the third tab of this
 	-- window, no longer a window of its own.
-	local tab = scope:Value("members")
+	-- audit 2026-12-15 (party finder P1): a player without a party opens on the board, and UI/FinderNav.open (the
+	-- dungeon gate, map cards, event panels) switches to it
+	local tab = scope:Value(if Fusion.peek(inParty) then "members" else "finder")
+	local function followNav()
+		if Fusion.peek(FinderNav.Tab) then
+			tab:set("finder")
+			FinderNav.Tab:set(nil)
+		end
+	end
+	followNav()
+	scope:Observer(FinderNav.Tab):onChange(followNav)
 	local members = scope:New("Frame")({
 		Name = "Members",
 		Position = sized(function(l)

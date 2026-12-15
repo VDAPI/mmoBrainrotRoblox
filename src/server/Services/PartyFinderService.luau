@@ -736,7 +736,9 @@ function PartyFinderService.Start()
 				globalBusy = true
 				lastGlobal = os.clock()
 				task.spawn(function()
-					local synced, why = pcall(syncGlobal)
+					local synced, why = pcall(function()
+						syncGlobal()
+					end)
 					globalBusy = false
 					if not synced then
 						log:warn("finder sync failed: %s", tostring(why))

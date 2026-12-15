@@ -460,7 +460,7 @@ function PartyFinder.encode(listing: Listing): { [string]: any }
 		m = listing.members or {},
 		ca = listing.createdAt,
 		ex = listing.expiresAt,
-		at = if at then { at.map, at.x, at.z } else nil,
+		at = if at then { at.map, at.x, at.z } :: { any } else nil,
 		mn = listing.manual == true,
 	}
 end

@@ -21,6 +21,7 @@ local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local ItemText = require(script.Parent.Parent.ItemText)
 local State = require(script.Parent.Parent.State)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local FinderNav = require(script.Parent.Parent.FinderNav)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.Sounds)
@@ -167,6 +168,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 
 	local enter = Button(scope, {
 		Name = "Enter",
+		LayoutOrder = 1,
 		Size = UDim2.fromOffset(260, Theme.Size.ButtonHeight),
 		Variant = "primary",
 		Text = scope:Computed(function(use): string
@@ -307,7 +309,25 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			},
 		}),
 	}
-	return { Content = content, Footer = enter, Scroll = true }
+	-- audit 2026-12-15 (party finder P1): without a party, "Find a party" beside "Enter" opens the board with this boss
+	local party = State.Value({ "party" })
+	local find = Button(scope, {
+		Name = "FindParty",
+		LayoutOrder = 0,
+		Size = UDim2.fromOffset(200, Theme.Size.ButtonHeight),
+		Text = Text.T(scope, "finder.lookFor"),
+		Visible = scope:Computed(function(use): boolean
+			return type(use(party)) ~= "table"
+		end),
+		OnClick = function()
+			local region = Fusion.peek(props.Region)
+			if region then
+				props.Close()
+				FinderNav.open("boss", region)
+			end
+		end,
+	})
+	return { Content = content, Footer = { find, enter } :: any, Scroll = true }
 end
 
 return DungeonWindow
