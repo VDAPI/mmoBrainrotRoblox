@@ -21,7 +21,7 @@
 --   id: string                                            -- for TreeHooks.state and logs
 --   init(services)                                        -- once, after SkillService.Init bound the services
 --   canCast(player, skill) -> (ok, errorKey?)             -- before cost and cooldown; first refusal wins
---   adjustSkill(player, skill, behaviour) -> SkillDef?    -- return a CHANGED COPY (table.clone) or nil; runs after
+--   adjustSkill(player, skill, behaviour) -> (SkillDef?, Behaviour?)  -- CHANGED COPIES (table.clone) or nil; after
 --                                                            effectiveFor + Broad Rings, before range / cost / cooldown
 --   cooldown(player, skill, seconds) -> seconds           -- the cooldown being set (after cdr); chained in order
 --   castTime(player, skill, seconds) -> seconds           -- aim / cast time of the cast; chained
@@ -35,6 +35,8 @@
 --   onSpellHit(ctx, entity, hit, opts)                    -- a hit landed: hit = { result: Damage.Result,
 --                                                            percent: number (of attack), killed: boolean }
 --   onKill(ctx, entity, hit, opts)                        -- that hit killed the enemy (monster or player)
+--   waveCenter(ctx, wave, center) -> Vector3?             -- circleSelf / circleTarget: move a wave's centre
+--   onWave(ctx, wave, center, enemies, last)              -- circleSelf / circleTarget: after a wave's hits
 --   onStatusApplied(entity, kind, options, source)        -- StatusEffectService.Apply succeeded; source = Player?
 --   onEnemyDeath(entity, position, killer)                -- a monster or player died; its effects are still
 --                                                            readable (StatusEffectService.Snapshot / FromSource)
@@ -49,6 +51,8 @@
 --   TreeHooks.hook(player, name)       -> number (SkillService.PassiveHook)
 --   TreeHooks.state(player, moduleId)  -> table kept per player until it leaves
 --   TreeHooks.now()                    -> os.clock()
+--   TreeHooks.on(event, fn) / TreeHooks.emit(event, ...)  -- events between directions (bridges). Emitted today:
+--       "spill" (player, fromEntity, toEntity, element)  -- Destroyer's Spill carried a status to toEntity
 --
 -- RULES
 --   A direction module never requires Skills/Context, SkillService or StatusEffectService at its top (Context and
@@ -56,7 +60,8 @@
 --   ctx you are given. Every call is pcall-protected: an error is a warn, never a broken cast.
 --   Where the calls are: SkillService.cast (canCast, adjustSkill, costHooks, cooldown, castTime, beforeCast, afterCast,
 --   uninterruptible on damage / knockback), Context.damage (damageMul before DealDamage, onSpellHit / onKill after),
---   StatusEffectService.Apply (onStatusApplied), CombatService monster kill (onEnemyDeath, before MonsterKilled).
+--   StatusEffectService.Apply (onStatusApplied), CombatService monster kill (onEnemyDeath, before MonsterKilled), Types/Offense circleSelf / circleTarget
+--   (waveCenter, onWave).
 
 export type Hit = { result: any, percent: number, killed: boolean }
 
@@ -64,7 +69,7 @@ export type Module = {
 	id: string,
 	init: ((services: any) -> ())?,
 	canCast: ((player: Player, skill: any) -> (boolean, string?))?,
-	adjustSkill: ((player: Player, skill: any, behaviour: any) -> any?)?,
+	adjustSkill: ((player: Player, skill: any, behaviour: any) -> (any?, any?))?,
 	cooldown: ((player: Player, skill: any, seconds: number) -> number)?,
 	costHooks: ((player: Player, skill: any, hooks: { [string]: number }) -> { [string]: number }?)?,
 	castTime: ((player: Player, skill: any, seconds: number) -> number)?,
@@ -77,6 +82,8 @@ export type Module = {
 	onStatusApplied: ((entity: any, kind: string, options: { [string]: any }, source: Player?) -> ())?,
 	onEnemyDeath: ((entity: any, position: Vector3?, killer: Player?) -> ())?,
 	onPlayerRemoving: ((player: Player) -> ())?,
+	waveCenter: ((ctx: any, wave: number, center: Vector3) -> Vector3?)?,
+	onWave: ((ctx: any, wave: number, center: Vector3, enemies: { any }, last: boolean) -> ())?,
 }
 
 -- Direction modules loaded from this folder, by name; a missing one is skipped.
@@ -158,18 +165,21 @@ function TreeHooks.canCast(player: Player, skill: any): (boolean, string?)
 	return true, nil
 end
 
-function TreeHooks.adjustSkill(player: Player, skill: any, behaviour: any): any
-	local current = skill
+function TreeHooks.adjustSkill(player: Player, skill: any, behaviour: any): (any, any)
+	local current, bp = skill, behaviour
 	for _, module in modules do
 		local fn = module.adjustSkill
 		if fn then
-			local ok, changed = safe("adjustSkill", fn, player, current, behaviour)
+			local ok, changed, changedBp = safe("adjustSkill", fn, player, current, bp)
 			if ok and changed ~= nil then
 				current = changed
 			end
+			if ok and changedBp ~= nil then
+				bp = changedBp
+			end
 		end
 	end
-	return current
+	return current, bp
 end
 
 function TreeHooks.cooldown(player: Player, skill: any, seconds: number): number
@@ -287,6 +297,48 @@ function TreeHooks.afterHit(
 				safe("onKill", fn, ctx, entity, hit, opts)
 			end
 		end
+	end
+end
+
+function TreeHooks.waveCenter(ctx: any, wave: number, center: Vector3): Vector3
+	local at = center
+	for _, module in modules do
+		local fn = module.waveCenter
+		if fn then
+			local ok, v = safe("waveCenter", fn, ctx, wave, at)
+			if ok and typeof(v) == "Vector3" then
+				at = v
+			end
+		end
+	end
+	return at
+end
+
+function TreeHooks.onWave(ctx: any, wave: number, center: Vector3, enemies: { any }, last: boolean)
+	for _, module in modules do
+		local fn = module.onWave
+		if fn then
+			safe("onWave", fn, ctx, wave, center, enemies, last)
+		end
+	end
+end
+
+-- Events between directions ---------------------------------------------------------------------------------------
+
+local listeners: { [string]: { (...any) -> () } } = {}
+
+function TreeHooks.on(event: string, fn: (...any) -> ())
+	local list = listeners[event]
+	if not list then
+		list = {}
+		listeners[event] = list
+	end
+	table.insert(list, fn)
+end
+
+function TreeHooks.emit(event: string, ...: any)
+	for _, fn in listeners[event] or {} do
+		safe(`emit {event}`, fn, ...)
 	end
 end
 

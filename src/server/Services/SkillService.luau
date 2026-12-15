@@ -627,7 +627,10 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 			if not root or ResourceService.IsDead(player) then
 				table.insert(events, "death")
 			else
-				if StatusEffectService.IsDisabled(ctx.caster) then
+				if
+					StatusEffectService.IsDisabled(ctx.caster)
+					and not TreeHooks.uninterruptible(player, channel.def) -- drzewka 2.0 (Bedrock)
+				then
 					table.insert(events, "disabled")
 				end
 				local settleUntil = settling[player]
@@ -795,7 +798,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			skill.radius = grown
 		end
 	end
-	skill = TreeHooks.adjustSkill(player, skill, behaviour) -- drzewka 2.0 (a changed copy or the same)
+	skill, behaviour = TreeHooks.adjustSkill(player, skill, behaviour) -- drzewka 2.0 (changed copies or the same)
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -1175,7 +1178,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		if
 			player.Parent == nil
 			or ResourceService.IsDead(player)
-			or StatusEffectService.IsDisabled(caster)
+			or (StatusEffectService.IsDisabled(caster) and not TreeHooks.uninterruptible(player, skill)) -- drzewka 2.0
 			or player.Character ~= model
 		then
 			refund()
