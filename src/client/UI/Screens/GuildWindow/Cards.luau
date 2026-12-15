@@ -13,7 +13,6 @@ local Common = require(script.Parent.Common)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
-local GuildProgressData = require(ReplicatedStorage.Shared.Data.GuildProgress)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -48,30 +47,17 @@ function Cards.duration(use: Fusion.Use, minutes: number): string
 	return Text.get(use, "guild.time.m", { m = math.max(m, 1) })
 end
 
--- Minutes a feast lasts for a guild of level `level`: Logic/Guild.feastMinutes once the balance thread adds it, else
--- the feast's hours and the longer-feast minutes of the levels reached (GuildProgress.FEAST_BONUS_MIN, when there).
+-- Minutes a feast lasts for a guild of level `level` (Logic/Guild.feastMinutes: hours + GuildProgress.FEAST_BONUS_MIN).
 function Cards.feastMinutes(def: GuildSkills.FeastDef, level: number): number
-	local fn = (Guild :: any).feastMinutes
-	if type(fn) == "function" then
-		local ok, minutes = pcall(fn, level)
-		if ok and type(minutes) == "number" then
-			return minutes
-		end
-	end
-	local minutes = def.hours * 60
-	local bonus = (GuildProgressData :: any).FEAST_BONUS_MIN
-	if type(bonus) == "table" then
-		for at, extra in bonus do
-			if type(at) == "number" and type(extra) == "number" and at <= level then
-				minutes += extra
-			end
-		end
-	end
-	return minutes
+	return Guild.feastMinutes(def.id, level)
 end
 
--- Members a feast's cost counts (the guild state's member list).
+-- Members a feast's cost counts: those active in the last days (guild state activeMembers, Logic/Guild.activeCount);
+-- the server takes at least Rules.feastMinPaying inside feastCost.
 function Cards.memberCount(g: any): number
+	if type(g) == "table" and type(g.activeMembers) == "number" then
+		return g.activeMembers
+	end
 	return if type(g) == "table" and type(g.members) == "table" then #g.members else 1
 end
 
