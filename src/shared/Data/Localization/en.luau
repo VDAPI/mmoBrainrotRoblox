@@ -12189,7 +12189,7 @@ return {
 	["cosmetic.aura_arena_diamond"] = "Diamond Aura",
 	["cosmetic.weapon_arena_grandmaster"] = "Grandmaster's Weapon",
 	-- Q-fundament (SPOJNE §6): one sentence of each story quest's goal (Logic/QuestGoal, at most 60 characters)
-	["quest.arrival.goal"] = "Report to Captain Aldric on the plaza.",
+	["quest.arrival.goal"] = "Drive the goblin thieves out of the market.",
 	["quest.healer.goal"] = "Drink a potion and visit Healer Mirela.",
 	["quest.smith.goal"] = "Upgrade an item to +1 and talk to Dorgan.",
 	["quest.portal.goal"] = "Take the east portal to the Whispering Meadows.",

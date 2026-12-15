@@ -12187,7 +12187,7 @@ return {
 	["cosmetic.aura_arena_diamond"] = "Aura Diamentu",
 	["cosmetic.weapon_arena_grandmaster"] = "Oręż Arcymistrza",
 	-- Q-fundament (SPOJNE §6): one sentence of each story quest's goal (Logic/QuestGoal, at most 60 characters)
-	["quest.arrival.goal"] = "Zgłoś się do kapitana Aldrica na placu.",
+	["quest.arrival.goal"] = "Przegoń gobliny-złodziei z targu.",
 	["quest.healer.goal"] = "Wypij miksturę i odwiedź lekarkę Mirelę.",
 	["quest.smith.goal"] = "Ulepsz przedmiot do +1 i porozmawiaj z Dorganem.",
 	["quest.portal.goal"] = "Przejdź przez wschodni portal na Szepczące Łąki.",

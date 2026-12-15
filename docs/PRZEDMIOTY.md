@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 718a702d (`wiki/src/data/meta.json`).
+> Odcisk danych dc80f288 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -656,6 +656,7 @@ Cecha: **Rana rąbana**: 15%: rana 36% ciosu w 4 s
 | Żelazny Topór Bojowy | 10 | obr. 47, szybkość 0,8 | 80 | — |
 | Wzmocniony Topór Bojowy | 15 | obr. 66, szybkość 0,8 | 120 | 600 |
 | Stalowy Topór Bojowy | 20 | obr. 85, szybkość 0,8 | 160 | — |
+| Topór Wodza Goblinów | 20 | obr. 85, szybkość 0,8 | 160 | — |
 | Hartowany Topór Bojowy | 25 | obr. 103, szybkość 0,8 | 200 | 1000 |
 | Srebrny Topór Bojowy | 30 | obr. 122, szybkość 0,8 | 240 | — |
 | Szlachetny Topór Bojowy | 35 | obr. 140, szybkość 0,8 | 280 | 1400 |
@@ -717,6 +718,7 @@ Cecha: **Łatwy cel**: +9% na celach pod kontrolą
 | Szlachetna Kusza | 35 | obr. 128, szybkość 0,75 | 280 | 1400 |
 | Runiczna Kusza | 40 | obr. 145, szybkość 0,75 | 320 | — |
 | Mithrilowa Kusza | 45 | obr. 162, szybkość 0,75 | 360 | 1800 |
+| Kusza Żałobnej Straży | 45 | obr. 162, szybkość 0,75 | 360 | — |
 | Elfia Kusza | 50 | obr. 179, szybkość 0,75 | 400 | — |
 | Obsydianowa Kusza | 55 | obr. 196, szybkość 0,75 | 440 | 2200 |
 | Adamantytowa Kusza | 60 | obr. 213, szybkość 0,75 | 480 | — |
@@ -745,6 +747,7 @@ Cecha: **Wstrząs**: 7%: ogłuszenie 0,5 s
 | Szlachetny Cep | 35 | obr. 95, obr. mag. 100, szybkość 0,95 | 280 | 1400 |
 | Runiczny Cep | 40 | obr. 108, obr. mag. 113, szybkość 0,95 | 320 | — |
 | Mithrilowy Cep | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 360 | 1800 |
+| Kiścień Całunu | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 360 | — |
 | Elfi Cep | 50 | obr. 133, obr. mag. 139, szybkość 0,95 | 400 | — |
 | Obsydianowy Cep | 55 | obr. 146, obr. mag. 152, szybkość 0,95 | 440 | 2200 |
 | Adamantytowy Cep | 60 | obr. 159, obr. mag. 166, szybkość 0,95 | 480 | — |
@@ -778,6 +781,7 @@ Cecha: **Niszczenie pancerza**: Pancerz celu −5%, do 25%, 6 s
 | Adamantytowy Młot Wojenny | 60 | obr. 251, szybkość 0,75 | 480 | — |
 | Królewski Młot Wojenny | 65 | obr. 271, szybkość 0,75 | 520 | 2600 |
 | Płomienny Młot Wojenny | 70 | obr. 291, szybkość 0,75 | 560 | — |
+| Młot Wulkanicznej Kuźni | 70 | obr. 291, szybkość 0,75 | 560 | — |
 | Gwiezdny Młot Wojenny | 75 | obr. 311, szybkość 0,75 | 600 | 3000 |
 | Tytanowy Młot Wojenny | 80 | obr. 331, szybkość 0,75 | 640 | — |
 | Pradawny Młot Wojenny | 85 | obr. 351, szybkość 0,75 | 680 | 3400 |
@@ -812,6 +816,7 @@ Cecha: **Bełt przeciwpancerny**: Ignoruje 20% pancerza
 | Niebiańska Ciężka Kusza | 90 | obr. 377, szybkość 0,62 | 720 | — |
 | Eteryczna Ciężka Kusza | 95 | obr. 398, szybkość 0,62 | 760 | 3800 |
 | Smocza Ciężka Kusza | 100 | obr. 418, szybkość 0,62 | 800 | — |
+| Kusza Łuskołamacza | 100 | obr. 418, szybkość 0,62 | 800 | — |
 
 #### Kostur Święty (`holystaff`) · Kapłan
 
@@ -834,6 +839,7 @@ Cecha: **Zbawczy cios**: 2,5% obrażeń leczy rannego
 | Adamantytowy Kostur Święty | 60 | obr. 69, obr. mag. 207, szybkość 0,8 | 480 | — |
 | Królewski Kostur Święty | 65 | obr. 75, obr. mag. 224, szybkość 0,8 | 520 | 2600 |
 | Płomienny Kostur Święty | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 560 | — |
+| Kostur Płonącej Modlitwy | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 560 | — |
 | Gwiezdny Kostur Święty | 75 | obr. 86, obr. mag. 257, szybkość 0,8 | 600 | 3000 |
 | Tytanowy Kostur Święty | 80 | obr. 91, obr. mag. 273, szybkość 0,8 | 640 | — |
 | Pradawny Kostur Święty | 85 | obr. 97, obr. mag. 290, szybkość 0,8 | 680 | 3400 |
@@ -862,6 +868,7 @@ Cecha: **Siła krytyka**: +20 pkt obrażeń krytycznych
 | Adamantytowy Łuk Długi | 60 | obr. 203, szybkość 0,78 | 480 | — |
 | Królewski Łuk Długi | 65 | obr. 219, szybkość 0,78 | 520 | 2600 |
 | Płomienny Łuk Długi | 70 | obr. 235, szybkość 0,78 | 560 | — |
+| Łuk Popielnej Cięciwy | 70 | obr. 235, szybkość 0,78 | 560 | — |
 | Gwiezdny Łuk Długi | 75 | obr. 251, szybkość 0,78 | 600 | 3000 |
 | Tytanowy Łuk Długi | 80 | obr. 268, szybkość 0,78 | 640 | — |
 | Pradawny Łuk Długi | 85 | obr. 284, szybkość 0,78 | 680 | 3400 |
@@ -918,6 +925,7 @@ Cecha: **Pieczęć runiczna**: Stoisz 1,5 s: obrażenia +5,5%
 | Adamantytowy Kostur Runiczny | 60 | obr. 0, obr. mag. 242, szybkość 0,72 | 480 | — |
 | Królewski Kostur Runiczny | 65 | obr. 0, obr. mag. 261, szybkość 0,72 | 520 | 2600 |
 | Płomienny Kostur Runiczny | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 560 | — |
+| Runiczny Kostur Azgora | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 560 | — |
 | Gwiezdny Kostur Runiczny | 75 | obr. 0, obr. mag. 299, szybkość 0,72 | 600 | 3000 |
 | Tytanowy Kostur Runiczny | 80 | obr. 0, obr. mag. 319, szybkość 0,72 | 640 | — |
 | Pradawny Kostur Runiczny | 85 | obr. 0, obr. mag. 338, szybkość 0,72 | 680 | 3400 |
@@ -940,6 +948,7 @@ Cecha: **Podwójne cięcie**: Co 5. cios drugie cięcie 58%
 | Srebrna Szabla | 30 | obr. 61, szybkość 1,4 | 240 | — |
 | Szlachetna Szabla | 35 | obr. 71, szybkość 1,4 | 280 | 1400 |
 | Runiczna Szabla | 40 | obr. 80, szybkość 1,4 | 320 | — |
+| Szabla Królowej Krypt | 45 | obr. 89, szybkość 1,4 | 360 | — |
 | Mithrilowa Szabla | 45 | obr. 89, szybkość 1,4 | 360 | 1800 |
 | Elfia Szabla | 50 | obr. 99, szybkość 1,4 | 400 | — |
 | Obsydianowa Szabla | 55 | obr. 108, szybkość 1,4 | 440 | 2200 |
@@ -963,6 +972,7 @@ Cecha: **Namaszczenie**: Leczenie i tarcze +5%
 | Solidne Berło | 5 | obr. 7, obr. mag. 19, szybkość 1 | 40 | 200 |
 | Żelazne Berło | 10 | obr. 11, obr. mag. 31, szybkość 1 | 80 | — |
 | Wzmocnione Berło | 15 | obr. 16, obr. mag. 43, szybkość 1 | 120 | 600 |
+| Berło Wojennego Bębna | 20 | obr. 20, obr. mag. 55, szybkość 1 | 160 | — |
 | Stalowe Berło | 20 | obr. 20, obr. mag. 55, szybkość 1 | 160 | — |
 | Hartowane Berło | 25 | obr. 24, obr. mag. 67, szybkość 1 | 200 | 1000 |
 | Srebrne Berło | 30 | obr. 29, obr. mag. 79, szybkość 1 | 240 | — |
@@ -980,6 +990,7 @@ Cecha: **Namaszczenie**: Leczenie i tarcze +5%
 | Niebiańskie Berło | 90 | obr. 82, obr. mag. 224, szybkość 1 | 720 | — |
 | Eteryczne Berło | 95 | obr. 86, obr. mag. 237, szybkość 1 | 760 | 3800 |
 | Smocze Berło | 100 | obr. 90, obr. mag. 249, szybkość 1 | 800 | — |
+| Berło Vaelgratha | 100 | obr. 90, obr. mag. 249, szybkość 1 | 800 | — |
 
 #### Łuk Krótki (`shortbow`) · Łowca
 
@@ -992,6 +1003,7 @@ Cecha: **Nękanie**: 6%: cel 20% wolniejszy, 2 s
 | Żelazny Łuk Krótki | 10 | obr. 25, szybkość 1,3 | 80 | — |
 | Wzmocniony Łuk Krótki | 15 | obr. 35, szybkość 1,3 | 120 | 600 |
 | Stalowy Łuk Krótki | 20 | obr. 45, szybkość 1,3 | 160 | — |
+| Łuk Zwiadowcy Grimroka | 20 | obr. 45, szybkość 1,3 | 160 | — |
 | Hartowany Łuk Krótki | 25 | obr. 55, szybkość 1,3 | 200 | 1000 |
 | Srebrny Łuk Krótki | 30 | obr. 65, szybkość 1,3 | 240 | — |
 | Szlachetny Łuk Krótki | 35 | obr. 75, szybkość 1,3 | 280 | 1400 |
@@ -1036,6 +1048,7 @@ Cecha: **Przeszycie**: Wróg za celem dostaje 55%
 | Niebiańska Włócznia | 90 | obr. 312, szybkość 0,88 | 720 | — |
 | Eteryczna Włócznia | 95 | obr. 329, szybkość 0,88 | 760 | 3800 |
 | Smocza Włócznia | 100 | obr. 346, szybkość 0,88 | 800 | — |
+| Włócznia Smoczego Upadku | 100 | obr. 346, szybkość 0,88 | 800 | — |
 
 #### Kostur (`staff`) · Mag
 
@@ -1052,6 +1065,7 @@ Cecha: **Moc żywiołu**: Efekty żywiołu +39%
 | Srebrny Kostur | 30 | obr. 0, obr. mag. 106, szybkość 0,85 | 240 | — |
 | Szlachetny Kostur | 35 | obr. 0, obr. mag. 122, szybkość 0,85 | 280 | 1400 |
 | Runiczny Kostur | 40 | obr. 0, obr. mag. 138, szybkość 0,85 | 320 | — |
+| Kostur Grobowej Ciszy | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 360 | — |
 | Mithrilowy Kostur | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 360 | 1800 |
 | Elfi Kostur | 50 | obr. 0, obr. mag. 171, szybkość 0,85 | 400 | — |
 | Obsydianowy Kostur | 55 | obr. 0, obr. mag. 187, szybkość 0,85 | 440 | 2200 |
@@ -1064,6 +1078,7 @@ Cecha: **Moc żywiołu**: Efekty żywiołu +39%
 | Niebiański Kostur | 90 | obr. 0, obr. mag. 300, szybkość 0,85 | 720 | — |
 | Eteryczny Kostur | 95 | obr. 0, obr. mag. 316, szybkość 0,85 | 760 | 3800 |
 | Smoczy Kostur | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 800 | — |
+| Kostur Mroźnego Skrzydła | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 800 | — |
 
 #### Miecz (`sword1h`) · Wojownik
 
@@ -1132,6 +1147,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Żelazna Różdżka | 10 | obr. 0, obr. mag. 28, szybkość 1,15 | 80 | — |
 | Wzmocniona Różdżka | 15 | obr. 0, obr. mag. 39, szybkość 1,15 | 120 | 600 |
 | Stalowa Różdżka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 160 | — |
+| Różdżka Szamana Grimroka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 160 | — |
 | Hartowana Różdżka | 25 | obr. 0, obr. mag. 61, szybkość 1,15 | 200 | 1000 |
 | Srebrna Różdżka | 30 | obr. 0, obr. mag. 72, szybkość 1,15 | 240 | — |
 | Szlachetna Różdżka | 35 | obr. 0, obr. mag. 83, szybkość 1,15 | 280 | 1400 |
@@ -1170,6 +1186,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Łuk Zawodzących Cieni | Morvane, Królowa Krypt | 45 | obr. 152, szybkość 1 | +{v}% Ataku fizycznego +6%, +{v} Zręczności +10, +{v}% szansy na zatrucie +5% |
 | Berło Krypt | Morvane, Królowa Krypt | 45 | obr. 53, obr. mag. 146, szybkość 1 | +{v}% Ataku magicznego +8%, +{v} Intelektu +12, +{v}% mocy leczenia +8% |
 | Całun Królowej | Morvane, Królowa Krypt | 45 | Pancerz 59,2, hp 89,5, mana 148,7, Odporność magiczna 81,9 | +{v} Intelektu +14, +{v} Many +120, Odporność na nieumarłych {v}% +10% |
+| Łuk z Żebra Smoka | Vaelgrath, Smok Mrozu | 100 | obr. 328, szybkość 1 | +{v}% Ataku fizycznego +8%, +{v} Zręczności +29, +{v}% Obrażeń krytycznych +18% |
 | Oko Zimy | Vaelgrath, Smok Mrozu | 100 | Atak magiczny % 15,1 | +{v}% Ataku magicznego +8%, +{v} Intelektu +29, Przebicie magii {v}% +10% |
 | Kieł Vaelgratha | Vaelgrath, Smok Mrozu | 100 | obr. 456, szybkość 0,85 | +{v}% Ataku fizycznego +11%, +{v} Siły +35, +{v}% Obrażeń krytycznych +40% |
 | Łuska Smoka Mrozu | Vaelgrath, Smok Mrozu | 100 | Pancerz 205,4, hp 516,6 | +{v} Pancerza +160, +{v}% Życia +7%, Odporność na smoki {v}% +10% |
@@ -1185,9 +1202,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Przeklęta Kość | 26 | — | kowal (100 przepisów), alchemik (2 receptur) |
 | Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (1 receptur) |
 | Kora Enta | 28 | — | kowal (60 przepisów) |
-| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów), alchemik (3 receptur) |
+| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
-| Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (15 receptur) |
+| Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (14 receptur) |
 | Karp | 6 | — | — |
 | Węgorz Bagienny | 24 | — | alchemik (1 receptur) |
 | Złotopłetwy | 300 | — | alchemik (1 receptur) |
@@ -1206,19 +1223,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Księżycowy Płatek | 120 | zbieractwo | alchemik (4 receptur) |
 | Psianka | 12 | zbieractwo | alchemik (6 receptur) |
 | Róg Chochlika | 55 | — | kowal (25 przepisów) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów), alchemik (1 receptur) |
+| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów) |
 | Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
 | Skóra Mamuta | 125 | — | kowal (84 przepisów) |
 | Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
 | Ruda Miedzi | 6 | zbieractwo | kowal (450 przepisów), alchemik (1 receptur) |
-| Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (3 receptur) |
-| Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów), alchemik (2 receptur) |
-| Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów), alchemik (2 receptur) |
-| Żarzące Serce | 200 | — | kowal (240 przepisów), alchemik (2 receptur) |
-| Rdzeń Mrozu | 400 | — | kowal (338 przepisów), alchemik (1 receptur) |
+| Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (2 receptur) |
+| Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów) |
+| Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów) |
+| Żarzące Serce | 200 | — | kowal (240 przepisów) |
+| Rdzeń Mrozu | 400 | — | kowal (338 przepisów) |
 | Serce Starodrzewu | 40 | — | kowal (90 przepisów), alchemik (1 receptur) |
-| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (2 receptur) |
-| Gwiezdny Metal | 600 | — | kowal (54 przepisów), alchemik (1 receptur) |
+| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (1 receptur) |
+| Gwiezdny Metal | 600 | — | kowal (54 przepisów) |
 | Kryształ Szronu | 120 | — | kowal (35 przepisów) |
 | Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
 | Totem Szamana | 14 | — | kowal (10 przepisów) |
@@ -1302,18 +1319,8 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Zwój Ochrony | Zwój | 1 | Nieudane ulepszenie nie obniża przedmiotu. | — | 200 |
 | Zwój Odnowy Umiejętności | Zwój | 1 | Pełny reset rozwoju: zwraca rangi umiejętności wszystkich pul broni i węzły kierunków aktywnego zestawu. Wybrane przełomy zostają. Zużywa się tylko przy resecie od 20. poziomu, gdy nie masz darmowego. | 400 | 100 |
 | Zwój Rozwiązania | Zwój | 1 | Odwiązuje jeden przedmiot. | — | 500 |
-| Kamień Lochu | Kamień teleportu | 1 | Teleportuje przed wejście do lochu. | — | 150 |
-| Kamień Lochu: Kuźnia Głębin | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Kuźnia Głębin. | — | 150 |
-| Wieczny Kamień Lochu: Kuźnia Głębin | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Kuźnia Głębin. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Krypta Zapomnianych | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Krypta Zapomnianych. | — | 150 |
-| Wieczny Kamień Lochu: Krypta Zapomnianych | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Krypta Zapomnianych. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Serce Lodowca | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Serce Lodowca. | — | 150 |
-| Wieczny Kamień Lochu: Serce Lodowca | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Serce Lodowca. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Jaskinia Mchów | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Jaskinia Mchów. | — | 150 |
-| Wieczny Kamień Lochu: Jaskinia Mchów | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Jaskinia Mchów. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Wieczny Kamień Lochu | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz loch bossa. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Mapy | Kamień teleportu | 1 | Teleportuje w wybrane miejsce na odwiedzonej mapie. | — | 50 |
-| Wieczny Kamień Mapy | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. | 100 | 5 |
+| Kamień Podróży | Kamień teleportu | 1 | Teleportuje w wybrane miejsce na odwiedzonej mapie, także przed loch bossa. Zużywa się. | — | 50 |
+| Wieczny Kamień Podróży | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie (także przed lochem) albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
+| Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Zwykły kamień, zużywa się. | 100 | 5 |
 | Wieczny Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
 | Zwój Przemiany | Zwój | 1 | Kowal przelosuje nim naraz wszystkie premie jednego przedmiotu (płacisz trzykrotność złota jednej przemiany, bez esencji). Związany z kontem. | — | 1 |

@@ -301,9 +301,11 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 	local schedule = D.schedule
 	local times, winter, summer = {}, {}, {}
 	for _, t in schedule.times do
-		table.insert(times, hhmm(t[1], t[2]))
-		table.insert(winter, hhmm(t[1] - schedule.tz.std, t[2]))
-		table.insert(summer, hhmm(t[1] - schedule.tz.dst, t[2]))
+		-- audit R01 P7: starts are { h, m, weekend? } (Polish time)
+		local h, m = (t :: any).h or t[1], (t :: any).m or t[2]
+		table.insert(times, hhmm(h, m))
+		table.insert(winter, hhmm(h - schedule.tz.std, m))
+		table.insert(summer, hhmm(h - schedule.tz.dst, m))
 	end
 	local spot = D.spots[1]
 	local rows = {}
