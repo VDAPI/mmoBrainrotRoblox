@@ -292,7 +292,7 @@ T.describe("S122 Lure", function()
 
 	T.it("pick: the limit counts whole groups, nearest first, deterministic", function()
 		T.expect(#Lure.pick({ candidate() }, 30, Config.Lure.maxPulled)).toBe(0)
-		-- the limit leaves room for 3 groups of 2 (owner 2026-12-11: maxPulled 15, so 9 already fight the player)
+		-- the limit leaves room for 3 groups of 2 (walka-E: maxPulled 6, so none fights the player yet)
 		local fighting = Config.Lure.maxPulled - 6
 		local groups = {
 			candidate({ ref = "a", group = "g1", cost = 2, distance = 4 }),
@@ -309,7 +309,7 @@ T.describe("S122 Lure", function()
 		T.expect(refs).toEqual({ "a", "b", "c" })
 		T.expect(total).toBe(6)
 		T.expect(#Lure.pick({ candidate({ group = "big", cost = Config.Lure.maxPulled + 1 }) }, 30, 0)).toBe(0)
-		T.expect(#Lure.pick(groups, 30, 0)).toBe(4) -- with no fight going, one use takes every group around
+		T.expect(#Lure.pick(groups, 30, 0)).toBe(3) -- with no fight going, one use takes groups up to maxPulled
 		local same = Lure.pick({
 			candidate({ ref = "x", group = "g", cost = 2, distance = 3 }),
 			candidate({ ref = "y", group = "g", cost = 2, distance = 5 }),

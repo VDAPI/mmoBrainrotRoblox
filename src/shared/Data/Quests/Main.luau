@@ -237,7 +237,7 @@ q({
 	turnIn = "healer",
 	pages = 2,
 	objectives = { { type = "gather", n = 5, node = "bush_meadowsweet" } },
-	reward = { exp = exp(7, 1.55), gold = gold(7) * 2, items = { { id = "potion_hp_2", n = 10 } } },
+	reward = { exp = exp(7, 1.55), gold = gold(7) * 2, items = { { id = "potion_hp_1", n = 10 } } }, -- walka-E: Medium from 10
 	barks = { accept = 1, half = 1, done = 1 },
 })
 -- S102 chapter I: the frost on the tower ruins in the Old Forest (Mira leads the player from the gate to the ruins
@@ -444,13 +444,13 @@ q({
 		kill(8, "werewolf", "duskwood_werethicket"),
 	},
 	weight = 5.52,
-	reward = { gold = gold(22), items = { { id = "potion_hp_3", n = 5 } } },
+	reward = { gold = gold(22), items = { { id = "potion_hp_2", n = 5 } } }, -- walka-E: Large from 25
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(3, {
 		-- the Moon Glade = the site `moonstone` of Areas/duskwood
 		Talk.answer("believe", Talk.hint("duskwood", -606, -262, "place.moonGlade")),
 		Talk.answer("doubt"),
-		Talk.answer("wolves", Talk.gift("potion_hp_3", 2)),
+		Talk.answer("wolves", Talk.gift("potion_hp_2", 2)),
 	}),
 })
 -- S103 chapter II: Radomir leads the player down Bear Hollow to the lost hunters' camp
@@ -483,7 +483,7 @@ q({
 	choices = Talk.onPage(3, {
 		Talk.answer("together"),
 		Talk.answer("son"),
-		Talk.answer("bears", Talk.gift("potion_hp_3", 2)),
+		Talk.answer("bears", Talk.gift("potion_hp_2", 2)),
 	}),
 	recall = { p1 = "moonstone", done = "lostHunters" },
 	companion = Talk.lead("forester_radomir", "duskwood", { 1 }, { join = 2, wait = 2, arrive = 2, back = 1 }),

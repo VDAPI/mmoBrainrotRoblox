@@ -34,10 +34,10 @@ Tutorial.GIFTS = table.freeze({
 	table.freeze({ level = 2, items = table.freeze({ table.freeze({ id = "potion_hp_1", n = 5 }) }) }),
 	table.freeze({ level = 3, items = table.freeze({ table.freeze({ id = "blessing_guardian_1", n = 1 }) }) }),
 	table.freeze({ level = 4, items = table.freeze({ table.freeze({ id = "stone_return", n = 2 }) }) }),
-	table.freeze({ level = 6, items = table.freeze({ table.freeze({ id = "potion_hp_2", n = 5 }) }) }),
+	table.freeze({ level = 6, items = table.freeze({ table.freeze({ id = "potion_hp_1", n = 5 }) }) }), -- walka-E
 	table.freeze({ level = 7, items = table.freeze({}), blessing = 1 }),
 	table.freeze({ level = 8, items = table.freeze({ table.freeze({ id = "stone_map", n = 1 }) }) }),
-	table.freeze({ level = 9, items = table.freeze({ table.freeze({ id = "potion_hp_2", n = 5 }) }) }),
+	table.freeze({ level = 9, items = table.freeze({ table.freeze({ id = "potion_hp_1", n = 5 }) }) }), -- walka-E
 	table.freeze({ level = 10, items = table.freeze({ table.freeze({ id = "stone_return", n = 2 }) }), blessing = 2 }),
 } :: { Gift })
 

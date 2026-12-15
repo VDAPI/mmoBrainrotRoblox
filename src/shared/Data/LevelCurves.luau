@@ -66,7 +66,11 @@ local Data: LevelCurvesData = {
 		elite2Dmg = { { 20, 1 }, { 45, 1 }, { 70, 1 }, { 100, 1 } },
 		-- EXP to the next level (Logic/Exp.expToNext); quest rewards are shares of it, so it scales them too. S92 (F3):
 		-- 45 stays 1.0 (the curve never falls, levelcurves.spec); the Dark Forest's quests carry the pace (~14.4 h).
-		expToNext = { { 20, 1 }, { 45, 1.0 }, { 70, 1.0 }, { 100, 1.0 } },
+		-- walka-E (owner 2026-12-15): x4.9 at every level (1-20 too): with the short rest, potions as a rescue and
+		-- ordinary monsters falling in 4-6 s, 1 -> 100 takes 60-80 h for a player who drinks potions (Warrior ~73 h,
+		-- Hunter ~62, Mage ~60; Cleric ~96) and ~110-130 h resting only (tests/Balance paceBand; Data/QuestBudget
+		-- regenerated).
+		expToNext = { { 20, 4.9 }, { 45, 4.9 }, { 70, 4.9 }, { 100, 4.9 } },
 	},
 	-- S87 (balance plan D5): per-region values by map id (Data/Maps). Data/Monsters.region 1..4 = regions[i].
 	-- Neutral until the region sessions (S91 meadows, S92 duskwood, S93 ashen, S94 frostpeak).
