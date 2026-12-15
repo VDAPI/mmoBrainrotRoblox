@@ -1,12 +1,14 @@
 --!strict
 -- Hunter A (docs/zespol/drzewka, lowca/A/PROJEKT.md): the rules of the Hunter's direction mechanics, one module each:
 -- Focus (the Marksman: standing still charges the next shot), Momentum (the Skirmisher: moving charges it), Snare
--- (the Trapper's Hunter's Snare and "your snares"), Falcon (the Falconer's permanent falcon and Dive) and Trophies (the
--- bound weekly currency of Elites). Every rule works only while its hook is above 0 (CombatService.Hook): a character
--- without the nodes plays as before. Numbers only here (tools/balance_reasons.luau "HunterRules/*").
+-- (the Trapper's Hunter's Snare and "your snares"), Falcon (the Falconer's permanent falcon and Dive), Trophies (the
+-- bound weekly currency of Elites) and Marksman (the Marksman's node effects). Every rule works only while its hook is
+-- above 0 (CombatService.Hook): a character without the nodes plays as before. Numbers only here
+-- (tools/balance_reasons.luau "HunterRules/*").
 
 local Falcon = require("@self/Falcon")
 local Focus = require("@self/Focus")
+local Marksman = require("@self/Marksman")
 local Momentum = require("@self/Momentum")
 local Snare = require("@self/Snare")
 local Trophies = require("@self/Trophies")
@@ -17,6 +19,7 @@ return table.freeze({
 	Snare = Snare,
 	Falcon = Falcon,
 	Trophies = Trophies,
+	Marksman = Marksman,
 	-- The direction skills of Hunter A (Data/Skills/Hunter, path skills without a pool; a node of kind "skill" opens
 	-- them, P6a): skill id -> direction id
 	DIRECTION_SKILLS = table.freeze({ huntersSnare = "trapper", falconDive = "scout" }),
@@ -57,5 +60,20 @@ return table.freeze({
 		pursuit = "P5",
 		focusOnEliteHit = "P5", -- Quarry Trail: the first hit on each Elite gives Focus, Elites on the party's minimaps
 		spotRare = "P5", -- Sighting: Elites, Elite II and bosses on the party's minimaps (Services/TrophyService)
+		-- the Marksman's nodes (Marksman, Logic/HunterMarksman, Services/HunterMarksmanService): switches (> 0 = on),
+		-- numbers in Marksman. A "marks" prefix: weakSpot (S77) and executioner (the Warrior) are taken.
+		marksWeakSpot = "P6b", -- Weak Spot: +2 % per hit on the selected target, up to 10
+		marksPatience = "P6b", -- Patience: your Hunter's Mark on the selected target lasts until it dies
+		marksExecutioner = "P6b", -- Executioner: a kill ends the S1's cooldown
+		marksKingsArrow = "P6b", -- King's Arrow: the S3 aims 0.5 s shorter, its hit breaks armour
+		marksDeadlyArrow = "P6b", -- Deadly Arrow: the S3 x2 under 35 % HP
+		marksFinisher = "P6b", -- Finisher: S1 / S2 x1.5 under 30 % HP
+		marksSplitArmor = "P6b", -- Split Armour: an S3 crit on a boss = -10 % armour
+		marksCountdown = "P6b", -- Countdown: 3 crits of other skills end the S3's cooldown (once per 12 s)
+		marksVerdict = "P6b", -- Verdict: an S3 kill under 20 % HP makes the S3 ready
+		marksUnmoved = "P6b", -- Unmoved: full Focus = no knockback
+		marksSharedTarget = "P6b", -- Shared Target: an S3 crit gives the party +10 crit for 5 s
+		marksLoneWolf = "P6b", -- Lone Wolf: nobody of the party within 15 m: +15 %
+		marksOneShot = "P6b", -- keystone One Shot: S3 x2.5, a sure crit; drawback: other hits -25 %, Countdown off
 	}),
 })

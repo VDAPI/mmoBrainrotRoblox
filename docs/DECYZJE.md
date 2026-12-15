@@ -7169,3 +7169,17 @@
   2 na dobę na konto (`account.pets.daily.bought`, `Shops.Entry.perDay`).
 - HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
   „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
+
+
+### Łowca A P6b: Snajper (2026-12-15)
+- Węzły Snajpera to przełączniki z prefiksem `marks*` (HunterRules.HOOKS, P6b; `weakSpot` S77 i `executioner` Wojownika
+  są zajęte): marksWeakSpot, marksPatience, marksExecutioner, marksKingsArrow, marksDeadlyArrow, marksFinisher,
+  marksSplitArmor, marksCountdown, marksVerdict, marksUnmoved, marksSharedTarget, marksLoneWolf, marksOneShot. Wartość
+  węzła > 0 = włączony; liczby w `Data/HunterRules/Marksman` (bez variants). P6a: stary węzeł `weakSpot` (S77) wypada
+  razem ze starym drzewkiem, inaczej Słaby Punkt liczyłby się dwa razy.
+- S1/S2/S3 = role puli (`SkillDef.role`), więc łuk i kusza działają tak samo. Odliczanie: krytyki innych umiejętności (nie
+  S3, nie ataki podstawowe), jeden na rzut (0,4 s), reset S3 max raz/12 s, wyłączone przy ★. Śmiertelny Grot nie mnoży
+  się z własnym dobiciem Strzału w Serce (<20%: tylko ×2 skilla). Grot Króla: −0,5 s celowania (min. 0,3 s) i 20%
+  łamania pancerza na 6 s; Rozłupany Pancerz 10% na 10 s (enemyArmor, cała drużyna). Samotny Wilk: 15 m = 50 studów.
+  Cierpliwość trzyma Znak Łowcy na wybranym celu do jego śmierci. Niewzruszony: pełne Skupienie = brak odrzutu
+  (`Push.RegisterSteady`), przyciąganie działa.

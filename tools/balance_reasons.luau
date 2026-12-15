@@ -53,9 +53,11 @@ return {
 		{ path = "Data/GuildProgress", omit = { "goalById", "GROUPS" } },
 		-- S134k: the Huntmaster's shop (prices in Hunter's Marks, weekly limits); byKey repeats ENTRIES
 		{ path = "Data/HuntShop", omit = { "byKey", "GROUPS" } },
-		-- Hunter A (P0): the rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (init only gathers them)
+		-- Hunter A (P0): the rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (init only gathers them),
+		-- P6b the Marksman's node numbers
 		{ path = "Data/HunterRules/Falcon" },
 		{ path = "Data/HunterRules/Focus" },
+		{ path = "Data/HunterRules/Marksman" },
 		{ path = "Data/HunterRules/Momentum" },
 		{ path = "Data/HunterRules/Snare" },
 		{ path = "Data/HunterRules/Trophies" },
