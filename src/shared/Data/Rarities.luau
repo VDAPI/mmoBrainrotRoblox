@@ -264,7 +264,7 @@ local CAP: { [string]: number } = { normal = UNIQUE, elite = HEROIC, elite2 = LE
 -- Chance that a kill drops an item at all, and how many (DESIGN §5.5). Drop bonus multiplies `chance`.
 -- Raised after the S17 tests: normal 20 %, elite 75 % (+25 % for a second), Elite II 2-3 items.
 local ITEM_DROPS: { [string]: { chance: number, min: number, max: number, extra: number? } } = {
-	normal = { chance = 0.06, min = 1, max = 1 }, -- walka-E: x0.3 (was 0.20), ordinary monsters fall ~3.4x more often
+	normal = { chance = 0.057, min = 1, max = 1 }, -- walka-E: x0.285 (was 0.20), ordinary monsters fall ~3.4x more often
 	elite = { chance = 0.75, min = 1, max = 1, extra = 0.25 },
 	-- S134h: 2-3 -> 1-2 (two Elite IIs in every cave, each with its own respawn: about the same Heroics and Legendaries
 	-- for the class per hour as one with 2-3 before; tests/Balance S134h)

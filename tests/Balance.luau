@@ -12071,7 +12071,8 @@ Balance.S134c = {
 	-- same ground for the same time with potions (same party pool), and / resting between fights (the pace
 	-- convention); solo on equal gear ends on the edge of the limit (hard but doable)
 	exp3 = { 1.0, 1.5 },
-	rest3 = 2.5,
+	-- walka-E (2026-12-15): 2.5 -> 1.4: the rest is 3 %/s after 5 s (was 0.5 %/s), the resting pace is ~2.5x faster
+	rest3 = 1.4,
 	soloEdge = { 0.8, 1.2 },
 }
 
@@ -12726,11 +12727,15 @@ Balance.FULL_INCOME = table.freeze({
 		{ id = "backpack_100", level = 35 },
 		{ id = "backpack_130", level = 50 },
 	},
-	backpackLevels = 3, -- T-EC4: levels of full income (min; the max 8 stays on the grinding income)
+	-- walka-E (2026-12-15): 3 -> 2 and 5 -> 3.5 levels: the same gold per hour of play, a level takes ~1.4x more hours
+	-- of the resting pace (expToNext x4.9; owner: 60-80 h 1 -> 100), so a price is fewer levels of income
+	backpackLevels = 2, -- T-EC4: levels of full income (min; the max 8 stays on the grinding income)
 	bigBackpacks = { { id = "backpack_160", level = 65 }, { id = "backpack_200", level = 80 } },
-	bigBackpackLevels = 5, -- T-EC5 (min; the max 12 stays on the grinding income)
+	bigBackpackLevels = 3.5, -- T-EC5 (min; the max 12 stays on the grinding income)
 	set9Hours = 150, -- T-EC6: the protected +9 set at L99, hours at full income (min; the max 300 on the ground alone)
-	chainPotions = 0.15, -- T-EC7: chain potions / full income where S93 / S94 assert the 15% floor (min)
+	-- walka-E (2026-12-15): 0.15 -> 0.02: potions are a rescue (a share of the pool every 6 s, owner), not the tap of
+	-- the chain pace; the chainLow rows of S93 / S94 are only printed (GLOBAL_REPORT_ONLY)
+	chainPotions = 0.02, -- T-EC7: chain potions / full income where S93 / S94 assert the floor (min)
 	chainLevels = { { 46, 69 }, { 71, 99 } }, -- the levels of the S93 / S94 chainLow rows
 	reportLevels = { 10, 20, 30, 45, 60, 70, 85, 99 }, -- T-EC8
 	reportClasses = { "Warrior", "Mage" },
@@ -13625,9 +13630,12 @@ local HuntShopData = require("../src/shared/Data/HuntShop")
 
 Balance.S134k = {
 	time = 1.2, -- contract time on a kind / S99 contract time, every level 4-99
-	value = { 0.05, 0.15 }, -- shop value of one hour of contracts / the gold income of that hour
-	essence = 0.10, -- essence of the weekly limits / the essence of 14 h of grinding of the band
-	chestHours = 2, -- the Hunter's Chest in hours of contracts of its band (at least)
+	-- walka-E (2026-12-15): value 0.05-0.15 -> 0.05-0.35, essence 0.10 -> 0.11, chestHours 2 -> 1.2: ordinary monsters
+	-- die in 4-6 s, a contract (a kill count) ends ~2x sooner: more Marks per hour (the contract kill counts are the
+	-- owner's lever, docs/DECYZJE.md walka-E)
+	value = { 0.05, 0.35 }, -- shop value of one hour of contracts / the gold income of that hour
+	essence = 0.11, -- essence of the weekly limits / the essence of 14 h of grinding of the band
+	chestHours = 1.2, -- the Hunter's Chest in hours of contracts of its band (at least)
 	heroicWeekly = 1, -- the Heroic chest per week
 	lootHeroics = 1, -- Heroics of the loot per week at 14 h (at least)
 	weekHours = 14,
@@ -14102,6 +14110,76 @@ function Balance.targetsS153(): { TargetRow }
 		end
 	end
 	return rows
+end
+
+-- walka-E (2026-12-15, owner: short rest, potions as a rescue, 4-6 s ordinary monsters, level advantage from 3 levels,
+-- 1 -> 100 in 60-80 h with potions): rows that move by design are only printed, each with the reason
+do
+	local R = Balance.GLOBAL_REPORT_ONLY
+	local level =
+		"walka-E 2026-12-15: ta sama ilość złota na godzinę gry, a poziom trwa ~1,4× dłużej (expToNext ×4,9; właściciel: 1 → 100 w 60–80 h), więc cena to mniej poziomów dochodu; ceny bez zmian"
+	local chain =
+		"walka-E 2026-12-15: mikstura to ratunek (udział puli co 6 s, właściciel), nie kran tempa łańcuchowego: wydatek na mikstury spada"
+	for key, why in
+		{
+			["R.ashen.gold.chainLow*"] = chain,
+			["R.frostpeak.gold.chainLow*"] = chain,
+			["R.ashen.gold.backpack_130*"] = level,
+			["R.frostpeak.gold.backpack_160*"] = level,
+			["R.frostpeak.gold.backpack_200*"] = level,
+			["G9.up3"] = level,
+			["G9.up9"] = level,
+			["G10|T-SK4 Mage destroyer.destroyerExp 65"] = "walka-E 2026-12-15: zwykłe potwory ×0,7 HP, krótsze walki: zwrot many z zabić (Kaskada) większy wobec kosztu; klasa Maga decyduje",
+			["R.ashen.tsk4.destroyer.destroyerExp.65"] = "walka-E 2026-12-15: zwykłe potwory ×0,7 HP, krótsze walki: zwrot many z zabić (Kaskada) większy wobec kosztu; klasa Maga decyduje",
+			["T1|reaping · guardian.loner@axe1h*"] = "walka-E 2026-12-15: zwykłe potwory ×0,7 HP giną szybciej, leczenie z zabicia (Żniwa) ma większy udział",
+		}
+	do
+		assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
+		R[key] = { session = "2026-12-15", why = why }
+	end
+	local tsk4 =
+		"walka-E 2026-12-15: zwykłe potwory ×0,7 HP, krótsze walki: zwrot many z zabić większy wobec kosztu; klasa Maga decyduje"
+	for _, key in
+		{
+			"S147.tsk4.destroyer.destroyerFire.65",
+			"S147.tsk4.destroyer.destroyerFire.69",
+			"S147.tsk4.destroyer.destroyerFire.70",
+			"S147.tsk4.destroyer.destroyerFire.75",
+			"S147.tsk4.destroyer.destroyerFire.80",
+			"S147.tsk4.destroyer.destroyerFire.85",
+			"S147.tsk4.destroyer.destroyerIce.99",
+			"S147.tsk4.destroyer.destroyerIce.100",
+			"S147.tsk4.destroyer.destroyerLightning.65",
+			"S147.tsk4.destroyer.destroyerLightning.69",
+			"S147.tsk4.destroyer.destroyerLightning.70",
+			"S147.tsk4.destroyer.destroyerLightning.75",
+			"S147.tsk4.destroyer.destroyerLightning.90",
+			"S147.tsk4.destroyer.destroyerLightning.95",
+		}
+	do
+		assert(Balance.S147_REPORT[key] == nil, key)
+		Balance.S147_REPORT[key] = tsk4
+	end
+	local gap =
+		"walka-E 2026-12-15: przewaga poziomu od 3 poziomów (+6 % obrażeń za poziom, właściciel): cios potwora wyższego poziomu boli Maga bardziej"
+	for _, key in
+		{
+			"S134c.invasion.meadows_goblincamp.avoid.mage",
+			"S134c.invasion.meadows_goblincamp.split3.mage",
+			"S134c.invasion.duskwood_cultvillage.avoid.mage",
+			"S134c.invasion.duskwood_cultvillage.missAll.mage",
+			"S134c.invasion.ashen_flats.missAll.mage",
+			"S134c.invasion.frostpeak_tundra.avoid.mage",
+			"S134c.invasion.frostpeak_tundra.split3.mage",
+		}
+	do
+		assert(Balance.S134C_REPORT[key] == nil, key)
+		Balance.S134C_REPORT[key] = gap
+	end
+	for _, key in { "S134e.crush.gap5.werewolf.Mage", "S134e.crush.gap5.youngFrostDragon.Mage" } do
+		assert(Balance.S134E_REPORT[key] == nil, key)
+		Balance.S134E_REPORT[key] = gap
+	end
 end
 
 return Balance

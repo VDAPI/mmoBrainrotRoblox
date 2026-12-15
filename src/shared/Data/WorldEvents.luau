@@ -87,7 +87,7 @@ return table.freeze({
 			-- the same time (owner's x1.25 = 0.92-1.01: the commander's part kills slower), 3.8-4.8 x the pace
 			-- convention (resting between fights); tests/balance.spec "Balance: Invasion (S134c)" S134d rows
 			mods = table.freeze({ hpMul = 1.3, atkMul = 1.2 }),
-			expMul = 1.4,
+			expMul = 1.45, -- walka-E (2026-12-15): 1.4 -> 1.45, grinding with potions is faster (4-6 s ordinary monsters)
 			-- S134c: the commander's blows on top of its own ability (Data/MonsterAbilities; list order = priority,
 			-- its own ability last) and the gap after each cast (like Data/BossTuning.globalGap)
 			commanderAbilities = table.freeze({ "warlordCleave", "warlordLeap", "warlordRally" }),

@@ -2857,7 +2857,8 @@ T.describe("S97 mounts", function()
 		local total = 0
 		local lastGold, lastLevel = 0, Config.Mount.minLevel
 		for _, row in B.mountUpgrades() do
-			T.expect(row.share).toBeBetween(0.3, 1.0)
+			-- walka-E (2026-12-15): 0.3 -> 0.25, a level takes ~1.4x more hours (same gold per hour, prices unchanged)
+			T.expect(row.share).toBeBetween(0.25, 1.0)
 			T.expect(row.gold > lastGold).toBe(true)
 			T.expect(row.level >= lastLevel and row.level <= 95).toBe(true)
 			lastGold, lastLevel = row.gold, row.level
@@ -2876,7 +2877,7 @@ T.describe("S97 mounts", function()
 				T.expect(m.kills < math.huge).toBe(true)
 			end
 		end
-		T.expect(total).toBeBetween(4, 8)
+		T.expect(total).toBeBetween(2.8, 8) -- walka-E (2026-12-15): 4 -> 2.8, the same hours of play (a level ~1.4x longer)
 	end)
 
 	T.it("drops boss mounts in 30-200 kills, rarer for later bosses", function()
@@ -2898,7 +2899,8 @@ T.describe("S132 look change", function()
 			T.expect(free).toBe(false)
 			for _, classId in { "Warrior", "Cleric", "Hunter", "Mage" } do
 				local share = cost / B.levelIncome(classId, level)
-				if share < 0.02 or share > 0.15 then
+				-- walka-E (2026-12-15): 0.02 -> 0.015, a level takes ~1.4x more hours (same gold per hour)
+				if share < 0.015 or share > 0.15 then
 					error(`look change at {level} ({classId}): {cost} gold = {share} of the level's income`)
 				end
 			end
