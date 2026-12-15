@@ -50,6 +50,12 @@ return {
 		{ path = "Data/GuildProgress", omit = { "goalById", "GROUPS" } },
 		-- S134k: the Huntmaster's shop (prices in Hunter's Marks, weekly limits); byKey repeats ENTRIES
 		{ path = "Data/HuntShop", omit = { "byKey", "GROUPS" } },
+		-- Hunter A (P0): the rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (init only gathers them)
+		{ path = "Data/HunterRules/Falcon" },
+		{ path = "Data/HunterRules/Focus" },
+		{ path = "Data/HunterRules/Momentum" },
+		{ path = "Data/HunterRules/Snare" },
+		{ path = "Data/HunterRules/Trophies" },
 		{ path = "Data/ItemTraits", omit = LOOKS },
 		-- S134g: skill effects of Legendary and Mythic items (bp numbers and the ItemScore estimate); byId repeats `list`
 		{ path = "Data/ItemEffects", omit = { "byId", "nameKey", "lineKey", "TIERS", table.unpack(LOOKS) } },
@@ -180,6 +186,7 @@ return {
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
 		["Data/Skills/Build"] = "sklejka",
+		["Data/HunterRules/init"] = "sklejka", -- Hunter A (P0): gathers the HunterRules modules, hook and skill ids
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
@@ -9559,6 +9566,24 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-lochy Vaelgrath P7: the Hunter's named bow (a one-handed weapon's lines like the Eye of Winter)",
+			},
+		},
+		["HunterRules/*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P0: new rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (lowca/A/PROJEKT §1-3, §6); active only with their hooks",
+			},
+		},
+		["Skills/Hunter:[huntersSnare]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P0: seed of the Trapper's direction skill Hunter's Snare (no node opens it yet; P3 sets the numbers)",
+			},
+		},
+		["Skills/Hunter:[falconDive]*"] = {
+			{
+				session = "2026-12-15",
+				why = "Łowca A P0: seed of the Falconer's direction skill Dive (no node opens it yet; P4 sets the numbers)",
 			},
 		},
 	} :: { [string]: { Reason } },

@@ -6963,3 +6963,12 @@
   łowieckie (`Contracts.giversOf`). Posterunek dostaje tablicę jedną linią (model tablicy robi wątek świata).
 - „Szlak dnia” (`Logic/DayRoute`): expowisko z największą liczbą otwartych celów walki (dzień, tydzień, aktywne zlecenia).
 - Co 10. zlecenie łowieckie jako przywódca stada: odłożone, czeka na nowy typ kroku (wątek typy-zadań).
+
+### Łowca A P0: szkielet i punkty zaczepienia (2026-12-15)
+- Zasady Łowcy A w `Data/HunterRules/*` (Focus, Momentum, Snare, Falcon, Trophies; liczby z lowca/A/PROJEKT §1–3, §6);
+  każda działa tylko przy hooku > 0. Umiejętności kierunku `huntersSnare` (Traper, rząd 16) i `falconDive` (Sokolnik, 10)
+  to umiejętności ścieżki bez puli i bez węzła (nic ich nie otwiera do P6a), na końcu listy (bez zmiany `order`).
+- Teksty nowego drzewka w osobnej przestrzeni `tree.hunter.dir|branch|node.*` (stare `path.*` zostają do P6a);
+  kierunki `marksman`/`trapper`/`scout`, podgałęzie `kingslayer`/`bountyHunter`, `snarer`/`poisoner`, `guide`/`skirmisher`.
+- `CombatService.RegisterShotModifier` / `RegisterIncomingModifier` / `ShotPierce` / sygnał `Dodged`: bez rejestracji
+  zachowanie bez zmian. Trofea (`character.hunt`) wiązane, 40/tydz., nigdy w sklepie za Robux (paywall.spec).

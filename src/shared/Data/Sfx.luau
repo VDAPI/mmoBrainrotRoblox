@@ -417,6 +417,9 @@ local OWN: { [string]: Own } = {
 	falcon = { hint = "falcon screech bird call", roll = 110, ids = { WHISTLE_LOW }, pitch = { 1, 1.08 } },
 	huntersMark = { hint = "short hunter whistle", roll = 90, ids = { WHISTLE_LOW }, pitch = { 1.13, 1.15 } },
 	drive = { hint = "hunting horn and arrows whistle", roll = 120, ids = { WHOOSH_01, SWOOSH }, pitch = HEAVY },
+	-- Hunter A (seeds of P0): the direction skills
+	huntersSnare = { hint = "thrown snare rope snaps tight", roll = 80, ids = { SWITCH }, pitch = { 0.95, 1.02 } },
+	falconDive = { hint = "falcon dive screech wing rush", roll = 100, ids = { WHISTLE_LOW }, pitch = { 1.08, 1.14 } },
 	-- S144 (DESIGN-18 §6.3): the Hunter pools' new skills; W30: ids from the S111 list at their own pitch (the owner may
 	-- swap them, docs/ASSETS.md)
 	heavyBolt = { hint = "heavy crossbow thunk bolt release", roll = 90, ids = { SNAP }, pitch = { 0.85, 0.87 } },
