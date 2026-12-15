@@ -15,6 +15,9 @@
 -- touch tooltip of the selected item no longer covers "Załóż" / "Użyj" in either home. The bar stays the panel's own
 -- (not Components/Window's Footer): the character window shows the same panel in a column, and on an 844x390 phone
 -- under the 58-px top bar a window footer would take the second slot row.
+-- R02 (hud.sloty): each slot shows the "new" ✽ (UI/SeenItems: gone once pointed at or tapped, or when the panel closes)
+-- and the "better than worn" ▲ (UI/SlotMarks); the grid keeps Theme.RarityFrame.Ring of padding so the state ring
+-- outside a slot is never cut by the scrolling grid.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -31,6 +34,8 @@ local ItemTooltip = require(script.Parent.Parent.Components.ItemTooltip)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Products = require(ReplicatedStorage.Shared.Data.Products)
+local SeenItems = require(script.Parent.Parent.SeenItems)
+local SlotMarks = require(script.Parent.Parent.SlotMarks)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
@@ -63,6 +68,8 @@ local GAP = GearLayout.BACKPACK.gap
 -- The panel's rows are anchored to its top and bottom, so GearLayout's rects at any height give their offsets.
 local NOMINAL = { w = 500, h = 640 }
 local BUTTON_WIDTH = 120
+-- R02: the grid's padding: room for the state ring outside the first column and row (Theme.RarityFrame.Ring)
+local GRID_PAD = math.max(GearLayout.BACKPACK.padLeft, Theme.RarityFrame.Ring)
 
 local FILTERS: { [string]: { [string]: boolean }? } = {
 	all = nil,
@@ -126,6 +133,13 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 		local inv = use(inventory)
 		return if index and inv then inv[tostring(index)] else nil
 	end)
+	-- R02 (SeenItems): a tapped / selected item is seen; closing the panel sees everything it showed
+	scope:Observer(selectedItem):onChange(function()
+		SeenItems.mark(Fusion.peek(selectedItem))
+	end)
+	table.insert(scope, function()
+		SeenItems.markAll(State.Get({ "character", "inventory" }))
+	end)
 
 	-- S134f: a slot listens to its own key only (a diff of slot "17" does not touch slot "5"); a sort or a
 	-- snapshot replaces the whole inventory and refreshes every slot once.
@@ -147,6 +161,12 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 				Item = item,
 				Size = size,
 				LayoutOrder = index,
+				IsNew = s:Computed(function(use2): boolean
+					return SlotMarks.isNew(use2, use2(item))
+				end),
+				Better = s:Computed(function(use2): boolean
+					return SlotMarks.better(use2, use2(item))
+				end),
 				Visible = s:Computed(function(use2): boolean
 					local categories = FILTERS[use2(filter)]
 					if not categories then
@@ -157,6 +177,13 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 					return def ~= nil and categories[def.category] == true
 				end),
 			})
+			-- R02: pointing at a new item makes it seen
+			table.insert(
+				s,
+				(slot :: GuiObject).MouseEnter:Connect(function()
+					SeenItems.mark(Fusion.peek(item))
+				end)
+			)
 			if index > cap then
 				-- S121: an overflow slot: a red frame over the slot (input goes through to the slot)
 				s:New("Frame")({
@@ -459,9 +486,10 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 					SortOrder = Enum.SortOrder.LayoutOrder,
 				}),
 				scope:New("UIPadding")({
-					PaddingTop = UDim.new(0, 4),
-					PaddingLeft = UDim.new(0, 4),
-					PaddingRight = UDim.new(0, 10),
+					PaddingTop = UDim.new(0, GRID_PAD),
+					PaddingLeft = UDim.new(0, GRID_PAD),
+					PaddingRight = UDim.new(0, GearLayout.BACKPACK.padRight),
+					PaddingBottom = UDim.new(0, GRID_PAD),
 				}),
 				grid :: any,
 			},

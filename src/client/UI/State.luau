@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PathOps = require(ReplicatedStorage.Shared.Logic.PathOps)
+local SeenItems = require(script.Parent.SeenItems)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local StateBatch = require(ReplicatedStorage.Shared.Logic.StateBatch)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -63,6 +64,7 @@ function State.ApplySnapshot(snapshot: any)
 		root.slots = {}
 	end
 	hasSnapshot = true
+	SeenItems.baseline(root.character) -- R02: what the character carries now is not "new"
 	refreshAll()
 	State.Changed:Fire(nil)
 end
@@ -70,6 +72,13 @@ end
 function State.ApplyDiffs(diffs: { Types.Diff })
 	for _, diff in diffs do
 		PathOps.apply(root, diff)
+		-- R02 (SeenItems): a new character is seen whole; a worn item is always seen
+		local head, sub = diff.path[1], diff.path[2]
+		if #diff.path <= 1 then
+			SeenItems.baseline(root.character)
+		elseif head == "character" and sub == "equipment" then
+			SeenItems.observe(root.character)
+		end
 	end
 	-- One set per touched entry per batch (S134f: selling 60 items used to set the inventory value 60 times).
 	for _, index in StateBatch.touched(entryPaths, diffs) do
