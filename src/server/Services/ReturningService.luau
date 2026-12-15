@@ -10,6 +10,10 @@
 -- the world on a world server (TICK seconds; written to account.returning at most every WRITE_EVERY seconds, when the
 -- character leaves and when the profile is released). The client reads account.returning (HUD icon, letter window);
 -- ChangelogSeen(id) marks the letter read.
+-- powroty 2026-12-15: every load also writes `away` (whole days of the break) and, after Config.Returning.welcomeDays+
+-- days, the welcome gift (`gift`, Returning.arrive). The client's welcome card claims it (ClaimWelcome): potions of the
+-- level's quality and Return Stones to the character in the world, by mail when the backpack is full. The letter opens
+-- on its own only after awayDays+ days (Returning.letterDue, client side).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Changelog = require(Shared.Data.Changelog)
+local ItemRoll = require(Shared.Logic.ItemRoll)
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
@@ -32,7 +37,14 @@ type State = Returning.State
 
 local ReturningService = {
 	Name = "ReturningService",
-	Deps = { "DataService", "PlayerStateService", "StatService", "CharacterService" },
+	Deps = {
+		"DataService",
+		"PlayerStateService",
+		"StatService",
+		"CharacterService",
+		"InventoryService",
+		"MailService",
+	},
 }
 
 local TICK = 5 -- seconds between two countdown steps (not a balance number)
@@ -43,6 +55,8 @@ local DAY = 86400
 local DataService: any
 local PlayerStateService: any
 local StatService: any
+local InventoryService: any
+local MailService: any
 
 -- The live state of each loaded player (the countdown runs here, written every WRITE_EVERY seconds).
 local live: { [Player]: State } = {}
@@ -122,8 +136,9 @@ local function onReady(player: Player)
 	local granted = false
 	if lastSeen <= 0 then
 		state.seen = math.max(state.seen, Changelog.maxId())
+		state.away = 0
 	else
-		state, granted = Returning.check(state, lastSeen, now, maxLevel(data))
+		state, granted = Returning.arrive(state, lastSeen, now, maxLevel(data))
 	end
 	set(player, state)
 	setLastSeen(player, now)
@@ -184,6 +199,66 @@ local function onSeen(player: Player, upTo: number)
 	set(player, Returning.markSeen(state, read))
 end
 
+local claiming: { [Player]: boolean } = {}
+
+-- The welcome card's claim: the gift to the character in the world (Returning.gift), by mail when the backpack is
+-- full (the mark is cleared first and set back when the mail fails). Yields on the mail path.
+function ReturningService.ClaimWelcome(player: Player): (boolean, string?)
+	local state = live[player]
+	if not state or not state.gift then
+		return false, "returning.error.none"
+	end
+	if claiming[player] then
+		return false, "login.error.busy"
+	end
+	local char: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not char or PlayerStateService.GetPhase(player) ~= "playing" then
+		return false, "error.internal"
+	end
+	if InventoryService.IsTradeLocked(player) then
+		return false, "trade.error.locked"
+	end
+	local items = {}
+	for _, entry in Returning.gift(char.level, char.class) do
+		table.insert(items, ItemRoll.makeStack(entry.id, entry.n, InventoryService.NewUid()))
+	end
+	local after = table.clone(state)
+	after.gift = false
+	set(player, after)
+	if InventoryService.CanFit(player, items) then
+		for _, item in items do
+			InventoryService.AddItem(player, item)
+		end
+	else
+		claiming[player] = true
+		local sent, err = MailService.Send(player.UserId, {
+			from = "system",
+			subjectKey = "mail.subject.welcome",
+			items = items,
+			charId = char.id,
+		})
+		claiming[player] = nil
+		if not sent then
+			log:warn("welcome gift for %s not mailed: %s", player.Name, tostring(err))
+			local now = live[player]
+			if now and player.Parent ~= nil then
+				local back = table.clone(now)
+				back.gift = true
+				set(player, back)
+			end
+			return false, "login.error.mail"
+		end
+		if player.Parent ~= nil then
+			MailService.Refresh(player)
+			Net.Fire(player, "Toast", "login.mailed", nil, "info")
+		end
+	end
+	if player.Parent ~= nil then
+		DataService.Save(player)
+	end
+	return true, nil
+end
+
 -- Admin /returning info: the live state, lastSeen and the bonus now (nil without a profile).
 function ReturningService.Info(player: Player): { [string]: number }?
 	local data = account(player)
@@ -198,6 +273,8 @@ function ReturningService.Info(player: Player): { [string]: number }?
 		lastSeen = data.stats.lastSeen,
 		bonus = Returning.bonus(state),
 		maxLevel = maxLevel(data),
+		away = state.away,
+		gift = if state.gift then 1 else 0,
 	}
 end
 
@@ -238,7 +315,7 @@ function ReturningService.Away(player: Player, days: number): boolean?
 		return nil
 	end
 	local now = Clock.now()
-	local after, granted = Returning.check(state, now - days * DAY, now, maxLevel(data))
+	local after, granted = Returning.arrive(state, now - days * DAY, now, maxLevel(data))
 	set(player, after)
 	setLastSeen(player, now)
 	if granted then
@@ -263,6 +340,8 @@ function ReturningService.Init(registry)
 	DataService = registry.Get("DataService")
 	PlayerStateService = registry.Get("PlayerStateService")
 	StatService = registry.Get("StatService")
+	InventoryService = registry.Get("InventoryService")
+	MailService = registry.Get("MailService")
 	local CharacterService = registry.Get("CharacterService")
 	StatService.RegisterModifierSource("returning", modifierSource)
 	CharacterService.CharacterEntered:Connect(function(player: Player)
@@ -281,9 +360,13 @@ function ReturningService.Start()
 	PlayerStateService.Ready:Connect(onReady)
 	DataService.ProfileReleasing:Connect(release)
 	Net.On("ChangelogSeen", onSeen)
+	Net.Handle("ClaimWelcome", function(player: Player)
+		return ReturningService.ClaimWelcome(player)
+	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		task.defer(function()
 			live[player] = nil
+			claiming[player] = nil
 			lastWrite[player] = nil
 			announce[player] = nil
 		end)

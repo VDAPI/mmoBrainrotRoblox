@@ -447,6 +447,7 @@ local Definitions: { [string]: Definition } = {
 	-- Returning players (S153, ReturningService; the state is account.returning): the "What has changed" letter was read
 	-- up to this Data/Changelog id (an id of the log above the saved one; anything else is ignored)
 	ChangelogSeen = { kind = "event", dir = "c2s", rate = 0.5, args = { "integer" } }, -- (highest id read)
+	ClaimWelcome = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- powroty 2026-12-15: () -> (ok, errKey?)
 
 	-- Leaderboards (S124): (board instance id) -> (true, Logic/Leaderboard.Snapshot) | (false, errorKey)
 	LeaderboardGet = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },

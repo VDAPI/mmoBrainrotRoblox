@@ -1172,6 +1172,11 @@ local Config = {
 		cooldownDays = 14,
 		minLevel = 10,
 		letterMax = 6,
+		-- powroty 2026-12-15: after welcomeDays+ days away the welcome card gives `welcome.potions` HP and class
+		-- resource potions of the level's quality (Logic/LoginReward.potionQuality) and `welcome.stones` Return Stones;
+		-- the letter opens on its own only after awayDays+ days (else a "!" on its menu tile)
+		welcomeDays = 3,
+		welcome = { potions = 3, stones = 1 },
 	},
 	-- S154 (docs/DESIGN.md §6b, Logic/Transmog): putting a look from the account's collection on a weapon or an off-hand
 	-- at the smith. Gold ilvl x Upgrade.goldPerIlvl(ilvl) x goldMul (the upgrade gold curve), rounded; essence by the

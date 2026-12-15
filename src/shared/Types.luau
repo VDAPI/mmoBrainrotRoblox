@@ -501,7 +501,8 @@ export type VipState = {
 -- the UTC day of `dayKill` (monster points that day), the premium track bought, the claimed tiers of both tracks
 -- (tostring(tier) -> true: a data store cannot hold a sparse array) and the seasons whose unclaimed rewards were mailed.
 -- S153: Logic/Returning.State (seconds of bonus play left, os.time of the last grant, last Data/Changelog id read)
-export type ReturningState = { left: number, at: number, seen: number }
+-- powroty 2026-12-15: away = whole days of the last break (0 = under a day or unknown), gift = the welcome gift waits
+export type ReturningState = { left: number, at: number, seen: number, away: number, gift: boolean }
 
 export type SeasonState = {
 	id: string,
@@ -549,7 +550,8 @@ export type AccountData = {
 	dailyLimits: { day: number, protectScrolls: number }, -- pre-S120, read-only (Logic/Premium.limitsOf)
 	-- S120: Logic/Premium.ShopLimits
 	shopLimits: { day: number, week: number, daily: { [string]: number }, weekly: { [string]: number } },
-	login: { day: number, last: number }, -- S100: login reward streak (account-wide, UTC days)
+	-- S100 / powroty 2026-12-15: the Wanderer's Calendar (Logic/LoginReward; account-wide, UTC days)
+	login: { day: number, last: number, cycle: number },
 	-- S149: the id of the last world boss occurrence this account was rewarded for (Logic/WorldBoss.canReward)
 	worldBoss: { last: string },
 	vip: VipState, -- S121: VIP benefits (Logic/Vip)

@@ -85,6 +85,7 @@ export type Obtain = {
 	season: string?,
 	tutorial: boolean?, -- S155: the tutorial reward at level 5 (Data/Tutorial.REWARD.title), never sold
 	merchant: boolean?, -- S159w: sold for gold by the wandering merchant (Data/WanderingMerchant.dyes), never for shards
+	login: boolean?, -- powroty 2026-12-15: a milestone of the Wanderer's Calendar (Data/LoginReward.milestones)
 }
 
 -- S123 looks of the new kinds (all colours hex).
@@ -654,6 +655,10 @@ add("aura_s1_winterheart", "aura", 0, "❄", "#CFE8FF", {
 -- S155 (docs/DESIGN.md §20 "Samouczek"): the title of the tutorial reward at level 5 (Data/Tutorial.REWARD), never sold
 -- (price 0, obtain.tutorial, never in the offer of the week); on the wiki with the next bulk data refresh.
 add("title_firststeps", "title", 0, "✏", "#C9B48A", { obtain = { tutorial = true }, title = "firststeps" })
+
+-- powroty/logowanie 2026-12-15: the title of field 14 of the Wanderer's Calendar (Data/LoginReward.milestones), never
+-- sold (price 0, obtain.login, never in the offer of the week).
+add("title_faithful", "title", 0, "✏", "#D9B26A", { obtain = { login = true }, title = "faithful" })
 
 -- S132 (DESIGN-17 §9a): class outfits. Each replaces the default outfit of its class (Data/ClassLooks): per class
 -- three for Dragon Shards, one for the end of the story's chapter II and one for defeating Azgor with that class. All

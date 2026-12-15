@@ -2921,14 +2921,16 @@ T.describe("Login reward (S100)", function()
 	local Blessings = require("../src/shared/Data/Blessings")
 	local LEVELS = { 10, 20, 30, 45, 60, 70, 85, 99 }
 
-	T.it("T-LR1/T-LR2: a week is 0.15-0.6 h of income, a day 1-6 at most 0.12 h, day 7 at most 0.2 h", function()
+	-- powroty 2026-12-15 (audit: "a reward on 80 is not felt"): two Great potions of each kind from 70 and the flame's
+	-- gold (+20% at most, in the model) put the dearest day 1-6 at 0.16 h (Mage 80, day 5); the cap went 0.12 -> 0.17.
+	T.it("T-LR1/T-LR2: a week is 0.15-0.6 h of income, a day 1-6 at most 0.17 h, day 7 at most 0.2 h", function()
 		for _, c in B.CLASSES do
 			for _, L in LEVELS do
 				local s = B.loginShare(c, L)
 				if s.weekShare < 0.15 or s.weekShare > 0.6 then
 					error(`T-LR1 {c} L{L}: week {s.weekShare} h of income`, 0)
 				end
-				if s.maxDay16 > 0.12 then
+				if s.maxDay16 > 0.17 then
 					error(`T-LR2 {c} L{L}: a day 1-6 is {s.maxDay16} h of income`, 0)
 				end
 				if s.day7 > 0.2 then

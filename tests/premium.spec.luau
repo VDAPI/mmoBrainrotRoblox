@@ -346,6 +346,7 @@ T.describe("S97 mount skins and premium mounts", function()
 						or def.obtain.season ~= nil -- S152: a season pass reward
 						or def.obtain.tutorial ~= nil -- S155: the tutorial reward at level 5
 						or def.obtain.merchant ~= nil -- S159w: the wandering merchant's caravan dyes (gold)
+						or def.obtain.login ~= nil -- powroty 2026-12-15: the Wanderer's Calendar title
 						or def.class ~= nil -- S132: class outfits from a quest or a boss win
 				).toBe(true)
 				T.expect(def.price).toBe(0)

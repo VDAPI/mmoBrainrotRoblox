@@ -1,9 +1,13 @@
 --!strict
--- Daily login reward (DESIGN-15 §5, S100): the 7-day streak of an account in UTC days and the contents of each day.
--- The streak counts at the claim: account.login = { day = last claimed streak day 0..7, last = UTC day of that
--- claim (0 = never) }. A missed full day resets a running streak to day 1; after day 7 the streak starts over. A
--- clock moved back (last > today) never gives a second reward. Pure: LoginRewardService, the window, the admin
--- commands and the balance model (tests/Balance.loginWeek) all read the streak and the contents from here.
+-- Daily login reward: the Wanderer's Calendar (powroty/logowanie 2026-12-15; S100 had a 7-day streak). 28 fields per
+-- account in UTC days: account.login = { day = last claimed field 0..28, last = UTC day of that claim (0 = never),
+-- cycle = calendars finished before the current one }. Every day with a claim moves one field on; a break takes
+-- nothing away (the calendar waits). After field 28 a new calendar starts at field 1 with cycle + 1 (a new cosmetic of
+-- the month). A clock moved back (last > today) never gives a second reward. The S100 save (day 0..7, no cycle) reads
+-- as the same field of the first calendar: nothing is lost. The contents follow the 7-day rhythm of Data/LoginReward
+-- (field f = day (f - 1) % 7 + 1). The flame (Logic/DayStreak, one streak per account) adds a little gold.
+-- Pure: LoginRewardService, the windows, the admin commands and the balance model (tests/Balance.loginWeek) all read
+-- the calendar and the contents from here.
 
 local Classes = require("../Data/Classes")
 local Config = require("../Config")
@@ -15,82 +19,186 @@ local LootTables = require("../Data/LootTables")
 local Potions = require("./Potions")
 local Rng = require("./Rng")
 
-export type State = { day: number, last: number } -- day: last claimed streak day 0..7; last: UTC day of that claim
+-- day: last claimed field 0..28; last: UTC day of that claim; cycle: finished calendars
+export type State = { day: number, last: number, cycle: number }
 export type Status = {
 	claimable: boolean, -- a reward waits today
-	day: number, -- the day claimable today, or the day claimed today
+	day: number, -- the field claimable today, or the field claimed today (1..28)
+	cycle: number, -- the calendar of `day` (0 = the first)
 	claimedToday: boolean,
-	resets: boolean, -- a missed day reset a running streak (the claimable day is 1 because of a break)
-	nextDay: number, -- the streak day of the next UTC day if the player keeps the streak
+	nextDay: number, -- the field of the next claim
 }
 export type Entry = { id: string, n: number }
-export type Contents = { exp: number, gold: number, items: { Entry }, chest: boolean }
+export type Contents = {
+	exp: number,
+	gold: number,
+	items: { Entry },
+	chest: boolean,
+	milestone: string?, -- "title" | "trail" | "cosmetic": a cosmetic comes on top (LoginReward.cosmeticFor)
+}
 
 local LoginReward = {}
 
-LoginReward.DAYS = Data.DAYS
+LoginReward.DAYS = Data.DAYS -- the rhythm (a week)
+LoginReward.FIELDS = Data.FIELDS -- the calendar
 
 local function clampLevel(level: number): number
 	return math.clamp(math.floor(level), 1, Config.MaxLevel)
 end
 
--- A valid state from whatever the save holds (a broken or hand-edited save never breaks the window).
-function LoginReward.sanitize(raw: any): State
-	if type(raw) ~= "table" or type(raw.day) ~= "number" or type(raw.last) ~= "number" then
-		return { day = 0, last = 0 }
+local function int(v: any): number?
+	if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then
+		return nil
 	end
-	if raw.day ~= raw.day or raw.last ~= raw.last then -- NaN
-		return { day = 0, last = 0 }
-	end
-	return { day = math.clamp(math.floor(raw.day), 0, Data.DAYS), last = math.max(0, math.floor(raw.last)) }
+	return math.floor(v)
 end
 
-function LoginReward.status(state: State, today: number): Status
-	local day, claimedToday, resets
-	if state.last == 0 then
-		day, claimedToday, resets = 1, false, false
-	elseif state.last >= today then
-		-- claimed today, or the clock went back: nothing to claim until a later day
-		day, claimedToday, resets = math.max(1, state.day), true, false
-	elseif state.last == today - 1 then
-		day, claimedToday, resets = state.day % Data.DAYS + 1, false, false
-	else
-		-- a missed full day: a running streak resets; after a full week it starts over anyway
-		day, claimedToday, resets = 1, false, state.day >= 1 and state.day < Data.DAYS
+-- A valid state from whatever the save holds (a broken or hand-edited save never breaks the window). The S100 save
+-- { day = 0..7, last } keeps its field (cycle 0).
+function LoginReward.sanitize(raw: any): State
+	if type(raw) ~= "table" then
+		return { day = 0, last = 0, cycle = 0 }
+	end
+	local day, last = int(raw.day), int(raw.last)
+	if day == nil or last == nil then
+		return { day = 0, last = 0, cycle = 0 }
 	end
 	return {
-		claimable = not claimedToday,
-		day = day,
-		claimedToday = claimedToday,
-		resets = resets,
-		nextDay = day % Data.DAYS + 1,
+		day = math.clamp(day, 0, Data.FIELDS),
+		last = math.max(0, last),
+		cycle = math.max(0, int(raw.cycle) or 0),
 	}
 end
 
--- The state after claiming today and the claimed day; nil when nothing waits.
+-- The field after `day` and its cycle (28 -> 1 of the next calendar).
+local function following(day: number, cycle: number): (number, number)
+	if day >= Data.FIELDS then
+		return 1, cycle + 1
+	end
+	return day + 1, cycle
+end
+
+function LoginReward.status(state: State, today: number): Status
+	if state.last ~= 0 and state.last >= today then
+		-- claimed today, or the clock went back: nothing to claim until a later day
+		local day = math.max(1, state.day)
+		local nextDay = following(day, state.cycle)
+		return { claimable = false, day = day, cycle = state.cycle, claimedToday = true, nextDay = nextDay }
+	end
+	local day, cycle = following(state.day, state.cycle)
+	local nextDay = following(day, cycle)
+	return { claimable = true, day = day, cycle = cycle, claimedToday = false, nextDay = nextDay }
+end
+
+-- The state after claiming today and the claimed field; nil when nothing waits.
 function LoginReward.claim(state: State, today: number): (State?, number?)
 	local status = LoginReward.status(state, today)
 	if not status.claimable then
 		return nil, nil
 	end
-	return { day = status.day, last = today }, status.day
+	return { day = status.day, last = today, cycle = status.cycle }, status.day
 end
 
-local function dayDef(day: number): Data.DayDef
-	local def = Data.days[day]
-	assert(def, `LoginReward: no day {day}`)
+-- The day of the 7-day rhythm of a calendar field (1..28 -> 1..7).
+function LoginReward.weekday(field: number): number
+	return (math.max(1, math.floor(field)) - 1) % Data.DAYS + 1
+end
+
+-- The week of the calendar a field is in (1..4).
+function LoginReward.weekOf(field: number): number
+	return (math.clamp(math.floor(field), 1, Data.FIELDS) - 1) // Data.DAYS + 1
+end
+
+-- Fields until the next chest from `field` (0 when `field` holds one).
+function LoginReward.toChest(field: number): number
+	local w = LoginReward.weekday(field)
+	return Data.DAYS - w
+end
+
+-- The flame's gold bonus in % for a day streak of `count` days (Data/LoginReward.flame; 0 below the first step).
+function LoginReward.flamePct(count: number): number
+	local pct = 0
+	for _, step in Data.flame do
+		if count >= step.from then
+			pct = math.max(pct, step.pct)
+		end
+	end
+	return pct
+end
+
+-- The highest flame bonus in % (the balance model's worst case).
+function LoginReward.flameMax(): number
+	local pct = 0
+	for _, step in Data.flame do
+		pct = math.max(pct, step.pct)
+	end
+	return pct
+end
+
+-- The milestone of a field (nil on most fields).
+function LoginReward.milestone(field: number): Data.Milestone?
+	return (Data.milestones :: { [number]: Data.Milestone })[field]
+end
+
+-- The cosmetic a milestone field offers in calendar `cycle`, before ownership (the window's preview).
+function LoginReward.cosmeticPlanned(field: number, cycle: number): string?
+	local m = LoginReward.milestone(field)
+	if not m then
+		return nil
+	end
+	if m.cosmetic then
+		return m.cosmetic
+	end
+	local pool = m.pool
+	if not pool or #pool == 0 then
+		return nil
+	end
+	return pool[math.max(0, cycle) % #pool + 1]
+end
+
+-- The cosmetic the account gets on `field` of calendar `cycle`: the planned one, or when it is owned the next one of
+-- the pool the account lacks (rotating on from the planned one); nil when the field has none or all are owned (the
+-- server gives LoginReward.chestFallback instead).
+function LoginReward.cosmeticFor(field: number, cycle: number, owns: (string) -> boolean): string?
+	local m = LoginReward.milestone(field)
+	if not m then
+		return nil
+	end
+	if m.cosmetic then
+		return if owns(m.cosmetic) then nil else m.cosmetic
+	end
+	local pool = m.pool
+	if not pool or #pool == 0 then
+		return nil
+	end
+	local first = math.max(0, cycle) % #pool
+	for i = 0, #pool - 1 do
+		local id = pool[(first + i) % #pool + 1]
+		if not owns(id) then
+			return id
+		end
+	end
+	return nil
+end
+
+local function dayDef(field: number): Data.DayDef
+	assert(field >= 1 and field <= Data.FIELDS, `LoginReward: no field {field}`)
+	local def = Data.days[LoginReward.weekday(field)]
+	assert(def, `LoginReward: no day {field}`)
 	return def
 end
 
--- Gold of a streak day at a character level (0 when the day gives none).
-function LoginReward.goldAt(day: number, level: number): number
+-- Gold of a calendar field at a character level (0 when the field gives none), with the flame's `flamePct` % on top
+-- (nil: no flame). Rounded to the gold unit's step.
+function LoginReward.goldAt(day: number, level: number, flamePct: number?): number
 	local mul = dayDef(day).gold
 	if not mul then
 		return 0
 	end
 	local unit = Data.gold.base + Data.gold.perLevel * clampLevel(level)
 	local round = Data.gold.round
-	return math.floor(mul * unit / round + 0.5) * round
+	local bonus = 1 + math.max(0, flamePct or 0) / 100
+	return math.floor(mul * unit * bonus / round + 0.5) * round
 end
 
 local function potionBand(level: number): Data.PotionBand
@@ -130,10 +238,11 @@ function LoginReward.lineOf(classId: string): string
 	return (Data.classLine :: { [string]: string })[classId] or "guardian"
 end
 
--- The reward of a streak day for a character of `level` and `classId`, in a fixed order: gold; HP and class
--- resource potions; essence; Return Stones; the class blessing. The day 7 chest item is not in `items` (the server
--- rolls it on claim, LoginReward.rollChest). No EXP ever (DESIGN-15 §3.2).
-function LoginReward.contents(day: number, level: number, classId: string): Contents
+-- The reward of a calendar field (1..28) for a character of `level` and `classId`, in a fixed order: gold (with the
+-- flame's `flamePct`); HP and class resource potions; essence; Return Stones; the class blessing. The chest item is not
+-- in `items` (the server rolls it on claim, LoginReward.rollChest), nor the milestone's cosmetic (cosmeticFor, it
+-- depends on what the account owns). No EXP ever (DESIGN-15 §3.2).
+function LoginReward.contents(day: number, level: number, classId: string, flamePct: number?): Contents
 	local def = dayDef(day)
 	local items: { Entry } = {}
 	if def.potions then
@@ -155,14 +264,31 @@ function LoginReward.contents(day: number, level: number, classId: string): Cont
 	if def.blessing then
 		table.insert(items, { id = `blessing_{LoginReward.lineOf(classId)}_{def.blessing}`, n = 1 })
 	end
-	return { exp = 0, gold = LoginReward.goldAt(day, level), items = items, chest = def.chest == true }
+	local m = LoginReward.milestone(day)
+	return {
+		exp = 0,
+		gold = LoginReward.goldAt(day, level, flamePct),
+		items = items,
+		chest = def.chest == true,
+		milestone = if m then m.tag else nil,
+	}
 end
 
--- Days 1..7 at a level (the window's preview and the balance model).
-function LoginReward.week(level: number, classId: string): { Contents }
+-- Days 1..7 of the rhythm at a level (the balance model: a week costs what the S100 week did, plus the flame's gold
+-- when `flamePct` is given).
+function LoginReward.week(level: number, classId: string, flamePct: number?): { Contents }
 	local out = {}
 	for day = 1, Data.DAYS do
-		table.insert(out, LoginReward.contents(day, level, classId))
+		table.insert(out, LoginReward.contents(day, level, classId, flamePct))
+	end
+	return out
+end
+
+-- The 28 fields of the calendar at a level (the window), with the flame's gold.
+function LoginReward.calendar(level: number, classId: string, flamePct: number?): { Contents }
+	local out = {}
+	for field = 1, Data.FIELDS do
+		table.insert(out, LoginReward.contents(field, level, classId, flamePct))
 	end
 	return out
 end
@@ -174,7 +300,7 @@ function LoginReward.rollChest(level: number, classId: string, rng: Rng.Rng): Lo
 	return LoginReward.rollItem(level, classId, nil, rng)
 end
 
--- S134k: the chest item of a given rarity (nil: the day 7 weights) for a character of `level` and `classId`; the
+-- S134k: the chest item of a given rarity (nil: the chest field weights) for a character of `level` and `classId`; the
 -- Huntmaster's chests (Data/HuntShop) roll it the same way. The rarity is picked after the base, like before.
 function LoginReward.rollItem(level: number, classId: string, rarity: number?, rng: Rng.Rng): Loot.ItemDrop?
 	local L = clampLevel(level)
@@ -193,7 +319,8 @@ function LoginReward.rollItem(level: number, classId: string, rarity: number?, r
 	)
 end
 
--- What the server gives instead of a chest item when rollChest finds nothing: the band's essence twice.
+-- What the server gives instead of a chest item when rollChest finds nothing, and instead of a milestone cosmetic the
+-- account already owns: the band's essence twice.
 function LoginReward.chestFallback(level: number): Entry
 	local band = LoginReward.essenceAt(level)
 	return { id = band.item, n = band.n * 2 }

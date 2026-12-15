@@ -38,6 +38,8 @@ export type TitleDef = {
 	-- S128: the name key has a {season} placeholder filled from character.arena.titles[tier] (Titles.argsOf); the
 	-- key "<nameKey>.plain" is the name without it
 	seasonArg: boolean?,
+	-- powroty 2026-12-15: how rare the title is (every title gets one)
+	rarity: ("common" | "rare" | "epic" | "legendary")?,
 }
 
 local list: { TitleDef } = {
@@ -347,6 +349,14 @@ local list: { TitleDef } = {
 		nameKey = "title.firststeps",
 		req = { kind = "cosmetic", id = "title_firststeps" },
 		color = "#C9B48A",
+	},
+	-- powroty/logowanie 2026-12-15: field 14 of the Wanderer's Calendar (Data/LoginReward.milestones)
+	{
+		id = "faithful",
+		nameKey = "title.faithful",
+		req = { kind = "cosmetic", id = "title_faithful" },
+		color = "#D9B26A",
+		rarity = "rare",
 	},
 }
 

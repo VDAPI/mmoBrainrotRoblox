@@ -89,8 +89,9 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S120: premium shop counters per entry (Logic/Premium.limitsOf); dailyLimits above is the pre-S120 counter, read
 		-- once, never written
 		shopLimits = { day = 0, week = 0, daily = {}, weekly = {} },
-		-- S100: login reward streak (Logic/LoginReward): last claimed day 0..7 and its UTC day
-		login = { day = 0, last = 0 },
+		-- S100: login reward (Logic/LoginReward): last claimed field and its UTC day; powroty 2026-12-15: the Wanderer's
+		-- Calendar of 28 fields (day 0..28, an S100 save keeps its field) and the finished calendars (cycle)
+		login = { day = 0, last = 0, cycle = 0 },
 		-- S149: the last world boss occurrence rewarded on this account (Logic/WorldBoss); no migration (reconcile)
 		worldBoss = { last = "" },
 		-- S121: VIP state (Logic/Vip): UTC day of the last daily shards, free respawns used on respawnDay,
@@ -125,7 +126,8 @@ function AccountSchema.accountTemplate(): AccountData
 		season = { id = "", points = 0, day = 0, dayKill = 0, premium = false, free = {}, prem = {}, mailed = {} },
 		-- S153: the returning player's bonus and the last changelog entry read (Logic/Returning; read through
 		-- Returning.sanitize); no migration (reconcile)
-		returning = { left = 0, at = 0, seen = 0 },
+		-- powroty 2026-12-15: away = whole days of the last break, gift = the welcome gift waits (Config.Returning)
+		returning = { left = 0, at = 0, seen = 0, away = 0, gift = false },
 		-- S154: the collection of item looks (Logic/Transmog; read through Transmog.sanitize); no migration
 		-- (reconcile). `scanned` false = the one-time scan of every character's items is still due (TransmogService)
 		transmog = { looks = {}, scanned = false },
