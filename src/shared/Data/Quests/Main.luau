@@ -490,7 +490,7 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 3,
 	objectives = { { type = "reach", n = 1, map = "duskwood" } },
-	weight = 6.76,
+	weight = 4.83,
 	reward = { gold = gold(20), items = { { id = "backpack_60", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
@@ -501,7 +501,7 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 2,
 	objectives = { { type = "kill", n = 15, monster = "werewolf" } },
-	weight = 5.52,
+	weight = 3.85,
 	reward = { gold = gold(21) },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -517,7 +517,7 @@ q({
 		use("moonstone_rune", "quest.use.moonRune", 3, "frostbreak"),
 		kill(8, "werewolf", "duskwood_werethicket"),
 	},
-	weight = 5.52,
+	weight = 3.94,
 	reward = { gold = gold(22), items = { { id = "potion_hp_3", n = 5 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(3, {
@@ -551,7 +551,7 @@ q({
 		use("lost_camp", "quest.use.searchCamp", 3, "tracks"),
 		kill(8, "blackBear", "duskwood_bearhollow"),
 	},
-	weight = 5.52,
+	weight = 4.34,
 	reward = { gold = gold(23), items = { { id = "blessing_hunter_2", n = 1 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(3, {
@@ -573,7 +573,7 @@ q({
 		collect(5, "wraithEssence", "forestWraith", 0.6, "duskwood_ruins"),
 		pack("forestWraith", "quest.foe.boundWraith", { area = "duskwood_ruins" }),
 	},
-	weight = 4.55,
+	weight = 3.59,
 	reward = { gold = gold(24) },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -590,7 +590,7 @@ q({
 		use("family_crypt", "quest.use.examineCrypt", 2, "search"),
 		talk("ghost_oswin", "quest.houseOfVael.oswin"),
 	},
-	weight = 9.45,
+	weight = 4,
 	reward = { gold = gold(25), items = { { id = "stone_map", n = 2 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(3, {
@@ -613,7 +613,7 @@ q({
 		use("chapel_window", "quest.use.pendant", 2, "candles"),
 		pack("darkCultist", "quest.foe.greyHunter", { map = "duskwood", x = -130, z = -436 }), -- SITES.manor
 	},
-	weight = 5.5,
+	weight = 4.55,
 	reward = { gold = gold(26), items = { { id = "potion_hp_3", n = 3 } } },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("duskwood", { 1, 2, 3 }),
@@ -625,7 +625,7 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 2,
 	objectives = { { type = "kill", n = 10, monster = "rotEnt" }, { type = "gather", n = 4, node = "bush_nightshade" } },
-	weight = 2.88,
+	weight = 3.04,
 	reward = { gold = gold(27), items = { { id = "blessing_guardian_2", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -640,7 +640,7 @@ q({
 		use("elder_tree", "quest.use.iceShard", 3, "heartglow"),
 		kill(8, "ghoul", "duskwood_heart"),
 	},
-	weight = 5.95,
+	weight = 5.31,
 	reward = { gold = gold(28), items = { { id = "essence_shard", n = 2 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(2, {
@@ -662,7 +662,7 @@ q({
 		kill(8, "darkCultist", "duskwood_cultvillage"),
 		miniboss("darkCultist", "quest.foe.apostate", { area = "duskwood_cultvillage" }),
 	},
-	weight = 3.58,
+	weight = 3.66,
 	reward = { gold = gold(30), items = { { id = "backpack_80", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -691,7 +691,7 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 2,
 	objectives = { { type = "kill", n = 12, monster = "swampTroll" }, { type = "fish", n = 3 } },
-	weight = 4.05,
+	weight = 6.33,
 	reward = { gold = gold(33) },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -707,7 +707,7 @@ q({
 		kill(4, "darkCultist", "duskwood_barrow", "elite"),
 		collect(1, "riteBook", "darkCultist", 0.2, "duskwood_barrow", "elite"),
 	},
-	weight = 4.04,
+	weight = 5.05,
 	reward = { gold = gold(35), items = { { id = "blessing_warrior_3", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1, death = 1, stuck = 1 },
 	choices = Talk.onPage(2, {
@@ -726,7 +726,7 @@ q({
 		{ type = "reach", n = 1, map = "duskwood_cave" },
 		{ type = "kill", n = 5, monster = "skeletonGuard", variant = "elite" },
 	},
-	weight = 0.6,
+	weight = 0.38,
 	reward = { gold = gold(37), items = { { id = "blessing_sage_3", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -741,7 +741,7 @@ q({
 		talk("witch_ragna", "quest.witchCounsel.ragna"),
 		collect(3, "boneChime", "marshWitch", 0.5, "duskwood_witchmarsh"), -- Q-fabula: one kill step
 	},
-	weight = 1.02,
+	weight = 1.83,
 	-- the Large potion: the Great one needs level 45 (Logic/Potions.requiredLevel)
 	reward = { gold = gold(39), items = { { id = "potion_hp_3", n = 5 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
@@ -765,7 +765,7 @@ q({
 		use("crypt_seal", "quest.use.breakSeal", 3, "sealbreak"),
 		kill(4, "specter", "duskwood_cave", "elite"),
 	},
-	weight = 1.02,
+	weight = 1.78,
 	reward = { gold = gold(41), items = { { id = "stone_return", n = 2 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(2, {
@@ -797,7 +797,7 @@ q({
 		deliver("heartBranch", "brother_anzelm"),
 		talk("alchemist", "quest.queensLegacy.alchemist"),
 	},
-	weight = 1.6,
+	weight = 1.28,
 	reward = {
 		gold = gold(44) * 2,
 		items = { { id = "blessing_fortune_3", n = 1 }, { id = "essence_crystal", n = 2 } },
@@ -830,7 +830,7 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = { pack("ashVulture", "quest.foe.carrionKing", { area = "ashen_flats" }) },
-	weight = 1.2,
+	weight = 1.88,
 	reward = { gold = gold(46) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("ashen", { 1 }),
@@ -855,7 +855,7 @@ q({
 		use("caravan_chest", "quest.use.chest", 3, "search"),
 		kill(10, "wasteHyena", "ashen_oasis"),
 	},
-	weight = 2.06,
+	weight = 1.65,
 	reward = { gold = gold(47) },
 	barks = { by = "runesmith_brokk", accept = 1, half = 1, done = 1, death = 1 },
 	choices = Talk.onPage(2, { Talk.answer("notes"), Talk.answer("hands"), Talk.answer("count") }),
@@ -872,7 +872,7 @@ q({
 	objectives = {
 		track({ "ash_cairn_1", "ash_cairn_2", "ash_hyena_skull" }, "quest.use.readTracks", "darkCultist", "quest.foe.ashSpy"),
 	},
-	weight = 1,
+	weight = 1.56,
 	reward = { gold = gold(48) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("ashen", { 1 }),
@@ -889,7 +889,7 @@ q({
 		kill(8, "ashOrc", "ashen_warcamp"),
 		talk("shaman_ghasha", "quest.warcampCages.ghasha"),
 	},
-	weight = 1.01,
+	weight = 1.26,
 	reward = { gold = gold(49) },
 	barks = { by = "runesmith_brokk", accept = 1, half = 1, near = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(2, {
@@ -907,7 +907,7 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = { kill(12, "ashOrc", "ashen_warcamp"), { type = "gather", n = 5, node = "vein_silver" } },
-	weight = 2.33,
+	weight = 1.86,
 	reward = { gold = gold(50) },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -922,7 +922,7 @@ q({
 		defend(2, "ashOrc", { anchor = "ash_spring_stones" }, 22, "place.hotSpring", "quest.foe.warchiefSon"),
 		talk("shaman_ghasha", "quest.springDefence.ghasha"),
 	},
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(51), items = { { id = "elixir_resFire", n = 2 } } },
 })
 -- S104 chapter III: the cold iron in the Abandoned Mine (the supply ledger of the orc overseers, Elites only)
@@ -937,7 +937,7 @@ q({
 		kill(4, "ashOrc", "ashen_mine", "elite"),
 		collect(1, "supplyLedger", "ashOrc", 0.25, "ashen_mine", "elite"),
 	},
-	weight = 1.14,
+	weight = 1.42,
 	reward = { gold = gold(52), items = { { id = "stone_map", n = 2 } } },
 	barks = { accept = 1, half = 1, done = 1, death = 1 },
 	choices = Talk.onPage(2, { Talk.answer("frost"), Talk.answer("dark"), Talk.answer("quick") }),
@@ -954,7 +954,7 @@ q({
 		use("colossus_eyes", "quest.use.eyes", 3, "rune"),
 		talk("runesmith_brokk", "quest.emberCores.brokk"),
 	},
-	weight = 2.33,
+	weight = 1.49,
 	reward = { gold = gold(53) },
 	barks = { by = "runesmith_brokk", accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(1, { Talk.answer("how"), Talk.answer("colossus", Talk.focus(2)), Talk.answer("why") }),
@@ -968,7 +968,7 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = { defend(2, "fireImp", { anchor = "colossus_eyes" }, 22, "place.colossus") },
-	weight = 0.9,
+	weight = 1.12,
 	reward = { gold = gold(54) },
 })
 q({
@@ -981,7 +981,7 @@ q({
 		kill(10, "fireGolem", "ashen_golemfields"),
 		pack("desertScorpion", "quest.foe.scorpionMatron", { area = "ashen_golemfields" }), -- Q-fabula: one kill step
 	},
-	weight = 1.55,
+	weight = 1.24,
 	reward = { gold = gold(55), items = { { id = "elixir_resFire", n = 3 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -994,7 +994,7 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = { use("ash_dry_fountain", "quest.use.fountainNames", 2, "candles") },
-	weight = 1.2,
+	weight = 1.5,
 	reward = { gold = gold(56) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("ashen", { 1 }),
@@ -1011,7 +1011,7 @@ q({
 		kill(8, "fireImp", "ashen_burntruins"),
 		use("temple_bell", "quest.use.bell", 3, "candles"),
 	},
-	weight = 1.55,
+	weight = 1.94,
 	reward = { gold = gold(57), items = { { id = "blessing_sage_3", n = 1 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(2, {
@@ -1032,7 +1032,7 @@ q({
 		use("ash_wyvern_lookout", "quest.use.watchSky", 2, "tracks"),
 		miniboss("wyvern", "quest.foe.wyvernMother", { anchor = "ash_great_nest" }),
 	},
-	weight = 1.4,
+	weight = 1.75,
 	reward = { gold = gold(58), items = { { id = "blessing_warrior_3", n = 1 } } },
 })
 -- S104 chapter III: the cult's harnesses on the wyverns of the Wyvern Lair (the sky road north)
@@ -1047,7 +1047,7 @@ q({
 		kill(4, "wyvern", "ashen_lair", "elite"),
 		collect(2, "cultHarness", "wyvern", 0.35, "ashen_lair", "elite"),
 	},
-	weight = 1.55,
+	weight = 1.94,
 	reward = { gold = gold(59), items = { { id = "blessing_hunter_3", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, {
@@ -1067,7 +1067,7 @@ q({
 	objectives = {
 		defend(3, "darkCultist", { map = "ashen", x = -668, z = -30 }, 26, "place.kesraCamp", "quest.foe.greyHand"),
 	},
-	weight = 1.6,
+	weight = 1.28,
 	reward = { gold = gold(60) },
 	barks = { by = "scout_meadows", accept = 1 },
 	companion = mira("ashen", { 1 }),
@@ -1083,7 +1083,7 @@ q({
 		use("stone_caravan", "quest.use.stoneWagon", 3, "search"),
 		kill(8, "basilisk", "ashen_ashroad"),
 	},
-	weight = 0.76,
+	weight = 0.95,
 	reward = { gold = gold(61) },
 	barks = { accept = 1, half = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(3, { Talk.answer("what"), Talk.answer("stone"), Talk.answer("hunt", Talk.focus(2)) }),
@@ -1099,7 +1099,7 @@ q({
 		-- Q-fabula (zabij.md, "cave + Elites"): the renegades' thane in the Smelter instead of six Elites
 		pack("renegadeDwarf", "quest.foe.anvilThane", { anchor = "forge_chain_1" }),
 	},
-	weight = 0.98,
+	weight = 1.23,
 	reward = { gold = gold(62), items = { { id = "backpack_130", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -1113,7 +1113,7 @@ q({
 	objectives = {
 		track({ "ash_wagon_1", "ash_wagon_2", "ash_wagon_3" }, "quest.use.readTracks", "darkCultist", "quest.foe.frostCourier"),
 	},
-	weight = 1.2,
+	weight = 1.5,
 	reward = { gold = gold(63) },
 })
 -- S104 chapter III: the Thorn's spearhead by the half-molten Chains of Winter; Brokk forges a setting of mithril
@@ -1128,7 +1128,7 @@ q({
 		kill(4, "magmaGolem", "ashen_cave", "elite"),
 		talk("runesmith_brokk", "quest.runesOfBinding.brokk"),
 	},
-	weight = 0.98,
+	weight = 1.23,
 	reward = { gold = gold(64) },
 	barks = { by = "runesmith_brokk", accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, {
@@ -1150,7 +1150,7 @@ q({
 		talk("shaman_ghasha", "quest.ghashaVision.ghasha"),
 		use("ash_spring_stones", "quest.use.steam", 3, "incense"),
 	},
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(65) },
 })
 -- S104 chapter III: Brokk walks through Deepforge with the player and unlocks the chained captives (a red zone)
@@ -1165,7 +1165,7 @@ q({
 		useAll({ "forge_chain_1", "forge_chain_2", "forge_chain_3" }, "quest.use.shackles", 3, "chains"),
 		kill(10, "flameSmith", "ashen_cave"),
 	},
-	weight = 1.48,
+	weight = 1.18,
 	reward = { gold = gold(66), items = { { id = "elixir_resFire", n = 3 } } },
 	barks = { by = "runesmith_brokk", accept = 1, half = 1, near = 3, death = 1, done = 1 },
 	choices = Talk.onPage(2, { Talk.answer("alone"), Talk.answer("smiths", Talk.focus(2)), Talk.answer("keys") }),
@@ -1188,7 +1188,7 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = { defend(2, "flameSmith", { anchor = "forge_chain_3" }, 22, "place.forgeHeart") },
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(67), items = { { id = "elixir_resFire", n = 2 } } },
 })
 q({
@@ -1212,7 +1212,7 @@ q({
 		deliver("spearhead", "blacksmith", "quest.coldFire.blacksmith"),
 		talk("brother_anzelm", "quest.coldFire.anzelm"),
 	},
-	weight = 1.48,
+	weight = 1.18,
 	-- Q-fabula: the Thorn of Vael, stage 2 (the spearhead set on the shaft)
 	reward = { gold = gold(69), items = { { id = "blessing_guardian_4", n = 1 } }, cosmetic = "weapon_thorn_head" },
 	barks = { accept = 1, half = 1, done = 1 },
@@ -1240,7 +1240,7 @@ q({
 		{ type = "reach", n = 1, map = "frostpeak" },
 		kill(10, "iceWolf", "frostpeak_valley"), -- Q-fabula: one kill step; the yeti went to miraNorth
 	},
-	weight = 2,
+	weight = 1.6,
 	reward = { gold = gold(72), items = { { id = "backpack_160", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -1252,7 +1252,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	objectives = { pack("yeti", "quest.foe.yetiElder", { area = "frostpeak_slopes" }) },
-	weight = 1.2,
+	weight = 1.5,
 	reward = { gold = gold(71) },
 })
 -- Q-fabula chapter IV: the thorn roses Mira scratched on her way, then the courier who knows where she is held
@@ -1265,7 +1265,7 @@ q({
 	objectives = {
 		track({ "fp_cairn_ribbons", "fp_howl_offering" }, "quest.use.thornSign", "darkCultist", "quest.foe.snowCourier"),
 	},
-	weight = 1.2,
+	weight = 1.5,
 	reward = { gold = gold(73) },
 })
 -- S105 chapter IV: Sigrun, the trappers' guide, came back alone to the abandoned camp in the valley
@@ -1280,7 +1280,7 @@ q({
 		kill(10, "snowLeopard", "frostpeak_valley"),
 		talk("trapper_sigrun", "quest.trappersCamp.sigrun"),
 	},
-	weight = 2,
+	weight = 1.6,
 	reward = { gold = gold(74), items = { { id = "elixir_resIce", n = 2 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(3, {
@@ -1299,7 +1299,7 @@ q({
 	objectives = {
 		defend(2, "snowLeopard", { map = "frostpeak", x = -548, z = -168 }, 24, "place.trapperCamp"), -- SITES.trapperCamp
 	},
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(75), items = { { id = "potion_hp_5", n = 3 } } },
 })
 -- S105 chapter IV: Sigrun walks the player to the Ice Grotto; the trappers froze inside, Arne's journal
@@ -1314,7 +1314,7 @@ q({
 		kill(4, "yeti", "frostpeak_grotto", "elite"),
 		collect(1, "trapperJournal", "yeti", 0.3, "frostpeak_grotto", "elite"),
 	},
-	weight = 2,
+	weight = 1.6,
 	reward = { gold = gold(76), items = { { id = "stone_return", n = 3 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(3, {
@@ -1336,7 +1336,7 @@ q({
 	objectives = {
 		mechanic({ "fp_boulders_1", "fp_boulders_2" }, "quest.use.scatterBoulders", "yeti", "quest.foe.boulderThrower"),
 	},
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(77) },
 })
 -- S105 chapter IV: the climbers' camp under the Queen's Spire and the seal of the Ice Guard in a harpy nest
@@ -1351,7 +1351,7 @@ q({
 		kill(10, "peakHarpy", "frostpeak_harpyrocks"),
 		collect(1, "orderSeal", "peakHarpy", 0.3, "frostpeak_harpyrocks"),
 	},
-	weight = 2,
+	weight = 1.6,
 	reward = { gold = gold(78), items = { { id = "stone_map", n = 2 }, { id = "stone_map_perm", n = 1 } } }, -- owner 2026-11-01
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(2, {
@@ -1376,7 +1376,7 @@ q({
 			"quest.foe.stoneWarden"
 		),
 	},
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(79) },
 })
 q({
@@ -1401,7 +1401,7 @@ q({
 		reach("frostpeak", 277, -336, 20, "place.tundraStone"), -- the tundra's map stone (frozenHold's companion start)
 		pack("frostGiant", "quest.foe.tuskHunter", { area = "frostpeak_tundra" }),
 	},
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(81) },
 })
 -- S105 chapter IV: the order's armour in the giants' hunting camp on the Mammoth Tundra
@@ -1415,7 +1415,7 @@ q({
 		use("hunting_camp", "quest.use.gatherArmor", 3, "armor"),
 		kill(10, "iceMammoth", "frostpeak_tundra"),
 	},
-	weight = 1.44,
+	weight = 1.8,
 	reward = { gold = gold(82) },
 	barks = { accept = 1, half = 1, done = 1, stuck = 1 },
 	choices = Talk.onPage(2, {
@@ -1432,7 +1432,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	objectives = { track({ "fp_tusk_arch" }, "quest.use.thornSign", "frostGiant", "quest.foe.breachWatcher") },
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(83) },
 })
 -- S105 chapter IV: Halvar leads the player across the tundra to the Giants' Breach of the Frozen Hold
@@ -1453,7 +1453,7 @@ q({
 		reach("frostpeak_hold"),
 		kill(4, "frostGiant", "frostpeak_hold", "elite"),
 	},
-	weight = 1.44,
+	weight = 1.8,
 	reward = { gold = gold(84), items = { { id = "elixir_resIce", n = 2 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(3, { Talk.answer("order"), Talk.answer("breach") }),
@@ -1477,7 +1477,7 @@ q({
 		reach("frostpeak_hold"),
 		miniboss("frozenKnight", "quest.foe.iceJailer", { anchor = "hold_chapel" }),
 	},
-	weight = 1.8,
+	weight = 2.25,
 	reward = { gold = gold(85), items = { { id = "blessing_hunter_4", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
@@ -1492,7 +1492,7 @@ q({
 		kill(10, "iceElemental", "frostpeak_lake"),
 		use("crystal_garden", "quest.use.shatter", 3, "shatter"),
 	},
-	weight = 1.44,
+	weight = 1.8,
 	reward = { gold = gold(86) },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(2, {
@@ -1509,7 +1509,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	objectives = { talk("ghost_halgrim", "quest.miraBlood.halgrim") },
-	weight = 1.2,
+	weight = 1.5,
 	reward = { gold = gold(87) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("frostpeak", { 1 }),
@@ -1540,7 +1540,7 @@ q({
 		},
 		deliver("orderSeal", nil, "quest.iceWatch.halgrim"),
 	},
-	weight = 1.44,
+	weight = 1.8,
 	reward = { gold = gold(88) },
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(3, { Talk.answer("light"), Talk.answer("seal") }),
@@ -1561,7 +1561,7 @@ q({
 			"quest.foe.oathbreaker"
 		),
 	},
-	weight = 1.4,
+	weight = 1.75,
 	reward = { gold = gold(89) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("frostpeak", { 1 }),
@@ -1578,7 +1578,7 @@ q({
 		use("hold_chapel", "quest.use.oath", 5, "oath"),
 		kill(4, "frozenKnight", "frostpeak_hold", "elite"),
 	},
-	weight = 1.44,
+	weight = 1.8,
 	-- Q-fabula: the Thorn of Vael, stage 3 (whole, sworn by the Guard)
 	reward = { gold = gold(90) * 2, items = { { id = "blessing_guardian_4", n = 1 } }, cosmetic = "weapon_thorn_whole" },
 	barks = { accept = 1, half = 1, done = 1, death = 1 },
@@ -1594,7 +1594,7 @@ q({
 	pages = 2,
 	-- the buried camp (the Elite II lair frostpeak_buriedcamp of Areas/frostpeak)
 	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { map = "frostpeak", x = 546, z = 50 }) },
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(91) },
 })
 q({
@@ -1619,7 +1619,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	objectives = { defend(2, "dragonspawn", { map = "frostpeak", x = 560, z = 0 }, 24, "place.dragonStairs") },
-	weight = 1.2,
+	weight = 1.5,
 	reward = { gold = gold(93) },
 	barks = { by = "scout_meadows", accept = 1, done = 1 },
 	companion = mira("frostpeak", { 1 }),
@@ -1673,7 +1673,7 @@ q({
 		talk("brother_anzelm", "quest.eveOfBattle.anzelm"),
 		reach("frostpeak", 560, 0, 24, "place.dragonStairs"), -- Areas/frostpeak SITES.dragonStairs
 	},
-	weight = 2.02,
+	weight = 2.52,
 	reward = { gold = gold(96), items = { { id = "stone_return", n = 5 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(3, {
@@ -1709,7 +1709,7 @@ q({
 		talk("brother_anzelm", "quest.snowInSummer.anzelm"),
 		reach("frostpeak_cave"),
 	},
-	weight = 1,
+	weight = 1.25,
 	reward = { gold = gold(98) },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(3, {

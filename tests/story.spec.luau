@@ -72,6 +72,33 @@ local EXPECTED_INSERTS: { [string]: { string } } = {
 		"voiceOfWinter",
 		"firstSpring",
 	},
+	-- Q-fabula (2026-12-15): Mira's arc, the bridges of 45-100, the mini-bosses and level 100 after the story
+	Qfabula = {
+		"miraSign",
+		"miraLetters",
+		"ribcageSpy",
+		"springDefence",
+		"emberWatch",
+		"miraFountain",
+		"wyvernMother",
+		"miraTaken",
+		"miraTrail",
+		"ghashaVision",
+		"azgorGate",
+		"miraNorth",
+		"ribbonCairn",
+		"sigrunSnares",
+		"avalancheWatch",
+		"colossusRoad",
+		"tundraStone",
+		"breachWatch",
+		"miraRescue",
+		"miraBlood",
+		"vaelBanner",
+		"pilgrimCamp",
+		"stairsCamp",
+		"endAndBeginning",
+	},
 }
 
 -- Rewards of the quests that keep fixed EXP (the old 1-19 and the boss quests), as before S102. S109: toDuskwood joined
@@ -518,6 +545,7 @@ describe("Story cutscenes (S102 T6)", function()
 			{ "ch2_title", "toDuskwood", "objective", 1 },
 			{ "moonstone", "moonstone", "objective", 2 },
 			{ "houseOfVael", "houseOfVael", "objective", 2 },
+			{ "miraSign", "miraSign", "objective", 2 }, -- Q-fabula
 			{ "elderHeart", "elderHeart", "objective", 1 },
 			{ "cult", "cult", "turnIn" },
 			{ "turncoat", "turncoat", "objective", 2 },
@@ -528,8 +556,10 @@ describe("Story cutscenes (S102 T6)", function()
 			-- S104: chapter III
 			{ "ch3_title", "ashen", "objective", 1 },
 			{ "ch3_cages", "warcampCages", "objective", 1 },
+			{ "miraFountain", "miraFountain", "objective", 1 }, -- Q-fabula
 			{ "ch3_bell", "burntTemple", "objective", 3 },
 			{ "ch3_wyvern", "wyvernLair", "turnIn" },
+			{ "miraTaken", "miraTaken", "complete" }, -- Q-fabula
 			{ "ch3_forge", "deepforge", "objective", 1 },
 			{ "ch3_runes", "runesOfBinding", "turnIn" },
 			{ "ch3_freed", "forgeChains", "objective", 1 },
@@ -539,15 +569,18 @@ describe("Story cutscenes (S102 T6)", function()
 			{ "ch4_title", "frostpeak", "objective", 1 },
 			{ "grottoTrappers", "iceGrotto", "objective", 3 },
 			{ "frostBloom", "frozenHold", "objective", 3 },
+			{ "miraFreed", "miraRescue", "complete" }, -- Q-fabula
 			{ "crystalPulse", "frozenLake", "objective", 2 },
 			{ "halgrimRises", "iceWatch", "objective", 1 },
+			{ "vaelBanner", "vaelBanner", "complete" }, -- Q-fabula
 			{ "thornWhole", "oathWords", "objective", 2 },
 			{ "ilvarStairs", "dragonTemple", "objective", 3 },
 			{ "eveOfBattle", "eveOfBattle", "objective", 3 },
 			{ "vaelgrathFalls", "vaelgrath", "objective", 1 },
 			{ "finaleTitle", "snowInSummer", "accept" },
 			{ "snowInSummer", "snowInSummer", "accept" },
-			{ "voiceOfWinter", "voiceOfWinter", "objective", 4 },
+			{ "ilvarCircle", "voiceOfWinter", "objective", 1 }, -- Q-fabula: before the fight
+			{ "voiceOfWinter", "voiceOfWinter", "objective", 3 }, -- Q-fabula: the rite, after Ilvar falls
 			{ "thornSinks", "firstSpring", "objective", 1 },
 			{ "firstSpring", "firstSpring", "turnIn" },
 		}

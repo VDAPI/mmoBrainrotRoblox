@@ -303,9 +303,11 @@ end
 -- and tools/balance_report.luau writes them into docs/BALANS.md ("Audyt questów (S109)"). One source of truth: `rows`.
 
 -- The audit targets: measuring tools, not game numbers (like the S87 targets G1-G13 in the tests).
+-- Q-fabula (2026-12-15): the total follows the sum of TARGET (0.30 until the story went 10% -> 14%)
+local TARGET_SUM = BudgetData.TARGET.contract + BudgetData.TARGET.main + BudgetData.TARGET.side + BudgetData.TARGET.boss
 Gen.AUDIT = table.freeze({
-	-- TARGET sums to 0.30; +-10% on the total holds the rounding and the rhythm of the quests (T-QB1)
-	total = { 0.27, 0.33 },
+	-- TARGET sums to 0.34 (Q-fabula); +-10% on the total holds the rounding and the rhythm of the quests (T-QB1)
+	total = { TARGET_SUM * 0.9, TARGET_SUM * 1.1 },
 	-- the contract is a formula (TARGET.contract x expToNext), so its band is narrow (T-QB2, T-QB4)
 	contract = { 0.105, 0.125 },
 	-- the story (S102 settleStory) and the side quests (S106 settleBands) are a band share by construction, rounded
