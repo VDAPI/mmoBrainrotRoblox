@@ -182,13 +182,15 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 					T.expect({ d.name, name, inside }).toEqual({ d.name, name, true })
 				end
 			end
-			-- the PvP countdown inside its toggle; the party at most 3 tiles of a stack line, then '+N'
+			-- the PvP countdown inside its toggle; HUD R02 grupa: the party's 4 tiles fill the stack line's strip (no '+N'),
+			-- each at least a touch target wide
 			local pvp = fs.readFile("src/client/UI/Screens/Hud/PvpToggle.luau")
 			T.expect(string.find(pvp, 'Name = "Countdown"', 1, true) ~= nil).toBe(true)
 			local party = fs.readFile("src/client/UI/Screens/PartyFrames.luau")
-			T.expect(string.find(party, "local TILES = PhoneHud.PARTY_TILES", 1, true) ~= nil).toBe(true)
-			T.expect(PhoneHud.PARTY_TILES).toBe(3)
-			T.expect(string.find(party, "local TILE = PhoneHud.LINE", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(party, "local STRIP = PhoneHud.PARTY_WIDTH", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(party, "local LINE = PhoneHud.LINE", 1, true) ~= nil).toBe(true)
+			local tile = math.floor((PhoneHud.PARTY_WIDTH - 3 * PhoneHud.PARTY_GAP) / 4)
+			T.expect(tile >= PhoneHud.MIN_TOUCH_PT).toBe(true)
 			-- the death screen centred in the HUD's layer
 			local death = fs.readFile("src/client/UI/Screens/Hud/DeathScreen.luau")
 			T.expect(string.find(death, "Position = UDim2.fromScale(0.5, 0.5)", 1, true) ~= nil).toBe(true)

@@ -351,6 +351,99 @@ local function memberState(
 	}
 end
 
+-- The forged plate of a row (behind the medallion's right half and the contents): the atlas plate (hudframes/plate,
+-- 9-slice) once its sheet has an id, else iron drawn in code with a rivet in each corner. Reddish when low, sunken when
+-- fallen, fainter when far; the rim turns amber on the target and red when low.
+local function plate(s: Scope, m: Member, dim: Fusion.Computed<number>): Instance
+	local id, region = UiArt.regionArt(UiArt.hudFrame("plate"))
+	local art = id ~= nil and region ~= nil and region.slice ~= nil
+	local fill = s:Computed(function(use): Color3
+		return if use(m.dead) then Theme.Iron.Sunken elseif use(m.low) then LOW_PLATE else Theme.Iron.Surface
+	end)
+	local fade = s:Computed(function(use): number
+		return if use(dim) > 0 then math.min(0.7, Theme.HudAlpha + 0.25) else Theme.HudAlpha
+	end)
+	local inside: { Instance } = {}
+	if art and region and region.slice then
+		local slice = region.slice
+		table.insert(
+			inside,
+			s:New("ImageLabel")({
+				Name = "Face",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Image = id,
+				ImageRectOffset = Vector2.new(region.x, region.y),
+				ImageRectSize = Vector2.new(region.w, region.h),
+				ScaleType = Enum.ScaleType.Slice,
+				SliceCenter = Rect.new(slice[1], slice[2], slice[3], slice[4]),
+				SliceScale = 0.5,
+				ImageColor3 = s:Computed(function(use): Color3
+					return if use(m.dead)
+						then Theme.mix(Theme.Plain, Theme.Shade, 0.45)
+						elseif use(m.low) then Theme.mix(Theme.Plain, Theme.Zone.Red, 0.35)
+						else Theme.Plain
+				end),
+				ImageTransparency = s:Computed(function(use): number
+					return if use(dim) > 0 then 0.35 else 0
+				end),
+			})
+		)
+	else
+		for _, corner in { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) } do
+			table.insert(
+				inside,
+				s:New("Frame")({
+					Name = "Rivet",
+					AnchorPoint = corner,
+					Position = UDim2.new(
+						corner.X,
+						if corner.X == 0 then 4 else -4,
+						corner.Y,
+						if corner.Y == 0 then 4 else -4
+					),
+					Size = UDim2.fromOffset(4, 4),
+					BackgroundColor3 = Theme.Brass.Frame,
+					BorderSizePixel = 0,
+					ZIndex = 2,
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				})
+			)
+		end
+		table.insert(
+			inside,
+			s:New("UIGradient")({
+				Rotation = 90,
+				Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.25)),
+			})
+		)
+	end
+	return s:New("Frame")({
+		Name = "Plate",
+		Position = UDim2.fromOffset(R.plate.x, R.plate.y),
+		Size = UDim2.fromOffset(ROW.w - R.plate.x, R.plate.h),
+		BackgroundColor3 = fill,
+		BackgroundTransparency = if art then 1 else fade,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = s:Computed(function(use): Color3
+					return if use(m.targeted) then TARGET elseif use(m.low) then Theme.Zone.Red else Theme.Brass.Line
+				end),
+				Thickness = s:Computed(function(use): number
+					return if use(m.targeted) or use(m.low) then Theme.Stroke.Normal else Theme.Stroke.Thin
+				end),
+				-- the atlas plate has its own rim: the line shows only for the target or low life
+				Transparency = s:Computed(function(use): number
+					return if art and not use(m.targeted) and not use(m.low) then 1 else 0
+				end),
+			}),
+			inside :: any,
+		},
+	})
+end
+
 -- PC (and tablet) row ----------------------------------------------------------------------------------------------
 
 local function pcRow(
@@ -526,36 +619,7 @@ local function pcRow(
 		end,
 		[Children] = {
 			-- the iron plate behind the medallion's right half and the contents
-			s:New("Frame")({
-				Name = "Plate",
-				Position = UDim2.fromOffset(R.plate.x, R.plate.y),
-				Size = UDim2.fromOffset(ROW.w - R.plate.x, R.plate.h),
-				BackgroundColor3 = s:Computed(function(use): Color3
-					return if use(m.dead) then Theme.Iron.Sunken elseif use(m.low) then LOW_PLATE else Theme.Iron.Surface
-				end),
-				BackgroundTransparency = s:Computed(function(use): number
-					return if use(dim) > 0 then math.min(0.7, Theme.HudAlpha + 0.25) else Theme.HudAlpha
-				end),
-				[Children] = {
-					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					s:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = s:Computed(function(use): Color3
-							return if use(m.targeted)
-								then TARGET
-								elseif use(m.low) then Theme.Zone.Red
-								else Theme.Brass.Line
-						end),
-						Thickness = s:Computed(function(use): number
-							return if use(m.targeted) or use(m.low) then Theme.Stroke.Normal else Theme.Stroke.Thin
-						end),
-					}),
-					s:New("UIGradient")({
-						Rotation = 90,
-						Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.25)),
-					}),
-				},
-			}),
+			plate(s, m, dim),
 			-- the target's arrow on the right edge
 			s:New("TextLabel")({
 				Name = "TargetArrow",
