@@ -78,3 +78,26 @@ matowa 0.93, miedź metal 0.85). Atlas pakowany gilotyną, zajęte 76% pola, gę
   - podszewka spódnicy w kolorze wełny (w chodzie od tyłu wychodziły ciemne prostokąty);
   - muszla 0.36 → 0.42;
   - duże paciorki 8-boczne zamiast 6-bocznych (z bliska wyglądały jak nakrętki).
+
+## v3 (poprawki po krytyku R05, ocena v2 3.6)
+- Kaptur jako podpis z tyłu: ogon kaptura (`liripipe_v3`) to teraz płaski pas wełny 0.27 → 0.19 szerokości, od
+  szpica do szarfy (węzeł na z 0.40, czyli na pasie; chwost niżej), zawieszony 0.12 od pelerynki i pleców, lekko na
+  prawo od kręgosłupa (x -0.15), jaśniejszy od kaptura, z błękitną lamówką wzdłuż obu brzegów. Chwost 2x (0.26 × 0.09).
+  Wagi: powyżej z 1.3 jak kaptur (Head / ramiona), niżej 100% UpperTorso. Szpic odchylony o dodatkowe 22°. Tył kaptura
+  przy szyi 15% węższy (widać linię pelerynki na barkach).
+- Korona (`crown_v3`): 30 kolumn × 16 rzędów, przekrój okrąglejszy (superelipsa 2.7 → 2.2), łagodne fałdy. L5_Glowa
+  1118 trójkątów (limit ozdoby głowy 1500); muszelka na rondzie 7 żeber zamiast 9.
+- Boki kaptura przy twarzy zebrane w 2–3 fałdy (gęstsze kolumny przy twarzy: 31 zamiast 25), brzeg przy policzkach
+  0.03 od głowy, podszewka z dala od brzegu ciepły brąz #6A5440: w otworze twarzy nie ma już czarnej szczeliny.
+- Muszla: len przyciemniony #B3A585, brązowe bruzdy między żebrami #6E5A40, ciemniej przy zawiasie (AO w rowkach),
+  bez rozjaśnienia krawędzi. Muszla przeniesiona z pleców na prawy przód pelerynki (0.30): plecy należą teraz do ogona
+  kaptura i kija, pasek torby biegnie przez lewy bark.
+- Kij (`STAFF3`): góra 0.4 dalej w lewo (x 1.26), skos 17.9° zamiast 7.9°, drzewce r 0.095 (1.4x), gałka i obręcze
+  w dawnym rozmiarze; tykwa niżej, na wysokości barku (środek z ~2.0). Dół kija przy środku pleców, z dala od ogona.
+- Łatki: 0.5–1.5x, obrót ±25°, połowa ciemniejsza od wełny (#4F3E2E); łatka na łokciu mniejsza, na zewnętrznym boku.
+  Z habitu usunięte szwy księżniczkowe (łuki łopatek), AO tułowia habitu łagodne jak na lnie.
+- L3 2606 → 1894: paciorki różańca przy pasie 12 × 5 boków (było 16 × 6), sznur i jego końce 4 boki, frędzle 4 boki,
+  dzwonek i węzeł szarfy 6 boków, pasek torby 14 przekrojów zamiast 26.
+- Pomiary v3: 11411 / 11700 (L1 1748, L2 1936, L3 1894, L4 296, L5_Glowa 1118, L5_Kij 695, L5_Ozdoby 1352,
+  L6 1756, L7 616). Przebicia 21 (8/6/7), te same pojedyncze wierzchołki co w v2, wszystkie zakryte; ogon, kij,
+  korona: 0.

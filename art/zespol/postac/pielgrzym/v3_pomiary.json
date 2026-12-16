@@ -1,0 +1,121 @@
+{
+  "rzecz": "postac.pielgrzym",
+  "wersja": "v3",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1748,
+    "L2_Habit": 1936,
+    "L3_Pas": 1894,
+    "L4_Torba": 296,
+    "L5_Glowa": 1118,
+    "L5_Kij": 695,
+    "L5_Ozdoby": 1352,
+    "L6_Kaptur": 1756,
+    "L7_Sandaly": 616
+  },
+  "trojkaty_razem": 11411,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000,
+    "ozdoba_glowy": 1500
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "len: koszula, spodnia spodnica pod habitem, owijacze na lydkach z rzemieniem",
+    "L2_Habit": "habit z welny (stan, spodnica A do pol lydki, szerokie rekawy z wywinietym lnem, latki)",
+    "L3_Pas": "szarfa blekitna z koncami, sznur z wezlami, dzwonek, krotki rozaniec, pasek torby",
+    "L4_Torba": "torba podrozna (skora, klapa, miedziana sprzaczka)",
+    "L5_Ozdoby": "rozaniec na szyi (duze paciorki, drewniany symbol), muszla na plecach",
+    "L5_Glowa": "korona kaptura ze szpicem (sztywna), muszelka na rondzie",
+    "L5_Kij": "kij pielgrzymi z tykwa i wstazkami (sztywny, UpperTorso)",
+    "L6_Kaptur": "kaptur zalozony + pelerynka do lokci (welna, podszewka blekitna)",
+    "L7_Sandaly": "sandaly z rzemieniami (skora, miedz)"
+  },
+  "materialy": {
+    "welna (habit, kaptur, pelerynka)": "#6B5641",
+    "len niebielony (koszula, spodnica, owijacze)": "#CDBF9F",
+    "welna blekitna (szarfa, podszewka kaptura, wstazki) - jedyny kolor": "#526C85",
+    "drewno (paciorki, symbol, kij, tykwa)": "#6E4E33",
+    "skora (torba, pasek, sandaly, rzemienie)": "#5A3F2A",
+    "konopie (sznur, sznurki)": "#B39A70",
+    "miedz (dzwonek, okucia, sprzaczka)": "#A3653F"
+  },
+  "akcesoria": {
+    "kaptur zalozony ze szpicem": 1,
+    "pelerynka do lokci": 1,
+    "rozaniec na szyi (paciorki)": 17,
+    "drewniany symbol (wisior)": 1,
+    "rozaniec przy pasie (paciorki)": 12,
+    "dzwonek miedziany": 1,
+    "muszla na pelerynie z przodu": 1,
+    "muszelka na kapturze": 1,
+    "kij z tykwa i wstazkami": 1,
+    "torba z klapa i paskiem": 1,
+    "sznur z wezlami": 1,
+    "szarfa z koncami": 1,
+    "owijacze z rzemieniem": 2,
+    "sandaly": 2,
+    "latki (malowane)": 12
+  },
+  "tekstury": {
+    "atlas": "1024 (v3_atlas.png)",
+    "normal": "1024 (v3_normal.png)",
+    "mr": "512 (v3_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.772
+  },
+  "szerokosci_studs": {
+    "barki": 2.585,
+    "talia": 2.561,
+    "dol": 1.414
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.485,
+    "talia": 1.599,
+    "dol": 1.414
+  },
+  "gestosc_tekseli_px_na_stud": 91.5,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk i run; glowa pominieta (korona kaptura odsunieta o 0.03)",
+    "rest": 8,
+    "walk": 6,
+    "run": 7,
+    "grupy": {
+      "rest": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 4,
+        "inne": 2
+      },
+      "walk": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3,
+        "nogi_poly": 1
+      },
+      "run": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3,
+        "nogi_poly": 2
+      }
+    },
+    "elementy": {
+      "rest:tunic_torso>UpperTorso": 2,
+      "walk:tunic_torso>UpperTorso": 2,
+      "run:tunic_torso>UpperTorso": 2,
+      "rest:tunic_torso>RightUpperArm": 1,
+      "rest:tunic_torso>LeftUpperArm": 1,
+      "rest:robe_torso>LeftUpperArm": 1,
+      "rest:robe_torso>RightUpperArm": 1,
+      "rest:rope>RightLowerArm": 1,
+      "rest:rope>LeftLowerArm": 1,
+      "walk:tunic_torso>RightUpperArm": 1,
+      "walk:tunic_torso>LeftUpperArm": 1,
+      "walk:trousers_Left>LowerTorso": 1,
+      "walk:robe_torso>LeftUpperArm": 1,
+      "run:tunic_torso>RightUpperArm": 1,
+      "run:tunic_torso>LeftUpperArm": 1,
+      "run:alb_skirt>LeftUpperLeg": 1,
+      "run:trousers_Left>LowerTorso": 1,
+      "run:robe_torso>LeftUpperArm": 1
+    }
+  }
+}
