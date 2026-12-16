@@ -195,8 +195,9 @@ def write_data(name, info):
             s = '{ kind = "box", x = %s, y = %s, z = %s%s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
                                                               (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
         elif k == 'ramp':
-            s = '{ kind = "ramp", x = %s, y = %s, z = %s, base = %s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
-                                                                       num(c['base']))
+            s = '{ kind = "ramp", x = %s, y = %s, z = %s, base = %s%s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
+                                                                         num(c['base']),
+                                                                         (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
         else:
             s = '{ kind = "cyl", c = %s, r = %s, z = %s }' % (vec(c['c']), num(c['r']), vec(c['z']))
         lines.append('\t\t%s,' % s)
