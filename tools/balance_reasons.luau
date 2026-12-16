@@ -12794,6 +12794,10 @@ local M = {
 				session = "2026-12-15",
 				why = "walka-E: 1.9 -> 8.6 (worst L19 Cleric 2.97 %), the S101 rule (largest one-decimal value keeping one event every 2 h <= 3 % of every level) after expToNext x4.9 and the faster kills",
 			},
+			{
+				session = "2026-12-16",
+				why = "Q-integracja 3: 8.6 -> 8.1 (worst L9 Mage 2.97 %), the same S101 rule after Q-pierwsza-godzina (kill counts -30%, wolfAlpha) moved MONSTER_EXP_MUL 7-9 0.620 -> 0.571",
+			},
 		},
 		["WorldEvents:reward.goldKills"] = {
 			{

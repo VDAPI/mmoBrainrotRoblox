@@ -356,7 +356,7 @@ q({
 	pages = 2,
 	objectives = { pack("wolf", "quest.foe.basior", { area = "meadows_wolfhills" }) },
 	weight = 1.5,
-	reward = { gold = gold(7), items = { { id = "potion_hp_2", n = 5 } } },
+	reward = { gold = gold(7), items = { { id = "potion_hp_1", n = 5 } } }, -- walka-E: Medium from 10
 	barks = { accept = 1, done = 1 },
 	choices = Talk.onPage(2, {
 		Talk.answer("where", Talk.hintAt("meadows.stonecircle", "area.meadows_wolfhills")),

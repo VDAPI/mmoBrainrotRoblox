@@ -7651,3 +7651,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   na placu (`portal`) = miejsce `city.miraPlaza` (kapitan +12/+6, dawne -28, 12), podpowiedź „gdzie” z `wolfAlpha` =
   `meadows.stonecircle`; `firstHunt` ma truchło z Q-pierwsza-godzina i EXP 0,65 z walka-E; `MONSTER_EXP_MUL` 7–9
   przeliczone, `ALLOWED_1_20_DIFFS` z `quest_budget allowed`.
+- Q-integracja 3: `WorldEvents.reward.expKills` 8,6 → 8,1 (reguła S101 ≤ 3 % poziomu, najgorzej L9 Mag 2,97 %, bo
+  `MONSTER_EXP_MUL` 7–9 spadł po Q-pierwsza-godzina); `wolfAlpha` daje Małe mikstury (Średnie od 10, walka-E).
