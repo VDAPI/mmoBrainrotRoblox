@@ -213,7 +213,7 @@ local function classCard(
 				Position = UDim2.new(0.5, 0, 0, 8),
 				Size = UDim2.fromOffset(44, 44),
 				Visible = scope:Computed(function(use): boolean
-					return not use(ArtIcon.Shown(scope, portrait))
+					return not UiArtState.ready(use, use(portrait))
 				end),
 				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
 			}),
