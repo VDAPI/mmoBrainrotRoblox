@@ -10663,6 +10663,10 @@ return {
 				session = "2026-12-15",
 				why = "Q-fabula (questy R01 SPOJNE §1/§9): 24 story quests inserted 16-100, every later index moves",
 			},
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina: wolfAlpha inserted at 7, every later index moves",
+			},
 		},
 		["QuestBudget:MONSTER_EXP_MUL*"] = {
 			{
@@ -10672,6 +10676,10 @@ return {
 			{
 				session = "2026-12-16",
 				why = "Q-integracja: regenerated after merging Q-poboczne (side 8%) and Q-fabula (story 14%) together (lune run tools/quest_budget.luau)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina: regenerated after wolfAlpha (7), the bandit chief (12) and kill counts -30% in 1-14 (lune run tools/quest_budget.luau)",
 			},
 		},
 		["QuestBudget:TARGET.main"] = {
@@ -12212,6 +12220,61 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite II 5 -> 10 points (credit: the party in range)",
+			},
+		},
+		-- Q-pierwsza-godzina (2026-12-16)
+		["Quests/Main:STORY_WEIGHT.wolfAlpha"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the first mini-boss quest (Basior, 7) on the story rule of chapter I, weight 1.5",
+			},
+		},
+		["Quests/Main:byId.wolfAlpha*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): new quest wolfAlpha (7): the Basior pack leader of the Wolf Hills, gold of a level-7 story quest + 5 potions",
+			},
+		},
+		["Quests/Main:byId.banditOrders*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the orders are on the bandit chief (a mini-boss at the camp, 12) instead of a 25% drop",
+			},
+		},
+		["Quests/Main:byId.banditRoad*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 12 -> 9 bandits",
+			},
+		},
+		["Quests/Main:byId.boars*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 10 -> 7 boars",
+			},
+		},
+		["Quests/Main:byId.goblinCamp*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 15 -> 10 goblins",
+			},
+		},
+		["Quests/Main:byId.wolves*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 8 -> 6 wolves, the first potion drunk here (moved from the healer quest)",
+			},
+		},
+		["Quests/Main:byId.healer*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): no full-HP potion drink in the city: the healer quest is one talk (the potion moved to the wolves)",
+			},
+		},
+		["Quests/Main:byId.firstHunt*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the frosted carcass (a 2 s use objective) as the story hook in the 4th-5th minute",
 			},
 		},
 	} :: { [string]: { Reason } },

@@ -211,6 +211,8 @@ local MIRA_FROM: { [string]: { x: number, z: number } } = {
 	ashen = { x = -684, z = -26 },
 	frostpeak = { x = -684, z = -46 },
 }
+-- Q-pierwsza-godzina: where Mira steps in on the plaza, by the captain (Data/Town/city captain -40, 6)
+local MIRA_CITY = { x = -28, z = 12 }
 local function mira(map: string, during: { number }): Types.CompanionDef
 	return Talk.follow("scout_meadows", map, during, { join = 1, back = 1 }, MIRA_FROM[map])
 end
@@ -237,6 +239,9 @@ q({
 	objectives = { { type = "reach", n = 1, map = "meadows" } },
 	reward = { exp = exp(1, 0.4), gold = 100 },
 	barks = { accept = 1, done = 1 },
+	-- Q-pierwsza-godzina (SPOJNE §9 "Mira from the 2nd minute"): Mira comes down to the plaza after the raid and walks
+	-- the player to the gate (a clone of her figure in the city; the real Mira waits on the Meadows' side)
+	companion = Talk.follow("scout_meadows", "city", { 1 }, { join = 1 }, MIRA_CITY),
 })
 q({
 	id = "firstHunt",
@@ -244,7 +249,13 @@ q({
 	giver = "scout_meadows",
 	turnIn = "scout_meadows",
 	pages = 2,
-	objectives = { { type = "kill", n = 5, monster = "rabbit" }, { type = "loot", n = 1 } },
+	-- Q-pierwsza-godzina (audit P5, hook in the 4th-5th minute): a frosted wolf carcass in the middle of summer by the
+	-- rabbit fields (Data/Areas/meadows anchor frost_carcass; the same frost sign as the tower crest of frostRuins)
+	objectives = {
+		{ type = "kill", n = 5, monster = "rabbit" },
+		{ type = "loot", n = 1 },
+		use("frost_carcass", "quest.use.frostCarcass", 2, "frost"),
+	},
 	reward = { exp = exp(2, 0.6), gold = gold(2) },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -254,9 +265,11 @@ q({
 	giver = "scout_meadows", -- start-R02: after the first hunt, back to the city
 	turnIn = "healer",
 	pages = 2,
-	objectives = { { type = "potion", n = 1 }, { type = "talk", n = 1, npc = "healer" } },
+	-- Q-pierwsza-godzina (audit P3): no full-HP drink in the city any more; Hedwiga explains the potion and the
+	-- first drink is taught when it is needed (the tutorial's hint under Data/Tutorial.POTION_HP, the wolves quest)
+	objectives = { { type = "talk", n = 1, npc = "healer" } },
 	reward = { exp = exp(1, 0.4), gold = 300, items = { { id = "essence_dust", n = 6 } } },
-	barks = { accept = 1, half = 1, done = 1 },
+	barks = { accept = 1, done = 1 },
 })
 q({
 	id = "smith",
@@ -287,8 +300,13 @@ q({
 	giver = "scout_meadows",
 	turnIn = "scout_meadows",
 	pages = 2,
-	-- S56: "learn" = a skill put on the bar
-	objectives = { { type = "kill", n = 8, monster = "wolf" }, { type = "learn", n = 1 } },
+	-- S56: "learn" = a skill put on the bar. Q-pierwsza-godzina: 8 -> 6 wolves (audit P9, -30% kill counts), and the
+	-- first potion is drunk here, where wolves really bite (the healer quest lost its full-HP drink)
+	objectives = {
+		{ type = "kill", n = 6, monster = "wolf" },
+		{ type = "learn", n = 1 },
+		{ type = "potion", n = 1 },
+	},
 	reward = { exp = exp(3, 0.2), gold = gold(3) },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -308,9 +326,27 @@ q({
 	giver = "scout_meadows",
 	turnIn = "scout_meadows",
 	pages = 2,
-	objectives = { { type = "kill", n = 10, monster = "boar" } },
+	objectives = { { type = "kill", n = 7, monster = "boar" } }, -- Q-pierwsza-godzina: 10 -> 7 (audit P9)
 	reward = { exp = exp(6, 0.4), gold = gold(6) * 2 },
 	barks = { accept = 1, half = 1, done = 1 },
+})
+-- Q-pierwsza-godzina (SPOJNE §9, audit P6): the first mini-boss, the Basior of the Wolf Hills pack, rime in its fur (the
+-- frost sign again before the ruins). A named Elite leader with its guards (QuestSpawnRules.pack).
+q({
+	id = "wolfAlpha",
+	level = 7,
+	giver = "scout_meadows",
+	turnIn = "scout_meadows",
+	pages = 2,
+	objectives = { pack("wolf", "quest.foe.basior", { area = "meadows_wolfhills" }) },
+	weight = 1.5,
+	reward = { gold = gold(7), items = { { id = "potion_hp_2", n = 5 } } },
+	barks = { accept = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("where", Talk.hint("meadows", -340, -150, "area.meadows_wolfhills")),
+		Talk.answer("frost"),
+		Talk.answer("ready"),
+	}),
 })
 q({
 	id = "herbs",
@@ -359,7 +395,7 @@ q({
 	giver = "scout_meadows",
 	turnIn = "scout_meadows",
 	pages = 2,
-	objectives = { { type = "kill", n = 12, monster = "bandit" } },
+	objectives = { { type = "kill", n = 9, monster = "bandit" } }, -- Q-pierwsza-godzina: 12 -> 9 (audit P9)
 	reward = { exp = exp(10, 0.88), gold = gold(10) * 2, items = { { id = "backpack_45", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
@@ -369,7 +405,8 @@ q({
 	giver = "scout_meadows",
 	turnIn = "captain",
 	pages = 3,
-	objectives = { { type = "collect", n = 1, monster = "bandit", item = "banditOrders", chance = 0.25 } },
+	-- Q-pierwsza-godzina (SPOJNE §9): the orders are on the bandits' chief (a mini-boss at the camp), not a 25% drop
+	objectives = { miniboss("bandit", "quest.foe.banditChief", { area = "meadows_banditroad" }) },
 	reward = { exp = exp(12, 0.87), gold = gold(12) * 2, items = { { id = "stone_map", n = 2 } } },
 	barks = { accept = 1, done = 1 },
 })
@@ -410,7 +447,7 @@ q({
 	giver = "captain",
 	turnIn = "scout_meadows",
 	pages = 2,
-	objectives = { { type = "kill", n = 15, monster = "goblinScout" } },
+	objectives = { { type = "kill", n = 10, monster = "goblinScout" } }, -- Q-pierwsza-godzina: 15 -> 10 (audit P9)
 	reward = { exp = exp(14, 0.86), gold = gold(14) * 2 },
 	barks = { accept = 1, half = 1, done = 1 },
 })

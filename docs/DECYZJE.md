@@ -7482,3 +7482,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
 - Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
   wnętrza.
+## Q-pierwsza-godzina (2026-12-16, audyt questy R01 pierwsza-godzina, SPOJNE §9)
+- Mira od 2. minuty: po napadzie schodzi na plac i odprowadza do bramy (`portal.companion` follow w mieście), prawdziwa
+  Mira czeka za bramą. Haczyk w 4.–5. minucie: oszronione truchło wilka (`firstHunt` + `use frost_carcass`, scena).
+- Mikstura nie w mieście: `healer` = sama rozmowa z Lekarką Hedwigą (dawniej Mirela, myliła się z Mirą); pierwsza
+  mikstura w `wolves` (wilki gryzą) + podpowiedź samouczka przy HP < 60%.
+- Pakiet odmrożenia 1–20: nowy `wolfAlpha` (7, Basior `packLeader`, waga 1,5), `banditOrders` = Herszt `miniboss`
+  (12, bez 25% dropu), zabij-N −30% (wilki 6, dziki 7, bandyci 9, gobliny 10); wpisy ALLOWED_1_20_DIFFS i powody w księdze.
+- Latarnia wędrowca na plecy (nagroda poz. 5) nie powstała: nie ma rodzaju kosmetyku „plecy” (patrz SESJE).
+||||||| 4eff9011
