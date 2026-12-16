@@ -1,4 +1,5 @@
-"""miasto.krag-kamieni v1: "Krag Kamieni Drogi", the place of Teodor the Portal Master by the east gate (250, -5).
+"""miasto.krag-kamieni v2 (v1 + critic: outer runes facing the road, own glyph instead of an F-like one,
+slate tones / crooked crowns / moss patches / two stones leaning 5 deg, a deeper cut into the bank behind): "Krag Kamieni Drogi", the place of Teodor the Portal Master by the east gate (250, -5).
 
 A low stone terrace cut into the slope just inside the gate from the Meadows: the ground falls to the left (the left
 side of the terrace is a retaining wall up to ~4 studs) and rises behind (there the terrace is cut into the bank and
@@ -20,7 +21,7 @@ import bpy, bmesh, sys, os, math, random, time
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v01'
+VER = 'v02'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3]
@@ -44,11 +45,16 @@ MATS = {
     'kamien_sadza': ('#3A3936', 0.97, 0.0, 0, 'Slate'),
     'plyty': ('#76736E', 0.92, 0.0, 0, 'Slate'),
     'plyty_jasne': ('#8C8982', 0.9, 0.0, 0, 'Slate'),
-    'glaz': ('#8A8983', 0.95, 0.0, 0, 'Rock'),  # standing stones: weathered, a shade darker than the wall stone
+    'glaz': ('#8A8983', 0.95, 0.0, 0, 'Rock'),  # altar stones (the standing stones are slate since v2)
     'glaz_ciemny': ('#64635E', 0.97, 0.0, 0, 'Rock'),
     'glaz_jasny': ('#A3A098', 0.93, 0.0, 0, 'Rock'),
     'rowek': ('#2A303B', 0.97, 0.0, 0, 'Slate'),  # carved band around the runes (blue-black soot)
     'runa': ('#7FB8FF', 0.6, 0.0, 0.55, 'Neon'),  # dim rune light (in game Neon + Transparency 0.35)
+    'runa_zew': ('#5E8FD0', 0.6, 0.0, 0.35, 'Neon'),  # the short outer runes facing the road, dimmer still
+    'lupek_a': ('#5C636D', 0.95, 0.0, 0, 'Slate'),  # standing-stone slate: dark blue-grey
+    'lupek_b': ('#7B7F86', 0.93, 0.0, 0, 'Slate'),  # mid grey
+    'lupek_c': ('#989690', 0.9, 0.0, 0, 'Slate'),  # pale, warm weathered grey
+    'lupek_d': ('#6C6A63', 0.95, 0.0, 0, 'Slate'),  # brownish grey
     'kanal': ('#7FB8FF', 0.6, 0.0, 0.4, 'Neon'),  # the channel in the paving, dimmest
     'znak': ('#7FB8FF', 0.6, 0.0, 1.5, 'Neon'),  # the ever-glowing sign on the altar
     'drewno': ('#3B2A1F', 0.88, 0.0, 0, 'Wood'),
@@ -63,6 +69,7 @@ MATS = {
 MAT_IDX = {n: i for i, n in enumerate(MATS)}
 
 bm = bmesh.new()
+FLAT = bm.faces.layers.int.new('flat')  # single-sided inlay faces (outer runes): oriented by hand, kept out of recalc
 
 
 
@@ -346,10 +353,12 @@ DAIS_R, DAIS_H = 3.4, 0.4
 ALTAR = (0.0, -0.6)
 TEODOR = (0.0, 2.0)
 LIGHTS = []  # (x, y, z, energy, (r, g, b)) of the three PointLights
+
 # standing stones: angle (deg), height, width, depth, lean x, lean y, top slope, seed
-STONES = [(-120, 9.5, 2.7, 1.6, -0.03, 0.02, 0.22, 1), (-60, 10.5, 2.9, 1.7, 0.035, 0.01, -0.25, 2),
+# v2: the stones at -60 and 120 lean ~5 deg (shear 0.09 = tan 5.1 deg), the rest 1-2 deg
+STONES = [(-120, 9.5, 2.7, 1.6, -0.03, 0.02, 0.22, 1), (-60, 10.5, 2.9, 1.7, 0.088, 0.02, -0.25, 2),
           (0, 12.0, 3.0, 1.7, -0.02, -0.03, 0.18, 3), (60, 14.0, 3.3, 1.9, 0.02, 0.035, -0.2, 4),
-          (120, 12.8, 3.1, 1.8, -0.035, 0.02, 0.24, 5), (180, 11.3, 2.8, 1.6, 0.03, -0.02, -0.16, 6)]
+          (120, 12.8, 3.1, 1.8, -0.07, 0.055, 0.24, 5), (180, 11.3, 2.8, 1.6, 0.03, -0.02, -0.16, 6)]
 
 
 def _ss(a, b, x):
@@ -359,8 +368,12 @@ def _ss(a, b, x):
 
 def gfun(x, y):
     """Slope by the east gate: falls to the left (-x, 0.14 per stud), rises behind the terrace into a grassy bank
-    (~3.8 studs), small undulations. The road in front (y < -16) keeps only the tilt."""
+    (~3.8 studs), small undulations. The road in front (y < -16) keeps only the tilt.
+    v2: a steep scarp right behind the ring (+3.2 between y 8 and 16, fading out to the sides), so the terrace reads
+    as cut into the hill, not a plinth on flat grass."""
     z = 0.14 * x + (ZT + 1.4) * _ss(-4.0, 18.0, y)
+    z += 3.2 * _ss(8.0, 16.0, y) * (1.0 - _ss(13.0, 26.0, abs(x)))
+    z += 4.5 * _ss(15.0, 42.0, y) * (1.0 - _ss(18.0, 40.0, abs(x)))  # and the hill keeps climbing behind
     k = _ss(-16.0, -12.0, y)
     z += k * (0.35 * math.sin(x * 0.31 + 0.4) * math.cos(y * 0.23) + 0.2 * math.sin(x * 0.7 + y * 0.5))
     return z
@@ -381,6 +394,55 @@ def step_gap(i):
 
 
 # ------------------------------------------------------------------------------------------------------ terrace
+
+SCARP_R0, SCARP_R1 = RT + 0.2, RT + 3.0  # raw earth band above the back wall: from the coping out to the grass
+
+
+def scarp_top(x, y):
+    """Coping height of the back wall where the bank is deep (ground > ZT + 2.2 just outside), else None.
+    The wall stops ~1.3 below the grass and a steep raw earth band climbs the rest (reads as a cut)."""
+    a = math.atan2(y, x)
+    c, s_ = math.cos(a), math.sin(a)
+    g = gfun((RT + 1.3) * c, (RT + 1.3) * s_)
+    if g <= ZT + 2.2:
+        return None
+    return max(ZT + 1.6, min(g - 1.4, ZT + 2.6))
+
+
+def scarp_z(x, y):
+    """Height of the earth band at (x, y) (None outside it): linear from the coping to the ground at SCARP_R1."""
+    r = math.hypot(x, y)
+    if not (SCARP_R0 - 0.01 <= r <= SCARP_R1 + 0.01):
+        return None
+    zt = scarp_top(x, y)
+    if zt is None:
+        return None
+    c, s_ = x / r, y / r
+    t = (r - SCARP_R0) / (SCARP_R1 - SCARP_R0)
+    return zt + (gfun(SCARP_R1 * c, SCARP_R1 * s_) - zt) * t
+
+
+def scarp(i, ztop, seed):
+    """Earth band over one back-wall segment: a 2 x 2 grid of jittered quads, earth with a few rock faces."""
+    r = random.Random(seed)
+    a0 = math.radians(-90 + 360.0 * i / NPOLY)
+    a1 = math.radians(-90 + 360.0 * (i + 1) / NPOLY)
+    vv = []
+    for ri, rr in enumerate((SCARP_R0, (SCARP_R0 + SCARP_R1) / 2, SCARP_R1)):
+        row = []
+        for ai, aa in enumerate((a0, (a0 + a1) / 2, a1)):
+            x, y = rr * math.cos(aa), rr * math.sin(aa)
+            t = (rr - SCARP_R0) / (SCARP_R1 - SCARP_R0)
+            z = ztop + 0.02 + (gfun(SCARP_R1 * math.cos(aa), SCARP_R1 * math.sin(aa)) - ztop) * t
+            if ri == 1:
+                z += r.uniform(-0.15, 0.25)
+            row.append(bm.verts.new((x, y, z)))
+        vv.append(row)
+    for ri in range(2):
+        for ai in range(2):
+            f = bm.faces.new((vv[ri][ai], vv[ri][ai + 1], vv[ri + 1][ai + 1], vv[ri + 1][ai]))
+            f.material_index = MAT_IDX['skala' if (ri == 0 and r.random() < 0.35) else 'ziemia']
+
 
 def coping(M, L, ztop, seed, y0=-0.5, y1=0.15):
     r = random.Random(seed)
@@ -415,6 +477,8 @@ def walls():
             coping(M, L, ZT, 200 + i)
         else:  # cut into the bank: a low inner wall facing the ring holds the grass, its coping is a seat
             ztop = min(max(g + 0.25, ZT + 0.7), ZT + 1.6)
+            if scarp_top(mid.x, mid.y) is not None:  # v2: the deep cut behind the ring, wall + raw earth scarp
+                ztop = scarp_top(mid.x, mid.y)
             ai, bi = poly(i + 1, RT - 0.5), poly(i, RT - 0.5)
             ti = (bi - ai).normalized()
             ni = Vector((ti.y, -ti.x, 0.0))  # towards the centre
@@ -422,9 +486,12 @@ def walls():
             M = frame(ai, ti, ni)
             block(M, -0.3, Li + 0.3, ZT - 0.3, ztop - 0.3, -1.0, 0.0, 'fuga', bottom=False)
             if ztop - 0.35 - ZT > 0.4:
-                ashlar(M, Li, ZT, ztop - 0.35, size=(2.0, 0.6), seed=300 + i, light=0.2, dark=0.25,
-                       quoins=False, moss=0.5)
+                tall = ztop - ZT > 2.0
+                ashlar(M, Li, ZT, ztop - 0.35, size=(2.7, 0.95) if tall else (2.0, 0.6), seed=300 + i,
+                       light=0.45 if tall else 0.2, dark=0.15 if tall else 0.25, quoins=False, moss=0.5)
             coping(M, Li, ztop, 400 + i, y0=-0.7, y1=0.2)
+            if scarp_top(mid.x, mid.y) is not None:
+                scarp(i, ztop, 500 + i)
     # boulders at the foot of the tall left wall and on the bank behind
     for k, (x, y, rr, sc, mat) in enumerate(((-12.6, -6.5, 1.3, (1.3, 1.0, 0.7), 'skala'),
                                              (-13.4, -3.2, 0.9, (1.0, 1.2, 0.8), 'skala_ciemna'),
@@ -599,18 +666,27 @@ def lantern_post(x, y, z0, s):
 
 # rune glyphs: strokes (x0, z0, x1, z1) in a 0.8 x 1.6 cell; lines and wedges only, no crossing bars
 GLYPHS = [
-    [(0.0, 0.0, 0.0, 1.6), (0.0, 1.0, 0.65, 1.5), (0.0, 0.5, 0.65, 1.0)],  # stem with two parallel branches
+    [(0.0, 1.5, 0.5, 1.5), (0.3, 1.1, 0.8, 1.1), (0.05, 0.75, 0.4, 0.1), (0.4, 0.1, 0.75, 0.75)],  # two offset bars over a V
     [(0.0, 1.5, 0.75, 1.5), (0.1, 0.8, 0.65, 0.8), (0.0, 0.1, 0.75, 0.1)],  # three bars
     [(0.0, 1.6, 0.4, 0.55), (0.4, 0.55, 0.8, 1.6), (0.15, 0.1, 0.65, 0.1)],  # wedge over a bar
     [(0.0, 0.9, 0.4, 1.5), (0.4, 1.5, 0.8, 0.9), (0.0, 0.1, 0.4, 0.7), (0.4, 0.7, 0.8, 0.1)],  # two stacked peaks
-    [(0.0, 1.6, 0.0, 0.9), (0.0, 0.9, 0.75, 0.55), (0.75, 0.55, 0.75, 0.0)],  # stepped line
+    [(0.15, 1.6, 0.15, 1.05), (0.65, 1.6, 0.65, 1.05), (0.0, 0.75, 0.4, 0.1), (0.4, 0.1, 0.8, 0.75)],  # ticks, V
     [(0.4, 0.0, 0.4, 1.6), (0.4, 1.4, 0.0, 1.15), (0.4, 0.95, 0.0, 0.7), (0.4, 0.5, 0.0, 0.25)],  # stem, ticks
     [(0.0, 0.3, 0.4, 1.3), (0.4, 1.3, 0.8, 0.3), (0.0, 1.6, 0.8, 1.6)],  # a peak under a bar
 ]
 
 
+# per stone: three slate tones (dark, mid, light) so each stone has its own colouring
+STONE_TONES = [('lupek_a', 'lupek_b', 'lupek_c'), ('lupek_d', 'lupek_b', 'glaz_jasny'), ('lupek_a', 'lupek_d', 'lupek_c'),
+               ('lupek_a', 'lupek_b', 'glaz_jasny'), ('lupek_d', 'lupek_a', 'lupek_c'), ('lupek_a', 'lupek_d', 'lupek_b')]
+# outer short runes (two glyphs each): index into GLYPHS
+OUTER_GLYPHS = [(2, 6), (3, 1), (0, 5), (6, 3), (1, 2), (5, 0)]
+
+
 def stone(s):
     ang, h, w, d, lx, ly, sl, seed = s
+    si = STONES.index(s)
+    tones = STONE_TONES[si]
     r = random.Random(seed * 13 + 1)
     p = stone_pos(s)
     sh = Matrix.Identity(4)
@@ -622,46 +698,66 @@ def stone(s):
               (0.9 * h, 0.78)]
     jit = [(r.uniform(-0.06, 0.06) * w, r.uniform(0.0, 0.08) if k >= 6 else r.uniform(-0.06, 0.06) * d)
            for k in range(8)]
-    rings = []
+    rings, loc = [], []
     for li, (z, sc) in enumerate(levels):
-        ring = []
+        ring, lr = [], []
         wob = r.uniform(-0.06, 0.06) * w if li >= 3 else 0.0  # the stone's axis is not quite straight
         for k, (x, y) in enumerate(tpl):
             jx, jy = jit[k]
             jx += r.uniform(-0.05, 0.05) * w
             jy += r.uniform(0.0, 0.04) if k >= 6 else r.uniform(-0.04, 0.04)
             zz = z + (r.uniform(-0.3, 0.3) if li == 2 else r.uniform(-0.1, 0.1) if li > 2 else 0.0)
-            ring.append(bm.verts.new(M @ Vector((x * sc + jx + wob, y * sc + jy, zz))))
+            q = Vector((x * sc + jx + wob, y * sc + jy, zz))
+            lr.append(q)
+            ring.append(bm.verts.new(M @ q))
         rings.append(ring)
-    # slanted top: an outer rim and an inset cap (a chamfered, weathered crown)
+        loc.append(lr)
+    # crooked crown: the rim rises and falls irregularly, one corner broken off lower (v2)
+    notch = r.randrange(8)
     top = []
     for k, (x, y) in enumerate(tpl):
-        zz = h + sl * x + r.uniform(-0.12, 0.12)
+        zz = h + sl * x + r.uniform(-0.35, 0.35) - (0.85 if k == notch else 0.3 if k in ((notch + 1) % 8, (notch - 1) % 8) else 0.0)
         top.append(bm.verts.new(M @ Vector((x * 0.72 + jit[k][0] * 0.5, y * 0.72 + jit[k][1] * 0.5, zz))))
     rings.append(top)
-    cap = [bm.verts.new(M @ Vector((x * 0.5, y * 0.5, h + sl * x * 0.7 + 0.25))) for x, y in tpl]
+    tz = [(M.inverted() @ v.co).z for v in top]
+    cap = [bm.verts.new(M @ Vector((x * 0.5, y * 0.5, max(tz[k], (tz[(k + 1) % 8] + tz[k - 1]) / 2) + r.uniform(0.12, 0.3))))
+           for k, (x, y) in enumerate(tpl)]
     rings.append(cap)
-    for li in range(len(rings) - 1):
+    # moss patches at the foot: one clump of 2-3 faces (climbing one level on one face), lichen spots higher up
+    mk = r.randrange(8)
+    clump = {mk, (mk + 1) % 8} | ({(mk + 2) % 8} if r.random() < 0.5 else set())
+    climb = (mk + 1) % 8
+    spot = r.randrange(8)
+    nl = len(rings) - 1
+    for li in range(nl):
         for k in range(8):
             j = (k + 1) % 8
             f = bm.faces.new((rings[li][k], rings[li][j], rings[li + 1][j], rings[li + 1][k]))
             if li == 0:
                 m = 'kamien_sadza'
             elif li == 1:
-                m = 'mech' if r.random() < 0.8 else 'glaz_ciemny'
+                m = 'mech' if k in clump else ('kamien_sadza' if k % 2 else tones[0])
             elif li == 2:
-                m = 'glaz_ciemny' if r.random() < 0.6 else 'mech'
-            elif li >= len(rings) - 2:
-                m = 'mech' if (seed % 2 == 0 and k in (1, 2, 3)) else 'glaz_ciemny'
+                m = 'mech' if k == climb else tones[0]
+            elif li >= nl - 1:
+                m = 'mech' if (seed % 2 == 0 and k in (1, 2)) else (tones[2] if k % 2 == 0 else tones[1])
             elif k % 2 == 1:
-                m = 'glaz_ciemny'  # chamfers: darker worn edges
+                m = tones[0] if li <= 4 or k in (3, 5) else tones[1]  # chamfers: darker worn edges
             else:
-                q = r.random()
-                m = 'porost' if q < 0.1 else ('glaz_jasny' if q < 0.35 else 'glaz')
+                # big patches of the three tones: the light tone streaks down from the crown, mid on the body
+                v = (li + (k // 2) * 1.7 + seed) % 3.0
+                m = tones[2] if v < 1.2 else tones[1] if v < 2.5 else tones[0]
+                if li == 4 and k == spot:
+                    m = 'porost'
             f.material_index = MAT_IDX[m]
             f.smooth = False
     f = bm.faces.new(rings[-1])
     f.material_index = MAT_IDX['mech' if seed % 2 == 0 else 'porost']
+    # a moss cushion on one side of the foot
+    mp = (loc[1][mk] + loc[1][(mk + 1) % 8]) / 2
+    rock(tuple(M @ Vector((mp.x * 1.08, mp.y * 1.08, 0.12))), 0.55, 'mech', sc=(1.4, 1.0, 0.45), seed=700 + seed,
+         sub=0)
+
     # inward face plane depth at height z (taper of the template)
     def face_y(z):
         for (za, sa), (zb, sb) in zip(levels, levels[1:]):
@@ -677,7 +773,6 @@ def stone(s):
     for gi in range(nglyph):
         g = GLYPHS[order[gi % len(order)]]
         yf = face_y(z + 0.8)
-        cell = T(-0.4, yf, z)
         box((0, yf + 0.03, z + 0.8), (1.25, 0.16, 2.05), 'rowek', M=M)
         for (x0, z0, x1, z1) in g:
             a, b = Vector((x0 - 0.4, z0)), Vector((x1 - 0.4, z1))
@@ -687,7 +782,67 @@ def stone(s):
                 @ S(L, 0.14, 0.15)
             _paint(bmesh.ops.create_cube(bm, size=1.0, matrix=mm)['verts'], 'runa')
         z += 2.1
+    outer_runes(M, loc, levels, ang, OUTER_GLYPHS[si])
     LIGHTS  # runes are Neon only, no PointLight
+
+
+def outer_runes(M, loc, levels, ang, glyphs):
+    """v2: a short rune (two glyphs, dimmer Neon) on the outer face that looks most towards the road (-y):
+    the outer face (local +y) of the front stones, the side face (local +x or -x) of the others. Flat inlays
+    (front quads) 0.05 proud of the real surface, read from the stone's own rings, on a dark carved band."""
+    road = Vector((0.0, -1.0))
+    cands = {'+y': (2, 3), '+x': (0, 1), '-x': (4, 5)}
+    dirs = {'+y': math.radians(ang), '+x': math.radians(ang - 90), '-x': math.radians(ang + 90)}
+    side = max(dirs, key=lambda c: Vector((math.cos(dirs[c]), math.sin(dirs[c]))).dot(road))
+    ka, kb = cands[side]
+    zs = [lv[0] for lv in levels]
+
+    def surf(z):  # (centre along the face, depth of the face plane) at height z, local coords
+        li = max(0, min(len(zs) - 2, max(i for i in range(len(zs)) if zs[i] <= z)))
+        t = (z - zs[li]) / (zs[li + 1] - zs[li])
+        pa = loc[li][ka].lerp(loc[li + 1][ka], t)
+        pb = loc[li][kb].lerp(loc[li + 1][kb], t)
+        c = (pa + pb) / 2
+        return (c.x, c.y) if side == '+y' else (c.y, c.x)
+
+    def P(u, z, off):  # u along the face (left to right seen from outside), z up
+        cu, cd = surf(z)
+        if side == '+y':
+            return M @ Vector((cu - u, cd + off, z))
+        if side == '+x':
+            return M @ Vector((cd + off, cu + u, z))
+        return M @ Vector((cd - off, cu - u, z))
+
+    def face(pts, off, mat):  # pts: (u, z) counter-clockwise seen from outside
+        vs = [bm.verts.new(P(u, z, off)) for u, z in pts]
+        f = bm.faces.new(vs)
+        f.normal_update()
+        zc = sum(z for _, z in pts) / len(pts)
+        if f.normal.dot(P(0, zc, 1.0) - P(0, zc, 0.0)) < 0:
+            f.normal_flip()
+        f[FLAT] = 1
+        _paint(vs, mat)
+
+    def column(u0, u1, z0, z1, off, mat):  # split at the stone's levels so it follows the surface
+        cuts = [z0] + [z for z in zs if z0 < z < z1] + [z1]
+        for za, zb in zip(cuts, cuts[1:]):
+            face([(u0, za), (u1, za), (u1, zb), (u0, zb)], off, mat)
+
+    sc = 0.75
+    z0 = 3.0
+    hw = 0.5 if side == '+y' else 0.4
+    column(-hw, hw, z0 - 0.25, z0 + 2 * 1.6 * sc + 0.45, 0.03, 'rowek')
+    for gi, g in enumerate(glyphs):
+        zb = z0 + (1 - gi) * 1.6 * sc + gi * 0.0 + (0.2 if gi == 0 else 0.0)
+        for (x0, y0, x1, y1) in GLYPHS[g]:
+            a = Vector(((x0 - 0.4) * sc, zb + y0 * sc))
+            b = Vector(((x1 - 0.4) * sc, zb + y1 * sc))
+            dv = (b - a)
+            n = Vector((-dv.y, dv.x)).normalized() * 0.065
+            e = dv.normalized() * 0.05
+            a2, b2 = a - e, b + e
+            pts = (a2 - n, b2 - n, b2 + n, a2 + n)
+            face([(q.x, q.y) for q in pts], 0.055, 'runa_zew')
 
 
 def altar():
@@ -790,7 +945,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build()
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if not f[FLAT]])
     sc = bpy.context.scene
     col = bpy.data.collections.new('krag_kamieni')
     sc.collection.children.link(col)
@@ -875,6 +1030,9 @@ def haze_material(name, hexc, rough=0.95, dist=420.0, haze='#45577A', haze_stren
 
 def far(x, y):
     z = gfun(x, y)
+    zs = scarp_z(x, y)
+    if zs is not None:
+        return zs
     if inside(x, y, 0.4):
         z = min(z, ZT - 0.3) if math.hypot(x, y) < RT + 0.4 else min(z, 0.0)
     d = math.hypot(x, y - 5)
@@ -936,7 +1094,7 @@ def scenery(sc):
         a = r.uniform(0, 2 * math.pi)
         d = RT + 0.8 + r.expovariate(1 / 30.0)
         x, y = math.cos(a) * d, math.sin(a) * d
-        if inside(x, y, 1.2) or road(x, y + 1.0) or d > 170:
+        if inside(x, y, 1.2) or road(x, y + 1.0) or d > 170 or scarp_z(x * (d - 0.8) / d, y * (d - 0.8) / d) is not None:
             continue
         z = far(x, y)
         b = tg[k % 2]
