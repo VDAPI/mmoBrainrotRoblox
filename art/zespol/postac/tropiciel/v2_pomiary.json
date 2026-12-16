@@ -1,0 +1,189 @@
+{
+ "rzecz": "postac.tropiciel",
+ "wersja": "v2",
+ "cialo": "cialo_b v3",
+ "trojkaty": {
+  "warstwy": {
+   "Koszula": 512,
+   "Spodnie": 510,
+   "Kaftan": 1680,
+   "Kubrak": 1544,
+   "Buty": 1932,
+   "Pas": 950,
+   "Karwasze": 914,
+   "Peleryna": 1562,
+   "Kolczan": 1514
+  },
+  "razem": 11118,
+  "limit_razem": 11700,
+  "limit_warstwa": 4000,
+  "max_warstwa": 1932
+ },
+ "warstwy_ubioru": [
+  "Koszula (len kremowy: kolnierz, mankiety)",
+  "Kaftan (len oliwkowy, rozciety dol)",
+  "Kubrak (skora koniakowa, sznurowanie, patki)",
+  "Peleryna-pelerynka (welna oliwkowa, postrzepiony brzeg)"
+ ],
+ "materialy": [
+  "len (koszula, kaftan, owijacze; chusta tylko v1b)",
+  "welna (pelerynka, spodnie)",
+  "skora (kubrak, pas, buty, karwasze, kolczan, sakwy, pochwa)",
+  "konopie (lina), pierze (lotki, piora)",
+  "poroze (rekojesc, kolki, koralik), drewno (strzaly; luk cisowy tylko v1b)",
+  "mosiadz i zelazo (klamry, obrecze, zapinka)"
+ ],
+ "akcesoria": [
+  "duzy kolczan na skos plecow (stopa przy prawym biodrze, wylot nad lewym barkiem): wytloczona strzala, sznurowany szew, 2 mosiezne obrecze, kieszonka z klapka, fredzle przy stopie",
+  "11 strzal wachlarzem nad lewym barkiem (lotki kremowe w paski, szare, z rdzawym paskiem)",
+  "2 dlugie piora bazancie przy wylocie kolczana",
+  "pas kolczana przez piers z mosiezna klamra",
+  "kaptur opuszczony na plecach (wywiniety brzeg)",
+  "mosiezna zapinka-pierscien z zelazna szpila na sznurach",
+  "noz do skorowania w pochwie (rekojesc z poroza, zelazny bolster)",
+  "sakwa z klapka i kolkiem z poroza",
+  "pas z mosiezna klamra i dlugim jezykiem",
+  "mankiet skorzany (prawy nadgarstek)",
+  "rzemyki sciagajace rekawy nad lokciem (x2)",
+  "owijacze lydek z rzemieniami na krzyz (x2)",
+  "wysokie buty z wywinietymi cholewami i paskiem z klamra (x2)",
+  "zwoj liny konopnej przy lewym biodrze z tylu (4 petle, 2 owijki, rzemien do pasa)",
+  "rzemyk z koralikiem z poroza i 2 piorkami pod klamra pasa kolczana",
+  "karwasz luczniczy (lewe przedramie, otwarty od strony ciala, sznurowany z przodu, mosiezna plytka)"
+ ],
+ "atlas": {
+  "rozmiar": 1024,
+  "normal": true,
+  "metal": true,
+  "szorstkosc": true,
+  "wypelnienie_proc": 95.1
+ },
+ "przebicia": {
+  "metoda": "clip_check: (1) wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, Kaftan, Kubrak, Buty) zakryte w spoczynku i odsloniete w pozie; (2) przeciecia trojkatow kazdej warstwy zewnetrznej (Pas, Karwasze, Peleryna, Kolczan) z kazda inna warstwa i z cialem w spoczynku, chodzie i biegu (oba kroki)",
+  "pozy": {
+   "walk": "lclib walk",
+   "run": "krok biegu: nogi +-48, kolano 75, rece +-45 (run i run2: oba kroki)"
+  },
+  "razem": 20,
+  "lista": [
+   {
+    "poza": "rest",
+    "co": "Pas",
+    "przez": "Kaftan",
+    "ile": 16,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      0.76,
+      -0.0,
+      0.4
+     ],
+     [
+      0.74,
+      -0.0,
+      0.48
+     ],
+     [
+      -0.77,
+      -0.0,
+      0.4
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Kaftan",
+    "przez": "Kubrak",
+    "ile": 2,
+    "glebokosc": 0.018,
+    "gdzie": [
+     [
+      0.39,
+      0.44,
+      0.15
+     ],
+     [
+      0.24,
+      0.47,
+      0.14
+     ]
+    ]
+   },
+   {
+    "poza": "run2",
+    "co": "Kaftan",
+    "przez": "Kubrak",
+    "ile": 1,
+    "glebokosc": 0.018,
+    "gdzie": [
+     [
+      -0.24,
+      0.47,
+      0.14
+     ]
+    ]
+   },
+   {
+    "poza": "run2",
+    "co": "body:RightUpperArm",
+    "przez": "Kubrak",
+    "ile": 1,
+    "glebokosc": 0.008,
+    "gdzie": [
+     [
+      -0.8,
+      0.32,
+      1.25
+     ]
+    ]
+   }
+  ],
+  "rest": 16,
+  "walk": 0,
+  "run": 2
+ },
+ "sylwetka_tyl": {
+  "glowa_z1.95-2.5": [
+   -0.367,
+   1.205
+  ],
+  "barki_z1.35-1.60": [
+   -1.389,
+   1.389
+  ],
+  "pas_z0.3-0.6": [
+   -1.162,
+   1.162
+  ],
+  "dol_z-0.4-0.0": [
+   -0.92,
+   0.913
+  ],
+  "najwyzej_z": 2.513
+ },
+ "peleryna": {
+  "rabek_tyl_z": 0.874,
+  "rabek_bok_z": 0.987,
+  "jezyki": 10
+ },
+ "kaptur": {
+  "gora_z": 1.966,
+  "czubek_z": 1.391
+ },
+ "kolczan": {
+  "dlugosc": 1.588,
+  "strzaly": 11,
+  "stopa": [
+   -0.38,
+   0.913,
+   0.36
+  ],
+  "wylot": [
+   0.56,
+   0.93,
+   1.64
+  ],
+  "lotki_najwyzej_z": 2.513,
+  "lotki_najdalej_x": 1.205
+ }
+}
