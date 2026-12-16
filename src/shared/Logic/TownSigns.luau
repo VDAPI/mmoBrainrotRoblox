@@ -8,6 +8,7 @@
 local SignSpots = require("./SignSpots")
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
+local TownModels = require("./TownModels")
 local TownTerrain = require("./TownTerrain")
 
 local TownSigns = {}
@@ -39,6 +40,14 @@ function TownSigns.list(): { Sign }
 		local spot = Town.city.npcs[id]
 		local at = spot.at
 		if not at or spot.noSign or seen[at] or not Town.special(at) then
+			continue
+		end
+		-- 2026-12-16: a whole Blender building's sign stands at its stairs' foot (Data/Town/Models `sign`)
+		local model = Town.model(at)
+		if model then
+			local x, z, rot = TownModels.sign(model)
+			table.insert(out, { at = at, x = x, z = z, rot = rot, key = `town.sign.{at}` })
+			seen[at] = true
 			continue
 		end
 		local fx, fz = TownGeom.front(spot.facing)

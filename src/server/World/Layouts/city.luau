@@ -24,6 +24,7 @@ local Log = require(Shared.Util.Log)
 local Town = require(Shared.Data.Town)
 local TownGen = require(Shared.Logic.TownGen)
 local TownGeom = require(Shared.Logic.TownGeom)
+local TownModels = require(Shared.Util.TownModels)
 local TownSigns = require(Shared.Logic.TownSigns)
 local TownSketch = require(Shared.Logic.TownSketch)
 local TownTerrain = require(Shared.Logic.TownTerrain)
@@ -102,7 +103,8 @@ return function(ctx: Build.Context)
 		end
 		return folder :: Folder
 	end
-	local builds = TownGen.all(city, TownTerrain.heightAt)
+	-- 2026-12-16: the generator's buildings that a whole Blender model replaces stay out (Util/TownModels)
+	local builds = TownModels.skip(TownGen.all(city, TownTerrain.heightAt))
 	pace()
 	local parts = 0
 	local kit = KitAssets.resolver(ctx.map.id) -- W12: asset kit models (trees, the mage tower)
@@ -126,6 +128,12 @@ return function(ctx: Build.Context)
 	end
 	ctx.parts += parts
 	log:info("shell: %d builds, %d parts in %.2f s", #builds, parts, os.clock() - started)
+
+	-- 2026-12-16: the whole Blender buildings (the forge, the barracks) with their collision and lights
+	local placed = TownModels.place(ctx.origin, ctx.folder)
+	for id in placed do
+		log:info("town model %s placed", id)
+	end
 
 	-- Zones: the whole map is green, the sand of the Ristalle yellow (duels; the stands stay green).
 	Build.zone(ctx, "green", nil, -half, -half, half, half)

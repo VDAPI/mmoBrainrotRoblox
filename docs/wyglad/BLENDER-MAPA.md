@@ -25,7 +25,21 @@ Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryp
 | `city_wall_01` | odcinek muru miasta | wysokość | od ziemi do blanków (mur 16 + blanki), grubość 6 | mur wzdłuż **X**, zewnętrzna strona do **−Z**; rozciągany 0,6–1,6× na długość odcinka |
 | `city_tower_01` | okrągła wieża muru | wysokość | Ø 15, ok. 6 wyżej niż mur | symetryczna |
 | `city_gate_01` | brama miasta | szerokość | 34 = przejazd 14 + 2 wieże po 10, głębokość 12 | wieże na ±X, przejazd w środku na wylot przez Z, zewnątrz **−Z**; podłoga przejazdu, krata i pochodnie zostają z gry; chorągiew nad wewnętrznym wylotem (pręt, rozcięty dół, mosiężny romb) jest w modelu |
+| `city_greatforge_01` | Kuźnia pod Górą (`kuznia`, -196, 80, rot 0, schody na Ulicę Popielną) | brak: skala 1:1 z bryły Blendera | 96 × 110 × 89 | front do **−Y** w Blenderze; całość z `Data/Town/models.luau` + `Data/Town/Models/` (generowane `tools/kit/town_models.py`) |
+| `city_barracks_01` | Dziedziniec Żelaznej Przysięgi z placem (`donzon`, -176, -212, rot 180, schody na południe do górnego miasta) | brak: 1:1 | 92 × 140 × 40 | jak wyżej; zastępuje wzgórze zamkowe |
 
 Eksport: GLB jak dotąd (`do_wgrania\mapa\<nazwa>.glb`). Import 3D nazywa korzeń „Scene”, więc model musi mieć znacznik
 `<nazwa>__ref` (jak stroje), po którym `tools/studio/sort_imports.luau` go rozpozna. Dla `common_*` i `city_*`
 sortowanie musi kłaść model do `Assets.Kit.<folder>`.
+
+## Całe budynki (2026-12-16)
+
+Kuźnia i koszary to całe budynki z terenem, nie klocki generatora. `Data/Town/models.luau` stawia model (punkt
+początku układu Blendera na mapie, `y` = wysokość z = 0, `rot` jak w mieście, skala 1:1) i mówi, co z planu miasta
+znika (domy, ogrody, ulice, rampa i mury zamku). `python3 tools/kit/town_models.py --forge <art> --barracks <art>
+--glb <out>` czyta `build.py` i `v04.glb` każdego modelu i pisze `Data/Town/Models/<nazwa>.luau` (siatka gruntu,
+obrys, kolizja: klocki, kliny schodów, walce; światła, stanowiska NPC, tabliczka, punkt dojścia, kolory, siatki do
+ukrycia) oraz GLB do wgrania: ze znacznikiem `<nazwa>__ref` i ścianami kuźni nad halą rozciętymi na `kuznia_dach_*`
+(chowa je `TownInteriorController`, gdy gracz stoi w strefie `interior`). Teren miasta przejmuje siatkę modelu
+(`Logic/TownModels.ground`, przejście `blend`), a własny grunt modelu (trawa, ziemia) jest ukryty. Bez modelu w
+`Assets.Kit.city` zostaje stary budynek generatora na tym samym miejscu.

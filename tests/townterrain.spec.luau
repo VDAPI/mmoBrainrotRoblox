@@ -1,6 +1,7 @@
 --!strict
 local T = require("./Test")
 local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
+local TownModels = require("../src/shared/Logic/TownModels")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local Town = require("../src/shared/Data/Town")
 local vectors = require("./fixtures/cityHeights")
@@ -9,6 +10,10 @@ T.describe("TownTerrain", function()
 	T.it("matches the Python reference heights", function()
 		local worst, at = 0, ""
 		for _, v in vectors do
+			-- 2026-12-16: the whole Blender buildings shape their own ground (Logic/TownModels, not in plan.py)
+			if TownModels.ground(v[1], v[2], 0) ~= nil then
+				continue
+			end
 			local h = TownTerrain.planHeight(v[1], v[2])
 			local diff = math.abs(h - v[3])
 			if diff > worst then

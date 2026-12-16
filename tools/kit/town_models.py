@@ -1,0 +1,510 @@
+"""Whole Blender buildings of the city (2026-12-16): the Forge under the Mountain (city_greatforge_01, art
+miasto.wielka-kuznia v4) and the Courtyard of the Iron Oath (city_barracks_01, art miasto.koszary v4).
+
+For each model this script
+  * reruns the art's build.py (its layout constants and ground functions) and reads its accepted v04.glb,
+  * writes src/shared/Data/Town/Models/<name>.luau: the model's box (Blender units, marker excluded), the colour of
+    every mesh, the ground under and around it as a height grid (the city terrain takes it, Logic/TownModels), the
+    invisible collision pieces (boxes, ramps, cylinders), lights, NPC spots, sign and arrival points,
+  * exports <glb_out>/<name>.glb for Import 3D: the same meshes plus the empty-looking 1-stud marker cube
+    `<name>__ref` (tools/studio/sort_imports.luau moves the import to Assets.Kit.city by it). The forge's meshes are
+    split in two: the faces outside the hall go to `kuznia_dach_<part>__<Material>`, which the client hides while
+    the player is inside the hall (TownInteriorController), so the top-down camera sees into it.
+
+Coordinates in the data are Blender's (x right, y back, z up; the front of both buildings faces -Y). The game turns
+them into the map with the placement in Data/Town/models.luau (Logic/ModelFrame).
+
+    python3 tools/kit/town_models.py --forge <dir of wielka-kuznia> --barracks <dir of koszary> \
+        [--data src/shared/Data/Town/Models] [--glb <out dir>]
+
+The art lives on the branches zespol/miasto/wielka-kuznia-v4 and zespol/miasto/koszary-v4 (art/zespol/miasto/...).
+"""
+import math
+import os
+import runpy
+import shutil
+import sys
+import tempfile
+
+import bpy
+import bmesh
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+
+
+def arg(name, default=None):
+    return argv[argv.index(name) + 1] if name in argv else default
+
+
+FORGE = arg('--forge')
+BARRACKS = arg('--barracks')
+DATA = arg('--data', os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'Town', 'Models'))
+GLB = arg('--glb')
+STEP = 4.0  # grid step: the terrain's voxel; nodes at 2 mod 4 (the voxel centres when the placement is a multiple of 4)
+
+
+def lin2hex(c):
+    out = []
+    for v in c[:3]:
+        v = max(0.0, min(1.0, v))
+        s = v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+        out.append(round(s * 255))
+    return '#%02X%02X%02X' % tuple(out)
+
+
+def sstep(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def import_glb(path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=path)
+    return [o for o in bpy.data.objects if o.type == 'MESH']
+
+
+def base_name(name):
+    return name.split('__')[0]
+
+
+def colour_of(ob):
+    mat = ob.data.materials[0] if ob.data.materials else None
+    if mat and mat.use_nodes:
+        for n in mat.node_tree.nodes:
+            if n.type == 'BSDF_PRINCIPLED':
+                return lin2hex(n.inputs['Base Color'].default_value)
+    return '#808080'
+
+
+def bounds(objs):
+    lo = [1e9] * 3
+    hi = [-1e9] * 3
+    for ob in objs:
+        mw = ob.matrix_world
+        for v in ob.data.vertices:
+            p = mw @ v.co
+            for i in range(3):
+                lo[i] = min(lo[i], p[i])
+                hi[i] = max(hi[i], p[i])
+    return lo, hi
+
+
+def split(ob, keep, prefix, suffix_name):
+    """Moves the faces of `ob` for which keep(centroid) is false into a new object `<prefix>dach_<part>__<Mat>`."""
+    mw = ob.matrix_world
+    me = ob.data
+    out_faces = [p.index for p in me.polygons if not keep(mw @ p.center)]
+    if not out_faces or len(out_faces) == len(me.polygons):
+        if out_faces:
+            part, mat = ob.name.split('__')
+            ob.name = me.name = '%sdach_%s__%s' % (prefix, part[len(prefix):], mat)
+        return
+    me2 = me.copy()
+    ob2 = ob.copy()
+    ob2.data = me2
+    bpy.context.scene.collection.objects.link(ob2)
+    for mesh, drop in ((me, set(out_faces)), (me2, set(range(len(me.polygons))) - set(out_faces))):
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drop], context='FACES')
+        bm.to_mesh(mesh)
+        bm.free()
+    part, mat = ob.name.split('__')
+    ob2.name = me2.name = '%sdach_%s__%s' % (prefix, part[len(prefix):], mat)
+
+
+def export(objs, name, path):
+    cube = bpy.data.meshes.new(name + '__ref')
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.to_mesh(cube)
+    bm.free()
+    marker = bpy.data.objects.new(name + '__ref', cube)
+    marker.location = (0, 0, 0.5)
+    bpy.context.scene.collection.objects.link(marker)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in list(objs) + [marker]:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = marker
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True,
+                              export_apply=True, export_materials='EXPORT')
+    print('GLB', path, os.path.getsize(path))
+
+
+# ------------------------------------------------------------------------------------------------ Luau writer
+def num(v):
+    v = round(v, 2)
+    if v == int(v):
+        return str(int(v))
+    return ('%.2f' % v).rstrip('0').rstrip('.')
+
+
+def vec(vs):
+    return '{ ' + ', '.join(num(v) for v in vs) + ' }'
+
+
+def write_data(name, info):
+    lines = ['--!strict', '-- GENERATED by tools/kit/town_models.py from the art\'s build.py and v04.glb (%s). Do not edit by'
+             % info['art'], '-- hand: rerun the script. Blender units and axes (x right, y back, z up, front -Y); the'
+             ' placement is in', '-- Data/Town/models.luau, the meaning of every field in Data/Town/Types (TownModelGeo).',
+             '', 'return {']
+    lines.append('\tmodel = "%s",' % name)
+    lo, hi = info['box']
+    lines.append('\tbox = { min = %s, max = %s },' % (vec(lo), vec(hi)))
+    lines.append('\thide = { %s },' % ', '.join('"%s"' % h for h in info['hide']))
+    lines.append('\tinterior = %s,' % (('{ box = %s, hide = { %s } }' % (vec(info['interior'][0]), ', '.join(
+        '"%s"' % h for h in info['interior'][1]))) if info.get('interior') else 'nil'))
+    lines.append('\tcolors = {')
+    for k in sorted(info['colors']):
+        lines.append('\t\t["%s"] = "%s",' % (k, info['colors'][k]))
+    lines.append('\t},')
+    lines.append('\ttransparent = { %s },' % ', '.join('["%s"] = %s' % (k, num(v)) for k, v in
+                                                      sorted(info.get('transparent', {}).items())))
+    g = info['grid']
+    lines.append('\tgrid = {')
+    lines.append('\t\tx0 = %s, y0 = %s, step = %s, nx = %d, ny = %d,' % (num(g['x0']), num(g['y0']), num(STEP), g['nx'],
+                                                                     g['ny']))
+    lines.append('\t\t-- rows from y0 up, each nx heights from x0 to the right')
+    lines.append('\t\th = {')
+    for j in range(g['ny']):
+        row = g['h'][j * g['nx']:(j + 1) * g['nx']]
+        lines.append('\t\t\t' + ', '.join(num(v) for v in row) + ',')
+    lines.append('\t\t},')
+    lines.append('\t},')
+    lines.append('\tcore = {')
+    for r in info['core']:
+        lines.append('\t\t%s,' % vec(r))
+    lines.append('\t},')
+    lines.append('\tcollide = {')
+    for c in info['collide']:
+        k = c['kind']
+        if k == 'box':
+            s = '{ kind = "box", x = %s, y = %s, z = %s%s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
+                                                              (', yaw = %s' % num(c['yaw'])) if c.get('yaw') else '')
+        elif k == 'ramp':
+            s = '{ kind = "ramp", x = %s, y = %s, z = %s, base = %s }' % (vec(c['x']), vec(c['y']), vec(c['z']),
+                                                                       num(c['base']))
+        else:
+            s = '{ kind = "cyl", c = %s, r = %s, z = %s }' % (vec(c['c']), num(c['r']), vec(c['z']))
+        lines.append('\t\t%s,' % s)
+    lines.append('\t},')
+    lines.append('\tlights = {')
+    for l in info['lights']:
+        if l['kind'] == 'point':
+            lines.append('\t\t{ kind = "point", p = %s, range = %s, brightness = %s, color = "%s" },' % (
+                vec(l['p']), num(l['range']), num(l['brightness']), l['color']))
+        else:
+            lines.append('\t\t{ kind = "spot", p = %s, to = %s, range = %s, brightness = %s, angle = %s, color = "%s", '
+                         'beam = %s },' % (vec(l['p']), vec(l['to']), num(l['range']), num(l['brightness']),
+                                           num(l['angle']), l['color'], num(l['beam'])))
+    lines.append('\t},')
+    lines.append('\tnpcs = {')
+    for k in sorted(info['npcs']):
+        n = info['npcs'][k]
+        lines.append('\t\t%s = { p = %s, look = %s },' % (k, vec(n[0]), vec(n[1])))
+    lines.append('\t},')
+    lines.append('\tsign = %s,' % vec(info['sign']))
+    lines.append('\tarrive = %s,' % vec(info['arrive']))
+    lines.append('}')
+    os.makedirs(DATA, exist_ok=True)
+    path = os.path.join(DATA, name + '.luau')
+    with open(path, 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+    print('DATA', path)
+
+
+def make_grid(x0, x1, y0, y1, ground):
+    """Heights at the nodes x0..x1, y0..y1 (step STEP): `ground(x, y)` is the lowest of 3 x 3 samples in the cell."""
+    nx = int(round((x1 - x0) / STEP)) + 1
+    ny = int(round((y1 - y0) / STEP)) + 1
+    h = []
+    for j in range(ny):
+        for i in range(nx):
+            x, y = x0 + i * STEP, y0 + j * STEP
+            h.append(min(ground(x + dx, y + dy) for dx in (-1.5, 0, 1.5) for dy in (-1.5, 0, 1.5)))
+    return {'x0': x0, 'y0': y0, 'nx': nx, 'ny': ny, 'h': h}
+
+
+def box(x, y, z, yaw=None):
+    return {'kind': 'box', 'x': x, 'y': y, 'z': z, 'yaw': yaw}
+
+
+def ramp(x, y, z, base):
+    """y = (low end, high end), z = (height at the low end, at the high end)."""
+    return {'kind': 'ramp', 'x': x, 'y': y, 'z': z, 'base': base}
+
+
+def ring_walls(pts, z, thick, skip=lambda m: False, out=1.0):
+    """Boxes along a closed CCW outline (outward offset `out`), each segment a turned box."""
+    res = []
+    n = len(pts)
+    cx = sum(p[0] for p in pts) / n
+    cy = sum(p[1] for p in pts) / n
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if skip((mx, my)):
+            continue
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy)
+        nx, ny = dy / L, -dx / L
+        if (mx + nx - cx) ** 2 + (my + ny - cy) ** 2 < (mx - cx) ** 2 + (my - cy) ** 2:
+            nx, ny = -nx, -ny
+        mx, my = mx + nx * out, my + ny * out
+        yaw = math.degrees(math.atan2(dy, dx))
+        res.append(box((mx - (L + 0.8) / 2, mx + (L + 0.8) / 2), (my - thick / 2, my + thick / 2), z, yaw))
+    return res
+
+
+# ================================================================================================ the forge
+def forge():
+    src = os.path.join(FORGE, 'build.py')
+    old = sys.argv
+    sys.argv = ['build.py', '--no-glb']
+    g = runpy.run_path(src, run_name='forge_build')
+    sys.argv = old
+    FLOOR, C, HA, HB = g['FLOOR'], g['C'], g['HA'], g['HB']
+    LAVA_Z, RIV0, RIV1, YF = g['LAVA_Z'], g['RIV0'], g['RIV1'], g['YF']
+    ground_z, ceil_z = g['ground_z'], g['ceil_z']
+    STAIR, STAIR_END, TY0, TX, STW = g['STAIR'], g['STAIR_END'], g['TY0'], g['TX'], g['STW']
+    EXT, PILLARS, NPC = g['EXT'], g['PILLARS'], g['NPC']
+    STREET = STAIR[-1][2]  # the last step's top = the street at the stair's foot
+
+    def se(x, y, grow=0.0):
+        return ((abs(x) / (HA + grow)) ** 4 + (abs(y - C.y) / (HB + grow)) ** 4) ** 0.25
+
+    def stair_top(y):
+        if y > TY0:
+            return FLOOR
+        for (ya, yb, zt) in STAIR:
+            if ya <= y <= yb:
+                return zt
+        return STREET
+
+    def ground(x, y):
+        if se(x, y, 1.0) <= 1 and y >= C.y - HB - 0.5:
+            return (LAVA_Z - 0.8) if (RIV0 <= y <= RIV1 and se(x, y) <= 1) else FLOOR - 0.6
+        if abs(x) <= 5.5 and YF - 1.3 <= y <= C.y - HB:
+            return FLOOR - 0.6  # tunnel
+        if abs(x) <= TX + 0.9 and TY0 - 0.6 <= y <= YF + 1.0:
+            return FLOOR - 0.8  # terrace
+        if abs(x) <= STW + 1.4 and STAIR_END <= y <= TY0:
+            return max(stair_top(y) - 0.4, STREET - 0.1)
+        gz = ground_z(x, y)
+        if y < -8.0:
+            return max(gz - 0.1, STREET)  # the slope in front, never under the street
+        return min(gz - 0.1, -4.0 + max(0.0, 20.0 - y) * 0.3)  # round the crag: low enough to fall to the city
+
+    objs = import_glb(os.path.join(FORGE, 'v04.glb'))
+    lo, hi = bounds(objs)
+    colors = {base_name(o.name): colour_of(o) for o in objs}
+
+    # faces outside the hall (and its vault) go to kuznia_dach_* (hidden while the player is in the hall)
+    def keep(p):
+        if p.z < FLOOR - 1.5:
+            return False
+        if se(p.x, p.y, 0.8) <= 1 and p.y >= C.y - HB - 0.6 and p.z <= ceil_z(p.x, p.y) + 0.8:
+            return True
+        return False
+
+    for o in list(objs):
+        split(o, keep, 'kuznia_', None)
+    objs = [o for o in bpy.data.objects if o.type == 'MESH']
+    for o in objs:
+        colors[base_name(o.name)] = colour_of(o)
+    if GLB:
+        export(objs, 'city_greatforge_01', os.path.join(GLB, 'city_greatforge_01.glb'))
+
+    col = []
+    deep = -14.0
+    # floors: terrace (split round the stair's top), tunnel, hall either side of the lava river
+    col.append(box((-TX - 0.9, -STW), (TY0 - 0.6, YF + 0.7), (deep, FLOOR)))
+    col.append(box((STW, TX + 0.9), (TY0 - 0.6, YF + 0.7), (deep, FLOOR)))
+    col.append(box((-STW, STW), (TY0, YF + 0.7), (deep, FLOOR)))
+    col.append(box((-5.5, 5.5), (YF + 0.7, C.y - HB), (deep, FLOOR)))
+    col.append(box((-HA - 1, HA + 1), (C.y - HB, RIV0), (deep, FLOOR)))
+    col.append(box((-HA - 1, HA + 1), (RIV1, C.y + HB + 1), (deep, FLOOR)))
+    # stairs: a ramp over each flight's step noses, the landing, the cheek walls
+    land = STAIR[6]
+    col.append(ramp((-STW, STW), (land[1], TY0), (land[2], FLOOR), deep))
+    col.append(box((-STW, STW), (land[0], land[1]), (deep, land[2])))
+    col.append(ramp((-STW, STW), (STAIR_END, land[0]), (STREET, land[2]), deep))
+    for s in (-1, 1):
+        xs = (min(s * STW, s * (STW + 1.4)), max(s * STW, s * (STW + 1.4)))
+        col.append(ramp(xs, (land[1], TY0), (land[2] + 0.6, FLOOR + 0.6), deep))
+        col.append(box(xs, (land[0], land[1]), (deep, land[2] + 0.6)))
+        col.append(ramp(xs, (STAIR_END, land[0]), (STREET + 0.6, land[2] + 0.6), deep))
+    # the lava: rails along the river (gaps for the two bridges), the bridges' humps, the pool's wall
+    for x0, x1 in ((-HA, -14.4), (-11.2, -5.8), (5.8, 11.2), (14.4, HA)):
+        col.append(box((x0, x1), (RIV0 - 0.3, RIV0), (FLOOR, FLOOR + 3)))
+        col.append(box((x0, x1), (RIV1, RIV1 + 0.3), (FLOOR, FLOOR + 3)))
+    for bx in (-12.8, 12.8):
+        col.append(ramp((bx - 1.6, bx + 1.6), (RIV0 - 1.6, C.y), (FLOOR, FLOOR + 0.9), LAVA_Z))
+        col.append(ramp((bx - 1.6, bx + 1.6), (RIV1 + 1.6, C.y), (FLOOR, FLOOR + 0.9), LAVA_Z))
+    col.append({'kind': 'cyl', 'c': (C.x, C.y), 'r': 5.8, 'z': (LAVA_Z, FLOOR + 1.6)})
+    # the hall's cave wall (superellipse 20 x 15) with the tunnel's mouth open, the tunnel's sides
+    pts = []
+    for k in range(40):
+        t = 2 * math.pi * (k + 0.5) / 40
+        c, s = math.cos(t), math.sin(t)
+        r = (abs(c) ** 4 + abs(s) ** 4) ** -0.25
+        pts.append((HA * c * r, C.y + HB * s * r))
+    col += ring_walls(pts, (FLOOR, FLOOR + 20), 2.0, skip=lambda m: abs(m[0]) < 6.0 and m[1] < C.y - HB + 2)
+    for s in (-1, 1):
+        col.append(box((min(s * 5.0, s * 7.0), max(s * 5.0, s * 7.0)), (YF - 1.0, C.y - HB + 1), (FLOOR, FLOOR + 12)))
+    # the cliff face either side of the portal and over its arch, the crag all round from outside
+    col.append(box((-46, -5.0), (YF - 1.4, YF + 0.8), (-5, 30)))
+    col.append(box((5.0, 46), (YF - 1.4, YF + 0.8), (-5, 30)))
+    col.append(box((-5.0, 5.0), (YF - 1.4, YF + 0.8), (FLOOR + 12.5, 30)))
+    ring = [(p[0], p[1]) for p in EXT[1]]
+    col += ring_walls(ring, (-5, 32), 2.0, skip=lambda m: m[1] < YF + 2.0, out=-1.0)
+    # pillars and the four podiums (r 4, 0.5 high, 1.4 towards the pool from each NPC)
+    for (px, py) in PILLARS:
+        col.append(box((px - 1.5, px + 1.5), (py - 1.5, py + 1.5), (FLOOR, FLOOR + 18)))
+    npcs = {}
+    names = {'ulepszacz': 'blacksmith', 'mistrz_oreza': 'weaponsmith', 'zbrojmistrzyni': 'armorer', 'jubiler': 'jeweler'}
+    for k, p in NPC.items():
+        d = (Vector((C.x, C.y)) - Vector(p)).normalized()
+        col.append({'kind': 'cyl', 'c': (p[0] + d.x * 1.4, p[1] + d.y * 1.4), 'r': 4.0, 'z': (FLOOR, FLOOR + 0.5)})
+        npcs[names[k]] = ((p[0], p[1], FLOOR + 0.5), (C.x, C.y))
+
+    lava, warm, cool = '#FF7A30', '#FFB35C', '#6B8FFF'
+    lights = [
+        {'kind': 'point', 'p': (0, 13, 6.5), 'range': 30, 'brightness': 2.5, 'color': lava},
+        {'kind': 'point', 'p': (-17, 13, 9), 'range': 20, 'brightness': 2, 'color': lava},
+        {'kind': 'point', 'p': (-14.6, 2.0, 5), 'range': 16, 'brightness': 2, 'color': lava},
+        {'kind': 'point', 'p': (0, 23, 9), 'range': 22, 'brightness': 2, 'color': lava},
+        {'kind': 'point', 'p': (0, -15, 10), 'range': 26, 'brightness': 2, 'color': warm},
+        {'kind': 'point', 'p': (18, -12, 10), 'range': 22, 'brightness': 2, 'color': lava},
+        {'kind': 'point', 'p': (0, -8, 6), 'range': 18, 'brightness': 2, 'color': lava},
+        {'kind': 'point', 'p': (-19.5, -4, 25.6), 'range': 20, 'brightness': 2, 'color': lava},
+        {'kind': 'spot', 'p': (-9, 7, 18.8), 'to': (-14.6, 7, 34.3), 'range': 40, 'brightness': 2, 'angle': 30,
+         'color': cool, 'beam': 4.6},
+        {'kind': 'spot', 'p': (9, 19, 18.8), 'to': (20, 19, 49.4), 'range': 40, 'brightness': 2, 'angle': 30,
+         'color': cool, 'beam': 4.6},
+    ]
+    info = {
+        'art': 'miasto.wielka-kuznia v4',
+        'box': (lo, hi),
+        'hide': ['kuznia_dach_trawa', 'kuznia_dach_trawa_ciemna', 'kuznia_dach_ziemia', 'kuznia_trawa',
+                 'kuznia_trawa_ciemna', 'kuznia_ziemia'],
+        'interior': ((-HA, C.y - HB, FLOOR - 1, HA, C.y + HB, FLOOR + 22), ['kuznia_dach_']),
+        'colors': colors,
+        'transparent': {'kuznia_szklo': 0.6, 'kuznia_dach_szklo': 0.6},
+        'grid': make_grid(-50, 50, -46, 46, ground),
+        'core': [(-TX - 1, STAIR_END - 0.5, TX + 1, YF), (-47, YF, 47, 46)],
+        'collide': col,
+        'lights': lights,
+        'npcs': npcs,
+        'sign': (STW + 3.5, STAIR_END - 3.2, STREET),
+        'arrive': (0, STAIR_END - 4.0, STREET),
+    }
+    write_data('city_greatforge_01', info)
+
+
+# ================================================================================================ the barracks
+def barracks():
+    tmp = tempfile.mkdtemp(prefix='koszary_')
+    shutil.copy(os.path.join(BARRACKS, 'build.py'), tmp)
+    old = sys.argv
+    sys.argv = ['build.py', '--no-render']
+    g = runpy.run_path(os.path.join(tmp, 'build.py'), run_name='barracks_build')
+    sys.argv = old
+    gfun = g['gfun']
+    ZS, ZL, TX, TY0, TY1, LX, LY0, SW, NST, DEP = (g[k] for k in ('ZS', 'ZL', 'TX', 'TY0', 'TY1', 'LX', 'LY0', 'SW',
+                                                                 'NST', 'DEP'))
+    PX, PY0, PY1, ZP, ZM, ZB, YS1, YS2 = (g[k] for k in ('PX', 'PY0', 'PY1', 'ZP', 'ZM', 'ZB', 'YS1', 'YS2'))
+    GX, GW = g['GX'], g['GW']
+    yb1 = TY0 - DEP * NST  # upper flight's foot
+    yb2 = LY0 - DEP * NST  # lower flight's foot (the street)
+
+    def ground(x, y):
+        if abs(x) <= TX + 0.6 and TY0 <= y <= TY1:
+            return -1.0
+        if abs(x) <= PX + 1.2 and PY0 <= y <= PY1 + 1.2:
+            return ZP - 1.0
+        if abs(x) <= LX + 0.6 and LY0 <= y <= TY0:
+            return ZL - 1.0
+        if abs(x) <= SW + 1.4 and yb1 <= y <= TY0:
+            return ZL + (y - yb1) / (TY0 - yb1) * (0 - ZL) - 0.5
+        if abs(x) <= SW + 1.4 and yb2 <= y <= LY0:
+            return ZS + (y - yb2) / (LY0 - yb2) * (ZL - ZS) - 0.5
+        return gfun(x, y)
+
+    objs = import_glb(os.path.join(BARRACKS, 'v04.glb'))
+    lo, hi = bounds(objs)
+    colors = {base_name(o.name): colour_of(o) for o in objs}
+    if GLB:
+        export(objs, 'city_barracks_01', os.path.join(GLB, 'city_barracks_01.glb'))
+
+    deep = ZS - 4.5
+    col = [
+        box((-TX, TX), (TY0, TY1), (deep, 0)),  # courtyard
+        box((-LX, LX), (LY0, TY0), (deep, ZL)),  # forecourt
+        box((-PX, PX), (PY0, PY1), (deep, ZP)),  # training yard
+        ramp((-SW, SW), (yb1, TY0), (ZL, 0), deep),
+        ramp((-SW, SW), (yb2, LY0), (ZS, ZL), deep),
+    ]
+    for s in (-1, 1):
+        xs = (min(s * SW, s * (SW + 1.4)), max(s * SW, s * (SW + 1.4)))
+        col.append(ramp(xs, (yb1, TY0), (ZL + 1.2, 1.2), deep))
+        col.append(ramp(xs, (yb2, LY0), (ZS + 1.2, ZL + 1.2), deep))
+        a, b = sorted((s * (SW + 1.4), s * TX))
+        col.append(box((a, b), (TY0, TY0 + 1.1), (0, 0.95)))  # the courtyard's front parapet
+        a, b = sorted((s * (SW + 1.4), s * LX))
+        col.append(box((a, b), (LY0, LY0 + 1.1), (ZL, ZL + 0.95)))
+        a, b = sorted((s * (LX - 1.1), s * LX))
+        col.append(box((a, b), (LY0, TY0), (ZL, ZL + 1.2)))  # the forecourt's side parapets
+        a, b = sorted((s * 22.0, s * 30.0))
+        col.append(box((a, b), (-16, 17), (0, 16)))  # side wings
+        a, b = sorted((s * 30.0, s * TX))
+        col.append(box((a, b), (-16, 17), (0, 1.2)))
+        # the yard's side walls: palisade in front, then the walls stepping up into the hill
+        a, b = sorted((s * (PX - 1.1), s * PX))
+        col.append(box((a, b), (PY0, YS1), (ZP, ZP + 4.7)))
+        a, b = sorted((s * PX, s * (PX + 1.2)))
+        col.append(box((a, b), (YS1, YS2), (ZP, ZM + 0.5)))
+        col.append(box((a, b), (YS2, PY1 + 1.2), (ZP, ZB + 0.5)))
+    col.append(box((-PX - 1.2, PX + 1.2), (PY1, PY1 + 1.2), (ZP, ZB + 0.5)))
+    # the back wing with its vaulted gate (six steps up to the yard), the pavilion, the statue's plinth
+    g0, g1 = GX - GW / 2, GX + GW / 2
+    col.append(box((-30, g0), (17, 25), (0, 16)))
+    col.append(box((g1, 30), (17, 25), (0, 16)))
+    col.append(box((g0, g1), (17, 25), (8.2, 16)))
+    col.append(ramp((g0, g1), (19.6, 25), (0, ZP), -1))
+    col.append(box((-9, 9), (17, 27), (0, 25)))
+    col.append(box((-9, 9), (-4, 16.6), (0, 3)))
+    col.append(box((-3.5, 3.5), (3, 10.5), (3, 18)))
+    col.append(box((18.2, 19.8), (-11.5, -2.5), (0, 3.7)))  # the vendor's counter
+
+    orange, warm = '#FF9E52', '#FFBA6E'
+    lights = [{'kind': 'point', 'p': p, 'range': r, 'brightness': b, 'color': c} for p, r, b, c in (
+        ((-11.8, -0.5, 5.6), 18, 1.5, orange), ((11.8, -0.5, 5.6), 18, 1.5, orange),
+        ((-8.2, -26.3, 6.1), 18, 1.5, orange), ((8.2, -26.3, 6.1), 18, 1.5, orange),
+        ((18, -7, 6.5), 14, 1.2, orange), ((2, -6, 9), 18, 1.5, warm),
+        ((-4.2, 58, 8.6), 18, 1.5, orange), ((-22, 26.4, 6.6), 16, 1.5, warm))]
+    info = {
+        'art': 'miasto.koszary v4',
+        'box': (lo, hi),
+        'hide': ['mech', 'ziemia'],
+        'interior': None,
+        'colors': colors,
+        'grid': make_grid(-38, 38, -58, 70, ground),
+        'core': [(-TX - 2, TY0 - 1, TX + 2, PY0), (-LX - 1, yb2 - 0.5, LX + 1, TY0), (-PX - 2, PY0, PX + 2, PY1 + 2)],
+        'collide': col,
+        'lights': lights,
+        'npcs': {'vendor_warrior': ((20.2, -7.0, 0.0), (0.0, -7.0))},
+        'sign': (SW + 3.0, yb2 - 2.0, ZS),
+        'arrive': (0, yb2 - 4.0, ZS),
+    }
+    write_data('city_barracks_01', info)
+
+
+if GLB:
+    os.makedirs(GLB, exist_ok=True)
+if FORGE:
+    forge()
+if BARRACKS:
+    barracks()

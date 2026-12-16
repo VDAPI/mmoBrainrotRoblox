@@ -8,6 +8,7 @@ local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local SignSpots = require("../src/shared/Logic/SignSpots")
 local Town = require("../src/shared/Data/Town")
 local TownSigns = require("../src/shared/Logic/TownSigns")
+local TownModels = require("../src/shared/Logic/TownModels")
 local WanderingMerchant = require("../src/shared/Logic/WanderingMerchant")
 local T = require("./Test")
 
@@ -98,16 +99,23 @@ T.describe("Signposts and NPCs (owner 2026-10-21)", function()
 		T.expect(bad).toEqual({})
 	end)
 
-	T.it("puts the forge's sign beside the smith, not in front of him", function()
-		local smith = assert(Town.npcSpot("blacksmith"))
-		for _, sign in TownSigns.list() do
-			if sign.at == "kuznia" then
-				T.expect(SignSpots.distance(sign, smith.x, smith.z) >= SignSpots.NPC_RADIUS + 1).toBe(true)
-				-- beside him on his right (+X for a smith facing north), about TownSigns.SIDE away
-				T.expect(math.abs(sign.x - (smith.x + TownSigns.SIDE)) < 0.01).toBe(true)
+	T.it(
+		"puts the forge's sign by its stairs' foot, clear of the smith (2026-12-16: the Great Forge's model)",
+		function()
+			local smith = assert(Town.npcSpot("blacksmith"))
+			local forge = assert(Town.model("kuznia"))
+			local found = false
+			for _, sign in TownSigns.list() do
+				if sign.at == "kuznia" then
+					found = true
+					T.expect(SignSpots.distance(sign, smith.x, smith.z) >= SignSpots.NPC_RADIUS + 1).toBe(true)
+					local x, z = TownModels.sign(forge)
+					T.expect(math.abs(sign.x - x) < 0.01 and math.abs(sign.z - z) < 0.01).toBe(true)
+				end
 			end
+			T.expect(found).toBe(true)
 		end
-	end)
+	)
 
 	T.it("names every region by its entrance and signs every cave", function()
 		for _, map in { "meadows", "duskwood", "ashen", "frostpeak" } do

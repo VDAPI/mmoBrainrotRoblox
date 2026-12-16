@@ -7,6 +7,7 @@
 -- Kinds used: plaza, path, water, wall, building, arena, forest (existing) and field, garden, cemetery (new:
 -- MapSketch needs COLORS entries for them).
 
+local ModelFrame = require("./ModelFrame")
 local Town = require("../Data/Town")
 
 local TownSketch = {}
@@ -132,7 +133,17 @@ function TownSketch.shapes(): { Shape }
 		table.insert(out, { t = "rect", x = lot.x, z = lot.z, w = lot.w, h = lot.d, r = lot.rot, c = "building" })
 	end
 	for _, sp in city.specials do
-		if sp.kind ~= "arena" then
+		local model = Town.model(sp.id)
+		if model then
+			-- 2026-12-16: a whole Blender building: its footprint rects (Data/Town/Models `core`)
+			for _, r in model.geo.core do
+				local x, z = ModelFrame.point(model, (r[1] + r[3]) / 2, (r[2] + r[4]) / 2)
+				table.insert(
+					out,
+					{ t = "rect", x = x, z = z, w = r[3] - r[1], h = r[4] - r[2], r = model.rot, c = "building" }
+				)
+			end
+		elseif sp.kind ~= "arena" then
 			table.insert(out, { t = "rect", x = sp.x, z = sp.z, w = sp.w, h = sp.d, r = sp.rot, c = "building" })
 		end
 	end

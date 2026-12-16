@@ -10,6 +10,7 @@ local Npcs = require("../src/shared/Data/Npcs")
 local Spawns = require("../src/shared/Data/Spawns")
 local Town = require("../src/shared/Data/Town")
 local TownGeom = require("../src/shared/Logic/TownGeom")
+local TownModels = require("../src/shared/Logic/TownModels")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local Test = require("./Test")
 
@@ -376,7 +377,12 @@ describe("NPCs", function()
 				expect(npc.position.x).toBe(spot.x)
 				expect(npc.position.z).toBe(spot.z)
 				expect(npc.facing).toBe(spot.facing)
-				expect(TownTerrain.isOpen(npc.position.x, npc.position.z)).toBe(true)
+				-- 2026-12-16: an NPC of a whole Blender building stands inside it (its hall, its arcade)
+				if spot.at and Town.model(spot.at) then
+					expect(TownModels.inCore(npc.position.x, npc.position.z)).toBe(true)
+				else
+					expect(TownTerrain.isOpen(npc.position.x, npc.position.z)).toBe(true)
+				end
 			else
 				expect(math.abs(npc.position.x) < map.size.x / 2 and math.abs(npc.position.z) < map.size.z / 2).toBe(
 					true
