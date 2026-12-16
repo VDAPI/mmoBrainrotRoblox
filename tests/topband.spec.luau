@@ -361,11 +361,13 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 		T.expect(string.find(notify, "ctx.held = held", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(notify, "held[tostring(e.id)] = r.top", 1, true) ~= nil).toBe(true)
 		-- the tutorial's tile at its default place (the closing one) ends GAP over the cast bar, right over the bar (UI
-		-- package A: the cast bar stands in Logic/HudZones' cast line, Logic/TutorialTile places the tile)
+		-- package A: the cast bar stands in Logic/HudZones' cast line, Logic/TutorialTile places the tile); HUD R02
+		-- uklad-2: on PC GAP over the console over the bar (tests/tutorial.spec checks it keeps off the console)
 		local cast = fs.readFile("src/client/UI/Screens/Hud/CastBar.luau")
 		T.expect(string.find(cast, 'HudSlots.at(scope, "castLine")', 1, true) ~= nil).toBe(true)
 		local tile = fs.readFile("src/shared/Logic/TutorialTile.luau")
-		local over = "TutorialTile.OVER_BAR = HudZones.CAST_BAR.bottom + HudZones.CAST_BAR.h + TutorialTile.GAP"
+		local over =
+			"TutorialTile.OVER_BAR = HudZones.ACTION_BAR.bottom + HudZones.ACTION_BAR.slot + consoleHeight() + TutorialTile.GAP"
 		T.expect(string.find(tile, over, 1, true) ~= nil).toBe(true)
 		T.expect(string.find(tile, "h - TutorialTile.OVER_BAR - tall", 1, true) ~= nil).toBe(true)
 	end)

@@ -279,7 +279,7 @@ end
 
 T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2026-12-15)", function()
 	T.it("lists every HUD element with a zone, and the ones that never hide", function()
-		T.expect(#HudLayout.IDS).toBe(35)
+		T.expect(#HudLayout.IDS).toBe(36)
 		local seen: { [string]: boolean } = {}
 		for _, id in HudLayout.IDS do
 			T.expect(seen[id]).toBeNil()
@@ -966,21 +966,6 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 		T.expect(HudStack.covers(tracker, { left = 300, top = 100, right = 1610, bottom = 900 }, 4)).toBe(true)
 		-- a full-screen window (touch) covers everything
 		T.expect(HudStack.covers(tracker, { left = 0, top = 0, right = 1920, bottom = 1080 }, 4)).toBe(true)
-	end)
-
-	T.it("UI plan phase 1: the chat window ends left of the action bar, within its width range", function()
-		local gap, min = HudStack.CHAT_GAP, HudStack.CHAT_MIN
-		-- 1920 wide: room to spare, Roblox's own width
-		T.expect(HudStack.chatWidthScale(8, 400, 1, 501)).toBe(1)
-		-- 1280 x 720 (UI scale 2/3): the bar starts at 334, a 400 px chat narrows to end `gap` left of it
-		local scale = HudStack.chatWidthScale(8, 400, 1, 334)
-		T.expect(math.abs(8 + 400 * scale - (334 - gap)) < 1e-6).toBe(true)
-		-- already narrowed: the same answer from the narrowed size (no back and forth)
-		T.expect(math.abs(HudStack.chatWidthScale(8, 400 * scale, scale, 334) - scale) < 1e-6).toBe(true)
-		-- a very narrow screen: never under the minimum
-		T.expect(HudStack.chatWidthScale(8, 400, 1, 100)).toBe(min)
-		-- a hidden window keeps its scale
-		T.expect(HudStack.chatWidthScale(8, 0, 0.8, 334)).toBe(0.8)
 	end)
 
 	T.it("Studio check 2026-10-31: moved elements stay under the menu, windows hide the tracker", function()

@@ -4,8 +4,8 @@
 --
 -- * `jumpPlace`: the game's own jump button (Hud/JumpButton; Roblox's own TouchGui jump button is hidden, it lay on
 --   ~70% of the attack button). A tall layer has PhoneHud's `jump` place; a short one (Roblox's top bar on an
---   844 x 390 or 667 x 375 phone) has none, so the button takes the same size inside the short arc: between its
---   second and third skill, GAP_TOUCH from the attack button's rim (no number of its own, all from PhoneHud).
+--   844 x 390 or 667 x 375 phone) puts the same size inside the short arc: between its second and third skill,
+--   GAP_TOUCH from the attack button's rim. Package uklad-2 moved both into PhoneHud.places (`jump`), read here.
 -- * `arcBox`: the box from the layer's bottom-right corner that holds the five skills of the arc (Hud/MobileSkills
 --   binds it as one element of the player's HUD layout, UI/HudSlots "actionBar").
 -- * `dots`: the page button's five dots, what the other page holds ("ready", "cooling", "empty"), so the player sees
@@ -23,26 +23,7 @@ PhoneControls.PAGE_SIZE = 5
 
 -- The place of the jump button on a w x h layer (a round touch control of PhoneHud.JUMP.size).
 function PhoneControls.jumpPlace(w: number, h: number): PhoneHud.Place
-	local own = PhoneHud.places(w, h).jump
-	if own then
-		return own
-	end
-	local arc = PhoneHud.arc(h)
-	local j = PhoneHud.JUMP
-	local angle = math.rad((arc.angles[2] + arc.angles[3]) / 2)
-	local radius = arc.attack / 2 + PhoneHud.GAP_TOUCH + j.size / 2
-	local cx = PhoneHud.CORNER.x + arc.attack / 2 - math.cos(angle) * radius
-	local cy = PhoneHud.CORNER.y + arc.attack / 2 + math.sin(angle) * radius
-	return {
-		edge = "br",
-		x = cx - j.size / 2,
-		y = cy - j.size / 2,
-		w = j.size,
-		h = j.size,
-		touch = true,
-		round = true,
-		control = true,
-	}
+	return assert(PhoneHud.places(w, h).jump, "PhoneHud has a jump place on every layer")
 end
 
 -- Width and height of the box from the layer's bottom-right corner that holds the arc's five skills.

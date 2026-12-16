@@ -229,9 +229,7 @@ return {
 	["item.backpack_20.name"] = "Cloth Backpack",
 
 	-- HUD (S02)
-	["hud.expPct"] = "EXP {pct}%",
 	["hud.expMax"] = "Maximum level",
-	["hud.expTooltip"] = "Experience: {exp} / {need}",
 	["hud.auto"] = "Auto: luring, hunting and potions",
 	["hud.waiting.bloodmoon"] = "Blood Moon: results",
 	["hud.stack.chip"] = "Hidden panels: {n}",
@@ -245,7 +243,6 @@ return {
 	["hud.stack.guide"] = "Guide",
 	["hud.stack.questTracker"] = "Objectives",
 	["hud.stack.timers"] = "Timers",
-	["toast.levelUp"] = "Level {level}! +{stat} stat points",
 
 	-- Zones and PvP (DESIGN §3.3)
 	["zone.green"] = "Safe zone",
@@ -269,24 +266,11 @@ return {
 	["pvp.deny.targetDisabled"] = "This player has PvP disabled.",
 
 	-- Death (DESIGN §3.4)
-	["death.title"] = "You died",
-	["death.countdown"] = "Respawn in {time}",
-	["death.nothingLost"] = "You lose nothing.",
-	["death.respawnNow"] = "Now for {cost} ◆",
-	["death.topUp"] = "Top up currency ◆",
 	["death.error.noShards"] = "Not enough Dragon Shards to respawn now.",
-	["death.shardsOwned"] = "You have {shards} Dragon Shards",
 	["death.error.notDead"] = "You are not dead.",
-	["death.choose"] = "Where do you want to respawn?",
 	["death.autoCity"] = "No choice: city in {time}",
-	["death.respawnCity"] = "City (free)",
-	["death.respawnHere"] = "Here",
-	["death.respawnHereCost"] = "Here (◉ {gold})",
-	["death.goldOwned"] = "You have {gold} gold",
 	["death.error.gold"] = "Not enough gold to respawn here. The city is free.",
-	["death.respawnEntrance"] = "Dungeon entrance",
 	["death.protectionNote"] = "You come back with 1 HP and 10 s of protection.",
-	["death.error.wait"] = "Wait for the countdown to end.",
 	["death.error.alreadyOpen"] = "You can already choose where to respawn.",
 
 	-- Admin (S02)
@@ -1371,10 +1355,6 @@ return {
 	["paths.node.modifies"] = "Changes: {skill}",
 	["paths.node.buy"] = "Buy",
 	["paths.node.refund"] = "Refund",
-	["paths.toast.point"] = "+1 path point",
-	["paths.toast.points"] = "+{n} path points",
-	["paths.toast.pointSoon"] = "+1 path point (this class's paths are coming soon)",
-	["paths.toast.pointsSoon"] = "+{n} path points (this class's paths are coming soon)",
 	["bp.title"] = "Rank {rank} breakthrough · from lv. {level}",
 	["bp.choose"] = "Choose",
 	["bp.chosen"] = "Chosen",
@@ -1437,7 +1417,6 @@ return {
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "More", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
 	["hud.bar.hint"] = "RMB / hold: pin", -- owner 2026-12-07: the "⋯" dropdown's hint
-	["hud.page"] = "Skills {page}/2",
 	["menu.quickCast"] = "Cast at cursor",
 	["admin.usage.cd"] = "/cd off|on: disable / enable your skill cooldowns",
 	["admin.usage.res"] = "/res inf|off: infinite mana and energy",
@@ -1843,9 +1822,6 @@ return {
 	["party.kick"] = "Remove",
 	["party.promote"] = "Leader",
 	["party.leave"] = "Leave party",
-	["party.far"] = "far",
-	["party.chatGeneral"] = "Chat: General",
-	["party.chatParty"] = "Chat: Party",
 	["party.rules"] = "Members within 80 studs share EXP and gold; one who does not fight or is over {gap} levels below the monster adds nothing. An item goes to a member of its class (rolled among several); jewellery, materials and the rest: a roll among all.",
 	["party.pool"] = "EXP and gold pool: {pool}% · {each}% each",
 	["party.poolNone"] = "EXP and gold pool: +{per}% per member nearby",
@@ -2915,7 +2891,6 @@ return {
 	["pvp.dot.switching"] = "PvP is switching",
 	["pvp.dot.switchingIn"] = "Switching PvP: {seconds} s",
 	["pvp.dot.locked"] = "PvP locked: safe zone or recent fight",
-	["pvp.dot.toggle"] = "This dot turns PvP on and off.",
 
 	-- S18: new weapon types
 	["itemBase.saber1h"] = "Sabre",
@@ -8979,7 +8954,6 @@ return {
 	["arena.history.agoH"] = "{n} h ago",
 	["arena.history.agoD"] = "{n} d ago",
 	["arena.queueLeft.dungeon"] = "Entering a dungeon took you out of the arena queue.",
-	["arena.panel.queue"] = "⌛ {mode} · {time}",
 	["arena.panel.waiting"] = "{mode} queue: {n} waiting",
 	["arena.panel.window"] = "{mode} queue: rating ±{n}",
 	["arena.panel.round"] = "Round {n} / {of}",
@@ -10211,7 +10185,6 @@ return {
 	["skills.points.refundTitle"] = "Refund a rank",
 	["skills.points.refundMessage"] = "Refund one rank of {skill}? Cost: {gold} gold.",
 	["skills.points.resetTitle"] = "Reset skills",
-	["skills.toast.points"] = "+{n} skill points (in every weapon pool)",
 	["skills.toast.respecFree"] = "Your class's skills changed: you get a free reset.",
 	["skills.toast.refundPaid"] = "Rank refunded for {gold} gold.",
 	["skills.toast.reset"] = "Ranks and nodes refunded: spend your points again.",
@@ -12112,4 +12085,6 @@ return {
 	["hud.modal.menu.followStop"] = "Stop following", -- a list row, at most 18
 	["hud.modal.prompt.meta"] = "Lv {level} · {class}", -- an invitation's first line after the name
 	["hud.modal.premium.ledger"] = "You have ◆ {have} → after ◆ {after}",
+	-- HUD R02 uklad2
+	["hud.layout.el.lootFeed"] = "Loot feed",
 }

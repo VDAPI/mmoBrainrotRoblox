@@ -53,7 +53,6 @@ local SHORTENED = {
 	"death.protectionNote",
 	"death.error.noShards",
 	"death.bloodMoonHint",
-	"death.nothingLost",
 	"worldboss.card.sleeps",
 }
 

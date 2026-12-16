@@ -52,7 +52,11 @@ export type Place = {
 }
 
 -- Element scales: the portrait, and the minimap's two sizes (`minimapScale`).
-PhoneHud.PORTRAIT_SCALE = 0.7
+-- HUD R02 uklad-2 (WPISY postac): Hud/Portrait draws 300 x 94 (Logic/HudZones.CONSOLE.portrait; kept here because
+-- HudZones stands above this module, tests/phonehud.spec checks the two agree) and scales to its place. At 0.85 its
+-- mana and energy pills (Theme.TextSize.Tiny 13) stay >= 11 virtual px, the phone's least (was 0.7 of 340 x 110).
+PhoneHud.PORTRAIT = table.freeze({ w = 300, h = 94 })
+PhoneHud.PORTRAIT_SCALE = 0.85
 PhoneHud.MINIMAP_SCALE = 0.6
 PhoneHud.MINIMAP_SMALL = 0.5
 -- A layer at least this high takes the 0.6 minimap; a shorter one the 0.5 (the skill arc reaches up to it).
@@ -68,7 +72,8 @@ PhoneHud.MINIMAP = table.freeze({ w = 264, h = 266 })
 -- and resource potions right behind the arc (the potion next to it ~190 pt from the attack's centre, was ~290), the
 -- page button "1/2" and the target button beside it, the further ring (sprint, mount, cloak) over the potions. A
 -- shorter layer (Roblox's top bar on an 844 x 390 or 667 x 375 phone) has no room for that arc under the minimap:
--- its `short` arc keeps 80 / 52 on radius 128 (gaps 6.7, were 2) and no jump place (package uklad-2). The constants
+-- its `short` arc keeps 80 / 52 on radius 128 (gaps 6.7, were 2) and its jump button between the second and third
+-- skill, GAP_TOUCH from the attack's rim (package telefon's PhoneControls.jumpPlace, moved here by uklad-2). The constants
 -- below are the short arc, which fits every layer: Hud/MobileSkills draws them until package telefon reads
 -- PhoneHud.arc(h) (the places of a layer, `places`, already do).
 export type Arc = { attack: number, skill: number, radius: number, angles: { number }, from: number? }
@@ -92,7 +97,7 @@ PhoneHud.CORNER = { x = 8, y = 24 } -- y clears the EXP bar
 PhoneHud.MIN_TOUCH_PT = 44
 PhoneHud.GAP_TOUCH = 8
 -- The game's own jump button (package telefon, Roblox's is hidden): 52, inside the tall arc at `angle`, `radius` from
--- the attack's centre.
+-- the attack's centre; inside the short arc halfway between its second and third skill, GAP_TOUCH off the attack.
 PhoneHud.JUMP = table.freeze({ size = 52, angle = 147, radius = 76 })
 
 -- The arc of a layer `h` high.
@@ -149,10 +154,15 @@ PhoneHud.NAVBAR_WIDTH = 236
 -- could show nothing but '+N', and picking one from the list brought nothing back.
 PhoneHud.PANEL_WIDTH = PhoneHud.STACK_WIDTH - PhoneHud.CHIP.w - 6
 PhoneHud.TRACKER_WIDTH = PhoneHud.PANEL_WIDTH
-PhoneHud.PARTY_TILES = 3
+-- HUD R02 uklad-2 (WPISY grupa, P5): four `PARTY_TILE` tiles, no "+N" tile (a party holds four others), the strip as
+-- wide as before (209, inside PANEL_WIDTH).
+PhoneHud.PARTY_TILES = 4
+PhoneHud.PARTY_TILE = 50
 PhoneHud.PARTY_GAP = 3
-PhoneHud.PARTY_MORE = 44
-PhoneHud.PARTY_WIDTH = PhoneHud.PARTY_TILES * (PhoneHud.LINE + PhoneHud.PARTY_GAP) + PhoneHud.PARTY_MORE
+PhoneHud.PARTY_MORE = 0
+PhoneHud.PARTY_WIDTH = PhoneHud.PARTY_TILES * PhoneHud.PARTY_TILE
+	+ (PhoneHud.PARTY_TILES - 1) * PhoneHud.PARTY_GAP
+	+ PhoneHud.PARTY_MORE
 -- The Auto popover (Lure, Auto Hunt, Auto Potion): right of the Auto button over the row, an overlay the player opens.
 PhoneHud.AUTO_POPOVER = table.freeze({ w = 3 * 52 + 4 * 8, h = 52 + 2 * 8 })
 
@@ -223,8 +233,15 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 	local mWidth = right - left
 	local out: { [string]: Place } = {
 		-- left
-		-- UI plan phase 4: the portrait is 340 x 110 (Logic/HudStack.PORTRAIT), so 238 x 77 here
-		portrait = { edge = "tl", x = 8, y = 8, w = 238, h = 77, scale = PhoneHud.PORTRAIT_SCALE },
+		-- HUD R02 uklad-2: Hud/Portrait's 300 x 94 at PORTRAIT_SCALE (255 x 80, 5 over the Auto row)
+		portrait = {
+			edge = "tl",
+			x = 8,
+			y = 8,
+			w = math.round(PhoneHud.PORTRAIT.w * PhoneHud.PORTRAIT_SCALE),
+			h = math.round(PhoneHud.PORTRAIT.h * PhoneHud.PORTRAIT_SCALE),
+			scale = PhoneHud.PORTRAIT_SCALE,
+		},
 		auto = { edge = "tl", x = 8, y = PhoneHud.ROW_TOP, w = 52, h = PhoneHud.ROW, touch = true },
 		-- the blessing, elixirs, return bonus and effect icons, then their '+N'
 		effects = { edge = "tl", x = 8 + 52 + 8, y = PhoneHud.ROW_TOP, w = 280 - 60, h = PhoneHud.ROW },
@@ -302,12 +319,17 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 			control = true,
 		},
 	}
-	-- HUD R02: the game's own jump button inside the tall arc (a short layer has no room for it: package uklad-2)
-	if arc == PhoneHud.ARCS.tall then
+	-- HUD R02: the game's own jump button inside the arc: the tall arc's own place; on the short one (uklad-2, from
+	-- package telefon's PhoneControls.jumpPlace) halfway between skills 2 and 3, GAP_TOUCH off the attack's rim
+	do
 		local j = PhoneHud.JUMP
-		local a = math.rad(j.angle)
-		local jx = PhoneHud.CORNER.x + arc.attack / 2 - math.cos(a) * j.radius
-		local jy = PhoneHud.CORNER.y + arc.attack / 2 + math.sin(a) * j.radius
+		local a, radius = math.rad(j.angle), j.radius
+		if arc ~= PhoneHud.ARCS.tall then
+			a = math.rad((arc.angles[2] + arc.angles[3]) / 2)
+			radius = arc.attack / 2 + PhoneHud.GAP_TOUCH + j.size / 2
+		end
+		local jx = PhoneHud.CORNER.x + arc.attack / 2 - math.cos(a) * radius
+		local jy = PhoneHud.CORNER.y + arc.attack / 2 + math.sin(a) * radius
 		out.jump = {
 			edge = "br",
 			x = jx - j.size / 2,

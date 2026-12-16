@@ -229,9 +229,7 @@ return {
 	["item.backpack_20.name"] = "Płócienny Plecak",
 
 	-- HUD (S02)
-	["hud.expPct"] = "EXP {pct}%",
 	["hud.expMax"] = "Maksymalny poziom",
-	["hud.expTooltip"] = "Doświadczenie: {exp} / {need}",
 	["hud.auto"] = "Automaty: przynęta, łowy i mikstury",
 	["hud.waiting.bloodmoon"] = "Krwawy Księżyc: wyniki",
 	["hud.stack.chip"] = "Ukryte panele: {n}",
@@ -245,7 +243,6 @@ return {
 	["hud.stack.guide"] = "Prowadzenie",
 	["hud.stack.questTracker"] = "Cele",
 	["hud.stack.timers"] = "Minutniki",
-	["toast.levelUp"] = "Poziom {level}! +{stat} pkt statystyk",
 
 	-- Zones and PvP (DESIGN §3.3)
 	["zone.green"] = "Strefa bezpieczna",
@@ -269,24 +266,11 @@ return {
 	["pvp.deny.targetDisabled"] = "Ten gracz ma wyłączone PvP.",
 
 	-- Death (DESIGN §3.4)
-	["death.title"] = "Zginąłeś",
-	["death.countdown"] = "Odrodzenie za {time}",
-	["death.nothingLost"] = "Nic nie tracisz.",
-	["death.respawnNow"] = "Teraz za {cost} ◆",
-	["death.topUp"] = "Doładuj walutę ◆",
 	["death.error.noShards"] = "Za mało Smoczej Waluty na szybkie odrodzenie.",
-	["death.shardsOwned"] = "Masz {shards} Smoczej Waluty",
 	["death.error.notDead"] = "Nie jesteś martwy.",
-	["death.choose"] = "Gdzie chcesz się odrodzić?",
 	["death.autoCity"] = "Inaczej: miasto za {time}",
-	["death.respawnCity"] = "Miasto (za darmo)",
-	["death.respawnHere"] = "Tutaj",
-	["death.respawnHereCost"] = "Tutaj (◉ {gold})",
-	["death.goldOwned"] = "Masz {gold} złota",
 	["death.error.gold"] = "Za mało złota na odrodzenie tutaj, miasto jest za darmo.",
-	["death.respawnEntrance"] = "U wejścia do lochu",
 	["death.protectionNote"] = "Wstaniesz z 1 HP i 10 s ochrony.",
-	["death.error.wait"] = "Poczekaj do końca odliczania.",
 	["death.error.alreadyOpen"] = "Możesz już wybrać miejsce odrodzenia.",
 
 	-- Admin (S02)
@@ -1371,10 +1355,6 @@ return {
 	["paths.node.modifies"] = "Zmienia: {skill}",
 	["paths.node.buy"] = "Kup",
 	["paths.node.refund"] = "Zwróć",
-	["paths.toast.point"] = "+1 punkt ścieżki",
-	["paths.toast.points"] = "+{n} pkt ścieżki",
-	["paths.toast.pointSoon"] = "+1 punkt ścieżki (ścieżki tej klasy wkrótce)",
-	["paths.toast.pointsSoon"] = "+{n} pkt ścieżki (ścieżki tej klasy wkrótce)",
 	["bp.title"] = "Przełom rangi {rank} · od poz. {level}",
 	["bp.choose"] = "Wybierz",
 	["bp.chosen"] = "Wybrana",
@@ -1437,7 +1417,6 @@ return {
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "Więcej", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
 	["hud.bar.hint"] = "PPM / przytrzymaj: przypnij", -- owner 2026-12-07: the "⋯" dropdown's hint
-	["hud.page"] = "Umiejętności {page}/2",
 	["menu.quickCast"] = "Rzucanie na kursor",
 	["admin.usage.cd"] = "/cd off|on: wyłącz / włącz odnowienie umiejętności",
 	["admin.usage.res"] = "/res inf|off: nieskończona mana i energia",
@@ -1843,9 +1822,6 @@ return {
 	["party.kick"] = "Wyrzuć",
 	["party.promote"] = "Lider",
 	["party.leave"] = "Opuść grupę",
-	["party.far"] = "daleko",
-	["party.chatGeneral"] = "Czat: Ogólny",
-	["party.chatParty"] = "Czat: Grupa",
 	["party.rules"] = "EXP i złoto dzielą członkowie w zasięgu 80 st.; kto nie walczy lub jest ponad {gap} poz. pod potworem, nie powiększa puli. Przedmiot dostaje członek jego klasy (losowanie przy kilku), a biżuterię, materiały i resztę losują wszyscy.",
 	["party.pool"] = "Pula EXP i złota: {pool}% · {each}% na osobę",
 	["party.poolNone"] = "Pula EXP i złota: +{per}% za członka obok",
@@ -2913,7 +2889,6 @@ return {
 	["pvp.dot.switching"] = "Trwa przełączanie PvP",
 	["pvp.dot.switchingIn"] = "Przełączanie PvP: {seconds} s",
 	["pvp.dot.locked"] = "PvP zablokowane: bezpieczna strefa lub walka",
-	["pvp.dot.toggle"] = "Ta kropka włącza i wyłącza PvP.",
 
 	-- S18: new weapon types
 	["itemBase.saber1h"] = "Szabla",
@@ -8977,7 +8952,6 @@ return {
 	["arena.history.agoH"] = "{n} godz. temu",
 	["arena.history.agoD"] = "{n} dni temu",
 	["arena.queueLeft.dungeon"] = "Wejście do lochu zdjęło cię z kolejki areny.",
-	["arena.panel.queue"] = "⌛ {mode} · {time}",
 	["arena.panel.waiting"] = "Kolejka {mode}: czeka {n}",
 	["arena.panel.window"] = "Kolejka {mode}: rating ±{n}",
 	["arena.panel.round"] = "Runda {n} / {of}",
@@ -10209,7 +10183,6 @@ return {
 	["skills.points.refundTitle"] = "Zwrot rangi",
 	["skills.points.refundMessage"] = "Zwrócić jedną rangę: {skill}? Koszt: {gold} złota.",
 	["skills.points.resetTitle"] = "Reset umiejętności",
-	["skills.toast.points"] = "+{n} pkt umiejętności (w każdej puli broni)",
 	["skills.toast.respecFree"] = "Zmiany w umiejętnościach klasy: masz darmowy reset.",
 	["skills.toast.refundPaid"] = "Zwrócono rangę za {gold} złota.",
 	["skills.toast.reset"] = "Rangi i węzły zwrócone: rozdaj punkty od nowa.",
@@ -12110,4 +12083,6 @@ return {
 	["hud.modal.menu.followStop"] = "Przestań śledzić", -- a list row, at most 18
 	["hud.modal.prompt.meta"] = "Lv {level} · {class}", -- an invitation's first line after the name
 	["hud.modal.premium.ledger"] = "Masz ◆ {have} → po zakupie ◆ {after}",
+	-- HUD R02 uklad2
+	["hud.layout.el.lootFeed"] = "Kronika łupu",
 }

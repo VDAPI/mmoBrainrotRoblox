@@ -369,11 +369,13 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 						local b = CONTROLS[j]
 						if rects[a] and rects[b] then
 							local g = gap(rects[a], rects[b])
-							-- a short layer's arc keeps its skills 6.7 apart (no room under the minimap: uklad-2)
-							local short = h < (PhoneHud.ARCS.tall.from :: number)
-								and string.sub(a, 1, 5) == "skill"
-								and string.sub(b, 1, 5) == "skill"
-							if g < (if short then 6.5 else PhoneHud.GAP_TOUCH) - 1e-6 then
+							-- a short layer's arc keeps its skills 6.7 apart (no room under the minimap) and its jump 6.5
+							-- off skills 2 and 3 (uklad-2: package telefon's place, 8 off the attack)
+							local function arcy(n: string): boolean
+								return string.sub(n, 1, 5) == "skill" or n == "jump"
+							end
+							local short = h < (PhoneHud.ARCS.tall.from :: number) and arcy(a) and arcy(b)
+							if g < (if short then 6.4 else PhoneHud.GAP_TOUCH) - 1e-6 then
 								error(string.format("%s: %s / %s %.1f apart", where, a, b, g))
 							end
 						end
@@ -409,7 +411,10 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 						local far = PhoneHud.points(math.sqrt((px - ax) ^ 2 + (py - ay) ^ 2))
 						T.expect({ where, far <= 200 }).toEqual({ where, true })
 					else
-						T.expect({ where, places.jump }).toEqual({ where, nil })
+						-- uklad-2: the short arc's jump between skills 2 and 3, GAP_TOUCH off the attack's rim
+						local jump = PhoneHud.rect(assert(places.jump, where), w, h)
+						local off = gap(jump, PhoneHud.rect(places.attack, w, h))
+						T.expect({ where, math.abs(off - PhoneHud.GAP_TOUCH) < 1e-6 }).toEqual({ where, true })
 						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 80, 52 })
 					end
 				end
@@ -419,4 +424,35 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 			T.expect(PhoneHud.SKILL).toBe(PhoneHud.ARCS.short.skill)
 		end
 	)
+end)
+
+T.describe("Phone HUD numbers (HUD R02 uklad-2)", function()
+	T.it("the portrait's place keeps its pills >= 11 px and matches Hud/Portrait's size", function()
+		local HudZones = require("../src/shared/Logic/HudZones")
+		T.expect(PhoneHud.PORTRAIT).toEqual(HudZones.CONSOLE.portrait)
+		local place = PhoneHud.PLACES.portrait
+		local k = math.min(place.w / PhoneHud.PORTRAIT.w, place.h / PhoneHud.PORTRAIT.h)
+		-- Components/Bar writes a pill's numbers at Theme.TextSize.Tiny (13); the phone's least is 11
+		local theme = fs.readFile("src/client/UI/Theme.luau")
+		local tiny = tonumber(string.match(theme, "Tiny = (%d+),")) :: number
+		T.expect(tiny * k >= 11).toBe(true)
+		-- it ends over the Auto row
+		T.expect(place.y + place.h < PhoneHud.ROW_TOP).toBe(true)
+	end)
+
+	T.it("the party strip holds four tiles and no '+N'", function()
+		T.expect({ PhoneHud.PARTY_TILES, PhoneHud.PARTY_MORE }).toEqual({ 4, 0 })
+		T.expect(math.floor((PhoneHud.PARTY_WIDTH - 3 * PhoneHud.PARTY_GAP) / 4)).toBe(PhoneHud.PARTY_TILE)
+		T.expect(PhoneHud.PARTY_TILE >= PhoneHud.MIN_TOUCH).toBe(true)
+	end)
+
+	T.it("every layer has a jump place, which PhoneControls reads", function()
+		local PhoneControls = require("../src/shared/Logic/PhoneControls")
+		for _, d in PhoneHud.DEVICES do
+			for _, bar in { 0, 36, 58 } do
+				local w, h = PhoneHud.area(d, bar)
+				T.expect(PhoneControls.jumpPlace(w, h)).toEqual(PhoneHud.places(w, h).jump)
+			end
+		end
+	end)
 end)

@@ -184,7 +184,10 @@ HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, 
 -- (Theme.Padding.Large = MARGIN), Hud/PotionBar (SIZE * 3 + 12: `potions` slots `gap` apart) and, on PC with a mount,
 -- MountGap (Padding.Large) and the mount slot; every part `gap` apart (its UIListLayout), the bar 14 +
 -- Theme.Padding.Medium over the bottom. The widest bar (with the mount) is the zone.
-HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28 })
+-- HUD R02 (package pasek, Hud/SkillBar SET_W / DIVIDER_W): on PC the skills group starts with the set switch (`set`
+-- wide) and has a diamond (`divider` wide) between slots 1-5 and 6-0, each `gap` apart in the list; a tablet and a
+-- phone hide that group, so only PC's width counts them (918 -> 962 at 1920).
+HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28, set = 22, divider = 10 })
 -- Hud/CastBar: a tablet's 360 x 26, its bottom 100 over the layer's bottom. PC (HUD R02): in the console between the
 -- portrait and the target frame, `pc` (CONSOLE's column width, 22 tall: 85%), bottom-aligned with them.
 HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.freeze({ w = 300, h = 22 }) })
@@ -194,8 +197,8 @@ HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 2 })
 -- [inferred] Roblox's chat window, which Hud/ChatDock moves to the lower left on PC: about this many real pixels
 -- tall, give or take `spread`; its bottom GAP over the EXP bar (Hud/init: in Studio 2026-10-31 they touched while the
 -- bar's top stood 20 over the bottom). A touch screen keeps Roblox's own top-left place, opened from the top bar.
--- UI plan package A: Hud/ChatDock shortens it so its top stays HudStack.CHAT_GAP screen px under the bark slot
--- (HudStack.chatHeightScale), down to HudStack.CHAT_MIN_H of its height.
+-- UI plan package A: shortened so its top stays HudStack.CHAT_GAP screen px under the bark slot, down to
+-- HudStack.CHAT_MIN_H of its height (HUD R02 czat: Hud/ChatPanel stands at the bottom of this place on PC).
 HudZones.CHAT = table.freeze({ height = 250, spread = 0.2 })
 
 -- Z8. The message zone: at most this wide, centred where the screen has room (`messageZone` cuts it short of Z1 and
@@ -216,6 +219,11 @@ HudZones.THUMB = PhoneHud.THUMB
 -- countdown).
 -- HUD R02 (hud.smierc: 468 x ~600, here 85%): 396 x 510.
 HudZones.DEATH = table.freeze({ w = 396, h = 510, share = 0.92, edge = 8, least = 0.5 })
+-- HUD R02 uklad-2 (WPISY smierc, audit hud.smierc problem 7: the tower scaled down to 0.5 put its buttons under 44 pt):
+-- a phone's death card in two columns, `w` x `h` centred in the layer (85% of the mock-up's 764 pt), the lantern and the
+-- title in the left `split` of it, the choice plate (64-px tiles) in the rest, `gap` between them; scaled to fit a
+-- short layer `edge` from its top and bottom, never under `least` (64-px tiles stay >= 44 pt).
+HudZones.DEATH_PHONE = table.freeze({ w = 720, h = 360, split = 0.45, gap = 16, edge = 8, least = 0.8 })
 
 -- The elements of src/client/UI/Screens/Hud that package A moves onto a HudZones place, by their Name: the place and
 -- the file under Screens/Hud that builds them (a Name can repeat in another file: the bark's NPC portrait). Only A's
@@ -457,19 +465,33 @@ function HudZones.death(w: number, h: number): Rect
 	return centred(w / 2, (h - ch) / 2, cw, ch)
 end
 
+-- A phone's death card on a w x h HUD layer: the card, its left column (lantern, title, killer line) and its right one
+-- (the reviver strip, the choice tiles, "Rise now"), and its UIScale.
+function HudZones.deathPhone(w: number, h: number): (Rect, Rect, Rect, number)
+	local d = HudZones.DEATH_PHONE
+	local k = math.clamp(math.min((h - 2 * d.edge) / d.h, (w - 2 * d.edge) / d.w), d.least, 1)
+	local cw, ch = d.w * k, d.h * k
+	local card = centred(w / 2, (h - ch) / 2, cw, ch)
+	local lw = cw * d.split
+	local left = box(card.left, card.top, lw, ch)
+	local right = box(card.left + lw + d.gap * k, card.top, cw - lw - d.gap * k, ch)
+	return card, left, right, k
+end
+
 -- The thumbstick zone of a touch layer w x h (nothing persistent belongs there).
 function HudZones.thumb(w: number, h: number): Rect
 	local t = HudZones.THUMB
 	return { left = w * t.x, top = h * t.y, right = w * (t.x + t.w), bottom = h * (t.y + t.h) }
 end
 
--- The action bar's width: the skill slots, the potions and, on PC, the mount.
+-- The action bar's width: the skill slots, the potions and, on PC, the set switch, the divider and the mount.
 function HudZones.actionBarWidth(touch: boolean): number
 	local b = HudZones.ACTION_BAR
 	local skills = b.slots * b.slot + (b.slots - 1) * b.gap
 	local potions = b.potions * b.slot + (b.potions - 1) * b.gap
 	local width = skills + b.gap + MARGIN + b.gap + potions
 	if not touch then
+		width += b.set + b.gap + b.divider + b.gap
 		width += b.gap + MARGIN + b.gap + b.slot
 	end
 	return width
@@ -530,7 +552,7 @@ end
 
 -- The estimated chat window on a w x h PC layer at UI scale `scale`, its height grown by `grow` (-0.2 .. 0.2 covers
 -- the estimate's spread): from MARGIN to HudStack.CHAT_GAP screen pixels left of the action bar, its top
--- HudStack.CHAT_GAP screen pixels under the bark slot of `state` (Hud/ChatDock: HudStack.chatHeightScale).
+-- HudStack.CHAT_GAP screen pixels under the bark slot of `state` (Hud/ChatPanel stands at its bottom).
 function HudZones.chat(w: number, h: number, scale: number, grow: number?, state: State?): Rect
 	local bottom = expBar(w, h, false).top - GAP
 	local height = HudZones.CHAT.height * (1 + (grow or 0)) / scale
