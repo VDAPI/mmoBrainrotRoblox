@@ -1,4 +1,4 @@
-# miasto.gildia v03: wpisy dla integracji (dyrektor-tech, teren-kompozytor, programista)
+# miasto.gildia v04b (v03a do porównania): wpisy dla integracji (dyrektor-tech, teren-kompozytor, programista)
 
 Dwa warianty bryły z tego samego skryptu (`VARIANT=A|B VNUM=03 python3 build.py`):
 - **A „Dom z wieżą”** `v03a.glb`: hala 36 × 24 (kalenica wzdłuż ulicy), loggia na piętrze nad portalem, 3 lukarny
@@ -8,7 +8,13 @@ Dwa warianty bryły z tego samego skryptu (`VARIANT=A|B VNUM=03 python3 build.py
   okrągłe okno-słońce w szczycie, dwie okrągłe wieże schodowe ze stożkowymi dachami po bokach frontu (z ≈ 52),
   przypory po bokach, komin na tylnym szczycie.
 - Starsze: `v01*` (pierwsza bryła), `v02*` (słupy na ścianach sali, jaśniejsza ściana chorągwi; ogień w kominku
-  zasłonięty pełnym blokiem, poprawione w v03). Do gry idzie jeden wariant v03 (wybór właściciela).
+  zasłonięty pełnym blokiem, poprawione w v03). Do gry idzie jeden wariant (wybór właściciela).
+- **v04b** (ostatnia wersja B, `VARIANT=B VNUM=04`, 24 955 trójkątów, 7 PointLight): wieże z prawdziwych bloków
+  (wiązanie co pół bloku, wysunięcie ≤ 0.15, pas sadzy i mchu u podstawy), nowa czaszka smoka z zębami, oczodołami
+  i żebrowanymi rogami (kość #A89A80, siatki `kosc_trofeum*`, `zeby__SmoothPlastic`) na ciemnym cokole, mur oporowy
+  przy schodach z fazowanych bloków 1.5 × 0.8, kominek 8.2 × 9.6 z kamiennym okapem i sadzą, mapy i statut cechu
+  w ramach, tarcze ze skrzyżowanymi mieczami / toporami, brud elewacji (pas `kamien_brudny__Slate`, zacieki, sadza na
+  kominie), okna: 1 przygaszone (`okna_przygaszone__Neon`), 2 z zamkniętymi okiennicami.
 
 ## Osie, skala, wymiary
 - 1 jednostka = 1 stud. Eksport glTF zamienia Blender (x, y, z) na (x, z, −y). Wejście (Blender −Y) leży w GLB po
@@ -30,7 +36,7 @@ i podciągi w sali (z 10.4–12.1), żyrandole, chorągwie przy wejściu i na be
 
 ## Kolizja (klocki gry, nie siatka)
 Podłoga sali, 4 ściany parteru (grub. 1.2, wys. 12.5, otwory okien zamknięte, portal otwarty 6 × 11 z łukiem; drzwi
-otwarte do środka), słupy w sali (4 × 1.1 × 1.1), stół (A 18 × 2.8, B 2.8 × 15, wys. 3.25), krzesło szczytowe, kominek (dwa policzki 1.6 × 1.4 i nadproże; palenisko 5.6 × 4.8 otwarte, za nim komin
+otwarte do środka), słupy w sali (4 × 1.1 × 1.1), stół (A 18 × 2.8, B 2.8 × 15, wys. 3.25), krzesło szczytowe, kominek (v04b: dwa policzki 1.3 × 1.5 i nadproże z okapem, wysunięcie 2.2; palenisko 5.6 × 4.8 otwarte, za nim komin
 6.6 × 3.6), skarbiec (podest 6.6 × 4.5 × 0.7), pulpit urzędnika, taras, schody (rampa) i mury oporowe, wieża (A: blok
 9 × 9 do z 30.6; B: dwa walce r 4.8 do z 31), cokół czaszki smoka (6 × 4.8 × 1.2), tablica rekrutacyjna (2 słupy),
 rama z rogami, 2 kosze ognia. Meble drobne: CanCollide = false.

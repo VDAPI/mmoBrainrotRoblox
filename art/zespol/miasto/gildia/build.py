@@ -29,7 +29,11 @@ v2: timber posts and a wall plate on the inner faces of the hall walls, darker n
 with gold/bone charges and a stronger light on the banner wall, a smaller sun window (B) clear of the roof hood, the
 clerk's scroll shelves no longer stand in front of a window. v3: the fireplace is an open firebox (two cheeks, a
 lintel, a sooty back plate) so the fire shows from the hall, wider chimneys cover the opening from outside, and the B
-head chair stands at the door end so it does not hide the fire.
+head chair stands at the door end so it does not hide the fire. v4 (B): round towers of real coursed blocks (half-block
+bond, <= 0.15 proud, soot and moss at the foot), a new dragon skull (teeth, sockets, ridged horns, bone #A89A80) on a dark
+plinth, chamfered ashlar retaining walls by the stairs, a 8 x 7+ hearth with a stone hood and soot, framed maps and a
+charter, shields over crossed swords / axes, facade dirt (splash band, sill streaks, chimney soot), dimmed and shuttered
+windows. VARIANT=B VNUM=04 -> v04b.
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -83,6 +87,11 @@ mat('Mortar', '#4A4845', 'fugi__Slate', 0.97)
 mat('Plaster', '#CFC7B6', 'tynk__Plaster', 0.95)
 mat('Grime', '#A69E8C', 'tynk_brudny__Plaster', 0.97)
 mat('Soot', '#2A2624', 'sadza__Slate', 1.0)
+mat('Dirt', '#55504A', 'kamien_brudny__Slate', 0.98)
+mat('SkullB', '#A89A80', 'kosc_trofeum__SmoothPlastic', 0.8)
+mat('SkullD', '#7E7260', 'kosc_trofeum_ciemna__SmoothPlastic', 0.85)
+mat('Tooth', '#C4B89C', 'zeby__SmoothPlastic', 0.7)
+mat('GlowDim', '#9A6A3E', 'okna_przygaszone__Neon', 0.6, 0.0, '#9A6A3E', 0.9)
 mat('Roof', '#343B47', 'dach__Slate', 0.9)
 mat('RoofB', '#2D333D', 'dach_gont__Slate', 0.92)
 mat('RoofStrip', '#252A33', 'dach_listwy__Slate', 0.92)
@@ -243,7 +252,13 @@ def prism(pts2d, depth, loc, m, rot=(0, 0, 0)):
     return link(bm, m)
 
 
-def quad(pts, m):
+def quad(pts, m, face=None):
+    """Flat polygon; with `face` (a direction) the winding is flipped so the normal points along it."""
+    if face is not None:
+        P = [Vector(p) for p in pts]
+        nrm = (P[1] - P[0]).cross(P[2] - P[0])
+        if nrm.dot(Vector(face)) < 0:
+            pts = list(pts)[::-1]
     bm = bmesh.new()
     vs = [bm.verts.new(p) for p in pts]
     bm.faces.new(vs)
@@ -277,6 +292,19 @@ def curve_chain(pts, r0, r1, m, segs=6):
         ra = r0 + (r1 - r0) * i / n
         rb = r0 + (r1 - r0) * (i + 1) / n
         seg_between(pts[i], pts[i + 1], ra, m, segs=segs, r2=rb, caps=(i == n - 1))
+
+
+def arc_block(cx, cy, r, a0, a1, z0, z1, m, cols=2):
+    """Curved stone block face on a round tower: outer face only (cols quads), the mortar core shows in the joints."""
+    bm = bmesh.new()
+    lo, hi = [], []
+    for i in range(cols + 1):
+        a = a0 + (a1 - a0) * i / cols
+        lo.append(bm.verts.new((cx + r * math.cos(a), cy + r * math.sin(a), z0)))
+        hi.append(bm.verts.new((cx + r * math.cos(a), cy + r * math.sin(a), z1)))
+    for i in range(cols):
+        bm.faces.new((lo[i], lo[i + 1], hi[i + 1], hi[i]))
+    return link(bm, m)
 
 
 # ================================================================ variant parameters
@@ -346,7 +374,7 @@ def wall(rot, d, u0, u1, z0, z1, holes, m, bands=HALL_BANDS, skin=None, t=T):
     cuts = sorted(set([u0, u1] + [x for a, b, _, _ in holes for x in (a, b) if u0 < x < u1]))
 
     def piece(ua, ub, za, zb):
-        wbox(rot, ua, ub, -d, -d + t, za, zb, m, drop=('+y',) if bands else ())
+        wbox(rot, ua, ub, -d, -d + t, za, zb, m, drop=(('+y',) + (('-z',) if za < -0.5 else ())) if bands else ())
         sa, sb = (max(ua, skin[0]), min(ub, skin[1])) if skin else (ua, ub)
         if sb - sa < 0.05:
             return
@@ -354,7 +382,7 @@ def wall(rot, d, u0, u1, z0, z1, holes, m, bands=HALL_BANDS, skin=None, t=T):
             lo, hi = max(za, b0, 0.0), min(zb, b1)
             if hi > lo + 0.01:
                 wbox(rot, sa, sb, -d + t - 0.01, -d + t + (0.12 if bm_ == 'Furn' else 0.04), lo, hi, bm_,
-                     drop=('-y',))
+                     drop=('-y',) if bm_ == 'Furn' else ('-y', '-x', '+x', '-z', '+z'))
 
     for ua, ub in zip(cuts, cuts[1:]):
         mid = (ua + ub) / 2
@@ -368,7 +396,7 @@ def wall(rot, d, u0, u1, z0, z1, holes, m, bands=HALL_BANDS, skin=None, t=T):
             piece(ua, ub, z, z1)
 
 
-def masonry(rot, d, u0, u1, z0, z1, holes, seed, full=True, row=1.3, piece=2.7, moss_to=-99.0, prob=0.5):
+def masonry(rot, d, u0, u1, z0, z1, holes, seed, full=True, row=1.3, piece=2.7, moss_to=-99.0, prob=0.5, dirt_to=-99.0):
     """Proud stone blocks on the outer face of a wall: staggered courses in three tones (full) or a sparse scatter."""
     r = random.Random(seed)
     z, ri = z0, 0
@@ -392,8 +420,10 @@ def masonry(rot, d, u0, u1, z0, z1, holes, seed, full=True, row=1.3, piece=2.7, 
                 tone = ('StoneM', 'StoneW', 'StoneL', 'StoneM', 'StoneD')[r.randrange(5)]
                 if z < moss_to and r.random() < 0.45:
                     tone = 'Moss' if r.random() < 0.4 else 'StoneD'
+                elif z < dirt_to and r.random() < 0.7:
+                    tone = 'Dirt'
                 pr = r.uniform(0.1, 0.22)
-                wbox(rot, sa + 0.07, sb - 0.07, -d - pr, -d + 0.02, z + 0.07, z + rh - 0.07, tone, drop=('+y',))
+                wbox(rot, sa + 0.07, sb - 0.07, -d - pr, -d + 0.02, z + 0.07, z + rh - 0.07, tone, drop=('+y', '-z'))
         z += rh
         ri += 1
 
@@ -471,20 +501,38 @@ def framing(rot, d, u0, u1, z0, z1, holes, rails, step=3.2, bw=0.5, proud=0.22, 
                 wbeam(rot, a, b, v0 + 0.02, v1 - 0.02, bw * 0.7, m, drop=dw + ('-x', '+x'))
 
 
-def window(rot, d, u, zb, w, h, lit, shutters=True, inner=True, stone=False, t=T):
+def window(rot, d, u, zb, w, h, lit, shutters=True, inner=True, stone=False, t=T, streak_v=None):
     """Glazing in a wall hole: warm (or dark) outer pane, cool night pane inside, bars, sill, shutters or stone frame."""
     vo, vi = -d + 0.3, -d + 0.42
     a, b = u - w / 2, u + w / 2
+    # v4: lit may be True / False / 'dim' (a weak, low light) / 'closed' (shutters shut over the glass)
     quad((L(rot, a, vo, zb), L(rot, b, vo, zb), L(rot, b, vo, zb + h), L(rot, a, vo, zb + h)),
-         'Glow' if lit else 'DarkGlass')
+         'GlowDim' if lit == 'dim' else ('DarkGlass' if lit in (False, 'closed') else 'Glow'))
+    if lit == 'closed':
+        for (s0, s1) in ((a, u - 0.03), (u + 0.03, b)):
+            wbox(rot, s0, s1, -d + 0.02, -d + 0.26, zb, zb + h, 'Shutter', drop=('+y', '-z', '+z', '-x', '+x'))
+            for f in (0.2, 0.8):
+                wbox(rot, s0 + 0.08, s1 - 0.08, -d - 0.04, -d + 0.02, zb + h * f - 0.1, zb + h * f + 0.1, 'Iron',
+                     drop=('+y',))
+        wbox(rot, u - 0.08, u + 0.08, -d - 0.06, -d + 0.02, zb + h * 0.45, zb + h * 0.55, 'Iron', drop=('+y',))
+        shutters = False
+    # rain streaks from the sill down the wall (dirt on stone, grime on plaster)
+    rs = random.Random(int(u * 31 + zb * 7 + rot * 13))
+    sv = -d - (streak_v if streak_v is not None else (0.24 if stone else 0.03))
+    s_top = zb - (0.45 if stone else 0.28)
+    for k in range(2 if w < 2.5 else 3):
+        uc = a + w * (k + 0.5) / (2 if w < 2.5 else 3) + rs.uniform(-0.2, 0.2)
+        ww, ln = rs.uniform(0.25, 0.45), rs.uniform(1.0, 2.2) if stone else rs.uniform(0.6, 1.0)
+        quad((L(rot, uc - ww, sv, s_top), L(rot, uc - ww * 0.25, sv, s_top - ln), L(rot, uc + ww * 0.25, sv, s_top - ln),
+              L(rot, uc + ww, sv, s_top))[::-1], 'Dirt' if stone else 'Grime')
     if inner:
         quad((L(rot, a, vi, zb + h), L(rot, b, vi, zb + h), L(rot, b, vi, zb), L(rot, a, vi, zb)), 'Night')
     wbox(rot, u - 0.1, u + 0.1, vo - 0.16, vo, zb, zb + h, 'WoodD', drop=('+y', '-z', '+z'))
     for f in ((0.62,) if h < 4.5 else (0.38, 0.72)):
-        wbox(rot, a, b, vo - 0.16, vo, zb + h * f - 0.09, zb + h * f + 0.09, 'WoodD', drop=('+y',))
+        wbox(rot, a, b, vo - 0.16, vo, zb + h * f - 0.09, zb + h * f + 0.09, 'WoodD', drop=('+y', '-x', '+x'))
     if stone:
         # stone sill, jambs and a lintel with a small keystone
-        wbox(rot, a - 0.5, b + 0.5, -d - 0.5, -d + 0.3, zb - 0.45, zb, 'StoneL')
+        wbox(rot, a - 0.5, b + 0.5, -d - 0.5, -d + 0.3, zb - 0.45, zb, 'StoneL', drop=('+y',))
         for e in (a - 0.45, b):
             wbox(rot, e, e + 0.45, -d - 0.3, -d + 0.02, zb, zb + h, 'StoneL', drop=('+y',))
         wbox(rot, a - 0.6, b + 0.6, -d - 0.35, -d + 0.02, zb + h, zb + h + 0.7, 'StoneL', drop=('+y',))
@@ -613,15 +661,72 @@ def stone_run(p0, p1, out, zlo, ztop, thick=1.2, seed=0, piece=4.2, row=1.5, cap
             cbox((pw - 0.06, thick + 0.35, 0.32), (cc.x, cc.y, top + 0.16), 'StoneL', rot=(0, 0, yaw), drop=('-z',))
 
 
+def chamfer_block(c, yaw, ln, ht, pr, ch, m):
+    """Ashlar block face: a chamfered frustum standing `pr` proud of a wall plane (local -y outwards), back open."""
+    bm = bmesh.new()
+    hx, hz = ln / 2, ht / 2
+    ring = [bm.verts.new(p) for p in ((-hx, 0, -hz), (hx, 0, -hz), (hx, 0, hz), (-hx, 0, hz))]
+    face = [bm.verts.new(p) for p in ((-hx + ch, -pr, -hz + ch), (hx - ch, -pr, -hz + ch), (hx - ch, -pr, hz - ch),
+                                      (-hx + ch, -pr, hz - ch))]
+    bm.faces.new(face[::-1])
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((ring[i], ring[j], face[j], face[i])[::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    xform(bm, c, (0, 0, yaw))
+    return link(bm, m)
+
+
+def ashlar_run(x0, x1, y, zlo, ztop, seed=0, bl=1.5, bh=0.8):
+    """v4 retaining wall facing -y (the street): a mortar core with coursed ashlar blocks ~1.5 x 0.8, three tones,
+    0.1 chamfers, mossy and dirty along the ground, and a cap of long slabs."""
+    r = random.Random(seed)
+    xs = [x0 + (x1 - x0) * i / 12 for i in range(13)]
+    lo = min(zlo(x, y - 0.9) for x in xs) - 0.6
+    bb(x0, x1, y - 0.05, y + 1.2, lo, ztop, 'Mortar', drop=('-z', '+y', '+z'))
+    z, row = ztop - 0.02, 0
+    while z - bh > lo:
+        zb_ = z - bh
+        x = x0 - (bl * 0.5 if row % 2 else 0.0)
+        while x < x1 - 0.2:
+            w = bl * r.uniform(0.8, 1.25)
+            a, b = max(x, x0), min(x + w, x1)
+            x += w
+            if b - a < 0.45:
+                continue
+            gz = zlo((a + b) / 2, y - 0.9)
+            if z < gz - 0.1:
+                continue
+            tone = ('StoneM', 'StoneW', 'StoneL')[r.randrange(3)]
+            if zb_ < gz + 0.9:
+                q = r.random()
+                tone = 'Moss' if q < 0.4 else ('Dirt' if q < 0.75 else tone)
+            elif zb_ < gz + 1.7 and r.random() < 0.3:
+                tone = 'Dirt'
+            chamfer_block(((a + b) / 2, y - 0.05, zb_ + bh / 2), 0.0, b - a - 0.08, bh - 0.08,
+                          0.1 + r.uniform(0.0, 0.06), 0.1, tone)
+        z = zb_
+        row += 1
+    n = max(1, round((x1 - x0) / 2.4))
+    for i in range(n):
+        a = x0 + (x1 - x0) * i / n
+        b = x0 + (x1 - x0) * (i + 1) / n
+        bb(a + 0.03, b - 0.03, y - 0.35, y + 1.2, ztop, ztop + 0.34, ('StoneL', 'StoneM')[i % 2], drop=('-z',))
+    for i in range(4):
+        xx = x0 + (x1 - x0) * (i + 0.3 + r.uniform(-0.2, 0.2)) / 4
+        ico(r.uniform(0.5, 0.75), (xx, y - 0.45, zlo(xx, y - 0.9) + 0.05), 'Moss' if i % 2 else 'Grass', sub=0,
+            scale=(1.6, 0.8, 0.5), jitter=0.2, seed=seed * 10 + i)
+
+
 _sec('terrace, retaining walls, stairs')
 PAR = PLAT + 1.0
 outside = lambda x, y: g(x, y)
-stone_run((-XC, CY0), (-STAIR_X - 1.2, CY0), (0, -1), outside, PAR, seed=1)
-stone_run((STAIR_X + 1.2, CY0), (XC, CY0), (0, -1), outside, PAR, seed=2)
-stone_run((-XC, YARD), (-XC, CY0), (-1, 0), outside, lambda x, y: max(PAR, g(x - 1.0, y) + 0.5), seed=3)
-stone_run((XC, CY0), (XC, YARD), (1, 0), outside, lambda x, y: max(PAR, g(x + 1.0, y) + 0.5), seed=4)
+ashlar_run(-XC, -STAIR_X - 1.2, CY0, outside, PAR, seed=1)
+ashlar_run(STAIR_X + 1.2, XC, CY0, outside, PAR, seed=2)
+stone_run((-XC, YARD), (-XC, CY0), (-1, 0), outside, lambda x, y: max(PAR, g(x - 1.0, y) + 0.5), seed=3, piece=5.2)
+stone_run((XC, CY0), (XC, YARD), (1, 0), outside, lambda x, y: max(PAR, g(x + 1.0, y) + 0.5), seed=4, piece=5.2)
 # back yard wall holding the hill
-stone_run((XC, YARD), (-XC, YARD), (0, -1), lambda x, y: PLAT, lambda x, y: g(x, y + 1.2) + 0.6, seed=5, piece=3.0)
+stone_run((XC, YARD), (-XC, YARD), (0, -1), lambda x, y: PLAT, lambda x, y: g(x, y + 1.2) + 0.6, seed=5, piece=4.4)
 # terrace paving: big slab, darker cobble border and a flagstone path from the stairs to the portal
 bb(-XC, XC, CY0, FRONT + 0.4, PLAT - 0.5, PLAT, 'Cobble', drop=('-z',))
 for sx in (-1, 1):
@@ -666,6 +771,7 @@ lights.append(((0.0, STAIR_BOT + 0.6, STREET + 6.5), 500.0, WARM))       # stair
 # ================================================================ hall walls
 _sec('hall walls (stone ground floor)')
 LOW = dict(zb=3.0, h=5.6, w=2.6)
+TCLIP = HX - 4.1          # B: |x| beyond this on the front face is inside the round towers
 UPW = dict(zb=Z1 + 1.6, h=3.8, w=2.4)
 if VAR == 'A':
     walls = {
@@ -677,7 +783,7 @@ if VAR == 'A':
     FIRE_WALL = 'right'
 else:
     walls = {
-        'front': dict(rot=0.0, d=HY, u=(-HX, HX), win=[(-8.8, True), (8.8, True)]),
+        'front': dict(rot=0.0, d=HY, u=(-HX, HX), win=[(-8.8, 'dim'), (8.8, True)]),
         'back': dict(rot=math.pi, d=HY, u=(-HX, HX), win=[(-9.0, True), (9.0, False)]),
         'left': dict(rot=-math.pi / 2, d=HX, u=(-HY, HY), win=[(-11.0, True), (-3.6, True), (3.6, False),
                                                                 (11.0, True)]),
@@ -709,15 +815,29 @@ for k, spec in walls.items():
     full = k == 'front'
     wall(spec['rot'], spec['d'], u0, u1, -1.2, Z1, holes, 'Mortar' if full else 'StoneM',
          skin=(spec['u'][0] + T, spec['u'][1] - T))
-    masonry(spec['rot'], spec['d'], spec['u'][0], spec['u'][1], -1.0, Z1 - 0.9, holes, seed=sum(map(ord, k)) * 7,
-            full=full, moss_to=1.6, prob=0.4, piece=3.2 if k == 'front' else 3.6, row=1.35 if k == 'front' else 1.5)
+    mu0, mu1 = spec['u']
+    if VAR == 'B':      # v4: skip the stretches hidden inside the round towers at the front corners
+        if k == 'front':
+            mu0, mu1 = -TCLIP, TCLIP
+        elif k == 'left':
+            mu1 = -FRONT - 5.0
+        elif k == 'right':
+            mu0 = FRONT + 5.0
+    masonry(spec['rot'], spec['d'], mu0, mu1, -1.0, Z1 - 0.9, holes, seed=sum(map(ord, k)) * 7,
+            full=full, moss_to=1.6, prob=0.25 if k == 'back' else 0.4, piece=3.2 if k == 'front' else 3.6, row=1.35 if k == 'front' else 1.5,
+            dirt_to=2.4)
+    if not full:       # v4: splash-dirt band (1.5 studs) over the plinth on the plain stone walls
+        for a, b in free_spans(spec['u'][0] - 0.5, spec['u'][1] + 0.5, holes, 0.9, 2.4):
+            wbox(spec['rot'], a, b, -spec['d'] - 0.04, -spec['d'] + 0.02, 0.9, 2.4, 'Dirt',
+                 drop=('+y', '-z', '+z', '-x', '+x'))
     # plinth course (a proud dark band at the foot) and a moulded string course at the top of the stone storey
     for a, b in free_spans(spec['u'][0] - 0.5, spec['u'][1] + 0.5, holes, -1.0, 1.0):
         wbox(spec['rot'], a, b, -spec['d'] - 0.5, -spec['d'] + 0.02, -1.4, 0.9, 'StoneD', drop=('+y',))
     wbox(spec['rot'], spec['u'][0] - 0.45, spec['u'][1] + 0.45, -spec['d'] - 0.45, -spec['d'] + 0.02, Z1 - 0.9, Z1,
          'StoneL', drop=('+y',))
     for u, lit in spec['win']:
-        window(spec['rot'], spec['d'], u, LOW['zb'], LOW['w'], LOW['h'], lit, shutters=False, stone=True)
+        window(spec['rot'], spec['d'], u, LOW['zb'], LOW['w'], LOW['h'], lit, shutters=False, stone=True,
+               streak_v=0.24 if full else 0.05)
 
 def inner_posts(rot, d, u0, u1, holes, step=4.6):
     """Timber posts on the inner face of the stone walls, from the wainscot to the ceiling, plus a wall plate."""
@@ -732,6 +852,8 @@ def inner_posts(rot, d, u0, u1, holes, step=4.6):
 
 for sx in (-1, 1):
     for sy in (-1, 1):
+        if VAR == 'B' and sy < 0:
+            continue        # v4: the front corners are inside the round towers
         quoins(sx * (HX + 0.25), sy * (HY + 0.25), sx, sy, -0.9, Z1 - 0.9, seed=7 + sx + 3 * sy)
 
 # portal: arch infill (spandrels), voussoirs with a big keystone, deep reveals, fanlight, open doors
@@ -959,55 +1081,97 @@ _sec('fireplace')
 # the great fireplace in FIRE_WALL: stone breast with a mantel, firebox in the wall, logs, embers, flames
 fw = walls[FIRE_WALL]
 FR, FD = fw['rot'], fw['d']
-# v3: open firebox (v2 hid the fire behind a solid breast): two cheeks, a lintel, a sooty back plate in the wall
+# v4: a big hearth ~8.2 wide x 7 tall: coursed stone cheeks, a heavy lintel and mantel, a tapering stone hood (okap)
+# up to z 9.6 and the chimney breast to the ceiling; soot on the firebox, under the lintel and up the hood front.
+# Flames: edges #FF7A30, body #FFB35C, core #FFD08A (never white).
+V0 = -FD + T                     # inner face of the wall
+INV = (-math.sin(FR), math.cos(FR), 0.0)      # direction into the hall
+CW = 1.3                         # cheek width
 for sgn in (-1, 1):
-    a, b = sorted((sgn * FIRE_W / 2, sgn * (FIRE_W / 2 + 1.6)))
-    wbox(FR, a, b, -FD + T, -FD + T + 1.4, 0.0, FIRE_H, 'StoneM', drop=('-z', '+z'))
+    a, b = sorted((sgn * FIRE_W / 2, sgn * (FIRE_W / 2 + CW)))
+    wbox(FR, a, b, V0, V0 + 1.5, 0.0, FIRE_H, 'StoneW', drop=('-z', '+z', '-y'))
+    for k in range(4):       # proud coursed blocks on the cheek front, alternating long/short
+        z = 0.1 + k * 1.18
+        la = 0.0 if k % 2 else 0.25
+        aa, bb_ = sorted((sgn * (FIRE_W / 2 + la), sgn * (FIRE_W / 2 + CW + 0.08)))
+        wbox(FR, aa, bb_, V0 + 1.5, V0 + 1.62, z, z + 1.08, ('StoneL', 'StoneM')[k % 2], drop=('-y',))
     a, b = sorted((sgn * FIRE_W / 2, sgn * (FIRE_W / 2 - 0.1)))
-    wbox(FR, a, b, -FD + 0.2, -FD + T + 1.4, 0.0, FIRE_H, 'Soot', drop=('-z', '+z'))
-wbox(FR, -FIRE_W / 2 - 1.6, FIRE_W / 2 + 1.6, -FD + T, -FD + T + 1.4, FIRE_H, FIRE_H + 0.6, 'StoneM')
-wbox(FR, -FIRE_W / 2, FIRE_W / 2, -FD + 0.2, -FD + T + 1.4, FIRE_H - 0.1, FIRE_H, 'Soot', drop=('+z',))
+    wbox(FR, a, b, -FD + 0.2, V0 + 1.5, 0.0, FIRE_H, 'Soot', drop=('-z', '+z'))
+    cyl(0.12, 1.2, L(FR, sgn * 1.6, V0 + 0.9, 0.0), 'Iron', segs=4)                    # andirons
+    cbox((0.2, 1.4, 0.2), L(FR, sgn * 1.6, V0 + 0.5, 1.2), 'Iron', rot=(0, 0, FR))
+LW = FIRE_W / 2 + CW + 0.1
+wbox(FR, -LW, LW, V0, V0 + 1.7, FIRE_H, FIRE_H + 0.85, 'StoneM', drop=('-y',))              # lintel
+wbox(FR, -0.6, 0.6, V0 + 1.7, V0 + 1.82, FIRE_H - 0.1, FIRE_H + 0.95, 'StoneL', drop=('-y',))   # key block
+wbox(FR, -FIRE_W / 2, FIRE_W / 2, -FD + 0.2, V0 + 1.5, FIRE_H - 0.1, FIRE_H, 'Soot', drop=('+z',))
 wbox(FR, -FIRE_W / 2, FIRE_W / 2, -FD + 0.0, -FD + 0.25, 0.0, FIRE_H, 'Soot', drop=('-z',))
-wbox(FR, -FIRE_W / 2 - 2.0, FIRE_W / 2 + 2.0, -FD + T, -FD + T + 2.0, FIRE_H + 0.6, FIRE_H + 1.3, 'StoneL')
-wbox(FR, -FIRE_W / 2 - 1.2, FIRE_W / 2 + 1.2, -FD + T, -FD + T + 1.0, FIRE_H + 1.3, Z1 - 0.6, 'StoneW', drop=('+z',))
-for k in range(6):      # proud courses on the breast
-    z = FIRE_H + 1.5 + k * 1.0
-    if z > Z1 - 1.3:
-        break
-    wbox(FR, -FIRE_W / 2 - 1.0 + (k % 2) * 0.6, FIRE_W / 2 + 1.0 - (k % 2) * 0.6, -FD + T + 0.95, -FD + T + 1.15,
-         z, z + 0.85, ('StoneL', 'StoneM')[k % 2], drop=('-y',))
-# firebox floor (in the wall thickness and behind it, the chimney carries it outside)
-wbox(FR, -FIRE_W / 2, FIRE_W / 2, -FD + 0.2, -FD + T + 1.5, -0.1, 0.15, 'StoneD')
+MZ = FIRE_H + 0.85
+wbox(FR, -LW - 0.4, LW + 0.4, V0, V0 + 2.15, MZ, MZ + 0.45, 'StoneL', drop=('-y',))         # mantel shelf
+# the hood: a frustum against the wall, 8.0 -> 5.0 wide, 1.9 -> 1.0 deep, z MZ+0.45 .. 9.6
+HZ0, HZ1 = MZ + 0.45, 9.6
+bmh = bmesh.new()
+hv = [bmh.verts.new(L(FR, u_, v_, z_)) for (u_, v_, z_) in (
+    (-4.0, V0, HZ0), (4.0, V0, HZ0), (4.0, V0 + 1.9, HZ0), (-4.0, V0 + 1.9, HZ0),
+    (-2.5, V0, HZ1), (2.5, V0, HZ1), (2.5, V0 + 1.0, HZ1), (-2.5, V0 + 1.0, HZ1))]
+for f_ in ((3, 2, 6, 7), (2, 1, 5, 6), (0, 3, 7, 4), (7, 6, 5, 4), (0, 1, 2, 3)):
+    bmh.faces.new([hv[i] for i in f_])
+bmesh.ops.recalc_face_normals(bmh, faces=bmh.faces)
+link(bmh, 'StoneW')
+# a moulded band round the hood top, then the chimney breast to the ceiling
+wbox(FR, -2.75, 2.75, V0, V0 + 1.2, HZ1 - 0.05, HZ1 + 0.35, 'StoneL', drop=('-y',))
+wbox(FR, -2.4, 2.4, V0, V0 + 0.95, HZ1 + 0.35, Z1 - 0.6, 'StoneW', drop=('+z', '-y'))
+for k in range(2):
+    z = HZ1 + 0.55 + k * 0.85
+    wbox(FR, -2.2 + (k % 2) * 0.5, 2.2 - (k % 2) * 0.5, V0 + 0.95, V0 + 1.07, z, z + 0.75, ('StoneM', 'StoneL')[k % 2],
+         drop=('-y',))
+
+
+def hood_pt(u_, z_, out=0.03):
+    """A point on the hood front slope (plus a small offset outwards)."""
+    t_ = (z_ - HZ0) / (HZ1 - HZ0)
+    return L(FR, u_ * (1 - 0.0 * t_), V0 + 1.9 + (1.0 - 1.9) * t_ + out, z_)
+
+
+# soot: a dark tongue up the lintel front and the hood (wide at the bottom, ragged and narrow at the top)
+quad((L(FR, -3.3, V0 + 1.73, FIRE_H + 0.02), L(FR, 3.3, V0 + 1.73, FIRE_H + 0.02), L(FR, 2.4, V0 + 1.73, MZ - 0.02),
+      L(FR, -2.4, V0 + 1.73, MZ - 0.02)), 'Soot', face=INV)
+quad((L(FR, -2.8, V0 + 2.16, MZ + 0.05), L(FR, 2.8, V0 + 2.16, MZ + 0.05), L(FR, 2.2, V0 + 2.16, MZ + 0.42),
+      L(FR, -2.2, V0 + 2.16, MZ + 0.42)), 'Soot', face=INV)        # mantel front blackened
+for (u0_, u1_, ztop_) in ((-3.6, 3.6, HZ0 + 0.9), (-3.2, -0.6, HZ0 + 2.0), (0.8, 3.0, HZ0 + 2.4), (-2.6, -1.2, HZ1 - 0.4),
+                          (1.4, 2.4, HZ1 - 0.1), (-0.7, 0.6, HZ1 - 0.2)):
+    pts_ = [hood_pt(u0_, HZ0 + 0.02), hood_pt(u1_, HZ0 + 0.02), hood_pt((u0_ + u1_) / 2 + 0.25, ztop_),
+            hood_pt((u0_ + u1_) / 2 - 0.25, ztop_)]
+    quad(pts_, 'Soot', face=INV)
+# firebox floor (in the wall thickness and behind it, the chimney carries it outside), hearth stone in front
+wbox(FR, -FIRE_W / 2, FIRE_W / 2, -FD + 0.2, V0 + 1.5, -0.1, 0.15, 'StoneD')
+wbox(FR, -LW, LW, V0 + 1.5, V0 + 3.0, -0.1, 0.12, 'StoneD', drop=('-z',))
 for i in range(3):
-    p = L(FR, -1.4 + i * 1.4, -FD + T + 0.5, 0.55)
+    p = L(FR, -1.4 + i * 1.4, V0 + 0.5, 0.55)
     cbox((2.6, 0.7, 0.7), p, 'Wood', rot=(0.3 * (i - 1), 0, FR + 0.2 * (i - 1)))
-p = L(FR, 0, -FD + T + 0.4, 0.2)
-cbox((4.2, 1.8, 0.35), p, 'Ember', rot=(0, 0, FR))
-for i, (u, hh) in enumerate(((-1.4, 2.0), (0.0, 2.8), (1.3, 2.2), (-0.6, 1.5), (0.7, 1.7))):
-    p = L(FR, u, -FD + T + 0.3 + (i % 2) * 0.35, 0.6)
-    cyl(0.6 if i < 3 else 0.4, hh, p, 'Flame', segs=5, r2=0.0)
-    if i == 1:
-        cyl(0.35, hh * 0.55, (p[0], p[1], p[2] + 0.05), 'Core', segs=5, r2=0.0)
-fp = L(FR, 0, -FD + T + 3.0, 2.8)
+p = L(FR, 0, V0 + 0.4, 0.2)
+cbox((4.4, 1.9, 0.35), p, 'Ember', rot=(0, 0, FR))
+for i, (u, hh, m_) in enumerate(((-1.9, 2.0, 'Ember'), (1.9, 1.8, 'Ember'), (-0.9, 3.0, 'Ember'), (0.9, 2.7, 'Ember'),
+                                 (0.1, 3.5, 'Ember'), (-0.5, 2.4, 'Flame'), (0.6, 2.2, 'Flame'), (0.0, 2.9, 'Flame'),
+                                 (-0.15, 1.6, 'Core'), (0.35, 1.3, 'Core'))):
+    r_ = 0.75 if m_ == 'Ember' else (0.55 if m_ == 'Flame' else 0.35)
+    p = L(FR, u, V0 + (0.35 if m_ == 'Ember' else 0.6 if m_ == 'Flame' else 0.8), 0.6)
+    cyl(r_, hh, p, m_, segs=5, r2=0.0, rot=(0, 0, i * 0.7))
+fp = L(FR, 0, V0 + 3.0, 2.8)
 lights.append((fp, 900.0, FIRE))
-# guild crest above the mantel: a big shield with the gold star, crossed axes behind it
-sp = L(FR, 0, -FD + T + 1.25, FIRE_H + 4.8)
+# guild crest leaning on the hood (resting on the mantel): a shield with the gold star, crossed axes behind it
+CZ = HZ0 + 1.6
+TILT = math.atan2(0.9, HZ1 - HZ0)
 for sgn in (-1, 1):
-    a0 = L(FR, sgn * 2.4, -FD + T + 1.2, FIRE_H + 2.6)
-    a1 = L(FR, -sgn * 2.4, -FD + T + 1.2, FIRE_H + 7.2)
-    seg_between(a0, a1, 0.13, 'Wood', segs=5)
-    bh = L(FR, -sgn * 2.1, -FD + T + 1.25, FIRE_H + 6.9)
-    cbox((1.2, 0.15, 1.4), bh, 'Iron', rot=(0, sgn * 0.8, FR))
-shield = [(-1.5, 1.6), (1.5, 1.6), (1.5, -0.2), (0.0, -2.0), (-1.5, -0.2)]
-prism(shield, 0.3, sp, 'BanBlue', rot=(0, 0, FR))
-prism([(x * 1.12, z * 1.1 - 0.02) for x, z in shield], 0.2, L(FR, 0, -FD + T + 1.15, FIRE_H + 4.8), 'Gold',
-      rot=(0, 0, FR))
+    seg_between(hood_pt(sgn * 2.0, CZ - 1.4, 0.12), hood_pt(-sgn * 2.0, CZ + 1.7, 0.12), 0.11, 'Wood', segs=5)
+    cbox((1.0, 0.14, 1.15), hood_pt(-sgn * 1.75, CZ + 1.45, 0.14), 'Iron', rot=(TILT, sgn * 0.8, FR))
+shield = [(-1.2, 1.25), (1.2, 1.25), (1.2, -0.15), (0.0, -1.6), (-1.2, -0.15)]
+prism(shield, 0.25, hood_pt(0, CZ, 0.42), 'BanBlue', rot=(TILT, 0, FR))
+prism([(x * 1.12, z * 1.1 - 0.02) for x, z in shield], 0.16, hood_pt(0, CZ, 0.27), 'Gold', rot=(TILT, 0, FR))
 star = []
 for i in range(10):
     a = math.pi / 2 + math.pi * i / 5
-    rr_ = 0.95 if i % 2 == 0 else 0.4
+    rr_ = 0.75 if i % 2 == 0 else 0.32
     star.append((rr_ * math.cos(a), rr_ * math.sin(a)))
-prism(star, 0.12, L(FR, 0, -FD + T + 1.45, FIRE_H + 5.0), 'Gold', rot=(0, 0, FR))
+prism(star, 0.1, hood_pt(0, CZ + 0.15, 0.58), 'Gold', rot=(TILT, 0, FR))
 
 
 _sec('treasury, clerk desk, maps, banners, chandeliers')
@@ -1067,39 +1231,112 @@ for zz in range(5):
         uu = su - 2.2 + kk * 0.73
         if rt.random() < 0.62:
             p = L(sw_rot, uu, -sw_d + T + 0.55, z + 0.3)
-            cyl(0.26, 0.9, (p[0], p[1], p[2]), 'Paper' if rt.random() < 0.6 else 'PaperD', segs=5,
+            cyl(0.26, 0.9, (p[0], p[1], p[2]), 'Paper' if rt.random() < 0.6 else 'PaperD', segs=4,
                 rot=(0, math.pi / 2, sw_rot + math.pi / 2))
 for uu in (su - 2.6, su, su + 2.6):
     wbox(sw_rot, uu - 0.12, uu + 0.12, -sw_d + T, -sw_d + T + 1.0, 0.0, 7.6, 'WoodD', drop=('-z',))
 
 
-def wall_map(rot, d, u, zc, w=4.4, h=3.0, seed=0):
-    """A parchment map on a wall: land patches, a sea, a road, red pins, a wooden roller top and bottom."""
+def wall_flat(rot, d, v, pts, m):
+    """A flat ngon on an inner wall face (pts are (u, z)), facing into the hall."""
+    quad([L(rot, u_, -d + T + v, z_) for u_, z_ in pts], m, face=(-math.sin(rot), math.cos(rot), 0.0))
+
+
+def wall_frame(rot, d, u, zc, w, h, fw=0.28):
+    """A dark wooden picture frame (four mitred-looking bars, a lighter inner lip)."""
+    v0, v1 = -d + T, -d + T + 0.2
+    for (a_, b_, z0_, z1_) in ((u - w / 2 - fw, u + w / 2 + fw, zc + h / 2, zc + h / 2 + fw),
+                               (u - w / 2 - fw, u + w / 2 + fw, zc - h / 2 - fw, zc - h / 2),
+                               (u - w / 2 - fw, u - w / 2, zc - h / 2, zc + h / 2),
+                               (u + w / 2, u + w / 2 + fw, zc - h / 2, zc + h / 2)):
+        wbox(rot, a_, b_, v0, v1, z0_, z1_, 'WoodD', drop=('-y',))
+    wbox(rot, u - w / 2 - fw - 0.1, u + w / 2 + fw + 0.1, v0, v0 + 0.1, zc + h / 2 + fw, zc + h / 2 + fw + 0.12,
+         'Gold', drop=('-y', '-x', '+x'))
+
+
+def wall_map(rot, d, u, zc, w=4.4, h=3.0, seed=0, kind='map'):
+    """v4: framed, readable wall pieces. kind 'map': parchment with a jagged coast and sea, mountains, forests, a river,
+    towns and a red route to a pin, a compass star; kind 'charter': a guild charter with lines of text, a red seal and
+    ribbon; kind 'bounty': a sheet of notices pinned on a board."""
     r = random.Random(seed)
-    v = -d + T + 0.08
-    wbox(rot, u - w / 2, u + w / 2, -d + T, v, zc - h / 2, zc + h / 2, 'PaperD', drop=('-y',))
-    wbox(rot, u - w / 2 + 0.3, u - w / 2 + 0.3 + w * 0.35, v - 0.02, v + 0.03, zc - h / 2 + 0.3, zc + h / 2 - 0.3,
-         'MapSea', drop=('-y',))
-    for k in range(3):
-        uu = u + r.uniform(-w * 0.2, w * 0.35)
-        zz = zc + r.uniform(-h * 0.3, h * 0.3)
-        wbox(rot, uu - 0.6, uu + 0.6, v - 0.02, v + 0.04, zz - 0.4, zz + 0.4, 'MapLand', drop=('-y',))
-        wbox(rot, uu - 0.08, uu + 0.08, v, v + 0.25, zz - 0.08, zz + 0.08, 'Seal')
-    wbeam(rot, (u - w * 0.4, zc - h * 0.3), (u + w * 0.4, zc + h * 0.25), v, v + 0.04, 0.08, 'Ink')
-    for zz in (zc - h / 2, zc + h / 2):
-        p = L(rot, u, -d + T + 0.2, zz)
-        cyl(0.18, w + 0.6, (p[0] - (w / 2 + 0.3) * math.cos(rot), p[1] - (w / 2 + 0.3) * math.sin(rot), p[2]), 'Wood',
-            segs=5, rot=(0, math.pi / 2, rot))
+    wall_frame(rot, d, u, zc, w, h)
+    a_, b_, z0_, z1_ = u - w / 2, u + w / 2, zc - h / 2, zc + h / 2
+    wall_flat(rot, d, 0.08, ((a_, z0_), (b_, z0_), (b_, z1_), (a_, z1_)), 'PaperD' if kind != 'charter' else 'Paper')
+    if kind == 'map':
+        # sea on the left: a ragged coastline from top to bottom
+        coast = []
+        n = 9
+        for i in range(n + 1):
+            zz = z1_ - 0.15 - (h - 0.3) * i / n
+            coast.append((a_ + w * (0.3 + 0.12 * math.sin(i * 1.7 + seed) + r.uniform(-0.05, 0.05)), zz))
+        wall_flat(rot, d, 0.1, [(a_ + 0.15, z1_ - 0.15)] + coast[:1] + coast[1:] + [(a_ + 0.15, z0_ + 0.15)], 'MapSea')
+        # an island
+        ic = (a_ + w * 0.12, zc - h * 0.15)
+        wall_flat(rot, d, 0.12, [(ic[0] + 0.32 * math.cos(t_ * 1.05), ic[1] + 0.22 * math.sin(t_ * 1.05))
+                                 for t_ in range(6)], 'MapLand')
+        # forest patches (green blobs) and mountain chain (dark triangles with pale caps)
+        for k in range(3):
+            fc = (a_ + w * r.uniform(0.5, 0.85), zc + h * r.uniform(-0.35, 0.05))
+            wall_flat(rot, d, 0.1, [(fc[0] + 0.38 * math.cos(t_ * 0.9) * (1 + 0.2 * (t_ % 2)),
+                                     fc[1] + 0.25 * math.sin(t_ * 0.9)) for t_ in range(7)], 'MapLand')
+        for k in range(5):
+            mx_ = a_ + w * (0.45 + k * 0.09)
+            mz_ = zc + h * (0.18 + 0.08 * math.sin(k * 2.1))
+            wall_flat(rot, d, 0.12, ((mx_ - 0.24, mz_), (mx_ + 0.24, mz_), (mx_, mz_ + 0.42)), 'Ink')
+            wall_flat(rot, d, 0.13, ((mx_ - 0.08, mz_ + 0.28), (mx_ + 0.08, mz_ + 0.28), (mx_, mz_ + 0.42)), 'Paper')
+        # river from the mountains to the sea
+        rp = [(a_ + w * (0.62 - 0.08 * i), zc + h * (0.12 - 0.12 * i) + 0.1 * math.sin(i * 2.0)) for i in range(4)]
+        for p0_, p1_ in zip(rp, rp[1:]):
+            wbeam(rot, p0_, p1_, -d + T + 0.1, -d + T + 0.13, 0.08, 'MapSea', drop=('-y',))
+        # towns (dark squares) and a dashed red route ending at a pin
+        towns = [(a_ + w * 0.42, zc - h * 0.25), (a_ + w * 0.7, zc - h * 0.3), (a_ + w * 0.82, zc + h * 0.3)]
+        for tx_, tz_ in towns:
+            wall_flat(rot, d, 0.12, ((tx_ - 0.1, tz_ - 0.1), (tx_ + 0.1, tz_ - 0.1), (tx_ + 0.1, tz_ + 0.1),
+                                     (tx_ - 0.1, tz_ + 0.1)), 'Ink')
+        for (p0_, p1_) in zip(towns, towns[1:]):
+            for k in range(4):
+                f0, f1 = k / 4 + 0.04, k / 4 + 0.16
+                q0 = (p0_[0] + (p1_[0] - p0_[0]) * f0, p0_[1] + (p1_[1] - p0_[1]) * f0)
+                q1 = (p0_[0] + (p1_[0] - p0_[0]) * f1, p0_[1] + (p1_[1] - p0_[1]) * f1)
+                wbeam(rot, q0, q1, -d + T + 0.1, -d + T + 0.14, 0.07, 'Seal', drop=('-y',))
+        pz = towns[-1]
+        cyl(0.13, 0.3, L(rot, pz[0], -d + T + 0.1, pz[1]), 'Seal', segs=5,
+            rot=(-math.pi / 2, 0, rot))
+        # compass star in the sea corner
+        cc = (a_ + 0.55, z1_ - 0.55)
+        st = []
+        for i in range(8):
+            ang = math.pi / 2 + math.pi * i / 4
+            rr_ = 0.42 if i % 2 == 0 else 0.13
+            st.append((cc[0] + rr_ * math.cos(ang), cc[1] + rr_ * math.sin(ang)))
+        wall_flat(rot, d, 0.13, st, 'Paper')
+    elif kind == 'charter':
+        # title band, lines of text, a big red seal with a ribbon at the foot
+        wall_flat(rot, d, 0.1, ((a_ + 0.4, z1_ - 0.6), (b_ - 0.4, z1_ - 0.6), (b_ - 0.4, z1_ - 0.3), (a_ + 0.4, z1_ - 0.3)),
+                  'Ink')
+        zz = z1_ - 0.95
+        while zz > z0_ + 0.9:
+            ln = w - 0.8 - (r.uniform(0.0, 1.2) if r.random() < 0.3 else 0.0)
+            wall_flat(rot, d, 0.1, ((a_ + 0.4, zz), (a_ + 0.4 + ln, zz), (a_ + 0.4 + ln, zz + 0.09), (a_ + 0.4, zz + 0.09)),
+                      'Ink')
+            zz -= 0.28
+        sc = (b_ - 0.8, z0_ + 0.55)
+        wall_flat(rot, d, 0.11, ((sc[0] - 0.12, sc[1] - 0.15), (sc[0] - 0.3, sc[1] - 0.7), (sc[0] - 0.05, sc[1] - 0.6),
+                                 (sc[0] + 0.05, sc[1] - 0.6), (sc[0] + 0.3, sc[1] - 0.7), (sc[0] + 0.12, sc[1] - 0.15)),
+                  'BanRed')
+        cyl(0.32, 0.1, L(rot, sc[0], -d + T + 0.1, sc[1]), 'Seal', segs=8, rot=(-math.pi / 2, 0, rot))
+        wall_flat(rot, d, 0.1, ((a_ + 0.4, z0_ + 0.45), (a_ + 1.8, z0_ + 0.45), (a_ + 1.8, z0_ + 0.52),
+                                (a_ + 0.4, z0_ + 0.52)), 'Ink')
 
 
 if LONG_X:
     bw_ = walls['back']
     wall_map(bw_['rot'], HY, 8.0, 6.8, w=5.2, h=3.6, seed=1)
-    wall_map(bw_['rot'], HY, 0.0, 6.8, w=4.0, h=3.0, seed=2)
+    wall_map(bw_['rot'], HY, 0.0, 6.8, w=3.0, h=3.6, seed=2, kind='charter')
     wall_map(walls['left']['rot'], HX, 0.0, 7.0, w=4.4, h=3.0, seed=3)
 else:
-    wall_map(walls['left']['rot'], HX, 0.0, 7.0, w=4.2, h=3.4, seed=1)
-    wall_map(walls['left']['rot'], HX, 7.3, 6.8, w=3.6, h=2.6, seed=2)
+    wall_map(walls['left']['rot'], HX, 0.0, 7.0, w=4.4, h=3.2, seed=1)
+    wall_map(walls['left']['rot'], HX, 7.3, 6.9, w=2.6, h=3.4, seed=2, kind='charter')
     wall_map(walls['right']['rot'], HX, 7.3, 7.0, w=4.4, h=3.0, seed=3)
 
 # hanging banners inside from the summer beam(s), over the table
@@ -1173,18 +1410,41 @@ bb(TX0 - 1.8, TX1 + 1.8, TY0 - 2.2, TY1 + 2.2, 0.0, 0.06, 'RugA', drop=('-z',)) 
 bb(-1.6, 1.6, IY0 + 0.2, (TY0 - 2.4) if LONG_X else (TY0 - 2.0), 0.0, 0.05, 'RugB', drop=('-z',))
 # weapon racks and shields on the walls (left wall), a suit-of-armour stand by the door (left)
 rw = walls['left']
+RN = (-math.sin(rw['rot']), math.cos(rw['rot']), 0.0)
 for k, u in enumerate((-8.0, 8.0) if LONG_X else (-7.3, 14.2)):
-    p = L(rw['rot'], u, -HX + T + 0.25, 6.4)
-    sh = [(-0.9, 0.9), (0.9, 0.9), (0.9, -0.1), (0.0, -1.2), (-0.9, -0.1)]
-    prism(sh, 0.25, p, BAN_M[(k + 2) % 6], rot=(0, 0, rw['rot']))
-    prism([(x * 1.12, z * 1.1) for x, z in sh], 0.15, L(rw['rot'], u, -HX + T + 0.12, 6.4), 'Iron',
-          rot=(0, 0, rw['rot']))
-    ico(0.3, L(rw['rot'], u, -HX + T + 0.45, 6.5), 'Gold', sub=0)
+    # v4: a heater shield (field, iron rim, gold boss and a gold band) over a pair of crossed weapons
+    zc = 6.4
+    vb = -HX + T + 0.12
     for sgn in (-1, 1):
-        seg_between(L(rw['rot'], u + sgn * 1.6, -HX + T + 0.15, 4.4), L(rw['rot'], u - sgn * 1.6, -HX + T + 0.15, 8.6),
-                    0.09, 'Wood', segs=4)
-        q = L(rw['rot'], u - sgn * 1.55, -HX + T + 0.15, 8.5)
-        cbox((0.25, 0.08, 1.3), q, 'Iron', rot=(0, 0, rw['rot']))
+        p0, p1 = (u + sgn * 1.7, zc - 2.0), (u - sgn * 1.7, zc + 2.1)
+        dd_ = Vector((p1[0] - p0[0], p1[1] - p0[1])).normalized()
+        if k == 0:     # swords: blade, crossguard, leather grip, gold pommel
+            gp = (p0[0] + dd_.x * 0.9, p0[1] + dd_.y * 0.9)
+            wbeam(rw['rot'], gp, p1, vb - 0.02, vb + 0.06, 0.32, 'Pewter', drop=('-y',))
+            wbeam(rw['rot'], p0, gp, vb - 0.04, vb + 0.1, 0.18, 'Leather', drop=('-y',))
+            cq = (gp[0] - dd_.y * 0.6, gp[1] + dd_.x * 0.6)
+            cr = (gp[0] + dd_.y * 0.6, gp[1] - dd_.x * 0.6)
+            wbeam(rw['rot'], cq, cr, vb - 0.04, vb + 0.12, 0.16, 'Iron', drop=('-y',))
+            ico(0.17, L(rw['rot'], p0[0], vb + 0.05, p0[1]), 'Gold', sub=0)
+        else:          # bearded axes: haft and an iron head at the top end
+            wbeam(rw['rot'], p0, p1, vb - 0.04, vb + 0.1, 0.16, 'Wood', drop=('-y',))
+            hc = (p1[0] - dd_.x * 0.5, p1[1] - dd_.y * 0.5)
+            side = (-dd_.y * sgn, dd_.x * sgn)
+            head = [(hc[0] - dd_.x * 0.35, hc[1] - dd_.y * 0.35), (hc[0] + dd_.x * 0.35, hc[1] + dd_.y * 0.35),
+                    (hc[0] + dd_.x * 0.6 + side[0] * 0.95, hc[1] + dd_.y * 0.6 + side[1] * 0.95),
+                    (hc[0] - dd_.x * 0.7 + side[0] * 0.85, hc[1] - dd_.y * 0.7 + side[1] * 0.85)]
+            wall_flat(rw['rot'], HX, 0.2, head, 'Iron')
+            wall_flat(rw['rot'], HX, 0.21, [head[2], head[3], ((head[2][0] + head[3][0]) / 2 - side[0] * 0.15,
+                                                               (head[2][1] + head[3][1]) / 2 - side[1] * 0.15)],
+                      'Pewter')
+    p = L(rw['rot'], u, -HX + T + 0.38, zc)
+    sh = [(-1.0, 1.0), (1.0, 1.0), (1.0, -0.1), (0.55, -0.85), (0.0, -1.3), (-0.55, -0.85), (-1.0, -0.1)]
+    prism(sh, 0.22, p, BAN_M[(k + 2) % 6], rot=(0, 0, rw['rot']))
+    prism([(x * 1.12, z * 1.1) for x, z in sh], 0.14, L(rw['rot'], u, -HX + T + 0.28, zc), 'Iron',
+          rot=(0, 0, rw['rot']))
+    wall_flat(rw['rot'], HX, 0.5, ((u - 1.0, zc + 0.05), (u + 1.0, zc + 0.05), (u + 1.0, zc + 0.45), (u - 1.0, zc + 0.45)),
+              'Gold')
+    ico(0.3, L(rw['rot'], u, -HX + T + 0.52, zc - 0.25), 'Gold', sub=0)
 # a bench and two barrels by the door
 bx = IX0 + 2.0
 bb(bx - 0.5, bx + 0.5, IY0 + 1.0, IY0 + 6.0, 1.5, 1.8, 'Furn')
@@ -1259,11 +1519,11 @@ if VAR == 'A':
     door_up = True
 else:
     up = {
-        'front': dict(rot=0.0, d=HY, u=(-HX, HX), win=[(-8.5, True), (-4.0, False), (4.0, True), (8.5, True)]),
+        'front': dict(rot=0.0, d=HY, u=(-HX, HX), win=[(-8.5, True), (-4.0, False), (4.0, True), (8.5, 'closed')]),
         'back': dict(rot=math.pi, d=HY, u=(-HX, HX), win=[(-7.0, True), (7.0, False)]),
         'left': dict(rot=-math.pi / 2, d=HX, u=(-HY, HY), win=[(-11.0, False), (-3.6, True), (3.6, True),
                                                                 (11.0, False)]),
-        'right': dict(rot=math.pi / 2, d=HX, u=(-HY, HY), win=[(-11.0, True), (-3.6, True), (3.6, False),
+        'right': dict(rot=math.pi / 2, d=HX, u=(-HY, HY), win=[(-11.0, True), (-3.6, 'closed'), (3.6, False),
                                                                 (11.0, True)]),
     }
     door_up = True
@@ -1274,10 +1534,13 @@ for k, spec in up.items():
     u0, u1 = spec['u']
     if k in ('left', 'right'):
         u0, u1 = u0 + T, u1 - T
+    fu0, fu1 = spec['u']
+    if VAR == 'B' and k == 'front':
+        u0, u1 = fu0, fu1 = -TCLIP - 0.3, TCLIP + 0.3
     wall(spec['rot'], spec['d'], u0, u1, Z1, Z2, holes, 'Plaster', bands=())
-    framing(spec['rot'], spec['d'], spec['u'][0], spec['u'][1], Z1, Z2, holes, rails=[Z1 + 1.3], seed=sum(map(ord, k)))
+    framing(spec['rot'], spec['d'], fu0, fu1, Z1, Z2, holes, rails=[Z1 + 1.3], seed=sum(map(ord, k)))
     for u, lit in spec['win']:
-        window(spec['rot'], spec['d'], u, UPW['zb'], UPW['w'], UPW['h'], lit, shutters=True, inner=True)
+        window(spec['rot'], spec['d'], u, UPW['zb'], UPW['w'], UPW['h'], lit, shutters=True, inner=False)
     # grime band at the foot of the upper walls (rain splash on the plaster above the stone string course)
     for a, b in free_spans(spec['u'][0] + 0.5, spec['u'][1] - 0.5, holes, Z1, Z1 + 0.9):
         wbox(spec['rot'], a, b, -spec['d'] - 0.03, -spec['d'] + 0.02, Z1 + 0.5, Z1 + 1.3, 'Grime', drop=('+y',))
@@ -1478,6 +1741,26 @@ for dx in (-0.7, 0.7):
     cyl(0.45, 1.4, (mxc + (dx if VAR == 'A' else 0), myc + (0 if VAR == 'A' else dx), ztop + 0.6), 'StoneD', segs=6)
     cyl(0.35, 0.2, (mxc + (dx if VAR == 'A' else 0), myc + (0 if VAR == 'A' else dx), ztop + 1.9), 'Soot', segs=6)
 bb(cx0 - 0.02, cx1 + 0.02, cy0 - 0.02, cy1 + 0.02, ztop - 2.5, ztop, 'Soot', drop=('-z', '+z'))
+# v4: ragged soot tongues running down from the sooty top on the three outer faces, soot on the cap round the pots
+rcs = random.Random(19)
+for (fx, fy) in ((0, 1), (1, 0), (-1, 0)) if VAR == 'B' else ((1, 0), (0, 1), (0, -1)):
+    for k in range(3):
+        f = (k + 0.5) / 3 + rcs.uniform(-0.08, 0.08)
+        ln = rcs.uniform(1.2, 3.2)
+        ww = rcs.uniform(0.35, 0.6)
+        if fy:
+            x_ = cx0 + (cx1 - cx0) * f
+            y_ = (cy1 + 0.2) if fy > 0 else (cy0 - 0.2)
+            pts_ = [(x_ - ww, y_, ztop - 2.45), (x_ + ww, y_, ztop - 2.45), (x_ + 0.08, y_, ztop - 2.5 - ln),
+                    (x_ - 0.08, y_, ztop - 2.5 - ln)]
+        else:
+            y_ = cy0 + (cy1 - cy0) * f
+            x_ = (cx1 + 0.03) if fx > 0 else (cx0 - 0.03)
+            pts_ = [(x_, y_ - ww, ztop - 2.45), (x_, y_ + ww, ztop - 2.45), (x_, y_ + 0.08, ztop - 2.5 - ln),
+                    (x_, y_ - 0.08, ztop - 2.5 - ln)]
+        quad(pts_, 'Soot', face=(fx, fy, 0))
+quad(((cx0 - 0.2, cy0 - 0.2, ztop + 0.61), (cx1 + 0.2, cy0 - 0.2, ztop + 0.61), (cx1 + 0.2, cy1 + 0.2, ztop + 0.61),
+      (cx0 - 0.2, cy1 + 0.2, ztop + 0.61)), 'Soot', face=(0, 0, 1))
 
 
 # ================================================================ towers
@@ -1605,16 +1888,41 @@ else:
         z = PLAT - 2.0
         k = 0
         bands = 0
-        cyl(TR - 0.1, TZ - z, (tx, ty, z), 'Mortar', segs=12, caps=False)
+        cyl(TR - 0.08, TZ - z, (tx, ty, z), 'Mortar', segs=24, caps=False)
+        # v4: real coursed blocks (running bond: every other course shifted by half a block), each block proud of the
+        # mortar core by 0.08-0.2 (at most 0.15 past the tower face), joints 0.12; the hidden quarter inside the hall
+        # is skipped. The foot (z 0-2 over the terrace) is a band of soot-dark and mossy stones.
+        NB = 12
+        step_a = 2 * math.pi / NB
+        gap_a = 0.12 / TR
         while z < TZ - 0.5:
-            h = 1.35
-            rr_ = TR + (0.12 if k % 2 else 0.02)
-            tone = ('StoneM', 'StoneW', 'StoneL', 'StoneD')[rt_.randrange(4)]
-            if z < PLAT + 1.2:
-                tone = 'Moss' if rt_.random() < 0.3 else 'StoneD'
-            cyl(rr_, h - 0.12, (tx, ty, z + 0.06), tone, segs=12, caps=False, rot=(0, 0, (k % 2) * math.pi / 12))
+            h = 1.35 if z > PLAT + 0.5 else (PLAT + 0.5 - z + 0.7)
+            off = (k % 2) * step_a / 2 + 0.05 * sx
+            for i in range(NB):
+                a0 = off + i * step_a + gap_a / 2
+                a1 = a0 + step_a - gap_a
+                am = (a0 + a1) / 2
+                mx_, my_ = tx + TR * math.cos(am), ty + TR * math.sin(am)
+                if -HX + 0.3 < mx_ < HX - 0.3 and my_ > FRONT + 0.3 and \
+                        z + h < Z2 + (HX - abs(mx_)) * math.tan(PITCH) - 0.3:
+                    continue        # inside the hall walls or under its roof
+                if rt_.random() < 0.12:     # one block in eight is a long one (two bays, no joint): breaks the grid
+                    a1 = min(a1 + step_a * 0.5, off + (i + 1) * step_a + step_a / 2 - gap_a / 2)
+                tone = ('StoneM', 'StoneW', 'StoneL', 'StoneM', 'StoneD')[rt_.randrange(5)]
+                zr = z - PLAT
+                if zr < 2.0:
+                    q = rt_.random()
+                    tone = 'Soot' if q < 0.3 else ('Moss' if q < 0.55 else ('Dirt' if q < 0.8 else 'StoneD'))
+                elif zr < 3.4 and rt_.random() < 0.45:
+                    tone = 'Dirt' if rt_.random() < 0.6 else 'Moss'
+                arc_block(tx, ty, TR + rt_.uniform(0.0, 0.12), a0, a1, z + 0.06, z + h - 0.06, tone)
             z += h
             k += 1
+        # moss clumps and a soot skirt where the tower meets the paving
+        for i in range(3):
+            a = -math.pi / 2 + sx * (0.5 + i * 0.8)
+            ico(rt_.uniform(0.5, 0.8), (tx + (TR + 0.25) * math.cos(a), ty + (TR + 0.25) * math.sin(a), PLAT + 0.15),
+                'Moss' if i % 2 == 0 else 'Grass', sub=0, scale=(1.4, 1.0, 0.45), jitter=0.2, seed=300 + i + 10 * sx)
         # slit windows facing the street and the outside
         for (ang, zz, lit) in ((-math.pi / 2, 8.0, True), (-math.pi / 2 + sx * 0.9, 14.5, True),
                                (-math.pi / 2, 20.5, False), (math.pi / 2 + sx * 1.2, 12.0, True),
@@ -1627,7 +1935,7 @@ else:
         for i in range(12):
             a = 2 * math.pi * i / 12
             cbox((0.7, 1.2, 1.3), (tx + (TR + 0.4) * math.cos(a), ty + (TR + 0.4) * math.sin(a), TZ - 0.6), 'StoneL',
-                 rot=(0, 0, a + math.pi / 2))
+                 rot=(0, 0, a + math.pi / 2), drop=('+y',))
         cyl(TR + 1.0, 0.5, (tx, ty, TZ), 'WoodD', segs=12)
         cyl(TR + 0.8, 4.6, (tx, ty, TZ + 0.5), 'Plaster', segs=12, caps=False)
         for i in range(12):
@@ -1643,8 +1951,8 @@ else:
         CZ0, CZ1 = TZ + 5.0, TZ + 21.0
         cyl(TR + 2.2, 1.0, (tx, ty, CZ0 - 0.4), 'TEdge', segs=12, r2=TR + 1.8)
         cyl(TR + 1.8, CZ1 - CZ0 - 0.6, (tx, ty, CZ0 + 0.6), 'Roof2', segs=12, r2=0.0)
-        for kk in range(1, 9):
-            f = kk / 10.0
+        for kk in range(1, 7):
+            f = kk / 8.0
             rr_ = (TR + 1.8) * (1 - f) + 0.1
             cyl(rr_, 0.32, (tx, ty, CZ0 + 0.6 + (CZ1 - CZ0 - 0.6) * f - 0.16), ('TStrip', 'TEdge')[kk % 2],
                 segs=12, r2=rr_ - 0.18, caps=False)
@@ -1737,31 +2045,102 @@ cbox((1.6, 0.06, 0.6), (RBX, RBY - 0.22, PLAT + 5.15), 'Gold')
 bb(RBX + 3.3, RBX + 4.6, RBY - 0.1, RBY + 0.1, PLAT + 6.4, PLAT + 6.6, 'Metal')
 cbox((0.5, 0.5, 0.7), (RBX + 4.4, RBY, PLAT + 5.8), 'Flame')
 
-# dragon skull trophy on a stone plinth (right of the path), in its own local frame
+# dragon skull trophy on a dark stone plinth (right of the path), in its own local frame
+# v4: lofted skull (cranium, cheekbones, deep eye sockets under brow ridges, nasal pits), two rows of teeth with fangs,
+# an open lower jaw, ridged swept-back horns and a row of crest spikes; old bone #A89A80
 SKX, SKY = 10.0, CY0 + 6.0
-bb(SKX - 3.0, SKX + 3.0, SKY - 2.4, SKY + 2.4, PLAT, PLAT + 1.2, 'StoneM', bevel=0.1)
-bb(SKX - 3.3, SKX + 3.3, SKY - 2.7, SKY + 2.7, PLAT, PLAT + 0.4, 'StoneD')
-FRAME[0] = Matrix.Translation((SKX, SKY, PLAT + 1.2)) @ Matrix.Rotation(-0.55, 4, 'Z')
-ico(1.7, (0, 1.4, 1.9), 'Bone', sub=1, scale=(1.45, 1.5, 1.05), rot=(0, 0, 0))
-cyl(1.35, 4.2, (0, 0.9, 1.6), 'Bone', segs=6, r2=0.65, rot=(math.pi / 2, 0, 0), scale=(1.1, 0.75, 1.0))
-cbox((2.2, 1.2, 0.6), (0, 1.0, 2.55), 'Bone', rot=(0.15, 0, 0))           # brow ridge
+bb(SKX - 3.4, SKX + 3.4, SKY - 2.8, SKY + 2.8, PLAT - 0.2, PLAT + 0.35, 'StoneD', drop=('-z',))
+bb(SKX - 3.0, SKX + 3.0, SKY - 2.4, SKY + 2.4, PLAT + 0.35, PLAT + 1.05, 'StoneD', bevel=0.12)
+bb(SKX - 3.15, SKX + 3.15, SKY - 2.55, SKY + 2.55, PLAT + 1.05, PLAT + 1.35, 'Mortar', bevel=0.08)
+bb(SKX - 1.1, SKX + 1.1, SKY - 2.46, SKY - 2.38, PLAT + 0.5, PLAT + 0.9, 'Gold')          # bronze name plate
+for i, (dx, dy) in enumerate(((-3.2, -2.2), (2.9, 2.6), (-3.3, 1.4))):
+    ico(0.55, (SKX + dx, SKY + dy, PLAT + 0.05), 'Moss', sub=0, scale=(1.5, 1.0, 0.45), jitter=0.2, seed=500 + i)
+
+
+def loft(rings, m, cap0=True, cap1=True):
+    """Skin a list of equal-length closed rings (lists of xyz) into one mesh; optional end caps."""
+    bm = bmesh.new()
+    vv = [[bm.verts.new(p) for p in r] for r in rings]
+    n = len(rings[0])
+    for a_, b_ in zip(vv, vv[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a_[i], a_[j], b_[j], b_[i]))
+    if cap0:
+        bm.faces.new(vv[0][::-1])
+    if cap1:
+        bm.faces.new(vv[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    return link(bm, m)
+
+
+def skull_ring(y, w, top, bot, n=12, rr=None):
+    out = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        c, s_ = math.cos(a), math.sin(a)
+        z = (top + bot) / 2 + (top - bot) / 2 * s_
+        x = w * c * (1.0 if s_ > -0.2 else 0.85)          # flatter, narrower underside
+        j = rr.uniform(-0.05, 0.05) if rr else 0.0
+        out.append((x * (1 + j), y + j, z + j))
+    return out
+
+
+FRAME[0] = Matrix.Translation((SKX, SKY, PLAT + 1.35)) @ Matrix.Rotation(-0.55, 4, 'Z')
+rk = random.Random(81)
+SK = ((2.9, 0.55, 2.2, 1.3), (2.3, 1.55, 3.05, 0.85), (1.3, 1.95, 3.35, 0.85), (0.2, 1.8, 3.0, 0.85),
+      (-0.8, 1.25, 2.5, 0.95), (-2.0, 1.02, 2.2, 0.95), (-3.2, 0.88, 2.0, 0.95), (-3.95, 0.5, 1.65, 1.0))
+loft([skull_ring(y, w, t, b_, rr=rk) for y, w, t, b_ in SK], 'SkullB')
 for sx in (-1, 1):
-    ico(0.55, (sx * 1.05, 0.5, 2.25), 'Soot', sub=1, scale=(1.0, 1.2, 0.8))        # eye sockets
-    ico(0.22, (sx * 0.4, -3.0, 1.95), 'Soot', sub=0)                                 # nostrils
-    for k in range(5):                                                               # upper teeth
-        cyl(0.17, 0.75, (sx * (0.95 - k * 0.07), 0.2 - k * 0.75, 1.05), 'BoneD', segs=4, r2=0.0, rot=(math.pi, 0, 0))
-    # lower jaw resting open on the plinth
-    beam3((sx * 1.15, 1.5, 0.75), (sx * 0.55, -3.0, 0.3), 0.5, 0.6, 'BoneD')
-    for k in range(4):
-        cyl(0.15, 0.6, (sx * (0.95 - k * 0.12), 0.6 - k * 0.9, 0.6), 'BoneD', segs=4, r2=0.0)
-    # swept-back horns and a row of small spikes
-    pts_ = []
+    # eye socket: a deep dark hollow set into the side of the cranium, a heavy brow ridge over it, a bone rim below
+    ico(0.62, (sx * 1.42, 0.15, 2.3), 'Soot', sub=1, scale=(0.75, 1.25, 0.95))
+    beam3((sx * 1.05, 1.05, 2.95), (sx * 1.55, -0.75, 2.75), 0.75, 0.42, 'SkullB')
+    beam3((sx * 1.75, 0.95, 1.75), (sx * 1.45, -0.7, 1.7), 0.45, 0.35, 'SkullD')         # cheekbone under it
+    beam3((sx * 1.85, 2.2, 1.9), (sx * 1.8, 0.8, 1.8), 0.4, 0.4, 'SkullD')             # zygomatic arch to the back
+    ico(0.27, (sx * 0.38, -3.75, 1.85), 'Soot', sub=0, scale=(0.9, 1.4, 0.7))         # nasal pits
+    ico(0.35, (sx * 0.9, 2.4, 2.6), 'Soot', sub=0, scale=(0.6, 0.9, 0.9))             # temple hollow
+    # upper teeth along the jaw line, a big fang behind the snout tip
     for k in range(7):
-        t = k / 6
-        pts_.append((sx * (1.1 + 1.4 * t), 2.2 + 3.6 * t, 2.6 + 2.6 * math.sin(t * 2.2) - 0.8 * t))
-    curve_chain(pts_, 0.55, 0.06, 'BoneD', segs=6)
+        y = -3.6 + k * 0.55
+        w = SK[-1][1] + (SK[-4][1] - SK[-1][1]) * (k / 6) * 0.9
+        ln = 1.45 if k == 1 else rk.uniform(0.45, 0.8)
+        cyl(0.17 if k != 1 else 0.24, ln, (sx * (w - 0.12), y, 1.08), 'Tooth', segs=4, r2=0.0,
+            rot=(math.pi, sx * 0.12, 0))
+    # lower jaw: two mandibles from the hinge forward and down to a chin resting on the plinth, with teeth
+    hinge = (sx * 1.6, 1.4, 1.0)
+    mid = (sx * 1.05, -1.2, 0.45)
+    chin = (sx * 0.45, -3.5, 0.2)
+    beam3(hinge, mid, 0.5, 0.75, 'SkullD')
+    beam3(mid, chin, 0.45, 0.55, 'SkullD')
+    for k in range(6):
+        f = (k + 0.5) / 6
+        px = chin[0] + (mid[0] - chin[0]) * f * 1.4
+        py = chin[1] + (mid[1] - chin[1]) * f * 1.4
+        pz = chin[2] + (mid[2] - chin[2]) * f * 1.4 + 0.25
+        cyl(0.15 if k else 0.21, 1.15 if k == 0 else rk.uniform(0.4, 0.65), (px, py, pz), 'Tooth', segs=4, r2=0.0,
+            rot=(0, -sx * 0.1, 0))
+    # ridged horns sweeping back and up from behind the brow, crest spikes along the top of the skull
+    pts_ = []
+    for k in range(9):
+        t = k / 8
+        pts_.append((sx * (1.2 + 1.9 * t), 2.2 + 3.9 * t, 2.8 + 3.0 * math.sin(t * 2.3) - 1.0 * t))
+    curve_chain(pts_, 0.62, 0.06, 'SkullB', segs=7)
+    for k in (1, 2, 3, 4):
+        p0 = Vector(pts_[k])
+        d_ = (Vector(pts_[k + 1]) - p0).normalized()
+        rr_ = 0.62 + (0.06 - 0.62) * k / 8 + 0.07
+        bm_ = bmesh.new()
+        bmesh.ops.create_cone(bm_, cap_ends=False, segments=7, radius1=rr_, radius2=rr_ - 0.04, depth=0.18)
+        bmesh.ops.transform(bm_, matrix=Matrix.Translation(p0 + d_ * 0.3) @ d_.to_track_quat('Z', 'Y').to_matrix()
+                            .to_4x4(), verts=bm_.verts)
+        link(bm_, 'SkullD')
     for k in range(3):
-        cyl(0.2, 0.8, (sx * 1.3, 1.8 + k * 0.6, 2.3 + k * 0.1), 'Bone', segs=4, r2=0.0, rot=(-0.9, sx * 0.5, 0))
+        cyl(0.2, 0.75 - k * 0.12, (sx * 0.55, 1.6 + k * 0.6, 3.15 - k * 0.15), 'SkullD', segs=4, r2=0.0,
+            rot=(-0.85, sx * 0.35, 0))
+for k in range(3):                                                                # central crest
+    cyl(0.24, 0.9 - k * 0.15, (0.0, 1.1 + k * 0.7, 3.25 - k * 0.1), 'SkullB', segs=4, r2=0.0, rot=(-0.9, 0, 0))
+cbox((1.0, 1.6, 0.3), (0.0, -3.2, 2.0), 'SkullD', rot=(0.1, 0, 0))                    # nasal ridge
 FRAME[0] = None
 
 # giant horns on a timber trophy frame (right front corner), with two shields hanging from the beam
