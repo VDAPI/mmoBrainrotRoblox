@@ -1,10 +1,13 @@
 --!strict
 -- NPC trade (DESIGN §9, §13, §18): buying from Data/Shops (price from ShopPrice / ItemValue.buyPrice), selling
--- any item to any trader for its value (S31: Logic/ItemValue, the same function the tooltip uses), buying back the last 10 sold items (session only, state branch `buyback`), the
+-- any item to any trader for its value (S31: Logic/ItemValue, the same function the tooltip uses), the
 -- healer's free restore in the city and the backpack merchant's "buy and equip".
+-- Shop audit 2026-12-15 (Logic/ShopSell): the buyback list lives in the character (`buyback`: 20 items for 24 h, valuable
+-- ones never pushed out by junk; survives relogs and the Arena) and a purchase is returned for the full price within
+-- 5 minutes while unused and never worn (`bought`, "Refund"). "Sell junk" is a preview on the client that sells
+-- through `Sell`.
 -- Every operation validates the NPC distance and changes data in one step (ARCHITECTURE §10).
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
@@ -24,6 +27,7 @@ local Potions = require(Shared.Logic.Potions)
 local Rarities = require(Shared.Data.Rarities)
 local Rng = require(Shared.Logic.Rng)
 local ShopPrice = require(Shared.Logic.ShopPrice)
+local ShopSell = require(Shared.Logic.ShopSell)
 local Shops = require(Shared.Data.Shops)
 local Tidy = require(Shared.Logic.Tidy)
 local Types = require(Shared.Types)
@@ -37,7 +41,6 @@ local ShopService = {
 	Deps = {
 		"DataService", -- owner 2026-12-15: the account's daily shop counter (the Trainer's rusk)
 		"PlayerStateService",
-		"CharacterService",
 		"InventoryService",
 		"NpcService",
 		"ResourceService",
@@ -49,16 +52,10 @@ type ItemInstance = Types.ItemInstance
 
 local DataService: any
 local PlayerStateService: any
-local CharacterService: any
 local InventoryService: any
 local NpcService: any
 local ResourceService: any
 local StatService: any
-
--- Last sold items per player (newest first): { item, price, batch }. Audit 2026-12-15: `batch` marks the items of the
--- latest quick sale (they stay in the list together and BuybackBatch takes them back at once).
-type BuybackEntry = { item: ItemInstance, price: number, batch: boolean? }
-local buyback: { [Player]: { BuybackEntry } } = {}
 
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
@@ -71,13 +68,19 @@ local function addGold(player: Player, delta: number)
 	Analytics.gold(player, delta, balance, "shop")
 end
 
-local function publishBuyback(player: Player)
-	local list = {}
-	local entries: { BuybackEntry } = buyback[player] or {}
-	for _, entry in entries do
-		table.insert(list, { item = entry.item, price = entry.price, batch = entry.batch })
+-- The character's buyback list without the entries older than 24 h.
+local function liveBuyback(char: Types.CharacterData): { ShopSell.Sold }
+	return ShopSell.live(char.buyback or {}, os.time(), Shops.BUYBACK_SECONDS)
+end
+
+-- Remembers a purchase for the 5-minute refund (the last REFUND_KEEP still in time).
+local function rememberPurchase(player: Player, char: Types.CharacterData, item: ItemInstance, total: number)
+	local list = ShopSell.live(char.bought or {}, os.time(), Shops.REFUND_SECONDS)
+	table.insert(list, 1, { uid = item.uid, id = item.id, n = item.n, price = total, at = os.time() })
+	while #list > Shops.REFUND_KEEP do
+		table.remove(list)
 	end
-	PlayerStateService.Set(player, { "buyback" }, list)
+	PlayerStateService.Set(player, { "character", "bought" }, list)
 end
 
 -- Unit price of a shop entry for this character (guild potion discount included).
@@ -155,6 +158,7 @@ local function buy(player: Player, npcId: string, itemId: string, n: number): (b
 	end
 	addGold(player, -total)
 	InventoryService.AddItem(player, item)
+	rememberPurchase(player, char, item, total)
 	if daily then
 		daily.bought += count
 		PlayerStateService.Set(player, { "account", "pets", "daily" }, daily)
@@ -162,8 +166,71 @@ local function buy(player: Player, npcId: string, itemId: string, n: number): (b
 	return true, nil
 end
 
--- `batch` (quick sale): the sold items replace the previous batch and all stay in the buyback list (audit 2026-12-15:
--- buying back covers the whole last batch, not only the last BUYBACK_SIZE items).
+-- Shops 2026-12-15 (class vendors' "Buy upgrades"): one piece of each listed class-vendor entry (keys as in `buy`) in
+-- one step: every entry passes the same checks as `buy`, the gold covers the sum and the backpack fits them all, or
+-- nothing is bought. Returns the gold paid.
+local function buySet(player: Player, npcId: string, keys: { any }): (boolean, string?, number?)
+	local char = character(player)
+	local shop = shopOf(npcId)
+	if not char or not shop or not shop.class or #keys == 0 or #keys > #Shops.VENDOR_SLOTS then
+		return false, "error.badRequest"
+	end
+	if not NpcService.Near(player, npcId) then
+		return false, "npc.error.tooFar"
+	end
+	local seen: { [string]: boolean } = {}
+	local picked: { Shops.Entry } = {}
+	local total = 0
+	for _, key in keys do
+		if type(key) ~= "string" or seen[key] then
+			return false, "error.badRequest"
+		end
+		seen[key] = true
+		local entry: Shops.Entry? = nil
+		for _, candidate in shop.entries do
+			if (candidate.key or candidate.item) == key then
+				entry = candidate
+			end
+		end
+		local def = entry and Items.get(entry.item)
+		if not entry or not def or not entry.ilvl or def.category ~= "equipment" then
+			return false, "shop.error.notSold"
+		end
+		if not ShopPrice.usableBy(entry, char.class) then
+			return false, "shop.error.class"
+		end
+		if char.level < (entry.level or 1) then
+			return false, "shop.error.level"
+		end
+		total += ShopService.Price(player, entry, char, shop)
+		table.insert(picked, entry)
+	end
+	if char.gold < total then
+		return false, "shop.error.gold"
+	end
+	local items: { ItemInstance } = {}
+	for _, entry in picked do
+		local item = ItemRoll.rollItem(
+			entry.item,
+			entry.ilvl :: number,
+			entry.rarity or Rarities.COMMON,
+			rng,
+			InventoryService.NewUid()
+		)
+		item.el = entry.el
+		table.insert(items, item)
+	end
+	if not InventoryService.CanFit(player, items) then
+		return false, "inventory.full"
+	end
+	addGold(player, -total)
+	for _, item in items do
+		InventoryService.AddItem(player, item)
+	end
+	return true, nil, total
+end
+
+-- `batch` (the backpack's quick sale): the sold items become the latest batch (the backpack's "buy the batch back").
 local function sell(player: Player, npcId: string, indices: { any }, batch: boolean?): (boolean, string?, number?)
 	if InventoryService.IsTradeLocked(player) then
 		return false, "trade.error.locked"
@@ -178,9 +245,13 @@ local function sell(player: Player, npcId: string, indices: { any }, batch: bool
 	local seen: { [number]: boolean } = {}
 	local total = 0
 	local sold = 0
-	local list: { BuybackEntry } = buyback[player] or {}
-	buyback[player] = list
-	local sales: { BuybackEntry } = {}
+	local now = os.time()
+	local list = liveBuyback(char)
+	if batch then
+		for i, old in list do
+			list[i] = { item = old.item, price = old.price, at = old.at }
+		end
+	end
 	local cleared: { [number]: false } = {} -- S134f: one inventory sync for the whole sale
 	for i, raw in indices do
 		if i > 200 then
@@ -195,7 +266,11 @@ local function sell(player: Player, npcId: string, indices: { any }, batch: bool
 				cleared[index] = false
 				total += price
 				sold += 1
-				table.insert(sales, { item = item, price = price, batch = if batch then true else nil })
+				list = ShopSell.pushSold(
+					list,
+					{ item = item, price = price, at = now, batch = if batch then true else nil },
+					Shops.BUYBACK_SIZE
+				)
 			end
 		end
 	end
@@ -203,33 +278,14 @@ local function sell(player: Player, npcId: string, indices: { any }, batch: bool
 		return false, "shop.error.nothing"
 	end
 	InventoryService.SetSlots(player, cleared)
-	if batch then
-		for _, entry in list do
-			entry.batch = nil
-		end
-	end
-	for _, entry in sales do
-		table.insert(list, 1, entry)
-	end
-	-- the whole latest batch stays (a quick sale of 30 items can be bought back whole): the oldest single sales go
-	-- first, then nothing while only the batch is left above BUYBACK_SIZE
-	local i = #list
-	while #list > Shops.BUYBACK_SIZE and i >= 1 do
-		if not list[i].batch then
-			table.remove(list, i)
-		end
-		i -= 1
-	end
+	PlayerStateService.Set(player, { "character", "buyback" }, list)
 	addGold(player, total)
-	publishBuyback(player)
 	log:info("%s sold %d items for %d gold", player.Name, sold, total)
 	return true, nil, total
 end
 
--- Quick sell (S20, DESIGN §5.9): every equipment item in the backpack up to `maxRarity` (S30: Common, or Common
--- and Unique; only rarities with `quickSell`). Audit 2026-12-15: the plan is Logic/Tidy.sellPlan, the one rule of every
--- bulk action (locked, bound and named items stay), the same the backpack's "Porządki" menu counts before the click.
--- Equipped items are never in the backpack.
+-- Quick sell (S20, DESIGN §5.9; the backpack's "Porządki" menu): every unprotected equipment item up to `maxRarity`
+-- (Logic/Tidy.sellPlan: locked, bound and named items stay); it lands in the buyback as one batch.
 local function sellAll(player: Player, npcId: string, maxRarity: number): (boolean, string?, number?)
 	local char = character(player)
 	if not char then
@@ -242,22 +298,25 @@ local function sellAll(player: Player, npcId: string, maxRarity: number): (boole
 	return sell(player, npcId, plan.indices, true)
 end
 
--- Audit 2026-12-15: buys the whole latest quick-sale batch back at once (only when all of it fits and is paid).
+-- Buys the whole latest quick-sale batch back at once (only when all of it fits and is paid).
 local function buyBackBatch(player: Player, npcId: string): (boolean, string?, number?)
 	local char = character(player)
-	local list = buyback[player]
-	if not char or not list or not shopOf(npcId) then
+	if not char or not shopOf(npcId) then
 		return false, "error.badRequest"
 	end
 	if not NpcService.Near(player, npcId) then
 		return false, "npc.error.tooFar"
 	end
+	local list = liveBuyback(char)
 	local items: { ItemInstance } = {}
+	local keep: { ShopSell.Sold } = {}
 	local total = 0
 	for _, entry in list do
 		if entry.batch then
 			table.insert(items, entry.item)
 			total += entry.price
+		else
+			table.insert(keep, entry)
 		end
 	end
 	if #items == 0 then
@@ -269,25 +328,30 @@ local function buyBackBatch(player: Player, npcId: string): (boolean, string?, n
 	if not InventoryService.CanFit(player, items) then
 		return false, "inventory.full"
 	end
-	for i = #list, 1, -1 do
-		if list[i].batch then
-			table.remove(list, i)
-		end
-	end
+	PlayerStateService.Set(player, { "character", "buyback" }, keep)
 	addGold(player, -total)
 	for _, item in items do
 		InventoryService.AddItem(player, item)
 	end
-	publishBuyback(player)
 	return true, nil, #items
 end
 
-local function buyBack(player: Player, npcId: string, index: number): (boolean, string?)
+-- `uid` names the sold item (the list's order changes as it is pinned and pruned).
+local function buyBack(player: Player, npcId: string, uid: string): (boolean, string?)
 	local char = character(player)
-	local list = buyback[player]
-	local entry = list and list[index]
-	if not char or not entry or not shopOf(npcId) then
+	if not char or not shopOf(npcId) then
 		return false, "error.badRequest"
+	end
+	local list = liveBuyback(char)
+	local index: number? = nil
+	for i, candidate in list do
+		if candidate.item.uid == uid then
+			index = i
+		end
+	end
+	local entry = if index then list[index] else nil
+	if not index or not entry then
+		return false, "shop.error.expired"
 	end
 	if not NpcService.Near(player, npcId) then
 		return false, "npc.error.tooFar"
@@ -299,9 +363,52 @@ local function buyBack(player: Player, npcId: string, index: number): (boolean, 
 		return false, "inventory.full"
 	end
 	table.remove(list, index)
+	PlayerStateService.Set(player, { "character", "buyback" }, list)
 	addGold(player, -entry.price)
 	InventoryService.AddItem(player, entry.item)
-	publishBuyback(player)
+	return true, nil
+end
+
+-- P8: returns a purchase of the last 5 minutes for what was paid (a single item by uid, unworn and unupgraded; a stack
+-- by the bought amount still in the backpack). Nothing to gain: it only undoes the purchase.
+local function refund(player: Player, npcId: string, uid: string): (boolean, string?)
+	if InventoryService.IsTradeLocked(player) then
+		return false, "trade.error.locked"
+	end
+	local char = character(player)
+	if not char or not shopOf(npcId) then
+		return false, "error.badRequest"
+	end
+	if not NpcService.Near(player, npcId) then
+		return false, "npc.error.tooFar"
+	end
+	local list = ShopSell.live(char.bought or {}, os.time(), Shops.REFUND_SECONDS)
+	local index: number? = nil
+	for i, candidate in list do
+		if candidate.uid == uid then
+			index = i
+		end
+	end
+	local entry = if index then list[index] else nil
+	if not index or not entry then
+		return false, "shop.error.expired"
+	end
+	local key = ShopSell.refundable(entry, char.inventory)
+	if not key then
+		return false, "shop.error.used"
+	end
+	local def = Items.get(entry.id)
+	if def and def.maxStack > 1 then
+		if InventoryService.Remove(player, entry.id, entry.n) < entry.n then
+			return false, "shop.error.used"
+		end
+	else
+		InventoryService.SetSlot(player, tonumber(key) :: number, nil)
+	end
+	table.remove(list, index)
+	PlayerStateService.Set(player, { "character", "bought" }, list)
+	addGold(player, entry.price)
+	log:info("%s returned %s x%d for %d gold", player.Name, entry.id, entry.n, entry.price)
 	return true, nil
 end
 
@@ -368,7 +475,6 @@ end
 function ShopService.Init(registry)
 	DataService = registry.Get("DataService")
 	PlayerStateService = registry.Get("PlayerStateService")
-	CharacterService = registry.Get("CharacterService")
 	InventoryService = registry.Get("InventoryService")
 	NpcService = registry.Get("NpcService")
 	ResourceService = registry.Get("ResourceService")
@@ -377,25 +483,18 @@ end
 
 function ShopService.Start()
 	Net.Handle("Buy", buy)
-	Net.Handle("SellAll", function(player: Player, npcId: string, maxRarity: number)
-		return sellAll(player, npcId, maxRarity)
-	end)
+	Net.Handle("BuySet", buySet)
 	Net.Handle("Sell", function(player: Player, npcId: string, indices: { any })
 		return sell(player, npcId, indices)
 	end)
 	Net.Handle("Buyback", buyBack)
+	Net.Handle("Refund", refund)
+	Net.Handle("SellAll", function(player: Player, npcId: string, maxRarity: number)
+		return sellAll(player, npcId, maxRarity)
+	end)
 	Net.Handle("BuybackBatch", buyBackBatch)
 	Net.Handle("HealMe", healMe)
 	Net.Handle("BuyBackpack", buyBackpack)
-	CharacterService.CharacterLeaving:Connect(function(player: Player)
-		buyback[player] = nil
-		if PlayerStateService.HasState(player) then
-			PlayerStateService.Set(player, { "buyback" }, nil)
-		end
-	end)
-	Players.PlayerRemoving:Connect(function(player)
-		buyback[player] = nil
-	end)
 end
 
 return ShopService

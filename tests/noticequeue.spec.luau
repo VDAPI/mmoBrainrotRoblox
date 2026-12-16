@@ -72,6 +72,7 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 			"unlock",
 			"fightResult",
 			"betterItem",
+			"welcome",
 			"levelUp",
 			"banner",
 			"toast",

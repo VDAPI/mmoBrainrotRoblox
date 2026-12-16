@@ -3,11 +3,13 @@
 -- model in Workspace.World.Npcs (Persistent since S25, scripts, prompts and plates stripped); monsters, elites
 -- and bosses come from MonsterViewController.BuildPreview (S24). A model is built when a card opens and kept
 -- in a small cache (the last few, detached) so going back and forth is instant; the cache dies with the
--- window. A slow turn of the camera (no rebuilds), off on low graphics quality. The build time goes to the
--- Output ("[WorldMap] preview ...", first build and from the cache).
+-- window. The build time goes to the Output ("[WorldMap] preview ...", first build and from the cache).
+-- powroty/bestiariusz 2026-12-15 (owner 2026-12-09: 3D previews in windows never turn by themselves): the model stands
+-- still facing the camera; a drag (mouse or finger) turns it. `silhouette` draws the model dark (the bestiary's creature
+-- not slain yet).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
@@ -15,7 +17,6 @@ local Combat = require(ReplicatedStorage.Shared.Data.Combat)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
-local State = require(script.Parent.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -26,6 +27,7 @@ export type Spec = {
 	variant: string?,
 	glyph: string?,
 	color: Color3?,
+	silhouette: boolean?, -- powroty/bestiariusz: the model drawn dark
 }
 
 -- MonsterViewController.BuildPreview
@@ -35,7 +37,7 @@ type Entry = { key: string, model: Model, height: number, width: number, front: 
 
 local CACHE_SIZE = 5
 local FOV = 34
-local TURN_SPEED = 0.45 -- radians per second
+local DRAG_TURN = 0.012 -- radians per pixel of a drag
 
 local Preview = {}
 
@@ -123,7 +125,6 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 	local entries: { Entry } = {}
 	local current: Entry? = nil
 	local angle = 0
-	local quality = State.Value({ "account", "settings", "quality" })
 
 	local function place()
 		local entry = current
@@ -178,6 +179,7 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 
 	local function show(spec: Spec?)
 		local wanted = if spec and spec.kind ~= "glyph" then `{spec.kind}:{spec.id}:{spec.variant or ""}` else nil
+		viewport.ImageColor3 = if spec and spec.silhouette then Theme.Shade else Theme.Plain
 		if wanted and current and current.key == wanted then
 			return -- the same model is already shown (a card refresh)
 		end
@@ -226,20 +228,52 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 		end
 		found.model.Parent = viewport
 		current = found
-		angle = if portrait then 0 elseif Fusion.peek(quality) == "low" then 0.5 else 0
+		angle = 0
 		place()
 		print(`[WorldMap] preview {key}: {string.format("%.1f", (os.clock() - started) * 1000)} ms ({source})`)
 	end
 
-	table.insert(
-		scope,
-		RunService.RenderStepped:Connect(function(dt: number)
-			if current and viewport.Visible and not portrait and Fusion.peek(quality) ~= "low" then
-				angle += dt * TURN_SPEED
-				place()
-			end
-		end)
-	)
+	-- a drag turns the model (never a turn by itself)
+	if not portrait then
+		local dragging: InputObject? = nil
+		local lastX = 0
+		table.insert(
+			scope,
+			viewport.InputBegan:Connect(function(input: InputObject)
+				local kind = input.UserInputType
+				if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
+					dragging = input
+					lastX = input.Position.X
+				end
+			end)
+		)
+		table.insert(
+			scope,
+			UserInputService.InputChanged:Connect(function(input: InputObject)
+				local drag = dragging
+				if not drag or not current then
+					return
+				end
+				local mouse = drag.UserInputType == Enum.UserInputType.MouseButton1
+					and input.UserInputType == Enum.UserInputType.MouseMovement
+				if mouse or input == drag then
+					local x = input.Position.X
+					angle -= (x - lastX) * DRAG_TURN
+					lastX = x
+					place()
+				end
+			end)
+		)
+		table.insert(
+			scope,
+			UserInputService.InputEnded:Connect(function(input: InputObject)
+				local drag = dragging
+				if drag and (input == drag or input.UserInputType == drag.UserInputType) then
+					dragging = nil
+				end
+			end)
+		)
+	end
 
 	local function destroy()
 		for _, entry in entries do

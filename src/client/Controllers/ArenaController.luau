@@ -32,6 +32,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local WardrobeStart = require(script.Parent.Parent.UI.WardrobeStart)
 
 local ArenaController = {
 	Name = "ArenaController",
@@ -311,6 +312,12 @@ function ArenaController.Init(registry)
 				Mode = ArenaController.Mode,
 				AtMaster = ArenaController.AtMaster,
 				Buy = ArenaController.Buy,
+				-- shop audit 2026-12-15: "Preview" of an arena look = the wardrobe with it tried on
+				Preview = function(cosmeticId: string)
+					WardrobeStart.try = cosmeticId
+					WindowManager.Close("wardrobe")
+					WindowManager.Open("wardrobe")
+				end,
 				-- S130
 				Tourney = {
 					Info = ArenaController.TourneyInfo,

@@ -19,7 +19,7 @@
 --   encounter { quest, index, step, anchor? }             (Q-typy-zadan QuestEncounterService: "leader" / "boss" /
 --            "quarry" / "guardian" / "wave" / "fail" of a packLeader / miniboss / track / mechanic / defend objective)
 -- S151 (achievements, Logic/Achievements.COUNTER_EVENTS; QuestService ignores these kinds: no objective type matches):
---   boss     + party (the winners present)                (DungeonService)
+--   boss     + party (the winners present), seconds (from the boss's appearance; the records) (DungeonService)
 --   duel     + arena = true                               (ArenaService: a ranked match)
 --   worldboss { occId, bossId }                           (WorldBossService, every rewarded fighter)
 --   bloodmoon { id }                                      (BloodMoonService, the first points of an occurrence)
@@ -32,6 +32,7 @@
 --   quest    { kind = "main", index } | { kind = "side", questId } | { kind = "contract", n }
 --            (QuestService / SideQuestService (first hand-in) / ContractService)
 --   dodge    { n }                                        (FightLogService.End: dodged telegraphed blows)
+--   fight    { kind, key, outcome, time, party, … }       (FightLogService.End: Logic/FightStats.deedView, the Kronika feats)
 --   social   { friends } | { guild = true }               (SocialService list writes, Guild/Runtime joining)
 --   cosmetic { id }                                       (CosmeticService.Grant)
 --   death    { source }                                   (DeathService, every death; owner 2026-12-09: the counter

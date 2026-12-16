@@ -142,9 +142,9 @@ describe("Weeks (S98)", function()
 		expect({ d, h, m }).toEqual({ 6, 5, 7 })
 	end)
 
-	it("weeklyFor picks 3 distinct templates, the same for the same week", function()
+	it("weeklyFor offers 5 distinct templates (any 3 pay), the same for the same week", function()
 		local first = QuestLogic.weeklyFor(4242, "char-a", 2963, 30)
-		expect(#first).toBe(Quests.Weekly.PER_WEEK)
+		expect(#first).toBe(Quests.Weekly.OFFER)
 		local again = QuestLogic.weeklyFor(4242, "char-a", 2963, 30)
 		local differs = false
 		for week = 2964, 2983 do
@@ -183,14 +183,15 @@ describe("Weeks (S98)", function()
 	end)
 
 	-- re-pinned 2026-10-23: the prey hunt joined the combat group (Logic/Prey); 2026-12-15 (audit "Jaskinie" P6): the
-	-- cave contract's own slot after combat and gather; 2026-12-15 (Q-powtarzalne): the world event left the daily draw
-	it("dailyFor keeps its lists (pinned in S159: groups and weights)", function()
+	-- cave contract's own slot; Q-powtarzalne: the world event left the daily draw; powroty 2026-12-15: 5 offered,
+	-- combat, cave, gather and town first
+	it("dailyFor keeps its lists (pinned in powroty: groups and weights)", function()
 		local list = QuestLogic.dailyFor(8919, "char31", 20003, 8)
 		local ids = {}
 		for _, entry in list do
 			table.insert(ids, entry.template)
 		end
-		expect(ids).toEqual({ "prey", "fish", "cave", "dismantle" })
+		expect(ids).toEqual({ "prey", "cave", "fish", "handin", "upgrade" })
 	end)
 
 	it("puts one cave contract a day on the board from the first cave's level (audit Jaskinie P6)", function()
@@ -229,9 +230,9 @@ describe("Weeks (S98)", function()
 	end)
 
 	it("weekly rewards are bigger than the daily ones, real items, no cores or stones", function()
-		-- S159: a weekly contract 0.25 of the level, a daily one 0.09 (4 a day)
+		-- S159: a weekly contract 0.25 of the level; powroty: a daily one 0.10 (3 of 5 a day)
 		for _, L in { 1, 20, 50, 99 } do
-			expect(Quests.Weekly.reward(L).exp > 2.5 * Quests.Daily.reward(L).exp).toBe(true)
+			expect(Quests.Weekly.reward(L).exp > 2.2 * Quests.Daily.reward(L).exp).toBe(true)
 		end
 		for _, L in { 1, 15, 20, 35, 45, 70, 100 } do
 			for _, reward in { Quests.Weekly.reward(L), Quests.Weekly.bossReward(L), Quests.Weekly.bonus(L) } do

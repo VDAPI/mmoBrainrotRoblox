@@ -69,7 +69,8 @@ HudStack.ORDER = table.freeze({
 	"tourney",
 	"elite",
 	"guide",
-	"timers", -- owner 2026-12-10: Hud/TimerPanel (daily / weekly sets, Elite II timers), over the quest tracker
+	"dailies", -- powroty 2026-12-15: Hud/DailyPanel, the line "Zlecenia dnia 2/3 · 7:42" apart from the timers
+	"timers", -- owner 2026-12-10: Hud/TimerPanel (Elite II timers, the guild's feasts), over the quest tracker
 	"questTracker",
 })
 

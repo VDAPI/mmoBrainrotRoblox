@@ -4199,6 +4199,14 @@ return {
 				session = "2026-12-15",
 				why = "Q-powtarzalne (owner, SPOJNE §2): a daily notice pays by difficulty tier 0.04 / 0.06 / 0.08 of expToNext (was a flat 0.09) and 1 / 1 / 2 Hunter's Marks, the set chest 3 marks; the world event never drawn (hidden); series milestones 7/14/30/60 (cosmetic). A full week of sets 0.86 of the pre-S159 pace (was 1.04)",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty-dzienne (owner accepted the audit '3 z 5 + Skrzynia dnia'): 5 short contracts offered (hunt 12 + L/10, prey 6-12, elites 3, herbs 8, ore 6, fish 4), any 3 pay at once; a contract 0.10 of expToNext, gold 50 + 25 L, essence by band (dust x2 / shard / crystal from 70); the Daily Chest 0.12 + 0.02 x day of the 7-day streak cycle, 2 class-line blessings, shards 2/2/2/2/3/3/5 (27 a week with the weekly 8, was 29); at the level cap gold x3 + a crystal (chest + a Stone of Transmutation). A full day 0.42-0.56 of a level in ~20 min (was 0.41-0.47 in 60-90 min), a week of the cycle 4.95 levels (was 4.74)",
+			},
+			{
+				session = "2026-12-15",
+				why = "merge powroty-dzienne + Q-powtarzalne (both owner-accepted): 5 offered, any 3 pay at once at their tier 0.04 / 0.06 / 0.08 of expToNext and 1 / 1 / 2 Hunter's Marks (gold 50 + 25 L, essence by band), the Daily Chest 0.12 + 0.02 x cycle day with 3 marks; SLOTS combat, cave, gather, town. A week of the 7-day cycle 0.90 of the pre-S159 pace at the average tier (Q-powtarzalne band 0.80-0.95), 0.996 with three tier-3 notices every day (powroty allowed 1.10); shards 27 a week",
+			},
 		},
 		["Seasons:POINTS.daily"] = {
 			{ session = "S159", why = "4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day" },
@@ -4216,12 +4224,20 @@ return {
 				session = "2026-12-15",
 				why = "Q-powtarzalne: a weekly notice pays 2 Hunter's Marks, the set chest 5 (MARKS)",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty-dzienne: 5 offered, any 3 pay at once (rewards unchanged); hunt 60 + L/2 (was 120 + L), prey 45 + L/2 min 15 (was 90 + L min 30), elites 10 (was 20); duels PvP at half weight (at most one PvP card), hand-in only with something to hand in; blessings of the class line (the boss contract's too, never Fortune)",
+			},
 		},
 		-- S100 (docs/DESIGN-15.md §5): the login reward
 		["LoginReward:*"] = {
 			{
 				session = "S100",
 				why = "new module: login reward 7-day streak (DESIGN-15 §5); week 0.27-0.47 h of income at 10-99 (0.33-0.39 h at 45, 0.27-0.30 h at 99), dearest day <= 0.11 h; Great potions from 70, shards instead of crystals (a crystal ~3 900 gold), chest Unique 85 / Heroic 15 (T-LR5 <= 5% of D5)",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty-logowanie, audit powroty (owner 2026-12-15): the Wanderer's Calendar, 28 fields repeating the 7-day rhythm (a break takes nothing away), cosmetics on 14 / 21 / 28 (looks only), the flame of the day streak +10% gold from 3 days, +20% from 7; 2 + 2 Great potions from 70 (one was not felt at 80). Model with the flame: week 0.22-0.51 h, dearest day 0.16 h (Mage 80, day 5; T-LR2 cap 0.17)",
 			},
 		},
 		["LoginReward:chest.*"] = {
@@ -4987,6 +5003,29 @@ return {
 				session = "2026-12-13",
 				why = "new: the weekly score (levels gained, a fraction) is stored as a whole number x 10000 (SortedMap sort keys, 2 decimals shown)",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: the week scores Diligence Points (minutes of typical EXP gain), kept in tenths (x 10)",
+			},
+		},
+		-- powroty-rankingi 2026-12-15 (owner accepted the audit): Diligence Points
+		["Leaderboards:WEEK_RATE*"] = {
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: EXP per minute of grinding per level from the pace model (tools/week_rate.luau, Warrior, the hunting-ground kind of the level): 1 point = 1 minute of typical EXP gain, so level 20 and 90 have equal chances",
+			},
+		},
+		["Leaderboards:WEEK_POINTS*"] = {
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: at most 360 points (6 h) a UTC day, so the week rewards coming back daily, not a 16 h weekend; counted from level 10, so fresh characters do not farm the week",
+			},
+		},
+		["Leaderboards:WEEK_TIERS*"] = {
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: goals for everyone at 2 / 5 / 10 h of play: gold 50 x level and one login-day of potions, two login-days of essence, one Unique item for the class; game rewards only, no shards",
+			},
 		},
 		["Leaderboards:WEEK_REWARDS*"] = {
 			{
@@ -4996,6 +5035,10 @@ return {
 			{
 				session = "2026-12-13",
 				why = "owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700)",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty-rankingi: places 4-10 get 40 shards (880 a week), the top 10% a 7-day title; top 3 unchanged",
 			},
 		},
 		-- S126 (DESIGN-17 §6): the ranked arena
@@ -5071,6 +5114,10 @@ return {
 			{
 				session = "2026-12-09",
 				why = "owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats",
+			},
+			{
+				session = "2026-12-15",
+				why = "shop audit (owner accepted): upgrades 25% cheaper (stone 30 x2, effect stone 45, dust 10, shards 40, crystal 60: at most 165 a week instead of 235) and Gladiator's Edge 1000 (was 1500): at 294 tokens a week (3 matches a day, 50% wins) the first look takes about 7 weeks instead of about 17 after the upgrades; the other looks stay the long goal",
 			},
 		},
 		["Arena:BLESSING_PRICE*"] = {
@@ -8392,11 +8439,19 @@ return {
 				session = "S152",
 				why = "new module: the season pass pace. Points: kill 2, elite 10, elite2 40, boss 150, worldBoss 200, quest 60, side 40, contract 40, daily 80, weekly 250, worldEvent 120, bloodMoon 150, arena 20, achievement 50; 1000 a tier (40 tiers); 400 monster points a UTC day; growing cap 6500 x week of the season; catch-up x1.5 below 0.6 x tiers x elapsed share; 14 grace days. Model (Balance.targetsS152): 1 h a day finishes 40 tiers in week 8, 2-4 h a day in week 7 (the cap), 2 h a day from week 5 35-36 tiers, monster points 27 % at 2 h a day",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty/przepustka (Przepustka 2.0, owner accepted the audit): 50 tiers of 1000; monsters 300 a UTC day (was 400, with a toast); weekly cap 7000 x week (was 6500); dayGoal 1000 (the window's today line); new sources firstWin 150 (once a UTC day: a won boss, world boss, world event, Blood Moon or arena match) and challenge 300 (7 weekly challenges from a pool of 12, goals 1-300, open until the season ends); achievement 50 -> deed 50 (the Chronicle of Deeds, off while DEED_ACTIVE is false); STARS: points over the cap and after the last tier are season stars, 2000 each, 10 give the season star aura. Model (Balance.targetsS152, the standard 8-week season 2): 1-4 h a day reach the cap every week and finish 50 tiers in week 8, 1 h from week 5 41-45 tiers, 2 h from week 5 50, monster points 22-30 %",
+			},
 		},
 		["Config:Returning*"] = {
 			{
 				session = "S153",
 				why = "new: the returning bonus outside the pace model (like the login reward S100): after 7 days away, once per 14 days, an account with a character of level 10+ gets 3600 s of play in the world with +100 expBonus points (added to Fortune), the letter shows at most 6 changelog entries. Model (Balance.targetsS153): the bonus = 1 h of grinding EXP, the mean of the classes 0.5-0.8 of a level at 45 / 70 / 99 (asserted <= 0.8), about 2 levels at 10 / 20 (a level takes under an hour there; report)",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty-logowanie, audit powroty (owner 2026-12-15): a welcome card after 3+ days away with 3 + 3 potions of the level's quality (HP and class resource) and 1 Return Stone, once per break (outside the pace model, like the login reward); the letter opens on its own only after 7+ days",
 			},
 		},
 		["Bosses:byId.hrimvald.minLevel"] = {
@@ -8549,6 +8604,10 @@ return {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: teleport stones dearer: 3 Map Stones 480 -> 2100, a Dungeon Stone 450 -> 2100 (Portal Master 800 / 2400)",
+			},
+			{
+				session = "2026-12-15",
+				why = "SKLEPY-2026-12-15, shops audit P2-P4 (owner accepted): no Unique gear (Heroic 97 / Legendary 3), Heroic 1080 -> 260 x level (about 3x the smith's ~86 x L instead of 12x), item level = the buyer's level (not the map's); a rarity a stop (gear 6: Heroic 85 / Legendary 15, legend core 150 marks 1, Scroll of Protection 400 x level 2, caravan dye 12000 2), the core and the scroll left the pools, the dye is only a rarity; one local material a region visit (the region's rare material 1 for ~8x value, a Legendary recipe part 5 for ~4x value)",
 			},
 		},
 		["WanderingMerchant:consumables[stone_dungeon]*"] = {
@@ -8879,6 +8938,10 @@ return {
 			{
 				session = "2026-12-09",
 				why = "owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty/przepustka: five season pass pets (s1 snow pup, ice wolf; s2 wolf pup, night owl, dusk wolf) get their own pair inside the same limits (a resistance, gold, loot, EXP 1 %, speed)",
 			},
 		},
 		["AreaProfiles:byId.gold.goldMul"] = {
@@ -9345,6 +9408,12 @@ return {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite2[reroll_stone]*"] = {
+			{
+				session = "2026-12-15",
+				why = "shop audit (owner accepted): a small free PvE road to the Stone of Bonus Transmutation, 2% from every Elite II (respawn 5-8 min: about one stone per 3-5 hours of one Elite II); the arena (2 a week) stays the faster free road, the Dragon Shop (10 a day) the paid one",
 			},
 		},
 		["LootTables:byId.ashOrc.variantMaterials.elite2[rare_emberheart].chance nil 0*"] = {
@@ -10122,6 +10191,30 @@ return {
 				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
 			},
 		},
+		["Shops:BUYBACK_SIZE"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback keeps 20 sold items (valuable ones pinned) instead of 10",
+			},
+		},
+		["Shops:BUYBACK_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback is saved in the character for 24 h (relog, character switch, Arena)",
+			},
+		},
+		["Shops:REFUND_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: a purchase is returned for the full price within 5 minutes while unused",
+			},
+		},
+		["Shops:REFUND_KEEP"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: the last 10 purchases can be returned",
+			},
+		},
 		-- 2026-12-15 lochy azgor-vaelgrath
 		["BossTuning:chains*"] = {
 			{
@@ -10619,6 +10712,10 @@ return {
 			{
 				session = "2026-12-15",
 				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): pet levels 1-30 (30 + 6n PD, 3480 in all = 23 h at 150 PD/h), PD per kill 1/5/10/30, daily limits 400 fight / 400 feed, growth per category up to gold 15 / loot 6 / EXP 8 / speed 10 (the free pet the best of each), the pet task of the day 150 PD",
+			},
+			{
+				session = "2026-12-15",
+				why = "merge of powroty with Pets A: the five season pets of the pass get categories and growth below each category's free best: snowpup gold 12 / frost 6, icewolf speed 8 / frost 6, wolfpup speed 7 / loot 4, nightowl EXP 6 / lightning 6, duskwolf gold 11 / fire 6",
 			},
 		},
 		["PetCombat:*"] = {

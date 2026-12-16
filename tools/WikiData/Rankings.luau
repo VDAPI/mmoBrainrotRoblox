@@ -22,7 +22,7 @@ S.file(
 		available = "bool", -- false = the exporter's placeholder (the page says "ranking in game")
 		updatedAt = "int", -- unix seconds of the fetch, 0 in the placeholder
 		boards = arr(rec("RankingBoard", {
-			id = "string", -- level, level_<class>, exp_week, guild, hof_<class>
+			id = "string", -- level, level_<class>, week, guild_week, hof_<class>
 			kind = "string", -- level | week | guild | hof (how the page shows `value`)
 			name = "name",
 			["class?"] = "string",
@@ -35,7 +35,7 @@ S.file(
 				["level?"] = "int",
 				["guild?"] = "string", -- tag
 				["members?"] = "int",
-				value = "int", -- level / weekly levels gained x 10000 (Data/Leaderboards.WEEK_SCALE) / guild score (decoded) / the day a Hall of Fame entry was made
+				value = "int", -- level / week points x 10 (Data/Leaderboards.WEEK_SCALE) / guild week points x 10 / the day a Hall of Fame entry was made
 			})),
 		})),
 	})
@@ -70,11 +70,11 @@ function Rankings.boards(week: number): { WikiBoard }
 			add({ id = id, kind = "level", def = def, instance = id, limit = Rankings.LIMITS.levelClass, class = class })
 		end
 	end
-	local weekDef = Leaderboards.get("exp_week")
+	local weekDef = Leaderboards.get("week")
 	if weekDef then
-		-- owner 2026-12-13: one weekly board of levels gained (no brackets)
+		-- powroty/rankingi 2026-12-15: the week's Diligence Points (one entry per account)
 		add({
-			id = "exp_week",
+			id = "week",
 			kind = "week",
 			def = weekDef,
 			instance = Leaderboard.weekMapName(week),
@@ -82,9 +82,17 @@ function Rankings.boards(week: number): { WikiBoard }
 			week = week,
 		})
 	end
-	local guild = Leaderboards.get("guild")
+	local guild = Leaderboards.get("guild_week")
 	if guild then
-		add({ id = "guild", kind = "guild", def = guild, instance = "guild", limit = Rankings.LIMITS.guild })
+		-- powroty/rankingi: the guilds by the week
+		add({
+			id = "guild_week",
+			kind = "guild",
+			def = guild,
+			instance = Leaderboard.guildWeekName(week),
+			limit = Rankings.LIMITS.guild,
+			week = week,
+		})
 	end
 	for _, class in Classes.order do
 		local id = `hof_{string.lower(class)}`

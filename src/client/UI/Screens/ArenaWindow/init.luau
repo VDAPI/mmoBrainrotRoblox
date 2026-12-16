@@ -32,27 +32,23 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
+local ArenaShop = require(script.Shop)
 local ArenaRules = require(ReplicatedStorage.Shared.Logic.ArenaRules)
 local ArenaWait = require(ReplicatedStorage.Shared.Logic.ArenaWait)
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
-local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Details = require(script.Parent.Parent.Components.Details)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
-local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
-local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
-local ItemText = require(script.Parent.Parent.ItemText)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local RewardChips = require(script.RewardChips)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local TierCrest = require(script.Parent.Parent.Components.TierCrest)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local ServerModeView = require(script.Parent.Parent.ServerModeView)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -80,6 +76,7 @@ export type Props = {
 	Mode: Fusion.Value<string>, -- "1v1" | "3v3" (the arena tab)
 	AtMaster: Fusion.UsedAs<boolean>, -- opened at the Arena Master (the shop's buttons)
 	Buy: (entry: Arena.ArenaShopEntry, name: string) -> (),
+	Preview: ((cosmeticId: string) -> ())?, -- shop audit 2026-12-15: the wardrobe with an arena look tried on
 	-- S130: the tournament tab
 	Tourney: TourneyTab.Props?,
 }
@@ -189,38 +186,6 @@ local function card(
 			body,
 		},
 	})
-end
-
--- S128: the shown name of an arena shop entry (items through Logic/ItemName, cosmetics their name key).
-local function shopName(use: Use, entry: Arena.ArenaShopEntry): string
-	if entry.kind == "item" then
-		local name = ItemText.get(use, entry.id)
-		local n = entry.n or 1
-		return if n > 1 then Text.get(use, "arena.shop.stack", { name = name, n = n }) else name
-	end
-	local def = Cosmetics.get(entry.id)
-	return if def then Text.get(use, def.nameKey) else entry.id
-end
-
--- The shop card's icon: an item's slot (its tooltip with the stats), a cosmetic's picture.
-local function shopIcon(entry: Arena.ArenaShopEntry): (s: Scope, size: number) -> Instance
-	return function(s: Scope, size: number): Instance
-		if entry.kind == "item" then
-			return ItemSlot(s, {
-				SlotId = `view:arenashop:{entry.key}`,
-				Item = ItemRoll.makeStack(entry.id, entry.n or 1, `preview:{entry.key}`),
-				Size = size,
-				TooltipCtx = { merchantOpen = false, hints = false },
-			})
-		end
-		local def = Cosmetics.get(entry.id)
-		return ArtIcon(s, {
-			Key = UiArt.cosmetic(entry.id),
-			Glyph = if def then def.icon else "?",
-			GlyphColor = if def then Theme.readable(def.color, "paper", 3) else Theme.Paper.Text,
-			Size = UDim2.fromOffset(size, size),
-		})
-	end
 end
 
 -- S128: the name of a season title of a tier with its season ("Gladiator Złota 11.2026").
@@ -957,76 +922,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		}
 	end
 
-	-- S128: the arena shop -----------------------------------------------------------------------------------------------
-	-- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/
-	-- VendorShop like every NPC that sells items (the groups one under another, a card's bar under them). The week of
-	-- the weekly limits changes once a week, so the shelf (and the "i" of its groups) is not rebuilt by the clock.
-	local shopWeek = scope:Computed(function(use): number
-		return ArenaRules.weekOf(use(clock))
-	end)
-	local shopGroups = scope:Computed(function(use): { VendorShop.Group }
-		local out: { VendorShop.Group } = {}
-		for _, group in Arena.SHOP_GROUPS do
-			-- 2026-12-09: the new groups say what they are behind an "i" (short header, details folded)
-			local info = if group == "upgrade" or group == "look" then Text.get(use, `arena.shop.info.{group}`) else nil
-			table.insert(out, { Id = group, Title = Text.get(use, `arena.shop.group.{group}`), Info = info })
-		end
-		return out
-	end)
-	local shopEntries = scope:Computed(function(use): { VendorShop.Entry }
-		local week = use(shopWeek)
-		local t = Fusion.peek(clock)
-		local a = use(arena)
-		local ownedMap = use(owned)
-		local ownedSet: { [string]: boolean } = if type(ownedMap) == "table" then ownedMap else {}
-		local char = { level = use(myLevel), arena = a }
-		local atMaster = use(props.AtMaster)
-		local out: { VendorShop.Entry } = {}
-		for _, entry in Arena.SHOP do
-			local name = shopName(use, entry)
-			local isOwned = entry.kind == "cosmetic" and ownedSet[entry.id] == true
-			local ok, err = ArenaRules.canBuyShop(entry, char, ownedSet, t)
-			local badge: string? = nil
-			local note: string? = nil
-			if isOwned then
-				badge = "✓"
-				note = Text.get(use, "arena.shop.owned")
-			elseif not ok and err then
-				note = VendorShop.red(props.ErrorText(err))
-			end
-			-- 2026-12-09: the weekly limit: bought / limit on the card, what is left on the bar
-			if entry.weeklyLimit and not isOwned then
-				local left = ArenaRules.shopLeft(a, entry, week)
-				badge = `{entry.weeklyLimit - left}/{entry.weeklyLimit}`
-				if note == nil then
-					note = Text.get(use, "arena.shop.weekly", { left = left, limit = entry.weeklyLimit })
-				end
-			end
-			table.insert(out, {
-				Key = entry.key,
-				Group = entry.group :: string,
-				Name = name,
-				Price = { currency = "token", amount = entry.price },
-				Icon = shopIcon(entry),
-				Tip = if entry.kind == "item" then nil else name,
-				Badge = badge,
-				Dim = isOwned or not ok,
-				Note = note,
-				Actions = if isOwned
-					then {}
-					else {
-						{
-							Text = Text.get(use, "arena.shop.buy"),
-							Disabled = not ok or not atMaster,
-							Run = function()
-								props.Buy(entry, name)
-							end,
-						},
-					},
-			})
-		end
-		return out
-	end)
+	-- S128: the arena shop (ArenaWindow/Shop since the shop audit 2026-12-15) -----------------------------------------
 	-- the page is as high as the window's view under the tab strip (UI/ViewSize, measured on the window's root): the
 	-- shelf scrolls inside it and the bar stays at its bottom; the tokens row hides on this tab (the shop's wallet
 	-- shows them)
@@ -1037,23 +933,24 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		LayoutOrder = 4,
 		Size = scope:Computed(function(use): UDim2
 			local size = use(view.size)
-			local h = if size then size.h - shopHead else VendorShop.MIN_HEIGHT
-			return UDim2.new(1, 0, 0, math.max(VendorShop.MIN_HEIGHT, h))
+			-- the week line and the goal row stand over the vendor (ArenaWindow/Shop)
+			local least = VendorShop.MIN_HEIGHT + ArenaShop.HEAD
+			local h = if size then size.h - shopHead else least
+			return UDim2.new(1, 0, 0, math.max(least, h))
 		end),
 		BackgroundTransparency = 1,
 		Visible = scope:Computed(function(use): boolean
 			return use(props.Tab) == "shop"
 		end),
-		[Children] = VendorShop.new(scope, {
-			Groups = shopGroups,
-			Entries = shopEntries,
-			Wallet = scope:Computed(function(use): { VendorShop.Price }
-				return { { currency = "token", amount = tonumber(use(arena).tokens) or 0 } }
-			end),
-			Line = scope:Computed(function(use): string?
-				return if use(props.AtMaster) then nil else Text.get(use, "arena.shop.atMaster")
-			end),
-			LineColor = Theme.Paper.Warning,
+		[Children] = ArenaShop.new(scope, {
+			Arena = arena,
+			Clock = clock,
+			Owned = owned,
+			Level = myLevel,
+			AtMaster = props.AtMaster,
+			Buy = props.Buy,
+			ErrorText = props.ErrorText,
+			Preview = props.Preview,
 		}),
 	})
 

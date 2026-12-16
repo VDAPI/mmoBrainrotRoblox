@@ -7209,7 +7209,6 @@
 - HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
   „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
 
-
 ### Łowca A P6b: Snajper (2026-12-15)
 - Węzły Snajpera to przełączniki z prefiksem `marks*` (HunterRules.HOOKS, P6b; `weakSpot` S77 i `executioner` Wojownika
   są zajęte): marksWeakSpot, marksPatience, marksExecutioner, marksKingsArrow, marksDeadlyArrow, marksFinisher,
@@ -7414,3 +7413,40 @@
 - Teksty opisują kod tam, gdzie różni się od PROJEKT: Samotny Wilk 50 st. (było „15 st.”), Władca Łowów wzmacnia
   Oznaczenie sokoła (6 → 21%), nie Znak Łowcy; Pieczęć Trofeum działa sama po Elicie, nic nie zużywa; Wypatrzenie
   pokazuje Elity, Elity II i bossów; Utrapienie i Gwizd tylko na graczy; wada Jednego Strzału obejmuje też ataki.
+
+### Powroty: pętle powrotu (właściciel 2026-12-15 przyjął cały audyt „audyt-powroty”)
+Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/zespol/powroty/wdrozenie/<system>.md`.
+- Jedna seria dni konta `Logic/DayStreak` (`account.dayStreak`): liczy wejście do świata (`LoginRewardService.TouchStreak`)
+  i odbiór skrzyni dnia; ochrona 1 dzień/tydz., po dłuższej przerwie zostaje połowa (Q-powtarzalne). Płomień kalendarza
+  i tier Skrzyni dnia czytają tę serię; stara `account.dailies.streak` nie jest czytana.
+- Zlecenia dnia „3 z 5”: 5 ogłoszeń, płaci dowolne 3 od razu (płaca wg trudności 4/6/8% + Znaki z Q-powtarzalne), Skrzynia
+  dnia jednym kliknięciem wszędzie (drewniana/żelazna/złota), zamiana 1 wszędzie / 2 przy tablicy, QuestBoard = jedyne okno,
+  panel HUD „Zlecenia dnia”, na 100. poziomie / zamrożeniu EXP → złoto. Odłamki ≤ 27/tydz.
+- Kalendarz Wędrowca 28 pól (przerwa nic nie zabiera), skrzynie 7/14/21/28, kosmetyki kamieni milowych, od 70: 2+2 Wielkie
+  mikstury; po wejściu jedna karta z „Odbierz” po wczytaniu/samouczku, „Co nowego” samo tylko po 7+ dniach przerwy.
+- Przepustka 2.0: sezon 1 do 2027-01-25, sezon 2 „Wilcza Noc” od razu po nim, 50 stopni × 1000 pkt, premium 550 ◆,
+  Płaszcz Przynęty tylko na darmowej ścieżce, pierwsze zwycięstwo dnia +150, 7 wyzwań tygodnia, gwiazdy po 50. stopniu.
+  Postęp trwającego sezonu bez przeliczania. Punkty za czyny tylko przez `AchievementService.DeedEarned` → `SeasonService.Deed`.
+- Kronika Czynów zamiast 83 osiągnięć S151: czyny wspólne dla konta w 4 rangach Chwały, wyczyny z miernika walki serwera,
+  sekrety, każdy czyn daje tytuł albo istniejący kosmetyk, Chwała co 250 = nagrody bez mocy i bez ◆; pauza zdjęta,
+  nadrabianie ciche + jedno zbiorcze powiadomienie. Kamienie milowe serii i wyczyny bossów z lochów są czynami (te same id).
+- Tytuły: `rarity` (kolor z `UiPalette.titleRarity`), legendarny „◆ … ◆”, katalog wszystkich tytułów z (i), kupione ≤ Rzadki
+  i oznaczone, domyślnie brak tytułu (bez migracji), nazwy bez powtórzeń, „VIP” → „Mecenas Vaelthornu”.
+- Bestiariusz: progi 1/10/50/200 (bossowie 1/3/10/25) liczone z zabić, komunikat przy progu niezależnie od czynów, premia
+  +1% przeciw rodzinie (max 3%) wróciła, tytuły krain (`req.kind = "bestiary"`); stare `ach_lore_*` tylko dla posiadaczy.
+  Podgląd 3D obraca się tylko przeciągnięciem. Księga statystyk: pasek 4 liczb, linie kontekstu, Rekordy, Śmierci.
+- Ranking tygodnia = Punkty Pilności (1 pkt = minuta typowego expienia, ≤ 360/dobę, od 10. poz., bez Płaszcza), wynik na
+  koncie (nie da się wyzerować nową postacią), progi 2/5/10 h dla każdego, top 10% tytuł czasowy „Czołówka”, 4–10 po 40 ◆,
+  top 3 300/200/100 ◆; 5 zakładek (Tydzień pierwsza, arena z przełącznikiem trybów), bez „Czasu w grze”. Tydzień
+  wdrożenia startuje od zera z toastem.
+- Scalenie z start-R02 i Pety A: pierwsza w życiu konta nagroda dnia otwiera raz okno kalendarza zamiast karty
+  (`loginAuto`), potem karta; czyny `pet_treasurer` / `pet_duelist` dają tytuły „Przyjaciel Lisa” / „Król Mokradeł”, a pet
+  przychodzi przez `PetLevels.FREE`; 5 petów sezonowych ma kategorię i wzrost poniżej darmowego najlepszego.
+- Scalenie z Kotłem Eksperymentów: osiągnięcia `cauldron1..3` są czynami Kroniki w serii 5/15/25/30 (tytuły Uczeń
+  Kotła / Szalony Alchemik / Mistrz Kotła z rzadkością, aura „Opary Kotła” za wszystkie 30 receptur).
+## Audyt sklepów, faza 2 (2026-12-15, właściciel przyjął wszystkie propozycje)
+- Kupiec klasowy: domyślnie próg gracza + następny (ShopGroups.near), ▲/= i poziom na karcie, „Kup ulepszenia” (remote BuySet, wszystko albo nic), Kleryk ciężka/lekka zbroja osobno, Mag pasek broni na żywioł; czerwona cena, gdy nie stać (VendorShop.Entry.Short). Przesunięcie towaru o 2 poziomy w dół: później.
+- Sprzedaż: odkup w danych postaci (20, 24 h, cenne przypięte), „Sprzedaj śmieci ›” z podglądem (SellAll zostaje dla „Porządków” w plecaku: sprzedaż trafia do odkupu jako jedna paczka, BuybackBatch ją odkupuje), 2 zakładki, prawy klik sprzedaje, zwrot zakupu 5 min (Refund).
+- Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
+- Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
+- Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).

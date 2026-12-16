@@ -21,13 +21,14 @@ local Changelog = {}
 
 -- Oldest first.
 Changelog.ENTRIES = table.freeze({
-	entry(1, 2026, 10, 17, "parchment"), -- S135-S136
+	entry(1, 2026, 10, 17, "parchment"), -- S135-S136 (text: the wooden windows of 2026-12-09)
 	entry(2, 2026, 10, 18, "skills2"), -- S137-S148
 	entry(3, 2026, 10, 18, "worldBoss"), -- S149-S149b
 	entry(4, 2026, 10, 18, "friends"), -- S150
 	entry(5, 2026, 10, 18, "achievements"), -- S151-S151b
 	entry(6, 2026, 10, 18, "seasonPass"), -- S152-S152b
 	entry(7, 2026, 10, 19, "returning"), -- S153
+	entry(8, 2026, 12, 15, "returnLoop"), -- powroty/logowanie: the Wanderer's Calendar and the welcome card
 }) :: { Entry }
 
 -- The highest id of the log (0 when empty).

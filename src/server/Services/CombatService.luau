@@ -1300,6 +1300,12 @@ local function reward(
 	-- and the quest budget, with the EXP source "autoGrind" (never in the weekly ranking). Per player: a party member
 	-- who plays by hand gets the full reward of the same kill.
 	local source = "monster"
+	-- powroty/rankingi 2026-12-15: a monster pulled by the Cloak of Luring (LureService marks it) is not counted for
+	-- the weekly ranking (the source "lure" is outside Data/Leaderboards.WEEK_SOURCES): the ranking never depends on a
+	-- purchase (DESIGN-17 §0.2). The EXP itself stays.
+	if monster.lured == true then
+		source = "lure"
+	end
 	local hooks = autoGrindHooks
 	if hooks and hooks.active(player) then
 		exp, gold, source = AutoGrind.reward(exp, gold)

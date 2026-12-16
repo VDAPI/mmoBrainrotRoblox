@@ -148,7 +148,12 @@ return table.freeze({
 	get = function(id: string): ShopDef?
 		return SHOPS[id]
 	end,
-	BUYBACK_SIZE = 10,
+	-- shop audit 2026-12-15 (Logic/ShopSell): 20 sold items kept for 24 h (valuable ones pinned), a purchase returned
+	-- for the full price within 5 minutes (the last REFUND_KEEP purchases)
+	BUYBACK_SIZE = 20,
+	BUYBACK_SECONDS = 24 * 3600,
+	REFUND_SECONDS = 5 * 60,
+	REFUND_KEEP = 10,
 	WEAPONSMITH_TIERS = table.freeze(WEAPONSMITH_TIERS),
 	VENDOR_SLOTS = table.freeze(VENDOR_SLOTS),
 	CLASS_VENDORS = table.freeze(CLASS_VENDORS),

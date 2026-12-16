@@ -53,6 +53,20 @@ describe("MapSearch", function()
 		expect(ids(enIndex, "bank").banker).toBe(true)
 	end)
 
+	-- shop audit 2026-12-15 (P1): a shop is found by what it really sells, never by words every shop had
+	it("a shop is found by its own goods only", function()
+		local armour = ids(plIndex, "zbroja")
+		expect(armour.vendor_warrior).toBe(true)
+		expect(armour.healer).toBeNil()
+		expect(armour.fisher_wit).toBeNil()
+		expect(armour.oblivion_monk).toBeNil()
+		expect(ids(plIndex, "mikstury").healer).toBe(true)
+		expect(ids(plIndex, "zwoj zapomnienia").oblivion_monk).toBe(true)
+		expect(ids(plIndex, "zwoj zapomnienia").teacher).toBeNil()
+		expect(ids(enIndex, "potions").healer).toBe(true)
+		expect(ids(enIndex, "armor").healer).toBeNil()
+	end)
+
 	it("a word starting with the query ranks above a match inside a word", function()
 		local index = MapSearch.build(function(key: string): string
 			return key
