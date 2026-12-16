@@ -112,28 +112,7 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 		end)
 	end
 
-	-- start-R02 kreator (P2): with no character yet the creator opens at once (the first open slot), once per screen
-	local autoOpened = false
-	scope:Observer(loading):onBind(function()
-		if autoOpened or Fusion.peek(loading) or Fusion.peek(creating) then
-			return
-		end
-		local all = Fusion.peek(slots)
-		if type(all) ~= "table" then
-			return
-		end
-		autoOpened = true
-		if next(all) ~= nil then
-			return
-		end
-		local owned = Fusion.peek(passes)
-		for slot = 1, Config.MaxCharacters do
-			if Premium.slotOpen(slot, if type(owned) == "table" then owned else {}) then
-				creating:set(slot)
-				return
-			end
-		end
-	end)
+	-- Owner 2026-12-16: the character list always comes first; the creator opens only from a free slot's "Create".
 
 	local function askDelete(slot: number, summary: Types.SlotSummary)
 		props.ShowModal({
