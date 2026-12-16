@@ -5132,7 +5132,7 @@ return {
 	["path.fortune.lastRoll.name"] = "Last Roll",
 	["path.fortune.lastRoll.desc"] = "When an ally would die, you roll a die: 4–6 = they live.",
 	["skills.face.shield"] = "Shield",
-	["title.path_slayer"] = "Slayer",
+	["title.path_slayer"] = "Fist of Light",
 	["path.healer.name"] = "Healer",
 	["path.fortune.name"] = "Priest of Fortune",
 	["path.healer.soothingHand.short"] = "Healing the wounded gives Relief: −15% damage for 3 s.",

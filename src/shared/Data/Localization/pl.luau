@@ -5158,7 +5158,7 @@ return {
 	["path.slayer.lastWord.short"] = "Raz na 90 s przeżywasz śmiertelny cios.",
 	["path.fortune.streak.short"] = "Dwie te same ściany: trzecia pewna i 2× mocniejsza.",
 	["path.fortune.goldRush.short"] = "Elita zostawia monetę: 10 s szczęścia i szybkości.",
-	["title.path_slayer"] = "Pogromca",
+	["title.path_slayer"] = "Pięść Światła",
 	-- S75: Warrior paths
 	["title.path_guardian"] = "Strażnik",
 	["title.path_berserker"] = "Berserker",
