@@ -93,8 +93,9 @@ local function unit(x: number, z: number): Flat
 	return { x = x / length, z = z / length }
 end
 
--- The road's flat direction at route node `index` (the mean of the legs into and out of it).
-function Ambush.direction(nodes: { Flat }, index: number): Flat
+-- The road's flat direction at route node `index` (the mean of the legs into and out of it); `nodes` = flat points
+-- ({ x, z }, with or without y).
+function Ambush.direction(nodes: { any }, index: number): Flat
 	local here = nodes[index]
 	if not here then
 		return { x = 0, z = 1 }

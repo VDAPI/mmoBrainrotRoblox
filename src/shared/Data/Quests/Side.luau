@@ -1657,7 +1657,7 @@ side({
 		),
 	},
 	where = { map = "ashen", area = "ashen_dunes" },
-	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
+	barks = { accept = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(1, { Talk.answer("faces"), Talk.answer("legs"), Talk.answer("lead") }),
 	companion = Talk.lead(
 		"tombwarden_ezra",

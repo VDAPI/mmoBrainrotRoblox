@@ -10131,6 +10131,12 @@ return {
 				why = "typy-zadan: quest monsters at quest level +1..+3 (Elites +2..+3), 1.5 x N living targets in the goal area refilled every 3 s (+3 per extra player, max 18), quest credit for >= 10% of the damage, the pack / defence / trail / guardian / mini-boss encounter rules",
 			},
 		},
+		["Quests/Main:byId.banditRoad.objectives[1].*"] = {
+			{
+				session = "2026-12-16",
+				why = "zasadzki: banditRoad kill 12 bandits -> walk the merchants' wagon with Mira; at the bandit crossroads 2 waves of bandits (4 + 2 per extra player) jump out, a scout runs to the camp",
+			},
+		},
 		["Quests/Main:byId.iceWatch.objectives[2].*"] = {
 			{
 				session = "2026-12-15",

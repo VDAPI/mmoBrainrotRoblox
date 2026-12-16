@@ -361,7 +361,7 @@ end
 
 -- Joins `player` (its escorted body `body`) to the fight of ambush `key`, starting it. False when it cannot run.
 function AmbushService.Join(key: string, player: Player, spec: Spec, body: Body): boolean
-	local f = fights[key]
+	local f: Fight? = fights[key]
 	if f and f.wonAt then
 		-- the last one was just won: a player arriving late starts a fresh one
 		fights[key] = nil
@@ -493,7 +493,9 @@ function AmbushService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(TICK)
-			local ok, err = pcall(step)
+			local ok, err = pcall(function()
+				step()
+			end)
 			if not ok then
 				log:error("ambush fights failed: %s", tostring(err))
 			end

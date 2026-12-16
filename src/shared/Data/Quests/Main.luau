@@ -379,7 +379,7 @@ q({
 		),
 	},
 	reward = { exp = exp(10, 0.88), gold = gold(10) * 2, items = { { id = "backpack_45", n = 1 } } },
-	barks = { accept = 1, half = 1, done = 1 },
+	barks = { accept = 1, done = 1 },
 	companion = Talk.lead(
 		"scout_meadows",
 		"meadows",

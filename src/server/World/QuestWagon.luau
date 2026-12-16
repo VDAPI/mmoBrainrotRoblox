@@ -358,7 +358,7 @@ function QuestWagon.cover(parent: Instance, ground: Vector3, kind: string, seed:
 	local look = (COVER_LOOK :: any)[kind] or COVER_LOOK.bush
 	local model = Instance.new("Model")
 	model.Name = "AmbushCover"
-	local shapes = if kind == "sand"
+	local shapes: { { number } } = if kind == "sand"
 		then { { 0, 0.4, 0, 7, 2.2, 5 }, { 1.6, 0.6, 1, 4, 2.4, 3.4 } }
 		elseif kind == "rock" then { { 0, 1.4, 0, 4.4, 3.4, 3.8 }, { 1.8, 0.9, 1.2, 2.6, 2.2, 2.4 } }
 		else { { 0, 1.6, 0, 4.2, 3.4, 4 }, { 1.6, 1.2, 0.8, 3, 2.6, 3 }, { -1.4, 1.1, -0.6, 3.2, 2.4, 2.8 } }

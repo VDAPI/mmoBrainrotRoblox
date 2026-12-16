@@ -647,9 +647,9 @@ end
 
 -- The world ground points of an ambush's cover, its centre and the road's direction there.
 local function coverPoints(entry: Entry, def: Ambush.Def): ({ Vector3 }, Vector3, Vector3)
-	local nodes = entry.state.nodes or {}
+	local nodes: { NavPath.Point } = entry.state.nodes or {}
 	local index = def.at + 1
-	local node = nodes[index] or { x = 0, y = 0, z = 0 }
+	local node: NavPath.Point = nodes[index] or { x = 0, y = 0, z = 0 }
 	local dir = Ambush.direction(nodes, index)
 	local list = {}
 	for _, c in Ambush.covers(node, dir) do
@@ -808,7 +808,7 @@ local function rollWagon(entry: Entry, moved: number)
 	end
 	local here = root.Position
 	local trail = entry.trail
-	local last = trail[#trail]
+	local last: Vector3? = trail[#trail]
 	if last and flatDistance(last, here) > TRAIL_JUMP then
 		table.clear(trail)
 		last = nil
