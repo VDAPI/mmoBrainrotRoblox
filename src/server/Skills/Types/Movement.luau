@@ -25,6 +25,8 @@ local Push = require(script.Parent.Parent.Push)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillGeom = require(ReplicatedStorage.Shared.Logic.SkillGeom)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
+local WarriorHooks = require(ReplicatedStorage.Shared.Logic.WarriorHooks)
+local WarriorRules = require(ReplicatedStorage.Shared.Data.WarriorRules)
 
 type Ctx = Context.Ctx
 type Handler = (ctx: Ctx) -> (boolean, string?)
@@ -89,6 +91,21 @@ Movement.charge = function(ctx)
 	end
 	local from = ctx.root.Position
 	local offset = Vector3.new(position.X - from.X, 0, position.Z - from.Z)
+	-- Czempion (Sidestep, chargeAway; Data/WarriorRules.champion.sidestep): a Charge on a target already this close
+	-- strikes it and leaps away from it (the crowd control immunity after every Charge: WarriorService)
+	local sidestep = WarriorRules.champion.sidestep
+	if WarriorHooks.sidesteps(ctx.services.Combat.Hook(ctx.player, "chargeAway"), offset.Magnitude, sidestep.near) then
+		local away = if offset.Magnitude > 0.05 then -offset.Unit else -ctx.root.CFrame.LookVector
+		local landing = clearPath(ctx, from, from + Vector3.new(away.X, 0, away.Z) * sidestep.leap)
+		local result = ctx.damage(target, ctx.value("dmg"), { primary = true, from = from })
+		if result and not result.dodged then
+			ctx.applyEffects(target, "enemy")
+		end
+		ctx.fx({ t = target.id, p = landing, from = from })
+		moveTo(ctx, landing, position)
+		ctx.services.Combat.BreakSeal(ctx.player)
+		return true, nil
+	end
 	local stopAt = if offset.Magnitude > 3 then position - offset.Unit * 3 else from
 	local destination = clearPath(ctx, from, Vector3.new(stopAt.X, from.Y, stopAt.Z))
 	ctx.fx({ t = target.id, p = destination, from = from })

@@ -25,6 +25,11 @@
 --   allySave       a lethal blow on a party member within Battle Cry's reach leaves 1 HP, once per fight per ally
 --   (blockCap / blockZone in CombatService, bastionUnyielding in StatusEffectService.Unstoppable, legionOrder in
 --   SkillService, Mobile Fortress through its node's `restores` and modify)
+-- Czempion (WarriorRules.champion, section "Czempion" below): challengedCritCharge, challengedArmorShred,
+--   challengedHealCut, bossRamp, dodgeZoneStrike, zoneHitDamage, finisherReset, bossCcReduce, titanRamp / titanCap /
+--   titanGrace / titanInterval / titanCrit, offTargetPenalty, ccReflect, chargeAway (immunity; the leap in
+--   Skills/Types/Movement.charge), ccReduce, counterStun, ccHeal, soloArenaTwo / soloArenaRelief (in soloArena),
+--   lastWordImmune; areaNoFury lives in CombatService (Fury), the Weak Spot's armour in CombatService (monsters)
 -- (parry and bleedStacks live in CombatService and StatusEffectService, furyAny in Logic/Fury.cap.)
 
 local Players = game:GetService("Players")
@@ -33,12 +38,15 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 
+local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
 local Paths = require(Shared.Logic.Paths)
 local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 local WarriorHooks = require(Shared.Logic.WarriorHooks)
 local WarriorRules = require(Shared.Data.WarriorRules)
+
+local Push = require(script.Parent.Parent.Skills.Push)
 
 local WarriorService = {
 	Name = "WarriorService",
@@ -89,6 +97,10 @@ local guardAt: { [Player]: number } = {} -- the last damage taken over (Valor)
 local wardSaveLock: { [Player]: number } = {} -- Last Sacrifice
 local allySaved: { [Player]: { [Player]: number } } = {} -- Standard Never Falls: ally -> the fight key of its save
 local redirecting: { [Player]: boolean } = {} -- a ward whose lethal blow is being moved onto its Warrior
+-- Czempion (section below): defined there, used by the hit and interrupt code above it
+local tracksChallenge: (player: Player) -> boolean
+local championHit: (player: Player, target: any, result: any, options: any?) -> ()
+local ccHealFrom: (player: Player, target: any) -> ()
 
 local function hook(player: Player, id: string): number
 	return CombatService.Hook(player, id)
@@ -174,7 +186,9 @@ local function offense(player: Player, target: any): number
 			soloHook,
 			WarriorService.EnemiesNear(player),
 			WarriorRules.soloArena.crowd,
-			WarriorRules.soloArena.penalty
+			WarriorRules.soloArena.penalty,
+			hook(player, "soloArenaTwo"),
+			hook(player, "soloArenaRelief")
 		)
 		pct += dealt
 	end
@@ -228,7 +242,9 @@ local function reduction(player: Player, source: string, attacker: any?): number
 			soloHook,
 			WarriorService.EnemiesNear(player),
 			WarriorRules.soloArena.crowd,
-			WarriorRules.soloArena.penalty
+			WarriorRules.soloArena.penalty,
+			hook(player, "soloArenaTwo"),
+			hook(player, "soloArenaRelief")
 		)
 		pct += less
 	end
@@ -266,7 +282,9 @@ local function amplify(player: Player, source: string, attacker: any?): number
 			soloHook,
 			WarriorService.EnemiesNear(player),
 			WarriorRules.soloArena.crowd,
-			WarriorRules.soloArena.penalty
+			WarriorRules.soloArena.penalty,
+			hook(player, "soloArenaTwo"),
+			hook(player, "soloArenaRelief")
 		)
 		pct += more
 	end
@@ -274,6 +292,346 @@ local function amplify(player: Player, source: string, attacker: any?): number
 		pct += WarriorRules.ward.takenPct
 	end
 	return pct
+end
+
+-- Czempion ---------------------------------------------------------------------------------------------------------
+-- The Champion's node hooks (Data/WarriorRules.champion, pure rules in Logic/WarriorHooks "Czempion").
+
+local CHAMPION = WarriorRules.champion
+local REFLECT_KEY = "warrior_shieldReflect"
+
+local challengedEntities: { [Player]: any } = {} -- the entity of the last single-target hit (Unbending's boss check)
+local bossRamps: { [Player]: WarriorHooks.Ramp } = {}
+local titanRamps: { [Player]: WarriorHooks.Ramp } = {}
+local zoneHitUntil: { [Player]: number } = {}
+local ccImmuneUntil: { [Player]: number } = {}
+local reflectAt: { [Player]: number } = {}
+local counterStunAt: { [Player]: number } = {}
+local ccHealAt: { [Player]: number } = {}
+local finisherResetAt: { [Player]: number } = {}
+local finisherArmed: { [Player]: string } = {} -- the finisher skill whose hit began under its threshold
+local reflecting = false
+
+-- Whether single-target hits mark the Challenged one for this player (any Champion hook that reads it).
+tracksChallenge = function(player: Player): boolean
+	return WarriorHooks.tracksChallenge(function(id: string): number
+		return hook(player, id)
+	end, CHAMPION.trackHooks)
+end
+
+local function bossOrElite(entity: any): boolean
+	local monster = entity and entity.kind == "monster" and entity.monster
+	if not monster then
+		return false
+	end
+	return monster.variant == "boss"
+		or monster.variant == "elite"
+		or monster.variant == "elite2"
+		or monster.isBoss == true
+end
+
+-- Whether `target` is (or with this hit becomes) the Challenged one: a single-target skill's main hit challenges its
+-- target unless a Duel holds another one.
+local function challengedBy(player: Player, target: any, options: any?): boolean
+	if isChallenged(player, target) then
+		return true
+	end
+	local skillId = options and options.skill
+	local def = if skillId then SkillData.get(skillId) else nil
+	if not def or options.secondary or options.noProc or Skills.tag(def) ~= "single" then
+		return false
+	end
+	return duelTarget(player) == nil
+end
+
+-- The Challenged entity right now (the Duel's, else the remembered single-target hit), or nil.
+local function challengedEntity(player: Player): any?
+	local duel = duelTarget(player)
+	if duel then
+		return duel
+	end
+	local id = WarriorHooks.challenged(challenges[player], os.clock(), WarriorRules.challenged.memory)
+	local entity = challengedEntities[player]
+	if id and entity and entity.id == id then
+		return entity
+	end
+	return if id then EntityService.Get(id) else nil
+end
+
+local function challengedBoss(player: Player): boolean
+	local entity = challengedEntity(player)
+	return entity ~= nil and StatusEffectService.IsBossLike(entity) and entity.monster:IsAlive()
+end
+
+-- Titanslayer against `target`: (% now, its cap).
+local function titanBonus(player: Player, target: any): (number, number)
+	local step = hook(player, "titanRamp")
+	if step <= 0 or not isChallenged(player, target) then
+		return 0, 0
+	end
+	local rules = CHAMPION.titan
+	local cap = hook(player, "titanCap")
+	local interval = WarriorHooks.titanInterval(rules.interval, hook(player, "titanInterval"), rules.minInterval)
+	local gap = rules.gap + math.max(0, hook(player, "titanGrace"))
+	return WarriorHooks.rampBonus(titanRamps[player], target.id, os.clock(), gap, interval, step, cap), cap
+end
+
+-- % more damage on `target`: Giant Slayer's ramp, Titanslayer, Vengeance (an offense provider of CombatService).
+local function championOffense(player: Player, target: any): number
+	local pct = 0
+	local rampStep = hook(player, "bossRamp")
+	if rampStep > 0 and bossOrElite(target) then
+		local rules = CHAMPION.bossRamp
+		pct += WarriorHooks.rampBonus(
+			bossRamps[player],
+			target.id,
+			os.clock(),
+			rules.gap,
+			rules.interval,
+			rampStep,
+			rules.max
+		)
+	end
+	pct += (titanBonus(player, target))
+	if (zoneHitUntil[player] or 0) > os.clock() then
+		pct += hook(player, "zoneHitDamage")
+	end
+	return pct
+end
+
+-- HP fraction of an entity (a monster or a player), nil when unknown.
+local function fractionOf(entity: any): number?
+	if entity.kind == "monster" and entity.monster then
+		local monster = entity.monster
+		return monster.hp / math.max(1, monster.stats.maxHp)
+	elseif entity.kind == "player" and entity.player then
+		local maxHp = StatService.GetValue(entity.player, "maxHp")
+		return if maxHp > 0 then ResourceService.Get(entity.player) / maxHp else nil
+	end
+	return nil
+end
+
+-- The finisher threshold (% HP) of the player's `skillId`: its finisher (Last Cut's breakpoint included), else
+-- Combat.lowHpFraction.
+local function finisherThreshold(player: Player, skillId: string): number
+	local char = PlayerStateService.GetCharacter(player)
+	if char then
+		local rank = math.max(1, Paths.skillRank(char, skillId))
+		local def: any = Paths.effectiveFor(char, skillId, Paths.weaponTypesOf(char.equipment), rank)
+		if def and def.finisher and def.finisher.hp then
+			return def.finisher.hp
+		end
+	end
+	return Combat.lowHpFraction * 100
+end
+
+-- A shot modifier: Titanslayer's drawback (other targets), Final Blow (a sure crit), Fate's Verdict (arms the reset
+-- while the target is still under the threshold).
+local function championShot(player: Player, target: any, _params: any, options: any?): (number, boolean?, number?)
+	local mul, crit = 1, false
+	local off = hook(player, "offTargetPenalty")
+	if off > 0 and not challengedBy(player, target, options) then
+		mul *= 1 - math.clamp(off, 0, 100) / 100
+	end
+	local skillId = options and options.skill
+	if skillId and CHAMPION.fatesVerdict.skills[skillId] and not (options.secondary or options.noProc) then
+		if hook(player, "titanCrit") > 0 then
+			local bonus, cap = titanBonus(player, target)
+			crit = WarriorHooks.rampFull(bonus, cap)
+		end
+		if hook(player, "finisherReset") > 0 then
+			-- a hit that never lands (dodged, stopped) leaves no arm behind for a later one
+			local below = WarriorHooks.belowFinisher(fractionOf(target), finisherThreshold(player, skillId))
+			finisherArmed[player] = if below then skillId else nil
+		end
+	end
+	return mul, crit
+end
+
+-- Blood on Sand: the player's stun or interrupt of `target` heals (once per CHAMPION.ccHeal.gap s).
+ccHealFrom = function(player: Player, target: any)
+	local pct = hook(player, "ccHeal")
+	local t = os.clock()
+	if pct <= 0 or not WarriorHooks.gapReady(ccHealAt[player], t, CHAMPION.ccHeal.gap) then
+		return
+	end
+	ccHealAt[player] = t
+	local amount =
+		WarriorHooks.ccHeal(StatService.GetValue(player, "maxHp"), pct, target.kind == "player", Combat.pvp.heal)
+	if amount > 0 then
+		ResourceService.Heal(player, amount)
+	end
+end
+
+-- After every hit of the player that was not dodged (onHit).
+championHit = function(player: Player, target: any, result: any, options: any?)
+	local t = os.clock()
+	local skillId: string? = options and options.skill
+	local def = if skillId then SkillData.get(skillId) else nil
+	if def and Skills.tag(def) == "single" and not (options and options.secondary) then
+		challengedEntities[player] = target
+	end
+	-- Fate's Verdict: the finisher hit began under its threshold
+	if skillId and finisherArmed[player] == skillId then
+		finisherArmed[player] = nil
+		local gap = hook(player, "finisherReset")
+		if gap > 0 and WarriorHooks.gapReady(finisherResetAt[player], t, gap) then
+			if SkillService.ResetCooldown(player, skillId) then
+				finisherResetAt[player] = t
+			end
+		end
+	end
+	if result.amount <= 0 then
+		return
+	end
+	-- Giant Slayer's and Titanslayer's ramps
+	if hook(player, "bossRamp") > 0 and bossOrElite(target) then
+		bossRamps[player] = WarriorHooks.rampStep(bossRamps[player], target.id, t, CHAMPION.bossRamp.gap)
+	end
+	if hook(player, "titanRamp") > 0 and isChallenged(player, target) then
+		local gap = CHAMPION.titan.gap + math.max(0, hook(player, "titanGrace"))
+		titanRamps[player] = WarriorHooks.rampStep(titanRamps[player], target.id, t, gap)
+	end
+	-- Bloody Duel: the challenged player heals less
+	local cut = WarriorHooks.healCutPct(hook(player, "challengedHealCut"), CHAMPION.healCut.cap)
+	if cut > 0 and target.kind == "player" and isChallenged(player, target) then
+		StatusEffectService.Apply(target, "torment", {
+			duration = CHAMPION.healCut.duration,
+			value = cut,
+			healCut = cut,
+			source = player,
+			skillId = CHAMPION.healCut.skillKey,
+		})
+	end
+	-- Master Counter: a counter stuns
+	local stun = hook(player, "counterStun")
+	if options and options.counter and stun > 0 then
+		local rules = CHAMPION.counterStun
+		if WarriorHooks.gapReady(counterStunAt[player], t, rules.gap) then
+			counterStunAt[player] = t
+			StatusEffectService.Apply(target, "stun", { duration = stun, source = player, skillId = rules.skillKey })
+		end
+	end
+end
+
+-- A crit of the player (CombatService.Crit): Quick Feet and Weak Spot on the Challenged one.
+local function championCrit(player: Player, target: any, _options: any?)
+	if not target or not isChallenged(player, target) then
+		return
+	end
+	local charge = hook(player, "challengedCritCharge")
+	if charge > 0 then
+		SkillService.ReduceCooldown(player, CHAMPION.quickFeet.skill, charge)
+	end
+	local shred = hook(player, "challengedArmorShred")
+	if shred > 0 and target.kind == "monster" then
+		local rules = CHAMPION.weakSpot
+		StatusEffectService.Apply(target, "armorBreak", {
+			duration = rules.duration,
+			value = shred,
+			maxStacks = rules.maxStacks,
+			source = player,
+			skillId = rules.skillKey,
+		})
+	end
+end
+
+-- A red zone resolved (CombatService.TelegraphResolved): Patience for those it missed, Vengeance for those it hit.
+local function championZone(_monster: any, _abilityId: string, aimed: { Player }, hit: { Player })
+	local t = os.clock()
+	for _, player in aimed do
+		if ResourceService.IsDead(player) then
+			continue
+		end
+		if table.find(hit, player) then
+			if hook(player, "zoneHitDamage") > 0 then
+				zoneHitUntil[player] = t + CHAMPION.vengeance.duration
+			end
+		else
+			local bonus = hook(player, "dodgeZoneStrike")
+			local entity = if bonus > 0 then EntityService.GetPlayerEntity(player) else nil
+			if entity then
+				StatusEffectService.Apply(entity, "nextShot", {
+					duration = CHAMPION.patience.duration,
+					value = bonus,
+					source = player,
+					skillId = CHAMPION.patience.skillKey,
+				})
+			end
+		end
+	end
+end
+
+-- Crowd control on the player (StatusEffectService.RegisterCcFilter): the immunity windows (Sidestep, Last Word),
+-- Shield Reflect, then Will to Fight and Unbending (stuns, a challenged boss) under the PvP rule's common cap.
+local function championCc(player: Player, kind: string, duration: number, options: any, pvp: boolean): number
+	if not CHAMPION.cc.kinds[kind] then
+		return duration
+	end
+	local t = os.clock()
+	if (ccImmuneUntil[player] or 0) > t then
+		return 0
+	end
+	local reflect = hook(player, "ccReflect")
+	local source: Player? = options.source
+	if
+		reflect > 0
+		and pvp
+		and source
+		and not reflecting
+		and CHAMPION.reflect.kinds[kind]
+		and WarriorHooks.gapReady(reflectAt[player], t, reflect)
+	then
+		local sourceEntity = EntityService.GetPlayerEntity(source)
+		if sourceEntity and PvpService.CanAttack(player, source) then
+			reflectAt[player] = t
+			reflecting = true
+			StatusEffectService.Apply(sourceEntity, kind, {
+				duration = duration / Config.PvpCcMultiplier, -- Apply halves it on the caster again
+				value = options.value,
+				source = player,
+				skillId = REFLECT_KEY,
+				category = options.category,
+			})
+			reflecting = false
+			return 0
+		end
+	end
+	local reduce = hook(player, "ccReduce")
+	if kind == "stun" then
+		local unbending = hook(player, "bossCcReduce")
+		if unbending > 0 and challengedBoss(player) then
+			reduce += unbending
+		end
+	end
+	return WarriorHooks.ccDuration(duration, pvp, Config.PvpCcMultiplier, reduce, CHAMPION.cc.maxCut)
+end
+
+-- Knockbacks (Push.RegisterSteady): none while immune, none from anyone while a challenged boss stands (Unbending).
+local function championSteady(player: Player): boolean
+	if (ccImmuneUntil[player] or 0) > os.clock() then
+		return true
+	end
+	return hook(player, "bossCcReduce") > 0 and challengedBoss(player)
+end
+
+local function immuneFor(player: Player, seconds: number)
+	if seconds > 0 then
+		ccImmuneUntil[player] = math.max(ccImmuneUntil[player] or 0, os.clock() + seconds)
+	end
+end
+
+local function championForget(player: Player)
+	challengedEntities[player] = nil
+	bossRamps[player] = nil
+	titanRamps[player] = nil
+	zoneHitUntil[player] = nil
+	ccImmuneUntil[player] = nil
+	reflectAt[player] = nil
+	counterStunAt[player] = nil
+	ccHealAt[player] = nil
+	finisherResetAt[player] = nil
+	finisherArmed[player] = nil
 end
 
 -- Hits ---------------------------------------------------------------------------------------------------------
@@ -320,9 +678,13 @@ local function interrupt(player: Player, target: any, skillId: string)
 	end
 	if target.kind == "player" and target.player then
 		local seconds = WarriorHooks.lockSeconds(lock, true, Config.PvpCcMultiplier, WarriorRules.interrupt.maxLock)
-		SkillService.InterruptLock(target.player, seconds)
+		if SkillService.InterruptLock(target.player, seconds) then
+			ccHealFrom(player, target) -- Czempion: Blood on Sand
+		end
 	elseif target.kind == "monster" and target.monster and not StatusEffectService.IsBossLike(target) then
-		target.monster:Interrupt(os.clock())
+		if target.monster:Interrupt(os.clock()) then
+			ccHealFrom(player, target) -- Czempion: Blood on Sand
+		end
 	end
 end
 
@@ -333,7 +695,7 @@ local function onHit(player: Player, target: any, result: any, options: any?)
 	local skillId: string? = options and options.skill
 	local def = if skillId then SkillData.get(skillId) else nil
 	if def and skillId and not (options and options.secondary) then
-		if Skills.tag(def) == "single" and hook(player, "challenged") > 0 then
+		if Skills.tag(def) == "single" and tracksChallenge(player) then
 			challenges[player] =
 				WarriorHooks.markHit(challenges[player] or WarriorHooks.newChallenge(), target.id, os.clock())
 		end
@@ -353,6 +715,7 @@ local function onHit(player: Player, target: any, result: any, options: any?)
 		-- after the skill's own effects (its bleed) landed
 		task.defer(burst, player, target)
 	end
+	championHit(player, target, result, options)
 end
 
 -- Ward -----------------------------------------------------------------------------------------------------------
@@ -748,6 +1111,7 @@ local function forget(player: Player)
 	for _, saved in allySaved do
 		saved[player] = nil
 	end
+	championForget(player)
 	local prefix = `{player.UserId}|`
 	for key in bursts do
 		if string.sub(key, 1, #prefix) == prefix then
@@ -776,6 +1140,11 @@ function WarriorService.Init(registry)
 	CombatService.RegisterThreatProvider(answerThreatMul)
 	ResourceService.SetDamageFilter(wardSaveFilter, ResourceService.FilterPriority.guardianSave)
 	ResourceService.SetDamageFilter(allySaveFilter, ResourceService.FilterPriority.guardianSave)
+	-- Czempion
+	CombatService.RegisterOffenseProvider(championOffense)
+	CombatService.RegisterShotModifier(championShot)
+	StatusEffectService.RegisterCcFilter(championCc)
+	Push.RegisterSteady(championSteady)
 end
 
 function WarriorService.Start()
@@ -799,6 +1168,22 @@ function WarriorService.Start()
 	SkillService.Casted:Connect(onCasted)
 	StatusEffectService.Intercepted:Connect(onIntercepted)
 	WarriorService.LastStand:Connect(redoubt)
+	-- Czempion
+	CombatService.Crit:Connect(championCrit)
+	CombatService.TelegraphResolved:Connect(championZone)
+	StatusEffectService.Stunned:Connect(function(entity: any, source: any, _duration: number)
+		if typeof(source) == "Instance" and source:IsA("Player") and entity then
+			ccHealFrom(source, entity)
+		end
+	end)
+	SkillService.Casted:Connect(function(player: Player, skillId: string)
+		if skillId == CHAMPION.sidestep.skill then
+			immuneFor(player, hook(player, "chargeAway")) -- Sidestep
+		end
+	end)
+	WarriorService.LastStand:Connect(function(player: Player)
+		immuneFor(player, hook(player, "lastWordImmune")) -- Last Word
+	end)
 	CharacterService.CharacterLeaving:Connect(forget)
 	Players.PlayerRemoving:Connect(forget)
 

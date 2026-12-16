@@ -28,6 +28,36 @@ Efekty na celu: `challenged` (6 s, wartość `duel` 15 → 20%) i `taunt` (potw�
 proc. Ruch `SkillMotions.duel`, efekt `SkillVfx.duel` (`sgwDuel*` w `Vfx/SgWarrior`, czerwień FURY/EMBER, bez kropel),
 dźwięk `Sfx.duel`, ikony w `docs/wyglad/BRAKI-GRAFIK.md` A8.
 
+## Czempion: haki węzłów (gałąź `drzewka/woj-haki-champion`, 2026-12-16)
+
+Stałe `WarriorRules.champion`, czyste zasady `Logic/WarriorHooks` (sekcja „Czempion”), serwer `WarriorService` (sekcja
+„Czempion”), testy `tests/warrior_champion.spec.luau`. Wyzwanego śledzi każdy hak z `champion.trackHooks` (nie tylko Oko w Oko).
+
+| Hak | Co robi w kodzie | Gdzie |
+|---|---|---|
+| `challengedCritCharge` | krytyk w Wyzwanego: `SkillService.ReduceCooldown("charge", hak)` | `championCrit` (`CombatService.Crit`) |
+| `challengedArmorShred` | krytyk w Wyzwanego (potwór): stos `armorBreak` (klucz `warrior_weakSpot`, 8 s, do 5), **dodawany** do łamania pancerza umiejętności pod limitem `enemyArmor` 50; na graczach nic (S63: umiejętności nie łamią pancerza graczy) | `championCrit`, `CombatService.DealDamage` (gałąź potworów) |
+| `bossRamp` | co 10 s walki z tym samym bossem / Elitą +hak %, do 5 %; 10 s bez trafienia = nowa walka | `championOffense`, `championHit` |
+| `dodgeZoneStrike` | czerwona strefa celowała w gracza i nie trafiła: `nextShot` +hak % na 8 s | `championZone` (`TelegraphResolved`) |
+| `zoneHitDamage` | czerwona strefa trafiła: +hak % obrażeń na 4 s | `championZone`, `championOffense` |
+| `finisherReset` | Egzekucja / Wyrok trafia cel poniżej progu kończącego (`finisher.hp` z węzłem Ostatnie Cięcie, bez niego 30 %): odnowienie od razu, raz na hak s | `championShot` (próg przed ciosem), `championHit` |
+| `bossCcReduce` | Wyzwany boss / Elita II: ogłuszenia krótsze o hak % i brak odrzutu | `championCc`, `Push.RegisterSteady` |
+| `titanRamp` / `titanCap` / `titanInterval` / `titanGrace` | +4 % co (5 − Szybki Rozpęd) s ciągłej walki z Wyzwanym, pułap 40 + Wyższy Pułap; przerwa = 3 s (+ Rytm Pojedynku) bez trafienia albo inny Wyzwany | `championOffense`, `championHit` |
+| `offTargetPenalty` | każdy cel poza Wyzwanym ×(1 − hak %); cios umiejętności jednego celu, który właśnie wyzywa, się nie liczy | `championShot` |
+| `areaNoFury` | trafienia obszarówek (`Traits.isAreaSkill`) nie dają Furii | `CombatService.DealDamage` |
+| `titanCrit` | pełne narastanie: Egzekucja / Wyrok `forceCrit` | `championShot` |
+| `ccReflect` | (tarcza) kontrola od gracza (ogłuszenie, unieruchomienie, zamrożenie) nie wchodzi, idzie na rzucającego, raz na hak s | `championCc` (`StatusEffectService.RegisterCcFilter`) |
+| `chargeAway` | Szarża na cel bliżej niż 5 st.: cios i odskok 10 st. od celu; po każdej Szarży hak s odporności na kontrolę i odrzut | `Skills/Types/Movement.charge`, `SkillService.Casted` |
+| `ccReduce` | kontrola na graczu krótsza o hak %, razem z zasadą PvP ×0,5 najwyżej −60 % | `championCc`, `WarriorHooks.ccDuration` |
+| `challengedHealCut` | trafiony Wyzwany gracz: `torment` z `healCut` = hak (najwyżej 40, liczy się najsilniejsze cięcie) na 3 s | `championHit` |
+| `counterStun` | kontratak (`DealOptions.counter`) ogłusza na hak s, raz na 8 s | `championHit`, `CombatService` `tryCounter` |
+| `ccHeal` | każde ogłuszenie (`StatusEffectService.Stunned`) / przerwanie gracza leczy hak % maks. HP (na graczu ×`Combat.pvp.heal` 0,7), najwyżej raz na 1 s | `ccHealFrom` |
+| `soloArenaTwo` / `soloArenaRelief` | Prawo Areny przy 2 wrogach: premie ×hak; kara tłumu −hak pkt proc. (Kapłan bez tych haków: bez zmian) | `WarriorHooks.soloArena` (argumenty opcjonalne) |
+| `lastWordImmune` | po ratunku „1 HP” (`WarriorService.LastStand`) hak s odporności na kontrolę i odrzut | `immuneFor` |
+
+Model (`tests/SkillModel`): liczone `bossRamp`, `titanRamp`, `titanCap`, `titanInterval`, `offTargetPenalty`,
+`areaNoFury`, `titanCrit` (Wyzwany = cel `alive(state)[1]`); reszta w `HOOKS_NONE` z powodem.
+
 ## Uwagi dla danych i silnika
 
 - Węzły wymagające broni: `node.weapon` jak dziś (Parowanie samo sprawdza broń; węzeł może być „dowolna”).
