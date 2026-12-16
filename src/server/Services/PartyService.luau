@@ -6,6 +6,12 @@
 -- `path` = the member's leading direction (S138: Logic/Paths.mainOf; or nil); `luck` = the party's Fortune on bosses (Logic/Luck.boss) or nil when
 -- neutral. S78: scoutRange: Scout's Eye bonus in studs (ROZWOJ 11.5), read by the minimaps of members within
 -- HOOK_RULES.scoutEye.shareRange.
+-- HUD R02 grupa (audit hud.grupa P1-P2): every member row also carries `effects` (at most 6, harmful first: { k, t, b? }),
+-- `shield` (the absorb shield's points), `incomingHeal` (what heals over time still give) and `respawnAt` (a fallen
+-- member's countdown end), each nil when empty (Logic/PartyState). The refresh sends only what changed for each member
+-- (PartyState.diff: one state path per changed field; the whole branch when the roster or the leader changed), so an
+-- idle party sends nothing and a fight sends a few numbers twice a second. Invitations carry the inviter's user id,
+-- level and class (the prompt's portrait).
 -- Other systems use AreAllies / SameParty / Members / MembersInRange.
 -- S126: help (heals, shields, buffs, auras, companions) goes through Allies; an ally override (ArenaService: the side
 -- of a ranked match) replaces the party of a fighter, so nobody in the stands helps a fighter and a fighter helps
@@ -14,12 +20,14 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
 local Log = require(Shared.Util.Log)
 local Luck = require(Shared.Logic.Luck)
 local Net = require(Shared.Net)
+local PartyState = require(Shared.Logic.PartyState)
 local Paths = require(Shared.Logic.Paths)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Ignores = require(script.Parent.Parent.Social.Ignores) -- S133
@@ -37,6 +45,8 @@ local PartyService = {
 local MAX_MEMBERS = 5
 local INVITE_SECONDS = 30
 local REFRESH = 0.5
+-- StatusEffectService ticks heals over time once a second (its TICK_INTERVAL)
+local HOT_INTERVAL = 1
 
 export type Party = { id: number, leader: Player, members: { Player }, channel: TextChannel? }
 
@@ -55,6 +65,8 @@ local function pathService(): any
 end
 
 local SkillService: any
+local StatusEffectService: any
+local EntityService: any
 
 -- Lazy: SkillService depends on PartyService (Deps), a Deps entry here would be a cycle
 local function skillService(): any
@@ -72,7 +84,7 @@ local nextId = 0
 local partyOf: { [Player]: Party } = {}
 local parties: { [number]: Party } = {}
 local invites: { [Player]: { from: Player, expiresAt: number } } = {}
-local lastSent: { [Player]: string } = {}
+local lastSent: { [Player]: any } = {} -- the party branch as this player's client has it
 
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
@@ -171,20 +183,44 @@ function PartyService.Notify(party: Party, key: string, args: { [string]: any }?
 	end
 end
 
-local function publish(party: Party?, player: Player, luck: Luck.BossLuck?)
-	if not PlayerStateService.HasState(player) then
-		return
+-- HUD R02 grupa: the effect fields of a member row (Logic/PartyState), nil when empty. Lazy services: StatusEffectService
+-- sits under services that depend on this one.
+local function effectFields(member: Player, now: number): ({ PartyState.Fx }?, number?, number?)
+	StatusEffectService = StatusEffectService or Registry.Get("StatusEffectService")
+	EntityService = EntityService or Registry.Get("EntityService")
+	local entity = EntityService.GetPlayerEntity(member)
+	if not entity then
+		return nil, nil, nil
 	end
-	if not party then
-		lastSent[player] = nil
-		PlayerStateService.Set(player, { "party" }, nil)
-		return
+	local list = StatusEffectService.Snapshot(entity)
+	if #list == 0 then
+		return nil, nil, nil
 	end
+	local fx = PartyState.effects(list, now)
+	local shield = PartyState.strongest(list, "shield", now)
+	local heal = PartyState.hotLeft(list, now, HOT_INTERVAL)
+	return if #fx > 0 then fx else nil, if shield > 0 then shield else nil, if heal > 0 then heal else nil
+end
+
+-- HUD R02 grupa: the end of a fallen member's countdown (DeathService's `death` branch), whole seconds.
+local function respawnAt(member: Player, dead: boolean): number?
+	if not dead or not PlayerStateService.HasState(member) then
+		return nil
+	end
+	local at = PlayerStateService.Get(member, { "death", "respawnAt" })
+	return if type(at) == "number" then math.ceil(at) else nil
+end
+
+-- The party branch every member gets (the same table for all of them).
+local function build(party: Party, luck: Luck.BossLuck?): any
+	local now = Workspace:GetServerTimeNow()
 	local members = {}
 	for _, member in party.members do
 		local char = character(member)
 		local model = member.Character
 		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local dead = ResourceService.IsDead(member)
+		local effects, shield, incomingHeal = effectFields(member, now)
 		table.insert(members, {
 			id = member.UserId,
 			name = displayName(member),
@@ -197,25 +233,51 @@ local function publish(party: Party?, player: Player, luck: Luck.BossLuck?)
 			map = if char then char.location.map else "",
 			x = if root then math.floor(root.Position.X) else 0,
 			z = if root then math.floor(root.Position.Z) else 0,
-			dead = ResourceService.IsDead(member),
+			dead = dead,
 			path = if char then Paths.mainOf(char) else nil, -- S138: the leading direction's sign
 			scoutRange = scoutRange(member),
+			effects = effects, -- HUD R02 grupa
+			shield = shield,
+			incomingHeal = incomingHeal,
+			respawnAt = respawnAt(member, dead),
 		})
 	end
-	local value = {
+	return {
 		leader = party.leader.UserId,
 		members = members,
 		luck = if luck and not Luck.isNeutral(luck)
 			then { legendaryMul = luck.legendaryMul, upgrade = luck.upgrade, extra = luck.extra, from = luck.from }
 			else nil,
 	}
-	-- Skip identical updates (positions change often, so this mainly saves idle parties).
-	local key = game:GetService("HttpService"):JSONEncode(value)
-	if lastSent[player] == key then
+end
+
+-- Sends `player` what changed since the last send (HUD R02 grupa: Logic/PartyState.diff; nothing when equal).
+local function publish(party: Party?, player: Player, value: any?)
+	if not PlayerStateService.HasState(player) then
 		return
 	end
-	lastSent[player] = key
-	PlayerStateService.Set(player, { "party" }, value)
+	if not party then
+		lastSent[player] = nil
+		if PlayerStateService.Get(player, { "party" }) ~= nil then
+			PlayerStateService.Set(player, { "party" }, nil)
+		end
+		return
+	end
+	local before = lastSent[player]
+	-- what the client has: our last send, unless something else cleared the branch
+	if before ~= nil and PlayerStateService.Get(player, { "party" }) == nil then
+		before = nil
+	end
+	for _, op in PartyState.diff(before, value) do
+		local path: { string | number } = { "party" }
+		for _, key in op.path do
+			table.insert(path, key)
+		end
+		-- the whole branch as this player's own copy: later field ops change that copy, never the table another member's
+		-- state or our last send holds
+		PlayerStateService.Set(player, path, if #op.path == 0 then PartyState.copy(op.value) else op.value)
+	end
+	lastSent[player] = value
 end
 
 local function publishAll(party: Party)
@@ -224,9 +286,9 @@ local function publishAll(party: Party)
 	for _, member in party.members do
 		table.insert(luckMembers, { name = displayName(member), luck = pathService().GetLuck(member) })
 	end
-	local luck = Luck.boss(luckMembers)
+	local value = build(party, Luck.boss(luckMembers))
 	for _, member in party.members do
-		publish(party, member, luck)
+		publish(party, member, value)
 	end
 end
 
@@ -350,7 +412,17 @@ local function invite(player: Player, target: Player): (boolean, string?)
 		return false, "party.error.pending"
 	end
 	invites[target] = { from = player, expiresAt = os.clock() + INVITE_SECONDS }
-	Net.Fire(target, "PartyInvited", displayName(player), INVITE_SECONDS)
+	-- HUD R02 grupa: the inviter's user id, level and class for the prompt's portrait (after the old two arguments)
+	local char = character(player)
+	Net.Fire(
+		target,
+		"PartyInvited",
+		displayName(player),
+		INVITE_SECONDS,
+		player.UserId,
+		if char then char.level else 1,
+		if char then char.class else "Warrior"
+	)
 	return true, nil
 end
 

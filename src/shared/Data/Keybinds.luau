@@ -49,6 +49,11 @@ local actions: { Action } = {
 	{ id = "lure", default = "V", labelKey = "keys.lure", group = "combat" }, -- owner 2026-12-11: Cloak of Luring pull
 	{ id = "target_next", default = "Tab", labelKey = "menu.keys.target", group = "combat" },
 	{ id = "target_clear", default = "Q", labelKey = "keys.target.clear", group = "combat" },
+	-- HUD R02 grupa (audit hud.grupa P3): F1-F4 target the party members in the order of their rows
+	{ id = "party_1", default = "F1", labelKey = "keys.party.1", group = "combat" },
+	{ id = "party_2", default = "F2", labelKey = "keys.party.2", group = "combat" },
+	{ id = "party_3", default = "F3", labelKey = "keys.party.3", group = "combat" },
+	{ id = "party_4", default = "F4", labelKey = "keys.party.4", group = "combat" },
 	{ id = "sprint", default = "LeftControl", labelKey = "keys.sprint", group = "world" },
 	{ id = "interact", default = "E", labelKey = "keys.interact", group = "world" },
 	{ id = "pickup", default = "F", labelKey = "keys.pickup", group = "world" },

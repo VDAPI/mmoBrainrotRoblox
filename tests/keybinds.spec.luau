@@ -76,6 +76,17 @@ T.describe("Keybinds", function()
 		end
 	end)
 
+	-- HUD R02 grupa: F1-F4 pick the party members (rows in order)
+	T.it("party members on F1-F4", function()
+		for i = 1, 4 do
+			local def = KeybindData.get(`party_{i}`)
+			T.expect(def ~= nil).toBe(true)
+			T.expect((def :: any).default).toBe(`F{i}`)
+			T.expect(Keybinds.actionFor({}, `F{i}`)).toBe(`party_{i}`)
+			T.expect(Keybinds.label(`F{i}`)).toBe(`F{i}`)
+		end
+	end)
+
 	T.it("labels", function()
 		T.expect(Keybinds.label("One")).toBe("1")
 		T.expect(Keybinds.label("Zero")).toBe("0")

@@ -12,6 +12,7 @@ local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
 local Progression = require("../src/shared/Data/Progression")
 local PartyLoot = require("../src/shared/Logic/PartyLoot")
+local PartyState = require("../src/shared/Logic/PartyState")
 local QuestLogic = require("../src/shared/Logic/QuestLogic")
 local Rng = require("../src/shared/Logic/Rng")
 local Test = require("./Test")
@@ -390,5 +391,168 @@ describe("Boss data", function()
 		end
 		assert(ring, "ring")
 		expect(ring.cooldown).toBe(16) -- S134: 15 -> 16 (G11 with the new attacks)
+	end)
+end)
+
+-- HUD R02 grupa: the party rows' extra fields and the diff the refresh sends.
+describe("PartyState", function()
+	it("lists at most six effects, harmful first, then the soonest end", function()
+		local list = {
+			{ kind = "statBuff", expiresAt = 105.2 },
+			{ kind = "poison", expiresAt = 120 },
+			{ kind = "shield", expiresAt = 110, value = 300 },
+			{ kind = "slow", expiresAt = 103 },
+			{ kind = "hot", expiresAt = 108 },
+			{ kind = "statBuff", expiresAt = 109.5 },
+			{ kind = "gone", expiresAt = 99 },
+			{ kind = "invuln", expiresAt = 130 },
+			{ kind = "camouflage", expiresAt = 140 },
+			{ kind = "nextShot", expiresAt = 150 },
+		}
+		local fx = PartyState.effects(list, 100)
+		expect(#fx).toBe(6)
+		expect(fx[1].k).toBe("slow")
+		expect(fx[1].b).toBe(true)
+		expect(fx[2].k).toBe("poison")
+		expect(fx[3].k).toBe("hot")
+		expect(fx[3].b).toBeNil()
+		expect(fx[4].k).toBe("statBuff")
+		expect(fx[4].t).toBe(110) -- the latest end of the kind, whole seconds up
+		for _, entry in fx do
+			expect(entry.k ~= "shield" and entry.k ~= "gone").toBe(true)
+		end
+		expect(#PartyState.effects(list, 100, 2)).toBe(2)
+	end)
+
+	it("keeps the harmful list equal to StatusEffectService DEBUFFS", function()
+		local fs = require("@lune/fs")
+		local source = fs.readFile("src/server/Services/StatusEffectService.luau")
+		local body = string.match(source, "local DEBUFFS = (%b{})")
+		assert(body, "DEBUFFS table")
+		local server: { [string]: boolean } = {}
+		for kind in string.gmatch(body, "([%w_]+) = true") do
+			server[kind] = true
+		end
+		for kind in server do
+			expect(PartyState.HARMFUL[kind]).toBe(true)
+		end
+		for kind in PartyState.HARMFUL do
+			expect(server[kind]).toBe(true)
+		end
+	end)
+
+	it("adds what heals over time still give, and the strongest shield", function()
+		local list = {
+			{ kind = "hot", expiresAt = 105, nextTick = 101, tickAmount = 20 }, -- ticks at 101..104
+			{ kind = "hot", expiresAt = 103, nextTick = 102, tickAmount = 10.5 }, -- 102
+			{ kind = "hot", expiresAt = 99, nextTick = 98, tickAmount = 50 }, -- over
+			{ kind = "shield", expiresAt = 110, value = 120.7 },
+			{ kind = "shield", expiresAt = 110, value = 80 },
+		}
+		expect(PartyState.hotLeft(list, 100, 1)).toBe(90)
+		expect(PartyState.strongest(list, "shield", 100)).toBe(120)
+		expect(PartyState.strongest(list, "shield", 111)).toBe(0)
+	end)
+
+	local function party(hp: number, extra: { [string]: any }?): any
+		local a = { id = 1, name = "A", hp = 100, maxHp = 100 }
+		local b = { id = 2, name = "B", hp = hp, maxHp = 100 }
+		for key, value in extra or {} do
+			b[key] = value
+		end
+		return { leader = 1, members = { a, b } }
+	end
+
+	it("sends only changed fields, the whole branch on a new roster", function()
+		expect(#PartyState.diff(nil, nil)).toBe(0)
+		local first = PartyState.diff(nil, party(50))
+		expect(#first).toBe(1)
+		expect(#first[1].path).toBe(0)
+		expect(#PartyState.diff(party(50), party(50))).toBe(0)
+		local hit = PartyState.diff(party(50), party(40))
+		expect(#hit).toBe(1)
+		expect(hit[1].path[1]).toBe("members")
+		expect(hit[1].path[2]).toBe(2)
+		expect(hit[1].path[3]).toBe("hp")
+		expect(hit[1].value).toBe(40)
+		-- a field that appears, changes inside or goes
+		local fx = { { k = "poison", t = 120, b = true } }
+		local appear = PartyState.diff(party(50), party(50, { effects = fx }))
+		expect(#appear).toBe(1)
+		expect(appear[1].path[3]).toBe("effects")
+		expect(#PartyState.diff(party(50, { effects = fx }), party(50, { effects = PartyState.copy(fx) }))).toBe(0)
+		local gone = PartyState.diff(party(50, { shield = 30 }), party(50))
+		expect(#gone).toBe(1)
+		expect(gone[1].path[3]).toBe("shield")
+		expect(gone[1].value).toBeNil()
+		-- a new leader or roster: the whole branch
+		local promoted = party(50)
+		promoted.leader = 2
+		expect(#PartyState.diff(party(50), promoted)[1].path).toBe(0)
+		local swapped = party(50)
+		swapped.members[2].id = 3
+		expect(#PartyState.diff(party(50), swapped)[1].path).toBe(0)
+		local left = PartyState.diff(party(50), nil)
+		expect(#left).toBe(1)
+		expect(left[1].value).toBeNil()
+		-- luck on its own path
+		local lucky = party(50)
+		lucky.luck = { extra = 1 }
+		local luck = PartyState.diff(party(50), lucky)
+		expect(#luck).toBe(1)
+		expect(luck[1].path[1]).toBe("luck")
+	end)
+
+	it("copies deeply", function()
+		local value = party(50, { effects = { { k = "slow", t = 1 } } })
+		local copy = PartyState.copy(value)
+		copy.members[2].effects[1].t = 9
+		expect(value.members[2].effects[1].t).toBe(1)
+	end)
+
+	it("reads life, low health and the countdown", function()
+		expect(PartyState.percent(0, 100)).toBe(0)
+		expect(PartyState.percent(0.2, 100)).toBe(1)
+		expect(PartyState.percent(99.8, 100)).toBe(99)
+		expect(PartyState.percent(100, 100)).toBe(100)
+		expect(PartyState.percent(31, 0)).toBe(0)
+		expect(PartyState.low(30, 100)).toBe(true)
+		expect(PartyState.low(35, 100)).toBe(false)
+		expect(PartyState.low(0, 100)).toBe(false)
+		expect(PartyState.low(10, 100, true)).toBe(false)
+		expect(PartyState.respawnLeft(114, 100)).toBe(14)
+		expect(PartyState.respawnLeft(100, 100)).toBeNil()
+		expect(PartyState.respawnLeft(nil, 100)).toBeNil()
+		expect(PartyState.clock(14)).toBe("0:14")
+		expect(PartyState.clock(75)).toBe("1:15")
+	end)
+
+	it("orders the others, places them and points at them", function()
+		local p = { leader = 1, members = { { id = 1 }, { id = 2, map = "a", x = 0, z = 0 }, { id = 3, map = "b" } } }
+		local others = PartyState.others(p, 1)
+		expect(#others).toBe(2)
+		expect(PartyState.nth(p, 1, 2).id).toBe(3)
+		expect(PartyState.nth(p, 1, 3)).toBeNil()
+		expect(#PartyState.others(nil, 1)).toBe(0)
+		expect(PartyState.place(p.members[2], "a", 10, 10)).toBe("near")
+		expect(PartyState.place(p.members[2], "a", 100, 0)).toBe("far")
+		expect(PartyState.place(p.members[3], "a", 0, 0)).toBe("map")
+		expect(PartyState.place(p.members[2], "a", nil, nil)).toBe("near")
+		expect(PartyState.distance(p.members[2], 30, 40)).toBe(50)
+		-- facing north (-Z): east is right (90), south behind (180)
+		expect(math.floor(PartyState.bearing(10, 0, 0, -1) + 0.5)).toBe(90)
+		expect(math.floor(PartyState.bearing(0, 10, 0, -1) + 0.5)).toBe(180)
+		expect(math.floor(PartyState.bearing(0, -10, 0, -1) + 0.5) % 360).toBe(0)
+		-- facing east: north is on the left (270)
+		expect(math.floor(PartyState.bearing(0, -10, 1, 0) + 0.5)).toBe(270)
+	end)
+
+	it("reads the ready check", function()
+		local check = { members = { { id = 1, answer = true }, { id = 2, answer = false }, { id = 3 } } }
+		expect(PartyState.readyOf(check, 1)).toBe(true)
+		expect(PartyState.readyOf(check, 2)).toBe(false)
+		expect(PartyState.readyOf(check, 3)).toBe("waiting")
+		expect(PartyState.readyOf(check, 4)).toBeNil()
+		expect(PartyState.readyOf(nil, 1)).toBeNil()
 	end)
 end)
