@@ -52,6 +52,10 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | `postac.mag_szronu` | modelarz-postaci | `tools/postac/stroje/mag_szronu*.py`; `zespol/postac/mag_szronu-v4` | v4 | 4.4 (v3 4.2) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` czeka na wgranie |
 | `postac.zakon_lampy` | modelarz-postaci | `tools/postac/stroje/zakon_lampy*.py`; `zespol/postac/zakon_lampy-v5` | v5 | 4.0 (v3 4.2, v4 3.8) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` czeka na wgranie; latarnia na drzewcu nad barkiem zamiast przy pasie |
 | `postac.lowca_nocy` | modelarz-postaci | `tools/postac/stroje/lowca_nocy*.py`; `zespol/postac/lowca_nocy-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` czeka na wgranie; chusta = sztywna ozdoba twarzy z kośćmi końców |
+| `postac.najemnik_polnocy` | modelarz-postaci | `tools/postac/stroje/najemnik_polnocy*.py`; `zespol/postac/najemnik_polnocy-v6` | v6 | 4.2 (v2–v5 3.8–4.0) | **zaakceptowane 100** (R04); czeka na integrację; uszy łba wilka blisko głowy (fryzury) |
+| `postac.popielny_arcymag` | modelarz-postaci | `tools/postac/stroje/popielny_arcymag*.py`; `zespol/postac/popielny_arcymag-v4` | v4 | 4.0 (v2, v3 3.6) | **zaakceptowane 100** (R04); czeka na integrację; maska = sztywna ozdoba twarzy, 2 Neony, bez PointLight |
+| `postac.wyrocznia` | modelarz-postaci | `tools/postac/stroje/wyrocznia*.py`; `zespol/postac/wyrocznia-v4` | v4 | 4.0 (v2, v3 3.8) | **zaakceptowane 100** (R04); czeka na integrację; welony na łańcuchu kości Cape→Cape2→Cape3, czepiec chowa włosy |
+| `postac.wydmowy_biegacz` | modelarz-postaci | `tools/postac/stroje/wydmowy_biegacz*.py`; `zespol/postac/wydmowy_biegacz-v3` | v3 | 4.0 | **zaakceptowane 100** (R04); czeka na integrację; zawój chowa włosy, koniec na kości TurbanTailL |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.
