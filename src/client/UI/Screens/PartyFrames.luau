@@ -11,15 +11,20 @@
 --   their buffs incl. the class auras, and debuffs) while their character is streamed in.
 --   Phone (owner's answer: "4 kafelki 2x2"): the four others as 2 x 2 touch tiles (PhoneHud.PARTY_TILE): the class
 --   sign (a skull when dead), HP and a thin mana line, dimmed when far or away, a grey edge past the heal range.
+-- Cleric A (package G1, Soothing Hand; re-added in G2 after the rewrite): with the reliefHeal hook a living member below
+-- HEALER.reliefBelow % gets a red veil breathing over the HP bar (a phone's tile: over the tile),
+-- Logic/HealerTrunk.dying (an engine tween per frame, cancelled with the frame's scope).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local EffectIcons = require(script.Parent.Hud.EffectIcons)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HealerTrunk = require(ReplicatedStorage.Shared.Logic.HealerTrunk)
 local HudCover = require(script.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.HudSlots)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
@@ -27,6 +32,7 @@ local PartyView = require(ReplicatedStorage.Shared.Logic.PartyView)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local PathBadge = require(script.Parent.Parent.Components.PathBadge)
+local SkillInfo = require(script.Parent.Parent.SkillInfo)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -53,6 +59,35 @@ local GREY = Theme.Iron.TextMuted -- out of range / away (no colour literal: S13
 -- One row of the list: an online member or a kept place (P5).
 type Row = { member: any, away: boolean }
 
+local PULSE_PEAK = 0.35 -- G1: transparency of the red veil at the top of a breath
+
+-- G1 (Soothing Hand): a red veil over its parent that breathes while `on` (the tween ends with the frame's scope).
+local function dyingVeil(s: Scope, on: boolean): Instance?
+	if not on then
+		return nil
+	end
+	local veil = s:New("Frame")({
+		Name = "Dying",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Theme.Iron.Danger,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+	})
+	local breath = TweenService:Create(veil, Theme.Anim.BarPulse, { BackgroundTransparency = PULSE_PEAK })
+	breath:Play()
+	table.insert(s, function()
+		breath:Cancel()
+	end)
+	return veil
+end
+
+-- G1: does this row pulse? Only with the local character's reliefHeal hook, a living, present member below the line.
+local function dying(watch: boolean, row: Row, status: string): boolean
+	return watch and not row.away and HealerTrunk.dying(row.member.hp, row.member.maxHp, status == "dead")
+end
+
 local function clockText(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
@@ -61,6 +96,10 @@ local function PartyFrames(scope: Scope, onSelect: (userId: number) -> ()): Inst
 	local party = State.Value({ "party" })
 	local myMap = State.Value({ "character", "location", "map" })
 	local me = Players.LocalPlayer
+	-- G1: the local character has Soothing Hand (the hook as the server counts it)
+	local relief = scope:Computed(function(use): boolean
+		return (SkillInfo.hooks(use)[HealerTrunk.HOOKS.relief] or 0) > 0
+	end)
 	-- ticks once a second for the countdown of a kept place
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local alive = true
@@ -106,6 +145,7 @@ local function PartyFrames(scope: Scope, onSelect: (userId: number) -> ()): Inst
 			return {}
 		end
 		local place = myPlace(use)
+		local watch = use(relief)
 		local list = {}
 		for i, row in rowsOf(p) do
 			if i > TILES then
@@ -165,6 +205,7 @@ local function PartyFrames(scope: Scope, onSelect: (userId: number) -> ()): Inst
 							BackgroundColor3 = Theme.Resource.Mana,
 							BorderSizePixel = 0,
 						}),
+						dyingVeil(s, dying(watch, row, status)) :: any,
 					},
 				})
 			)
@@ -182,6 +223,7 @@ local function PartyFrames(scope: Scope, onSelect: (userId: number) -> ()): Inst
 		local place = myPlace(use)
 		local leaderArt = UiArtState.ready(use, LEADER_ART)
 		local deadArt = UiArtState.ready(use, DEAD_ART)
+		local watch = use(relief)
 		for order, row in rowsOf(p) do
 			local member = row.member
 			local status = PartyView.status(place, member, row.away)
@@ -290,6 +332,7 @@ local function PartyFrames(scope: Scope, onSelect: (userId: number) -> ()): Inst
 									BackgroundColor3 = Theme.Resource.Hp,
 									[Children] = s:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
 								}),
+								dyingVeil(s, dying(watch, row, status)) :: any,
 							},
 						}),
 						s:New("Frame")({

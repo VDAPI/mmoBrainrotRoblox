@@ -1,0 +1,110 @@
+--!strict
+-- Cleric A, the crown of the Healer and of Fortune (package G2): Second Breath / Second Chance (resetOnce) once per
+-- fight, Bond (selfShare), Rescue Flash (nextHealBoost) every 60 s and Tireless (freeOpen) in the first seconds of a
+-- fight (Logic/HealerCrown, Data/Skills.HEALER_CROWN).
+
+local HealerCrown = require("../src/shared/Logic/HealerCrown")
+local SkillData = require("../src/shared/Data/Skills")
+local T = require("./Test")
+
+local CROWN = SkillData.HEALER_CROWN
+local HOOKS = HealerCrown.HOOKS
+
+T.describe("Healer crown: the data", function()
+	T.it("Resurrection resets, Heal is boosted every 60 s, the heal types are free", function()
+		T.expect(CROWN.resetSkill).toBe("resurrection")
+		T.expect(SkillData.get(CROWN.resetSkill) ~= nil).toBe(true)
+		T.expect(CROWN.boostSkill).toBe("heal")
+		T.expect(SkillData.get(CROWN.boostSkill) ~= nil).toBe(true)
+		T.expect(CROWN.boostEvery).toBe(60)
+		T.expect(CROWN.freeTypes.heal).toBe(true)
+		T.expect(CROWN.freeTypes.groupHeal).toBe(true)
+	end)
+
+	T.it("the hook names are the ones the nodes will carry", function()
+		T.expect(HOOKS.resetOnce).toBe("resetOnce")
+		T.expect(HOOKS.selfShare).toBe("selfShare")
+		T.expect(HOOKS.nextHealBoost).toBe("nextHealBoost")
+		T.expect(HOOKS.freeOpen).toBe("freeOpen")
+	end)
+end)
+
+T.describe("Healer crown: Second Breath / Second Chance (resetOnce)", function()
+	T.it("Second Breath (100): the first resurrection of a fight has no cooldown", function()
+		local reset, rolled = HealerCrown.resets(100, "resurrection", nil, 50, 0.99)
+		T.expect(reset).toBe(true)
+		T.expect(rolled).toBe(true)
+	end)
+
+	T.it("once per fight: a second cast in the same fight rolls nothing, the next fight rolls again", function()
+		local reset, rolled = HealerCrown.resets(100, "resurrection", 50, 50, 0)
+		T.expect(reset).toBe(false)
+		T.expect(rolled).toBe(false)
+		reset, rolled = HealerCrown.resets(100, "resurrection", 50, 80, 0.5)
+		T.expect(reset).toBe(true)
+		T.expect(rolled).toBe(true)
+	end)
+
+	T.it("Second Chance (33): a d6 of 5 or 6, a miss still spends the fight's roll", function()
+		T.expect((HealerCrown.resets(33, "resurrection", nil, 10, 0.2))).toBe(true)
+		T.expect((HealerCrown.resets(33, "resurrection", nil, 10, 0.329))).toBe(true)
+		local reset, rolled = HealerCrown.resets(33, "resurrection", nil, 10, 0.5)
+		T.expect(reset).toBe(false)
+		T.expect(rolled).toBe(true)
+	end)
+
+	T.it("no hook, another skill or no fight: nothing", function()
+		T.expect(select(2, HealerCrown.resets(0, "resurrection", nil, 10, 0))).toBe(false)
+		T.expect(select(2, HealerCrown.resets(100, "heal", nil, 10, 0))).toBe(false)
+		T.expect(select(2, HealerCrown.resets(100, "resurrection", nil, nil, 0))).toBe(false)
+	end)
+
+	T.it("a hook above 100 (two sources) is still a sure reset", function()
+		T.expect((HealerCrown.resets(133, "resurrection", nil, 1, 0.999))).toBe(true)
+	end)
+end)
+
+T.describe("Healer crown: Bond (selfShare)", function()
+	T.it("20 % of the HP restored to another player heals the healer", function()
+		T.expect(HealerCrown.share(20, 500, false)).toBe(100)
+	end)
+
+	T.it("a heal on oneself, nothing restored or no hook: nothing", function()
+		T.expect(HealerCrown.share(20, 500, true)).toBe(0)
+		T.expect(HealerCrown.share(20, 0, false)).toBe(0)
+		T.expect(HealerCrown.share(0, 500, false)).toBe(0)
+	end)
+end)
+
+T.describe("Healer crown: Rescue Flash (nextHealBoost)", function()
+	T.it("ready at first, then every 60 s, for the Heal only", function()
+		T.expect(HealerCrown.boostReady(100, "heal", nil, 1000)).toBe(true)
+		T.expect(HealerCrown.boostReady(100, "heal", 1000, 1059.9)).toBe(false)
+		T.expect(HealerCrown.boostReady(100, "heal", 1000, 1060)).toBe(true)
+		T.expect(HealerCrown.boostReady(100, "renew", nil, 1000)).toBe(false)
+		T.expect(HealerCrown.boostReady(0, "heal", nil, 1000)).toBe(false)
+	end)
+
+	T.it("the boosted Heal heals x2 (hook 100), the wait is counted down", function()
+		T.expect(HealerCrown.boostMul(100)).toBe(2)
+		T.expect(HealerCrown.boostMul(0)).toBe(1)
+		T.expect(HealerCrown.boostIn(nil, 5)).toBe(0)
+		T.expect(HealerCrown.boostIn(100, 130)).toBe(30)
+		T.expect(HealerCrown.boostIn(100, 200)).toBe(0)
+	end)
+end)
+
+T.describe("Healer crown: Tireless (freeOpen)", function()
+	T.it("heals are free in the first 10 s of a fight and opening one", function()
+		T.expect(HealerCrown.freeCast(10, "heal", "mana", 0)).toBe(true)
+		T.expect(HealerCrown.freeCast(10, "groupHeal", "mana", 9.9)).toBe(true)
+		T.expect(HealerCrown.freeCast(10, "hot", "mana", nil)).toBe(true)
+		T.expect(HealerCrown.freeCast(10, "heal", "mana", 10)).toBe(false)
+	end)
+
+	T.it("not a damage skill, not energy, not without the hook", function()
+		T.expect(HealerCrown.freeCast(10, "projectile", "mana", 0)).toBe(false)
+		T.expect(HealerCrown.freeCast(10, "heal", "energy", 0)).toBe(false)
+		T.expect(HealerCrown.freeCast(0, "heal", "mana", 0)).toBe(false)
+	end)
+end)

@@ -68,6 +68,17 @@ return table.freeze({
 	-- reliefDuration s (skillId reliefKey; the party frames of its bearer pulse below reliefBelow %); Calm Breath
 	-- (idleRegen = extra mana regeneration %) works after idleSeconds s without a cast or a channel.
 	HEALER = table.freeze({ reliefBelow = 35, reliefDuration = 3, reliefKey = "healerRelief", idleSeconds = 3 }),
+	-- Cleric A, the Healer's and Fortune's crown (package G2, Logic/HealerCrown; the hooks come from the nodes):
+	-- resetOnce (= chance %, Second Breath 100, Second Chance 33) skips the cooldown of resetSkill once per fight;
+	-- nextHealBoost (= extra heal %) makes the next boostSkill every boostEvery s ignore its cooldown and cast time;
+	-- freeOpen (= seconds) makes the skills of freeTypes cost no mana in the first seconds of a fight; selfShare
+	-- (= %) returns that share of a heal on another player to the healer.
+	HEALER_CROWN = table.freeze({
+		resetSkill = "resurrection",
+		boostSkill = "heal",
+		boostEvery = 60,
+		freeTypes = table.freeze({ heal = true, hot = true, groupHeal = true, healZone = true }),
+	}),
 	-- S65 (DESIGN §14.4): weapon-element effect of adaptive skills (server/Skills/Elements): fire burns burnPct % of
 	-- the hit over burnDuration s, ice slows slowPct % for slowDuration s, lightning arcs within arcRadius for arcPct %.
 	ADAPTIVE = table.freeze({

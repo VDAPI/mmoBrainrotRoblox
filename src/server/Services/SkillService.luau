@@ -38,6 +38,10 @@
 -- Cleric A (package G1, Logic/HealerTrunk): Steady Hand (hook uninterruptible, Logic/Channel.resists) keeps a channel
 -- through damage and Rebuke; Calm Breath (hook idleRegen) multiplies the mana regeneration while no channel runs and
 -- the last cast is HEALER.idleSeconds old (ResourceService.SetManaRegenFactor; rt.lastCast, server time).
+-- Cleric A (package G2, Logic/HealerCrown): Rescue Flash (hook nextHealBoost) lets HEALER_CROWN.boostSkill skip its
+-- cooldown and cast time every boostEvery s and doubles its heals (ctx.healBoost; a refund gives the boost back);
+-- Tireless (hook freeOpen) makes the heals free in the first seconds of a fight (ResourceService.CombatStart); Second
+-- Breath / Second Chance (hook resetOnce) roll once per fight on a successful resurrection to drop its cooldown.
 -- Cooldowns replicate as state branch `skills` = { cd = { [skillId] = readyAt }, gcd = readyAt, channel? }
 -- (server time), so the client draws the cooldown sweep.
 
@@ -56,6 +60,7 @@ local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
 local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
+local HealerCrown = require(Shared.Logic.HealerCrown)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Frontline = require(Shared.Logic.Frontline)
 local Hammer = require(Shared.Logic.Hammer)
@@ -69,6 +74,7 @@ local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local Rng = require(Shared.Logic.Rng)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
 local Spring = require(Shared.Logic.Spring)
@@ -83,6 +89,7 @@ local Support = require(script.Parent.Parent.Skills.Types.Support)
 local Types = require(Shared.Types)
 
 local log = Log.new("SkillService")
+local crownRng = Rng.new() -- Cleric A G2: Second Chance's d6 (Logic/HealerCrown.resets)
 
 local SkillService = {
 	Name = "SkillService",
@@ -181,6 +188,9 @@ type Runtime = {
 	charges: { [string]: { state: Roll.Charges, max: number, cd: number } },
 	-- Cleric A G1 (Calm Breath): server time of the last cast or channel end (nil = none yet)
 	lastCast: number?,
+	-- Cleric A G2: server time Rescue Flash was last used (nil = ready), the fight key of the last resetOnce roll
+	boostUsedAt: number?,
+	resetFight: number?,
 }
 
 local runtimes: { [Player]: Runtime } = {}
@@ -964,8 +974,15 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		return false, "cast.error.channeling"
 	end
 	local t = now()
-	if not rt.noCooldowns and (t < rt.gcd or t < (rt.cooldowns[skillId] or 0)) then
+	-- Cleric A G2, Rescue Flash: the boosted skill ignores its own cooldown (the GCD stays) and its cast time
+	local boostHook = SkillService.PassiveHook(player, HealerCrown.HOOKS.nextHealBoost)
+	local boosted = HealerCrown.boostReady(boostHook, skillId, rt.boostUsedAt, t)
+	if not rt.noCooldowns and (t < rt.gcd or (not boosted and t < (rt.cooldowns[skillId] or 0))) then
 		return false, "cast.error.cooldown"
+	end
+	if boosted and skill.castTime then
+		skill = table.clone(skill)
+		skill.castTime = nil
 	end
 
 	-- Target / point resolution and range.
@@ -1055,6 +1072,20 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		cost = 0
 	end
 	local resource = skill.resource
+	-- Cleric A G2, Tireless: the heals cost no mana in the first seconds of a fight (a cast out of one opens it)
+	if cost > 0 then
+		local _, combatAge = ResourceService.CombatStart(player)
+		if
+			HealerCrown.freeCast(
+				SkillService.PassiveHook(player, HealerCrown.HOOKS.freeOpen),
+				skill.type,
+				resource,
+				combatAge
+			)
+		then
+			cost = 0
+		end
+	end
 	-- S79 (resonance): the mana share before this cast pays (also with infinite resources)
 	local _, manaBefore = ResourceService.Get(player)
 	local manaFraction = manaBefore / math.max(1, StatService.GetValue(player, "maxMana"))
@@ -1104,8 +1135,19 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			StatusEffectService.UseStack(caster, "empowered")
 		end
 	end
+	-- Cleric A G2: the Rescue Flash this cast takes (given back by both refunds)
+	local boostBefore = rt.boostUsedAt
+	if boosted then
+		rt.boostUsedAt = t
+	end
+	local function refundBoost()
+		if boosted then
+			rt.boostUsedAt = boostBefore
+		end
+	end
 	local function refund()
 		releaseEmpower(false)
+		refundBoost()
 		payBack()
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
@@ -1120,6 +1162,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- S76: a cancelled aim gives the cost and this skill's cooldown back; the GCD stays.
 	local function refundAim()
 		releaseEmpower(false)
+		refundBoost()
 		payBack()
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
@@ -1172,6 +1215,9 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 	end
 	ctx.castMul = castMul
+	if boosted then
+		ctx.healBoost = HealerCrown.boostMul(boostHook) -- G2 Rescue Flash
+	end
 	if not rt.noCooldowns then
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
@@ -1228,6 +1274,24 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			giveCharges(player, caster, nil)
 		end
 		releaseEmpower(true)
+		-- Cleric A G2, Second Breath / Second Chance: one roll per fight drops this skill's cooldown
+		if not rt.noCooldowns then
+			local fight = ResourceService.CombatStart(player)
+			local reset, rolled = HealerCrown.resets(
+				SkillService.PassiveHook(player, HealerCrown.HOOKS.resetOnce),
+				skillId,
+				rt.resetFight,
+				fight,
+				crownRng:next()
+			)
+			if rolled then
+				rt.resetFight = fight
+			end
+			if reset then
+				rt.cooldowns[skillId] = nil
+				publishCooldowns(player)
+			end
+		end
 		-- S73 extendOnKill: a new cast starts from zero added seconds
 		local extend = behaviour.extendOnKill
 		if extend then
