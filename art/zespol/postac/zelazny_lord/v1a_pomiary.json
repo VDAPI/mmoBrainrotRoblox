@@ -1,0 +1,92 @@
+{
+  "rzecz": "postac.zelazny_lord",
+  "wersja": "v1a",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Kolczuga": 796,
+    "L2_Szata": 524,
+    "L3_Napiersnik": 1956,
+    "L3_Naramienniki": 1962,
+    "L3_Rece": 782,
+    "L4_Pas": 1024,
+    "L5_Ozdoby": 364,
+    "L5_Peleryna": 1172,
+    "L6_Buty": 1006,
+    "L7_Helm": 1137
+  },
+  "trojkaty_razem": 10723,
+  "trojkaty_bez_helmu": 9586,
+  "trojkaty_helm": 1137,
+  "limity": {
+    "stroj": 12000,
+    "stroj_brief": 11700,
+    "warstwa": 4000,
+    "ozdoba_glowy": 1500
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Kolczuga": "kolczuga: rekawy, korpus w szczelinach pod pachami, fartuch kolczy, nogawice (ciemna)",
+    "L2_Szata": "bordowa welna: poly z przodu (v1b szarfa) i tyl spodnicy, poszarpane dolne brzegi",
+    "L3_Napiersnik": "czernione zelazo: napiersnik (grzbiet, zlobienia, trawiona korona z mosiadzem), naplecznik, 2 faldy, obojczyk (3 lamy), 4 kolce na obojczykach",
+    "L3_Naramienniki": "dwa naramienniki: 3 zachodzace plyty + 2 lamy, kolce rozne (mosiezne kolnierze)",
+    "L3_Rece": "nalokietniki z kolcem, karwasze, rekawice plytowe",
+    "L4_Pas": "pas (skora) z ciezka mosiezna klamra z korona, cwieki nierowno, nabiodrki 2x2, lancuch na biodrze",
+    "L5_Peleryna": "pelna poszarpana peleryna (bordo, podszewka ciemna), znak korony i miecza z tylu",
+    "L5_Ozdoby": "dwa lancuchy przez piers miedzy mosieznymi guzami z korona",
+    "L6_Buty": "nakolanniki z kolcem, nagolenniki, trzewiki plytowe",
+    "L7_Helm": "rogaty helm-korona (sztywny na Head, do zdjecia w garderobie, osobne akcesorium)"
+  },
+  "warstwy_eksport": "kazda warstwa to osobny obiekt w GLB; L7_Helm to akcesorium glowy (sztywne, Head), mozna je pominac bez zmiany reszty",
+  "materialy": {
+    "czernione zelazo (grafit, chlodny polysk, wytarte krawedzie)": "#4A4F57",
+    "kolczuga ciemna": "#6A7078",
+    "welna bordowa (peleryna, poly)": "#5E1B26",
+    "podszewka": "#2C0D13",
+    "skora pasa": "#2E241F",
+    "rog (helm)": "#2A2420",
+    "stary mosiadz (cieply akcent)": "#A07C3E"
+  },
+  "akcesoria": {
+    "rogaty helm-korona (do zdjecia)": 1,
+    "kolce naramiennikow": 6,
+    "kolce na obojczykach": 4,
+    "kolce nalokietnikow i nakolannikow": 4,
+    "lancuchy przez piers": 2,
+    "lancuch na biodrze": 1,
+    "mosiezne guzy z korona": 2,
+    "klamra z korona": 1,
+    "cwieki pasa": 8,
+    "nabiodrki": 4
+  },
+  "kosci_peleryny": [
+    "Cape1",
+    "Cape2",
+    "Cape3",
+    "Cape4"
+  ],
+  "tekstury": {
+    "atlas": "1024 (v1a_atlas.png)",
+    "normal": "1024 (v1a_normal.png)",
+    "mr": "512 (v1a_mr.png)",
+    "emisja": "brak (Roblox: kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.765
+  },
+  "szerokosci_studs": {
+    "barki": 2.833,
+    "talia": 2.562,
+    "dol": 1.324
+  },
+  "gestosc_tekseli_px_na_stud": 97.1,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk i run (udo +-46, kolano 62), peleryna z wychyleniem segmentow Cape1..4 (chod 8/6/6/7 st., bieg 22/14/12/14 st.); helm osobno w glowie (sztywny)",
+    "rest": 0,
+    "walk": 4,
+    "run": 0,
+    "helm_w_glowie": 0,
+    "elementy": {
+      "walk:breastplate>RightUpperArm": 2,
+      "walk:backplate>LeftUpperArm": 1,
+      "walk:cape>LeftHand": 1
+    }
+  }
+}
