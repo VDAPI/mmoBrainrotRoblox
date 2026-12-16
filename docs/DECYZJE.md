@@ -7473,3 +7473,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
 - Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
 - Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).
+## Q-pierwsza-godzina (2026-12-16, audyt questy R01 pierwsza-godzina, SPOJNE §9)
+- Mira od 2. minuty: po napadzie schodzi na plac i odprowadza do bramy (`portal.companion` follow w mieście), prawdziwa
+  Mira czeka za bramą. Haczyk w 4.–5. minucie: oszronione truchło wilka (`firstHunt` + `use frost_carcass`, scena).
+- Mikstura nie w mieście: `healer` = sama rozmowa z Lekarką Hedwigą (dawniej Mirela, myliła się z Mirą); pierwsza
+  mikstura w `wolves` (wilki gryzą) + podpowiedź samouczka przy HP < 60%.
+- Pakiet odmrożenia 1–20: nowy `wolfAlpha` (7, Basior `packLeader`, waga 1,5), `banditOrders` = Herszt `miniboss`
+  (12, bez 25% dropu), zabij-N −30% (wilki 6, dziki 7, bandyci 9, gobliny 10); wpisy ALLOWED_1_20_DIFFS i powody w księdze.
+- Latarnia wędrowca na plecy (nagroda poz. 5) nie powstała: nie ma rodzaju kosmetyku „plecy” (patrz SESJE).

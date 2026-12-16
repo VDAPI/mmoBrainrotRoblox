@@ -17334,3 +17334,22 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   Data/Npcs (offer), Screens/ExpFreezeWindow (nowy), PortalShop*, MapSearch, WindowManager (title(use)); Net: BuySet, Refund,
   Buyback(uid); SellAll i BuybackBatch (plecak) działają na trwałym odkupie. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
 - Dane wiki nie przegenerowane: `wikidump` pada na main (WikiData/Bosses:290, światowy boss, cudza zmiana).
+
+## Q-pierwsza-godzina (2026-12-15)
+- Audyt `docs/zespol/questy/R01/pierwsza-godzina.md` + SPOJNE §9, na bazie start-R02 (napad goblinów jako pierwsza walka,
+  Heroiczna broń z pierwszego zabicia, lekarka i kowal po łowach, +1 na nowej broni, podpowiedź mikstury < 60%, kamienie
+  milowe 3/7/10 zamiast paska prezentów; tego nie dublowano).
+- `Data/Quests/Main`: `portal` z Mirą (follow w mieście od placu, `MIRA_CITY`), `firstHunt` + `use frost_carcass`
+  (kotwica w `Data/Areas/meadows`, efekt `frost`, scena `Data/Cutscenes.frost_carcass`), `healer` bez mikstury, `wolves`
+  6 + mikstura, `boars` 7, nowy `wolfAlpha` (7, Szronogrzbiet, odpowiedzi where/frost/ready), `banditRoad` 9,
+  `banditOrders` = `miniboss` Herszt Radko Rudobrody, `goblinCamp` 10. Grimrok (18) już był bossem lochu.
+- Teksty pl/en: Mirela → Hedwiga wszędzie (odmiana), `.goal`/`.hook`/strony zmienionych questów, `healer.ask1/wrong1`
+  (krok rozmowy jest teraz 1.), blok `-- Q-pierwsza-godzina`. Do poz. 5 brak pytań z odpowiedziami (test); „wrong” w
+  krokach rozmowy to od Q-dialogi drugi ton, nie zła odpowiedź.
+- Budżet: `quest_budget` (MONSTER_EXP_MUL 7–9: 0,621 → 0,573), 85 nowych / 188 zmienionych / 1 martwy wpis ALLOWED,
+  powody w `balance_reasons`. `tools/diag/audit_first_hour` sprawdza też kotwice questów 1–20.
+- Testy: `tutorial.spec` „First hour: the story 1-15”, `story.spec` (95 questów, scena, mini-boss rozdz. I), `dialogue.spec`.
+- Brak: Latarnia wędrowca na plecy (nie ma rodzaju kosmetyku pleców ani punktu mocowania; potrzebny nowy `Kind`
+  „back” w `Data/Cosmetics` + `Util/CosmeticLook` + slot w garderobie, wątek garderoby), wygląd truchła (dziś niewidzialna
+  kotwica z markerem, po użyciu szron i znak), nazwa questu `portal` (wątek otwartego świata: Wilczy Wąwóz 19–21), skróty
+  stron samouczka do 1. Przegląd w Studio: droga Miry z placu do bramy, siła Basiora i Herszta dla świeżej postaci.
