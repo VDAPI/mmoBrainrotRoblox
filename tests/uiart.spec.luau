@@ -381,3 +381,105 @@ T.describe("ArtIcon fallback (S119)", function()
 		end
 	end)
 end)
+
+-- Uploaded pictures: the bytes each Data/UiArtSheets id was made from (sha256 of art/ui/<file> or art/ui/single/<file>,
+-- first 16 hex). 2026-12-16: ui_hudicons_01.png was redrawn in the repo after its upload, so the game cut the wrong
+-- icons out of the old picture (the backpack showed the mail). A picture changed without a new id, or an id changed
+-- without its picture, fails here. After an upload add the file with its new id and hash (the message prints them).
+local UPLOADED: { [string]: { id: string, sha: string } } = {
+	["bossowie__boss_azgor.jpg"] = { id = "rbxassetid://100153793287241", sha = "12090dc5e9fe86ec" },
+	["bossowie__boss_grimrok.jpg"] = { id = "rbxassetid://138736369141057", sha = "62fdf7c34a6cbb57" },
+	["bossowie__boss_hrimvald.jpg"] = { id = "rbxassetid://118607443420867", sha = "7672b89782dee0bc" },
+	["bossowie__boss_morvane.jpg"] = { id = "rbxassetid://92273319961219", sha = "9d04548def23158c" },
+	["bossowie__boss_vaelgrath.jpg"] = { id = "rbxassetid://83143604621579", sha = "b4d485d13f113f4f" },
+	["klasy__portrait_cleric.jpg"] = { id = "rbxassetid://135065757764109", sha = "45a8feaa9fe95224" },
+	["klasy__portrait_hunter.jpg"] = { id = "rbxassetid://118313261387277", sha = "a0900f2ebba2dc5e" },
+	["klasy__portrait_mage.jpg"] = { id = "rbxassetid://78971674861142", sha = "772104d714fd93bb" },
+	["klasy__portrait_warrior.jpg"] = { id = "rbxassetid://96120305489469", sha = "0befe94776520db8" },
+	["loading__brama.jpg"] = { id = "rbxassetid://97918699324644", sha = "3c0ecf26ea106ffd" },
+	["lochy__dungeon_azgor.jpg"] = { id = "rbxassetid://134673841190467", sha = "9cf8fd8a6c9484c7" },
+	["lochy__dungeon_grimrok.jpg"] = { id = "rbxassetid://86999168750043", sha = "099e333ddf0dfb9e" },
+	["lochy__dungeon_morvane.jpg"] = { id = "rbxassetid://77918825474039", sha = "0ad673179be99c1e" },
+	["lochy__dungeon_vaelgrath.jpg"] = { id = "rbxassetid://105603693494876", sha = "9ec07f92f9d911e3" },
+	["mapy__arena_pit.jpg"] = { id = "rbxassetid://97521652426339", sha = "3d8da6e3c23a9577" },
+	["mapy__ashen.jpg"] = { id = "rbxassetid://138057196678984", sha = "9a0450d15027a474" },
+	["mapy__ashen_cave.jpg"] = { id = "rbxassetid://102189904685594", sha = "365cb496c44b9dfd" },
+	["mapy__ashen_lair.jpg"] = { id = "rbxassetid://104769158946046", sha = "5f03f83ad04a12a8" },
+	["mapy__ashen_mine.jpg"] = { id = "rbxassetid://91576037948832", sha = "7db2a2514ab61a4e" },
+	["mapy__city.jpg"] = { id = "rbxassetid://130949218484226", sha = "4486bf4f466aa527" },
+	["mapy__dungeon_ashen.jpg"] = { id = "rbxassetid://114366978676996", sha = "9cc5ab387de0750b" },
+	["mapy__dungeon_duskwood.jpg"] = { id = "rbxassetid://132968937757645", sha = "c95f5a5b6c9fe9fa" },
+	["mapy__dungeon_frostpeak.jpg"] = { id = "rbxassetid://74238748829457", sha = "38a2db80396c08ed" },
+	["mapy__dungeon_meadows.jpg"] = { id = "rbxassetid://94553777021120", sha = "10d745a8427aa561" },
+	["mapy__duskwood.jpg"] = { id = "rbxassetid://122392318697050", sha = "2424ae3f6695578b" },
+	["mapy__duskwood_barrow.jpg"] = { id = "rbxassetid://97790830030950", sha = "cd6e29a059d1f824" },
+	["mapy__duskwood_cave.jpg"] = { id = "rbxassetid://128461891170932", sha = "4659eec796111556" },
+	["mapy__duskwood_den.jpg"] = { id = "rbxassetid://113289933282249", sha = "4f7ad64eed287517" },
+	["mapy__frostpeak.jpg"] = { id = "rbxassetid://127769049573683", sha = "7244d2005f349581" },
+	["mapy__frostpeak_cave.jpg"] = { id = "rbxassetid://84849908769927", sha = "875c0869215b27b1" },
+	["mapy__frostpeak_grotto.jpg"] = { id = "rbxassetid://104952424767862", sha = "bccb850a840f198d" },
+	["mapy__frostpeak_hold.jpg"] = { id = "rbxassetid://113395002291733", sha = "a2e8edffb33e87ab" },
+	["mapy__meadows.jpg"] = { id = "rbxassetid://106094466557915", sha = "39b84fba8ca7d766" },
+	["mapy__meadows_burrow.jpg"] = { id = "rbxassetid://131413782067837", sha = "3b305a08598421b4" },
+	["mapy__meadows_cave.jpg"] = { id = "rbxassetid://121931935229021", sha = "ba8b3e580f0d4696" },
+	["mapy__meadows_hideout.jpg"] = { id = "rbxassetid://87753835054247", sha = "fefaf30203c419e2" },
+	["mapy__world.jpg"] = { id = "rbxassetid://133422293801927", sha = "3e6fb17f8932710a" },
+	["ui_emblems_01.png"] = { id = "rbxassetid://73292832044352", sha = "acb6664f0ac91bd9" },
+	["ui_hud_01.png"] = { id = "rbxassetid://124807085258695", sha = "7f90d3a9abd59647" },
+	["ui_hudframes_01.png"] = { id = "rbxassetid://98270846821672", sha = "68f75afc7d95d2f0" },
+	["ui_hudfx_01.png"] = { id = "rbxassetid://97569263475267", sha = "861aaf4989c5fa15" },
+	["ui_hudicons_01.png"] = { id = "rbxassetid://134268953929071", sha = "aab4bc204372e6b1" },
+	["ui_hudicons_02.png"] = { id = "rbxassetid://131648177307947", sha = "2baeeaf538f5cc0b" },
+	["ui_map_01.png"] = { id = "rbxassetid://112960563468152", sha = "b492a673666fe6de" },
+	["ui_shop_01.png"] = { id = "rbxassetid://83352094070325", sha = "eb443cfcd51f9e6b" },
+	["ui_shop_02.png"] = { id = "rbxassetid://98399049279845", sha = "4bfa8d825e29946e" },
+	["ui_shop_03.png"] = { id = "rbxassetid://106433066557598", sha = "a3a708d3f75bc463" },
+	["ui_shop_04.png"] = { id = "rbxassetid://125179096569458", sha = "bbc6a498e5212b7b" },
+	["ui_shop_05.png"] = { id = "rbxassetid://111623774106242", sha = "ec0459ce03b3fae6" },
+	["ui_skills_01.png"] = { id = "rbxassetid://92037923766416", sha = "e62c4dd774c2e3d4" },
+	["ui_skills_02.png"] = { id = "rbxassetid://94809828590778", sha = "2040a2167b2b7d19" },
+	["ui_skills_03.png"] = { id = "rbxassetid://112194165460068", sha = "2786b457ac3bfeb9" },
+	["ui_status_01.png"] = { id = "rbxassetid://120339597298804", sha = "1c02800e6dee8a7c" },
+}
+
+T.describe("uploaded pictures match their ids", function()
+	local serde = require("@lune/serde")
+	local function pathOf(file: string): string?
+		for _, p in { `art/ui/{file}`, `art/ui/single/{file}` } do
+			if fs.isFile(p) then
+				return p
+			end
+		end
+		return nil
+	end
+	T.it("every file with an id has the bytes it was uploaded with", function()
+		local bad = {}
+		for file, id in Sheets do
+			if id == "" then
+				continue
+			end
+			local path = pathOf(file)
+			local sha = if path then string.sub(serde.hash("sha256", fs.readFile(path)), 1, 16) else "missing"
+			local pin = UPLOADED[file]
+			if not pin or pin.id ~= id or pin.sha ~= sha then
+				table.insert(
+					bad,
+					`{file} (id {id}, file sha {sha}, pinned {if pin then `{pin.id} / {pin.sha}` else "nothing"})`
+				)
+			end
+		end
+		for file in UPLOADED do
+			if (Sheets :: { [string]: string })[file] == nil or Sheets[file] == "" then
+				table.insert(bad, `{file}: pinned, but Data/UiArtSheets has no id`)
+			end
+		end
+		table.sort(bad)
+		if #bad > 0 then
+			error(
+				"arkusz zmieniony, a id nie (albo odwrotnie) — wgraj ponownie i wpisz nowe id w Data/UiArtSheets, "
+					.. "potem id i sha w UPLOADED (tests/uiart.spec.luau): "
+					.. table.concat(bad, "; ")
+			)
+		end
+	end)
+end)

@@ -207,7 +207,7 @@
    "y": 0
   },
   "hudicons/achievements": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 0,
@@ -217,442 +217,442 @@
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 128,
+   "x": 0,
    "y": 0
   },
   "hudicons/attack": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 256,
+   "x": 128,
    "y": 0
   },
   "hudicons/auto": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 384,
+   "x": 256,
    "y": 0
   },
   "hudicons/auto_potion": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
-   "x": 512,
+   "x": 128,
    "y": 0
   },
   "hudicons/bloodmoon": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
-   "x": 640,
+   "x": 256,
    "y": 0
   },
   "hudicons/character": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 768,
+   "x": 384,
    "y": 0
   },
   "hudicons/chat": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 896,
+   "x": 512,
    "y": 0
   },
   "hudicons/crest_animal": {
-   "file": "ui_hudicons_01.png",
-   "h": 128,
-   "w": 128,
-   "x": 0,
-   "y": 128
-  },
-  "hudicons/crest_beast": {
-   "file": "ui_hudicons_01.png",
-   "h": 128,
-   "w": 128,
-   "x": 128,
-   "y": 128
-  },
-  "hudicons/crest_dragon": {
-   "file": "ui_hudicons_01.png",
-   "h": 128,
-   "w": 128,
-   "x": 256,
-   "y": 128
-  },
-  "hudicons/crest_elemental": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 384,
-   "y": 128
+   "y": 0
   },
-  "hudicons/crest_humanoid": {
-   "file": "ui_hudicons_01.png",
+  "hudicons/crest_beast": {
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 512,
-   "y": 128
+   "y": 0
   },
-  "hudicons/crest_undead": {
-   "file": "ui_hudicons_01.png",
+  "hudicons/crest_dragon": {
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 640,
+   "y": 0
+  },
+  "hudicons/crest_elemental": {
+   "file": "ui_hudicons_03.png",
+   "h": 128,
+   "w": 128,
+   "x": 768,
+   "y": 0
+  },
+  "hudicons/crest_humanoid": {
+   "file": "ui_hudicons_03.png",
+   "h": 128,
+   "w": 128,
+   "x": 896,
+   "y": 0
+  },
+  "hudicons/crest_undead": {
+   "file": "ui_hudicons_03.png",
+   "h": 128,
+   "w": 128,
+   "x": 0,
    "y": 128
   },
   "hudicons/drawer": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 768,
-   "y": 128
+   "x": 640,
+   "y": 0
   },
   "hudicons/emotes": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
-   "x": 896,
+   "x": 128,
    "y": 128
   },
   "hudicons/friends": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 0,
-   "y": 256
+   "x": 768,
+   "y": 0
   },
   "hudicons/guide": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
-   "x": 128,
-   "y": 256
+   "x": 256,
+   "y": 128
   },
   "hudicons/guild": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 256,
-   "y": 256
+   "x": 896,
+   "y": 0
   },
   "hudicons/hunt": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 384,
-   "y": 256
+   "y": 128
   },
   "hudicons/inventory": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 512,
-   "y": 256
+   "x": 0,
+   "y": 128
   },
   "hudicons/it_armor": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 640,
-   "y": 256
+   "x": 128,
+   "y": 128
   },
   "hudicons/it_bow": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 768,
-   "y": 256
+   "x": 256,
+   "y": 128
   },
   "hudicons/it_helmet": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 896,
-   "y": 256
+   "x": 384,
+   "y": 128
   },
   "hudicons/it_potion_hp": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 0,
-   "y": 384
+   "x": 512,
+   "y": 128
   },
   "hudicons/it_potion_mp": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 128,
-   "y": 384
+   "x": 640,
+   "y": 128
   },
   "hudicons/it_ring": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 256,
-   "y": 384
+   "x": 768,
+   "y": 128
   },
   "hudicons/it_staff": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 384,
-   "y": 384
+   "x": 896,
+   "y": 128
   },
   "hudicons/it_sword": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 512,
-   "y": 384
+   "x": 0,
+   "y": 256
   },
   "hudicons/jump": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 640,
-   "y": 384
+   "x": 128,
+   "y": 256
   },
   "hudicons/layout": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
-   "x": 768,
-   "y": 384
+   "x": 512,
+   "y": 128
   },
   "hudicons/login": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 896,
-   "y": 384
+   "x": 256,
+   "y": 256
   },
   "hudicons/lure": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 0,
-   "y": 512
+   "x": 384,
+   "y": 256
   },
   "hudicons/mail": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 128,
-   "y": 512
+   "x": 512,
+   "y": 256
   },
   "hudicons/map": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 256,
-   "y": 512
+   "x": 640,
+   "y": 256
   },
   "hudicons/md_arena": {
-   "file": "ui_hudicons_01.png",
-   "h": 128,
-   "w": 128,
-   "x": 384,
-   "y": 512
-  },
-  "hudicons/md_boss": {
-   "file": "ui_hudicons_01.png",
-   "h": 128,
-   "w": 128,
-   "x": 512,
-   "y": 512
-  },
-  "hudicons/md_event": {
-   "file": "ui_hudicons_01.png",
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 640,
-   "y": 512
+   "y": 128
   },
-  "hudicons/md_moon": {
-   "file": "ui_hudicons_01.png",
+  "hudicons/md_boss": {
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 768,
-   "y": 512
+   "y": 128
   },
-  "hudicons/md_quests": {
-   "file": "ui_hudicons_01.png",
+  "hudicons/md_event": {
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 896,
-   "y": 512
+   "y": 128
   },
-  "hudicons/md_timers": {
-   "file": "ui_hudicons_01.png",
+  "hudicons/md_moon": {
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 0,
-   "y": 640
+   "y": 256
   },
-  "hudicons/md_tourney": {
-   "file": "ui_hudicons_01.png",
+  "hudicons/md_quests": {
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 128,
-   "y": 640
+   "y": 256
   },
-  "hudicons/menu": {
-   "file": "ui_hudicons_01.png",
+  "hudicons/md_timers": {
+   "file": "ui_hudicons_03.png",
    "h": 128,
    "w": 128,
    "x": 256,
-   "y": 640
+   "y": 256
+  },
+  "hudicons/md_tourney": {
+   "file": "ui_hudicons_03.png",
+   "h": 128,
+   "w": 128,
+   "x": 384,
+   "y": 256
+  },
+  "hudicons/menu": {
+   "file": "ui_hudicons_03.png",
+   "h": 128,
+   "w": 128,
+   "x": 512,
+   "y": 256
   },
   "hudicons/more": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 384,
-   "y": 640
+   "x": 896,
+   "y": 256
   },
   "hudicons/mount": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 512,
-   "y": 640
+   "x": 0,
+   "y": 384
   },
   "hudicons/party": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 640,
-   "y": 640
+   "x": 128,
+   "y": 384
   },
   "hudicons/premium": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 768,
-   "y": 640
+   "x": 256,
+   "y": 384
   },
   "hudicons/pvp": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 896,
-   "y": 640
+   "x": 384,
+   "y": 384
   },
   "hudicons/quests": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 0,
-   "y": 768
+   "x": 512,
+   "y": 384
   },
   "hudicons/rankings": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 128,
-   "y": 768
+   "x": 640,
+   "y": 384
   },
   "hudicons/season": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 256,
-   "y": 768
+   "x": 768,
+   "y": 384
   },
   "hudicons/settings": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 384,
-   "y": 768
+   "x": 896,
+   "y": 384
   },
   "hudicons/sk_arrow": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 512,
-   "y": 768
+   "x": 0,
+   "y": 512
   },
   "hudicons/sk_curse": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 640,
-   "y": 768
+   "x": 128,
+   "y": 512
   },
   "hudicons/sk_fire": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 768,
-   "y": 768
+   "x": 256,
+   "y": 512
   },
   "hudicons/sk_heal": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 896,
-   "y": 768
+   "x": 384,
+   "y": 512
   },
   "hudicons/sk_ice": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 0,
-   "y": 896
+   "x": 512,
+   "y": 512
   },
   "hudicons/sk_lightning": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 128,
-   "y": 896
+   "x": 640,
+   "y": 512
   },
   "hudicons/sk_poison": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 256,
-   "y": 896
+   "x": 768,
+   "y": 512
   },
   "hudicons/sk_shield": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 384,
-   "y": 896
+   "x": 896,
+   "y": 512
   },
   "hudicons/sk_slash": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 512,
-   "y": 896
+   "x": 0,
+   "y": 640
   },
   "hudicons/sk_whirl": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 640,
-   "y": 896
+   "x": 128,
+   "y": 640
   },
   "hudicons/skills": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 768,
-   "y": 896
+   "x": 256,
+   "y": 640
   },
   "hudicons/sprint": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
-   "x": 896,
-   "y": 896
+   "x": 384,
+   "y": 640
   },
   "hudicons/st_info": {
    "file": "ui_hudicons_02.png",
@@ -736,11 +736,15 @@
   },
   "ui_hudicons_01.png": {
    "atlas": "hudicons",
-   "hash": "12fe0395adb3"
+   "hash": "30f38046c1e2"
   },
   "ui_hudicons_02.png": {
    "atlas": "hudicons",
    "hash": "d52c56cf848b"
+  },
+  "ui_hudicons_03.png": {
+   "atlas": "hudicons",
+   "hash": "b97e2aac154b"
   }
  },
  "singles": {
