@@ -61,7 +61,11 @@ local PEOPLE: { Pair } = {
 -- Places, factions and relics: one English name each (the map names of Data/Localization map.*.name).
 local NAMES: { Pair } = {
 	{ pl = { "Lodowa Straż ", "Lodowej Straży", "Lodową Strażą" }, en = "Frost Watch", banned = { "Ice Guard" } },
-	{ pl = { "Lodowa Strażnica", "Lodowej Strażnicy", "Lodową Strażnicą" }, en = "Ice Watch", banned = { "Icewatch" } },
+	{
+		pl = { "Lodowa Strażnica", "Lodowej Strażnicy", "Lodową Strażnicą" },
+		en = "Ice Watch",
+		banned = { "Icewatch" },
+	},
 	{ pl = { "Lodowe Szczyty", "Lodowych Szczyt" }, en = "Frostpeak", banned = { "Frost Peaks" } },
 	{ pl = { "Szepczące Łąki", "Szepczących Łąk" }, en = "Whispering Meadows" },
 	{ pl = { "Mroczny Bór", "Mrocznego Boru", "Mrocznym Borze" }, en = "Duskwood" },
