@@ -742,9 +742,9 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(HudStack.chatHeightScale(200, 400, 1, 0)).toBe(1)
 		T.expect(HudStack.chatHeightScale(200, 400, 1, 580)).toBe(HudStack.CHAT_MIN_H)
 		T.expect(HudStack.chatHeightScale(200, 0, 0.7, 300)).toBe(0.7)
-		local dock = fs.readFile("src/client/UI/Screens/Hud/ChatDock.luau")
-		T.expect(string.find(dock, "HudStack.chatHeightScale(", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(dock, "window.HeightScale = height", 1, true) ~= nil).toBe(true)
+		-- HUD R02 czat: a PC draws our own chat panel on the bottom of that place (Hud/ChatPanel) instead of Roblox's
+		local panel = fs.readFile("src/client/UI/Screens/Hud/ChatPanel.luau")
+		T.expect(string.find(panel, 'HudSlots.point(scope, "chatEstimate", 0, 1)', 1, true) ~= nil).toBe(true)
 	end)
 
 	T.it(

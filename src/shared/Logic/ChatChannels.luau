@@ -10,8 +10,9 @@
 
 local ChatChannels = {}
 
-export type Kind = "general" | "trade" | "party" | "guild" | "whisper" | "system"
-export type Tab = "all" | "general" | "trade" | "party" | "guild" | "whisper"
+-- Kind: one of KINDS; Tab: one of TABS (plain strings: the analyzer loses string singletons through Fusion values).
+export type Kind = string
+export type Tab = string
 
 export type Line = {
 	id: string, -- TextChatMessage.MessageId (a sending line and its delivered copy share it)
@@ -22,6 +23,8 @@ export type Line = {
 	text: string, -- rich text, already safe to draw (ChatChannels.safe for player text)
 	at: number, -- os.clock() when it arrived (fading)
 	system: boolean,
+	seq: number?, -- arrival order (the panel's LayoutOrder)
+	pending: boolean?, -- the own line on its way (drawn dimmed until the delivered copy replaces it)
 }
 
 export type Command =
