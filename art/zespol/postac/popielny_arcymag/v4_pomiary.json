@@ -1,0 +1,98 @@
+{
+  "rzecz": "postac.popielny_arcymag",
+  "wersja": "v4",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 828,
+    "L2_Szata": 2752,
+    "L3_Plaszcz": 2732,
+    "L4_Pas": 2030,
+    "L5_Maska": 418,
+    "L5_Ozdoby": 1298,
+    "L6_Buty": 1244
+  },
+  "trojkaty_razem": 11302,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "szata spodnia (welna) + rekawy-bandaze + spodnie",
+    "L2_Szata": "szata wierzchnia zapinana na skos (lewy bark - prawe biodro), rozciecie z prawego przodu, tyl w 3 jezykach, adamaszek plomieni, tlacy sie rabek",
+    "L3_Plaszcz": "kapa / plaszcz (welna, wypalone brzegi) + wysoki kolnierz (sadza, podszewka zaru)",
+    "L4_Pas": "szeroki pas z popielnych bandazy z wezlem, ksiega na lancuchach, 2 fiolki i sakwa za lewym biodrem, popielne pasy",
+    "L5_Ozdoby": "wisior z weglem, 3 zapinki-plomienie na skosie szaty, karwasze z runami zaru, pierscienie",
+    "L5_Maska": "symetryczna maska z kosci (gorna polowa twarzy, 2 rogi, rzemien; sztywna ozdoba glowy)",
+    "L6_Buty": "buty (skora) z bandazami, mosiezne klamry"
+  },
+  "materialy": {
+    "welna (szaty, kapa/plaszcz, kolnierz)": [
+      "#4E2522",
+      "#413833",
+      "#766B62",
+      "#4A4340",
+      "#2B2725",
+      "#6E6660",
+      "#8A827A"
+    ],
+    "jedwab (podszewki zaru)": "#5C2219",
+    "len (bandaze, popielne pasy)": "#C7C0B5",
+    "kosc (maska)": "#DDD0B0",
+    "mosiadz ciemny (klamry, zapinki, karwasze, klatka, okucia)": "#8A6D3E",
+    "skora (pasy, buty, okladka ksiegi, rzemien maski)": "#2E2724",
+    "zar (wegiel, kamienie, fiolki) - cieply akcent": [
+      "#FFB35C",
+      "#A2442F"
+    ],
+    "len (pas z bandazy, popielne pasy)": "#B8B0A4"
+  },
+  "akcesoria": {
+    "wysoki kolnierz (spekany popiol, zar na gornej krawedzi)": 1,
+    "maska z kosci (symetryczna, 2 otwory na oczy, 2 rogi, rzemien)": 1,
+    "ksiega na 2 lancuchach (okladki, narozniki, klamra, plomien z kamieniem Neon)": 1,
+    "wisior z weglem (klatka, lancuszek) na lewej piersi": 1,
+    "zapinki-plomienie na skosie szaty": 4,
+    "pas z popielnych bandazy + wezel z 2 koncami": 1,
+    "karwasze z runami zaru (+ plomien)": 2,
+    "pierscienie z kamieniem": 2,
+    "fiolki zaru (tyl lewego biodra)": 2,
+    "sakwa z guzikiem": 1,
+    "popielne pasy": 4,
+    "bandaze butow (walek + koniec)": 2,
+    "klamry butow": 4
+  },
+  "neon_poza_warstwami": [
+    "kamien na okladce ksiegi (Neon)",
+    "wegiel wisiora (Neon)"
+  ],
+  "pointlight": "brak (tylko Neon: wegiel wisiora, kamien ksiegi; zar malowany)",
+  "elementy_lancuchow": 4,
+  "tekstury": {
+    "atlas": "1024 (v4_atlas.png)",
+    "normal": "1024 (v4_normal.png)",
+    "mr": "512 (v4_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.855
+  },
+  "szerokosci_studs": {
+    "barki": 2.685,
+    "talia": 2.471,
+    "dol": 2.731
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.3,
+    "talia": 1.7,
+    "dol": 2.731
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 86.7,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
+    "rest": 0,
+    "walk": 0,
+    "run": 0,
+    "grupy": {},
+    "elementy": {}
+  }
+}

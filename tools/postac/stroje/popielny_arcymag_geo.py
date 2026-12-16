@@ -125,6 +125,7 @@ class Piece:
         self.slots = slots  # grid: one slot name per row band (R-1), overrides slot
         self.rect = None
         self.rect_in = None
+        self.holes = set()  # popielny v4: grid quads (j, i) left out (eye holes); rims run round them
         self.measure()
 
     # physical size (studs) for the atlas
@@ -172,7 +173,7 @@ class Piece:
 # packing
 
 
-def pack(pieces, size=1024, pad=6, mode="shelf"):
+def pack(pieces, size=1024, pad=6, mode="shelf", fill=0.0):
     """Shelf-packs one rectangle per piece (and per lining, per share key) into the atlas; finds the largest texel
     density (px per stud) that fits. Sets piece.rect / piece.rect_in = (x, y, w, h) in pixels (y down).
     mode "guillotine" (kaplan v3): free rectangles split after each placement, best area fit, so the small pieces
@@ -185,14 +186,19 @@ def pack(pieces, size=1024, pad=6, mode="shelf"):
                 continue
             seen[p.share] = p
         items.append((p, "out"))
-        if p.double:
+        if p.double and not (p.holes or p.double.get("rim_only")):
             items.append((p, "in"))
+
+    boost = {"m": 1.0, "lim": 0.0}
 
     def try_pack(d):
         boxes = []
         for p, which in items:
-            w = max(8, int(math.ceil(p.W * d * getattr(p, "dens", 1.0))))
-            h = max(8, int(math.ceil(p.H * d * getattr(p, "dens", 1.0))))
+            k = getattr(p, "dens", 1.0)
+            if boost["m"] > 1.0 and p.W * p.H * k * k * d * d < boost["lim"]:
+                k *= boost["m"]  # popielny v4: the small pieces scaled up into the space the big ones leave
+            w = max(8, int(math.ceil(p.W * d * k)))
+            h = max(8, int(math.ceil(p.H * d * k)))
             if which == "in":
                 st = p.double.get("density", 0.7)
                 w, h = max(8, int(w * st)), max(8, int(h * st))
@@ -257,6 +263,17 @@ def pack(pieces, size=1024, pad=6, mode="shelf"):
         else:
             hi = mid
     d, placed = best
+    if fill:  # popielny v4: fill the leftover space: pieces under `fill` of the atlas get up to 2.2x the density
+        boost["lim"] = fill * size * size
+        lo, hi = 1.0, 2.2
+        for _ in range(14):
+            boost["m"] = (lo + hi) / 2
+            r = try_pack(d)
+            if r:
+                placed, lo = r, boost["m"]
+            else:
+                hi = boost["m"]
+        boost["m"] = lo
     for p, which, rect in placed:
         if which == "out":
             p.rect = rect
@@ -288,7 +305,12 @@ def grid_uv(p, j, i, size, rect):
     ci = i % C
     colc = p.col_cum[ci]
     v = colc[j] / max(1e-6, colc[-1])
-    return _uv(rect, u, v, size)
+    if ROW_UNIFORM and p.uvmode == "trap":  # popielny v4: rows at the painter's row_v (the middle column's): with
+        v = p.row_v[j]  # columns of very different length (the wrap, the tongues) the per-column v missed the
+    return _uv(rect, u, v, size)  # painted trapezoid's edges by up to 0.5 studs
+
+
+ROW_UNIFORM = False
 
 
 def build_piece(p, size, slot_index):
@@ -306,6 +328,8 @@ def build_piece(p, size, slot_index):
     row_slots = p.slots or [p.slot] * (R - 1)
     for j in range(R - 1):
         for i in range(segs):
+            if (j, i) in p.holes:
+                continue
             faces.append((vid(j, i), vid(j, i + 1), vid(j + 1, i + 1), vid(j + 1, i)))
             uvs.append([grid_uv(p, j, i, size, p.rect), grid_uv(p, j, i + 1, size, p.rect),
                         grid_uv(p, j + 1, i + 1, size, p.rect), grid_uv(p, j + 1, i, size, p.rect)])
@@ -325,9 +349,52 @@ def build_piece(p, size, slot_index):
             uvs.append([ub, ua, puv] if which == 0 else [ua, ub, puv])
             slots.append(slot_index[row_slots[0 if which == 0 else -1]])
     verts, faces, uvs = orient(verts, faces, uvs, p.inside)
-    if p.double:
+    if p.double and (p.holes or p.double.get("rim_only")):
+        verts, faces, uvs, slots = add_rims(p, verts, faces, uvs, slots, size, R, C, segs)
+    elif p.double:
         verts, faces, uvs, slots = add_lining(p, verts, faces, uvs, slots, size, slot_index, R, C, segs)
     return verts, faces, uvs, slots
+
+
+def add_rims(p, verts, faces, uvs, slots, size, R, C, segs):
+    """popielny v4 (the bone mask): a shell with thickness but no inner faces (they face the head): an inner copy of
+    the points and a rim quad on every boundary edge of the kept quads, the outer edge and round the holes."""
+    t = p.double["thick"]
+    nv = R * C
+    norms = vertex_normals(verts, faces)
+    inner = [verts[k] - norms[k] * t for k in range(nv)]
+    base = len(verts)
+    verts = verts + inner
+    use = {}
+    cen = {}
+    for j in range(R - 1):
+        for i in range(segs):
+            if (j, i) in p.holes:
+                continue
+            q = [(j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)]
+            c = sum((verts[jj * C + ii % C] for jj, ii in q), Vector()) / 4
+            for a, b in zip(q, q[1:] + q[:1]):
+                key = tuple(sorted(((a[0], a[1] % C), (b[0], b[1] % C))))
+                use.setdefault(key, []).append(c)
+                cen[key] = (a, b)
+    nf, nuv, nsl = [], [], []
+    for key, cs in use.items():
+        if len(cs) != 1:
+            continue
+        (ja, ia), (jb, ib) = cen[key]
+        a, b = ja * C + ia % C, jb * C + ib % C
+        f = (a, b, base + b, base + a)
+        ua, ub = grid_uv(p, ja, ia, size, p.rect), grid_uv(p, jb, ib, size, p.rect)
+        mid = (verts[a] + verts[b]) / 2
+        if face_normal(verts, f).dot(mid - cs[0]) < 0:
+            f = tuple(reversed(f))
+            uv4 = [ub, ua, ua, ub]
+        else:
+            uv4 = [ua, ub, ub, ua]
+        nf.append(f)
+        nuv.append(uv4)
+        nsl.append(slots[0])
+    return verts, faces + nf, uvs + nuv, slots + nsl
 
 
 def face_normal(verts, f):
