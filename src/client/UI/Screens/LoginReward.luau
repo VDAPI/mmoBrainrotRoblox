@@ -31,6 +31,8 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Window = require(script.Parent.Parent.Components.Window)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 
 local Children = Fusion.Children
 
@@ -60,7 +62,7 @@ local ICON = 36
 local VALUE = 22 -- the value line under the icon
 local TOP = 20 -- the number and the tag line
 local CHEST_GLYPH = "▣"
-local FLAME_GLYPH = "🔥"
+local FLAME_ART = UiArt.hudIcon("streak") -- R02b: the flame is a picture (a plain "▲" until it loads)
 local WEEKS = LoginReward.FIELDS // LoginReward.DAYS
 
 local function label(scope: Scope, props: { [string]: any }): Instance
@@ -332,7 +334,7 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 
 	local flameText = scope:Computed(function(use): string
 		local f = use(props.Flame)
-		return `{FLAME_GLYPH} {Text.get(use, "login.flame", { n = f.count })}`
+		return Text.get(use, "login.flame", { n = f.count })
 	end)
 
 	-- the calm note fills the room between the day and the flame (and gives way first)
@@ -374,9 +376,22 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 				TextColor3 = Theme.Paper.Heading,
 			}),
 			note,
+			ArtIcon(scope, {
+				Name = "FlameIcon",
+				LayoutOrder = 3,
+				Key = FLAME_ART,
+				Glyph = "▲",
+				GlyphColor = Theme.Brass.Bright,
+				Size = UDim2.fromOffset(HEADER - 6, HEADER - 6),
+				ScaleType = Enum.ScaleType.Fit,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },
+				Visible = scope:Computed(function(use): boolean
+					return use(props.Flame).count > 0
+				end),
+			}),
 			label(scope, {
 				Name = "Flame",
-				LayoutOrder = 3,
+				LayoutOrder = 4,
 				Size = UDim2.fromOffset(170, HEADER),
 				TextXAlignment = Enum.TextXAlignment.Right,
 				Text = flameText,
@@ -389,7 +404,7 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 				end),
 			}),
 			InfoTip.new(scope, {
-				LayoutOrder = 4,
+				LayoutOrder = 5,
 				Text = Text.T(scope, "login.flame.info", LoginReward.flameArgs()),
 			}),
 		},

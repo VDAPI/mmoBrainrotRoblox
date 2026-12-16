@@ -1243,7 +1243,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				Size = UDim2.fromOffset(140, 34),
 				BackgroundColor3 = markOnColor,
 				Text = scope:Computed(function(use): string
-					return `🚩 {Text.get(use, "worldmap.mark.button")}`
+					return `▲ {Text.get(use, "worldmap.mark.button")}`
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
@@ -1433,7 +1433,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				zoomBy(-1)
 			end),
 			side(3, "◎", centreOnMe),
-			side(4, "🚩", toggleMarkMode, { markStroke }),
+			side(4, "▲", toggleMarkMode, { markStroke }),
 		},
 	})
 

@@ -88,7 +88,7 @@ export type FriendRow = { primary: { MenuEntry }, more: { MenuEntry } }
 local Social = {}
 
 -- The icon of each entry of the icon row (glyphs a Roblox font draws, tests/glyphs.spec).
-Social.MENU_ICONS = { whisper = "✉", party = "🚩", trade = "⇄", profile = "👤" } :: { [string]: string }
+Social.MENU_ICONS = { whisper = "✉", party = "▲", trade = "⇄", profile = "○" } :: { [string]: string }
 
 local function entry(id: string, labelKey: string, reasonKey: string?): MenuEntry
 	return { id = id, labelKey = labelKey, enabled = reasonKey == nil, reasonKey = reasonKey }

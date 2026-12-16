@@ -27,6 +27,8 @@ local Text = require(script.Parent.Text)
 local Theme = require(script.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Components.ArtIcon)
 
 local Children = Fusion.Children
 
@@ -40,9 +42,12 @@ export type Info = {
 	skill: number,
 }
 
-type Chip = { big: string, caption: string, accent: boolean }
+type Chip = { big: string, caption: string, accent: boolean, art: string? } -- art: R02b picture over `big`
 
 local LevelUpCard = {}
+
+-- R02b (owner: no colour emoji): the gift chip's picture (a plain "▣" until the sheet loads)
+local GIFT_ART = UiArt.hudIcon("gift")
 
 -- The card's size: PC (in the top band) and a phone's one line.
 LevelUpCard.W = 500
@@ -98,6 +103,7 @@ local function chipsOf(info: Info): ({ Chip }, { string })
 		local name = Text.now(e.nameKey)
 		table.insert(chips, {
 			big = e.icon,
+			art = if e.art then UiArt.hudIcon(e.art) else nil,
 			caption = if e.warn then Text.now("levelup.warn") else name,
 			accent = true,
 		})
@@ -167,15 +173,15 @@ local function chipView(s: Scope, chip: Chip, order: number, phone: boolean): In
 				Color = if chip.accent then Theme.Brass.Bright else Theme.Brass.Frame,
 				Thickness = Theme.Stroke.Thin,
 			}),
-			s:New("TextLabel")({
+			ArtIcon(s, {
 				Name = "Big",
+				Key = chip.art,
+				Glyph = chip.big,
+				GlyphColor = color,
 				Size = UDim2.new(1, 0, 0, 32),
 				Position = UDim2.fromOffset(0, 3),
-				BackgroundTransparency = 1,
-				Text = chip.big,
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large,
-				TextColor3 = color,
+				ScaleType = Enum.ScaleType.Fit,
+				Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Large },
 			}),
 			s:New("TextLabel")({
 				Name = "Caption",
@@ -465,7 +471,7 @@ function LevelUpCard.absorb(key: string, args: { [string]: any }?): boolean
 	local mailed = key == "tutorial.giftMailed"
 	local hasGift = false
 	for _, chip in chips do
-		hasGift = hasGift or chip.big == "🎁"
+		hasGift = hasGift or chip.art == GIFT_ART
 	end
 	if not hasGift then
 		-- the gift goes before the unlocks (after the points)
@@ -477,7 +483,8 @@ function LevelUpCard.absorb(key: string, args: { [string]: any }?): boolean
 			end
 		end
 		table.insert(chips, at, {
-			big = "🎁",
+			big = "▣",
+			art = GIFT_ART,
 			caption = Text.now(if mailed then "levelup.giftMail" else "levelup.gift"),
 			accent = false,
 		})

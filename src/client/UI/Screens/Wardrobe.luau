@@ -982,7 +982,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				return if outfitAt(use(outfits), i) == nil or use(locked) then 0.55 else 0.1
 			end),
 			Text = scope:Computed(function(use): string
-				return if use(locked) then "🔒" else tostring(i)
+				return if use(locked) then "■" else tostring(i)
 			end),
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Body,

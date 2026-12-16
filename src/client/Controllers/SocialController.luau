@@ -381,7 +381,7 @@ local REMOTE: { [InviteKind]: string } = {
 	friendParty = "FriendPartyRespond",
 }
 local ICON: { [InviteKind]: string } =
-	{ duel = "⚔", trade = "⚖", guild = "⚜", friend = "☺", friendParty = "🚩" }
+	{ duel = "⚔", trade = "⚖", guild = "⚜", friend = "☺", friendParty = "▲" }
 
 local function respond(kind: InviteKind, accept: boolean)
 	invites[kind] = nil

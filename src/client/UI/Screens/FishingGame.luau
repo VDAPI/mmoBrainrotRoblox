@@ -200,7 +200,7 @@ local function FishingGame(scope: Scope, props: Props): Instance
 				Text = scope:Computed(function(use): string
 					if use(isBite) then
 						local p = use(props.Params) or { hits = 3, misses = 0 }
-						local line = `❗ {Text.get(use, "fish.bite")}  {use(hits)}/{p.hits}`
+						local line = `{Text.get(use, "fish.bite")}  {use(hits)}/{p.hits}`
 						local missed = use(misses)
 						if missed > 0 then
 							line ..= `   {Text.get(use, "fish.misses", { n = missed, max = (p.misses or 0) + 1 })}`

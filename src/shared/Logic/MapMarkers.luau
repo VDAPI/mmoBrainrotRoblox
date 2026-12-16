@@ -69,7 +69,7 @@ MapMarkers.CATEGORIES = {
 	{ id = "node", glyph = "✽", color = "node", shape = "round", filter = "node", art = "map_herb" },
 	{
 		id = "worldboss",
-		glyph = "👑",
+		glyph = "◈", -- R02b: no colour emoji; ❖ is the Elite II lair's
 		color = "worldBoss",
 		shape = "square",
 		filter = "event",
@@ -87,7 +87,7 @@ MapMarkers.CATEGORIES = {
 	},
 	{
 		id = "mark",
-		glyph = "🚩",
+		glyph = "▲",
 		color = "flag",
 		shape = "round",
 		filter = "party",

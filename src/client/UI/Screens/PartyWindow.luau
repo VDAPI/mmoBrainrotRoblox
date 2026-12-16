@@ -288,7 +288,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 							Position = UDim2.fromOffset(left, if compact then 3 else 8),
 							Size = UDim2.new(1, -(left + right), 0, if compact then 22 else 24),
 							BackgroundTransparency = 1,
-							Text = `{if isLeader then "👑 " else ""}{member.name}  ·  {Text.get(use, "hud.level", {
+							Text = `{if isLeader then "★ " else ""}{member.name}  ·  {Text.get(use, "hud.level", {
 								level = member.level,
 							})}`,
 							FontFace = Theme.Fonts.BodyBold,

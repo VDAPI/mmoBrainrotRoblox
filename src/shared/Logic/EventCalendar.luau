@@ -44,7 +44,7 @@ export type Entry = {
 local EventCalendar = {}
 
 -- Glyphs of the lines (the world event kinds carry their own in Data/WorldEvents).
-EventCalendar.GLYPH = table.freeze({ worldboss = "💀", bloodmoon = "🌙", tourney = "🏆", merchant = "💰" })
+EventCalendar.GLYPH = table.freeze({ worldboss = "❖", bloodmoon = "◐", tourney = "★", merchant = "◉" })
 
 -- World event slots (audit R01 P2) -------------------------------------------------------------------------------
 

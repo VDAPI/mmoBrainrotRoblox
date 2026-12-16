@@ -70,7 +70,7 @@ local function PvpDot(scope: Scope, props: Props): Frame
 			ArtIcon(scope, {
 				Name = "Lock",
 				Key = UiArt.hud("lock"), -- S119
-				Glyph = "🔒",
+				Glyph = "■",
 				GlyphColor = Theme.Iron.Text,
 				ImageScale = 0.75,
 				Size = UDim2.fromScale(1, 1),
@@ -82,7 +82,7 @@ local function PvpDot(scope: Scope, props: Props): Frame
 			ArtIcon(scope, {
 				Name = "Shield",
 				Key = UiArt.hud("slot_offhand"), -- the shield silhouette of the equipment slot
-				Glyph = "🛡",
+				Glyph = "⬢",
 				GlyphColor = Theme.Iron.Text,
 				ImageScale = 0.75,
 				Size = UDim2.fromScale(1, 1),

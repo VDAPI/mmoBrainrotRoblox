@@ -28,6 +28,7 @@ local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconButton = require(script.Parent.Parent.Parent.Components.IconButton)
 local Scale = require(script.Parent.Parent.Parent.Scale)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -50,7 +51,8 @@ local function shownButton(scope: Scope, bar: GuiObject, window: ChatWindowConfi
 	local position = scope:Value(UDim2.new())
 	local button = IconButton(scope, {
 		Name = "ChatShown",
-		Icon = "🔍",
+		Icon = "⊙",
+		ArtKey = UiArt.hudIcon("search"), -- R02b: no colour emoji
 		Size = UDim2.fromOffset(SHOWN_BUTTON, SHOWN_BUTTON),
 		Position = position,
 		Visible = scope:Computed(function(use): boolean

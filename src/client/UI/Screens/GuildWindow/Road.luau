@@ -53,7 +53,7 @@ function Road.rewards(level: number): { Reward }
 	local bonus = (GuildProgressData :: any).FEAST_BONUS_MIN
 	local extra = if type(bonus) == "table" then bonus[level] else nil
 	if type(extra) == "number" and extra > 0 then
-		table.insert(list, { glyph = "⏳", key = "guild.road.r.feastLonger", args = { min = extra } })
+		table.insert(list, { glyph = "∞", key = "guild.road.r.feastLonger", args = { min = extra } })
 	end
 	if level > 1 then
 		for _, emblem in GuildBanners.EMBLEMS do

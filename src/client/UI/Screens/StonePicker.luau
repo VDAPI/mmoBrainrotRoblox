@@ -292,7 +292,7 @@ local function StonePicker(scope: Scope, props: Props): Fusion.Child
 		local name = StonePlaces.fullName(mapId, StonePlaces.HERE, spot)
 		return {
 			key = StonePlaces.HERE,
-			title = `📍 {T("teleport.hereRow")}`,
+			title = T("teleport.hereRow"),
 			lines = if name then { { text = StonePlaces.render(name, T) } } else {},
 			pick = function()
 				choose(mapId, StonePlaces.HERE, fullLabel(mapId, StonePlaces.HERE, standing(mapId)))

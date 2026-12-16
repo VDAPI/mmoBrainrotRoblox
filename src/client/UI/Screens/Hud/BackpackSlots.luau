@@ -70,7 +70,7 @@ function BackpackSlots.new(scope: Scope, props: Props, free: Fusion.Computed<num
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
 		Text = scope:Computed(function(use): string
-			return if use(artShown) then "" else "🎒"
+			return if use(artShown) then "" else "□"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Large,

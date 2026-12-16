@@ -32,6 +32,8 @@ local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UI.UiArtState)
 
 local BossCastBar = {}
 
@@ -215,7 +217,8 @@ end
 
 -- A cast bar over `caster`: `name` filling over `seconds` (at least Logic/BossCast.MIN_BAR) in `color`; `top`: the
 -- world height of the caster's top its name plate uses (MonsterViewController.top), nil for its body's box; `icon`: the
--- command's symbol (Logic/TelegraphCue) left of the bar; `interruptible` (walka-telegrafy): a stun breaks the cast.
+-- command's symbol (Logic/TelegraphCue) left of the bar, `art` its hudicons picture (R02b, drawn over the glyph once
+-- loaded); `interruptible` (walka-telegrafy): a stun breaks the cast.
 function BossCastBar.cast(
 	caster: Model,
 	name: string,
@@ -224,7 +227,8 @@ function BossCastBar.cast(
 	big: boolean,
 	top: number?,
 	icon: string?,
-	interruptible: boolean?
+	interruptible: boolean?,
+	art: string?
 )
 	local root = caster:FindFirstChild("HumanoidRootPart") or caster.PrimaryPart
 	if not root or not root:IsA("BasePart") or name == "" then
@@ -257,6 +261,7 @@ function BossCastBar.cast(
 	local vivid = Color3.fromHex(BossCast.vivid("#" .. color:ToHex()))
 	bar.icon.Text = icon or ""
 	bar.icon.TextColor3 = vivid
+	UiArtState.retarget(bar.icon, if art then UiArt.hudIcon(art) else nil, vivid)
 	bar.fill.BackgroundColor3 = vivid
 	bar.stroke.Color = if interruptible then BRASS else vivid:Lerp(WHITE, 0.4)
 	bar.broken = false

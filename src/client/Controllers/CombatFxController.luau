@@ -1742,7 +1742,17 @@ local function announceCast(
 	if caster and name then
 		-- the bar stands over the name plate, so it measures the top the plate does (MonsterView.top)
 		local top = if MonsterView then MonsterView.top(caster) else nil
-		BossCastBar.cast(caster, name, seconds, color, bannerKey ~= nil, top, icon, interruptible)
+		BossCastBar.cast(
+			caster,
+			name,
+			seconds,
+			color,
+			bannerKey ~= nil,
+			top,
+			icon,
+			interruptible,
+			TelegraphCue.art(cue)
+		)
 	end
 	if not bannerKey or not name then
 		return

@@ -115,16 +115,16 @@ local function GuildWindow(scope: Scope, props: Props): Fusion.Child
 				-- audit R01 (P6): icons before the names, the goals second, the settings as the gear alone at the end;
 				-- (P2) the goals tab's "!" while a goal's Dragon Shards wait (MenuAttention.guild, also the HUD button's)
 				Tabs = {
-					{ id = "overview", icon = "🏰", label = Text.T(scope, "guild.tab.overview") },
+					{ id = "overview", icon = "▲", label = Text.T(scope, "guild.tab.overview") },
 					{
 						id = "goals",
 						icon = "★",
 						label = Text.T(scope, "guild.tab.goals"),
 						badge = MenuAttention.guild(scope),
 					},
-					{ id = "members", icon = "👥", label = Text.T(scope, "guild.tab.members") },
+					{ id = "members", icon = "∴", label = Text.T(scope, "guild.tab.members") },
 					{ id = "bank", icon = "◉", label = Text.T(scope, "guild.tab.bank") },
-					{ id = "skills", icon = "⚡", label = Text.T(scope, "guild.tab.skills") },
+					{ id = "skills", icon = "※", label = Text.T(scope, "guild.tab.skills") },
 					{ id = "settings", icon = "⚙", label = "" },
 				},
 			}),

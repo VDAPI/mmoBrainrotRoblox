@@ -369,7 +369,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			})
 			table.insert(out, {
 				id = "worldboss",
-				title = `👑 {Text.get(use, WorldBoss.def().nameKey)}`,
+				title = Text.get(use, WorldBoss.def().nameKey),
 				value = `{when} · {luck}`,
 				rows = {},
 			})

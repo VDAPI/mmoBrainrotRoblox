@@ -290,7 +290,7 @@ function ArenaOffer.watch(scope: Scope, props: Props)
 		local range = invite.range
 		inviteHandle = Prompt.push({
 			class = "arenaOffer",
-			icon = "👑",
+			icon = "★",
 			seconds = math.max(1, at - Clock.now()),
 			total = Arena.TOURNEY.window.invite,
 			line = function(use: Fusion.Use, left: number): string

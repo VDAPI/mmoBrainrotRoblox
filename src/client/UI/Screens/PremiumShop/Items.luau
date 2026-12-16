@@ -190,7 +190,7 @@ local function itemCard(scope: Scope, entry: Products.ShopEntry, itemId: string,
 		else infoOf(scope, entry)
 	return Cards.card(scope, {
 		order = order,
-		glyph = if def then def.icon.glyph else "📜",
+		glyph = if def then def.icon.glyph else "≡",
 		item = def,
 		title = scope:Computed(function(use): string
 			return itemTitle(use, entry, itemId)

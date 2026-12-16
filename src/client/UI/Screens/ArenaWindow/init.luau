@@ -58,6 +58,7 @@ local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 local ViewSize = require(script.Parent.Parent.ViewSize)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -1130,7 +1131,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			local three = mode.id == "3v3"
 			table.insert(
 				items,
-				RewardChips.place(s, i, `{if three then "👥" else "⚔"} {Text.get(use, `arena.mode.{mode.id}`)}`, {
+				RewardChips.place(s, i, Text.get(use, `arena.mode.{mode.id}`), {
 					{
 						kind = "token",
 						text = Text.get(use, "arena.rewards.win", { n = if three then args.win3 else args.win1 }),
@@ -1139,6 +1140,10 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 						kind = "token",
 						text = Text.get(use, "arena.rewards.loss", { n = if three then args.loss3 else args.loss1 }),
 					},
+				}, {
+					-- R02b (owner: no colour emoji): the group's / the arena's picture before the mode
+					glyph = if three then "∴" else "⚔",
+					art = UiArt.hudIcon(if three then "party" else "arena"),
 				})
 			)
 		end

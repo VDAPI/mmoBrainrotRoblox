@@ -270,7 +270,7 @@ local function cell(
 			return not wide and (st == "claimed" or st == "noPremium")
 		end),
 		Text = scope:Computed(function(use): string
-			return if use(state) == "claimed" then "✓" else "🔒"
+			return if use(state) == "claimed" then "✓" else "■"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Caption,

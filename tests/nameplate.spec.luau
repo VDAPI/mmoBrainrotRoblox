@@ -117,13 +117,16 @@ describe("Monster and NPC plates (S136)", function()
 		expect(Nameplate.monster(monster({ variant = nil })).nameRole).toBe("normal")
 	end)
 
-	it("one mark everywhere: ★ Elite, ★★ Elite II, 👑 only a boss (elites audit 2026-12-15)", function()
-		expect(Nameplate.monster(monster({})).badge).toBeNil()
-		expect(Nameplate.monster(monster({ variant = "elite" })).badge).toBe("★")
-		expect(Nameplate.monster(monster({ variant = "elite2" })).badge).toBe("★★")
-		expect(Nameplate.monster(monster({ variant = "boss" })).badge).toBe("👑")
-		expect(Nameplate.badge("weird")).toBeNil()
-	end)
+	it(
+		"one mark everywhere: ★ Elite, ★★ Elite II, ❖ only a boss (elites audit 2026-12-15; R02b: no colour emoji)",
+		function()
+			expect(Nameplate.monster(monster({})).badge).toBeNil()
+			expect(Nameplate.monster(monster({ variant = "elite" })).badge).toBe("★")
+			expect(Nameplate.monster(monster({ variant = "elite2" })).badge).toBe("★★")
+			expect(Nameplate.monster(monster({ variant = "boss" })).badge).toBe("❖")
+			expect(Nameplate.badge("weird")).toBeNil()
+		end
+	)
 
 	it("shows the group badge only for two or more", function()
 		expect(Nameplate.monster(monster({})).groupSize).toBeNil()

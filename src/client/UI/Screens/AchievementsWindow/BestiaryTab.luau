@@ -58,14 +58,15 @@ local LINE = Theme.TextSize.Small + 2
 local NAME_MIN = 12
 local LABEL_MIN = 11
 
--- The sign of a family on a known monster's tile (owner: the beasts and the animals apart).
+-- The sign of a family on a known monster's tile (owner: the beasts and the animals apart). R02b (owner: no colour
+-- emoji): the family's crest picture (hudicons crest_<family>) over a plain glyph that shows while it loads.
 local FAMILY_GLYPH: { [string]: string } = {
-	animal = "🐾",
+	animal = "∵",
 	humanoid = "⚔",
 	undead = "☠",
-	beast = "🐺",
+	beast = "◆",
 	elemental = "✽",
-	dragon = "🐉",
+	dragon = "Ω",
 }
 
 -- The details' sections and the tier that reveals each (0: shown from the first kill).
@@ -97,21 +98,22 @@ local function picture(s: Scope, row: Bestiary.Row, size: number): Instance
 		end
 		return ArtIcon(s, {
 			Key = key,
-			Glyph = "👑",
+			Glyph = "❖",
 			GlyphColor = Theme.Brass.Bright,
 			Size = UDim2.fromScale(1, 1),
 			Corner = Theme.Corner.Round,
 			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = math.floor(size * 0.55) },
 		})
 	end
-	return s:New("TextLabel")({
+	local family = if row.known and entry then entry.family else nil
+	return ArtIcon(s, {
 		Name = "Glyph",
+		Key = if family and FAMILY_GLYPH[family] then UiArt.hudIcon(`crest_{family}`) else nil,
+		Glyph = if family then FAMILY_GLYPH[family] or "❖" else "?",
+		GlyphColor = if row.known then Theme.Paper.Heading else Theme.Paper.TextMuted,
+		ImageScale = 0.8,
 		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Text = if row.known and entry then FAMILY_GLYPH[entry.family] or "❖" else "?",
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = math.floor(size * 0.55),
-		TextColor3 = if row.known then Theme.Paper.Heading else Theme.Paper.TextMuted,
+		Label = { FontFace = Theme.Fonts.BodyBold, TextSize = math.floor(size * 0.55) },
 	})
 end
 

@@ -67,7 +67,7 @@ export type MenuEntry = {
 
 -- start-R02 (merged 2026-12-16): the glyph, picture and name of a view that may stand locked (grey, 🔒, "Arena ·
 -- poz. 20"); a click only says when it opens; a button that just appeared pulses with one sentence (UI/HudIntro).
-local LOCK_GLYPH = "🔒"
+local LOCK_GLYPH = "■" -- R02b: plain glyph until hudicons st_locked loads
 local function lockedLevel(scope: Scope, entry: MenuEntry): Fusion.Computed<number?>?
 	local locked = entry.locked
 	if locked == nil then

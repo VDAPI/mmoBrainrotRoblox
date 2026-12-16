@@ -3,6 +3,8 @@
 -- "InCombat" attribute, ResourceService: Config.CombatTimeout after the last hit), 🌙 while it rests and HP or the
 -- class resource is not full yet (health and mana come back 3 % a second); nothing when everything is full. The tooltip
 -- says why health does or does not come back. Reads the attribute's change signal only (no loop).
+-- R02b (2026-12-16, owner: no colour emoji): the marks are hudicons pictures (attack, rest) with plain glyphs (⚔, ◐)
+-- until their sheets load.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,14 +14,16 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Stats = require(ReplicatedStorage.Shared.Data.Stats)
 local State = require(script.Parent.Parent.Parent.State)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local FIGHT = "⚔"
-local REST = "🌙"
+local REST = "◐"
 local REST_COLOR = Theme.Iron.Link -- pale moonlight, apart from the mana bar's blue
 
 local function numberOf(v: any): number
@@ -59,21 +63,26 @@ local function RestMark(scope: Scope, props: Props): Instance
 		end
 		return if use(resting) then REST else ""
 	end)
-	local label = scope:New("TextLabel")({
+	local label = ArtIcon(scope, {
 		Name = "RestMark",
+		Key = scope:Computed(function(use): string?
+			local m = use(mark)
+			return if m == FIGHT then UiArt.hudIcon("attack") elseif m == REST then UiArt.hudIcon("rest") else nil
+		end),
+		Glyph = mark,
+		GlyphColor = scope:Computed(function(use): Color3
+			return if use(inCombat) then Theme.Brass.Bright else REST_COLOR
+		end),
+		GlyphStroke = 0.4,
 		LayoutOrder = props.LayoutOrder,
 		Size = UDim2.fromOffset(props.Size, props.Size),
-		BackgroundTransparency = 1,
-		Text = mark,
 		Visible = scope:Computed(function(use): boolean
 			return use(mark) ~= ""
 		end),
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Body,
-		TextColor3 = scope:Computed(function(use): Color3
-			return if use(inCombat) then Theme.Brass.Bright else REST_COLOR
-		end),
-		TextStrokeTransparency = 0.4,
+		Label = {
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Body,
+		},
 	})
 	Tooltip.attach(
 		scope,

@@ -37,14 +37,16 @@ export type Info = {
 	regular: boolean?, -- a monster's regular shot: no cue banner
 }
 
+-- R02b (owner 2026-12-16: no colour emoji): plain glyphs; ART names the hudicons picture drawn over a glyph (the boss
+-- cast bar) once its sheet loads.
 TelegraphCue.ICONS = table.freeze({
-	run = "🏃",
-	tank = "🛡",
+	run = "»",
+	tank = "⬢",
 	line = "↔",
 	inside = "◎",
 	jump = "↑",
-	still = "🏃",
-	together = "👥",
+	still = "»",
+	together = "∴",
 	spread = "↗",
 	interrupt = "⚔",
 	lethal = "☠",
@@ -97,6 +99,18 @@ end
 
 function TelegraphCue.icon(cue: Cue): string
 	return TelegraphCue.ICONS[cue]
+end
+
+TelegraphCue.ART = table.freeze({
+	run = "cue_run",
+	still = "cue_run",
+	together = "cue_together",
+	tank = "sk_shield",
+} :: { [Cue]: string })
+
+-- The hudicons name (Logic/UiArt.hudIcon) of a cue's picture, nil for a cue that keeps its glyph.
+function TelegraphCue.art(cue: Cue): string?
+	return TelegraphCue.ART[cue]
 end
 
 function TelegraphCue.banner(cue: Cue, info: Info): string?

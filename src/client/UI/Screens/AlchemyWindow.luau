@@ -248,7 +248,7 @@ local function recipeRow(s: Scope, props: Props, ctx: Ctx, recipe: Recipes.Recip
 				Position = UDim2.fromOffset(R.x + R.name, 6),
 				Size = UDim2.fromOffset(A.time, 26),
 				BackgroundTransparency = 1,
-				Text = `⌛ {Time.format(recipe.time * n)}`,
+				Text = Time.format(recipe.time * n),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Paper.TextMuted,

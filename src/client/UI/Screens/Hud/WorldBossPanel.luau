@@ -309,10 +309,10 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		end
 		return math.floor(math.clamp(tonumber(b.hp) or 1, 0, 1) * 100 + 0.5)
 	end)
-	-- the header: "👑 boss" and one value (the HP while it fights, else the time to the start or to its leave); on other
+	-- the header: the boss's name (R02b: the medallion stands for the old crown emoji) and one value (the HP while it fights, else the time to the start or to its leave); on other
 	-- maps the whole line with the place goes behind the "i"
 	local title = scope:Computed(function(use): string
-		return `👑 {use(bossName)}`
+		return use(bossName)
 	end)
 	local value = scope:Computed(function(use): string
 		local b = use(current)

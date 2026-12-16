@@ -32,7 +32,7 @@ export type Allies = { [string]: boolean }
 local DamageText = {}
 
 -- Shown before "Absorbed".
-DamageText.SHIELD_ICON = "🛡"
+DamageText.SHIELD_ICON = "⬢"
 -- walka-C: marks a thorns number (damage the attacker took back).
 DamageText.THORNS_ICON = "※"
 

@@ -16,6 +16,8 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local TourneyLogic = require(ReplicatedStorage.Shared.Logic.Tourney)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 
 local Children = Fusion.Children
 
@@ -41,10 +43,16 @@ export type Chip = {
 
 local RewardChips = {}
 
--- Glyphs the Roblox fonts draw (tests/glyphs.spec): colour emoji, so they keep their own colours on the board.
-RewardChips.TITLE = "🎖"
-RewardChips.MEDALS = table.freeze({ "🥇", "🥈", "🥉" })
+-- R02b (owner: no colour emoji): the medals and the title are hudicons pictures; the plain glyphs show while they load.
+RewardChips.TITLE = "★"
+RewardChips.TITLE_ART = UiArt.hudIcon("title")
+RewardChips.MEDALS = table.freeze({ "①", "②", "③" })
+RewardChips.MEDAL_ART = table.freeze({ UiArt.hudIcon("medal_1"), UiArt.hudIcon("medal_2"), UiArt.hudIcon("medal_3") })
 RewardChips.EVERYONE = "⚔"
+
+-- The sign before a place line: a glyph and the picture drawn over it once loaded.
+export type Mark = { glyph: string, art: string? }
+local MARK = 22
 
 local ICON = 20
 local INDENT = 28 -- the chips under a place line start under its name, past the medal
@@ -57,14 +65,13 @@ local function icon(s: Scope, chip: Chip): Instance?
 			LayoutOrder = 1,
 		})
 	elseif chip.kind == "title" then
-		return s:New("TextLabel")({
+		return ArtIcon(s, {
 			LayoutOrder = 1,
 			Size = UDim2.fromOffset(ICON, ICON),
-			BackgroundTransparency = 1,
-			Text = RewardChips.TITLE,
-			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = Theme.Paper.Heading,
+			Key = RewardChips.TITLE_ART,
+			Glyph = RewardChips.TITLE,
+			GlyphColor = Theme.Paper.Heading,
+			Label = { FontFace = Theme.Fonts.Body, TextSize = Theme.TextSize.Small },
 		})
 	elseif chip.kind == "cosmetic" then
 		local def = if chip.cosmetic then Cosmetics.get(chip.cosmetic) else nil
@@ -148,8 +155,9 @@ function RewardChips.row(s: Scope, order: number, chips: { Chip }, indent: boole
 	})
 end
 
--- A place line ("🥇 Champion", a tier's sign and name) and its chips under it. `head` is RichText.
-function RewardChips.place(s: Scope, order: number, head: string, chips: { Chip }): Instance
+-- A place line (the medal and "Champion", a tier's sign and name) and its chips under it. `head` is RichText; `mark`
+-- (R02b) stands before it as a picture with its glyph.
+function RewardChips.place(s: Scope, order: number, head: string, chips: { Chip }, mark: Mark?): Instance
 	return s:New("Frame")({
 		Name = "Place",
 		LayoutOrder = order,
@@ -170,6 +178,20 @@ function RewardChips.place(s: Scope, order: number, head: string, chips: { Chip 
 				TextSize = Theme.TextSize.Body,
 				TextColor3 = Theme.Paper.Heading,
 				TextXAlignment = Enum.TextXAlignment.Left,
+				[Children] = if mark
+					then {
+						s:New("UIPadding")({ PaddingLeft = UDim.new(0, MARK + 6) }),
+						ArtIcon(s, {
+							Key = mark.art,
+							Glyph = mark.glyph,
+							GlyphColor = Theme.Paper.Heading,
+							Position = UDim2.new(0, -(MARK + 6), 0.5, 0),
+							AnchorPoint = Vector2.new(0, 0.5),
+							Size = UDim2.fromOffset(MARK, MARK),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+						}),
+					} :: any
+					else nil,
 			}),
 			RewardChips.row(s, 2, chips, true),
 		},
@@ -232,13 +254,13 @@ function RewardChips.tourney(use: Use, s: Scope, first: number, players: number?
 			then Text.get(use, "tourney.place.1")
 			elseif r.place == 2 then Text.get(use, "tourney.place.2")
 			else Text.get(use, "tourney.rewards.semis")
-		local medal = RewardChips.MEDALS[math.clamp(r.place, 1, #RewardChips.MEDALS)]
+		local at = math.clamp(r.place, 1, #RewardChips.MEDALS)
 		table.insert(
 			rows,
 			RewardChips.place(
 				s,
 				first + i - 1,
-				`{medal} {name}`,
+				name,
 				RewardChips.of(use, {
 					title = r.title,
 					titleDays = r.titleDays,
@@ -247,7 +269,8 @@ function RewardChips.tourney(use: Use, s: Scope, first: number, players: number?
 						then math.floor((r.shards or 0) * TourneyLogic.shardShare(players) + 0.5)
 						else r.shards,
 					upTo = players == nil,
-				}, if title then Text.get(use, title.nameKey) else nil)
+				}, if title then Text.get(use, title.nameKey) else nil),
+				{ glyph = RewardChips.MEDALS[at], art = RewardChips.MEDAL_ART[at] }
 			)
 		)
 	end

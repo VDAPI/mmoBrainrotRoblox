@@ -422,7 +422,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 		for order, bonus in linesOf(i) do
 			local at = bonus.at or 0
 			local canPick = (Reroll.canLine(i, at))
-			local mark = if locked == at then ` {TooltipModel.REROLL_MARK}` elseif not canPick then "  🔒" else ""
+			local mark = if locked == at then ` {TooltipModel.REROLL_MARK}` elseif not canPick then "  ■" else ""
 			table.insert(
 				rows,
 				s:New("TextButton")({

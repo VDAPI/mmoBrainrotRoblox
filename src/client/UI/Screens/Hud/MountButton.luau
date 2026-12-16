@@ -42,7 +42,7 @@ export type Props = {
 }
 
 local TOUCH_SIZE = HudStack.TOUCH_BUTTON
-local GLYPH = "🐎" -- only until the HUD sheet's icon loads
+local GLYPH = "»" -- only until the HUD sheet's icon loads (R02b: no colour emoji)
 
 -- the side view of the preview: the mount window's point and pitch, a little nearer (the button is small)
 local LOOK_AT = Vector3.new(0, 2.4, 0)

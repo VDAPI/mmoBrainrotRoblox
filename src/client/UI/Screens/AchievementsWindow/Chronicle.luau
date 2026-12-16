@@ -325,7 +325,7 @@ end
 -- The category chips (the glyph, the name, done / total); the chosen one stands out.
 local CAT_GLYPH: { [string]: string } = {
 	combat = "⚔",
-	bestiary = "🐺",
+	bestiary = "◆", -- R02b: no colour emoji
 	explore = "◎",
 	craft = "⚒",
 	journey = "☘",

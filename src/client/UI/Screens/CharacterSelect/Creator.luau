@@ -543,6 +543,20 @@ local function Creator(scope: Scope, props: Props): Instance
 	end)
 
 	-- P4: a free name rolled by the server
+	-- R02b (owner: no colour emoji): the dice button's picture, "⁂" until it loads
+	local DICE_ART = UiArt.hudIcon("dice")
+	local diceShown = ArtIcon.Shown(scope, DICE_ART)
+	local function withDice(button: Instance): Instance
+		local picture = ArtIcon.Image(scope, {
+			Key = DICE_ART,
+			Size = UDim2.fromScale(0.7, 0.7),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			ScaleType = Enum.ScaleType.Fit,
+		})
+		picture.Parent = button
+		return button
+	end
 	local function roll()
 		if Fusion.peek(rolling) or Fusion.peek(busy) then
 			return
@@ -985,10 +999,12 @@ local function Creator(scope: Scope, props: Props): Instance
 							create()
 						end,
 					}),
-					Button(scope, {
+					withDice(Button(scope, {
 						Name = "Roll",
 						LayoutOrder = 2,
-						Text = "🎲",
+						Text = scope:Computed(function(use): string
+							return if use(diceShown) then "" else "⁂"
+						end),
 						Variant = "secondary",
 						Surface = "iron",
 						Size = scope:Computed(function(use): UDim2
@@ -999,7 +1015,7 @@ local function Creator(scope: Scope, props: Props): Instance
 							return use(rolling) or use(busy)
 						end),
 						OnClick = roll,
-					}),
+					})),
 					Button(scope, {
 						Name = "Back",
 						LayoutOrder = 3,

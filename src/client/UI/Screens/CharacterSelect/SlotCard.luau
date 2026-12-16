@@ -339,7 +339,7 @@ local function locked(scope: Scope, props: Props, passKey: string, l: WorldLayou
 				scope:New("TextLabel")({
 					Size = UDim2.fromScale(1, 1),
 					BackgroundTransparency = 1,
-					Text = "🔒",
+					Text = "■",
 					TextSize = Theme.TextSize.Body,
 					FontFace = Theme.Fonts.BodyBold,
 					TextColor3 = Theme.Paper.Label,

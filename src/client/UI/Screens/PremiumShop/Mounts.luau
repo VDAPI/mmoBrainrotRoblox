@@ -14,6 +14,7 @@ local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local MountRules = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local Text = require(script.Parent.Parent.Parent.Text)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -28,7 +29,8 @@ function Mounts.build(scope: Scope, _ctx: Cards.Ctx): { any }
 				list,
 				Cards.card(scope, {
 					order = 10 + i,
-					glyph = "🐎",
+					glyph = "»",
+					art = UiArt.hudIcon("mount"),
 					title = scope:Computed(function(use): string
 						return Text.get(use, def.nameKey)
 					end),

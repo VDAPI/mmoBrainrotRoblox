@@ -540,7 +540,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 			ArtIcon(scope, {
 				Name = "Locked",
 				Key = UiArt.hud("lock"),
-				Glyph = "🔒",
+				Glyph = "■",
 				GlyphColor = roles.Heading,
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, -2, 0, 1),

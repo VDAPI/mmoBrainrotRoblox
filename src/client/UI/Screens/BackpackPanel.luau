@@ -55,6 +55,8 @@ local Toast = require(script.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Wood = require(script.Parent.Parent.Wood)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -97,11 +99,13 @@ local FILTERS: { [string]: { [string]: boolean }? } = {
 	consumables = { consumable = true },
 }
 
--- A small glyph button (the loot log, the padlock, the bin) with its hover line.
+-- A small glyph button (the loot log, the padlock, the bin) with its hover line. R02b (owner: no colour emoji): `art`
+-- is a hudicons picture over the plain glyph, which shows only while the picture is not loaded.
 local function glyphButton(
 	scope: Scope,
 	props: {
 		glyph: Fusion.UsedAs<string>,
+		art: string?,
 		tip: Fusion.UsedAs<string>,
 		height: Fusion.UsedAs<number>,
 		variant: string?,
@@ -111,10 +115,13 @@ local function glyphButton(
 		name: string,
 	}
 ): Instance
+	local artShown = ArtIcon.Shown(scope, props.art)
 	local button = Button(scope, {
 		Name = props.name,
 		LayoutOrder = props.order,
-		Text = props.glyph,
+		Text = scope:Computed(function(use): string
+			return if use(artShown) then "" else use(props.glyph)
+		end),
 		Variant = (props.variant or "secondary") :: any,
 		TextSize = Theme.TextSize.Body,
 		Visible = props.visible,
@@ -125,6 +132,15 @@ local function glyphButton(
 		OnClick = props.onClick,
 	})
 	Tooltip.attach(scope, button :: GuiObject, props.tip)
+	if props.art then
+		local picture = ArtIcon.Image(scope, {
+			Key = props.art,
+			Size = UDim2.fromScale(0.72, 0.72),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+		})
+		picture.Parent = button
+	end
 	return button
 end
 
@@ -218,7 +234,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 			AutoButtonColor = false,
 			BackgroundColor3 = Theme.Paper.Surface,
 			BackgroundTransparency = 0.6,
-			Text = "🔒",
+			Text = "■",
 			TextSize = Theme.TextSize.Body,
 			TextTransparency = 0.45,
 			TextColor3 = Theme.Paper.TextMuted,
@@ -578,7 +594,8 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 					glyphButton(scope, {
 						name = "Lock",
 						order = 3,
-						glyph = "🔒",
+						glyph = "■",
+						art = UiArt.hudIcon("st_locked"),
 						variant = scope:Computed(function(use): string
 							local item = use(selectedItem)
 							return if item and item.locked then "primary" else "secondary"
@@ -624,7 +641,8 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 			-- the bin, apart at the right edge
 			glyphButton(scope, {
 				name = "Destroy",
-				glyph = "🗑",
+				glyph = "×",
+				art = UiArt.hudIcon("trash"),
 				variant = "danger",
 				tip = Text.T(scope, "inventory.action.destroy"),
 				height = buttonHeight,
@@ -750,7 +768,8 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 			glyphButton(scope, {
 				name = "LootLog",
 				order = 2,
-				glyph = "📜",
+				glyph = "≡",
+				art = UiArt.hudIcon("scroll"),
 				tip = Text.T(scope, "lootlog.title"),
 				height = scope:Computed(function(use): number
 					local header = use(rects).header

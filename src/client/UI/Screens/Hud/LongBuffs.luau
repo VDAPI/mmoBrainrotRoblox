@@ -186,7 +186,7 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 							if use(elixirArt) then
 								return ""
 							end
-							return if id == "oil" then "💧" else "◆"
+							return if id == "oil" then "◊" else "◆"
 						end),
 						TextScaled = true,
 						FontFace = Theme.Fonts.BodyBold,

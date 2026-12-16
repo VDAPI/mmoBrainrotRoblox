@@ -96,7 +96,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	-- character join (10) or found (20) a guild, until it opens
 	guild = {
 		id = "guild",
-		icon = "🚩",
+		icon = "▲", -- R02b: plain glyphs under the pictures (no colour emoji)
 		art = UiArt.menu("guild"),
 		labelKey = "menu.tile.guild",
 		badge = function(s: Scope): Fusion.UsedAs<boolean>
@@ -110,7 +110,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	-- audit 2026-12-15: "!" after a party finder listing for the player's level (FinderController)
 	party = {
 		id = "party",
-		icon = "👥",
+		icon = "∴",
 		art = UiArt.menu("party"),
 		labelKey = "menu.tile.party",
 		badge = function(_s: Scope): Fusion.UsedAs<boolean>
@@ -140,9 +140,9 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 		labelKey = "menu.tile.arena",
 		badge = MenuAttention.unlocked("arena"),
 	},
-	rankings = { id = "rankings", icon = "🏆", art = UiArt.menu("rankings"), labelKey = "menu.tile.rankings" },
+	rankings = { id = "rankings", icon = "★", art = UiArt.menu("rankings"), labelKey = "menu.tile.rankings" },
 	-- always (the window tells when the next one rises; the event has its own panel on the HUD)
-	bloodmoon = { id = "bloodmoon", icon = "🌙", art = UiArt.menu("bloodmoon"), labelKey = "menu.tile.bloodmoon" },
+	bloodmoon = { id = "bloodmoon", icon = "◐", art = UiArt.menu("bloodmoon"), labelKey = "menu.tile.bloodmoon" },
 	-- S151c: "!" after an achievement or a bestiary tier earned since the window was last open
 	achievements = {
 		id = "achievements",
@@ -154,7 +154,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	-- S97: from the mount level, or earlier with a mount (MountController.Access); S155b: "!" after the unlock
 	mounts = {
 		id = "mounts",
-		icon = "🐎",
+		icon = "»",
 		art = UiArt.menu("mounts"),
 		labelKey = "menu.tile.mounts",
 		badge = MenuAttention.unlocked("mounts"),
@@ -162,11 +162,12 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 			return ServerModeView.isWorld() -- start-R02: the level (or an owned mount) is HudReveal.view's
 		end,
 	},
-	wardrobe = { id = "wardrobe", icon = "👑", art = UiArt.menu("wardrobe"), labelKey = "menu.tile.wardrobe" },
+	wardrobe = { id = "wardrobe", icon = "❖", art = UiArt.menu("wardrobe"), labelKey = "menu.tile.wardrobe" },
 	-- S123: the emote wheel (T; a touch screen has only this tile)
 	emotes = {
 		id = "emotes",
-		icon = "✋",
+		icon = "♪",
+		art = UiArt.hudIcon("emotes"),
 		labelKey = "menu.tile.emotes",
 		open = function()
 			EmoteController.Toggle()

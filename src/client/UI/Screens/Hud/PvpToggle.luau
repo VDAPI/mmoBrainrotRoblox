@@ -153,7 +153,7 @@ local function PvpToggle(scope: Scope, props: Props?): Instance
 			if use(artShown) then
 				return ""
 			end
-			return if use(novice) then "🛡" else "⚔"
+			return if use(novice) then "⬢" else "⚔"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Title,

@@ -118,7 +118,7 @@ local function WaitingRow(scope: Scope, props: Props): Instance
 			IconButton(scope, {
 				Name = "BloodMoonResults",
 				LayoutOrder = 4,
-				Icon = "🌙",
+				Icon = "◐", -- R02b: plain glyph until the picture loads
 				ArtKey = UiArt.menu("bloodmoon"),
 				Size = UDim2.fromOffset(SIZE, SIZE),
 				Tooltip = Text.T(scope, "hud.waiting.bloodmoon"),

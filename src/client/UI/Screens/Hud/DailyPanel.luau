@@ -295,7 +295,7 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 						LayoutOrder = 1,
 						Title = scope:Computed(function(use): string
 							local l = use(line)
-							return `📜 {if l then l.title else ""}`
+							return if l then l.title else ""
 						end),
 						Value = scope:Computed(function(use): string
 							local l = use(line)

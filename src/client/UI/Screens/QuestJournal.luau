@@ -63,6 +63,8 @@ local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local Wood = require(script.Parent.Parent.Wood)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -77,12 +79,18 @@ local MORE_WIDTH = 44
 -- a phone's icon tab: the glyph over its count
 local TAB_GLYPH: { [string]: string } = {
 	now = "◉",
-	main = "📖",
+	main = "§",
 	side = "❖",
-	notices = "📋",
+	notices = "□",
 	contract = "⚔",
 	boss = "☠",
-	chronicle = "📜",
+	chronicle = "≡",
+}
+-- R02b (owner: no colour emoji): the tabs with a hudicons picture over the plain glyph (glyph while it loads)
+local TAB_ART: { [string]: string } = {
+	main = UiArt.hudIcon("book"),
+	notices = UiArt.hudIcon("notice"),
+	chronicle = UiArt.hudIcon("scroll"),
 }
 
 -- A small button's height: a whole touch target on touch, ButtonHeightSmall on PC (review 2026-11-11).
@@ -1811,6 +1819,8 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				return use(model).badges[id]
 			end)
 			local label = Text.T(scope, `quest.journal.tab.{id}`)
+			local tabArt = if phone then TAB_ART[id] else nil
+			local tabArtShown = ArtIcon.Shown(scope, tabArt)
 			local button = scope:New("TextButton")({
 				Name = id,
 				LayoutOrder = i,
@@ -1821,7 +1831,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return Wood.stoneFace(use(isSelected), use(hovered))
 				end),
-				Text = if phone then TAB_GLYPH[id] or "•" else label,
+				Text = if phone
+					then scope:Computed(function(use): string
+						return if use(tabArtShown) then "" else TAB_GLYPH[id] or "•"
+					end)
+					else label,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = scope:Computed(function(use): Color3
@@ -1857,6 +1871,14 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					}),
 					Wood.stoneLight(scope),
 					Wood.bevel(scope),
+					if tabArt
+						then ArtIcon.Image(scope, {
+							Key = tabArt,
+							Size = UDim2.fromOffset(22, 22),
+							Position = UDim2.fromScale(0.5, 0),
+							AnchorPoint = Vector2.new(0.5, 0),
+						}) :: any
+						else nil,
 					if phone
 						then nil
 						else scope:New("Frame")({

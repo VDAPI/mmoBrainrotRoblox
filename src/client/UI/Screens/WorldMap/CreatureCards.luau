@@ -676,7 +676,7 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		table.insert(actions, finderAction("worldboss", wbTarget.id))
 	end
 	return {
-		icon = "👑",
+		icon = "◈",
 		iconColor = WORLD_BOSS_COLOR,
 		art = UiArt.mapIcon("worldboss"),
 		title = T(card.nameKey),
@@ -684,7 +684,7 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		subtitleColor = Theme.Paper.Text,
 		accent = WORLD_BOSS_COLOR,
 		back = ctx.back,
-		preview = { kind = "boss", id = card.boss, glyph = "👑", color = WORLD_BOSS_COLOR },
+		preview = { kind = "boss", id = card.boss, glyph = "◈", color = WORLD_BOSS_COLOR },
 		sections = sections,
 		actions = actions,
 		info = `{T("worldboss.card.every", { times = WorldBoss.timesText(), weekend = WorldBoss.timesText(true) })}\n\n{table.concat(

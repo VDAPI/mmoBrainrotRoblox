@@ -35,6 +35,8 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -116,14 +118,15 @@ local function swatch(s: Scope, def: MountData.MountDef, dim: boolean): Instance
 		[Children] = {
 			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			s:New("UIStroke")({ Color = Theme.tint(def.look.colors.accent), Thickness = Theme.Stroke.Thick }),
-			s:New("TextLabel")({
+			-- R02b: the mount picture of the HUD sheet ("»" until it loads), no colour emoji
+			ArtIcon(s, {
+				Key = UiArt.hudIcon("mount"),
+				Glyph = "»",
+				GlyphColor = Theme.readable(def.look.colors.accent, "paper"),
+				GlyphStroke = 0.4,
+				ImageScale = 0.8,
 				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Text = "🐎",
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = Theme.readable(def.look.colors.accent, "paper"),
-				TextStrokeTransparency = 0.4,
+				Label = { TextScaled = true, FontFace = Theme.Fonts.BodyBold },
 			}),
 		},
 	})

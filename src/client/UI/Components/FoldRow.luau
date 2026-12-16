@@ -118,7 +118,7 @@ function FoldRow.new(scope: Scope, props: Props): Instance
 						then ArtIcon(scope, {
 							Name = "Lock",
 							Key = UiArt.hudIcon("st_locked"),
-							Glyph = "🔒",
+							Glyph = "■",
 							GlyphColor = Theme.Paper.TextMuted,
 							AnchorPoint = Vector2.new(0, 0.5),
 							Position = UDim2.new(0, FoldRow.INDENT, 0.5, 0),

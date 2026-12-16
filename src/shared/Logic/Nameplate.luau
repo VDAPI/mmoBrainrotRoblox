@@ -120,7 +120,7 @@ local MONSTER_ROLES: { [string]: MonsterRole } =
 
 -- Elites audit 2026-12-15 (one mark everywhere): ★ Elite, ★★ Elite II, 👑 only a boss. The plate, the target frame,
 -- the minimap, the world map card and the Elite II banner all read this.
-Nameplate.BADGES = table.freeze({ elite = "★", elite2 = "★★", boss = "👑" } :: { [string]: string })
+Nameplate.BADGES = table.freeze({ elite = "★", elite2 = "★★", boss = "❖" } :: { [string]: string })
 
 function Nameplate.badge(variant: string?): string?
 	return Nameplate.BADGES[variant or "normal"]

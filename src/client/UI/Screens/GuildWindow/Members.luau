@@ -307,7 +307,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 					Size = UDim2.new(1, -(64 + STATUS_W + 40), 0, 26),
 					BackgroundTransparency = 1,
 					RichText = true,
-					Text = `{if member.rank == "leader" then "👑 " else ""}<b>{member.name}</b>  ·  {Text.get(
+					Text = `{if member.rank == "leader" then "★ " else ""}<b>{member.name}</b>  ·  {Text.get(
 						use,
 						"hud.level",
 						{ level = member.level }

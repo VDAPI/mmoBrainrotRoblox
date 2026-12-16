@@ -91,7 +91,7 @@ type Memory = { hairColor: string? }
 -- Owner 2026-12-07 (look shop): the "look" cosmetic of a choice the account does not own (nil = free, owned or worn).
 type LockOf = (use: Fusion.Use, field: string, id: string) -> Cosmetics.Def?
 
-local LOCK = "🔒"
+local LOCK = "■" -- R02b: no colour emoji
 
 -- The price of a cosmetic this week (Logic/WeeklyOffer).
 local function priceOf(use: Fusion.Use, def: Cosmetics.Def): number

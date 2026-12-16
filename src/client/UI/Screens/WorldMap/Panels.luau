@@ -77,7 +77,7 @@ local function bossGlyph(branch: any, mapId: string): string
 	if not WorldBoss.markerLive(marker) then
 		return ""
 	end
-	return " 👑"
+	return " ◈"
 end
 
 -- Rows of the map list.

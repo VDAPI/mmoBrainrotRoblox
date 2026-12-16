@@ -54,6 +54,8 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -288,6 +290,9 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		end)
 	end
 
+	-- R02b: the white flag is a hudicons picture ("□" until its sheet loads), no colour emoji
+	local flagArt = UiArt.hudIcon("surrender")
+	local flagShown = ArtIcon.Shown(scope, flagArt)
 	local flag = scope:New("TextButton")({
 		Name = "Surrender",
 		AnchorPoint = Vector2.new(0, 0),
@@ -295,13 +300,22 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		Size = UDim2.fromOffset(FLAG, SCORE + 2 + ROUND),
 		BackgroundTransparency = 1,
 		Visible = canFlag,
-		Text = "🏳",
+		Text = scope:Computed(function(use): string
+			return if use(flagShown) then "" else "□"
+		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Body,
 		TextColor3 = Theme.Iron.TextMuted,
 		[OnEvent("Activated")] = function()
 			props.Surrender()
 		end,
+		[Children] = ArtIcon.Image(scope, {
+			Key = flagArt,
+			Size = UDim2.fromOffset(FLAG - 4, FLAG - 4),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			ScaleType = Enum.ScaleType.Fit,
+		}),
 	})
 	Tooltip.attach(scope, flag :: GuiObject, Text.T(scope, "arena.surrender.title"))
 

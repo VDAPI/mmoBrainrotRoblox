@@ -34,14 +34,14 @@ local Search = {}
 -- draw (Builder Sans, the CJK subset, Twemoji); Roblox draws its logo in place of any other.
 local KIND_ICONS: { [string]: string } = {
 	npc = "☺",
-	map = "🗺",
+	map = "□",
 	cave = "⛰",
 	area = "⚔",
-	monster = "🐺",
+	monster = "◆",
 	boss = "☠",
 	node = "●",
 	lair = "☠", -- S134i
-	worldboss = "👑", -- S149b
+	worldboss = "◈", -- S149b
 }
 
 -- S119: map silhouettes of the result kinds (none for whole maps).

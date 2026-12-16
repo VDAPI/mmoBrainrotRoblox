@@ -58,7 +58,7 @@ local function onRequest(requestId: any, name: any, classId: any, level: any, se
 	Sounds.play("open")
 	Prompt.push({
 		class = "invite",
-		icon = "👥",
+		icon = "∴",
 		seconds = tonumber(seconds) or 30,
 		line = function(use: Fusion.Use, left: number): string
 			return Text.get(use, "finder.request", {
@@ -84,7 +84,7 @@ local function onJoined(userId: any, name: any, classId: any, level: any)
 	Sounds.play("invite")
 	Prompt.push({
 		class = "invite",
-		icon = "👥",
+		icon = "∴",
 		seconds = JOINED_SECONDS,
 		line = function(use: Fusion.Use, _left: number): string
 			return Text.get(use, "finder.joinedLine", {

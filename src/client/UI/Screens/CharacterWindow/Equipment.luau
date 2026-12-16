@@ -76,7 +76,7 @@ local GLYPH: { [string]: string } = {
 -- The power bar's numbers: the label key, its glyph and the GearPower field.
 local POWER: { { key: string, glyph: string, field: string } } = {
 	{ key = "power.attack", glyph = "⚔", field = "attack" },
-	{ key = "power.armor", glyph = "🛡", field = "armor" },
+	{ key = "power.armor", glyph = "⬢", field = "armor" },
 	{ key = "power.hp", glyph = "❤", field = "hp" },
 }
 
@@ -230,7 +230,7 @@ local function Equipment(scope: Scope, props: Props): Instance
 			ArtIcon(scope, {
 				Name = "Padlock",
 				Key = UiArt.hud("lock"),
-				Glyph = "🔒",
+				Glyph = "■",
 				GlyphColor = Theme.Paper.Heading,
 				AnchorPoint = Vector2.new(1, 1),
 				Position = UDim2.new(1, -3, 1, -3),

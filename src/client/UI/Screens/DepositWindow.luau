@@ -86,7 +86,7 @@ local function lockedSlot(s: Scope, order: number): Instance
 			s:New("TextLabel")({
 				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
-				Text = "🔒",
+				Text = "■",
 				TextSize = Theme.TextSize.Body,
 				TextColor3 = Theme.Paper.TextMuted,
 				TextTransparency = 0.3,
@@ -445,7 +445,7 @@ local function DepositWindow(scope: Scope, props: Props?): Fusion.Child
 								slots = Config.Deposit.upgradeSlots,
 								price = Format.number(use(nextPrice) or 0),
 							})
-							return `🔒 {line}`
+							return `■ {line}` -- R02b: the plain lock glyph (was a colour emoji)
 						end),
 						OnClick = upgrade,
 					}),

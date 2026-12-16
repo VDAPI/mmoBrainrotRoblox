@@ -25,7 +25,8 @@ export type Show = "window" | "dungeon" | "worldboss"
 export type Entry = {
 	id: string,
 	level: number, -- 0: not a level (fishing: `item`)
-	icon: string, -- the glyph of its chip and card
+	icon: string, -- the glyph of its chip and card (R02b: a plain glyph, no colour emoji)
+	art: string?, -- R02b: the hudicons picture (Logic/UiArt.hudIcon) drawn over the glyph on its chip once loaded
 	window: string?, -- the window "Pokaż" opens (Show "window")
 	show: Show?, -- nil: no "Pokaż"
 	mark: string?, -- the HUD view whose "!" it lights until its window is opened
@@ -37,6 +38,7 @@ export type Entry = {
 
 type Spec = {
 	icon: string,
+	art: string?,
 	window: string?,
 	show: Show?,
 	mark: string?,
@@ -49,6 +51,7 @@ local function entry(id: string, level: number, spec: Spec): Entry
 		id = id,
 		level = level,
 		icon = spec.icon,
+		art = spec.art,
 		window = spec.window,
 		show = spec.show or (if spec.window then "window" :: Show else nil),
 		mark = spec.mark,
@@ -120,13 +123,17 @@ Unlocks.LIST = table.freeze(sorted({
 	entry("paths", Progression.pathPointsEvery, { icon = "★", window = "skills" }),
 	entry("mail", Config.PlayerMail.minLevel, { icon = "✉", window = "mail", mark = "mail" }),
 	entry("dungeon", dungeonLevel, { icon = "☠", show = "dungeon" }),
-	entry("guild", Config.Onboarding.hud.guild, { icon = "🚩", window = "guild", mark = "guild" }),
+	entry("guild", Config.Onboarding.hud.guild, { icon = "▲", art = "guild", window = "guild", mark = "guild" }),
 	entry("refund", Progression.freeRespecLevel - 1, { icon = "⚠", window = "skills", warn = true }),
-	entry("guildFound", GuildSkills.Rules.createLevel, { icon = "🏰", window = "guild", mark = "guild" }),
-	entry("mounts", Config.Mount.minLevel, { icon = "🐎", window = "mounts", mark = "mounts" }),
+	entry(
+		"guildFound",
+		GuildSkills.Rules.createLevel,
+		{ icon = "▲", art = "guild", window = "guild", mark = "guild" }
+	),
+	entry("mounts", Config.Mount.minLevel, { icon = "»", art = "mount", window = "mounts", mark = "mounts" }),
 	entry("arena", Arena.MIN_LEVEL, { icon = "⚔", window = "arena", mark = "arena" }),
-	entry("worldboss", WorldBoss.minLevel(), { icon = "👑", show = "worldboss" }),
-	entry("fishing", 0, { icon = "🎣", item = "fishing_rod" }),
+	entry("worldboss", WorldBoss.minLevel(), { icon = "❖", art = "crown", show = "worldboss" }),
+	entry("fishing", 0, { icon = "≈", art = "fishing", item = "fishing_rod" }),
 } :: { Entry }))
 
 local BY_ID: { [string]: Entry } = {}

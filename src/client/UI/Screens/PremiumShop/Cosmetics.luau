@@ -378,7 +378,7 @@ function Cosmetics.build(scope: Scope, ctx: Cards.Ctx): { any }
 		list,
 		Cards.card(scope, {
 			order = 10,
-			glyph = "👑",
+			glyph = "❖",
 			art = UiArt.shop("wardrobe"),
 			title = Text.T(scope, "window.wardrobe.title"),
 			subtitle = Text.T(scope, "premium.wardrobe.desc"),

@@ -579,7 +579,7 @@ end
 
 -- Roblox's window: tab labels -------------------------------------------------------------------------------------
 
-local TAB_ICONS: { [string]: string } = { trade = "⚖", party = "👥" }
+local TAB_ICONS: { [string]: string } = { trade = "⚖", party = "∴" }
 
 local function relabel(channel: Instance)
 	if not channel:IsA("TextChannel") then

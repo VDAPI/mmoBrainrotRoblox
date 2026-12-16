@@ -29,10 +29,10 @@ export type Props = {
 
 local MONK = "oblivion_monk"
 
-local function icon(glyph: string): (s: Scope, size: number) -> Instance
+local function icon(glyph: string, key: string?): (s: Scope, size: number) -> Instance
 	return function(s: Scope, size: number): Instance
 		return ArtIcon(s, {
-			Key = UiArt.service("expfreeze"),
+			Key = key or UiArt.service("expfreeze"),
 			Glyph = glyph,
 			GlyphColor = Theme.Paper.Heading,
 			Size = UDim2.fromOffset(size, size),
@@ -72,7 +72,7 @@ local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 				Key = "now",
 				Group = "now",
 				Name = Text.get(use, "expfreeze.frozen", { left = Text.get(use, key, args) }),
-				Icon = icon("🧊"),
+				Icon = icon("✽", UiArt.hudIcon("freeze")), -- R02b: no colour emoji
 				Caption = Text.get(use, key, args),
 				Note = Text.get(use, "expfreeze.frozenNote"),
 				Actions = {
@@ -95,7 +95,7 @@ local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 				Group = "buy",
 				Name = Text.get(use, "expfreeze.card", { time = Text.get(use, `expfreeze.option.{option.id}`) }),
 				Price = { currency = "gold", amount = price },
-				Icon = icon("⌛"),
+				Icon = icon("∞"),
 				Dim = not ok,
 				-- why not in red (too long, the top level, too little gold), else the price of one hour
 				Note = if ok then hour else VendorShop.red(Text.get(use, err or "error.internal")),

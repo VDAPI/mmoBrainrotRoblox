@@ -35,7 +35,7 @@ local GLYPHS: { [string]: string } = {
 	dragon = "◆",
 	token = "⚔",
 	huntmarks = "↗",
-	trophy = "🏆",
+	trophy = "★",
 }
 
 local MAX_LAYERS = 3

@@ -78,19 +78,19 @@ export type Props = {
 local GAP = WorldLayout.BOARD.gap
 local BUTTON_W = 120
 
--- A glyph per notice kind (look only).
+-- A glyph per notice kind (look only). R02b (owner: no colour emoji): plain glyphs only.
 local ICONS: { [string]: string } = {
 	hunt = "⚔",
-	prey = "🐾",
+	prey = "∵",
 	elites = "☠",
 	elite2 = "☠",
 	cave = "☠",
-	boss = "👑",
-	event = "⚡",
-	herbs = "🌿",
-	gather = "🌿",
+	boss = "❖",
+	event = "※",
+	herbs = "♧",
+	gather = "♧",
 	ore = "⛏",
-	fish = "🐟",
+	fish = "≈",
 	upgrade = "⚒",
 	dismantle = "⚒",
 	handin = "✉",

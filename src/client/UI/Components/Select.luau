@@ -267,7 +267,7 @@ local function Select(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 				Size = UDim2.new(1, 0, 0, ROW),
 				BackgroundColor3 = roles.Sunken,
 				ClearTextOnFocus = false,
-				PlaceholderText = "🔍",
+				PlaceholderText = "⊙",
 				Text = query,
 				[Out("Text")] = query,
 				FontFace = Theme.Fonts.Body,

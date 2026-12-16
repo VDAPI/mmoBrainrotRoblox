@@ -39,6 +39,8 @@ local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 local TourneyBracket = require(script.Parent.TourneyBracket)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 
 local Children = Fusion.Children
 
@@ -59,13 +61,16 @@ local function both(t: number): string
 	return `{ClockText.hhmm(t, true)} UTC ({ClockText.hhmm(t, false)})`
 end
 
+local MARK = 20 -- R02b: the picture before a line (label's `mark`)
+
 local function label(
 	s: Scope,
 	order: number,
 	text: Fusion.UsedAs<string>,
 	size: number?,
 	color: Fusion.UsedAs<Color3>?,
-	font: Font?
+	font: Font?,
+	mark: RewardChips.Mark? -- R02b: a picture (with its plain glyph) before the line instead of a colour emoji
 ): Instance
 	return s:New("TextLabel")({
 		LayoutOrder = order,
@@ -78,6 +83,19 @@ local function label(
 		TextSize = size or Theme.TextSize.Small,
 		TextColor3 = color or Theme.Paper.Text,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		[Children] = if mark
+			then {
+				s:New("UIPadding")({ PaddingLeft = UDim.new(0, MARK + 6) }),
+				ArtIcon(s, {
+					Key = mark.art,
+					Glyph = mark.glyph,
+					GlyphColor = color or Theme.Paper.Text,
+					Position = UDim2.fromOffset(-(MARK + 6), 0),
+					Size = UDim2.fromOffset(MARK, MARK),
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+				}),
+			} :: any
+			else nil,
 	})
 end
 
@@ -200,17 +218,20 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			phase, startAt = t.phase :: Tourney.Phase, tonumber(t.startAt) :: number
 		end
 		local times = Tourney.times(startAt)
-		add(label(
-			s,
-			0,
-			`📅 {Text.get(use, "tourney.when", {
-				pl = Schedule.clockIn(startAt, Tourney.DEF.tz or { std = 0, dst = 0 }),
-				["local"] = ClockText.hhmm(startAt, false),
-			})}`,
-			Theme.TextSize.Body,
-			Theme.Paper.Heading,
-			Theme.Fonts.BodyBold
-		))
+		add(
+			label(
+				s,
+				0,
+				Text.get(use, "tourney.when", {
+					pl = Schedule.clockIn(startAt, Tourney.DEF.tz or { std = 0, dst = 0 }),
+					["local"] = ClockText.hhmm(startAt, false),
+				}),
+				Theme.TextSize.Body,
+				Theme.Paper.Heading,
+				Theme.Fonts.BodyBold,
+				{ glyph = "■", art = UiArt.hudIcon("calendar") }
+			)
+		)
 		add(label(
 			s,
 			0,
@@ -227,10 +248,11 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 				label(
 					s,
 					0,
-					`⏳ {Text.get(use, "tourney.startIn", { time = untilText(use, startAt - clock) })}`,
+					Text.get(use, "tourney.startIn", { time = untilText(use, startAt - clock) }),
 					nil,
 					Theme.Paper.Text,
-					Theme.Fonts.BodyMedium
+					Theme.Fonts.BodyMedium,
+					{ glyph = "∞", art = UiArt.hudIcon("st_wait") }
 				)
 			)
 		end

@@ -28,6 +28,8 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -221,18 +223,21 @@ local function EmoteWheel(scope: Scope, props: Props): Instance
 							return if use2(over) then 3 else Theme.Stroke.Normal
 						end),
 					}),
-					s:New("TextLabel")({
+					-- R02b (owner: no colour emoji): the emote's shop picture over its plain glyph
+					ArtIcon(s, {
+						Key = UiArt.cosmetic(def.id),
+						Glyph = def.icon,
+						GlyphColor = s:Computed(function(use2): Color3
+							return if use2(blocked) then Theme.Iron.TextMuted else tint
+						end),
+						Disabled = s:Computed(function(use2): boolean
+							return use2(blocked) ~= nil
+						end),
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = UDim2.fromScale(0.5, 0.5),
 						Size = UDim2.fromScale(0.72, 0.72),
-						BackgroundTransparency = 1,
-						Text = def.icon,
-						FontFace = Theme.Fonts.BodyBold,
-						TextScaled = true,
-						TextColor3 = s:Computed(function(use2): Color3
-							return if use2(blocked) then Theme.Iron.TextMuted else tint
-						end),
 						ZIndex = 4,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },
 					}),
 					-- the number key of the slot
 					s:New("TextLabel")({
