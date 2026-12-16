@@ -127,6 +127,9 @@ local function ActionMenu(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 
 	-- Beside the anchor (Logic/Popover.place in the layer's virtual pixels), else in the centre.
 	local measured = scope:Value(Vector2.zero)
+	-- the layer's corner and size (the menu's backdrop covers its layer; GUI space -> the layer, UI/Scale.toLayer)
+	local origin = scope:Value(Vector2.zero)
+	local area = scope:Value(Vector2.zero)
 	local anchor = props.Anchor
 	local position = scope:Computed(function(use): UDim2
 		local size: Vector2 = use(measured)
@@ -134,9 +137,9 @@ local function ActionMenu(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 			return UDim2.fromScale(0.5, 0.5)
 		end
 		local k = Scale.get()
-		local at = anchor.AbsolutePosition / k
+		local at = (anchor.AbsolutePosition - use(origin)) / k
 		local extent = anchor.AbsoluteSize / k
-		local screen: Vector2 = use(Scale.VirtualSize)
+		local screen: Vector2 = use(area) / k
 		local rect = Popover.place(
 			{ left = at.X, top = at.Y, right = at.X + extent.X, bottom = at.Y + extent.Y },
 			{ w = size.X / k, h = size.Y / k },
@@ -155,6 +158,8 @@ local function ActionMenu(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 		Text = "",
 		ZIndex = 50,
 		[OnEvent("Activated")] = props.Close,
+		[Out("AbsolutePosition")] = origin,
+		[Out("AbsoluteSize")] = area,
 		[Children] = {
 			scope:New("Frame")({
 				Name = "Sheet",
