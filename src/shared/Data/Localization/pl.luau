@@ -13918,4 +13918,13 @@ return {
 	["menu.questGuideFull"] = "Pełne prowadzenie questa",
 	["menu.questGuideFull.info"] = "Strzałka nad głową i ślad na ziemi także na wyższych poziomach (domyślnie tylko do 20.). Wyłączone: tylko romb celu z odległością.",
 	["quest.zone.enter"] = "Jesteś w strefie: {what}",
+	-- Q-cele (2026-12-15): the tracker "Cele" (Hud/QuestTracker): the "Now" line, one "Prowadź", the folding line
+	["tracker.now"] = "TERAZ",
+	["tracker.metres"] = "{n} m",
+	["tracker.lead"] = "Prowadź",
+	["tracker.steps.done"] = "Zrobione: {n}",
+	["tracker.extra.hunts"] = "Łowy {n}",
+	["tracker.extra.ach"] = "Osiągnięcia {n}",
+	["tracker.hunts.more"] = "Zlecenia: jeszcze {n}",
+	["questTracker.legend"] = "Fabuła bez znaku · ◆ quest poboczny · ◈ zlecenie łowieckie · ! do przyjęcia · ★ osiągnięcie. Nazwa questa prowadzi do niego (strzałka i droga). Trójkąt rozwija cele.",
 }

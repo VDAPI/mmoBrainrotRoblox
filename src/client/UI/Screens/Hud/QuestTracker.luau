@@ -33,6 +33,17 @@
 -- is cut (QuestRows.oneLine), the count stands in a label of its own after it, so a narrow tracker cuts the name in
 -- pixels too, never the count, and the area after the count is in the tooltip with the whole line.
 
+-- Q-cele (2026-12-15, docs/zespol/questy/R01/cele.md, SPOJNE §4): "what now" first. On top the "Now" line of the led
+-- quest (QuestTrack.Lead: QuestText.goalLine, its `.goal` sentence with the current step's count, or "Return to: NPC"),
+-- the distance to its target and a small compass. Under it the quests of QuestTrack.Shown (the story, the led one and
+-- the followed ones; a phone 1 + 1), at most Logic/TrackerPlan.ROWS_MAX lines with "+N in Quests" (opens the journal)
+-- and one folding "Hunts 2 · Achievements 1" line for the hunting contracts the tracker does not follow and the tracked
+-- achievements (TrackerFold "extras"). A click on a quest's name leads to it (QuestController.Track); the triangle
+-- only unfolds it (a touch target of its own); the one "Prowadź" button of the header walks to the led quest's target
+-- (it replaced the four "→" / "Idź do" buttons). An unfolded entry shows "✓ Done: n", the current step and the next
+-- ones dimmed. A finished step flashes its entry gold with a ✓ and a short chime, paced by TrackerPlan.flashAt. On a
+-- phone the header line is the "Now" pill (one stack line); a tap opens the list under it.
+
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -62,20 +73,25 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PanelHeader = require(script.Parent.PanelHeader)
+local QuestFocus = require(ReplicatedStorage.Shared.Logic.QuestFocus)
+local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local StoryGuide = require(ReplicatedStorage.Shared.Logic.StoryGuide)
 local StoryGuideState = require(script.Parent.Parent.Parent.StoryGuideState)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
+local QuestSpawns = require(ReplicatedStorage.Shared.Logic.QuestSpawns)
 local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
+local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
+local TrackerPlan = require(ReplicatedStorage.Shared.Logic.TrackerPlan)
 
 local Children, OnChange, OnEvent = Fusion.Children, Fusion.OnChange, Fusion.OnEvent
 
@@ -87,21 +103,23 @@ local HEADER = 28
 local GAP = 3
 local PAD_TOP, PAD_BOTTOM = 6, 8
 local GRIP, GRIP_TOUCH = 22, 30
-local GUIDE_W, GUIDE_H = 64, 28 -- audit R01 P2: the "Idź do" button (was "→")
-local GO_ENTRY = 56 -- an entry's "Idź do"
-local ARROW = 28
+local GUIDE_W, GUIDE_H = 76, 26 -- Q-cele: the one "Prowadź" button of the header
 local ELEMENT = "questTracker"
--- S29: a finished objective pulses for this long (seconds), then keeps a soft green glow.
-local PULSE_TIME = 1
-local GLOW_TRANSPARENCY = 0.6
--- Owner 2026-10-21: one line per entry, group headers (PC / touch heights), the indent of an unfolded entry's lines
-local ROW_PC, ROW_TOUCH = 22, 28
+-- Q-cele: one line per entry (PC / touch: UI-ZASADY §5, a 44-px target), the indent of an unfolded entry's lines
+local ROW_PC, ROW_TOUCH = 24, 44
 local INDENT = 12
 -- an objective's line (Theme.TextSize.Small and a little room)
 local OBJECTIVE = 20
 local LONG_PRESS = 0.45 -- Components/Tooltip: a touch held this long shows the tooltip
--- owner 2026-12-08: the active side quests the tracker lists (then "+N in Quests")
-local SIDE_SHOWN = 5
+-- Q-cele: the "Now" line (PC / touch) and its compass
+local NOW_PC, NOW_TOUCH = 46, 52
+local COMPASS = 20
+-- the triangle that unfolds an entry (PC; touch: Theme.Size.MinTouch)
+local FOLD_PC = 20
+-- the soft green of a finished objective (S29)
+local GLOW_TRANSPARENCY = 0.6
+-- the background of the led entry
+local LED_TRANSPARENCY = 0.55
 
 -- World position the arrow points to (nil = hide the arrow).
 local function aimPoint(target: QuestTrack.Target?): Vector3?
@@ -128,14 +146,15 @@ local function aimPoint(target: QuestTrack.Target?): Vector3?
 end
 
 export type Props = {
-	-- S25: the way to the tracked quest's target (NavController). Audit R01 P2 (2026-12-15): "Idź do", the walk along
-	-- the whole route.
+	-- S25: the way to the tracked quest's target (NavController). Q-cele: the header's one "Prowadź" button.
 	GoTo: ((target: QuestTrack.Target) -> ())?,
-	-- Owner 2026-12-08 (POPRAWKI1 #8): an entry's "→" sets the quest the arrow, the minimap and the map lead to
-	-- (QuestController.Track; nil = the story quest).
+	-- Owner 2026-12-08 (POPRAWKI1 #8) / Q-cele: a click on an entry's name leads to that quest (QuestController.Track;
+	-- nil = the story quest).
 	Track: ((focus: QuestTrack.Focus) -> ())?,
 	-- S151b: a tracked achievement's row opens the achievements window on it.
 	OpenAchievement: ((id: string) -> ())?,
+	-- Q-cele: "+N in Quests" opens the quests window.
+	OpenQuests: (() -> ())?,
 }
 
 -- S151b: the layout order of the achievement section (after every quest line).
@@ -215,21 +234,19 @@ local function achievementRow(s: Scope, def: any, order: number, height: number,
 	})
 end
 
--- Owner 2026-10-21 (the tracker took ~40 % of the screen): one entry of a group, a single line: the mark and name
--- (cut at the end), the progress on the right and a triangle (right / down) when it unfolds (its objectives, "Return to" with →).
--- Final UI review 2026-11-10 ("Pokonaj: Wilk 3/8" stood under "3/8"): the progress stands on the line while the entry
--- is folded, as a panel header's value (Hud/PanelHeader.showsValue); an open entry says it on its objective rows.
+-- Owner 2026-10-21: one entry, a single line: the mark and name (cut at the end), the progress on the right and, when
+-- it unfolds, a triangle (right / down). Final UI review 2026-11-10: the progress stands on the line while the entry is
+-- folded (Hud/PanelHeader.showsValue); an open entry says it on its objective rows. Q-cele: a click on the name leads
+-- to the quest (`focus`), the triangle unfolds it.
 export type Entry = {
-	key: string, -- its id (pulse and unfolded state)
+	key: string, -- its id (flash and unfolded state)
 	text: string, -- mark and name
 	progress: string?,
 	color: Color3,
 	tip: string, -- the full text (tooltip: hover on PC, long press on touch)
-	pulse: string?, -- the pulse key of the whole entry (it turned done)
-	body: (() -> ())?, -- the lines under it while unfolded (a click on the entry folds and unfolds it)
+	body: (() -> ())?, -- the lines under it while unfolded (the triangle folds and unfolds it)
 	openFirst: boolean?, -- unfolded until the player folds it
-	-- owner 2026-12-08 (POPRAWKI1 #8: "I should pick which quest the arrow leads to"): the focus this entry sets with its
-	-- "→" (nil focus = the story quest), and whether the arrow leads to it now
+	-- the focus a click on its name leads to (nil focus = the story quest), and whether it is led now
 	focus: QuestTrack.Focus?,
 	focusable: boolean?,
 	focused: boolean?,
@@ -238,8 +255,19 @@ export type Entry = {
 -- Entries unfolded or folded by the player this session (key -> open).
 local openRows: { [string]: boolean } = {}
 
+-- Q-cele: what the "Now" line says.
+type Now = {
+	title: string, -- the led quest's name (tooltip)
+	text: string, -- the goal sentence / current step / "Return to: NPC"
+	progress: string?, -- its count, kept whole after the cut text
+	tip: string,
+	color: Color3,
+}
+
 local function QuestTracker(scope: Scope, props: Props?): Instance
 	local quests = State.Value({ "character", "quests" })
+	local levelValue = State.Value({ "character", "level" })
+	local mapValue = State.Value({ "character", "location", "map" })
 	-- UI plan phase 4 (Logic/HudReveal): during the tutorial only the story quests' group shows
 	local tutorial = State.Value({ "character", "tutorial" })
 	-- Owner 2026-10-21: the folded groups (Logic/TrackerFold, account.settings.trackerFold); a click shows its result at
@@ -267,11 +295,13 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	end)
 	-- bumped when the player folds or unfolds one entry (openRows)
 	local openTick = scope:Value(0)
-	-- S29: which objective rows were already seen done and when their pulse ends; kept outside the Computed, so a
-	-- recompute (progress, language) does not pulse them again.
+	-- S29: which objective rows were already seen done; kept outside the Computed, so a recompute (progress,
+	-- language) does not flash them again. Q-cele: the entries' flashes (Logic/TrackerPlan) and their start times.
 	local seen: QuestRows.Seen = {}
-	local pulseUntil: { [string]: number } = {}
+	local flashes = TrackerPlan.flashes()
+	local flashStart: { [string]: number } = {}
 	local arrow = scope:Value(nil :: number?)
+	local metres = scope:Value(nil :: number?)
 	table.insert(
 		scope,
 		RunService.RenderStepped:Connect(function()
@@ -281,11 +311,17 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local camera = Workspace.CurrentCamera
 			if not point or not root or not camera then
 				arrow:set(nil)
+				metres:set(nil)
 				return
 			end
 			-- W28: the same maths as the world guide (Logic/GuidePointer)
 			local dx, dz = point.X - root.Position.X, point.Z - root.Position.Z
-			if GuidePointer.reached(GuidePointer.flat(0, 0, dx, dz), 8) then
+			local distance = GuidePointer.flat(0, 0, dx, dz)
+			local m = TrackerPlan.metres(distance)
+			if m ~= Fusion.peek(metres) then
+				metres:set(m)
+			end
+			if GuidePointer.reached(distance, 8) then
 				arrow:set(nil)
 				return
 			end
@@ -297,9 +333,222 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		end)
 	)
 
-	-- Owner 2026-10-21: a group header with its arrow, the name and a short summary on the right ("2/5 · 5:12"); a
-	-- click folds or unfolds the group. Returns whether the group is open. Package A (owner 2026-11-10): a
-	-- Hud/PanelHeader line.
+	-- Q-cele: " · in the area 4" after an open kill / collect step's count (the living targets where the player stands,
+	-- QuestSpawnService; QuestText.objective says it in the whole line, which the tracker only shows in the tooltip)
+	local questLive = State.Value({ "questLive" })
+	local function liveOf(use: Fusion.Use, row: QuestRows.Row?): string
+		if row == nil or row.done then
+			return ""
+		end
+		local key = QuestSpawns.liveKey(row.objective)
+		local all = if key then use(questLive) else nil
+		local n = if type(all) == "table" and key then all[key] else nil
+		return if type(n) == "number" then Text.get(use, "quest.obj.live", { n = n }) else ""
+	end
+	local function npcNameOf(use: Fusion.Use, npcId: string?): string
+		local npc = npcId and Npcs.get(npcId)
+		return if npc then Text.get(use, npc.nameKey) else ""
+	end
+	local function lookupOf(use: Fusion.Use): (key: string, args: { [string]: any }?) -> string
+		return function(key: string, args: { [string]: any }?): string
+			return Text.get(use, key, args)
+		end
+	end
+	-- the active hunting contract of a key ("contract:<id>", or "contract": the first in the tracker's order)
+	local function contractOf(use: Fusion.Use, q: any, key: string): Contracts.Taken?
+		local ref = QuestFocus.parse(key)
+		if ref == nil or ref.kind ~= "contract" then
+			return nil
+		end
+		local taken = QuestText.contractOrder(Contracts.stateOf(q), ref.id, use(mapValue))
+		for _, t in taken do
+			if ref.id == nil or t.contract.id == ref.id then
+				return t
+			end
+		end
+		return nil
+	end
+
+	-- Q-cele: the "Now" line of the led quest (QuestTrack.Lead). The story waiting to be taken or waiting for a level
+	-- says so; nothing when there is nothing to do.
+	local now = scope:Computed(function(use): Now?
+		local q = use(quests)
+		if type(q) ~= "table" then
+			return nil
+		end
+		local key = use(QuestTrack.Lead)
+		local level = use(levelValue) or 1
+		local ref = QuestFocus.parse(key)
+		local function fromLine(title: string, line: QuestGoal.Line, kind: Color3, rowList: QuestRows.List): Now
+			local tip = { title }
+			if line.step and line.step ~= line.text then
+				table.insert(tip, line.step)
+			end
+			local live = if line.index and line.progress then liveOf(use, rowList.rows[line.index]) else ""
+			return {
+				title = title,
+				text = line.text,
+				progress = if line.progress then line.progress .. live else nil,
+				tip = table.concat(tip, "\n"),
+				color = if line.ready then Theme.Mark.Ready else kind,
+			}
+		end
+		if ref and ref.kind == "side" then
+			local side = Quests.npcQuest(ref.id :: string) :: any
+			local entry = SideQuests.activeOf(q)[ref.id :: string]
+			if side and type(entry) == "table" then
+				local title = Text.get(use, `quest.{side.id}.title`)
+				local rowList = QuestText.rows(use, side.objectives, entry.progress, side.turnIn)
+				return fromLine(title, QuestText.goalLine(use, side, entry.progress, q), Theme.Mark.Side, rowList)
+			end
+		elseif ref and ref.kind == "contract" then
+			local t = contractOf(use, q, key)
+			if t then
+				local target = QuestText.contractTarget(t.contract, t.entry, level, use(mapValue))
+				local turnIn = if target and target.npc then target.npc else Contracts.BOARD
+				local list = QuestText.rows(use, t.contract.objectives, t.entry.progress, turnIn)
+				local title = QuestText.contractTitle(lookupOf(use), t.contract)
+				return fromLine(title, QuestGoal.now(list, nil, QuestText.returnTo(use, list)), Theme.Mark.Repeat, list)
+			end
+		end
+		local main = q.main
+		local quest = if type(main) == "table" then Quests.Main.get(main.id) else nil
+		if quest and main then
+			local title = Text.get(use, `quest.{quest.id}.title`)
+			local rowList = QuestText.rows(use, quest.objectives, main.progress, quest.turnIn)
+			return fromLine(title, QuestText.goalLine(use, quest, main.progress, q), Theme.Mark.Story, rowList)
+		end
+		local nextQuest, ready = QuestLogic.nextMain(q.mainDone or 0, level)
+		if nextQuest and ready then
+			local title = Text.get(use, `quest.{nextQuest.id}.title`)
+			local from = Text.get(use, "quest.tracker.from", { npc = npcNameOf(use, nextQuest.giver) })
+			return { title = title, text = from, progress = nil, tip = `{title}\n{from}`, color = Theme.Mark.Story }
+		elseif nextQuest then
+			local waitText = Text.get(use, "quest.tracker.storyWait", { level = StoryGuide.waitLevel(q, level) })
+			local tipText = Text.get(use, "quest.tracker.storyWaitTip")
+			return {
+				title = waitText,
+				text = waitText,
+				progress = nil,
+				tip = `{waitText}\n{tipText}`,
+				color = Theme.Iron.TextMuted,
+			}
+		end
+		return nil
+	end)
+	local canGuide = scope:Computed(function(use): boolean
+		local target = use(QuestTrack.Target)
+		return props ~= nil and props.GoTo ~= nil and target ~= nil and target.x ~= nil
+	end)
+	local function guide()
+		local target = Fusion.peek(QuestTrack.Target)
+		if props and props.GoTo and target and target.x ~= nil then
+			props.GoTo(target)
+		end
+	end
+
+	-- Q-cele: the content of the "Now" line: "TERAZ · 84 m" over the text and its count, the compass on the right.
+	-- PC / tablet: the first line of the body; phone: the header line itself (the pill).
+	local function nowContent(s: Scope): { Instance }
+		local caption = s:Computed(function(use): string
+			local m = use(metres)
+			local head = Text.get(use, "tracker.now")
+			return if m then `{head} · {Text.get(use, "tracker.metres", { n = m })}` else head
+		end)
+		local textColor = s:Computed(function(use): Color3
+			local n = use(now)
+			return if n then n.color else Theme.Iron.Text
+		end)
+		return {
+			s:New("Frame")({
+				Name = "Bar",
+				Size = UDim2.new(0, 3, 1, -8),
+				Position = UDim2.fromOffset(0, 4),
+				BackgroundColor3 = textColor,
+				BorderSizePixel = 0,
+			}),
+			s:New("TextLabel")({
+				Name = "Caption",
+				Position = UDim2.fromOffset(9, 3),
+				Size = UDim2.new(1, -(9 + COMPASS + 6), 0, 16),
+				BackgroundTransparency = 1,
+				Text = caption,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.TextMuted,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+			s:New("Frame")({
+				Name = "Line",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 9, 1, -3),
+				Size = UDim2.new(1, -(9 + COMPASS + 6), 0, 22),
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, 5),
+					}),
+					s:New("TextLabel")({
+						Name = "Text",
+						LayoutOrder = 1,
+						Size = UDim2.fromScale(0, 1),
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local n = use(now)
+							return if n then n.text else ""
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = textColor,
+						TextStrokeTransparency = 0.4,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+					}),
+					s:New("TextLabel")({
+						Name = "Count",
+						LayoutOrder = 2,
+						Size = UDim2.fromScale(0, 1),
+						AutomaticSize = Enum.AutomaticSize.X,
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local n = use(now)
+							return if n and n.progress then n.progress else ""
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = textColor,
+						TextStrokeTransparency = 0.4,
+					}),
+				},
+			}),
+			s:New("TextLabel")({
+				Name = "Arrow",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.fromScale(1, 0.5),
+				Size = UDim2.fromOffset(COMPASS, COMPASS),
+				BackgroundTransparency = 1,
+				Text = "▲", -- W28: the glyph the tutorial hint draws too ("⬆" is not in Builder Sans)
+				TextScaled = true,
+				FontFace = Theme.Fonts.BodyBold,
+				TextColor3 = Theme.Brass.Bright,
+				TextStrokeTransparency = 0.3,
+				Visible = s:Computed(function(use): boolean
+					return use(arrow) ~= nil and use(QuestTrack.Tracked)
+				end),
+				Rotation = s:Computed(function(use): number
+					return use(arrow) or 0
+				end),
+			}),
+		}
+	end
+
+	-- Owner 2026-10-21: a group header with its arrow, the name and a short summary on the right; a click folds or
+	-- unfolds the group. Returns whether the group is open. Package A (owner 2026-11-10): a Hud/PanelHeader line.
 	local function groupHeader(
 		s: Scope,
 		out: { Instance },
@@ -307,7 +556,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		group: string,
 		label: string,
 		summary: string?,
-		_touch: boolean,
 		foldNow: any
 	): boolean
 		local isFolded = TrackerFold.isFolded(foldNow, group)
@@ -330,8 +578,44 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		return not isFolded
 	end
 
-	-- One block per group (owner 2026-10-21, before: S18 blocks with every objective): the story and the tracked side
-	-- quest, the hunting contracts, the daily and the weekly set, each under its folding header; one line per entry.
+	-- Q-cele: the flash of an entry whose step was just finished (TrackerPlan): the row lights gold and fades back, a
+	-- "✓" pops in front of the name and fades; a rebuild during it carries on from where it is.
+	local function runFlash(row: GuiObject, check: TextLabel, start: number, baseColor: Color3, baseAlpha: number)
+		local function play()
+			if not row.Parent then
+				return
+			end
+			local left = start + TrackerPlan.FLASH_TIME - os.clock()
+			if left <= 0 then
+				return
+			end
+			local t = 1 - left / TrackerPlan.FLASH_TIME
+			row.BackgroundColor3 = Theme.Mark.Story:Lerp(baseColor, t)
+			row.BackgroundTransparency = 0.25 + (baseAlpha - 0.25) * t
+			check.TextTransparency = 0
+			local scale = check:FindFirstChildOfClass("UIScale")
+			if scale and t < 0.3 then
+				scale.Scale = 1.6
+				TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+					Scale = 1,
+				}):Play()
+			end
+			local info = TweenInfo.new(left, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			TweenService:Create(row, info, { BackgroundColor3 = baseColor, BackgroundTransparency = baseAlpha }):Play()
+			TweenService:Create(check, info, { TextTransparency = 1 }):Play()
+		end
+		local wait = start - os.clock()
+		if wait > 0 then
+			task.delay(wait, play)
+		else
+			task.defer(play)
+		end
+	end
+
+	-- Q-cele: the quests of QuestTrack.Shown under the "Now" line, at most TrackerPlan.ROWS_MAX lines, then "+N in
+	-- Quests" and the folding "Hunts · Achievements" line.
+	local tracked = State.Value({ "character", "ach", "track" })
+	local achOpen = scope:Value(false)
 	local lines = scope:Computed(function(use, s: Scope): { Instance }
 		local q = use(quests)
 		local list = {}
@@ -342,6 +626,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		use(openTick)
 		local touch = use(Device.Touch)
 		local stage: HudReveal.Stage = HudReveal.stage(use(tutorial))
+		local function revealed(id: string): boolean
+			return HudReveal.trackerGroup(id, stage)
+		end
+		local rowHeight = if touch then ROW_TOUCH else ROW_PC
+		local foldSide = if touch then Theme.Size.MinTouch else FOLD_PC
 		local order = 0
 		local function line(text: string, color: Color3, size: number, font: Font, indent: number?): TextLabel
 			order += 1
@@ -373,19 +662,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				})
 			)
 		end
-		local function group(id: string, label: string, summary: string?): boolean
-			if not HudReveal.trackerGroup(id, stage) then
-				return false
-			end
-			if order > 0 then
-				gap()
-			end
-			order += 1
-			return groupHeader(s, list, order, id, label, summary, touch, foldNow)
-		end
 		local function npcName(npcId: string?): string
-			local npc = npcId and Npcs.get(npcId)
-			return if npc then Text.get(use, npc.nameKey) else ""
+			return npcNameOf(use, npcId)
 		end
 		-- S101b: the quest companion's state under its quest
 		local companion = use(State.Value({ "companion" }))
@@ -407,52 +685,44 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				)
 			end
 		end
-		-- S29: a finished line keeps a soft green glow; it pulses once (stronger stroke, white to green) while its pulse
-		-- time runs
-		local function glow(label: TextLabel, pulseKey: string)
-			local clockNow = os.clock()
-			local left = (pulseUntil[pulseKey] or 0) - clockNow
-			local alpha = math.clamp(left / PULSE_TIME, 0, 1)
-			if alpha <= 0 then
-				pulseUntil[pulseKey] = nil
+		-- S29 / Q-cele: the steps that turned done since the last build flash their entry once (TrackerPlan paces
+		-- them: one entry after another, not again within its cooldown), with a short chime while it is in sight
+		local function track(key: string, rowList: QuestRows.List, inSight: boolean)
+			local fresh = QuestRows.newlyDone(seen, key, rowList)
+			if #fresh == 0 then
+				return
 			end
-			local stroke = s:New("UIStroke")({
-				Color = Theme.Iron.Success,
-				Thickness = 1 + 2 * alpha,
-				Transparency = GLOW_TRANSPARENCY * (1 - alpha),
-				Parent = label,
-			})
-			if alpha > 0 then
-				label.TextColor3 = Theme.Iron.Success:Lerp(Theme.Plain, alpha)
-				local info = TweenInfo.new(left, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-				task.defer(function()
-					if stroke.Parent then
-						TweenService:Create(stroke, info, { Thickness = 1, Transparency = GLOW_TRANSPARENCY }):Play()
-						TweenService:Create(label, info, { TextColor3 = Theme.Iron.Success }):Play()
-					end
+			local clockNow = os.clock()
+			local start = TrackerPlan.flashAt(flashes, key, clockNow)
+			if start == nil then
+				return
+			end
+			flashStart[key] = start
+			if inSight then
+				task.delay(math.max(0, start - clockNow), function()
+					Sounds.key("ui.quest.accept", 0.5)
 				end)
 			end
 		end
-		-- S29: the rows that turned done since the last build pulse (also while their entry is folded, so unfolding it
-		-- later does not pulse old ones); the entry itself pulses when the last one is done.
-		local function track(key: string, rowList: QuestRows.List)
-			local clockNow = os.clock()
-			local fresh = QuestRows.newlyDone(seen, key, rowList)
-			for _, index in fresh do
-				pulseUntil[`{key}#{index}`] = clockNow + PULSE_TIME
-			end
-			if #fresh > 0 and rowList.complete then
-				pulseUntil[`{key}#all`] = clockNow + PULSE_TIME
-			end
-		end
 
-		-- S29: every objective stays in the list (Logic/QuestRows); finished ones are green with a soft glow and
-		-- pulse once when finished; a complete quest adds the gold "Return to: <NPC>" line with its own guide button.
-		local function objectives(key: string, rowList: QuestRows.List, guide: QuestTrack.Target?)
-			for _, row in rowList.rows do
+		-- Q-cele: an unfolded entry shows "✓ Done: n", the current step (with its count in a label of its own) and the
+		-- next ones dimmed (TrackerPlan.steps); a complete quest says "Return to: <NPC>" in gold.
+		local function objectives(rowList: QuestRows.List, focusStep: number?)
+			local steps = TrackerPlan.steps(rowList.rows, focusStep)
+			if steps.done > 0 and not rowList.complete then
+				line(
+					`{QuestRows.DONE_MARK} {Text.get(use, "tracker.steps.done", { n = steps.done })}`,
+					Theme.Iron.Success,
+					Theme.TextSize.Small,
+					Theme.Fonts.BodyMedium,
+					INDENT
+				)
+			end
+			for _, step in steps.rows do
+				local row = rowList.rows[step.index]
 				local full = QuestRows.line(row)
 				local head, count = QuestRows.oneLine(full, row.have, row.need)
-				local color = if row.done then Theme.Iron.Success else Theme.Iron.Text
+				local color = if step.state == "now" then Theme.Iron.Text else Theme.Iron.TextMuted
 				local function part(name: string, text: string, fill: boolean): TextLabel
 					return s:New("TextLabel")({
 						Name = name,
@@ -461,9 +731,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						AutomaticSize = if fill then Enum.AutomaticSize.None else Enum.AutomaticSize.X,
 						BackgroundTransparency = 1,
 						Text = text,
-						FontFace = Theme.Fonts.BodyMedium,
+						FontFace = if step.state == "now" then Theme.Fonts.BodyMedium else Theme.Fonts.Body,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = color,
+						TextColor3 = if not fill and step.state == "now" then Theme.Brass.Bright else color,
 						TextStrokeTransparency = 0.5,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = if fill then Enum.TextTruncate.AtEnd else Enum.TextTruncate.None,
@@ -475,7 +745,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local name = part("Name", head, true)
 				local labels = { name }
 				if count then
-					table.insert(labels, part("Count", count, false))
+					-- Q-cele: "3/8 · in the area 4" (the count stays whole, the name is cut)
+					table.insert(labels, part("Count", count .. liveOf(use, row), false))
 				end
 				order += 1
 				table.insert(
@@ -503,114 +774,98 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				if shown ~= full or touch then
 					Tooltip.attach(s, name, full)
 				end
-				if row.done then
-					for _, label in labels do
-						glow(label, `{key}#{row.index}`)
-					end
-				end
 			end
 			if rowList.complete then
 				local back = QuestText.returnTo(use, rowList)
 				if back ~= "" then
-					order += 1
-					local canGuide = props ~= nil and props.GoTo ~= nil and guide ~= nil and guide.x ~= nil
-					table.insert(
-						list,
-						s:New("Frame")({
-							LayoutOrder = order,
-							Size = UDim2.new(1, 0, 0, 26),
-							BackgroundTransparency = 1,
-							[Children] = {
-								s:New("UIPadding")({ PaddingLeft = UDim.new(0, INDENT) }),
-								s:New("TextLabel")({
-									Size = UDim2.new(1, if canGuide then -(GO_ENTRY + 4) else 0, 1, 0),
-									BackgroundTransparency = 1,
-									TextWrapped = true,
-									TextScaled = false,
-									Text = back,
-									FontFace = Theme.Fonts.BodyBold,
-									TextSize = Theme.TextSize.Small,
-									TextColor3 = Theme.Brass.Bright,
-									TextStrokeTransparency = 0.4,
-									TextXAlignment = Enum.TextXAlignment.Left,
-								}),
-								if canGuide
-									then s:New("TextButton")({
-										Name = "GuideTurnIn",
-										AnchorPoint = Vector2.new(1, 0.5),
-										Position = UDim2.fromScale(1, 0.5),
-										Size = UDim2.fromOffset(GO_ENTRY, 26),
-										BackgroundColor3 = Theme.Iron.Raised,
-										BackgroundTransparency = 0.2,
-										Text = Text.get(use, "nav.goTo"),
-										FontFace = Theme.Fonts.BodyBold,
-										TextSize = Theme.TextSize.Small,
-										TextColor3 = Theme.Brass.Bright,
-										[OnEvent("Activated")] = function()
-											if props and props.GoTo and guide then
-												props.GoTo(guide)
-											end
-										end,
-										[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-									}) :: any
-									else nil,
-							},
-						})
-					)
+					local label = line(back, Theme.Mark.Ready, Theme.TextSize.Small, Theme.Fonts.BodyBold, INDENT)
+					s:New("UIStroke")({ Color = Theme.Iron.Success, Transparency = GLOW_TRANSPARENCY, Parent = label })
 				end
 			end
 		end
 
-		-- one entry: a single line; a click on an entry with a body folds / unfolds it (openRows, this session)
+		-- one entry: a single line; a click on its name leads to it (or, led already, folds / unfolds it); the triangle
+		-- folds / unfolds it (openRows, this session)
+		local level = use(levelValue) or 1
+		local leadKey = use(QuestTrack.Lead)
 		local function entry(e: Entry)
 			order += 1
 			local key = e.key
 			local isOpen = e.body ~= nil and (if openRows[key] ~= nil then openRows[key] else e.openFirst == true)
 			local hasBody = e.body ~= nil
-			local name = s:New("TextLabel")({
+			local focused = e.focused == true
+			local baseColor = Theme.Iron.Raised
+			local baseAlpha = if focused then LED_TRANSPARENCY else 1
+			local function toggle()
+				openRows[key] = not isOpen
+				openTick:set(Fusion.peek(openTick) + 1)
+			end
+			local check = s:New("TextLabel")({
+				Name = "Check",
+				LayoutOrder = 0,
+				Size = UDim2.new(0, 14, 1, 0),
+				BackgroundTransparency = 1,
+				Text = QuestRows.DONE_MARK,
+				TextTransparency = 1,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Mark.Ready,
+				[Children] = s:New("UIScale")({ Scale = 1 }),
+			}) :: TextLabel
+			-- touch: a long press shows the tooltip, so its release does not lead
+			local pressedAt: number? = nil
+			local name = s:New("TextButton")({
 				Name = "Name",
 				LayoutOrder = 1,
 				Size = UDim2.fromScale(0, 1),
+				AutoButtonColor = false,
 				BackgroundTransparency = 1,
 				Text = e.text,
-				FontFace = Theme.Fonts.BodyMedium,
+				FontFace = if focused then Theme.Fonts.BodyBold else Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = e.color,
 				TextStrokeTransparency = 0.5,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
-				[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
-			}) :: TextLabel
-			if e.pulse then
-				glow(name, e.pulse)
-			end
-			-- touch: a long press shows the tooltip, so its release does not fold the entry
-			local pressedAt: number? = nil
-			local row = s:New("TextButton")({
-				Name = key,
-				LayoutOrder = order,
-				Size = UDim2.new(1, 0, 0, if touch then ROW_TOUCH else ROW_PC),
-				AutoButtonColor = false,
-				BackgroundTransparency = 1,
-				Text = "",
 				[OnEvent("InputBegan")] = function(input: InputObject)
 					pressedAt = if input.UserInputType == Enum.UserInputType.Touch then os.clock() else nil
 				end,
 				[OnEvent("Activated")] = function()
 					local heldFor = if pressedAt then os.clock() - pressedAt else 0
 					pressedAt = nil
-					if hasBody and heldFor < LONG_PRESS then
-						openRows[key] = not isOpen
-						openTick:set(Fusion.peek(openTick) + 1)
+					if heldFor >= LONG_PRESS then
+						return
+					end
+					if e.focusable and not focused and props and props.Track then
+						Sounds.play("click")
+						props.Track(e.focus)
+					elseif hasBody then
+						toggle()
 					end
 				end,
+				[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+			}) :: TextButton
+			Tooltip.attach(
+				s,
+				name,
+				if e.focusable and not focused then `{e.tip}\n{Text.get(use, "tracker.pick.walk")}` else e.tip
+			)
+			local row = s:New("Frame")({
+				Name = key,
+				LayoutOrder = order,
+				Size = UDim2.new(1, 0, 0, rowHeight),
+				BackgroundColor3 = baseColor,
+				BackgroundTransparency = baseAlpha,
 				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					s:New("UIPadding")({ PaddingLeft = UDim.new(0, 2) }),
 					s:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						VerticalAlignment = Enum.VerticalAlignment.Center,
-						Padding = UDim.new(0, 6),
+						Padding = UDim.new(0, 4),
 					}),
+					check,
 					name,
 					if PanelHeader.showsValue(e.progress, isOpen)
 						then s:New("TextLabel")({
@@ -623,62 +878,40 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Small,
 							TextColor3 = if e.progress == QuestRows.DONE_MARK
-								then Theme.Iron.Success
+								then Theme.Mark.Ready
 								else Theme.Brass.Bright,
 							TextStrokeTransparency = 0.5,
 						}) :: any
 						else nil,
 					if hasBody
-						then s:New("TextLabel")({
+						then s:New("TextButton")({
 								Name = "Fold",
 								LayoutOrder = 3,
-								Size = UDim2.new(0, 12, 1, 0),
+								Size = UDim2.new(0, foldSide, 1, 0),
+								AutoButtonColor = false,
 								BackgroundTransparency = 1,
-								-- one triangle the font draws (Builder Sans lacks ▾ / ▸): down when open, right when folded
-								Text = "▲",
-								Rotation = if isOpen then 180 else 90,
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Caption,
-								TextColor3 = Theme.Iron.TextMuted,
+								Text = "",
+								[OnEvent("Activated")] = toggle,
+								[Children] = s:New("TextLabel")({
+									-- one triangle the font draws (Builder Sans lacks ▾ / ▸): down when open, right
+									-- when folded
+									Size = UDim2.fromScale(1, 1),
+									BackgroundTransparency = 1,
+									Text = "▲",
+									Rotation = if isOpen then 180 else 90,
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = Theme.TextSize.Caption,
+									TextColor3 = Theme.Iron.TextMuted,
+								}),
 							}) :: any
 						else nil,
 				},
-			}) :: TextButton
-			Tooltip.attach(s, row, e.tip)
-			-- owner 2026-12-08 (POPRAWKI1 #8): the entry's button picks this quest for the arrow. Audit R01 P2 (2026-12-15,
-			-- one meaning): "Idź do" picks it and walks there at once (the quest's target follows the pick on the next frame)
-			if e.focusable and props and props.Track then
-				local side = if touch then ROW_TOUCH else ROW_PC
-				local focused = e.focused == true
-				local pick = s:New("TextButton")({
-					Name = "Pick",
-					LayoutOrder = 4,
-					Size = UDim2.fromOffset(GO_ENTRY, side - 2),
-					AutoButtonColor = true,
-					BackgroundColor3 = if focused then Theme.Brass.Bright else Theme.Iron.Raised,
-					BackgroundTransparency = if focused then 0.1 else 0.35,
-					Text = Text.get(use, "nav.goTo"),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = if focused then Theme.Iron.Surface else Theme.Iron.Text,
-					[OnEvent("Activated")] = function()
-						local function go()
-							local target = Fusion.peek(QuestTrack.Target)
-							if props.GoTo and target and target.x ~= nil then
-								props.GoTo(target)
-							end
-						end
-						if focused then
-							go()
-						elseif props.Track then
-							props.Track(e.focus)
-							task.defer(go)
-						end
-					end,
-					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				}) :: TextButton
-				pick.Parent = row
-				Tooltip.attach(s, pick, Text.get(use, "tracker.pick.walk"))
+			}) :: Frame
+			local start = flashStart[key]
+			if start and TrackerPlan.flashPhase(start, os.clock()) ~= nil then
+				runFlash(row, check, start, baseColor, baseAlpha)
+			elseif start then
+				flashStart[key] = nil
 			end
 			table.insert(list, row)
 			if isOpen and e.body then
@@ -686,195 +919,117 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			end
 		end
 
-		-- S27: the tracked side quest first.
-		local level = use(State.Value({ "character", "level" })) or 1
-		local focus = use(QuestTrack.Focus)
-
-		-- S99: the hunting contracts. S134k: up to Config.Quest.trackerContracts active contracts in the tracker's order
-		-- (the tracked one, then the highest level first; QuestText.contractOrder), "+N" under them; none active: how
-		-- many to take. Owner 2026-10-21: one line each, the monster kind and the kills.
-		local contractState = Contracts.stateOf(q)
-		local function contractBlock()
-			local map = use(State.Value({ "character", "location", "map" }))
-			local focusId = if focus and focus.kind == "contract" then focus.id else nil
-			local taken = QuestText.contractOrder(contractState, focusId, map)
-			if #taken > 0 then
-				local finished = 0
-				for _, t in taken do
-					if Contracts.isTakenComplete(t) then
-						finished += 1
-					end
-				end
-				if not group("contracts", Text.get(use, "tracker.group.contracts"), `{finished}/{#taken}`) then
-					return
-				end
-				local lookup = function(key: string, args: { [string]: any }?): string
-					return Text.get(use, key, args)
-				end
-				local shown = math.min(#taken, Config.Quest.trackerContracts)
-				for i = 1, shown do
-					local t = taken[i]
-					local target = QuestText.contractTarget(t.contract, t.entry, level, map)
-					local turnIn = if target and target.npc then target.npc else Contracts.BOARD
-					local key = `contract:{t.contract.id}`
-					local rowList = QuestText.rows(use, t.contract.objectives, t.entry.progress, turnIn)
-					track(key, rowList)
-					local tip = { QuestText.contractTitle(lookup, t.contract) }
-					for _, row in rowList.rows do
-						table.insert(tip, QuestRows.line(row))
-					end
-					local back = if rowList.complete then QuestText.returnTo(use, rowList) else ""
-					table.insert(tip, if back ~= "" then back else Text.get(use, "contract.whereTurnIn.short"))
-					entry({
-						key = key,
-						focus = { kind = "contract", id = t.contract.id },
-						focusable = true,
-						focused = focus ~= nil
-							and focus.kind == "contract"
-							and (focus.id == t.contract.id or (focus.id == nil and i == 1)),
-						text = `◈ {QuestText.contractMonster(lookup, t.contract)}`,
-						progress = QuestRows.compact(rowList),
-						color = if rowList.complete then Theme.Iron.Success else Theme.Iron.Text,
-						tip = table.concat(tip, "\n"),
-						pulse = if rowList.complete then `{key}#all` else nil,
-						body = function()
-							objectives(key, rowList, target)
-						end,
-					})
-				end
-				if #taken > shown then
-					line(
-						Text.get(use, "tracker.contracts.more", { n = #taken - shown }),
-						Theme.Iron.TextMuted,
-						Theme.TextSize.Small, -- a sentence: Caption is for upper-case labels (UI-ZASADY §8)
-						Theme.Fonts.Body,
-						INDENT
-					)
-				end
-				return
-			end
-			local eligible = Contracts.eligible(contractState, level)
-			if #eligible > 0 then
-				if not group("contracts", Text.get(use, "tracker.group.contracts"), nil) then
-					return
-				end
-				local from = Text.get(use, "quest.tracker.from", { npc = npcName(Contracts.BOARD) })
-				entry({
-					key = "contract:toTake",
-					text = `! {Text.get(use, "tracker.contracts.toTake")}`,
-					progress = tostring(#eligible),
-					color = Theme.Brass.Bright,
-					tip = `{Text.get(use, "contract.toTake", { n = #eligible })}\n{from}`,
-				})
-			end
-		end
-		local contractOnTop = focus ~= nil and focus.kind == "contract"
-		if contractOnTop then
-			contractBlock()
-		end
-
-		-- the story and the side quests: one entry each. Owner 2026-12-08 (POPRAWKI1 #8): every active side quest is here
-		-- (the tracked one first and unfolded, the others folded, at most SIDE_SHOWN, then "+N in Quests"), each with its
-		-- "→" that makes the arrow lead to it; before, only the one tracked from the journal showed.
-		local questEntries: { Entry } = {}
+		-- the entry of one shown quest key (nil: nothing to draw for it)
+		local main = q.main
+		local mainQuest = if type(main) == "table" then Quests.Main.get(main.id) else nil
 		local activeSides = SideQuests.activeOf(q)
-		local sideIds: { string } = {}
-		for id, sideEntry in activeSides do
-			if type(sideEntry) == "table" and Quests.npcQuest(id) then
-				table.insert(sideIds, id)
-			end
-		end
-		local focusedSide = if focus and focus.kind == "side" then focus.id else nil
-		table.sort(sideIds, function(a: string, b: string): boolean
-			if (a == focusedSide) ~= (b == focusedSide) then
-				return a == focusedSide
-			end
-			local la = (Quests.npcQuest(a) :: any).level or 0
-			local lb = (Quests.npcQuest(b) :: any).level or 0
-			-- owner 2026-12-10: the highest level first
-			if la ~= lb then
-				return la > lb
-			end
-			return a < b
-		end)
-		local sideMore = math.max(0, #sideIds - SIDE_SHOWN)
-		for index = 1, math.min(#sideIds, SIDE_SHOWN) do
-			local id = sideIds[index]
+		local function sideEntry(id: string): Entry?
 			local sideQuest = Quests.npcQuest(id) :: any
-			local sideEntry = activeSides[id]
+			local progressEntry = activeSides[id]
+			if not sideQuest or type(progressEntry) ~= "table" then
+				return nil
+			end
 			local key = `side:{sideQuest.id}`
-			local rowList = QuestText.rows(use, sideQuest.objectives, sideEntry.progress, sideQuest.turnIn)
-			track(key, rowList)
+			local rowList = QuestText.rows(use, sideQuest.objectives, progressEntry.progress, sideQuest.turnIn)
+			track(key, rowList, true)
 			local title = Text.get(use, `quest.{sideQuest.id}.title`)
 			local tip = { title }
 			for _, row in rowList.rows do
 				table.insert(tip, QuestRows.line(row))
 			end
-			local quest = sideQuest
-			local isFocused = id == focusedSide
-			table.insert(questEntries, {
+			local isLed = leadKey == key
+			local goal = QuestText.goalLine(use, sideQuest, progressEntry.progress, q)
+			return {
 				key = key,
 				text = `◆ {title}`,
 				progress = QuestRows.compact(rowList),
-				color = if rowList.complete then Theme.Iron.Success else Theme.Brass.Bright,
+				color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Side,
 				tip = table.concat(tip, "\n"),
-				pulse = if rowList.complete then `{key}#all` else nil,
-				openFirst = isFocused,
+				openFirst = isLed,
 				focus = { kind = "side", id = id },
 				focusable = true,
-				focused = isFocused,
+				focused = isLed,
 				body = function()
-					objectives(key, rowList, QuestText.sideTarget(quest, sideEntry, level, q))
-					companionLine(quest.id)
+					objectives(rowList, goal.index)
+					companionLine(sideQuest.id)
 				end,
-			})
+			}
 		end
-
-		local main = q.main
-		local quest = if type(main) == "table" then Quests.Main.get(main.id) else nil
-		if quest and main and use(QuestTrack.Tracked) then
-			local key = `main:{quest.id}`
-			local rowList = QuestText.rows(use, quest.objectives, main.progress, quest.turnIn)
-			track(key, rowList)
-			local title = Text.get(use, `quest.{quest.id}.title`)
-			local tip = { title, Text.get(use, "quest.tracker.from", { npc = npcName(quest.giver) }) }
+		local function contractEntry(t: Contracts.Taken, inSight: boolean): Entry
+			local map = use(mapValue)
+			local target = QuestText.contractTarget(t.contract, t.entry, level, map)
+			local turnIn = if target and target.npc then target.npc else Contracts.BOARD
+			local key = `contract:{t.contract.id}`
+			local rowList = QuestText.rows(use, t.contract.objectives, t.entry.progress, turnIn)
+			track(key, rowList, inSight)
+			local lookup = lookupOf(use)
+			local tip = { QuestText.contractTitle(lookup, t.contract) }
 			for _, row in rowList.rows do
 				table.insert(tip, QuestRows.line(row))
 			end
-			table.insert(questEntries, if focus == nil then 1 else #questEntries + 1, {
+			local back = if rowList.complete then QuestText.returnTo(use, rowList) else ""
+			table.insert(tip, if back ~= "" then back else Text.get(use, "contract.whereTurnIn.short"))
+			local first = if leadKey == QuestFocus.CONTRACT then contractOf(use, q, leadKey) else nil
+			local isLed = leadKey == key or (first ~= nil and first.contract.id == t.contract.id)
+			return {
 				key = key,
-				focus = nil,
+				focus = { kind = "contract", id = t.contract.id },
 				focusable = true,
-				focused = focus == nil,
-				text = title,
+				focused = isLed,
+				openFirst = isLed,
+				text = `◈ {QuestText.contractMonster(lookup, t.contract)}`,
 				progress = QuestRows.compact(rowList),
-				color = if rowList.complete then Theme.Iron.Success else Theme.Brass.Bright,
+				color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Repeat,
 				tip = table.concat(tip, "\n"),
-				pulse = if rowList.complete then `{key}#all` else nil,
-				openFirst = true,
 				body = function()
-					objectives(key, rowList, QuestText.target(quest, main.progress or {}, level, q, main.used))
-					companionLine(quest.id)
+					objectives(rowList, nil)
 				end,
-			})
-		elseif not quest then
+			}
+		end
+		local function storyEntry(): Entry?
+			if mainQuest and main then
+				if not use(QuestTrack.Tracked) then
+					return nil
+				end
+				local key = `main:{mainQuest.id}`
+				local rowList = QuestText.rows(use, mainQuest.objectives, main.progress, mainQuest.turnIn)
+				track(key, rowList, true)
+				local title = Text.get(use, `quest.{mainQuest.id}.title`)
+				local tip = { title, Text.get(use, "quest.tracker.from", { npc = npcName(mainQuest.giver) }) }
+				for _, row in rowList.rows do
+					table.insert(tip, QuestRows.line(row))
+				end
+				local isLed = leadKey == QuestFocus.MAIN
+				local goal = QuestText.goalLine(use, mainQuest, main.progress, q)
+				return {
+					key = key,
+					focus = nil,
+					focusable = true,
+					focused = isLed,
+					text = title,
+					progress = QuestRows.compact(rowList),
+					color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Story,
+					tip = table.concat(tip, "\n"),
+					openFirst = isLed,
+					body = function()
+						objectives(rowList, goal.index)
+						companionLine(mainQuest.id)
+					end,
+				}
+			end
 			local nextQuest, ready = QuestLogic.nextMain(q.mainDone or 0, level)
 			if nextQuest and ready then
 				local title = Text.get(use, `quest.{nextQuest.id}.title`)
 				local from = Text.get(use, "quest.tracker.from", { npc = npcName(nextQuest.giver) })
-				table.insert(questEntries, {
+				return {
 					key = `next:{nextQuest.id}`,
 					text = `! {title}`,
-					color = Theme.Brass.Bright,
+					color = Theme.Mark.Story,
 					tip = `{title}\n{from}`,
-					openFirst = true,
-					body = function()
-						line(from, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
-					end,
-				})
+				}
 			elseif nextQuest then
-				-- owner 2026-12-10 (the first hour): the story waits for a level; the tracker said nothing, now it says
-				-- from which level and sends the player to the side quests (the golden guide leads, Logic/StoryGuide).
+				-- owner 2026-12-10 (the first hour): the story waits for a level; the tip sends the player to the side
+				-- quests (the golden guide leads, Logic/StoryGuide).
 				-- start-R02 (audit P8): how much EXP is still missing (a thin bar) and what the arrow leads to now
 				local waitLevel = StoryGuide.waitLevel(q, level) or nextQuest.level
 				local exp = tonumber(use(State.Value({ "character", "exp" }))) or 0
@@ -894,7 +1049,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					leadText = Text.get(use, "quest.tracker.storyWaitLead", { quest = npcName(lead.npc) })
 				end
 				local tipText = Text.get(use, "quest.tracker.storyWaitTip")
-				table.insert(questEntries, {
+				return {
 					key = `wait:{nextQuest.id}`,
 					text = `{waitText} · {missText}`,
 					color = Theme.Iron.TextMuted,
@@ -927,109 +1082,176 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 								},
 							})
 						)
-						if leadText then
-							line(leadText, Theme.Brass.Bright, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
-						else
-							line(tipText, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
-						end
+						line(
+							leadText or tipText,
+							if leadText then Theme.Brass.Bright else Theme.Iron.TextMuted,
+							Theme.TextSize.Small,
+							Theme.Fonts.Body,
+							INDENT
+						)
 					end,
-				})
+				}
 			end
-		end
-		if #questEntries > 0 and group("quests", Text.get(use, "tracker.group.quests"), nil) then
-			for _, e in questEntries do
-				entry(e)
-			end
-			if sideMore > 0 then
-				line(
-					Text.get(use, "tracker.contracts.more", { n = sideMore }),
-					Theme.Iron.TextMuted,
-					Theme.TextSize.Small,
-					Theme.Fonts.Body,
-					INDENT
-				)
-			end
+			return nil
 		end
 
-		if not contractOnTop then
-			contractBlock()
+		-- the entries: the story first, then the led and the followed quests (QuestTrack.Shown)
+		local entries: { Entry } = {}
+		local shownKeys: { [string]: boolean } = {}
+		local shownContracts: { [string]: boolean } = {}
+		if revealed("quests") then
+			local story = storyEntry()
+			if story then
+				table.insert(entries, story)
+			end
+			for _, key in use(QuestTrack.Shown) do
+				shownKeys[key] = true
+				local ref = QuestFocus.parse(key)
+				if ref and ref.kind == "side" then
+					local e = sideEntry(ref.id :: string)
+					if e then
+						table.insert(entries, e)
+					end
+				elseif ref and ref.kind == "contract" then
+					local t = contractOf(use, q, key)
+					if t and not shownContracts[t.contract.id] then
+						shownContracts[t.contract.id] = true
+						table.insert(entries, contractEntry(t, true))
+					end
+				end
+			end
 		end
-
-		-- owner 2026-12-10: the daily and weekly sets moved to the timers panel (Hud/TimerPanel)
-		return list
-	end)
-
-	-- S151b: the tracked achievements under the quests (the list from AchievementView.trackedRows: no unknown, done or
-	-- secret one; rebuilt when the track list changes, a row follows its own counter); owner 2026-10-21: under a folding
-	-- header like the quest groups.
-	local tracked = State.Value({ "character", "ach", "track" })
-	local achOpen = scope:Value(false)
-	local achLines = scope:Computed(function(use, s: Scope): { Instance }
-		local out: { Instance } = {}
-		local list = use(tracked)
-		-- owner 2026-12-09: while the achievements are paused (Config.Achievements.paused) none is tracked
-		if
-			use(collapsed)
-			or Config.Achievements.paused
-			or type(list) ~= "table"
-			or not HudReveal.trackerGroup("ach", HudReveal.stage(use(tutorial)))
-		then
-			return out
+		-- the active side quests the tracker does not show (behind "+N in Quests")
+		local others = 0
+		for id, sideProgress in activeSides do
+			if type(sideProgress) == "table" and Quests.npcQuest(id) and not shownKeys[`side:{id}`] then
+				others += 1
+			end
+		end
+		-- the hunting contracts it does not follow, and the tracked achievements, behind the folding line
+		local contractState = Contracts.stateOf(q)
+		local hunts: { Contracts.Taken } = {}
+		local toTake = 0
+		if revealed("contracts") then
+			for _, t in QuestText.contractOrder(contractState, nil, use(mapValue)) do
+				if not shownContracts[t.contract.id] then
+					table.insert(hunts, t)
+				end
+			end
+			if #contractState.active == 0 then
+				toTake = #Contracts.eligible(contractState, level)
+			end
 		end
 		local defs: { any } = {}
-		local st = AchievementView.read(State.Get({ "account" }), State.Get({ "character" }))
-		for _, row in AchievementView.trackedRows(st) do
-			local def = AchData.get(row.id)
-			if def then
-				table.insert(defs, def)
+		local achList = use(tracked)
+		if not Config.Achievements.paused and type(achList) == "table" and revealed("ach") then
+			local st = AchievementView.read(State.Get({ "account" }), State.Get({ "character" }))
+			for _, row in AchievementView.trackedRows(st) do
+				local def = AchData.get(row.id)
+				if def then
+					table.insert(defs, def)
+				end
 			end
 		end
-		if #defs == 0 then
-			return out
+		local huntCount = #hunts + (if toTake > 0 then 1 else 0)
+		local plan = TrackerPlan.layout(#entries, others, huntCount + #defs > 0)
+
+		for i = 1, plan.entries do
+			entry(entries[i])
 		end
-		local touch = use(Device.Touch)
-		table.insert(
-			out,
-			s:New("Frame")({
-				Name = "AchievementsGap",
-				LayoutOrder = ACH_ORDER - 1,
-				Size = UDim2.new(1, 0, 0, 4),
-				BackgroundTransparency = 1,
-			})
-		)
-		if
-			not groupHeader(s, out, ACH_ORDER, "ach", Text.get(use, "ach.tracker"), tostring(#defs), touch, use(fold))
-		then
-			return out
-		end
-		local shown = #defs
-		local rowHeight = if touch then Theme.Size.RowHeight else ACH_ROW
-		if touch and not use(achOpen) then
-			shown = math.min(shown, Config.Achievements.trackPhone)
-		end
-		for i = 1, shown do
-			table.insert(out, achievementRow(s, defs[i], ACH_ORDER + i, rowHeight, props))
-		end
-		if shown < #defs then
+		if plan.more > 0 then
+			order += 1
 			table.insert(
-				out,
+				list,
 				s:New("TextButton")({
-					Name = "AchievementsMore",
-					LayoutOrder = ACH_ORDER + #defs + 1,
-					Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+					Name = "QuestsMore",
+					LayoutOrder = order,
+					Size = UDim2.new(1, 0, 0, rowHeight),
+					AutoButtonColor = false,
 					BackgroundTransparency = 1,
-					Text = Text.get(use, "ach.tracker.more", { n = #defs - shown }),
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Small,
+					Text = `{Text.get(use, "tracker.contracts.more", { n = plan.more })} ›`,
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small, -- a sentence: Caption is for upper-case labels (UI-ZASADY §8)
 					TextColor3 = Theme.Iron.TextMuted,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					[OnEvent("Activated")] = function()
-						achOpen:set(true)
+						if props and props.OpenQuests then
+							props.OpenQuests()
+						end
 					end,
+					[Children] = s:New("UIPadding")({ PaddingLeft = UDim.new(0, INDENT) }),
 				})
 			)
 		end
-		return out
+		if plan.extras then
+			if order > 0 then
+				gap()
+			end
+			local parts = {}
+			for _, part in TrackerPlan.extras(huntCount, #defs) do
+				table.insert(parts, Text.get(use, `tracker.extra.{part.kind}`, { n = part.n }))
+			end
+			order += 1
+			if groupHeader(s, list, order, "extras", table.concat(parts, " · "), nil, foldNow) then
+				local shown = math.min(#hunts, Config.Quest.trackerContracts)
+				for i = 1, shown do
+					entry(contractEntry(hunts[i], true))
+				end
+				if #hunts > shown then
+					line(
+						Text.get(use, "tracker.hunts.more", { n = #hunts - shown }),
+						Theme.Iron.TextMuted,
+						Theme.TextSize.Small,
+						Theme.Fonts.Body,
+						INDENT
+					)
+				end
+				if toTake > 0 then
+					local from = Text.get(use, "quest.tracker.from", { npc = npcName(Contracts.BOARD) })
+					entry({
+						key = "contract:toTake",
+						text = `! {Text.get(use, "tracker.contracts.toTake")}`,
+						progress = tostring(toTake),
+						color = Theme.Mark.Repeat,
+						tip = `{Text.get(use, "contract.toTake", { n = toTake })}\n{from}`,
+					})
+				end
+				-- S151b: the tracked achievements (a row follows its own counter); a phone shows trackPhone of them
+				local achShown = #defs
+				local achHeight = if touch then Theme.Size.RowHeight else ACH_ROW
+				if touch and not use(achOpen) then
+					achShown = math.min(achShown, Config.Achievements.trackPhone)
+				end
+				for i = 1, achShown do
+					table.insert(list, achievementRow(s, defs[i], ACH_ORDER + i, achHeight, props))
+				end
+				if achShown < #defs then
+					table.insert(
+						list,
+						s:New("TextButton")({
+							Name = "AchievementsMore",
+							LayoutOrder = ACH_ORDER + #defs + 1,
+							Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+							BackgroundTransparency = 1,
+							Text = Text.get(use, "ach.tracker.more", { n = #defs - achShown }),
+							FontFace = Theme.Fonts.BodyMedium,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Iron.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							[OnEvent("Activated")] = function()
+								achOpen:set(true)
+							end,
+						})
+					)
+				end
+			else
+				-- folded: the contracts' steps are still seen, so opening the line later does not flash old ones
+				for _, t in hunts do
+					contractEntry(t, false)
+				end
+			end
+		end
+		return list
 	end)
 
 	-- S156: the saved place and size (UI/HudDrag: the entry being dragged until the save comes back)
@@ -1127,6 +1349,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local shut = scope:Computed(function(use): boolean
 		return use(collapsed) or (use(forced) and use(corner) == nil)
 	end)
+	local function headerClick()
+		if Fusion.peek(forced) and not Fusion.peek(collapsed) then
+			-- the column folded it: it stays open in the column before the others
+			HudSlots.bring("questTracker")
+			return
+		end
+		toggleFold("all")
+	end
 	local bodyHeight = scope:Computed(function(use): number
 		if use(shut) then
 			return 0
@@ -1189,81 +1419,81 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							handle.begin("move", input)
 						end,
 					}),
-					-- package A: the tracker's header line (Hud/PanelHeader at the header's own height)
+					-- package A: the tracker's header line (Hud/PanelHeader at the header's own height); Q-cele: on a
+					-- phone the "Now" pill stands there instead while there is something to do
 					scope:New("Frame")({
 						Name = "Title",
 						Position = scope:Computed(function(use): UDim2
 							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, 0)
 						end),
-						-- what the grip, the guide button and the arrow leave
+						-- what the grip and the "Prowadź" button leave
 						Size = scope:Computed(function(use): UDim2
 							local grip = if use(touch) then GRIP_TOUCH else GRIP
-							local guide = if use(touch) then math.max(GUIDE_W, Theme.Size.MinTouch) else GUIDE_W
-							return UDim2.new(1, -(grip + guide + ARROW + 16), 1, 0)
+							local lead = if use(touch) then math.max(GUIDE_W, Theme.Size.MinTouch) else GUIDE_W
+							return UDim2.new(1, -(grip + lead + 8), 1, 0)
+						end),
+						Visible = scope:Computed(function(use): boolean
+							return not (use(PhoneLayout.Compact) and use(now) ~= nil)
 						end),
 						BackgroundTransparency = 1,
 						[Children] = PanelHeader.new(scope, {
 							Title = Text.T(scope, "tracker.title"),
+							-- Q-cele: the legend of the marks (cele.md §7)
+							Info = Text.T(scope, "questTracker.legend"),
 							Open = scope:Computed(function(use): boolean
 								return not use(shut)
 							end),
 							Color = Theme.Iron.Heading,
 							Height = header,
-							OnClick = function()
-								if Fusion.peek(forced) and not Fusion.peek(collapsed) then
-									-- the column folded it: it stays open in the column before the others
-									HudSlots.bring("questTracker")
-									return
-								end
-								toggleFold("all")
-							end,
+							OnClick = headerClick,
 						}),
+					}),
+					scope:New("TextButton")({
+						Name = "Pill",
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, 0)
+						end),
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(1, -(if use(touch) then GRIP_TOUCH else GRIP), 1, 0)
+						end),
+						Visible = scope:Computed(function(use): boolean
+							return use(PhoneLayout.Compact) == true and use(now) ~= nil
+						end),
+						AutoButtonColor = false,
+						BackgroundColor3 = Theme.Iron.Raised,
+						BackgroundTransparency = 0.35,
+						Text = "",
+						[OnEvent("Activated")] = function()
+							Sounds.play("click")
+							headerClick()
+						end,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							scope:New("UIPadding")({ PaddingRight = UDim.new(0, 4) }),
+							nowContent(scope) :: any,
+						},
 					}),
 					scope:New("TextButton")({
 						Name = "Guide",
 						AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.new(1, -(ARROW + 6), 0.5, 0),
+						Position = UDim2.fromScale(1, 0.5),
 						Size = scope:Computed(function(use): UDim2
 							local side = Theme.Size.MinTouch
 							return if use(touch)
 								then UDim2.fromOffset(math.max(GUIDE_W, side), side)
 								else UDim2.fromOffset(GUIDE_W, GUIDE_H)
 						end),
-						BackgroundColor3 = Theme.Iron.Raised,
-						BackgroundTransparency = 0.2,
-						Text = Text.T(scope, "nav.goTo"),
+						BackgroundColor3 = Theme.Mark.Primary,
+						BackgroundTransparency = 0.1,
+						Text = Text.T(scope, "tracker.lead"),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Brass.Bright,
+						TextColor3 = Theme.MarkInk,
 						Visible = scope:Computed(function(use): boolean
-							local target = use(QuestTrack.Target)
-							return props ~= nil and props.GoTo ~= nil and target ~= nil and target.x ~= nil
+							return use(canGuide) and not use(PhoneLayout.Compact)
 						end),
-						[OnEvent("Activated")] = function()
-							local target = Fusion.peek(QuestTrack.Target)
-							if props and props.GoTo and target then
-								props.GoTo(target)
-							end
-						end,
+						[OnEvent("Activated")] = guide,
 						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					}),
-					scope:New("TextLabel")({
-						Name = "Arrow",
-						AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.fromScale(1, 0.5),
-						Size = UDim2.fromOffset(ARROW, ARROW),
-						BackgroundTransparency = 1,
-						Text = "▲", -- W28: the glyph the tutorial hint draws too ("⬆" is not in Builder Sans)
-						TextScaled = true,
-						FontFace = Theme.Fonts.BodyBold,
-						TextColor3 = Theme.Brass.Bright,
-						TextStrokeTransparency = 0.3,
-						Visible = scope:Computed(function(use): boolean
-							return use(arrow) ~= nil and use(QuestTrack.Tracked)
-						end),
-						Rotation = scope:Computed(function(use): number
-							return use(arrow) or 0
-						end),
 					}),
 				},
 			}),
@@ -1294,8 +1524,41 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							contentHeight:set(size.Y / Scale.get())
 						end,
 					}),
+					-- Q-cele: the "Now" line on top (PC, tablet), the phone's "Prowadź" under its pill
+					scope:New("Frame")({
+						Name = "Now",
+						LayoutOrder = -2,
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(1, 0, 0, if use(touch) then NOW_TOUCH else NOW_PC)
+						end),
+						Visible = scope:Computed(function(use): boolean
+							return not use(PhoneLayout.Compact) and use(now) ~= nil
+						end),
+						BackgroundColor3 = Theme.Iron.Raised,
+						BackgroundTransparency = 0.45,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							scope:New("UIPadding")({ PaddingRight = UDim.new(0, 4) }),
+							nowContent(scope) :: any,
+						},
+					}),
+					scope:New("TextButton")({
+						Name = "PhoneGuide",
+						LayoutOrder = -1,
+						Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+						Visible = scope:Computed(function(use): boolean
+							return use(PhoneLayout.Compact) == true and use(canGuide)
+						end),
+						BackgroundColor3 = Theme.Mark.Primary,
+						BackgroundTransparency = 0.1,
+						Text = Text.T(scope, "tracker.lead"),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.MarkInk,
+						[OnEvent("Activated")] = guide,
+						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					}),
 					lines :: any,
-					achLines :: any,
 				},
 			}),
 			scope:New("TextButton")({

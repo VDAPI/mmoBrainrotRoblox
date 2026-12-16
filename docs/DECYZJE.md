@@ -7396,3 +7396,7 @@
   bursztynowe koło, powtarzalne błękitny żeton), stan = wypełnienie („?” do oddania zielone `mark.ready`, w toku pusty
   szary kontur); fabuła nie szarzeje. Romb celu prowadzonego questa na każdym poziomie; strzałka i ślad po 15. poz.
   tylko z ustawieniem `questGuideFull` (domyślnie wył.). NPC fabularny bez questa nie jest „!” na mapie.
+- Q-cele (2026-12-15): tracker „Cele” = linia „Teraz” prowadzonego questa (QuestText.goalLine, odległość, kompas) +
+  lista `QuestTrack.Shown`, max 6 linii (`Logic/TrackerPlan`), „+N w Questach” otwiera dziennik; klik w nazwę =
+  Prowadź, trójkąt tylko rozwija, jeden przycisk „Prowadź”; zlecenia i osiągnięcia w jednej linii „Łowy 2 · Osiągnięcia 1”
+  (TrackerFold „extras”, zwinięta). Telefon: pigułka „Teraz” w miejscu nagłówka, tap rozwija listę.

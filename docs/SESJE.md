@@ -17228,3 +17228,20 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   GameMenu, `StoryGuide.pick(..., full)`.
 - Brak: przygaszanie pozostałych stref na minimapie, ✦ na potworach liczonych do questa, minimapowa kropka kotwicy,
   podział efektów `QuestAnchorController` do `Vfx/QuestScenes`, grafiki kształtów od grafika (teraz Frame'y).
+## Q-cele (2026-12-15)
+
+Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
+- Logika: `Logic/TrackerPlan` (nowy): `layout` (max `Config.Quest.trackerRows` = 6 linii: fabuła i prowadzony zawsze,
+  śledzone ustępują linii „+N” i linii dodatków), `steps` (zrobione jako „✓ Zrobione: n”, bieżący krok, kolejne
+  przygaszone), `flashAt`/`flashPhase` (błysk ukończenia 0,8 s, cooldown 3 s, kolejne wpisy co 0,45 s), `extras`, `metres`.
+  `TrackerFold` grupa „extras” (domyślnie zwinięta). `UI/QuestTrack.Lead` (klucz prowadzonego questa po stronie klienta).
+- UI: `Hud/QuestTracker` przebudowany: linia „Teraz” (cel, licznik z „· w strefie N”, metry, kompas ▲), wpisy z
+  `QuestTrack.Shown`, klik w nazwę = `QuestController.Track`, trójkąt 44 px na dotyku, wiersz 24/44, wyróżniony
+  prowadzony wpis, złoty błysk + „✓” + dźwięk przy ukończonym kroku, jeden przycisk „Prowadź” (zamiast 4 strzałek),
+  legenda znaków pod (i), linia „Łowy n · Osiągnięcia n”. Telefon: pigułka „Teraz” w nagłówku, „Prowadź” pod nią.
+  `QuestController`: `OpenQuests` (dziennik na pobocznych).
+- Teksty: `tracker.now/metres/lead/steps.done/extra.*/hunts.more`, `questTracker.legend` (infoTip, poza regułą hudLine).
+- Testy: `trackerplan.spec` (nowy).
+- Brak: panel Odliczanie bez zmian (już „Odliczanie”, jedna linia zwinięta z wartością dnia; scalenie stanów zwinięcia
+  odłożone, żeby nie ruszać linii world boss/turniej); wspólna belka z `NavBar` na telefonie; animacja przesunięcia
+  wpisu po oddaniu.

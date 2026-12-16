@@ -13920,4 +13920,13 @@ return {
 	["menu.questGuideFull"] = "Full quest guidance",
 	["menu.questGuideFull.info"] = "The arrow over your head and the trail on the ground at higher levels too (by default only up to 20). Off: only the target diamond with its distance.",
 	["quest.zone.enter"] = "You are in the zone: {what}",
+	-- Q-cele (2026-12-15): the tracker "Objectives" (Hud/QuestTracker): the "Now" line, one "Lead", the folding line
+	["tracker.now"] = "NOW",
+	["tracker.metres"] = "{n} m",
+	["tracker.lead"] = "Lead",
+	["tracker.steps.done"] = "Done: {n}",
+	["tracker.extra.hunts"] = "Hunts {n}",
+	["tracker.extra.ach"] = "Achievements {n}",
+	["tracker.hunts.more"] = "Contracts: {n} more",
+	["questTracker.legend"] = "Story: no mark · ◆ side quest · ◈ hunting contract · ! to take · ★ achievement. A quest's name leads to it (arrow and route). The triangle unfolds its steps.",
 }
