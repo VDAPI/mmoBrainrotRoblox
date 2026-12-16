@@ -28,9 +28,27 @@ import kit  # noqa: E402  art/zespol/kit.py (shared with the city thread's look)
 from kit import (T, R, S, I4, box, block, cyl, limb, ball, prism, arch_pts, opening_pts, sheet, frame,  # noqa: E402
                  voussoir_arch, merlon, parapet, emblem, banner, lantern, flame_drop, fire_basket, V, MATS)
 
+
+
+def _ball_fast(c, r, mat, M=I4, sc=(1, 1, 1), u=10, v=6, smooth=True):
+    """kit.ball through a scratch bmesh: bmesh's create_uvsphere walks the whole target mesh, so hundreds of balls
+    into the big arena mesh grew quadratic (the v03 knights and chains). Same geometry and paint."""
+    tmp = bmesh.new()
+    bmesh.ops.create_uvsphere(tmp, u_segments=u, v_segments=v, radius=r, matrix=M @ T(*c) @ S(*sc))
+    tmp.verts.index_update()
+    vs = [kit.bm.verts.new(q.co) for q in tmp.verts]
+    for f in tmp.faces:
+        kit.bm.faces.new([vs[q.index] for q in f.verts])
+    tmp.free()
+    return kit._paint(vs, mat, smooth)
+
+
+kit.ball = _ball_fast
+ball = _ball_fast
+
 argv = sys.argv[1:]
 VAR = argv[argv.index('--variant') + 1] if '--variant' in argv else 'a'
-VER = 'v02' + VAR
+VER = 'v03' if VAR == 'c' else 'v02' + VAR
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3, 4]
 SAMPLES = 32
@@ -43,7 +61,15 @@ if '--res' in argv:
     RES = tuple(int(v) for v in argv[argv.index('--res') + 1].split('x'))
 OUT = argv[argv.index('--out') + 1] if '--out' in argv else os.path.join(HERE, VER)
 
-GOTH = VAR == 'b'
+GOTH = VAR in ('b', 'c')
+V3 = VAR == 'c'  # v03: v02b's gothic exterior with the critic's fixes (pvp-R03 review)
+if V3:
+    # one warm tone in every window (no blue glass that reads as holes into the sky), cooler darker sand
+    kit.MATS['witraz'] = ('#D08440', 0.5, 0.0, 2.0, 'Neon')
+    kit.MATS['piasek'] = ('#786F60', 1.0, 0.0, 0, 'Sand')
+    for _n, _v in (('tynk', ('#B9AE98', 0.95, 0.0, 0, 'Plaster')), ('tynk_b', ('#A89C86', 0.95, 0.0, 0, 'Plaster'))):
+        kit.MATS[_n] = _v
+        kit.MAT_IDX[_n] = len(kit.MAT_IDX)
 TAN = math.tan(math.radians(22.5))
 SAND = 40.0  # sand apothem (80 across)
 PODIUM = (40.0, 42.0, 3.6)  # arena wall: inner/outer apothem, height
@@ -290,6 +316,84 @@ def knight(ox, oy, oz, rot=0.0, K=6.0, mat=None, weapon='sword'):
     sheet(cloak, 6, 5, 0.025, B)
 
 
+# kneeling knight from the city thread's barracks (miasto-R02 koszary v4, owner 100/100), scaled per use
+def kneel(ox, oy, oz, rot=0.0, K=17.0, B='braz'):
+    """Kneeling knight: left knee on the plinth (shin and tucked toes behind), right knee raised, both gauntlets
+    stacked on the pommel of an upright sword whose point is driven into the plinth. Rounded armour in lames:
+    three-lame pauldrons, couters, poleyns with wings, tassets, a great helm bowed over the sword and a cloak that
+    falls from the shoulders and pools on the plinth behind."""
+    W = T(ox, oy, oz) @ R(rot, 'Z') @ S(K, K, K)
+    # kneeling leg (left): thigh upright, knee down, shin flat backwards, toes tucked
+    hip, knee, ank, toe = V(-0.12, 0.05, 0.56), V(-0.15, 0.06, 0.075), V(-0.2, 0.40, 0.075), V(-0.21, 0.51, 0.02)
+    limb(hip, knee, 0.105, 0.08, B, M=W, seg=10)
+    ball(knee + V(0, -0.025, 0.01), 0.078, B, M=W, u=10, v=5)
+    ball(knee + V(0, -0.07, 0.03), 0.052, B, M=W, sc=(1.35, 0.45, 1.15), u=8, v=4)  # poleyn wing
+    limb(knee + V(0, 0.02, -0.005), ank, 0.07, 0.052, B, M=W, seg=10)
+    limb(ank, toe, 0.05, 0.034, B, M=W, seg=8)
+    # raised leg (right): thigh forward, shin upright, foot flat
+    hip, knee, ank, toe = V(0.13, 0.0, 0.55), V(0.16, -0.34, 0.52), V(0.16, -0.31, 0.08), V(0.16, -0.49, 0.03)
+    limb(hip, knee, 0.11, 0.082, B, M=W, seg=10)
+    ball(knee + V(0, -0.02, 0.0), 0.085, B, M=W, u=10, v=5)
+    ball(knee + V(0, -0.075, 0.0), 0.055, B, M=W, sc=(1.35, 0.45, 1.2), u=8, v=4)
+    limb(knee + V(0, 0.0, -0.03), ank, 0.078, 0.056, B, M=W, seg=10)
+    ball(ank, 0.058, B, M=W, u=8, v=5)
+    limb(ank + V(0, 0, -0.03), toe, 0.062, 0.04, B, M=W, seg=8)
+    # hips, fauld and belt
+    limb((0, 0.02, 0.80), (0, 0.02, 0.46), 0.17, 0.24, B, M=W, seg=12)
+    cyl((0, 0.02, 0.73), 0.185, 0.185, 0.07, B, seg=12, M=W, smooth=True)  # belt
+    for k, x in enumerate((-0.13, 0.0, 0.13)):  # three tassets hanging over the thighs
+        sheet(lambda u, v, x=x: W @ Vector((x + (u - 0.5) * 0.15, -0.2 - 0.09 * v - 0.025 * math.sin(u * math.pi),
+                                            0.72 - 0.3 * v)), 2, 2, 0.012, B)
+    # torso: rounded breastplate with a centre ridge, plackart
+    limb((0, 0.02, 0.76), (0, -0.01, 1.05), 0.16, 0.21, B, M=W, seg=12)
+    ball((0, -0.035, 0.95), 0.2, B, M=W, sc=(1.0, 0.8, 0.86), u=10, v=5)
+    limb((0, -0.19, 0.80), (0, -0.2, 1.0), 0.018, 0.018, B, M=W, seg=6)
+    ball((0, -0.08, 0.80), 0.16, B, M=W, sc=(1.05, 0.85, 0.4), u=10, v=4)
+    for s in (-1, 1):  # three-lame pauldrons
+        for j, (dx, z, r, sz) in enumerate(((0.245, 1.07, 0.145, 0.72), (0.29, 0.985, 0.125, 0.5))):
+            ball((s * dx, -0.02, z), r, B, M=W, sc=(1.08, 1.05, sz), u=10, v=5)
+    # sword upright in front of the raised knee, point in the plinth; both hands on the pommel
+    SY = -0.56
+    prism([(-0.065, 0.78), (0.065, 0.78), (0.055, -0.05), (0.0, -0.2), (-0.055, -0.05)], 0.035, B, W @ T(0, SY, 0))
+    box((0, SY - 0.019, 0.38), (0.018, 0.006, 0.74), B, W)  # fuller
+    limb((-0.26, SY, 0.8), (0.26, SY, 0.8), 0.028, 0.028, B, M=W, seg=8)  # crossguard
+    for s in (-1, 1):
+        ball((s * 0.27, SY, 0.81), 0.035, B, M=W, u=8, v=4)
+    limb((0, SY, 0.82), (0, SY, 0.97), 0.026, 0.024, B, M=W, seg=8)  # grip
+    ball((0, SY, 1.0), 0.052, B, M=W, sc=(1, 0.6, 1), u=10, v=5)  # pommel
+    for s in (-1, 1):  # arms: elbows out, gauntlets stacked over the pommel
+        sh, el = V(s * 0.25, -0.03, 1.0), V(s * 0.28, -0.29, 0.85)
+        ha = V(s * 0.03, SY + 0.01, 1.05 + (0.045 if s > 0 else 0.0))
+        limb(sh, el, 0.075, 0.064, B, M=W, seg=10)
+        ball(el, 0.068, B, M=W, u=10, v=6)
+        ball(el + V(s * 0.03, 0.02, 0), 0.05, B, M=W, sc=(0.5, 1.3, 1.2), u=8, v=5)  # couter wing
+        limb(el, ha, 0.06, 0.05, B, M=W, seg=10)
+        limb(el + (ha - el) * 0.6, el + (ha - el) * 0.86, 0.068, 0.078, B, M=W, seg=10)  # gauntlet cuff
+        ball(ha, 0.064, B, M=W, sc=(1.3, 1.05, 0.8), u=10, v=6)
+    # gorget, great helm bowed over the sword, a rounded crest roll
+    limb((0, -0.03, 1.02), (0, -0.05, 1.12), 0.12, 0.08, B, M=W, seg=14)
+    Hm = W @ T(0, -0.06, 1.1) @ R(16, 'X')
+    cyl((0, 0, 0.0), 0.126, 0.13, 0.24, B, seg=12, M=Hm, smooth=True)
+    ball((0, 0, 0.24), 0.13, B, M=Hm, sc=(1, 1, 0.55), u=12, v=5)
+    box((0, -0.124, 0.165), (0.19, 0.02, 0.026), 'kamien_sadza', Hm)  # eye slit
+    limb((0, -0.135, 0.02), (0, -0.135, 0.22), 0.016, 0.016, B, M=Hm, seg=6)  # nasal ridge
+    ball((0, 0.01, 0.33), 0.05, B, M=Hm, sc=(0.45, 2.3, 1.0), u=10, v=5)  # crest roll
+    # cloak: from behind the pauldrons, folds, pooled on the plinth behind the kneeling foot
+    def cloak(u, v):
+        x = (u - 0.5) * (0.5 + 0.22 * v) + 0.03 * v
+        z = 1.09 - 1.16 * v
+        y = 0.12 + 0.1 * v + 0.035 * math.sin(u * math.pi * 7) * (0.25 + v)
+        y += 0.05 * math.sin(v * math.pi) * (1 - abs(u - 0.5) * 2)
+        if z < 0.02:
+            y += (0.02 - z) * 1.3
+            z = 0.02
+        return W @ Vector((x, y, z))
+
+    sheet(cloak, 6, 6, 0.03, B)
+    for s in (-1, 1):  # clasps
+        ball((s * 0.19, 0.06, 1.1), 0.035, B, M=W, u=8, v=4)
+
+
 def plinth(M, u, z, w, h, d=None, y=0.0):
     d = d or w
     box((u, y, z + h / 2), (w, d, h), STD, M)
@@ -430,7 +534,7 @@ def ground_order(M, u0, u1, k, bi):
     block(M, u0, u1, 0.0, 0.9, 1.0, 1.45, STD, bottom=False)
 
 
-def pier_dress(M, u, k, edge=False):
+def pier_dress(M, u, k, edge=False, L=None):
     """What stands in front of a pier: (a) a fluted half column through the ground order and a rich column in the
     upper order; (b) a stepped buttress with a canopied bronze knight and a pinnacle above the parapet."""
     if not GOTH:
@@ -447,16 +551,30 @@ def pier_dress(M, u, k, edge=False):
             prism([(0.0, 0.0), (-dep, 0.0), (0.0, 0.0 + min(1.4, dep * 0.6))], wid + 0.2, STJ, cap)
         # canopied niche with a bronze knight on the ground-order step
         y = 1.0 + 3.2
-        plinth(M, u, 4.2, 1.8, 0.8, 1.4, y=y + 0.4)
-        p = M @ Vector((u, y + 0.4, 5.0))
         nrm = (M @ Vector((0, 1, 0)) - M @ Vector((0, 0, 0)))
-        knight(p.x, p.y, p.z, rot=math.degrees(math.atan2(nrm.y, nrm.x)) + 90, K=4.2, mat='braz',
-               weapon='sword' if (int(u) + k) % 2 == 0 else 'spear')
+        if V3:  # the barracks' kneeling knight (sword point on the plinth), small, on a deeper plinth
+            plinth(M, u, 4.2, 1.9, 0.8, 2.6, y=y + 0.9)
+            p = M @ Vector((u, y + 0.25, 5.0))
+            kneel(p.x, p.y, p.z, rot=math.degrees(math.atan2(nrm.y, nrm.x)) + 90, K=3.0)
+        else:
+            plinth(M, u, 4.2, 1.8, 0.8, 1.4, y=y + 0.4)
+            p = M @ Vector((u, y + 0.4, 5.0))
+            knight(p.x, p.y, p.z, rot=math.degrees(math.atan2(nrm.y, nrm.x)) + 90, K=4.2, mat='braz',
+                   weapon='sword' if (int(u) + k) % 2 == 0 else 'spear')
         cm = M @ T(u, y + 0.5, 9.6)
         box((0, 0, 0), (2.4, 2.0, 0.35), STJ, cm)
         cyl((0, 0, 0.17), 1.25, 0.05, 2.6, STJ, seg=4, M=cm @ R(45, 'Z'))
         pt = M @ Vector((u, 1.0 + 1.5 * 0.5, ZT + 1.2))
-        pinnacle((pt.x, pt.y, pt.z), 1.3, 4.5)
+        keep = True
+        if V3 and L is not None:  # about a third fewer: none beside the corner piers, two per plain side
+            if edge:
+                keep = False
+            elif k not in GATES:
+                keep = abs(u - L / 5) < 0.5 or abs(u - 4 * L / 5) < 0.5
+        if keep:
+            pinnacle((pt.x, pt.y, pt.z), 1.3, 4.5)
+        else:
+            box((pt.x, pt.y, pt.z + 0.5), (1.5, 1.5, 1.0), STJ)  # plain capped top
 
 
 def upper_order(M, u0, u1, k, bi, statue_here):
@@ -549,7 +667,7 @@ def shell():
                 entablature(M, a, b, Z2 - 0.2, frieze=False)
         edges = sorted({round(u, 3) for b in bays for u in b})
         for u in edges:
-            pier_dress(M, u, k, edge=(u < 0.01 or u > L - 0.01))
+            pier_dress(M, u, k, edge=(u < 0.01 or u > L - 0.01), L=L)
         inner_face(k)
     oct_ring(FAC_IN - 0.9, FAC + 1.0, ZT - 0.5, ZT - 0.2, 'plyty', inner=False, outer=False)
     oct_ring(FAC_IN - 0.9, FAC + 1.0, ZTOP_STAND - 0.3, ZTOP_STAND, 'plyty', inner=False, outer=False)
@@ -642,8 +760,49 @@ def inner_face(k):
             banner(Mi @ Vector((u + s * 3.2, 1.8, zA + 13.8)), t, n, 2.4, 7.0, seed=k + s, arms=False)
         cm = Mi @ T(u, 1.6, zC - 3.4)
         crest(frame(cm @ Vector((0, 0, 0)), t, -n), 1.9, 0.3, field='sztandar', rim=STJ, swords='zloto')
+        if V3 and k == 2:
+            honour_box(Mi, a, b, u, zA)
     if not GOTH and not gate:
         velarium(k)
+
+
+def honour_box(Mi, a, b, u, zA):
+    """v03: the honour box over the north gate: a wider balcony, a red-and-gold cloth canopy on gilt-capped posts
+    with a scalloped valance, three carved seats and two braziers."""
+    zb = zA + 4.6
+    block(Mi, a + 1.2, b - 1.2, zA + 4.0, zb, 1.0, 5.4, STJ)  # deeper balcony floor
+    balustrade(Mi, a + 1.4, b - 1.4, zb, h=1.2, y=5.2)
+    for s in (-1, 1):
+        pu = u + s * 6.0
+        limb(tuple(Mi @ Vector((pu, 5.0, zb))), tuple(Mi @ Vector((pu, 5.0, zb + 6.6))), 0.22, 0.2, 'drewno', seg=8)
+        ball(tuple(Mi @ Vector((pu, 5.0, zb + 6.9))), 0.38, 'zloto', u=8, v=4)
+        p = Mi @ Vector((u + s * 7.4, 4.2, zb))
+        fire_basket(p.x, p.y, h=2.4, z0=p.z)
+
+    def canopy(uu, vv):
+        x = u + (uu - 0.5) * 13.2
+        y = 0.6 + vv * 4.6
+        z = zb + 8.4 - vv * 1.9 - math.sin(uu * math.pi) * 0.25 * vv
+        return Mi @ Vector((x, y, z))
+
+    sheet(canopy, 8, 3, 0.1, 'sztandar_kraj')
+    for j in range(9):  # scalloped valance in navy with a gilt edge
+        x0 = u - 6.6 + 13.2 * j / 9
+        x1 = u - 6.6 + 13.2 * (j + 1) / 9
+
+        def val(uu, vv, x0=x0, x1=x1):
+            x = x0 + (x1 - x0) * uu
+            return Mi @ Vector((x, 5.25, zb + 6.5 - vv * (0.7 + 0.45 * math.sin(uu * math.pi))))
+
+        sheet(val, 3, 1, 0.06, 'sztandar')
+    block(Mi, u - 6.7, u + 6.7, zb + 6.42, zb + 6.62, 5.2, 5.35, 'zloto')
+    for s in (-1, 0, 1):  # carved seats, the middle one a throne
+        su = u + s * 2.6
+        hgt = 3.6 if s == 0 else 2.6
+        block(Mi, su - 0.8, su + 0.8, zb, zb + 1.0, 1.2, 2.6, 'drewno')
+        block(Mi, su - 0.8, su + 0.8, zb, zb + hgt, 1.0, 1.35, 'drewno')
+        block(Mi, su - 0.6, su + 0.6, zb + 1.0, zb + 1.15, 1.35, 2.5, 'sztandar_kraj')
+        ball(tuple(Mi @ Vector((su, 1.15, zb + hgt + 0.2))), 0.22, 'zloto', u=6, v=4)
 
 
 def velarium(k):
@@ -673,20 +832,24 @@ def tower(k):
     d0, d1 = -3.0, TD
     top = TH
     north = k == 2
-    # body: ashlar on the faces
-    kit.ashlar(M @ T(u0, d1, 0), TW, 0.0, top, holes=[(TW / 2 - 5.2, TW / 2 + 5.2, 0, 15.6),
-                                                      (TW / 2 - 1.6, TW / 2 + 1.6, 26.0, 33.0)],
-               size=(3.0, 1.5), seed=k * 7, depth=0.25, light=0.25, dark=0.2)
     gw0 = 9.0
     gsp = 9.6 if not GOTH else 7.2
-    block(M, u0, uc - 5.2, 0.0, top, d0, d1, 'fuga', bottom=False)
-    block(M, uc + 5.2, u1, 0.0, top, d0, d1, 'fuga', bottom=False)
-    block(M, uc - 5.2, uc + 5.2, 15.6, top, d0, d1, 'fuga', bottom=False)
+    if V3:
+        tower_body_v3(M, u0, u1, uc, d0, d1, top)
+    else:
+        # body: ashlar on the faces
+        kit.ashlar(M @ T(u0, d1, 0), TW, 0.0, top, holes=[(TW / 2 - 5.2, TW / 2 + 5.2, 0, 15.6),
+                                                          (TW / 2 - 1.6, TW / 2 + 1.6, 26.0, 33.0)],
+                   size=(3.0, 1.5), seed=k * 7, depth=0.25, light=0.25, dark=0.2)
+        block(M, u0, uc - 5.2, 0.0, top, d0, d1, 'fuga', bottom=False)
+        block(M, uc + 5.2, u1, 0.0, top, d0, d1, 'fuga', bottom=False)
+        block(M, uc - 5.2, uc + 5.2, 15.6, top, d0, d1, 'fuga', bottom=False)
     arch_wall(M, uc - 5.2, uc + 5.2, 0.0, 15.6, gw0, gsp, STD, y0=d0, d=d1 - d0)
-    for s, uu in ((-1, u0), (1, u1)):  # side faces
-        Ms = M @ T(uu, d1, 0) @ R(-90 * s, 'Z')
-        kit.ashlar(Ms if s > 0 else M @ T(uu, d0, 0) @ R(90, 'Z'), d1 - d0, 0.0, top, size=(3.0, 1.5), seed=k * 11 + s,
-                   depth=0.22, quoins=(True, False))
+    if not V3:
+        for s, uu in ((-1, u0), (1, u1)):  # side faces
+            Ms = M @ T(uu, d1, 0) @ R(-90 * s, 'Z')
+            kit.ashlar(Ms if s > 0 else M @ T(uu, d0, 0) @ R(90, 'Z'), d1 - d0, 0.0, top, size=(3.0, 1.5),
+                       seed=k * 11 + s, depth=0.22, quoins=(True, False))
     # the great gate: coffered barrel, portcullis half up, glowing passage
     gw, gs = 9.0, 9.6
     gm = M @ T(uc, d1, 0)
@@ -725,11 +888,27 @@ def tower(k):
             pts = opening_pts(2.6, 7.2, seg=6)
         prism(list(reversed(pts)) if GOTH else pts, 0.1, 'kamien_sadza', nm @ T(0, -1.1, 1.0), y0=0.0, back=False,
               sides=False)
-        plinth(M, nu, 0.0, 2.2, 1.0, 1.4, y=d1 + 0.2)
-        p = M @ Vector((nu, d1 - 0.2, 1.0))
         nrm = (M @ Vector((0, 1, 0)) - M @ Vector((0, 0, 0)))
-        knight(p.x, p.y, p.z, rot=math.degrees(math.atan2(nrm.y, nrm.x)) + 90, K=5.6, mat=FIG,
-               weapon='sword' if s < 0 else 'spear')
+        if V3:
+            tv = (M @ Vector((1, 0, 0)) - M @ Vector((0, 0, 0)))
+            emblem(frame(M @ Vector((nu, d1 - 0.95, 4.6)), tv, nrm), 0.95, 0.16, field='sztandar', charge='zloto')
+            block(M, nu - 1.1, nu + 1.1, 1.0, 1.35, d1 - 1.1, d1 + 0.5, STJ)  # niche sill
+            lantern(M @ T(0, d1 - 1.0, 0), nu, 7.6)
+            kit.FIRES.append(tuple(M @ Vector((nu, d1 - 0.2, 6.0))))
+            # free-standing kneeling knight on a tall plinth before the gate, facing the street
+            pu, py = uc + s * 7.0, d1 + 4.6
+            box((pu, py, 0.9), (3.6, 6.2, 1.8), STD, M)
+            box((pu, py, 1.95), (4.1, 6.7, 0.3), STJ, M)
+            box((pu, py, 0.15), (4.3, 6.9, 0.3), STJ, M)
+            emblem(frame(M @ Vector((pu, py + 3.12, 0.95)), tv, nrm), 0.55, 0.08, field='sztandar', charge='zloto')
+            p = M @ Vector((pu, py, 2.1))
+            kneel(p.x, p.y, p.z, rot=math.degrees(math.atan2(nrm.y, nrm.x)) + 90, K=5.0)
+            kit.FIRES.append(tuple(M @ Vector((pu, py + 5.5, 1.2))))  # warm uplight on the knight
+        else:
+            plinth(M, nu, 0.0, 2.2, 1.0, 1.4, y=d1 + 0.2)
+            p = M @ Vector((nu, d1 - 0.2, 1.0))
+            knight(p.x, p.y, p.z, rot=math.degrees(math.atan2(nrm.y, nrm.x)) + 90, K=5.6, mat=FIG,
+                   weapon='sword' if s < 0 else 'spear')
         if not GOTH:
             column(M, nu + s * 2.0, d1 + 0.5, 0.0, 14.4, 0.7, mat=COL, order='rich')
             column(M, nu - s * 2.0, d1 + 0.5, 0.0, 14.4, 0.7, mat=COL, order='rich')
@@ -795,6 +974,39 @@ def tower(k):
         limb(mast, (rc.x, rc.y, rc.z + 9.0), 0.15, 0.12, 'metal', seg=6)
         sheet(lambda u, v: Vector((rc.x + u * 4.2, rc.y + 0.05 * math.sin(u * 6), rc.z + 8.8 - v * (1.6 - u * 1.1))),
               4, 1, 0.1, 'sztandar')
+
+
+def tower_body_v3(M, u0, u1, uc, d0, d1, top):
+    """v03 gate tower in the same grey gothic stone as the shell (no brick box): a smooth body closed at the back
+    (no hollow top seen from the stands), string courses, clasping corner buttresses with set-offs, a blind lancet
+    arcade over the gate and a tall tracery window lighting the gate chamber."""
+    for (a, b, za) in ((u0, uc - 5.2, 0.0), (uc + 5.2, u1, 0.0), (uc - 5.2, uc + 5.2, 15.6)):
+        block(M, a, b, za, top, d0, d1, ST, bottom=False, back=True)
+    for z in (15.6, 24.0, 34.6):  # string courses round the front and sides
+        block(M, u0 - 0.3, u1 + 0.3, z, z + 0.6, d0, d1 + 0.45, STJ, bottom=True)
+    for s, uu in ((-1, u0), (1, u1)):  # clasping buttresses, three set-offs
+        for (za, zb, dep) in ((0.0, 15.6, 1.6), (15.6, 34.6, 1.1), (34.6, top - 3.4, 0.6)):
+            a, b = (uu - 0.6, uu + 1.8) if s < 0 else (uu - 1.8, uu + 0.6)
+            block(M, a, b, za, zb, d1 - 0.2, d1 + dep, STJ if za == 0.0 else ST, bottom=False)
+            cap = M @ T((a + b) / 2, d1 + dep, zb) @ R(90, 'Z')
+            prism([(0.0, 0.0), (-dep, 0.0), (0.0, min(1.2, dep * 0.9))], b - a + 0.1, STJ, cap)
+        # side faces get the same courses and a slit window
+        for zz in (19.0, 28.0):
+            sm = M @ T(uu + s * 0.05, (d0 + d1) / 2, 0) @ R(-90 * s, 'Z')
+            block(sm, -0.35, 0.35, zz, zz + 2.6, 0.0, 0.1, 'okna', bottom=False, sides=False)
+            block(sm, -0.8, 0.8, zz + 2.6, zz + 3.1, 0.0, 0.4, STJ)
+    # blind arcade between the courses over the gate: five lancets with colonettes
+    n = 5
+    w = (u1 - u0 - 5.0) / n
+    for i in range(n):
+        u = u0 + 2.5 + w * (i + 0.5)
+        if abs(u - uc) < 0.1:
+            continue  # the middle bay holds the crest
+        pts = [(-w / 2 + 0.35, 0.0)] + _lancet(w / 2 - 0.35, 3.6, 4)[1:-1] + [(w / 2 - 0.35, 0.0)]
+        prism(list(reversed(pts)), 0.1, STD, M @ T(u, d1 - 0.15, 16.4), y0=0.0, back=False, sides=False)
+        for ss in (-1, 1):
+            cyl((u + ss * (w / 2 - 0.2), d1 + 0.15, 16.2), 0.2, 0.2, 3.8, STJ, seg=6, M=M)
+        arch_ring(M, u, w - 0.7, 3.6, 16.4, d1 + 0.2, ring=0.3, depth=0.25, key=False)
 
 
 def lantern_spire(rc):
@@ -937,8 +1149,12 @@ def cover():
         prism([(0.0, 0.0), (0.8, 2.0), (0.0, 4.8), (-0.8, 2.0)], 0.05, 'mozaika_a' if i % 2 else 'mozaika_b',
               Mr @ R(90, 'X'), y0=0.0)
     cyl((0, 0, 1.2), 1.2, 1.2, 0.12, 'zloto', seg=16)
+    if V3:
+        for (x, y) in ((14.0, 9.0), (-14.0, -9.0), (-14.0, 9.0), (14.0, -9.0)):
+            war_pillar(x, y)
+        chain_ring()
     # two whole columns, two broken ones (point symmetric around the centre, starts stay clear)
-    for (x, y, whole) in ((14.0, 9.0, True), (-14.0, -9.0, True), (-14.0, 9.0, False), (14.0, -9.0, False)):
+    for (x, y, whole) in () if V3 else ((14.0, 9.0, True), (-14.0, -9.0, True), (-14.0, 9.0, False), (14.0, -9.0, False)):
         if whole:
             box((x, y, 0.4), (3.6, 3.6, 0.8), STD)
             column(I4, x, y, 0.8, 8.5, 1.15, mat=COL, order='rich' if not GOTH else 'tuscan')
@@ -970,6 +1186,89 @@ def cover():
             ball((sx * 4.3, y, 2.4), 0.45, STJ, u=8, v=4)
         emblem(frame(Vector((0, y - sy * 0.75, 0.8)), (sy, 0, 0), (0, -sy, 0)), 0.55, 0.1,
                field='sztandar', charge='zloto')
+        if V3:  # carved screen: crenellated coping, sword reliefs on both faces, iron lantern posts at the ends
+            for mx in (-2.6, 0.0, 2.6):
+                box((mx, y, 2.15), (1.3, 1.5, 0.7), STJ)
+            for face in (-1, 1):
+                for px in (-2.4, 2.4):
+                    block_m = frame(Vector((px, y + face * 0.72, 0.85)), (face, 0, 0), (0, face, 0))
+                    crossed_swords(block_m, 0.45, mat='zloto')
+            for sx in (-1, 1):
+                p = (sx * 4.3, y)
+                limb((p[0], p[1], 2.8), (p[0], p[1], 4.6), 0.09, 0.08, 'metal', seg=6)
+                box((p[0], p[1], 4.95), (0.6, 0.6, 0.7), 'okna')
+                cyl((p[0], p[1], 5.3), 0.5, 0.05, 0.45, 'metal', seg=4)
+
+
+def war_pillar(x, y):
+    """v03 cover: a full clustered gothic pier (same footprint and place as v02's columns), banded base with
+    crossed swords, four shafts round a core, a foliate capital, and an iron fire bowl on top that lights the sand."""
+    box((x, y, 0.45), (3.8, 3.8, 0.9), STD)
+    box((x, y, 0.98), (3.4, 3.4, 0.2), STJ)
+    oct_m = T(x, y, 0)
+    cyl((0, 0, 1.08), 1.55, 1.35, 0.7, STJ, seg=8, M=oct_m)
+    for i in range(4):  # crossed swords on the four faces of the base
+        a = 90 * i
+        n = Vector((math.cos(math.radians(a)), math.sin(math.radians(a)), 0))
+        tv = Vector((-n.y, n.x, 0))
+        crossed_swords(frame(Vector((x, y, 0.5)) + n * 1.92, tv, n), 0.55, mat='zloto')
+    z0, z1 = 1.78, 8.2
+    cyl((0, 0, z0), 0.95, 0.95, z1 - z0, ST, seg=12, M=oct_m, smooth=True)
+    for i in range(4):
+        a = math.radians(45 + 90 * i)
+        cx, cy = math.cos(a) * 0.98, math.sin(a) * 0.98
+        cyl((cx, cy, z0), 0.36, 0.36, z1 - z0, STJ, seg=8, M=oct_m, smooth=True)
+        cyl((cx, cy, z0), 0.48, 0.42, 0.35, STJ, seg=8, M=oct_m)
+        cyl((cx, cy, z1 - 0.35), 0.42, 0.5, 0.35, STJ, seg=8, M=oct_m)
+    for zz in (3.9, 6.0):  # shaft rings
+        cyl((0, 0, zz), 1.42, 1.42, 0.22, STJ, seg=12, M=oct_m)
+    # foliate capital: a bell with a ring of leaves, then the abacus
+    cyl((0, 0, z1), 1.3, 1.85, 0.9, STJ, seg=12, M=oct_m)
+    for i in range(10):
+        a = 2 * math.pi * i / 10
+        ball((x + math.cos(a) * 1.55, y + math.sin(a) * 1.55, z1 + 0.55), 0.38, STJ, sc=(0.7, 0.7, 1.2), u=6, v=4)
+    box((x, y, z1 + 1.15), (4.0, 4.0, 0.5), STJ)
+    box((x, y, z1 + 1.5), (3.4, 3.4, 0.2), ST)
+    # fire bowl on three iron legs
+    h0 = z1 + 1.6
+    for i in range(3):
+        a = 2 * math.pi * i / 3
+        limb((x + math.cos(a) * 1.3, y + math.sin(a) * 1.3, h0), (x + math.cos(a) * 0.5, y + math.sin(a) * 0.5, h0 + 1.1),
+             0.12, 0.1, 'metal', seg=4, smooth=False)
+    cyl((x, y, h0 + 0.9), 0.6, 1.7, 1.1, 'metal', seg=10)
+    cyl((x, y, h0 + 1.95), 1.75, 1.75, 0.16, 'metal', seg=10)
+    ball((x, y, h0 + 1.95), 1.45, 'zar', sc=(1, 1, 0.3), u=8, v=3)
+    flame_drop((x, y, h0 + 2.0), 0.8, 2.4, 'ogien', lean=(0.1, -0.1), u=6, v=4)
+    for i in range(3):
+        a = 2 * math.pi * i / 3 + 0.5
+        flame_drop((x + math.cos(a) * 0.8, y + math.sin(a) * 0.8, h0 + 1.95), 0.45, 1.3, 'ogien', u=5, v=3)
+    kit.FIRES.append((x, y, h0 + 3.2))
+    # banner hanging from the abacus on the side facing the centre
+    n = Vector((-x, -y, 0)).normalized()
+    banner(Vector((x, y, z1 + 0.9)) + n * 2.05, Vector((-n.y, n.x, 0)), n, 1.6, 5.2, seed=int(x + y * 3), arms=True)
+
+
+def chain_ring():
+    """Iron chains swagged between low bollards round each pier (cover keeps its footprint; reads as a ring)."""
+    for (x, y) in ((14.0, 9.0), (-14.0, -9.0), (-14.0, 9.0), (14.0, -9.0)):
+        posts = []
+        for i in range(6):
+            a = 2 * math.pi * i / 6 + math.radians(30)
+            p = (x + math.cos(a) * 3.4, y + math.sin(a) * 3.4)
+            posts.append(p)
+            cyl((p[0], p[1], 0.0), 0.32, 0.26, 1.3, STD, seg=6)
+            ball((p[0], p[1], 1.38), 0.24, 'metal', u=6, v=4)
+        for i in range(6):
+            a0, a1 = posts[i], posts[(i + 1) % 6]
+            prev = None
+            for j in range(9):
+                t = j / 8
+                px = a0[0] + (a1[0] - a0[0]) * t
+                py = a0[1] + (a1[1] - a0[1]) * t
+                pz = 1.25 - 0.55 * math.sin(math.pi * t)
+                if prev:
+                    limb(prev, (px, py, pz), 0.06, 0.06, 'metal', seg=4, smooth=False)
+                prev = (px, py, pz)
 
 
 def plaza():
@@ -996,15 +1295,66 @@ def plaza():
                 kit.FIRES.append((p.x, p.y, 6.2))
 
 
+TER = FAC + 22.0  # v03 terrace edge (apothem)
+GROUND = -5.0  # v03: the town ground at the foot of the terrace (south); it rises to the north
+
+
+def terrace():
+    """v03: the arena stands on a stone terrace: a battered retaining wall with buttresses and a coping, a low
+    parapet with lamps, and a broad flight of stairs down to the street on the south (others on east and west)."""
+    for k in range(8):
+        M, L = side_frame(k, TER)
+        block(M, 0.0, L, -16.0, 0.0, -1.6, 0.0, ST, bottom=False)
+        block(M, -0.2, L + 0.2, -0.1, 0.35, -1.6, 0.35, STJ)
+        nb = 6
+        stairs = k in (0, 4, 6)
+        for i in range(nb + 1):  # buttresses
+            u = L * i / nb
+            if stairs and abs(u - L / 2) < 12:
+                continue
+            block(M, u - 0.9, u + 0.9, -16.0, -1.0, 0.0, 1.4, STJ if i % 2 == 0 else ST, bottom=False)
+            prism([(0.0, 0.0), (-1.4, 0.0), (0.0, 1.2)], 1.9, STJ, M @ T(u, 1.4, -1.0) @ R(90, 'Z'))
+        cuts = [(0.0, L)] if not stairs else [(0.0, L / 2 - 10.0), (L / 2 + 10.0, L)]
+        for (a, b) in cuts:  # parapet with merlon-like posts
+            block(M, a + 0.2, b - 0.2, 0.35, 1.25, -1.3, 0.1, ST)
+            block(M, a, b, 1.25, 1.55, -1.45, 0.25, STJ)
+            uu = a + 4.0
+            while uu < b - 3.0:
+                block(M, uu - 0.5, uu + 0.5, 0.35, 1.9, -1.45, 0.3, STJ)
+                uu += 8.0
+        if stairs:
+            n_st = 10
+            rise = -GROUND / n_st
+            for i in range(n_st):
+                z1 = -i * rise
+                block(M, L / 2 - 9.0, L / 2 + 9.0, GROUND - 0.5, z1, i * 1.15, (i + 1) * 1.15, STJ if i % 2 else ST,
+                      bottom=False)
+            for s_ in (-1, 1):  # cheek walls and big braziers at the foot
+                ua, ub = (L / 2 - 10.2, L / 2 - 9.0) if s_ < 0 else (L / 2 + 9.0, L / 2 + 10.2)
+                for i in range(n_st):
+                    block(M, ua, ub, GROUND - 0.5, 1.2 - i * rise, i * 1.15, (i + 1) * 1.15, STJ, bottom=False)
+                p = M @ Vector(((ua + ub) / 2, n_st * 1.15 + 0.8, GROUND))
+                cyl((p.x, p.y, GROUND), 1.0, 0.9, 1.6, STD, seg=8)
+                fire_basket(p.x, p.y, h=3.4, z0=GROUND + 1.6)
+
+
 def build():
-    sand_floor()
-    cover()
-    podium()
-    stands()
-    shell()
-    for k in GATES:
-        tower(k)
-    plaza()
+    t = time.time()
+    for name, fn in (('sand', sand_floor), ('cover', cover), ('podium', podium), ('stands', stands),
+                     ('shell', shell), ('towers', lambda: [tower(k) for k in GATES]), ('plaza', plaza)):
+        fn()
+        print('  stage %-7s %6.1f s  verts %d' % (name, time.time() - t, len(kit.bm.verts)), flush=True)
+    if V3:
+        terrace()
+        patina()
+
+
+def patina():
+    b, g = kit.MAT_IDX['braz'], kit.MAT_IDX['patyna']
+    r = random.Random(7)
+    for f in kit.bm.faces:
+        if f.material_index == b and f.normal.z > 0.8 and r.random() < 0.45:
+            f.material_index = g
 
 
 # --------------------------------------------------------------------------------------------- scene / render
@@ -1075,6 +1425,260 @@ def scenery(sc):
     return objs
 
 
+
+# --------------------------------------------------------------------------------------------- v03 town context
+# roof and chimney helpers from the city thread's barracks build (miasto-R02 koszary v4)
+def gable_roof(a, b, wall_half, rise, eave_wall, over=1.8, ext=(1.0, 1.0), rows=4):
+    """Steep slate roof along a->b; the slope meets the wall top (eave_wall) at the wall line and overhangs `over`.
+    Alternate slate courses in two tones with gont laths (dach x0.72) at each course foot, a ridge cap."""
+    a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
+    t = (b - a).normalized()
+    n = Vector((-t.y, t.x, 0))
+    half = wall_half + over
+    slope_k = rise / wall_half  # dz per stud
+    ridge = eave_wall + rise
+    eave = eave_wall - slope_k * over
+    a2, b2 = a - t * ext[0], b + t * ext[1]
+    L = (b2 - a2).length
+    mid = (a2 + b2) / 2
+    ang = math.degrees(math.atan2(t.y, t.x))
+    slope = math.degrees(math.atan(slope_k))
+    run = math.hypot(half, half * slope_k)
+    for side in (-1, 1):
+        for k in range(rows):
+            f0, f1 = k / rows, min((k + 1.3) / rows, 1.0)
+            fc = (f0 + f1) / 2
+            dist = half * (1 - fc)
+            z = eave + (ridge - eave) * fc + 0.32
+            c = mid + n * side * dist + Vector((0, 0, z))
+            mm = T(*c) @ R(ang, 'Z') @ R(-side * slope, 'X')
+            box((0, 0, 0), (L, run * (f1 - f0) + 0.05, 0.42), ('dach', 'dach_b')[k % 2], mm)
+            # lath at the course foot
+            dist0 = half * (1 - f0) - 0.15
+            z0 = eave + (ridge - eave) * f0 + 0.6
+            box((0, 0, 0), (L + 0.1, 0.35, 0.22), 'dach_listwy',
+                T(*(mid + n * side * dist0 + Vector((0, 0, z0)))) @ R(ang, 'Z') @ R(-side * slope, 'X'))
+    box((0, 0, 0), (L + 0.3, 1.1, 0.9), 'dach_listwy', T(*(mid + Vector((0, 0, ridge + 0.55)))) @ R(ang, 'Z'))
+    # verge boards along the open ends
+    for e, p in enumerate((a2, b2)):
+        for side in (-1, 1):
+            q0 = p + n * side * half + Vector((0, 0, eave + 0.2))
+            q1 = p + Vector((0, 0, ridge + 0.5))
+            limb(q0, q1, 0.28, 0.28, 'drewno', seg=4, smooth=False)
+    return ridge + 1.0
+
+
+def chimney(x, y, z0, h):
+    box((x, y, z0 + h * 0.35), (2.0, 2.0, h * 0.7), 'kamien_ciemny')
+    box((x, y, z0 + h * 0.85), (2.0, 2.0, h * 0.3), 'kamien_sadza')  # soot near the top
+    box((x, y, z0 + h + 0.25), (2.6, 2.6, 0.5), 'kamien')
+    box((x, y, z0 + h + 0.62), (1.4, 1.4, 0.3), 'kamien_sadza')
+
+
+# ------------------------------------------------------------------------------------------------------ statue
+
+K = 17.0  # unit knight (kneeling, crest ~1.5) -> ~25 studs; origin on the plinth top, -y towards the street
+
+
+def _ss(a, b, x):
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def oct_r(x, y):
+    return max(abs(x), abs(y), (abs(x) + abs(y)) / math.sqrt(2))
+
+
+def gnd(x, y):
+    """v03 town ground: the street falls gently to the south; hills rise north and to the sides."""
+    if abs(x) < 16.0 and y < -TER:
+        return GROUND - 0.035 * (-y - TER)
+    r = oct_r(x, y)
+    f = _ss(TER + 4.0, TER + 70.0, r)
+    rise = 17.0 * _ss(-40.0, 230.0, y) + 5.0 * _ss(60.0, 220.0, abs(x))
+    und = 1.8 * math.sin(x * 0.045 + 1.0) * math.cos(y * 0.038) + 0.9 * math.sin(x * 0.11 + y * 0.07)
+    street = _ss(16.0, 40.0, abs(x)) if y < -TER else 1.0
+    base = GROUND - 0.035 * max(0.0, -y - TER) * (1 - street)
+    return base + f * (rise + und) * street
+
+
+def house(x, y, rot, w, d, seed):
+    """Half-timbered town house (context): stone plinth stepping into the slope, plaster ground floor, a jettied
+    upper floor with dark studs and braces, lit windows with shutters, a door with a lamp, a steep slate roof with
+    timber gables and a chimney. Front = local -y."""
+    r = random.Random(seed)
+    z = gnd(x, y)
+    W = T(x, y, z) @ R(rot, 'Z')
+    H1 = r.choice((6.5, 7.0, 7.5))
+    H = H1 + r.choice((6.0, 6.5, 7.0))
+    wu, du = w + 1.2, d + 1.2
+    box((0, 0, -3.2), (w + 0.6, d + 0.6, 8.8), 'kamien_ciemny', W)
+    box((0, 0, 0.6 + (H1 - 0.6) / 2), (w, d, H1 - 0.6), 'tynk', W)
+    box((0, 0, H1 + 0.25), (wu + 0.2, du + 0.2, 0.5), 'drewno', W)
+    box((0, 0, H1 + 0.5 + (H - H1 - 0.5) / 2), (wu, du, H - H1 - 0.5), r.choice(('tynk', 'tynk_b')), W)
+    box((0, 0, H - 0.2), (wu + 0.3, du + 0.3, 0.4), 'drewno', W)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box((sx * w / 2, sy * d / 2, 0.6 + (H1 - 0.6) / 2), (0.55, 0.55, H1 - 0.6), 'drewno', W)
+            box((sx * wu / 2, sy * du / 2, H1 + 0.5 + (H - H1 - 0.5) / 2), (0.5, 0.5, H - H1 - 0.5), 'drewno', W)
+    zu0, zu1 = H1 + 0.5, H - 0.4
+    for sy in (-1, 1):  # studs and braces on the long faces of the upper floor
+        n = max(3, int(wu / 2.7))
+        for i in range(1, n):
+            xi = -wu / 2 + wu * i / n
+            box((xi, sy * (du / 2 + 0.03), (zu0 + zu1) / 2), (0.3, 0.12, zu1 - zu0), 'drewno', W)
+        for sx in (-1, 1):
+            ang = math.degrees(math.atan2(zu1 - zu0, wu / n)) * -sx
+            box((sx * (wu / 2 - wu / n / 2), sy * (du / 2 + 0.05), (zu0 + zu1) / 2), (0.28, 0.12,
+                math.hypot(zu1 - zu0, wu / n)), 'drewno', W, rot=(ang, 'Y'))
+        box((0, sy * (du / 2 + 0.04), (zu0 + zu1) / 2 - 0.2), (wu, 0.12, 0.26), 'drewno', W)
+    # windows and door on the front, a couple at the back
+    Mf = W @ T(w / 2, -d / 2, 0) @ R(180, 'Z')
+    Mu = W @ T(wu / 2, -du / 2, 0) @ R(180, 'Z')
+    nwin = max(2, int(w / 4.2))
+    door_i = r.randrange(nwin)
+    for i in range(nwin):
+        u = w * (i + 0.5) / nwin
+        if i == door_i:
+            kit.door(Mf, u, w=2.6, h=5.0, lamp=r.random() < 0.6, lit=r.random() < 0.3)
+        else:
+            kit.window(Mf, u, 2.0, 1.9, 3.0, r.random() < 0.65)
+        kit.window(Mu, u + 0.6, H1 + 1.6, 1.8, 3.0, r.random() < 0.7, shutters=True)
+    Mb = W @ T(-wu / 2, du / 2, 0)
+    for i in range(max(1, nwin - 1)):
+        kit.window(Mb, wu * (i + 0.5) / max(1, nwin - 1), H1 + 1.6, 1.8, 3.0, r.random() < 0.5, shutters=False)
+    # roof along local x, timber gables at the ends
+    rise = du * r.uniform(0.75, 0.95)
+    a = W @ Vector((-wu / 2, 0, 0))
+    b = W @ Vector((wu / 2, 0, 0))
+    gable_roof((a.x, a.y), (b.x, b.y), du / 2, rise, z + H, over=1.3, ext=(0.9, 0.9), rows=4)
+    for sx in (-1, 1):
+        Mg = W @ T(sx * wu / 2, sx * du / 2, 0) @ R(-90 * sx, "Z")
+        pts = [(0, H), (du, H), (du / 2, H + rise - 0.3)]
+        prism(pts, 0.4, 'tynk', Mg, y0=-0.4, back=False)
+        box((du / 2, 0.06, H + (rise - 0.3) / 2), (0.3, 0.14, rise - 0.3), 'drewno', Mg)
+        box((du / 2, 0.06, H + 0.9), (du * 0.8, 0.14, 0.26), 'drewno', Mg)
+        if r.random() < 0.6:
+            block(Mg, du / 2 - 0.5, du / 2 + 0.5, H + 1.4, H + 2.9, 0.0, 0.08, 'okna', bottom=False, sides=False)
+    if r.random() < 0.8:
+        cp = W @ Vector((r.uniform(-wu / 3, wu / 3), du * 0.18, 0))
+        chimney(cp.x, cp.y, z + H + rise * 0.4, rise * 0.75 + 2.5)
+
+
+def town_v3():
+    """Street houses lining the approach from the south, and houses on the slopes round the terrace."""
+    r = random.Random(11)
+    placed = []
+    for side in (-1, 1):
+        yy = -TER - 18.0
+        while yy > -300:
+            w = r.uniform(10.5, 14.5)
+            d = r.uniform(8.5, 10.5)
+            x = side * (13.0 + d / 2 + r.uniform(0, 1.0))
+            y = yy - w / 2
+            house(x, y, 90 if side < 0 else -90, w, d, r.randrange(10 ** 6))
+            placed.append((x, y))
+            yy -= w + r.uniform(0.8, 2.0)
+    tries = 0
+    while len(placed) < 90 and tries < 3000:
+        tries += 1
+        a = r.uniform(0, 2 * math.pi)
+        dist = r.uniform(TER + 26, 240)
+        x, y = math.cos(a) * dist, math.sin(a) * dist
+        if abs(x) < 30 and y < 0:
+            continue
+        if any(math.hypot(x - px, y - py) < 17 for px, py in placed):
+            continue
+        rot = math.degrees(math.atan2(-x, y)) + r.uniform(-12, 12)
+        house(x, y, rot, r.uniform(10, 15), r.uniform(8, 11), r.randrange(10 ** 6))
+        placed.append((x, y))
+    return len(placed)
+
+
+def scenery_v3(sc):
+    objs = []
+
+    def obj(name, bmx, mat):
+        me = bpy.data.meshes.new(name)
+        bmx.to_mesh(me)
+        bmx.free()
+        me.materials.append(mat)
+        o = bpy.data.objects.new(name, me)
+        sc.collection.objects.link(o)
+        objs.append(o)
+        return o
+
+    g = bmesh.new()
+    N = 170
+    xs = [-340 + 680 * i / N for i in range(N + 1)]
+    ys = [-340 + 680 * j / N for j in range(N + 1)]
+    vv = [[g.verts.new((x, y, gnd(x, y) - 0.05)) for x in xs] for y in ys]
+    for j in range(N):
+        for i in range(N):
+            if all(oct_r(xs[a], ys[b]) < TER - 1.0 for a in (i, i + 1) for b in (j, j + 1)):
+                continue
+            g.faces.new((vv[j][i], vv[j][i + 1], vv[j + 1][i + 1], vv[j + 1][i]))
+    obj('terrain', g, kit.haze_material('grass', '#3F5636', 1.0, dist=900.0, haze='#3A4A6A'))
+    r = random.Random(5)
+    g = bmesh.new()  # cobbled street from the stairs down to the south
+    yy = -TER - 11.6
+    while yy > -320:
+        for j in range(-5, 6):
+            x = j * 2.3 + (1.15 if int(yy) % 2 else 0) + r.uniform(-0.2, 0.2)
+            bmesh.ops.create_cube(g, size=1.0, matrix=T(x, yy, gnd(x, yy) - 0.02) @ S(2.0, 1.7, 0.2))
+        yy -= 1.95
+    obj('street', g, kit.haze_material('cobbles', '#6E6B66', 0.9))
+    # town houses go through the shared kit mesh (same materials as the model), as separate objects
+    keep = kit.bm
+    kit.bm = bmesh.new()
+    n = town_v3()
+    hb = kit.bm
+    kit.bm = keep
+    for i, name in enumerate(MATS):
+        b2 = hb.copy()
+        bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.material_index != i], context='FACES')
+        if not b2.faces:
+            b2.free()
+            continue
+        hx, ro, mt, em, rbx = MATS[name]
+        obj('town_' + name, b2, kit.make_material('town_' + name, hx, ro, mt, em))
+    hb.free()
+    print('HOUSES', n, flush=True)
+    pine_mats = [kit.haze_material('pine%d' % k, c, 1.0, dist=900.0, haze='#3A4A6A')
+                 for k, c in enumerate(('#24442F', '#203C2A', '#2B4C35'))]
+    pines = [bmesh.new() for _ in range(3)]
+    for k in range(120):
+        a = r.uniform(0, 2 * math.pi)
+        d = r.uniform(240, 330)
+        x, y = math.cos(a) * d, math.sin(a) * d
+        if y < -150 and abs(x) < 60:
+            continue
+        h = r.uniform(18, 34)
+        zg = gnd(x, y)
+        bmesh.ops.create_cone(pines[k % 3], cap_ends=True, segments=7, radius1=h * 0.28, radius2=0, depth=h,
+                              matrix=T(x, y, zg + h / 2 + 2))
+    for k in range(3):
+        obj('pines%d' % k, pines[k], pine_mats[k])
+    rock_m = kit.haze_material('peak', '#4E545B', 0.95, dist=1400.0, haze='#3A4A6A')
+    snow_m = kit.haze_material('snow', '#DCE5F0', 0.8, dist=2600.0, haze='#6A7BA0')
+    pk, sn = bmesh.new(), bmesh.new()
+    for (x, y, h, rr) in ((-700, 900, 420, 260), (-260, 1050, 560, 280), (250, 950, 470, 250), (720, 1000, 520, 280),
+                          (1100, 700, 380, 240), (-1150, 650, 360, 250), (40, 1500, 640, 360), (900, -300, 300, 220),
+                          (-900, -200, 330, 240)):
+        rq = random.Random(int(x))
+        m = T(x, y, 0) @ R(rq.uniform(0, 60), 'Z')
+        res = bmesh.ops.create_cone(pk, cap_ends=True, segments=9, radius1=rr, radius2=0, depth=h, matrix=m @ T(0, 0, h / 2))
+        for v in res['verts']:
+            if v.co.z > 5:
+                v.co += Vector((rq.uniform(-1, 1) * rr * 0.12, rq.uniform(-1, 1) * rr * 0.12, rq.uniform(-0.08, 0.04) * h))
+        f = 0.42
+        bmesh.ops.create_cone(sn, cap_ends=True, segments=9, radius1=rr * f * 1.03, radius2=0, depth=h * f,
+                              matrix=m @ T(0, 0, h * (1 - f) + h * f / 2 + 0.5))
+    obj('peaks', pk, rock_m)
+    obj('snow', sn, snow_m)
+    return objs
+
+
 def render(sc):
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -1091,9 +1695,9 @@ def render(sc):
     sc.render.resolution_x, sc.render.resolution_y = RES
     sc.view_settings.view_transform = 'Standard'
     sc.view_settings.exposure = 0.35
-    scenery(sc)
+    scenery_v3(sc) if V3 else scenery(sc)
     sun_d = bpy.data.lights.new('sun', 'SUN')
-    sun_d.energy = 1.5
+    sun_d.energy = 0.5 if V3 else 1.5
     sun_d.angle = math.radians(2.0)
     sun_d.color = (1.0, 170 / 255, 120 / 255)
     sun = bpy.data.objects.new('sun', sun_d)
@@ -1102,7 +1706,7 @@ def render(sc):
     dvec = Vector((math.cos(elev) * math.cos(azim), math.cos(elev) * math.sin(azim), math.sin(elev)))
     sun.rotation_euler = (-dvec).to_track_quat('-Z', 'Y').to_euler()
     moon_d = bpy.data.lights.new('moon', 'SUN')  # cool fill from the north-east (dusk sky)
-    moon_d.energy = 0.35
+    moon_d.energy = 0.5 if V3 else 0.35
     moon_d.color = (0.62, 0.72, 1.0)
     moon = bpy.data.objects.new('moon', moon_d)
     sc.collection.objects.link(moon)
@@ -1110,7 +1714,7 @@ def render(sc):
     for k, (x, y, z) in enumerate(kit.FIRES):
         ld = bpy.data.lights.new('fire%d' % k, 'POINT')
         big = z > 50
-        ld.energy = 30000 if big else 1600
+        ld.energy = 30000 if big else (2000 if V3 else 1600)
         ld.color = (1.0, 0.62, 0.32)
         ld.shadow_soft_size = 1.5 if big else 0.6
         lo = bpy.data.objects.new('fire%d' % k, ld)
@@ -1157,6 +1761,14 @@ def render(sc):
         3: ((-30.0, -45.0, 15.5), (8.0, 22.0, 9.0), 20),  # inside, from the top of the south-west stands
         4: ((-16.0, -88.0, 3.6), (1.0, -67.0, 11.0), 24),  # close: the south gate, its statues and columns
     }
+    if V3:
+        g1 = gnd(-3.0, -165.0)
+        shots = {
+            1: ((-3.0, -165.0, g1 + 5.5), (0.0, -40.0, 22.0), 24),  # up the street, houses either side
+            2: ((-128.0, -122.0, 80.0), (0.0, 0.0, 12.0), 28),  # hero 3/4 from high up (game camera)
+            3: ((-30.0, -45.0, 15.5), (8.0, 22.0, 9.0), 20),  # inside, from the top of the south-west stands
+            4: ((-13.0, -86.0, 4.2), (0.5, -67.5, 9.0), 26),  # close: the south gate with its kneeling knights
+        }
     for k in SHOTS:
         loc, tgt, lens = shots[k]
         cam.location = Vector(loc)

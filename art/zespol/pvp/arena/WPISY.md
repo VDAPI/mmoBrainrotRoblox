@@ -15,3 +15,21 @@ w Blenderze tą samą metodą co miasto (art/zespol/kit.py = pomocnicze z koszar
 - Siatki: 218 tys. (a) / 207 tys. (b) trójkątów, 24–25 siatek (jedna na materiał Roblox). To za dużo na grę:
   po wyborze wariantu posągi i kolumny idą do osobnych MeshPartów z LOD, meander i balustrady upraszczamy do
   ok. 40–60 tys. Kod gry (Logic/TownGen/Specials) nie jest jeszcze zmieniony: czeka na ocenę właściciela.
+
+## v03 (po krytyku, 2026-12-16): hybryda = gotyk v02b + wszystkie uwagi krytyka
+
+`python3 art/zespol/pvp/arena/build.py --variant c` (rendery `v03_N.png`; ok. 3 min budowy + ok. 1 min na ujęcie).
+- Okna i witraże w jednym ciepłym tonie (koniec niebieskich „dziur w niebo”), piasek chłodniejszy i ciemniejszy,
+  słabsze słońce, więcej ognia: ciepłe plamy tylko od koszy.
+- Pinakle o ok. 40% rzadziej: żadnych obok narożnych filarów (był podwójny „jeż”), dwa na zwykłym boku, przy wieżach
+  bram zostają.
+- Wieże bram z tego samego szarego kamienia co powłoka (bez ceglanego pudła): gzymsy, przypory narożne z uskokami,
+  ślepa arkada ostrołuków nad bramą, okienka szczelinowe, wieża zamknięta od areny (koniec czarnych skrzyń).
+- Posągi: klęczący rycerz z koszar miasta (ocena 100), mały w niszach przypór, duży (K 5) na cokołach przed każdą
+  bramą z ciepłym światłem od dołu; w niszach bram herb i latarnia zamiast dawnych figur.
+- Środek: zamiast złamanych kolumn 4 pełne filary wiązkowe (to samo miejsce i funkcja osłony) z liściastym
+  kapitelem, misą ognia, chorągwią i łańcuchami na słupkach; loża honorowa nad bramą północną (czerwono-złoty
+  baldachim, tron i dwa krzesła, kosze ognia).
+- Teren: arena na kamiennym tarasie (mur oporowy z przyporami, balustrada), schody na południe, wschód i zachód;
+  ulica z domami szachulcowymi po obu stronach schodzi w dół, domy na stokach wokół, teren wznosi się na północ.
+- Trójkąty: ok. 298 tys. (posągi i łańcuchy dokładają). Do gry: posągi jako osobne MeshParty z LOD.
