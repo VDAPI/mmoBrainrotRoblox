@@ -17755,3 +17755,15 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
 `Data/{Maps,Portals,Terrain/meadows,Terrain/duskwood}`, `TownTerrain`, `TownGen`, pisarze terenu, `TravelService`
 (`ArriveOnMap`), `ZoneService`, `MapRoute`, `WorldService`, kontrolery świata/dźwięku/dekoracji. Pomiar i progi:
 `docs/zespol/swiat/S1-POMIAR.md`. Nie widziane w Studio.
+
+### Miasto R06: poprawki po przeglądzie Studio (2026-12-16)
+- Limit części: latarnie 256 → 153, połowa upraw i ugory jako detal, kępy z kitu; powłoka (PerfCells) 6332 → 5458,
+  szacunek Studio 9205 → ok. 8050. Szyldy z boku schodów (Katedra, Dom Kompanii, Lecznica i reszta modeli), pas
+  wejścia w `TownModels`. Latarnie bez osi schodów, gardeł bram i końców mostów. Anzelm i Edwin ±5 od osi nawy, Selma
+  na podeście (`floor` NPC). Sukiennice na bulwarach, skała Maga naturalna (głazy, półka, ścieżki do Iglicy i Kręgu),
+  mury przy Lecznicy i Domu Kompanii, Rynek: bruk w 3 tonach, fontanna, ławki, drzewa w donicach, wóz; młynówka
+  Kuźni do koła wodnego. Audyt niewidzialnych: `Collide`, `Barrier` jako zamierzone.
+- Pliki: `docs/miasto/tools/{plan,export,render_top}.py`, `Data/Town/{city,models,Types,init}.luau`, `Data/{Kit,Npcs}.luau`,
+  `Logic/{TownLamps,TownModels,TownTerrain}.luau`, `Logic/TownGen/{Outside,Gardens,Props}.luau`, `Util/BlueprintBuild.luau`,
+  `server/World/WorldBuilder.luau`, `NpcService.luau`, testy (`town`, `townmodels`, `townsigns`, `towngen`, `lotpads`,
+  `perf`, `PerfBudgets`, fixture wysokości), dane wiki; render `zespol/miasto/R06/plan_B_top_v2.png`.

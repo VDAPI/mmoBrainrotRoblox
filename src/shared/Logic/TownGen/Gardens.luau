@@ -405,24 +405,30 @@ end
 local function meadow(c: Ctx, pasture: boolean)
 	local bp = c.bp
 	local rng = bp.rng
-	for i, p in Fill.scatter(c.poly, rng, 5, 1.5) do
-		if i > 18 then
+	-- 2026-12-16 (Studio, plan B: the meadows were sprinkled with grass cubes): clumps of wild flowers and low bushes
+	-- (the kit's undergrowth on the detail level, a low leafy mound without the kit), fewer and farther apart
+	for i, p in Fill.scatter(c.poly, rng, 7, 1.5) do
+		if i > 10 then
 			break
 		end
 		local y = c.gy(p[1], p[2])
-		bp:rbox(
-			1.2,
-			1.4,
-			1.2,
+		local kind = if i % 3 == 0 then "bush" else "wildflowers"
+		bp:beginKit(`under:{kind}`, p[1], y, p[2], 1, "detail")
+		bp:add(
+			"ball",
+			if kind == "bush" then 2.6 else 1.8,
+			if kind == "bush" then 1.8 else 0.9,
+			if kind == "bush" then 2.6 else 1.8,
 			p[1],
-			y + 0.5,
+			y + 0.3,
 			p[2],
 			0,
-			rng:float(0, 90),
 			0,
-			{ c = bp:jitter("#7A8A45", 0.12), m = "Grass", lod = "detail" }
+			0,
+			{ c = bp:jitter(if kind == "bush" then "#46662F" else "#6E8A3E", 0.1), m = "LeafyGrass", lod = "detail" }
 		)
-		if rng:chance(0.3) then
+		bp:endKit()
+		if kind ~= "bush" and rng:chance(0.3) then
 			bp:add("ball", 0.4, 0.4, 0.4, p[1] + 0.4, y + 1.3, p[2], 0, 0, 0, {
 				c = ({ "#E8E0D0", "#E0C050", "#C8505A", "#7A8AD0" })[rng:int(1, 4)],
 				m = "SmoothPlastic",

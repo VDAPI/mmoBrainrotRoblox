@@ -2,6 +2,7 @@
 -- 2026-12-16: whole Blender buildings in the city (Logic/ModelFrame, Logic/TownModels, Data/Town/models.luau).
 
 local ModelFrame = require("../src/shared/Logic/ModelFrame")
+local SignSpots = require("../src/shared/Logic/SignSpots")
 local Town = require("../src/shared/Data/Town")
 local TownModels = require("../src/shared/Logic/TownModels")
 local Test = require("./Test")
@@ -92,6 +93,17 @@ describe("Town models", function()
 			expect(TownModels.inCore(ax, az)).toBe(false)
 			local sx, sz = TownModels.sign(model)
 			expect(TownModels.inCore(sx, sz)).toBe(false)
+			-- 2026-12-16 (Studio, plan B): the sign stands beside the stairs, its board never in the way in
+			if not model.noSign then
+				local p = (model :: any).sign or model.geo.sign
+				local r = TownModels.entranceLane(model)
+				local half = SignSpots.BOARD_W / 2
+				local inLane = p[1] + half > r[1] - 0.5
+					and p[1] - half < r[3] + 0.5
+					and p[2] > r[2] - 0.5
+					and p[2] < r[4] + 0.5
+				expect({ model.id, "sign in the way in", inLane }).toEqual({ model.id, "sign in the way in", false })
+			end
 			for _, spot in Town.city.npcs do
 				if spot.at == model.id then
 					expect(TownModels.inCore(spot.x, spot.z)).toBe(true)

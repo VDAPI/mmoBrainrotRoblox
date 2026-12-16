@@ -285,6 +285,11 @@ Kit.slots = {
 			v("grass_bush_02", 1, 0.85, 1.15, nil, OAK),
 			v("grass_bush_03", 1, 0.85, 1.15, nil, OAK),
 		},
+		-- 2026-12-16 (Studio: grass cubes on the city's meadows): the city's meadows and fallow fields (TownGen)
+		city = {
+			v("grass_bush_01", 1, 0.8, 1.05, nil, OAK),
+			v("grass_bush_03", 1, 0.8, 1.05, nil, OAK),
+		},
 	},
 	["under:sapling"] = {
 		fit = "height",
@@ -562,6 +567,7 @@ Kit.slots = {
 		fit = "height",
 		size = 1.4,
 		grass = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
+		city = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
 	},
 	["under:mushrooms"] = {
 		fit = "height",

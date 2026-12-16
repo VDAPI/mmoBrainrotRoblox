@@ -45,7 +45,14 @@ for st in P.STREETS:
     col = {"main": (200, 190, 170), "lane": (175, 170, 160), "alley": (150, 130, 100)}[st["kind"]]
     d.line([px(x, z) for x, z in st["pts"]], fill=col, width=max(1, int(st["w"] * S)))
 for sq in P.SQUARES:
-    poly(sq["poly"], fill=(220, 210, 185, 200))
+    poly(sq["poly"], fill=(190, 185, 175, 220) if sq["mat"] == "Cobblestone" else (220, 210, 185, 200))
+# 2026-12-16: the Rynek's paving tones, its furniture, the pond's boulders, the Forge's mill race, the street lamps
+TONE = dict(Limestone=(232, 224, 200), Pavement=(160, 160, 165), Cobblestone=(150, 145, 140))
+for v in P.PAVING:
+    if "poly" in v:
+        poly(v["poly"], fill=TONE[v["mat"]])
+    else:
+        d.line([px(x, z) for x, z in v["pts"]], fill=TONE[v["mat"]], width=max(1, int(v["w"] * S)))
 for r in P.RAMPS:
     d.line([px(x, z) for x, z, _ in r["pts"]], fill=(160, 150, 140), width=int(r["w"] * S))
 for b in P.BRIDGES:
@@ -73,6 +80,21 @@ for w in P.MARKET_WAYS:
     d.line([px(*w["a"]), px(*w["b"])], fill=(255, 255, 255, 60), width=max(1, int(w["w"] * S)))
 for m in P.MARKET:
     poly(list(P.market_poly(m).exterior.coords), fill=(90, 60, 30), outline=(255, 255, 255))
+for v in P.PLAZA:
+    r = {"planter": 2.5, "bench": 2, "Cart": 5}.get(v["kind"], 3)
+    col = {"planter": (40, 120, 40), "bench": (120, 80, 40)}.get(v["kind"], (90, 60, 30))
+    d.ellipse([px(v["x"] - r, v["z"] - r), px(v["x"] + r, v["z"] + r)], fill=col, outline=(0, 0, 0))
+for bx, bz, bs in P.MAGE_BOULDERS:
+    d.ellipse([px(bx - bs, bz - bs), px(bx + bs, bz + bs)], fill=(110, 105, 100), outline=(40, 40, 40))
+fr = P.FORGE_RACE
+d.line([px(fr["a"][0], fr["a"][1]), px(fr["b"][0], fr["b"][1])], fill=(110, 80, 50), width=max(2, int(fr["w"] * S)))
+import os
+import re
+_city = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "src", "shared", "Data", "Town",
+                          "city.luau"), encoding="utf-8").read()
+for m in re.finditer(r'kind = "(post|rampLantern)", x = ([-\d.]+), z = ([-\d.]+)', _city):
+    x, z = float(m.group(2)), float(m.group(3))
+    d.ellipse([px(x - 1.6, z - 1.6), px(x + 1.6, z + 1.6)], fill=(255, 220, 40), outline=(60, 40, 0))
 w = P.FORGE_WHEEL
 wf = P.front_of(w["rot"])  # the wheel's plane runs along the flow (local Z), its axle along local X
 d.line([px(w["x"] + wf[0] * w["r"], w["z"] + wf[1] * w["r"]), px(w["x"] - wf[0] * w["r"], w["z"] - wf[1] * w["r"])],

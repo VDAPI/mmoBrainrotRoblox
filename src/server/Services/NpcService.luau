@@ -47,6 +47,7 @@ local NpcService = {
 local TOLERANCE = 4
 -- The ground ray starts this far over the plan height: over a porch or stairs, under stall awnings and roofs.
 local RAY_OVER_PLAN = 6
+local RAY_OVER_FLOOR = 3 -- over a whole Blender building's floor under the figure (Data/Npcs position.floor)
 -- Lifts larger than this are reported once in the log (diagnostics for the owner).
 local REPORT_LIFT = 0.3
 
@@ -171,6 +172,11 @@ local function worldPosition(def: Npcs.NpcDef): Vector3
 	end
 	local planned = MapTerrain.height(def.map, def.position.x, def.position.z)
 	local fromY = if planned then planned + RAY_OVER_PLAN else nil
+	-- 2026-12-16 (Studio: the auctioneer stood inside her dais): the ray starts over a model's own floor under the figure
+	local floor = def.position.floor
+	if fromY and floor then
+		fromY = math.max(fromY, floor + RAY_OVER_FLOOR)
+	end
 	return WorldService.FloorAt(def.map, def.position.x, def.position.z, fromY)
 end
 

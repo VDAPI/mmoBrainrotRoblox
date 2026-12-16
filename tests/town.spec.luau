@@ -472,6 +472,50 @@ T.describe("Town plan", function()
 		end
 	end)
 
+	T.it("dresses the Rynek off its walks, the NPCs, the lamps, the signs and the buildings (2026-12-16)", function()
+		local rynek
+		for _, q in city.squares do
+			if q.id == "rynek" then
+				rynek = q
+			end
+		end
+		assert(rynek, "no Rynek")
+		local plaza = city.plaza or {}
+		T.expect(#plaza >= 10).toBe(true)
+		for i, p in plaza do
+			local what = `plaza {i} {p.kind}`
+			local w, d = TownTerrain.plazaSize(p.kind)
+			local reach = math.sqrt(w * w + d * d) / 2
+			T.expect({ what, TownGeom.inPoly(rynek.poly, p.x, p.z) }).toEqual({ what, true })
+			T.expect({ what, TownModels.inCore(p.x, p.z, reach) }).toEqual({ what, false })
+			for _, v in city.paving or {} do
+				local pts, vw = v.pts, v.w
+				if pts and vw then
+					local gap = TownGeom.lineDist(pts, p.x, p.z) - vw / 2 - reach
+					T.expect({ what, gap >= 1 }).toEqual({ what, true })
+				end
+			end
+			local far = function(label: string, x: number, z: number, min: number)
+				local dd = math.sqrt((p.x - x) ^ 2 + (p.z - z) ^ 2)
+				T.expect({ what, label, dd >= min }).toEqual({ what, label, true })
+			end
+			for id, spot in Town.allNpcSpots() do
+				far(`NPC {id}`, spot.x, spot.z, reach + 3)
+			end
+			for _, lamp in city.lamps do
+				far(`lamp {lamp.id}`, lamp.x, lamp.z, reach + 1)
+			end
+			for _, sign in TownSigns.list() do
+				far(`sign {sign.key}`, sign.x, sign.z, reach + 3)
+			end
+			far("fountain", city.fountain[1], city.fountain[2], reach + 12)
+			far("spawn", city.spawn.x, city.spawn.z, reach + 6)
+			for _, well in city.wells do
+				far("well", well[1], well[2], reach + 5)
+			end
+		end
+	end)
+
 	T.it("sets the Isle's market dense round the Cloth Hall, its props off the stalls and the walkways", function()
 		local isle, targ
 		for _, d in city.districts do

@@ -244,6 +244,9 @@ function BlueprintBuild.build(
 				table.insert(list, part)
 			end
 		end
+		if piece.tag == "barrier" then
+			part.Name = "Barrier" -- the gates' invisible walls (WorldBuilder.auditInvisible: intended)
+		end
 		if piece.tag and piece.tag ~= "barrier" then
 			part:SetAttribute("Fx", piece.tag)
 			part:SetAttribute("Build", build.name)

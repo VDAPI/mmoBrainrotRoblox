@@ -20,6 +20,7 @@ local models: { any } = {
 		rot = 180,
 		blend = 10,
 		special = { x = -220, z = -414, w = 30, d = 14 },
+		sign = { 11, -46 },
 		clear = {},
 	},
 	-- the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the upper town
@@ -69,6 +70,7 @@ local models: { any } = {
 		rot = 0,
 		blend = 10,
 		special = { x = 300, z = 102.5, w = 30, d = 26 },
+		sign = { 9.5, -25 },
 		clear = {},
 	},
 	-- the House of the Alchemists in the Herbalists' Lane of the lower town
@@ -81,6 +83,7 @@ local models: { any } = {
 		rot = 0,
 		blend = 10,
 		special = { x = -252, z = 235, w = 22, d = 20 },
+		sign = { 11, -34.5 },
 		clear = {},
 	},
 	-- the Hunters' Range on the hunters' hill by the Rabbit Postern, its antler gate west
@@ -93,26 +96,58 @@ local models: { any } = {
 		rot = 90,
 		blend = 6,
 		special = { x = 318, z = 267.5, w = 26, d = 16 },
+		sign = { 8.6, -38 },
 		clear = {},
 	},
-	-- the Mage's Spire on the Mage's Rock in the pond, its stairs at the end of the Mage's Bridge
+	-- the Mage's Spire on the Mage's Rock in the pond, south of the Mage's Bridge's end (2026-12-16: the Circle behind it shows from the bridge)
 	{
 		id = "wieza",
 		model = "city_magespire_01",
 		x = -84,
-		z = -284,
+		z = -260,
 		y = 22,
 		rot = 90,
 		blend = 8,
-		special = { x = -84, z = -284, w = 14, d = 14 },
+		special = { x = -84, z = -260, w = 14, d = 14 },
+		sign = { 10, -34 },
 		clear = {},
 	},
-	-- the Spire's Training Circle east of the Spire on the rock
-	{ id = "krag", model = "city_magecircle_01", x = -24, z = -284, y = 22, rot = 90, blend = 6, clear = {} },
+	-- the Spire's Training Circle north-east of the Spire on the rock, a path from the bridge round the Spire
+	{
+		id = "krag",
+		model = "city_magecircle_01",
+		x = -28,
+		z = -300,
+		y = 22,
+		rot = 90,
+		blend = 6,
+		sign = { 8.6, -20 },
+		clear = {},
+	},
 	-- the Dawn Garden on the pond's south-west shore, its stairs east to the shore lane
-	{ id = "sanktuarium", model = "city_sanctuary_01", x = -140, z = -168, y = 14, rot = 270, blend = 8, clear = {} },
+	{
+		id = "sanktuarium",
+		model = "city_sanctuary_01",
+		x = -140,
+		z = -168,
+		y = 14,
+		rot = 270,
+		blend = 8,
+		sign = { 12.5, -33 },
+		clear = {},
+	},
 	-- the Infirmary on the edge of the upper town, its stairs down to the lower town
-	{ id = "lecznica", model = "city_infirmary_01", x = -120, z = 116, y = 12.3, rot = 180, blend = 8, clear = {} },
+	{
+		id = "lecznica",
+		model = "city_infirmary_01",
+		x = -120,
+		z = 116,
+		y = 12.3,
+		rot = 180,
+		blend = 8,
+		sign = { 19.5, -19 },
+		clear = {},
+	},
 	-- the War Table on the market by the spawn, its stairs north to the spawn
 	{
 		id = "stol",
@@ -141,7 +176,17 @@ local models: { any } = {
 		clear = {},
 	},
 	-- the Ring of the Waystones inside the Merchants' Gate, its stairs on Ulica Kupiecka
-	{ id = "kamienie", model = "city_waystones_01", x = 404, z = 28, y = 2.4, rot = 180, blend = 6, clear = {} },
+	{
+		id = "kamienie",
+		model = "city_waystones_01",
+		x = 404,
+		z = 28,
+		y = 2.4,
+		rot = 180,
+		blend = 6,
+		sign = { 11.5, -18.5 },
+		clear = {},
+	},
 	-- the Cloth Hall on the Isle, its arcade south to the market of the stalls
 	{
 		id = "hala",
@@ -152,6 +197,7 @@ local models: { any } = {
 		rot = 270,
 		blend = 6,
 		special = { x = 20, z = -8, w = 58, d = 22 },
+		raise = true,
 		clear = {},
 	},
 	-- the Cathedral of Dawn on the high bank over the Royal Bridge, its stairs south to Ulica Królewska
@@ -164,7 +210,8 @@ local models: { any } = {
 		rot = 180,
 		blend = 8,
 		special = { x = -128, z = -22.8, w = 34, d = 60 },
-		sign = { 8, -60 },
+		sign = { 17, -60 },
+		npcs = { brother_anzelm = { p = { -5, 26, 10 }, look = { 0, 26 } } },
 		clear = {},
 	},
 	-- the House of Companies on the edge of the upper town, its stairs down to Ulica Wilcza
@@ -177,7 +224,7 @@ local models: { any } = {
 		rot = 180,
 		blend = 8,
 		special = { x = -336, z = -19.9, w = 30, d = 24 },
-		sign = { 9, -44 },
+		sign = { 11.2, -44 },
 		clear = {},
 	},
 }

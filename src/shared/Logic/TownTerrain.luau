@@ -260,6 +260,20 @@ TownTerrain.blockTop = if #PASSES > 0
 	end
 	else nil
 
+-- 2026-12-16: the footprint (w along local X, d along local Z) of a piece of the Rynek's furniture (Data/Town plaza;
+-- Logic/TownGen/Props plaza builds it to these sizes)
+local PLAZA_SIZE: { [string]: { number } } = {
+	planter = { 4, 4 },
+	bench = { 5, 1.6 },
+	Cart = { 10.5, 4.4 },
+	Barrels = { 6, 4.4 },
+	Crates = { 5.7, 3.5 },
+}
+function TownTerrain.plazaSize(kind: string): (number, number)
+	local s = PLAZA_SIZE[kind] or { 4, 4 }
+	return s[1], s[2]
+end
+
 -- Open walkable ground for placing a character (S21): inside the walls, not in the river, not inside a house,
 -- special building or stall footprint (with `margin` studs around it). Used to validate a saved logout position
 -- (an old position may now be inside a building) and admin teleports.
@@ -302,6 +316,13 @@ function TownTerrain.isOpen(x: number, z: number, margin: number?): boolean
 	-- R06 follow-up: the market props round the stalls
 	for _, mp in city.market do
 		if blocked(mp.x, mp.z, mp.w, mp.d, mp.rot) then
+			return false
+		end
+	end
+	-- 2026-12-16: the Rynek's furniture
+	for _, p in city.plaza or {} do
+		local w, d = TownTerrain.plazaSize(p.kind)
+		if blocked(p.x, p.z, w, d, p.rot) then
 			return false
 		end
 	end
@@ -396,6 +417,16 @@ local function hit(shapes: { Shape }, x: number, z: number): string?
 	return nil
 end
 
+-- 2026-12-16: the Rynek's paving in three tones, before the squares
+local PAVING: { Shape } = {}
+for _, v in city.paving or {} do
+	local poly, pts, w = v.poly, v.pts, v.w
+	if poly then
+		table.insert(PAVING, { box = boxOf(poly, 0), poly = poly, half = 0, value = v.mat })
+	elseif pts and w then
+		table.insert(PAVING, { box = boxOf(pts, w / 2), pts = pts, half = w / 2, value = v.mat })
+	end
+end
 local SQUARES = polys(city.squares, function(q)
 	return q.mat
 end)
@@ -452,7 +483,7 @@ function TownTerrain.materialAt(x: number, z: number, h: number, slope: number, 
 	end
 	local inside = TownGeom.inPoly(city.wall, x, z)
 	if inside then
-		local square = hit(SQUARES, x, z)
+		local square = hit(PAVING, x, z) or hit(SQUARES, x, z)
 		if square then
 			return square
 		end

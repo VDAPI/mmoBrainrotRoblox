@@ -71,7 +71,7 @@ export type Stall = { id: string, x: number, z: number, rot: number, color: stri
 -- X x Z, the same as Props.marketSize), front local -Z
 export type MarketProp = { kind: string, x: number, z: number, rot: number, w: number, d: number }
 -- `noSign` (owner 2026-12-15): a second NPC of a building (the forge's crafters); the building's sign stands by its lead
-export type Spot = { x: number, z: number, facing: number, at: string?, noSign: boolean? }
+export type Spot = { x: number, z: number, facing: number, at: string?, noSign: boolean?, floor: number? }
 export type District = { id: string, style: string, poly: { Vec2 } }
 
 export type Lot = {
@@ -119,9 +119,15 @@ export type City = {
 	specials: { Special },
 	stalls: { Stall },
 	market: { MarketProp },
+	-- 2026-12-16: the Rynek's paving in three tones (a poly, or a walk `pts` + `w`; TownTerrain before the squares) and
+	-- its furniture (Logic/TownGen/Props plaza: "planter", "bench", "Cart", "Barrels", "Crates")
+	paving: { { mat: string, poly: { Vec2 }?, pts: { Vec2 }?, w: number? } }?,
+	plaza: { { kind: string, x: number, z: number, rot: number } }?,
 	marketWays: { { id: string, a: Vec2, b: Vec2, w: number } },
 	-- R06 follow-up: the Forge's water wheel (axle height y over the water, radius r; Logic/TownGen/Props)
 	forgeWheel: { x: number, z: number, rot: number, y: number, r: number }?,
+	boulders: { { number } }?, -- 2026-12-16: { x, z, size } in the pond round the Mage's Rock
+	forgeRace: { a: { number }, b: { number }, w: number }?, -- 2026-12-16: the mill race to the Forge's wheel
 	npcs: { [string]: Spot },
 	spawn: Spot,
 	arena: { x: number, z: number, half: number, stands: number, exit: Vec2, duel: { Vec2 } },
@@ -217,6 +223,9 @@ export type TownModelPlace = {
 	special: { x: number, z: number, w: number, d: number }?, -- nil: a place with no generator building
 	noSign: boolean?, -- its NPCs get no signpost (the war table)
 	sign: { number }?, -- R06: the sign's Blender point instead of the model's own (geo.sign)
+	raise: boolean?, -- 2026-12-16: its ground never below the plan's (Logic/TownModels.ground)
+	-- 2026-12-16: NPC spots instead of the model's own (geo.npcs: { p = { x, y, floor z }, look = { x, y } })
+	npcs: { [string]: { p: { number }, look: { number } } }?,
 	move: { [string]: { x: number, z: number, rot: number } }?, -- other specials moved out of its way (the stable)
 	-- 2026-12-16: the tags of generated Builds (Logic/TownGen) the model replaces while it is present
 	props: { string }?,

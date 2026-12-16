@@ -219,7 +219,7 @@ T.describe("Level house pads (2026-10-31)", function()
 					end
 				end
 			end
-			T.expect(n > 200).toBe(true)
+			T.expect(n > 140).toBe(true) -- 2026-12-16: 149 lamps (was 256, docs/DECYZJE.md) and the wells
 		end
 	)
 end)

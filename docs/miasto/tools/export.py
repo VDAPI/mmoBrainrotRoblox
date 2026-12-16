@@ -102,8 +102,17 @@ lines += block("market", [dict(kind=m["kind"], x=m["x"], z=m["z"], rot=m["rot"],
                "the market props round the stalls (Logic/TownGen/Props.marketProp), footprint w x d, front local -Z")
 lines += block("marketWays", [dict(id=w["id"], a=list(w["a"]), b=list(w["b"]), w=w["w"]) for w in P.MARKET_WAYS],
                "the market's walkways (centre line a..b, width w): no stall or prop on them")
+lines += block("paving", [dict(mat=v["mat"], poly=pts2(v["poly"]) if "poly" in v else None,
+                                pts=pts2(v["pts"]) if "pts" in v else None, w=v.get("w")) for v in P.PAVING],
+               "the paving of the Rynek in three tones (poly, or a walk pts + w), before the squares' material")
+lines += block("plaza", [dict(kind=v["kind"], x=v["x"], z=v["z"], rot=v.get("rot", 0)) for v in P.PLAZA],
+               "the Rynek's furniture (Logic/TownGen/Props plaza): planter, bench, Cart / Barrels / Crates")
+lines += ["\t-- boulders in the pond round the Mage's Rock: { x, z, size } (Logic/TownGen/Props boulder)",
+          "\tboulders = " + lua([list(b) for b in P.MAGE_BOULDERS]) + ","]
 lines += ["\t-- the Forge's water wheel against the quay wall by the Water Gate (Logic/TownGen/Props waterWheel)",
           "\tforgeWheel = " + lua(P.FORGE_WHEEL) + ","]
+lines += ["\t-- the mill race from the Forge's wall to the wheel (Logic/TownGen/Props forgeRace): a / b = { x, z, floor y }",
+          "\tforgeRace = " + lua(dict(a=list(P.FORGE_RACE["a"]), b=list(P.FORGE_RACE["b"]), w=P.FORGE_RACE["w"])) + ","]
 lines += ["\t-- NPC spots: x, z, facing (deg, same convention as rot). Ground y comes from TownTerrain.heightAt.",
           "\t-- The NPCs of the whole Blender buildings come from the models (Data/Town applies Town/models).",
           "\tnpcs = {"]
@@ -163,6 +172,10 @@ for m in P.MODELS:
         item["arena"] = dict(x=m["arena"]["x"], z=m["arena"]["z"], exit=list(m["arena"]["exit"]))
     if m.get("sign"):
         item["sign"] = list(m["sign"])
+    if m.get("raise"):
+        item["raise"] = True
+    if m.get("npcs"):
+        item["npcs"] = m["npcs"]
     if m.get("noSign"):
         item["noSign"] = True
     if m.get("props"):

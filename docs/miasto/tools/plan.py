@@ -100,8 +100,59 @@ CHANNELS = [
     dict(id="eastArm", pts=[(15, -112), (64, -80), (84, -40), (84, 110), (64, 150), (15, 185)], w=28),
     dict(id="south", pts=[(15, 185), (30, 225), (38, 295), (80, 375), (128, 462), (150, 640)], w=50),
 ]
-LAKE = ellipse(-50, -288, 130, 92, 28)
-ROCK = ellipse(-50, -285, 79, 42, 24)
+def value_noise(x, z, seed=7):
+    """Smooth deterministic noise from sines, range about 0..1. Same formula in Luau (TerrainLayers.sineNoise)."""
+    return (0.5 + 0.22 * math.sin(0.9 * x + seed * 1.3) * math.cos(0.8 * z - seed * 0.7)
+            + 0.18 * math.sin(0.53 * (x + z) + seed * 2.1) + 0.1 * math.cos(1.7 * x - 1.1 * z + seed))
+
+
+# 2026-12-16 (Studio, plan B: the rock stood in the pond as a walled cylinder): the pond reaches 8 studs further south,
+# the Mage's Rock is a rough natural rock: a grassy top (22) round the Spire and its Circle, a grassy ledge (9) part way
+# down, rough slopes (Rock where steep) to a jagged shore, a few boulders in the water (MAGE_BOULDERS).
+LAKE = ellipse(-50, -280, 130, 100, 28)
+
+
+def _rough(poly, amp, seed, step=9.0, outward=False):
+    """The outline of `poly` pushed in and out along its normal by up to `amp` studs (smooth noise; only out when
+    `outward`), a vertex every ~`step` studs, simplified (a plateau has no holes)."""
+    ring = list(poly.exterior.coords)[:-1]
+    if poly.exterior.is_ccw:
+        ring.reverse()
+    pts = []
+    for i in range(len(ring)):
+        (ax, az), (bx, bz) = ring[i], ring[(i + 1) % len(ring)]
+        n = max(1, int(math.hypot(bx - ax, bz - az) / step))
+        for k in range(n):
+            pts.append((ax + (bx - ax) * k / n, az + (bz - az) * k / n))
+    out = []
+    for i, (x, z) in enumerate(pts):
+        (px, pz), (qx, qz) = pts[i - 1], pts[(i + 1) % len(pts)]
+        tx, tz = qx - px, qz - pz
+        ln = math.hypot(tx, tz) or 1.0
+        nx_, nz_ = -tz / ln, tx / ln  # outward for a clockwise ring
+        v = value_noise(x / 23.0, z / 23.0, seed) * 2 - 1
+        v += 0.5 * (value_noise(x / 7.0, z / 7.0, seed + 5) * 2 - 1)
+        d = amp * (abs(v) if outward else v)
+        out.append((round(x + nx_ * d, 1), round(z + nz_ * d, 1)))
+    g = Polygon(out).buffer(0)
+    if g.geom_type != "Polygon":
+        g = max(g.geoms, key=lambda q: q.area)
+    return Polygon(g.exterior).simplify(0.8, preserve_topology=True)
+
+
+# what the top must hold: the Spire's and the Circle's grids (Data/Town/Models, MODELS below), the Mage's Bridge's east
+# end and the walk between them (ROCK_PATHS)
+_ROCK_CORE = unary_union([box(-118, -290, -54, -230), box(-46, -318, -10, -282), box(-121, -292, -112, -256),
+                          LineString([(-119, -288), (-60, -294), (-49, -300)]).buffer(6)])
+# the Mage's Bridge comes in at 14..22 (Data/Town/BridgeModels mostMaga): the top starts at its east end (x -121), its
+# slopes stay under the deck (the top's edges 6.5 studs off the deck, the ledge 9 under its 14)
+_BRIDGE_NOTCH = box(-200, -294, -121, -274)
+ROCK_TOP_POLY = _rough(_ROCK_CORE.convex_hull.buffer(6, join_style=1), 5, 31, outward=True).difference(_BRIDGE_NOTCH)
+ROCK_SHELF_POLY = _rough(ROCK_TOP_POLY.buffer(11, join_style=1), 2.5, 37)
+ROCK_POLY = _rough(ROCK_TOP_POLY.buffer(16, join_style=1), 3, 43)
+ROCK_TOP = [(round(x, 1), round(z, 1)) for x, z in list(ROCK_TOP_POLY.exterior.coords)[:-1]]
+ROCK_SHELF = [(round(x, 1), round(z, 1)) for x, z in list(ROCK_SHELF_POLY.exterior.coords)[:-1]]
+ROCK = [(round(x, 1), round(z, 1)) for x, z in list(ROCK_POLY.exterior.coords)[:-1]]
 RIVER_MAIN = [(-150, -640), (-140, -474), (-122, -400), (-100, -350), (-50, -288), (22, -230), (15, -150),
               (15, -112), (-30, -80), (-44, -40), (-44, 110), (-30, 150), (15, 185), (30, 225), (38, 295), (80, 375),
               (128, 462), (150, 640)]
@@ -187,7 +238,8 @@ PLATEAUS = [
     dict(id="arena", poly=[(160, -345), (300, -350), (350, -285), (350, -115), (165, -115)], y=7, blend=12,
          edge="soft"),
     dict(id="hunters", poly=[(272, 205), (362, 205), (362, 300), (272, 300)], y=6, blend=40, edge="soft"),
-    dict(id="rock", poly=ROCK, y=22, blend=1.5, edge="cliff"),
+    dict(id="rockShelf", poly=ROCK_SHELF, y=9, blend=5, edge="soft"),
+    dict(id="rock", poly=ROCK_TOP, y=22, blend=8, edge="soft"),
     # R06: level ground under the gatehouses that stand off the terraces (the portal's arch, tests/portals W30)
     dict(id="gateEast", poly=_gate_pad(467, 60, 275), y=3, blend=14, edge="soft"),
     dict(id="gateSoutheast", poly=_gate_pad(356, 336, 226), y=3, blend=14, edge="soft"),
@@ -206,12 +258,6 @@ RAMPS = [
 def smoothstep(t):
     t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
-
-
-def value_noise(x, z, seed=7):
-    """Smooth deterministic noise from sines, range about 0..1. Same formula in Luau (TerrainLayers.sineNoise)."""
-    return (0.5 + 0.22 * math.sin(0.9 * x + seed * 1.3) * math.cos(0.8 * z - seed * 0.7)
-            + 0.18 * math.sin(0.53 * (x + z) + seed * 2.1) + 0.1 * math.cos(1.7 * x - 1.1 * z + seed))
 
 
 def _seg_nearest(px_, pz_, ax, az, bx, bz):
@@ -314,7 +360,7 @@ def model_grid(m):
 # X, d along local Z, centred on `sx`, `sz` Blender), drawn while the model is not imported.
 MODELS = [
     dict(id="kuznia", model="city_greatforge_01", x=-220, z=-396, rot=180, blend=10, special=(30, 14, 0, 18),
-         note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
+         sign=(11, -46), note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
     dict(id="donzon", model="city_barracks_01", x=-340, z=-184, rot=180, blend=10, special=(28, 28, 0, -1),
          note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
               "upper town"),
@@ -325,19 +371,20 @@ MODELS = [
                                                                                                     "tourneyFame"],
          note="the Champions' Square before the Ristalle's north gate (its stair and boards face the arena)"),
     dict(id="karczma", model="city_tavern_01", x=300, z=100, rot=0, blend=10, special=(30, 26, 0, 2.5),
-         note="the Inn on its mound south of Ulica Kupiecka, its stairs on the street"),
+         sign=(9.5, -25), note="the Inn on its mound south of Ulica Kupiecka, its stairs on the street"),
     dict(id="apteka", model="city_alchemy_01", x=-252, z=236, rot=0, blend=10, special=(22, 20, 0, -1),
-         note="the House of the Alchemists in the Herbalists' Lane of the lower town"),
+         sign=(11, -34.5), note="the House of the Alchemists in the Herbalists' Lane of the lower town"),
     dict(id="loza", model="city_archery_01", x=320, z=252, rot=90, blend=6, special=(26, 16, 15.5, -2),
-         note="the Hunters' Range on the hunters' hill by the Rabbit Postern, its antler gate west"),
-    dict(id="wieza", model="city_magespire_01", x=-84, z=-284, rot=90, blend=8, special=(14, 14, 0, 0),
-         note="the Mage's Spire on the Mage's Rock in the pond, its stairs at the end of the Mage's Bridge"),
-    dict(id="krag", model="city_magecircle_01", x=-24, z=-284, rot=90, blend=6,
-         note="the Spire's Training Circle east of the Spire on the rock"),
+         sign=(8.6, -38), note="the Hunters' Range on the hunters' hill by the Rabbit Postern, its antler gate west"),
+    dict(id="wieza", model="city_magespire_01", x=-84, z=-260, rot=90, blend=8, special=(14, 14, 0, 0),
+         sign=(10, -34), note="the Mage's Spire on the Mage's Rock in the pond, south of the Mage's Bridge's end "
+         "(2026-12-16: the Circle behind it shows from the bridge)"),
+    dict(id="krag", model="city_magecircle_01", x=-28, z=-300, rot=90, blend=6,
+         sign=(8.6, -20), note="the Spire's Training Circle north-east of the Spire on the rock, a path from the bridge round the Spire"),
     dict(id="sanktuarium", model="city_sanctuary_01", x=-140, z=-168, rot=270, blend=8,
-         note="the Dawn Garden on the pond's south-west shore, its stairs east to the shore lane"),
+         sign=(12.5, -33), note="the Dawn Garden on the pond's south-west shore, its stairs east to the shore lane"),
     dict(id="lecznica", model="city_infirmary_01", x=-120, z=116, rot=180, blend=8,
-         note="the Infirmary on the edge of the upper town, its stairs down to the lower town"),
+         sign=(19.5, -19), note="the Infirmary on the edge of the upper town, its stairs down to the lower town"),
     dict(id="stol", model="city_wartable_01", x=140, z=88, rot=0, blend=6, noSign=True,
          note="the War Table on the market by the spawn, its stairs north to the spawn"),
     dict(id="plac", model="city_pathsquare_01", x=-236, z=-60, rot=180, blend=8, y=15,
@@ -345,14 +392,14 @@ MODELS = [
     dict(id="tablica", model="city_huntboard_01", x=176, z=-36, rot=0, blend=4, y=3.6, props=["questboard"],
          noSign=True, note="the Board under the Antlers on the north side of the market"),
     dict(id="kamienie", model="city_waystones_01", x=404, z=28, rot=180, blend=6,
-         note="the Ring of the Waystones inside the Merchants' Gate, its stairs on Ulica Kupiecka"),
-    dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0),
+         sign=(11.5, -18.5), note="the Ring of the Waystones inside the Merchants' Gate, its stairs on Ulica Kupiecka"),
+    dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0), **{"raise": True},
          note="the Cloth Hall on the Isle, its arcade south to the market of the stalls"),
     dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=8, special=(34, 60, 0, 10.75),
-         sign=(8, -60),
+         sign=(17, -60), npcs={"brother_anzelm": dict(p=[-5, 26, 10], look=[0, 26])},
          note="the Cathedral of Dawn on the high bank over the Royal Bridge, its stairs south to Ulica Królewska"),
     dict(id="gildia", model="city_guildhall_01", x=-336, z=-24, rot=180, blend=8, special=(30, 24, 0, -4.1),
-         sign=(9, -44),
+         sign=(11.2, -44),
          note="the House of Companies on the edge of the upper town, its stairs down to Ulica Wilcza"),
 ]
 MODEL = {m["id"]: m for m in MODELS}
@@ -367,6 +414,24 @@ for _m in MODELS:
     _m["grid_poly"] = model_grid(_m)
 MODEL_CORES = unary_union([m["core_poly"] for m in MODELS])
 MODEL_GRIDS = unary_union([m["grid_poly"].buffer(m["blend"]) for m in MODELS])
+
+
+def model_own(m):
+    """The cells of a model's grid it shapes itself (nodes not NONE, Logic/TownModels), as one shape on the map."""
+    g = GEO[m["model"]]["grid"]
+    cells = []
+    for j in range(g["ny"]):
+        for i in range(g["nx"]):
+            if g["h"][j * g["nx"] + i] > -900:
+                bx, by = g["x0"] + i * g["step"], g["y0"] + j * g["step"]
+                h = g["step"] / 2
+                cells.append(model_rect(m, (bx - h, by - h, bx + h, by + h)))
+    return unary_union(cells)
+
+
+# 2026-12-16 (Studio, plan B: bare dark drops east of the Infirmary and the House of Companies): a retaining wall
+# gives way only where a model shapes the ground itself (its own grid cells and 2 studs), not over its whole grid
+MODEL_OWN = unary_union([model_own(m).buffer(2) for m in MODELS])
 
 # ---------------------------------------------------------------- streets and squares
 # kind: main (Cobblestone, 18), lane (Pavement, 10), alley (Ground, 5: paths). Points are polylines.
@@ -408,6 +473,11 @@ STREETS = [
     dict(id="sadowa", name="Sadowa", pts=[(-160, 180), (-160, 330)], w=10, kind="lane"),
     dict(id="podmurna", name="Podmurna", pts=[(-336, 50), (-380, 140), (-330, 250)], w=10, kind="lane"),
     dict(id="nadrzeczna", name="Nadrzeczna", pts=[(-70, 152), (-30, 230), (-2, 264)], w=10, kind="lane"),
+    # the Mage's Rock (2026-12-16): paths from the Mage's Bridge to the Spire's stairs and round it to the Circle
+    dict(id="sciezkaIglicy", name="Ścieżka Iglicy", pts=[(-119, -284), (-122, -272), (-119, -262)], w=5,
+         kind="alley"),
+    dict(id="sciezkaKregu", name="Ścieżka Kręgu", pts=[(-119, -284), (-104, -294), (-62, -295), (-49, -300)], w=5,
+         kind="alley"),
 ]
 STREET = {s["id"]: s for s in STREETS}
 
@@ -422,10 +492,16 @@ BRIDGES = [
 ]
 
 SQUARES = [
-    dict(id="rynek", name="Rynek", poly=[(106, -40), (262, -40), (262, 130), (106, 130)], mat="Limestone"),
+    dict(id="rynek", name="Rynek", poly=[(106, -40), (262, -40), (262, 130), (106, 130)], mat="Cobblestone"),
     dict(id="targ", name="Targ na Wyspie",
          poly=_clean([(-26, 42), (66, 42), (66, 120), (44, 150), (-4, 150), (-26, 120)], _WET.buffer(1)),
          mat="Limestone"),
+    # 2026-12-16 (Studio, plan B: the Cloth Hall's arcades looked on a strip of grass with a fence): a paved quay walk
+    # along both long sides of the hall, from its walls to the quays' parapets
+    dict(id="bulwarZachodni", name="Bulwar Sukienniczy Zachodni",
+         poly=_clean([(-40, -62), (0.5, -62), (0.5, 42), (-40, 42)], _WET.buffer(1)), mat="Cobblestone"),
+    dict(id="bulwarWschodni", name="Bulwar Sukienniczy Wschodni",
+         poly=_clean([(39.5, -62), (80, -62), (80, 42), (39.5, 42)], _WET.buffer(1)), mat="Cobblestone"),
     dict(id="placKatedralny", name="Plac Katedralny", poly=[(-160, 40), (-74, 40), (-74, 72), (-160, 72)],
          mat="Limestone"),
     dict(id="placCzempionow", name="Plac Czempionów",
@@ -557,7 +633,8 @@ NPCS = {
 }
 NPC_AT = {"banker": "ratusz", "merchant": "stall_merchant", "backpacker": "stall_backpacker", "fence": "zbrojownia"}
 # Master Eldwin (the oblivion scrolls) leaves the temple steps for the Cathedral of Dawn, opposite Brother Anzelm.
-_tx, _tz = model_point(MODEL["swiatynia"], 8.5, 26)
+# 2026-12-16 (Studio): both in the nave 5 studs off its axis, before the pillars (8.5 off), seen from the door.
+_tx, _tz = model_point(MODEL["swiatynia"], 5, 26)
 NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), 90)
 NPC_AT["teacher"] = "swiatynia"
 SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
@@ -566,12 +643,58 @@ SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle
 # the Water Gate, its axle (local X, rot 14 = the wall's normal) into the wall, the foot 1 under the water, the top 2
 # under the terrace. Props.waterWheel builds it; the wall face stands at local x -3.8.
 FORGE_WHEEL = dict(x=-145.5, z=-438.6, rot=14, y=5.5, r=6.5)
+# 2026-12-16 (Studio: the wheel stood far from the Forge): a wooden mill race on posts from the Forge's east wall over
+# the terrace to the quay, pouring onto the wheel's top (Logic/TownGen/Props forgeRace). a / b = { x, z, trough floor y }
+FORGE_RACE = dict(a=(-173.5, -433.0, 20.2), b=(-145.5, -438.6, 13.8), w=2.6)
 
 ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -116), duel=((235, -200), (285, -200)))
 SELECT_CAMERA = dict(eye=(240, 70, 170), look=(-60, 14, -20))
 
+# 2026-12-16: boulders in the pond round the Mage's Rock (Logic/TownGen/Props boulder): x, z, size; off the Mage's
+# Bridge and the inflow
+def _boulders():
+    out = []
+    ring = list(ROCK_POLY.exterior.coords)[:-1]
+    per = ROCK_POLY.exterior.length
+    rr = random.Random(9)
+    for k in range(11):
+        pt = ROCK_POLY.exterior.interpolate(per * (k + rr.random() * 0.5) / 11)
+        c = ROCK_POLY.centroid
+        dx, dz = pt.x - c.x, pt.y - c.y
+        ln = math.hypot(dx, dz)
+        off = rr.uniform(2.5, 6.5)
+        x, z = pt.x + dx / ln * off, pt.y + dz / ln * off
+        if abs(z + 284) < 12 and x < -100 or math.hypot(x + 100, z + 350) < 30 or not LAKE_POLY.buffer(-4).contains(
+                Point(x, z)):
+            continue
+        out.append((round(x, 1), round(z, 1), round(rr.uniform(2.2, 4.2), 1)))
+    return out
+
+
+MAGE_BOULDERS = _boulders()
+
 FOUNTAIN = (176, 20)
-WELLS = [(300, 180), (-300, 110), (120, -176), (-200, 260), (-380, -110), (104, 292)]
+WELLS = [(300, 180), (-300, 110), (120, -176), (-200, 260), (-380, -110), (104, 292), (238, 100)]
+
+# 2026-12-16 (Studio, plan B: the Rynek was a bare plain of sand before the spawn): its paving in three tones (the
+# square's grey cobbles, a light walk from the Merchants' Bridge to Ulica Kupiecka and up to Turniejowa and Młyńska,
+# slabs round the fountain), read by TownTerrain.materialAt before the squares; and its furniture (PLAZA): trees in
+# stone planters, benches, a cart with barrels and crates, a well (WELLS), off the walks.
+PAVING = [
+    dict(mat="Limestone", pts=[(106, 56), (262, 56)], w=12),
+    dict(mat="Limestone", pts=[(196, -40), (196, 56), (160, 130)], w=10),
+    dict(mat="Pavement", poly=[(round(FOUNTAIN[0] + 21 * math.cos(a * math.tau / 12), 1),
+                               round(FOUNTAIN[1] + 21 * math.sin(a * math.tau / 12), 1)) for a in range(12)]),
+]
+# kind: planter (a stone planter with a tree), bench (facing rot), Cart / Barrels / Crates (Data/Kit prop:market<Kind>)
+PLAZA = [
+    dict(kind="planter", x=222, z=12), dict(kind="planter", x=252, z=12), dict(kind="planter", x=222, z=40),
+    dict(kind="planter", x=252, z=40), dict(kind="bench", x=237, z=10, rot=180), dict(kind="bench", x=237, z=42, rot=0),
+    dict(kind="planter", x=118, z=4), dict(kind="planter", x=118, z=34), dict(kind="bench", x=152, z=20, rot=90),
+    dict(kind="planter", x=118, z=122), dict(kind="planter", x=178, z=122), dict(kind="bench", x=128, z=122, rot=0),
+    dict(kind="Cart", x=250, z=78, rot=90), dict(kind="Barrels", x=252, z=118, rot=0),
+    dict(kind="Crates", x=222, z=118, rot=0),
+]
 CEMETERY = [(-172, -132), (-100, -132), (-100, -92), (-172, -92)]
 
 # ---------------------------------------------------------------- districts (lot styles)
@@ -794,7 +917,7 @@ def _merge_samples(samples, kind, max_len=24.0):
 def _skip_wall(x, z):
     """No wall where a model shapes the ground, on a bridge's ends or by the mill's wheel."""
     p = Point(x, z)
-    if MODEL_GRIDS.contains(p) or BRIDGE_ZONE.contains(p):
+    if MODEL_OWN.contains(p) or BRIDGE_ZONE.contains(p):
         return True
     mill = next(s for s in SPECIALS if s["id"] == "mlyn")
     return math.hypot(x - mill["x"], z - mill["z"]) < 18

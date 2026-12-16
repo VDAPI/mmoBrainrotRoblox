@@ -42,7 +42,9 @@ export type NpcDef = {
 	greetingKey: string,
 	services: { Service },
 	shop: string?, -- Data/Shops id for the "shop" service
-	position: { x: number, z: number },
+	-- `floor`: the map-relative floor of a whole Blender building under the figure (its dais, its upper floor): the
+	-- server's floor ray starts above it (NpcService), never inside a piece of the model's collision (2026-12-16)
+	position: { x: number, z: number, floor: number? },
 	facing: number, -- yaw in degrees
 	colors: { body: string, accent: string },
 	icon: string, -- glyph shown above the head
@@ -68,7 +70,7 @@ local LIST: { NpcDef } = {}
 local function npc(def: NpcDef)
 	local spot = if def.map == "city" then Town.npcSpot(def.id) else nil
 	if spot then
-		def.position = { x = spot.x, z = spot.z }
+		def.position = { x = spot.x, z = spot.z, floor = spot.floor }
 		def.facing = spot.facing
 	end
 	table.insert(LIST, def)

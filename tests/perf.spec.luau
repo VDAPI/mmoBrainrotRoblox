@@ -76,7 +76,8 @@ T.describe("Map budgets per 128-stud cell (W29)", function()
 
 	T.it("the city at night lit far fewer lamps before the light budget than a phone lights now", function()
 		local r = report("city")
-		T.expect(PerfCells.lightsBefore(r, "mid") > 100).toBe(true)
+		-- 2026-12-16: 153 street lamps (was 256, docs/DECYZJE.md): 86 lit at once before the budget (was 120)
+		T.expect(PerfCells.lightsBefore(r, "mid") > 70).toBe(true)
 		T.expect(PerfCells.lightsOn(r, "low", "mid") <= 16).toBe(true)
 	end)
 

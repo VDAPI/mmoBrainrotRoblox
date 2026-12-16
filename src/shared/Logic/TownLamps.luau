@@ -21,11 +21,22 @@ export type Lamp = { id: string, kind: "post" | "rampLantern", x: number, z: num
 
 local TownLamps = {}
 
-TownLamps.SPACING = 24 -- along a street, alternating sides
-TownLamps.COVER = 18 -- no point of a street centre line farther than this from a lamp
+-- 2026-12-16 (Studio, plan B: 256 lamps, 1280 server parts, a forest of posts on the squares): sparser along the
+-- streets (was 24 / 18), squares lit from their edge only, nothing in a model's way in, a gate's passage or by a
+-- bridge's end (the Blender bridges carry their own lamps)
+TownLamps.SPACING = 36 -- along a street, alternating sides
+TownLamps.COVER = 26 -- no point of a street centre line farther than this from a lamp
 TownLamps.MIN_GAP = 10 -- between two lamps
 TownLamps.STEP = 2 -- sampling step of the street centre lines
 TownLamps.MODEL_MARGIN = 6 -- studs a lamp keeps from a Blender building's core rects
+TownLamps.ENTRANCE_MARGIN = 2 -- studs a lamp keeps from a model's way in (Logic/TownModels.entranceLane)
+TownLamps.BRIDGE_END = 8 -- studs a lamp keeps from a bridge's end (its own lamps stand there)
+TownLamps.GATE_THROAT = 9 -- half width of a gate's passage (the gate to 8 studs past its arrival point) kept clear
+TownLamps.SQUARE_EDGE = 4 -- a lamp on a square stands within this many studs of its edge
+-- the most lamps on (or within SQUARE_EDGE of) a square, by its area
+function TownLamps.squareCap(area: number): number
+	return if area < 1500 then 2 elseif area < 10000 then 4 else 8
+end
 
 -- Sample points of every street centre line (x, z), STEP studs apart, ends included.
 function TownLamps.samples(city: any): { Vec2 }
@@ -107,6 +118,10 @@ local function makeChecker(city: any)
 		table.insert(points, { w[1], w[2], 5 })
 	end
 	table.insert(points, { city.fountain[1], city.fountain[2], 13 })
+	-- 2026-12-16: the Rynek's furniture (planters, benches, the cart)
+	for _, p in city.plaza or {} do
+		table.insert(points, { p.x, p.z, if p.kind == "Cart" then 8 else 4.5 })
+	end
 	table.insert(points, { city.spawn.x, city.spawn.z, 6 })
 	for _, lot in city.lots do
 		local dx, dz = TownGeom.door(lot.x, lot.z, lot.d, lot.rot)
@@ -164,6 +179,36 @@ local function makeChecker(city: any)
 		if TownModels.inCore(x, z, if tight then 1 else TownLamps.MODEL_MARGIN) then
 			return false
 		end
+		if TownModels.inEntrance(x, z, TownLamps.ENTRANCE_MARGIN) then
+			return false
+		end
+		for _, g in city.gates do
+			local gx, gz = g.arrive[1] - g.x, g.arrive[2] - g.z
+			local len = math.sqrt(gx * gx + gz * gz)
+			local ex, ez = g.arrive[1] + gx / len * 8, g.arrive[2] + gz / len * 8
+			if TownGeom.segDist(g.x, g.z, ex, ez, x, z) < TownLamps.GATE_THROAT then
+				return false
+			end
+		end
+		for _, b in city.bridges do
+			local fx, fz = TownGeom.front(b.rot)
+			local rx, rz = -fz, fx
+			for _, e in { -1, 1 } do
+				local ex, ez = b.x + fx * e * b.len / 2, b.z + fz * e * b.len / 2
+				local hw = b.w / 2
+				if
+					TownGeom.segDist(ex - rx * hw, ez - rz * hw, ex + rx * hw, ez + rz * hw, x, z)
+					< TownLamps.BRIDGE_END
+				then
+					return false
+				end
+			end
+		end
+		for _, sq in city.squares do
+			if TownGeom.inPoly(sq.poly, x, z) and TownGeom.edgeDist(sq.poly, x, z) > TownLamps.SQUARE_EDGE then
+				return false
+			end
+		end
 		for _, p in points do
 			if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < p[3] * p[3] then
 				return false
@@ -219,8 +264,38 @@ end
 function TownLamps.place(city: any): { Lamp }
 	local free = makeChecker(city)
 	local lamps: { Lamp } = {}
+	-- the squares with their lamp caps (TownLamps.squareCap)
+	local squares = {}
+	for _, sq in city.squares do
+		local area = 0
+		local poly = sq.poly
+		for i = 1, #poly do
+			local a, b = poly[i], poly[i % #poly + 1]
+			area += a[1] * b[2] - b[1] * a[2]
+		end
+		table.insert(squares, { poly = poly, cap = TownLamps.squareCap(math.abs(area) / 2) })
+	end
+	local function onSquare(poly: { Vec2 }, x: number, z: number): boolean
+		return TownGeom.inPoly(poly, x, z) or TownGeom.edgeDist(poly, x, z) <= TownLamps.SQUARE_EDGE
+	end
 	local function spaced(x: number, z: number, gap: number): boolean
-		return TownLamps.nearest(lamps, x, z) >= gap
+		if TownLamps.nearest(lamps, x, z) < gap then
+			return false
+		end
+		for _, sq in squares do
+			if onSquare(sq.poly, x, z) then
+				local n = 0
+				for _, l in lamps do
+					if onSquare(sq.poly, l.x, l.z) then
+						n += 1
+					end
+				end
+				if n >= sq.cap then
+					return false
+				end
+			end
+		end
+		return true
 	end
 	local function add(x: number, z: number, kind: "post" | "rampLantern", rot: number)
 		table.insert(lamps, { id = "", kind = kind, x = round1(x), z = round1(z), rot = rot })
@@ -288,16 +363,7 @@ function TownLamps.place(city: any): { Lamp }
 			end
 		end
 	end
-	-- 4. bridges: one lamp at each end, on alternate sides
-	for _, b in city.bridges do
-		local fx, fz = TownGeom.front(b.rot) -- along the bridge (its local -Z)
-		for i, e in { -1, 1 } do
-			local side = if i == 1 then 1 else -1
-			local ex, ez = b.x + fx * e * (b.len / 2 + 2), b.z + fz * e * (b.len / 2 + 2)
-			local x, z = ex - fz * side * (b.w / 2 + 1.5), ez + fx * side * (b.w / 2 + 1.5)
-			try(x, z, fx * e, fz * e, 6, TownLamps.MIN_GAP, b.x, b.z)
-		end
-	end
+	-- 4. (2026-12-16: none at the bridges' ends any more, the Blender bridges carry their own lamps there)
 	-- 5. the stall rows (R06 follow-up: the herringbone rows of the Isle run north-south, a row = the stalls of one x
 	-- or one z, turned alike): a lamp on the row's line in every gap wider than 14 studs (the cross passages), none at the row ends
 	-- (the aisles and the bridge way stay clear)
@@ -320,8 +386,27 @@ function TownLamps.place(city: any): { Lamp }
 			try(mx, mz, fx, fz, 2, TownLamps.MIN_GAP, mx + fx * 6, mz + fz * 6)
 		end
 	end
-	-- 6. corners of the squares, 5 studs in toward the middle
+	-- 6. corners of the squares without a street across them (the market), 3 studs in toward the middle; a square a
+	-- street crosses gets its lamps on its edge from the street passes below (2026-12-16: Plac Katedralny had 8)
 	for _, sq in city.squares do
+		local crossed = false
+		for _, street in city.streets do
+			for _, p in street.pts do
+				if TownGeom.inPoly(sq.poly, p[1], p[2]) and TownGeom.edgeDist(sq.poly, p[1], p[2]) > 2 then
+					crossed = true
+				end
+			end
+			local pts = street.pts
+			for i = 1, #pts - 1 do
+				local mx, mz = (pts[i][1] + pts[i + 1][1]) / 2, (pts[i][2] + pts[i + 1][2]) / 2
+				if TownGeom.inPoly(sq.poly, mx, mz) and TownGeom.edgeDist(sq.poly, mx, mz) > 2 then
+					crossed = true
+				end
+			end
+		end
+		if crossed then
+			continue
+		end
 		local cx, cz = 0, 0
 		for _, v in sq.poly do
 			cx += v[1] / #sq.poly
@@ -331,7 +416,7 @@ function TownLamps.place(city: any): { Lamp }
 			local dx, dz = cx - v[1], cz - v[2]
 			local len = math.sqrt(dx * dx + dz * dz)
 			if len > 8 then
-				try(v[1] + dx / len * 5, v[2] + dz / len * 5, dx / len, dz / len, 4, 14, cx, cz)
+				try(v[1] + dx / len * 3, v[2] + dz / len * 3, dx / len, dz / len, 2, 14, cx, cz)
 			end
 		end
 	end

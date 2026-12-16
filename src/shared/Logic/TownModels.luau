@@ -77,6 +77,11 @@ function TownModels.ground(x: number, z: number, h: number): (number?, boolean)
 		local bx, by = ModelFrame.toLocal(model, x, z)
 		local d = gridDist(model, bx, by)
 		local rel, own = gridAt(model, bx, by, h - model.y)
+		-- 2026-12-16 (Studio, plan B: the Cloth Hall's grid of plan A fell to the river, under the water of the Isle's
+		-- edge): a `raise` model's ground never goes below the plan's
+		if (model :: any).raise then
+			rel = math.max(rel, h - model.y)
+		end
 		if not own then
 			continue -- only nodes the model leaves to the plan (round a building without its own ground)
 		elseif d <= 0 then
@@ -128,6 +133,60 @@ function TownModels.sign(model: Model): (number, number, number)
 	local p = (model :: any).sign or model.geo.sign
 	local x, z = ModelFrame.point(model, p[1], p[2])
 	return x, z, model.rot
+end
+
+-- 2026-12-16 (Studio, plan B: the cathedral's, the guildhall's and the infirmary's signs stood on their stairs): the
+-- way in before a model in Blender units { x0, y0, x1, y1 }: its core rect nearest the arrival point (the stairs or
+-- the porch), stretched out to `LANE_AHEAD` studs past the arrival. A front wider than LANE_WIDE (a yard's whole side)
+-- keeps only its middle LANE_DOOR studs. No signpost board and no street lamp stands in it (tests/townmodels).
+TownModels.LANE_AHEAD = 4
+TownModels.LANE_WIDE = 30
+TownModels.LANE_DOOR = 12
+function TownModels.entranceLane(model: Model): { number }
+	local ax, ay = model.geo.arrive[1], model.geo.arrive[2]
+	local best, bestD = model.geo.core[1], math.huge
+	for _, r in model.geo.core do
+		local cx, cy = math.clamp(ax, r[1], r[3]), math.clamp(ay, r[2], r[4])
+		local d = (cx - ax) ^ 2 + (cy - ay) ^ 2
+		if d < bestD then
+			best, bestD = r, d
+		end
+	end
+	local r = best
+	local cx, cy = (r[1] + r[3]) / 2, (r[2] + r[4]) / 2
+	local ahead = TownModels.LANE_AHEAD
+	local function narrow(a: number, b: number): (number, number)
+		if b - a > TownModels.LANE_WIDE then
+			local mid = (a + b) / 2
+			return mid - TownModels.LANE_DOOR / 2, mid + TownModels.LANE_DOOR / 2
+		end
+		return a, b
+	end
+	if math.abs(ax - cx) > math.abs(ay - cy) then
+		local y0, y1 = narrow(r[2], r[4])
+		if ax < cx then
+			return { math.min(ax - ahead, r[1]), y0, r[3], y1 }
+		end
+		return { r[1], y0, math.max(ax + ahead, r[3]), y1 }
+	end
+	local x0, x1 = narrow(r[1], r[3])
+	if ay < cy then
+		return { x0, math.min(ay - ahead, r[2]), x1, r[4] }
+	end
+	return { x0, r[2], x1, math.max(ay + ahead, r[4]) }
+end
+
+-- Is the map point in the way in before any model (TownModels.entranceLane, grown by `margin` studs)?
+function TownModels.inEntrance(x: number, z: number, margin: number?): boolean
+	local m = margin or 0
+	for _, model in Town.models do
+		local bx, by = ModelFrame.toLocal(model, x, z)
+		local r = TownModels.entranceLane(model)
+		if bx >= r[1] - m and bx <= r[3] + m and by >= r[2] - m and by <= r[4] + m then
+			return true
+		end
+	end
+	return false
 end
 
 -- The arrival point before the building (Map Stone, /tp) and the point to face (its origin).

@@ -101,6 +101,9 @@
   Mapy (targ, Wysoki Brzeg, mosty, Staw Maga) nieobejrzane w Studio (kąty i kotwice modeli kramów, kręcenie koła,
   lądowania). Malowany obrazek mapy miasta stary (odrzucany, okno rysuje szkic); nowy obrazek = nowy zrzut i import
   (`wiki/public/img/maps/city.svg` ma już kadr 1200).
+  Poprawki po przeglądzie Studio (2026-12-16): powłoka miasta ok. 8050 części (było 9205, cel ≤ 8200 bez mostów),
+  153 latarnie, szyldy z boku schodów, Selma na podeście, skała Maga, bruk Rynku; nieobejrzane ponownie w Studio
+  (Sukiennice podniesione `raise`, nowe mury oporowe przy Lecznicy i Domu Kompanii, młynówka Kuźni, kępy z kitu).
 - **Miasto R03 (2026-12-16):** karczma, Dom Alchemików, strzelnica, Iglica, Krąg Ćwiczebny, Ogród Świtu, lecznica
   i Stół Wojenny czekają na wgranie (`do_wgrania/miasto-R03`); nieobejrzane w Studio (kolizja liczona z siatek,
   NPC na podłogach, chowanie `dach_*` w karczmie i u alchemików, światła). Kit R03 (latarnia uliczna, 4 świerki, odcinek muru, baszta, barbakan) wpięty w `Data/Kit`, też czeka

@@ -355,7 +355,10 @@ local function field(f: any, ground: Ground): Build
 	end
 	local crop = CROPS[f.crop]
 	if crop then
-		for _, r in Fill.rows(lp, f.rows, crop.gap, 1.2) do
+		-- 2026-12-16 (Studio, plan B: the city over its part limit): every other row is the client's detail (built near
+		-- the camera, TownDetailController); from afar the field reads by its painted ground and the server's rows
+		for ri, r in Fill.rows(lp, f.rows, crop.gap, 1.2) do
+			local lod: Blueprint.Lod = if ri % 2 == 0 then "detail" else "shell"
 			local len = math.sqrt((r[3] - r[1]) ^ 2 + (r[4] - r[2]) ^ 2)
 			local n = math.max(1, math.ceil(len / 22))
 			for k = 0, n - 1 do
@@ -370,28 +373,33 @@ local function field(f: any, ground: Ground): Build
 					gy(bx, bz) + crop.h / 2 - 0.2,
 					bz,
 					crop.w,
-					s({ c = bp:jitter(crop.c, 0.06), m = crop.m }),
+					s({ c = bp:jitter(crop.c, 0.06), m = crop.m }, lod),
 					crop.h
 				)
 			end
 		end
 	else
-		for i, p in Fill.scatter(lp, bp.rng, 7, 2) do
-			if i > 12 then
+		-- 2026-12-16 (Studio: grass cubes): fallow land grows clumps of wild flowers (the kit's undergrowth)
+		for i, p in Fill.scatter(lp, bp.rng, 9, 2) do
+			if i > 8 then
 				break
 			end
-			bp:rbox(
-				1.4,
-				1.2,
-				1.4,
+			local y = gy(p[1], p[2])
+			bp:beginKit("under:wildflowers", p[1], y, p[2], 1, "detail")
+			bp:add(
+				"ball",
+				1.8,
+				0.9,
+				1.8,
 				p[1],
-				gy(p[1], p[2]) + 0.4,
+				y + 0.3,
 				p[2],
 				0,
-				bp.rng:float(0, 90),
 				0,
-				s({ c = bp:jitter("#8A9A50", 0.12), m = "Grass" }, "detail")
+				0,
+				s({ c = bp:jitter("#8A9A50", 0.12), m = "LeafyGrass" }, "detail")
 			)
+			bp:endKit()
 		end
 	end
 	return { name = f.id, bp = bp, at = { x = cx, y = y0, z = cz, rot = 0 }, tag = "field" }

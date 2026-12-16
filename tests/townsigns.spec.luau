@@ -45,7 +45,10 @@ describe("Town signs", function()
 			local model = Town.model(sign.at)
 			if model then
 				local ax, az = TownModels.arrive(model)
-				expect(math.sqrt((ax - sign.x) ^ 2 + (az - sign.z) ^ 2) <= 12).toBe(true)
+				-- 2026-12-16: beside the stairs (off TownModels.entranceLane): wide stairs push it farther out
+				local lane = TownModels.entranceLane(model)
+				local reach = math.max(12, math.min(lane[3] - lane[1], lane[4] - lane[2]) / 2 + 9)
+				expect(math.sqrt((ax - sign.x) ^ 2 + (az - sign.z) ^ 2) <= reach).toBe(true)
 			else
 				expect(nearest <= TownSigns.SIDE * 2 + 0.01).toBe(true)
 			end

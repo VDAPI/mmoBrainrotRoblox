@@ -409,8 +409,10 @@ end
 -- 2026-12-09 (owner: floating on invisible things): the invisible parts that collide, by name, except the intended
 -- ones (map edge walls, a portal's unseen pillars, a sign's post and board, a kit model's kept hidden pieces,
 -- Logic/KitCollision). Run once every map stands; a warning in the Output names what to look at.
+-- 2026-12-16 (Studio, plan B): the collision pieces of the whole Blender buildings and bridges ("Collide" in
+-- TownModelCollision_*, Util/TownModels) and the gates' barriers ("Barrier", Logic/TownGen/Structures) are intended too.
 local INTENDED_INVISIBLE: { [string]: boolean } =
-	{ Boundary = true, Pillar = true, Lintel = true, Post = true, Board = true }
+	{ Boundary = true, Pillar = true, Lintel = true, Post = true, Board = true, Collide = true, Barrier = true }
 
 function WorldBuilder.auditInvisible(root: Instance): { [string]: number }
 	local found: { [string]: number } = {}

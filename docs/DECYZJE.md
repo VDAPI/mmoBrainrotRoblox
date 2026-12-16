@@ -8027,3 +8027,17 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Łąki (1608, 0), Bór (-400, -1952) (siatka 4 st.). Portale city↔meadows i city↔duskwood znikają, zastępują je
   przejścia z `Data/WorldWays` (brama wschodnia → kanion Łąk, brama NW → Wilczy Wąwóz). `location.map` ustawia
   `RegionWatcherService` po pozycji (histereza 24 st.). Pisarze terenu przycinają margines na stykach (`WorldSeam`).
+- 2026-12-16 (miasto R06, poprawki po Studio): latarnie miejskie co 36 studów (zasięg 26, było 24/18; 153 zamiast 256,
+  najciemniejszy punkt 24,5); nie stoją w pasie wejścia modelu (`TownModels.entranceLane`), w gardle bramy (9), 8 studów
+  od końca mostu, w głębi placów (> 4 od krawędzi) ani na propach Rynku; plac ma limit 2/4/8 latarni wg pola. `lotpads`
+  sprawdzonych podstaw latarni i studni > 140 (było > 200), `perf` świateł przed wymianą > 70 (było > 100) – mniej latarni, nie słabszy test.
+- 2026-12-16 (miasto R06, poprawki): szyld nigdy w pasie przed wejściem modelu (test `townmodels`); `townsigns` zasięg
+  do miejsca przybycia max(12, pół pasa + 9). Co drugi rząd upraw i nieużytki za murem to detal klienta (pola 1257 → 645
+  części powłoki); kępy na łąkach i ugorach z kitu `under:bush`/`under:wildflowers` (lista `city`). Budżet powłoki miasta
+  `PerfBudgets` 6500 → 5800 (jest 5458).
+- 2026-12-16 (miasto R06, poprawki): Sukiennice `raise` (teren nie wyżej niż posadzka hali), bulwary wzdłuż obu boków
+  Wyspy; Iglica i Krąg na skale Maga przesunięte (z −284 → −260, Krąg −28,−300), skała z nierównym obrysem, półką y9
+  i głazami (tag `rocks`); mury oporowe liczą tylko własne komórki siatki modelu (`MODEL_OWN`), więc stają przy
+  Lecznicy i Domu Kompanii. NPC ze `floor` w punkcie modelu: promień od podłogi + 3 (Selma na podeście). Audyt
+  niewidzialnych pomija `Collide` (kolizja modeli) i `Barrier` (bariery bram).
+- 2026-12-16 (miasto R06, poprawki): mniejszy Staw Maga zostawia miejsce na 6 sadów więcej (52, `cityseason`).

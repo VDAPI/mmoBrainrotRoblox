@@ -106,11 +106,12 @@ function Props.marketSize(kind: string): (number, number)
 	return size[1], size[3]
 end
 
-function Props.marketProp(bp: BP, kind: string, x: number, y: number, z: number, ry: number)
+function Props.marketProp(bp: BP, kind: string, x: number, y: number, z: number, ry: number, lod: Blueprint.Lod?)
 	local size = MARKET[kind]
 	assert(size, `Props.marketProp: no market prop {kind}`)
+	local l: Blueprint.Lod = lod or "shell"
 	bp:push(x, y, z, 0, ry, 0)
-	bp:beginProp("prop:market" .. kind, 0, 0, 0, 1, "shell")
+	bp:beginProp("prop:market" .. kind, 0, 0, 0, 1, l)
 	bp:box(
 		size[1] * 0.8,
 		size[2] * 0.6,
@@ -118,7 +119,7 @@ function Props.marketProp(bp: BP, kind: string, x: number, y: number, z: number,
 		0,
 		size[2] * 0.3,
 		0,
-		o(Palette.planks[1], "shell", { q = true })
+		o(Palette.planks[1], l, { q = true, col = l == "shell" })
 	)
 	bp:endKit()
 	bp:pop()
@@ -695,6 +696,122 @@ end
 -- wall below the forge's terrace by the Water Gate: the axle along local X into the wall (local -X), the wheel turning
 -- in the channel (undershot). Tags "wheel" / "wheelAxle": TownFxController spins it like the mill's wheel. `y` is
 -- the axle's height (the plan puts the wheel's foot in the water), `r` the wheel's radius.
+-- 2026-12-16 (Studio, plan B: the Mage's Rock stood in the pond like a walled cylinder): a boulder in the water round
+-- the rock, its foot on the bed and its back 1..2 studs out of the water; one shell stone, a smaller one leaning on it
+-- (detail). `b` = { x, z, size }.
+local BOULDER = { c = "#6A6560", m = "Slate" }
+local function boulder(b: { number }, i: number, ground: Ground): Build
+	local x, z, s = b[1], b[2], b[3]
+	local bp = Blueprint.new(9100 + i)
+	local bed = ground(x, z)
+	local top = 1 + bp.rng:float(0, 1) + s * 0.15
+	local h = top - bed
+	bp:rbox(
+		s * 2,
+		h,
+		s * 1.6,
+		0,
+		h / 2,
+		0,
+		bp.rng:float(-8, 8),
+		bp.rng:float(0, 180),
+		bp.rng:float(-8, 8),
+		o({ c = bp:jitter(BOULDER.c, 0.06), m = BOULDER.m }, "shell")
+	)
+	local t = s * 0.9
+	bp:rbox(
+		t * 1.4,
+		t,
+		t * 1.2,
+		s * 0.7,
+		h - t * 0.1,
+		s * 0.4,
+		bp.rng:float(-25, 25),
+		bp.rng:float(0, 180),
+		bp.rng:float(-25, 25),
+		o({ c = bp:jitter(BOULDER.c, 0.08), m = "Rock" }, "detail")
+	)
+	return { name = `Boulder_{i}`, bp = bp, at = { x = x, y = bed, z = z, rot = 0 }, tag = "rocks" }
+end
+
+-- 2026-12-16 (Studio, plan B: the Rynek was a bare plain): a piece of the Rynek's furniture (Data/Town `plaza`, the
+-- footprints of TownTerrain.plazaSize): a stone planter with a small oak (shell: seen across the square), a bench (the
+-- kit's, detail), the market set's cart (shell, it collides), barrels and crates (detail).
+local PLANTER = { c = "#9A948A", m = "Cobblestone" }
+local function plazaPiece(p: any, i: number, ground: Ground): Build
+	local bp = Blueprint.new(9300 + i)
+	local kind = p.kind
+	if kind == "planter" then
+		bp:box(4, 1.6, 4, 0, 0.6, 0, o(PLANTER, "shell", { q = true }))
+		bp:box(3.4, 0.3, 3.4, 0, 1.45, 0, o({ c = "#4A3A2A", m = "Ground" }, "detail"))
+		Parts.tree(bp, 0, 1.4, 0, "oak", 0.55, "shell")
+	elseif kind == "bench" then
+		Parts.bench(bp, 0, 0, 0, 0, 5)
+	else
+		Props.marketProp(bp, kind, 0, 0, 0, 0, if kind == "Cart" then "shell" else "detail")
+	end
+	return {
+		name = `plaza_{i}_{kind}`,
+		bp = bp,
+		at = { x = p.x, y = ground(p.x, p.z), z = p.z, rot = p.rot or 0 },
+		tag = "plaza",
+	}
+end
+
+-- 2026-12-16 (Studio, plan B: the Forge's wheel turned 85 studs from the forge, alone by the Water Gate): a wooden
+-- mill race from the Forge's east wall over the terrace to the quay, on posts, its water pouring onto the wheel's top
+-- (Data/Town `forgeRace`: a / b = { x, z, trough floor y }, w = the trough's width). Shell: the floor and the two sides.
+local function forgeRace(r: any, ground: Ground): Build
+	local bp = Blueprint.new(7320)
+	local mx, mz = (r.a[1] + r.b[1]) / 2, (r.a[2] + r.b[2]) / 2
+	local ax, ay, az = r.a[1] - mx, r.a[3], r.a[2] - mz
+	local bx, by, bz = r.b[1] - mx, r.b[3], r.b[2] - mz
+	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+	local ux, uz = (bx - ax) / len, (bz - az) / len
+	local nx, nz = -uz, ux
+	local w = r.w
+	local wood = { c = "#5A4330", m = "Wood" }
+	bp:beam(ax, ay, az, bx, by, bz, w, o(wood, "shell", { q = true }), 0.4)
+	for _, s in { -1, 1 } do
+		local ox, oz = nx * s * (w / 2 - 0.15), nz * s * (w / 2 - 0.15)
+		bp:beam(ax + ox, ay + 0.6, az + oz, bx + ox, by + 0.6, bz + oz, 0.3, o(wood, "shell"), 1.2)
+	end
+	bp:beam(
+		ax,
+		ay + 0.45,
+		az,
+		bx,
+		by + 0.45,
+		bz,
+		w - 0.6,
+		{ c = "#3E7FA8", m = "Glass", lod = "detail", t = 0.25, tag = "water" },
+		0.2
+	)
+	-- the posts down to the ground (the terrace, the quay's top), every ~6 studs, not over the water
+	local n = math.floor(len / 6)
+	for i = 1, n do
+		local t = i / (n + 1)
+		local px, pz = ax + (bx - ax) * t, az + (bz - az) * t
+		local top = ay + (by - ay) * t - 0.2
+		local g = ground(mx + px, mz + pz)
+		if g > 1 and top - g > 0.5 then
+			for _, s in { -1, 1 } do
+				local ox, oz = nx * s * (w / 2 - 0.2), nz * s * (w / 2 - 0.2)
+				bp:box(0.5, top - g + 0.6, 0.5, px + ox, (top + g) / 2 - 0.3, pz + oz, o(wood, "detail"))
+			end
+		end
+	end
+	-- the fall onto the wheel's top
+	bp:box(w - 0.8, 1.6, 0.3, bx + ux * 0.4, by - 0.6, bz + uz * 0.4, {
+		c = "#BFE3F2",
+		m = "Glass",
+		lod = "detail",
+		t = 0.35,
+		tag = "waterfall",
+	})
+	return { name = "ForgeRace", bp = bp, at = { x = mx, y = 0, z = mz, rot = 0 }, tag = "race" }
+end
+
 local function waterWheel(w: any): Build
 	local bp = Blueprint.new(7310)
 	local r, y = w.r, w.y
@@ -759,6 +876,15 @@ function Props.all(city: any, ground: Ground): { Build }
 	end
 	if city.forgeWheel then
 		table.insert(out, waterWheel(city.forgeWheel))
+	end
+	if city.forgeRace then
+		table.insert(out, forgeRace(city.forgeRace, ground))
+	end
+	for i, b in city.boulders or {} do
+		table.insert(out, boulder(b, i, ground))
+	end
+	for i, p in city.plaza or {} do
+		table.insert(out, plazaPiece(p, i, ground))
 	end
 	table.insert(out, fountain(city, ground))
 	for i, p in city.wells do

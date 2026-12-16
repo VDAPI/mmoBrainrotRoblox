@@ -124,7 +124,13 @@ for _, place in placements do
 			city.specials[i] = moved
 		end
 	end
-	for id, spot in geo.npcs do
+	-- 2026-12-16 (Studio, plan B): a placement may move a model's NPC (`npcs`: the cathedral's two stood behind the
+	-- pillars)
+	local spots = table.clone(geo.npcs)
+	for id, spot in place.npcs or {} do
+		spots[id] = spot
+	end
+	for id, spot in spots do
 		local x, z = ModelFrame.point(place, spot.p[1], spot.p[2])
 		-- a hand-placed spot (Town/npcExtra: the innkeeper) stays hand-placed, now in the model
 		local list = if extra[id] then extra else city.npcs
@@ -135,6 +141,7 @@ for _, place in placements do
 			facing = ModelFrame.facing(place, spot.p[1], spot.p[2], spot.look[1], spot.look[2]),
 			at = place.id,
 			noSign = if place.noSign then true elseif old then old.noSign else nil,
+			floor = math.floor((place.y + (spot.p[3] or 0)) * 10 + 0.5) / 10,
 		}
 	end
 end
