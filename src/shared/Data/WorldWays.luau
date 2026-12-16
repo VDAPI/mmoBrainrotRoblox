@@ -44,14 +44,33 @@ local WorldWays: { Way } = {
 		seamY = 14,
 	},
 	{
-		-- city north-west gate (Brama Wąwozu, -407, -288) -> Wolf Gorge -> Duskwood's new south canyon
-		-- (map offset -400, -1950: the land's south edge near z -1000)
+		-- city north-west gate (Brama Wąwozu, -407, -288) -> Wolf Gorge -> Duskwood's new south canyon (map offset
+		-- -400, -1952: its land's south edge near local z 810 = world -1142). Points 1-3 follow the city's road to the
+		-- dip under the upper town, 4-10 the gorge (the city's square ends at z -600 on segment 6, the strip only the
+		-- gorge writes runs from there to Duskwood's written square), 11-14 the canyon through Duskwood's rim; the last
+		-- point stands on its forest floor. The shape of the ground: Data/Terrain/Passes, Logic/PassTerrain.
 		id = "wilczy_wawoz",
 		from = "city",
 		to = "duskwood",
-		pts = { { -407, -288 }, { -480, -400 }, { -520, -600 }, { -560, -780 }, { -500, -950 }, { -420, -1150 } },
+		pts = {
+			{ -407, -288 },
+			{ -466, -298 },
+			{ -508, -332 },
+			{ -528, -410 },
+			{ -520, -500 },
+			{ -566, -592 },
+			{ -612, -680 },
+			{ -596, -772 },
+			{ -528, -850 },
+			{ -498, -936 },
+			{ -476, -1022 },
+			{ -452, -1092 },
+			{ -444, -1152 },
+			{ -440, -1212 },
+		},
 		half = 16,
-		blend = { 0.3, 0.8 },
+		-- from the gorge's mouth under the city's ridge to the canyon's mouth in Duskwood's rim
+		blend = { 0.3, 0.88 },
 	},
 }
 

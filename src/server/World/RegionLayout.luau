@@ -74,7 +74,13 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 	if rim then
 		-- 2026-12-08: the cliffs and mountains of the free edge are terrain; invisible walls follow them (over the
 		-- caves' passages they stand on the rock over the roof)
-		Build.rimWalls(ctx, rim.walls(), Build.tunnelWallBottom(tunnels, T.tunnelFloors))
+		-- open world S1 prototype: where a walked pass cuts its canyon through the rim, the pass's own walls stand
+		-- (World/PassWriter) and the rim's walls across its corridor go (Logic/PassTerrain)
+		local segments = rim.walls()
+		if T.passCut then
+			segments = T.passCut(segments)
+		end
+		Build.rimWalls(ctx, segments, Build.tunnelWallBottom(tunnels, T.tunnelFloors))
 	else
 		Build.border(ctx, options.border, options.borderHeight)
 	end

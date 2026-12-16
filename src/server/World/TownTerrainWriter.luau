@@ -28,6 +28,8 @@ function TownTerrainWriter.write(origin: Vector3, half: number, yields: boolean?
 		pace = pace,
 		-- open world S1: the margin over an open neighbour's square stays the neighbour's (nil when the prototype is off)
 		clip = WorldSeam.blockClip("city"),
+		-- open world S1: a pass's walls and mountains stand over TOP (nil when the prototype is off)
+		topOf = TownTerrain.blockTop,
 	})
 	return count
 end
