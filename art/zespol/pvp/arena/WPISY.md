@@ -33,3 +33,19 @@ w Blenderze tą samą metodą co miasto (art/zespol/kit.py = pomocnicze z koszar
 - Teren: arena na kamiennym tarasie (mur oporowy z przyporami, balustrada), schody na południe, wschód i zachód;
   ulica z domami szachulcowymi po obu stronach schodzi w dół, domy na stokach wokół, teren wznosi się na północ.
 - Trójkąty: ok. 298 tys. (posągi i łańcuchy dokładają). Do gry: posągi jako osobne MeshParty z LOD.
+
+## v04 (pvp-R03, po krytyku v03: 2,7/5)
+- Budowa: `python3 art/zespol/pvp/arena/build.py --variant d` (v03 + zmiany poniżej; `heroes.py` = kopia posągów
+  z gałęzi plac-v2 3e69d47b).
+- Posągi: wszystkie stare klockowe rycerze zastąpione posągami czempionów z `heroes.py` (ciemny brąz z patyną,
+  złote brzegi): 8 stojących przed bramami (8,6 st., para klas na bramę, podświetlenie od dołu z przodu) i 48 małych
+  w niszach przypór (4,1 st., klasy na zmianę); budowane raz na klasę i rozmiar, potem instancje.
+- Teren: miasto na 4 tarasach wokół areny (pierścienie co 28 st.; na południe w dół, na północ w górę o 6 st.),
+  mury oporowe z gzymsem, przyporami i latarniami, ulica na południe schodzi schodami; 260 domów w prostych rzędach
+  frontem do ulicy, z otwartymi alejami przed bramami.
+- Wnętrze: grubsze filary wiązkowe (trzon 1,45, 8 kolumienek z bazą i kapitelem, głowica z liśćmi, złote guzy),
+  wzór na całym piasku (2 pasy płytek, 16 promieni, romby), mur areny z pilastrami, latarenkami i ażurową attyką.
+- Światło: chłodniejszy kamień (niebieskoszary), okna 1,3 zamiast 7, witraże galerii 0,45, słońce 0,12,
+  księżyc 0,85, ognie 1500: ciepło głównie przy ogniu.
+- Słabe: dolne arkady galerii od środka wciąż jednolicie pomarańczowe; teren poza tarasami gładki; ~150 tys.
+  trójkątów modelu + 56 posągów (2,5–9 tys.) — do gry potrzebne LOD.
