@@ -29,12 +29,18 @@ function TownModels.present(name: string): boolean
 	return sub ~= nil and sub:FindFirstChild(name) ~= nil
 end
 
--- The city's Builds without the generator's buildings that a present model replaces.
+-- The city's Builds without the generator's buildings that a present model replaces (and, 2026-12-16, the props
+-- whose tag a present model lists in `props`: the Champions' Square's two Hall of Fame props).
 function TownModels.skip(builds: { any }): { any }
 	local replaced: { [string]: boolean } = {}
+	local props: { [string]: boolean } = {}
 	for _, model in Town.models do
 		if TownModels.present(model.model) then
 			replaced[model.id] = true
+			local tags: { string } = model.props or {}
+			for _, tag in tags do
+				props[tag] = true
+			end
 		end
 	end
 	if next(replaced) == nil then
@@ -42,7 +48,7 @@ function TownModels.skip(builds: { any }): { any }
 	end
 	local out = {}
 	for _, build in builds do
-		if not (build.tag == "special" and replaced[build.name]) then
+		if not (build.tag == "special" and replaced[build.name]) and not (build.tag and props[build.tag]) then
 			table.insert(out, build)
 		end
 	end
@@ -202,7 +208,11 @@ local function lights(geo: Town.TownModelGeo, frame: CFrame, parent: Instance)
 end
 
 -- Paints the meshes (material from "__<Material>", colour from `colors`, else the data's) and drops the hidden ones.
-local function paint(geo: Town.TownModelGeo, model: Model, colors: { [string]: string }?)
+local function paint(
+	geo: { hide: { string }, colors: { [string]: string }, transparent: { [string]: number } },
+	model: Model,
+	colors: { [string]: string }?
+)
 	for _, d in model:GetDescendants() do
 		if not d:IsA("MeshPart") then
 			continue
@@ -351,6 +361,17 @@ function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolea
 		end
 	end
 	return placed
+end
+
+-- 2026-12-16 (World/ChampionSquare): the frame of the building `id` in the world (nil for an unknown id), a Blender
+-- point in such a frame, and the painter for meshes cloned from the kit (statues: `colors` by mesh name).
+function TownModels.frame(id: string, origin: Vector3): CFrame?
+	local model = Town.model(id)
+	return if model then frameOf(model, origin) else nil
+end
+TownModels.pos = pos
+function TownModels.paint(colors: { [string]: string }, model: Model)
+	paint({ hide = {}, colors = colors, transparent = {} }, model)
 end
 
 -- The Blender point of a world position inside a placed model's frame (for tools), or nil for an unknown id.

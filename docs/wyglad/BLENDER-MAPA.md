@@ -27,6 +27,8 @@ Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryp
 | `city_gate_01` | brama miasta | szerokość | 34 = przejazd 14 + 2 wieże po 10, głębokość 12 | wieże na ±X, przejazd w środku na wylot przez Z, zewnątrz **−Z**; podłoga przejazdu, krata i pochodnie zostają z gry; chorągiew nad wewnętrznym wylotem (pręt, rozcięty dół, mosiężny romb) jest w modelu |
 | `city_greatforge_01` | Kuźnia pod Górą (`kuznia`, -196, 80, rot 0, schody na Ulicę Popielną) | brak: skala 1:1 z bryły Blendera | 96 × 110 × 89 | front do **−Y** w Blenderze; całość z `Data/Town/models.luau` + `Data/Town/Models/` (generowane `tools/kit/town_models.py`) |
 | `city_barracks_01` | Dziedziniec Żelaznej Przysięgi z placem (`donzon`, -176, -212, rot 180, schody na południe do górnego miasta) | brak: 1:1 | 92 × 140 × 40 | jak wyżej; zastępuje wzgórze zamkowe |
+| `city_champions_01` | Plac Czempionów (`placCzempionow`, 144, -252, rot 180, schody i tablice Galerii Sław na południe do Ristalle) | brak: bryła już w studach (gra bierze v04 ze skalą 0,65) | 48 × 57 × 31 | jak wyżej; zastępuje dwie Galerie Sław generatora (`props`) |
+| `city_champion_warrior`, `_mage`, `_hunter`, `_cleric` | posągi czempionów z brązu na cokołach placu (po klasie mistrza) | wysokość | 8–11 | stopy w (0, 0, 0), twarz do **−Y**; stawia je `World/ChampionSquare` |
 
 Eksport: GLB jak dotąd (`do_wgrania\mapa\<nazwa>.glb`). Import 3D nazywa korzeń „Scene”, więc model musi mieć znacznik
 `<nazwa>__ref` (jak stroje), po którym `tools/studio/sort_imports.luau` go rozpozna. Dla `common_*` i `city_*`
@@ -43,3 +45,9 @@ ukrycia) oraz GLB do wgrania: ze znacznikiem `<nazwa>__ref` i ścianami kuźni n
 (chowa je `TownInteriorController`, gdy gracz stoi w strefie `interior`). Teren miasta przejmuje siatkę modelu
 (`Logic/TownModels.ground`, przejście `blend`), a własny grunt modelu (trawa, ziemia) jest ukryty. Bez modelu w
 `Assets.Kit.city` zostaje stary budynek generatora na tym samym miejscu.
+
+Plac Czempionów (`--square <art/zespol/pvp/plac>`, gałąź plac-v2) idzie przez `build_game.py`: cięcie v04 do gry bez
+miasteczka i dziedzińca, z mniejszą liczbą ścianek i zdecymowanymi dużymi siatkami (≈42 tys. trójkątów, posąg ≈4,5
+tys.), tablice Galerii Sław jako stele przy schodach. Dane mają dodatkowe pole `fame` (tablice, cokoły, tabliczki,
+posągi); `World/ChampionSquare` kładzie na nich tablice i tabliczki z tagami starych galerii (ArenaService,
+TourneyService i kontrolery piszą je jak dotąd) i posąg klasy mistrza na każdym cokole.

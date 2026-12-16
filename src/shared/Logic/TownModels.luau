@@ -55,6 +55,9 @@ end
 -- The ground at the map point (x, z) where a model shapes it, given the plan's height `h` there: (height, inside the
 -- grid) or nil when no model reaches the point.
 function TownModels.ground(x: number, z: number, h: number): (number?, boolean)
+	-- 2026-12-16: a model's own grid wins over a neighbour's blend (the arena's wide blend reaches the Champions'
+	-- Square); among blends the nearest model's edge wins
+	local best: Model?, bestD, bestX, bestY = nil, math.huge, 0, 0
 	for _, model in Town.models do
 		local far = reach[model]
 		if (x - model.x) ^ 2 + (z - model.z) ^ 2 > far * far then
@@ -64,10 +67,13 @@ function TownModels.ground(x: number, z: number, h: number): (number?, boolean)
 		local d = gridDist(model, bx, by)
 		if d <= 0 then
 			return model.y + gridAt(model, bx, by), true
-		elseif d < model.blend then
-			local edge = model.y + gridAt(model, bx, by)
-			return edge + (h - edge) * TerrainLayers.smoothstep(d / model.blend), false
+		elseif d < model.blend and d < bestD then
+			best, bestD, bestX, bestY = model, d, bx, by
 		end
+	end
+	if best then
+		local edge = best.y + gridAt(best, bestX, bestY)
+		return edge + (h - edge) * TerrainLayers.smoothstep(bestD / best.blend), false
 	end
 	return nil, false
 end

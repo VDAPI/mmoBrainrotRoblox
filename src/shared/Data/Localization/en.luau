@@ -9875,6 +9875,7 @@ return {
 	["arena.hof.title"] = "Arena Gallery of Fame, season {season}",
 	["arena.hof.empty"] = "The first arena season is still under way.",
 	["arena.hof.local"] = "This server only",
+	["fame.square.waiting"] = "Awaiting a champion",
 	["arena.hof.free"] = "No one yet",
 	["arena.hof.plinth"] = "Best of levels {bracket}",
 	["arena.hof.bracket"] = "Levels {min}–{max}",

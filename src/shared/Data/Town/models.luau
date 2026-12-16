@@ -105,10 +105,11 @@ local models: { any } = {
 		arena = { x = 190, z = -150, exit = { 205, -66 } }, -- the way out: past the south gate, on Stajenna
 		special = { x = 190, z = -150, w = 80, d = 80 },
 		clear = {
-			lots = { "h126" },
+			lots = { "h126", "h097" },
 			gardens = { "g128", "g135", "g136", "g145" },
 			streets = { "stajenna", "turniejowa" },
 		},
+		-- h097 (south of the plaza, x 190 z -43) stood in the plaza's blend: its ground rose over its plinth (lotpads)
 		-- the lanes up to the arena now end at its plaza (the sand moved 10 studs south, the building is bigger)
 		streets = {
 			{ id = "stajenna", name = "Stajenna", kind = "lane", w = 10, pts = { { 205, -4 }, { 205, -80 } } },
@@ -120,6 +121,25 @@ local models: { any } = {
 				pts = { { 84, -140 }, { 128, -99 }, { 184, -80 } },
 			},
 		},
+	},
+	{
+		-- the Champions' Square (pvp.plac v04, owner 2026-12-16: 100/100; tools/kit/town_models.py --square): the
+		-- terrace ring with the sun mosaic, the column of the Champions' Fire, the gothic cloister, the gate towers
+		-- and the entrance pylons, scaled 0.65 (48 x 57 studs). Turned 180: the stair and the two Hall of Fame boards
+		-- face south to the Ristalle. It does not fit the paved square (45 studs deep between the arena's plaza,
+		-- z -218, and the city wall): it stands on its west end over the back gardens, its stair's foot 3.5 studs
+		-- off the arena's plaza and its gate towers 5 off the wall; the square's paving east of it stays the
+		-- forecourt. It stands for the two generated Hall of Fame props (Logic/TownGen/Props fameHall), which stay
+		-- the fallback while the model is not imported (World/ChampionSquare builds the halls' surfaces on it).
+		id = "placCzempionow",
+		model = "city_champions_01",
+		x = 144,
+		z = -252,
+		y = 6, -- the plateau (plan height 6)
+		rot = 180,
+		blend = 8,
+		props = { "arenaFame", "tourneyFame" },
+		clear = { gardens = { "g106", "g107", "g108", "g115" } },
 	},
 }
 

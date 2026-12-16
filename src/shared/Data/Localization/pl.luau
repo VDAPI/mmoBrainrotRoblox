@@ -9873,6 +9873,7 @@ return {
 	["arena.hof.title"] = "Galeria Sław Areny, sezon {season}",
 	["arena.hof.empty"] = "Pierwszy sezon areny jeszcze trwa.",
 	["arena.hof.local"] = "Tylko ten serwer",
+	["fame.square.waiting"] = "Czeka na czempiona",
 	["arena.hof.free"] = "Nikt jeszcze",
 	["arena.hof.plinth"] = "Najlepszy w przedziale {bracket}",
 	["arena.hof.bracket"] = "Poziomy {min}–{max}",

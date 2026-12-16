@@ -34,15 +34,32 @@ describe("Town models", function()
 			local h, inGrid = TownModels.ground(x, z, -50)
 			expect(inGrid).toBe(true)
 			expect(near(h :: number, model.y + g.h[j * g.nx + i + 1])).toBe(true)
+			-- past the blend this model no longer shapes the ground (a neighbour's blend may: the arena's reaches the
+			-- Champions' Square, 2026-12-16)
 			local fx, fz = ModelFrame.point(model, g.x0 - g.step - model.blend - 4, g.y0 + j * g.step)
-			expect(TownModels.ground(fx, fz, -50) == nil or select(1, TownModels.ground(fx, fz, -50)) == -50).toBe(true)
+			local other = false
+			for _, m in Town.models do
+				if m ~= model then
+					local og = m.geo.grid
+					local bx, by = ModelFrame.toLocal(m, fx, fz)
+					local dx = math.max(og.x0 - og.step - bx, 0, bx - og.x0 - og.nx * og.step)
+					local dy = math.max(og.y0 - og.step - by, 0, by - og.y0 - og.ny * og.step)
+					other = other or math.sqrt(dx * dx + dy * dy) < m.blend
+				end
+			end
+			if not other then
+				expect(TownModels.ground(fx, fz, -50) == nil or select(1, TownModels.ground(fx, fz, -50)) == -50).toBe(
+					true
+				)
+			end
 		end
 	end)
 
 	it("keep the NPCs of their building on its floor and its sign and arrival in front of it", function()
 		for _, model in Town.models do
+			-- a model stands for a generator's building (`special`) or for generated props (`props`)
 			local special = Town.special(model.id)
-			expect(special ~= nil).toBe(true)
+			expect(special ~= nil or (model.special == nil and model.props ~= nil and #model.props > 0)).toBe(true)
 			local ax, az = TownModels.arrive(model)
 			expect(TownModels.inCore(ax, az)).toBe(false)
 			local sx, sz = TownModels.sign(model)

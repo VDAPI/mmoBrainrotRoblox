@@ -522,9 +522,15 @@ T.describe("S128 arena Hall of Fame", function()
 				for i, p in spec.plinths do
 					table.insert(points, { what = `plinth {i}`, p = p })
 				end
+				-- 2026-12-16: the Champions' Square model stands for these props (`props`, Data/Town/models.luau): they are
+				-- its fallback while it is not imported and stand inside its footprint, which is not open ground
+				local squareModel = Town.model("placCzempionow")
+				local replaced = squareModel ~= nil and table.find(squareModel.props or {}, `{which}Fame`) ~= nil
+				T.expect(replaced).toBe(true)
 				for _, item in points do
 					local x, z, what = item.p.x, item.p.z, item.what
-					T.expect({ what, TownTerrain.isOpen(x, z, 2) }).toEqual({ what, true })
+					local open = TownTerrain.isOpen(x, z, 2) or (replaced and TownModels.inCore(x, z))
+					T.expect({ what, open }).toEqual({ what, true })
 					local outside = math.abs(x - a.x) > a.half + a.stands + 3
 						or math.abs(z - a.z) > a.half + a.stands + 3
 					T.expect({ what, outside }).toEqual({ what, true })
