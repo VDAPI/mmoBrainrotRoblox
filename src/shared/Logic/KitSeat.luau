@@ -38,6 +38,11 @@ KitSeat.TREE_WIDTH = 0.6
 KitSeat.FOOTPRINT = 0.7
 KitSeat.DEEP = 4.5
 
+-- 2026-12-16 (wall gaps): a slot with a length stretches its model at most this much either way (the painted texture
+-- keeps its look); Util/KitAssets
+KitSeat.STRETCH_MIN = 0.6
+KitSeat.STRETCH_MAX = 1.6
+
 export type Height = (x: number, z: number) -> number
 
 -- The drawn ground at (x, z): the heights at the 4-stud columns' centres round it, bilinear.
@@ -50,6 +55,18 @@ function KitSeat.drawn(height: Height, x: number, z: number): number
 	local a, b = height(x0, z0), height(x0 + V, z0)
 	local c, d = height(x0, z0 + V), height(x0 + V, z0 + V)
 	return a + (b - a) * tx + (c - a) * tz + (a - b - c + d) * tx * tz
+end
+
+-- The stretch along the slot's X of a model `length` studs long (scaled) whose unbroken body is `span` of it (nil: all
+-- of it) for a slot `slotLength` long: the body, not the box, reaches the slot's ends. Second value: the body's length
+-- after the stretch (shorter than the slot only when the stretch hits STRETCH_MAX).
+function KitSeat.stretch(slotLength: number, length: number, span: number?): (number, number)
+	local body = length * (span or 1)
+	if body <= 0 then
+		return 1, 0
+	end
+	local f = math.clamp(slotLength / body, KitSeat.STRETCH_MIN, KitSeat.STRETCH_MAX)
+	return f, body * f
 end
 
 -- The lowest and the highest drawn ground under a round base of radius `r` at (x, z): its middle, half way out and

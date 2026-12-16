@@ -40,6 +40,9 @@ export type Variant = {
 	-- 2026-12-16 (miasto R03): the model's point (studs before the fit's scale, x and z off its bottom-centre pivot,
 	-- before the turn) that stands on the slot's foot: a lantern whose box centre is not its post
 	anchor: { number }?,
+	-- 2026-12-16 (wall gaps): the share of the model's box along its X that is its unbroken body (a wall piece's stone,
+	-- without the rocks and lips past its ends): a slot with a length stretches the body, not the box, to it
+	span: number?,
 }
 
 export type Entry = {
@@ -445,7 +448,10 @@ Kit.slots = {
 	["wall:segment"] = {
 		fit = "height",
 		size = 1.22,
-		city = { { model = "city_wall_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.103 } },
+		-- span: the stone runs 16 of the box's 16.8 (footing rocks and parapet lips past its ends, art budzet.txt)
+		city = {
+			{ model = "city_wall_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.103, span = 16 / 16.8 },
+		},
 	},
 	["wall:tower"] = {
 		fit = "height",

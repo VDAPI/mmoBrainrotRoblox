@@ -28,6 +28,17 @@ Structures.WALL_HEIGHT = 16
 Structures.WALL_THICK = 6
 Structures.GATE_HALF = 15
 Structures.TOWER_CLEAR = 30
+-- 2026-12-16 (wall gaps): a wall piece is at most PIECE studs long and is split in two while the ground under it
+-- varies by more than STEP and both halves stay PIECE_MIN long (shorter steps and fewer thick pieces on a slope); its
+-- kit model reaches OVERLAP past each end into the next piece; the wall stops TOWER_INSET from a corner tower's middle
+-- (the tower's body, radius 7.5, covers the piece's corners); at a corner without a tower the pieces run on to meet
+Structures.PIECE = 24
+Structures.PIECE_MIN = 10
+Structures.STEP = 2.5
+Structures.OVERLAP = 0.6
+Structures.TOWER_INSET = 5
+-- half the kit wall's depth (its parapet and footing rocks), for the run on at a corner without a tower
+Structures.KIT_HALF_DEPTH = 4.7
 
 local WALL_STONE: Swatch = { c = "#67625B", m = "Cobblestone" }
 local WALL_CAP: Swatch = { c = "#7A746B", m = "Slate" }
@@ -74,7 +85,8 @@ local function wallPiece(
 	bx: number,
 	bz: number,
 	ground: Ground,
-	water: { bed: number, level: number }?
+	water: { bed: number, level: number }?,
+	kitLen: number?
 ): Build
 	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 	local mx, mz = (ax + bx) / 2, (az + bz) / 2
@@ -90,9 +102,10 @@ local function wallPiece(
 	local top = math.max(hi, 0) + Structures.WALL_HEIGHT
 	local base = lo - 3
 	-- 2026-10-20: a dry piece is one asset kit slot "wall:segment" (Data/Kit): the model from the low ground to the
-	-- merlons' top, stretched to the piece's length (outer face to local -Z); the water gates keep their pieces
+	-- merlons' top, stretched to the piece's length (outer face to local -Z); the water gates keep their pieces.
+	-- 2026-12-16: `kitLen` (the piece and its overlaps) is the length the model's body is stretched to
 	if not water then
-		bp:beginKit("wall:segment", 0, lo - 0.5, 0, top + 3.2 - (lo - 0.5), "shell", len)
+		bp:beginKit("wall:segment", 0, lo - 0.5, 0, top + 3.2 - (lo - 0.5), "shell", kitLen or len)
 	end
 	if water then
 		-- water gate: the wall rests on an arch over the river, an iron grate closes the opening
@@ -317,8 +330,8 @@ local function gatehouse(gate: any, ground: Ground): Build
 	}
 end
 
--- Town wall: pieces of at most 24 studs between the wall corners, a round tower on every corner, gatehouses
--- where the gates are and water gates where the river crosses the wall.
+-- Town wall: pieces of at most PIECE studs between the wall corners (shorter on a slope), a round tower on every
+-- corner away from the gates, gatehouses where the gates are and water gates where the river crosses the wall.
 function Structures.walls(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
 	local wall = city.wall
@@ -337,8 +350,40 @@ function Structures.walls(city: any, ground: Ground): { Build }
 		end
 		return c
 	end
+	-- which corners get a tower (none within TOWER_CLEAR of a gate: the gatehouse stands there)
+	local towerAt: { boolean } = {}
+	for i, corner in wall do
+		local nearGate = false
+		for _, gate in city.gates do
+			if math.sqrt((gate.x - corner[1]) ^ 2 + (gate.z - corner[2]) ^ 2) < Structures.TOWER_CLEAR then
+				nearGate = true
+			end
+		end
+		towerAt[i] = not nearGate
+	end
+	-- how far the wall stops short of corner i (a tower), or runs past it (negative: the two pieces' outer faces meet)
+	local function inset(i: number): number
+		if towerAt[i] then
+			return Structures.TOWER_INSET
+		end
+		local p, c, q = wall[(i - 2) % n + 1], wall[i], wall[i % n + 1]
+		local ax, az, bx, bz = c[1] - p[1], c[2] - p[2], q[1] - c[1], q[2] - c[2]
+		local turn =
+			math.acos(math.clamp((ax * bx + az * bz) / math.sqrt((ax * ax + az * az) * (bx * bx + bz * bz)), -1, 1))
+		return -Structures.KIT_HALF_DEPTH * math.tan(math.min(turn, math.rad(80)) / 2)
+	end
+	-- the ground's range under a straight run (as wallPiece samples it)
+	local function range(ax: number, az: number, bx: number, bz: number): number
+		local lo, hi = math.huge, -math.huge
+		for k = 0, 4 do
+			local h = ground(ax + (bx - ax) * k / 4, az + (bz - az) * k / 4)
+			lo, hi = math.min(lo, h), math.max(hi, h)
+		end
+		return hi - lo
+	end
 	for i = 1, n do
 		local a, b = wall[i], wall[i % n + 1]
+		local first, last = i, i % n + 1
 		local ax, az, bx, bz = a[1], a[2], b[1], b[2]
 		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 		local ux, uz = (bx - ax) / len, (bz - az) / len
@@ -346,10 +391,13 @@ function Structures.walls(city: any, ground: Ground): { Build }
 		if inside((ax + bx) / 2 + uz * 8, (az + bz) / 2 - ux * 8) then
 			ax, az, bx, bz = bx, bz, ax, az
 			ux, uz = -ux, -uz
+			first, last = last, first
 		end
 		-- cut points: corners (tower radius), gates, the river
 		local cuts: { { number } } = {} -- { from, to, kind } along the segment, kind 0 = wall, 1 = water gate
-		local skip: { { number } } = { { 0, 6 }, { len - 6, len } }
+		-- the run from `start` to `stop` along the segment (past its ends at a corner without a tower), less the gates
+		local start, stop = inset(first), len - inset(last)
+		local skip: { { number } } = {}
 		for _, gate in city.gates do
 			local d, t = segDist(ax, az, bx, bz, gate.x, gate.z)
 			if d < 4 then
@@ -360,15 +408,16 @@ function Structures.walls(city: any, ground: Ground): { Build }
 		table.sort(skip, function(p, q)
 			return p[1] < q[1]
 		end)
-		local cur = 0
+		local cur = start
 		for _, s in skip do
-			if s[1] > cur then
-				table.insert(cuts, { cur, s[1] })
+			local to = math.min(s[1], stop)
+			if to > cur then
+				table.insert(cuts, { cur, to })
 			end
 			cur = math.max(cur, s[2])
 		end
-		if cur < len then
-			table.insert(cuts, { cur, len })
+		if cur < stop then
+			table.insert(cuts, { cur, stop })
 		end
 		local riverAt = crossing(ax, az, bx, bz, river.pts)
 		for _, c in cuts do
@@ -388,10 +437,27 @@ function Structures.walls(city: any, ground: Ground): { Build }
 			end
 			for _, sp in spans do
 				local L = sp[2] - sp[1]
-				local pieces = math.max(1, math.ceil(L / 24))
+				local water = if sp[3] == 1 then { bed = river.bed, level = river.water } else nil
+				-- equal pieces of at most PIECE studs, each halved while the ground under it varies by more than STEP
+				local runs: { { number } } = {}
+				local function split(s0: number, s1: number)
+					if
+						not water
+						and s1 - s0 >= 2 * Structures.PIECE_MIN
+						and range(ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1) > Structures.STEP
+					then
+						split(s0, (s0 + s1) / 2)
+						split((s0 + s1) / 2, s1)
+					else
+						table.insert(runs, { s0, s1 })
+					end
+				end
+				local pieces = math.max(1, math.ceil(L / Structures.PIECE))
 				for k = 0, pieces - 1 do
-					local s0 = sp[1] + L * k / pieces
-					local s1 = sp[1] + L * (k + 1) / pieces
+					split(sp[1] + L * k / pieces, sp[1] + L * (k + 1) / pieces)
+				end
+				for _, r in runs do
+					local s0, s1 = r[1], r[2]
 					table.insert(
 						out,
 						wallPiece(
@@ -400,7 +466,8 @@ function Structures.walls(city: any, ground: Ground): { Build }
 							ax + ux * s1,
 							az + uz * s1,
 							ground,
-							if sp[3] == 1 then { bed = river.bed, level = river.water } else nil
+							water,
+							s1 - s0 + 2 * Structures.OVERLAP
 						)
 					)
 				end
@@ -408,13 +475,7 @@ function Structures.walls(city: any, ground: Ground): { Build }
 		end
 	end
 	for i, corner in wall do
-		local nearGate = false
-		for _, gate in city.gates do
-			if math.sqrt((gate.x - corner[1]) ^ 2 + (gate.z - corner[2]) ^ 2) < Structures.TOWER_CLEAR then
-				nearGate = true
-			end
-		end
-		if not nearGate then
+		if towerAt[i] then
 			table.insert(out, tower(corner[1], corner[2], ground, i % 3 == 0))
 		end
 	end

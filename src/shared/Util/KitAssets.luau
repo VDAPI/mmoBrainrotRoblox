@@ -260,13 +260,14 @@ function KitAssets.resolver(mapId: string): Resolver?
 			material = if ok then value else Enum.Material.Rock
 		end
 		-- a slot with a length (`x`): a fixed-turn model stretched along the slot's local X to that length (a wall piece,
-		-- a house front), at most 0.6x..1.6x so the painted texture keeps its look
+		-- a house front), at most 0.6x..1.6x so the painted texture keeps its look; 2026-12-16: the model's unbroken body
+		-- (Data/Kit `span`) reaches the slot's ends, not its box (the wall's footing rocks left a gap at every seam)
 		local stretch: number? = nil
 		if slot.x and not choice.variant.yaw then
 			local quarter = math.floor((choice.yaw % 180) / 90 + 0.5) % 2 == 1
 			local length = (if quarter then t.sizeZ else t.sizeX) * scale
 			if length > 0 then
-				stretch = math.clamp(slot.x / length, 0.6, 1.6)
+				stretch = KitSeat.stretch(slot.x, length, choice.variant.span)
 			end
 		end
 		-- a model with a fixed turn (a landmark: its front matters) turns with its building, a random one only by its

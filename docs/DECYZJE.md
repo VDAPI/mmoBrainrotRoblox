@@ -7928,3 +7928,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   { "questboard" }`, gdy model jest); NPC tablicy i Dalibor stoją w modelu (bez tabliczki). Krąg Kamieni Drogi
   (`kamienie`, `city_waystones_01`, 236/-28, rot 180, znikają h009, h099, g137) z Teodorem na podeście, twarzą do bramy;
   trasa eskorty `frostSign` idzie teraz schodami placu. Plac i krąg na liście Kamienia Mapy (`town.sign.plac|kamienie`).
+- Mur miasta bez prześwitów (właściciel 2026-12-16): kamień `city_wall_02` to 16 z 16,8 jego pudła (skały i gzymsy
+  za końcami), więc kit rozciąga ciało modelu (`span` w Data/Kit, `KitSeat.stretch`), nie pudło, a odcinek sięga
+  `OVERLAP` 0,6 za każdy koniec; mur kończy się 5 (nie 6) od środka baszty, na zboczu odcinek dzieli się na pół,
+  gdy grunt pod nim różni się o > 2,5 (min. 10); test `townwall.spec` pilnuje braku luk na każdej linii muru.
