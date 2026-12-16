@@ -464,10 +464,31 @@ local function pcRow(
 	local width = R.content.right - R.content.x
 
 	-- the right of the name line: the effects, or where a far member is
-	local effects = s:Computed(function(use): { any }
+	-- (a string first: the member's table changes with every hit, the chips only when the list does)
+	local effectsKey = s:Computed(function(use): string
 		local member = use(m.member)
-		local list = if type(member) == "table" and type(member.effects) == "table" then member.effects else {}
-		return if use(m.dead) or use(m.place) ~= "near" then {} else list
+		if type(member) ~= "table" or type(member.effects) ~= "table" or use(m.dead) or use(m.place) ~= "near" then
+			return ""
+		end
+		local parts = {}
+		for _, fx in member.effects do
+			if type(fx) == "table" and type(fx.k) == "string" then
+				table.insert(parts, if fx.b == true then `{fx.k}!` else fx.k)
+			end
+		end
+		return table.concat(parts, ";")
+	end)
+	local effects = s:Computed(function(use): { any }
+		local key = use(effectsKey)
+		local list = {}
+		if key == "" then
+			return list
+		end
+		for _, part in string.split(key, ";") do
+			local bad = string.sub(part, -1) == "!"
+			table.insert(list, { k = if bad then string.sub(part, 1, -2) else part, b = bad })
+		end
+		return list
 	end)
 	local whereText = s:Computed(function(use): string
 		local member = use(m.member)
