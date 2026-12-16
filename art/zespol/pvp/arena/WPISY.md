@@ -1,0 +1,17 @@
+# pvp.arena v2 (runda pvp-R03): Ristalle jako koloseum, dwa warianty
+
+Ocena v1 (pvp-R02, 19/100): „Wydaje się zbyt prosta, jakieś wzory, filary ciekawsze”. v2 robi bryłę od nowa
+w Blenderze tą samą metodą co miasto (art/zespol/kit.py = pomocnicze z koszary v4, ocena 100).
+
+- `python3 art/zespol/pvp/arena/build.py --variant a|b [--no-render] [--shots 1,2,3,4] [--samples 32] [--glb]`
+  (bpy 5.3 z pip; ok. 2,5 min budowy + ok. 1 min na ujęcie przy 4 rdzeniach). Rendery: `v02a_N.png`, `v02b_N.png`.
+- Układ jak w grze: ośmiobok, piasek 80 (apotema 40), starty y = ±25, osłony (2 kolumny, 2 złamane, podest 1,2,
+  2 murki 1,6), 5 rzędów ław, powłoka do 34, 4 wieże bram 46, Latarnia Areny na wieży północnej (ogień ok. 62–64,
+  dach do 71 w a, iglica do 77 w b).
+- a „Cesarskie”: ciepły wapień, trzy porządki (półkolumny żłobkowane toskańskie, kolumny z kapitelami z liśćmi),
+  fryz meandrowy, gzymsy z ząbkami, attyka z medalionami, marmurowi czempioni w łukach, welarium na skośnych bokach.
+- b „Północny gotyk”: szary kamień, łuki ostre, przypora z pinaklem przy każdym filarze, brązowi rycerze w niszach
+  z baldachimem, okna z maswerkiem (witraże bursztyn / błękit), krenelaż na fryzie z konsolek, strzeliste hełmy wież.
+- Siatki: 218 tys. (a) / 207 tys. (b) trójkątów, 24–25 siatek (jedna na materiał Roblox). To za dużo na grę:
+  po wyborze wariantu posągi i kolumny idą do osobnych MeshPartów z LOD, meander i balustrady upraszczamy do
+  ok. 40–60 tys. Kod gry (Logic/TownGen/Specials) nie jest jeszcze zmieniony: czeka na ocenę właściciela.
