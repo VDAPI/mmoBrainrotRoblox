@@ -30,6 +30,9 @@
   (`size * 8 + 28`, `below`) zamienione na nowy kontrakt (rząd = wysokość ikony, szerokość z miejsca). Liczby
   `HudZones` bez zmian.
 - `tests/TextScan.luau`: `BlessingBadge`, `BlessingIcon` → `LongBuffs` w liście plików HUD.
+- `tests/phonehud.spec`: przypięte linie rzędu celu na telefonie → `Size = PHONE_ICON`, `Width = PHONE_EFFECTS.w`;
+  rząd = szerokość miejsca, wysokość 30 + plakietka 5 (≤ 36, 4 px nad linią rzucania jak dotąd).
+- `tests/textargs.spec`: `EffectIcons` wypada z listy plików z `format.decimal` (sekundy tylko całe).
 
 ## Localization
 - Dopisane (blok `-- HUD R02 efekty`): `hud.fx.sec/min/from/fromYou/you/fromWorld/goodCount/listGood/listMore/
