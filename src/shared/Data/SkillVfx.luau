@@ -655,6 +655,21 @@ local SkillVfx: { [string]: Entry } = {
 		releaseFx = { "sgmFireballShot" },
 		sg = true,
 	}),
+	-- drzewka 2.0: Elemental Burst, a small Fireball-like blast in the weapon's element
+	elementalBurst = e({
+		color = "element",
+		sound = "",
+		projectile = "orb",
+		launch = "both",
+		impact = { "sgmElemCore", "sgmFireballBlast", "sgmElemAsh" },
+		landsAfter = true,
+		telegraph = "circle",
+		shake = 0.2,
+		size = 0.8,
+		castFx = { "sgmFireballCast" },
+		releaseFx = { "sgmFireballShot" },
+		sg = true,
+	}),
 	-- the link's lightning comes from the VfxController chain branch; these pieces play on every target
 	chainLightning = e({
 		color = "element",
@@ -773,6 +788,34 @@ local SkillVfx: { [string]: Entry } = {
 		telegraph = "circle",
 		shake = 0.15,
 		castFx = { "sgmHailCast" },
+		sg = true,
+	}),
+	-- drzewka 2.0 Mag (Runist): the runes themselves are server objects (RuneService, VfxController.watchRune); the cast
+	-- shows the flash and the ring of the placement
+	weaveRune = e({
+		color = "element",
+		sound = "",
+		impact = { "impactFlash", "ringWave", "sparkle" },
+		telegraph = "circle",
+		shake = 0.1,
+		castFx = { "sgmIceBarrierCast" },
+		sg = true,
+	}),
+	wovenShields = e({
+		color = "element",
+		sound = "",
+		impact = { "sgmArcaneCore", "sgmIceBarrier", "sgmRime" },
+		allies = { "shield" },
+		castFx = { "sgmIceBarrierCast" },
+		sg = true,
+	}),
+	sealCage = e({
+		color = "element",
+		sound = "",
+		impact = { "sgmArcaneCore", "sgmFrostNova", "ringWave", "sgmRime" },
+		telegraph = "circle",
+		shake = 0.3,
+		castFx = { "sgmFrostNovaCast" },
 		sg = true,
 	}),
 	iceBarrier = e({
@@ -934,6 +977,18 @@ local SkillVfx: { [string]: Entry } = {
 		chargeSize = 0.15,
 		impact = { "sgmArcaneCore", "sgmArcaneBurst", "sgmMotes" },
 		castFx = { "sgmArcaneDischargeCast" },
+		releaseFx = { "sgmArcaneMissiles" },
+		sg = true,
+	}),
+	-- drzewka 2.0 (Arcanist): Counterspell, a small arcane bolt that bursts on the caster it breaks
+	counterspell = e({
+		color = "#8FD3FF",
+		sound = "",
+		projectile = "orb",
+		launch = "weapon",
+		size = 0.55,
+		impact = { "sgmArcaneCore", "sgmMotes" },
+		castFx = { "sgmFireboltCast" },
 		releaseFx = { "sgmArcaneMissiles" },
 		sg = true,
 	}),

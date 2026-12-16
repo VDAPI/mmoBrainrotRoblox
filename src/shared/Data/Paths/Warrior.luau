@@ -172,7 +172,6 @@ local guardianTrunk = trunk({
 	{
 		-- PROJEKT §3.1: rank 5 also cuts Last Bastion's cooldown once per 60 s; linear here (6 -> 30 s), WPISY.md
 		node(G, "grit", "passive", 5, "✊", {
-			soon = true, -- gritBastion: not in the code yet (BRAKI-HAKOW.md)
 			values = { grit = { 4, 12 }, gritBastion = { 6, 30 } },
 			passive = { hooks = { lastStand = "grit", gritBastion = "gritBastion" } },
 		}),
@@ -206,14 +205,12 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 	{
 		node(G, "ironAnswer", "passive", 3, "⚒", {
-			soon = true, -- ironAnswer: not in the code yet (BRAKI-HAKOW.md)
 			values = { ironAnswer = { 10, 30 } },
 			passive = { hooks = { ironAnswer = "ironAnswer" } },
 		}),
 	},
 	{
 		node(G, "unyielding", "passive", 1, "🗿", {
-			soon = true, -- bastionUnyielding: not in the code yet (BRAKI-HAKOW.md)
 			values = { unyielding = 1 },
 			passive = { hooks = { bastionUnyielding = "unyielding" } },
 		}),
@@ -225,7 +222,6 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 		}),
 		needs(
 			node(G, "spikedShield", "passive", 3, "✴", {
-				soon = true, -- blockThorns: not in the code yet (BRAKI-HAKOW.md)
 				values = { spiked = { 20, 60 } },
 				passive = { hooks = { blockThorns = "spiked" } },
 			}),
@@ -234,7 +230,6 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 	{
 		keystone(G, "livingFortress", "★", {
-			soon = true, -- blockCap, blockZone: not in the code yet (BRAKI-HAKOW.md)
 			values = { fortressCap = 10, fortressZone = 50, fortressMove = -15 },
 			passive = {
 				pct = { moveSpeed = "fortressMove" },
@@ -246,7 +241,6 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	{
 		-- Shield Wall is the one-handed U; with a two-handed weapon the node shortens Last Bastion instead
 		node(G, "citadel", "modify", 5, "🏰", {
-			soon = true, -- wallStance: not in the code yet (BRAKI-HAKOW.md)
 			values = { citadel = { 0.95, 0.75 }, wallStance = 4 },
 			modify = { skill = "shieldWall", bp = { mul = { cooldown = ref("citadel") } } },
 			passive = { hooks = { wallStance = "wallStance" } },
@@ -262,20 +256,20 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 	{
 		node(G, "ironWall", "passive", 3, "▣", {
-			soon = true, -- blockCap: not in the code yet (BRAKI-HAKOW.md)
 			values = { ironWall = { 2, 5 } },
 			passive = { hooks = { blockCap = "ironWall" } },
 		}),
-		-- the drawback eased: movement up by 4 -> 10 %, Charge back with a x2 -> x1.5 cooldown (fortressCharge)
-		node(G, "mobileFortress", "passive", 3, "»", {
-			soon = true, -- fortressCharge: not in the code yet (BRAKI-HAKOW.md)
+		-- the drawback eased: movement up by 4 -> 10 %, Charge back (`restores` lifts Living Fortress's `disables`) with
+		-- a x2 -> x1.5 cooldown (its modify)
+		node(G, "mobileFortress", "modify", 3, "»", {
 			values = { mobileMove = { 4, 10 }, mobileCharge = { 2, 1.5 } },
-			passive = { pct = { moveSpeed = "mobileMove" }, hooks = { fortressCharge = "mobileCharge" } },
+			passive = { pct = { moveSpeed = "mobileMove" } },
+			modify = { skill = "charge", bp = { mul = { cooldown = ref("mobileCharge") } } },
+			restores = { skills = { "charge" } },
 		}),
 	},
 	{
 		node(G, "lastRedoubt", "passive", 1, "🧱", {
-			soon = true, -- redoubtBastion: not in the code yet (BRAKI-HAKOW.md)
 			-- redoubtCd: the shared lock of every 1 HP save (Data/WarriorRules.lastStand), read for the text
 			values = { redoubtCd = WarriorRules.lastStand.lock, redoubt = 1 },
 			passive = { hooks = { lastStandShared = "redoubtCd", redoubtBastion = "redoubt" } },
@@ -366,26 +360,22 @@ local keeper = branch(G, "keeper", "🛡", "path.weapon.onehand", {
 	},
 	{
 		node(G, "valor", "passive", 5, "❣", {
-			soon = true, -- guardRegen: not in the code yet (BRAKI-HAKOW.md)
 			values = { valor = { 0.2, 1 } },
 			passive = { hooks = { guardRegen = "valor" } },
 		}),
 	},
 	{
 		node(G, "twoWards", "passive", 3, "🤝", {
-			soon = true, -- wardSecond: not in the code yet (BRAKI-HAKOW.md)
 			values = { wardSecond = { 10, 15 } },
 			passive = { hooks = { wardSecond = "wardSecond" } },
 		}),
 		node(G, "armorBond", "passive", 3, "⛓", {
-			soon = true, -- wardArmor: not in the code yet (BRAKI-HAKOW.md)
 			values = { wardArmor = { 20, 50 } },
 			passive = { hooks = { wardArmor = "wardArmor" } },
 		}),
 	},
 	{
 		node(G, "lastSacrifice", "passive", 1, "🎖", {
-			soon = true, -- wardSave: not in the code yet (BRAKI-HAKOW.md)
 			values = { wardSave = 90 },
 			passive = { hooks = { wardSave = "wardSave" } },
 		}),
@@ -480,7 +470,6 @@ local standard = branch(G, "standard", "🚩", nil, {
 		-- Battle Cry through its modify (+10 studs, +5 s: with Herald at most its cooldown, ROZWOJ 7.3; PROJEKT's x2
 		-- would outlast the cooldown); Order to Advance through legionOrder (+10 studs, x2 duration: cooldown 60 s)
 		keystone(G, "legion", "★", {
-			soon = true, -- legionOrder: not in the code yet (BRAKI-HAKOW.md)
 			values = { legionRadius = 10, legionTime = 5, legionOrder = 1, legionSelf = -20 },
 			modify = {
 				skill = "battleCry",
@@ -513,7 +502,6 @@ local standard = branch(G, "standard", "🚩", nil, {
 	},
 	{
 		node(G, "standardSave", "passive", 1, "🎌", {
-			soon = true, -- allySave: not in the code yet (BRAKI-HAKOW.md)
 			values = { standardSave = 1 },
 			passive = { hooks = { allySave = "standardSave" } },
 		}),
@@ -606,7 +594,9 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	{
 		keystone(B, "eternalWhirl", "★", {
 			-- eternalWhirl 3 -> 1 (2026-12-16): +% per enemy, T-SK3 of the Hurricane reference <= areaCap at 95
-			values = { eternalWhirl = 1, furyHold = 1, lonePenalty = 20 },
+			-- lonePenalty 20 -> 5 (2026-12-16, merge with main): Eye of the Storm comes at 80, so R7 Hunter / Fury at
+			-- 69-70 was 1.54-1.57 with -20 % on one target
+			values = { eternalWhirl = 1, furyHold = 1, lonePenalty = 5 },
 			passive = {
 				hooks = {
 					damagePerEnemy = "eternalWhirl",
@@ -631,8 +621,9 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	{
 		node(B, "eyeOfStorm", "passive", 3, "◉", {
 			-- 5 -> 10 to 10 -> 20 (2026-12-16): at rank 3 the drawback is gone (the choice row: safety here, area in
-			-- Storm of Steel); with -10 left the Hurricane reference's T-SK3 at 95-100 was 1.07 x areaCap
-			values = { eyeOfStorm = { 10, 20 } },
+			-- Storm of Steel); with -10 left the Hurricane reference's T-SK3 at 95-100 was 1.07 x areaCap; then 2 -> 5
+			-- with the drawback 20 -> 5 (merge with main)
+			values = { eyeOfStorm = { 2, 5 } },
 			passive = { hooks = { loneTargetRelief = "eyeOfStorm" } },
 		}),
 		node(B, "stormOfSteel", "passive", 3, "⚔", {
@@ -745,7 +736,6 @@ local championTrunk = trunk({
 	},
 	{
 		node(C, "quickFeet", "passive", 3, "»", {
-			soon = true, -- challengedCritCharge: not in the code yet (BRAKI-HAKOW.md)
 			values = { quickFeet = { 1, 3 } },
 			passive = { hooks = { challengedCritCharge = "quickFeet" } },
 		}),
@@ -795,7 +785,6 @@ local championTrunk = trunk({
 local slayer = branch(C, "slayer", "👑", nil, {
 	{
 		node(C, "giantSlayer", "passive", 3, "👑", {
-			soon = true, -- bossRamp: not in the code yet (BRAKI-HAKOW.md)
 			values = { giantSlayer = { 3, 9 }, bossRamp = 1 },
 			passive = {
 				hooks = { bossDamage = "giantSlayer", eliteDamage = "giantSlayer", bossRamp = "bossRamp" },
@@ -804,12 +793,10 @@ local slayer = branch(C, "slayer", "👑", nil, {
 	},
 	{
 		node(C, "weakSpot", "passive", 3, "◎", {
-			soon = true, -- challengedArmorShred: not in the code yet (BRAKI-HAKOW.md)
 			values = { weakSpot = { 1, 2 } },
 			passive = { hooks = { challengedArmorShred = "weakSpot" } },
 		}),
 		node(C, "patience", "passive", 3, "⌛", {
-			soon = true, -- dodgeZoneStrike: not in the code yet (BRAKI-HAKOW.md)
 			values = { patience = { 25, 50 } },
 			passive = { hooks = { dodgeZoneStrike = "patience" } },
 		}),
@@ -828,26 +815,22 @@ local slayer = branch(C, "slayer", "👑", nil, {
 	},
 	{
 		node(C, "fatesVerdict", "passive", 1, "⚖", {
-			soon = true, -- finisherReset: not in the code yet (BRAKI-HAKOW.md)
 			values = { fatesVerdict = 10 },
 			passive = { hooks = { finisherReset = "fatesVerdict" } },
 		}),
 	},
 	{
 		node(C, "unbending", "passive", 3, "⛰", {
-			soon = true, -- bossCcReduce: not in the code yet (BRAKI-HAKOW.md)
 			values = { unbending = { 5, 15 } },
 			passive = { hooks = { bossCcReduce = "unbending" } },
 		}),
 		node(C, "vengeance", "passive", 3, "☠", {
-			soon = true, -- zoneHitDamage: not in the code yet (BRAKI-HAKOW.md)
 			values = { vengeance = { 10, 25 } },
 			passive = { hooks = { zoneHitDamage = "vengeance" } },
 		}),
 	},
 	{
 		keystone(C, "titanslayer", "★", {
-			soon = true, -- titanRamp, areaNoFury, titanCap, offTargetPenalty: not in the code yet (BRAKI-HAKOW.md)
 			values = { titanRamp = 4, titanCap = 40, offTarget = 40, areaNoFury = 1 },
 			passive = {
 				hooks = {
@@ -861,26 +844,22 @@ local slayer = branch(C, "slayer", "👑", nil, {
 	},
 	{
 		node(C, "duelRhythm", "passive", 5, "♬", {
-			soon = true, -- titanGrace: not in the code yet (BRAKI-HAKOW.md)
 			values = { duelRhythm = { 2, 6 } },
 			passive = { hooks = { titanGrace = "duelRhythm" } },
 		}),
 	},
 	{
 		node(C, "quickRamp", "passive", 3, "⏩", {
-			soon = true, -- titanInterval: not in the code yet (BRAKI-HAKOW.md)
 			values = { quickRamp = { 0.33, 1 } },
 			passive = { hooks = { titanInterval = "quickRamp" } },
 		}),
 		node(C, "bigCap", "passive", 3, "▲", {
-			soon = true, -- titanCap: not in the code yet (BRAKI-HAKOW.md)
 			values = { bigCap = { 3.3, 10 } },
 			passive = { hooks = { titanCap = "bigCap" } },
 		}),
 	},
 	{
 		node(C, "finalBlow", "passive", 1, "💥", {
-			soon = true, -- titanCrit: not in the code yet (BRAKI-HAKOW.md)
 			values = { finalBlow = 1 },
 			passive = { hooks = { titanCrit = "finalBlow" } },
 		}),
@@ -897,21 +876,18 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 	{
 		needs(
 			node(C, "shieldReflect", "passive", 3, "⬢", {
-				soon = true, -- ccReflect: not in the code yet (BRAKI-HAKOW.md)
 				values = { shieldReflect = { 16, 10 } },
 				passive = { hooks = { ccReflect = "shieldReflect" } },
 			}),
 			SHIELD
 		),
 		node(C, "sidestep", "passive", 3, "↪", {
-			soon = true, -- chargeAway: not in the code yet (BRAKI-HAKOW.md)
 			values = { sidestep = { 0.5, 1.5 } },
 			passive = { hooks = { chargeAway = "sidestep" } },
 		}),
 	},
 	{
 		node(C, "willToFight", "passive", 3, "✊", {
-			soon = true, -- ccReduce: not in the code yet (BRAKI-HAKOW.md)
 			values = { willToFight = { 8, 20 } },
 			passive = { hooks = { ccReduce = "willToFight" } },
 		}),
@@ -924,12 +900,10 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 	},
 	{
 		node(C, "bloodyDuel", "passive", 3, "♥", {
-			soon = true, -- challengedHealCut: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodyDuel = { 15, 30 } },
 			passive = { hooks = { challengedHealCut = "bloodyDuel" } },
 		}),
 		node(C, "masterCounter", "passive", 3, "⇐", {
-			soon = true, -- counterStun: not in the code yet (BRAKI-HAKOW.md)
 			values = { masterCounter = { 20, 50 }, counterStun = 0.5 },
 			passive = { hooks = { counterDamage = "masterCounter", counterStun = "counterStun" } },
 		}),
@@ -948,26 +922,22 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 	},
 	{
 		node(C, "bloodOnSand", "passive", 5, "❣", {
-			soon = true, -- ccHeal: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodOnSand = { 1, 5 } },
 			passive = { hooks = { ccHeal = "bloodOnSand" } },
 		}),
 	},
 	{
 		node(C, "arenaMaster", "passive", 3, "⚔", {
-			soon = true, -- soloArenaTwo: not in the code yet (BRAKI-HAKOW.md)
 			values = { arenaMaster = { 0.6, 0.8 } },
 			passive = { hooks = { soloArenaTwo = "arenaMaster" } },
 		}),
 		node(C, "loneWolf", "passive", 3, "🐺", {
-			soon = true, -- soloArenaRelief: not in the code yet (BRAKI-HAKOW.md)
 			values = { loneWolf = { 4, 10 } },
 			passive = { hooks = { soloArenaRelief = "loneWolf" } },
 		}),
 	},
 	{
 		node(C, "lastWord", "passive", 1, "🗝", {
-			soon = true, -- lastWordImmune: not in the code yet (BRAKI-HAKOW.md)
 			values = { lastWordCd = WarriorRules.lastStand.lock, lastWord = 1.5 },
 			passive = { hooks = { lastStandShared = "lastWordCd", lastWordImmune = "lastWord" } },
 		}),
@@ -1352,8 +1322,8 @@ standard.reference = {
 
 -- Hurricane: the damage reference of every class (ROZWOJ 7.5); the pack pulled in, the basic attack cleaves at full Fury.
 -- 2026-12-16: Eye of the Storm instead of Storm of Steel (the same choice row) since the Berserker hooks work: from 80
--- the reference loses Eternal Whirl's drawback (every class's "x Berserker" one-target ratio measured against -20 %
--- otherwise, T-SK3 at 95-100 over areaCap)
+-- the reference loses Eternal Whirl's drawback (every class's "x Berserker" one-target ratio measured against -5 %
+-- otherwise, -20 % before the merge with main, T-SK3 at 95-100 over areaCap)
 hurricane.reference = {
 	build(
 		"fury",

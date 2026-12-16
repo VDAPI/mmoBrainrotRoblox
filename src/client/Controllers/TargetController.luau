@@ -66,6 +66,7 @@ local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local PathAgent = require(script.Parent.Parent.Util.PathAgent)
 local Net = require(ReplicatedStorage.Shared.Net)
+local PartyState = require(ReplicatedStorage.Shared.Logic.PartyState)
 local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
 local State = require(script.Parent.Parent.UI.State)
 local TargetCycle = require(ReplicatedStorage.Shared.Logic.TargetCycle)
@@ -693,23 +694,14 @@ function TargetController.SelectPartyMember(index: number)
 		end
 		return
 	end
-	local party = State.Get({ "party" })
-	if type(party) ~= "table" or type(party.members) ~= "table" then
-		return
-	end
-	local n = 0
-	for _, member in party.members do
-		if type(member) == "table" and member.id ~= player.UserId then
-			n += 1
-			if n == index then
-				local other = Players:GetPlayerByUserId(member.id)
-				local character = other and other.Character
-				if character and isAlive(character) then
-					manualTakeover()
-					TargetController.SetTarget(character, false)
-				end
-				return
-			end
+	-- HUD R02 merge: the n-th other member in the order of the party frames' rows (Logic/PartyState.nth)
+	local member = PartyState.nth(State.Get({ "party" }), player.UserId, index)
+	if type(member) == "table" then
+		local other = Players:GetPlayerByUserId(member.id)
+		local character = other and other.Character
+		if character and isAlive(character) then
+			manualTakeover()
+			TargetController.SetTarget(character, false)
 		end
 	end
 end

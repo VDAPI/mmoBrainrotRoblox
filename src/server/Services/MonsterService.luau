@@ -334,6 +334,9 @@ local context: Monster.Context = {
 	isRooted = function(monster): boolean
 		return monster.entity ~= nil and StatusEffectService.IsRooted(monster.entity)
 	end,
+	isSilenced = function(monster): boolean -- drzewka 2.0 Mag (Runist)
+		return monster.entity ~= nil and StatusEffectService.Has(monster.entity, "silence")
+	end,
 	taunter = function(monster): Player?
 		return if monster.entity then StatusEffectService.Taunter(monster.entity) else nil
 	end,

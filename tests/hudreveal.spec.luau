@@ -159,7 +159,8 @@ describe("HudReveal: the HUD that grows with the level (start-R02)", function()
 		local screen = fs.readFile("src/client/Controllers/ScreenController.luau")
 		expect(string.find(screen, "locked = lockedAt(tile.id)", 1, true) ~= nil).toBe(true)
 		expect(string.find(screen, "HudIntro.queue(fresh)", 1, true) ~= nil).toBe(true)
-		local hud = fs.readFile("src/client/UI/Screens/Hud/init.luau")
+		-- HUD R02: the belt's buttons moved to Hud/MenuBelt
+		local hud = fs.readFile("src/client/UI/Screens/Hud/MenuBelt.luau")
 		expect(string.find(hud, "HudIntro.attach(scope, button, entry.id)", 1, true) ~= nil).toBe(true)
 		for _, id in { "map", "quests", "premium", "party", "guild" } do
 			expect({ id, pl[`hud.intro.{id}`] ~= nil, en[`hud.intro.{id}`] ~= nil }).toEqual({ id, true, true })

@@ -1384,6 +1384,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				[Children] = {
 					scope:New("TextButton")({
 						Name = "MoveGrip",
+						-- HUD R02: the layout editor (UI/HudSlots.Editing) moves the tracker, its own grips step aside
+						Visible = scope:Computed(function(use): boolean
+							return not use(HudSlots.Editing)
+						end),
 						Size = scope:Computed(function(use): UDim2
 							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, use(header))
 						end),
@@ -1541,6 +1545,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			}),
 			scope:New("TextButton")({
 				Name = "SizeGrip",
+				-- HUD R02: the layout editor (UI/HudSlots.Editing) moves the tracker, its own grips step aside
+				Visible = scope:Computed(function(use): boolean
+					return not use(shut) and not use(HudSlots.Editing)
+				end),
 				AnchorPoint = Vector2.new(1, 1),
 				Position = scope:Computed(function(use): UDim2
 					return UDim2.new(1, 8, 1, use(padBottom))
@@ -1552,9 +1560,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				TextSize = Theme.TextSize.Caption,
 				TextColor3 = Theme.Iron.TextMuted,
 				AutoButtonColor = false,
-				Visible = scope:Computed(function(use): boolean
-					return not use(shut)
-				end),
 				[OnEvent("InputBegan")] = function(input: InputObject)
 					handle.begin("size", input)
 				end,

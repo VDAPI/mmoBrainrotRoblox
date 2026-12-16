@@ -264,13 +264,18 @@ local function trigger(questId: string, event: string)
 	end
 end
 
--- Companion lines (join, wait, arrive, back), at most every Config.Companion.lineGap seconds.
+-- Companion lines (join, wait, arrive, back), at most every Config.Companion.lineGap seconds. Q-zasadzki: ambush,
+-- cleared and retreat fall back to a line of any companion (companion.line.<event>) and are never held back by the gap.
+local GENERIC_LINES = { ambush = true, cleared = true, retreat = true }
 local function companionLine(questId: string, npcId: string, event: string)
-	if not enabled() or os.clock() - lastComp < Config.Companion.lineGap then
+	if not enabled() or (os.clock() - lastComp < Config.Companion.lineGap and not GENERIC_LINES[event]) then
 		return
 	end
 	local quest = Barks.questOf(questId)
 	local key = quest and Barks.pickComp(quest, event, counter)
+	if not key and GENERIC_LINES[event] then
+		key = `companion.line.{event}`
+	end
 	if not key then
 		return
 	end
@@ -402,6 +407,12 @@ local function onCompanion()
 	lastPhase = phase
 	if phase == "join" and before == "back" then
 		companionLine(state.quest, state.npc, "join")
+	elseif phase == "ambush" then
+		companionLine(state.quest, state.npc, "ambush") -- Q-zasadzki
+	elseif before == "ambush" and (phase == "lead" or phase == "wait") then
+		companionLine(state.quest, state.npc, "cleared")
+	elseif phase == "back" and before == "ambush" then
+		companionLine(state.quest, state.npc, "retreat")
 	elseif phase == "wait" then
 		companionLine(state.quest, state.npc, "wait")
 	elseif phase == "arrived" and state.mode == "lead" then

@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="ikony.css">
+<style>
+.sheet{height:900px;box-sizing:border-box;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.c{min-width:0;display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:10px;background:var(--hud-bg);border:1px solid #b98a4a55;box-shadow:inset 0 1px 0 #ffffff12}
+.c .t{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.c .nm{font:700 14px var(--body-font);color:var(--hud-text)}
+.c .row32{display:flex;gap:8px;align-items:center}
+.grp{font:700 13px var(--body-font);letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin:10px 0 6px}
+.cmp{display:grid;grid-template-columns:150px repeat(10,1fr);gap:6px;align-items:center;background:#0008;border-radius:10px;padding:10px 14px}
+.cmp .h{font:700 13px var(--body-font);color:var(--muted)}
+.cmp .g{font-size:26px;color:#f1e7d2;text-align:center;font-family:var(--body-font)}
+.cmp .g.x{color:#ff8a7e}
+.cmp .i{display:flex;justify-content:center}
+.cmp .lb{font:600 12px var(--body-font);color:var(--muted);text-align:center}
+</style></head><body>
+<div class="sheet">
+  <h1>Ikony HUD i menu · styl A „grawerowany metal”</h1>
+  <p class="sub">Jasny symbol, gruby kontur, żelazny żeton, światło z góry-lewej. Akcent grupy: okna bursztyn, społeczność stal, akcje czerwień. 64 · 32 · 32 aktywna.</p>
+  <div id="g"></div>
+  <div class="grp">Dziś w grze (glify) → nowe ikony: te same znaki dla różnych rzeczy</div>
+  <div class="cmp" id="cmp"></div>
+</div>
+<script src="ikony.js"></script>
+<script>
+const G=g=>IKONY.filter(x=>x[2]==g&&x[0]!='menu');
+const groups=[["Okna (akcent bursztyn) i społeczność (stal)",G('okno').concat(G('social'))],["Akcje HUD · akcent czerwień",G('akcja')],["Znaki stanu",G('stan')]];
+let h='';
+for(const [gn,list] of groups){h+=`<div class="grp">${gn}</div><div class="grid">`;
+ for(const [id,n] of list){h+=`<div class="c"><span class="tok" style="--s:64px"><img src="svg/A/${id}.svg"></span><div class="t"><span class="nm">${n}</span><span class="row32"><span class="tok" style="--s:32px"><img src="svg/A/${id}.svg"></span><span class="tok on" style="--s:32px"><img src="svg/A/${id}.svg"></span></span></div></div>`}
+ h+='</div>'}
+document.getElementById('g').innerHTML=h;
+const cmp=[["⚙","settings","Ustawienia",1],["⚙","auto","Auto",1],["◎","map","Mapa",1],["◎","lure","Przynęta",1],["⚔","arena","Arena",1],["⚔","pvp","PvP",1],["⚔","attack","Atak",1],["❖","skills","Umiejętn.",1],["❖","season","Przepustka",1],["≡","drawer","Menu (tel.)",0]];
+let c='<span class="h">Dziś</span>'+cmp.map(x=>`<span class="g ${x[3]?'x':''}">${x[0]}</span>`).join('')+'<span class="h">Nowe (32 px)</span>'+cmp.map(x=>`<span class="i"><span class="tok" style="--s:32px"><img src="svg/A/${x[1]}.svg"></span></span>`).join('')+'<span></span>'+cmp.map(x=>`<span class="lb">${x[2]}</span>`).join('');
+document.getElementById('cmp').innerHTML=c;
+</script>
+<script src="../_kit/kit.js"></script></body></html>

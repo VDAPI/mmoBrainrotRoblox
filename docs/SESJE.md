@@ -16918,6 +16918,16 @@ Zgłoszenia właściciela z gry na żywo.
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
 
+## 2026-12-15 drzewka 2.0 Mag: mechaniki Arkanisty (gałąź zespol/drzewka/mag-arcanist)
+- `server/Skills/Tree/Arcanist.luau` (moduł TreeHooks): Odzysk, Przeciążenie (cap Ładunków `chargeMax`), Naznaczenie
+  (warianty żywiołu), Tajemna Osłona, Odłamek Arkanów, cała gałąź Pojedynkowicz i Egzekutor;
+  most Runa Przerwania (`RuneService.InRuneOf` Runisty, wczytywany leniwie), Czytanie Ruchów (sygnał przy starcie
+  czaru wyzwanego; ikona nad głową czeka na klienta).
+- `shared/Logic/TreeArcanist.luau` + `tests/treearcanist.spec.luau`; nowa umiejętność `counterspell` (Data/Skills/Mage,
+  SkillMotions, SkillVfx, Sfx, SgMage, teksty, `skill_timing`); `MageTree` węzły Arkanisty z `passive.hooks`.
+- Wspólne: `SkillService` (`GiveCharges`, `Casting`, cap z haka), `ResourceService.SetManaRegenBlock`,
+  `Monster.InterruptCast`; `tests/paths.spec` pomija nowe umiejętności MageTree do przełączenia (TREE_ONLY).
+
 ## 2026-12-15 audyt-mapa faza 2 (wątek „Ulepsz mapę świata i minimapę”)
 
 5 gałęzi `zespol/mapa/*` scalonych: minimapa-s (Hud/Minimap, UiPalette.map, minimapZoom), mapa-symbole (MapMarkers,
@@ -17073,6 +17083,24 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
 - Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
 - Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.
+
+## 2026-12-15 drzewka 2.0 Mag: integracja i przełączenie (gałąź zespol/drzewka/mag-int)
+- Scalone: `zespol/drzewka/mag` (dane + okno K), `mag-arcanist` (z Niszczycielem), `mag-runist`, `origin/main` (silnik).
+- `Data/Paths/Mage.luau` → `return require("./MageTree")`; `MageTree`: rzędy 30 / 88 jako `choice`, buildy wzorcowe;
+  `Data/Skills/Mage` unlock 10 / 40; `Data/Titles` + teksty `title.path_runist`; 22 krótkie opisy węzłów (`.short`).
+- `Logic/TreeLayout`: most z `node.node.bridge` (widok `PathView.tree`), rząd z `choice` z widoku.
+- Testy: `paths.spec` (stare reguły tylko dla klas w starym modelu, nowe testy drzewa Maga), `tree.spec` (przykład starej
+  klasy: Kapłan), `skills.spec`, `titles.spec`, `items.spec`, `treelayout.spec` (prawdziwy widok Maga);
+  `tools/WikiData/Skills` (poziom rzędu drzewa); `balance_reasons` (Paths/Mage, DestroyerRules, unlocki).
+## 2026-12-16 drzewka 2.0 Mag: model balansu (gałąź zespol/drzewka/mag-int)
+- Model zna MageTree: baza = pień Niszczyciela, haki wycenione, warianty ELEMENT działają; Piętno (ogień) bez
+  nieograniczonego podpalenia (silnik). T-SK4 wszystkich buildów Maga w pasmach (koszty ultimate, krzywa many, Ładunki,
+  Odzysk, Kontrzaklęcie, Głębokie Zamrożenie). Fixture 1–20 przegenerowany w kluczach Maga. Otwarte pasma i pytania:
+  DECYZJE „Drzewka 2.0 Mag: model balansu”.
+- Integracja (scalony main z poprawką silnika 958c4bb9): rzędy 30 / 88 MageTree w docelowej postaci, okno K z polami
+  widoku. Decyzje właściciela: strażniki T-SK1/2/3 drzewek z odniesieniem o tej samej liczbie punktów
+  (`SkillModel.guardRef`), T-SK4 Ostatniej Kropli z Inwokacji i Odzysku, odchyłki r9 / r1 / R4 / T1 / destroyer.single
+  dostrojone liczbami. Otwarte: Łąki L13 eliteEncounter Maga z węzłami 1,254 (DECYZJE).
 
 
 ## 2026-12-15 Łowca A P4: Sokół Towarzysz + Nurkuj
@@ -17456,6 +17484,111 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   (`tools/town_lamps`), wiki (npcs, mapsearch), testy town/world/signspots/townsigns/townterrain/cityseason.
 - Paczka: `do_wgrania/miasto-R02/` (2 GLB + GDZIE-WGRAC.txt). Bez Studio: rojo i luau-lsp nie uruchomione w chmurze.
 
+## Q-pierwsza-godzina (2026-12-15)
+- Audyt `docs/zespol/questy/R01/pierwsza-godzina.md` + SPOJNE §9, na bazie start-R02 (napad goblinów jako pierwsza walka,
+  Heroiczna broń z pierwszego zabicia, lekarka i kowal po łowach, +1 na nowej broni, podpowiedź mikstury < 60%, kamienie
+  milowe 3/7/10 zamiast paska prezentów; tego nie dublowano).
+- `Data/Quests/Main`: `portal` z Mirą (follow w mieście od placu, `MIRA_CITY`), `firstHunt` + `use frost_carcass`
+  (kotwica w `Data/Areas/meadows`, efekt `frost`, scena `Data/Cutscenes.frost_carcass`), `healer` bez mikstury, `wolves`
+  6 + mikstura, `boars` 7, nowy `wolfAlpha` (7, Szronogrzbiet, odpowiedzi where/frost/ready), `banditRoad` 9,
+  `banditOrders` = `miniboss` Herszt Radko Rudobrody, `goblinCamp` 10. Grimrok (18) już był bossem lochu.
+- Teksty pl/en: Mirela → Hedwiga wszędzie (odmiana), `.goal`/`.hook`/strony zmienionych questów, `healer.ask1/wrong1`
+  (krok rozmowy jest teraz 1.), blok `-- Q-pierwsza-godzina`. Do poz. 5 brak pytań z odpowiedziami (test); „wrong” w
+  krokach rozmowy to od Q-dialogi drugi ton, nie zła odpowiedź.
+- Budżet: `quest_budget` (MONSTER_EXP_MUL 7–9: 0,621 → 0,573), 85 nowych / 188 zmienionych / 1 martwy wpis ALLOWED,
+  powody w `balance_reasons`. `tools/diag/audit_first_hour` sprawdza też kotwice questów 1–20.
+- Testy: `tutorial.spec` „First hour: the story 1-15”, `story.spec` (95 questów, scena, mini-boss rozdz. I), `dialogue.spec`.
+- Brak: Latarnia wędrowca na plecy (nie ma rodzaju kosmetyku pleców ani punktu mocowania; potrzebny nowy `Kind`
+  „back” w `Data/Cosmetics` + `Util/CosmeticLook` + slot w garderobie, wątek garderoby), wygląd truchła (dziś niewidzialna
+  kotwica z markerem, po użyciu szron i znak), nazwa questu `portal` (wątek otwartego świata: Wilczy Wąwóz 19–21), skróty
+  stron samouczka do 1. Przegląd w Studio: droga Miry z placu do bramy, siła Basiora i Herszta dla świeżej postaci.
+
+## Q-nagrody (2026-12-15)
+- Audyt `docs/zespol/questy/R01/nagrody.md`, makieta `img/nagrody.png`; budżet EXP nietknięty (`quest_budget` bez zmian).
+- Dane: `Data/Quests/Main` (`GEAR_STEPS`, `chapterEnd`, `CHOICE_FROM`; `reward.choice` na 15 questach 24–99 i 5 końcach
+  rozdziałów), `Data/Titles` (`chapter_1..3`), `Data/Cosmetics` (`frame_region_*`, `Obtain.region`), `Config.Quest
+  .chapterCardSeconds`, `Types` (`quests.main.choice`), `Net` (`QuestTurnIn` z indeksem wyboru, `QuestCompleted` z
+  nagrodą, nowe `ChapterDone`), `balance_reasons` (omit `chapterEnd`, `CHOICE_FROM`).
+- Logika: `Logic/StoryRewards` (`levelShare`, `summary`, `titleOf`, `card`, `regionLooks`).
+- Serwer: `QuestService` (losowanie wyboru po ukończeniu / przy wejściu, oddanie z wyborem, wiązanie „quest”, karta
+  rozdziału, nagroda w `QuestCompleted` także dla zleceń dnia/tygodnia i łowów na bossa), `SideQuestService` (nagroda w
+  `QuestCompleted`, ramy Kroniki krainy przy oddaniu i wejściu postaci).
+- Klient: `Screens/ChapterCard` + `Controllers/ChapterCardController` (czeka na scenki, ekran ładowania, śmierć),
+  `UI/QuestRewardBanner` + `Components/RewardSummary` (baner Notify „banner” 5 s), `QuestController` (baner zamiast
+  toastu), `QuestDialog` (wybór 1 z 3 w fabule, minimalne podpięcie), `Wardrobe` (linia „skąd” ramy krainy).
+- Testy: `storyrewards.spec` (nowy), `premium.spec` (obtain.region).
+- Brak: okno oddania z porównaniem ▲/▼ i podglądem wyboru od przyjęcia (wybór dalej losuje się po ukończeniu), muzyka
+  karty (dźwięk `ui.quest`), ilustracja rozdziału (karta w drewnie i złocie z ornamentem, bez grafiki), retro-karta dla
+  rozdziałów ukończonych przed zmianą (tytuły działają od razu, z `mainDone`).
+
+## Q-otwarty-swiat (2026-12-15)
+- Rejestr miejsc questów przed złączeniem krain (audyt `docs/zespol/questy/R01/otwarty-swiat.md`): `Data/QuestPlaces`
+  (67 miejsc, w tym 11 tras eskort), `Logic/QuestPlace` (czyste `resolveIn` + `get`/`must`/`path`/`point`/`route`/
+  `fromOf`), `tools/quest_places.luau` (gołe x/z questów, błędne id, nieużyte miejsca, kotwice na gołych x/z; `list`).
+- Migracja w `Data/Quests/Main` i `Side` tylko pól współrzędnych: 17 `reach`, 11 eskort (+ trasy), 25 podpowiedzi,
+  7 spotkań, 12 startów towarzyszy; konstruktory `reachAt`, `placed`, `Talk.hintAt/escortAt/joinAt`, encounter `{ at }`.
+  Zrzut wszystkich questów przed/po (bez `at`/`route`/`fromAt`) identyczny; `tests/questplace.spec` trzyma tabelę `BEFORE`.
+- Czytelnicy `at`: `UI/QuestText` (reach, eskorta, podpowiedź, `where`), `Logic/Companion` (start, trasa, cel),
+  `Logic/QuestSpawns.point` (spotkania, `QuestEncounterService`). `StoryGuide` i `QuestAnchorController` nie czytają
+  współrzędnych celów (biorą cele z `QuestText` / kotwice z `Data/Areas`), więc bez zmian. Typy: `Objective.at/route`,
+  hint `at`, `CompanionDef.fromAt`, `where.at`.
+- Dokumenty: `docs/zespol/questy/R01/OTWARTY-SWIAT-TEKSTY.md` (133 teksty z portalem / bramą / stroną świata do
+  przepisania w S2/S4), `OTWARTY-SWIAT-PLAN.md` (przełęcz jako scena, `discover`, posterunek, kroki przebudowy krainy).
+
+## Q-integracja 3 (2026-12-16): scalenie trzech gałęzi questów
+- Scalone po kolei: `q/pierwsza-godzina`, `q/nagrody`, `q/otwarty-swiat`, potem `origin/main` (walka/scalenie).
+- Konflikty: Localization / DECYZJE / SESJE = oba bloki; `Main.luau`: `MIRA_CITY` → `Talk.joinAt(..., "city.miraPlaza")`
+  (nowe miejsce w `Data/QuestPlaces`), `Talk.hint` z `wolfAlpha` → `Talk.hintAt("meadows.stonecircle")`, `firstHunt`
+  = cele z Q-pierwsza-godzina + nagroda walka-E; `tests/questplace.spec` (BEFORE + liczba kroków ≥ 74).
+- Przeliczone: `QuestBudget` (`quest_budget.luau`, wpis w `balance_reasons`), `ALLOWED_1_20_DIFFS` (`allowed`),
+  dane wiki (`scripts/wikidump.sh`). `quest_places`: 0 punktów na gołych x/z.
+
+## 2026-12-16 Łowca A P8: balans i testy drzewka Łowcy
+- Model: `tests/SkillModel.luau` (sekcja „Hunter A (P8)”: Skupienie, Pęd, Sidło Łowcy, Sokół/Nurkuj, Trofea, hooki
+  `marks*`, `venom*`, Sokolnika; podstawa drzewka 2.0 bez węzłów; `dotShareGroup`, `bossSingle`), `tests/Balance.luau`
+  (R9 kusza dla Truciciela z kuszą, wpisy raportu sesji 2026-12-16), `tests/BalanceTables.luau` (ALLOWED_1_20_DIFFS),
+  `tests/balance.spec.luau` (pasek bez umiejętności kierunku, buildy drzewka, B8/B10/C5).
+- Liczby: `Data/HunterRules/{Focus,Marksman,Trapper,Snare,Falcon}`, `Data/Paths/Hunter` (Wybuchowe Sidła 30, buildy),
+  `Data/Skills/Hunter` (przełomy R4), powody w `tools/balance_reasons.luau`; teksty węzłów PL/EN z liczbami.
+- Testy przypinające liczby: `hunterfocus.spec` (logika ładowania na jednostkowym czasie), `huntermarksman.spec`,
+  `huntervenom.spec` (wartości z reguł). Tabela 6 podgałęzi i cele §7 w DECYZJE „Łowca A P8”.
+
+## HUD R02: przebudowa HUD i okien, scalenie z main (2026-12-16)
+- Pakiety R02 (fale 0–3, opis w `docs/zespol/hud/R02/WPISY-*.md`, plan `docs/zespol/hud/R02-PLAN.md`): F0a tokeny
+  (`Data/UiPalette`, `Theme`), F0b komponenty (`UI/Wood`, `Window`, `Modal`, `Button`, `Toggle`, `Segmented`,
+  `RarityFrame`, `ItemSlot`, `Bar`), F0c i ikony (atlasy `ui_hudicons_01/02`, `ui_hudframes_01`, `ui_hudfx_01`,
+  `tools/icons/build_hud_r02.py`), uklad / uklad-2 (`HudZones`, `PhoneHud`, `HudStack`, rozcięty `Hud/init`),
+  dostosowanie (`Logic/HudLayout`, `UI/HudSlots`, edytor „Układ HUD”), pasek, cel, efekty, telefon, postać, grupa,
+  kolumna, minimapa, komunikaty, śmierć, czat, dymki, modal, okno, sloty, kontrolki.
+- Scalenie `origin/main` (walka A–G, questy, drzewka) w `hud/r02`: konflikty w 16 plikach rozwiązane wg zasady „wygląd
+  R02, zachowania main” (`PhoneHud`, `SkillBar`, `MobileSkills`, `JumpButton`, `EffectIcons`, `TargetFrame`, `CastBar`,
+  `BossCastBar`, `PotionBar`, `LowHpVignette`, `Hud/init`, `Portrait`, `Keybinds`, Localization, testy); `ChapterCard` na
+  `Wood.frame`, `Sfx gather.herb` przywrócony, `PartyState.HARMFUL.challenged`, wiersze `""` w `Data/UiArtSheets`.
+- Testy: `phonehud.spec` (łuk walka-G → miary na łukach R02), `keybinds.spec` (F1–F5), `textargs.spec`, fixture
+  `textcaps/A` (`effect.fromSkill`); dane wiki z `wikidump`.
+## Q-zasadzki (2026-12-15)
+- Zasadzki na eskortach (audyt `questy/zabij.md`): `Logic/Ambush` (fale, rabusie, osłony, kroki walki, zdrowie wozu,
+  zakręty, walidacja), `Data/AmbushRules`, `Services/AmbushService` (fale zza krzaków / piasku / skał z obu stron drogi,
+  okrzyki, rabusie przez `Monster.Decoy` z zamachem `MonsterWindup`, zwiadowca), `World/QuestWagon` (wóz z mułem, toczenie
+  po śladzie, przewrócenie z kurzem, pasek HP, osłony), `CompanionService` (wóz, start/koniec walki, punkt kontrolny,
+  stan `companion.ambush` / `from`), `Logic/Companion` (węzły trasy, `hold`, `ambushNode`, `smooth`, `Companion.fail`,
+  zwalnianie na zakrętach), remote `AmbushCry` (dymek w `CompanionController`), linie `ambush/cleared/retreat`
+  (`BarkController`, ogólne `companion.line.*`), tracker „Chroń wóz · fala 1/2 · wóz 80%” (`QuestText`).
+- Dane: `banditRoad`, `side_ash_king`; teksty pl/en; `tests/ambush.spec`; księga balansu (AmbushRules, banditRoad),
+  `ALLOWED_1_20_DIFFS` (10 wierszy dropu 1–20), wiki przegenerowana. Notatka testu: `docs/zespol/questy/R01/TEST-ZASADZKI.md`.
+
+## Q-teksty (2026-12-15)
+Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPOJNE §6–7). Tylko Localization, docs, testy.
+- `.goal` dla 4 questów bossów; test `questterms` sprawdza teraz fabułę, poboczne i bossów (≤60 znaków pl+en).
+- Opowieść: 108 `.progress` pobocznych, 4 bossów i 84 `.text` fabuły przepisane na motywację (bez wyliczanek i
+  „(Elity)”); pominięte teksty z `R01/OTWARTY-SWIAT-TEKSTY.md` i samouczek (arrival–gearUp, wolves, endAndBeginning).
+- „Przerzedź” (20× → 2× w samouczku) i „Weź to” przy nagrodach (20 linii) zróżnicowane; 521 tekstów en z naturalnymi
+  skrótami; jedna nazwa Frost Watch / Ice Watch / Frostpeak; 21 imion en jak w pl; błąd Ysolde (orki → gobliny).
+- Nowe: `docs/zespol/questy/SLOWNIK.md`, `tests/questnames.spec.luau` (lista par pl→en, zakazane warianty, duble imion).
+- Wiki: `lune run tools/wikidump.luau` (imiona i nazwy w quests/npcs/items).
+- Brak: warianty `contract.text` — klucz nie ma czytelnika w kodzie (zlecenia nie otwierają rozmowy), więc warianty
+  wymagają zmiany UI tablicy (poza zakresem). Strony oferty >3 i tytuły en w Title Case — nie ruszane.
+
 ### drzewka/woj-haki-berserker: strojenie Berserkera po hakach (2026-12-16)
 - Po podpięciu 19 haków Berserkera 14 nowych padnięć balansu (T-SK3 buildu `berserker.fury` 1,02–1,44 × areaCap na
   69–100, R4 Rozpłatania 10A / Rozszczepu 5B, rendingGash z węzłami na 70, `guardian.loner` grupa na 70, fixture).
@@ -17468,3 +17601,13 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   kara −20% Wiecznego Wiru (PROJEKT §10 „Huragan w jeden cel ≤ 0,80”) nie mieści się w T-SK3 ≤ 2,0 bez Oka Cyklonu.
 - Pliki: `src/shared/Data/Paths/Warrior.luau`, `tools/balance_reasons.luau`, `tests/warrior_berserker.spec.luau`,
   `tests/fixtures/balance_paths.json`, `art/zespol/drzewka/wojownik/HAKI.md`, `WPISY.md`, `wiki/src/data/*`.
+
+### drzewka: haki Berserkera, scalenie z origin/main (2026-12-16)
+- Konflikty: bloki „Strażnik”, „Berserker”, „Czempion” obok siebie (`WarriorService`, `WarriorHooks`, `WarriorRules`,
+  `tests/SkillModel` HOOKS_MODELLED / HOOKS_NONE, `HAKI.md`); podwójne `require` Combat / Push usunięte. `BRAKI-HAKOW.md`:
+  0 węzłów `soon` u Wojownika (plik zostaje jako przepis).
+- Po scaleniu 5 nowych padnięć (R7 łuk / kusza na 70 w dwóch spec, Azgor 2 graczy z umiejętnościami na 69): kara
+  Wiecznego Wiru 20 → 5, Oko Cyklonu 2 → 5 (powody w `balance_reasons`), spec Berserkera z nowymi liczbami.
+- Zdjęte wpisy report-only „drzewka-2.0” (21, teraz w paśmie): `S146.r1.twohand.berserker.fury.100`,
+  `path.berserker.fury.L100.all.r1`, T-SK1 Obrońcy na 50, T-SK3 Parowania na 99 i 17 wierszy T-SK1 / T-SK2
+  Czempiona na 50–99. Fixture `balance_paths.json` i dane wiki przegenerowane.

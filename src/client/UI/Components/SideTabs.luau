@@ -5,6 +5,9 @@
 -- scrolls when the rows do not fit.
 -- Owner 2026-12-09 (the wooden board, UI/Wood): stone rows like the tabs on top, the chosen one lighter with white
 -- text and a brass bar at its left end.
+-- HUD R02 F0b-1 (art/zespol/hud/okno): the chosen row is the board's navy with an amber left edge and the heading
+-- colour, the others stone; a row may carry a counter (`count`, an amber pill at its right end; 0 / nil: none). The
+-- label is one line measured to the room left of the counter.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,7 +18,11 @@ local Wood = require(script.Parent.Parent.Wood)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
-export type Tab = { id: string, label: Fusion.UsedAs<string> }
+export type Tab = {
+	id: string,
+	label: Fusion.UsedAs<string>,
+	count: Fusion.UsedAs<number?>?, -- HUD R02: the amber counter (0 / nil: none)
+}
 
 export type Props = {
 	Tabs: { Tab },
@@ -27,6 +34,9 @@ export type Props = {
 
 -- Room around the rows for their edge (a scrolling frame clips what stands past its sides).
 local EDGE = Theme.Stroke.Normal
+-- HUD R02: the chosen row's amber left edge; the label's padding at the left and right.
+local EDGE_LEFT = 3
+local PAD_LEFT = 14
 
 local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local rows = {}
@@ -35,6 +45,14 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 			return use(props.Selected) == tab.id
 		end)
 		local hovered = scope:Value(false)
+		local count = tab.count
+		local countText = scope:Computed(function(use): string
+			return Wood.countText(if count ~= nil then use(count) else nil)
+		end)
+		local badgeRoom = scope:Computed(function(use): number
+			local w = Wood.badgeWidth(use, use(countText))
+			return if w > 0 then w + Wood.BADGE_GAP else 0
+		end)
 		table.insert(
 			rows,
 			scope:New("TextButton")({
@@ -43,13 +61,13 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Size = UDim2.new(1, 0, 0, Theme.Size.TabHeight),
 				AutoButtonColor = false,
 				BackgroundColor3 = scope:Computed(function(use): Color3
-					return Wood.stoneFace(use(selected), use(hovered))
+					return if use(selected) then Wood.Tokens.Raised else Wood.stoneFace(false, use(hovered))
 				end),
 				Text = tab.label,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = scope:Computed(function(use): Color3
-					return if use(selected) then Theme.Stone.Text else Theme.Stone.TextMuted
+					return if use(selected) then Wood.Tokens.Heading else Theme.Stone.TextMuted
 				end),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextWrapped = false,
@@ -69,8 +87,10 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIPadding")({
-						PaddingLeft = UDim.new(0, 14),
-						PaddingRight = UDim.new(0, Theme.Padding.Small),
+						PaddingLeft = UDim.new(0, PAD_LEFT),
+						PaddingRight = scope:Computed(function(use): UDim
+							return UDim.new(0, Theme.Padding.Small + use(badgeRoom))
+						end),
 					}),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -78,14 +98,27 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 						Color = Theme.Stone.Edge,
 					}),
 					Wood.stoneLight(scope),
-					Wood.bevel(scope),
+					Wood.bevel(
+						scope,
+						scope:Computed(function(use): boolean
+							return not use(selected)
+						end)
+					),
+					-- HUD R02: the chosen row's amber left edge, the whole height
 					scope:New("Frame")({
 						Name = "Bar",
-						Position = UDim2.fromOffset(-14, 6),
-						Size = UDim2.new(0, 4, 1, -12),
-						BackgroundColor3 = Theme.Brass.Bright,
+						Position = UDim2.fromOffset(-PAD_LEFT, 0),
+						Size = UDim2.new(0, EDGE_LEFT, 1, 0),
+						BackgroundColor3 = Wood.Tokens.Amber,
 						BorderSizePixel = 0,
 						Visible = selected,
+					}),
+					Wood.badge(scope, {
+						Text = countText,
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.new(1, use(badgeRoom), 0.5, 0)
+						end),
 					}),
 				},
 			})

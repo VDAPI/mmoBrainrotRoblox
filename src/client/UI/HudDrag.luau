@@ -11,6 +11,10 @@
 -- back to the built-in place, and a drop there keeps the place the element had (HudLayout.valid() is unchanged: old
 -- saves still read). While a drag runs the element follows the pointer anywhere, so the player sees what they do.
 -- Final UI review 2026-11-10: an event panel steps out of sight while an open window covers it (UI/HudCover.bind).
+-- HUD R02 (package `dostosowanie`): the entry is this device's one from UI/HudSlots.Layout (the layout editor's draft
+-- while it is open, a layout just sent, else the saved one; Logic/HudLayout per device), a drop saves the whole
+-- per-device value, the element registers with UI/HudSlots (the editor frames it, the player may hide it) and its own
+-- grips step aside while the editor is open (UI/Screens/HudEditor moves it then).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -24,7 +28,6 @@ local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PhoneLayout = require(script.Parent.PhoneLayout)
 local Scale = require(script.Parent.Scale)
-local State = require(script.Parent.State)
 local Theme = require(script.Parent.Theme)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -50,7 +53,7 @@ export type Handle = {
 	corner: Fusion.Computed<Vector2?>,
 	scale: Fusion.Computed<number>,
 	begin: (mode: string, input: InputObject) -> (),
-	bind: (frame: GuiObject) -> (),
+	bind: (frame: GuiObject, hide: boolean?) -> (),
 }
 
 -- `width(use, entry)`: the element's own width (before its scale) for an entry. `height(use, entry, x, y)`: its own
@@ -64,21 +67,30 @@ function HudDrag.new(
 	width: (use: Fusion.Use, entry: HudLayout.Entry?) -> number,
 	height: ((use: Fusion.Use, entry: HudLayout.Entry, x: number, y: number) -> number)?
 ): Handle
-	local def = HudLayout.ELEMENTS[id]
-	local scaled = def.minS ~= nil
-	local saved = State.Value({ "account", "settings", "hud" })
+	local scaled = HudLayout.canScale(id)
+	local drag: {
+		mode: string,
+		start: Vector2,
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+		s: number,
+		moving: boolean,
+	}? =
+		nil
 	local live = scope:Value(nil :: HudLayout.Entry?)
-	scope:Observer(saved):onChange(function()
-		live:set(nil)
+	scope:Observer(HudSlots.Layout):onChange(function()
+		if not drag then
+			live:set(nil)
+		end
 	end)
 	local entry = scope:Computed(function(use): HudLayout.Entry?
 		local now = use(live)
 		if now then
 			return now
 		end
-		local layout = use(saved)
-		local e = if type(layout) == "table" then layout[id] else nil
-		return if type(e) == "table" and type(e.x) == "number" and type(e.y) == "number" then e else nil
+		return use(HudSlots.Layout)[id]
 	end)
 	local scale = scope:Computed(function(use): number
 		return HudLayout.scaleOf(use(entry))
@@ -107,30 +119,23 @@ function HudDrag.new(
 	end
 	local corner = scope:Computed(function(use): Vector2?
 		local e = use(entry)
-		if not e then
+		if not e or e.x == nil or e.y == nil then
 			return nil
 		end
 		local at, free = placed(use, e)
 		-- a saved place in a reserved zone: the built-in place (a drag in progress follows the pointer)
-		if not free and use(live) == nil then
+		-- (HUD R02: the layout editor's draft stands where the player puts it; its drop slides off those places)
+		if not free and use(live) == nil and not use(HudSlots.Editing) then
 			return nil
 		end
 		return at
 	end)
 
 	local root: GuiObject? = nil
-	local drag: {
-		mode: string,
-		start: Vector2,
-		x: number,
-		y: number,
-		w: number,
-		h: number,
-		s: number,
-		moving: boolean,
-	}? =
-		nil
 	local function begin(mode: string, input: InputObject)
+		if Fusion.peek(HudSlots.Editing) then
+			return
+		end
 		local kind = input.UserInputType
 		if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then
 			return
@@ -221,7 +226,14 @@ function HudDrag.new(
 					end
 				end
 				if free then
-					Net.Send("SetSetting", "hud", HudLayout.with(Fusion.peek(saved), id, now))
+					local value = HudLayout.setEntry(
+						Fusion.peek(HudSlots.Value),
+						Fusion.peek(HudSlots.DeviceKey),
+						id,
+						HudLayout.with(Fusion.peek(HudSlots.Layout), id, now)[id]
+					)
+					HudSlots.SetPending(value)
+					Net.Send("SetSetting", "hud", value)
 				else
 					-- no free place near the drop: it goes back where it stood
 					live:set(nil)
@@ -236,8 +248,11 @@ function HudDrag.new(
 		corner = corner,
 		scale = scale,
 		begin = begin,
-		bind = function(frame: GuiObject)
+		bind = function(frame: GuiObject, hide: boolean?)
 			root = frame
+			-- HUD R02: the layout editor frames it; hidden while the player hid it (HudDrag.frame hides through
+			-- UI/HudCover instead)
+			HudSlots.bind(scope, id, frame, { place = false, scale = false, hide = hide ~= false })
 			local function measure()
 				local k = Scale.get()
 				if k > 0 then
@@ -262,6 +277,10 @@ export type FrameProps = {
 
 -- The outer frame of a movable event panel (see the header).
 function HudDrag.frame(scope: Scope, handle: Handle, props: FrameProps): Instance
+	-- HUD R02: the panel's own grips step aside while the layout editor is open
+	local gripsShown = scope:Computed(function(use): boolean
+		return not use(HudSlots.Editing)
+	end)
 	-- the tab faces the middle of the screen: left of a panel on the right half, right of one on the left half
 	local tabLeft = scope:Computed(function(use): boolean
 		local at = use(handle.corner)
@@ -289,6 +308,7 @@ function HudDrag.frame(scope: Scope, handle: Handle, props: FrameProps): Instanc
 			props.Content,
 			scope:New("TextButton")({
 				Name = "MoveGrip",
+				Visible = gripsShown,
 				AnchorPoint = scope:Computed(function(use): Vector2
 					return if use(tabLeft) then Vector2.new(1, 0) else Vector2.zero
 				end),
@@ -314,6 +334,7 @@ function HudDrag.frame(scope: Scope, handle: Handle, props: FrameProps): Instanc
 			}),
 			scope:New("TextButton")({
 				Name = "SizeGrip",
+				Visible = gripsShown,
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(1, -2, 1, -2),
 				Size = scope:Computed(function(use): UDim2
@@ -333,9 +354,10 @@ function HudDrag.frame(scope: Scope, handle: Handle, props: FrameProps): Instanc
 			}),
 		},
 	}) :: Frame
-	handle.bind(frame)
-	-- final UI review 2026-11-10: out of sight while an open window covers it, keeping its slot in the column
-	HudCover.bind(scope, frame, props.Visible)
+	handle.bind(frame, false)
+	-- final UI review 2026-11-10: out of sight while an open window covers it, keeping its slot in the column; HUD R02:
+	-- and while the player hid it
+	HudCover.bind(scope, frame, HudSlots.shown(scope, handle.id, props.Visible))
 	return frame
 end
 

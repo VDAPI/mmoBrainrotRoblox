@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="pf.css"><link rel="stylesheet" href="kom.css">
+<style>
+.tg{left:470px;top:10px;width:340px;padding:6px 12px;font-size:13px}
+.mm{right:16px;top:52px;width:150px;height:150px}
+.menu{right:16px;top:8px;display:flex;gap:6px}
+.ab{left:50%;transform:translateX(-50%);bottom:16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.skills{display:flex;gap:5px;padding:6px 8px}
+/* pas światła przez cały ekran */
+.beam{position:absolute;left:190px;right:190px;top:150px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(90deg,#0000,#0B1020C8 16%,#0B1020DE 50%,#0B1020C8 84%,#0000)}
+.beam::before,.beam::after{content:"";position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,#0000,#FFD08A,#FFF2D0,#FFD08A,#0000);box-shadow:0 0 14px #FFB35C}
+.beam::before{top:0}.beam::after{bottom:0}
+.beam .sm{font:800 13px var(--body-font);letter-spacing:.5em;color:var(--label);margin-left:.5em}
+.beam .big{font:400 58px/1.05 "Grenze Gotisch",var(--title-font);color:#FFE7B8;text-shadow:0 3px 0 #000,0 0 24px #FFB35C,0 0 50px #FFB35C88;letter-spacing:.04em}
+.beam .rw{display:flex;gap:26px;margin-top:4px;font:700 14px var(--body-font);color:var(--hud-text)}
+.beam .rw b{color:var(--accent2);font-size:16px}
+/* toasty nad paskiem */
+.stack{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.stack .tst{position:relative}
+/* szuflada kart po prawej */
+.drawer{position:absolute;right:0;top:296px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tabc{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px 0 10px;border-radius:23px 0 0 23px !important;border-right:none !important;font-weight:700;font-size:13px}
+.tabc .m28 img{width:18px;height:18px}
+.menu .ibtn img{width:28px;height:28px}
+.tabc .slot{width:34px;height:34px}
+.tabc.leg{border:2px solid var(--leg);box-shadow:0 0 16px #F0A03088,0 0 0 1px #000;background:linear-gradient(90deg,#3A2410F4,#141B30F6)}
+.tabc.leg b{color:var(--leg);font-family:var(--title-font);font-size:15px}
+.open{position:absolute;right:16px;top:250px}
+</style></head><body>
+<div class="screen">
+  <div class="label-chip" data-rodzina-label style="top:auto;bottom:8px;left:16px"></div>
+  <div class="sk">
+    <div class="abs hud iron tg"><b style="color:#FF9C8E">Wilk Szronu</b> · pokonany</div>
+    <div class="abs menu"><span class="ibtn"><img src="../ikony/svg/A/inventory.svg"></span><span class="ibtn"><img src="../ikony/svg/A/skills.svg"></span><span class="ibtn"><img src="../ikony/svg/A/quests.svg"></span><span class="ibtn"><img src="../ikony/svg/A/menu.svg"></span></div>
+    <div class="abs minimap mm"></div>
+    <div class="abs ab"><div class="hud iron skills"><span class="slot"><span class="key">1</span><img class="gl" src="ik/miecz.svg"></span><span class="slot"><span class="key">2</span><img class="gl" src="ik/wir.svg"></span><span class="slot"><span class="key">3</span><img class="gl" src="ik/tarcza.svg"></span><span class="slot"><span class="key">4</span><img class="gl" src="ik/plomien.svg"></span><span class="slot"><span class="key">5</span><img class="gl" src="ik/sniezynka.svg"></span><span class="slot empty"></span><span class="slot empty"></span><span class="slot empty"></span></div>
+      <div class="bar exp thin" style="width:640px"><i style="width:3%"></i></div></div>
+  </div>
+  <div class="pf" style="left:22px;top:22px" data-lv="38" data-hp="100" data-hpt="2 610/2 610" data-mp="100" data-mpt="740/740" data-en="60" data-ent="60/100"></div>
+
+  <!-- poziom: pas światła przez cały ekran -->
+  <div class="beam"><div class="sm">POZIOM</div><div class="big">Trzydziesty ósmy</div>
+    <div class="rw"><span><b>+5</b> statystyk</span><span><b>+1</b> ścieżki</span><span><b>+1</b> umiejętności</span></div></div>
+
+  <!-- toasty nad paskiem akcji -->
+  <div class="stack"><div class="tst ok"><span class="k">✓</span>Quest gotowy: Wilcze stado</div><div class="tst inf"><span class="k">i</span>+148 złota <span class="x">×3</span></div></div>
+
+  <!-- szuflada kart na prawej krawędzi -->
+  <div class="drawer">
+    <div class="hud iron leg tabc"><span class="slot r-legend"><img class="gl" src="ik/miecz.svg"></span><span><b>Ostrze Zmierzchu</b></span><span class="btn primary sm">Odsłoń ▸</span></div>
+    <div class="hud iron tabc"><span class="m28"><img src="ik/skrzyzowane.svg"></span>Elita pokonana · 1:42</div>
+    <div class="hud iron tabc"><span class="m28"><img src="ik/strzalka.svg"></span>Lepszy przedmiot</div>
+    <div class="hud iron tabc" style="width:58px;justify-content:center;padding:0"><b>+2</b></div>
+  </div>
+
+  <span class="callout" style="left:120px;top:296px" data-n="1">Poziom: pas światła przez ekran, gotycki napis, 2,5 s</span>
+  <span class="callout" style="left:790px;top:566px" data-n="2">Toasty nad paskiem akcji: oko i tak tam patrzy w walce</span>
+  <span class="callout" style="left:930px;top:516px" data-n="3">Karty = języki na prawej krawędzi, klik rozwija, +N</span>
+</div>
+<script src="../_kit/kit.js"></script><script src="pf.js"></script></body></html>

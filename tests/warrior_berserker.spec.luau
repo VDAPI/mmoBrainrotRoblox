@@ -156,12 +156,13 @@ T.describe("Berserker: Fury (Amok, Blood Wave, Eternal Whirl, Fury Whirl, Steel 
 
 	T.it("Eternal Whirl's drawback with exactly one enemy, eased by Eye of the Storm, never below 0", function()
 		local penalty = valueAt("berserker_eternalWhirl", "lonePenalty", 1)
-		T.expect(penalty).toBe(20)
-		T.expect(WarriorHooks.loneTarget(penalty, 0, 1)).toBe(20)
+		-- 2026-12-16 (merge with the Guardian and the Champion): 20 -> 5, R7 Hunter / Hurricane at 69-70
+		T.expect(penalty).toBe(5)
+		T.expect(WarriorHooks.loneTarget(penalty, 0, 1)).toBe(5)
 		T.expect(WarriorHooks.loneTarget(penalty, 0, 2)).toBe(0)
 		T.expect(WarriorHooks.loneTarget(penalty, 0, 0)).toBe(0)
-		-- 2026-12-16: Eye of the Storm 10 -> 20, rank 3 lifts the whole drawback
-		T.expect(WarriorHooks.loneTarget(penalty, valueAt("berserker_eyeOfStorm", "eyeOfStorm", 1), 1)).toBe(10)
+		-- 2026-12-16: Eye of the Storm 2 -> 5, rank 3 lifts the whole drawback
+		T.expect(WarriorHooks.loneTarget(penalty, valueAt("berserker_eyeOfStorm", "eyeOfStorm", 1), 1)).toBe(3)
 		T.expect(WarriorHooks.loneTarget(penalty, valueAt("berserker_eyeOfStorm", "eyeOfStorm", 3), 1)).toBe(0)
 		T.expect(WarriorHooks.loneTarget(penalty, 50, 1)).toBe(0)
 		T.expect(WarriorHooks.loneTarget(0, 5, 1)).toBe(0)

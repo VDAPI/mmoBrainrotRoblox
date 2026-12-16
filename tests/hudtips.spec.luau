@@ -27,7 +27,7 @@ end
 T.describe("HUD buttons' tooltips (package A review, owner 2026-11-10)", function()
 	T.it("a press held for the tooltip does nothing on its release", function()
 		has("src/client/UI/Components/Tooltip.luau", `local LONG_PRESS = {PotionPress.TIP_HOLD}`)
-		for _, file in { "PvpToggle", "init", "LureButton", "AutoGrindButton", "AutoPotionButton" } do
+		for _, file in { "PvpToggle", "Portrait", "LureButton", "AutoGrindButton", "AutoPotionButton" } do
 			local path = HUD .. file .. ".luau"
 			has(path, "pressedAt = if input.UserInputType == Enum.UserInputType.Touch then os.clock() else nil")
 			has(path, "local heldFor = if pressedAt then os.clock() - pressedAt else 0")
@@ -37,7 +37,7 @@ T.describe("HUD buttons' tooltips (package A review, owner 2026-11-10)", functio
 
 	T.it("the touch PvP toggle says the state the portrait's dot says", function()
 		local toggle = fs.readFile(HUD .. "PvpToggle.luau")
-		for _, src in { toggle, fs.readFile(HUD .. "init.luau") } do
+		for _, src in { toggle, fs.readFile(HUD .. "Portrait.luau") } do
 			T.expect(string.find(src, "PvpState.indicator(scope)", 1, true) ~= nil).toBe(true)
 			T.expect(string.find(src, '"pvp.dot.switchingIn"', 1, true) ~= nil).toBe(true)
 			T.expect(string.find(src, "`pvp.dot.{use(", 1, true) ~= nil).toBe(true)

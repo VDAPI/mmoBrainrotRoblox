@@ -76,6 +76,107 @@ function WarriorHooks.challengedPct(hook: number, isChallenged: boolean, cap: nu
 	return math.min(hook, cap)
 end
 
+-- Czempion -------------------------------------------------------------------------------------------------------
+-- The Champion's node hooks (Data/WarriorRules.champion; WarriorService "Champion").
+
+-- Whether any of `ids` (WarriorRules.champion.trackHooks) is > 0 through `hookOf`: then single-target hits mark the
+-- Challenged one.
+function WarriorHooks.tracksChallenge(hookOf: (id: string) -> number, ids: { string }): boolean
+	for _, id in ids do
+		if hookOf(id) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- "At most once per `gap` seconds": whether a thing last done at `last` may happen again at `now`.
+function WarriorHooks.gapReady(last: number?, now: number, gap: number): boolean
+	return last == nil or now - last >= gap
+end
+
+-- A fight that ramps up (Giant Slayer's bossRamp, Titanslayer): who, since when and the last hit on it.
+export type Ramp = { id: string, since: number, last: number }
+
+-- After a hit on `id` at `now`: the same one within `gap` s of the last hit goes on, anything else starts anew.
+function WarriorHooks.rampStep(state: Ramp?, id: string, now: number, gap: number): Ramp
+	if state and state.id == id and now - state.last <= gap then
+		return { id = id, since = state.since, last = now }
+	end
+	return { id = id, since = now, last = now }
+end
+
+-- % of the ramp against `id` at `now`: `step` for every full `interval` s since it began, at most `cap`; 0 once the
+-- break is longer than `gap` or for another target.
+function WarriorHooks.rampBonus(
+	state: Ramp?,
+	id: string?,
+	now: number,
+	gap: number,
+	interval: number,
+	step: number,
+	cap: number
+): number
+	if not state or id == nil or state.id ~= id or now - state.last > gap then
+		return 0
+	end
+	if step <= 0 or interval <= 0 or cap <= 0 then
+		return 0
+	end
+	return math.min(cap, step * math.floor((now - state.since) / interval + 1e-9))
+end
+
+-- Titanslayer's interval: `base` s minus Quick Ramp's hook, at least `min`.
+function WarriorHooks.titanInterval(base: number, hook: number, min: number): number
+	return math.max(min, base - math.max(0, hook))
+end
+
+-- Whether a ramp of `bonus` stands at its `cap` (Final Blow).
+function WarriorHooks.rampFull(bonus: number, cap: number): boolean
+	return cap > 0 and bonus >= cap - 1e-9
+end
+
+-- Whether a target at `fraction` of its HP is under a finisher threshold of `hpPct` % (Fate's Verdict).
+function WarriorHooks.belowFinisher(fraction: number?, hpPct: number): boolean
+	return fraction ~= nil and hpPct > 0 and fraction * 100 < hpPct
+end
+
+-- Seconds of a crowd control on the player: `duration` as Apply has it (already x pvpMul when `pvp`), `reduce` % the
+-- player's own shortening (Will to Fight, Unbending), at most `maxCut` % together with the PvP rule (never longer
+-- than the PvP rule alone gives).
+function WarriorHooks.ccDuration(duration: number, pvp: boolean, pvpMul: number, reduce: number, maxCut: number): number
+	if reduce <= 0 or duration <= 0 then
+		return duration
+	end
+	local ruleFactor = if pvp then pvpMul else 1
+	local base = if pvp and pvpMul > 0 then duration / pvpMul else duration
+	local factor = ruleFactor * (1 - math.clamp(reduce, 0, 100) / 100)
+	local floor = math.min(ruleFactor, 1 - math.clamp(maxCut, 0, 100) / 100)
+	return base * math.max(factor, floor)
+end
+
+-- Bloody Duel: the heal cut on the Challenged one, at most `cap`.
+function WarriorHooks.healCutPct(hook: number, cap: number): number
+	if hook <= 0 then
+		return 0
+	end
+	return math.min(hook, cap)
+end
+
+-- Sidestep: whether a Charge leaps away (the node and the target already within `near` studs).
+function WarriorHooks.sidesteps(hook: number, distance: number, near: number): boolean
+	return hook > 0 and distance <= near
+end
+
+-- Blood on Sand: HP healed by one stun / interrupt, `pct` % of `maxHp` (x pvpScale on a player).
+function WarriorHooks.ccHeal(maxHp: number, pct: number, pvp: boolean, pvpScale: number): number
+	if pct <= 0 or maxHp <= 0 then
+		return 0
+	end
+	local amount = maxHp * pct / 100
+	return if pvp then amount * pvpScale else amount
+end
+
 -- Bleeds ---------------------------------------------------------------------------------------------------------
 
 -- The stacks a bleed of the player may reach: its own (a skill breakpoint, an item) or the bleedStacks hook, at most
@@ -129,15 +230,27 @@ end
 
 -- Arena Law ------------------------------------------------------------------------------------------------------
 
--- (% more damage dealt, % less damage taken, % more damage taken) with `enemies` enemies nearby.
-function WarriorHooks.soloArena(hook: number, enemies: number, crowd: number, penalty: number): (number, number, number)
+-- (% more damage dealt, % less damage taken, % more damage taken) with `enemies` enemies nearby. Czempion: `two`
+-- (Arena Master, soloArenaTwo) lets 2 enemies count too at hook x two, `relief` (Lone Wolf, soloArenaRelief) takes
+-- points off the crowd penalty; both default 0 (the Cleric's Arena Law and the plain keystone stay as they were).
+function WarriorHooks.soloArena(
+	hook: number,
+	enemies: number,
+	crowd: number,
+	penalty: number,
+	two: number?,
+	relief: number?
+): (number, number, number)
 	if hook <= 0 then
 		return 0, 0, 0
 	end
 	if enemies == 1 then
 		return hook, hook, 0
 	elseif enemies >= crowd then
-		return 0, 0, math.max(0, penalty)
+		return 0, 0, math.max(0, penalty - math.max(0, relief or 0))
+	elseif enemies == 2 and (two or 0) > 0 then
+		local share = hook * (two :: number)
+		return share, share, 0
 	end
 	return 0, 0, 0
 end
@@ -186,6 +299,179 @@ function WarriorHooks.lastStand(
 		return amount, false, lockedUntil
 	end
 	return math.max(0, hp - 1), true, now + math.max(0, lock)
+end
+
+-- Strażnik (Guardian: trunk, Bastion, Keeper, Standard; BRAKI-HAKOW.md) ------------------------------------------
+
+-- Grit (gritBastion): whether a blow that took HP from `before` to `after` (fractions of max HP) is the first drop below
+-- `below`, with the hook and the `gap` since the last cut over.
+function WarriorHooks.gritDrop(
+	hook: number,
+	before: number,
+	after: number,
+	below: number,
+	lastAt: number?,
+	now: number,
+	gap: number
+): boolean
+	if hook <= 0 or before < below or after >= below or after <= 0 then
+		return false
+	end
+	return lastAt == nil or now - lastAt >= gap
+end
+
+-- Block cap (blockCap): Combat.blockCap raised by the hook, never above `max` (nor below the base).
+function WarriorHooks.blockCap(base: number, hook: number, max: number): number
+	return math.clamp(base + math.max(0, hook), base, math.max(base, max))
+end
+
+-- The block chance of a blow: block + parry clamped to `cap`, x pvpMul on players (Logic/Traits.blockChance with the
+-- raised cap).
+function WarriorHooks.guardChance(block: number, parry: number, cap: number, pvp: boolean, pvpMul: number): number
+	local chance = math.clamp(WarriorHooks.blockChance(block, parry), 0, cap)
+	return if pvp then chance * pvpMul else chance
+end
+
+-- Living Fortress (blockZone): the damage of a red-zone blow the guard caught: the hook's % off (at most zoneMax).
+function WarriorHooks.zoneGuarded(amount: number, hook: number, zoneMax: number): number
+	if amount <= 0 then
+		return 0
+	end
+	local cut = math.clamp(hook, 0, zoneMax) / 100
+	return math.max(1, math.floor(amount * (1 - cut)))
+end
+
+-- Spiked Shield (blockThorns): the share of a blow the guard stopped (full - landed) that goes back to the attacker.
+function WarriorHooks.blockThorns(full: number, landed: number, hook: number): number
+	if hook <= 0 then
+		return 0
+	end
+	local stopped = math.max(0, full - math.max(0, landed))
+	return math.floor(stopped * hook / 100)
+end
+
+-- Iron Answer (ironAnswer): a block / parry / counter primes the next single-target hit until `now + window`.
+export type Answer = { readyUntil: number }
+
+function WarriorHooks.answerPrime(now: number, window: number): Answer
+	return { readyUntil = now + window }
+end
+
+-- Whether a hit spends the primed answer: a hit that is the player's own swing or a single-target skill (never a
+-- secondary, proc or area hit) while the answer lasts.
+function WarriorHooks.answerSpends(state: Answer?, now: number, singleTarget: boolean, proc: boolean): boolean
+	return state ~= nil and now <= state.readyUntil and singleTarget and not proc
+end
+
+-- Citadel (wallStance): the Still Stance % that counts now: the node's when standing still or while Shield Wall's
+-- stance runs (then at least `minPct`), else 0.
+function WarriorHooks.stancePct(still: number, held: boolean, wallUntil: number?, now: number, minPct: number): number
+	local walled = wallUntil ~= nil and now < wallUntil
+	if walled then
+		return math.max(still, minPct)
+	end
+	if held and still > 0 then
+		return still
+	end
+	return 0
+end
+
+-- Two Wards (wardSecond): the ward list after the Warrior selected `pick` (the newest first, at most `max` people).
+function WarriorHooks.wardPick<T>(list: { T }, pick: T, max: number): { T }
+	local out: { T } = { pick }
+	for _, ward in list do
+		if #out >= math.max(1, max) then
+			break
+		end
+		if ward ~= pick then
+			table.insert(out, ward)
+		end
+	end
+	return out
+end
+
+-- The share every ward gets: the keystone's for one ward, the Two Wards hook's for each of two or more.
+function WarriorHooks.wardShare(ward: number, second: number, count: number): number
+	if second > 0 and count >= 2 then
+		return second
+	end
+	return ward
+end
+
+-- Armour Bond (wardArmor): the flat armour a ward gets from the Warrior's armour.
+function WarriorHooks.wardArmor(armor: number, hook: number): number
+	if hook <= 0 or armor <= 0 then
+		return 0
+	end
+	return math.floor(armor * hook / 100)
+end
+
+-- Last Sacrifice (wardSave): whether a blow of `amount` on a ward with `hp` goes on the Warrior: lethal, the hook on
+-- and its lock (until `lockedUntil`) over.
+function WarriorHooks.wardSaves(hp: number, amount: number, hook: number, lockedUntil: number?, now: number): boolean
+	if hook <= 0 or amount < hp or hp <= 0 then
+		return false
+	end
+	return lockedUntil == nil or now >= lockedUntil
+end
+
+-- Standard Never Falls (allySave): a blow of `amount` on an ally with `hp`: lethal and this fight's save not used yet
+-- (`usedIn` = the fight key of the last save on that ally) leaves 1 HP. Returns the amount that goes through and
+-- whether it saved.
+function WarriorHooks.allySave(
+	hp: number,
+	amount: number,
+	has: boolean,
+	usedIn: number?,
+	fight: number?
+): (number, boolean)
+	if not has or fight == nil or amount < hp or hp <= 1 then
+		return amount, false
+	end
+	if usedIn ~= nil and usedIn == fight then
+		return amount, false
+	end
+	return math.max(0, hp - 1), true
+end
+
+-- Legion Bearer (legionOrder): a copy of the skill whose ally radius grows by `radius` (at most `maxRadius`) and whose
+-- durations (the skill's and every effect's) are `mul` times as long. Scaled numbers keep their shape.
+local function scaledTimes(value: any, mul: number): any
+	if type(value) == "number" then
+		return value * mul
+	elseif type(value) == "table" then
+		local out = table.clone(value)
+		for i, v in out do
+			if type(v) == "number" then
+				out[i] = v * mul
+			end
+		end
+		return out
+	end
+	return value
+end
+
+function WarriorHooks.legionOrder(skill: any, radius: number, mul: number, maxRadius: number): any
+	local out: any = table.clone(skill)
+	if out.radius then
+		out.radius = math.min(out.radius + radius, math.max(out.radius, maxRadius))
+	end
+	if out.duration then
+		out.duration = scaledTimes(out.duration, mul)
+	end
+	for _, field in { "effects", "allyEffects" } do
+		local list = out[field]
+		if type(list) == "table" then
+			local copy = {}
+			for i, effect in list do
+				local e = table.clone(effect)
+				e.duration = scaledTimes(e.duration, mul)
+				copy[i] = e
+			end
+			out[field] = copy
+		end
+	end
+	return out
 end
 
 -- Berserker ------------------------------------------------------------------------------------------------------

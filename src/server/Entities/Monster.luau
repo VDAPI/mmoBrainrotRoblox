@@ -75,6 +75,7 @@ export type Context = {
 	-- a taunting player overrides the threat table.
 	isDisabled: (monster: any) -> boolean,
 	isRooted: (monster: any) -> boolean,
+	isSilenced: ((monster: any) -> boolean)?, -- drzewka 2.0 Mag: no ability casts (Runist's Silence)
 	taunter: (monster: any) -> Player?,
 	-- A player newly joined the monster's threat list (S19: the rest of the group joins the fight).
 	engaged: ((monster: any, player: Player) -> ())?,
@@ -1178,6 +1179,10 @@ local function pickAbility(
 	if self.extra and now < self.nextGlobal then
 		return nil, nil
 	end
+	local silenced = self.ctx.isSilenced -- drzewka 2.0 Mag: Runist's Silence keeps abilities back
+	if silenced and silenced(self) then
+		return nil, nil
+	end
 	local hpShare = self.hp / math.max(1, self.stats.maxHp)
 	local extras: { MonsterAbilities.Ability } = self.extra or {}
 	for _, extra in extras do
@@ -1807,6 +1812,33 @@ local function stepChase(self: Monster, now: number)
 		end
 		travel(self, goal, now, feet)
 	end
+end
+
+-- drzewka 2.0 (Arcanist's Counterspell): breaks the ability being cast (state "cast" of its own ability; a boss's
+-- attacks run on the Boss script's timers and never come here) like a stun does, and keeps that ability off for
+-- `lock` s. True when a cast was broken; `ability` = the broken one (the clients drop its telegraph).
+function Monster.InterruptCast(self: Monster, lock: number): (boolean, MonsterAbilities.Ability?)
+	local ability = self.castAbility
+	if self.state ~= "cast" or not ability or self.isBoss then
+		return false, nil
+	end
+	local now = os.clock()
+	self.state = "chase"
+	self.castArea = nil
+	self.castAbility = nil
+	self.windToken += 1
+	cancelDash(self)
+	resetProgress(self, now)
+	if lock > 0 then
+		if ability == self.ability then
+			self.nextAbility = math.max(self.nextAbility, now + lock)
+		elseif self.kit and table.find(self.kit.abilities, ability.id) then
+			self.kitNext[ability.id] = math.max(self.kitNext[ability.id] or 0, now + lock)
+		else
+			self.extraNext[ability.id] = math.max(self.extraNext[ability.id] or 0, now + lock)
+		end
+	end
+	return true, ability
 end
 
 local function stepCast(self: Monster, now: number)

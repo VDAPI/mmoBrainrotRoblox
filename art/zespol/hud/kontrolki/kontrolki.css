@@ -1,0 +1,206 @@
+/* hud.kontrolki R01: biblioteka kontrolek okien (kierunek C, działa w ?r=A|B|C, bazuje na zmiennych kit.css).
+   Prefiks k- żeby nie gryźć się z kit.css. Stany: .hov (najechany), .prs (wciśnięty), .dis (wyłączony), .err (błąd). */
+
+/* ---------- PRZYCISKI (v1 po krytyku: tablice ze ściętymi rogami 8 px, jak wariant B) ----------
+   Element nie jest przycinany: ::before = obwódka (mosiądz/ciemna), ::after = wypełnienie wcięte 2 px; oba z clip-path.
+   Dzięki temu filter:drop-shadow daje cień i poświatę po kształcie ściętym, a nie po prostokącie. */
+.kb { --c:8px; --e:linear-gradient(180deg,#8A7458,#3A2E20 55%,#1A120A); --f:linear-gradient(180deg,var(--stone2),var(--stone));
+  --sh:drop-shadow(0 3px 3px #000B);
+  position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 22px;
+  font:700 14px/1 var(--body-font); letter-spacing:.02em; white-space:nowrap; color:var(--stone-text); text-shadow:0 1px 0 #000A; filter:var(--sh); }
+.kb::before, .kb::after { content:""; position:absolute; pointer-events:none;
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c)); }
+.kb::before { inset:0; z-index:-2; background:var(--e); }
+.kb::after { inset:2px; z-index:-1; --c:7px; background:var(--f); box-shadow:inset 0 1px 0 #FFFFFF33, inset 0 -3px 0 #0000005A; }
+.kb.lg { height:52px; padding:0 28px; font-size:16px; --c:10px; }
+.kb.lg::after { --c:9px; }
+.kb.sm { height:30px; padding:0 14px; font-size:12px; --c:6px; }
+.kb.sm::after { --c:5px; }
+.kb.sq { width:40px; padding:0; font-size:18px; }
+.kb.lg.sq { width:52px; }
+/* główny: bursztyn w mosiężnej obwódce */
+.kb.p { color:var(--accent-text); text-shadow:0 1px 0 #FFFFFF4D; font-family:var(--title-font); letter-spacing:.04em;
+  --e:linear-gradient(180deg,#FFF0C8,#B98A4A 40%,#4E3416); --f:linear-gradient(180deg,var(--lampHot) 0%,var(--accent2) 30%,var(--accent) 75%,color-mix(in srgb,var(--accent) 75%,#000) 100%);
+  --sh:drop-shadow(0 3px 3px #000B) drop-shadow(0 0 6px color-mix(in srgb,var(--accent2) 30%,transparent)); }
+.kb.p::after { box-shadow:inset 0 1px 0 #FFFFFF99, inset 0 -3px 0 #0000004D; }
+.kb.d { color:#FFF1EC; --e:linear-gradient(180deg,#E0A48E,#6A2418 55%,#2A0A06); --f:linear-gradient(180deg,#C9503F,#8E2A20 70%,#6E1F18); }
+.kb.d::after { box-shadow:inset 0 1px 0 #FFB4A666, inset 0 -3px 0 #0006; }
+/* tekstowy: bez tablicy, napis w kolorze linku z cienką mosiężną kreską pod spodem */
+.kb.g { color:var(--link); text-shadow:none; padding:0 10px; --sh:none; }
+.kb.g::before { display:none; }
+.kb.g::after { inset:auto 10px 9px 10px; height:1px; clip-path:none; box-shadow:none; background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--link) 50%,transparent),transparent); }
+/* stany */
+.kb.hov { --e:linear-gradient(180deg,var(--lampHot),var(--accent2) 50%,#6A4614); --sh:drop-shadow(0 3px 3px #000B) drop-shadow(0 0 7px color-mix(in srgb,var(--accent2) 70%,transparent)); }
+.kb.hov::after { filter:brightness(1.12); }
+.kb.p.hov { --e:linear-gradient(180deg,#FFFFFF,var(--lampHot) 50%,#8A5A1A); --sh:drop-shadow(0 3px 3px #000B) drop-shadow(0 0 10px var(--lamp)); }
+.kb.d.hov { --e:linear-gradient(180deg,#FFC8B8,#FF8A7E 50%,#7A2A20); --sh:drop-shadow(0 3px 3px #000B) drop-shadow(0 0 8px #FF5A4A99); }
+.kb.g.hov { --sh:none; text-decoration:underline; text-underline-offset:4px; }
+.kb.g.hov::after { display:none; }
+.kb.prs { transform:translateY(2px); --sh:drop-shadow(0 1px 1px #000C); }
+.kb.prs::after { filter:brightness(.86); box-shadow:inset 0 3px 6px #000A; }
+.kb.dis { color:#C9CCD4; text-shadow:none; --sh:drop-shadow(0 2px 2px #0009); --e:linear-gradient(180deg,#5A5E68,#2A2D34); --f:linear-gradient(180deg,#454A58,#30343F); }
+.kb.dis::after { box-shadow:inset 0 1px 0 #FFFFFF14; }
+.kb.g.dis { color:#7D86A0; }
+.kb.g.dis::after { opacity:.4; }
+.kb .lk { width:14px; height:14px; flex:none; }
+/* przycisk z ceną: akcja | cena w osobnej komorze (prawe rogi też ścięte) */
+.kb.price { padding:0 0 0 20px; gap:0; }
+.kb.price .pc { display:inline-flex; align-items:center; gap:5px; align-self:stretch; margin:2px 2px 2px 14px; padding:0 13px 0 12px; font-weight:800; font-family:var(--body-font);
+  background:#00000030; box-shadow:inset 1px 0 0 #0007, inset 2px 0 0 #FFFFFF2E;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%); }
+.kb.price.short .pc { color:#7A0F06; }
+.kb.dis.price.short .pc { color:#FF9A8E; }
+.reason { display:flex; align-items:center; gap:5px; margin-top:6px; font-size:13px; font-weight:700; color:#FF9A8E; }
+.reason svg { width:14px; height:14px; flex:none; }
+
+/* ---------- PRZEŁĄCZNIK (64×28, napis 12 px; włączony = świecący klejnot jak w wariancie B) ---------- */
+.ksw { position:relative; display:inline-block; width:64px; height:28px; border-radius:14px; vertical-align:middle; flex:none;
+  background:linear-gradient(180deg,#0A0D16,var(--board-sunk)); border:1px solid #000; box-shadow:inset 0 2px 5px #000C, 0 0 0 1px #6A523266, 0 1px 0 #FFFFFF14; }
+.ksw::before { content:"WYŁ"; position:absolute; right:7px; top:0; font:800 12px/26px var(--body-font); letter-spacing:.02em; color:var(--muted); }
+.ksw::after { content:""; position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#5A6278,#1A1F2C 70%); box-shadow:0 0 0 1px #000, 0 0 0 2px #6A5232, 0 2px 3px #000A; }
+.ksw.on { background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 70%,#000),var(--accent)); box-shadow:inset 0 2px 5px #0007, 0 0 0 1px #B98A4A88, 0 0 10px color-mix(in srgb,var(--accent2) 45%,transparent); }
+.ksw.on::before { content:"WŁ"; left:9px; right:auto; color:var(--accent-text); }
+.ksw.on::after { left:38px; background:radial-gradient(circle at 40% 35%,#FFF6DA,var(--lamp) 45%,#8A4A10 85%); box-shadow:0 0 0 1px #000, 0 0 0 2px #E8C27A, 0 0 10px var(--lamp); }
+.ksw.hov { outline:2px solid var(--accent2); outline-offset:2px; }
+.ksw.dis { filter:grayscale(1) brightness(.6); }
+
+/* ---------- SEGMENTY (zamiast przycisku, który przełącza w kółko) ---------- */
+.kseg { display:inline-flex; padding:3px; gap:2px; border-radius:7px; background:var(--board-sunk); border:1px solid #000; box-shadow:inset 0 2px 5px #000B; }
+.kseg span { min-width:58px; height:30px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; border-radius:5px; font-weight:700; font-size:13px; color:var(--muted); }
+.kseg span.on { color:var(--heading); background:linear-gradient(180deg,var(--stone2),var(--stone)); box-shadow:inset 0 1px 0 #FFFFFF2E, inset 0 -2px 0 var(--accent2), 0 1px 3px #000A; }
+.kseg span.hov { color:var(--text); background:#FFFFFF0F; }
+
+/* ---------- SUWAK ---------- */
+.ksl { position:relative; display:inline-flex; align-items:center; gap:12px; vertical-align:middle; }
+.ksl .tr { position:relative; width:var(--w,200px); height:8px; border-radius:4px; background:#080B13; border:1px solid #000; box-shadow:inset 0 2px 3px #000, 0 1px 0 #FFFFFF14; }
+.ksl .tr::before { content:""; position:absolute; inset:-1px; border-radius:4px; background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),#FFFFFF1C calc(10% - 1px) 10%); }
+.ksl .fi { position:absolute; left:0; top:0; bottom:0; width:var(--v,50%); border-radius:4px; background:linear-gradient(180deg,var(--accent2),var(--accent)); box-shadow:0 0 8px color-mix(in srgb,var(--accent2) 50%,transparent); }
+.ksl .kn { position:absolute; left:var(--v,50%); top:50%; width:22px; height:22px; transform:translate(-50%,-50%); border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,var(--lampHot) 0 3px,#0000 4px),radial-gradient(circle at 38% 30%,#FFF0CC,#C9973E 55%,#5A3A10); box-shadow:0 0 0 1px #000, 0 2px 4px #000C; }
+.ksl .mid { position:absolute; left:var(--m,50%); top:-5px; width:2px; height:16px; background:var(--label); opacity:.7; border-radius:1px; }
+.ksl .val { min-width:46px; height:26px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px; background:var(--board-sunk); border:1px solid var(--board-line); font-weight:800; font-size:13px; color:var(--heading); }
+.ksl.hov .kn { box-shadow:0 0 0 1px #000, 0 0 0 4px color-mix(in srgb,var(--accent2) 35%,transparent), 0 0 12px var(--accent2); }
+.ksl.prs .kn { width:26px; height:26px; }
+.ksl.dis { filter:grayscale(1) brightness(.6); }
+.mute { font-size:16px; width:22px; text-align:center; opacity:.9; }
+
+/* ---------- LISTA WYBORU ---------- */
+.ksel { position:relative; display:inline-flex; align-items:center; width:var(--w,190px); height:36px; vertical-align:middle; border-radius:6px;
+  background:linear-gradient(180deg,var(--board2),var(--board-sunk)); border:1px solid #000; box-shadow:inset 0 0 0 1px var(--board-line), 0 2px 4px #0007; font-weight:600; font-size:14px; color:var(--text); }
+.ksel .lb { flex:1; padding:0 10px 0 12px; overflow:hidden; white-space:nowrap; }
+.ksel .ch { width:32px; height:100%; display:flex; align-items:center; justify-content:center; border-left:1px solid var(--board-line); color:var(--label); }
+.ksel.hov { box-shadow:inset 0 0 0 1px var(--accent2), 0 0 10px color-mix(in srgb,var(--accent2) 40%,transparent); }
+.ksel.open { border-radius:6px 6px 0 0; box-shadow:inset 0 0 0 1px var(--accent2); }
+.ksel.open .ch svg { transform:rotate(180deg); }
+.ksel.dis { filter:grayscale(1) brightness(.6); }
+.klist { position:absolute; left:0; right:0; top:100%; z-index:5; background:linear-gradient(180deg,#141A2BF8,#0E1322FA); border:1px solid var(--accent2); border-top:none; border-radius:0 0 6px 6px; box-shadow:0 10px 22px #000C; padding:3px; }
+.klist div { height:32px; display:flex; align-items:center; gap:8px; padding:0 10px; border-radius:4px; font-size:14px; color:var(--text); }
+.klist div.on { color:var(--heading); box-shadow:inset 3px 0 0 var(--accent2); background:#FFFFFF0A; }
+.klist div.on::after { content:"✓"; margin-left:auto; color:var(--accent2); font-weight:800; }
+.klist div.hov { background:#FFFFFF14; }
+.chev { width:12px; height:12px; display:inline-block; }
+
+/* ---------- POLA ---------- */
+.kin { position:relative; display:inline-flex; align-items:center; width:var(--w,240px); height:40px; padding:0 12px; vertical-align:middle; border-radius:6px; gap:8px;
+  background:#0A0E18; border:1px solid #000; box-shadow:inset 0 2px 6px #000D, inset 0 0 0 1px var(--board-line); font-size:15px; color:var(--text); }
+.kin .ph { color:#7D86A0; font-style:italic; }
+.kin .cnt { margin-left:auto; font-size:12px; font-weight:700; color:var(--muted); }
+.kin.foc { box-shadow:inset 0 2px 6px #000D, inset 0 0 0 1px var(--accent2), 0 0 0 3px color-mix(in srgb,var(--accent2) 25%,transparent); }
+.kin.foc .caret { display:inline-block; width:2px; height:18px; margin-left:-6px; background:var(--lampHot); }
+.kin.err { box-shadow:inset 0 2px 6px #000D, inset 0 0 0 1px #E0574A, 0 0 0 3px #E0574A33; }
+.kin.dis { opacity:.5; }
+.kerr { display:flex; align-items:center; gap:5px; margin-top:5px; font-size:12px; font-weight:700; color:#FF8A7E; }
+.knum { display:inline-flex; align-items:center; gap:0; vertical-align:middle; border-radius:6px; border:1px solid #000; box-shadow:0 2px 4px #0007; }
+.knum b { width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--stone-text); background:linear-gradient(180deg,var(--stone2),var(--stone)); box-shadow:inset 0 1px 0 #FFFFFF26; }
+.knum b:first-child { border-radius:5px 0 0 5px; } .knum b.max { width:auto; padding:0 10px; font-size:12px; border-radius:0 5px 5px 0; border-left:1px solid #000; }
+.knum b.off { color:#6B7186; background:var(--stone); box-shadow:none; }
+.knum i { font-style:normal; min-width:56px; height:36px; display:flex; align-items:center; justify-content:center; background:#0A0E18; box-shadow:inset 0 2px 5px #000C; font-weight:800; font-size:15px; color:var(--heading); border-left:1px solid #000; border-right:1px solid #000; }
+
+/* ---------- SEKCJA (po krytyku: bez wypełnionego paska; romb + grawerowany tytuł + mosiężna linia) ----------
+   Romb pełny = rozwinięta, pusty = zwinięta (podsumowanie po prawej). Cały wiersz 32/44 px klika. */
+.ksec { position:relative; display:flex; align-items:center; gap:10px; height:32px; padding:0 4px 0 4px; cursor:pointer;
+  font-family:var(--title-font); font-weight:700; font-size:15px; letter-spacing:.03em; color:var(--heading); text-shadow:0 1px 0 #000; }
+.ksec .ar { width:10px; height:10px; flex:none; margin:0 2px; transform:rotate(45deg); border-radius:1px;
+  background:linear-gradient(135deg,#FFF0C8,#B98A4A 50%,#4E3416); box-shadow:0 0 0 1px #120A04, 0 0 6px color-mix(in srgb,var(--accent2) 40%,transparent); }
+.ksec .ar svg { display:none; }
+.ksec.fold .ar { background:#0008; box-shadow:inset 0 0 0 1.5px var(--accent2), 0 0 0 1px #000; }
+.ksec .rule { flex:1; height:2px; background:linear-gradient(90deg,color-mix(in srgb,var(--accent2) 60%,transparent),transparent); box-shadow:0 1px 0 #000; }
+.ksec .sum { font-family:var(--body-font); font-weight:600; font-size:12px; color:var(--muted); letter-spacing:0; text-shadow:none; }
+.ksec .sum.acc { padding:2px 8px; border-radius:10px; background:var(--accent); color:var(--accent-text); font-weight:800; }
+.ksec.hov { color:#FFF1CC; }
+.ksec.hov .ar { box-shadow:0 0 0 1px #120A04, 0 0 10px var(--lamp); }
+.ksec.hov.fold .ar { box-shadow:inset 0 0 0 1.5px var(--lampHot), 0 0 0 1px #000, 0 0 10px var(--lamp); }
+.ksec.hov::after { content:""; position:absolute; left:0; right:0; top:2px; bottom:2px; z-index:-1; border-radius:3px; background:linear-gradient(90deg,#FFB35C1A,#0000 70%); }
+.ksec.fold { font-size:14px; color:color-mix(in srgb,var(--heading) 85%,var(--muted)); }
+.ksec.lg { height:44px; font-size:17px; }
+.ksec.lg.fold { font-size:16px; }
+
+/* ---------- WIERSZE ---------- */
+.krows { border-radius:5px; overflow:hidden; border:1px solid #0008; }
+.krow { position:relative; display:flex; align-items:center; gap:10px; height:44px; padding:0 10px 0 14px; background:#FFFFFF05; border-bottom:1px solid #FFFFFF0D; font-size:14px; }
+.krow:nth-child(even) { background:#00000022; }
+.krow:last-child { border-bottom:none; }
+.krow .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.krow .sub { display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+.krow.tall { height:58px; }
+.krow.hov { background:#FFFFFF12; }
+.krow.sel { background:color-mix(in srgb,var(--accent) 14%,transparent); box-shadow:inset 3px 0 0 var(--accent2); }
+.krow.dis { opacity:.5; }
+.krow .stripe { position:absolute; left:4px; top:8px; bottom:8px; width:4px; border-radius:2px; }
+.kfold { border:1px solid #0008; border-radius:5px; overflow:hidden; margin-bottom:6px; }
+.kfold .krow { border-bottom:none; }
+.kfold .ar { color:var(--label); }
+.kfold.open .krow { background:color-mix(in srgb,var(--accent) 12%,transparent); }
+.kfold.open .ar svg { transform:rotate(180deg); }
+.kfold .bd { padding:8px 14px 10px 22px; background:#00000033; font-size:13px; color:var(--muted); line-height:1.5; border-top:1px solid #FFFFFF10; }
+.kfold .bd b { color:var(--text); font-weight:600; }
+
+/* ---------- (i) i „Więcej ›” ---------- */
+.ki { display:inline-flex; width:18px; height:18px; flex:none; vertical-align:middle; border-radius:50%; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 38% 30%,#FBE3A8,#C9973E 60%,#6A4614); box-shadow:0 0 0 1px #000, 0 1px 2px #000A; color:#1A1206; font:italic 800 12px/1 Georgia,serif; }
+.ki.hov { box-shadow:0 0 0 1px #000, 0 0 0 3px color-mix(in srgb,var(--accent2) 40%,transparent), 0 0 10px var(--accent2); }
+.ki.on { background:radial-gradient(circle at 38% 30%,#C9973E,#7A5218 70%); color:#FFE9B8; }
+.kpop { position:absolute; z-index:20; width:260px; padding:10px 12px; border-radius:6px; background:linear-gradient(180deg,#151C31FA,#0D1222FC); border:1px solid var(--hud-edge);
+  box-shadow:0 0 0 1px #000, 0 12px 26px #000D; font-size:13px; line-height:1.4; color:var(--hud-text); }
+.kpop::before { content:""; position:absolute; top:-7px; left:var(--ax,20px); width:12px; height:12px; background:#151C31; border-left:1px solid var(--hud-edge); border-top:1px solid var(--hud-edge); transform:rotate(45deg); }
+.kpop h4 { margin:0 0 4px; font-family:var(--title-font); font-size:14px; color:var(--heading); }
+.kpop em { font-style:normal; color:var(--accent2); font-weight:700; }
+.kmore { display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:13px; color:var(--link); }
+.kmore svg { width:10px; height:10px; }
+.kmore.open svg { transform:rotate(90deg); }
+.kmore.hov { text-decoration:underline; text-underline-offset:3px; }
+.kdet { margin-top:6px; padding:8px 10px; border-left:2px solid var(--board-line); font-size:13px; color:var(--muted); line-height:1.45; background:#0000002A; border-radius:0 4px 4px 0; }
+
+/* ---------- WALUTY ---------- */
+.kcur { display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:14px; color:var(--text); white-space:nowrap; vertical-align:middle; }
+.kcur.short { color:#FF8A7E; }
+.coin-i { width:16px; height:16px; flex:none; border-radius:50%; background:radial-gradient(circle at 50% 50%,#0000 0 4px,#8A5E12 4.5px 5.5px,#0000 6px),radial-gradient(circle at 35% 30%,#FFF1B8,#E8C25A 45%,#9A6A14 80%); box-shadow:0 0 0 1px #3A2606, 0 1px 2px #000A; }
+.gem-i { width:13px; height:13px; flex:none; margin:0 2px; transform:rotate(45deg); background:linear-gradient(135deg,#FF9A8A,#E5302A 45%,#7A0F0A); box-shadow:0 0 0 1px #2A0604, 0 0 6px #E5302A88; }
+.tok-i { width:16px; height:16px; flex:none; border-radius:3px; display:inline-flex; align-items:center; justify-content:center; font-size:10px; background:linear-gradient(#E8B85A,#9A6A20); box-shadow:0 0 0 1px #2A1A04; }
+.hm-i { width:16px; height:16px; flex:none; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:linear-gradient(#B8DA8A,#5E8A3A); box-shadow:0 0 0 1px #102004; }
+.kwallet { display:inline-flex; gap:14px; padding:6px 12px; border-radius:16px; background:#0A0E18CC; border:1px solid var(--board-line); box-shadow:inset 0 1px 4px #000A; }
+
+/* ---------- KOSZT NA SLOCIE I PLAKIETKI STANU ---------- */
+.kcost { position:absolute; left:-4px; top:-9px; z-index:3; min-width:22px; height:18px; padding:0 5px; display:flex; align-items:center; justify-content:center; border-radius:4px;
+  background:#0B0F18; border:1px solid var(--c,#5B9BF0); box-shadow:0 0 0 1px #000, 0 2px 3px #000A; font-weight:800; font-size:12px; color:var(--c,#8FC0FF); text-shadow:0 1px 0 #000; }
+.kcost.mana { --c:#6FA8F5; } .kcost.en { --c:#F3CC63; } .kcost.hp { --c:#F06A5A; }
+.kcost.no { background:#4A0E0A; color:#fff; border-color:#FF6A5A; box-shadow:0 0 0 1px #000, 0 0 8px #FF4A3A; }
+.kpill { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:10px; font-weight:800; font-size:11px; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; vertical-align:middle; border:1px solid #000; }
+.kpill.new { background:linear-gradient(#E8584A,#A82A20); color:#fff; box-shadow:0 0 8px #E8584A88; }
+.kpill.ok { background:linear-gradient(#5FA84E,#3A7A2E); color:#F2FFE8; }
+.kpill.lock { background:#2A3044; color:var(--muted); }
+.kpill.eq { background:transparent; border-color:var(--accent2); color:var(--accent2); }
+.kpill.sale { background:linear-gradient(var(--lampHot),var(--accent)); color:var(--accent-text); }
+.kpill.req { background:#3A1414; color:#FF9A8E; border-color:#7A2A22; }
+.kpill.time { background:#14203A; color:#9EC8FF; border-color:#2C4670; }
+.kdot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#E8584A; box-shadow:0 0 0 2px #000, 0 0 6px #E8584A; vertical-align:middle; }
+
+/* drobne */
+.kgrid-lbl { font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+
+.kpill svg { width:12px; height:12px; flex:none; }
+.kerr svg { width:14px; height:14px; flex:none; }
+.mute svg, .ico { width:18px; height:18px; display:inline-block; vertical-align:middle; color:var(--label); }
+/* ikony na slocie umiejętności: rycina w kolorze żywiołu */
+.slot .ry { width:34px; height:34px; }

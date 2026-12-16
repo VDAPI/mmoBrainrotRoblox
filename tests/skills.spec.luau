@@ -37,6 +37,7 @@ local VALID_TYPES = {
 	banner = true,
 	companion = true, -- S77
 	beam = true, -- S80
+	rune = true, -- drzewka 2.0 Mag (Runist)
 	passive = true,
 }
 
@@ -80,6 +81,11 @@ T.describe("Data: Skills", function()
 				check((skill.range or 0) > 0, "guard needs range")
 			elseif skill.type == "shout" then
 				check((skill.radius or 0) > 0, "shout needs radius")
+			elseif skill.type == "rune" then
+				check(
+					(skill.radius or 0) > 0 and (skill.range or 0) > 0 and skill.duration ~= nil,
+					"rune needs radius, range and duration"
+				)
 			elseif skill.type == "banner" then
 				check(
 					(skill.radius or 0) > 0 and (skill.range or 0) > 0 and skill.duration ~= nil,
@@ -396,13 +402,13 @@ T.describe("S54 formulas", function()
 		local firebolt = skill("firebolt")
 		T.expect(Skills.cost(firebolt, 1, 20, "Mage")).toBe(12)
 		-- S87 (G10): manaCost.Mage 1.89 / 2.59 / 3.49 at 45 / 70 / 100 (was 1.4 / 1.9 / 2.5). S147: 1.096 / 1.865 / 2.1 (T-SK4
-		-- of the element variants)
+		-- of the element variants). drzewka 2.0: 1.22 / 1.6 / 1.95 (T-SK4 of the tree's directions)
 		-- 2026-12-11: x manaFlow (Data/LevelCurves) on every mana cost
 		local flow45, flow100 = LevelCurves.at("manaFlow", 45), LevelCurves.at("manaFlow", 100)
 		T.expect(flow45 > 1 and flow100 > 1).toBe(true)
-		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(1.096 * flow45 * Skills.cost(firebolt, 1, 20, "Mage"))
-		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(12 * 1.096 * flow45)
-		T.expect(Skills.cost(firebolt, 1, 100, "Mage")).toBeNear(12 * 2.1 * flow100)
+		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(1.22 * flow45 * Skills.cost(firebolt, 1, 20, "Mage"))
+		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(12 * 1.22 * flow45)
+		T.expect(Skills.cost(firebolt, 1, 100, "Mage")).toBeNear(12 * 1.95 * flow100)
 		for _, def in SkillData.byId do
 			if def.class == "Mage" and def.type ~= "passive" then
 				for _, rank in { 1, def.maxLevel } do
@@ -2156,7 +2162,7 @@ T.describe("S78 Hunter base, B options and nodes", function()
 
 	T.it("base B options: Venom Arrow, Volley, Hunter's Mark, Disengage", function()
 		local venom = eff("venomArrow", "trapper", {}, { ["venomArrow:5"] = "a", ["venomArrow:10"] = "b" }, BOW)
-		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(93, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28. 2026-12-11: 55 + 15 + 23
+		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(109, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28. 2026-12-11: 55 + 15 + 23. Hunter A P8: 55 + 18 + 36
 		local volley = eff("volley", "scout", {}, { ["volley:5"] = "b", ["volley:10"] = "b" }, BOW)
 		T.expect(Skills.valueAt(volley, "dmg", 10)).toBeNear(47, 1e-9) -- S144: 34 + 4 (5B) + 9 (10B)
 		local mark = SkillData.get("huntersMark") :: any
@@ -2228,20 +2234,20 @@ T.describe("Arcane Charges and beam (S80)", function()
 	local fireball = SkillData.byId.fireball
 	local blink = SkillData.byId.blink
 	local torrent = SkillData.byId.arcaneTorrent
-	local NEW = {
-		elementalVortex = { path = "destroyer", unlock = 26, delivery = "melee" },
-		cataclysm = { path = "destroyer", unlock = 60, delivery = "ranged" },
-		arcaneDischarge = { path = "arcanist", unlock = 26, delivery = "ranged" },
-		arcaneTorrent = { path = "arcanist", unlock = 60, delivery = "ranged" },
+	local NEW = { -- drzewka 2.0: trunk 10, branch 40
+		elementalVortex = { path = "destroyer", unlock = 10, delivery = "melee" },
+		cataclysm = { path = "destroyer", unlock = 40, delivery = "ranged" },
+		arcaneDischarge = { path = "arcanist", unlock = 10, delivery = "ranged" },
+		arcaneTorrent = { path = "arcanist", unlock = 40, delivery = "ranged" },
 	}
 
 	T.it("charges raise the base cost of damaging spells, the saving applies after them", function()
 		local paid0, base0 = Skills.cost(fireball, 10, 60, "Mage")
 		local paid4, base4 = Skills.cost(fireball, 10, 60, "Mage", { charges = 4 })
-		T.expect(base4).toBeNear(base0 * 1.172)
-		T.expect(paid4).toBeNear(paid0 * 1.172)
+		T.expect(base4).toBeNear(base0 * 1.32)
+		T.expect(paid4).toBeNear(paid0 * 1.32)
 		local _, cool = Skills.cost(fireball, 10, 60, "Mage", { charges = 4, hooks = { chargeCost = -2 } })
-		T.expect(cool).toBeNear(base0 * 1.092)
+		T.expect(cool).toBeNear(base0 * 1.24)
 		local paid, base = Skills.cost(fireball, 10, 60, "Mage", { charges = 4, costReduce = 20 })
 		T.expect(paid / base).toBeNear(0.8)
 		T.expect({ Skills.cost(blink, 10, 60, "Mage", { charges = 4 }) })
@@ -2281,10 +2287,10 @@ T.describe("Arcane Charges and beam (S80)", function()
 		T.expect(Skills.beamTickPct(160, 2, 1)).toBeNear(160)
 		T.expect(Skills.beamTickPct(160, 2, 8)).toBeNear(182.4)
 		T.expect({ Skills.drain(torrent, 1, 1000, nil) }).toEqual({ 7.3, 7.3 })
-		T.expect((Skills.drain(torrent, 1, 1000, { charges = 4 }))).toBeNear(7.3 * 1.172)
+		T.expect((Skills.drain(torrent, 1, 1000, { charges = 4 }))).toBeNear(7.3 * 1.32)
 		local paid, base = Skills.drain(torrent, 1, 1000, { charges = 4, costReduce = 20 })
-		T.expect(paid).toBeNear(7.3 * 1.172 * 0.8)
-		T.expect(base).toBeNear(7.3 * 1.172)
+		T.expect(paid).toBeNear(7.3 * 1.32 * 0.8)
+		T.expect(base).toBeNear(7.3 * 1.32)
 		T.expect({ Skills.drain(torrent, 10, 1000, nil) }).toEqual({ Skills.drain(torrent, 1, 1000, nil) })
 		T.expect(Skills.tag(torrent)).toBe("single")
 	end)
@@ -2409,12 +2415,18 @@ T.describe("S81 Mage base, B options and nodes", function()
 		})
 		T.expect(passives).toBe(7)
 		T.expect(onPath).toEqual({
-			elementalVortex = "destroyer:26",
-			cataclysm = "destroyer:60",
-			arcaneDischarge = "arcanist:26",
-			arcaneTorrent = "arcanist:60",
+			-- drzewka 2.0 (Data/Paths/MageTree): trunk skills at 10, branch skills at 40
+			elementalVortex = "destroyer:10",
+			cataclysm = "destroyer:40",
+			arcaneDischarge = "arcanist:10",
+			arcaneTorrent = "arcanist:40",
+			counterspell = "arcanist:40",
+			elementalBurst = "destroyer:40",
+			weaveRune = "runist:10",
+			wovenShields = "runist:40",
+			sealCage = "runist:40",
 		})
-		T.expect(actives).toBe(34)
+		T.expect(actives).toBe(39) -- drzewka 2.0: + Elemental Burst, Counterspell, Rune of Weaving, Woven Shields, Seal Cage
 		-- changed data (ROZWOJ 12.4, 12.5, 15.5.4)
 		local function v(id: string, field: string, rank: number): number
 			return Skills.valueAt(SkillData.get(id) :: any, field, rank)
@@ -2458,66 +2470,47 @@ T.describe("S81 Mage base, B options and nodes", function()
 		T.expect(Skills.cooldown(bolt, 10)).toBeNear(2.2, 1e-9)
 	end)
 
-	T.it("Arcane Discharge with Full Discharge, Elemental Vortex with Raging Vortex, any weapon (S138)", function()
-		local discharge = eff(
-			"arcaneDischarge",
-			"arcanist",
-			{ arcanist_arcaneDischarge = 1, arcanist_fullDischarge = 3 },
-			{ ["arcaneDischarge:5"] = "a" },
-			RUNESTAFF
+	-- drzewka 2.0 (Data/Paths/MageTree): the tree's modify nodes shape their skills with any weapon
+	T.it("Execution on Arcane Discharge, Storm's Wrath on Elemental Vortex, any weapon", function()
+		local nodes = { arcanist_arcaneDischarge = 1, arcanist_execution = 1 }
+		local discharge = eff("arcaneDischarge", "arcanist", nodes, {}, RUNESTAFF)
+		T.expect(discharge.finisher).toEqual({ hp = 30, mul = 1.5 })
+		local onStaff = eff("arcaneDischarge", "arcanist", nodes, {}, STAFF)
+		T.expect(onStaff.finisher).toEqual({ hp = 30, mul = 1.5 })
+		local _, wrath = eff(
+			"elementalVortex",
+			"destroyer",
+			{ destroyer_elementalVortex = 1, destroyer_wrath = 1 },
+			{},
+			{ main = "wand", offhand = "tome" }
 		)
-		T.expect(Skills.valueAt(discharge, "perCharge", 10)).toBeNear(19, 1e-9)
-		local nodes = { destroyer_elementalVortex = 1, destroyer_raging = 3 }
-		local bp = { ["elementalVortex:5"] = "b" }
-		local vortex = eff("elementalVortex", "destroyer", nodes, bp, { main = "wand", offhand = "orb" })
-		T.expect(Skills.valueAt(vortex, "dmg", 10)).toBeNear(10.97, 1e-9)
-		-- S138: a tome in the Destroyer's off-hand: no direction weapon, rows 4 and 9 work as with the orb
-		local plain = eff("elementalVortex", "destroyer", nodes, bp, { main = "wand", offhand = "tome" })
-		T.expect(Skills.valueAt(plain, "dmg", 10)).toBeNear(10.97, 1e-9)
+		T.expect(wrath.cdrPerTarget.max).toBe(5)
+		T.expect(wrath.cdrPerTarget.sec).toBeNear(0.5, 1e-9)
 	end)
 
-	T.it(
-		"node behaviours compose: Storm's Wrath, Swift Cataclysm, Empowering Invocation, Archmage, the Torrent",
-		function()
-			-- S140: Storm's Wrath and Elemental Echo shape the Vortex (Wrath of Elements left for the fire pool)
-			local _, wrath = eff(
-				"elementalVortex",
-				"destroyer",
-				{ destroyer_elementalVortex = 1, destroyer_wrath = 3, destroyer_echo = 1 },
-				{},
-				STAFF
-			)
-			T.expect(wrath.cdrPerTarget.max).toBe(5)
-			T.expect(wrath.cdrPerTarget.sec).toBeNear(0.9, 1e-9)
-			T.expect(wrath.echo).toEqual({ delay = 0.4, pct = 100 })
-			local cataclysm = eff(
-				"cataclysm",
-				"destroyer",
-				{ destroyer_cataclysm = 1, destroyer_swift = 3, destroyer_cataclysm2 = 2 },
-				{},
-				STAFF
-			)
-			T.expect(Skills.cooldown(cataclysm, 10)).toBeNear(24.42, 1e-9)
-			T.expect(cataclysm.hits).toBe(7)
-			local nodes = { arcanist_quickening = 1, arcanist_invocation = 3, arcanist_archmage = 3 }
-			local evocation, behaviour = eff("evocation", "arcanist", nodes, { ["evocation:5"] = "a" }, RUNESTAFF)
-			T.expect(behaviour.empower).toEqual({ pct = 11.7, uses = 3 })
-			T.expect(evocation.duration).toBeNear(1.69, 1e-9)
-			T.expect(Skills.cooldown(evocation, 10)).toBeNear(90, 1e-9)
-			local torrentNodes = { arcanist_arcaneTorrent = 1, arcanist_rending = 3, arcanist_torrent2 = 2 }
-			local torrent = eff("arcaneTorrent", "arcanist", torrentNodes, { ["arcaneTorrent:5"] = "a" }, RUNESTAFF)
-			T.expect(Skills.valueAt(torrent, "growth", 10)).toBeNear(8.52, 1e-9)
-			T.expect(Skills.beamTicks(torrent)).toBe(10)
-			local well = eff(
-				"arcaneTorrent",
-				"arcanist",
-				{ arcanist_arcaneTorrent = 1, arcanist_well = 3 },
-				{},
-				RUNESTAFF
-			)
-			T.expect(Skills.valueAt(well, "drain", 10)).toBeNear(0.36, 1e-9)
-		end
-	)
+	T.it("node behaviours compose: Empowering Invocation, Mana Well, Sky on Fire, the unbroken Torrent", function()
+		local _, behaviour = eff(
+			"evocation",
+			"arcanist",
+			{ arcanist_invocation = 1, arcanist_manaWell = 1 },
+			{ ["evocation:5"] = "a" },
+			RUNESTAFF
+		)
+		T.expect(behaviour.empower).toEqual({ pct = 20, uses = 3 })
+		T.expect(behaviour.grantCharges).toBe(4)
+		local _, sky = eff("cataclysm", "destroyer", { destroyer_cataclysm = 1, destroyer_skyfire = 1 }, {}, STAFF)
+		-- drzewka 2.0 (2026-12-16): Skyfire (20) adds to the rank-10 A lingering (70) of the same kind (Skills.effective)
+		T.expect(sky.lingering).toEqual({ pct = 90, duration = 4, kind = "element" })
+		local _, torrent = eff(
+			"arcaneTorrent",
+			"arcanist",
+			{ arcanist_arcaneTorrent = 1, arcanist_unbroken = 1 },
+			{},
+			RUNESTAFF
+		)
+		T.expect(torrent.steadfast).toBe(true)
+		T.expect(torrent.channelMove).toBe(50)
+	end)
 
 	T.it("B options of the base and the moved skills", function()
 		local function b(id: string, at: number): any

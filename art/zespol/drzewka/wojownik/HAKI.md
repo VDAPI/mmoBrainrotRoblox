@@ -28,6 +28,36 @@ Efekty na celu: `challenged` (6 s, wartość `duel` 15 → 20%) i `taunt` (potw�
 proc. Ruch `SkillMotions.duel`, efekt `SkillVfx.duel` (`sgwDuel*` w `Vfx/SgWarrior`, czerwień FURY/EMBER, bez kropel),
 dźwięk `Sfx.duel`, ikony w `docs/wyglad/BRAKI-GRAFIK.md` A8.
 
+## Czempion: haki węzłów (gałąź `drzewka/woj-haki-champion`, 2026-12-16)
+
+Stałe `WarriorRules.champion`, czyste zasady `Logic/WarriorHooks` (sekcja „Czempion”), serwer `WarriorService` (sekcja
+„Czempion”), testy `tests/warrior_champion.spec.luau`. Wyzwanego śledzi każdy hak z `champion.trackHooks` (nie tylko Oko w Oko).
+
+| Hak | Co robi w kodzie | Gdzie |
+|---|---|---|
+| `challengedCritCharge` | krytyk w Wyzwanego: `SkillService.ReduceCooldown("charge", hak)` | `championCrit` (`CombatService.Crit`) |
+| `challengedArmorShred` | krytyk w Wyzwanego (potwór): stos `armorBreak` (klucz `warrior_weakSpot`, 8 s, do 5), **dodawany** do łamania pancerza umiejętności pod limitem `enemyArmor` 50; na graczach nic (S63: umiejętności nie łamią pancerza graczy) | `championCrit`, `CombatService.DealDamage` (gałąź potworów) |
+| `bossRamp` | co 10 s walki z tym samym bossem / Elitą +hak %, do 5 %; 10 s bez trafienia = nowa walka | `championOffense`, `championHit` |
+| `dodgeZoneStrike` | czerwona strefa celowała w gracza i nie trafiła: `nextShot` +hak % na 8 s | `championZone` (`TelegraphResolved`) |
+| `zoneHitDamage` | czerwona strefa trafiła: +hak % obrażeń na 4 s | `championZone`, `championOffense` |
+| `finisherReset` | Egzekucja / Wyrok trafia cel poniżej progu kończącego (`finisher.hp` z węzłem Ostatnie Cięcie, bez niego 30 %): odnowienie od razu, raz na hak s | `championShot` (próg przed ciosem), `championHit` |
+| `bossCcReduce` | Wyzwany boss / Elita II: ogłuszenia krótsze o hak % i brak odrzutu | `championCc`, `Push.RegisterSteady` |
+| `titanRamp` / `titanCap` / `titanInterval` / `titanGrace` | +4 % co (5 − Szybki Rozpęd) s ciągłej walki z Wyzwanym, pułap 40 + Wyższy Pułap; przerwa = 3 s (+ Rytm Pojedynku) bez trafienia albo inny Wyzwany | `championOffense`, `championHit` |
+| `offTargetPenalty` | każdy cel poza Wyzwanym ×(1 − hak %); cios umiejętności jednego celu, który właśnie wyzywa, się nie liczy | `championShot` |
+| `areaNoFury` | trafienia obszarówek (`Traits.isAreaSkill`) nie dają Furii | `CombatService.DealDamage` |
+| `titanCrit` | pełne narastanie: Egzekucja / Wyrok `forceCrit` | `championShot` |
+| `ccReflect` | (tarcza) kontrola od gracza (ogłuszenie, unieruchomienie, zamrożenie) nie wchodzi, idzie na rzucającego, raz na hak s | `championCc` (`StatusEffectService.RegisterCcFilter`) |
+| `chargeAway` | Szarża na cel bliżej niż 5 st.: cios i odskok 10 st. od celu; po każdej Szarży hak s odporności na kontrolę i odrzut | `Skills/Types/Movement.charge`, `SkillService.Casted` |
+| `ccReduce` | kontrola na graczu krótsza o hak %, razem z zasadą PvP ×0,5 najwyżej −60 % | `championCc`, `WarriorHooks.ccDuration` |
+| `challengedHealCut` | trafiony Wyzwany gracz: `torment` z `healCut` = hak (najwyżej 40, liczy się najsilniejsze cięcie) na 3 s | `championHit` |
+| `counterStun` | kontratak (`DealOptions.counter`) ogłusza na hak s, raz na 8 s | `championHit`, `CombatService` `tryCounter` |
+| `ccHeal` | każde ogłuszenie (`StatusEffectService.Stunned`) / przerwanie gracza leczy hak % maks. HP (na graczu ×`Combat.pvp.heal` 0,7), najwyżej raz na 1 s | `ccHealFrom` |
+| `soloArenaTwo` / `soloArenaRelief` | Prawo Areny przy 2 wrogach: premie ×hak; kara tłumu −hak pkt proc. (Kapłan bez tych haków: bez zmian) | `WarriorHooks.soloArena` (argumenty opcjonalne) |
+| `lastWordImmune` | po ratunku „1 HP” (`WarriorService.LastStand`) hak s odporności na kontrolę i odrzut | `immuneFor` |
+
+Model (`tests/SkillModel`): liczone `bossRamp`, `titanRamp`, `titanCap`, `titanInterval`, `offTargetPenalty`,
+`areaNoFury`, `titanCrit` (Wyzwany = cel `alive(state)[1]`); reszta w `HOOKS_NONE` z powodem.
+
 ## Uwagi dla danych i silnika
 
 - Węzły wymagające broni: `node.weapon` jak dziś (Parowanie samo sprawdza broń; węzeł może być „dowolna”).
@@ -39,6 +69,31 @@ dźwięk `Sfx.duel`, ikony w `docs/wyglad/BRAKI-GRAFIK.md` A8.
   nazwę `effect.challenged`, ikona w A8).
 - `tests/SkillModel` liczy przełomy Pojedynku na buildzie Strażnika (`R4_PATH_BUILDS.champion`), dopóki Czempion nie ma
   własnego buildu wzorcowego.
+
+## Strażnik (`guardian`: pień, Bastion, Opiekun, Chorągiew; 2026-12-16)
+
+Stałe w `WarriorRules` (sekcja „Strażnik”), czyste zasady w `WarriorHooks` (sekcja „Strażnik”), serwer w `WarriorService`
+(sekcja „Strażnik”). Testy: `tests/warriorguardian.spec.luau`.
+
+| Hak | Wartość z węzła | Co robi | Gdzie czytany |
+|---|---|---|---|
+| `gritBastion` | s (Zaciśnięte Zęby 6 → 30) | Pierwszy spadek poniżej `grit.below` (30%) maks. HP, najwyżej raz na `grit.gap` (60 s), skraca trwające odnowienie Ostatniego Bastionu o tyle s | `WarriorService.onDamaged` (`ResourceService.Damaged`), `SkillService.ReduceCooldown` |
+| `ironAnswer` | % (Żelazna Odpowiedź 10 → 30) | Blok, parowanie (także strefy z `blockZone`) albo kontra: następny cios jednego celu (zwykły atak lub umiejętność jednego celu, nie cios dodatkowy) w ciągu `ironAnswer.window` (6 s) +X% i ×`ironAnswer.threat` (2) zagrożenia | `CombatService.Guarded` / `Countered`, modyfikator ciosu i `RegisterThreatProvider` |
+| `bastionUnyielding` | > 0 | Póki trwa efekt Ostatniego Bastionu gracza: bez ogłuszeń i odrzutów | `StatusEffectService.Unstoppable` |
+| `blockThorns` | % (Kolczasta Tarcza 20 → 60) | X% zatrzymanej części ciosu (cały cios przy bloku, połowa przy parowaniu, część strefy) wraca do atakującego: potwór prosto w HP, gracz jako cios PvP | `CombatService.Guarded` → `WarriorService.onGuarded` |
+| `blockCap` | pkt proc. (Żywa Forteca 10, Mur z Żelaza 2 → 5) | Podnosi wspólny limit bloku / parowania `Combat.blockCap` (25), najwyżej do `blockCap.max` (40); PvP ×0,5 po limicie jak dotąd | `CombatService.guardOf` |
+| `blockZone` | % (Żywa Forteca 50) | Czerwona strefa / cios z telegrafem losuje tę samą szansę bloku; sukces = −X% (najwyżej `blockZone.zoneMax`), liczy się jak blok (energia, Wyrok, Kolczasta Tarcza) | `CombatService.monsterHitsPlayer` |
+| `wallStance` | s (Twierdza 4) | Mur Tarcz z paska włącza Kamienną Postawę na X s bez stania; bez węzła Kamiennej Postawy daje `wallStance.minPct` (4%) | `SkillService.Casted` → `WarriorService.reduction` |
+| `redoubtBastion` | > 0 | Ratunek 1 HP (`lastStandShared`) nakłada efekty Ostatniego Bastionu (ranga, przełomy, węzły) bez kosztu; odnowienie umiejętności bez zmian | `WarriorService.LastStand` → `redoubt` |
+| `guardRegen` | % maks. HP / s (Męstwo 0,2 → 1) | Póki w ostatniej `guardRegen.window` (1 s) przejąłeś obrażenia (Przechwycenie, podopieczny, Ostatnia Ofiara) | `StatusEffectService.Intercepted`, `valorPass` |
+| `wardSecond` | % (Dwaj Podopieczni 10 → 15) | Podopieczni = dwaj ostatnio zaznaczeni członkowie drużyny; przy dwóch każdy ma X% zamiast 25% zwornika | `WarriorService.wardPass` |
+| `wardArmor` | % (Więź Pancerza 20 → 50) | Podopieczny dostaje X% Twojego pancerza (płasko, odświeżane z podopiecznym) | `WarriorService.wardPass` |
+| `wardSave` | s (Ostatnia Ofiara 90) | Śmiertelny cios w podopiecznego w zasięgu `ward.range` idzie w całości na Ciebie (źródło `intercept`, Twoje redukcje i ratunek 1 HP działają), raz na X s | filtr `FilterPriority.guardianSave` |
+| `allySave` | > 0 | Śmiertelny cios w członka drużyny w zasięgu sojuszników Twojego Okrzyku Bojowego zostawia 1 HP, raz na walkę tego sojusznika | filtr `FilterPriority.guardianSave` |
+| `legionOrder` | > 0 | Rozkaz Natarcia: zasięg sojuszników +`legionOrder.radius` (10, limit `BuffCategories.rules.maxRadius`), czasy efektów ×`legionOrder.durationMul` (2) | `SkillService` (kopia definicji przed rzutem) |
+
+Ruchoma Twierdza nie ma haka: Szarżę przywraca nowe pole węzła `restores = { skills = { "charge" } }` (zdejmuje
+`disables` Żywej Fortecy, `Logic/Paths.disabledIn`), odnowienie ×2 → ×1,5 przez `modify` Szarży.
 
 ## Berserker (haki kierunku, 2026-12-16)
 
@@ -56,7 +111,7 @@ potwory i gracze, których wolno atakować).
 | `areaBleed` | Rozcięcie (20 → 50%) | trafienie obszarówką: krwawienie % ataku fizycznego przez 4 s (klucz `warrior_laceration`, + premie krwawień) | `WarriorService` berserkerHit |
 | `furyCleave` | Wir Furii (15%) | przy pełnej Furii trafiony zwykły atak uderza też innych wrogów w 6 st. od Ciebie za 15% (bez efektów przy trafieniu) | `CombatService` furyCleave |
 | `furyHold` | Wieczny Wir (1) | Furia nie opada, póki wróg w 10 st. (próbka co 0,5 s) | `WarriorService` → `StatusEffectService.RegisterFuryHold` |
-| `loneTargetPenalty` / `loneTargetRelief` | Wieczny Wir (20) / Oko Cyklonu (10 → 20) | dokładnie 1 wróg w 10 st.: −(kara − ulga)% obrażeń, nie mniej niż 0 | `WarriorService` berserkerOffense |
+| `loneTargetPenalty` / `loneTargetRelief` | Wieczny Wir (5) / Oko Cyklonu (2 → 5) | dokładnie 1 wróg w 10 st.: −(kara − ulga)% obrażeń, nie mniej niż 0 | `WarriorService` berserkerOffense |
 | `furyWave` | Huragan Stali (20%) | przy pełnej Furii co 3 s fala 20% ataku na wrogów w 8 st. (tylko gdy ktoś stoi w zasięgu) | `WarriorService` berserkerPass |
 | `bleedDuration` | Rozdzierające Cięcia (1 s na każdej randze) | każde krwawienie gracza (umiejętności, przedmioty, haki) dłuższe o s | `StatusEffectService.Apply` |
 | `bleedSpread` | Zaraza Krwi (1 → 2) | krwawienia gracza na ginącym wrogu (potwór albo gracz) przeskakują na tylu najbliższych wrogów w 8 st. z resztą czasu i stosami | `WarriorService` spreadBleeds (`CombatService.RegisterDeathSpread`, `ResourceService.Damaged`) |
@@ -76,3 +131,7 @@ wzorcowy Huraganu bierze Oko Cyklonu zamiast Burzy Stali (ten sam romb). Powód:
 na 69–100 (na 95 bez haków już 0,93 limitu, pełna Furia w walce 3 celów 8 s; kara −20% w jeden cel mnoży stosunek
 ×1,1), R4 Rozpłatania 10A ≤ 0,28 i Rozszczepu 5B ≤ 0,17, rendingGash z węzłami na 70 ≤ 0,08. Stała kara Wiecznego Wiru
 i cele PROJEKT §10 („Huragan w jeden cel ≤ 0,80”) kłócą się z T-SK3 ≤ 2,0: decyzja właściciela (np. areaCap Huraganu).
+
+Po scaleniu z main (Strażnik, Czempion, Łowca A P8 z asercją R7 łuku i kuszy na 70): kara Wiecznego Wiru 20 → 5,
+Oko Cyklonu 10 → 20 na 2 → 5 (ranga 3 nadal zdejmuje całą karę). Build wzorcowy ma zwornik od 60, a Oko dopiero od 80,
+więc z −20% R7 Strzelec / Furia na 69–70 wynosił 1,53–1,57 (> 1,35); z −5% 1,32. Cel PROJEKT §10 dalej dla właściciela.

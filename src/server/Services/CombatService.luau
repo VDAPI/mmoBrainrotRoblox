@@ -66,6 +66,7 @@ local Drawbacks = require(Shared.Logic.Drawbacks)
 local Frontline = require(Shared.Logic.Frontline)
 local EffectStack = require(Shared.Logic.EffectStack)
 local Elements = require(script.Parent.Parent.Skills.Elements)
+local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 local Exp = require(Shared.Logic.Exp)
 local ItemTraits = require(Shared.Data.ItemTraits)
 local Items = require(Shared.Data.Items)
@@ -148,6 +149,12 @@ local CombatService = {
 	-- Hunter A P6c (Services/HunterVenomService: Plague, Basilisk Venom): (player, target entity, skillId?) after one of
 	-- the player's poisons landed (CombatService.ApplyPoison)
 	Poisoned = Signal.new(),
+	-- Strażnik (Warrior tree A, WarriorService: Spiked Shield, Iron Answer): (player, attacker entity?, full, landed,
+	-- pvp) after the player blocked or parried a blow (a red zone too, with blockZone); `full` = the blow without the
+	-- guard (0 unless the blockThorns hook asks for it), `landed` = what still got through
+	Guarded = Signal.new(),
+	-- Strażnik (Warrior tree A, Iron Answer): (player, attacker entity) after the player's counter struck
+	Countered = Signal.new(),
 }
 
 export type KillInfo = {
@@ -496,12 +503,14 @@ CombatService.Hook = hook
 -- mul multiplies the hit (1 = none), forceCrit makes it crit, pierce = % of the hit a pierce of the caller passes on to
 -- the next enemy behind (the largest of the hit; read with CombatService.ShotPierce right after DealDamage). The
 -- modifier spends its own resource (Focus, Momentum) itself; options.noProc / basic / skill / delivery tell the hit.
+-- It runs only on a valid target (a living monster, a player PvpService.CanAttack allows). A 4th return, landed, is
+-- called once the hit is resolved and not dodged: spend charges and apply effects on the target there.
 export type ShotModifier = (
 	player: Player,
 	target: any,
 	params: Damage.Params,
 	options: any?
-) -> (number, boolean?, number?)
+) -> (number, boolean?, number?, (() -> ())?)
 -- An incoming modifier: fn(player, source ("monster" | "pvp" | "intercept" | ...), attacker (monster object or Player)?)
 -- -> % less damage taken: one own entry of the damage reduction (multiplicative with the other own entries, under the
 -- BuffCategories damageReduction cap), like StatusEffectService.RegisterReductionProvider. 0 = nothing.
@@ -1285,6 +1294,13 @@ function CombatService.RegisterOffenseProvider(provider: (player: Player, target
 	table.insert(offenseProviders, provider)
 end
 
+-- Strażnik (Warrior tree A, Iron Answer): multipliers of the threat a player's damage makes (1 = none).
+local threatProviders: { (player: Player) -> number } = {}
+
+function CombatService.RegisterThreatProvider(provider: (player: Player) -> number)
+	table.insert(threatProviders, provider)
+end
+
 -- Damage multiplier from the attacker's legendary effects against this target.
 local function offensiveMultiplier(player: Player, targetEntity: any): number
 	local mult = 1
@@ -1606,6 +1622,7 @@ local function onMonsterDied(monster: any)
 		end
 	end
 	local position = monster:Position()
+	TreeHooks.onEnemyDeath(monster.entity, position, monster.killedBy) -- drzewka 2.0: effects still readable
 	local zone = ZoneService.ZoneAt(position, "city")
 	local info: KillInfo = {
 		monsterId = monster.def.id,
@@ -1703,6 +1720,7 @@ export type DealOptions = {
 	basic: boolean?, -- S63: basic attack: full on-hit chance; S62 basicDmg; S65 rhythm
 	area: boolean?, -- S63: area skill hit: chance x Combat.areaProcShare per target
 	delivery: ("melee" | "ranged")?, -- S64: kind of blow for the target's melee / ranged protection (PvP)
+	counter: boolean?, -- Czempion: a counter of tryCounter (Master Counter's stun, WarriorService)
 }
 
 -- On-hit effects of item traits and lines (S63, STATY 5) -----------------------------------------------------
@@ -1912,7 +1930,9 @@ end
 -- chance and the cap) and whether a "block" roll is a parry (the parry hook, a two-handed weapon, no shield).
 local function guardOf(player: Player, pvp: boolean): (number, boolean)
 	local parry = hook(player, "parry")
-	local chance = Traits.blockChance(WarriorHooks.blockChance(hook(player, "block"), parry), pvp)
+	-- Strażnik (Living Fortress, Iron Wall): the blockCap hook raises the shared cap
+	local cap = WarriorHooks.blockCap(Combat.blockCap, hook(player, "blockCap"), WarriorRules.blockCap.max)
+	local chance = WarriorHooks.guardChance(hook(player, "block"), parry, cap, pvp, Combat.pvp.block)
 	if parry <= 0 then
 		return chance, false
 	end
@@ -1922,16 +1942,40 @@ local function guardOf(player: Player, pvp: boolean): (number, boolean)
 end
 
 -- A parried blow lands after all: rolled again without dodge, miss or block, at WarriorRules.parry.mul of its damage.
-local function landParry(attacker: any, defender: any, params: Damage.Params): Damage.Result
+-- The second result: the blow's damage before the parry (Strażnik: Spiked Shield).
+local function landParry(attacker: any, defender: any, params: Damage.Params): (Damage.Result, number)
 	local again = table.clone(params)
 	again.canDodge = false
 	again.block = nil
 	local landed = Damage.computeDamage(attacker, defender, again, rng)
+	local full = landed.amount
 	landed.amount = WarriorHooks.parried(landed.amount, WarriorRules.parry.mul)
 	if landed.dotBase then
 		landed.dotBase = WarriorHooks.parried(landed.dotBase, WarriorRules.parry.mul)
 	end
-	return landed
+	return landed, full
+end
+
+-- Strażnik (Warrior tree A: Spiked Shield, Iron Answer): tells WarriorService the player guarded a blow. A full block
+-- (`full` nil) rolls the blow again without the guard, only when the blockThorns hook needs its size.
+local function guarded(
+	player: Player,
+	attackerEntity: any?,
+	attacker: any,
+	defender: any,
+	params: Damage.Params,
+	full: number?,
+	landed: number,
+	pvp: boolean
+)
+	local size = full or 0
+	if full == nil and hook(player, "blockThorns") > 0 then
+		local again = table.clone(params)
+		again.canDodge = false
+		again.block = nil
+		size = Damage.computeDamage(attacker, defender, again, rng).amount
+	end
+	CombatService.Guarded:Fire(player, attackerEntity, size, landed, pvp)
 end
 
 -- Defined after DealDamage (it calls it); the PvP branch of DealDamage calls it too.
@@ -2005,6 +2049,19 @@ function CombatService.DealDamage(
 	end
 	-- Any attack ends the attacker's respawn protection (S22).
 	StatusEffectService.BreakRespawnShield(player)
+	-- Przegląd Łowcy A K1: the target is valid before any one-shot buff or shot modifier spends itself (a dead monster,
+	-- a player one may not attack); the branches below check it again.
+	if targetEntity.kind == "monster" then
+		if not targetEntity.monster or not targetEntity.monster:IsAlive() then
+			return nil
+		end
+	elseif
+		not targetEntity.player
+		or not PvpService.CanAttack(player, targetEntity.player)
+		or not playerAlive(targetEntity.player)
+	then
+		return nil
+	end
 	local selfEntity = EntityService.GetPlayerEntity(player)
 	local params = table.clone(baseParams)
 	if options and options.basic then
@@ -2031,11 +2088,14 @@ function CombatService.DealDamage(
 			extra *= 1 + bonus / 100
 		end
 	end
-	-- Hunter A (P0): shot modifiers (Focus, Momentum, Trophy rules); none registered = no change
+	-- Hunter A (P0): shot modifiers (Focus, Momentum, Trophy rules); none registered = no change. Runs after the target
+	-- checks above; what a modifier spends or applies on the target goes in its `landed` callback (only a hit that is
+	-- not dodged).
+	local pierce = 0
+	local landed: { () -> () }? = nil
 	if #shotModifiers > 0 then
-		local pierce = 0
 		for _, modifier in shotModifiers do
-			local mul, crit, extraPierce = modifier(player, targetEntity, params, options)
+			local mul, crit, extraPierce, onLanded = modifier(player, targetEntity, params, options)
 			extra *= mul
 			if crit then
 				params.forceCrit = true
@@ -2043,8 +2103,11 @@ function CombatService.DealDamage(
 			if extraPierce and extraPierce > pierce then
 				pierce = extraPierce
 			end
+			if onLanded then
+				landed = landed or {}
+				table.insert(landed :: { () -> () }, onLanded)
+			end
 		end
-		shotPierce[player] = if pierce > 0 then pierce else nil
 	end
 	-- S77: Draw a Bead, only the caster's hits (ROZWOJ 11.3).
 	local sight = StatusEffectService.FromSource(targetEntity, "sighted", player)
@@ -2093,6 +2156,16 @@ function CombatService.DealDamage(
 		-- S62: armour break goes to Damage.defenseOf (before pierce). S63: strongest skill + strongest item (<= 50).
 		local monsterParams = table.clone(params)
 		monsterParams.armorBreak = StatusEffectService.CategoryValue(targetEntity, "enemyArmor")
+		-- Czempion (Weak Spot, Data/WarriorRules.champion.weakSpot): the shred adds to the skills' break, one cap
+		local shred = 0
+		for _, effect in StatusEffectService.Active(targetEntity, "armorBreak") do
+			if effect.skillId == WarriorRules.champion.weakSpot.skillKey then
+				shred = math.max(shred, effect.value)
+			end
+		end
+		if shred > 0 then
+			monsterParams.armorBreak = math.min(BuffCategories.caps.enemyArmor, (monsterParams.armorBreak or 0) + shred)
+		end
 		-- S66 (STATY 6): monsters dodge only basic attacks (and their second hits and counters, all `basic`).
 		monsterParams = Damage.paramsVsMonster(monsterParams, options ~= nil and options.basic == true)
 		result = Damage.computeDamage(attacker, defender, monsterParams, rng)
@@ -2182,9 +2255,11 @@ function CombatService.DealDamage(
 		result = Damage.computeDamage(attacker, defender, pvpParams, rng)
 		if result.blocked then
 			onBlock(target, targetEntity, true)
+			local full: number? = nil
 			if parrying then
-				result = landParry(attacker, defender, pvpParams)
+				result, full = landParry(attacker, defender, pvpParams)
 			end
+			guarded(target, selfEntity, attacker, defender, pvpParams, full, result.amount, true) -- Strażnik
 		elseif result.dodged and pvpRegular and not result.missed then
 			CombatService.Dodged:Fire(target, player) -- Hunter A (P0)
 		end
@@ -2245,6 +2320,11 @@ function CombatService.DealDamage(
 	end
 
 	ResourceService.MarkCombat(player)
+	if landed and not result.dodged then
+		for _, onLanded in landed do
+			onLanded()
+		end
+	end
 	if not result.dodged then
 		CombatService.PlayerHit:Fire(player, targetEntity, result, options)
 	end
@@ -2265,7 +2345,11 @@ function CombatService.DealDamage(
 	if not result.dodged and result.amount > 0 and not pvpImmune then
 		-- S143: the skill's furyGain (Brutal Strike) on its own hits
 		local skillDef = if skillId then SkillData.get(skillId) else nil
-		StatusEffectService.AddFury(player, if skillDef then skillDef.furyGain else nil)
+		-- Czempion (Titanslayer's drawback, areaNoFury): area skills give no Fury
+		local areaNoFury = skillDef ~= nil and Traits.isAreaSkill(skillDef.type) and hook(player, "areaNoFury") > 0
+		if not areaNoFury then
+			StatusEffectService.AddFury(player, if skillDef then skillDef.furyGain else nil)
+		end
 	end
 	if not result.dodged and result.amount > 0 and not (options and options.noProc) then
 		local alive = if targetEntity.kind == "monster"
@@ -2319,6 +2403,10 @@ function CombatService.DealDamage(
 	then
 		tryCounter(pvpTarget, selfEntity, true)
 	end
+	-- Przegląd Łowcy A D2: written last, so a DealDamage nested in this hit (procs, sparks) cannot wipe it
+	if #shotModifiers > 0 then
+		shotPierce[player] = if pierce > 0 and not result.dodged then pierce else nil
+	end
 	return result
 end
 
@@ -2351,7 +2439,9 @@ tryCounter = function(defender: Player, attackerEntity: any, pvp: boolean)
 		basic = true,
 		multiplier = 1 + bonus / 100,
 		delivery = if ranged then "ranged" else "melee",
+		counter = true,
 	})
+	CombatService.Countered:Fire(defender, attackerEntity) -- Strażnik (Iron Answer)
 end
 
 -- Tells the client why its auto-attack does nothing (at most once per REJECT_INTERVAL).
@@ -2587,6 +2677,10 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 		state.target = nil
 		return
 	end
+	-- Przegląd Łowcy A K1: no swing at a player one may not attack (party, safe zone, no PvP flag)
+	if target.kind == "player" and not (target.player and PvpService.CanAttack(player, target.player)) then
+		return
+	end
 	-- S157: a monster over the level cap stays selected, but the attack stops with a message
 	if overCap(player, target) then
 		lockToast(player, target)
@@ -2725,9 +2819,24 @@ local function monsterHitsPlayer(
 	local monsterAttacker = MonsterStats.asAttacker(monster.stats)
 	local result = Damage.computeDamage(monsterAttacker, defender, params, rng)
 	local parried = false
+	local guardFull: number? = nil -- Strażnik: the blow before a parry / a zone guard
 	if result.blocked and parrying then
-		result = landParry(monsterAttacker, defender, params)
+		result, guardFull = landParry(monsterAttacker, defender, params)
 		parried = true
+	end
+	-- Strażnik (Living Fortress, blockZone): a red zone or a telegraphed blow rolls the block chance too; a success
+	-- takes the hook's % off it (Data/WarriorRules.blockZone) and counts as a block
+	local zoneGuard = false
+	if not regular and result.amount > 0 then
+		local zone = hook(player, "blockZone")
+		if zone > 0 then
+			local chance = guardOf(player, false)
+			if chance > 0 and rng:chance(chance / 100) then
+				guardFull = result.amount
+				result.amount = WarriorHooks.zoneGuarded(result.amount, zone, WarriorRules.blockZone.zoneMax)
+				zoneGuard = true
+			end
+		end
 	end
 	if result.dodged and regular and not result.missed and not result.blocked then
 		CombatService.Dodged:Fire(player, monster) -- Hunter A (P0)
@@ -2744,8 +2853,9 @@ local function monsterHitsPlayer(
 	end
 	local playerEntity = EntityService.GetPlayerEntity(player)
 	local position = EntityService.Position(playerEntity or { model = player.Character } :: any)
-	if result.blocked or parried then
+	if result.blocked or parried or zoneGuard then
 		onBlock(player, playerEntity, false)
+		guarded(player, monster.entity, monsterAttacker, defender, params, guardFull, result.amount, false) -- Strażnik
 	end
 	if style and monster.entity and playerEntity then
 		queueFx(position, { k = "atk", s = monster.entity.id, t = playerEntity.id, st = style })
@@ -3628,7 +3738,12 @@ function CombatService.Init(registry)
 				return 1
 			end
 			local bonus = hook(player, "threat")
-			return if bonus > 0 then 1 + bonus / 100 else 1
+			local mul = if bonus > 0 then 1 + bonus / 100 else 1
+			-- Strażnik (Iron Answer): providers multiply the threat of the player's damage (WarriorService)
+			for _, provider in threatProviders do
+				mul *= provider(player)
+			end
+			return mul
 		end,
 	})
 end

@@ -1,0 +1,317 @@
+{
+ "id": "audyt-hud",
+ "tytul": "HUD i okna: nowy wygląd (audyt + makiety)",
+ "obszar": "hud",
+ "data": "2026-12-15",
+ "opis": "18 elementów interfejsu, każdy zrobił osobny agent i każdy przeszedł krytyka. Pierwsza karta to wybór rodziny wyglądu (A, B, C), reszta to makiety w rodzinie A. Na kartach są też pytania do Ciebie. Kod gry jeszcze nie jest zmieniony: wdrażamy to, co ocenisz wysoko.",
+ "karty": [
+  {
+   "id": "hud.rodzina",
+   "dzial": "Interfejs: wygląd",
+   "tytul": "Rodzina wyglądu UI",
+   "autor": "Producent",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Ten sam ekran z gotowych elementów w 3 rodzinach. A: kute żelazo z nitami i bursztynowym rantem, okno z ciemnego dębu. B: ciosany kamień z fazą i złotą listwą, ośmiokątne medaliony, okno z kamiennych bloków. C: granatowe szkło, okrągłe guziki, poświata latarni.",
+   "zmiana": "Rodzina zmienia teraz cały ekran naraz: materiał płytek, kształt medalionów i slotów, ramę okna, przyciski i akcent. Ikony z hud.ikony zamiast emoji, minimapa z terenem. Polecam A jako bazę (HUD żelazny, okna drewniane, jak postanowiłeś), z C wziąć poświatę gotowych umiejętności i głównego przycisku.",
+   "gdzie": "Cały interfejs: HUD i każde okno.",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/rodzina/ekran_A.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/rodzina/ekran_B.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/rodzina/ekran_C.png"
+   ]
+  },
+  {
+   "id": "hud.uklad",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Układ całego ekranu",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Gdzie stoi każdy element HUD, złożone z nowych elementów. Rekomendacja: życie gracza i cel obok siebie nad paskiem, drużyna i czat po lewej, mapa z menu i kolumna w prawym rogu, góra wolna; karta łupu w miejscu celu.",
+   "zmiana": "Wzrok pasek→życie 1170 px → ≈230 px; 8 stałych grup (spokój 7); bez dublującego paska „Zadanie” (pigułka 3 s); karta nie zasłania PvP i poczty; czat w walce 1 linia; telefon: kciuk od 61% szerokości, 14 celów ≥ 44 px, cel 200×54.",
+   "gdzie": "Cały ekran gry (HUD), PC i telefon; jeszcze nie w grze",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/uklad/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/uklad/spokoj.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/uklad/wariant_b.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/uklad/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/uklad/makieta_tel.png"
+   ]
+  },
+  {
+   "id": "hud.postac",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Ramka postaci gracza",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Ramka postaci w lewym górnym rogu: kuty medalion z herbem (cierń Vaelthornu), portretem i tabliczką poziomu, za nim żelazny klin z paskami życia, many i energii. Przy medalionie Auto z kropkami i tarczka PvP; VIP przy nicku. Wzór ramki dla całego HUD.",
+   "zmiana": "Zamiast płaskiego prostokąta kuty medalion (ramki ze sklepu wymieniają tylko obręcz). Życie 24 px bez słowa HP, każda liczba min. 12 px na ciemnej pigułce. Nowe stany paska: duch ciosu, srebrna tarcza, pas leczenia, czerwony klin przy niskim życiu. Auto wbudowane w medalion, panel w prawo. Telefon: Auto i PvP po 44 px, efekty 32 px.",
+   "gdzie": "HUD, lewy górny róg (PC i telefon)",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/postac/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/postac/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/postac/makieta_tel.png"
+   ]
+  },
+  {
+   "id": "hud.efekty",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Efekty na postaci",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Buffy i debuffy na kutej listwie pod medalionem postaci i pod celem. Złe: ośmiokąt, czerwień, 34 px, pasek czasu; dobre: zaokrąglone, zieleń, 28 px, wycinek. Liczba sekund dopiero w ostatnich 10 s. Długie buffy w złotej kapsule.",
+   "zmiana": "Teraz dobre i złe różni ramka 1 px, kolejność alfabetyczna miesza je, pod każdą ikoną tykają sekundy, telefon pokazuje 3 ikony, a rząd na PC wychodzi poza strefę. Nowe: złe pierwsze i większe, kształt czytelny bez koloru, mniej cyfr, długie buffy w kapsule w minutach, na telefonie dobre w liczniku, na celu moje efekty pierwsze.",
+   "gdzie": "Pod portretem (lewy górny róg) i pod ramką celu (góra, środek)",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/efekty/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/efekty/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/efekty/wariant_b.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/efekty/zblizenie.png"
+   ]
+  },
+  {
+   "id": "hud.cel",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Ramka celu i boss",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Ramka celu z żelaznym medalionem (jak ramka postaci) i herbem potwora, ranga = kolor obręczy (zwykły, złota elita, gracz PvP), pasek czaru celu pod ramką oraz pasek bossa: romby progów faz, licznik pomocników z tarczą i zegar do szału/furii.",
+   "zmiana": "Dziś gracz nie widzi, kiedy boss wpadnie w szał (8 min) ani progów faz, czar celu wisi tylko nad głową, elita różni się kolorem nazwy. Teraz: zegar szału i licznik furii, romby progów faz na pasku, licznik pomocników z tarczą, pasek czaru w HUD, złota obręcz elity, jednobarwne herby zamiast emoji, odległość tylko gdy za daleko.",
+   "gdzie": "Góra ekranu, środek: cel i pasek bossa lochu (telefon: obok portretu)",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/cel/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/cel/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/cel/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/cel/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.pasek",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Pasek akcji",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Pasek 10 umiejętności w dwóch grupach (1–5, 6–0) z zestawem I/II, rycinowe ikony w kolorze żywiołu, kule mikstur Z/X z poziomem płynu, płaszcz V i wierzchowiec H, linia rzucania i pasek EXP z kreskami co 10% oraz awansem.",
+   "zmiana": "Odnowienie jako tarcza zegara, globalne jako bursztynowy obwód. Brak many: czerwony koszt; zasięg: czerwony klawisz i kreska. Klawisz i koszt na ciemnych plakietkach 12 px w dolnych rogach. 2 mikstury jako kule (płyn = ile zostało), płaszcz V na pasku. Ikony SVG zamiast emoji. Linia rzucania z ikoną i sekundami, EXP z kreskami i herbem awansu.",
+   "gdzie": "Dół ekranu: pasek akcji, linia rzucania, pasek EXP (PC); mikstury i EXP na telefonie",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/pasek/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/pasek/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/pasek/wariant_b.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/pasek/makieta_tel.png"
+   ]
+  },
+  {
+   "id": "hud.minimapa",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Róg z minimapą",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Prawy górny róg: belka z kutego żelaza (6 ikon, ☰, zębatka), medalion minimapy z nocną mapą terenu (drogi, las, rzeka, światła osady, winieta), tarcza strefy, zegar gry, tablica obszaru, prowadzenie, „czeka” w obręczy. Wariant B: astrolabium z łukiem nieba.",
+   "zmiana": "Zamiast 8–13 ikon w dwóch rzędach 6 + ☰ + zębatka w stałym miejscu, ikony rycinowe zamiast emoji. Czerwone „!” i puls → bursztynowa iskra i liczba. Mapa wygląda jak teren nocą, nie schemat. Jedna obręcz, strefa jako tarcza, nowy zegar. Róg kończy się na ~334 px; na telefonie „czeka” w ☰.",
+   "gdzie": "HUD, prawy górny róg (PC, tablet, telefon)",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/minimapa/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/minimapa/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/minimapa/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/minimapa/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.kolumna",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Kolumna paneli",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Prawa kolumna HUD: Cele (questy), Minutniki i panele wydarzeń (boss świata, Inwazja, Krwawy Księżyc, turniej). Nowy wygląd to jedna żelazna listwa z kutymi płytkami jednej szerokości, medalion i pasek koloru rodzaju, zwinięte linie i „+N” z medalionami.",
+   "zmiana": "Panele nie są już osobnymi pudełkami o różnej szerokości, tylko kutymi płytkami na jednej listwie. Zamiast emoji jest medalion rodzaju i pasek 5 px. Uchwyty widać tylko po najechaniu. Minutniki stoją pod Celami i zwijają się pierwsze. Cele: jeden poziom, wiersze 22 px, plakietka Lv. Telefon: jedna linia z najpilniejszym i kafel „+3” 44×44.",
+   "gdzie": "PC: prawa kolumna pod minimapą; telefon: lewy stos pod portretem",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kolumna/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kolumna/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kolumna/wariant_b.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kolumna/makieta_tel.png"
+   ]
+  },
+  {
+   "id": "hud.komunikaty",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Komunikaty: cztery głośności",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Wszystkie komunikaty gry w czterech głośnościach: krzyk (poziom w górę, alarm, boss świata), głos (nowy obszar, osiągnięcie, ogłoszenia), mowa (toasty z ikoną, zaproszenia) i szept (dymek NPC, karty w rogu, łup). Nowa fanfara poziomu i świecąca karta legendy.",
+   "zmiana": "Poziom w górę to dziś zwykły toast (+2 kolejne): będzie medal 96 px z promieniami i 3 żetonami nagród w jednym komunikacie. Toasty z ikoną rodzaju. Strefa i obszar to jeden napis filmowy. Legenda: błysk krawędzi i żelazna karta z Odsłoń/Załóż. Telefon: komunikaty kolejno. Łup do cichej kroniki.",
+   "gdzie": "Środek góry pod ramką celu, prawy dolny róg (karty), lewa krawędź (NPC); telefon: strefa M",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/komunikaty/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/komunikaty/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/komunikaty/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/komunikaty/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.grupa",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Ramki grupy i czat",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Ramki 4 członków grupy (lewy górny róg) i czat (lewy dolny). Nowe: kuta żelazna płytka z małym medalionem jak ramka gracza (obręcz w kolorze klasy, poziom, korona lidera), efekty jako rycinowe symbole, stany pokazane kształtem, czat zwijany do 1 linii.",
+   "zmiana": "Kapłan widzi swój cel (bursztyn), leczenie w drodze i tarcze; poniżej 35% czerwona płytka; poległy szary z czaszką i czasem; daleko z kierunkiem; F1–F4 = cel; gotowość na herbach; liczby 12 px; telefon 4 kafle z paskiem 7 px i czerwoną obwódką; czat w walce 1 linia, rozwinięty z zakładkami.",
+   "gdzie": "HUD: lewy górny róg (grupa), lewy dolny (czat); telefon: linia stosu; jeszcze nie w grze",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/grupa/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/grupa/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/grupa/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/grupa/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.telefon",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Sterowanie na telefonie",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Prawy róg telefonu: Atak z kutego żelaza, równy łuk 5 umiejętności i drugi równy łuk (Skok, 2 mikstury, Strona na końcu). Cel pod przytrzymaniem Ataku, Koń, Przynęta i Menu w jednej szufladzie przy mapie. 7 grup na ekranie. Koszt i odnowienie w środku koła. Tablet: 10 umiejętności naraz.",
+   "zmiana": "Własny Skok zamiast przycisku Robloxa, który leżał pod Atakiem. Umiejętności na telefonie pokazują odnowienie, brak many i gotowość (dziś nic). Koła 44 px z odstępem ≥ 8 px (dziś 37 px, napisy wychodzą poza przycisk). Po prawej 12 stałych przycisków zamiast 15, rzadkie akcje w szufladzie.",
+   "gdzie": "Ekran gry na telefonie i tablecie (dotyk), prawy dolny róg",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/telefon/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/telefon/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/telefon/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/telefon/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.smierc",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Śmierć i powrót",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Ekran śmierci w nastroju C: odbarwiony granatowy świat, gasnąca latarnia z pierścieniem odliczania, kto cię zabił, kapłan z grupy w pobliżu i wybór miejsca od razu. Do tego owalna winieta niskiego życia, chwila odrodzenia i nowy ekran wczytywania.",
+   "zmiana": "Wybór miasto/tutaj od razu zamiast po odliczaniu (bez drugiego czekania). Nowa linia: kto zabił i gdzie. Pas wskrzeszenia przez kapłana. Zero czerwieni: srebrny tytuł, latarnia, szron. Płatne „Wstań teraz za 5 ◆” jako ciemny bursztyn (drugi stopień akcentu). Panel wyboru = żelazna płyta z nitami, ikony rycinowe zamiast emoji. Winieta z 1 owalu zamiast 4 pasów. Wczytywanie: nocna brama, śnieg, latarnia (1,5×) rośnie z postępem, nazwane etapy. Wariant B: łupkowa tablica z fazą 4 px, znaczniki w świecie na plakietkach ze słupem.",
+   "gdzie": "Po śmierci (środek ekranu), niskie życie, wejście do gry (ReplicatedFirst)",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/smierc/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/smierc/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/smierc/wariant_b.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/smierc/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/smierc/stany.png"
+   ]
+  },
+  {
+   "id": "hud.okno",
+   "dzial": "Interfejs: okna",
+   "tytul": "Rama okna",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Wspólna rama wszystkich okien: rama z 4 ciemnych desek (szpary, słoje, sęki, gwoździe) z mosiężnymi okuciami, wnętrze z nocnego płótna, zakładki z kamienia, rycinowe ikony, 3 stałe rozmiary.",
+   "zmiana": "Drewno wreszcie widać (słoje stojaków i oczepów zamiast gradientu na całe okno), okucia zamiast ćwieków 8 px, bursztyn zamiast zieleni, granatowa deska (styl C). Stałe miejsca: × prawy róg, (?) lub „◀ usługa” lewy. 3 rozmiary zamiast ~25. Telefon: zakładki boczne jako ikony, +44 px treści.",
+   "gdzie": "Każde okno i modal: dziennik, plecak, sklepy NPC, ustawienia, osiągnięcia",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/okno/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/okno/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/okno/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/okno/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.kontrolki",
+   "dzial": "Interfejs: okna",
+   "tytul": "Kontrolki okien",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Jedna biblioteka kontrolek okien we wszystkich stanach: przyciski-tablice ze ściętymi rogami (też z ceną i powodem blokady), przełącznik z klejnotem, segmenty, suwak z liczbą, lista, pola, sekcje z rombem, (i), waluty, plakietki. Pokaz na oknie Ustawień w drewnianej ramie (PC i telefon).",
+   "zmiana": "Dziś Ustawienia mają przyciski zamiast kontrolek: „Wł./Wył.” to zmieniający kolor przycisk, wybór klika się w kółko, głośność to −/+ co 10%. Teraz: przełącznik, segmenty z widocznymi opcjami, suwak z liczbą, lista z ✓, wyłączony przycisk mówi dlaczego, główny przycisk bursztynowy, jedna miara 40 PC / 44–52 telefon.",
+   "gdzie": "Wszystkie okna; pokaz na oknie Ustawień (menu gry)",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kontrolki/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kontrolki/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kontrolki/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/kontrolki/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.dymki",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Dymki przedmiotów i umiejętności",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Wszystkie dymki w jednym stylu: granatowe wnętrze, rama, nagłówek i kute narożniki w kolorze rzadkości (legendarny z poświatą). Dymek wyrasta przy slocie plecaka z dziobkiem; przedmiot z dużym DPS, różnicami w kolumnie i werdyktem.",
+   "zmiana": "Rama i nagłówek w kolorze rzadkości zamiast jednej niebieskiej (zmienia decyzję z 2026-12-08); dymek przy wskazanym slocie z dziobkiem, para Założone+nowy sklejona i równa u góry; różnica ▲/▼ w stałej kolumnie; ikony jak sloty zamiast emoji; telefon: ⇄ Założone, „Więcej ›” 44 px z cieniem przewijania.",
+   "gdzie": "Najechanie na przedmiot w plecaku, umiejętność na pasku, przyciski HUD i (i)",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/dymki/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/dymki/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/dymki/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/dymki/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.modal",
+   "dzial": "Interfejs: okna",
+   "tytul": "Rozmowy i potwierdzenia",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Rozmowa z NPC w dolnym pasie (rama z desek jak okna) z kutym medalionem portretu, odpowiedziami na klawiszach 1–4 i słupkiem „Sprawy”. Zakup za ◆ z kafelkiem przedmiotu i saldem, czerwona pieczęć dla rzeczy nieodwracalnych, zaproszenia z portretem i menu gracza z ikonami.",
+   "zmiana": "Rozmowa nie jest już oknem 1080×700 na środku: świat i NPC widać. Questy i usługi przestają być ścianą równych przycisków. Zaproszenie pokazuje portret, poziom i klasę, czas jako lont. Menu gracza: 4 ikony + lista po 40, Ignoruj/Zgłoś osobno, etykiety w limicie 18. Modal zakupu pokazuje towar, nieodwracalny wymaga wpisania imienia.",
+   "gdzie": "Rozmowa z NPC (dół ekranu), zakupy w sklepie ◆, zaproszenia pod celem, klik na gracza",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/modal/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/modal/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/modal/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/modal/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.sloty",
+   "dzial": "Interfejs: okna",
+   "tytul": "Sloty i ramki rzadkości",
+   "autor": "Projektant UI",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Slot przedmiotu w każdym oknie: ramki pięciu rzadkości z różnym kształtem narożników (ćwieki, złote okucia, korona), światło od dołu, znaczniki w stałych rogach, slot postaci z sylwetką i kafelek sklepu z ceną.",
+   "zmiana": "Zaznaczenie i przeciąganie nie kasują już ramki rzadkości (obwód na zewnątrz). Nowe znaczniki: nowy ✦ i lepszy od założonego ▲. Za wysoki poziom: szara ikona i „Lv 42”. Rzadkość czytelna też bez koloru. +N zmienia kolor do +9, związany = ogniwo zamiast klucza. Po krytyku: rycinowe ikony przedmiotów SVG zamiast emoji, plecak w ramie hud.okno z zakładkami i stopką (Sortuj, Sprzedaj śmieci), grubsza ramka Zwykłego i jasny rant Heroicznego, większe znaczniki ▲ i związany.",
+   "gdzie": "Plecak, postać, sklepy, kowal, handel, poczta, łup",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/sloty/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/sloty/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/sloty/stany.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/sloty/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/sloty/wariant_b.png"
+   ]
+  },
+  {
+   "id": "hud.ikony",
+   "dzial": "Interfejs: HUD",
+   "tytul": "Ikony HUD i menu",
+   "autor": "Grafik 2D",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Rodzina 32 ikon HUD i menu (z ⚙ ustawienia i czatem) plus 18 symboli do użycia: 10 umiejętności/efektów sk_* i 8 przedmiotów it_*. Metalowy symbol z grubym konturem; akcent grupy: okna bursztyn, ludzie stal, walka czerwień.",
+   "zmiana": "Koniec tych samych znaków dla różnych rzeczy (PvP = tarcza na mieczach, Atak = miecz). Klawisz na ciemnej plakietce, licznik 18 px. PC: pasek umiejętności w pełnym kryciu z klawiszami 1–0. Telefon na układzie hud.telefon: szuflada ☰ 2 rzędy obok łuków (nie zasłania), Poczta pod mapą, joystick. Klątwa ciemniejsza, rycinowa.",
+   "gdzie": "Pasek nad minimapą, lista ⋯, szuflada telefonu, przyciski akcji",
+   "obrazy": [
+    "/home/user/mmobrainrotroblox/art/zespol/hud/ikony/zblizenie.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/ikony/makieta_pc.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/ikony/makieta_tel.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/ikony/symbole.png",
+    "/home/user/mmobrainrotroblox/art/zespol/hud/ikony/wariant_b.png"
+   ]
+  }
+ ]
+}

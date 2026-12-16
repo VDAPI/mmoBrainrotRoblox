@@ -219,7 +219,8 @@ local function hasRef(value: any, fields: { [string]: any }, bad: { string })
 	end
 end
 
--- Structure check (K2) for every path of `classId` on `api`.
+-- Structure check (K2) for every path of `classId` on `api` (classes in the old model; drzewka 2.0 classes: Data/Paths/Tree
+-- asserts and tests/tree.spec).
 local function problems(api: any, classId: string): { string }
 	local out: { string } = {}
 	local function bad(what: string)
@@ -386,22 +387,6 @@ local function problems(api: any, classId: string): { string }
 		end
 	end
 	return out
-end
-
--- Ranks of a path counted once (choice rows: one node).
-local function pathRanks(path: any, fromRow: number, toRow: number): number
-	local total = 0
-	for r = fromRow, toRow do
-		local row = path.rows[r]
-		if row.choice then
-			total += row.nodes[1].maxRank
-		else
-			for _, n in row.nodes do
-				total += n.maxRank
-			end
-		end
-	end
-	return total
 end
 
 -- Buys a reference build rank by rank at level 100 through canBuy / canChooseBreakpoint (S138: no main path; its own
@@ -1312,8 +1297,10 @@ T.describe("Data: Paths (game)", function()
 	T.it("skill nodes in SKILL_ROWS for every class (S145)", function()
 		local checked = 0
 		for _, classId in Classes.order do
-			if GamePaths.treeOf(classId) then
-				continue -- drzewka 2.0 (KONTRAKT §3.8): SKILL_ROWS does not apply; a skill may still be missing
+			-- drzewka 2.0 (KONTRAKT §3.8): SKILL_ROWS does not apply; a skill may still be missing (the Mage's tree is
+			-- complete: its skill rows are checked below, KONTRAKT §9.2)
+			if GamePaths.treeOf(classId) and classId ~= "Mage" then
+				continue
 			end
 			for _, path in GamePaths.pathsOf(classId) do
 				for r, row in path.rows do
@@ -1325,7 +1312,16 @@ T.describe("Data: Paths (game)", function()
 							T.expect({ n.id, def.path, def.pool }).toEqual({ n.id, path.id, nil })
 						end
 					end
-					if count > 0 then
+					if count > 0 and path.tree then
+						-- drzewka 2.0 (KONTRAKT §9.2): skill nodes only in rows of kind "skill", one per row, the skill
+						-- opens at the row's level
+						checked += 1
+						T.expect({ path.id, r, row.kind, count }).toEqual({ path.id, r, "skill", 1 })
+						for _, n in row.nodes do
+							local def = SkillData.get(n.skill :: string) :: any
+							T.expect({ n.id, def.unlock }).toEqual({ n.id, row.level })
+						end
+					elseif count > 0 then
 						checked += 1
 						-- drzewka 2.0: skill nodes stand in rows of kind "skill" (KONTRAKT §1)
 						local inRow = if path.tree
@@ -1355,7 +1351,18 @@ T.describe("Data: Paths (game)", function()
 							T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 						end
 					end
-					if r == 1 and n.kind == "skill" and not path.tree then
+					-- drzewka 2.0: weapon / element variants and keystone drawbacks have their own texts
+					local extraKeys: { string } = { n.drawbackKey :: any }
+					for _, variant in n.variants or {} do
+						table.insert(extraKeys, variant.descKey :: any)
+					end
+					for _, key in extraKeys do
+						T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+					end
+					if path.tree then
+						continue -- rule A (row 1) and the dip rows are the old model's
+					end
+					if r == 1 and n.kind == "skill" then
 						local skill = SkillData.get(n.skill or "") :: any
 						local today = TODAY_UNLOCK[n.skill or ""]
 						T.expect({ n.id, today ~= nil and today <= 34 }).toEqual({ n.id, true })
@@ -1419,7 +1426,7 @@ T.describe("Data: Cleric tree (drzewka 2.0)", function()
 		verdict = "M2",
 		offTargetDamage = "M2",
 		stunImmuneAfter = "D",
-		silence = "D",
+		-- silence (D): left the list with the Mage 2.0, whose Runist reads a "silence" hook and status (RuneService)
 		noDash = "D",
 		healCut = "D",
 		wardenMark = "D",
@@ -1694,7 +1701,8 @@ T.describe("Data: Cleric tree (drzewka 2.0)", function()
 		end
 		local function received(hook: string): boolean
 			for _, text in texts do
-				if string.find(text, `"{hook}"`, 1, true) then
+				-- drzewka 2.0: the Skills/Tree modules also read a hook table by field (hooks.<name>)
+				if string.find(text, `"{hook}"`, 1, true) or string.find(text, `hooks%.{hook}%f[^%w_]`) then
 					return true
 				end
 			end
@@ -1826,228 +1834,198 @@ end)
 
 -- S81: the Mage on real paths (ROZWOJ 12) ------------------------------------------------------------------------------
 
-T.describe("Data: Mage paths (S81)", function()
-	local TooltipModel = require("../src/shared/Logic/TooltipModel")
-
-	local function mage(_main: string?, nodes: { [string]: number }): any
-		return char(100, state(nodes, {}), { class = "Mage" })
+T.describe("Data: Mage tree 2.0 (drzewka 2.0, variant A v2)", function()
+	local function mage(level: number, nodes: { [string]: number }?): any
+		return char(level, state(nodes or {}, {}), { class = "Mage" })
 	end
 
-	local function ok(pathId: string, main: string?, offhand: string?): boolean
-		return GamePaths.weaponOk((PathData.get(pathId) :: any).weapon, { main = main, offhand = offhand })
+	local function buyAll(c: any, ids: { string })
+		for _, id in ids do
+			local can, why = GamePaths.canBuy(c, id)
+			T.expect({ id, can, why }).toEqual({ id, true, nil })
+			if can then
+				c.path = GamePaths.buy(c, id)
+			end
+		end
 	end
 
-	T.it("weapons of ROZWOJ 12.1 and their coverage", function()
-		T.expect(ok("destroyer", "staff")).toBe(true)
-		T.expect(ok("destroyer", "runestaff")).toBe(false)
-		T.expect(ok("destroyer", "wand", "orb")).toBe(true)
-		T.expect(ok("destroyer", "wand", "tome")).toBe(false)
-		T.expect(ok("destroyer", "wand")).toBe(false)
-		T.expect(ok("arcanist", "runestaff")).toBe(true)
-		T.expect(ok("arcanist", "staff")).toBe(false)
-		T.expect(ok("arcanist", "wand", "tome")).toBe(true)
-		T.expect(ok("arcanist", "wand", "orb")).toBe(false)
-		T.expect(ok("arcanist", "wand")).toBe(false)
-		-- staff and orb only for the Destroyer, runestaff and tome only for the Arcanist, the wand for both
-		local function fits(main: string, offhand: string?): { string }
-			local out = {}
-			for _, path in GamePaths.pathsOf("Mage") do
-				if GamePaths.weaponOk(path.weapon, { main = main, offhand = offhand }) then
-					table.insert(out, path.id)
-				end
-			end
-			return out
-		end
-		T.expect(fits("staff")).toEqual({ "destroyer" })
-		T.expect(fits("runestaff")).toEqual({ "arcanist" })
-		T.expect(fits("wand", "orb")).toEqual({ "destroyer" })
-		T.expect(fits("wand", "tome")).toEqual({ "arcanist" })
-		T.expect(fits("wand")).toEqual({})
-		-- S138: a tome in a Destroyer's hands: no direction weapon, row 3 (Volatile Power) works as row 2
-		local c = mage(nil, { destroyer_volatile = 3, destroyer_trace = 3 })
-		local hooks = GamePaths.passiveTotals(c, { main = "wand", offhand = "tome" }).hooks
-		T.expect(hooks.areaCost).toBeNear(30, 1e-9)
-		T.expect(hooks.areaDamage).toBe(GamePaths.passiveTotals(c, { main = "staff" }).hooks.areaDamage)
-		T.expect(hooks.areaLingering).toBeNear(2, 1e-9)
-		for _, weapons in { { main = "runestaff" }, { main = "staff" }, { main = "wand", offhand = "orb" } } do
-			T.expect(GamePaths.passiveTotals(c, weapons).hooks.areaLingering).toBeNear(2, 1e-9)
-		end
-		T.expect(GamePaths.passiveTotals(c, { main = "staff" }).hooks.areaCost).toBeNear(30, 1e-9)
-	end)
+	local function errOf(c: any, id: string): string?
+		local can, why = GamePaths.canBuy(c, id)
+		return if can then nil else why
+	end
 
-	-- S140: Elementalist and Arcane Mind are 3-rank nodes, Grit and Will 2 (one whole direction = 50), 4 skill nodes
-	T.it("twoPathExtra rows, ranks 50 / 15 and 13, 63 / 65 coverage, 46 nodes, 4 skill nodes", function()
-		local extraRows = {}
-		for _, row in GamePaths.rowsFor("Mage") do
-			if row.extra then
-				table.insert(extraRows, row.index)
-			end
-		end
-		T.expect(extraRows).toEqual({ 2, 5, 10 })
+	T.it("the shape: 3 directions, 2 branches each, 99 one-rank nodes costing 2-8, bridges for the others", function()
+		T.expect(GamePaths.isTree("Mage")).toBe(true)
 		local paths = GamePaths.pathsOf("Mage")
-		T.expect(#paths).toBe(2)
-		local nodes, skills = 0, 0
-		local early = { destroyer = 15, arcanist = 13 }
-		for _, main in paths do
-			T.expect(main.wiki).toBeNil() -- S148: published on the wiki (DESIGN-18 §14)
-			T.expect({ main.id, pathRanks(main, 1, #PathData.ROWS) }).toEqual({ main.id, 50 })
-			local total = 50
-			for _, other in paths do
-				if other ~= main then
-					T.expect({ other.id, pathRanks(other, 1, PathData.DIP_ROWS) })
-						.toEqual({ other.id, early[other.id] })
-					total += early[other.id]
-				end
+		local ids = {}
+		for _, path in paths do
+			table.insert(ids, path.id)
+		end
+		T.expect(ids).toEqual({ "destroyer", "arcanist", "runist" })
+		local nodes = 0
+		for _, path in paths do
+			T.expect({ path.id, #path.trunk, #(path.branches :: any) }).toEqual({ path.id, 6, 2 })
+			for _, branch in path.branches :: any do
+				T.expect({ branch.fullId, #branch.rows }).toEqual({ branch.fullId, 9 })
 			end
-			T.expect(total).toBe(if main.id == "destroyer" then 63 else 65)
-			T.expect(wholeOf(main)).toBe(GamePaths.pointsAt(100))
-			T.expect(wholeOf(main) <= GamePaths.pointsAt(100)).toBe(true) -- S138: one whole direction
-			for r, row in main.rows do
-				local extras = 0
-				for i, n in row.nodes do
+			local bridges = {}
+			for _, row in path.rows do
+				for _, n in row.nodes do
 					nodes += 1
-					skills += if n.kind == "skill" then 1 else 0
-					if n.extra then
-						extras += 1
-						T.expect({ n.id, i }).toEqual({ n.id, #row.nodes })
+					local cost = n.cost or 1
+					T.expect({ n.id, n.maxRank, cost >= 2 and cost <= 8 }).toEqual({ n.id, 1, true })
+					if n.bridge then
+						T.expect({ n.id, row.branch, row.level }).toEqual({ n.id, nil, 30 })
+						for _, owner in n.bridge["for"] do
+							table.insert(bridges, owner)
+						end
 					end
 				end
-				local want = if r == 2 or r == 5 or r == 10 then 1 else 0
-				T.expect({ main.id, r, extras }).toEqual({ main.id, r, want })
-				if want == 1 then
-					T.expect({ main.id, r, #row.nodes }).toEqual({ main.id, r, 3 })
+			end
+			table.sort(bridges)
+			local others = {}
+			for _, other in ids do
+				if other ~= path.id then
+					table.insert(others, other)
+				end
+			end
+			table.sort(others)
+			T.expect({ path.id, bridges }).toEqual({ path.id, others })
+		end
+		T.expect(nodes).toBe(99)
+	end)
+
+	T.it("direction skills: row 10 of the trunk and row 40 of every branch; modify skills exist", function()
+		local skillRows: { string } = {}
+		for _, path in GamePaths.pathsOf("Mage") do
+			for _, row in path.rows do
+				for _, n in row.nodes do
+					if n.kind == "skill" then
+						table.insert(skillRows, `{path.id}:{row.branch or "trunk"}:{row.level}:{n.skill}`)
+						local def = SkillData.get(n.skill :: string) :: any
+						T.expect({ n.id, def ~= nil, n.todo }).toEqual({ n.id, true, nil })
+					end
+					if n.modify then
+						local m = SkillData.get(n.modify.skill) :: any
+						T.expect({ n.id, m ~= nil and (m.path ~= nil or m.pool == "common") }).toEqual({ n.id, true })
+					end
 				end
 			end
 		end
-		T.expect({ nodes, skills }).toEqual({ 46, 4 })
-		-- classes with three paths have no extra nodes
-		for _, path in PathData.list do
-			if path.class ~= "Mage" then
-				for _, row in path.rows do
-					for _, n in row.nodes do
-						T.expect({ n.id, n.extra }).toEqual({ n.id, nil })
-					end
-				end
-			end
+		T.expect(skillRows).toEqual({
+			"destroyer:trunk:10:elementalVortex",
+			"destroyer:doom:40:cataclysm",
+			"destroyer:storm:40:elementalBurst",
+			"arcanist:trunk:10:arcaneDischarge",
+			"arcanist:duelist:40:counterspell",
+			"arcanist:executor:40:arcaneTorrent",
+			"runist:trunk:10:weaveRune",
+			"runist:bastion:40:wovenShields",
+			"runist:bonds:40:sealCage",
+		})
+		-- the old Mage nodes and their skills are gone with the old file
+		T.expect(GamePaths.findNode("destroyer_elementalist")).toBeNil()
+		for _, id in { "elementalist", "arcaneMind" } do
+			T.expect(SkillData.get(id)).toBeNil()
 		end
 	end)
 
-	T.it(
-		"model builds spend exactly 50; areaCap 3.0 for the Destroyer; Fury stays the only damage reference",
-		function()
-			local caps = {}
-			for _, path in GamePaths.pathsOf("Mage") do
-				-- S140: + the fire variant; S141: + the ice variant; S142: + the lightning variant
-				T.expect(#path.reference).toBe(5)
-				for _, build in path.reference do
-					T.expect({ build.id, build.damageReference }).toEqual({ build.id, nil })
-					caps[build.id] = build.areaCap or 2
-					T.expect(build.stats).toEqual(path.statPlan)
-					local weapons = { main = build.weapon.main, offhand = build.weapon.offhand }
-					T.expect({ build.id, GamePaths.weaponOk(path.weapon, weapons) }).toEqual({ build.id, true })
-					local nodes: { [string]: number } = {}
-					local c = mage(path.id, nodes)
-					for _, entry in build.nodes do
-						for _ = 1, entry[2] do
-							local can, why = GamePaths.canBuy(c, entry[1])
-							T.expect({ build.id, entry[1], can, why }).toEqual({ build.id, entry[1], true, nil })
-							nodes[entry[1]] = (nodes[entry[1]] or 0) + 1
-						end
-					end
-					T.expect({ build.id, GamePaths.spent(c) }).toEqual({ build.id, GamePaths.pointsAt(100) })
-					local available = availableAny(c)
-					for key in build.bp do
-						local skillId, at = string.match(key, "^(.+):(%d+)$")
-						local def = SkillData.get(skillId or "") :: any
-						T.expect({ key, at == "5" or at == "10", def ~= nil and def.type ~= "passive" })
-							.toEqual({ key, true, true })
-						T.expect({ key, table.find(available, skillId or "") ~= nil }).toEqual({ key, true })
-					end
-					for _, step in build.rotation do
-						T.expect({ build.id, step.skill, table.find(available, step.skill) ~= nil })
-							.toEqual({ build.id, step.skill, true })
-					end
-				end
-			end
-			T.expect(caps).toEqual({
-				destroyerExp = 3,
-				destroyerBoss = 3,
-				destroyerFire = 3,
-				destroyerIce = 3, -- S141
-				arcanistIce = 2, -- S141
-				destroyerLightning = 3, -- S142
-				arcanistLightning = 2, -- S142
-				arcanistBoss = 2,
-				arcanistOverload = 2,
-				arcanistFire = 2,
-			})
-			local references = {}
-			for _, path in PathData.list do
-				for _, build in path.reference do
-					if build.damageReference then
-						table.insert(references, build.id)
-					end
-				end
-			end
-			T.expect(references).toEqual({ "fury" })
-		end
-	)
+	T.it("a whole main path costs 44 and opens on time; the side branch, a bridge and the limits", function()
+		T.expect(GamePaths.pointsFor("Mage", 100)).toBe(50)
+		local c = mage(100)
+		-- trunk 12 (one of each choice), branch to 52 = 14, keystone 4, master 6 + 8 = 14
+		buyAll(c, {
+			"destroyer_elementalVortex",
+			"destroyer_spill",
+			"destroyer_hordes",
+			"destroyer_trace",
+			"destroyer_mantle",
+			"destroyer_burden",
+			"destroyer_gravity",
+			"destroyer_calm",
+			"destroyer_cataclysm",
+			"destroyer_detonation",
+			"destroyer_doomEcho",
+			"destroyer_apocalypse",
+			"destroyer_skyfire",
+			"destroyer_starCrater",
+		})
+		T.expect(GamePaths.spent(c)).toBe(44)
+		T.expect(GamePaths.mainOf(c)).toBe("destroyer")
+		T.expect(GamePaths.branchOf(c)).toBe("doom")
+		-- choices: the other node of a bought choice row
+		T.expect(errOf(c, "destroyer_focusRing")).toBe("paths.error.choice")
+		T.expect(errOf(c, "destroyer_rift")).toBe("paths.error.choice")
+		-- the side branch: only its first 3 rows, never the keystone
+		T.expect(errOf(c, "destroyer_chain")).toBeNil()
+		T.expect(errOf(c, "destroyer_elementalBurst")).toBe("paths.error.sideRows")
+		T.expect(errOf(c, "destroyer_endlessStorm")).toBe("paths.error.keystoneOnlyMain")
+		-- a bridge of another direction open to the Destroyer (its need counts the Destroyer's trunk)
+		T.expect(errOf(c, "arcanist_shard")).toBeNil()
+		T.expect(errOf(c, "arcanist_breakRune")).toBe("paths.error.bridgeOnly")
+		T.expect(errOf(c, "arcanist_arcaneDischarge")).toBe("paths.error.otherDirection")
+		T.expect(errOf(c, "runist_cleanse")).toBe("paths.error.otherDirection")
+		-- the owner never buys its own bridge; one bridge per character (layout.bridgeMax); the master row is a diamond
+		T.expect(errOf(c, "destroyer_shards")).toBe("paths.error.bridgeOnly")
+		local _, doom, starRow = GamePaths.findNode("destroyer_doomStar")
+		T.expect((doom :: any).rows[starRow :: any].choice).toBe(true)
+		local bridged = mage(100, { destroyer_elementalVortex = 1, arcanist_shard = 1 })
+		T.expect(errOf(bridged, "runist_spillRune")).toBe("paths.error.bridgeMax")
+		-- 44 + a bridge 4 + one side node 2 = 50: everything that tempts (54) never fits
+		buyAll(c, { "arcanist_shard", "destroyer_chain" })
+		T.expect(GamePaths.free(c)).toBe(0)
+		T.expect(errOf(c, "destroyer_tailwind") ~= nil).toBe(true)
+	end)
 
-	-- S140 (DESIGN-18 §6.1, §7): the target shape of the Mage's directions (S142: the Mage is past its transitional pools,
-	-- the general SKILL_ROWS test above holds it too)
-	T.it(
-		"S140: skill nodes only in rows 4 and 8, the moved skills are passive nodes, every modify skill exists",
-		function()
-			local skillRows: { string } = {}
-			for _, path in GamePaths.pathsOf("Mage") do
-				for r, row in path.rows do
-					for _, n in row.nodes do
-						if n.kind == "skill" then
-							table.insert(skillRows, `{path.id}:{r}:{n.skill}`)
-						end
-						if n.modify then
-							T.expect({ n.id, SkillData.get(n.modify.skill) ~= nil }).toEqual({ n.id, true })
-							-- S142 (B4): a modify node works in every pool: its skill is a direction skill or common
-							local m = SkillData.get(n.modify.skill) :: any
-							T.expect({ n.id, m.path ~= nil or m.pool == "common" }).toEqual({ n.id, true })
-						end
-					end
-				end
-			end
-			T.expect(skillRows).toEqual({
-				"destroyer:4:elementalVortex",
-				"destroyer:8:cataclysm",
-				"arcanist:4:arcaneDischarge",
-				"arcanist:8:arcaneTorrent",
-			})
-			local elementalist = (GamePaths.findNode("destroyer_elementalist")) :: any
-			local mind = (GamePaths.findNode("arcanist_arcaneMind")) :: any
-			T.expect({ elementalist.kind, elementalist.maxRank }).toEqual({ "passive", 3 })
-			T.expect({ mind.kind, mind.maxRank }).toEqual({ "passive", 3 })
-			-- the old ranks 1 / 3 / 5 of the skills
-			T.expect(GamePaths.nodeValues(elementalist, 2).bonus).toBeNear(9, 1e-9)
-			T.expect(GamePaths.nodeValues(mind, 3).critDmg).toBeNear(2.8, 1e-9)
-			local c = mage(nil, { destroyer_elementalist = 3, arcanist_arcaneMind = 1 })
-			local totals = GamePaths.passiveTotals(c, { main = "staff" })
-			T.expect(totals.hooks.elementDamage).toBeNear(15, 1e-9)
-			T.expect(totals.flat.critChance).toBeNear(0.35, 1e-9)
-			for _, id in { "elementalist", "arcaneMind" } do
-				T.expect(SkillData.get(id)).toBeNil()
-			end
+	T.it("each row opens at its level with half the level in points", function()
+		-- WDROZENIE: every row of the main path is reachable exactly at its level (L / 2 points, no pointsBonus)
+		local order = {
+			{ 10, "arcanist_arcaneDischarge" },
+			{ 13, "arcanist_recoup" },
+			{ 16, "arcanist_resonance" },
+			{ 20, "arcanist_brand" },
+			{ 24, "arcanist_invocation" },
+			{ 28, "arcanist_manaWell" },
+			{ 32, "arcanist_execution" },
+			{ 36, "arcanist_pierce" },
+			{ 40, "arcanist_arcaneTorrent" },
+			{ 46, "arcanist_unbroken" },
+			{ 52, "arcanist_fuel" },
+			{ 60, "arcanist_lastDrop" },
+			{ 72, "arcanist_torrentEcho" },
+			{ 88, "arcanist_decay" },
+		}
+		local nodes: { [string]: number } = {}
+		for _, step in order do
+			local level, id = step[1], step[2]
+			local early = mage(level - 1, nodes)
+			T.expect({ id, errOf(early, id) ~= nil }).toEqual({ id, true })
+			local c = mage(level, nodes)
+			T.expect({ id, errOf(c, id) }).toEqual({ id, nil })
+			nodes[id] = 1
 		end
-	)
+	end)
 
-	T.it("weapon traits list Elements in the Veins (S68 nodeHooks)", function()
-		local destroyerPaths = { PathData.get("destroyer") }
-		local function names(traitId: string): { string }
-			local out = {}
-			for _, entry in TooltipModel.traitNodes(traitId, destroyerPaths, nil, "pl") do
-				table.insert(out, entry.node)
-			end
-			return out
-		end
-		T.expect(names("elementalMight")).toEqual({ "Żywioł w Żyłach" })
-		T.expect(names("elementalSpark")).toEqual({ "Żywioł w Żyłach" })
+	T.it("element variants follow the weapon's element", function()
+		local node = (GamePaths.findNode("destroyer_detonation")) :: any
+		local ice = GamePaths.variantOf(node, { main = "staff", element = "ice" }) :: any
+		T.expect(ice.values.shatter).toBe(80)
+		T.expect(ice.descKey).toBe("path.destroyer.detonation.ice")
+		local bolt = GamePaths.variantOf(node, { main = "staff", element = "lightning" }) :: any
+		T.expect(bolt.values.jumps).toBe(4)
+		T.expect(GamePaths.variantOf(node, { main = "staff" })).toBe(node)
+	end)
+
+	T.it("Endless Storm switches off Cascade and Tailwind while it works", function()
+		local node = (GamePaths.findNode("destroyer_endlessStorm")) :: any
+		T.expect(node.drawbackKey).toBe("path.destroyer.endlessStorm.drawback")
+		T.expect(node.disables.nodes).toEqual({ "destroyer_cascade", "destroyer_tailwind" })
+	end)
+
+	T.it("the Runist has its title", function()
+		local title = (require("../src/shared/Data/Titles") :: any).get("path_runist")
+		T.expect(title ~= nil).toBe(true)
+		T.expect(title.req.path).toBe("runist")
 	end)
 end)
 

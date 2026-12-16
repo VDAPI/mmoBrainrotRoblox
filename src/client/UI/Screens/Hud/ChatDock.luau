@@ -1,19 +1,23 @@
 --!strict
--- UI plan phase 1 (owner 2026-10-31; DESIGN §23 "lower left: chat"): the Roblox chat window stood in its default place,
--- the top left corner over the portrait. On PC it moves to the lower left corner (TextChatService
--- ChatWindowConfiguration alignment) and narrows as much as it must to end left of the action bar, measured where both
--- really stand (Logic/HudStack.chatWidthScale). A touch screen keeps Roblox's own place (top left, opened from the top
--- bar): the thumbstick takes the lower left corner there.
--- Owner 2026-11-10 ("things covering each other"; UI plan package A): the place stays (owner 2026-10-31), but on a
--- short PC screen the window, as tall as Roblox makes it, reached the party rows and the NPC bark's slot under them
--- (Logic/HudZones.barkSlot). It shortens as much as it must to keep its top HudStack.CHAT_GAP under that slot, down to
--- half its height (Logic/HudStack.chatHeightScale; Logic/HudZones.chat is the same rule in tests/hudzones.spec). The
--- slot is measured from the action bar, which stands at its zone's bottom (Logic/HudZones `actionBar`).
+-- Where Roblox's chat window stands (TextChatService ChatWindowConfiguration, ChatInputBarConfiguration,
+-- ChannelTabsConfiguration).
+-- UI plan phase 1 (owner 2026-10-31) and package A (owner 2026-11-10) moved Roblox's window to the lower left corner of
+-- a PC, narrowed to the action bar and shortened under the bark slot (Logic/HudStack.chatWidthScale,
+-- chatHeightScale; Logic/HudZones.chat keeps that estimate as zone place `chatEstimate`).
+-- HUD R02 czat (P8, owner 2026-12-15): a PC draws our own chat panel at that place (Hud/ChatPanel), so Roblox's
+-- window, input bar and tabs are off there (the bubbles over heads stay); TextChatService still carries, filters and
+-- logs every line. A touch screen keeps Roblox's window in Roblox's own place (top left, opened from the top bar): the
+-- thumbstick takes the lower left corner there. The switch follows Device.Touch both ways (a tablet with a keyboard).
+-- Another script that turns Roblox's window back on while the panel shows (a server's ChannelTabsConfiguration) is
+-- turned off again on a PC. A film (FilmController) turns the configurations off and back to these values. When the
+-- HUD goes away (the character select) Roblox's window comes back.
+-- HUD R02 uklad-2 removed Logic/HudStack.chatWidthScale / chatHeightScale (no Roblox window on a PC to size); the
+-- panel's room is HudZones' `chat` zone.
 -- Audit czat R01 (owner 2026-12-15): P6 on a touch screen the open chat stood over the portrait and the health and
 -- mana bars; it stands in the middle of the left edge now, CHAT_TOUCH_HEIGHT of Roblox's height, see-through
 -- (ChatController). P3 the 🔍 button at the window's top right opens the items last shown in the chat
--- (Screens/ChatShown); it shows once an item was shown, on touch only Config.Chat.linkTouchSeconds after the last one
--- (the chat window is closed there most of the time).
+-- (Screens/ChatShown); on touch it shows Config.Chat.linkTouchSeconds after the last one (the window is closed there
+-- most of the time).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
@@ -23,8 +27,6 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconButton = require(script.Parent.Parent.Parent.Components.IconButton)
-local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
-local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
@@ -52,7 +54,8 @@ local function shownButton(scope: Scope, bar: GuiObject, window: ChatWindowConfi
 		Size = UDim2.fromOffset(SHOWN_BUTTON, SHOWN_BUTTON),
 		Position = position,
 		Visible = scope:Computed(function(use): boolean
-			return #use(ChatLink.Recent) > 0 and (use(Device.Touch) ~= true or use(fresh))
+			-- merge 2026-12-16: touch only (a PC has the panel, Roblox's window is off there)
+			return #use(ChatLink.Recent) > 0 and use(Device.Touch) == true and use(fresh)
 		end),
 		OnClick = function()
 			local open = ChatLink.OpenShown
@@ -85,54 +88,72 @@ local function shownButton(scope: Scope, bar: GuiObject, window: ChatWindowConfi
 	end
 end
 
--- Keeps the chat window clear of `bar` (the HUD's action bar) for the life of `scope`.
-local function ChatDock(scope: Scope, bar: GuiObject)
-	local window = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
-	if not window then
-		return -- the legacy chat: nothing to place
+local CLASSES = { "ChatWindowConfiguration", "ChatInputBarConfiguration", "ChannelTabsConfiguration" }
+
+local function configs(): { any }
+	local list = {}
+	for _, className in CLASSES do
+		local config = TextChatService:FindFirstChildOfClass(className)
+		if config then
+			table.insert(list, config)
+		end
 	end
-	local placeShown = shownButton(scope, bar, window)
-	local function fit()
-		window.HorizontalAlignment = Enum.HorizontalAlignment.Left
-		placeShown()
-		if Fusion.peek(Device.Touch) == true then
+	return list
+end
+
+-- Turns Roblox's chat window on (touch) or off (PC, our panel) for the life of `scope`. `bar` (the HUD's action bar)
+-- finds the HUD layer for the 🔍 button; the panel stands at its zone place by itself.
+local function ChatDock(scope: Scope, bar: GuiObject)
+	local alive = true
+	local window0 = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+	local placeShown = if window0 then shownButton(scope, bar, window0) else nil
+	if window0 and placeShown then
+		for _, property in { "AbsolutePosition", "AbsoluteSize" } do
+			table.insert(scope, window0:GetPropertyChangedSignal(property):Connect(placeShown))
+		end
+	end
+	local function touch(): boolean
+		return Fusion.peek(Device.Touch) == true
+	end
+	local function apply()
+		local on = touch()
+		for _, config in configs() do
+			pcall(function()
+				config.Enabled = on
+			end)
+		end
+		local window = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+		if on and window then
+			window.HorizontalAlignment = Enum.HorizontalAlignment.Left
 			window.VerticalAlignment = Enum.VerticalAlignment.Center
 			window.WidthScale = 1
 			window.HeightScale = CHAT_TOUCH_HEIGHT
-			return
 		end
-		window.VerticalAlignment = Enum.VerticalAlignment.Bottom
-		local scale = HudStack.chatWidthScale(
-			window.AbsolutePosition.X,
-			window.AbsoluteSize.X,
-			window.WidthScale,
-			bar.AbsolutePosition.X
+		if placeShown then
+			task.defer(placeShown)
+		end
+	end
+	for _, config in configs() do
+		table.insert(
+			scope,
+			config:GetPropertyChangedSignal("Enabled"):Connect(function()
+				-- on a PC Roblox's window stays off (our panel shows); on touch nothing is forced back on
+				if alive and not touch() and config.Enabled == true then
+					config.Enabled = false
+				end
+			end)
 		)
-		if math.abs(scale - window.WidthScale) > 0.01 then
-			window.WidthScale = scale
-		end
-		-- the bark slot's bottom in screen pixels, from the bar's bottom (both in the HUD's layer)
-		local zones = Fusion.peek(HudSlots.Zones)
-		local bark = zones.bark
-		local k = Scale.get()
-		if not bark or k <= 0 then
-			return
-		end
-		local ceiling = bar.AbsolutePosition.Y + bar.AbsoluteSize.Y - (zones.actionBar.bottom - bark.bottom) * k
-		local height =
-			HudStack.chatHeightScale(window.AbsolutePosition.Y, window.AbsoluteSize.Y, window.HeightScale, ceiling)
-		if math.abs(height - window.HeightScale) > 0.01 then
-			window.HeightScale = height
-		end
 	end
-	for _, item in { bar :: Instance, window :: Instance } do
-		for _, property in { "AbsolutePosition", "AbsoluteSize" } do
-			table.insert(scope, item:GetPropertyChangedSignal(property):Connect(fit))
+	scope:Observer(Device.Touch):onChange(apply)
+	apply()
+	table.insert(scope, function()
+		alive = false
+		for _, config in configs() do
+			pcall(function()
+				config.Enabled = true
+			end)
 		end
-	end
-	scope:Observer(Device.Touch):onChange(fit)
-	scope:Observer(HudSlots.Zones):onChange(fit) -- the party grew or shrank: the bark slot moved
-	task.defer(fit)
+	end)
 end
 
 return ChatDock

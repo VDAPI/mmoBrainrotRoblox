@@ -291,7 +291,8 @@ export type CharacterData = {
 	-- S11: main = the accepted story quest, daily = contracts.
 	quests: {
 		-- S102: `used` = anchors already counted by the `use` objectives of the active story quest (nil = none)
-		main: { id: string, progress: { number }, used: { string }? }?,
+		-- Q-nagrody: `choice` = the rolled reward items of a story quest with reward.choice (rolled once it is complete)
+		main: { id: string, progress: { number }, used: { string }?, choice: { ItemInstance }? }?,
 		-- number of story quests before the next one in `Main.list` order; derived from `mainLast` / `main` on load
 		-- (S102)
 		mainDone: number,

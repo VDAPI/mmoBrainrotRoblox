@@ -5,14 +5,16 @@
 -- default): it says the same as the minimap's caption, so it stays short: the name and the levels only (the profile
 -- stays on the minimap and the map card), 3 s, as one of UI/Notify's banners in the band under the target (a phone's
 -- M zone); a newer area's banner takes the older one's place at once. The HUD still mounts this (an empty folder).
+-- HUD R02 komunikaty P4 (one entry banner): Hud/ZoneBanner owns the entry banner now and watches AreaState.Banner
+-- itself (the area's name, "Lv 34–39" and the zone's chip in one line without a box), so entering a hunting ground no
+-- longer shows two banners one after the other. This module keeps only the cave room's short name (audit Jaskinie P1,
+-- merged 2026-12-16) and returns an empty folder.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local Notify = require(script.Parent.Parent.Parent.Notify)
-local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
@@ -21,10 +23,8 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local HOLD_SECONDS = 3
 local ROOM_SECONDS = 2 -- audit 2026-12-15: a cave room's name, short
 local ROOM_W = 320
-local SIZE = Vector2.new(520, 44) -- on PC; a phone: the M zone's width, 40 high
 
 -- The banner's look: one line in the level difference colour.
 local function look(line: string, color: Color3): (Scope, Notify.Live) -> Instance
@@ -60,31 +60,6 @@ local function AreaBanner(scope: Scope): Instance
 		if handle then
 			handle.close()
 		end
-	end)
-	scope:Observer(AreaState.Banner):onChange(function()
-		local banner = Fusion.peek(AreaState.Banner)
-		if not banner then
-			return
-		end
-		local area = banner.area
-		-- package A: area.label takes the level band as one {range} (the minimap's one-line caption)
-		local line = Text.now("area.label", { name = Text.now(area.nameKey), range = `{area.lv[1]}–{area.lv[2]}` })
-		local band = LevelBand.of(math.floor((area.lv[1] + area.lv[2]) / 2), State.Get({ "character", "level" }) or 1)
-		local color = Theme.readable((LevelBand.COLORS :: any)[band], "iron")
-		if handle then
-			handle.close()
-		end
-		handle = Notify.push({
-			class = "banner",
-			tone = "area",
-			text = line,
-			seconds = HOLD_SECONDS,
-			w = SIZE.X,
-			height = function(phone: boolean): number
-				return if phone then 40 else SIZE.Y
-			end,
-			build = look(line, color),
-		})
 	end)
 	-- Audit "Jaskinie" P1 (2026-12-15): entering a cave room, its name for ROOM_SECONDS (★★ in an Elite II's room),
 	-- in the cave's colour

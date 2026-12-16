@@ -36,6 +36,7 @@ local SkillInfo = require(script.Parent.Parent.Parent.SkillInfo)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TreeLayout = require(ReplicatedStorage.Shared.Logic.TreeLayout)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
@@ -52,6 +53,7 @@ export type Resolved = {
 	view: PathView.NodeView?,
 	row: PathView.RowView?,
 	details: PathView.SkillDetails?, -- S139: the skill in the shown pool (with the reservation)
+	tree: any?, -- drzewka 2.0: the node's entry of PathView.tree (cost, reasonKey, inactiveKey, drawbackKey)
 }
 -- S139: `text` is the shown (localised) label; `reason` the shown reason of a disabled button.
 export type ActionSpec = { text: string, enabled: boolean, reason: string?, run: () -> (), secondary: boolean? }
@@ -89,6 +91,28 @@ function Details.resolve(use: Fusion.Use, ctx: Context.Ctx): Resolved
 		node = node,
 		skill = if node.kind == "skill" and node.skill then SkillData.get(node.skill) else nil,
 	}
+	-- drzewka 2.0: a class on the new tree reads its node from PathView.tree (no rows of the old paths)
+	local tree = use(ctx.tree)
+	if tree then
+		local entry = TreeLayout.findNode(tree, node.id)
+		if entry then
+			local rank = if type(entry.rank) == "number" then entry.rank else 0
+			out.tree = entry
+			out.view = {
+				node = node,
+				rank = rank,
+				scale = 1,
+				active = entry.active ~= false,
+				weaponOk = entry.active ~= false or entry.inactiveKey == nil,
+				canBuy = entry.can == true,
+				buyReason = if entry.can == true then nil else entry.reasonKey,
+				canRefund = if entry.canRefund ~= nil then entry.canRefund == true else rank > 0,
+				refundReason = entry.refundKey or entry.refundReason,
+				taken = false,
+			}
+		end
+		return withDetails(out)
+	end
 	local view = PathView.path(character, def.id, use(ctx.weapons))
 	if view then
 		for _, row in view.rows do
@@ -191,9 +215,10 @@ function Details.pathLines(
 	def: PathData.PathDef,
 	weapons: Paths.WeaponTypes,
 	line: (text: string, color: Color3?, size: number?, font: Font?, info: string?) -> (),
-	heading: (text: string, info: string?) -> ()
+	heading: (text: string, info: string?) -> (),
+	onTree: boolean? -- drzewka 2.0: a class on the new tree (no old path view, no leading direction rule)
 )
-	local view = PathView.path(character, def.id, weapons)
+	local view = if onTree then nil else PathView.path(character, def.id, weapons)
 	-- owner 2026-10-21: the description behind the "i" at the name; the role and the points stay
 	heading(Text.get(use, def.nameKey), Text.get(use, def.descKey))
 	line(Text.get(use, `paths.role.{def.role}`), Theme.Paper.Text, nil, Theme.Fonts.BodyBold)
@@ -204,7 +229,9 @@ function Details.pathLines(
 	if title then
 		line(Text.get(use, "paths.title", { title = Text.get(use, title.nameKey) }), Theme.Paper.Text)
 	end
-	if view and view.leading then
+	if onTree then
+		return
+	elseif view and view.leading then
 		line(Text.get(use, "paths.isMain"), Theme.Paper.Success, nil, Theme.Fonts.BodyBold)
 	else
 		line(
@@ -392,7 +419,7 @@ function Details.lines(
 	local weapons = use(ctx.weapons)
 	local pathDef = resolved.path
 	if character and pathDef then
-		Details.pathLines(use, character, pathDef, weapons, line, heading)
+		Details.pathLines(use, character, pathDef, weapons, line, heading, use(ctx.tree) ~= nil)
 		return out
 	end
 	if not character or (not skill and not node) then
@@ -403,12 +430,16 @@ function Details.lines(
 	end
 
 	local d = resolved.details
-	if skill and not d then
+	-- owner 2026-12-16: a skill node of the tree 2.0 shows the NODE (its name, state and text); the skill's own
+	-- description only behind the (i) at its name, the ranks of the skill stay on its pool tile
+	local treeSkillNode = resolved.tree ~= nil and node ~= nil and skill ~= nil
+	if not treeSkillNode and skill and not d then
+		-- (a tree skill node skips this part: the node part below draws it)
 		-- a skill of another pool than the shown one (the selection outlived a tab change)
 		heading(Text.get(use, skill.nameKey))
 		line(SkillInfo.short(use, skill, 1))
 		line(Text.get(use, "skills.error.pool"), Theme.Paper.TextMuted)
-	elseif skill and d then
+	elseif not treeSkillNode and skill and d then
 		local pool = use(ctx.pool)
 		local actual = if pool then Paths.skillRank(character, skill.id, pool) else 0
 		local shown = math.max(1, d.rank)
@@ -609,7 +640,9 @@ function Details.lines(
 
 	if node and view then
 		local rank = view.rank
-		if skill then
+		local entry = resolved.tree
+		local detail = if entry then TreeLayout.detail(entry, node.maxRank) else nil
+		if skill and not treeSkillNode then
 			-- the skill's node: only its own part (the skill text is above)
 			sub(Text.get(use, "skills.section.node"))
 			line(
@@ -619,13 +652,39 @@ function Details.lines(
 				Theme.Fonts.BodyBold
 			)
 		else
-			heading(Text.get(use, node.nameKey))
+			local nameKey = if entry and type(entry.nameKey) == "string" then entry.nameKey else node.nameKey
+			-- a skill node: the skill's full description behind the (i) at the name
+			heading(
+				Text.get(use, nameKey),
+				if treeSkillNode and skill then Details.boldNumbers(SkillInfo.full(use, skill, 1)) else nil
+			)
 			local kind = Text.get(use, `paths.kind.{node.kind}`)
 			local modified = node.modify and SkillData.get(node.modify.skill)
 			if modified then
 				kind ..= ` · {Text.get(use, "paths.node.modifies", { skill = Text.get(use, modified.nameKey) })}`
 			end
+			if treeSkillNode and skill then
+				kind ..= ` · {Text.get(use, if skill.type == "passive" then "skills.passive" else "skills.kind.active")}`
+			end
 			line(kind, Theme.Paper.Text, Theme.TextSize.Body, Theme.Fonts.BodyBold)
+			-- what the node is short of stays on top, short: "Wkrótce", the keystone's drawback (red)
+			if detail and detail.soon then
+				line(
+					Text.get(use, "skills.tree2.soonLine"),
+					Theme.Paper.Warning,
+					nil,
+					Theme.Fonts.BodyBold,
+					Text.get(use, "skills.tree2.soonInfo")
+				)
+			end
+			if detail and detail.drawbackKey then
+				line(
+					Text.get(use, "skills.tree2.drawback", { text = Text.get(use, detail.drawbackKey) }),
+					Theme.Paper.Danger,
+					nil,
+					Theme.Fonts.BodyBold
+				)
+			end
 			sub(Text.get(use, "skills.section.state"))
 			line(Text.get(use, "paths.node.rank", { rank = rank, max = node.maxRank }), Theme.Paper.Text)
 		end
@@ -659,37 +718,62 @@ function Details.lines(
 				if view.weaponOk then Theme.Paper.Text else Theme.Paper.Danger
 			)
 		end
-		if rank > 0 and not view.active then
+		if entry and detail then
+			-- drzewka 2.0: the cost per rank, why a bought node does not work (why it cannot be bought stands by the
+			-- buttons; "Wkrótce" and the drawback are above)
+			if type(entry.cost) == "number" then
+				line(Text.get(use, "skills.tree2.costLine", { n = entry.cost }), Theme.Paper.Text)
+			end
+			if detail.inactiveKey then
+				line(Text.get(use, detail.inactiveKey), Theme.Paper.Danger)
+			end
+		elseif rank > 0 and not view.active then
 			line(Text.get(use, "paths.node.inactive"), Theme.Paper.Danger)
 		end
 		if row and row.closedKey then
 			line(Text.get(use, row.closedKey, row.closedArgs), Theme.Paper.TextMuted)
 		end
-		if not skill then
+		if not skill or treeSkillNode then
 			-- owner 2026-10-21: one paragraph (NodeText.plan), a long one as its short line; under "More" its full
-			-- text and the rank bought now
+			-- text and the rank bought now. Owner 2026-12-16: a one-rank node has no "Na randze 1" label over it.
 			local plan = NodeText.plan(rank, node.maxRank)
-			local shortKey = NodeText.shortKey(node.descKey, lang)
-			sub(
-				if plan.label == "now"
-					then Text.get(use, "paths.node.now")
-					else Text.get(use, "paths.node.atRank", { rank = plan.rank })
-			)
+			local headLabel: string? = if plan.label == "now" then "now" else "atRank"
+			if detail then
+				headLabel = detail.head
+			elseif node.maxRank <= 1 then
+				headLabel = nil
+			end
+			local descKey = if entry and type(entry.descKey) == "string" then entry.descKey else node.descKey
+			-- a skill node whose text is the skill's own description (Warrior, Mage, Cleric): the skill's short line
+			-- with its values; a node text of its own (Hunter): the node's short line
+			local skillText = treeSkillNode and skill ~= nil and descKey == `skill.{skill.id}.desc`
+			local shortKey = if skillText then nil else NodeText.shortKey(descKey, lang)
+			if headLabel then
+				sub(
+					if headLabel == "now"
+						then Text.get(use, "paths.node.now")
+						else Text.get(use, "paths.node.atRank", { rank = plan.rank })
+				)
+			end
 			local args = Paths.nodeArgs(node, plan.rank, view.scale)
 			local color = if rank <= 0
 				then Theme.Paper.TextMuted
-				elseif plan.now then Theme.Paper.Success
+				elseif plan.now or node.maxRank <= 1 then Theme.Paper.Success
 				else Theme.Paper.Text
-			line(Text.get(use, shortKey or node.descKey, args), color)
+			if skillText and skill then
+				line(Details.boldNumbers(SkillInfo.short(use, skill, 1)), color)
+			else
+				line(Text.get(use, shortKey or descKey, args), color)
+			end
 			local more: { Instance } = {}
 			local function keep(item: Instance)
 				(item :: any).LayoutOrder = #more + 1
 				table.insert(more, item)
 			end
 			if shortKey then
-				keep(label(Text.get(use, node.descKey, args), color))
+				keep(label(Text.get(use, descKey, args), color))
 			end
-			if plan.now then
+			if plan.now and not skillText then
 				keep(
 					label(
 						Text.get(use, "paths.node.now"),
@@ -698,7 +782,7 @@ function Details.lines(
 						Theme.Fonts.BodyBold
 					)
 				)
-				keep(label(Text.get(use, node.descKey, Paths.nodeArgs(node, plan.now, view.scale))))
+				keep(label(Text.get(use, descKey, Paths.nodeArgs(node, plan.now, view.scale))))
 			end
 			if #more > 0 then
 				add(More.new(s, { Name = "NodeMore", Key = "SkillsWindow/nodeMore", Children = more }))

@@ -23,6 +23,11 @@
 -- the Dragon Shop, "Return to the city" in the VIP window, "Show my Roblox avatar" in the wardrobe, the reward code at
 -- the bottom of "General". The footer: "Switch character" and "Restore defaults" (the chosen tab), both after a
 -- question.
+-- HUD R02 kontrolki (P1-P3, P5; merged with the tabs 2026-12-16): every setting uses the shared control of its kind
+-- instead of a button that changes colour or cycles blind: on/off = Components/Toggle, 2-3 short options = Segmented,
+-- longer or 4+ options = Select (the volume sliders and the steppers stay the audit's, with their preview). A row is
+-- MinTouch (44) high, the label (two lines at most) with its (i) right after it, the control at the right, a faint rule
+-- under it. "General" opens the "Układ HUD" mode (Screens/HudEditor) beside S156's reset.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -33,17 +38,19 @@ local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudEditor = require(script.Parent.HudEditor)
 local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local KeybindData = require(ReplicatedStorage.Shared.Data.Keybinds)
 local Keybinds = require(script.Parent.Parent.Keybinds)
 local LanguageToggle = require(script.Parent.Parent.Components.LanguageToggle)
-local ListRow = require(script.Parent.Parent.Components.ListRow)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Modal = require(script.Parent.Parent.Components.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local SectionLabel = require(script.Parent.Parent.Components.SectionLabel)
+local Segmented = require(script.Parent.Parent.Components.Segmented)
+local Select = require(script.Parent.Parent.Components.Select)
 local SettingsPreview = require(script.Parent.Parent.SettingsPreview)
 local SettingsTabs = require(ReplicatedStorage.Shared.Data.SettingsTabs)
 local SideTabs = require(script.Parent.Parent.Components.SideTabs)
@@ -53,8 +60,10 @@ local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local TextCaps = require(ReplicatedStorage.Shared.Logic.TextCaps)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local Toggle = require(script.Parent.Parent.Components.Toggle)
 local Window = require(script.Parent.Parent.Components.Window)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 
@@ -71,144 +80,258 @@ local FIXED_KEYS = {
 	{ "Esc", "menu.keys.close" },
 }
 
--- S135: a settings row is a ListRow (alternating parchment) with the control on the right. Owner 2026-10-21: with
--- `infoKey` an "i" left of the control holds what the setting does (the label stays short).
--- UI package C (owner 2026-11-10, "too much text, things covering each other, nothing folds"): the row is ListRow's
--- own height (Theme.Size.RowHeight, 48; it was 50) and the control stands centred in it.
-local INFO_W = 32
-local rowCount = 0
-local function row(scope: Scope, order: number, labelKey: string, control: Instance, infoKey: string?): Instance
-	rowCount += 1
-	local width = if control:IsA("GuiObject") then control.Size.X.Offset else 0
-	local controlAny: any = control
-	controlAny.AnchorPoint = Vector2.new(1, 0.5)
-	controlAny.Position = UDim2.new(1, -4, 0.5, 0)
-	local right = (if width > 0 then width else 160) + 8
-	return ListRow(scope, {
-		LayoutOrder = order,
-		Index = rowCount,
-		Text = Text.T(scope, labelKey),
-		RightInset = right + (if infoKey then INFO_W else 0),
-		[Children] = {
-			control,
-			if infoKey
-				then InfoTip.new(scope, {
-					Text = Text.T(scope, infoKey),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(1, -right - INFO_W / 2, 0.5, 0),
-				}) :: any
-				else nil,
-		},
-	})
-end
+-- R02: a settings row: MinTouch high (it grows only while a Select's list is open), label and (i) on the left, the
+-- control on the right.
+local ROW_H = Theme.Size.MinTouch
+local ROW_PAD = Theme.Padding.Small
+local LABEL_SIZE = Theme.TextSize.Small
+local LABEL_FONT = Theme.Fonts.BodyMedium
+-- a setting the server dropped (SetSetting 2/s) or refused shows its saved value again after this many seconds
+local RESYNC = 1.5
 
--- Review 2026-11-11 ("Od znajomych…", "Moje i otrzy…"): a cycling button is as wide as its longest value in any
--- language (Body 20 and the button's padding), at least CYCLE_MIN; measured once, as `row` reads the width when it is
--- built. `keys` are the values' locale keys.
-local CYCLE_MIN = 150
-local CYCLE_PAD = 28
-local function cycleWidth(keys: { string }): number
-	local width = CYCLE_MIN
+-- Segmented's own measures (Components/Segmented: MIN_SEGMENT, GAP, INSET). tests/uifit.spec F8 holds every segmented
+-- and listed setting to CONTROL_MAX there in pl and en (Logic/TextCaps' generous widths), so a label keeps its room.
+local SEGMENT_MIN = 50
+local SEGMENT_PAD = 2 * Theme.Padding.Small
+-- a Select's room besides its text: the stripe, the padding and the chevron's compartment (Components/Select)
+local SELECT_PAD = 56
+local SELECT_MIN = 140
+-- a button's room besides its text (Body)
+local BUTTON_PAD = 28
+
+-- The widest of the texts of `keys` in any language, in Logic/TextCaps' generous model.
+local function widest(keys: { string }, size: number): number
+	local width = 0
 	for _, key in keys do
 		for lang in Locale.tables() do
-			local text = Locale.T(key, nil, lang)
-			width = math.max(width, math.ceil(TextCaps.width(text, Theme.TextSize.Body) + CYCLE_PAD))
+			width = math.max(width, math.ceil(TextCaps.width(Locale.T(key, nil, lang), size)))
 		end
 	end
 	return width
 end
 
--- Two-state switch bound to a boolean setting (`default` when unset).
--- Button cycling a setting through `values` (S20), labelled by `label(value)`; `keys` (the values' locale keys) size
--- it to its longest value.
+local function segmentedWidth(keys: { string }): number
+	local segment = math.max(SEGMENT_MIN, widest(keys, Theme.TextSize.Small) + SEGMENT_PAD)
+	return segment * #keys + 2 * (#keys - 1) + 2 * 3
+end
+
+local function selectWidth(keys: { string }): number
+	return math.max(SELECT_MIN, widest(keys, Theme.TextSize.Small) + SELECT_PAD)
+end
+
+local function buttonWidth(keys: { string }, min: number): number
+	return math.max(min, widest(keys, Theme.TextSize.Body) + BUTTON_PAD)
+end
+
+-- The saved setting (`default` while unset).
+local function setting(scope: Scope, name: string, default: any): Fusion.Computed<any>
+	local raw = State.Value({ "account", "settings", name })
+	return scope:Computed(function(use): any
+		local value = use(raw)
+		return if value == nil then default else value
+	end)
+end
+
+-- What the control shows: follows the saved setting, takes the player's choice at once.
+local function mirror(scope: Scope, source: Fusion.Computed<any>): Fusion.Value<any>
+	local shown = scope:Value(Fusion.peek(source))
+	scope:Observer(source):onChange(function()
+		shown:set(Fusion.peek(source))
+	end)
+	return shown
+end
+
+-- Sends the setting; a moment later the control shows the saved value again (a dropped or refused send).
+local function send(scope: Scope, name: string, value: any, shown: Fusion.Value<any>, source: Fusion.Computed<any>)
+	Net.Send("SetSetting", name, value)
+	local alive = true
+	table.insert(scope, function()
+		alive = false
+	end)
+	task.delay(RESYNC, function()
+		if alive then
+			shown:set(Fusion.peek(source))
+		end
+	end)
+end
+
+-- A settings row: the label (two lines at most, never cut) with its (i) right after it, the control at the right.
+local function row(scope: Scope, order: number, labelKey: string, control: Instance, infoKey: string?): Instance
+	local label = Text.T(scope, labelKey)
+	local controlAny: any = control
+	local width = if control:IsA("GuiObject") then control.Size.X.Offset else 0
+	local height = if control:IsA("GuiObject") then control.Size.Y.Offset else ROW_H
+	controlAny.AnchorPoint = Vector2.new(1, 0)
+	controlAny.Position = UDim2.new(1, -ROW_PAD, 0, math.max(0, math.floor((ROW_H - height) / 2)))
+	local right = width + 2 * ROW_PAD
+	return scope:New("Frame")({
+		Name = "Row",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, ROW_H),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("Frame")({
+				Name = "Left",
+				Position = UDim2.fromOffset(ROW_PAD, 0),
+				Size = UDim2.new(1, -(right + ROW_PAD), 0, ROW_H),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, Theme.Padding.Small),
+					}),
+					scope:New("TextLabel")({
+						Name = "Label",
+						LayoutOrder = 1,
+						BackgroundTransparency = 1,
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(0, TextMeasure.width(use, use(label), LABEL_FONT, LABEL_SIZE), 1, 0)
+						end),
+						Text = label,
+						FontFace = LABEL_FONT,
+						TextSize = LABEL_SIZE,
+						TextColor3 = Theme.Paper.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextWrapped = true,
+						LineHeight = 0.95,
+						-- a long label shrinks to its row and wraps onto a second line
+						[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+					}),
+					if infoKey
+						then InfoTip.new(scope, {
+							Text = Text.T(scope, infoKey),
+							LayoutOrder = 2,
+						}) :: any
+						else nil,
+				},
+			}),
+			control,
+			scope:New("Frame")({
+				Name = "Rule",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1),
+				Size = UDim2.new(1, 0, 0, 1),
+				BackgroundColor3 = Theme.Paper.Rule,
+				BackgroundTransparency = 0.55,
+				BorderSizePixel = 0,
+			}),
+		},
+	})
+end
+
+-- On/off switch bound to a boolean setting (`default` when unset).
+local function toggle(scope: Scope, name: string, default: boolean): Instance
+	local saved = setting(scope, name, default)
+	local source = scope:Computed(function(use): any
+		return use(saved) == true
+	end)
+	local shown = mirror(scope, source)
+	return Toggle(scope, {
+		Value = shown,
+		Label = "",
+		Size = UDim2.fromOffset(Theme.Size.ToggleWidth + 2 * Theme.Padding.Small, Theme.Size.MinTouch),
+		OnChange = function(on: boolean)
+			send(scope, name, on, shown, source)
+		end,
+	})
+end
+
 -- walka-G: the camera a new account's "auto" gives (CameraController.topMode): from above on a touch screen
 local autoCamera = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then "top" else "free"
 
-local function cycle(
+-- 2-3 short options side by side; `keys` are `<prefix>.<value>` (each measured in every language).
+local function segmented(scope: Scope, name: string, default: string, values: { string }, prefix: string): Instance
+	local saved = setting(scope, name, default)
+	-- walka-G: a stored value outside `values` (the camera's "auto") reads as `default`
+	local source = scope:Computed(function(use): any
+		local value = use(saved)
+		return if table.find(values, value) then value else default
+	end)
+	local shown = mirror(scope, source)
+	local options: { Segmented.Option } = {}
+	local keys: { string } = {}
+	for _, value in values do
+		local key = `{prefix}.{value}`
+		table.insert(keys, key)
+		table.insert(options, { value = value, label = Text.T(scope, key) })
+	end
+	return Segmented(scope, {
+		Options = options,
+		Selected = shown,
+		Size = UDim2.fromOffset(segmentedWidth(keys), Theme.Size.SegmentHeight + 2 * 3),
+		OnChange = function(value: string)
+			send(scope, name, value, shown, source)
+		end,
+	})
+end
+
+-- A list for 4+ options or long names. `values` are the setting's values, `keys` their locale keys (same order).
+local function choice(
 	scope: Scope,
 	name: string,
-	default: any,
+	source: Fusion.Computed<any>,
 	values: { any },
-	label: (use: Fusion.Use, value: any) -> string,
-	keys: { string }?
+	keys: { string },
+	write: string?
 ): Instance
-	local value = State.Value({ "account", "settings", name })
-	return Button(scope, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(if keys then cycleWidth(keys) else CYCLE_MIN, 44),
-		Text = scope:Computed(function(use): string
-			local current = use(value)
-			-- walka-G: a stored value outside `values` (the camera's "auto") reads as `default`
-			return label(use, if current == nil or table.find(values, current) == nil then default else current)
-		end),
-		OnClick = function()
-			local current = Fusion.peek(value)
-			if current == nil or table.find(values, current) == nil then
-				current = default
-			end
-			local index = table.find(values, current) or 0
-			Net.Send("SetSetting", name, values[index % #values + 1])
-		end,
-	})
-end
-
--- Loot filter tiers (S30): 0 = off, otherwise a rarity id of the 5-step ladder.
-local function rarityLabel(use: Fusion.Use, value: any): string
-	local id = tonumber(value) or 0
-	if id < Rarities.COMMON or id > Rarities.MAX then
-		return Text.get(use, "menu.off")
-	end
-	return Text.get(use, Rarities.get(id).nameKey)
-end
-
-local function toggle(scope: Scope, name: string, default: boolean): Instance
-	local value = State.Value({ "account", "settings", name })
-	local on = scope:Computed(function(use): boolean
-		local v = use(value)
-		return if v == nil then default else v == true
+	local asText = scope:Computed(function(use): any
+		return tostring(use(source))
 	end)
-	return Button(scope, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(150, 44),
-		Variant = scope:Computed(function(use): any
-			return if use(on) then "primary" else "secondary"
+	local shown = mirror(scope, asText)
+	return Select(scope, {
+		Options = scope:Computed(function(use): { Select.Option }
+			local out: { Select.Option } = {}
+			for i, value in values do
+				table.insert(out, { value = tostring(value), label = Text.get(use, keys[i]) })
+			end
+			return out
 		end),
-		Text = scope:Computed(function(use): string
-			return Text.get(use, if use(on) then "menu.on" else "menu.off")
-		end),
-		OnClick = function()
-			Net.Send("SetSetting", name, not Fusion.peek(on))
+		Selected = shown,
+		Width = selectWidth(keys),
+		OnChange = function(text: string)
+			local index = 1
+			for i, value in values do
+				if tostring(value) == text then
+					index = i
+				end
+			end
+			send(scope, write or name, values[index], shown, asText)
 		end,
 	})
 end
 
--- S29: "Damage numbers: all / mine and received / off". Reads through DamageText.mode, so an old save with
--- the dmgNumbers switch off shows (and cycles on from) "off".
+-- Loot filter tiers (S30): 0 = off / all, otherwise a rarity id of the 5-step ladder.
+local function rarityChoice(scope: Scope, name: string, zeroKey: string, ids: { number }): Instance
+	local values: { any } = { 0 }
+	local keys = { zeroKey }
+	for _, id in ids do
+		table.insert(values, id)
+		table.insert(keys, Rarities.get(id).nameKey)
+	end
+	local raw = State.Value({ "account", "settings", name })
+	local source = scope:Computed(function(use): any
+		local id = tonumber(use(raw)) or 0
+		return if table.find(values, id) then id else 0
+	end)
+	return choice(scope, name, source, values, keys)
+end
+
+-- S29: "Damage numbers: all / mine and received / off". Reads through DamageText.mode, so an old save with the
+-- dmgNumbers switch off shows "off".
 local function damageNumbers(scope: Scope): Instance
 	local modeValue = State.Value({ "account", "settings", "dmgMode" })
 	local oldSwitch = State.Value({ "account", "settings", "dmgNumbers" })
-	local mode = scope:Computed(function(use): string
+	local source = scope:Computed(function(use): any
 		return DamageText.mode({ dmgMode = use(modeValue), dmgNumbers = use(oldSwitch) })
 	end)
 	local keys: { string } = {}
 	for _, id in DamageNumbers.modes do
 		table.insert(keys, `menu.damageNumbers.{id}`)
 	end
-	return Button(scope, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(cycleWidth(keys), 44),
-		Text = scope:Computed(function(use): string
-			return Text.get(use, `menu.damageNumbers.{use(mode)}`)
-		end),
-		OnClick = function()
-			local modes = DamageNumbers.modes
-			local index = table.find(modes, Fusion.peek(mode)) or 0
-			Net.Send("SetSetting", "dmgMode", modes[index % #modes + 1])
-		end,
-	})
+	return choice(scope, "dmgMode", source, DamageNumbers.modes, keys)
 end
 
 -- − value + stepper for a numeric setting. Audit R01 (ustawienia P2): the clicks count from the value shown here (a
@@ -531,6 +654,8 @@ end
 -- Rebinding (S17): one row per action, click the key then press the new one. Audit R01: grouped (combat, windows,
 -- world) under headings, the window names without a key in brackets (sterowanie P7).
 local GROUPS = { "combat", "windows", "world" }
+-- the hint's room for its "i"
+local INFO_W = 32
 local function hotkeyRows(scope: Scope): { Instance }
 	local rows: { Instance } = {}
 	local order = 0
@@ -642,8 +767,41 @@ local function hotkeyRows(scope: Scope): { Instance }
 	return rows
 end
 
+-- HUD R02: "Układ HUD": the layout mode (Screens/HudEditor: move, hide and scale the HUD's elements) and, beside it,
+-- S156's reset of the moved elements.
+local function hudLayoutControl(scope: Scope, close: () -> ()): Instance
+	local openW = buttonWidth({ "menu.hudLayout.open" }, 96)
+	local resetW = buttonWidth({ "menu.hudLayout.reset" }, 96)
+	return scope:New("Frame")({
+		Name = "HudLayout",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(openW + Theme.Padding.Small + resetW, Theme.Size.MinTouch),
+		[Children] = {
+			Button(scope, {
+				Size = UDim2.fromOffset(resetW, Theme.Size.MinTouch),
+				Variant = "ghost",
+				Text = Text.T(scope, "menu.hudLayout.reset"),
+				OnClick = function()
+					Net.Send("SetSetting", "hud", {})
+				end,
+			}),
+			Button(scope, {
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(openW, Theme.Size.MinTouch),
+				Variant = "primary",
+				Text = Text.T(scope, "menu.hudLayout.open"),
+				OnClick = function()
+					close()
+					HudEditor.open()
+				end,
+			}),
+		},
+	})
+end
+
 -- The rows of each tab (Data/SettingsTabs; the order there is the order of the tabs).
-local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
+local function tabRows(scope: Scope, id: string, close: () -> (), extra: Extra?): { any }
 	if id == "general" then
 		local dataMock = State.Value({ "session", "dataMock" })
 		return {
@@ -659,34 +817,18 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 			row(scope, 3, "menu.questGuideFull", toggle(scope, "questGuideFull", false), "menu.questGuideFull.info"),
 			-- owner 2026-12-15 ("let everyone shape the HUD"): the pet's ring by the portrait
 			row(scope, 3, "menu.petRing", toggle(scope, "petRing", true), "menu.petRing.info"),
-			-- S156: the moved and sized HUD elements back to their places
-			row(
-				scope,
-				4,
-				"menu.hudLayout",
-				Button(scope, {
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.fromScale(1, 0),
-					Size = UDim2.fromOffset(150, 44),
-					Variant = "secondary",
-					Text = Text.T(scope, "menu.hudLayout.reset"),
-					OnClick = function()
-						Net.Send("SetSetting", "hud", {})
-					end,
-				}),
-				"menu.hudLayout.info"
-			),
+			-- S156: the moved and sized HUD elements back to their places; HUD R02: "Układ HUD" opens the layout mode
+			row(scope, 4, "menu.hudLayout", hudLayoutControl(scope, close), "menu.hudLayout.info"),
 			heading(scope, 5, "menu.section.loot"),
 			row(
 				scope,
 				6,
 				"menu.lootHideBelow",
-				cycle(
+				rarityChoice(
 					scope,
 					"lootHideBelow",
-					0,
-					{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY },
-					rarityLabel
+					"menu.off",
+					{ Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY }
 				)
 			),
 			-- audit przedmioty-lup 2026-12-15: only with the Auto-loot pass (without it the setting did nothing)
@@ -695,14 +837,11 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 					scope,
 					7,
 					"menu.lootAutoFrom",
-					cycle(
+					rarityChoice(
 						scope,
 						"lootAutoFrom",
-						0,
-						{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },
-						function(use, value)
-							return if value == 0 then Text.get(use, "menu.all") else rarityLabel(use, value)
-						end
+						"menu.all",
+						{ Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC }
 					)
 				)
 			)({
@@ -738,18 +877,9 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 				scope,
 				1,
 				"menu.quality",
-				cycle(scope, "quality", "high", { "low", "medium", "high" }, function(use, value)
-					return Text.get(use, `menu.quality.{value}`)
-				end, { "menu.quality.low", "menu.quality.medium", "menu.quality.high" })
+				segmented(scope, "quality", "high", { "low", "medium", "high" }, "menu.quality")
 			),
-			row(
-				scope,
-				2,
-				"menu.decor",
-				cycle(scope, "decor", "mid", { "low", "mid", "high" }, function(use, value)
-					return Text.get(use, `menu.decor.{value}`)
-				end, { "menu.decor.low", "menu.decor.mid", "menu.decor.high" })
-			),
+			row(scope, 2, "menu.decor", segmented(scope, "decor", "mid", { "low", "mid", "high" }, "menu.decor")),
 		}
 	elseif id == "sound" then
 		-- audit R01 (ustawienia P2): sliders, the main volume and "Mute all"
@@ -764,9 +894,7 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 		}
 	elseif id == "camera" then
 		-- walka-G: a new account's "auto" shows what it is now (CameraController)
-		local mode = cycle(scope, "cameraMode", autoCamera, { "free", "top" }, function(use, value)
-			return Text.get(use, `menu.cameraMode.{value}`)
-		end, { "menu.cameraMode.free", "menu.cameraMode.top" })
+		local mode = segmented(scope, "cameraMode", autoCamera, { "free", "top" }, "menu.cameraMode")
 		-- audit R01 (sterowanie P5): the camera's angle drawn left of its choice, both one control of the row
 		local modeWidth = (mode :: GuiObject).Size.X.Offset
 		local preview = cameraPreview(scope) :: GuiObject
@@ -822,18 +950,27 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 				scope,
 				1,
 				"menu.whispers",
-				cycle(scope, "whispers", "all", { "all", "friends" }, function(use, value)
-					return Text.get(use, `menu.whispers.{value}`)
-				end, { "menu.whispers.all", "menu.whispers.friends" })
+				choice(
+					scope,
+					"whispers",
+					setting(scope, "whispers", "all"),
+					{ "all", "friends" },
+					{ "menu.whispers.all", "menu.whispers.friends" }
+				)
 			),
 			-- 2026-12-15 pvp_pojedynek: who may challenge me to a duel (DuelService refuses the others)
 			row(
 				scope,
 				2,
 				"menu.duels",
-				cycle(scope, "duels", "all", { "all", "friends", "none" }, function(use, value)
-					return Text.get(use, `menu.duels.{value}`)
-				end, { "menu.duels.all", "menu.duels.friends", "menu.duels.none" }),
+				-- a list: "Friends and guild" is too long for a segment (uifit F8)
+				choice(
+					scope,
+					"duels",
+					setting(scope, "duels", "all"),
+					{ "all", "friends", "none" },
+					{ "menu.duels.all", "menu.duels.friends", "menu.duels.none" }
+				),
 				"menu.duels.info"
 			),
 			-- S150: appear offline and who may join my server; 2026-12-15 (audyt-spolecznosc P8): they live in the
@@ -863,9 +1000,13 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 				scope,
 				7,
 				"menu.tradeFrom",
-				cycle(scope, "tradeFrom", "all", { "all", "friends", "none" }, function(use, value)
-					return Text.get(use, `menu.tradeFrom.{value}`)
-				end, { "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" })
+				choice(
+					scope,
+					"tradeFrom",
+					setting(scope, "tradeFrom", "all"),
+					{ "all", "friends", "none" },
+					{ "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" }
+				)
 			),
 			-- 2026-12-15: the chat line of a party finder listing for my level
 			row(scope, 8, "menu.finderChat", toggle(scope, "finderChat", true)),
@@ -902,8 +1043,7 @@ local function GameMenu(scope: Scope, close: () -> (), extra: Extra?): Window.Pa
 		if not tab.pcOnly then
 			table.insert(stripTabs, { id = tab.id, label = label })
 		end
-		rowCount = 0
-		table.insert(pages, page(scope, tab.id, selected, tabRows(scope, tab.id, extra)))
+		table.insert(pages, page(scope, tab.id, selected, tabRows(scope, tab.id, close, extra)))
 	end
 
 	local function confirm(spec: Modal.Spec)

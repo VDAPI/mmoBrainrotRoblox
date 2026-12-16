@@ -85,6 +85,7 @@ local DEFAULT_TARGET: { [string]: Types.TargetMode } = {
 	banner = "point", -- no aim: at the caster's feet
 	companion = "none", -- S77: the Falcon picks its own target (Skills/Companion)
 	beam = "enemy", -- S80: Arcane Torrent
+	rune = "point", -- drzewka 2.0 Mag: Weave Rune, Seal Cage
 	passive = "none",
 }
 
@@ -158,6 +159,7 @@ function Build.class(
 			weapon = spec.weapon,
 			furyGain = spec.furyGain,
 			interrupt = spec.interrupt,
+			cage = spec.cage, -- drzewka 2.0 Mag (Runist's Seal Cage)
 			autoAim = spec.autoAim,
 			needsFalcon = spec.needsFalcon,
 			values = spec.values or {},

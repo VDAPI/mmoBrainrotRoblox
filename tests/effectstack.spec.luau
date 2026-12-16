@@ -1,7 +1,10 @@
 --!strict
 local BuffCategories = require("../src/shared/Data/BuffCategories")
 local EffectCategoryRules = require("./EffectCategoryRules")
+local EffectRow = require("../src/shared/Logic/EffectRow")
 local EffectStack = require("../src/shared/Logic/EffectStack")
+local En = require("../src/shared/Data/Localization/en")
+local Pl = require("../src/shared/Data/Localization/pl")
 local SkillData = require("../src/shared/Data/Skills")
 local Stats = require("../src/shared/Data/Stats")
 local T = require("./Test")
@@ -289,8 +292,8 @@ T.describe("EffectStack: stacks and publication (S63)", function()
 end)
 
 T.describe("Data: BuffCategories", function()
-	T.it("declares the 13 categories with kinds, stats and caps", function()
-		T.expect(#BuffCategories.list).toBe(13)
+	T.it("declares the 14 categories with kinds, stats and caps", function()
+		T.expect(#BuffCategories.list).toBe(14) -- drzewka 2.0 Mag: allyFocus
 		local seen: { [string]: boolean } = {}
 		for _, category in BuffCategories.list do
 			T.expect(seen[category.id]).toBeNil()
@@ -507,5 +510,132 @@ T.describe("EffectStack: stacks in the attribute (S76)", function()
 		)
 		T.expect(merged.stacks).toBe(2)
 		T.expect(merged.expiresAt).toBe(8)
+	end)
+end)
+
+-- HUD R02 efekty: "EffectFrom" and the row of icons (Logic/EffectRow).
+T.describe("EffectStack: EffectFrom", function()
+	T.it("keeps each kind's latest start and its distinct sources, sorted and capped", function()
+		local text = EffectStack.encodeFrom({
+			{ kind = "burn", expiresAt = 20, appliedAt = 12.34, sourceKey = "p7" },
+			{ kind = "burn", expiresAt = 15, appliedAt = 11, sourceKey = "p3" },
+			{ kind = "burn", expiresAt = 18, appliedAt = 11, sourceKey = "p7" },
+			{ kind = "slow", expiresAt = 5, appliedAt = 1, sourceKey = "env" }, -- ended
+			{ kind = "hot", expiresAt = 30, appliedAt = 9, sourceKey = "env" },
+		}, 10)
+		T.expect(text).toBe("burn:12.3:p3,p7;hot:9:env")
+		local from = EffectStack.decodeFrom(text)
+		T.expect(from.burn.startedAt).toBe(12.3)
+		T.expect(#from.burn.from).toBe(2)
+		T.expect(from.hot.from[1]).toBe("env")
+		T.expect(from.slow).toBe(nil)
+		T.expect(EffectStack.encodeFrom({}, 0)).toBe(nil)
+		T.expect(next(EffectStack.decodeFrom("bad;x:;:1:p1"))).toBe(nil)
+		local many = {}
+		for i = 1, 6 do
+			table.insert(many, { kind = "bleed", expiresAt = 9, appliedAt = 1, sourceKey = `p{i}` })
+		end
+		T.expect(#EffectStack.decodeFrom(EffectStack.encodeFrom(many, 0)).bleed.from).toBe(EffectStack.FROM_MAX)
+	end)
+end)
+
+T.describe("EffectRow", function()
+	T.it("names every kind in both languages, without emoji", function()
+		for kind, info in EffectRow.KINDS do
+			T.expect(Pl[`effect.{kind}`] ~= nil).toBe(true)
+			T.expect(En[`effect.{kind}`] ~= nil).toBe(true)
+			for _, code in utf8.codes(info.glyph) do
+				T.expect(code < 0x1F000 and code ~= 0xFE0F).toBe(true) -- no colour emoji
+			end
+		end
+	end)
+
+	T.it("puts bad first, the shortest first, counters last; mine first on a target", function()
+		local list: { EffectRow.Entry } = {
+			{ kind = "hot", left = 3 },
+			{ kind = "burn", left = 9 },
+			{ kind = "stun", left = 2 },
+			{ kind = "fury", left = 0, count = 4 },
+			{ kind = "statBuff", left = 1 },
+			{ kind = "poison", left = 20, mine = true },
+		}
+		local own = EffectRow.order(list)
+		T.expect(own[1].kind).toBe("stun")
+		T.expect(own[2].kind).toBe("burn")
+		T.expect(own[3].kind).toBe("poison")
+		T.expect(own[4].kind).toBe("statBuff")
+		T.expect(own[6].kind).toBe("fury")
+		local target = EffectRow.order(list, true)
+		T.expect(target[1].kind).toBe("poison")
+		T.expect(target[2].kind).toBe("stun")
+	end)
+
+	T.it("fits bad ones first, then '+N'; a phone folds the good ones", function()
+		local list: { EffectRow.Entry } = {}
+		for i = 1, 5 do
+			table.insert(list, { kind = "bleed", left = i })
+		end
+		for i = 1, 4 do
+			table.insert(list, { kind = "hot", left = i })
+		end
+		local ordered = EffectRow.order(list)
+		local opts: EffectRow.FitOptions = { width = 200, bad = 30, good = 24, gap = 4, chip = 24 }
+		local fit = EffectRow.fit(ordered, opts)
+		T.expect(fit.width <= 200).toBe(true)
+		T.expect(#fit.shown + #fit.rest).toBe(9)
+		T.expect(EffectRow.kind(fit.rest[#fit.rest].kind).good).toBe(true)
+		for i = 1, 5 do
+			T.expect(fit.shown[i].kind).toBe("bleed")
+		end
+		local capped = EffectRow.fit(ordered, { width = 900, bad = 30, good = 24, gap = 4, chip = 24, max = 6 })
+		T.expect(#capped.shown).toBe(6)
+		T.expect(#capped.rest).toBe(3)
+		local all = EffectRow.fit(ordered, { width = 400, bad = 30, good = 24, gap = 4, chip = 24 })
+		T.expect(#all.rest).toBe(0)
+		T.expect(all.width).toBe(5 * 30 + 4 * 24 + 8 * 4)
+		local phone = EffectRow.fit(ordered, { width = 160, bad = 30, good = 24, gap = 4, chip = 40, foldGood = true })
+		T.expect(#phone.good).toBe(4)
+		T.expect(phone.width <= 160).toBe(true)
+		T.expect(#phone.rest > 0).toBe(true)
+		T.expect(
+			EffectRow.side(
+				{ kind = "burn", left = 1 },
+				{ width = 0, bad = 30, good = 24, gap = 4, chip = 24, target = true }
+			)
+		).toBe(24)
+	end)
+
+	T.it("shows the last seconds only, the wipe and the stacks", function()
+		T.expect(EffectRow.seconds({ kind = "burn", left = 14 })).toBe("")
+		T.expect(EffectRow.seconds({ kind = "burn", left = 4.2 })).toBe("5")
+		T.expect(EffectRow.seconds({ kind = "fury", left = 0, count = 7, max = 10 })).toBe("7/10")
+		T.expect(EffectRow.seconds({ kind = "runeSeal", left = 3 })).toBe("")
+		T.expect(EffectRow.wipe({ kind = "burn", left = 5, total = 20 })).toBe(0.75)
+		T.expect(EffectRow.wipe({ kind = "burn", left = 5 })).toBe(0)
+		T.expect(EffectRow.flashing({ kind = "burn", left = 2 })).toBe(true)
+		T.expect(EffectRow.stacks({ kind = "bleed", left = 1, stacks = 3 })).toBe("3")
+		T.expect(EffectRow.stacks({ kind = "bleed", left = 1, stacks = 1 })).toBe("")
+		T.expect(EffectRow.stacks({ kind = "arcaneCharge", left = 1, stacks = 1 })).toBe("1")
+		T.expect(EffectRow.mine({ "env", "p42" }, 42)).toBe(true)
+		T.expect(EffectRow.mine({ "p4" }, 42)).toBe(false)
+	end)
+
+	T.it("leads the capsule with the blessing, then the shortest", function()
+		local order = EffectRow.longOrder({
+			{ id = "elixir_resFire", left = 300, total = 3600 },
+			{ id = "returning", left = 100, total = 3600 },
+			{ id = "blessing", left = 1500, total = 1800 },
+			{ id = "elixir_resIce", left = 0, total = 3600 },
+		})
+		T.expect(#order).toBe(3)
+		T.expect(order[1].id).toBe("blessing")
+		T.expect(order[2].id).toBe("returning")
+		T.expect(EffectRow.longRing(order[1])).toBe(1500 / 1800)
+		local n, unit = EffectRow.longTime(1441)
+		T.expect(n).toBe("25")
+		T.expect(unit).toBe("m")
+		n, unit = EffectRow.longTime(44.2)
+		T.expect(n).toBe("45")
+		T.expect(unit).toBe("s")
 	end)
 end)

@@ -152,19 +152,21 @@ T.describe("Skill cost badge", function()
 		end
 		-- the phones (Logic/PhoneHud)
 		for _, d in PhoneHud.DEVICES do
+			-- HUD R02: the arc of the layer (PhoneHud.arc: the tall one with its jump place, or the short one)
 			local w, h = PhoneHud.area(d)
+			local arc = PhoneHud.arc(h)
 			local phone = {}
-			for i = 1, #PhoneHud.ANGLES do
+			for i = 1, #arc.angles do
 				local x, y = PhoneHud.skillCenter(i, h)
 				phone[i] = { w + x, h + y }
 			end
 			local near = {}
-			for name, place in PhoneHud.PLACES do
+			for name, place in PhoneHud.places(w, h) do
 				if not string.match(name, "^skill") and name ~= "stack" then
 					near[name] = PhoneHud.rect(place, w, h)
 				end
 			end
-			local clashes = arcClashes(phone, PhoneHud.ANGLES, PhoneHud.SKILL, SkillCostBadge.RIM.phone, near)
+			local clashes = arcClashes(phone, arc.angles, arc.skill, SkillCostBadge.RIM.phone, near)
 			if #clashes > 0 then
 				error(`{d.name}: {table.concat(clashes, ", ")}`)
 			end

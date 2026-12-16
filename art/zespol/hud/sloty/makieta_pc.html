@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../okno/okno.css"><link rel="stylesheet" href="sloty.css">
+<style>
+.ghost{opacity:.38;filter:saturate(.5)}
+.bp{left:646px;top:56px;width:622px;height:578px}
+.bp .ow-board{padding:12px 18px 14px 18px}
+.bp .ow-tab .n{font-size:12px;height:18px;min-width:20px;border-radius:9px}
+.bp .ow-tab{font-size:14px}
+.g{display:grid;grid-template-columns:repeat(8,64px);gap:6px;position:relative}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;font-weight:700}
+.cap{display:flex;align-items:center;gap:8px;color:var(--label)} .cap .bar{width:90px;height:8px;border-radius:4px;background:#0008;box-shadow:inset 0 0 0 1px #000} .cap .bar i{display:block;height:100%;width:65%;border-radius:4px;background:linear-gradient(var(--accent2),var(--accent))}
+.drag{position:absolute;z-index:30;left:262px;top:276px} .bp .hand{left:300px;top:318px}
+.bp .ow-foot .btn{font-size:14px} .bp .ow-foot .side{font-size:13px}
+</style></head><body><div class="screen">
+<div class="label-chip" data-rodzina-label></div>
+<div class="ghost">
+ <div class="abs hud pad" style="left:14px;top:40px;width:290px;height:70px"></div>
+ <div class="abs minimap" style="left:470px;top:44px;width:120px;height:120px"></div>
+ <div class="abs hud" style="left:330px;bottom:20px;width:600px;height:64px"></div>
+</div>
+<div class="ow abs bp">
+ <div class="ow-head"><div class="plqw"><div class="plq"><i class="gem"></i><span>Plecak</span><i class="gem"></i></div></div><div class="ow-x">×</div></div>
+ <div class="ow-tabs"><div class="ow-tab on">Wszystko <span class="n">26</span></div><div class="ow-tab">Broń</div><div class="ow-tab">Zbroja</div><div class="ow-tab">Zużywalne</div><div class="ow-tab">Surowce</div></div>
+ <div class="ow-body"><div class="ow-board">
+  <div class="hdr"><span class="coin">● 48 210</span><span class="cap">26 / 40<span class="bar"><i></i></span></span></div>
+  <div class="g"><i class="is r4" data-ic="swords" data-up="8" data-f="live"></i><i class="is r2" data-ic="axe" data-up="3"></i><i class="is r3" data-ic="bow" data-up="5" data-f="lock"></i><i class="is r1" data-ic="sword"></i><i class="is r2" data-ic="shield" data-f="better"></i><i class="is r1" data-ic="ore" data-n="40"></i><i class="is r1" data-ic="potion_r" data-n="12"></i><i class="is r2" data-ic="potion_b" data-n="5"></i><i class="is r5" data-ic="trident" data-up="2" data-f="bound live"></i><i class="is r3" data-ic="boots" data-f="new better"></i><i class="is r1" data-ic="helmet"></i><i class="is r2" data-ic="ring" data-f="new"></i><i class="is r1" data-ic="herb" data-n="23"></i><i class="is r3" data-ic="gem" data-n="3"></i><i class="is r2" data-ic="scroll" data-n="2"></i><i class="is r1" data-ic="bone" data-n="17"></i><i class="is r3" data-ic="wand" data-req="Lv 42" data-f="high"></i><i class="is r1" data-ic="gloves"></i><i class="is r2" data-ic="armor" data-up="1"></i><i class="is r1" data-ic="fish" data-n="6"></i><i class="is r4" data-ic="amulet" data-f="new"></i><i class="is r1" data-ic="meat" data-n="9"></i><i class="is r2" data-ic="key"></i><i class="is r1" data-ic="hide" data-n="31"></i><i class="is r1" data-ic="wood" data-n="50"></i><i class="is r2" data-ic="sword" data-up="4" data-f="src"></i><i class="is empty" data-f=""></i><i class="is empty" data-f="ok"></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i><i class="is empty" data-f=""></i></div>
+  <i class="is r2 drag" data-ic="sword" data-up="4" data-f="ghostdrag"></i><span class="hand"></span>
+ </div></div>
+ <div class="ow-foot"><span class="btn">Sortuj</span><span class="btn primary">Sprzedaj śmieci</span></div>
+</div>
+<div class="callout" data-n="1" style="left:384px;top:200px">Rzadkość z daleka: kolor, światło od dołu i ozdoby narożników</div>
+<div class="callout" data-n="2" style="left:384px;top:272px">Nowy ✦ i lepszy od założonego ▲ widać bez najeżdżania</div>
+<div class="callout" data-n="3" style="left:384px;top:350px">Za wysoki poziom: szara ikona i „Lv 42” na czerwonej listwie</div>
+<div class="callout" data-n="4" style="left:384px;top:428px">Przeciąganie: przezroczyste źródło, zielony obwód celu</div>
+</div><script src="../okno/okno.js"></script><script src="../_kit/kit.js"></script><script src="sloty.js"></script></body></html>

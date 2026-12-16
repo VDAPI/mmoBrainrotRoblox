@@ -1,0 +1,88 @@
+/* hud.postac: ramka postaci gracza (medalion + płyta z paskami). Bazuje na zmiennych kit.css (rodziny A/B/C). */
+.pf { position:absolute; width:340px; height:112px; }
+/* ---- płyta (żelazny klin za medalionem) ---- */
+.pf-plate { position:absolute; left:58px; top:12px; width:282px; height:86px;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%);
+  background:linear-gradient(180deg,var(--hud-edge),var(--hud-edge2) 55%,var(--hud-edge)); }
+.pf-plate::before { content:""; position:absolute; inset:2px;
+  clip-path:polygon(0 0,calc(100% - 21px) 0,100% 50%,calc(100% - 21px) 100%,0 100%);
+  background:linear-gradient(180deg,#FFFFFF0E,#0000 30%), var(--hud-bg), #121828; }
+.pf-plate::after { content:""; position:absolute; inset:5px 26px 5px 5px; border-top:1px solid #FFFFFF12; border-bottom:1px solid #00000080; pointer-events:none; }
+.pf-in { position:absolute; left:64px; right:30px; top:7px; bottom:7px; display:flex; flex-direction:column; gap:4px; }
+.pf-name { height:18px; display:flex; align-items:center; gap:6px; font-family:var(--title-font); font-weight:700; font-size:15px; color:var(--heading); text-shadow:0 1px 2px #000; white-space:nowrap; overflow:hidden; }
+.pf-name .t { overflow:hidden; text-overflow:ellipsis; }
+/* ćwieki płyty */
+.pf-rv { position:absolute; width:7px; height:7px; border-radius:50%; background:var(--rivet); box-shadow:0 1px 1px #000; z-index:3; }
+
+/* ---- paski ---- */
+.pb { position:relative; height:14px; background:linear-gradient(#05070C,#111624); border-radius:3px; box-shadow:inset 0 2px 3px #000, 0 0 0 1px #000, 0 1px 0 #FFFFFF10; overflow:hidden; }
+.pb.hpb { height:24px; border-radius:4px; }
+.pb > .f, .pb > .g, .pb > .s, .pb > .h { position:absolute; top:0; bottom:0; left:0; }
+.pb > .f { z-index:2; border-radius:3px 1px 1px 3px; }
+.pb > .f::before { content:""; position:absolute; left:0; right:0; top:0; height:45%; background:linear-gradient(#FFFFFF55,#FFFFFF10); border-radius:3px 1px 0 0; }
+.pb > .f::after { content:""; position:absolute; right:0; top:0; bottom:0; width:2px; background:#FFFFFFCC; box-shadow:0 0 6px #FFF; }
+.pb.hpb > .f { background:linear-gradient(180deg,var(--hp2),var(--hp) 60%,#7E1C18); }
+.pb.mp > .f { background:linear-gradient(180deg,var(--mana2),var(--mana) 60%,#1B3F80); }
+.pb.en > .f { background:linear-gradient(180deg,var(--energy2),var(--energy) 60%,#8A5F12); }
+/* duch obrażeń: biały, trzyma się 0,6 s i spływa */
+.pb > .g { z-index:1; background:linear-gradient(180deg,#FFFFFF,#E8E2D6); }
+/* tarcza / absorpcja: srebrny błękit w skośne pasy za życiem */
+.pb > .s { z-index:2; background:repeating-linear-gradient(-55deg,#CFE6FF 0 4px,#8FB7E6 4px 8px); box-shadow:inset 0 2px 0 #FFFFFFAA, inset 0 -2px 0 #3E6EA8; opacity:.95; }
+.pb > .s.over { box-shadow:inset 2px 0 0 #FFFFFF, inset 0 2px 0 #FFFFFFAA, 0 0 8px #BFE0FF; }
+/* leczenie w drodze (regeneracja / mikstura): jaśniejszy pas przed życiem */
+.pb > .h { z-index:1; background:repeating-linear-gradient(90deg,#FFB4A6AA 0 6px,#F07A6A99 6px 8px); box-shadow:inset 0 0 0 1px #FFD0C866; }
+.pb .chev { position:absolute; z-index:3; top:0; bottom:0; display:flex; align-items:center; gap:1px; font-weight:900; font-size:15px; color:#FFE6DE; text-shadow:0 0 4px #FFFFFF, 0 1px 1px #0008; letter-spacing:-3px; }
+.pb > .n { position:absolute; inset:0; z-index:4; display:flex; align-items:center; justify-content:center; font-family:var(--body-font); font-weight:800; font-size:11px; color:#fff; text-shadow:0 1px 2px #000,0 0 3px #000,0 0 2px #000; letter-spacing:.02em; }
+.pb.hpb > .n { font-size:14px; }
+.pb > .n small { font-weight:700; opacity:.78; font-size:.85em; margin-left:2px; }
+/* niskie życie: puls (szczyt oddechu) */
+.pb.low > .f { background:linear-gradient(180deg,#FF8070,#E8332A 60%,#8E1A14); box-shadow:0 0 10px #FF4A3A; }
+.pb.low > .f::before { background:linear-gradient(#FFFFFF88,#FFFFFF22); }
+.pf.low .pf-plate { background:linear-gradient(180deg,#FF6A55,#7A1E16 55%,#FF6A55); filter:drop-shadow(0 0 8px #FF3A2A); }
+.pf.low .pf-ring .band { stroke:url(#gLow); }
+
+/* ---- medalion ---- */
+.pf-med { position:absolute; left:0; top:0; width:108px; height:108px; z-index:5; }
+.pf-ring { position:absolute; inset:0; overflow:visible; filter:drop-shadow(0 3px 5px #000C); }
+.pf-por { position:absolute; left:19px; top:19px; width:70px; height:70px; border-radius:50%; overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#4A5E92,#1A2442 62%,#0A0F1E); box-shadow:inset 0 0 14px #000, inset 0 -6px 12px #0008; }
+.pf-por svg { position:absolute; inset:0; width:100%; height:100%; }
+.pf-lv { position:absolute; left:44px; bottom:-2px; transform:translateX(-50%); min-width:52px; height:22px; padding:0 10px; white-space:nowrap; display:flex; align-items:center; justify-content:center;
+  font-family:var(--title-font); font-weight:900; font-size:13px; color:var(--heading); text-shadow:0 1px 2px #000;
+  background:linear-gradient(180deg,#2A3350,#0E1322); border:2px solid var(--hud-edge); border-radius:4px;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%); z-index:6; }
+.pf-lv::before { content:""; position:absolute; inset:0; box-shadow:inset 0 1px 0 #FFFFFF30; }
+/* wskaźnik PvP (tarczka, lewa góra medalionu) */
+.pf-pvp { position:absolute; left:-2px; top:4px; width:30px; height:32px; z-index:7; filter:drop-shadow(0 2px 2px #000); }
+.pf-pvp .ic { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; padding-bottom:3px; color:#fff; text-shadow:0 1px 1px #000; }
+/* VIP (klejnot na grzebieniu) */
+.pf-vip { position:absolute; left:50%; top:-9px; transform:translateX(-50%); height:16px; padding:0 6px; z-index:7; border-radius:8px;
+  background:linear-gradient(180deg,#FFE7A0,#C9902E 60%,#7A5410); border:1px solid #2A1A04; color:#2A1704; font-weight:900; font-size:10px; letter-spacing:.08em;
+  display:flex; align-items:center; gap:2px; box-shadow:0 0 8px #FFC86088, 0 2px 3px #000; }
+/* przycisk Auto (zadokowany w prawym dole medalionu) */
+.pf-auto { position:absolute; left:80px; top:70px; width:38px; height:38px; z-index:8; border-radius:50%;
+  background:radial-gradient(circle at 40% 30%,#3A4568,#141A2C 70%); border:2px solid var(--hud-edge2); box-shadow:0 0 0 2px #000, 0 3px 6px #000C, inset 0 1px 0 #FFFFFF22;
+  display:flex; align-items:center; justify-content:center; font-family:var(--title-font); font-weight:900; font-size:15px; color:var(--hud-muted); }
+.pf-auto .arc { position:absolute; inset:-6px; border-radius:50%; }
+.pf-auto.on { border-color:var(--lampHot); color:#FFE3A6; background:radial-gradient(circle at 40% 30%,#6A4A1E,#2A1A08 70%); box-shadow:0 0 0 2px #000, 0 0 14px var(--lamp), inset 0 0 8px #FFB35C66; text-shadow:0 0 6px var(--lamp); }
+.pf-auto.on .arc { background:conic-gradient(from 20deg,#0000 0 62%,#FFD08A 78%,#FFF4D6 80%,#0000 81%); -webkit-mask:radial-gradient(circle,#0000 21px,#000 22px 24px,#0000 25px); mask:radial-gradient(circle,#0000 21px,#000 22px 24px,#0000 25px); }
+.pf-pips { position:absolute; left:50%; bottom:-11px; transform:translateX(-50%); display:flex; gap:3px; }
+.pf-pips i { width:7px; height:7px; border-radius:50%; background:#2A3045; border:1px solid #000; }
+.pf-pips i.on { background:radial-gradient(circle at 35% 35%,#FFF4D6,#FFB35C 60%); box-shadow:0 0 5px var(--lamp); }
+
+/* stany rodzin */
+[data-r="C"] .pf-plate { background:linear-gradient(180deg,#FFB35C88,#2C3A5C 55%,#FFB35CAA); }
+[data-r="B"] .pf-lv { border-radius:0; }
+
+/* przygaszona reszta HUD */
+.ghosthud { position:absolute; inset:0; opacity:.38; filter:saturate(.6); }
+.ghosthud.inl { position:absolute; inset:auto; }
+
+/* telefon: ta sama ramka w skali 0,72, życie 30 px (21 px na ekranie), mana i energia obok siebie bez liczb */
+.pf.ph { transform:scale(.72); transform-origin:0 0; }
+.pf.ph .pb.hpb { height:30px; } .pf.ph .pb.hpb > .n { font-size:18px; }
+.pf.ph .pf-name { font-size:18px; height:20px; }
+.pf.ph .pb.mp, .pf.ph .pb.en { height:14px; flex:1; }
+.pf-duo { display:flex; gap:5px; }
+.pf.ph .pf-in { gap:5px; }
+.pf.ph .pf-lv { font-size:16px; height:26px; }

@@ -10,7 +10,7 @@
 -- PC: the right column over the quest tracker (under the world event / Blood Moon panel). Touch: the left column
 -- under the portrait (under a world event panel); it leaves the match panel (top centre) and the skill buttons free.
 -- Owner 2026-10-21: the column's order and places come from UI/HudSlots (Logic/HudStack), round the elements the
--- player moved. Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader ("⚜ Champion's Tournament" and
+-- player moved. Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader ("Champion's Tournament" and
 -- one value: the bracket, the signups' close, the invitation's seconds); a click folds the panel to that line on the
 -- account (Section.state "hudTourney", Data/Folds/Hud: open on PC, folded on a phone; it replaced the touch screens'
 -- own fold), and the column folds it there too while it has no room (UI/HudSlots.forced).
@@ -39,7 +39,6 @@ local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local PanelHeader = require(script.Parent.PanelHeader)
-local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
@@ -61,9 +60,6 @@ export type Props = {
 	Camera: { Field: Fusion.Value<number?>, SetField: (field: number?) -> () }?,
 }
 
-local GOLD = Theme.Brass.Bright
-local WIDTH_PC = 280
-local WIDTH_TOUCH = 240
 local PAD = 8
 local GAP = 3
 local LINE = 20
@@ -164,9 +160,8 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 		return Text.get(use, "tourney.round", { r = round, total = view.rounds })
 	end
 
-	local headline = scope:Computed(function(use): string
-		return `⚜ {Text.get(use, "tourney.title")}`
-	end)
+	-- HUD R02 kolumna (audit P2): the medallion says it is the tourney, no glyph in the name
+	local headline = Text.T(scope, "tourney.title")
 	-- the header's one value: the bracket on its server, the time to the end of the confirmation, the bracket of the
 	-- confirmed, the invitation's seconds, the live match's range
 	local value = scope:Computed(function(use): string
@@ -334,7 +329,7 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 	-- package A review (owner 2026-11-10): on a phone a line of the stack, PhoneHud.PANEL_WIDTH wide, so it stands
 	-- beside the stack's '+N' chip (wider, it went behind the chip)
 	local function widthOf(use: Fusion.Use): number
-		return if use(PhoneLayout.Compact) then PhoneHud.PANEL_WIDTH elseif use(touch) then WIDTH_TOUCH else WIDTH_PC
+		return PanelHeader.width(use(touch) == true, use(PhoneLayout.Compact))
 	end
 	-- owner 2026-10-21: moved by its tab, scaled by its corner (UI/HudDrag); a moved panel leaves the column
 	local handle = HudDrag.new(scope, "tourney", function(use)
@@ -395,17 +390,14 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 	local body = scope:New("Frame")({
 		Name = "Body",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = 1,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
 			scope:New("UIPadding")({
 				PaddingBottom = scope:Computed(function(use): UDim
 					return UDim.new(0, if use(folded) then 0 else PAD)
 				end),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, PanelHeader.PAD_LEFT),
+				PaddingRight = UDim.new(0, PanelHeader.PAD_RIGHT),
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
 			PanelHeader.new(scope, {
@@ -417,7 +409,7 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 				KeepValue = scope:Computed(function(use): boolean
 					return use(kind) == "live"
 				end),
-				Color = GOLD,
+				Kind = "tourney",
 				Open = notFolded,
 				OnClick = function()
 					if Fusion.peek(forced) then
@@ -618,7 +610,7 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 		end),
 		-- package A: not while it waits behind the column's '+N' chip
 		Visible = HudSlots.visible(scope, slot, shown, handle.corner),
-		Content = body,
+		Content = PanelHeader.plate(scope, { Kind = "tourney", Content = body }),
 	})
 end
 

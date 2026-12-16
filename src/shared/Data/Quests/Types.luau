@@ -26,7 +26,11 @@
 --            (S101 decides the event data; the objective matches on the kind alone, QuestLogic.amount `t == kind`)
 --   escort   (S101b) walk with the leading companion `npc` to x/z on `map` (within `radius`; `via` = waypoints of
 --            the way there, `place` = locale key of the goal): counted only by CompanionService when the leading
---            companion arrives with the player (`QuestEvents.fire(player, "escort", { npc, quest })`)
+--            companion arrives with the player (`QuestEvents.fire(player, "escort", { npc, quest })`).
+--            Q-zasadzki: `wagon` = a covered wagon rolls behind the companion; `ambush` = ambush points on the way
+--            (QuestAmbush: at the `at`-th `via` point the body stops and `waves` waves of `monster` jump out of cover on
+--            both sides of the road; Data/AmbushRules, Logic/Ambush, AmbushService); a lost fight sends it back to the
+--            last checkpoint (the last `via` point passed, never past an ambush not won)
 -- Q-typy-zadan (2026-12-15, Logic/QuestSpawns, Data/QuestSpawnRules; the servers QuestEncounterService and
 -- QuestSpawnService). Encounters shared by every player near with the objective open; their monsters never stand below
 -- the quest's level. The point of an encounter = `anchor` (a quest anchor) or `map` + x/z, or the middle of `area`:
@@ -87,6 +91,22 @@ export type Objective = {
 	guards: number?, -- Q-typy-zadan packLeader: number of guards (default QuestSpawnRules.pack.guards)
 	phases: { QuestPhase }?, -- Q-fabula miniboss: the phases of the fight, `at` going down
 	after: number?, -- Q-fabula use / track / mechanic: no anchor opens before objective `after` is complete
+	-- Q-otwarty-swiat: the named place (Data/QuestPlaces) the step's map / x / z come from (filled at load by the
+	-- builders; consumers read Logic/QuestPlace.point) and an escort's named `route` (its `via`, QuestPlace.route)
+	at: string?,
+	route: string?,
+	wagon: boolean?, -- Q-zasadzki escort: a covered wagon rolls behind the companion (the body the foes go for)
+	ambush: { QuestAmbush }?, -- Q-zasadzki escort: the ambush points on the way
+}
+
+-- Q-zasadzki (2026-12-16): one ambush of an escort (Objective.ambush; Logic/Ambush, Data/AmbushRules).
+export type QuestAmbush = {
+	at: number, -- index into the escort's `via`: the point where the body stops
+	waves: number, -- 1..3
+	monster: string, -- the foes' kind
+	cover: ("bush" | "sand" | "rock")?, -- what they hide behind (default bush): bushes, sand mounds, boulders
+	cry: string?, -- their shouts: ambush.cry.<cry><n> (Logic/Ambush.CRIES)
+	scout: { x: number, z: number }?, -- after the last wave a scout of `monster` runs off towards this point
 }
 
 -- Q-fabula (2026-12-15): one phase of a `miniboss` fight (Objective.phases; Logic/QuestSpawns.phaseDue).
@@ -103,7 +123,8 @@ export type QuestPhase = {
 -- quest.<id>.<page>.<choiceId> (a page variant picked by `recall`), quest.<id>.bark.<event><n> (comments),
 -- quest.<id>.comp.<event><n> (companion lines).
 export type ChoiceEffect =
-	{ kind: "hint", map: string, x: number, z: number, place: string } -- an extra point for the tracker and the map
+	-- an extra point for the tracker and the map (Q-otwarty-swiat: `at` = its Data/QuestPlaces id)
+	{ kind: "hint", map: string, x: number, z: number, place: string, at: string? }
 	| { kind: "focus", index: number } -- the tracker leads to objective `index` first (another order of objectives)
 	| { kind: "item", id: string, n: number } -- a small consumable from Config.Dialogue.gifts, once per character
 export type DialogueChoice = { id: string, effect: ChoiceEffect? } -- nil = flavour only (another reply)
@@ -125,7 +146,18 @@ export type CompanionDef = {
 	during: { number }, -- objective indices while the companion is present
 	map: string, -- one map
 	from: { x: number, z: number }?, -- where it joins (default: the NPC's own place when it stands on `map`)
-	lines: { join: number?, wait: number?, arrive: number?, back: number? }?, -- variants of quest.<id>.comp.<event><n>
+	fromAt: string?, -- Q-otwarty-swiat: the Data/QuestPlaces id `from` comes from
+	-- variants of quest.<id>.comp.<event><n>; Q-zasadzki: ambush (the foes jump out), cleared (the ambush is won),
+	-- retreat (back to the last checkpoint)
+	lines: {
+		join: number?,
+		wait: number?,
+		arrive: number?,
+		back: number?,
+		ambush: number?,
+		cleared: number?,
+		retreat: number?,
+	}?,
 }
 
 export type Reward = {
@@ -174,7 +206,7 @@ export type SideQuest = {
 	requires: { string }?,
 	objectives: { Objective },
 	reward: Reward,
-	where: { map: string, area: string?, x: number?, z: number? }?,
+	where: { map: string, area: string?, x: number?, z: number?, at: string? }?,
 	minLevel: number?, -- S96: never offered below this character level, whatever levelSlack says
 	wiki: boolean?, -- S96: false = left out of the wiki (released in S97)
 	category: Category?, -- S98: "side" (Side.luau) or "boss" (Boss.luau); set by the builders, never nil in data

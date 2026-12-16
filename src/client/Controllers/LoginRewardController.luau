@@ -264,7 +264,7 @@ function LoginRewardController.Init(registry)
 	WindowManager.Register({
 		id = "login",
 		titleKey = "window.login.title",
-		size = Vector2.new(1060, 660),
+		size = WindowManager.Size("L"), -- HUD R02: was 860 x 520; powroty: the 28-day calendar asked 1060 x 660
 		build = function(s, close)
 			shownKey = keyNow() -- opened by the player: no entry card for this day any more
 			return LoginRewardWindow(s, {

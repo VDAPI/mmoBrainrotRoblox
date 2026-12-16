@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="postac.css">
+<style>
+/* panel Auto: kuta płytka otwierana w prawo od przycisku (nie zasłania efektów) */
+.apop{position:absolute;left:176px;top:136px;z-index:9;padding:10px 12px 8px;display:flex;gap:12px;
+ background:linear-gradient(180deg,#1C2334,#0E121C);border-radius:4px;
+ box-shadow:0 0 0 1px #000,inset 0 2px 0 #A9B2C6,inset 0 0 0 3px #3A4258,inset 0 0 0 4px #000,0 6px 14px #000C}
+.apop::before{content:"";position:absolute;left:-46px;top:-26px;width:52px;height:30px;border-left:3px solid #4A5269;border-bottom:3px solid #4A5269;border-radius:0 0 0 12px;box-shadow:-1px 1px 0 #000}
+.apop .rv{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--rivet);box-shadow:0 1px 1px #000}
+.apop .it{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--hud-muted)}
+.apop .it .slot{width:44px;height:44px}
+.apop .it .slot img{width:30px;height:30px}
+.apop .it.off .slot img{opacity:.45;filter:grayscale(1)}
+.apop .it.on{color:#FFD08A}
+.apop .it.on .slot{box-shadow:0 0 0 2px var(--lamp),0 0 10px var(--lamp),inset 0 0 10px #000C}
+.fxrow{position:absolute;left:22px;top:146px}
+</style></head><body>
+<div class="screen">
+  <div class="label-chip" data-rodzina-label style="left:auto;right:10px;top:auto;bottom:10px"></div>
+  <div class="ghosthud">
+    <div class="abs hud pad" style="left:50%;transform:translateX(-50%);top:22px;width:340px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span style="color:#FF9C8E">Wilk Szronu</span><span class="lv">Lv 38</span></div><div class="bar hp" style="margin-top:4px"><i style="width:46%"></i></div></div>
+    <div class="abs minimap" style="right:22px;top:60px"></div>
+    <div class="abs" style="left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:5px"><span class="slot" data-sym="flame"></span><span class="slot" data-sym="sword"></span><span class="slot" data-sym="shield"></span><span class="slot" data-sym="wind"></span><span class="slot" data-sym="star"></span><span class="slot empty"></span><span class="slot" data-sym="potion"></span><span class="slot" data-sym="snow"></span></div>
+  </div>
+  <div class="pf" style="left:22px;top:22px" data-vip="1" data-hp="64" data-ghost="78" data-shield="12" data-hpt="1 640/2 560" data-mp="58" data-mpt="430/740" data-en="82" data-ent="82/100" data-auto="on" data-pips="011" data-pvp="y"></div>
+  <div class="fxrow fxs"><span class="fx" data-sym="star" data-col="#FFE08A"></span><span class="fx" data-sym="flame" data-col="#FFA060"></span><span class="fx" data-sym="shield" data-col="#CFE6FF"></span><span class="fx debuff" data-sym="snow" data-col="#9FD4FF"></span></div>
+  <div class="apop"><span class="rv" style="left:4px;top:4px"></span><span class="rv" style="right:4px;top:4px"></span>
+    <div class="it off"><span class="slot"><img src="../ikony/svg/A/lure.svg"></span>Przynęta</div>
+    <div class="it on"><span class="slot"><img src="../ikony/svg/A/attack.svg"></span>1 h 20</div>
+    <div class="it on"><span class="slot" data-sym="potion" data-col="#FF9C8E"></span>HP 40%</div>
+  </div>
+
+  <div class="callout" data-n="1" style="left:378px;top:16px">Kuty medalion: herb z cierniem, brązowa obręcz, ramka ze sklepu wymienia tylko obręcz</div>
+  <div class="callout" data-n="2" style="left:378px;top:76px">Życie 24 px; każda liczba na ciemnej pigułce, nad duchem i tarczą</div>
+  <div class="callout" data-n="3" style="left:418px;top:150px">Auto: kropki = co działa; panel otwiera się w prawo, efekty zostają widoczne</div>
+  <div class="callout" data-n="4" style="left:22px;top:212px">PvP: tarczka na medalionie (żółta = klik przełącza), VIP przy nicku</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="postac.js"></script>
+</body></html>

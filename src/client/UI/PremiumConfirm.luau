@@ -15,6 +15,9 @@
 --     of a negative balance)
 --   PremiumConfirm.ask(spec)  the dialog; confirming sends `spec.remote(spec.arg, spec.arg2)` and keeps an error in the
 --     dialog (S123: arg2 = the price shown, PremiumBuyCosmetic refuses another one with premium.error.priceChanged)
+-- HUD R02 modal (P4, art/zespol/hud/modal "zakup z towarem"): the dialog is Components/Modal with its seal (F0b-1): the
+-- bought thing's picture (`iconKey`, a Logic/UiArt key) in the seal over the message, the ◆ glyph until it loads or
+-- without one; the balance line is a ledger "Masz ◆ 1 240 → po zakupie ◆ 740" (hud.modal.premium.ledger).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -42,6 +45,7 @@ export type Spec = {
 	arg: string,
 	arg2: any?, -- S123: a second remote argument (the cosmetic's price of the week)
 	onDone: (() -> ())?,
+	iconKey: string?, -- HUD R02: the bought thing's picture for the dialog's seal (Logic/UiArt key)
 }
 
 local showModal: ((spec: any) -> ())? = nil
@@ -59,12 +63,17 @@ function PremiumConfirm.describe(spec: Spec, mode: ("confirm" | "topUp" | "toolt
 		local balance = if after < 0 then Text.now("premium.error.shards") else Text.now("premium.tooltip.after", args)
 		return `{Text.now("premium.tooltip.price", args)}\n{balance}`
 	end
-	local balance = if after < 0 then Text.now("premium.error.shards") else Text.now("premium.confirm.after", args)
+	local short = after < 0
 	local question = Text.now("premium.confirm.question", { name = spec.name })
 	if mode == "topUp" then
+		local balance = if short then Text.now("premium.error.shards") else Text.now("premium.confirm.after", args)
 		return `{question}\n{Text.now("premium.confirm.price", args)} · {balance}`
 	end
-	return `{question}\n{balance}` -- the confirm button carries the price
+	-- HUD R02: the ledger, what the player has and what stays (the confirm button carries the price)
+	local ledger = if short
+		then Text.now("premium.error.shards")
+		else Text.now("hud.modal.premium.ledger", { have = Format.number(spec.shards), after = args.after })
+	return `{question}\n{ledger}`
 end
 
 -- What the purchase gives, for the dialog's "Więcej ›" (nil without a description).
@@ -123,6 +132,8 @@ function PremiumConfirm.ask(spec: Spec)
 		Details = PremiumConfirm.details(spec),
 		ConfirmText = Text.now("premium.confirm.buy", { price = Format.number(spec.price) }),
 		CancelText = Text.now("common.cancel"),
+		Icon = "◆", -- HUD R02: the seal over the message (the bought thing's picture once it loads)
+		IconKey = spec.iconKey,
 		OnConfirm = function(_text: string): (boolean, string?)
 			return send(spec)
 		end,

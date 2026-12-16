@@ -1,0 +1,16 @@
+{
+"id": "hud.postac",
+"dzial": "Interfejs: HUD",
+"tytul": "Ramka postaci gracza",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Ramka postaci w lewym górnym rogu: kuty medalion z herbem (cierń Vaelthornu), portretem i tabliczką poziomu, za nim żelazny klin z paskami życia, many i energii. Przy medalionie Auto z kropkami i tarczka PvP; VIP przy nicku. Wzór ramki dla całego HUD.",
+"zmiana": "Zamiast płaskiego prostokąta kuty medalion (ramki ze sklepu wymieniają tylko obręcz). Życie 24 px bez słowa HP, każda liczba min. 12 px na ciemnej pigułce. Nowe stany paska: duch ciosu, srebrna tarcza, pas leczenia, czerwony klin przy niskim życiu. Auto wbudowane w medalion, panel w prawo. Telefon: Auto i PvP po 44 px, efekty 32 px.",
+"gdzie": "HUD, lewy górny róg (PC i telefon)",
+"obrazy": [
+"makieta_pc.png",
+"zblizenie.png",
+"makieta_tel.png"
+]
+}

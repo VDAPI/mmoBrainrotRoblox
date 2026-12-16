@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="pasek.css">
+<style>
+.ghost{opacity:.42;filter:saturate(.6)}
+.pf{left:14px;top:40px;width:300px;padding:8px 10px;display:flex;gap:10px;align-items:center}
+.pf .bars{flex:1;display:flex;flex-direction:column;gap:4px}
+.nm{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.chat{left:14px;bottom:20px;width:320px;padding:8px 10px;font-size:13px;line-height:1.45}
+.dock{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;display:flex;align-items:flex-end;gap:12px}
+.core{position:relative;padding:10px 14px 26px;display:flex;flex-direction:column;gap:7px;align-items:center}
+.core .r{display:flex;gap:5px}
+.core .r.top{opacity:.96}
+.crest{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:4;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 14px/1 var(--title-font);color:#F3E6FF;background:radial-gradient(circle at 40% 35%,#B58CF0,#5A3592 70%);border:2px solid #000;box-shadow:0 0 0 1px var(--hud-edge),0 0 12px #8E5BD888}
+.ring{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;z-index:3;background:conic-gradient(var(--exp2) 63%,#0B0F18 0);border:1px solid #000}
+.mini{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+</style></head><body>
+<div class="screen">
+  <div class="label-chip" data-rodzina-label></div>
+  <div class="ghost">
+    <div class="abs hud pf"><div class="portrait" data-i="hood"></div><div class="bars"><div class="nm"><span>Wojmir</span><span class="lv">Lv 37</span></div>
+      <div class="bar hp"><i style="width:72%"></i><b>1 840 / 2 560</b></div><div class="bar mana"><i style="width:40%"></i><b>300 / 740</b></div></div></div>
+    <div class="abs minimap" style="right:16px;top:44px"></div>
+  </div>
+  <div class="abs hud chat"><b style="color:#9ED0FF">[Gildia] Rava:</b> ktoś na Wilczy Jar?<br><b style="color:#E5D3A8">Tomek:</b> idę za 5 min<br><b style="color:#E5D3A8">Ola:</b> biorę uzdrowiciela</div>
+
+  <div class="abs" style="left:50%;transform:translateX(-50%);bottom:212px"><div class="cast" style="width:300px"><span class="ci" data-i="meteor"></span><i style="width:64%"></i><span class="nm">Kula Ognia</span><span class="tm">0,8 s</span></div></div>
+
+  <div class="dock">
+    <div class="fw"><div class="flask" style="--f:80px"><div class="lq hp" style="height:80%"></div><div class="n">24</div></div><span class="k">Z</span></div>
+    <div class="hud core">
+      <div class="r top">
+        <span class="ps" style="--s:48px"><span class="ico" data-i="shield"></span><span class="c">50</span><span class="k">6</span><span class="cd" style="--p:25%">38</span></span>
+        <span class="ps rdy" style="--s:48px"><span class="ico" data-i="snow"></span><span class="c">35</span><span class="k">7</span></span>
+        <span class="ps rdy" style="--s:48px"><span class="ico" data-i="vortex"></span><span class="c">20</span><span class="k">8</span></span>
+        <span class="ps act" style="--s:48px"><span class="ico" data-i="candle"></span><span class="k">9</span><span class="cnt">3</span></span>
+        <span class="ps empty" style="--s:48px"><span class="k" style="opacity:.6">0</span></span>
+      </div>
+      <div class="r">
+        <span class="ps rdy" style="--s:56px"><span class="ico" data-i="fire"></span><span class="c">12</span><span class="k">1</span><span class="gcd" style="--g:55%"></span></span>
+        <span class="ps" style="--s:56px"><span class="ico" data-i="meteor"></span><span class="c">40</span><span class="k">2</span><span class="cd" style="--p:70%">6,2</span></span>
+        <span class="ps rdy" style="--s:56px"><span class="ico" data-i="blast"></span><span class="c">25</span><span class="k">3</span><span class="gcd" style="--g:55%"></span></span>
+        <span class="ps nores" style="--s:56px"><span class="ico" data-i="volcano"></span><span class="c">120</span><span class="k">4</span></span>
+        <span class="ps far" style="--s:56px"><span class="ico" data-i="bolt"></span><span class="c">30</span><span class="k">5</span></span>
+      </div>
+      <span class="ring"></span><span class="crest">37</span>
+    </div>
+    <div class="fw"><div class="flask" style="--f:80px"><div class="lq mn" style="height:35%"></div><span class="cdr" style="--p:45%"></span><span class="t">4 s</span><div class="n">9</div></div><span class="k">X</span></div>
+    <div class="mini">
+      <span class="ps lure" style="--s:42px"><span class="ico"><img src="../ikony/svg/A/lure.svg" alt=""></span><span class="k">V</span></span>
+      <span class="ps round" style="--s:42px"><span class="ico"><img src="../ikony/svg/A/mount.svg" alt=""></span><span class="k">H</span></span>
+    </div>
+  </div>
+  <div class="abs" style="left:50%;transform:translateX(-50%);bottom:4px;width:420px"><div class="xp" style="height:6px;border-radius:3px"><i style="width:63.4%"></i><span class="ticks"></span></div></div>
+
+  <span class="callout" data-n="1" style="left:300px;top:420px;max-width:220px">Dwa rzędy: 1–5 duże na dole, 6–0 mniejsze nad nimi</span>
+  <span class="callout" data-n="2" style="left:830px;top:470px;max-width:230px">Flakony jak kule: poziom płynu = ile zostało (tu 24 / 9)</span>
+  <span class="callout" data-n="3" style="left:960px;top:560px;max-width:230px">Poziom w herbie, EXP jako pierścień wokół niego</span>
+  <span class="callout" data-n="4" style="left:20px;top:560px;max-width:230px">Pasek o 1/3 węższy: czat ma ~320 px zamiast ~170</span>
+</div>
+<script src="pasek.js"></script><script src="../_kit/kit.js"></script></body></html>

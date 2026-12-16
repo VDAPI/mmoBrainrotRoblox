@@ -182,7 +182,7 @@ local NUMERIC_FIELDS = {
 -- The skill as it works at `rank` (ROZWOJ 2.7). Sources in order: breakpoint 5, breakpoint 10 (chosen option, A
 -- without a choice), then `mods` (modify nodes, row order). Rules: `values` add to the current value (the base scales
 -- once), `add` sums, `mul` multiplies, `effect` / `selfEffect` / `allyEffect` go to the effects / selfEffects /
--- allyEffects lists, every other key: the later source wins. `add.effectDuration` lengthens every effect of the
+-- allyEffects lists, `lingering` of one kind merges (% added, the longer time), every other key: the later source wins. `add.effectDuration` lengthens every effect of the
 -- skill (effects, selfEffects, allyEffects; S75), `add.<kind>Duration` only the `effects` of that kind (S75).
 -- S78: an effect deeply equal to one already on its list is not added again (values were summed).
 -- S76: `finisher` merges into def.finisher (each source overrides the fields it gives); castTime stays >= 0.
@@ -277,6 +277,13 @@ function Skills.effective(
 			elseif key == "cleanse" then
 				-- Cleric A G1 (Clean Touch): counts add up, a full cleanse (true) wins
 				behaviour.cleanse = HealerTrunk.mergeCleanse(behaviour.cleanse, v)
+			elseif key == "lingering" and behaviour.lingering and behaviour.lingering.kind == v.kind then
+				-- drzewka 2.0: two zones of one kind (Cataclysm 10A and Skyfire) are one zone: % added, the longer time,
+				-- the later source's other fields (Skyfire's pull); else the later 10A would be dead with the node
+				local merged = table.clone(v)
+				merged.pct = (behaviour.lingering.pct or 0) + (v.pct or 0)
+				merged.duration = math.max(behaviour.lingering.duration or 0, v.duration or 0)
+				behaviour.lingering = merged
 			elseif key ~= "add" and key ~= "mul" and key ~= "values" and key ~= "scale" then
 				behaviour[key] = v -- later wins: breakpoint 5, breakpoint 10, nodes by row
 			end
@@ -1313,7 +1320,7 @@ function Skills.shape(skill: SkillDef): string
 		return "line"
 	elseif kind == "circleSelf" or kind == "groupHeal" or kind == "groupBuff" then
 		return "self"
-	elseif kind == "circleTarget" or kind == "trap" or kind == "healZone" or kind == "banner" then
+	elseif kind == "circleTarget" or kind == "trap" or kind == "healZone" or kind == "banner" or kind == "rune" then
 		return "circle"
 	elseif kind == "shout" or kind == "companion" then
 		return "self" -- S74; S77: the Falcon's fallback reach around the caster

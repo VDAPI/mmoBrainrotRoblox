@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="sloty.css">
+<style>
+.ghost{opacity:.38;filter:saturate(.5)}
+.bp{right:8px;top:62px;width:486px;--frame-width:7px}
+.bp .board{padding:8px 10px}
+.g{display:grid;grid-template-columns:repeat(7,56px);gap:8px;justify-content:center} .g .is{--s:56px}
+.act{display:flex;gap:8px;margin-top:8px} .act .btn{height:44px;flex:1}
+</style></head><body><div class="screen phone">
+<div class="label-chip" data-rodzina-label style="top:auto;bottom:8px"></div>
+<div class="ghost"><div class="abs hud" style="left:8px;top:6px;width:828px;height:46px"></div></div>
+<div class="abs win bp"><div class="board">
+ <div class="g"><i class="is r4" data-ic="swords" data-up="8"></i><i class="is r2" data-ic="axe" data-up="3"></i><i class="is r3" data-ic="bow" data-up="5" data-f="lock"></i><i class="is r1" data-ic="sword"></i><i class="is r2" data-ic="shield" data-f="better sel"></i><i class="is r1" data-ic="ore" data-n="40"></i><i class="is r1" data-ic="potion_r" data-n="12"></i><i class="is r5" data-ic="trident" data-up="2" data-f="bound"></i><i class="is r3" data-ic="boots" data-f="new better"></i><i class="is r1" data-ic="helmet"></i><i class="is r2" data-ic="ring" data-f="new"></i><i class="is r1" data-ic="herb" data-n="23"></i><i class="is r3" data-ic="gem" data-n="3"></i><i class="is r2" data-ic="scroll" data-n="2"></i><i class="is r3" data-ic="wand" data-req="Lv 42" data-f="high"></i><i class="is r1" data-ic="gloves"></i><i class="is r2" data-ic="armor" data-up="1"></i><i class="is r1" data-ic="fish" data-n="6"></i><i class="is r4" data-ic="amulet"></i><i class="is empty"></i><i class="is empty"></i></div>
+ <div class="act"><span class="btn primary">Załóż</span><span class="btn">Sprzedaj</span><span class="btn ghost" style="flex:.5">⋯</span></div>
+</div></div>
+<div class="callout" data-n="1" style="left:16px;top:96px">Stuknięty slot unosi się i ma jasny obwód, ramka rzadkości zostaje</div>
+<div class="callout" data-n="2" style="left:16px;top:160px">56 px na palec; znaczniki w rogach, nie nad środkiem ikony</div>
+<div class="callout" data-n="3" style="left:16px;top:224px">Puste miejsca ciemniejsze, nie migają</div>
+</div><script src="../_kit/kit.js"></script><script src="sloty.js"></script></body></html>

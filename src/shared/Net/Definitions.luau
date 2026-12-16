@@ -298,7 +298,8 @@ local Definitions: { [string]: Definition } = {
 	-- story) / follow (true) or stop following (false) a quest in the tracker: (key) / (key, on) -> (ok, errKey?)
 	QuestLead = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
 	QuestFollow = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" } },
-	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
+	-- (npcId, choiceIndex?) Q-nagrody: the index of the chosen reward item of a story quest with reward.choice
+	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer?" } },
 	-- (contract index) powroty: a done contract the backpack had no room for, paid anywhere (done ones pay at once)
 	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
 	-- powroty 2026-12-15: the Daily / weekly chest (once Daily.PER_DAY / Weekly.PER_WEEK are paid, anywhere) and one
@@ -312,7 +313,11 @@ local Definitions: { [string]: Definition } = {
 	-- for, anywhere)
 	WeeklyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (weekly contract index)
 	BossContractClaim = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- () the week's boss contract
-	QuestCompleted = { kind = "event", dir = "s2c" }, -- (titleKey, args?) big message + sound
+	-- (titleKey, args?, reward?) big message + sound; Q-nagrody: `reward` = Logic/StoryRewards.Summary (the reward
+	-- banner of a hand-in outside the conversation window)
+	QuestCompleted = { kind = "event", dir = "s2c" },
+	-- Q-nagrody: (Logic/StoryRewards.Card) the chapter card after the hand-in that ends a story chapter
+	ChapterDone = { kind = "event", dir = "s2c" },
 	-- S101b: (questId, choiceId) the player's answer on a quest page (Logic/Dialogue.canSay, quests.said)
 	QuestSay = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
 	-- S102: (sceneId) the client finished or skipped a queued story cutscene
@@ -602,6 +607,10 @@ local Definitions: { [string]: Definition } = {
 	DepositUpgrade = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- +Config.Deposit.upgradeSlots for gold
 	DepositGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the character's gold)
 	WithdrawGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the vault's gold)
+
+	-- Q-zasadzki (AmbushService): a foe of an escort's ambush shouts (monster model, locale key); CompanionController
+	-- says it in a bubble over its head
+	AmbushCry = { kind = "event", dir = "s2c" },
 }
 
 return table.freeze(Definitions)

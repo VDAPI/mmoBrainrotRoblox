@@ -32,9 +32,40 @@ HudBar.VIEWS = table.freeze(views)
 local LEGACY: { [string]: string } = { settings = "menu" }
 
 -- The pinned views of an account without a saved bar (and after a reset): the most used windows first (the backpack
--- with the character's equipment and statistics, the skills, the journal, the world map), the party and the guild,
--- the Dragon Shop and the gear (the settings). On a 1920-wide PC layer all eight stand on the bar beside the "⋯".
-HudBar.DEFAULT = table.freeze({ "inventory", "skills", "quests", "map", "party", "guild", "premium", "menu" })
+-- with the character's equipment and statistics, the skills, the journal, the world map), the party and the guild.
+-- HUD R02 (owner question 6, hud.minimapa P1): six views; the ☰ (every other view) and the gear stand after them on
+-- their own, so neither the Dragon Shop nor the gear is a default pin any more (the shop is the ☰'s "Rewards" row).
+HudBar.DEFAULT = table.freeze({ "inventory", "skills", "quests", "map", "party", "guild" })
+
+-- HUD R02 (P6): the gear (the settings window) always stands last on the belt, after the ☰; it is never a pin of its
+-- own (a bar saved with it keeps it in the list, the belt skips it: HudBar.beltPins).
+HudBar.GEAR = "menu"
+
+-- HUD R02 (hud.minimapa, the ☰ list): its groups in order and the group of every view but the gear.
+HudBar.GROUPS = table.freeze({ "character", "social", "rivalry", "rewards" })
+HudBar.GROUP_OF = table.freeze({
+	inventory = "character",
+	skills = "character",
+	quests = "character",
+	map = "character",
+	mounts = "character",
+	wardrobe = "character",
+	emotes = "character",
+	guild = "social",
+	party = "social",
+	friends = "social",
+	mail = "social",
+	arena = "rivalry",
+	rankings = "rivalry",
+	bloodmoon = "rivalry",
+	achievements = "rivalry",
+	premium = "rewards",
+	season = "rewards",
+	login = "rewards",
+	vip = "rewards",
+	vipRecall = "rewards",
+	whatsnew = "rewards",
+} :: { [string]: string })
 
 -- At most this many ids in a saved bar (every view fits).
 HudBar.MAX = #views
@@ -202,6 +233,48 @@ function HudBar.rows(
 		end
 	end
 	return row1, row2, overflow, more
+end
+
+-- HUD R02 (P6): the pinned views a belt shows: the saved bar without the gear (it has its own fixed cell).
+function HudBar.beltPins(pinned: { string }): { string }
+	local out: { string } = {}
+	for _, id in pinned do
+		if id ~= HudBar.GEAR then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+-- HUD R02 (P6): the belt in `width` px: the pinned views, a separator `sep` px wide, then `fixed` cells that always
+-- show (the ☰ and the gear), so they never wander into a second row or a dropdown. The pinned views the first row has
+-- no room for go on in the second row (`width2`, 0 = none), and what fits neither is listed under the ☰. Returns the
+-- first row's views, the second row's and the rest.
+function HudBar.belt(
+	pinned: { string },
+	width: number,
+	width2: number,
+	icon: number,
+	gap: number,
+	fixed: number,
+	sep: number
+): ({ string }, { string }, { string })
+	local room = width - fixed * (icon + gap) - sep
+	local real = HudBar.slots(room, icon, gap)
+	local real2 = HudBar.slots(width2, icon, gap)
+	local row1: { string } = {}
+	local row2: { string } = {}
+	local rest: { string } = {}
+	for i, id in pinned do
+		if i <= real then
+			table.insert(row1, id)
+		elseif i <= real + real2 then
+			table.insert(row2, id)
+		else
+			table.insert(rest, id)
+		end
+	end
+	return row1, row2, rest
 end
 
 -- The bar's width in px for `cells` icons (the "⋯" counted).

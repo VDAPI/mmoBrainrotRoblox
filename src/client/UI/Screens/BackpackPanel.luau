@@ -23,6 +23,9 @@
 -- while a merchant or the deposit is open; shop audit 2026-12-15 (P4): on touch, with items marked on a trader's Sell
 -- tab, the bar starts with the sale (the coin, the total, "Sprzedaj (n)"); "Sortuj" waits for the end of a trade; the four filters stay ("Mikstury"
 -- only potions and the like, scrolls, stones and the rod under "Materiały i inne").
+-- R02 (hud.sloty): each slot shows the "new" ✽ and the "better than worn" ▲ (ItemSlot reads UI/SlotMarks on "inv:*"
+-- slots); the grid keeps Theme.RarityFrame.Ring of padding so the state ring outside a slot is never cut by the
+-- scrolling grid.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -42,6 +45,7 @@ local ItemTooltip = require(script.Parent.Parent.Components.ItemTooltip)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Products = require(ReplicatedStorage.Shared.Data.Products)
+local SlotMarks = require(script.Parent.Parent.SlotMarks)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
@@ -82,6 +86,8 @@ local GAP = GearLayout.BACKPACK.gap
 local NOMINAL = { w = 500, h = 640 }
 local BUTTON_WIDTH = 120
 local NUMERALS = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII" }
+-- R02: the grid's padding: room for the state ring outside the first column and row (Theme.RarityFrame.Ring)
+local GRID_PAD = math.max(GearLayout.BACKPACK.padLeft, Theme.RarityFrame.Ring)
 
 -- Owner 2026-12-15: "Mikstury" are only what one drinks or eats; scrolls, stones and the rod go with the materials.
 local FILTERS: { [string]: { [string]: boolean }? } = {
@@ -191,6 +197,11 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 		local index = use(selectedIndex)
 		local inv = use(inventory)
 		return if index and inv then inv[tostring(index)] else nil
+	end)
+	-- R02: a tapped / selected item is seen (UI/SlotMarks)
+	scope:Observer(selectedItem):onChange(function()
+		local i = Fusion.peek(selectedItem)
+		SlotMarks.seen(if i then i.uid else nil)
 	end)
 
 	-- S134f: a slot listens to its own key only (a diff of slot "17" does not touch slot "5"); a sort or a
@@ -964,14 +975,15 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 					FillDirectionMaxCells = BackpackPages.COLUMNS,
 				}),
 				scope:New("UIPadding")({
-					PaddingTop = UDim.new(0, 4),
-					PaddingLeft = UDim.new(0, GearLayout.BACKPACK.padLeft),
+					PaddingTop = UDim.new(0, GRID_PAD),
+					PaddingLeft = UDim.new(0, GRID_PAD),
 					PaddingRight = scope:Computed(function(use): UDim
 						return UDim.new(
 							0,
 							if use(touch) then GearLayout.BACKPACK.padRight else GearLayout.BACKPACK.pcPadRight
 						)
 					end),
+					PaddingBottom = UDim.new(0, GRID_PAD),
 				}),
 				grid :: any,
 			},

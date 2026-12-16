@@ -327,6 +327,7 @@ T.describe("Balance S146: Warrior and Cleric", function()
 	end)
 	T.it("the bar: every reference build casts at most 8 actives at each metric level", function()
 		local SkillData = require("../src/shared/Data/Skills")
+		local HunterRules = require("../src/shared/Data/HunterRules")
 		for _, classId in { "Warrior", "Cleric", "Hunter", "Mage" } do
 			T.expect(SkillModel.BAR_CLASSES[classId]).toBe(true)
 			for _, build in SkillModel.builds(classId) do
@@ -338,7 +339,10 @@ T.describe("Balance S146: Warrior and Cleric", function()
 					local bar = SkillModel.barOf(sp) :: { [string]: boolean }
 					local n = 0
 					for id in bar do
-						n += 1
+						-- Hunter A P8: a direction's skill (Hunter's Snare, Dive) has its own button beside the bar
+						if not HunterRules.DIRECTION_SKILLS[id] then
+							n += 1
+						end
 						T.expect({ build.key, L, id, (SkillData.get(id) :: any).type ~= "passive" })
 							.toEqual({ build.key, L, id, true })
 					end
@@ -1886,18 +1890,24 @@ T.describe("Skill model (S85)", function()
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
 					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0 (a TreeDef
-					-- class, Hunter A P6a): the first trunk point picks the direction for good
+					-- class, Hunter A P6a): the first trunk point picks the direction for good; the class base buys no
+					-- node (Hunter A P8: the character before its direction, SkillModel.builds)
 					local tree = Paths.treeOf(classId) ~= nil
-					local early = if tree then build.pathId or Paths.pathsOf(classId)[1].id else nil
+					local early = if tree and not (build.base and classId == "Hunter")
+						then build.pathId or Paths.pathsOf(classId)[1].id
+						else nil
 					if not (tree and build.base) then
 						T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(early)
 					end
 					local at20 = SkillModel.character(build, 20)
 					-- a TreeDef rank costs node.cost: up to cost - 1 points may wait for the next node
 					local slack = if tree then 7 else 0
+					if tree and build.base and classId == "Hunter" then
+						-- Hunter A P8: the Hunter's base buys no node (SkillModel.builds)
+						T.expect({ build.key, at100.spent }).toEqual({ build.key, 0 })
 					-- a tree class's base build holds only the first trunk node (SkillModel.BASE rows); the Cleric's 1-point
 					-- nodes leave more than the slack there, and the base is a reference, not a build to fill
-					if
+					elseif
 						not (tree and build.base)
 						and Paths.pointsFor(classId, 20) - at20.spent > slack
 						and #at20.unbought == 0
@@ -1911,10 +1921,18 @@ T.describe("Skill model (S85)", function()
 						if not (tree and build.base) then
 							T.expect(Paths.mainOf(at20.character)).toBe(early)
 						end
-						local rows = SkillModel.BASE[classId].rows
+						local spec = SkillModel.BASE[classId]
+						local rows = spec.rows
 						for nodeId in at100.character.path.nodes do
-							local _, _, row = Paths.findNode(nodeId)
-							if (row or 99) > rows then
+							local _, path, row = Paths.findNode(nodeId)
+							-- drzewka 2.0: a tree class's base may reach its trunk rows up to spec.treeLevel (Mage)
+							local over = if tree
+									and spec.treeLevel
+									and path
+									and row
+								then (path :: any).rows[row].level > spec.treeLevel
+								else (row or 99) > rows
+							if over then
 								error(`{classId} base buys {nodeId} in row {row}`, 0)
 							end
 						end
@@ -2095,6 +2113,7 @@ local Combat = require("../src/shared/Data/Combat")
 local BuffCategories = require("../src/shared/Data/BuffCategories")
 local Damage = require("../src/shared/Logic/Damage")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
+local HunterMarksman = require("../src/shared/Logic/HunterMarksman")
 
 local function near1(a: number, b: number, rel: number?): boolean
 	return math.abs(a - b) <= (rel or 0.01) * math.max(1e-9, math.abs(b))
@@ -2494,11 +2513,16 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			-- nothing before the first check, control right after it
 			T.expect(rooted(only(poacher, "frostTrap"), delay + check - 0.06)).toBe(0)
 			T.expect(rooted(only(poacher, "frostTrap"), delay + check + 0.3) > 0).toBe(true)
+			-- Hunter A P8: Hunter's Snare (the direction's button) takes the Trapper's skill points first, so Venom Snare
+			-- has its pulling breakpoint (rank 5) from 50
 			local snare = only(poacher, "venomSnare")
-			local sDef, sBp = effective(SkillModel.player(snare, L), "venomSnare")
+			local sDef, sBp = effective(SkillModel.player(snare, 55), "venomSnare")
 			T.expect(Skills.pullRadius(sDef, sBp) > 0).toBe(true)
 			local sDelay = SkillMotions.hitDelay("venomSnare")
-			T.expect(rooted(snare, sDelay + check + pull - 0.06)).toBe(0)
+			T.expect(SkillModel.fight(SkillModel.player(snare, 55), {
+				targets = { B.monster(B.GENERIC, 55) },
+				seconds = sDelay + check + pull - 0.06,
+			}).controlled).toBe(0)
 			T.expect(sp.p ~= nil).toBe(true)
 			-- control share is a union of the windows (never above 1); a boss takes no notBoss root
 			local m = SkillModel.metrics(SkillModel.byKey("trapper.poisoner"), 100)
@@ -2557,7 +2581,11 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			local b = only(kingslayer, "heartseeker")
 			local sp = SkillModel.player(b, L)
 			local def, _, rank = effective(sp, "heartseeker")
+			-- Hunter A P8: King's Arrow (the Kingslayer's 40) shortens the S3's aim (SkillService.cast)
 			local castTime = def.castTime :: number
+			if (sp.pathHooks.marksKingsArrow or 0) > 0 then
+				castTime = HunterMarksman.aimTime(castTime)
+			end
 			local r = SkillModel.fight(
 				sp,
 				{ targets = { B.monster(B.GENERIC, L) }, seconds = castTime - 0.06, unlimited = true }
@@ -2592,7 +2620,21 @@ T.describe("SkillModel: class mechanics (S86)", function()
 		function()
 			local arc = SkillModel.byKey("arcanist.arcanistBoss")
 			local L = 100
-			local b = only(arc, "arcaneTorrent")
+			-- drzewka 2.0: Arcane Torrent is the Executor's skill (row 40); the reference builds take the Duelist, so the
+			-- test build buys the trunk and the Executor up to it
+			local b = only(arc, "arcaneTorrent", {
+				nodes = {
+					{ "arcanist_arcaneDischarge", 1 },
+					{ "arcanist_recoup", 1 },
+					{ "arcanist_resonance", 1 },
+					{ "arcanist_brand", 1 },
+					{ "arcanist_invocation", 1 },
+					{ "arcanist_manaWell", 1 },
+					{ "arcanist_execution", 1 },
+					{ "arcanist_pierce", 1 },
+					{ "arcanist_arcaneTorrent", 1 },
+				},
+			})
 			-- lightning: on one target the weapon element adds nothing to the ticks (fire would burn, ice chill); the
 			-- runestaff's Runic Seal off (it lights after 1.5 s of standing and would raise the later ticks)
 			local sp =
@@ -2741,8 +2783,11 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			-- S90 (DECYZJE): Full Draw within 2 points: traitTerms gives every offensive cast one boosted swing at
 			-- the full attack speed; the fight loses ~12% of them (a cast refreshes the draw before the next swing)
 			-- and swings less blocked by aiming with the S90 Hunter, so the gap is 0.011-0.019 (the fight decides)
+			-- Hunter A P8 (DECYZJE): the Drzewka 2.0 Kingslayer casts more between its swings (King's Arrow's short
+			-- aim, the S3 every 10-31 s) and One Shot takes 5 % of every other hit from 82, so the fight keeps fewer of
+			-- traitTerms' boosted swings: 0.020-0.032 (P6a already 0.021)
 			for _, id in { "powerLens", "fullDraw" } do
-				local tolerance = if id == "fullDraw" then 0.02 else 0.01
+				local tolerance = if id == "fullDraw" then 0.035 else 0.01
 				for _, L in { 45, 70, 100 } do
 					local row = SkillModel.traitRow(id, L, 1, 0)
 					if math.abs(row.model - row.measured) > tolerance then
@@ -3295,4 +3340,25 @@ T.describe("Energy potions matter (S158)", function()
 			end
 		end
 	end)
+end)
+
+-- drzewka 2.0 (owner 2026-12-16): Last Drop stays; with it the mana comes back in combat only from Evocation and
+-- Recoup, so T-SK4 of the Executor boss build (Last Drop from 72) counts those two and is finite.
+T.describe("Drzewka 2.0 Mage: Last Drop T-SK4", function()
+	T.it(
+		"the Executor boss build with Last Drop has a finite T-SK4: mana comes only from Evocation and Recoup",
+		function()
+			-- owner 2026-12-16: T-SK4 of a Last Drop build counts the returns of Evocation and Recoup (not infinity);
+			-- the arcanistBoss T-SK4 rows stay report-only (DECYZJE "Drzewka 2.0 Mag: decyzje właściciela")
+			local SkillModel = (require :: any)("./SkillModel")
+			local build = SkillModel.build("arcanist.arcanistBoss", "Mage")
+			for _, L in { 72, 84, 100 } do
+				T.expect({ L, SkillModel.character(build, L).character.path.nodes.arcanist_lastDrop }).toEqual({ L, 1 })
+				local m = SkillModel.metrics(build, L)
+				T.expect({ L, m.regen }).toEqual({ L, 0 })
+				T.expect({ L, m.returns > 0 }).toEqual({ L, true })
+				T.expect({ L, m.tsk4 > 0 and m.tsk4 < math.huge }).toEqual({ L, true })
+			end
+		end
+	)
 end)

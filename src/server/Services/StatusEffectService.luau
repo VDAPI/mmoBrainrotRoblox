@@ -56,6 +56,7 @@ local SkillData = require(Shared.Data.Skills)
 local Spring = require(Shared.Logic.Spring)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
+local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 local WarriorHooks = require(Shared.Logic.WarriorHooks)
 local WarriorRules = require(Shared.Data.WarriorRules)
 local Rng = require(Shared.Logic.Rng)
@@ -149,6 +150,10 @@ local DEBUFFS = {
 	sighted = true, -- S77: Draw a Bead, the source's crit on the bearer (FromSource); never the bearer's stats
 	chill = true, -- S141 (Logic/Chill): the source's chill counter (StacksFrom / TakeStacks)
 	deepChill = true, -- S141: the source's Deep Chill on a boss: +% damage from that player (SourceValue)
+	-- drzewka 2.0 Mag (Runist): fear = disabled like a stun, silence = no skills / abilities, anchor = no dash
+	fear = true,
+	silence = true,
+	anchor = true,
 	challenged = true, -- Warrior tree A (Duel, WarriorService): the source's challenged enemy
 	exposedCrit = true, -- Kapłan A (pakiet J, Doom): +% crit chance for every attacker's hits on the bearer (Max)
 	torment = true, -- Hunter A P4 (Dive's Torment): only its healCut (HealCut), no stats
@@ -167,7 +172,10 @@ local PUBLISH_INTERVAL = 1
 -- S63: publication state per entity id: refresh waiting, last publish (server time), last text per model.
 local pending: { [string]: boolean } = {}
 local lastPublish: { [string]: number } = {}
-local lastEncoded: { [string]: { model: Instance, text: string?, sources: string?, owners: string? } } = {}
+local lastEncoded: {
+	[string]: { model: Instance, text: string?, sources: string?, from: string?, owners: string? },
+} =
+	{}
 
 local function forget(id: string)
 	effects[id] = nil
@@ -201,6 +209,7 @@ local function publish(entity: any)
 	local list = effects[id]
 	local listed: { EffectStack.Listed } = {}
 	local sourced: { EffectStack.Sourced } = {}
+	local origins: { EffectStack.Origin } = {}
 	local owned: { EffectStack.Owned } = {} -- walka-C: who applied what (monsters only)
 	local monster = entity.kind == "monster"
 	if list then
@@ -225,6 +234,12 @@ local function publish(entity: any)
 				skillId = effect.skillId,
 			})
 			table.insert(sourced, { kind = effect.kind, expiresAt = effect.expiresAt, skillId = effect.skillId })
+			table.insert(origins, {
+				kind = effect.kind,
+				expiresAt = effect.expiresAt,
+				appliedAt = effect.appliedAt,
+				sourceKey = effect.sourceKey,
+			})
 			if monster then
 				table.insert(owned, { kind = effect.kind, expiresAt = effect.expiresAt, sourceKey = effect.sourceKey })
 			end
@@ -232,12 +247,22 @@ local function publish(entity: any)
 	end
 	local text = EffectStack.encode(listed, t)
 	local sources = EffectStack.encodeSources(sourced, t)
+	local from = EffectStack.encodeFrom(origins, t)
 	local owners = if monster then EffectStack.encodeOwners(owned, t) else nil
 	local last = lastEncoded[id]
-	if last and last.model == model and last.text == text and last.sources == sources and last.owners == owners then
+	if
+		last
+		and last.model == model
+		and last.text == text
+		and last.sources == sources
+		and last.from == from
+		and last.owners == owners
+	then
 		return
 	end
-	lastEncoded[id] = { model = model, text = text, sources = sources, owners = owners }
+	lastEncoded[id] = { model = model, text = text, sources = sources, from = from, owners = owners }
+	-- HUD R02 efekty: who applied each kind and when, before the list (the icons read both on the list's change)
+	model:SetAttribute("EffectFrom", from)
 	model:SetAttribute("EffectBy", owners) -- walka-C: the target frame's "mine" (EffectStack.encodeOwners)
 	-- owner 2026-12-07: the skills behind the kinds first, so the client's aura picks its look with the new list
 	model:SetAttribute("EffectSources", sources)
@@ -247,7 +272,7 @@ end
 -- Kinds that change the player's stats (StatService modifier source) and walk speed.
 local STAT_KINDS: { [string]: boolean } = { statBuff = true, attackSlow = true, expired = true, cleanse = true }
 local MOVE_KINDS: { [string]: boolean } =
-	{ slow = true, root = true, stun = true, freeze = true, expired = true, cleanse = true }
+	{ slow = true, root = true, stun = true, freeze = true, fear = true, expired = true, cleanse = true }
 
 local function changed(entity: any, kind: string)
 	publish(entity)
@@ -309,7 +334,7 @@ local function fireEnd(entity: any, effect: Effect)
 	local onEnd = effect.onEnd
 	effect.onEnd = nil
 	if onEnd then
-		task.spawn(onEnd, entity, effect.initial or 0, math.max(0, effect.value))
+		task.spawn(onEnd, entity, effect.initial or 0, math.max(0, effect.value)) -- drzewka 2.0: Runist shields read the rest
 	end
 end
 
@@ -329,8 +354,16 @@ end
 
 -- Effects shortened in PvP (S63: attack slow too, STATY 8).
 -- S65: frostbite lives as long as the ice slow that set it, so PvP halves it the same way.
-local CROWD_CONTROL: { [string]: boolean } =
-	{ stun = true, root = true, slow = true, freeze = true, attackSlow = true, frostbite = true }
+local CROWD_CONTROL: { [string]: boolean } = {
+	stun = true,
+	root = true,
+	slow = true,
+	freeze = true,
+	attackSlow = true,
+	frostbite = true,
+	fear = true,
+	silence = true,
+}
 
 -- S143: what Unstoppable (full Fury) keeps off a player; knockbacks are kept off in Skills/Context.
 local UNSTOPPABLE: { [string]: boolean } = { stun = true }
@@ -342,6 +375,15 @@ local berserkerRng = Rng.new()
 -- service never requires CombatService (CombatService depends on it, S53). Default: every hook is 0.
 local hookOf: (player: Player, id: string) -> number = function(_player: Player, _id: string): number
 	return 0
+end
+
+-- Czempion (WarriorService): crowd control filters on players, fn(player, kind, duration (after the PvP rule),
+-- options, pvp (the source is another player)) -> the new duration (0 = kept off). None registered = no change.
+export type CcFilter = (player: Player, kind: string, duration: number, options: ApplyOptions, pvp: boolean) -> number
+local ccFilters: { CcFilter } = {}
+
+function StatusEffectService.RegisterCcFilter(fn: CcFilter)
+	table.insert(ccFilters, fn)
 end
 
 -- Applies (or refreshes) an effect. True when it was applied; callers may ignore the result.
@@ -398,6 +440,19 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 		-- (items and skills); the bases computed elsewhere never contain Combat.pvpModifier.
 		if tickAmount and DOT_KINDS[kind] then
 			tickAmount = Traits.pvpTick(tickAmount)
+		end
+	end
+	-- Czempion (WarriorService): the player's own rules on crowd control (Will to Fight, Unbending, immunity windows,
+	-- Shield Reflect) after the PvP rule; a filter returning 0 keeps the effect off
+	if #ccFilters > 0 and CROWD_CONTROL[kind] and entity.kind == "player" and entity.player then
+		if options.source ~= entity.player then
+			local pvp = options.source ~= nil
+			for _, filter in ccFilters do
+				duration = filter(entity.player, kind, duration, options, pvp)
+			end
+			if duration <= 0 then
+				return false
+			end
 		end
 	end
 	-- Warrior tree A (Data/WarriorRules.bleedStacks): the source's bleedStacks hook lets its bleeds stack instead of
@@ -562,6 +617,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	if kind == "stun" and source and not options.spreadCopy then
 		StatusEffectService.Stunned:Fire(entity, source, options.duration)
 	end
+	TreeHooks.onStatusApplied(entity, kind, options :: any, source) -- drzewka 2.0
 	return true
 end
 
@@ -974,7 +1030,9 @@ function StatusEffectService.Consume(entity: any, kind: string): number?
 end
 
 function StatusEffectService.IsDisabled(entity: any): boolean
-	return StatusEffectService.Has(entity, "stun") or StatusEffectService.Has(entity, "freeze")
+	return StatusEffectService.Has(entity, "stun")
+		or StatusEffectService.Has(entity, "freeze")
+		or StatusEffectService.Has(entity, "fear") -- drzewka 2.0 Mag (Runist's Rune Circle, fire)
 end
 
 function StatusEffectService.IsRooted(entity: any): boolean
@@ -1147,6 +1205,13 @@ end
 -- S143 (Unstoppable, DESIGN-18 §6.2): at full Fury the unstoppable hook keeps stuns (Apply) and knockbacks
 -- (Skills/Context) off the player.
 function StatusEffectService.Unstoppable(player: Player): boolean
+	-- Strażnik (Warrior tree A, Unyielding): no stuns or knockbacks while the player's own Last Bastion runs
+	if hookOf(player, "bastionUnyielding") > 0 then
+		local entity = playerEntity(player)
+		if entity and StatusEffectService.HasSkillFrom(entity, player, WarriorRules.unyielding.skill) then
+			return true
+		end
+	end
 	local hook = hookOf(player, "unstoppable")
 	if hook <= 0 then
 		return false

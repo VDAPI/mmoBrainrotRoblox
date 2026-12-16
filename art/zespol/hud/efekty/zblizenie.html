@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../_kit/kit.css">
+<link rel="stylesheet" href="efekty.css">
+<style>
+.st{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.st figure{margin:0;width:122px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.st figcaption{font-size:14px;color:var(--muted);text-align:center;max-width:122px}
+.gray{filter:grayscale(1)}
+.big .pill{transform:scale(1.4);transform-origin:center}
+.big .pill.sec,.big .pill.cnt,.big .cap .pill.min{transform:translateX(-50%) scale(1.4)}
+.big .tbar{height:8px;bottom:-14px}
+</style></head><body>
+<div class="sheet" style="height:730px">
+  <h1>Efekty: stany ikony (×2)</h1>
+  <p class="sub">Kształt mówi „dobre / złe”, kolor to potwierdza. Symbole rycinowe z hud.ikony (sk_*.svg).</p>
+  <div class="cols c2">
+    <div class="cell"><h3>Dobre i złe, ten sam symbol</h3>
+      <div class="st">
+        <figure><span class="ef good" data-s="64" data-i="sk_shield"></span><figcaption>Osłona (dobre)</figcaption></figure>
+        <figure><span class="ef bad" data-s="64" data-i="sk_shield"></span><figcaption>Rozbity pancerz (złe)</figcaption></figure>
+        <figure><span class="ef good" data-s="64" data-i="sk_fire"></span><figcaption>Tarcza żaru</figcaption></figure>
+        <figure><span class="ef bad" data-s="64" data-i="sk_fire"></span><figcaption>Podpalenie</figcaption></figure>
+      </div></div>
+    <div class="cell"><h3>Ten sam rząd bez koloru (daltonizm)</h3>
+      <div class="st gray">
+        <figure><span class="ef good" data-s="64" data-i="sk_shield"></span><figcaption>zaokrąglone = dobre</figcaption></figure>
+        <figure><span class="ef bad" data-s="64" data-i="sk_shield"></span><figcaption>ścięte rogi = złe</figcaption></figure>
+        <figure><span class="ef good" data-s="64" data-i="sk_fire"></span><figcaption>&nbsp;</figcaption></figure>
+        <figure><span class="ef bad" data-s="64" data-i="sk_fire"></span><figcaption>&nbsp;</figcaption></figure>
+      </div></div>
+  </div>
+  <h2>Czas i liczniki</h2>
+  <div class="cell big"><div class="st">
+    <figure><span class="ef bad" data-s="64" data-i="sk_poison" data-t="100"></span><figcaption>złe, świeże: pełny pasek</figcaption></figure>
+    <figure><span class="ef bad" data-s="64" data-i="sk_poison" data-t="50"></span><figcaption>połowa, bez liczby</figcaption></figure>
+    <figure><span class="ef bad" data-s="64" data-i="sk_poison" data-t="20" data-sec="7"></span><figcaption>ostatnie 10 s: liczba</figcaption></figure>
+    <figure><span class="ef bad end" data-s="64" data-i="sk_poison" data-t="6" data-sec="2"></span><figcaption>ostatnie 3 s: błysk</figcaption></figure>
+    <figure><span class="ef good" data-s="64" data-i="sk_heal" data-p="50"></span><figcaption>dobre: wycinek</figcaption></figure>
+    <figure><span class="ef good lasting" data-s="64" data-i="sk_arrow"></span><figcaption>trwały: przerywana ramka</figcaption></figure>
+    <figure><span class="ef good" data-s="64" data-i="rage" data-cnt="7/10"></span><figcaption>Furia: liczba zamiast kresek</figcaption></figure>
+    <figure><span class="ef bad" data-s="64" data-i="sk_poison" data-t="70" data-stk="3"></span><figcaption>stosy: złota pigułka</figcaption></figure>
+  </div></div>
+  <h2>Na dłużej: kapsuła</h2>
+  <div class="cell big" style="display:flex;gap:44px;align-items:center">
+    <span class="cap" data-s="72" data-q="80" data-min="24m" data-plus="+3"></span>
+    <span class="cap" data-s="72" data-q="6" data-min="2m"></span>
+    <div style="font-size:15px;color:var(--muted);max-width:640px">Pierścień ubywa przez 30 minut, napis w minutach („24m”), nie tyka co sekundę. Ostatnie 2 minuty: napis jaśnieje i jeden toast „Błogosławieństwo kończy się”. „+3” = eliksiry i bonus powrotu.</div>
+  </div>
+</div>
+<script src="../_kit/kit.js"></script><script src="efekty.js"></script>
+</body></html>

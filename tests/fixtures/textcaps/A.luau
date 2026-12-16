@@ -19,5 +19,9 @@ return {
 		{ pattern = "^effect%.detail%.", surface = "tooltipCompact" },
 		{ pattern = "^effect%.fromSkill$", surface = "tooltipCompact" },
 	},
-	known = {},
+	known = {
+		-- walka-C (merge 2026-12-15; HUD R02 merge: read by Hud/EffectIcons' names now, so package A's): the effect
+		-- tip's "who: skill" line (UI/EffectTip), two sample names; it wraps inside the tip
+		["effect.fromSkill"] = { chars = 34 },
+	},
 }

@@ -207,7 +207,7 @@ function GuildController.Init(registry)
 	WindowManager.Register({
 		id = "guild",
 		titleKey = "window.guild.title",
-		size = Vector2.new(940, 700),
+		size = WindowManager.Size("M"), -- HUD R02: was 940 x 700
 		hotkey = Enum.KeyCode.G,
 		build = function(s)
 			return GuildWindow(s, {

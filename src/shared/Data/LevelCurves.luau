@@ -34,12 +34,12 @@ local Data: LevelCurvesData = {
 			{ 25, 1.02 },
 			{ 30, 1.04 },
 			{ 40, 1.08 },
-			{ 45, 1.096 },
-			{ 50, 1.3 },
-			{ 55, 1.4 },
-			{ 60, 1.55 },
-			{ 70, 1.865 },
-			{ 100, 2.1 },
+			{ 45, 1.22 },
+			{ 50, 1.41 },
+			{ 55, 1.47 },
+			{ 60, 1.5 },
+			{ 70, 1.6 },
+			{ 100, 1.95 },
 		},
 		-- Mana flow (owner 2026-12-11: "at 100 the Mage's spells cost 50 mana out of 4000"). Every mana cost
 		-- (Skills.cost on top of "manaCost.<classId>", Skills.drain), the mana regeneration (StatCalc) and the returns per

@@ -1,32 +1,32 @@
 --!strict
--- Death screen (DESIGN §3.4): dimmed world, "You died", respawn countdown and "Respawn now" for Dragon
--- Shards (W28: only shards, cheap; "Top up" opens the shop when the balance is short). Visible while the state branch `death` exists. S22: once the countdown ends (or after a
--- paid skip) two choices replace it: "Respawn in the city" [1] and "Respawn here" [2] (in a dungeon: at its
--- entrance); without a choice the server picks the city at `deadline`. Keys 1 and 2 are local to this screen.
--- FIX 2026-10-15: "Respawn here" shows its gold price (`death.hereCost`) and is disabled without enough gold.
--- S121: "VIP respawn (free)" above the paid buttons while counting, only with VIP and a free respawn left today.
--- 2026-10-21 (owner: too many descriptions): every note is one short line; what the respawn protection does sits behind
--- an "i" (Components/InfoLine on iron).
--- Owner 2026-11-10 ("things covering each other"; UI plan package A): the content stands in the middle of the HUD's
--- layer and shrinks to fit a short one (a phone's layer is ~436 high; at 45 % its 440 px ran over the top bar).
--- Owner 2026-11-10 ("too much text"; UI plan package A, a button at most 18 characters): the choices answer "Where do you
--- want to respawn?" by the place ("City (free)", "Here (◉ 120)", "Dungeon entrance"), the skip says "Now for 5 ◆";
--- the keys 1 and 2 stand in front of the choices only where a keyboard is (the code adds them, not the texts).
--- Final UI review 2026-11-10: the content's size is Logic/HudZones.DEATH, and while the player is dead it is handed to
--- UI/HudCover (SetDeath): the message band keeps its alert line, toasts and a phone's M line off it, and what waits
--- comes after the screen closes (the killer's toast of a PvP death among them).
--- walka-F (audyt walka-smierc): the screen comes Config.DeathRecap.screenDelay s after death (the body falls first) with
--- the world greying (a ColorCorrectionEffect of its own in Lighting) and the low bell (Sfx ui.death). The "Defeated
--- by..." card (`death.recap`, Logic/DeathRecap): who with level and rank, the finishing blow, one tip, the last blows
--- under an (i). One step: the places show from the start, the picked one (`death.chosen`) acts when the countdown ends;
--- the skip for ◆ (or the VIP one instead) is a small button below. "Here" says where you really stand up
--- (`death.place`); a party Cleric near the body (`death.cleric`) shows "can resurrect you" with "Wait" (DeathWait).
--- Audit lochy-R01 P1 (owner 2026-12-15): in a running boss fight with comebacks left the dungeon choice reads "Back to
--- the fight (2)" (the comebacks left, the live count of the boss branch); without any, the entrance as before.
--- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): after a PvP death the "Defeated by a player" card (Hud/KillerCard,
--- state `pvpDeath`) stands in the recap card's place; the content is HudZones.DEATH.card taller while it shows
--- ("Ignore" hides it).
+-- Death screen (DESIGN §3.4). Visible while the state branch `death` exists.
+-- HUD R02 (hud.smierc, family A "iron and amber", owner 2026-12-15: smaller than the mock-up, no blood):
+-- one card (400 wide, Logic/HudZones.DEATH high) in the middle of the HUD layer: a lantern in a countdown ring that dims with the time left, the
+-- countdown, "You have fallen" in silver, who killed the character and where (`death.killer`, `killerKind`,
+-- `killerLv`, `mapId`; a death with no attacker names its cause), then an iron plate with four rivets: the cleric line
+-- (`death.reviver`, a living ally with a ready resurrection nearby), the two place tiles City / Here picked AT ONCE
+-- (P1: RespawnChoice during the countdown only picks, `death.pick`; the character rises at the pick when the countdown
+-- ends, the city by default; after the countdown a tile rises at once), the paid skip "Rise now" with its Dragon
+-- Shard price (W28; short: it opens the shop) or the free VIP respawn (S121) or the Blood Moon hint (S129), and the
+-- footer (1 HP and protection behind an "i", what the player owns). Keys 1 / 2 pick the tiles (local to this screen).
+-- The content is the HudZones.DEATH rectangle (scaled by HudZones.deathScale on a short layer), so the message band's
+-- zone tests see the real card. While the player is dead the card is handed to UI/HudCover
+-- (SetDeath): the message band keeps off it, and what waits comes after the screen closes.
+-- The world is dimmed in cold navy (no red on this screen). The lantern is the hudfx atlas (lantern_lit / dim / out)
+-- once its sheet has an id, else drawn in code.
 
+-- Audit lochy-R01 P1 (owner 2026-12-15; merged 2026-12-16): in a running boss fight with comebacks left the dungeon
+-- tile reads "Back to the fight (2)" (the live count of the boss branch); without any, the entrance as before.
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): after a PvP death the "Defeated by a player" card (Hud/KillerCard,
+-- state `pvpDeath`) stands between the head and the plate; the content is HudZones.DEATH.card taller while it shows
+-- ("Ignore" hides it).
+-- HUD R02 merge with walka-F (audyt walka-smierc, 2026-12-16): the server's model is walka-F's. The screen comes
+-- Config.DeathRecap.screenDelay s after death (the body falls first) with the world greying and the low bell; the
+-- killer line is the recap's "who" (`death.recap`, Logic/DeathRecap: name, rank badge, level), the next line its
+-- finishing blow, the last blows and the tip behind an (i) in the footer. One step: a tile picked during the countdown
+-- (`death.chosen`, the city by default) acts when it ends; "Here" says where you really stand up (`death.place`); a party
+-- Cleric near the body (`death.cleric`) shows in the cleric strip with "Wait" (DeathWait). Keys 1 / 2 only once the
+-- countdown is over (a skill key pressed a moment before death never picks a place).
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -37,13 +37,12 @@ local Workspace = game:GetService("Workspace")
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
-local CurrencyIcon = require(script.Parent.Parent.Parent.Components.CurrencyIcon)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
-local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local KillerCard = require(script.Parent.KillerCard)
+local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Scale = require(script.Parent.Parent.Parent.Scale)
@@ -52,21 +51,41 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Vip = require(ReplicatedStorage.Shared.Logic.Vip)
+local Wood = require(script.Parent.Parent.Parent.Wood)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
+local peek = Fusion.peek
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+type UsedAs<T> = Fusion.UsedAs<T>
 
-local RECAP = Config.DeathRecap
+-- Base sizes (HUD units at the base resolution): head + GAP + plate = HudZones.DEATH.h (440).
+local CARD_W = 400
+local HEAD_H = 196 -- ring, countdown, title, ornament, killer line, finishing blow
+local PLATE_H = 236 -- the iron plate with the cleric line, tiles, skip button and footer
+local GAP = 8
+local RING = 80 -- merge: 96 before the finishing blow's line
+local TILE_H = 58
+local Z = 52
 
-local function label(scope: Scope, props: { [string]: any }): Instance
-	local base = {
+-- Family A colours of this screen (cold navy dusk, silver title, amber accents; no red), from Theme roles.
+local SILVER_TOP = Theme.Iron.Text
+local SILVER_LOW = Theme.Iron.TextMuted
+local NAVY_SHADE = Theme.mix(Theme.Iron.Sunken, Theme.Shade, 0.5)
+local NAVY_MID = Theme.Iron.Sunken
+local RING_TRACK = Theme.Iron.Selected
+local DOT = Theme.Iron.TextMuted
+local FOOT_TEXT = Theme.mix(Theme.Iron.Text, Theme.Iron.TextMuted, 0.5)
+
+local function label(scope: Scope, props: { [any]: any }): Instance
+	local base: { [any]: any } = {
 		BackgroundTransparency = 1,
 		FontFace = Theme.Fonts.Body,
-		TextSize = Theme.TextSize.Body,
+		TextSize = Theme.TextSize.Small,
 		TextColor3 = Theme.Iron.Text,
-		ZIndex = 52,
+		ZIndex = Z,
 	}
 	for key, value in props do
 		base[key] = value
@@ -74,32 +93,17 @@ local function label(scope: Scope, props: { [string]: any }): Instance
 	return scope:New("TextLabel")(base :: any)
 end
 
--- package A: "[1] " / "[2] " in front of a choice where a keyboard is (the keys of this screen; no use on a phone).
-local function keyHint(key: number): string
-	return if UserInputService.KeyboardEnabled then `[{key}] ` else ""
-end
-
-local function escape(text: string): string
-	return (string.gsub(string.gsub(string.gsub(text, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
+-- Escapes a name for a rich-text label (a player's display name).
+local function escape(s: string): string
+	local out = s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+	return out
 end
 
 local function hex(color: Color3): string
 	return "#" .. color:ToHex()
 end
 
--- W28: the Dragon Currency icon at the left end of the paid respawn button (the text stays centred).
-local function withCurrency(scope: Scope, button: Instance): Instance
-	local icon = CurrencyIcon(scope, {
-		Currency = "dragon",
-		Surface = "iron",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 8, 0.5, 0),
-		Size = UDim2.fromOffset(22, 22),
-		ZIndex = 2,
-	})
-	icon.Parent = button
-	return button
-end
+local RECAP = Config.DeathRecap
 
 -- walka-F: the world greys while dead (a grade of its own; WorldController keeps the map's grade).
 local GREY_NAME = "DeathGrey"
@@ -130,6 +134,363 @@ local function greyWorld(on: boolean)
 	end
 end
 
+-- Countdown ring ------------------------------------------------------------------------------------------------
+
+-- One half of the amber arc: a clipping half holding the full ring, whose stroke gradient shows a half-plane rotated
+-- by `angle` (0 shows nothing of this half, 180 all of it).
+local function halfArc(scope: Scope, right: boolean, angle: UsedAs<number>): Instance
+	return scope:New("Frame")({
+		Name = if right then "ArcRight" else "ArcLeft",
+		Position = UDim2.fromScale(if right then 0.5 else 0, 0),
+		Size = UDim2.fromScale(0.5, 1),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		ZIndex = Z,
+		[Children] = {
+			scope:New("Frame")({
+				Position = UDim2.fromScale(if right then -1 else 0, 0),
+				Size = UDim2.fromScale(2, 1),
+				BackgroundTransparency = 1,
+				ZIndex = Z,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Color = Theme.Accent.Glow,
+						Thickness = 4,
+						[Children] = {
+							scope:New("UIGradient")({
+								Rotation = angle,
+								Transparency = if right
+									then NumberSequence.new({
+										NumberSequenceKeypoint.new(0, 0),
+										NumberSequenceKeypoint.new(0.5, 0),
+										NumberSequenceKeypoint.new(0.501, 1),
+										NumberSequenceKeypoint.new(1, 1),
+									})
+									else NumberSequence.new({
+										NumberSequenceKeypoint.new(0, 1),
+										NumberSequenceKeypoint.new(0.5, 1),
+										NumberSequenceKeypoint.new(0.501, 0),
+										NumberSequenceKeypoint.new(1, 0),
+									}),
+							}),
+						},
+					}),
+				},
+			}),
+		},
+	})
+end
+
+-- The lantern drawn in code (the atlas picture's stand-in): iron hook, cap and base, a glass body lit by the flame.
+local function codeLantern(scope: Scope, flame: UsedAs<number>): { Instance }
+	local iron = Theme.Iron.Selected
+	local ironDark = Theme.Iron.Sunken
+	local function piece(name: string, pos: UDim2, size: UDim2, color: Color3): Instance
+		return scope:New("Frame")({
+			Name = name,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = pos,
+			Size = size,
+			BackgroundColor3 = color,
+			BorderSizePixel = 0,
+			ZIndex = Z + 1,
+			[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 2) }),
+		})
+	end
+	return {
+		scope:New("Frame")({
+			Name = "Hook",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.fromScale(0.5, 0),
+			Size = UDim2.fromOffset(10, 10),
+			BackgroundTransparency = 1,
+			ZIndex = Z + 1,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				scope:New("UIStroke")({ Color = iron, Thickness = 2 }),
+			},
+		}),
+		piece("Cap", UDim2.new(0.5, 0, 0, 10), UDim2.fromOffset(34, 7), iron),
+		scope:New("Frame")({
+			Name = "Glass",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 17),
+			Size = UDim2.fromOffset(28, 34),
+			BackgroundColor3 = Theme.Plain,
+			BackgroundTransparency = scope:Computed(function(use): number
+				return 0.85 - 0.6 * use(flame)
+			end),
+			BorderSizePixel = 0,
+			ZIndex = Z + 1,
+			[Children] = {
+				scope:New("UIStroke")({ Color = ironDark, Thickness = 2 }),
+				scope:New("UIGradient")({
+					Rotation = 90,
+					Color = ColorSequence.new(Theme.Accent.Hot, Theme.Accent.Deep),
+				}),
+				scope:New("Frame")({
+					Name = "Bar",
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.fromScale(0.5, 0),
+					Size = UDim2.new(0, 2, 1, 0),
+					BackgroundColor3 = iron,
+					BorderSizePixel = 0,
+					ZIndex = Z + 3,
+				}),
+			},
+		}),
+		scope:New("Frame")({
+			Name = "Flame",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0, 38),
+			Size = scope:Computed(function(use): UDim2
+				local f = use(flame)
+				return UDim2.fromOffset(6 + 8 * f, 9 + 12 * f)
+			end),
+			BackgroundColor3 = Theme.Accent.EdgeLight,
+			BackgroundTransparency = scope:Computed(function(use): number
+				return 0.15 + 0.85 * (1 - use(flame))
+			end),
+			BorderSizePixel = 0,
+			ZIndex = Z + 2,
+			[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+		}),
+		piece("Base", UDim2.new(0.5, 0, 0, 51), UDim2.fromOffset(38, 6), iron),
+		piece("Foot", UDim2.new(0.5, 0, 0, 57), UDim2.fromOffset(22, 4), ironDark),
+	}
+end
+
+-- The lantern's atlas piece for a flame strength (lit / dim / out); nil while the sheet has no id.
+local function lanternArt(f: number): (string?, any)
+	local name = if f > 0.5 then "lantern_lit" elseif f > 0.02 then "lantern_dim" else "lantern_out"
+	return UiArt.regionArt(UiArt.hudFx(name))
+end
+
+-- The lantern: the atlas picture or the code drawing.
+local function lantern(scope: Scope, flame: UsedAs<number>): Instance
+	if lanternArt(1) ~= nil then
+		return scope:New("ImageLabel")({
+			Name = "Lantern",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(72, 72),
+			BackgroundTransparency = 1,
+			ZIndex = Z + 1,
+			Image = scope:Computed(function(use): string
+				local id = lanternArt(use(flame))
+				return id or ""
+			end),
+			ImageRectOffset = scope:Computed(function(use): Vector2
+				local _, r = lanternArt(use(flame))
+				return if r then Vector2.new(r.x, r.y) else Vector2.zero
+			end),
+			ImageRectSize = scope:Computed(function(use): Vector2
+				local _, r = lanternArt(use(flame))
+				return if r then Vector2.new(r.w, r.h) else Vector2.zero
+			end),
+		})
+	end
+	return scope:New("Frame")({
+		Name = "Lantern",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(40, 62),
+		BackgroundTransparency = 1,
+		ZIndex = Z + 1,
+		[Children] = codeLantern(scope, flame) :: any,
+	})
+end
+
+-- The ring round the lantern: a dark track, 12 dots outside it, the amber arc of the time left (from the top,
+-- clockwise) and a soft warm glow behind the lantern that fades with it.
+local function countdownRing(scope: Scope, share: UsedAs<number>): Instance
+	local dots = {}
+	for i = 0, 11 do
+		local a = i / 12 * 2 * math.pi
+		local sx, cy = math.sin(a), math.cos(a)
+		table.insert(
+			dots,
+			scope:New("Frame")({
+				Name = `Dot{i}`,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5 + sx * 0.5, sx * 8, 0.5 - cy * 0.5, -cy * 8),
+				Size = UDim2.fromOffset(3, 3),
+				BackgroundColor3 = DOT,
+				BorderSizePixel = 0,
+				ZIndex = Z,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			})
+		)
+	end
+	return scope:New("Frame")({
+		Name = "Ring",
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(RING, RING),
+		BackgroundColor3 = NAVY_SHADE,
+		BackgroundTransparency = 0.35,
+		ZIndex = Z,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			scope:New("UIStroke")({ Color = RING_TRACK, Thickness = 4 }),
+			scope:New("Frame")({
+				Name = "Glow",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.55),
+				Size = UDim2.fromScale(0.62, 0.62),
+				BackgroundColor3 = Theme.Accent.Glow,
+				BackgroundTransparency = scope:Computed(function(use): number
+					return 1 - 0.28 * use(share)
+				end),
+				BorderSizePixel = 0,
+				ZIndex = Z,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIGradient")({
+						Transparency = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 1),
+							NumberSequenceKeypoint.new(0.5, 0),
+							NumberSequenceKeypoint.new(1, 1),
+						}),
+					}),
+				},
+			}),
+			halfArc(
+				scope,
+				true,
+				scope:Computed(function(use): number
+					local s: number = use(share)
+					return math.clamp(s * 360, 0, 180)
+				end)
+			),
+			halfArc(
+				scope,
+				false,
+				scope:Computed(function(use): number
+					local s: number = use(share)
+					return math.clamp(s * 360 - 180, 0, 180)
+				end)
+			),
+			lantern(scope, share),
+			dots :: any,
+		},
+	})
+end
+
+-- Place tiles ---------------------------------------------------------------------------------------------------
+
+type TileProps = {
+	Name: string,
+	Key: number,
+	LayoutOrder: number,
+	Title: UsedAs<string>,
+	Sub: UsedAs<string>,
+	SubShort: UsedAs<boolean>, -- the price is out of reach (red sub line)
+	Selected: UsedAs<boolean>,
+	Disabled: UsedAs<boolean>,
+	OnClick: () -> (),
+}
+
+-- One place tile: an iron face with a brass rim, the picked one in amber with "picked"; the key badge only where a
+-- keyboard is.
+local function tile(scope: Scope, props: TileProps): Instance
+	local hovered = scope:Value(false)
+	return scope:New("TextButton")({
+		Name = props.Name,
+		LayoutOrder = props.LayoutOrder,
+		Size = UDim2.new(0.5, -4, 0, TILE_H),
+		AutoButtonColor = false,
+		Text = "",
+		BackgroundColor3 = scope:Computed(function(use): Color3
+			if use(props.Selected) then
+				return Theme.mix(Theme.Accent.Deep, NAVY_SHADE, 0.55)
+			end
+			return if use(hovered) and not use(props.Disabled) then Theme.Iron.Hover else NAVY_MID
+		end),
+		BorderSizePixel = 0,
+		ZIndex = Z,
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[OnEvent("Activated")] = function()
+			if not peek(props.Disabled) then
+				Sounds.play("click")
+				props.OnClick()
+			end
+		end,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = scope:Computed(function(use): number
+					return if use(props.Selected) then 2 else 1
+				end),
+				Color = scope:Computed(function(use): Color3
+					if use(props.Selected) then
+						return Theme.Accent.Top
+					end
+					return if use(hovered) and not use(props.Disabled) then Theme.Accent.Base else Theme.Brass.Dark
+				end),
+			}),
+			label(scope, {
+				Name = "KeyHint",
+				Visible = UserInputService.KeyboardEnabled,
+				Position = UDim2.fromOffset(6, 6),
+				Size = UDim2.fromOffset(18, 18),
+				BackgroundTransparency = 0.1,
+				BackgroundColor3 = NAVY_SHADE,
+				Text = tostring(props.Key),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = FOOT_TEXT,
+				[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+			}),
+			label(scope, {
+				Name = "Picked",
+				Visible = props.Selected,
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -6, 0, 5),
+				Size = UDim2.fromOffset(80, 16),
+				TextXAlignment = Enum.TextXAlignment.Right,
+				Text = Text.T(scope, "death.tile.picked"),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Accent.Top,
+			}),
+			label(scope, {
+				Name = "Title",
+				Position = UDim2.fromOffset(0, 11),
+				Size = UDim2.new(1, 0, 0, 22),
+				Text = props.Title,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = scope:Computed(function(use): Color3
+					if use(props.Disabled) then
+						return Theme.Iron.TextMuted
+					end
+					return if use(props.Selected) then Theme.Accent.Hot else Theme.Iron.Text
+				end),
+			}),
+			label(scope, {
+				Name = "Sub",
+				Position = UDim2.fromOffset(0, 33),
+				Size = UDim2.new(1, 0, 0, 18),
+				Text = props.Sub,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if use(props.SubShort) then Theme.Iron.Danger else FOOT_TEXT
+				end),
+			}),
+		},
+	})
+end
+
+-- The screen ----------------------------------------------------------------------------------------------------
+
 export type Props = {
 	OpenShop: (() -> ())?, -- W28: the Dragon Shop on the currency tab (the skip without enough shards)
 }
@@ -139,15 +500,17 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local death = State.Value({ "death" })
 	local shards = State.Value({ "account", "dragonShards" })
 	local gold = State.Value({ "character", "gold" })
-	local boss = State.Value({ "boss" })
+	local vipActive = State.Value({ "vip", "active" })
+	local vipState = State.Value({ "account", "vip" })
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local busy = scope:Value(false)
+	local boss = State.Value({ "boss" })
 	-- P7: the killer's card, until "Ignore" (a new PvP death shows it again)
 	local pvpDeath = State.Value({ "pvpDeath" })
 	local ignored = scope:Value(false)
 	scope:Observer(pvpDeath):onChange(function()
-		local killer = Fusion.peek(pvpDeath)
-		if killer == nil or killer.remembered ~= true then
+		local card = Fusion.peek(pvpDeath)
+		if card == nil or card.remembered ~= true then
 			ignored:set(false)
 		end
 	end)
@@ -158,7 +521,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	table.insert(
 		scope,
 		RunService.Heartbeat:Connect(function()
-			if Fusion.peek(death) ~= nil then
+			if peek(death) ~= nil then
 				now:set(Workspace:GetServerTimeNow())
 			end
 		end)
@@ -168,18 +531,22 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		local d = use(death)
 		return if d then math.max(0, d.respawnAt - use(now)) else 0
 	end)
-	local choosing = scope:Computed(function(use): boolean
+	-- the share of the countdown left (1 at death, 0 when it ends): the ring's arc and the lantern's flame
+	local share = scope:Computed(function(use): number
 		local d = use(death)
-		return d ~= nil and use(now) >= d.respawnAt
+		if not d then
+			return 0
+		end
+		local total = d.respawnAt - (d.diedAt or d.respawnAt)
+		return if total > 0 then math.clamp(use(remaining) / total, 0, 1) else 0
+	end)
+	local counting = scope:Computed(function(use): boolean
+		local d = use(death)
+		return d ~= nil and use(now) < d.respawnAt
 	end)
 	local untilCity = scope:Computed(function(use): number
 		local d = use(death)
 		return if d and d.deadline then math.max(0, d.deadline - use(now)) else 0
-	end)
-	-- walka-F: the screen waits for the fall (screenDelay after death)
-	local shown = scope:Computed(function(use): boolean
-		local d = use(death)
-		return d ~= nil and use(now) >= (d.diedAt or 0) + RECAP.screenDelay
 	end)
 	local cost = scope:Computed(function(use): number
 		local d = use(death)
@@ -189,22 +556,33 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		local d = use(death)
 		return if d and type(d.hereCost) == "number" then d.hereCost else 0
 	end)
-	local place = scope:Computed(function(use): string
-		local d = use(death)
-		return if d and type(d.place) == "string" then d.place else "here"
-	end)
+	-- walka-F: the place picked during the countdown (nil: none yet, the city acts)
 	local chosen = scope:Computed(function(use): string?
 		local d = use(death)
 		return if d and type(d.chosen) == "string" then d.chosen else nil
+	end)
+	local pick = scope:Computed(function(use): string
+		return use(chosen) or "city"
+	end)
+	-- walka-F: what "here" really is ("here" | "spawnPoint" | "entrance")
+	local place = scope:Computed(function(use): string
+		local d = use(death)
+		return if d and type(d.place) == "string" then d.place else "here"
 	end)
 	local recap = scope:Computed(function(use): any
 		local d = use(death)
 		return if d then d.recap else nil
 	end)
-	local counting = scope:Computed(function(use): boolean
-		return not use(choosing)
+	local waiting = scope:Computed(function(use): boolean
+		local d = use(death)
+		return d ~= nil and d.waiting == true
 	end)
-	-- S129: a death on a Blood Moon map during the event: no paid or VIP skip (a hint instead of the button)
+	-- walka-F: the screen waits for the fall (screenDelay after death)
+	local shown = scope:Computed(function(use): boolean
+		local d = use(death)
+		return d ~= nil and use(now) >= (d.diedAt or 0) + RECAP.screenDelay
+	end)
+	-- S129: a death on a Blood Moon map during the event: no paid or VIP skip (a hint instead)
 	local moonBlocked = scope:Computed(function(use): boolean
 		local d = use(death)
 		return d ~= nil and d.bloodMoon == true
@@ -212,9 +590,26 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local canSkip = scope:Computed(function(use): boolean
 		return use(counting) and not use(moonBlocked)
 	end)
+	local vipFree = scope:Computed(function(use): boolean
+		use(now) -- re-read every tick: the day may change while dead
+		return use(canSkip) and use(vipActive) == true and Vip.respawnLeft(use(vipState), Clock.now()) > 0
+	end)
+	local short = scope:Computed(function(use): boolean
+		local owned = use(shards)
+		return type(owned) ~= "number" or owned < use(cost)
+	end)
+	local goldShort = scope:Computed(function(use): boolean
+		local owned = use(gold)
+		return use(hereCost) > 0 and (type(owned) ~= "number" or owned < use(hereCost))
+	end)
+	-- walka-F: a party Cleric with Resurrection near the body (his name)
+	local cleric = scope:Computed(function(use): string?
+		local d = use(death)
+		return if d and type(d.cleric) == "string" then d.cleric else nil
+	end)
 
 	local function invoke(name: string, ...: any)
-		if Fusion.peek(busy) then
+		if peek(busy) then
 			return
 		end
 		busy:set(true)
@@ -228,19 +623,28 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		end)
 	end
 
-	-- walka-F (one step): a place can be picked during the countdown too; it acts when the countdown ends.
+	-- P1: during the countdown a pick (no request when it already is the pick); afterwards a respawn at once.
 	local function choose(choice: string)
-		if Fusion.peek(shown) then
-			invoke("RespawnChoice", choice)
+		local d = peek(death)
+		if d == nil or not peek(shown) then
+			return
 		end
+		if choice == "here" and peek(goldShort) then
+			Sounds.play("error")
+			Toast.push(Text.now("death.error.gold"), "error")
+			return
+		end
+		if peek(counting) and peek(chosen) == choice then
+			return
+		end
+		invoke("RespawnChoice", choice)
 	end
 
-	-- Keys 1 / 2 once the choice phase begins (local to this screen, not Keybinds actions); during the countdown only
-	-- a click picks a place, so a skill key pressed in the fight a moment before death never picks one.
 	table.insert(
 		scope,
 		UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-			if processed or not Fusion.peek(shown) or not Fusion.peek(choosing) then
+			-- walka-F: the keys only once the countdown is over (a click picks during it)
+			if processed or peek(death) == nil or not peek(shown) or peek(counting) then
 				return
 			end
 			if input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.KeypadOne then
@@ -251,43 +655,25 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		end)
 	)
 
-	-- W28 (owner): the skip costs Dragon Shards only (cheap, Config.RespawnNowCost); short = a refusal and the shop.
-	local short = scope:Computed(function(use): boolean
-		local owned = use(shards)
-		return type(owned) ~= "number" or owned < use(cost)
-	end)
-
-	-- S121: the free VIP respawn (VipService; once per UTC day); walka-F: it replaces the paid skip, never beside it.
-	local vipActive = State.Value({ "vip", "active" })
-	local vipState = State.Value({ "account", "vip" })
-	local vipReady = scope:Computed(function(use): boolean
-		use(now) -- re-read every tick: the day may change while dead
-		return use(canSkip) and use(vipActive) == true and Vip.respawnLeft(use(vipState), Clock.now()) > 0
-	end)
-
-	-- The card ----------------------------------------------------------------------------------------------
-	local hasRecap = scope:Computed(function(use): boolean
+	-- Head: ring, countdown, title, ornament, killer -----------------------------------------------------------
+	-- walka-F: the recap's "who" (name, the rank's badge, rank and level; a fall names itself)
+	local killerLine = scope:Computed(function(use): string
 		local r = use(recap)
-		return r ~= nil and (r.kind == "fall" or r.nameKey ~= nil or r.name ~= nil or r.blowKey ~= nil)
-	end)
-	local hasHits = scope:Computed(function(use): boolean
-		local r = use(recap)
-		return r ~= nil and type(r.hits) == "table" and #r.hits > 0
-	end)
-	local whoText = scope:Computed(function(use): string
-		local r = use(recap)
-		if not r then
-			return ""
+		if not r or use(hasCard) then
+			return "" -- the killer's card names a player killer itself
 		end
 		if r.kind == "fall" then
 			return `<b>{escape(Text.get(use, "death.cause.fall"))}</b>`
+		end
+		if r.nameKey == nil and r.name == nil and r.blowKey == nil then
+			return ""
 		end
 		local name = if r.nameKey
 			then Text.get(use, r.nameKey)
 			elseif r.name then r.name
 			else Text.get(use, "death.cause.effect")
 		local line = `<b>{escape(name)}</b>`
-		-- elites audit 2026-12-15: the one mark of a rank (★ / ★★ / 👑, Logic/Nameplate.badge)
+		-- elites audit 2026-12-15: the one mark of a rank (Logic/Nameplate.badge)
 		local star = if r.rank then Nameplate.badge(r.rank) else nil
 		if star then
 			line ..= ` <font color="{hex(Theme.Brass.Bright)}">{star}</font>`
@@ -304,14 +690,15 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			table.insert(parts, level)
 		end
 		if #parts > 0 then
-			local color = if type(r.gap) == "number" and r.gap > 0 then Theme.Iron.Warning else Theme.Iron.TextMuted
+			local color = if type(r.gap) == "number" and r.gap > 0 then Theme.Accent.Top else FOOT_TEXT
 			line ..= ` <font color="{hex(color)}">· {escape(table.concat(parts, ", "))}</font>`
 		end
 		return line
 	end)
+	-- walka-F: the finishing blow and its damage
 	local blowText = scope:Computed(function(use): string
 		local r = use(recap)
-		if not r or r.kind == "fall" then
+		if not r or r.kind == "fall" or use(hasCard) or use(killerLine) == "" then
 			return ""
 		end
 		local head = if r.blowKey
@@ -319,12 +706,20 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			else Text.get(use, "death.finisherPlain")
 		return `{escape(head)} <font color="{hex(Theme.Iron.Danger)}"><b>{Format.number(r.amount or 0)}</b></font>`
 	end)
+	local hasHits = scope:Computed(function(use): boolean
+		local r = use(recap)
+		return r ~= nil and type(r.hits) == "table" and #r.hits > 0
+	end)
+	-- walka-F: the last blows (newest first) and the tip, behind the footer's (i)
 	local hitsText = scope:Computed(function(use): string
 		local r = use(recap)
 		if not r or type(r.hits) ~= "table" then
 			return ""
 		end
 		local rows: { string } = {}
+		if type(r.tip) == "string" and r.tip ~= "" then
+			table.insert(rows, Text.get(use, r.tip, r.tipArgs))
+		end
 		for i = #r.hits, 1, -1 do
 			local hit = r.hits[i]
 			local who = if hit.k
@@ -333,134 +728,197 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				else Text.get(use, "death.lastHits.unknown")
 			table.insert(
 				rows,
-				escape(Text.get(use, "death.lastHits.row", {
+				Text.get(use, "death.lastHits.row", {
 					s = (string.gsub(string.format("%.1f", hit.s or 0), "%.", Text.get(use, "format.decimal"))),
 					who = who,
 					amount = Format.number(hit.a or 0),
-				}))
+				})
 			)
 		end
 		return table.concat(rows, "\n")
 	end)
 
-	local card = scope:New("Frame")({
-		Name = "Recap",
+	local head = scope:New("Frame")({
+		Name = "Head",
 		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, 58),
-		BackgroundColor3 = Theme.Iron.Raised,
-		BackgroundTransparency = 0.15,
-		Visible = scope:Computed(function(use): boolean
-			return use(hasRecap) and not use(hasCard) -- the killer's card names a player killer itself
-		end),
-		ZIndex = 51,
+		Size = UDim2.new(1, 0, 0, HEAD_H),
+		BackgroundTransparency = 1,
+		ZIndex = Z,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Frame, Transparency = 0.4, Thickness = 1 }),
-			scope:New("UIPadding")({
-				PaddingLeft = UDim.new(0, Theme.Padding.Small),
-				PaddingRight = UDim.new(0, Theme.Padding.Small),
-				PaddingTop = UDim.new(0, 5),
-				PaddingBottom = UDim.new(0, 5),
+			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(CARD_W, math.huge) }),
+			scope:New("UIListLayout")({
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 2),
+			}),
+			countdownRing(scope, share),
+			label(scope, {
+				Name = "Countdown",
+				LayoutOrder = 2,
+				Size = UDim2.new(1, 0, 0, 24),
+				Text = scope:Computed(function(use): string
+					if use(waiting) then
+						return Text.get(use, "death.waiting", { time = Format.time(math.ceil(use(untilCity))) })
+					end
+					if use(counting) then
+						return Format.time(math.ceil(use(remaining)))
+					end
+					return Text.get(use, "death.autoCity", { time = Format.time(math.ceil(use(untilCity))) })
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = scope:Computed(function(use): number
+					return if use(counting) then Theme.TextSize.Large else Theme.TextSize.Small
+				end),
+				TextColor3 = Theme.Accent.Top,
 			}),
 			label(scope, {
-				Name = "Who",
-				Size = UDim2.new(1, 0, 0, 26),
+				Name = "Title",
+				LayoutOrder = 3,
+				Size = UDim2.new(1, 0, 0, 36),
+				Text = Text.T(scope, "death.fallen"),
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Title,
+				TextColor3 = Theme.Plain,
+				[Children] = {
+					scope:New("UIGradient")({
+						Rotation = 90,
+						Color = ColorSequence.new(SILVER_TOP, SILVER_LOW),
+					}),
+					scope:New("UIStroke")({ Color = NAVY_SHADE, Thickness = 2, Transparency = 0.3 }),
+				},
+			}),
+			scope:New("Frame")({
+				Name = "Ornament",
+				LayoutOrder = 4,
+				Size = UDim2.fromOffset(220, 10),
+				BackgroundTransparency = 1,
+				ZIndex = Z,
+				[Children] = {
+					scope:New("Frame")({
+						Name = "Line",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.new(1, 0, 0, 1),
+						BackgroundColor3 = Theme.Brass.Frame,
+						BorderSizePixel = 0,
+						ZIndex = Z,
+						[Children] = scope:New("UIGradient")({
+							Transparency = NumberSequence.new({
+								NumberSequenceKeypoint.new(0, 1),
+								NumberSequenceKeypoint.new(0.5, 0),
+								NumberSequenceKeypoint.new(1, 1),
+							}),
+						}),
+					}),
+					scope:New("Frame")({
+						Name = "Gem",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(7, 7),
+						Rotation = 45,
+						BackgroundColor3 = Theme.Accent.Top,
+						BorderSizePixel = 0,
+						ZIndex = Z + 1,
+					}),
+				},
+			}),
+			label(scope, {
+				Name = "Killer",
+				LayoutOrder = 5,
+				Size = UDim2.new(1, 0, 0, 20),
 				RichText = true,
-				Text = whoText,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				Text = killerLine,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = FOOT_TEXT,
 				TextTruncate = Enum.TextTruncate.AtEnd,
+				Visible = scope:Computed(function(use): boolean
+					return use(killerLine) ~= ""
+				end),
 			}),
 			label(scope, {
 				Name = "Blow",
-				Position = UDim2.fromOffset(0, 27),
-				Size = UDim2.new(1, 0, 0, 22),
+				LayoutOrder = 6,
+				Size = UDim2.new(1, 0, 0, 18),
 				RichText = true,
 				Text = blowText,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.TextMuted,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = FOOT_TEXT,
 				TextTruncate = Enum.TextTruncate.AtEnd,
-			}),
-		},
-	})
-
-	local tip = scope:New("Frame")({
-		Name = "Tip",
-		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, 40),
-		BackgroundColor3 = Theme.Iron.Sunken,
-		BackgroundTransparency = 0.2,
-		Visible = scope:Computed(function(use): boolean
-			local r = use(recap)
-			return r ~= nil and r.tip ~= nil and r.tip ~= "" and (use(hasHits) or r.kind == "fall")
-		end),
-		ZIndex = 51,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("Frame")({
-				Name = "Accent",
-				Size = UDim2.new(0, 3, 1, 0),
-				BackgroundColor3 = Theme.Iron.Link,
-				BorderSizePixel = 0,
-				ZIndex = 52,
-			}),
-			label(scope, {
-				Name = "Text",
-				Position = UDim2.fromOffset(Theme.Padding.Small + 3, 0),
-				Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 3), 1, 0),
-				TextWrapped = true,
-				TextSize = Theme.TextSize.Small,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				Text = scope:Computed(function(use): string
-					local r = use(recap)
-					return if r and type(r.tip) == "string" and r.tip ~= "" then Text.get(use, r.tip, r.tipArgs) else ""
+				Visible = scope:Computed(function(use): boolean
+					return use(blowText) ~= ""
 				end),
 			}),
 		},
 	})
 
-	-- The Cleric ------------------------------------------------------------------------------------------------
-	local waiting = scope:Computed(function(use): boolean
-		local d = use(death)
-		return d ~= nil and d.waiting == true
-	end)
-	local clericRow = scope:New("Frame")({
-		Name = "Cleric",
-		LayoutOrder = 4,
+	-- Plate: cleric, tiles, skip, footer -----------------------------------------------------------------------
+	local reviverStrip = scope:New("Frame")({
+		Name = "Reviver",
+		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, 42),
-		BackgroundColor3 = Theme.Iron.Raised,
-		BackgroundTransparency = 0.15,
+		BackgroundColor3 = NAVY_MID,
+		BackgroundTransparency = 0.1,
 		Visible = scope:Computed(function(use): boolean
-			local d = use(death)
-			return d ~= nil and type(d.cleric) == "string"
+			return use(cleric) ~= nil
 		end),
-		ZIndex = 51,
+		ZIndex = Z,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = Theme.Iron.Success, Transparency = 0.3, Thickness = 1 }),
+			scope:New("UIStroke")({ Color = Theme.Brass.Dark, Thickness = 1 }),
+			scope:New("Frame")({
+				Name = "Halo",
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 10, 0.5, 0),
+				Size = UDim2.fromOffset(26, 26),
+				BackgroundColor3 = Theme.Accent.Top,
+				BorderSizePixel = 0,
+				ZIndex = Z,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Color = Theme.Accent.Hot, Thickness = 2, Transparency = 0.3 }),
+					-- the cross drawn in two bars (no glyph)
+					scope:New("Frame")({
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(4, 14),
+						BackgroundColor3 = Theme.Accent.Text,
+						BorderSizePixel = 0,
+						ZIndex = Z + 1,
+					}),
+					scope:New("Frame")({
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(14, 4),
+						BackgroundColor3 = Theme.Accent.Text,
+						BorderSizePixel = 0,
+						ZIndex = Z + 1,
+					}),
+				},
+			}),
 			label(scope, {
-				Name = "Name",
-				Position = UDim2.fromOffset(Theme.Padding.Small, 2),
-				Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 104), 0, 20),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
+				Name = "Line",
+				Position = UDim2.fromOffset(46, 3),
+				Size = UDim2.new(1, -154, 0, 20),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				Text = scope:Computed(function(use): string
-					local d = use(death)
-					return if d and type(d.cleric) == "string" then d.cleric else ""
+					return use(cleric) or ""
 				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Caption,
 			}),
 			label(scope, {
-				Name = "Text",
-				Position = UDim2.fromOffset(Theme.Padding.Small, 21),
-				Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 104), 0, 18),
-				TextSize = Theme.TextSize.Caption,
-				TextColor3 = Theme.Iron.TextMuted,
+				Name = "Near",
+				Position = UDim2.fromOffset(46, 22),
+				Size = UDim2.new(1, -154, 0, 16),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				Text = Text.T(scope, "death.cleric"),
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = FOOT_TEXT,
 			}),
+			-- walka-F: "Wait" for the Cleric (DeathWait: no place acts by itself, the auto return moves later)
 			Button(scope, {
 				Surface = "iron",
 				Name = "Wait",
@@ -480,16 +938,248 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		},
 	})
 
-	-- The places ------------------------------------------------------------------------------------------------
-	local function variantOf(choice: string): any
-		return scope:Computed(function(use): string
-			local picked = use(chosen)
-			if picked then
-				return if picked == choice then "primary" else "secondary"
+	local tiles = scope:New("Frame")({
+		Name = "Tiles",
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, TILE_H),
+		BackgroundTransparency = 1,
+		ZIndex = Z,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 8),
+			}),
+			tile(scope, {
+				Name = "RespawnCity",
+				Key = 1,
+				LayoutOrder = 1,
+				Title = Text.T(scope, "death.tile.city"),
+				Sub = Text.T(scope, "death.tile.free"),
+				SubShort = false,
+				Selected = scope:Computed(function(use): boolean
+					return use(pick) == "city"
+				end),
+				Disabled = busy,
+				OnClick = function()
+					choose("city")
+				end,
+			}),
+			tile(scope, {
+				Name = "RespawnHere",
+				Key = 2,
+				LayoutOrder = 2,
+				Title = scope:Computed(function(use): string
+					local where = use(place)
+					if where == "entrance" then
+						-- P1: the party's comebacks left (live while the fight runs)
+						local b = use(boss)
+						local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
+						if left and left > 0 then
+							return Text.get(use, "death.backToFight", { n = left })
+						end
+						return Text.get(use, "death.tile.entrance")
+					elseif where == "spawnPoint" then
+						return Text.get(use, "death.respawnNearest")
+					end
+					return Text.get(use, "death.tile.here")
+				end),
+				Sub = scope:Computed(function(use): string
+					local price = use(hereCost)
+					if price > 0 then
+						return Text.get(use, "death.tile.gold", { gold = Format.number(price) })
+					end
+					return Text.get(use, "death.tile.free")
+				end),
+				SubShort = goldShort,
+				Selected = scope:Computed(function(use): boolean
+					return use(pick) == "here"
+				end),
+				Disabled = busy,
+				OnClick = function()
+					choose("here")
+				end,
+			}),
+		},
+	})
+
+	local skipButton = Button(scope, {
+		Surface = "iron",
+		Name = "RespawnNow",
+		LayoutOrder = 4,
+		Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+		Variant = "price",
+		Visible = scope:Computed(function(use): boolean
+			return use(canSkip) and not use(vipFree)
+		end),
+		Text = Text.T(scope, "death.riseNow"),
+		Price = scope:Computed(function(use): string?
+			return Format.number(use(cost))
+		end),
+		PriceCurrency = "dragon",
+		PriceShort = short,
+		Disabled = busy,
+		OnClick = function()
+			if peek(short) then
+				-- W28: not enough shards: the shop on the currency tab (the server would refuse the same)
+				if openShop then
+					openShop()
+				else
+					Sounds.play("error")
+					Toast.push(Text.now("death.error.noShards"), "error")
+				end
+				return
 			end
-			return if choice == "city" then "primary" else "secondary"
-		end)
-	end
+			invoke("RespawnNow")
+		end,
+	})
+
+	local vipButton = Button(scope, {
+		Surface = "iron",
+		Name = "VipRespawn",
+		LayoutOrder = 4,
+		Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+		Variant = "primary",
+		Text = Text.T(scope, "death.vipRespawn"),
+		Visible = vipFree,
+		Disabled = busy,
+		OnClick = function()
+			invoke("VipRespawn")
+		end,
+	})
+
+	local plate = scope:New("Frame")({
+		Name = "Plate",
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, PLATE_H),
+		BackgroundColor3 = Theme.Plain,
+		BackgroundTransparency = 0.04,
+		BorderSizePixel = 0,
+		ZIndex = Z,
+		[Children] = {
+			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(CARD_W, math.huge) }),
+			scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+			-- forged iron: a 3 px dark profile, a lighter top, a brass hairline inside, four rivets
+			scope:New("UIStroke")({ Color = NAVY_SHADE, Thickness = 3 }),
+			scope:New("UIGradient")({
+				Rotation = 90,
+				Color = ColorSequence.new(Theme.Iron.Raised, Theme.Iron.Surface),
+			}),
+			scope:New("Frame")({
+				Name = "Hairline",
+				Position = UDim2.fromOffset(4, 4),
+				Size = UDim2.new(1, -8, 1, -8),
+				BackgroundTransparency = 1,
+				ZIndex = Z,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+					scope:New("UIStroke")({ Color = Theme.Brass.Dark, Thickness = 1, Transparency = 0.2 }),
+				},
+			}),
+			Wood.rivet(scope, { Position = UDim2.fromOffset(9, 9), Size = 7, ZIndex = Z + 1 }),
+			Wood.rivet(scope, { Position = UDim2.new(1, -9, 0, 9), Size = 7, ZIndex = Z + 1 }),
+			Wood.rivet(scope, { Position = UDim2.new(0, 9, 1, -9), Size = 7, ZIndex = Z + 1 }),
+			Wood.rivet(scope, { Position = UDim2.new(1, -9, 1, -9), Size = 7, ZIndex = Z + 1 }),
+			scope:New("Frame")({
+				Name = "Body",
+				Position = UDim2.fromOffset(16, 14),
+				Size = UDim2.new(1, -32, 1, -26),
+				BackgroundTransparency = 1,
+				ZIndex = Z,
+				[Children] = {
+					scope:New("UIListLayout")({
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Bottom,
+						Padding = UDim.new(0, 6),
+					}),
+					reviverStrip,
+					label(scope, {
+						Name = "Where",
+						LayoutOrder = 2,
+						Size = UDim2.new(1, 0, 0, 20),
+						Text = Text.T(scope, "death.where"),
+						FontFace = Theme.Fonts.Display,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Iron.Heading,
+					}),
+					tiles,
+					skipButton,
+					vipButton,
+					label(scope, {
+						Name = "BloodMoonHint",
+						LayoutOrder = 4,
+						Size = UDim2.new(1, 0, 0, 20),
+						Visible = scope:Computed(function(use): boolean
+							return use(counting) and use(moonBlocked)
+						end),
+						Text = Text.T(scope, "death.bloodMoonHint"),
+						TextSize = Theme.TextSize.Tiny,
+						TextColor3 = Theme.Accent.Top,
+					}),
+					scope:New("Frame")({
+						Name = "Footer",
+						LayoutOrder = 5,
+						Size = UDim2.new(1, 0, 0, 22),
+						BackgroundTransparency = 1,
+						ZIndex = Z,
+						[Children] = {
+							InfoLine.new(scope, {
+								Name = "Protection",
+								Position = UDim2.fromOffset(0, 0),
+								Size = UDim2.new(0.5, 0, 0, 24),
+								-- walka-F: 1 HP only at the paid death spot, full health elsewhere
+								Text = scope:Computed(function(use): string
+									return Text.get(
+										use,
+										if use(place) == "here" then "death.hpSplit" else "death.hpFull"
+									)
+								end),
+								Info = Text.T(scope, "death.protectionNote.info"),
+								Surface = "iron",
+								TextSize = Theme.TextSize.Tiny,
+								Color = FOOT_TEXT,
+								ZIndex = Z,
+							}),
+							-- walka-F: the tip and the last blows behind an (i) (instead of what the player owns)
+							InfoLine.new(scope, {
+								Name = "LastHits",
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.fromScale(1, 0),
+								Size = UDim2.new(0.5, 0, 0, 24),
+								Visible = hasHits,
+								Text = Text.T(scope, "death.lastHits"),
+								InfoTitle = Text.T(scope, "death.lastHits"),
+								Info = hitsText,
+								Surface = "iron",
+								TextSize = Theme.TextSize.Tiny,
+								Color = FOOT_TEXT,
+								ZIndex = Z,
+							}),
+							label(scope, {
+								Name = "Owned",
+								Visible = scope:Computed(function(use): boolean
+									return not use(hasHits)
+								end),
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.fromScale(1, 0),
+								Size = UDim2.new(0.5, 0, 0, 24),
+								TextXAlignment = Enum.TextXAlignment.Right,
+								Text = scope:Computed(function(use): string
+									return Text.get(use, "death.owned", {
+										shards = Format.number(use(shards) or 0),
+										gold = Format.number(use(gold) or 0),
+									})
+								end),
+								TextSize = Theme.TextSize.Tiny,
+								TextColor3 = FOOT_TEXT,
+							}),
+						},
+					}),
+				},
+			}),
+		},
+	})
 
 	local DEATH = HudZones.DEATH
 
@@ -502,10 +1192,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			return UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasCard)))
 		end),
 		BackgroundTransparency = 1,
-		ZIndex = 51,
+		ZIndex = Z - 1,
 		[Children] = {
 			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(DEATH.w, math.huge) }),
-			-- package A: inside the layer, 8 px from its edges
+			-- inside the layer, DEATH.edge px from its edges, shrinking on a short one
 			scope:New("UIScale")({
 				Scale = scope:Computed(function(use): number
 					local size: Vector2 = use(Scale.HudSize)
@@ -515,184 +1205,25 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			scope:New("UIListLayout")({
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				Padding = UDim.new(0, 5),
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, GAP),
 			}),
-			label(scope, {
-				Name = "Title",
-				LayoutOrder = 0,
-				Size = UDim2.new(1, 0, 0, 62),
-				Text = Text.T(scope, "death.title"),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Hero,
-				TextColor3 = Theme.Iron.Danger,
-				TextStrokeTransparency = 0.4,
-			}),
-			card,
+			head,
 			KillerCard(scope, {
-				LayoutOrder = 1,
+				LayoutOrder = 2,
 				Card = pvpDeath,
 				Shown = hasCard,
 				OnIgnore = function()
 					ignored:set(true)
 				end,
 			}),
-			tip,
-			InfoLine.new(scope, {
-				Name = "LastHits",
-				LayoutOrder = 3,
-				Size = UDim2.new(1, 0, 0, 20),
-				Center = true,
-				Visible = hasHits,
-				Text = Text.T(scope, "death.lastHits"),
-				InfoTitle = Text.T(scope, "death.lastHits"),
-				Info = hitsText,
-				Surface = "iron",
-				Color = Theme.Iron.TextMuted,
-				ZIndex = 52,
-			}),
-			clericRow,
-			label(scope, {
-				Name = "Countdown",
-				LayoutOrder = 5,
-				Size = UDim2.new(1, 0, 0, 24),
-				Text = scope:Computed(function(use): string
-					if use(waiting) then
-						return Text.get(use, "death.waiting", { time = Format.time(math.ceil(use(untilCity))) })
-					end
-					if use(choosing) then
-						return Text.get(use, "death.autoCity", { time = Format.time(math.ceil(use(untilCity))) })
-					end
-					return Text.get(use, "death.countdown", { time = Format.time(math.ceil(use(remaining))) })
-				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-			}),
-			Button(scope, {
-				Surface = "iron", -- S135: on a dark HUD / overlay surface
-				Name = "RespawnCity",
-				LayoutOrder = 6,
-				Size = UDim2.new(1, 0, 0, 46),
-				Variant = variantOf("city"),
-				Disabled = busy,
-				Text = scope:Computed(function(use): string
-					return `{keyHint(1)}{Text.get(use, "death.respawnCity")}`
-				end),
-				OnClick = function()
-					choose("city")
-				end,
-			}),
-			Button(scope, {
-				Surface = "iron", -- S135: on a dark HUD / overlay surface
-				Name = "RespawnHere",
-				LayoutOrder = 7,
-				Size = UDim2.new(1, 0, 0, 46),
-				Variant = variantOf("here"),
-				Disabled = scope:Computed(function(use): boolean
-					local owned = use(gold)
-					return use(busy) or (use(hereCost) > 0 and (type(owned) ~= "number" or owned < use(hereCost)))
-				end),
-				Text = scope:Computed(function(use): string
-					local where = use(place)
-					if where == "entrance" then
-						-- P1: the party's comebacks left (live while the fight runs)
-						local b = use(boss)
-						local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
-						if left and left > 0 then
-							return `{keyHint(2)}{Text.get(use, "death.backToFight", { n = left })}`
-						end
-						return `{keyHint(2)}{Text.get(use, "death.respawnEntrance")}`
-					elseif where == "spawnPoint" then
-						return `{keyHint(2)}{Text.get(use, "death.respawnNearest")}`
-					end
-					local price = use(hereCost)
-					if price > 0 then
-						return `{keyHint(2)}{Text.get(use, "death.respawnHereCost", { gold = Format.number(price) })}`
-					end
-					return `{keyHint(2)}{Text.get(use, "death.respawnHere")}`
-				end),
-				OnClick = function()
-					choose("here")
-				end,
-			}),
-			InfoLine.new(scope, {
-				Name = "Protection",
-				LayoutOrder = 8,
-				Size = UDim2.new(1, 0, 0, 20),
-				Center = true,
-				Text = scope:Computed(function(use): string
-					return Text.get(use, if use(place) == "here" then "death.hpSplit" else "death.hpFull")
-				end),
-				Info = Text.T(scope, "death.protectionNote.info"),
-				InfoTitle = Text.T(scope, "death.protectionNote"),
-				Surface = "iron",
-				Color = Theme.Iron.TextMuted,
-				ZIndex = 52,
-			}),
-			label(scope, {
-				Name = "BloodMoonHint",
-				LayoutOrder = 9,
-				Size = UDim2.new(1, 0, 0, 24),
-				Visible = scope:Computed(function(use): boolean
-					return use(counting) and use(moonBlocked)
-				end),
-				TextWrapped = true,
-				Text = Text.T(scope, "death.bloodMoonHint"),
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.Danger,
-			}),
-			-- walka-F: one small skip button: the VIP one when it is ready, else the paid one (W28: shards only).
-			Button(scope, {
-				Surface = "iron",
-				Name = "VipRespawn",
-				LayoutOrder = 10,
-				Size = UDim2.new(0.6, 0, 0, 36),
-				TextSize = Theme.TextSize.Small,
-				Variant = "secondary",
-				Visible = vipReady,
-				Disabled = busy,
-				Text = Text.T(scope, "death.vipRespawn"),
-				OnClick = function()
-					invoke("VipRespawn")
-				end,
-			}),
-			withCurrency(
-				scope,
-				Button(scope, {
-					Surface = "iron",
-					Name = "RespawnNow",
-					LayoutOrder = 11,
-					Size = UDim2.new(0.6, 0, 0, 36),
-					TextSize = Theme.TextSize.Small,
-					Variant = "ghost",
-					Visible = scope:Computed(function(use): boolean
-						return use(canSkip) and not use(vipReady)
-					end),
-					Text = scope:Computed(function(use): string
-						return Text.get(use, if use(short) and openShop then "death.topUp" else "death.respawnNow", {
-							cost = Format.number(use(cost)),
-						})
-					end),
-					Disabled = busy,
-					OnClick = function()
-						if Fusion.peek(short) then
-							-- a clear refusal at once (the server says the same), and the shop to top up
-							Sounds.play("error")
-							Toast.push(Text.now("death.error.noShards"), "error")
-							if openShop then
-								openShop()
-							end
-							return
-						end
-						invoke("RespawnNow")
-					end,
-				})
-			),
+			plate,
 		},
 	}) :: Frame
 
-	-- final UI review 2026-11-10: the band's messages keep off the content while it shows (UI/HudCover.SetDeath)
+	-- the band's messages keep off the content while it shows (UI/HudCover.SetDeath)
 	scope:Observer(death):onBind(function()
-		if Fusion.peek(death) ~= nil then
+		if peek(death) ~= nil then
 			HudCover.SetDeath(content)
 		else
 			HudCover.ClearDeath(content)
@@ -701,7 +1232,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	-- walka-F: the grey world and the bell come with the screen (after the fall), and leave with it
 	local greyed = false
 	scope:Observer(shown):onBind(function()
-		local on = Fusion.peek(shown)
+		local on = peek(shown)
 		if on ~= greyed then
 			greyed = on
 			greyWorld(on)
@@ -724,18 +1255,28 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		Visible = shown,
 		ZIndex = 50,
 		[Children] = {
+			-- P4: the world dimmed in cold navy, darker at the top and bottom (no red glow)
 			scope:New("Frame")({
 				Name = "Shade",
 				AnchorPoint = Vector2.new(0, 1),
 				Position = UDim2.fromScale(0, 1),
 				Size = Scale.CoverSize,
-				BackgroundColor3 = Theme.Shade,
-				BackgroundTransparency = 0.45,
+				BackgroundColor3 = Theme.Plain,
+				BackgroundTransparency = 0.3,
 				BorderSizePixel = 0,
 				[Children] = {
 					scope:New("UIGradient")({
-						Color = ColorSequence.new(Theme.Announce.DeathGlow, Theme.Shade),
 						Rotation = 90,
+						Color = ColorSequence.new({
+							ColorSequenceKeypoint.new(0, NAVY_SHADE),
+							ColorSequenceKeypoint.new(0.5, NAVY_MID),
+							ColorSequenceKeypoint.new(1, NAVY_SHADE),
+						}),
+						Transparency = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 0),
+							NumberSequenceKeypoint.new(0.5, 0.35),
+							NumberSequenceKeypoint.new(1, 0),
+						}),
 					}),
 				},
 			}),

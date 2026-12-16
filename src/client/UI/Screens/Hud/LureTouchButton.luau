@@ -17,6 +17,8 @@ local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TouchControl = require(script.Parent.TouchControl)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -63,20 +65,27 @@ local function LureTouchButton(scope: Scope): Instance
 		AutoButtonColor = false,
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = 0.15,
-		Text = scope:Computed(function(use): string
-			local w = use(waitFor)
-			return if w > 0 then tostring(w) else Text.get(use, "hud.lure.use")
-		end),
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = scope:Computed(function(use): Color3
-			return if use(waitFor) > 0 or use(blocked) then Theme.Iron.TextMuted else Theme.Glyph.Lure
-		end),
+		Text = "",
 		[OnEvent("Activated")] = function()
 			LureUse.use()
 		end,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			-- HUD R02 (telefon, audit P3: "Przynęta" did not fit 64): the HUD sheet's icon (the caption until it is
+			-- uploaded), the seconds only while the cooldown runs, on a plate at the bottom inside; dim while waiting
+			TouchControl.face(scope, {
+				Key = UiArt.hudIcon("lure"),
+				Caption = Text.T(scope, "hud.lure.use"),
+				Room = SIZE,
+				Color = Theme.Glyph.Lure,
+				Dim = scope:Computed(function(use): boolean
+					return use(waitFor) > 0 or use(blocked)
+				end),
+				Value = scope:Computed(function(use): string
+					local w = use(waitFor)
+					return if w > 0 then Text.get(use, "hud.potion.wait", { s = w }) else ""
+				end),
+			}) :: any,
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,
@@ -87,6 +96,7 @@ local function LureTouchButton(scope: Scope): Instance
 		},
 	})
 	Motion.feedback(scope, button :: GuiButton, nil) -- sinks while held
+	TouchControl.bindPhone(scope, "lureUse", button :: GuiObject)
 	return button
 end
 

@@ -10,10 +10,11 @@
 --   the corner's buttons; a touch screen that is not a phone the left side under the portrait (and the party frames)
 --   down to GAP over the thumbstick zone; a phone in landscape the left stack of Logic/PhoneHud.
 -- * The stack (`place`, `layout`): the arena queue's pill, the event panels (world boss, world event, Blood Moon,
---   tournament), the Elite II timers on a touch screen and the quest tracker, in that order, top down. An element the
---   player has moved (HudLayout) stays where it is and the others go round it: above it, under it or, when the column
---   has no room left, in a spare column beside it. The tracker takes the room left down to the floor (its list
---   scrolls), on a crowded screen down to its header and one line.
+--   tournament), the Elite II timers on a touch screen, the quest tracker and the timers panel (HUD R02), in that
+--   order, top down. An element the player has moved (HudLayout) stays where it is and the others go round it: above
+--   it, under it or, when the column has no room left, in a spare column beside it. The tracker takes the room left
+--   down to the floor or to the timers panel under it (its list scrolls), on a crowded screen down to its header and
+--   one line.
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"; UI plan package A): nothing of the
 -- stack goes past the column's floor any more. With no room the column first shrinks what may shrink (the tracker to
 -- its header and two lines), then folds the panels to their header line from the lowest up (and the tracker to its
@@ -70,8 +71,10 @@ HudStack.ORDER = table.freeze({
 	"elite",
 	"guide",
 	"dailies", -- powroty 2026-12-15: Hud/DailyPanel, the line "Zlecenia dnia 2/3 · 7:42" apart from the timers
-	"timers", -- owner 2026-12-10: Hud/TimerPanel (Elite II timers, the guild's feasts), over the quest tracker
 	"questTracker",
+	-- owner 2026-12-10: Hud/TimerPanel (Elite II timers, the guild's feasts; the dailies moved to "dailies"). HUD R02 kolumna (P12, owner
+	-- 2026-12-15): under the quest tracker, so it is the first to fold and to hide when the column has no room
+	"timers",
 })
 
 -- UI plan phase 4 (one spacing grid, plan §2 rule 7): the HUD stands MARGIN from the screen's edges everywhere
@@ -112,7 +115,9 @@ end
 -- Hud/ArenaPanel's queue pill).
 HudStack.PANEL_PC = 280
 HudStack.PANEL_TOUCH = 240
-HudStack.TRACKER = 300
+-- HUD R02 uklad-2 (WPISY kolumna): one width for the column, the tracker as wide as the panels (PanelHeader.width:
+-- ~87% of the mock-up's 320); a tablet draws both at PANEL_TOUCH, its lane stays the wider of the two.
+HudStack.TRACKER = HudStack.PANEL_PC
 HudStack.ELITE = 240
 HudStack.ARENA_PILL = 280
 
@@ -408,33 +413,12 @@ function HudStack.trackerBody(top: number, floor: number, chrome: number, conten
 	return math.max(0, math.min(wanted, floor - top - chrome))
 end
 
--- UI plan phase 1 (owner 2026-10-31; DESIGN §23 "lower left: chat"): on PC the Roblox chat window stands in the lower
--- left corner (Hud/ChatDock) and ends CHAT_GAP screen px left of the action bar: the WidthScale for a window standing
--- at `left`, `width` wide at WidthScale `scale`, with the bar starting at `barLeft` (screen px); never wider than
--- Roblox's own width (1) nor narrower than CHAT_MIN. A hidden window (no width) keeps `scale`.
+-- UI plan phase 1 (owner 2026-10-31; DESIGN §23 "lower left: chat") and package A: on PC the chat stands in the lower
+-- left corner and ends CHAT_GAP screen px left of the action bar, its top CHAT_GAP screen px under the bark slot,
+-- shortened down to CHAT_MIN_H of its height (Logic/HudZones.chat, the place `chatEstimate` that Hud/ChatPanel fills
+-- since HUD R02 czat; uklad-2 removed chatWidthScale / chatHeightScale, which sized Roblox's own window).
 HudStack.CHAT_GAP = 12
-HudStack.CHAT_MIN = 0.6
-function HudStack.chatWidthScale(left: number, width: number, scale: number, barLeft: number): number
-	if width <= 0 or scale <= 0 then
-		return scale
-	end
-	local base = width / scale
-	return math.clamp((barLeft - HudStack.CHAT_GAP - left) / base, HudStack.CHAT_MIN, 1)
-end
-
--- UI plan package A (owner 2026-11-10: "things covering each other"): on a short PC screen Roblox's chat window, as
--- tall as Roblox makes it, reached the party rows and the NPC bark's slot over it. It shortens as much as it must to
--- keep its top CHAT_GAP screen px under `ceiling` (the bark slot's bottom, screen px): the HeightScale for a window
--- standing from `top`, `height` tall at HeightScale `scale` (bottom-aligned, so its bottom stays); never taller than
--- Roblox's own height (1) nor shorter than CHAT_MIN_H of it. A hidden window (no height) keeps `scale`.
 HudStack.CHAT_MIN_H = 0.5
-function HudStack.chatHeightScale(top: number, height: number, scale: number, ceiling: number): number
-	if height <= 0 or scale <= 0 then
-		return scale
-	end
-	local base = height / scale
-	return math.clamp((top + height - ceiling - HudStack.CHAT_GAP) / base, HudStack.CHAT_MIN_H, 1)
-end
 
 local function overlaps(a: Rect, b: Rect): boolean
 	return a.left < b.right and b.left < a.right and a.top < b.bottom and b.top < a.bottom
@@ -552,7 +536,20 @@ function HudStack.place(items: { Item }, column: Column, fixed: { Rect }): Place
 			end
 			local bottom = y + h
 			if item.grow and mode ~= "line" then
-				local limit = column.floor
+				-- HUD R02 kolumna (P12): a growing element leaves room under it for the shown elements after it (the
+				-- timers under the tracker)
+				local reserve = 0
+				for j = i + 1, #items do
+					local later = modes[j]
+					if later ~= "hidden" then
+						local laterItem = items[j]
+						reserve += gap + (if later == "line"
+							then laterItem.line or laterItem.h
+							elseif later == "least" then laterItem.least or laterItem.h
+							else laterItem.h)
+					end
+				end
+				local limit = column.floor - reserve
 				for _, r in taken do
 					if r.left < right and x < r.right and r.top >= y and r.top - gap < limit then
 						limit = r.top - gap

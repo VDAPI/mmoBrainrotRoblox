@@ -206,6 +206,13 @@ local specs: { TitleSpec } = {
 		req = { kind = "mainPath", path = "arcanist" },
 		rarity = "common",
 	},
+	-- drzewka 2.0: the Mage's third direction (Data/Paths/MageTree)
+	{
+		id = "path_runist",
+		nameKey = "title.path_runist",
+		req = { kind = "mainPath", path = "runist" },
+		rarity = "common",
+	},
 	-- S121: published on the wiki together with the VIP article (S131)
 	{ id = "vip", nameKey = "title.vip", req = { kind = "vip" }, rarity = "rare", bought = true },
 	-- S123 (DESIGN-17 §4): bought titles (Data/Cosmetics kind "title"); names unlike the ranking and arena titles of
@@ -1114,6 +1121,27 @@ for _, region in Side.REGION_ORDER do
 		rarity = "epic",
 	})
 end
+
+-- Q-nagrody (2026-12-16, docs/zespol/questy/R01/nagrody.md, owner: chapter titles on the character): the end of chapters
+-- I-III (chapter IV ends with dragonbane, the finale with springwarden). Shown on the chapter card (Logic/StoryRewards).
+table.insert(specs, {
+	id = "chapter_1",
+	nameKey = "title.chapter_1",
+	req = { kind = "mainDone", value = Main.indexOf.warCouncil },
+	rarity = "common",
+})
+table.insert(specs, {
+	id = "chapter_2",
+	nameKey = "title.chapter_2",
+	req = { kind = "mainDone", value = Main.indexOf.queensLegacy },
+	rarity = "rare",
+})
+table.insert(specs, {
+	id = "chapter_3",
+	nameKey = "title.chapter_3",
+	req = { kind = "mainDone", value = Main.indexOf.coldFire },
+	rarity = "rare",
+})
 
 -- S59: character.title when the player hid the title; nil = never chose (powroty/tytuly 2026-12-15: no title shows,
 -- it was the main path title before)

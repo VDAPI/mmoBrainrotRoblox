@@ -1,0 +1,17 @@
+{
+  "id": "hud.okno",
+  "dzial": "Interfejs: okna",
+  "tytul": "Rama okna",
+  "autor": "Projektant UI",
+  "etap": "Koncepcja",
+  "wersja": "v1",
+  "opis": "Wspólna rama wszystkich okien: rama z 4 ciemnych desek (szpary, słoje, sęki, gwoździe) z mosiężnymi okuciami, wnętrze z nocnego płótna, zakładki z kamienia, rycinowe ikony, 3 stałe rozmiary.",
+  "zmiana": "Drewno wreszcie widać (słoje stojaków i oczepów zamiast gradientu na całe okno), okucia zamiast ćwieków 8 px, bursztyn zamiast zieleni, granatowa deska (styl C). Stałe miejsca: × prawy róg, (?) lub „◀ usługa” lewy. 3 rozmiary zamiast ~25. Telefon: zakładki boczne jako ikony, +44 px treści.",
+  "gdzie": "Każde okno i modal: dziennik, plecak, sklepy NPC, ustawienia, osiągnięcia",
+  "obrazy": [
+    "makieta_pc.png",
+    "zblizenie.png",
+    "makieta_tel.png",
+    "wariant_b.png"
+  ]
+}
