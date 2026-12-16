@@ -1884,6 +1884,10 @@ local M = {
 				session = "S90",
 				why = "30 -> 21: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (10A vs 10B) with Dead Eye and Focus in the fight",
+			},
 		},
 		["Skills/Hunter:[aimedShot].values.dmg[2]"] = {
 			{
@@ -1962,11 +1966,19 @@ local M = {
 				session = "S90",
 				why = "15 -> 14: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with the permanent falcon (the second bird is measured alone)",
+			},
 		},
 		["Skills/Hunter:[falcon].breakpoints[10].b.splash.pct"] = {
 			{
 				session = "S90",
 				why = "50 -> 10: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with the permanent falcon (the second bird is measured alone)",
 			},
 		},
 		["Skills/Hunter:[falcon].cooldown"] = {
@@ -2010,6 +2022,10 @@ local M = {
 				session = "S90",
 				why = "50 -> 18: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (10A vs 10B) with Focus charges",
+			},
 		},
 		["Skills/Hunter:[heartseeker].breakpoints[5].a.values.dmg"] = {
 			{
@@ -2021,6 +2037,10 @@ local M = {
 			{
 				session = "S90",
 				why = "60 -> 11: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (5A vs 5B) beside Focus's pierce (the larger counts)",
 			},
 		},
 		["Skills/Hunter:[heartseeker].cooldown"] = {
@@ -2068,6 +2088,10 @@ local M = {
 				why = "25 -> 14: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
 			{ session = "S147", why = "+14 -> +6: R4 of 10A 0.34 -> 0.19 with the base 12-14" },
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Killing Field's ring",
+			},
 		},
 		["Skills/Hunter:[snarefield].breakpoints[5].b.values.vuln"] = {
 			{
@@ -2122,6 +2146,10 @@ local M = {
 				why = "40 -> 19: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
 			{ session = "S147", why = "19 -> 21: R4 of 10A 0.166 -> 0.18 with the lower dmg (|A - B| <= 0.05)" },
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
+			},
 		},
 		["Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison"] = {
 			{
@@ -2867,6 +2895,10 @@ local M = {
 		},
 		["Skills/Hunter:[doubleShot].breakpoints[5].b.mul.cooldown"] = {
 			{ session = "S91", why = "0.7 -> 0.87: E5 R4 of 5B 0.50 -> 0.17 at 20 / 45 / 70 / 100 (band 0.08-0.17)" },
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (5A vs 5B) with the Focus charge in the cooldown window",
+			},
 		},
 		["Skills/Mage:[firebolt].values.dmg[1]"] = {
 			{
@@ -7399,6 +7431,10 @@ local M = {
 				session = "S144",
 				why = "5A 21 -> 15: R4 on the Crossbow's Trapper (stacks and poison nodes) 0.19 -> 0.14 (band 0.08-0.17)",
 			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
+			},
 		},
 		["Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison"] = {
 			{
@@ -7408,6 +7444,10 @@ local M = {
 			{
 				session = "S144",
 				why = "10B 60 -> 28: R4 on the Crossbow's Trapper 0.45 -> 0.22 (band 0.17-0.28, |A - B| <= 0.05)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
 			},
 		},
 		["Skills/Hunter:[volley].unlock"] = { { session = "S144", why = "30 -> 26: A2 of the Bow" } },
@@ -7468,6 +7508,10 @@ local M = {
 			{
 				session = "S147",
 				why = "44 -> 135: the echo repeats the trap's hit, a third of what it was (R4 of 10A 0.06 -> 0.18-0.22)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
 			},
 		},
 		["Skills/Hunter:[agility].unlock"] = {
@@ -10479,6 +10523,150 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "Łowca A P6e: Hunter's Eye, Thorn Rain, Exposed, Guardian Falcon and Snare Master's charges (lowca/A/PROJEKT §1-3); active only with their hooks",
+			},
+		},
+		["HunterRules/Focus:chargeTime"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Focus charges in 1.55 s (was 1): the trunk's basic-attack loop matches the S134 boss skill share and the Marksman bands (R7 1.17-1.35)",
+			},
+		},
+		["HunterRules/Focus:bonus"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: the Focus shot +10% (was 30): every Hunter has it from row 1, 30% put all Hunter builds over R7/R9 (lowca/A P8 model)",
+			},
+		},
+		["HunterRules/Focus:crossbowBonus"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: the crossbow's Focus shot +8% (was 50): bow and crossbow within T2 with the slower crossbow cadence",
+			},
+		},
+		["HunterRules/Focus:pierce"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Focus pierce 3 (was 50): Offense.pierce takes the larger of skill and Focus pierce, 50 erased the S3 pierce breakpoint (R4 heartseeker 5B)",
+			},
+		},
+		["HunterRules/Marksman:weakSpotPerStack"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Weak Spot +1% a stack (was 2): with Focus the Marksman's single target sat over marksman.base/R7",
+			},
+		},
+		["HunterRules/Marksman:weakSpotMax"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Weak Spot up to +5% (was 10), with the per-stack change",
+			},
+		},
+		["HunterRules/Marksman:loneBonus"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Lone Wolf +5% (was 15): always active in the solo model fight, the largest flat Marksman bonus",
+			},
+		},
+		["HunterRules/Marksman:oneShotMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: One Shot ×1 with its sure crit (was ×2.5): the crossbow S3 (cooldown 10) took ~3× the bow's (31) value, T2 marksman 0.12+; the keystone keeps the sure crit and the drawback",
+			},
+		},
+		["HunterRules/Marksman:oneShotOthers"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: One Shot's other skills −2% (was −25), paired with ×1 (the drawback stays felt in the skill rotation)",
+			},
+		},
+		["HunterRules/Marksman:finisherMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Finisher ×1.15 (was 1.5): the execute window with Dead Eye's 10A execute put the Kingslayer over Basilisk +10% on the boss",
+			},
+		},
+		["HunterRules/Marksman:deadlyMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Deadly Head ×1.2 (was 2): same reason as Finisher (boss target Basilisk ±10%)",
+			},
+		},
+		["HunterRules/Marksman:kingsArmor"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: King's Arrow armour shred 10% (was 20): the Kingslayer keystone on a boss within Basilisk ±10%",
+			},
+		},
+		["HunterRules/Trapper:tipPct"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Venom Tips 30% (was 12): the Poisoner's poison share (dotShareGroup) and the bow Trapper's damage over 0.85 of the other branches",
+			},
+		},
+		["HunterRules/Trapper:plagueDirectPenalty"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Plague −10% direct damage (was 35): the drawback stays felt, at 35 the Poisoner's L100 farm fell under 85%",
+			},
+		},
+		["HunterRules/Trapper:reaperMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Reaper ×3 (was 2): the Basilisk Poisoner's boss damage within Kingslayer ±10%",
+			},
+		},
+		["HunterRules/Trapper:cloudLife"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Toxic Cloud 6 s (was 4): the Poacher's group farm",
+			},
+		},
+		["HunterRules/Trapper:cloudTick"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Toxic Cloud ticks every 0.5 s (was 1), with cloudLife",
+			},
+		},
+		["HunterRules/Trapper:burstPerStack"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Venom Burst 20% a stack (was 12): it removes the poisons, at 12 the node was a net loss in every model fight",
+			},
+		},
+		["HunterRules/Snare:blastPct"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: kept equal to the Blast Snares node (30); the logic reads the node value",
+			},
+		},
+		["HunterRules/Falcon:strikePct"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: the permanent falcon's strike 30% (was 25): Falconer shortbow at L45 under scout.support 4.9",
+			},
+		},
+		["Paths/Hunter:directions[trapper].branches[snarer].rows[1].nodes[trapper_blastSnares].values.snareBlast"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Blast Snares 30% (was 60), hits only the snare's caught targets: at 60 trapper.r3 and region T-SK3 out of band",
+			},
+		},
+		["Skills/Hunter:[heartseeker].breakpoints[10].a.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (10A vs 10B) with Focus charges",
+			},
+		},
+		["Skills/Hunter:[huntersSnare].breakpoints[5].b.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 of the Trapper's direction skill (5A vs 5B)",
+			},
+		},
+		["Skills/Hunter:[falconDive].breakpoints[5].b.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 of the Falconer's direction skill (5A vs 5B)",
 			},
 		},
 		["Skills/Hunter:[huntersSnare]*"] = {

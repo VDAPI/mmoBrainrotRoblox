@@ -3807,10 +3807,13 @@ Balance.S91_REPORT = {
 	-- Jad Myśliwski) są globalne, a Pewna Ręka 1,5-4 (+0,5 pkt) psuje trapper.aoe na 45 (1,15 -> 1,146, S90);
 	-- Przebijająca Strzała rzędu 1 ma 2% obrażeń i rangę 3 na 18. (przypięta 4. ranga)
 	-- S144: "Królobójca" plays the Bow with a longbow (was the heavy crossbow), the Crossbow measured with the heavy
-	-- crossbow; Archer's Rhythm (row 2) works on the Bow's Aimed Shot only
-	["S91.gain.marksman.kingslayer"] = "rzędy 1–2 Strzelca z długim łukiem +2,6% (dźwignie globalne psują S90)",
-	["S91.gain.marksman.kingslayer@heavycrossbow+quiver"] = "rzędy 1–2 Strzelca z ciężką kuszą +2,9% (S144: Rytm Strzelca tylko na Celnym Strzale łuku)",
-	["S91.gain.trapper.poacher"] = "rzędy 1–2 Trapera z kuszą +1,4% (dźwignie globalne psują S90)",
+	-- crossbow; Archer's Rhythm (row 2) works on the Bow's Aimed Shot only. Hunter A P8: rows 1-2 are the Drzewka 2.0
+	-- trunk (Focus +10 %, no +% nodes), 1.023-1.025 at 20; the crossbow Trapper is in band again (asserted)
+	["S91.gain.marksman.kingslayer"] = "rzędy 1–2 Strzelca z długim łukiem +2,6% (dźwignie globalne psują S90); Łowca A P8: pień Drzewek 2.0 (Skupienie +10%) 1,025",
+	["S91.gain.marksman.kingslayer@heavycrossbow+quiver"] = "rzędy 1–2 Strzelca z ciężką kuszą +2,9% (S144: Rytm Strzelca tylko na Celnym Strzale łuku); Łowca A P8: pień Drzewek 2.0 1,023",
+	-- Hunter A P8: the bow Trapper at 20 has Venom Tips on its first skills only (1 stack a hit, Volley from 26) and the
+	-- trunk's rows 1-2 are Focus / Hunter's Snare (no +% nodes); 1-20 frozen (G12)
+	["S91.gain.trapper.poacher@bow+quiver"] = "Łowca A P8: Traper z łukiem na 20: Końcówki Jadu tylko na pierwszych umiejętnościach (1 ładunek), pień bez węzłów +%; 1,016 wobec 1,03; 1–20 zamrożone",
 	-- S141: przełomy 5B lodu są płaskie, a ranga 5 przypięta nisko (80, R1 na 20); cięcie do pasma na 20 zrzuca R4 na
 	-- 45 / 70 / 100 pod 0,08 (Odłamek 0,108, Grad 0,092)
 	["S91.r4.iceShard.5b"] = "Lodowy Odłamek 5B +29% na 20 (płaskie +23 na randze 5 = 80; na 45–100 0,108)",
@@ -4937,6 +4940,13 @@ Balance.S147_REPORT = {
 	["S147.r7.crossbow.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
 	["S147.r7.bow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
 	["S147.r7.crossbow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	-- Hunter A P8 (docs/DECYZJE.md "Łowca A P8"): the Snarer branch's area nodes on the Crossbow pool at T-SK3 1.97-2.0
+	-- since S147 (the same rows in GLOBAL_REPORT_ONLY: trapper.r3, R.ashen / R.frostpeak guards)
+	["S147.tsk3.trapper.poacher.70"] = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia na pulę kuszy (T-SK3 1,97–2,0 od S147); 2,095; dla właściciela",
+	-- Hunter A P8: the Poisoner's Crossbow variant at 70 takes Venom Burst (the choice against Paralysis), which spends
+	-- the poisons for one direct burst; with Paralysis 0.291 (45 / 100: 0.270 / 0.298 with the burst)
+	["S147.r9.hunter.dot.trapper.poisoner.70"] = "Łowca A P8: Wybuch Jadu (wybór zamiast Paraliżu) zamienia trucizny na jeden cios bezpośredni; 0,229, z Paraliżem 0,291; dla właściciela",
+	["S147.tsk3.trapper.poacher.100"] = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia na pulę kuszy (T-SK3 1,97–2,0 od S147); 2,154; dla właściciela",
 	-- 1-20 frozen (session rule 4): the K1 stun of lightning (Static Shock, 0.8 s on an Elite) at 20 makes the
 	-- lightning variants take 0.97-1.00 x fire; fire and lightning have the same armour and HP, and neither O1 (Ember
 	-- Shield, Storm Armor) is on a bar at 20
@@ -5167,10 +5177,16 @@ function Balance.targetsS147(): { TargetRow }
 		)
 		if L > 20 then
 			for _, key in S.dotBuilds do
+				-- Hunter A P8: the row is the Crossbow pool's identity; a Trapper build played with a bow since P6a (the
+				-- Poisoner, PROJEKT §5) is measured with a crossbow (its Crossbow-pool variant)
+				local dotBuild = SkillModel.build(key, "Hunter")
+				if not string.find(dotBuild.weapon.main, "crossbow", 1, true) then
+					dotBuild = SkillModel.withWeapon(dotBuild, "crossbow", dotBuild.weapon.offhand)
+				end
 				add(
 					`S147.r9.hunter.dot.{key}.{L}`,
 					`R9 kusza: udział obrażeń w czasie {key} L{L}`,
-					SkillModel.metrics(SkillModel.build(key, "Hunter"), L).dotShare,
+					SkillModel.metrics(dotBuild, L).dotShare,
 					S.dotShare,
 					nil,
 					"Hunter",
@@ -8379,6 +8395,63 @@ do
 		}
 	do
 		add(key, "2026-12-11", flowWhy)
+	end
+	-- Hunter A P8 (2026-12-16, docs/DECYZJE.md "Łowca A P8"): the Drzewka 2.0 tree out of reach of the P8 levers
+	-- (Data/HunterRules, Data/Paths/Hunter, the Hunter's skill breakpoints held by R4). Each group with its reason:
+	-- the Trapper's Snarer branch adds area by design (Blast / Dense Snares, Snare Master, Killing Field) on top of the
+	-- Crossbow pool already at T-SK3 1.97-2.0 since S147; Venom Tips and the venom nodes raise skills over the basic
+	-- attack (R1, T-SK1/T-SK2 against L20) because the tips ride the skills' hits; the Marksman's bow and crossbow pools
+	-- differ in area (one target within ±10 %, S147 R9) and T2 mixes area in
+	local p8Area = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia (Wybuchowe / Gęste Sidła, Mistrz Sideł, "
+		.. "Pole Śmierci) na pulę kuszy, która od S147 ma T-SK3 1,97–2,0; cięcie węzłów do 2,0 zabiera Kłusownikowi tożsamość; dla właściciela"
+	for _, key in
+		{
+			"path.trapper.poacher.L70.trapper.r3",
+			"path.trapper.poacher.L100.trapper.r3",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.50",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.55",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.60",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.70",
+			"R.frostpeak.guard.tsk3.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk3.Hunter.trapper.poacher.100",
+		}
+	do
+		add(key, "2026-12-16", p8Area)
+	end
+	local p8Rise = "Łowca A P8: Końcówki Jadu i węzły jadu jadą na trafieniach umiejętności, więc umiejętności rosną "
+		.. "ponad atak podstawowy (R1, T-SK1/T-SK2 wobec L20); Traper ma tożsamość w umiejętnościach (jak S93/S94 „rise”); dla właściciela"
+	for _, key in
+		{
+			"path.trapper.poacher@bow+quiver.L100.all.r1",
+			"path.trapper.poacher.L100.trapper.single",
+			"R.duskwood.guard.tsk2.Hunter.trapper.poisoner.35",
+			"R.duskwood.guard.tsk1.Hunter.trapper.poisoner.40",
+			"R.duskwood.guard.tsk2.Hunter.trapper.poisoner.40",
+			"R.ashen.guard.tsk2.Hunter.scout.tracker.50",
+			"R.frostpeak.guard.tsk1.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk2.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk2.Hunter.trapper.poacher.85",
+			"R.frostpeak.guard.tsk2.Hunter.scout.partyHunter.99",
+		}
+	do
+		add(key, "2026-12-16", p8Rise)
+	end
+	local p8Sets = "Łowca A P8: pule łuku i kuszy Strzelca różnią się obszarem (jeden cel w ±10 %, S147 R9 trzyma), "
+		.. "T2 miesza obszar; Traper na 45 z łukiem bez puli trucizn kuszy; wyrównanie to zmiana puli (Logic/Skills), dla właściciela"
+	for _, key in { "T2|marksman · L45", "T2|marksman · L70", "T2|marksman · L100", "T2|trapper · L45" } do
+		add(key, "2026-12-16", p8Sets)
+	end
+	local p8Barbs = "Łowca A P8: Kolce Jadowe liczą od trafień ataku, a Skupienie i Końcówki Jadu przenoszą obrażenia "
+		.. "łuku na umiejętności (0,034–0,038 wobec 0,04); liczby cechy poza pakietem P8 (Data/Traits); dla właściciela"
+	for _, key in
+		{
+			"T1|toxicBarbs · trapper.poacher@bow · L45",
+			"T1|toxicBarbs · trapper.poacher@bow · L70",
+			"T1|toxicBarbs · scout.partyHunter@bow · L70",
+			"T1|toxicBarbs · scout.partyHunter@bow · L100",
+		}
+	do
+		add(key, "2026-12-16", p8Barbs)
 	end
 end
 

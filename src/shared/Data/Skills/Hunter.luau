@@ -42,7 +42,7 @@ return Build.class("Hunter", "energy", "phys", {
 		values = { dmg = { 144, 233 } }, -- S91: rank 1 170 -> 144 (ranks <= 20, Data/SkillCurves)
 		breakpoints = Build.bp2(
 			{ a = { pierce = 50 }, b = { values = { dmg = 30 } } },
-			{ a = { execute = 21 }, b = { lifesteal = 12 } }
+			{ a = { execute = 27 }, b = { lifesteal = 12 } } -- Hunter A P8: 10A 21 -> 27 (R4 with Dead Eye and Focus)
 		),
 		glyph = "↗",
 		vfx = "arrow",
@@ -63,7 +63,7 @@ return Build.class("Hunter", "energy", "phys", {
 		-- S144: rank 1 at 15 = the old rank 4 at 15, rank 2 (19) the old rank 5, rank 3 (23) the old rank 6 (knots)
 		values = { dmg = { 77.75, 114 } },
 		breakpoints = Build.bp2(
-			{ a = { add = { hits = 1 } }, b = { mul = { cooldown = 0.87 } } },
+			{ a = { add = { hits = 1 } }, b = { mul = { cooldown = 0.86 } } }, -- Hunter A P8: 5B 0.87 -> 0.86 (R4)
 			{ -- S91: 5B 0.7 -> 0.87 (R4)
 				a = { effect = { kind = "slow", duration = 2, value = 25, category = "enemySlow" } },
 				b = { values = { dmg = 28 } },
@@ -154,8 +154,8 @@ return Build.class("Hunter", "energy", "phys", {
 		effects = { { kind = "poison", duration = 6, value = "poison" } },
 		-- S144: 5A 21 -> 15 and 10B 60 -> 28 (R4 on the Crossbow's Trapper, whose nodes stack and strengthen the poison)
 		breakpoints = Build.bp2(
-			{ a = { values = { poison = 15 } }, b = { values = { dmg = 28 } } },
-			{ a = { splash = { radius = 5, pct = 21 } }, b = { values = { poison = 23 } } } -- S147: 10A 19 -> 21 (R4)
+			{ a = { values = { poison = 18 } }, b = { values = { dmg = 28 } } }, -- Hunter A P8: 5A 15 -> 18 (R4)
+			{ a = { splash = { radius = 5, pct = 18 } }, b = { values = { poison = 36 } } } -- S147: 10A 19 -> 21 (R4). Hunter A P8: 10A 21 -> 18, 10B 23 -> 36 (R4 with Venom Tips)
 		),
 		glyph = "☠",
 		vfx = "arrow",
@@ -269,8 +269,8 @@ return Build.class("Hunter", "energy", "phys", {
 		finisher = { hp = 20, mul = 2 },
 		values = { dmg = { 170, 290 } }, -- S144: rank 6 (level 60) keeps the old rank 1 (Data/SkillCurves)
 		breakpoints = Build.bp2(
-			{ a = { values = { dmg = 37 } }, b = { pierce = 11 } },
-			{ a = { mul = { cooldown = 0.8 } }, b = { splash = { radius = 6, pct = 18 } } }
+			{ a = { values = { dmg = 37 } }, b = { pierce = 13 } }, -- Hunter A P8: 5B 11 -> 13 (R4 beside Focus's pierce)
+			{ a = { mul = { cooldown = 0.88 } }, b = { splash = { radius = 6, pct = 26 } } } -- Hunter A P8: 10A 0.8 -> 0.88, 10B 18 -> 26 (R4)
 		),
 		glyph = "↗",
 	},
@@ -321,7 +321,7 @@ return Build.class("Hunter", "energy", "phys", {
 		},
 		breakpoints = Build.bp2(
 			{ a = { add = { radius = 2 } }, b = { pull = 8 } },
-			{ a = { echo = { delay = 1, pct = 135 } }, b = { values = { poison = 88 } } } -- S144: 10A 38 -> 44 (R4). S147: 44 -> 135 (the hit is a third of what it was)
+			{ a = { echo = { delay = 1, pct = 128 } }, b = { values = { poison = 88 } } } -- S144: 10A 38 -> 44 (R4). S147: 44 -> 135 (the hit is a third of what it was). Hunter A P8: 135 -> 128 (R4)
 		),
 		glyph = "☣",
 	},
@@ -377,7 +377,7 @@ return Build.class("Hunter", "energy", "phys", {
 		effects = SNAREFIELD_EFFECTS,
 		breakpoints = Build.bp2(
 			{ a = { add = { radius = 1 } }, b = { values = { vuln = 1 } } }, -- 5B: at most the Mark with 10B (ROZWOJ 11.4)
-			{ a = { values = { dmg = 6 } }, b = { pull = 6 } } -- S147: 10A 14 -> 6 (R4 with dmg 12-14)
+			{ a = { values = { dmg = 3.8 } }, b = { pull = 6 } } -- S147: 10A 14 -> 6 (R4 with dmg 12-14). Hunter A P8: 6 -> 3.8 (R4 with Killing Field's ring)
 		),
 		glyph = "⁂",
 	},
@@ -414,7 +414,7 @@ return Build.class("Hunter", "energy", "phys", {
 		breakpoints = Build.bp2({
 			a = { add = { duration = 4 } },
 			b = { effect = { kind = "slow", duration = 2, value = 15, category = "enemySlow" } },
-		}, { a = { values = { dmg = 14 } }, b = { splash = { radius = 5, pct = 10 } } }),
+		}, { a = { values = { dmg = 11 } }, b = { splash = { radius = 5, pct = 18 } } }), -- Hunter A P8: 10A 14 -> 11, 10B 10 -> 18 (R4, the second bird)
 		glyph = "🦅",
 	},
 	{
@@ -660,7 +660,7 @@ return Build.class("Hunter", "energy", "phys", {
 		values = { dmg = { 40, 60 }, slow = 30 },
 		effects = HUNTERS_SNARE_EFFECTS,
 		breakpoints = Build.bp2(
-			{ a = { add = { radius = 1 } }, b = { mul = { cooldown = 0.85 } } },
+			{ a = { add = { radius = 1 } }, b = { mul = { cooldown = 0.9 } } }, -- Hunter A P8: 5B 0.85 -> 0.9 (R4)
 			{ a = { values = { dmg = 10 } }, b = { add = { rootDuration = 0.5 } } }
 		),
 		glyph = "※",
@@ -677,7 +677,8 @@ return Build.class("Hunter", "energy", "phys", {
 		cooldown = 10,
 		range = 40,
 		values = { dmg = { 60, 90 } },
-		breakpoints = Build.bp2({ a = { add = { range = 5 } }, b = { mul = { cooldown = 0.85 } } }, {
+		-- Hunter A P8: 5B 0.85 -> 0.873 (R4)
+		breakpoints = Build.bp2({ a = { add = { range = 5 } }, b = { mul = { cooldown = 0.873 } } }, {
 			a = { values = { dmg = 15 } },
 			b = { effect = { kind = "slow", duration = 2, value = 20, category = "enemySlow" } },
 		}),

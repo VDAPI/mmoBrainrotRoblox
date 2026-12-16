@@ -16,7 +16,7 @@ return table.freeze({
 	huntingGroundSlow = 30, -- Hunting Ground: % slow inside your circles
 	thriftEnergy = 5, -- Thrift: energy back per caught enemy
 	blastDelay = 2, -- Blast Snares: seconds until a snare explodes
-	blastPct = 60, -- Blast Snares: % of the snare's hit
+	blastPct = 30, -- Blast Snares: % of the snare's hit
 	blastBase = 40, -- Blast Snares: the hit (% of attack) the % counts from for a snare without damage (Frost Trap)
 	blastRadius = 5, -- Blast Snares: studs of the explosion
 	denseCount = 3, -- Dense Snares: snares Hunter's Snare lays

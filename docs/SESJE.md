@@ -17514,3 +17514,13 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   = cele z Q-pierwsza-godzina + nagroda walka-E; `tests/questplace.spec` (BEFORE + liczba kroków ≥ 74).
 - Przeliczone: `QuestBudget` (`quest_budget.luau`, wpis w `balance_reasons`), `ALLOWED_1_20_DIFFS` (`allowed`),
   dane wiki (`scripts/wikidump.sh`). `quest_places`: 0 punktów na gołych x/z.
+
+## 2026-12-16 Łowca A P8: balans i testy drzewka Łowcy
+- Model: `tests/SkillModel.luau` (sekcja „Hunter A (P8)”: Skupienie, Pęd, Sidło Łowcy, Sokół/Nurkuj, Trofea, hooki
+  `marks*`, `venom*`, Sokolnika; podstawa drzewka 2.0 bez węzłów; `dotShareGroup`, `bossSingle`), `tests/Balance.luau`
+  (R9 kusza dla Truciciela z kuszą, wpisy raportu sesji 2026-12-16), `tests/BalanceTables.luau` (ALLOWED_1_20_DIFFS),
+  `tests/balance.spec.luau` (pasek bez umiejętności kierunku, buildy drzewka, B8/B10/C5).
+- Liczby: `Data/HunterRules/{Focus,Marksman,Trapper,Snare,Falcon}`, `Data/Paths/Hunter` (Wybuchowe Sidła 30, buildy),
+  `Data/Skills/Hunter` (przełomy R4), powody w `tools/balance_reasons.luau`; teksty węzłów PL/EN z liczbami.
+- Testy przypinające liczby: `hunterfocus.spec` (logika ładowania na jednostkowym czasie), `huntermarksman.spec`,
+  `huntervenom.spec` (wartości z reguł). Tabela 6 podgałęzi i cele §7 w DECYZJE „Łowca A P8”.

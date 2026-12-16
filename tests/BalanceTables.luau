@@ -2621,6 +2621,127 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
+	-- Łowca A P8 (2026-12-16): the Hunter model learns the Drzewka 2.0 mechanics, P8 retune
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|grupa 3 × 8 s"] = {
+		before = 148.606473,
+		after = 187.90531,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poacher|T-SK3"] = {
+		before = 1.26513252,
+		after = 1.44945988,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|T-SK3"] = {
+		before = 1.25007279,
+		after = 1.42532191,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|T-SK3"] = {
+		before = 1.25054943,
+		after = 1.41440348,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|T-SK2"] = {
+		before = 2.09255355,
+		after = 2.32543809,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|T-SK2"] = {
+		before = 2.41217942,
+		after = 2.65047527,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|R1"] = {
+		before = 1.83147297,
+		after = 1.9737913,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|DPS 1 cel 60 s"] = {
+		before = 104.046232,
+		after = 111.898055,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|T-SK2"] = {
+		before = 2.606092,
+		after = 2.73314347,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter scout.partyHunter|T-SK3"] = {
+		before = 1.51073626,
+		after = 1.43810502,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|R1"] = {
+		before = 1.9491403,
+		after = 2.02577791,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|T-SK2"] = {
+		before = 2.52109099,
+		after = 2.4423363,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|T-SK2"] = {
+		before = 2.61160628,
+		after = 2.53274385,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|T-SK2"] = {
+		before = 1.98236544,
+		after = 1.92341711,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|T-SK2"] = {
+		before = 2.24825162,
+		after = 2.18511894,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|T-SK2"] = {
+		before = 2.24423805,
+		after = 2.18318885,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|R1"] = {
+		before = 2.17411674,
+		after = 2.12460348,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|R1"] = {
+		before = 2.07262102,
+		after = 2.02751959,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|R1"] = {
+		before = 1.89603683,
+		after = 1.8574862,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|T-SK2"] = {
+		before = 1.69921398,
+		after = 1.66853901,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|R1"] = {
+		before = 2.02044071,
+		after = 1.98724304,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|R1"] = {
+		before = 1.66951567,
+		after = 1.6509042,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|T-SK3"] = {
+		before = 1.43928098,
+		after = 1.42853308,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|T-SK3"] = {
+		before = 1.3433742,
+		after = 1.35189171,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
 	["1 na 1 z potworem na poziomie gracza|10|Kapłan HP"] = {
 		before = 0.1156774216,
 		after = 0.08379705761,
@@ -9048,8 +9169,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|mikstury (najwięcej)"] = {
 		before = 7.078807274,
-		after = 25.52371259,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 25.317720034,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|3|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9063,8 +9184,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|walka s"] = {
 		before = 209.0035485,
-		after = 233.1296034,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 231.248039225,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
@@ -9073,8 +9194,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
 		before = 5.759342685,
-		after = 23.55399843,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 23.391135079,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|4|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9088,8 +9209,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|walka s"] = {
 		before = 179.3597051,
-		after = 215.1141427,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 213.626688635,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
@@ -9098,8 +9219,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
 		before = 4.401317629,
-		after = 20.0162889,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 19.906486694,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|5|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9113,8 +9234,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|walka s"] = {
 		before = 141.7199113,
-		after = 182.7872708,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 181.784522986,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
 		before = 129.9929034,
@@ -10408,8 +10529,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|DPS 1 cel 60 s"] = {
 		before = 382.0791377,
-		after = 362.8867451,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 374.532151181,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|EHP"] = {
 		before = 33.58508333,
@@ -10418,22 +10539,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|R1"] = {
 		before = 2.111703641,
-		after = 2.05766496,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|grupa 3 × 8 s"] = {
-		before = 609.3269283,
-		after = 593.91796,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.024591133,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|maks. HP"] = {
 		before = 1123,
 		after = 1112,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter marksman.kingslayer|DPS 1 cel 60 s"] = {
-		before = 393.3717932,
-		after = 383.4240079,
 		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.kingslayer|EHP"] = {
@@ -10443,8 +10554,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter marksman.kingslayer|grupa 3 × 8 s"] = {
 		before = 576.5210493,
-		after = 561.9416927,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 572.934888551,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.kingslayer|maks. HP"] = {
 		before = 1123,
@@ -10453,8 +10564,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|DPS 1 cel 60 s"] = {
 		before = 338.1539406,
-		after = 324.9607652,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 356.297161011,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|EHP"] = {
 		before = 40.50291446,
@@ -10463,23 +10574,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|R1"] = {
 		before = 2.121599411,
-		after = 2.163149653,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter scout.partyHunter|T-SK2"] = {
-		before = 2.261320327,
-		after = 2.350514053,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.94781805,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|grupa 3 × 8 s"] = {
 		before = 544.5049169,
-		after = 530.9938347,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 596.822063783,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|DPS 1 cel 60 s"] = {
 		before = 332.8748324,
-		after = 313.216459,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 339.656351588,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|EHP"] = {
 		before = 40.50291446,
@@ -10488,28 +10594,23 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|R1"] = {
 		before = 2.151118617,
-		after = 2.223044578,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.965127603,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|T-SK2"] = {
 		before = 2.410609743,
-		after = 2.78070682,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.505040717,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|T-SK3"] = {
 		before = 1.49893512,
-		after = 1.242572411,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.219497328,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|grupa 3 × 8 s"] = {
 		before = 559.147445,
-		after = 486.8254933,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter trapper.poacher|DPS 1 cel 60 s"] = {
-		before = 358.9701842,
-		after = 346.5866327,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 528.013013814,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|EHP"] = {
 		before = 35.47937527,
@@ -10518,18 +10619,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|R1"] = {
 		before = 2.17450522,
-		after = 2.136880473,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.2206751,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|T-SK2"] = {
 		before = 2.513267131,
-		after = 2.493292555,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.860538538,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|grupa 3 × 8 s"] = {
 		before = 524.8951895,
-		after = 511.1471738,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 672.489612581,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|maks. HP"] = {
 		before = 1183,
@@ -10538,8 +10639,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|DPS 1 cel 60 s"] = {
 		before = 360.0500059,
-		after = 368.1794833,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 363.784372606,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|EHP"] = {
 		before = 35.47937527,
@@ -10548,18 +10649,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|R1"] = {
 		before = 2.18104637,
-		after = 2.130475834,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.105043464,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|T-SK3"] = {
 		before = 1.277566028,
-		after = 1.343205406,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.473767322,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|grupa 3 × 8 s"] = {
 		before = 549.6307495,
-		after = 606.3861483,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 696.104311665,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|maks. HP"] = {
 		before = 1183,
@@ -12378,42 +12479,27 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|DPS 1 cel 60 s"] = {
 		before = 101.8059767,
-		after = 99.52497891,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 103.229811923,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|EHP"] = {
 		before = 31.29841371,
 		after = 30.69350086,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|grupa 3 × 8 s"] = {
-		before = 149.1339204,
-		after = 145.7925239,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|DPS 1 cel 60 s"] = {
 		before = 223.5845062,
-		after = 218.5468374,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 225.496291836,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|EHP"] = {
 		before = 32.62154915,
 		after = 31.97398609,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|grupa 3 × 8 s"] = {
-		before = 334.2239076,
-		after = 326.6933797,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|maks. HP"] = {
 		before = 884,
 		after = 876,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|DPS 1 cel 60 s"] = {
-		before = 115.6190895,
-		after = 113.0286042,
 		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|EHP"] = {
@@ -12421,25 +12507,10 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 30.69350086,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|grupa 3 × 8 s"] = {
-		before = 149.1339204,
-		after = 145.7925239,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|DPS 1 cel 60 s"] = {
-		before = 229.3588449,
-		after = 224.1910722,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|EHP"] = {
 		before = 32.62154915,
 		after = 31.97398609,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|grupa 3 × 8 s"] = {
-		before = 339.3725887,
-		after = 331.7260539,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|maks. HP"] = {
 		before = 884,
@@ -12448,8 +12519,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|DPS 1 cel 60 s"] = {
 		before = 91.40995386,
-		after = 98.85389096,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 106.660306396,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|EHP"] = {
 		before = 36.98404523,
@@ -12458,53 +12529,53 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|R1"] = {
 		before = 1.673060604,
-		after = 1.812900694,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.686215062,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|T-SK2"] = {
 		before = 1.708409977,
-		after = 1.888556766,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.675431308,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|T-SK3"] = {
 		before = 1.43108015,
-		after = 1.353391221,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.343140869,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|grupa 3 × 8 s"] = {
 		before = 133.5789034,
-		after = 139.3712359,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 142.343635365,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|DPS 1 cel 60 s"] = {
 		before = 206.659326,
-		after = 201.2711682,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 215.438823849,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|R1"] = {
 		before = 2.115553698,
-		after = 2.085961965,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.932000098,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|T-SK2"] = {
 		before = 2.340537379,
-		after = 2.499106067,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.228916147,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|T-SK3"] = {
 		before = 1.374831156,
-		after = 1.365331012,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.342760141,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|grupa 3 × 8 s"] = {
 		before = 314.3372881,
-		after = 329.2288051,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 333.740564937,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|DPS 1 cel 60 s"] = {
 		before = 88.41280538,
-		after = 99.04062934,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 107.766878354,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|EHP"] = {
 		before = 36.98404523,
@@ -12513,48 +12584,38 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|R1"] = {
 		before = 1.687719843,
-		after = 1.915400178,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.7832223,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|T-SK2"] = {
 		before = 1.763306952,
-		after = 2.216857897,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.008787398,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|T-SK3"] = {
 		before = 1.400706255,
-		after = 1.239127637,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.22579156,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|grupa 3 × 8 s"] = {
 		before = 129.3867495,
-		after = 142.0390525,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 148.809418102,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|DPS 1 cel 60 s"] = {
 		before = 200.5129987,
-		after = 179.5583643,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 194.91924091,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|R1"] = {
 		before = 2.148387459,
-		after = 1.974692167,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|T-SK2"] = {
-		before = 2.437489359,
-		after = 2.701497217,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.841322819,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|T-SK3"] = {
 		before = 1.373364227,
-		after = 1.228174878,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|grupa 3 × 8 s"] = {
-		before = 312.4340676,
-		after = 301.6969859,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.217313582,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|EHP"] = {
 		before = 32.84739397,
@@ -12568,8 +12629,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|DPS 1 cel 60 s"] = {
 		before = 203.3085803,
-		after = 200.0746447,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 208.686676929,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|EHP"] = {
 		before = 34.06784968,
@@ -12578,8 +12639,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|grupa 3 × 8 s"] = {
 		before = 314.6466247,
-		after = 309.8551367,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 386.189059105,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|maks. HP"] = {
 		before = 921,
@@ -12588,8 +12649,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|DPS 1 cel 60 s"] = {
 		before = 104.6901546,
-		after = 112.112043,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 117.393113429,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|EHP"] = {
 		before = 32.84739397,
@@ -12598,23 +12659,23 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|R1"] = {
 		before = 1.842807607,
-		after = 1.873936711,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.962209045,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|T-SK2"] = {
 		before = 2.140504206,
-		after = 2.013774979,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.124115397,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|T-SK3"] = {
 		before = 1.266473132,
-		after = 1.203651004,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.296965095,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|grupa 3 × 8 s"] = {
 		before = 154.0060957,
-		after = 145.0136456,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 164.817659596,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|maks. HP"] = {
 		before = 668,
@@ -12623,8 +12684,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|DPS 1 cel 60 s"] = {
 		before = 204.4441094,
-		after = 228.8712801,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 232.02262408,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|EHP"] = {
 		before = 34.06784968,
@@ -12633,23 +12694,23 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|R1"] = {
 		before = 1.960026737,
-		after = 2.09304661,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.121865909,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|T-SK2"] = {
 		before = 2.443872077,
-		after = 2.479032572,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.587104944,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|T-SK3"] = {
 		before = 1.269557279,
-		after = 1.202910285,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.277980973,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|grupa 3 × 8 s"] = {
 		before = 323.6259774,
-		after = 326.0827839,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 361.535403914,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|maks. HP"] = {
 		before = 921,

@@ -7675,3 +7675,37 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przeliczone, `ALLOWED_1_20_DIFFS` z `quest_budget allowed`.
 - Q-integracja 3: `WorldEvents.reward.expKills` 8,6 → 8,1 (reguła S101 ≤ 3 % poziomu, najgorzej L9 Mag 2,97 %, bo
   `MONSTER_EXP_MUL` 7–9 spadł po Q-pierwsza-godzina); `wolfAlpha` daje Małe mikstury (Średnie od 10, walka-E).
+
+
+### Łowca A P8: balans drzewka Łowcy i model (2026-12-16)
+- Model (`tests/SkillModel`, sekcja „Hunter A (P8)”) zna Skupienie, Pęd, Sidło Łowcy, stałego Sokoła i Nurkuj, Trofea,
+  hooki Snajpera `marks*`, jadu Trapera `venom*` i Sokolnika (każdy wpis „mirrors <plik>”); podstawa klasy z drzewkiem
+  2.0 = bez węzłów; nowe miary `dotShareGroup`, `bossSingle`. Buildy: Kłusownik bez Wybuchu Jadu (zabiera trucizny),
+  Przewodnik Szybki Znak, Truciciel bez otwierania Sidłem.
+- Strojenie (powody w `tools/balance_reasons.luau`, sesja 2026-12-16; odstępstwa od lowca/A/PROJEKT §1–3): Skupienie
+  1,55 s, +10% (kusza +8%), przebicie 3; Słaby Punkt +1% do 5; Samotny Wilk +5%; Jeden Strzał ×1 z pewnym krytykiem,
+  inne −2%; Dobicie ×1,15; Zabójczy Grot ×1,2; Królewska Strzała pancerz −10%; Zatrute Ostrza 30%; Plaga −10%;
+  Dobijający Jad ×3; Toksyczna Chmura 6 s co 0,5 s; Wybuch Jadu 20%/ład.; Wybuchowe Sidła 30% (tylko złapani); uderzenie
+  sokoła 30%; przełomy R4 kilku umiejętności Łowcy (`Data/Skills/Hunter`, komentarze „Hunter A P8”).
+- Pasma: wiersz R9 „kusza: udział obrażeń w czasie” mierzy Truciciela kuszą (od P6a build gra łukiem); na raport z
+  powodem (GLOBAL_REPORT_ONLY / S147_REPORT / S91_REPORT, sesja 2026-12-16): T-SK3/r3 Kłusownika 70/100 i strażniki
+  T-SK3 (gałąź Sidlarza dokłada obszar), R1/T-SK1/T-SK2 Trapera i Zwiadowcy wobec L20 (Zatrute Ostrza jadą na
+  umiejętnościach), trapper.single L100, T2 Snajpera 45/70/100 i Trapera 45 (obszar pul), T1 Kolce Jadowe (cecha poza
+  P8), R9 Truciciela kuszą na 70 (Wybuch Jadu; z Paraliżem 0,29), S91 Trapera z łukiem na 20 (1,016). Martwy wyjątek
+  S91 Trapera z kuszą usunięty (znów asertowany). Różnice 1–20 Łowcy w `ALLOWED_1_20_DIFFS`: 24 nowe, 56 zaktualizowanych, 12 martwych usuniętych.
+- Wynik (model, build wzorcowy; DPS = 1 cel 60 s, boss = 1 cel na bossie, farma = s na pakiet grindu, mniej = szybciej):
+
+| Podgałąź (broń) | L40 DPS / boss / farma | L60 | L82 | L100 |
+|---|---|---|---|---|
+| Królobójca (długi łuk) | 1766 / 1804 / 425 s | 4016 / 4112 / 402 | 8387 / 8617 / 374 | 12329 / 12630 / 386 |
+| Łowca Elit (długi łuk) | 1743 / 1743 / 438 | 3880 / 3880 / 447 | 7783 / 7783 / 366 | 6996 / 16346 / 641 |
+| Kłusownik (kusza) | 1432 / 1432 / 263 | 3139 / 3139 / 288 | 6382 / 6380 / 279 | 10000 / 9991 / 333 |
+| Truciciel (łuk) | 1351 / 1351 / 342 | 3338 / 3338 / 299 | 6803 / 6803 / 297 | 8463 / 8463 / 361 |
+| Przewodnik (łuk) | 1502 / 1502 / 364 | 3179 / 3179 / 379 | 6098 / 6098 / 453 | 9058 / 9058 / 533 |
+| Tropiciel (kusza) | 1215 / 1215 / 412 | 2699 / 2699 / 416 | 5437 / 5437 / 441 | 7913 / 7913 / 523 |
+
+- Cele §7: Królobójca / Truciciel z ★ Jadem Bazyliszka (kusza) na bossie 1,04 (L60), 0,99–1,02 (L82), 0,99–1,08
+  (L100) — w ±10%; Bazyliszek z łuku słabszy (Królobójca 1,23× na 100). Farma Przewodnika / średnia pozostałych 1,00 /
+  0,95 / 0,75 / 0,79 (L40/60/82/100; wobec podgałęzi bez Trapera 1,17 / 1,11 / 0,86 / 0,93) — na 82–100 poniżej ~0,85,
+  bo Traper to specjalista farmy; Tropem Rannego i Okrzyk Nagonki poza modelem solo. Wady ★: Jeden Strzał −2% (słaba),
+  Pole Śmierci −25% poza pierścieniem, Plaga −10%. Farma po scaleniu walki z main (krótszy grind wszystkich).
