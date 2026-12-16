@@ -35,6 +35,13 @@ material("essence_dust", "essence", 1, 8, "★", "#9FB6C9")
 material("essence_shard", "essence", 20, 60, "✽", "#4A8FE7")
 material("essence_crystal", "essence", 45, 300, "✽", "#B455FF")
 material("legend_core", "essence", 60, 2500, "✽", "#FF9F1C")
+-- Owner 2026-12-16: what dismantling gives shows the rarity of what it comes from (frame, name colour, pips), not a
+-- plain grey: the Legend Core (Legendary / Mythic) is Legendary, the crystal (Heroic and up) Heroic, the shard
+-- (Unique and up) Unique; the dust stays Common. A fixed rarity per material (one stack, ItemRoll.makeStack).
+local DISMANTLE_RARITY: { [string]: number } = { essence_shard = 2, essence_crystal = 3, legend_core = 4 }
+for _, def in LIST do
+	def.rarity = DISMANTLE_RARITY[def.id]
+end
 
 -- Ores (DESIGN §12): Copper .. Adamantite by zone
 material("ore_copper", "ore", 1, 6, "⬢", "#B87333")

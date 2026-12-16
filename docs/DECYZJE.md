@@ -7910,3 +7910,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   guza aureoli (`boss_front`), rozmiar 0,2; kryształ Astrologa bez zmian (widoczny w Studio).
 - Attachmenty akcesoriów ciała B (nie `*RigAttachment`) zawsze z `Data/OutfitsB`: `Util/BodyB.bodyPart` i
   `sort_imports.luau` nadpisują pozycję (Import 3D rigu stawia je w początku modelu), orientacja zostaje.
+- Owner 2026-12-16: materiały z rozbicia mają rzadkość tego, z czego pochodzą: Rdzeń Legendy Legendarny, Kryształ
+  esencji Heroiczny, Odłamek esencji Unikatowy, pył Zwykły (Data/Items/Materials `rarity`); zapisane stosy dostają ją
+  przy każdym wczytaniu (AccountSchema.stackRarity, plecak i depozyt).

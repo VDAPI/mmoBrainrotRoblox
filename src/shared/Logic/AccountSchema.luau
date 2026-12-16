@@ -557,6 +557,22 @@ MIGRATIONS[9] = function(data, _newId)
 	equipped.outfit = nil
 end
 
+-- Owner 2026-12-16: a stack of a non-equipment item shows its definition's rarity (dismantle materials got one); every
+-- load brings saved stacks to it, so no schema step. Idempotent.
+local function stackRarity(list: any)
+	if type(list) ~= "table" then
+		return
+	end
+	for _, item in list do
+		if type(item) == "table" and type(item.id) == "string" then
+			local def = Items.get(item.id)
+			if def and def.category ~= "equipment" and def.stackable then
+				item.rarity = def.rarity or 1
+			end
+		end
+	end
+end
+
 -- S134g: Logic/ItemEffects.migrateItem on every item of a list (type-safe); true when any changed.
 local function legendItems(list: any, classHint: string?): boolean
 	if type(list) ~= "table" then
@@ -816,6 +832,7 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 			local classId = if type(character.class) == "string" then character.class else nil
 			legendItems(character.equipment, classId)
 			legendItems(character.inventory, classId)
+			stackRarity(character.inventory)
 			renameStones(character)
 			-- alchemia: kociol (2026-12-15): unknown recipes and broken numbers out of the cauldron state (idempotent)
 			character.cauldron = Experiment.sanitize(character.cauldron)
@@ -823,6 +840,7 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	end
 	if type(data.deposit) == "table" then
 		legendItems(data.deposit.items, nil)
+		stackRarity(data.deposit.items)
 		StoneRenames.applyAll(data.deposit.items)
 	end
 	return applied

@@ -13735,6 +13735,24 @@ local M = {
 				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the frosted carcass (a 2 s use objective) as the story hook in the 4th-5th minute",
 			},
 		},
+		["Items/Materials:[essence_shard].rarity"] = {
+			{
+				session = "2026-12-16",
+				why = "owner 2026-12-16: dismantle materials show the rarity of what they come from (look only: frame, name colour, pips)",
+			},
+		},
+		["Items/Materials:[essence_crystal].rarity"] = {
+			{
+				session = "2026-12-16",
+				why = "owner 2026-12-16: dismantle materials show the rarity of what they come from (look only: frame, name colour, pips)",
+			},
+		},
+		["Items/Materials:[legend_core].rarity"] = {
+			{
+				session = "2026-12-16",
+				why = "owner 2026-12-16: dismantle materials show the rarity of what they come from (look only: frame, name colour, pips)",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
 
