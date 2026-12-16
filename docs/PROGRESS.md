@@ -66,8 +66,8 @@
   tylko dla luźnych warstw, ta sama przebudowa); peleryny Strażników bez pochylania w ruchu; brak ikon garderoby dla 4
   strojów (emoji).
 
-- **HUD R02 (przebudowa HUD i okien, 2026-12-16):** całość nieobejrzana w Studio / emulatorze telefonu (konsola PC,
-  „Układ HUD”, łuki i skok telefonu ze strażnikiem skoku Robloxa, dymek po przytrzymaniu, tarcze zegara na okrągłych
+- **HUD R02 (przebudowa HUD i okien, 2026-12-16):** całość nieobejrzana w Studio / emulatorze telefonu (portret i cel PC w lewym
+  górnym rogu od 2026-12-16, „Układ HUD”, łuki i skok telefonu ze strażnikiem skoku Robloxa, dymek po przytrzymaniu, tarcze zegara na okrągłych
   przyciskach, kule mikstur, ekran śmierci, czat, ramki rysowane kodem). Atlasy czekają na wgranie przez właściciela
   (`art/ui/ui_hudicons_01/02.png`, `ui_hudframes_01.png`, `ui_hudfx_01.png`, `single/loading__brama.jpg`), potem id w
   `Data/UiArtSheets` (wiersze `""`); id bramy do `src/first/Gate/Data.luau` `BACKDROP` (ReplicatedFirst nie czyta

@@ -7910,3 +7910,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   guza aureoli (`boss_front`), rozmiar 0,2; kryształ Astrologa bez zmian (widoczny w Studio).
 - Attachmenty akcesoriów ciała B (nie `*RigAttachment`) zawsze z `Data/OutfitsB`: `Util/BodyB.bodyPart` i
   `sort_imports.luau` nadpisują pozycję (Import 3D rigu stawia je w początku modelu), orientacja zostaje.
+- 2026-12-16 właściciel po teście: portret w lewym górnym rogu, cel obok (zmienia P2 R02). Na PC `Logic/HudZones.topLeft`:
+  portret 300×94 w (22, 22), efekty i popover Auto pod nim, ramka celu 300×66 o GAP na prawo (330, 22), jej efekty
+  i „Akcje” pod nią; nad paskiem akcji zostaje tylko linia rzucania; pas u góry ma szerokość panelu areny, gdy nie ma
+  paska bossa (pasek bossa chowa cel do ramki adda). `HudZones.CONSOLE` → `FRAME_PC` (te same rozmiary). Tablet i telefon bez zmian.

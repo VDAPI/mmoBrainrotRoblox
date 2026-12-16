@@ -6,7 +6,7 @@
 -- Owner 2026-11-10 ("things covering each other"; UI plan package A): it stands in the zone map's cast line
 -- (Logic/HudZones `castLine` on PC and a tablet, Logic/PhoneHud `castBar` on a phone), which it shares with the weapon
 -- pool's name (Hud/PoolLabel): while a cast runs the bar wins and the name waits.
--- HUD R02 (package `pasek`, audit hud.pasek P5): the line of the PC console (300 x 22, Logic/HudZones `castLine`): the
+-- HUD R02 (package `pasek`, audit hud.pasek P5): PC's line over the action bar (300 x 22, Logic/HudZones `castLine`): the
 -- cast's icon in a ring at its left end (the skill's picture or glyph; a HUD icon for a mount, a teleport, gathering),
 -- its name, the seconds left at the right, a bright edge at the fill's front; a cast that ends before its time reads
 -- "Interrupted" in red for 0.5 s with the fill frozen where it stopped. The clock runs only while something shows.

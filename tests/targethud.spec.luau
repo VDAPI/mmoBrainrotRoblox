@@ -25,9 +25,9 @@ local function apart(a: Box, b: Box)
 end
 
 T.describe("TargetHud", function()
-	T.it("lays a full frame's rows inside the console's target place and the tablet's and phone's frames", function()
+	T.it("lays a full frame's rows inside PC's target place and the tablet's and phone's frames", function()
 		local sizes = {
-			{ w = HudZones.CONSOLE.target.w, h = HudZones.CONSOLE.target.h },
+			{ w = HudZones.FRAME_PC.target.w, h = HudZones.FRAME_PC.target.h },
 			{ w = HudZones.TARGET.w, h = HudZones.TARGET.h },
 			{ w = PhoneHud.TARGET_WIDTH, h = 92 },
 		}

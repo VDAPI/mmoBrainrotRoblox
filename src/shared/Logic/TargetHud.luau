@@ -26,7 +26,7 @@ export type Box = { x: number, y: number, w: number, h: number }
 -- A frame lower than this is the low add frame (Logic/HudZones.ADD_FRAME, 38 tall).
 TargetHud.LOW_H = 50
 -- The medallion's largest side in a frame, and the rows of a full frame top down (name, HP bar, cast line) with GAP
--- between them; at 66 tall (Logic/HudZones.CONSOLE.target) they fill it.
+-- between them; at 66 tall (Logic/HudZones.FRAME_PC.target) they fill it.
 TargetHud.MEDAL_MAX = 64
 TargetHud.NAME_H = 20
 TargetHud.BAR_H = 17

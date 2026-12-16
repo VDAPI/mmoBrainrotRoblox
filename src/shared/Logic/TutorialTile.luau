@@ -37,16 +37,10 @@ TutorialTile.WIDTH_PHONE = PhoneHud.M_LEFT - TopBand.GAP - TutorialTile.MARGIN
 TutorialTile.TOUCH_CLUSTER = 150 -- kept free left of the phone's attack and skill buttons
 -- Studio check of phase 4 (the closing tile stood 114 screen px over the action bar): on PC the tile at the default
 -- place ends GAP over the cast line (Logic/HudZones.CAST_BAR), which stands right over the action bar.
--- HUD R02 uklad-2 (WPISY uklad): PC's console (Logic/HudZones.CONSOLE) stands over the bar, so the tile ends GAP over
--- its highest part (the portrait with its effects row, or the target frame with its effects and 'Actions').
-local function consoleHeight(): number
-	local c = HudZones.CONSOLE
-	local gap = HudStack.GAP
-	local left = c.portrait.h + gap + c.effects
-	local right = c.target.h + gap + math.max(c.effects, c.actions.h)
-	return gap + math.max(left, right)
-end
-TutorialTile.OVER_BAR = HudZones.ACTION_BAR.bottom + HudZones.ACTION_BAR.slot + consoleHeight() + TutorialTile.GAP
+-- Owner 2026-12-16 (the portrait and the target frame back in the top left corner, R02's console gone): over the bar
+-- stands only the cast line (GAP over it, HudZones.CAST_BAR.pc tall), so the tile ends GAP over that line again.
+local CAST_ROOM = HudStack.GAP + HudZones.CAST_BAR.pc.h
+TutorialTile.OVER_BAR = HudZones.ACTION_BAR.bottom + HudZones.ACTION_BAR.slot + CAST_ROOM + TutorialTile.GAP
 
 -- The tile's width on PC, a touch screen and a phone in landscape (`compact`).
 function TutorialTile.width(touch: boolean, compact: boolean): number
@@ -74,7 +68,8 @@ TutorialTile.PHONE_AVOID = table.freeze({
 	"castBar",
 })
 
--- PC's console places (Logic/HudZones.pc) the tile keeps clear of.
+-- PC's places the first fights need (Logic/HudZones.pc: the portrait and the target frame top left, the cast line
+-- over the bar) the tile keeps clear of.
 TutorialTile.PC_AVOID = table.freeze({ "portrait", "effects", "castLine", "target", "targetEffects", "targetActions" })
 
 -- What the tile keeps clear of on a w x h layer: the message zone (PC and a tablet: no target, its tallest place) or,
@@ -110,8 +105,8 @@ function TutorialTile.avoid(w: number, h: number, touch: boolean, compact: boole
 	if zone.bottom > zone.top and zone.right > zone.left then
 		table.insert(out, zone)
 	end
-	-- HUD R02 uklad-2: PC's console over the action bar (the portrait, its effects, the cast line, a player target with
-	-- its effects and 'Actions'): the first fights need it, the tile never covers it
+	-- HUD R02 uklad-2 / owner 2026-12-16: the portrait, its effects, the cast line, a player target with its effects
+	-- and 'Actions': the first fights need them, the tile never covers them
 	if not touch then
 		local zones = HudZones.pc(w, h, { target = "player" })
 		for _, name in TutorialTile.PC_AVOID do
