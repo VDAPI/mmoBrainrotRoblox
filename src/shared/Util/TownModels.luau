@@ -251,10 +251,9 @@ function TownModels.placeGeo(id: string, geo: Town.TownModelGeo, frame: CFrame, 
 	end
 	local lo, hi = geo.box.min, geo.box.max
 	local scale = (hi[3] - lo[3]) / height
-	-- the template's pivot is its box's bottom centre (Util/KitAssets); the model stands half turned in the frame
-	local pivot = frame
-		* CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] }))
-		* CFrame.Angles(0, math.pi, 0)
+	-- the template's pivot is its box's bottom centre (Util/KitAssets). 2026-12-16 Studio check: Import 3D keeps the
+	-- GLB's facing, so the model needs no half turn in the frame (with it the forge and barracks stood back to front)
+	local pivot = frame * CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] }))
 	local placedModel = KitAssets.place({
 		template = template,
 		cframe = pivot,

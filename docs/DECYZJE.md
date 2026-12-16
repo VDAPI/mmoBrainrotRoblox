@@ -7886,3 +7886,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`prop:lamp`, `prop:lantern`, `tree:pine`, `wall:segment|tower|gate`), kolory z `Data/KitColors` (malowanie po nazwach
   siatek wspólne z całymi budynkami), `anchor` wariantu. Brama zostaje 34 w planie, model 1:1 (przejazd 14 się zgadza);
   odcinek schodkowy, wieża, rampa, słupek i latarnia ścienna czekają na gniazda w generatorze.
+
+- 2026-12-16 (miasto, Studio): modele z Import 3D zachowują kierunek GLB, więc `Util/TownModels.placeGeo` nie obraca ich o 180° (kuźnia i koszary stały tyłem do ulicy).
