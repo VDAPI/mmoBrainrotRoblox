@@ -6821,6 +6821,10 @@ Balance.S134_REPORT = {
 	-- (variant A), so the S91 Fury build at 19 kills Grimrok in a duo 3 % faster (main 6.03 min, now 5.85; band 6-8);
 	-- every value of Blood Call's furyAny (1-5 stacks) stays under 6
 	["S134.grimrok.skills2"] = "drzewka-2.0 (1–20, dla właściciela): Zew Krwi daje Furię bez Szału od 10. poziomu; duet z Berserkerem na 19. bije Grimroka w 5,85 min (pasmo 6–8, main 6,03)",
+	-- drzewka 2.0 x Łowca A (merge 2026-12-16): both rebuilt trees slow the Vaelgrath party (main 7.91 / 4.94 min);
+	-- the Warrior's `soon` nodes give nothing yet, the rows come back when their hooks land
+	["S134.vaelgrath.skills2"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 8,42 min (pasmo 6–8), wraca po hakach",
+	["S134.vaelgrath.skills3"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 5,10 min (pasmo 4–5), wraca po hakach",
 } :: { [string]: string }
 
 -- S134 (E2): the boss targets in one place (ids "S134.<boss>..."); balance.spec ("Balance: bosses 2.0 (S134)")
