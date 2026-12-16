@@ -25,6 +25,7 @@ local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 
 local log = Log.new("WorldBuilder")
 
@@ -183,7 +184,10 @@ local function buildMap(map: Maps.MapDef, root: Instance, nodes: boolean, pace: 
 end
 
 local function clearTerrain(map: Maps.MapDef)
-	local size = Vector3.new(map.size.x + 400, 400, map.size.z + 400)
+	-- open world S1: a map of the continuous world clears only its own square (its neighbours' edges touch it; the
+	-- writer rewrites the margin it owns)
+	local pad = if WorldLayout.isOpen(map.id) then 0 else 400
+	local size = Vector3.new(map.size.x + pad, 400, map.size.z + pad)
 	local centre = Vector3.new(map.offset.x, map.offset.y + 120, map.offset.z)
 	Workspace.Terrain:FillBlock(CFrame.new(centre), size, Enum.Material.Air)
 end

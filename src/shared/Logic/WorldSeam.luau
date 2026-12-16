@@ -1,0 +1,252 @@
+--!strict
+-- Seams of the open world (S1 prototype, Data/WorldLayout): where the squares of two walked-between maps touch (the
+-- city's east edge x 600 = the Meadows' west edge). Pure; every function takes the layout explicitly (`on`, nil = the
+-- live flag), so the tests build the prototype in Lune. With the prototype off every answer is "nothing": no skipped
+-- terrain block, no gap in a boundary, every wall kept whole.
+--
+--   * terrain: every map's TerrainWriter writes its square plus a margin (the horizon is not a cliff). Next to an open
+--     neighbour the margin would overwrite the neighbour's edge (the later build wins), so a margin block lying in an
+--     open neighbour's square is cut back to the seam (`blockClip`): each map writes exactly its own side of it. The
+--     blocks are 64 studs and do not all meet the seam on a block edge (the city's run -664 + 64 k, past 600 at 616),
+--     so a block is cut on the 4-stud voxel grid: nothing is left unwritten and no cell is written twice along it.
+--   * invisible walls: the square's boundary walls (World/Build.boundary) open where a way (Data/WorldWays) crosses
+--     the edge (`edgeGaps`); a region's rim walls (Logic/MapRim) are clipped off the neighbour's square (`clipWalls`).
+
+local Maps = require("../Data/Maps")
+local WorldLayout = require("../Data/WorldLayout")
+local WorldWays = require("../Data/WorldWays")
+
+local WorldSeam = {}
+
+WorldSeam.GAP_PAD = 4 -- a boundary gap is the way's floor plus this on each side
+
+export type Square = { id: string, x: number, z: number, half: number } -- world centre, half side
+export type Gap = { side: string, from: number, to: number } -- along the edge, map-relative (z on east/west, x else)
+
+local function use(on: boolean?): boolean
+	return if on == nil then WorldLayout.proto else on
+end
+
+-- World square of an open map under the layout (nil when the map is not part of the continuous world).
+function WorldSeam.square(mapId: string, on: boolean?): Square?
+	local layout = use(on)
+	if not WorldLayout.isOpen(mapId, layout) then
+		return nil
+	end
+	local def = Maps.byId[mapId]
+	if not def then
+		return nil
+	end
+	local at = WorldLayout.offset(mapId, layout) or { x = def.offset.x, z = def.offset.z }
+	return { id = mapId, x = at.x, z = at.z, half = def.size.x / 2 }
+end
+
+-- The other open maps' squares.
+local function neighbours(mapId: string, on: boolean): { Square }
+	local out: { Square } = {}
+	for _, id in WorldLayout.PROTO_OPEN do
+		if id ~= mapId then
+			local sq = WorldSeam.square(id, on)
+			if sq then
+				table.insert(out, sq)
+			end
+		end
+	end
+	return out
+end
+
+-- Strict overlap of two world rectangles (touching edges do not overlap).
+local function overlaps(ax1: number, az1: number, ax2: number, az2: number, sq: Square): boolean
+	return ax1 < sq.x + sq.half and ax2 > sq.x - sq.half and az1 < sq.z + sq.half and az2 > sq.z - sq.half
+end
+
+-- For a map's terrain writer: (x0, z0, side) map-relative block -> the part of it to write (x1, z1, x2, z2, map-relative
+-- studs on the 4-stud grid) or nil to skip it. A block of the map's own square is written whole; a margin block is cut
+-- back off every open neighbour square that covers it across (the seam's column belongs to the neighbour), dropped
+-- when nothing is left. Where a neighbour covers a margin block only in a corner (past both squares, no one walks
+-- there) the block stays whole. nil when nothing is clipped (prototype off, map not open, no neighbour).
+export type ClipFn = (x0: number, z0: number, side: number) -> (number?, number, number, number)
+function WorldSeam.blockClip(mapId: string, on: boolean?): ClipFn?
+	local layout = use(on)
+	local own = WorldSeam.square(mapId, layout)
+	if not own then
+		return nil
+	end
+	local others = neighbours(mapId, layout)
+	if #others == 0 then
+		return nil
+	end
+	local ox, oz, half = own.x, own.z, own.half
+	return function(x0: number, z0: number, side: number): (number?, number, number, number)
+		local x1, z1, x2, z2 = x0, z0, x0 + side, z0 + side
+		if x1 >= -half and x2 <= half and z1 >= -half and z2 <= half then
+			return x1, z1, x2, z2 -- the map's own square is always written whole
+		end
+		for _, sq in others do
+			-- the neighbour's square in this map's coordinates
+			local n1, n2 = sq.x - sq.half - ox, sq.x + sq.half - ox
+			local m1, m2 = sq.z - sq.half - oz, sq.z + sq.half - oz
+			if x1 < n2 and x2 > n1 and z1 < m2 and z2 > m1 then
+				if m1 <= z1 and m2 >= z2 then
+					-- covers the block's whole depth: keep the side away from it
+					if n1 > x1 then
+						x2 = math.min(x2, n1)
+					else
+						x1 = math.max(x1, n2)
+					end
+				elseif n1 <= x1 and n2 >= x2 then
+					if m1 > z1 then
+						z2 = math.min(z2, m1)
+					else
+						z1 = math.max(z1, m2)
+					end
+				end
+			end
+		end
+		-- on the voxel grid (the squares' edges are), nothing left = skip
+		x1, z1 = math.ceil(x1 / 4) * 4, math.ceil(z1 / 4) * 4
+		x2, z2 = math.floor(x2 / 4) * 4, math.floor(z2 / 4) * 4
+		if x2 <= x1 or z2 <= z1 then
+			return nil, 0, 0, 0
+		end
+		return x1, z1, x2, z2
+	end
+end
+
+-- Where the ways of the layout cross the edge of a map's square: gaps { side, from, to } in map-relative studs along
+-- the edge (east / west: z, north / south: x), each the way's floor plus GAP_PAD on both sides. `ways` defaults to
+-- Data/WorldWays.
+function WorldSeam.edgeGaps(mapId: string, on: boolean?, ways: { WorldWays.Way }?): { Gap }
+	local out: { Gap } = {}
+	local sq = WorldSeam.square(mapId, on)
+	if not sq then
+		return out
+	end
+	local h = sq.half
+	for _, way in ways or WorldWays do
+		if way.from ~= mapId and way.to ~= mapId then
+			continue
+		end
+		local pad = way.half + WorldSeam.GAP_PAD
+		for i = 1, #way.pts - 1 do
+			local ax, az = way.pts[i][1] - sq.x, way.pts[i][2] - sq.z
+			local bx, bz = way.pts[i + 1][1] - sq.x, way.pts[i + 1][2] - sq.z
+			-- vertical edges (x = +-h): the crossing's z; horizontal edges (z = +-h): the crossing's x
+			local function cross(side: string, a: number, b: number, e: number, ua: number, ub: number)
+				if (a - e) * (b - e) < 0 or (b == e and a ~= e) then
+					local c = ua + (ub - ua) * (e - a) / (b - a)
+					if math.abs(c) <= h then
+						table.insert(out, { side = side, from = c - pad, to = c + pad })
+					end
+				end
+			end
+			cross("east", ax, bx, h, az, bz)
+			cross("west", ax, bx, -h, az, bz)
+			cross("south", az, bz, h, ax, bx)
+			cross("north", az, bz, -h, ax, bx)
+		end
+	end
+	return out
+end
+
+-- The pieces of an edge [lo, hi] left between the gaps of one side (pieces shorter than half a stud are dropped).
+function WorldSeam.wallPieces(lo: number, hi: number, gaps: { Gap }, side: string): { { number } }
+	local cuts: { { number } } = {}
+	for _, g in gaps do
+		if g.side == side and g.to > lo and g.from < hi then
+			table.insert(cuts, { math.max(lo, g.from), math.min(hi, g.to) })
+		end
+	end
+	table.sort(cuts, function(a, b)
+		return a[1] < b[1]
+	end)
+	local out: { { number } } = {}
+	local at = lo
+	for _, c in cuts do
+		if c[1] - at >= 0.5 then
+			table.insert(out, { at, c[1] })
+		end
+		at = math.max(at, c[2])
+	end
+	if hi - at >= 0.5 then
+		table.insert(out, { at, hi })
+	end
+	return out
+end
+
+-- Liang-Barsky: the parameter interval [t0, t1] of segment a -> b inside the rectangle, nil when it misses.
+local function inside(
+	ax: number,
+	az: number,
+	bx: number,
+	bz: number,
+	x1: number,
+	z1: number,
+	x2: number,
+	z2: number
+): (number?, number)
+	local dx, dz = bx - ax, bz - az
+	local t0, t1 = 0, 1
+	for _, c in { { -dx, ax - x1 }, { dx, x2 - ax }, { -dz, az - z1 }, { dz, z2 - az } } do
+		local p, q = c[1], c[2]
+		if p == 0 then
+			if q < 0 then
+				return nil, 0
+			end
+		else
+			local r = q / p
+			if p < 0 then
+				t0 = math.max(t0, r)
+			else
+				t1 = math.min(t1, r)
+			end
+		end
+	end
+	if t0 >= t1 then
+		return nil, 0
+	end
+	return t0, t1
+end
+
+-- A region's rim walls (map-relative segments { ax, az, bx, bz }, Logic/MapRim `walls`) without their parts in an open
+-- neighbour's square (there the neighbour's own ground and walls hold the players). Unchanged when nothing is open.
+function WorldSeam.clipWalls(mapId: string, segments: { { number } }, on: boolean?): { { number } }
+	local layout = use(on)
+	local own = WorldSeam.square(mapId, layout)
+	if not own then
+		return segments
+	end
+	local others = neighbours(mapId, layout)
+	if #others == 0 then
+		return segments
+	end
+	local list = segments
+	for _, sq in others do
+		local x1, z1 = sq.x - sq.half - own.x, sq.z - sq.half - own.z
+		local x2, z2 = sq.x + sq.half - own.x, sq.z + sq.half - own.z
+		local kept: { { number } } = {}
+		for _, seg in list do
+			local ax, az, bx, bz = seg[1], seg[2], seg[3], seg[4]
+			local t0, t1 = inside(ax, az, bx, bz, x1, z1, x2, z2)
+			if not t0 then
+				table.insert(kept, seg)
+				continue
+			end
+			local function at(t: number): (number, number)
+				return ax + (bx - ax) * t, az + (bz - az) * t
+			end
+			if t0 > 1e-6 then
+				local px, pz = at(t0)
+				table.insert(kept, { ax, az, px, pz })
+			end
+			if t1 < 1 - 1e-6 then
+				local qx, qz = at(t1)
+				table.insert(kept, { qx, qz, bx, bz })
+			end
+		end
+		list = kept
+	end
+	return list
+end
+
+return WorldSeam

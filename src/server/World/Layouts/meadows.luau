@@ -29,6 +29,8 @@ local MeadowsGen = require(Shared.Logic.MeadowsGen)
 local MeadowsTerrain = require(Shared.Logic.MeadowsTerrain)
 local SignSpots = require(Shared.Logic.SignSpots)
 local TerrainShape = require(Shared.Data.Terrain.meadows)
+local WorldLayout = require(Shared.Data.WorldLayout)
+local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("Meadows")
 
@@ -111,6 +113,8 @@ return function(ctx: Build.Context)
 		margin = 64,
 		topOf = MeadowsTerrain.blockTop,
 		pace = ctx.pace,
+		-- open world S1: the west margin over the city's square stays the city's (nil when the prototype is off)
+		clip = WorldSeam.blockClip("meadows"),
 	})
 	pace()
 	stats.terrainMs = (os.clock() - t0) * 1000
@@ -129,7 +133,12 @@ return function(ctx: Build.Context)
 		)
 		pace()
 	end
-	Build.rimWalls(ctx, MeadowsTerrain.rim.walls(), Build.tunnelWallBottom(tunnels, MeadowsTerrain.tunnelFloors))
+	-- open world S1: the west canyon runs on into the city's square, its walls stop at the seam (Logic/WorldSeam)
+	Build.rimWalls(
+		ctx,
+		WorldSeam.clipWalls("meadows", MeadowsTerrain.rim.walls()),
+		Build.tunnelWallBottom(tunnels, MeadowsTerrain.tunnelFloors)
+	)
 	ctx.height = MeadowsTerrain.height
 	ctx.wet = function(x: number, z: number): boolean
 		return MeadowsTerrain.isWater(x, z) or MeadowsTerrain.streamDistance(x, z) < 5
@@ -170,7 +179,9 @@ return function(ctx: Build.Context)
 	log:info("shell: %d builds, %d parts in %.2f s", #builds, shell, os.clock() - t0)
 
 	-- Portals, cave mouths and signposts (the road lanterns are MeadowsGen builds); the map's name sign by the gate.
-	Prefabs.portalFrom(ctx, "meadows_city")
+	if not WorldLayout.portalOff("meadows_city") then
+		Prefabs.portalFrom(ctx, "meadows_city") -- open world S1: the west canyon walks on to the city's east gate
+	end
 	Prefabs.portalFrom(ctx, "meadows_duskwood")
 	Prefabs.caveEntrances(ctx, AREAS)
 	Prefabs.areaFeatures(ctx, AREAS)

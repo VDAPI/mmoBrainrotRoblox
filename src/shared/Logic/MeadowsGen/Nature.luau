@@ -613,6 +613,10 @@ local function clearings(kept: boolean?): { Clear }
 	for _, c in Areas.avoid do
 		table.insert(list, { x = c.x, z = c.z, r = c.r })
 	end
+	-- open world S1: the west canyon's floor on to the city (none when the prototype is off)
+	for _, c in MeadowsTerrain.seamClear do
+		table.insert(list, { x = c[1], z = c[2], r = c[3] })
+	end
 	for _, a in (Areas.questAnchors or {}) :: { AreaTypes.QuestAnchor } do
 		table.insert(list, { x = a.x, z = a.z, r = 8 })
 	end

@@ -6,6 +6,7 @@ local Blueprint = require("./Blueprint")
 local KitSeat = require("../KitSeat")
 local Palette = require("./Palette")
 local Parts = require("./Parts")
+local WorldLayout = require("../../Data/WorldLayout")
 
 type BP = Blueprint.Blueprint
 type Swatch = Palette.Swatch
@@ -313,17 +314,20 @@ local function gatehouse(gate: any, ground: Ground): Build
 		})
 		bp:light(0, floor + 6, fieldZ, "#8A6CFF", 22, 1.2, "portal")
 	end
-	-- invisible barrier at the outer end of the passage: players never leave the city on foot (the field is the exit)
-	bp:box(pw, arch - floor + 6, 0.4, 0, floor + (arch - floor + 6) / 2, -depth / 2 + 0.6, {
-		c = "#000000",
-		m = "SmoothPlastic",
-		lod = "shell",
-		col = true,
-		q = false,
-		t = 1,
-		tag = "barrier",
-		jitter = 0,
-	})
+	-- invisible barrier at the outer end of the passage: players never leave the city on foot (the field is the exit).
+	-- Open world S1 prototype: a gate opening onto a walked way (Data/WorldLayout.gateOpen) has none.
+	if not WorldLayout.gateOpen(gate.id) then
+		bp:box(pw, arch - floor + 6, 0.4, 0, floor + (arch - floor + 6) / 2, -depth / 2 + 0.6, {
+			c = "#000000",
+			m = "SmoothPlastic",
+			lod = "shell",
+			col = true,
+			q = false,
+			t = 1,
+			tag = "barrier",
+			jitter = 0,
+		})
+	end
 	return {
 		name = `Gate_{gate.id}`,
 		bp = bp,

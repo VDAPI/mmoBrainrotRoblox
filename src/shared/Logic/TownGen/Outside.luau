@@ -2,6 +2,8 @@
 -- Scenery outside the city walls (S21, MIASTO.md §9): drawbridges over the moat, a post mill, four farmsteads,
 -- crop fields, a ruined watchtower and the forest band on the hills at the map edge. Players never walk out here
 -- (the gates are portals), so nothing collides: it is seen from the walls, the towers and the castle hill. Pure.
+-- Open world S1 prototype: the drawbridge of a gate opening onto a walked way (Data/WorldLayout.gateOpen) is walked
+-- on, so its deck collides, and the forest keeps off that way's cutting (Logic/TownWays).
 
 local Blueprint = require("./Blueprint")
 local Fill = require("./Fill")
@@ -12,6 +14,8 @@ local Parts = require("./Parts")
 local Props = require("./Props")
 local Structures = require("./Structures")
 local TownGeom = require("../TownGeom")
+local TownWays = require("../TownWays")
+local WorldLayout = require("../../Data/WorldLayout")
 
 type BP = Blueprint.Blueprint
 type Build = Structures.Build
@@ -41,7 +45,15 @@ local function drawbridge(road: any, ground: Ground): Build
 	local bx, bz = toWorld(b.x, b.z, b.rot, 0, b.len / 2)
 	local y0 = math.max(ground(ax, az), ground(bx, bz), 0) + 0.4
 	local deck = Palette.planks[4]
-	bp:box(b.w, 0.8, b.len, 0, 0, 0, s(deck))
+	bp:box(
+		b.w,
+		0.8,
+		b.len,
+		0,
+		0,
+		0,
+		if WorldLayout.gateOpen(road.gate) then o(deck, "shell", { col = true, q = true }) else s(deck)
+	)
 	for _, side in { -1, 1 } do
 		bp:box(0.8, 1, b.len, side * (b.w / 2 - 0.4), 0.7, 0, s(Palette.timber[1], "detail"))
 		-- chains from the outer end up to the gatehouse face (7 studs toward the gate)
@@ -417,6 +429,15 @@ local function forest(city: any, ground: Ground, out: { Build })
 			if ok then
 				for _, road in o2.roads do
 					if TownGeom.lineDist(road.pts, px, pz) < road.w / 2 + 8 then
+						ok = false
+						break
+					end
+				end
+			end
+			if ok then
+				-- open world S1: off the floor and the banks of a walked way's cutting
+				for _, cut in TownWays.active do
+					if TownGeom.lineDist(cut.pts, px, pz) < cut.half + cut.bank then
 						ok = false
 						break
 					end

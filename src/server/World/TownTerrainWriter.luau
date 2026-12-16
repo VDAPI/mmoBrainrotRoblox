@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TerrainWriter = require(script.Parent.TerrainWriter)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
+local WorldSeam = require(ReplicatedStorage.Shared.Logic.WorldSeam)
 
 local TownTerrainWriter = {}
 
@@ -25,6 +26,8 @@ function TownTerrainWriter.write(origin: Vector3, half: number, yields: boolean?
 		margin = TownTerrainWriter.MARGIN,
 		yields = yields,
 		pace = pace,
+		-- open world S1: the margin over an open neighbour's square stays the neighbour's (nil when the prototype is off)
+		clip = WorldSeam.blockClip("city"),
 	})
 	return count
 end

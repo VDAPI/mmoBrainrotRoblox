@@ -13,6 +13,7 @@ local CaveTunnel = require(game:GetService("ReplicatedStorage").Shared.Logic.Cav
 local Areas = require(game:GetService("ReplicatedStorage").Shared.Data.Areas)
 local Maps = require(game:GetService("ReplicatedStorage").Shared.Data.Maps)
 local Rng = require(game:GetService("ReplicatedStorage").Shared.Logic.Rng)
+local WorldSeam = require(game:GetService("ReplicatedStorage").Shared.Logic.WorldSeam)
 
 local Build = {}
 
@@ -178,24 +179,32 @@ function Build.border(ctx: Context, material: Enum.Material, height: number)
 end
 
 -- Invisible walls on the map edge only (S21: the city's terrain past the edge comes from its own writer).
-function Build.boundary(ctx: Context)
+-- Open world S1 (Logic/WorldSeam.edgeGaps): `gaps` leave the edge open where a walked way crosses it into the next map
+-- (nil or none: the four whole walls as before).
+function Build.boundary(ctx: Context, gaps: { WorldSeam.Gap }?)
 	local hx, hz = ctx.map.size.x / 2, ctx.map.size.z / 2
-	for _, wall in
-		{
-			{ 0, -hz, hx * 2, 4 },
-			{ 0, hz, hx * 2, 4 },
-			{ -hx, 0, 4, hz * 2 },
-			{ hx, 0, 4, hz * 2 },
-		}
-	do
+	local open = gaps or {}
+	local function wall(cx: number, cz: number, sx: number, sz: number)
 		local p = Instance.new("Part")
 		p.Name = "Boundary"
 		p.Anchored = true
 		p.Transparency = 1
 		p.CanQuery = false
-		p.Size = Vector3.new(wall[3], 300, wall[4])
-		p.CFrame = CFrame.new(Build.at(ctx, wall[1], 140, wall[2]))
+		p.Size = Vector3.new(sx, 300, sz)
+		p.CFrame = CFrame.new(Build.at(ctx, cx, 140, cz))
 		p.Parent = ctx.folder
+	end
+	for _, piece in WorldSeam.wallPieces(-hx, hx, open, "north") do
+		wall((piece[1] + piece[2]) / 2, -hz, piece[2] - piece[1], 4)
+	end
+	for _, piece in WorldSeam.wallPieces(-hx, hx, open, "south") do
+		wall((piece[1] + piece[2]) / 2, hz, piece[2] - piece[1], 4)
+	end
+	for _, piece in WorldSeam.wallPieces(-hz, hz, open, "west") do
+		wall(-hx, (piece[1] + piece[2]) / 2, 4, piece[2] - piece[1])
+	end
+	for _, piece in WorldSeam.wallPieces(-hz, hz, open, "east") do
+		wall(hx, (piece[1] + piece[2]) / 2, 4, piece[2] - piece[1])
 	end
 end
 

@@ -48,7 +48,11 @@ local Rim = MapRim.new(Shape.rim :: any)
 MeadowsTerrain.rim = Rim
 -- the edge's calm spots { x, z, r, foot? } (portal ends, cave mouths): scenery keeps off them
 MeadowsTerrain.rimCalm = (Shape.rim.calm or {}) :: { { number } }
-MeadowsTerrain.HALF = math.ceil(Rim.half / 16) * 16 -- half side of the square holding the land
+-- half side of the square holding the land (open world S1: the west canyon runs on past the edge into the city's
+-- square, Data/Terrain/meadows `halfCap` keeps the square at the map's size)
+MeadowsTerrain.HALF = math.ceil(math.min(Rim.half, Shape.halfCap or math.huge) / 16) * 16
+-- open world S1: the canyon's new floor up to the seam, { x, z, r } kept clear of scenery (empty when off)
+MeadowsTerrain.seamClear = Shape.clear :: { { number } }
 MeadowsTerrain.MATERIALS = {
 	"Grass",
 	"LeafyGrass",

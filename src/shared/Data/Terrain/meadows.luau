@@ -9,6 +9,8 @@
 -- height) -> lakes -> streams (water level falling along the stream).
 
 local Areas = require("../Areas/meadows")
+local WorldLayout = require("../WorldLayout")
+local WorldWays = require("../WorldWays")
 
 export type Zone = { rect: { number }, blend: number, amp: number }
 export type Hill = { x: number, z: number, rx: number, rz: number, rot: number, h: number, flat: number }
@@ -148,7 +150,7 @@ local rim = {
 		{ -800, 90 },
 	},
 	canyons = {
-		-- behind the timber gate (site "gate" at x -736) to the city portal
+		-- behind the timber gate (site "gate" at x -736) to the city portal (open world S1: on to the west edge, `variant`)
 		{ half = 15, pts = { { -730, 0 }, { -800, -4 }, { -860, 3 }, { CITY_PORTAL[1] - 14, CITY_PORTAL[2] } } },
 		-- the Duskwood pass
 		{
@@ -169,10 +171,112 @@ local rim = {
 	wall = 7,
 }
 
+-- Open world S1 prototype (Data/WorldLayout): the west canyon no longer ends at the city portal under the rim but runs
+-- on through it to the map's west edge (local x -1008 = world 600, the city's east edge), bending north to meet the
+-- road out of the city's east gate (Data/WorldWays city_meadows: world 600, 48), and a ramp holds its floor at the
+-- way's seam height there (the city's cutting ends at the same height, Logic/TownWays). The canyon runs SEAM_RUN
+-- studs past the edge so its end cap (and its rim walls, clipped by Logic/WorldSeam) lies in the city's square; the
+-- terrain writer leaves that ground to the city (Logic/WorldSeam.blockClip), and `halfCap` keeps the land's square
+-- at the map's own size. Pure: `variant(on)` builds either layout (the tests build the prototype in Lune).
+local MAP_HALF = 1008 -- Data/Maps meadows size / 2
+local SEAM_RUN = 52
+local BASE_RAMPS: { Ramp } = {
+	{ w = 9, pts = { { 676, 346 }, { 640, 336, 15 }, { 600, 326, 9.5 }, { 556, 316, 4.6 }, { 522, 300 } } },
+	{ w = 9, pts = { { 428, -126 }, { 448, -150, -1.5 }, { 470, -176, -1.5 } } },
+	{ w = 9, pts = { { 488, -186, -1.5 }, { 530, -196, -4.2 }, { 575, -192, -7 }, { 600, -180, -7 } } },
+	{
+		w = 9,
+		pts = {
+			{ 600, -180, -7 },
+			{ 630, -160, -7 },
+			{ 640, -125, -9.5 },
+			{ 622, -100, -12.5 },
+			{ 600, -95, -12.5 },
+		},
+	},
+}
+
+export type Variant = {
+	rim: any, -- Logic/MapRim config
+	ramps: { Ramp },
+	halfCap: number?, -- the land's square is never larger than this (nil: as the rim says)
+	clear: { { number } }, -- { x, z, r }: scenery keeps off (the canyon's new floor)
+}
+
+local function seamY(): number
+	for _, way in WorldWays do
+		if way.id == "city_meadows" then
+			return way.seamY or 14
+		end
+	end
+	return 14
+end
+
+local function variant(on: boolean): Variant
+	if not on then
+		return { rim = rim, ramps = BASE_RAMPS, halfCap = nil, clear = {} }
+	end
+	local y = seamY()
+	-- the canyon from the timber gate past the old portal spot to the edge (-1008, 48) and on into the city's square
+	local edge = { -MAP_HALF, 48 }
+	local beyond = { -MAP_HALF - SEAM_RUN, 54 }
+	local open = table.clone(rim)
+	open.canyons = {
+		{
+			half = 15,
+			pts = {
+				{ -730, 0 },
+				{ -800, -4 },
+				{ -860, 3 },
+				{ CITY_PORTAL[1] - 14, CITY_PORTAL[2] },
+				{ -944, 20 },
+				{ -978, 40 },
+				edge,
+				beyond,
+			},
+		},
+		rim.canyons[2],
+	}
+	open.calm = table.clone(rim.calm)
+	table.insert(open.calm, { -950, 24, 80 })
+	table.insert(open.calm, { edge[1], edge[2], 70 })
+	local ramps = table.clone(BASE_RAMPS)
+	-- the road's end (the old portal) up or down to the seam height, level from the first bend to past the edge
+	table.insert(ramps, {
+		w = 20,
+		pts = {
+			{ -878, 0 },
+			{ CITY_PORTAL[1] - 14, CITY_PORTAL[2] },
+			{ -944, 20, y },
+			{ -978, 40, y },
+			{ edge[1], edge[2], y },
+			{ beyond[1], beyond[2], y },
+		},
+	})
+	return {
+		rim = open,
+		ramps = ramps,
+		halfCap = MAP_HALF,
+		clear = {
+			{ -900, 0, 26 },
+			{ -926, 10, 26 },
+			{ -950, 26, 26 },
+			{ -978, 40, 26 },
+			{ -1000, 46, 26 },
+		},
+	}
+end
+
+local proto = variant(WorldLayout.proto)
+
 return table.freeze({
+	-- open world S1: either layout's rim, ramps, land cap and scenery clearings (the module's own are the live one's)
+	variant = variant,
+	halfCap = proto.halfCap,
+	clear = proto.clear,
 	seed = 26,
 	-- the edge of the land (Logic/MapRim) and the two portals' places (Data/Portals reads them)
-	rim = rim,
+	rim = proto.rim,
 	cityPortal = CITY_PORTAL,
 	duskwoodPortal = DUSKWOOD_PORTAL,
 	-- Lake and marsh water surface (Toad Pond, the bandits' pond, marsh pools).
@@ -268,22 +372,9 @@ return table.freeze({
 			{ e = 0, y = -12.5 },
 		} :: { Level },
 	},
-	-- Paths with their own height: down into Bear Ravine by the hunter's camp, the quarry ramps.
-	ramps = {
-		{ w = 9, pts = { { 676, 346 }, { 640, 336, 15 }, { 600, 326, 9.5 }, { 556, 316, 4.6 }, { 522, 300 } } },
-		{ w = 9, pts = { { 428, -126 }, { 448, -150, -1.5 }, { 470, -176, -1.5 } } },
-		{ w = 9, pts = { { 488, -186, -1.5 }, { 530, -196, -4.2 }, { 575, -192, -7 }, { 600, -180, -7 } } },
-		{
-			w = 9,
-			pts = {
-				{ 600, -180, -7 },
-				{ 630, -160, -7 },
-				{ 640, -125, -9.5 },
-				{ 622, -100, -12.5 },
-				{ 600, -95, -12.5 },
-			},
-		},
-	} :: { Ramp },
+	-- Paths with their own height: down into Bear Ravine by the hunter's camp, the quarry ramps (open world S1: and the
+	-- way up the west canyon to the seam with the city, `variant`).
+	ramps = proto.ramps,
 	-- Marsh around Toad Pond: pulled down to the water with noise, so shallow pools open between tussocks.
 	-- (a soft ellipse with a ragged edge; `edge` = width of the transition as a fraction of the radii)
 	marsh = {

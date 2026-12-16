@@ -19,6 +19,9 @@ export type Options = {
 	-- 2026-12-08: map-relative y of the top of one block (x0, z0, side), at least `top` (Logic/MapRim: the mountains
 	-- of the edge stand higher than the land, a tall top everywhere would write mostly air)
 	topOf: ((x0: number, z0: number, side: number) -> number)?,
+	-- open world S1 (Logic/WorldSeam.blockClip): the part (x1, z1, x2, z2, map-relative, on the voxel grid) of the block
+	-- (x0, z0, side) to write, nil = none (a neighbour map's square holds it); nil writes every block whole
+	clip: ((x0: number, z0: number, side: number) -> (number?, number, number, number))?,
 }
 
 -- Writes the square [-half - margin, half + margin] of a map. `origin` is the map offset (on the 4-stud grid).
@@ -43,27 +46,39 @@ function TerrainWriter.write(
 	local writing = 0
 	for bx = from, to - 1, B do
 		for bz = from, to - 1, B do
+			local x0, z0, nx, nz = bx, bz, n, n
+			if options.clip then
+				local x1, z1, x2, z2 = options.clip(bx, bz, B)
+				if x1 == nil then
+					continue
+				end
+				x0, z0 = x1, z1
+				nx, nz = (x2 - x1) // VOXEL, (z2 - z1) // VOXEL
+				if nx <= 0 or nz <= 0 then
+					continue
+				end
+			end
 			local top = options.top
 			if options.topOf then
 				top = math.max(top, options.topOf(bx, bz, B))
 			end
 			local ny = (top - bottom) // VOXEL
-			local block = voxels(bx, bz, n, n, bottom, ny)
-			local mats: { { { Enum.Material } } } = table.create(n)
-			for i = 1, n do
+			local block = voxels(x0, z0, nx, nz, bottom, ny)
+			local mats: { { { Enum.Material } } } = table.create(nx)
+			for i = 1, nx do
 				local plane = table.create(ny)
 				for j = 1, ny do
-					local row = table.create(n)
+					local row = table.create(nz)
 					local names = block.materials[i][j]
-					for k = 1, n do
+					for k = 1, nz do
 						row[k] = enums[names[k]] or Enum.Material.Air
 					end
 					plane[j] = row
 				end
 				mats[i] = plane
 			end
-			local min = origin + Vector3.new(bx, bottom, bz)
-			local region = Region3.new(min, min + Vector3.new(B, ny * VOXEL, B))
+			local min = origin + Vector3.new(x0, bottom, z0)
+			local region = Region3.new(min, min + Vector3.new(nx * VOXEL, ny * VOXEL, nz * VOXEL))
 			local started = os.clock()
 			terrain:WriteVoxels(region, VOXEL, mats, block.occupancy)
 			writing += os.clock() - started

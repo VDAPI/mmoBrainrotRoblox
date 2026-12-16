@@ -5,7 +5,9 @@
 --   * buildings: the "shell" level of every TownGen Build (the client adds "detail" and "fine" near the camera,
 --     TownDetailController), in Town/<tag> folders,
 --   * the four gates are the only exits: their portal fields become Portal_<id> models (same attributes and tag
---     as Prefabs.portal); an invisible barrier in every gate passage keeps players inside the walls,
+--     as Prefabs.portal); an invisible barrier in every gate passage keeps players inside the walls (open world S1
+--     prototype: a gate opening onto a walked way has neither, Logic/TownGen/Structures, and its road runs through a
+--     cutting to the square's edge, Logic/TownWays),
 --   * zones (green map, yellow Ristalle), the spawn point on the market and the map sketch (TownSketch).
 -- NPC positions come from the same plan (Data/Npcs, NpcService); the arena from Town.city.arena (DuelService).
 
@@ -30,6 +32,7 @@ local TownSigns = require(Shared.Logic.TownSigns)
 local TownSketch = require(Shared.Logic.TownSketch)
 local TownTerrain = require(Shared.Logic.TownTerrain)
 local WorldLayout = require(Shared.Data.WorldLayout)
+local WorldSeam = require(Shared.Logic.WorldSeam)
 
 local log = Log.new("CityLayout")
 
@@ -176,8 +179,9 @@ return function(ctx: Build.Context)
 		Prefabs.signpost(ctx, sign.x, sign.z, sign.rot, sign.key)
 	end
 
-	-- Invisible walls on the map edge; the terrain writer already continues the hills past it.
-	Build.boundary(ctx)
+	-- Invisible walls on the map edge; the terrain writer already continues the hills past it. Open world S1: open where
+	-- a walked way leaves the square into the next map (Logic/WorldSeam; none when the prototype is off).
+	Build.boundary(ctx, WorldSeam.edgeGaps("city"))
 
 	-- Map sketch: fields, forest, water, gardens, squares, streets, buildings and walls (~910 shapes).
 	for _, shape in TownSketch.shapes() do

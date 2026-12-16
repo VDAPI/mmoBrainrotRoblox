@@ -8,6 +8,8 @@
 -- (outside only), ramps (override: the road height at the nearest point of the ramp polyline), the ground of the
 -- whole Blender buildings (2026-12-16, Logic/TownModels) and the river
 -- (together `planHeight`), then the level pads of the ordinary houses (2026-10-31, Logic/LotPads).
+-- Open world S1 prototype: after the moat, the cuttings of the walked ways out of the open gates (Logic/TownWays;
+-- none when the prototype is off).
 
 local KitSeat = require("./KitSeat")
 local LotPads = require("./LotPads")
@@ -15,6 +17,7 @@ local TerrainLayers = require("./TerrainLayers")
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
 local TownModels = require("./TownModels")
+local TownWays = require("./TownWays")
 
 local TownTerrain = {}
 
@@ -82,6 +85,11 @@ end
 -- The plan's ground height (map-relative y) at x/z, without the house pads, whether the pads may raise it (not a
 -- ramp's road, not the river and its banks) and whether a prop's spot must keep it (a ramp's road, the moat:
 -- Logic/LotPads).
+-- Open world S1: the cuttings of the walked ways (Logic/TownWays), off until their start heights are measured below.
+local CUTS = TownWays.active
+local MOAT_CLEAR = T.moat.center + T.moat.half
+local cutsReady = false
+
 local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, boolean)
 	local h = 0
 	local free = true
@@ -109,6 +117,17 @@ local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, 
 	if not inside then
 		local m = 1 - smoothstep(math.abs(dWall - T.moat.center) / T.moat.half)
 		h += (T.moat.bed - h) * m
+		if cutsReady then
+			for _, cut in CUTS do
+				local y, w = TownWays.apply(cut, x, z, h, dWall, MOAT_CLEAR)
+				if w > 0 then
+					h = y
+					if w > 0.5 then
+						free = false
+					end
+				end
+			end
+		end
 	end
 	if not noRamps then
 		local rampY = TownTerrain.rampAt(x, z)
@@ -141,6 +160,13 @@ local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, 
 	end
 	return h, free, wet or (not inside and h < river.water - 1)
 end
+
+-- The floor of each cutting rises from the plan's ground where it takes the ground fully (Logic/TownWays.FADE_TO).
+for _, cut in CUTS do
+	local px, pz = TownWays.pointAt(cut, cut.s1)
+	cut.y0 = (plan(px, pz))
+end
+cutsReady = #CUTS > 0
 
 -- The plan's ground (the Python reference, docs/miasto/tools/plan.py): no house pads. `noRamps` skips the ramp layer.
 function TownTerrain.planHeight(x: number, z: number, noRamps: boolean?): number
@@ -340,7 +366,12 @@ end)
 local FIELDS = polys(city.outside.fields, function(f)
 	return if f.crop == "ploughed" then "Ground" else LAWN
 end)
-local ROADS = lines(city.outside.roads, function()
+-- (open world S1: with the roads along the cuttings, Logic/TownWays)
+local roadList: { any } = table.clone(city.outside.roads)
+for _, road in TownWays.roads(CUTS) do
+	table.insert(roadList, road)
+end
+local ROADS = lines(roadList, function()
 	return "Ground"
 end)
 local CEMETERY: { Shape } = { { box = boxOf(city.cemetery, 0), poly = city.cemetery, half = 0, value = LAWN } }
