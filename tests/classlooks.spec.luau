@@ -488,8 +488,8 @@ T.describe("Class looks: validation, cost, scales (S132)", function()
 end)
 
 T.describe("Class looks: outfits of the classes (S132)", function()
-	-- owner 2026-12-16 (postac R02): one outfit on body B per class makes 8 for shards
-	T.it("8. per class 8 for shards and 2 from the game; quest and boss outfits point at real ones", function()
+	-- owner 2026-12-16 (postac R02, R03): two outfits on body B per class make 9 for shards
+	T.it("8. per class 9 for shards and 2 from the game; quest and boss outfits point at real ones", function()
 		for _, classId in Classes.order do
 			local sold, earned = 0, 0
 			for _, def in classOutfits(classId) do
@@ -500,7 +500,7 @@ T.describe("Class looks: outfits of the classes (S132)", function()
 					earned += 1
 				end
 			end
-			T.expect({ classId, sold, earned }).toEqual({ classId, 8, 2 })
+			T.expect({ classId, sold, earned }).toEqual({ classId, 9, 2 })
 			local lower = string.lower(classId)
 			T.expect(CharacterLook.questOutfits(QUEST, classId)).toEqual({ `outfit_{lower}_duskwood` })
 			T.expect(CharacterLook.bossWinOutfits("azgor", classId)).toEqual({ `outfit_{lower}_ashen` })

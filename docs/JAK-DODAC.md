@@ -615,7 +615,10 @@
   `classOutfit(..., { bodyB = "<id>" })` w `Data/Cosmetics` + nazwa `cosmetic.<id>` pl/en; `Util/BodyB.ready` pilnuje,
   że ciało, zestaw i wszystkie warstwy są w miejscu (inaczej zestaw klasy). Import: Import 3D (ciało jako rig R15,
   `lb_*` jako odzież warstwowa, `kb_*` zwykłe modele), potem `tools/studio/sort_imports.luau`. Szablonów Roblox ani
-  plików z ich siatek (głowa, klatki, FBX) nie commitujemy.
+  plików z ich siatek (głowa, klatki, FBX) nie commitujemy. R03 (2026-12-16): budowa tylko nowych strojów `--only
+  <id,...>` (wpisy pozostałych w `OutfitsB` zostają); `fit = "strict"` (0 punktów poza klatką), `extract` (część
+  sztywna wycięta z warstwy po kościach), część sztywna na własnej kości (latarnia, koniec chusty) z `swing` =
+  `{ hinge = "top" | głowa kości, amp, most }` kołysze się przez `ClothController`, `glows` z `swing` jadą z nią.
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
   spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele

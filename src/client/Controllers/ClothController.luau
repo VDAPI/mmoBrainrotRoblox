@@ -11,6 +11,8 @@
 -- segment hangs from where the one above left its fold (Logic/ClothSway.chain), a cape curves out when running and a
 -- tabard folds at the knee. The panels round the waist go first, and a panel hung from higher up on the same side (a
 -- cape over a back tabard) then stays at least as far out as they are at its heights.
+-- Postac R03 (2026-12-16): the rigid pieces of body B outfits on bones of their own (lanterns, scarf ends; Util/AvatarBuild
+-- swingWeld) use the same welds, with a Most attribute (the widest swing either way).
 
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
@@ -34,6 +36,7 @@ type Group = {
 	hinge: Vector3,
 	side: string,
 	amp: number,
+	most: number?,
 	phase: number,
 	pitch: { number },
 	roll: number,
@@ -127,6 +130,7 @@ local function add(item: Instance)
 			hinge = h,
 			side = side,
 			amp = num(item, "Amp") or 1,
+			most = num(item, "Most"),
 			phase = math.random() * math.pi * 2,
 			pitch = {},
 			roll = 0,
@@ -331,6 +335,13 @@ local function swing(group: Group, m: Motion, root: BasePart, limbs: { ClothSway
 					{ side = group.side, top = top, bottom = top - seg.hem, pitch = angles[k] + tilt }
 				)
 			end
+		end
+	end
+	-- postac R03: a rigid piece on a bone of its own (a lantern, a scarf's end) swings at most `Most` either way
+	local most = group.most
+	if most then
+		for k = 1, n do
+			angles[k] = math.clamp(angles[k], -most, most)
 		end
 	end
 	local turns: { CFrame } = table.create(n)

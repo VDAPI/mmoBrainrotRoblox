@@ -17685,3 +17685,15 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
   `src/client/UI/Screens/HudEditor.luau`, `src/client/UI/Screens/Hud/{Portrait,EffectsRow,TargetFrame,AutoGroup,
   MenuBelt,PanelHeader,DailyPanel,MountButton,ChatPanel}.luau`, `Localization/{pl,en}.luau`, testy hudzones, hudbar,
   panelheader, trackerfold.
+### zespol/postac/integracja-v2: 4 stroje R03 na ciele B w grze (2026-12-16)
+- Scalone pliki końcowe z gałęzi `rycerz_zmierzchu-v5`, `mag_szronu-v4`, `zakon_lampy-v5`, `lowca_nocy-v3` (skrypty
+  `tools/postac/stroje/`, `WPISY.md`, pomiary wersji końcowej; bez renderów i GLB, repo publiczne).
+- `tools/postac/roblox_b.py`: OUTFITS dla 4 strojów; kości spoza R15 do najbliższego przodka R15 z GLB (`r15`,
+  `OWN_BONES`); `extract` (część sztywna wycięta z warstwy po kościach), `swing` (zawias = głowa kości albo „top”),
+  `glows` (lista, w kawałku latarni, kołysane), `fit = "strict"`; `write_luau` zachowuje wpisy strojów niebudowanych.
+- Kod: `AvatarBuild.placeOutfitB` (`swingWeld` dla części z `swing` i ich świecenia, `glows`), `ClothController`
+  (atrybut `Most`), 4 stroje w `Data/Cosmetics` (1300 Odłamków, oferta tygodnia), nazwy pl/en, testy liczby strojów.
+- Paczka: `do_wgrania/postac-R03` (płaska: 29 `lb_*`, 4 `kb_*`, tekstury, `LISTA.md`, `raport.json`).
+- Pliki: `tools/postac/roblox_b.py`, `tools/postac/stroje/{rycerz_zmierzchu,mag_szronu,zakon_lampy,lowca_nocy}*.py`,
+  `art/zespol/postac/<id>/`, `src/shared/Data/{OutfitsB,Cosmetics}.luau`, `Localization/{pl,en}.luau`,
+  `Util/AvatarBuild.luau`, `Controllers/ClothController.luau`, testy `classlooks`, `wikidump`, dane wiki.

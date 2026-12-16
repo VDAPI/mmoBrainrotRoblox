@@ -30,12 +30,17 @@ CLI (bpy 5.3.1 as a module, Python 3.13):
 `--src` holds the outfits' builds (<id>/<files> of OUTFITS below, made by their scripts on body B v3, no renders):
     straznik_bramy.py --variant v3 --only glb, straznik_lasu.py --variant v3 --only glb,
     astrolog.py --variant v4 --no-render, kaplan_switu.py --variant v4 --no-render
+R03 (2026-12-16): rycerz_zmierzchu.py --variant v5, mag_szronu.py --variant v4, zakon_lampy.py --variant v5,
+lowca_nocy.py --variant v3 (or their GLB and maps from art/zespol/postac/<id>/ on the round's branches), built with
+`--only rycerz_zmierzchu,mag_szronu,zakon_lampy,lowca_nocy`: the data file keeps the entries of the outfits not built.
+Rigid pieces on a bone of their own (a lantern, scarf ends) swing in the game (OUTFITS[..]["swing"]).
 """
 
 import itertools
 import json
 import math
 import os
+import re
 import shutil
 import sys
 
@@ -44,6 +49,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "layered"))
 sys.path.insert(0, HERE)
 
 import bpy  # noqa: E402,I001 (first: bpy as a module brings bmesh and mathutils)
+import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 from mathutils.kdtree import KDTree  # noqa: E402
@@ -99,11 +105,82 @@ OUTFITS = {
         # the cape's hood lies down on the back (Studio R02): the hair is drawn
         "hood": False,
     },
+    # postac R03 (owner 2026-12-16, all 100). `fit` "strict": the close layers' cages keep each leg's points on its
+    # side of the middle plane and push until every point is inside (R02's layers keep their old fit). `extract`: a
+    # rigid piece cut out of a layer (the faces on the given bones). `swing`: a rigid piece on a bone of its own
+    # (non-R15) swings round `hinge` (the bone's head, or "top": the middle of the piece's top) with the character's
+    # motion (Controllers/ClothController: `amp` of Config.Cloth's pitch, at most `most` radians).
+    "rycerz_zmierzchu": {
+        "glb": "v5_rycerz_zmierzchu.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        # L3_Plyty and L3_Rece stay two layers (together 4230 > 4000, WPISY v5)
+        "layers": ["L1_Kolczuga", "L2_Tabard", "L3_Plyty", "L3_Rece", "L4_Pas", "L5_Ozdoby", "L6_Buty",
+                   "L5_Peleryna"],
+        "loose": ["L5_Peleryna"],
+        "fit": "strict",
+        # the order's lantern hangs on the cape's inner edge at the shoulder blade (Cape1 in the GLB); the cape is
+        # layered (no bones of its own in Roblox), so the lantern swings a little round its hook by itself
+        "extract": {"L5_Latarnia": {"from": "L5_Ozdoby", "bones": ["Cape1"]}},
+        "rigid": ["L5_Latarnia"],
+        "swing": {"Cape1": {"hinge": "top", "amp": 0.7, "most": 0.35}},
+        # WPISY v5: Neon r 0.24 h 0.5 #FFD08A in the glass, PointLight range 9, brightness 1.3
+        "glows": [{"at": (-0.25, 0.93, 0.98), "part": "UpperTorso", "swing": "Cape1", "color": "#FFD08A",
+                   "light": "#FFD08A", "size": 0.42, "range": 9.0, "brightness": 1.3}],
+    },
+    "mag_szronu": {
+        "glb": "v4_mag_szronu.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
+        "fit": "strict",
+        # the shoulder plates and their ice crystals: rigid (fixed weights in the GLB)
+        "rigid": ["L5_Krysztaly"],
+        # WPISY v4: in the biggest crystal of each cluster, 0.35 over the plate and 0.12 out, Brightness 0.7 both
+        "glows": [
+            {"at": (1.05, 0.05, 2.16), "part": "UpperTorso", "color": "#BFE8FF", "light": "#9FD8FF", "size": 0.16,
+             "range": 6.0, "brightness": 0.7},
+            {"at": (-1.05, 0.05, 2.16), "part": "UpperTorso", "color": "#BFE8FF", "light": "#9FD8FF", "size": 0.16,
+             "range": 6.0, "brightness": 0.7},
+        ],
+    },
+    "zakon_lampy": {
+        "glb": "v5_zakon_lampy.glb",
+        "maps": {"color": "v5_atlas.png", "normal": "v5_normal.png", "mr": "v5_mr.png"},
+        "layers": ["L1_Przeszywanica", "L2_Kolczuga", "L3_Komza", "L4_Pas", "L5_Zbroja", "L5_Ozdoby", "L6_Buty"],
+        "fit": "strict",
+        # the crook staff along the back (UpperTorso) and its lantern on the bone `Lantern` (the hook's bottom)
+        "rigid": ["L5_Drzewce", "L5_Latarnia"],
+        # WPISY: walk 14 deg back, run 30 (Config.Cloth.pitch 0.32 at full run)
+        "swing": {"Lantern": {"amp": 1.6, "most": 0.6}},
+        # the flame ~0.41 over the lantern's floor (WPISY v5), Range 10, Brightness 1.6
+        "glows": [{"at": {"piece": "Lantern", "up": 0.41}, "part": "UpperTorso", "swing": "Lantern",
+                   "color": "#FFB35C", "light": "#FFB25C", "size": 0.22, "range": 10.0, "brightness": 1.6}],
+        # the hood lies down on the back: the hair is drawn
+        "hood": False,
+    },
+    "lowca_nocy": {
+        "glb": "v3_lowca_nocy.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png", "metal": "v3_metal.png",
+                 "rough": "v3_rough.png"},
+        "layers": ["Koszula", "Spodnie", "Kaftan", "Kubrak", "Buty", "Pas", "Karwasze", "Peleryna"],
+        "loose": ["Peleryna"],
+        "fit": "strict",
+        # the crossbow on the back (UpperTorso only) and the face scarf (Head) with its two loose ends on
+        # ScarfTailL / ScarfTailR: rigid, the ends tilt back with the speed (WPISY v3: walk ~15, run ~38, at most 40)
+        "rigid": ["Kusza", "Chusta"],
+        "swing": {"ScarfTailL": {"amp": 1.6, "most": 0.7}, "ScarfTailR": {"amp": 1.7, "most": 0.7}},
+    },
 }
 
 PARTS = [p for p in lclib.PARTS]  # 15 R15 parts
 LIMB_PARTS = [p for p in PARTS if p != "Head"]
 BONE_OF_GROUP = {"Root": "LowerTorso", "HumanoidRootNode": "LowerTorso", "Cape": "UpperTorso"}
+# the outfit's own bones (capes, a lantern, scarf ends) -> their nearest R15 ancestor in its GLB (import_layers)
+OWN_BONES = {}
+
+
+def r15(bone):
+    """The R15 part a bone's weight goes to in Roblox (layered clothing knows only the body's bones)."""
+    return BONE_OF_GROUP.get(bone) or OWN_BONES.get(bone, bone)
 
 # Roblox's attachment points (marker `<Name>_Att` in the template) -> the part that holds them
 ATT_PART = {
@@ -495,18 +572,28 @@ def outfit_material(oid, maps):
 
 
 def import_layers(path):
-    """The outfit's layer meshes from its GLB, in world space, without their own armature."""
+    """The outfit's layer meshes from its GLB, in world space, without their own armature, and the heads of its bones
+    (world). Bones Roblox does not know go to their nearest R15 ancestor (OWN_BONES)."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]
-    layers = {}
+    layers, heads = {}, {}
+    OWN_BONES.clear()
     for o in new:
         if o.type == "MESH" and o.vertex_groups and not o.name.startswith("Body_"):
             me = o.data.copy()
             me.transform(o.matrix_world)
             layers[o.name] = (me, [g.name for g in o.vertex_groups])
+        elif o.type == "ARMATURE":
+            for b in o.data.bones:
+                heads[b.name] = o.matrix_world @ b.head_local
+                anc = b
+                while anc is not None and anc.name not in PARTS and anc.name not in BONE_OF_GROUP:
+                    anc = anc.parent
+                if b.name not in PARTS and b.name not in BONE_OF_GROUP:
+                    OWN_BONES[b.name] = r15(anc.name) if anc is not None else "UpperTorso"
     lclib.remove(new)
-    return layers
+    return layers, heads
 
 
 def dominant(me, gnames):
@@ -515,8 +602,7 @@ def dominant(me, gnames):
     for v in me.vertices:
         acc = {}
         for g in v.groups:
-            name = gnames[g.group]
-            name = BONE_OF_GROUP.get(name, name)
+            name = r15(gnames[g.group])
             if name in PARTS:
                 acc[name] = acc.get(name, 0.0) + g.weight
         out.append(max(acc, key=acc.get) if acc else "UpperTorso")
@@ -530,7 +616,7 @@ def skinned_layer(name, me, gnames, arm, mat):
     for v in me.vertices:
         acc = {}
         for g in v.groups:
-            bone = BONE_OF_GROUP.get(gnames[g.group], gnames[g.group])
+            bone = r15(gnames[g.group])
             if bone in PARTS:
                 acc[bone] = acc.get(bone, 0.0) + g.weight
         top = sorted(acc.items(), key=lambda kv: -kv[1])[:4] or [("UpperTorso", 1.0)]
@@ -843,13 +929,20 @@ def check_layer(body, outer, ob, inner=None):
 
 FIT_LOOSE = {"reach": 1.6, "extra": 1.5, "iters": 24, "step": 0.1, "keep": 1.0}  # a cape: every point inside
 FIT_CLOSE = {"reach": 1.6, "extra": 0.9, "iters": 6, "step": 0.1, "keep": 0.85}  # R02's fit for the rest
+FIT_STRICT = {"reach": 1.6, "extra": 1.5, "iters": 24, "step": 0.1, "keep": 1.0}  # R03: every point inside
 
 
-def fit_layer(body, inner, ob, loose):
+def fit_layer(body, inner, ob, loose, strict=False):
     """The layer's outer cage (lclib.fit_outer) and its points left outside: count and worst. A loose layer (a cape)
     gets its shoulder points onto the arms' cage, its legs' cage as a skirt (the smallest ring that holds it) and as
-    many pushes as it takes."""
+    many pushes as it takes. `strict` (R03): a close layer's legs keep to their sides of the middle plane (the chain of
+    cages let the crotch's points cross it, R02) and it is pushed until every point is inside."""
     if not loose:
+        if strict:
+            outer, _n = lclib.fit_outer(body, inner, [ob], gap=LAYER_GAP, midplane=True, leg_sides=True,
+                                        **FIT_STRICT)
+            bad, worst = check_layer(body, outer, ob)
+            return nudge(body, outer, bad, worst, ob)
         outer, _n = lclib.fit_outer(body, inner, [ob], gap=LAYER_GAP, midplane=True, **FIT_CLOSE)
         bad, worst = check_layer(body, outer, ob)
         return outer, bad, worst
@@ -916,16 +1009,82 @@ def flip_outside(body, outer, ob):
     ob["regions"] = "".join(regions)
 
 
+SWING_MIN = 0.05  # a point with this much weight on a swinging bone goes with it (the cut lies at the bone's hinge)
+
+
+def bone_of_vertices(me, gnames, own):
+    """Per vertex: the bone of `own` with the most weight when it has at least SWING_MIN of it, else its R15 part."""
+    out = dominant(me, gnames)
+    for i, v in enumerate(me.vertices):
+        best = None
+        for g in v.groups:
+            name = gnames[g.group]
+            if name in own and g.weight >= SWING_MIN and (best is None or g.weight > best[1]):
+                best = (name, g.weight)
+        if best:
+            out[i] = best[0]
+    return out
+
+
+def face_owners(me, keys):
+    """Per face: the key most of its points have."""
+    owners = []
+    for poly in me.polygons:
+        votes = {}
+        for vi in poly.vertices:
+            votes[keys[vi]] = votes.get(keys[vi], 0) + 1
+        owners.append(max(votes, key=votes.get))
+    return owners
+
+
+def keep_faces(me, keep):
+    """A copy of the mesh with only the faces in `keep` (indices); its weights and UVs stay."""
+    out = me.copy()
+    bm = bmesh.new()
+    bm.from_mesh(out)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in keep], context="FACES")
+    bm.to_mesh(out)
+    bm.free()
+    return out
+
+
+def extract_pieces(oid, cfg, layers):
+    """`extract`: a rigid piece cut out of a layer (its faces on the given bones), the layer keeps the rest."""
+    for xname, x in cfg.get("extract", {}).items():
+        me, gnames = layers[x["from"]]
+        owners = face_owners(me, bone_of_vertices(me, gnames, set(x["bones"])))
+        take = {i for i, k in enumerate(owners) if k in x["bones"]}
+        if not take:
+            raise SystemExit(f"{oid}: no faces of {x['from']} on {x['bones']}")
+        layers[xname] = (keep_faces(me, take), gnames)
+        layers[x["from"]] = (keep_faces(me, set(range(len(owners))) - take), gnames)
+
+
+def piece_box(ob):
+    return box([ob.matrix_world @ v.co for v in ob.data.vertices])
+
+
+def piece_top(ob, band=0.03):
+    """The middle of a piece's top (its hook)."""
+    vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
+    top = max(v.z for v in vs)
+    near = [v for v in vs if v.z >= top - band]
+    return Vector((sum(v.x for v in near) / len(near), sum(v.y for v in near) / len(near), top))
+
+
 def export_outfit(body, oid, cfg, src, out, report):
     maps = outfit_maps(oid, cfg, src, out)
     mat = outfit_material(oid, maps)
-    layers = import_layers(os.path.join(src, oid, cfg["glb"]))
+    layers, heads = import_layers(os.path.join(src, oid, cfg["glb"]))
+    extract_pieces(oid, cfg, layers)
     missing = [n for n in cfg["layers"] + cfg["rigid"] if n not in layers]
     if missing:
         raise SystemExit(f"{oid}: layers missing in the GLB: {missing} (has {sorted(layers)})")
     extra = sorted(set(layers) - set(cfg["layers"]) - set(cfg["rigid"]))
     if extra:
         raise SystemExit(f"{oid}: GLB layers not listed in OUTFITS: {extra}")
+    strict = cfg.get("fit") == "strict"
     inner = [v.co.copy() for v in body.cage.data.vertices]
     names, kit_objs, pieces, rep = [], [], {}, {"warstwy": {}}
     for lname in cfg["layers"]:
@@ -940,7 +1099,7 @@ def export_outfit(body, oid, cfg, src, out, report):
             kit_objs.append(pob)
             pieces[pname] = part
         ob = skinned_layer(asset, me, gnames, body.arm, mat)
-        outer, bad, worst = fit_layer(body, inner, ob, lname in cfg.get("loose", ()))
+        outer, bad, worst = fit_layer(body, inner, ob, lname in cfg.get("loose", ()), strict)
         att_src = cialo_b.ATT["BodyFront_Att"]
         att = att_mesh("BodyFront_Att", att_src)
         parent_to_bone(att, body.arm, "UpperTorso")
@@ -954,17 +1113,27 @@ def export_outfit(body, oid, cfg, src, out, report):
         rep["warstwy"][asset] = {"trojkaty": t, "poza_klatka": bad, "najdalej": round(worst, 3)}
         names.append(asset)
         inner = outer
-    rigid = {}
+    rigid, swings, by_bone = {}, {}, {}
+    swing_cfg = cfg.get("swing", {})
     for lname in cfg["rigid"]:
         me, gnames = layers[lname]
         asset = f"lb_{oid}_{ascii_name(lname)}"
-        parts_of = dominant(me, gnames)
-        cut = cut_by_part(asset, me, parts_of, mat)
-        for pname, (pob, part) in cut.items():
+        keys = bone_of_vertices(me, gnames, set(swing_cfg))
+        cut = cut_by_part(asset, me, keys, mat)
+        for pname, (pob, key) in cut.items():
+            part = r15(key)
             kit_objs.append(pob)
             pieces[pname] = part
             rigid[pname] = part
+            sw = swing_cfg.get(key)
+            if sw:
+                hinge = piece_top(pob) if sw.get("hinge") == "top" else heads[key].copy()
+                swings[pname] = {"part": part, "hinge": hinge, "amp": sw["amp"], "most": sw.get("most")}
+                by_bone[key] = pname
         rep["warstwy"][asset] = {"trojkaty": tris_of(me), "sztywna": True}
+    missing = sorted(set(swing_cfg) - set(by_bone))
+    if missing:
+        raise SystemExit(f"{oid}: no rigid piece on the swinging bones {missing}")
     kit = f"kb_{oid}"
     kit_objs.extend(markers(kit))
     glow = None
@@ -980,6 +1149,19 @@ def export_outfit(body, oid, cfg, src, out, report):
             at = boss_front(cands, g.get("front", 0.0))
         glow = {"part": g["part"], "at": Vector(at), "color": g["color"], "light": g["light"], "size": g["size"],
                 "range": g["range"], "brightness": g["brightness"]}
+    glows = []
+    for g in cfg.get("glows", []):
+        at = g["at"]
+        if isinstance(at, dict):
+            # in a swinging piece: `up` over its floor, in the middle of its box
+            pob = next(o for o in kit_objs if o.name == by_bone[at["piece"]])
+            lo, hi = piece_box(pob)
+            at = ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z + at["up"])
+        sw = swings[by_bone[g["swing"]]] if g.get("swing") else None
+        if sw and sw["part"] != g["part"]:
+            raise SystemExit(f"{oid}: a glow swings with a piece on {sw['part']}, not on {g['part']}")
+        glows.append({"part": g["part"], "at": Vector(at), "color": g["color"], "light": g["light"],
+                      "size": g["size"], "range": g["range"], "brightness": g["brightness"], "swing": sw})
     for o in kit_objs:
         o.data.name = o.name
     fbx(os.path.join(out, kit + ".fbx"), kit_objs, kit_objs[0])
@@ -987,8 +1169,8 @@ def export_outfit(body, oid, cfg, src, out, report):
     rep["razem"] = total
     report[oid] = rep
     lclib.remove(kit_objs)
-    return {"layers": names, "kit": kit, "pieces": pieces, "rigid": rigid, "glow": glow, "maps": maps,
-            "hood": cfg.get("hood", False)}
+    return {"layers": names, "kit": kit, "pieces": pieces, "rigid": rigid, "glow": glow, "glows": glows,
+            "swing": swings, "maps": maps, "hood": cfg.get("hood", False)}
 
 
 def ascii_name(name):
@@ -1039,22 +1221,92 @@ def lua_vec(v):
     return "{ " + ", ".join(lua_num(c) for c in v) + " }"
 
 
+def old_outfits(path):
+    """The outfit entries of the file written before (their lines as they stand), in order: an outfit not rebuilt now
+    keeps its entry (R03 built only its four; R02's stay as imported)."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().split("\n")
+    head = "OutfitsB.outfits = table.freeze({"
+    if head not in lines:
+        return []
+    blocks, cur, oid = [], None, None
+    for ln in lines[lines.index(head) + 1 :]:
+        if ln.startswith("} :: { [string]: Outfit })"):
+            break
+        m = re.match(r"^\t(\w+) = \{$", ln)
+        if m and cur is None:
+            cur, oid = [ln], m.group(1)
+            continue
+        if cur is not None:
+            cur.append(ln)
+            if ln == "\t},":
+                blocks.append((oid, cur))
+                cur = None
+    return blocks
+
+
+def swing_lua(sw, rest):
+    hinge = rbx(sw["hinge"] - rest[sw["part"]]["centre"])
+    most = f", most = {lua_num(sw['most'])}" if sw.get("most") is not None else ""
+    return f"{{ hinge = {lua_vec(hinge)}, amp = {lua_num(sw['amp'])}{most} }}"
+
+
+def glow_lua(g, rest):
+    local = rbx(g["at"] - rest[g["part"]]["centre"])
+    sw = f", swing = {swing_lua(g['swing'], rest)}" if g.get("swing") else ""
+    return (
+        f'{{ part = "{g["part"]}", at = {lua_vec(local)}, color = "{g["color"]}", light = "{g["light"]}", '
+        f'size = {lua_num(g["size"])}, range = {lua_num(g["range"])}, brightness = {lua_num(g["brightness"])}{sw} }}'
+    )
+
+
+def outfit_lines(oid, o, rest):
+    lines = [f"\t{oid} = {{"]
+    lines.append("\t\tlayers = { " + ", ".join(f'"{n}"' for n in o["layers"]) + " },")
+    lines.append(f'\t\tkit = "{o["kit"]}",')
+    lines.append("\t\tpieces = {")
+    for pname in sorted(o["pieces"]):
+        lines.append(f'\t\t\t{pname} = "{o["pieces"][pname]}",')
+    lines.append("\t\t},")
+    lines.append("\t\trigid = {" + ",".join(f" {n} = true" for n in sorted(o["rigid"])) + (" }," if o["rigid"] else "},"))
+    if o.get("swing"):
+        lines.append("\t\tswing = {")
+        for pname in sorted(o["swing"]):
+            lines.append(f"\t\t\t{pname} = {swing_lua(o['swing'][pname], rest)},")
+        lines.append("\t\t},")
+    if o.get("glow"):
+        lines.append(f"\t\tglow = {glow_lua(o['glow'], rest)},")
+    if o.get("glows"):
+        lines.append("\t\tglows = {")
+        for g in o["glows"]:
+            lines.append(f"\t\t\t{glow_lua(g, rest)},")
+        lines.append("\t\t},")
+    if o.get("hood"):
+        lines.append("\t\thood = true,")
+    lines.append("\t},")
+    return lines
+
+
 def write_luau(path, body, rest, rigs, outfits):
     feet = min(body.part_boxes[p][0].z for p in ("LeftFoot", "RightFoot"))
     hip = body.joints["LeftHip"].z
     lines = [
         "--!strict",
-        "-- GENERATED by tools/postac/roblox_b.py (postac integration R02, 2026-12-16): body B v3 (tools/postac/cialo_b.py) and",
-        "-- its outfits as Roblox imports them (Downloads\\do_wgrania\\postac-R02). Roblox axes: X = the figure's right, Y",
+        "-- GENERATED by tools/postac/roblox_b.py (postac integration R02/R03, 2026-12-16): body B v3 (tools/postac/cialo_b.py)",
+        "-- and its outfits as Roblox imports them (Downloads\\do_wgrania\\postac-R0N). Roblox axes: X = the figure's right, Y",
         "-- up, -Z its front. `parts`: each body part's rest centre (from the root joint) and size, the size its MeshPart",
         "-- has before the body sliders; `attachments`: the part-local rig and accessory attachments (an import that made",
         "-- none gets these, Util/BodyB). `outfits`: the layered layers bottom to top (Assets.Layered.<asset>), the kit of",
         "-- static stand-ins (Assets.BodyB.<kit>: every layer cut by body part for a figure no layered clothing fits on,",
-        "-- `<layer>__<part>`) and its rigid pieces worn in the game too, and the glow of a lit gem (a Neon ball and a",
-        "-- PointLight, part-local). Looks only.",
+        "-- `<layer>__<part>`) and its rigid pieces worn in the game too (R03: `swing` = a piece on a bone of its own swinging",
+        "-- round its hinge, part-local, Controllers/ClothController), and the glow of a lit gem or lantern (a Neon ball and a",
+        "-- PointLight, part-local; `glows` from R03, swinging with its piece). An outfit not rebuilt keeps its entry. Looks only.",
         "",
         "export type Vec = { number }",
         "export type Part = { at: Vec, size: Vec }",
+        "export type Swing = { hinge: Vec, amp: number, most: number? }",
         "export type Glow = {",
         "\tpart: string,",
         "\tat: Vec,",
@@ -1063,13 +1315,16 @@ def write_luau(path, body, rest, rigs, outfits):
         "\tsize: number,",
         "\trange: number,",
         "\tbrightness: number,",
+        "\tswing: Swing?, -- swings with that rigid piece (the same hinge)",
         "}",
         "export type Outfit = {",
         "\tlayers: { string },",
         "\tkit: string,",
         "\tpieces: { [string]: string }, -- stand-in or rigid piece -> the body part it goes on",
         "\trigid: { [string]: boolean }, -- pieces worn in the game too (not covered by a layer)",
+        "\tswing: { [string]: Swing }?, -- rigid pieces swinging round a hinge on their part",
         "\tglow: Glow?,",
+        "\tglows: { Glow }?,",
         "\thood: boolean?, -- a hood among the layers: the hair is not drawn",
         "}",
         "",
@@ -1089,26 +1344,12 @@ def write_luau(path, body, rest, rigs, outfits):
             lines.append(f"\t\t{name} = {lua_vec(rigs[p][name])},")
         lines.append("\t} :: { [string]: Vec }),")
     lines += ["} :: { [string]: { [string]: Vec } })", "", "OutfitsB.outfits = table.freeze({"]
+    kept = old_outfits(path)
+    for oid, block in kept:
+        lines.extend(outfit_lines(oid, outfits[oid], rest) if oid in outfits else block)
     for oid, o in outfits.items():
-        lines.append(f"\t{oid} = {{")
-        lines.append("\t\tlayers = { " + ", ".join(f'"{n}"' for n in o["layers"]) + " },")
-        lines.append(f'\t\tkit = "{o["kit"]}",')
-        lines.append("\t\tpieces = {")
-        for pname in sorted(o["pieces"]):
-            lines.append(f'\t\t\t{pname} = "{o["pieces"][pname]}",')
-        lines.append("\t\t},")
-        lines.append("\t\trigid = {" + ",".join(f" {n} = true" for n in sorted(o["rigid"])) + (" }," if o["rigid"] else "},"))
-        g = o["glow"]
-        if g:
-            local = rbx(g["at"] - rest[g["part"]]["centre"])
-            lines.append(
-                f'\t\tglow = {{ part = "{g["part"]}", at = {lua_vec(local)}, color = "{g["color"]}", '
-                f'light = "{g["light"]}", size = {lua_num(g["size"])}, range = {lua_num(g["range"])}, '
-                f'brightness = {lua_num(g["brightness"])} }},'
-            )
-        if o.get("hood"):
-            lines.append("\t\thood = true,")
-        lines.append("\t},")
+        if oid not in dict(kept):
+            lines.extend(outfit_lines(oid, o, rest))
     lines += ["} :: { [string]: Outfit })", "", "return table.freeze(OutfitsB)", ""]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))

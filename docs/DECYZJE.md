@@ -7955,3 +7955,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`UI/ArtIcon`, 20 nowych na `ui_hudicons_04.png`) z prostym glifem do czasu wgrania; boss ❖, boss świata na mapie ◈,
   lider ★, tarcza ⬢, kłódka ■, gildia/znacznik ▲, grupa ∴. Pilnuje `tests/noemoji.spec`; arkusz 03 zamrożony.
   Inwentarz: `docs/zespol/hud/R02/EMOJI-INWENTARZ.md`.
+- postac R03, integracja 4 strojów na ciele B (2026-12-16): Rycerz Zmierzchu, Mag Szronu, Zakon Lampy, Łowca Nocy tą
+  samą drogą co R02 (`roblox_b.py --only <4>`, wpisy R02 w `Data/OutfitsB` zostają bez zmian, ciało B bez zmian).
+  Klatki R03 w trybie `fit = "strict"` (nogi po swojej stronie płaszczyzny środka, pchanie do skutku): 0–3 punkty poza
+  klatką na warstwę, najdalej 0,044 studa (pacha przeszywanicy Zakonu); peleryny `loose` z 0.
+- Części sztywne na własnych kościach (latarnia Rycerza z `L5_Ozdoby` na Cape1, latarnia Zakonu na `Lantern`, końce
+  chusty Łowcy na `ScarfTailL/R`) kołyszą się przez istniejący `ClothController` (Weld z Hinge / Amp i nowym `Most`),
+  świecenie jedzie z nimi (`glows` z `swing`). Peleryny zostają warstwowe bez pochylania (jak R02): sztywna peleryna
+  przebijałaby bark w ruchu; Kusza Łowcy i kryształy Maga sztywne na UpperTorso; chusta w stroju, nie osobny slot.

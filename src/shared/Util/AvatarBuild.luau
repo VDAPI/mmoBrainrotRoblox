@@ -1955,6 +1955,26 @@ local function kitPiece(kit: Instance, name: string): BasePart?
 	return nil
 end
 
+-- Postac R03 (2026-12-16): a rigid piece of a body B outfit on a bone of its own (a lantern, a scarf's end) swings round
+-- its hinge (part-local, grown with the part) like a kit's cape: a tagged Weld whose C0 Controllers/ClothController
+-- turns (Amp of Config.Cloth's pitch, at most Most radians either way). Its glow swings with it (the same hinge).
+local function swingWeld(item: BasePart, to: BasePart, seat: CFrame, swing: OutfitsB.Swing, grow: Vector3)
+	item.CFrame = to.CFrame * seat
+	local joint = Instance.new("Weld")
+	joint.Name = "ClothSway"
+	joint.Part0 = to
+	joint.Part1 = item
+	joint.C0 = seat
+	joint:SetAttribute("Hinge", vec(swing.hinge) * grow)
+	joint:SetAttribute("Side", "back")
+	joint:SetAttribute("Amp", swing.amp)
+	if swing.most then
+		joint:SetAttribute("Most", swing.most)
+	end
+	joint.Parent = item
+	CollectionService:AddTag(joint, CLOTH_TAG)
+end
+
 -- Owner 2026-12-16: an outfit made on body B (Data/OutfitsB, tools/postac/roblox_b.py), the body already on. In the
 -- game its layered layers (their own textures, one WrapLayer order after another from LayeredLooks.ORDER) and the
 -- kit's rigid pieces; on a preview or a rigid figure (no layered clothing fits there) every piece of the kit, the
@@ -2012,18 +2032,31 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
 		item.CanTouch = false
 		item.Massless = true
 		item.Parent = ctx.folder
-		weld(item, to, CFrame.new(offset.Position * grow) * offset.Rotation)
+		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
+		local swing = def.swing and def.swing[name]
+		if swing then
+			swingWeld(item, to, seat, swing, grow)
+		else
+			weld(item, to, seat)
+		end
 	end
-	local glow = def.glow
-	local to = glow and ctx.part(glow.part)
-	local rest = glow and OutfitsB.parts[glow.part]
-	if glow and to and rest then
+	local glows: { OutfitsB.Glow } = table.clone(def.glows or {})
+	if def.glow then
+		table.insert(glows, def.glow)
+	end
+	for _, glow in glows do
+		local to = ctx.part(glow.part)
+		local rest = OutfitsB.parts[glow.part]
+		if not to or not rest then
+			continue
+		end
 		local grow = to.Size / vec(rest.size)
+		local seat = CFrame.new(vec(glow.at) * grow)
 		local ball = piece(
 			ctx,
 			to,
 			Vector3.one * glow.size,
-			CFrame.new(vec(glow.at) * grow),
+			seat,
 			Color3.fromHex(glow.color),
 			Enum.Material.Neon,
 			Enum.PartType.Ball
@@ -2037,6 +2070,15 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
 			light.Brightness = glow.brightness
 			light.Shadows = false
 			light.Parent = ball
+			local swing = glow.swing
+			if swing then
+				for _, child in ball:GetChildren() do
+					if child:IsA("WeldConstraint") then
+						child:Destroy()
+					end
+				end
+				swingWeld(ball, to, seat, swing, grow)
+			end
 		end
 	end
 end

@@ -1533,6 +1533,60 @@ classOutfit("outfit_b_straznik_lasu", "Hunter", 1300, "☘", {
 	wear("belt", "leather"),
 	wear("boots", "leather"),
 }, { bodyB = "straznik_lasu" })
+-- Postac R03 (owner 2026-12-16, accepted at 100): four more body B outfits, one per class; their lanterns and scarf ends
+-- swing (Data/OutfitsB swing), the lanterns and the frost crystals glow.
+classOutfit("outfit_b_rycerz_zmierzchu", "Warrior", 1300, "⚜", {
+	main = "#1E2A44",
+	second = "#15182E",
+	trim = "#C9A24E",
+	leather = "#4A3326",
+	metal = "#8C9298",
+	gilt = "#FFD08A",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("tabard", "main"),
+	wear("belt", "leather"),
+	wear("cape", "second"),
+}, { bodyB = "rycerz_zmierzchu" })
+classOutfit("outfit_b_mag_szronu", "Mage", 1300, "❄", {
+	main = "#3E2F52",
+	second = "#6E9CB8",
+	trim = "#C9CED6",
+	leather = "#2C2838",
+	metal = "#C9CED6",
+	gilt = "#BFE8FF",
+}, {
+	wear("robe_skirt", "main"),
+	wear("fur_collar", "trim"),
+	wear("sash", "second"),
+}, { bodyB = "mag_szronu" })
+classOutfit("outfit_b_zakon_lampy", "Cleric", 1300, "◉", {
+	main = "#878369",
+	second = "#1E2A44",
+	trim = "#C9A55A",
+	leather = "#5A3D28",
+	metal = "#8C9298",
+	gilt = "#FFB35C",
+}, {
+	wear("robe_skirt", "main"),
+	wear("tabard", "second"),
+	wear("sash", "trim"),
+}, { bodyB = "zakon_lampy" })
+classOutfit("outfit_b_lowca_nocy", "Hunter", 1300, "↗", {
+	main = "#2A3A5C",
+	second = "#9A7A52",
+	trim = "#C9CED6",
+	leather = "#4A3A2E",
+	metal = "#C9CED6",
+}, {
+	wear("leather_vest", "leather"),
+	wear("cape", "main"),
+	wear("belt", "second"),
+	wear("boots", "leather"),
+}, { bodyB = "lowca_nocy" })
 
 -- Owner 2026-12-12 (the outfit pattern sheet: "zrób je porządnie ... na każdą profesję ze wzorca do kupna w garderobie"):
 -- own designs in the sheet's styles, every class may wear each (class nil), themed so every class has its own choice
