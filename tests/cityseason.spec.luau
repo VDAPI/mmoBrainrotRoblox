@@ -128,7 +128,7 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 	)
 
 	it(
-		"G-T5: petals over the 33 orchards and two over the square, all over the ground; half the orchards at low",
+		"G-T5: petals over the 32 orchards and two over the square, all over the ground; half the orchards at low",
 		function()
 			local orchards = 0
 			for _, g in city.gardens do
@@ -138,8 +138,9 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 			end
 			local points = Spring.petals(city, ground, false)
 			expect(#points).toBe(orchards + 2)
-			-- 2026-12-10: three orchards gave way to the Champions' Square; 2026-12-16 one more to the Great Forge
-			expect(orchards).toBe(33)
+			-- 2026-12-10: three orchards gave way to the Champions' Square; 2026-12-16 one more to the Great Forge and
+			-- one to the Champions' Square model (g115)
+			expect(orchards).toBe(32)
 			for _, p in points do
 				expect(p.y > ground(p.x, p.z)).toBe(true)
 			end

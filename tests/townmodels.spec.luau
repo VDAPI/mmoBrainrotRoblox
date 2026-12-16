@@ -41,8 +41,9 @@ describe("Town models", function()
 
 	it("keep the NPCs of their building on its floor and its sign and arrival in front of it", function()
 		for _, model in Town.models do
+			-- a model stands for a generator's building (`special`) or for generated props (`props`)
 			local special = Town.special(model.id)
-			expect(special ~= nil).toBe(true)
+			expect(special ~= nil or (model.special == nil and model.props ~= nil and #model.props > 0)).toBe(true)
 			local ax, az = TownModels.arrive(model)
 			expect(TownModels.inCore(ax, az)).toBe(false)
 			local sx, sz = TownModels.sign(model)

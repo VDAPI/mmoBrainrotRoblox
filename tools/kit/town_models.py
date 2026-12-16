@@ -1,5 +1,6 @@
 """Whole Blender buildings of the city (2026-12-16): the Forge under the Mountain (city_greatforge_01, art
-miasto.wielka-kuznia v4) and the Courtyard of the Iron Oath (city_barracks_01, art miasto.koszary v4).
+miasto.wielka-kuznia v4), the Courtyard of the Iron Oath (city_barracks_01, art miasto.koszary v4) and the
+Champions' Square (city_champions_01 + one bronze statue per class city_champion_<class>, art pvp.plac v04).
 
 For each model this script
   * reruns the art's build.py (its layout constants and ground functions) and reads its accepted v04.glb,
@@ -15,9 +16,12 @@ Coordinates in the data are Blender's (x right, y back, z up; the front of both 
 them into the map with the placement in Data/Town/models.luau (Logic/ModelFrame).
 
     python3 tools/kit/town_models.py --forge <dir of wielka-kuznia> --barracks <dir of koszary> \
-        [--data src/shared/Data/Town/Models] [--glb <out dir>]
+        [--square <dir of pvp/plac>] [--data src/shared/Data/Town/Models] [--glb <out dir>]
 
-The art lives on the branches zespol/miasto/wielka-kuznia-v4 and zespol/miasto/koszary-v4 (art/zespol/miasto/...).
+The art lives on the branches zespol/miasto/wielka-kuznia-v4 and zespol/miasto/koszary-v4 (art/zespol/miasto/...) and
+plac-v2 (art/zespol/pvp/plac: build_d.py is the accepted v04 picture, build_game.py its game cut: no town, the
+forecourt left to the city, lower facet counts, the big meshes decimated, scaled 0.65 to studs, the Hall of Fame
+boards as free-standing steles, the plinths' plaques and statue spots in game/square.json).
 """
 import math
 import os
@@ -39,6 +43,7 @@ def arg(name, default=None):
 
 FORGE = arg('--forge')
 BARRACKS = arg('--barracks')
+SQUARE = arg('--square')
 DATA = arg('--data', os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'Town', 'Models'))
 GLB = arg('--glb')
 STEP = 4.0  # grid step: the terrain's voxel; nodes at 2 mod 4 (the voxel centres when the placement is a multiple of 4)
@@ -208,6 +213,7 @@ def write_data(name, info):
     lines.append('\t},')
     lines.append('\tsign = %s,' % vec(info['sign']))
     lines.append('\tarrive = %s,' % vec(info['arrive']))
+    lines.extend(info.get('extra', []))
     lines.append('}')
     os.makedirs(DATA, exist_ok=True)
     path = os.path.join(DATA, name + '.luau')
@@ -503,9 +509,155 @@ def barracks():
     write_data('city_barracks_01', info)
 
 
+# ================================================================================================ the Champions' Square
+CLASSES = (('Warrior', 'warrior'), ('Mage', 'mage'), ('Hunter', 'hunter'), ('Cleric', 'cleric'))
+
+
+def square():
+    """pvp.plac v04 (owner 2026-12-16: 100/100) through its game cut build_game.py: the square's meshes (studs) and
+    the four class statues, the Hall of Fame spots (boards, plinths, plaques) in `fame`."""
+    import json
+    tmp = tempfile.mkdtemp(prefix='plac_')
+    old = sys.argv
+    sys.argv = ['build_game.py', '--out', tmp]
+    runpy.run_path(os.path.join(SQUARE, 'build_game.py'), run_name='plac_game')
+    sys.argv = old
+    with open(os.path.join(tmp, 'square.json')) as f:
+        lay = json.load(f)
+    s = lay['scale']
+    zf, rd, rb = lay['zf'], lay['rd'], lay['rb']
+
+    def S(v):
+        return v * s
+
+    objs = import_glb(os.path.join(tmp, 'city_champions_01.glb'))
+    lo, hi = bounds(objs)
+    colors = {base_name(o.name): colour_of(o) for o in objs}
+    colors.update(lay['colors'])  # the build's own colours (the joined plinths' material has no node colour)
+    if GLB:
+        export(objs, 'city_champions_01', os.path.join(GLB, 'city_champions_01.glb'))
+    statues = {}
+    statue_colors = {}
+    for key, cls in CLASSES:
+        sobjs = import_glb(os.path.join(tmp, 'city_champion_%s.glb' % cls))
+        slo, shi = bounds(sobjs)
+        statues[key] = {'model': 'city_champion_%s' % cls, 'height': shi[2] - slo[2],
+                        'centre': ((slo[0] + shi[0]) / 2, (slo[1] + shi[1]) / 2, slo[2])}
+        statue_colors.update(lay['statues'][cls]['colors'])
+        if GLB:
+            export(sobjs, 'city_champion_%s' % cls, os.path.join(GLB, 'city_champion_%s.glb' % cls))
+
+    # the ground: a little under the stairs' foot and the drum's (the city's own plan height is the outside, 0)
+    def ground(x, y):
+        inside = math.hypot(x, y) <= rd + 1.5 or (abs(x) <= S(16) and -S(41) <= y <= S(41)) or (
+            abs(x) <= 21.5 and -31.5 <= y <= -20)
+        return -0.4 if inside else 0.0
+
+    deep = -1.0
+    col = [
+        {'kind': 'cyl', 'c': (0, 0), 'r': rd, 'z': (deep, zf)},  # the terrace drum
+        ramp((-S(9), S(9)), (S(-40), S(-33.6)), (0, zf), deep),  # the entrance stair
+        box((-S(9), S(9)), (S(-33.6), -rd + 1.5), (deep, zf)),
+    ]
+    for sg in (-1, 1):
+        a, b = sorted((sg * S(9), sg * S(10.4)))
+        col.append(box((a, b), (S(-40.6), S(-33.6)), (0, zf + 1.2)))  # the stair's cheeks with the balustrades
+        a, b = sorted((sg * S(10.8), sg * S(15.6)))
+        col.append(box((a, b), (S(-39.6), S(-33.6)), (0, S(ZF_ART + 9.0))))  # the pylons
+        a, b = sorted((sg * S(9.5 - 5.4), sg * S(9.5 + 5.4)))
+        col.append(box((a, b), (S(30.2), S(41.0)), (zf, zf + S(22))))  # the gate towers
+    col.append(box((-S(4.1), S(4.1)), (S(35.0), S(37.0)), (zf, zf + S(9))))  # the gate's closed doors
+    # the cloister's back wall (its open bays: not the entrance, south, nor the gate, north)
+    nb = 20
+    for k in range(nb):
+        deg = 360.0 * k / nb + 180.0 / nb
+        if abs(deg - 270) < 28 or abs(deg - 90) < 16:
+            continue
+        a0, a1 = math.radians(deg - 9), math.radians(deg + 9)
+        r = rb + S(0.6)
+        p0 = (math.cos(a0) * r, math.sin(a0) * r)
+        p1 = (math.cos(a1) * r, math.sin(a1) * r)
+        mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.6
+        yaw = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+        col.append(box((mx - L / 2, mx + L / 2), (my - S(0.6), my + S(0.6)), (zf, zf + S(11)), yaw))
+    # the column of the Champions' Fire on its three steps
+    for k, r in enumerate((5.4, 4.5, 3.6)):
+        col.append({'kind': 'cyl', 'c': (0, 0), 'r': S(r), 'z': (zf, zf + S(0.6 * (k + 1)))})
+    col.append({'kind': 'cyl', 'c': (0, 0), 'r': S(2.6), 'z': (zf, lay['fire'][2])})
+    plinths = []
+    for p in lay['plinths']:
+        x, y, z = p['p']
+        col.append(box((x - p['w'] / 2, x + p['w'] / 2), (y - p['w'] / 2, y + p['w'] / 2), (z, p['top']), p['rot']))
+        plinths.append(p)
+    boards = []
+    for b in lay['boards']:
+        x, y, z = b['p']
+        col.append(box((x - b['w'] / 2 - 0.6, x + b['w'] / 2 + 0.6), (y - b['d'] / 2, y + b['d'] / 2),
+                       (0, z + b['h'] / 2 + 1.2)))
+        boards.append(b)
+
+    lights = []
+    for x, y, z, w in lay['lights']:
+        if w < 200:
+            continue
+        rng, bright = (40, 3.0) if w >= 5000 else (22, 2.0) if w >= 1000 else (16, 1.4) if w >= 400 else (12, 1.0)
+        lights.append({'kind': 'point', 'p': (x, y, z), 'range': rng, 'brightness': bright,
+                       'color': '#FFB46B' if w < 5000 else '#FF9E52'})
+
+    extra = ['\t-- the Hall of Fame on the square (Data/Town/Types TownModelFame; World/ChampionSquare)', '\tfame = {',
+             '\t\tstatues = {']
+    for key, _ in CLASSES:
+        st = statues[key]
+        extra.append('\t\t\t%s = { model = "%s", height = %s, centre = %s },' % (key, st['model'], num(st['height']),
+                                                                                vec(st['centre'])))
+    extra.append('\t\t},')
+    extra.append('\t\tstatueColors = {')
+    for k in sorted(statue_colors):
+        extra.append('\t\t\t["%s"] = "%s",' % (k, statue_colors[k]))
+    extra.append('\t\t},')
+    extra.append('\t\tboards = {')
+    for b in boards:
+        extra.append('\t\t\t{ hall = "%s", p = %s, w = %s, h = %s, d = %s },' % (b['hall'], vec(b['p']), num(b['w']),
+                                                                              num(b['h']), num(b['d'])))
+    extra.append('\t\t},')
+    extra.append('\t\t-- per hall in bracket order (Data/Arena BRACKETS); `rot` the plinth\'s turn (its front, -Y, faces'
+                 ' the fire)')
+    extra.append('\t\tplinths = {')
+    for p in plinths:
+        q = p['plaque']
+        extra.append('\t\t\t{ hall = "%s", index = %d, p = %s, rot = %s, top = %s, w = %s, plaque = { p = %s, w = %s, h = %s } },'
+                     % (p['hall'], p['index'], vec(p['p']), num(p['rot']), num(p['top']), num(p['w']), vec(q['p']),
+                        num(q['w']), num(q['h'])))
+    extra.append('\t\t},')
+    extra.append('\t},')
+    info = {
+        'art': 'pvp.plac v04',
+        'box': (lo, hi),
+        'hide': [],
+        'interior': None,
+        'colors': colors,
+        'grid': make_grid(-30, 30, -38, 30, ground),
+        'core': [(-rd - 0.5, -rd - 0.5, rd + 0.5, rd + 0.5), (S(-15.5), S(23), S(15.5), S(42)),
+                 (-21.5, -31.5, 21.5, -20)],
+        'collide': col,
+        'lights': lights,
+        'npcs': {},
+        'sign': (S(18), -33.5, 0),
+        'arrive': (0, -34.5, 0),
+        'extra': extra,
+    }
+    write_data('city_champions_01', info)
+
+
+ZF_ART = 6.65  # build_d's plaza floor (Blender units before the game scale)
+
+
 if GLB:
     os.makedirs(GLB, exist_ok=True)
 if FORGE:
     forge()
 if BARRACKS:
     barracks()
+if SQUARE:
+    square()

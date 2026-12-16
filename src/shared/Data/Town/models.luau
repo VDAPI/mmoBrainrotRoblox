@@ -90,6 +90,25 @@ local models: { any } = {
 		-- the cemetery gives its west strip to the yard's slope
 		cemetery = { { -126, -281.3 }, { -60, -285 }, { -40, -250 }, { -60, -212 }, { -126, -212 } },
 	},
+	{
+		-- the Champions' Square (pvp.plac v04, owner 2026-12-16: 100/100; tools/kit/town_models.py --square): the
+		-- terrace ring with the sun mosaic, the column of the Champions' Fire, the gothic cloister, the gate towers
+		-- and the entrance pylons, scaled 0.65 (48 x 57 studs). Turned 180: the stair and the two Hall of Fame boards
+		-- face south to the Ristalle. It does not fit the paved square (45 studs deep between the arena's plaza,
+		-- z -218, and the city wall): it stands on its west end over the back gardens, its stair's foot 3.5 studs
+		-- off the arena's plaza and its gate towers 5 off the wall; the square's paving east of it stays the
+		-- forecourt. It stands for the two generated Hall of Fame props (Logic/TownGen/Props fameHall), which stay
+		-- the fallback while the model is not imported (World/ChampionSquare builds the halls' surfaces on it).
+		id = "placCzempionow",
+		model = "city_champions_01",
+		x = 144,
+		z = -252,
+		y = 6, -- the plateau (plan height 6)
+		rot = 180,
+		blend = 8,
+		props = { "arenaFame", "tourneyFame" },
+		clear = { gardens = { "g106", "g107", "g108", "g115" } },
+	},
 }
 
 return models :: { Types.TownModelPlace }

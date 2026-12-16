@@ -13,6 +13,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Build = require(script.Parent.Parent.Build)
+local ChampionSquare = require(script.Parent.Parent.ChampionSquare)
 local FameStatues = require(script.Parent.Parent.FameStatues)
 local Prefabs = require(script.Parent.Parent.Prefabs)
 local TownTerrainWriter = require(script.Parent.Parent.TownTerrainWriter)
@@ -133,6 +134,11 @@ return function(ctx: Build.Context)
 	local placed = TownModels.place(ctx.origin, ctx.folder)
 	for id in placed do
 		log:info("town model %s placed", id)
+	end
+	-- 2026-12-16: the arena's and the tournament's Hall of Fame on the Champions' Square (its generated props stayed
+	-- out above, Util/TownModels.skip)
+	if placed.placCzempionow then
+		ChampionSquare.build(ctx.origin, ctx.folder)
 	end
 
 	-- Zones: the whole map is green, the sand of the Ristalle yellow (duels; the stands stay green).

@@ -10,6 +10,7 @@ export type Special = Types.Special
 export type Spot = Types.Spot
 export type TownModel = Types.TownModel
 export type TownModelGeo = Types.TownModelGeo
+export type TownModelFame = Types.TownModelFame
 
 local city: Types.City = require("@self/city")
 local extra: { [string]: Types.Spot } = require("@self/npcExtra")
@@ -19,6 +20,7 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	-- generated mixed collide lists (ModelBox | ModelRamp | ModelCyl): cast, luau-lsp cannot infer the union
 	city_greatforge_01 = require("@self/Models/city_greatforge_01") :: any,
 	city_barracks_01 = require("@self/Models/city_barracks_01") :: any,
+	city_champions_01 = require("@self/Models/city_champions_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
@@ -75,10 +77,11 @@ for _, place in placements do
 	if place.cemetery then
 		city.cemetery = place.cemetery
 	end
+	local site = place.special
 	for i, special in city.specials do
-		if special.id == place.id then
+		if site and special.id == place.id then
 			local moved = table.clone(special)
-			moved.x, moved.z, moved.w, moved.d = place.special.x, place.special.z, place.special.w, place.special.d
+			moved.x, moved.z, moved.w, moved.d = site.x, site.z, site.w, site.d
 			moved.rot = place.rot
 			city.specials[i] = moved
 		end

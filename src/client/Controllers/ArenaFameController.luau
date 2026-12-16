@@ -275,7 +275,14 @@ local function writePlaque(part: Instance)
 				2,
 				scope:Computed(function(use): string
 					local name = use(hero)
-					return if type(name) == "string" and name ~= "" then name else Text.get(use, "arena.hof.free")
+					if type(name) == "string" and name ~= "" then
+						return name
+					end
+					-- 2026-12-16: the Champions' Square's empty plinths wait (World/ChampionSquare: `Square`)
+					return Text.get(
+						use,
+						if part:GetAttribute("Square") then "fame.square.waiting" else "arena.hof.free"
+					)
 				end),
 				24,
 				scope:Computed(function(use): Color3

@@ -261,7 +261,9 @@ local function writePlaque(part: Instance)
 				Text = scope:Computed(function(use): string
 					local name = use(hero)
 					if type(name) ~= "string" or name == "" then
-						return `{range}\n{Text.get(use, "tourney.hall.empty")}`
+						-- 2026-12-16: the Champions' Square's empty plinths wait (World/ChampionSquare: `Square`)
+						local key = if part:GetAttribute("Square") then "fame.square.waiting" else "tourney.hall.empty"
+						return `{range}\n{Text.get(use, key)}`
 					end
 					return Text.get(
 						use,

@@ -143,16 +143,42 @@ export type TownModelGeo = {
 	npcs: { [string]: { p: { number }, look: { number } } },
 	sign: { number },
 	arrive: { number },
+	fame: TownModelFame?, -- 2026-12-16: the Hall of Fame on the Champions' Square (World/ChampionSquare)
+}
+-- 2026-12-16 (pvp.plac v04, tools/kit/town_models.py --square): the Hall of Fame built into a model. `statues` per
+-- class key (Data/Classes ids): the bronze statue model (Assets.Kit.city.<model>), its box height and its box's bottom
+-- centre from the feet; `boards` the 12 x 6 writing fields (centre `p`, front -Y; the 3v3 on the back);
+-- `plinths` per hall ("arena" | "tourney") and bracket index: foot `p`, turn `rot` (front -Y), top height, width and
+-- the plaque (centre on the front face, width, height). Blender units of the model.
+export type TownModelFame = {
+	statues: { [string]: { model: string, height: number, centre: { number } } },
+	statueColors: { [string]: string },
+	boards: { { hall: string, p: { number }, w: number, h: number, d: number } },
+	plinths: {
+		{
+			hall: string,
+			index: number,
+			p: { number },
+			rot: number,
+			top: number,
+			w: number,
+			plaque: { p: { number }, w: number, h: number },
+		}
+	},
 }
 export type TownModelPlace = {
-	id: string, -- the special building it stands for
+	id: string, -- the special building it stands for (or, without `special`, the place's own name)
 	model: string,
 	x: number,
 	z: number,
 	y: number,
 	rot: number,
 	blend: number,
-	special: { x: number, z: number, w: number, d: number },
+	-- the generator's building moved onto the site (the fallback without the model); none for a model that stands
+	-- for generated props instead (`props`)
+	special: { x: number, z: number, w: number, d: number }?,
+	-- 2026-12-16: the tags of generated Builds (Logic/TownGen) the model replaces while it is present
+	props: { string }?,
 	clear: { [string]: { string } },
 	streets: { Street }?,
 	cemetery: { Vec2 }?,
