@@ -7499,3 +7499,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   krainy = rama portretu na konto (`frame_region_<kraina>`, `obtain.region`), tytuł krainy z Q-poboczne zostaje na postaci.
 - 2026-12-16 Q-nagrody: oddanie poza oknem rozmowy (zlecenia dnia/tygodnia, łowy na bossa, quest bez otwartego okna) =
   baner nagrody „+X% poziomu” + złoto/przedmioty zamiast toastu; w oknie rozmowy nagrodę pokazuje okno (Q-dialogi).
+
+## Q-otwarty-swiat (2026-12-16)
+- Punkty questów stoją na nazwanych miejscach `Data/QuestPlaces` (67: 56 punktów + 11 tras eskort); dane trzymają `at`
+  i x/z wyliczone przy wczytaniu, więc gra się nie zmienia; czytelnicy biorą najpierw `at` (`Logic/QuestPlace`).
+- Kotwice `use` (`Data/Areas`) zostają w plikach krain (wątek świata): narzędzie je tylko wypisuje (88 ze 122 na gołych x/z).
+- Przesunięcie miejsca zawsze z poprawką `BEFORE` w `tests/questplace.spec` (nic nie przesuwa się po cichu).

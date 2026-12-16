@@ -23,6 +23,7 @@
 local Exp = require("../../Logic/Exp")
 local QuestBudget = require("../../Logic/QuestBudget")
 local QuestBudgetData = require("../QuestBudget")
+local QuestPlace = require("../../Logic/QuestPlace")
 local Side = require("./Side")
 local Talk = require("./Talk")
 local Types = require("./Types")
@@ -141,12 +142,34 @@ local function reach(map: string, x: number?, z: number?, radius: number?, place
 	return { type = "reach", n = 1, map = map, x = x, z = z, radius = radius, place = place }
 end
 
+-- Q-otwarty-swiat: an objective written as a table with `at`: its map / x / z from the named place (at load).
+local function placed(o: Objective): Objective
+	local p = QuestPlace.must(o.at :: string)
+	o.map, o.x, o.z = p.map, p.x, p.z
+	return o
+end
+
+-- Q-otwarty-swiat: reach the named place `at` (Data/QuestPlaces; map / x / z resolved at load).
+local function reachAt(at: string, radius: number?, place: string?): Objective
+	local p = QuestPlace.must(at)
+	local o = reach(p.map, p.x, p.z, radius or p.radius, place)
+	o.at = at
+	return o
+end
+
 -- Q-fabula (2026-12-15, docs/zespol/questy/R01/fabula.md, zabij.md): the encounter objectives of Data/Quests/Types in
 -- the story. `at` = where it happens: { area = id } (a pack comes out as the player walks in, a mini-boss stands at the
 -- area's landmark), { anchor = id } or { map = id, x = .., z = .. }; `name` = the foe's locale key (quest.foe.<id>).
-type At = { area: string?, anchor: string?, map: string?, x: number?, z: number? }
+-- Q-otwarty-swiat: { at = placeId } = a named place of Data/QuestPlaces (map / x / z resolved at load).
+type At = { area: string?, anchor: string?, map: string?, x: number?, z: number?, at: string? }
 
 local function encounter(kind: string, n: number, monster: string, name: string?, at: At): Objective
+	if at.at then
+		local p = QuestPlace.must(at.at)
+		local o = encounter(kind, n, monster, name, { map = p.map, x = p.x, z = p.z })
+		o.at = at.at
+		return o
+	end
 	return {
 		type = kind,
 		n = n,
@@ -206,15 +229,8 @@ end
 
 -- Q-fabula: Mira (the Meadows scout, the last of House Vael, docs/zespol/questy/R01/fabula.md §1) walks with the player
 -- in the chapters II-IV: a clone of her figure joins by the scout of that land (quest.<id>.comp.join1 / back1).
-local MIRA_FROM: { [string]: { x: number, z: number } } = {
-	duskwood = { x = -682, z = -28 },
-	ashen = { x = -684, z = -26 },
-	frostpeak = { x = -684, z = -46 },
-}
--- Q-pierwsza-godzina: where Mira steps in on the plaza, by the captain (Data/Town/city captain -40, 6)
-local MIRA_CITY = { x = -28, z = 12 }
 local function mira(map: string, during: { number }): Types.CompanionDef
-	return Talk.follow("scout_meadows", map, during, { join = 1, back = 1 }, MIRA_FROM[map])
+	return Talk.joinAt(Talk.follow("scout_meadows", map, during, { join = 1, back = 1 }), `{map}.scoutPost`)
 end
 
 -- Tutorial (city and the meadows) ----------------------------------------------------------------------
@@ -241,7 +257,7 @@ q({
 	barks = { accept = 1, done = 1 },
 	-- Q-pierwsza-godzina (SPOJNE §9 "Mira from the 2nd minute"): Mira comes down to the plaza after the raid and walks
 	-- the player to the gate (a clone of her figure in the city; the real Mira waits on the Meadows' side)
-	companion = Talk.follow("scout_meadows", "city", { 1 }, { join = 1 }, MIRA_CITY),
+	companion = Talk.joinAt(Talk.follow("scout_meadows", "city", { 1 }, { join = 1 }), "city.miraPlaza"),
 })
 q({
 	id = "firstHunt",
@@ -343,7 +359,7 @@ q({
 	reward = { gold = gold(7), items = { { id = "potion_hp_2", n = 5 } } },
 	barks = { accept = 1, done = 1 },
 	choices = Talk.onPage(2, {
-		Talk.answer("where", Talk.hint("meadows", -340, -150, "area.meadows_wolfhills")),
+		Talk.answer("where", Talk.hintAt("meadows.stonecircle", "area.meadows_wolfhills")),
 		Talk.answer("frost"),
 		Talk.answer("ready"),
 	}),
@@ -369,11 +385,7 @@ q({
 	objectives = {
 		-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope (gentle ground,
 		-- no water; every leg under Config.Companion.legMax)
-		Talk.escort("scout_meadows", "meadows", -150, -380, 25, "place.towerRuins", {
-			{ x = -560, z = -120 },
-			{ x = -420, z = -250 },
-			{ x = -280, z = -330 },
-		}),
+		Talk.escortAt("scout_meadows", "meadows.towerRuins", 25, "place.towerRuins", "meadows.route.shrineToRuins"),
 		use("tower_crest", "quest.use.crest", 2, "frost"),
 		kill(6, "carrionCrow", "meadows_oldforest"),
 	},
@@ -423,15 +435,7 @@ q({
 		-- temple (every point TownPlaces.isFree). Studio Play 2026-12-08: the old legs (-62,-78) -> (-90,-80) ->
 		-- (-110,-100) ran into the retaining wall of the upper terrace and the sergeant stood stuck under it; the only
 		-- ways up nearby are the stairs (Data/Town/city ramps "schody", x = -50, z -79..-102).
-		Talk.escort("sergeant", "city", -118, -128, 10, "place.temple", {
-			{ x = 234, z = -12 },
-			{ x = 120, z = -8 },
-			{ x = 60, z = -28 },
-			{ x = -4, z = -58 },
-			{ x = -50, z = -72 },
-			{ x = -50, z = -112 },
-			{ x = -84, z = -118 },
-		}),
+		Talk.escortAt("sergeant", "city.temple", 10, "place.temple", "city.route.guardhouseToTemple"),
 		talk("brother_anzelm", "quest.frostSign.anzelm"),
 	},
 	weight = 1,
@@ -467,7 +471,7 @@ q({
 	reward = { gold = gold(14) },
 	barks = { accept = 1, half = 1, done = 1, death = 1, stuck = 1 },
 	choices = Talk.onPage(2, {
-		Talk.answer("count", Talk.hint("meadows", 420, -719, "map.meadows_burrow.name")),
+		Talk.answer("count", Talk.hintAt("meadows.burrowMouth", "map.meadows_burrow.name")),
 		Talk.answer("jewelry"),
 		Talk.answer("ready"),
 	}),
@@ -567,7 +571,7 @@ q({
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(3, {
 		-- the Moon Glade = the site `moonstone` of Areas/duskwood
-		Talk.answer("believe", Talk.hint("duskwood", -606, -262, "place.moonGlade")),
+		Talk.answer("believe", Talk.hintAt("duskwood.moonGlade", "place.moonGlade")),
 		Talk.answer("doubt"),
 		Talk.answer("wolves", Talk.gift("potion_hp_3", 2)),
 	}),
@@ -584,15 +588,7 @@ q({
 		-- fallen giant -> along the gorge floor to the lost camp (S103 build/s103_route.luau: every point
 		-- MapTerrain.walkable(4) and dry; the ramp's middle point is too narrow for walkable(4), so the leg from its
 		-- top to its foot is one leg of 84 studs, PathfindingService follows the ramp)
-		Talk.escort("forester_radomir", "duskwood", -614, 652, 12, "place.lostCamp", {
-			{ x = -630, z = 14 },
-			{ x = -620, z = 92 },
-			{ x = -612, z = 260 },
-			{ x = -566, z = 420 },
-			{ x = -566, z = 470 },
-			{ x = -534, z = 548 },
-			{ x = -566, z = 604 },
-		}),
+		Talk.escortAt("forester_radomir", "duskwood.lostCamp", 12, "place.lostCamp", "duskwood.route.gateToLostCamp"),
 		use("lost_camp", "quest.use.searchCamp", 3, "tracks"),
 		kill(8, "blackBear", "duskwood_bearhollow"),
 	},
@@ -630,7 +626,7 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 3,
 	objectives = {
-		reach("duskwood", -130, -436, 30, "place.manor"), -- Areas/duskwood SITES.manor
+		reachAt("duskwood.manor", 30, "place.manor"),
 		use("chapel_window", "quest.use.stainedGlass", 2, "candles"),
 		use("family_crypt", "quest.use.examineCrypt", 2, "search"),
 		talk("ghost_oswin", "quest.houseOfVael.oswin"),
@@ -642,7 +638,7 @@ q({
 		Talk.answer("ghosts"),
 		Talk.answer("whose"),
 		-- the chapel = the site `chapel` of Areas/duskwood
-		Talk.answer("way", Talk.hint("duskwood", 4, -586, "place.chapel")),
+		Talk.answer("way", Talk.hintAt("duskwood.chapel", "place.chapel")),
 	}),
 })
 -- Q-fabula chapter II: Mira comes to Duskwood with Aldric's letters; her mother's pendant bears the thorn rose of the
@@ -654,9 +650,9 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 3,
 	objectives = {
-		reach("duskwood", 4, -586, 22, "place.chapel"), -- Areas/duskwood SITES.chapel
+		reachAt("duskwood.chapel", 22, "place.chapel"),
 		use("chapel_window", "quest.use.pendant", 2, "candles"),
-		pack("darkCultist", "quest.foe.greyHunter", { map = "duskwood", x = -130, z = -436 }), -- SITES.manor
+		pack("darkCultist", "quest.foe.greyHunter", { at = "duskwood.manor" }),
 	},
 	weight = 4.55,
 	reward = { gold = gold(26), items = { { id = "potion_hp_3", n = 3 } } },
@@ -696,7 +692,7 @@ q({
 		Talk.answer("cold"),
 		Talk.answer("ghouls", Talk.focus(2)),
 		-- before the crack: the anchor elder_tree of Areas/duskwood
-		Talk.answer("path", Talk.hint("duskwood", 150, 381, "place.elderTree")),
+		Talk.answer("path", Talk.hintAt("duskwood.elderTree", "place.elderTree")),
 	}),
 	recall = { p1 = "houseOfVael" },
 })
@@ -723,7 +719,7 @@ q({
 	turnIn = "captain",
 	pages = 3,
 	objectives = {
-		reach("duskwood", 392, -78, 18, "place.wayShrine"), -- Areas/duskwood SITES.wayShrine
+		reachAt("duskwood.wayShrine", 18, "place.wayShrine"),
 		talk("defector_jorund", "quest.turncoat.jorund"),
 		kill(10, "darkCultist", "duskwood_crossroads"),
 	},
@@ -798,7 +794,7 @@ q({
 		Talk.answer("witch"),
 		Talk.answer("trust"),
 		-- Ragna's place by the stilt village (Areas/duskwood npcSpots.ragna)
-		Talk.answer("way", Talk.hint("duskwood", 416, 592, "place.stiltVillage")),
+		Talk.answer("way", Talk.hintAt("duskwood.stiltVillage", "place.stiltVillage")),
 	}),
 	companion = Talk.follow("witch_ragna", "duskwood", { 2 }, { join = 1, back = 1 }),
 })
@@ -810,7 +806,7 @@ q({
 	turnIn = "scout_duskwood",
 	pages = 2,
 	objectives = {
-		reach("duskwood", 742, 0, 22, "place.cryptGate"), -- the courtyard before the gate (Data/Terrain/duskwood flat)
+		reachAt("duskwood.cryptGate", 22, "place.cryptGate"), -- the courtyard before the gate (Data/Terrain/duskwood flat)
 		use("crypt_seal", "quest.use.breakSeal", 3, "sealbreak"),
 		kill(4, "specter", "duskwood_cave", "elite"),
 	},
@@ -898,13 +894,13 @@ q({
 	objectives = {
 		-- Brokk's camp by the Ribcage Gate -> the main road -> the caravan trail south (Areas/ashen roads) -> down the
 		-- oasis rim -> the caravan graveyard (inside its avoid circle: no monster group there), ~55 studs from the chest
-		Talk.escort("runesmith_brokk", "ashen", -448, 628, 12, "place.caravanRemains", {
-			{ x = -520, z = 0 },
-			{ x = -526, z = 200 },
-			{ x = -520, z = 380 },
-			{ x = -548, z = 480 },
-			{ x = -500, z = 560 },
-		}),
+		Talk.escortAt(
+			"runesmith_brokk",
+			"ashen.caravanRemains",
+			12,
+			"place.caravanRemains",
+			"ashen.route.ribcageToOasis"
+		),
 		use("caravan_chest", "quest.use.chest", 3, "search"),
 		kill(10, "wasteHyena", "ashen_oasis"),
 	},
@@ -957,7 +953,7 @@ q({
 	choices = Talk.onPage(2, {
 		Talk.answer("gate", Talk.focus(2)),
 		-- the cages of Areas/ashen SITES.orcCages, at the anchor orc_cage
-		Talk.answer("cages", Talk.hint("ashen", -350, -526, "place.orcCages")),
+		Talk.answer("cages", Talk.hintAt("ashen.orcCages", "place.orcCages")),
 		Talk.answer("why"),
 	}),
 	recall = { p1 = "deadOasis" },
@@ -1093,7 +1089,7 @@ q({
 	choices = Talk.onPage(2, {
 		Talk.answer("empty"),
 		-- Kaspar's threshold before the burnt temple (Areas/ashen npcSpots.hermit)
-		Talk.answer("way", Talk.hint("ashen", 175, 634, "place.kasparThreshold")),
+		Talk.answer("way", Talk.hintAt("ashen.kasparThreshold", "place.kasparThreshold")),
 		Talk.answer("candles"),
 	}),
 })
@@ -1146,7 +1142,7 @@ q({
 	turnIn = "scout_ashen",
 	pages = 2,
 	objectives = {
-		defend(3, "darkCultist", { map = "ashen", x = -668, z = -30 }, 26, "place.kesraCamp", "quest.foe.greyHand"),
+		defend(3, "darkCultist", { at = "ashen.kesraCamp" }, 26, "place.kesraCamp", "quest.foe.greyHand"),
 	},
 	weight = 1.28,
 	reward = { gold = bridgeGold(60) },
@@ -1228,7 +1224,7 @@ q({
 	barks = { by = "runesmith_brokk", accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, {
 		-- the vein_mithril node nearest to the Ribcage Gate (AshenGen.nodes())
-		Talk.answer("where", Talk.hint("ashen", 31, 169, "place.mithrilVein")),
+		Talk.answer("where", Talk.hintAt("ashen.mithrilVein", "place.mithrilVein")),
 		Talk.answer("spear"),
 		Talk.answer("who"),
 	}),
@@ -1272,12 +1268,9 @@ q({
 	recall = { p1 = "warcampCages" },
 	-- by the cave's respawn point (-240 / 0): Brokk does not stand on the cave map (plan units; S134h: drawn scaled, so
 	-- 6 studs closer to the respawn to stay within Config.Companion.rejoin of the map's spawn)
-	companion = Talk.follow(
-		"runesmith_brokk",
-		"ashen_cave",
-		{ 1 },
-		{ join = 1, wait = 1, back = 1 },
-		{ x = -238, z = 6 }
+	companion = Talk.joinAt(
+		Talk.follow("runesmith_brokk", "ashen_cave", { 1 }, { join = 1, wait = 1, back = 1 }),
+		"ashen_cave.forge"
 	),
 })
 -- Q-fabula chapter III: Brokk opens the way to Azgor's hall; hold the Heart of the Forge against the flame smiths
@@ -1396,7 +1389,7 @@ q({
 	turnIn = "trapper_sigrun",
 	pages = 3,
 	objectives = {
-		reach("frostpeak", -548, -168, 24, "place.trapperCamp"), -- Areas/frostpeak SITES.trapperCamp
+		reachAt("frostpeak.trapperCamp", 24, "place.trapperCamp"),
 		kill(10, "snowLeopard", "frostpeak_valley"),
 		talk("trapper_sigrun", "quest.trappersCamp.sigrun"),
 	},
@@ -1404,7 +1397,7 @@ q({
 	reward = { gold = gold(74), items = { { id = "elixir_resIce", n = 2 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(3, {
-		Talk.answer("where", Talk.hint("frostpeak", -548, -168, "place.trapperCamp")),
+		Talk.answer("where", Talk.hintAt("frostpeak.trapperCamp", "place.trapperCamp")),
 		Talk.answer("sigrun"),
 		Talk.answer("alone"),
 	}),
@@ -1417,7 +1410,7 @@ q({
 	turnIn = "trapper_sigrun",
 	pages = 2,
 	objectives = {
-		defend(2, "snowLeopard", { map = "frostpeak", x = -548, z = -168 }, 24, "place.trapperCamp"), -- SITES.trapperCamp
+		defend(2, "snowLeopard", { at = "frostpeak.trapperCamp" }, 24, "place.trapperCamp"),
 	},
 	weight = 1.25,
 	reward = { gold = bridgeGold(75), items = { { id = "potion_hp_5", n = 3 } } },
@@ -1488,7 +1481,7 @@ q({
 		Talk.answer("shiny"),
 		Talk.answer("climbers"),
 		-- the anchor climbers_camp of Areas/frostpeak
-		Talk.answer("where", Talk.hint("frostpeak", -464, 606, "area.frostpeak_harpyrocks")),
+		Talk.answer("where", Talk.hintAt("frostpeak.harpyRocks", "area.frostpeak_harpyrocks")),
 	}),
 })
 -- Q-fabula chapter IV: the runes of the Guard on the colossi of the old road; the giants camped below wake
@@ -1533,7 +1526,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	objectives = {
-		reach("frostpeak", 277, -336, 20, "place.tundraStone"), -- the tundra's map stone (frozenHold's companion start)
+		reachAt("frostpeak.tundraStone", 20, "place.tundraStone"), -- the tundra's map stone (frozenHold's companion start)
 		pack("frostGiant", "quest.foe.tuskHunter", { area = "frostpeak_tundra" }),
 	},
 	weight = 1.25,
@@ -1590,11 +1583,13 @@ q({
 	objectives = {
 		-- the tundra's map stone -> the road across the tundra (Areas/frostpeak roads, past the Mammoth Graveyard's
 		-- tusks) -> 55 studs before the Hold's gate (build/s105_scan.luau: every point MapTerrain.walkable(4), dry)
-		Talk.escort("scout_frostpeak", "frostpeak", 298, -690, 14, "place.giantsBreach", {
-			{ x = 283, z = -430 },
-			{ x = 291, z = -560 },
-			{ x = 295, z = -640 },
-		}),
+		Talk.escortAt(
+			"scout_frostpeak",
+			"frostpeak.giantsBreach",
+			14,
+			"place.giantsBreach",
+			"frostpeak.route.tundraToBreach"
+		),
 		reach("frostpeak_hold"),
 		kill(4, "frostGiant", "frostpeak_hold", "elite"),
 	},
@@ -1603,12 +1598,9 @@ q({
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(3, { Talk.answer("order"), Talk.answer("breach") }),
 	-- Halvar does not stand on the tundra: he joins by its map stone (Areas/frostpeak tundra `arrive`)
-	companion = Talk.lead(
-		"scout_frostpeak",
-		"frostpeak",
-		{ 1 },
-		{ join = 1, wait = 1, arrive = 1, back = 1 },
-		{ x = 277, z = -336 }
+	companion = Talk.joinAt(
+		Talk.lead("scout_frostpeak", "frostpeak", { 1 }, { join = 1, wait = 1, arrive = 1, back = 1 }),
+		"frostpeak.tundraStone"
 	),
 })
 -- Q-fabula chapter IV mini-boss: Mira in the ice of the Hold's chapel and the Ice Jailer by her (scene miraFreed)
@@ -1647,7 +1639,7 @@ q({
 	choices = Talk.onPage(2, {
 		Talk.answer("listen"),
 		-- the anchor crystal_garden of Areas/frostpeak
-		Talk.answer("where", Talk.hint("frostpeak", 300, 632, "area.frostpeak_lake")),
+		Talk.answer("where", Talk.hintAt("frostpeak.lakeGarden", "area.frostpeak_lake")),
 	}),
 })
 -- Q-fabula chapter IV: Halgrim knows the queen's blood in Mira; what Ilvar took from her
@@ -1676,21 +1668,19 @@ q({
 	turnIn = "ghost_halgrim",
 	pages = 3,
 	objectives = {
-		reach("frostpeak", 628, 570, 30, "place.keep"), -- Areas/frostpeak npcSpots.halgrim (before the keep)
+		reachAt("frostpeak.keep", 30, "place.keep"), -- before the keep
 		-- Q-typy-zadan (zabij.md: "iceWatch -> the defence of the Watch with its Commander"): 3 waves of frozen knights
 		-- at the keep's gate, the Frost Commander in the last one (was kill 12 frozenKnight in frostpeak_icewatch)
-		{
+		placed({
 			type = "defend",
 			n = 3,
 			monster = "frozenKnight",
-			map = "frostpeak",
-			x = 628,
-			z = 570,
+			at = "frostpeak.keep",
 			radius = 30,
 			place = "place.keep",
 			name = "quest.foe.frostCommander",
 			area = "frostpeak_icewatch",
-		},
+		}),
 		deliver("orderSeal", nil, "quest.iceWatch.halgrim"),
 	},
 	weight = 1.8,
@@ -1750,7 +1740,7 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 2,
 	-- the buried camp (the Elite II lair frostpeak_buriedcamp of Areas/frostpeak)
-	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { map = "frostpeak", x = 546, z = 50 }) },
+	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { at = "frostpeak.pilgrimCamp" }) },
 	weight = 1.25,
 	reward = { gold = bridgeGold(91) },
 	barks = { accept = 1, done = 1 },
@@ -1780,7 +1770,7 @@ q({
 	giver = "scout_frostpeak",
 	turnIn = "scout_frostpeak",
 	pages = 2,
-	objectives = { defend(2, "dragonspawn", { map = "frostpeak", x = 560, z = 0 }, 24, "place.dragonStairs") },
+	objectives = { defend(2, "dragonspawn", { at = "frostpeak.dragonStairs" }, 24, "place.dragonStairs") },
 	weight = 1.5,
 	reward = { gold = bridgeGold(93) },
 	barks = { accept = 1, half = 1, done = 1, by = "scout_meadows" },
@@ -1824,7 +1814,7 @@ q({
 	choices = Talk.onPage(2, {
 		Talk.answer("wyrms"),
 		-- the anchor wyrm_obelisk of Areas/frostpeak
-		Talk.answer("obelisk", Talk.hint("frostpeak", 652, -425, "area.frostpeak_wyrmspire")),
+		Talk.answer("obelisk", Talk.hintAt("frostpeak.wyrmspire", "area.frostpeak_wyrmspire")),
 	}),
 })
 -- S105 chapter IV: before the dragon, Aldric and Anzelm in the city, then the scouts of the four lands at dawn
@@ -1837,7 +1827,7 @@ q({
 	objectives = {
 		talk("captain", "quest.eveOfBattle.captain"),
 		talk("brother_anzelm", "quest.eveOfBattle.anzelm"),
-		reach("frostpeak", 560, 0, 24, "place.dragonStairs"), -- Areas/frostpeak SITES.dragonStairs
+		reachAt("frostpeak.dragonStairs", 24, "place.dragonStairs"),
 	},
 	weight = 2.52,
 	reward = { gold = gold(96), items = { { id = "stone_return", n = 5 } } },
@@ -1881,7 +1871,7 @@ q({
 	choices = Talk.onPage(3, {
 		Talk.answer("feast"),
 		-- before the Glacier Heart's mouth (Areas/frostpeak caves: 745 / 0, rot 90; 22 studs out like the cave arrivals)
-		Talk.answer("where", Talk.hint("frostpeak", 723, 0, "map.frostpeak_cave.name")),
+		Talk.answer("where", Talk.hintAt("frostpeak.glacierCave", "map.frostpeak_cave.name")),
 		Talk.answer("anzelm"),
 	}),
 })
@@ -1896,27 +1886,26 @@ q({
 		kill(6, "youngFrostDragon", "frostpeak_cave", "elite"),
 		-- the fork of the tundra road and the Bone Trail -> along the trail (Areas/frostpeak roads) -> before the ribs of
 		-- the wyrm's skeleton (they arch over the trail; Sigrun stops short of them, and voiceOfWinter starts there)
-		Talk.escort("trapper_sigrun", "frostpeak", 532, -528, 30, "place.wyrmBones", {
-			{ x = 360, z = -549 },
-			{ x = 420, z = -540 },
-			{ x = 490, z = -530 },
-		}),
+		Talk.escortAt(
+			"trapper_sigrun",
+			"frostpeak.wyrmBonesEdge",
+			30,
+			"place.wyrmBones",
+			"frostpeak.route.trailToBones"
+		),
 	},
 	weight = 0.4,
 	reward = { gold = gold(99) },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(2, {
 		-- Sigrun waits at the fork (the companion's start)
-		Talk.answer("trail", Talk.hint("frostpeak", 300, -556, "npc.trapper_sigrun.name")),
+		Talk.answer("trail", Talk.hintAt("frostpeak.sigrunTrail", "npc.trapper_sigrun.name")),
 		Talk.answer("brood"),
 	}),
 	recall = { p1 = "iceGrotto" },
-	companion = Talk.lead(
-		"trapper_sigrun",
-		"frostpeak",
-		{ 2 },
-		{ join = 2, wait = 2, arrive = 1, back = 1 },
-		{ x = 300, z = -556 }
+	companion = Talk.joinAt(
+		Talk.lead("trapper_sigrun", "frostpeak", { 2 }, { join = 2, wait = 2, arrive = 1, back = 1 }),
+		"frostpeak.sigrunTrail"
 	),
 })
 -- S105 finale: Ilvar's rite in the Rite Circle under the Spire's summit (Sigrun walks the player up to it)
@@ -1927,10 +1916,10 @@ q({
 	turnIn = "scout_frostpeak",
 	pages = 4,
 	objectives = {
-		reach("frostpeak", 628, -574, 24, "place.summit"), -- Areas/frostpeak SITES.summitRite
+		reachAt("frostpeak.summit", 24, "place.summit"),
 		-- Q-fabula (fabula.md §2): Brother Ilvar fights in three phases instead of a hold after sixteen kills: the voice
 		-- (he alone), the frost (ice elementals shield him), the statue (the frozen brothers of the Guard shield him)
-		miniboss("necromancer", "quest.foe.ilvar", { map = "frostpeak", x = 628, z = -574 }, {
+		miniboss("necromancer", "quest.foe.ilvar", { at = "frostpeak.summit" }, {
 			{ at = 0.66, guard = "iceElemental", guards = 3, shield = true, say = "quest.voiceOfWinter.phase2" },
 			{ at = 0.33, guard = "frozenKnight", guards = 3, shield = true, say = "quest.voiceOfWinter.phase3" },
 		}),
@@ -1946,12 +1935,9 @@ q({
 		Talk.answer("supplies", Talk.gift("potion_mana_5", 2)),
 	}),
 	-- where dragonsBrood left her, before the wyrm's ribs
-	companion = Talk.follow(
-		"trapper_sigrun",
-		"frostpeak",
-		{ 1 },
-		{ join = 1, wait = 1, back = 1 },
-		{ x = 532, z = -528 }
+	companion = Talk.joinAt(
+		Talk.follow("trapper_sigrun", "frostpeak", { 1 }, { join = 1, wait = 1, back = 1 }),
+		"frostpeak.wyrmBonesEdge"
 	),
 })
 -- S105 finale: the Thorn of Vael in the Heart of Winter, the hundredth level, and the first spring of Vaelthorn
