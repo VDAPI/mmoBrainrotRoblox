@@ -133,12 +133,13 @@ local RIVET, RIVET_COMPACT = 10, 6
 export type ArtSpec = { key: string, slice: Vector2, size: Vector2, edge: number }
 Wood.ART = table.freeze({
 	frame = {
-		key = "hudframes/window_frame",
+		key = "hudframes/window", -- R02 ikony: the F0c name (was window_frame, a key the atlas never had)
 		slice = Vector2.new(72 / 256, 72 / 256),
 		size = Vector2.new(256, 256),
 		edge = 26,
 	} :: ArtSpec,
-	plaque = { key = "hudframes/plaque", slice = Vector2.new(32 / 256, 0), size = Vector2.new(256, 64), edge = 20 } :: ArtSpec,
+	-- R02 ikony: the F0c ribbon (was "plaque", not in the atlas); its pointed ends take 44 of 256 px
+	plaque = { key = "hudframes/ribbon", slice = Vector2.new(44 / 256, 0), size = Vector2.new(256, 64), edge = 20 } :: ArtSpec,
 	corner = { key = "hudframes/corner", slice = Vector2.zero, size = Vector2.new(64, 64), edge = 0 } :: ArtSpec,
 })
 

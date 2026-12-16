@@ -132,6 +132,17 @@ local function lookOf(loaded: { [string]: boolean }, mode: string, key: string?)
 			single = false,
 		}
 	end
+	-- R02 ikony: a hudframes / hudfx region is a piece of its sheet (Wood's frame and ribbon), never the whole sheet
+	local region = UiArt.region(key)
+	if region then
+		return {
+			image = id,
+			offset = Vector2.new(region.x, region.y),
+			size = Vector2.new(region.w, region.h),
+			tint = false,
+			single = false,
+		}
+	end
 	return { image = id, offset = Vector2.zero, size = Vector2.zero, tint = false, single = true }
 end
 

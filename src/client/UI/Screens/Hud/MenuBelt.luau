@@ -938,7 +938,7 @@ local function drawer(scope: Scope, props: Props, model: BarModel): { Instance }
 			Name = "HudLayout",
 			LayoutOrder = DRAWER_EXTRA + 2,
 			Icon = LAYOUT_GLYPH,
-			ArtKey = UiArt.hudIcon("settings"),
+			ArtKey = UiArt.hudIcon("layout"), -- R02 ikony: its own sign (it was a second gear beside the settings')
 			Tooltip = Text.T(scope, "menu.hudLayout"),
 			OnClick = function()
 				close()
@@ -963,7 +963,7 @@ local function drawer(scope: Scope, props: Props, model: BarModel): { Instance }
 		IconButton(scope, {
 			Name = "MenuToggle",
 			Icon = "≡",
-			ArtKey = UiArt.hudIcon("drawer"),
+			ArtKey = UiArt.hudIcon("menu"), -- R02 ikony: the three bars (drawer = the list with dots, in the belt)
 			Tooltip = Text.T(scope, "hud.menuDrawer"),
 			Position = PhoneLayout.Position(scope, "menuToggle", UDim2.new()),
 			AnchorPoint = PhoneLayout.Anchor(scope, "menuToggle", Vector2.zero),

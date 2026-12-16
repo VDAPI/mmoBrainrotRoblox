@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local AutoPotion = require(ReplicatedStorage.Shared.Logic.AutoPotion)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
@@ -27,12 +28,14 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SIZE = 48
+local ICON = UiArt.hudIcon("auto_potion") -- R02 ikony: the flask with the green loop ("A" until it loads)
 local PANEL_W = 236
 local AMBER = Theme.Glyph.Amber
 local POTION = Theme.Glyph.Potion
@@ -223,13 +226,16 @@ local function AutoPotionButton(scope: Scope, position: Fusion.UsedAs<UDim2>): I
 	-- package A review (owner 2026-11-10, Logic/PotionPress): a touch held for the tooltip was reading it, so its release
 	-- does not open the panel
 	local pressedAt: number? = nil
+	local pictured = ArtIcon.Shown(scope, ICON)
 	local button = scope:New("TextButton")({
 		Name = "AutoPotionButton",
 		Size = UDim2.fromOffset(SIZE, SIZE),
 		AutoButtonColor = true,
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
-		Text = "A",
+		Text = scope:Computed(function(use): string
+			return if use(pictured) then "" else "A"
+		end),
 		TextScaled = true,
 		FontFace = Theme.Fonts.BodyBold,
 		TextColor3 = scope:Computed(function(use): Color3
@@ -266,6 +272,17 @@ local function AutoPotionButton(scope: Scope, position: Fusion.UsedAs<UDim2>): I
 				PaddingBottom = UDim.new(0, 8),
 				PaddingLeft = UDim.new(0, 8),
 				PaddingRight = UDim.new(0, 8),
+			}),
+			-- R02 ikony: greyed while off, faded while paused (the amber rim says why)
+			ArtIcon.Image(scope, {
+				Key = ICON,
+				Name = "Icon",
+				Disabled = scope:Computed(function(use): boolean
+					return not use(on)
+				end),
+				Transparency = scope:Computed(function(use): number
+					return if use(blocked) ~= nil then 0.45 else 0
+				end),
 			}),
 		},
 	})

@@ -87,6 +87,7 @@ type Info = {
 	classId: string?,
 	guild: string?,
 	bossId: string?, -- a boss's portrait
+	family: string?, -- R02 ikony: monsters: Data/Families id, the crest hudicons/crest_<family> (the initial until loaded)
 	variant: string,
 	level: number,
 	hp: number,
@@ -188,6 +189,7 @@ local function read(model: Model): Info?
 		return {
 			nameKey = attr(model, "NameKey") or (if def then def.nameKeys[variant] or def.nameKeys.normal else nil),
 			bossId = if variant == "boss" and Bosses.get(monsterId) then monsterId else nil,
+			family = if def then def.family :: string else nil,
 			variant = variant,
 			level = attr(model, "Level") or 1,
 			hp = attr(model, "Hp") or 0,
@@ -486,7 +488,10 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					if i.bossId then
 						return UiArt.boss(i.bossId)
 					end
-					return if i.classId then UiArt.classEmblem(i.classId) else nil
+					if i.classId then
+						return UiArt.classEmblem(i.classId)
+					end
+					return if i.family then UiArt.hudIcon(`crest_{i.family}`) else nil
 				end),
 				Glyph = scope:Computed(function(use): string
 					return initial(use(nameText))

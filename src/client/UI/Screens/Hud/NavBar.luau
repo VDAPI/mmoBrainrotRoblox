@@ -13,6 +13,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
@@ -22,6 +23,7 @@ local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -34,6 +36,7 @@ export type Props = {
 }
 
 local WIDTH = 264
+local ICON = 20 -- R02 ikony: the signpost / footprints before the text
 
 local function NavBar(scope: Scope, props: Props): Instance
 	local target = NavTarget.Target
@@ -66,14 +69,23 @@ local function NavBar(scope: Scope, props: Props): Instance
 	local function targetName(use: Fusion.Use, t: NavTarget.Target): string
 		return if t.label then t.label elseif t.labelKey then Text.get(use, t.labelKey) else ""
 	end
+	-- R02 ikony: the signpost (footprints while walking there) before the text; the arrow glyph until it loads
+	local iconKey = scope:Computed(function(use): string
+		return UiArt.hudIcon(if use(NavTarget.Walking) then "walk" else "guide")
+	end)
+	local pictured = ArtIcon.Shown(scope, iconKey)
 	local text = scope:Computed(function(use): string
 		local t = use(target)
 		if not t then
 			return ""
 		end
 		local distance = math.floor(use(NavTarget.Distance) or 0)
+		local line = Text.get(use, "nav.bar", { name = targetName(use, t), n = distance })
+		if use(pictured) then
+			return line
+		end
 		local arrow = if use(NavTarget.Walking) then "»" else "→"
-		return `{arrow} {Text.get(use, "nav.bar", { name = targetName(use, t), n = distance })}`
+		return `{arrow} {line}`
 	end)
 
 	local stackAt = if slot then HudSlots.position(scope, slot) else nil
@@ -150,7 +162,20 @@ local function NavBar(scope: Scope, props: Props): Instance
 							})
 							props.ShowWindow("map")
 						end,
-						[Children] = scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10) }),
+						[Children] = {
+							scope:New("UIPadding")({
+								PaddingLeft = scope:Computed(function(use): UDim
+									return UDim.new(0, if use(pictured) then 10 + ICON + 4 else 10)
+								end),
+							}),
+							ArtIcon.Image(scope, {
+								Key = iconKey,
+								Name = "Icon",
+								AnchorPoint = Vector2.new(1, 0.5),
+								Position = UDim2.new(0, -4, 0.5, 0),
+								Size = UDim2.fromOffset(ICON, ICON),
+							}),
+						},
 					}),
 					scope:New("TextButton")({
 						Name = "Stop",
