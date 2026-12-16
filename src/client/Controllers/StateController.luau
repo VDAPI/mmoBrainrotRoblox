@@ -13,8 +13,11 @@ local StateController = {
 	Name = "StateController",
 }
 
--- If no snapshot arrived by then (e.g. it was fired before we listened), ask again.
+-- If no snapshot arrived by then (e.g. it was fired before we listened, or the server was still building the
+-- world and had no profile for us yet), ask again, every few seconds until one arrives. A long server start
+-- (big city, open world prototype) can take well over 30 s, so a single retry is not enough.
 local SNAPSHOT_RETRY_SECONDS = 5
+local SNAPSHOT_RETRY_MAX_SECONDS = 10
 
 function StateController.Start()
 	Net.On("StateSnapshot", function(snapshot: any)
@@ -34,9 +37,15 @@ function StateController.Start()
 		end
 	end)
 
-	task.delay(SNAPSHOT_RETRY_SECONDS, function()
-		if not State.HasSnapshot() then
+	task.spawn(function()
+		local wait = SNAPSHOT_RETRY_SECONDS
+		while true do
+			task.wait(wait)
+			if State.HasSnapshot() then
+				return
+			end
 			Net.Send("RequestSnapshot")
+			wait = math.min(wait + 1, SNAPSHOT_RETRY_MAX_SECONDS)
 		end
 	end)
 end

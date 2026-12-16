@@ -78,9 +78,10 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 		end
 	end)
 
-	-- The server answers within seconds; if it never does (server failed to start), say so instead of
-	-- leaving "Loading your characters" up forever.
-	local SERVER_TIMEOUT = 45
+	-- The server usually answers within seconds, but a cold start that builds the whole world (big city, open
+	-- world) can take a minute; StateController keeps asking for the snapshot meanwhile. Only after this long say
+	-- the server is not answering; the list still shows (and the note goes) as soon as the snapshot arrives.
+	local SERVER_TIMEOUT = 120
 	local stalled = scope:Value(false)
 	task.delay(SERVER_TIMEOUT, function()
 		if Fusion.peek(phase) ~= "select" and not Fusion.peek(autoPick) then
