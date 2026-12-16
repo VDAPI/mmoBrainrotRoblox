@@ -855,6 +855,10 @@ local Config = {
 	-- `leadGap` studs in front of the player: at that gap it walks at `speedMatch` (the player's on foot), each stud
 	-- closer `leadPull` faster up to `speedLeadMax`, farther slower down to `speedLead`; a player more than `leadLeap`
 	-- studs ahead of it along the route gets it back in front of them (a jump leadGap ahead of them).
+	-- Q-zasadzki (2026-12-16, owner: "płynnie, zwalnia na zakrętach, czeka na gracza"): a leader keeps `turnMin` of its
+	-- speed where the road turns by `turnAngle` degrees or more within the next `turnLook` studs (Logic/Ambush.turnFactor);
+	-- it passes a node of its plain route (its checkpoint, an ambush point) within `nodeReach` studs along the route; a
+	-- wagon (escort `wagon`) rolls `wagonBack` studs behind it along the trail it walked.
 	-- Owner 2026-12-07 ("animations are boring"): capes, tabards, stoles and cords of the Blender class kits swing with
 	-- the character (Logic/ClothSway, Controllers/ClothController; pieces in Data/ClassKits.SWAY). Angles in radians:
 	-- `pitch` at `runSpeed` studs/s forward, `fall` at `fallSpeed` studs/s down, `front` = share for pieces hanging in
@@ -897,7 +901,7 @@ local Config = {
 		stuckSeconds = 4,
 		waitDist = 28,
 		resumeDist = 16,
-		leadWait = 26,
+		leadWait = 25,
 		leadResume = 18,
 		leadGap = 15,
 		leadLeap = 30,
@@ -917,6 +921,11 @@ local Config = {
 		lookAhead = 8,
 		pathEvery = 1,
 		resumeRoute = 40,
+		turnMin = 0.6,
+		turnAngle = 75,
+		turnLook = 10,
+		nodeReach = 8,
+		wagonBack = 9,
 	},
 	-- Story cutscenes (S102, Data/Cutscenes + Logic/Cutscenes + CutsceneController; client timing, not balance):
 	-- fades last `fade` s, a chapter title stays `titleSeconds`, a line `lineMin`..`lineMax` s at `lineCharsPerSecond`

@@ -54,3 +54,7 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 - Strażnik: futro bez równego rzędu „zębów”, naramiennik z 3 płytek i mniej połysku, rękawy o 1,5 tonu ciemniejsze, luz poł od uda w biegu.
 - Astrolog: rękawy dzwon od łokcia, dół szaty z przodu ~2.8, haft na białej tunice, usunąć postrzępioną ciemną warstwę pod tuniką, jaśniejsza mapa nieba + duży znak na plecach, bez wpieczonych mięśni w AO.
 - Wszystkie: budżet 12000 jest wybrany prawie do zera; stroje stoją na ciele B v2 (B v3 ma dłuższe łydki) — przed integracją dopasować do zaakceptowanego ciała.
+
+## Uwagi krytyka R02 (do szlifu, jeśli właściciel da < 80)
+- Kapłan v4: tarcza aureoli ~20% mniejsza (wystaje czubek głowy), grubsza krawędź; przebicia nóg w biegu; bransoleta lewej dłoni; rękawy mniej tubowe; końce stuły przez barki na plecy; kolizja aureoli z fryzurami/ozdobami głowy.
+- Strażnik Lasu v3: kaptur wyżej i szpiczasty (z kamery ledwo widać), wałek przy szyi -40%; liście na plecach w kępach, mech słabszy normal (w mapach Roblox peleryna prawie czarna); zapinka jak poroże 3–4 odnogi; peleryna w biegu 45°→30°, ciemniejsza podeszwa.

@@ -104,6 +104,8 @@ local function flatPosition(player: Player): (number?, number?)
 	return position.X, position.Z
 end
 
+local HOLDER_CHECK = 1 -- seconds between the checks of who has the momentum hook
+
 local function sample(player: Player, t: number)
 	if hook(player, "momentum") <= 0 or ResourceService.IsDead(player) then
 		forget(player)
@@ -167,17 +169,8 @@ local function onDodged(player: Player)
 	end
 end
 
--- The shot modifier: full Momentum spends itself on this hit.
-local function shotModifier(player: Player, target: any, _params: any, options: any?): (number, boolean?, number?)
-	local bonus = hook(player, "momentum")
-	if bonus <= 0 or not HunterMomentum.shotCounts(options) then
-		return 1
-	end
-	local state = states[player]
-	if not HunterMomentum.spend(state) then
-		return 1
-	end
-	sync(player, 0, false)
+-- Momentum's slow and root on the target of a landed full shot.
+local function snare(player: Player, target: any)
 	if target then
 		StatusEffectService.Apply(target, "slow", {
 			duration = RULES.slowDuration,
@@ -192,7 +185,31 @@ local function shotModifier(player: Player, target: any, _params: any, options: 
 			StatusEffectService.Apply(target, "root", { duration = root, source = player, skillId = SKILL_KEY })
 		end
 	end
-	return HunterMomentum.shotMul(bonus)
+end
+
+-- The shot modifier: full Momentum spends itself on this hit.
+local function shotModifier(
+	player: Player,
+	target: any,
+	_params: any,
+	options: any?
+): (number, boolean?, number?, (() -> ())?)
+	local bonus = hook(player, "momentum")
+	if bonus <= 0 or not HunterMomentum.shotCounts(options) then
+		return 1
+	end
+	local state = states[player]
+	if not HunterMomentum.isFull(state) then
+		return 1
+	end
+	-- Przegląd Łowcy A K1 / W2: Momentum spends itself, slows and roots only when the hit lands
+	local function landed()
+		if HunterMomentum.spend(states[player]) then
+			sync(player, 0, false)
+			snare(player, target)
+		end
+	end
+	return HunterMomentum.shotMul(bonus), nil, nil, landed
 end
 
 function HunterMomentumService.Init(registry)
@@ -216,18 +233,35 @@ function HunterMomentumService.Start()
 		states[player] = nil
 		shown[player] = nil
 	end)
+	-- Przegląd Łowcy A D1: who has the hook is checked once a second; only they are sampled (no closure a tick)
+	local holders: { [Player]: boolean } = {}
 	local last = os.clock()
+	local checked = -math.huge
 	RunService.Heartbeat:Connect(function()
 		local clock = os.clock()
-		if clock - last < RULES.sample then
+		if clock - checked >= HOLDER_CHECK then
+			checked = clock
+			for _, player in Players:GetPlayers() do
+				if hook(player, "momentum") > 0 then
+					holders[player] = true
+				elseif holders[player] then
+					holders[player] = nil
+					pcall(forget, player)
+				end
+			end
+			for player in holders do
+				if player.Parent == nil then
+					holders[player] = nil
+				end
+			end
+		end
+		if clock - last < RULES.sample or next(holders) == nil then
 			return
 		end
 		last = clock
 		local t = now()
-		for _, player in Players:GetPlayers() do
-			local ok, err = pcall(function()
-				sample(player, t)
-			end)
+		for player in holders do
+			local ok, err = pcall(sample :: any, player, t)
 			if not ok then
 				log:error("momentum failed for %s: %s", player.Name, tostring(err))
 			end

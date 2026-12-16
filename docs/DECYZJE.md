@@ -7793,3 +7793,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   0,95 / 0,75 / 0,79 (L40/60/82/100; wobec podgałęzi bez Trapera 1,17 / 1,11 / 0,86 / 0,93) — na 82–100 poniżej ~0,85,
   bo Traper to specjalista farmy; Tropem Rannego i Okrzyk Nagonki poza modelem solo. Wady ★: Jeden Strzał −2% (słaba),
   Pole Śmierci −25% poza pierścieniem, Plaga −10%. Farma po scaleniu walki z main (krótszy grind wszystkich).
+- Q-zasadzki (2026-12-16): typ zasadzki to rozszerzenie eskorty (`escort` z `ambush` / `wagon`, `Talk.ambushed`/`Talk.ambush`),
+  nie nowy typ kroku: prowadzi Logic/Companion, walkę prowadzi `AmbushService` (jedna na punkt i serwer, wspólna dla graczy
+  w pobliżu), liczby w `Data/AmbushRules` (fale 4 + 2/gracza, max 12; wrogowie poziom questa +1..+2; połowa fali bije wóz).
+- Q-zasadzki: porażka (wóz/NPC 0% albo gracz > 60 studów przez 20 s) = powrót do ostatniego punktu kontrolnego (ostatni
+  minięty `via`, nigdy za niewygraną zasadzką), bez kary; wygrane zasadzki tylko w runtime (relog = od startu albo od miejsca
+  gracza na trasie, zasadzka odpala się wtedy od razu). Punkty kontrolne tylko w eskortach z zasadzką (pozostałe linie `back`
+  nazywają start).
+- Q-zasadzki: każdy prowadzący zwalnia na zakrętach (`Config.Companion.turnMin/turnAngle/turnLook`), czeka od 25 studów
+  (`leadWait` 26 -> 25); wóz nie skacze przed gracza (`smooth`) i jedzie najwyżej `speedMatch`.
+- Q-zasadzki: `banditRoad` = wóz kupców z Mirą od kamienia mapy Kupieckiego Traktu, zasadzka na rozstajach (2 fale,
+  zwiadowca ucieka do obozu); `side_ash_king` = Ezra osłaniany przed mumiami z piasku (2 fale) zamiast „zabij 8 mumii”.
+  Lucjan nie prowadzi wozu (jego wóz jest rozbity w łuku pobocznym).

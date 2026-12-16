@@ -71,6 +71,9 @@ local BEFORE: { [string]: { any } } = {
 	["meadows.burrowMouth"] = { "meadows", 420, -719 },
 	["meadows.stonecircle"] = { "meadows", -340, -150 },
 	["meadows.toadmire"] = { "meadows", -630, 430 },
+	-- Q-zasadzki: the merchants' wagon of banditRoad (new places, bare x / z of the road)
+	["meadows.mapStoneRoad"] = { "meadows", -40, 128 },
+	["meadows.ravineRoad"] = { "meadows", 500, 302 },
 	["meadows.towerRuins"] = { "meadows", -150, -380 },
 }
 
