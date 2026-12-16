@@ -1,8 +1,8 @@
 # postac.najemnik_polnocy: wpisy do plików wspólnych (dla dyrektora-tech przy integracji)
 
-Wersja do integracji: v3 (`v3_najemnik_polnocy.glb`, `v3_atlas.png`, `v3_normal.png`, `v3_mr.png`).
+Wersja do integracji: v4 (`v4_najemnik_polnocy.glb`, `v4_atlas.png`, `v4_normal.png`, `v4_mr.png`).
 Źródło: `tools/postac/stroje/najemnik_polnocy.py` (+ `_geo`, `_kit`, `_paint`; zestaw z Maga Szronu v4),
-`/tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates <szablony> --out <dir> --variant v3` (v3 domyslnie).
+`/tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates <szablony> --out <dir> --variant v4` (v4 domyslnie).
 
 ## Import (Roblox)
 - 6 warstw = 6 obiektów w GLB, każdy skinowany do szkieletu ciała B v3 (`tools/postac/cialo_b.py`), tylko kości R15
@@ -22,6 +22,11 @@ Wersja do integracji: v3 (`v3_najemnik_polnocy.glb`, `v3_atlas.png`, `v3_normal.
   `UpperTorso`) = Accessory na `NeckAttachment` przesunięty do tyłu (uszy ~0.3 studa nad kołnierzem za głową; gdy
   głowa w grze się obraca, sprawdzić czy uszy nie wchodzą w tył głowy); luźne końce owijaczy (`wrap_end_*`,
   `wrap_end_ring_*`) mają wagę `*LowerArm` (idą z przedramieniem).
+- v4: łeb wilczej skóry ~1.4x większy (`pelt_head`), uszy (`pelt_ear_L/R`) ~0.45 studa nad kołnierzem, nadal
+  waga `UpperTorso` (Accessory jak wyżej; przy obrocie głowy sprawdzić odstęp uszu od tyłu głowy, w spoczynku
+  odsunięte o 0.04). Nowe części: `back_clump_*` (7 kęp futra na dolnej krawędzi narzutki z tyłu, wagi narzutki,
+  `L3_Plaszcz`), `clasp_rim` (miedziany rant tarczy zapinki, `UpperTorso`, `L5_Ozdoby`, idzie razem z zapinką na
+  `NeckAttachment`). Trójkąty v4: 11488 (L3 3468, L5 2646), 0 przebić.
 - ClothSway (gdy będzie): płaszcz pochylać ok. 15° w chodzie i do 35° w biegu (poniżej pasa); narzutka i kryza bez
   ruchu.
 

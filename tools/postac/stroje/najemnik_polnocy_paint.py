@@ -806,7 +806,7 @@ def fur_wolf(cv, under="#3A3129", fams=(("#3E3329", "#7E6E5C", "#C9BCA2"), ("#33
 
 def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), ("#5C4A3A", 0.15)),
                tip="#9C958A", along="v", size=(0.30, 0.52), coverage=1.6, tip_share=0.55, tip_len=0.30,
-               turn=0.45, flip=False, seed_flow=0):
+               turn=0.45, flip=False, seed_flow=0, relief=1.0):
     """v3 wolf fur as big painted clumps (the critic's R04 note: 8-12 big locks per shoulder, not a noise of thin
     strands). Each clump is a bundle of 3-5 tapered sub-locks of different length fanning a little (a ragged,
     forked end, not a feather), in one warm mid (#6C5844 dominant, two neighbours); dark roots (#3E3328 under-coat
@@ -874,7 +874,8 @@ def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), (
                 else:
                     c = mc * (1.0 + 0.08 * (tm - 0.14))
                 c = c * tone
-                for s0, s1, shade in ((-1.0, 0.0, 0.90), (0.0, 1.0, 1.04)):
+                for s0, s1, shade in ((-1.0, 0.0, 0.90 if relief >= 1.0 else 0.95),
+                                      (0.0, 1.0, 1.04 if relief >= 1.0 else 1.02)):
                     poly = [P_(f, Ls, Ws, a, t0, s0, back), P_(f, Ls, Ws, a, t1, s0, back),
                             P_(f, Ls, Ws, a, t1, s1, back), P_(f, Ls, Ws, a, t0, s1, back)]
                     d.polygon(poly, fill=rgb8(np.minimum(c * shade, 1)) + (255,))
@@ -884,9 +885,15 @@ def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), (
             # one fine groove down the sub-lock
             line = [P_(f, Ls, Ws, a, t, -0.25, back) for t in np.linspace(0.15, 0.8, 5)]
             d.line(line, fill=rgb8(mc * 0.7) + (110,), width=max(1, int(Ws * 0.08)))
+    if relief < 1.0:  # v4: a slightly softened paint layer (no paper-sharp facets between the sub-locks)
+        lay = lay.filter(ImageFilter.GaussianBlur(0.9))
     a_ = np.asarray(lay, np.float32) / 255.0
     al = a_[..., 3:4]
     cv.img = cv.img * (1 - al) + a_[..., :3] * al
+    if relief < 1.0:  # v4: a softer, smoother relief (v3's sharp clump edges lit like crumpled paper)
+        h = np.asarray(hl.filter(ImageFilter.GaussianBlur(4.0)), np.float32) / 255.0
+        cv.hgt = ((h * 0.8 - 0.3) * relief).astype(np.float32)
+        return
     h = np.asarray(hl.filter(ImageFilter.GaussianBlur(2.0)), np.float32) / 255.0
     cv.hgt = (h * 0.8 - 0.3).astype(np.float32)
 
@@ -905,19 +912,19 @@ def fur_lock(cv, root="#3E3328", mid="#6C5844", tip="#9C958A", tip_from=0.62):
     cv.hgt = (0.4 * np.sin(math.pi * t) * (1 - 0.5 * (g > 0.82))).astype(np.float32)
 
 
-def bone(cv, col="#D3C5A4", grime="#6E5E44"):
+def bone(cv, col="#D3C5A4", grime="#6E5E44", grime_k=0.45, cracks=0.45):
     """Old bone: ivory with a yellowed mottle, darker grime in long streaks (pores and cracks), thin dark cracks,
     lighter worn ridges; never white (the soft knee keeps it under ~0.86)."""
     base(cv, col, weave=0.0, mottle=0.10)
     n = value_noise(cv.h, cv.w, max(3, cv.ppu * 0.03), cv.rng)
     st = _stretched(cv, "u", 2, 18)
     g = hexf(grime)
-    k = np.clip((n * 0.6 + (st - 0.5) * 0.8 - 0.15), 0, 1)[..., None] * 0.45
+    k = np.clip((n * 0.6 + (st - 0.5) * 0.8 - 0.15), 0, 1)[..., None] * grime_k
     cv.img = cv.img * (1 - k) + g[None, None, :] * k
     lay = Image.new("L", (cv.w, cv.h), 0)
     dd = ImageDraw.Draw(lay)
     r = cv.rand
-    for _ in range(max(3, int(cv.W * cv.H * 40))):
+    for _ in range(max(3, int(cv.W * cv.H * 40 * (cracks / 0.45) ** 0.5))):
         x0, y0 = r.uniform(0, cv.w), r.uniform(0, cv.h)
         pts = [(x0, y0)]
         for _ in range(4):
@@ -926,7 +933,7 @@ def bone(cv, col="#D3C5A4", grime="#6E5E44"):
             pts.append((x0, y0))
         dd.line(pts, fill=int(r.uniform(120, 220)), width=1)
     cr = np.asarray(lay, np.float32) / 255.0
-    cv.img = cv.img * (1 - 0.45 * cr[..., None])
+    cv.img = cv.img * (1 - cracks * cr[..., None])
     cv.hgt = (-0.3 * cr + 0.1 * n).astype(np.float32)
     edge_light(cv, 0.12, 0.03, edges=True)
 
@@ -958,6 +965,26 @@ def iron(cv, col="#767A80", tarnish=0.45, rust=0.25, engrave=None):
     rs = np.clip((n - 0.45) * 3.0, 0, 1) * rust
     rc = hexf("#6E3F24")
     cv.img = cv.img * (1 - rs[..., None]) + rc[None, None, :] * rs[..., None]
+    if engrave:
+        engrave(cv)
+
+
+def iron4(cv, col="#767A80", tarnish=0.45, rust=0.25, engrave=None):
+    """v4 forged iron without the light blotches (v3's coarse tarnish noise left big untarnished islands that read
+    as pale hand prints on small plates): an even dark grey, a fine hammer mottle (small cells in studs, low
+    amplitude), a fine dark tarnish grain, rust specks only near the rims, lighter worn rims."""
+    base(cv, col, weave=0.0, mottle=0.0)
+    cell = max(2.0, cv.ppu * 0.012)
+    hm = value_noise(cv.h, cv.w, cell, cv.rng)
+    gr = value_noise(cv.h, cv.w, max(1.5, cv.ppu * 0.006), cv.rng)
+    cv.mul(1 + 0.06 * hm + 0.04 * gr)
+    cv.mul(1 - 0.10 * tarnish * np.clip(gr * 2.0, 0, 1))
+    rim = np.clip(1 - np.minimum(np.minimum(cv.sv, cv.H - cv.sv), np.minimum(cv.su + cv.W / 2, cv.W / 2 - cv.su))
+                  / 0.03, 0, 1)
+    rs = np.clip((value_noise(cv.h, cv.w, max(1.5, cv.ppu * 0.008), cv.rng) - 0.55) * 4.0, 0, 1) * rust * rim
+    rc = hexf("#6E3F24")
+    cv.img = cv.img * (1 - rs[..., None]) + rc[None, None, :] * rs[..., None]
+    edge_light(cv, 0.28, 0.022, edges=True)
     if engrave:
         engrave(cv)
 
@@ -1008,16 +1035,19 @@ def paint_piece(cv, st, fold=None, row_v=None):
         fur_clumps(cv, st.get("root", "#3E3328"), st.get("mids", fur_clumps.__defaults__[1]),
                    st.get("tip", "#9C958A"), st.get("along", "v"), st.get("size", (0.30, 0.52)),
                    st.get("coverage", 1.6), st.get("tip_share", 0.55), st.get("tip_len", 0.30),
-                   st.get("turn", 0.45), st.get("flip", False))
+                   st.get("turn", 0.45), st.get("flip", False), relief=st.get("relief_fur", 1.0))
     elif kind == "fur_lock":
         fur_lock(cv, st.get("root", "#3E3328"), st.get("mid", "#6C5844"), st.get("tip", "#9C958A"),
                  st.get("tip_from", 0.62))
     elif kind == "bone":
-        bone(cv, st.get("col", "#D3C5A4"), st.get("grime", "#6E5E44"))
+        bone(cv, st.get("col", "#D3C5A4"), st.get("grime", "#6E5E44"), st.get("grime_k", 0.45),
+             st.get("cracks", 0.45))
     elif kind == "wood":
         wood(cv, st.get("col", "#6B4A2E"), st.get("along", "v"))
     elif kind == "iron":
         iron(cv, st.get("col", "#767A80"), st.get("tarnish", 0.45), st.get("rust", 0.25), st.get("engrave"))
+    elif kind == "iron4":
+        iron4(cv, st.get("col", "#767A80"), st.get("tarnish", 0.45), st.get("rust", 0.25), st.get("engrave"))
     elif kind == "flat":
         base(cv, st["col"], weave=0.0, mottle=st.get("mottle", 0.05))
     elif kind == "vial":
