@@ -1,4 +1,15 @@
-# miasto.lecznica v02: wpisy dla integracji (dyrektor-tech, teren-kompozytor, programista NPC)
+# miasto.lecznica v03: wpisy dla integracji (dyrektor-tech, teren-kompozytor, programista NPC)
+
+- **v03** (poprawki krytyka): GLB `v03.glb`, 60 siatek, **19 997 trójkątów** (limit 20 000), nadal 6 PointLight
+  (te same pozycje i barwy). Korona lipy: 9 dużych mas liści (`lipa__SmoothPlastic` #8FA39A,
+  `lipa_jasna__SmoothPlastic` #B8C4BE, każda z mniejszym garbem w drugim odcieniu), środki ok. z 23–31, rozpiętość
+  ok. x −14..14, y −12..15 (współrzędne działki), spód ≥ 0.6 nad dachem; CanCollide = false; `lipa_blask__Neon` bez zmian (25 liści).
+  Nowa siatka `deski_plamy__WoodPlanks` (#382A20: ciemne plamy na podłodze wiaty i sadza wokół ogniska kotła,
+  płaskie, CanCollide = false); pod deskami ciemny spód w `sadza__Slate` (szpary). Łóżka: wezgłowie do ok. YARD + 2.8
+  (kolizja bloku łóżka 2.4 × 6.2 × 2.8), skrzynia zniknęła, w jej miejscu taboret z miską (walec r 0.7, wys. 1.9,
+  w (11.9, 5.3)). Z tylnej krokwi wiaty zniknęły pęki ziół.
+
+## (v02) miasto.lecznica v02: wpisy dla integracji (dyrektor-tech, teren-kompozytor, programista NPC)
 
 - **v02** (poprawki krytyka): GLB `v02.glb`, 59 siatek, **19 932 trójkątów** (limit 20 000), nadal 6 PointLight
   (te same pozycje; światło 4 lipy bez zmian). Nowe siatki: `okna_mieta__Neon` (#BFF5DA: 1 kwatera na 4 w obu oknach

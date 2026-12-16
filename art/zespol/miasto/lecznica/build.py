@@ -15,6 +15,12 @@ under a dark tie; cots have a rail frame on four legs, a sagging canvas sling, a
 fold; plank floor in three shades under the awning; one of the four lights of both ground floor front windows is
 mint (#BFF5DA, Neon) so the infirmary reads from the street.
 
+v03 (critic notes): the crown is 9 big thick leaf masses (low-poly ellipsoids, thickness ~1/2 of the width, each with
+a smaller lump of the other shade on top) overlapping into one canopy without sky between them; cots get a headboard
+0.8 above the bed on taller head posts, a pillow puffed in the middle and a blanket hanging 0.3-0.5 over one rail with
+a zigzag hem; the chest became a three-legged stool with a copper basin and a towel; the floor is ~1 stud boards in
+three shades with dark gaps (dark underlay) and darker worn patches by the cots and on the cauldron side.
+
 Accent light: mint-white #BFF5DA only in the lime crown (a few small Neon leaf clusters + one weak PointLight); the warm
 #FFB35C windows and lanterns stay the brightest things in the frame.
 
@@ -22,14 +28,14 @@ Every output mesh is named `<name>__<RobloxMaterial>`. Entrance faces -Y (Blende
 = 1 stud, Z up (GLB exported Y up: Blender (x, y, z) -> GLB (x, z, -y)). Origin: plot centre; upper terrace z = 0,
 yard z = -1.4, street ~ -6.5. No interior (the door is open onto a dark vestibule).
 
-python3 art/zespol/miasto/lecznica/build.py            -> v02.glb + triangle count
-python3 art/zespol/miasto/lecznica/build.py render N   -> also renders shot N (1..3) to v02_N.png
+python3 art/zespol/miasto/lecznica/build.py            -> v03.glb + triangle count
+python3 art/zespol/miasto/lecznica/build.py render N   -> also renders shot N (1..3) to v03_N.png
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v02'
+VERSION = 'v03'
 rnd = random.Random(23)
 
 
@@ -99,6 +105,7 @@ mat('Tie', '#2B2118', 'wiazanie__Fabric', 0.95)
 mat('PlankA', '#5C4433', 'deski__WoodPlanks', 0.9)
 mat('PlankB', '#7E6450', 'deski_jasne__WoodPlanks', 0.88)
 mat('PlankC', '#46352A', 'deski_ciemne__WoodPlanks', 0.92)
+mat('Stain', '#382A20', 'deski_plamy__WoodPlanks', 0.97)
 mat('Hand', '#D8CFB8', 'dlon__SmoothPlastic', 0.8)
 mat('Vial', '#7FB8A4', 'fiolki__Glass', 0.15)
 mat('Jar', '#5A3A28', 'sloje__Glass', 0.2)
@@ -986,30 +993,16 @@ def roof_z(x, y):
     return -1e9
 
 
-def leaf_clump(c, sx, sy, sz, m, seed, yaw=0.0, n=7):
-    """A flat, lumpy pad of leaves (~sx x sy x sz): domed top, flatter underside, uneven rim."""
+def leaf_mass(c, sx, sy, sz, m, seed):
+    """A thick leaf mass (~sx x sy x sz): jittered low-poly ellipsoid, slightly flattened underside (80 tris)."""
     r = random.Random(seed)
     bm = bmesh.new()
-    top_c = bm.verts.new((0, 0, 0.55))
-    bot_c = bm.verts.new((0, 0, -0.42))
-    top, mid, bot = [], [], []
-    for i in range(n):
-        a = 2 * math.pi * (i + r.uniform(-0.2, 0.2)) / n
-        k = r.uniform(0.82, 1.12)
-        mid.append(bm.verts.new((math.cos(a) * k, math.sin(a) * k, r.uniform(-0.12, 0.1))))
-        a2 = a + math.pi / n
-        top.append(bm.verts.new((math.cos(a2) * 0.6 * k, math.sin(a2) * 0.6 * k, 0.38 + r.uniform(-0.05, 0.08))))
-        bot.append(bm.verts.new((math.cos(a2) * 0.62 * k, math.sin(a2) * 0.62 * k, -0.34)))
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((top_c, top[i], top[j]))
-        bm.faces.new((top[i], mid[j], top[j]))
-        bm.faces.new((mid[i], mid[j], top[i]))
-        bm.faces.new((bot[i], mid[j], mid[i]))
-        bm.faces.new((bot[i], bot[j], mid[j]))
-        bm.faces.new((bot_c, bot[j], bot[i]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    xform(bm, c, (r.uniform(-0.08, 0.08), r.uniform(-0.08, 0.08), yaw), (sx / 2, sy / 2, sz))
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    for v in bm.verts:
+        v.co *= 1.0 + r.uniform(-0.12, 0.12)
+        if v.co.z < -0.45:
+            v.co.z = -0.45 + (v.co.z + 0.45) * 0.75
+    xform(bm, c, (r.uniform(-0.1, 0.1), r.uniform(-0.1, 0.1), r.uniform(0, 6.28)), (sx / 2, sy / 2, sz / 2))
     return link(bm, m)
 
 
@@ -1023,41 +1016,40 @@ for k in range(8):
     base = pts[3 + (k % 3)]
     reach = tr.uniform(7.5, 9.8)
     ex, ey = base[0] + math.cos(a) * reach, base[1] + math.sin(a) * reach * 0.9
-    ez = max(base[2] + tr.uniform(8.0, 11.0), roof_z(ex, ey) + 3.2)
+    ez = max(23.5 + tr.uniform(-1.0, 1.0), roof_z(ex, ey) + 3.2)   # v03: limb tips end inside the leaf masses
     mid = (base[0] + math.cos(a) * reach * 0.45, base[1] + math.sin(a) * reach * 0.4, base[2] + (ez - base[2]) * 0.55)
     seg_between(base, mid, 0.6, 'Bark', segs=6, r2=0.42, caps=False)
     seg_between(mid, (ex, ey, ez), 0.42, 'BarkD', segs=5, r2=0.16, caps=False)
-    # one side twig hanging out of each limb: visible in the gaps between clumps
-    tw = (mid[0] + math.cos(a + 0.9) * 3.2, mid[1] + math.sin(a + 0.9) * 3.0, mid[2] + 1.6)
-    seg_between(mid, tw, 0.22, 'BarkD', segs=4, r2=0.08, caps=False)
-    limbs.append((mid, (ex, ey, ez), (math.cos(a), math.sin(a)), tw))
+    limbs.append((mid, (ex, ey, ez), (math.cos(a), math.sin(a))))
 LEADER = (TOP[0] + 0.3, TOP[1] + 0.8, TOP[2] + 9.5)
 seg_between(TOP, LEADER, 0.7, 'Bark', segs=6, r2=0.25, caps=False)
 
-# crown: 30 flat clumps in tiers stepping down and out from each limb end, two silver-greens (light on top)
-clumps = [(LEADER[0], LEADER[1], LEADER[2] + 0.6, 0)]
-for (mid, e, (dx, dy), tw) in limbs:
-    clumps.append((e[0], e[1], e[2] + 0.5, 0))                                               # tier 0 on the tip
-    clumps.append((e[0] + dx * 3.0 - dy * 0.9, e[1] + dy * 2.8 + dx * 0.9, e[2] - 1.3, 1))  # tier 1 out, down
-    clumps.append((e[0] + dx * 0.8 + dy * 2.6, e[1] + dy * 0.8 - dx * 2.6, e[2] - 2.5, 2))  # tier 2 side, lower
-    clumps.append((tw[0] + dx * 0.6, tw[1] + dy * 0.6, tw[2] - 0.4, 1 if tr.random() < 0.5 else 2))  # on the twig
-for k in range(2):     # two low pads hanging over the porch and the yard (the lowest layer)
-    a = (-1.2, -0.2)[k]
-    clumps.append((CROWN[0] + math.cos(a) * 8.5, CROWN[1] + math.sin(a) * 7.0, CROWN[2] - 8.0, 2))
+# crown (v03): 9 big, thick leaf masses overlapping into one canopy (no sky between them), two silver-greens;
+# each mass = a body plus a smaller lump on top in the other shade (light on the sunlit top)
+masses = [(LEADER[0], LEADER[1] + 1.0, 31.0, 14.0, 6.5, 'LimeA')]     # the cap of the dome
+for k, (mid, e, (dx, dy)) in enumerate(limbs):
+    masses.append((e[0] - dx * 0.4, e[1] - dy * 0.4, e[2] + (1.6 if k % 2 else -0.6), tr.uniform(11.0, 12.5), tr.uniform(4.8, 5.6),
+                   'LimeB' if k % 3 else 'LimeA'))
 mint_spots = []
-for i, (x, y, z, tier) in enumerate(clumps):
-    z = max(z, roof_z(x, y) + 1.6)
-    w = tr.uniform(4.4, 5.4)
-    h = tr.uniform(1.4, 1.8)
-    m = 'LimeA' if tier == 0 or (tier == 1 and tr.random() < 0.35) else 'LimeB'
-    leaf_clump((x, y, z), w, w * tr.uniform(0.8, 1.0), h, m, 300 + i, yaw=tr.uniform(0, 6.28))
-    mint_spots.append((x, y, z, w))
+for i, (x, y, z, w, h, m) in enumerate(masses):
+    # keep the underside clear of the roof slates
+    rz = max(roof_z(x + ox * w * 0.4, y + oy * w * 0.4) for ox, oy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+    z = max(z, rz + h * 0.4 + 0.6)
+    d = w * tr.uniform(0.85, 1.0)
+    leaf_mass((x, y, z), w, d, h, m, 300 + i)
+    other = 'LimeA' if m == 'LimeB' else 'LimeB'
+    ang = tr.uniform(0, 6.28)
+    leaf_mass((x + math.cos(ang) * w * 0.18, y + math.sin(ang) * w * 0.18, z + h * 0.38), w * 0.6, d * 0.6, h * 0.65,
+              other, 340 + i)
+    mint_spots.append((x, y, z, w, d, h))
+
 glow_pts = []
-for i in range(25):    # small glowing mint leaves on the rims and undersides of the clumps
-    x, y, z, w = mint_spots[i % len(mint_spots)]
+for i in range(25):    # small glowing mint leaves on the rims and undersides of the masses
+    x, y, z, w, d, h = mint_spots[i % len(mint_spots)]
     a = tr.uniform(0, 6.28)
-    rr = w * 0.5 * tr.uniform(0.75, 1.0)
-    p = (x + math.cos(a) * rr, y + math.sin(a) * rr, z - tr.uniform(0.2, 0.6))
+    el = tr.uniform(-0.55, 0.15)
+    ce = math.cos(el)
+    p = (x + math.cos(a) * w * 0.5 * ce * 1.04, y + math.sin(a) * d * 0.5 * ce * 1.04, z + math.sin(el) * h * 0.5)
     mint_leaf(p, tr.uniform(0.35, 0.55), 900 + i)
     glow_pts.append(p)
 
@@ -1080,16 +1072,40 @@ for x in ax_posts:
     beam3((x, AY0, az(AY0) - 0.1), (x, AY1, az(AY1) - 0.1), 0.3, 0.35, 'WoodD')      # rafters
 for y in (AY0, AY1):
     bb(AX0 - 0.3, AX1 + 0.3, y - 0.22, y + 0.22, az(y) - 0.55, az(y) - 0.1, 'WoodD')
-# plank floor (klepisko) under the awning: boards in three shades, a few cut short and patched (v02)
+# plank floor under the awning (v03): ~1 stud boards in three shades with dark gaps between them, joints staggered,
+# a dark underlay shows through the gaps; darker worn / spilled patches by the cots and on the side of the cauldron
 fr = random.Random(57)
-nb = 11
+FLX0, FLX1, FLY0, FLY1 = 4.8, 18.8, 2.3, 14.7
+FLZ = YARD + 0.1
+quad([(FLX0, FLY0, YARD - 0.06), (FLX1, FLY0, YARD - 0.06), (FLX1, FLY1, YARD - 0.06), (FLX0, FLY1, YARD - 0.06)], 'Soot')
+nb = 12
 for i in range(nb):
-    y0 = 2.3 + (14.7 - 2.3) * i / nb
-    y1 = 2.3 + (14.7 - 2.3) * (i + 1) / nb - 0.08
-    cuts = [4.8, 18.8] if i % 3 else [4.8, fr.uniform(8.5, 15.0), 18.8]
-    for a, b in zip(cuts, cuts[1:]):
+    y0 = FLY0 + (FLY1 - FLY0) * i / nb + 0.05
+    y1 = FLY0 + (FLY1 - FLY0) * (i + 1) / nb - 0.05
+    j0 = fr.uniform(7.5, 10.5)
+    cuts = [FLX0, j0, FLX1] if i % 2 else [FLX0, j0 + fr.uniform(3.5, 5.0), FLX1]
+    if i % 4 == 1:
+        cuts.insert(2, cuts[1] + fr.uniform(2.5, 3.5))
+    for a_, b_ in zip(cuts, cuts[1:]):
         mm = ('PlankA', 'PlankB', 'PlankC')[fr.randrange(3)]
-        bb(a + 0.04, b - 0.04, y0, y1, YARD - 0.1, YARD + 0.1 + fr.uniform(-0.03, 0.03), mm, drop=('-z',))
+        bb(a_ + 0.04, b_ - 0.04, y0, y1, YARD - 0.1, FLZ + fr.uniform(-0.03, 0.03), mm, drop=('-z',))
+
+
+def stain(cx, cy, rx, ry, seed, z=FLZ + 0.045, n=7):
+    """Irregular flat dark patch (worn boards, spilled brew, soot)."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    c0 = bm.verts.new((cx, cy, z))
+    rim = []
+    for k in range(n):
+        a = 2 * math.pi * k / n + r.uniform(-0.25, 0.25)
+        q = r.uniform(0.6, 1.1)
+        rim.append(bm.verts.new((cx + math.cos(a) * rx * q, cy + math.sin(a) * ry * q, z)))
+    for k in range(n):
+        bm.faces.new((c0, rim[k], rim[(k + 1) % n]))
+    return link(bm, 'Stain')
+
+
 # canvas: sagging sheet between the rafters (3 bays x 6 rows), stained near the edges
 ny = 6
 for bi, (xa, xb) in enumerate(zip(ax_posts, ax_posts[1:])):
@@ -1160,14 +1176,24 @@ def cot(x, y, yaw, blanket, seed, fold=True):
         return (x + u * c - v * s, y + u * s + v * c, z)
 
     top = YARD + Hc
-    for su in (-1, 1):            # legs (slightly splayed) and end rails
+    for su in (-1, 1):            # legs (slightly splayed) and end rails; at the head the legs run up into posts
         for sv in (-1, 1):
-            beam3(P(su * (Lc / 2 - 0.35), sv * (Wc / 2 - 0.05), top), P(su * (Lc / 2 - 0.2), sv * (Wc / 2 + 0.08), YARD),
-                  0.22, 0.22, 'Wood')
+            if su > 0:
+                beam3(P(Lc / 2 - 0.2, sv * (Wc / 2 + 0.08), YARD), P(Lc / 2 - 0.3, sv * (Wc / 2 + 0.02), top + 1.05),
+                      0.26, 0.26, 'Wood')
+                cbox((0.34, 0.34, 0.12), P(Lc / 2 - 0.3, sv * (Wc / 2 + 0.02), top + 1.1), 'WoodL', rot=(0, 0, yaw))
+            else:
+                beam3(P(-Lc / 2 + 0.35, sv * (Wc / 2 - 0.05), top), P(-Lc / 2 + 0.2, sv * (Wc / 2 + 0.08), YARD),
+                      0.22, 0.22, 'Wood')
         beam3(P(su * (Lc / 2 - 0.35), -Wc / 2, top - 0.75), P(su * (Lc / 2 - 0.35), Wc / 2, top - 0.75), 0.16, 0.16,
               'Wood')
         beam3(P(su * (Lc / 2 - 0.1), -Wc / 2 - 0.1, top), P(su * (Lc / 2 - 0.1), Wc / 2 + 0.1, top), 0.2, 0.2,
               'WoodL')
+    # headboard 0.8 above the bed, arched top board between the posts, a darker rail across its foot
+    hw = Wc / 2 - 0.08
+    prism([(-hw, 0.0), (hw, 0.0), (hw, 0.6), (hw * 0.45, 0.82), (-hw * 0.45, 0.82), (-hw, 0.6)], 0.16,
+          P(Lc / 2 - 0.3, 0, top + 0.02), 'Furn', rot=(0, 0, yaw + math.pi / 2))
+    beam3(P(Lc / 2 - 0.3, -Wc / 2, top + 0.12), P(Lc / 2 - 0.3, Wc / 2, top + 0.12), 0.22, 0.2, 'WoodD')
     for sv in (-1, 1):            # side rails, ends proud of the frame
         beam3(P(-Lc / 2 - 0.15, sv * Wc / 2, top), P(Lc / 2 + 0.15, sv * Wc / 2, top), 0.24, 0.24, 'WoodL')
     # canvas sling: sags in the middle, wraps over the rails and hangs a little outside
@@ -1187,10 +1213,14 @@ def cot(x, y, yaw, blanket, seed, fold=True):
     bus = [bl0, bl0 + (bl1 - bl0) * 0.33, bl0 + (bl1 - bl0) * 0.66, bl1]
     bvs = [-Wc / 2 - 0.12, -Wc / 4, Wc / 4, Wc / 2 + 0.12]
     grid_sheet(P, bus, bvs, lambda u, v: sling(u, max(min(v, Wc / 2 - 0.06), -Wc / 2 + 0.06)) + 0.14, blanket)
-    side = 1 if r.random() < 0.5 else -1
-    bm = bmesh.new()             # draped side panel, hem lower at the foot end
-    a = [bm.verts.new(P(u, side * (Wc / 2 + 0.12), top + 0.02)) for u in bus]
-    b = [bm.verts.new(P(u, side * (Wc / 2 + 0.24), top - 0.7 - 0.25 * k + r.uniform(-0.1, 0.1))) for k, u in enumerate(bus)]
+    r.random()
+    side = -1 if seed % 3 == 1 else 1     # the two outer cots show their draped side to the yard front
+    bm = bmesh.new()             # draped side: hangs 0.3-0.5 past the rail, the hem broken into a zigzag
+    hus = [bl0 + (bl1 - bl0) * k / 6 for k in range(7)]
+    a = [bm.verts.new(P(u, side * (Wc / 2 + 0.12), top + 0.06)) for u in hus]
+    b = [bm.verts.new(P(u, side * (Wc / 2 + 0.2 + 0.05 * (k % 2)),
+                        top - (0.5 if k % 2 else 0.3) + r.uniform(-0.03, 0.03))) for k, u in enumerate(hus)]
+    bus = hus
     for k in range(len(bus) - 1):
         bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]) if side > 0 else (a[k + 1], a[k], b[k], b[k + 1]))
     link(bm, blanket)
@@ -1199,7 +1229,17 @@ def cot(x, y, yaw, blanket, seed, fold=True):
     prism([(-0.35, 0.0), (0.0, 0.3), (0.35, 0.0)], Wc + 0.1, P(uf, 0, zf), blanket, rot=(0, 0, yaw + math.pi / 2))
     if fold:   # turned-down edge in linen at the head end of the blanket
         cbox((0.6, Wc + 0.28, 0.16), P(bl1 - 0.2, 0, sling(bl1, 0) + 0.3), 'Linen', rot=(0, 0.08, yaw))
-    cbox((1.2, Wc * 0.72, 0.42), P(Lc / 2 - 0.9, 0, sling(Lc / 2 - 0.9, 0) + 0.32), 'Linen', rot=(0, -0.1, yaw))
+    pz = sling(Lc / 2 - 0.95, 0) + 0.3     # pillow: puffed in the middle, thin at the corners (8 tris)
+    bm = bmesh.new()
+    cs = [bm.verts.new(P(Lc / 2 - 0.95 + du, dv, pz + (0.1 if du > 0 else -0.04)))
+          for du, dv in ((-0.6, -0.85), (0.6, -0.85), (0.6, 0.85), (-0.6, 0.85))]
+    tp = bm.verts.new(P(Lc / 2 - 1.0, r.uniform(-0.1, 0.1), pz + 0.32))
+    bt = bm.verts.new(P(Lc / 2 - 0.95, 0, pz - 0.14))
+    for k in range(4):
+        bm.faces.new((cs[k], cs[(k + 1) % 4], tp))
+        bm.faces.new((cs[(k + 1) % 4], cs[k], bt))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    link(bm, 'Linen')
     if r.random() < 0.7:     # a bandage roll on the blanket
         cyl(0.2, 0.55, P(r.uniform(-1.6, -0.2), r.uniform(-0.4, 0.4), sling(-0.8, 0) + 0.45), 'Linen', segs=5,
             rot=(math.pi / 2, 0, yaw + r.uniform(-0.5, 0.5)))
@@ -1209,11 +1249,29 @@ COTS = ((7.8, 9.4, math.pi / 2 + 0.04, 'BlanketA'), (11.8, 9.0, math.pi / 2 - 0.
         (15.8, 9.3, math.pi / 2 + 0.02, 'BlanketA'))
 for i, (x, y, yaw, bl) in enumerate(COTS):
     cot(x, y, yaw, bl, 500 + i, fold=(i != 1))
-# blanket chest at the foot of the middle cot, stool between cots
-bb(10.6, 13.0, 4.6, 5.8, YARD, YARD + 1.4, 'Furn', bevel=0.08)
-bb(10.5, 13.1, 4.5, 5.9, YARD + 1.4, YARD + 1.6, 'Wood')
-cbox((1.2, 1.2, 0.4), (13.8, 6.0, YARD + 1.6), 'Linen')    # folded blanket on top... on the floor next to it
+# three-legged stool with a copper wash basin and a towel at the foot of the middle cot, a log stool between cots
+SX, SY = 11.9, 5.3
+for k in range(3):
+    a = k * 2 * math.pi / 3 + 0.4
+    beam3((SX + math.cos(a) * 0.62, SY + math.sin(a) * 0.62, YARD + 0.05), (SX + math.cos(a) * 0.32,
+          SY + math.sin(a) * 0.32, YARD + 1.25), 0.16, 0.16, 'Wood')
+cyl(0.72, 0.18, (SX, SY, YARD + 1.22), 'Furn', segs=7)
+cyl(0.38, 0.42, (SX, SY, YARD + 1.4), 'Copper', segs=8, r2=0.66, caps=False)
+cyl(0.6, 0.02, (SX, SY, YARD + 1.68), 'Water', segs=8)
+torus(0.66, 0.05, (SX, SY, YARD + 1.82), 'Copper', seg=8, ring=3)
+bm = bmesh.new()       # towel hanging over the basin rim
+tv = [bm.verts.new(v) for v in ((SX - 0.25, SY - 0.62, YARD + 1.86), (SX + 0.25, SY - 0.62, YARD + 1.86),
+                                (SX + 0.3, SY - 0.78, YARD + 1.15), (SX - 0.22, SY - 0.74, YARD + 1.05))]
+bm.faces.new(tv)
+bm.faces.new([bm.verts.new(v.co + Vector((0, -0.03, 0))) for v in reversed(tv)])
+link(bm, 'Linen')
 cyl(0.6, 1.4, (9.8, 6.4, YARD), 'Wood', segs=6)
+# darker patches: worn boards by the cots and the stool, spilled brew on the side of the cauldron
+for i, (sx_, sy_, rx, ry) in enumerate(((7.8, 6.2, 1.1, 0.7), (11.8, 6.0, 1.3, 0.8), (15.8, 6.4, 1.0, 0.7),
+                                        (6.2, 3.3, 1.3, 0.9), (8.6, 2.9, 1.0, 0.6), (9.9, 9.0, 0.7, 1.2),
+                                        (13.8, 11.6, 0.8, 1.0))):
+    stain(sx_, sy_, rx, ry, 700 + i)
+stain(7.4, -2.2, 2.4, 2.1, 720, z=YARD + 0.05, n=8)   # soot and spills round the fire pit (yard earth)
 
 # shelf of jars and bottles along the back of the awning
 for x in (AX0 + 1.4, AX0 + 6.2, AX1 - 1.4):
@@ -1233,9 +1291,7 @@ for z in (YARD + 1.5, YARD + 3.0, YARD + 4.5):
                 cyl(0.2, hh, (x, AY1 - 0.75, z), 'Vial', segs=4, caps=True, bottom=False)
                 cyl(0.09, 0.12, (x, AY1 - 0.75, z + hh + 0.3), 'WoodL', segs=4)
         x += sr.uniform(0.7, 1.0)
-# herb bundles also tied to the back rafter
-for i in range(6):
-    herb_bunch(AX0 + 1.4 + i * 2.1, AY1 - 0.3, az(AY1) - 0.6, 450 + i)
+# (v03: the herb bundles on the back rafter went to pay for the crown and the cot heads)
 
 
 def crate(x, y, z, w, d, h, yaw, seed, content=None):
