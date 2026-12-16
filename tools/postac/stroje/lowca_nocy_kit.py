@@ -637,13 +637,14 @@ def bake_ao(objs, samples=24, distance=0.6):
     return ao
 
 
-def outfit_materials(color_path, normal_path, name):
+def outfit_materials(color_path, normal_path, name, metal=None):
     """Cloth (slot 0) and metal (slot 1): the same atlas and normal map, different roughness."""
     col = bpy.data.images.load(color_path, check_existing=True)
     nor = bpy.data.images.load(normal_path, check_existing=True)
     nor.colorspace_settings.name = "Non-Color"
     out = []
-    for slot, (rough, spec, metal) in enumerate(((0.82, 0.35, 0.0), (0.40, 0.5, 0.55))):
+    slots = ((0.82, 0.35, 0.0), metal or (0.40, 0.5, 0.55))  # metal: (roughness, specular, metallic) of slot 1
+    for slot, (rough, spec, metal) in enumerate(slots):
         mat = bpy.data.materials.new("%s_%s" % (name, ("cloth", "metal")[slot]))
         mat.use_nodes = True
         nt = mat.node_tree

@@ -28,13 +28,14 @@ Layers (each its own object, skinned to body B's armature + bone "Cape", so they
   Karwasze  leather bracers with straps and buckles
   Peleryna  half-cloak (v1a) / capelet and stand collar (v1b), clasp and chain
   Kusza     crossbow on the back (stock, steel prod, string, stirrup, lock)
-  Chusta    the scarf: NOT layered clothing - a rigid head accessory (weights: Head only), see WPISY.md
+  Chusta    the scarf: NOT layered clothing - a head accessory (weights: Head; v3: the loose ends on bones
+            ScarfTailL/R), see WPISY.md
 
 Texture: one 1024 atlas painted from each island's stud coordinates (lowca_nocy_kit), AO baked in Cycles (base
 layers without the outer layers as occluders), a normal map from the same height functions, metalness and roughness
 maps. Roblox layered clothing has colour, normal, metalness and roughness only: `roblox` renders with only those.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/lowca_nocy.py --templates DIR --out DIR [--variant v1a|v1b|v2]
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/lowca_nocy.py --templates DIR --out DIR [--variant v1a|v1b|v2|v3]
      [--only check,glb,sheet,close,player,roblox] [--report FILE]
 """
 
@@ -90,6 +91,18 @@ VARIANTS = {
 # ends that twist less (they read flat from behind), a lighter tan bandolier with dark loops (the knives read on it),
 # a silver-thread crescent and stars on the cloak's left shoulder blade, the cloak a step lighter and denser in texels
 VARIANTS["v2"] = dict(VARIANTS["v1a"], v2=True)
+# v3 (critic 3.8): dark soles (the relabelled sole faces kept their boot UVs outside the sole island), the scarf's
+# loose ends longer and skinned to two bones (rest skew ~8 deg, lifted ~15 deg walking, ~37 deg running), the cowl's
+# top edge broken (higher on the nose bridge, lower at the sides) and two diagonal folds of unequal width instead of
+# even horizontal turns, silver #C9CED6 with dark edges and real metalness (it rendered white), vials desaturated,
+# a wider brown bandolier with steel-bladed knives (two on the back run), quilted sleeves with an elbow patch, the
+# cloak darker towards #1E2A44
+VARIANTS["v3"] = dict(VARIANTS["v2"], v3=True)
+V3 = False  # set per build: painting helpers shared by all variants read it
+NAVY3 = "#27334C"
+BANDO3, BANDO3_2 = "#7A5A3C", "#87664A"
+SOLE3 = "#2A211B"
+SILVER_E = "#6E737A"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -203,8 +216,9 @@ def islands(variant):
     I["band"] = island("band", "leather", 1.3, base="#33271F", base2="#3F3128", edges="lr", stitch="lr",
                        rivets="c", rim=True)
     v2 = cfg.get("v2", False)
-    I["bando"] = island("bando", "leather", 1.3, base=TAN_V2 if v2 else TAN, base2=TAN2_V2 if v2 else TAN2, edges="lr",
-                        stitch="lr", rivets="lr", rim=True)
+    v3 = cfg.get("v3", False)
+    bb, bb2 = (BANDO3, BANDO3_2) if v3 else ((TAN_V2, TAN2_V2) if v2 else (TAN, TAN2))
+    I["bando"] = island("bando", "leather", 1.3, base=bb, base2=bb2, edges="lr", stitch="lr", rivets="lr", rim=True)
     I["loop"] = island("loop", "leather", 1.3, shared=True, base="#3A2A20" if v2 else "#5A4230",
                        base2="#46342A" if v2 else "#6A4E38", edges="lr", stitch="lr")
     I["pouch"] = island("pouch", "leather", 1.3, base="#4A3A2E", base2="#57463A", edges="", seam_back=True,
@@ -219,14 +233,16 @@ def islands(variant):
     I["chain"] = island("chain", "chain", 1.6, shared=True)
     I["bracer"] = island("bracer", "leather", 1.4, base="#3A2C23", base2="#4A3A2E", edges="tb", stitch="tb",
                          rivets="tb", rim=True, tool=True)
-    I["cloak"] = island("cloak", "cloak", 1.3 if v2 else 1.0, kind=cfg["cloak"], v2=v2)
+    I["cloak"] = island("cloak", "cloak", 1.3 if v2 else 1.0, kind=cfg["cloak"], v2=v2, v3=v3)
     I["cloak_in"] = island("cloak_in", "cloak_in", 0.5)
     if cfg["cloak"] == "capelet":
         I["collar"] = island("collar", "cloak", 1.3, collar=True)
-    I["scarf"] = island("scarf", "scarf", 1.5, band=True, v2=v2)
+    I["scarf"] = island("scarf", "scarf", 1.5, band=True, v2=v2, v3=v3)
     I["scarf_k"] = island("scarf_k", "scarf", 1.4, knot=True) if v2 else I["scarf"]
     if v2:
         I["wrap"] = island("wrap", "scarf", 1.5, tail=True, wrap=True)
+    if v3:
+        I["wrap2"] = island("wrap2", "scarf", 1.4, knot=True, roll=True)
     I["bib"] = island("bib", "scarf", 1.5, bib=True)
     I["tail"] = island("tail", "scarf", 1.6, tail=True)
     I["scarf_in"] = island("scarf_in", "scarf_in", 0.5, shared=True)
@@ -454,8 +470,11 @@ def build_boot_left(I):
     foot = Sub()
     rings = []
     for y, zb, zs, zt, w in cialo_b.BOOT_SECTIONS:
-        rings.append(cialo_b.boot_section(cx, a.y + y * 1.05 + (0.012 if y > 0 else -0.012), G + zb - 0.004,
-                                          G + zs + 0.004, G + zt + 0.035, w + 0.032))
+        # v3: the sole 0.02 under the body's (it was 0.004: the body's light sole showed through the outfit's in the
+        # renders of the walk from behind), the heel a little wider (the body's heel corners touched it)
+        db, dw = (0.02, 0.032 + (0.016 if y > 0.1 else 0.0)) if V3 else (0.004, 0.032)
+        rings.append(cialo_b.boot_section(cx, a.y + y * 1.05 + (0.012 if y > 0 else -0.012), G + zb - db,
+                                          G + zs + 0.004, G + zt + 0.035, w + dw))
     idx, us, vs = foot.grid(rings, I["boot"], closed=False)
     n = len(rings[0])
     for j in range(len(rings) - 1):
@@ -475,6 +494,10 @@ def build_boot_left(I):
             if c.z < G + 0.075 + (0.06 if c.y - a.y > 0.0 else 0.0):
                 foot.isl[fi] = I["sole"]
     relabel(foot, 0, I["boot"], I["boot"], lambda u, v: False)
+    if V3:
+        # v3: the faces moved to the sole kept their boot UVs: grow the sole island over them (they sampled whatever lay
+        # past the island's rectangle: the light patch under the boot seen from behind when walking)
+        relabel(foot, 0, I["sole"], I["sole"], lambda u, v: False)
     shaft = Sub()
     sc = Vector((a.x, a.y + 0.02, 0))
     prof = [(G + 0.20, 0.248, 0.265), (a.z + 0.05, 0.278, 0.288), (a.z + 0.15, 0.300, 0.308),
@@ -623,8 +646,9 @@ def t_of_dir(dx, dy):
 def build_belt(I, variant):
     s = Sub()
     path, nrm = [], []
-    for i in range(26):
-        t = 2 * PI * i / 26 + PI / 26
+    nb = 20 if V3 else 26  # v3: fewer belt segments (triangles for the scarf's ends)
+    for i in range(nb):
+        t = 2 * PI * i / nb + PI / nb
         p, n = belt_point(t)
         path.append(p)
         nrm.append(n)
@@ -655,7 +679,7 @@ def pouch(s, t, w, d, h, I):
     prof = [(-h, 0.62), (-h + 0.045, 0.93), (-h * 0.5, 1.0), (-0.02, 1.0), (0.0, 0.94)]
     for zl, k in prof:
         c = top + F * (d / 2) + Z * zl
-        rows.append(K.ring(c, R, F, w / 2 * k, d / 2 * (0.6 + 0.4 * k), 2.8, 8))
+        rows.append(K.ring(c, R, F, w / 2 * k, d / 2 * (0.6 + 0.4 * k), 2.8, 6 if V3 else 8))
     idx, us, vs = s.grid(rows, I["pouch"])
     s.cap(idx[0], us, vs[0], top + F * (d / 2) - Z * (h + 0.01), I["pouch"], flip=True)
     s.cap(idx[-1], us, vs[-1], top + F * (d / 2) + Z * 0.005, I["pouch"])
@@ -692,11 +716,11 @@ def vials(s, t, I):
         h = 0.20 - 0.025 * abs(k - 1)
         prof = [(-0.10 - h * 0.5, 0.015), (-0.09 - h * 0.5, 0.034), (-0.04, 0.038), (h * 0.35, 0.038),
                 (h * 0.35 + 0.025, 0.022), (h * 0.35 + 0.05, 0.020)]
-        rows = [K.ring(c + Z * z, R, F, r, r, 2.0, 8) for z, r in prof]
+        rows = [K.ring(c + Z * z, R, F, r, r, 2.0, 6 if V3 else 8) for z, r in prof]
         idx, us, vs = s.grid(rows, I[isl])
         s.cap(idx[0], us, vs[0], c + Z * (prof[0][0] - 0.01), I[isl], flip=True)
         ct = c + Z * (prof[-1][0])
-        K.tube(s, [ct, ct + Z * 0.05], [0.024, 0.026], I["cork"], count=6)
+        K.tube(s, [ct, ct + Z * 0.05], [0.024, 0.026], I["cork"], count=5 if V3 else 6)
     # the band holding the three vials
     bp = [top + R * x + F * (0.055 + 0.045 * math.cos(x / 0.095 * PI) ** 2) - Z * 0.03 for x in (-0.15, -0.095, -0.0475,
                                                                                            0.0, 0.0475, 0.095, 0.15)]
@@ -712,8 +736,9 @@ def knife(s, t, I):
     Wd = D.cross(F).normalized()
     path = [top + D * (0.42 * k / 5) for k in range(6)]
     rad = [(0.028, 0.055), (0.028, 0.053), (0.026, 0.048), (0.024, 0.042), (0.020, 0.034), (0.014, 0.022)]
-    K.tube(s, path, rad, I["sheath"], count=8, up=F, n_exp=2.6)
-    K.tube(s, [top - D * 0.005, top + D * 0.06], (0.034, 0.061), I["steel_s"], count=8, up=F, n_exp=2.6, metal=True)
+    nk = 6 if V3 else 8
+    K.tube(s, path, rad, I["sheath"], count=nk, up=F, n_exp=2.6)
+    K.tube(s, [top - D * 0.005, top + D * 0.06], (0.034, 0.061), I["steel_s"], count=nk, up=F, n_exp=2.6, metal=True)
     K.blob(s, path[-1] + D * 0.01, (0.028, 0.019, 0.045), I["steel_s"], axes=(Wd, F, D), nu=6, nv=3, metal=True)
     g0 = top - D * 0.03
     K.tube(s, [g0 - Wd * 0.08, g0 + Wd * 0.08], 0.016, I["steel_s"], count=5, metal=True)
@@ -972,10 +997,10 @@ def scarf_r(ph, z):
     return 1.0 / ((c / a) ** n + (s_ / b) ** n) ** (1.0 / n)
 
 
-def scarf_ring(z, a, b, n, count=24, fold=0.0, zfn=None):
+def scarf_ring(z, a, b, n, count=24, fold=0.0, zfn=None, phase=None):
     pts = []
     for i in range(count):
-        t = 2 * PI * i / count + PI / count
+        t = 2 * PI * i / count + (PI / count if phase is None else phase)
         x, y = K.se(t, a, b, n)
         k = 1 + fold * math.sin(7 * t + z * 23) + (fold * 0.6 * math.sin(4 * t + 1.3) if fold > 0.02 else 0.0)
         zz = z if zfn is None else zfn(t)
@@ -990,21 +1015,39 @@ def build_scarf(I, cfg):
     v1b: one each side)."""
     s = Sub()
 
+    v3 = cfg.get("v3", False)
+
     def top_z(t):
         # t: angle round the head; the front is -y (t = -pi/2)
         fr = max(0.0, -math.sin(t))
+        if v3:
+            # v3: a broken edge: 2.44 at the back, sagging to 2.37 at the sides, pulled up to 2.45 over the nose bridge
+            dt = math.atan2(math.sin(t + PI / 2), math.cos(t + PI / 2))
+            return (2.37 + 0.07 * max(0.0, math.sin(t)) ** 1.5 + 0.03 * fr ** 3 + 0.05 * math.exp(-(dt / 0.30) ** 2)
+                    + 0.008 * math.sin(3 * t + 0.7))
         return SCARF_TOP_BACK - (SCARF_TOP_BACK - SCARF_TOP_FRONT) * fr ** 0.7 - 0.02 * math.exp(-((t + PI / 2) / 0.25) ** 2)
 
     prof = SCARF_PROF
-    rows = [scarf_ring(z, a, b, n, 20, fd) for z, a, b, n, fd in prof]
-    rows.append(scarf_ring(0.0, 0.642, 0.642, 5.0, 20, 0.004, zfn=top_z))
+    if v3:
+        # v3: the rows start on the front centre line (a vertex on the nose bridge) and lean a little round the head
+        # (the cloth pulled diagonally towards the knot), the folds less regular
+        rows = [scarf_ring(z, a, b, n, 20, fd * 1.3, phase=0.0) for z, a, b, n, fd in prof]
+        rows.append(scarf_ring(0.0, 0.642, 0.642, 5.0, 20, 0.004, zfn=top_z, phase=0.0))
+    else:
+        rows = [scarf_ring(z, a, b, n, 20, fd) for z, a, b, n, fd in prof]
+        rows.append(scarf_ring(0.0, 0.642, 0.642, 5.0, 20, 0.004, zfn=top_z))
     io, us, vs, ii = K.shell(s, rows, 0.024, I["scarf"], I["scarf_in"], lambda p: Vector((p.x, p.y, 0)).normalized(),
                              closed=True, inner=False)
     I["scarf"].params["vs"] = vs
     I["scarf"].params["L"] = us[-1]
     # the rolled top edge (a soft tube along the top row)
     top = [Vector((q.x * 1.012, q.y * 1.012, q.z + 0.004)) for q in rows[-1]]
-    K.tube(s, top, (0.026, 0.02), I["scarf_k"], count=4, closed_path=True, up=Z)
+    if v3:
+        # v3: the rolled edge thick at the back by the knot, thin over the nose
+        rr = [(0.032 - 0.014 * max(0.0, -q.y / 0.64), 0.026 - 0.010 * max(0.0, -q.y / 0.64)) for q in rows[-1]]
+        K.tube(s, top, rr, I["scarf_k"], count=4, closed_path=True, up=Z)
+    else:
+        K.tube(s, top, (0.026, 0.02), I["scarf_k"], count=4, closed_path=True, up=Z)
     if cfg.get("v2"):
         # v2: one turn of the scarf wound diagonally over the cowl, from the knot at the back (z 2.30) round by the
         # left cheek and the chin down to the nape (z 1.99), where it tucks under
@@ -1013,12 +1056,29 @@ def build_scarf(I, cfg):
             f = i / 20
             t = PI / 2 - 2 * PI * f  # back -> left -> front -> right -> back
             z = 2.30 - 0.31 * f - 0.04 * math.sin(2 * PI * f)
+            if v3:
+                # v3: a tilted turn: high on the left cheek (2.27), low under the right jaw (2.07), slanting across the
+                # front
+                z = 2.17 + 0.10 * math.cos(t)
             r = scarf_r(t, z) * (1 + 0.012 * math.sin(7 * t + z * 23)) + 0.026
             q = Vector((math.cos(t) * r, math.sin(t) * r, z))
             wp.append(q)
             wn.append(Vector((math.cos(t), math.sin(t), 0.0)))
         K.ribbon(s, wp, wn, [0.10 + 0.07 * math.sin(PI * min(1.0, i / 20 * 1.15)) for i in range(21)], 0.02, I["wrap"],
                  I["scarf_in"], inner=False, rims=False)
+    if v3:
+        # v3: a second, narrower and bulkier fold low on the cowl, tilted the same way (left 2.06, right 1.92), from the
+        # nape on the right round the front to the back on the left: two slanting folds of unequal width
+        wp, wr = [], []
+        for i in range(15):
+            f = i / 14
+            t = PI / 2 + 0.5 + (1.5 * PI + 0.4) * f  # back-right -> right -> front -> left -> back-left
+            z = 1.99 + 0.07 * math.cos(t)  # tilted like the first, lower: the two converge under the right jaw
+            r = scarf_r(t, z) + 0.040
+            wp.append(Vector((math.cos(t) * r, math.sin(t) * r, z)))
+            th = math.sin(PI * min(1.0, f * 1.1))
+            wr.append((0.012 + 0.024 * th, 0.022 + 0.026 * th))
+        K.tube(s, wp, wr, I["wrap2"], count=5, up=Z, caps=False)
     # the bib: a triangle of cloth hanging from the cowl's front over the chest
     bib = Sub()
     brows = []
@@ -1060,15 +1120,36 @@ def build_scarf(I, cfg):
     if cfg.get("v2"):
         ends = ((Vector((0.14, 0.04, -0.03)), Vector((0.80, 0.42, -0.80)), 1.50, 0.27, 0.0),
                 (Vector((0.04, 0.04, -0.06)), Vector((0.40, 0.48, -0.80)), 1.12, 0.23, 1.7))
-    for off, d, ln, w0, ph in ends:
-        scarf_tail(s, kn + off, d.normalized(), ln, w0, ph, I, twist=0.28 if cfg.get("v2") else 0.55,
-                   face_back=cfg.get("v2", False))
-    MEAS["chusta"] = {"gora_przod_z": SCARF_TOP_FRONT, "gora_tyl_z": SCARF_TOP_BACK, "oczy_z": 2.60,
-                      "konce": [round(e[2], 2) for e in ends]}
-    return s
+    tails = []
+    if v3:
+        # v3: 0.3 longer, hanging at rest (skewed ~8 deg off the back, a little to the left), clear of the cloak; each
+        # hangs from its own bone at the knot (ScarfTailL long, ScarfTailR short), which the game pitches back with
+        # speed: ~15 deg walking, ~37 deg running (set_pose does the same)
+        ends = ((Vector((0.15, 0.06, -0.04)), Vector((0.34, 0.075, -1.0)), 1.80, 0.27, 0.0, "ScarfTailL"),
+                (Vector((0.07, 0.07, -0.07)), Vector((0.25, 0.09, -1.0)), 1.42, 0.23, 1.7, "ScarfTailR"))
+        for off, d, ln, w0, ph, bone in ends:
+            ts = Sub()
+            end = scarf_tail(ts, kn + off, d.normalized(), ln, w0, ph, I, twist=0.22, face_back=True, bow=True)
+            tails.append((ts, kn + off, d.normalized(), ln, bone))
+            ch = end - (kn + off)
+            a0 = math.degrees(math.atan2(ch.y, -ch.z))
+            sw = {k: tail_swing(bone, k) for k in TAIL_SWING}
+            MEAS.setdefault("chusta_konce_kat_od_plecow_st", {})[bone] = {
+                "spoczynek": round(a0, 1), "chod": round(a0 + sw["walk"], 1), "bieg": round(a0 + sw["run"], 1),
+                "w_bok": round(math.degrees(math.atan2(ch.x, -ch.z)), 1)}
+        MEAS["chusta_wezel"] = [round(c, 3) for c in kn]
+    else:
+        for off, d, ln, w0, ph in ends:
+            scarf_tail(s, kn + off, d.normalized(), ln, w0, ph, I, twist=0.28 if cfg.get("v2") else 0.55,
+                       face_back=cfg.get("v2", False))
+    MEAS["chusta"] = {"gora_przod_z": 2.45 if v3 else SCARF_TOP_FRONT, "gora_tyl_z": 2.44 if v3 else SCARF_TOP_BACK,
+                      "oczy_z": 2.60, "konce": [round(e[2], 2) for e in ends]}
+    if v3:
+        MEAS["chusta"]["gora_boki_z"] = 2.37
+    return s, tails
 
 
-def scarf_tail(s, p0, d, ln, w0, phase, I, n=9, twist=0.55, face_back=False):
+def scarf_tail(s, p0, d, ln, w0, phase, I, n=9, twist=0.55, face_back=False, bow=False):
     """A loose end of the scarf: a ribbon from the knot along d, waving (a sine across the ribbon and a twist) and
     curling a little, tapering to a cut point with a short rust fringe. face_back (v2): its broad side faces back
     (width in the x-z plane), so it reads full width from the player camera behind the figure."""
@@ -1078,7 +1159,11 @@ def scarf_tail(s, p0, d, ln, w0, phase, I, n=9, twist=0.55, face_back=False):
     rows = []
     for k in range(n):
         f = k / (n - 1)
-        c = p0 + d * (ln * f) + nrm0 * (0.10 * math.sin(2 * PI * (1.3 * f) + phase) * f) - Z * (0.10 * f * f)
+        if bow:
+            # v3 (hanging): the wave is smaller and the end bows away from the back (no droop: it hangs already)
+            c = p0 + d * (ln * f) + nrm0 * (0.05 * math.sin(2 * PI * (1.3 * f) + phase) * f + 0.08 * f * f)
+        else:
+            c = p0 + d * (ln * f) + nrm0 * (0.10 * math.sin(2 * PI * (1.3 * f) + phase) * f) - Z * (0.10 * f * f)
         tw = twist * math.sin(2 * PI * 0.9 * f + phase)
         sd = (side * math.cos(tw) + nrm0 * math.sin(tw)).normalized()
         nn = sd.cross(d).normalized()
@@ -1091,13 +1176,14 @@ def scarf_tail(s, p0, d, ln, w0, phase, I, n=9, twist=0.55, face_back=False):
     for dx in (-0.025, 0.0, 0.025):
         sd = side * dx
         K.tube(s, [end + sd, end + sd + d * 0.07 - Z * 0.02], [0.010, 0.006], I["fringe"], count=4)
+    return end
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # bandolier with knives (Pas), crossbow (Kusza)
 
 
-def build_bandolier(I, bvh, hip_front, hip_back):
+def build_bandolier(I, bvh, hip_front, hip_back, width=0.13):
     """A strap from the left hip in front up across the chest, over the right shoulder and down the back to the left
     hip behind: rays from far outside in, so it lies on the outermost surface of `bvh`. Returns the sub, the front
     path (hip -> shoulder) and its normals, and the back path (shoulder -> hip) and its normals."""
@@ -1106,8 +1192,9 @@ def build_bandolier(I, bvh, hip_front, hip_back):
 
     def side_path(Bp, sgn):
         path, nrm = [], []
-        for k in range(24):
-            f = k / 23
+        nk = 18 if V3 else 24
+        for k in range(nk):
+            f = k / (nk - 1)
             q = A + (Bp - A) * f
             d = Vector((0.0, sgn, 0.25 * (1 - f)))
             loc, n = ray_out(bvh, Vector((q.x, 0.0, q.z)), d)
@@ -1117,12 +1204,13 @@ def build_bandolier(I, bvh, hip_front, hip_back):
             dirv = (Bp - A).normalized()
             perp = Vector((-dirv.z, 0.0, dirv.x))
             lift = 0.0
-            for e in (-1, 1):
-                qe = q + perp * (0.075 * e)
+            hw = width / 2 + 0.01
+            for e in ((-1, -0.5, 0.5, 1) if V3 else (-1, 1)):
+                qe = q + perp * (hw * e)
                 le, _ = ray_out(bvh, Vector((qe.x, 0.0, qe.z)), d)
                 if le is not None:
-                    lift = max(lift, (le - (loc + perp * (0.075 * e))).dot(n))
-            path.append(loc + n * (0.03 + lift))
+                    lift = max(lift, (le - (loc + perp * (hw * e))).dot(n))
+            path.append(loc + n * ((0.036 if V3 else 0.03) + lift))
             nrm.append(n)
         return path, nrm
 
@@ -1137,7 +1225,7 @@ def build_bandolier(I, bvh, hip_front, hip_back):
             top.append((loc + n * 0.03, n))
     path = list(reversed(fp)) + [p for p, _ in top] + bp
     nrm = list(reversed(fn)) + [n for _, n in top] + bn
-    K.ribbon(s, path, nrm, 0.13, 0.022, I["bando"], I["leather_in"], inner=False)
+    K.ribbon(s, path, nrm, width, 0.022, I["bando"], I["leather_in"], inner=False)
     return s, list(reversed(fp)), list(reversed(fn)), bp, bn
 
 
@@ -1154,15 +1242,27 @@ def along(path, fr):
     return path[-1], len(path) - 2
 
 
-def throwing_knife(s, p, n, tang, I):
+def throwing_knife(s, p, n, tang, I, bare=False, half=0.085):
     """A throwing knife sheathed point down in a loop on the strap: a leather loop across the strap, a sheath with a
-    steel chape, a steel guard, a cord-wrapped grip and a silver knob pommel."""
+    steel chape, a steel guard, a cord-wrapped grip and a silver knob pommel. bare (v3): no sheath, the flat steel
+    blade shows (diamond section, a point), the loop holds it."""
     out = n.normalized()
-    lp = [p + tang * (0.085 * e) + out * 0.014 for e in (-1, 1)]
+    lp = [p + tang * (half * e) + out * 0.014 for e in (-1, 1)]
     K.ribbon(s, lp, [out, out], 0.06, 0.018, I["loop"], I["leather_in"], inner=False)
     c = p + out * 0.05
     down = (-Z + out * 0.05).normalized()
     side = out.cross(down).normalized()
+    if bare:
+        c = p + out * 0.045
+        bl = [c + down * (0.075 * k) for k in range(-1, 4)]
+        rad = [(0.010, 0.030), (0.010, 0.034), (0.009, 0.030), (0.006, 0.018), (0.003, 0.004)]
+        K.tube(s, bl, rad, I["steel_s"], count=4, up=out, caps=False, metal=True)
+        g0 = c - down * 0.065
+        K.tube(s, [g0 - side * 0.05, g0 + side * 0.05], 0.011, I["steel_s"], count=4, metal=True, caps=False)
+        gp = [g0 - down * 0.01, g0 - down * 0.08, g0 - down * 0.14]
+        K.tube(s, gp, [0.017, 0.019, 0.016], I["grip"], count=5, caps=False)
+        K.blob(s, g0 - down * 0.16, (0.026, 0.026, 0.026), I["silver"], axes=(out, side, down), nu=6, nv=2, metal=True)
+        return
     sh = [c + down * (0.06 * k) for k in range(-1, 4)]
     rad = [(0.022, 0.042), (0.022, 0.042), (0.020, 0.038), (0.016, 0.029), (0.010, 0.015)]
     K.tube(s, sh, rad, I["sheath"], count=6, up=out, n_exp=2.4)
@@ -1194,7 +1294,8 @@ def build_crossbow(I, bvh, cfg):
             qq = q + W0 * dx
             loc, _ = ray_out(bvh, Vector((qq.x, 0.0, qq.z)), Y)
             ys.append(loc.y if loc else 0.5)
-    y0 = max(ys) + 0.145  # the stock's half height (0.13 at the butt) + room
+    y0 = max(ys) + (0.165 if cfg.get("v3") else 0.145)  # the stock's half height (0.13 at the butt) + room (v3: the
+    # wider bandolier curls up at the hip under the butt)
     B, N = Vector((B.x, y0, B.z)), Vector((N.x, y0, N.z))
     O = Y  # the stock's top (groove) faces out, away from the back
     W = A.cross(O).normalized()  # across the stock, in the back's plane
@@ -1266,8 +1367,44 @@ def bvh_of(*subs):
     return BVHTree.FromPolygons([tuple(q) for q in h.co], h.faces)
 
 
+BACK_KNIVES = (0.36, 0.50)  # v3: fractions of the bandolier's back run (shoulder -> hip)
+SCARF_TAILS = []  # v3: (hinge, bone name) of the scarf's loose ends
+TAIL_SWING = {"walk": 7.0, "run": 29.0}  # degrees back on top of the ~8 deg rest skew: ~15 walking, ~37 running
+
+
+def tail_swing(bone, pose):
+    """Degrees the bone pitches back in a pose (the short end a little more when running: they part)."""
+    return TAIL_SWING[pose] + (2.0 if bone.endswith("R") and pose == "run" else 0.0)
+
+
+def tail_w(root, d, ln, bone):
+    """A loose end follows its bone from the knot out, fully from a quarter of its length."""
+    def w(p):
+        f = (p - root).dot(d) / ln
+        k = smooth(0.0, 0.25, f)
+        return {bone: k, "Head": 1 - k} if k < 1 else {bone: 1.0}
+    return w
+
+
+def add_tail_bones(body):
+    arm = body.arm
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for root, bone in SCARF_TAILS:
+        eb = arm.data.edit_bones.new(bone)
+        eb.head = root
+        eb.tail = root + Vector((0, 0, -0.3))
+        eb.align_roll(Vector((0, -1, 0)))
+        eb.parent = arm.data.edit_bones["Head"]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    arm.select_set(False)
+
+
 def build_outfit(variant):
+    global V3
     cfg = VARIANTS[variant]
+    V3 = cfg.get("v3", False)
     K.reset_islands()
     I = islands(variant)
     P = {}
@@ -1326,22 +1463,33 @@ def build_outfit(variant):
     hip_f = belt_point(t_of_dir(0.66, -0.75))[0] + Vector((0, -0.03, 0.05))
     hip_b = belt_point(t_of_dir(0.45, 0.89))[0] + Vector((0, 0.03, 0.08))
     bvh_band = bvh_of(jerk, straps, belt, sl.mirrored(own=False), cloak)
-    band, fpath, fnrm, bpath, bnrm = build_bandolier(I, bvh_band, hip_f, hip_b)
+    v3 = cfg.get("v3", False)
+    band, fpath, fnrm, bpath, bnrm = build_bandolier(I, bvh_band, hip_f, hip_b, width=0.17 if v3 else 0.13)
     knives = Sub()
     for fr in (0.17, 0.29, 0.41, 0.53, 0.65):
         q, i = along(fpath, fr)
         tang = (fpath[i + 1] - fpath[i]).normalized()
-        throwing_knife(knives, q, fnrm[i].lerp(fnrm[i + 1], 0.5), tang, I)
+        throwing_knife(knives, q, fnrm[i].lerp(fnrm[i + 1], 0.5), tang, I, bare=v3, half=0.105 if v3 else 0.085)
+    if v3:
+        # v3: two more on the back run, high on the shoulder blade where the crossbow's stock leaves the strap free
+        for fr in BACK_KNIVES:
+            q, i = along(bpath, fr)
+            tang = (bpath[i + 1] - bpath[i]).normalized()
+            throwing_knife(knives, q, bnrm[i].lerp(bnrm[i + 1], 0.5), tang, I, bare=True, half=0.105)
     fb = fpath[0]
     buckle(band, fb + fnrm[0] * 0.014 + Vector((0, 0, 0.06)), fnrm[0], Z, 0.10, 0.10, I, r=0.012)
     P["Pas"].add(band, torso_w)
     P["Pas"].add(knives, torso_w)
 
     p = P["Kusza"] = Piece("Kusza")
-    p.add(build_crossbow(I, bvh_of(band, *extra), cfg), rigid("UpperTorso"))
+    p.add(build_crossbow(I, bvh_of(band, knives, *extra) if v3 else bvh_of(band, *extra), cfg), rigid("UpperTorso"))
 
     p = P["Chusta"] = Piece("Chusta")
-    p.add(build_scarf(I, cfg), rigid("Head"))
+    scarf, tails = build_scarf(I, cfg)
+    p.add(scarf, rigid("Head"))
+    for ts, root, d, ln, bone in tails:
+        p.add(ts, tail_w(root, d, ln, bone))
+    SCARF_TAILS[:] = [(root, bone) for _, root, _, _, bone in tails]
     return P, I
 
 
@@ -1411,6 +1559,9 @@ def rivets(col, h, U, V, isl, flags, inset=0.03, period=0.07, r=0.0105, color=SI
     rc = C(color) * (0.45 + 0.75 * sh ** 0.6)[..., None]
     hl = (best < r * 0.45)
     rc = np.where(hl[..., None], np.minimum(rc * 1.25 + 0.06, 1), rc)
+    if V3:
+        # v3: painted on cloth (no metalness there): grey silver with a dark rim, no white
+        rc = K.lerp(C(SILVER_E), C(color) * 0.78, sh ** 0.6)
     ring = (best >= r) & (best < r * 1.45)
     col = np.where(ring[..., None], col * 0.5, col)
     col = np.where(m[..., None], rc, col)
@@ -1466,6 +1617,8 @@ def st_woolp(U, V, isl):
         st = (np.abs(V - (ve + 0.04)) < 0.005) & K.dash(U, 0.03)
         col = np.where(st[..., None], C(RUST), col)
         hgt = np.where(band, 0.014, hgt)
+        if V3:
+            col, hgt = sleeve_detail(col, hgt, U, V, n, ve, L)
         # a light on the top of the arm (rim from above)
         col = col * (0.92 + 0.14 * K.sstep(0.4, 1.0, (V - g[2]) / max(1e-3, g[3] - g[2])))[..., None]
     if p.get("hem"):
@@ -1488,6 +1641,56 @@ def st_woolp(U, V, isl):
         hgt = np.where(pip, 0.02, hgt)
         col = wear(col, U, V, isl, "blr", 0.06, "#8A7E86", 0.35)
     return np.clip(col, 0, 1), hgt
+
+
+def sleeve_detail(col, hgt, U, V, n, ve, L):
+    """v3: the plain plum sleeve gets a tailor's work: diamond quilting on the upper arm, a front seam, an oval elbow
+    patch of darker plum stitched in silver-grey thread with a worn, lighter rubbed rim, creases in the elbow's crook,
+    and a shadow above the cuff band (the bracer and the cuff overhang it)."""
+    vel = ve + (EL.z - 0.20)  # the elbow's v (rows run up the arm from the cuff ring)
+    ub = L * (PI / 2 - PI / 12) / (2 * PI)  # u of the back of the arm (t = pi/2: the elbow's point)
+    uf = L * (3 * PI / 2 - PI / 12) / (2 * PI)  # the crook (front)
+    # diamond quilting above the elbow: two families of slanted stitched lines, puffed between
+    up = K.sstep(vel + 0.10, vel + 0.20, V)
+    a, b = (U + V * 0.9) / 0.085, (U - V * 0.9) / 0.085
+    da = np.abs(a - np.round(a))
+    db = np.abs(b - np.round(b))
+    q = np.minimum(da, db)
+    puff = np.clip(q / 0.5, 0, 1)
+    col = col * (1 - up[..., None] * (0.16 * (1 - puff) - 0.05 * puff)[..., None])
+    stl = (q < 0.045) & K.dash(U + V, 0.022) & (up > 0.5)
+    col = np.where(stl[..., None], C(PLUM_L) * 1.15, col)
+    hgt = hgt + up * 0.01 * puff
+    # a seam down the front of the arm
+    du = wrapd(U, uf, L)
+    col = np.where((du < 0.006)[..., None], col * 0.6, col)
+    st = (np.abs(du - 0.016) < 0.0035) & K.dash(V, 0.028) & (V > ve + 0.08)
+    col = np.where(st[..., None], C(THREAD) * 0.7, col)
+    # the elbow patch: an oval on the back of the elbow
+    eu, ev = wrapd(U, ub, L) / 0.13, (V - vel) / 0.11
+    r = np.sqrt(eu * eu + ev * ev)
+    patch = r < 1.0
+    pc = C(PLUM_D) * (0.78 + 0.32 * K.fbm(U, V, 18, 3, 141)[..., None])
+    rub = K.sstep(0.55, 0.95, r) * K.sstep(0.45, 0.7, K.fbm(U, V, 22, 3, 142))
+    pc = K.lerp(pc, C("#8A7590"), rub * 0.45)
+    col = np.where(patch[..., None], pc, col)
+    edge = (np.abs(r - 0.86) < 0.035) & K.dash(np.arctan2(ev, eu) * 0.13, 0.02)
+    col = np.where(edge[..., None], C(THREAD) * 0.85, col)
+    col = np.where(((r >= 1.0) & (r < 1.08))[..., None], col * 0.62, col)
+    hgt = np.where(patch, hgt + 0.008, hgt)
+    # worn fibres round the patch
+    worn = K.sstep(1.6, 1.0, r) * K.sstep(0.55, 0.75, K.fbm(U, V, 16, 3, 143)) * (r >= 1.08)
+    col = K.lerp(col, C("#7A6680"), worn * 0.4)
+    # creases in the crook: three short dark arcs
+    cu = wrapd(U, uf, L)
+    for k, dv in enumerate((-0.05, 0.0, 0.055)):
+        arc = np.abs(V - vel - dv - 1.6 * cu * cu) < 0.006
+        arc &= cu < 0.10 - 0.02 * abs(k - 1)
+        col = np.where(arc[..., None], col * 0.58, col)
+        hgt = np.where(arc, hgt - 0.006, hgt)
+    # a shadow above the cuff band
+    col = col * (0.62 + 0.38 * K.sstep(ve + 0.06, ve + 0.26, V))[..., None]
+    return col, hgt
 
 
 def st_lining(U, V, isl):
@@ -1581,6 +1784,8 @@ def st_leather(U, V, isl):
         m = (r < 0.022) & ~front
         sh = np.clip(1 - r / 0.022, 0, 1)
         bc = C(SILVER) * (0.5 + 0.7 * sh ** 0.7)[..., None]
+        if V3:
+            bc = K.lerp(C(SILVER_E), C(SILVER) * 0.78, sh ** 0.7)
         ring = (r >= 0.022) & (r < 0.030) & ~front
         col = np.where(ring[..., None], col * 0.55, col)
         col = np.where(m[..., None], bc, col)
@@ -1658,7 +1863,7 @@ def st_jerkin(U, V, isl):
 
 def st_sole(U, V, isl):
     n = K.fbm(U, V, 9, 3, 41)
-    col = C("#1E1814")[None, None, :] * (0.85 + 0.35 * n)[..., None]
+    col = C(SOLE3 if V3 else "#1E1814")[None, None, :] * ((0.92 + 0.14 * n) if V3 else (0.85 + 0.35 * n))[..., None]
     return col, 0.0 * n
 
 
@@ -1678,16 +1883,39 @@ def st_metal(U, V, isl, base, hi, lo, dark=False):
     return np.clip(col, 0, 1), np.zeros(U.shape)
 
 
+def st_metal3(U, V, isl, base, edge):
+    """v3 metal: never brighter than the base colour (it rendered white): the base in the middle of each part, darker
+    towards its edges, brushed streaks and a little grime; the shine comes from metalness 1, roughness 0.35."""
+    g = isl.gb or [isl.lo[0], isl.hi[0], isl.lo[1], isl.hi[1]]
+    vn = np.clip((V - g[2]) / max(1e-3, g[3] - g[2]), 0, 1)
+    un = np.clip((U - g[0]) / max(1e-3, g[1] - g[0]), 0, 1)
+    e = np.minimum(np.minimum(vn, 1 - vn), np.minimum(un, 1 - un) * 0.6 + 0.2) * 2
+    streak = K.fbm(U * 1.0, V * 0.06, 30, 3, 51)
+    n = K.fbm(U, V, 6, 4, 52)
+    # metal 1 reflects the whole sky: the albedo sits well under the base, which only a thin polished band reaches
+    col = K.lerp(edge, base * 0.56, K.sstep(0.0, 0.6, e) * 0.8 + 0.1)
+    col = K.lerp(col, base, np.exp(-((vn - 0.62) / 0.05) ** 2) * 0.7)
+    col = col * (0.88 + 0.08 * streak + 0.06 * n)[..., None]
+    col = K.lerp(col, edge * 0.8, K.sstep(0.6, 0.85, K.fbm(U, V, 4, 3, 53)) * 0.3)
+    return np.clip(np.minimum(col, base * 1.02), 0, 1), np.zeros(U.shape)
+
+
 def st_silver(U, V, isl):
+    if V3:
+        return st_metal3(U, V, isl, C(SILVER), C(SILVER_E))
     return st_metal(U, V, isl, C(SILVER), C("#F0F3F7"), C("#5A6068"))
 
 
 def st_steel(U, V, isl):
+    if V3:
+        return st_metal3(U, V, isl, C(STEEL), C(STEEL_D))
     return st_metal(U, V, isl, C(STEEL), C("#C9CED6"), C("#33373B"))
 
 
 def st_steeld(U, V, isl):
     """Blued dark steel (the prod, the butt plate): dark blue-grey with lighter polished edges."""
+    if V3:
+        return st_metal3(U, V, isl, C("#4E5664"), C("#22262C"))
     col, h = st_metal(U, V, isl, C("#4E5664"), C("#9AA4B4"), C("#22262C"))
     return col, h
 
@@ -1717,8 +1945,9 @@ def st_cloak(U, V, isl):
     n = K.fbm(U, V, 3, 4, 171)
     n2 = K.fbm(U, V, 7, 4, 172)
     tw = np.sin(2 * PI * (U + V) / 0.022)
-    col = K.lerp(C(NAVY2 if p.get("v2") else NAVY), C(NAVY_D), K.sstep(0.35, 0.68, n) * (0.8 if p.get("v2") else 1.0))
-    col = K.lerp(col, C(NAVY_L), K.sstep(0.62, 0.85, n2) * 0.45)
+    nb = NAVY3 if p.get("v3") else (NAVY2 if p.get("v2") else NAVY)
+    col = K.lerp(C(nb), C(NAVY_D), K.sstep(0.35, 0.68, n) * (0.8 if p.get("v2") else 1.0))
+    col = K.lerp(col, C(NAVY_L), K.sstep(0.62, 0.85, n2) * (0.3 if p.get("v3") else 0.45))
     fine = K.vnoise(U, V, 140, 174)
     col = col * (0.90 + 0.06 * tw + 0.08 * fine)[..., None]
     hgt = 0.002 * tw + 0.002 * fine
@@ -1738,7 +1967,7 @@ def st_cloak(U, V, isl):
     fdown = 1.0 - vt
     col = col * (0.82 + 0.26 * (0.5 + 0.5 * fold) * fdown ** 0.8 + 0.08 * (1 - fdown))[..., None]
     ridge = K.sstep(0.75, 1.0, fold) * fdown ** 0.8
-    col = K.lerp(col, C("#6E7C9A"), ridge * 0.22)
+    col = K.lerp(col, C("#5A6884" if p.get("v3") else "#6E7C9A"), ridge * 0.22)
     # panel seams
     L = g[1] - g[0]
     for su in (L / 3, 2 * L / 3):
@@ -1790,7 +2019,7 @@ def st_cloak(U, V, isl):
     col = K.lerp(col, C("#4A4A52") * (0.8 + 0.3 * n2[..., None]), mud * 0.45)
     # light rim along the edges and on the top (the shoulder catches light)
     d = edist(U, V, isl, "lrb")
-    col = K.lerp(col, C("#7D89A6"), K.sstep(0.025, 0.0, d) * 0.55)
+    col = K.lerp(col, C("#6A7692" if p.get("v3") else "#7D89A6"), K.sstep(0.025, 0.0, d) * 0.55)
     col = col * (0.95 + 0.12 * K.sstep(0.7, 1.0, vt))[..., None]
     return np.clip(col, 0, 1), hgt
 
@@ -1825,7 +2054,30 @@ def st_scarf(U, V, isl):
     col = np.where((dm < 0.08)[..., None], col * 1.18 + 0.01, col)
     col = K.lerp(col, C(SCARF_L), K.sstep(0.62, 0.85, K.fbm(U, V, 3, 3, 252)) * 0.35)
     hgt = 0.002 * weave + 0.002 * (dm < 0.08)
-    if p.get("band") and p.get("v2"):
+    if p.get("band") and p.get("v3"):
+        # v3: no even turns: two diagonal folds of unequal width (planes cut slantwise through the cowl, so each runs
+        # low on one side and high on the other), a deep soft shadow under the wide one, a thin crisp one under the
+        # narrow one, light on their upper lips; fine creases fanning from the knot at the back
+        L = p.get("L", g[1] - g[0])
+        H = g[3] - g[2]
+        un = (U - g[0]) / max(1e-3, L)
+        vr = (V - g[2]) / max(1e-3, H)
+        sh = np.ones(U.shape)
+        lit = np.zeros(U.shape)
+        for c0, amp, ph, wdt, depth in ((0.415, 0.213, PI / 2, 0.16, 0.30), (0.106, 0.149, PI / 2, 0.07, 0.24)):
+            c = c0 + amp * np.sin(2 * PI * un + ph)
+            dv = vr - c
+            sh = sh * (1 - depth * K.sstep(0.0, -0.02, dv) * K.sstep(-wdt, -0.01, dv))
+            lit = np.maximum(lit, K.sstep(0.0, 0.03, dv) * K.sstep(0.09, 0.03, dv))
+            hgt = hgt + 0.012 * K.sstep(-wdt, 0.0, dv) * (dv < 0.0)
+        col = col * sh[..., None]
+        col = K.lerp(col, C(SCARF_L) * 1.12, lit * 0.4)
+        ku = np.abs(un - 0.25)  # the back (knot) at t = pi/2
+        fan = np.sin((un - 0.25) * 60 / (0.3 + vr)) * K.sstep(0.22, 0.02, ku)
+        col = col * (1 - 0.10 * K.sstep(0.6, 1.0, fan))[..., None]
+        col = col * (0.94 + 0.06 * np.sin(2 * PI * un * 3 + 2.4 * K.fbm(U, V, 2, 2, 254)))[..., None]
+        col = col * (0.82 + 0.18 * K.sstep(0.0, 0.18, vr))[..., None]  # darker low, where it meets the cloak
+    elif p.get("band") and p.get("v2"):
         # v2: three slanting turns round the head (pitch 0.21, slope 0.22), a soft shadow under each turn's edge, its
         # upper edge catching light; soft creases between
         s_ = (V - g[2] + (U - g[0]) * 0.22) / 0.21
@@ -1927,12 +2179,14 @@ def st_glass(U, V, isl):
     L = max(1e-3, g[1] - g[0])
     uu = np.mod((U - g[0]) / L, 1.0)
     liq = C(p["liquid"])
+    if V3:
+        liq = liq * 0.7 + float(liq @ np.array([0.3, 0.59, 0.11])) * 0.3  # v3: about 30 % less saturated
     body = K.lerp(liq * 0.55, liq * 1.25, K.sstep(0.0, 0.6, vt))
     col = np.where((vt < 0.62)[..., None], body, C("#3A4048") * (0.8 + 0.4 * vt[..., None]))
     men = np.abs(vt - 0.62) < 0.025
     col = np.where(men[..., None], np.minimum(liq * 1.6 + 0.1, 1), col)
     streak = (np.abs(uu - 0.30) < 0.04) | (np.abs(uu - 0.38) < 0.012)
-    col = np.where(streak[..., None], np.minimum(col * 0.4 + 0.65, 1), col)
+    col = np.where(streak[..., None], np.minimum((col * 0.5 + 0.38) if V3 else (col * 0.4 + 0.65), 1), col)
     side = np.minimum(np.abs(uu - 0.05), np.abs(uu - 0.55))
     col = K.lerp(col, col * 0.6, K.sstep(0.06, 0.0, side) * 0.5)
     return np.clip(col, 0, 1), np.zeros(U.shape)
@@ -1979,6 +2233,8 @@ def paint(isls):
         n /= np.linalg.norm(n, axis=-1, keepdims=True)
         nrm[y0:y0 + h, x0:x0 + w] = n
         m, r = MR.get(isl.style, (0.0, 0.9))
+        if V3 and isl.style == "silver":
+            r = 0.35
         met[y0:y0 + h, x0:x0 + w] = m
         rough[y0:y0 + h, x0:x0 + w] = r - 0.08 * np.clip(hh * 20, 0, 1) if r < 0.9 else r
     return col, nrm, met, rough
@@ -2001,7 +2257,8 @@ def skin_body(body):
 
 BASE_LAYERS = ("Koszula", "Spodnie", "Kaftan", "Kubrak", "Buty")
 TITLES = {"v1a": "Lowca Nocy v1a - polplaszcz na lewym ramieniu, kusza ukosem na plecach",
-          "v1b": "Lowca Nocy v1b - pelerynka z kolnierzem, kusza pionowo na plecach"}
+          "v1b": "Lowca Nocy v1b - pelerynka z kolnierzem, kusza pionowo na plecach",
+          "v3": "Lowca Nocy v3 - konce chusty na kosciach (spoczynek ~8, chod ~15, bieg ~38 st.), ciemne podeszwy"}
 
 
 def bake_split_ao(objs, P):
@@ -2027,6 +2284,8 @@ def make(variant, templates, out, bake=True):
     add_cape_bone(body)
     skin_body(body)
     P, I = build_outfit(variant)
+    if SCARF_TAILS:
+        add_tail_bones(body)
     dens = K.pack(list(K.ISL.values()))
     print("%s: atlas density %.1f px/stud" % (variant, dens))
     placeholder = [bpy.data.materials.new("tmp0"), bpy.data.materials.new("tmp1")]
@@ -2062,7 +2321,8 @@ def make(variant, templates, out, bake=True):
     Image.fromarray((np.flipud(nrm * 0.5 + 0.5) * 255).astype(np.uint8)).save(paths["normal"])
     Image.fromarray((np.flipud(met) * 255).astype(np.uint8)).save(paths["metal"])
     Image.fromarray((np.flipud(np.clip(rough, 0, 1)) * 255).astype(np.uint8)).save(paths["rough"])
-    mats = K.outfit_materials(paths["color"], paths["normal"], "LN_" + variant)
+    mats = K.outfit_materials(paths["color"], paths["normal"], "LN_" + variant,
+                              metal=(0.35, 0.5, 1.0) if VARIANTS[variant].get("v3") else None)
     for ob in objs.values():
         ob.data.materials.clear()
         for m in mats:
@@ -2104,11 +2364,18 @@ def set_pose(body, name):
         ax = (b.matrix_local.to_3x3().inverted() @ X).normalized()
         arm.pose.bones[bone].matrix_basis = Matrix.Rotation(math.radians(deg), 4, ax)
 
+    def tails(pose):
+        if pose in TAIL_SWING:
+            for _, bone in SCARF_TAILS:
+                if bone in arm.pose.bones:
+                    rot(bone, tail_swing(bone, pose))
+
     if name != "run":
         body.pose(name)
         if name in CAPE_SWING and "Cape" in arm.pose.bones:
             rot("Cape", CAPE_SWING[name])
-            bpy.context.view_layer.update()
+        tails(name)
+        bpy.context.view_layer.update()
         return
     body.pose("rest")
     rot("LeftUpperLeg", -48)
@@ -2121,6 +2388,7 @@ def set_pose(body, name):
     rot("RightLowerArm", -70)
     if "Cape" in arm.pose.bones:
         rot("Cape", CAPE_SWING["run"])
+    tails("run")
     bpy.context.view_layer.update()
 
 
@@ -2466,6 +2734,26 @@ def head_gap(body, objs):
     return round(best, 4)
 
 
+def tail_gap(body, objs):
+    """v3: the scarf's loose ends' smallest distance to the cloak, the crossbow and the bandolier, per pose."""
+    out = {}
+    for pose in ("rest", "walk", "run"):
+        set_pose(body, pose)
+        sc = world_mesh(objs["Chusta"])[0]
+        tail = [q for q in sc if q.z < 2.05 and q.y > 0.55]
+        best = 9.0
+        for k in ("Peleryna", "Kusza", "Pas"):
+            co, _, polys = world_mesh(objs[k])
+            t = BVHTree.FromPolygons(co, polys)
+            for q in tail:
+                loc = t.find_nearest(q)[0]
+                if loc is not None:
+                    best = min(best, (q - loc).length)
+        out[pose] = round(best, 3)
+    set_pose(body, "rest")
+    return out
+
+
 def silhouette(body, objs):
     """The outline from the back at rest (cloak, crossbow, scarf): width in z bands."""
     set_pose(body, "rest")
@@ -2500,7 +2788,21 @@ LAYERS_TXT = {"v1a": ["Kaftan (welna sliwkowa)", "Kubrak (skora, paski)", "Polpl
                       "Chusta (welna grafitowa, sztywne akcesorium glowy)"],
               "v1b": ["Kaftan (welna sliwkowa)", "Kubrak (skora, paski)",
                       "Pelerynka z kolnierzem (welna granatowa, podszewka rdzawa)",
-                      "Chusta (welna grafitowa, sztywne akcesorium glowy)"]}
+                      "Chusta (welna grafitowa, sztywne akcesorium glowy)"],
+              "v3": ["Kaftan (welna sliwkowa, rekawy pikowane z lata na lokciu)", "Kubrak (skora, paski)",
+                     "Polplaszcz (welna ciemnogranatowa, podszewka rdzawa)",
+                     "Chusta (welna rdzawa/wisniowa, akcesorium glowy; konce na 2 kosciach)"]}
+ACCESSORIES["v3"] = [
+    "chusta na dolna polowe glowy (akcesorium glowy): kaptur-kolnierz z lamanym gornym brzegiem i dwiema skosnymi "
+    "faldami, trojkat na piersi z fredzlem, wezel z tylu i dwa luzne konce (1.8 i 1.4) na kosciach ScarfTailL/R",
+    "szeroki bandolier z brazowej skory przez piers i plecy z 7 nozami do rzucania (stalowe ostrza, srebrne glowice; "
+    "2 na plecach) i stalowa klamra",
+    "kusza na plecach (orzech ze srebrna inkrustacja, stalowy luk, cieciwa, strzemie, zamek)",
+    "srebrna zapinka-polksiezyc na polplaszczu i lancuszek przez piers", "pas z klamra i srebrnymi nitami",
+    "dwie sakwy ze srebrnymi guzami", "trzy fiolki (morska, fioletowa, zielona, przygaszone) w skorzanym uchwycie",
+    "noz u pasa w pochwie", "karwasze skorzane z trzema paskami i klamrami (x2)",
+    "wysokie buty z wywinieta cholewa, dwoma paskami i ciemna podeszwa (x2)", "kubrak spiety trzema paskami z klamrami",
+    "laty na lokciach rekawow (x2)"]
 
 
 def write_report(path, variant, tris, rep, extra=None):
@@ -2513,7 +2815,9 @@ def write_report(path, variant, tris, rep, extra=None):
                      "max_warstwa": max(nonhead.values()), "chusta_akcesorium_glowy": tris.get("Chusta", 0),
                      "limit_ozdoba_glowy": 1500},
         "warstwy_ubioru": LAYERS_TXT.get(variant, LAYERS_TXT["v1a"]),
-        "materialy": ["welna (kaftan sliwkowy, spodnie grafitowe, plaszcz granatowy, chusta grafitowa)",
+        "materialy": [("welna (kaftan sliwkowy, spodnie grafitowe, plaszcz ciemnogranatowy, chusta rdzawa)"
+                       if variant == "v3" else
+                       "welna (kaftan sliwkowy, spodnie grafitowe, plaszcz granatowy, chusta grafitowa)"),
                       "skora (kubrak, paski, pas, sakwy, buty, karwasze, pochwy)", "len (mankiety)",
                       "metal: srebro (nity, zapinka, lancuszek, pierscienie) i stal (klamry, luk kuszy, ostrza)",
                       "drewno orzechowe (lozysko kuszy)", "szklo (fiolki)"],
@@ -2526,8 +2830,11 @@ def write_report(path, variant, tris, rep, extra=None):
                       "Kaftan, Kubrak, Buty) zakryte w spoczynku i odsloniete w pozie; (2) przeciecia trojkatow: "
                       "Peleryna (czesc wiszaca, z<1.4), Kusza i Chusta z kazda warstwa i z cialem (Chusta takze z "
                       "glowa) w spoczynku, chodzie i biegu",
-            "pozy": {"walk": "lclib walk + Cape %g st." % CAPE_SWING["walk"],
-                     "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape %g st." % CAPE_SWING["run"]},
+            "pozy": {"walk": "lclib walk + Cape %g st." % CAPE_SWING["walk"] + (
+                         ", konce chusty +%g st." % TAIL_SWING["walk"] if SCARF_TAILS else ""),
+                     "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape %g st." % CAPE_SWING["run"] + (
+                         ", konce chusty +%g/+%g st." % (TAIL_SWING["run"], TAIL_SWING["run"] + 2) if SCARF_TAILS
+                         else "")},
             "razem": sum(r[0] for r in rep.values()),
             "lista": [{"poza": k[0], "co": k[1], "przez": k[2], "ile": r[0], "glebokosc": round(r[1], 3),
                        "gdzie": [[round(c, 2) for c in q] for q in r[2][:3]]} for k, r in sorted(rep.items())],
@@ -2574,6 +2881,9 @@ def main():
             rep = clip_check(body, objs, P)
             sil = silhouette(body, objs)
             gap = head_gap(body, objs)
+            if SCARF_TAILS:
+                MEAS["chusta_konce_odstep_od_plaszcza_kuszy_pasa"] = tail_gap(body, objs)
+                print("tails", MEAS["chusta_konce_odstep_od_plaszcza_kuszy_pasa"], MEAS["chusta_konce_kat_od_plecow_st"])
             print("silhouette", sil, "scarf-head gap", gap)
             write_report(args.report or os.path.join(args.out, "%s_pomiary.json" % v), v, tris, rep,
                          dict({"sylwetka_tyl": sil, "chusta_odstep_od_glowy_min": gap}, **MEAS))
