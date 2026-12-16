@@ -9,6 +9,7 @@ local Bosses = require("./Bosses")
 local CavePlan = require("../Logic/CavePlan")
 local Town = require("./Town")
 local TownTerrain = require("../Logic/TownTerrain")
+local WorldLayout = require("./WorldLayout")
 
 export type PvpZone = "green" | "yellow" | "red"
 
@@ -886,6 +887,14 @@ map({
 	serverModes = { "arena", "tournament" },
 	hidden = true,
 })
+
+-- Open world S1 prototype (Data/WorldLayout): the city, the Meadows and Duskwood stand side by side.
+for id, def in Maps do
+	local at = WorldLayout.offset(id)
+	if at then
+		def.offset = { x = at.x, y = def.offset.y, z = at.z }
+	end
+end
 
 return table.freeze({
 	byId = Maps,

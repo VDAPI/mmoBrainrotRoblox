@@ -13,6 +13,7 @@ local Maps = require("./Maps")
 local MeadowsShape = require("./Terrain/meadows")
 local Shapes = require("./Terrain")
 local Town = require("./Town")
+local WorldLayout = require("./WorldLayout")
 
 export type Kind =
 	"portal" -- portal arch between region maps (and back to the city)
@@ -42,6 +43,9 @@ local byId: { [string]: Portal } = {}
 local byMap: { [string]: { Portal } } = {}
 
 local function add(portal: Portal)
+	if WorldLayout.portalOff(portal.id) then
+		return -- open world S1 prototype: a walked way replaces it (Data/WorldLayout)
+	end
 	assert(byId[portal.id] == nil, `Portals: duplicate id {portal.id}`)
 	byId[portal.id] = portal
 	table.insert(list, portal)

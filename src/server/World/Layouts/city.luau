@@ -29,6 +29,7 @@ local TownModels = require(Shared.Util.TownModels)
 local TownSigns = require(Shared.Logic.TownSigns)
 local TownSketch = require(Shared.Logic.TownSketch)
 local TownTerrain = require(Shared.Logic.TownTerrain)
+local WorldLayout = require(Shared.Data.WorldLayout)
 
 local log = Log.new("CityLayout")
 
@@ -38,6 +39,14 @@ local function gatePortal(ctx: Build.Context, build: any, result: BlueprintBuild
 	local gate = build.gate
 	if gate and not gate.portal then
 		return -- R06: the Rabbit Postern has no portal
+	end
+	if gate and WorldLayout.portalOff(gate.portal) then
+		-- open world S1 prototype: the gate opens onto a walked way (Data/WorldLayout); the field goes
+		local fields = result.tagged.portal
+		for _, field in fields or {} do
+			field:Destroy()
+		end
+		return
 	end
 	local fields = result.tagged.portal
 	local field = fields and fields[1]

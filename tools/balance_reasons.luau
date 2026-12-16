@@ -239,6 +239,7 @@ local M = {
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
+		["Data/WorldLayout"] = "wygląd", -- open world S1 prototype layout (docs/zespol/swiat/PLAN.md §6)
 		["Data/Town/*"] = "wygląd",
 		["Data/Town/Models/*"] = "generowane", -- 2026-12-16: whole Blender buildings (tools/kit/town_models.py)
 		["Data/CaveShapes"] = "wygląd",
