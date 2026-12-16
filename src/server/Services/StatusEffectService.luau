@@ -340,6 +340,15 @@ local hookOf: (player: Player, id: string) -> number = function(_player: Player,
 	return 0
 end
 
+-- Czempion (WarriorService): crowd control filters on players, fn(player, kind, duration (after the PvP rule),
+-- options, pvp (the source is another player)) -> the new duration (0 = kept off). None registered = no change.
+export type CcFilter = (player: Player, kind: string, duration: number, options: ApplyOptions, pvp: boolean) -> number
+local ccFilters: { CcFilter } = {}
+
+function StatusEffectService.RegisterCcFilter(fn: CcFilter)
+	table.insert(ccFilters, fn)
+end
+
 -- Applies (or refreshes) an effect. True when it was applied; callers may ignore the result.
 function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOptions): boolean
 	if not entity or options.duration <= 0 then
@@ -394,6 +403,19 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 		-- (items and skills); the bases computed elsewhere never contain Combat.pvpModifier.
 		if tickAmount and DOT_KINDS[kind] then
 			tickAmount = Traits.pvpTick(tickAmount)
+		end
+	end
+	-- Czempion (WarriorService): the player's own rules on crowd control (Will to Fight, Unbending, immunity windows,
+	-- Shield Reflect) after the PvP rule; a filter returning 0 keeps the effect off
+	if #ccFilters > 0 and CROWD_CONTROL[kind] and entity.kind == "player" and entity.player then
+		if options.source ~= entity.player then
+			local pvp = options.source ~= nil
+			for _, filter in ccFilters do
+				duration = filter(entity.player, kind, duration, options, pvp)
+			end
+			if duration <= 0 then
+				return false
+			end
 		end
 	end
 	-- Warrior tree A (Data/WarriorRules.bleedStacks): the source's bleedStacks hook lets its bleeds stack instead of

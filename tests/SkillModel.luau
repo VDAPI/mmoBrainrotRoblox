@@ -2235,6 +2235,15 @@ local HOOKS_MODELLED: { [string]: boolean } = {
 	chillFreeze = true,
 	deepChill = true,
 	iceBlood = true,
+	-- Czempion (WarriorService "Czempion"): Giant Slayer's ramp, Titanslayer (ramp on the focus, its drawbacks), Quick
+	-- Ramp, Higher Cap, Final Blow
+	bossRamp = true,
+	titanRamp = true,
+	titanCap = true,
+	titanInterval = true,
+	offTargetPenalty = true,
+	areaNoFury = true,
+	titanCrit = true,
 }
 -- Hooks that change no metric (threat, movement, minimap, kills of a dying group's spread, radius of areas every dummy
 -- stands in, the mana shield's price): docs/SESJE.md S86 names the reason of each.
@@ -2247,6 +2256,27 @@ local HOOKS_NONE: { [string]: boolean } = {
 	vigilanceGuard = true,
 	vigilanceMove = true,
 	poisonSpread = true,
+	-- Czempion: a model fight never breaks (Duel Rhythm), knows no Challenged one beyond the focus for crit effects (Quick
+	-- Feet's Charge, Weak Spot's armour: not modelled yet, small), no red zones (Patience, Vengeance), no crowd control
+	-- on the player (Unbending, Will to Fight, Shield Reflect, Sidestep, Last Word), no counters' stun, heal cut, stun
+	-- heal or Arena Law (PvP and party rules), and Fate's Verdict's reset needs a target under the threshold
+	titanGrace = true,
+	challengedCritCharge = true,
+	challengedArmorShred = true,
+	dodgeZoneStrike = true,
+	zoneHitDamage = true,
+	finisherReset = true,
+	bossCcReduce = true,
+	ccReflect = true,
+	chargeAway = true,
+	ccReduce = true,
+	challengedHealCut = true,
+	counterStun = true,
+	ccHeal = true,
+	soloArenaTwo = true,
+	soloArenaRelief = true,
+	lastWordImmune = true,
+	lastStandShared = true, -- Last Word's save (once per WarriorRules.lastStand.lock s), outside the model's fights
 }
 
 local function staticUnmodelled(sp: any): { string }
@@ -2626,6 +2656,10 @@ local function addFury(state: any, skillId: string?)
 		return
 	end
 	local def = if skillId then SkillData.get(skillId) else nil
+	-- Czempion (Titanslayer's drawback, mirrors CombatService): area skills give no Fury
+	if def and Traits.isAreaSkill(def.type) and hook(state, "areaNoFury") > 0 then
+		return
+	end
 	local amount = Fury.hitGain(if def then def.furyGain else nil, has(state, state.self, "carnage"), CARNAGE.furyGain)
 	state.fury = Fury.gain(state.fury, state.t, max, amount, FURY)
 end
@@ -2811,6 +2845,47 @@ function Hunt.poisonStacks(state: any, tg: any): number
 	return n
 end
 
+-- Czempion (mirrors WarriorService.championOffense): Giant Slayer's ramp (bossRamp) on bosses and Elites and
+-- Titanslayer's (titanRamp, titanCap, titanInterval) on the Challenged one = the focus (alive(state)[1]); a model
+-- fight has no breaks, so both ramp from its start (titanGrace changes nothing). One local table (the file is at the
+-- 200 locals limit, so it hangs on the module table).
+SkillModel.Champion = {
+	Hooks = require("../src/shared/Logic/WarriorHooks"),
+	Rules = require("../src/shared/Data/WarriorRules").champion,
+} :: any
+
+-- % of a ramp of `step` every `interval` s since the fight began, at most `cap`.
+function SkillModel.Champion.ramp(state: any, step: number, interval: number, cap: number): number
+	local ramp = { id = "fight", since = 0, last = state.t }
+	return SkillModel.Champion.Hooks.rampBonus(ramp, "fight", state.t, math.huge, interval, step, cap)
+end
+
+-- Titanslayer against `tg`: (% now, its cap).
+function SkillModel.Champion.titan(state: any, tg: any): (number, number)
+	local step = hook(state, "titanRamp")
+	if step <= 0 or tg ~= alive(state)[1] then
+		return 0, 0
+	end
+	local rules = SkillModel.Champion.Rules.titan
+	local cap = hook(state, "titanCap")
+	local interval =
+		SkillModel.Champion.Hooks.titanInterval(rules.interval, hook(state, "titanInterval"), rules.minInterval)
+	return SkillModel.Champion.ramp(state, step, interval, cap), cap
+end
+
+-- % more damage on `tg` from both ramps.
+function SkillModel.Champion.ramps(state: any, tg: any): number
+	local pct = 0
+	local step = hook(state, "bossRamp")
+	local variant = tg.m.variant
+	if step > 0 and (variant == "boss" or variant == "elite" or variant == "elite2") then
+		local rules = SkillModel.Champion.Rules.bossRamp
+		pct += SkillModel.Champion.ramp(state, step, rules.interval, rules.max)
+	end
+	pct += (SkillModel.Champion.titan(state, tg))
+	return pct
+end
+
 -- mirrors CombatService.offensiveMultiplier (S85 C3, S86): eliteDamage / bossDamage by variant, vs_<family>,
 -- executioner + Beheading (traitExecute) below Combat.lowHpFraction (Traits.executeBonus, a share of hits on a
 -- dummy), Easy Prey (controlledDamage on a slowed / rooted / frozen / stunned target, Traits.controlledBonus), the lit
@@ -2867,6 +2942,7 @@ local function offensiveMultiplier(state: any, tg: any): number
 		if perEnemy > 0 then
 			mult += perEnemy * math.min(#alive(state), PathData.HOOK_RULES.perEnemy.max) / 100
 		end
+		mult += SkillModel.Champion.ramps(state, tg) / 100
 		local stacks = state.fury.stacks
 		if stacks > 0 then
 			local perStack = hook(state, "furyDamage")
@@ -3290,6 +3366,20 @@ dealDamage = function(state: any, tg: any, o: HitOpts): number
 		end
 	end
 	extra *= 1 + maxOf(state, tg, "vulnerability") / 100 -- StatusEffectService.Max: the strongest, never a sum
+	-- Czempion (mirrors WarriorService.championShot): Titanslayer's drawback on every target but the focus, Final Blow's
+	-- sure crit of a finisher at the full ramp
+	if not state.control then
+		local off = hook(state, "offTargetPenalty")
+		if off > 0 and tg ~= alive(state)[1] then
+			extra *= 1 - math.clamp(off, 0, 100) / 100
+		end
+		if o.skill and SkillModel.Champion.Rules.fatesVerdict.skills[o.skill] and hook(state, "titanCrit") > 0 then
+			local bonus, cap = SkillModel.Champion.titan(state, tg)
+			if SkillModel.Champion.Hooks.rampFull(bonus, cap) then
+				force = 1
+			end
+		end
+	end
 	local weak = hook(state, "weakSpot")
 	if weak > 0 and not o.noProc and o.focus and not state.control then
 		extra *= 1 + state.weakStacks * PathData.HOOK_RULES.weakSpotPerStack / 100

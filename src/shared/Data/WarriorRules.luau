@@ -21,6 +21,63 @@ return table.freeze({
 	-- Duel (skill `duel`): studs of the circle (Skills values.radius wins), the seconds between the slow checks of a
 	-- challenged player outside the circle and the slow's length (PvP: Config.PvpCcMultiplier on top).
 	duel = table.freeze({ radius = 12, tick = 0.5, slowDuration = 1 }),
+	-- Czempion ------------------------------------------------------------------------------------------------------
+	-- The Champion's node hooks (BRAKI-HAKOW.md, Champion: trunk, Slayer, Gladiator; Logic/WarriorHooks "Champion",
+	-- WarriorService "Champion"). Hook values come from the nodes, these are the rules around them.
+	champion = table.freeze({
+		-- every hook that needs the Challenged one: any of them > 0 makes single-target hits mark it (not only the
+		-- challenged hook of Face to Face)
+		trackHooks = table.freeze({
+			"challenged",
+			"challengedCritCharge",
+			"challengedArmorShred",
+			"challengedHealCut",
+			"bossCcReduce",
+			"titanRamp",
+			"offTargetPenalty",
+		}),
+		-- Quick Feet (challengedCritCharge): a crit on the Challenged shortens this skill's cooldown by the hook's s
+		quickFeet = table.freeze({ skill = "charge" }),
+		-- Weak Spot (challengedArmorShred): a crit on the Challenged shreds the hook's % armour for `duration` s, up to
+		-- `maxStacks` stacks; on top of the skills' armour break (category enemyArmor's total cap), never on players
+		-- (S63: skills never break players' armour)
+		weakSpot = table.freeze({ duration = 8, maxStacks = 5, skillKey = "warrior_weakSpot" }),
+		-- Patience (dodgeZoneStrike): a red zone that aimed at the player and missed: the next blow +hook % (a one-shot
+		-- nextShot kept `duration` s)
+		patience = table.freeze({ duration = 8, skillKey = "warrior_patience" }),
+		-- Vengeance (zoneHitDamage): a red zone hit the player: +hook % damage for `duration` s
+		vengeance = table.freeze({ duration = 4 }),
+		-- Fate's Verdict (finisherReset): these skills hitting a target under their finisher threshold (the skill's
+		-- finisher.hp, else Combat.lowHpFraction) end their own cooldown, at most once per the hook's s
+		fatesVerdict = table.freeze({ skills = table.freeze({ execute = true, vindicate = true }) }),
+		-- Giant Slayer's ramp (bossRamp): every `interval` s of fighting the same boss or Elite +hook %, at most `max`
+		-- %; `gap` s without a hit on it ends the fight
+		bossRamp = table.freeze({ interval = 10, max = 5, gap = 10 }),
+		-- Titanslayer (titanRamp, titanCap, titanGrace, titanInterval, titanCrit): every `interval` s (minus
+		-- titanInterval, at least `minInterval`) of hitting the Challenged without a break +titanRamp %, at most
+		-- titanCap %; a break = `gap` s (+ titanGrace) without a hit on it, or another Challenged one
+		titan = table.freeze({ interval = 5, minInterval = 1, gap = 3 }),
+		-- Crowd control on the player (ccReduce, bossCcReduce, immunity windows, ccReflect): the kinds it counts; the
+		-- shortening together with the PvP rule (Config.PvpCcMultiplier) is at most `maxCut` %
+		cc = table.freeze({
+			kinds = table.freeze({ stun = true, root = true, freeze = true, slow = true }),
+			maxCut = 60,
+		}),
+		-- Shield Reflect (ccReflect, shield): the shield turns one of these from an enemy player back on its caster,
+		-- once per the hook's s
+		reflect = table.freeze({ kinds = table.freeze({ stun = true, root = true, freeze = true }) }),
+		-- Sidestep (chargeAway): a Charge on a target already within `near` studs leaps `leap` studs away from it
+		-- after the blow; every Charge then gives the hook's s of crowd control immunity
+		sidestep = table.freeze({ skill = "charge", near = 5, leap = 10 }),
+		-- Bloody Duel (challengedHealCut): the challenged player takes the hook's % less healing and shields, at most
+		-- `cap` (StatusEffectService.HealCut: the strongest cut counts), refreshed on every hit for `duration` s
+		healCut = table.freeze({ cap = 40, duration = 3, skillKey = "warrior_bloodyDuel" }),
+		-- Master Counter (counterStun): a counter stuns for the hook's s, at most once per `gap` s
+		counterStun = table.freeze({ gap = 8, skillKey = "warrior_masterCounter" }),
+		-- Blood on Sand (ccHeal): the player's stun or interrupt heals the hook's % max HP (on players x
+		-- Combat.pvp.heal), at most once per `gap` s (an area stun of many enemies heals once)
+		ccHeal = table.freeze({ gap = 1 }),
+	}),
 	-- Bleed Burst: once the player's bleeds on one target reach the hook's stacks, the unpaid rest of all of them
 	-- falls at once on that target and `splash` of it on every other enemy within `radius` studs; at most once per
 	-- `gap` seconds per target.

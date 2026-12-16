@@ -756,7 +756,6 @@ local championTrunk = trunk({
 	},
 	{
 		node(C, "quickFeet", "passive", 3, "»", {
-			soon = true, -- challengedCritCharge: not in the code yet (BRAKI-HAKOW.md)
 			values = { quickFeet = { 1, 3 } },
 			passive = { hooks = { challengedCritCharge = "quickFeet" } },
 		}),
@@ -806,7 +805,6 @@ local championTrunk = trunk({
 local slayer = branch(C, "slayer", "👑", nil, {
 	{
 		node(C, "giantSlayer", "passive", 3, "👑", {
-			soon = true, -- bossRamp: not in the code yet (BRAKI-HAKOW.md)
 			values = { giantSlayer = { 3, 9 }, bossRamp = 1 },
 			passive = {
 				hooks = { bossDamage = "giantSlayer", eliteDamage = "giantSlayer", bossRamp = "bossRamp" },
@@ -815,12 +813,10 @@ local slayer = branch(C, "slayer", "👑", nil, {
 	},
 	{
 		node(C, "weakSpot", "passive", 3, "◎", {
-			soon = true, -- challengedArmorShred: not in the code yet (BRAKI-HAKOW.md)
 			values = { weakSpot = { 1, 2 } },
 			passive = { hooks = { challengedArmorShred = "weakSpot" } },
 		}),
 		node(C, "patience", "passive", 3, "⌛", {
-			soon = true, -- dodgeZoneStrike: not in the code yet (BRAKI-HAKOW.md)
 			values = { patience = { 25, 50 } },
 			passive = { hooks = { dodgeZoneStrike = "patience" } },
 		}),
@@ -839,26 +835,22 @@ local slayer = branch(C, "slayer", "👑", nil, {
 	},
 	{
 		node(C, "fatesVerdict", "passive", 1, "⚖", {
-			soon = true, -- finisherReset: not in the code yet (BRAKI-HAKOW.md)
 			values = { fatesVerdict = 10 },
 			passive = { hooks = { finisherReset = "fatesVerdict" } },
 		}),
 	},
 	{
 		node(C, "unbending", "passive", 3, "⛰", {
-			soon = true, -- bossCcReduce: not in the code yet (BRAKI-HAKOW.md)
 			values = { unbending = { 5, 15 } },
 			passive = { hooks = { bossCcReduce = "unbending" } },
 		}),
 		node(C, "vengeance", "passive", 3, "☠", {
-			soon = true, -- zoneHitDamage: not in the code yet (BRAKI-HAKOW.md)
 			values = { vengeance = { 10, 25 } },
 			passive = { hooks = { zoneHitDamage = "vengeance" } },
 		}),
 	},
 	{
 		keystone(C, "titanslayer", "★", {
-			soon = true, -- titanRamp, areaNoFury, titanCap, offTargetPenalty: not in the code yet (BRAKI-HAKOW.md)
 			values = { titanRamp = 4, titanCap = 40, offTarget = 40, areaNoFury = 1 },
 			passive = {
 				hooks = {
@@ -872,26 +864,22 @@ local slayer = branch(C, "slayer", "👑", nil, {
 	},
 	{
 		node(C, "duelRhythm", "passive", 5, "♬", {
-			soon = true, -- titanGrace: not in the code yet (BRAKI-HAKOW.md)
 			values = { duelRhythm = { 2, 6 } },
 			passive = { hooks = { titanGrace = "duelRhythm" } },
 		}),
 	},
 	{
 		node(C, "quickRamp", "passive", 3, "⏩", {
-			soon = true, -- titanInterval: not in the code yet (BRAKI-HAKOW.md)
 			values = { quickRamp = { 0.33, 1 } },
 			passive = { hooks = { titanInterval = "quickRamp" } },
 		}),
 		node(C, "bigCap", "passive", 3, "▲", {
-			soon = true, -- titanCap: not in the code yet (BRAKI-HAKOW.md)
 			values = { bigCap = { 3.3, 10 } },
 			passive = { hooks = { titanCap = "bigCap" } },
 		}),
 	},
 	{
 		node(C, "finalBlow", "passive", 1, "💥", {
-			soon = true, -- titanCrit: not in the code yet (BRAKI-HAKOW.md)
 			values = { finalBlow = 1 },
 			passive = { hooks = { titanCrit = "finalBlow" } },
 		}),
@@ -908,21 +896,18 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 	{
 		needs(
 			node(C, "shieldReflect", "passive", 3, "⬢", {
-				soon = true, -- ccReflect: not in the code yet (BRAKI-HAKOW.md)
 				values = { shieldReflect = { 16, 10 } },
 				passive = { hooks = { ccReflect = "shieldReflect" } },
 			}),
 			SHIELD
 		),
 		node(C, "sidestep", "passive", 3, "↪", {
-			soon = true, -- chargeAway: not in the code yet (BRAKI-HAKOW.md)
 			values = { sidestep = { 0.5, 1.5 } },
 			passive = { hooks = { chargeAway = "sidestep" } },
 		}),
 	},
 	{
 		node(C, "willToFight", "passive", 3, "✊", {
-			soon = true, -- ccReduce: not in the code yet (BRAKI-HAKOW.md)
 			values = { willToFight = { 8, 20 } },
 			passive = { hooks = { ccReduce = "willToFight" } },
 		}),
@@ -935,12 +920,10 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 	},
 	{
 		node(C, "bloodyDuel", "passive", 3, "♥", {
-			soon = true, -- challengedHealCut: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodyDuel = { 15, 30 } },
 			passive = { hooks = { challengedHealCut = "bloodyDuel" } },
 		}),
 		node(C, "masterCounter", "passive", 3, "⇐", {
-			soon = true, -- counterStun: not in the code yet (BRAKI-HAKOW.md)
 			values = { masterCounter = { 20, 50 }, counterStun = 0.5 },
 			passive = { hooks = { counterDamage = "masterCounter", counterStun = "counterStun" } },
 		}),
@@ -959,26 +942,22 @@ local gladiator = branch(C, "gladiator", "🗡", "path.weapon.shield", {
 	},
 	{
 		node(C, "bloodOnSand", "passive", 5, "❣", {
-			soon = true, -- ccHeal: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodOnSand = { 1, 5 } },
 			passive = { hooks = { ccHeal = "bloodOnSand" } },
 		}),
 	},
 	{
 		node(C, "arenaMaster", "passive", 3, "⚔", {
-			soon = true, -- soloArenaTwo: not in the code yet (BRAKI-HAKOW.md)
 			values = { arenaMaster = { 0.6, 0.8 } },
 			passive = { hooks = { soloArenaTwo = "arenaMaster" } },
 		}),
 		node(C, "loneWolf", "passive", 3, "🐺", {
-			soon = true, -- soloArenaRelief: not in the code yet (BRAKI-HAKOW.md)
 			values = { loneWolf = { 4, 10 } },
 			passive = { hooks = { soloArenaRelief = "loneWolf" } },
 		}),
 	},
 	{
 		node(C, "lastWord", "passive", 1, "🗝", {
-			soon = true, -- lastWordImmune: not in the code yet (BRAKI-HAKOW.md)
 			values = { lastWordCd = WarriorRules.lastStand.lock, lastWord = 1.5 },
 			passive = { hooks = { lastStandShared = "lastWordCd", lastWordImmune = "lastWord" } },
 		}),

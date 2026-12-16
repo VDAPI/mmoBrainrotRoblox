@@ -1690,6 +1690,7 @@ export type DealOptions = {
 	basic: boolean?, -- S63: basic attack: full on-hit chance; S62 basicDmg; S65 rhythm
 	area: boolean?, -- S63: area skill hit: chance x Combat.areaProcShare per target
 	delivery: ("melee" | "ranged")?, -- S64: kind of blow for the target's melee / ranged protection (PvP)
+	counter: boolean?, -- Czempion: a counter of tryCounter (Master Counter's stun, WarriorService)
 }
 
 -- On-hit effects of item traits and lines (S63, STATY 5) -----------------------------------------------------
@@ -2080,6 +2081,16 @@ function CombatService.DealDamage(
 		-- S62: armour break goes to Damage.defenseOf (before pierce). S63: strongest skill + strongest item (<= 50).
 		local monsterParams = table.clone(params)
 		monsterParams.armorBreak = StatusEffectService.CategoryValue(targetEntity, "enemyArmor")
+		-- Czempion (Weak Spot, Data/WarriorRules.champion.weakSpot): the shred adds to the skills' break, one cap
+		local shred = 0
+		for _, effect in StatusEffectService.Active(targetEntity, "armorBreak") do
+			if effect.skillId == WarriorRules.champion.weakSpot.skillKey then
+				shred = math.max(shred, effect.value)
+			end
+		end
+		if shred > 0 then
+			monsterParams.armorBreak = math.min(BuffCategories.caps.enemyArmor, (monsterParams.armorBreak or 0) + shred)
+		end
 		-- S66 (STATY 6): monsters dodge only basic attacks (and their second hits and counters, all `basic`).
 		monsterParams = Damage.paramsVsMonster(monsterParams, options ~= nil and options.basic == true)
 		result = Damage.computeDamage(attacker, defender, monsterParams, rng)
@@ -2252,7 +2263,11 @@ function CombatService.DealDamage(
 	if not result.dodged and result.amount > 0 and not pvpImmune then
 		-- S143: the skill's furyGain (Brutal Strike) on its own hits
 		local skillDef = if skillId then SkillData.get(skillId) else nil
-		StatusEffectService.AddFury(player, if skillDef then skillDef.furyGain else nil)
+		-- Czempion (Titanslayer's drawback, areaNoFury): area skills give no Fury
+		local areaNoFury = skillDef ~= nil and Traits.isAreaSkill(skillDef.type) and hook(player, "areaNoFury") > 0
+		if not areaNoFury then
+			StatusEffectService.AddFury(player, if skillDef then skillDef.furyGain else nil)
+		end
 	end
 	if not result.dodged and result.amount > 0 and not (options and options.noProc) then
 		local alive = if targetEntity.kind == "monster"
@@ -2338,6 +2353,7 @@ tryCounter = function(defender: Player, attackerEntity: any, pvp: boolean)
 		basic = true,
 		multiplier = 1 + bonus / 100,
 		delivery = if ranged then "ranged" else "melee",
+		counter = true,
 	})
 end
 

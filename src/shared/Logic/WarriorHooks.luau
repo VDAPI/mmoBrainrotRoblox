@@ -76,6 +76,107 @@ function WarriorHooks.challengedPct(hook: number, isChallenged: boolean, cap: nu
 	return math.min(hook, cap)
 end
 
+-- Czempion -------------------------------------------------------------------------------------------------------
+-- The Champion's node hooks (Data/WarriorRules.champion; WarriorService "Champion").
+
+-- Whether any of `ids` (WarriorRules.champion.trackHooks) is > 0 through `hookOf`: then single-target hits mark the
+-- Challenged one.
+function WarriorHooks.tracksChallenge(hookOf: (id: string) -> number, ids: { string }): boolean
+	for _, id in ids do
+		if hookOf(id) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- "At most once per `gap` seconds": whether a thing last done at `last` may happen again at `now`.
+function WarriorHooks.gapReady(last: number?, now: number, gap: number): boolean
+	return last == nil or now - last >= gap
+end
+
+-- A fight that ramps up (Giant Slayer's bossRamp, Titanslayer): who, since when and the last hit on it.
+export type Ramp = { id: string, since: number, last: number }
+
+-- After a hit on `id` at `now`: the same one within `gap` s of the last hit goes on, anything else starts anew.
+function WarriorHooks.rampStep(state: Ramp?, id: string, now: number, gap: number): Ramp
+	if state and state.id == id and now - state.last <= gap then
+		return { id = id, since = state.since, last = now }
+	end
+	return { id = id, since = now, last = now }
+end
+
+-- % of the ramp against `id` at `now`: `step` for every full `interval` s since it began, at most `cap`; 0 once the
+-- break is longer than `gap` or for another target.
+function WarriorHooks.rampBonus(
+	state: Ramp?,
+	id: string?,
+	now: number,
+	gap: number,
+	interval: number,
+	step: number,
+	cap: number
+): number
+	if not state or id == nil or state.id ~= id or now - state.last > gap then
+		return 0
+	end
+	if step <= 0 or interval <= 0 or cap <= 0 then
+		return 0
+	end
+	return math.min(cap, step * math.floor((now - state.since) / interval + 1e-9))
+end
+
+-- Titanslayer's interval: `base` s minus Quick Ramp's hook, at least `min`.
+function WarriorHooks.titanInterval(base: number, hook: number, min: number): number
+	return math.max(min, base - math.max(0, hook))
+end
+
+-- Whether a ramp of `bonus` stands at its `cap` (Final Blow).
+function WarriorHooks.rampFull(bonus: number, cap: number): boolean
+	return cap > 0 and bonus >= cap - 1e-9
+end
+
+-- Whether a target at `fraction` of its HP is under a finisher threshold of `hpPct` % (Fate's Verdict).
+function WarriorHooks.belowFinisher(fraction: number?, hpPct: number): boolean
+	return fraction ~= nil and hpPct > 0 and fraction * 100 < hpPct
+end
+
+-- Seconds of a crowd control on the player: `duration` as Apply has it (already x pvpMul when `pvp`), `reduce` % the
+-- player's own shortening (Will to Fight, Unbending), at most `maxCut` % together with the PvP rule (never longer
+-- than the PvP rule alone gives).
+function WarriorHooks.ccDuration(duration: number, pvp: boolean, pvpMul: number, reduce: number, maxCut: number): number
+	if reduce <= 0 or duration <= 0 then
+		return duration
+	end
+	local ruleFactor = if pvp then pvpMul else 1
+	local base = if pvp and pvpMul > 0 then duration / pvpMul else duration
+	local factor = ruleFactor * (1 - math.clamp(reduce, 0, 100) / 100)
+	local floor = math.min(ruleFactor, 1 - math.clamp(maxCut, 0, 100) / 100)
+	return base * math.max(factor, floor)
+end
+
+-- Bloody Duel: the heal cut on the Challenged one, at most `cap`.
+function WarriorHooks.healCutPct(hook: number, cap: number): number
+	if hook <= 0 then
+		return 0
+	end
+	return math.min(hook, cap)
+end
+
+-- Sidestep: whether a Charge leaps away (the node and the target already within `near` studs).
+function WarriorHooks.sidesteps(hook: number, distance: number, near: number): boolean
+	return hook > 0 and distance <= near
+end
+
+-- Blood on Sand: HP healed by one stun / interrupt, `pct` % of `maxHp` (x pvpScale on a player).
+function WarriorHooks.ccHeal(maxHp: number, pct: number, pvp: boolean, pvpScale: number): number
+	if pct <= 0 or maxHp <= 0 then
+		return 0
+	end
+	local amount = maxHp * pct / 100
+	return if pvp then amount * pvpScale else amount
+end
+
 -- Bleeds ---------------------------------------------------------------------------------------------------------
 
 -- The stacks a bleed of the player may reach: its own (a skill breakpoint, an item) or the bleedStacks hook, at most
@@ -129,15 +230,27 @@ end
 
 -- Arena Law ------------------------------------------------------------------------------------------------------
 
--- (% more damage dealt, % less damage taken, % more damage taken) with `enemies` enemies nearby.
-function WarriorHooks.soloArena(hook: number, enemies: number, crowd: number, penalty: number): (number, number, number)
+-- (% more damage dealt, % less damage taken, % more damage taken) with `enemies` enemies nearby. Czempion: `two`
+-- (Arena Master, soloArenaTwo) lets 2 enemies count too at hook x two, `relief` (Lone Wolf, soloArenaRelief) takes
+-- points off the crowd penalty; both default 0 (the Cleric's Arena Law and the plain keystone stay as they were).
+function WarriorHooks.soloArena(
+	hook: number,
+	enemies: number,
+	crowd: number,
+	penalty: number,
+	two: number?,
+	relief: number?
+): (number, number, number)
 	if hook <= 0 then
 		return 0, 0, 0
 	end
 	if enemies == 1 then
 		return hook, hook, 0
 	elseif enemies >= crowd then
-		return 0, 0, math.max(0, penalty)
+		return 0, 0, math.max(0, penalty - math.max(0, relief or 0))
+	elseif enemies == 2 and (two or 0) > 0 then
+		local share = hook * (two :: number)
+		return share, share, 0
 	end
 	return 0, 0, 0
 end
