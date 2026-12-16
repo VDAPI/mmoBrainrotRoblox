@@ -41,7 +41,10 @@
 --   mechanic    (n = #anchors) use each of `anchors` (`action` / `hold`): it wakes its guardian, an Elite `monster`
 --               (`name`); the point counts when the guardian falls
 --   miniboss    (n = 1) the named Elite `monster` (`name`) of this quest only, at its point; stronger
---               (QuestSpawnRules.miniboss), it comes back only for players who still need it
+--               (QuestSpawnRules.miniboss), it comes back only for players who still need it. Q-fabula: `phases` =
+--               HP thresholds of a fight in phases (the story's finale, Brother Ilvar): at each `at` (share of its HP)
+--               `guards` normal `guard` rise around it, `say` (a locale key) is shown to the players near, and with
+--               `shield` it takes no damage until those guards are down
 -- S27: `kill` and `collect` take `area` (a monster area id): only monsters of groups from that area count.
 -- `line` (S102): `talk` / `deliver` only: what the NPC says about the quest while it is active (NpcDialog).
 -- S102: `use`, `deliver`, `reach` with a place and `area` work in the story too (Logic/SideQuests.QuestLike, mainEntry).
@@ -82,6 +85,21 @@ export type Objective = {
 	name: string?, -- Q-typy-zadan: locale key of a named foe (packLeader, defend, track, mechanic, miniboss)
 	guard: string?, -- Q-typy-zadan packLeader: the guards' kind (default `monster`)
 	guards: number?, -- Q-typy-zadan packLeader: number of guards (default QuestSpawnRules.pack.guards)
+	phases: { QuestPhase }?, -- Q-fabula miniboss: the phases of the fight, `at` going down
+	after: number?, -- Q-fabula use / track / mechanic: no anchor opens before objective `after` is complete
+	-- Q-otwarty-swiat: the named place (Data/QuestPlaces) the step's map / x / z come from (filled at load by the
+	-- builders; consumers read Logic/QuestPlace.point) and an escort's named `route` (its `via`, QuestPlace.route)
+	at: string?,
+	route: string?,
+}
+
+-- Q-fabula (2026-12-15): one phase of a `miniboss` fight (Objective.phases; Logic/QuestSpawns.phaseDue).
+export type QuestPhase = {
+	at: number, -- share of the boss's HP (0..1) at which the phase starts
+	guard: string, -- the kind of the helpers that rise
+	guards: number, -- how many (normal monsters at the quest's level)
+	shield: boolean?, -- the boss takes no damage while they live
+	say: string?, -- locale key shown to the players near when the phase starts
 }
 
 -- S101b: dialogue (DESIGN-15 §3.5): choices, recall, barks, companion. Every field is optional; a quest without them
@@ -89,7 +107,8 @@ export type Objective = {
 -- quest.<id>.<page>.<choiceId> (a page variant picked by `recall`), quest.<id>.bark.<event><n> (comments),
 -- quest.<id>.comp.<event><n> (companion lines).
 export type ChoiceEffect =
-	{ kind: "hint", map: string, x: number, z: number, place: string } -- an extra point for the tracker and the map
+	-- an extra point for the tracker and the map (Q-otwarty-swiat: `at` = its Data/QuestPlaces id)
+	{ kind: "hint", map: string, x: number, z: number, place: string, at: string? }
 	| { kind: "focus", index: number } -- the tracker leads to objective `index` first (another order of objectives)
 	| { kind: "item", id: string, n: number } -- a small consumable from Config.Dialogue.gifts, once per character
 export type DialogueChoice = { id: string, effect: ChoiceEffect? } -- nil = flavour only (another reply)
@@ -111,6 +130,7 @@ export type CompanionDef = {
 	during: { number }, -- objective indices while the companion is present
 	map: string, -- one map
 	from: { x: number, z: number }?, -- where it joins (default: the NPC's own place when it stands on `map`)
+	fromAt: string?, -- Q-otwarty-swiat: the Data/QuestPlaces id `from` comes from
 	lines: { join: number?, wait: number?, arrive: number?, back: number? }?, -- variants of quest.<id>.comp.<event><n>
 }
 
@@ -160,7 +180,7 @@ export type SideQuest = {
 	requires: { string }?,
 	objectives: { Objective },
 	reward: Reward,
-	where: { map: string, area: string?, x: number?, z: number? }?,
+	where: { map: string, area: string?, x: number?, z: number?, at: string? }?,
 	minLevel: number?, -- S96: never offered below this character level, whatever levelSlack says
 	wiki: boolean?, -- S96: false = left out of the wiki (released in S97)
 	category: Category?, -- S98: "side" (Side.luau) or "boss" (Boss.luau); set by the builders, never nil in data

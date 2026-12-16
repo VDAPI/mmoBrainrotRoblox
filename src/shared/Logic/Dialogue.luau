@@ -6,6 +6,12 @@
 -- checks canSay); later pages may pick a variant by it (`recall`). The client builds the same page keys (pageOf,
 -- pageKey) and reads `focus` / `hint` from the saved answer. Never blocks a quest: there is always an answer without
 -- an item, and nothing changes the character's power.
+-- Q-dialogi (audit questy/R01 dialogi.md): the answers are optional questions ("Zapytaj (nie musisz)"): the player may
+-- ask every one, each once, and nothing waits for them. The first answer stays in said[questId] (it picks `recall`
+-- variants, as before); later ones go to said["<questId>/<choiceId>"] (saidSlot), so an old save needs no migration.
+-- `focus` / `hint` come from any answer given (the first given first). An `item` answer stays one per quest
+-- (validate). The conversation's offer is one screen (offerParts): a hook (quest.<id>.hook, else the first part) over
+-- the goal and the reward, the rest of the story folded in at most STORY_PAGES pages. firstMatter picks what E opens.
 
 local Config = require("../Config")
 local Items = require("../Data/Items")
@@ -57,6 +63,46 @@ function Dialogue.saidOf(quests: any, questId: string): string?
 	end
 	local value = said[questId]
 	return if type(value) == "string" then value else nil
+end
+
+-- Q-dialogi: where answer `choiceId` of a quest is saved: said[questId] for the first, said["<questId>/<choiceId>"]
+-- for every later one.
+function Dialogue.saidSlot(quests: any, questId: string, choiceId: string): string
+	return if Dialogue.saidOf(quests, questId) == nil then questId else `{questId}/{choiceId}`
+end
+
+-- Whether answer `choiceId` of a quest was given (first or later).
+function Dialogue.hasSaid(quests: any, questId: string, choiceId: string): boolean
+	if Dialogue.saidOf(quests, questId) == choiceId then
+		return true
+	end
+	return Dialogue.saidOf(quests, `{questId}/{choiceId}`) == choiceId
+end
+
+-- Every answer given on a quest's page: the first, then the others in the page's order.
+function Dialogue.saidAll(quests: any, quest: any): { string }
+	local out: { string } = {}
+	local id = if type(quest) == "table" then quest.id else nil
+	local page = Dialogue.choicePage(quest)
+	if type(id) ~= "string" or not page then
+		return out
+	end
+	local first = Dialogue.saidOf(quests, id)
+	if first then
+		table.insert(out, first)
+	end
+	for _, option in page.options do
+		if option.id ~= first and Dialogue.hasSaid(quests, id, option.id) then
+			table.insert(out, option.id)
+		end
+	end
+	return out
+end
+
+-- The badge of an answer with an effect ("hint" ◎ on the map, "focus" ➜ first, "item" ✚ a gift), or nil.
+function Dialogue.badgeOf(option: DialogueChoice?): string?
+	local effect: any = if option then option.effect else nil
+	return if effect then effect.kind else nil
 end
 
 -- A ChoicePage.page as a page key: 2 -> "p2", "text" / "done" as they are.
@@ -134,7 +180,7 @@ local function pageShown(quests: any, level: number, kind: Kind, quest: any, pag
 end
 
 -- Whether the character may give answer `choiceId` of `quest` at `npcId` now; the error key when not:
--- quest.say.unknown (no such answer), quest.say.already (answered before), quest.say.notOffered (the page is not
+-- quest.say.unknown (no such answer), quest.say.already (this answer given before), quest.say.notOffered (the page is not
 -- shown here now). Givers and turn-in NPCs are never "classVendor" (tests/quest.spec).
 function Dialogue.canSay(
 	quests: any,
@@ -148,7 +194,7 @@ function Dialogue.canSay(
 	if not page or not Dialogue.option(quest, choiceId) then
 		return false, "quest.say.unknown"
 	end
-	if Dialogue.saidOf(quests, quest.id) ~= nil then
+	if Dialogue.hasSaid(quests, quest.id, choiceId) then
 		return false, "quest.say.already"
 	end
 	if not pageShown(quests, level, kind, quest, page, npcId) then
@@ -233,21 +279,94 @@ function Dialogue.whole(key: string, args: { [string]: any }?, lang: string?): s
 	return table.concat(texts, " ")
 end
 
-local function savedEffect(quest: any, quests: any): ChoiceEffect?
-	local option = Dialogue.option(quest, Dialogue.saidOf(quests, if type(quest) == "table" then quest.id else ""))
-	return if option then option.effect else nil
+-- The effect of kind `kind` among the given answers (the first given first), or nil.
+local function savedEffect(quest: any, quests: any, kind: string): ChoiceEffect?
+	for _, choiceId in Dialogue.saidAll(quests, quest) do
+		local option = Dialogue.option(quest, choiceId)
+		local effect: any = if option then option.effect else nil
+		if effect and effect.kind == kind then
+			return effect
+		end
+	end
+	return nil
 end
 
--- The objective the tracker leads to first, by the saved answer (`focus`), or nil.
+-- The objective the tracker leads to first, by a given answer (`focus`), or nil.
 function Dialogue.focusOf(quest: any, quests: any): number?
-	local effect: any = savedEffect(quest, quests)
-	return if effect and effect.kind == "focus" then effect.index else nil
+	local effect: any = savedEffect(quest, quests, "focus")
+	return if effect then effect.index else nil
 end
 
--- The extra point of the saved answer (`hint`), or nil.
+-- The extra point of a given answer (`hint`), or nil.
 function Dialogue.hintOf(quest: any, quests: any): ChoiceEffect?
-	local effect: any = savedEffect(quest, quests)
-	return if effect and effect.kind == "hint" then effect else nil
+	return savedEffect(quest, quests, "hint")
+end
+
+-- One screen of a conversation (Q-dialogi) ------------------------------------------------------------------------------
+
+Dialogue.STORY_PAGES = 3
+
+-- The locale key of a quest's hook: one sentence of the NPC (at most TextCaps dialogPage) over the offer.
+function Dialogue.hookKey(questId: string): string
+	return `quest.{questId}.hook`
+end
+
+-- A conversation's shown parts (Dialogue.paged) as one screen: the line in the NPC's bubble (`hook`, when `has`
+-- knows it, else the first part) and the rest of the story in at most STORY_PAGES pages (each a list of parts,
+-- read together), folded under "Opowieść ▸". `hook` nil = the first part.
+function Dialogue.offerParts(shown: { string }, hook: string?, has: (string) -> boolean): (string?, { { string } })
+	local rest: { string } = table.clone(shown)
+	local first: string? = nil
+	if hook and has(hook) then
+		first = hook
+	elseif #rest > 0 then
+		first = table.remove(rest, 1)
+	end
+	local pages: { { string } } = {}
+	local count = math.min(Dialogue.STORY_PAGES, #rest)
+	if count == 0 then
+		return first, pages
+	end
+	local per = math.ceil(#rest / count)
+	for i, part in rest do
+		local at = math.ceil(i / per)
+		pages[at] = pages[at] or {}
+		table.insert(pages[at], part)
+	end
+	return first, pages
+end
+
+-- What E opens at an NPC (owner, audit dialogi.md: "E otwiera od razu najważniejszą sprawę"): a quest to hand in,
+-- then a talk step, then the story's offer, then a side offer; nil = the NPC's list. `rows` in the order of
+-- UI/NpcQuests (kind / mode / id; hunting contracts never open here), `steps` the talk steps at this NPC. After an
+-- accept (`accepted`) a side offer does not open (it would nag after every accept). Returns a row's index or a talk
+-- step's quest id.
+function Dialogue.firstMatter(
+	rows: { { kind: string, mode: string, id: string } },
+	steps: { { quest: string } },
+	accepted: boolean?
+): (number?, string?)
+	for i, row in rows do
+		if row.mode == "turnIn" and row.kind ~= "contract" then
+			return i, nil
+		end
+	end
+	if #steps > 0 then
+		return nil, steps[1].quest
+	end
+	for i, row in rows do
+		if row.mode == "offer" and row.kind == "main" then
+			return i, nil
+		end
+	end
+	if not accepted then
+		for i, row in rows do
+			if row.mode == "offer" and row.kind == "side" then
+				return i, nil
+			end
+		end
+	end
+	return nil, nil
 end
 
 -- Validation -----------------------------------------------------------------------------------------------------------

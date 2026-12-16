@@ -197,7 +197,7 @@ local function Overview(scope: Scope, showModal: (spec: any) -> (), goTo: (tab: 
 	end)
 	local tileSize = scope:Computed(function(use): UDim2
 		if use(narrow) then
-			return UDim2.new(1, 0, 0, 0)
+			return UDim2.fromScale(1, 0)
 		end
 		return UDim2.new(1 / 3, -math.ceil(TILE_GAP * 2 / 3), 0, 0)
 	end)
@@ -266,7 +266,7 @@ local function Overview(scope: Scope, showModal: (spec: any) -> (), goTo: (tab: 
 			Button(scope, {
 				Name = "GuildChat",
 				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 0, 0, 0),
+				Position = UDim2.fromScale(1, 0),
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.fromOffset(CHAT_W, use(buttonHeight))
 				end),
@@ -381,7 +381,7 @@ local function Overview(scope: Scope, showModal: (spec: any) -> (), goTo: (tab: 
 				}),
 				Bar(scope, {
 					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0.5, 0, 0.5, 0),
+					Position = UDim2.fromScale(0.5, 0.5),
 					Size = UDim2.new(0.5, -24, 0, 10),
 					Value = scope:Computed(function(use): number
 						local current = use(goal)

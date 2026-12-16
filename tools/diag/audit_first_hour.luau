@@ -1,6 +1,6 @@
 --!strict
 -- Audit of the first hour (2026-12-10): every point a Meadows quest of levels 1-20 sends the player to (escort
--- waypoints and goal, reach x/z, dialogue hints, Mira's spot) lies on the land (MeadowsTerrain.rim) and every escort leg
+-- waypoints and goal, reach x/z, dialogue hints, Meadows quest anchors, Mira's spot) lies on the land (MeadowsTerrain.rim) and every escort leg
 -- stays on it. Prints the problems; exit code 1 when there are any. `lune run tools/diag/audit_first_hour.luau`
 local process = require("@lune/process")
 local Areas = require("../../src/shared/Data/Areas")
@@ -14,6 +14,11 @@ local function check(what: string, x: number, z: number, margin: number)
 		problems += 1
 		print(`OFF LAND  {what} ({x}, {z}) signed {math.floor(rim.signed(x, z))}`)
 	end
+end
+
+local anchors: { [string]: { x: number, z: number } } = {}
+for _, anchor in Areas.byMap.meadows.questAnchors or {} do
+	anchors[anchor.id] = anchor
 end
 
 local function scan(list: { any })
@@ -41,6 +46,15 @@ local function scan(list: { any })
 								check(`{tag} leg-goal`, px + (o.x - px) * f, pz + (o.z - pz) * f, 4)
 							end
 						end
+					end
+				end
+			end
+			-- Q-pierwsza-godzina: the Meadows anchors of `use` objectives (the frosted carcass of firstHunt, ...)
+			for i, o in quest.objectives do
+				for _, id in (if o.anchors then o.anchors elseif o.anchor then { o.anchor } else {}) :: { string } do
+					local anchor = anchors[id]
+					if anchor then
+						check(`{quest.id}#{i} anchor {id}`, anchor.x, anchor.z, 10)
 					end
 				end
 			end

@@ -102,9 +102,14 @@ local Formula = {
 	critDmgBase = 150,
 	atkSpeedPerDex = 0.002,
 	dodgePerDex = 0.03,
-	hpRegenPct = 0.5, -- % of max HP per second out of combat
+	-- walka-E (owner 2026-12-15, SPOJNE 12): the rest after a fight is short: 3 % of max HP a second out of combat
+	-- (Config.CombatTimeout after the last hit), reached over regenRamp seconds (ResourceService); was 0.5 (~90 s to
+	-- full, ~78 % of a hunting session spent standing), now ~30 s
+	hpRegenPct = 3, -- % of max HP per second out of combat
 	hpRegenCombatPct = 0.1, -- % of max HP per second in combat
-	manaRegenPct = 0.5,
+	manaRegenPct = 0.5, -- in and out of combat (Mage T-SK4 is tuned on it); the rest raises it to manaRestPct
+	manaRestPct = 3, -- walka-E: % of the mana pool a second at rest (or manaRegen when that is higher)
+	regenRamp = 3, -- walka-E: seconds from the combat rates to the full rest rates once the fight is over
 	-- S158 (owner 2026-10-20: slower regen so potions matter): 8 -> 4 per second out of combat; in combat
 	-- (Config.CombatTimeout after the last damage) the energy base regenerates x energyRegenCombatMul (gear and path
 	-- bonuses count in full, Logic/StatCalc). Mana keeps its rate in combat: 0.5 % of the pool a second is already

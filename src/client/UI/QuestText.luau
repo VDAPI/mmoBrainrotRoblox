@@ -25,6 +25,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
+local QuestPlace = require(ReplicatedStorage.Shared.Logic.QuestPlace)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local QuestSpawns = require(ReplicatedStorage.Shared.Logic.QuestSpawns)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -236,7 +237,9 @@ end
 -- Config.Companion.leadResume from them (2026-12-08: not while it hurries after a player ahead of it), else at the goal;
 -- when the companion went back or walks with another quest, at its start.
 local function escortTarget(quest: any, objective: Objective): Target?
-	local map = Maps.get(objective.map or "")
+	-- Q-otwarty-swiat: the goal from its named place (`at`, Logic/QuestPlace) when it has one
+	local goalMap, goalX, goalZ = QuestPlace.point(objective)
+	local map = Maps.get(goalMap or "")
 	if not map then
 		return nil
 	end
@@ -253,7 +256,7 @@ local function escortTarget(quest: any, objective: Objective): Target?
 				npc = objective.npc,
 			}
 		end
-		return { map = map.id, x = objective.x, z = objective.z, place = objective.place }
+		return { map = map.id, x = goalX, z = goalZ, place = objective.place }
 	end
 	local def = quest.companion
 	local from = if def then Companion.fromOf(def) else nil
@@ -261,7 +264,7 @@ local function escortTarget(quest: any, objective: Objective): Target?
 	if from and (not mine or State.Get({ "companion", "phase" }) == "back") then
 		return { map = map.id, x = from.x, z = from.z }
 	end
-	return { map = map.id, x = objective.x, z = objective.z, place = objective.place }
+	return { map = map.id, x = goalX, z = goalZ, place = objective.place }
 end
 
 -- S101b: the saved answer of a quest leads the tracker. `pick(index)` is where objective `index` points by the
@@ -301,7 +304,8 @@ local function withDialogue(
 				or not precise
 				or (quest.objectives[first].type == "talk" and target.map ~= here)
 			if vague then
-				return { map = hint.map, x = hint.x, z = hint.z, place = hint.place }
+				local hintMap, hintX, hintZ = QuestPlace.point(hint)
+				return { map = hintMap :: string, x = hintX, z = hintZ, place = hint.place }
 			end
 		end
 	end
@@ -358,8 +362,9 @@ local function objectiveTarget(objective: Objective, used: { string }, turnIn: s
 		return npcTarget(objectiveNpc(objective.npc))
 	elseif t == "deliver" then
 		return npcTarget(objectiveNpc(objective.npc) or turnIn)
-	elseif t == "reach" and objective.map then
-		return { map = objective.map, x = objective.x, z = objective.z }
+	elseif t == "reach" and (objective.map or objective.at) then
+		local map, x, z = QuestPlace.point(objective) -- Q-otwarty-swiat: the named place first
+		return { map = map :: string, x = x, z = z }
 	elseif (t == "kill" or t == "collect") and objective.area then
 		return areaTarget(objective.area)
 	elseif t == "track" or t == "mechanic" then
@@ -518,7 +523,8 @@ function QuestText.sideTarget(quest: Quests.SideQuest, entry: any, level: number
 		if hint.area then
 			return areaTarget(hint.area)
 		end
-		return { map = hint.map, x = hint.x, z = hint.z }
+		local map, x, z = QuestPlace.point(hint) -- Q-otwarty-swiat: the named place first
+		return { map = map :: string, x = x, z = z }
 	end
 	return nil
 end

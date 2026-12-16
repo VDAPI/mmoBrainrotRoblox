@@ -15,6 +15,8 @@
 -- (ctx.now, default Util/Clock.now(): the server clock with the /time offset on both sides).
 -- S151: achievement titles (req.kind "achievement") are unlocked when the achievement is done: a character achievement
 -- in character.ach.done, an account one in ctx.ach (account.ach.done, Titles.contextOf).
+-- Q-poboczne (2026-12-15): side arc titles (req.kind "sideArc", the flagship's endings by character.quests.said) and
+-- region titles (req.kind "sideRegion") from character.quests.side.done.
 -- powroty/bestiariusz 2026-12-15: bestiary titles (req.kind "bestiary") are unlocked while every entry of the region
 -- (or, without a region, of every region) is mastered in the character's bestiary (Logic/Bestiary, character.ach.b);
 -- they do not wait for the paused achievements.
@@ -26,6 +28,7 @@ local Locale = require("../Util/Locale")
 local Main = require("../Data/Quests/Main")
 local PathData = require("../Data/Paths")
 local Paths = require("./Paths")
+local Side = require("../Data/Quests/Side")
 local TitleData = require("../Data/Titles")
 
 type TitleDef = TitleData.TitleDef
@@ -63,6 +66,31 @@ local function mainPathOf(character: any): string?
 	return Paths.mainOf(character)
 end
 
+-- Drzewka 2.0: the main branch of the leading direction (Logic/Paths.branchOf once the engine has it; nil before).
+local function mainBranchOf(character: any): string?
+	if type(character) ~= "table" or type(character.class) ~= "string" then
+		return nil
+	end
+	local branchOf = (Paths :: any).branchOf
+	if type(branchOf) ~= "function" then
+		return nil
+	end
+	local branch = branchOf(character)
+	return if type(branch) == "string" then branch else nil
+end
+
+-- Whether a mainPath requirement holds for this leading direction / main branch; the branch may come as its own id
+-- ("standard") or the full id ("guardian.standard").
+local function pathMatches(req: any, main: string?, branch: string?): boolean
+	if main == nil or req.path ~= main then
+		return false
+	end
+	if req.branch == nil then
+		return true
+	end
+	return branch == req.branch or branch == `{req.path}.{req.branch}`
+end
+
 local function nowOf(ctx: Context?): number
 	return if ctx ~= nil and type(ctx.now) == "number" then ctx.now else Clock.now()
 end
@@ -82,13 +110,65 @@ function Titles.arenaSeason(character: any, tier: string): string?
 	return if type(season) == "string" and season ~= "" then season else nil
 end
 
+-- Q-poboczne (2026-12-15): whether every quest of a side arc is done (character.quests.side.done; partial data tolerated).
+local function arcDone(character: any, arc: string): boolean
+	local quests = if type(character) == "table" then character.quests else nil
+	local side = if type(quests) == "table" then quests.side else nil
+	local done = if type(side) == "table" then side.done else nil
+	local list = Side.byArc[arc]
+	if type(done) ~= "table" or list == nil or #list == 0 then
+		return false
+	end
+	for _, quest in list do
+		if not done[quest.id] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Q-poboczne: the answer saved for a quest (character.quests.said), nil when none.
+local function saidOf(character: any, questId: string): string?
+	local quests = if type(character) == "table" then character.quests else nil
+	local said = if type(quests) == "table" then quests.said else nil
+	local value = if type(said) == "table" then said[questId] else nil
+	return if type(value) == "string" then value else nil
+end
+
 local function meets(character: any, def: TitleDef, ctx: Context?): boolean
 	local req = def.req
+	if req.kind == "sideArc" then
+		if not arcDone(character, req.arc) then
+			return false
+		end
+		local said = req.said
+		if said then
+			local answer = saidOf(character, said.quest)
+			if said.is ~= nil and answer ~= said.is then
+				return false
+			end
+			if said.isNot ~= nil and answer == said.isNot then
+				return false
+			end
+		end
+		return true
+	elseif req.kind == "sideRegion" then
+		local arcs = Side.REGIONS[req.region]
+		if arcs == nil or #arcs == 0 then
+			return false
+		end
+		for _, arc in arcs do
+			if not arcDone(character, arc) then
+				return false
+			end
+		end
+		return true
+	end
 	if req.kind == "timed" then
 		local untilTs = Titles.timedUntil(character, def.id)
 		return untilTs ~= nil and untilTs > nowOf(ctx)
 	elseif req.kind == "mainPath" then
-		return mainPathOf(character) == req.path
+		return pathMatches(req, mainPathOf(character), mainBranchOf(character))
 	elseif req.kind == "vip" then
 		return ctx ~= nil and ctx.vip == true
 	elseif req.kind == "cosmetic" then
@@ -225,6 +305,11 @@ local function defaultSource(req: any): (string, { [string]: any }?)
 		return "title.src.mainDone", if quest then { quest = `@quest.{quest.id}.title` } else nil
 	elseif kind == "mainPath" then
 		local path = PathData.get(req.path)
+		if path and req.branch then
+			-- drzewka 2.0: a branch title names the direction and its branch
+			local branchKey = `path.{req.path}.branch.{req.branch}.name`
+			return "title.src.mainBranch", { path = `@{path.nameKey}`, branch = `@{branchKey}` }
+		end
 		return "title.src.mainPath", if path then { path = `@{path.nameKey}` } else nil
 	elseif kind == "arenaSeason" then
 		return "title.src.arenaSeason", { tier = `@arena.tier.{req.tier}` }

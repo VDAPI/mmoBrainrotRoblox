@@ -1119,7 +1119,7 @@ local function s92Section()
 	end
 	local def = Bosses.byId.morvane :: any
 	local m = B.monster(B.bossKind(def), def.level, "boss")
-	for _, key in { "trapper.poisoner", "inquisitor.solo" } do
+	for _, key in { "trapper.poisoner", "slayer.solo" } do
 		local sp = SkillModel.player(SkillModel.build(key), 44)
 		local d60 = SkillModel.fight(sp, { targets = { m }, seconds = 60 }).dps
 		local d300 = SkillModel.fight(sp, { targets = { m }, seconds = 300 }).dps
@@ -1632,7 +1632,7 @@ local function s93Section()
 		})
 	end
 	local m = B.monster(B.bossKind(def), def.level, "boss")
-	for _, key in { "trapper.poisoner", "inquisitor.solo" } do
+	for _, key in { "trapper.poisoner", "slayer.solo" } do
 		local sp = SkillModel.player(SkillModel.build(key), S.bossLevel)
 		local d60 = SkillModel.fight(sp, { targets = { m }, seconds = 60 }).dps
 		local d300 = SkillModel.fight(sp, { targets = { m }, seconds = 300 }).dps
@@ -2282,7 +2282,7 @@ local function s94Section()
 	end
 	table.insert(vRows, { "fale tarczy i okno bez obrażeń w fazie 2 (drużyna S32)", table.concat(waves, "; ") })
 	local m = B.monster(B.bossKind(def), def.level, "boss")
-	for _, key in { "trapper.poisoner", "inquisitor.solo" } do
+	for _, key in { "trapper.poisoner", "slayer.solo" } do
 		local sp = SkillModel.player(SkillModel.build(key), S.bossLevel)
 		local d60 = SkillModel.fight(sp, { targets = { m }, seconds = 60 }).dps
 		local d300 = SkillModel.fight(sp, { targets = { m }, seconds = 300 }).dps
@@ -2579,7 +2579,10 @@ do
 	local rows: { { string } } = {}
 	local total, totalGold = 0, 0
 	local function closeTier(tier: number)
-		table.insert(rows, { `T{tier} 1 → 5`, "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "", "" })
+		table.insert(
+			rows,
+			{ `T{tier} 1 → 5`, "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "", "" }
+		)
 		total, totalGold = 0, 0
 	end
 	local lastTier = nil
@@ -2959,7 +2962,9 @@ do
 		)} Elity II, po {fmtValue(S.quests.quest, "1")} oddania fabuły, pobocznego i zlecenia poniżej 100. poziomu, wydarzenie świata co {B.WORLD_EVENT_HOURS} h, {fmtValue(
 			S.bossPerHour,
 			"1"
-		)} wygranej z bossem lochu (od pierwszego bossa) i boss świata {fmtValue(S.worldBossPerHour, "2")} na godzinę gry (od jego poziomu); dzień daje dzienne zlecenia, tydzień tygodniowe (+ zlecenie na bossa), {S.bloodMoonPerWeek} Krwawy Księżyc i {if Seasons.DEED_ACTIVE then S.deedsPerWeek else 0} czyny Kroniki; pierwsze zwycięstwo dnia i wyzwania tygodnia liczy sam \`Logic/Season.add\`. Każdy punkt przechodzi przez \`Logic/Season.add\` (limit potworów {Seasons.LIMITS.killPerDay} pkt dziennie, limit narastający {Seasons.LIMITS.weekCap} × tydzień, nadrabianie ×{fmtValue(
+		)} wygranej z bossem lochu (od pierwszego bossa) i boss świata {fmtValue(S.worldBossPerHour, "2")} na godzinę gry (od jego poziomu); dzień daje dzienne zlecenia, tydzień tygodniowe (+ zlecenie na bossa), {S.bloodMoonPerWeek} Krwawy Księżyc i {if Seasons.DEED_ACTIVE
+			then S.deedsPerWeek
+			else 0} czyny Kroniki; pierwsze zwycięstwo dnia i wyzwania tygodnia liczy sam \`Logic/Season.add\`. Każdy punkt przechodzi przez \`Logic/Season.add\` (limit potworów {Seasons.LIMITS.killPerDay} pkt dziennie, limit narastający {Seasons.LIMITS.weekCap} × tydzień, nadrabianie ×{fmtValue(
 			Seasons.CATCHUP.mul,
 			"1"
 		)} pod linią {fmtValue(Seasons.CATCHUP.behind * 100, "0")}% stopni czasu sezonu), potwory pierwsze w dniu. Asertuje \`balance.spec\` („Balance: season pass (S152)”).`
@@ -4866,15 +4871,8 @@ if stats.kindReward then
 		`- EXP i złoto rodzaju × mnożnik HP^{hpExp} × (mnożnik ataku × szybkość)^{atkExp} × rewardMul rodzaju (S92, domyślnie 1).`
 	)
 end
-local curve = {}
-for _, L in { 20, 45, 70, 100 } do
-	table.insert(curve, `{L}: {fmtValue(Config.PotionCooldown * LevelCurves.at("potionCooldown", L), "1")} s`)
-end
 add(
-	`- Mikstury (S54): odstęp \`Potions.interval\` = {Config.PotionCooldown} s × krzywa \`potionCooldown\` ({table.concat(
-		curve,
-		", "
-	)}).`
+	`- Mikstury (walka-E, zmienia S54): odstęp \`Potions.interval\` = {Config.PotionCooldown} s na każdym poziomie; mikstura przywraca procent puli (Mała 30 %, Średnia 40 % od 10., Duża 50 % od 25.).`
 )
 add(
 	"  Model łańcuchowy: regeneracja poza walką w przerwie, potem najtańsza dozwolona jakość (`level` ≤ poziom), której"

@@ -1022,13 +1022,13 @@ T.describe("S69 Cleric heals and B options", function()
 	T.it("Shield of Faith 5A + 10B sums shieldHp", function()
 		local sof = skill("shieldOfFaith")
 		local def = Skills.effective(sof, 10, { ["shieldOfFaith:10"] = "b" }, nil, true)
-		T.expect(Skills.valueAt(def, "shieldHp", 10)).toBeNear(28) -- S89: 10B +7 (R4)
+		T.expect(Skills.valueAt(def, "shieldHp", 10)).toBeNear(26) -- S89: 10B +7 (R4); drzewka 2.0: +5
 		T.expect(Skills.scaled(def, def.duration, 10)).toBeNear(14)
 		T.expect(Skills.valueAt(def, "shieldMag", 10)).toBeNear(15)
-		T.expect(Skills.healAmount(def, 10, "shield", 3000, 900, 20)).toBeNear(3000 * 0.28 + 900 * 0.15)
+		T.expect(Skills.healAmount(def, 10, "shield", 3000, 900, 20)).toBeNear(3000 * 0.26 + 900 * 0.15)
 		local bb, behaviourB =
 			Skills.effective(sof, 10, { ["shieldOfFaith:5"] = "b", ["shieldOfFaith:10"] = "b" }, nil, true)
-		T.expect(Skills.valueAt(bb, "shieldHp", 10)).toBeNear(25)
+		T.expect(Skills.valueAt(bb, "shieldHp", 10)).toBeNear(23)
 		T.expect(behaviourB.cleanse).toBe(true)
 		local aa, behaviourA = Skills.effective(sof, 10, nil, nil, true)
 		T.expect(Skills.valueAt(aa, "shieldHp", 10)).toBeNear(21)
@@ -1042,14 +1042,15 @@ T.describe("S69 Cleric heals and B options", function()
 
 	T.it("healAmount: target HP plus magic part, old data as before", function()
 		local heal = skill("heal")
-		T.expect(Skills.healAmount(heal, 1, "heal", 1000, 200, 20)).toBeNear(1000 * 0.16 + 200 * 0.08)
+		-- drzewka 2.0: rank 1 18 % + 9 % (was 16 + 8)
+		T.expect(Skills.healAmount(heal, 1, "heal", 1000, 200, 20)).toBeNear(1000 * 0.18 + 200 * 0.09)
 		local renew = Skills.effective(skill("renew"), 10, { ["renew:10"] = "b" }, nil, true)
 		T.expect(Skills.valueAt(renew, "healHp", 10)).toBeNear(30)
 		local old: any = table.clone(heal)
 		old.values = { heal = { 120, 260 } }
 		T.expect(Skills.healAmount(old, 10, "heal", 5000, 900, 20)).toBeNear(900 * 2.6)
 		local args = Skills.descriptionArgs(heal, 1, { level = 20 })
-		T.expect({ args.healHp, args.healMag }).toEqual({ 16, 8 })
+		T.expect({ args.healHp, args.healMag }).toEqual({ 18, 9 })
 	end)
 
 	T.it("chainHeal order: most wounded first, each once, only wounded", function()
@@ -1206,9 +1207,10 @@ T.describe("S71 Cleric base and paths", function()
 	local SCEPTER = { main = "scepter", offhand = "shield" }
 	local RELIC = { main = "mace1h", offhand = "relic" }
 
-	-- S145 (DESIGN-18 §6.4, §7): two pools of 11 and the four common skills (the ladder: tests/skillpools.spec), the
-	-- direction skills only in rows 4 and 8 (26, 60)
-	T.it("pools and directions (S145): direction skills on rows 4 and 8, A and B everywhere", function()
+	-- S145 (DESIGN-18 §6.4, §7): two pools of 11 and the four common skills (the ladder: tests/skillpools.spec);
+	-- drzewka 2.0: the direction skills open in their tree rows (Roll of the Dice 10, Prayer 15, Wheel of Fortune 40,
+	-- Veil of Light 48)
+	T.it("pools and directions: direction skills in their tree rows, A and B everywhere", function()
 		local passives = 0
 		local actives = 0
 		for _, def in SkillData.byClass.Cleric do
@@ -1220,7 +1222,7 @@ T.describe("S71 Cleric base and paths", function()
 					passives += 1
 				end
 			else
-				T.expect({ def.id, table.find({ 26, 60 }, def.unlock) ~= nil }).toEqual({ def.id, true })
+				T.expect({ def.id, table.find({ 10, 15, 40, 48 }, def.unlock) ~= nil }).toEqual({ def.id, true })
 			end
 			if def.type ~= "passive" then
 				actives += 1
@@ -1250,21 +1252,18 @@ T.describe("S71 Cleric base and paths", function()
 		T.expect((skill("judgement").effects :: any)[1].notBoss).toBeNil()
 	end)
 
-	T.it("Shield of Faith with Firm Faith, Bulwark and Shattering Shield", function()
+	-- drzewka 2.0: the Bastion road (light weapons only)
+	T.it("Shield of Faith with Twin Shield and Shattering Shield (Bastion)", function()
 		local bp = { ["shieldOfFaith:10"] = "b" }
-		local nodes = { healer_faithShield = 3, healer_bulwark = 3 }
-		local def = eff("shieldOfFaith", "healer", nodes, SCEPTER, bp)
-		T.expect(Skills.valueAt(def, "shieldHp", 10)).toBeNear(40) -- S89: 10B +7
-		T.expect(Skills.scaled(def, def.duration, 10)).toBeNear(17)
-		T.expect(Skills.valueAt(def, "shieldMag", 10)).toBe(15)
-		-- S138: no direction weapon: a relic keeps the row 3+ nodes too
-		local noWeapon = eff("shieldOfFaith", "healer", nodes, RELIC, bp)
-		T.expect(Skills.valueAt(noWeapon, "shieldHp", 10)).toBeNear(40)
-		T.expect(Skills.scaled(noWeapon, noWeapon.duration, 10)).toBeNear(17)
-		local shatter = { healer_faithShield = 3, healer_bulwark = 3, healer_shatter = 3 }
-		local withBurst, b = eff("shieldOfFaith", "healer", shatter, SCEPTER, bp)
+		local nodes = { healer_twinShield = 1, healer_shatter = 1 }
+		local def, b = eff("shieldOfFaith", "healer", nodes, SCEPTER, bp)
+		T.expect(Skills.valueAt(def, "shieldHp", 10)).toBeNear(26) -- 10B +5 (drzewka 2.0); no node adds HP
+		T.expect(b.extraTargets).toBe(1)
 		T.expect(b.shieldBurst.radius).toBe(10)
-		T.expect(Skills.valueAt(withBurst, "shieldBurst", 10)).toBeNear(45)
+		T.expect(Skills.valueAt(def, "shieldBurst", 10)).toBeNear(45)
+		-- the road's weapon: a mace switches both nodes off
+		local _, none = eff("shieldOfFaith", "healer", nodes, RELIC, bp)
+		T.expect({ none.extraTargets, none.shieldBurst }).toEqual({ nil, nil })
 	end)
 
 	T.it("Aura of Endurance 5B + 10B", function()
@@ -1287,53 +1286,44 @@ T.describe("S71 Cleric base and paths", function()
 		T.expect((def.effects :: any)[1].stats.maxHp).toBe("hp")
 	end)
 
-	T.it("Holy Strike with Evil Eye, Ill Omen and Heavy Hand", function()
-		-- S138: Evil Eye (a team node of row 2) in full from TEAM_FULL_POINTS ranks in Fortune (Smile changes no skill)
-		local def = eff("holyStrike", "fortune", { fortune_evilEye = 3, fortune_smile = 3 }, RELIC)
-		local stun, misfortune
+	-- drzewka 2.0: the Front Line road (mace and flail only)
+	T.it("Holy Strike with Transfer (Front Line)", function()
+		local def, b = eff("holyStrike", "healer", { healer_transfer = 1 }, RELIC)
+		local stun
 		for _, effect in def.effects :: any do
 			if effect.kind == "stun" then
 				stun = effect
-			elseif effect.kind == "misfortune" then
-				misfortune = effect
 			end
 		end
 		T.expect(stun.duration).toBe(0.8)
-		T.expect({ misfortune.duration, misfortune.category, misfortune.value })
-			.toEqual({ 6, "enemyMiss", "misfortune" })
-		T.expect(Skills.valueAt(def, "misfortune", 10)).toBe(6)
-		local both = eff("holyStrike", "fortune", { fortune_evilEye = 3, fortune_omen = 3 }, RELIC)
-		T.expect(Skills.valueAt(both, "misfortune", 10)).toBe(12)
-		local heavy = eff("holyStrike", "fortune", { inquisitor_heavyHand = 3 }, RELIC)
-		T.expect(Skills.valueAt(heavy, "dmg", 10)).toBe(380)
+		T.expect(b.healWounded).toBe(40)
+		local _, none = eff("holyStrike", "healer", { healer_transfer = 1 }, SCEPTER)
+		T.expect(none.healWounded).toBeNil()
 	end)
 
-	T.it("Roll of the Dice and Guardian Angel with their nodes", function()
-		local dice = eff("fortuneDice", "fortune", { fortune_quickDice = 3, fortune_streak = 3 }, RELIC)
-		T.expect(Skills.scaled(dice, dice.cooldown, 10)).toBeNear(18)
-		for _, effect in dice.effects :: any do
-			T.expect(Skills.scaled(dice, effect.duration, 10)).toBeNear(18)
+	-- drzewka 2.0: Fortune's nodes work with any weapon
+	T.it("Roll of the Dice with Streak and the crown's Roll after Roll", function()
+		local nodes = { fortune_streak = 1, fortune_party_rollAfterRoll = 1 }
+		for _, weapons in { RELIC, SCEPTER } do
+			local _, b = eff("fortuneDice", "fortune", nodes, weapons)
+			T.expect(b.rollStreak).toEqual({ after = 2, mul = 2 })
+			T.expect(b.cdCharges).toBe(2)
 		end
-		local bpB = { ["guardianAngel:10"] = "b" }
-		local angel = eff("guardianAngel", "healer", { healer_choir = 2 }, SCEPTER, bpB)
-		T.expect(Skills.scaled(angel, (angel.effects :: any)[1].duration, 10)).toBeNear(14)
-		T.expect(Skills.valueAt(angel, "saveHeal", 10)).toBeNear(45)
-		T.expect(Skills.scaled(angel, angel.cooldown, 10)).toBeNear(67.5)
-		local angelA = eff("guardianAngel", "healer", { healer_choir = 2 }, SCEPTER)
-		T.expect(Skills.valueAt(angelA, "saveHeal", 10)).toBeNear(60)
 	end)
 
-	T.it("Judgement with Final Verdict, Inquisition and Executor", function()
-		local nodes = { inquisitor_finalVerdict = 3, inquisitor_inquisition = 3 }
-		local c: any = { class = "Cleric", level = 100, path = { main = "inquisitor", nodes = nodes, bp = {} } }
-		local weapons = { main = "mace1h" }
-		local def, b = Skills.effective(skill("judgement"), 10, {}, GamePaths.skillMods(c, "judgement", weapons), true)
-		T.expect(b.stunSplash.radius).toBe(6)
-		T.expect(Skills.valueAt(def, "stunSplash", 10)).toBeNear(50)
-		T.expect(Skills.scaled(def, def.cooldown, 10)).toBeNear(12)
-		c.path.nodes = { inquisitor_finalVerdict = 3, inquisitor_executioner = 3 }
-		local _, b2 = Skills.effective(skill("judgement"), 10, {}, GamePaths.skillMods(c, "judgement", weapons), true)
-		T.expect(b2.execute).toBeNear(50)
+	-- drzewka 2.0: the Hammer road of the Slayer
+	T.it("Holy Nova with Pull and Heavy Step (Hammer)", function()
+		local _, pull = eff("holyNova", "slayer", { slayer_pull = 1 }, RELIC)
+		T.expect(pull.pullReach).toBe(4)
+		local def = eff("holyNova", "slayer", { slayer_heavyStep = 1 }, RELIC)
+		local slow
+		for _, effect in def.effects :: any do
+			if effect.kind == "slow" then
+				slow = effect
+			end
+		end
+		T.expect({ slow.duration, slow.category }).toEqual({ 2, "enemySlow" })
+		T.expect(Skills.valueAt(def, "heavyStep", 10)).toBe(30)
 	end)
 
 	T.it("healBonusPct and healCritChance", function()
@@ -1723,9 +1713,9 @@ T.describe("Warrior S74", function()
 		rend = "twohand",
 		carnage = "berserker",
 		warBanner = "onehand",
-		advanceOrder = "standard",
+		advanceOrder = "guardian", -- drzewka 2.0: the Guardian's Banner branch
 	}
-	local ON_PATH: { [string]: string } = { carnage = "berserker", advanceOrder = "standard", lastBastion = "guardian" }
+	local ON_PATH: { [string]: string } = { carnage = "berserker", advanceOrder = "guardian", lastBastion = "guardian" }
 	local function skill(id: string): SkillData.SkillDef
 		return SkillData.get(id) :: SkillData.SkillDef
 	end
@@ -1901,11 +1891,13 @@ T.describe("S75 Warrior base and path skills", function()
 			"unstoppable:50",
 		})
 		T.expect(onPath).toEqual({
-			lastBastion = "guardian:60",
-			carnage = "berserker:60",
-			advanceOrder = "standard:60",
+			-- drzewka 2.0 (Warrior tree A): the trunks' skill rows 26, the Banner branch's 52
+			lastBastion = "guardian:26",
+			carnage = "berserker:26",
+			advanceOrder = "guardian:52",
+			duel = "champion:26", -- Warrior tree A (the Champion's trunk)
 		})
-		T.expect(actives).toBe(24)
+		T.expect(actives).toBe(25) -- Warrior tree A: + Duel
 	end)
 
 	T.it("Battle Cry works on the Warrior only (team copy comes from the Commander's Voice node)", function()
@@ -2170,7 +2162,7 @@ T.describe("S78 Hunter base, B options and nodes", function()
 
 	T.it("base B options: Venom Arrow, Volley, Hunter's Mark, Disengage", function()
 		local venom = eff("venomArrow", "trapper", {}, { ["venomArrow:5"] = "a", ["venomArrow:10"] = "b" }, BOW)
-		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(93, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28. 2026-12-11: 55 + 15 + 23
+		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(109, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28. 2026-12-11: 55 + 15 + 23. Hunter A P8: 55 + 18 + 36
 		local volley = eff("volley", "scout", {}, { ["volley:5"] = "b", ["volley:10"] = "b" }, BOW)
 		T.expect(Skills.valueAt(volley, "dmg", 10)).toBeNear(47, 1e-9) -- S144: 34 + 4 (5B) + 9 (10B)
 		local mark = SkillData.get("huntersMark") :: any

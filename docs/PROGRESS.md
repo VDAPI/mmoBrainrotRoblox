@@ -14,7 +14,7 @@
 
 **Co gra ma (system → gdzie):**
 - Rdzeń: konta z 3 postaciami, ProfileStore z migracjami, serwisy z loaderem, remote z typami i limitami
-  (`Net/Definitions`), panel admina F2 (`Data/AdminCommands`, `src/server/Admin`).
+  (`Net/Definitions`), panel admina F8 (`Data/AdminCommands`, `src/server/Admin`).
 - Świat: miasto Vaelthorn z porami roku (S105), Łąki i 4 regiony (Bór/Duskwood, Pustkowia/Ashen, Mroźne Szczyty/Frostpeak
   + Vaelgrath) z generatorami terenu (`Logic/WorldGen`, `docs/SILNIKI.md`), jaskinie (`Data/CaveShapes`), portale,
   mapa świata z prowadzeniem, 11 kryjówek Elit II (S134i).
@@ -63,6 +63,13 @@
   kierunku, nowe haki niewycenione, pasma T-SK4 / S147 / regiony poza zakresem (ok. 95 testów balansu). Czeka na sesję
   balansu. Silnik: `bridgeMax`, polish + choice, most niekupowalny dla właściciela. Okno K bez przycisku „Wybierz”
   (Mag: `firstPoint`); wiki planer v3 nie rysuje drzewa 2.0 (eksport działa).
+- **Wojownik, drzewko 2.0 (wariant A, 2026-12-15):** 55 węzłów `soon` czeka na haki (lista i opis działania:
+  `art/zespol/drzewka/wojownik/BRAKI-HAKOW.md`); do tego czasu dają nic, okno pisze „Wkrótce”. Cele 21–100 Wojownika w
+  raporcie (`drzewka-2.0`), `S134.grimrok.skills2` (1–20) w raporcie dla właściciela (Zew Krwi). Okno K jeszcze nie czyta
+  `PathView.tree`; ikony Pojedynku w BRAKI-GRAFIK A8.
+- **Kuźnia pod Górą i koszary (2026-12-16):** modele czekają na wgranie przez właściciela (`do_wgrania/miasto-R02`);
+  nieobejrzane w Studio (oś i skala po Import 3D, kolory z danych, kolizja schodów i placu, chowanie dachu kuźni,
+  światła). Bez modelu stoją stare budynki generatora; rojo sourcemap i luau-lsp nie uruchomione.
 
 - **Elity (audyt 2026-12-15):** pierścień i iskry pod elitą, gwiazdki na minimapie, „Więcej ›” w ramce celu, baner Elity
   II i przywódcy stad w łowiskach nieobejrzane w Studio Play (wielkość pierścienia na modelach Tripo, liczba przywódców

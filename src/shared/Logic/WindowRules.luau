@@ -41,8 +41,7 @@ WindowRules.SERVICES = {
 -- (Logic/WindowFrame.NPC, UI/NpcWindow) and on PC one place (WindowFrame.npcPlace); tests/uiframe.spec holds every id
 -- here to it.
 WindowRules.NPC = table.freeze({
-	npc = true, -- the dialogue
-	questnpc = true, -- a quest's offer and hand-in
+	npc = true, -- the conversation (Q-dialogi: a quest's offer and hand-in too)
 	questboard = true, -- the notice board
 	shop = true,
 	deposit = true,

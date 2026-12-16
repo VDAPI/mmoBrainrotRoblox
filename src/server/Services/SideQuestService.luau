@@ -21,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -33,6 +34,7 @@ local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Quests = require(Shared.Data.Quests)
 local Rng = require(Shared.Logic.Rng)
 local SideQuests = require(Shared.Logic.SideQuests)
+local StoryRewards = require(Shared.Logic.StoryRewards)
 local Types = require(Shared.Types)
 
 local log = Log.new("SideQuestService")
@@ -228,6 +230,18 @@ local function accept(player: Player, questId: string): (boolean, string?)
 	return true, nil
 end
 
+-- Q-nagrody: grants the region chronicle's looks (Data/Cosmetics obtain.region) the character has earned and the account
+-- does not own yet (CosmeticService.Grant: owned = nothing, a toast for a new one).
+local function grantRegionLooks(player: Player)
+	local char = character(player)
+	if not char then
+		return
+	end
+	for _, id in StoryRewards.regionLooks(char) do
+		CosmeticService.Grant(player, id, "quest.chronicle.look")
+	end
+end
+
 local function turnIn(player: Player, questId: string, choiceIndex: number?): (boolean, string?)
 	local char = character(player)
 	local quest = Quests.npcQuest(questId)
@@ -273,9 +287,12 @@ local function turnIn(player: Player, questId: string, choiceIndex: number?): (b
 	local first = sideOf(char).done[questId] ~= true
 	PlayerStateService.Set(player, { "character", "quests", "side", "done", questId }, true)
 	if first then
+		-- Q-dziennik: the first hand-in's time for the journal's chronicle (old saves have none: shown without a date)
+		PlayerStateService.Set(player, { "character", "quests", "chronicle", questId }, Clock.now())
 		QuestEvents.fire(player, "quest", { kind = "side", questId = questId }) -- S151: achievements
 		SeasonService.Add(player, "side") -- S152: the first hand-in only (an admin reset gives nothing again)
 	end
+	local levelBefore = char.level
 	LevelService.GiveExp(player, quest.reward.exp, "quest")
 	PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
 		return gold + quest.reward.gold
@@ -300,8 +317,16 @@ local function turnIn(player: Player, questId: string, choiceIndex: number?): (b
 	end
 	-- S132: class outfits of this quest for the character's class (obtain.quest)
 	CosmeticService.GrantQuestOutfits(player, quest.id, char.class)
+	-- Q-nagrody (nagrody.md proposal 8): the region chronicle's account look once every arc of the region is done
+	grantRegionLooks(player)
 	Net.Fire(player, "CombatFx", { { k = "reward", exp = quest.reward.exp, gold = quest.reward.gold } })
-	Net.Fire(player, "QuestCompleted", `quest.{quest.id}.title`)
+	Net.Fire(
+		player,
+		"QuestCompleted",
+		`quest.{quest.id}.title`,
+		nil,
+		StoryRewards.summary(quest.reward, levelBefore, chosen, true)
+	)
 	log:info("%s completed %s", player.Name, quest.id)
 	refreshCompanion(player)
 	return true, nil
@@ -529,6 +554,10 @@ function SideQuestService.Start()
 	end
 	CollectionService:GetInstanceAddedSignal(ANCHOR_TAG):Connect(register)
 
+	-- Q-nagrody: a character that finished a region before the region chronicle's looks existed gets them on entering
+	CharacterService.CharacterEntered:Connect(function(player: Player)
+		task.defer(grantRegionLooks, player)
+	end)
 	Net.Handle("SideAccept", accept)
 	Net.Handle("SideTurnIn", turnIn)
 	Net.Handle("SideAbandon", abandon)

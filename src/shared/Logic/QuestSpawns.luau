@@ -13,6 +13,7 @@ local Areas = require("../Data/Areas")
 local Combat = require("../Data/Combat")
 local Monsters = require("../Data/Monsters")
 local QuestLogic = require("./QuestLogic")
+local QuestPlace = require("./QuestPlace")
 local QuestSpawnRules = require("../Data/QuestSpawnRules")
 local Quests = require("../Data/Quests")
 
@@ -119,7 +120,7 @@ export type Point = { map: string, x: number, z: number }
 -- Where an encounter objective stands: its `anchor`, else `map` + x/z, else the middle of its `area`; a trail (`track`)
 -- at x/z or its last anchor. Nil when the data names nothing.
 function QuestSpawns.point(objective: Objective): Point?
-	if objective.type == "track" and not (objective.map and objective.x and objective.z) then
+	if objective.type == "track" and not objective.at and not (objective.map and objective.x and objective.z) then
 		local anchors: { string } = objective.anchors or {}
 		local last = anchors[#anchors]
 		local anchor, mapId = Areas.anchorById(last or "")
@@ -131,8 +132,10 @@ function QuestSpawns.point(objective: Objective): Point?
 			return { map = mapId, x = anchor.x, z = anchor.z }
 		end
 	end
-	if objective.map and objective.x and objective.z then
-		return { map = objective.map, x = objective.x, z = objective.z }
+	-- Q-otwarty-swiat: a named place (`at`, Data/QuestPlaces) first, else the objective's own map / x / z
+	local placeMap, placeX, placeZ = QuestPlace.point(objective)
+	if placeMap and placeX and placeZ then
+		return { map = placeMap, x = placeX, z = placeZ }
 	end
 	if objective.area then
 		local area, mapId = Areas.areaById(objective.area)
@@ -277,6 +280,20 @@ function QuestSpawns.foeKey(objective: Objective): string?
 	return if def then def.nameKeys.elite else nil
 end
 
+-- Q-fabula: the next phase of a `miniboss` fight in phases that is due at `share` of the boss's HP, when `started`
+-- phases have begun (nil = none due). One phase per call: a big blow over two thresholds starts them one tick apart.
+function QuestSpawns.phaseDue(objective: Objective, share: number, started: number): number?
+	local phases = objective.phases
+	if not phases then
+		return nil
+	end
+	local next = phases[started + 1]
+	if next and share <= next.at then
+		return started + 1
+	end
+	return nil
+end
+
 export type Lookup = (key: string, args: { [string]: any }?) -> string
 
 -- The tracker / journal / wiki label of an encounter objective with `have` of n ("Defend: the keep, wave 2/3");
@@ -350,6 +367,23 @@ function QuestSpawns.validate(objective: Objective): string
 	elseif t == "packLeader" or t == "miniboss" then
 		if objective.n ~= 1 then
 			return `{t}: n must be 1`
+		end
+		local phases: { any } = objective.phases or {}
+		if #phases > 0 and t ~= "miniboss" then
+			return "phases: only a miniboss"
+		end
+		local last = 1
+		for i, phase in phases do
+			if type(phase.at) ~= "number" or phase.at <= 0 or phase.at >= last then
+				return `phase {i}: at must go down inside 0..1`
+			end
+			if not Monsters.get(phase.guard or "") then
+				return `phase {i}: unknown guard {phase.guard}`
+			end
+			if type(phase.guards) ~= "number" or phase.guards < 1 or phase.guards > 6 then
+				return `phase {i}: 1-6 guards`
+			end
+			last = phase.at
 		end
 	elseif t == "defend" then
 		if objective.n < 1 or objective.n > 5 then

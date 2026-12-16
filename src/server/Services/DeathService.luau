@@ -11,6 +11,14 @@
 -- Audit lochy-R01 P1 (owner 2026-12-15): a death in a running boss fight offers "Back to the fight" in place of the
 -- dungeon entrance while the party has comebacks left (DungeonService.ReturnsLeft / TakeReturn, taken lazily): the
 -- character stands up at the arena's entry with Config.Boss.returnHp of its health.
+-- walka-F (audyt walka-smierc): the `death` branch carries `recap` (Logic/DeathRecap: who, the finishing blow, one tip,
+-- the last blows, from a small ring of the last Config.DeathRecap.hits blows fed by ResourceService.Damaged and the
+-- named blow of CombatService.CurrentBlow). One step: the place can be picked during the countdown (`chosen`) and acts
+-- when it ends; no pick = the city at `deadline` as before. The city and the dungeon entrance give full health, only
+-- the paid death spot 1 HP; `place` tells what "here" really is. A party Cleric with Resurrection on the bar near the
+-- body = `cleric` (his name) and "Wait" (DeathWait: no auto return for Config.DeathRecap.waitSeconds). The body falls
+-- (CharacterService.PlayDeathFall). After a respawn the Player attribute "SpawnProtected" (true) marks the protection
+-- window (Config.RespawnShieldSeconds): the low-health warning stays quiet meanwhile.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -22,7 +30,10 @@ local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 local BloodMoon = require(ReplicatedStorage.Shared.Logic.BloodMoon)
 
+local BossCast = require(Shared.Logic.BossCast)
 local Config = require(Shared.Config)
+local DeathRecap = require(Shared.Logic.DeathRecap)
+local Locale = require(Shared.Util.Locale)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
@@ -44,6 +55,7 @@ local DeathService = {
 		"WorldService",
 		"MonetizationService",
 		"StatusEffectService",
+		"PartyService",
 	},
 	-- (player) after the character respawned.
 	Respawned = Signal.new(),
@@ -58,9 +70,11 @@ local ZoneService: any
 local WorldService: any
 local MonetizationService: any
 local StatusEffectService: any
+local PartyService: any
 local Registry: any
 local BloodMoonService: any
 local DungeonService: any
+local CombatService: any
 
 type Pending = {
 	token: number,
@@ -70,7 +84,31 @@ type Pending = {
 	deadline: number, -- server time the choice defaults to the city
 	busy: boolean, -- a respawn is running
 	bloodMoon: boolean, -- S129: died on a Blood Moon map during the event
+	place: Respawn.Place, -- walka-F: what "here" really is ("here" | "spawnPoint" | "entrance")
+	chosen: Respawn.Choice?, -- walka-F: picked during the countdown, acts when it ends
+	waiting: boolean, -- walka-F: waits for a Cleric (no auto return until `deadline`)
+	cleric: string?, -- walka-F: the party Cleric near the body (his name)
 }
+
+local RECAP = Config.DeathRecap
+-- walka-F: true on the Player while the respawn protection lasts (pas E: the low-health vignette stays quiet).
+local PROTECTED_ATTRIBUTE = "SpawnProtected"
+local protectToken: { [Player]: number } = {}
+
+local function setProtected(player: Player, on: boolean)
+	local token = (protectToken[player] or 0) + 1
+	protectToken[player] = token
+	player:SetAttribute(PROTECTED_ATTRIBUTE, if on then true else nil)
+	if on then
+		task.delay(Config.RespawnShieldSeconds, function()
+			if protectToken[player] == token and player.Parent then
+				player:SetAttribute(PROTECTED_ATTRIBUTE, nil)
+			end
+		end)
+	end
+end
+-- walka-F: the last blows each player took (Logic/DeathRecap ring)
+local rings: { [Player]: { DeathRecap.Hit } } = {}
 
 local pending: { [Player]: Pending } = {}
 local tokenCounter = 0
@@ -98,6 +136,15 @@ local function returnsLeft(player: Player, mapId: string): number?
 	local map = Maps.get(mapId)
 	local service = if map and map.biome == "dungeon" then dungeonService() else nil
 	return if service then service.ReturnsLeft(player) else nil
+end
+
+-- walka-F: lazily (CombatService depends on services that depend on this one).
+local function combatService(): any
+	if CombatService == nil and Registry then
+		local ok, service = pcall(Registry.Get, "CombatService")
+		CombatService = if ok and service then service else false
+	end
+	return CombatService or nil
 end
 
 -- S129: whether a death on `mapId` now falls under the Blood Moon blocks.
@@ -263,6 +310,7 @@ local function respawn(player: Player, token: number, choice: Respawn.Choice, pr
 		else
 			-- Spent meanwhile (trade, auction): the free city instead.
 			mapId, at = Config.StartingMap, WorldService.GetSpawnCFrame(Config.StartingMap)
+			deathSpot = false
 		end
 	end
 	pending[player] = nil
@@ -272,16 +320,18 @@ local function respawn(player: Player, token: number, choice: Respawn.Choice, pr
 	if PlayerStateService.GetPhase(player) ~= "playing" then
 		return
 	end
-	-- 1 HP, full mana and energy; the protection comes once the new model stands in the world.
+	-- walka-F: full health in the city, at a dungeon entrance or a spawn point; 1 HP only at the paid death spot. Full
+	-- mana and energy; the protection comes once the new model stands in the world.
 	ResourceService.Revive(player)
 	if comeback then
 		local full = ResourceService.Get(player) -- Revive restored it
 		ResourceService.SetHp(player, math.max(1, math.floor(full * Config.Boss.returnHp)))
-	else
+	elseif deathSpot then
 		ResourceService.SetHp(player, 1)
 	end
 	CharacterService.Respawn(player, at, mapId)
 	StatusEffectService.ApplyRespawnShield(player)
+	setProtected(player, true)
 	log:info("%s respawned (%s) on %s", player.Name, choice, mapId)
 	DeathService.Respawned:Fire(player)
 end
@@ -300,13 +350,130 @@ local function onDeadline(player: Player, token: number)
 	respawn(player, token, "city")
 end
 
--- Opens the choice now (paid respawn) and moves the deadline.
+-- walka-F: the countdown ended: a place picked during it acts now (unless the player waits for a Cleric).
+local function onCountdown(player: Player, token: number)
+	local state = pending[player]
+	if not state or state.token ~= token or state.busy then
+		return
+	end
+	local left = state.respawnAt - Workspace:GetServerTimeNow()
+	if left > 0.05 then
+		task.delay(left, onCountdown, player, token) -- moved (never later today, kept for safety)
+		return
+	end
+	local chosen: Respawn.Choice? = state.chosen
+	if chosen and not state.waiting then
+		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+		local price = if chosen == "here" and state.place == "here"
+			then Respawn.hereCost(if character then character.level else 1, nil)
+			else 0
+		if price > 0 and (not character or (character.gold or 0) < price) then
+			chosen, price = "city" :: Respawn.Choice, 0 -- spent meanwhile: the free city
+		end
+		task.spawn(respawn, player, token, chosen, price)
+	end
+end
+
+-- Opens the choice now (paid respawn) and moves the deadline; walka-F: a place picked before acts at once.
 local function openChoice(player: Player, state: Pending)
 	local now = Workspace:GetServerTimeNow()
 	state.respawnAt = math.min(state.respawnAt, now)
 	state.deadline = now + Config.DeathChoiceTimeout
 	PlayerStateService.Set(player, { "death", "respawnAt" }, state.respawnAt)
 	PlayerStateService.Set(player, { "death", "deadline" }, state.deadline)
+	onCountdown(player, state.token)
+end
+
+-- walka-F: a party ally with Resurrection on the skill bar, alive and within Config.DeathRecap.clericRange of the body.
+local function clericNear(player: Player, state: Pending): string?
+	local position = state.position
+	if not position then
+		return nil
+	end
+	for _, member in PartyService.Allies(player) do
+		local model = member.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local char: Types.CharacterData? = if member ~= player
+				and pending[member] == nil
+				and root
+			then PlayerStateService.GetCharacter(member)
+			else nil
+		if char and root and (root.Position - position).Magnitude <= RECAP.clericRange then
+			local hotbar: { [string]: string } = char.hotbar or {}
+			for _, skillId in hotbar do
+				if skillId == "resurrection" then
+					return char.name
+				end
+			end
+		end
+	end
+	return nil
+end
+
+-- walka-F: while dead, once a second: is a Cleric near? (party allies only, at most a few per dead player)
+local function watchCleric(player: Player, token: number)
+	while true do
+		local state = pending[player]
+		if not state or state.token ~= token or state.busy then
+			return
+		end
+		local name = clericNear(player, state)
+		if name ~= state.cleric then
+			state.cleric = name
+			PlayerStateService.Set(player, { "death", "cleric" }, name)
+		end
+		task.wait(1)
+	end
+end
+
+-- walka-F: one blow taken, for the death recap.
+local function blowKey(monster: any, blowId: string): string?
+	local bossId = if type(monster) == "table" and monster.isBoss and monster.def then monster.def.id else nil
+	for _, key in BossCast.nameKeys(bossId, blowId, nil) do
+		if Locale.has(key, "en") then
+			return key
+		end
+	end
+	return nil
+end
+
+local function onDamaged(player: Player, amount: number, source: string, attacker: any?)
+	if amount <= 0 or pending[player] then
+		return
+	end
+	local hit: DeathRecap.Hit = { at = Workspace:GetServerTimeNow(), amount = amount, kind = "other" }
+	if source == "monster" and type(attacker) == "table" and attacker.def then
+		hit.kind = "monster"
+		hit.who = if attacker.entity then attacker.entity.id else tostring(attacker)
+		local ok, nameKey = pcall(function()
+			return attacker:Name()
+		end)
+		hit.nameKey = if ok and type(nameKey) == "string" then nameKey else nil
+		hit.level = if attacker.stats then attacker.stats.level else nil
+		hit.rank = if attacker.isBoss then "boss" else (attacker.variant or "normal")
+		local combat = combatService()
+		local blow = combat and combat.CurrentBlow()
+		if blow then
+			hit.blowKey = blowKey(attacker, blow.id)
+			hit.area = blow.area
+		end
+	elseif source == "pvp" and typeof(attacker) == "Instance" and attacker:IsA("Player") then
+		local char: Types.CharacterData? = PlayerStateService.GetCharacter(attacker)
+		hit.kind = "player"
+		hit.who = tostring(attacker.UserId)
+		hit.name = if char then char.name else attacker.DisplayName
+		hit.level = if char then char.level else nil
+	elseif source ~= "admin" and source ~= "world" and source ~= "unknown" and source ~= "intercept" then
+		-- a lasting effect (poison, burn, bleed...): StatusEffectService passes its kind as the source
+		hit.kind = "effect"
+		hit.blowKey = if Locale.has(`effect.{source}`, "en") then `effect.{source}` else nil
+	end
+	local ring = rings[player]
+	if not ring then
+		ring = {}
+		rings[player] = ring
+	end
+	DeathRecap.push(ring, hit, RECAP)
 end
 
 local function onDied(player: Player, source: string)
@@ -321,6 +488,8 @@ local function onDied(player: Player, source: string)
 		humanoid.Health = 0
 	end
 	StatusEffectService.CleanseOnDeath(player)
+	CharacterService.PlayDeathFall(player) -- walka-F: the body falls (no broken joints)
+	setProtected(player, false)
 
 	tokenCounter += 1
 	local token = tokenCounter
@@ -337,20 +506,35 @@ local function onDied(player: Player, source: string)
 		deadline = now + delay + Config.DeathChoiceTimeout,
 		busy = false,
 		bloodMoon = blocked,
+		place = "here",
+		chosen = nil,
+		waiting = false,
+		cleric = nil,
 	}
+	-- walka-F: what "here" really is, measured once (the respawn measures again and charges only the real death spot)
+	local map = Maps.get(mapId)
+	state.place = if map and map.biome == "dungeon" then "entrance" else (placeHere(state))
+	state.cleric = clericNear(player, state)
+	local recap = DeathRecap.build(rings[player] or {}, now, source, character.level, RECAP)
+	rings[player] = nil
 	pending[player] = state
 	PlayerStateService.Set(player, { "death" }, {
 		diedAt = now,
 		respawnAt = state.respawnAt,
 		deadline = state.deadline,
 		cost = Config.RespawnNowCost,
-		dungeon = (Maps.get(state.mapId) or {} :: any).biome == "dungeon",
-		hereCost = Respawn.hereCost(character.level, (Maps.get(state.mapId) or {} :: any).biome),
+		dungeon = (map or {} :: any).biome == "dungeon",
+		hereCost = if state.place == "here" then Respawn.hereCost(character.level, nil) else 0,
 		bloodMoon = if blocked then true else nil,
+		place = state.place,
+		cleric = state.cleric,
+		recap = recap,
 	})
 	log:info("%s died (%s), choice in %.1f s", player.Name, source, delay)
 	QuestEvents.fire(player, "death", { source = source }) -- owner 2026-12-09: the statistics book counts deaths
+	task.delay(delay, onCountdown, player, token)
 	task.delay(delay + Config.DeathChoiceTimeout, onDeadline, player, token)
+	task.spawn(watchCleric, player, token)
 end
 
 -- RespawnChoice(choice): after the countdown (or a paid skip) the player picks "city" or "here".
@@ -362,21 +546,50 @@ local function onChoice(player: Player, choice: string): (boolean, string?)
 	if choice ~= "city" and choice ~= "here" then
 		return false, "error.badRequest"
 	end
-	if Workspace:GetServerTimeNow() < state.respawnAt - 0.25 then
-		return false, "death.error.wait"
-	end
 	if state.busy then
 		return false, "error.wrongPhase"
 	end
 	local price = 0
-	if choice == "here" then
+	if choice == "here" and state.place == "here" then
 		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
-		price = Respawn.hereCost(if character then character.level else 1, (Maps.get(state.mapId) or {} :: any).biome)
+		price = Respawn.hereCost(if character then character.level else 1, nil)
 		if price > 0 and (not character or (character.gold or 0) < price) then
 			return false, "death.error.gold"
 		end
 	end
+	if Workspace:GetServerTimeNow() < state.respawnAt - 0.25 then
+		-- walka-F (one step): picked during the countdown, acts when it ends; a pick ends waiting for a Cleric
+		state.chosen = choice :: Respawn.Choice
+		state.waiting = false
+		PlayerStateService.Set(player, { "death", "chosen" }, choice)
+		PlayerStateService.Set(player, { "death", "waiting" }, nil)
+		return true, nil
+	end
 	task.spawn(respawn, player, state.token, choice :: Respawn.Choice, price)
+	return true, nil
+end
+
+-- walka-F: "Wait" for the Cleric: no place acts by itself, the auto return to the city moves to waitSeconds from now.
+local function onWait(player: Player): (boolean, string?)
+	local state = pending[player]
+	if not state then
+		return false, "death.error.notDead"
+	end
+	if state.busy then
+		return false, "error.wrongPhase"
+	end
+	if state.cleric == nil then
+		return false, "death.error.noCleric"
+	end
+	if state.waiting then
+		return true, nil -- the wait extends the deadline once, not on every press
+	end
+	state.waiting = true
+	state.chosen = nil
+	state.deadline = math.max(state.deadline, Workspace:GetServerTimeNow() + RECAP.waitSeconds)
+	PlayerStateService.Set(player, { "death", "waiting" }, true)
+	PlayerStateService.Set(player, { "death", "chosen" }, nil)
+	PlayerStateService.Set(player, { "death", "deadline" }, state.deadline)
 	return true, nil
 end
 
@@ -399,6 +612,7 @@ function DeathService.Revive(player: Player, hpPct: number): boolean
 		ResourceService.SetHp(player, maxHp * math.clamp(hpPct, 1, 100) / 100)
 		CharacterService.Respawn(player, at or DeathService.SpawnCFrame(state.mapId, nil), state.mapId)
 		StatusEffectService.ApplyRespawnShield(player)
+		setProtected(player, true)
 		DeathService.Respawned:Fire(player)
 	end)
 	return true
@@ -486,12 +700,15 @@ function DeathService.Init(registry)
 	WorldService = registry.Get("WorldService")
 	MonetizationService = registry.Get("MonetizationService")
 	StatusEffectService = registry.Get("StatusEffectService")
+	PartyService = registry.Get("PartyService")
 end
 
 function DeathService.Start()
 	ResourceService.Died:Connect(onDied)
 	Net.Handle("RespawnNow", respawnNow)
 	Net.Handle("RespawnChoice", onChoice)
+	Net.Handle("DeathWait", onWait)
+	ResourceService.Damaged:Connect(onDamaged)
 
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		pending[player] = nil
@@ -501,6 +718,8 @@ function DeathService.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		pending[player] = nil
+		rings[player] = nil
+		protectToken[player] = nil
 	end)
 end
 

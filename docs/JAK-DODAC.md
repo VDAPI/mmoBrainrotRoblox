@@ -18,7 +18,7 @@
   `{ key, flat, pct }`, a po zmianie `StatService.Invalidate(player)`. EXP zawsze przez `LevelService.GiveExp`,
   obrażenia/leczenie przez `ResourceService`.
 - **Komenda admina** (S23): wpis w `Data/AdminCommands.luau` (kategoria, schemat argumentów) + `run` w module kategorii
-  `src/server/Admin/<Kategoria>.luau` + klucz `admin.usage.<nazwa>` (PL i EN). Panel (F2) pokaże ją sam.
+  `src/server/Admin/<Kategoria>.luau` + klucz `admin.usage.<nazwa>` (PL i EN). Panel (F8) pokaże ją sam.
 - **Nowy potwór / boss** (S24): wpis w `Data/MonsterLooks.luau` (plan, kolory, części; wariant regionalny przez
   `inherit`); test pilnuje budżetu części i unikalności w regionie. Podgląd: `/mobviz <id>` albo
   `lune run tools/lookdump.luau out.json <id>` + `docs/miasto/tools/render3d.py`. Prawdziwy model: `docs/ASSETS.md`.
@@ -655,3 +655,22 @@ Typy `packLeader`, `defend`, `track`, `mechanic`, `miniboss` (opis pól: `Data/Q
 Punkt: `anchor` albo `map` + `x`/`z` albo `area`; `track`/`mechanic` biorą `anchors` (istniejące kotwice `QUEST_ANCHORS`),
 `n` = `#anchors + 1` (trop) / `#anchors` (mechanika) / 1 (przywódca, mini-boss) / liczba fal. Imię wroga `name` = klucz
 `quest.foe.<id>` w pl/en. Potem `lune run tools/audit_quest_kills.luau` (walidacja), `tools/quest_budget.luau`, wiki.
+Walka w fazach (Q-fabula): `miniboss` z `phases = { { at = 0.66, guard = "iceElemental", guards = 3, shield = true,
+say = "quest.<id>.phase2" }, ... }` (progi HP malejąco w (0,1), `guards` 1–6; `shield` = boss nietykalny, dopóki żyją
+strażnicy; `QuestEncounterService.stepPhases`). Cel po innym: `after = <indeks celu>` (kotwica otwiera się dopiero po nim,
+`SideQuests.waiting`). Pomocniki w `Data/Quests/Main`: `pack`, `miniboss`, `defend`, `track`, `mechanic`, `after`, `mira`.
+
+## Cały budynek z Blendera w mieście (2026-12-16)
+Model z własnym terenem, NPC i światłami (kuźnia, koszary): sekcja `tools/kit/town_models.py` dla jego `build.py`
+(siatka gruntu, obrys `core`, kolizja, światła, NPC, tabliczka, dojście, siatki do ukrycia), wpis w
+`Data/Town/models.luau` (budynek `id`, model, `x`/`z`/`y`/`rot`, `blend`, `special`, co z planu znika: `clear`, nowe
+`streets`), potem `python3 tools/kit/town_models.py ... --glb <do_wgrania>`, `lune run tools/town_lamps.luau`, wiki
+`npm run data`. Opis: `docs/wyglad/BLENDER-MAPA.md` → „Całe budynki”.
+
+## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
+- Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz
+  miejsce w `Data/QuestPlaces` (`<kraina>.<miejsce>`: `site` / `spot` / `town` / `anchor` / `cave` + `dx`/`dz`, albo
+  `x`/`z`, trasa eskorty `<kraina>.route.<nazwa>` z `path`) i użyj go: `reachAt(id, r, place)` (Main/Side),
+  `Talk.hintAt(id, place)`, `Talk.escortAt(npc, id, r, place, routeId)`, `Talk.joinAt(Talk.follow(...), id)`, spotkanie
+  `{ at = id }`. Dopisz linię miejsca do `BEFORE` w `tests/questplace.spec`; `lune run tools/quest_places.luau` = 0 gołych.
+||||||| 4eff9011

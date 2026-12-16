@@ -156,19 +156,21 @@ T.describe("Fury: Rage (S143)", function()
 		T.expect(spent).toBe(0)
 	end)
 
-	T.it("Fury only from Rage: Battle Rhythm alone gives none, with Rage it raises the cap", function()
-		local rhythm = { berserker_scars = 1, berserker_wounds = 1, berserker_rhythm = 3 }
+	-- drzewka 2.0: Call of Blood (Berserker trunk row 1) raises Rage's cap; its Fury without Rage (furyAny) is not in
+	-- this furyMax / rage cap (Logic/Fury.cap's furyAny argument)
+	T.it("Fury from Rage: Call of Blood alone gives no Rage Fury, with Rage it raises the cap", function()
+		local rhythm = { berserker_wounds = 1, berserker_bloodCall = 3 }
 		T.expect(capOf(warrior(30, "axe2h", { twohand = {} }, rhythm), "axe2h")).toBe(0)
 		local rage = (SkillData.get("rage") :: any).values.fury
 		T.expect(capOf(warrior(30, "axe2h", { twohand = { rage = 1 } }, {}), "axe2h")).toBe(rage)
-		T.expect(capOf(warrior(30, "axe2h", { twohand = { rage = 1 } }, rhythm), "axe2h")).toBe(RULES.maxStacks)
-		-- every rank of Battle Rhythm counts above Rage's stacks (no rank lost to the clamp)
+		T.expect(capOf(warrior(30, "axe2h", { twohand = { rage = 1 } }, rhythm), "axe2h")).toBe(rage + 3)
+		-- every rank of Call of Blood counts above Rage's stacks (no rank lost to the clamp)
 		local caps = {}
 		for rank = 1, 3 do
-			local nodes = { berserker_scars = 1, berserker_wounds = 1, berserker_rhythm = rank }
+			local nodes = { berserker_wounds = 1, berserker_bloodCall = rank }
 			caps[rank] = capOf(warrior(30, "axe2h", { twohand = { rage = 1 } }, nodes), "axe2h")
 		end
-		T.expect(caps).toEqual({ rage + 2, rage + 3, RULES.maxStacks })
+		T.expect(caps).toEqual({ rage + 1, rage + 2, rage + 3 })
 		-- Rage is of the two-handed pool: a one-handed weapon has no Fury even with the bought ranks there
 		T.expect(capOf(warrior(30, "sword1h", { twohand = { rage = 1 } }, rhythm), "sword1h")).toBe(0)
 		-- below its unlock (20) Rage has no rank

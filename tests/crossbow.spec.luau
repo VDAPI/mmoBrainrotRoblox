@@ -166,14 +166,16 @@ T.describe("Snare and Dead Eye (S144)", function()
 end)
 
 T.describe("Hunter pools: the model's mirror (S144)", function()
-	T.it("Toxic Tips: the tip poison in the Crossbow's fight, none with the bow", function()
+	-- Hunter A P8: the Drzewka 2.0 Venom Tips (lowca/A/PROJEKT §2) poison with the bow too, one stack a hit against the
+	-- crossbow's two, so the bow's tip poison is the smaller one (was: none with the bow)
+	T.it("Toxic Tips: the tip poison in the Crossbow's fight, less with the bow", function()
 		local poacher = SkillModel.build("trapper.poacher", "Hunter") :: any
 		local one = { B.monster(B.GENERIC, 45) }
 		local crossbowFight = SkillModel.fight(SkillModel.player(poacher, 45), { targets = one, unlimited = true })
 		T.expect((crossbowFight.by[RULES.tipKey] or 0) > 0).toBe(true)
 		local bow = SkillModel.withWeapon(poacher, "bow", "quiver")
 		local bowFight = SkillModel.fight(SkillModel.player(bow, 45), { targets = one, unlimited = true })
-		T.expect(bowFight.by[RULES.tipKey]).toBeNil()
+		T.expect((bowFight.by[RULES.tipKey] or 0) < crossbowFight.by[RULES.tipKey]).toBe(true)
 	end)
 
 	T.it("Dead Eye and the Executioner's Bolt raise the damage they promise", function()

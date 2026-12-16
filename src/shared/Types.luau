@@ -252,6 +252,7 @@ export type CharacterData = {
 	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
 	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
+	autoSkills: { string }?, -- walka-A: skills Auto Hunt casts by itself (marked "A" on the bar, at most 3)
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item
@@ -290,7 +291,8 @@ export type CharacterData = {
 	-- S11: main = the accepted story quest, daily = contracts.
 	quests: {
 		-- S102: `used` = anchors already counted by the `use` objectives of the active story quest (nil = none)
-		main: { id: string, progress: { number }, used: { string }? }?,
+		-- Q-nagrody: `choice` = the rolled reward items of a story quest with reward.choice (rolled once it is complete)
+		main: { id: string, progress: { number }, used: { string }?, choice: { ItemInstance }? }?,
 		-- number of story quests before the next one in `Main.list` order; derived from `mainLast` / `main` on load
 		-- (S102)
 		mainDone: number,
@@ -337,6 +339,9 @@ export type CharacterData = {
 		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") and the followed ones ("Śledź") as quest keys; nil =
 		-- the story led and nothing else followed (no migration, QuestFocus.read cleans it)
 		focus: { lead: string?, follow: { string }? }?,
+		-- Q-dziennik: when each story / side / boss quest was first handed in (quest id -> unix seconds), for the
+		-- journal's chronicle; written on hand-in only (no migration: older hand-ins have no date)
+		chronicle: { [string]: number }?,
 	},
 	guildId: string?,
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
@@ -612,6 +617,7 @@ export type Settings = {
 	mapCloseOnWalk: boolean, -- S25: the world map closes after "Walk"
 	mapHide: { string }, -- owner 2026-10-20: hidden world map symbol categories (Logic/MapMarkers)
 	barks: boolean, -- S101b: NPC comments during quests (BarkController)
+	questGuideFull: boolean, -- R01 znaczniki: the arrow and trail past the story guide's level (default: the diamond)
 	robloxAvatar: boolean, -- S132: the player's Roblox avatar (standard R15 scales) instead of the class look
 	whispers: string, -- S133: "all" | "friends" (friends and guild mates only)
 	tradeFrom: string, -- audit 2026-12-15 (handel P6): "all" | "friends" (friends and guild mates) | "none"
@@ -621,7 +627,7 @@ export type Settings = {
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
 	petRing: boolean, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (Hud/PetRing)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
-	cameraMode: string, -- W01: "free" | "top" (CameraController)
+	cameraMode: string, -- W01: "free" | "top" (CameraController); walka-G: "auto" for a new account
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
 	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)

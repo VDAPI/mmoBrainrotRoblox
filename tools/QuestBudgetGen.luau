@@ -303,9 +303,12 @@ end
 -- and tools/balance_report.luau writes them into docs/BALANS.md ("Audyt questów (S109)"). One source of truth: `rows`.
 
 -- The audit targets: measuring tools, not game numbers (like the S87 targets G1-G13 in the tests).
+-- Q-fabula (2026-12-15): the total follows the sum of TARGET (0.30 until the story went 10% -> 14%)
+local TARGET_SUM = BudgetData.TARGET.contract + BudgetData.TARGET.main + BudgetData.TARGET.side + BudgetData.TARGET.boss
 Gen.AUDIT = table.freeze({
-	-- TARGET sums to 0.30; +-10% on the total holds the rounding and the rhythm of the quests (T-QB1)
-	total = { 0.27, 0.33 },
+	-- TARGET sums to 0.36 (Q-poboczne side 8%, Q-fabula story 14%); +-10% on the total holds the rounding and the rhythm of
+	-- the quests (T-QB1)
+	total = { TARGET_SUM * 0.9, TARGET_SUM * 1.1 },
 	-- the contract is a formula (TARGET.contract x expToNext), so its band is narrow (T-QB2, T-QB4)
 	contract = { 0.105, 0.125 },
 	-- the story (S102 settleStory) and the side quests (S106 settleBands) are a band share by construction, rounded
@@ -316,8 +319,9 @@ Gen.AUDIT = table.freeze({
 	-- the asserted bands (1-19 is the frozen Meadows, T-QB4)
 	bands = { { 20, 44 }, { 45, 69 }, { 70, 99 } },
 	-- T-QB3: the centred moving mean of the `all` total over `window` levels (clipped at the band's edges), L 21..97
+	-- (Q-poboczne 2026-12-15: side 6 -> 8% (SPOJNE §1) lifts every level by 2 points: the top 0.50 -> 0.52)
 	window = 5,
-	moving = { 0.15, 0.50 },
+	moving = { 0.15, 0.52 },
 	movingLevels = { 21, 97 },
 	-- T-QB5: no level clamped; monsterExpMul on 20..99 in `mul`; a step between neighbours of one band <= `jump`
 	mul = { 0.55, 1.00 },

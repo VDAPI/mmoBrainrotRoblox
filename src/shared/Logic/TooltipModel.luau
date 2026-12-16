@@ -1545,7 +1545,7 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	elseif use and use.kind == "potion" and use.resource then
 		b.add(
 			"effect",
-			Locale.T(`tooltip.restores.{use.resource}`, { amount = Format.number(use.amount or 0) }, lang),
+			Locale.T(`tooltip.restores.{use.resource}`, { pct = Format.number(use.pct or 0) }, lang),
 			"dark",
 			{ font = "bold" }
 		)
@@ -2406,7 +2406,7 @@ function TooltipModel.statLine(item: ItemInstance, def: ItemDef?, lang: string?)
 	else
 		local use = d.use
 		if use and use.kind == "potion" and use.resource then
-			return Locale.T(`tooltip.restores.{use.resource}`, { amount = Format.number(use.amount or 0) }, language)
+			return Locale.T(`tooltip.restores.{use.resource}`, { pct = Format.number(use.pct or 0) }, language)
 		elseif use and use.kind == "fullElixir" then
 			return Locale.T("tooltip.fullElixir.effect", nil, language)
 		elseif use and use.kind == "strange" and use.target and Experiments.get(use.target) then

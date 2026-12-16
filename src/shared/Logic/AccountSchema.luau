@@ -84,6 +84,7 @@ function AccountSchema.accountTemplate(): AccountData
 			mapCloseOnWalk = true,
 			mapHide = {}, -- owner 2026-10-20: hidden world map symbol categories (Logic/MapMarkers; reconcile)
 			barks = true, -- S101b: NPC comments during quests (reconcile adds it to old accounts)
+			questGuideFull = false, -- R01 znaczniki: full guidance past the story guide's level (reconcile)
 			robloxAvatar = false, -- S132: "Show my Roblox avatar" (reconcile adds it to old accounts)
 			whispers = "all", -- S133: whispers from everyone or only friends and guild mates (reconcile)
 			tradeFrom = "all", -- audit 2026-12-15 (handel P6): trade invitations from all / friends and guild / none
@@ -93,7 +94,9 @@ function AccountSchema.accountTemplate(): AccountData
 			fightCard = true, -- S134f: the small after-fight card for Elite II and Invasion (reconcile)
 			petRing = true, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (reconcile)
 			clickMove = true, -- owner 2026-12-09: left click on the ground walks there (reconcile)
-			cameraMode = "free", -- W01: free camera or from above (reconcile)
+			-- W01: free camera or from above (reconcile). walka-G: a new account starts "auto" = from above on a touch
+			-- screen, free on PC (CameraController); older accounts keep their "free".
+			cameraMode = "auto",
 			appearOffline = false, -- S150: "Appear offline" (reconcile)
 			friendJoin = "friends", -- S150: who may join my server: friends or nobody (reconcile)
 			finderChat = true, -- 2026-12-15: the chat line of a matching party finder listing (reconcile)
@@ -212,6 +215,7 @@ function AccountSchema.characterTemplate(): CharacterData
 		treeVersion = {},
 		buildSlot = 1,
 		reworkNotice = false,
+		autoSkills = {}, -- walka-A (reconcile adds it to old characters, no migration)
 		potionBar = {},
 		equipment = {},
 		inventory = {},

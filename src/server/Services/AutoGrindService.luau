@@ -14,9 +14,17 @@
 -- ranking). A target sent by the client while hunting is the player taking over: the hunt ends ("manual").
 -- Registers the UseGuards reason "bossNear" (a living Elite II or boss within Config.AutoGrind.bossRadius) and the use
 -- handler of the Scroll of the Hunt (use.kind "autoGrind").
+-- walka-A (audit walka-autoatak P4/P5, walka-cel P3, SPOJNE pkt 16; owner 2026-12-15):
+--   * the hunt casts the skills marked "A" on the bar (character.autoSkills, MarkAutoSkill, at most 3; Logic/AutoGrind
+--     skillAllowed / skillWanted) through SkillService.Cast at the target in reach, one try per step in turn; a skill the
+--     player casts by hand helps the hunt and never ends it (the client sends no target then);
+--   * a new target is taken only in line of sight (one raycast per candidate, only on the steps that choose one), unless
+--     it hits the player;
+--   * the end sends AutoGrindSummary (time, kills, EXP, gold, the stop, the time left) for the end-of-hunt card.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
@@ -29,6 +37,7 @@ local Log = require(Shared.Util.Log)
 local Lure = require(Shared.Logic.Lure)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
+local SkillData = require(Shared.Data.Skills)
 local Types = require(Shared.Types)
 local UseBlocks = require(Shared.Logic.UseBlocks)
 local UseGuards = require(script.Parent.Parent.UseGuards)
@@ -49,6 +58,7 @@ local AutoGrindService = {
 		"PartyService",
 		"PotionService",
 		"AutoPotionService",
+		"SkillService",
 	},
 }
 
@@ -63,6 +73,7 @@ local ZoneService: any
 local PartyService: any
 local PotionService: any
 local AutoPotionService: any
+local SkillService: any
 
 type Run = {
 	area: string,
@@ -79,6 +90,8 @@ type Run = {
 	lastTick: number, -- os.clock()
 	saveAt: number, -- os.clock()
 	manual: boolean,
+	tally: AutoGrind.Tally, -- walka-A: the end-of-hunt card
+	skillTurn: number, -- walka-A: which marked skill is tried next
 }
 
 local runs: { [Player]: Run } = {}
@@ -139,8 +152,36 @@ local function fightsElites(player: Player): boolean
 	return type(settings) == "table" and settings.autoGrindElite == true
 end
 
--- The ground's monsters around the player as Logic/AutoGrind candidates.
-local function candidates(player: Player, position: Vector3): { AutoGrind.Candidate }
+-- walka-A: whether nothing solid stands between the player's eyes and the monster (characters and monsters are seen
+-- through, like parts that do not collide).
+local sightParams = RaycastParams.new()
+sightParams.FilterType = Enum.RaycastFilterType.Exclude
+sightParams.RespectCanCollide = true
+
+local function inSight(from: Vector3, monster: any): boolean
+	local root = monster.root
+	if not root or root.Parent == nil then
+		return true
+	end
+	local exclude: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(exclude, other.Character)
+		end
+	end
+	local folder = Workspace:FindFirstChild("Monsters")
+	if folder then
+		table.insert(exclude, folder)
+	end
+	sightParams.FilterDescendantsInstances = exclude
+	local eye = from + Vector3.new(0, 1.5, 0)
+	local hit = Workspace:Raycast(eye, root.Position - eye, sightParams)
+	return hit == nil or (monster.model ~= nil and hit.Instance:IsDescendantOf(monster.model))
+end
+
+-- The ground's monsters around the player as Logic/AutoGrind candidates. walka-A: `sight` measures line of sight (only
+-- when a new target is chosen).
+local function candidates(player: Player, position: Vector3, sight: boolean): { AutoGrind.Candidate }
 	local out: { AutoGrind.Candidate } = {}
 	local fightElite = fightsElites(player)
 	for _, monster in MonsterService.Near(position, Config.AutoGrind.seekRadius + 30) do
@@ -164,6 +205,7 @@ local function candidates(player: Player, position: Vector3): { AutoGrind.Candid
 			distance = (monster:Position() - position).Magnitude,
 			fightsOther = fightsOther,
 			attacksMe = monster.target == player,
+			visible = if sight and monster.target ~= player then inSight(position, monster) else nil,
 		})
 	end
 	return out
@@ -186,6 +228,15 @@ local function finish(player: Player, stop: AutoGrind.StopReason?, blockReason: 
 		local key = if stop then AutoGrind.stopKey(stop, blockReason) else "autoGrind.off"
 		Net.Fire(player, "Toast", key, nil, "info")
 		Analytics.custom(player, `AutoGrindStop_{stop or "off"}`, 1)
+		-- walka-A: the end-of-hunt card (the stop's text key, nil = switched off)
+		local summary = AutoGrind.summary(
+			run.tally,
+			os.clock(),
+			if stop then key else nil,
+			AutoGrind.left(stateOf(player), os.time()),
+			if run.nameKey then `@{run.nameKey}` else run.area
+		)
+		Net.Fire(player, "AutoGrindSummary", summary)
 	end
 end
 
@@ -200,6 +251,44 @@ local function runtimeOf(run: Run, state: AutoGrind.State?, now: number): Types.
 		left = AutoGrind.left(state, now),
 		todayLeft = AutoGrind.todayLeft(state, now),
 	}
+end
+
+-- walka-A: one try per step of the next marked skill (in turn) that suits now, at `monster` when it is in the
+-- skill's reach; SkillService.Cast checks the rank, cooldowns, the cost and the rest (a refused cast waits a step).
+local function castMarked(
+	player: Player,
+	run: Run,
+	character: Types.CharacterData,
+	position: Vector3,
+	monster: any,
+	hpPct: number
+)
+	local marked = character.autoSkills
+	if type(marked) ~= "table" or #marked == 0 then
+		return
+	end
+	local at = monster:Position()
+	local distance = Vector3.new(at.X - position.X, 0, at.Z - position.Z).Magnitude
+	for offset = 0, #marked - 1 do
+		local index = (run.skillTurn + offset) % #marked + 1
+		local def = SkillData.get(marked[index])
+		if def and def.class == character.class and AutoGrind.skillWanted(def.type, hpPct) then
+			local reach = (def.range or def.radius or def.length or 6) + 3
+			local onTarget = def.target == "enemy" or def.target == "point"
+			if not onTarget or distance <= reach then
+				local ok = SkillService.Cast(
+					player,
+					def.id,
+					if def.target == "enemy" then monster.entity.id else nil,
+					if def.target == "point" or def.type == "cone" or def.type == "line" then at else nil
+				)
+				if ok then
+					run.skillTurn = index
+					return
+				end
+			end
+		end
+	end
 end
 
 -- One hunting step of `player`.
@@ -241,7 +330,7 @@ local function step(player: Player)
 	local missing = ResourceService.Missing(player, "hp")
 	local max = hp + missing
 	local capacity = InventoryService.CapacityOf(character, player)
-	local list = candidates(player, position)
+	local list = candidates(player, position, run.target == nil)
 	local stop: AutoGrind.StopReason?, blockReason: string? = AutoGrind.stopReason({
 		blocked = UseGuards.first(player, UseBlocks.LISTS.autoGrind),
 		dead = ResourceService.IsDead(player),
@@ -311,6 +400,11 @@ local function step(player: Player)
 		CombatService.SetServerTarget(player, monster.entity.id)
 	end
 
+	-- walka-A: a marked skill at the target in reach
+	if monster and monster.entity then
+		castMarked(player, run, character, position, monster, if max > 0 then hp / max * 100 else 100)
+	end
+
 	-- no target: the next group of the round over the whole ground
 	if not monster then
 		local here = { x = position.X, z = position.Z }
@@ -377,6 +471,8 @@ local function start(player: Player): (boolean, string?)
 		lastTick = clock,
 		saveAt = clock + Config.AutoGrind.saveEvery,
 		manual = false,
+		tally = AutoGrind.newTally(clock),
+		skillTurn = 0,
 	}
 	runs[player] = run
 	PlayerStateService.Set(player, { "account", "autoGrind" }, AutoGrind.rollDay(data.autoGrind, now))
@@ -459,6 +555,7 @@ function AutoGrindService.Init(registry)
 	PartyService = registry.Get("PartyService")
 	PotionService = registry.Get("PotionService")
 	AutoPotionService = registry.Get("AutoPotionService")
+	SkillService = registry.Get("SkillService")
 	InventoryService.UseHandlers.autoGrind = function(player: Player, index: number)
 		return useScroll(player, index)
 	end
@@ -471,6 +568,13 @@ function AutoGrindService.Init(registry)
 				finish(player, "manual")
 			end
 		end,
+		rewarded = function(player: Player, exp: number, gold: number)
+			local run = runs[player]
+			if run then
+				run.tally.exp += exp
+				run.tally.gold += gold
+			end
+		end,
 	})
 end
 
@@ -479,12 +583,30 @@ function AutoGrindService.Start()
 	Net.Handle("AutoGrind", function(player: Player, on: boolean)
 		return toggle(player, on == true)
 	end)
+	-- walka-A: mark / unmark a skill of the player's class for the hunt (at most Config.AutoGrind.autoSkills)
+	Net.Handle("MarkAutoSkill", function(player: Player, skillId: string, on: boolean): (boolean, string?)
+		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+		local def = SkillData.get(skillId)
+		if not character or not def or def.class ~= character.class then
+			return false, "error.badRequest"
+		end
+		if on and not AutoGrind.skillAllowed(def.type) then
+			return false, "autoGrind.error.skillKind"
+		end
+		local list = AutoGrind.markSkill(character.autoSkills, skillId, on == true)
+		if not list then
+			return false, "autoGrind.error.skillMax"
+		end
+		PlayerStateService.Set(player, { "character", "autoSkills" }, list)
+		return true, nil
+	end)
 	CombatService.MonsterKilled:Connect(function(info: any, credit: { Player })
 		local clock = os.clock()
 		for _, player in credit do
 			local run = runs[player]
 			if run then
 				run.lastKill = clock
+				run.tally.kills += 1
 			end
 		end
 		for _, run in runs do

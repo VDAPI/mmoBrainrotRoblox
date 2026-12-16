@@ -22,6 +22,7 @@ local PathsData = require("../Data/Paths")
 local SkillCurves = require("../Data/SkillCurves")
 local SkillData = require("../Data/Skills")
 local Stats = require("../Data/Stats")
+local Sun = require("./Sun")
 local TableUtil = require("../Util/TableUtil")
 
 type SkillDef = SkillData.SkillDef
@@ -325,6 +326,14 @@ function Skills.effective(
 	if behaviour.channelMove then
 		-- S79: channel rules read the definition (Logic/Channel.stops: a channel with channelMove survives moving)
 		def.channelMove = behaviour.channelMove
+	end
+	-- Kapłan A (pakiet B, Logic/Sun): Flare / Halo cast the circle on an aimed point; Zenith holds the ray as a beam
+	if type(behaviour.centerOnTarget) == "number" then
+		def.target = "point"
+		def.range = behaviour.centerOnTarget
+	end
+	if behaviour.beam and def.type == "projectile" then
+		Sun.asBeam(def)
 	end
 	return def :: SkillDef, behaviour
 end

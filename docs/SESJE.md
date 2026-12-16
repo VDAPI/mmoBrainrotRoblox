@@ -13633,6 +13633,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Dla właściciela:** domyślne wartości do potwierdzenia: co 3 h / 45 min, miasto 1/3 wizyt, ceny sprzętu (360 / 1080 ×
   poziom złota, Legendarny 400 Znaków), barwnik 12 000 złota, limity 1 na sprzęt. Bez przeglądu w Studio (wóz stoi na
   ziemi pod środkiem, na pochyłości może lekko wisieć).
+
 ### walka-wk: walka Wojownika i Kapłana „wow” (właściciel 2026-10-20)
 - **Efekty:** `src/client/Vfx/WkFx.luau` (21 składników `wk*`: uderzenia w ziemię z kolcami i odłamkami, pęknięcia,
   szarża z pyłem i liniami pędu, tarcza mocy, pierścienie uderzeń, krytyk, wir, okrzyk, nowa, słup światła, aureola
@@ -17022,6 +17023,19 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
 
+## 2026-12-15 Drzewka 2.0: Wojownik wariant A (integracja danych i haków)
+- Scalone `drzewka/wojownik-dane` (TreeDef, 102 węzły, teksty, tytuły, `tools/tree_check.luau`) i `drzewka/wojownik-haki`
+  (11 haków walki, `WarriorService`, Pojedynek `duel`) na silniku 2.0.
+- `soon` w `Logic/Paths.activeNodes` i `PathView.tree` (`paths.error.soon`), test odbiorców haków pomija `soon`;
+  `art/zespol/drzewka/wojownik/BRAKI-HAKOW.md` (55 węzłów).
+- Testy: stare S75 Wojownika z `paths.spec` → `tree.spec` („the Warrior, variant A”: kształt, Blok / Parowanie, buildy,
+  Pojedynek, `soon`, liczby z `WarriorRules`, migracja starych węzłów); `paths.spec` / `balance.spec` rozumieją klasy
+  w nowym modelu. Balans: klucze buildów, fixture 1–20 (klucze Wojownika), `balance_paths.json` (klucze Wojownika),
+  raporty (DECYZJE).
+- Pliki: `src/shared/Data/Paths/{Warrior,Types}.luau`, `Logic/{Paths,PathView}.luau`, Localization pl/en,
+  `tests/{tree,paths,balance}.spec.luau`, `tests/{Balance,BalanceTables,SkillModel}.luau`, `tests/fixtures/balance_*.json`,
+  `tools/balance_reasons.luau`, `docs/zespol/drzewka/KONTRAKT.md`.
+
 ## ALCH-1: alchemia, pakiet 1 „trzej alchemicy” (2026-12-15, gałąź alch/mistrzowie)
 - Dane: `Data/Recipes` (`npc`, `NPC_GROUPS`, `groupsOf`, `ORDER_SIZES`, `orderSize`, `single`; Błog. V, napary, oleje,
   wymiana, zioła wg poziomu), `Data/Blessings` (`OILS`, `OIL_VALUE`, `OIL_DURATION`), `Data/Items/Consumables`
@@ -17117,6 +17131,91 @@ przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `
 `QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
 błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
 `tests/petbonuses.spec.luau`.
+
+## 2026-12-15 walka-E: zasoby i tempo
+- Liczby: `Data/Stats` (odpoczynek), `Data/Items/Consumables` (% puli), `Config` (PotionCooldown 6, Lure.maxPulled 6,
+  AutoPotion.dungeonMaxPct/dungeonDelay), `Data/LevelCurves` (expToNext ×4,9, bez potionCooldown), `Data/Combat`
+  (normal hpMul 0,7, elitePairMul, levelGap*, złoto zwykłych ×0,3, normalMaterialMul), `Data/Rarities`, `WorldEvents`,
+  `WorldBoss`, `QuestBudget` (przeliczony), `Quests/*`; wpisy w `tools/balance_reasons.luau`, model `tests/Balance*`.
+- Kod: `ResourceService` (odpoczynek z narastaniem), `PotionService`, `AutoPotionService` + `Logic/AutoPotion` (loch),
+  `Logic/Potions`, `Logic/MonsterStats` (para Elit), `Logic/Loot`, `Logic/Damage` (pancerz w %, `DerivedList`).
+- UI: `Hud/PotionBar` (Z życie, X zasób klasy, błysk, „A”, licznik żółty <10, pulsujący Z), `Hud/DrinkPop`, `Hud/RestMark`
+  (⚔/☾), `Hud/LowHpVignette` (`SpawnProtected`, `LowHpPain`), `UI/PotionFeedback`, `Sfx ui.potion`.
+
+### walka-D: potwory, telegrafy, statusy od elit (2026-12-15)
+- Audyty walka-ai (P1–P7), walka-telegrafy (P1–P6), walka-statusy P5. Dane: `Data/Temperaments` (nowy),
+  `Data/MonsterAbilities` (`light`), `Data/Combat` (opis uniku), `Data/Sfx` (`ui.slip`, `combat.interrupt`). Logika:
+  `Logic/MonsterMind` + `tests/monstermind.spec`.
+- Serwer: `Entities/Monster` (temperament, „!” z linią wzroku, rozstawienie co 72°, krok w tył łucznika, zryw ×1,35,
+  ucieczka, próg zmiany celu 110/130%, lekka zdolność, przerwanie czaru), `MonsterService` (wołanie sąsiedniej grupy,
+  groźba z leczenia ½ za HP), `CombatService` (statusy żywiołu od Elit, `teleCancel` z `ip`, „slip”, `alert`).
+- Klient: `Vfx/MonsterCue` (nowy: „!”, „Przerwano!”, „Wymknąłeś się!” ze śladem), `CombatFxController` (rozdział zdarzeń,
+  pękający krąg, baner tylko dla zagrożonych), `Vfx/BossCastBar` (⚡ i mosiężna ramka, czerwony „Przerwano”),
+  `Vfx/Library.telegraph` i `SkillController` (blade obrysy), `Hud/CastBar` (ikona, sekundy, bursztyn, czerwony błysk).
+
+### walka-A: cel i podstawowy atak (2026-12-15)
+- Nowe: `Controllers/TargetRingController`, `Logic/TargetCycle` (+ `tests/targetcycle.spec`). Usunięty
+  `Controllers/GroupRingController` (wiersz w `GameMenu`).
+- `TargetController` (obrys, `Engaged`, `CycleTarget`, `TargetList`, `AttackTarget`, `SelectPartyMember`, linia wzroku,
+  powrót ataku, klik w ziemię, podejście przy odpowiedzi wręcz, lista graczy Robloxa), `MonsterPlateController` +
+  `Logic/Nameplate.monster` (+ `nameplate.spec`), `Hud/TargetFrame`, `SkillController` (łowy), `CombatFxController.flash`.
+- Łowy: `Logic/AutoGrind` (+ `autogrind.spec`), `AutoGrindService` (umiejętności, raycast, podsumowanie,
+  `MarkAutoSkill`), `CombatService` (hak `rewarded`), `AutoGrindController` (okienko, bez skoku), `Hud/SkillBar` (znak A),
+  `Hud/AutoGrindButton`. Dane: `Keybinds` (attack_target, target_self, target_party1–4), `Progression` (60%),
+  `Config.AutoGrind` (stuckSeconds 60, autoSkills, healBelowPct), `UiPalette.plate.elite`, `Types`/`AccountSchema`
+  (`autoSkills`), `Net/Definitions`, teksty PL/EN, `balance_reasons`, wiki.
+
+## walka-B (2026-12-15): trafienia i reakcje
+- Przepis trafienia: `Data/HitFx` (tiers, hurt, feel, telefon), `Logic/HitFeel` + `tests/hitfeel.spec`;
+  `CombatFxController.onDamage` (błysk wg stopnia, gwiazda krytu też dla umiejętności, zatrzymanie, brzegi ekranu
+  `hurtEdge`, pula kul `impact`, cudze iskry do 40 studów i połowa, max 2 warstwy dźwięku cudzych trafień).
+- `CombatService`: flaga `kb` w „dmg”. `Logic/CameraShake` + `Vfx/CameraShake`: szarpnięcie kierunkowe.
+- `AnimationController`: `Hitstop` z podłogą klatek, `MonsterHit(model, from, power)`; `Logic/BipedMotion`: `hitPower`,
+  ogłuszenie i zamrożenie humanoidów.
+- `MonsterViewController` (kopia ciała, kurz, elity), `MonsterPlateController` (dogasanie), `LootController` (wylot
+  łupu, E zbiera wszystko), `GameMenu` (suwak w Walce), `SettingsService`, `Config` (Vfx.shake.hz, MonsterLook.corpse,
+  deathPuff, Loot), Localization `menu.shake.info`.
+
+## walka-C (2026-12-15): liczby i statusy walki
+- Liczby: `Logic/DamageText` (style guard/ally/healCrit, `sh`, `th`, licznik ×N, `effective` tryb tłumu, `setLimit`),
+  `Data/DamageNumbers` (tłum, skala, telefon, rozmiar nazwy i napisu), `Logic/RewardTally`, `Hud/RewardTicker`,
+  `CombatFxController` (kolory, obrys żywiołu, skala, tłum, sojusznicy, `Callout`), `CombatService` (`sh`, `th`),
+  `ResourceService.LastSoaked`.
+- Statusy: `Logic/EffectOrder`, `Logic/EffectStack` (`decodeSplit`, `encodeOwners`/`decodeOwners`, `SPLIT_KINDS`),
+  `StatusEffectService` (skillId w kodzie, `EffectBy` na potworach), `Hud/EffectIcons`, `UI/EffectTip`, `TargetFrame`
+  (`Mine`), `StatusAuraController` (napisy kontroli), `Data/StatusAuras` (weakened, carnage, taunt).
+- Log walki: `Logic/LastHits`, `FightStats` (kind „field”, wyniki „done”/„death”), `FightLogService` (walki field,
+  `LastHits`, `hits` w podsumowaniu), `FightView.hits`, `FightLogController`, `FightLogWindow`; `Config.FightLog`.
+- Teksty PL/EN (`effect.*.short`, `fight.*`, `combat.callout.*`, `combat.tally.*`); testy `damagetext`, `rewardtally`,
+  `effectorder`, `lasthits`; reguły textcaps pakietu A.
+
+## 2026-12-15 walka-F: śmierć i odrodzenie (audyt walka-smierc P1–P6)
+- `Logic/DeathRecap` (+ `tests/deathrecap.spec`), `Config.DeathRecap`; `DeathService` (bufor ciosów, `recap`/`place`/`chosen`/`cleric`/`waiting` w gałęzi `death`, remote `DeathWait`, pełne życie poza płatnym „Tutaj”, atrybut `SpawnProtected`); `CombatService.CurrentBlow` (nazwa zdolności / wzoru w czasie trafień).
+- `CharacterService.PlayDeathFall` i `BreakJointsOnDeath = false`; `Hud/DeathScreen` przebudowany (karta, rada, ostatnie ciosy, Kleryk, miejsca od razu, mały przycisk pomijania, szarość i dzwon); `Data/Sfx` `ui.death`; teksty PL/EN.
+- Nie zrobione: P7 (kapliczki, decyzja), P8 (księga statystyk), znak nad ciałem dla Kleryka i czaszka w ramce drużyny, uniesienie kamery.
+
+### walka-G: walka na telefonie (2026-12-15)
+- `Logic/PhoneHud`: łuk 150/24° (`arcRadius`, `skillCenter(i, h)`), okrągłe 52 „⇄ 1/2” i „Cel” w kolumnie przy łuku,
+  kropki strony 2 (`pageDots`), 2 mikstury, poczta i `jump` w rzędzie mikstur, `AIM`, `MIN_POINTS`, `TOUCH_GAP`,
+  `gap`, `points`, minimapa 0,4 < 380, `ARC_DEVICES` (+812×375); `problems` łapie < 44 pkt i zbyt bliskie cele.
+- `UI/SkillSlotState` (nowy, wspólny zegar), `Hud/SkillBar` i `Hud/MobileSkills` na nim; `Hud/JumpButton` (nowy);
+  `SkillController` (`PhoneHud.AIM`); `CameraController`, `AccountSchema`, `GameMenu` (kamera „auto”);
+  `ScreenController` (adapter „Cel”); `Logic/WorldLayout` (panel łowienia omija wyższy łuk). Testy: `phonehud.spec`,
+  `skillcostbadge.spec`.
+
+### walka/scalenie (2026-12-15): pasy E, D, A, B, C, F, G na main
+- Gałąź `walka/scalenie` z main, siedem `merge --no-ff` w kolejności E, D, A, B, C, F, G; konflikty rozwiązane
+  semantycznie (opis w wiadomościach commitów), bloki wspólne (Localization, Definitions, balance_reasons, DECYZJE, SESJE)
+  z obu stron. Po scaleniu: `ALLOWED_1_20_DIFFS` na nowo (`quest_budget allowed`), `wikidump`, kontrakty i budżet questów
+  aktualne.
+- Poprawki bramki: typy luau-lsp (CoinService, CombatService, SkillService, Dice), selene (GuildService, trade.spec),
+  `LootController` (`bodyAt` walka-B obok `chest` skrzyni bossa), `DeathScreen` (`hasCard` = karta zabójcy), textcaps D
+  (`effect.fromSkill`), `Areas/meadows` (miejsce Mistrza Wędkarza), `Balance.S134_REPORT` (Grimrok 2 graczy).
+- Poprawki recenzji: CombatFxController (brzegi przy LowHpPain, jeden napis przerwania, `InterruptedRecently`),
+  StatusAuraController (callout ogłuszenia czeka 0,2 s), BossCastBar, LootController + `Config.Loot.maxShift`,
+  FightLogService/LastHits, CombatService (status zdolności tylko przy `taken > 0`), MonsterService (groźba za leczenie z
+  siatki EntityService), DeathService (DeathWait raz), DeathScreen (1/2 dopiero w fazie wyboru), JumpButton
+  (TouchGui.ChildAdded), FightLogController (zaznaczenie po referencji), DevController (F8).
 ## 2026-12-15 PROMO-AKTORZY: `/film actors [n|line|stop]`
 - Nowe: `Admin/FilmActors` (budowa figur, pętla walki, rząd, sprzątanie), `Logic/FilmActors` (klasy aktorów, miejsce roli
   wokół bossa, rząd) + `tests/filmactors.spec`.
@@ -17240,6 +17339,112 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   commander 10, shadowStep 1, decoy 2 (s), duel 15, harass 50, frailty 25, disengageCharges 1 (Odwrót) / 2
   (Nieuchwytny), razem max 3 ładunki. Wszystko martwe przy hooku 0.
 
+## Q-znaczniki (2026-12-15)
+- Znaczniki nad NPC: `Logic/NpcMarks.allKinds` (mark + kind story/side/repeat + `more` „+N”, `rank`), `UI/NpcMarkState`
+  (`Kinds`, `look`, `styleOf`), nowy `UI/QuestMarkIcon` (własny Billboard z kształtów z Frame'ów, rozmiar w studach +
+  min. 30 px, zasięg 120/90/70, szary 30, w toku 60; chowa ikonę usługi `ServiceIcon` w tabliczce), `QuestController`.
+- Romb celu prowadzonego questa (QuestTrack.Target) w `GuidePointerController.questDiamond` na każdym poziomie, z metrami
+  i strzałką na krawędzi ekranu, w złocie `mark.story`; gaśnie w strefie polowania i po dojściu. Cel na innej mapie:
+  romb nad wyjściem (MapRoute). Ślad latarni zostaje wspólny (NavController), nie ruszany.
+- Strefa polowania: nowy `Logic/QuestZone` (+ `questzone.spec`), `UI/QuestZoneState`; obrys + „Wilki 3/8” na minimapie
+  i mapie świata (`Canvas.applyZone`), toast „Jesteś w strefie: …” przy wejściu (`StoryGuideController`).
+- Minimapa: gwiazdka celu przyklejona do krawędzi dysku (lekko przygaszona), gdy cel poza dyskiem lub na innej mapie.
+- Mapa: `MapMarkers` — usługi `story`/`quests` nie dają kategorii „quest” bez znacznika. Krawędziowa gwiazdka mapy w
+  `mark.story`. Kotwica „użyj”: złoty romb z „E”, AlwaysOnTop, 44 px, do 60 studów.
+- Ustawienie `questGuideFull` (Interfejs → „Pełne prowadzenie questa”): Types, AccountSchema, SettingsService,
+  GameMenu, `StoryGuide.pick(..., full)`.
+- Brak: przygaszanie pozostałych stref na minimapie, ✦ na potworach liczonych do questa, minimapowa kropka kotwicy,
+  podział efektów `QuestAnchorController` do `Vfx/QuestScenes`, grafiki kształtów od grafika (teraz Frame'y).
+## Q-cele (2026-12-15)
+
+Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
+- Logika: `Logic/TrackerPlan` (nowy): `layout` (max `Config.Quest.trackerRows` = 6 linii: fabuła i prowadzony zawsze,
+  śledzone ustępują linii „+N” i linii dodatków), `steps` (zrobione jako „✓ Zrobione: n”, bieżący krok, kolejne
+  przygaszone), `flashAt`/`flashPhase` (błysk ukończenia 0,8 s, cooldown 3 s, kolejne wpisy co 0,45 s), `extras`, `metres`.
+  `TrackerFold` grupa „extras” (domyślnie zwinięta). `UI/QuestTrack.Lead` (klucz prowadzonego questa po stronie klienta).
+- UI: `Hud/QuestTracker` przebudowany: linia „Teraz” (cel, licznik z „· w strefie N”, metry, kompas ▲), wpisy z
+  `QuestTrack.Shown`, klik w nazwę = `QuestController.Track`, trójkąt 44 px na dotyku, wiersz 24/44, wyróżniony
+  prowadzony wpis, złoty błysk + „✓” + dźwięk przy ukończonym kroku, jeden przycisk „Prowadź” (zamiast 4 strzałek),
+  legenda znaków pod (i), linia „Łowy n · Osiągnięcia n”. Telefon: pigułka „Teraz” w nagłówku, „Prowadź” pod nią.
+  `QuestController`: `OpenQuests` (dziennik na pobocznych).
+- Teksty: `tracker.now/metres/lead/steps.done/extra.*/hunts.more`, `questTracker.legend` (infoTip, poza regułą hudLine).
+- Testy: `trackerplan.spec` (nowy).
+- Brak: panel Odliczanie bez zmian (już „Odliczanie”, jedna linia zwinięta z wartością dnia; scalenie stanów zwinięcia
+  odłożone, żeby nie ruszać linii world boss/turniej); wspólna belka z `NavBar` na telefonie; animacja przesunięcia
+  wpisu po oddaniu.
+## Q-dziennik (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/dziennik.md`, makieta `img/dziennik.png`; SPOJNE §3–§8.
+- `UI/Screens/QuestJournal` od nowa: model (wszystkie zakładki z grup wierszy i liczniki), kamienne zakładki z plakietką
+  licznika (zielona „n ✓” gdy coś czeka na oddanie), lista wierszy `QuestCard.row` (pasek rodzaju `Theme.Mark.*`, tytuł,
+  linia `QuestText.goalLine`, licznik, kraina i odległość odświeżana co sekundę), panel szczegółów (rozdział/łuk, tytuł,
+  `QuestCard.nowBox` „TERAZ” z kierunkiem, „◎ Prowadź” `QuestCard.primaryButton` → `QuestController.Track`, „★ Śledź” →
+  `QuestController.Follow` z limitem `QuestFocus.FOLLOW_MAX`, menu „⋯”, lista celów, „Nagroda”, opowieść z „Przypomnij
+  rozmowę”); telefon: ikony zakładek, lista → szczegóły → „‹ Lista”. Bez tagu kategorii i bez podwójnego poziomu.
+- `Logic/QuestRows`: `TABS`, `tabOf`, `journalSort`, `distance`, `bearing`, `roman`, `LAYOUT`, `layout`, `dateText`.
+- `Components/QuestCard`: `kindColor`, `caption`, `row`, `rowHeight`, `nowBox`, `primaryButton`, `RewardLabel`.
+- Serwer: `QuestService` (oddanie fabuły) i `SideQuestService` (pierwsze oddanie) zapisują `quests.chronicle`; `Types`.
+- `QuestController`: okno 1000×640, zakładka „now” przy każdym otwarciu, `Follow` do dziennika. `Data/Folds/World`:
+  `journalNearby`, `journalSideOffers`, `journalHuntOffers` (zamiast `journalHistory`, `journalArcsDone`). Teksty `quest.journal.*`.
+- Testy: `questrows.spec` (sortowanie, odległość, kierunek, układ, data), `uifit` F5b (zakładki boczne), `worldlayout`
+  (trzy kolumny na każdym ekranie poza telefonem).
+- Brak: odległość w linii prostej na tej samej mapie (nie po drogach `MapRoute`), „w pobliżu” = ta sama mapa; łowy bez
+  podziału na tereny (wiersze sortowane jedną regułą); limit śledzenia na telefonie pilnuje tracker, nie dziennik.
+## Q-dialogi (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/dialogi.md`, makieta `img/dialogi.png`.
+- Okno: `Screens/NpcDialog` od nowa (popiersie 200×240 w ramce z bursztynową poświatą, imię i rola, „Inne sprawy” i usługi
+  pod portretem; telefon: niski wiersz głowy 56 px i jedna kolumna), `Screens/QuestDialog` jako panel sprawy (nagłówek
+  z kategorią w kolorze i „Lv N”, dymek z haczykiem, „Opowieść ›”, karty CEL (`QuestText.goalLine`) i NAGRODA, pytania
+  ze znaczkiem efektu ◎ / ▶ / +, bursztynowy przycisk `QuestDialog.amber`), krok rozmowy (kwestia albo ton, potem „Dalej”).
+- Łańcuch: po oddaniu nagroda błyska w oknie i od razu następna sprawa; po przyjęciu bez dalszych spraw okno się zamyka;
+  `NpcQuests.Request` / `Hooks` (śledzenie nowego pobocznego, powrót po przerywniku w `QuestController`); bez toastu
+  „Quest ukończony” przy otwartej rozmowie.
+- Logika: `Dialogue` (`saidSlot`, `hasSaid`, `saidAll`, `badgeOf`, `offerParts`, `hookKey`, `firstMatter`), `QuestTalk`
+  (`sayOf`, `options` 1–2, `replyOf`, `hasTone`), `WorldLayout.conversation`; serwer `QuestService.say` (każda odpowiedź raz).
+- `Components/QuestRewards`: EXP także jako „+X% poziomu” (`Level`), wybór 1 z 3 z ikonami slotów (broń, zbroja).
+- Teksty: `quest.dialog.*`, `quest.reward.*` (nowe), własne kwestie 18 kroków „przekaż”, `.hook` fabuły 1–10;
+  usunięte `quest.talk.off*`, `window.questnpc.title`. `WindowRules.NPC` / `UiWindows` bez „questnpc”.
+- Testy: `dialogue.spec` (wiele odpowiedzi, `offerParts`, `firstMatter`, limity `.hook`), `questtalk.spec` (ton / jedna
+  kwestia), `worldlayout.spec` (układ rozmowy, stopka okna „npc”).
+- Brak: telefon jako niski pas na dole ekranu (potrzebuje miejsca okna w `WindowManager`/`WindowFrame`; dziś okno
+  rozmowy na telefonie zajmuje ekran, w środku ma niski wiersz głowy), klawisze 1–3 / Spacja, `.hook` dla questów
+  poza fabułą 1–10 (pisarz, po planie świata).
+## Q-poboczne (2026-12-15)
+- Dane: `Data/Quests/Side` (pomocniki `packLeader/miniboss/defend/track/mechanic`; zwykłe zabij/zbierz 57/207 kroków = 27,5%,
+  maks. 1 na quest; każdy łuk ma spotkanie; poziomy 1–99 bez luk; 7 nowych questów: `side_lanternTrail`, `side_lastLight`,
+  `side_fp_cairnNight/snareThief/giantThane/watchNight/broodWarden`; oddawanie w krainie u Macieja, Wiesławy, Dragana;
+  `REGIONS`/`REGION_ORDER`), `Data/Titles` + `Logic/Titles` (`sideArc`, `sideRegion`, gałąź odpowiedzi), `Data/Cosmetics`
+  (kropierz za `side_lastLight`), `QuestBudget` TARGET.side 0,08 + regeneracja, wpisy w `balance_reasons`.
+- Teksty PL/EN: `.goal` dla 116 questów, wrogowie spotkań, miejsca obron, wybory 7 nowych questów, długie strony
+  podzielone na części, imiona NPC w EN = PL (Ignacy, Bartosz, Gerwazy, Hanna, Dobiesław, Radosz, Lucjan, Wanda,
+  Maciej, Zbyszko, Kalina, Wiesława).
+- Testy: `sidequests.spec` (cele, udział zabij-N, spotkania, poziomy, regiony, tytuły, flagowiec), `dialogue.spec`,
+  `mounts.spec`, `questbudget.spec`; `tests/Balance` (`objectiveKills`, `LEGACY_SIDE`), `BalanceTables` (ALLOWED 1–20).
+- Brak: `side_rotCure` nadal kończy się w mieście; wiki nieodświeżone (`wikidump` pada na `WikiData/Bosses` z main).
+## Q-fabula (2026-12-15)
+- Fabuła 16–100 (`Data/Quests/Main`): łuk Miry z rodu Vael (znak na witrażu → listy → fontanna → porwanie przez Szarą
+  Rękę w rozdz. III → trop → odbicie w Zamarzniętej Twierdzy → krew królowej → chorągiew Vael → Schody), 24 nowe questy,
+  od 45 quest fabularny co 1–2 poziomy; mini-bossowie w środku rozdziałów (kult 30, Matka Wywern 58, Strażnik Lodu 85);
+  zwykłe zabij-N ≤30% kroków rozdziału i ≤1 na quest (test w `story.spec`), reszta: przywódcy stad, obrona, tropy,
+  mechaniki. Ilvar w 3 fazach (`phases`, `QuestEncounterService.stepPhases`), rytuał po nim (`after`). Epilog bez
+  wymogu 100; `endAndBeginning` (100) z tytułem `springwarden`.
+- Cierń Vaela: 3 kosmetyki broni (drzewce / grot / całość) z nagród queensLegacy / coldFire / oathWords, własne style.
+- Sceny: miraSign, miraFountain, miraTaken, miraFreed, vaelBanner, ilvarCircle. Teksty pl/en w bloku „Q-fabula”.
+- Budżet: `TARGET.main` 0,14, wagi przestrojone (audyt T-QB w celach), MONSTER_EXP_MUL, powody w balance_reasons,
+  ALLOWED_1_20_DIFFS. Mostki płacą ¼ złota.
+- Do zrobienia: okno gniazd Ciernia (teraz tylko wygląd broni), jaskinie (crypt, barrow, mineDepths, wyvernLair,
+  glacier, iceGrotto, frozenHold) wciąż „jaskinia + elity”, faza „posągu” Ilvara = tarcza + rytuał; zapisane w trakcie
+  przepisanych questów zachowują postęp po indeksach celów.
+
+## Q-integracja (2026-12-16)
+- Scalone na main: q/znaczniki, q/cele, q/dziennik, q/dialogi, q/poboczne, q/fabula. Konflikty semantyczne:
+  `Logic/StoryGuide.pick(…, here, sideTarget, full)` (łuki poboczne z main + pełne prowadzenie), `StoryGuideController`
+  (publish StoryGuideState + toast strefy), `Hud/Minimap` (odświeżanie zbioru + `NpcMarkState.Kinds`), `GameMenu` /
+  `Data/SettingsTabs` (`questGuideFull` w zakładce Ogólne), `Hud/QuestTracker` (nowy tracker Q-cele z wpisem
+  oczekiwania fabuły z main: % brakującego EXP, pasek, „prowadzi do”), `TrackerFold` (`events` + `extras`),
+  `QuestDialog` (panel Q-dialogi, dźwięk `success`), `QuestBudget` / `tests/Balance` / `questbudget.spec` /
+  `QuestBudgetGen.AUDIT` (suma TARGET 0,36), `ALLOWED_1_20_DIFFS` z `quest_budget allowed` (3 nowe, 16 zmienionych,
+  3 martwe). Klucz `quest.foe.nestMother` rozdzielony: harpia fabuły = `quest.foe.harpyNestMother`.
+
 ## Powroty (2026-12-15): wdrożenie audytu pętli powrotu
 - Wątek „Ulepsz zadania dzienne i osiągnięcia”. Audyt: `docs/zespol/powroty/audyt/`, runda `audyt-powroty`; właściciel przyjął
   wszystko. 7 gałęzi `powroty/*` (dzienne, logowanie, przepustka, kronika, tytuly, bestiariusz, rankingi) od 00d873c, potem
@@ -17250,9 +17455,100 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Testy po złożeniu: zielone poza `npcplates` (pada też na main, wątek łowienia: angler_master / fisher_wit).
 - Zostaje: opisy `docs/DESIGN.md` §11/§19a/§20/§21b i `docs/UI-ZASADY.md` §6 opisują jeszcze stare systemy; rekompensata dla
   kupujących przepustkę za 800 ◆ (decyzja właściciela); ikony PNG nowych kosmetyków sezonu 2.
+
+### walka/scalenie: scalenie z main (2026-12-16)
+- Scalone 123 commity main z siedmioma pasami walki: mikstury (PotionBar/PotionService: sloty walka-E + fallback jakości
+  z audytu R01; napary ALCH-1 jako % puli), łup (zbieranie wszystkiego z main, wylot z ciała z walka-B; `Config.Loot`
+  połączone), ustawienia w zakładkach (kamera „auto”, suwak trafień, bez kręgów grup), SkillBar (Shift + PPM = Auto),
+  DerivedList (udział pancerza w opisie), FightLogService (walka „field” bez wyczynów Kroniki), Monster (pola obu stron).
+- Przeliczone: `ALLOWED_1_20_DIFFS` (`quest_budget allowed`), `Leaderboards.WEEK_RATE` (`tools/week_rate.luau`),
+  dane wiki. `ui.slip` pożycza plik pchnięcia włócznią (nie plik umiejętności). Duplikaty kluczy main usunięte
+  (`menu.masterVolume`, `gather.herb`), nieużywany `GroupColors` w Minimap.
+- Pliki: `src/client/UI/Screens/Hud/PotionBar.luau`, `src/server/Services/PotionService.luau`,
+  `src/client/Controllers/LootController.luau`, `src/client/UI/Screens/GameMenu.luau`, `src/shared/Data/SettingsTabs.luau`,
+  `src/shared/Data/Items/Consumables.luau`, `src/shared/Data/Sfx.luau`, `tests/BalanceTables.luau`, `tools/balance_reasons.luau`.
 ## SKLEPY-2026-12-15: wdrożenie audytu sklepów (5 pakietów)
 - Pliki: Components/VendorShop, Screens/ShopWindow, Logic/ShopGroups, Logic/ShopSell (nowy), Services/ShopService, Data/Shops,
   DragDrop, BackpackPanel; Data+Logic/WanderingMerchant, Hud/TimerPanel; ArenaWindow/Shop (nowy), Data/Arena, LootTables;
   Data/Npcs (offer), Screens/ExpFreezeWindow (nowy), PortalShop*, MapSearch, WindowManager (title(use)); Net: BuySet, Refund,
   Buyback(uid); SellAll i BuybackBatch (plecak) działają na trwałym odkupie. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
 - Dane wiki nie przegenerowane: `wikidump` pada na main (WikiData/Bosses:290, światowy boss, cudza zmiana).
+## 2026-12-16 Integracja: Kuźnia pod Górą i koszary w mieście
+- Nowe: `tools/kit/town_models.py` (bpy: dane + GLB do wgrania), `Data/Town/models.luau`, `Data/Town/Models/
+  city_greatforge_01`, `city_barracks_01` (generowane), `Logic/ModelFrame`, `Logic/TownModels` (grunt, obrys,
+  tabliczka, dojście), `Util/TownModels` (wstawienie modelu, kolory, światła, kolizja, strefa wnętrza),
+  `Controllers/TownInteriorController` (dach kuźni), `tests/townmodels.spec`.
+- Zmiany: `Data/Town/init` (usuwanie z planu, NPC z modelu, `Town.models`), `Data/Town/Types`, `Logic/TownTerrain`
+  (grunt modelu w planie, obrys nie jest otwarty), `TownSigns`, `TownSpots`, `TownSketch`, `World/Layouts/city`
+  i `TownDetailController` (pomijają budynek generatora, gdy model jest), `tools/balance_reasons`, latarnie
+  (`tools/town_lamps`), wiki (npcs, mapsearch), testy town/world/signspots/townsigns/townterrain/cityseason.
+- Paczka: `do_wgrania/miasto-R02/` (2 GLB + GDZIE-WGRAC.txt). Bez Studio: rojo i luau-lsp nie uruchomione w chmurze.
+
+## Q-pierwsza-godzina (2026-12-15)
+- Audyt `docs/zespol/questy/R01/pierwsza-godzina.md` + SPOJNE §9, na bazie start-R02 (napad goblinów jako pierwsza walka,
+  Heroiczna broń z pierwszego zabicia, lekarka i kowal po łowach, +1 na nowej broni, podpowiedź mikstury < 60%, kamienie
+  milowe 3/7/10 zamiast paska prezentów; tego nie dublowano).
+- `Data/Quests/Main`: `portal` z Mirą (follow w mieście od placu, `MIRA_CITY`), `firstHunt` + `use frost_carcass`
+  (kotwica w `Data/Areas/meadows`, efekt `frost`, scena `Data/Cutscenes.frost_carcass`), `healer` bez mikstury, `wolves`
+  6 + mikstura, `boars` 7, nowy `wolfAlpha` (7, Szronogrzbiet, odpowiedzi where/frost/ready), `banditRoad` 9,
+  `banditOrders` = `miniboss` Herszt Radko Rudobrody, `goblinCamp` 10. Grimrok (18) już był bossem lochu.
+- Teksty pl/en: Mirela → Hedwiga wszędzie (odmiana), `.goal`/`.hook`/strony zmienionych questów, `healer.ask1/wrong1`
+  (krok rozmowy jest teraz 1.), blok `-- Q-pierwsza-godzina`. Do poz. 5 brak pytań z odpowiedziami (test); „wrong” w
+  krokach rozmowy to od Q-dialogi drugi ton, nie zła odpowiedź.
+- Budżet: `quest_budget` (MONSTER_EXP_MUL 7–9: 0,621 → 0,573), 85 nowych / 188 zmienionych / 1 martwy wpis ALLOWED,
+  powody w `balance_reasons`. `tools/diag/audit_first_hour` sprawdza też kotwice questów 1–20.
+- Testy: `tutorial.spec` „First hour: the story 1-15”, `story.spec` (95 questów, scena, mini-boss rozdz. I), `dialogue.spec`.
+- Brak: Latarnia wędrowca na plecy (nie ma rodzaju kosmetyku pleców ani punktu mocowania; potrzebny nowy `Kind`
+  „back” w `Data/Cosmetics` + `Util/CosmeticLook` + slot w garderobie, wątek garderoby), wygląd truchła (dziś niewidzialna
+  kotwica z markerem, po użyciu szron i znak), nazwa questu `portal` (wątek otwartego świata: Wilczy Wąwóz 19–21), skróty
+  stron samouczka do 1. Przegląd w Studio: droga Miry z placu do bramy, siła Basiora i Herszta dla świeżej postaci.
+
+## Q-nagrody (2026-12-15)
+- Audyt `docs/zespol/questy/R01/nagrody.md`, makieta `img/nagrody.png`; budżet EXP nietknięty (`quest_budget` bez zmian).
+- Dane: `Data/Quests/Main` (`GEAR_STEPS`, `chapterEnd`, `CHOICE_FROM`; `reward.choice` na 15 questach 24–99 i 5 końcach
+  rozdziałów), `Data/Titles` (`chapter_1..3`), `Data/Cosmetics` (`frame_region_*`, `Obtain.region`), `Config.Quest
+  .chapterCardSeconds`, `Types` (`quests.main.choice`), `Net` (`QuestTurnIn` z indeksem wyboru, `QuestCompleted` z
+  nagrodą, nowe `ChapterDone`), `balance_reasons` (omit `chapterEnd`, `CHOICE_FROM`).
+- Logika: `Logic/StoryRewards` (`levelShare`, `summary`, `titleOf`, `card`, `regionLooks`).
+- Serwer: `QuestService` (losowanie wyboru po ukończeniu / przy wejściu, oddanie z wyborem, wiązanie „quest”, karta
+  rozdziału, nagroda w `QuestCompleted` także dla zleceń dnia/tygodnia i łowów na bossa), `SideQuestService` (nagroda w
+  `QuestCompleted`, ramy Kroniki krainy przy oddaniu i wejściu postaci).
+- Klient: `Screens/ChapterCard` + `Controllers/ChapterCardController` (czeka na scenki, ekran ładowania, śmierć),
+  `UI/QuestRewardBanner` + `Components/RewardSummary` (baner Notify „banner” 5 s), `QuestController` (baner zamiast
+  toastu), `QuestDialog` (wybór 1 z 3 w fabule, minimalne podpięcie), `Wardrobe` (linia „skąd” ramy krainy).
+- Testy: `storyrewards.spec` (nowy), `premium.spec` (obtain.region).
+- Brak: okno oddania z porównaniem ▲/▼ i podglądem wyboru od przyjęcia (wybór dalej losuje się po ukończeniu), muzyka
+  karty (dźwięk `ui.quest`), ilustracja rozdziału (karta w drewnie i złocie z ornamentem, bez grafiki), retro-karta dla
+  rozdziałów ukończonych przed zmianą (tytuły działają od razu, z `mainDone`).
+
+## Q-otwarty-swiat (2026-12-15)
+- Rejestr miejsc questów przed złączeniem krain (audyt `docs/zespol/questy/R01/otwarty-swiat.md`): `Data/QuestPlaces`
+  (67 miejsc, w tym 11 tras eskort), `Logic/QuestPlace` (czyste `resolveIn` + `get`/`must`/`path`/`point`/`route`/
+  `fromOf`), `tools/quest_places.luau` (gołe x/z questów, błędne id, nieużyte miejsca, kotwice na gołych x/z; `list`).
+- Migracja w `Data/Quests/Main` i `Side` tylko pól współrzędnych: 17 `reach`, 11 eskort (+ trasy), 25 podpowiedzi,
+  7 spotkań, 12 startów towarzyszy; konstruktory `reachAt`, `placed`, `Talk.hintAt/escortAt/joinAt`, encounter `{ at }`.
+  Zrzut wszystkich questów przed/po (bez `at`/`route`/`fromAt`) identyczny; `tests/questplace.spec` trzyma tabelę `BEFORE`.
+- Czytelnicy `at`: `UI/QuestText` (reach, eskorta, podpowiedź, `where`), `Logic/Companion` (start, trasa, cel),
+  `Logic/QuestSpawns.point` (spotkania, `QuestEncounterService`). `StoryGuide` i `QuestAnchorController` nie czytają
+  współrzędnych celów (biorą cele z `QuestText` / kotwice z `Data/Areas`), więc bez zmian. Typy: `Objective.at/route`,
+  hint `at`, `CompanionDef.fromAt`, `where.at`.
+- Dokumenty: `docs/zespol/questy/R01/OTWARTY-SWIAT-TEKSTY.md` (133 teksty z portalem / bramą / stroną świata do
+  przepisania w S2/S4), `OTWARTY-SWIAT-PLAN.md` (przełęcz jako scena, `discover`, posterunek, kroki przebudowy krainy).
+
+## Q-integracja 3 (2026-12-16): scalenie trzech gałęzi questów
+- Scalone po kolei: `q/pierwsza-godzina`, `q/nagrody`, `q/otwarty-swiat`, potem `origin/main` (walka/scalenie).
+- Konflikty: Localization / DECYZJE / SESJE = oba bloki; `Main.luau`: `MIRA_CITY` → `Talk.joinAt(..., "city.miraPlaza")`
+  (nowe miejsce w `Data/QuestPlaces`), `Talk.hint` z `wolfAlpha` → `Talk.hintAt("meadows.stonecircle")`, `firstHunt`
+  = cele z Q-pierwsza-godzina + nagroda walka-E; `tests/questplace.spec` (BEFORE + liczba kroków ≥ 74).
+- Przeliczone: `QuestBudget` (`quest_budget.luau`, wpis w `balance_reasons`), `ALLOWED_1_20_DIFFS` (`allowed`),
+  dane wiki (`scripts/wikidump.sh`). `quest_places`: 0 punktów na gołych x/z.
+
+## 2026-12-16 Łowca A P8: balans i testy drzewka Łowcy
+- Model: `tests/SkillModel.luau` (sekcja „Hunter A (P8)”: Skupienie, Pęd, Sidło Łowcy, Sokół/Nurkuj, Trofea, hooki
+  `marks*`, `venom*`, Sokolnika; podstawa drzewka 2.0 bez węzłów; `dotShareGroup`, `bossSingle`), `tests/Balance.luau`
+  (R9 kusza dla Truciciela z kuszą, wpisy raportu sesji 2026-12-16), `tests/BalanceTables.luau` (ALLOWED_1_20_DIFFS),
+  `tests/balance.spec.luau` (pasek bez umiejętności kierunku, buildy drzewka, B8/B10/C5).
+- Liczby: `Data/HunterRules/{Focus,Marksman,Trapper,Snare,Falcon}`, `Data/Paths/Hunter` (Wybuchowe Sidła 30, buildy),
+  `Data/Skills/Hunter` (przełomy R4), powody w `tools/balance_reasons.luau`; teksty węzłów PL/EN z liczbami.
+- Testy przypinające liczby: `hunterfocus.spec` (logika ładowania na jednostkowym czasie), `huntermarksman.spec`,
+  `huntervenom.spec` (wartości z reguł). Tabela 6 podgałęzi i cele §7 w DECYZJE „Łowca A P8”.

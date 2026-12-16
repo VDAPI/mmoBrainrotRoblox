@@ -49,6 +49,13 @@ local actions: { Action } = {
 	{ id = "lure", default = "V", labelKey = "keys.lure", group = "combat" }, -- owner 2026-12-11: Cloak of Luring pull
 	{ id = "target_next", default = "Tab", labelKey = "menu.keys.target", group = "combat" },
 	{ id = "target_clear", default = "Q", labelKey = "keys.target.clear", group = "combat" },
+	-- walka-A (audits walka-autoatak P1, walka-cel P8): attack the selected target; healers' party keys (F1 = you)
+	{ id = "attack_target", default = "Backquote", labelKey = "keys.attackTarget", group = "combat" },
+	{ id = "target_self", default = "F1", labelKey = "keys.target.self", group = "combat" },
+	{ id = "target_party1", default = "F2", labelKey = "keys.target.party1", group = "combat" },
+	{ id = "target_party2", default = "F3", labelKey = "keys.target.party2", group = "combat" },
+	{ id = "target_party3", default = "F4", labelKey = "keys.target.party3", group = "combat" },
+	{ id = "target_party4", default = "F5", labelKey = "keys.target.party4", group = "combat" },
 	{ id = "sprint", default = "LeftControl", labelKey = "keys.sprint", group = "world" },
 	{ id = "interact", default = "E", labelKey = "keys.interact", group = "world" },
 	{ id = "pickup", default = "F", labelKey = "keys.pickup", group = "world" },

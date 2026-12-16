@@ -33,6 +33,7 @@ local ItemIcons = require(ReplicatedStorage.Shared.Logic.ItemIcons)
 local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local PotionFeedback = require(script.Parent.Parent.UI.PotionFeedback)
 local Potions = require(ReplicatedStorage.Shared.Logic.Potions)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -66,6 +67,11 @@ local menuScope: Fusion.Scope<typeof(Fusion)>? = nil
 
 local function parse(slotId: string): (string, string)
 	local kind, rest = string.match(slotId, "^(%a+):(.+)$")
+	-- walka-E: the potion bar's second slot "pot:res" is the class resource's (mana or energy)
+	if kind == "pot" and rest == "res" then
+		local def = Classes.get(State.Get({ "character", "class" }) or "")
+		return "pot", if def and def.resource == "energy" then "energy" else "mana"
+	end
 	return kind or "", rest or ""
 end
 
@@ -1023,6 +1029,14 @@ local function resourceKind(): string
 end
 
 function ItemController.Start()
+	-- walka-E: a potion was drunk (the key, a click or Auto Potions): the sip and the HUD's flash and "+N"
+	Net.On("PotionDrunk", function(resource: any, restored: any, auto: any)
+		if type(resource) ~= "string" then
+			return
+		end
+		Sounds.key("ui.potion")
+		PotionFeedback.Drunk:Fire(resource, if type(restored) == "number" then restored else 0, auto == true)
+	end)
 	-- audit 2026-12-15: which service the backpack works with (DragDrop.Service): the deposit or a merchant
 	local scope = Fusion.scoped(Fusion)
 	local shopOpen = WindowManager.IsOpen("shop")

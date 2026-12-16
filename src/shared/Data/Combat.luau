@@ -27,6 +27,7 @@ return table.freeze({
 		heal = 0.7, -- heals and heal-over-time ticks on a player in PvP combat
 		shield = 0.7, -- absorb shields applied to a player in PvP combat
 		misfortune = 0.5, -- the attacker's misfortune in the PvP branch of DealDamage
+		missCap = 25, -- Kapłan A (pakiet J): the most % an attacking player misses a player through misfortune
 		fortuneBuff = 0.5, -- Fortune's random party buffs (dice and wheel, read from S70)
 		-- luck: none in PvP, enforced by Logic/Luck options.pvp (S60); no loot comes from players
 		-- S63 (STATY 8):
@@ -86,8 +87,10 @@ return table.freeze({
 	-- Who sees damage numbers / hit effects.
 	fxRadius = 80,
 	-- S159 (owner 2026-10-21, "a blow you can see coming"): a monster's regular blow winds up this long before it lands
-	-- (the clients pose the draw, "aw"); the interval between blows stays. A target that stepped farther than
-	-- reach x windReach + windSlack (flat studs) by then is missed. Ranged blows fly as projectiles after the draw.
+	-- (the clients pose the draw, "aw"); the interval between blows stays. A target farther than reach x windReach +
+	-- windSlack (flat studs) by then is missed: a lag and teleport guard, NOT a dodge rule. walka-ai P4 (2026-12-15, owner):
+	-- a regular blow is avoided by the dodge STAT (as in Margonem); moving avoids only red circles and projectiles.
+	-- Ranged blows fly as projectiles after the draw.
 	-- S159a: an Elite II's throw at a fleeing target is drawn back too (a throw / a spell the target can see coming).
 	-- Studio review 2026-10-21 (owner: monsters strike without a wind-up): 0.45 / 0.35 / 0.5 -> 0.55 / 0.5 / 0.6, so the
 	-- draw (windup - Logic/Gait.STRIKE_SECONDS) lasts 0.41 s of a melee blow, 0.36 s of a shot; an Elite, an Elite II
@@ -101,7 +104,11 @@ return table.freeze({
 	goldPerLevel = 3,
 	goldRandomMin = 0.7,
 	goldRandomMax = 1.3,
-	goldVariantMultiplier = table.freeze({ normal = 1, elite = 4, elite2 = 12, boss = 40 }),
+	-- walka-E (owner 2026-12-15): ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest), so
+	-- each pays x0.3 gold, items (Data/Rarities itemDrops.normal) and materials (normalMaterialMul): the hour of
+	-- hunting keeps its gold and loot (was normal = 1)
+	goldVariantMultiplier = table.freeze({ normal = 0.3, elite = 4, elite2 = 12, boss = 40 }),
+	normalMaterialMul = 0.3,
 	-- S32: gold from monsters far below the player drops by this share of the EXP penalty (Logic/Exp).
 	goldPenaltyShare = 0.5,
 	-- S32: EXP and gold of a kind x hpMul ^ kindRewardHpExponent x (atkMul x speed) ^ kindRewardAtkExponent: tougher
@@ -132,13 +139,18 @@ return table.freeze({
 	-- S32: damage of each member by the size of its group (1-4). The whole group attacks at once, so without this
 	-- a group of 4 dealt ~10x the damage of one monster; tests/balance.spec checks the group targets.
 	groupDamageMul = table.freeze({ 1, 0.85, 0.72, 0.62 }),
+	-- walka-E (owner 2026-12-15, walka-tempo P3): each Elite of a pair (an Elite group of 2+) has x this HP and damage
+	-- (instead of groupDamageMul): a pair costs ~110-130 % of the player's HP, not 150-227 %.
+	elitePairMul = 0.6,
 	-- Level advantage (FIX 2026-10-09, Logic/Damage.levelGap): an attacker levelGapFrom+ levels above the defender
 	-- gets +levelGapDmg damage and +levelGapCrit % crit chance per level from levelGapFrom on (6 levels = +10 %,
 	-- 7 = +20 %...), counted up to levelGapMaxSteps steps. Works both ways (player, monster); not player on player
 	-- (2026-12-15 pvp_ochrona, Damage.computeDamage with params.pvp).
-	levelGapFrom = 6,
-	levelGapDmg = 0.10,
-	levelGapCrit = 5,
+	-- walka-E (owner 2026-12-15, walka-tempo P5): from 3 levels, +6 % and +3 % crit a level (5 above ~ +18 %, 12 above
+	-- the cap +60 %): the player feels the growth when going back to lower grounds; was from 6, +10 % and +5 %.
+	levelGapFrom = 3,
+	levelGapDmg = 0.06,
+	levelGapCrit = 3,
 	levelGapMaxSteps = 10,
 	-- Elite II respawn (FIX 2026-10-09, Logic/AreaSpawns.elite2Respawn): base + perLevel x cave level seconds,
 	-- +-spread around it. S134e (owner 2026-10-15: "too long a wait for the Elite II"): level 20 ~6 min, 66 ~8 min,
@@ -157,7 +169,8 @@ return table.freeze({
 
 	-- Variants (DESIGN §15.1).
 	variants = table.freeze({
-		normal = table.freeze({ levelAdd = 0, hpMul = 1, dmgMul = 1, scale = 1, aggroRange = 12 }),
+		-- walka-E (owner 2026-12-15, walka-tempo P4): ordinary monsters fall in 4-6 s (was 6-8 s): HP x0.7
+		normal = table.freeze({ levelAdd = 0, hpMul = 0.7, dmgMul = 1, scale = 1, aggroRange = 12 }),
 		-- S32 (tests/balance.spec): an Elite solo takes 20-35 s and 60-90 % HP (was ~35 s and 110-145 %), an Elite II
 		-- needs 2-3 players of its level (was ~150 % HP of the tank for three).
 		elite = table.freeze({ levelAdd = 2, hpMul = 3.0, dmgMul = 1.25, scale = 1.25, aggroRange = 20 }),

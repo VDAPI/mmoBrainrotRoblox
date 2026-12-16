@@ -31,6 +31,7 @@
 -- Cleric A G1 (Clean Touch): the breakpoint field cleanse may be a number, the most harmful effects it takes (cleanse).
 -- Kaplan A I2 (Lucky Heal): a Heal with bp.healDie rolls a die; a hit gives the healed ally one face of Roll of the
 -- Dice for half its time (Skills/Context.healDie, Logic/PartyLuck).
+-- Kapłan A (pakiet B, Halo): groupHeal with bp.centerOnTarget heals around the aimed point (Logic/Sun.center).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -46,6 +47,7 @@ local RuneTypes = require(script.Parent.Rune) -- drzewka 2.0 Mag (Runist)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
 local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
+local Sun = require(ReplicatedStorage.Shared.Logic.Sun)
 local Traits = require(ReplicatedStorage.Shared.Logic.Traits)
 
 local NO_EFFECTS: { SkillData.SkillEffect } = {}
@@ -726,8 +728,16 @@ end
 
 Support.groupHeal = function(ctx)
 	local radius = ctx.skill.radius or 14
-	ctx.fx({ p = ctx.root.Position, r = radius })
-	for _, ally in ctx.alliesInCircle(ctx.root.Position, radius) do
+	-- Kapłan A (pakiet B, Halo, Logic/Sun.center): with centerOnTarget the circle lands on the aimed point
+	local center = ctx.root.Position
+	local reach = ctx.bp.centerOnTarget
+	local aimed = ctx.point
+	if reach and aimed then
+		local spot = Sun.center({ x = center.X, z = center.Z }, { x = aimed.X, z = aimed.Z }, reach)
+		center = ctx.ground(Vector3.new(spot.x, aimed.Y, spot.z))
+	end
+	ctx.fx({ p = center, r = radius })
+	for _, ally in ctx.alliesInCircle(center, radius) do
 		local entity = ctx.services.Entity.GetPlayerEntity(ally)
 		local amount = ctx.healAmount(ally, "heal")
 		if entity then
@@ -744,7 +754,7 @@ Support.groupHeal = function(ctx)
 	-- S69 (Circle of Light 10B): a healing field stays where the circle was cast
 	local zone = ctx.bp.healZone
 	if zone then
-		ctx.healZone(ctx.root.Position, radius, zone.duration, zone.pct)
+		ctx.healZone(center, radius, zone.duration, zone.pct)
 	end
 	return true, nil
 end

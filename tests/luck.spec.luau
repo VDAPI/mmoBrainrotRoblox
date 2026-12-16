@@ -301,37 +301,40 @@ describe("Full Fortune on the Cleric paths (S71)", function()
 	end
 	local plunder = buildNodes("fortune", "plunder")
 
-	it("the plunder build: x1.13, 35% upgrade, 15% second item, +30% items, Elite II x1.2, gold +15%", function()
+	-- drzewka 2.0 (SPEC §5): the Golden Loot road's build ("plunder"), no relic any more (any weapon)
+	it("the plunder build: x1.13, 35% upgrade, 25% second item, Elite II x1.2, gold +15%", function()
 		local luck = Paths.luck(priest("fortune", plunder), RELIC)
-		local want = { bossLegendary = 13, monsterItem = 30, elite2 = 20, gold = 15, bossUpgrade = 35, bossExtra = 15 }
+		local want = { bossLegendary = 13, elite2 = 20, gold = 15, bossUpgrade = 35, bossExtra = 25 }
 		for field, value in want do
 			expect(luck[field]).toBeNear(value)
 		end
 		local boss = Luck.boss({ member("Ava", luck) })
 		expect(boss.legendaryMul).toBeNear(1.13)
 		expect(boss.upgrade).toBeNear(0.35)
-		expect(boss.extra).toBeNear(0.15)
+		expect(boss.extra).toBeNear(0.25)
 		local monster = Luck.monster({ member("Ava", luck) })
 		expect(monster.elite2Mul).toBeNear(1.2)
 		expect(monster.gold).toBeNear(15)
+		-- any weapon: the same luck with a scepter and a shield
+		expect(Paths.luck(priest("fortune", plunder), { main = "scepter", offhand = "shield" })).toEqual(luck)
 	end)
 
-	it("without a relic, or from the Healer's build: only row 1 (x1.06)", function()
-		local noRelic = Paths.luck(priest("fortune", plunder), { main = "scepter", offhand = "shield" })
-		expect(noRelic).toEqual({ bossLegendary = 6 })
-		expect(Luck.boss({ member("Ava", noRelic) }).legendaryMul).toBeNear(1.06)
+	it("the Fortune trunk alone gives x1.06; the Healer's build no luck", function()
+		local sign = Paths.luck(priest("fortune", { fortune_fortuneDice = 1 }), { main = "mace1h" })
+		expect(sign).toEqual({ bossLegendary = 6 })
+		expect(Luck.boss({ member("Ava", sign) }).legendaryMul).toBeNear(1.06)
 		local healer =
 			Paths.luck(priest("healer", buildNodes("healer", "dungeon")), { main = "scepter", offhand = "shield" })
-		expect(healer).toEqual({ bossLegendary = 6 })
+		expect(healer).toEqual({})
 		local boss = Luck.boss({ member("Bo", healer) })
-		expect(boss.legendaryMul).toBeNear(1.06)
+		expect(boss.legendaryMul).toBeNear(1)
 		expect(boss.upgrade).toBe(0)
 		expect(boss.extra).toBe(0)
 	end)
 
 	it("the party: shared item cap, a second priest adds nothing, no luck in PvP", function()
 		local luck = Paths.luck(priest("fortune", plunder), RELIC)
-		expect(Luck.monster({ member("rich", nil, 80), member("Ava", luck) }).itemBonus).toBe(100)
+		expect(Luck.monster({ member("rich", nil, 80), member("Ava", { monsterItem = 30 }) }).itemBonus).toBe(100)
 		local twice = Luck.boss({ member("Ava", luck), member("Cy", luck) })
 		expect(twice.legendaryMul).toBeNear(1.13)
 		expect(Luck.boss({ member("Ava", luck) }, { pvp = true })).toEqual(Luck.NONE_BOSS)
@@ -339,18 +342,44 @@ describe("Full Fortune on the Cleric paths (S71)", function()
 	end)
 
 	it("the max node values of a field in one path never pass its cap", function()
-		for _, def in PathData.list do
-			local sums: { [string]: number } = {}
-			for _, row in def.rows do
+		-- the most of a field one set of rows holds: every node, a choice row its best node
+		local function add(sums: { [string]: number }, rows: { any })
+			for _, row in rows do
+				local best: { [string]: number } = {}
 				for _, n in row.nodes do
 					for field, valueKey in n.luck or {} do
 						local max = Paths.nodeValues(n, n.maxRank)[valueKey] or 0
-						sums[field] = (sums[field] or 0) + max
+						best[field] = if row.choice then math.max(best[field] or 0, max) else (best[field] or 0) + max
 					end
 				end
+				for field, value in best do
+					sums[field] = (sums[field] or 0) + value
+				end
 			end
+		end
+		local function check(id: string, sums: { [string]: number })
 			for field, sum in sums do
-				expect({ def.id, field, sum <= LuckData.fields[field].cap + 1e-9 }).toEqual({ def.id, field, true })
+				expect({ id, field, sum <= LuckData.fields[field].cap + 1e-9 }).toEqual({ id, field, true })
+			end
+		end
+		for _, def in PathData.list do
+			if def.tree then
+				-- drzewka 2.0: the trunk with one road as the main one and another as the side road (its rows 1-3)
+				for _, main in def.branches do
+					for _, side in def.branches do
+						local sums: { [string]: number } = {}
+						add(sums, def.trunk)
+						add(sums, main.rows)
+						if side ~= main then
+							add(sums, table.move(side.rows, 1, 3, 1, {}))
+						end
+						check(`{main.fullId}+{side.id}`, sums)
+					end
+				end
+			else
+				local sums: { [string]: number } = {}
+				add(sums, def.rows)
+				check(def.id, sums)
 			end
 		end
 	end)

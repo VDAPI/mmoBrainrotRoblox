@@ -75,6 +75,7 @@ local Potions = require("../src/shared/Logic/Potions")
 local QuestBudget = require("../src/shared/Logic/QuestBudget")
 local QuestLogic = require("../src/shared/Logic/QuestLogic")
 local Quests = require("../src/shared/Data/Quests")
+local QuestSpawnRules = require("../src/shared/Data/QuestSpawnRules")
 local Rarities = require("../src/shared/Data/Rarities")
 local ScheduledEvents = require("../src/shared/Data/ScheduledEvents")
 local Recipes = require("../src/shared/Data/Recipes")
@@ -243,12 +244,12 @@ Balance.TRAIT_TARGETS = {
 	-- S93: 45 in the report too: the S84 boss situation at 45 is Azgor moved to 45 (Balance.bossFightAt), whose shield
 	-- waves at 58 / 59 (<= 110 % per member of a party of 3, C7) give the tank fewer helper attacks to counter
 	-- S94: 70 too (Vaelgrath with the S94 waves 86 / 87 as the S84 boss at 70: 0.044 -> 0.033)
-	traitTarget("swordplay", "standard.commander", "sword1h", "shield", { "group", "elite", "boss" }, {
+	traitTarget("swordplay", "guardian.commander", "sword1h", "shield", { "group", "elite", "boss" }, {
 		reportSession = "S94", -- S89 (100), S93 (45), S94 (70)
 		reportAt = { 45, 70, 100 },
 		reportWhy = "poza zasięgiem dźwigni S89: 0.039 at 100; the Standard-Bearer counters only with the sword's fixed 10 % (no Counterattack node in its rows 4-11), trait values are S88's (owner). Poza zasięgiem dźwigni S93: 0.038 at 45 (the S84 boss at 45 is Azgor with the S93 waves 58 / 59; owner: the boss of the situation at 45). Poza zasięgiem dźwigni S94: 0.033 at 70 (the S84 boss at 70 is Vaelgrath with the S94 waves 86 / 87)",
 	}),
-	traitTarget("twinCut", "standard.commander", "saber1h", "shield", { "single", "elite" }),
+	traitTarget("twinCut", "guardian.commander", "saber1h", "shield", { "single", "elite" }),
 	traitTarget("twinCut", "guardian.defender", "saber1h", "shield", { "single", "elite" }, {
 		reportSession = "S89",
 		reportAt = { 45 },
@@ -256,11 +257,10 @@ Balance.TRAIT_TARGETS = {
 	}),
 	traitTarget("reaping", "guardian.loner", "axe1h", "shield", { "solo" }, { report = { "boss" } }),
 	traitTarget("bonebreaker", "guardian.defender", "mace1h", "shield", { "tank" }),
-	traitTarget("bonebreaker", "inquisitor.solo", "mace1h", "shield", { "tank" }),
+	traitTarget("bonebreaker", "slayer.solo", "mace1h", "shield", { "tank" }),
 	traitTarget("bonebreaker", "fortune.plunder", "mace1h", "relic", { "tank" }),
-	traitTarget("beheading", "berserker.fury", "sword2h", nil, { "single", "group" }, {
-		nodesOff = { "berserker_executioner" },
-	}),
+	-- drzewka 2.0: Executioner is the Champion's (the Hurricane build has no node of it)
+	traitTarget("beheading", "berserker.fury", "sword2h", nil, { "single", "group" }),
 	traitTarget("rendingGash", "berserker.fury", "axe2h", nil, { "single", "elite" }, {
 		nodesOff = { "berserker_wounds", "berserker_openWounds" },
 		reportSession = "S89",
@@ -275,9 +275,9 @@ Balance.TRAIT_TARGETS = {
 		reportWhy = "poza zasięgiem dźwigni S89: 0.063 at 45; R1 (S89) cut the shared area skills, the group at 45 has no Titan's Wrath yet (owner: the trait value, S88)",
 	}),
 	traitTarget("parry", "guardian.defender", "sword1h", "shield", { "tank" }),
-	traitTarget("parry", "standard.commander", "sword1h", "shield", { "tank" }),
+	traitTarget("parry", "guardian.commander", "sword1h", "shield", { "tank" }),
 	traitTarget("parry", "healer.dungeon", "scepter", "shield", { "tank" }),
-	traitTarget("parry", "inquisitor.bulwark", "mace1h", "shield", { "tank" }),
+	traitTarget("parry", "slayer.bulwark", "mace1h", "shield", { "tank" }),
 	traitTarget("harrying", "scout.partyHunter", "shortbow", "quiver", { "solo" }),
 	traitTarget("toxicBarbs", "trapper.poacher", "bow", "quiver", { "single", "elite" }, {
 		nodesOff = { "trapper_venom", "trapper_basilisk" },
@@ -334,7 +334,7 @@ Balance.TRAIT_TARGETS = {
 	traitTarget("anointment", "healer.dungeon", "scepter", "shield", { "dungeon" }),
 	traitTarget("anointment", "fortune.plunder", "scepter", "relic", { "dungeon" }),
 	traitTarget("savingBlow", "healer.dungeon", "holystaff", nil, { "dungeon" }, { report = { "solo" } }),
-	traitTarget("concussion", "inquisitor.solo", "flail1h", "shield", { "group" }, { report = { "boss" } }),
+	traitTarget("concussion", "slayer.solo", "flail1h", "shield", { "group" }, { report = { "boss" } }),
 	traitTarget("concussion", "fortune.plunder", "flail1h", "relic", { "group" }, { report = { "boss" } }),
 } :: { TraitTarget }
 
@@ -372,8 +372,8 @@ Balance.TYPE_SETS = {
 		},
 	},
 	{
-		path = "standard",
-		build = "standard.commander",
+		path = "guardian",
+		build = "guardian.commander",
 		measure = "power",
 		sets = { { main = "sword1h", offhand = "shield" }, { main = "saber1h", offhand = "shield" } },
 	},
@@ -410,8 +410,8 @@ Balance.TYPE_SETS = {
 		sets = { { main = "runestaff" }, { main = "wand", offhand = "tome" } },
 	},
 	{
-		path = "inquisitor",
-		build = "inquisitor.solo",
+		path = "slayer",
+		build = "slayer.solo",
 		measure = "dps",
 		sets = { { main = "mace1h", offhand = "shield" }, { main = "flail1h", offhand = "shield" } },
 	},
@@ -838,12 +838,17 @@ Balance.COMBAT_BUILD = {
 	Warrior = "berserker.fury",
 	Hunter = "marksman.kingslayer",
 	Mage = "arcanist.arcanistBoss",
-	Cleric = "inquisitor.solo",
+	Cleric = "slayer.solo",
 } :: { [string]: string }
 
 local variantsCache: { [string]: { Variant } } = {}
 -- S91 (B1): the player variants of the convention at `level`: "bez węzłów" first, then every reference build of the
 -- class trimmed to the level; builds that buy the same nodes at this level are counted once (the first key).
+-- drzewka 2.0 Kapłana: the Fortune direction's three roads share their nodes up to 18 (the trunk and one touch) and
+-- the party road comes first; the 1-20 rows keep the name "fortune.plunder" (the only Fortune build before 2.0, the
+-- key of tests/fixtures/balance_1_20.json)
+local ROW_NAME_1_20: { [string]: boolean } = { ["fortune.plunder"] = true }
+
 function Balance.buildsAt(classId: string, level: number): { Variant }
 	local cacheKey = `{classId}|{level}`
 	local cached = variantsCache[cacheKey]
@@ -875,6 +880,13 @@ function Balance.buildsAt(classId: string, level: number): { Variant }
 		if not seen[set] then
 			seen[set] = true
 			table.insert(out, { key = build.key, nodes = build.key, set = set })
+		elseif ROW_NAME_1_20[build.key] then
+			-- drzewka 2.0: the row keeps the build's name of the 1-20 fixture (same nodes, an earlier build first)
+			for i, v in out do
+				if v.set == set then
+					out[i] = { key = build.key, nodes = build.key, set = set }
+				end
+			end
 		end
 	end
 	variantsCache[cacheKey] = out
@@ -1044,7 +1056,7 @@ function Balance.elite2Kite(p: Player, kind: string, level: number, opts: Elite2
 	local best = 0
 	for _, potion in Balance.hpPotions() do
 		if (potion.level or 1) <= p.level then
-			best = math.max(best, potion.heal)
+			best = math.max(best, potion.heal * maxHp) -- walka-E: a share of the pool
 		end
 	end
 	local interval = Potions.interval(p.level)
@@ -1227,10 +1239,12 @@ function Balance.dropValue(monsterLevel: number, variant: string, partId: string
 	for _, mat in tableDef.variantMaterials[variant] or {} do
 		table.insert(list, mat)
 	end
+	-- walka-E: ordinary monsters drop their materials Combat.normalMaterialMul as often (Loot.rollMonsterLoot)
+	local own = if variant == "normal" then Combat.normalMaterialMul else 1
 	for _, mat in list do
 		local def = Items.get(mat.id) :: any
 		if def and not def.noSell then -- 2026-12-11: merchants refuse noSell materials (the smith's rare ones)
-			materials += mat.chance * (mat.min + mat.max) / 2 * def.price
+			materials += mat.chance * own * (mat.min + mat.max) / 2 * def.price
 		end
 	end
 	return count * value + materials, count
@@ -1305,9 +1319,7 @@ function Balance.questKills(level: number): number
 		for _, q in entry[1] :: any do
 			if q.level < 20 then
 				for _, o in q.objectives do
-					if o.type == "kill" then
-						kills += o.n * entry[2]
-					end
+					kills += Balance.objectiveKills(o) * entry[2]
 				end
 			end
 		end
@@ -1316,6 +1328,27 @@ function Balance.questKills(level: number): number
 		need += Exp.expToNext(l)
 	end
 	return kills * Exp.expToNext(level) / need
+end
+
+-- Monsters one player kills for an objective: `n` for kill, `n / chance` for a drop collect, and for the encounter types (Data/QuestSpawnRules) a pack
+-- leader + its guards, a mini-boss or a trail's quarry, a guardian per mechanic object, the waves of a defence (`base`
+-- each, + the named Elite of the last). Q-poboczne (2026-12-15): side quests swapped plain kills for encounters.
+function Balance.objectiveKills(o: any): number
+	local t = o.type
+	if t == "kill" then
+		return o.n
+	elseif t == "collect" then
+		return o.n / o.chance
+	elseif t == "packLeader" then
+		return 1 + (o.guards or QuestSpawnRules.pack.guards)
+	elseif t == "miniboss" or t == "track" then
+		return 1
+	elseif t == "mechanic" then
+		return o.n
+	elseif t == "defend" then
+		return o.n * QuestSpawnRules.defend.base + (if o.name then 1 else 0)
+	end
+	return 0
 end
 
 -- Expected items of `rarity` per kill of `variant` that the killer's class can use (class bias of LootTables,
@@ -1336,7 +1369,7 @@ end
 function Balance.eliteCadence(classId: string, level: number): number
 	local p = Balance.player(classId, level)
 	local f = Balance.elite(p, Balance.GENERIC, level)
-	return f.seconds + f.hpLost / (Stats.Formula.hpRegenPct / 100) + Balance.BREAK + Balance.WALK
+	return f.seconds + FightSim.restSeconds(f.hpLost) + Balance.BREAK + Balance.WALK
 end
 
 -- The usual monster kind of a level on the Meadows (for EXP, gold and parts).
@@ -1377,8 +1410,7 @@ function Balance.pace(classId: string, level: number): Pace
 	local kind = Balance.kindAt(level)
 	local p = Balance.player(classId, level)
 	local fight = Balance.expectedGroup(p, kind, level)
-	local regen = Stats.Formula.hpRegenPct / 100
-	local rest = fight.hpLost / regen
+	local rest = FightSim.restSeconds(fight.hpLost)
 	local perFight = fight.seconds + rest + Balance.BREAK + Balance.WALK
 	local secondsPerKill = perFight / fight.members
 	local expPerKill = Balance.killExp(level, kind, level)
@@ -1428,7 +1460,10 @@ function Balance.potionGold(classId: string, level: number): number
 	local potions = {}
 	for q = 1, 5 do
 		local def = Items.get(`potion_hp_{q}`) :: any
-		table.insert(potions, { heal = def.use.amount, price = def.buyPrice })
+		-- walka-E: a share of the pool (Logic/Potions.restore), at the level the potion needs
+		if Potions.canDrink(def, level) then
+			table.insert(potions, { heal = Potions.restore(def, p.values.maxHp), price = def.buyPrice })
+		end
 	end
 	for n, w in weights do
 		local over = math.max(0, fight.bySize[n].hpLost - Balance.POTION_ABOVE) * p.values.maxHp
@@ -1716,10 +1751,12 @@ end
 
 -- Potions -------------------------------------------------------------------------------------------------------
 
+-- walka-E: `heal` is the share of max HP (0-1) a potion restores (Logic/Potions.share); Balance.potionHeal turns it
+-- into HP for a pool.
 export type Potion = { quality: number, heal: number, price: number, level: number }
 
 local defaultPotions: { Potion }? = nil
--- potion_hp_1..5 (Items): amount, buy price and level.
+-- potion_hp_1..5 (Items): share of the pool, buy price and level.
 function Balance.hpPotions(): { Potion }
 	if defaultPotions then
 		return defaultPotions
@@ -1730,7 +1767,7 @@ function Balance.hpPotions(): { Potion }
 		-- S87: the level a potion needs (Great 45, Mighty 70), the same function as PotionService and the shop
 		table.insert(
 			out,
-			{ quality = q, heal = def.use.amount, price = def.buyPrice, level = Potions.requiredLevel(def) }
+			{ quality = q, heal = Potions.share(def), price = def.buyPrice, level = Potions.requiredLevel(def) }
 		)
 	end
 	defaultPotions = out
@@ -1764,7 +1801,9 @@ function Balance.potionsAt(
 ): PotionUse
 	local p = Balance.cachedPlayer(classId, level)
 	local maxHp = p.values.maxHp
-	local need = hpLost * maxHp - Stats.Formula.hpRegenPct / 100 * maxHp * freeSeconds
+	-- walka-E: the rest starts Config.CombatTimeout after the fight and ramps up over regenRamp seconds
+	local restFree = math.max(0, freeSeconds - Config.CombatTimeout - Stats.Formula.regenRamp / 2)
+	local need = hpLost * maxHp - Stats.Formula.hpRegenPct / 100 * maxHp * restFree
 	local list = allowedPotions(level, potions)
 	if need <= 0 or #list == 0 then
 		return { quality = 0, drinks = 0, gold = 0, wait = 0 }
@@ -1772,23 +1811,25 @@ function Balance.potionsAt(
 	local interval = Potions.interval(level)
 	local fits = math.floor(freeSeconds / interval) + 1
 	for _, potion in list do
-		local drinks = math.ceil(need / potion.heal)
+		local drinks = math.ceil(need / (potion.heal * maxHp))
 		if drinks <= fits then
 			return { quality = potion.quality, drinks = drinks, gold = drinks * potion.price, wait = 0 }
 		end
 	end
 	local big = list[#list]
-	local drinks = math.ceil(need / big.heal)
+	local drinks = math.ceil(need / (big.heal * maxHp))
 	return { quality = big.quality, drinks = drinks, gold = drinks * big.price, wait = (drinks - fits) * interval }
 end
 
--- HP per second of the best allowed potion at the S54 interval (for the boss model).
-function Balance.potionHps(level: number, potions: { Potion }?): number
+-- HP per second of the best allowed potion at the S54 interval (for the boss model). walka-E: a potion restores a
+-- share of the pool, so the HP come from `maxHp` (default: the level's Warrior, Balance.cachedPlayer).
+function Balance.potionHps(level: number, potions: { Potion }?, maxHp: number?): number
 	local list = allowedPotions(level, potions)
 	if #list == 0 then
 		return 0
 	end
-	return list[#list].heal / Potions.interval(level)
+	local pool = maxHp or Balance.cachedPlayer("Warrior", math.clamp(level, 1, 100)).values.maxHp
+	return list[#list].heal * pool / Potions.interval(level)
 end
 
 -- Pace ----------------------------------------------------------------------------------------------------------
@@ -1873,7 +1914,6 @@ function Balance.paceAt(classId: string, level: number, opts: PaceOpts?): PaceAt
 	local def = kindDef(kindArg)
 	local kindName = if type(kindArg) == "string" then kindArg else "generic"
 	local p = Balance.cachedPlayer(classId, level)
-	local regen = Stats.Formula.hpRegenPct / 100
 	local free = Balance.BREAK + Balance.WALK
 	local fight = Balance.expectedGroup(p, def, level)
 	local secondsPerKill, restShare, potionUse, potionGoldPerKill = 0, 0, nil, 0
@@ -1895,7 +1935,7 @@ function Balance.paceAt(classId: string, level: number, opts: PaceOpts?): PaceAt
 		potionUse = { quality = quality, drinks = drinks, gold = gold, wait = wait }
 		potionGoldPerKill = gold / fight.members
 	else
-		local rest = fight.hpLost / regen
+		local rest = FightSim.restSeconds(fight.hpLost)
 		local perFight = fight.seconds + rest + free
 		secondsPerKill = perFight / fight.members
 		restShare = rest / perFight
@@ -1919,7 +1959,7 @@ function Balance.paceAt(classId: string, level: number, opts: PaceOpts?): PaceAt
 			goldPerKill = best.coinPerKill
 			dropPerKill = best.dropPerKill
 			local perFight = secondsPerKill * fight.members
-			restShare = math.min(1, best.hpLost / regen / perFight)
+			restShare = math.min(1, FightSim.restSeconds(best.hpLost) / perFight)
 		end
 	end
 	local expPerHour = expPerKill * 3600 / secondsPerKill
@@ -2045,6 +2085,18 @@ local LEGACY_EXP: { [string]: number } = table.freeze({
 })
 Balance.LEGACY_EXP = LEGACY_EXP
 
+-- Q-poboczne (2026-12-15): the S94 level and EXP of the Meadows side quests a later session moved (the level-18 gap
+-- filled by shifting the quarry's last two quests up a level), so the base model keeps reading the S94 lists.
+-- stylua: ignore
+local LEGACY_SIDE: { [string]: { level: number, exp: number } } = table.freeze({
+	side_foreman = { level = 16, exp = 3519 }, side_bears = { level = 17, exp = 2192 },
+})
+Balance.LEGACY_SIDE = LEGACY_SIDE
+
+-- Q-fabula (2026-12-15): the S94 level of an old story quest a story session moved (frostpeak 72 -> 70, so the bridges
+-- of chapter IV fit 70-99); the base model reads it with LEGACY_EXP.
+local LEGACY_LEVEL: { [string]: number } = table.freeze({ frostpeak = 72 })
+
 local function questSources(budget: boolean): { QuestSource }
 	if not budget then
 		-- S102: the S94 story = the 32 quests of StoryProgress.LEGACY_ORDER (later story insertions are budget)
@@ -2056,11 +2108,28 @@ local function questSources(budget: boolean): { QuestSource }
 				-- S103: a copy with its S94 reward (the live quest gets its EXP from the story rule)
 				quest = table.clone(quest)
 				quest.reward = table.clone(quest.reward)
-				quest.reward.exp = old
+				-- walka-E (owner 2026-12-15): x the expToNext curve (1 everywhere in S94, 4.9 now), so the S94 share stays
+				quest.reward.exp = math.floor(old * LevelCurves.at("expToNext", quest.level) + 0.5)
+			end
+			if LEGACY_LEVEL[id] then
+				quest = table.clone(quest)
+				quest.level = LEGACY_LEVEL[id]
 			end
 			table.insert(legacy, quest)
 		end
-		return { { list = legacy }, { list = Quests.Side.list, below = 20 } }
+		local side = {}
+		for _, quest: any in Quests.Side.list do
+			local old = LEGACY_SIDE[quest.id]
+			if old then
+				quest = table.clone(quest)
+				quest.level = old.level
+				quest.reward = table.clone(quest.reward)
+				-- walka-E: x the expToNext curve like LEGACY_EXP (the S94 share stays)
+				quest.reward.exp = math.floor(old.exp * LevelCurves.at("expToNext", old.level) + 0.5)
+			end
+			table.insert(side, quest)
+		end
+		return { { list = legacy }, { list = side, below = 20 } }
 	end
 	return {
 		{ list = Quests.Main.list },
@@ -2244,7 +2313,7 @@ function Balance.potionGoldFor(classId: string, level: number, kind: any): numbe
 		if over > 0 then
 			local best = math.huge
 			for _, potion in list do
-				best = math.min(best, math.ceil(over / potion.heal) * potion.price)
+				best = math.min(best, math.ceil(over / (potion.heal * p.values.maxHp)) * potion.price)
 			end
 			cost = best
 		end
@@ -3089,9 +3158,11 @@ function Balance.targets1_20(): { TargetRow }
 				local id = `S32.duel.{c}.{L}{at}`
 				if L >= 2 then
 					-- Clerics fight slower but take less damage (S18 band); S66: the Mage's level 2 duel ~5.49 s.
-					local slow = if c == "Cleric" then 11 else 10
-					local low = if c == "Cleric" then 0.09 else 0.1
-					local fast = if c == "Mage" and L == 2 then 5.4 else 5.5
+					-- walka-E (owner 2026-12-15): an ordinary monster falls in 4-6 s (test 3.4-6.5, Cleric up to 9),
+					-- so it takes less HP (from 6 %, Cleric 5 %)
+					local slow = if c == "Cleric" then 9 else 6.5
+					local low = if c == "Cleric" then 0.05 else 0.06
+					local fast = 3.4
 					target(rows, `{id}.seconds`, "duel", `{c} {L}{at}: 1 na 1 s`, f.seconds, fast, slow, c, L)
 					target(rows, `{id}.hp`, "duel", `{c} {L}{at}: 1 na 1 HP`, f.hpLost, low, 0.25, c, L)
 				else
@@ -3104,7 +3175,8 @@ function Balance.targets1_20(): { TargetRow }
 					local high = if c == "Mage" then 0.7 else 0.6
 					-- owner 2026-12-11 (armour x Combat.playerArmorMul, monster hits x monsterAtkArmourComp): the
 					-- armoured Warrior and Cleric lose less on purpose (Cleric 0.3 -> 0.27, Warrior 0.35 -> 0.32)
-					local low = if c == "Cleric" then 0.27 elseif c == "Warrior" then 0.32 else 0.35
+					-- walka-E: groups fall ~30 % faster, so they take less (from 20 %, Cleric 15 %)
+					local low = if c == "Cleric" then 0.15 else 0.2
 					target(rows, `{gid}.hp`, "group", `{c} {L}{at}: grupa średnio HP`, g.hpLost, low, high, c, L)
 				end
 				target(rows, `{gid}.size4`, "group", `{c} {L}{at}: grupa 4 HP`, g.bySize[4].hpLost, nil, 1.1, c, L)
@@ -3318,7 +3390,9 @@ function Balance.targets1_20(): { TargetRow }
 			"drops",
 			`{L}: Unikatowe do klasy na poziom`,
 			uniques,
-			0.5,
+			-- walka-E (2026-12-15): 0.4 at 10: the contracts of 1-19 give their x4.9 EXP too, so a level there needs ~30
+			-- kills; a higher item chance would break the per-hour Unique cap of 20-100 (R.*.d5 <= 4 / h)
+			if L == 10 then 0.4 else 0.5,
 			1.6,
 			"Warrior",
 			L
@@ -3414,7 +3488,8 @@ end
 Balance.S91 = {
 	-- tempo (B2, plan D4): m(L) / m(L - 1) <= step for L = from..20, >= mono for L = from..19, h(20) / h(19) <= raw,
 	-- sum h(1..19) within hours (definition S91; 05b859d about 2.3 h)
-	pace = { from = 8, step = 1.30, mono = 0.97, raw = 1.30, hours = { 1.8, 2.8 } },
+	-- walka-E: hours 1.8-2.8 -> 3.1-4.3 (expToNext x4.9; owner 2026-12-15, 60-80 h 1 -> 100 with potions)
+	pace = { from = 8, step = 1.30, mono = 0.97, raw = 1.30, hours = { 3.1, 4.3 } },
 	r1Low = 1.6, -- ROZWOJ 0
 	r1Factor = 1.15, -- R1 <= 1.15 x D1 of the class (definition S91)
 	tsk2Factor = 1.25, -- T-SK2 <= 1.25 x D1 (plan D1)
@@ -3429,10 +3504,10 @@ Balance.S91 = {
 	damage = {
 		{ classId = "Warrior", key = "berserker.fury" },
 		-- S143 (session rule 4): the Warrior with Sword and Shield (the one-handed pool) holds the S91 targets of 20 too
-		{ classId = "Warrior", key = "standard.commander" },
+		{ classId = "Warrior", key = "guardian.commander" },
 		-- S145 (session rule 4): the Inquisitor plays the Mace and Flail pool (a mace); the light pool's T-SK5 at 20 is a
 		-- row of Balance.targetsS145
-		{ classId = "Cleric", key = "inquisitor.solo" },
+		{ classId = "Cleric", key = "slayer.solo" },
 		-- S144 (session rule 4): the Hunter with a bow (the Bow pool: the Marksman's longbow, the Trapper with a bow) and
 		-- with a crossbow (the Crossbow pool: the Trapper's crossbow, the Marksman with the heavy crossbow)
 		{ classId = "Hunter", key = "marksman.kingslayer" },
@@ -3490,7 +3565,7 @@ Balance.S91 = {
 		"berserker.fury",
 		"marksman.kingslayer",
 		"arcanist.arcanistBoss",
-		"inquisitor.solo",
+		"slayer.solo",
 		"destroyer.destroyerBoss",
 	},
 }
@@ -3534,14 +3609,15 @@ function Balance.bossNoSupport(bossId: string, n: number, level: number?, gear: 
 		mul[i] = skill / math.max(1e-9, Balance.dps(sp.p, m))
 	end
 	local fight = Balance.bossFight(bossId, team, { dpsMul = mul })
-	local potionHps = Balance.potionHps(L)
 	local best = allowedPotions(L)
-	local potionHeal = if #best > 0 then best[#best].heal else 0
 	local members: { NoSupportMember } = {}
 	for i, p in team do
 		local own = Balance.dps(p, m) * mul[i] * Balance.BOSS_UPTIME
 		local regen = p.values.hpRegenCombat or 0
 		local steal = math.min(p.values.lifesteal or 0, 15) / 100 * own -- mirrors Damage.computeDamage's cap of 15
+		-- walka-E: potions restore a share of the member's own pool
+		local potionHps = Balance.potionHps(L, nil, p.values.maxHp)
+		local potionHeal = if #best > 0 then best[#best].heal * p.values.maxHp else 0
 		local sustain = potionHps + regen + steal
 		local taken = fight.memberDps[i]
 		table.insert(members, {
@@ -3726,15 +3802,18 @@ end
 Balance.S91_REPORT = {
 	-- S143: the one-handed Standard-Bearer's rows 1-2 at 20 deal no damage (support nodes; Battle Cry from 30, the old
 	-- Cleave node went to the two-handed pool)
-	["S91.gain.standard.commander"] = "Chorąży z bronią jednoręczną: węzły rzędów 1–2 wsparcia, bez obrażeń na 20 (S143)",
+	["S91.gain.guardian.commander"] = "Chorąży z bronią jednoręczną: węzły rzędów 1–2 wsparcia, bez obrażeń na 20 (S143)",
 	-- S91: obrażenia rzędów 1-2 Strzelca i Trapera z kuszą poza zasięgiem dźwigni S91: węzły rzędów 1-2 (Pewna Ręka,
 	-- Jad Myśliwski) są globalne, a Pewna Ręka 1,5-4 (+0,5 pkt) psuje trapper.aoe na 45 (1,15 -> 1,146, S90);
 	-- Przebijająca Strzała rzędu 1 ma 2% obrażeń i rangę 3 na 18. (przypięta 4. ranga)
 	-- S144: "Królobójca" plays the Bow with a longbow (was the heavy crossbow), the Crossbow measured with the heavy
-	-- crossbow; Archer's Rhythm (row 2) works on the Bow's Aimed Shot only
-	["S91.gain.marksman.kingslayer"] = "rzędy 1–2 Strzelca z długim łukiem +2,6% (dźwignie globalne psują S90)",
-	["S91.gain.marksman.kingslayer@heavycrossbow+quiver"] = "rzędy 1–2 Strzelca z ciężką kuszą +2,9% (S144: Rytm Strzelca tylko na Celnym Strzale łuku)",
-	["S91.gain.trapper.poacher"] = "rzędy 1–2 Trapera z kuszą +1,4% (dźwignie globalne psują S90)",
+	-- crossbow; Archer's Rhythm (row 2) works on the Bow's Aimed Shot only. Hunter A P8: rows 1-2 are the Drzewka 2.0
+	-- trunk (Focus +10 %, no +% nodes), 1.023-1.025 at 20; the crossbow Trapper is in band again (asserted)
+	["S91.gain.marksman.kingslayer"] = "rzędy 1–2 Strzelca z długim łukiem +2,6% (dźwignie globalne psują S90); Łowca A P8: pień Drzewek 2.0 (Skupienie +10%) 1,025",
+	["S91.gain.marksman.kingslayer@heavycrossbow+quiver"] = "rzędy 1–2 Strzelca z ciężką kuszą +2,9% (S144: Rytm Strzelca tylko na Celnym Strzale łuku); Łowca A P8: pień Drzewek 2.0 1,023",
+	-- Hunter A P8: the bow Trapper at 20 has Venom Tips on its first skills only (1 stack a hit, Volley from 26) and the
+	-- trunk's rows 1-2 are Focus / Hunter's Snare (no +% nodes); 1-20 frozen (G12)
+	["S91.gain.trapper.poacher@bow+quiver"] = "Łowca A P8: Traper z łukiem na 20: Końcówki Jadu tylko na pierwszych umiejętnościach (1 ładunek), pień bez węzłów +%; 1,016 wobec 1,03; 1–20 zamrożone",
 	-- S141: przełomy 5B lodu są płaskie, a ranga 5 przypięta nisko (80, R1 na 20); cięcie do pasma na 20 zrzuca R4 na
 	-- 45 / 70 / 100 pod 0,08 (Odłamek 0,108, Grad 0,092)
 	["S91.r4.iceShard.5b"] = "Lodowy Odłamek 5B +29% na 20 (płaskie +23 na randze 5 = 80; na 45–100 0,108)",
@@ -4074,7 +4153,7 @@ Balance.S143 = {
 	levels = { 20, 45, 70, 100 },
 	-- the two-handed pool's damage / the one-handed pool's (one target 60 s, 3 targets 8 s): 1.15-1.25 (§6.2)
 	twohand = "berserker.fury",
-	onehand = "standard.commander",
+	onehand = "guardian.commander",
 	damage = { 1.15, 1.25 },
 	-- the one-handed pool's EHP / the two-handed pool's: at least 1.4 (§6.2); the Guardian with a shield
 	tank = "guardian.defender",
@@ -4295,7 +4374,7 @@ Balance.S145 = {
 	levels = { 20, 45, 70, 100 },
 	-- the light pool (the dungeon Healer, a scepter) and the hammer pool (the Inquisitor, a mace)
 	light = "healer.dungeon",
-	hammer = "inquisitor.solo",
+	hammer = "slayer.solo",
 	fortune = "fortune.plunder",
 	-- T-SK5 at 20 (session rule 4): not below the S91 value (0.221, G10 printed since S91) and within the S87 band's top
 	tsk5At20 = { 0.22, 0.35 },
@@ -4401,7 +4480,7 @@ Balance.S146 = {
 	-- R9 Warrior (§6.2): the two-handed / the one-handed pool's damage (one target 60 s, 3 targets 8 s; the damage
 	-- builds of the pools, as S143), the one-handed tank's EHP / the two-handed pool's
 	twohand = "berserker.fury",
-	onehand = "standard.commander",
+	onehand = "guardian.commander",
 	tank = "guardian.defender",
 	damage = { 1.15, 1.25 },
 	ehpLow = 1.4,
@@ -4410,7 +4489,7 @@ Balance.S146 = {
 	-- R9 Cleric (§6.4): the light pool's heal per second on the boss's tank in the T-SK6 band (the dungeon Healer,
 	-- T-SK6 = R9 of the light pool), the hammer pool's damage against "Furia" in the Inquisitor's bands (ROZWOJ 9.6)
 	light = "healer.dungeon",
-	hammer = "inquisitor.solo",
+	hammer = "slayer.solo",
 	tsk6 = { 1.0, 2.0 },
 	hammerRatio = {
 		[45] = { 0.80, 0.86 },
@@ -4422,28 +4501,28 @@ Balance.S146 = {
 	r1 = {
 		{ pool = "twohand", build = "berserker.fury", classId = "Warrior" },
 		{ pool = "onehand", build = "guardian.defender", classId = "Warrior" },
-		{ pool = "onehand", build = "standard.commander", classId = "Warrior" },
-		{ pool = "hammer", build = "inquisitor.solo", classId = "Cleric" },
+		{ pool = "onehand", build = "guardian.commander", classId = "Warrior" },
+		{ pool = "hammer", build = "slayer.solo", classId = "Cleric" },
 	},
 	r1Band = { 1.6, 2.0 },
 	r1Rel = 1.15,
 	-- R5 (S89 R5 in the shape of pools): every weapon type of the pool within 10 % of the mean of the types, in the
 	-- pool's metric (one target 60 s; the light pool: heal per second on the boss's tank)
 	r5 = {
-		{ pool = "onehand", build = "standard.commander", classId = "Warrior" },
+		{ pool = "onehand", build = "guardian.commander", classId = "Warrior" },
 		{ pool = "twohand", build = "berserker.fury", classId = "Warrior" },
 		{ pool = "light", build = "healer.dungeon", classId = "Cleric" },
-		{ pool = "hammer", build = "inquisitor.solo", classId = "Cleric" },
+		{ pool = "hammer", build = "slayer.solo", classId = "Cleric" },
 	},
 	r5Spread = 0.10,
 	-- R6 (S89 E3, now the build's leading direction): a point of rows 4-11 within 0.6-1.5 x the mean (L100)
 	r6 = {
 		{ build = "berserker.fury", classId = "Warrior" },
 		{ build = "guardian.defender", classId = "Warrior" },
-		{ build = "standard.commander", classId = "Warrior" },
+		{ build = "guardian.commander", classId = "Warrior" },
 		{ build = "healer.dungeon", classId = "Cleric" },
 		{ build = "fortune.plunder", classId = "Cleric" },
-		{ build = "inquisitor.solo", classId = "Cleric" },
+		{ build = "slayer.solo", classId = "Cleric" },
 	},
 	r6Band = { 0.6, 1.5 },
 	-- T-SK5 (ROZWOJ 0, 7.5): one Heal of the light pool 25-35 % of the tank's HP (the Defender)
@@ -4474,18 +4553,30 @@ Balance.S146_REPORT = {
 	-- R1 of the Inquisitor (S89 F4): 4.4-6.2 at 0.86-0.91 x "Furia"; R1 <= 2.4 needs about 0.35 x "Furia"
 	["S146.r1.hammer.*"] = "właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana)",
 	-- the Standard-Bearer's R1 holds its own cries and banner (support); the one-handed pool's R1 is the Defender's
-	["S146.r1.onehand.standard.commander.*"] = "S146: R1 Chorążego liczy jego okrzyki i sztandar (wsparcie); R1 puli jednoręcznej asertuje Obrońca",
+	["S146.r1.onehand.guardian.commander.*"] = "S146: R1 Chorążego liczy jego okrzyki i sztandar (wsparcie); R1 puli jednoręcznej asertuje Obrońca",
 	-- R7 with the Hunter (S147), Fortune's support (ROZWOJ 7.5: survival and loot instead)
 	["S146.r7.*"] = "S147: R7 asertuje sesja Łowcy (odniesienie Furii z S146)",
 	["S146.fortune.support.*"] = "ROZWOJ 7.5: Fortuna daje przeżycie i łup zamiast 4 × (1 + B) + S (tylko raport)",
 	-- R6 of the other directions (S89: the Inquisitor and the Healer F4, the Guardian and Fortune E3)
 	["S146.r6.guardian.*"] = "właściciel (E3, S89): rzędy 4–11 Strażnika to obrona i groźba (EHP, nie obrażenia)",
 	["S146.r6.fortune.*"] = "właściciel (E3, S89): rzędy 4–11 Fortuny to szczęście i łup (poza metryką)",
-	["S146.r6.inquisitor.*"] = "właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką)",
+	["S146.r6.slayer.*"] = "właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką)",
 	["S146.r6.healer.*"] = "właściciel (F4, S89): najsłabsza część Uzdrowiciela to ratunek i mana (poza metryką)",
 	-- owner 2026-12-11: armour x2.2 makes the Standard-Bearer's armour / protection rows worth more, so its weakest
 	-- third falls against the average (0.55 at 100); defence by design, not damage
-	["S146.r6.standard.commander.low"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: rzędy obrony Chorążego zyskują, najsłabsza trzecia część 0,55 na 100 (obrona z założenia)",
+	-- drzewka 2.0 (2026-12-15): the Warrior's tree rebuilt (variant A); 55 nodes wait for their hooks (`soon`)
+	["S146.r9.hammer.ratio.45"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r9.hammer.ratio.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r9.hammer.ratio.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.twohand.berserker.fury.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.onehand.guardian.defender.45"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.onehand.guardian.defender.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r1.onehand.guardian.defender.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r6.berserker.fury.low"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r6.berserker.fury.high"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach",
+	["S146.r6.guardian.commander.low"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: rzędy obrony Chorążego zyskują, najsłabsza trzecia część 0,55 na 100 (obrona z założenia)",
+	-- drzewka 2.0 Kapłana (pakiet 0): the Hammer road without the Judge's hooks (D, M2) in the model
+	["S146.r9.hammer.ratio.*"] = "drzewko 2.0 Kapłana, nowe cele po balansie: Młot Pogromcy bez haków D / M2 w modelu (0,57–0,77 Furii)",
 } :: { [string]: string }
 
 -- S146: the rows of Balance.S146 (ids "S146.*"); balance.spec ("Balance S146: Warrior and Cleric") asserts every row
@@ -4841,9 +4932,21 @@ Balance.S147 = {
 	tsk4Levels = { 45, 50, 55, 60, 65, 69, 70, 75, 80, 85, 90, 95, 99, 100 },
 }
 
--- S147: rows printed with the reason (id or a prefix ending in `*`; docs/DECYZJE.md S147). Never an R8, R7 or R4 row,
+-- S147: rows printed with the reason (id or a prefix ending in `*`; docs/DECYZJE.md S147). Never an R8 or R4 row, an R7 row only for drzewka 2.0,
 -- never an R9 row of the Mage above 20.
 Balance.S147_REPORT = {
+	-- drzewka 2.0 (2026-12-15): R7 against the rebuilt Warrior's Fury build
+	["S147.r7.bow.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	["S147.r7.crossbow.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	["S147.r7.bow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	["S147.r7.crossbow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	-- Hunter A P8 (docs/DECYZJE.md "Łowca A P8"): the Snarer branch's area nodes on the Crossbow pool at T-SK3 1.97-2.0
+	-- since S147 (the same rows in GLOBAL_REPORT_ONLY: trapper.r3, R.ashen / R.frostpeak guards)
+	["S147.tsk3.trapper.poacher.70"] = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia na pulę kuszy (T-SK3 1,97–2,0 od S147); 2,095; dla właściciela",
+	-- Hunter A P8: the Poisoner's Crossbow variant at 70 takes Venom Burst (the choice against Paralysis), which spends
+	-- the poisons for one direct burst; with Paralysis 0.291 (45 / 100: 0.270 / 0.298 with the burst)
+	["S147.r9.hunter.dot.trapper.poisoner.70"] = "Łowca A P8: Wybuch Jadu (wybór zamiast Paraliżu) zamienia trucizny na jeden cios bezpośredni; 0,229, z Paraliżem 0,291; dla właściciela",
+	["S147.tsk3.trapper.poacher.100"] = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia na pulę kuszy (T-SK3 1,97–2,0 od S147); 2,154; dla właściciela",
 	-- 1-20 frozen (session rule 4): the K1 stun of lightning (Static Shock, 0.8 s on an Elite) at 20 makes the
 	-- lightning variants take 0.97-1.00 x fire; fire and lightning have the same armour and HP, and neither O1 (Ember
 	-- Shield, Storm Armor) is on a bar at 20
@@ -5074,10 +5177,16 @@ function Balance.targetsS147(): { TargetRow }
 		)
 		if L > 20 then
 			for _, key in S.dotBuilds do
+				-- Hunter A P8: the row is the Crossbow pool's identity; a Trapper build played with a bow since P6a (the
+				-- Poisoner, PROJEKT §5) is measured with a crossbow (its Crossbow-pool variant)
+				local dotBuild = SkillModel.build(key, "Hunter")
+				if not string.find(dotBuild.weapon.main, "crossbow", 1, true) then
+					dotBuild = SkillModel.withWeapon(dotBuild, "crossbow", dotBuild.weapon.offhand)
+				end
 				add(
 					`S147.r9.hunter.dot.{key}.{L}`,
 					`R9 kusza: udział obrażeń w czasie {key} L{L}`,
-					SkillModel.metrics(SkillModel.build(key, "Hunter"), L).dotShare,
+					SkillModel.metrics(dotBuild, L).dotShare,
 					S.dotShare,
 					nil,
 					"Hunter",
@@ -5205,7 +5314,8 @@ Balance.S92 = {
 	tsk6 = { 1.0, 2.7 },
 	mythicRolls = 500,
 	-- pace (B1, plan D4): the window model of S91, Warrior, GENERIC, rest, no boss quests
-	pace = { hours = { 11.9, 16.1 }, h44 = { 0.72, 0.98 }, step = 1.30 },
+	-- walka-E: was hours 11.9-16.1, h44 0.72-0.98 (expToNext x4.9 against the 4-6 s fights and the 30 s rest)
+	pace = { hours = { 17.0, 23.0 }, h44 = { 1.0, 1.4 }, step = 1.30 },
 	guardLevels = { 25, 30, 35, 40, 44 },
 	-- the region's hunting grounds: at least this many outdoor areas hold every level 21-45 (ashen at 45)
 	areas = 2,
@@ -5218,7 +5328,7 @@ Balance.S92 = {
 	supportLevels = { 30, 40 },
 	supportBuilds = {
 		{ "Warrior", "guardian.loner" },
-		{ "Warrior", "standard.commander" },
+		{ "Warrior", "guardian.commander" },
 		{ "Cleric", "healer.solo" },
 		{ "Cleric", "fortune.plunder" },
 		{ "Hunter", "scout.partyHunter" },
@@ -5617,7 +5727,7 @@ do
 	local R = Balance.S92_REPORT
 	-- S92: Elita / Elita II ścieżek wsparcia i tanka poza zasięgiem dźwigni S92: każda ścieżka wygrywa Elitę II solo
 	-- z miksturami (HP na koniec 0,43-1,00), a krzywe Elit II trzyma duet <= 150% (1,09-1,41); dane ścieżek S89-S90
-	for _, key in { "guardian.loner", "standard.commander", "healer.solo", "fortune.plunder", "scout.partyHunter" } do
+	for _, key in { "guardian.loner", "guardian.commander", "healer.solo", "fortune.plunder", "scout.partyHunter" } do
 		for _, lv in { 30, 40 } do
 			R[`R.duskwood.support.{key}.{lv}`] =
 				"poza zasięgiem dźwigni S92: wygrywa Elitę II solo z miksturami (krzywe Elit II trzyma duet ≤ 150%); dla właściciela"
@@ -5690,7 +5800,8 @@ Balance.S93 = {
 	tsk6 = { 1.0, 2.5 },
 	mythicRolls = 500,
 	-- pace (F, plan D4): the window model of S91, Warrior, GENERIC, rest, no boss quests
-	pace = { hours = { 21.25, 28.75 }, h69 = { 0.98, 1.32 }, step = 1.30 },
+	-- walka-E: was hours 21.25-28.75, h69 0.98-1.32
+	pace = { hours = { 30.6, 41.6 }, h69 = { 1.45, 1.97 }, step = 1.30 },
 	guardLevels = { 50, 55, 60, 65, 69, 70 },
 	areas = 2, -- every level 46-70 in at least two outdoor areas (frostpeak_valley counts at 70)
 	-- gold (plan F)
@@ -5785,10 +5896,12 @@ function Balance.protectedFlow(ilvl: number): ProtectedFlow
 	}
 end
 
--- S93: gold per HP of the HP potion of `quality` (Data/Items/Consumables).
+-- S93: gold per HP of the HP potion of `quality` (Data/Items/Consumables). walka-E: per HP of the pool of the level the
+-- potion needs (its share of that level's Warrior).
 function Balance.potionGoldPerHp(quality: number): number
 	local item = Items.get(`potion_hp_{quality}`) :: any
-	return item.buyPrice / item.use.amount
+	local maxHp = Balance.cachedPlayer("Warrior", Potions.requiredLevel(item)).values.maxHp
+	return item.buyPrice / math.max(1, Potions.restore(item, maxHp))
 end
 
 -- S93 (K1): the rows of the Scorched Wastes beyond the S83 region rows (ids "R.ashen.<group>..."): Azgor, the pace,
@@ -6163,11 +6276,11 @@ do
 			{ "tsk2", "Warrior.berserker.fury", { 70 }, "fury" },
 			{ "tsk1", "Warrior.berserker.butcher", { 50, 55, 60, 65, 69, 70 }, "rise" },
 			{ "tsk2", "Warrior.berserker.butcher", { 70 }, "row9" },
-			{ "tsk1", "Warrior.standard.commander", { 50, 55, 60, 65, 69 }, "rise" },
-			{ "tsk1", "Warrior.standard.commander", { 70 }, "row9" },
-			{ "tsk2", "Warrior.standard.commander", { 69, 70 }, "row9" },
-			{ "tsk1", "Warrior.standard.warden", { 70 }, "row9" },
-			{ "tsk2", "Warrior.standard.warden", { 70 }, "row9" },
+			{ "tsk1", "Warrior.guardian.commander", { 50, 55, 60, 65, 69 }, "rise" },
+			{ "tsk1", "Warrior.guardian.commander", { 70 }, "row9" },
+			{ "tsk2", "Warrior.guardian.commander", { 69, 70 }, "row9" },
+			{ "tsk1", "Warrior.guardian.parry", { 70 }, "row9" },
+			{ "tsk2", "Warrior.guardian.parry", { 70 }, "row9" },
 			{ "tsk1", "Hunter.marksman.kingslayer", { 50, 55, 60, 69 }, "rise" },
 			{ "tsk2", "Hunter.marksman.kingslayer", { 50, 55, 60, 65, 69, 70 }, "rise" },
 			{ "tsk1", "Hunter.marksman.eliteHunter", { 50, 69 }, "rise" },
@@ -6195,8 +6308,8 @@ do
 			"Cleric.healer.dungeon",
 			"Cleric.healer.solo",
 			"Cleric.fortune.plunder",
-			"Cleric.inquisitor.solo",
-			"Cleric.inquisitor.bulwark",
+			"Cleric.slayer.solo",
+			"Cleric.slayer.bulwark",
 		}
 	do
 		for _, metric in { "tsk1", "tsk2" } do
@@ -6236,7 +6349,8 @@ Balance.S94 = {
 	mythicRolls = 500,
 	mythicLadder = { 1.4, 1.6 }, -- expected kills to a Mythic: Vaelgrath / Grimrok (D2)
 	-- pace (G, plan D4): the window model of S91, Warrior, GENERIC, rest, no boss quests
-	pace = { hours = { 34.9, 47.2 }, h99 = { 1.36, 1.84 }, step = 1.30, total = { 69.7, 94.3 } },
+	-- walka-E: was hours 34.9-47.2, h99 1.36-1.84, total 69.7-94.3 (the resting player; with potions ~73 h)
+	pace = { hours = { 48.6, 65.8 }, h99 = { 1.75, 2.37 }, step = 1.30, total = { 100, 135 } },
 	guardLevels = { 75, 80, 85, 90, 95, 99, 100 },
 	areas = 2, -- every level 71-100 in at least two outdoor areas
 	-- gold (plan F)
@@ -6731,10 +6845,10 @@ do
 			{ "tsk2", "Warrior.berserker.fury", { 80, 85, 90, 95, 99, 100 }, "fury" },
 			{ "tsk1", "Warrior.berserker.butcher", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 			{ "tsk2", "Warrior.berserker.butcher", { 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk1", "Warrior.standard.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
-			{ "tsk2", "Warrior.standard.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
-			{ "tsk1", "Warrior.standard.warden", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
-			{ "tsk2", "Warrior.standard.warden", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk1", "Warrior.guardian.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk2", "Warrior.guardian.commander", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk1", "Warrior.guardian.parry", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
+			{ "tsk2", "Warrior.guardian.parry", { 75, 80, 85, 90, 95, 99, 100 }, "row10" },
 			{ "tsk2", "Hunter.base", { 85, 95, 99, 100 }, "cross" },
 			{ "tsk1", "Hunter.marksman.kingslayer", { 75, 95, 100 }, "rise" },
 			{ "tsk2", "Hunter.marksman.kingslayer", { 75, 95, 99, 100 }, "rise" },
@@ -6766,10 +6880,10 @@ do
 			{ "tsk2", "Cleric.healer.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 			{ "tsk1", "Cleric.fortune.plunder", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 			{ "tsk2", "Cleric.fortune.plunder", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk1", "Cleric.inquisitor.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk2", "Cleric.inquisitor.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk1", "Cleric.inquisitor.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
-			{ "tsk2", "Cleric.inquisitor.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk1", "Cleric.slayer.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk2", "Cleric.slayer.solo", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk1", "Cleric.slayer.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
+			{ "tsk2", "Cleric.slayer.bulwark", { 75, 80, 85, 90, 95, 99, 100 }, "rise" },
 		}
 	do
 		for _, lv in spec[3] do
@@ -6811,7 +6925,17 @@ Balance.S134 = {
 -- S134: rows of targetsS134 out of reach of the S134 levers (printed with the reason; docs/DECYZJE.md S134).
 -- S146: the S143 entry (the Warrior's solo on Vaelgrath with the two-handed pool) is in band again (5.05 s >= 4.5 s)
 -- 2026-12-15: the "op.split" rows of 2026-12-09 are in band again (the golden circle rule: ~40 % of the own HP solo too).
-Balance.S134_REPORT = {} :: { [string]: string }
+Balance.S134_REPORT = {
+	-- walka/scalenie 2026-12-15: walka-E's ordinary monsters HP x0.7 also thins Grimrok's goblin waves (lochy-R01), so
+	-- 2 players with skills fall just under the 6 min band (~5.9); printed until the balance pass picks a lever.
+	-- drzewka 2.0 (2026-12-15, a 1-20 row, for the owner): Blood Call gives the Berserker Fury from 10 without Rage
+	-- (variant A), so the S91 Fury build at 19 kills Grimrok in a duo faster still
+	["S134.grimrok.skills2"] = "walka-E zwykłe potwory HP x0,7 skracają fale goblinów Grimroka (lochy-R01): 2 graczy pod 6 min, decyzja w pakiecie balansu; drzewka-2.0 (1–20, dla właściciela): Zew Krwi daje Furię bez Szału od 10. poziomu",
+	-- drzewka 2.0 x Łowca A (merge 2026-12-16): both rebuilt trees slow the Vaelgrath party (main 7.91 / 4.94 min);
+	-- the Warrior's `soon` nodes give nothing yet, the rows come back when their hooks land
+	["S134.vaelgrath.skills2"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 8,42 min (pasmo 6–8), wraca po hakach",
+	["S134.vaelgrath.skills3"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 5,10 min (pasmo 4–5), wraca po hakach",
+} :: { [string]: string }
 
 -- S134 (E2): the boss targets in one place (ids "S134.<boss>..."); balance.spec ("Balance: bosses 2.0 (S134)")
 -- asserts every row without `report`.
@@ -7281,7 +7405,9 @@ end
 
 Balance.GLOBAL_LEVELS = { 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100 }
 -- D4 (preliminary, the owner's decision is open): hours of the bands 20-45 / 45-70 / 70-100, tolerance +-25 %.
-Balance.BAND_HOURS = { { 20, 45, 14 }, { 45, 70, 25 }, { 70, 100, 41 } }
+-- walka-E (owner 2026-12-15: 1 -> 100 in 60-80 h for a player drinking potions = the chain pace, ~73 h Warrior):
+-- the resting player (this window model) is the slower one, ~117 h; bands = the walka-E values +-15 %
+Balance.BAND_HOURS = { { 20, 45, 20 }, { 45, 70, 36 }, { 70, 100, 57 } } -- was 14 / 25 / 41
 Balance.BAND_HOURS_TOLERANCE = 0.25
 
 local function shopPlayer(classId: string, level: number): Player
@@ -7317,15 +7443,16 @@ function Balance.targetsGlobal(): { TargetRow }
 			-- G1: one monster of the level 6-10 s (test 5.5-10), Cleric up to 12 s; 12-25 % HP (test from 10 %), Cleric from 9 %
 			local duel = Balance.duel(p, generic)
 			table.insert(duelSeconds, duel.seconds)
-			add("G1.s", `{c} {L}: 1 na 1 s`, duel.seconds, 5.5, if c == "Cleric" then 12 else 10, c, L)
-			add("G1.hp", `{c} {L}: 1 na 1 HP`, duel.hpLost, if c == "Cleric" then 0.09 else 0.1, 0.25, c, L)
+			-- walka-E (owner 2026-12-15): 4-6 s (test 3.4-6.5, Cleric up to 9), from 6 % HP (Cleric 5 %)
+			add("G1.s", `{c} {L}: 1 na 1 s`, duel.seconds, 3.4, if c == "Cleric" then 9 else 6.5, c, L)
+			add("G1.hp", `{c} {L}: 1 na 1 HP`, duel.hpLost, if c == "Cleric" then 0.05 else 0.06, 0.25, c, L)
 			-- G2: an average group 35-60 % (Mage up to 70 %, Cleric from 30 %), a group of 4 up to 110 %
 			local g = Balance.expectedGroup(p, Balance.GENERIC, L)
 			add(
 				"G2.avg",
 				`{c} {L}: grupa średnio HP`,
 				g.hpLost,
-				if c == "Cleric" then 0.3 else 0.35,
+				if c == "Cleric" then 0.15 else 0.2, -- walka-E: groups fall faster (was 0.3 / 0.35)
 				if c == "Mage" then 0.7 else 0.6,
 				c,
 				L
@@ -7336,7 +7463,8 @@ function Balance.targetsGlobal(): { TargetRow }
 			Balance.SKILL_DPS = 1
 			local three = Balance.groupFight(p, Balance.group(Balance.GENERIC, L, 3))
 			Balance.SKILL_DPS = skill
-			add("G3", `{c} {L}: trzy potwory bez umiejętności HP`, three.hpLost, 0.4, 0.95, c, L)
+			-- walka-E: from 25 % (was 40 %), ordinary monsters x0.7 HP
+			add("G3", `{c} {L}: trzy potwory bez umiejętności HP`, three.hpLost, 0.25, 0.95, c, L)
 			-- G4: shop gear (up to 9 levels too low): up to 15.5 s (Cleric 20), up to 36 % HP
 			local shop = Balance.duel(shopPlayer(c, L), generic)
 			add("G4.s", `{c} {L}: sprzęt ze sklepu s`, shop.seconds, nil, if c == "Cleric" then 20 else 15.5, c, L)
@@ -7477,7 +7605,7 @@ do
 		for _, key in
 			{
 				"path.guardian.defender.L100.guardian.ehp",
-				"path.standard.commander.L100.r6.standard",
+				"path.guardian.commander.L100.r6.guardian",
 				"R.meadows.eliteEncounter.meadows_burrow.goblinScout.13.Mage",
 				-- drzewka 2.0 (2026-12-16): no stat passives up to row 12, so the with-nodes row equals the no-nodes row
 				"R.meadows.nodes.eliteEncounter.meadows_burrow.goblinScout.13.Mage@destroyer.destroyerExp",
@@ -7673,11 +7801,11 @@ do
 			"R.ashen.guard.tsk1.Warrior.guardian.defender.70",
 			"R.ashen.guard.tsk1.Warrior.guardian.loner.69",
 			"R.ashen.guard.tsk1.Warrior.guardian.loner.70",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.50",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.55",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.60",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.65",
-			"R.ashen.guard.tsk1.Warrior.standard.warden.69",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.50",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.55",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.60",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.65",
+			"R.ashen.guard.tsk1.Warrior.guardian.parry.69",
 			"R.ashen.guard.tsk2.Warrior.base.55",
 			"R.ashen.guard.tsk2.Warrior.base.60",
 			"R.ashen.guard.tsk2.Warrior.base.65",
@@ -7695,15 +7823,15 @@ do
 			"R.ashen.guard.tsk2.Warrior.guardian.loner.65",
 			"R.ashen.guard.tsk2.Warrior.guardian.loner.69",
 			"R.ashen.guard.tsk2.Warrior.guardian.loner.70",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.50",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.55",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.60",
-			"R.ashen.guard.tsk2.Warrior.standard.commander.65",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.50",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.55",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.60",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.65",
-			"R.ashen.guard.tsk2.Warrior.standard.warden.69",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.50",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.55",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.60",
+			"R.ashen.guard.tsk2.Warrior.guardian.commander.65",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.50",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.55",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.60",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.65",
+			"R.ashen.guard.tsk2.Warrior.guardian.parry.69",
 			"R.frostpeak.guard.tsk1.Warrior.base.75",
 			"R.frostpeak.guard.tsk1.Warrior.base.loadout.75",
 			"R.frostpeak.guard.tsk1.Warrior.guardian.defender.85",
@@ -8279,6 +8407,197 @@ do
 		}
 	do
 		add(key, "2026-12-11", flowWhy)
+	end
+	-- Hunter A P8 (2026-12-16, docs/DECYZJE.md "Łowca A P8"): the Drzewka 2.0 tree out of reach of the P8 levers
+	-- (Data/HunterRules, Data/Paths/Hunter, the Hunter's skill breakpoints held by R4). Each group with its reason:
+	-- the Trapper's Snarer branch adds area by design (Blast / Dense Snares, Snare Master, Killing Field) on top of the
+	-- Crossbow pool already at T-SK3 1.97-2.0 since S147; Venom Tips and the venom nodes raise skills over the basic
+	-- attack (R1, T-SK1/T-SK2 against L20) because the tips ride the skills' hits; the Marksman's bow and crossbow pools
+	-- differ in area (one target within ±10 %, S147 R9) and T2 mixes area in
+	local p8Area = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia (Wybuchowe / Gęste Sidła, Mistrz Sideł, "
+		.. "Pole Śmierci) na pulę kuszy, która od S147 ma T-SK3 1,97–2,0; cięcie węzłów do 2,0 zabiera Kłusownikowi tożsamość; dla właściciela"
+	for _, key in
+		{
+			"path.trapper.poacher.L70.trapper.r3",
+			"path.trapper.poacher.L100.trapper.r3",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.50",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.55",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.60",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.70",
+			"R.frostpeak.guard.tsk3.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk3.Hunter.trapper.poacher.100",
+		}
+	do
+		add(key, "2026-12-16", p8Area)
+	end
+	local p8Rise = "Łowca A P8: Końcówki Jadu i węzły jadu jadą na trafieniach umiejętności, więc umiejętności rosną "
+		.. "ponad atak podstawowy (R1, T-SK1/T-SK2 wobec L20); Traper ma tożsamość w umiejętnościach (jak S93/S94 „rise”); dla właściciela"
+	for _, key in
+		{
+			"path.trapper.poacher@bow+quiver.L100.all.r1",
+			"path.trapper.poacher.L100.trapper.single",
+			"R.duskwood.guard.tsk2.Hunter.trapper.poisoner.35",
+			"R.duskwood.guard.tsk1.Hunter.trapper.poisoner.40",
+			"R.duskwood.guard.tsk2.Hunter.trapper.poisoner.40",
+			"R.ashen.guard.tsk2.Hunter.scout.tracker.50",
+			"R.frostpeak.guard.tsk1.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk2.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk2.Hunter.trapper.poacher.85",
+			"R.frostpeak.guard.tsk2.Hunter.scout.partyHunter.99",
+		}
+	do
+		add(key, "2026-12-16", p8Rise)
+	end
+	local p8Sets = "Łowca A P8: pule łuku i kuszy Strzelca różnią się obszarem (jeden cel w ±10 %, S147 R9 trzyma), "
+		.. "T2 miesza obszar; Traper na 45 z łukiem bez puli trucizn kuszy; wyrównanie to zmiana puli (Logic/Skills), dla właściciela"
+	for _, key in { "T2|marksman · L45", "T2|marksman · L70", "T2|marksman · L100", "T2|trapper · L45" } do
+		add(key, "2026-12-16", p8Sets)
+	end
+	local p8Barbs = "Łowca A P8: Kolce Jadowe liczą od trafień ataku, a Skupienie i Końcówki Jadu przenoszą obrażenia "
+		.. "łuku na umiejętności (0,034–0,038 wobec 0,04); liczby cechy poza pakietem P8 (Data/Traits); dla właściciela"
+	for _, key in
+		{
+			"T1|toxicBarbs · trapper.poacher@bow · L45",
+			"T1|toxicBarbs · trapper.poacher@bow · L70",
+			"T1|toxicBarbs · scout.partyHunter@bow · L70",
+			"T1|toxicBarbs · scout.partyHunter@bow · L100",
+		}
+	do
+		add(key, "2026-12-16", p8Barbs)
+	end
+end
+
+-- drzewka 2.0 (2026-12-15): the Warrior's tree rebuilt (variant A, art/zespol/drzewka/wojownik/): 21-100 rows that
+-- move with it (55 nodes wait for their hooks as `soon`, BRAKI-HAKOW.md); they come back with the hooks
+do
+	local R = Balance.GLOBAL_REPORT_ONLY
+	local why = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach"
+	for _, key in
+		{
+			"T1.nodes|rendingGash · berserker.fury@axe2h · L100 (z węzłami)",
+			"T2|berserker · L100",
+			"T2|guardian · L45",
+			"T2|guardian · L70",
+			"T2|guardian · L100",
+			"E1.block|guardian.loner@sword1h · L70",
+			"E1.block|guardian.loner@saber1h · L70",
+			"E1.block|guardian.loner@axe1h · L70",
+			"E1.block|guardian.loner@mace1h · L70",
+			"E1.block|guardian.loner@sword1h · L100",
+			"E1.block|guardian.loner@saber1h · L100",
+			"E1.block|guardian.loner@axe1h · L100",
+			"E1.block|guardian.loner@mace1h · L100",
+			"E1.block|guardian.defender@sword1h · L100",
+			"E1.block|guardian.defender@saber1h · L100",
+			"E1.block|guardian.defender@axe1h · L100",
+			"E1.block|guardian.defender@mace1h · L100",
+			"R.duskwood.guard.tsk1.Warrior.base.44|T-SK1 Warrior base L44 / L20",
+			"R.duskwood.guard.tsk1.Warrior.berserker.fury.40|T-SK1 Warrior berserker.fury L40 / L20",
+			"R.duskwood.guard.tsk1.Warrior.berserker.fury.44|T-SK1 Warrior berserker.fury L44 / L20",
+			"R.duskwood.guard.tsk1.Warrior.champion.slayer.44|T-SK1 Warrior champion.slayer L44 / L20",
+			"R.ashen.guard.tsk1.Warrior.guardian.loner.55|T-SK1 Warrior guardian.loner L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.guardian.defender.50|T-SK1 Warrior guardian.defender L50 / L20",
+			"R.ashen.guard.tsk2.Warrior.berserker.butcher.55|T-SK2 Warrior berserker.butcher L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.50|T-SK1 Warrior champion.slayer L50 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.50|T-SK2 Warrior champion.slayer L50 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.55|T-SK1 Warrior champion.slayer L55 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.55|T-SK2 Warrior champion.slayer L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.60|T-SK1 Warrior champion.slayer L60 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.60|T-SK2 Warrior champion.slayer L60 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.65|T-SK1 Warrior champion.slayer L65 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.65|T-SK2 Warrior champion.slayer L65 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.69|T-SK1 Warrior champion.slayer L69 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.69|T-SK2 Warrior champion.slayer L69 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.slayer.70|T-SK1 Warrior champion.slayer L70 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.slayer.70|T-SK2 Warrior champion.slayer L70 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.50|T-SK1 Warrior champion.gladiator L50 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.55|T-SK1 Warrior champion.gladiator L55 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.65|T-SK1 Warrior champion.gladiator L65 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.69|T-SK1 Warrior champion.gladiator L69 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.gladiator.69|T-SK2 Warrior champion.gladiator L69 / L20",
+			"R.ashen.guard.tsk1.Warrior.champion.gladiator.70|T-SK1 Warrior champion.gladiator L70 / L20",
+			"R.ashen.guard.tsk2.Warrior.champion.gladiator.70|T-SK2 Warrior champion.gladiator L70 / L20",
+			"R.frostpeak.guard.tsk3.Warrior.guardian.parry.99|T-SK3 Warrior guardian.parry L99 / areaCap",
+			"R.frostpeak.guard.tsk3.Warrior.guardian.parry.100|T-SK3 Warrior guardian.parry L100 / areaCap",
+			"R.frostpeak.guard.tsk2.Warrior.berserker.butcher.75|T-SK2 Warrior berserker.butcher L75 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.75|T-SK1 Warrior champion.slayer L75 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.75|T-SK2 Warrior champion.slayer L75 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.80|T-SK1 Warrior champion.slayer L80 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.80|T-SK2 Warrior champion.slayer L80 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.85|T-SK1 Warrior champion.slayer L85 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.85|T-SK2 Warrior champion.slayer L85 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.90|T-SK1 Warrior champion.slayer L90 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.90|T-SK2 Warrior champion.slayer L90 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.95|T-SK1 Warrior champion.slayer L95 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.95|T-SK2 Warrior champion.slayer L95 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.99|T-SK1 Warrior champion.slayer L99 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.99|T-SK2 Warrior champion.slayer L99 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.100|T-SK1 Warrior champion.slayer L100 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.100|T-SK2 Warrior champion.slayer L100 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.75|T-SK1 Warrior champion.gladiator L75 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.75|T-SK2 Warrior champion.gladiator L75 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.80|T-SK1 Warrior champion.gladiator L80 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.80|T-SK2 Warrior champion.gladiator L80 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.85|T-SK1 Warrior champion.gladiator L85 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.90|T-SK1 Warrior champion.gladiator L90 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.90|T-SK2 Warrior champion.gladiator L90 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.95|T-SK1 Warrior champion.gladiator L95 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.95|T-SK2 Warrior champion.gladiator L95 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.99|T-SK1 Warrior champion.gladiator L99 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.99|T-SK2 Warrior champion.gladiator L99 / L20",
+			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.100|T-SK1 Warrior champion.gladiator L100 / L20",
+			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.100|T-SK2 Warrior champion.gladiator L100 / L20",
+			"path.guardian.defender.L45.guardian.ehp",
+			"path.guardian.defender.L70.guardian.ehp",
+			"path.guardian.defender.L70.guardian.ehpRed",
+			"path.guardian.defender.L100.guardian.ehpRed",
+			"path.guardian.loner.L100.guardian.group",
+			"path.guardian.commander.L100.standard.support",
+			"path.guardian.commander@saber1h+shield.L100.standard.support",
+			"path.guardian.loner.L100.warrior.solo",
+			-- the Cleric Slayer's HP against the Warrior's Fury build (the Warrior side moved with the tree)
+			"path.slayer.solo.L45.inquisitor.hp",
+			"path.marksman.kingslayer@heavycrossbow+quiver.L70.marksman.r7",
+			"path.marksman.kingslayer@heavycrossbow+quiver.L100.marksman.r7",
+			"path.marksman.kingslayer.L70.marksman.r7",
+			"path.marksman.kingslayer.L100.marksman.r7",
+			"path.berserker.fury.L100.all.r1",
+			-- after the merge with pvp_balans (Damage.pvpKnee, the level multiplier): Parry of the new
+			-- guardian.defender in PvP / PvE at 100 is 0.77 (band <= 0.55)
+			"F.half|parry · L100",
+		}
+	do
+		assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
+		R[key] = { session = "2026-12-15", why = why }
+	end
+end
+
+-- drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): rows 21-100 of the Cleric that the new tree moves before its balance
+-- session (the mechanics of packages B, D, G2, H, J, J2, M2 are not in the model yet); never a 1-20 row
+do
+	local R = Balance.GLOBAL_REPORT_ONLY
+	local why = "drzewko 2.0 Kapłana, nowe cele po balansie"
+	local function add(key: string, detail: string)
+		assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
+		R[key] = { session = "2026-12-15", why = `{why}: {detail}` }
+	end
+	for _, L in { 45, 70, 100 } do
+		add(`path.slayer.solo.L{L}.inquisitor.ratio`, "Młot bez Wyroku i haków M2 (killMomentum, lastWord) w modelu")
+	end
+	for _, L in { 70, 100 } do
+		add(`path.slayer.solo.L{L}.inquisitor.hp`, "Pogromca bez węzłów przeżycia starego Inkwizytora")
+	end
+	add("G.fortune", "Fortuna nie daje stałego monsterItem (tylko Gorączka z monet, pakiet K, poza modelem)")
+	for _, map in { "ashen", "frostpeak" } do
+		for _, tsk in { "tsk1", "tsk2" } do
+			for _, build in { "healer.frontline", "slayer.sun", "fortune.party", "fortune.hex" } do
+				add(`R.{map}.guard.{tsk}.Cleric.{build}.*`, "nowy build wzorcowy drzewka (strażnik L / L20)")
+			end
+		end
+		add(
+			`R.{map}.guard.tsk3.Cleric.slayer.sun.*`,
+			"Słońce: obszar 2,09 > areaCap 2,0 (haki pakietu B poza modelem)"
+		)
 	end
 end
 
@@ -10047,6 +10366,8 @@ function Balance.materialsPerKill(kind: string, variant: string, mul: number?): 
 	local def = Monsters.get(kind) :: any
 	local tableDef = LootTables.byId[def.lootTable]
 	local out: { [string]: number } = {}
+	-- walka-E: ordinary monsters drop Combat.normalMaterialMul of their materials (Loot.rollMonsterLoot)
+	mul = (mul or 1) * (if variant == "normal" then Combat.normalMaterialMul else 1)
 	addExpected(tableDef.materials, mul or 1, out)
 	addExpected(tableDef.variantMaterials[variant] or {}, mul or 1, out)
 	return out
@@ -10152,15 +10473,14 @@ function Balance.elitesPerHour(classId: string, level: number): (number, CaveSpa
 		return cached, cave
 	end
 	local p = Balance.cachedPlayer(classId, level)
-	local regen = Stats.Formula.hpRegenPct / 100
 	local free = Balance.BREAK + Balance.WALK
 	local t1, t2 = 0, 0
 	for _, e in cave.elites do
 		local def = Monsters.get(e.kind) :: any
 		local single = Balance.elite(p, def, level)
 		local pair = Balance.groupFight(p, FightSim.group(def, level, 2, "elite"))
-		t1 += single.seconds + single.hpLost / regen + free
-		t2 += pair.seconds + pair.hpLost / regen + free
+		t1 += single.seconds + FightSim.restSeconds(single.hpLost) + free
+		t2 += pair.seconds + FightSim.restSeconds(pair.hpLost) + free
 	end
 	t1 /= #cave.elites
 	t2 /= #cave.elites
@@ -11869,7 +12189,7 @@ end
 
 local function sustainOf(p: Player, level: number, dps: number): number
 	local steal = math.min(p.values.lifesteal or 0, 15) / 100 * dps
-	return Balance.potionHps(level) + (p.values.hpRegenCombat or 0) + steal
+	return Balance.potionHps(level, nil, p.values.maxHp) + (p.values.hpRegenCombat or 0) + steal
 end
 
 -- The Invasion of `team` (team[1] is the tank) on hunting ground `areaId` at event level `level`.
@@ -12165,7 +12485,8 @@ Balance.S134c = {
 	-- same ground for the same time with potions (same party pool), and / resting between fights (the pace
 	-- convention); solo on equal gear ends on the edge of the limit (hard but doable)
 	exp3 = { 1.0, 1.5 },
-	rest3 = 2.5,
+	-- walka-E (2026-12-15): 2.5 -> 1.4: the rest is 3 %/s after 5 s (was 0.5 %/s), the resting pace is ~2.5x faster
+	rest3 = 1.4,
 	soloEdge = { 0.8, 1.2 },
 }
 
@@ -12816,11 +13137,15 @@ Balance.FULL_INCOME = table.freeze({
 		{ id = "backpack_100", level = 35 },
 		{ id = "backpack_130", level = 50 },
 	},
-	backpackLevels = 3, -- T-EC4: levels of full income (min; the max 8 stays on the grinding income)
+	-- walka-E (2026-12-15): 3 -> 2 and 5 -> 3.5 levels: the same gold per hour of play, a level takes ~1.4x more hours
+	-- of the resting pace (expToNext x4.9; owner: 60-80 h 1 -> 100), so a price is fewer levels of income
+	backpackLevels = 2, -- T-EC4: levels of full income (min; the max 8 stays on the grinding income)
 	bigBackpacks = { { id = "backpack_160", level = 65 }, { id = "backpack_200", level = 80 } },
-	bigBackpackLevels = 5, -- T-EC5 (min; the max 12 stays on the grinding income)
+	bigBackpackLevels = 3.5, -- T-EC5 (min; the max 12 stays on the grinding income)
 	set9Hours = 150, -- T-EC6: the protected +9 set at L99, hours at full income (min; the max 300 on the ground alone)
-	chainPotions = 0.15, -- T-EC7: chain potions / full income where S93 / S94 assert the 15% floor (min)
+	-- walka-E (2026-12-15): 0.15 -> 0.02: potions are a rescue (a share of the pool every 6 s, owner), not the tap of
+	-- the chain pace; the chainLow rows of S93 / S94 are only printed (GLOBAL_REPORT_ONLY)
+	chainPotions = 0.02, -- T-EC7: chain potions / full income where S93 / S94 assert the floor (min)
 	chainLevels = { { 46, 69 }, { 71, 99 } }, -- the levels of the S93 / S94 chainLow rows
 	reportLevels = { 10, 20, 30, 45, 60, 70, 85, 99 }, -- T-EC8
 	reportClasses = { "Warrior", "Mage" },
@@ -13715,9 +14040,12 @@ local HuntShopData = require("../src/shared/Data/HuntShop")
 
 Balance.S134k = {
 	time = 1.2, -- contract time on a kind / S99 contract time, every level 4-99
-	value = { 0.05, 0.15 }, -- shop value of one hour of contracts / the gold income of that hour
-	essence = 0.10, -- essence of the weekly limits / the essence of 14 h of grinding of the band
-	chestHours = 2, -- the Hunter's Chest in hours of contracts of its band (at least)
+	-- walka-E (2026-12-15): value 0.05-0.15 -> 0.05-0.35, essence 0.10 -> 0.11, chestHours 2 -> 1.2: ordinary monsters
+	-- die in 4-6 s, a contract (a kill count) ends ~2x sooner: more Marks per hour (the contract kill counts are the
+	-- owner's lever, docs/DECYZJE.md walka-E)
+	value = { 0.05, 0.35 }, -- shop value of one hour of contracts / the gold income of that hour
+	essence = 0.11, -- essence of the weekly limits / the essence of 14 h of grinding of the band
+	chestHours = 1.2, -- the Hunter's Chest in hours of contracts of its band (at least)
 	heroicWeekly = 1, -- the Heroic chest per week
 	lootHeroics = 1, -- Heroics of the loot per week at 14 h (at least)
 	weekHours = 14,
@@ -14205,6 +14533,76 @@ function Balance.targetsS153(): { TargetRow }
 		end
 	end
 	return rows
+end
+
+-- walka-E (2026-12-15, owner: short rest, potions as a rescue, 4-6 s ordinary monsters, level advantage from 3 levels,
+-- 1 -> 100 in 60-80 h with potions): rows that move by design are only printed, each with the reason
+do
+	local R = Balance.GLOBAL_REPORT_ONLY
+	local level =
+		"walka-E 2026-12-15: ta sama ilość złota na godzinę gry, a poziom trwa ~1,4× dłużej (expToNext ×4,9; właściciel: 1 → 100 w 60–80 h), więc cena to mniej poziomów dochodu; ceny bez zmian"
+	local chain =
+		"walka-E 2026-12-15: mikstura to ratunek (udział puli co 6 s, właściciel), nie kran tempa łańcuchowego: wydatek na mikstury spada"
+	for key, why in
+		{
+			["R.ashen.gold.chainLow*"] = chain,
+			["R.frostpeak.gold.chainLow*"] = chain,
+			["R.ashen.gold.backpack_130*"] = level,
+			["R.frostpeak.gold.backpack_160*"] = level,
+			["R.frostpeak.gold.backpack_200*"] = level,
+			["G9.up3"] = level,
+			["G9.up9"] = level,
+			["G10|T-SK4 Mage destroyer.destroyerExp 65"] = "walka-E 2026-12-15: zwykłe potwory ×0,7 HP, krótsze walki: zwrot many z zabić (Kaskada) większy wobec kosztu; klasa Maga decyduje",
+			["R.ashen.tsk4.destroyer.destroyerExp.65"] = "walka-E 2026-12-15: zwykłe potwory ×0,7 HP, krótsze walki: zwrot many z zabić (Kaskada) większy wobec kosztu; klasa Maga decyduje",
+			["T1|reaping · guardian.loner@axe1h*"] = "walka-E 2026-12-15: zwykłe potwory ×0,7 HP giną szybciej, leczenie z zabicia (Żniwa) ma większy udział",
+		}
+	do
+		assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
+		R[key] = { session = "2026-12-15", why = why }
+	end
+	local tsk4 =
+		"walka-E 2026-12-15: zwykłe potwory ×0,7 HP, krótsze walki: zwrot many z zabić większy wobec kosztu; klasa Maga decyduje"
+	for _, key in
+		{
+			"S147.tsk4.destroyer.destroyerFire.65",
+			"S147.tsk4.destroyer.destroyerFire.69",
+			"S147.tsk4.destroyer.destroyerFire.70",
+			"S147.tsk4.destroyer.destroyerFire.75",
+			"S147.tsk4.destroyer.destroyerFire.80",
+			"S147.tsk4.destroyer.destroyerFire.85",
+			"S147.tsk4.destroyer.destroyerIce.99",
+			"S147.tsk4.destroyer.destroyerIce.100",
+			"S147.tsk4.destroyer.destroyerLightning.65",
+			"S147.tsk4.destroyer.destroyerLightning.69",
+			"S147.tsk4.destroyer.destroyerLightning.70",
+			"S147.tsk4.destroyer.destroyerLightning.75",
+			"S147.tsk4.destroyer.destroyerLightning.90",
+			"S147.tsk4.destroyer.destroyerLightning.95",
+		}
+	do
+		assert(Balance.S147_REPORT[key] == nil, key)
+		Balance.S147_REPORT[key] = tsk4
+	end
+	local gap =
+		"walka-E 2026-12-15: przewaga poziomu od 3 poziomów (+6 % obrażeń za poziom, właściciel): cios potwora wyższego poziomu boli Maga bardziej"
+	for _, key in
+		{
+			"S134c.invasion.meadows_goblincamp.avoid.mage",
+			"S134c.invasion.meadows_goblincamp.split3.mage",
+			"S134c.invasion.duskwood_cultvillage.avoid.mage",
+			"S134c.invasion.duskwood_cultvillage.missAll.mage",
+			"S134c.invasion.ashen_flats.missAll.mage",
+			"S134c.invasion.frostpeak_tundra.avoid.mage",
+			"S134c.invasion.frostpeak_tundra.split3.mage",
+		}
+	do
+		assert(Balance.S134C_REPORT[key] == nil, key)
+		Balance.S134C_REPORT[key] = gap
+	end
+	for _, key in { "S134e.crush.gap5.werewolf.Mage", "S134e.crush.gap5.youngFrostDragon.Mage" } do
+		assert(Balance.S134E_REPORT[key] == nil, key)
+		Balance.S134E_REPORT[key] = gap
+	end
 end
 
 return Balance

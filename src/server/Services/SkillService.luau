@@ -38,6 +38,10 @@
 -- Cleric A (package G1, Logic/HealerTrunk): Steady Hand (hook uninterruptible, Logic/Channel.resists) keeps a channel
 -- through damage and Rebuke; Calm Breath (hook idleRegen) multiplies the mana regeneration while no channel runs and
 -- the last cast is HEALER.idleSeconds old (ResourceService.SetManaRegenFactor; rt.lastCast, server time).
+-- Cleric A (package G2, Logic/HealerCrown): Rescue Flash (hook nextHealBoost) lets HEALER_CROWN.boostSkill skip its
+-- cooldown and cast time every boostEvery s and doubles its heals (ctx.healBoost; a refund gives the boost back);
+-- Tireless (hook freeOpen) makes the heals free in the first seconds of a fight (ResourceService.CombatStart); Second
+-- Breath / Second Chance (hook resetOnce) roll once per fight on a successful resurrection to drop its cooldown.
 -- Cooldowns replicate as state branch `skills` = { cd = { [skillId] = readyAt }, gcd = readyAt, channel? }
 -- (server time), so the client draws the cooldown sweep.
 
@@ -56,8 +60,10 @@ local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
 local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
-local Falcon = require(Shared.Logic.Falcon)
+local HealerCrown = require(Shared.Logic.HealerCrown)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local Frontline = require(Shared.Logic.Frontline)
+local Falcon = require(Shared.Logic.Falcon)
 local HunterMarksman = require(Shared.Logic.HunterMarksman)
 local HunterRules = require(Shared.Data.HunterRules)
 local HunterScout = require(Shared.Logic.HunterScout)
@@ -75,11 +81,14 @@ local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local Rng = require(Shared.Logic.Rng)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
 local SkillCharges = require(Shared.Logic.SkillCharges)
 local Spring = require(Shared.Logic.Spring)
+local Sun = require(Shared.Logic.Sun)
 local SpringRoad = require(script.Parent.Parent.Skills.Spring)
+local FrontlineRoad = require(script.Parent.Parent.Skills.Frontline)
 local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
@@ -89,6 +98,7 @@ local Support = require(script.Parent.Parent.Skills.Types.Support)
 local Types = require(Shared.Types)
 
 local log = Log.new("SkillService")
+local crownRng = Rng.new() -- Cleric A G2: Second Chance's d6 (Logic/HealerCrown.resets)
 local SCOUT = HunterRules.Scout -- Hunter A P6d: Quick Mark, Retreat / Elusive charges
 
 local SkillService = {
@@ -166,6 +176,7 @@ type ChannelState = {
 	onCancel: (() -> ())?, -- S80 review: an aim cut short without a refund (frees the cast's empowered use)
 	target: any?,
 	beam: Beam?,
+	opened: number, -- Kapłan A (pakiet B): os.clock() at the start (a held beam lasts at least one tick)
 }
 
 type Runtime = {
@@ -187,6 +198,9 @@ type Runtime = {
 	charges: { [string]: { state: Roll.Charges, max: number, cd: number } },
 	-- Cleric A G1 (Calm Breath): server time of the last cast or channel end (nil = none yet)
 	lastCast: number?,
+	-- Cleric A G2: server time Rescue Flash was last used (nil = ready), the fight key of the last resetOnce roll
+	boostUsedAt: number?,
+	resetFight: number?,
 }
 
 local runtimes: { [Player]: Runtime } = {}
@@ -206,7 +220,7 @@ local AUTO_ROLL_POLL = 0.5
 -- Kaplan A I1: every die face name of the roll skills (SetDiceFace accepts these)
 local DICE_FACES: { [string]: boolean } = {}
 for _, def in SkillData.byId do
-	for _, effect in def.effects or {} do
+	for _, effect in (def.effects or {}) :: { any } do
 		if effect.face then
 			DICE_FACES[effect.face] = true
 		end
@@ -417,7 +431,7 @@ local function syncCharges(rt: Runtime, skillId: string, t: number)
 	end
 	Roll.chargesNow(entry.state, t, entry.cd, entry.max)
 	local ready = Roll.nextReady(entry.state, t)
-	rt.cooldowns[skillId] = if ready > t then ready else nil
+	rt.cooldowns[skillId] = (if ready > t then ready else nil) :: any
 end
 
 -- Spends a charge of a cast (cooldown just computed). Without cdCharges (> 1) the skill's charges are dropped and the
@@ -609,11 +623,19 @@ end
 -- channelEnd).
 -- `completed`: the channel ran its full time (aiming shoots, Evocation / Prayer restore); `refund` gives an aim's cost
 -- and cooldown back (S76).
-local function closeChannel(player: Player, completed: boolean, reason: string?, refund: boolean?)
+local function closeChannel(player: Player, completed: boolean, reason: string?, refund: boolean?, event: string?)
 	local rt = runtimes[player]
 	local channel = rt and rt.channel
 	if not rt or not channel then
 		return
+	end
+	-- Kapłan A (pakiet B, Zenith's drawback, Logic/Sun.breakSilences): a held beam broken by a stun, a push or an
+	-- interrupt silences the caster: no skill for `silence` s (the global cooldown held; SkillService has no silence
+	-- effect of its own yet)
+	local zenith = channel.kind == "beam" and channel.ctx.bp.beam or nil
+	if zenith and not completed and Sun.breakSilences(event) and not rt.noCooldowns then
+		rt.gcd = math.max(rt.gcd, now() + zenith.silence)
+		publishCooldowns(player)
 	end
 	rt.channel = nil
 	rt.channelToken += 1
@@ -661,6 +683,24 @@ local function interruptChannel(player: Player, reason: string?, refund: boolean
 	if rt and rt.channel then
 		closeChannel(player, false, reason, refund)
 	end
+end
+
+-- Warrior tree A (Interrupt, Data/WarriorRules.interrupt): an enemy's hit breaks `target`'s channel, aim or beam
+-- (Logic/Channel "interrupt", like Rebuke) and that skill cannot be cast for `seconds` (its cooldown ends no sooner).
+-- The id of the broken skill, nil when nothing was running.
+function SkillService.InterruptLock(target: Player, seconds: number): string?
+	local rt = runtimes[target]
+	local channel = rt and rt.channel
+	if not rt or not channel or not Channel.stops(channel.kind, "interrupt", channel.def) then
+		return nil
+	end
+	local skillId = channel.skillId
+	closeChannel(target, false, "cast.interrupted", false)
+	if seconds > 0 then
+		rt.cooldowns[skillId] = math.max(rt.cooldowns[skillId] or 0, now() + seconds)
+		publishCooldowns(target)
+	end
+	return skillId
 end
 
 -- S126: every cooldown and the GCD at once, a running channel or aim broken off (the start of a ranked round). The
@@ -717,6 +757,7 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 		onDone = onDone,
 		target = if beam then beam.target else nil,
 		beam = beam,
+		opened = os.clock(),
 	}
 	rt.channel = channel
 	StatService.SetSprint(player, false) -- channelling stops the sprint (S18)
@@ -787,7 +828,7 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 			end
 			local event, refund = Channel.firstStop(kind, events, channel.def)
 			if event then
-				closeChannel(player, false, stopReason(event :: any, refund), refund)
+				closeChannel(player, false, stopReason(event :: any, refund), refund, event)
 				return
 			end
 			if beam then
@@ -971,12 +1012,19 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		return false, "cast.error.channeling"
 	end
 	local t = now()
-	if not rt.noCooldowns and (t < rt.gcd or t < (rt.cooldowns[skillId] or 0)) then
+	-- Cleric A G2, Rescue Flash: the boosted skill ignores its own cooldown (the GCD stays) and its cast time
+	local boostHook = SkillService.PassiveHook(player, HealerCrown.HOOKS.nextHealBoost)
+	local boosted = HealerCrown.boostReady(boostHook, skillId, rt.boostUsedAt, t)
+	if not rt.noCooldowns and (t < rt.gcd or (not boosted and t < (rt.cooldowns[skillId] or 0))) then
 		return false, "cast.error.cooldown"
 	end
 	local treeOk, treeErr = TreeHooks.canCast(player, skill) -- drzewka 2.0
 	if not treeOk then
 		return false, treeErr or "cast.error.disabled"
+	end
+	if boosted and skill.castTime then
+		skill = table.clone(skill)
+		skill.castTime = nil
 	end
 
 	-- Target / point resolution and range.
@@ -990,12 +1038,33 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		point = v
 	end
-	local offensive = Skills.offensive(skill) -- S74
+	-- Cleric A (pakiet H, Leap to the Wounded, Logic/Frontline): a skill with allyLeap cast on an allied player within
+	-- the leap's range goes to them (Types/Offense.target heals instead of striking; no safe-zone refusal then)
+	local leapSpec = behaviour.allyLeap
+	local leapAlly = false
+	if
+		leapSpec
+		and target
+		and target.kind == "player"
+		and target.player
+		and target ~= caster
+		and PartyService.AreAllies(player, target.player)
+	then
+		if ResourceService.IsDead(target.player) then
+			return false, "cast.error.invalidTarget"
+		end
+		local distance = EntityService.BodyDistance(target, root.Position)
+		if not Frontline.leaps(leapSpec, true, false, if distance then distance - RANGE_TOLERANCE else math.huge) then
+			return false, "cast.error.range"
+		end
+		leapAlly = true
+	end
+	local offensive = Skills.offensive(skill) and not leapAlly -- S74
 	-- start-R02: the goblin raid of a new character's first minutes is fought in the city (server/TutorialRaid)
 	if offensive and ZoneService.GetPvpZone(player) == "green" and not TutorialRaid.active(player) then
 		return false, "cast.error.safeZone"
 	end
-	if skill.target == "enemy" then
+	if skill.target == "enemy" and not leapAlly then
 		if not target or target == caster then
 			return false, "cast.error.noTarget"
 		end
@@ -1060,15 +1129,54 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		cost = 0
 	end
 	local resource = skill.resource
+	-- Cleric A G2, Tireless: the heals cost no mana in the first seconds of a fight (a cast out of one opens it)
+	if cost > 0 then
+		local _, combatAge = ResourceService.CombatStart(player)
+		if
+			HealerCrown.freeCast(
+				SkillService.PassiveHook(player, HealerCrown.HOOKS.freeOpen),
+				skill.type,
+				resource,
+				combatAge
+			)
+		then
+			cost = 0
+		end
+	end
 	-- S79 (resonance): the mana share before this cast pays (also with infinite resources)
 	local _, manaBefore = ResourceService.Get(player)
 	local manaFraction = manaBefore / math.max(1, StatService.GetValue(player, "maxMana"))
+	-- Cleric A (pakiet H, Sacrifice, Logic/Frontline.hpPay): HP the cast took instead of the mana it lacked
+	local paidHp = 0
 	if cost > 0 and resource and not rt.infiniteResources then
 		local ok = if resource == "mana"
 			then ResourceService.SpendMana(player, cost)
 			else ResourceService.SpendEnergy(player, cost)
+		if not ok and resource == "mana" then
+			local hp, mana = ResourceService.Get(player)
+			local price = Frontline.hpPay(
+				cost,
+				mana,
+				hp,
+				StatService.GetValue(player, "maxHp"),
+				SkillService.PassiveHook(player, Frontline.HOOKS.hpCost)
+			)
+			if price then
+				ResourceService.SetHp(player, hp - price)
+				paidHp = price
+				ok = true
+			end
+		end
 		if not ok then
 			return false, `cast.error.resource.{resource}`
+		end
+	end
+	-- the cost back (a refund, a cancelled aim): the HP when the cast paid with HP
+	local function payBack()
+		if paidHp > 0 then
+			ResourceService.Add(player, "hp", paidHp)
+		elseif cost > 0 and resource and not rt.infiniteResources then
+			ResourceService.Add(player, resource, cost)
 		end
 	end
 	-- S80 review: the empowered use this cast reserved (see the snapshot below); `consume` takes the stack off, else
@@ -1084,11 +1192,20 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			StatusEffectService.UseStack(caster, "empowered")
 		end
 	end
+	-- Cleric A G2: the Rescue Flash this cast takes (given back by both refunds)
+	local boostBefore = rt.boostUsedAt
+	if boosted then
+		rt.boostUsedAt = t
+	end
+	local function refundBoost()
+		if boosted then
+			rt.boostUsedAt = boostBefore
+		end
+	end
 	local function refund()
 		releaseEmpower(false)
-		if cost > 0 and resource and not rt.infiniteResources then
-			ResourceService.Add(player, resource, cost)
-		end
+		refundBoost()
+		payBack()
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
 			local entry = rt.charges[skillId]
@@ -1102,9 +1219,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- S76: a cancelled aim gives the cost and this skill's cooldown back; the GCD stays.
 	local function refundAim()
 		releaseEmpower(false)
-		if cost > 0 and resource and not rt.infiniteResources then
-			ResourceService.Add(player, resource, cost)
-		end
+		refundBoost()
+		payBack()
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
 			local entry = rt.charges[skillId]
@@ -1157,6 +1273,9 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	end
 	ctx.castMul = castMul
 	TreeHooks.beforeCast(ctx) -- drzewka 2.0
+	if boosted then
+		ctx.healBoost = HealerCrown.boostMul(boostHook) -- G2 Rescue Flash
+	end
 	if not rt.noCooldowns then
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
@@ -1229,6 +1348,24 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		releaseEmpower(true)
 		TreeHooks.afterCast(ctx) -- drzewka 2.0
+		-- Cleric A G2, Second Breath / Second Chance: one roll per fight drops this skill's cooldown
+		if not rt.noCooldowns then
+			local fight = ResourceService.CombatStart(player)
+			local reset, rolled = HealerCrown.resets(
+				SkillService.PassiveHook(player, HealerCrown.HOOKS.resetOnce),
+				skillId,
+				rt.resetFight,
+				fight,
+				crownRng:next()
+			)
+			if rolled then
+				rt.resetFight = fight
+			end
+			if reset then
+				rt.cooldowns[skillId] = nil
+				publishCooldowns(player)
+			end
+		end
 		-- S73 extendOnKill: a new cast starts from zero added seconds
 		local extend = behaviour.extendOnKill
 		if extend then
@@ -1360,6 +1497,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		-- S80: a beam walks at channelMove % (5B) and loops its motion for the whole beam
 		mv = if isBeam then skill.channelMove else behaviour.castMove,
 		d = if isBeam then Skills.beamTicks(skill) * (skill.interval or 0.5) else nil,
+		-- Kapłan A (pakiet B): a skill held as a beam (Zenith; its data type is not "beam"), so the clients loop it
+		bm = if isBeam and skill.hold then true else nil,
 		-- S114 (DESIGN-16 §0.2.3): the waves after breakpoints and nodes, looks only (the motion's variant)
 		w = skill.hits,
 	})
@@ -1539,7 +1678,7 @@ function SkillService.Init(registry)
 			then
 				return false
 			end
-			closeChannel(target, false, "cast.interrupted", false)
+			closeChannel(target, false, "cast.interrupted", false, "interrupt")
 			return true
 		end,
 		Toast = function(p: Player, key: string, args: { [string]: any }?, kind: string?)
@@ -1570,6 +1709,8 @@ function SkillService.Init(registry)
 	-- S65: shared helpers of Skills/Context (most wounded ally, heal an ally) for CombatService's Saving Blow.
 	Context.bind(services)
 	TreeHooks.bind(services) -- drzewka 2.0
+	-- Kapłan A (pakiet J, Ill Omen): CombatService breaks a tripped player's channel the way Rebuke does
+	CombatService.SetInterrupt(services.Interrupt)
 
 	StatService.RegisterModifierSource("passives", modifierSource)
 	CombatService.RegisterHookProvider(SkillService.PassiveHook)
@@ -1597,7 +1738,7 @@ function SkillService.Start()
 		if moved and channel then
 			local stop, refund = Channel.stops(channel.kind, "knockback", channel.def)
 			if stop and not TreeHooks.uninterruptible(moved, channel.def) then -- drzewka 2.0
-				closeChannel(moved, false, "cast.interrupted", refund)
+				closeChannel(moved, false, "cast.interrupted", refund, "knockback")
 			end
 		end
 	end)
@@ -1720,6 +1861,27 @@ function SkillService.Start()
 		end
 	end)
 	-- S56: the one-time "character progression has changed" notice was seen.
+	-- Kapłan A (pakiet B, Zenith): the key of a held beam was let go; it ends cleanly after at least its first tick
+	Net.On("EndBeam", function(player: Player)
+		local rt = runtimes[player]
+		local channel = rt and rt.channel
+		if not rt or not channel or channel.kind ~= "beam" or not channel.def.hold then
+			return
+		end
+		local token = channel.token
+		local wait = Sun.releaseDelay(os.clock() - channel.opened, channel.def.interval or 0.5)
+		local function finish()
+			local live = rt.channel
+			if live and live.token == token then
+				closeChannel(player, false)
+			end
+		end
+		if wait > 0 then
+			task.delay(wait + 0.15, finish) -- the channel loop looks every 0.1 s
+		else
+			finish()
+		end
+	end)
 	Net.On("AckRework", function(player: Player)
 		if character(player) then
 			PlayerStateService.Set(player, { "character", "reworkNotice" }, false)
@@ -1810,6 +1972,7 @@ function SkillService.Start()
 		Bastion.forget(player) -- Cleric A, Last Ward's cooldown
 		Dice.forget(player) -- Kaplan A I1
 		SpringRoad.forget(player) -- Cleric A F: Dew's window, Twin Springs' fields
+		FrontlineRoad.forget(player) -- Cleric A H: Rhythm's counts
 		task.defer(function()
 			runtimes[player] = nil
 			hookCache[player] = nil

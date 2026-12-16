@@ -138,9 +138,10 @@ return table.freeze({
 		-- S147: Glacial Spike rank 10 330 -> 360, rank 7 (level 39) keeps its value
 		glacialSpike = table.freeze({ dmg = table.freeze({ [7] = 70 + 260 * 6 / 9 }) }),
 		-- S92 (G2, T-SK5 >= 0.25 at 25-30): Heal's rank 6 (level 23) near rank 10, rank 5 (level 19) pinned
+		-- drzewka 2.0 Kapłana: +12 % like the pair (the old trunk's heal nodes are gone), T-SK5 at 20 in [0.22, 0.35]
 		heal = table.freeze({
-			healHp = table.freeze({ [5] = 16 + 2 * 4 / 9, [6] = 17.9 }),
-			healMag = table.freeze({ [5] = 8 + 4 * 4 / 9, [6] = 11.6 }),
+			healHp = table.freeze({ [5] = 18.9, [6] = 20 }),
+			healMag = table.freeze({ [5] = 10.95, [6] = 13 }),
 		}),
 	}) :: Knots,
 })

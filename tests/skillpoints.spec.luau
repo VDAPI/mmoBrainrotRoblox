@@ -194,7 +194,7 @@ T.describe("Skill points: points, limits and buying (S137)", function()
 		local bp = { ["mightyStrike:5"] = "b", ["bladeWhirl:10"] = "a" }
 		local c = char("Warrior", 60, {
 			ranks = { onehand = { mightyStrike = 5 }, twohand = { mightyStrike = 4, bladeWhirl = 2 } },
-			path = { nodes = { berserker_scars = 1, guardian_stalwart = 1 }, bp = bp },
+			path = { nodes = { berserker_wounds = 1, guardian_frontline = 1 }, bp = bp },
 		})
 		local reset = SkillPoints.resetState(c)
 		T.expect(reset).toEqual({ ranks = {}, path = { nodes = {}, bp = bp } })
@@ -208,10 +208,10 @@ T.describe("Skill points: points, limits and buying (S137)", function()
 	T.it("a node rank and a skill rank cost the same from freeRespecLevel (S138)", function()
 		local L = Progression.freeRespecLevel
 		local c =
-			char("Warrior", L + 10, { path = { nodes = { berserker_scars = 1, guardian_stalwart = 1 }, bp = {} } })
+			char("Warrior", L + 10, { path = { nodes = { berserker_wounds = 1, guardian_frontline = 1 }, bp = {} } })
 		T.expect(SkillPoints.nodesRefundCost(c)).toBe(SkillPoints.refundCost(L + 10, 2))
 		T.expect(SkillPoints.nodesRefundCost(c)).toBe(2 * Progression.rankRefundGold * (L + 10))
-		local young = char("Warrior", L - 1, { path = { nodes = { berserker_scars = 1 }, bp = {} } })
+		local young = char("Warrior", L - 1, { path = { nodes = { berserker_wounds = 1 }, bp = {} } })
 		T.expect(SkillPoints.nodesRefundCost(young)).toBe(0)
 		-- a node refund below the level works anywhere out of combat, from it in town or at a gate
 		local function edit(level: number, place: any): any
@@ -232,9 +232,9 @@ T.describe("Skill points: points, limits and buying (S137)", function()
 	end)
 
 	T.it("a node refund also pays for the skill ranks it drops in every pool (S138)", function()
-		-- S143: Carnage (the Berserker's capstone) is the Warrior's direction skill of the example
+		-- Carnage (drzewka 2.0: the Berserker trunk's skill node) is the Warrior's direction skill of the example
 		local c = char("Warrior", 70, {
-			path = { nodes = { berserker_carnage = 1, guardian_stalwart = 1 }, bp = {} },
+			path = { nodes = { berserker_carnage = 1, guardian_frontline = 1 }, bp = {} },
 			ranks = { onehand = { carnage = 3, mightyStrike = 2 }, twohand = { carnage = 4 } },
 		})
 		local kept = 0
@@ -242,16 +242,16 @@ T.describe("Skill points: points, limits and buying (S137)", function()
 			kept += ranks.carnage or 0
 		end
 		T.expect(kept > 0).toBe(true)
-		T.expect(SkillPoints.droppedRanks(c, { guardian_stalwart = 1 })).toBe(kept)
+		T.expect(SkillPoints.droppedRanks(c, { guardian_frontline = 1 })).toBe(kept)
 		T.expect(SkillPoints.nodeRefundCost(c, "berserker_carnage")).toBe(SkillPoints.refundCost(70, 1 + kept))
-		T.expect(SkillPoints.nodeRefundCost(c, "guardian_stalwart")).toBe(SkillPoints.refundCost(70, 1))
+		T.expect(SkillPoints.nodeRefundCost(c, "guardian_frontline")).toBe(SkillPoints.refundCost(70, 1))
 		T.expect(SkillPoints.nodesRefundCost(c)).toBe(SkillPoints.refundCost(70, 2 + kept))
 		local young = char("Warrior", Progression.freeRespecLevel - 1, { path = c.path, ranks = c.ranks })
 		T.expect(SkillPoints.nodeRefundCost(young, "berserker_carnage")).toBe(0)
 	end)
 
 	T.it("the full reset keeps a path skill's breakpoint choice through validHotbar (S138)", function()
-		local c = char("Warrior", 80, { -- S143: Carnage (rank 5 at 76)
+		local c = char("Warrior", 80, { -- Carnage (drzewka 2.0: unlock 26)
 			path = { nodes = { berserker_carnage = 1 }, bp = { ["carnage:5"] = "b" } },
 			ranks = { onehand = { carnage = 5 } },
 		})

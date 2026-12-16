@@ -1258,11 +1258,11 @@ T.describe("Data: Paths (game)", function()
 				continue -- drzewka 2.0: the new model's checks live in tests/tree.spec
 			end
 			local paths = GamePaths.pathsOf(classId)
-			-- drzewka 2.0: a class in the new model has 2..4 directions, its shape is checked by Data/Paths/Tree and
-			-- its budget by tests/tree.spec; the K2 structure and S138 whole-direction rules are the old model's
-			local isTree = GamePaths.isTree(classId)
-			T.expect(#paths >= 2 and #paths <= (if isTree then 4 else 3)).toBe(true)
-			if not isTree then
+			-- drzewka 2.0: a class in the new model has its shape checked by Data/Paths/Tree.expand and its budget by
+			-- tests/tree.spec; the old rules (11 ROWS, whole direction) are not its rules
+			local old = not GamePaths.isTree(classId)
+			T.expect(#paths >= 2 and #paths <= (if old then 3 else 4)).toBe(true)
+			if old then
 				T.expect(problems(GamePaths, classId)).toEqual({})
 			end
 			-- S61 (ROZWOJ 7.3): party buff rules for every skill and aura of a class with paths
@@ -1273,7 +1273,7 @@ T.describe("Data: Paths (game)", function()
 				T.expect(PartyBuffRules.checkAuras(path)).toEqual({})
 			end
 			-- S138 (DESIGN-18 §7): 50 points hold one whole direction with its capstone and upgrade, never two
-			for _, main in if isTree then {} else paths do
+			for _, main in if old then paths else {} do
 				T.expect({ main.id, wholeOf(main) <= GamePaths.pointsAt(100) }).toEqual({ main.id, true })
 				for _, other in paths do
 					if other ~= main then
@@ -1337,8 +1337,11 @@ T.describe("Data: Paths (game)", function()
 						end
 					elseif count > 0 then
 						checked += 1
-						T.expect({ path.id, r, table.find(PathData.SKILL_ROWS, r) ~= nil, count <= 1 })
-							.toEqual({ path.id, r, true, true })
+						-- drzewka 2.0: skill nodes stand in rows of kind "skill" (KONTRAKT §1)
+						local inRow = if path.tree
+							then (row :: any).kind == "skill"
+							else table.find(PathData.SKILL_ROWS, r) ~= nil
+						T.expect({ path.id, r, inRow, count <= 1 }).toEqual({ path.id, r, true, true })
 					end
 				end
 			end
@@ -1421,15 +1424,48 @@ T.describe("Data: Paths (game)", function()
 	end)
 end)
 
--- S71: the Cleric on real paths (ROZWOJ 9), the data rules every class session copies -----------------------------
+-- Drzewka 2.0: the Cleric tree (zespol/drzewka/kaplan/A SPEC), the first class in the new model --------------------
 
-T.describe("Data: Cleric paths (S71)", function()
+T.describe("Data: Cleric tree (drzewka 2.0)", function()
 	local fs = require("@lune/fs")
 	local BreakpointKeys = require("./BreakpointKeys")
 	local Locale = require("../src/shared/Util/Locale")
 
-	local function cleric(_main: string?, nodes: { [string]: number }): any
-		return char(100, state(nodes, {}), { class = "Cleric" })
+	-- Fields of the mechanics packages still in work (SPEC §3: B, J, H, G2, D, M2, J2, the Warrior's stillStance):
+	-- hook -> package. A hook leaves this list when its receiver lands in the code (the test below then fails here).
+	local PENDING_HOOKS: { [string]: string } = {
+		markDash = "M2",
+		killMomentum = "M2",
+		lastWord = "M2",
+		verdict = "M2",
+		offTargetDamage = "M2",
+		stunImmuneAfter = "D",
+		silence = "D",
+		noDash = "D",
+		healCut = "D",
+		wardenMark = "D",
+		dodgeCrit = "J2",
+		helpfulMiss = "J2",
+		favored = "J2",
+		onDodge = "J2",
+		lastRoll = "J2",
+	}
+
+	local function cleric(level: number, nodes: { [string]: number }?): any
+		return char(level, state(nodes or {}, {}), { class = "Cleric" })
+	end
+
+	local function errOf(c: any, id: string): string?
+		local ok, err = GamePaths.canBuy(c, id)
+		return if ok then nil else err
+	end
+
+	local function buy(c: any, id: string)
+		local ok, err = GamePaths.canBuy(c, id)
+		if not ok then
+			error(`{id}: {err}`, 2)
+		end
+		c.path = GamePaths.buy(c, id)
 	end
 
 	-- Every .luau file under a directory (as tests/data.spec).
@@ -1445,38 +1481,137 @@ T.describe("Data: Cleric paths (S71)", function()
 		return out
 	end
 
-	-- Main and off-hand that fit a path's weapon rule (a one-handed main when only the off-hand is required).
-	local function weaponsFor(path: any): any
-		local req = path.weapon
-		local class = Classes.get(path.class) :: any
-		local main = req.main and req.main[1]
-		if not main then
-			for _, t in class.weaponTypes do
-				if not GamePaths.isTwoHanded(t) then
-					main = t
-					break
+	local function allNodes(): { any }
+		local out = {}
+		for _, path in GamePaths.pathsOf("Cleric") do
+			for _, row in path.rows do
+				for _, n in row.nodes do
+					table.insert(out, n)
 				end
 			end
 		end
-		local offhand = req.offhand and req.offhand[1]
-		return { main = main, offhand = offhand }
+		return out
 	end
 
-	T.it("weapons of the three paths and the off-hand nodes of row 3", function()
-		local function ok(pathId: string, main: string?, offhand: string?): boolean
-			return GamePaths.weaponOk((PathData.get(pathId) :: any).weapon, { main = main, offhand = offhand })
+	-- Points of a part counted once (a choice row: its dearest node).
+	local function partCost(rows: { any }): number
+		local total = 0
+		for _, row in rows do
+			local best = 0
+			for _, n in row.nodes do
+				local c = (n.cost or 1) * n.maxRank
+				best = if row.choice then math.max(best, c) else best + c
+			end
+			total += best
 		end
-		T.expect(ok("healer", "scepter", "shield")).toBe(true)
-		T.expect(ok("healer", "holystaff")).toBe(true)
-		T.expect(ok("healer", "mace1h")).toBe(false)
-		T.expect(ok("fortune", "mace1h", "relic")).toBe(true)
-		T.expect(ok("fortune", "scepter", "relic")).toBe(true)
-		T.expect(ok("fortune", "holystaff")).toBe(false)
-		T.expect(ok("fortune", "mace1h", "shield")).toBe(false)
-		T.expect(ok("inquisitor", "flail1h", "relic")).toBe(true)
-		T.expect(ok("inquisitor", "mace1h", "shield")).toBe(true)
-		T.expect(ok("inquisitor", "scepter")).toBe(false)
-		local c = cleric("inquisitor", { inquisitor_shield = 3, inquisitor_relic = 3 })
+		return total
+	end
+
+	T.it("three directions of three roads, one rank per node, the SPEC's costs and points", function()
+		local tree = GamePaths.treeOf("Cleric") :: any
+		T.expect(tree ~= nil).toBe(true)
+		T.expect(#tree.directions).toBe(3)
+		T.expect(#allNodes()).toBe(132)
+		for _, dir in tree.directions do
+			T.expect({ dir.id, #dir.branches, partCost(dir.trunk) }).toEqual({ dir.id, 3, 5 })
+			for _, b in dir.branches do
+				T.expect({ b.fullId, #b.rows }).toEqual({ b.fullId, 8 })
+				local own = table.move(b.rows, 1, 5, 1, {})
+				local crown = table.move(b.rows, 6, 8, 1, {})
+				local side = table.move(b.rows, 1, 3, 1, {})
+				T.expect({ b.fullId, partCost(own), partCost(crown), partCost(side) }).toEqual({ b.fullId, 22, 9, 11 })
+				T.expect({ b.fullId, pl[b.weaponLabel] ~= nil, en[b.weaponLabel] ~= nil })
+					.toEqual({ b.fullId, true, true })
+			end
+		end
+		for _, n in allNodes() do
+			T.expect({ n.id, n.maxRank }).toEqual({ n.id, 1 })
+		end
+		-- 27 <= 30 at 60 (the keystone), 5 + 22 + 9 + 11 + 4 = 51 > 50 at 100
+		T.expect(GamePaths.pointsFor("Cleric", 60)).toBe(30)
+		T.expect(GamePaths.pointsFor("Cleric", 100)).toBe(50)
+		T.expect(5 + 22 <= GamePaths.pointsFor("Cleric", 60)).toBe(true)
+		T.expect(5 + 22 + 9 + 11 + tree.layout.touch.maxPoints > GamePaths.pointsFor("Cleric", 100)).toBe(true)
+	end)
+
+	T.it("the direction skills open in their rows (unlock = row level)", function()
+		for id, at in { fortuneDice = 10, prayer = 15, wheelOfFortune = 40, divineIntervention = 48 } do
+			local def = SkillData.get(id) :: any
+			T.expect({ id, def.unlock }).toEqual({ id, at })
+			local found = false
+			for _, path in GamePaths.pathsOf("Cleric") do
+				for _, row in path.rows do
+					for _, n in row.nodes do
+						if n.skill == id then
+							found = true
+							T.expect({ id, row.level, path.id }).toEqual({ id, at, def.path })
+						end
+					end
+				end
+			end
+			T.expect({ id, found }).toEqual({ id, true })
+		end
+	end)
+
+	T.it("touch from row 2: rows 15-20 of one other direction, 4 points", function()
+		local c = cleric(100)
+		buy(c, "slayer_mark")
+		T.expect(c.path.dir).toBe("slayer")
+		T.expect(errOf(c, "healer_soothingHand")).toBe("paths.error.touchRows")
+		buy(c, "healer_calmBreath") -- row 15 without a point in row 10 (need counted from fromRow)
+		T.expect(c.path.touch).toBe("healer")
+		buy(c, "healer_keeper") -- row 20 after the 2 points of row 15
+		T.expect(errOf(c, "fortune_streak")).toBe("paths.error.touchUsed")
+		T.expect(errOf(c, "healer_bastion_cleanTouch") ~= nil).toBe(true)
+	end)
+
+	T.it("roads: one side road up to row 40, keystone and crown only in the main one", function()
+		local c = cleric(100)
+		buy(c, "healer_soothingHand")
+		buy(c, "healer_calmBreath")
+		buy(c, "healer_keeper")
+		buy(c, "healer_twinShield")
+		T.expect(c.path.branch).toBe("bastion")
+		buy(c, "healer_shatter")
+		buy(c, "healer_warden")
+		T.expect(errOf(c, "healer_bastion_cleanTouch")).toBe("paths.error.polishNeedsKeystone")
+		buy(c, "healer_divineIntervention")
+		buy(c, "healer_livingFortress")
+		buy(c, "healer_bastion_cleanTouch")
+		buy(c, "healer_stream")
+		buy(c, "healer_twinSprings")
+		buy(c, "healer_dew")
+		T.expect(errOf(c, "healer_bloom")).toBe("paths.error.sideRows")
+		T.expect(errOf(c, "healer_transfer")).toBe("paths.error.sideMax")
+		T.expect(errOf(c, "healer_spring_cleanTouch") ~= nil).toBe(true)
+		T.expect(errOf(c, "slayer_wave") ~= nil).toBe(true)
+	end)
+
+	T.it("the crown: the same texts in every road, its own id in each", function()
+		local tree = GamePaths.treeOf("Cleric") :: any
+		for _, dir in tree.directions do
+			local first = dir.branches[1].rows
+			for _, b in dir.branches do
+				for r = 6, 8 do
+					for i, n in b.rows[r].nodes do
+						local other = first[r].nodes[i]
+						T.expect({ n.id, n.nameKey, n.descKey, n.weapon })
+							.toEqual({ n.id, other.nameKey, other.descKey, nil })
+						T.expect(string.find(n.id, `_{b.id}_`, 1, true) ~= nil).toBe(true)
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("road weapons: light, hammer, any; trunk and crown with every weapon", function()
+		local nodes = {
+			healer_soothingHand = 1,
+			healer_calmBreath = 1,
+			healer_keeper = 1,
+			healer_twinShield = 1,
+		}
+		local c = cleric(100, nodes)
 		local function active(weapons: any, id: string): boolean
 			for _, a in GamePaths.activeNodes(c, weapons) do
 				if a.node.id == id then
@@ -1485,82 +1620,77 @@ T.describe("Data: Cleric paths (S71)", function()
 			end
 			return false
 		end
-		T.expect(active({ main = "mace1h", offhand = "shield" }, "inquisitor_shield")).toBe(true)
-		T.expect(active({ main = "mace1h", offhand = "relic" }, "inquisitor_shield")).toBe(false)
-		T.expect(active({ main = "mace1h", offhand = "relic" }, "inquisitor_relic")).toBe(true)
-		T.expect(active({ main = "mace1h", offhand = "shield" }, "inquisitor_relic")).toBe(false)
-		-- coverage: every Cleric weapon and off-hand fits a path (two-handed rule included)
-		local class = Classes.get("Cleric") :: any
-		for _, t in class.weaponTypes do
-			local fits = false
-			for _, path in GamePaths.pathsOf("Cleric") do
-				fits = fits or GamePaths.weaponOk(path.weapon, { main = t })
-				for _, off in class.offhandTypes do
-					fits = fits
-						or (
-							not GamePaths.isTwoHanded(t)
-							and GamePaths.weaponOk(path.weapon, { main = t, offhand = off })
-						)
-				end
+		T.expect(active({ main = "scepter", offhand = "shield" }, "healer_twinShield")).toBe(true)
+		T.expect(active({ main = "holystaff" }, "healer_twinShield")).toBe(true)
+		T.expect(active({ main = "mace1h", offhand = "shield" }, "healer_twinShield")).toBe(false)
+		T.expect(active({ main = "mace1h", offhand = "shield" }, "healer_soothingHand")).toBe(true)
+		for _, n in allNodes() do
+			if string.match(n.id, "^fortune_") then
+				T.expect({ n.id, n.weapon }).toEqual({ n.id, nil })
 			end
-			T.expect({ t, fits }).toEqual({ t, true })
-		end
-		for _, off in { "shield", "relic" } do
-			local fits = false
-			for _, path in GamePaths.pathsOf("Cleric") do
-				fits = fits or GamePaths.weaponOk(path.weapon, { main = "mace1h", offhand = off })
-			end
-			T.expect({ off, fits }).toEqual({ off, true })
 		end
 	end)
 
-	T.it("ranks: 42 per main path, 10 in rows 1-2 of the others, 50 / 62 coverage", function()
-		local paths = GamePaths.pathsOf("Cleric")
-		T.expect(#paths).toBe(3)
-		for _, main in paths do
-			T.expect({ main.id, pathRanks(main, 1, #PathData.ROWS) }).toEqual({ main.id, 42 })
-			local total = 42
-			for _, other in paths do
-				if other ~= main then
-					T.expect({ other.id, pathRanks(other, 1, PathData.DIP_ROWS) }).toEqual({ other.id, 10 })
-					total += 10
-				end
+	T.it("keystones: a drawback text each, Living Fortress switches Renew and Sanctuary off", function()
+		local count = 0
+		for _, n in allNodes() do
+			if n.kind == "keystone" then
+				count += 1
+				local key = n.drawbackKey :: string
+				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 			end
-			T.expect(total).toBe(62)
-			T.expect(wholeOf(main) <= GamePaths.pointsAt(100)).toBe(true) -- S138: one whole direction
+		end
+		T.expect(count).toBe(9)
+		local c = cleric(100)
+		for _, id in
+			{ "healer_soothingHand", "healer_calmBreath", "healer_keeper", "healer_twinShield", "healer_shatter" }
+		do
+			buy(c, id)
+		end
+		buy(c, "healer_warden")
+		buy(c, "healer_lastWard")
+		buy(c, "healer_livingFortress")
+		c.equipment = { weapon = { id = "scepter_1" } }
+		local weapons = GamePaths.weaponTypesOf(c.equipment)
+		local ok, err = GamePaths.skillUsable(c, "renew", weapons)
+		T.expect({ ok, err }).toEqual({ false, "cast.error.disabledByKeystone" })
+		T.expect(GamePaths.disabledOf(c, weapons).skills.sanctuary).toBe(true)
+		-- Eternal Spring scales three heals through `modifies`
+		local spring = cleric(100, {
+			healer_soothingHand = 1,
+			healer_calmBreath = 1,
+			healer_keeper = 1,
+			healer_stream = 1,
+			healer_twinSprings = 1,
+			healer_dew = 1,
+			healer_bloom = 1,
+			healer_eternalSpring = 1,
+		})
+		for _, id in { "heal", "miracle", "circleOfLight", "renew" } do
+			T.expect({ id, #GamePaths.skillMods(spring, id, { main = "holystaff" }) > 0 }).toEqual({ id, true })
 		end
 	end)
 
-	T.it("Evil Eye works at 1/3 below TEAM_FULL_POINTS in Fortune (dip scale, S138)", function()
-		local relic = { main = "mace1h", offhand = "relic" }
-		local skill = SkillData.get("holyStrike") :: any
-		local function misfortune(nodes: { [string]: number }): number
-			local c = cleric(nil, nodes)
-			local def = Skills.effective(skill, 10, {}, GamePaths.skillMods(c, "holyStrike", relic), true)
-			return Skills.valueAt(def, "misfortune", 10)
-		end
-		T.expect(misfortune(teamFull("fortune", { fortune_evilEye = 3 }))).toBeNear(6, 1e-9)
-		T.expect(misfortune({ fortune_evilEye = 3 })).toBeNear(2, 1e-9)
-	end)
-
-	T.it("model builds spend exactly 50 and name usable breakpoints", function()
-		for _, path in GamePaths.pathsOf("Cleric") do
-			T.expect(#path.reference > 0).toBe(true)
-			for _, build in path.reference do
-				T.expect({ build.id, build.damageReference }).toEqual({ build.id, nil })
+	T.it("model builds: one per road, legal at 100, at most 50 points, usable breakpoints", function()
+		local tree = GamePaths.treeOf("Cleric") :: any
+		local seen = 0
+		for _, dir in tree.directions do
+			local path = PathData.get(dir.id) :: any
+			T.expect(path.statPlan ~= nil).toBe(true)
+			for _, b in dir.branches do
+				T.expect({ b.fullId, b.reference and #b.reference }).toEqual({ b.fullId, 1 })
+				local build = b.reference[1]
+				seen += 1
 				T.expect(build.stats).toEqual(path.statPlan)
-				local weapons = { main = build.weapon.main, offhand = build.weapon.offhand }
-				T.expect({ build.id, GamePaths.weaponOk(path.weapon, weapons) }).toEqual({ build.id, true })
-				local nodes: { [string]: number } = {}
-				local c = cleric(path.id, nodes)
+				local c = cleric(100)
 				for _, entry in build.nodes do
 					for _ = 1, entry[2] do
-						local can, why = GamePaths.canBuy(c, entry[1])
-						T.expect({ build.id, entry[1], can, why }).toEqual({ build.id, entry[1], true, nil })
-						nodes[entry[1]] = (nodes[entry[1]] or 0) + 1
+						buy(c, entry[1])
 					end
 				end
-				T.expect({ build.id, GamePaths.spent(c) }).toEqual({ build.id, GamePaths.pointsAt(100) })
+				T.expect({ build.id, c.path.dir, c.path.branch }).toEqual({ build.id, dir.id, b.id })
+				T.expect({ build.id, GamePaths.spent(c) <= 50, GamePaths.spent(c) >= 47 })
+					.toEqual({ build.id, true, true })
 				local available = availableAny(c)
 				for key in build.bp do
 					local skillId, at = string.match(key, "^(.+):(%d+)$")
@@ -1573,35 +1703,50 @@ T.describe("Data: Cleric paths (S71)", function()
 				end
 			end
 		end
+		T.expect(seen).toBe(9)
 	end)
 
-	T.it("every passive hook of a path node has a receiver in the code", function()
+	T.it("every passive hook of a path node has a receiver in the code (or a package in work)", function()
 		local files = sources("src/server", {})
 		sources("src/shared/Logic", files)
 		local texts: { string } = {}
 		for _, file in files do
 			table.insert(texts, fs.readFile(file))
 		end
-		-- hooks read through a name built in code (none yet): id -> why
-		local BUILT: { [string]: string } = {}
+		local function received(hook: string): boolean
+			for _, text in texts do
+				-- drzewka 2.0: the Skills/Tree modules also read a hook table by field (hooks.<name>)
+				if string.find(text, `"{hook}"`, 1, true) or string.find(text, `hooks%.{hook}%f[^%w_]`) then
+					return true
+				end
+			end
+			return false
+		end
 		for _, path in PathData.list do
 			-- Drzewka 2.0: a TreeDef class checks its receivers in its own spec (Hunter: tests/huntertree.spec)
 			for _, row in if path.tree then {} else path.rows do
 				for _, n in row.nodes do
-					for hook in (n.passive and n.passive.hooks) or {} do
-						local found = BUILT[hook] ~= nil
-						for _, text in texts do
-							if found then
-								break
-							end
-							-- drzewka 2.0: the Skills/Tree modules also read a hook table by field (hooks.<name>)
-							found = string.find(text, `"{hook}"`, 1, true) ~= nil
-								or string.find(text, `hooks%.{hook}%f[^%w_]`) ~= nil
+					-- drzewka 2.0: a `soon` node gives nothing until its hook is written (art/zespol/drzewka/*/BRAKI-HAKOW.md)
+					local hooks: { [string]: boolean } = {}
+					local parts: { any } = if n.soon then {} else { n.passive }
+					for _, variant in (if n.soon then nil else n.variants) or {} do
+						table.insert(parts, variant.passive)
+					end
+					for _, passive in parts do
+						for hook in (passive and passive.hooks) or {} do
+							hooks[hook] = true
 						end
+					end
+					for hook in hooks do
+						local found = received(hook) or PENDING_HOOKS[hook] ~= nil
 						T.expect({ n.id, hook, found }).toEqual({ n.id, hook, true })
 					end
 				end
 			end
+		end
+		-- a pending hook whose code landed leaves the list
+		for hook, package in PENDING_HOOKS do
+			T.expect({ hook, package, received(hook) }).toEqual({ hook, package, false })
 		end
 	end)
 
@@ -1611,14 +1756,17 @@ T.describe("Data: Cleric paths (S71)", function()
 		for _, path in PathData.list do
 			for _, row in path.rows do
 				for _, n in row.nodes do
-					local bp = n.modify and n.modify.bp
-					for key in bp or {} do
-						T.expect({ n.id, key, BreakpointKeys[key] == true }).toEqual({ n.id, key, true })
+					local list: { any } = { n.modify }
+					for _, more in (n :: any).modifies or {} do
+						table.insert(list, more)
 					end
-					if n.modify and bp then
-						local list = bySkill[n.modify.skill] or {}
-						bySkill[n.modify.skill] = list
-						table.insert(list, { id = n.id, bp = bp })
+					for _, modify in list do
+						for key in modify.bp or {} do
+							T.expect({ n.id, key, BreakpointKeys[key] == true }).toEqual({ n.id, key, true })
+						end
+						local entries = bySkill[modify.skill] or {}
+						bySkill[modify.skill] = entries
+						table.insert(entries, { id = n.id, bp = modify.bp })
 					end
 				end
 			end
@@ -1653,289 +1801,48 @@ T.describe("Data: Cleric paths (S71)", function()
 				end
 			end
 		end
-		local salvation = GamePaths.findNode("healer_salvation") :: any
-		local one, three = GamePaths.nodeArgs(salvation, 1), GamePaths.nodeArgs(salvation, 3)
-		T.expect({ one.salvationPct, three.salvationPct }).toEqual({ 8, 25 })
-		T.expect(GamePaths.nodeArgs(salvation, 2).salvationPct).toBe(16.5)
-		T.expect({ one.salvation, three.salvation }).toEqual({ Skills.roundArg(0.92), Skills.roundArg(0.75) })
 		T.expect(P.nodeArgs(P.findNode("fxStorm_surge") :: any, 1).cdPct).toBe(10)
-		for key in GamePaths.nodeArgs(GamePaths.findNode("healer_grace") :: any, 3) do
-			T.expect(string.find(key, "Pct$")).toBeNil()
-		end
+		T.expect(GamePaths.nodeArgs(GamePaths.findNode("healer_shatter") :: any, 1).shieldBurst).toBe(45)
 	end)
 
-	T.it("ROZWOJ 7.3 with every modify node at max rank, each path as the main one", function()
-		local classes: { [string]: boolean } = {}
-		for _, path in PathData.list do
-			classes[path.class] = true
+	-- SPEC A v2 (owner's pick): Keeper gives the healed ally +8 % damage for 4 s on Heal (cooldown 3 s), a deliberate
+	-- exception from the ROZWOJ 7.3 duration rules (a short reward of one heal, not a party buff to keep up)
+	local RULE_73_EXCEPTIONS: { [string]: string } = { heal = "healer_keeper" }
+
+	T.it("ROZWOJ 7.3 with every modify node, each direction as the main one", function()
+		local all: { [string]: number } = {}
+		for _, n in allNodes() do
+			all[n.id] = n.maxRank
 		end
-		for classId in classes do
-			local all: { [string]: number } = {}
-			for _, path in GamePaths.pathsOf(classId) do
-				for _, row in path.rows do
-					for _, n in row.nodes do
-						all[n.id] = n.maxRank
+		local weapons = {
+			healer = { main = "scepter", offhand = "shield" },
+			slayer = { main = "mace1h", offhand = "shield" },
+			fortune = { main = "mace1h", offhand = "relic" },
+		}
+		for _, main in GamePaths.pathsOf("Cleric") do
+			local c = cleric(100, all)
+			for _, skill in SkillData.byClass.Cleric do
+				local mods = GamePaths.skillMods(c, skill.id, weapons[main.id])
+				local problems = PartyBuffRules.check(skill, mods)
+				if RULE_73_EXCEPTIONS[skill.id] then
+					local kept = {}
+					for _, problem in problems do
+						if not string.find(problem, "statBuff", 1, true) then
+							table.insert(kept, problem)
+						end
 					end
+					problems = kept
 				end
+				T.expect({ main.id, problems }).toEqual({ main.id, {} })
 			end
-			for _, main in GamePaths.pathsOf(classId) do
-				local c = char(100, state(all, {}), { class = classId })
-				local weapons = weaponsFor(main)
-				for _, skill in SkillData.byClass[classId] do
-					local mods = GamePaths.skillMods(c, skill.id, weapons)
-					T.expect({ main.id, PartyBuffRules.check(skill, mods) }).toEqual({ main.id, {} })
-				end
-				T.expect(PartyBuffRules.checkAuras(main)).toEqual({})
-			end
+			T.expect(PartyBuffRules.checkAuras(main)).toEqual({})
 		end
 	end)
 end)
 
 -- S75: the Warrior on real paths (ROZWOJ 10) ---------------------------------------------------------------------------
 
-T.describe("Data: Warrior paths (S75)", function()
-	local function warrior(_main: string?, nodes: { [string]: number }, bp: { [string]: string }?): any
-		return char(100, state(nodes, bp or {}), { class = "Warrior" })
-	end
-
-	local function ok(pathId: string, main: string?, offhand: string?): boolean
-		return GamePaths.weaponOk((PathData.get(pathId) :: any).weapon, { main = main, offhand = offhand })
-	end
-
-	local function active(c: any, weapons: any, id: string): boolean
-		for _, a in GamePaths.activeNodes(c, weapons) do
-			if a.node.id == id then
-				return true
-			end
-		end
-		return false
-	end
-
-	T.it("weapons of the three paths and the Block node", function()
-		T.expect(ok("berserker", "axe2h")).toBe(true)
-		T.expect(ok("berserker", "sword1h", "shield")).toBe(false)
-		T.expect(ok("guardian", "sword1h")).toBe(false)
-		T.expect(ok("guardian", "axe1h", "shield")).toBe(true)
-		T.expect(ok("guardian", "sword2h")).toBe(false)
-		T.expect(ok("standard", "saber1h")).toBe(true)
-		T.expect(ok("standard", "saber1h", "shield")).toBe(true)
-		T.expect(ok("standard", "spear2h")).toBe(false)
-		T.expect(ok("standard", "axe1h")).toBe(false)
-		-- Block: own shield requirement in row 2, also outside the main path
-		local c = warrior("berserker", { guardian_block = 3 })
-		T.expect(active(c, { main = "axe2h" }, "guardian_block")).toBe(false)
-		T.expect(active(c, { main = "mace1h", offhand = "shield" }, "guardian_block")).toBe(true)
-		-- coverage: every Warrior weapon and the shield fit a path; axe1h and mace1h only with a shield
-		local class = Classes.get("Warrior") :: any
-		for _, t in class.weaponTypes do
-			local bare, shielded = false, false
-			for _, path in GamePaths.pathsOf("Warrior") do
-				bare = bare or GamePaths.weaponOk(path.weapon, { main = t })
-				shielded = shielded
-					or (
-						not GamePaths.isTwoHanded(t)
-						and GamePaths.weaponOk(path.weapon, { main = t, offhand = "shield" })
-					)
-			end
-			T.expect({ t, bare or shielded }).toEqual({ t, true })
-			if t == "axe1h" or t == "mace1h" then
-				T.expect({ t, bare, shielded }).toEqual({ t, false, true })
-			end
-		end
-	end)
-
-	T.it("ranks: 42 per main path, 10 in rows 1-2 of the others, 50 / 62 coverage, 60 nodes", function()
-		local paths = GamePaths.pathsOf("Warrior")
-		T.expect(#paths).toBe(3)
-		local nodes, skills = 0, 0
-		for _, main in paths do
-			T.expect(main.wiki).toBeNil() -- S148: published on the wiki (DESIGN-18 §14)
-			T.expect({ main.id, pathRanks(main, 1, #PathData.ROWS) }).toEqual({ main.id, 42 })
-			local total = 42
-			for _, other in paths do
-				if other ~= main then
-					T.expect({ other.id, pathRanks(other, 1, PathData.DIP_ROWS) }).toEqual({ other.id, 10 })
-					total += 10
-				end
-			end
-			T.expect(total).toBe(62)
-			T.expect(wholeOf(main) <= GamePaths.pointsAt(100)).toBe(true) -- S138: one whole direction
-			for _, row in main.rows do
-				for _, n in row.nodes do
-					nodes += 1
-					skills += if n.kind == "skill" then 1 else 0
-				end
-			end
-		end
-		T.expect({ nodes, skills }).toEqual({ 60, 3 }) -- S143: only the capstones are skills (DESIGN-18 §7)
-	end)
-
-	T.it("model builds spend exactly 50; Fury is the only damage reference", function()
-		local references = {}
-		for _, path in PathData.list do
-			for _, build in path.reference do
-				if build.damageReference then
-					table.insert(references, `{path.id}:{build.id}:{build.weapon.main}`)
-				end
-			end
-		end
-		T.expect(references).toEqual({ "berserker:fury:axe2h" })
-		for _, path in GamePaths.pathsOf("Warrior") do
-			T.expect(#path.reference).toBe(2)
-			for _, build in path.reference do
-				T.expect(build.stats).toEqual(path.statPlan)
-				local weapons = { main = build.weapon.main, offhand = build.weapon.offhand }
-				T.expect({ build.id, GamePaths.weaponOk(path.weapon, weapons) }).toEqual({ build.id, true })
-				local nodes: { [string]: number } = {}
-				local c = warrior(path.id, nodes)
-				for _, entry in build.nodes do
-					for _ = 1, entry[2] do
-						local can, why = GamePaths.canBuy(c, entry[1])
-						T.expect({ build.id, entry[1], can, why }).toEqual({ build.id, entry[1], true, nil })
-						nodes[entry[1]] = (nodes[entry[1]] or 0) + 1
-					end
-				end
-				T.expect({ build.id, GamePaths.spent(c) }).toEqual({ build.id, GamePaths.pointsAt(100) })
-				local available = availableAny(c)
-				for key in build.bp do
-					local skillId, at = string.match(key, "^(.+):(%d+)$")
-					local def = SkillData.get(skillId or "") :: any
-					T.expect({ key, at == "5" or at == "10", def ~= nil and def.type ~= "passive" })
-						.toEqual({ key, true, true })
-					T.expect({ key, table.find(available, skillId or "") ~= nil }).toEqual({ key, true })
-				end
-				for _, step in build.rotation do
-					T.expect({ build.id, step.skill, table.find(available, step.skill) ~= nil })
-						.toEqual({ build.id, step.skill, true })
-				end
-			end
-		end
-	end)
-
-	T.it("Cover at 1/3 below TEAM_FULL_POINTS in Guardian (S138)", function()
-		local shield = { main = "sword1h", offhand = "shield" }
-		local function cover(nodes: { [string]: number }): number
-			for _, aura in GamePaths.auras(warrior(nil, nodes), shield) do
-				if aura.nodeId == "guardian_cover" then
-					return aura.stats.value
-				end
-			end
-			return 0
-		end
-		T.expect(cover(teamFull("guardian", { guardian_cover = 3 }))).toBeNear(10, 1e-9)
-		T.expect(cover({ guardian_cover = 3 })).toBeNear(10 / 3, 1e-9)
-	end)
-
-	-- Composition with nodes (ROZWOJ 2.7): Skills.effective(skill, rank, choices, Paths.skillMods(...)).
-	local function eff(
-		skillId: string,
-		main: string,
-		nodes: { [string]: number },
-		bp: { [string]: string },
-		weapons: any
-	): (any, any)
-		local c = warrior(main, nodes, bp)
-		local skill = SkillData.get(skillId) :: any
-		return Skills.effective(skill, 10, bp :: any, GamePaths.skillMods(c, skillId, weapons), true)
-	end
-	local SABER = { main = "saber1h" }
-	local SHIELD = { main = "sword1h", offhand = "shield" }
-	local AXE = { main = "axe2h" }
-	local function effectOf(list: { any }?, kind: string): any
-		for _, e in list or {} do
-			if e.kind == kind then
-				return e
-			end
-		end
-		return nil
-	end
-
-	T.it("Battle Cry: Fervor, Battle Breath, Commander's Voice and Hold the Line!", function()
-		local d1 = eff("battleCry", "standard", { standard_fervor = 3 }, { ["battleCry:5"] = "b" }, SABER)
-		T.expect(Skills.valueAt(d1, "atk", 10)).toBeNear(34, 1e-9) -- S89: 16 + 3 + 12; S146: Fervor 12 -> 15
-		local d2 = eff("battleCry", "standard", { standard_breath = 3 }, { ["battleCry:10"] = "a" }, SABER)
-		T.expect(Skills.scaled(d2, d2.cooldown, 10)).toBeNear(30, 1e-9)
-		T.expect((Skills.cost(d2, 10, 100, "Warrior"))).toBeNear(10, 1e-9)
-		local nodes = { standard_command = 3, standard_formation = 3 }
-		local d3 = eff("battleCry", "standard", nodes, { ["battleCry:10"] = "b" }, SABER)
-		T.expect(#d3.allyEffects).toBe(2)
-		local attack = d3.allyEffects[1]
-		local vigor = d3.allyEffects[2]
-		T.expect({ attack.category, Skills.valueAt(d3, attack.stats.physAtk, 10), attack.duration })
-			.toEqual({ "allyAttack", 3, 24 })
-		T.expect({ vigor.category, Skills.valueAt(d3, vigor.stats.armor, 10), vigor.duration })
-			.toEqual({ "allyVigor", 9, 24 })
-		T.expect(d3.effects[1].category).toBe("own")
-		-- S138: below TEAM_FULL_POINTS in Standard the team node works at 1/3
-		local d4 = eff("battleCry", "guardian", { standard_command = 3 }, { ["battleCry:10"] = "b" }, SHIELD)
-		T.expect(Skills.valueAt(d4, "cmdAtk", 10)).toBeNear(1, 1e-9)
-		-- S138: no direction weapon: rows 3+ work with an axe as with a saber
-		local both = { standard_fervor = 3, standard_command = 3 }
-		local d5 = eff("battleCry", "standard", both, {}, AXE)
-		local d6 = eff("battleCry", "standard", both, {}, SABER)
-		T.expect(Skills.valueAt(d5, "atk", 10)).toBeNear(Skills.valueAt(d6, "atk", 10), 1e-9)
-		T.expect(Skills.valueAt(d5, "atk", 10) > 16).toBe(true)
-		T.expect(Skills.valueAt(d5, "cmdAtk", 10)).toBeNear(3, 1e-9)
-	end)
-
-	T.it("War Banner, Crushing Blow, Titan's Wrath", function()
-		local bp = { ["warBanner:5"] = "a", ["warBanner:10"] = "a" }
-		local banner = eff("warBanner", "standard", { standard_wide = 3, standard_colours = 3 }, bp, SABER)
-		T.expect(banner.radius).toBe(26)
-		T.expect(Skills.scaled(banner, banner.duration, 10)).toBeNear(18, 1e-9)
-		local blow = eff("crushingBlow", "standard", { standard_sunder = 3 }, { ["crushingBlow:5"] = "a" }, SABER)
-		T.expect(effectOf(blow.effects, "armorBreak").duration).toBeNear(12, 1e-9)
-		T.expect(effectOf(blow.effects, "stun").duration).toBeNear(0.7, 1e-9)
-		local wrath = eff("titansWrath", "berserker", { berserker_thunder = 3 }, { ["titansWrath:10"] = "b" }, AXE)
-		T.expect({ wrath.hits, Skills.valueAt(wrath, "dmg", 10) }).toEqual({ 4, 135 }) -- S89
-		T.expect(Skills.scaled(wrath, wrath.cooldown, 10)).toBeNear(36, 1e-9)
-	end)
-
-	T.it("Shield Wall, Last Bastion, Intercept, Carnage", function()
-		local bp = { ["shieldWall:5"] = "a", ["shieldWall:10"] = "a" }
-		local wall = eff("shieldWall", "guardian", { guardian_fortress = 3 }, bp, SHIELD)
-		T.expect(wall.radius).toBe(20)
-		T.expect(Skills.scaled(wall, wall.cooldown, 10)).toBeNear(45, 1e-9)
-		T.expect(effectOf(wall.effects, "intercept").duration).toBeNear(8, 1e-9)
-		T.expect(Skills.valueAt(wall, "share", 10)).toBeNear(25, 1e-9)
-
-		-- S143: the Guardian's row 11 upgrades its capstone, Last Bastion (not the one-handed Shield Wall)
-		local bastion = eff(
-			"lastBastion",
-			"guardian",
-			{ guardian_lastBastion2 = 2 },
-			{ ["lastBastion:5"] = "b" },
-			SHIELD
-		)
-		T.expect(effectOf(bastion.effects, "damageReduction").duration).toBeNear(8, 1e-9)
-		T.expect(Skills.valueAt(bastion, "reduction", 10)).toBeNear(73, 1e-9) -- 60 + 8 (5B) + 5
-		-- a skill of the direction, not of a pool: the upgrade works with a two-handed weapon too
-		local twoHanded = eff(
-			"lastBastion",
-			"guardian",
-			{ guardian_lastBastion2 = 2 },
-			{ ["lastBastion:5"] = "b" },
-			AXE
-		)
-		T.expect(Skills.valueAt(twoHanded, "reduction", 10)).toBeNear(73, 1e-9)
-
-		local nodes = { guardian_sacrifice = 3, guardian_aegis = 3 }
-		local guard, behaviour = eff("intercept", "guardian", nodes, { ["intercept:5"] = "a" }, SHIELD)
-		T.expect(effectOf(guard.effects, "intercept").duration).toBeNear(7.5, 1e-9)
-		local own = guard.selfEffects[1]
-		T.expect({ own.kind, own.value, Skills.valueAt(guard, "sacrificeGuard", 10) })
-			.toEqual({ "damageReduction", "sacrificeGuard", 15 })
-		T.expect(own.duration).toBeNear(7.5, 1e-9)
-		T.expect(Skills.resolve(guard, behaviour.allyShield.hpPct, 10)).toBeNear(15, 1e-9)
-
-		local carnage = eff("carnage", "berserker", { berserker_carnage2 = 2 }, { ["carnage:5"] = "a" }, AXE)
-		local effect = effectOf(carnage.effects, "carnage")
-		T.expect({ effect.duration, effect.value, Skills.valueAt(carnage, "furyRestore", 10) })
-			.toEqual({ 12, "furyRestore", 10 })
-		local plain = eff("carnage", "berserker", {}, {}, AXE)
-		T.expect(Skills.valueAt(plain, "furyRestore", 10)).toBe(0)
-	end)
-end)
+-- S75's Warrior tests moved to tests/tree.spec ("Drzewka 2.0: the Warrior, variant A"): the Warrior is a TreeDef.
 
 -- S78: the Hunter's old 11-row paths: moved to tests/huntertree.spec with the Drzewka 2.0 tree (Hunter A P6a)
 

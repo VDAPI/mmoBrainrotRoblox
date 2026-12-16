@@ -16,6 +16,7 @@ local Combat = require("../Data/Combat")
 local Damage = require("./Damage")
 local MonsterAbilities = require("../Data/MonsterAbilities")
 local MonsterStats = require("./MonsterStats")
+local Stats = require("../Data/Stats")
 local Traits = require("./Traits")
 
 local FightSim = {}
@@ -36,6 +37,16 @@ export type Fight = { seconds: number, hpLost: number, playerHp: number }
 
 -- Expected damage per second of the player's basic attacks (x `skill`) against a monster.
 -- S62: pierce, magicPierce, skillDmg (skill share of SKILL_DPS), basicDmg, critResist
+-- walka-E: seconds of rest that bring back `hpLost` (a share of max HP) after a fight: the rest rate
+-- (Stats.Formula.hpRegenPct a second) reached over regenRamp seconds (half of the ramp lost); the 5 s combat timeout
+-- passes during the break and the walk to the next group.
+function FightSim.restSeconds(hpLost: number): number
+	if hpLost <= 0 then
+		return 0
+	end
+	return hpLost / (Stats.Formula.hpRegenPct / 100) + Stats.Formula.regenRamp / 2
+end
+
 function FightSim.dps(p: Player, m: MonsterStats.MonsterStats, skill: number?): number
 	local v = p.values
 	local attacker = Damage.fromStats(p.level, v)

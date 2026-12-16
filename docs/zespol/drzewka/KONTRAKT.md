@@ -57,6 +57,7 @@ export type TreeRow = {
 | `variants` | `{ { weapon: WeaponReq, values?, passive?, modify?, descKey? } }`: pierwsza pasująca do noszonej broni podmienia te pola węzła (np. Blok z tarczą / Parowanie z dwuręczną). Brak pasującej = pola bazowe. |
 | `drawbackKey` | zwornik: klucz tekstu wady (okno: czerwony wiersz). Wymagany dla `kind = "keystone"` w rzędzie keystone. |
 | `disables` | zwornik: `{ nodes: { string }?, skills: { string }? }`: póki zwornik aktywny, te węzły nie działają, te umiejętności nie dają się rzucić (`cast.error.disabledByKeystone`). |
+| `soon` | `true` = efekt węzła nie ma jeszcze kodu (hak bez odbiorcy): węzeł da się kupić, ale nic nie daje (`activeNodes` go pomija, z wadą i `disables` zwornika), okno: `inactiveKey = "paths.error.soon"` („Wkrótce”). Test odbiorców haków go pomija; lista klasy w `art/zespol/drzewka/<klasa>/BRAKI-HAKOW.md`. |
 | `bridge` | `{ for: { string } }`: węzeł „most” w kierunku X, który mogą kupić TYLKO postacie, których kierunek główny jest na liście `for` (dla nich nie liczy się do limitu dotyku), najwyżej `layout.bridgeMax` mostów na postać. Właściciel kierunku X mostu NIE kupuje (`paths.error.bridgeOnly`). |
 
 ## 2. `Layout` (zasady klasy, wszystko z danych)
@@ -97,7 +98,7 @@ touch = { rows = 2 }, keystoneMax = 1 }`. Łowca: `side = { max = 1 }` (bez limi
   (tylko `explicit`).
 - Nowe błędy (`paths.error.*`, pl+en dodaje silnik): `otherDirection`, `touchUsed`, `touchRows`, `branchMain`,
   `sideMax`, `sideRows`, `keystoneOnlyMain`, `polishNeedsKeystone`, `bridgeOnly`, `bridgeMax`, `chooseLevel`,
-  `skillSoon` (tylko `inactiveKey`).
+  `skillSoon`, `soon` (oba tylko `inactiveKey`).
 - Stan postaci: `path = { nodes, bp, dir?, branch?, touch? }` (dodatkowe pola w tym samym `PathState`, `cleanSet`
   je czyści / odtwarza z węzłów). `branch` = krótkie id podgałęzi (`"wall"`, nie `"tGuard.wall"`).
 - `ChooseBranch`: `rate = 2`, `args = { "string", "string" }`; tylko gdy podgałąź główna nie ma jeszcze punktów.
@@ -171,7 +172,7 @@ rows }`, rząd `{ index, at, level, need, have, kind, choice, nodes }`, węzeł 
 wariantem broni), `canRefund`, `refundKey?`, `bridge?`, `nameKey`, `descKey` (z wariantu), `glyph`.
 `reasonKey` kierunku: `paths.error.chooseLevel | otherDirection | touchUsed`; podgałęzi: `chooseLevel | need |
 otherDirection | sideMax` (albo `branchMain` przy stanie `open` w trybie `explicit`). `inactiveKey`:
-`paths.error.skillSoon | cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level`.
+`paths.error.skillSoon | paths.error.soon | cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level`.
 
 ## 7. Testy
 - `tests/paths.spec.luau`: stare testy dla klas w starym modelu; nowe dla `TreeDef` (kształt, wyłączność, dotyk, boczna,

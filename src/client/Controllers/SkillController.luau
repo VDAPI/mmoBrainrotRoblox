@@ -26,6 +26,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.UI.Device)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
+local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
 local Hammer = require(ReplicatedStorage.Shared.Logic.Hammer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
@@ -33,6 +34,7 @@ local HunterSnare = require(ReplicatedStorage.Shared.Logic.HunterSnare)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local SkillAim = require(ReplicatedStorage.Shared.Logic.SkillAim)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
@@ -157,6 +159,13 @@ local function effective(skill: SkillData.SkillDef, rank: number?): SkillData.Sk
 	return (Paths.effectiveFor(c, skill.id, Paths.weaponTypesOf(c.equipment), rank))
 end
 
+-- The merged breakpoint behaviours of `skill` now (Kapłan A pakiet B: selfRing draws a ring preview).
+local function behaviourOf(skill: SkillData.SkillDef): Skills.Behaviour
+	local c = me()
+	local _, behaviour = Paths.effectiveFor(c, skill.id, Paths.weaponTypesOf(c.equipment))
+	return behaviour
+end
+
 -- What is selected, for a tap (review 2026-11-10): a living enemy (TargetController.IsEnemy, as the server's PvP rules
 -- decide: never a party or guild member), or a living ally (any other living model: an allied player), or nothing.
 local function selection(): (Model?, boolean, boolean)
@@ -199,7 +208,8 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 	local def = effective(skill)
 	local model, enemy, ally = selection()
 	local nearest: Model? = nil
-	if not enemy and SkillAim.seeks(skill.type, skill.target) then
+	-- Kapłan A (pakiet B): the nodes may aim a circle on a point (centerOnTarget): the shape after them
+	if not enemy and SkillAim.seeks(def.type, def.target) then
 		nearest =
 			TargetController.FindNearest(SkillAim.reach(def.type, def.range, def.radius, def.length), false, false)
 	end
@@ -210,8 +220,8 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 		group = HunterSnare.clusterPoint(TargetController.EnemyOffsets(range + HunterRules.Snare.clusterRadius), range)
 	end
 	local source = SkillAim.source({
-		kind = skill.type,
-		mode = skill.target,
+		kind = def.type,
+		mode = def.target,
 		manual = false,
 		target = enemy,
 		nearest = nearest ~= nil,
@@ -224,8 +234,9 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 	elseif (source == "target" or source == "ally") and model then
 		return model:GetPivot().Position
 	elseif (source == "nearest" or source == "nearby") and nearest then
-		if source == "nearest" then
-			TargetController.SetTarget(nearest) -- nothing living was selected: it becomes the target
+		-- nothing living was selected: it becomes the target (walka-A: not during Auto Hunt, whose server picks)
+		if source == "nearest" and not TargetController.IsServerDriven() then
+			TargetController.SetTarget(nearest)
 		end
 		return nearest:GetPivot().Position
 	elseif source == "escape" then
@@ -247,7 +258,7 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 		return root.Position + Vector3.new(direction.x, 0, direction.z) * length
 	elseif source == "feet" then
 		return root.Position -- S74 (ROZWOJ 10.5): a banner without a target, a healing field without an ally
-	elseif source == "front" and skill.target == "point" then
+	elseif source == "front" and def.target == "point" then
 		return root.Position + root.CFrame.LookVector * math.min(def.range or 10, 12)
 	end
 	return nil
@@ -286,11 +297,18 @@ local function waitFor(skillId: string): number
 	return ready - now
 end
 
+-- Kapłan A (pakiet B, Zenith): skills held as a beam whose key is down, by skill id -> slot; the release sends EndBeam
+local beamKeys: { [string]: number } = {}
+-- ... and the ones cast from a key (a touch button cannot be held: its beam runs until it ends by itself or a step)
+local beamFromKey: { [string]: boolean } = {}
+
 function SkillController.Cast(skillId: string, aimOverride: Vector3?)
-	local skill = SkillData.get(skillId)
-	if not skill then
+	local base = SkillData.get(skillId)
+	if not base then
 		return
 	end
+	-- Kapłan A (pakiet B): the shape after breakpoints and nodes (a circle aimed on a point, a ray held as a beam)
+	local skill = effective(base)
 	-- S28 queue: pressed shortly before the skill is ready (or while the last cast is on its way): fire it then.
 	local remaining = waitFor(skillId)
 	if pending or remaining > 0 then
@@ -316,7 +334,13 @@ function SkillController.Cast(skillId: string, aimOverride: Vector3?)
 	local facing: Vector3? = nil
 	if skill.target == "enemy" then
 		local model, enemy, ally = selection()
-		local nearest = if enemy then nil else TargetController.FindNearest((skill.range or 10) + 4, false, false)
+		-- Cleric A (pakiet H, Leap to the Wounded): a skill with allyLeap goes to a selected allied player
+		local _, bp =
+			Paths.effectiveFor(me(), skill.id, Paths.weaponTypesOf(me().equipment), math.max(1, rankOf(skill)))
+		local leap = ally and bp.allyLeap ~= nil and model ~= nil and model:GetAttribute("CharName") ~= nil
+		local nearest = if enemy or leap
+			then nil
+			else TargetController.FindNearest((skill.range or 10) + 4, false, false)
 		local pick = SkillAim.onEnemy({
 			kind = skill.type,
 			mode = skill.target,
@@ -326,7 +350,10 @@ function SkillController.Cast(skillId: string, aimOverride: Vector3?)
 			ally = ally,
 		})
 		if pick == "nearest" then
-			TargetController.SetTarget(nearest)
+			-- walka-A: a skill during Auto Hunt never takes the hunt's target choice over (this cast only)
+			if not TargetController.IsServerDriven() then
+				TargetController.SetTarget(nearest)
+			end
 			model = nearest
 		elseif pick == "nearby" then
 			-- review 2026-11-10: this cast only (SkillService.resolveTarget takes any entity id and checks it is an
@@ -356,6 +383,11 @@ function SkillController.Cast(skillId: string, aimOverride: Vector3?)
 	task.spawn(function()
 		local ok, err = Net.Invoke("CastSkill", skillId, targetId, aim)
 		pending = false
+		local fromKey = beamFromKey[skillId]
+		beamFromKey[skillId] = nil
+		if ok and skill.hold and fromKey and not beamKeys[skillId] then
+			Net.Send("EndBeam") -- Kapłan A (pakiet B): the key went up before the beam started on the server
+		end
 		if not ok then
 			report(err)
 		elseif skill.target == "enemy" then
@@ -378,7 +410,8 @@ local previewParts: { BasePart } = {}
 
 -- Skills that can be aimed by hand and show a preview (Logic/SkillAim.previews; owner 2026-11-10: Blink too).
 local function aimable(skill: SkillData.SkillDef): boolean
-	return SkillAim.previews(skill.type, skill.target)
+	local def = effective(skill) -- Kapłan A (pakiet B): a circle the nodes aim on a point
+	return SkillAim.previews(def.type, def.target)
 end
 
 local function previewPart(i: number, shape: Enum.PartType): BasePart
@@ -437,7 +470,9 @@ local function drawPreview(skill: SkillData.SkillDef, point: Vector3?)
 		def = table.clone(def)
 		def.radius = grown
 	end
-	local color = Color3.fromHex((Classes.get(skill.class) :: any).color)
+	-- walka-telegrafy P4 (2026-12-15): the aim preview is pale (red on the ground means an enemy's danger), tinted by the
+	-- class colour
+	local color = Color3.fromHex((Classes.get(skill.class) :: any).color):Lerp(Color3.new(1, 1, 1), 0.65)
 	local feet = root.Position - Vector3.new(0, 2.8, 0)
 	local target = point or (root.Position + root.CFrame.LookVector * 10)
 	local flat = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
@@ -459,7 +494,12 @@ local function drawPreview(skill: SkillData.SkillDef, point: Vector3?)
 		p.Size = Vector3.new(width, 0.12, math.max(0.2, (b - a).Magnitude))
 		p.CFrame = CFrame.lookAt((a + b) / 2 + Vector3.new(0, 0.12, 0), b + Vector3.new(0, 0.12, 0))
 	end
-	if skill.type == "cone" then
+	local ring = if skill.type == "cone" then behaviourOf(skill).selfRing else nil
+	if ring then
+		-- Kapłan A (pakiet B, Blinding Ring): the cone strikes a ring around the caster
+		disc(feet, ring.radius)
+		previewPoint = nil
+	elseif skill.type == "cone" then
 		local radius = def.radius or 10
 		local angle = math.rad(def.angle or 90)
 		local frame = CFrame.lookAt(feet, feet + dir)
@@ -483,7 +523,7 @@ local function drawPreview(skill: SkillData.SkillDef, point: Vector3?)
 		p.Size = Vector3.new(width, 0.12, length)
 		p.CFrame = frame * CFrame.new(0, 0.12, -length / 2)
 		previewPoint = feet + dir * length
-	elseif skill.type == "circleSelf" then
+	elseif skill.type == "circleSelf" and def.target ~= "point" then
 		disc(feet, def.radius or 8)
 		previewPoint = nil
 	elseif skill.type == "blink" then
@@ -525,7 +565,18 @@ end
 local holding: { slot: number, skillId: string, since: number, token: number }? = nil
 local holdToken = 0
 
+-- The key of a held beam went up (or the window lost focus): the server ends the beam after its first tick.
+local function releaseBeam(slot: number?)
+	for id, held in beamKeys do
+		if slot == nil or held == slot then
+			beamKeys[id] = nil
+			Net.Send("EndBeam")
+		end
+	end
+end
+
 local function onKeyUp(slot: number)
+	releaseBeam(slot)
 	local h = holding
 	if not h or h.slot ~= slot then
 		return
@@ -555,8 +606,13 @@ local function onKeyDown(slot: number)
 	if earlier then
 		onKeyUp(earlier.slot)
 	end
-	local press = SkillAim.press(skill.type, skill.target, Fusion.peek(Device.Touch) == true, quickCast())
+	local def = effective(skill) -- Kapłan A (pakiet B): the shape after the nodes
+	local press = SkillAim.press(def.type, def.target, Fusion.peek(Device.Touch) == true, quickCast())
 	if press == "cast" then
+		if def.hold then
+			beamKeys[skill.id] = slot -- Zenith: the beam lasts while the key is down
+			beamFromKey[skill.id] = true
+		end
 		SkillController.Cast(skill.id, nil)
 		return
 	elseif press == "cursor" then
@@ -575,8 +631,9 @@ local function onKeyDown(slot: number)
 end
 
 -- Touch aiming (S28): the dragged skill button aims; `drag` is the finger offset from the button in pixels.
-local AIM_DRAG = 26 -- pixels before a drag starts aiming
-local AIM_FULL = 150 -- pixels for the full range
+-- walka-G: Logic/PhoneHud.AIM (one threshold to start and to cancel, the full range at 90 points)
+local AIM_DRAG = PhoneHud.AIM.start
+local AIM_FULL = PhoneHud.AIM.full
 
 function SkillController.AimStart(slot: number): boolean
 	local skillId = SkillController.SkillInSlot(slot)
@@ -733,6 +790,7 @@ function SkillController.Start()
 	end)
 	-- A key let go while the window is not focused never reports it: the held skill is dropped, not cast.
 	UserInputService.WindowFocusReleased:Connect(function()
+		releaseBeam(nil)
 		if holding then
 			holding = nil
 			hidePreview()
@@ -809,6 +867,17 @@ function SkillController.Usable(skillId: string): (boolean, boolean, boolean)
 	local cost = SkillController.Cost(skillId)
 	local current = if skill.resource then State.Get({ "character", skill.resource }) or 0 else math.huge
 	local enoughResource = current >= cost
+	if not enoughResource and skill.resource == "mana" then
+		-- Cleric A (pakiet H, Sacrifice): the hpCost hook pays a missing mana cost with HP, as the server does
+		local perMana = (Paths.passiveTotals(c, Paths.weaponTypesOf(c.equipment)).hooks or {})[Frontline.HOOKS.hpCost]
+		enoughResource = Frontline.hpPay(
+			cost,
+			current,
+			State.Get({ "character", "hp" }) or 0,
+			State.Get({ "derived", "values", "maxHp" }) or 0,
+			perMana or 0
+		) ~= nil
+	end
 	local inRange = skill.target ~= "enemy" or SkillController.TargetDistance() <= (def.range or 10) + 2
 	-- S143: a base skill with its own weapon (Shield Bash: a shield) too
 	local pathOk = (skill.path == nil and skill.weapon == nil)

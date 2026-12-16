@@ -88,6 +88,9 @@ export type Obtain = {
 	tutorial: boolean?, -- S155: the tutorial reward at level 5 (Data/Tutorial.REWARD.title), never sold
 	merchant: boolean?, -- S159w: sold for gold by the wandering merchant (Data/WanderingMerchant.dyes), never for shards
 	login: boolean?, -- powroty 2026-12-15: a milestone of the Wanderer's Calendar (Data/LoginReward.milestones)
+	-- Q-nagrody (2026-12-16): the region chronicle: every side arc of this region (Data/Quests/Side.REGIONS) done by a
+	-- character of the account (Logic/StoryRewards.regionLooks, SideQuestService), never sold
+	region: string?,
 }
 
 -- S123 looks of the new kinds (all colours hex).
@@ -193,6 +196,11 @@ add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A
 add("weapon_flame", "weapon", 400, "♨", "#FF7A2A", { color2 = "#FFC35C", weekly = true })
 add("weapon_frost", "weapon", 400, "❄", "#5FD0FF", { color2 = "#FFFFFF", weekly = true })
 add("weapon_holy", "weapon", 500, "☆", "#FFF2B0", { color2 = "#FFFFFF", weekly = true })
+-- Q-fabula (2026-12-15, docs/zespol/questy/R01/fabula.md §6): the Thorn of Vael in three stages of the story (the shaft
+-- in queensLegacy, the spearhead in coldFire, sworn whole in oathWords): the glow of each stage on the weapon in hand
+add("weapon_thorn_shaft", "weapon", 0, "❖", "#9FD18B", { color2 = "#E8C25A", obtain = { quest = "queensLegacy" } })
+add("weapon_thorn_head", "weapon", 0, "❖", "#3A6FE8", { color2 = "#E8C25A", obtain = { quest = "coldFire" } })
+add("weapon_thorn_whole", "weapon", 0, "❖", "#E8C25A", { color2 = "#CFF6FF", obtain = { quest = "oathWords" } })
 -- Pets
 add("pet_fox", "pet", 600, "🦊", "#D9752E", {
 	weekly = true,
@@ -336,11 +344,11 @@ add("mountskin_spring", "mountskin", 0, "🌿", "#B8E07A", {
 	},
 })
 
--- S106: the reward of the Dusk Lanterns arc (side_lampLighter): ash-grey coat, a navy caparison with a silver lantern
+-- S106: the reward of the Dusk Lanterns arc (side_lastLight since Q-poboczne): ash-grey coat, a navy caparison with a silver lantern
 -- trim, black tack and a cold bluish mane
 add("mountskin_lantern", "mountskin", 0, "🏮", "#8A8884", {
 	color2 = "#7FB8FF",
-	obtain = { quest = "side_lampLighter" },
+	obtain = { quest = "side_lastLight" },
 	skin = {
 		colors = { base = "#8A8884", accent = "#9FB8D8", detail = "#1A1A1E", cloth = "#1E2A4A", trim = "#C8CCD4" },
 		parts = { "caparison" },
@@ -386,6 +394,28 @@ add("frame_royal", "frame", 300, "👑", "#E8C25A", {
 	weekly = true,
 	color2 = "#6B1F2A",
 	frame = { stroke = "#E8C25A", stroke2 = "#6B1F2A", thickness = 5, ornament = "👑", glow = true },
+})
+-- Q-nagrody (2026-12-16, docs/zespol/questy/R01/nagrody.md proposal 8, owner: the chronicle's look on the account): one
+-- portrait frame per region for all its side arcs (the region's title, side_region_<region>, stays on the character)
+add("frame_region_meadows", "frame", 0, "✽", "#5E8A3A", {
+	color2 = "#E8C25A",
+	frame = { stroke = "#5E8A3A", stroke2 = "#E8C25A", thickness = 4, ornament = "✽" },
+	obtain = { region = "meadows" },
+})
+add("frame_region_duskwood", "frame", 0, "◈", "#3A2E5A", {
+	color2 = "#CFC8F0",
+	frame = { stroke = "#3A2E5A", stroke2 = "#CFC8F0", thickness = 4, ornament = "◈", glow = true },
+	obtain = { region = "duskwood" },
+})
+add("frame_region_ashen", "frame", 0, "♨", "#4A2418", {
+	color2 = "#FF8A3A",
+	frame = { stroke = "#4A2418", stroke2 = "#FF8A3A", thickness = 4, ornament = "♨", glow = true },
+	obtain = { region = "ashen" },
+})
+add("frame_region_frostpeak", "frame", 0, "❄", "#2A4A6A", {
+	color2 = "#CFF6FF",
+	frame = { stroke = "#2A4A6A", stroke2 = "#CFF6FF", thickness = 5, ornament = "❄", glow = true },
+	obtain = { region = "frostpeak" },
 })
 -- Chat frames
 -- Bought titles (Data/Titles req { kind = "cosmetic", id })

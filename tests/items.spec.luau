@@ -265,7 +265,7 @@ T.describe("ItemRoll", function()
 end)
 
 T.describe("Loot", function()
-	T.it("normal monsters drop items about 20 % of the time", function()
+	T.it("normal monsters drop items about 5.7 % of the time (walka-E: was 20 %)", function()
 		local rng = Rng.new(11)
 		local withItems = 0
 		for _ = 1, 20000 do
@@ -273,7 +273,7 @@ T.describe("Loot", function()
 				withItems += 1
 			end
 		end
-		T.expect(withItems / 20000).toBeNear(0.20, 0.015)
+		T.expect(withItems / 20000).toBeNear(0.057, 0.006)
 	end)
 
 	T.it("drop bonus multiplies the chance", function()
@@ -284,7 +284,7 @@ T.describe("Loot", function()
 				withItems += 1
 			end
 		end
-		T.expect(withItems / 20000).toBeNear(0.40, 0.02)
+		T.expect(withItems / 20000).toBeNear(0.114, 0.01)
 	end)
 
 	-- S134h: 2-3 -> 1-2 items (two Elite IIs in every cave, Data/Rarities ITEM_DROPS.elite2)
@@ -907,17 +907,18 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 	local PathData = require("../src/shared/Data/Paths")
 	local GamePaths = require("../src/shared/Logic/Paths")
 
-	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"
+	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"; drzewka 2.0: the Cleric's directions carry only an
+	-- icon weapon (its roads need the weapons), Fortune takes any weapon
 	local STATY3_PATHS: { [string]: { string } } = {
-		sword1h = { "guardian", "standard" },
-		saber1h = { "guardian", "standard" },
+		sword1h = { "guardian", "champion" },
+		saber1h = { "guardian", "champion" },
 		axe1h = { "guardian" },
-		mace1h = { "guardian", "inquisitor", "fortune" },
-		sword2h = { "berserker" },
+		mace1h = { "guardian", "slayer", "fortune" },
+		sword2h = { "berserker", "champion" },
 		axe2h = { "berserker" },
 		hammer2h = { "berserker" },
 		spear2h = { "berserker" },
-		shield = { "guardian", "standard", "healer", "inquisitor" },
+		shield = { "guardian", "champion", "healer", "slayer", "fortune" },
 		shortbow = { "scout" },
 		bow = { "trapper", "scout" },
 		longbow = { "marksman" },
@@ -930,9 +931,9 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 		tome = { "arcanist" },
 		orb = { "destroyer" },
 		scepter = { "healer", "fortune" },
-		holystaff = { "healer" },
-		flail1h = { "inquisitor", "fortune" },
-		relic = { "fortune", "inquisitor", "healer" },
+		holystaff = { "healer", "fortune" },
+		flail1h = { "slayer", "fortune" },
+		relic = { "fortune", "slayer", "healer" },
 	}
 
 	T.it("every weapon and off-hand type fits exactly the paths of STATY 3", function()

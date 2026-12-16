@@ -23,6 +23,8 @@ local Quests = require("../src/shared/Data/Quests")
 local Rng = require("../src/shared/Logic/Rng")
 local SideQuests = require("../src/shared/Logic/SideQuests")
 local Test = require("./Test")
+local TitleData = require("../src/shared/Data/Titles")
+local Titles = require("../src/shared/Logic/Titles")
 local fs = require("@lune/fs")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
@@ -77,11 +79,14 @@ local function doneUpTo(id: string): { [string]: boolean }
 	return done
 end
 
+-- Q-poboczne (2026-12-15): Meadows quests moved up a level that keep the EXP of their old level (expShare)
+local KEEP_SHARE: { [string]: number } = { side_foreman = 0.4, side_bears = 0.22 }
+
 describe("Side quest data", function()
 	-- S96: the stable arc (3 quests) ends with a mount instead of an item choice; S106: + 27 quests in 8 Duskwood arcs;
-	-- S107: + 26 quests in 8 Ashen arcs; S108: + 25 quests in 8 Frost Peaks arcs
-	it("has 109 quests in 34 arcs, every arc with exactly one final quest (choice or mount) at its end", function()
-		expect(#Quests.Side.list).toBe(109)
+	-- S107: + 26 quests in 8 Ashen arcs; S108: + 25 quests in 8 Frost Peaks arcs; Q-poboczne: + 7 (lanterns 2, Frost 5)
+	it("has 116 quests in 34 arcs, every arc with exactly one final quest (choice or mount) at its end", function()
+		expect(#Quests.Side.list).toBe(116)
 		expect(#Quests.Side.ARCS).toBe(34)
 		for _, arc in Quests.Side.ARCS do
 			local list = assert(Quests.Side.byArc[arc], arc)
@@ -649,8 +654,8 @@ end
 describe("Duskwood side arcs (S106)", function()
 	local dusk = duskQuests()
 
-	it("27 quests in eight arcs at the end of ARCS, levels 20-44, from 20, on the wiki (S109)", function()
-		expect(#dusk).toBe(27)
+	it("29 quests in eight arcs at the end of ARCS, levels 20-44, from 20, on the wiki (S109)", function()
+		expect(#dusk).toBe(29) -- Q-poboczne: + side_lanternTrail, side_lastLight
 		for i, arc in DUSK_ARCS do
 			expect(Quests.Side.ARCS[10 + i]).toBe(arc)
 		end
@@ -751,7 +756,8 @@ describe("Duskwood side arcs (S106)", function()
 	it("the Meadows and the stable arc keep their rewards", function()
 		for _, quest in Quests.Side.list do
 			if quest.level < 20 then
-				local share = if quest.reward.choice == "final" then 0.45 else 0.25
+				-- Q-poboczne: the quarry's last two moved up a level (the gap at 18) and keep their EXP via expShare
+				local share = KEEP_SHARE[quest.id] or if quest.reward.choice == "final" then 0.45 else 0.25
 				expect(`{quest.id} {quest.reward.exp}`).toBe(
 					`{quest.id} {math.floor(Exp.expToNext(quest.level) * share)}`
 				)
@@ -779,11 +785,13 @@ describe("Duskwood side arcs (S106)", function()
 	end)
 
 	it("the lantern arc ends with the Lantern Warden's caparison", function()
-		local lamp = assert(Quests.Side.get("side_lampLighter"))
+		-- Q-poboczne: the arc's end moved to side_lastLight (the defence of the Dusk Gate lantern)
+		local lamp = assert(Quests.Side.get("side_lastLight"))
 		expect(lamp.reward.cosmetic).toBe("mountskin_lantern")
 		expect(lamp.reward.choice).toBe("final")
+		expect(assert(Quests.Side.get("side_lampLighter")).reward.cosmetic).toBeNil()
 		local skin = assert(Cosmetics.get("mountskin_lantern"))
-		expect((skin.obtain :: any).quest).toBe("side_lampLighter")
+		expect((skin.obtain :: any).quest).toBe("side_lastLight")
 		expect(skin.price).toBe(0)
 		expect(skin.wiki).toBeNil() -- S109: published on the wiki
 	end)
@@ -849,7 +857,7 @@ end
 describe("Ashen side arcs (S107)", function()
 	local ash = ashQuests()
 
-	it("26 quests side_ash_* in eight arcs at the end of ARCS, levels 45-68, on the wiki (S109)", function()
+	it("26 quests side_ash_* in eight arcs at the end of ARCS, levels 45-69, on the wiki (S109)", function()
 		expect(#ash).toBe(26)
 		-- S108: the Frost Peaks arcs follow them at the end of ARCS
 		local arcs = Quests.Side.ARCS
@@ -860,7 +868,7 @@ describe("Ashen side arcs (S107)", function()
 		end
 		for _, quest in ash do
 			expect(string.sub(quest.id, 1, 9)).toBe("side_ash_")
-			expect(quest.level >= 45 and quest.level <= 68).toBe(true)
+			expect(quest.level >= 45 and quest.level <= 69).toBe(true) -- Q-poboczne: 45-69, a quest a level
 			expect(quest.wiki).toBeNil() -- S109: published on the wiki
 			expect(quest.category).toBe("side")
 			expect(quest.reward.items).toBeNil()
@@ -989,7 +997,7 @@ describe("Ashen side arcs (S107)", function()
 		local share = total / need
 		local target = QuestBudgetData.TARGET.side
 		expect(share >= target - 0.003 and share <= target).toBe(true)
-		expect(share >= 0.05 and share <= 0.07).toBe(true)
+		expect(share >= 0.07 and share <= 0.09).toBe(true) -- Q-poboczne: TARGET.side 0.08 (SPOJNE §1)
 		expect(math.abs(QuestBudget.bandExp(45) - need) < 1).toBe(true)
 		for _, quest in ash do
 			local w = if quest.reward.choice then Quests.Side.WEIGHT.final else Quests.Side.WEIGHT.normal
@@ -1065,13 +1073,14 @@ describe("Ashen side arcs (S107)", function()
 			local a = SideQuests.newEntry(avenue)
 			expect(#SideQuests.advance(a, avenue, "reach", { map = "ashen", x = 220, z = 0 }, rng)).toBe(0)
 			expect(#SideQuests.advance(a, avenue, "reach", { map = "ashen", x = 220, z = -153 }, rng)).toBe(1)
-			-- side_ash_mirror: basilisks of the Crags do not count, those of the Ash Road do
-			local mirror = assert(Quests.Side.get("side_ash_mirror"))
-			local m = SideQuests.newEntry(mirror)
-			expect(#SideQuests.advance(m, mirror, "kill", { monsterId = "basilisk", areaId = "ashen_crags" }, rng)).toBe(
+			-- side_ash_wagons: basilisks of the Crags do not count, those of the Ash Road do (Q-poboczne: the mirror's
+			-- basilisks became the Basilisk Mother, a mini-boss)
+			local wagons = assert(Quests.Side.get("side_ash_wagons"))
+			local m = SideQuests.newEntry(wagons)
+			expect(#SideQuests.advance(m, wagons, "kill", { monsterId = "basilisk", areaId = "ashen_crags" }, rng)).toBe(
 				0
 			)
-			expect(#SideQuests.advance(m, mirror, "kill", { monsterId = "basilisk", areaId = "ashen_ashroad" }, rng)).toBe(
+			expect(#SideQuests.advance(m, wagons, "kill", { monsterId = "basilisk", areaId = "ashen_ashroad" }, rng)).toBe(
 				1
 			)
 			-- side_ash_names: the list goes to Brother Anzelm, not back to Kaspar
@@ -1093,9 +1102,9 @@ describe("Ashen side arcs (S107)", function()
 
 	it("the innkeeper hears of the Ashen people; the alchemist offers the salve from 43", function()
 		local q = quests()
-		local givers = SideQuests.giversWithWork(q, 62)
-		expect(table.find(givers, "wyvernhunter_wieslawa") ~= nil).toBe(true)
-		expect(table.find(givers, "wagoner_bogna") ~= nil).toBe(true)
+		-- Q-poboczne: the wagons moved to 66 (Bogna from 64), the lookout to 59 (Wiesława from 57)
+		expect(table.find(SideQuests.giversWithWork(q, 64), "wagoner_bogna") ~= nil).toBe(true)
+		expect(table.find(SideQuests.giversWithWork(q, 59), "wyvernhunter_wieslawa") ~= nil).toBe(true)
 		expect(table.find(ids(SideQuests.available(q, 43, "alchemist")), "side_ash_salve") ~= nil).toBe(true)
 		expect(table.find(ids(SideQuests.available(q, 42, "alchemist")), "side_ash_salve")).toBeNil()
 		expect(#SideQuests.available(q, 66, "shaman_ghasha")).toBe(0) -- warcampCages not done
@@ -1170,14 +1179,14 @@ end
 describe("Frost Peaks side arcs (S108)", function()
 	local fp = fpQuests()
 
-	it("1: eight fp_ arcs at the end of ARCS, 25 quests side_fp_*, 3-4 an arc, levels rising within 70-99", function()
-		expect(#fp).toBe(25)
+	it("1: eight fp_ arcs at the end of ARCS, 30 quests side_fp_*, 3-5 an arc, levels rising within 70-99", function()
+		expect(#fp).toBe(30) -- Q-poboczne: + cairnNight, snareThief, giantThane, watchNight, broodWarden
 		local arcs = Quests.Side.ARCS
 		for i, arc in FP_ARCS do
 			expect(arcs[#arcs - #FP_ARCS + i]).toBe(arc)
 			expect(hasKey(`quest.arc.{arc}`)).toBe(true)
 			local list = assert(Quests.Side.byArc[arc], arc)
-			expect(#list >= 3 and #list <= 4).toBe(true)
+			expect(#list >= 3 and #list <= 5).toBe(true)
 			for k, quest in list do
 				expect(string.sub(quest.id, 1, 8)).toBe("side_fp_")
 				if k > 1 then
@@ -1245,14 +1254,9 @@ describe("Frost Peaks side arcs (S108)", function()
 			local w = if quest.reward.choice then Quests.Side.WEIGHT.final else Quests.Side.WEIGHT.normal
 			expect(quest.reward.exp).toBe(math.floor(Exp.expToNext(quest.level) * w * scale))
 		end
-		local tusks = assert(Quests.Side.get("side_fp_tusks"))
-		local boat = assert(Quests.Side.get("side_fp_boat"))
-		expect(tusks.level).toBe(boat.level)
-		expect(tusks.reward.exp).toBe(boat.reward.exp)
-		local hoard = assert(Quests.Side.get("side_fp_hoard"))
-		local stampede = assert(Quests.Side.get("side_fp_stampede"))
-		expect(hoard.level).toBe(stampede.level)
-		expect(math.abs(hoard.reward.exp / stampede.reward.exp - 1.8) <= 0.01).toBe(true)
+		-- Q-poboczne: a quest a level 70-99 (no more pairs on one level); the arc's end weighs 1.8
+		expect(Quests.Side.WEIGHT.final).toBe(1.8)
+		expect(assert(Quests.Side.get("side_fp_hoard")).reward.choice).toBe("final")
 	end)
 
 	it("6: kills and drops in areas of the Peaks whose monsters fit the quest's level (+-6)", function()
@@ -1331,7 +1335,7 @@ describe("Frost Peaks side arcs (S108)", function()
 							expect(quest.requires).toBeNil()
 						end
 					elseif quest.id == "side_fp_ledge" then
-						expect(quest.requires).toEqual({ "side_fp_snares", "iceGrotto" })
+						expect(quest.requires).toEqual({ "side_fp_snareThief", "iceGrotto" })
 					else
 						expect(quest.requires).toEqual({ Quests.Side.byArc[arc][i - 1].id })
 					end
@@ -1348,7 +1352,7 @@ describe("Frost Peaks side arcs (S108)", function()
 			-- the knife waits for the Grotto too
 			local ledge = assert(Quests.Side.get("side_fp_ledge"))
 			local grotto = Quests.Main.indexOf.iceGrotto
-			local done = { side_fp_snares = true }
+			local done = { side_fp_snares = true, side_fp_snareThief = true }
 			expect((SideQuests.canAccept(quests({ active = {}, done = done }, grotto), 76, ledge))).toBe(true)
 			_, reason = SideQuests.canAccept(quests({ active = {}, done = done }, grotto - 1), 76, ledge)
 			expect(reason).toBe("requires")
@@ -1503,6 +1507,155 @@ describe("AccountSchema S27", function()
 		expect(data.characters["1"].quests.main.id).toBe("boars")
 		expect(data.characters["1"].quests.mainDone).toBe(8)
 		expect(data.characters["1"].level).toBe(12)
+	end)
+end)
+
+-- Q-poboczne (2026-12-15, docs/zespol/questy/R01/poboczne.md + zabij.md + SPOJNE §6): goals, step mix, level cover,
+-- memento titles and the flagship's two endings.
+describe("Side quests after the R01 audit (Q-poboczne)", function()
+	local ENCOUNTERS = { packLeader = true, defend = true, track = true, mechanic = true, miniboss = true }
+
+	it("every side quest has a goal line of at most 60 characters in pl and en, not its title", function()
+		for _, quest in Quests.Side.list do
+			local key = `quest.{quest.id}.goal`
+			for lang, tbl in { pl = pl :: any, en = en :: any } do
+				local text = tbl[key]
+				expect(`{lang} {key} {type(text) == "string"}`).toBe(`{lang} {key} true`)
+				expect(`{lang} {key} {utf8.len(text) :: number <= 60}`).toBe(`{lang} {key} true`)
+				expect(text ~= tbl[`quest.{quest.id}.title`]).toBe(true)
+				expect(string.find(text, "—", 1, true)).toBeNil()
+			end
+		end
+	end)
+
+	it("plain kill / collect steps are at most 30% of the steps and at most one a quest", function()
+		local steps, plain = 0, 0
+		for _, quest in Quests.Side.list do
+			local own = 0
+			for _, objective in quest.objectives do
+				steps += 1
+				-- a named Elite (variant elite / elite2: the lamp lighter, the smugglers' leader) is not a plain step
+				local variant = (objective :: any).variant
+				local named = variant == "elite" or variant == "elite2"
+				if (objective.type == "kill" or objective.type == "collect") and not named then
+					plain += 1
+					own += 1
+				end
+			end
+			expect(`{quest.id} {own <= 1}`).toBe(`{quest.id} true`)
+		end
+		expect(plain / steps <= 0.30).toBe(true)
+	end)
+
+	it("every arc has at least one encounter step (pack leader, defend, track, mechanic, mini-boss)", function()
+		for _, arc in Quests.Side.ARCS do
+			local found = false
+			for _, quest in Quests.Side.byArc[arc] do
+				for _, objective in quest.objectives do
+					if ENCOUNTERS[objective.type] then
+						found = true
+					end
+				end
+			end
+			expect(`{arc} {found}`).toBe(`{arc} true`)
+		end
+	end)
+
+	it("every level 1-99 has a side quest; every encounter's name is in both languages", function()
+		local levels: { [number]: boolean } = {}
+		for _, quest in Quests.Side.list do
+			levels[quest.level] = true
+			for _, objective in quest.objectives do
+				local name = (objective :: any).name
+				if ENCOUNTERS[objective.type] and name then
+					expect(`{name} {hasKey(name)}`).toBe(`{name} true`)
+				end
+			end
+		end
+		for level = 1, 99 do
+			expect(`L{level} {levels[level] == true}`).toBe(`L{level} true`)
+		end
+	end)
+
+	it("REGIONS hold every arc once, in the region of its quests' map", function()
+		local seen: { [string]: string } = {}
+		for _, region in Quests.Side.REGION_ORDER do
+			for _, arc in assert(Quests.Side.REGIONS[region], region) do
+				expect(seen[arc]).toBeNil()
+				seen[arc] = region
+			end
+		end
+		for _, arc in Quests.Side.ARCS do
+			expect(`{arc} {seen[arc] ~= nil}`).toBe(`{arc} true`)
+		end
+		expect(seen.lanterns).toBe("duskwood")
+		expect(seen.ashCrags).toBe("ashen")
+		expect(seen.fp_wyrms).toBe("frostpeak")
+		expect(seen.stable).toBe("meadows")
+	end)
+
+	it("a memento title for every arc and every region, named in both languages", function()
+		local byId: { [string]: any } = {}
+		for _, def in TitleData.list do
+			byId[def.id] = def
+		end
+		for _, arc in Quests.Side.ARCS do
+			local def = byId[`side_{arc}`]
+			expect(`{arc} {def ~= nil}`).toBe(`{arc} true`)
+			expect(def.req.kind).toBe("sideArc")
+			expect(hasKey(`title.side_{arc}`)).toBe(true)
+		end
+		expect(byId.side_lanterns_kin ~= nil).toBe(true)
+		expect(hasKey("title.side_lanterns_kin")).toBe(true)
+		for _, region in Quests.Side.REGION_ORDER do
+			expect(byId[`side_region_{region}`].req.kind).toBe("sideRegion")
+			expect(hasKey(`title.side_region_{region}`)).toBe(true)
+		end
+	end)
+
+	it("the arc's title waits for its last quest; the lantern answer picks one of two titles", function()
+		local function character(done: { [string]: boolean }, said: { [string]: string }?): any
+			return { quests = { side = { active = {}, done = done }, said = said or {} } }
+		end
+		local all: { [string]: boolean } = {}
+		for _, quest in Quests.Side.byArc.lanterns do
+			all[quest.id] = true
+		end
+		local partial = table.clone(all)
+		partial.side_lastLight = nil
+		expect(Titles.isUnlocked(character(partial), "side_lanterns")).toBe(false)
+		expect(Titles.isUnlocked(character(all), "side_lanterns")).toBe(true)
+		expect(Titles.isUnlocked(character(all), "side_lanterns_kin")).toBe(false)
+		local saved = character(all, { side_lampLighter = "save" })
+		expect(Titles.isUnlocked(saved, "side_lanterns")).toBe(false)
+		expect(Titles.isUnlocked(saved, "side_lanterns_kin")).toBe(true)
+		-- the region title: every Duskwood arc
+		local dusk: { [string]: boolean } = {}
+		for _, arc in Quests.Side.REGIONS.duskwood do
+			for _, quest in Quests.Side.byArc[arc] do
+				dusk[quest.id] = true
+			end
+		end
+		expect(Titles.isUnlocked(character(all), "side_region_duskwood")).toBe(false)
+		expect(Titles.isUnlocked(character(dusk), "side_region_duskwood")).toBe(true)
+		expect(Titles.isUnlocked(character(dusk, { side_lampLighter = "save" }), "side_region_duskwood")).toBe(true)
+	end)
+
+	it("the flagship: the lamp lighter's answer picks the pages of the arc's end (a defence)", function()
+		local lamp = assert(Quests.Side.get("side_lampLighter"))
+		local ids = {}
+		for _, option in (assert(lamp.choices, "choices") :: any).options do
+			table.insert(ids, option.id)
+		end
+		expect(table.find(ids, "save") ~= nil).toBe(true)
+		local last = assert(Quests.Side.get("side_lastLight"))
+		expect(last.requires).toEqual({ "side_lampLighter" })
+		for _, page in { "p1", "p2", "done" } do
+			expect((last.recall :: any)[page]).toBe("side_lampLighter")
+			expect(hasKey(`quest.side_lastLight.{page}.save`)).toBe(true)
+		end
+		expect(last.objectives[1].type).toBe("defend")
+		expect(hasKey("quest.side_lampLighter.done.save")).toBe(true)
 	end)
 end)
 

@@ -81,12 +81,14 @@ T.describe("Faith: the hammer pool (S145)", function()
 		T.expect(Faith.brandShare("brandOfLight", 60)).toBe(60)
 		T.expect(Faith.brandShare("holyStrike", 60)).toBe(0)
 		T.expect(Faith.brandShare("brandOfLight", 0)).toBe(0)
-		local node = Paths.findNode("inquisitor_wanderingBrand") :: any
-		T.expect({ node.kind, node.maxRank, node.passive.hooks.brandJump }).toEqual({ "keystone", 1, "brandJump" })
-		-- the keystone is the Inquisitor's capstone: row 8 alone
-		local inquisitor = PathData.byId.inquisitor :: any
-		T.expect(#inquisitor.rows[8].nodes).toBe(1)
-		T.expect(inquisitor.rows[8].nodes[1].id).toBe("inquisitor_wanderingBrand")
+		-- drzewka 2.0: the Slayer's Wandering Brand, row 33 (a choice) of the Hammer road
+		local node = Paths.findNode("slayer_wanderingBrand") :: any
+		T.expect({ node.kind, node.maxRank, node.passive.hooks.brandJump }).toEqual({ "passive", 1, "brandJump" })
+		local slayer = PathData.byId.slayer :: any
+		local hammer = slayer.branches[1]
+		T.expect(hammer.id).toBe("hammer")
+		T.expect({ hammer.rows[2].level, hammer.rows[2].choice }).toEqual({ 33, true })
+		T.expect(hammer.rows[2].nodes[1].id).toBe("slayer_wanderingBrand")
 	end)
 
 	T.it("Rebuke breaks an enemy player's channel, aim and beam, never a boss's channel", function()
@@ -131,7 +133,7 @@ T.describe("Faith: the model's mirror (S145)", function()
 	end)
 
 	T.it("Holy Nova: damage and the heal of the party in one cast", function()
-		local nova = only("inquisitor.solo", "Cleric", { { skill = "holyNova" } })
+		local nova = only("slayer.solo", "Cleric", { { skill = "holyNova" } })
 		local two = { B.monster(B.GENERIC, 100), B.monster(B.GENERIC, 100) }
 		local r = SkillModel.fight(SkillModel.player(nova, 100), {
 			targets = two,
@@ -162,8 +164,8 @@ T.describe("Faith: the model's mirror (S145)", function()
 	end)
 
 	T.it("Wandering Brand lands the brand's burn on a second target", function()
-		local brand = only("inquisitor.solo", "Cleric", { { skill = "brandOfLight" } })
-		local without = SkillModel.withoutNodes(brand, { "inquisitor_wanderingBrand" })
+		local brand = only("slayer.solo", "Cleric", { { skill = "brandOfLight" } })
+		local without = SkillModel.withoutNodes(brand, { "slayer_wanderingBrand" })
 		local two = { B.monster(B.GENERIC, 100), B.monster(B.GENERIC, 100) }
 		local with = SkillModel.fight(SkillModel.player(brand, 100), { targets = two, unlimited = true })
 		local bare = SkillModel.fight(SkillModel.player(without, 100), { targets = two, unlimited = true })
