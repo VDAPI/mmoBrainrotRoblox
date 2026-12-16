@@ -8,6 +8,8 @@
 -- stack's lane above the chip, so it never reaches the thumb's controls (Logic/HudStack.chipList). Package A review
 -- (owner 2026-11-10): the list never runs above the layer (on a phone four rows started under Roblox's top bar); a
 -- longer one scrolls.
+-- HUD R02 kolumna (audit hud.kolumna P6): the chip shows the medallions of what waits (the first two, overlapping)
+-- before "+N", so the player sees which panels are behind it; each row of the list starts with its medallion.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -27,6 +29,10 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local PAD = HudStack.LIST_PAD
+local SEAL = 20 -- the chip's medallions (PC; a touch chip 44 tall takes 26)
+local SEAL_TOUCH = 26
+local SEAL_OVERLAP = 8
+local SEALS_SHOWN = 2
 
 local function StackChip(scope: Scope): Instance
 	local open = scope:Value(false)
@@ -49,6 +55,21 @@ local function StackChip(scope: Scope): Instance
 		return if at then (HudStack.chipList(at, #use(hidden), use(row), use(compact))) else nil
 	end)
 
+	-- the kinds of the first hidden panels (Hud/PanelHeader.KIND_OF; the party strip and the guide have none)
+	local seals = scope:Computed(function(use): { string }
+		local out: { string } = {}
+		for _, id in use(hidden) do
+			local kind = PanelHeader.KIND_OF[id]
+			if kind and not table.find(out, kind) and #out < SEALS_SHOWN then
+				table.insert(out, kind)
+			end
+		end
+		return out
+	end)
+	local sealSide = scope:Computed(function(use): number
+		return if use(Device.Touch) then SEAL_TOUCH else SEAL
+	end)
+
 	local button = scope:New("TextButton")({
 		Name = "StackChip",
 		Position = scope:Computed(function(use): UDim2
@@ -63,12 +84,7 @@ local function StackChip(scope: Scope): Instance
 		AutoButtonColor = false,
 		BackgroundColor3 = Theme.Iron.Raised,
 		BackgroundTransparency = Theme.HudAlpha,
-		Text = scope:Computed(function(use): string
-			return `+{#use(hidden)}`
-		end),
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Body,
-		TextColor3 = Theme.Brass.Bright,
+		Text = "",
 		ZIndex = 3,
 		[OnEvent("Activated")] = function()
 			Sounds.play("click")
@@ -77,6 +93,46 @@ local function StackChip(scope: Scope): Instance
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 4),
+			}),
+			scope:New("Frame")({
+				Name = "Seals",
+				LayoutOrder = 1,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				ZIndex = 3,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, -SEAL_OVERLAP),
+					}),
+					scope:ForValues(seals, function(_use, s: Scope, kind: string): Instance
+						return PanelHeader.medallion(s, kind, sealSide, { ZIndex = 3 })
+					end) :: any,
+				},
+			}),
+			scope:New("TextLabel")({
+				Name = "Count",
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					return `+{#use(hidden)}`
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Brass.Bright,
+				ZIndex = 3,
+			}),
 		},
 	}) :: GuiObject
 	Tooltip.attach(
@@ -130,12 +186,7 @@ local function StackChip(scope: Scope): Instance
 					end),
 					AutoButtonColor = true,
 					BackgroundColor3 = Theme.Iron.Raised,
-					Text = Text.T(s, `hud.stack.{id}`),
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = if Fusion.peek(Device.Touch) then Theme.TextSize.Body else Theme.TextSize.Small,
-					TextColor3 = Theme.Iron.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
+					Text = "",
 					ZIndex = 5,
 					[OnEvent("Activated")] = function()
 						Sounds.play("click")
@@ -144,7 +195,38 @@ local function StackChip(scope: Scope): Instance
 					end,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIPadding")({ PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
+						s:New("UIPadding")({ PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 8) }),
+						s:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, 6),
+						}),
+						-- HUD R02 (audit P6): the panel's medallion before its name
+						if PanelHeader.KIND_OF[id]
+							then PanelHeader.medallion(
+								s,
+								PanelHeader.KIND_OF[id],
+								s:Computed(function(use): number
+									return math.min(26, use(row) - 10)
+								end),
+								{ LayoutOrder = 1, ZIndex = 5 }
+							) :: any
+							else nil,
+						s:New("TextLabel")({
+							Name = "Name",
+							LayoutOrder = 2,
+							Size = UDim2.fromScale(0, 1),
+							BackgroundTransparency = 1,
+							Text = Text.T(s, `hud.stack.{id}`),
+							FontFace = Theme.Fonts.BodyMedium,
+							TextSize = if Fusion.peek(Device.Touch) then Theme.TextSize.Body else Theme.TextSize.Small,
+							TextColor3 = Theme.Iron.Text,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+							ZIndex = 5,
+							[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+						}),
 					},
 				})
 			end) :: any,

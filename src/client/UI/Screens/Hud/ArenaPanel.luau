@@ -26,6 +26,8 @@
 -- the result's toast shows): after the match the result line stands in the round line's place, and the return panel is
 -- one row of short lines beside its button. The tokens' reason (which the server toasts too) is the details of the
 -- result's tooltip.
+-- HUD R02 kolumna (audit P1, P2): the queue pill is a plate of the column (PanelHeader.plate, Kind "arena") with the
+-- arena's medallion instead of the "⌛" glyph; the phone header's score has the medallion instead of "⚔".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -53,6 +55,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 export type Props = { Leave: () -> (), ReturnNow: () -> () }
 
 local PILL_WIDTH = HudStack.ARENA_PILL
+local PILL_MEDALLION = 24 -- HUD R02: the arena's medallion at the start of the queue pill
 -- the match panel's rows (on a phone under the header, Hud/PanelHeader); on PC and a tablet with its paddings (6 and
 -- 8) and the gap (2) as tall as the zone's arena place (tests/hudzones.spec)
 local SCORE = 30
@@ -125,47 +128,60 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		Size = scope:Computed(function(use): UDim2
 			return UDim2.fromOffset(use(pillWidth), use(pillHeight))
 		end),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = 1,
 		-- package A: not while it waits behind the column's '+N' chip
 		Visible = HudSlots.visible(scope, slot, queued),
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
-			scope:New("TextLabel")({
-				Position = UDim2.fromOffset(14, 0),
-				Size = UDim2.new(1, -(14 + 44), 1, 0),
+		[Children] = PanelHeader.plate(scope, {
+			Kind = "arena",
+			Content = scope:New("Frame")({
+				Name = "Row",
+				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
-				Text = scope:Computed(function(use): string
-					local q = use(queue)
-					if not q then
-						return ""
-					end
-					local t = use(now)
-					local time = Time.format(t - (tonumber(q.since) or t))
-					return Text.get(use, "arena.panel.queue", { mode = modeName(use, q.mode), time = time })
-				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.Text,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
+				[Children] = {
+					PanelHeader.medallion(scope, "arena", PILL_MEDALLION, {
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0, PanelHeader.PAD_LEFT, 0.5, 0),
+					}),
+					scope:New("TextLabel")({
+						Position = UDim2.fromOffset(PanelHeader.PAD_LEFT + PILL_MEDALLION + 6, 0),
+						Size = UDim2.new(1, -(PanelHeader.PAD_LEFT + PILL_MEDALLION + 6 + 44), 1, 0),
+						BackgroundTransparency = 1,
+						Text = scope:Computed(function(use): string
+							local q = use(queue)
+							if not q then
+								return ""
+							end
+							local t = use(now)
+							local time = Time.format(t - (tonumber(q.since) or t))
+							return Text.get(
+								use,
+								"hud.kolumna.arenaQueue",
+								{ mode = modeName(use, q.mode), time = time }
+							)
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Iron.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+					scope:New("TextButton")({
+						Name = "Leave",
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -2, 0.5, 0),
+						Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
+						BackgroundTransparency = 1,
+						Text = "×",
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Iron.TextMuted,
+						[OnEvent("Activated")] = function()
+							props.Leave()
+						end,
+					}),
+				},
 			}),
-			scope:New("TextButton")({
-				Name = "Leave",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -2, 0.5, 0),
-				Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
-				BackgroundTransparency = 1,
-				Text = "×",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Iron.TextMuted,
-				[OnEvent("Activated")] = function()
-					props.Leave()
-				end,
-			}),
-		},
+		}),
 	})
 
 	Tooltip.attach(
@@ -261,9 +277,9 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 	local scoreLine = scope:Computed(function(use): string
 		local m = use(match)
 		if not m or type(m.score) ~= "table" then
-			return "⚔"
+			return ""
 		end
-		return `⚔ {m.score[1] or 0} : {m.score[2] or 0}`
+		return `{m.score[1] or 0} : {m.score[2] or 0}`
 	end)
 	local timeValue = scope:Computed(function(use): string
 		local m = use(match)
@@ -331,6 +347,7 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 	local function phoneHeader(order: number): Instance
 		return PanelHeader.new(scope, {
 			LayoutOrder = order,
+			Kind = "arena",
 			Title = scoreLine,
 			Value = timeValue,
 			Open = rows,

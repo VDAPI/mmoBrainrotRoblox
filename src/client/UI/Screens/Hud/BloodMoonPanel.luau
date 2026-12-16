@@ -9,6 +9,8 @@
 -- Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader ("🌙 Blood Moon" and the time); a click folds the
 -- panel to that line on the account (Section.state "hudBloodMoon", Data/Folds/Hud: open on PC, folded on a phone), and
 -- the column folds it there too while it has no room (UI/HudSlots.forced).
+-- HUD R02 kolumna (audit P1, P2): the column's one width and iron plate with the Blood Moon's strip and medallion
+-- (PanelHeader.plate, Kind "moon"); no emoji in the title.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -21,7 +23,6 @@ local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local PanelHeader = require(script.Parent.PanelHeader)
-local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
@@ -37,9 +38,6 @@ export type Props = {
 	OpenResults: () -> (),
 }
 
-local BLOOD = Theme.Glyph.Blood
-local WIDTH_PC = 280
-local WIDTH_TOUCH = 240
 local PAD = 8
 local GAP = 3
 local LINE = 20
@@ -94,7 +92,7 @@ local function BloodMoonPanel(scope: Scope, props: Props): Instance
 	-- package A review (owner 2026-11-10): on a phone a line of the stack, PhoneHud.PANEL_WIDTH wide, so it stands
 	-- beside the stack's '+N' chip (wider, it went behind the chip)
 	local function widthOf(use: Fusion.Use): number
-		return if use(PhoneLayout.Compact) then PhoneHud.PANEL_WIDTH elseif use(touch) then WIDTH_TOUCH else WIDTH_PC
+		return PanelHeader.width(use(touch) == true, use(PhoneLayout.Compact))
 	end
 	-- owner 2026-10-21: moved by its tab, scaled by its corner (UI/HudDrag); a moved panel leaves the column
 	local handle = HudDrag.new(scope, "bloodMoon", function(use)
@@ -178,26 +176,21 @@ local function BloodMoonPanel(scope: Scope, props: Props): Instance
 	local body = scope:New("Frame")({
 		Name = "Body",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = 1,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = BLOOD, Thickness = Theme.Stroke.Thin }),
 			scope:New("UIPadding")({
 				PaddingBottom = scope:Computed(function(use): UDim
 					return UDim.new(0, if use(folded) then 0 else PAD)
 				end),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, PanelHeader.PAD_LEFT),
+				PaddingRight = UDim.new(0, PanelHeader.PAD_RIGHT),
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
 			PanelHeader.new(scope, {
 				LayoutOrder = 1,
-				Title = scope:Computed(function(use): string
-					return `🌙 {Text.get(use, "bloodmoon.name")}`
-				end),
+				Kind = "moon",
+				Title = Text.T(scope, "bloodmoon.name"),
 				Value = value,
-				Color = Theme.Iron.Danger,
 				Open = unfolded,
 				OnClick = function()
 					if Fusion.peek(forced) then
@@ -235,7 +228,7 @@ local function BloodMoonPanel(scope: Scope, props: Props): Instance
 		end),
 		-- package A: not while it waits behind the column's '+N' chip
 		Visible = HudSlots.visible(scope, slot, shown, handle.corner),
-		Content = body,
+		Content = PanelHeader.plate(scope, { Kind = "moon", Content = body }),
 	})
 end
 

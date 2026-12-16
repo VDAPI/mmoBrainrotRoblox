@@ -12041,4 +12041,6 @@ return {
 	["hud.cast.seconds"] = "{time} s",
 	["hud.cast.channel"] = "Zaklęcie", -- a channel without a name of its own
 	["hud.layout.el.bossBar"] = "Pasek bossa",
+	-- HUD R02 kolumna
+	["hud.kolumna.arenaQueue"] = "{mode} · {time}", -- the arena's queue pill (its medallion replaces the glyph)
 }
