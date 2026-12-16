@@ -48,10 +48,10 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | `postac.astrolog` | modelarz-postaci | `tools/postac/stroje/astrolog*.py`; `zespol/postac/astrolog-v4` | v4 | 4.0 | **zaakceptowane 100** (R01); zintegrowane na B v3 2026-12-16 (`outfit_b_astrolog`) |
 | `postac.kaplan_switu` | modelarz-postaci | `tools/postac/stroje/kaplan_switu*.py`; `zespol/postac/kaplan_switu-v4` | v4 | 3.8 | **zaakceptowane 100** (R02); zintegrowane 2026-12-16 (`outfit_b_kaplan_switu`) |
 | `postac.straznik_lasu` | modelarz-postaci | `tools/postac/stroje/straznik_lasu*.py`; `zespol/postac/straznik_lasu-v3` | v3 | – | **zaakceptowane 100** (R02); zintegrowane 2026-12-16 (`outfit_b_straznik_lasu`) |
-| `postac.rycerz_zmierzchu` | modelarz-postaci | `tools/postac/stroje/rycerz_zmierzchu*.py`; `zespol/postac/rycerz_zmierzchu-v5` | v5 | 4.0 (v2 4.0, v3 3.8, v4 3.6) | na stronie R03 |
-| `postac.mag_szronu` | modelarz-postaci | `tools/postac/stroje/mag_szronu*.py`; `zespol/postac/mag_szronu-v4` | v4 | 4.4 (v3 4.2) | na stronie R03 |
-| `postac.zakon_lampy` | modelarz-postaci | `tools/postac/stroje/zakon_lampy*.py`; `zespol/postac/zakon_lampy-v5` | v5 | 4.0 (v3 4.2, v4 3.8) | na stronie R03; latarnia na drzewcu nad barkiem zamiast przy pasie |
-| `postac.lowca_nocy` | modelarz-postaci | `tools/postac/stroje/lowca_nocy*.py`; `zespol/postac/lowca_nocy-v3` | v3 | 4.2 (v2 3.8) | na stronie R03; chusta = sztywna ozdoba twarzy z kośćmi końców |
+| `postac.rycerz_zmierzchu` | modelarz-postaci | `tools/postac/stroje/rycerz_zmierzchu*.py`; `zespol/postac/rycerz_zmierzchu-v5` | v5 | 4.0 (v2 4.0, v3 3.8, v4 3.6) | **zaakceptowane 100** (R03), czeka na integrację |
+| `postac.mag_szronu` | modelarz-postaci | `tools/postac/stroje/mag_szronu*.py`; `zespol/postac/mag_szronu-v4` | v4 | 4.4 (v3 4.2) | **zaakceptowane 100** (R03), czeka na integrację |
+| `postac.zakon_lampy` | modelarz-postaci | `tools/postac/stroje/zakon_lampy*.py`; `zespol/postac/zakon_lampy-v5` | v5 | 4.0 (v3 4.2, v4 3.8) | **zaakceptowane 100** (R03), czeka na integrację; latarnia na drzewcu nad barkiem zamiast przy pasie |
+| `postac.lowca_nocy` | modelarz-postaci | `tools/postac/stroje/lowca_nocy*.py`; `zespol/postac/lowca_nocy-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R03), czeka na integrację; chusta = sztywna ozdoba twarzy z kośćmi końców |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.
