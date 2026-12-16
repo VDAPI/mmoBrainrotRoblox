@@ -2049,6 +2049,59 @@ local function chapterOf(questId: string): number
 	return best
 end
 
+-- Q-nagrody (docs/zespol/questy/R01/nagrody.md, proposal 4): the story's gear ladder from level 16. Every 4-5 story
+-- quests one item of Config.SideQuest.choiceCount to choose ("normal": Unique class gear, item level = the quest's,
+-- capped at the character's, Logic/SideQuests.rollChoice), and the last quest of every chapter a Heroic one ("final").
+-- Quests under 16 keep their rewards (the first hour has its own owner).
+local CHOICE_FROM = 16
+local GEAR_STEPS: { string } = {
+	-- chapter II
+	"ruins",
+	"elderHeart",
+	"barrow",
+	-- chapter III
+	"warcampCages",
+	"emberCores",
+	"burntTemple",
+	"ashRoad",
+	"ghashaVision",
+	-- chapter IV
+	"trappersCamp",
+	"harpyRocks",
+	"mammothTundra",
+	"frozenLake",
+	"oathWords",
+	"dragonTemple",
+	-- the finale
+	"firstSpring",
+}
+
+-- The chapter `questId` ends (its last quest in Main.list order), nil when it ends none.
+local function chapterEnd(questId: string): number?
+	local index = indexOf[questId]
+	if not index then
+		return nil
+	end
+	local n = chapterOf(questId)
+	local nextQuest = list[index + 1]
+	if nextQuest == nil or chapterOf(nextQuest.id) ~= n then
+		return n
+	end
+	return nil
+end
+
+for _, id in GEAR_STEPS do
+	local quest = byId[id]
+	assert(quest, `Main: unknown gear step {id}`)
+	assert(quest.level >= CHOICE_FROM, `Main: gear step {id} under level {CHOICE_FROM}`)
+	quest.reward.choice = "normal"
+end
+for _, quest in list do
+	if quest.level >= CHOICE_FROM and chapterEnd(quest.id) then
+		quest.reward.choice = "final"
+	end
+end
+
 return table.freeze({
 	list = list,
 	byId = byId,
@@ -2058,6 +2111,9 @@ return table.freeze({
 	end,
 	CHAPTERS = table.freeze(CHAPTERS),
 	chapterOf = chapterOf,
+	-- Q-nagrody: the chapter a quest ends (the chapter card, the Heroic choice), the gear ladder's first level
+	chapterEnd = chapterEnd,
+	CHOICE_FROM = CHOICE_FROM,
 	-- S102 (B2a): the story EXP rule (tests and the S109 audit read it)
 	STORY_STEP = STORY_STEP,
 	STORY_BANDS = table.freeze(STORY_BANDS),

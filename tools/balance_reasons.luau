@@ -123,7 +123,19 @@ return {
 		-- S101b: dialogue fields, not balance (answers, page variants, comment and companion-line counts, routes)
 		{
 			path = "Data/Quests/Main",
-			omit = { "choices", "recall", "barks", "companion", "pages", "via", "CHAPTERS", "chapterOf" },
+			-- Q-nagrody: chapterEnd / CHOICE_FROM shape the gear ladder (reward.choice), not an amount
+			omit = {
+				"choices",
+				"recall",
+				"barks",
+				"companion",
+				"pages",
+				"via",
+				"CHAPTERS",
+				"chapterOf",
+				"chapterEnd",
+				"CHOICE_FROM",
+			},
 		},
 		{ path = "Data/Quests/Side", omit = { "choices", "recall", "barks", "companion" } },
 		{ path = "Data/Quests/Weekly" },

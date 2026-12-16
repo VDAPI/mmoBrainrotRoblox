@@ -747,6 +747,8 @@ local Config = {
 		followMax = 3,
 		followPhone = 1,
 		trackerRows = 6,
+		-- Q-nagrody (owner 2026-12-16): seconds the chapter card stays on the screen when not skipped (UI timing)
+		chapterCardSeconds = 5,
 	},
 	-- Quest dialogue (S101b, DESIGN-15 §3.5): the only items an answer may give (`item` effect of Logic/Dialogue),
 	-- id -> at most this many in one gift, once per character and quest. Small consumables only: no equipment, no

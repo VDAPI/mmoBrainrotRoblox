@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
+local Binding = require(Shared.Logic.Binding)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local Clock = require(Shared.Util.Clock)
@@ -51,6 +52,7 @@ local Quests = require(Shared.Data.Quests)
 local Rng = require(Shared.Logic.Rng)
 local SideQuests = require(Shared.Logic.SideQuests)
 local Skills = require(Shared.Logic.Skills)
+local StoryRewards = require(Shared.Logic.StoryRewards)
 local Time = require(Shared.Logic.Time)
 local Tutorial = require(Shared.Logic.Tutorial)
 local Types = require(Shared.Types)
@@ -272,6 +274,34 @@ local function queueScenes(player: Player, questId: string, on: string, index: n
 	end
 end
 
+-- Q-nagrody: the rolled reward items of the active story quest (nil before it is complete or without reward.choice).
+local function mainChoice(char: Types.CharacterData): { Types.ItemInstance }?
+	local main: any = char.quests.main
+	local choice = if type(main) == "table" then main.choice else nil
+	return if type(choice) == "table" and #choice > 0 then choice else nil
+end
+
+-- Q-nagrody (nagrody.md proposal 4): rolls the story quest's reward choice once it is complete (class gear, item level
+-- = the quest's capped at the character's, Logic/SideQuests.rollChoice) and stores it in the entry; the options.
+local function ensureMainChoice(player: Player): { Types.ItemInstance }?
+	local char = character(player)
+	local main: any = char and char.quests.main
+	local quest = if type(main) == "table" then Quests.Main.get(main.id) else nil
+	if not char or not quest or not quest.reward.choice then
+		return nil
+	end
+	local rolled = mainChoice(char)
+	if rolled then
+		return rolled
+	end
+	if not QuestLogic.isComplete(main.progress or {}, quest.objectives) then
+		return nil
+	end
+	local options = SideQuests.rollChoice(quest :: any, char.class, rng, InventoryService.NewUid, char.level)
+	PlayerStateService.Set(player, { "character", "quests", "main", "choice" }, options)
+	return options
+end
+
 -- Applies an event to the story quest and the daily contracts.
 local function handle(player: Player, kind: string, data: { [string]: any })
 	local char = character(player)
@@ -289,11 +319,12 @@ local function handle(player: Player, kind: string, data: { [string]: any })
 		local before = table.clone(storyEntry.progress)
 		local changed = SideQuests.advance(storyEntry, quest, kind, data, rng)
 		if #changed > 0 then
-			PlayerStateService.Set(
-				player,
-				{ "character", "quests", "main" },
-				{ id = quest.id, progress = storyEntry.progress, used = storyEntry.used }
-			)
+			PlayerStateService.Set(player, { "character", "quests", "main" }, {
+				id = quest.id,
+				progress = storyEntry.progress,
+				used = storyEntry.used,
+				choice = mainChoice(char),
+			})
 			for _, index in changed do
 				local objective = quest.objectives[index]
 				if objective.type == "collect" and objective.item then
@@ -313,6 +344,7 @@ local function handle(player: Player, kind: string, data: { [string]: any })
 					npc = `@{(Npcs.get(quest.turnIn) :: any).nameKey}`,
 				}, "success")
 				queueScenes(player, quest.id, "complete")
+				ensureMainChoice(player)
 			end
 		end
 	end
@@ -484,7 +516,7 @@ local function accept(player: Player, npcId: string): (boolean, string?)
 	return true, nil
 end
 
-local function turnIn(player: Player, npcId: string): (boolean, string?)
+local function turnIn(player: Player, npcId: string, choiceIndex: number?): (boolean, string?)
 	local char = character(player)
 	if not char then
 		return false, "error.wrongPhase"
@@ -500,9 +532,30 @@ local function turnIn(player: Player, npcId: string): (boolean, string?)
 	if not QuestLogic.isComplete(main.progress, quest.objectives) then
 		return false, "quest.error.notDone"
 	end
+	-- Q-nagrody: the story's gear ladder (reward.choice): one of the rolled items, picked in the conversation
+	local chosen: Types.ItemInstance? = nil
+	if quest.reward.choice then
+		local options = ensureMainChoice(player) or {}
+		if #options > 0 then
+			if not choiceIndex or choiceIndex < 1 or choiceIndex > #options then
+				return false, "quest.side.error.choose"
+			end
+			chosen = options[choiceIndex]
+		end
+	end
 	if not canFit(player, quest.reward.items) then
 		return false, "inventory.full"
 	end
+	if chosen then
+		local fit: { any } = { chosen }
+		for _, item in (quest.reward.items or {}) :: { { id: string, n: number } } do
+			table.insert(fit, ItemRoll.makeStack(item.id, item.n, "check"))
+		end
+		if not InventoryService.CanFit(player, fit) then
+			return false, "inventory.full"
+		end
+	end
+	local levelBefore = char.level
 	PlayerStateService.Set(player, { "character", "quests", "main" }, nil)
 	-- S102: the place in the story is the quest itself (Logic/StoryProgress recounts it on load)
 	local index = Quests.Main.indexOf[quest.id]
@@ -518,11 +571,27 @@ local function turnIn(player: Player, npcId: string): (boolean, string?)
 		Analytics.onboarding(player, funnelStep, quest.id)
 	end
 	give(player, quest.reward)
+	if chosen then
+		-- owner 2026-10-31: the chosen reward binds on equip (Data/Binding "quest"), Mythic on pickup
+		InventoryService.AddItem(player, Binding.apply(chosen, "quest"))
+	end
 	SeasonService.Add(player, "quest") -- S152: a story quest handed in
 	-- S132: class outfits of this quest for the character's class (obtain.quest; owned = nothing)
 	CosmeticService.GrantQuestOutfits(player, quest.id, char.class)
 	queueScenes(player, quest.id, "turnIn")
-	Net.Fire(player, "QuestCompleted", `quest.{quest.id}.title`)
+	Net.Fire(
+		player,
+		"QuestCompleted",
+		`quest.{quest.id}.title`,
+		nil,
+		StoryRewards.summary(quest.reward, levelBefore, chosen, true)
+	)
+	-- Q-nagrody (owner 2026-12-16): the chapter card after the hand-in that ends a chapter (the client shows it once the
+	-- scenes of this hand-in have played)
+	local card = StoryRewards.card(quest.id, quest.reward, levelBefore, chosen)
+	if card then
+		Net.Fire(player, "ChapterDone", card)
+	end
 	log:info("%s completed %s", player.Name, quest.id)
 	refreshCompanion(player)
 	return true, nil
@@ -628,15 +697,17 @@ payDaily = function(player: Player, index: number, auto: boolean): (boolean, str
 		end
 		return false, "inventory.full"
 	end
+	local levelBefore = char.level
 	PlayerStateService.Set(player, { "character", "quests", "daily", "list", index, "claimed" } :: { any }, true)
 	give(player, reward)
 	SeasonService.Add(player, "daily") -- S152 (powroty: 3 contracts and the chest, 4 x 60 a full day as before)
 	local paid = Dailies.progress(daily.list, need).claimed
-	Net.Fire(player, "Toast", "quest.set.paid", {
+	-- Q-nagrody: paid away from any NPC: the reward banner ("+6% poziomu", gold, items) instead of a plain toast
+	Net.Fire(player, "QuestCompleted", "quest.set.paid", {
 		title = `@daily.{entry.template}.title`,
 		done = paid,
 		need = need,
-	}, "success")
+	}, StoryRewards.summary(reward, levelBefore))
 	if paid >= need and daily.bonus ~= true then
 		Net.Fire(player, "QuestCompleted", "quest.chest.ready")
 	end
@@ -662,15 +733,16 @@ payWeekly = function(player: Player, index: number, auto: boolean): (boolean, st
 		end
 		return false, "inventory.full"
 	end
+	local levelBefore = char.level
 	PlayerStateService.Set(player, { "character", "quests", "weekly", "list", index, "claimed" } :: { any }, true)
 	give(player, reward)
 	SeasonService.Add(player, "weekly") -- S152
 	local paid = Dailies.progress(weekly.list, need).claimed
-	Net.Fire(player, "Toast", "quest.set.paidWeek", {
+	Net.Fire(player, "QuestCompleted", "quest.set.paidWeek", {
 		title = `@weekly.{entry.template}.title`,
 		done = paid,
 		need = need,
-	}, "success")
+	}, StoryRewards.summary(reward, levelBefore))
 	if paid >= need and weekly.bonus ~= true then
 		Net.Fire(player, "QuestCompleted", "quest.chest.readyWeek")
 	end
@@ -698,10 +770,11 @@ payBoss = function(player: Player, auto: boolean): (boolean, string?)
 		end
 		return false, "inventory.full"
 	end
+	local levelBefore = char.level
 	PlayerStateService.Set(player, { "character", "quests", "weekly", "boss", "claimed" }, true)
 	give(player, reward)
 	SeasonService.Add(player, "weekly") -- S152: the boss contract counts as a weekly contract
-	Net.Fire(player, "QuestCompleted", "quest.bossContract.title")
+	Net.Fire(player, "QuestCompleted", "quest.bossContract.title", nil, StoryRewards.summary(reward, levelBefore))
 	return true, nil
 end
 
@@ -939,6 +1012,7 @@ function QuestService.CompleteMain(player: Player): boolean
 		end
 	end
 	queueScenes(player, quest.id, "complete")
+	ensureMainChoice(player)
 	refreshCompanion(player)
 	return true
 end
@@ -1157,6 +1231,7 @@ function QuestService.Start()
 		ensureDaily(player)
 		ensureWeekly(player)
 		catchUp(player)
+		ensureMainChoice(player) -- Q-nagrody: a story quest completed before its gear ladder existed
 	end)
 
 	-- New UTC day while playing.
