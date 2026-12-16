@@ -23,6 +23,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
 local TownGen = require(ReplicatedStorage.Shared.Logic.TownGen)
+local TownModels = require(ReplicatedStorage.Shared.Util.TownModels)
 local TownTerrain = require(ReplicatedStorage.Shared.Logic.TownTerrain)
 local WorldGen = require(ReplicatedStorage.Shared.Logic.WorldGen)
 
@@ -36,7 +37,8 @@ local TICK = 0.25
 -- city, and every region of the Logic/WorldGen registry (S45: the Meadows, Duskwood, ...).
 local GENERATORS: { [string]: () -> { any } } = {
 	city = function()
-		return TownGen.all(Town.city, TownTerrain.heightAt) :: any
+		-- 2026-12-16: without the buildings a present whole Blender model replaces (as on the server)
+		return TownModels.skip(TownGen.all(Town.city, TownTerrain.heightAt)) :: any
 	end,
 }
 for _, mapId in WorldGen.maps() do

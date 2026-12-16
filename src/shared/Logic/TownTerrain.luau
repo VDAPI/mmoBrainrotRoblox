@@ -5,7 +5,8 @@
 --
 -- Layers, in order: base (gentle noise inside the walls, rolling fields outside), plateaus (max; "soft" edges
 -- fall off over `blend` studs, "wall"/"cliff" edges are sharp; outside the walls every edge is soft), the moat
--- (outside only), ramps (override: the road height at the nearest point of the ramp polyline) and the river
+-- (outside only), ramps (override: the road height at the nearest point of the ramp polyline), the ground of the
+-- whole Blender buildings (2026-12-16, Logic/TownModels) and the river
 -- (together `planHeight`), then the level pads of the ordinary houses (2026-10-31, Logic/LotPads).
 
 local KitSeat = require("./KitSeat")
@@ -13,6 +14,7 @@ local LotPads = require("./LotPads")
 local TerrainLayers = require("./TerrainLayers")
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
+local TownModels = require("./TownModels")
 
 local TownTerrain = {}
 
@@ -81,6 +83,14 @@ local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, 
 			h = rampY
 			free = false
 			wet = true
+		end
+	end
+	-- 2026-12-16: a whole Blender building's ground (Logic/TownModels: its grid, blended into the plan around it)
+	local modelY, inGrid = TownModels.ground(x, z, h)
+	if modelY then
+		h = modelY
+		if inGrid then
+			free = false
 		end
 	end
 	local river = T.river
@@ -159,6 +169,10 @@ function TownTerrain.isOpen(x: number, z: number, margin: number?): boolean
 	-- (the ground without the props' spots: the street lamps are placed with this, Logic/TownLamps)
 	local h, free = plan(x, z)
 	if LotPads.at(TownTerrain.pads(), x, z, h, free, true) < T.river.water + 0.5 then
+		return false
+	end
+	-- 2026-12-16: inside a whole Blender building (its walls, terraces and halls are the model's)
+	if TownModels.inCore(x, z, m) then
 		return false
 	end
 	local function blocked(cx: number, cz: number, w: number, d: number, rot: number): boolean

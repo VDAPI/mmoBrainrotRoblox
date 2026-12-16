@@ -1,16 +1,100 @@
 --!strict
 -- Starting city plan (S21): generated layout data plus small lookups. See Town/Types and docs/miasto/MIASTO.md.
 
+local ModelFrame = require("../Logic/ModelFrame")
 local Types = require("@self/Types")
 
 export type City = Types.City
 export type Lot = Types.Lot
 export type Special = Types.Special
 export type Spot = Types.Spot
+export type TownModel = Types.TownModel
+export type TownModelGeo = Types.TownModelGeo
 
 local city: Types.City = require("@self/city")
 local extra: { [string]: Types.Spot } = require("@self/npcExtra")
 local fame = require("@self/fame")
+local placements: { Types.TownModelPlace } = require("@self/models")
+local GEO: { [string]: Types.TownModelGeo } = {
+	-- generated mixed collide lists (ModelBox | ModelRamp | ModelCyl): cast, luau-lsp cannot infer the union
+	city_greatforge_01 = require("@self/Models/city_greatforge_01") :: any,
+	city_barracks_01 = require("@self/Models/city_barracks_01") :: any,
+}
+
+-- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
+-- their way go, the generator's building moves onto the site (the fallback without the model), the NPCs of the
+-- building take their spots in the model (Blender points turned into the map, Logic/ModelFrame).
+local models: { Types.TownModel } = {}
+local function without(list: { any }, ids: { string }?): { any }
+	if not ids then
+		return list
+	end
+	local drop: { [string]: boolean } = {}
+	for _, id in ids do
+		drop[id] = true
+	end
+	local out = {}
+	for _, item in list do
+		if not drop[item.id] then
+			table.insert(out, item)
+		end
+	end
+	return out
+end
+for _, place in placements do
+	local geo = GEO[place.model]
+	assert(geo, `Town/models: no geometry for {place.model}`)
+	local model: Types.TownModel = table.clone(place) :: any
+	model.geo = geo
+	table.insert(models, model)
+	local clear = place.clear
+	city.lots = without(city.lots, clear.lots)
+	city.gardens = without(city.gardens, clear.gardens)
+	city.streets = without(city.streets, clear.streets)
+	city.squares = without(city.squares, clear.squares)
+	city.retaining = without(city.retaining, clear.retaining)
+	city.terrain.plateaus = without(city.terrain.plateaus, clear.plateaus)
+	city.terrain.ramps = without(city.terrain.ramps, clear.ramps)
+	-- the ramp lanterns on its ground (of a removed ramp; tools/town_lamps.luau places the posts anew)
+	local g = geo.grid
+	local lamps = {}
+	for _, lamp in city.lamps do
+		local bx, by = ModelFrame.toLocal(place, lamp.x, lamp.z)
+		local inGrid = bx >= g.x0 - g.step
+			and bx <= g.x0 + g.nx * g.step
+			and by >= g.y0 - g.step
+			and by <= g.y0 + g.ny * g.step
+		if not (inGrid and lamp.kind == "rampLantern") then
+			table.insert(lamps, lamp)
+		end
+	end
+	city.lamps = lamps
+	for _, street in (place.streets or {}) :: { Types.Street } do
+		table.insert(city.streets, street)
+	end
+	if place.cemetery then
+		city.cemetery = place.cemetery
+	end
+	for i, special in city.specials do
+		if special.id == place.id then
+			local moved = table.clone(special)
+			moved.x, moved.z, moved.w, moved.d = place.special.x, place.special.z, place.special.w, place.special.d
+			moved.rot = place.rot
+			city.specials[i] = moved
+		end
+	end
+	for id, spot in geo.npcs do
+		local x, z = ModelFrame.point(place, spot.p[1], spot.p[2])
+		local old = city.npcs[id]
+		city.npcs[id] = {
+			x = math.floor(x * 10 + 0.5) / 10,
+			z = math.floor(z * 10 + 0.5) / 10,
+			facing = ModelFrame.facing(place, spot.p[1], spot.p[2], spot.look[1], spot.look[2]),
+			at = place.id,
+			noSign = if old then old.noSign else nil,
+		}
+	end
+end
 
 local specialsById: { [string]: Types.Special } = {}
 for _, special in city.specials do
@@ -22,6 +106,17 @@ local Town = {}
 Town.city = city
 -- S124: the Hall of Fame by the town hall (hand-placed next to the generated plan, Town/fame)
 Town.fame = fame
+-- 2026-12-16: the whole Blender buildings (Town/models + their generated geometry), in plan order
+Town.models = models
+
+function Town.model(id: string): Types.TownModel?
+	for _, model in models do
+		if model.id == id then
+			return model
+		end
+	end
+	return nil
+end
 
 function Town.special(id: string): Types.Special?
 	return specialsById[id]

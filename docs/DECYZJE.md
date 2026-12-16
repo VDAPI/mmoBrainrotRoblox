@@ -7612,3 +7612,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (model bazowy S94 znów neutralny: L3 0,987); prezenty mikstur z nowych questów main zostają Średnie poniżej 25;
   `MONSTER_EXP_MUL` przeliczone (zmiana na 3. miejscu po przecinku); test zmiany wyglądu: dolna granica 1,4 % (Wojownik
   100: 1,499 %).
+## 2026-12-16 Kuźnia pod Górą i Dziedziniec Żelaznej Przysięgi w mieście (integracja-kuznia-koszary)
+- Całe budynki z Blendera stoją 1:1 (bez dopasowania do działki); położenie w `Data/Town/models.luau`, reszta
+  z generowanych `Data/Town/Models/*` (`tools/kit/town_models.py`). Bez modelu w `Assets.Kit.city` stoi stary budynek.
+- Kuźnia: (-196, 80), rot 0, schody na Ulicę Popielną; znika Ulica Młyńska, 12 domów i 8 ogrodów. Kowale na
+  podestach z modelu (blacksmith z tabliczką, pozostali dalej `noSign`), jedna tabliczka przy schodach.
+- Koszary zastępują wzgórze zamkowe: (-176, -212), rot 180, dziedziniec na 21,5; znika płaskowyż zamku, rampa i ulica
+  Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
+- Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
+  wnętrza.
+- walka/scalenie (4. scalenie, Kuźnia i Dziedziniec z Blendera): typy pod luau-lsp: listy `collide` generowanych modeli
+  jako `{ any }` (też w `tools/kit/town_models.py`), `Town/models` jako `{ any }` zwracane jako `{ TownModelPlace }`,
+  `Town.TownModelGeo` eksportowany, `base: string` w `Util/TownModels`.
