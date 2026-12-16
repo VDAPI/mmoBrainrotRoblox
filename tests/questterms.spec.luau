@@ -21,10 +21,21 @@ local function fail(problems: { string }, what: string)
 end
 
 describe("quest.<id>.goal", function()
-	it("every story quest has one goal sentence of at most 60 characters in pl and en", function()
+	-- Q-teksty (2026-12-16): the story, the side quests and the boss quests (each one shows "Now" from its goal)
+	local function goalQuests(): { { id: string } }
+		local list: { { id: string } } = {}
+		for _, group in { Quests.Main.list :: { any }, Quests.Side.list :: { any }, Quests.Boss.list :: { any } } do
+			for _, quest in group do
+				table.insert(list, quest)
+			end
+		end
+		return list
+	end
+
+	it("every story, side and boss quest has one goal sentence of at most 60 characters in pl and en", function()
 		expect(QuestGoal.GOAL_MAX).toBe(TextCaps.SURFACES.line.chars)
 		local problems = {}
-		for _, quest in Quests.Main.list do
+		for _, quest in goalQuests() do
 			for lang, tbl in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 				local key = QuestGoal.key(quest.id)
 				local text = tbl[key]
@@ -46,7 +57,7 @@ describe("quest.<id>.goal", function()
 
 	it("a goal is no copy of the quest's title", function()
 		local problems = {}
-		for _, quest in Quests.Main.list do
+		for _, quest in goalQuests() do
 			local key = QuestGoal.key(quest.id)
 			if pl[key] == pl[`quest.{quest.id}.title`] then
 				table.insert(problems, key)
