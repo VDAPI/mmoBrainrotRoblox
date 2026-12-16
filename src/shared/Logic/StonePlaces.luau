@@ -66,6 +66,8 @@ local CITY: { { id: string, key: string } } = {
 	{ id = "swiatynia", key = "town.sign.swiatynia" },
 	{ id = "lecznica", key = "town.sign.lecznica" }, -- 2026-12-16 (miasto-R03): Blender places with a sign
 	{ id = "sanktuarium", key = "town.sign.sanktuarium" },
+	{ id = "plac", key = "town.sign.plac" }, -- 2026-12-16 (miasto-R04): the Square of the Four Paths
+	{ id = "kamienie", key = "town.sign.kamienie" }, -- and the Ring of the Waystones (Teodor)
 	{ id = "gildia", key = "town.sign.gildia" },
 	{ id = "stajnia", key = "teleport.town.stajnia" },
 	{ id = "loza", key = "town.sign.loza" },

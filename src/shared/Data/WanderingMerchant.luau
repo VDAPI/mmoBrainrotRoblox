@@ -70,7 +70,7 @@ local SPOTS: { Spot } = {
 	spot("placPolnocny", "city", 52, -276, 180),
 	spot("placZachodni", "city", -268, 52, 90),
 	spot("placPoludniowy", "city", -28, 272, 0),
-	spot("placSwiatynny", "city", -72, -120, 0),
+	spot("placSwiatynny", "city", -128, -118, 0), -- 2026-12-16 (miasto-R04): west of the Square of the Four Paths
 	-- the regions: by the respawn camps (Data/Terrain respawns, the Meadows' in Data/Terrain/meadows flats)
 	spot("meadowsGate", "meadows", -700, 40, 0),
 	spot("meadowsTrail", "meadows", 120, 310, 0),

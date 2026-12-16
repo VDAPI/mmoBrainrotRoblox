@@ -260,6 +260,63 @@ local models: { any } = {
 		clear = {},
 		noSign = true,
 	},
+	-- 2026-12-16, round miasto-R04 (owner 100/100). The Square of the Four Paths (miasto.plac-sciezek v2): the
+	-- fountain of the four class statues at the top of the Great Stairs, its stairs (they replace the old flight
+	-- `schody`) down to the market's north-west corner, its west exit onto the Temple Square, its north exit onto the
+	-- hill (Katedralna now starts there), its east exit a balcony over the upper town's edge. Turned 180: the stairs
+	-- south; the mage points west to the Spire (12 deg off), the knight north, the priestess east, the huntress south.
+	{
+		id = "plac",
+		model = "city_pathsquare_01",
+		x = -64,
+		z = -132,
+		y = 12.5, -- the paving over the upper town (12): the west path meets the Temple Square level
+		rot = 180,
+		blend = 8,
+		clear = {
+			lots = { "h049", "h050", "h052" },
+			gardens = { "g073" },
+			streets = { "katedralna" },
+			ramps = { "schody" },
+			retaining = { "rw012", "rw013", "rw040", "rw041", "rw042" },
+		},
+		streets = {
+			{
+				id = "katedralna",
+				name = "Katedralna",
+				kind = "lane",
+				w = 10,
+				pts = { { -67, -172 }, { -56, -200 }, { -74, -244 } },
+			},
+		},
+	},
+	-- The Board under the Antlers (miasto.tablica v2): the contract board on its terrace and Huntmaster Dalibor's spot
+	-- (both NPCs on the model, Data/Town/Models), where the generated board stood (its Build `questboard` steps aside
+	-- while the model is present). The model's front faces Blender +Y: rot 0 turns the board to the market (south).
+	{
+		id = "tablica",
+		model = "city_huntboard_01",
+		x = 28,
+		z = -68,
+		y = 4.6, -- the market (4) 0.6 under the stairs' foot, as the art has it at Dalibor's feet
+		rot = 0,
+		blend = 4,
+		props = { "questboard" },
+		clear = {},
+		noSign = true, -- the board is the sign
+	},
+	-- The Ring of the Waystones (miasto.krag-kamieni v2): Teodor's ring on the north side of Ulica Kupiecka inside the
+	-- East Gate, across the street from the Shrine of Oblivion, its stairs on the street (Teodor on the dais)
+	{
+		id = "kamienie",
+		model = "city_waystones_01",
+		x = 236, -- 4 studs clear of the guardhouse
+		z = -28,
+		y = 0.4, -- the street at the stairs' foot
+		rot = 180,
+		blend = 6,
+		clear = { lots = { "h009", "h099" }, gardens = { "g137" } },
+	},
 }
 
 return models :: { Types.TownModelPlace }

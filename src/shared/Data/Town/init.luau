@@ -31,6 +31,10 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_infirmary_01 = require("@self/Models/city_infirmary_01") :: any,
 	city_wartable_01 = require("@self/Models/city_wartable_01") :: any,
 	city_magecircle_01 = require("@self/Models/city_magecircle_01") :: any,
+	-- 2026-12-16 (round miasto-R04)
+	city_pathsquare_01 = require("@self/Models/city_pathsquare_01") :: any,
+	city_huntboard_01 = require("@self/Models/city_huntboard_01") :: any,
+	city_waystones_01 = require("@self/Models/city_waystones_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
