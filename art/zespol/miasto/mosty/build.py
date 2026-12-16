@@ -33,7 +33,7 @@ OUT = arg('--out', HERE)
 SHOTS = [s for s in arg('--render', '').split(',') if s]
 SAMPLES = int(arg('--samples', '32'))
 RES = int(arg('--res', '100'))
-VERSION = arg('--version', 'v01')
+VERSION = arg('--version', 'v02')
 ONLY = arg('--only', '')
 
 # ------------------------------------------------------------------------------------------------ scene, materials
@@ -90,6 +90,13 @@ def materials():
     mat('stone_b', '#A7A49D', 'Slate', 0.88)
     mat('stone_c', '#7B7975', 'Slate', 0.9)
     mat('stone_dark', '#5E5C59', 'Slate', 0.92)
+    mat('stone_v', '#767470', 'Slate', 0.9)       # voussoirs: one tone darker than the wall ashlar
+    mat('stone_v2', '#6A6864', 'Slate', 0.9)
+    mat('joint', '#4A4846', 'Slate', 0.95)        # mortar / joints between setts and slabs
+    mat('soot', '#2A2725', 'Slate', 0.95)
+    mat('cob_a', '#86827C', 'Cobblestone', 0.9)
+    mat('cob_b', '#74706B', 'Cobblestone', 0.9)
+    mat('cob_c', '#625F5B', 'Cobblestone', 0.92)
     mat('stone_wet', '#45474A', 'Slate', 0.6)
     mat('moss', '#3F6136', 'Grass', 0.95)
     mat('pave_a', '#7E7B76', 'Cobblestone', 0.9)
@@ -99,6 +106,12 @@ def materials():
     mat('wood_b', '#4A3628', 'WoodPlanks', 0.85)
     mat('wood_c', '#33261C', 'WoodPlanks', 0.85)
     mat('wood_old', '#5A4A3A', 'Wood', 0.9)
+    mat('plank_a', '#6A5440', 'WoodPlanks', 0.85)
+    mat('plank_b', '#4E3A2A', 'WoodPlanks', 0.85)
+    mat('plank_c', '#36281D', 'WoodPlanks', 0.88)
+    mat('paddle_wet', '#1E1610', 'Wood', 0.7)     # lower (outer) part of the paddles: two tones darker
+    mat('paddle_dry', '#4A3628', 'Wood', 0.85)    # upper (inner) part: one tone lighter
+    mat('daszek_kola', '#4E3E30', 'WoodPlanks', 0.9)   # shingle roof over the wheel (not an interior roof)
     mat('metal', '#1E1E22', 'SmoothPlastic', 0.45, 0.6)
     mat('gold', '#C9A050', 'SmoothPlastic', 0.35, 1.0)
     mat('cloth', '#1E2A44', 'Fabric', 0.9)
@@ -109,10 +122,10 @@ def materials():
     mat('apple', '#B5524A', 'SmoothPlastic', 0.6)
     mat('grain', '#D9B44A', 'SmoothPlastic', 0.8)
     mat('sack', '#A79E86', 'Fabric', 0.95)
-    mat('lantern', WARM, 'Neon', 0.5, emit=WARM, estr=7.0)
+    mat('lantern', WARM, 'Neon', 0.5, emit=WARM, estr=3.2)
     mat('slit', '#0E1220', 'SmoothPlastic', 0.6)
-    mat('rune', RUNE, 'Neon', 0.3, emit=RUNE, estr=2.2)
-    mat('crystal', RUNE, 'Neon', 0.2, emit=RUNE, estr=5.0)
+    mat('rune', RUNE, 'Neon', 0.3, emit=RUNE, estr=0.55)      # low, so the render shows #7FB8FF, not white
+    mat('crystal', RUNE, 'Neon', 0.2, emit=RUNE, estr=0.8)
 
 
 # ------------------------------------------------------------------------------------------------ mesh builder
@@ -498,14 +511,14 @@ def body(o, x0, x1, top, spans, W, zb=-3.0, step=2.0, m_face='stone_dark', m_top
         o.bm.faces.new((a[k], a[k2], b[k2], b[k])).material_index = o.mi(mm[ctags[k]])
 
 
-def voussoirs(o, span, y_face, sign, depth=0.5, out=0.1, key=1.35, tones=('stone_b', 'stone_a'), m_key='stone_b'):
-    """Ring of wedge stones on one face (sign = +1 for the +Y face)."""
+def voussoirs(o, span, y_face, sign, depth=0.5, out=0.16, key=1.35, tones=('stone_v', 'stone_v2'), m_key='stone_v2'):
+    """Ring of separate wedge stones on one face (sign = +1 for the +Y face), one tone darker than the ashlar."""
     pts = span.pts
     nr = curve_normals(pts)
     nseg = len(pts) - 1
     mid = nseg // 2
     for i in range(nseg):
-        g = 0.035
+        g = 0.06
         p0 = V((pts[i][0], pts[i][1]))
         p1 = V((pts[i + 1][0], pts[i + 1][1]))
         q0 = p0.lerp(p1, g)
@@ -518,9 +531,10 @@ def voussoirs(o, span, y_face, sign, depth=0.5, out=0.1, key=1.35, tones=('stone
         hexa(o, quad, y_face - sign * depth, y_face + sign * out, m)
 
 
-def face_blocks(o, rr, y_face, sign, ok, x0, x1, z0, z1, bw=1.9, bh=0.85, tones=None, depth=0.11, skip=0.0):
-    """Ashlar blocks on a face y = y_face (sign +1 = +Y face). ok(x, z) -> bool tells where blocks may go."""
-    tones = tones or [('stone_a', 0.5), ('stone_c', 0.3), ('stone_b', 0.2)]
+def face_blocks(o, rr, y_face, sign, ok, x0, x1, z0, z1, bw=2.7, bh=1.5, tones=None, depth=0.11, skip=0.0):
+    """Ashlar blocks on a face y = y_face (sign +1 = +Y face), courses about 1.5 tall in two Slate tones.
+    ok(x, z) -> bool tells where blocks may go."""
+    tones = tones or [('stone_b', 0.5), ('stone_a', 0.5)]
     z = z0
     row = 0
     while z + bh * 0.6 < z1:
@@ -649,6 +663,90 @@ def wet_band(o, pts, z0=-0.6, z1=0.9, grow=0.06):
     vprism(o, g, z0, z1, 'stone_wet')
 
 
+def grow_pts(pts, grow):
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    out = []
+    for x, y in pts:
+        dx, dy = x - cx, y - cy
+        L = math.hypot(dx, dy) or 1
+        out.append((x + dx / L * grow, y + dy / L * grow))
+    return out
+
+
+def coursed(o, pts, z0, z1, h=1.5, tones=('stone_a', 'stone_c'), joint=0.09, grow=0.06, m_core='joint', top=None):
+    """Pier / buttress of coursed stone: a mortar core and courses about 1.5 tall in two tones, with recessed
+    joints between them."""
+    vprism(o, pts, z0, z1, m_core, top or m_core)
+    g = grow_pts(pts, grow)
+    z, k = z0, 0
+    while z < z1 - 0.2:
+        zt = min(z + h, z1)
+        vprism(o, g, z + (joint / 2 if k else 0), zt - (joint / 2 if zt < z1 else 0), tones[k % len(tones)],
+               top if zt >= z1 and top else tones[k % len(tones)])
+        z += h
+        k += 1
+
+
+def rect(cx, cy, sx, sy):
+    return [(cx - sx / 2, cy - sy / 2), (cx + sx / 2, cy - sy / 2), (cx + sx / 2, cy + sy / 2), (cx - sx / 2, cy + sy / 2)]
+
+
+def moss_band(o, rr, pts, z0=0.5, z1=1.3, grow=0.14, tongues=4, tmax=2.0):
+    """Moss (Grass) on the lowest 1-2 studs of a pier by the water: a band and a few tongues reaching higher."""
+    g = grow_pts(pts, grow)
+    vprism(o, g, z0, z1, 'moss')
+    n = len(g)
+    for k in range(tongues):
+        i = rr.randrange(n)
+        a, b = V((*g[i], 0)), V((*g[(i + 1) % n], 0))
+        t = rr.uniform(0.2, 0.8)
+        p = a.lerp(b, t)
+        d = (b - a)
+        if d.length < 0.6:
+            continue
+        d.normalize()
+        w = rr.uniform(0.5, 1.1)
+        hh = rr.uniform(0.4, tmax - z1 + 0.3)
+        q0, q1 = p - d * w / 2, p + d * w / 2
+        nrm = V((d.y, -d.x, 0)) * 0.04
+        hexa8(o, [(q0.x - nrm.x, q0.y - nrm.y, z1 - 0.05), (q1.x - nrm.x, q1.y - nrm.y, z1 - 0.05),
+                  (q1.x + nrm.x, q1.y + nrm.y, z1 - 0.05), (q0.x + nrm.x, q0.y + nrm.y, z1 - 0.05),
+                  (q0.x - nrm.x, q0.y - nrm.y, z1 + hh * 0.7), (q1.x - nrm.x, q1.y - nrm.y, z1 + hh * 0.5),
+                  (q1.x + nrm.x, q1.y + nrm.y, z1 + hh * 0.5), (q0.x + nrm.x, q0.y + nrm.y, z1 + hh)], 'moss')
+
+
+def soot_y(o, x, y_face, sign, z0, z1, w=0.9):
+    """Soot streak on a wall facing +-Y (sign = direction the face looks), widening upwards."""
+    yy = y_face + sign * 0.03
+    hexa8(o, [(x - w * 0.35, yy, z0), (x + w * 0.35, yy, z0), (x + w * 0.35, yy + sign * 0.03, z0),
+              (x - w * 0.35, yy + sign * 0.03, z0), (x - w / 2, yy, z1), (x + w / 2, yy, z1),
+              (x + w / 2, yy + sign * 0.03, z1), (x - w / 2, yy + sign * 0.03, z1)], 'soot')
+
+
+def soot_cap(o, x, y, z, r=0.75):
+    """Soot stain on the top of a pylon / pedestal under a lantern."""
+    o.cyl(Matrix.Translation((x, y, z + 0.015)), r, r * 0.8, 0.03, 6, 'soot')
+
+
+def tile(o, xa, xb, ya, yb, top, lift, m, bevel=0.0):
+    """One sett / slab on a sloped deck: a raised top (bevelled when bevel > 0, no hidden bottom)."""
+    za, zb = top(xa), top(xb)
+    if bevel <= 0:
+        o.face([(xa, ya, za + lift), (xb, ya, zb + lift), (xb, yb, zb + lift), (xa, yb, za + lift)], m)
+        return
+    ia, ib = xa + bevel, xb - bevel
+    lo = [o.bm.verts.new(p) for p in ((xa, ya, za - 0.02), (xb, ya, zb - 0.02), (xb, yb, zb - 0.02), (xa, yb, za - 0.02))]
+    zia, zib = top(ia) + lift, top(ib) + lift
+    hi = [o.bm.verts.new(p) for p in ((ia, ya + bevel, zia), (ib, ya + bevel, zib), (ib, yb - bevel, zib),
+                                      (ia, yb - bevel, zia))]
+    i = o.mi(m)
+    o.bm.faces.new(hi).material_index = i
+    for k in range(4):
+        k2 = (k + 1) % 4
+        o.bm.faces.new((lo[k], lo[k2], hi[k2], hi[k])).material_index = i
+
+
 class Ctx:
     """One bridge: main mesh + extra meshes, light markers, metadata for WPISY."""
 
@@ -726,13 +824,43 @@ def deck_paving(o, rr, x0, x1, top, half, strip=1.2, band_step=3.2, m='pave_b'):
 
 def flower_box(o, rr, x, y, z):
     o.box((x, y, z + 0.25), (1.6, 0.55, 0.5), 'wood')
-    for k in range(4):
-        o.ico(Matrix.Translation((x - 0.55 + k * 0.37, y + rr.uniform(-0.1, 0.1), z + 0.62)) @ Matrix.Scale(0.26, 4),
+    for k in range(3):
+        o.ico(Matrix.Translation((x - 0.45 + k * 0.45, y + rr.uniform(-0.1, 0.1), z + 0.62)) @ Matrix.Scale(0.26, 4),
               'apple' if (k + int(x)) % 3 else 'grain', 0, 0.15, k)
     o.box((x, y, z + 0.52), (1.5, 0.45, 0.1), 'moss')
 
 
 # ------------------------------------------------------------------------------------------------ 1. Most Kupiecki
+
+def attic_profile(t=0.75, h=1.2, plinth=0.32, out=0.12, cap=0.16, ridge=0.2, below=0.35):
+    """Full attic parapet: projecting plinth (cokół), plain body, overhanging coping with a gabled top (daszek).
+    Outer face at s=0, inner at s=-t; total height h + ridge."""
+    return [(out, -below), (out, plinth), (0, plinth + 0.08), (0, h - cap), (cap * 0.9, h - cap), (cap * 0.9, h),
+            (-t / 2, h + ridge), (-t - cap * 0.9, h), (-t - cap * 0.9, h - cap), (-t, h - cap), (-t, plinth + 0.08),
+            (-t - out, plinth), (-t - out, -below)]
+
+
+ATTIC_MATS = ['stone_c', 'stone_c', 'stone_a', 'stone_b', 'stone_b', 'stone_b', 'stone_b', 'stone_b', 'stone_b',
+              'stone_a', 'stone_c', 'stone_c', 'stone_c']
+
+
+def crate(o, rr, x, y, z, s=1.0, goods=None):
+    """Slatted crate (wood_c body, wood_b slats); goods: None, 'apple', 'grain'."""
+    o.box((x, y, z + 0.45 * s), (1.0 * s, 0.9 * s, 0.9 * s), 'wood_c')
+    for dz in (0.18, 0.72):
+        o.box((x, y, z + dz * s), (1.06 * s, 0.96 * s, 0.14 * s), 'wood_b')
+    if goods:
+        o.box((x, y, z + 0.88 * s), (0.86 * s, 0.76 * s, 0.08 * s), goods if goods != 'apple' else 'apple')
+        for j in range(2):
+            o.ico(Matrix.Translation((x + rr.uniform(-0.3, 0.3) * s, y + rr.uniform(-0.25, 0.25) * s, z + 0.98 * s)) @
+                  Matrix.Scale(0.17 * s, 4), goods, 0, 0.1, j)
+
+
+def sack(o, rr, x, y, z, s=1.0):
+    o.ico(Matrix.Translation((x, y, z + 0.42 * s)) @ Matrix.Diagonal((0.42 * s, 0.38 * s, 0.48 * s, 1)), 'sack', 1, 0.1,
+          rr.randrange(99))
+    o.cyl(Matrix.Translation((x, y, z + 0.92 * s)), 0.13 * s, 0.2 * s, 0.22 * s, 5, 'sack')
+
 
 def merchant():
     B = Ctx('city_bridge_merchant_01')
@@ -743,16 +871,16 @@ def merchant():
     X0, X1 = -L / 2, L / 2
     CH = 14.0   # channel half width (bulwark walls at +-14)
 
-    def top(x):
-        return 4.0 + (x - X0) / L * (3.0 - 4.0) + 2.6 * math.cos(math.pi * x / L) ** 2
+    def top(x):   # hump 4 -> 8 -> 3
+        return 4.0 + (x - X0) / L * (3.0 - 4.0) + 4.5 * math.cos(math.pi * x / L) ** 2
 
     def ground(x):
         return -0.6 if abs(x) < CH else (4.0 if x < 0 else 3.0)
 
-    spans = [Span(-CH, -8.5, 0.6, 'round', 0.85, 9, 0.95), Span(-5, 5, 0.6, 'round', 0.72, 13, 1.05),
-             Span(8.5, CH, 0.6, 'round', 0.85, 9, 0.95)]
-    piers = [(-8.5, -5.0), (5.0, 8.5)]
-    body(o, X0, X1, top, spans, W)
+    spans = [Span(-CH, -9.5, 0.6, 'round', 1.0, 9, 0.95), Span(-6, 6, 0.6, 'round', 0.9, 13, 1.05),
+             Span(9.5, CH, 0.6, 'round', 1.0, 9, 0.95)]
+    piers = [(-9.5, -6.0), (6.0, 9.5)]
+    body(o, X0, X1, top, spans, W, m_top='joint')
     for sgn in (-1, 1):
         yf = sgn * hw
         for s in spans:
@@ -765,10 +893,10 @@ def merchant():
             for a, b in bays:
                 if a - 0.1 < x < b + 0.1:
                     return False
-            return not any(s.inside(x, z, s.vw * 1.36 + 0.12) for s in spans)
-        face_blocks(o, rr, yf, sgn, ok, X0, X1, -0.6, 7.0)
-        # string course under the parapet
-        xs = samples(X0, X1, 2.0)
+            return not any(s.inside(x, z, s.vw * 1.36 + 0.14) for s in spans)
+        face_blocks(o, rr, yf, sgn, ok, X0, X1, -0.6, 8.5)
+        # string course under the attic
+        xs = samples(X0, X1, 3.0)
         sweep(o, side_path(xs, top, yf, sgn, -0.95), [(-0.1, 0), (0.22, 0), (0.22, 0.3), (0.12, 0.42), (-0.1, 0.42)],
               'stone_b')
     # piers: cutwaters both sides carrying refuges (wykusze) at deck level
@@ -781,41 +909,49 @@ def merchant():
                   (pb + 0.1, yf)]
             if sgn < 0:
                 cw = list(reversed(cw))
-            vprism(o, cw, -3.0, 2.9, 'stone_c')
-            wet_band(o, cw)
+            coursed(o, cw, -3.0, 2.9, tones=('stone_a', 'stone_c'))
+            wet_band(o, cw, -0.6, 0.6, 0.1)
+            moss_band(o, rr, cw, 0.45, 1.25, tongues=2)
             # corbelled refuge: three stepped courses, then the bay wall up to the deck
             bay = [(pa - 0.35, yf), (pa - 0.35, yf + sgn * 2.0), (xc, yf + sgn * 3.55), (pb + 0.35, yf + sgn * 2.0),
                    (pb + 0.35, yf)]
             if sgn < 0:
                 bay = list(reversed(bay))
             vprism(o, cw, 2.9, 3.3, 'stone_b')
-            vprism(o, bay, 3.3, zt, 'stone_a', 'pave_b')
-            vprism(o, [(x, y + 0.0) for x, y in bay], 3.3, 3.62, 'stone_b')
-            # bay parapet
+            coursed(o, bay, 3.62, zt - 0.05, tones=('stone_b', 'stone_a'), grow=0.05, top='pave_b')
+            vprism(o, bay, 3.3, 3.62, 'stone_b')
+            # bay attic
             path = [(pa - 0.35, yf, zt), (pa - 0.35, yf + sgn * 2.0, zt), (xc, yf + sgn * 3.55, zt),
                     (pb + 0.35, yf + sgn * 2.0, zt), (pb + 0.35, yf, zt)]
             if sgn < 0:
                 path = list(reversed(path))
-            sweep(o, path, parapet_profile(0.7, 1.15), PARAPET_MATS)
-            # bench and lamp post in the refuge
+            sweep(o, path, attic_profile(0.7), ATTIC_MATS)
+            # bench and lamp post in the refuge; soot on the attic behind the lantern
             bench(o, xc, yf + sgn * 1.25, zt, 'x', 2.6)
-            p = lamp_post(o, xc, yf + sgn * 2.55, zt, 4.6)
+            p = lamp_post(o, xc, yf + sgn * 2.45, zt, 4.6)
             B.light(p)
+            soot_cap(o, xc, yf + sgn * 2.45, zt + 0.6, 0.55)
+            o.box((xc, yf + sgn * 2.45, zt + 0.02), (1.5, 1.2, 0.04), 'soot')
             # moss on the corbel
-            for k in range(3):
-                o.box((xc + rr.uniform(-1.4, 1.4), yf + sgn * rr.uniform(1.0, 2.6), 2.95 + rr.uniform(0, 0.1)),
+            for k in range(2):
+                o.box((xc + rr.uniform(-1.2, 1.2), yf + sgn * rr.uniform(1.0, 2.6), 2.95 + rr.uniform(0, 0.1)),
                       (rr.uniform(0.6, 1.2), rr.uniform(0.4, 0.8), 0.12), 'moss')
-    # main parapets (gaps at refuges)
+    # main attics (gaps at refuges) with pilasters on the road side
     for sgn in (-1, 1):
         yf = sgn * hw
         cuts = [(X0, piers[0][0] - 0.35), (piers[0][1] + 0.35, piers[1][0] - 0.35), (piers[1][1] + 0.35, X1)]
         for a, b in cuts:
-            xs = samples(a, b, 2.0)
-            sweep(o, side_path(xs, top, yf, sgn), parapet_profile(0.75, 1.2), PARAPET_MATS)
-        # paving border along the parapet foot
-        xs = samples(X0 + 1.2, X1 - 1.2, 2.0)
-        sweep(o, side_path(xs, top, yf - sgn * 0.75, sgn), [(-0.9, -0.05), (0, -0.05), (0, 0.05), (-0.9, 0.05)],
-              'pave_b')
+            xs = samples(a, b, 3.0)
+            sweep(o, side_path(xs, top, yf, sgn), attic_profile(0.75), ATTIC_MATS)
+            x = a + 2.0
+            while x < b - 1.0:
+                if abs(x) > 3.3:     # not behind the stalls
+                    z = top(x)
+                    o.box((x, yf - sgn * 0.84, z + 0.6), (0.55, 0.2, 0.9), 'stone_a')
+                x += 5.0
+        # kerb along the attic foot
+        xs = samples(X0 + 1.2, X1 - 1.2, 3.0)
+        sweep(o, side_path(xs, top, yf - sgn * 0.75, sgn), [(-0.6, -0.05), (0, -0.05), (0, 0.1), (-0.6, 0.1)], 'pave_b')
     # end pylons: lanterns on the market (east) end, stone balls on the island end
     for sgn in (-1, 1):
         for ex in (X0 + 0.9, X1 - 0.9):
@@ -828,14 +964,29 @@ def merchant():
             if ex > 0:
                 lantern_head(o, V((ex, y, zt + 2.88)), 1.15)
                 B.light((ex, y, zt + 3.6))
+                soot_cap(o, ex, y, zt + 2.875, 0.85)
             else:
-                o.ico(Matrix.Translation((ex, y, zt + 3.45)) @ Matrix.Scale(0.62, 4), 'stone_b', 1, 0.03, 3)
+                o.ico(Matrix.Translation((ex, y, zt + 3.45)) @ Matrix.Scale(0.62, 4), 'stone_b', 0, 0.03, 3)
                 o.box((ex, y, zt + 2.95), (0.8, 0.8, 0.2), 'stone_b')
-    deck_paving(o, rr, X0 + 0.5, X1 - 0.5, top, hw - 1.6)
+    # roadway of setts (about 1.5) in three tones, running bond, on a dark joint bed
+    hr = hw - 0.75 - 0.6
+    x = X0 + 0.3
+    row = 0
+    while x < X1 - 0.5:
+        xb = min(x + 1.5, X1 - 0.3)
+        y = -hr - (0.75 if row % 2 else 0.0)
+        while y < hr - 0.2:
+            ya, yb = max(y, -hr), min(y + rr.uniform(1.3, 1.7), hr)
+            if yb - ya > 0.5 and not (abs((x + xb) / 2) < 3.0 and abs((ya + yb) / 2) > hw - 4.0):
+                tile(o, x + 0.06, xb - 0.06, ya + 0.06, yb - 0.06, top, 0.09,
+                     pick(rr, [('cob_a', 0.36), ('cob_b', 0.38), ('cob_c', 0.26)]), 0.12)
+            y = yb
+        x = xb
+        row += 1
     for sgn in (-1, 1):
-        for fx in (-15.5, -11.0, 11.0, 15.5):
-            flower_box(o, rr, fx, sgn * (hw - 0.38), top(fx) + 1.2)
-    # two market stalls on the crown (one cloth, one fruit), against the parapets
+        for fx in (-13.0, 13.0):
+            flower_box(o, rr, fx, sgn * (hw - 0.38), top(fx) + 1.33)
+    # two market stalls on the crown (one cloth, one food), against the attics
     for sgn, kind in ((1, 'cloth'), (-1, 'food')):
         stall(o, rr, 0.0, sgn * (hw - 0.75), sgn, top(0.0), kind)
     # stairs down to the water at the east end (downstream), along the bulwark wall
@@ -852,47 +1003,72 @@ def merchant():
 
 
 def stall(o, rr, x, y, sgn, z, kind):
-    """Market stall against a parapet; front faces the road (towards -sgn*Y)."""
-    w, d = 5.4, 2.8
+    """Market stall against the attic; front faces the road (towards -sgn*Y). Awning at 7 over the deck."""
+    w, d = 5.6, 3.0
     yb = y - sgn * 0.2
     yf = y - sgn * d
+    ZA, ZB = 7.2, 6.3          # awning back / front heights over the deck
     for xx in (x - w / 2 + 0.2, x + w / 2 - 0.2):
-        for yy, h in ((yb, 3.9), (yf, 3.1)):
-            o.box((xx, yy, z + h / 2), (0.26, 0.26, h), 'wood')
+        for yy, h in ((yb, ZA), (yf, ZB)):
+            o.box((xx, yy, z + h / 2), (0.3, 0.3, h), 'wood')
+        # knee braces under the awning
+        for yy, h, s2 in ((yb, ZA, -sgn), (yf, ZB, sgn)):
+            a = V((xx, yy, z + h - 1.3))
+            bq = V((xx, yy + s2 * 0.9, z + h - 0.15))
+            dd = bq - a
+            rot = V((0, 0, 1)).rotation_difference(dd.normalized()).to_matrix()
+            o.box((a + bq) / 2, (0.16, 0.16, dd.length), 'wood', rot)
+    o.box((x, (yb + yf) / 2, z + ZA - 0.55), (0.2, d, 0.22), 'wood')
     o.box((x, yf + sgn * 0.35, z + 0.55), (w - 0.3, 0.9, 1.1), 'wood_b')
     o.box((x, yf + sgn * 0.35, z + 1.15), (w - 0.1, 1.1, 0.12), 'wood')
     # striped awning, sloped from the back (high) to the front (low), overhanging the front
     n = 6
     for k in range(n):
-        x0 = x - w / 2 - 0.1 + (w + 0.2) * k / n
-        x1 = x - w / 2 - 0.1 + (w + 0.2) * (k + 1) / n
-        ya, yb2 = yb + sgn * 0.1, yf - sgn * 0.6
-        za, zb = z + 4.0, z + 3.0
+        x0 = x - w / 2 - 0.2 + (w + 0.4) * k / n
+        x1 = x - w / 2 - 0.2 + (w + 0.4) * (k + 1) / n
+        ya, yb2 = yb + sgn * 0.1, yf - sgn * 0.9
+        za, zb = z + ZA + 0.1, z + ZB - 0.1
         m = 'cloth' if k % 2 == 0 else 'canvas'
         hexa8(o, [(x0, ya, za), (x1, ya, za), (x1, yb2, zb), (x0, yb2, zb),
                   (x0, ya, za + 0.1), (x1, ya, za + 0.1), (x1, yb2, zb + 0.1), (x0, yb2, zb + 0.1)], m)
         # scalloped valance
-        hexa8(o, [(x0, yb2, zb - 0.45), (x1, yb2, zb - 0.45), (x1, yb2 + sgn * 0.06, zb - 0.45),
-                  (x0, yb2 + sgn * 0.06, zb - 0.45), (x0, yb2, zb), (x1, yb2, zb), (x1, yb2 + sgn * 0.06, zb),
+        hexa8(o, [(x0, yb2, zb - 0.6), (x1, yb2, zb - 0.6), (x1, yb2 + sgn * 0.06, zb - 0.6),
+                  (x0, yb2 + sgn * 0.06, zb - 0.6), (x0, yb2, zb), (x1, yb2, zb), (x1, yb2 + sgn * 0.06, zb),
                   (x0, yb2 + sgn * 0.06, zb)], m)
     zc = z + 1.21
+    # goods: crates and sacks around the stall on the deck
+    xr, xl = x + w / 2 + 0.75, x - w / 2 - 0.75
     if kind == 'food':
         for k, xx in enumerate((x - 1.6, x, x + 1.6)):
             o.box((xx, yf + sgn * 0.35, zc + 0.2), (1.2, 0.8, 0.4), 'wood_c')
-            for j in range(4):
+            for j in range(3):
                 o.ico(Matrix.Translation((xx + rr.uniform(-0.4, 0.4), yf + sgn * (0.35 + rr.uniform(-0.2, 0.2)),
                                           zc + 0.5)) @ Matrix.Scale(0.22, 4), 'apple' if k != 1 else 'grain', 0, 0.1, j)
-        o.cyl(Matrix.Translation((x + w / 2 + 0.6, yb - sgn * 0.6, z + 0.7)), 0.55, 0.55, 1.4, 8, 'wood_b')
-        o.ico(Matrix.Translation((x - w / 2 - 0.7, yb - sgn * 0.7, z + 0.5)) @ Matrix.Diagonal((0.6, 0.5, 0.55, 1)),
-              'sack', 1, 0.12, 4)
+        o.cyl(Matrix.Translation((xr, yb - sgn * 0.7, z + 0.7)), 0.55, 0.55, 1.4, 8, 'wood_b')
+        o.cyl(Matrix.Translation((xr, yb - sgn * 0.7, z + 1.4)), 0.5, 0.5, 0.06, 8, 'grain')
+        crate(o, rr, xr, yb - sgn * 2.0, z, 1.0, 'apple')
+        crate(o, rr, xl, yb - sgn * 0.6, z, 1.0)
+        crate(o, rr, xl, yb - sgn * 0.6, z + 0.9, 0.9, 'grain')
+        crate(o, rr, xl + 0.2, yb - sgn * 1.75, z, 0.85, 'apple')
+        for k in range(3):
+            sack(o, rr, x - 1.6 + k * 1.3, yb - sgn * 0.6, z, 1.0)
+        sack(o, rr, xl - 0.4, yb - sgn * 2.7, z, 0.9)
     else:
         for k, (xx, m) in enumerate(((x - 1.7, 'cloth'), (x - 0.5, 'cloth_b'), (x + 0.6, 'canvas'),
                                      (x + 1.7, 'cloth_b'))):
             o.box((xx, yf + sgn * 0.35, zc + 0.12 + 0.05 * k), (0.95, 0.7, 0.24 + 0.1 * k), m)
-        o.box((x, yb - sgn * 0.15, z + 2.6), (w - 0.6, 0.06, 1.6), 'cloth_b')   # hanging cloth at the back
-        o.box((x + w / 2 + 0.6, yb - sgn * 0.7, z + 0.5), (1.0, 1.0, 1.0), 'wood_c')
-        o.box((x + w / 2 + 0.6, yb - sgn * 0.7, z + 1.25), (0.8, 0.8, 0.5), 'wood_b')
-
+        o.box((x, yb - sgn * 0.15, z + 3.2), (w - 0.6, 0.06, 2.4), 'cloth_b')   # hanging cloth at the back
+        o.box((x, yb - sgn * 0.2, z + 4.5), (w - 0.6, 0.08, 0.1), 'wood')
+        crate(o, rr, xr, yb - sgn * 0.7, z, 1.0)
+        crate(o, rr, xr, yb - sgn * 0.7, z + 0.9, 0.85)
+        crate(o, rr, xr - 0.1, yb - sgn * 1.9, z, 0.9)
+        crate(o, rr, xl, yb - sgn * 0.7, z, 1.0)
+        for k in range(2):
+            sack(o, rr, xl - 0.2 + k * 0.1, yb - sgn * (1.8 + k * 0.9), z, 0.95)
+        # bolts of cloth leaning on the crates
+        for k, m in enumerate(('cloth', 'canvas', 'cloth_b')):
+            o.cyl(Matrix.Translation((xr + 0.75, yb - sgn * (0.4 + k * 0.45), z + 0.9)) @ Matrix.Rotation(0.18, 4, 'X'),
+                  0.2, 0.2, 1.8, 6, m)
 
 
 # ------------------------------------------------------------------------------------------------ 2. Most Królewski
@@ -904,9 +1080,10 @@ def lbox(o, M, c, size, m, rot=None):
     o.box(M @ V(c), size, m, R)
 
 
-def guardian(o, x, y, z, face_sign):
-    """Stone guardian (about 5.4 tall) on its plinth at z; looks towards -Y if face_sign < 0 else +Y."""
-    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(0.0 if face_sign < 0 else math.pi, 4, 'Z')
+def guardian(o, x, y, z, face_sign, sc=1.0):
+    """Stone guardian (about 5.4 * sc tall) on its plinth at z; looks towards -Y if face_sign < 0 else +Y."""
+    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(0.0 if face_sign < 0 else math.pi, 4, 'Z') @ \
+        Matrix.Scale(sc, 4)
     S = 'statue'
     lbox(o, M, (0, 0, 0.25), (1.7, 1.7, 0.5), 'stone_b')
     o.cyl(M @ Matrix.Translation((0, 0, 1.7)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'), 0.95, 0.66, 2.4, 4, S)
@@ -959,6 +1136,28 @@ def balustrade(o, rr, xs, top, yf, sgn, skips, bal_step=0.85, h=1.55):
         x += bal_step
 
 
+def sun_relief(o, x, y_face, sgn, z, r=0.95, m='gold', rays=8):
+    """Sun ornament on a face looking +-Y: a disc and pointed rays, standing proud of the wall."""
+    y0, y1 = y_face + sgn * 0.05, y_face + sgn * 0.2
+    M = Matrix.Translation((x, (y0 + y1) / 2, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+    o.cyl(M, r * 0.48, r * 0.48, abs(y1 - y0) + 0.06, 8, m)
+    for k in range(rays):
+        a = 2 * math.pi * k / rays + math.pi / rays
+        L = r if k % 2 == 0 else r * 0.78
+        c, sn = math.cos(a), math.sin(a)
+        tip = (x + L * c, z + L * sn)
+        b0 = (x + r * 0.42 * c - 0.2 * sn, z + r * 0.42 * sn + 0.2 * c)
+        b1 = (x + r * 0.42 * c + 0.2 * sn, z + r * 0.42 * sn - 0.2 * c)
+        vs0 = [o.bm.verts.new((px, y0, pz)) for px, pz in (b0, b1, tip)]
+        vs1 = [o.bm.verts.new((px, y1 - sgn * 0.04, pz)) for px, pz in (b0, b1, tip)]
+        i = o.mi(m)
+        o.bm.faces.new(vs0).material_index = i
+        o.bm.faces.new(list(reversed(vs1))).material_index = i
+        for j in range(3):
+            j2 = (j + 1) % 3
+            o.bm.faces.new((vs0[j], vs0[j2], vs1[j2], vs1[j])).material_index = i
+
+
 def royal():
     B = Ctx('city_bridge_royal_01')
     o = B.main
@@ -1003,8 +1202,9 @@ def royal():
                   (pb + 0.05, yf)]
             if sgn < 0:
                 cw = list(reversed(cw))
-            vprism(o, cw, -3.0, 2.6, 'stone_c')
-            wet_band(o, cw)
+            coursed(o, cw, -3.0, 2.6, tones=('stone_a', 'stone_c'))
+            wet_band(o, cw, -0.6, 0.6, 0.1)
+            moss_band(o, rr, cw, 0.45, 1.3, tongues=2)
             cap = [(pa + 0.15, yf), (pa + 0.15, yf + sgn * 0.9), (xc, yf + sgn * 1.6), (pb - 0.15, yf + sgn * 0.9),
                    (pb - 0.15, yf)]
             if sgn < 0:
@@ -1012,25 +1212,31 @@ def royal():
             vprism(o, cw, 2.6, 2.9, 'stone_b')
             vprism(o, cap, 2.9, 3.5, 'stone_b')
             # pilaster up the face
-            o.box((xc, yf + sgn * 0.45, (3.0 + zt - 0.6) / 2), (pb - pa - 0.2, 0.9, zt - 0.6 - 3.0), 'stone_a')
+            coursed(o, rect(xc, yf + sgn * 0.45, pb - pa - 0.2, 0.9), 3.5, zt - 0.6, tones=('stone_b', 'stone_a'))
             o.box((xc, yf + sgn * 0.5, zt - 0.45), (pb - pa + 0.3, 1.2, 0.5), 'stone_b')
             # pedestal above the balustrade
             ped_y = yf + sgn * 0.0
             o.box((xc, ped_y, zt + 1.0), (pb - pa - 0.1, 2.0, 2.4), 'stone_a')
             o.box((xc, ped_y, zt + 2.3), (pb - pa + 0.3, 2.3, 0.35), 'stone_b')
             o.box((xc, ped_y, zt - 0.05), (pb - pa + 0.2, 2.2, 0.3), 'stone_c')
-            guardian(o, xc, ped_y, zt + 2.47, -sgn)
-            banner(o, xc, yf + sgn * 1.12, zt - 0.75, 1.9, 4.6, 'y')
+            guardian(o, xc, ped_y, zt + 2.47, -sgn, 1.3)
+            banner(o, xc, yf + sgn * 1.2, zt - 0.75, 1.9, 6.1, 'y')
             if idx == 1:
                 p = bracket_lantern(o, xc, ped_y - sgn * 1.0, zt + 2.0, 0, -sgn)
                 B.light(p)
+                soot_y(o, xc, ped_y - sgn * 1.0, -sgn, zt + 1.2, zt + 2.15, 1.0)
+                o.box((xc, ped_y - sgn * 2.1, zt + 0.02), (1.3, 1.1, 0.04), 'soot')
+    # sun ornament on the keystone of the middle arch, both faces
+    mid = spans[1]
+    for sgn in (-1, 1):
+        sun_relief(o, 0.0, sgn * (hw + 0.16), sgn, mid.crown() + 0.75, 1.05)
     # balustrades
     for sgn in (-1, 1):
         yf = sgn * hw
         xs = samples(X0, X1, 4.0, [-CH, XT])
         skips = [(pa - 0.2, pb + 0.2) for pa, pb in piers] + [(X0, X0 + 1.0), (-CH - 1.0, -CH + 0.9), (X1 - 1.0, X1)]
-        balustrade(o, rr, xs, top, yf, sgn, skips, bal_step=0.95)
-    deck_paving(o, rr, X0 + 0.5, XT - 0.3, top, hw - 0.9, 1.0, 3.6)
+        balustrade(o, rr, xs, top, yf, sgn, skips, bal_step=1.2)
+    deck_paving(o, rr, X0 + 0.5, XT - 0.3, top, hw - 0.9, 1.0, 4.5)
     # stairs (centre) and ramps (sides) down to the island
     run = (X1 - XT) / 7
     for k in range(7):
@@ -1051,19 +1257,21 @@ def royal():
         o.box((X1 - 0.8, y, 4.0 + 2.75), (1.9, 1.9, 0.3), 'stone_b')
         lantern_head(o, V((X1 - 0.8, y, 4.0 + 2.9)), 1.15)
         B.light((X1 - 0.8, y, 4.0 + 3.6))
+        soot_cap(o, X1 - 0.8, y, 4.0 + 2.9, 0.8)
         o.box((-CH - 0.2, y, 14.0 + 1.5), (1.7, 1.7, 3.0), 'stone_a')
         o.box((-CH - 0.2, y, 14.0 + 3.15), (2.0, 2.0, 0.3), 'stone_b')
         o.ico(Matrix.Translation((-CH - 0.2, y, 14.0 + 3.9)) @ Matrix.Scale(0.6, 4), 'stone_b', 1, 0.03, 5)
         diamond(o, (-CH - 0.2, y - sgn * 0.86, 14.0 + 1.7), 'y', 0.9, -sgn * 0.06, 'gold')
         p = lamp_post(o, -21.0, sgn * (hw - 1.2), 14.0, 4.8)
         B.light(p)
+        o.box((-21.0, sgn * (hw - 1.2), 14.02), (1.6, 1.6, 0.04), 'soot')
         # tall banner poles at the west end
         px = X0 + 1.6
         o.box((px, y, 14.0 + 0.4), (1.2, 1.2, 0.8), 'stone_dark')
-        o.cyl(Matrix.Translation((px, y, 14.0 + 6.8)), 0.14, 0.12, 12.0, 6, 'metal')
-        o.box((px, y, 14.0 + 12.4), (0.16, 3.0, 0.16), 'metal')
-        o.ico(Matrix.Translation((px, y, 14.0 + 13.0)) @ Matrix.Scale(0.28, 4), 'gold', 0, 0.0, 1)
-        banner(o, px + 0.2, y, 14.0 + 12.3, 2.6, 6.6, 'x')
+        o.cyl(Matrix.Translation((px, y, 14.0 + 7.55)), 0.14, 0.12, 13.5, 6, 'metal')
+        o.box((px, y, 14.0 + 13.9), (0.16, 3.0, 0.16), 'metal')
+        o.ico(Matrix.Translation((px, y, 14.0 + 14.5)) @ Matrix.Scale(0.28, 4), 'gold', 0, 0.0, 1)
+        banner(o, px + 0.2, y, 14.0 + 13.8, 2.6, 8.1, 'x')
     B.info = dict(L=L, W=W, z_west=14.0, z_east=4.0, deck_max=14.0, channel=2 * CH,
                   note='stairs + ramps x 18..28 from 7.5 to 4 (island)')
     return B
@@ -1094,6 +1302,28 @@ def voussoirs_x(o, pts, x_face, sign, vw, depth=0.5, out=0.12, tones=('stone_b',
         lo = [V((x_face - sign * depth, q.x, q.y)) for q in quad]
         hi = [V((x_face + sign * out, q.x, q.y)) for q in quad]
         hexa8(o, [*lo, *hi], tones[i % 2])
+
+
+def izbica(o, rr, pa, pb, yf, sgn, length, zc, ztop):
+    """Triangular cutwater (izbica) on a pier face: coursed prism to zc and a wedge cap sloping from the wall
+    (ztop) down to the tip."""
+    xc = (pa + pb) / 2
+    plan = [(pa, yf), (pa, yf + sgn * 0.6), (xc, yf + sgn * length), (pb, yf + sgn * 0.6), (pb, yf)]
+    if sgn < 0:
+        plan = list(reversed(plan))
+    coursed(o, plan, -3.0, zc, tones=('stone_a', 'stone_c'))
+    wet_band(o, plan, -0.6, 0.6, 0.1)
+    moss_band(o, rr, plan, 0.45, 1.3, tongues=2)
+    g = 0.12
+    b = [V((pa - g, yf, zc)), V((pa - g, yf + sgn * 0.6, zc)), V((xc, yf + sgn * (length + g * 1.4), zc)),
+         V((pb + g, yf + sgn * 0.6, zc)), V((pb + g, yf, zc))]
+    t0, t4, t2 = V((pa - g, yf, ztop)), V((pb + g, yf, ztop)), V((xc, yf + sgn * (length + g * 1.4), zc + 0.25))
+    bv = [o.bm.verts.new(p) for p in b]
+    T0, T4, T2 = (o.bm.verts.new(p) for p in (t0, t4, t2))
+    i = o.mi('stone_b')
+    for f in ((bv[0], bv[1], T0), (T0, bv[1], bv[2], T2), (T4, T2, bv[2], bv[3]), (bv[4], T4, bv[3]),
+              (bv[0], T0, T4, bv[4]), (T0, T2, T4), tuple(bv)):
+        o.bm.faces.new(f).material_index = i
 
 
 def castle():
@@ -1127,7 +1357,7 @@ def castle():
     for sgn in (-1, 1):
         yf = sgn * hw
         for s in spans:
-            voussoirs(o, s, yf, sgn, tones=('stone_b', 'stone_a', 'stone_c'), m_key='stone_b')
+            voussoirs(o, s, yf, sgn)
 
         def ok(x, z):
             if z > top(x) - 1.6 or z < ground(x):
@@ -1136,7 +1366,7 @@ def castle():
                 if a - 0.75 < x < b + 0.75:
                     return False
             return not any(s.inside(x, z, s.vw + 0.12) for s in spans)
-        face_blocks(o, rr, yf, sgn, ok, -CH - 1, X1, -0.6, 14.0, bw=2.2, bh=1.0)
+        face_blocks(o, rr, yf, sgn, ok, -CH - 1, X1, -0.6, 14.0, bw=3.0)
         xs = samples(X0 + 5.5, X1, 5.5, [-CH])
         # corbel table: string course and corbels under the battlements
         sweep(o, side_path(xs, top, yf, sgn, -1.55), [(-0.1, 0), (0.18, 0), (0.18, 0.3), (-0.1, 0.3)], 'stone_b')
@@ -1144,35 +1374,29 @@ def castle():
         while x < X1 - 0.8:
             if not any(a - 0.8 < x < b + 0.8 for a, b in piers):
                 o.box((x, yf + sgn * 0.22, top(x) - 0.85), (0.5, 0.45, 0.8), 'stone_b')
-            x += 2.0
+            x += 3.5
         # battlement wall (overhangs the corbels) and merlons
         sweep(o, side_path(xs, top, yf + sgn * 0.42, sgn), [(0, -0.6), (0, 1.0), (-1.1, 1.0), (-1.1, -0.35)],
               ['stone_a', 'stone_b', 'stone_a', 'stone_a'])
         x = X0 + 6.0
-        while x < X1 - 1.2:
+        while x < X1 - 1.0:
             if not any(a - 0.9 < x < b + 0.9 for a, b in piers):
-                x1 = x + 1.15
+                x1 = x + 0.9
                 y_o, y_i = yf + sgn * 0.42, yf + sgn * 0.42 - sgn * 1.1
                 slope_box(o, x, x1, min(y_o, y_i), max(y_o, y_i), top(x) + 0.95, top(x1) + 0.95, top(x) + 2.0,
                           top(x1) + 2.0, 'stone_a' if rr.random() < 0.6 else 'stone_c')
-            x += 2.1
-    deck_paving(o, rr, -26.0, X1 - 1.5, top, hw - 0.75, 0.9, 4.0)
+            x += 1.5
+    deck_paving(o, rr, -26.0, X1 - 1.5, top, hw - 0.75, 0.9, 8.0)
     # piers: cutwaters, tall buttresses that end in small bartizans (lamp holders) above the battlements
     for idx, (pa, pb) in enumerate(piers):
         xc = (pa + pb) / 2
         zt = top(xc)
         for sgn in (-1, 1):
             yf = sgn * hw
-            cw = [(pa - 0.05, yf), (pa - 0.05, yf + sgn * 1.0), (xc, yf + sgn * 2.3), (pb + 0.05, yf + sgn * 1.0),
-                  (pb + 0.05, yf)]
-            if sgn < 0:
-                cw = list(reversed(cw))
-            vprism(o, cw, -3.0, 2.4, 'stone_c')
-            wet_band(o, cw)
-            o.cyl(Matrix.Translation((xc, yf + sgn * 1.05, 2.9)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'), 1.25, 0.2, 1.0,
-                  4, 'stone_b')
-            # buttress up the face
-            o.box((xc, yf + sgn * 0.4, (2.4 + zt - 1.2) / 2), (1.3, 0.8, zt - 1.2 - 2.4), 'stone_a')
+            # triangular cutwaters upstream and downstream
+            izbica(o, rr, pa - 0.05, pb + 0.05, yf, sgn, 3.3, 4.2, 6.2)
+            # coursed buttress up the face
+            coursed(o, rect(xc, yf + sgn * 0.4, 1.3, 0.8), 4.2, zt - 1.2, tones=('stone_b', 'stone_a'))
             # bartizan: corbelled square turret over the battlements
             o.box((xc, yf + sgn * 0.55, zt - 1.0), (2.0, 1.5, 0.5), 'stone_b')
             o.box((xc, yf + sgn * 0.3, zt + 0.55), (2.4, 1.9, 2.6), 'stone_a')
@@ -1182,13 +1406,16 @@ def castle():
             if idx != 1:
                 p = bracket_lantern(o, xc, yf - sgn * 0.68, zt + 2.3, 0, -sgn)
                 B.light(p)
+                soot_y(o, xc, yf - sgn * 0.68, -sgn, zt + 1.2, zt + 2.2, 0.9)
             else:
                 banner(o, xc, yf + sgn * 1.32, zt - 0.2, 1.7, 5.4, 'y')
     # gatehouse on the high bank
     gx0, gx1 = -31.5, -26.5
     GY = 9.5
-    gate = arch_curve(-3.6, 3.6, 14.0 + 4.4, 'pointed', 0.8, 10)
-    out = [(-GY, 10.0), (-3.6, 10.0)] + gate + [(3.6, 10.0), (GY, 10.0), (GY, 25.0), (-GY, 25.0)]
+    GS = 14.0 + 5.0                      # springing: passage 7.2 wide, about 10.3 clear
+    GT = 27.0                            # gatehouse wall top
+    gate = arch_curve(-3.6, 3.6, GS, 'pointed', 0.8, 10)
+    out = [(-GY, 10.0), (-3.6, 10.0)] + gate + [(3.6, 10.0), (GY, 10.0), (GY, GT), (-GY, GT)]
     gate_out = []
     for p in out:
         if not gate_out or (abs(gate_out[-1][0] - p[0]) > 1e-4 or abs(gate_out[-1][1] - p[1]) > 1e-4):
@@ -1198,66 +1425,89 @@ def castle():
         voussoirs_x(o, gate, xf, sg, 1.0)
         # ashlar on the gate faces
         def okg(y, z):
-            if abs(y) < 3.6 + 1.15 and z < 14.0 + 4.4 + pointed_apex(7.2, 0.8) + 1.2:
+            if abs(y) < 3.6 + 1.15 and z < GS + pointed_apex(7.2, 0.8) + 1.2:
                 return False
-            return 14.0 < z < 24.4
+            return 14.0 < z < GT - 0.6
         rg = random.Random(7 if sg > 0 else 8)
         zz, row = 14.05, 0
-        while zz < 24.2:
+        while zz < GT - 0.8:
             yy = -GY + (0.0 if row % 2 else -0.9)
             while yy < GY:
-                wd = rg.uniform(1.6, 2.6)
+                wd = rg.uniform(2.2, 3.2)
                 ya, yb = max(yy, -GY + 0.05), min(yy + wd, GY - 0.05)
-                if yb - ya > 0.5 and all(okg(cy, cz) for cy, cz in ((ya, zz), (yb, zz), (ya, zz + 0.9), (yb, zz + 0.9))):
-                    m = pick(rg, [('stone_a', 0.5), ('stone_c', 0.3), ('stone_b', 0.2)])
+                if yb - ya > 0.5 and all(okg(cy, cz) for cy, cz in ((ya, zz), (yb, zz), (ya, zz + 1.4), (yb, zz + 1.4))):
+                    m = pick(rg, [('stone_b', 0.5), ('stone_a', 0.5)])
                     lo = [V((xf - sg * 0.05, ya + 0.07, zz + 0.07)), V((xf - sg * 0.05, yb - 0.07, zz + 0.07)),
-                          V((xf - sg * 0.05, yb - 0.07, zz + 0.88)), V((xf - sg * 0.05, ya + 0.07, zz + 0.88))]
+                          V((xf - sg * 0.05, yb - 0.07, zz + 1.38)), V((xf - sg * 0.05, ya + 0.07, zz + 1.38))]
                     hi = [p + V((sg * rg.uniform(0.07, 0.14), 0, 0)) for p in lo]
                     hexa8(o, [*lo, *hi], m)
                 yy += wd
-            zz += 0.95
+            zz += 1.45
             row += 1
     # merlons on the gate top
-    for k in range(9):
-        y = -GY + 0.6 + k * (2 * GY - 1.2) / 8
+    for k in range(8):
+        y = -GY + 0.6 + k * (2 * GY - 1.2) / 7
         for xf in (gx0 + 0.45, gx1 - 0.45):
-            o.box((xf, y, 25.6), (0.9, 1.15, 1.2), 'stone_a')
-    o.box(((gx0 + gx1) / 2, 0, 25.12), (gx1 - gx0 + 0.6, 2 * GY + 0.6, 0.25), 'stone_b')
-    # portcullis (raised) and coat of arms
-    for k in range(9):
-        y = -3.0 + k * 0.75
-        zb = 20.2 if abs(y) < 2.0 else 18.9
-        o.box((gx1 - 1.0, y, (zb + 22.6) / 2), (0.14, 0.14, 22.6 - zb), 'metal')
-    for z in (20.8, 21.8):
-        o.box((gx1 - 1.0, 0, z), (0.12, 6.4, 0.12), 'metal')
-    diamond(o, (gx1 + 0.12, 0, 23.75), 'x', 1.6, 0.08, 'gold')
-    diamond(o, (gx1 + 0.2, 0, 23.75), 'x', 1.15, 0.08, 'cloth')
+            o.box((xf, y, GT + 0.6), (0.9, 1.15, 1.2), 'stone_a')
+    o.box(((gx0 + gx1) / 2, 0, GT + 0.12), (gx1 - gx0 + 0.6, 2 * GY + 0.6, 0.25), 'stone_b')
+    # portcullis (brona), half lowered, behind the outer arch: iron lattice with spiked bottom, in stone grooves
+
+    def intrados(y):
+        best = GS
+        for (y0, z0), (y1, z1) in zip(gate, gate[1:]):
+            if min(y0, y1) <= y <= max(y0, y1) and y1 != y0:
+                best = z0 + (z1 - z0) * (y - y0) / (y1 - y0)
+        return best
+    px_ = gx1 - 0.7
+    zbot = 14.0 + 4.2
+    for k in range(10):
+        y = -3.15 + k * 0.7
+        ztop = intrados(y) - 0.05
+        if ztop - zbot < 0.4:
+            continue
+        o.box((px_, y, (zbot + ztop) / 2), (0.2, 0.2, ztop - zbot), 'metal')
+        o.cyl(Matrix.Translation((px_, y, zbot - 0.3)) @ Matrix.Rotation(math.pi, 4, 'X'), 0.14, 0.0, 0.6, 4, 'metal')
+    for z in (zbot + 0.35, zbot + 1.45, zbot + 2.55, zbot + 3.65, zbot + 4.75):
+        Rg = 0.8 * 7.2
+        w = 2 * 3.6 - 0.1 if z < GS else 2 * max(0.3, math.sqrt(max(Rg * Rg - (z - GS) ** 2, 0)) - (Rg - 3.6) - 0.05)
+        o.box((px_, 0, z), (0.24, w, 0.18), 'metal')
     for sy in (-1, 1):
-        banner(o, gx1 + 0.25, sy * 6.6, 24.2, 2.4, 6.6, 'x')
-        p = bracket_lantern(o, gx1 + 0.05, sy * 4.5, 19.6, 1, 0)
+        o.box((px_, sy * 3.65, (14.0 + GS + 3) / 2), (0.5, 0.3, GS + 3 - 14.0), 'stone_dark')   # grooves
+    diamond(o, (gx1 + 0.12, 0, GT - 1.05), 'x', 1.5, 0.08, 'gold')
+    diamond(o, (gx1 + 0.2, 0, GT - 1.05), 'x', 1.05, 0.08, 'cloth')
+    for sy in (-1, 1):
+        banner(o, gx1 + 0.25, sy * 6.6, GT - 0.8, 2.4, 7.4, 'x')
+        p = bracket_lantern(o, gx1 + 0.05, sy * 4.6, 20.4, 1, 0)
         B.light(p)
+        hexa8(o, [(gx1 + 0.02, sy * 4.6 - 0.3, 19.5), (gx1 + 0.05, sy * 4.6 - 0.3, 19.5),
+                  (gx1 + 0.05, sy * 4.6 + 0.3, 19.5), (gx1 + 0.02, sy * 4.6 + 0.3, 19.5),
+                  (gx1 + 0.02, sy * 4.6 - 0.5, 20.6), (gx1 + 0.05, sy * 4.6 - 0.5, 20.6),
+                  (gx1 + 0.05, sy * 4.6 + 0.5, 20.6), (gx1 + 0.02, sy * 4.6 + 0.5, 20.6)], 'soot')
         # round corner turrets with slate cones
         tx, ty = -29.0, sy * 10.6
-        o.cyl(Matrix.Translation((tx, ty, 19.0)), 2.8, 2.6, 18.0, 10, 'stone_a')
+        o.cyl(Matrix.Translation((tx, ty, 21.5)), 2.8, 2.55, 23.0, 10, 'stone_a')
         o.cyl(Matrix.Translation((tx, ty, 10.8)), 3.05, 2.85, 1.6, 10, 'stone_dark')
-        o.cyl(Matrix.Translation((tx, ty, 28.6)), 3.0, 3.15, 1.2, 10, 'stone_b')
-        o.cyl(Matrix.Translation((tx, ty, 32.9)), 3.45, 0.0, 7.4, 10, 'slate')
-        o.cyl(Matrix.Translation((tx, ty, 29.3)), 3.5, 3.45, 0.2, 10, 'slate_strip')
-        o.cyl(Matrix.Translation((tx, ty, 37.0)), 0.12, 0.05, 1.6, 4, 'gold')
-        o.ico(Matrix.Translation((tx, ty, 36.6)) @ Matrix.Scale(0.22, 4), 'gold', 0, 0.0, 2)
-        for a_deg, z, m in ((0, 22.0, 'lantern'), (90 * sy, 18.0, 'slit'), (180, 24.5, 'slit'), (0, 16.0, 'slit')):
+        o.cyl(Matrix.Translation((tx, ty, 27.2)), 2.75, 2.75, 0.3, 10, 'stone_b')
+        o.cyl(Matrix.Translation((tx, ty, 33.6)), 3.0, 3.15, 1.2, 10, 'stone_b')
+        o.cyl(Matrix.Translation((tx, ty, 37.95)), 3.45, 0.0, 7.5, 10, 'slate')
+        o.cyl(Matrix.Translation((tx, ty, 34.3)), 3.5, 3.45, 0.2, 10, 'slate_strip')
+        o.cyl(Matrix.Translation((tx, ty, 42.1)), 0.12, 0.05, 1.6, 4, 'gold')
+        o.ico(Matrix.Translation((tx, ty, 41.7)) @ Matrix.Scale(0.22, 4), 'gold', 0, 0.0, 2)
+        for a_deg, z, m in ((0, 22.0, 'lantern'), (90 * sy, 18.0, 'slit'), (180, 24.5, 'slit'), (0, 16.0, 'slit'),
+                            (0, 30.0, 'slit'), (90 * sy, 29.0, 'lantern')):
             a = math.radians(a_deg)
             o.box((tx + 2.66 * math.cos(a), ty + 2.66 * math.sin(a), z), (0.3 if a_deg % 180 == 0 else 0.6,
                   0.6 if a_deg % 180 == 0 else 0.3, 1.3), m)
             if m == 'lantern':
-                o.box((tx + 2.78 * math.cos(a), ty, z + 0.8), (0.4, 0.9, 0.2), 'stone_b')
+                o.box((tx + 2.78 * math.cos(a), ty + 2.78 * math.sin(a), z + 0.8),
+                      (0.4 if a_deg % 180 == 0 else 0.9, 0.9 if a_deg % 180 == 0 else 0.4, 0.2), 'stone_b')
     # parapet stubs at the gate (to close the deck edge on the bank) and end posts on the low bank
     for sy in (-1, 1):
         o.box((X1 - 0.7, sy * (hw - 0.1), 4.0 + 1.4), (1.5, 1.6, 2.8), 'stone_a')
         o.box((X1 - 0.7, sy * (hw - 0.1), 4.0 + 2.95), (1.8, 1.9, 0.3), 'stone_b')
-        o.ico(Matrix.Translation((X1 - 0.7, sy * (hw - 0.1), 4.0 + 3.6)) @ Matrix.Scale(0.55, 4), 'stone_b', 1, 0.03, 9)
+        o.ico(Matrix.Translation((X1 - 0.7, sy * (hw - 0.1), 4.0 + 3.6)) @ Matrix.Scale(0.55, 4), 'stone_b', 0, 0.03, 9)
     B.info = dict(L=L, W=W, z_west=14.0, z_east=4.0, deck_max=14.0, channel=2 * CH,
-                  note='gatehouse x -31.5..-26.5 on the high bank, turrets to y 37')
+                  note='gatehouse x -31.5..-26.5 on the high bank, passage 7.2 x 10.3, turrets to 42')
     return B
 
 
@@ -1315,6 +1565,7 @@ def mill():
             if sgn == sx:
                 lantern_head(o, V((px, y, ZD + 2.9)), 1.1)
                 B.light((px, y, ZD + 3.6))
+                soot_cap(o, px, y, ZD + 2.9, 0.8)
             else:
                 o.cyl(Matrix.Translation((px, y, ZD + 3.4)), 0.6, 0.0, 1.0, 4, 'stone_b')
     # stone piers with cutwaters and caps
@@ -1324,7 +1575,8 @@ def mill():
         pa, pb = xc - PW / 2, xc + PW / 2
         plan = [(pa, -hw - 0.4), (xc, -hw - 2.6), (pb, -hw - 0.4), (pb, hw + 0.4), (xc, hw + 2.8), (pa, hw + 0.4)]
         vprism(o, plan, -3.0, 4.5, 'stone_c', 'stone_b')
-        wet_band(o, plan, -0.6, 1.1)
+        wet_band(o, plan, -0.6, 0.7)
+        moss_band(o, rr, plan, 0.55, 1.4, 0.14, 3, 2.2)
         capp = [(pa - 0.25, -hw - 0.7), (xc, -hw - 3.0), (pb + 0.25, -hw - 0.7), (pb + 0.25, hw + 0.7),
                 (xc, hw + 3.2), (pa - 0.25, hw + 0.7)]
         vprism(o, capp, 4.5, 4.95, 'stone_b')
@@ -1344,46 +1596,54 @@ def mill():
     # abutment sills
     for xf in (-CH, CH):
         o.box((xf, 0, 5.25), (1.2, W + 1.4, 0.6), 'wood')
-    # stringers (5 lines), slightly sagging and uneven
-    for k, yb in enumerate((-hw + 0.6, -hw / 2 + 0.3, 0.0, hw / 2 - 0.3, hw - 0.6)):
+    # stringers (3 lines), slightly uneven
+    for k, yb in enumerate((-hw + 0.6, 0.0, hw - 0.6)):
         xsb = [-CH - 0.5] + piers + [CH + 0.5]
         for a, b in zip(xsb, xsb[1:]):
-            sag = 0.08 * rr.uniform(0.5, 1.5)
-            slope_box(o, a, (a + b) / 2, yb - 0.38, yb + 0.38, 5.55, 5.55 - sag, 6.2, 6.2 - sag, 'wood')
-            slope_box(o, (a + b) / 2, b, yb - 0.38, yb + 0.38, 5.55 - sag, 5.55, 6.2 - sag, 6.2, 'wood')
-    # deck planks: transverse, three tones, a few gaps and crooked ones
+            d = 0.06 * rr.uniform(-1, 1)
+            slope_box(o, a, b, yb - 0.45, yb + 0.45, 5.55 + d, 5.55 - d, 6.2 + d, 6.2 - d, 'wood')
+    # deck planks: transverse, three clearly different tones, a few gaps and crooked ones
     x = -CH + 0.1
     while x < CH - 0.1:
         w = rr.uniform(0.75, 1.0)
-        m = pick(rr, [('wood_b', 0.45), ('wood_c', 0.35), ('wood_old', 0.2)])
+        m = pick(rr, [('plank_a', 0.33), ('plank_b', 0.37), ('plank_c', 0.3)])
         rot = Matrix.Rotation(rr.uniform(-0.012, 0.012), 3, 'Z') @ Matrix.Rotation(rr.uniform(-0.01, 0.01), 3, 'Y')
         o.box((x + w / 2, rr.uniform(-0.15, 0.15), ZD - 0.15 + rr.uniform(-0.02, 0.03)), (w - 0.07, W + rr.uniform(-0.6, 0.2),
               0.3), m, rot)
         x += w
-    # railings: posts, top rail, diagonal braces, posts continue down to the stringer
-    posts = samples(-CH + 0.8, CH - 0.8, 3.4)
+    # railings: square posts 0.6 x 0.6 every 3 studs, top and middle rails, knee braces (zastrzały) under the top
+    # rail on both sides of every post
+    WX, WR = 10.0, 6.0
+    lamp_x = (-10.0, 10.0)
+    roof_x = (WX - WR - 1.0, WX + WR + 1.0)
+    posts = [p for p in samples(-CH + 0.6, CH - 0.6, 3.0) if all(abs(p - q) > 1.0 for q in lamp_x + roof_x)]
+    posts = sorted(posts + list(lamp_x) + list(roof_x))
     for sgn in (-1, 1):
-        y = sgn * (hw - 0.25)
+        y = sgn * (hw - 0.3)
         for i, xp in enumerate(posts):
-            o.box((xp + rr.uniform(-0.05, 0.05), y, ZD + 0.35), (0.42, 0.42, 2.3 + rr.uniform(-0.1, 0.1)), 'wood')
+            if xp in lamp_x or (xp in roof_x and sgn < 0):
+                continue       # the lantern posts and the roof posts stand in for railing posts
+            o.box((xp + rr.uniform(-0.04, 0.04), y, ZD + 0.55), (0.6, 0.6, 2.7 + rr.uniform(-0.08, 0.08)), 'wood')
         for a, b in zip(posts, posts[1:]):
-            dz = rr.uniform(-0.06, 0.06)
-            slope_box(o, a, b, y - 0.17, y + 0.17, ZD + 1.25 + dz, ZD + 1.25 - dz, ZD + 1.5 + dz, ZD + 1.5 - dz, 'wood_b')
-            # diagonal brace
-            p0 = V((a + 0.2, y + sgn * 0.02, ZD + 0.15))
-            p1 = V((b - 0.2, y + sgn * 0.02, ZD + 1.2))
-            if rr.random() < 0.5:
-                p0, p1 = V((a + 0.2, y, ZD + 1.2)), V((b - 0.2, y, ZD + 0.15))
-            d = p1 - p0
-            rot = V((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
-            o.box((p0 + p1) / 2, (0.22, 0.2, d.length), 'wood_c', rot)
+            dz = rr.uniform(-0.05, 0.05)
+            slope_box(o, a, b, y - 0.2, y + 0.2, ZD + 1.5 + dz, ZD + 1.5 - dz, ZD + 1.82 + dz, ZD + 1.82 - dz, 'wood_b')
+            for xp, dx in ((a, 1), (b, -1)):
+                p0 = V((xp + dx * 0.3, y, ZD + 0.95))
+                p1 = V((xp + dx * 1.05, y, ZD + 1.52))
+                d = p1 - p0
+                rot = V((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
+                o.box((p0 + p1) / 2, (0.2, 0.22, d.length + 0.1), 'wood_c', rot)
         # outer fascia board hiding the plank ends
         o.box((0, sgn * (hw + 0.05), ZD - 0.35), (2 * CH, 0.12, 0.5), 'wood_c')
     # lantern posts (tall timber posts with iron arms) at x = -10 (+Y) and +10 (-Y)... and -10 (-Y), +10 (+Y)
     for xp, sgn in ((-10.0, 1), (10.0, -1), (-10.0, -1), (10.0, 1)):
         y = sgn * (hw - 0.25)
         if xp > 0 and sgn < 0:
-            # this one hangs outwards, over the water wheel
+            o.box((xp, y + sgn * 0.27, ZD + 3.7), (0.4, 0.03, 1.2), 'soot')     # soot on the post by the lantern
+        else:
+            o.box((xp, y - sgn * 1.2, ZD + 0.06), (1.2, 1.2, 0.04), 'soot')     # soot on the planks under it
+        if xp > 0 and sgn < 0:
+            # this one hangs outwards, under the wheel roof
             o.box((xp, y, ZD + 2.3), (0.5, 0.5, 4.6), 'wood')
             o.box((xp, y + sgn * 0.7, ZD + 4.4), (0.2, 1.6, 0.2), 'metal')
             o.box((xp, y + sgn * 1.4, ZD + 4.1), (0.05, 0.05, 0.55), 'metal')
@@ -1413,60 +1673,109 @@ def mill():
         o.cyl(Matrix.Translation((xp, ys, 10.95)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'), 1.1, 1.1, 0.18, 8, 'metal')
         o.box((xp, ys, 6.55), (0.1, 0.1, 8.4), 'metal')   # chains
     # mill race walls downstream and the water wheel (separate node, pivot on the axle)
-    WX, WY, WZ, WR = 10.0, -hw - 3.4, 3.4, 4.6
-    for xw in (WX - WR - 0.9, WX + WR + 0.9):
-        o.box((xw, -hw - 6.0, 0.3), (0.35, 9.0, 2.2), 'wood_c')
-        for yy in (-hw - 2.0, -hw - 6.0, -hw - 10.0):
+    WY, WZ = -hw - 4.2, 4.4
+    for xw in (WX - WR - 0.7, WX + WR + 0.7):
+        o.box((xw, -hw - 7.6, 0.3), (0.35, 10.5, 2.2), 'wood_c')
+        for yy in (-hw - 3.0, -hw - 7.6, -hw - 12.2):
             o.box((xw, yy, 0.0), (0.5, 0.5, 4.0), 'wood')
     # axle supports: post against the bridge, A-frame outside
     o.box((WX, -hw - 0.9, (WZ - 3.0) / 2 + 0.6), (0.7, 0.7, WZ + 3.0 + 1.2), 'wood')
     o.box((WX, -hw - 0.9, WZ + 0.3), (1.2, 0.9, 0.6), 'wood_b')
-    yo = WY - 2.2
+    yo = WY - 2.3
     for sx in (-1, 1):
-        a = V((WX + sx * 3.0, yo, -1.5))
+        a = V((WX + sx * 3.4, yo, -1.5))
         b = V((WX + sx * 0.2, yo, WZ + 0.3))
         d = b - a
         rot = V((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
         o.box((a + b) / 2, (0.55, 0.55, d.length), 'wood', rot)
     o.box((WX, yo, WZ + 0.4), (1.4, 0.9, 0.7), 'wood_b')
-    o.box((WX, yo, 1.0), (5.0, 0.4, 0.4), 'wood')
+    o.box((WX, yo, 1.0), (5.6, 0.4, 0.4), 'wood')
     wh = Mesh('city_bridge_mill_01_anim_wheel', origin=(WX, WY, WZ))
     wheel(wh, V((WX, WY, WZ)), WR)
     B.extra.append(wh)
+    # shingle roof over the wheel (daszek_kola): lean-to from the railing out past the wheel, on four posts with
+    # knee braces; mesh name daszek_kola__WoodPlanks (not dach_*: it is not an interior roof)
+    yb_, yo_ = -hw + 0.3, -hw - 8.8         # roof edges (bridge side, outer side)
+    zb_, zo_ = 13.4, 11.5
+
+    def rz(y):
+        return zb_ + (y - yb_) * (zb_ - zo_) / (yb_ - yo_)
+    rx0, rx1 = roof_x
+    ypi, ypo = -(hw - 0.3), -hw - 7.6        # inner (railing) and outer posts
+    for xp in (rx0, rx1):
+        o.box((xp, ypi, (ZD + rz(ypi) - 0.35) / 2), (0.6, 0.6, rz(ypi) - 0.35 - ZD), 'wood')
+        o.box((xp, ypo, (-1.5 + rz(ypo) - 0.35) / 2), (0.6, 0.6, rz(ypo) - 0.35 + 1.5), 'wood')
+        # rafter beam along the slope
+        p0, p1 = V((xp, yb_, rz(yb_) - 0.32)), V((xp, yo_, rz(yo_) - 0.32))
+        d = p1 - p0
+        rot = V((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
+        o.box((p0 + p1) / 2, (0.45, 0.5, d.length), 'wood', rot)
+        # knee braces post -> rafter (zastrzały)
+        for yp, dy in ((ypi, -1), (ypo, 1), (ypo, -1)):
+            q0 = V((xp, yp, rz(yp) - 2.0))
+            q1 = V((xp, yp + dy * 1.6, rz(yp + dy * 1.6) - 0.5))
+            d = q1 - q0
+            rot = V((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
+            o.box((q0 + q1) / 2, (0.28, 0.28, d.length + 0.15), 'wood_c', rot)
+        # bracing along x at the outer post
+        dx = 1 if xp < WX else -1
+        q0, q1 = V((xp, ypo, rz(ypo) - 2.0)), V((xp + dx * 1.6, ypo, rz(ypo) - 0.55))
+        d = q1 - q0
+        rot = V((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
+        o.box((q0 + q1) / 2, (0.28, 0.28, d.length + 0.15), 'wood_c', rot)
+    for yy in (ypi, (ypi + ypo) / 2, ypo):     # purlins
+        o.box(((rx0 + rx1) / 2, yy, rz(yy) - 0.42), (rx1 - rx0 + 1.2, 0.36, 0.3), 'wood')
+    # shingles: overlapping rows from the eave up, each row of staggered pieces with a thick butt
+    yy = yo_ - 0.3
+    row = 0
+    while yy < yb_ + 0.2:
+        y1 = min(yy + 1.0, yb_ + 0.3)
+        x = rx0 - 1.0 - (0.9 if row % 2 else 0.0)
+        while x < rx1 + 1.0:
+            xa, xb = max(x, rx0 - 1.0), min(x + rr.uniform(3.0, 4.4), rx1 + 1.0)
+            if xb - xa > 0.4:
+                j = rr.uniform(-0.02, 0.03)
+                za, zt = rz(yy) + j, rz(y1) + j
+                hexa8(o, [(xa + 0.03, yy, za - 0.02), (xb - 0.03, yy, za - 0.02), (xb - 0.03, y1, zt - 0.1),
+                          (xa + 0.03, y1, zt - 0.1), (xa + 0.03, yy, za + 0.18), (xb - 0.03, yy, za + 0.18),
+                          (xb - 0.03, y1, zt + 0.0), (xa + 0.03, y1, zt + 0.0)], 'daszek_kola')
+            x = xb
+        yy += 0.75
+        row += 1
+    o.box(((rx0 + rx1) / 2, yb_ + 0.15, rz(yb_) + 0.1), (rx1 - rx0 + 2.3, 0.4, 0.35), 'wood')   # flashing board
     B.info = dict(L=L, W=W, z_west=5.0, z_east=3.0, deck_max=ZD, channel=2 * CH,
                   note=f'wheel axle at x {WX}, y {WY}, z {WZ}, radius {WR}, rotates about local Y (north)')
     return B
 
 
 def wheel(o, c, R):
-    """Undershot water wheel in the XZ plane (axle along Y)."""
-    width = 2.2
-    n = 16
+    """Undershot water wheel in the XZ plane (axle along Y). Paddles: outer (wet) part two tones darker,
+    inner part one tone lighter than the timber."""
+    width = 2.4
+    n = 20
     for side in (-1, 1):
         y = c.y + side * (width / 2)
         for i in range(n):
-            a0 = 2 * math.pi * i / n
-            a1 = 2 * math.pi * (i + 1) / n
-            am = (a0 + a1) / 2
+            am = 2 * math.pi * (i + 0.5) / n
             seg = 2 * R * math.sin(math.pi / n) + 0.1
             rot = Matrix.Rotation(-am, 3, 'Y')
-            o.box((c.x + (R - 0.35) * math.cos(am), y, c.z + (R - 0.35) * math.sin(am)), (0.5, 0.3, seg), 'wood',
+            o.box((c.x + (R - 0.4) * math.cos(am), y, c.z + (R - 0.4) * math.sin(am)), (0.6, 0.32, seg), 'wood',
                   rot)
         for i in range(8):
             a = 2 * math.pi * i / 8 + math.pi / 16
             rot = Matrix.Rotation(-a + math.pi / 2, 3, 'Y')
-            o.box((c.x + R / 2 * math.cos(a), y, c.z + R / 2 * math.sin(a)), (0.28, 0.26, R - 0.4), 'wood_b', rot)
+            o.box((c.x + R / 2 * math.cos(a), y, c.z + R / 2 * math.sin(a)), (0.32, 0.3, R - 0.5), 'wood_b', rot)
     for i in range(n):
-        am = 2 * math.pi * (i + 0.5) / n
+        am = 2 * math.pi * i / n
         rot = Matrix.Rotation(-am, 3, 'Y')
-        o.box((c.x + (R + 0.15) * math.cos(am), c.y, c.z + (R + 0.15) * math.sin(am)), (1.3, width + 0.3, 0.14),
-              'wood_c', rot)
-    o.cyl(Matrix.Translation(c) @ Matrix.Rotation(math.pi / 2, 4, 'X'), 0.75, 0.75, width + 0.4, 8, 'wood')
+        for r0, r1, m in ((R - 0.55, R + 0.2, 'paddle_dry'), (R + 0.2, R + 0.85, 'paddle_wet')):
+            rm = (r0 + r1) / 2
+            o.box((c.x + rm * math.cos(am), c.y, c.z + rm * math.sin(am)), (r1 - r0, width + 0.3, 0.16), m, rot)
+    o.cyl(Matrix.Translation(c) @ Matrix.Rotation(math.pi / 2, 4, 'X'), 0.85, 0.85, width + 0.4, 8, 'wood')
     o.cyl(Matrix.Translation(c) @ Matrix.Rotation(math.pi / 2, 4, 'X'), 0.25, 0.25, width + 6.0, 6, 'metal')
     for side in (-1, 1):
         o.cyl(Matrix.Translation(c + V((0, side * (width / 2 + 0.2), 0))) @ Matrix.Rotation(math.pi / 2, 4, 'X'),
-              0.95, 0.95, 0.12, 8, 'metal')
-
+              1.05, 1.05, 0.12, 8, 'metal')
 
 
 # ------------------------------------------------------------------------------------------------ 5. Most Maga
@@ -1504,7 +1813,7 @@ def mage():
         xb = xa + 8.6
         zs = top((xa + xb) / 2) - 4.3 - 0.95
         spans.append(Span(xa, xb, zs, 'round', 1.0, 11, 0.6))
-    body(o, X0, X1, top, spans, W, step=2.0, m_face='stone_b', m_soffit='stone_a', m_end='stone_a')
+    body(o, X0, X1, top, spans, W, step=2.0, m_face='stone_b', m_soffit='stone_a', m_end='stone_a', m_top='joint')
     for sgn in (-1, 1):
         yf = sgn * hw
         for s in spans:
@@ -1537,7 +1846,7 @@ def mage():
                   Matrix.Rotation(0.35, 3, V((-math.sin(a), math.cos(a), 0))))
         o.cyl(Matrix.Translation((xc, y, zt + 4.45)), 0.3, 0.2, 0.18, 6, 'metal')
         crystal_oct(o, V((xc, y, zt + 5.15)), 0.32, 1.1)
-        B.light((xc, y, zt + 5.15), RUNE, 18, 1.6)
+        B.light((xc, y, zt + 5.15), RUNE, 18, 1.2)
     # delicate balustrade: plinth, slim posts, top rail with a glowing rune line, diamond runes on the plinth
     for sgn in (-1, 1):
         yf = sgn * hw
@@ -1545,7 +1854,13 @@ def mage():
         sweep(o, side_path(xs, top, yf, sgn), [(0.06, -0.3), (0.06, 0.35), (-0.45, 0.35), (-0.45, -0.3)],
               ['stone_a', 'stone_b', 'stone_a', 'stone_a'])
         sweep(o, side_path(xs, top, yf, sgn), [(0.06, 1.05), (0.06, 1.25), (-0.5, 1.25), (-0.5, 1.05)], 'stone_b')
-        sweep(o, side_path(xs, top, yf, sgn), [(-0.12, 1.24), (-0.12, 1.3), (-0.32, 1.3), (-0.32, 1.24)], 'rune')
+        # broken rune line on the stone rail: 0.8 long marks every 2 studs
+        xr = xs[0] + 0.6
+        while xr < xs[-1] - 0.9:
+            ya_, yb_ = sorted((yf - sgn * 0.12, yf - sgn * 0.32))
+            slope_box(o, xr, xr + 0.8, ya_, yb_, top(xr) + 1.22, top(xr + 0.8) + 1.22, top(xr) + 1.31,
+                      top(xr + 0.8) + 1.31, 'rune')
+            xr += 2.0
         x = xs[0] + 0.4
         k = 0
         while x < xs[-1] - 0.3:
@@ -1556,6 +1871,20 @@ def mage():
                 diamond(o, (x - 0.7, yf - sgn * 0.45, z + 0.03), 'y', 0.3, -sgn * 0.04, 'rune')
             x += 1.4
             k += 1
+    # deck of stone slabs with dark joints, two per row, staggered
+    hd = hw - 0.47
+    x = X0 + 0.7
+    row = 0
+    while x < X1 - 0.8:
+        xb = min(x + rr.uniform(1.6, 2.2), X1 - 0.8)
+        if not (21.8 < (x + xb) / 2 < 26.2):
+            split = (0.45 if row % 2 else -0.45) + rr.uniform(-0.2, 0.2)
+            m1 = pick(rr, [('stone_a', 0.5), ('stone_b', 0.3), ('stone_c', 0.2)])
+            m2 = pick(rr, [('stone_a', 0.5), ('stone_b', 0.3), ('stone_c', 0.2)])
+            tile(o, x + 0.06, xb - 0.06, -hd, split - 0.06, top, 0.05, m1)
+            tile(o, x + 0.06, xb - 0.06, split + 0.06, hd, top, 0.05, m2)
+        x = xb
+        row += 1
     # steps up onto the rock
     for k in range(4):
         a, b = 22.0 + k, 23.0 + k
@@ -1565,15 +1894,16 @@ def mage():
     gx = 29.0
     for sy in (-1, 1):
         y = sy * 3.0
-        o.box((gx, y, 22.0 + 0.5), (1.4, 1.4, 1.0), 'stone_a')
-        o.cyl(Matrix.Translation((gx, y, 22.0 + 4.0)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'), 0.75, 0.42, 6.0, 4,
+        o.box((gx, y, 22.0 + 0.6), (1.7, 1.7, 1.2), 'stone_a')
+        o.box((gx, y, 22.0 + 1.3), (1.5, 1.5, 0.2), 'stone_b')
+        o.cyl(Matrix.Translation((gx, y, 22.0 + 5.9)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'), 0.85, 0.45, 9.0, 4,
               'stone_b')
-        o.cyl(Matrix.Translation((gx, y, 22.0 + 7.35)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'), 0.48, 0.0, 0.7, 4,
+        o.cyl(Matrix.Translation((gx, y, 22.0 + 10.9)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'), 0.52, 0.0, 1.0, 4,
               'stone_a')
-        for z in (23.6, 25.2, 26.8):
-            diamond(o, (gx - 0.62 + (26.8 - z) * 0.05, y, z), 'x', 0.34, -0.04, 'rune')
-        crystal_oct(o, V((gx, y, 22.0 + 8.6)), 0.4, 1.4)
-        B.light((gx, y, 22.0 + 8.6), RUNE, 20, 1.8)
+        for z in (24.0, 26.2, 28.4, 30.6):
+            diamond(o, (gx - 0.7 + (z - 24.0) * 0.031, y, z), 'x', 0.38, -0.04, 'rune')
+        crystal_oct(o, V((gx, y, 22.0 + 12.7)), 0.45, 1.6)
+        B.light((gx, y, 22.0 + 12.7), RUNE, 20, 1.3)
         # west landing obelisks (no light)
         o.box((XW - 0.6, sy * (hw + 0.2), 14.0 + 0.4), (1.1, 1.1, 0.8), 'stone_a')
         o.cyl(Matrix.Translation((XW - 0.6, sy * (hw + 0.2), 14.0 + 2.4)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'), 0.6,
@@ -1585,11 +1915,11 @@ def mage():
     for i in range(11):
         t = i / 10
         y = -3.0 + 6.0 * t
-        z = 22.0 + 6.9 + 2.2 * math.sin(math.pi * t) ** 0.7
+        z = 22.0 + 10.3 + 3.3 * math.sin(math.pi * t) ** 0.7
         arc.append((gx, y, z))
     sweep(o, arc, [(0.25, -0.3), (0.25, 0.3), (-0.25, 0.3), (-0.25, -0.3)], 'stone_b')
-    diamond(o, (gx - 0.27, 0, 22.0 + 8.95), 'x', 0.6, -0.05, 'rune')
-    diamond(o, (gx + 0.27, 0, 22.0 + 8.95), 'x', 0.6, 0.05, 'rune')
+    diamond(o, (gx - 0.27, 0, 22.0 + 13.3), 'x', 0.7, -0.05, 'rune')
+    diamond(o, (gx + 0.27, 0, 22.0 + 13.3), 'x', 0.7, 0.05, 'rune')
     B.info = dict(L=L, W=W, z_west=14.0, z_east=22.0, deck_max=22.0, channel=XR - XW,
                   note='rises 14 -> 20 over the lake, 4 steps to 22 on the rock, rune gate at x 29')
     return B
@@ -1906,7 +2236,7 @@ def lights(ctxs):
             L = bpy.data.lights.new(f'pt{k}', 'POINT')
             c = lin(col)
             L.color = c
-            L.energy = 420 if col != RUNE else 300
+            L.energy = 420 if col != RUNE else 140
             L.shadow_soft_size = 0.3
             ob = bpy.data.objects.new(f'pt{k}', L)
             ob.location = p + V((0, B.y, 0))
@@ -1937,18 +2267,18 @@ def camera(loc, target, lens, ortho=None):
 
 
 EYE = {   # camera loc, target (relative to the bridge), lens
-    'merchant': ((19.5, -3.0, 9.0), (-10.0, 1.5, 6.4), 22),
+    'merchant': ((17.0, -2.5, 9.2), (-6.0, 1.0, 9.4), 22),
     'royal': ((31.0, -1.8, 9.6), (-14.0, 0.5, 15.5), 22),
     'castle': ((30.0, 1.5, 10.6), (-27.0, -0.5, 18.0), 22),
     'mill': ((31.0, 2.6, 10.2), (-10.0, -4.0, 7.2), 22),
     'mage': ((-31.5, 0.8, 19.6), (20.0, -0.4, 23.0), 22),
 }
 SIDE = {
-    'merchant': ((7.0, -46.0, 2.4), (-1.0, 0.0, 4.0), 24),
-    'royal': ((7.0, -54.0, 3.0), (-2.0, 0.0, 8.5), 24),
-    'castle': ((10.0, -60.0, 4.0), (0.0, 0.0, 11.0), 24),
-    'mill': ((-4.0, -42.0, 3.0), (7.0, 0.0, 4.8), 24),
-    'mage': ((8.0, -66.0, 6.0), (2.0, 0.0, 14.5), 24),
+    'merchant': ((6.0, -37.0, 2.4), (-1.0, 0.0, 4.6), 24),
+    'royal': ((6.0, -45.0, 3.0), (-2.0, 0.0, 8.8), 24),
+    'castle': ((8.0, -52.0, 4.0), (-1.0, 0.0, 12.0), 24),
+    'mill': ((-2.0, -37.0, 3.0), (6.0, 0.0, 5.6), 24),
+    'mage': ((8.0, -58.0, 6.0), (2.0, 0.0, 15.0), 24),
 }
 AERIAL = {
     'merchant': ((28.0, -40.0, 34.0), (0.0, 0.0, 4.0), 26),
@@ -2089,6 +2419,10 @@ if __name__ == '__main__' or True:
         n = tri_count(B.root)
         total += n
         print('TRIS', B.name, n, 'lights', len(B.lights), B.info, flush=True)
+        if '--parts' in argv:
+            for c in sorted(B.root.children_recursive, key=lambda c: -len(c.data.polygons) if c.type == 'MESH' else 0):
+                if c.type == 'MESH':
+                    print('   ', c.name, sum(len(p.vertices) - 2 for p in c.data.polygons))
         if '--lights' in argv:
             for i, (p, col, rng, br) in enumerate(B.lights):
                 print(f'  light_{i + 1:02d} ({p.x:.1f}, {p.y:.1f}, {p.z:.1f}) {col} range {rng} brightness {br}')
