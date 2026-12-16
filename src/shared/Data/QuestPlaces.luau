@@ -35,17 +35,20 @@ local PLACES: { [string]: Place } = {
 	["city.stable"] = { map = "city", town = "stablemaster" },
 	-- Q-pierwsza-godzina: where Mira steps in on the plaza after the raid, by the captain (portal)
 	["city.miraPlaza"] = { map = "city", town = "captain", dx = 12, dz = 6 },
-	-- the guardhouse by the east gate -> the market street -> the fountain -> up the Great Stairs -> the temple
+	-- the guardhouse by the east gate -> the market street -> the fountain -> up the Great Stairs -> the temple.
+	-- 2026-12-16 (miasto-R04): down to the street east of the Ring of the Waystones, up the Square of the Four Paths'
+	-- stairs (Data/Town/models "plac"), round its fountain and out of its west exit onto the Temple Square
 	["city.route.guardhouseToTemple"] = {
 		map = "city",
 		path = {
-			{ x = 234, z = -12 },
+			{ x = 258, z = -10 },
 			{ x = 120, z = -8 },
 			{ x = 60, z = -28 },
 			{ x = -4, z = -58 },
-			{ x = -50, z = -72 },
-			{ x = -50, z = -112 },
-			{ x = -84, z = -118 },
+			{ x = -66, z = -62 },
+			{ x = -66, z = -104 },
+			{ x = -86, z = -118 },
+			{ x = -100, z = -132 },
 		},
 	},
 

@@ -1,6 +1,8 @@
 # HUD R02 (F0c): the three HUD atlases and the loading picture of round R02, drawn as SVG, rendered by headless Chrome
 # (tools/icons/render_svg.sh, transparent background) and laid out with Pillow.
-#   python3 tools/icons/build_hud_r02.py [--out art/zespol/hud/_wgranie/R02] [--no-render]
+#   python3 tools/icons/build_hud_r02.py [--out art/zespol/hud/_wgranie/R02] [--no-render] [--keep-uploaded]
+# --keep-uploaded: the sheets the owner already uploaded (UPLOADED_ICONS, frames, fx, loading) stay as they are in
+# --out (never redrawn, so their ids keep matching) and only the new icon sheets (03 ...) are rendered.
 # Writes ui_hudicons_01.png, _02.png (8x8 cells of 128 px, the icons of art/zespol/hud/ikony/svg/A by name, 64 a
 # sheet), ui_hudframes_01.png
 # (frames, 9-slice plates, rarity and effect frames), ui_hudfx_01.png (cooldown half disc, rays, edge flash, vignette,
@@ -343,6 +345,37 @@ def icon_names():
     return sorted(os.path.splitext(n)[0] for n in os.listdir(ICON_DIR) if n.endswith(".svg"))
 
 
+# The uploaded icon sheets (Data/UiArtSheets has their ids): ui_hudicons_01.png is the F0c layout (commit d92618b, 50
+# older drawings) and ui_hudicons_02.png the wave 4 tail. They are never redrawn: their cells keep these places and
+# every other icon goes on the next sheets (ui_hudicons_03.png ...), alphabetically. None = a cell that stays in the
+# picture but has no key (the F0c gear "menu" and the older st_* / target, whose keys live on sheet 2).
+UPLOADED_ICONS = {
+    1: ["arena", "attack", "auto", "character", "chat", "drawer", "friends", "guild", "inventory", "it_armor", "it_bow",
+        "it_helmet", "it_potion_hp", "it_potion_mp", "it_ring", "it_staff", "it_sword", "jump", "login", "lure", "mail",
+        "map", None, "more", "mount", "party", "premium", "pvp", "quests", "rankings", "season", "settings",
+        "sk_arrow", "sk_curse", "sk_fire", "sk_heal", "sk_ice", "sk_lightning", "sk_poison", "sk_shield", "sk_slash",
+        "sk_whirl", "skills", "sprint", None, None, None, None, None, None],
+    2: ["st_info", "st_locked", "st_new", "st_wait", "st_warn", "target", "vip", "walk", "wardrobe", "whatsnew"],
+}
+
+
+def icon_sheets(names, keep_uploaded):
+    """{sheet: [(name or None, place)]}: alphabetical 64 a sheet, or with keep_uploaded the uploaded places first."""
+    per = GRID * GRID
+    if not keep_uploaded:
+        return {k // per + 1: [(n, i) for i, n in enumerate(names[k:k + per])] for k in range(0, len(names), per)}
+    sheets = {s: [(n, i) for i, n in enumerate(ns)] for s, ns in UPLOADED_ICONS.items()}
+    placed = {n for ns in UPLOADED_ICONS.values() for n in ns if n}
+    missing = sorted(placed - set(names))
+    if missing:
+        raise SystemExit(f"uploaded icons without an SVG: {missing}")
+    rest = [n for n in names if n not in placed]
+    first = max(UPLOADED_ICONS) + 1
+    for k in range(0, len(rest), per):
+        sheets[first + k // per] = [(n, i) for i, n in enumerate(rest[k:k + per])]
+    return sheets
+
+
 # key (without the atlas folder), x, y, w, h, svg, slice (SliceCenter in region pixels: x0, y0, x1, y1) or None
 def frames_layout():
     out = [
@@ -409,20 +442,26 @@ def main():
     ap = argparse.ArgumentParser(description="HUD R02 atlases (F0c)")
     ap.add_argument("--out", default=os.path.join(ROOT, "art", "zespol", "hud", "_wgranie", "R02"))
     ap.add_argument("--no-render", action="store_true", help="only the pages and the manifest")
+    ap.add_argument("--keep-uploaded", action="store_true",
+                    help="keep the uploaded sheets (UPLOADED_ICONS, frames, fx, loading) as they are in --out, render "
+                         "only the new icon sheets")
     a = ap.parse_args()
     os.makedirs(PAGES, exist_ok=True)
     os.makedirs(os.path.join(a.out, "single"), exist_ok=True)
     names = icon_names()
-    per = GRID * GRID
     # R02 ikony (wave 4): more than 64 icons go on further sheets ui_hudicons_02.png ... (import_ui.py: cell index
     # (sheet - 1) * 64 + place, Data/UiArt ICONS s = sheet)
     sheets = {}
-    for k in range(0, len(names), per):
-        part = names[k:k + per]
-        sheets[("hudicons", k // per + 1)] = [
-            (n, (i % GRID) * CELL, (i // GRID) * CELL, CELL, CELL,
-             "file:" + os.path.relpath(os.path.join(ICON_DIR, n + ".svg"), PAGES).replace(os.sep, "/"), None)
-            for i, n in enumerate(part)]
+    kept = set()
+    for n, part in icon_sheets(names, a.keep_uploaded).items():
+        if a.keep_uploaded and n in UPLOADED_ICONS:
+            kept.add(f"ui_hudicons_{n:02d}.png")
+        sheets[("hudicons", n)] = [
+            (k, (i % GRID) * CELL, (i // GRID) * CELL, CELL, CELL,
+             "file:" + os.path.relpath(os.path.join(ICON_DIR, k + ".svg"), PAGES).replace(os.sep, "/"), None)
+            for k, i in part if k]
+    if a.keep_uploaded:
+        kept |= {"ui_hudframes_01.png", "ui_hudfx_01.png"}
     sheets[("hudframes", 1)] = frames_layout()
     sheets[("hudfx", 1)] = fx_layout()
     manifest = {"_": "HUD R02 F0c: tools/icons/build_hud_r02.py; import: tools/icons/import_ui.py --hud <this file>",
@@ -434,7 +473,9 @@ def main():
             fh.write(page(items))
         file = f"ui_{atlas}_{n:02d}.png"
         png = os.path.join(a.out, file)
-        if not a.no_render:
+        if file in kept and not os.path.exists(png):
+            raise SystemExit(f"{file}: --keep-uploaded, but the uploaded picture is not in {a.out}")
+        if not a.no_render and file not in kept:
             subprocess.run(["bash", RENDER, html, png, str(SIDE), str(SIDE)], check=True, stdout=subprocess.DEVNULL)
             img = Image.open(png).convert("RGBA")
             if img.size != (SIDE, SIDE):
@@ -447,7 +488,7 @@ def main():
                 entry["slice"] = list(sl)
             manifest["regions"][f"{atlas}/{key}"] = entry
     jpg = os.path.join(a.out, "single", "loading__brama.jpg")
-    if not a.no_render:
+    if not a.no_render and not a.keep_uploaded:
         img = ImageOps.fit(Image.open(BRAMA).convert("RGB"), LOADING_SIZE, Image.LANCZOS)
         img.save(jpg, quality=88, optimize=True, progressive=False)
     manifest["singles"]["loading/brama"] = {"file": "loading__brama.jpg", "w": LOADING_SIZE[0], "h": LOADING_SIZE[1],

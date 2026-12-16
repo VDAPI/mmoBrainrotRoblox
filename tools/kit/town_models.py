@@ -765,7 +765,9 @@ def floor_of(runs, deep, cap):
     return best
 
 
-def ground_top(gbvh, x, y, top, deep):
+def ground_top(gbvh, x, y, top, deep, fn=None):
+    if fn is not None:
+        return fn(x, y)  # miasto-R04: the art's own ground function (its ground meshes were not exported)
     if gbvh is None:
         return None
     loc, _, _, _ = gbvh.ray_cast(Vector((x, y, top)), Vector((0, 0, -1)), top - deep)
@@ -826,9 +828,33 @@ def merge_boxes(cells, deep):
     return boxes
 
 
+def cut(objs, rects):
+    """Drops the faces whose centre lies in one of the Blender rects { x0, y0, x1, y1 } (miasto-R04: the plaza's
+    east path, which would run past the upper town's edge); a mesh left with no face is removed."""
+    out = []
+    for ob in objs:
+        mw = ob.matrix_world
+        drop = [p.index for p in ob.data.polygons
+                if any(r[0] <= (mw @ p.center).x <= r[2] and r[1] <= (mw @ p.center).y <= r[3] for r in rects)]
+        if drop:
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in drop], context='FACES')
+            bm.to_mesh(ob.data)
+            bm.free()
+        if len(ob.data.polygons) > 0:
+            out.append(ob)
+        else:
+            bpy.data.objects.remove(ob)
+    return out
+
+
 def generic(name, art, spec):
     path = os.path.join(art, spec['glb'])
     objs = import_glb(path)
+    if spec.get('cut'):
+        objs = cut(objs, spec['cut'])
     lo, hi = bounds(objs)
     colors = {base_name(o.name): colour_of(o) for o in objs}
     hide = spec['hide']
@@ -849,6 +875,7 @@ def generic(name, art, spec):
     deep = math.floor(min(lo[2], clo[2]) - 4)
     cap = spec['cap']
     top = hi[2] + 1
+    gfn = spec.get('groundfn')
 
     # collision columns
     i0, i1 = int(math.floor(clo[0] / CELL)), int(math.ceil(chi[0] / CELL))
@@ -858,7 +885,7 @@ def generic(name, art, spec):
         for j in range(j0, j1):
             x, y = (i + 0.5) * CELL, (j + 0.5) * CELL
             runs = []
-            g = ground_top(gbvh, x, y, top, deep)
+            g = ground_top(gbvh, x, y, top, deep, gfn)
             for b, t in standing([(b, min(t, cap)) for b, t in column(bvh, x, y, top, deep) if b <= cap], g, deep):
                 if b <= deep + 0.01 and g is not None and t <= g + 0.5:
                     continue  # lies on the model's ground (the terrain carries it)
@@ -877,7 +904,7 @@ def generic(name, art, spec):
     gy0, gy1 = node(lo[1] - 2, False), node(hi[1] + 2, True)
 
     def sample(x, y):
-        g = ground_top(gbvh, x, y, top, deep)
+        g = ground_top(gbvh, x, y, top, deep, gfn)
         runs = standing([(b, min(t, cap)) for b, t in column(bvh, x, y, top, deep) if b <= cap], g, deep)
         f = floor_of(runs, deep, cap)
         vals = [v for v in (g, (f - 0.6) if f is not None else None) if v is not None]
@@ -1060,7 +1087,72 @@ SPECS = {
         'core': [(-12.5, -12.5, 12.5, 12.5), (-3.6, -18.5, 3.6, -12.5)],
         'sign': (5.5, -20.0, 0), 'arrive': (0, -21.0, 0),
     },
+    # 2026-12-16, round miasto-R04 (owner 100/100). The Square of the Four Paths: its grass skirt (r 30..52) is not
+    # in the GLB, so the ground there is the art's own `gout` fitted to the site (plac_ground below); the slabs past
+    # the east and north exit stairs are cut (east: the upper town's edge; north: the hill would grow too wide).
+    'city_pathsquare_01': {
+        'label': 'miasto.plac-sciezek v2', 'glb': 'v02.glb', 'hide': ['skala'], 'cap': 14,
+        'cut': [(39.0, -12.0, 60.0, 14.0), (-12.0, 38.5, 8.0, 60.0)],
+        'ground': (-54, -68, 38, 54),
+        'groundfn': lambda x, y: plac_ground(x, y),
+        'transparent': {'woda': 0.3, 'woda_spad': 0.6},
+        'lights': [point((0, 0, 10.5), 24, 2), point((-7.07, -29.0, 6.94), 20, 2.2), point((7.07, -29.0, 6.94), 20, 2.2),
+                   point((28.6, 7.0, 2.61), 16, 1.6), point((-28.6, -7.0, 2.61), 16, 1.6),
+                   point((-5.47, 28.2, 6.94), 20, 2.2)],
+        # the footprint is the fountain and the Great Stairs only: the paving round the fountain is a square to walk
+        # on (TownTerrain.isOpen, TownPlaces: the escort's way up, a /tp arrival)
+        'core': [(-14, -14, 14, 14), (-11, -66, 6, -31)],
+        'sign': (-42.0, 10.0, 0), 'arrive': (-24.0, 0, 0),
+    },
+    # The Board under the Antlers (miasto.tablica v2): the whole place with Huntmaster Dalibor's spot, 1:1. Its front
+    # (the notes, the lanterns, the steps) faces Blender +Y, so the placement turns it (rot 0 faces the board south).
+    'city_huntboard_01': {
+        'label': 'miasto.tablica v2', 'glb': 'v02.glb', 'hide': [], 'cap': 9,
+        'nocollide': ('kosc', 'gont', 'skora', 'trawa', 'pinezka', 'pieczec', 'rog', 'zloto'),
+        'lights': [point((-5.15, 2.15, 8.05), 16, 1.4), point((5.15, 2.15, 8.05), 16, 1.4)],
+        'npcs': {'questboard': ((0, 1.0, 1.5), (0, 8.0)), 'huntmaster': ((-12.0, 4.0, -0.61), (-8.0, 14.0))},
+        'core': [(-6.5, -4.5, 6.5, 5.5), (-21.5, -0.5, -6.5, 8.5)],
+        'sign': (8.0, 7.5, 0), 'arrive': (0, 9.0, 0),
+    },
+    # The Ring of the Waystones (miasto.krag-kamieni v2): Teodor on the dais behind the altar, its stairs to the road;
+    # the earth band behind the retaining wall is the city's ground (the slope the art cuts into)
+    'city_waystones_01': {
+        'label': 'miasto.krag-kamieni v2', 'glb': 'v02.glb', 'hide': ['ziemia'], 'cap': 14,
+        'nocollide': ('runa', 'kanal', 'znak', 'porost', 'rowek'),
+        'transparent': {'runa': 0.35, 'runa_zew': 0.4, 'kanal': 0.5},
+        'lights': [point((-5.9, -15.2, 6.0), 16, 1.4), point((5.9, -15.2, 6.0), 16, 1.4),
+                   point((0, -0.6, 7.2), 18, 1.0, '#7FB8FF')],
+        # Teodor faces the East Gate and its arrivals over the altar (tests/npcplates)
+        'npcs': {'portalmaster': ((0, 2.0, 2.8), (9.0, -4.0))},
+        'core': [(-14.5, -13.5, 13.5, 15.5), (-6.5, -16.6, 6.5, -13.5)],
+        'sign': (8.5, -18.5, 0), 'arrive': (0, -19.5, 0),
+    },
 }
+
+
+def plac_ground(x, y):
+    """miasto.plac-sciezek build.py `gout` (the hill outside the plaza's wall: +4.5 north, -4.5 south at the parapet,
+    about -1 east and west) from the wall (r 30) to the skirt's edge (r 52), fitted to its site in the city
+    (Data/Town/models.luau, y 12.5 on the upper town): it eases to the upper town's level (PLAC_SITE) by r 52 (north)
+    or r 46 (south), except down the Great Stairs, which keep the art's fall to the market. None on the stairs (their treads give
+    the ground) and past the upper town's east edge (the plan's cliff and retaining walls stay)."""
+    r = max(math.hypot(x, y), 1e-6)
+    if r < 30.0 or r > 53.0 or (abs(x + 2.5) < 8.5 and y < -28.0) or (y < 0 and x > 39.0 + 0.4 * y):
+        return None
+    s = y / r
+    if s >= 0:
+        base, k = -2.0 + 6.5 * s ** 0.8, 0.03 + 0.1 * s
+    else:
+        base, k = -2.0 + 2.5 * s, -0.03 + 0.16 * s
+    g = base + k * (r - 30.0) + 0.6 * math.sin(x * 0.13 + 0.4) * math.cos(y * 0.11) * sstep(32.0, 40.0, r)
+    if y < 0:  # the south half: the parapet's foot at the wall, the upper town again by r 46 (its retaining walls)
+        w = sstep(30.0, 46.0, r) * sstep(10.0, 22.0, abs(x + 2.5))
+    else:
+        w = sstep(34.0, 52.0, r)
+    return g + (PLAC_SITE - g) * w
+
+
+PLAC_SITE = -0.5  # the upper town (12) under the plaza's paving (12.5)
 
 # Kit models (Data/Kit slots), the art file each comes from (art/zespol/miasto/<thing>/)
 KIT = {

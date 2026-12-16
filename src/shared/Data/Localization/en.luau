@@ -3857,6 +3857,10 @@ return {
 	-- 2026-12-16 (miasto-R03): the Blender places with their own sign
 	["town.sign.lecznica"] = "Infirmary",
 	["town.sign.sanktuarium"] = "Dawn Garden",
+	-- 2026-12-16 (miasto-R04): the Blender places of the Map Stone list (no signpost: no NPC with a sign)
+	["town.sign.plac"] = "Square of the Four Paths",
+	["town.sign.kamienie"] = "Ring of the Waystones",
+	["town.sign.tablica"] = "Board under the Antlers", -- (the wiki's place of the board and the Huntmaster)
 	["admin.usage.town"] = "/town info · /town lod low|mid|high · /town tp <place|npc>: starting city",
 	["admin.town.places"] = "Places: {list} (or an NPC id).",
 	["admin.town.notInCity"] = "This command only works in the city.",

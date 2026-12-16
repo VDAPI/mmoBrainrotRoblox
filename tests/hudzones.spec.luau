@@ -423,19 +423,19 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 			return { left = left, top = top, right = right, bottom = bottom }
 		end
 		local busy = HudZones.pc(w, h, { target = "player", party = 4, guide = true, waiting = 4, autoPopover = true })
-		-- HUD R02 (P2): the console over the action bar (479..1441, HUD R02 pasek: 962 wide): the portrait at its left end with the Auto button
-		-- in the medallion and the effects row over it, the cast line in the middle, the target frame at its right end
-		-- with its effects and 'Actions' over it; the top left corner is empty
-		T.expect(busy.console).toBe(true)
-		T.expect(busy.portrait).toEqual(rect(479, 836, 779, 930))
-		T.expect(busy.auto).toEqual(rect(545, 890, 581, 926))
+		-- owner 2026-12-16 (changes HUD R02's P2 console): the portrait in the top left corner with the Auto button in
+		-- the medallion, its effects row and the Auto popover under it; the target frame right of it, top-aligned, its
+		-- effects and 'Actions' under it; only the cast line stays over the action bar (479..1441, HUD R02 pasek: 962)
+		T.expect(busy.topLeft).toBe(true)
+		T.expect(busy.portrait).toEqual(rect(22, 22, 322, 116))
+		T.expect(busy.auto).toEqual(rect(88, 76, 124, 112))
 		T.expect(inside(busy.auto, busy.portrait)).toBe(true)
-		T.expect(busy.autoPopover).toEqual(rect(479, 714, 649, 786))
-		T.expect(busy.effects).toEqual(rect(479, 794, 779, 828))
+		T.expect(busy.effects).toEqual(rect(22, 124, 322, 158))
+		T.expect(busy.autoPopover).toEqual(rect(22, 166, 192, 238))
+		T.expect(busy.target).toEqual(rect(330, 22, 630, 88))
+		T.expect(busy.targetEffects).toEqual(rect(330, 96, 526, 130))
+		T.expect(busy.targetActions).toEqual(rect(534, 96, 630, 130))
 		T.expect(busy.castLine).toEqual(rect(810, 908, 1110, 930))
-		T.expect(busy.target).toEqual(rect(1141, 864, 1441, 930))
-		T.expect(busy.targetEffects).toEqual(rect(1141, 822, 1337, 856))
-		T.expect(busy.targetActions).toEqual(rect(1345, 822, 1441, 856))
 		-- the party rows (hud.grupa at ~80%) from eye height on the left edge, the bark under the last
 		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))
 		T.expect(busy.bark).toEqual(rect(22, 516, 402, 592))
@@ -513,7 +513,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		has(hud .. "TargetFrame.luau", "Size = TABLET_ICON,")
 		-- HUD R02 efekty: a row is as tall as its bad icons (the seconds stand on the icon) and as wide as its place
 		has(hud .. "EffectIcons.luau", "return UDim2.fromOffset(use(width), bad)")
-		has(hud .. "TargetFrame.luau", "return if p then p.w else HudZones.CONSOLE.targetEffectsW")
+		has(hud .. "TargetFrame.luau", "return if p then p.w else HudZones.FRAME_PC.targetEffectsW")
 		T.expect(t.effectsW).toBe(26 * 8 + 28)
 		T.expect(t.effectsH).toBe(26 + 14)
 		-- the minimap's frame (its height is in HudStack.RIGHT_TOP), the guide bar, the arena panel, the party rows
@@ -817,7 +817,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 						error(`{screen.name}: the {kind} card {show(card)} meets the corner's {name} {show(spot)}`)
 					end
 				end
-				-- nor the console, the action bar or the column above it
+				-- nor the portrait, the target, the action bar or the column above it
 				local zones = HudZones.pc(screen.w, screen.h, { target = "player", column = { 200, 420 } })
 				for _, p in HudZones.list(zones) do
 					if p.name ~= "card" and p.zone ~= "chat" and HudStack.overlaps(card, p.rect) then
@@ -828,9 +828,45 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		end
 	end)
 
+	T.it("owner 2026-12-16: PC's portrait stands in the top left corner, the target frame right of it", function()
+		-- changes HUD R02's P2 (the console over the action bar): on every PC screen the portrait at MARGIN, its effects
+		-- row and the party rows under it, the target frame GAP right of it and top-aligned, its effects and 'Actions'
+		-- under it, both clear of the band's arena panel; the cast line alone over the action bar; a boss bar's add
+		-- stays in the band's add frame
+		for _, screen in screens() do
+			if screen.touch then
+				continue
+			end
+			local where = screen.name
+			local z = HudZones.pc(screen.w, screen.h, { target = "player", arena = "match", party = 4 })
+			T.expect({ where, z.topLeft }).toEqual({ where, true })
+			T.expect({ where, z.portrait.left, z.portrait.top }).toEqual({ where, HudStack.MARGIN, HudStack.MARGIN })
+			local target = assert(z.target, "a target frame")
+			T.expect({ where, target.left, target.top })
+				.toEqual({ where, z.portrait.right + HudStack.GAP, z.portrait.top })
+			local effects = assert(z.targetEffects, "the target's effects")
+			local actions = assert(z.targetActions, "the target's 'Actions'")
+			T.expect({ where, effects.top, actions.top }).toEqual({ where, target.bottom + HudStack.GAP, effects.top })
+			T.expect({ where, actions.right <= target.right, effects.right <= actions.left })
+				.toEqual({ where, true, true })
+			T.expect({ where, z.effects.top }).toEqual({ where, z.portrait.bottom + HudStack.GAP })
+			T.expect({ where, z.party[1].top > z.effects.bottom }).toEqual({ where, true })
+			local arena = assert(z.arenaPanel, "the arena panel")
+			T.expect({ where, HudStack.overlaps(arena, target), HudStack.overlaps(arena, actions) })
+				.toEqual({ where, false, false })
+			T.expect({ where, z.castLine.bottom }).toEqual({ where, z.actionBar.top - HudStack.GAP })
+			local zone = HudZones.messageZone(screen.w, screen.h, { target = "player" })
+			T.expect({ where, zone.top > actions.bottom }).toEqual({ where, true })
+			local boss = HudZones.pc(screen.w, screen.h, { bossBar = true, add = true, target = "player" })
+			T.expect({ where, boss.target == nil, boss.addFrame ~= nil }).toEqual({ where, true, true })
+			T.expect({ where, HudStack.overlaps(assert(boss.bossBar, "a boss bar"), boss.portrait) })
+				.toEqual({ where, false })
+		end
+	end)
+
 	T.it("HUD R02: in a fight the PC HUD takes at most 30% of the screen and leaves the centre free", function()
 		-- owner 2026-12-15 (R02-PLAN §5): smaller than the mock-ups, the centre empty. The persistent places of a fight
-		-- (four party rows, the console, the action and EXP bars, the menu, minimap and a tracker; the band with the boss
+		-- (four party rows, the portrait and target, the action and EXP bars, the menu, minimap and a tracker; the band with the boss
 		-- bar and an add) never meet, so their areas add up; Roblox's chat window and the overlays are not counted
 		local fights: { State } = {
 			{ target = "monster", party = 4, column = { 200 } },

@@ -5,8 +5,8 @@
 -- shows, an add or a player as the target stands under the bar (Logic/HudZones `addFrame`); a phone's player menu is a
 -- 44 px "⋯" right of the frame and its effect icons stand in their own place (Logic/PhoneHud), in the frame while the
 -- dungeon's boss strip stands at M's top.
--- HUD R02 hud.cel (P1, P2, P5, P6; owner question 13): one shape for every target, its size the place's (the console's
--- 300 x 66 over the action bar on PC, the low 280 x 38 add frame under the boss bar, the band's 420 x 92 on a tablet, a
+-- HUD R02 hud.cel (P1, P2, P5, P6; owner question 13): one shape for every target, its size the place's (PC's
+-- 300 x 66 right of the portrait in the top left corner, owner 2026-12-16, the low 280 x 38 add frame under the boss bar, the band's 420 x 92 on a tablet, a
 -- phone's 220 x 92), the rows from Logic/TargetHud.frame:
 --   medallion  the boss portrait / class emblem (UiArt) or the name's initial in a ring in the rank's colour (iron,
 --              gold with a glow for an Elite, gold with a purple gem for an Elite II, orange for a boss, red for a
@@ -19,7 +19,7 @@
 --   cast line  the target's running cast (Components/CastLine "avoid", from Vfx/BossCastBar) under the bar; a low
 --              frame lays it over its name row
 -- A dungeon boss has its bar at the top (Components/BossBar), so no frame for it; a world boss gets the boss frame. A
--- player target's menu: "Actions" over the frame (PC, HudZones `targetActions`), right of it (tablet), the "⋯" (phone),
+-- player target's menu: "Actions" under the frame (PC, HudZones `targetActions`), right of it (tablet), the "⋯" (phone),
 -- and a right click on the frame (PC), opening by the frame. The frame is the HUD layout's element "target".
 -- walka-A (audit walka-cel P5, P6), merged: the distance shows past the class's own basic attack reach, and a
 -- monster's own target ("⚔ You" / "⚔ <name>") stands on the cast row while nothing is cast.
@@ -68,7 +68,7 @@ local boss = State.Value({ "boss" }) -- DungeonController's boss bar (a phone: t
 
 -- HUD R02 efekty (audit P6): the target's effect rows (Hud/EffectIcons with Target): my bad effects first and big with
 -- an amber bar over them, everyone else's small and dimmed, the target's good ones last; the seconds only in the last
--- 10 s on the icon, so a row is as tall as its icons. The console's row (Logic/HudZones.CONSOLE: 34 tall, 196 wide)
+-- 10 s on the icon, so a row is as tall as its icons. PC's row (Logic/HudZones.FRAME_PC: 34 tall, 196 wide)
 -- takes TARGET_ICON / TARGET_SMALL, a tablet's TABLET_ICON; a phone's own place (36 tall) PHONE_ICON / PHONE_SMALL.
 local TARGET_ICON = 28
 local TARGET_SMALL = 22
@@ -387,7 +387,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		scope:Computed(function(use): UDim2
 			local r = use(zoneRect)
 			if not r then
-				return UDim2.fromOffset(HudZones.CONSOLE.target.w, HudZones.CONSOLE.target.h)
+				return UDim2.fromOffset(HudZones.FRAME_PC.target.w, HudZones.FRAME_PC.target.h)
 			end
 			return UDim2.fromOffset(r.right - r.left, r.bottom - r.top)
 		end)
@@ -850,7 +850,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					}),
 				},
 			}),
-			-- PC: over the frame (the console's effect row); a tablet: under it (the band's)
+			-- PC: under the frame (its effect row beside the 'Actions' button, owner 2026-12-16), PC's icon sizes
 			EffectIcons(scope, {
 				Model = props.Target,
 				Position = scope:Computed(function(use): UDim2
@@ -859,12 +859,11 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				end),
 				Size = TARGET_ICON,
 				Good = TARGET_SMALL,
-				Width = HudZones.CONSOLE.targetEffectsW,
+				Width = HudZones.FRAME_PC.targetEffectsW,
 				Target = true,
-				ListUp = true,
 				Visible = scope:Computed(function(use): boolean
 					local p = use(effectsPlace)
-					return not use(compact) and p ~= nil and p.y < 0
+					return not use(compact) and p ~= nil and use(HudSlots.Zones).topLeft == true
 				end),
 			}),
 			-- elites audit 2026-12-15 (P5): "More ▸" on an Elite's level line, its panel under the frame
@@ -926,7 +925,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					}),
 				},
 			}),
-			-- PC and a tablet: under the frame
+			-- a tablet: under the frame (the band's row)
 			EffectIcons(scope, {
 				Model = props.Target,
 				Position = scope:Computed(function(use): UDim2
@@ -937,12 +936,12 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				Good = TARGET_SMALL,
 				Width = scope:Computed(function(use): number
 					local p = use(effectsPlace)
-					return if p then p.w else HudZones.CONSOLE.targetEffectsW
+					return if p then p.w else HudZones.FRAME_PC.targetEffectsW
 				end),
 				Target = true,
 				Visible = scope:Computed(function(use): boolean
 					local p = use(effectsPlace)
-					return not use(compact) and p ~= nil and p.y >= 0
+					return not use(compact) and p ~= nil and use(HudSlots.Zones).topLeft ~= true
 				end),
 			}),
 			-- a phone: in its own place, or in the frame on the cast row under the boss strip

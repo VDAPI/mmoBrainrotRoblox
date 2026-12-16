@@ -52,7 +52,7 @@ export type Props = {
 	Visible: Fusion.UsedAs<boolean>?,
 	Target: boolean?, -- a target's row: my bad ones first and big, everyone else's small and dimmed
 	FoldGood: Fusion.UsedAs<boolean>?, -- a phone: the good ones fold into one counter
-	ListUp: boolean?, -- the list opens over the row (PC's console: the portrait / target frame is under it)
+	ListUp: boolean?, -- the list opens over the row (for a row with its owner under it)
 }
 
 local TICK = 0.25

@@ -1,7 +1,7 @@
 --!strict
 -- The HUD's portrait (HUD R02 postac, audit hud.postac P1-P5; cut out of Hud/init by package uklad): a forged medallion
 -- with the class emblem and the level plate, the PvP shield on its top left, and behind it an iron wedge with the name
--- (a VIP plaque after it) and the bars. Drawn at the console's portrait size (Logic/HudZones.CONSOLE.portrait, 300 x
+-- (a VIP plaque after it) and the bars. Drawn at PC's portrait size (Logic/HudZones.FRAME_PC.portrait, 300 x
 -- 94 on PC, about 85% of the mock-up) instead of a 340 x 110 tile under a UIScale; a phone and a tablet scale it to
 -- their place.
 -- Life first (P2): a 22-px bar with its number on a dark pill (the maximum dimmed) and no "HP" word, mana and energy
@@ -51,10 +51,10 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
--- The frame's own size: the console's portrait place (HUD R02 uklad), so PC draws it 1:1.
-local PORTRAIT = HudZones.CONSOLE.portrait
+-- The frame's own size: PC's portrait place (HUD R02 uklad; top left since owner 2026-12-16), so PC draws it 1:1.
+local PORTRAIT = HudZones.FRAME_PC.portrait
 -- Layout inside it (px). The medallion: a 49-px tile in the ring (ring = tile x 128 / 70, so 90). The Auto button
--- (HudZones.CONSOLE.autoAt, 36) covers the ring's lower right; the bars start right of it (`content.x`) and end
+-- (HudZones.FRAME_PC.autoAt, 36) covers the ring's lower right; the bars start right of it (`content.x`) and end
 -- before the wedge's arrow (`wedge.cut`: the px of the atlas wedge kept for the body, before its brass mark).
 local P = table.freeze({
 	medallion = { x = 47, y = 47, tile = 49 },

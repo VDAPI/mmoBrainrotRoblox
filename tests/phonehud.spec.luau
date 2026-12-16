@@ -482,7 +482,7 @@ end)
 T.describe("Phone HUD numbers (HUD R02 uklad-2)", function()
 	T.it("the portrait's place keeps its pills >= 11 px and matches Hud/Portrait's size", function()
 		local HudZones = require("../src/shared/Logic/HudZones")
-		T.expect(PhoneHud.PORTRAIT).toEqual(HudZones.CONSOLE.portrait)
+		T.expect(PhoneHud.PORTRAIT).toEqual(HudZones.FRAME_PC.portrait)
 		local place = PhoneHud.PLACES.portrait
 		local k = math.min(place.w / PhoneHud.PORTRAIT.w, place.h / PhoneHud.PORTRAIT.h)
 		-- Components/Bar writes a pill's numbers at Theme.TextSize.Tiny (13); the phone's least is 11

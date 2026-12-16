@@ -675,7 +675,7 @@ T.describe("Tutorial: pointers (UI plan package A)", function()
 		end
 	end)
 
-	T.it("HUD R02 uklad-2: on PC the default tile ends over the console", function()
+	T.it("owner 2026-12-16: on PC the default tile keeps off the portrait, target and cast line", function()
 		for _, size in { { 1920, 1080 }, { 1280, 720 }, { 1024, 600 } } do
 			local w, h = HudZones.layer(size[1], size[2], false, 0)
 			local zones = HudZones.pc(w, h, { target = "player" })

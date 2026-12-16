@@ -3855,6 +3855,10 @@ return {
 	-- 2026-12-16 (miasto-R03): the Blender places with their own sign
 	["town.sign.lecznica"] = "Lecznica",
 	["town.sign.sanktuarium"] = "Ogród Świtu",
+	-- 2026-12-16 (miasto-R04): the Blender places of the Map Stone list (no signpost: no NPC with a sign)
+	["town.sign.plac"] = "Plac Czterech Ścieżek",
+	["town.sign.kamienie"] = "Krąg Kamieni Drogi",
+	["town.sign.tablica"] = "Tablica pod Porożem", -- (the wiki's place of the board and the Huntmaster)
 	["admin.usage.town"] = "/town info · /town lod low|mid|high · /town tp <miejsce|npc>: miasto startowe",
 	["admin.town.places"] = "Miejsca: {list} (albo id NPC).",
 	["admin.town.notInCity"] = "Ta komenda działa tylko w mieście.",

@@ -23,6 +23,10 @@
 -- the boss bar (with its add frame) and the arena panel, the card slot keeps the right corner. Every new size is about
 -- 85% of the R01 mock-ups (owner: "smaller and more readable than the mock-ups", HUD in a fight <= 30% of a PC screen,
 -- the centre free). A tablet keeps the layout before R02 (its own pass is package uklad-2).
+-- Owner 2026-12-16 after testing R02 ("the portrait with my HP and energy is at the bottom, it belongs in the top left
+-- corner"; changes P2): on PC the portrait (its R02 size, FRAME_PC) stands in the top left corner again with its
+-- effects row under it, the target frame beside it on the right (its effects and a player's 'Actions' under it), the
+-- party rows and the bark under the effects row; only the cast line stays over the action bar (`topLeft`).
 
 local HudBar = require("./HudBar")
 local HudStack = require("./HudStack")
@@ -57,7 +61,7 @@ export type State = {
 
 -- The places of one HUD state by name. A missing place is not shown in that state (or has no room).
 export type Zones = {
-	console: boolean?, -- HUD R02: PC's console (the portrait, cast line and target over the action bar)
+	topLeft: boolean?, -- PC (owner 2026-12-16): the target frame beside the portrait in the top left corner (Z1)
 	portrait: Rect,
 	auto: Rect,
 	autoPopover: Rect?,
@@ -93,8 +97,8 @@ export type Named = { name: string, zone: string, rect: Rect, overlay: boolean }
 local GAP = HudStack.GAP
 local MARGIN = HudStack.MARGIN
 
--- Z1. [proposed] The Auto popover (Hud/AutoGroup's panel of Lure, Auto Hunt and Auto Potion) opens right of the Auto
--- button, top-aligned with it: today it opens under the button, over the effects row.
+-- Z1. The Auto popover (Hud/AutoGroup's panel of Lure, Auto Hunt and Auto Potion): a tablet's opens right of the Auto
+-- button, top-aligned with it; PC's GAP under the effects row (owner 2026-12-16).
 HudZones.AUTO_POPOVER = table.freeze({ w = 170, h = 72 })
 -- [proposed] At most this many own effect icons, then a '+N' chip (Hud/EffectIcons' frame holds 8 today, more run
 -- past it).
@@ -103,8 +107,8 @@ HudZones.EFFECTS_CAP = 9
 -- Z2. UI/Screens/PartyFrames: WIDTH x HEIGHT, a row every HudStack.PARTY_ROW from HudStack.PARTY_TOP (a tablet; PC
 -- before R02).
 HudZones.PARTY_FRAME = table.freeze({ w = 260, h = 58 })
--- HUD R02 (hud.grupa P1: 393 x 90 at 1920, here ~80%): a PC party row, one every `row` from HudStack.PARTY_TOP (eye
--- height on the left edge: the portrait left the corner above it). PartyFrames draws at most this (package grupa).
+-- HUD R02 (hud.grupa P1: 393 x 90 at 1920, here ~80%): a PC party row, one every `row` from HudStack.PARTY_TOP (under
+-- the portrait's effects row, owner 2026-12-16). PartyFrames draws at most this (package grupa).
 HudZones.PARTY_PC = table.freeze({ w = 312, h = 72, row = 78 })
 HudZones.PARTY_MAX = 4
 -- Hud/BarkToast at its PC size. [proposed] GAP under the last party row: today it stands at x 16, 42 % down the
@@ -143,14 +147,13 @@ HudZones.BAND_TABLET = table.freeze({ w = 720, h = 112 })
 -- target frame).
 HudZones.ARENA_PANEL = table.freeze({ w = 420, h = 68 })
 
--- Z1 on PC (HUD R02, P2 "life and mana by the action bar"): the console over the action bar, GAP over its top, left to
--- right the portrait (hud.postac 340 x 112 at 85%: the medallion and the wedge with the bars), the cast line and the
--- target frame (hud.cel, TARGET h 78 at 85%), each `w` wide, GAP apart, so the three stay inside the bar's width.
--- Over the portrait its own effects row (`effects` tall); the Auto button stands in the medallion (hud.postac P4,
--- `auto` px at `autoAt` from the portrait's corner), its popover opens over it. Over the target frame its effect icons
--- (left, `targetEffectsW`) and a player target's 'Actions' button (right, `actions`), so nothing of the target meets
--- the action bar under it or the card slot right of it.
-HudZones.CONSOLE = table.freeze({
+-- Z1 on PC: the sizes of HUD R02 (the portrait hud.postac 340 x 112 at 85%: the medallion and the wedge with the
+-- bars; the target frame hud.cel, TARGET h 78 at 85%). Owner 2026-12-16 (changes R02's P2 console over the action
+-- bar): the portrait at MARGIN in the top left corner, its own effects row (`effects` tall) GAP under it; the Auto
+-- button in the medallion (hud.postac P4, `auto` px at `autoAt` from the portrait's corner), its popover GAP under
+-- the effects row; the target frame GAP right of the portrait, top-aligned with it, its effect icons (left,
+-- `targetEffectsW`) and a player target's 'Actions' button (right, `actions`) GAP under it.
+HudZones.FRAME_PC = table.freeze({
 	portrait = table.freeze({ w = 300, h = 94 }),
 	target = table.freeze({ w = 300, h = 66 }),
 	effects = 34,
@@ -190,8 +193,8 @@ HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, 
 -- phone hide that group, so only PC's width counts them (918 -> 962 at 1920). Audit R01 (sterowanie): 2 potion
 -- slots (Hud/PotionBar SHOWN); HUD R02 (owner R01/PYTANIA 7) keeps room for a third flask, the Cloak of Luring.
 HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28, set = 22, divider = 10 })
--- Hud/CastBar: a tablet's 360 x 26, its bottom 100 over the layer's bottom. PC (HUD R02): in the console between the
--- portrait and the target frame, `pc` (CONSOLE's column width, 22 tall: 85%), bottom-aligned with them.
+-- Hud/CastBar: a tablet's 360 x 26, its bottom 100 over the layer's bottom. PC (HUD R02): `pc` (85%), centred GAP over
+-- the action bar (owner 2026-12-16: it stays there when the portrait and the target went to the top left).
 HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.freeze({ w = 300, h = 22 }) })
 -- Hud/ExpBar: 10 tall, 2 over the bottom; a tablet's the full width less 2 x `inset`, PC's (HUD R02, audit uklad
 -- problem 7: the one thing that touched both edges) as wide as the action bar, under it.
@@ -298,7 +301,7 @@ local function partyRow(i: number, touch: boolean?): Rect
 end
 
 -- The right edge of what stands on the left under the top: a tablet's Z1 (the Auto button's; the effects row ends
--- there too), PC's Z2 (HUD R02: the party rows and the bark, the portrait went down to the console).
+-- there too), PC's Z2 (the party rows and the bark; the portrait and the target frame end over the message zone).
 local function zoneOneRight(touch: boolean?): number
 	if not touch then
 		return MARGIN + math.max(HudZones.PARTY_PC.w, HudZones.BARK.w)
@@ -335,7 +338,9 @@ type Band = {
 }
 
 -- PC's band (HUD R02): only the boss bar with the add's low frame under it, or the arena panel; its bottom keeps the
--- room of the bar and the add frame in every state, so the messages under it never jump (the target is the console's).
+-- room of the bar and the add frame in every state, so the messages under it never jump. Its width is the boss bar's
+-- while one shows, else the arena panel's (owner 2026-12-16: the target frame beside the portrait stands top left, and
+-- on a 1707-wide layer (1024 x 600 at the 0.6 floor) the boss bar's width would reach it; the boss bar hides it).
 local function pcBand(w: number, state: State): Band
 	local cx = w / 2
 	local out: Band = { rect = box(0, 0, 0, 0) }
@@ -351,8 +356,8 @@ local function pcBand(w: number, state: State): Band
 		out.arena = arena
 		bottom = math.max(bottom, arena.bottom)
 	end
-	out.rect =
-		{ left = cx - HudZones.BOSS_BAR.w / 2, top = MARGIN, right = cx + HudZones.BOSS_BAR.w / 2, bottom = bottom }
+	local half = (if state.bossBar then HudZones.BOSS_BAR.w else HudZones.ARENA_PANEL.w) / 2
+	out.rect = { left = cx - half, top = MARGIN, right = cx + half, bottom = bottom }
 	return out
 end
 
@@ -521,10 +526,10 @@ local function expBar(w: number, h: number, touch: boolean?): Rect
 	return { left = e.inset, top = h - e.bottom - e.h, right = w - e.inset, bottom = h - e.bottom }
 end
 
--- PC's console (HUD R02, HudZones.CONSOLE) over the action bar of a w x h layer: the portrait at the bar's left end,
--- the target frame at its right end and the cast line centred between them, all bottom-aligned GAP over the bar; the
--- portrait's effects row over it, the Auto button in its medallion, the target's effects and 'Actions' over it.
-type Console = {
+-- PC's top left corner (owner 2026-12-16, HudZones.FRAME_PC) on a w x h layer: the portrait at MARGIN, the Auto
+-- button in its medallion, its effects row and the Auto popover under it; the target frame GAP right of the portrait,
+-- its effects (left) and 'Actions' (right) under it; the cast line centred GAP over the action bar.
+type Corner = {
 	portrait: Rect,
 	auto: Rect,
 	effects: Rect,
@@ -535,28 +540,23 @@ type Console = {
 	actions: Rect,
 }
 
-local function console(w: number, h: number): Console
-	local c = HudZones.CONSOLE
-	local bar = actionBar(w, h, false)
-	local bottom = bar.top - GAP
-	local portrait = box(bar.left, bottom - c.portrait.h, c.portrait.w, c.portrait.h)
-	local target = box(bar.right - c.target.w, bottom - c.target.h, c.target.w, c.target.h)
+local function topLeft(w: number, h: number): Corner
+	local c = HudZones.FRAME_PC
+	local portrait = box(MARGIN, MARGIN, c.portrait.w, c.portrait.h)
+	local effects = box(portrait.left, portrait.bottom + GAP, c.portrait.w, c.effects)
+	local target = box(portrait.right + GAP, portrait.top, c.target.w, c.target.h)
+	local targetEffects = box(target.left, target.bottom + GAP, c.targetEffectsW, c.effects)
 	local cast = HudZones.CAST_BAR.pc
-	local effects = box(portrait.left, portrait.top - GAP - c.effects, c.portrait.w, c.effects)
+	local bar = actionBar(w, h, false)
 	return {
 		portrait = portrait,
 		auto = box(portrait.left + c.autoAt.x, portrait.top + c.autoAt.y, c.auto, c.auto),
 		effects = effects,
-		popover = box(
-			portrait.left,
-			effects.top - GAP - HudZones.AUTO_POPOVER.h,
-			HudZones.AUTO_POPOVER.w,
-			HudZones.AUTO_POPOVER.h
-		),
-		cast = centred((portrait.right + target.left) / 2, bottom - cast.h, cast.w, cast.h),
+		popover = box(portrait.left, effects.bottom + GAP, HudZones.AUTO_POPOVER.w, HudZones.AUTO_POPOVER.h),
+		cast = centred(w / 2, bar.top - GAP - cast.h, cast.w, cast.h),
 		target = target,
-		targetEffects = box(target.left, target.top - GAP - c.effects, c.targetEffectsW, c.effects),
-		actions = box(target.right - c.actions.w, target.top - GAP - c.actions.h, c.actions.w, c.actions.h),
+		targetEffects = targetEffects,
+		actions = box(target.right - c.actions.w, targetEffects.top, c.actions.w, c.actions.h),
 	}
 end
 
@@ -666,13 +666,13 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 
 	local zones: Zones
 	if not touch then
-		-- HUD R02 (P2): the console over the action bar; the target frame there while one is picked and no boss bar
-		-- holds it (a boss bar's add or player target stands in the band's add frame)
-		local c = console(w, h)
+		-- owner 2026-12-16: the portrait and the target frame top left; the target frame there while one is picked
+		-- and no boss bar holds it (a boss bar's add or player target stands in the band's add frame)
+		local c = topLeft(w, h)
 		local kind = state.target or "none"
 		local shown = kind ~= "none" and not state.bossBar
 		zones = {
-			console = true,
+			topLeft = true,
 			portrait = c.portrait,
 			auto = c.auto,
 			autoPopover = if state.autoPopover then c.popover else nil,
@@ -797,8 +797,8 @@ local ORDER = table.freeze({
 	"expBar",
 	"chatEstimate",
 })
--- The target band's places that PC's console holds (HUD R02).
-local CONSOLE_TARGET =
+-- The target band's places that PC's top left corner holds (owner 2026-12-16).
+local CORNER_TARGET =
 	table.freeze({ target = true, targetEffects = true, targetActions = true } :: { [string]: boolean })
 -- The overlays the player opens.
 HudZones.OVERLAYS = table.freeze({ autoPopover = true } :: { [string]: boolean })
@@ -811,8 +811,8 @@ function HudZones.list(zones: Zones): { Named }
 	for _, name in ORDER do
 		local rect: Rect? = byName[name]
 		if rect then
-			-- HUD R02: PC's target frame, its effects and 'Actions' stand in the console (Z1), not in the band
-			local zone = if zones.console and CONSOLE_TARGET[name] then "Z1" else ZONE[name]
+			-- PC: the target frame, its effects and 'Actions' stand beside the portrait (Z1), not in the band
+			local zone = if zones.topLeft and CORNER_TARGET[name] then "Z1" else ZONE[name]
 			table.insert(out, { name = name, zone = zone, rect = rect, overlay = HudZones.OVERLAYS[name] == true })
 		end
 	end

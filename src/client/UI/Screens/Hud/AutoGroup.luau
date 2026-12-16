@@ -9,7 +9,7 @@
 -- lamp-amber pip each), the rim turns amber while any runs or the panel is open, and its tooltip names the running
 -- ones. When the player moved the portrait (Układ HUD) and not the button, the button follows the portrait.
 -- Owner 2026-11-10 ("things covering each other"; UI plan package A): the panel opens at the zone map's `autoPopover`
--- (PC: over the effects row, never over them; a phone: right of its Auto button at the start of the row under its
+-- (PC: under the effects row, owner 2026-12-16; a phone: right of its Auto button at the start of the row under its
 -- portrait, PhoneHud.AUTO_POPOVER). The panel hangs from the button, so it moves with it.
 -- Package A review (owner 2026-11-10, "things covering each other"): the panel is as big as its place, a part narrower
 -- for each one the account lacks, with the parts PART_GAP apart in its middle.
@@ -104,7 +104,7 @@ local function AutoGroup(scope: Scope): { Instance }
 	-- portrait but not the button, the same spot of the moved portrait at its scale
 	local portraitEntry = HudSlots.entry(scope, "portrait")
 	local autoEntry = HudSlots.entry(scope, "auto")
-	local console = HudZones.CONSOLE
+	local frame = HudZones.FRAME_PC
 	local follow = scope:Computed(function(use): { x: number, y: number, s: number }?
 		if use(PhoneLayout.Compact) then
 			return nil
@@ -118,12 +118,12 @@ local function AutoGroup(scope: Scope): { Instance }
 		local px, py = HudLayout.inside(
 			(pe.x :: number) * screen.X,
 			(pe.y :: number) * screen.Y,
-			console.portrait.w * s,
-			console.portrait.h * s,
+			frame.portrait.w * s,
+			frame.portrait.h * s,
 			screen.X,
 			screen.Y
 		)
-		return { x = px + console.autoAt.x * s, y = py + console.autoAt.y * s, s = s }
+		return { x = px + frame.autoAt.x * s, y = py + frame.autoAt.y * s, s = s }
 	end)
 	local builtIn = PhoneLayout.Position(scope, "auto", HudSlots.at(scope, "auto"))
 	local size = PhoneLayout.Size(scope, "auto", HudSlots.sizeOf(scope, "auto"))

@@ -2622,12 +2622,6 @@
    "i": 17,
    "src": "tylko_2d/tytuly/title_path_healer.png"
   },
-  "tytuly/title_path_slayer": {
-   "atlas": "emblems",
-   "h": "7529d71d731c",
-   "i": 18,
-   "src": "tylko_2d/tytuly/title_path_inquisitor.png"
-  },
   "tytuly/title_path_marksman": {
    "atlas": "emblems",
    "h": "2d7aa6197dcc",
@@ -2639,6 +2633,12 @@
    "h": "873e541777a1",
    "i": 20,
    "src": "tylko_2d/tytuly/title_path_scout.png"
+  },
+  "tytuly/title_path_slayer": {
+   "atlas": "emblems",
+   "h": "7529d71d731c",
+   "i": 18,
+   "src": "tylko_2d/tytuly/title_path_inquisitor.png"
   },
   "tytuly/title_path_standard": {
    "atlas": "emblems",
@@ -3736,322 +3736,322 @@
    "hudicons/achievements": {
     "atlas": "hudicons",
     "h": "93b2d1597e77",
-    "i": 0
+    "i": 128
    },
    "hudicons/arena": {
     "atlas": "hudicons",
-    "h": "40e7585a6ae6",
-    "i": 1
+    "h": "55bf600377d6",
+    "i": 0
    },
    "hudicons/attack": {
     "atlas": "hudicons",
-    "h": "76cc4091cac8",
-    "i": 2
+    "h": "124dec772738",
+    "i": 1
    },
    "hudicons/auto": {
     "atlas": "hudicons",
     "h": "ff3f3a3be548",
-    "i": 3
+    "i": 2
    },
    "hudicons/auto_potion": {
     "atlas": "hudicons",
-    "h": "9b8fb5a34385",
-    "i": 4
+    "h": "f1b0d1071b7d",
+    "i": 129
    },
    "hudicons/bloodmoon": {
     "atlas": "hudicons",
-    "h": "3ec7d5e3a542",
-    "i": 5
+    "h": "00202882041c",
+    "i": 130
    },
    "hudicons/character": {
     "atlas": "hudicons",
-    "h": "5f04432ed968",
-    "i": 6
+    "h": "acd86c226914",
+    "i": 3
    },
    "hudicons/chat": {
     "atlas": "hudicons",
-    "h": "fe67f3bff221",
-    "i": 7
+    "h": "f0b32e8e9d67",
+    "i": 4
    },
    "hudicons/crest_animal": {
     "atlas": "hudicons",
-    "h": "82d7cb52be19",
-    "i": 8
+    "h": "36d2275c5a0b",
+    "i": 131
    },
    "hudicons/crest_beast": {
     "atlas": "hudicons",
-    "h": "1e908f9ac0cf",
-    "i": 9
+    "h": "763803f5a7a2",
+    "i": 132
    },
    "hudicons/crest_dragon": {
     "atlas": "hudicons",
-    "h": "1fa6d9e0e847",
-    "i": 10
+    "h": "3fb5d48cad60",
+    "i": 133
    },
    "hudicons/crest_elemental": {
     "atlas": "hudicons",
-    "h": "9acf52dbebc1",
-    "i": 11
+    "h": "abb2099fbe40",
+    "i": 134
    },
    "hudicons/crest_humanoid": {
     "atlas": "hudicons",
-    "h": "8afdcbae93bf",
-    "i": 12
+    "h": "dca2d411b0c2",
+    "i": 135
    },
    "hudicons/crest_undead": {
     "atlas": "hudicons",
-    "h": "16b8ec3b3fe2",
-    "i": 13
+    "h": "ebcb5cf5064e",
+    "i": 136
    },
    "hudicons/drawer": {
     "atlas": "hudicons",
-    "h": "9c4fe910905a",
-    "i": 14
+    "h": "e1fc64fbdc7e",
+    "i": 5
    },
    "hudicons/emotes": {
     "atlas": "hudicons",
-    "h": "f2948839eae5",
-    "i": 15
+    "h": "e2d3bf07affc",
+    "i": 137
    },
    "hudicons/friends": {
     "atlas": "hudicons",
-    "h": "01d7e999451a",
-    "i": 16
+    "h": "b7945af48540",
+    "i": 6
    },
    "hudicons/guide": {
     "atlas": "hudicons",
-    "h": "e997531bb5e2",
-    "i": 17
+    "h": "340c136a3580",
+    "i": 138
    },
    "hudicons/guild": {
     "atlas": "hudicons",
-    "h": "54acbef00688",
-    "i": 18
+    "h": "3d9e00234c52",
+    "i": 7
    },
    "hudicons/hunt": {
     "atlas": "hudicons",
-    "h": "cec93d755b14",
-    "i": 19
+    "h": "2611e435c5b2",
+    "i": 139
    },
    "hudicons/inventory": {
     "atlas": "hudicons",
-    "h": "bfe52ad9de70",
-    "i": 20
+    "h": "30b50f035f75",
+    "i": 8
    },
    "hudicons/it_armor": {
     "atlas": "hudicons",
-    "h": "80a628ea3082",
-    "i": 21
+    "h": "4640f27102e9",
+    "i": 9
    },
    "hudicons/it_bow": {
     "atlas": "hudicons",
-    "h": "d125c523fc1e",
-    "i": 22
+    "h": "f7650d880dda",
+    "i": 10
    },
    "hudicons/it_helmet": {
     "atlas": "hudicons",
-    "h": "3948a935cf2a",
-    "i": 23
+    "h": "225a8bda18f9",
+    "i": 11
    },
    "hudicons/it_potion_hp": {
     "atlas": "hudicons",
-    "h": "c6605088d072",
-    "i": 24
+    "h": "72b27e84f068",
+    "i": 12
    },
    "hudicons/it_potion_mp": {
     "atlas": "hudicons",
-    "h": "7f261e1a66ed",
-    "i": 25
+    "h": "e8c715f60596",
+    "i": 13
    },
    "hudicons/it_ring": {
     "atlas": "hudicons",
-    "h": "fb7d74aed8ef",
-    "i": 26
+    "h": "7cd93e2eb9e1",
+    "i": 14
    },
    "hudicons/it_staff": {
     "atlas": "hudicons",
-    "h": "c278e6b6ba57",
-    "i": 27
+    "h": "d2bc5b88194f",
+    "i": 15
    },
    "hudicons/it_sword": {
     "atlas": "hudicons",
-    "h": "986f90a059c6",
-    "i": 28
+    "h": "0bdf049e0a72",
+    "i": 16
    },
    "hudicons/jump": {
     "atlas": "hudicons",
-    "h": "59a4f71af981",
-    "i": 29
+    "h": "e66bb0bb2c61",
+    "i": 17
    },
    "hudicons/layout": {
     "atlas": "hudicons",
-    "h": "6dba29916ed1",
-    "i": 30
+    "h": "52e2c3ac38dc",
+    "i": 140
    },
    "hudicons/login": {
     "atlas": "hudicons",
-    "h": "d1afdf36224e",
-    "i": 31
+    "h": "4b7729577794",
+    "i": 18
    },
    "hudicons/lure": {
     "atlas": "hudicons",
-    "h": "10696765d7ce",
-    "i": 32
+    "h": "481ce25eada2",
+    "i": 19
    },
    "hudicons/mail": {
     "atlas": "hudicons",
-    "h": "2b7d27af1c27",
-    "i": 33
+    "h": "0af601457013",
+    "i": 20
    },
    "hudicons/map": {
     "atlas": "hudicons",
-    "h": "1fcaa6d1e951",
-    "i": 34
+    "h": "be5518080a13",
+    "i": 21
    },
    "hudicons/md_arena": {
     "atlas": "hudicons",
-    "h": "7944a9a67966",
-    "i": 35
+    "h": "6cefbd8b1714",
+    "i": 141
    },
    "hudicons/md_boss": {
     "atlas": "hudicons",
-    "h": "7afae7cb4889",
-    "i": 36
+    "h": "745c6a7c966e",
+    "i": 142
    },
    "hudicons/md_event": {
     "atlas": "hudicons",
-    "h": "83fb8ab50ba0",
-    "i": 37
+    "h": "c1463d4fa019",
+    "i": 143
    },
    "hudicons/md_moon": {
     "atlas": "hudicons",
-    "h": "61210feaf40f",
-    "i": 38
+    "h": "56b57f912098",
+    "i": 144
    },
    "hudicons/md_quests": {
     "atlas": "hudicons",
-    "h": "9345f8f558cb",
-    "i": 39
+    "h": "6ad0e5382aed",
+    "i": 145
    },
    "hudicons/md_timers": {
     "atlas": "hudicons",
-    "h": "990af5721bd5",
-    "i": 40
+    "h": "b5d15924ca17",
+    "i": 146
    },
    "hudicons/md_tourney": {
     "atlas": "hudicons",
-    "h": "47e078ed199f",
-    "i": 41
+    "h": "4143265218c4",
+    "i": 147
    },
    "hudicons/menu": {
     "atlas": "hudicons",
-    "h": "44fa84f11269",
-    "i": 42
+    "h": "a00129d537a4",
+    "i": 148
    },
    "hudicons/more": {
     "atlas": "hudicons",
-    "h": "ed8f1306f853",
-    "i": 43
+    "h": "2b14bb6d646a",
+    "i": 23
    },
    "hudicons/mount": {
     "atlas": "hudicons",
-    "h": "b2ad9a494251",
-    "i": 44
+    "h": "3e5bb91310dc",
+    "i": 24
    },
    "hudicons/party": {
     "atlas": "hudicons",
-    "h": "0d5c51d44a2e",
-    "i": 45
+    "h": "342fe5718bd3",
+    "i": 25
    },
    "hudicons/premium": {
     "atlas": "hudicons",
-    "h": "cfb937cde369",
-    "i": 46
+    "h": "ee2820de73a0",
+    "i": 26
    },
    "hudicons/pvp": {
     "atlas": "hudicons",
-    "h": "301157126565",
-    "i": 47
+    "h": "82a5f55e4d08",
+    "i": 27
    },
    "hudicons/quests": {
     "atlas": "hudicons",
-    "h": "28f0c06f63e4",
-    "i": 48
+    "h": "2cf21ad9ae18",
+    "i": 28
    },
    "hudicons/rankings": {
     "atlas": "hudicons",
-    "h": "85065e1b459c",
-    "i": 49
+    "h": "6086635aabc5",
+    "i": 29
    },
    "hudicons/season": {
     "atlas": "hudicons",
-    "h": "e3dd7273ea98",
-    "i": 50
+    "h": "285cb0dfbb48",
+    "i": 30
    },
    "hudicons/settings": {
     "atlas": "hudicons",
-    "h": "e3f585884a21",
-    "i": 51
+    "h": "3b44145603f3",
+    "i": 31
    },
    "hudicons/sk_arrow": {
     "atlas": "hudicons",
-    "h": "dade6424ff70",
-    "i": 52
+    "h": "97ed823538d2",
+    "i": 32
    },
    "hudicons/sk_curse": {
     "atlas": "hudicons",
-    "h": "377e7685c7fe",
-    "i": 53
+    "h": "f79c790edb39",
+    "i": 33
    },
    "hudicons/sk_fire": {
     "atlas": "hudicons",
-    "h": "392355600800",
-    "i": 54
+    "h": "e3177b21fddd",
+    "i": 34
    },
    "hudicons/sk_heal": {
     "atlas": "hudicons",
-    "h": "44dd79e38c86",
-    "i": 55
+    "h": "75d75ab390f2",
+    "i": 35
    },
    "hudicons/sk_ice": {
     "atlas": "hudicons",
-    "h": "5430b2309765",
-    "i": 56
+    "h": "fab9d81f6a19",
+    "i": 36
    },
    "hudicons/sk_lightning": {
     "atlas": "hudicons",
-    "h": "784ba888aa17",
-    "i": 57
+    "h": "e849e4093791",
+    "i": 37
    },
    "hudicons/sk_poison": {
     "atlas": "hudicons",
-    "h": "dd7dacdd75f2",
-    "i": 58
+    "h": "6fe840758db4",
+    "i": 38
    },
    "hudicons/sk_shield": {
     "atlas": "hudicons",
-    "h": "bd70ca8ab522",
-    "i": 59
+    "h": "2836fa050f91",
+    "i": 39
    },
    "hudicons/sk_slash": {
     "atlas": "hudicons",
-    "h": "517437a81902",
-    "i": 60
+    "h": "e28eacfe7839",
+    "i": 40
    },
    "hudicons/sk_whirl": {
     "atlas": "hudicons",
-    "h": "6e40e371e052",
-    "i": 61
+    "h": "a79f5315c560",
+    "i": 41
    },
    "hudicons/skills": {
     "atlas": "hudicons",
-    "h": "2200d27d1d8c",
-    "i": 62
+    "h": "98815f522377",
+    "i": 42
    },
    "hudicons/sprint": {
     "atlas": "hudicons",
-    "h": "e506e75fbc9a",
-    "i": 63
+    "h": "5a9921b141e8",
+    "i": 43
    },
    "hudicons/st_info": {
     "atlas": "hudicons",
@@ -4321,11 +4321,15 @@
    },
    "ui_hudicons_01.png": {
     "atlas": "hudicons",
-    "hash": "668461b64a9f"
+    "hash": "6191348d126c"
    },
    "ui_hudicons_02.png": {
     "atlas": "hudicons",
     "hash": "c4ef6da1540d"
+   },
+   "ui_hudicons_03.png": {
+    "atlas": "hudicons",
+    "hash": "65c8ee257f15"
    }
   },
   "singles": {

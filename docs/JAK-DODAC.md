@@ -679,6 +679,8 @@ Model z własnym terenem, NPC i światłami (kuźnia, koszary): sekcja `tools/ki
 Model tylko z GLB (miasto-R03): wpis w `SPECS` w `tools/kit/town_models.py` (bez własnej funkcji), uruchomienie
 `<nazwa>=<katalog art>`, rejestr `GEO` w `Data/Town/init.luau`; miejsce bez budynku generatora: wpis bez `special`
 (znak przez `town.sign.<id>`, `noSign` gdy bez tabliczki), inny budynek z drogi: `move`.
+Model bez siatek terenu w GLB (miasto-R04, plac): `groundfn` w `SPECS` (funkcja terenu z build.py dopasowana do
+miejsca), części, które wiszą poza terenem planu: `cut`; model zastępujący prop generatora: `props` w `models.luau`.
 
 ## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
 - Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz

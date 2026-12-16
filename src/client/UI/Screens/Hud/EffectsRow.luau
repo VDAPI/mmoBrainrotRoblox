@@ -1,5 +1,5 @@
 --!strict
--- The HUD's effects row over the portrait (cut out of Hud/init by HUD R02 uklad; its place is the console's / a
+-- The HUD's effects row under the portrait (cut out of Hud/init by HUD R02 uklad; its place is PC's / a
 -- phone's "effects", Logic/HudZones and Logic/PhoneHud). HUD R02 efekty (audit hud.efekty P2, P4, P5):
 --   * first the long buffs' gold medallion (Hud/LongBuffs: blessing, elixirs, returning bonus), then the guild's emblem
 --     (audit R01 P1), then the effect icons (Hud/EffectIcons) in the rest of the row's width: bad ones first and
@@ -21,7 +21,7 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
--- The icons' sides: about 85 % of the mock-up's (bad 34 / good 28 / capsule 40), the console's row is 34 tall.
+-- The icons' sides: about 85 % of the mock-up's (bad 34 / good 28 / capsule 40), PC's row is 34 tall.
 local PC = table.freeze({ bad = 30, good = 24, long = 30, guild = 18 })
 -- A phone's row (Logic/PhoneHud "effects", 220 x 52): the capsule, three bad ones and the good counter fit.
 local PHONE = table.freeze({ bad = 36, good = 30, long = 36, guild = 30 })
@@ -47,7 +47,6 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 			Size = spec.bad,
 			Good = spec.good,
 			FoldGood = phone,
-			ListUp = not phone, -- the console's row stands over the portrait
 			Width = scope:Computed(function(use): number
 				local w = use(size).X.Offset
 				if use(longShown) then

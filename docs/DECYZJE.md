@@ -7913,3 +7913,18 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Owner 2026-12-16: materiały z rozbicia mają rzadkość tego, z czego pochodzą: Rdzeń Legendy Legendarny, Kryształ
   esencji Heroiczny, Odłamek esencji Unikatowy, pył Zwykły (Data/Items/Materials `rarity`); zapisane stosy dostają ją
   przy każdym wczytaniu (AccountSchema.stackRarity, plecak i depozyt).
+- 2026-12-16 właściciel po teście: portret w lewym górnym rogu, cel obok (zmienia P2 R02). Na PC `Logic/HudZones.topLeft`:
+  portret 300×94 w (22, 22), efekty i popover Auto pod nim, ramka celu 300×66 o GAP na prawo (330, 22), jej efekty
+  i „Akcje” pod nią; nad paskiem akcji zostaje tylko linia rzucania; pas u góry ma szerokość panelu areny, gdy nie ma
+  paska bossa (pasek bossa chowa cel do ramki adda). `HudZones.CONSOLE` → `FRAME_PC` (te same rozmiary). Tablet i telefon bez zmian.
+- **Miasto R04 (2026-12-16, oceny 100/100)** Plac Czterech Ścieżek (`plac`, `city_pathsquare_01`, -64/-132, y 12,5,
+  rot 180) stoi na szczycie Wielkich Schodów (realnie przy x -50, nie przy (-160,-160) z NPC-MIEJSCA: tam nie ma ani
+  miejsca, ani uskoku na schody); jego schody zastępują rampę `schody` (lądują w rogu rynku, -66/-66), znikają h049,
+  h050, h052, g073 i mury rw012/rw013/rw040–042, Katedralna zaczyna się od północnego wyjścia, nauczyciel stoi
+  przy drzwiach świątyni (-102,-143), wędrowny kupiec na zachodzie Placu Świątynnego. Obrót wynika ze schodów
+  na południe: mag wskazuje Iglicę, rycerz północ, kapłanka wschód, łowczyni rynek. Skarpa placu nie ma siatek w GLB:
+  teren z funkcji `gout` dopasowanej do górnego miasta; płyty za wyjściem wschodnim (krawędź) i północnym są ucięte.
+- Tablica pod Porożem (`tablica`, `city_huntboard_01`, 28/-68, rot 0) zastępuje tablicę generatora (`props =
+  { "questboard" }`, gdy model jest); NPC tablicy i Dalibor stoją w modelu (bez tabliczki). Krąg Kamieni Drogi
+  (`kamienie`, `city_waystones_01`, 236/-28, rot 180, znikają h009, h099, g137) z Teodorem na podeście, twarzą do bramy;
+  trasa eskorty `frostSign` idzie teraz schodami placu. Plac i krąg na liście Kamienia Mapy (`town.sign.plac|kamienie`).
