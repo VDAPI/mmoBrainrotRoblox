@@ -62,6 +62,33 @@ local NEW_QUESTS: { [string]: { string } } = {
 		"eveOfBattle",
 	},
 	S105f = { "snowInSummer", "dragonsBrood", "voiceOfWinter", "firstSpring" },
+	-- Q-fabula (2026-12-15): Mira's arc, the bridges of 45-99 and level 100
+	Qfabula = {
+		"miraSign",
+		"miraLetters",
+		"ribcageSpy",
+		"springDefence",
+		"emberWatch",
+		"miraFountain",
+		"wyvernMother",
+		"miraTaken",
+		"miraTrail",
+		"ghashaVision",
+		"azgorGate",
+		"miraNorth",
+		"ribbonCairn",
+		"sigrunSnares",
+		"avalancheWatch",
+		"colossusRoad",
+		"tundraStone",
+		"breachWatch",
+		"miraRescue",
+		"miraBlood",
+		"vaelBanner",
+		"pilgrimCamp",
+		"stairsCamp",
+		"endAndBeginning",
+	},
 	-- S106: the Duskwood side arcs
 	S106 = {
 		"side_moonOil",
@@ -1015,7 +1042,7 @@ describe("Dialogue in story chapter II (S103)", function()
 		local ragna = assert(assert(Quests.Main.get("witchCounsel")).companion, "Ragna")
 		expect(ragna.npc).toBe("witch_ragna")
 		expect(ragna.mode).toBe("follow")
-		expect(ragna.during).toEqual({ 2, 3 })
+		expect(ragna.during).toEqual({ 2 }) -- Q-fabula: one marsh step
 		expect(Barks.validate()).toEqual({})
 		expect(#BARKS_ONLY.S103).toBe(8)
 	end)

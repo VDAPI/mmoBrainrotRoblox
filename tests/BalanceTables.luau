@@ -3846,53 +3846,53 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
 		before = 0.5047823277,
-		after = 0.5112072797,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 0.5865552161,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
 		before = 9.897692701,
-		after = 10.02367215,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 11.50108267,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
 		before = 0.8899157903,
-		after = 0.9036608606,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 1.064518782,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
 		before = 17.44932922,
-		after = 17.7188404,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 20.87291729,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
 		before = 1.161937798,
-		after = 1.181323806,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 1.408101183,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
 		before = 22.78309408,
-		after = 23.16321188,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 27.60982712,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
 		before = 0.07201092668,
-		after = 0.07242575985,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 0.077435427,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
 		before = 1.411978955,
-		after = 1.420112938,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 1.518341706,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
 		before = 0.2231985964,
-		after = 0.2250067926,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 0.2463300172,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
 		before = 4.376443066,
-		after = 4.411897895,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+		after = 4.830000338,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.9382789353,
@@ -10269,11 +10269,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 2052.005736,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|godziny"] = {
-		before = 0.005940498411,
-		after = 0.00590193973,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|s/zabicie"] = {
 		before = 25.60085914,
 		after = 25.43468868,
@@ -10482,11 +10477,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|złoto/h"] = {
 		before = 3604.844787,
 		after = 3786.90728,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|EXP/h"] = {
-		before = 2022.549388,
-		after = 2007.03406,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|godziny"] = {
@@ -10762,11 +10752,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Tempo: model okna od 1. poziomu (S91)|6|h"] = {
 		before = 0.1032627227,
 		after = 0.1014443526,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Tempo: model okna od 1. poziomu (S91)|6|h / h − 1"] = {
-		before = 1.192467886,
-		after = 1.185911184,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|m (średnia h z 5 poziomów)"] = {
@@ -11528,6 +11513,51 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 4.9693301954,
 		after = 6.226550383,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|10|EXP"] = {
+		before = 35.39125,
+		after = 35.10375,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|14|EXP"] = {
+		before = 177.8795,
+		after = 176.4345,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|15|EXP"] = {
+		before = 227.735,
+		after = 225.885,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|18|EXP"] = {
+		before = 283.13,
+		after = 280.83,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|20|EXP"] = {
+		before = 322.522,
+		after = 319.902,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Zwykły potwór (mnożniki rodzaju 1)|20|EXP"] = {
+		before = 322.522,
+		after = 319.902,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
+		before = 0.04994701876,
+		after = 0.05258893876,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
+		before = 0.9793533091,
+		after = 1.031155662,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|h / h − 1"] = {
+		before = 1.111319337,
+		after = 1.105494173,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 } :: { [string]: AllowedDiff }
 

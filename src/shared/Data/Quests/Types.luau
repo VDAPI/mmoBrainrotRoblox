@@ -41,7 +41,10 @@
 --   mechanic    (n = #anchors) use each of `anchors` (`action` / `hold`): it wakes its guardian, an Elite `monster`
 --               (`name`); the point counts when the guardian falls
 --   miniboss    (n = 1) the named Elite `monster` (`name`) of this quest only, at its point; stronger
---               (QuestSpawnRules.miniboss), it comes back only for players who still need it
+--               (QuestSpawnRules.miniboss), it comes back only for players who still need it. Q-fabula: `phases` =
+--               HP thresholds of a fight in phases (the story's finale, Brother Ilvar): at each `at` (share of its HP)
+--               `guards` normal `guard` rise around it, `say` (a locale key) is shown to the players near, and with
+--               `shield` it takes no damage until those guards are down
 -- S27: `kill` and `collect` take `area` (a monster area id): only monsters of groups from that area count.
 -- `line` (S102): `talk` / `deliver` only: what the NPC says about the quest while it is active (NpcDialog).
 -- S102: `use`, `deliver`, `reach` with a place and `area` work in the story too (Logic/SideQuests.QuestLike, mainEntry).
@@ -82,6 +85,17 @@ export type Objective = {
 	name: string?, -- Q-typy-zadan: locale key of a named foe (packLeader, defend, track, mechanic, miniboss)
 	guard: string?, -- Q-typy-zadan packLeader: the guards' kind (default `monster`)
 	guards: number?, -- Q-typy-zadan packLeader: number of guards (default QuestSpawnRules.pack.guards)
+	phases: { QuestPhase }?, -- Q-fabula miniboss: the phases of the fight, `at` going down
+	after: number?, -- Q-fabula use / track / mechanic: no anchor opens before objective `after` is complete
+}
+
+-- Q-fabula (2026-12-15): one phase of a `miniboss` fight (Objective.phases; Logic/QuestSpawns.phaseDue).
+export type QuestPhase = {
+	at: number, -- share of the boss's HP (0..1) at which the phase starts
+	guard: string, -- the kind of the helpers that rise
+	guards: number, -- how many (normal monsters at the quest's level)
+	shield: boolean?, -- the boss takes no damage while they live
+	say: string?, -- locale key shown to the players near when the phase starts
 }
 
 -- S101b: dialogue (DESIGN-15 §3.5): choices, recall, barks, companion. Every field is optional; a quest without them

@@ -1416,6 +1416,92 @@ local STYLES: { [string]: Style } = {
 		} :: { any },
 		light = { brightness = 1, range = 7, color = 2 },
 	}),
+	-- Q-fabula (2026-12-15): the Thorn of Vael in three stages. The shaft: a green-gold breath, single thorn leaves
+	-- drifting off the haft
+	weapon_thorn_shaft = style({
+		glow = { material = "Glass", alpha = 0.25, dim = 0.4, grow = 1.05, pulse = "breathe", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "leafOne",
+				rate = 5,
+				life = { 1, 1.6 },
+				speed = 0.4,
+				dir = "down",
+				spread = 30,
+				size = { 0.35, 0.2 },
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 3,
+				life = { 0.8, 1.2 },
+				speed = 0.1,
+				size = { 0.8, 0.3 },
+				alpha = { 0.6, 1 },
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 1, range = 7, color = 1 },
+	}),
+	-- the spearhead: cold blue shards flickering off the point, gold sparks
+	weapon_thorn_head = style({
+		glow = { material = "Ice", alpha = 0.2, dim = 0.35, grow = 1.07, pulse = "flicker", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "iceShard",
+				rate = 8,
+				life = { 0.5, 0.9 },
+				speed = 0.6,
+				dir = "up",
+				spread = 25,
+				size = { 0.3, 0.1 },
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "spark",
+				rate = 6,
+				life = { 0.5, 0.8 },
+				speed = 1,
+				dir = "up",
+				spread = 40,
+				size = { 0.15, 0 },
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 1.6, range = 8, color = 1 },
+	}),
+	-- the Thorn whole and sworn: gold shifting to ice light, petals of the queen's rose and rays
+	weapon_thorn_whole = style({
+		glow = { material = "Neon", alpha = 0.2, dim = 0.5, grow = 1.07, pulse = "shift", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "petal",
+				rate = 7,
+				life = { 0.9, 1.4 },
+				speed = 0.5,
+				dir = "up",
+				spread = 35,
+				size = { 0.3, 0.15 },
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "rays",
+				rate = 2,
+				life = { 1, 1.4 },
+				speed = 0,
+				size = { 1, 0.6 },
+				alpha = { 0.6, 1 },
+				color = 2,
+			},
+		} :: { any },
+		light = { brightness = 2, range = 10, color = 1 },
+	}),
 }
 
 -- The fallback of a kind (a cosmetic added later without its own style): the first of that kind's list.

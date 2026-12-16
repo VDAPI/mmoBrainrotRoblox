@@ -17293,3 +17293,17 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
 - Testy: `sidequests.spec` (cele, udział zabij-N, spotkania, poziomy, regiony, tytuły, flagowiec), `dialogue.spec`,
   `mounts.spec`, `questbudget.spec`; `tests/Balance` (`objectiveKills`, `LEGACY_SIDE`), `BalanceTables` (ALLOWED 1–20).
 - Brak: `side_rotCure` nadal kończy się w mieście; wiki nieodświeżone (`wikidump` pada na `WikiData/Bosses` z main).
+## Q-fabula (2026-12-15)
+- Fabuła 16–100 (`Data/Quests/Main`): łuk Miry z rodu Vael (znak na witrażu → listy → fontanna → porwanie przez Szarą
+  Rękę w rozdz. III → trop → odbicie w Zamarzniętej Twierdzy → krew królowej → chorągiew Vael → Schody), 24 nowe questy,
+  od 45 quest fabularny co 1–2 poziomy; mini-bossowie w środku rozdziałów (kult 30, Matka Wywern 58, Strażnik Lodu 85);
+  zwykłe zabij-N ≤30% kroków rozdziału i ≤1 na quest (test w `story.spec`), reszta: przywódcy stad, obrona, tropy,
+  mechaniki. Ilvar w 3 fazach (`phases`, `QuestEncounterService.stepPhases`), rytuał po nim (`after`). Epilog bez
+  wymogu 100; `endAndBeginning` (100) z tytułem `springwarden`.
+- Cierń Vaela: 3 kosmetyki broni (drzewce / grot / całość) z nagród queensLegacy / coldFire / oathWords, własne style.
+- Sceny: miraSign, miraFountain, miraTaken, miraFreed, vaelBanner, ilvarCircle. Teksty pl/en w bloku „Q-fabula”.
+- Budżet: `TARGET.main` 0,14, wagi przestrojone (audyt T-QB w celach), MONSTER_EXP_MUL, powody w balance_reasons,
+  ALLOWED_1_20_DIFFS. Mostki płacą ¼ złota.
+- Do zrobienia: okno gniazd Ciernia (teraz tylko wygląd broni), jaskinie (crypt, barrow, mineDepths, wyvernLair,
+  glacier, iceGrotto, frozenHold) wciąż „jaskinia + elity”, faza „posągu” Ilvara = tarcza + rytuał; zapisane w trakcie
+  przepisanych questów zachowują postęp po indeksach celów.

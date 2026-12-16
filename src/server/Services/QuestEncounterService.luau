@@ -6,7 +6,9 @@
 --   packLeader  a player with the objective comes within its trigger (or into its area): the named Elite leader and its
 --               guards spawn at the point; the leader's death counts ("leader"), the guards flee and leave
 --   miniboss    the same with one stronger named Elite ("boss"); it comes back only for a player who still needs it,
---               QuestSpawnRules.miniboss.respawn seconds after its death at the earliest
+--               QuestSpawnRules.miniboss.respawn seconds after its death at the earliest. Q-fabula: with `phases` its HP
+--               thresholds raise helpers ("guard") around it, say the phase's line to the players near and, with
+--               `shield`, keep it from taking damage until those helpers are down (the finale's Brother Ilvar)
 --   track       the trail's traces are `use` anchors (SideQuestService / Logic/SideQuests, in their order); once all are
 --               read, the quarry spawns at the last one for a player within its trigger ("quarry")
 --   mechanic    using an object (the QuestEvents "use" of SideQuestService) wakes its guardian (an Elite) at the anchor;
@@ -74,6 +76,9 @@ type Encounter = {
 	gapUntil: number?,
 	commander: boolean, -- the named foe of the last wave came
 	participants: { [Player]: boolean },
+	-- miniboss in phases (Q-fabula)
+	phase: number, -- phases started
+	shield: boolean, -- the boss is shielded by the helpers of the current phase
 }
 
 local encounters: { [string]: Encounter } = {}
@@ -197,6 +202,8 @@ local function newEncounter(open: QuestSpawns.Open, centre: Vector3, map: string
 		gapUntil = nil,
 		commander = false,
 		participants = {},
+		phase = 0,
+		shield = false,
 	}
 end
 
@@ -405,11 +412,63 @@ local function stepDefend(e: Encounter, present: { [string]: { Present } })
 	end
 end
 
+local function bossOf(e: Encounter): any?
+	for monster, role in e.monsters do
+		if role == "boss" and monster:IsAlive() then
+			return monster
+		end
+	end
+	return nil
+end
+
+-- Q-fabula: a miniboss in phases. A threshold of its HP starts the next phase (its helpers rise around it and go for
+-- the players near, its line is shown, a shield holds while they live); the shield drops once they are down.
+local function stepPhases(e: Encounter, present: { [string]: { Present } })
+	local boss = bossOf(e)
+	if not boss then
+		return
+	end
+	local list = near(e, present, e.radius * 3)
+	local targets = players(list)
+	local share = boss.hp / math.max(1, boss.stats.maxHp)
+	local due = QuestSpawns.phaseDue(e.objective, share, e.phase)
+	if due then
+		e.phase = due
+		local phase = (e.objective.phases :: { any })[due]
+		for i = 1, phase.guards do
+			local at = ring(boss:Position(), rng:float(8, 12), (i / phase.guards) * math.pi * 2)
+			local helper = spawnRole(e, "guard", phase.guard, at, { GroupSize = math.min(4, phase.guards) })
+			if helper and #targets > 0 then
+				helper.leashRange = e.radius * 4
+				helper:AddThreat(targets[rng:int(1, #targets)], 0)
+			end
+		end
+		e.shield = phase.shield == true
+		if phase.say then
+			toast(targets, phase.say, nil, "warning")
+		end
+	end
+	if e.shield then
+		if living(e, "guard") > 0 then
+			boss.invulnerable = true
+		else
+			e.shield = false
+			if boss.state ~= "return" then
+				boss.invulnerable = false
+			end
+			toast(targets, "quest.phase.shieldDown", nil, "success")
+		end
+	end
+end
+
 -- The other encounters: nobody with the objective near for the type's idle time = they leave without a win.
 local function stepFight(e: Encounter, present: { [string]: { Present } })
 	if living(e) == 0 then
 		finish(e, rules.triggerCooldown)
 		return
+	end
+	if e.type == "miniboss" and e.objective.phases then
+		stepPhases(e, present)
 	end
 	local idle = if e.type == "packLeader"
 		then rules.pack.idle

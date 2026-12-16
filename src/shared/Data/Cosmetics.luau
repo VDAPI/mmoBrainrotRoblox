@@ -192,6 +192,11 @@ add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A
 add("weapon_flame", "weapon", 400, "♨", "#FF7A2A", { color2 = "#FFC35C", weekly = true })
 add("weapon_frost", "weapon", 400, "❄", "#5FD0FF", { color2 = "#FFFFFF", weekly = true })
 add("weapon_holy", "weapon", 500, "☆", "#FFF2B0", { color2 = "#FFFFFF", weekly = true })
+-- Q-fabula (2026-12-15, docs/zespol/questy/R01/fabula.md §6): the Thorn of Vael in three stages of the story (the shaft
+-- in queensLegacy, the spearhead in coldFire, sworn whole in oathWords): the glow of each stage on the weapon in hand
+add("weapon_thorn_shaft", "weapon", 0, "❖", "#9FD18B", { color2 = "#E8C25A", obtain = { quest = "queensLegacy" } })
+add("weapon_thorn_head", "weapon", 0, "❖", "#4A90E0", { color2 = "#E8C25A", obtain = { quest = "coldFire" } })
+add("weapon_thorn_whole", "weapon", 0, "❖", "#E8C25A", { color2 = "#CFF6FF", obtain = { quest = "oathWords" } })
 -- Pets
 add("pet_fox", "pet", 600, "🦊", "#D9752E", {
 	weekly = true,

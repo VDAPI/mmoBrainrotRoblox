@@ -55,7 +55,9 @@ describe("Main quests data", function()
 		expect(#list >= 28).toBe(true)
 		expect(list[1].level).toBe(1)
 		expect(list[Quests.Main.indexOf.vaelgrath].objectives[1].boss).toBe("vaelgrath")
-		expect(list[#list].id).toBe("firstSpring")
+		-- Q-fabula: the epilogue (firstSpring) right after the finale, level 100 as a quest of its own
+		expect(list[#list - 1].id).toBe("firstSpring")
+		expect(list[#list].id).toBe("endAndBeginning")
 	end)
 
 	it("never goes down in level", function()
