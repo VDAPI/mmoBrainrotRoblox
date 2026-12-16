@@ -422,8 +422,14 @@ local function forest(city: any, ground: Ground, out: { Build })
 					end
 				end
 			end
-			if ok and TownGeom.lineDist(river.pts, px, pz) < river.width / 2 + river.bank + 3 then
-				ok = false
+			if ok then
+				-- R06: every channel of the river (the main course alone on the old plan)
+				for _, ch in river.channels or { { pts = river.pts, w = river.width } } do
+					if TownGeom.lineDist(ch.pts, px, pz) < ch.w / 2 + river.bank + 3 then
+						ok = false
+						break
+					end
+				end
 			end
 			if ok then
 				local tx, tz = math.floor((px + half) / 100), math.floor((pz + half) / 100)

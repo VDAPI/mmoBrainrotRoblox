@@ -90,7 +90,7 @@ function TownSketch.shapes(): { Shape }
 	local out: { Shape } = {}
 	-- outside: fields, forest band
 	for _, f in city.outside.fields do
-		TownSketch.strips(f.poly, 14, "field", out)
+		TownSketch.strips(f.poly, 28, "field", out)
 	end
 	local fs = city.outside.forestStart
 	local half = city.size / 2
@@ -108,10 +108,20 @@ function TownSketch.shapes(): { Shape }
 	local moat = city.terrain.moat
 	table.insert(out, { t = "line", p = flat(offset(city.wall, moat.center), true), w = moat.half * 1.4, c = "water" })
 	local river = city.terrain.river
-	table.insert(out, { t = "line", p = flat(river.pts), w = river.width, c = "water" })
+	-- R06: the channels and the pond (the Mage's Rock on it as ground)
+	for _, ch in river.channels or { { pts = river.pts, w = river.width } } do
+		table.insert(out, { t = "line", p = flat(ch.pts), w = ch.w, c = "water" })
+	end
+	if river.lake then
+		TownSketch.strips(river.lake, 12, "water", out)
+		if river.rock then
+			TownSketch.strips(river.rock, 12, "garden", out)
+		end
+	end
 	-- inside: gardens, cemetery, squares, arena, streets, ramps, bridges
+	-- R06: 24-stud strips (the plan B city is 2.2x bigger: tests/townsketch keeps the count under 1500)
 	for _, g in city.gardens do
-		TownSketch.strips(g.poly, 14, "garden", out)
+		TownSketch.strips(g.poly, 24, "garden", out)
 	end
 	TownSketch.strips(city.cemetery, 8, "cemetery", out)
 	for _, q in city.squares do

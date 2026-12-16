@@ -36,6 +36,9 @@ local log = Log.new("CityLayout")
 -- WorldBuilder.collect registers it. The rest of the gatehouse stays a normal (non-atomic) building model.
 local function gatePortal(ctx: Build.Context, build: any, result: BlueprintBuild.Result)
 	local gate = build.gate
+	if gate and not gate.portal then
+		return -- R06: the Rabbit Postern has no portal
+	end
 	local fields = result.tagged.portal
 	local field = fields and fields[1]
 	if not gate or not field then

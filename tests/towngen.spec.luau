@@ -88,7 +88,9 @@ T.describe("Town generator", function()
 		end
 		-- the server builds every shell part; a client near the busiest spot builds most of the detail
 		T.expect(total.shell <= 6500).toBe(true)
-		T.expect(total.detail <= 32000).toBe(true)
+		-- R06 (plan B, 2.2x the area; docs/DECYZJE.md): the client builds the detail only within Config.TownDetailRadius
+		-- of the camera, so the whole city's detail may grow with its area while one spot's stays the same
+		T.expect(total.detail <= 36000).toBe(true)
 		T.expect(total.fine <= 9000).toBe(true)
 	end)
 
@@ -106,7 +108,14 @@ T.describe("Town generator", function()
 		for _, sp in city.specials do
 			T.expect(names[sp.id]).toBe(true)
 		end
-		T.expect(tags.portal).toBe(#city.gates)
+		-- R06: every gate has its barrier, the gates with a portal (not the Rabbit Postern) their field
+		local portals = 0
+		for _, gate in city.gates do
+			if gate.portal then
+				portals += 1
+			end
+		end
+		T.expect(tags.portal).toBe(portals)
 		T.expect(tags.barrier).toBe(#city.gates)
 		T.expect(tags.wheelAxle).toBe(1)
 		T.expect((tags.wheel or 0) > 8).toBe(true)

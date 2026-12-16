@@ -366,10 +366,18 @@ T.describe("Town plan", function()
 				{ ax + uz * 1.25, az - ux * 1.25 },
 			})
 		end
-		local river = city.terrain.river
 		local bridges = {}
 		for _, b in city.bridges do
-			table.insert(bridges, TownGeom.rect(b.x, b.z, b.w, b.len, b.rot))
+			table.insert(bridges, { poly = TownGeom.rect(b.x, b.z, b.w, b.len, b.rot), b = b })
+		end
+		-- R06: a bridge's deck runs from y1 (local -Z end) to y2 (+Z end); without them it lies flat over the water
+		local function deckAt(b: any, x: number, z: number, ground: number): number
+			if b.y1 == nil or b.y2 == nil then
+				return math.max(ground, 0.8)
+			end
+			local r = math.rad(b.rot)
+			local t = math.clamp(((x - b.x) * math.sin(r) + (z - b.z) * math.cos(r)) / b.len + 0.5, 0, 1)
+			return b.y1 + (b.y2 - b.y1) * t
 		end
 		local height: { [number]: number } = {}
 		local function walkable(c: number): boolean
@@ -385,18 +393,19 @@ T.describe("Town plan", function()
 				blocked[c] = true
 				return false
 			end
-			local onBridge = false
-			for _, poly in bridges do
-				if TownGeom.inPoly(poly, x, z) then
-					onBridge = true
+			local onBridge: any = nil
+			for _, br in bridges do
+				if TownGeom.inPoly(br.poly, x, z) then
+					onBridge = br.b
 				end
 			end
-			if not onBridge and TownGeom.lineDist(river.pts, x, z) < river.width / 2 + 1 then
+			-- R06: the water of the channels and the pond (Logic/TownTerrain.water)
+			if not onBridge and (TownTerrain.water(x, z)) < 1 then
 				blocked[c] = true
 				return false
 			end
 			local ground = TownTerrain.heightAt(x, z)
-			height[c] = if onBridge then math.max(ground, 0.8) else ground
+			height[c] = if onBridge then deckAt(onBridge, x, z, ground) else ground
 			return true
 		end
 		local start = cellOf(city.spawn.x, city.spawn.z)

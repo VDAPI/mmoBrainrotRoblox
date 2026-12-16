@@ -114,6 +114,6 @@ T.describe("TownTerrain", function()
 		for _, lot in city.lots do
 			T.expect(TownTerrain.isOpen(lot.x, lot.z)).toBe(false)
 		end
-		T.expect(TownTerrain.isOpen(0, 380)).toBe(false) -- outside the walls
+		T.expect(TownTerrain.isOpen(0, 560)).toBe(false) -- outside the walls
 	end)
 end)

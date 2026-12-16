@@ -42,6 +42,38 @@ function TownTerrain.rampAt(x: number, z: number): (number?, any)
 	return bestY, bestRamp
 end
 
+-- R06 (plan B): the water. `e` = studs past the nearest water edge (negative in the water), `r` = the depth ratio
+-- (0 deep .. 1 at the edge, more outside) over the channels (polylines with a width) and the pond (an ellipse round the
+-- Mage's Rock, depth ratio over `lakeDepth` studs from its shore). The Python reference: plan.py water_metrics.
+local RIVER = T.river
+local LAKE: { { number } } = RIVER.lake or {}
+local ROCK: { { number } } = RIVER.rock or {}
+local CHANNELS: { { pts: { { number } }, w: number } } = RIVER.channels or { { pts = RIVER.pts, w = RIVER.width } }
+function TownTerrain.water(x: number, z: number): (number, number)
+	local e, r = math.huge, math.huge
+	for _, ch in CHANNELS do
+		local d = TownGeom.lineDist(ch.pts, x, z)
+		local half = ch.w / 2
+		e = math.min(e, d - half)
+		r = math.min(r, d / half)
+	end
+	if #LAKE > 0 then
+		local inLake = TownGeom.inPoly(LAKE, x, z)
+		local inRock = #ROCK > 0 and TownGeom.inPoly(ROCK, x, z)
+		local el
+		if inLake and not inRock then
+			el = -math.min(TownGeom.edgeDist(LAKE, x, z), if #ROCK > 0 then TownGeom.edgeDist(ROCK, x, z) else math.huge)
+		elseif inRock then
+			el = TownGeom.edgeDist(ROCK, x, z)
+		else
+			el = TownGeom.edgeDist(LAKE, x, z)
+		end
+		e = math.min(e, el)
+		r = math.min(r, math.max(0, 1 + el / RIVER.lakeDepth))
+	end
+	return e, r
+end
+
 function TownTerrain.insideWalls(x: number, z: number): boolean
 	return TownGeom.inPoly(city.wall, x, z)
 end
@@ -62,7 +94,7 @@ local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, 
 		h = math.max(h, smoothstep(dWall / o.fade) * hills)
 	else
 		local n = T.insideNoise
-		h = math.max(h, n.amp * TownTerrain.noise(x / n.scale, z / n.scale, n.seed))
+		h = math.max(h, (n.base or 0) + n.amp * TownTerrain.noise(x / n.scale, z / n.scale, n.seed))
 	end
 	for _, plateau in T.plateaus do
 		local d = if TownGeom.inPoly(plateau.poly, x, z) then 0 else TownGeom.edgeDist(plateau.poly, x, z)
@@ -94,14 +126,13 @@ local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, 
 		end
 	end
 	local river = T.river
-	local d = TownGeom.lineDist(river.pts, x, z)
-	local half = river.width / 2
+	local e, ratio = TownTerrain.water(x, z)
 	local brim = river.water + 0.5
-	if d < half then
-		h = river.bed + (brim - river.bed) * (d / half) ^ 4
+	if ratio < 1 then
+		h = river.bed + (brim - river.bed) * ratio ^ 4
 		free = false
-	elseif d < half + river.bank then
-		local t = smoothstep((d - half) / river.bank)
+	elseif e < river.bank then
+		local t = smoothstep(e / river.bank)
 		h = math.min(h, brim + (h - brim) * t)
 		free = false
 	end
@@ -344,7 +375,7 @@ function TownTerrain.materialAt(x: number, z: number, h: number, slope: number):
 			return street
 		end
 	end
-	if TownGeom.lineDist(river.pts, x, z) < river.width / 2 + river.bank then
+	if (TownTerrain.water(x, z)) < river.bank then
 		return "Mud"
 	end
 	if slope > STEEP then

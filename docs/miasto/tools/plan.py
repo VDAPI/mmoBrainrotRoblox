@@ -1,20 +1,33 @@
-"""Vaelthorn city plan: data, terrain height function, lot generation, validation, rendering, Luau export.
+"""Vaelthorn city plan B "Miasto Dwóch Brzegów" (R06, 2026-12-16; layout: docs/zespol/miasto/UKLAD.md §2 and §6):
+data, terrain height function, lot generation, retaining walls and quays. extras.py adds the gardens and the
+outside scenery, export.py writes src/shared/Data/Town/city.luau, src/shared/Data/Town/models.luau and the terrain
+test vectors.
 
 Coordinates: x east, z south (north = -z, top of the image). Studs, map-relative (city offset is 0,0,0).
 Rotation convention (same as the game): rot in degrees, CFrame.Angles(0, rad(rot), 0); the building front is
 local -Z, so front direction = (-sin(rot), -cos(rot)). rot 0 faces north, 90 west, 180 south, 270 east.
-"""
-import math, json, random, sys
-from shapely.geometry import Polygon, Point, LineString, box
-from shapely.ops import unary_union
-from shapely import affinity
 
-SIZE = 800
+The river of the Meadows enters through the Water Gate in the north wall, fills the Mage's Pond round the Mage's Rock,
+splits round the Isle of the Cloth Hall and leaves through the River Grate in the south wall. The west bank is high
+(castle 30, upper town 14, lower town 5), the east bank low (market 3). Water level 0: the bridge models of
+art/zespol/miasto/mosty (WPISY.md) fit the banks 1:1 (Kupiecki 4/3, Królewski 14/4, Zamkowy 14/4, Młyński 5/3,
+Maga 14/22; channels 28 / 28 / 44 / 50).
+"""
+import json
+import math
+import os
+import random
+
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SIZE = 1200
 HALF = SIZE / 2
 
 # ---------------------------------------------------------------- walls and gates
-WALL = [(-285, -205), (-205, -300), (-60, -312), (100, -305), (225, -255), (300, -125), (306, 60),
-        (278, 190), (215, 272), (60, 308), (-110, 302), (-245, 245), (-302, 115), (-312, -55)]
+WALL = [(-468, -40), (-445, -200), (-380, -350), (-250, -470), (-60, -478), (160, -428), (330, -335), (450, -150),
+        (474, 150), (410, 280), (310, 385), (180, 455), (-20, 470), (-200, 420), (-330, 330), (-440, 190)]
 WALL_POLY = Polygon(WALL)
 
 
@@ -28,49 +41,156 @@ def front_of(rot):
     return (-math.sin(r), -math.cos(r))
 
 
-# Gate: centre on the wall line, `rot` so that the passage runs along local Z (walking through = along front axis)
-# and `out` = unit vector pointing out of the city.
-GATES = [
-    # id, x, z, out(x,z), portal id, target map, arrival
-    dict(id="east", x=304, z=0, out=(1, 0), portal="city_meadows", target="meadows"),
-    dict(id="north", x=60, z=-307, out=(0, -1), portal="city_duskwood", target="duskwood"),
-    dict(id="west", x=-306, z=40, out=(-1, 0), portal="city_ashen", target="ashen"),
-    dict(id="south", x=-20, z=305, out=(0, 1), portal="city_frostpeak", target="frostpeak"),
+def _snap_to_wall(px, pz):
+    """Nearest point of the wall line to (px, pz) and the outward unit normal of its segment."""
+    best = None
+    n = len(WALL)
+    for i in range(n):
+        (ax, az), (bx, bz) = WALL[i], WALL[(i + 1) % n]
+        vx, vz = bx - ax, bz - az
+        L2 = vx * vx + vz * vz
+        t = max(0.15, min(0.85, ((px - ax) * vx + (pz - az) * vz) / L2))
+        qx, qz = ax + vx * t, az + vz * t
+        d = math.hypot(px - qx, pz - qz)
+        if best is None or d < best[0]:
+            L = math.sqrt(L2)
+            nx, nz = vz / L, -vx / L
+            if WALL_POLY.contains(Point(qx + nx * 3, qz + nz * 3)):
+                nx, nz = -nx, -nz
+            best = (d, qx, qz, nx, nz)
+    return best[1:]
+
+
+# The five gates of docs/zespol/swiat/PLAN.md §13 (map points round the city centre), snapped onto the wall. The four
+# old region portals stay in the four main gates until the open world removes them (the world map still needs them);
+# the Rabbit Postern has no portal.
+GATE_SPECS = [
+    dict(id="east", name="Brama Kupiecka", at=(470, 60), portal="city_meadows", target="meadows"),
+    dict(id="north", name="Brama Wąwozu", at=(-400, -285), portal="city_duskwood", target="duskwood"),
+    dict(id="west", name="Brama Wilcza", at=(-465, 45), portal="city_ashen", target="ashen"),
+    dict(id="south", name="Brama Młyńska", at=(-60, 450), portal="city_frostpeak", target="frostpeak"),
+    dict(id="southeast", name="Furtka Królicza", at=(350, 330), portal=None, target=None),
 ]
-for g in GATES:
-    # Gate model faces OUT of the city (its local -Z = out), so the portal field sits in the passage.
-    g["rot"] = rot_for_front(*g["out"])
-    ox, oz = g["out"]
-    g["arrive"] = (round(g["x"] - ox * 34), round(g["z"] - oz * 34))  # 34 studs inside, on the gate square
-    g["portalPos"] = (g["x"], g["z"])  # the field fills the gate passage
+GATES = []
+for _g in GATE_SPECS:
+    qx, qz, nx, nz = _snap_to_wall(*_g["at"])
+    g = dict(id=_g["id"], name=_g["name"], x=round(qx), z=round(qz), out=(round(nx, 3), round(nz, 3)),
+             portal=_g["portal"], target=_g["target"])
+    g["rot"] = rot_for_front(nx, nz)
+    g["arrive"] = (round(qx - nx * 34), round(qz - nz * 34))
+    GATES.append(g)
+GATE = {g["id"]: g for g in GATES}
+
+# ---------------------------------------------------------------- water
+# Water level 0 (bridge models: WPISY.md). A channel is a polyline with a width (its walls at +-w/2); the pond is an
+# ellipse round the Mage's Rock. `river.pts` (the main course, north outside to south outside) stays for the water
+# gates of the wall and the old readers.
+WATER = dict(level=0.0, bed=-6.0, bank=1.0, lakeDepth=20.0)
+
+
+def ellipse(cx, cz, rx, rz, n):
+    return [(round(cx + rx * math.cos(a * math.tau / n), 1), round(cz + rz * math.sin(a * math.tau / n), 1))
+            for a in range(n)]
+
+
+CHANNELS = [
+    dict(id="inflow", pts=[(-150, -640), (-140, -474), (-122, -400), (-100, -350)], w=40),
+    dict(id="north", pts=[(22, -230), (15, -150), (15, -112)], w=44),
+    dict(id="westArm", pts=[(15, -112), (-30, -80), (-44, -40), (-44, 110), (-30, 150), (15, 185)], w=28),
+    dict(id="eastArm", pts=[(15, -112), (64, -80), (84, -40), (84, 110), (64, 150), (15, 185)], w=28),
+    dict(id="south", pts=[(15, 185), (30, 225), (38, 295), (80, 375), (128, 462), (150, 640)], w=50),
+]
+LAKE = ellipse(-50, -288, 130, 92, 28)
+ROCK = ellipse(-50, -285, 79, 42, 24)
+RIVER_MAIN = [(-150, -640), (-140, -474), (-122, -400), (-100, -350), (-50, -288), (22, -230), (15, -150),
+              (15, -112), (-30, -80), (-44, -40), (-44, 110), (-30, 150), (15, 185), (30, 225), (38, 295), (80, 375),
+              (128, 462), (150, 640)]
+LAKE_POLY = Polygon(LAKE)
+ROCK_POLY = Polygon(ROCK)
+_CHANNEL_LINES = [(LineString(c["pts"]), c["w"] / 2) for c in CHANNELS]
+WATER_POLY = unary_union([ln.buffer(h) for ln, h in _CHANNEL_LINES] + [LAKE_POLY]).difference(ROCK_POLY)
+
+
+def water_metrics(x, z):
+    """(e, r): e = studs past the nearest water edge (negative in the water), r = depth ratio (0 deep .. 1 edge)."""
+    p = Point(x, z)
+    e, r = math.inf, math.inf
+    for ln, half in _CHANNEL_LINES:
+        d = ln.distance(p)
+        e = min(e, d - half)
+        r = min(r, d / half)
+    in_lake = LAKE_POLY.contains(p)
+    in_rock = ROCK_POLY.contains(p)
+    if in_lake and not in_rock:
+        el = -min(LAKE_POLY.exterior.distance(p), ROCK_POLY.exterior.distance(p))
+    elif in_rock:
+        el = ROCK_POLY.exterior.distance(p)
+    else:
+        el = LAKE_POLY.exterior.distance(p)
+    e = min(e, el)
+    r = min(r, max(0.0, 1 + el / WATER["lakeDepth"]))
+    return e, r
+
+
+def in_water(x, z, pad=0.0):
+    return water_metrics(x, z)[0] < pad
+
 
 # ---------------------------------------------------------------- terrain features
-# Plateaus: flat areas at height y; outside the polygon the height falls off smoothly to 0 over `blend` studs.
-# edge: "soft" = grassy slope over `blend` studs; "wall" = sharp step faced by a stone retaining wall;
-# "cliff" = sharp rocky step (terrain Rock), used under the castle.
+INSIDE = dict(base=2.0, amp=1.2, scale=45, seed=3)
+OUTSIDE = dict(fade=30, base=1.5, amp=5, scale=70, seed=7, riseFrom=520, rise=0.35)
+MOAT = dict(center=13, half=7, bed=-4.5)
+
+
+def _clean(poly, minus=None):
+    """Largest simple piece of `poly` less `minus`, simplified (a plateau has no holes)."""
+    g = Polygon(poly)
+    if minus is not None:
+        g = g.difference(minus)
+    if g.geom_type != "Polygon":
+        g = max(g.geoms, key=lambda q: q.area)
+    g = Polygon(g.exterior).simplify(1.0, preserve_topology=True)
+    return [(round(x, 1), round(z, 1)) for x, z in list(g.exterior.coords)[:-1]]
+
+
+_WET = WATER_POLY.buffer(0.5)
+# West bank: the upper town (14) from the north wall down the pond, the north channel and the west arm to z 128,
+# the lower town (5) south-west of it. Their water side is cut by the channels: the quays stand there.
+HB_RAW = [(-490, -530), (-140, -530), (-130, -470), (-122, -400), (-100, -350), (-50, -288), (22, -230), (15, -150),
+          (15, -112), (-30, -80), (-44, -40), (-44, 110), (-38, 128), (-200, 128), (-200, 0), (-490, 0)]
+SW_RAW = [(-490, 0), (-200, 0), (-200, 128), (-38, 128), (-25, 160), (15, 185), (30, 225), (38, 295), (80, 375),
+          (128, 462), (128, 530), (-490, 530)]
+ISLE_RAW = [(15, -112), (70, -60), (90, 0), (90, 110), (60, 160), (15, 190), (-30, 160), (-50, 110), (-50, -40),
+            (-30, -80)]
+EAST_RAW = [(84, -40), (98, -60), (270, -60), (270, 140), (200, 220), (110, 320), (40, 300), (15, 185), (64, 150),
+            (84, 110)]
+NE_RAW = [(22, -230), (80, -288), (130, -220), (170, -160), (150, -100), (64, -80), (15, -112), (15, -150)]
+CASTLE = [(-490, -152), (-490, -250), (-300, -250), (-282, -192), (-300, -152)]
+RIDGE = [(-640, -640), (640, -640), (640, -430), (360, -405), (180, -510), (-60, -550), (-260, -545), (-420, -445),
+         (-640, -400)]
+
 PLATEAUS = [
-    dict(id="rynek", poly=[(-58, -78), (98, -78), (98, 48), (-58, 48)], y=4, blend=26, edge="soft"),
-    dict(id="upper", poly=[(-294, -208), (-209, -308), (-60, -317), (-22, -255), (-18, -150), (-38, -98),
-                           (-120, -84), (-208, -88), (-272, -122), (-308, -128)], y=12, blend=1.5, edge="wall"),
-    dict(id="castle", poly=[(-190 + 44 * math.cos(a * math.pi / 8), -216 + 44 * math.sin(a * math.pi / 8))
-                            for a in range(16)], y=20, blend=2.5, edge="cliff"),
-    dict(id="northeast", poly=[(100, -290), (220, -250), (285, -130), (150, -95), (95, -120)], y=6, blend=40, edge="soft"),
-    dict(id="arena", poly=[(132, -222), (248, -222), (248, -98), (132, -98)], y=6, blend=8, edge="soft"),
-    dict(id="ratusz", poly=[(34, -114), (78, -114), (78, -76), (34, -76)], y=4, blend=14, edge="soft"),
+    dict(id="ridge", poly=RIDGE, y=55, blend=45, edge="soft"),
+    dict(id="castle", poly=CASTLE, y=30, blend=2.5, edge="cliff"),
+    dict(id="upper", poly=_clean(HB_RAW, _WET.union(ROCK_POLY.buffer(3))), y=14, blend=1.5, edge="wall"),
+    dict(id="lower", poly=_clean(SW_RAW, _WET), y=5, blend=24, edge="soft"),
+    dict(id="isle", poly=_clean(ISLE_RAW, _WET), y=4, blend=1.5, edge="soft"),
+    dict(id="market", poly=_clean(EAST_RAW, _WET), y=3, blend=30, edge="soft"),
+    dict(id="northeast", poly=_clean(NE_RAW, _WET), y=4, blend=24, edge="soft"),
+    dict(id="arena", poly=[(160, -345), (300, -350), (350, -285), (350, -115), (165, -115)], y=7, blend=12,
+         edge="soft"),
+    dict(id="hunters", poly=[(272, 205), (362, 205), (362, 300), (272, 300)], y=6, blend=40, edge="soft"),
+    dict(id="rock", poly=ROCK, y=22, blend=1.5, edge="cliff"),
 ]
-# Ramps: polylines of (x, z, y) with width w. Inside the band (distance to the polyline <= w/2) the terrain height
-# is OVERRIDDEN by the polyline height at the nearest point (linear along each segment). y=None means "match the
-# terrain at that end" (filled in below). Ramp sides that stand above or cut below the surrounding terrain by more
-# than 1.5 studs get stone side walls (embankment / cutting), see RETAINING.
+_plateau_polys = [(p, Polygon(p["poly"])) for p in PLATEAUS]
+
+# Ramps: polylines of (x, z, y) with width w. Inside the band the terrain height is the polyline height at the nearest
+# point. y=None means "match the terrain at that end".
 RAMPS = [
-    dict(id="schody", name="Wielkie Schody", pts=[(-50, -79, 4.0), (-50, -102, 12.0)], w=16, stairs=True),
-    dict(id="zamkowa", name="Ulica Zamkowa", pts=[(-148, -136, 12.0), (-164, -176, 18.5), (-172, -190, 20.0)], w=12),
-    dict(id="podgorna", name="Podgórna", pts=[(-232, -28, None), (-246, -112, 12.0)], w=10),
-    dict(id="gorna", name="Ulica Górna", pts=[(34, -202, None), (-26, -201, 12.0)], w=10),
+    dict(id="krolewska", name="Rampa Królewska", pts=[(-264, 56, 5.0), (-206, 56, 14.0)], w=18),
+    dict(id="zachodnia", name="Rampa Zachodnia", pts=[(-412, 20, 5.0), (-412, -30, 14.0)], w=12),
+    dict(id="lecznicza", name="Schody Lecznicze", pts=[(-70, 152, 5.0), (-70, 124, 14.0)], w=12, stairs=True),
 ]
-RIVER = dict(points=[(-400, 150), (-306, 152), (-220, 165), (-120, 178), (0, 182), (110, 172), (200, 160),
-                     (290, 150), (400, 140)], width=24, bank=7, bed=-6, water=-1.5)
-RIVER_LINE = LineString(RIVER["points"])
 
 
 def smoothstep(t):
@@ -78,17 +198,10 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
-_plateau_polys = [(p, Polygon(p["poly"])) for p in PLATEAUS]
-
-
 def value_noise(x, z, seed=7):
-    """Smooth deterministic noise from sines, range about 0..1. Same formula in Luau (TownTerrain.noise);
-    sin/cos are the only primitives, so Python and Luau agree to ~1e-12."""
+    """Smooth deterministic noise from sines, range about 0..1. Same formula in Luau (TerrainLayers.sineNoise)."""
     return (0.5 + 0.22 * math.sin(0.9 * x + seed * 1.3) * math.cos(0.8 * z - seed * 0.7)
             + 0.18 * math.sin(0.53 * (x + z) + seed * 2.1) + 0.1 * math.cos(1.7 * x - 1.1 * z + seed))
-
-
-MOAT = dict(center=13, half=7, bed=-4.5)
 
 
 def _seg_nearest(px_, pz_, ax, az, bx, bz):
@@ -117,171 +230,273 @@ def ramp_height(x, z):
 def height_at(x, z, ramps=True):
     p = Point(x, z)
     h = 0.0
-    # Outside the walls: rolling fields that rise toward the map edge (scenery only).
     dwall = WALL_POLY.exterior.distance(p)
     inside = WALL_POLY.contains(p)
     if not inside:
-        rise = max(0.0, max(abs(x), abs(z)) - 330) * 0.35
-        h = max(h, smoothstep(dwall / 30) * (1.5 + 5 * value_noise(x / 70, z / 70) + rise))
+        o = OUTSIDE
+        rise = max(0.0, max(abs(x), abs(z)) - o["riseFrom"]) * o["rise"]
+        h = max(h, smoothstep(dwall / o["fade"]) * (o["base"] + o["amp"] * value_noise(x / o["scale"], z / o["scale"],
+                                                                                         o["seed"]) + rise))
     else:
-        # gentle unevenness inside the walls (lanes, yards): +-0.8 stud
-        h = max(h, 0.8 * value_noise(x / 45, z / 45, 3))
+        n = INSIDE
+        h = max(h, n["base"] + n["amp"] * value_noise(x / n["scale"], z / n["scale"], n["seed"]))
     for pl, poly in _plateau_polys:
         d = poly.exterior.distance(p) if not poly.contains(p) else 0.0
-        blend = pl["blend"] if inside else max(pl["blend"], 30)  # outside the walls every plateau edge is soft
+        blend = pl["blend"] if inside else max(pl["blend"], OUTSIDE["fade"])
         if d <= 0:
             h = max(h, pl["y"])
         elif d < blend:
             h = max(h, pl["y"] * (1 - smoothstep(d / blend)))
     if not inside:
-        # wet moat around the walls (water level = river water level)
         m = 1 - smoothstep(abs(dwall - MOAT["center"]) / MOAT["half"])
         h = h + (MOAT["bed"] - h) * m
     if ramps:
         rh, _ = ramp_height(x, z)
         if rh is not None:
             h = rh
-    # River carve
-    d = RIVER_LINE.distance(p)
-    half = RIVER["width"] / 2
-    if d < half:
-        h = RIVER["bed"] + (RIVER["water"] + 0.5 - RIVER["bed"]) * (d / half) ** 4
-    elif d < half + RIVER["bank"]:
-        t = smoothstep((d - half) / RIVER["bank"])
-        h = min(h, (RIVER["water"] + 0.5) + (h - (RIVER["water"] + 0.5)) * t)
+    e, r = water_metrics(x, z)
+    brim = WATER["level"] + 0.5
+    if r < 1:
+        h = WATER["bed"] + (brim - WATER["bed"]) * r ** 4
+    elif e < WATER["bank"]:
+        t = smoothstep(e / WATER["bank"])
+        h = min(h, brim + (h - brim) * t)
     return h
 
 
 for _r in RAMPS:
     _r["pts"] = [(x, z, round(height_at(x, z, ramps=False), 1) if y is None else y) for x, z, y in _r["pts"]]
 
+# ---------------------------------------------------------------- the whole Blender buildings (Data/Town/models.luau)
+GEO = json.load(open(os.path.join(HERE, "models_geo.json"), encoding="utf-8"))
+
+
+def model_point(m, bx, by):
+    """Map point of the Blender point (bx, by) of a placed model (Logic/ModelFrame.point)."""
+    r = math.radians(m["rot"])
+    c, s = math.cos(r), math.sin(r)
+    lx, lz = -bx, by
+    return m["x"] + lx * c + lz * s, m["z"] - lx * s + lz * c
+
+
+def model_rect(m, rect):
+    pts = [model_point(m, x, y) for x, y in ((rect[0], rect[1]), (rect[2], rect[1]), (rect[2], rect[3]),
+                                             (rect[0], rect[3]))]
+    return Polygon(pts)
+
+
+def model_core(m):
+    return unary_union([model_rect(m, c) for c in GEO[m["model"]]["core"]])
+
+
+def model_box(m):
+    b = GEO[m["model"]]["box"]
+    return model_rect(m, (b["min"][0], b["min"][1], b["max"][0], b["max"][1]))
+
+
+def model_grid(m):
+    g = GEO[m["model"]]["grid"]
+    return model_rect(m, (g["x0"], g["y0"], g["x0"] + (g["nx"] - 1) * g["step"], g["y0"] + (g["ny"] - 1) * g["step"]))
+
+
+# id = the special building it stands for (or its own place id); level = the plan's ground at its arrival point
+# (y = level - the arrival's Blender z), `y` overrides it. `special`: the generator's fallback building (w along local
+# X, d along local Z, centred on `sx`, `sz` Blender), drawn while the model is not imported.
+MODELS = [
+    dict(id="kuznia", model="city_greatforge_01", x=-220, z=-396, rot=180, blend=10, special=(30, 14, 0, 18),
+         note="the Forge under the Mountain at the Water Gate (UKLAD §6: at the foot of the ridge, by the inflow)"),
+    dict(id="donzon", model="city_barracks_01", x=-340, z=-184, rot=180, blend=10, special=(28, 28, 0, -1),
+         note="the Courtyard of the Iron Oath with its training yard on the castle hill, its stairs south to the "
+              "upper town"),
+    dict(id="arena", model="city_arena_01", x=260, z=-200, rot=270, blend=30, special=(80, 80, 0, 0),
+         arena=dict(x=260, z=-200, exit=(275, -116)),
+         note="the Ristalle on its terrace in the north-east, the fighters' gates west and east, the way out south"),
+    dict(id="placCzempionow", model="city_champions_01", x=212, z=-296, rot=180, blend=8, props=["arenaFame",
+                                                                                                    "tourneyFame"],
+         note="the Champions' Square before the Ristalle's north gate (its stair and boards face the arena)"),
+    dict(id="karczma", model="city_tavern_01", x=300, z=100, rot=0, blend=10, special=(30, 26, 0, 2.5),
+         note="the Inn on its mound south of Ulica Kupiecka, its stairs on the street"),
+    dict(id="apteka", model="city_alchemy_01", x=-252, z=236, rot=0, blend=10, special=(22, 20, 0, -1),
+         note="the House of the Alchemists in the Herbalists' Lane of the lower town"),
+    dict(id="loza", model="city_archery_01", x=320, z=252, rot=90, blend=6, special=(26, 16, 15.5, -2),
+         note="the Hunters' Range on the hunters' hill by the Rabbit Postern, its antler gate west"),
+    dict(id="wieza", model="city_magespire_01", x=-84, z=-284, rot=90, blend=8, special=(14, 14, 0, 0),
+         note="the Mage's Spire on the Mage's Rock in the pond, its stairs at the end of the Mage's Bridge"),
+    dict(id="krag", model="city_magecircle_01", x=-24, z=-284, rot=90, blend=6,
+         note="the Spire's Training Circle east of the Spire on the rock"),
+    dict(id="sanktuarium", model="city_sanctuary_01", x=-140, z=-168, rot=270, blend=8,
+         note="the Dawn Garden on the pond's south-west shore, its stairs east to the shore lane"),
+    dict(id="lecznica", model="city_infirmary_01", x=-120, z=116, rot=180, blend=8,
+         note="the Infirmary on the edge of the upper town, its stairs down to the lower town"),
+    dict(id="stol", model="city_wartable_01", x=140, z=88, rot=0, blend=6, noSign=True,
+         note="the War Table on the market by the spawn, its stairs north to the spawn"),
+    dict(id="plac", model="city_pathsquare_01", x=-236, z=-60, rot=180, blend=8, y=15,
+         note="the Square of the Four Paths at the foot of the castle, its stairs south down to the lower town"),
+    dict(id="tablica", model="city_huntboard_01", x=176, z=-36, rot=0, blend=4, y=3.6, props=["questboard"],
+         noSign=True, note="the Board under the Antlers on the north side of the market"),
+    dict(id="kamienie", model="city_waystones_01", x=404, z=28, rot=180, blend=6,
+         note="the Ring of the Waystones inside the Merchants' Gate, its stairs on Ulica Kupiecka"),
+    dict(id="hala", model="city_clothhall_01", x=20, z=-8, rot=270, blend=6, special=(58, 22, 0, 0),
+         note="the Cloth Hall on the Isle, its arcade south to the market of the stalls"),
+    dict(id="swiatynia", model="city_cathedral_01", x=-128, z=-12, rot=180, blend=8, special=(34, 60, 0, 10.75),
+         sign=(8, -60),
+         note="the Cathedral of Dawn on the high bank over the Royal Bridge, its stairs south to Ulica Królewska"),
+    dict(id="gildia", model="city_guildhall_01", x=-336, z=-24, rot=180, blend=8, special=(30, 24, 0, -4.1),
+         sign=(9, -44),
+         note="the House of Companies on the edge of the upper town, its stairs down to Ulica Wilcza"),
+]
+MODEL = {m["id"]: m for m in MODELS}
+for _m in MODELS:
+    _geo = GEO[_m["model"]]
+    _ax, _az = model_point(_m, _geo["arrive"][0], _geo["arrive"][1])
+    _m["arrive"] = (_ax, _az)
+    if "y" not in _m:
+        _m["y"] = round(height_at(_ax, _az) - _geo["arrive"][2], 1)
+    _m["core_poly"] = model_core(_m)
+    _m["box_poly"] = model_box(_m)
+    _m["grid_poly"] = model_grid(_m)
+MODEL_CORES = unary_union([m["core_poly"] for m in MODELS])
+MODEL_GRIDS = unary_union([m["grid_poly"].buffer(m["blend"]) for m in MODELS])
 
 # ---------------------------------------------------------------- streets and squares
-# kind: main (Cobblestone), lane (Ground), alley (Ground). Points are polylines.
+# kind: main (Cobblestone, 18), lane (Pavement, 10), alley (Ground, 5: paths). Points are polylines.
+E_ARRIVE, N_ARRIVE, W_ARRIVE = GATE["east"]["arrive"], GATE["north"]["arrive"], GATE["west"]["arrive"]
+S_ARRIVE, SE_ARRIVE = GATE["south"]["arrive"], GATE["southeast"]["arrive"]
 STREETS = [
-    dict(id="kupiecka", name="Ulica Kupiecka", pts=[(98, -6), (200, -4), (304, 0)], w=18, kind="main"),
-    dict(id="popielna", name="Ulica Popielna", pts=[(-58, -4), (-150, 22), (-230, 34), (-306, 40)], w=16,
+    # east bank
+    dict(id="kupiecka", name="Ulica Kupiecka", pts=[E_ARRIVE, (340, 58), (262, 56)], w=18, kind="main"),
+    dict(id="turniejowa", name="Turniejowa", pts=[(196, -40), (196, -90), (272, -114)], w=18, kind="main"),
+    dict(id="mlynskaWsch", name="Ulica Młyńska", pts=[(160, 130), (120, 190), (84, 240), (70, 256)], w=18,
          kind="main"),
-    dict(id="lesna", name="Ulica Leśna", pts=[(84, -78), (78, -180), (60, -307)], w=14, kind="main"),
-    dict(id="mostowa", name="Ulica Mostowa", pts=[(22, 48), (12, 120), (5, 182), (-8, 250), (-20, 305)], w=16,
-         kind="main"),
-    dict(id="gorna", name="Ulica Górna", pts=[(78, -202), (34, -202)], w=10, kind="lane"),
-    dict(id="gornaGora", name="Ulica Górna", pts=[(-26, -201), (-56, -200)], w=10, kind="lane"),
-    dict(id="rycerska", name="Ulica Rycerska", pts=[(-160, -97), (-232, -101), (-246, -112), (-262, -150)], w=10,
+    dict(id="zamkowaWsch", name="Zamkowa", pts=[(110, -40), (84, -96), (48, -150)], w=10, kind="lane"),
+    dict(id="polnocna", name="Północna", pts=[(84, -96), (140, -124), (196, -90)], w=10, kind="lane"),
+    dict(id="lowiecka", name="Łowiecka", pts=[(262, 130), (266, 200), (268, 250)], w=10, kind="lane"),
+    dict(id="spichrzowa", name="Spichrzowa", pts=[(196, 130), (200, 306)], w=10, kind="lane"),
+    dict(id="nadwodna", name="Nadwodna", pts=[(120, 190), (190, 230), (266, 220)], w=10, kind="lane"),
+    dict(id="bramna", name="Bramna", pts=[(340, 58), (344, -30), (380, -80)], w=10, kind="lane"),
+    dict(id="karczemna", name="Karczemna", pts=[(340, 58), (350, 150), (420, 170)], w=10, kind="lane"),
+    dict(id="kroliczy", name="Ścieżka Królicza", pts=[(268, 250), (290, 310), SE_ARRIVE], w=5, kind="alley"),
+    # upper town
+    dict(id="krolewska", name="Ulica Królewska", pts=[(-72, 56), (-130, 56), (-206, 56)], w=18, kind="main"),
+    dict(id="nadbrzezna", name="Nadbrzeżna", pts=[(-72, 44), (-70, -40), (-44, -100), (-18, -150)], w=10,
          kind="lane"),
-    dict(id="katedralna", name="Katedralna", pts=[(-60, -140), (-56, -200), (-74, -244)], w=10, kind="lane"),
-    dict(id="kanonicza", name="Kanonicza", pts=[(-205, -150), (-215, -100)], w=8, kind="alley"),
-    dict(id="nadrzeczna", name="Nadrzeczna", pts=[(-280, 128), (-200, 136), (-120, 150), (5, 152), (140, 140),
-                                                 (282, 126)], w=10, kind="lane"),
-    dict(id="rybacka", name="Rybacka", pts=[(-238, 210), (-120, 210), (5, 214), (130, 204), (232, 194)], w=10,
+    dict(id="katedralna", name="Katedralna", pts=[(-185, -80), (-66, -80)], w=10, kind="lane"),
+    dict(id="zamkowa", name="Ulica Zamkowa", pts=[(-180, 47), (-182, -58)], w=18, kind="main"),
+    dict(id="wawozu", name="Trakt Wąwozu", pts=[N_ARRIVE, (-346, -296), (-300, -318), (-222, -340), (-192, -318), (-198, -284),
+                                                (-202, -230), (-236, -116)], w=18, kind="main"),
+    dict(id="rycerska", name="Rycerska", pts=[(-288, -60), (-320, -88), (-340, -120)], w=10, kind="lane"),
+    dict(id="ogrodowa", name="Ogrodowa", pts=[(-18, -150), (-60, -160), (-102, -168)], w=10, kind="lane"),
+    dict(id="kowalska", name="Kowalska", pts=[(-192, -318), (-166, -345), (-160, -368)], w=10, kind="lane"),
+    # lower town
+    dict(id="wilcza", name="Ulica Wilcza", pts=[(-264, 56), (-336, 50), W_ARRIVE], w=18, kind="main"),
+    dict(id="gildyjna", name="Gildyjna", pts=[(-336, 50), (-336, 24)], w=10, kind="lane"),
+    dict(id="zielarska", name="Zaułek Zielarzy", pts=[(-264, 56), (-262, 120), (-252, 198)], w=10, kind="lane"),
+    dict(id="lecznicza", name="Lecznicza", pts=[(-70, 152), (-108, 144), (-160, 180), (-252, 198)], w=10,
          kind="lane"),
-    dict(id="kowalska", name="Kowalska", pts=[(-104, 16), (-110, 150)], w=10, kind="lane"),
-    dict(id="stajenna", name="Stajenna", pts=[(205, -4), (205, -92)], w=10, kind="lane"),
-    dict(id="spichrzowa", name="Spichrzowa", pts=[(205, -4), (190, 138)], w=10, kind="lane"),
-    dict(id="podgorna", name="Podgórna", pts=[(-215, 33), (-232, -28)], w=10, kind="lane"),
-    dict(id="dolna", name="Dolna", pts=[(-8, 250), (-150, 252), (-228, 232)], w=10, kind="lane"),
-    dict(id="sadowa", name="Sadowa", pts=[(-8, 250), (150, 236)], w=10, kind="lane"),
-    dict(id="turniejowa", name="Turniejowa", pts=[(84, -140), (128, -99), (186, -90)], w=10, kind="lane"),
-    dict(id="piwna", name="Piwna", pts=[(78, -152), (30, -156), (-6, -156)], w=10, kind="lane"),
-    dict(id="mlynska", name="Młyńska", pts=[(-188, 30), (-196, 130)], w=8, kind="alley"),
-    dict(id="piekarska", name="Piekarska", pts=[(-58, 30), (-100, 58)], w=8, kind="alley"),
-    dict(id="browarna", name="Browarna", pts=[(98, 30), (140, 60), (140, 140)], w=8, kind="alley"),
+    dict(id="mlynska", name="Ulica Młyńska", pts=[(-2, 264), (-40, 340), S_ARRIVE], w=18, kind="main"),
+    dict(id="dolna", name="Dolna", pts=[(-40, 340), (-160, 330), (-290, 300)], w=10, kind="lane"),
+    dict(id="sadowa", name="Sadowa", pts=[(-160, 180), (-160, 330)], w=10, kind="lane"),
+    dict(id="podmurna", name="Podmurna", pts=[(-336, 50), (-380, 140), (-330, 250)], w=10, kind="lane"),
+    dict(id="nadrzeczna", name="Nadrzeczna", pts=[(-70, 152), (-30, 230), (-2, 264)], w=10, kind="lane"),
 ]
+STREET = {s["id"]: s for s in STREETS}
+
+# Bridges (generator decks until the Blender bridges come): y1 / y2 = deck height at the local -Z / +Z end (west /
+# east for rot 90). Lengths, widths and abutment heights of WPISY.md (Kupiecki 18 wide by the spawn, UKLAD §6).
 BRIDGES = [
-    dict(id="mostKamienny", kind="stone", x=5, z=182, rot=0, len=50, w=18),  # on Mostowa
-    dict(id="kladkaKowali", kind="wood", x=-110, z=180, rot=0, len=44, w=8),
-    dict(id="mostWschodni", kind="stone", x=140, z=172, rot=0, len=46, w=12),
+    dict(id="mostKrolewski", name="Most Królewski", kind="stone", x=-44, z=56, rot=90, len=56, w=14, y1=14, y2=4),
+    dict(id="mostKupiecki", name="Most Kupiecki", kind="stone", x=84, z=56, rot=90, len=44, w=18, y1=4, y2=3),
+    dict(id="mostZamkowy", name="Most Zamkowy", kind="stone", x=15, z=-150, rot=90, len=66, w=12, y1=14, y2=4),
+    dict(id="mostMlynski", name="Most Młyński", kind="wood", x=34, z=260, rot=96, len=72, w=16, y1=5, y2=3),
+    dict(id="mostMaga", name="Most Maga", kind="stone", x=-152, z=-284, rot=90, len=66, w=7, y1=14, y2=22),
 ]
+
 SQUARES = [
-    dict(id="rynek", name="Rynek", poly=[(-58, -78), (98, -78), (98, 48), (-58, 48)], mat="Limestone"),
-    dict(id="placSwiatynny", name="Plac Świątynny", poly=[(-160, -140), (-40, -140), (-40, -102), (-160, -102)],
+    dict(id="rynek", name="Rynek", poly=[(106, -40), (262, -40), (262, 130), (106, 130)], mat="Limestone"),
+    dict(id="targ", name="Targ na Wyspie",
+         poly=_clean([(-26, 42), (66, 42), (66, 120), (44, 150), (-4, 150), (-26, 120)], _WET.buffer(1)),
          mat="Limestone"),
-    dict(id="dziedziniec", name="Dziedziniec Zamkowy",
-         poly=[(-190 + 34 * math.cos(a * math.pi / 8), -216 + 34 * math.sin(a * math.pi / 8)) for a in range(16)],
-         mat="Cobblestone"),
-    dict(id="placWschodni", name="Plac Bramy Wschodniej", poly=[(240, -24), (292, -24), (292, 24), (240, 24)],
-         mat="Cobblestone"),
-    dict(id="placPolnocny", name="Plac Bramy Północnej", poly=[(38, -296), (84, -296), (84, -256), (38, -256)],
-         mat="Cobblestone"),
-    dict(id="placZachodni", name="Plac Bramy Zachodniej", poly=[(-296, 18), (-252, 18), (-252, 62), (-296, 62)],
-         mat="Cobblestone"),
-    dict(id="placPoludniowy", name="Plac Bramy Południowej", poly=[(-42, 254), (6, 254), (6, 294), (-42, 294)],
-         mat="Cobblestone"),
+    dict(id="placKatedralny", name="Plac Katedralny", poly=[(-160, 40), (-74, 40), (-74, 72), (-160, 72)],
+         mat="Limestone"),
+    dict(id="placCzempionow", name="Plac Czempionów",
+         poly=[(213, -268), (302, -268), (296, -280), (285, -298), (246, -313), (213, -313)], mat="Limestone"),
+    dict(id="placBramyWschodniej", name="Plac Bramy Kupieckiej",
+         poly=[(400, 50), (440, 50), (440, 74), (400, 74)], mat="Cobblestone"),
+    dict(id="placBramyWawozu", name="Plac Bramy Wąwozu",
+         poly=[(-388, -290), (-354, -290), (-354, -258), (-388, -258)], mat="Cobblestone"),
+    dict(id="placBramyWilczej", name="Plac Bramy Wilczej",
+         poly=[(-436, 28), (-404, 28), (-404, 56), (-436, 56)], mat="Cobblestone"),
+    dict(id="placBramyMlynskiej", name="Plac Bramy Młyńskiej",
+         poly=[(-74, 404), (-42, 404), (-42, 432), (-74, 432)], mat="Cobblestone"),
 ]
 
-# ---------------------------------------------------------------- special buildings (hand placed)
-# w = frontage (local X), d = depth (local Z); rot: front direction (see header).
+# ---------------------------------------------------------------- special buildings (generator)
+# The model-backed specials stand inside their model (MODELS `special`); the rest are the generator's.
 SPECIALS = [
-    dict(id="hala", kind="marketHall", name="Hala Kupiecka", x=20, z=-14, w=22, d=58, rot=90),
-    dict(id="ratusz", kind="townHall", name="Ratusz ze Skarbcem", x=56, z=-94, w=36, d=28, rot=180),
-    dict(id="swiatynia", kind="temple", name="Świątynia Światła", x=-110, z=-176, w=34, d=60, rot=180),
-    dict(id="donzon", kind="keep", name="Donżon Kasztelana", x=-196, z=-224, w=28, d=28, rot=135),
-    dict(id="gildia", kind="guildHall", name="Dom Gildii", x=-172, z=-122, w=30, d=24, rot=270),
-    dict(id="kuznia", kind="forge", name="Kuźnia", x=-160, z=50, w=30, d=24, rot=0),
-    dict(id="zbrojownia", kind="workshop", name="Zbrojmistrz", x=-126, z=49, w=18, d=20, rot=0),
-    dict(id="apteka", kind="apothecary", name="Apteka Alchemika", x=-200, z=6, w=22, d=20, rot=180),
-    dict(id="karczma", kind="tavern", name="Karczma Pod Kamiennym Smokiem", x=160, z=-36, w=30, d=26, rot=180),
-    dict(id="stajnia", kind="stable", name="Stajnia", x=236, z=40, w=36, d=22, rot=0),
-    dict(id="mlyn", kind="watermill", name="Młyn Wodny", x=-200, z=196, w=18, d=16, rot=180),
-    dict(id="spichlerz", kind="granary", name="Spichlerz", x=170, z=110, w=24, d=34, rot=270),
-    dict(id="arena", kind="arena", name="Ristalle", x=190, z=-160, w=80, d=80, rot=0),
-    dict(id="wartownia", kind="guardhouse", name="Wartownia", x=262, z=-46, w=20, d=16, rot=180),
+    dict(id="ratusz", kind="townHall", name="Ratusz ze Skarbcem", x=226, z=-56, w=36, d=28, rot=180),
+    dict(id="zbrojownia", kind="workshop", name="Skupiec", x=-160, z=-384, w=18, d=20, rot=180),
+    dict(id="stajnia", kind="stable", name="Stajnia i Stacja Wozów", x=424, z=104, w=36, d=22, rot=0),
+    dict(id="mlyn", kind="watermill", name="Młyn Wodny", x=4, z=300, w=18, d=16, rot=90),
+    dict(id="spichlerz", kind="granary", name="Spichlerz", x=200, z=330, w=24, d=34, rot=0),
+    dict(id="wartownia", kind="guardhouse", name="Wartownia", x=432, z=10, w=20, d=16, rot=180),
 ]
+_KINDS = dict(kuznia="forge", donzon="keep", arena="arena", karczma="tavern", apteka="apothecary",
+              loza="hunterLodge", wieza="mageTower", hala="marketHall", swiatynia="temple", gildia="guildHall")
+for _m in MODELS:
+    sp = _m.get("special")
+    if sp:
+        w, d, sx, sz = sp
+        cx, cz = model_point(_m, sx, sz)
+        _m["specialRect"] = dict(x=round(cx, 1), z=round(cz, 1), w=w, d=d)
+        SPECIALS.append(dict(id=_m["id"], kind=_KINDS[_m["id"]], name=_m["id"], x=round(cx, 1), z=round(cz, 1), w=w,
+                             d=d, rot=_m["rot"]))
 
-# Market stalls on the rynek (front faces north; the vendor stands behind the counter, south).
+# Market stalls on the Isle's market (front faces north; the vendor stands in front of the counter, north).
 STALLS = [
-    dict(id="stall_merchant", x=6, z=30, rot=0, color="#8E3B2E", npc="merchant"),
-    dict(id="stall_backpacker", x=30, z=30, rot=0, color="#3E5A7A", npc="backpacker"),
-    dict(id="stall_bread", x=-36, z=30, rot=0, color="#A8843A"),
-    dict(id="stall_cloth", x=-15, z=30, rot=0, color="#6B3E6B"),
-    dict(id="stall_pottery", x=54, z=30, rot=0, color="#7A5A3A"),
-    dict(id="stall_fish", x=76, z=30, rot=0, color="#3E6B5A"),
+    dict(id="stall_merchant", x=-6, z=78, rot=0, color="#C8402E", npc="merchant"),
+    dict(id="stall_backpacker", x=16, z=78, rot=0, color="#2F6FB0", npc="backpacker"),
+    dict(id="stall_bread", x=38, z=78, rot=0, color="#E0A030"),
+    dict(id="stall_cloth", x=0, z=110, rot=0, color="#8E3E9E"),
+    dict(id="stall_pottery", x=22, z=110, rot=0, color="#D06A2E"),
+    dict(id="stall_fish", x=44, z=110, rot=0, color="#2E9E7E"),
 ]
 
-# NPC spots (x, z, facing). Facing: 0 north, 90 west, 180 south, 270 east.
+# NPC spots of the plan (x, z, facing) and the building / stall they belong to. The NPCs of the whole Blender
+# buildings come from the models (Data/Town applies them), the side quest givers are in Data/Town/npcExtra.
+_eo = GATE["east"]["out"]
+_et = (-_eo[1], _eo[0])
 NPCS = {
-    "captain": (-36, 10, 90),          # by the spawn on the west side of the rynek, faces the spawn... see below
-    "questboard": (28, -68, 180),       # notice board at the town hall steps
-    "banker": (56, -72, 180),           # town hall door (treasury)
-    "auctioneer": (-16, -14, 90),       # west end of the market hall
-    "merchant": (6, 36, 0),             # behind the stall counter
-    "backpacker": (30, 36, 0),
-    "healer": (-120, -134, 180),        # temple steps
-    "teacher": (-100, -134, 180),
-    "guildmaster": (-150, -122, 270),   # guild hall door
-    "blacksmith": (-160, 32, 0),        # forge yard
-    "fence": (-126, 33, 0),             # workshop counter (S95: the dealer; was the weaponsmith)
-    "alchemist": (-200, 22, 180),       # apothecary door
-    "guard1": (270, -16, 270),
-    "guard2": (270, 16, 270),
+    "banker": (226, -36, 180),
+    "merchant": (-6, 72, 0),
+    "backpacker": (16, 72, 0),
+    "fence": (-160, -368, 180),
+    "guard1": (round(E_ARRIVE[0] + _et[0] * 16), round(E_ARRIVE[1] + _et[1] * 16), GATE["east"]["rot"]),
+    "guard2": (round(E_ARRIVE[0] - _et[0] * 16), round(E_ARRIVE[1] - _et[1] * 16), GATE["east"]["rot"]),
 }
-# Which building or stall an NPC belongs to (the NPC stands within 16 studs of its door, 9 of a stall).
-NPC_AT = {"banker": "ratusz", "auctioneer": "hala", "healer": "swiatynia", "teacher": "swiatynia",
-          "guildmaster": "gildia", "blacksmith": "kuznia", "fence": "zbrojownia", "alchemist": "apteka",
-          "merchant": "stall_merchant", "backpacker": "stall_backpacker"}
-SPAWN = (-30, -4, 270)  # x, z, facing east toward the market hall
-CAPTAIN_FIX = True
-if CAPTAIN_FIX:
-    NPCS["captain"] = (-40, 6, 270)
+NPC_AT = {"banker": "ratusz", "merchant": "stall_merchant", "backpacker": "stall_backpacker", "fence": "zbrojownia"}
+# Master Eldwin (the oblivion scrolls) leaves the temple steps for the Cathedral of Dawn, opposite Brother Anzelm.
+_tx, _tz = model_point(MODEL["swiatynia"], 8.5, 26)
+NPCS["teacher"] = (round(_tx, 1), round(_tz, 1), 90)
+NPC_AT["teacher"] = "swiatynia"
+SPAWN = (130, 56, 90)  # on the market by the Merchants' Bridge, facing the Isle and the Cloth Hall
 
-ARENA = dict(x=190, z=-160, half=40, stands=14, exit=(190, -88), duel=((165, -160), (215, -160)))
-SELECT_CAMERA = dict(eye=(150, 70, 120), look=(-20, 10, -80))
+ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -116), duel=((235, -200), (285, -200)))
+SELECT_CAMERA = dict(eye=(240, 70, 170), look=(-60, 14, -20))
 
-FOUNTAIN = (-30, -40)
-WELLS = [(-128, 96), (150, 220), (120, -120), (-60, 230)]
+FOUNTAIN = (176, 20)
+WELLS = [(300, 180), (-300, 110), (120, -176), (-200, 260), (-380, -110), (60, 300)]
+CEMETERY = [(-172, -132), (-100, -132), (-100, -92), (-172, -92)]
 
-# ---------------------------------------------------------------- districts (for lot styles)
+# ---------------------------------------------------------------- districts (lot styles)
 DISTRICTS = [
-    dict(id="upper", name="Górne Miasto", poly=PLATEAUS[1]["poly"], style="patrician"),
-    dict(id="craft", name="Dzielnica Rzemieślnicza", poly=[(-306, -40), (-60, -40), (-60, 160), (-306, 160)],
-         style="craft"),
-    dict(id="market", name="Śródmieście", poly=[(-60, -90), (120, -90), (120, 80), (-60, 80)], style="burgher"),
-    dict(id="east", name="Dzielnica Kupiecka", poly=[(120, -100), (306, -100), (306, 150), (120, 150)],
+    dict(id="castle", name="Zamek", poly=CASTLE, style="patrician"),
+    dict(id="upper", name="Wysoki Brzeg", poly=HB_RAW, style="patrician"),
+    dict(id="isle", name="Wyspa", poly=ISLE_RAW, style="burgher"),
+    dict(id="market", name="Miasto Kupieckie", poly=[(84, -140), (300, -140), (300, 150), (84, 150)],
          style="burgher"),
-    dict(id="north", name="Przedmieście Leśne", poly=[(-20, -310), (130, -310), (130, -90), (-20, -90)],
-         style="burgher"),
-    dict(id="lower", name="Dolne Miasto", poly=[(-306, 160), (306, 160), (306, 310), (-306, 310)], style="cottage"),
-    dict(id="ne", name="Ristalle", poly=[(130, -310), (306, -310), (306, -100), (130, -100)], style="cottage"),
+    dict(id="lower", name="Dolne Miasto", poly=[(-490, 0), (-200, 0), (-200, 128), (-38, 128), (-30, 230),
+                                                 (-490, 230)], style="craft"),
+    dict(id="meadow", name="Łęgi", poly=[(-490, -600), (600, -600), (600, 600), (-490, 600)], style="cottage"),
 ]
 _district_polys = [(d, Polygon(d["poly"])) for d in DISTRICTS]
 
@@ -291,7 +506,7 @@ def district_of(x, z):
     for d, poly in _district_polys:
         if poly.contains(p):
             return d
-    return DISTRICTS[3]
+    return DISTRICTS[-1]
 
 
 # ---------------------------------------------------------------- footprint helpers
@@ -301,7 +516,6 @@ def rect_poly(x, z, w, d, rot):
     c, s = math.cos(r), math.sin(r)
     pts = []
     for lx, lz in [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]:
-        # RotY(theta): x' = x cos + z sin ; z' = -x sin + z cos
         pts.append((x + lx * c + lz * s, z - lx * s + lz * c))
     return Polygon(pts)
 
@@ -315,64 +529,74 @@ def door_of(b):
     return (b["x"] + fx * (b["d"] / 2 + 1.5), b["z"] + fz * (b["d"] / 2 + 1.5))
 
 
+def bridge_poly(b, pad=0.0):
+    return rect_poly(b["x"], b["z"], b["w"] + pad, b["len"] + pad, b["rot"])
+
+
+BRIDGE_ZONE = unary_union([bridge_poly(b, 4) for b in BRIDGES])
+
 # ---------------------------------------------------------------- lot generation along streets
-def generate_lots(seed=2026):
-    rng = random.Random(seed)
-    blockers = []
+# Sparse outskirts (R06 part budget, docs/DECYZJE.md): in the meadow district (orchards, fields and gardens inside the
+# walls) only every other free plot gets a cottage; the isle, the market, the upper and the lower town stay dense.
+SPARSE_SKIP = 0.6
+
+
+def _blockers():
+    out = []
     for st in STREETS:
-        blockers.append(street_poly(st, 1.5))
+        out.append(street_poly(st, 1.5))
     for sq in SQUARES:
-        blockers.append(Polygon(sq["poly"]).buffer(1.5))
+        out.append(Polygon(sq["poly"]).buffer(1.5))
     for sp in SPECIALS:
-        extra = 4
         if sp["kind"] == "arena":
-            poly = box(sp["x"] - ARENA["half"] - ARENA["stands"] - 4, sp["z"] - ARENA["half"] - ARENA["stands"] - 4,
-                       sp["x"] + ARENA["half"] + ARENA["stands"] + 4, sp["z"] + ARENA["half"] + ARENA["stands"] + 4)
+            o = ARENA["half"] + ARENA["stands"] + 4
+            out.append(box(sp["x"] - o, sp["z"] - o, sp["x"] + o, sp["z"] + o))
         else:
-            poly = rect_poly(sp["x"], sp["z"], sp["w"], sp["d"], sp["rot"]).buffer(extra)
-        blockers.append(poly)
+            out.append(rect_poly(sp["x"], sp["z"], sp["w"], sp["d"], sp["rot"]).buffer(4))
+    for m in MODELS:
+        out.append(m["box_poly"].buffer(4))
+        out.append(m["grid_poly"].buffer(m["blend"] + 6))
     for s in STALLS:
-        blockers.append(Point(s["x"], s["z"]).buffer(9))
-    blockers.append(RIVER_LINE.buffer(RIVER["width"] / 2 + RIVER["bank"] + 3))
-    for b in BRIDGES:
-        blockers.append(rect_poly(b["x"], b["z"], b["w"] + 6, b["len"] + 6, b["rot"]))
+        out.append(Point(s["x"], s["z"]).buffer(9))
+    out.append(WATER_POLY.buffer(5))
+    out.append(ROCK_POLY.buffer(2))
+    out.append(BRIDGE_ZONE)
     for r in RAMPS:
-        blockers.append(LineString([(x, z) for x, z, _ in r["pts"]]).buffer(r["w"] / 2 + 4, cap_style=2))
+        out.append(LineString([(x, z) for x, z, _ in r["pts"]]).buffer(r["w"] / 2 + 4, cap_style=2))
     for pl in PLATEAUS:
         if pl["edge"] != "soft":
-            blockers.append(Polygon(pl["poly"]).exterior.buffer(4))
-    blockers.append(Point(*FOUNTAIN).buffer(16))
+            out.append(Polygon(pl["poly"]).exterior.buffer(4))
+    out.append(Polygon(CASTLE).buffer(10))
+    out.append(Point(*FOUNTAIN).buffer(16))
     for wx, wz in WELLS:
-        blockers.append(Point(wx, wz).buffer(7))
-    for n, (x, z, f) in NPCS.items():
-        blockers.append(Point(x, z).buffer(5))
-    blockers.append(Point(SPAWN[0], SPAWN[1]).buffer(8))
-    # castle hill: no ordinary houses on the castle plateau slope
-    blockers.append(Point(-190, -216).buffer(56))
-    # cemetery behind the temple
-    CEMETERY = Polygon([(-150, -280), (-60, -285), (-40, -250), (-60, -212), (-148, -212)])
-    blockers.append(CEMETERY)
+        out.append(Point(wx, wz).buffer(7))
+    for x, z, f in NPCS.values():
+        out.append(Point(x, z).buffer(5))
+    out.append(Point(SPAWN[0], SPAWN[1]).buffer(8))
+    out.append(Polygon(CEMETERY).buffer(2))
+    return unary_union(out)
+
+
+def generate_lots(seed=2026):
+    rng = random.Random(seed)
+    blocked = _blockers()
     inner = WALL_POLY.buffer(-16)
-    blocked = unary_union(blockers)
-    blocked_sq = blocked
-    lots = []
-    placed = []
-    # Frontage lines: every street (both sides) and the edges of the squares (outer side only, facing in).
+    lots, placed = [], []
     lines = []
     for st in STREETS:
-        if st["id"] in ("zamkowa", "podzamcze"):
-            continue
         for i in range(len(st["pts"]) - 1):
             lines.append(dict(a=st["pts"][i], b=st["pts"][i + 1], half=st["w"] / 2, sides=(-1, 1), street=st["id"],
                               main=st["kind"] == "main"))
     for sq in SQUARES:
-        if sq["id"] not in ("rynek", "placWschodni", "placPolnocny", "placZachodni", "placPoludniowy"):
+        if sq["id"] not in ("rynek", "targ", "placKatedralny"):
             continue
         poly = Polygon(sq["poly"])
         pts = sq["poly"] + [sq["poly"][0]]
         for i in range(len(pts) - 1):
             (ax, az), (bx, bz) = pts[i], pts[i + 1]
             ln = math.hypot(bx - ax, bz - az)
+            if ln < 14:
+                continue
             ux, uz = (bx - ax) / ln, (bz - az) / ln
             mx, mz = (ax + bx) / 2, (az + bz) / 2
             outside = 1 if not poly.contains(Point(mx - uz * 3, mz + ux * 3)) else -1
@@ -383,7 +607,7 @@ def generate_lots(seed=2026):
         seg_len = math.hypot(bx - ax, bz - az)
         ux, uz = (bx - ax) / seg_len, (bz - az) / seg_len
         for side in ln_["sides"]:
-            nx, nz = -uz * side, ux * side  # normal pointing to this side
+            nx, nz = -uz * side, ux * side
             t = 2.0
             while t < seg_len - 6:
                 dist = district_of(ax + ux * t + nx * 20, az + uz * t + nz * 20)
@@ -405,12 +629,11 @@ def generate_lots(seed=2026):
                 if t + w > seg_len - 2:
                     break
                 off = ln_["half"] + 2.0 + d / 2
-                cx = ax + ux * (t + w / 2) + nx * off
-                cz = az + uz * (t + w / 2) + nz * off
+                cx = round(ax + ux * (t + w / 2) + nx * off, 1)
+                cz = round(az + uz * (t + w / 2) + nz * off, 1)
                 rot = rot_for_front(-nx, -nz)
-                cx, cz = round(cx, 1), round(cz, 1)
                 poly = rect_poly(cx, cz, w, d, rot)
-                ok = inner.contains(poly) and not poly.intersects(blocked if not ln_.get("square") else blocked_sq)
+                ok = inner.contains(poly) and not poly.intersects(blocked)
                 if ok:
                     for q in placed:
                         if poly.intersection(q).area > 0.05:
@@ -420,6 +643,9 @@ def generate_lots(seed=2026):
                     hs = [height_at(px, pz) for px, pz in list(poly.exterior.coords)[:4]] + [height_at(cx, cz)]
                     if max(hs) - min(hs) > (7.0 if style == "patrician" else 5.0):
                         ok = False
+                if ok and style == "cottage" and rng.random() < SPARSE_SKIP:
+                    t += w + rng.choice([8, 12, 16])
+                    continue
                 if ok:
                     placed.append(poly)
                     if ln_.get("square"):
@@ -434,57 +660,20 @@ def generate_lots(seed=2026):
                         floors = rng.choice([1, 1, 2])
                     kind = {"burgher": "townhouse", "patrician": "townhouse", "craft": "workshopHouse",
                             "cottage": "cottage"}[style]
-                    lots.append(dict(id=f"h{len(lots) + 1:03d}", kind=kind, style=style, x=round(cx, 1),
-                                     z=round(cz, 1), w=w, d=d, rot=rot, floors=floors,
-                                     seed=rng.randint(1, 99999), street=ln_["street"],
-                                     arcade=bool(ln_.get("square")) and ln_["street"] == "rynek"
+                    lots.append(dict(id=f"h{len(lots) + 1:03d}", kind=kind, style=style, x=cx, z=cz, w=w, d=d,
+                                     rot=rot, floors=floors, seed=rng.randint(1, 99999), street=ln_["street"],
+                                     arcade=bool(ln_.get("square")) and ln_["street"] in ("rynek", "targ")
                                      and rng.random() < 0.5))
                     t += w + (0 if style in ("burgher", "patrician") else rng.choice([0, 2, 4, 6]))
                 else:
                     t += 3
-    return lots, CEMETERY
+    return lots
 
 
-LOTS, CEMETERY = generate_lots()
-
-# S95 (DESIGN-15 §1): class vendors. Added AFTER generate_lots so the lot sequence (ids, seeds) stays;
-# lots under the new buildings are dropped below.
-LATE_SPECIALS = [
-    dict(id="loza", kind="hunterLodge", name="Loża Łowców", x=273, z=36, w=26, d=16, rot=0),
-    dict(id="wieza", kind="mageTower", name="Wieża Magów", x=-248, z=-182, w=14, d=14, rot=180),
-]
-LATE_NPCS = {
-    "vendor_warrior": (-210, -205, 135),
-    "vendor_cleric": (-110, -130, 180),
-    "vendor_hunter": (262, 21, 0),
-    "vendor_mage": (-246, -168, 180),
-}
-LATE_NPC_AT = {"vendor_warrior": "donzon", "vendor_cleric": "swiatynia",
-               "vendor_hunter": "loza", "vendor_mage": "wieza"}
-LATE_STREETS = []  # S95: only if the tower needs an alley
-# State before the late additions: extras.py builds the gardens from it, so their rng (seed 77) stays.
-BASE = dict(specials=list(SPECIALS), lots=list(LOTS), npcs=dict(NPCS), streets=list(STREETS))
-SPECIALS += LATE_SPECIALS
-NPCS.update(LATE_NPCS)
-NPC_AT.update(LATE_NPC_AT)
-STREETS += LATE_STREETS
+LOTS = generate_lots()
 
 
-def _foot(b):
-    return rect_poly(b["x"], b["z"], b["w"], b["d"], b["rot"])
-
-
-LATE_DROPPED = [l["id"] for l in LOTS if any(_foot(l).intersects(_foot(sp).buffer(4)) for sp in LATE_SPECIALS)]
-LOTS = [l for l in LOTS if l["id"] not in LATE_DROPPED]
-
-if __name__ == "__main__":
-    print("lots", len(LOTS))
-    from collections import Counter
-    print(Counter(l["kind"] for l in LOTS))
-    print(Counter(l["floors"] for l in LOTS))
-
-
-# ---------------------------------------------------------------- retaining walls (derived, exported as data)
+# ---------------------------------------------------------------- retaining walls, cliffs and quays (exported)
 def _merge_samples(samples, kind, max_len=24.0):
     """samples: list of (x, z, top, bottom, parapet) along a line at ~2 stud spacing, None = gap."""
     segs = []
@@ -492,7 +681,6 @@ def _merge_samples(samples, kind, max_len=24.0):
 
     def flush():
         if len(run) >= 2:
-            # split into pieces of <= max_len
             i = 0
             while i < len(run) - 1:
                 j = i
@@ -516,6 +704,15 @@ def _merge_samples(samples, kind, max_len=24.0):
     return segs
 
 
+def _skip_wall(x, z):
+    """No wall where a model shapes the ground, on a bridge's ends or by the mill's wheel."""
+    p = Point(x, z)
+    if MODEL_GRIDS.contains(p) or BRIDGE_ZONE.contains(p):
+        return True
+    mill = next(s for s in SPECIALS if s["id"] == "mlyn")
+    return math.hypot(x - mill["x"], z - mill["z"]) < 18
+
+
 def compute_retaining():
     walls = []
     city_inner = WALL_POLY.buffer(-5)
@@ -526,6 +723,8 @@ def compute_retaining():
         for i in range(len(pts) - 1):
             (ax, az), (bx, bz) = pts[i], pts[i + 1]
             L = math.hypot(bx - ax, bz - az)
+            if L < 0.5:
+                continue
             ux, uz = (bx - ax) / L, (bz - az) / L
             nx_, nz_ = -uz, ux
             mx, mz = (ax + bx) / 2, (az + bz) / 2
@@ -537,7 +736,11 @@ def compute_retaining():
                 t = k / n * L
                 px_, pz_ = ax + ux * t, az + uz * t
                 ox, oz = px_ + nx_ * 3, pz_ + nz_ * 3
-                if not city_inner.contains(Point(ox, oz)):
+                if not city_inner.contains(Point(ox, oz)) or _skip_wall(px_, pz_):
+                    samples.append(None)
+                    continue
+                # the quays stand on the water's edge (below), the rock keeps its cliff
+                if pl["id"] != "rock" and water_metrics(ox, oz)[0] < 4:
                     samples.append(None)
                     continue
                 on_ramp = any(ramp_height(px_ + nx_ * o, pz_ + nz_ * o)[0] is not None for o in (-2, 0, 2, 4))
@@ -547,12 +750,12 @@ def compute_retaining():
                 h_out = min(height_at(ox, oz), height_at(px_ + nx_ * 1.5, pz_ + nz_ * 1.5))
                 drop = pl["y"] - h_out
                 if drop > 1.5:
-                    # wall centre line sits 1.25 outside the plateau edge (thickness 2.5)
                     samples.append((px_ + nx_ * 1.25, pz_ + nz_ * 1.25, pl["y"] + (2.5 if drop > 4 else 0.3),
-                                    h_out - 2, drop > 4))
+                                    max(h_out - 2, WATER["level"] - 1.5), drop > 4))
                 else:
                     samples.append(None)
             walls += _merge_samples(samples, "retaining" if pl["edge"] == "wall" else "cliff")
+    walls += compute_quays(city_inner)
     for r in RAMPS:
         pts = r["pts"]
         for i in range(len(pts) - 1):
@@ -573,9 +776,9 @@ def compute_retaining():
                         continue
                     h_o = height_at(ox, oz)
                     sx, sz = cx + nx_ * (r["w"] / 2 + 1.25), cz + nz_ * (r["w"] / 2 + 1.25)
-                    if y - h_o > 1.2:  # embankment: wall from the low ground up to a balustrade above the road
+                    if y - h_o > 1.2:
                         samples.append((sx, sz, y + 2.2, h_o - 2, True))
-                    elif h_o - y > 1.2:  # cutting: wall holds back the higher ground
+                    elif h_o - y > 1.2:
                         samples.append((sx, sz, h_o + (2.5 if h_o - y > 4 else 0.3), y - 1, h_o - y > 4))
                     else:
                         samples.append(None)
@@ -585,4 +788,54 @@ def compute_retaining():
     return walls
 
 
+def compute_quays(city_inner):
+    """The quays (UKLAD §2: "bulwar jako mur oporowy wzdłuż wody", with a parapet): along every water edge inside the
+    walls where the bank stands over the water, a stone wall on the edge (centre 1.25 into the water) up to a parapet
+    2.5 over the bank. Not round the Mage's Rock (its cliff), not on the bridges' ends, not by the mill."""
+    walls = []
+    rings = []
+    geoms = list(WATER_POLY.geoms) if hasattr(WATER_POLY, "geoms") else [WATER_POLY]
+    for g in geoms:
+        rings.append(list(g.exterior.coords))
+    for ring in rings:
+        samples = []
+        for i in range(len(ring) - 1):
+            (ax, az), (bx, bz) = ring[i], ring[i + 1]
+            L = math.hypot(bx - ax, bz - az)
+            if L < 1e-6:
+                continue
+            ux, uz = (bx - ax) / L, (bz - az) / L
+            n = max(1, int(L / 2))
+            for k in range(n):
+                t = k / n * L
+                px_, pz_ = ax + ux * t, az + uz * t
+                nx_, nz_ = -uz, ux
+                if in_water(px_ + nx_ * 2, pz_ + nz_ * 2):
+                    nx_, nz_ = -nx_, -nz_
+                ox, oz = px_ + nx_ * 3, pz_ + nz_ * 3
+                if not city_inner.contains(Point(ox, oz)) or _skip_wall(px_, pz_) or _skip_wall(ox, oz):
+                    samples.append(None)
+                    continue
+                if ROCK_POLY.buffer(6).contains(Point(px_, pz_)):
+                    samples.append(None)
+                    continue
+                h_land = height_at(ox, oz)
+                if h_land - WATER["level"] > 1.0:
+                    samples.append((px_ - nx_ * 1.25, pz_ - nz_ * 1.25, h_land + 2.5, WATER["level"] - 1.5, True))
+                else:
+                    samples.append(None)
+        walls += _merge_samples(samples, "retaining")
+    return walls
+
+
 RETAINING = compute_retaining()
+
+if __name__ == "__main__":
+    from collections import Counter
+    print("wall area", round(WALL_POLY.area), "bounds", WALL_POLY.bounds)
+    print("gates", [(g["id"], g["x"], g["z"], g["rot"], g["arrive"]) for g in GATES])
+    print("lots", len(LOTS), Counter(l["kind"] for l in LOTS))
+    print("retaining", len(RETAINING), Counter(w["kind"] for w in RETAINING))
+    for m in MODELS:
+        print(m["id"], m["x"], m["z"], m["rot"], "y", m["y"], "arrive", tuple(round(v, 1) for v in m["arrive"]))
+    print("plateau vertices", [(p["id"], len(p["poly"])) for p in PLATEAUS])

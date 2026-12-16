@@ -11,7 +11,8 @@ T.describe("TownSketch", function()
 
 	T.it("keeps the shape count low enough for the map UI", function()
 		T.expect(#shapes > 300).toBe(true)
-		T.expect(#shapes < 1000).toBe(true)
+		-- R06 (docs/DECYZJE.md): the 2.2x bigger city of plan B, with coarser garden and field strips, stays under 1500
+		T.expect(#shapes < 1500).toBe(true)
 	end)
 
 	T.it("produces well-formed shapes inside the map", function()

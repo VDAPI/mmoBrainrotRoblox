@@ -1,0 +1,80 @@
+"""Top view of the city plan (R06 control render): heights, water, streets, squares, bridges, lots, gardens, the
+whole Blender buildings (cores), specials, NPCs and gates. python3 render_top.py [out.png] [px_per_stud]"""
+import math
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+from shapely.geometry import Polygon
+
+import extras as E
+import plan as P
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "plan_B_top.png"
+S = float(sys.argv[2]) if len(sys.argv) > 2 else 1.5
+N = int(P.SIZE * S)
+
+
+def px(x, z):
+    return ((x + P.HALF) * S, (z + P.HALF) * S)
+
+
+step = 4
+xs = np.arange(-P.HALF, P.HALF, step) + step / 2
+img = np.zeros((len(xs), len(xs), 3), dtype=np.uint8)
+for j, z in enumerate(xs):
+    for i, x in enumerate(xs):
+        h = P.height_at(x, z)
+        if h < P.WATER["level"]:
+            img[j, i] = (60, 110, 170)
+        else:
+            v = max(0.0, min(1.0, h / 40))
+            img[j, i] = (int(110 + 120 * v), int(140 + 90 * v), int(90 + 110 * v))
+im = Image.fromarray(img).resize((N, N), Image.NEAREST)
+d = ImageDraw.Draw(im, "RGBA")
+
+
+def poly(pts, fill=None, outline=None, width=1):
+    d.polygon([px(x, z) for x, z in pts], fill=fill, outline=outline, width=width)
+
+
+d.line([px(x, z) for x, z in P.WALL + [P.WALL[0]]], fill=(70, 60, 60), width=int(4 * S))
+for g in E.GARDENS:
+    poly(g["poly"], fill=(80, 140, 60, 90))
+for st in P.STREETS:
+    col = {"main": (200, 190, 170), "lane": (175, 170, 160), "alley": (150, 130, 100)}[st["kind"]]
+    d.line([px(x, z) for x, z in st["pts"]], fill=col, width=max(1, int(st["w"] * S)))
+for sq in P.SQUARES:
+    poly(sq["poly"], fill=(220, 210, 185, 200))
+for r in P.RAMPS:
+    d.line([px(x, z) for x, z, _ in r["pts"]], fill=(160, 150, 140), width=int(r["w"] * S))
+for b in P.BRIDGES:
+    poly(list(P.bridge_poly(b).exterior.coords), fill=(120, 90, 60), outline=(40, 30, 20))
+for w in P.RETAINING:
+    d.line([px(w["x1"], w["z1"]), px(w["x2"], w["z2"])], fill=(60, 60, 60), width=max(1, int(2.5 * S)))
+for l in P.LOTS:
+    poly(list(P.rect_poly(l["x"], l["z"], l["w"], l["d"], l["rot"]).exterior.coords), fill=(170, 80, 60),
+         outline=(60, 30, 20))
+for sp in P.SPECIALS:
+    poly(list(P.rect_poly(sp["x"], sp["z"], sp["w"], sp["d"], sp["rot"]).exterior.coords), outline=(255, 255, 0))
+for m in P.MODELS:
+    core = m["core_poly"]
+    for g in (core.geoms if hasattr(core, "geoms") else [core]):
+        poly(list(g.exterior.coords), fill=(240, 190, 70, 220), outline=(90, 60, 10))
+    poly(list(m["box_poly"].exterior.coords), outline=(90, 60, 10))
+    x, z = m["arrive"]
+    d.ellipse([px(x - 2, z - 2), px(x + 2, z + 2)], fill=(255, 0, 255))
+    d.text(px(m["x"] - 10, m["z"]), m["id"], fill=(0, 0, 0))
+for s in P.STALLS:
+    poly(list(P.rect_poly(s["x"], s["z"], 10, 5, s["rot"]).exterior.coords), fill=s["color"])
+for n, (x, z, f) in P.NPCS.items():
+    d.ellipse([px(x - 2, z - 2), px(x + 2, z + 2)], fill=(0, 200, 255))
+for g in P.GATES:
+    d.rectangle([px(g["x"] - 6, g["z"] - 6), px(g["x"] + 6, g["z"] + 6)], fill=(30, 30, 30))
+    d.text(px(g["x"] + 8, g["z"]), g["name"], fill=(0, 0, 0))
+x, z, _ = P.SPAWN
+d.ellipse([px(x - 4, z - 4), px(x + 4, z + 4)], fill=(0, 255, 0), outline=(0, 0, 0))
+d.text((10, 10), f"Vaelthorn plan B: walls {round(P.WALL_POLY.area / 1000)}k st2, lots {len(P.LOTS)}, "
+                 f"gardens {len(E.GARDENS)}", fill=(0, 0, 0))
+im.save(OUT)
+print("wrote", OUT)

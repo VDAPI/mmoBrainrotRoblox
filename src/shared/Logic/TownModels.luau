@@ -124,7 +124,9 @@ end
 
 -- Where a model's signpost stands: (x, z, facing = the building's front).
 function TownModels.sign(model: Model): (number, number, number)
-	local x, z = ModelFrame.point(model, model.geo.sign[1], model.geo.sign[2])
+	-- R06: a placement may move the sign (the cathedral's and the guildhall's stood on their own stairs)
+	local p = (model :: any).sign or model.geo.sign
+	local x, z = ModelFrame.point(model, p[1], p[2])
 	return x, z, model.rot
 end
 

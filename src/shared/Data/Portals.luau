@@ -103,17 +103,21 @@ shapedRegion("frostpeak_ashen", "frostpeak", "ashen", -770, 0, 270, { x = 690, z
 shapedRegion("frostpeak_city", "frostpeak", "city", -770, 160, 270)
 
 -- City gates (S21, the city plan).
+-- R06: a gate without a portal (the Rabbit Postern) is no way to another map yet.
 for _, gate in Town.city.gates do
-	add({
-		id = gate.portal,
-		map = "city",
-		target = gate.target,
-		kind = "gate",
-		x = gate.x,
-		z = gate.z,
-		rot = gate.rot,
-		arrive = nil,
-	})
+	local id, target = gate.portal, gate.target
+	if id and target then
+		add({
+			id = id,
+			map = "city",
+			target = target,
+			kind = "gate",
+			x = gate.x,
+			z = gate.z,
+			rot = gate.rot,
+			arrive = nil,
+		})
+	end
 end
 
 -- Cave mouths on the region maps and the way back out of every cave (S19).

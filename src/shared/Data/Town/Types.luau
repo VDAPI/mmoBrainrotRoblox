@@ -13,8 +13,9 @@ export type Gate = {
 	z: number,
 	rot: number,
 	out: Vec2,
-	portal: string,
-	target: string,
+	-- R06: the Rabbit Postern has no portal (the four main gates keep theirs until the open world removes them)
+	portal: string?,
+	target: string?,
 	arrive: Vec2,
 }
 
@@ -22,7 +23,7 @@ export type Plateau = { id: string, y: number, blend: number, edge: "soft" | "wa
 export type Ramp = { id: string, name: string, w: number, stairs: boolean, pts: { Vec3 } }
 
 export type Terrain = {
-	insideNoise: { amp: number, scale: number, seed: number },
+	insideNoise: { amp: number, scale: number, seed: number, base: number? },
 	outside: {
 		fade: number,
 		base: number,
@@ -33,13 +34,36 @@ export type Terrain = {
 		rise: number,
 	},
 	moat: { center: number, half: number, bed: number },
-	river: { pts: { Vec2 }, width: number, bank: number, bed: number, water: number },
+	-- R06 (plan B): `pts` / `width` = the main course (the wall's water gates, the sketch); the water itself is the
+	-- `channels` (polylines with a width) and the pond `lake` round the `rock` (Logic/TownTerrain.water)
+	river: {
+		pts: { Vec2 },
+		width: number,
+		bank: number,
+		bed: number,
+		water: number,
+		lakeDepth: number?,
+		channels: { { id: string, w: number, pts: { Vec2 } } }?,
+		lake: { Vec2 }?,
+		rock: { Vec2 }?,
+	},
 	plateaus: { Plateau },
 	ramps: { Ramp },
 }
 
 export type Street = { id: string, name: string, kind: "main" | "lane" | "alley", w: number, pts: { Vec2 } }
-export type Bridge = { id: string, kind: "stone" | "wood", x: number, z: number, rot: number, len: number, w: number }
+-- y1 / y2 (R06): the deck height at the local -Z / +Z end (a sloped deck between banks of different heights)
+export type Bridge = {
+	id: string,
+	kind: "stone" | "wood",
+	x: number,
+	z: number,
+	rot: number,
+	len: number,
+	w: number,
+	y1: number?,
+	y2: number?,
+}
 export type Square = { id: string, mat: string, poly: { Vec2 } }
 export type Special = { id: string, kind: string, x: number, z: number, w: number, d: number, rot: number }
 export type Stall = { id: string, x: number, z: number, rot: number, color: string, npc: string? }
@@ -185,6 +209,7 @@ export type TownModelPlace = {
 	blend: number,
 	special: { x: number, z: number, w: number, d: number }?, -- nil: a place with no generator building
 	noSign: boolean?, -- its NPCs get no signpost (the war table)
+	sign: { number }?, -- R06: the sign's Blender point instead of the model's own (geo.sign)
 	move: { [string]: { x: number, z: number, rot: number } }?, -- other specials moved out of its way (the stable)
 	-- 2026-12-16: the tags of generated Builds (Logic/TownGen) the model replaces while it is present
 	props: { string }?,

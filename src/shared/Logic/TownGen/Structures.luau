@@ -298,18 +298,21 @@ local function gatehouse(gate: any, ground: Ground): Build
 	-- portal field fills the passage; collision off, clickable. Owner 2026-12-07 (Play: the round veil and its light
 	-- hung 7 studs deep in the 12-deep passage, half hidden by its walls from the city): it stands a stud inside the
 	-- passage's inner mouth, where the players come from, so the veil fills the doorway they see
-	local fieldZ = depth / 2 - 1
-	bp:box(pw - 0.6, arch - floor - 0.4, 0.5, 0, floor + (arch - floor) / 2, fieldZ, {
-		c = "#7A5CFF",
-		m = "Neon",
-		lod = "shell",
-		col = false,
-		q = true,
-		t = 0.35,
-		tag = "portal",
-		jitter = 0,
-	})
-	bp:light(0, floor + 6, fieldZ, "#8A6CFF", 22, 1.2, "portal")
+	-- R06: a gate without a portal (the Rabbit Postern) keeps only its barrier until the open world
+	if gate.portal then
+		local fieldZ = depth / 2 - 1
+		bp:box(pw - 0.6, arch - floor - 0.4, 0.5, 0, floor + (arch - floor) / 2, fieldZ, {
+			c = "#7A5CFF",
+			m = "Neon",
+			lod = "shell",
+			col = false,
+			q = true,
+			t = 0.35,
+			tag = "portal",
+			jitter = 0,
+		})
+		bp:light(0, floor + 6, fieldZ, "#8A6CFF", 22, 1.2, "portal")
+	end
 	-- invisible barrier at the outer end of the passage: players never leave the city on foot (the field is the exit)
 	bp:box(pw, arch - floor + 6, 0.4, 0, floor + (arch - floor + 6) / 2, -depth / 2 + 0.6, {
 		c = "#000000",
@@ -604,14 +607,28 @@ end
 function Structures.bridges(city: any, ground: Ground): { Build }
 	local out: { Build } = {}
 	local river = city.terrain.river
-	for _, b in city.bridges do
-		local bp = Blueprint.new(hash(b.x, b.z))
-		local r = math.rad(b.rot)
+	for _, bridge in city.bridges do
+		local bp = Blueprint.new(hash(bridge.x, bridge.z))
+		local r = math.rad(bridge.rot)
 		-- local Z runs along the bridge; ends at +-len/2
 		local function endGround(s: number): number
-			return ground(b.x + s * (b.len / 2) * math.sin(r), b.z + s * (b.len / 2) * math.cos(r))
+			return ground(bridge.x + s * (bridge.len / 2) * math.sin(r), bridge.z + s * (bridge.len / 2) * math.cos(r))
 		end
+		local b = bridge
 		local deck = math.max(endGround(-1), endGround(1), river.water + 1.5) + 0.2
+		local y1, y2 = bridge.y1, bridge.y2
+		local sloped = y1 ~= nil and y2 ~= nil and math.abs(y2 - y1) > 0.05
+		if y1 and y2 then
+			-- R06: the deck runs from bank to bank (y1 at the local -Z end, y2 at +Z), pitched about its middle
+			deck = (y1 + y2) / 2 + 0.2
+			if sloped then
+				local rise = y2 - y1
+				b = table.clone(bridge)
+				b.len = math.sqrt(bridge.len ^ 2 + rise ^ 2)
+				bp:push(0, deck, 0, -math.deg(math.atan2(rise, bridge.len)), 0, 0)
+				bp:push(0, -deck, 0)
+			end
+		end
 		if b.kind == "stone" then
 			local stone = Palette.ashlar[2]
 			bp:box(b.w, 1.4, b.len, 0, deck - 0.7, 0, o(stone, "shell", { q = true }))
@@ -701,6 +718,10 @@ function Structures.bridges(city: any, ground: Ground): { Build }
 				bp:box(0.4, 0.4, b.len, s * (b.w / 2 - 0.3), deck + 2.6, 0, o(Palette.timber[2], "shell", { q = true }))
 				bp:box(0.3, 0.3, b.len, s * (b.w / 2 - 0.3), deck + 1.4, 0, o(Palette.timber[2]))
 			end
+		end
+		if sloped then
+			bp:pop()
+			bp:pop()
 		end
 		table.insert(
 			out,

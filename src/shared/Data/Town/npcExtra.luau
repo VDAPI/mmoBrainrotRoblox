@@ -2,37 +2,32 @@
 -- Hand-placed NPC spots in the city (S27), next to the generated plan (city.luau is generated, do not edit it):
 -- the side quest givers by their buildings. Same shape as city.npcs (x, z, facing, `at` = building or stall id);
 -- Town.npcSpot reads both. tests/town.spec checks open ground, reach from the spawn and the distance to the door.
+-- R06 (plan B "Miasto Dwóch Brzegów"): every spot moved with its building; the NPCs of a whole Blender building
+-- (the innkeeper, Brother Anzelm, the Huntmaster, the Portal Master) take the model's spot (Data/Town).
 
 local Types = require("./Types")
 
 local spots: { [string]: Types.Spot } = {
-	granary_keeper = { x = 192, z = 104, facing = 270, at = "spichlerz" },
-	brother_anzelm = { x = -124, z = -141, facing = 180, at = "swiatynia" },
-	fishwife = { x = 76, z = 24, facing = 0, at = "stall_fish" }, -- owner 2026-10-20: in front of the counter
-	innkeeper = { x = 152, z = -17, facing = 180, at = "karczma" },
-	miller_widow = { x = -194, z = 209, facing = 180, at = "mlyn" },
-	-- 2026-12-16 (miasto-R03): the stable moved to Nadrzeczna (the Hunters' Range took its plot, Town/models): before
-	-- its door, facing the lane
-	stablemaster = { x = 260, z = 124, facing = 180, at = "stajnia" },
+	granary_keeper = { x = 200, z = 308, facing = 0, at = "spichlerz" },
+	brother_anzelm = { x = -136.5, z = -38, facing = 270, at = "swiatynia" }, -- (the cathedral's spot, Town/models)
+	fishwife = { x = 44, z = 104, facing = 0, at = "stall_fish" }, -- in front of the counter on the Isle's market
+	innkeeper = { x = 306.4, z = 106.4, facing = 0, at = "karczma" }, -- (the inn's spot, Town/models)
+	miller_widow = { x = -8, z = 300, facing = 90, at = "mlyn" },
+	-- the stable and wagon station inside the Merchants' Gate: before its door, facing the street
+	stablemaster = { x = 418, z = 88, facing = 0, at = "stajnia" },
 	-- owner 2026-12-15 (pets variant A): the Trainer beside the stablemaster, the same way
-	trainer = { x = 272, z = 124, facing = 180, at = "stajnia" },
-	sergeant = { x = 256, z = -33, facing = 180, at = "wartownia" },
-	-- S132: the barber at the cloth stall on the market (no NPC of its own), next to the merchant's row
-	barber = { x = -15, z = 24, facing = 0, at = "stall_cloth" }, -- owner 2026-10-20: in front of the counter
-	-- S126: outside the north stands of Ristalle (they end at z = -106), off the spectators' way out (190, -88),
-	-- facing the gate and the street; more than 16 studs from the arena's door point, so no `at`
-	arenamaster = { x = 194, z = -72, facing = 135 }, -- 2026-12-16: by the arena building's south gate (Data/Town/models)
-	-- S134k: the Huntmaster beside the contract board on the market (the board stands at 28, -68 facing 180)
-	huntmaster = { x = 40, z = -64, facing = 200 },
-	-- S160k: the Portal Master just inside the east gate (the way to the Meadows and the arrival of every region
-	-- portal's travellers, 270, 0), across the street from the stablemaster, facing the gate. Owner 2026-10-21 (Studio:
-	-- he stood with his back to the gate and the guard behind him showed its plate over his head): facing 270 (east,
-	-- the gate) and 11 studs nearer the street, off the line from the town to the guard at 270, -16
-	portalmaster = { x = 250, z = -5, facing = 270 },
-	-- owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across the street from the Portal Master (south side, between
-	-- the lamps l062, l073 and l074, more than 10 studs from each, so the lamp plan stays), facing the town street (west):
-	-- facing north the stablemaster's plate stood behind him (tests/npcplates)
-	oblivion_monk = { x = 240, z = 10, facing = 90 },
+	trainer = { x = 430, z = 88, facing = 0, at = "stajnia" },
+	sergeant = { x = 432, z = 24, facing = 180, at = "wartownia" },
+	-- S132: the barber at the cloth stall on the market (no NPC of its own), in front of the counter
+	barber = { x = 0, z = 104, facing = 0, at = "stall_cloth" },
+	-- S126: by the Ristalle's way out (south), off the spectators' path, facing the gate; no `at`
+	arenamaster = { x = 284, z = -108, facing = 135 },
+	-- S134k: the Huntmaster beside the contract board (the board's model spot, Town/models tablica)
+	huntmaster = { x = 188, z = -32, facing = 200 },
+	-- S160k: the Portal Master in the Ring of the Waystones inside the Merchants' Gate (the model's spot)
+	portalmaster = { x = 404, z = 26, facing = 270 },
+	-- owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across Ulica Kupiecka from the Portal Master, facing the street
+	oblivion_monk = { x = 380, z = 76, facing = 0 },
 }
 
 return spots
