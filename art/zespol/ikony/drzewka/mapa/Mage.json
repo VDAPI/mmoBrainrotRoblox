@@ -1,522 +1,522 @@
 [
- {
-  "id": "destroyer_spill",
-  "icon": "lorc/splashy-stream.svg",
-  "why": "spreading splash of dying element"
- },
- {
-  "id": "destroyer_hordes",
-  "icon": "lorc/triple-skulls.svg",
-  "why": "three skulls: horde slayer"
- },
- {
-  "id": "destroyer_focusRing",
-  "icon": "lorc/implosion.svg",
-  "why": "implosion: area focused into one point"
- },
- {
-  "id": "destroyer_trace",
-  "icon": "lorc/fire-zone.svg",
-  "why": "burning patch on ground"
- },
- {
-  "id": "destroyer_mantle",
-  "icon": "lorc/fire-shield.svg",
-  "why": "elemental protective mantle"
- },
- {
-  "id": "destroyer_cascade",
-  "icon": "lorc/extraction-orb.svg",
-  "why": "mana returned from kills"
- },
- {
-  "id": "destroyer_shards",
-  "icon": "lorc/shatter.svg",
-  "why": "shattering kill splash"
- },
- {
-  "id": "destroyer_blastRunes",
-  "icon": "lorc/bright-explosion.svg",
-  "why": "exploding rune burst"
- },
- {
-  "id": "destroyer_burden",
-  "icon": "lorc/stone-sphere.svg",
-  "why": "heavy weighty spell"
- },
- {
-  "id": "destroyer_gravity",
-  "icon": "lorc/black-hole-bolas.svg",
-  "why": "black hole: gravity pull"
- },
- {
-  "id": "destroyer_rift",
-  "icon": "lorc/earth-crack.svg",
-  "why": "cracked ground crater"
- },
- {
-  "id": "destroyer_calm",
-  "icon": "lorc/meditation.svg",
-  "why": "calm before the storm"
- },
- {
-  "id": "destroyer_detonation",
-  "icon": "lorc/fire-bomb.svg",
-  "why": "status detonation"
- },
- {
-  "id": "destroyer_bedrock",
-  "icon": "lorc/stone-block.svg",
-  "why": "unshakable foundation"
- },
- {
-  "id": "destroyer_doomEcho",
-  "icon": "lorc/echo-ripples.svg",
-  "why": "echo of cataclysm"
- },
- {
-  "id": "destroyer_apocalypse",
-  "icon": "lorc/burning-meteor.svg",
-  "why": "apocalyptic heavy spell"
- },
- {
-  "id": "destroyer_skyfire",
-  "icon": "lorc/comet-spark.svg",
-  "why": "sky ablaze pulling field"
- },
- {
-  "id": "destroyer_starCrater",
-  "icon": "delapouite/asteroid.svg",
-  "why": "impact crater from stars"
- },
- {
-  "id": "destroyer_doomStar",
-  "icon": "lorc/fragmented-meteor.svg",
-  "why": "fragmented meteor: doom star"
- },
- {
-  "id": "destroyer_chain",
-  "icon": "lorc/lightning-arc.svg",
-  "why": "elemental chain jump"
- },
- {
-  "id": "destroyer_tailwind",
-  "icon": "lorc/wingfoot.svg",
-  "why": "casting while running"
- },
- {
-  "id": "destroyer_converge",
-  "icon": "lorc/lightning-branches.svg",
-  "why": "chains converge on target"
- },
- {
-  "id": "destroyer_wrath",
-  "icon": "lorc/lightning-storm.svg",
-  "why": "storm wrath cooldown cut"
- },
- {
-  "id": "destroyer_leap",
-  "icon": "lorc/teleport.svg",
-  "why": "blink through enemy"
- },
- {
-  "id": "destroyer_deluge",
-  "icon": "lorc/big-wave.svg",
-  "why": "deluge of charges"
- },
- {
-  "id": "destroyer_cycloneEye",
-  "icon": "lorc/tornado.svg",
-  "why": "eye of cyclone"
- },
- {
-  "id": "destroyer_endlessStorm",
-  "icon": "lorc/tornado-discs.svg",
-  "why": "never-ending storm vortex"
- },
- {
-  "id": "destroyer_stormHeart",
-  "icon": "lorc/thunderball.svg",
-  "why": "heart of the storm"
- },
- {
-  "id": "destroyer_livingBolt",
-  "icon": "lorc/lightning-tree.svg",
-  "why": "living lightning, unlimited reach"
- },
- {
-  "id": "destroyer_anchoredVortex",
-  "icon": "lorc/vortex.svg",
-  "why": "vortex bound to target"
- },
- {
-  "id": "arcanist_recoup",
-  "icon": "delapouite/magic-potion.svg",
-  "why": "magic potion: mana recoup"
- },
- {
-  "id": "arcanist_resonance",
-  "icon": "lorc/psychic-waves.svg",
-  "why": "resonating arcane waves"
- },
- {
-  "id": "arcanist_overflow",
-  "icon": "lorc/unstable-orb.svg",
-  "why": "overcharged unstable orb"
- },
- {
-  "id": "arcanist_brand",
-  "icon": "delapouite/eye-target.svg",
-  "why": "marked target"
- },
- {
-  "id": "arcanist_arcaneWard",
-  "icon": "lorc/magic-shield.svg",
-  "why": "arcane ward shield"
- },
- {
-  "id": "arcanist_invocation",
-  "icon": "lorc/glowing-hands.svg",
-  "why": "glowing hands invoking power"
- },
- {
-  "id": "arcanist_shard",
-  "icon": "lorc/crystal-cluster.svg",
-  "why": "arcane crystal shard"
- },
- {
-  "id": "arcanist_breakRune",
-  "icon": "lorc/cracked-disc.svg",
-  "why": "rune that breaks casting"
- },
- {
-  "id": "arcanist_mirror",
-  "icon": "lorc/mirror-mirror.svg",
-  "why": "mirror reflecting spells"
- },
- {
-  "id": "arcanist_shadowStep",
-  "icon": "lorc/lightning-shadow.svg",
-  "why": "shadow blink step"
- },
- {
-  "id": "arcanist_blinkTrail",
-  "icon": "lorc/boot-prints.svg",
-  "why": "trail left by blink"
- },
- {
-  "id": "arcanist_powerWindow",
-  "icon": "lorc/hourglass.svg",
-  "why": "timed power window"
- },
- {
-  "id": "arcanist_mageHunter",
-  "icon": "delapouite/hunter-eyes.svg",
-  "why": "hunter eyeing mages"
- },
- {
-  "id": "arcanist_escapist",
-  "icon": "lorc/wing-cloak.svg",
-  "why": "cloak of escape"
- },
- {
-  "id": "arcanist_counterMaster",
-  "icon": "lorc/shield-reflect.svg",
-  "why": "counterspell mastery reflect"
- },
- {
-  "id": "arcanist_duelOath",
-  "icon": "lorc/energy-sword.svg",
-  "why": "duel challenge oath"
- },
- {
-  "id": "arcanist_duelEnd",
-  "icon": "lorc/tombstone.svg",
-  "why": "duel ends in death"
- },
- {
-  "id": "arcanist_noEscape",
-  "icon": "lorc/manacles.svg",
-  "why": "no escape shackles"
- },
- {
-  "id": "arcanist_readMoves",
-  "icon": "lorc/third-eye.svg",
-  "why": "foreseeing enemy casts"
- },
- {
-  "id": "arcanist_manaWell",
-  "icon": "delapouite/well.svg",
-  "why": "well of mana"
- },
- {
-  "id": "arcanist_stacking",
-  "icon": "delapouite/stars-stack.svg",
-  "why": "stacking bonus"
- },
- {
-  "id": "arcanist_execution",
-  "icon": "delapouite/executioner-hood.svg",
-  "why": "execution of weakened target"
- },
- {
-  "id": "arcanist_pierce",
-  "icon": "lorc/energy-arrow.svg",
-  "why": "piercing arcane arrow"
- },
- {
-  "id": "arcanist_unbroken",
-  "icon": "lorc/rolling-energy.svg",
-  "why": "unbroken channeled stream"
- },
- {
-  "id": "arcanist_split",
-  "icon": "lorc/branch-arrow.svg",
-  "why": "stream splits to second target"
- },
- {
-  "id": "arcanist_fuel",
-  "icon": "delapouite/fire-gem.svg",
-  "why": "fire gem: arcane fuel"
- },
- {
-  "id": "arcanist_lastDrop",
-  "icon": "lorc/pouring-chalice.svg",
-  "why": "last drop of mana"
- },
- {
-  "id": "arcanist_torrentEcho",
-  "icon": "lorc/static-waves.svg",
-  "why": "echo of the torrent"
- },
- {
-  "id": "arcanist_decay",
-  "icon": "lorc/disintegrate.svg",
-  "why": "disintegrate: decay"
- },
- {
-  "id": "arcanist_torrentGift",
-  "icon": "lorc/gift-of-knowledge.svg",
-  "why": "gift of mana to ally"
- },
- {
-  "id": "runist_sharedShield",
-  "icon": "lorc/surrounded-shield.svg",
-  "why": "shield shared with ally"
- },
- {
-  "id": "runist_focusAura",
-  "icon": "lorc/aura.svg",
-  "why": "focus aura"
- },
- {
-  "id": "runist_loneWarden",
-  "icon": "lorc/stone-tower.svg",
-  "why": "solitary warden tower"
- },
- {
-  "id": "runist_runeBurst",
-  "icon": "lorc/spiky-explosion.svg",
-  "why": "rune bursting on expiry"
- },
- {
-  "id": "runist_cleanse",
-  "icon": "lorc/droplets.svg",
-  "why": "droplets: cleanse"
- },
- {
-  "id": "runist_anchor",
-  "icon": "lorc/anchor.svg",
-  "why": "anchors enemies in place"
- },
- {
-  "id": "runist_spillRune",
-  "icon": "lorc/water-splash.svg",
-  "why": "spilled status leaves rune"
- },
- {
-  "id": "runist_focusRune",
-  "icon": "lorc/concentration-orb.svg",
-  "why": "focus rune restoring mana"
- },
- {
-  "id": "runist_transfer",
-  "icon": "lorc/shield-echoes.svg",
-  "why": "shield transferring wounds"
- },
- {
-  "id": "runist_retort",
-  "icon": "lorc/shield-bounces.svg",
-  "why": "shield retort burst"
- },
- {
-  "id": "runist_manaGift",
-  "icon": "lorc/potion-ball.svg",
-  "why": "mana gift to ally"
- },
- {
-  "id": "runist_battleBreath",
-  "icon": "lorc/sonic-shout.svg",
-  "why": "battle cry aura"
- },
- {
-  "id": "runist_wall",
-  "icon": "delapouite/brick-wall.svg",
-  "why": "wall protecting those behind"
- },
- {
-  "id": "runist_wardField",
-  "icon": "lorc/forward-field.svg",
-  "why": "protective ward field"
- },
- {
-  "id": "runist_lastBreath",
-  "icon": "lorc/bell-shield.svg",
-  "why": "ward over a figure: last breath"
- },
- {
-  "id": "runist_warden",
-  "icon": "lorc/locked-fortress.svg",
-  "why": "warden fortress keystone"
- },
- {
-  "id": "runist_unbrokenCircle",
-  "icon": "lorc/swirl-ring.svg",
-  "why": "unbroken circle"
- },
- {
-  "id": "runist_counterShield",
-  "icon": "lorc/lightning-shield.svg",
-  "why": "shield breaking control"
- },
- {
-  "id": "runist_greatShield",
-  "icon": "delapouite/dragon-shield.svg",
-  "why": "great shield vs boss"
- },
- {
-  "id": "runist_runeCircle",
-  "icon": "lorc/star-cycle.svg",
-  "why": "circle of runes"
- },
- {
-  "id": "runist_repel",
-  "icon": "lorc/sonic-boom.svg",
-  "why": "shockwave: repel"
- },
- {
-  "id": "runist_pull",
-  "icon": "lorc/wind-hole.svg",
-  "why": "vortex: rune pulls enemies in"
- },
- {
-  "id": "runist_bonds",
-  "icon": "lorc/linked-rings.svg",
-  "why": "linked bonds"
- },
- {
-  "id": "runist_bondChain",
-  "icon": "lorc/crossed-chains.svg",
-  "why": "chain passing control"
- },
- {
-  "id": "runist_silence",
-  "icon": "delapouite/mute.svg",
-  "why": "hooded finger-to-lips: silence"
- },
- {
-  "id": "runist_runeWeb",
-  "icon": "lorc/spider-web.svg",
-  "why": "web of runes"
- },
- {
-  "id": "runist_fieldLord",
-  "icon": "lorc/crown.svg",
-  "why": "lord of the field"
- },
- {
-  "id": "runist_stillness",
-  "icon": "lorc/frozen-block.svg",
-  "why": "frozen stillness"
- },
- {
-  "id": "runist_cell",
-  "icon": "delapouite/window-bars.svg",
-  "why": "prison cell bars"
- },
- {
-  "id": "runist_pen",
-  "icon": "delapouite/cage.svg",
-  "why": "large enclosing pen"
- },
- {
-  "id": "dir_destroyer",
-  "icon": "lorc/fireball.svg",
-  "why": "destroyer fireball"
- },
- {
-  "id": "dir_doom",
-  "icon": "lorc/evil-comet.svg",
-  "why": "doom comet"
- },
- {
-  "id": "dir_storm",
-  "icon": "lorc/heavy-lightning.svg",
-  "why": "storm lightning"
- },
- {
-  "id": "dir_arcanist",
-  "icon": "lorc/crystal-wand.svg",
-  "why": "arcanist wand"
- },
- {
-  "id": "dir_duelist",
-  "icon": "lorc/daggers.svg",
-  "why": "duelist blades"
- },
- {
-  "id": "dir_executor",
-  "icon": "lorc/crystal-shine.svg",
-  "why": "executor radiant crystal"
- },
- {
-  "id": "dir_runist",
-  "icon": "lorc/rune-stone.svg",
-  "why": "runist rune stone"
- },
- {
-  "id": "dir_bastion",
-  "icon": "lorc/rosa-shield.svg",
-  "why": "star shield: runist bastion"
- },
- {
-  "id": "dir_bonds",
-  "icon": "lorc/wavy-chains.svg",
-  "why": "bonds chains"
- },
- {
-  "id": "skill_counterspell",
-  "icon": "lorc/magic-palm.svg",
-  "why": "counterspell palm"
- },
- {
-  "id": "skill_elementalBurst",
-  "icon": "lorc/frostfire.svg",
-  "why": "elemental burst"
- },
- {
-  "id": "skill_weaveRune",
-  "icon": "lorc/pentagram-rose.svg",
-  "why": "woven rune"
- },
- {
-  "id": "skill_wovenShields",
-  "icon": "lorc/energy-shield.svg",
-  "why": "woven energy shields"
- },
- {
-  "id": "skill_sealCage",
-  "icon": "lorc/circle-cage.svg",
-  "why": "sealing cage"
- }
+{
+"id": "destroyer_spill",
+"icon": "lorc/splashy-stream.svg",
+"why": "spreading splash of dying element"
+},
+{
+"id": "destroyer_hordes",
+"icon": "lorc/meteor-impact.svg",
+"why": "critic v2 swap"
+},
+{
+"id": "destroyer_focusRing",
+"icon": "lorc/implosion.svg",
+"why": "implosion: area focused into one point"
+},
+{
+"id": "destroyer_trace",
+"icon": "lorc/fire-zone.svg",
+"why": "burning patch on ground"
+},
+{
+"id": "destroyer_mantle",
+"icon": "lorc/fire-shield.svg",
+"why": "elemental protective mantle"
+},
+{
+"id": "destroyer_cascade",
+"icon": "lorc/extraction-orb.svg",
+"why": "mana returned from kills"
+},
+{
+"id": "destroyer_shards",
+"icon": "lorc/shatter.svg",
+"why": "shattering kill splash"
+},
+{
+"id": "destroyer_blastRunes",
+"icon": "lorc/bright-explosion.svg",
+"why": "exploding rune burst"
+},
+{
+"id": "destroyer_burden",
+"icon": "lorc/stone-sphere.svg",
+"why": "heavy weighty spell"
+},
+{
+"id": "destroyer_gravity",
+"icon": "lorc/black-hole-bolas.svg",
+"why": "black hole: gravity pull"
+},
+{
+"id": "destroyer_rift",
+"icon": "lorc/earth-crack.svg",
+"why": "cracked ground crater"
+},
+{
+"id": "destroyer_calm",
+"icon": "lorc/meditation.svg",
+"why": "calm before the storm"
+},
+{
+"id": "destroyer_detonation",
+"icon": "lorc/fire-bomb.svg",
+"why": "status detonation"
+},
+{
+"id": "destroyer_bedrock",
+"icon": "lorc/stone-block.svg",
+"why": "unshakable foundation"
+},
+{
+"id": "destroyer_doomEcho",
+"icon": "lorc/echo-ripples.svg",
+"why": "echo of cataclysm"
+},
+{
+"id": "destroyer_apocalypse",
+"icon": "lorc/burning-meteor.svg",
+"why": "apocalyptic heavy spell"
+},
+{
+"id": "destroyer_skyfire",
+"icon": "lorc/comet-spark.svg",
+"why": "sky ablaze pulling field"
+},
+{
+"id": "destroyer_starCrater",
+"icon": "delapouite/asteroid.svg",
+"why": "impact crater from stars"
+},
+{
+"id": "destroyer_doomStar",
+"icon": "lorc/fragmented-meteor.svg",
+"why": "fragmented meteor: doom star"
+},
+{
+"id": "destroyer_chain",
+"icon": "lorc/lightning-arc.svg",
+"why": "elemental chain jump"
+},
+{
+"id": "destroyer_tailwind",
+"icon": "lorc/wingfoot.svg",
+"why": "casting while running"
+},
+{
+"id": "destroyer_converge",
+"icon": "lorc/lightning-branches.svg",
+"why": "chains converge on target"
+},
+{
+"id": "destroyer_wrath",
+"icon": "lorc/lightning-storm.svg",
+"why": "storm wrath cooldown cut"
+},
+{
+"id": "destroyer_leap",
+"icon": "lorc/teleport.svg",
+"why": "blink through enemy"
+},
+{
+"id": "destroyer_deluge",
+"icon": "lorc/big-wave.svg",
+"why": "deluge of charges"
+},
+{
+"id": "destroyer_cycloneEye",
+"icon": "lorc/tornado.svg",
+"why": "eye of cyclone"
+},
+{
+"id": "destroyer_endlessStorm",
+"icon": "lorc/tornado-discs.svg",
+"why": "never-ending storm vortex"
+},
+{
+"id": "destroyer_stormHeart",
+"icon": "lorc/thunderball.svg",
+"why": "heart of the storm"
+},
+{
+"id": "destroyer_livingBolt",
+"icon": "lorc/lightning-tree.svg",
+"why": "living lightning, unlimited reach"
+},
+{
+"id": "destroyer_anchoredVortex",
+"icon": "lorc/vortex.svg",
+"why": "vortex bound to target"
+},
+{
+"id": "arcanist_recoup",
+"icon": "delapouite/magic-potion.svg",
+"why": "magic potion: mana recoup"
+},
+{
+"id": "arcanist_resonance",
+"icon": "lorc/psychic-waves.svg",
+"why": "resonating arcane waves"
+},
+{
+"id": "arcanist_overflow",
+"icon": "lorc/unstable-orb.svg",
+"why": "overcharged unstable orb"
+},
+{
+"id": "arcanist_brand",
+"icon": "delapouite/eye-target.svg",
+"why": "marked target"
+},
+{
+"id": "arcanist_arcaneWard",
+"icon": "lorc/magic-shield.svg",
+"why": "arcane ward shield"
+},
+{
+"id": "arcanist_invocation",
+"icon": "lorc/glowing-hands.svg",
+"why": "glowing hands invoking power"
+},
+{
+"id": "arcanist_shard",
+"icon": "lorc/crystal-cluster.svg",
+"why": "arcane crystal shard"
+},
+{
+"id": "arcanist_breakRune",
+"icon": "lorc/cracked-disc.svg",
+"why": "rune that breaks casting"
+},
+{
+"id": "arcanist_mirror",
+"icon": "lorc/mirror-mirror.svg",
+"why": "mirror reflecting spells"
+},
+{
+"id": "arcanist_shadowStep",
+"icon": "lorc/lightning-shadow.svg",
+"why": "shadow blink step"
+},
+{
+"id": "arcanist_blinkTrail",
+"icon": "lorc/boot-prints.svg",
+"why": "trail left by blink"
+},
+{
+"id": "arcanist_powerWindow",
+"icon": "lorc/hourglass.svg",
+"why": "timed power window"
+},
+{
+"id": "arcanist_mageHunter",
+"icon": "delapouite/hunter-eyes.svg",
+"why": "hunter eyeing mages"
+},
+{
+"id": "arcanist_escapist",
+"icon": "lorc/wing-cloak.svg",
+"why": "cloak of escape"
+},
+{
+"id": "arcanist_counterMaster",
+"icon": "lorc/shield-reflect.svg",
+"why": "counterspell mastery reflect"
+},
+{
+"id": "arcanist_duelOath",
+"icon": "lorc/energy-sword.svg",
+"why": "duel challenge oath"
+},
+{
+"id": "arcanist_duelEnd",
+"icon": "lorc/tombstone.svg",
+"why": "duel ends in death"
+},
+{
+"id": "arcanist_noEscape",
+"icon": "lorc/manacles.svg",
+"why": "no escape shackles"
+},
+{
+"id": "arcanist_readMoves",
+"icon": "lorc/third-eye.svg",
+"why": "foreseeing enemy casts"
+},
+{
+"id": "arcanist_manaWell",
+"icon": "delapouite/well.svg",
+"why": "well of mana"
+},
+{
+"id": "arcanist_stacking",
+"icon": "delapouite/stars-stack.svg",
+"why": "stacking bonus"
+},
+{
+"id": "arcanist_execution",
+"icon": "delapouite/executioner-hood.svg",
+"why": "execution of weakened target"
+},
+{
+"id": "arcanist_pierce",
+"icon": "lorc/energy-arrow.svg",
+"why": "piercing arcane arrow"
+},
+{
+"id": "arcanist_unbroken",
+"icon": "lorc/rolling-energy.svg",
+"why": "unbroken channeled stream"
+},
+{
+"id": "arcanist_split",
+"icon": "lorc/arrow-cluster.svg",
+"why": "critic v2 swap"
+},
+{
+"id": "arcanist_fuel",
+"icon": "delapouite/fire-gem.svg",
+"why": "fire gem: arcane fuel"
+},
+{
+"id": "arcanist_lastDrop",
+"icon": "lorc/pouring-chalice.svg",
+"why": "last drop of mana"
+},
+{
+"id": "arcanist_torrentEcho",
+"icon": "lorc/static-waves.svg",
+"why": "echo of the torrent"
+},
+{
+"id": "arcanist_decay",
+"icon": "lorc/disintegrate.svg",
+"why": "disintegrate: decay"
+},
+{
+"id": "arcanist_torrentGift",
+"icon": "lorc/gift-of-knowledge.svg",
+"why": "gift of mana to ally"
+},
+{
+"id": "runist_sharedShield",
+"icon": "lorc/surrounded-shield.svg",
+"why": "shield shared with ally"
+},
+{
+"id": "runist_focusAura",
+"icon": "lorc/aura.svg",
+"why": "focus aura"
+},
+{
+"id": "runist_loneWarden",
+"icon": "lorc/stone-tower.svg",
+"why": "solitary warden tower"
+},
+{
+"id": "runist_runeBurst",
+"icon": "lorc/spiky-explosion.svg",
+"why": "rune bursting on expiry"
+},
+{
+"id": "runist_cleanse",
+"icon": "lorc/droplets.svg",
+"why": "droplets: cleanse"
+},
+{
+"id": "runist_anchor",
+"icon": "lorc/anchor.svg",
+"why": "anchors enemies in place"
+},
+{
+"id": "runist_spillRune",
+"icon": "lorc/water-splash.svg",
+"why": "spilled status leaves rune"
+},
+{
+"id": "runist_focusRune",
+"icon": "lorc/concentration-orb.svg",
+"why": "focus rune restoring mana"
+},
+{
+"id": "runist_transfer",
+"icon": "lorc/shield-echoes.svg",
+"why": "shield transferring wounds"
+},
+{
+"id": "runist_retort",
+"icon": "lorc/shield-bounces.svg",
+"why": "shield retort burst"
+},
+{
+"id": "runist_manaGift",
+"icon": "lorc/potion-ball.svg",
+"why": "mana gift to ally"
+},
+{
+"id": "runist_battleBreath",
+"icon": "lorc/sonic-shout.svg",
+"why": "battle cry aura"
+},
+{
+"id": "runist_wall",
+"icon": "delapouite/brick-wall.svg",
+"why": "wall protecting those behind"
+},
+{
+"id": "runist_wardField",
+"icon": "lorc/forward-field.svg",
+"why": "protective ward field"
+},
+{
+"id": "runist_lastBreath",
+"icon": "lorc/bell-shield.svg",
+"why": "ward over a figure: last breath"
+},
+{
+"id": "runist_warden",
+"icon": "lorc/locked-fortress.svg",
+"why": "warden fortress keystone"
+},
+{
+"id": "runist_unbrokenCircle",
+"icon": "lorc/swirl-ring.svg",
+"why": "unbroken circle"
+},
+{
+"id": "runist_counterShield",
+"icon": "lorc/lightning-shield.svg",
+"why": "shield breaking control"
+},
+{
+"id": "runist_greatShield",
+"icon": "delapouite/dragon-shield.svg",
+"why": "great shield vs boss"
+},
+{
+"id": "runist_runeCircle",
+"icon": "lorc/star-cycle.svg",
+"why": "circle of runes"
+},
+{
+"id": "runist_repel",
+"icon": "lorc/sonic-boom.svg",
+"why": "shockwave: repel"
+},
+{
+"id": "runist_pull",
+"icon": "lorc/wind-hole.svg",
+"why": "vortex: rune pulls enemies in"
+},
+{
+"id": "runist_bonds",
+"icon": "lorc/linked-rings.svg",
+"why": "linked bonds"
+},
+{
+"id": "runist_bondChain",
+"icon": "lorc/crossed-chains.svg",
+"why": "chain passing control"
+},
+{
+"id": "runist_silence",
+"icon": "delapouite/mute.svg",
+"why": "hooded finger-to-lips: silence"
+},
+{
+"id": "runist_runeWeb",
+"icon": "lorc/spider-web.svg",
+"why": "web of runes"
+},
+{
+"id": "runist_fieldLord",
+"icon": "lorc/crown.svg",
+"why": "lord of the field"
+},
+{
+"id": "runist_stillness",
+"icon": "lorc/frozen-block.svg",
+"why": "frozen stillness"
+},
+{
+"id": "runist_cell",
+"icon": "delapouite/window-bars.svg",
+"why": "prison cell bars"
+},
+{
+"id": "runist_pen",
+"icon": "delapouite/cage.svg",
+"why": "large enclosing pen"
+},
+{
+"id": "dir_destroyer",
+"icon": "lorc/fireball.svg",
+"why": "destroyer fireball"
+},
+{
+"id": "dir_doom",
+"icon": "lorc/evil-comet.svg",
+"why": "doom comet"
+},
+{
+"id": "dir_storm",
+"icon": "lorc/heavy-lightning.svg",
+"why": "storm lightning"
+},
+{
+"id": "dir_arcanist",
+"icon": "lorc/crystal-wand.svg",
+"why": "arcanist wand"
+},
+{
+"id": "dir_duelist",
+"icon": "lorc/daggers.svg",
+"why": "duelist blades"
+},
+{
+"id": "dir_executor",
+"icon": "lorc/crystal-shine.svg",
+"why": "executor radiant crystal"
+},
+{
+"id": "dir_runist",
+"icon": "lorc/rune-stone.svg",
+"why": "runist rune stone"
+},
+{
+"id": "dir_bastion",
+"icon": "lorc/rosa-shield.svg",
+"why": "star shield: runist bastion"
+},
+{
+"id": "dir_bonds",
+"icon": "lorc/wavy-chains.svg",
+"why": "bonds chains"
+},
+{
+"id": "skill_counterspell",
+"icon": "lorc/magic-palm.svg",
+"why": "counterspell palm"
+},
+{
+"id": "skill_elementalBurst",
+"icon": "lorc/frostfire.svg",
+"why": "elemental burst"
+},
+{
+"id": "skill_weaveRune",
+"icon": "lorc/pentagram-rose.svg",
+"why": "woven rune"
+},
+{
+"id": "skill_wovenShields",
+"icon": "lorc/energy-shield.svg",
+"why": "woven energy shields"
+},
+{
+"id": "skill_sealCage",
+"icon": "lorc/circle-cage.svg",
+"why": "sealing cage"
+}
 ]

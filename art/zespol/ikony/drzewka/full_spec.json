@@ -640,7 +640,7 @@
 },
 {
 "id": "champion_quickFeet",
-"icon": "lorc/boots.svg",
+"icon": "lorc/winged-leg.svg",
 "cls": "Warrior",
 "kind": "passive",
 "bg": "#181b22",
@@ -721,7 +721,7 @@
 },
 {
 "id": "champion_vengeance",
-"icon": "lorc/thor-fist.svg",
+"icon": "lorc/winged-sword.svg",
 "cls": "Warrior",
 "kind": "passive",
 "bg": "#181b22",
@@ -748,7 +748,7 @@
 },
 {
 "id": "champion_quickRamp",
-"icon": "delapouite/charging-bull.svg",
+"icon": "lorc/horse-head.svg",
 "cls": "Warrior",
 "kind": "passive",
 "bg": "#181b22",
@@ -1045,7 +1045,7 @@
 },
 {
 "id": "marksman_kingsHead",
-"icon": "lorc/arrowhead.svg",
+"icon": "lorc/broadhead-arrow.svg",
 "cls": "Hunter",
 "kind": "passive",
 "bg": "#161c19",
@@ -1792,7 +1792,7 @@
 },
 {
 "id": "destroyer_hordes",
-"icon": "lorc/triple-skulls.svg",
+"icon": "lorc/meteor-impact.svg",
 "cls": "Mage",
 "kind": "passive",
 "bg": "#1a1824",
@@ -2269,7 +2269,7 @@
 },
 {
 "id": "arcanist_split",
-"icon": "lorc/branch-arrow.svg",
+"icon": "lorc/arrow-cluster.svg",
 "cls": "Mage",
 "kind": "passive",
 "bg": "#1a1824",
@@ -3610,7 +3610,7 @@
 },
 {
 "id": "fortune_coin",
-"icon": "caro-asercion/coinflip.svg",
+"icon": "willdabeast/gold-bar.svg",
 "cls": "Cleric",
 "kind": "modify",
 "bg": "#1f1b17",
@@ -3655,7 +3655,7 @@
 },
 {
 "id": "fortune_diceInHand",
-"icon": "delapouite/rolling-dice-cup.svg",
+"icon": "delapouite/rolling-dices.svg",
 "cls": "Cleric",
 "kind": "modify",
 "bg": "#1f1b17",
@@ -3700,7 +3700,7 @@
 },
 {
 "id": "fortune_party_nimbleDice",
-"icon": "lorc/feather.svg",
+"icon": "delapouite/perspective-dice-six-faces-random.svg",
 "cls": "Cleric",
 "kind": "passive",
 "bg": "#1f1b17",
@@ -3718,7 +3718,7 @@
 },
 {
 "id": "fortune_party_sureFate",
-"icon": "caro-asercion/tarot-11-justice.svg",
+"icon": "delapouite/dice-six-faces-six.svg",
 "cls": "Cleric",
 "kind": "modify",
 "bg": "#1f1b17",
@@ -3817,7 +3817,7 @@
 },
 {
 "id": "fortune_hex_nimbleDice",
-"icon": "lorc/bat-wing.svg",
+"icon": "delapouite/perspective-dice-six-faces-random.svg",
 "cls": "Cleric",
 "kind": "passive",
 "bg": "#1f1b17",
@@ -3835,7 +3835,7 @@
 },
 {
 "id": "fortune_hex_sureFate",
-"icon": "caro-asercion/tarot-18-the-moon.svg",
+"icon": "delapouite/dice-six-faces-six.svg",
 "cls": "Cleric",
 "kind": "modify",
 "bg": "#1f1b17",
@@ -3934,7 +3934,7 @@
 },
 {
 "id": "fortune_loot_nimbleDice",
-"icon": "delapouite/gold-nuggets.svg",
+"icon": "delapouite/perspective-dice-six-faces-random.svg",
 "cls": "Cleric",
 "kind": "passive",
 "bg": "#1f1b17",
@@ -3952,7 +3952,7 @@
 },
 {
 "id": "fortune_loot_sureFate",
-"icon": "lorc/treasure-map.svg",
+"icon": "delapouite/dice-six-faces-six.svg",
 "cls": "Cleric",
 "kind": "modify",
 "bg": "#1f1b17",
