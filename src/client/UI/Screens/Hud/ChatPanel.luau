@@ -806,6 +806,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 		Name = "Open",
 		Size = UDim2.fromScale(1, 1),
 		Visible = open,
+		Active = true, -- a click on the open panel never reaches the world (targeting)
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = scope:Computed(function(use): number
 			return if use(hot) then HOT_ALPHA else IDLE_ALPHA
