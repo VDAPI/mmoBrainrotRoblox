@@ -92,6 +92,9 @@ local function round1(v: number): number
 end
 
 -- Everything a lamp must keep clear of, built once per `place` call.
+-- the closest a lamp stands to a channel's or the pond's edge
+TownLamps.WATER_MARGIN = 5
+
 local function makeChecker(city: any)
 	local points: { { number } } = {} -- { x, z, min distance }
 	for _, spot in Town.allNpcSpots() do
@@ -185,6 +188,10 @@ local function makeChecker(city: any)
 			if d < 2.5 then
 				return false
 			end
+		end
+		-- R06 (plan B): off the quays' edge (the drawn voxels of the bank fall off under a post closer than this)
+		if (TownTerrain.water(x, z)) < TownLamps.WATER_MARGIN then
+			return false
 		end
 		for _, b in city.bridges do
 			local poly = TownGeom.rect(b.x, b.z, b.w, b.len, b.rot)

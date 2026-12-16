@@ -1046,8 +1046,9 @@ local list: { Scene } = {
 		shot = {
 			kind = "point",
 			map = "city",
-			x = -30,
-			z = -40,
+			-- R06 (plan B): the maypole on the east bank's market square (Logic/TownGen/Spring.MAYPOLE)
+			x = 184,
+			z = 44,
 			yaw = 228,
 			dist = 120,
 			height = 60,

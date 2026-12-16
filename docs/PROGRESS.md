@@ -92,6 +92,10 @@
 - **Kuźnia pod Górą i koszary (2026-12-16):** modele czekają na wgranie przez właściciela (`do_wgrania/miasto-R02`);
   nieobejrzane w Studio (oś i skala po Import 3D, kolory z danych, kolizja schodów i placu, chowanie dachu kuźni,
   światła). Bez modelu stoją stare budynki generatora; rojo sourcemap i luau-lsp nie uruchomione.
+- **Miasto R06, układ B (2026-12-16):** plan „Miasto Dwóch Brzegów” w kodzie (mur 711 tys. st², mapa 1200); nieobejrzany
+  w Studio (czas budowy terenu, liczba części na starcie wobec `maxParts` 8800, wysokości przyczółków mostów). Mosty to
+  wciąż mosty generatora (modele z `zespol/miasto/mosty-v1` niewpięte), bez koła wodnego Kuźni i bez propów targu
+  (`Props.marketProp`); portale nadal w 4 bramach; ramka `UiArt` mapy miasta i obrazek mapy do nowego zrzutu.
 - **Miasto R03 (2026-12-16):** karczma, Dom Alchemików, strzelnica, Iglica, Krąg Ćwiczebny, Ogród Świtu, lecznica
   i Stół Wojenny czekają na wgranie (`do_wgrania/miasto-R03`); nieobejrzane w Studio (kolizja liczona z siatek,
   NPC na podłogach, chowanie `dach_*` w karczmie i u alchemików, światła). Kit R03 (latarnia uliczna, 4 świerki, odcinek muru, baszta, barbakan) wpięty w `Data/Kit`, też czeka

@@ -21,12 +21,16 @@ end
 
 T.describe("Painted maps of an old shape (2026-12-08)", function()
 	T.it("drops the pictures of the reshaped regions and keeps every other one", function()
-		for _, id in REGIONS do
+		-- R06 (plan B): the city grew from 800 studs to 1200; its painted map waits for a new picture (the map window
+		-- draws the plan's sketch, Logic/TownSketch)
+		local reshaped = table.clone(REGIONS)
+		table.insert(reshaped, "city")
+		for _, id in reshaped do
 			T.expect(UiArt.mapFrame(id) ~= nil).toBe(true) -- the old picture is still in the registry
 			T.expect(UiArt.paintedFrame(id)).toBe(nil)
 		end
 		for id, frame in Registry.MAP_FRAMES do
-			if not table.find(REGIONS, id) then
+			if not table.find(reshaped, id) then
 				T.expect(UiArt.paintedFrame(id)).toBe(frame)
 			end
 		end

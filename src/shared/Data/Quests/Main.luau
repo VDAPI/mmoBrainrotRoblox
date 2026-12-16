@@ -455,11 +455,10 @@ q({
 	pages = 3,
 	objectives = {
 		talk("sergeant", "quest.frostSign.sergeant"),
-		-- the guardhouse by the east gate -> the market street -> past the fountain -> up the Great Stairs -> the
-		-- temple (every point TownPlaces.isFree). Studio Play 2026-12-08: the old legs (-62,-78) -> (-90,-80) ->
-		-- (-110,-100) ran into the retaining wall of the upper terrace and the sergeant stood stuck under it; the only
-		-- ways up nearby are the stairs (Data/Town/city ramps "schody", x = -50, z -79..-102; 2026-12-16 miasto-R04: the
-		-- stairs of the Square of the Four Paths, x = -66, Data/QuestPlaces).
+		-- the guardhouse by the Merchants' Gate -> Ulica Kupiecka -> the market square -> the Merchants' and the Royal
+		-- Bridge (the Royal Bridge's deck climbs the High Bank's quay) -> the Cathedral of Dawn (every point
+		-- TownPlaces.isFree; R06 plan B, Data/QuestPlaces). Studio Play 2026-12-08: a leg into a retaining wall leaves
+		-- the sergeant stuck under it, so the legs go up by the bridges and ramps only.
 		Talk.escortAt("sergeant", "city.temple", 10, "place.temple", "city.route.guardhouseToTemple"),
 		talk("brother_anzelm", "quest.frostSign.anzelm"),
 	},

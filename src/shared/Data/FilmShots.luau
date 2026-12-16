@@ -59,17 +59,18 @@ local function v(x: number, y: number, z: number): FilmPath.Vec
 end
 
 local list: { Shot } = {
-	-- Capital square at golden hour, lamps lit: a high push-in over the roofs to the square.
+	-- Capital square at golden hour, lamps lit: a high push-in over the roofs to the square (R06: the market square on
+	-- the east bank, the old shot moved by +214, +94 and its aim 6 studs lower).
 	{
 		id = "city_push",
 		map = "city",
-		stand = { x = -30, z = -4 },
-		face = { x = -30, z = -80 },
+		stand = { x = 184, z = 90 },
+		face = { x = 184, z = 14 },
 		hour = 17.6,
 		seconds = 7.5,
 		fov = { 60 },
-		pos = { v(-10, 53, 106), v(-22, 37, 56), v(-30, 27, 24) },
-		look = { v(-30, 15, -74), v(-30, 17, -64), v(-35, 21, -54) },
+		pos = { v(204, 53, 200), v(192, 37, 150), v(184, 27, 118) },
+		look = { v(184, 9, 20), v(184, 11, 30), v(179, 15, 40) },
 	},
 	-- Meadows: the camera rises out of the grass over the fields.
 	{
@@ -168,13 +169,13 @@ local list: { Shot } = {
 	{
 		id = "city_pull",
 		map = "city",
-		stand = { x = -30, z = -4 },
-		face = { x = -30, z = -80 },
+		stand = { x = 184, z = 90 },
+		face = { x = 184, z = 14 },
 		hour = 17.6,
 		seconds = 8,
 		fov = { 58, 66 },
-		pos = { v(-30, 16, 12), v(-18, 33, 56), v(-2, 65, 136) },
-		look = { v(-30, 11, -34), v(-32, 15, -54), v(-35, 17, -74) },
+		pos = { v(184, 16, 106), v(196, 33, 150), v(212, 65, 230) },
+		look = { v(184, 5, 60), v(182, 9, 40), v(179, 11, 20) },
 	},
 	-- Co-op boss (the hook): the camera circles the nearest boss while the others fight; the filming character can stand
 	-- anywhere near (no teleport). Orbit numbers are for a 10-stud boss and grow with its height.

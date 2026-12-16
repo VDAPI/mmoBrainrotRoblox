@@ -62,7 +62,8 @@ function TownTerrain.water(x: number, z: number): (number, number)
 		local inRock = #ROCK > 0 and TownGeom.inPoly(ROCK, x, z)
 		local el
 		if inLake and not inRock then
-			el = -math.min(TownGeom.edgeDist(LAKE, x, z), if #ROCK > 0 then TownGeom.edgeDist(ROCK, x, z) else math.huge)
+			el =
+				-math.min(TownGeom.edgeDist(LAKE, x, z), if #ROCK > 0 then TownGeom.edgeDist(ROCK, x, z) else math.huge)
 		elseif inRock then
 			el = TownGeom.edgeDist(ROCK, x, z)
 		else
@@ -131,6 +132,8 @@ local function plan(x: number, z: number, noRamps: boolean?): (number, boolean, 
 	if ratio < 1 then
 		h = river.bed + (brim - river.bed) * ratio ^ 4
 		free = false
+		-- R06: the water inside the walls too (the quays: a lamp's spot by a quay never fills the channel)
+		wet = true
 	elseif e < river.bank then
 		local t = smoothstep(e / river.bank)
 		h = math.min(h, brim + (h - brim) * t)

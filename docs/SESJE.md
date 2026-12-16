@@ -17707,3 +17707,20 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
   inaczej tekst jak dotąd. Test `uiart.spec` (klucze, obie formy, każdy węzeł i głowa w kategorii).
 - Pliki: `src/shared/Logic/{UiArt,UiArtKeys}.luau`, `src/client/UI/Screens/SkillsWindow/{TreeTab,NodeCard}.luau`,
   `tools/icons/import_ui.py`, `tests/uiart.spec.luau`, `docs/{DECYZJE,SESJE,JAK-DODAC}.md`.
+### Miasto R06: układ B „Miasto Dwóch Brzegów” w kodzie (2026-12-16)
+- Generator od nowa (`docs/miasto/tools/plan.py`, `extras.py`, `free.py`, `export.py`, nowe `render_top.py`, `regen.sh`):
+  mur 711 tys. st², mapa 1200, 5 bram wg PLAN §13 (Furtka Królicza bez portalu), tarasy 30 (zamek) → 14 (Wysoki Brzeg) →
+  5/4/3, grań 55 za północnym murem, rzeka z ramionami wokół Wyspy, staw ze Skałą Maga, bulwary jako mury oporowe z
+  barierkami, 5 mostów z pochyłym pomostem (Królewski, Kupiecki 18 przy spawnie, Zamkowy, Młyński, Maga).
+- 18 modeli z nowymi x/z/y/rot w `Data/Town/models.luau` (generowany, bez list `clear`), w tym Sukiennice (`hala`), Katedra
+  Świtu (`swiatynia`) i Dom Kompanii (`gildia`); NPC modeli z ich punktów, reszta w `npcExtra`, Sala Sławy w `fame`.
+- Teren: `TownTerrain.water` (kanały, staw, skała), `insideNoise.base`; parzystość z Pythonem (`cityHeights`).
+- Przeniesione: `QuestPlaces` (świątynia → Katedra, trasa sierżanta przez oba mosty, Mira, stajnia), `Tutorial.RAID` (targ na
+  Wyspie), `WanderingMerchant` (rynek, place bram, plac katedralny; nazwy pl/en), `Experiments.CAULDRON`, `FilmShots`
+  (miasto), `Cutscenes` (wiosna nad majem), latarnie (255), szkic mapy; `ArenaPit`, `ChampionSquare`, `StonePlaces`,
+  `TownPlaces`, `TownSigns` liczą się z planu.
+- Testy dopasowane: town, towngen, townterrain, townsketch, cityseason, lotpads, npcplates, maproute, questplace.
+- Pliki: `docs/miasto/tools/*`, `tools/town_geo_dump.luau`, `src/shared/Data/Town/{city,models,fame,npcExtra,Types}.luau`,
+  `src/shared/Logic/{TownTerrain,TownSketch,TownModels,TownLamps}.luau`, `Logic/TownGen/{Structures,Outside,Spring}.luau`,
+  `Data/{Portals,Maps,QuestPlaces,Tutorial,WanderingMerchant,Experiments,FilmShots,Cutscenes}.luau`, `Quests/Main.luau`
+  (komentarz), `server/World/Layouts/city.luau`, `Localization/{pl,en}.luau`, testy, dane wiki, `docs/miasto/plan_B_top.png`.

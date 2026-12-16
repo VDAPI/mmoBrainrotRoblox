@@ -31,24 +31,27 @@ export type Place = {
 
 local PLACES: { [string]: Place } = {
 	-- City -------------------------------------------------------------------------------------------------------
-	["city.temple"] = { map = "city", x = -118, z = -128 }, -- before the temple's door (top of the Great Stairs)
+	-- R06 (plan B): before the Cathedral of Dawn's steps (Data/Town/models "swiatynia", its arrive point)
+	["city.temple"] = { map = "city", x = -128, z = 46 },
 	["city.stable"] = { map = "city", town = "stablemaster" },
 	-- Q-pierwsza-godzina: where Mira steps in on the plaza after the raid, by the captain (portal)
-	["city.miraPlaza"] = { map = "city", town = "captain", dx = 12, dz = 6 },
-	-- the guardhouse by the east gate -> the market street -> the fountain -> up the Great Stairs -> the temple.
-	-- 2026-12-16 (miasto-R04): down to the street east of the Ring of the Waystones, up the Square of the Four Paths'
-	-- stairs (Data/Town/models "plac"), round its fountain and out of its west exit onto the Temple Square
+	["city.miraPlaza"] = { map = "city", town = "captain", dx = 14, dz = 0 }, -- R06: was dx 12, dz 6
+	-- R06 (plan B): the guardhouse by the Merchants' Gate -> Ulica Kupiecka west -> the market square -> over the
+	-- Merchants' Bridge onto the Isle -> over the Royal Bridge up the High Bank -> the Cathedral Square (the waypoints on
+	-- the banks; the companion walks the bridges' decks between them)
 	["city.route.guardhouseToTemple"] = {
 		map = "city",
 		path = {
-			{ x = 258, z = -10 },
-			{ x = 120, z = -8 },
-			{ x = 60, z = -28 },
-			{ x = -4, z = -58 },
-			{ x = -66, z = -62 },
-			{ x = -66, z = -104 },
-			{ x = -86, z = -118 },
-			{ x = -100, z = -132 },
+			{ x = 420, z = 57 },
+			{ x = 340, z = 57 },
+			{ x = 262, z = 60 },
+			{ x = 196, z = 60 },
+			{ x = 112, z = 62 },
+			{ x = 60, z = 56 },
+			{ x = 20, z = 56 },
+			{ x = -10, z = 56 },
+			{ x = -80, z = 56 },
+			{ x = -110, z = 52 },
 		},
 	},
 

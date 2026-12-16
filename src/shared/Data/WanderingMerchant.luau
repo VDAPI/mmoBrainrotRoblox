@@ -66,11 +66,13 @@ end
 
 local SPOTS: { Spot } = {
 	-- the city (levels 1-100): the market square and the squares by the gates
-	spot("rynek", "city", 8, -48, 180),
-	spot("placPolnocny", "city", 52, -276, 180),
-	spot("placZachodni", "city", -268, 52, 90),
-	spot("placPoludniowy", "city", -28, 272, 0),
-	spot("placSwiatynny", "city", -128, -118, 0), -- 2026-12-16 (miasto-R04): west of the Square of the Four Paths
+	-- R06 (plan B, Miasto Dwóch Brzegów): the market square on the east bank, the squares of three gates and the
+	-- Cathedral Square
+	spot("rynek", "city", 200, 100, 0),
+	spot("placPolnocny", "city", -363, -266, 0),
+	spot("placZachodni", "city", -420, 54, 0),
+	spot("placPoludniowy", "city", -66, 418, 0),
+	spot("placSwiatynny", "city", -117, 68, 0),
 	-- the regions: by the respawn camps (Data/Terrain respawns, the Meadows' in Data/Terrain/meadows flats)
 	spot("meadowsGate", "meadows", -700, 40, 0),
 	spot("meadowsTrail", "meadows", 120, 310, 0),

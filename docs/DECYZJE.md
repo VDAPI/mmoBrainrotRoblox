@@ -7979,3 +7979,22 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Sukiennicach w środku znika tylko zewnętrzna skóra dachu (`dach__`, `dach_gont`, `dach_listwy`), `dach_strop` i iglice
   zostają (kamera z góry nie ma kolizji dachu, przed którą by się cofnęła). Kramy: slot `prop:stall<Rodzaj>` (model
   1:1, obrót 180, kolizja lady i słupków z generatora: `KEEP_PIECES`), `prop:stallFruit` usunięty; propy `prop:market*`.
+- 2026-12-16 (miasto R06, układ B „Miasto Dwóch Brzegów”): plan miasta od nowa z `uklad_r5.py` (gałąź `zespol/miasto/uklad-v1`)
+  i PLAN §13 świata: mur 16 wierzchołków, 711 tys. st² (było 329 tys., ×2,16), mapa 800 → 1200. Rzeka: wlot Wodną Bramą,
+  staw z Wyspą Maga (skała 22), dwa ramiona wokół Wyspy (28), ujście kratą; woda na 0, kanały dopasowane do `mosty/WPISY.md`
+  (przyczółki 14/4, 4/3, 14/4, 5/3, 14/22), mosty generatora z pochyłym pomostem (`y1`/`y2`), modeli mostów jeszcze nie ma.
+- 2026-12-16 (miasto R06): portale zostają w 4 bramach (Kupiecka→Łąki, Wąwozu→Bór, Wilcza→Pustkowia, Młyńska→Szczyty), Furtka
+  Królicza bez portalu (`gate.portal` opcjonalne; `Portals`, `Structures`, `Layouts/city` pomijają). Usunięcie portali z bram
+  to praca planu świata (testy portali, `maproute`, `portalglass` chcą dziś portalu w bramie).
+- 2026-12-16 (miasto R06, budżety): rzadkie obrzeża (łąki, sady kępami, pola za murem co 48 z połową pustych), detal domów
+  tylko u klienta w promieniu `TownDetailRadius`. Test `towngen`: detal całego miasta ≤ 36000 (było 32000; klient buduje
+  detal tylko wokół kamery, więc rośnie z powierzchnią), powłoka ≤ 6500 bez zmian (jest 6176). `Maps.city.maxParts` 7600 →
+  8800: powłoka 5174 → 6176, ok. 8150 części na starcie tą samą regułą + 8% zapasu (do odczytu w Studio).
+- 2026-12-16 (miasto R06): wiosna (S105) nie kwitnie na łąkach obrzeży (184 łąki mają własne kwiaty), `Spring.CLUMPS` 7 → 5,
+  `CLUMPS_LOW` 4 → 3 (limit 2500/1200 części bez zmian). Szkic mapy: limit kształtów `townsketch` 1500 (pasy ogrodów 24, pól
+  28). `lotpads`: domów z cokołem > 10 (było > 20; działki trzymają się z dala od krawędzi tarasów i bulwarów, 15 ze 140).
+- 2026-12-16 (miasto R06): woda w murach jest „mokra” dla `LotPads` (latarnia przy bulwarze nie zasypuje kanału);
+  latarnie 5 studów od brzegu wody (`TownLamps.WATER_MARGIN`); bramy poza tarasami mają płaskie pole 36×36 na wysokości 3.
+- 2026-12-16 (miasto R06): czas terenu: `heightAt` dla wszystkich kolumn mapy 90 tys. w 1,0 s w Lune (było 40 tys. w 0,14 s);
+  zapis bloków w Studio nieodczytany. `UiArt` ramka mapy miasta (−400, −400, 800) i obrazek mapy są stare do nowego
+  zrzutu; `docs/miasto/tools/validate.py` i `render.py` zostały przy starym planie (render kontrolny: `render_top.py`).

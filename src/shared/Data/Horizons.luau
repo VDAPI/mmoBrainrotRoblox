@@ -41,17 +41,18 @@ export type Horizon = {
 
 local Horizons: { [string]: Horizon } = {
 	-- Vaelthorn: east the golden hills of the Meadows, north the dark wall of the Duskwood with the Old Tree's crown,
-	-- west the red rocks and the volcano of the Ashen Wastes, south the white Frostpeak (miasto.md Z3).
+	-- west the red rocks and the volcano of the Ashen Wastes, south the white Frostpeak (miasto.md Z3). R06 (plan B):
+	-- 200 studs further out with the map (800 -> 1200).
 	city = {
 		groundY = -4,
-		ground = { 440, 1000 },
+		ground = { 640, 1200 },
 		groundColor = "#6E8743",
 		arcs = {
 			{
 				from = 40,
 				to = 140,
 				kind = "hills",
-				dist = { 600, 900 },
+				dist = { 800, 1100 },
 				height = { 45, 110 },
 				color = "#8C9A48",
 				color2 = "#C2A55A",
@@ -61,7 +62,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 315,
 				to = 405,
 				kind = "pines",
-				dist = { 560, 760 },
+				dist = { 760, 960 },
 				height = { 55, 95 },
 				color = "#1E3020",
 				color2 = "#2C4128",
@@ -71,7 +72,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 225,
 				to = 315,
 				kind = "rocks",
-				dist = { 620, 900 },
+				dist = { 820, 1100 },
 				height = { 60, 150 },
 				color = "#8A4A32",
 				color2 = "#5C3324",
@@ -81,7 +82,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 140,
 				to = 225,
 				kind = "peaks",
-				dist = { 700, 950 },
+				dist = { 900, 1150 },
 				height = { 170, 320 },
 				color = "#8C939C",
 				color2 = "#EEF2F4",
@@ -89,8 +90,8 @@ local Horizons: { [string]: Horizon } = {
 			},
 		},
 		landmarks = {
-			{ model = "desert_landmark_01", deg = 272, dist = 930, height = 300, turn = 90 },
-			{ model = "forest_horizon_01", deg = 352, dist = 720, height = 150 },
+			{ model = "desert_landmark_01", deg = 272, dist = 1130, height = 300, turn = 90 },
+			{ model = "forest_horizon_01", deg = 352, dist = 920, height = 150 },
 		},
 	},
 	-- Whispering Meadows (laki.md 1.7 c): north beyond the forest the snowy border peaks (the "lord from the north"),

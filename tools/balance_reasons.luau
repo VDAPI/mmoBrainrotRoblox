@@ -4625,6 +4625,10 @@ local M = {
 				session = "S102",
 				why = "S102 main story: chapter I quest (docs/FABULA.md §2.2), reward = STORY_STEP x expToNext(level) x weight (settleStory), gold(level); level = the window start of the quest before it (herbs 7, banditOrders 12, goblinCamp 14, mosshollow 16) so the pace windows of the old story stay whole",
 			},
+			{
+				session = "2026-12-16",
+				why = "miasto R06 (plan B): the escort ends before the Cathedral of Dawn's steps (Data/QuestPlaces city.temple -118, -128 -> -128, 46); not a balance number, a place in the rebuilt city",
+			},
 		},
 		["Quests/Main:byId.warrenCharms*"] = {
 			{

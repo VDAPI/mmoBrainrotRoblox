@@ -501,8 +501,10 @@ map({
 	nightLighting = LIGHT.cityNight,
 	dayNight = true,
 	-- Studio review 2026-10-21: 7056 parts at start (houses, lamps, the verge, portals since S21's 7000); a warning
-	-- only (World/WorldBuilder), raised with ~8% headroom instead of thinning the city (docs/DECYZJE.md).
-	maxParts = 7600,
+	-- only (World/WorldBuilder), raised with ~8% headroom instead of thinning the city (docs/DECYZJE.md). R06 (plan B,
+	-- 2.2x the area): the generator's shell 5174 -> 6176 parts (sparse outskirts: meadows, orchards, fields), so ~8150
+	-- at start by the same rule; 8800 keeps the ~8% headroom (to be read off Studio at the first start).
+	maxParts = 8800,
 	music = "",
 	buildMode = "generated",
 	worldMap = { x = 0.2, y = 0.5 },

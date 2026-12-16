@@ -19,7 +19,7 @@ local spots: { [string]: Types.Spot } = {
 	trainer = { x = 430, z = 88, facing = 0, at = "stajnia" },
 	sergeant = { x = 432, z = 24, facing = 180, at = "wartownia" },
 	-- S132: the barber at the cloth stall on the market (no NPC of its own), in front of the counter
-	barber = { x = 0, z = 104, facing = 0, at = "stall_cloth" },
+	barber = { x = 5, z = 104, facing = 0, at = "stall_cloth" },
 	-- S126: by the Ristalle's way out (south), off the spectators' path, facing the gate; no `at`
 	arenamaster = { x = 284, z = -108, facing = 135 },
 	-- S134k: the Huntmaster beside the contract board (the board's model spot, Town/models tablica)

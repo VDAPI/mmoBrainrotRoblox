@@ -169,6 +169,13 @@ CASTLE = [(-490, -152), (-490, -250), (-300, -250), (-282, -192), (-300, -152)]
 RIDGE = [(-640, -640), (640, -640), (640, -430), (360, -405), (180, -510), (-60, -550), (-260, -545), (-420, -445),
          (-640, -400)]
 
+def _gate_pad(x, z, rot, w=36, d=36):
+    r = math.radians(rot)
+    c, sn = math.cos(r), math.sin(r)
+    return [(round(x + lx * c + lz * sn, 1), round(z - lx * sn + lz * c, 1))
+            for lx, lz in [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]]
+
+
 PLATEAUS = [
     dict(id="ridge", poly=RIDGE, y=55, blend=45, edge="soft"),
     dict(id="castle", poly=CASTLE, y=30, blend=2.5, edge="cliff"),
@@ -181,13 +188,16 @@ PLATEAUS = [
          edge="soft"),
     dict(id="hunters", poly=[(272, 205), (362, 205), (362, 300), (272, 300)], y=6, blend=40, edge="soft"),
     dict(id="rock", poly=ROCK, y=22, blend=1.5, edge="cliff"),
+    # R06: level ground under the gatehouses that stand off the terraces (the portal's arch, tests/portals W30)
+    dict(id="gateEast", poly=_gate_pad(467, 60, 275), y=3, blend=14, edge="soft"),
+    dict(id="gateSoutheast", poly=_gate_pad(356, 336, 226), y=3, blend=14, edge="soft"),
 ]
 _plateau_polys = [(p, Polygon(p["poly"])) for p in PLATEAUS]
 
 # Ramps: polylines of (x, z, y) with width w. Inside the band the terrain height is the polyline height at the nearest
 # point. y=None means "match the terrain at that end".
 RAMPS = [
-    dict(id="krolewska", name="Rampa Królewska", pts=[(-264, 56, 5.0), (-206, 56, 14.0)], w=18),
+    dict(id="krolewska", name="Rampa Królewska", pts=[(-264, 56, 5.0), (-198, 56, 14.0)], w=18),
     dict(id="zachodnia", name="Rampa Zachodnia", pts=[(-412, 20, 5.0), (-412, -30, 14.0)], w=12),
     dict(id="lecznicza", name="Schody Lecznicze", pts=[(-70, 152, 5.0), (-70, 124, 14.0)], w=12, stairs=True),
 ]
@@ -456,8 +466,8 @@ STALLS = [
     dict(id="stall_merchant", x=-6, z=78, rot=0, color="#C8402E", npc="merchant"),
     dict(id="stall_backpacker", x=16, z=78, rot=0, color="#2F6FB0", npc="backpacker"),
     dict(id="stall_bread", x=38, z=78, rot=0, color="#E0A030"),
-    dict(id="stall_cloth", x=0, z=110, rot=0, color="#8E3E9E"),
-    dict(id="stall_pottery", x=22, z=110, rot=0, color="#D06A2E"),
+    dict(id="stall_cloth", x=5, z=110, rot=0, color="#8E3E9E"),
+    dict(id="stall_pottery", x=27, z=110, rot=0, color="#D06A2E"),
     dict(id="stall_fish", x=44, z=110, rot=0, color="#2E9E7E"),
 ]
 
@@ -484,7 +494,7 @@ ARENA = dict(x=260, z=-200, half=40, stands=14, exit=(275, -116), duel=((235, -2
 SELECT_CAMERA = dict(eye=(240, 70, 170), look=(-60, 14, -20))
 
 FOUNTAIN = (176, 20)
-WELLS = [(300, 180), (-300, 110), (120, -176), (-200, 260), (-380, -110), (60, 300)]
+WELLS = [(300, 180), (-300, 110), (120, -176), (-200, 260), (-380, -110), (104, 292)]
 CEMETERY = [(-172, -132), (-100, -132), (-100, -92), (-172, -92)]
 
 # ---------------------------------------------------------------- districts (lot styles)

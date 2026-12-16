@@ -28,10 +28,12 @@ local BEFORE: { [string]: { any } } = {
 	["ashen_cave.forge"] = { "ashen_cave", -238, 6 },
 	-- Q-pierwsza-godzina (portal: Mira by the captain), joined at the merge; 2026-12-16 (miasto-R03): the captain on
 	-- the War Table's dais (-42.8, 8.8), Mira beside it (was -28, 12)
-	["city.miraPlaza"] = { "city", -30.8, 14.8 },
+	-- R06 (plan B, Miasto Dwóch Brzegów): the War Table on the east bank's market square (was -30.8, 14.8)
+	["city.miraPlaza"] = { "city", 154, 91.6 },
 	-- 2026-12-16 (miasto-R03): the stable moved to Nadrzeczna with its stablemaster (was 243, 23)
-	["city.stable"] = { "city", 260, 124 },
-	["city.temple"] = { "city", -118, -128 },
+	-- R06 (plan B): the stable by the Merchants' Gate (was 260, 124); the Cathedral of Dawn's steps (was -118, -128)
+	["city.stable"] = { "city", 418, 88 },
+	["city.temple"] = { "city", -128, 46 },
 	["duskwood.batRoost"] = { "duskwood", 616, -40 },
 	["duskwood.boneTree"] = { "duskwood", -540, 200 },
 	["duskwood.chapel"] = { "duskwood", 4, -586 },

@@ -48,7 +48,7 @@ def _fit(kind, poly):
     budget there (tests/towngen 120): an orchard / a meadow instead. A big vineyard outgrows the fine budget."""
     if poly.area > 440 and kind == "herbs":
         return "orchard"
-    if poly.area > 560 and kind == "pasture":
+    if poly.area > 500 and kind == "pasture":
         return "meadow"
     if poly.area > 750 and kind == "orchard":
         return "meadow"
@@ -116,11 +116,14 @@ def lamps():
     res = []
     for r in P.RAMPS:
         pts = r["pts"]
-        for (ax, az, _), (bx, bz, _) in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+        for (ax, az, ay), (bx, bz, by) in ((pts[0], pts[1]), (pts[-1], pts[-2])):
             L = math.hypot(bx - ax, bz - az)
             ux, uz = (bx - ax) / L, (bz - az) / L
             side = r["w"] / 2 + 1.6
-            x, z = ax + ux * 3 - uz * side, az + uz * 3 + ux * side
+            # R06: the upper end's lantern stands past the ramp's end, on the terrace (beside the ramp's top the
+            # ground falls off the retaining wall)
+            inset = 3 if ay <= by else -3
+            x, z = ax + ux * inset - uz * side, az + uz * inset + ux * side
             res.append(dict(x=round(x, 1), z=round(z, 1), kind="rampLantern", ramp=r["id"]))
     for i, l in enumerate(res):
         l["id"] = f"l{i + 1:03d}"

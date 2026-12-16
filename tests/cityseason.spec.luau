@@ -58,8 +58,9 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 				expect(piece.c).toBe(other.bp.pieces[k].c)
 			end
 		end
-		expect(Spring.MAYPOLE.x).toBe(20)
-		expect(Spring.MAYPOLE.z).toBe(-36)
+		-- R06 (plan B): the market square moved to the east bank
+		expect(Spring.MAYPOLE.x).toBe(184)
+		expect(Spring.MAYPOLE.z).toBe(44)
 		expect(a[1].name).toBe("Spring_Maypole")
 		expect(a[2].name).toBe("Spring_Wreath")
 	end)
@@ -129,7 +130,7 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 	)
 
 	it(
-		"G-T5: petals over the 30 orchards and two over the square, all over the ground; half the orchards at low",
+		"G-T5: petals over the orchards and two over the square, all over the ground; half the orchards at low",
 		function()
 			local orchards = 0
 			for _, g in city.gardens do
@@ -141,7 +142,8 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 			expect(#points).toBe(orchards + 2)
 			-- 2026-12-10: three orchards gave way to the Champions' Square; 2026-12-16 one more to the Great Forge and two
 			-- to the arena building, one to the Champions' Square model (g115) (Data/Town/models)
-			expect(orchards).toBe(30)
+			-- R06 (plan B, 2.2x the area): the outskirts' orchards in clumps (docs/miasto/tools/extras.py)
+			expect(orchards).toBe(46)
 			for _, p in points do
 				expect(p.y > ground(p.x, p.z)).toBe(true)
 			end

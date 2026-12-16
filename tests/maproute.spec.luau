@@ -178,11 +178,19 @@ describe("Portals data", function()
 	end)
 
 	it("city gates come from the city plan", function()
+		local portals = 0
 		for _, gate in Town.city.gates do
+			-- R06: the Rabbit Postern (Furtka Królicza) is a gate without a portal (docs/zespol/swiat/PLAN.md §13)
+			if not gate.portal then
+				expect(gate.target).toBe(nil)
+				continue
+			end
+			portals += 1
 			local portal = Portals.get(gate.portal)
 			assert(portal, gate.portal)
 			expect({ portal.map, portal.target, portal.x, portal.z }).toEqual({ "city", gate.target, gate.x, gate.z })
 		end
+		expect(portals).toBe(4)
 	end)
 
 	it("portals back to the city land inside its gate", function()

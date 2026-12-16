@@ -83,8 +83,10 @@ Tutorial.RAID = table.freeze({
 	count = 3,
 	hpMul = 0.45, -- a level-1 goblin scout falls in 3-4 basic hits of a fresh character
 	atkMul = 0.55, -- three of them take a fresh character under POTION_HP in about 15 s, never to 0 alone in 30 s
-	x = 58, -- the market's pottery and fish stalls (Data/Town/city stalls, z 30), ~100 studs east of the captain
-	z = 14,
+	-- R06 (plan B): the stalls of the Isle's market (Data/Town/city stalls, z 78-110), over the Merchants' Bridge
+	-- ~120 studs west of the captain and the spawn
+	x = 20,
+	z = 94,
 	spread = 12,
 	despawn = 600, -- seconds an untouched raid stays before it goes (it comes back while the quest still wants it)
 })

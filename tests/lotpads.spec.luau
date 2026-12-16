@@ -163,7 +163,8 @@ T.describe("Level house pads (2026-10-31)", function()
 			end
 		end
 		-- the market's ring and the plateau's edges: houses on a slope show a stone foundation
-		T.expect(skirts > 20).toBe(true)
+		-- R06 (plan B, docs/DECYZJE.md): the lots keep off the terraces' edges and the quays (15 of 140 on a slope)
+		T.expect(skirts > 10).toBe(true)
 	end)
 
 	T.it("keeps the ground round a house under its plinth's top (nothing touches its walls)", function()

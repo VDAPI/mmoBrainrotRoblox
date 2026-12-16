@@ -28,11 +28,12 @@ local Spring = {}
 Spring.FLOWERS = table.freeze({ "#F2D24A", "#E86A8A", "#F4F0E8", "#9A7AE0", "#F29A3A" })
 Spring.LEAF = "#5E8A4A"
 Spring.CITY_COLOURS = table.freeze({ "#7A1F2B", "#C9A45C", "#F4F0E8", "#5E8A4A" })
--- Gardens that bloom (not vegetables, vineyards, paddocks, training yards; the orchards drop petals instead).
-Spring.BLOOMING =
-	table.freeze({ formal = true, herbs = true, yard = true, backGarden = true, meadow = true, pasture = true })
-Spring.CLUMPS = 7 -- clumps per garden at most (the part budget: <= 2500 parts in all)
-Spring.CLUMPS_LOW = 4 -- at low world detail
+-- Gardens that bloom (not vegetables, vineyards, paddocks, training yards; the orchards drop petals instead). R06 (plan
+-- B, docs/DECYZJE.md): the outskirts' meadows (180+ of them) keep their own wild flowers (TownGen/Gardens), so the spring
+-- stays within its part budget.
+Spring.BLOOMING = table.freeze({ formal = true, herbs = true, yard = true, backGarden = true, pasture = true })
+Spring.CLUMPS = 5 -- clumps per garden at most (the part budget: <= 2500 parts in all; R06: 7 -> 5)
+Spring.CLUMPS_LOW = 3 -- at low world detail (R06: 4 -> 3)
 Spring.WREATH = { r = 10, clumps = 18, planters = 4, plantersR = 12 }
 Spring.POLE = 16 -- the maypole's height
 Spring.RIBBONS = 8

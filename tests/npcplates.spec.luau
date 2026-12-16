@@ -61,12 +61,14 @@ T.describe("NPC places and plates (owner 2026-10-21)", function()
 
 	T.it("keeps the guards off the line from the town street to the Portal Master", function()
 		local def = assert(Npcs.get("portalmaster"))
-		-- a player walking east to the gate along the street, the camera a dozen studs behind
-		for x = 200, 236, 4 do
-			local ax, az = def.position.x - x, def.position.z
+		-- a player walking east to the gate along the street, the camera a dozen studs behind (R06, plan B: Ulica
+		-- Kupiecka at z 57 from x 340 to the stone circle)
+		local Z = 57
+		for x = 340, 380, 4 do
+			local ax, az = def.position.x - x, def.position.z - Z
 			for _, id in { "guard1", "guard2" } do
 				local guard = assert(Npcs.get(id))
-				local gx, gz = guard.position.x - x, guard.position.z
+				local gx, gz = guard.position.x - x, guard.position.z - Z
 				T.expect({ id, x, angle(ax, az, gx, gz) >= 5 }).toEqual({ id, x, true })
 			end
 		end

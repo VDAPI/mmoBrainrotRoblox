@@ -38,6 +38,9 @@ def occupied():
     for x, z, f in P.NPCS.values():
         occ.append(Point(x, z).buffer(6))
     occ.append(Point(P.SPAWN[0], P.SPAWN[1]).buffer(10))
+    # R06: the gate passage (the gatehouse, its field and the walk in to the arrive point) stays open
+    for g in P.GATES:
+        occ.append(LineString([(g["x"], g["z"]), tuple(g["arrive"])]).buffer(18))
     return unary_union(occ)
 
 
