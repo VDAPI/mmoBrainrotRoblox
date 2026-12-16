@@ -330,10 +330,10 @@ describe("QuestLogic progress", function()
 end)
 
 describe("Daily contracts", function()
-	it("picks PER_DAY different contracts, the same for the same day", function()
+	it("offers OFFER different contracts, the same for the same day", function()
 		local a = QuestLogic.dailyFor(123, "char-1", 20000, 30)
 		local b = QuestLogic.dailyFor(123, "char-1", 20000, 30)
-		expect(#a).toBe(Quests.Daily.PER_DAY) -- S159: 4
+		expect(#a).toBe(Quests.Daily.OFFER) -- powroty: 5 offered, any 3 pay
 		local seen = {}
 		for i, entry in a do
 			expect(entry.template).toBe(b[i].template)

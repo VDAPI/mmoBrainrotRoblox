@@ -21,6 +21,12 @@ local BONUSES: { [string]: { Bonus } } = {
 	pet_frog = { { stat = "potionDiscount", value = 4 }, { stat = "resPoison", value = 3 } },
 	pet_hound = { { stat = "moveSpeed", value = 2 }, { stat = "goldBonus", value = 2 } },
 	pet_s1_snowfox = { { stat = "resIce", value = 3 }, { stat = "expBonus", value = 2 } },
+	-- powroty/przepustka 2026-12-15: the season pass pets (no fight stat, like the shop's)
+	pet_s1_snowpup = { { stat = "resIce", value = 2 }, { stat = "goldBonus", value = 2 } },
+	pet_s1_icewolf = { { stat = "resIce", value = 3 }, { stat = "moveSpeed", value = 2 } },
+	pet_s2_wolfpup = { { stat = "moveSpeed", value = 1 }, { stat = "dropBonus", value = 1 } },
+	pet_s2_nightowl = { { stat = "expBonus", value = 1 }, { stat = "resLightning", value = 2 } },
+	pet_s2_duskwolf = { { stat = "resFire", value = 3 }, { stat = "goldBonus", value = 2 } },
 }
 
 -- The stats a pet may give and the most of each (tests/petbonuses.spec).

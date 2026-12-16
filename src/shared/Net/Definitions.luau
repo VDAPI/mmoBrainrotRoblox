@@ -92,7 +92,7 @@ local Definitions: { [string]: Definition } = {
 	MountUpgrade = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) at the stablemaster, S97
 	MountSetActive = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id), S97
 	MountFeed = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) oats for gold, 2026-12-15
-	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index)
+	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index); the sold items land in the buyback as one batch (shop audit)
 	SellAll = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } },
 	ToggleLock = { kind = "function", dir = "c2s", rate = 6, args = { "integer" } },
 	AdminClient = { kind = "event", dir = "s2c" }, -- (action, arg?) client-side admin helpers: "mapcache", "perf" (S20), "town" (S21), "portalpick", "anim" (S22), "nav", "navdebug" (S25)
@@ -146,8 +146,11 @@ local Definitions: { [string]: Definition } = {
 
 	-- City (S06). All validate the distance to the NPC on the server.
 	Buy = { kind = "function", dir = "c2s", rate = 6, args = { "string", "string", "integer" }, repeatable = true }, -- (npcId, itemId, n)
+	BuySet = { kind = "function", dir = "c2s", rate = 1, args = { "string", "table" } }, -- (npcId, { entry key }) class vendor's "Buy upgrades", all or nothing
 	Sell = { kind = "function", dir = "c2s", rate = 8, args = { "string", "table" } }, -- (npcId, { index }); S134f: 4 → 8
-	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } }, -- (npcId, buyback index)
+	-- shop audit 2026-12-15: (npcId, sold item uid); "Sell junk" sells through Sell (SellAll: the backpack's quick sale)
+	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
+	Refund = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } }, -- (npcId, purchase uid), 5 min
 	HealMe = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ResetLevelExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-08: (npcId) the Monk of Oblivion
 	BuyExpFreeze = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- owner 2026-12-11: (npcId, option id) the monk's timed EXP freeze
@@ -265,11 +268,10 @@ local Definitions: { [string]: Definition } = {
 	-- audit lochy R01 P1: "Join the fight" -> (ok, key?): ok with a key = stay (this server holds the most), ok alone =
 	-- the teleport to the fullest world server started (WorldBossService)
 	WorldBossJoin = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
-	-- S151: an achievement done ({ id, reward = { title?, cosmetic?, shards?, gold? } }) or the catch-up of old progress
-	-- ({ backfill = n }); AchievementController shows the toast (or a system chat line with the setting off)
+	-- Kronika (powroty/kronika): a deed ({ id, rank, glory, reward = { title?, cosmetic? } }), a Glory milestone
+	-- ({ milestone, reward }), the quiet catch-up on entering ({ backfill = n, glory, rewards }) or a bestiary tier
+	-- ({ bestiary, tier, points }); AchievementController shows the toast (or a system chat line with the setting off)
 	AchievementDone = { kind = "event", dir = "s2c" },
-	-- S151b: follow (true) or stop following (false) an achievement in the HUD tracker: (achId, on) -> (ok, errKey?)
-	AchievementTrack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "boolean" } },
 	-- S134f: the party finder board (PartyFinderService): (kind, target, minLevel, maxLevel, { classId }) -> (ok, errKey?)
 	FinderPost = {
 		kind = "function",
@@ -297,10 +299,17 @@ local Definitions: { [string]: Definition } = {
 	QuestLead = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
 	QuestFollow = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" } },
 	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
-	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (contract index)
+	-- (contract index) powroty: a done contract the backpack had no room for, paid anywhere (done ones pay at once)
+	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
+	-- powroty 2026-12-15: the Daily / weekly chest (once Daily.PER_DAY / Weekly.PER_WEEK are paid, anywhere) and one
+	-- free swap of an open weekly contract a week (contract index)
+	DailyChest = { kind = "function", dir = "c2s", rate = 2, args = {} },
+	WeeklyChest = { kind = "function", dir = "c2s", rate = 2, args = {} },
+	WeeklyReroll = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
 	-- S159: one free reroll of an open daily contract a day (contract index)
 	DailyReroll = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
-	-- S98: weekly contracts and the week's boss contract, collected at the board
+	-- S98: weekly contracts and the week's boss contract (powroty: paid at once; these pay one the backpack had no room
+	-- for, anywhere)
 	WeeklyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (weekly contract index)
 	BossContractClaim = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- () the week's boss contract
 	QuestCompleted = { kind = "event", dir = "s2c" }, -- (titleKey, args?) big message + sound
@@ -319,8 +328,8 @@ local Definitions: { [string]: Definition } = {
 	ContractTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ContractAcceptOne = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } },
 	ContractAbandon = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
-	-- S160k: (stone item id of Data/PortalShop, "gold" | "piece" | "perm", amount of a purchase by the piece) at the
-	-- Portal Master for gold or Dragon Shards (Logic/PortalShop; owner 2026-12-08: no free copies)
+	-- S160k: (stone item id of Data/PortalShop, "gold" | "perm", amount of a purchase by the piece) at the Portal
+	-- Master: by the piece for gold, everlasting for Dragon Shards (Logic/PortalShop; shop audit 2026-12-15 P4)
 	PortalShopBuy = {
 		kind = "function",
 		dir = "c2s",
@@ -545,9 +554,16 @@ local Definitions: { [string]: Definition } = {
 	-- Returning players (S153, ReturningService; the state is account.returning): the "What has changed" letter was read
 	-- up to this Data/Changelog id (an id of the log above the saved one; anything else is ignored)
 	ChangelogSeen = { kind = "event", dir = "c2s", rate = 0.5, args = { "integer" } }, -- (highest id read)
+	ClaimWelcome = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- powroty 2026-12-15: () -> (ok, errKey?)
 
 	-- Leaderboards (S124): (board instance id) -> (true, Logic/Leaderboard.Snapshot) | (false, errorKey)
 	LeaderboardGet = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	-- powroty/rankingi 2026-12-15: claim goal I-III of the week (the next one in order) -> (true, { tier, gold, items,
+	-- mailed }) | (false, errorKey); the "Guild" filter of the week -> (true, { Row }) | (false, errorKey); the winners of
+	-- the last weeks -> (true, { { week, rows } })
+	LeaderboardClaim = { kind = "function", dir = "c2s", rate = 1, args = { "number" } },
+	LeaderboardGuildWeek = { kind = "function", dir = "c2s", rate = 1, args = {} },
+	LeaderboardHistory = { kind = "function", dir = "c2s", rate = 1, args = {} },
 
 	-- Profiles (S15)
 	PlayerProfile = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId) same server

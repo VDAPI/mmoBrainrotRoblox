@@ -122,7 +122,19 @@ local function npcEntries(translate: Translate, out: { Entry })
 	for _, npc in Npcs.list do
 		if not npc.decoration then
 			local texts = { translate(npc.nameKey), translate(`npc.{npc.id}.role`) }
+			if npc.offer then
+				table.insert(texts, translate(`npc.{npc.id}.offer`))
+			end
 			for _, service in npc.services do
+				if service == "shop" then
+					-- shop audit 2026-12-15 (P1): only what this shop really sells, never words for every shop
+					table.insert(texts, translate("npc.service.shop"))
+					if npc.shop then
+						table.insert(texts, translate(`shop.name.{npc.shop}`))
+						table.insert(texts, translate(`worldmap.search.shop.{npc.shop}`))
+					end
+					continue
+				end
 				table.insert(texts, translate(`npc.service.{service}`))
 				table.insert(texts, translate(`worldmap.search.{service}`))
 			end

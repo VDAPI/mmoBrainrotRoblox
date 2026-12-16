@@ -1206,7 +1206,7 @@ function Basics.titles(ctx: any): any
 				local ach = AchData.get(r.id)
 				if ach then
 					req.name = Names.of(`ach.{ach.id}.name`)
-					req.desc = Names.of(`ach.{ach.id}.desc`, { goal = AchLogic.goalOf(ach) })
+					req.desc = Names.of(`ach.{ach.id}.desc`, { goal = AchLogic.goalOf(ach), n = AchLogic.featArg(ach) })
 				end
 			end
 			-- an arena season title carries the season in game ("{season}"): the wiki shows its plain name (S128)

@@ -39,14 +39,15 @@ const columns: Record<string, Column[]> = {
     { key: "rankings.col.name", value: (r) => r.name, strong: true },
     { key: "rankings.col.class", value: (r) => className(r.class) },
     { key: "rankings.col.level", value: (r) => (r.level !== undefined ? String(r.level) : "") },
-    // owner 2026-12-13: levels gained x 10000 (Data/Leaderboards.WEEK_SCALE), shown with two decimals
-    { key: "rankings.col.levels", value: (r) => (Math.floor(r.value / 100) / 100).toLocaleString(lang === "pl" ? "pl-PL" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+    // powroty/rankingi 2026-12-15: Diligence Points x 10 (Data/Leaderboards.WEEK_SCALE), shown as whole points
+    // (TODO merge: the column label and the week's note still say "levels gained")
+    { key: "rankings.col.levels", value: (r) => formatNumber(Math.floor(r.value / 10), lang) },
   ],
   guild: [
     rank,
     { key: "rankings.col.guildName", value: (r) => (r.guild ? `[${r.guild}] ${r.name}` : r.name), strong: true },
     { key: "rankings.col.members", value: (r) => (r.members !== undefined ? String(r.members) : "") },
-    { key: "rankings.col.score", value: (r) => formatNumber(r.value, lang) },
+    { key: "rankings.col.score", value: (r) => formatNumber(Math.floor(r.value / 10), lang) },
   ],
   hof: [
     rank,

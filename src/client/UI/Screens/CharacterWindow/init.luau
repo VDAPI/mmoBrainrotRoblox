@@ -21,8 +21,8 @@
 -- belongs to a set and clears on a switch.
 -- S123: a portrait tile (UI/Components/PortraitFrame, the frame cosmetic) next to the name and class / level; the title
 -- picker sees the bought titles (Titles.contextOf with the owned cosmetics and the VIP branch).
--- Owner 2026-10-21: the title is picked from a list (TitleChooser: a visible "Change title" button opens every owned
--- title over the whole window).
+-- Owner 2026-10-21: the title is picked from a list (TitleChooser: a visible "Change title" button opens the catalog
+-- over the whole window; powroty/tytuly 2026-12-15: every title, locked ones too, with the plate preview).
 -- Audyt R01 postac-okno (owner 2026-12-15): the character card (PowerCard: power, damage, defence in %, life, crit)
 -- stands on top of the statistics' column and never folds (P1, P5); the statistics' "i" says how many points a level
 -- gives and what the reset costs (P4); one StatPreview feeds the card, the points' effect line and the derived list;
@@ -502,7 +502,8 @@ local function CharacterWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		end),
 		titles = scope:Computed(function(use): boolean
-			return CharacterSections.titlesShown(#use(titles.state.choices) - 1)
+			-- powroty/tytuly 2026-12-15: the catalog lists every title (a goal), so the picker shows with none earned
+			return CharacterSections.titlesShown(use(titles.state.total))
 		end),
 	}
 

@@ -48,6 +48,9 @@ export type Board = {
 	get: (key: string) -> (boolean, any?),
 	-- S125: empties an in-memory board (/rankweek reset); false for a live one
 	clear: () -> boolean,
+	-- powroty/rankingi, sorted boards only: (ok, every sort key best first, at most `pages` x 200), for the
+	-- distribution of the week ("top N%")
+	scan: (pages: number) -> (boolean, { number }),
 	isMock: () -> boolean,
 }
 
@@ -91,12 +94,20 @@ function Stores.budget(requestType: Enum.DataStoreRequestType): number
 	return if ok and type(budget) == "number" then budget else 0
 end
 
--- In memory every entry keeps the stored shape of a sorted board ({ s = score, m = meta?, cid? }), so `update` sees
+-- powroty/rankingi: a sorted board's lifetime may be a function (seconds from now, asked at every write: the weekly
+-- entries live until their week ended + Config.Leaderboard.weekKeep).
+export type Ttl = number | () -> number
+
+local function ttlNow(ttl: Ttl): number
+	return if type(ttl) == "function" then ttl() else ttl
+end
+
+-- In memory every entry keeps the stored shape of a sorted board ({ s = score, m = meta?, ... }), so `update` sees
 -- what UpdateAsync would.
-local function memoryBoardOf(ttl: number?): Board
+local function memoryBoardOf(ttl: Ttl?): Board
 	local memory = Leaderboard.memoryBoard()
 	local function expiry(now: number): number?
-		return if ttl then now + ttl else nil
+		return if ttl then now + ttlNow(ttl) else nil
 	end
 	local board = {}
 	function board.set(key: string, score: number, meta: Leaderboard.Meta?): boolean
@@ -158,6 +169,13 @@ local function memoryBoardOf(ttl: number?): Board
 		memory.clear()
 		return true
 	end
+	function board.scan(pages: number): (boolean, { number })
+		local out = {}
+		for _, e in memory.top(math.max(0, pages) * SORTED_PAGE, os.time()) do
+			table.insert(out, e.score)
+		end
+		return true, out
+	end
 	function board.isMock(): boolean
 		return true
 	end
@@ -188,6 +206,9 @@ local function switching(mock: Board, live: Board, useMock: () -> boolean): Boar
 	end
 	function board.clear(): boolean
 		return useMock() and mock.clear()
+	end
+	function board.scan(pages: number): (boolean, { number })
+		return (if useMock() then mock else live).scan(pages)
 	end
 	function board.isMock(): boolean
 		return useMock()
@@ -226,6 +247,9 @@ local function orderedLive(instanceId: string): Board
 	end
 	function live.clear(): boolean
 		return false
+	end
+	function live.scan(_pages: number): (boolean, { number })
+		error("Stores: scan on an ordered board")
 	end
 	function live.remove(key: string): boolean
 		Retry.waitBudget(Enum.DataStoreRequestType.SetIncrementSortedAsync)
@@ -296,9 +320,11 @@ local function useSortedMock(): boolean
 	return sortedMock == true
 end
 
-local function sortedLive(instanceId: string, ttl: number): Board
+local function sortedLive(instanceId: string, ttl: Ttl): Board
 	local name = Config.Leaderboard.sortedPrefix .. instanceId
-	local expiration = math.clamp(math.floor(ttl), 60, MAX_EXPIRATION)
+	local function expirationNow(): number
+		return math.clamp(math.floor(ttlNow(ttl)), 60, MAX_EXPIRATION)
+	end
 	local map: any = nil
 	local function real(): any
 		if not map then
@@ -310,7 +336,7 @@ local function sortedLive(instanceId: string, ttl: number): Board
 	function live.set(key: string, score: number, meta: Leaderboard.Meta?): boolean
 		local s = math.floor(score)
 		local ok, err = Retry.call(`{name}.Set`, function()
-			real():SetAsync(key, { s = s, m = meta }, expiration, s)
+			real():SetAsync(key, { s = s, m = meta }, expirationNow(), s)
 		end)
 		if not ok then
 			Stores.warnOnce("SortedMap.SetAsync", err)
@@ -323,7 +349,7 @@ local function sortedLive(instanceId: string, ttl: number): Board
 				local before = if type(old) == "table" and type(old.s) == "number" then old.s else 0
 				local s = math.floor(before + delta)
 				return { s = s, m = meta or (if type(old) == "table" then old.m else nil) }, s
-			end, expiration)
+			end, expirationNow())
 		end)
 		if not ok then
 			Stores.warnOnce("SortedMap.UpdateAsync", err)
@@ -371,7 +397,7 @@ local function sortedLive(instanceId: string, ttl: number): Board
 				value.s = s
 				written = value
 				return value, s
-			end, expiration)
+			end, expirationNow())
 		end)
 		if not ok then
 			Stores.warnOnce("SortedMap.UpdateAsync", err)
@@ -392,6 +418,33 @@ local function sortedLive(instanceId: string, ttl: number): Board
 	function live.clear(): boolean
 		return false
 	end
+	-- powroty/rankingi: every sort key, best first, page by page (GetRangeAsync with the last item as the exclusive
+	-- upper bound); a failed page ends the scan as failed.
+	function live.scan(pages: number): (boolean, { number })
+		local out: { number } = {}
+		local bound: any = nil
+		for _ = 1, math.max(0, math.floor(pages)) do
+			local ok, result = Retry.call(`{name}.Scan`, function()
+				return real():GetRangeAsync(Enum.SortDirection.Descending, SORTED_PAGE, nil, bound)
+			end)
+			if not ok then
+				Stores.warnOnce("SortedMap.GetRangeAsync (scan)", result)
+				return false, out
+			end
+			local items = result :: { any }
+			for _, item in items do
+				if type(item.sortKey) == "number" then
+					table.insert(out, item.sortKey)
+				end
+			end
+			if #items < SORTED_PAGE then
+				break
+			end
+			local last = items[#items]
+			bound = { key = last.key, sortKey = last.sortKey }
+		end
+		return true, out
+	end
 	function live.isMock(): boolean
 		return false
 	end
@@ -400,7 +453,7 @@ end
 
 -- A periodic board (MemoryStore SortedMap, entries live `ttl` s), created on first use. S125 exp_week_<week>_<bracket>,
 -- S129 bloodmoon.
-function Stores.sorted(instanceId: string, ttl: number): Board
+function Stores.sorted(instanceId: string, ttl: Ttl): Board
 	local existing = sorted[instanceId]
 	if existing then
 		return existing
@@ -411,7 +464,7 @@ function Stores.sorted(instanceId: string, ttl: number): Board
 end
 
 -- The board of a definition kind ("ordered" | "sorted"); lists go through Stores.lists.
-function Stores.board(kind: string, instanceId: string, ttl: number?): Board
+function Stores.board(kind: string, instanceId: string, ttl: Ttl?): Board
 	if kind == "sorted" then
 		return Stores.sorted(instanceId, ttl or MAX_EXPIRATION)
 	end

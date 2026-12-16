@@ -11605,7 +11605,8 @@ local function loginItemValue(id: string, n: number): (string, number)
 end
 
 -- One week of login rewards of `classId` at `level` (LoginReward.week) in gold; the chest item stays outside (a drop,
--- compared with D5 in loginChest).
+-- compared with D5 in loginChest). powroty 2026-12-15: with the flame's highest gold bonus (LoginReward.flameMax, the
+-- worst case of the Wanderer's Calendar; its cosmetics are looks, outside the value).
 function Balance.loginWeek(classId: string, level: number): LoginWeek
 	local out: LoginWeek = {
 		gold = 0,
@@ -11617,7 +11618,7 @@ function Balance.loginWeek(classId: string, level: number): LoginWeek
 		perDay = {},
 		essence = { id = LoginReward.essenceAt(level).item, n = 0 },
 	}
-	for _, day in LoginReward.week(level, classId) do
+	for _, day in LoginReward.week(level, classId, LoginReward.flameMax()) do
 		local value = 0
 		for _, entry in day.items do
 			local kind, v = loginItemValue(entry.id, entry.n)
@@ -13953,7 +13954,7 @@ end
 -- level 100, world events (one in WORLD_EVENT_HOURS), dungeon boss wins (from the first boss, at most
 -- Config.Boss.dailyRuns a day) and the world boss (one occurrence in 3 h, from its minLevel); a day with at least
 -- `dailyMinHours` of play collects Quests.Daily.PER_DAY daily contracts, a week Quests.Weekly.PER_WEEK weekly ones (+ the
--- boss contract from the first boss), `bloodMoonPerWeek` Blood Moons and `achievementsPerWeek` achievements. Every
+-- boss contract from the first boss), `bloodMoonPerWeek` Blood Moons and `deedsPerWeek` deeds (while DEED_ACTIVE). Every
 -- point goes through Logic/Season.add (the daily monster limit, the growing cap, the catch-up), monsters first in a day.
 Balance.S152 = {
 	levels = { 20, 45, 70, 100 },
@@ -13968,13 +13969,17 @@ Balance.S152 = {
 	worldBossPerHour = 1 / 3, -- S149c: two a day (10:00, 22:00 Polish time), 2 h at a random time meet ~0.7 of them (S149.fightsPerDay)
 	bloodMoonPerWeek = 1,
 	arenaPerHour = 0,
-	achievementsPerWeek = 3,
+	-- powroty/przepustka 2026-12-15: achievements (the Chronicle of Deeds) give no season points while
+	-- Data/Seasons.DEED_ACTIVE is false; the first win of the day and the weekly challenges come from Logic/Season.add
+	-- itself (the events of the day count for them)
+	deedsPerWeek = 3,
 	dailyMinHours = 1,
-	-- targets (E2)
-	casual = { 30, 40 }, -- 1 h a day from week 1: tiers at the end
-	regularWeek = { 5, 7 }, -- 2 h a day from week 1: the week the last tier is reached
-	capWeek = 5, -- 4 h a day: never the last tier before this week (the growing cap; no report mode)
-	late = 30, -- 2 h a day from week 5: tiers at the end, at least (the catch-up)
+	-- targets (E2; powroty/przepustka 2026-12-15: 50 tiers, ~1000 points a day at 1 h of play, the last tier in week
+	-- 7-8 of an 8-week season, the weekly cap 7000 holding everybody to week 8)
+	casual = { 45, 50 }, -- 1 h a day from week 1: tiers at the end
+	regularWeek = { 7, 8 }, -- 2 h a day from week 1: the week the last tier is reached
+	capWeek = 8, -- 4 h a day: never the last tier before this week (the growing cap; no report mode)
+	late = 40, -- 2 h a day from week 5: tiers at the end, at least (the catch-up)
 	kills = 0.5, -- 2 h a day: the share of monster points (kill, elite, elite2), at most
 }
 
@@ -14026,21 +14031,31 @@ end
 -- The order of a day: monsters first (they come all day), then the rest.
 local SEASON_DAY_ORDER =
 	{ "kill", "elite", "elite2", "daily", "quest", "side", "contract", "worldEvent", "boss", "worldBoss", "arena" }
-local SEASON_WEEK_ORDER = { "weekly", "bloodMoon", "achievement" }
+local SEASON_WEEK_ORDER = { "weekly", "bloodMoon", "deed" }
 
--- A season played `hoursPerDay` every day from the first day of `startWeek` at `level` (season 1 of Data/Seasons).
-function Balance.seasonPace(hoursPerDay: number, startWeek: number, level: number): SeasonPace
+-- powroty 2026-12-15: the season the model plays by default: the last of Data/Seasons (a standard 8-week season;
+-- season 1 was stretched to 12 weeks once).
+function Balance.seasonDef(): any
+	local Seasons = (require :: any)("../src/shared/Data/Seasons")
+	return Seasons.list[#Seasons.list]
+end
+
+-- A season played `hoursPerDay` every day from the first day of `startWeek` at `level` (`def`: Balance.seasonDef()).
+function Balance.seasonPace(hoursPerDay: number, startWeek: number, level: number, seasonDef: any?): SeasonPace
 	local S = Balance.S152
 	local Season = (require :: any)("../src/shared/Logic/Season")
 	local Seasons = (require :: any)("../src/shared/Data/Seasons")
-	local def = Seasons.list[1]
+	local def = seasonDef or Balance.seasonDef()
 	local rates = seasonHourly(level)
 	local state = Season.fresh(def.id)
 	local acc: { [string]: number } = {}
 	local bySource: { [string]: number } = {}
 	local weekly = Quests.Weekly.PER_WEEK + (if QuestLogic.bossContractFor(level) ~= nil then 1 else 0)
-	local perWeek: { [string]: number } =
-		{ weekly = weekly, bloodMoon = S.bloodMoonPerWeek, achievement = S.achievementsPerWeek }
+	local perWeek: { [string]: number } = {
+		weekly = weekly,
+		bloodMoon = S.bloodMoonPerWeek,
+		deed = if Seasons.DEED_ACTIVE then S.deedsPerWeek else 0,
+	}
 	local function give(source: string, amount: number, now: number)
 		acc[source] = (acc[source] or 0) + amount
 		local n = math.floor(acc[source] + 1e-9)
@@ -14093,8 +14108,7 @@ end
 function Balance.targetsS152(): { TargetRow }
 	local rows: { TargetRow } = {}
 	local S = Balance.S152
-	local Seasons = (require :: any)("../src/shared/Data/Seasons")
-	local weeks = Seasons.list[1].weeks
+	local weeks = Balance.seasonDef().weeks
 	local never = weeks + 1 -- the "week" of a pass never finished
 	for _, L in S.levels do
 		local casual = Balance.seasonPace(1, 1, L)
