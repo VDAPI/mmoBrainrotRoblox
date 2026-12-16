@@ -62,6 +62,8 @@ local NEW_QUESTS: { [string]: { string } } = {
 		"eveOfBattle",
 	},
 	S105f = { "snowInSummer", "dragonsBrood", "voiceOfWinter", "firstSpring" },
+	-- Q-pierwsza-godzina (2026-12-16): the first mini-boss of the story (SPOJNE §9, Basior at 7)
+	QpierwszaGodzina = { "wolfAlpha" },
 	-- Q-fabula (2026-12-15): Mira's arc, the bridges of 45-99 and level 100
 	Qfabula = {
 		"miraSign",
@@ -380,8 +382,8 @@ describe("Dialogue: answers (S101b T1)", function()
 		expect(Dialogue.canSay(complete, 5, "side", quest, "a", "alchemist")).toBe(true)
 		-- the story: hand-in at the turn-in NPC with the quest complete
 		local main = fakeMain(Talk.onDone({ Talk.answer("yes"), Talk.answer("no") }))
-		local mainOpen = quests({ main = { id = "healer", progress = { 1, 0 } }, mainDone = 1 })
-		local mainDone = quests({ main = { id = "healer", progress = { 1, 1 } }, mainDone = 1 })
+		local mainOpen = quests({ main = { id = "healer", progress = { 0 } }, mainDone = 1 })
+		local mainDone = quests({ main = { id = "healer", progress = { 1 } }, mainDone = 1 })
 		expect(select(2, Dialogue.canSay(mainOpen, 5, "main", main, "yes", "healer"))).toBe("quest.say.notOffered")
 		expect(Dialogue.canSay(mainDone, 5, "main", main, "yes", "healer")).toBe(true)
 		expect(select(2, Dialogue.canSay(mainDone, 5, "main", main, "yes", "captain"))).toBe("quest.say.notOffered")
@@ -398,7 +400,7 @@ describe("Dialogue: answers (S101b T1)", function()
 		expect(select(2, Dialogue.canSay(quests({ mainDone = 2 }), 1, "main", quest, "yes", "scout_meadows"))).toBe(
 			"quest.say.notOffered"
 		)
-		local running = quests({ main = { id = "healer", progress = { 1, 0 } }, mainDone = 1 })
+		local running = quests({ main = { id = "healer", progress = { 0 } }, mainDone = 1 })
 		expect(Dialogue.canSay(running, 1, "main", quest, "no", "healer")).toBe(true)
 		-- another story quest is active
 		local other = quests({ main = { id = "arrival", progress = { 0 } }, mainDone = 1 })
@@ -666,7 +668,9 @@ describe("Barks: comments (S101b T2)", function()
 	it("required: half only with two objective units or more", function()
 		expect(Barks.required(assert(Quests.Main.get("portal")))).toEqual({ "accept", "done" })
 		expect(Barks.required(assert(Quests.Main.get("arrival")))).toEqual({ "accept", "half", "done" })
-		expect(Barks.required(assert(Quests.Main.get("healer")))).toEqual({ "accept", "half", "done" })
+		-- Q-pierwsza-godzina: the healer's quest is a single talk now (the potion moved to the wolves)
+		expect(Barks.required(assert(Quests.Main.get("healer")))).toEqual({ "accept", "done" })
+		expect(Barks.required(assert(Quests.Main.get("smith")))).toEqual({ "accept", "half", "done" })
 		expect(Barks.required(assert(Quests.Side.get("side_den")))).toEqual({ "accept", "half", "done" })
 	end)
 

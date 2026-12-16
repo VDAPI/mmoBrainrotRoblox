@@ -102,7 +102,7 @@ Legenda celów: `talk(npc)`, `kill(n, potwór, area/variant)`, `collect(n, przed
 | # | id | Poz. | Daje → oddaje | Cele | Treść | Scena | Postacie |
 |---|---|---|---|---|---|---|---|
 | 1 | `arrival` | 1 | captain → captain | talk(captain) | Przybycie, Aldric: „północny wiatr niesie złe wieści” | ▣ „Vaelthorn” + „Rozdział I: Znak Mrozu” (kamera nad miastem) | Aldric |
-| 2 | `healer` | 1 | captain → healer | potion; talk(healer) | samouczek: mikstura, Mirela | | Mirela |
+| 2 | `healer` | 1 | captain → healer | talk(healer) (Q-pierwsza-godzina: mikstura przeniesiona do `wolves`) | samouczek: kiedy pić miksturę, Hedwiga | | Hedwiga |
 | 3 | `smith` | 1 | healer → blacksmith | upgrade +1; talk(blacksmith) | samouczek: kowal | | Dorgan |
 | 4 | `portal` | 1 | blacksmith → scout_meadows | reach(meadows) | za murami | ◆ brama Łąk, Mira na trakcie | Mira |
 | 5 | `firstHunt` | 1 | Mira → Mira | kill 5 rabbit; loot | pierwsze łowy | | Mira |
@@ -110,8 +110,8 @@ Legenda celów: `talk(npc)`, `kill(n, potwór, area/variant)`, `collect(n, przed
 | 7 | `wolves` | 3 | Mira → Mira | kill 8 wolf; learn | wataha | | Mira |
 | 8 | `wolfFangs` | 4 | Mira → Mira | collect 6 wolfFang ← wolf | kły dla Ysolde | | Ysolde (w tle) |
 | 9 | `boars` | 6 | Mira → Mira | kill 10 boar | dziki w lesie | | Mira |
-| 10 | `herbs` | 7 | Mira → healer | gather 5 bush_meadowsweet | wiązówka dla Mireli | | Mirela |
-| 11 | ✚ `frostRuins` | 7 | healer → Mira | reach(meadows, x −150, z −380, r 25, place.towerRuins); use(`tower_crest`, 2 s); kill 6 carrionCrow (area `meadows_oldforest`) | Mirela opatrywała drwala z odmrożonymi dłońmi, a jest środek lata. Na ruinach wieży w Starym Lesie leży szron, pod nim herb: płatek śniegu przebity cierniem. Świeżo wyryta runa. Mira nie zna herbu | ◆ szron na murach, kruki zrywają się z wieży | Mirela, Mira |
+| 10 | `herbs` | 7 | Mira → healer | gather 5 bush_meadowsweet | wiązówka dla Hedwigi | | Hedwiga |
+| 11 | ✚ `frostRuins` | 7 | healer → Mira | reach(meadows, x −150, z −380, r 25, place.towerRuins); use(`tower_crest`, 2 s); kill 6 carrionCrow (area `meadows_oldforest`) | Hedwiga opatrywała drwala z odmrożonymi dłońmi, a jest środek lata. Na ruinach wieży w Starym Lesie leży szron, pod nim herb: płatek śniegu przebity cierniem. Świeżo wyryta runa. Mira nie zna herbu | ◆ szron na murach, kruki zrywają się z wieży | Hedwiga, Mira |
 | 12 | `banditRoad` | 10 | Mira → Mira | kill 12 bandit | stary trakt | | Mira |
 | 13 | `banditOrders` | 12 | Mira → captain | collect 1 banditOrders ← bandit | rozkazy: „złoto goblinów… i znak mrozu” | ◆ Aldric nad rozkazem, ten sam herb co w ruinach | Aldric |
 | 14 | ✚ `frostSign` | 12 | captain → captain | talk(sergeant); escort(sergeant → świątynia); talk(brother_anzelm) | Dobiesław: bandytom płacił człowiek w szarym płaszczu, który mówi jak kapłan. Anzelm w archiwum świątyni rozpoznaje znak Długiej Zimy: „i tego, który ją przyniósł; nie wymawiamy jego imienia”. Zakazaną kronikę czytał tylko Brat Ilvar, który dziesięć lat temu odszedł na północ | ◆ archiwum przy świecy, karta z płatkiem śniegu i cierniem | Aldric, Dobiesław, Anzelm; pierwsze imię Ilvara |
@@ -120,6 +120,14 @@ Legenda celów: `talk(npc)`, `kill(n, potwór, area/variant)`, `collect(n, przed
 | 17 | `mosshollow` | 16 | Mira → Mira | reach(meadows_cave); kill 3 goblinScout (elite) | Jaskinia Mchów | | Mira |
 | 18 | `grimrok` | 18 | Mira → captain | boss grimrok | Grimrok umierając mówi o panu z północy | ◆ Komnata Grimroka po walce, ostatnie słowa wodza | Grimrok, Aldric |
 | 19 | ✚ `warCouncil` | 16 | captain → captain | talk(blacksmith); deliver(frostCharm → alchemist) | Narada. Dorgan: topór Grimroka nosi krasnoludzkie runy, to stal z Kuźni Głębin. Ysolde: w amulecie jest pył łuski czegoś, co żyje i jest zimne. Aldric wysyła gracza za Ilvarem do Mrocznego Boru | ◆ koniec rozdziału I: na skraju Boru postać w szarym płaszczu patrzy na Łąki i znika w szronie | Aldric, Dorgan, Ysolde, Ilvar (cień) |
+
+**Stan od start-R02 i Q-pierwsza-godzina (2026-12-16), tabela wyżej jest sprzed nich:** `arrival` (napad goblinów na
+targu) → `portal` (Mira schodzi na plac i odprowadza do bramy, `companion` follow w mieście) → `firstHunt` (+ `use`
+`frost_carcass`: oszronione truchło wilka w lipcu, scena `frost_carcass`, znak płatka przebitego cierniem) → `healer`
+(tylko rozmowa z Lekarką Hedwigą, dawniej Mirela) → `smith` (+1 na nowej Heroicznej broni) → `gearUp` → `wolves` (6
+wilków, umiejętność, pierwsza mikstura) → `wolfFangs` → `boars` (7) → ✚ `wolfAlpha` (7, Szronogrzbiet, Basior Watahy,
+`packLeader` na Wilczych Wzgórzach) → `herbs` → `frostRuins` → `banditRoad` (9) → `banditOrders` (12, Herszt Radko
+Rudobrody, `miniboss` w obozie przy trakcie) → `frostSign` → `goblinCamp` (10) → … → `grimrok` (18, boss lochu).
 
 Nowe kotwice i miejsca: `tower_crest` (miejsce `ruins` w `Areas/meadows`, ruiny wieży w Starym Lesie), klucz
 `place.towerRuins`. Poprawki S102: miejsce `frostRuins` to współrzędne ruin z promieniem (sam `reach(meadows)`
@@ -249,7 +257,7 @@ Halvar `lead` w `frozenHold`. Sigrun jest przewodniczką także w finale.
 | Kapitan Aldric (`captain`) | wszystkie, finał | zleca rozdziały, zamyka je w mieście, wygłasza mowę na końcu |
 | Brat Anzelm (`brother_anzelm`) | I (`frostSign`), II (`cult`, `queensLegacy`), III (`coldFire`), IV (`eveOfBattle`, `snowInSummer`) | dawny współbrat Ilvara, odczytuje kronikę, w finale jego głos zamyka wątek Ilvara |
 | Zwiadowcy Mira, Borin, Kesra, Halvar | każdy w swojej krainie, wszyscy w `eveOfBattle` i scenie końcowej | prowadzą rozdziały |
-| Kowal Dorgan, Alchemiczka Ysolde, Lekarka Mirela | I, II, III | miasto rozpoznaje dowody: runy, łuskę, odmrożenia |
+| Kowal Dorgan, Alchemiczka Ysolde, Lekarka Hedwiga (do 2026-12-16 Mirela) | I, II, III | miasto rozpoznaje dowody: runy, łuskę, odmrożenia |
 | Ilvar, Głos Zimy | I (imię, cień), II (projekcja), III (wspomnienie, list), IV (spotkanie), finał | przeciwnik, tylko w scenach |
 | Morvane | II | z ofiary stała się narzędziem; po wypowiedzeniu imienia jest wolna |
 | Ragna z Palów | II | nie należy do sabatu, ale kiedyś należała (sama nastroiła jego dzwonki, S103); zna tylko wywar, nie plan Ilvara |

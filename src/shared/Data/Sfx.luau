@@ -470,6 +470,7 @@ local OWN: { [string]: Own } = {
 	-- Mage (S115): the element is heard in the hit (hit.<material>); spells by their shape
 	firebolt = { hint = "magic bolt fsst short", roll = 90, ids = { SWEEP }, pitch = { 1.02, 1.1 } },
 	fireball = { hint = "fireball explosion impact", roll = 120, ids = { BASS }, pitch = HEAVY },
+	elementalBurst = { hint = "small magic burst pop", roll = 100, ids = { BASS }, pitch = { 1.05, 1.12 } }, -- drzewka 2.0
 	iceShard = { hint = "glass whoosh ice crack", roll = 90, ids = { SNAP }, pitch = { 1.13, 1.15 } },
 	chainLightning = { hint = "electric zap chain crackle", roll = 100, ids = { PING, SNAP }, pitch = { 0.85, 0.9 } },
 	blink = { hint = "teleport fump magic", roll = 80, ids = { WHOOSH_04 }, pitch = { 1.1, 1.15 } },
@@ -486,8 +487,13 @@ local OWN: { [string]: Own } = {
 	},
 	cataclysm = { hint = "massive magic explosion rumble", roll = 120, ids = { BASS }, pitch = { 0.85, 0.87 } },
 	manaShield = { hint = "glass hum magic shield", roll = 80, ids = { SELECT_02 }, pitch = { 0.85, 0.9 } },
+	-- drzewka 2.0 Mag (Runist): ids from the S111 list at their own pitch
+	weaveRune = { hint = "rune circle etched glow hum", roll = 90, ids = { SELECT_01 }, pitch = { 1.1, 1.15 } },
+	wovenShields = { hint = "several magic shields forming", roll = 80, ids = { SELECT_02 }, pitch = { 0.95, 1 } },
+	sealCage = { hint = "magic cage slam chains", roll = 110, ids = { COLLIDE }, pitch = { 1.05, 1.1 } },
 	arcaneDischarge = { hint = "arcane discharge blast", roll = 110, ids = { BASS }, pitch = { 0.94, 1.02 } },
 	arcaneTorrent = { hint = "arcane beam start hum", roll = 100, ids = { SWEEP }, pitch = { 0.85, 0.87 } },
+	counterspell = { hint = "sharp magic snap dispel", roll = 90, ids = { SNAP }, pitch = { 1.08, 1.14 } }, -- drzewka 2.0
 	-- S140 (DESIGN-18 §6.1): the fire pool's new skills; W30: ids from the S111 list at their own pitch
 	-- (the owner may swap them, docs/ASSETS.md). Phoenix Heart plays at its save (VfxController).
 	flameWave = { hint = "fire whoosh wave roar burst", roll = 100, ids = { WHOOSH_03 }, pitch = LOW },

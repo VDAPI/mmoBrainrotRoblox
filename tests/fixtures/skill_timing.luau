@@ -42,6 +42,15 @@ local skills: { [string]: Timing } = {
 		loopTo = false,
 		lock = false,
 	},
+	counterspell = { -- drzewka 2.0: the fire bolt's motion (SkillMotions.counterspell)
+		hitDelay = 0.16,
+		hit = false,
+		release = 0.16,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = false,
+	},
 	arcaneTorrent = {
 		hitDelay = 0.25,
 		hit = 0.25,
@@ -296,6 +305,15 @@ local skills: { [string]: Timing } = {
 		loopTo = false,
 		lock = false,
 	},
+	elementalBurst = { -- drzewka 2.0 (motion = fireball)
+		hitDelay = 0.38,
+		hit = 0.38,
+		release = 0.38,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = false,
+	},
 	fireball = {
 		hitDelay = 0.38,
 		hit = 0.38,
@@ -350,8 +368,26 @@ local skills: { [string]: Timing } = {
 		loopTo = false,
 		lock = true,
 	},
+	sealCage = {
+		hitDelay = 0.34,
+		hit = 0.34,
+		release = false,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = true,
+	},
 	-- Hunter A (P0 seeds): Hunter's Snare on Venom Snare's motion, Dive on the Falcon's
 	huntersSnare = {
+		hitDelay = 0.34,
+		hit = 0.34,
+		release = false,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = true,
+	},
+	weaveRune = {
 		hitDelay = 0.34,
 		hit = 0.34,
 		release = false,
@@ -460,6 +496,15 @@ local skills: { [string]: Timing } = {
 		lock = false,
 	},
 	iceBarrier = {
+		hitDelay = 0.28,
+		hit = 0.28,
+		release = false,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = false,
+	},
+	wovenShields = {
 		hitDelay = 0.28,
 		hit = 0.28,
 		release = false,
@@ -955,6 +1000,7 @@ local circleTarget: { [string]: CircleTarget } = {
 	cataclysm = { projectile = false, waves = true },
 	drive = { projectile = false, waves = false },
 	fireball = { projectile = "orb", waves = false },
+	elementalBurst = { projectile = "orb", waves = false }, -- drzewka 2.0
 	firewall = { projectile = false, waves = false },
 	hammerOfHeaven = { projectile = false, waves = false },
 	meteor = { projectile = false, waves = false },

@@ -318,7 +318,7 @@ local trapper: Types.DirectionDef = {
 	}),
 	branches = {
 		branch(T, "snarer", "⛓", {
-			{ "normal", { node("trapper_blastSnares", "✽", { snareBlast = 60 }) } },
+			{ "normal", { node("trapper_blastSnares", "✽", { snareBlast = 30 }) } },
 			{
 				"choice",
 				{
@@ -643,10 +643,11 @@ marksman.reference = {
 }
 
 -- Trapper -------------------------------------------------------------------------------------------------------
--- the Crossbow's area, traps and poison first, then the Bow's; Hunter's Snare (both weapons) last, so the old builds'
--- skill ranks stay comparable for the balance model (P8 decides its place)
+-- the Crossbow's area, traps and poison first, then the Bow's; Hunter's Snare (both weapons, the direction's own button)
+-- right after the first skill (P8: the trunk's skill is the Trapper's identity)
 local TRAPPER_RANKS = {
 	"heavyBolt",
+	"huntersSnare",
 	"piercingArrow",
 	"venomArrow",
 	"toxicTips",
@@ -672,11 +673,11 @@ local TRAPPER_RANKS = {
 	"falcon",
 	"disengage",
 	"windstep",
-	"huntersSnare",
 }
 
 trapper.reference = {
-	-- Poacher (Snarer, crossbow): Killing Field; Virulence, Venom Burst and the Toxic Cloud of the Poisoner
+	-- Poacher (Snarer, crossbow): Killing Field; Virulence, the Toxic Cloud and Corrosive of the Poisoner (Hunter A P8:
+	-- Venom Burst out, it spends the poisons)
 	build(
 		"poacher",
 		"crossbow", -- the balance model also runs it with the bow (S90)
@@ -695,8 +696,8 @@ trapper.reference = {
 			"trapper_fortress",
 			"trapper_killingField",
 			"trapper_virulence",
-			"trapper_venomBurst",
 			"trapper_toxicCloud",
+			"trapper_corrosive",
 		},
 		{
 			["frostTrap:5"] = "b",
@@ -755,7 +756,7 @@ trapper.reference = {
 		["volley:10"] = "b",
 		["heartseeker:5"] = "b",
 	}, {
-		{ skill = "huntersSnare", opener = true },
+		{ skill = "huntersSnare" },
 		{ skill = "arrowRain" },
 		{ skill = "volley" },
 		{ skill = "heartseeker" },
@@ -771,10 +772,12 @@ trapper.reference = {
 }
 
 -- Falconer ------------------------------------------------------------------------------------------------------
--- the Bow's falcon and marks first (as the old builds); Dive last (P8 decides its place)
+-- the Bow's falcon and marks first (as the old builds); Dive (both weapons, the direction's own button) right after the
+-- first skills (P8: the trunk's skill is the Falconer's identity)
 local SCOUT_RANKS = {
 	"aimedShot",
 	"heavyBolt",
+	"falconDive",
 	"huntersMark",
 	"doubleShot",
 	"venomArrow",
@@ -800,7 +803,6 @@ local SCOUT_RANKS = {
 	"netShot",
 	"snarefield",
 	"camouflage",
-	"falconDive",
 }
 
 scout.reference = {
@@ -815,7 +817,7 @@ scout.reference = {
 		"scout_woundedTrail",
 		"scout_guardFalcon",
 		"scout_rallyingCry",
-		"scout_deepMark",
+		"scout_quickMark",
 		"scout_falconShield",
 		"scout_commander",
 		"scout_lordOfHunt",

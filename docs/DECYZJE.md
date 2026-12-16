@@ -6826,6 +6826,30 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+- drzewka 2.0 Mag / Arkanista (2026-12-15): Przysięgę Pojedynku rzuca Wyładowanie Arkanów (jego trafienie wyzywa cel);
+  Przebicie = `vulnerability` +10% od drużyny (brak łamania odporności magicznej w `Logic/Damage`); Lustrzana Tarcza i
+  Kontrzaklęcie na graczy działają na kanał / celowanie / promień, na potwory na stan „cast” (`Monster.InterruptCast`),
+  bossów nie przerywa. Unlock Wyładowania 10 i Strumienia 40 dopiero przy przełączeniu `Data/Paths/Mage` na MageTree.
+
+## Drzewka 2.0 Mag: mechaniki Niszczyciela (2026-12-15)
+- Wspólne punkty zaczepienia kierunków: `server/Skills/Tree` (TreeHooks, opis API w nagłówku); moduły
+  `Tree/<Kierunek>.luau` ładują się same. Węzły dają `passive.hooks`, moduł czyta je przez `PassiveHook`.
+- „Ciężki czar” = czar z obrażeniami i odnowieniem z danych ≥ `DestroyerRules.heavyCd` (20 s; breakpointy i przedmioty
+  go nie odbierają). Brzemię i Cisza się nie mnożą (większy), Apokalipsa ×1,5, razem najwyżej ×2,1.
+- Błyskawica nie ma statusu: adaptacyjne trafienie błyskawicą Niszczyciela z Rozlewem / Detonacją / Przeskokiem
+  zostawia znacznik `shocked` (3 s). Rozprysk Żywiołu: ładunki w module (`Logic/TreeDestroyer`), nie w SkillService.
+- Unlock Wiru (10) i Kataklizmu (40) oraz węzeł Rozprysku w grze: przy przełączeniu `Data/Paths/Mage` na MageTree
+  (stary Paths/Mage wymaga 26/60; do tego czasu `tests/paths.spec` przepuszcza nowe umiejętności MageTree bez węzła).
+
+## Drzewka 2.0 Mag: mechaniki Runisty (2026-12-15)
+- Runy: `server/Services/RuneService` + czysta logika `shared/Logic/Runes` (testy `tests/runes.spec`), liczby
+  `Data/Skills.RUNE`. Do 3 Run Splotu na Maga (Władca Pola: 6), nowa wypycha najstarszą; puls co 1 s; replikacja jako
+  kotwica w `Workspace.Vaelthorn_Runes` (atrybuty), klient rysuje krąg teksturą `magicCircle` (bez symboli religijnych).
+- Kontrola Runisty (strach, uciszenie, kotwica, zamrożenie, ogłuszenie, unieruchomienie) działa na bossach i Elitach II jak
+  ogłuszenie gracza (`Traits.bossStun`, ×0,5); zamrożenie przez `ctx.freeze` (na bossie Głęboki Chłód). Klatka Pieczęci
+  bossów nie więzi, tylko spowalnia. Uciszenie / Kotwica blokują rzucanie przez `TreeHooks.canCast` (Runist).
+- Most Runa Rozlewu słucha zdarzenia TreeHooks „spill” (jedna runa na śmierć wroga). Osłony Runisty idą przez zwykły efekt
+  `shield` (onEnd dostaje resztę osłony: Odwet Osłony / Dar Many).
 
 ## 2026-12-15 audyt-mapa (właściciel zaakceptował 4 audyty: mapa M, minimapa, „Idź do”, teleporty)
 
@@ -7179,6 +7203,66 @@
 - Cele Kapłana 21–100 bez zgody z nowym drzewkiem: raport (`Balance.GLOBAL_REPORT_ONLY`, „drzewko 2.0 Kapłana, nowe
   cele po balansie”), do sesji balansu po pakietach mechanik B, D, G2, H, J, J2, M2.
 
+## Drzewka 2.0 Mag: przełączenie na MageTree (2026-12-15, gałąź zespol/drzewka/mag-int)
+- `Data/Paths/Mage` zwraca `MageTree` (TreeDef, version 1). Unlock: Wir i Wyładowanie 10, Kataklizm i Strumień 40.
+- Silnik nie zna jeszcze `layout.bridgeMax` ani rzędu „polish + choice”, a właściciel kierunku może kupić własny most
+  (KONTRAKT §1.1). Do poprawki silnika: rząd mostów (30) i rząd mistrzowski (88) mają `kind = "choice"` (88: `need` 24
+  wymaga zwornika i rzędu 72, więc działa jak polish; pole `polish = true` czeka na silnik); `bridgeMax` zostaje w danych.
+- Buildy wzorcowe Maga (10 starych id) przeniesione do `MageTree` na nowe węzły (Zagłada / Egzekutor jako główne, 3 rzędy
+  Burzy / Pojedynkowicza jako boczna); model balansu nie wycenia nowych haków i nie zna bazy klasy w nowym modelu
+  (`SkillModel.BASE` kupuje rzędy 1–2 każdego kierunku): pasma balansu Maga wymagają sesji balansu.
+- Wartość węzła Odłamki: `shardSplash` (klucz `shards` jest zakazany na wiki, `WikiData/Leak`); hak dalej `shards`.
+- Tytuł `path_runist` (bez grafiki w atlasie `tytuly/`). Węzeł Więzy po angielsku „Binding” (kolizja odmiany z cechą
+  Bonebreaker w `data.spec`).
+
+## Drzewka 2.0 Mag: model balansu (2026-12-16, gałąź zespol/drzewka/mag-int, balansista)
+- Model (`tests/SkillModel.luau`): baza klasy drzewka = pień pierwszego kierunku do rzędu 24 (`BASE.Mage.treeLevel`; Mag:
+  Wir, Rozlew, Hordy, Ślad, Płaszcz). Wycenione haki Zagłady, Burzy, Pojedynkowicza i Egzekutora (`Hunt.tree*`, każdy
+  `-- mirrors`); bez efektu na manekinie w `HOOKS_NONE`. Poprawka modelu: broń Maga podaje żywioł, więc warianty węzłów
+  ELEMENT działają (wcześniej zawsze wartości bazowe).
+- Silnik: Piętno (ogień) przedłuża podpalenie tylko w jego ostatniej sekundzie (`Skills/Tree/Arcanist.watch`). Przedłużanie
+  co sekundę trzymało niespłaconą resztę na pełnym czasie, więc każde nowe podpalenie (`EffectStack.accumulate`) dodawało
+  się na stałe i rosło bez limitu (Arkanista z ogniem: x13 obrażeń na 1 celu).
+- Buildy wzorcowe Arkanisty: główna gałąź to Pojedynkowicz (Kontrzaklęcie), a Egzekutor jest boczny. Ostatnia Kropla
+  blokuje regenerację (T-SK4: decyzja właściciela niżej; boss Arkanisty gra już Egzekutora). Niszczyciel z żywiołem bierze
+  Płaszcz, a Exp Kaskadę (0,1). Exp rzuca też drugie czary pul (Fala Płomieni, Grad, Uderzenie Pioruna).
+- Liczby (`tools/balance_reasons.luau`, 2026-12-16):
+  - koszt Deszczu Meteorów, Zamieci i Nawałnicy x0,5, Kataklizmu 220 → 120 (S147 podniósł je pod zwroty Kaskady, a
+    Apokalipsa ją wyłącza);
+  - `manaCost.Mage` 45/50/55/60/70/100 = 1,22/1,41/1,47/1,5/1,6/1,95;
+  - `ARCANE_CHARGES.cost` 4,3 → 8;
+  - Odzysk 15 → 5;
+  - Kontrzaklęcie 25 → 65 (5B x0,88, 10A +15; 5A i 10B w `R4_UTILITY`);
+  - Głębokie Zamrożenie 45 → 60;
+  - przełomy R4: Wyładowanie, Wir, Mroźna Nova, Spopielenie, Pożoga, Pirobuch.
+  Wszystkie T-SK4 asertowane (S147, regiony, G10) w paśmie.
+- Fixture 1–20: nowa baza 2026-12-16 tylko w kluczach Maga i drużynach Grimroka bez wsparcia (dwa buildy Maga): 530
+  zmian i 64 nowe wpisy. Przyczyny to Wir i Wyładowanie od 10, baza = pień Niszczyciela i brak starych pasywek. 301
+  wpisów `ALLOWED_1_20_DIFFS` tych kluczy usunięto (wchłonięte przez fixture).
+- Decyzje właściciela 2026-12-16 (wykonane, cele pasm niezmienione; liczby w `tools/balance_reasons.luau`):
+  - Strażniki T-SK1/T-SK2/T-SK3 klas na drzewkach 2.0: odniesieniem jest maksimum wartości z poziomu bazowego (45 / 70)
+    i każdego poziomu 45–100 z tą samą liczbą wydanych punktów drzewka co sprawdzany poziom (`SkillModel.guardRef`,
+    `guardRefLevels`; punkty co 4 poziomy). Progi bez zmian; stare klasy dalej porównują tylko z 45 / 70.
+  - Ostatnia Kropla zostaje. T-SK4 buildu z nią liczy dochód many tylko z Inwokacji i Odzysku
+    (`SkillModel.evocationIncome`, regeneracja 0). Build wzorcowy boss Arkanisty gra Egzekutora (Strumień, Ostatnia
+    Kropla od 72; `executorNodes`, `EXECUTOR_ROTATION`). `lastDropMax` 60 → 5 s, Studnia Many 8 → 55: T-SK4 skończone,
+    1,46 / 1,36 / 1,26 na 72 / 84 / 100 (wiersz arcanistBoss tylko w raporcie, jak przed zmianą: 1,34–1,67).
+    Dłuższy Strumień (≥ 12 s, T-SK4 2,0–2,4) łamie T1 elementalSpark ogień L100 (0,026 przy paśmie 0,04–0,06), R4
+    Strumienia i Vaelgrath 3 graczy (> 5,0 min), mniej many łamie Vaelgratha. Odzysk zostaje 5% (wspólny dla wszystkich
+    buildów Arkanisty; więcej psuje ich T-SK4).
+  - Piętno lodu / błyskawicy daje czarom w jeden cel +8% / +3% (`single`, hak `singleDamage`); Pierścień Skupienia 25 → 90.
+  - `Skills.effective` sumuje `lingering` tego samego rodzaju (pct suma, czas maks.): Niebo w Ogniu + Kataklizm 10A
+    (34 → 70%) = 90%.
+  - Pozostałe liczby: Spopielenie koszt 45 → 38 i ogłuszenie 1 → 1,5; Strumień 5A przyrost 4,37 → 3,8; Głębokie
+    Wychłodzenie 4 → 6 s; węzły rangi 5 Iskry Ognia / Błyskawicy / Lodowego Odłamka 115 / 170 / 130 → 99 / 149 / 111;
+    Iskra Żywiołów podpalenie 80 → 78%; w obu buildach ognia Spopielenie wcześniej.
+  - Model: baza klasy drzewka = pierwszy kierunek, pierwszy węzeł każdego rzędu do `treeLevel` (Mag 24; wcześniej oba
+    węzły rombu). Silnik 958c4bb9: rzędy 30 (mosty, `bridgeMax` 1, `bridgeOnly`) i 88 (polish z dwoma węzłami = romb)
+    w docelowej postaci, okno K bierze nazwę / glif węzła i opis broni podgałęzi z widoku.
+  - Otwarte: Łąki L13 eliteEncounter Maga z węzłami 1,254 (≤ 1,25). FightSim liczy tylko płaskie / % staty pasywek, a
+    drzewko 2.0 nie ma ich do 13, więc wiersz z węzłami = wiersz bez węzłów (wyjątek pancerza 2026-12-11). Na main stare
+    pasywki dawały 1,217. Liczbami drzewka nie da się tego zmienić: potrzebna pasywka ze statem w rzędzie ≤ 12 albo
+    wyjątek dla wiersza z węzłami.
 
 ### Łowca A P4: Sokół Towarzysz i Nurkuj (2026-12-15)
 - Łowca A P4 (Sokolnik): stały sokół (hook `falconCompanion`) wylatuje tylko w walce (skan co 1 s), odlatuje 5 s po
@@ -7643,6 +7727,81 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
 - Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
   wnętrza.
+## Q-pierwsza-godzina (2026-12-16, audyt questy R01 pierwsza-godzina, SPOJNE §9)
+- Mira od 2. minuty: po napadzie schodzi na plac i odprowadza do bramy (`portal.companion` follow w mieście), prawdziwa
+  Mira czeka za bramą. Haczyk w 4.–5. minucie: oszronione truchło wilka (`firstHunt` + `use frost_carcass`, scena).
+- Mikstura nie w mieście: `healer` = sama rozmowa z Lekarką Hedwigą (dawniej Mirela, myliła się z Mirą); pierwsza
+  mikstura w `wolves` (wilki gryzą) + podpowiedź samouczka przy HP < 60%.
+- Pakiet odmrożenia 1–20: nowy `wolfAlpha` (7, Basior `packLeader`, waga 1,5), `banditOrders` = Herszt `miniboss`
+  (12, bez 25% dropu), zabij-N −30% (wilki 6, dziki 7, bandyci 9, gobliny 10); wpisy ALLOWED_1_20_DIFFS i powody w księdze.
+- Latarnia wędrowca na plecy (nagroda poz. 5) nie powstała: nie ma rodzaju kosmetyku „plecy” (patrz SESJE).
+## Q-nagrody (2026-12-16)
+- 2026-12-16 Q-nagrody (audyt questy R01 nagrody.md, decyzje właściciela): fabuła od poz. 16 daje przedmiot klasy do
+  wyboru 1 z 3 co 4–5 questów (`Main.GEAR_STEPS`, Unikat jak łuk poboczny), ostatni quest każdego rozdziału heroik 1 z 3
+  (`Main.chapterEnd`); rzadkości ze wspólnego `Config.SideQuest.choiceRarity`. Złoto i EXP bez zmian (G9 / T-EC5 nietknięte).
+- 2026-12-16 Q-nagrody: koniec rozdziału = pełnoekranowa karta `Config.Quest.chapterCardSeconds` (5 s, „Pomiń”) po
+  scenkach oddania; tytuły rozdziałów I–III na postać (`chapter_1..3`, IV = Smokobójca, finał = Piastun Wiosny); Kronika
+  krainy = rama portretu na konto (`frame_region_<kraina>`, `obtain.region`), tytuł krainy z Q-poboczne zostaje na postaci.
+- 2026-12-16 Q-nagrody: oddanie poza oknem rozmowy (zlecenia dnia/tygodnia, łowy na bossa, quest bez otwartego okna) =
+  baner nagrody „+X% poziomu” + złoto/przedmioty zamiast toastu; w oknie rozmowy nagrodę pokazuje okno (Q-dialogi).
+
+## Q-otwarty-swiat (2026-12-16)
+- Punkty questów stoją na nazwanych miejscach `Data/QuestPlaces` (67: 56 punktów + 11 tras eskort); dane trzymają `at`
+  i x/z wyliczone przy wczytaniu, więc gra się nie zmienia; czytelnicy biorą najpierw `at` (`Logic/QuestPlace`).
+- Kotwice `use` (`Data/Areas`) zostają w plikach krain (wątek świata): narzędzie je tylko wypisuje (88 ze 122 na gołych x/z).
+- Przesunięcie miejsca zawsze z poprawką `BEFORE` w `tests/questplace.spec` (nic nie przesuwa się po cichu).
 - walka/scalenie (4. scalenie, Kuźnia i Dziedziniec z Blendera): typy pod luau-lsp: listy `collide` generowanych modeli
   jako `{ any }` (też w `tools/kit/town_models.py`), `Town/models` jako `{ any }` zwracane jako `{ TownModelPlace }`,
   `Town.TownModelGeo` eksportowany, `base: string` w `Util/TownModels`.
+- Q-integracja 3 (2026-12-16, scalenie Q-pierwsza-godzina + Q-nagrody + Q-otwarty-swiat + walka/scalenie): start Miry
+  na placu (`portal`) = miejsce `city.miraPlaza` (kapitan +12/+6, dawne -28, 12), podpowiedź „gdzie” z `wolfAlpha` =
+  `meadows.stonecircle`; `firstHunt` ma truchło z Q-pierwsza-godzina i EXP 0,65 z walka-E; `MONSTER_EXP_MUL` 7–9
+  przeliczone, `ALLOWED_1_20_DIFFS` z `quest_budget allowed`.
+- Q-integracja 3: `WorldEvents.reward.expKills` 8,6 → 8,1 (reguła S101 ≤ 3 % poziomu, najgorzej L9 Mag 2,97 %, bo
+  `MONSTER_EXP_MUL` 7–9 spadł po Q-pierwsza-godzina); `wolfAlpha` daje Małe mikstury (Średnie od 10, walka-E).
+
+
+### Łowca A P8: balans drzewka Łowcy i model (2026-12-16)
+- Model (`tests/SkillModel`, sekcja „Hunter A (P8)”) zna Skupienie, Pęd, Sidło Łowcy, stałego Sokoła i Nurkuj, Trofea,
+  hooki Snajpera `marks*`, jadu Trapera `venom*` i Sokolnika (każdy wpis „mirrors <plik>”); podstawa klasy z drzewkiem
+  2.0 = bez węzłów; nowe miary `dotShareGroup`, `bossSingle`. Buildy: Kłusownik bez Wybuchu Jadu (zabiera trucizny),
+  Przewodnik Szybki Znak, Truciciel bez otwierania Sidłem.
+- Strojenie (powody w `tools/balance_reasons.luau`, sesja 2026-12-16; odstępstwa od lowca/A/PROJEKT §1–3): Skupienie
+  1,55 s, +10% (kusza +8%), przebicie 3; Słaby Punkt +1% do 5; Samotny Wilk +5%; Jeden Strzał ×1 z pewnym krytykiem,
+  inne −2%; Dobicie ×1,15; Zabójczy Grot ×1,2; Królewska Strzała pancerz −10%; Zatrute Ostrza 30%; Plaga −10%;
+  Dobijający Jad ×3; Toksyczna Chmura 6 s co 0,5 s; Wybuch Jadu 20%/ład.; Wybuchowe Sidła 30% (tylko złapani); uderzenie
+  sokoła 30%; przełomy R4 kilku umiejętności Łowcy (`Data/Skills/Hunter`, komentarze „Hunter A P8”).
+- Pasma: wiersz R9 „kusza: udział obrażeń w czasie” mierzy Truciciela kuszą (od P6a build gra łukiem); na raport z
+  powodem (GLOBAL_REPORT_ONLY / S147_REPORT / S91_REPORT, sesja 2026-12-16): T-SK3/r3 Kłusownika 70/100 i strażniki
+  T-SK3 (gałąź Sidlarza dokłada obszar), R1/T-SK1/T-SK2 Trapera i Zwiadowcy wobec L20 (Zatrute Ostrza jadą na
+  umiejętnościach), trapper.single L100, T2 Snajpera 45/70/100 i Trapera 45 (obszar pul), T1 Kolce Jadowe (cecha poza
+  P8), R9 Truciciela kuszą na 70 (Wybuch Jadu; z Paraliżem 0,29), S91 Trapera z łukiem na 20 (1,016). Martwy wyjątek
+  S91 Trapera z kuszą usunięty (znów asertowany). Różnice 1–20 Łowcy w `ALLOWED_1_20_DIFFS`: 24 nowe, 56 zaktualizowanych, 12 martwych usuniętych.
+- Wynik (model, build wzorcowy; DPS = 1 cel 60 s, boss = 1 cel na bossie, farma = s na pakiet grindu, mniej = szybciej):
+
+| Podgałąź (broń) | L40 DPS / boss / farma | L60 | L82 | L100 |
+|---|---|---|---|---|
+| Królobójca (długi łuk) | 1766 / 1804 / 425 s | 4016 / 4112 / 402 | 8387 / 8617 / 374 | 12329 / 12630 / 386 |
+| Łowca Elit (długi łuk) | 1743 / 1743 / 438 | 3880 / 3880 / 447 | 7783 / 7783 / 366 | 6996 / 16346 / 641 |
+| Kłusownik (kusza) | 1432 / 1432 / 263 | 3139 / 3139 / 288 | 6382 / 6380 / 279 | 10000 / 9991 / 333 |
+| Truciciel (łuk) | 1351 / 1351 / 342 | 3338 / 3338 / 299 | 6803 / 6803 / 297 | 8463 / 8463 / 361 |
+| Przewodnik (łuk) | 1502 / 1502 / 364 | 3179 / 3179 / 379 | 6098 / 6098 / 453 | 9058 / 9058 / 533 |
+| Tropiciel (kusza) | 1215 / 1215 / 412 | 2699 / 2699 / 416 | 5437 / 5437 / 441 | 7913 / 7913 / 523 |
+
+- Cele §7: Królobójca / Truciciel z ★ Jadem Bazyliszka (kusza) na bossie 1,04 (L60), 0,99–1,02 (L82), 0,99–1,08
+  (L100) — w ±10%; Bazyliszek z łuku słabszy (Królobójca 1,23× na 100). Farma Przewodnika / średnia pozostałych 1,00 /
+  0,95 / 0,75 / 0,79 (L40/60/82/100; wobec podgałęzi bez Trapera 1,17 / 1,11 / 0,86 / 0,93) — na 82–100 poniżej ~0,85,
+  bo Traper to specjalista farmy; Tropem Rannego i Okrzyk Nagonki poza modelem solo. Wady ★: Jeden Strzał −2% (słaba),
+  Pole Śmierci −25% poza pierścieniem, Plaga −10%. Farma po scaleniu walki z main (krótszy grind wszystkich).
+- Q-zasadzki (2026-12-16): typ zasadzki to rozszerzenie eskorty (`escort` z `ambush` / `wagon`, `Talk.ambushed`/`Talk.ambush`),
+  nie nowy typ kroku: prowadzi Logic/Companion, walkę prowadzi `AmbushService` (jedna na punkt i serwer, wspólna dla graczy
+  w pobliżu), liczby w `Data/AmbushRules` (fale 4 + 2/gracza, max 12; wrogowie poziom questa +1..+2; połowa fali bije wóz).
+- Q-zasadzki: porażka (wóz/NPC 0% albo gracz > 60 studów przez 20 s) = powrót do ostatniego punktu kontrolnego (ostatni
+  minięty `via`, nigdy za niewygraną zasadzką), bez kary; wygrane zasadzki tylko w runtime (relog = od startu albo od miejsca
+  gracza na trasie, zasadzka odpala się wtedy od razu). Punkty kontrolne tylko w eskortach z zasadzką (pozostałe linie `back`
+  nazywają start).
+- Q-zasadzki: każdy prowadzący zwalnia na zakrętach (`Config.Companion.turnMin/turnAngle/turnLook`), czeka od 25 studów
+  (`leadWait` 26 -> 25); wóz nie skacze przed gracza (`smooth`) i jedzie najwyżej `speedMatch`.
+- Q-zasadzki: `banditRoad` = wóz kupców z Mirą od kamienia mapy Kupieckiego Traktu, zasadzka na rozstajach (2 fale,
+  zwiadowca ucieka do obozu); `side_ash_king` = Ezra osłaniany przed mumiami z piasku (2 fale) zamiast „zabij 8 mumii”.
+  Lucjan nie prowadzi wozu (jego wóz jest rozbity w łuku pobocznym).

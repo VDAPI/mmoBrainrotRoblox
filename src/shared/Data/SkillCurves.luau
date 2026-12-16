@@ -108,14 +108,14 @@ return table.freeze({
 		-- S140 (the fire pool's R1 at 20 in the S91 band): Magic Bolt ranks 1-5 x0.92 (rank 5 174 -> 160), Fireball x0.94
 		-- (173 -> 162); rank 6 pinned
 		-- S142: Fire Bolt x0.72 at every rank (its burn stack, Logic/Burn): rank 5 160 -> 115, rank 6 x0.72
-		firebolt = table.freeze({ dmg = table.freeze({ [5] = 115, [6] = (BOLT5 + (255.7 - BOLT5) * 1 / 5) * 0.72 }) }),
+		firebolt = table.freeze({ dmg = table.freeze({ [5] = 99, [6] = (BOLT5 + (255.7 - BOLT5) * 1 / 5) * 0.72 }) }),
 		fireball = table.freeze({ dmg = table.freeze({ [5] = 162, [6] = BALL5 + (221.8 - BALL5) * 1 / 5 }) }),
 		-- S141 (DESIGN-18 §6.1): Ice Shard unlocks at 1 (was 6), its rank r + 1 comes near the old rank r's level: rank 5
 		-- (level 17) tuned for the ice pool's R1 at 20, rank 6 (level 21) keeps the old rank 5 (level 22)
 		-- S142: rank 5 80 -> 130 (Fire Bolt left the ice pool: Ice Shard is its only bolt again, ice 0.85-0.95 x fire)
-		iceShard = table.freeze({ dmg = table.freeze({ [5] = 130, [6] = SHARD4 + (213 - SHARD4) * 1 / 6 }) }),
+		iceShard = table.freeze({ dmg = table.freeze({ [5] = 111, [6] = SHARD4 + (213 - SHARD4) * 1 / 6 }) }),
 		-- S142 (DESIGN-18 §6.1): Lightning Bolt like Fire Bolt's S91 knots (ranks <= 20 cut, rank 6 near rank 10)
-		lightningBolt = table.freeze({ dmg = table.freeze({ [5] = 170, [6] = 265 }) }),
+		lightningBolt = table.freeze({ dmg = table.freeze({ [5] = 149, [6] = 265 }) }),
 		-- S141: Frost Nova unlocks at 6 (was 18): rank 4 (level 18) keeps the old rank 1 (120), rank 5 (level 22) the old
 		-- rank 2
 		frostNova = table.freeze({ dmg = table.freeze({ [4] = 120, [5] = 120 + 21.3 / 9 }) }),

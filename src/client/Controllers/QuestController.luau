@@ -17,6 +17,7 @@ local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local QuestBoard = require(script.Parent.Parent.UI.Screens.QuestBoard)
 local QuestJournal = require(script.Parent.Parent.UI.Screens.QuestJournal)
+local QuestRewardBanner = require(script.Parent.Parent.UI.QuestRewardBanner)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
@@ -488,16 +489,28 @@ function QuestController.Start()
 		end
 	end)
 	-- S99: (titleKey, args?) the hunting contract title has arguments ("@key" values resolved)
-	Net.On("QuestCompleted", function(titleKey: string, args: any)
+	-- Q-nagrody: (titleKey, args?, reward?) with the reward summary (Logic/StoryRewards.Summary)
+	Net.On("QuestCompleted", function(titleKey: string, args: any, reward: any)
 		-- S111: ui.quest, the old placeholder while it has no sound
 		if not SfxController.Ui("ui.quest") then
 			Sounds.play("success")
 		end
-		-- Q-dialogi: a hand-in in the conversation shows its reward there (one message in one place)
-		if Fusion.peek(WindowManager.IsOpen("npc")) then
+		-- Q-dialogi: a hand-in in the conversation shows its reward there (one message in one place); Q-nagrody: a
+		-- notice paid elsewhere while the window is open still shows its banner
+		local inWindow = type(reward) ~= "table" or reward.window == true
+		if inWindow and Fusion.peek(WindowManager.IsOpen("npc")) then
 			return
 		end
 		local title = Text.now(titleKey, NotificationController.ResolveArgs(args))
+		-- Q-nagrody (nagrody.md problem 3): the reward banner instead of the plain toast; the chapter card follows a
+		-- chapter's end (ChapterCardController) and shows the reward itself
+		if type(reward) == "table" and type(reward.exp) == "number" then
+			local storyId = string.match(titleKey, "^quest%.(.+)%.title$")
+			if not (storyId and Quests.Main.chapterEnd(storyId)) then
+				QuestRewardBanner.show(title, reward)
+			end
+			return
+		end
 		Toast.push(Text.now("quest.completed", { title = title }), "success", 5)
 	end)
 end

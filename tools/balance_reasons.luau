@@ -118,6 +118,8 @@ local M = {
 		{ path = "Data/Paths/Cleric" },
 		{ path = "Data/Paths/Hunter" },
 		{ path = "Data/Paths/Mage" },
+		-- drzewka 2.0: the Destroyer's mechanic numbers (heavy spell threshold, Burst charges, chain radius)
+		{ path = "Data/Paths/DestroyerRules" },
 		{ path = "Data/Paths/Warrior" },
 		-- list / byId / byClass are the records of the class files (dumped there)
 		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass", "trees" } },
@@ -126,6 +128,8 @@ local M = {
 		{ path = "Data/QuestBudget" },
 		-- Q-typy-zadan: the level, population, credit and encounter rules of quest monsters (Logic/QuestSpawns)
 		{ path = "Data/QuestSpawnRules" },
+		-- Q-zasadzki: the ambushes on escorts (foe levels, wave sizes, the escorted body's health, fail rules)
+		{ path = "Data/AmbushRules" },
 		{ path = "Data/Quests/Boss" },
 		-- S99: RULES.penalty are the rotation weights of Logic/ContractGen (which area, not how much)
 		{ path = "Data/Quests/Contracts", omit = { "penalty" } },
@@ -133,7 +137,19 @@ local M = {
 		-- S101b: dialogue fields, not balance (answers, page variants, comment and companion-line counts, routes)
 		{
 			path = "Data/Quests/Main",
-			omit = { "choices", "recall", "barks", "companion", "pages", "via", "CHAPTERS", "chapterOf" },
+			-- Q-nagrody: chapterEnd / CHOICE_FROM shape the gear ladder (reward.choice), not an amount
+			omit = {
+				"choices",
+				"recall",
+				"barks",
+				"companion",
+				"pages",
+				"via",
+				"CHAPTERS",
+				"chapterOf",
+				"chapterEnd",
+				"CHOICE_FROM",
+			},
 		},
 		{ path = "Data/Quests/Side", omit = { "choices", "recall", "barks", "companion" } },
 		{ path = "Data/Quests/Weekly" },
@@ -215,6 +231,8 @@ local M = {
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
 		["Data/Skills/Build"] = "sklejka",
+		-- drzewka 2.0: Data/Paths/Mage returns this table, so its numbers are dumped (and explained) as Paths/Mage
+		["Data/Paths/MageTree"] = "rekord",
 		["Data/HunterRules/init"] = "sklejka", -- Hunter A (P0): gathers the HunterRules modules, hook and skill ids
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
@@ -306,6 +324,7 @@ local M = {
 		["Data/ArenaPit"] = "geometria", -- S127: the arena server map (sand, stands, start points)
 		["Data/BodyGroups"] = "reguły", -- owner 2026-11-10: which bodies collide (players, monsters, their blockers)
 		["Data/Portals"] = "świat",
+		["Data/QuestPlaces"] = "świat", -- Q-otwarty-swiat: named places of the quest steps (map points, no numbers)
 		["Data/Npcs"] = "świat",
 		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
@@ -768,6 +787,10 @@ local M = {
 			},
 		},
 		["ItemTraits:byId.elementalSpark.params.burnPct"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 80 -> 78 (T1 fire Spark on the Executor boss Arcanist at 70: 0.0601 over 0.060)",
+			},
 			{
 				session = "S88",
 				why = "C5: burn 30 -> 80 % of the hit: Spark fire 0.016-0.018 -> 0.043-0.049 (mana, group; the chance 35 sits at onHitChanceCap from Legendary)",
@@ -1613,11 +1636,19 @@ local M = {
 				session = "S90",
 				why = "-0.5 -> -0.44: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[10].nodes[arcanist_archmage].values.archmage[2]"] = {
 			{
 				session = "S90",
 				why = "-1.5 -> -1.31: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[10].nodes[arcanist_masterMind].values.masterMind[1]"] = {
@@ -1625,11 +1656,19 @@ local M = {
 				session = "S90",
 				why = "4 -> 5.6: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[10].nodes[arcanist_masterMind].values.masterMind[2]"] = {
 			{
 				session = "S90",
 				why = "12 -> 16.9: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[4].nodes[arcanist_fullDischarge].values.fullDischarge[2]"] = {
@@ -1637,11 +1676,19 @@ local M = {
 				session = "S90",
 				why = "10 -> 9.9: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[5].nodes[arcanist_might].values.might[1]"] = {
 			{
 				session = "S90",
 				why = "1 -> 0.3: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[5].nodes[arcanist_might].values.might[2]"] = {
@@ -1649,11 +1696,19 @@ local M = {
 				session = "S90",
 				why = "3 -> 1: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[5].nodes[arcanist_reclaim].values.reclaim[1]"] = {
 			{
 				session = "S90",
 				why = "0.1 -> 0.035: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[5].nodes[arcanist_reclaim].values.reclaim[2]"] = {
@@ -1661,11 +1716,19 @@ local M = {
 				session = "S90",
 				why = "0.3 -> 0.105: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[6].nodes[arcanist_mounting].values.mounting[1]"] = {
 			{
 				session = "S90",
 				why = "0.5 -> 0.17: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[6].nodes[arcanist_mounting].values.mounting[2]"] = {
@@ -1673,11 +1736,19 @@ local M = {
 				session = "S90",
 				why = "1.5 -> 0.52: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[7].nodes[arcanist_invocation].values.invocation[1]"] = {
 			{
 				session = "S90",
 				why = "5 -> 3.9: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[7].nodes[arcanist_invocation].values.invocation[2]"] = {
@@ -1685,11 +1756,19 @@ local M = {
 				session = "S90",
 				why = "15 -> 11.7: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[9].nodes[arcanist_rending].values.rending[1]"] = {
 			{
 				session = "S90",
 				why = "0.5 -> 0.84: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[9].nodes[arcanist_rending].values.rending[2]"] = {
@@ -1697,11 +1776,19 @@ local M = {
 				session = "S90",
 				why = "1.5 -> 2.53: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[9].nodes[arcanist_well].values.well[1]"] = {
 			{
 				session = "S90",
 				why = "-0.25 -> -0.12: F3: the drain stays above 0 after the S90 drain 0.73 (Deep Well takes half of it, as before)",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[9].nodes[arcanist_well].values.well[2]"] = {
@@ -1709,11 +1796,19 @@ local M = {
 				session = "S90",
 				why = "-0.75 -> -0.37: F3: the drain stays above 0 after the S90 drain 0.73 (Deep Well takes half of it, as before)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[10].nodes[destroyer_flow].values.flow[1]"] = {
 			{
 				session = "S90",
 				why = "-3 -> -1.2: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[10].nodes[destroyer_flow].values.flow[2]"] = {
@@ -1721,11 +1816,19 @@ local M = {
 				session = "S90",
 				why = "-9 -> -3.7: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[10].nodes[destroyer_grit].values.grit[1]"] = {
 			{
 				session = "S90",
 				why = "4 -> 1.4: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[10].nodes[destroyer_grit].values.grit[2]"] = {
@@ -1733,11 +1836,19 @@ local M = {
 				session = "S90",
 				why = "12 -> 4.2: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[5].nodes[destroyer_might].values.might[1]"] = {
 			{
 				session = "S90",
 				why = "2 -> 4: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[5].nodes[destroyer_might].values.might[2]"] = {
@@ -1745,11 +1856,19 @@ local M = {
 				session = "S90",
 				why = "6 -> 12: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[5].nodes[destroyer_tempered].values.tempered[1]"] = {
 			{
 				session = "S90",
 				why = "4 -> 2.3: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[5].nodes[destroyer_tempered].values.tempered[2]"] = {
@@ -1757,11 +1876,19 @@ local M = {
 				session = "S90",
 				why = "12 -> 6.8: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[5].nodes[destroyer_veins].values.veins[1]"] = {
 			{
 				session = "S90",
 				why = "10 -> 4.4: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[5].nodes[destroyer_veins].values.veins[2]"] = {
@@ -1769,11 +1896,19 @@ local M = {
 				session = "S90",
 				why = "30 -> 13.1: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[6].nodes[destroyer_frail].values.frailDmg[1]"] = {
 			{
 				session = "S90",
 				why = "2 -> 2.7: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[6].nodes[destroyer_frail].values.frailDmg[2]"] = {
@@ -1781,11 +1916,19 @@ local M = {
 				session = "S90",
 				why = "6 -> 8: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[7].nodes[destroyer_wrath].values.wrath[1]"] = {
 			{
 				session = "S90",
 				why = "1 -> 1.15: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[7].nodes[destroyer_wrath].values.wrath[2]"] = {
@@ -1793,11 +1936,19 @@ local M = {
 				session = "S90",
 				why = "3 -> 3.44: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[9].nodes[destroyer_raging].values.raging[1]"] = {
 			{
 				session = "S90",
 				why = "0.5 -> 0.49: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[9].nodes[destroyer_raging].values.raging[2]"] = {
@@ -1805,17 +1956,29 @@ local M = {
 				session = "S90",
 				why = "1.5 -> 1.47: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[9].nodes[destroyer_swift].values.swift[1]"] = {
 			{
 				session = "S90",
 				why = "0.93 -> 0.935: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[9].nodes[destroyer_swift].values.swift[2]"] = {
 			{
 				session = "S90",
 				why = "0.8 -> 0.814: F2: destroyerExp area 60 s x base 1.20-1.45, destroyerBoss 1.05-1.20, T-SK4 2.0-2.8 (ROZWOJ 12.7); rows 4-11 node",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["SkillCurves:knots.aimedShot.dmg[5]"] = {
@@ -1870,6 +2033,10 @@ local M = {
 			{
 				session = "S90",
 				why = "30 -> 21: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (10A vs 10B) with Dead Eye and Focus in the fight",
 			},
 		},
 		["Skills/Hunter:[aimedShot].values.dmg[2]"] = {
@@ -1949,11 +2116,19 @@ local M = {
 				session = "S90",
 				why = "15 -> 14: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with the permanent falcon (the second bird is measured alone)",
+			},
 		},
 		["Skills/Hunter:[falcon].breakpoints[10].b.splash.pct"] = {
 			{
 				session = "S90",
 				why = "50 -> 10: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with the permanent falcon (the second bird is measured alone)",
 			},
 		},
 		["Skills/Hunter:[falcon].cooldown"] = {
@@ -1997,6 +2172,10 @@ local M = {
 				session = "S90",
 				why = "50 -> 18: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (10A vs 10B) with Focus charges",
+			},
 		},
 		["Skills/Hunter:[heartseeker].breakpoints[5].a.values.dmg"] = {
 			{
@@ -2008,6 +2187,10 @@ local M = {
 			{
 				session = "S90",
 				why = "60 -> 11: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (5A vs 5B) beside Focus's pierce (the larger counts)",
 			},
 		},
 		["Skills/Hunter:[heartseeker].cooldown"] = {
@@ -2055,6 +2238,10 @@ local M = {
 				why = "25 -> 14: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
 			{ session = "S147", why = "+14 -> +6: R4 of 10A 0.34 -> 0.19 with the base 12-14" },
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Killing Field's ring",
+			},
 		},
 		["Skills/Hunter:[snarefield].breakpoints[5].b.values.vuln"] = {
 			{
@@ -2109,6 +2296,10 @@ local M = {
 				why = "40 -> 19: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
 			},
 			{ session = "S147", why = "19 -> 21: R4 of 10A 0.166 -> 0.18 with the lower dmg (|A - B| <= 0.05)" },
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
+			},
 		},
 		["Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison"] = {
 			{
@@ -2312,6 +2503,12 @@ local M = {
 				why = "3 -> 1.05: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7)",
 			},
 		},
+		["Skills/Mage:[counterspell]*"] = {
+			{
+				session = "2026-12-15",
+				why = "new skill of the Mage tree A (Arcanist / Duelist row 40, zespol/drzewka/mag/WDROZENIE.md): a fast bolt 45-70% (a utility shot, under Arcane Discharge 57-69% with charges), cooldown 14 s, cost 25; its hit breaks a channel / aim / cast and locks it 3 s; 5A +1 s lock / 5B cooldown x0.8, 10A +25 dmg / 10B 50% cooldown back on a landed interrupt. Not on any bar before Data/Paths/Mage switches to MageTree",
+			},
+		},
 		["Skills/Mage:[arcaneTorrent].breakpoints[10].a.values.dmg"] = {
 			{
 				session = "S90",
@@ -2325,6 +2522,10 @@ local M = {
 			},
 		},
 		["Skills/Mage:[arcaneTorrent].breakpoints[5].a.values.growth"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 4.37 -> 3.8 (R4 5A 0.184 -> 0.160 on the Executor boss build at 100)",
+			},
 			{
 				session = "S90",
 				why = "1 -> 4.37: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
@@ -2355,6 +2556,10 @@ local M = {
 			},
 		},
 		["Skills/Mage:[cataclysm].breakpoints[10].a.lingering.pct"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 34 -> 70 (one zone with Skyfire: Logic/Skills merges two zones of a kind; R4 10A 0 -> 0.18, |A - B| 0.004)",
+			},
 			{
 				session = "S90",
 				why = "25 -> 34: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
@@ -2667,9 +2872,17 @@ local M = {
 				session = "S90",
 				why = "-4 -> -1.15: the charge surcharge 15 -> 4.3 (F4); Cool Head keeps its share (4 / 15)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[6].nodes[arcanist_coolHead].values.coolHead[2]"] = {
 			{ session = "S90", why = "-12 -> -3.44: the same share (12 / 15) of the S90 surcharge 4.3" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		-- S91: levels 1-20 retuned and frozen (docs/SESJE.md S91; model: tests/Balance.luau, tests/SkillModel.luau)
 		["Bosses:byId.grimrok.hpMul"] = {
@@ -2722,9 +2935,17 @@ local M = {
 				session = "S91",
 				why = "10 -> 9: list S90 (row 3 owned by S91): Przeciążenie T-SK4 2.84 / 2.85 -> 2.77 / 2.78 at 45 / 100 (band 2.6-2.8, ROZWOJ 12.7)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[3].nodes[arcanist_overload].values.overloadCost[2]"] = {
 			{ session = "S91", why = "30 -> 27: the same (cost +30 -> +27 %)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Quests/Main:byId.gearUp.reward.exp"] = {
 			{
@@ -2854,6 +3075,10 @@ local M = {
 		},
 		["Skills/Hunter:[doubleShot].breakpoints[5].b.mul.cooldown"] = {
 			{ session = "S91", why = "0.7 -> 0.87: E5 R4 of 5B 0.50 -> 0.17 at 20 / 45 / 70 / 100 (band 0.08-0.17)" },
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (5A vs 5B) with the Focus charge in the cooldown window",
+			},
 		},
 		["Skills/Mage:[firebolt].values.dmg[1]"] = {
 			{
@@ -2976,6 +3201,10 @@ local M = {
 			{ session = "S91", why = "176.7 -> 150 (x0.85, R1 Mage builds at L20)" },
 		},
 		["SkillCurves:knots.iceShard.dmg[5]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 130 -> 111 (rank 5: the ice Arcanist at 20 within 0.95 x fire after the Brand's single-target bonus)",
+			},
 			{ session = "S91", why = "new, 182.72 pinned (rank 5 before S91)" },
 		},
 		["SkillCurves:knots.chainLightning.dmg[3]"] = {
@@ -6487,6 +6716,10 @@ local M = {
 		},
 		["SkillCurves:knots.firebolt.dmg[5]"] = {
 			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 115 -> 99 (rank 5, levels 18-22 only: the fire Arcanist at 20 under the lightning one / 1.1, S91 r1 and S147 r9)",
+			},
+			{
 				session = "S142",
 				why = "160 -> 115: Fire Bolt x0.72 at every rank with its new burn stack (S142, Logic/Burn: the fire weapon's adaptive burn became the fire school's burn, a stack pays 30 % of each hit): the fire variants' R1 at 20 2.38 / 2.44, lightning 1.11-1.14 x fire on one target at 20-70",
 			},
@@ -6593,11 +6826,19 @@ local M = {
 				session = "S140",
 				why = "the moved skill nodes replaced (Elemental Echo, Elemental Surge), Elementalist 3 ranks, the points of 10-14 in the Arcanist's row 1 (Ward, Precision 2), Grit 2, no Tempered; the fire variant destroyerFire (staff, fire, ranks order)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].reference*"] = {
 			{
 				session = "S140",
 				why = "Arcane Ward and Quick Discharge for the moved skill nodes, Arcane Mind 3 ranks, Will 3 -> 1; the fire variant arcanistFire (runestaff, fire, ranks order)",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[1].nodes[destroyer_elementalist]*"] = {
@@ -6605,14 +6846,26 @@ local M = {
 				session = "S140",
 				why = "the skill node of Elementalist became a 3-rank passive node (elementDamage 3 / 9 / 15 = the old ranks 1 / 3 / 5)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[7].nodes[destroyer_meteorStorm]*"] = {
 			{ session = "S140", why = "Wrath of Elements left the Destroyer for the fire pool (U, Rain of Meteors)" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[7].nodes[destroyer_echo]*"] = {
 			{
 				session = "S140",
 				why = "new, one rank in place of the skill node: Elemental Vortex strikes once more for 100 % of a wave",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[destroyer].rows[7].nodes[destroyer_wrath]*"] = {
@@ -6620,26 +6873,50 @@ local M = {
 				session = "S140",
 				why = "Storm's Wrath shortens Elemental Vortex now (cooldown 12 s): 1.15-3.44 -> 0.3-0.9 s per enemy",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[10].nodes[destroyer_focus]*"] = {
 			{ session = "S140", why = "Focus is the Mage's common C4 now" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[10].nodes[destroyer_surge]*"] = {
 			{ session = "S140", why = "new, one rank in place of Focus: +3 % area damage on 2+ enemies" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[destroyer].rows[10].nodes[destroyer_grit].maxRank"] = {
 			{
 				session = "S140",
 				why = "3 -> 2 (the same top value): one whole direction stays within 50 points with Elementalist's 3 ranks",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[1].nodes[arcanist_manaShield]*"] = {
 			{ session = "S140", why = "Mana Shield is the Mage's common C2 now" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[1].nodes[arcanist_ward]*"] = {
 			{
 				session = "S140",
 				why = "new, one rank in place of Mana Shield: +3 % max HP (no mana or damage change: T-SK4 and 1-20 stay)",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		["Paths/Mage:[arcanist].rows[5].nodes[arcanist_will].maxRank"] = {
@@ -6647,17 +6924,33 @@ local M = {
 				session = "S140",
 				why = "3 -> 2 (the same top value): one whole direction stays within 50 points with Arcane Mind's 3 ranks",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[7].nodes[arcanist_evocation]*"] = {
 			{ session = "S140", why = "Evocation is the Mage's common C3 now" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[7].nodes[arcanist_quickening]*"] = {
 			{ session = "S140", why = "new, one rank in place of Evocation: Arcane Discharge's cooldown x0.85" },
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].rows[10].nodes[arcanist_arcaneMind]*"] = {
 			{
 				session = "S140",
 				why = "the skill node of Arcane Mind became a 3-rank passive node (the old ranks 1 / 3 / 5)",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		-- S141 (DESIGN-18 §6.1): the Mage's ice pool (Logic/Chill)
@@ -6770,11 +7063,19 @@ local M = {
 				session = "S141",
 				why = "new: the Destroyer with an ice weapon (staff, ice, the ice pool alone; rank order, area B options)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].reference[arcanistIce]*"] = {
 			{
 				session = "S141",
 				why = "new: the Arcanist with an ice weapon (runestaff, ice, the ice pool alone; rank order, B options)",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		-- S142 (DESIGN-18 §6.1): the Mage's lightning pool (Logic/Shock), the end of the transitional Mage
@@ -6925,11 +7226,19 @@ local M = {
 				session = "S142",
 				why = "new: the Destroyer with a lightning weapon (staff, lightning, the lightning pool alone; rank order, area A options)",
 			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
+			},
 		},
 		["Paths/Mage:[arcanist].reference[arcanistLightning]*"] = {
 			{
 				session = "S142",
 				why = "new: the Arcanist with a lightning weapon (runestaff, lightning, the lightning pool alone; rank order, B options)",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the old Mage paths and their builds are replaced by Data/Paths/MageTree (Data/Paths/Mage returns it)",
 			},
 		},
 		-- S143 (DESIGN-18 §6.2): the Warrior's pools Sword and Shield (onehand) and Two-Handed (twohand), the common
@@ -7386,6 +7695,10 @@ local M = {
 				session = "S144",
 				why = "5A 21 -> 15: R4 on the Crossbow's Trapper (stacks and poison nodes) 0.19 -> 0.14 (band 0.08-0.17)",
 			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
+			},
 		},
 		["Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison"] = {
 			{
@@ -7395,6 +7708,10 @@ local M = {
 			{
 				session = "S144",
 				why = "10B 60 -> 28: R4 on the Crossbow's Trapper 0.45 -> 0.22 (band 0.17-0.28, |A - B| <= 0.05)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
 			},
 		},
 		["Skills/Hunter:[volley].unlock"] = { { session = "S144", why = "30 -> 26: A2 of the Bow" } },
@@ -7455,6 +7772,10 @@ local M = {
 			{
 				session = "S147",
 				why = "44 -> 135: the echo repeats the trap's hit, a third of what it was (R4 of 10A 0.06 -> 0.18-0.22)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 with Venom Tips 30%",
 			},
 		},
 		["Skills/Hunter:[agility].unlock"] = {
@@ -10109,6 +10430,42 @@ local M = {
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
+		["Skills/Mage:[elementalBurst]*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Mag: new Destroyer skill Elemental Burst (Storm row 40, 3 charges), PROJEKT A v2",
+			},
+		},
+		["Skills/Mage:[weaveRune]*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)",
+			},
+		},
+		["Skills/Mage:[wovenShields]*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)",
+			},
+		},
+		["Skills/Mage:[sealCage]*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)",
+			},
+		},
+		["Skills/init:RUNE*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)",
+			},
+		},
+		["BuffCategories:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)",
+			},
+		},
 		["Progression:partyFallenSeconds"] = {
 			{
 				session = "2026-12-15",
@@ -10233,10 +10590,22 @@ local M = {
 			},
 		},
 		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		["AmbushRules:*"] = {
+			{
+				session = "2026-12-16",
+				why = "zasadzki: escort ambushes: foes at quest level +1..+2, waves of 4 + 2 per extra player (max 12), half of them raid the escorted body (100 hp, 1.5 per blow every 2 s), a lost fight = back to the last checkpoint",
+			},
+		},
 		["QuestSpawnRules:*"] = {
 			{
 				session = "2026-12-15",
 				why = "typy-zadan: quest monsters at quest level +1..+3 (Elites +2..+3), 1.5 x N living targets in the goal area refilled every 3 s (+3 per extra player, max 18), quest credit for >= 10% of the damage, the pack / defence / trail / guardian / mini-boss encounter rules",
+			},
+		},
+		["Quests/Main:byId.banditRoad.objectives[1].*"] = {
+			{
+				session = "2026-12-16",
+				why = "zasadzki: banditRoad kill 12 bandits -> walk the merchants' wagon with Mira; at the bandit crossroads 2 waves of bandits (4 + 2 per extra player) jump out, a scout runs to the camp",
 			},
 		},
 		["Quests/Main:byId.iceWatch.objectives[2].*"] = {
@@ -10466,6 +10835,150 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "Łowca A P6e: Hunter's Eye, Thorn Rain, Exposed, Guardian Falcon and Snare Master's charges (lowca/A/PROJEKT §1-3); active only with their hooks",
+			},
+		},
+		["HunterRules/Focus:chargeTime"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Focus charges in 1.55 s (was 1): the trunk's basic-attack loop matches the S134 boss skill share and the Marksman bands (R7 1.17-1.35)",
+			},
+		},
+		["HunterRules/Focus:bonus"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: the Focus shot +10% (was 30): every Hunter has it from row 1, 30% put all Hunter builds over R7/R9 (lowca/A P8 model)",
+			},
+		},
+		["HunterRules/Focus:crossbowBonus"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: the crossbow's Focus shot +8% (was 50): bow and crossbow within T2 with the slower crossbow cadence",
+			},
+		},
+		["HunterRules/Focus:pierce"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Focus pierce 3 (was 50): Offense.pierce takes the larger of skill and Focus pierce, 50 erased the S3 pierce breakpoint (R4 heartseeker 5B)",
+			},
+		},
+		["HunterRules/Marksman:weakSpotPerStack"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Weak Spot +1% a stack (was 2): with Focus the Marksman's single target sat over marksman.base/R7",
+			},
+		},
+		["HunterRules/Marksman:weakSpotMax"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Weak Spot up to +5% (was 10), with the per-stack change",
+			},
+		},
+		["HunterRules/Marksman:loneBonus"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Lone Wolf +5% (was 15): always active in the solo model fight, the largest flat Marksman bonus",
+			},
+		},
+		["HunterRules/Marksman:oneShotMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: One Shot ×1 with its sure crit (was ×2.5): the crossbow S3 (cooldown 10) took ~3× the bow's (31) value, T2 marksman 0.12+; the keystone keeps the sure crit and the drawback",
+			},
+		},
+		["HunterRules/Marksman:oneShotOthers"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: One Shot's other skills −2% (was −25), paired with ×1 (the drawback stays felt in the skill rotation)",
+			},
+		},
+		["HunterRules/Marksman:finisherMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Finisher ×1.15 (was 1.5): the execute window with Dead Eye's 10A execute put the Kingslayer over Basilisk +10% on the boss",
+			},
+		},
+		["HunterRules/Marksman:deadlyMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Deadly Head ×1.2 (was 2): same reason as Finisher (boss target Basilisk ±10%)",
+			},
+		},
+		["HunterRules/Marksman:kingsArmor"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: King's Arrow armour shred 10% (was 20): the Kingslayer keystone on a boss within Basilisk ±10%",
+			},
+		},
+		["HunterRules/Trapper:tipPct"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Venom Tips 30% (was 12): the Poisoner's poison share (dotShareGroup) and the bow Trapper's damage over 0.85 of the other branches",
+			},
+		},
+		["HunterRules/Trapper:plagueDirectPenalty"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Plague −10% direct damage (was 35): the drawback stays felt, at 35 the Poisoner's L100 farm fell under 85%",
+			},
+		},
+		["HunterRules/Trapper:reaperMul"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Reaper ×3 (was 2): the Basilisk Poisoner's boss damage within Kingslayer ±10%",
+			},
+		},
+		["HunterRules/Trapper:cloudLife"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Toxic Cloud 6 s (was 4): the Poacher's group farm",
+			},
+		},
+		["HunterRules/Trapper:cloudTick"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Toxic Cloud ticks every 0.5 s (was 1), with cloudLife",
+			},
+		},
+		["HunterRules/Trapper:burstPerStack"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Venom Burst 20% a stack (was 12): it removes the poisons, at 12 the node was a net loss in every model fight",
+			},
+		},
+		["HunterRules/Snare:blastPct"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: kept equal to the Blast Snares node (30); the logic reads the node value",
+			},
+		},
+		["HunterRules/Falcon:strikePct"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: the permanent falcon's strike 30% (was 25): Falconer shortbow at L45 under scout.support 4.9",
+			},
+		},
+		["Paths/Hunter:directions[trapper].branches[snarer].rows[1].nodes[trapper_blastSnares].values.snareBlast"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: Blast Snares 30% (was 60), hits only the snare's caught targets: at 60 trapper.r3 and region T-SK3 out of band",
+			},
+		},
+		["Skills/Hunter:[heartseeker].breakpoints[10].a.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 (10A vs 10B) with Focus charges",
+			},
+		},
+		["Skills/Hunter:[huntersSnare].breakpoints[5].b.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 of the Trapper's direction skill (5A vs 5B)",
+			},
+		},
+		["Skills/Hunter:[falconDive].breakpoints[5].b.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "Łowca A P8: R4 of the Falconer's direction skill (5A vs 5B)",
 			},
 		},
 		["Skills/Hunter:[huntersSnare]*"] = {
@@ -10801,6 +11314,10 @@ local M = {
 				session = "2026-12-15",
 				why = "Q-fabula (questy R01 SPOJNE §1/§9): 24 story quests inserted 16-100, every later index moves",
 			},
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina: wolfAlpha inserted at 7, every later index moves",
+			},
 		},
 		["QuestBudget:MONSTER_EXP_MUL*"] = {
 			{
@@ -10813,7 +11330,15 @@ local M = {
 			},
 			{
 				session = "2026-12-16",
+				why = "Q-pierwsza-godzina: regenerated after wolfAlpha (7), the bandit chief (12) and kill counts -30% in 1-14 (lune run tools/quest_budget.luau)",
+			},
+			{
+				session = "2026-12-16",
 				why = "walka/scalenie: regenerated after merging the quests of main with walka-E (expToNext x4.9, potion gifts below their new level moved to Medium); third decimal only (lune run tools/quest_budget.luau)",
+			},
+			{
+				session = "2026-12-16",
+				why = "Q-integracja 3: regenerated after merging Q-pierwsza-godzina (wolfAlpha 7, kill counts -30%) with walka-E (lune run tools/quest_budget.luau)",
 			},
 		},
 		["QuestBudget:TARGET.main"] = {
@@ -12215,6 +12740,148 @@ local M = {
 				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
 			},
 		},
+		["Paths/Mage:*"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance (owner 2026-12-16): Brand ice / lightning give single 8 / 3 % to single-target spells (S147 r9), Focus Ring 25 -> 90 (destroyer.single at 45), Last Drop lastDropMax 60 -> 5 s and Mana Well 8 -> 55 (T-SK4 of a Last Drop build counts only Evocation and Recoup, finite 1.26-1.46 at 72-100, report-only row; a longer Torrent breaks T1 elementalSpark L100, R4 Torrent and Vaelgrath 3-team, less mana breaks Vaelgrath), rows 30 / 88 back to bridges / polish (engine 958c4bb9); reference builds: the boss Arcanist plays the Executor, Combustion ranked earlier in both fire builds",
+			},
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the Mage moves to the new tree (Data/Paths/MageTree, variant A v2: Destroyer, Arcanist, Runist; 99 one-rank nodes costing 2-8); the old paths and their builds are replaced",
+			},
+		},
+		["Paths/DestroyerRules:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: the Destroyer's mechanic numbers become live with the Mage tree switch",
+			},
+		},
+		["Skills/Mage:[elementalVortex].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: Elemental Vortex is the Destroyer's trunk skill of row 10 (was 26)",
+			},
+		},
+		["Skills/Mage:[arcaneDischarge].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: Arcane Discharge is the Arcanist's trunk skill of row 10 (was 26)",
+			},
+		},
+		["Skills/Mage:[cataclysm].unlock"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0: Cataclysm is the skill of the Doom branch, row 40 (was 60)" },
+		},
+		["Skills/Mage:[arcaneTorrent].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka 2.0: Arcane Torrent is the skill of the Executor branch, row 40 (was 60)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[5][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 45 1.096 -> 1.22 (T-SK4 of the Destroyer and the Arcanist with ice >= 2.0 at 45; the tree has no cost passive on one dummy)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[6][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 50 1.3 -> 1.41 (T-SK4 of the ice variants >= 2.0 at 50)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[7][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 55 1.4 -> 1.47 (keeps the curve rising after 50)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[8][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 60 1.55 -> 1.5 (the Arcanist with lightning <= 2.4 at 60, where Lightning Lance joins the bar)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[9][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 70 1.865 -> 1.6 (the Destroyer's variants <= 2.8 at 69-70: Cascade's mana returns are gone after Apocalypse and the area-cost passive works only on 4+ enemies)",
+			},
+		},
+		["LevelCurves:curves.manaCost.Mage[10][2]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: knot 100 2.1 -> 1.95 (with the cheaper ultimates the Destroyer's variants <= 2.8 at 90-100; manaCost x manaFlow still never falls)",
+			},
+		},
+		["Skills/Mage:[meteorStorm].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 460 -> 230; S147 raised it against Cascade's returns, which the tree's Destroyer loses with Apocalypse (T-SK4 <= 2.8 at 90-100)",
+			},
+		},
+		["Skills/Mage:[blizzard].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 270 -> 135, as Rain of Meteors (T-SK4 of the Destroyer with ice at 90-100)",
+			},
+		},
+		["Skills/Mage:[tempest].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 360 -> 180, as Rain of Meteors (T-SK4 of the Destroyer with lightning at 90-100)",
+			},
+		},
+		["Skills/Mage:[cataclysm].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 220 -> 120 (back near the pre-S147 119): Cataclysm from 40 with Doom Echo put destroyerBoss at 2.97 on 45-55 (band 1.6-2.8)",
+			},
+		},
+		["Skills/Mage:[deepFreeze].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 45 -> 60 (T-SK4 of the Arcanist with ice >= 2.0 at 45 and 90-100)",
+			},
+		},
+		["Skills/init:ARCANE_CHARGES.cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 4.3 -> 8 % per charge (the Arcanist's T-SK4 into 2.0-2.4 with Recoup's returns; the Destroyer has no charges)",
+			},
+		},
+		["Skills/Mage:[arcaneDischarge].breakpoints[5].a.values.perCharge"] = {
+			{ session = "2026-12-16", why = "drzewka 2.0 balance: 5 -> 4.8 (R4 0.172 -> 0.165, band 0.08-0.17)" },
+		},
+		["Skills/Mage:[arcaneDischarge].breakpoints[10].b.splash.pct"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 11 -> 13 (R4 0.151 -> 0.178 at 100, band 0.17-0.28)",
+			},
+		},
+		["Skills/Mage:[combustion].breakpoints[10].b.mul.cooldown"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 0.8 -> 0.785 (R4 of the Destroyer with fire: 0.255 / 0.106 -> 0.255 / 0.189 at 70 / 100; the cast count is whole)",
+			},
+		},
+		["Skills/Mage:[elementalVortex].breakpoints[10].a.add.hits"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: +3 -> +2 hits (R4 0.302 -> 0.201 with the tree's Vortex from 10)",
+			},
+		},
+		["Skills/Mage:[frostNova].breakpoints[10].a.lingering.pct"] = {
+			{ session = "2026-12-16", why = "drzewka 2.0 balance: 5 -> 6 (R4 0.147 -> 0.177 on destroyerIce)" },
+		},
+		["Skills/Mage:[immolate].breakpoints[5].a.splash.pct"] = {
+			{ session = "2026-12-16", why = "drzewka 2.0 balance: 8 -> 11 (R4 0.061 -> 0.086 on arcanistFire at 100)" },
+		},
+		["Skills/Mage:[pyroblast].breakpoints[5].a.splash.pct"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 12 -> 11.5 (|A - B| 0.052 -> 0.046 on arcanistFire)",
+			},
+		},
 		-- drzewka 2.0 (2026-12-15): the Cleric tree rebuilt as a TreeDef (zespol/drzewka/kaplan/A SPEC): every node, road,
 		-- crown and model build is new (one rank per node, costs 1-6), so the whole module moves at once
 		["Paths/Cleric:*"] = {
@@ -12874,6 +13541,10 @@ local M = {
 				session = "2026-12-15",
 				why = "walka-E: 1.9 -> 8.6 (worst L19 Cleric 2.97 %), the S101 rule (largest one-decimal value keeping one event every 2 h <= 3 % of every level) after expToNext x4.9 and the faster kills",
 			},
+			{
+				session = "2026-12-16",
+				why = "Q-integracja 3: 8.6 -> 8.1 (worst L9 Mage 2.97 %), the same S101 rule after Q-pierwsza-godzina (kill counts -30%, wolfAlpha) moved MONSTER_EXP_MUL 7-9 0.620 -> 0.571",
+			},
 		},
 		["WorldEvents:reward.goldKills"] = {
 			{
@@ -12922,6 +13593,85 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "audyt-krwawy-ksiezyc P4: a PvE way to the ranking, Elite II 5 -> 10 points (credit: the party in range)",
+			},
+		},
+		["SkillCurves:knots.lightningBolt.dmg[5]"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 170 -> 149 (rank 5: S91.r1 arcanistLightning at 20 2.797 -> 2.708 <= 2.7255)",
+			},
+		},
+		["Skills/Mage:[combustion].cost"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 45 -> 38 (T-SK4 of the fire Destroyer at 50 2.81 -> 2.75 with Combustion ranked before Meteor)",
+			},
+		},
+		["Skills/Mage:[combustion].values.stun"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 1 -> 1.5 s (S147 r9: damage taken lightning / fire >= 1 on the Elite at 45 / 70; fire's own control against Static Shock)",
+			},
+		},
+		["Skills/init:CHILL.deepDuration"] = {
+			{
+				session = "2026-12-16",
+				why = "drzewka 2.0 balance: 4 -> 6 s (S147 r9 deepChill of the ice Arcanist at 20 0.38 -> 0.55 >= 0.5; the tree Arcanist has no Elemental Trail freeze)",
+			},
+		},
+		-- Q-pierwsza-godzina (2026-12-16)
+		["Quests/Main:STORY_WEIGHT.wolfAlpha"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the first mini-boss quest (Basior, 7) on the story rule of chapter I, weight 1.5",
+			},
+		},
+		["Quests/Main:byId.wolfAlpha*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): new quest wolfAlpha (7): the Basior pack leader of the Wolf Hills, gold of a level-7 story quest + 5 potions",
+			},
+		},
+		["Quests/Main:byId.banditOrders*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the orders are on the bandit chief (a mini-boss at the camp, 12) instead of a 25% drop",
+			},
+		},
+		["Quests/Main:byId.banditRoad*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 12 -> 9 bandits",
+			},
+		},
+		["Quests/Main:byId.boars*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 10 -> 7 boars",
+			},
+		},
+		["Quests/Main:byId.goblinCamp*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 15 -> 10 goblins",
+			},
+		},
+		["Quests/Main:byId.wolves*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): kill counts -30%: 8 -> 6 wolves, the first potion drunk here (moved from the healer quest)",
+			},
+		},
+		["Quests/Main:byId.healer*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): no full-HP potion drink in the city: the healer quest is one talk (the potion moved to the wolves)",
+			},
+		},
+		["Quests/Main:byId.firstHunt*"] = {
+			{
+				session = "2026-12-16",
+				why = "Q-pierwsza-godzina (questy R01 SPOJNE §9, audit pierwsza-godzina P3/P5/P6/P9): the frosted carcass (a 2 s use objective) as the story hook in the 4th-5th minute",
 			},
 		},
 	} :: { [string]: { Reason } },

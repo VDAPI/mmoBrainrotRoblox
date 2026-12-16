@@ -239,9 +239,9 @@ T.describe("Traits: rhythm and player state (S65)", function()
 			arcRadius = p.arcRadius,
 			sameTargetPct = p.sameTargetPct,
 		}
-		-- S88: burn 30 -> 80 %, arc 40 -> 110 %, same target 20 -> 55 %
-		T.expect((Traits.elementPlan("fire", spec, 1000, 0, 0, false) :: any).tick).toBeNear(800)
-		T.expect((Traits.elementPlan("fire", spec, 1000, 0, 10, false) :: any).tick).toBeNear(880)
+		-- S88: burn 30 -> 80 %, arc 40 -> 110 %, same target 20 -> 55 %; drzewka 2.0 (2026-12-16): burn 80 -> 78 %
+		T.expect((Traits.elementPlan("fire", spec, 1000, 0, 0, false) :: any).tick).toBeNear(780)
+		T.expect((Traits.elementPlan("fire", spec, 1000, 0, 10, false) :: any).tick).toBeNear(858)
 		local ice = Traits.elementPlan("ice", spec, 1000, 0, 0, false) :: Traits.ElementPlan
 		T.expect({ ice.pct, ice.duration }).toEqual({ 20, 2 })
 		local arc = Traits.elementPlan("lightning", spec, 1000, 0, 0, false) :: Traits.ElementPlan

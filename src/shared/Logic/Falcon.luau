@@ -99,6 +99,20 @@ function Falcon.unmark(marks: Marks, hunter: any)
 	end
 end
 
+-- Drops every expired mark and the empty entries (a killed monster's entry would stay otherwise).
+function Falcon.sweep(marks: Marks, now: number)
+	for target, entry in marks do
+		for hunter, expiresAt in entry do
+			if expiresAt <= now then
+				entry[hunter] = nil
+			end
+		end
+		if next(entry) == nil then
+			marks[target] = nil
+		end
+	end
+end
+
 -- Perfect Duet: whether a crit at `now` may send a dive (the last one at `last`, nil = never).
 function Falcon.duetReady(last: number?, now: number): boolean
 	return last == nil or now - last >= RULES.duetGap

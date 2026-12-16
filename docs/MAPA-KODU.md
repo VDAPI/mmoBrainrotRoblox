@@ -41,6 +41,7 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   Potwory questów i
   spotkania (Q-typy-zadan): `QuestSpawnService`, `QuestEncounterService` → `Logic/QuestSpawns`, `Data/QuestSpawnRules`
   (+ `tools/audit_quest_kills.luau`).
+  Nazwane miejsca questów (Q-otwarty-swiat): `Data/QuestPlaces` → `Logic/QuestPlace` (+ `tools/quest_places.luau`).
 - **NPC i sklepy**: `NpcService`, `ShopService` → `NpcController`, `UI/NpcWindow`, `Components/VendorShop` → `Data/Npcs`, `Data/Shops`.
 - **Mapy, podróż, portale**: `WorldService`, `TravelService`, `ZoneService` → `WorldController`, `AreaController`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.

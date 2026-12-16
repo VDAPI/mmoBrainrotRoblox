@@ -72,6 +72,7 @@ local DeadEye = require(Shared.Logic.DeadEye)
 local Drawbacks = require(Shared.Logic.Drawbacks)
 local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
+local TreeHooks = require(script.Parent.Tree) -- drzewka 2.0
 local Faith = require(Shared.Logic.Faith)
 local Frontline = require(Shared.Logic.Frontline)
 local HealerCrown = require(Shared.Logic.HealerCrown)
@@ -119,6 +120,8 @@ export type Services = {
 	Beam: (ctx: Ctx, target: any, tick: (n: number) -> ()) -> (boolean, string?),
 	-- S145 (Rebuke): breaks the channel, aim or beam of `target` (Logic/Channel event "interrupt"); true when one ended
 	Interrupt: (target: Player) -> boolean,
+	GiveCharges: (player: Player, gain: number) -> (), -- drzewka 2.0 (Arcanist): + Arcane Charges up to the cap
+	Casting: (player: Player) -> string?, -- drzewka 2.0: the skill of the player's running channel / aim / beam
 }
 
 -- S70: options of ctx.applyEffect: value (and resolved stats) x scale, duration x durationMul.
@@ -188,7 +191,7 @@ export type Ctx = {
 	rollDice: (opts: RollOpts?) -> (),
 	-- the lasting areas of a cast (S28): the breakpoint's zone and (S79) the areaLingering zone, both only on wave 1
 	-- (Logic/Skills.castZones); inCircle = enemies in a randomTarget circle (the hook zone's share)
-	lingering: (center: Vector3, percent: number, wave: number?, inCircle: number?) -> (),
+	lingering: (center: Vector3, percent: number, wave: number?, inCircle: number?, hookOnly: boolean?) -> (),
 	-- S69: healing field, every second share % of each ally's own heal of this skill; onTick adds extras (S70)
 	healZone: (
 		center: Vector3,
@@ -265,6 +268,14 @@ function Context.hpFraction(entity: any): number?
 		return if maxHp > 0 then hp / maxHp else nil
 	end
 	return nil
+end
+
+-- drzewka 2.0: the enemy's life ended (monster not alive, player dead)
+function Context.isDead(entity: any): boolean
+	if entity.kind == "monster" then
+		return entity.monster == nil or not entity.monster:IsAlive()
+	end
+	return entity.player ~= nil and need().Resource.IsDead(entity.player)
 end
 
 -- Living party members of `player` within `radius` (flat) of `center`; without a party the player alone. S126: the
@@ -968,6 +979,7 @@ function Context.new(
 					keepCrit = true
 				end
 			end
+			multiplier *= TreeHooks.damageMul(ctx, entity, opts) -- drzewka 2.0
 			local result = services.Combat.DealDamage(player, entity, params, nil, {
 				multiplier = multiplier,
 				consumeShot = consume,
@@ -1117,6 +1129,8 @@ function Context.new(
 			if result and not result.dodged and result.amount > 0 and not opts.plain then
 				onHit(entity, percent, result, opts)
 			end
+			-- drzewka 2.0: tree direction hooks (onSpellHit, onKill)
+			TreeHooks.afterHit(ctx, entity, result, opts, percent, Context.isDead(entity))
 			-- S76 (Archer's Rhythm): the first crit of the cast shortens this skill's cooldown by critCdr % of it
 			local critCdr = behaviour.critCdr
 			if critCdr and result and result.crit and not opts.plain and not critCdrUsed and ctx.cooldown > 0 then
@@ -1462,9 +1476,11 @@ function Context.new(
 				end
 			end
 		end,
-		lingering = function(center: Vector3, percent: number, wave: number?, inCircle: number?)
-			-- S79 (ROZWOJ 14.4): the breakpoint's zone and the areaLingering zone (Elemental Trail) of the first wave
-			for _, zone in Skills.castZones(skill, behaviour, wave or 1, percent, hook("areaLingering"), inCircle or 0) do
+		lingering = function(center: Vector3, percent: number, wave: number?, inCircle: number?, hookOnly: boolean?)
+			-- S79 (ROZWOJ 14.4): the breakpoint's zone and the areaLingering zone (Elemental Trail) of the first wave;
+			-- drzewka 2.0: hookOnly = only the areaLingering zone (Star Crater's later waves)
+			local zoneBp: any = if hookOnly then {} else behaviour
+			for _, zone in Skills.castZones(skill, zoneBp, wave or 1, percent, hook("areaLingering"), inCircle or 0) do
 				startZone(center, zone)
 			end
 		end,

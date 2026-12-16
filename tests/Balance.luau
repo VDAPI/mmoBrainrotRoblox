@@ -3807,10 +3807,13 @@ Balance.S91_REPORT = {
 	-- Jad Myśliwski) są globalne, a Pewna Ręka 1,5-4 (+0,5 pkt) psuje trapper.aoe na 45 (1,15 -> 1,146, S90);
 	-- Przebijająca Strzała rzędu 1 ma 2% obrażeń i rangę 3 na 18. (przypięta 4. ranga)
 	-- S144: "Królobójca" plays the Bow with a longbow (was the heavy crossbow), the Crossbow measured with the heavy
-	-- crossbow; Archer's Rhythm (row 2) works on the Bow's Aimed Shot only
-	["S91.gain.marksman.kingslayer"] = "rzędy 1–2 Strzelca z długim łukiem +2,6% (dźwignie globalne psują S90)",
-	["S91.gain.marksman.kingslayer@heavycrossbow+quiver"] = "rzędy 1–2 Strzelca z ciężką kuszą +2,9% (S144: Rytm Strzelca tylko na Celnym Strzale łuku)",
-	["S91.gain.trapper.poacher"] = "rzędy 1–2 Trapera z kuszą +1,4% (dźwignie globalne psują S90)",
+	-- crossbow; Archer's Rhythm (row 2) works on the Bow's Aimed Shot only. Hunter A P8: rows 1-2 are the Drzewka 2.0
+	-- trunk (Focus +10 %, no +% nodes), 1.023-1.025 at 20; the crossbow Trapper is in band again (asserted)
+	["S91.gain.marksman.kingslayer"] = "rzędy 1–2 Strzelca z długim łukiem +2,6% (dźwignie globalne psują S90); Łowca A P8: pień Drzewek 2.0 (Skupienie +10%) 1,025",
+	["S91.gain.marksman.kingslayer@heavycrossbow+quiver"] = "rzędy 1–2 Strzelca z ciężką kuszą +2,9% (S144: Rytm Strzelca tylko na Celnym Strzale łuku); Łowca A P8: pień Drzewek 2.0 1,023",
+	-- Hunter A P8: the bow Trapper at 20 has Venom Tips on its first skills only (1 stack a hit, Volley from 26) and the
+	-- trunk's rows 1-2 are Focus / Hunter's Snare (no +% nodes); 1-20 frozen (G12)
+	["S91.gain.trapper.poacher@bow+quiver"] = "Łowca A P8: Traper z łukiem na 20: Końcówki Jadu tylko na pierwszych umiejętnościach (1 ładunek), pień bez węzłów +%; 1,016 wobec 1,03; 1–20 zamrożone",
 	-- S141: przełomy 5B lodu są płaskie, a ranga 5 przypięta nisko (80, R1 na 20); cięcie do pasma na 20 zrzuca R4 na
 	-- 45 / 70 / 100 pod 0,08 (Odłamek 0,108, Grad 0,092)
 	["S91.r4.iceShard.5b"] = "Lodowy Odłamek 5B +29% na 20 (płaskie +23 na randze 5 = 80; na 45–100 0,108)",
@@ -4932,11 +4935,16 @@ Balance.S147 = {
 -- S147: rows printed with the reason (id or a prefix ending in `*`; docs/DECYZJE.md S147). Never an R8 or R4 row, an R7 row only for drzewka 2.0,
 -- never an R9 row of the Mage above 20.
 Balance.S147_REPORT = {
-	-- drzewka 2.0 (2026-12-15): R7 against the rebuilt Warrior's Fury build
-	["S147.r7.bow.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
-	["S147.r7.crossbow.70"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
-	["S147.r7.bow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	-- drzewka 2.0 (2026-12-15): R7 against the rebuilt Warrior's Fury build (2026-12-16: bow 70 / 100 and crossbow 70 in
+	-- band again, asserted)
 	["S147.r7.crossbow.100"] = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach (odniesienie: Furia Wojownika)",
+	-- Hunter A P8 (docs/DECYZJE.md "Łowca A P8"): the Snarer branch's area nodes on the Crossbow pool at T-SK3 1.97-2.0
+	-- since S147 (the same rows in GLOBAL_REPORT_ONLY: trapper.r3, R.ashen / R.frostpeak guards)
+	["S147.tsk3.trapper.poacher.70"] = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia na pulę kuszy (T-SK3 1,97–2,0 od S147); 2,095; dla właściciela",
+	-- Hunter A P8: the Poisoner's Crossbow variant at 70 takes Venom Burst (the choice against Paralysis), which spends
+	-- the poisons for one direct burst; with Paralysis 0.291 (45 / 100: 0.270 / 0.298 with the burst)
+	["S147.r9.hunter.dot.trapper.poisoner.70"] = "Łowca A P8: Wybuch Jadu (wybór zamiast Paraliżu) zamienia trucizny na jeden cios bezpośredni; 0,229, z Paraliżem 0,291; dla właściciela",
+	["S147.tsk3.trapper.poacher.100"] = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia na pulę kuszy (T-SK3 1,97–2,0 od S147); 2,154; dla właściciela",
 	-- 1-20 frozen (session rule 4): the K1 stun of lightning (Static Shock, 0.8 s on an Elite) at 20 makes the
 	-- lightning variants take 0.97-1.00 x fire; fire and lightning have the same armour and HP, and neither O1 (Ember
 	-- Shield, Storm Armor) is on a bar at 20
@@ -5167,10 +5175,16 @@ function Balance.targetsS147(): { TargetRow }
 		)
 		if L > 20 then
 			for _, key in S.dotBuilds do
+				-- Hunter A P8: the row is the Crossbow pool's identity; a Trapper build played with a bow since P6a (the
+				-- Poisoner, PROJEKT §5) is measured with a crossbow (its Crossbow-pool variant)
+				local dotBuild = SkillModel.build(key, "Hunter")
+				if not string.find(dotBuild.weapon.main, "crossbow", 1, true) then
+					dotBuild = SkillModel.withWeapon(dotBuild, "crossbow", dotBuild.weapon.offhand)
+				end
 				add(
 					`S147.r9.hunter.dot.{key}.{L}`,
 					`R9 kusza: udział obrażeń w czasie {key} L{L}`,
-					SkillModel.metrics(SkillModel.build(key, "Hunter"), L).dotShare,
+					SkillModel.metrics(dotBuild, L).dotShare,
 					S.dotShare,
 					nil,
 					"Hunter",
@@ -5549,9 +5563,10 @@ function Balance.targetsS92(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g45 = SkillModel.guards(build, 45)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g45 = SkillModel.guardRef(build, lv, 45)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -5571,7 +5586,7 @@ function Balance.targetsS92(): { TargetRow }
 						and (g :: any)[field] <= (g45 :: any)[field]
 					then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma {string.format(
+							`poza zasięgiem dźwigni S92: na {g45.at[field]} blok ścieżek S89–S90 trzyma {string.format(
 								"%.2f",
 								(g45 :: any)[field]
 							)}`
@@ -6058,9 +6073,10 @@ function Balance.targetsS93(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g45 = SkillModel.guards(build, 45)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g45 = SkillModel.guardRef(build, lv, 45)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -6078,7 +6094,10 @@ function Balance.targetsS93(): { TargetRow }
 						rows[#rows].report = "tylko raport (T-SK3 podstawy, S90 I3)"
 					elseif at45 > limit and v > limit and v <= at45 + 1e-9 then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S93: na 45 (pasmo S92) build ma już {string.format("%.2f", at45)}`
+							`poza zasięgiem dźwigni S93: na {g45.at[field]} (pasmo S92) build ma już {string.format(
+								"%.2f",
+								at45
+							)}`
 					end
 				end
 			end
@@ -6581,9 +6600,10 @@ function Balance.targetsS94(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g70 = SkillModel.guards(build, 70)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g70 = SkillModel.guardRef(build, lv, 70)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -6601,7 +6621,10 @@ function Balance.targetsS94(): { TargetRow }
 						rows[#rows].report = "tylko raport (T-SK3 podstawy, S90 I3)"
 					elseif at70 > limit and v > limit and v <= at70 + 1e-9 then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już {string.format("%.2f", at70)}`
+							`poza zasięgiem dźwigni S94: na {g70.at[field]} (pasmo S93) build ma już {string.format(
+								"%.2f",
+								at70
+							)}`
 					end
 				end
 			end
@@ -6900,16 +6923,14 @@ Balance.S134 = {
 -- S134: rows of targetsS134 out of reach of the S134 levers (printed with the reason; docs/DECYZJE.md S134).
 -- S146: the S143 entry (the Warrior's solo on Vaelgrath with the two-handed pool) is in band again (5.05 s >= 4.5 s)
 -- 2026-12-15: the "op.split" rows of 2026-12-09 are in band again (the golden circle rule: ~40 % of the own HP solo too).
+-- drzewka 2.0 (2026-12-16, haki Strażnika i Czempiona): the Vaelgrath party rows (skills2 7.62, skills3 4.87 min) are in
+-- band again and asserted
 Balance.S134_REPORT = {
 	-- walka/scalenie 2026-12-15: walka-E's ordinary monsters HP x0.7 also thins Grimrok's goblin waves (lochy-R01), so
 	-- 2 players with skills fall just under the 6 min band (~5.9); printed until the balance pass picks a lever.
 	-- drzewka 2.0 (2026-12-15, a 1-20 row, for the owner): Blood Call gives the Berserker Fury from 10 without Rage
 	-- (variant A), so the S91 Fury build at 19 kills Grimrok in a duo faster still
 	["S134.grimrok.skills2"] = "walka-E zwykłe potwory HP x0,7 skracają fale goblinów Grimroka (lochy-R01): 2 graczy pod 6 min, decyzja w pakiecie balansu; drzewka-2.0 (1–20, dla właściciela): Zew Krwi daje Furię bez Szału od 10. poziomu",
-	-- drzewka 2.0 x Łowca A (merge 2026-12-16): both rebuilt trees slow the Vaelgrath party (main 7.91 / 4.94 min);
-	-- the Warrior's `soon` nodes give nothing yet, the rows come back when their hooks land
-	["S134.vaelgrath.skills2"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 8,42 min (pasmo 6–8), wraca po hakach",
-	["S134.vaelgrath.skills3"] = "drzewka-2.0: Wojownik z węzłami „Wkrótce” + nowy Łowca; Vaelgrath 5,10 min (pasmo 4–5), wraca po hakach",
 } :: { [string]: string }
 
 -- S134 (E2): the boss targets in one place (ids "S134.<boss>..."); balance.spec ("Balance: bosses 2.0 (S134)")
@@ -7582,6 +7603,9 @@ do
 				"path.guardian.defender.L100.guardian.ehp",
 				"path.guardian.commander.L100.r6.guardian",
 				"R.meadows.eliteEncounter.meadows_burrow.goblinScout.13.Mage",
+				-- drzewka 2.0 (2026-12-16): no stat passives up to row 12, so the with-nodes row equals the no-nodes row
+				"R.meadows.nodes.eliteEncounter.meadows_burrow.goblinScout.13.Mage@destroyer.destroyerExp",
+				"R.meadows.nodes.eliteEncounter.meadows_burrow.goblinScout.13.Mage@arcanist.arcanistBoss",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.31.trio",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.38.trio",
 				"R.frostpeak.eliteEncounter.frostpeak_grotto.yeti.71.Mage",
@@ -8380,10 +8404,69 @@ do
 	do
 		add(key, "2026-12-11", flowWhy)
 	end
+	-- Hunter A P8 (2026-12-16, docs/DECYZJE.md "Łowca A P8"): the Drzewka 2.0 tree out of reach of the P8 levers
+	-- (Data/HunterRules, Data/Paths/Hunter, the Hunter's skill breakpoints held by R4). Each group with its reason:
+	-- the Trapper's Snarer branch adds area by design (Blast / Dense Snares, Snare Master, Killing Field) on top of the
+	-- Crossbow pool already at T-SK3 1.97-2.0 since S147; Venom Tips and the venom nodes raise skills over the basic
+	-- attack (R1, T-SK1/T-SK2 against L20) because the tips ride the skills' hits; the Marksman's bow and crossbow pools
+	-- differ in area (one target within ±10 %, S147 R9) and T2 mixes area in
+	local p8Area = "Łowca A P8: gałąź Sidlarza dokłada obszar z założenia (Wybuchowe / Gęste Sidła, Mistrz Sideł, "
+		.. "Pole Śmierci) na pulę kuszy, która od S147 ma T-SK3 1,97–2,0; cięcie węzłów do 2,0 zabiera Kłusownikowi tożsamość; dla właściciela"
+	for _, key in
+		{
+			"path.trapper.poacher.L70.trapper.r3",
+			"path.trapper.poacher.L100.trapper.r3",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.50",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.55",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.60",
+			"R.ashen.guard.tsk3.Hunter.trapper.poacher.70",
+			"R.frostpeak.guard.tsk3.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk3.Hunter.trapper.poacher.100",
+		}
+	do
+		add(key, "2026-12-16", p8Area)
+	end
+	local p8Rise = "Łowca A P8: Końcówki Jadu i węzły jadu jadą na trafieniach umiejętności, więc umiejętności rosną "
+		.. "ponad atak podstawowy (R1, T-SK1/T-SK2 wobec L20); Traper ma tożsamość w umiejętnościach (jak S93/S94 „rise”); dla właściciela"
+	for _, key in
+		{
+			"path.trapper.poacher@bow+quiver.L100.all.r1",
+			"path.trapper.poacher.L100.trapper.single",
+			"R.duskwood.guard.tsk2.Hunter.trapper.poisoner.35",
+			"R.duskwood.guard.tsk1.Hunter.trapper.poisoner.40",
+			"R.duskwood.guard.tsk2.Hunter.trapper.poisoner.40",
+			"R.ashen.guard.tsk2.Hunter.scout.tracker.50",
+			"R.frostpeak.guard.tsk1.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk2.Hunter.trapper.poacher.75",
+			"R.frostpeak.guard.tsk2.Hunter.trapper.poacher.85",
+			"R.frostpeak.guard.tsk2.Hunter.scout.partyHunter.99",
+		}
+	do
+		add(key, "2026-12-16", p8Rise)
+	end
+	local p8Sets = "Łowca A P8: pule łuku i kuszy Strzelca różnią się obszarem (jeden cel w ±10 %, S147 R9 trzyma), "
+		.. "T2 miesza obszar; Traper na 45 z łukiem bez puli trucizn kuszy; wyrównanie to zmiana puli (Logic/Skills), dla właściciela"
+	for _, key in { "T2|marksman · L45", "T2|marksman · L70", "T2|marksman · L100", "T2|trapper · L45" } do
+		add(key, "2026-12-16", p8Sets)
+	end
+	local p8Barbs = "Łowca A P8: Kolce Jadowe liczą od trafień ataku, a Skupienie i Końcówki Jadu przenoszą obrażenia "
+		.. "łuku na umiejętności (0,034–0,038 wobec 0,04); liczby cechy poza pakietem P8 (Data/Traits); dla właściciela"
+	for _, key in
+		{
+			"T1|toxicBarbs · trapper.poacher@bow · L45",
+			"T1|toxicBarbs · trapper.poacher@bow · L70",
+			"T1|toxicBarbs · scout.partyHunter@bow · L70",
+			"T1|toxicBarbs · scout.partyHunter@bow · L100",
+		}
+	do
+		add(key, "2026-12-16", p8Barbs)
+	end
 end
 
 -- drzewka 2.0 (2026-12-15): the Warrior's tree rebuilt (variant A, art/zespol/drzewka/wojownik/): 21-100 rows that
--- move with it (55 nodes wait for their hooks as `soon`, BRAKI-HAKOW.md); they come back with the hooks
+-- move with it (55 nodes waited for their hooks as `soon`, BRAKI-HAKOW.md); they come back with the hooks. 2026-12-16
+-- (haki Strażnika i Czempiona, 19 Berserker nodes left): T-SK2 champion.slayer 65-100, guardian.defender ehp 45 /
+-- ehpRed 100 and the Marksman's r7 (70, 100, heavy crossbow 70) are in band again and asserted
 do
 	local R = Balance.GLOBAL_REPORT_ONLY
 	local why = "drzewka-2.0: przebudowa drzewka Wojownika, cele wracają po hakach"
@@ -8420,11 +8503,8 @@ do
 			"R.ashen.guard.tsk1.Warrior.champion.slayer.60|T-SK1 Warrior champion.slayer L60 / L20",
 			"R.ashen.guard.tsk2.Warrior.champion.slayer.60|T-SK2 Warrior champion.slayer L60 / L20",
 			"R.ashen.guard.tsk1.Warrior.champion.slayer.65|T-SK1 Warrior champion.slayer L65 / L20",
-			"R.ashen.guard.tsk2.Warrior.champion.slayer.65|T-SK2 Warrior champion.slayer L65 / L20",
 			"R.ashen.guard.tsk1.Warrior.champion.slayer.69|T-SK1 Warrior champion.slayer L69 / L20",
-			"R.ashen.guard.tsk2.Warrior.champion.slayer.69|T-SK2 Warrior champion.slayer L69 / L20",
 			"R.ashen.guard.tsk1.Warrior.champion.slayer.70|T-SK1 Warrior champion.slayer L70 / L20",
-			"R.ashen.guard.tsk2.Warrior.champion.slayer.70|T-SK2 Warrior champion.slayer L70 / L20",
 			"R.ashen.guard.tsk1.Warrior.champion.gladiator.50|T-SK1 Warrior champion.gladiator L50 / L20",
 			"R.ashen.guard.tsk1.Warrior.champion.gladiator.55|T-SK1 Warrior champion.gladiator L55 / L20",
 			"R.ashen.guard.tsk1.Warrior.champion.gladiator.65|T-SK1 Warrior champion.gladiator L65 / L20",
@@ -8436,19 +8516,12 @@ do
 			"R.frostpeak.guard.tsk3.Warrior.guardian.parry.100|T-SK3 Warrior guardian.parry L100 / areaCap",
 			"R.frostpeak.guard.tsk2.Warrior.berserker.butcher.75|T-SK2 Warrior berserker.butcher L75 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.75|T-SK1 Warrior champion.slayer L75 / L20",
-			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.75|T-SK2 Warrior champion.slayer L75 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.80|T-SK1 Warrior champion.slayer L80 / L20",
-			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.80|T-SK2 Warrior champion.slayer L80 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.85|T-SK1 Warrior champion.slayer L85 / L20",
-			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.85|T-SK2 Warrior champion.slayer L85 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.90|T-SK1 Warrior champion.slayer L90 / L20",
-			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.90|T-SK2 Warrior champion.slayer L90 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.95|T-SK1 Warrior champion.slayer L95 / L20",
-			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.95|T-SK2 Warrior champion.slayer L95 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.99|T-SK1 Warrior champion.slayer L99 / L20",
-			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.99|T-SK2 Warrior champion.slayer L99 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.slayer.100|T-SK1 Warrior champion.slayer L100 / L20",
-			"R.frostpeak.guard.tsk2.Warrior.champion.slayer.100|T-SK2 Warrior champion.slayer L100 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.75|T-SK1 Warrior champion.gladiator L75 / L20",
 			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.75|T-SK2 Warrior champion.gladiator L75 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.80|T-SK1 Warrior champion.gladiator L80 / L20",
@@ -8462,20 +8535,15 @@ do
 			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.99|T-SK2 Warrior champion.gladiator L99 / L20",
 			"R.frostpeak.guard.tsk1.Warrior.champion.gladiator.100|T-SK1 Warrior champion.gladiator L100 / L20",
 			"R.frostpeak.guard.tsk2.Warrior.champion.gladiator.100|T-SK2 Warrior champion.gladiator L100 / L20",
-			"path.guardian.defender.L45.guardian.ehp",
 			"path.guardian.defender.L70.guardian.ehp",
 			"path.guardian.defender.L70.guardian.ehpRed",
-			"path.guardian.defender.L100.guardian.ehpRed",
 			"path.guardian.loner.L100.guardian.group",
 			"path.guardian.commander.L100.standard.support",
 			"path.guardian.commander@saber1h+shield.L100.standard.support",
 			"path.guardian.loner.L100.warrior.solo",
 			-- the Cleric Slayer's HP against the Warrior's Fury build (the Warrior side moved with the tree)
 			"path.slayer.solo.L45.inquisitor.hp",
-			"path.marksman.kingslayer@heavycrossbow+quiver.L70.marksman.r7",
 			"path.marksman.kingslayer@heavycrossbow+quiver.L100.marksman.r7",
-			"path.marksman.kingslayer.L70.marksman.r7",
-			"path.marksman.kingslayer.L100.marksman.r7",
 			"path.berserker.fury.L100.all.r1",
 			-- after the merge with pvp_balans (Damage.pvpKnee, the level multiplier): Parry of the new
 			-- guardian.defender in PvP / PvE at 100 is 0.77 (band <= 0.55)

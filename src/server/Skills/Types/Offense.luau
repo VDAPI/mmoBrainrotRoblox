@@ -39,6 +39,7 @@ local Burn = require(ReplicatedStorage.Shared.Logic.Burn)
 local Chain = require(ReplicatedStorage.Shared.Logic.Chain)
 local Chill = require(ReplicatedStorage.Shared.Logic.Chill)
 local Context = require(script.Parent.Parent.Context)
+local TreeHooks = require(script.Parent.Parent.Tree) -- drzewka 2.0
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
 local Mark = require(ReplicatedStorage.Shared.Logic.Mark)
 local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
@@ -522,7 +523,7 @@ Offense.circleSelf = function(ctx)
 	local pulled = ctx.pull(fixed or ctx.root.Position)
 	local start = if pulled and ctx.bp.pullReach then Push.DURATION else 0
 	local function wave(n: number, percent: number, last: boolean)
-		local center = fixed or ctx.root.Position
+		local center = TreeHooks.waveCenter(ctx, n, fixed or ctx.root.Position) -- drzewka 2.0 (Anchored Vortex); Kapłan A Flare
 		ctx.fx({ p = center, r = radius, n = n })
 		local enemies = ctx.enemiesInCircle(center, radius)
 		if hasDamage then
@@ -555,6 +556,7 @@ Offense.circleSelf = function(ctx)
 		if hasDamage then
 			ctx.lingering(center, percent, n)
 		end
+		TreeHooks.onWave(ctx, n, center, enemies, last) -- drzewka 2.0
 	end
 	for n = 1, hits do
 		task.delay(start + (n - 1) * interval, wave, n, ctx.value("dmg"), n == hits)
@@ -652,6 +654,7 @@ Offense.circleTarget = function(ctx)
 			if storm then
 				ctx.fx({ v = "meteorImpact", p = impactAt, r = impactRadius })
 			end
+			impactAt = TreeHooks.waveCenter(ctx, wave, impactAt) -- drzewka 2.0 (Doom Star)
 			if perWave then
 				-- d: the falling pieces (meteor) land with this wave's damage, not a second later
 				ctx.fx({ p = impactAt, r = radius, n = wave, d = 0.2 })
@@ -677,6 +680,7 @@ Offense.circleTarget = function(ctx)
 			end
 			-- S79: Skills.castZones keeps the zones of the first wave
 			ctx.lingering(impactAt, ctx.value("dmg"), wave, 0)
+			TreeHooks.onWave(ctx, wave, impactAt, enemies, last) -- drzewka 2.0
 			if wave == 1 then
 				-- Breakpoint: the blast splits into small ones around the point.
 				local split = ctx.bp.split

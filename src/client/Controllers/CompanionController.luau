@@ -3,13 +3,17 @@
 -- Workspace.World.Companions gets a nameplate (npc.<id>.name; its owner also sees "companion" under it) and the
 -- default R15 walk / idle animations, played locally by its speed (the figure from a HumanoidDescription has no
 -- Animate script on the server). The comments of its phases are said by BarkController.
+-- Q-zasadzki (2026-12-16): the shout of an ambush foe (AmbushCry from AmbushService) in a short bubble over its head,
+-- in the player's language.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local PlateStyle = require(script.Parent.Parent.UI.PlateStyle)
 local Text = require(script.Parent.Parent.UI.Text)
@@ -160,9 +164,62 @@ local function remove(model: Instance)
 	end
 end
 
+-- Q-zasadzki: a foe's shout in a bubble over its head for CRY_SECONDS, fading out.
+local CRY_SECONDS = 2.6
+local function cry(model: Instance, key: string)
+	if not model:IsA("Model") or not model.Parent then
+		return
+	end
+	local head = (model:FindFirstChild("Head") or model:FindFirstChild("HumanoidRootPart")) :: BasePart?
+	if not head then
+		return
+	end
+	local old = model:FindFirstChild("AmbushCry")
+	if old then
+		old:Destroy()
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "AmbushCry"
+	gui.Adornee = head
+	gui.Size = UDim2.fromOffset(240, 44)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0)
+	gui.MaxDistance = 110
+	gui.LightInfluence = 0
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = Theme.Shade
+	label.BackgroundTransparency = 0.25
+	label.TextColor3 = Theme.Brass.Bright
+	label.TextStrokeTransparency = 0.5
+	label.TextWrapped = true
+	label.TextSize = Theme.TextSize.Body
+	label.FontFace = Theme.Fonts.BodyBold
+	label.Text = Text.now(key)
+	label.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = label
+	gui.Parent = model
+	task.delay(CRY_SECONDS, function()
+		if not gui.Parent then
+			return
+		end
+		local fade =
+			TweenService:Create(label, TweenInfo.new(0.4), { TextTransparency = 1, BackgroundTransparency = 1 })
+		fade:Play()
+		fade.Completed:Wait()
+		gui:Destroy()
+	end)
+end
+
 function CompanionController.Init(_registry) end
 
 function CompanionController.Start()
+	Net.On("AmbushCry", function(model: any, key: any)
+		if typeof(model) == "Instance" and type(key) == "string" then
+			cry(model, key)
+		end
+	end)
 	local world = Workspace:WaitForChild("World")
 	local folder = world:WaitForChild("Companions", 120)
 	if not folder then

@@ -30,6 +30,7 @@ local PoolTree = require(script.PoolTree)
 local Preview = require(script.Preview)
 local Sheet = require(script.Sheet)
 local TabBar = require(script.TabBar)
+local TreeTab = require(script.TreeTab)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
@@ -59,6 +60,7 @@ local function list(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 		}),
 		PoolTree.new(scope, ctx, actions, touch),
 		PathTab.new(scope, ctx, actions, touch),
+		TreeTab.new(scope, ctx, actions, touch),
 	}
 end
 

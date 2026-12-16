@@ -94,6 +94,10 @@ local GLYPHS: { [string]: Glyph } = {
 	sighted = { glyph = "◎", good = false }, -- S77: Draw a Bead, the source's hits on the bearer crit more
 	arcaneCharge = { glyph = "🔮", good = true }, -- S80: Arcane Charges (count in the corner)
 	empowered = { glyph = "★", good = true }, -- S80: Empowering Invocation (uses left in the corner)
+	fear = { glyph = "😱", good = false }, -- drzewka 2.0 Mag (Runist): cannot act
+	silence = { glyph = "🔇", good = false }, -- drzewka 2.0 Mag (Runist): no skills
+	anchor = { glyph = "⚓", good = false }, -- drzewka 2.0 Mag (Runist): no dash or blink
+	cell = { glyph = "▣", good = false }, -- drzewka 2.0 Mag (Runist's Cell): weaker healing
 	-- Hunter A (Data/HunterRules): Focus charges and Momentum stacks (counts in the corner; Hud/HunterMeter too), the
 	-- Trophy Seal's bonus
 	focus = { glyph = "◎", good = true },

@@ -1,0 +1,193 @@
+--!strict
+-- Q-otwarty-swiat (2026-12-16, docs/zespol/questy/R01/otwarty-swiat.md, docs/zespol/swiat/PLAN.md): the named places
+-- of the quests. A quest step writes `at = "<id>"` (Data/Quests/Main and Side through reachAt / Talk.hintAt /
+-- Talk.escortAt / encounter `at` / Talk.follow `fromAt`) instead of copying the x/z of a site by hand, so when the
+-- open-world thread rebuilds a land the points move with its sites, NPC spots and caves, or are fixed here once.
+-- Logic/QuestPlace resolves an id; tools/quest_places.luau lists every quest point still on bare x/z.
+--
+-- A place is one point on a map (map-relative studs, like Data/Areas): a base plus a world-axis offset `dx` / `dz`
+--   site   = a building / landmark of Data/Areas/<map>.sites
+--   spot   = an NPC spot of Data/Areas/<map>.npcSpots (`town`: a city NPC spot of Data/Town)
+--   anchor = a quest anchor (Data/Areas questAnchors)
+--   cave   = the mouth of a cave entrance on the region map (Data/Areas/<map>.caves, by cave id)
+-- or bare `x` / `z` (no base close enough: open ground, a road, a camp that is not a site yet). `path` = a route of an
+-- escort (its `via` waypoints, start to goal; replaced by the road graph once the world has roads, PLAN §5).
+-- `radius` = the default radius of a reach objective there. Ids: "<map>.<name>", routes "<map>.route.<name>".
+
+export type Place = {
+	map: string,
+	site: string?,
+	spot: string?,
+	town: string?,
+	anchor: string?,
+	cave: string?,
+	dx: number?,
+	dz: number?,
+	x: number?,
+	z: number?,
+	radius: number?,
+	path: { { x: number, z: number } }?,
+}
+
+local PLACES: { [string]: Place } = {
+	-- City -------------------------------------------------------------------------------------------------------
+	["city.temple"] = { map = "city", x = -118, z = -128 }, -- before the temple's door (top of the Great Stairs)
+	["city.stable"] = { map = "city", town = "stablemaster" },
+	-- Q-pierwsza-godzina: where Mira steps in on the plaza after the raid, by the captain (portal)
+	["city.miraPlaza"] = { map = "city", town = "captain", dx = 12, dz = 6 },
+	-- the guardhouse by the east gate -> the market street -> the fountain -> up the Great Stairs -> the temple
+	["city.route.guardhouseToTemple"] = {
+		map = "city",
+		path = {
+			{ x = 234, z = -12 },
+			{ x = 120, z = -8 },
+			{ x = 60, z = -28 },
+			{ x = -4, z = -58 },
+			{ x = -50, z = -72 },
+			{ x = -50, z = -112 },
+			{ x = -84, z = -118 },
+		},
+	},
+
+	-- Whispering Meadows ---------------------------------------------------------------------------------------
+	["meadows.towerRuins"] = { map = "meadows", site = "ruins" },
+	["meadows.stonecircle"] = { map = "meadows", site = "stonecircle" },
+	["meadows.burrowMouth"] = { map = "meadows", cave = "meadows_burrow", dz = 26 }, -- before the warren's mouth
+	["meadows.toadmire"] = { map = "meadows", x = -630, z = 430 }, -- the middle of the Toadmire
+	-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope
+	-- Q-zasadzki: the merchants' wagon (banditRoad): from the map stone of the Merchant Road east past the bandit
+	-- crossroads (via 6, the ambush) to the road below Bear Ravine
+	["meadows.mapStoneRoad"] = { map = "meadows", x = -40, z = 128 },
+	["meadows.ravineRoad"] = { map = "meadows", x = 500, z = 302 },
+	["meadows.route.mapStoneToRavine"] = {
+		map = "meadows",
+		path = {
+			{ x = 2, z = 140 },
+			{ x = 12, z = 182 },
+			{ x = 60, z = 205 },
+			{ x = 130, z = 250 },
+			{ x = 220, z = 320 },
+			{ x = 300, z = 370 }, -- the bandit crossroads
+			{ x = 370, z = 345 },
+			{ x = 430, z = 306 },
+		},
+	},
+	["meadows.route.shrineToRuins"] = {
+		map = "meadows",
+		path = { { x = -560, z = -120 }, { x = -420, z = -250 }, { x = -280, z = -330 } },
+	},
+
+	-- Duskwood ---------------------------------------------------------------------------------------------------
+	["duskwood.scoutPost"] = { map = "duskwood", x = -682, z = -28 }, -- by the land's scout (future outpost)
+	["duskwood.moonGlade"] = { map = "duskwood", site = "moonstone" },
+	["duskwood.lostCamp"] = { map = "duskwood", site = "lostCamp", dx = 12, dz = -12 },
+	["duskwood.manor"] = { map = "duskwood", site = "manor" },
+	["duskwood.chapel"] = { map = "duskwood", site = "chapel" },
+	["duskwood.elderTree"] = { map = "duskwood", anchor = "elder_tree" },
+	["duskwood.wayShrine"] = { map = "duskwood", site = "wayShrine" },
+	["duskwood.stiltVillage"] = { map = "duskwood", spot = "ragna" },
+	["duskwood.cryptGate"] = { map = "duskwood", site = "cryptGate", dx = -26 }, -- the courtyard before the gate
+	["duskwood.boneTree"] = { map = "duskwood", site = "boneTree", dz = -14 },
+	["duskwood.cultCages"] = { map = "duskwood", site = "cultVillage", dx = -25, dz = -17 },
+	["duskwood.trollVillage"] = { map = "duskwood", site = "trollVillage" },
+	["duskwood.witchHut"] = { map = "duskwood", site = "witchHut" },
+	["duskwood.batRoost"] = { map = "duskwood", site = "batRoost" },
+	-- the Dusk Gate -> the Werewolf Thicket -> down into Bear Hollow
+	["duskwood.route.gateToLostCamp"] = {
+		map = "duskwood",
+		path = {
+			{ x = -630, z = 14 },
+			{ x = -620, z = 92 },
+			{ x = -612, z = 260 },
+			{ x = -566, z = 420 },
+			{ x = -566, z = 470 },
+			{ x = -534, z = 548 },
+			{ x = -566, z = 604 },
+		},
+	},
+	["duskwood.route.thicketToBoneTree"] = {
+		map = "duskwood",
+		path = { { x = -600, z = 70 }, { x = -572, z = 140 } },
+	},
+
+	-- Ashen Wastes -----------------------------------------------------------------------------------------------
+	["ashen.scoutPost"] = { map = "ashen", x = -684, z = -26 },
+	["ashen.kesraCamp"] = { map = "ashen", spot = "runesmith", dx = 14, dz = 12 },
+	["ashen.caravanRemains"] = { map = "ashen", anchor = "ash_well_3", dx = 4, dz = 6 },
+	["ashen.orcCages"] = { map = "ashen", anchor = "orc_cage" },
+	["ashen.kasparThreshold"] = { map = "ashen", spot = "hermit" },
+	["ashen.mithrilVein"] = { map = "ashen", x = 31, z = 169 },
+	["ashen.strandedBoat"] = { map = "ashen", anchor = "ash_stranded_boat", dx = 10, dz = -12 },
+	["ashen.mineMouth"] = { map = "ashen", site = "mineMouth", dz = 26 }, -- before the mine's mouth
+	["ashen.buriedKing"] = { map = "ashen", site = "buriedKing" },
+	["ashen.kingsAvenue"] = { map = "ashen", site = "kingsAvenue" },
+	["ashen.route.ribcageToOasis"] = {
+		map = "ashen",
+		path = {
+			{ x = -520, z = 0 },
+			{ x = -526, z = 200 },
+			{ x = -520, z = 380 },
+			{ x = -548, z = 480 },
+			{ x = -500, z = 560 },
+		},
+	},
+	["ashen.route.wellsToBoat"] = { map = "ashen", path = { { x = -600, z = 570 } } },
+	["ashen.route.tombwardenToKing"] = {
+		map = "ashen",
+		path = {
+			{ x = 560, z = 10 },
+			{ x = 420, z = -6 },
+			{ x = 290, z = 50 },
+			{ x = 360, z = 215 },
+			{ x = 420, z = 360 },
+			{ x = 490, z = 460 },
+		},
+	},
+	-- inside the Ashen cave (a cave map: CavePlan scales the point)
+	["ashen_cave.forge"] = { map = "ashen_cave", x = -238, z = 6 },
+
+	-- Frost Peaks ------------------------------------------------------------------------------------------------
+	["frostpeak.scoutPost"] = { map = "frostpeak", x = -684, z = -46 },
+	["frostpeak.trapperCamp"] = { map = "frostpeak", site = "trapperCamp" },
+	["frostpeak.harpyRocks"] = { map = "frostpeak", x = -464, z = 606 }, -- by the climbers' camp
+	["frostpeak.tundraStone"] = { map = "frostpeak", x = 277, z = -336 }, -- the tundra's map stone
+	["frostpeak.giantsBreach"] = { map = "frostpeak", site = "holdGate", dx = -2, dz = 55 },
+	["frostpeak.lakeGarden"] = { map = "frostpeak", anchor = "crystal_garden" },
+	["frostpeak.keep"] = { map = "frostpeak", spot = "halgrim" }, -- before the keep
+	["frostpeak.pilgrimCamp"] = { map = "frostpeak", site = "dragonStairs", dx = -14, dz = 50 },
+	["frostpeak.dragonStairs"] = { map = "frostpeak", site = "dragonStairs" },
+	["frostpeak.wyrmspire"] = { map = "frostpeak", x = 652, z = -425 }, -- by the obelisk
+	["frostpeak.glacierCave"] = { map = "frostpeak", site = "glacierMouth", dx = -22 },
+	["frostpeak.wyrmBones"] = { map = "frostpeak", site = "wyrmBones" },
+	["frostpeak.wyrmBonesEdge"] = { map = "frostpeak", site = "wyrmBones", dx = -28, dz = -6 },
+	["frostpeak.sigrunTrail"] = { map = "frostpeak", x = 300, z = -556 },
+	["frostpeak.summit"] = { map = "frostpeak", site = "summitRite" },
+	["frostpeak.howlRock"] = { map = "frostpeak", site = "howlRock" },
+	["frostpeak.leopardLedge"] = { map = "frostpeak", site = "leopardLedge", dx = 4, dz = 10 },
+	["frostpeak.avalanche"] = { map = "frostpeak", site = "avalanche" },
+	["frostpeak.grottoMouth"] = { map = "frostpeak", cave = "frostpeak_grotto", dz = 22 }, -- 22 studs before the mouth
+	["frostpeak.thrones"] = { map = "frostpeak", site = "thrones" },
+	["frostpeak.frozenBoat"] = { map = "frostpeak", site = "frozenBoat" },
+	["frostpeak.boatLanding"] = { map = "frostpeak", site = "frozenBoat", dx = -4, dz = -16 },
+	["frostpeak.holdMouth"] = { map = "frostpeak", cave = "frostpeak_hold", dz = 22 },
+	["frostpeak.scholar"] = { map = "frostpeak", spot = "scholar" },
+	["frostpeak.wyrmBurrows"] = { map = "frostpeak", site = "wyrmBurrows" },
+	["frostpeak.route.tundraToBreach"] = {
+		map = "frostpeak",
+		path = { { x = 283, z = -430 }, { x = 291, z = -560 }, { x = 295, z = -640 } },
+	},
+	["frostpeak.route.trailToBones"] = {
+		map = "frostpeak",
+		path = { { x = 360, z = -549 }, { x = 420, z = -540 }, { x = 490, z = -530 } },
+	},
+	["frostpeak.route.campToLedge"] = {
+		map = "frostpeak",
+		path = { { x = -556, z = -204 }, { x = -568, z = -240 }, { x = -578, z = -268 } },
+	},
+	["frostpeak.route.shoreToBoat"] = {
+		map = "frostpeak",
+		path = { { x = 190, z = 432 }, { x = 238, z = 472 }, { x = 226, z = 512 } },
+	},
+}
+
+return table.freeze(PLACES)

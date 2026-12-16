@@ -67,7 +67,8 @@ function PathTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 
 	return scope:Computed(function(use, s: Scope): { Instance }
 		local character = use(ctx.character)
-		if use(ctx.activeTab) ~= Context.DIRECTIONS or not character then
+		-- drzewka 2.0: a class on the new tree is drawn by TreeTab
+		if use(ctx.activeTab) ~= Context.DIRECTIONS or not character or use(ctx.tree) ~= nil then
 			return {}
 		end
 		local out: { Instance } = {}

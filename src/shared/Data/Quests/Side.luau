@@ -22,13 +22,11 @@
 -- S108: Frost Peaks side arcs (levels 70–99) on the same band budget (band 70–99, BAND_SCALE[70]); anchors and NPC
 -- places in Data/Areas/frostpeak (fp_* anchors), the NPCs' camps in Logic/FrostpeakGen/SideCamps.
 
-local AshenAreas = require("../Areas/ashen")
 local Exp = require("../../Logic/Exp")
-local FrostAreas = require("../Areas/frostpeak")
 local QuestBudget = require("../../Logic/QuestBudget")
 local QuestBudgetData = require("../QuestBudget")
+local QuestPlace = require("../../Logic/QuestPlace")
 local Talk = require("./Talk")
-local Town = require("../Town")
 local Types = require("./Types")
 
 type SideQuest = Types.SideQuest
@@ -126,7 +124,7 @@ type SideDef = {
 	requires: { string }?,
 	objectives: { Objective },
 	final: boolean?,
-	where: { map: string, area: string?, x: number?, z: number? }?,
+	where: { map: string, area: string?, x: number?, z: number?, at: string? }?,
 	expShare: number?, -- S96: EXP share of the quest level instead of NORMAL_EXP / FINAL_EXP
 	mount: string?, -- S96: a mount on hand-in (the arc's end without an item choice)
 	cosmetic: string?, -- S97: an account cosmetic on hand-in (Reward.cosmetic)
@@ -182,6 +180,12 @@ local function use(anchors: { string }, action: string, hold: number, fx: string
 		return { type = "use", n = 1, anchor = anchors[1], action = action, hold = hold, fx = fx }
 	end
 	return { type = "use", n = #anchors, anchors = anchors, action = action, hold = hold, fx = fx }
+end
+
+-- Q-otwarty-swiat: reach the named place `at` (Data/QuestPlaces; map / x / z resolved at load).
+local function reachAt(at: string, radius: number, place: string): Objective
+	local p = QuestPlace.must(at)
+	return { type = "reach", n = 1, map = p.map, x = p.x, z = p.z, radius = radius, place = place, at = at }
 end
 
 local function deliver(item: string, npc: string?): Objective
@@ -380,7 +384,7 @@ side({
 	requires = { "side_shrine" },
 	objectives = {
 		-- the stone circle on the Wolf Hills ridge (Areas/meadows sites.stonecircle)
-		{ type = "reach", n = 1, map = "meadows", x = -340, z = -150, radius = 20, place = "place.stonecircle" },
+		reachAt("meadows.stonecircle", 20, "place.stonecircle"),
 		-- Q-poboczne: the old lynx that keeps the circle (was kill 8 lynxes)
 		miniboss("lynx", "circleLynx", { area = "meadows_wolfhills" }),
 	},
@@ -424,7 +428,7 @@ side({
 	barks = { accept = 1, half = 1, done = 1, stuck = 1 },
 	-- S101b: Wit marks where the toads croak loudest (a point on dry land in the marsh, checked in docs/SESJE.md S101b)
 	choices = Talk.onPage(2, {
-		Talk.answer("where", Talk.hint("meadows", -630, 430, "area.meadows_toadmire")),
+		Talk.answer("where", Talk.hintAt("meadows.toadmire", "area.meadows_toadmire")),
 		Talk.answer("luck"),
 		Talk.answer("jagna"),
 	}),
@@ -704,8 +708,6 @@ side({
 -- (the mount is the reward); S98 puts the arc into the quest EXP budget.
 local STABLE_EXP = 0.1
 local STABLE_MIN = 20 -- = Config.Mount.minLevel (Data does not require Config; tests/mounts.spec checks it)
-local stable = Town.npcSpot("stablemaster")
-assert(stable, "Side: no stablemaster spot in the city plan")
 side({
 	id = "side_stable_harness",
 	level = 21,
@@ -744,7 +746,7 @@ side({
 	pages = 2,
 	requires = { "side_stable_stallion" },
 	objectives = {
-		{ type = "reach", n = 1, map = "city", x = stable.x, z = stable.z, radius = 14, place = "place.stable" },
+		reachAt("city.stable", 14, "place.stable"),
 	},
 	final = true,
 	mount = "mount_horse",
@@ -799,15 +801,7 @@ side({
 	requires = { "side_darkLanterns" },
 	objectives = {
 		-- Wanda leads from the Dusk Gate up the old hunters' trail to the Bone Tree (route checked in docs/SESJE.md S106)
-		Talk.escort(
-			"huntress_wanda",
-			"duskwood",
-			-540,
-			200,
-			10,
-			"place.boneTree",
-			{ { x = -600, z = 70 }, { x = -572, z = 140 } }
-		),
+		Talk.escortAt("huntress_wanda", "duskwood.boneTree", 10, "place.boneTree", "duskwood.route.thicketToBoneTree"),
 		use({ "dw_bonetree" }, "quest.use.trophies", 3, "tracks"),
 		kill(6, "blackBear", "duskwood_werethicket"),
 	},
@@ -1126,7 +1120,7 @@ side({
 	-- the hint: the yard between the two cages, west of the village's centre
 	choices = Talk.onPage(4, {
 		Talk.answer("glove"),
-		Talk.answer("where", Talk.hint("duskwood", 535, -577, "place.cultCages")),
+		Talk.answer("where", Talk.hintAt("duskwood.cultCages", "place.cultCages")),
 	}),
 	recall = { done = "side_lostLetters" },
 })
@@ -1171,7 +1165,7 @@ side({
 	pages = 4,
 	requires = { "side_trollToll" },
 	objectives = {
-		{ type = "reach", n = 1, map = "duskwood", x = 702, z = 612, radius = 24, place = "place.trollVillage" },
+		reachAt("duskwood.trollVillage", 24, "place.trollVillage"),
 		use({ "dw_troll_hoard" }, "quest.use.hoard", 3, "search"),
 		-- Q-poboczne: the troll chief who keeps the hoard (was kill 8 trolls)
 		packLeader("swampTroll", "trollChief", "duskwood_swamp", 2),
@@ -1179,7 +1173,7 @@ side({
 	final = true,
 	barks = { accept = 1, half = 1, near = 1, done = 1 },
 	choices = Talk.onPage(3, {
-		Talk.answer("island", Talk.hint("duskwood", 702, 612, "place.trollVillage")),
+		Talk.answer("island", Talk.hintAt("duskwood.trollVillage", "place.trollVillage")),
 		Talk.answer("box"),
 	}),
 })
@@ -1223,7 +1217,7 @@ side({
 	pages = 4,
 	requires = { "side_hexPouches" },
 	objectives = {
-		{ type = "reach", n = 1, map = "duskwood", x = -66, z = 122, radius = 18, place = "place.witchHut" },
+		reachAt("duskwood.witchHut", 18, "place.witchHut"),
 		use({ "dw_cauldron" }, "quest.use.cauldron", 3, "spill"),
 		-- Q-poboczne: the Marsh Mother comes to her cauldron (was kill 6 trolls)
 		miniboss("marshWitch", "marshMother", { anchor = "dw_cauldron" }),
@@ -1266,7 +1260,7 @@ side({
 	pages = 3,
 	requires = { "side_roadCut" },
 	objectives = {
-		{ type = "reach", n = 1, map = "duskwood", x = 616, z = -40, radius = 20, place = "place.batRoost" },
+		reachAt("duskwood.batRoost", 20, "place.batRoost"),
 		-- Q-poboczne: the roost's mother and her brood (was collect 5 at 0.35)
 		packLeader("bloodBat", "roostMother", "duskwood_bloodcliffs", 3),
 		collect(3, "apprenticeChisel", "bloodBat", 0.6, "duskwood_bloodcliffs"),
@@ -1296,8 +1290,6 @@ side({
 -- Areas/ashen npcSpots and the chapter III NPCs of S104 (Ghasha, Kaspar); anchors in Areas/ashen questAnchors (ash_*).
 -- EXP from the 45–69 band's side budget (S106 settleBands, DESIGN-15 §3.2 TARGET.side); the S98 model counts
 -- SIDE_SHARE of it and compensates monster EXP. Every Ashen arc is on the wiki since S109.
-local ASH_SITES = assert(AshenAreas.sites, "Side: ashen sites")
-local MINE = ASH_SITES.mineMouth
 
 -- S. Fire in the Cracks (45–48), Salamander Flats: Kesra's scouts burnt by the cracks, hyenas hunting the wounded ---
 side({
@@ -1377,7 +1369,7 @@ side({
 	requires = { "side_ash_cask" },
 	objectives = {
 		-- Orren leads from the jetty over the dry bed to the stranded boat (route checked in tests/ashen.spec S107)
-		Talk.escort("waterkeeper_orren", "ashen", -630, 630, 12, "place.strandedBoat", { { x = -600, z = 570 } }),
+		Talk.escortAt("waterkeeper_orren", "ashen.strandedBoat", 12, "place.strandedBoat", "ashen.route.wellsToBoat"),
 		use({ "ash_stranded_boat" }, "quest.use.boat", 2, "search"),
 		use({ "ash_well_1", "ash_well_2", "ash_well_3" }, "quest.use.well", 3, "water"),
 	},
@@ -1492,7 +1484,7 @@ side({
 	-- the hint: the ground before the mine's adit (the cave arrival, 26 studs out of the mouth)
 	choices = Talk.onPage(1, {
 		Talk.answer("names"),
-		Talk.answer("way", Talk.hint("ashen", MINE.x, MINE.z + 26, "map.ashen_mine.name")),
+		Talk.answer("way", Talk.hintAt("ashen.mineMouth", "map.ashen_mine.name")),
 	}),
 })
 side({
@@ -1632,7 +1624,6 @@ side({
 })
 
 -- Y. The Sleep of Kings (63–68), Scorpion Dunes and Desert Tombs: Ezra, the masks of the Ash Kings ----------------
-local KING = ASH_SITES.buriedKing
 side({
 	id = "side_ash_king",
 	level = 64, -- Q-poboczne: 63 -> 64
@@ -1641,21 +1632,23 @@ side({
 	arc = "ashTombs",
 	pages = 3,
 	objectives = {
-		-- Ezra leads along the main road and up the sand road's cut, away from the courtyards (tests/ashen.spec S107)
-		Talk.escort("tombwarden_ezra", "ashen", KING.x, KING.z, 24, "place.buriedKing", {
-			{ x = 560, z = 10 },
-			{ x = 420, z = -6 },
-			{ x = 290, z = 50 },
-			{ x = 360, z = 215 },
-			{ x = 420, z = 360 },
-			{ x = 490, z = 460 },
-		}),
-		kill(8, "desertMummy", "ashen_dunes"),
+		-- Ezra leads along the main road and up the sand road's cut, away from the courtyards (tests/ashen.spec S107).
+		-- Q-zasadzki (2026-12-16, was "kill 8 desert mummies" after the walk): on the dunes (via 5) the dead rise out of
+		-- the sand on both sides of the way, two waves; Ezra (the body they go for) has to make it to the king
+		Talk.ambushed(
+			Talk.escortAt("tombwarden_ezra", "ashen.buriedKing", 24, "place.buriedKing", "ashen.route.tombwardenToKing"),
+			{ Talk.ambush(5, 2, "desertMummy", "sand", "mummy") }
+		),
 	},
 	where = { map = "ashen", area = "ashen_dunes" },
-	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
+	barks = { accept = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(1, { Talk.answer("faces"), Talk.answer("legs"), Talk.answer("lead") }),
-	companion = Talk.lead("tombwarden_ezra", "ashen", { 1 }, { join = 1, wait = 1, arrive = 1, back = 1 }),
+	companion = Talk.lead(
+		"tombwarden_ezra",
+		"ashen",
+		{ 1 },
+		{ join = 1, wait = 1, arrive = 1, back = 1, ambush = 1, cleared = 1, retreat = 1 }
+	),
 })
 side({
 	id = "side_ash_wards",
@@ -1712,7 +1705,6 @@ side({
 
 -- Z. The Salt Caravans (64–67), Ash Road: Bogna's caravan, the toll coins and the shield at the basilisk's pit ------
 -- (not `ashRoad`: that is the story quest of S104; Bogna's is another, later caravan)
-local AVENUE = ASH_SITES.kingsAvenue
 side({
 	id = "side_ash_wagons",
 	level = 66, -- Q-poboczne: 64 -> 66
@@ -1741,7 +1733,7 @@ side({
 	pages = 2,
 	requires = { "side_ash_wagons" },
 	objectives = {
-		{ type = "reach", n = 1, map = "ashen", x = AVENUE.x, z = AVENUE.z, radius = 24, place = "place.kingsAvenue" },
+		reachAt("ashen.kingsAvenue", 24, "place.kingsAvenue"),
 		collect(5, "tollCoin", "wyvern", 0.6, "ashen_ashroad"),
 	},
 	where = { map = "ashen", area = "ashen_ashroad" },
@@ -1774,33 +1766,10 @@ side({
 -- the city / the scout; anchors in Areas/frostpeak questAnchors (fp_*). EXP from the 70–99 band's side budget (S106
 -- settleBands, BAND_SCALE[70], DESIGN-15 §3.2 TARGET.side); the S98 model counts SIDE_SHARE of it and compensates
 -- monster EXP. Every Frost Peaks arc is on the wiki since S109.
-local FP_SITES = assert(FrostAreas.sites, "Side: frostpeak sites")
-local FP_SPOTS = assert(FrostAreas.npcSpots, "Side: frostpeak npc spots")
-
--- A `reach` objective with a named place on a map.
-local function reachPlace(map: string, x: number, z: number, radius: number, place: string): Objective
-	return { type = "reach", n = 1, map = map, x = x, z = z, radius = radius, place = place }
-end
 
 -- A `reach` objective of a cave (the elites of the next objectives live there).
 local function reachCave(map: string): Objective
 	return { type = "reach", n = 1, map = map }
-end
-
--- Where a player comes out of a cave mouth of the Peaks (22 studs before it, tests/frostpeak.spec standingPlaces).
-local function caveExit(cave: string): (number, number)
-	for _, c in FrostAreas.caves do
-		if c.cave == cave then
-			local a = math.rad(c.rot)
-			return c.x - math.sin(a) * 22, c.z - math.cos(a) * 22
-		end
-	end
-	error(`Side: no frostpeak cave {cave}`)
-end
-
-local function sitePoint(name: string): (number, number)
-	local s = FP_SITES[name]
-	return s.x, s.z
 end
 
 -- A. The Horned Cairn (70–73), Ice Wolf Valley: Old Ingrid keeps the ribbons of those who went up the mountains ------
@@ -1846,7 +1815,6 @@ side({
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(2, { Talk.answer("names"), Talk.answer("wolves") }),
 })
-local HOWL_X, HOWL_Z = sitePoint("howlRock")
 side({
 	id = "side_fp_howl",
 	level = 73,
@@ -1864,7 +1832,7 @@ side({
 	choices = Talk.onPage(2, {
 		Talk.answer("believe"),
 		Talk.answer("little"),
-		Talk.answer("road", Talk.hint("frostpeak", HOWL_X, HOWL_Z, "place.howlRock")),
+		Talk.answer("road", Talk.hintAt("frostpeak.howlRock", "place.howlRock")),
 	}),
 	recall = { done = "side_fp_ribbons" },
 })
@@ -1911,11 +1879,13 @@ side({
 	requires = { "side_fp_snareThief", "iceGrotto" },
 	objectives = {
 		-- Sigrun leads south along the brook's east bank, off its ice (route checked in tests/frostpeak.spec S108)
-		Talk.escort("trapper_sigrun", "frostpeak", -582, -286, 14, "place.leopardLedge", {
-			{ x = -556, z = -204 },
-			{ x = -568, z = -240 },
-			{ x = -578, z = -268 },
-		}),
+		Talk.escortAt(
+			"trapper_sigrun",
+			"frostpeak.leopardLedge",
+			14,
+			"place.leopardLedge",
+			"frostpeak.route.campToLedge"
+		),
 		collect(1, "arneKnife", "snowLeopard", 0.6, "frostpeak_valley"),
 	},
 	barks = { accept = 1, near = 1, half = 1, done = 1 },
@@ -1946,8 +1916,6 @@ side({
 })
 
 -- C. The Avalanche Horn (77–80), the Yeti Slopes and the Ice Grotto: Eskil, whose kin blow the warning horn ---------
-local CONE_X, CONE_Z = sitePoint("avalanche")
-local GROTTO_X, GROTTO_Z = caveExit("frostpeak_grotto")
 side({
 	id = "side_fp_horn",
 	level = 77,
@@ -1964,7 +1932,7 @@ side({
 	choices = Talk.onPage(2, {
 		Talk.answer("count"),
 		Talk.answer("why"),
-		Talk.answer("where", Talk.hint("frostpeak", CONE_X, CONE_Z, "place.avalanche")),
+		Talk.answer("where", Talk.hintAt("frostpeak.avalanche", "place.avalanche")),
 	}),
 })
 side({
@@ -2000,13 +1968,12 @@ side({
 	choices = Talk.onPage(2, {
 		Talk.answer("trinkets"),
 		Talk.answer("flee"),
-		Talk.answer("cave", Talk.hint("frostpeak", GROTTO_X, GROTTO_Z, "map.frostpeak_grotto.name")),
+		Talk.answer("cave", Talk.hintAt("frostpeak.grottoMouth", "map.frostpeak_grotto.name")),
 	}),
 	recall = { done = "side_fp_horn" },
 })
 
 -- D. The Giants' Saga (82–86), the Giants' Pass: Ragnvald the skald and the runes of the colossi and the thrones -----
-local THRONES_X, THRONES_Z = sitePoint("thrones")
 side({
 	id = "side_fp_colossi",
 	level = 81, -- Q-poboczne: levels 70-99 one quest each (82 -> 81)
@@ -2048,7 +2015,7 @@ side({
 	pages = 3,
 	requires = { "side_fp_giantThane" },
 	objectives = {
-		reachPlace("frostpeak", THRONES_X, THRONES_Z, 22, "place.thrones"),
+		reachAt("frostpeak.thrones", 22, "place.thrones"),
 		collect(3, "throneRune", "frostGiant", 0.6, "frostpeak_pass"),
 	},
 	barks = { accept = 1, near = 1, half = 1, done = 1, death = 1, stuck = 1 },
@@ -2075,7 +2042,6 @@ side({
 })
 
 -- E. The Ice Hole (85–89), the Frozen Lake: Torvi, his father's boat in the ice and the drowned village's hoard -------
-local BOAT_X, BOAT_Z = sitePoint("frozenBoat")
 side({
 	id = "side_fp_icehole",
 	level = 84, -- Q-poboczne: 85 -> 84
@@ -2092,7 +2058,7 @@ side({
 	choices = Talk.onPage(1, {
 		Talk.answer("bait"),
 		Talk.answer("why"),
-		Talk.answer("where", Talk.hint("frostpeak", BOAT_X, BOAT_Z, "place.frozenBoat")),
+		Talk.answer("where", Talk.hintAt("frostpeak.frozenBoat", "place.frozenBoat")),
 	}),
 })
 side({
@@ -2106,11 +2072,13 @@ side({
 	objectives = {
 		-- Torvi leads east along the shore, down the gentle cut onto the ice and round to the boat, 30+ studs from the
 		-- ice hole (tests/frostpeak.spec S108)
-		Talk.escort("icefisher_torvi", "frostpeak", 192, 550, 10, "place.frozenBoat", {
-			{ x = 190, z = 432 },
-			{ x = 238, z = 472 },
-			{ x = 226, z = 512 },
-		}),
+		Talk.escortAt(
+			"icefisher_torvi",
+			"frostpeak.boatLanding",
+			10,
+			"place.frozenBoat",
+			"frostpeak.route.shoreToBoat"
+		),
 		use({ "fp_frozen_boat" }, "quest.use.chipIce", 3, "iceChipped"),
 		collect(3, "frostCore", "iceElemental", 0.6, "frostpeak_lake"),
 	},
@@ -2138,7 +2106,6 @@ side({
 })
 
 -- F. The Mammoth Graveyard (87–91), the Mammoth Tundra and the Frozen Hold: Gunnar and the herds driven to war ------
-local HOLD_X, HOLD_Z = caveExit("frostpeak_hold")
 side({
 	id = "side_fp_tusks",
 	level = 86, -- Q-poboczne: 87 -> 86
@@ -2194,7 +2161,7 @@ side({
 	final = true,
 	barks = { accept = 1, half = 1, done = 1, death = 1 },
 	choices = Talk.onPage(2, {
-		Talk.answer("horn", Talk.hint("frostpeak", HOLD_X, HOLD_Z, "map.frostpeak_hold.name")),
+		Talk.answer("horn", Talk.hintAt("frostpeak.holdMouth", "map.frostpeak_hold.name")),
 		Talk.answer("cold", Talk.gift("potion_hp_5", 2)),
 		Talk.answer("hang"),
 	}),
@@ -2264,9 +2231,6 @@ side({
 
 -- H. Wyrm Bones (94–99), the Wyrm Spire: Vigdis the scholar, Brother Anzelm's letters and the treatise on the brood ---
 -- (the pages hold before and after vaelgrath: they never say whether the dragon lives)
-local SCHOLAR = FP_SPOTS.scholar
-local BURROWS_X, BURROWS_Z = sitePoint("wyrmBurrows")
-local BONES_X, BONES_Z = sitePoint("wyrmBones")
 side({
 	id = "side_fp_letter",
 	level = 95, -- Q-poboczne: 94 -> 95
@@ -2280,7 +2244,7 @@ side({
 	choices = Talk.onPage(2, {
 		Talk.answer("who"),
 		Talk.answer("warn"),
-		Talk.answer("where", Talk.hint("frostpeak", SCHOLAR.x, SCHOLAR.z, "place.dragonStairs")),
+		Talk.answer("where", Talk.hintAt("frostpeak.scholar", "place.dragonStairs")),
 	}),
 })
 side({
@@ -2299,7 +2263,7 @@ side({
 	choices = Talk.onPage(2, {
 		Talk.answer("spawn"),
 		Talk.answer("eggs"),
-		Talk.answer("burrows", Talk.hint("frostpeak", BURROWS_X, BURROWS_Z, "place.wyrmBurrows")),
+		Talk.answer("burrows", Talk.hintAt("frostpeak.wyrmBurrows", "place.wyrmBurrows")),
 	}),
 })
 side({
@@ -2311,7 +2275,7 @@ side({
 	pages = 3,
 	requires = { "side_fp_clutches" },
 	objectives = {
-		reachPlace("frostpeak", BONES_X, BONES_Z, 24, "place.wyrmBones"),
+		reachAt("frostpeak.wyrmBones", 24, "place.wyrmBones"),
 		collect(3, "wyrmScale", "frostWyrm", 0.6, "frostpeak_wyrmspire"),
 	},
 	barks = { accept = 1, near = 1, half = 1, done = 1 },

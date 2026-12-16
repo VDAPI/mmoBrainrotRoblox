@@ -18,6 +18,7 @@ export type DialogueChoice = Types.DialogueChoice
 export type ChoicePage = Types.ChoicePage
 export type BarkSet = Types.BarkSet
 export type CompanionDef = Types.CompanionDef
+export type QuestAmbush = Types.QuestAmbush -- Q-zasadzki
 
 local Main = require("@self/Main")
 local Daily = require("@self/Daily")
