@@ -99,6 +99,9 @@ export type EffectKind =
 	| "headhunter"
 	-- Kapłan A (pakiet C, Logic/Hammer): own; the Slayer's Embers, stacks up to the emberStacks hook (Data/Skills.HAMMER)
 	| "embers"
+	-- Kapłan A (pakiet J, Logic/Hex): Doom on an enemy with full Misfortune stacks; value = % crit chance for every
+	-- attacker's hits on the bearer (x Combat.pvp.misfortune on a player)
+	| "exposedCrit"
 
 export type SkillEffect = {
 	kind: EffectKind,
@@ -309,6 +312,24 @@ export type Breakpoint = {
 	-- zones move with the caster (Skills/Context.healZone, lingering)
 	pullReach: number?,
 	followZone: boolean?,
+	-- Kapłan A (pakiet B, Logic/Sun, Data/Skills.SUN): pierceMarked = a projectile on an enemy the caster marked
+	-- (Logic/Mark) goes on to the next enemy within `reach` studs behind it for `pct` % (Pierce); centerOnTarget = the
+	-- reach (studs) of a circle around the caster turned into a circle on the aimed point / target (Flare, Halo); selfRing
+	-- = a cone turned into a ring of `radius` around the caster, its enemy effects lasting x `duration` (Blinding Ring);
+	-- rampSameTarget = each hit on the same target adds `step` % to the next, at most `max` %, another target starts over
+	-- (Scorch); beam = the projectile becomes a held beam growing `growth` % a second up to `max` %, jumping to `jumps`
+	-- enemies within `radius` of the target; broken by a stun, push or interrupt it silences the caster `silence` s
+	-- (Zenith; Logic/Skills.effective turns the definition into a beam)
+	pierceMarked: { pct: number, reach: number }?,
+	centerOnTarget: number?,
+	selfRing: { radius: number, duration: number }?,
+	rampSameTarget: { step: number, max: number }?,
+	beam: { growth: number, max: number, jumps: number, radius: number, silence: number }?,
+	-- Cleric A (pakiet H, Logic/Frontline): allyLeap = a `target` skill cast on an allied player within `range` leaps
+	-- to them and heals pct % of its hit instead of striking; strikeCount = every `every`-th landed cast heals the party
+	-- within `radius` hpPct % of max HP. healZone on circleSelf (Consecrate) heals % of max HP without a heal value.
+	allyLeap: { range: number, pct: number }?,
+	strikeCount: { every: number, hpPct: number, radius: number }?,
 	effect: SkillEffect?,
 	selfEffect: SkillEffect?,
 	allyEffect: SkillEffect?,
@@ -377,6 +398,9 @@ export type SkillDef = {
 	steadfast: boolean?,
 	-- S79: the channel goes on while the caster moves (Logic/Channel); set from the channelMove breakpoint
 	channelMove: number?,
+	-- Kapłan A (pakiet B): a beam that lasts while its key is held (Zenith; Logic/Sun.asBeam); the client sends EndBeam on
+	-- the release
+	hold: boolean?,
 	-- S76 (ROZWOJ 11.3, 14.3): seconds of aiming before the shot (SkillService.startChannel kind "castTime"); nil / 0 =
 	-- an ordinary cast
 	castTime: number?,

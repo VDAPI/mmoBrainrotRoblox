@@ -141,9 +141,9 @@ local specs: { TitleSpec } = {
 		rarity = "common",
 	},
 	{
-		id = "path_inquisitor",
-		nameKey = "title.path_inquisitor",
-		req = { kind = "mainPath", path = "inquisitor" },
+		id = "path_slayer", -- drzewka 2.0: the Inquisitor became the Slayer
+		nameKey = "title.path_slayer",
+		req = { kind = "mainPath", path = "slayer" },
 		rarity = "common",
 	},
 	-- S75: Warrior paths

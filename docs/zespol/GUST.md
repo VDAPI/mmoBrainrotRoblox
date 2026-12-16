@@ -43,3 +43,8 @@ Czyta każdy agent przed pracą (`docs/ZESPOL.md` §9). Nowsza reguła wygrywa z
 ## Priorytety (2026-12-15)
 - Najpierw wygląd całej gry (miasto, góry, domy, areny, UI); potwory zostają z Tripo, nie robimy nowych modeli potworów.
 - Cel: wygląd „wow” w stylu dobrych gier Roblox fantasy: mocne bryły, góry i widoki, bogate domy, czytelne kolory.
+
+## Postać i stroje (postac-R01, 2026-12-16)
+- Smukłe stylizowane ciało B (nie klocek, nie realistyczny człowiek) zaakceptowane na 100; wszystkie nowe stroje na nim.
+- Poziom Strażnika Bramy v3 i Astrologa v4 (malowany atlas, 3+ warstwy, 5+ drobiazgów, mocny podpis) = 100. To jest
+  minimum dla kolejnych strojów; płaski, jednokolorowy strój jak czarodziej z R00 (~30) nigdy więcej.

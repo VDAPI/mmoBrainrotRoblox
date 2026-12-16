@@ -31,6 +31,9 @@
 -- refresh and arm it (markBefore), the death of a marked monster pays the owner and moves an armed mark (markDeath).
 -- Kapłan A (pakiet C, Logic/Hammer): Wave (stunSpread hook) spreads a player's stun to the enemies around the stunned
 -- one (StatusEffectService.Stunned -> spreadStun).
+-- Kapłan A (pakiet J, Logic/Hex): Fortune's Misfortune stacks. A skill cast's first hit adds a stack (AddHex, from
+-- Skills/Context), an enemy's miss moves one on (Black Cat), full stacks trip it (Ill Omen) and put Doom on it
+-- (exposedCrit, read with the crit below), Cursed Chance keeps full stacks on the enemies in combat around the player.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -60,6 +63,7 @@ local DamageText = require(Shared.Logic.DamageText)
 local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local Drawbacks = require(Shared.Logic.Drawbacks)
+local Frontline = require(Shared.Logic.Frontline)
 local EffectStack = require(Shared.Logic.EffectStack)
 local Elements = require(script.Parent.Parent.Skills.Elements)
 local Exp = require(Shared.Logic.Exp)
@@ -68,6 +72,7 @@ local Items = require(Shared.Data.Items)
 local LevelLock = require(Shared.Logic.LevelLock)
 local Mark = require(Shared.Logic.Mark)
 local Hammer = require(Shared.Logic.Hammer)
+local Hex = require(Shared.Logic.Hex)
 local HunterVenom = require(Shared.Logic.HunterVenom)
 local Log = require(Shared.Util.Log)
 local HazardPatterns = require(Shared.Data.HazardPatterns)
@@ -952,6 +957,163 @@ local function spreadStun(entity: any, source: Player, duration: number)
 	end
 end
 
+-- Kapłan A (pakiet J, Logic/Hex) --------------------------------------------------------------------------------
+
+local HEX = SkillData.HEX
+local omenAt: { [any]: number } = {} -- entity id -> the last Ill Omen trip (Hex.omenFires)
+-- SkillService breaks a player's channel, aim or beam (Skills/Context services.Interrupt); set in its Init
+local interruptPlayer: ((target: Player) -> boolean)? = nil
+
+function CombatService.SetInterrupt(fn: (target: Player) -> boolean)
+	interruptPlayer = fn
+end
+
+local function hexEnemyAlive(source: Player, entity: any): boolean
+	if entity.kind == "monster" then
+		return entity.monster ~= nil and entity.monster:IsAlive() and not entity.monster:LockedFor(source)
+	end
+	local p = entity.player
+	return p ~= nil and p ~= source and playerAlive(p) and PvpService.CanAttack(source, p)
+end
+
+-- After the player's stacks on `entity` changed to `stacks`: Doom (exposedCrit hook) and Ill Omen (illOmen hook;
+-- `trip` = a stack was added, not the Cursed Chance hold).
+local function hexFull(source: Player, entity: any, stacks: number, trip: boolean)
+	local crit = hook(source, Hex.HOOKS.exposedCrit)
+	if Hex.doomOn(stacks, crit) then
+		StatusEffectService.Apply(entity, "exposedCrit", {
+			duration = HEX.duration,
+			value = crit,
+			source = source,
+			skillId = Hex.DOOM_KEY,
+		})
+	end
+	local t = os.clock()
+	if not trip or not Hex.omenFires(hook(source, Hex.HOOKS.illOmen) > 0, stacks, omenAt[entity.id], t) then
+		return
+	end
+	omenAt[entity.id] = t
+	StatusEffectService.TakeStacks(entity, "misfortune", source, Hex.KEY)
+	local bossLike = StatusEffectService.IsBossLike(entity)
+	local stun = Hex.omenOutcome(bossLike)
+	if stun > 0 then
+		-- a stun stops a monster's cast and wound-up blow itself (Monster.Step)
+		StatusEffectService.Apply(entity, "stun", { duration = stun, source = source, skillId = Hex.KEY })
+	elseif entity.monster then
+		entity.monster:BreakBlow()
+	end
+	if entity.player and interruptPlayer then
+		interruptPlayer(entity.player)
+	end
+	local at = EntityService.Position(entity)
+	if at then
+		queueFx(at, { k = "trait", v = "illOmen", s = entity.id, t = entity.id })
+	end
+end
+
+-- One stack of `source`'s Misfortune on the enemy `entity` (misfortuneOnSkill hook = % per stack); true when applied.
+function CombatService.AddHex(source: Player, entity: any): boolean
+	local pct = hook(source, Hex.HOOKS.onSkill)
+	if pct <= 0 or not entity or not hexEnemyAlive(source, entity) then
+		return false
+	end
+	local cursed = hook(source, Hex.HOOKS.cursed) > 0
+	local unit = Hex.unit(pct, StatusEffectService.IsBossLike(entity), cursed)
+	local applied = StatusEffectService.Apply(entity, "misfortune", {
+		duration = HEX.duration,
+		value = unit,
+		source = source,
+		skillId = Hex.KEY,
+		category = "enemyMiss",
+		maxStacks = Hex.MAX,
+	})
+	if applied then
+		hexFull(source, entity, StatusEffectService.StacksFrom(entity, "misfortune", source, Hex.KEY), true)
+	end
+	return applied
+end
+
+-- Black Cat: `entity` missed a blow; every player with stacks on it and the blackCat hook moves one stack on to the
+-- nearest other enemy of theirs within HEX.catRadius that is not full (the missing one keeps its stacks).
+local function hexMissed(entity: any)
+	local at = EntityService.Position(entity)
+	if not at then
+		return
+	end
+	local sources: { Player } = {}
+	for _, effect in StatusEffectService.Active(entity, "misfortune") do
+		local source = effect.source
+		if source and effect.skillId == Hex.KEY and source.Parent ~= nil and hook(source, Hex.HOOKS.blackCat) > 0 then
+			table.insert(sources, source)
+		end
+	end
+	for _, source in sources do
+		local byId: { [any]: any } = {}
+		local list: { Hex.Candidate } = {}
+		local function consider(other: any)
+			local p = EntityService.Position(other)
+			if p and other ~= entity and hexEnemyAlive(source, other) then
+				byId[other.id] = other
+				local stacks = StatusEffectService.StacksFrom(other, "misfortune", source, Hex.KEY)
+				table.insert(list, { id = other.id, x = p.X, z = p.Z, stacks = stacks })
+			end
+		end
+		local reach = HEX.catRadius + 4
+		for _, other in EntityService.QueryMonsters(at, reach) do
+			consider(other)
+		end
+		for _, other in EntityService.QueryPlayers(at, reach) do
+			consider(other)
+		end
+		local id = Hex.catTarget(entity.id, at.X, at.Z, list)
+		if id ~= nil and CombatService.AddHex(source, byId[id]) then
+			queueFx(at, { k = "trait", v = "blackCat", s = entity.id, t = id })
+		end
+	end
+end
+
+-- Cursed Chance: the enemies of `player` in combat within HEX.cursedRadius hold full stacks (refreshed each poll).
+local function pollCursed(player: Player)
+	if hook(player, Hex.HOOKS.cursed) <= 0 or not playerAlive(player) then
+		return
+	end
+	local pct = hook(player, Hex.HOOKS.onSkill)
+	local selfEntity = EntityService.GetPlayerEntity(player)
+	local at = selfEntity and EntityService.Position(selfEntity)
+	if pct <= 0 or not at then
+		return
+	end
+	local function hold(other: any, inCombat: boolean)
+		local p = EntityService.Position(other)
+		if not p or not Hex.cursedHolds(true, inCombat, (p - at).Magnitude) then
+			return
+		end
+		local applied = StatusEffectService.Apply(other, "misfortune", {
+			duration = HEX.cursedHold,
+			value = Hex.unit(pct, StatusEffectService.IsBossLike(other), true),
+			source = player,
+			skillId = Hex.KEY,
+			category = "enemyMiss",
+			maxStacks = Hex.MAX,
+			stacks = Hex.MAX,
+		})
+		if applied then
+			hexFull(player, other, Hex.MAX, false)
+		end
+	end
+	for _, other in EntityService.QueryMonsters(at, HEX.cursedRadius) do
+		local monster = other.monster
+		if monster and hexEnemyAlive(player, other) then
+			hold(other, monster.target ~= nil and (monster.state == "chase" or monster.state == "cast"))
+		end
+	end
+	for _, other in EntityService.QueryPlayers(at, HEX.cursedRadius) do
+		if other.player and hexEnemyAlive(player, other) then
+			hold(other, PvpService.InPvpCombat(other.player))
+		end
+	end
+end
+
 -- S76 (ROZWOJ 11.4): Contagion (poisonSpread hook + the breakpoint's spread) and Wounded Trail (a vulnerability's
 -- jump). `effects` is StatusEffectService.Snapshot of the dead monster, read before it was unregistered; monsters only.
 local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
@@ -1687,6 +1849,30 @@ local function savingBlow(player: Player, selfEntity: any, attacker: Damage.Atta
 	end
 end
 
+-- Cleric A (pakiet H, Poured Light, Logic/Frontline.pouredShares): the damageHealsParty hook's share of a hit heals
+-- the wounded allies within Data/Skills.FRONTLINE.partyRadius of the attacker (never the attacker), split evenly,
+-- through Context.healFrom (heal bonuses, PvP scale, the fight summary).
+local function pouredLight(player: Player, selfEntity: any, dealt: number)
+	local pct = hook(player, Frontline.HOOKS.damageHealsParty)
+	local at = if pct > 0 and selfEntity then EntityService.Position(selfEntity) else nil
+	if not at then
+		return
+	end
+	local allies: { Player }, fractions: { number } = {}, {}
+	for _, ally in Context.alliesInCircle(player, at, SkillData.FRONTLINE.partyRadius) do
+		if ally ~= player then
+			local maxHp = StatService.GetValue(ally, "maxHp")
+			table.insert(allies, ally)
+			table.insert(fractions, if maxHp > 0 then ResourceService.Get(ally) / maxHp else 1)
+		end
+	end
+	for i, amount in Frontline.pouredShares(dealt, pct, fractions) do
+		if amount > 0 then
+			Context.healFrom(player, allies[i], amount)
+		end
+	end
+end
+
 function CombatService.DealDamage(
 	player: Player,
 	targetEntity: any,
@@ -1752,6 +1938,11 @@ function CombatService.DealDamage(
 		-- S142: on top of the skill's own crit (Logic/Shock: Lightning Bolt, Overcharge)
 		params.critAdd = (params.critAdd or 0) + (sight.stats.critChance or 0)
 		params.critDmgAdd = (params.critDmgAdd or 0) + (sight.stats.critDmg or 0)
+	end
+	-- Kapłan A (pakiet J, Doom): full Misfortune stacks, every attacker's hits crit more (x pvp.misfortune on players)
+	local doom = Hex.critBonus(StatusEffectService.Max(targetEntity, "exposedCrit"), targetEntity.kind == "player")
+	if doom > 0 then
+		params.critAdd = (params.critAdd or 0) + doom
 	end
 	-- Hunter's Mark and other vulnerabilities on the target.
 	-- Pakiet M: the Slayer's mark (ownOnly) counts only for its owner.
@@ -1857,8 +2048,9 @@ function CombatService.DealDamage(
 		pvpParams.armorBreak = StatusEffectService.PvpArmorBreak(targetEntity)
 		if params.canDodge ~= false and selfEntity then
 			-- S61: misfortune on the attacking player, category cap first, then the PvP multiplier.
+			-- Kapłan A (pakiet J): and at most Combat.pvp.missCap (Logic/Hex.pvpMiss)
 			local miss = math.min(StatusEffectService.Max(selfEntity, "misfortune"), BuffCategories.caps.enemyMiss)
-			pvpParams.miss = miss * Combat.pvp.misfortune
+			pvpParams.miss = Hex.pvpMiss(miss)
 		end
 		if pvpRegular then
 			-- S64 (STATY 8): the target's block, half after blockCap.
@@ -1870,6 +2062,9 @@ function CombatService.DealDamage(
 			onBlock(target, targetEntity, true)
 		elseif result.dodged and pvpRegular and not result.missed then
 			CombatService.Dodged:Fire(target, player) -- Hunter A (P0)
+		end
+		if result.missed and selfEntity then
+			hexMissed(selfEntity) -- Kapłan A (pakiet J): Black Cat
 		end
 		if not result.dodged then
 			-- S63: Bonebreaker on the attacker (from players only) counts in PvP alone; monsters take full hits.
@@ -1978,6 +2173,9 @@ function CombatService.DealDamage(
 				{ k = "heal", e = selfEntity.id, s = selfEntity.id, a = math.floor(healed) }
 			)
 		end
+	end
+	if not result.dodged and result.amount > 0 and not pvpImmune then
+		pouredLight(player, selfEntity, result.amount)
 	end
 	if not result.dodged and result.amount > 0 and not (options and options.noProc) then
 		savingBlow(player, selfEntity, attacker, result.amount, targetEntity.kind == "player")
@@ -2356,6 +2554,9 @@ local function monsterHitsPlayer(
 	local result = Damage.computeDamage(MonsterStats.asAttacker(monster.stats), defender, params, rng)
 	if result.dodged and regular and not result.missed and not result.blocked then
 		CombatService.Dodged:Fire(player, monster) -- Hunter A (P0)
+	end
+	if result.missed and monster.entity then
+		hexMissed(monster.entity) -- Kapłan A (pakiet J): Black Cat
 	end
 	if not result.dodged and monster.entity then
 		-- S63 (STATY 6): Bonebreaker on the monster; red zones and bosses come this way too.
@@ -3291,8 +3492,24 @@ function CombatService.Start()
 	end)
 
 	local sealPolled = 0
+	local cursedPolled = 0
 	RunService.Heartbeat:Connect(function()
 		local now = os.clock()
+		-- Kapłan A (pakiet J): Cursed Chance holds full Misfortune on the enemies in combat around its players
+		if now - cursedPolled >= HEX.cursedTick then
+			cursedPolled = now
+			for id, at in omenAt do
+				if now - at >= HEX.omenGap then
+					omenAt[id] = nil
+				end
+			end
+			for _, player in Players:GetPlayers() do
+				local ok, err = pcall(pollCursed, player)
+				if not ok then
+					log:error("cursed chance failed for %s: %s", player.Name, tostring(err))
+				end
+			end
+		end
 		-- S65: Runic Seal of every player (attacks below still run only for states with a target).
 		if now - sealPolled >= SEAL_POLL then
 			sealPolled = now

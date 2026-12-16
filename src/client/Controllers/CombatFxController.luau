@@ -2127,6 +2127,7 @@ end
 -- S65: flashes of item traits: "arc" (Elemental Spark jump) and "runThrough" (Run Through streak), s -> t.
 local RUN_THROUGH_COLOR = Color3.fromHex("#E8E4D8")
 local STUN_SPREAD_COLOR = Color3.fromHex("#F2E85A") -- Kapłan A (pakiet C): Wave, the stun colour of skill bursts
+local HEX_COLOR = Color3.fromHex("#9B6FD6") -- Kapłan A (pakiet J): Black Cat and Ill Omen, the Misfortune violet
 -- Hunter A P6c: the Trapper's venom (the poison element's green, a lighter haze, a moss ring; no red)
 local VENOM_COLOR = Color3.fromHex("#7ACB3A")
 local VENOM_LIGHT = Color3.fromHex("#B5E36A")
@@ -2153,6 +2154,13 @@ local function traitFx(event: { [string]: any })
 	elseif event.v == "stunSpread" then
 		-- Kapłan A (pakiet C, Wave): the stun jumps to the enemies around the stunned one
 		Library.lightning(a, b, STUN_SPREAD_COLOR, 0.3, simple)
+	elseif event.v == "blackCat" then
+		-- Kapłan A (pakiet J, Black Cat): a Misfortune stack jumps from the missing enemy to the next one
+		Library.lineBeam(a, b, HEX_COLOR, simple)
+	elseif event.v == "illOmen" then
+		-- Kapłan A (pakiet J, Ill Omen): full Misfortune trips the enemy
+		Library.impactFlash(b, 2.4, HEX_COLOR, { simple = simple })
+		Library.sparks(b, HEX_COLOR, { simple = simple, count = 8 })
 	elseif event.v == "venomJump" then
 		-- Hunter A P6c (Plague): the tip poison jumps on by itself, a green thread
 		Library.lineBeam(a, b, VENOM_COLOR, simple)

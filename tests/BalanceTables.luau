@@ -1813,7 +1813,7 @@ BalanceTables.TARGET_BUILDS = {
 	Warrior = { "berserker.fury", "guardian.defender", "guardian.loner", "standard.commander" },
 	Hunter = { "marksman.kingslayer", "trapper.poacher", "scout.partyHunter" },
 	Mage = { "destroyer.destroyerExp", "destroyer.destroyerBoss", "arcanist.arcanistBoss" },
-	Cleric = { "inquisitor.solo", "healer.dungeon", "healer.solo", "fortune.plunder" },
+	Cleric = { "slayer.solo", "healer.dungeon", "healer.solo", "fortune.plunder" },
 } :: { [string]: { string } }
 
 -- S86 (D10): the cause of a model / ROZWOJ difference above ~10% per target id, one phrase (docs/SESJE.md S86 has the
@@ -1970,7 +1970,7 @@ function BalanceTables.tablesPaths(): { Table }
 		row("B2 kości: ściana (bez rollDouble)", { { dice[1], "2" } })
 		row("B2 kości: ściana (rollDouble 30)", { { double[1], "2" } })
 		row("B2 koło: ściana (boost 50)", { { wheel[1], "2" } })
-		local inq = SkillModel.metrics(byKey("inquisitor.solo"), 45)
+		local inq = SkillModel.metrics(byKey("slayer.solo"), 45)
 		row("B3 Piętno Światła: udział w 1 cel 60 s L45", { { inq.shares.brandOfLight or 0, "%" } })
 		for _, L in { 45, 70, 100 } do
 			row(`B5 średnia Furia „Furia” L{L} (ROZWOJ 7,5)`, { { SkillModel.fury(L).furyMean, "2" } })
@@ -3364,8 +3364,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|fazy tarczy s"] = {
 		before = 29.855724806,
-		after = 30.013382055,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 30.363805863377323,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień, Leczenie +12 %",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
 		before = 9.524335693,
@@ -3966,8 +3966,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|4 graczy HP"] = {
 		before = 0.7172019267,
-		after = 0.6858383157,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6933630065633739,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|solo HP"] = {
 		before = 2.920714246,
@@ -4006,8 +4006,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|4 graczy HP"] = {
 		before = 0.6776434079,
-		after = 0.6441619093,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.651275913881144,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|solo HP"] = {
 		before = 2.784651274,
@@ -4046,8 +4046,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|4 graczy HP"] = {
 		before = 0.6738562797,
-		after = 0.6462400536,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6535114020542858,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|solo HP"] = {
 		before = 2.784689047,
@@ -4086,8 +4086,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|4 graczy HP"] = {
 		before = 0.6196180915,
-		after = 0.5898562185,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5962189798990609,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|solo HP"] = {
 		before = 2.566150112,
@@ -4126,8 +4126,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|4 graczy HP"] = {
 		before = 0.6653157714,
-		after = 0.6379701854,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.645010874977616,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|solo HP"] = {
 		before = 2.731231687,
@@ -4166,8 +4166,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|4 graczy HP"] = {
 		before = 0.7158109719,
-		after = 0.6864999057,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6941217019646884,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|solo HP"] = {
 		before = 2.919752018,
@@ -4206,8 +4206,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|4 graczy HP"] = {
 		before = 0.7642189385,
-		after = 0.7403534106,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7488865447260535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|solo HP"] = {
 		before = 3.097058585,
@@ -4246,8 +4246,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|4 graczy HP"] = {
 		before = 0.6778897382,
-		after = 0.656485595,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6637909458602377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|solo HP"] = {
 		before = 2.75234678,
@@ -4306,8 +4306,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|4 graczy HP"] = {
 		before = 0.7691883699,
-		after = 0.7421122364,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7507072388139937,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|solo HP"] = {
 		before = 3.147549106,
@@ -4346,8 +4346,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|4 graczy HP"] = {
 		before = 0.7569214611,
-		after = 0.7404587091,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7492921096151299,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|solo HP"] = {
 		before = 3.056082042,
@@ -4451,18 +4451,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|para HP"] = {
 		before = 1.511414558,
-		after = 1.456056817,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4988323506032581,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5945026413,
-		after = 0.5724511544,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5889821094269789,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.8237306204,
-		after = 0.7933525701,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.8164446697210488,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|para HP"] = {
 		before = 1.55215897,
@@ -4479,20 +4479,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.8145412667,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|para HP"] = {
 		before = 1.463843556,
-		after = 1.410230971,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4988323506032581,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5761084932,
-		after = 0.5547413811,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5889821094269789,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7980422589,
-		after = 0.7686137787,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.8164446697210488,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric|para HP"] = {
 		before = 1.555819084,
@@ -4676,18 +4676,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|para HP"] = {
 		before = 1.456995675,
-		after = 1.399380895,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|pojedyncza HP"] = {
-		before = 0.5732540326,
-		after = 0.5502945133,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4655250890937168,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7941894434,
-		after = 0.7625661089,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7982693666158214,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|para HP"] = {
 		before = 1.522279175,
@@ -4704,20 +4699,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7964089973,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|para HP"] = {
 		before = 1.435844418,
-		after = 1.379067427,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4655250890937168,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5650769278,
-		after = 0.5424459535,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5758507924565229,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7827688002,
-		after = 0.7516013219,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7982693666158214,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric|para HP"] = {
 		before = 1.525867859,
@@ -4916,18 +4911,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|para HP"] = {
 		before = 1.347890149,
-		after = 1.28679752,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5305057842,
-		after = 0.5061429418,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7348518754,
-		after = 0.7013065863,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7465260715464304,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|para HP"] = {
 		before = 1.432304591,
@@ -4944,20 +4939,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7447884906,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|para HP"] = {
 		before = 1.351057747,
-		after = 1.289821289,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5317297724,
-		after = 0.5073105265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7365617661,
-		after = 0.7029382173,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7465260715464304,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric|para HP"] = {
 		before = 1.435677878,
@@ -5156,18 +5151,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|para HP"] = {
 		before = 1.3308309,
-		after = 1.286257312,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3238312421145606,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5243945555,
-		after = 0.5065945506,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5210996235530426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7260036416,
-		after = 0.701510241,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7217825281934221,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|para HP"] = {
 		before = 1.366504971,
@@ -5184,20 +5179,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7201115527,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|para HP"] = {
 		before = 1.289179758,
-		after = 1.246003995,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3238312421145606,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5083069628,
-		after = 0.4910551245,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5210996235530426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7035251616,
-		after = 0.6797923422,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7217825281934221,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric|para HP"] = {
 		before = 1.369709611,
@@ -5381,18 +5376,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|para HP"] = {
 		before = 1.305689721,
-		after = 1.257643375,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.2943899917641224,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5142274923,
-		after = 0.4950432187,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5092220852674925,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7120930495,
-		after = 0.6856932577,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.70551406189165,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|para HP"] = {
 		before = 1.340698311,
@@ -5409,20 +5404,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7038803006,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|para HP"] = {
 		before = 1.26481556,
-		after = 1.218276366,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.2943899917641224,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.4984464942,
-		after = 0.4798532607,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5092220852674925,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.6900387606,
-		after = 0.6644590369,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.70551406189165,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric|para HP"] = {
 		before = 1.34384317,
@@ -5604,21 +5599,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.893573092,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|para HP"] = {
-		before = 1.202761161,
-		after = 1.150803379,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|pojedyncza HP"] = {
-		before = 0.4739004047,
-		after = 0.4531366121,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|spotkanie HP"] = {
-		before = 0.6561155937,
-		after = 0.627553304,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|para HP"] = {
 		before = 1.256303209,
 		after = 1.202027338,
@@ -5634,20 +5614,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6551726206,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|para HP"] = {
 		before = 1.185414026,
-		after = 1.134207284,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.204843158122194,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.4672067024,
-		after = 0.4467374352,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.47397344783248685,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.6467585333,
-		after = 0.6186048975,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6566908754049137,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric|para HP"] = {
 		before = 1.259246456,
@@ -5846,18 +5826,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|para HP"] = {
 		before = 1.347890149,
-		after = 1.28679752,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5305057842,
-		after = 0.5061429418,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.5305057842,
-		after = 0.5061429418,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|para HP"] = {
 		before = 1.432304591,
@@ -5874,20 +5854,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.537258316,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|para HP"] = {
 		before = 1.351057747,
-		after = 1.289821289,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5317297724,
-		after = 0.5073105265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5317297724,
-		after = 0.5073105265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric|para HP"] = {
 		before = 1.435677878,
@@ -6086,18 +6066,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|para HP"] = {
 		before = 1.327425992,
-		after = 1.264413533,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.346619157587798,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.522278901,
-		after = 0.4971521265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.522278901,
-		after = 0.4971521265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|para HP"] = {
 		before = 1.410414162,
@@ -6114,20 +6094,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5276624866,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|para HP"] = {
 		before = 1.330545848,
-		after = 1.267385019,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.346619157587798,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5234840911,
-		after = 0.4982991325,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5234840911,
-		after = 0.4982991325,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric|para HP"] = {
 		before = 1.413736231,
@@ -6326,18 +6306,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|para HP"] = {
 		before = 1.311463752,
-		after = 1.247573046,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3286661704951592,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|para HP"] = {
 		before = 1.393436483,
@@ -6354,20 +6334,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5206179883,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|para HP"] = {
 		before = 1.311463752,
-		after = 1.247573046,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3286661704951592,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric|para HP"] = {
 		before = 1.396717903,
@@ -6594,20 +6574,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5769089605,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|para HP"] = {
 		before = 1.417143609,
-		after = 1.38245324,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.469137579858202,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5585957643,
-		after = 0.5447461895,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5782394808589335,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5585957643,
-		after = 0.5447461895,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5782394808589335,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric|para HP"] = {
 		before = 1.506007353,
@@ -6791,18 +6771,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|para HP"] = {
 		before = 1.398557408,
-		after = 1.351710898,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.391273676014277,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5505536574,
-		after = 0.5318623106,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.5505536574,
-		after = 0.5318623106,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|para HP"] = {
 		before = 1.436119764,
@@ -6819,20 +6799,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5458762714,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|para HP"] = {
 		before = 1.354701604,
-		after = 1.309326909,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.391273676014277,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5336145228,
-		after = 0.5155003579,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5336145228,
-		after = 0.5155003579,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric|para HP"] = {
 		before = 1.439494031,
@@ -7104,20 +7084,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6043298865,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|para HP"] = {
 		before = 1.485611049,
-		after = 1.4492415,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.540278892368113,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.585060065,
-		after = 0.5705519884,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6057272219668474,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.585060065,
-		after = 0.5705519884,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6057272219668474,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric|para HP"] = {
 		before = 1.578937289,
@@ -7859,35 +7839,35 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.319541947,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|1 na 1 HP"] = {
 		before = 0.109925583,
-		after = 0.105236692,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.11073863859646989,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|grupa 4 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|grupa 4 HP"] = {
 		before = 0.6206387749,
-		after = 0.59474763,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6301459438322445,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|grupa średnio HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|grupa średnio HP"] = {
 		before = 0.3160941175,
-		after = 0.302832367,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3202331945907603,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|1 na 1 HP"] = {
 		before = 0.1089105408,
-		after = 0.1025317717,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10660716825861756,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|grupa 4 HP"] = {
 		before = 0.6208361273,
-		after = 0.5853580846,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6116653914087806,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|grupa średnio HP"] = {
 		before = 0.3153506811,
-		after = 0.2972163829,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.31013817040126357,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|1 na 1 HP"] = {
 		before = 0.1130186941,
@@ -7904,35 +7884,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.3094648622,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 slayer.solo|1 na 1 HP"] = {
 		before = 0.1075795366,
-		after = 0.1012801813,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|grupa 4 HP"] = {
-		before = 0.6122645549,
-		after = 0.5772788774,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|grupa średnio HP"] = {
-		before = 0.3111380883,
-		after = 0.2932479874,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10660716825861756,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|1 na 1 HP"] = {
 		before = 0.1071043974,
-		after = 0.1003650997,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|grupa 4 HP"] = {
-		before = 0.6111914863,
-		after = 0.5736896475,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10586335022868418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|grupa średnio HP"] = {
 		before = 0.3103630505,
-		after = 0.2911970447,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.30864417020384805,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|1 na 1 HP"] = {
 		before = 0.112753224,
@@ -7949,65 +7914,60 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.3079726328,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 slayer.solo|1 na 1 HP"] = {
 		before = 0.1071043974,
-		after = 0.1003650997,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10586335022868418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|grupa 4 HP"] = {
-		before = 0.6111914863,
-		after = 0.5736896475,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|grupa średnio HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 slayer.solo|grupa średnio HP"] = {
 		before = 0.3103630505,
-		after = 0.2911970447,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.30864417020384805,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|1 na 1 HP"] = {
 		before = 0.1045470218,
-		after = 0.09760972502,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10294676591024123,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|grupa 4 HP"] = {
 		before = 0.5963674812,
-		after = 0.5577926535,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.592311044567598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|grupa średnio HP"] = {
 		before = 0.3028724797,
-		after = 0.2831538582,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3001010355199675,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|1 na 1 HP"] = {
 		before = 0.1076071394,
-		after = 0.1004628259,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10294676591024123,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|grupa 4 HP"] = {
 		before = 0.6161039914,
-		after = 0.5762456603,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.592311044567598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|grupa średnio HP"] = {
 		before = 0.3125687592,
-		after = 0.2922135614,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3001010355199675,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|1 na 1 HP"] = {
 		before = 0.1045470218,
-		after = 0.09760972502,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10294676591024123,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|grupa 4 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|grupa 4 HP"] = {
 		before = 0.5963674812,
-		after = 0.5577926535,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.592311044567598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|grupa średnio HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|grupa średnio HP"] = {
 		before = 0.3028724797,
-		after = 0.2831538582,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3001010355199675,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|1 na 1 HP"] = {
 		before = 0.1633497203,
@@ -9621,28 +9581,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric base|DPS 1 cel 60 s"] = {
 		before = 238.7859663,
-		after = 240.1479918,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 232.10376825103396,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric base|EHP"] = {
 		before = 50.9456543,
 		after = 54.24118443,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric base|R1"] = {
-		before = 1.961628315,
-		after = 1.972817364,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Kotwica L20 (S91)|Cleric base|T-SK2"] = {
-		before = 2.102880715,
-		after = 2.116867026,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|DPS 1 cel 60 s"] = {
 		before = 261.494966,
-		after = 262.9735612,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 249.10739044297398,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|EHP"] = {
 		before = 44.6696398,
@@ -9651,13 +9601,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|R1"] = {
 		before = 1.978824082,
-		after = 1.990013131,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.0062201464495275,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK2"] = {
 		before = 2.122411965,
-		after = 2.136398276,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.1602497561168352,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric healer.dungeon|EHP"] = {
 		before = 50.9456543,
@@ -9669,45 +9619,35 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 46.54695136,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|DPS 1 cel 60 s"] = {
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|DPS 1 cel 60 s"] = {
 		before = 220.1115566,
-		after = 221.2899041,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 225.93524275497398,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|EHP"] = {
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|EHP"] = {
 		before = 57.93178606,
 		after = 62.31032778,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|R1"] = {
-		before = 2.090078614,
-		after = 2.101267662,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|T-SK2"] = {
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|T-SK2"] = {
 		before = 2.247573312,
-		after = 2.261559623,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.2327640675997373,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|DPS 1 cel 60 s"] = {
+	["Kotwica L20 (S91)|Cleric slayer.solo|DPS 1 cel 60 s"] = {
 		before = 230.638631,
-		after = 231.8733343,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 237.44120419157053,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|EHP"] = {
+	["Kotwica L20 (S91)|Cleric slayer.solo|EHP"] = {
 		before = 51.1188327,
 		after = 53.85400697,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|R1"] = {
-		before = 2.090078614,
-		after = 2.101267662,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|T-SK2"] = {
+	["Kotwica L20 (S91)|Cleric slayer.solo|T-SK2"] = {
 		before = 2.247573312,
-		after = 2.261559623,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.2327640675997347,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Hunter base|EHP"] = {
 		before = 33.58508333,
@@ -9831,8 +9771,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy)|R1"] = {
 		before = 1.789726389,
-		after = 1.727597492,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+		after = 1.7084832094209734,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Warrior base.loadout|EHP"] = {
 		before = 45.87449591,
@@ -10924,22 +10864,22 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 44.76526882,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.bulwark 10|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|EHP"] = {
 		before = 51.84930258,
 		after = 54.47623455,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.bulwark 15|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|EHP"] = {
 		before = 55.64712198,
 		after = 59.39026788,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.solo 10|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|EHP"] = {
 		before = 46.05427456,
 		after = 47.49258932,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.solo 15|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|EHP"] = {
 		before = 49.23167349,
 		after = 51.50554599,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
@@ -11471,8 +11411,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
 		before = 4.0577168018,
-		after = 5.4166525502,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+		after = 5.469207983554156,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; Łowca A P6a: the Hunter's Drzewka 2.0 tree",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
 		before = 4.11942388,
@@ -11511,8 +11451,449 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
 		before = 4.9693301954,
-		after = 6.226550383,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 6.301064992,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
+	},
+	-- drzewka 2.0 Kapłana (pakiet 0): docs/DECYZJE.md „Kapłan: drzewko 2.0”
+	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK4 / T-SK5"] = {
+		before = 0.1807086882451721,
+		after = 0.19773029778022666,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.644128816422985,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.644128816422985,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 32.911459094927636,
+		after = 35.133967819661684,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 32.858983771884205,
+		after = 35.073987916748194,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|pojedyncza s"] = {
+		before = 32.858983771884205,
+		after = 35.073987916748194,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.59131825576544,
+		after = 36.92309801635528,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.59131825576544,
+		after = 36.92309801635528,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|1 na 1 s"] = {
+		before = 9.710096600704553,
+		after = 10.36464831681677,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 slayer.solo|1 na 1 s"] = {
+		before = 9.710096600704553,
+		after = 10.36464831681677,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.78788664568138,
+		after = 37.13291696208377,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|1 na 1 s"] = {
+		before = 9.634059826042666,
+		after = 10.283485949342655,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|1 na 1 s"] = {
+		before = 9.634059826042666,
+		after = 10.283485949342655,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.60791075209955,
+		after = 37.92872430205018,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|pojedyncza s"] = {
+		before = 37.396043402132555,
+		after = 39.83340191065144,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|1 na 1 s"] = {
+		before = 8.97030735908467,
+		after = 9.554964263308063,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|pojedyncza s"] = {
+		before = 33.92262289023897,
+		after = 36.12948497417644,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.71820146341937,
+		after = 38.04187627981281,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.983727444858516,
+		after = 38.324676256326995,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.18391176643433,
+		after = 36.40777219733617,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.728544334981514,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.728544334981514,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.70902584725679,
+		after = 38.027793759416326,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|pojedyncza s"] = {
+		before = 33.153162367437474,
+		after = 35.30596511856978,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 slayer.solo|1 na 1 s"] = {
+		before = 9.514362403791976,
+		after = 10.13217814429795,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|pojedyncza s"] = {
+		before = 32.9916527087067,
+		after = 35.133967819661684,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.87265245134824,
+		after = 37.13291696208377,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|para HP"] = {
+		before = 1.3192864917840343,
+		after = 1.4047359525921623,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|para HP"] = {
+		before = 1.2870398134607717,
+		after = 1.3702424766481354,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|para HP"] = {
+		before = 1.2870398134607717,
+		after = 1.3702424766481354,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5208431593267241,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5208431593267241,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|pojedyncza HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|spotkanie HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|para HP"] = {
+		before = 1.3223697197513382,
+		after = 1.4047359525921623,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|pojedyncza HP"] = {
+		before = 0.5220349716717143,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|spotkanie HP"] = {
+		before = 0.5220349716717143,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|grupa 3 × 8 s"] = {
+		before = 518.4614067244457,
+		after = 491.28223525780885,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|1 na 1 s"] = {
+		before = 9.65951993071709,
+		after = 10.13217814429795,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 33.65896936266881,
+		after = 35.30596511856978,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 36.25382681876771,
+		after = 38.027793759416326,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|grupa 3 × 8 s"] = {
+		before = 243.56129277294025,
+		after = 234.13798294569315,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|DPS 1 cel 60 s"] = {
+		before = 159.1437637682241,
+		after = 153.1330022862845,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|grupa 3 × 8 s"] = {
+		before = 398.5182634120199,
+		after = 384.23289891879307,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.dungeon|grupa 3 × 8 s"] = {
+		before = 228.81283881311455,
+		after = 221.04460893588364,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|DPS 1 cel 60 s"] = {
+		before = 246.3007310695658,
+		after = 237.9521602179313,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.dungeon|DPS 1 cel 60 s"] = {
+		before = 216.75419290092896,
+		after = 209.4562747629307,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric base|grupa 3 × 8 s"] = {
+		before = 457.23085284812305,
+		after = 442.394142773664,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|DPS 1 cel 60 s"] = {
+		before = 80.45571859030586,
+		after = 82.90394316186354,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 35.06404216172836,
+		after = 36.12948497417644,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 36.92003787875795,
+		after = 38.04187627981281,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 37.19449820685057,
+		after = 38.324676256326995,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 35.33412281560201,
+		after = 36.40777219733617,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|1 na 1 s"] = {
+		before = 9.981233153107263,
+		after = 10.283485949342655,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|DPS 1 cel 60 s"] = {
+		before = 76.95764386898823,
+		after = 79.07534187907764,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|DPS 1 cel 60 s"] = {
+		before = 138.38724330785877,
+		after = 142.13646961098252,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|DPS 1 cel 60 s"] = {
+		before = 132.17017913263038,
+		after = 135.3561079864303,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|grupa 3 × 8 s"] = {
+		before = 117.66187924920006,
+		after = 120.11847518409887,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.solo|grupa 3 × 8 s"] = {
+		before = 366.41361629844175,
+		after = 373.6569584898753,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|grupa 3 × 8 s"] = {
+		before = 211.79244236641716,
+		after = 215.6147489292164,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|grupa 3 × 8 s"] = {
+		before = 112.54614536880008,
+		after = 114.57126318625419,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|grupa 3 × 8 s"] = {
+		before = 349.6893433553593,
+		after = 355.55023362913255,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|grupa 3 × 8 s"] = {
+		before = 202.27764046310065,
+		after = 205.32923970467778,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.dungeon|T-SK4 / T-SK5"] = {
+		before = 0.22077212551589,
+		after = 0.22364319849480793,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|T-SK4 / T-SK5"] = {
+		before = 0.21379952653486703,
+		after = 0.2164898158713703,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|T-SK2"] = {
+		before = 1.9630288673595333,
+		after = 1.9383667294678621,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|T-SK2"] = {
+		before = 1.9630288673595313,
+		after = 1.9383667294678628,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|T-SK2"] = {
+		before = 1.83837890625,
+		after = 1.858955816549877,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|4 graczy HP"] = {
+		before = 0.6865670517681159,
+		after = 0.6940593489786965,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|T-SK2"] = {
+		before = 1.9629056895478312,
+		after = 1.9828604418621922,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|fazy tarczy s"] = {
+		before = 24.27942185829957,
+		after = 24.50823069221675,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK3"] = {
+		before = 1.8485474506180817,
+		after = 1.8315512294199172,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|T-SK2"] = {
+		before = 1.838378906250002,
+		after = 1.8223196961445414,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|T-SK2"] = {
+		before = 1.8383789062500029,
+		after = 1.822319696144543,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|R1"] = {
+		before = 1.7452256944444449,
+		after = 1.7593163989024412,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|R1"] = {
+		before = 1.8473462503029696,
+		after = 1.8340745520891366,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|R1"] = {
+		before = 1.8473462503029696,
+		after = 1.8340745520891384,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|R1"] = {
+		before = 1.8472477080536085,
+		after = 1.8605112209531538,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric base|T-SK4 / T-SK5"] = {
+		before = 0.19592929361880773,
+		after = 0.19730724370277075,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.solo|T-SK4 / T-SK5"] = {
+		before = 0.19513820659109993,
+		after = 0.19629024866183875,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|T-SK4 / T-SK5"] = {
+		before = 0.1947880533165407,
+		after = 0.19593697670025184,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|DPS 1 cel 60 s"] = {
+		before = 85.42275750855,
+		after = 85.90313309731768,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|T-SK3"] = {
+		before = 1.477366705149724,
+		after = 1.4692987370482966,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.solo|T-SK3"] = {
+		before = 1.477366705149724,
+		after = 1.4692987370482968,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric base|T-SK3"] = {
+		before = 1.7861947650556838,
+		after = 1.7767341903786407,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|T-SK2"] = {
+		before = 2.0222847428902107,
+		after = 2.012163111772485,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kara złota za różnicę poziomów (gracz 20)|10|EXP"] = {
 		before = 35.39125,

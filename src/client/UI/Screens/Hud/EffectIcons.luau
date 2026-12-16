@@ -86,6 +86,7 @@ local GLYPHS: { [string]: Glyph } = {
 	momentum = { glyph = "»", good = true },
 	trophySeal = { glyph = "🏆", good = true },
 	embers = { glyph = "🔥", good = true }, -- Kapłan A (pakiet C): the Slayer's Embers (count in the corner)
+	exposedCrit = { glyph = "▼", good = false }, -- Kapłan A (pakiet J): Doom, every hit on the bearer crits more
 	torment = { glyph = "▼", good = false }, -- Hunter A P4: Dive's Torment, less healing and shields
 	headhunter = { glyph = "❖", good = true }, -- Hunter A P5: Headhunter, +% per Elite (stacks in the corner)
 }

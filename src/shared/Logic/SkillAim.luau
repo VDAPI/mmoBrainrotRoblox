@@ -86,10 +86,14 @@ function SkillAim.previews(kind: string, mode: string?): boolean
 	return SkillAim.aims(kind, mode) or kind == "circleSelf" or kind == "trap"
 end
 
--- Whether a tap with no enemy selected looks for the nearest one: not an escape (Blink), not a healing field or a
--- banner (they serve allies).
+-- Whether a tap with no enemy selected looks for the nearest one: not an escape (Blink), not a healing field, a heal
+-- circle on a point (Kapłan A pakiet B) or a banner (they serve allies).
 function SkillAim.seeks(kind: string, mode: string?): boolean
-	return SkillAim.aims(kind, mode) and kind ~= "blink" and kind ~= "healZone" and kind ~= "banner"
+	return SkillAim.aims(kind, mode)
+		and kind ~= "blink"
+		and kind ~= "healZone"
+		and kind ~= "groupHeal"
+		and kind ~= "banner"
 end
 
 -- Whether the character turns to where the skill flies when it is cast: a skill on an enemy, a cone, a line, a circle
@@ -131,7 +135,8 @@ function SkillAim.source(input: Input): Source
 	if input.autoAim == "cluster" and input.group then
 		return "cluster" -- Hunter A: Hunter's Snare picks its own point (a hand-picked one still wins)
 	end
-	if kind == "healZone" then
+	-- Kapłan A (pakiet B, Halo): Circle of Light aimed on a point (centerOnTarget) goes like a healing field
+	if kind == "healZone" or kind == "groupHeal" then
 		return if input.ally then "ally" else "feet"
 	end
 	if input.target then

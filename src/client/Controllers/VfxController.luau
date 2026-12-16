@@ -662,7 +662,12 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 	local color = colorOf(skill, entry, data.el)
 	-- S77: the aim of castTime (S76 `ct`) holds the draw loop as long as the aim lasts (Heartseeker); S80: a beam
 	-- loops for its whole time (beamEnd stops it early)
-	local loopUntil = if skill.type == "channel" or skill.type == "beam" then tonumber(data.d) else tonumber(data.ct)
+	-- (Kapłan A pakiet B: `bm` = a skill the nodes hold as a beam, Zenith)
+	local loopUntil = if skill.type == "channel"
+			or skill.type == "beam"
+			or data.bm
+		then tonumber(data.d)
+		else tonumber(data.ct)
 	local motion = AnimationController.Skill(
 		caster,
 		skill.id,
@@ -1651,6 +1656,37 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 				end
 			end
 		end
+	elseif v == "zenith" then
+		-- Kapłan A (pakiet B, Zenith): one tick of the held ray from the weapon's tip to the target (`n` = the tick, it
+		-- swells) and a thinner ray on to each enemy it jumps to (`j`), warm gold and white (SgCleric)
+		local target = findModel(data.t)
+		if entry and caster and target then
+			local wave = tonumber(data.n) or 1
+			local s = simpleAt(centre(target), caster)
+			lmPiece("sgcZenithBeam", "impact", skill, entry, data, color, caster, target, s, {
+				at = centre(target),
+				wave = wave,
+				launch = function(): Vector3
+					return if target.Parent then rayFrom(caster, centre(target)) else weaponTip(caster)
+				end,
+			})
+			local jumps = data.j
+			if type(jumps) == "table" then
+				for _, id in jumps do
+					local other = findModel(id)
+					if other then
+						lmPiece("sgcZenithJump", "impact", skill, entry, data, color, caster, other, s, {
+							from = target,
+							at = centre(other),
+							wave = wave,
+						})
+					end
+				end
+			end
+			if wave == 1 then
+				playSound(skill, entry, centre(target), caster, data)
+			end
+		end
 	elseif v == "dieFace" then
 		-- S70: the face an ally got from Fortune's dice
 		local model = findModel(data.t)
@@ -1874,6 +1910,10 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			Library.shockwave(at, radius, Color3.fromHex("#F2E85A"), 0.35, simple)
 			Library.burst(at, 3, Color3.fromHex("#F2E85A"), nil, simple)
 		end
+	elseif v == "allyLeap" then
+		-- Cleric A (pakiet H, Leap to the Wounded): a ring and a flash where the caster lands by the ally
+		Library.ringWave(at, 3, color, { simple = simple })
+		Library.burst(at, 4, color, nil, simple)
 	elseif v == "pull" then
 		if not sgExtra("pull", skill, entry, data, at, radius, color, simple) then
 			Library.shockwave(at, radius, color, 0.35, simple)

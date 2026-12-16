@@ -27,6 +27,7 @@ return table.freeze({
 		heal = 0.7, -- heals and heal-over-time ticks on a player in PvP combat
 		shield = 0.7, -- absorb shields applied to a player in PvP combat
 		misfortune = 0.5, -- the attacker's misfortune in the PvP branch of DealDamage
+		missCap = 25, -- Kapłan A (pakiet J): the most % an attacking player misses a player through misfortune
 		fortuneBuff = 0.5, -- Fortune's random party buffs (dice and wheel, read from S70)
 		-- luck: none in PvP, enforced by Logic/Luck options.pvp (S60); no loot comes from players
 		-- S63 (STATY 8):

@@ -377,9 +377,9 @@ SkillModel.PATH_TARGETS = {
 	target(
 		"inquisitor.ratio",
 		"Cleric",
-		"inquisitor",
+		"slayer",
 		"single60/fury",
-		"inquisitor.solo",
+		"slayer.solo",
 		L45,
 		nil,
 		nil,
@@ -389,17 +389,7 @@ SkillModel.PATH_TARGETS = {
 			project = { [20] = 0.78, [45] = 0.83, [70] = 0.88, [100] = 0.90 },
 		}
 	),
-	target(
-		"inquisitor.hp",
-		"Cleric",
-		"inquisitor",
-		"maxHp/fury",
-		"inquisitor.solo",
-		L45,
-		1.30,
-		1.40,
-		"ROZWOJ 9.0 pkt 5, 9.6"
-	),
+	target("inquisitor.hp", "Cleric", "slayer", "maxHp/fury", "slayer.solo", L45, 1.30, 1.40, "ROZWOJ 9.0 pkt 5, 9.6"),
 	target("healer.dps", "Cleric", "healer", "single60/fury", "healer.dungeon", L45, 0.45, 0.54, "ROZWOJ 9.6", {
 		note = "berło + tarcza",
 		project = { [20] = 0.54, [45] = 0.46, [70] = 0.45, [100] = 0.48 },
@@ -829,7 +819,7 @@ SkillModel.PATH_TARGETS = {
 	-- S89 (F2): the upper band is max(2.0, 1.15 x R1_L20[build]) (SkillModel.bandOf)
 	target("all.r1", "Warrior", "berserker", "r1", "berserker.fury", L45, 1.6, 2.0, "ROZWOJ 0"),
 	-- S89: all.r1 Inkwizytora poza zasięgiem dźwigni S89: 4.4-5.7 przy stosunku 0.84-0.93 Furii (DECYZJE S89)
-	target("all.r1", "Cleric", "inquisitor", "r1", "inquisitor.solo", L45, 1.6, 2.0, "ROZWOJ 0", {
+	target("all.r1", "Cleric", "slayer", "r1", "slayer.solo", L45, 1.6, 2.0, "ROZWOJ 0", {
 		report = "właściciel (F4)",
 	}),
 	-- S90: all.r1 Strzelca i Trapera z Kuszą poza zasięgiem dźwigni S90: 2.80-2.97 przy górze 2.78-2.86 (R1 bazy Łowcy
@@ -926,8 +916,8 @@ for _, classId in B.CLASSES do
 				"healer.dungeon",
 				"healer.solo",
 				"fortune.plunder",
-				"inquisitor.solo",
-				"inquisitor.bulwark",
+				"slayer.solo",
+				"slayer.bulwark",
 			},
 		} :: any)[classId] :: { string }
 	do
@@ -984,7 +974,7 @@ end
 -- value (a lower bound there would fail the frozen 45-100 paths).
 SkillModel.R1_L20 = {
 	["berserker.fury"] = 2.27, -- S91: granica R1 z L20 sprzed S91, ścieżki nastrojone na nią w S89 / S90 (S91: 2.14)
-	["inquisitor.solo"] = 2.06, -- S91: R1 na L20 po przestrojeniu 1–20
+	["slayer.solo"] = 2.06, -- S91: R1 na L20 po przestrojeniu 1–20
 	["marksman.kingslayer"] = 2.28, -- heavy crossbow; S91: R1 na L20 po przestrojeniu 1–20
 	["marksman.kingslayer@longbow+quiver"] = 2.29, -- S91: R1 na L20 po przestrojeniu 1–20
 	["trapper.poacher"] = 2.22, -- crossbow; S91: R1 na L20 po przestrojeniu 1–20
@@ -1289,7 +1279,7 @@ SkillModel.R4_PATH_BUILDS = {
 	standard = "standard.commander",
 	healer = "healer.dungeon",
 	fortune = "fortune.plunder",
-	inquisitor = "inquisitor.solo",
+	slayer = "slayer.solo",
 	-- S90: the Hunter's and the Mage's paths on their target builds; the Mage's base skills on "Arkanista (boss)" (B
 	-- is the boss option, ROZWOJ 12.2; the option role decides 1 or 3 dummies, SkillModel.optionGain)
 	marksman = "marksman.kingslayer",
@@ -1300,7 +1290,7 @@ SkillModel.R4_PATH_BUILDS = {
 } :: { [string]: string }
 SkillModel.R4_CLASS_BUILDS = {
 	Warrior = "berserker.fury",
-	Cleric = "inquisitor.solo",
+	Cleric = "slayer.solo",
 	Hunter = "marksman.kingslayer",
 	Mage = "arcanist.arcanistBoss",
 } :: { [string]: string }
@@ -1458,7 +1448,7 @@ do
 	)
 	table.insert(
 		SkillModel.PATH_TARGETS,
-		target("r5.inquisitor", "Cleric", "inquisitor", "r5", "inquisitor.solo", L45, nil, 0.10, "ROZWOJ 0 (E2)", {
+		target("r5.inquisitor", "Cleric", "slayer", "r5", "slayer.solo", L45, nil, 0.10, "ROZWOJ 0 (E2)", {
 			noL20 = true,
 			note = "buława i korbacz z relikwią",
 		})
@@ -1504,7 +1494,7 @@ do
 	for _, spec in
 		{
 			{ "Warrior", "berserker", "berserker.fury", "właściciel (F4)" },
-			{ "Cleric", "inquisitor", "inquisitor.solo", "właściciel (F4)" },
+			{ "Cleric", "slayer", "slayer.solo", "właściciel (F4)" },
 			{ "Warrior", "standard", "standard.commander", nil },
 			{ "Cleric", "healer", "healer.dungeon", "właściciel (F4)" },
 			{ "Warrior", "guardian", "guardian.defender", "tylko raport (E3)" },
@@ -1905,7 +1895,14 @@ function SkillModel.character(build: Build, L: number, element: string?): Charac
 			local bought = false
 			for i, nodeId in units do
 				if not done[i] and Paths.canBuy(character, nodeId) then
-					path.nodes[nodeId] = (path.nodes[nodeId] or 0) + 1
+					if Paths.isTree(build.classId) then
+						-- drzewka 2.0: the state keeps the direction, the main road (first point) and the touch
+						for k, v in Paths.buy(character, nodeId) :: any do
+							path[k] = v
+						end
+					else
+						path.nodes[nodeId] = (path.nodes[nodeId] or 0) + 1
+					end
 					done[i] = true
 					bought = true
 					-- Drzewka 2.0: a rank costs node.cost points (Hunter A: 3 / 8), so the checks count points
@@ -2123,6 +2120,8 @@ end
 -- Static unmodelled list of a player (I1 c): hooks the model does not count. S86: the class mechanics and the item
 -- trait hooks joined the modelled list (on the event or, in a fight with monsters that hit back, `retaliate`).
 local HOOKS_MODELLED: { [string]: boolean } = {
+	-- drzewka 2.0 Kapłana (Logic/Mark): the Slayer's mark as a vulnerability on the target it hits
+	mark = true,
 	-- S145 (Logic/Faith): Zeal, Guiding Light, the Inquisitor's Wandering Brand
 	zeal = true,
 	guidingLight = true,
@@ -2847,6 +2846,17 @@ local function offensiveMultiplier(state: any, tg: any): number
 		local deep = maxOf(state, tg, "deepChill")
 		if deep > 0 then
 			mult += deep / 100
+		end
+		-- drzewka 2.0 (Logic/Mark): the first skill hit marks the target for MARK.duration s and a marked target takes
+		-- the hook's % more from its owner; a dummy the player keeps hitting is re-marked when the mark runs out, so
+		-- every hit after the first counts (the first hit of a target is the marking one)
+		local mark = hook(state, "mark")
+		if mark > 0 then
+			if tg.markedBy then
+				mult += mark / 100
+			else
+				tg.markedBy = true
+			end
 		end
 		local perEnemy = hook(state, "damagePerEnemy")
 		if perEnemy > 0 then
@@ -6555,14 +6565,19 @@ SkillModel.MEADOWS_REPORT = {
 	-- S91: T-SK6 Grimrok poza zasięgiem dźwigni S91: 0.13 (healer.solo): rotacja „Uzdrowiciela solo” leczy tylko
 	-- siebie poniżej 50% HP, więc tanka nie leczy (definicja T-SK6 jest dla buildów leczących drużynę)
 	["R.meadows.tsk6.healer.solo"] = true,
-	-- S91: T-SK6 Grimrok poza zasięgiem dźwigni S91: 0.00 (inquisitor.solo, inquisitor.bulwark): rotacja Inkwizytora
+	-- S91: T-SK6 Grimrok poza zasięgiem dźwigni S91: 0.00 (slayer.solo, slayer.bulwark): rotacja Inkwizytora
 	-- nie leczy tanka (definicja T-SK6 jest dla buildów leczących)
-	["R.meadows.tsk6.inquisitor.solo"] = true,
-	["R.meadows.tsk6.inquisitor.bulwark"] = true,
+	["R.meadows.tsk6.slayer.solo"] = true,
+	["R.meadows.tsk6.slayer.bulwark"] = true,
 	-- 2026-12-15 (dungeon audit, Data/Bosses.FEW: the party of 5 meets ~1.37 x Grimrok's HP): the convention fight
 	-- without skills runs longer than the mana of the plunder Cleric (0.97 of the tank's intake; the dungeon Healer
 	-- holds the band)
 	["R.meadows.tsk6.fortune.plunder"] = true,
+	-- drzewka 2.0 Kapłana (new builds): Pierwsza Linia (a mace: the hammer pool has no heal at 20, the road's healing
+	-- through damage starts at 26) and Słońce (the Slayer's holy staff, damage; heals only itself) never heal the tank
+	-- at 20 (T-SK6 is for the party-healing builds, as above)
+	["R.meadows.tsk6.healer.frontline"] = true,
+	["R.meadows.tsk6.slayer.sun"] = true,
 } :: { [string]: boolean }
 function SkillModel.targetsMeadows(): { B.TargetRow }
 	local rows: { B.TargetRow } = {}
@@ -7372,7 +7387,7 @@ local function ratio(a: number, b: number): number
 end
 
 local function grindRatio(build: Build, L: number): number
-	return ratio(SkillModel.grind(build, L).seconds, SkillModel.grind(byKey("inquisitor.solo"), L).seconds)
+	return ratio(SkillModel.grind(build, L).seconds, SkillModel.grind(byKey("slayer.solo"), L).seconds)
 end
 
 -- S86 (D): every metric of a target row: (row, L) -> value. Ratios are the definitions of docs/archiwum/sesje/S86.md
@@ -7485,7 +7500,7 @@ SkillModel.TARGET_METRICS = {
 	["single60/inquisitor"] = function(row: PathTarget, L: number): number
 		return ratio(
 			SkillModel.metrics(rowBuild(row), L).single60,
-			SkillModel.metrics(byKey("inquisitor.solo"), L).single60
+			SkillModel.metrics(byKey("slayer.solo"), L).single60
 		)
 	end,
 	-- S89 (E1): the gain of one breakpoint option (SkillModel.optionGain); 0 without a value in the role (S86)
@@ -8106,7 +8121,7 @@ export type R4Row = {
 -- the first of 45 / 70 / 100 where the rank reaches the breakpoint (DECYZJE S86: the cost cap of G3).
 SkillModel.R4_BUILDS = {
 	"berserker.fury",
-	"inquisitor.solo",
+	"slayer.solo",
 	"healer.dungeon",
 	"marksman.kingslayer",
 	"trapper.poacher",
@@ -8185,7 +8200,7 @@ function SkillModel.r5Rows(): { R5Row }
 		for _, entry in
 			{
 				{ "berserker.fury", "single60" },
-				{ "inquisitor.solo", "single60" },
+				{ "slayer.solo", "single60" },
 				{ "marksman.kingslayer", "single60" },
 				{ "trapper.poacher", "aoe3burst" },
 				{ "destroyer.destroyerExp", "aoe3sus" },
@@ -8230,7 +8245,7 @@ export type R6Row = { build: string, node: string, ranks: number, perPoint: numb
 -- and rows 1-3 are left out (DECYZJE S86).
 SkillModel.R6_BUILDS = {
 	{ "berserker.fury", "single60" },
-	{ "inquisitor.solo", "single60" },
+	{ "slayer.solo", "single60" },
 	{ "marksman.kingslayer", "single60" },
 	{ "trapper.poacher", "aoe3burst" },
 	{ "destroyer.destroyerExp", "aoe3sus" },
@@ -8898,9 +8913,9 @@ end
 -- S88: PvP (F) ----------------------------------------------------------------------------------------------------
 
 -- F2: attackers and defenders (the S86 builds of ROZWOJ 10-12 for one target).
-SkillModel.PVP_ATTACKERS = { "berserker.fury", "inquisitor.solo", "marksman.kingslayer", "destroyer.destroyerBoss" }
+SkillModel.PVP_ATTACKERS = { "berserker.fury", "slayer.solo", "marksman.kingslayer", "destroyer.destroyerBoss" }
 SkillModel.PVP_DEFENDERS =
-	{ "berserker.fury", "inquisitor.solo", "marksman.kingslayer", "destroyer.destroyerBoss", "guardian.loner" }
+	{ "berserker.fury", "slayer.solo", "marksman.kingslayer", "destroyer.destroyerBoss", "guardian.loner" }
 
 local function pvpPlayer(key: string, L: number, gear: B.GearOpts?): any
 	local build = byKey(key)
@@ -9003,7 +9018,7 @@ end
 -- F3 (STATY 8): share of a fight the target player stands stunned by Concussion (the Inquisitor with a flail and a
 -- shield, Balance.TRAIT_TARGETS), a mirror duel at L.
 function SkillModel.pvpStun(L: number): number
-	local build = SkillModel.withWeapon(byKey("inquisitor.solo"), "flail1h", "shield")
+	local build = SkillModel.withWeapon(byKey("slayer.solo"), "flail1h", "shield")
 	local p = SkillModel.player(build, L, { gear = { weapon = "flail1h", offhand = "shield" } }).p
 	return B.pvpDuel(p, p).ab.stun
 end
