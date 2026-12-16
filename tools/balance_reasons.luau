@@ -10640,6 +10640,46 @@ local M = {
 		["Skills/Warrior:[lastBastion].unlock"] = {
 			{ session = "2026-12-15", why = "drzewka wojownik A: 60 -> 26, the Guardian trunk's skill row" },
 		},
+		-- drzewka woj-haki-berserker (2026-12-16): the Berserker's hooks work, the reference and the nodes tuned
+		["Paths/Warrior:directions[berserker].branches[hurricane].rows[4].nodes[berserker_furyWhirl].values.furyWhirl"] = {
+			{
+				session = "2026-12-16",
+				why = "60 -> 15: T-SK3 of the Hurricane reference (berserker.fury) at 69-100 <= areaCap 2.0 (95: 1.44 -> 0.99; 3 targets 8 s reach full Fury, the base already 0.93 there)",
+			},
+		},
+		["Paths/Warrior:directions[berserker].branches[hurricane].rows[9].nodes[berserker_steelHurricane].values.furyWave"] = {
+			{
+				session = "2026-12-16",
+				why = "60 -> 20: T-SK3 of the Hurricane reference (berserker.fury) at 69-100 <= areaCap 2.0 (95: 1.44 -> 0.99; 3 targets 8 s reach full Fury, the base already 0.93 there)",
+			},
+		},
+		["Paths/Warrior:directions[berserker].branches[hurricane].rows[6].nodes[berserker_eternalWhirl].values.eternalWhirl"] = {
+			{
+				session = "2026-12-16",
+				why = "+3 -> +1 % per enemy: T-SK3 of the Hurricane reference (berserker.fury) at 69-100 <= areaCap 2.0 (95: 1.44 -> 0.99; 3 targets 8 s reach full Fury, the base already 0.93 there)",
+			},
+		},
+		["Paths/Warrior:directions[berserker].branches[hurricane].rows[8].nodes[berserker_eyeOfStorm].values.eyeOfStorm[1]"] = {
+			{
+				session = "2026-12-16",
+				why = "5 -> 10 (rank 3 10 -> 20, the whole drawback): the Hurricane reference takes Eye of the Storm instead of Storm of Steel; -10 % left on one target kept T-SK3 at 95-100 at 1.07 x areaCap",
+			},
+		},
+		["Paths/Warrior:directions[berserker].branches[hurricane].rows[8].nodes[berserker_eyeOfStorm].values.eyeOfStorm[2]"] = {
+			{ session = "2026-12-16", why = "10 -> 20: see eyeOfStorm[1]" },
+		},
+		["Paths/Warrior:directions[berserker].branches[butcher].rows[1].nodes[berserker_rendingCuts].values.rendingCuts"] = {
+			{
+				session = "2026-12-16",
+				why = "{ 1, 3 } -> 1 s at every rank: bleeds tick every second (half a second rounds up to a tick); +2 / +3 s gave R4 Rend 10A 0.31 / 0.41 > 0.28, Cleave 5B at 100 0.26 > 0.17, rendingGash with the nodes at 70 0.092 > 0.080",
+			},
+		},
+		["Paths/Warrior:directions[berserker].branches[butcher].rows[1].nodes[berserker_rendingCuts].values.rendingCuts[1]"] = {
+			{ session = "2026-12-16", why = "the ranked pair became one number (see rendingCuts)" },
+		},
+		["Paths/Warrior:directions[berserker].branches[butcher].rows[1].nodes[berserker_rendingCuts].values.rendingCuts[2]"] = {
+			{ session = "2026-12-16", why = "the ranked pair became one number (see rendingCuts)" },
+		},
 		["Skills/Warrior:[carnage].unlock"] = {
 			{
 				session = "2026-12-15",

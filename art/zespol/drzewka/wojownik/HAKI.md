@@ -54,11 +54,11 @@ potwory i gracze, których wolno atakować).
 | `areaFury` | Szeroki Zamach (1) | główne trafienia jednej obszarówki w 3 różnych wrogów (okno 0,2 s) dają raz +hak Furii | `WarriorService` berserkerHit |
 | `areaPull` | Odśrodkowa (2 → 4 st.) | trafienie obszarówką przyciąga wroga o tyle st. (gracz połowa, boss i gracz z Niepowstrzymanym nie); odrzut obszarówek wtedy nie działa | `WarriorService` berserkerHit (`Push.pull`), `Skills/Context` |
 | `areaBleed` | Rozcięcie (20 → 50%) | trafienie obszarówką: krwawienie % ataku fizycznego przez 4 s (klucz `warrior_laceration`, + premie krwawień) | `WarriorService` berserkerHit |
-| `furyCleave` | Wir Furii (60%) | przy pełnej Furii trafiony zwykły atak uderza też innych wrogów w 6 st. od Ciebie za 60% (bez efektów przy trafieniu) | `CombatService` furyCleave |
+| `furyCleave` | Wir Furii (15%) | przy pełnej Furii trafiony zwykły atak uderza też innych wrogów w 6 st. od Ciebie za 15% (bez efektów przy trafieniu) | `CombatService` furyCleave |
 | `furyHold` | Wieczny Wir (1) | Furia nie opada, póki wróg w 10 st. (próbka co 0,5 s) | `WarriorService` → `StatusEffectService.RegisterFuryHold` |
-| `loneTargetPenalty` / `loneTargetRelief` | Wieczny Wir (20) / Oko Cyklonu (5 → 10) | dokładnie 1 wróg w 10 st.: −(kara − ulga)% obrażeń, nie mniej niż 0 | `WarriorService` berserkerOffense |
-| `furyWave` | Huragan Stali (60%) | przy pełnej Furii co 3 s fala 60% ataku na wrogów w 8 st. (tylko gdy ktoś stoi w zasięgu) | `WarriorService` berserkerPass |
-| `bleedDuration` | Rozdzierające Cięcia (1 → 3 s) | każde krwawienie gracza (umiejętności, przedmioty, haki) dłuższe o s | `StatusEffectService.Apply` |
+| `loneTargetPenalty` / `loneTargetRelief` | Wieczny Wir (20) / Oko Cyklonu (10 → 20) | dokładnie 1 wróg w 10 st.: −(kara − ulga)% obrażeń, nie mniej niż 0 | `WarriorService` berserkerOffense |
+| `furyWave` | Huragan Stali (20%) | przy pełnej Furii co 3 s fala 20% ataku na wrogów w 8 st. (tylko gdy ktoś stoi w zasięgu) | `WarriorService` berserkerPass |
+| `bleedDuration` | Rozdzierające Cięcia (1 s na każdej randze) | każde krwawienie gracza (umiejętności, przedmioty, haki) dłuższe o s | `StatusEffectService.Apply` |
 | `bleedSpread` | Zaraza Krwi (1 → 2) | krwawienia gracza na ginącym wrogu (potwór albo gracz) przeskakują na tylu najbliższych wrogów w 8 st. z resztą czasu i stosami | `WarriorService` spreadBleeds (`CombatService.RegisterDeathSpread`, `ResourceService.Damaged`) |
 | `bleedExtraChance` | Zakażenie (33 → 100%) | szansa na +1 przeskok Zarazy i na stos ponad limit Krwawej Łaźni (3 → 4); osiągnięty stos zostaje | `WarriorService` spreadBleeds, `StatusEffectService.Apply` (`WarriorHooks.bleedLimit`) |
 | `bleedLifesteal` | Smak Krwi (1 → 2) | pkt proc. wampiryzmu za wroga krwawiącego od gracza w 10 st. (do 5; limit wampiryzmu z `Data/Stats`) | `WarriorService` (źródło statystyk `berserkerTaste`) |
@@ -68,3 +68,11 @@ potwory i gracze, których wolno atakować).
 | `healTakenPenalty` / `healTakenRelief` | Krwawa Łaźnia (30) / Upust (5 → 15) | −(kara − ulga)% leczenia umiejętnościami (cudzymi i własnymi), leczenia w czasie i mikstur HP; wampiryzm, leczenie za zabójstwo i Krwiożerczy bez kary | `StatusEffectService.HealTakenMul` w `PvpService.HealScale` i `PotionService` |
 | `bleedStackDamage` | Żądza Krwi (1 → 3%) | +% obrażeń w cel za każdy stos krwawień gracza na nim (najwyżej 5 stosów) | `WarriorService` berserkerOffense |
 | `bleedBurstStun` | Rzeka Krwi (1 s) | Wylew na celu z 3+ stosami ogłusza go na hak s (nie bossy / Elity II; gracz ×0,5 = 0,5 s) | `WarriorService` afterBurst |
+
+Strojenie Berserkera (2026-12-16, po podpięciu haków): Wir Furii 60 → 15%, Huragan Stali 60 → 20%, Wieczny Wir
++3 → +1% za wroga (kara 20 bez zmian), Oko Cyklonu 5 → 10 na 10 → 20 (na randze 3 zdejmuje całą karę), Rozdzierające
+Cięcia 1 → 3 s na stałe 1 s (krwawienie tyka co 1 s, pół sekundy zaokrągla się w górę do całego tyknięcia). Build
+wzorcowy Huraganu bierze Oko Cyklonu zamiast Burzy Stali (ten sam romb). Powód: T-SK3 buildu wzorcowego ≤ areaCap 2,0
+na 69–100 (na 95 bez haków już 0,93 limitu, pełna Furia w walce 3 celów 8 s; kara −20% w jeden cel mnoży stosunek
+×1,1), R4 Rozpłatania 10A ≤ 0,28 i Rozszczepu 5B ≤ 0,17, rendingGash z węzłami na 70 ≤ 0,08. Stała kara Wiecznego Wiru
+i cele PROJEKT §10 („Huragan w jeden cel ≤ 0,80”) kłócą się z T-SK3 ≤ 2,0: decyzja właściciela (np. areaCap Huraganu).

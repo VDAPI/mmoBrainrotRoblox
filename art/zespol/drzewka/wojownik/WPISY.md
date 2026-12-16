@@ -107,12 +107,12 @@ Z listy agenta haków (wartości):
 | `areaFury` | berserker_wideSwing | 1 | +Furia, gdy obszarówka trafi 3+ wrogów |
 | `areaPull` | berserker_centrifugal | 2 → 4 | obszarówki przyciągają o tyle st. |
 | `areaBleed` | berserker_laceration | 20 → 50 | obszarówki nakładają krwawienie % ataku na 4 s |
-| `furyCleave` | berserker_furyWhirl | 60 | przy pełnej Furii zwykły atak trafia wrogów w 6 st. za % |
-| `furyHold` | berserker_eternalWhirl | 1 | Furia nie opada, póki wróg w 10 st. (premia za wroga: `damagePerEnemy` 3) |
+| `furyCleave` | berserker_furyWhirl | 15 | przy pełnej Furii zwykły atak trafia wrogów w 6 st. za % |
+| `furyHold` | berserker_eternalWhirl | 1 | Furia nie opada, póki wróg w 10 st. (premia za wroga: `damagePerEnemy` 1) |
 | `loneTargetPenalty` | berserker_eternalWhirl | 20 | −% obrażeń, gdy w 10 st. jest 1 wróg |
-| `loneTargetRelief` | berserker_eyeOfStorm | 5 → 10 | zmniejsza karę wyżej (pkt proc.) |
-| `furyWave` | berserker_steelHurricane | 60 | przy pełnej Furii co 3 s fala % ataku w 8 st. |
-| `bleedDuration` | berserker_rendingCuts | 1 → 3 | wszystkie krwawienia gracza dłużej o s |
+| `loneTargetRelief` | berserker_eyeOfStorm | 10 → 20 | zmniejsza karę wyżej (pkt proc.) |
+| `furyWave` | berserker_steelHurricane | 20 | przy pełnej Furii co 3 s fala % ataku w 8 st. |
+| `bleedDuration` | berserker_rendingCuts | 1 (każda ranga) | wszystkie krwawienia gracza dłużej o s |
 | `bleedSpread` | berserker_bloodPlague | 1 → 2 | krwawienie zabitego przeskakuje na tylu wrogów w 8 st. |
 | `bleedLifesteal` | berserker_tasteOfBlood | 1 → 2 | pkt proc. wampiryzmu za krwawiącego wroga w 10 st. (do 5) |
 | `bleedBurstHeal` | berserker_bloodthirsty | 10 → 30 | Wylew leczy % zadanych obrażeń |

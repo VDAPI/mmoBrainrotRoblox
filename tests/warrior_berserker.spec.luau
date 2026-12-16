@@ -160,7 +160,9 @@ T.describe("Berserker: Fury (Amok, Blood Wave, Eternal Whirl, Fury Whirl, Steel 
 		T.expect(WarriorHooks.loneTarget(penalty, 0, 1)).toBe(20)
 		T.expect(WarriorHooks.loneTarget(penalty, 0, 2)).toBe(0)
 		T.expect(WarriorHooks.loneTarget(penalty, 0, 0)).toBe(0)
-		T.expect(WarriorHooks.loneTarget(penalty, valueAt("berserker_eyeOfStorm", "eyeOfStorm", 3), 1)).toBe(10)
+		-- 2026-12-16: Eye of the Storm 10 -> 20, rank 3 lifts the whole drawback
+		T.expect(WarriorHooks.loneTarget(penalty, valueAt("berserker_eyeOfStorm", "eyeOfStorm", 1), 1)).toBe(10)
+		T.expect(WarriorHooks.loneTarget(penalty, valueAt("berserker_eyeOfStorm", "eyeOfStorm", 3), 1)).toBe(0)
 		T.expect(WarriorHooks.loneTarget(penalty, 50, 1)).toBe(0)
 		T.expect(WarriorHooks.loneTarget(0, 5, 1)).toBe(0)
 	end)
@@ -265,11 +267,12 @@ T.describe("Berserker: bleeds (Rending Cuts, Blood Plague, Taste of Blood, Blood
 		T.expect({ B.lifestealRadius, B.lifestealMax }).toEqual({ 10, 5 })
 	end)
 
-	T.it("Rending Cuts adds whole seconds (1 -> 3)", function()
+	-- 2026-12-16: 1 s at every rank (bleeds tick every second; +2 / +3 s broke R4 and rendingGash, Data/Paths/Warrior)
+	T.it("Rending Cuts adds a whole second", function()
 		T.expect({
 			valueAt("berserker_rendingCuts", "rendingCuts", 1),
 			valueAt("berserker_rendingCuts", "rendingCuts", 3),
-		}).toEqual({ 1, 3 })
+		}).toEqual({ 1, 1 })
 	end)
 end)
 

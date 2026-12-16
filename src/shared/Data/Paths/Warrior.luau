@@ -588,7 +588,8 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		node(B, "furyWhirl", "passive", 1, "🌀", {
-			values = { furyWhirl = 60 },
+			-- 60 -> 15 (2026-12-16): T-SK3 of the Hurricane reference at 95 <= areaCap (the cleave runs at full Fury)
+			values = { furyWhirl = 15 },
 			passive = { hooks = { furyCleave = "furyWhirl" } },
 		}),
 	},
@@ -604,7 +605,8 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		keystone(B, "eternalWhirl", "★", {
-			values = { eternalWhirl = 3, furyHold = 1, lonePenalty = 20 },
+			-- eternalWhirl 3 -> 1 (2026-12-16): +% per enemy, T-SK3 of the Hurricane reference <= areaCap at 95
+			values = { eternalWhirl = 1, furyHold = 1, lonePenalty = 20 },
 			passive = {
 				hooks = {
 					damagePerEnemy = "eternalWhirl",
@@ -628,7 +630,9 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		node(B, "eyeOfStorm", "passive", 3, "◉", {
-			values = { eyeOfStorm = { 5, 10 } },
+			-- 5 -> 10 to 10 -> 20 (2026-12-16): at rank 3 the drawback is gone (the choice row: safety here, area in
+			-- Storm of Steel); with -10 left the Hurricane reference's T-SK3 at 95-100 was 1.07 x areaCap
+			values = { eyeOfStorm = { 10, 20 } },
 			passive = { hooks = { loneTargetRelief = "eyeOfStorm" } },
 		}),
 		node(B, "stormOfSteel", "passive", 3, "⚔", {
@@ -638,7 +642,8 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		node(B, "steelHurricane", "passive", 1, "🌪", {
-			values = { furyWave = 60 },
+			-- 60 -> 20 (2026-12-16): T-SK3 of the Hurricane reference at 95 <= areaCap (the wave runs at full Fury)
+			values = { furyWave = 20 },
 			passive = { hooks = { furyWave = "furyWave" } },
 		}),
 	},
@@ -647,7 +652,10 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 local butcher = branch(B, "butcher", "🩸", nil, {
 	{
 		node(B, "rendingCuts", "passive", 3, "≈", {
-			values = { rendingCuts = { 1, 3 } },
+			-- { 1, 3 } -> 1 at every rank (2026-12-16): bleeds tick every second, so +2 s was +40 % on Rend's 6 s bleed
+			-- and +3 s +60 % (R4 Rend 10A at 70-100 0.31-0.41 > 0.28, Cleave 5B at 100 0.26 > 0.17, rendingGash with
+			-- the nodes at 70 0.092 > 0.080); half seconds round up to a whole tick, so the ranks cannot step by 0.5
+			values = { rendingCuts = 1 },
 			passive = { hooks = { bleedDuration = "rendingCuts" } },
 		}),
 	},
@@ -1342,7 +1350,10 @@ standard.reference = {
 	),
 }
 
--- Hurricane: the damage reference of every class (ROZWOJ 7.5); the pack pulled in, the basic attack cleaves at full Fury
+-- Hurricane: the damage reference of every class (ROZWOJ 7.5); the pack pulled in, the basic attack cleaves at full Fury.
+-- 2026-12-16: Eye of the Storm instead of Storm of Steel (the same choice row) since the Berserker hooks work: from 80
+-- the reference loses Eternal Whirl's drawback (every class's "x Berserker" one-target ratio measured against -20 %
+-- otherwise, T-SK3 at 95-100 over areaCap)
 hurricane.reference = {
 	build(
 		"fury",
@@ -1362,7 +1373,7 @@ hurricane.reference = {
 			{ "berserker_relentless", 3 },
 			{ "berserker_eternalWhirl", 1 },
 			{ "berserker_endlessCarnage", 5 },
-			{ "berserker_stormOfSteel", 3 },
+			{ "berserker_eyeOfStorm", 3 },
 			{ "berserker_steelHurricane", 1 },
 			{ "berserker_rendingCuts", 3 },
 			{ "berserker_openWounds", 3 },

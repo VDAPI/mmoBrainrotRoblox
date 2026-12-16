@@ -17455,3 +17455,16 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   i `TownDetailController` (pomijają budynek generatora, gdy model jest), `tools/balance_reasons`, latarnie
   (`tools/town_lamps`), wiki (npcs, mapsearch), testy town/world/signspots/townsigns/townterrain/cityseason.
 - Paczka: `do_wgrania/miasto-R02/` (2 GLB + GDZIE-WGRAC.txt). Bez Studio: rojo i luau-lsp nie uruchomione w chmurze.
+
+### drzewka/woj-haki-berserker: strojenie Berserkera po hakach (2026-12-16)
+- Po podpięciu 19 haków Berserkera 14 nowych padnięć balansu (T-SK3 buildu `berserker.fury` 1,02–1,44 × areaCap na
+  69–100, R4 Rozpłatania 10A / Rozszczepu 5B, rendingGash z węzłami na 70, `guardian.loner` grupa na 70, fixture).
+  Strojenie liczb (`Data/Paths/Warrior`, powody w `tools/balance_reasons`): Wir Furii 60 → 15%, Huragan Stali 60 → 20%,
+  Wieczny Wir +3 → +1% za wroga (kara 20 bez zmian), Oko Cyklonu 5 → 10 na 10 → 20 (ranga 3 zdejmuje karę),
+  Rozdzierające Cięcia 1 → 3 s na 1 s (tyknięcie co 1 s), build wzorcowy Huraganu: Oko Cyklonu zamiast Burzy Stali.
+- `guardian.loner` (grupa / Furia) padał przez mianownik: liczby Strażnika bez zmian, Furia w grupie na 70 +18,6%
+  (teraz +7,5%). Raport R6 z 1e10 (średnia węzłów ≤ 0 przez karę Wiecznego Wiru) znika: z Okiem Cyklonu średnia > 0.
+- Fixture `tests/fixtures/balance_paths.json` przegenerowany (`--fixture-paths`), dane wiki. Otwarte dla właściciela:
+  kara −20% Wiecznego Wiru (PROJEKT §10 „Huragan w jeden cel ≤ 0,80”) nie mieści się w T-SK3 ≤ 2,0 bez Oka Cyklonu.
+- Pliki: `src/shared/Data/Paths/Warrior.luau`, `tools/balance_reasons.luau`, `tests/warrior_berserker.spec.luau`,
+  `tests/fixtures/balance_paths.json`, `art/zespol/drzewka/wojownik/HAKI.md`, `WPISY.md`, `wiki/src/data/*`.
