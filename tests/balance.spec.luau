@@ -1888,8 +1888,17 @@ T.describe("Skill model (S85)", function()
 					local at20 = SkillModel.character(build, 20)
 					-- a TreeDef rank costs node.cost: up to cost - 1 points may wait for the next node
 					local slack = if tree then 7 else 0
-					if Paths.pointsAt(20) - at20.spent > slack and #at20.unbought == 0 then
-						error(`{classId} {build.key}: {at20.spent} of {Paths.pointsAt(20)} at 20 without a reason`, 0)
+					-- a tree class's base build holds only the first trunk node (SkillModel.BASE rows); the Cleric's 1-point
+					-- nodes leave more than the slack there, and the base is a reference, not a build to fill
+					if
+						not (tree and build.base)
+						and Paths.pointsFor(classId, 20) - at20.spent > slack
+						and #at20.unbought == 0
+					then
+						error(
+							`{classId} {build.key}: {at20.spent} of {Paths.pointsFor(classId, 20)} at 20 without a reason`,
+							0
+						)
 					end
 					if build.base then
 						T.expect(Paths.mainOf(at20.character)).toBe(early)
