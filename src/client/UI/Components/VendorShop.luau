@@ -62,7 +62,10 @@ export type Entry = {
 	Icon: (s: Scope, size: number) -> Instance,
 	Tip: string?, -- the hover line of an icon that is no item slot (its name and what it is)
 	TipDetails: string?,
-	Badge: string?, -- the corner badge: "1/2", "×3", "✓"
+	Badge: string?, -- the corner badge: "1/2", "×3", "✓"; class vendors 2026-12-15: "▲" better than worn, "=" as good
+	BadgeColor: Color3?, -- the badge's text colour (default Theme.Paper.Heading)
+	Level: number?, -- 2026-12-15: the item's level, small in the top-left corner
+	Short: boolean?, -- 2026-12-15: not enough of the currency for one piece: the price in red
 	Caption: string?, -- under the icon where a card without a price has none (the wardrobe: an owned look's name)
 	Dim: boolean?, -- cannot be bought now (level, class, limit, owned)
 	Note: string?, -- the bar's second line (rich text: the reason in red)
@@ -308,7 +311,10 @@ local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fus
 							Text = priceText,
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Small,
-							TextColor3 = if entry.Dim then Theme.Paper.TextMuted else Theme.Paper.Text,
+							TextColor3 = if entry.Short
+								then Theme.Paper.Danger
+								elseif entry.Dim then Theme.Paper.TextMuted
+								else Theme.Paper.Text,
 						}),
 					},
 				})
@@ -347,7 +353,26 @@ local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fus
 					Text = badge,
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
-					TextColor3 = Theme.Paper.Heading,
+					TextColor3 = entry.BadgeColor or Theme.Paper.Heading,
+					ZIndex = 9,
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				})
+				else nil :: any,
+			-- the item's level in the other corner
+			if entry.Level
+				then s:New("TextLabel")({
+					Name = "Level",
+					Position = UDim2.fromOffset(3, 3),
+					Size = UDim2.fromOffset(
+						TextMeasure.width(use, tostring(entry.Level), Theme.Fonts.BodyBold, Theme.TextSize.Caption) + 6,
+						18
+					),
+					BackgroundColor3 = Theme.Paper.Raised,
+					BackgroundTransparency = 0.1,
+					Text = tostring(entry.Level),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = if entry.Dim then Theme.Paper.TextMuted else Theme.Paper.Text,
 					ZIndex = 9,
 					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				})
@@ -569,7 +594,7 @@ function VendorShop.bar(s: Scope, use: Use, entry: Entry?, amount: Fusion.Value<
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Heading,
+						TextColor3 = if entry.Short then Theme.Paper.Danger else Theme.Paper.Heading,
 						TextXAlignment = Enum.TextXAlignment.Left,
 					})
 					else nil :: any,

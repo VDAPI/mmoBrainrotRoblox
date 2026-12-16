@@ -32,6 +32,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local WardrobeStart = require(script.Parent.Parent.UI.WardrobeStart)
 
 local ArenaController = {
 	Name = "ArenaController",
@@ -127,7 +128,7 @@ function ArenaController.Buy(entry: Arena.ArenaShopEntry, name: string)
 		OnConfirm = function(): (boolean, string?)
 			local ok, err = Net.Invoke("ArenaShopBuy", entry.key)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("arena.shop.bought", { name = name }), "success")
 				return true, nil
 			end
@@ -162,7 +163,7 @@ function ArenaController.TourneySign(sign: boolean)
 		local ok, err = Net.Invoke("TourneySignup", sign)
 		if ok then
 			if sign then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 			end
 			ArenaController.RefreshTourney()
 		else
@@ -311,6 +312,12 @@ function ArenaController.Init(registry)
 				Mode = ArenaController.Mode,
 				AtMaster = ArenaController.AtMaster,
 				Buy = ArenaController.Buy,
+				-- shop audit 2026-12-15: "Preview" of an arena look = the wardrobe with it tried on
+				Preview = function(cosmeticId: string)
+					WardrobeStart.try = cosmeticId
+					WindowManager.Close("wardrobe")
+					WindowManager.Open("wardrobe")
+				end,
 				-- S130
 				Tourney = {
 					Info = ArenaController.TourneyInfo,

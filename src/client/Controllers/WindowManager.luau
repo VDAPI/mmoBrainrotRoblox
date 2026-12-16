@@ -51,6 +51,8 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 export type WindowDef = {
 	id: string,
 	titleKey: string,
+	-- shop audit 2026-12-15: a title that follows the state (the NPC shop named by its goods); default titleKey
+	title: ((use: Fusion.Use) -> string)?,
 	size: Vector2,
 	hotkey: Enum.KeyCode?,
 	-- Builds the window content (or Window.Parts: the content with a pinned Footer, a Scroll body, a HeaderAction).
@@ -194,6 +196,7 @@ local function destroyWindow(id: string, instant: boolean?)
 		Fusion.doCleanup(window.scope)
 	else
 		closeLater(window.scope, window.closing, window.root)
+		Sounds.play("close") -- audit R01 P2 (ui.close; several at once play once, the repeat window)
 	end
 	openValue(id):set(false)
 	reportCover()
@@ -400,7 +403,9 @@ local function headerAction(scope: Scope, id: string, own: Window.HeaderAction?)
 			if other == INVENTORY then
 				return Text.get(use, "ui.window.backpack")
 			elseif other then
-				return Text.get(use, "ui.window.back", { window = Text.get(use, defs[other].titleKey) })
+				local def = defs[other]
+				local name = if def.title then def.title(use) else Text.get(use, def.titleKey)
+				return Text.get(use, "ui.window.back", { window = name })
 			end
 			return if own then use(own.Text) else ""
 		end),
@@ -435,7 +440,7 @@ openWindow = function(id: string, offset: Vector2?)
 	local parts = partsOf(def.build(scope, close))
 	local root = Window(scope, {
 		Name = `Window_{id}`,
-		Title = Text.T(scope, def.titleKey),
+		Title = if def.title then scope:Computed(def.title) else Text.T(scope, def.titleKey),
 		Size = def.size,
 		Place = place,
 		Surface = UiWindows.surface(id), -- S135/S136: parchment and iron (Data/UiWindows)

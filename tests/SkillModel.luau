@@ -1558,9 +1558,9 @@ end
 SkillModel.BASE = {
 	Warrior = { rows = 1, weapon = { main = "axe2h" } }, -- ROZWOJ 10.6 (two-handed axe, the reference)
 	Hunter = { rows = 1, weapon = { main = "bow", offhand = "quiver" } }, -- ROZWOJ 11.6
-	Mage = { rows = 2, weapon = { main = "staff" } }, -- ROZWOJ 12.7
+	Mage = { rows = 2, treeLevel = 24, weapon = { main = "staff" } }, -- ROZWOJ 12.7 (treeLevel: the trunk ends at 24, the branches start at 28)
 	Cleric = { rows = 1, weapon = { main = "mace1h", offhand = "shield" } }, -- ROZWOJ 9.6 (Balance.LOADOUT)
-} :: { [string]: { rows: number, weapon: { main: string, offhand: string? } } }
+} :: { [string]: { rows: number, treeLevel: number?, weapon: { main: string, offhand: string? } } }
 
 SkillModel.LEVELS = { 20, 45, 70, 100 } -- the T-SK grid (balance plan D1)
 SkillModel.BOSS_AT = { [20] = "grimrok", [45] = "morvane", [70] = "azgor", [100] = "vaelgrath" } :: { [number]: string }
@@ -1626,7 +1626,7 @@ export type CharacterResult = {
 	spent: number,
 	free: number,
 	unbought: { { node: string, reason: string } },
-	rankChecks: number, -- ranks bought, each through Paths.canBuy
+	rankChecks: number, -- points of the ranks bought, each through Paths.canBuy (a rank costs node.cost)
 	pool: string, -- S137: the weapon pool of the build
 	skillFree: number, -- S137: skill points left in the pool
 }
@@ -1669,9 +1669,6 @@ local function classRotation(classId: string, keep: (string) -> boolean): { { [s
 	return out
 end
 
--- drzewka 2.0: the last trunk row level of a tree class's base (the trunk ends at 24, the branches start at 28)
-SkillModel.TREE_BASE_LEVEL = 24
-
 -- S85 (B1, B2): the class base first (BASE; base.loadout when Balance.LOADOUT differs), then every reference build of
 -- every path in Paths order. Builds and rotations are data only; nothing here sorts or filters a priority.
 function SkillModel.builds(classId: string): { Build }
@@ -1683,25 +1680,28 @@ function SkillModel.builds(classId: string): { Build }
 	local spec = SkillModel.BASE[classId]
 	local nodes: { { any } } = {}
 	local inBase: { [string]: boolean } = {}
-	-- drzewka 2.0: a tree class plays one direction (KONTRAKT §3), so its base is the trunk of its first direction (rows
-	-- up to TREE_BASE_LEVEL; Mage: the Destroyer's Vortex, Spill, Hordes, Trace and Mantle, the first node of a choice
-	-- row bought); an old class takes the first rows of every path
+	-- drzewka 2.0: a tree class plays one direction (KONTRAKT §3, the others are closed), the first node of each row (a
+	-- diamond holds one); its rows reach spec.treeLevel when set (Mage: the Destroyer's trunk up to 24:
+	-- Vortex, Spill, Hordes, Trace, Mantle), else spec.rows (Hunter A P6a); an old class takes the first rows of every path
 	local treeClass = Paths.treeOf(classId) ~= nil
 	for i, path in Paths.pathsOf(classId) do
 		if treeClass and i > 1 then
 			break
 		end
 		local last = spec.rows
-		if treeClass then
+		if treeClass and spec.treeLevel then
 			last = 0
 			for r, row in path.rows do
-				if row.level <= SkillModel.TREE_BASE_LEVEL then
+				if (row :: any).level <= spec.treeLevel then
 					last = r
 				end
 			end
 		end
 		for r = 1, last do
-			for _, node in path.rows[r].nodes do
+			for n, node in path.rows[r].nodes do
+				if treeClass and n > 1 then
+					break
+				end
 				table.insert(nodes, { node.id, node.maxRank })
 				inBase[node.id] = true
 			end
@@ -1926,7 +1926,8 @@ function SkillModel.character(build: Build, L: number, element: string?): Charac
 					path.nodes[nodeId] = (path.nodes[nodeId] or 0) + 1
 					done[i] = true
 					bought = true
-					checks += 1
+					-- Drzewka 2.0: a rank costs node.cost points (Hunter A: 3 / 8), so the checks count points
+					checks += Paths.nodeCost((Paths.findNode(nodeId)) :: any)
 					break
 				end
 			end
@@ -6712,6 +6713,11 @@ local function rawMetrics(build: Build, L: number, element: string?): Metrics
 			SkillModel.fight(sp, { targets = group, dummy = false, unlimited = true, seconds = A.retaliateSeconds })
 		returns += clear.cascade / (clear.seconds + A.walk)
 	end
+	if sp.resource == "mana" and (sp.pathHooks.lastDrop or 0) > 0 then
+		-- drzewka 2.0 (owner 2026-12-16): Last Drop blocks the regeneration in combat, so the mana comes back only from
+		-- Evocation and Recoup: T-SK4's income = Recoup (in returns) + Evocation on every cooldown (SkillModel.manaRow)
+		returns += SkillModel.evocationIncome(sp, cooldown.poolMax)
+	end
 	local still = sustained.sealLit
 	local sealStill = (ItemTraits.get("runicSeal") :: any).params.still
 	return {
@@ -8209,17 +8215,23 @@ export type ManaRow = {
 	ratioEvocation: number, -- demand / (regen + returns + evocation)
 }
 
+-- S90 (I1): the mana per s of an Evocation on every cooldown: its mana % x the pool / its cooldown (0 without it)
+function SkillModel.evocationIncome(sp: any, pool: number): number
+	local rank = Paths.skillRank(sp.character, "evocation")
+	if rank <= 0 then
+		return 0
+	end
+	local def = Paths.effectiveFor(sp.character, "evocation", sp.weapons, rank)
+	return Skills.valueAt(def, "mana", rank) / 100 * pool / math.max(1, Skills.cooldown(def, rank))
+end
+
 -- S90 (F4, I1, ROZWOJ 12.7): the mana table of a Mage build at L (mean of the elements, as metrics); Evocation on every
 -- cooldown counted apart: its mana % x the pool / its cooldown (Paths.effectiveFor with the build's nodes).
 function SkillModel.manaRow(build: Build, L: number): ManaRow
 	local m = SkillModel.metrics(build, L)
 	local sp = SkillModel.player(build, L)
-	local evo = 0
-	local rank = Paths.skillRank(sp.character, "evocation")
-	if rank > 0 then
-		local def = Paths.effectiveFor(sp.character, "evocation", sp.weapons, rank)
-		evo = Skills.valueAt(def, "mana", rank) / 100 * m.pool / math.max(1, Skills.cooldown(def, rank))
-	end
+	-- Last Drop: Evocation is already in the returns (rawMetrics)
+	local evo = if (sp.pathHooks.lastDrop or 0) > 0 then 0 else SkillModel.evocationIncome(sp, m.pool)
 	local income = m.regen + m.returns
 	return {
 		demand = m.demand,
@@ -8273,6 +8285,39 @@ SkillModel.GUARD_D1 = {
 	tsk2 = { Warrior = 2.31, Hunter = 2.58, Mage = 2.62, Cleric = 1.96 },
 	tsk3 = { Warrior = 1.54, Hunter = 1.29, Mage = 1.21, Cleric = 1.48 },
 }
+
+-- drzewka 2.0 (owner 2026-12-16): the reference levels of the region guards (S92-S94: "the value in the band may not
+-- exceed the one at 45 / 70"). An old class: `base`. A tree class buys a node every ~4 levels, so a band level may
+-- hold more tree points than `base`: it is compared with `base` and with every other level from `base` on that has
+-- the same tree points (the build's spent points; level cap 100). The guard takes the highest of them.
+function SkillModel.guardRefLevels(build: Build, L: number, base: number): { number }
+	local out = { base }
+	if Paths.treeOf(build.classId) == nil then
+		return out
+	end
+	local spent = SkillModel.character(build, L).spent
+	for at = base, 100 do
+		if at ~= L and at ~= base and SkillModel.character(build, at).spent == spent then
+			table.insert(out, at)
+		end
+	end
+	return out
+end
+
+-- The guards at the reference levels of SkillModel.guardRefLevels: each field the highest, `at` its level.
+function SkillModel.guardRef(build: Build, L: number, base: number): { [string]: any }
+	local out: { [string]: any } = { at = {} }
+	for _, at in SkillModel.guardRefLevels(build, L, base) do
+		local g = SkillModel.guards(build, at) :: any
+		for _, field in { "tsk1rel", "tsk2rel", "tsk3cap" } do
+			if out[field] == nil or g[field] > out[field] then
+				out[field] = g[field]
+				out.at[field] = at
+			end
+		end
+	end
+	return out
+end
 
 -- S86 (F1, balance plan D1): T-SK1(L) / T-SK1(own L20), T-SK2(L) / T-SK2(own L20) (the S85 fields tsk1rel, tsk2rel)
 -- and T-SK3(L) / areaCap; limits <= 1.15, <= 1.25, <= 1.0 (asserted by S92-S94 after the S91 anchor).

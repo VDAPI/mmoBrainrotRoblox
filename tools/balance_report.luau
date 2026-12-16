@@ -2567,18 +2567,27 @@ do
 	tableOut({ "klasa · próg", "u sprzedawcy", "kuźnia (złoto + rudy)", "minuty zarobku" }, rows)
 end
 
--- Mounts (S97) ------------------------------------------------------------------------------------------------------
+-- Mounts (S97; 2026-12-15 tiers) ------------------------------------------------------------------------------------
 
 do
-	add("## Wierzchowce (S97)")
+	add("## Wierzchowce (S97, tiery 2026-12-15)")
 	add()
 	add(
-		"Ulepszanie u stajennego (`Data/Mounts.UPGRADE`, ten sam koszt dla każdego wierzchowca): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma 4–8."
+		"Podkucie u stajennego (`Data/Mounts.UPGRADE[tier]`, osobno dla każdego tieru) i Kondycja (`Data/Mounts.CONDITION`): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma tieru 1,5–4."
 	)
 	add()
 	local rows: { { string } } = {}
 	local total, totalGold = 0, 0
+	local function closeTier(tier: number)
+		table.insert(rows, { `T{tier} 1 → 5`, "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "", "" })
+		total, totalGold = 0, 0
+	end
+	local lastTier = nil
 	for _, row in B.mountUpgrades() do
+		if lastTier and row.tier ~= lastTier then
+			closeTier(lastTier)
+		end
+		lastTier = row.tier
 		local mats: { string } = {}
 		for _, m in row.mats do
 			table.insert(mats, `{m.n} {m.id} ({m.kind or "–"}: {m.kills})`)
@@ -2586,29 +2595,33 @@ do
 		total += row.share
 		totalGold += row.gold
 		table.insert(rows, {
-			`{row.to - 1} → {row.to}`,
+			`T{row.tier} {row.to - 1} → {row.to}`,
 			tostring(row.level),
 			fmtValue(row.gold, "i"),
 			fmtValue(row.income, "i"),
 			fmtValue(row.share, "2"),
 			table.concat(mats, ", "),
+			fmtValue(row.cond, "i"),
 			`×{fmtValue(row.speedMul, "2")}`,
 			fmtValue(row.mountTime, "1"),
 		})
 	end
-	table.insert(rows, { "1 → 10", "", fmtValue(totalGold, "i"), "", fmtValue(total, "2"), "", "", "" })
+	if lastTier then
+		closeTier(lastTier)
+	end
 	tableOut({
-		"poziom wierzchowca",
+		"tier, poziom wierzchowca",
 		"poziom postaci",
 		"złoto",
 		"dochód poziomu",
 		"udział",
 		"części (rodzaj: zabicia)",
+		"Kondycja",
 		"szybkość",
 		"wsiadanie s",
 	}, rows)
 	add(
-		"Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia."
+		"Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia; pewny najpóźniej przy zabiciu `BOSS_PITY / szansa` (osobisty licznik)."
 	)
 	add()
 	local drops: { { string } } = {}
@@ -2618,10 +2631,11 @@ do
 			row.mount or "–",
 			fmtValue(row.mountChance * 100, "1") .. "%",
 			fmtValue(row.kills, "i"),
+			fmtValue(row.pity, "i"),
 			fmtValue(row.days, "1"),
 		})
 	end
-	tableOut({ "boss", "wierzchowiec", "szansa", "zabicia średnio", "dni przy limicie" }, drops)
+	tableOut({ "boss", "wierzchowiec", "szansa", "zabicia średnio", "pewny przy", "dni przy limicie" }, drops)
 end
 
 -- Quest EXP budget (S98) ------------------------------------------------------------------------------------------
@@ -2704,7 +2718,7 @@ do
 	add("## Nagroda za logowanie (S100)")
 	add()
 	add(
-		"Tydzień nagród (`Data/LoginReward`, `Logic/LoginReward.week`) wobec dochodu godziny bicia (`Balance.economyAt`): mikstury i kamienie po cenie kupna, esencja po cenach materiałów S84 (`Balance.materialPrices`), błogosławieństwo po cenie przedmiotu; przedmiot skrzyni poza wartością (drop, wiersz pod tabelą). Esencja tygodnia wobec esencji tego rodzaju na całe pasmo ulepszeń broni klasy z ilvl L − 2 (bez ochrony). Asercje w `balance.spec` („Login reward (S100)”): tydzień 0,15–0,6 h, dzień 1–6 ≤ 0,12 h, dzień 7 bez skrzyni ≤ 0,2 h, esencja ≤ 50%, zero EXP, Heroiki skrzyni ≤ 5% D5."
+		"Tydzień nagród (`Data/LoginReward`, `Logic/LoginReward.week`) wobec dochodu godziny bicia (`Balance.economyAt`): mikstury i kamienie po cenie kupna, esencja po cenach materiałów S84 (`Balance.materialPrices`), błogosławieństwo po cenie przedmiotu; przedmiot skrzyni poza wartością (drop, wiersz pod tabelą). Esencja tygodnia wobec esencji tego rodzaju na całe pasmo ulepszeń broni klasy z ilvl L − 2 (bez ochrony). Asercje w `balance.spec` („Login reward (S100)”): tydzień 0,15–0,6 h, dzień 1–6 ≤ 0,17 h (z płomieniem +20% złota, powroty 2026-12-15), dzień 7 bez skrzyni ≤ 0,2 h, esencja ≤ 50%, zero EXP, Heroiki skrzyni ≤ 5% D5."
 	)
 	add()
 	local rows: { { string } } = {}
@@ -2932,11 +2946,11 @@ end
 do
 	local S = B.S152
 	local Seasons = require("../src/shared/Data/Seasons")
-	local def = Seasons.list[1]
+	local def = B.seasonDef() -- powroty 2026-12-15: the standard season (the last of Data/Seasons)
 	add("## Przepustka sezonu (S152)")
 	add()
 	add(
-		`Model \`Balance.seasonPace\` (\`Data/Seasons\`, sezon 1: {def.weeks} tygodni, {def.tiers} stopni po {Seasons.TIER_POINTS} pkt): godzina gry to {fmtValue(
+		`Model \`Balance.seasonPace\` (\`Data/Seasons\`, sezon {def.id}: {def.weeks} tygodni, {def.tiers} stopni po {Seasons.TIER_POINTS} pkt): godzina gry to {fmtValue(
 			S.grind * 100,
 			"0"
 		)}% czasu na zwykłych potworach łowiska (\`Balance.paceAt\`, średnia klas), {fmtValue(S.caves * 100, "0")}% na Elitach jaskiń, {fmtValue(
@@ -2945,7 +2959,7 @@ do
 		)} Elity II, po {fmtValue(S.quests.quest, "1")} oddania fabuły, pobocznego i zlecenia poniżej 100. poziomu, wydarzenie świata co {B.WORLD_EVENT_HOURS} h, {fmtValue(
 			S.bossPerHour,
 			"1"
-		)} wygranej z bossem lochu (od pierwszego bossa) i boss świata {fmtValue(S.worldBossPerHour, "2")} na godzinę gry (od jego poziomu); dzień daje dzienne zlecenia, tydzień tygodniowe (+ zlecenie na bossa), {S.bloodMoonPerWeek} Krwawy Księżyc i {S.achievementsPerWeek} osiągnięcia. Każdy punkt przechodzi przez \`Logic/Season.add\` (limit potworów {Seasons.LIMITS.killPerDay} pkt dziennie, limit narastający {Seasons.LIMITS.weekCap} × tydzień, nadrabianie ×{fmtValue(
+		)} wygranej z bossem lochu (od pierwszego bossa) i boss świata {fmtValue(S.worldBossPerHour, "2")} na godzinę gry (od jego poziomu); dzień daje dzienne zlecenia, tydzień tygodniowe (+ zlecenie na bossa), {S.bloodMoonPerWeek} Krwawy Księżyc i {if Seasons.DEED_ACTIVE then S.deedsPerWeek else 0} czyny Kroniki; pierwsze zwycięstwo dnia i wyzwania tygodnia liczy sam \`Logic/Season.add\`. Każdy punkt przechodzi przez \`Logic/Season.add\` (limit potworów {Seasons.LIMITS.killPerDay} pkt dziennie, limit narastający {Seasons.LIMITS.weekCap} × tydzień, nadrabianie ×{fmtValue(
 			Seasons.CATCHUP.mul,
 			"1"
 		)} pod linią {fmtValue(Seasons.CATCHUP.behind * 100, "0")}% stopni czasu sezonu), potwory pierwsze w dniu. Asertuje \`balance.spec\` („Balance: season pass (S152)”).`

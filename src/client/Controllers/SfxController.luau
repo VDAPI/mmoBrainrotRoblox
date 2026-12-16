@@ -1,8 +1,10 @@
 --!strict
 -- Sound effects (S111, DESIGN-16 §3, docs/ANIMACJE.md §7): plays Data/Sfx keys for combat, monsters, bosses and the
--- interface through the "Effects" sound group (SettingsController.SfxGroup, option settings.volume).
+-- interface through the "Effects" sound group (SettingsController.SfxGroup, option settings.volume); audit R01 P7: 2D
+-- interface sounds through the "Interface" group (SettingsController.UiGroup, option settings.uiVolume).
 --   Play(key, at, who?, source?, volumeMul?)   positional, at a point or on a model (follows its root while playing)
---   Ui(key, volumeMul?)                          2D interface sound
+--   Ui(key, volumeMul?, pitch?)                  2D interface sound (audit R01 P7: the "Interface" group; a key with
+--                                                `duck` dips the music, SettingsController.Duck)
 --   After(seconds, key, at, ...)                 Play on the effect clock (Vfx/Clock), for sounds timed to a motion
 --   WhoOf(model)                                 own / party / other: priority and volume (Logic/SfxRules)
 -- A pool of Config.Sfx.maxVoices anchored parts with one Sound each (desktop 16, phone 10) is made at Start; no
@@ -68,16 +70,10 @@ local stats = { dropped = 0, played = 0, preloaded = 0, preloadTotal = 0 }
 local wasFrozen = false
 local prunedAt = 0
 
--- Router of UI/Sounds names: placeholder name -> key and volume factor.
-local ROUTES: { [string]: { key: string, mul: number } } = {
-	click = { key = "ui.click", mul = 1 },
-	error = { key = "ui.error", mul = 1 },
-	open = { key = "ui.click", mul = 0.6 },
-	-- owner 2026-12-08: "levelUp" is every done action (a purchase, a craft, a mount): a short success sound; the
-	-- level-up fanfare (ui.levelup) plays only for a new level (EffectsController)
-	levelUp = { key = "ui.success", mul = 1 },
-	coin = { key = "ui.coin", mul = 1 }, -- S120: a purchase for Dragon Currency
-}
+-- Router of UI/Sounds names: Data/Sfx.EVENTS (audit R01 P1: one key per kind of done action; owner 2026-12-08: the
+-- level-up fanfare ui.levelup only for a new level, EffectsController).
+local ROUTES = Sfx.EVENTS
+local uiGroup: SoundGroup? = nil
 
 -- Helpers ---------------------------------------------------------------------------------------------------
 
@@ -207,7 +203,7 @@ end
 
 -- Playing ------------------------------------------------------------------------------------------------------
 
-local function playUi(def: Sfx.Def, volumeMul: number?)
+local function playUi(def: Sfx.Def, volumeMul: number?, pitch: number?)
 	if #uiSounds == 0 then
 		return
 	end
@@ -226,16 +222,19 @@ local function playUi(def: Sfx.Def, volumeMul: number?)
 	sound:Stop()
 	sound.SoundId = def.ids[variant]
 	sound.Volume = def.volume * (volumeMul or 1)
-	sound.PlaybackSpeed = SfxRules.pitch(def, random:NextNumber())
+	sound.PlaybackSpeed = pitch or SfxRules.pitch(def, random:NextNumber())
 	sound.TimePosition = 0
 	sound:Play()
 	uiStarted[index] = os.clock()
 	stats.played += 1
+	if def.duck then
+		settings.Duck()
+	end
 end
 
--- 2D interface sound. Returns true when the key has a sound (played, or dropped as a repeat): the caller then does
--- not play a placeholder.
-function SfxController.Ui(key: string, volumeMul: number?): boolean
+-- 2D interface sound (`pitch` replaces the key's pitch range). Returns true when the key has a sound (played, or
+-- dropped as a repeat): the caller then does not play a placeholder.
+function SfxController.Ui(key: string, volumeMul: number?, pitch: number?): boolean
 	local def = Sfx.get(key)
 	if not def or #def.ids == 0 then
 		return false
@@ -245,7 +244,7 @@ function SfxController.Ui(key: string, volumeMul: number?): boolean
 		return true
 	end
 	lastByKey[key] = now
-	playUi(def, volumeMul)
+	playUi(def, volumeMul, pitch)
 	return true
 end
 
@@ -623,10 +622,11 @@ end
 
 function SfxController.Start()
 	group = settings.SfxGroup()
-	Sounds.setGroup(group :: SoundGroup)
+	uiGroup = settings.UiGroup()
+	Sounds.setGroup(uiGroup :: SoundGroup)
 	Sounds.setRouter(function(name: string): boolean
-		local route = ROUTES[name]
-		return route ~= nil and SfxController.Ui(route.key, route.mul)
+		local key = ROUTES[name]
+		return key ~= nil and SfxController.Ui(key)
 	end)
 	Sounds.setKeyPlayer(SfxController.Ui) -- S134f: Data/Sfx keys from UI screens (Hud/LowHpVignette)
 
@@ -650,7 +650,7 @@ function SfxController.Start()
 	for i = 1, CFG.uiVoices do
 		local sound = Instance.new("Sound")
 		sound.Name = `VaelthornSfxUi{i}`
-		sound.SoundGroup = group
+		sound.SoundGroup = uiGroup
 		sound.Parent = SoundService
 		table.insert(uiSounds, sound)
 		table.insert(uiStarted, 0)

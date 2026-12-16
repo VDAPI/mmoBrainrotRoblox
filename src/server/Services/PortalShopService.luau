@@ -1,7 +1,7 @@
 --!strict
 -- S160k (owner 2026-10-21, docs/DESIGN.md §13a): the Portal Master in the capital sells every teleport stone of the
--- game (Data/PortalShop). Owner 2026-12-08 (POPRAWKI1 #6): by the piece for gold or for Dragon Shards (the amount the
--- player typed), or one everlasting stone for shards; no free copies. Everything bought here binds on pickup (moves
+-- game (Data/PortalShop). Shop audit 2026-12-15 (P4, owner): by the piece only for gold (the amount the player typed),
+-- one everlasting stone only for shards; no free copies. Everything bought here binds on pickup (moves
 -- through the deposit, never trades). Logic/PortalShop.canBuy is the only rule (the window uses it too); the server
 -- checks the NPC's distance and the backpack, then pays, counts and gives in one step without yielding in between.
 
@@ -33,7 +33,7 @@ local NpcService: any
 
 local busy: { [Player]: boolean } = {}
 
--- (stone item id, "gold" | "piece" | "perm", amount of a purchase by the piece) -> (ok, err)
+-- (stone item id, "gold" | "perm", amount of a purchase by the piece) -> (ok, err)
 local function buy(player: Player, itemId: string, mode: string, n: number): (boolean, string?)
 	local data: Types.AccountData? = DataService.GetData(player)
 	local char = PlayerStateService.GetCharacter(player)

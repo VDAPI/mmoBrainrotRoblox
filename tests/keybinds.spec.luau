@@ -2,6 +2,8 @@
 local KeybindData = require("../src/shared/Data/Keybinds")
 local Keybinds = require("../src/shared/Logic/Keybinds")
 local T = require("./Test")
+local en = require("../src/shared/Data/Localization/en")
+local pl = require("../src/shared/Data/Localization/pl")
 
 local function noDuplicates(overrides: any): boolean
 	local seen = {}
@@ -24,7 +26,7 @@ T.describe("Keybinds", function()
 	end)
 
 	T.it("movement and system keys are reserved", function()
-		for _, key in { "W", "A", "S", "D", "Space", "Escape", "Slash", "I", "O", "LeftShift", "F9", "F11" } do
+		for _, key in { "W", "A", "S", "D", "Space", "Escape", "Slash", "I", "O", "LeftShift", "F9", "F10", "F11" } do
 			T.expect(KeybindData.allowed[key]).toBeNil()
 			T.expect(Keybinds.assign({}, "interact", key)).toBeNil()
 		end
@@ -80,5 +82,21 @@ T.describe("Keybinds", function()
 		T.expect(Keybinds.label("One")).toBe("1")
 		T.expect(Keybinds.label("Zero")).toBe("0")
 		T.expect(Keybinds.label("E")).toBe("E")
+	end)
+
+	-- Audit R01 (sterowanie P7): a key is never written into a text; the HUD, the key list and the prompts show the
+	-- player's own key (Keybinds.Label / {key}), so "Backpack (B)" would lie after a rebind
+	T.it("texts carry no key in brackets", function()
+		local keys: { string } = { "loot.pickup" }
+		for _, def in KeybindData.actions do
+			table.insert(keys, def.labelKey)
+		end
+		for _, tbl in { pl :: any, en :: any } do
+			for _, key in keys do
+				local text = tbl[key]
+				T.expect(type(text)).toBe("string")
+				T.expect(string.find(text, "%(%u%)") == nil and string.find(text, "%(Tab%)") == nil).toBe(true)
+			end
+		end
 	end)
 end)

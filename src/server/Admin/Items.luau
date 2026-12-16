@@ -465,7 +465,8 @@ commands.mats = function(player, args)
 	end)
 end
 
--- S97: gold and parts for the next upgrade of the active mount (the stablemaster still has to be near).
+-- S97: gold and parts (2026-12-15: and Condition) for the next upgrade of the active mount (the stablemaster still has
+-- to be near).
 commands.mountmats = function(player)
 	withCharacter(player, function()
 		local character = PlayerStateService.GetCharacter(player)
@@ -474,11 +475,17 @@ commands.mountmats = function(player)
 			reply(player, "mount.error.none")
 			return
 		end
-		local step = Mounts.upgradeCost(lvl + 1)
+		local step = Mounts.upgradeCost(id, lvl + 1)
 		if not step then
 			reply(player, "admin.mount.max")
 			return
 		end
+		-- 2026-12-15: and the Condition the next level needs
+		PlayerStateService.Set(
+			player,
+			{ "character", "mounts", "owned", id },
+			{ lvl = lvl, cond = Mounts.condNeed(lvl) }
+		)
 		for _, m in step.materials do
 			local leftover = InventoryService.GiveNew(player, m.id, m.n)
 			if leftover > 0 then

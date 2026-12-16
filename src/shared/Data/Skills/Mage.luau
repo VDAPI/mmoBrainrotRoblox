@@ -308,12 +308,12 @@ return Build.class("Mage", "mana", "magic", {
 		maxLevel = 10,
 		type = "target",
 		delivery = "ranged",
-		cost = 45,
+		cost = 38, -- drzewka 2.0: 45 -> 38 (T-SK4 of the fire Destroyer at 50 with Combustion ranked earlier)
 		cooldown = 16,
 		range = 38,
 		radius = 6,
 		element = "fire",
-		values = { dmg = { 80, 140 }, detonate = { 60, 105 }, stun = 1 },
+		values = { dmg = { 80, 140 }, detonate = { 60, 105 }, stun = 1.5 }, -- drzewka 2.0: stun 1 -> 1.5 (S147 r9 taken)
 		breakpoints = Build.bp2(
 			{ a = { add = { radius = 2 } }, b = { values = { detonate = 14 } } },
 			{ a = { values = { stun = 0.5 } }, b = { mul = { cooldown = 0.785 } } }
@@ -423,7 +423,7 @@ return Build.class("Mage", "mana", "magic", {
 		adaptive = true,
 		values = { dmg = { 36.6, 36.6 } },
 		breakpoints = Build.bp2({ a = { add = { radius = 3 } }, b = { values = { dmg = 6 } } }, {
-			a = { lingering = { pct = 34, duration = 4, kind = "element" } },
+			a = { lingering = { pct = 70, duration = 4, kind = "element" } }, -- drzewka 2.0: 34 -> 70 (R4 with Skyfire)
 			b = { echo = { delay = 0.8, pct = 136 } },
 		}),
 		glyph = "✽",
@@ -521,7 +521,7 @@ return Build.class("Mage", "mana", "magic", {
 		interval = 0.5,
 		values = { dmg = { 122, 140 }, growth = 1.62, drain = 0.73 },
 		breakpoints = Build.bp2(
-			{ a = { values = { growth = 4.37 } }, b = { channelMove = 50 } },
+			{ a = { values = { growth = 3.8 } }, b = { channelMove = 50 } }, -- drzewka 2.0: 4.37 -> 3.8 (R4, Executor boss build)
 			{ a = { values = { dmg = 32 } }, b = { splash = { radius = 4, pct = 10 } } }
 		),
 		glyph = "≈",

@@ -121,6 +121,7 @@ local EntityService: any
 local SkillService: any
 local PotionService: any
 local BlessingService: any
+local PetService: any -- owner 2026-12-15: the pet only looks in a match (registry.Get, no Deps: it needs no order)
 local PartyService: any
 local PvpService: any
 local ZoneService: any
@@ -794,6 +795,9 @@ local function applyFor(
 	QuestEvents.fire(player, "duel", { won = score >= 1, arena = true })
 	if result.reason ~= "aborted" then
 		SeasonService.Add(player, "arena") -- S152: a played match (win or not), never an aborted one
+		if score >= 1 then
+			SeasonService.Add(player, "arenaWin") -- powroty 2026-12-15: the first win of the day and the challenges
+		end
 	end
 	local delta = if info.delta > 0 then `+{info.delta}` else tostring(info.delta)
 	local outcome: "win" | "loss" | "draw" = if score >= 1 then "win" elseif score <= 0 then "loss" else "draw"
@@ -901,6 +905,7 @@ local function matchDeps(): Match.Deps
 		Skill = SkillService,
 		Stat = StatService,
 		Blessing = BlessingService,
+		Pet = PetService,
 		Travel = TravelService,
 		PlayerState = PlayerStateService,
 		Death = DeathService,
@@ -2041,6 +2046,7 @@ function ArenaService.Init(registry)
 	SkillService = registry.Get("SkillService")
 	PotionService = registry.Get("PotionService")
 	BlessingService = registry.Get("BlessingService")
+	PetService = registry.Get("PetService")
 	PartyService = registry.Get("PartyService")
 	PvpService = registry.Get("PvpService")
 	ZoneService = registry.Get("ZoneService")

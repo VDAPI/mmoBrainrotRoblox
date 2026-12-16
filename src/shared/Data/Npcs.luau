@@ -57,6 +57,10 @@ export type NpcDef = {
 	ghost: boolean?, -- S103: a pale, half-transparent figure with a cold light (NpcService)
 	-- S104: id of a main quest; the NPC is shown to a character once that quest is active or done (Logic/NpcVisibility)
 	showFrom: string?,
+	-- Shop audit 2026-12-15 (P1): the NPC sells something; `npc.<id>.offer` says what (the line under the name over
+	-- the head and in the dialog). Set from OFFERS below. A "shop" NPC's button and window title are
+	-- `shop.name.<shop>`, its map search words `worldmap.search.shop.<shop>` (Logic/MapSearch).
+	offer: boolean?,
 }
 
 local LIST: { NpcDef } = {}
@@ -172,6 +176,32 @@ npc({
 	colors = { body = "#3E5A3A", accent = "#7ACB3A" },
 	icon = "⚗",
 })
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): the two alchemists beside Ysolde (Data/Recipes.NPC_GROUPS): Fabian
+-- brews herbal potions, resistance elixirs and weapon oils, Orvel the everlasting stones, the Scroll of Protection and
+-- the transmutations. One queue for the three. Their places stand in front of the pharmacy (Data/Town/city) until the
+-- city build places its interior.
+npc({
+	id = "alchemist_distiller",
+	map = "city",
+	nameKey = "npc.alchemist_distiller.name",
+	greetingKey = "npc.alchemist_distiller.greeting",
+	services = { "alchemy" },
+	position = { x = -192, z = 26 },
+	facing = 180,
+	colors = { body = "#5A3E2A", accent = "#D98A2E" },
+	icon = "⚗",
+})
+npc({
+	id = "alchemist_transmuter",
+	map = "city",
+	nameKey = "npc.alchemist_transmuter.name",
+	greetingKey = "npc.alchemist_transmuter.greeting",
+	services = { "alchemy" },
+	position = { x = -208, z = 26 },
+	facing = 180,
+	colors = { body = "#2E3A5A", accent = "#B07CFF" },
+	icon = "◈",
+})
 npc({
 	id = "merchant",
 	map = "city",
@@ -206,13 +236,14 @@ npc({
 	colors = { body = "#2F3540", accent = "#C9A45C" },
 	icon = "🏦",
 })
+-- Shop audit 2026-12-15 (P2): Master Eldwin only talks now; his two reset scrolls (Data/Shops "teacher") are sold by
+-- the Monk of Oblivion, so every reset is in one place.
 npc({
 	id = "teacher",
 	map = "city",
 	nameKey = "npc.teacher.name",
 	greetingKey = "npc.teacher.greeting",
-	services = { "shop" },
-	shop = "teacher",
+	services = { "talk" },
 	position = { x = -118, z = 50 },
 	facing = 0,
 	colors = { body = "#4A3B6B", accent = "#B455FF" },
@@ -331,6 +362,15 @@ townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⚔")
 -- S132 (DESIGN-17 §9a): the barber by the cloth stall on the market square: the paid look change (gold)
 townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services = { "talk", "look" } })
 
+-- Owner 2026-12-15 (pets variant A): the Trainer by the stables (Data/Town/npcExtra): Tracker's Rusks for gold, two a
+-- day per account (Data/PetTreats, Data/Shops.trainer); feeding and the pet's levels are in the pet window.
+townsfolk(
+	"trainer",
+	{ body = "#5A6B3A", accent = "#C9A26B" },
+	"🐾",
+	{ services = { "talk", "shop" }, shop = "trainer" }
+)
+
 -- S126: the Arena Master by the north gate of Ristalle (Data/Town/npcExtra), the ranked arena window.
 npc({
 	id = "arenamaster",
@@ -360,12 +400,13 @@ townsfolk("portalmaster", { body = "#2E3A6B", accent = "#7FB8FF" }, "◈", { ser
 
 -- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across the street from the Portal Master (Data/Town/npcExtra):
 -- for gold the EXP of the current level goes back to 0 (Logic/ExpReset, ExpResetService). Owner 2026-12-10: he also
--- freezes the EXP and takes one level down for gold, to stay in a level range (Logic/ExpFreeze, ExpFreezeService).
+-- freezes the EXP for gold, to stay in a level range (Logic/ExpFreeze, ExpFreezeService; its own window). Shop audit
+-- 2026-12-15 (P2): he also sells Eldwin's reset scrolls (Data/Shops "teacher"): three buttons, every reset here.
 townsfolk(
 	"oblivion_monk",
 	{ body = "#3B3650", accent = "#B9A9E3" },
 	"⌛",
-	{ services = { "talk", "expfreeze", "expreset" } } -- owner 2026-12-12: no level down any more
+	{ services = { "talk", "expfreeze", "shop", "expreset" }, shop = "teacher" }
 )
 
 -- S102: an NPC of a region map standing on a prepared spot of Areas.byMap[map].npcSpots (S27 on the Meadows, S103-S108
@@ -516,6 +557,32 @@ local WANDERER: NpcDef = {
 	wiki = false,
 }
 byId[WANDERER.id] = WANDERER
+
+-- Shop audit 2026-12-15 (P1): the NPCs whose line under the name says what they sell (`npc.<id>.offer`).
+local OFFERS: { [string]: boolean } = {
+	healer = true,
+	blacksmith = true,
+	vendor_warrior = true,
+	vendor_cleric = true,
+	vendor_hunter = true,
+	vendor_mage = true,
+	fence = true,
+	merchant = true,
+	backpacker = true,
+	huntmaster = true,
+	portalmaster = true,
+	oblivion_monk = true,
+	fisher_wit = true,
+	miner_dobromir = true,
+	trainer = true,
+	angler_master = true,
+}
+for id in OFFERS do
+	local def = byId[id]
+	if def then
+		def.offer = true
+	end
+end
 
 return table.freeze({
 	list = LIST,

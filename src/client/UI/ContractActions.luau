@@ -20,7 +20,7 @@ local function call(name: string, ...: any)
 			-- QuestCompleted (ui.quest)
 			if name == "ContractAccept" or name == "ContractAcceptOne" then
 				if not Sounds.key("ui.quest.accept") then
-					Sounds.play("levelUp")
+					Sounds.play("success")
 				end
 			elseif name == "ContractAbandon" then
 				Sounds.play("click")

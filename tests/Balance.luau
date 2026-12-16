@@ -2693,6 +2693,16 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 		m.maxHp = math.floor(m.maxHp * fewHp + 0.5)
 		m.attack *= fewDamage
 	end
+	-- audit lochy R01 P3 (owner 2026-12-15): the world boss's HP follows the crowd (Logic/WorldBoss.hpScale; the
+	-- channel breaks from that HP too, WorldBossService)
+	if def.world then
+		local WorldBoss = (require :: any)("../src/shared/Logic/WorldBoss")
+		local crowd = WorldBoss.hpScale(n)
+		if crowd ~= 1 then
+			m = table.clone(m)
+			m.maxHp = math.floor(m.maxHp * crowd + 0.5)
+		end
+	end
 	local function memberDps(i: number, p: Player, target: any): number
 		return Balance.dps(p, target) * (if o.dpsMul then o.dpsMul[i] or 1 else 1)
 	end
@@ -5445,9 +5455,10 @@ function Balance.targetsS92(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g45 = SkillModel.guards(build, 45)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g45 = SkillModel.guardRef(build, lv, 45)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -5467,7 +5478,7 @@ function Balance.targetsS92(): { TargetRow }
 						and (g :: any)[field] <= (g45 :: any)[field]
 					then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma {string.format(
+							`poza zasięgiem dźwigni S92: na {g45.at[field]} blok ścieżek S89–S90 trzyma {string.format(
 								"%.2f",
 								(g45 :: any)[field]
 							)}`
@@ -5951,9 +5962,10 @@ function Balance.targetsS93(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g45 = SkillModel.guards(build, 45)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g45 = SkillModel.guardRef(build, lv, 45)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -5971,7 +5983,10 @@ function Balance.targetsS93(): { TargetRow }
 						rows[#rows].report = "tylko raport (T-SK3 podstawy, S90 I3)"
 					elseif at45 > limit and v > limit and v <= at45 + 1e-9 then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S93: na 45 (pasmo S92) build ma już {string.format("%.2f", at45)}`
+							`poza zasięgiem dźwigni S93: na {g45.at[field]} (pasmo S92) build ma już {string.format(
+								"%.2f",
+								at45
+							)}`
 					end
 				end
 			end
@@ -6473,9 +6488,10 @@ function Balance.targetsS94(): { TargetRow }
 	for _, c in Balance.CLASSES do
 		for _, build in SkillModel.builds(c) do
 			local lim = SkillModel.GUARD_LIMITS
-			local g70 = SkillModel.guards(build, 70)
 			for _, lv in S.guardLevels do
 				local g = SkillModel.guards(build, lv)
+				-- drzewka 2.0: a tree class also compares with the levels of the same tree points (SkillModel.guardRef)
+				local g70 = SkillModel.guardRef(build, lv, 70)
 				local key = `{c}.{build.key}.{lv}`
 				for _, spec in
 					{
@@ -6493,7 +6509,10 @@ function Balance.targetsS94(): { TargetRow }
 						rows[#rows].report = "tylko raport (T-SK3 podstawy, S90 I3)"
 					elseif at70 > limit and v > limit and v <= at70 + 1e-9 then
 						rows[#rows].report =
-							`poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już {string.format("%.2f", at70)}`
+							`poza zasięgiem dźwigni S94: na {g70.at[field]} (pasmo S93) build ma już {string.format(
+								"%.2f",
+								at70
+							)}`
 					end
 				end
 			end
@@ -6997,9 +7016,12 @@ Balance.S149 = {
 	boss = "hrimvald",
 	level = 99, -- the parties of the time rows (players of level 99, convention gear)
 	teams = { 5, 10, 15, 20 },
-	ten = { 9, 12 }, -- minutes of 10 players (and at most enrageAfter)
+	-- audit lochy R01 P3 (owner 2026-12-15): the HP follows the crowd (5 = 45 %, 20 = 100 %), so every crowd of 5-20
+	-- fights about 5-12 min and 5 players win too (S149 was 10 players 9-12 min at full HP, 5 never win)
+	ten = { 6, 9 }, -- minutes of 10 players (and at most enrageAfter)
 	twenty = { 5, 7 }, -- minutes of 20 players
-	fiveLevel = 100, -- 5 players of level 100 still lose
+	five = { 8, 13 }, -- minutes of 5 players of fiveLevel
+	fiveLevel = 100, -- the 5 players' level
 	avoid = { 0.60, 0.90 }, -- the biggest big blow / HP of a Mage L100 (convention gear)
 	avoidTank = 0.70, -- ... of a Warrior L100
 	hit = 0.50, -- the biggest blow that cannot be dodged / HP of a Mage L100
@@ -7112,6 +7134,8 @@ function Balance.targetsS149(): { TargetRow }
 				low, high = S.ten[1], math.min(S.ten[2], def.enrageAfter / 60)
 			elseif n == 20 then
 				low, high = S.twenty[1], S.twenty[2]
+			elseif n == 5 then
+				low, high = S.five[1], S.five[2]
 			end
 			add(`team{n}{at}`, "time", `{name}, {n} graczy L{lv}{suffix}: min`, seconds[n] / 60, low, high, nil, lv)
 		end
@@ -7120,14 +7144,14 @@ function Balance.targetsS149(): { TargetRow }
 			add(`faster{n + 5}{at}`, "time", label, seconds[n + 5] / seconds[n], nil, 1 - 1e-9, nil, L)
 		end
 	end
-	-- 5 players of level 100 never win: the channel stays whole or the time runs out (2026-12-15: the golden circle no
-	-- longer kills a small group standing in it)
+	-- audit lochy R01 P3 (owner 2026-12-15): 5 players of level 100 win before the enrage (the HP of the crowd; S149
+	-- was "5 never win", which left the morning terms with nothing): the channel broken and the time under it
 	do
 		local five = Balance.bossFight(bossId, Balance.team(5, S.fiveLevel))
 		local mech = five.mechanics
-		local loses = not mech.channelBroken or five.seconds > def.timeLimit
-		local label = `{name}: 5 graczy L{S.fiveLevel} przegrywa (1 = tak)`
-		add("five.loses", "mechanics", label, if loses then 1 else 0, 1, nil, nil, S.fiveLevel)
+		local wins = mech.channelBroken and five.seconds < def.enrageAfter
+		local label = `{name}: 5 graczy L{S.fiveLevel} wygrywa przed szałem (1 = tak)`
+		add("five.wins", "mechanics", label, if wins then 1 else 0, 1, nil, nil, S.fiveLevel)
 	end
 	-- the blows on a Mage and a Warrior of level 100 in a party of 10
 	local team = Balance.team(10, L)
@@ -7154,15 +7178,11 @@ function Balance.targetsS149(): { TargetRow }
 		"Mage",
 		100
 	)
-	-- the channel: 10 players break it in time, 5 do not
+	-- the channel: 10 and (audit lochy R01 P3: the HP of the crowd) 5 players break it in time
 	for _, n in { 10, 5 } do
 		local mech = Balance.bossFight(bossId, Balance.team(n, L)).mechanics
 		local label = `{name}: przerwanie zaklęcia, {n} graczy L{L}: s`
-		if n == 10 then
-			add("channel10", "mechanics", label, mech.channelSeconds, nil, mech.channelLimit, nil, L)
-		else
-			add("channel5", "mechanics", label, mech.channelSeconds, mech.channelLimit + 1e-9, nil, nil, L)
-		end
+		add(`channel{n}`, "mechanics", label, mech.channelSeconds, nil, mech.channelLimit, nil, L)
 	end
 	-- three brands: the others in a circle and the branded one (one blast each, on a Mage L100)
 	do
@@ -8665,7 +8685,12 @@ function Balance.sessionNumber(session: string?): number?
 	end
 	-- 2026-12-07: a dated session ("2026-12-07", work after the numbered series) comes after every S<n>
 	local y, m, d = string.match(session or "", "^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
-	return if y then 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number else nil
+	if y then
+		return 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number
+	end
+	-- 2026-12-15: a team round's session ("ALCH-1", docs/ZESPOL.md) comes after every dated one
+	local round = string.match(session or "", "^%u+%-(%d+)$")
+	return if round then 2e8 + tonumber(round) :: number else nil
 end
 
 -- The reasons of `key`: its own entries and those of the longest matching prefix ending in "*" (a newer bulk shift
@@ -9902,6 +9927,7 @@ end
 
 export type MountMaterial = { id: string, n: number, kills: number, kind: string? }
 export type MountUpgrade = {
+	tier: number, -- 2026-12-15: the mount tier (Data/Mounts.UPGRADE[tier])
 	to: number, -- mount level after the step
 	level: number, -- character level needed
 	gold: number,
@@ -9909,6 +9935,7 @@ export type MountUpgrade = {
 	share: number, -- gold / income
 	speedMul: number,
 	mountTime: number,
+	cond: number, -- Condition the step needs
 	mats: { MountMaterial },
 }
 
@@ -9927,42 +9954,59 @@ local function bestPartKind(id: string, level: number): (string?, number)
 	return bestKind, best
 end
 
--- Every step of Data/Mounts.UPGRADE against the gold of the level it needs (the same income as G9 of S84) and the kills
--- its parts take from the best kind of that band.
+-- Every step of Data/Mounts.UPGRADE (every tier, 2026-12-15) against the gold of the level it needs (the same income as
+-- G9 of S84) and the kills its parts take from the best kind of that band.
 function Balance.mountUpgrades(): { MountUpgrade }
 	local out: { MountUpgrade } = {}
-	for to = 2, Config.Mount.maxLevel do
-		local step = MountData.UPGRADE[to]
-		local income = 0
-		for _, c in Balance.CLASSES do
-			income += Balance.levelIncome(c, step.level)
-		end
-		income = math.max(1e-9, income / #Balance.CLASSES)
-		local mats: { MountMaterial } = {}
-		for _, m in step.materials do
-			local kind, per = bestPartKind(m.id, step.level)
-			table.insert(mats, {
-				id = m.id,
-				n = m.n,
-				kind = kind,
-				kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+	for tier, steps in MountData.UPGRADE do
+		for to = 2, Config.Mount.maxLevel do
+			local step = steps[to]
+			local income = 0
+			for _, c in Balance.CLASSES do
+				income += Balance.levelIncome(c, step.level)
+			end
+			income = math.max(1e-9, income / #Balance.CLASSES)
+			local mats: { MountMaterial } = {}
+			for _, m in step.materials do
+				local kind, per = bestPartKind(m.id, step.level)
+				table.insert(mats, {
+					id = m.id,
+					n = m.n,
+					kind = kind,
+					kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+				})
+			end
+			table.insert(out, {
+				tier = tier,
+				to = to,
+				level = step.level,
+				gold = step.gold,
+				income = income,
+				share = step.gold / income,
+				speedMul = MountLogic.tierMul(tier, to),
+				mountTime = MountLogic.mountTime(to),
+				cond = MountData.CONDITION.toLevel[to] or 0,
+				mats = mats,
 			})
 		end
-		table.insert(out, {
-			to = to,
-			level = step.level,
-			gold = step.gold,
-			income = income,
-			share = step.gold / income,
-			speedMul = MountLogic.speedMul(to),
-			mountTime = MountLogic.mountTime(to),
-			mats = mats,
-		})
 	end
+	table.sort(out, function(a, b)
+		if a.tier ~= b.tier then
+			return a.tier < b.tier
+		end
+		return a.to < b.to
+	end)
 	return out
 end
 
-export type MountDrop = { boss: string, mount: string?, mountChance: number, kills: number, days: number }
+export type MountDrop = {
+	boss: string,
+	mount: string?,
+	mountChance: number,
+	kills: number,
+	days: number,
+	pity: number, -- 2026-12-15: the kill that gives it for sure (Logic/Mounts.pityKills)
+}
 
 -- The boss mounts (Data/Mounts.BOSS_DROPS): expected kills and days at the daily limit of kills.
 function Balance.mountDrops(): { MountDrop }
@@ -9977,6 +10021,7 @@ function Balance.mountDrops(): { MountDrop }
 				mountChance = drop.mountChance,
 				kills = kills,
 				days = kills / Config.Boss.dailyRuns,
+				pity = MountLogic.pityKills(drop.mountChance),
 			})
 		end
 	end
@@ -11526,7 +11571,8 @@ local function loginItemValue(id: string, n: number): (string, number)
 end
 
 -- One week of login rewards of `classId` at `level` (LoginReward.week) in gold; the chest item stays outside (a drop,
--- compared with D5 in loginChest).
+-- compared with D5 in loginChest). powroty 2026-12-15: with the flame's highest gold bonus (LoginReward.flameMax, the
+-- worst case of the Wanderer's Calendar; its cosmetics are looks, outside the value).
 function Balance.loginWeek(classId: string, level: number): LoginWeek
 	local out: LoginWeek = {
 		gold = 0,
@@ -11538,7 +11584,7 @@ function Balance.loginWeek(classId: string, level: number): LoginWeek
 		perDay = {},
 		essence = { id = LoginReward.essenceAt(level).item, n = 0 },
 	}
-	for _, day in LoginReward.week(level, classId) do
+	for _, day in LoginReward.week(level, classId, LoginReward.flameMax()) do
 		local value = 0
 		for _, entry in day.items do
 			local kind, v = loginItemValue(entry.id, entry.n)
@@ -13874,7 +13920,7 @@ end
 -- level 100, world events (one in WORLD_EVENT_HOURS), dungeon boss wins (from the first boss, at most
 -- Config.Boss.dailyRuns a day) and the world boss (one occurrence in 3 h, from its minLevel); a day with at least
 -- `dailyMinHours` of play collects Quests.Daily.PER_DAY daily contracts, a week Quests.Weekly.PER_WEEK weekly ones (+ the
--- boss contract from the first boss), `bloodMoonPerWeek` Blood Moons and `achievementsPerWeek` achievements. Every
+-- boss contract from the first boss), `bloodMoonPerWeek` Blood Moons and `deedsPerWeek` deeds (while DEED_ACTIVE). Every
 -- point goes through Logic/Season.add (the daily monster limit, the growing cap, the catch-up), monsters first in a day.
 Balance.S152 = {
 	levels = { 20, 45, 70, 100 },
@@ -13889,13 +13935,17 @@ Balance.S152 = {
 	worldBossPerHour = 1 / 3, -- S149c: two a day (10:00, 22:00 Polish time), 2 h at a random time meet ~0.7 of them (S149.fightsPerDay)
 	bloodMoonPerWeek = 1,
 	arenaPerHour = 0,
-	achievementsPerWeek = 3,
+	-- powroty/przepustka 2026-12-15: achievements (the Chronicle of Deeds) give no season points while
+	-- Data/Seasons.DEED_ACTIVE is false; the first win of the day and the weekly challenges come from Logic/Season.add
+	-- itself (the events of the day count for them)
+	deedsPerWeek = 3,
 	dailyMinHours = 1,
-	-- targets (E2)
-	casual = { 30, 40 }, -- 1 h a day from week 1: tiers at the end
-	regularWeek = { 5, 7 }, -- 2 h a day from week 1: the week the last tier is reached
-	capWeek = 5, -- 4 h a day: never the last tier before this week (the growing cap; no report mode)
-	late = 30, -- 2 h a day from week 5: tiers at the end, at least (the catch-up)
+	-- targets (E2; powroty/przepustka 2026-12-15: 50 tiers, ~1000 points a day at 1 h of play, the last tier in week
+	-- 7-8 of an 8-week season, the weekly cap 7000 holding everybody to week 8)
+	casual = { 45, 50 }, -- 1 h a day from week 1: tiers at the end
+	regularWeek = { 7, 8 }, -- 2 h a day from week 1: the week the last tier is reached
+	capWeek = 8, -- 4 h a day: never the last tier before this week (the growing cap; no report mode)
+	late = 40, -- 2 h a day from week 5: tiers at the end, at least (the catch-up)
 	kills = 0.5, -- 2 h a day: the share of monster points (kill, elite, elite2), at most
 }
 
@@ -13947,21 +13997,31 @@ end
 -- The order of a day: monsters first (they come all day), then the rest.
 local SEASON_DAY_ORDER =
 	{ "kill", "elite", "elite2", "daily", "quest", "side", "contract", "worldEvent", "boss", "worldBoss", "arena" }
-local SEASON_WEEK_ORDER = { "weekly", "bloodMoon", "achievement" }
+local SEASON_WEEK_ORDER = { "weekly", "bloodMoon", "deed" }
 
--- A season played `hoursPerDay` every day from the first day of `startWeek` at `level` (season 1 of Data/Seasons).
-function Balance.seasonPace(hoursPerDay: number, startWeek: number, level: number): SeasonPace
+-- powroty 2026-12-15: the season the model plays by default: the last of Data/Seasons (a standard 8-week season;
+-- season 1 was stretched to 12 weeks once).
+function Balance.seasonDef(): any
+	local Seasons = (require :: any)("../src/shared/Data/Seasons")
+	return Seasons.list[#Seasons.list]
+end
+
+-- A season played `hoursPerDay` every day from the first day of `startWeek` at `level` (`def`: Balance.seasonDef()).
+function Balance.seasonPace(hoursPerDay: number, startWeek: number, level: number, seasonDef: any?): SeasonPace
 	local S = Balance.S152
 	local Season = (require :: any)("../src/shared/Logic/Season")
 	local Seasons = (require :: any)("../src/shared/Data/Seasons")
-	local def = Seasons.list[1]
+	local def = seasonDef or Balance.seasonDef()
 	local rates = seasonHourly(level)
 	local state = Season.fresh(def.id)
 	local acc: { [string]: number } = {}
 	local bySource: { [string]: number } = {}
 	local weekly = Quests.Weekly.PER_WEEK + (if QuestLogic.bossContractFor(level) ~= nil then 1 else 0)
-	local perWeek: { [string]: number } =
-		{ weekly = weekly, bloodMoon = S.bloodMoonPerWeek, achievement = S.achievementsPerWeek }
+	local perWeek: { [string]: number } = {
+		weekly = weekly,
+		bloodMoon = S.bloodMoonPerWeek,
+		deed = if Seasons.DEED_ACTIVE then S.deedsPerWeek else 0,
+	}
 	local function give(source: string, amount: number, now: number)
 		acc[source] = (acc[source] or 0) + amount
 		local n = math.floor(acc[source] + 1e-9)
@@ -14014,8 +14074,7 @@ end
 function Balance.targetsS152(): { TargetRow }
 	local rows: { TargetRow } = {}
 	local S = Balance.S152
-	local Seasons = (require :: any)("../src/shared/Data/Seasons")
-	local weeks = Seasons.list[1].weeks
+	local weeks = Balance.seasonDef().weeks
 	local never = weeks + 1 -- the "week" of a pass never finished
 	for _, L in S.levels do
 		local casual = Balance.seasonPace(1, 1, L)

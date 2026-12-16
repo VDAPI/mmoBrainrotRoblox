@@ -182,7 +182,7 @@ trait("fullDraw", "hook", "nextBasic", 45, { hook = "traitFullDraw", params = { 
 trait("elementalSpark", "hook", "elementProc", 35, {
 	hook = "traitSpark",
 	params = {
-		burnPct = 80,
+		burnPct = 78, -- drzewka 2.0: 80 -> 78 (T1 fire on the Arcanist at 70 at the 0.06 edge)
 		burnDuration = 2,
 		slowPct = 20,
 		slowDuration = 2,

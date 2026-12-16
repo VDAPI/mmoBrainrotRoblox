@@ -95,8 +95,12 @@ export type EffectKind =
 	-- standing shot (HunterRules.Focus); Momentum: stacks of the Skirmisher's moving shot (HunterRules.Momentum)
 	| "focus"
 	| "momentum"
-	-- Hunter A: Trophy Seal, a spent Trophy: value = % damage (HunterRules.Trophies.seal*)
+	-- Hunter A: Trophy Seal, an Elite kill's seal (works by itself, spends nothing): value = % damage on monsters
+	-- (HunterRules.Trophies.seal*); Headhunter: value = % damage on monsters, stacks (headhunter*). TrophyService
 	| "trophySeal"
+	| "headhunter"
+	-- Kapłan A (pakiet C, Logic/Hammer): own; the Slayer's Embers, stacks up to the emberStacks hook (Data/Skills.HAMMER)
+	| "embers"
 
 export type SkillEffect = {
 	kind: EffectKind,
@@ -146,6 +150,8 @@ export type SkillEffect = {
 --   secondTarget = pct       heal / shield / heal-over-time also on the second most wounded ally
 --   overhealShield = true    healing above full HP becomes an absorb shield (heal; S134g: groupHeal too)
 --   cleanse = true           also removes harmful effects (heal, hot, groupHeal, shield, groupBuff (S69))
+--   cleanse = n              Cleric A G1 (Clean Touch): at most n of them, the most time left first; sources add up
+--                            and true wins (Logic/HealerTrunk)
 --   lifesteal = pct          the caster heals for pct of the damage dealt
 --   selfHeal = pct           the caster heals pct of max HP on cast
 --   healWounded = pct        S69: the most wounded ally within SkillData.WOUNDED_RADIUS heals pct of the main hit
@@ -155,11 +161,33 @@ export type SkillEffect = {
 --                                (one face, half its duration)
 --   rollDouble = pct              S70: pct % chance that a die roll gives two different faces
 --   steadfast = true              S70: damage does not interrupt the channel
+--   rollStreak = { after, mul }   Kaplan A I1 (Streak): `after` equal faces in a row on one ally make the next one
+--                                 certain at x mul (server/Skills/Dice keeps the memory per caster and ally)
+--   rollPreroll = true            I1 (Coin): the caster's own next face is drawn ahead and shown (skills.dice.next)
+--   rollFavorite = weight         I1 (Loaded Dice): the face the caster chose (character.diceFace, remote
+--                                 SetDiceFace) has this weight, the others 1
+--   rollSureFate = true           I1 (Sure Fate): the skill's roll.worst face is drawn once more (the 2nd draw stands)
+--   rollReroll = true             I1 (Die in Hand): each ally may once reroll the face of this roll (remote
+--                                 RerollDice) into a different face for the time left
+--   cdCharges = n                 I1 (Roll after Roll): the skill has n charges, each back after its cooldown
+--                                 (Logic/Roll charges; SkillService; state skills.charges[skillId] = { n, max, at })
+--   healDie = { sides, on }       Kaplan A I2 (Lucky Heal, Heal): a die of `sides` faces at each Heal; `on` or more gives
+--                                 the healed ally one face of Roll of the Dice for half its time (Logic/PartyLuck)
+--   rollExtend = { seconds, max } I2 (Long Streak): each roll while the caster fights lengthens the faces an ally
+--                                 already has by `seconds`, at most `max` s per face (StatusEffectService.Extend cap)
+--   rollSharedCrit = { pct, every }  I2 (Shared Chance): a crit of an ally (not the caster) holding the caster's face
+--                                 gives the caster `pct` % of max mana, at most once per `every` s (Skills/Dice)
+--   rollBold = { hp, mul }        I2 (Fortune Favours the Bold): below `hp` % of the caster's max HP the roll's faces
+--                                 are `mul` times as strong
 --   burst = { radius, pct }       S70: enemies within radius of the healed target take pct % magic attack as light
 --   stunSplash = { radius }       S71: a hit on a stunned target (also by the same cast) bursts: enemies within radius
 --                                take values.stunSplash % of the skill's damage (Final Verdict)
 --   shieldBurst = { radius }      S71: when the shield breaks or expires, allies within radius of its bearer heal
 --                                values.shieldBurst % of its starting value, once per shield (Shattering Shield)
+--   extraTargets = n              Cleric A Bastion (Twin Shield): a shield also lands on n more allies in range without a
+--                                shield, the most wounded first, at full strength (Logic/Bastion.extraTargets)
+--   shieldPass = true             Cleric A Bastion (Passing Shield): the unspent rest of an expiring shield moves once to
+--                                the most wounded ally without a shield within BASTION.passRadius of its bearer
 --   tauntNear = { radius, duration }       guard (S74): enemies near the protected ally are taunted onto the caster
 --   shieldPerHit = { hpPct, max, duration } circleSelf: an absorb shield on the caster, hpPct % of its max HP per taunted
 --                                           monster (at most `max` monsters), through ctx.shield
@@ -214,7 +242,7 @@ export type Breakpoint = {
 	splash: { radius: number, pct: number }?,
 	secondTarget: number?,
 	overhealShield: boolean?,
-	cleanse: boolean?,
+	cleanse: (boolean | number)?,
 	lifesteal: number?,
 	selfHeal: number?,
 	healWounded: number?,
@@ -223,9 +251,21 @@ export type Breakpoint = {
 	roll: { half: boolean? }?,
 	rollDouble: number?,
 	steadfast: boolean?,
+	rollStreak: { after: number, mul: number }?,
+	rollPreroll: boolean?,
+	rollFavorite: number?,
+	rollSureFate: boolean?,
+	rollReroll: boolean?,
+	cdCharges: number?,
+	healDie: { sides: number, on: number }?, -- Kaplan A I2 (Lucky Heal)
+	rollExtend: { seconds: number, max: number }?, -- I2 (Long Streak)
+	rollSharedCrit: { pct: number, every: number }?, -- I2 (Shared Chance)
+	rollBold: { hp: number, mul: number }?, -- I2 (Fortune Favours the Bold)
 	burst: { radius: number, pct: number }?,
 	stunSplash: { radius: number }?,
 	shieldBurst: { radius: number }?,
+	extraTargets: number?, -- Cleric A Bastion (Twin Shield)
+	shieldPass: boolean?, -- Cleric A Bastion (Passing Shield)
 	tauntNear: { radius: number, duration: number }?,
 	shieldPerHit: { hpPct: ValueRef, max: number, duration: number }?,
 	extendOnKill: { seconds: number, max: ValueRef }?,
@@ -248,6 +288,29 @@ export type Breakpoint = {
 	-- S80: the effect "empowered" (pct % for the next `uses` damaging spells) when the channel completes (Empowering
 	-- Invocation, S81)
 	empower: { pct: number, uses: number }?,
+	-- Kapłan A (Z, Logic/Skills.effective): values field -> factor, applied after every addition (a drawback's heal
+	-- x0.6 is { healHp = 0.6, healMag = 0.6 }); factors of several sources multiply
+	scale: { [string]: number }?,
+	-- Kapłan A (Z, Logic/Drawbacks.areaCap): at most this many enemies per area query of the cast (the nearest);
+	-- uncappedArea lifts it (also the hook of the same name for every skill)
+	maxTargets: number?,
+	uncappedArea: boolean?,
+	-- Cleric A, the Spring road (package F, Logic/Spring, Data/Skills.SPRING): Heal refreshes the healer's Renew on its
+	-- target and copies it to the nearest wounded ally (renewRefresh); Renew on a full-HP ally waits for the first blow
+	-- (dormantHot) and hops at its end to a new wounded ally (renewHop); a healing field skill keeps at most zoneLimit
+	-- fields of the caster alive and gets that many charges; zoneCap = allies per field tick (the most wounded), lifted
+	-- by uncappedZone (also the hook of the same name)
+	renewRefresh: boolean?,
+	dormantHot: boolean?,
+	renewHop: boolean?,
+	zoneLimit: number?,
+	zoneCap: number?,
+	uncappedZone: boolean?,
+	-- Kapłan A (pakiet C, Logic/Hammer): the cast first pulls the enemies within its radius + pullReach studs
+	-- (Logic/Skills.pullRadius; circleSelf hits after Push.DURATION); followZone = the cast's healing field and lingering
+	-- zones move with the caster (Skills/Context.healZone, lingering)
+	pullReach: number?,
+	followZone: boolean?,
 	effect: SkillEffect?,
 	selfEffect: SkillEffect?,
 	allyEffect: SkillEffect?,
@@ -299,12 +362,19 @@ export type SkillDef = {
 	randomTarget: boolean?,
 	damageKind: ("phys" | "magic")?,
 	holy: boolean?, -- light damage (Cleric, Divine Wrath)
+	-- Kapłan A (Z): at most this many enemies per area query of the cast, the nearest (Logic/Drawbacks.areaCap); nil =
+	-- no cap. The breakpoint field of the same name overrides it, uncappedArea (field or hook) lifts it.
+	maxTargets: number?,
+	-- Cleric A (F, Logic/Spring.zoneCap): at most this many allies per tick of the skill's healing field, the most
+	-- wounded; nil = no cap. The breakpoint field of the same name overrides it, uncappedZone (field or hook) lifts it.
+	zoneCap: number?,
 	furyConsume: string?, -- values field: bonus % per Fury stack; the cast consumes every stack (ROZWOJ 10.4)
 	values: { [string]: Scaled },
 	effects: { SkillEffect }?,
 	-- S70 (ROZWOJ 9.4): effects with face are dice faces; all = every face with one pointed face stronger, and
 	-- enemies within enemyRadius get the enemy effects
-	roll: { all: boolean?, enemyRadius: number? }?,
+	-- I1: worst = the face Sure Fate draws once more (rollSureFate)
+	roll: { all: boolean?, enemyRadius: number?, worst: string? }?,
 	-- S70: damage does not end this channel (Logic/Channel); set by the steadfast breakpoint
 	steadfast: boolean?,
 	-- S79: the channel goes on while the caster moves (Logic/Channel); set from the channelMove breakpoint

@@ -9,8 +9,7 @@
 -- Nodes marked ELEMENT change with the weapon's element (`variants`, weapon.element = fire / ice / lightning).
 -- `todo` = a mechanic no hook covers yet; the list with files and sizes: zespol/drzewka/mag/WDROZENIE.md.
 -- Data/Paths/Mage returns this file (2026-12-15; skill unlocks: Vortex, Discharge and Rune of Weaving 10, Cataclysm and
--- Torrent 40). Engine gaps (KONTRAKT 5a, fixed by the engine thread): `layout.bridgeMax` (one bridge per character) is
--- not enforced and a direction's owner may buy its own bridges, so each bridge row is a choice (one of the two).
+-- Torrent 40). Bridges: `layout.bridgeMax` = 1 per character, a direction's owner never buys its own (KONTRAKT 5a2).
 
 local SkillData = require("../Skills")
 
@@ -110,10 +109,8 @@ local function branchRows(
 		row(52, 11, "normal", { r52 }),
 		row(60, 14, "keystone", { key }),
 		row(72, 18, "polish", { r72 }),
-		-- one of the two after the keystone. The engine has no "polish + choice" row yet (KONTRAKT 5a), so it is a choice
-		-- row: its need (24 branch points) is reachable only with the keystone and row 72 bought, so it stays a
-		-- keystone-only row of the main branch. `polish = true` marks it for the engine fix (WDROZENIE, questions).
-		row(88, 24, "choice", r88, { polish = true }),
+		-- one of the two after the keystone (a polish row with two nodes is a diamond, KONTRAKT 5a2)
+		row(88, 24, "polish", r88),
 	}
 end
 
@@ -171,7 +168,7 @@ local destroyer = {
 				passive = { hooks = { hordes = "hordes", hordesMin = "hordesMin" } },
 			}),
 			node(D, "focusRing", "passive", "◉", 2, {
-				values = { focusRing = 25 },
+				values = { focusRing = 90 }, -- balance 2026-12-16: 25 -> 90 (destroyer.single at 45, ROZWOJ 12.7)
 				passive = { hooks = { focusRing = "focusRing" } },
 			}),
 		}),
@@ -200,7 +197,7 @@ local destroyer = {
 			}),
 		}),
 		-- bridges of the other directions into the Destroyer's column
-		row(30, 0, "choice", {
+		row(30, 0, "normal", {
 			bridge(D, "shards", A, "✳", {
 				values = { shardSplash = 30, shardsRadius = 6 }, -- not "shards" (a wiki-forbidden key, Leak)
 				passive = { hooks = { shards = "shardSplash", shardsRadius = "shardsRadius" } },
@@ -423,8 +420,10 @@ local arcanist = {
 			-- ELEMENT
 			node(A, "brand", "passive", "◈", 3, {
 				-- Discharge marks the target for brand s: fire = your burn on it never ends, ice = castSlow % attack slow,
-				-- lightning = the bolt jumps to `jumps` more enemies at jumpPct % (Skills/Tree/Arcanist)
-				values = { brand = 6 },
+				-- lightning = the bolt jumps to `jumps` more enemies at jumpPct % (Skills/Tree/Arcanist). Ice and
+				-- lightning also give `single` % to single-target spells (singleDamage; on one target their marks
+				-- give nothing, fire's burn does; balance 2026-12-16, S147 r9)
+				values = { brand = 6, single = 0 },
 				passive = {
 					hooks = {
 						brand = "brand",
@@ -432,12 +431,13 @@ local arcanist = {
 						brandCastSlow = "castSlow",
 						brandJumps = "jumps",
 						brandJumpPct = "jumpPct",
+						singleDamage = "single",
 					},
 				},
 				variants = elements(A, "brand", {
-					fire = { brand = 6, burn = 1 },
-					ice = { brand = 6, castSlow = 30 },
-					lightning = { brand = 6, jumps = 1, jumpPct = 50 },
+					fire = { brand = 6, burn = 1, single = 0 },
+					ice = { brand = 6, castSlow = 30, single = 8 },
+					lightning = { brand = 6, jumps = 1, jumpPct = 50, single = 3 },
 				}),
 			}),
 		}),
@@ -451,7 +451,7 @@ local arcanist = {
 				modify = { skill = "evocation", bp = { empower = { pct = ref("invocation"), uses = 3 } } },
 			}),
 		}),
-		row(30, 0, "choice", {
+		row(30, 0, "normal", {
 			bridge(A, "shard", D, "✴", {
 				values = { shardMin = 3, shardRadius = 4, shardPct = 50 },
 				passive = { hooks = { shardMin = "shardMin", shardRadius = "shardRadius", shardPct = "shardPct" } },
@@ -557,7 +557,7 @@ local arcanist = {
 			glyph = "✴",
 			rows = branchRows(
 				node(A, "manaWell", "modify", "∞", 2, {
-					values = { manaWell = 8, manaWellGuard = 1 },
+					values = { manaWell = 55, manaWellGuard = 1 }, -- balance 2026-12-16: 8 -> 55 (Last Drop lives on Evocation)
 					modify = { skill = "evocation", bp = { grantCharges = 4, values = { mana = ref("manaWell") } } },
 					passive = { hooks = { manaWellGuard = "manaWellGuard" } }, -- one blow does not break Evocation
 				}),
@@ -598,7 +598,7 @@ local arcanist = {
 				node(A, "lastDrop", "keystone", "≈", 4, {
 					-- the Torrent runs up to lastDropMax s, until the mana ends (its ticks keep growing); drawback: no
 					-- mana regeneration in combat (ResourceService.SetManaRegenBlock)
-					values = { lastDrop = 1, lastDropMax = 60 },
+					values = { lastDrop = 1, lastDropMax = 5 },
 					passive = { hooks = { lastDrop = "lastDrop", lastDropMax = "lastDropMax" } },
 					drawbackKey = "path.arcanist.lastDrop.drawback",
 				}),
@@ -703,7 +703,7 @@ local runist = {
 				passive = { hooks = { anchor = "anchor" } },
 			}),
 		}),
-		row(30, 0, "choice", {
+		row(30, 0, "normal", {
 			bridge(R, "spillRune", D, "≈", {
 				values = { spillRune = 3 },
 				-- an enemy dying with your status (Spill's moment) leaves the slowing rune (Skills/Tree/Runist)
@@ -1047,9 +1047,9 @@ local FIRE_AREA_RANKS = {
 	"flameWave",
 	"pyroblast",
 	"kindling",
+	"combustion",
 	"meteor",
 	"elementalVortex",
-	"combustion",
 	"immolate",
 	"focus",
 	"phoenixHeart",
@@ -1067,9 +1067,9 @@ local FIRE_SINGLE_RANKS = {
 	"flameWave",
 	"kindling",
 	"meteor",
+	"combustion",
 	"immolate",
 	"arcaneDischarge",
-	"combustion",
 	"focus",
 	"phoenixHeart",
 	"counterspell",
@@ -1369,10 +1369,11 @@ destroyer.reference = {
 
 -- Arcanist ------------------------------------------------------------------------------------------------------
 -- S140: Arcane Ward and Quick Discharge for the moved skill nodes, Arcane Mind's two more ranks (will 3 -> 1).
--- 2026-12-15 (balance, drzewka 2.0): the Arcanist's builds play the Duelist as their main branch (Duel Oath: the boss
--- is the challenged target) with the first three rows of the Executor (Mana Well, Execution, Pierce). The Executor's
--- keystone Last Drop stops the mana regeneration in combat, so a build that takes it has no T-SK4 (demand / regeneration;
--- a question for the owner, docs/DECYZJE.md); the main branch is chosen by the first branch point (`firstPoint`).
+-- 2026-12-15 (balance, drzewka 2.0): the Arcanist's element builds play the Duelist as their main branch (Duel Oath:
+-- the boss is the challenged target) with the first three rows of the Executor (Mana Well, Execution, Pierce); the
+-- main branch is chosen by the first branch point (`firstPoint`). 2026-12-16 (owner): Last Drop stays and its T-SK4
+-- counts the mana of Evocation and Recoup, so the boss build plays the Executor (Torrent, Last Drop) with the Duelist's
+-- first three rows (executorNodes).
 local function arcanistNodes(row16: string): { { any } }
 	return {
 		{ "arcanist_arcaneDischarge", 1 },
@@ -1396,6 +1397,44 @@ local function arcanistNodes(row16: string): { { any } }
 	}
 end
 
+local function executorNodes(row16: string): { { any } }
+	return {
+		{ "arcanist_arcaneDischarge", 1 },
+		{ "arcanist_recoup", 1 },
+		{ row16, 1 },
+		{ "arcanist_brand", 1 },
+		{ "arcanist_invocation", 1 },
+		{ "arcanist_manaWell", 1 },
+		{ "arcanist_execution", 1 },
+		{ "arcanist_pierce", 1 },
+		{ "arcanist_arcaneTorrent", 1 },
+		{ "arcanist_unbroken", 1 },
+		{ "arcanist_fuel", 1 },
+		{ "arcanist_lastDrop", 1 },
+		{ "arcanist_torrentEcho", 1 },
+		{ "arcanist_decay", 1 },
+		-- the side branch (Duelist) last
+		{ "arcanist_mirror", 1 },
+		{ "arcanist_shadowStep", 1 },
+		{ "arcanist_powerWindow", 1 },
+	}
+end
+
+-- the Executor's boss rotation: the Torrent right after the Discharge (its skill of row 40)
+local EXECUTOR_ROTATION: { { [string]: any } } = {
+	{ skill = "evocation", maxManaPct = 35 },
+	{ skill = "arcaneDischarge", minCharges = 4 },
+	{ skill = "arcaneTorrent" },
+	{ skill = "meteor" },
+	{ skill = "fireball" },
+	{ skill = "firewall" },
+	{ skill = "frostNova" },
+	{ skill = "chainLightning" },
+	{ skill = "iceShard" },
+	{ skill = "lightningBolt" },
+	{ skill = "firebolt" },
+}
+
 local ARCANIST_ROTATION: { { [string]: any } } = {
 	{ skill = "evocation", maxManaPct = 35 },
 	{ skill = "arcaneDischarge", minCharges = 4 },
@@ -1415,9 +1454,9 @@ arcanist.reference = {
 		"arcanistBoss",
 		"runestaff",
 		arcanist.statPlan :: any,
-		arcanistNodes("arcanist_resonance"),
+		executorNodes("arcanist_resonance"),
 		withBase({}),
-		ARCANIST_ROTATION
+		EXECUTOR_ROTATION
 	),
 	build(
 		"arcanistOverload",
@@ -1499,7 +1538,6 @@ arcanist.reference = {
 	),
 }
 
--- QUESTIONS for the engine (WDROZENIE.md): bridgeMax (one bridge per character) and the polish row's choice.
 return table.freeze({
 	version = 1,
 	layout = {

@@ -2,7 +2,7 @@
 -- The Hall of Fame by the town hall (S124, DESIGN-17 §5), client side (wzór SignController): the part tagged "FameBoard"
 -- gets the writing on both faces from its attributes `Panels` (JSON of Logic/Leaderboard.townPanels, set by the server's
 -- Leaderboard/TownBoard) and `Mode`: the title, the highest levels on the left, the first heroes at the top level of
--- each class on the right (free places muted), "this server only" when the shared stores are off, and a hint; plus a
+-- each class on the right (free places muted), the last week's top 3 under the levels (powroty/rankingi), "this server only" when the shared stores are off, and a hint; plus a
 -- prompt that opens the Rankings window. Each plaque tagged "FamePlinth" shows its class, the hero's name (attribute
 -- `HeroName`) or "Awaiting the first", and the date (`At`). Text follows the player's language; parts streamed in later
 -- are handled too.
@@ -11,12 +11,14 @@ local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Leaderboard = require(ReplicatedStorage.Shared.Logic.Leaderboard)
 local Leaderboards = require(ReplicatedStorage.Shared.Data.Leaderboards)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local WeekPoints = require(ReplicatedStorage.Shared.Logic.WeekPoints)
 
 local Children = Fusion.Children
 
@@ -75,6 +77,13 @@ local function topRow(use: Use, row: Leaderboard.Row): string
 	return `{row.r}. {name}  ·  {classText(use, row.c)}  ·  {level}`
 end
 
+-- powroty/rankingi: a winner of the last week: "1. Name  ·  Class  ·  347 pkt".
+local function weekRow(use: Use, row: Leaderboard.Row): string
+	local name = if row.n ~= "" then row.n else Text.get(use, "leaderboard.unknown")
+	local pts = Text.get(use, "leaderboard.pts", { n = WeekPoints.whole(row.s) })
+	return `{row.r}. {name}  ·  {classText(use, row.c)}  ·  {pts}`
+end
+
 -- The writing of one face of the board.
 local function boardFace(scope: Scope, panels: Fusion.Value<any>, mode: Fusion.Value<any>): { any }
 	local body = scope:Computed(function(use, s: Scope): { any }
@@ -95,7 +104,36 @@ local function boardFace(scope: Scope, panels: Fusion.Value<any>, mode: Fusion.V
 			return out
 		end
 		for _, panel in data do
-			if panel.kind == "top" then
+			if panel.kind == "top" and panel.id == "week" then
+				-- powroty/rankingi: the last week's top 3 under the highest levels (points in `s`)
+				local column = panel.columns[1]
+				local rows = if column then column.rows else {}
+				local y = 68 + Config.Leaderboard.townTop * 19 + 10
+				table.insert(
+					out,
+					label(s, {
+						Position = UDim2.new(0.02, 0, 0, y),
+						Size = UDim2.new(0.38, 0, 0, 22),
+						Text = Text.get(use, panel.titleKey),
+						FontFace = Theme.Fonts.Display,
+						TextColor3 = Theme.Paper.Heading,
+						TextSize = 18,
+					})
+				)
+				for i = 1, math.max(#rows, 1) do
+					local row = rows[i]
+					table.insert(
+						out,
+						label(s, {
+							Position = UDim2.new(0.02, 0, 0, y + 24 + (i - 1) * 19),
+							Size = UDim2.new(0.38, 0, 0, 18),
+							Text = if row then weekRow(use, row) else Text.get(use, "leaderboard.empty"),
+							TextColor3 = if row then INK else Theme.Paper.TextMuted,
+							TextSize = 14,
+						})
+					)
+				end
+			elseif panel.kind == "top" then
 				local column = panel.columns[1]
 				local rows = if column then column.rows else {}
 				table.insert(

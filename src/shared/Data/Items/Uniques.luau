@@ -6,7 +6,8 @@
 -- below are fixed (no rolling; S32: an instance always shows the definition's current bonuses, attack bonuses
 -- are percentages since S32). Bind on pickup.
 -- S149c: the world boss Hrimvald has eight of his own (two per class, Data/WorldBoss.reward.named; the Hunter's mantle
--- and the Mage's robe are smith-only since 2026-12-11, Data/LootRules.craftOnly), stronger than the
+-- and the Mage's robe are smith-only since 2026-12-11, Data/LootRules.craftOnly; audit lochy R01 P5: + the Hunter's
+-- ring and the Mage's amulet, ten), stronger than the
 -- dungeon ones: base stats x HRIMVALD_MUL (1.40 = 1.15 x a rolled Mythic's baseMul 1.22; the dungeon ones 1.26) and
 -- lines about 1.1 x Vaelgrath's (one-handed bows: the S88 cap of 2.5 x a rolled Mythic line) (tests/worldboss.spec "named items")
 
@@ -251,6 +252,46 @@ unique("unique_hrimvald_robe", "armor_light", "hrimvald", 100, "🥋", {
 	Mage = { "frostNova_deepcold", "frostNova_maelstrom" },
 	Cleric = { "radiance_dazzle", "sanctuary_haven" },
 }, HRIMVALD)
+-- audit lochy R01 P5 (owner 2026-12-15): the Hunter's and the Mage's second item to drop (their chest armours are
+-- smith-only): jewellery of the frost, lines like the class's weapon's
+unique(
+	"unique_hrimvald_ring",
+	"ring",
+	"hrimvald",
+	100,
+	"○",
+	{
+		{ stat = "dex", v = 26 },
+		{ stat = "critChance", v = 4 },
+		{ stat = "resIce", v = 16 },
+	},
+	perClass(
+		{ "cleave_wide", "bladeWhirl_secondwind" },
+		{ "arrowRain_second", "volley_followup" },
+		{ "frostNova_deepcold", "frostNova_maelstrom" },
+		{ "radiance_dazzle", "sanctuary_haven" }
+	),
+	HRIMVALD
+)
+unique(
+	"unique_hrimvald_amulet",
+	"necklace",
+	"hrimvald",
+	100,
+	"◎",
+	{
+		{ stat = "int", v = 26 },
+		{ stat = "magicPierce", v = 9 },
+		{ stat = "resIce", v = 16 },
+	},
+	perClass(
+		{ "taunt_muster", "bladeWhirl_secondwind" },
+		{ "disengage_tailwind", "volley_followup" },
+		{ "iceShard_shatter", "frostNova_maelstrom" },
+		{ "shieldOfFaith_steadfast", "sanctuary_haven" }
+	),
+	HRIMVALD
+)
 unique("unique_hrimvald_crozier", "holystaff", "hrimvald", 100, "⚕", {
 	{ stat = "magAtk", v = 10 },
 	{ stat = "int", v = 30 },

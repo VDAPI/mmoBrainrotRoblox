@@ -317,8 +317,7 @@ describe("textcaps T2: universal rules", function()
 			["paths.role.tank"] = true,
 			["skills.role.O"] = true,
 			["best.defence"] = true,
-			["best.reveal2"] = true,
-			["best.toast.reveal2"] = true,
+			["best.toast.reveal3"] = true, -- powroty/bestiariusz: the weaknesses tier shows the defence trait
 			["quest.wyrmSpire.p1b"] = true,
 			["statGroup.defense"] = true,
 		}
@@ -556,7 +555,6 @@ describe("textcaps T4: coverage of the scan", function()
 			{ "death.error.gold", "toast" }, -- return false, "key"
 			{ "social.whisper.otherServer", "modalBody" }, -- an error the client shows in a modal (NOT_TOASTED)
 			{ "tourney.notPicked", "toast" }, -- through the service's own helper
-			{ "paths.toast.pointSoon", "toast" }, -- local key = if ... then (if soon then "a" else "b") else ...
 			{ "arena.net.cancelled.noShow", "toast" }, -- back home from the arena server
 			{ "boss.morvane.phase3", "alert" }, -- the boss's announce
 			{ "dungeon.timeout", "alert" }, -- DungeonService fail(run, key) -> announce

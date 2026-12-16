@@ -5,6 +5,7 @@
 
 local Bosses = require("../Data/Bosses")
 local BossScaling = require("./BossScaling")
+local Dailies = require("./Dailies")
 local Monsters = require("../Data/Monsters")
 local Quests = require("../Data/Quests")
 local Rng = require("./Rng")
@@ -62,7 +63,9 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 			return 0
 		end
 		if t == "collect" then
-			return if roll < (objective.chance or 1) then 1 else 0
+			-- owner 2026-12-15: `collectMul` = 1 + the character's questDrop % (a travel pet, QuestService)
+			local mul = if type(data.collectMul) == "number" then data.collectMul else 1
+			return if roll < (objective.chance or 1) * mul then 1 else 0
 		end
 		return 1
 	elseif t == "gather" then
@@ -282,34 +285,56 @@ local function entryOf(template: Quests.DailyTemplate, level: number, rng: Rng.R
 	return { template = template.id, objective = template.objective(level, rng), progress = 0, claimed = false }
 end
 
--- The templates open at `level` (`hidden` never), without the ids in `except`.
+-- Powroty 2026-12-15: what the draw knows of the character beyond its level. `handin` = it has a quest to hand in
+-- (templates with `needsHandin` only then; nil = unknown, allowed: the wiki and the tests).
+export type DrawContext = { handin: boolean? }
+
+-- The templates open at `level` (`hidden` never, `needsHandin` only with ctx.handin ~= false), without the ids in
+-- `except`.
 local function openTemplates(
 	templates: { Quests.DailyTemplate },
 	level: number,
-	except: { [string]: boolean }?
+	except: { [string]: boolean }?,
+	ctx: DrawContext?
 ): { Quests.DailyTemplate }
 	local pool = {}
+	local handin = not (ctx and ctx.handin == false)
 	for _, template in templates do
-		if level >= template.minLevel and template.hidden ~= true and not (except and except[template.id]) then
+		if
+			level >= template.minLevel
+			and template.hidden ~= true
+			and (handin or template.needsHandin ~= true)
+			and not (except and except[template.id])
+		then
 			table.insert(pool, template)
 		end
 	end
 	return pool
 end
 
+-- Removes every PvP template from `pool` (the period has its MAX_PVP card already).
+local function dropPvp(pool: { Quests.DailyTemplate })
+	for i = #pool, 1, -1 do
+		if pool[i].pvp == true then
+			table.remove(pool, i)
+		end
+	end
+end
+
 -- S98: `perPeriod` templates of `templates` for a seed, drawn without repetition from the templates open at `level`.
 -- S159: `slots` first (one template of each group, in order, when the group has one open; never a PvP one), then
--- the rest from every group left.
+-- the rest from every group left. Powroty: at most Daily.MAX_PVP PvP template.
 local function pickTemplates(
 	templates: { Quests.DailyTemplate },
 	perPeriod: number,
 	seed: number,
 	characterId: string,
 	level: number,
-	slots: { string }?
+	slots: { string }?,
+	ctx: DrawContext?
 ): { DailyEntry }
 	local rng = seeded(seed, characterId)
-	local pool = openTemplates(templates, level)
+	local pool = openTemplates(templates, level, nil, ctx)
 	local list: { DailyEntry } = {}
 	local groups: { string } = slots or {}
 	for _, slot in groups do
@@ -329,21 +354,97 @@ local function pickTemplates(
 			table.insert(list, entryOf(template, level, rng))
 		end
 	end
+	local pvp = 0
 	while #list < perPeriod and #pool > 0 do
-		table.insert(list, entryOf(draw(pool, rng), level, rng))
+		local template = draw(pool, rng)
+		table.insert(list, entryOf(template, level, rng))
+		if template.pvp == true then
+			pvp += 1
+			if pvp >= Quests.Daily.MAX_PVP then
+				dropPvp(pool)
+			end
+		end
 	end
 	return list
 end
 
--- The day's contracts for a character (deterministic for the same user, character and day).
-function QuestLogic.dailyFor(userId: number, characterId: string, day: number, level: number): { DailyEntry }
-	local seed = (userId * 7919 + day * 104729) % 2147483647
-	return pickTemplates(Quests.Daily.templates, Quests.Daily.PER_DAY, seed, characterId, level, Quests.Daily.SLOTS)
+local function daySeed(userId: number, day: number): number
+	return (userId * 7919 + day * 104729) % 2147483647
 end
 
--- S159: the contract that replaces daily contract `index` on a reroll: another template open at `level` that is not
--- on the list (the same group first, any group else); `n` = the reroll of the day (another draw each). Nil when the
--- index is out of the list or nothing else is open.
+local function weekSeed(userId: number, week: number): number
+	return (userId * 7919 + week * 15485863) % 2147483647
+end
+
+-- The day's contracts for a character (deterministic for the same user, character, day and context): Daily.OFFER of
+-- them, any Daily.PER_DAY pay.
+function QuestLogic.dailyFor(
+	userId: number,
+	characterId: string,
+	day: number,
+	level: number,
+	ctx: DrawContext?
+): { DailyEntry }
+	return pickTemplates(
+		Quests.Daily.templates,
+		Quests.Daily.OFFER,
+		daySeed(userId, day),
+		characterId,
+		level,
+		Quests.Daily.SLOTS,
+		ctx
+	)
+end
+
+-- S159: the contract that replaces contract `index` of a period list on a reroll: another template of `templates` open
+-- at `level` that is not on the list (the same group first, any group else; PvP only when the list holds no other
+-- PvP card); `n` = the reroll of the period (another draw each). Nil when the index is out of the list or nothing else
+-- is open.
+local function rerollIn(
+	templates: { Quests.DailyTemplate },
+	list: { DailyEntry },
+	index: number,
+	seed: number,
+	characterId: string,
+	level: number,
+	n: number,
+	ctx: DrawContext?
+): DailyEntry?
+	local old = list[index]
+	if not old then
+		return nil
+	end
+	local byId: { [string]: Quests.DailyTemplate } = {}
+	for _, template in templates do
+		byId[template.id] = template
+	end
+	local taken: { [string]: boolean } = {}
+	local pvp = 0
+	for i, entry in list do
+		taken[entry.template] = true
+		local template = byId[entry.template]
+		if i ~= index and template and template.pvp == true then
+			pvp += 1
+		end
+	end
+	local pool = openTemplates(templates, level, taken, ctx)
+	if pvp >= Quests.Daily.MAX_PVP then
+		dropPvp(pool)
+	end
+	if #pool == 0 then
+		return nil
+	end
+	local before = byId[old.template]
+	local same = {}
+	for _, template in pool do
+		if before and before.slot ~= nil and template.slot == before.slot then
+			table.insert(same, template)
+		end
+	end
+	local rng = seeded((seed + (index * 31 + n) * 1299709) % 2147483647, characterId)
+	return entryOf(draw(if #same > 0 then same else pool, rng), level, rng)
+end
+
 function QuestLogic.rerollDaily(
 	list: { DailyEntry },
 	index: number,
@@ -351,38 +452,94 @@ function QuestLogic.rerollDaily(
 	characterId: string,
 	day: number,
 	level: number,
-	n: number
+	n: number,
+	ctx: DrawContext?
 ): DailyEntry?
-	local old = list[index]
-	if not old then
-		return nil
-	end
-	local taken: { [string]: boolean } = {}
-	for _, entry in list do
-		taken[entry.template] = true
-	end
-	local pool = openTemplates(Quests.Daily.templates, level, taken)
-	if #pool == 0 then
-		return nil
-	end
-	local before = Quests.Daily.get(old.template)
-	local same = {}
-	for _, template in pool do
-		if before and template.slot == before.slot then
-			table.insert(same, template)
-		end
-	end
-	local seed = (userId * 7919 + day * 104729 + (index * 31 + n) * 1299709) % 2147483647
-	local rng = seeded(seed, characterId)
-	return entryOf(draw(if #same > 0 then same else pool, rng), level, rng)
+	return rerollIn(Quests.Daily.templates, list, index, daySeed(userId, day), characterId, level, n, ctx)
+end
+
+-- Powroty: the same for a weekly contract (Weekly.REROLLS a week).
+function QuestLogic.rerollWeekly(
+	list: { DailyEntry },
+	index: number,
+	userId: number,
+	characterId: string,
+	week: number,
+	level: number,
+	n: number,
+	ctx: DrawContext?
+): DailyEntry?
+	return rerollIn(Quests.Weekly.templates, list, index, weekSeed(userId, week), characterId, level, n, ctx)
 end
 
 -- S98: the week's contracts for a character (deterministic for the same user, character and week; another sequence
--- than the daily ones of the same day).
-function QuestLogic.weeklyFor(userId: number, characterId: string, week: number, level: number): { DailyEntry }
-	local seed = (userId * 7919 + week * 15485863) % 2147483647
-	return pickTemplates(Quests.Weekly.templates, Quests.Weekly.PER_WEEK, seed, characterId, level)
+-- than the daily ones of the same day). Powroty: Weekly.OFFER of them, any Weekly.PER_WEEK pay.
+function QuestLogic.weeklyFor(
+	userId: number,
+	characterId: string,
+	week: number,
+	level: number,
+	ctx: DrawContext?
+): { DailyEntry }
+	return pickTemplates(
+		Quests.Weekly.templates,
+		Quests.Weekly.OFFER,
+		weekSeed(userId, week),
+		characterId,
+		level,
+		nil,
+		ctx
+	)
 end
+
+-- Powroty (audit S8): the contracts nobody started yet follow the character's level of now, not the level of the
+-- morning: an open entry with no progress gets its template's objective at `level` again (the hunting ground of a
+-- prey too, drawn from `seed` and the index). Returns the indices it changed and their new entries.
+function QuestLogic.relevel(
+	templates: { Quests.DailyTemplate },
+	list: { DailyEntry },
+	seed: number,
+	characterId: string,
+	level: number
+): { [number]: DailyEntry }
+	local byId: { [string]: Quests.DailyTemplate } = {}
+	for _, template in templates do
+		byId[template.id] = template
+	end
+	local out: { [number]: DailyEntry } = {}
+	for index, entry in list do
+		local template = byId[entry.template]
+		if template and not entry.claimed and (entry.progress or 0) == 0 then
+			local rng = seeded((seed + (index * 131 + level) * 7919) % 2147483647, characterId)
+			local fresh = entryOf(template, level, rng)
+			if not QuestLogic.sameObjective(fresh.objective, entry.objective) then
+				out[index] = fresh
+			end
+		end
+	end
+	return out
+end
+
+-- Whether two objectives ask the same (shallow: every field equal).
+function QuestLogic.sameObjective(a: any, b: any): boolean
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return false
+	end
+	for k, v in a do
+		if b[k] ~= v then
+			return false
+		end
+	end
+	for k, v in b do
+		if a[k] ~= v then
+			return false
+		end
+	end
+	return true
+end
+
+QuestLogic.daySeed = daySeed
+QuestLogic.weekSeed = weekSeed
 
 -- S98: the boss of the week's boss contract: the highest boss whose quest level the character has (S134c:
 -- BossScaling.questLevel = boss level - 5, the old entry level; the dungeon opens 10 below); nil below the first.
@@ -403,22 +560,14 @@ export type WeeklyState = {
 	boss: { boss: string, progress: number, claimed: boolean }?,
 }
 
--- S98: weekly contracts and the boss contract to collect (done, not claimed) and open (not done).
+-- S98: what the week has for the player: `ready` = things to collect (powroty: a done contract waiting for room, the
+-- weekly chest, the boss contract done but not paid), `open` = contracts still to do before the chest and the boss
+-- contract not won yet (Logic/Dailies.waiting).
 function QuestLogic.weeklyOpen(weekly: WeeklyState?): (number, number)
 	if type(weekly) ~= "table" then
 		return 0, 0
 	end
-	local ready, open = 0, 0
-	local list: { any } = weekly.list or {}
-	for _, entry in list do
-		if not entry.claimed then
-			if (entry.progress or 0) >= entry.objective.n then
-				ready += 1
-			else
-				open += 1
-			end
-		end
-	end
+	local ready, open = Dailies.waiting(weekly, Quests.Weekly.PER_WEEK)
 	local boss = weekly.boss
 	if boss and not boss.claimed then
 		if boss.progress >= Quests.Weekly.bossContract.n then

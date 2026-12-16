@@ -59,8 +59,17 @@ local FOOTER_BUTTON = 236
 local GOOD = Theme.hex(Theme.Paper.Success)
 local BAD = Theme.hex(Theme.Paper.Danger)
 -- Tooltip roles that are not lines (base stats, trait, skill effects): shown grey, "Cannot be transmuted".
-local FIXED_ROLES =
-	{ stat = true, speedDps = true, element = true, traitName = true, trait = true, fxTitle = true, fx = true }
+-- (owner 2026-12-15: the weapon's speed and DPS are their own tooltip rows)
+local FIXED_ROLES = {
+	stat = true,
+	speed = true,
+	dps = true,
+	element = true,
+	traitName = true,
+	trait = true,
+	fxTitle = true,
+	fx = true,
+}
 
 -- The item's lines in the tooltip's group order: { at, id, v, quality } (ids after the legacy conversion).
 local function linesOf(item: Types.ItemInstance): { ItemRoll.BonusLine }
@@ -297,7 +306,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 				NetCall.fail(err)
 				return
 			end
-			Sounds.play("levelUp")
+			Sounds.play("craft")
 			local after = Fusion.peek(item) or current
 			result:set({
 				old = { stat = data.old.stat, v = data.old.v },
@@ -365,7 +374,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 				NetCall.fail(err)
 				return
 			end
-			Sounds.play("levelUp")
+			Sounds.play("craft")
 			-- the line belongs to the item: another one picked meanwhile keeps its tab clean
 			if Fusion.peek(props.Target) == target then
 				allResult:set(Text.now("smith.reroll.all.result", { n = #(data.changes or {}) }))

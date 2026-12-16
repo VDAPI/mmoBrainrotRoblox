@@ -63,6 +63,11 @@ return table.freeze({
 	-- (healCrit) is x HEAL_CRIT_MUL.
 	LOW_HP_HEAL = 35,
 	HEAL_CRIT_MUL = 1.5,
+	-- Cleric A, the Healer's trunk (package G1, Logic/HealerTrunk; the hooks come from the nodes): Soothing Hand
+	-- (reliefHeal = reduction %) gives a target healed below reliefBelow % of max HP a damage reduction for
+	-- reliefDuration s (skillId reliefKey; the party frames of its bearer pulse below reliefBelow %); Calm Breath
+	-- (idleRegen = extra mana regeneration %) works after idleSeconds s without a cast or a channel.
+	HEALER = table.freeze({ reliefBelow = 35, reliefDuration = 3, reliefKey = "healerRelief", idleSeconds = 3 }),
 	-- S65 (DESIGN §14.4): weapon-element effect of adaptive skills (server/Skills/Elements): fire burns burnPct % of
 	-- the hit over burnDuration s, ice slows slowPct % for slowDuration s, lightning arcs within arcRadius for arcPct %.
 	ADAPTIVE = table.freeze({
@@ -85,6 +90,28 @@ return table.freeze({
 	EMBER = table.freeze({ gap = 1 }),
 	-- S140: Phoenix Heart's fire blast reaches this far (its rest, invulnerability and blast are the passive's values).
 	PHOENIX = table.freeze({ radius = 8 }),
+	-- Cleric A (Slayer, pakiet M, Logic/Mark): the Slayer's mark. A skill hit with the `mark` hook (vulnerability %, only
+	-- for its owner) on an enemy without a mark marks it for `duration` s (one mark per enemy, effect skillId `key`).
+	-- The bearer's death pays the owner (markMana, lastMark, markTorch hooks); lastMark's blast reaches `blastRadius`,
+	-- markTorch heals party members within `torchRadius`; Execution (markExecute) moves the mark on death to the nearest
+	-- unmarked enemy within `jumpRadius` studs.
+	MARK = table.freeze({ key = "slayerMark", duration = 8, blastRadius = 6, torchRadius = 10, jumpRadius = 12 }),
+	-- Cleric A (Slayer, Hammer road, pakiet C, Logic/Hammer). stunSpread hook (% of the duration): a player's stun on an
+	-- enemy also stuns the other enemies within `spreadRadius` (never bosses, the copies never spread again; effect
+	-- skillId `spreadKey`). emberStacks hook (the most stacks): every enemy an area skill of the player hits (once per
+	-- cast) adds a stack of Embers (own effect skillId `emberKey`, `emberDuration` s); at the most stacks the cast of
+	-- `emberSkill` spends them: no cost and its radius x `emberRadiusMul`. cdrEveryN hook (N): every N-th enemy an area
+	-- skill hits in one cast takes `cdrSec` s off every running cooldown, at most `cdrMax` times per cast.
+	HAMMER = table.freeze({
+		spreadRadius = 6,
+		spreadKey = "stunSpread",
+		emberKey = "slayerEmbers",
+		emberDuration = 10,
+		emberSkill = "holyNova",
+		emberRadiusMul = 2,
+		cdrSec = 0.5,
+		cdrMax = 3,
+	}),
 	-- S141 (DESIGN-18 §6.1): the ice school's chill (Logic/Chill). With Winter's Grip (hook chillFreeze = the freeze's
 	-- seconds) every main ice hit of the player on a slowed, not frozen enemy adds a stack to the player's chill counter
 	-- on it (one entry per target, StatusEffectService skillId `key`, refreshed for `counter` s); at `threshold` stacks
@@ -98,7 +125,7 @@ return table.freeze({
 		threshold = 4,
 		counter = 5,
 		deepPct = 10,
-		deepDuration = 4,
+		deepDuration = 6,
 		barrierSlow = 2,
 		barrierGap = 1,
 	}),
@@ -159,6 +186,39 @@ return table.freeze({
 		retortRadius = 8,
 		transferPct = 30,
 		cageBossSlow = 50,
+	}),
+	-- Cleric A, the Bastion road (package E, Logic/Bastion): the rules around the node values (the hooks wardenSave %,
+	-- autoShield % and fortressShield % and the Shield of Faith breakpoint fields extraTargets / shieldPass come from the
+	-- nodes). `shields` are the skills whose shields the rules follow; shieldPass gives the unspent rest of an expiring
+	-- shield to the most wounded ally within passRadius studs of its bearer (once per cast); Warden's shield lasts
+	-- wardenDuration s (skillId wardenKey); Last Ward casts autoSkill on an ally within autoRadius studs below the hook %
+	-- of max HP, at most once per autoCooldown s per Cleric; Living Fortress shields last fortressFuse s.
+	BASTION = table.freeze({
+		shields = table.freeze({ shieldOfFaith = true } :: { [string]: boolean }),
+		passRadius = 30,
+		wardenKey = "bastionWarden",
+		wardenDuration = 6,
+		autoSkill = "shieldOfFaith",
+		autoRadius = 30,
+		autoCooldown = 60,
+		fortressFuse = 60,
+	}),
+	-- Cleric A, the Spring road (package F, Logic/Spring): the rules around the node fields (Heal's renewRefresh, Renew's
+	-- dormantHot and renewHop, a field skill's zoneLimit, zoneCap and uncappedZone, the hook hotManaBack % per tick).
+	-- `hots` are the heals over time the rules follow (Renew); Stream refreshes the healed ally's one and copies it to
+	-- the nearest wounded ally within copyRadius studs; Dormant Renew on a full-HP ally waits up to dormantMax s for the
+	-- first blow; Eternal Spring's Renew hops at its end to a new ally below hopBelow % HP within hopRadius studs, at
+	-- most hopMax times per cast; Dew gives the hook % of max mana per tick of a `manaSkills` heal, at most manaCap %
+	-- per second.
+	SPRING = table.freeze({
+		hots = table.freeze({ renew = true } :: { [string]: boolean }),
+		copyRadius = 20,
+		dormantMax = 20,
+		hopRadius = 30,
+		hopBelow = 90,
+		hopMax = 4,
+		manaSkills = table.freeze({ renew = true, sanctuary = true } :: { [string]: boolean }),
+		manaCap = 2,
 	}),
 	-- S65 (STATY 3): Frostbite, +% damage from you on targets your ice slowed or froze, with any ice weapon;
 	-- the fixed hook "frostbite" of a wand (6) or staff (10) replaces it when higher.

@@ -6,7 +6,8 @@
 --   RarityFrame.stroke(scope, props)           the slot's inner UIStroke (band); hint / selection override it
 --   RarityFrame.back(scope, props)             background tint (under the icon): rarity light rising from the bottom
 --   RarityFrame.front(scope, props)            over the icon's margin: dark keyline (parchment), inner glow (Heroic+),
---                                              corner studs (Unique+)
+--                                              the pips (Unique 1 ... Mythic 4 diamonds on the top edge), Legendary's
+--                                              gold corner brackets, Mythic's double line (audyt-plecak2 P1)
 --   RarityFrame.panelStroke(scope, rarity)     a panel border (tooltip) in the rarity colour, thicker from Unique
 -- Motion: Legendary frames get a light sweeping along the band (shimmer), Mythic a slow pulsing inner glow. One
 -- RenderStepped connection (only while such a frame exists) drives them at ~30 Hz and skips frames that are not
@@ -134,13 +135,14 @@ end
 
 -- Colours -----------------------------------------------------------------------------------------------------------
 
--- The frame shows the rarity's identity colour at full saturation on every surface (parchment slots get a dark
--- keyline around it instead of a darkened colour, so Unique yellow stays yellow).
+-- The frame shows the rarity's colour at full saturation on every surface (parchment slots get a dark keyline around
+-- it instead of a darkened colour, so Unique yellow stays yellow). audyt-plecak2 (P4): the frame colour is the name
+-- colour (Rarities.nightHex, >= 3:1 on every slot background, selected too): Mythic's one red.
 function RarityFrame.color(rarity: number): Color3
-	return Rarities.get(rarity).color
+	return Rarities.get(rarity).nightColor
 end
 
--- Light accent of a rarity (corner studs, shimmer): the second gradient colour, otherwise the colour lightened.
+-- Light accent of a rarity (pips, inner glow, shimmer): the second gradient colour, otherwise the colour lightened.
 local function accent(r: Rarities.RarityDef): Color3
 	if r.frame.gradient then
 		return r.frame.gradient[2]
@@ -155,7 +157,7 @@ local function gradientOf(r: Rarities.RarityDef): ColorSequence
 	if cached then
 		return cached
 	end
-	local colors = r.frame.gradient or { r.color, r.color }
+	local colors = if r.frame.gradient then { r.nightColor, r.frame.gradient[2] } else { r.nightColor, r.nightColor }
 	local sequence = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, colors[1]),
 		ColorSequenceKeypoint.new(0.5, colors[2]),
@@ -216,7 +218,7 @@ function RarityFrame.stroke(scope: Scope, props: StrokeProps): Instance
 				return props.EmptyColor
 			end
 			local r = Rarities.get(id)
-			return if r.frame.gradient then Theme.Plain else r.color -- the gradient carries the colour
+			return if r.frame.gradient then Theme.Plain else r.nightColor -- the gradient carries the colour
 		end),
 		Transparency = scope:Computed(function(use): number
 			return if use(props.Rarity) ~= nil or use(props.Override) ~= nil then 0 else props.EmptyTransparency
@@ -286,12 +288,12 @@ function RarityFrame.back(scope: Scope, props: LayerProps): Instance
 	})
 end
 
--- A diamond stud on one corner of the band.
-local function stud(s: Scope, at: Vector2, inset: number, side: number, color: Color3): Instance
+-- audyt-plecak2 (P1): one pip, a diamond centred at `x` on the top edge's band.
+local function pip(s: Scope, x: number, y: number, side: number, color: Color3): Instance
 	return s:New("Frame")({
-		Name = "Stud",
+		Name = "Pip",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(at.X, if at.X > 0 then -inset else inset, at.Y, if at.Y > 0 then -inset else inset),
+		Position = UDim2.new(0.5, x, 0, y),
 		Size = UDim2.fromOffset(side, side),
 		Rotation = 45,
 		BackgroundColor3 = color,
@@ -299,12 +301,32 @@ local function stud(s: Scope, at: Vector2, inset: number, side: number, color: C
 		[Children] = s:New("UIStroke")({
 			Color = Theme.Shade,
 			Thickness = 1,
-			Transparency = 0.25,
+			Transparency = 0.15,
 		}),
 	})
 end
 
+-- audyt-plecak2 (P1): Legendary's gold corner brackets, an L on each corner over the band.
 local CORNERS = { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) }
+local function brackets(s: Scope, size: number, color: Color3, out: { Instance })
+	local arm, thick = Geometry.corner(size)
+	for _, at in CORNERS do
+		for _, horizontal in { true, false } do
+			table.insert(
+				out,
+				s:New("Frame")({
+					Name = "Corner",
+					AnchorPoint = at,
+					Position = UDim2.fromScale(at.X, at.Y),
+					Size = if horizontal then UDim2.fromOffset(arm, thick) else UDim2.fromOffset(thick, arm),
+					BackgroundColor3 = color,
+					BorderSizePixel = 0,
+					ZIndex = 2,
+				})
+			)
+		end
+	end
+end
 
 -- Over the icon's margin (ZIndex 2, under the count / "+N" plaques at 3): keyline, inner glow, corner studs.
 -- Built again only when the rarity changes, nothing at all for an empty slot.
@@ -369,11 +391,38 @@ function RarityFrame.front(scope: Scope, props: LayerProps): Instance
 					animate(s, "pulse", glowStroke)
 				end
 			end
-			local side = Geometry.stud(id, size)
-			if side > 0 then
-				local inset = 1.5 + band * 0.5
-				for _, at in CORNERS do
-					table.insert(out, stud(s, at, inset, side, accent(r)))
+			if r.frame.shape == "double" then
+				-- Mythic: a second, thin line just inside the band
+				local inset, line = Geometry.double(id, size)
+				table.insert(
+					out,
+					s:New("Frame")({
+						Name = "Double",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.new(1, -2 * inset, 1, -2 * inset),
+						BackgroundTransparency = 1,
+						[Children] = {
+							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							s:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+								Thickness = line,
+								Color = r.nightColor,
+							}),
+						},
+					})
+				)
+			elseif r.frame.shape == "corners" and r.frame.cornerHex then
+				brackets(s, size, Theme.tint(r.frame.cornerHex), out)
+			end
+			local count = Geometry.pips(id)
+			if count > 0 then
+				local side = Geometry.pip(id, size)
+				local pitch = Geometry.pipPitch(id, size)
+				local first = -(count - 1) * pitch / 2
+				for i = 0, count - 1 do
+					table.insert(out, pip(s, first + i * pitch, band * 0.5, side, accent(r)))
 				end
 			end
 			return out
@@ -395,7 +444,7 @@ function RarityFrame.panelStroke(scope: Scope, rarity: UsedAs<number?>, empty: C
 				return empty
 			end
 			local r = Rarities.get(id)
-			return if r.frame.gradient then Theme.Plain else r.color
+			return if r.frame.gradient then Theme.Plain else r.nightColor
 		end),
 		[Children] = scope:Computed(function(use, s: Scope): Instance?
 			local id = use(rarity)

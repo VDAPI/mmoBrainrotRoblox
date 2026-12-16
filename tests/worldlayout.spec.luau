@@ -27,7 +27,6 @@ local Config = require("../src/shared/Config")
 local CutsceneData = require("../src/shared/Data/Cutscenes")
 local Cutscenes = require("../src/shared/Logic/Cutscenes")
 local Folds = require("../src/shared/Data/Folds")
-local Leaderboards = require("../src/shared/Data/Leaderboards")
 local Monsters = require("../src/shared/Data/Monsters")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local Rarities = require("../src/shared/Data/Rarities")
@@ -223,51 +222,45 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(constant("src/client/UI/Theme.luau", "\n%s*RowHeightTall = (%d+)")).toBe(WorldLayout.ROW_TALL)
 	end)
 
-	-- Review 2026-11-10: the rows counted under the podium as Data/Folds/World opens it on the device (open on PC and a
-	-- tablet, folded on a phone) and under the weekly board's rewards line (PC and a tablet; a phone leaves it out).
+	-- powroty/rankingi 2026-12-15: the rows counted under the podium as Data/Folds/World opens it on the device (PC and a
+	-- tablet; a phone has no podium); the pinned own row and the update time under the list, the week's card on the
+	-- right (the last week's winners folded in it).
 	T.it("rankings: the rows show 2 on a phone, 5 on PC, under the podium as it opens by default", function()
 		local problems: { string } = {}
 		for _, screen in screens() do
 			local content = contentOf("rankings", screen)
 			for _, filter in { false, true } do
-				for _, info in { false, true } do
-					for _, week in { false, true } do
-						-- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch (a filter board, no weekly line)
-						local modes = filter and not week
-						local r = WorldLayout.rankings(content, screen.device, filter, info, week, modes)
-						negatives(`{screen.name} rankings`, r, problems)
+				for _, week in { false, true } do
+					-- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch (a filter board, no week's card)
+					local modes = filter and not week
+					local r = WorldLayout.rankings(content, screen.device, filter, false, week, modes)
+					negatives(`{screen.name} rankings`, r, problems)
+					local skip = 0
+					if r.podium > 0 then
 						local open = SectionFold.default("rankPodium", screen.compact)
-						local skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
-						if r.rewards > 0 then
-							skip += r.rewards + r.list.gap
-						end
-						local rows = WorldLayout.rows(r.list, skip)
-						local want = wanted(screen.device, 2, 5)
-						if rows < want then
-							table.insert(
-								problems,
-								`{screen.name} filter {filter} info {info} week {week}: {rows} rows < {want}`
-							)
-						end
-						if week and (r.rewards > 0) == (screen.device == "phone") then
-							table.insert(problems, `{screen.name}: the rewards line {r.rewards} on {screen.device}`)
-						end
-						-- the footer pinned under the list
-						local board = content.h - (if r.strip > 0 then r.strip + 8 else 0)
-						if math.abs(r.list.top + r.list.height + 2 + r.footer - board) > 1e-6 then
-							table.insert(problems, `{screen.name}: footer not at the bottom`)
-						end
-						-- the rewards line is one line on the board (its padding 8 each side, the rows' scroll bar 6)
-						if r.rewards > 0 then
-							local width = content.w - (if r.side > 0 then r.side + 12 else 0) - 16 - 6
-							for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-								local title = t["title." .. Leaderboards.WEEK_REWARDS.title]
-								local text = string.gsub(t["leaderboard.week.rewards.short"], "{title}", title)
-								if TextCaps.width(text, WorldLayout.SMALL) > width then
-									table.insert(problems, `{screen.name} {lang}: the rewards line is cut`)
-								end
-							end
-						end
+						skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
+					elseif screen.device ~= "phone" then
+						table.insert(problems, `{screen.name}: no podium on {screen.device}`)
+					end
+					local rows = WorldLayout.rows(r.list, skip)
+					local want = wanted(screen.device, 2, 5)
+					if rows < want then
+						table.insert(problems, `{screen.name} filter {filter} week {week}: {rows} rows < {want}`)
+					end
+					if (r.card > 0) ~= (week == true) then
+						table.insert(problems, `{screen.name}: the week's card {r.card} (week {week})`)
+					end
+					-- the pinned row and the footer under the list
+					local board = content.h - (r.strip + 8)
+					if math.abs(r.list.top + r.list.height + 4 + r.pinned + r.footer - board) > 1e-6 then
+						table.insert(problems, `{screen.name}: the pinned row is not at the bottom`)
+					end
+					-- the card leaves the list room for its name column
+					if r.card > 0 and content.w - r.card - 12 < 420 then
+						table.insert(
+							problems,
+							`{screen.name}: the list beside the week's card is {content.w - r.card - 12}`
+						)
 					end
 				end
 			end
@@ -275,29 +268,22 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- Review 2026-11-10 (UI-ZASADY §1, state and time on top): a phone's footer keeps one line, so when the week or the
-	-- arena season ends goes into the title row (it fits the board with the (i)), and a board of this server only says
-	-- so first in that footer line; the (i) keeps the rule and the update time.
-	T.it("rankings on a phone: the countdown in the title row, the server warning in the footer line", function()
+	-- The board's title with the end of the week or season fits the board with its (i) on a phone.
+	T.it("rankings on a phone: the countdown fits the title row", function()
 		local src = fs.readFile("src/client/UI/Screens/RankingsWindow.luau")
-		T.expect(string.find(src, "local left = if use(layout).footerLines < 2 then use(endsIn)", 1, true) ~= nil)
-			.toBe(true)
-		T.expect(string.find(src, '"leaderboard.local.short"', 1, true) ~= nil).toBe(true)
-		-- UI package C: a phone's class filter is the window's title bar button, not a button over the tab strip
-		T.expect(string.find(src, "return { Content = content, HeaderAction = filterAction }", 1, true) ~= nil)
+		T.expect(string.find(src, "return { Content = content, HeaderAction = headerAction }", 1, true) ~= nil)
 			.toBe(true)
 		local problems: { string } = {}
 		for _, screen in screens() do
 			if screen.device == "phone" then
 				local width = contentOf("rankings", screen).w - 30
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-					for _, board in { "exp_week", "arena" } do
+					for _, board in { "week", "guild_week", "arena", "arena3" } do
 						local time = string.gsub(string.gsub(t["arena.time.dh"], "{d}", "88"), "{h}", "88")
 						local left = string.gsub(t["leaderboard.endsIn"], "{time}", time)
 						local title = `{t["leaderboard.board." .. board]} · {left}`
-						-- 2026-12-15 arena_ranking_wdr: the arena's title row also holds its mode switch
-						local room = if board == "arena" then width - WorldLayout.MODE_SWITCH.width else width
-						if TextCaps.width(title, 24) > room then
+						-- the arena's mode switch stands in the filter row (arena_ranking_wdr), not in the title row
+						if TextCaps.width(title, 24) > width then
 							table.insert(problems, `{screen.name} {lang}: "{title}" wider than the board`)
 						end
 					end
@@ -307,7 +293,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	T.it("season pass: at least 3 tier rows on a phone; PC shows its strip and 5 tiers", function()
+	T.it("season pass: at least 3 tier rows on a phone; PC shows its strip, the challenges and 5 tiers", function()
 		local src = fs.readFile("src/client/UI/Screens/SeasonPass.luau")
 		T.expect(string.find(src, "local left = phoneWhen(use, use(view))", 1, true) ~= nil).toBe(true)
 		local problems: { string } = {}
@@ -316,8 +302,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			local s = WorldLayout.season(content, screen.device)
 			negatives(`{screen.name} season`, s, problems)
 			if screen.device == "pc" then
-				if content.h - (s.header + s.toolbar + s.gap) < WorldLayout.seasonStrip() then
-					table.insert(problems, `{screen.name}: the strip is cut`)
+				local body = content.h - (s.header + s.toolbar + s.gap + s.footer + s.gap)
+				if body < WorldLayout.seasonStrip() + s.gap + s.challenges then
+					table.insert(problems, `{screen.name}: the strip and the challenges are cut`)
 				end
 				if s.columns < 5 then
 					table.insert(problems, `{screen.name}: {s.columns} tier columns`)
@@ -348,8 +335,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			-- the two tabs fit their strip
 			for lang, texts in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 				local need = 0
-				for _, key in { "season.tab.rewards", "season.tab.how" } do
-					need += TextCaps.width(texts[key], 17) + 24
+				for _, key in { "season.tab.rewards", "season.tab.challenges", "season.tab.how" } do
+					local label = if key == "season.tab.challenges" then `{texts[key]} 7/7` else texts[key]
+					need += TextCaps.width(label, 17) + 24
 				end
 				if need > s.tabsWidth then
 					table.insert(problems, `{screen.name} {lang}: the tabs need {need} > {s.tabsWidth}`)
@@ -384,8 +372,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			end
 			-- the tab labels (the glyph, two spaces, the name) in one line beside SideTabs' padding
 			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-				for _, id in { "combat", "bestiary", "explore", "craft", "social" } do
-					local label = `⚔  {t[`stats.tab.{id}`]}`
+				for _, id in { "combat", "bestiary", "explore", "craft", "social", "kronika" } do
+					-- powroty/kronika: the Kronika's tab (AchievementsWindow/Chronicle) stands first
+					local label = if id == "kronika" then `◆  {t["ach.tab"]}` else `⚔  {t[`stats.tab.{id}`]}`
 					if TextCaps.width(label, WorldLayout.SMALL) + B.tabPad > book.side then
 						table.insert(problems, `{screen.name} {lang}: "{label}" wider than the {book.side} column`)
 					end
@@ -401,6 +390,18 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 							if w > book.card.w then
 								table.insert(problems, `{screen.name} {lang}: "{t[card.key]}" {w} > card {book.card.w}`)
 							end
+						end
+					end
+				end
+			end
+			-- powroty/bestiariusz: the band's labels in one line in its column (4, or 2 x 2 when narrow)
+			local heroWidth = (book.pageMiddle - B.scroll) / book.heroColumns
+			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
+				for _, tab in StatsBook.TABS do
+					for _, card in StatsBook.page(tab, st, nil).hero do
+						local w = TextCaps.width(t[card.key], size) + 2 * B.cardPad
+						if w > heroWidth then
+							table.insert(problems, `{screen.name} {lang}: "{t[card.key]}" {w} > band {heroWidth}`)
 						end
 					end
 				end
@@ -568,19 +569,27 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- Review 2026-11-11: the creator's name field and "Utwórz" waited at the end of one long list (4-5 swipes down on a
-	-- phone, 300 px under the fold on PC). They stand in a footer pinned at the body's bottom, on the screen under the
-	-- top bar, with the classes and the look scrolling over it in at least 150 px; the row's labels, the field's name
-	-- and the longest status (an error with its real limits) fit their widths.
+	-- Review 2026-11-11: the creator's name field and "Utwórz" waited at the end of one long list. start-R02 kreator
+	-- (audit P1/P3): the creator is one screen with nothing of the page scrolling: the classes, the scene (with its
+	-- strip on PC) and the look panel side by side (phone: the scene on the left, the icons and the panel on the
+	-- right), the footer row under them; every part on the screen under the top bar, none over another, and the row's
+	-- labels, the field's name and the longest status (an error with its real limits) fit their widths.
 	T.it(
-		"character creator: the name field, 'Wróć' and 'Utwórz' pinned on the screen, the classes scroll over them",
+		"character creator: one screen, the scene, the classes, the look panel and the footer row side by side",
 		function()
 			T.expect(constant("src/client/UI/Theme.luau", "ButtonHeight = (%d+)")).toBe(WorldLayout.CREATOR.row)
 			T.expect(constant("src/client/UI/Theme.luau", "InputHeight = (%d+)")).toBe(WorldLayout.CREATOR.row)
 			T.expect(constant("src/client/UI/Theme.luau", "MinTouch = (%d+)")).toBe(WorldLayout.CREATOR.rowPhone)
 			local creator = fs.readFile("src/client/UI/Screens/CharacterSelect/Creator.luau")
-			local needles =
-				{ "creator.scroll", "creator.footer", "creator.rowTop", "(c.input, c.row)", "(c.back, c.row)" }
+			local needles = {
+				"creatorLayout).footer",
+				"creatorLayout).rowTop",
+				"creatorLayout).preview",
+				"creatorLayout).panel",
+				"(c.input, c.row)",
+				"(c.dice, c.row)",
+				"(c.back, c.row)",
+			}
 			table.insert(needles, "(c.submit, c.row)")
 			for _, needle in needles do
 				T.expect(`{needle} {string.find(creator, needle, 1, true) ~= nil}`).toBe(`{needle} true`)
@@ -599,21 +608,44 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			for _, screen in screens() do
 				local c = WorldLayout.characterSelect({ w = screen.w, h = screen.h }, screen.compact, screen.bar)
 				local k = c.creator
-				local left = (screen.w - k.width) / 2
-				local footer =
-					{ left = left, top = c.body.bottom - k.footer, right = left + k.width, bottom = c.body.bottom }
+				local frame = { left = k.left, top = k.top, right = k.left + k.width, bottom = k.top + k.height }
 				local area = { left = 0, top = screen.bar, right = screen.w, bottom = screen.h }
-				if not inside(footer, area) or footer.top < c.body.top then
-					table.insert(problems, `{screen.name}: the creator's footer off the screen`)
+				if not inside(frame, area) then
+					table.insert(problems, `{screen.name}: the creator off the screen`)
 				end
-				if k.scroll < 150 or math.abs(k.scroll + k.footer - (c.body.bottom - c.body.top)) > 1e-6 then
-					table.insert(problems, `{screen.name}: the classes scroll in {k.scroll} px`)
+				local own = { left = 0, top = 0, right = k.width, bottom = k.height }
+				local scene = {
+					left = k.preview.left,
+					top = k.preview.top,
+					right = k.preview.right,
+					bottom = k.preview.bottom + (if k.info > 0 then k.gap + k.info else 0),
+				}
+				local parts = { classes = k.classes, scene = scene, panel = k.panel, footer = k.footer }
+				for partName, rect in parts do
+					if not inside(rect, own) then
+						table.insert(problems, `{screen.name}: the creator's {partName} out of its frame`)
+					end
+					for otherName, other in parts do
+						if partName < otherName and overlaps(rect, other) then
+							table.insert(problems, `{screen.name}: {partName} over {otherName}`)
+						end
+					end
 				end
-				if k.rowTop < k.statusTop + k.status or k.rowTop + k.row > k.footer then
+				local previewW = k.preview.right - k.preview.left
+				if previewW < (if k.phone then 150 else 300) then
+					table.insert(problems, `{screen.name}: the scene only {previewW} px wide`)
+				end
+				if k.panel.bottom - k.panel.top < 120 then
+					table.insert(problems, `{screen.name}: the look panel only {k.panel.bottom - k.panel.top} px high`)
+				end
+				local footerH = k.footer.bottom - k.footer.top
+				local footerW = k.footer.right - k.footer.left
+				if k.rowTop < k.statusTop + k.status or k.rowTop + k.row > footerH then
 					table.insert(problems, `{screen.name}: the status line and the row overlap or leave the footer`)
 				end
-				if k.input + k.back + k.submit + 2 * k.gap > k.width + 1e-6 then
-					table.insert(problems, `{screen.name}: the row is wider than {k.width}`)
+				local buttons = (if k.back > 0 then 3 else 2) * k.gap
+				if k.input + k.dice + k.back + k.submit + buttons > footerW + 1e-6 then
+					table.insert(problems, `{screen.name}: the row is wider than {footerW}`)
 				end
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 					-- the name typed in full and the placeholder fit the field (Large, its padding 14 each side)
@@ -624,9 +656,11 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 							table.insert(problems, `{screen.name} {lang}: "{text}" wider than the {k.input}-px field`)
 						end
 					end
-					for _, pair in
-						{ { t["charSelect.create.back"], k.back }, { t["charSelect.create.submit"], k.submit } }
-					do
+					local labelled = { { t["charSelect.create.submit"], k.submit } }
+					if k.back > 0 then
+						table.insert(labelled, { t["charSelect.create.back"], k.back })
+					end
+					for _, pair in labelled do
 						if TextCaps.width(pair[1], WorldLayout.BODY) + 28 > pair[2] then
 							table.insert(problems, `{screen.name} {lang}: "{pair[1]}" wider than its {pair[2]} button`)
 						end
@@ -645,10 +679,10 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 						end
 					end
 					local name = TextCaps.width(t["charSelect.create.name"], WorldLayout.SMALL)
-					if name + 16 + longest > k.width then
+					if name + 16 + longest > footerW then
 						table.insert(
 							problems,
-							`{screen.name} {lang}: the status line {name + 16 + longest} > {k.width}`
+							`{screen.name} {lang}: the status line {name + 16 + longest} > {footerW}`
 						)
 					end
 				end

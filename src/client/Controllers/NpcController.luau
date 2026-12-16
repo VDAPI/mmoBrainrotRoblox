@@ -14,6 +14,7 @@ local AlchemyWindow = require(script.Parent.Parent.UI.Screens.AlchemyWindow)
 local BackpackShop = require(script.Parent.Parent.UI.Screens.BackpackShop)
 local BlacksmithWindow = require(script.Parent.Parent.UI.Screens.BlacksmithWindow)
 local DepositWindow = require(script.Parent.Parent.UI.Screens.DepositWindow)
+local ExpFreezeWindow = require(script.Parent.Parent.UI.Screens.ExpFreezeWindow)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
@@ -27,6 +28,7 @@ local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local AnglerWindow = require(script.Parent.Parent.UI.Screens.AnglerWindow)
 local PortalShopWindow = require(script.Parent.Parent.UI.Screens.PortalShopWindow)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
+local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NpcDialog = require(script.Parent.Parent.UI.Screens.NpcDialog)
 local NpcMarkState = require(script.Parent.Parent.UI.NpcMarkState)
@@ -116,6 +118,7 @@ local SERVICE_WINDOWS = {
 	"huntshop", -- S134k
 	"wanderer", -- S159w
 	"portalshop", -- S160k
+	"expfreeze", -- shop audit 2026-12-15 (P3): the monk's EXP freeze window
 	"angler", -- owner 2026-12-15
 }
 -- S97: the mounts window opens anywhere (J, the HUD menu); it closes with the NPC's windows only when the
@@ -146,6 +149,7 @@ local SERVICE_TO_WINDOW: { [string]: string } = {
 	look = "look", -- S132: the barber (PremiumController registers the window)
 	wanderer = "wanderer", -- S159w: the wandering merchant's goods
 	portalshop = "portalshop", -- S160k: the Portal Master's teleport stones
+	expfreeze = "expfreeze", -- shop audit 2026-12-15 (P3): the Monk of Oblivion's EXP freeze window
 	angler = "angler", -- owner 2026-12-15: the Master Angler's rods (AnglerController registers the window)
 }
 
@@ -153,7 +157,7 @@ local function heal(npcId: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke("HealMe", npcId)
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("potion")
 			Toast.push(Text.now("heal.done"), "success")
 		else
 			Toast.push(Text.now(err or "error.internal"), "error")
@@ -195,7 +199,7 @@ end
 
 -- Owner 2026-12-11: the Monk of Oblivion's timed EXP freeze: each option (Config.ExpFreeze.options) asks with its time and
 -- price (Logic/ExpFreeze; while frozen it adds to the time left), "off" ends the freeze early for free; the server checks
--- again and takes the gold.
+-- again and takes the gold. Shop audit 2026-12-15 (P3): asked from the freeze window (UI/Screens/ExpFreezeWindow).
 local function expFreeze(npcId: string, optionId: string)
 	local now = Clock.now()
 	local left =
@@ -216,7 +220,7 @@ local function expFreeze(npcId: string, optionId: string)
 			OnConfirm = function(): (boolean, string?)
 				local done, failure = Net.Invoke("UnfreezeExp", npcId)
 				if done then
-					Sounds.play("levelUp")
+					Sounds.play("success")
 					return true, nil
 				end
 				return false, Text.now(failure or "error.internal")
@@ -317,10 +321,6 @@ function NpcController.OpenService(service: string)
 	elseif service == "expreset" then
 		WindowManager.Close("npc")
 		expReset(npcId)
-		return
-	elseif string.sub(service, 1, 10) == "expfreeze:" then
-		WindowManager.Close("npc")
-		expFreeze(npcId, string.sub(service, 11))
 		return
 	elseif service == "arenashop" or service == "arena" then
 		-- S128: the arena window at the Arena Master (the shop's buttons work), "arenashop" on the shop tab; it closes
@@ -500,8 +500,29 @@ local function decorate(model: Model)
 	name.FontFace = Theme.Fonts.BodyBold
 	PlateStyle.name(name)
 	name.Parent = gui
+	-- shop audit 2026-12-15 (P1): what the NPC sells, small under its name ("Mikstury", "Kamienie teleportu")
+	local offer: TextLabel? = nil
+	if def.offer then
+		gui.Size = UDim2.fromOffset(280, 80)
+		local line = Instance.new("TextLabel")
+		line.Name = "Offer"
+		line.Position = UDim2.fromOffset(0, 56)
+		line.Size = UDim2.new(1, 0, 0, 20)
+		line.Text = Text.now(`npc.{def.id}.offer`)
+		line.BackgroundTransparency = 1
+		line.TextSize = Theme.TextSize.Small
+		line.FontFace = Theme.Fonts.BodyBold
+		line.TextColor3 = Theme.Brass.Bright
+		line.TextStrokeColor3 = Theme.Shade
+		line.TextStrokeTransparency = 0.2
+		line.Parent = gui
+		offer = line
+	end
 	scope:Observer(Text.Lang):onChange(function()
 		name.Text = Text.now(def.nameKey)
+		if offer then
+			offer.Text = Text.now(`npc.{def.id}.offer`)
+		end
 	end)
 	figures[def.id] = { model = model, gui = gui, prompt = nil, physics = {} }
 	if def.decoration then
@@ -561,6 +582,14 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "shop",
 		titleKey = "window.shop.title",
+		-- shop audit 2026-12-15 (P1): named by what this NPC's shop sells ("Mikstury"), "Sklep" without a name
+		title = function(use: Fusion.Use): string
+			local def = Npcs.get(use(NpcController.Current) or "")
+			local key = if def and def.shop then `shop.name.{def.shop}` else nil
+			return if key and Locale.has(key, use(Text.Lang))
+				then Text.get(use, key)
+				else Text.get(use, "window.shop.title")
+		end,
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return ShopWindow(s, {
@@ -575,7 +604,7 @@ local function registerWindows()
 		titleKey = "window.deposit.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
-			return DepositWindow(s)
+			return DepositWindow(s, { ShowModal = WindowManager.ShowModal })
 		end,
 	})
 	WindowManager.Register({
@@ -659,6 +688,29 @@ local function registerWindows()
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return PortalShopWindow(s, { NpcId = NpcController.Current, ShowModal = WindowManager.ShowModal })
+		end,
+	})
+	-- shop audit 2026-12-15 (P3): the Monk of Oblivion's EXP freeze (each purchase and the unfreezing ask first)
+	WindowManager.Register({
+		id = "expfreeze",
+		titleKey = "expfreeze.window.title",
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
+		build = function(s)
+			return ExpFreezeWindow(s, {
+				NpcId = NpcController.Current,
+				Buy = function(optionId: string)
+					local npcId = Fusion.peek(NpcController.Current)
+					if npcId then
+						expFreeze(npcId, optionId)
+					end
+				end,
+				Unfreeze = function()
+					local npcId = Fusion.peek(NpcController.Current)
+					if npcId then
+						expFreeze(npcId, "off")
+					end
+				end,
+			})
 		end,
 	})
 	-- owner 2026-12-15: the Master Angler's rods and upgrades

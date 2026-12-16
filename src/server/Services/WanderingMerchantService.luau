@@ -3,7 +3,7 @@
 -- Every world server reads the visit from the clock (no messages between servers): while a visit runs, Radoslav's
 -- figure (NpcService.PlaceAt, Data/Npcs.WANDERER) and his caravan (a covered wagon and a pack mule, procedural; a model
 -- ReplicatedStorage.Assets.Npcs.wanderer_caravan replaces it when the owner adds one) stand on the visit's spot; the
--- chat and the banner announce him 10 and 1 min before, on arrival, 5 min before he leaves and when he is gone. The
+-- banner announces him 10 min before and on arrival (audit R01 P4: Data.schedule.banners; was 5 banners; the arrival names the visit's rarity, shops audit P2). The
 -- map and the window compute the same visit themselves. One purchase: the visit runs, near him, Logic.canBuy (the
 -- window's rule), room in the backpack; then, without a yield, the gold or the marks and the visit's counter go and the
 -- goods come. Owner 2026-10-31 (Data/Binding): gold buys free goods and gear that binds on equip, marks buy materials
@@ -30,6 +30,7 @@ local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
 local Npcs = require(Shared.Data.Npcs)
+local Rarities = require(Shared.Data.Rarities)
 local Rng = require(Shared.Logic.Rng)
 local Types = require(Shared.Types)
 local WanderingMerchant = require(Shared.Logic.WanderingMerchant)
@@ -335,16 +336,40 @@ local function mapArg(visit: WanderingMerchant.Visit): string
 	return if map then "@" .. map.nameKey else visit.spot.map
 end
 
+-- The visit's rarity as an announcement argument (audit P2; NotificationController resolves "@key" and { key, args }).
+local function rareArg(visit: WanderingMerchant.Visit): any
+	local rare = WanderingMerchant.rareOf(visit.index)
+	if rare.kind == "gear" then
+		local rarity = Rarities.get(rare.rarity or Rarities.HEROIC)
+		local slot = if rare.slot == "ring" then "ring1" else rare.slot or "weapon"
+		return { key = "wanderer.rareGear", args = { rarity = "@" .. rarity.nameKey, slot = `@slot.{slot}` } }
+	elseif rare.kind == "dye" then
+		return `@cosmetic.{rare.id}`
+	end
+	return `#item:{rare.id}:0`
+end
+
 local function announce(crossing: WanderingMerchant.Crossing)
 	local visit = crossing.visit
-	local args = {
+	local args: { [string]: any } = {
 		place = placeArg(visit),
 		map = mapArg(visit),
 		min = math.floor((crossing.before or 0) / 60),
 		stay = math.floor(Data.schedule.duration / 60),
 		left = math.floor(Data.schedule.leaving / 60),
 	}
+	if crossing.kind == "left" then
+		-- audit P1: where and in how long he stops next
+		local nextVisit = WanderingMerchant.nextVisit(visit.endsAt)
+		args.place = placeArg(nextVisit)
+		args.map = mapArg(nextVisit)
+		args.min = math.floor((nextVisit.startsAt - visit.endsAt) / 60)
+	end
 	AnnounceService.Server(`wanderer.announce.{crossing.kind}`, args)
+	if crossing.kind == "arrive" then
+		-- audit P2: the rarity of the stop in its own banner right after the arrival
+		AnnounceService.Server("wanderer.announce.rare", { rare = rareArg(visit) })
+	end
 end
 
 local function maxStack(id: string): number
@@ -368,7 +393,7 @@ local function buy(player: Player, key: string, amount: number): (boolean, strin
 	if InventoryService.IsTradeLocked(player) then
 		return false, "trade.error.locked"
 	end
-	local offer = WanderingMerchant.offerOf(visit.index, key)
+	local offer = WanderingMerchant.offerOf(visit.index, key, char.level)
 	local marksState = Contracts.stateOf(char.quests)
 	local account = PlayerStateService.Get(player, { "account" })
 	local owned = if type(account) == "table" and type(account.cosmetics) == "table"
@@ -381,7 +406,7 @@ local function buy(player: Player, key: string, amount: number): (boolean, strin
 		bought = char.wanderer,
 		owned = owned,
 	}
-	local ok, err = WanderingMerchant.canBuy(offer, visit.index, visit.band, buyer, char.class, amount)
+	local ok, err = WanderingMerchant.canBuy(offer, visit.index, buyer, char.class, amount)
 	if not ok or not offer then
 		return false, err
 	end
@@ -398,8 +423,9 @@ local function buy(player: Player, key: string, amount: number): (boolean, strin
 		stack.ns = true -- bought goods never turn into gold through a merchant (ItemValue.canSell)
 		table.insert(items, stack)
 	elseif offer.kind == "gear" then
-		local ilvl = WanderingMerchant.ilvlOf(visit.band, char.level)
-		local defId = WanderingMerchant.pickGear(offer, ilvl, char.class, rng)
+		-- audit P4: the visit's base the window showed; only the bonus lines are rolled now
+		local ilvl = WanderingMerchant.ilvlOf(char.level)
+		local defId = WanderingMerchant.baseOf(visit.index, offer, char.level, char.class)
 		if not defId then
 			log:warn("no gear of slot %s at ilvl %d for %s", tostring(offer.slot), ilvl, char.class)
 			return false, "wanderer.error.unavailable"
@@ -415,7 +441,7 @@ local function buy(player: Player, key: string, amount: number): (boolean, strin
 		return false, "inventory.full"
 	end
 	-- no yield from here: the price and the visit's counter, then the goods
-	local cost = WanderingMerchant.priceOf(offer, char.level, visit.band, char.class) * amount
+	local cost = WanderingMerchant.priceOf(offer, char.level, char.class) * amount
 	if offer.currency == "marks" then
 		PlayerStateService.Set(player, { "character", "quests", "contract", "marks" }, marksState.marks - cost)
 	else

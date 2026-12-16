@@ -1033,7 +1033,7 @@ T.describe("Wiki export: items and monsters (S68)", function()
 				named += 1
 			end
 		end
-		T.expect(named).toBe(22) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate
+		T.expect(named).toBe(24) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate; boss świata P5: + ring, amulet
 	end)
 
 	T.it("keeps weights, node hooks and cap references out and lists four markers", function()
@@ -1485,9 +1485,11 @@ T.describe("Wiki export: mounts (S97)", function()
 			T.expect(ids[id]).toBe(true)
 		end
 		T.expect(ids.mount_royal).toBe(nil)
-		T.expect(#d.mounts.levels).toBe(MountConfig.maxLevel)
+		-- 2026-12-15: every tier's levels
+		T.expect(#d.mounts.levels).toBe(MountConfig.maxLevel * 5)
 		T.expect(d.mounts.levels[1].gold).toBe(nil)
 		T.expect(d.mounts.levels[2].gold ~= nil).toBe(true)
+		T.expect(d.mounts.levels[#d.mounts.levels].speedMul).toBe(2.75)
 		local text = result.files["wiki/src/data/mounts.json"]
 		for _, key in { '"productId"', '"robux"', '"enabled"', '"price"', '"product"', "mount_royal" } do
 			T.expect(string.find(text, key, 1, true)).toBe(nil)
@@ -1559,7 +1561,7 @@ T.describe("Wiki export: rankings (S125)", function()
 			T.expect({ b.id, #b.rows }).toEqual({ b.id, 0 })
 			T.expect({ b.id, type(b.name.pl), type(b.name.en) }).toEqual({ b.id, "string", "string" })
 		end
-		for _, id in { "level", "level_mage", "exp_week", "guild", "hof_cleric" } do
+		for _, id in { "level", "level_mage", "week", "guild_week", "hof_cleric" } do
 			T.expect({ id, ids[id] }).toEqual({ id, true })
 		end
 		local text = result.files["wiki/src/data/rankings.json"]

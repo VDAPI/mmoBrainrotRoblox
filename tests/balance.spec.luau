@@ -532,7 +532,7 @@ T.describe("Balance: world boss (S149)", function()
 			"S149.hrimvald.faster20",
 			"S149.hrimvald.faster15@nodes",
 			"S149.hrimvald.faster20@nodes",
-			"S149.hrimvald.five.loses",
+			"S149.hrimvald.five.wins",
 			"S149.hrimvald.split.empty",
 			"S149.hrimvald.loot.Warrior",
 			"S149.hrimvald.loot.Hunter",
@@ -1875,35 +1875,32 @@ T.describe("Skill model (S85)", function()
 			for _, classId in B.CLASSES do
 				for _, build in SkillModel.builds(classId) do
 					local at100 = SkillModel.character(build, 100)
-					-- drzewka 2.0: a tree node costs `cost` points per rank, so canBuy counts ranks, not points
-					local ranks = 0
-					for _, rank in at100.character.path.nodes do
-						ranks += rank
-					end
-					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= ranks then
+					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= at100.spent then
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
-					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0: a tree
-					-- class picks its direction with the first trunk point (layout.chooseLevel, 10)
-					local dir19 = if Paths.treeOf(classId) then build.pathId or Paths.pathsOf(classId)[1].id else nil
-					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(dir19)
+					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0 (a TreeDef
+					-- class, Hunter A P6a): the first trunk point picks the direction for good
+					local tree = Paths.treeOf(classId) ~= nil
+					local early = if tree then build.pathId or Paths.pathsOf(classId)[1].id else nil
+					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(early)
 					local at20 = SkillModel.character(build, 20)
-					if at20.spent ~= Paths.pointsAt(20) and #at20.unbought == 0 then
+					-- a TreeDef rank costs node.cost: up to cost - 1 points may wait for the next node
+					local slack = if tree then 7 else 0
+					if Paths.pointsAt(20) - at20.spent > slack and #at20.unbought == 0 then
 						error(`{classId} {build.key}: {at20.spent} of {Paths.pointsAt(20)} at 20 without a reason`, 0)
 					end
 					if build.base then
-						-- drzewka 2.0: a tree class's base plays its first direction (no direction for an old class)
-						local own = if Paths.treeOf(classId) then Paths.pathsOf(classId)[1].id else nil
-						T.expect(Paths.mainOf(at20.character)).toBe(own)
-						local rows = SkillModel.BASE[classId].rows
-						local tree = Paths.treeOf(classId) ~= nil
+						T.expect(Paths.mainOf(at20.character)).toBe(early)
+						local spec = SkillModel.BASE[classId]
+						local rows = spec.rows
 						for nodeId in at100.character.path.nodes do
 							local _, path, row = Paths.findNode(nodeId)
-							-- drzewka 2.0: a tree class's base is its first direction's trunk (SkillModel.TREE_BASE_LEVEL)
+							-- drzewka 2.0: a tree class's base may reach its trunk rows up to spec.treeLevel (Mage)
 							local over = if tree
+									and spec.treeLevel
 									and path
 									and row
-								then (path :: any).rows[row].level > SkillModel.TREE_BASE_LEVEL
+								then (path :: any).rows[row].level > spec.treeLevel
 								else (row or 99) > rows
 							if over then
 								error(`{classId} base buys {nodeId} in row {row}`, 0)
@@ -2883,15 +2880,17 @@ end)
 -- S97 (DESIGN-15 §2): mount upgrades priced against the level income of the S84 model, parts that really drop near the
 -- step's level, rare flat boss mounts. Always asserted.
 T.describe("S97 mounts", function()
-	T.it("prices every upgrade at 0.3-1.0 of a level's income and 4-8 levels in all", function()
-		local total = 0
-		local lastGold, lastLevel = 0, Config.Mount.minLevel
+	-- 2026-12-15 (tiers, LICZBY §4): every step of every tier 0.3-1.0 of a level's income, 1.5-4 levels per tier
+	T.it("prices every upgrade at 0.3-1.0 of a level's income and 1.5-4 levels per tier", function()
+		local totals: { [number]: number } = {}
+		local lastGold: { [number]: number } = {}
+		local lastLevel: { [number]: number } = {}
 		for _, row in B.mountUpgrades() do
-			T.expect(row.share).toBeBetween(0.3, 1.0)
-			T.expect(row.gold > lastGold).toBe(true)
-			T.expect(row.level >= lastLevel and row.level <= 95).toBe(true)
-			lastGold, lastLevel = row.gold, row.level
-			total += row.share
+			T.expect({ row.tier, row.to, row.share >= 0.3 and row.share <= 1.0 }).toEqual({ row.tier, row.to, true })
+			T.expect(row.gold > (lastGold[row.tier] or 0)).toBe(true)
+			T.expect(row.level >= (lastLevel[row.tier] or Config.Mount.minLevel) and row.level <= 100).toBe(true)
+			lastGold[row.tier], lastLevel[row.tier] = row.gold, row.level
+			totals[row.tier] = (totals[row.tier] or 0) + row.share
 			for _, m in row.mats do
 				local item = Items.get(m.id)
 				T.expect(item ~= nil and item.category == "material").toBe(true)
@@ -2906,14 +2905,17 @@ T.describe("S97 mounts", function()
 				T.expect(m.kills < math.huge).toBe(true)
 			end
 		end
-		T.expect(total).toBeBetween(4, 8)
+		for tier, total in totals do
+			T.expect({ tier, total >= 1.5 and total <= 4 }).toEqual({ tier, true })
+		end
 	end)
 
-	T.it("drops boss mounts in 30-200 kills, rarer for later bosses", function()
+	T.it("drops boss mounts in 30-200 kills, rarer for later bosses, sure by twice the average", function()
 		local last = 0
 		for _, row in B.mountDrops() do
 			T.expect(row.kills).toBeBetween(30, 200)
 			T.expect(row.kills >= last).toBe(true)
+			T.expect(row.pity).toBe(math.ceil(2 * row.kills - 1e-9))
 			last = row.kills
 		end
 	end)
@@ -2951,14 +2953,16 @@ T.describe("Login reward (S100)", function()
 	local Blessings = require("../src/shared/Data/Blessings")
 	local LEVELS = { 10, 20, 30, 45, 60, 70, 85, 99 }
 
-	T.it("T-LR1/T-LR2: a week is 0.15-0.6 h of income, a day 1-6 at most 0.12 h, day 7 at most 0.2 h", function()
+	-- powroty 2026-12-15 (audit: "a reward on 80 is not felt"): two Great potions of each kind from 70 and the flame's
+	-- gold (+20% at most, in the model) put the dearest day 1-6 at 0.16 h (Mage 80, day 5); the cap went 0.12 -> 0.17.
+	T.it("T-LR1/T-LR2: a week is 0.15-0.6 h of income, a day 1-6 at most 0.17 h, day 7 at most 0.2 h", function()
 		for _, c in B.CLASSES do
 			for _, L in LEVELS do
 				local s = B.loginShare(c, L)
 				if s.weekShare < 0.15 or s.weekShare > 0.6 then
 					error(`T-LR1 {c} L{L}: week {s.weekShare} h of income`, 0)
 				end
-				if s.maxDay16 > 0.12 then
+				if s.maxDay16 > 0.17 then
 					error(`T-LR2 {c} L{L}: a day 1-6 is {s.maxDay16} h of income`, 0)
 				end
 				if s.day7 > 0.2 then
@@ -3002,10 +3006,12 @@ T.describe("Login reward (S100)", function()
 		end
 	end)
 
-	T.it("T-LR5: the chest's Heroics are at most 5% of the D5 floor over a week of play", function()
+	-- start-R02 (owner 2026-12-15): the day 7 chest is always Heroic (the week's goal), so the cap is 30% (was 5%)
+	T.it("T-LR5: the chest's Heroics are at most 30% of the D5 floor over a week of play", function()
 		local chest = B.loginChest()
 		T.expect(chest.heroic + chest.unique).toBeNear(1, 1e-9)
-		T.expect(chest.heroicShare <= 0.05).toBe(true)
+		T.expect(chest.heroic >= 1 - 1e-9).toBe(true)
+		T.expect(chest.heroicShare <= 0.3).toBe(true)
 		print(
 			string.format(
 				"login chest: %.2f Heroic (%.1f%% of D5) and %.2f Unique (%.1f%%) a week",
@@ -3203,30 +3209,26 @@ T.describe("Balance: GLOBAL_REPORT_ONLY keys", function()
 	end)
 end)
 
--- S151 (docs/DESIGN.md §20b, F4): achievement gold stays under 5% of the gold of the band it is earned in (only level
--- achievements up to 20 pay gold, so the 1-20 economy of every class is the band); the Dragon Shard sum within the
--- budget (the economy side of tests/achievements.spec).
-T.describe("Achievements (S151)", function()
+-- powroty/kronika (replaces S151's gold and shard check): the deeds of the Kronika and its Glory milestones give no
+-- gold, no Dragon Shards and no power, only a title or a cosmetic (the economy side of tests/achievements.spec).
+T.describe("Kronika Czynów (powroty)", function()
 	local AchData = require("../src/shared/Data/Achievements")
-	local Achievements = require("../src/shared/Logic/Achievements")
 
-	T.it("gold of achievements stays under 5% of the band's gold, shards within the budget", function()
-		local gold = 0
+	T.it("deeds and milestones reward only a title or a cosmetic", function()
+		local function only(id: string, reward: any)
+			local keys: { string } = {}
+			for k in reward do
+				table.insert(keys, k)
+			end
+			table.sort(keys)
+			T.expect({ id, #keys == 1 and (keys[1] == "title" or keys[1] == "cosmetic") }).toEqual({ id, true })
+		end
 		for _, def in AchData.list do
-			local g = (def.reward and def.reward.gold) or 0
-			if g > 0 then
-				T.expect({ def.id, def.counter, def.goal <= 20 }).toEqual({ def.id, "level", true })
-				gold += g
-			end
+			only(def.id, def.reward)
 		end
-		for _, classId in B.CLASSES do
-			local income = 0
-			for _, row in B.economy(classId, 20).rows do
-				income += row.income
-			end
-			T.expect({ classId, gold <= 0.05 * income }).toEqual({ classId, true })
+		for _, m in AchData.GLORY do
+			only(m.id, m.reward)
 		end
-		T.expect(Achievements.shardTotal() <= Config.Achievements.shardBudget).toBe(true)
 	end)
 end)
 
@@ -3260,4 +3262,25 @@ T.describe("Energy potions matter (S158)", function()
 			end
 		end
 	end)
+end)
+
+-- drzewka 2.0 (owner 2026-12-16): Last Drop stays; with it the mana comes back in combat only from Evocation and
+-- Recoup, so T-SK4 of the Executor boss build (Last Drop from 72) counts those two and is finite.
+T.describe("Drzewka 2.0 Mage: Last Drop T-SK4", function()
+	T.it(
+		"the Executor boss build with Last Drop has a finite T-SK4: mana comes only from Evocation and Recoup",
+		function()
+			-- owner 2026-12-16: T-SK4 of a Last Drop build counts the returns of Evocation and Recoup (not infinity);
+			-- the arcanistBoss T-SK4 rows stay report-only (DECYZJE "Drzewka 2.0 Mag: decyzje właściciela")
+			local SkillModel = (require :: any)("./SkillModel")
+			local build = SkillModel.build("arcanist.arcanistBoss", "Mage")
+			for _, L in { 72, 84, 100 } do
+				T.expect({ L, SkillModel.character(build, L).character.path.nodes.arcanist_lastDrop }).toEqual({ L, 1 })
+				local m = SkillModel.metrics(build, L)
+				T.expect({ L, m.regen }).toEqual({ L, 0 })
+				T.expect({ L, m.returns > 0 }).toEqual({ L, true })
+				T.expect({ L, m.tsk4 > 0 and m.tsk4 < math.huge }).toEqual({ L, true })
+			end
+		end
+	)
 end)

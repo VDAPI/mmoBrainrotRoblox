@@ -5,6 +5,8 @@
 -- the "!" badge and a slowly pulsing brass frame; the tooltip names the tier with the points of the current tier. Opens
 -- the season pass window (SeasonController); C and the game menu's tile open it at any time.
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): "<season> · 12/30".
+-- powroty/przepustka 2026-12-15: a thin brass line under the button fills with the points of the current tier (after
+-- the last tier: of the next season star), and the tooltip adds the week's challenges.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -66,6 +68,9 @@ local function SeasonButton(scope: Scope, props: Props): Instance
 				})
 			)
 		end
+		if v.mode == "running" and #v.challenges > 0 then
+			table.insert(lines, `{Text.get(use, "season.tab.challenges")} {v.weekDone}/{#v.challenges}`)
+		end
 		local n = SeasonView.claimCount(v)
 		if n > 0 then
 			table.insert(lines, Text.get(use, "season.button.claim", { n = n }))
@@ -87,6 +92,34 @@ local function SeasonButton(scope: Scope, props: Props): Instance
 				Tooltip = tooltip,
 				Badge = badge,
 				OnClick = props.Open,
+			}),
+			-- the progress of the current tier (or of the next star)
+			scope:New("Frame")({
+				Name = "Progress",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 1, 2),
+				Size = UDim2.new(1, -8, 0, 4),
+				BackgroundColor3 = Theme.Resource.Track,
+				BorderSizePixel = 0,
+				Visible = scope:Computed(function(use): boolean
+					return use(view).mode == "running"
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+					scope:New("Frame")({
+						Name = "Fill",
+						Size = scope:Computed(function(use): UDim2
+							local v = use(view)
+							local ratio = if v.maxed
+								then v.starProgress / Seasons.STARS.points
+								else v.progress / Seasons.TIER_POINTS
+							return UDim2.fromScale(math.clamp(ratio, 0, 1), 1)
+						end),
+						BackgroundColor3 = Theme.Brass.Bright,
+						BorderSizePixel = 0,
+						[Children] = { scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }) },
+					}),
+				},
 			}),
 			scope:New("Frame")({
 				Name = "Glow",

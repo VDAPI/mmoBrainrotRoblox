@@ -15,6 +15,7 @@ local Chill = require("./Chill")
 local Combat = require("../Data/Combat")
 local Config = require("../Config")
 local Crossbow = require("./Crossbow")
+local HealerTrunk = require("./HealerTrunk")
 local LevelCurves = require("./LevelCurves")
 local Locale = require("../Util/Locale")
 local PathsData = require("../Data/Paths")
@@ -180,13 +181,14 @@ local NUMERIC_FIELDS = {
 -- The skill as it works at `rank` (ROZWOJ 2.7). Sources in order: breakpoint 5, breakpoint 10 (chosen option, A
 -- without a choice), then `mods` (modify nodes, row order). Rules: `values` add to the current value (the base scales
 -- once), `add` sums, `mul` multiplies, `effect` / `selfEffect` / `allyEffect` go to the effects / selfEffects /
--- allyEffects lists, every other key: the later source wins. `add.effectDuration` lengthens every effect of the
+-- allyEffects lists, `lingering` of one kind merges (% added, the longer time), every other key: the later source wins. `add.effectDuration` lengthens every effect of the
 -- skill (effects, selfEffects, allyEffects; S75), `add.<kind>Duration` only the `effects` of that kind (S75).
 -- S78: an effect deeply equal to one already on its list is not added again (values were summed).
 -- S76: `finisher` merges into def.finisher (each source overrides the fields it gives); castTime stays >= 0.
--- `enabled = false` (or Config.Skills.breakpoints off) drops the breakpoints, not the mods. `rank` comes from the
--- character level (S56); consumers call it through Logic/Paths.effectiveFor (choices = path.bp, mods =
--- Paths.skillMods). Never mutates the data; with no source returns the def itself.
+-- Kapłan A (Z): `scale` multiplies a values field after all of that (factors of several sources multiply; a field the
+-- skill lacks stays absent). `enabled = false` (or Config.Skills.breakpoints off) drops the breakpoints, not the mods.
+-- `rank` comes from the character level (S56); consumers call it through Logic/Paths.effectiveFor (choices = path.bp,
+-- mods = Paths.skillMods). Never mutates the data; with no source returns the def itself.
 function Skills.effective(
 	skill: SkillDef,
 	rank: number,
@@ -212,6 +214,7 @@ function Skills.effective(
 	local addDuration = 0
 	local addKind: { [string]: number } = {}
 	local jumps = 0
+	local scales: { [string]: number } = {} -- Kapłan A (Z): scale, multiplied over every source
 	local none: { [string]: number } = {}
 	-- S78: identical effects from several sources merge: their values were already summed (ROZWOJ 2.7)
 	local function addEffect(list: { SkillData.SkillEffect }, effect: SkillData.SkillEffect)
@@ -254,6 +257,9 @@ function Skills.effective(
 			-- ROZWOJ 2.7: every change adds to the current value (the base scales once)
 			def.values[field] = Skills.valueAt(def, field, rank) + amount
 		end
+		for field, factor in bp.scale or none do
+			scales[field] = (scales[field] or 1) * factor
+		end
 		for key, v in bp :: any do
 			if key == "effect" then
 				addEffect(effects, v)
@@ -267,13 +273,29 @@ function Skills.effective(
 					merged[field] = x
 				end
 				def.finisher = merged
-			elseif key ~= "add" and key ~= "mul" and key ~= "values" then
+			elseif key == "cleanse" then
+				-- Cleric A G1 (Clean Touch): counts add up, a full cleanse (true) wins
+				behaviour.cleanse = HealerTrunk.mergeCleanse(behaviour.cleanse, v)
+			elseif key == "lingering" and behaviour.lingering and behaviour.lingering.kind == v.kind then
+				-- drzewka 2.0: two zones of one kind (Cataclysm 10A and Skyfire) are one zone: % added, the longer time,
+				-- the later source's other fields (Skyfire's pull); else the later 10A would be dead with the node
+				local merged = table.clone(v)
+				merged.pct = (behaviour.lingering.pct or 0) + (v.pct or 0)
+				merged.duration = math.max(behaviour.lingering.duration or 0, v.duration or 0)
+				behaviour.lingering = merged
+			elseif key ~= "add" and key ~= "mul" and key ~= "values" and key ~= "scale" then
 				behaviour[key] = v -- later wins: breakpoint 5, breakpoint 10, nodes by row
 			end
 		end
 	end
 	if jumps ~= 0 then
 		def.values.jumps = Skills.valueAt(def, "jumps", rank) + jumps
+	end
+	-- Kapłan A (Z, keystone drawbacks): `scale` multiplies a values field after every addition (heal x0.6)
+	for field, factor in scales do
+		if def.values[field] ~= nil then
+			def.values[field] = Skills.valueAt(def, field, rank) * factor
+		end
 	end
 	-- S75: add.effectDuration lengthens every list (the self and party copies last as long as the skill);
 	-- add.<kind>Duration only `effects` of that kind
@@ -891,14 +913,20 @@ local BEHAVIOUR_ARGS = { "poisonStacks", "critCdr", "poisonSpread", "markJump", 
 
 -- S76 (ROZWOJ 16.5): pull radius of a skill after Skills.effective: the breakpoint's `pull` overrides the skill's; a
 -- number is the radius, true the skill's radius; 0 = no pull. Skills/Context.pull and descriptions read it.
+-- Kapłan A (pakiet C, Pull): the breakpoint's `pullReach` pulls from the skill's radius + pullReach (the larger wins).
 function Skills.pullRadius(def: SkillDef, behaviour: Behaviour?): number
 	local spec: any = if behaviour and behaviour.pull ~= nil then behaviour.pull else def.pull
+	local radius = 0
 	if spec == true then
-		return def.radius or 0
+		radius = def.radius or 0
 	elseif type(spec) == "number" then
-		return spec
+		radius = spec
 	end
-	return 0
+	local reach = if behaviour then behaviour.pullReach else nil
+	if reach and reach > 0 then
+		radius = math.max(radius, (def.radius or 0) + reach)
+	end
+	return radius
 end
 
 -- Options of a description: `level` = character level (default: the level the rank unlocks at, as on the wiki);

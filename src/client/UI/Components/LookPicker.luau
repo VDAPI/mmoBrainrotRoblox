@@ -55,6 +55,8 @@ export type Props = {
 	-- owner 2026-12-11: the body silhouettes, sliders and reset greyed out (the Roblox avatar is worn: they would not
 	-- change it), with one short line saying why
 	BodyLocked: Fusion.UsedAs<boolean>?,
+	-- start-R02 kreator (P9): what "Default" brings back (the creator: the class's starting look; default the game's)
+	Default: Fusion.UsedAs<any>?,
 }
 
 local TILE = Theme.Size.MinTouch
@@ -726,7 +728,8 @@ local function LookPicker(scope: Scope, props: Props): Instance
 						Text = Text.T(scope, "look.default"),
 						OnClick = function()
 							memory.hairColor = nil
-							props.Look:set(CharacterLook.normalize(ClassLooks.DEFAULT_LOOK))
+							local default = if props.Default ~= nil then Fusion.peek(props.Default) else nil
+							props.Look:set(CharacterLook.normalize(default or ClassLooks.DEFAULT_LOOK))
 						end,
 					}),
 				},

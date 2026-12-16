@@ -394,12 +394,16 @@ local function reward(run: Run): { [Player]: { any } }
 			LevelService.GiveExp(player, exp, "boss")
 			-- S151: `party` = the winners present (achievements: a won fight in a full party)
 			-- audit lochy 2026-12-15: `feats` = the mastery feats of the fight (Logic/BossFeats, achievements); lochy-R01:
-			-- + the player's own feats (Data/Bosses.feats)
+			-- + the player's own feats (Data/Bosses.feats); powroty/bestiariusz: `seconds` = the quickest fight record
 			local feats = table.clone(run.feats or {})
 			for _, feat in featsOf(run, player, n) do
 				table.insert(feats, feat)
 			end
-			QuestEvents.fire(player, "boss", { bossId = def.id, party = n, feats = feats })
+			QuestEvents.fire(
+				player,
+				"boss",
+				{ bossId = def.id, party = n, feats = feats, seconds = os.clock() - run.startedAt }
+			)
 			SeasonService.Add(player, "boss") -- S152: a won boss fight (Config.Boss.dailyRuns applies)
 			local gold = math.floor(shares[i] * (1 + StatService.GetValue(player, "goldBonus") / 100) + 0.5)
 			local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)

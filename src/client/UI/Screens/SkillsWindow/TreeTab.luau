@@ -84,6 +84,7 @@ local function branchInfo(dirView: any, def: any, branchId: string): any
 					nameKey = b.nameKey or out.nameKey,
 					descKey = b.descKey or out.descKey,
 					glyph = b.glyph or out.glyph,
+					weaponLabel = b.weaponLabel or out.weaponLabel,
 				}
 			end
 		end
@@ -148,9 +149,10 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 		local function nodeWidget(n: TreeLayout.NodeModel, rowDim: boolean, accent: Color3, order: number): Instance
 			local def = Paths.findNode(n.id)
 			local view = TreeLayout.findNode(tree, n.id) or {}
-			local nameKey = (def and def.nameKey) or view.nameKey
+			-- the view's own keys first (PathView.tree, KONTRAKT §5a2), the node data as the fallback
+			local nameKey = view.nameKey or (def and def.nameKey)
 			local name = if nameKey then Text.get(use, nameKey) else n.id
-			local glyph = (def and def.glyph) or view.glyph or "•"
+			local glyph = view.glyph or (def and def.glyph) or "•"
 			local skillId = if def and def.kind == "skill" then def.skill else nil
 			local bought = n.rank > 0
 			local dragId: string? = nil

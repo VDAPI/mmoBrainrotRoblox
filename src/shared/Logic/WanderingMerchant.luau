@@ -3,6 +3,8 @@
 -- every client computes the same visits from the clock (Util/Clock.now) and the same stock from the visit number,
 -- seeded through Logic/Rng, so nothing travels between servers and the window and the map need no remote to know where
 -- he is and what he sells. The purchase rules (WanderingMerchantService and the window) are here too.
+-- Shops audit 2026-12-15: one rarity a stop (P2), the goods follow the buyer's level and the place adds only its local
+-- materials (P3), Heroic / Legendary gear with its base fixed for the visit and the class, shown before buying (P4).
 
 local Data = require("../Data/WanderingMerchant")
 local Items = require("../Data/Items")
@@ -10,8 +12,10 @@ local LoginReward = require("./LoginReward")
 local Loot = require("./Loot")
 local LootRules = require("../Data/LootRules")
 local LootTables = require("../Data/LootTables")
+local Rarities = require("../Data/Rarities")
 local Rng = require("./Rng")
 local Classes = require("../Data/Classes")
+local Types = require("../Types")
 
 export type Spot = Data.Spot
 export type Offer = Data.Offer
@@ -21,7 +25,6 @@ export type Visit = {
 	startsAt: number,
 	endsAt: number,
 	spot: Spot,
-	band: { number }, -- { min, max } character levels of the spot's map
 }
 -- character.wanderer: the purchases of one visit (a counter of another visit starts over)
 export type Bought = { visit: number, counts: { [string]: number } }
@@ -94,10 +97,6 @@ function WanderingMerchant.spotOf(index: number): Spot
 	return spotAt(index, 0)
 end
 
-function WanderingMerchant.bandOf(map: string): { number }
-	return Data.bands[map] or { 1, 100 }
-end
-
 function WanderingMerchant.visit(index: number): Visit
 	local startsAt = WanderingMerchant.startOf(index)
 	local spot = WanderingMerchant.spotOf(index)
@@ -107,7 +106,6 @@ function WanderingMerchant.visit(index: number): Visit
 		startsAt = startsAt,
 		endsAt = startsAt + S.duration,
 		spot = spot,
-		band = WanderingMerchant.bandOf(spot.map),
 	}
 end
 
@@ -131,7 +129,8 @@ function WanderingMerchant.shown(now: number): Visit
 end
 
 -- The announcements due in (from, to], in time order: the warnings before the arrival (`before` = seconds), the
--- arrival, "he packs up" and the departure. A server loop calls it with the previous and the current time, so every
+-- arrival, "he packs up" and the departure, each only when `schedule.banners` shows it (audit R01 P4: the warning
+-- and the arrival). A server loop calls it with the previous and the current time, so every
 -- announcement falls once (also after a frozen server or /time), and a server starting at `now` (from = now) never
 -- repeats missed ones.
 function WanderingMerchant.crossed(from: number, to: number): { Crossing }
@@ -155,7 +154,7 @@ function WanderingMerchant.crossed(from: number, to: number): { Crossing }
 		table.insert(marks, { at = endsAt - S.leaving, kind = "leaving" })
 		table.insert(marks, { at = endsAt, kind = "left" })
 		for _, m in marks do
-			if due(m.at) then
+			if due(m.at) and (S.banners :: any)[m.kind] == true then
 				table.insert(out, { kind = m.kind :: any, visit = WanderingMerchant.visit(index), before = m.before })
 			end
 		end
@@ -163,14 +162,14 @@ function WanderingMerchant.crossed(from: number, to: number): { Crossing }
 	return out
 end
 
--- Draws `count` different pool entries the band reaches (weighted, without repeats).
-local function draw(pool: { Data.PoolEntry }, count: number, band: { number }, rng: Rng.Rng): { Data.PoolEntry }
+-- Draws `count` different pool entries a character of `level` may buy (weighted, without repeats).
+local function draw(pool: { Data.PoolEntry }, count: number, level: number, rng: Rng.Rng): { Data.PoolEntry }
 	local weights: { [string]: number } = {}
 	local byKey: { [string]: Data.PoolEntry } = {}
-	for _, entry in pool do
-		if entry.minLevel <= band[2] then
-			weights[entry.key] = entry.weight
-			byKey[entry.key] = entry
+	for i, entry in pool do
+		if entry.minLevel <= level then
+			weights[tostring(i)] = entry.weight
+			byKey[tostring(i)] = entry
 		end
 	end
 	local out: { Data.PoolEntry } = {}
@@ -201,72 +200,95 @@ local function fromPool(entry: Data.PoolEntry, group: Data.Group, id: string?): 
 	}
 end
 
--- The stock of visit `index` in window order (gear, materials, the dye, consumables); the same on every server.
-local stockCache: { [number]: { Offer } } = {}
-function WanderingMerchant.stock(index: number): { Offer }
-	local hit = stockCache[index]
+local function gearOffer(key: string, slot: string, rarity: number): Offer
+	-- owner 2026-12-11: Legendary chest armour is crafted only (Data/LootRules.craftOnly): a Heroic one instead
+	if LootRules.craftOnly.slots[slot] and rarity >= LootRules.craftOnly.from then
+		rarity = LootRules.craftOnly.from - 1
+	end
+	local price = Data.gear.price[rarity]
+	return {
+		key = key,
+		kind = "gear",
+		group = "gear",
+		slot = slot,
+		rarity = rarity,
+		n = 1,
+		currency = price.currency,
+		price = price.price,
+		perLevel = price.perLevel,
+		minLevel = 1,
+		limit = Data.gear.limit,
+	}
+end
+
+-- The stock of visit `index` for a character of `level`, in window order: the rarity, the gear, the materials (the
+-- local one first), the consumables. The rarity and the gear are the same for every level (and on every server); the
+-- materials and the consumables are drawn among what `level` may buy (audit P3).
+local stockCache: { [string]: { Offer } } = {}
+function WanderingMerchant.stock(index: number, level: number): { Offer }
+	local lvl = math.max(1, math.floor(level))
+	local cacheKey = `{index}:{lvl}`
+	local hit = stockCache[cacheKey]
 	if hit then
 		return hit
 	end
-	local band = WanderingMerchant.bandOf(WanderingMerchant.spotOf(index).map)
 	local rng = Rng.new(Rng.seedOf(`wanderer-stock:{index}:{S.salt}`))
 	local out: { Offer } = {}
 	local slots: { [string]: number } = table.clone(LootTables.bossSlots)
+	-- the rarity of the stop (audit P2)
+	local rareWeights: { [string]: number } = {}
+	for i, entry in Data.rare do
+		rareWeights[tostring(i)] = entry.weight
+	end
+	local rareEntry = Data.rare[tonumber(rng:weighted(rareWeights)) :: number]
+	local rare: Offer
+	if rareEntry.kind == "gear" then
+		local slot = rng:weighted(slots)
+		slots[slot] = nil
+		rare = gearOffer(rareEntry.key, slot, rng:weighted(Data.gear.rareRarity))
+	else
+		local id = if rareEntry.kind == "dye" then rng:pick(Data.dyes) else nil
+		rare = fromPool(rareEntry, "gear", id)
+	end
+	rare.rare = true
+	table.insert(out, rare)
 	for i = 1, Data.gear.count do
 		local slot = rng:weighted(slots)
 		slots[slot] = nil
-		local rarity = rng:weighted(Data.gear.rarity)
-		-- owner 2026-12-11: Legendary chest armour is crafted only (Data/LootRules.craftOnly): a Heroic one instead
-		if LootRules.craftOnly.slots[slot] and rarity >= LootRules.craftOnly.from then
-			rarity = LootRules.craftOnly.from - 1
-		end
-		local price = Data.gear.price[rarity]
-		table.insert(out, {
-			key = `gear{i}`,
-			kind = "gear",
-			group = "gear",
-			slot = slot,
-			rarity = rarity,
-			n = 1,
-			currency = price.currency,
-			price = price.price,
-			perLevel = price.perLevel,
-			minLevel = band[1],
-			limit = Data.gear.limit,
-		})
+		table.insert(out, gearOffer(`gear{i}`, slot, rng:weighted(Data.gear.rarity)))
 	end
-	for _, entry in draw(Data.materials, Data.materialCount, band, rng) do
-		table.insert(out, fromPool(entry, "material"))
+	-- the goods: the place's local material, then the level's materials and consumables
+	local goods = Rng.new(Rng.seedOf(`wanderer-goods:{index}:{S.salt}`))
+	local localPool = Data.localMaterials[WanderingMerchant.spotOf(index).map]
+	if localPool then
+		table.insert(out, fromPool(goods:pick(localPool), "goods"))
 	end
-	table.insert(out, {
-		key = "dye",
-		kind = "dye",
-		group = "dye",
-		id = rng:pick(Data.dyes),
-		n = 1,
-		currency = "gold",
-		price = Data.dyePrice,
-		minLevel = 1,
-		limit = 1,
-	})
-	for _, entry in draw(Data.consumables, Data.consumableCount, band, rng) do
-		local id = if entry.kind == "blessing" then rng:pick(Data.blessingLines) else nil
-		table.insert(out, fromPool(entry, "consumable", id))
+	for _, entry in draw(Data.materials, Data.materialCount, lvl, goods) do
+		table.insert(out, fromPool(entry, "goods"))
 	end
-	-- keep the cache small: only visits near each other are asked for
+	for _, entry in draw(Data.consumables, Data.consumableCount, lvl, goods) do
+		local id = if entry.kind == "blessing" then goods:pick(Data.blessingLines) else nil
+		table.insert(out, fromPool(entry, "goods", id))
+	end
+	-- keep the cache small: only visits near each other (and a few levels) are asked for
 	local cached = 0
 	for _ in stockCache do
 		cached += 1
 	end
-	if cached > 8 then
+	if cached > 32 then
 		table.clear(stockCache)
 	end
-	stockCache[index] = out
+	stockCache[cacheKey] = out
 	return out
 end
 
-function WanderingMerchant.offerOf(index: number, key: string): Offer?
-	for _, offer in WanderingMerchant.stock(index) do
+-- The rarity of visit `index` (the arrival's announcement).
+function WanderingMerchant.rareOf(index: number): Offer
+	return WanderingMerchant.stock(index, 1)[1]
+end
+
+function WanderingMerchant.offerOf(index: number, key: string, level: number): Offer?
+	for _, offer in WanderingMerchant.stock(index, level) do
 		if offer.key == key then
 			return offer
 		end
@@ -274,9 +296,9 @@ function WanderingMerchant.offerOf(index: number, key: string): Offer?
 	return nil
 end
 
--- The item level of gear bought by a character of `level` in `band` (never above the buyer's level when he may buy).
-function WanderingMerchant.ilvlOf(band: { number }, level: number): number
-	return math.clamp(math.floor(level), band[1], band[2])
+-- The item level of gear bought by a character of `level` (audit P3: the buyer's own, never the map's).
+function WanderingMerchant.ilvlOf(level: number): number
+	return math.clamp(math.floor(level), 1, 100)
 end
 
 -- What an item / potion / blessing offer gives per purchase at `level` (nil for gear and the dye).
@@ -297,9 +319,9 @@ function WanderingMerchant.grant(offer: Offer, level: number, classId: string): 
 	return nil
 end
 
--- The price of one purchase of `offer` for a character of `level` and `classId` at a visit of `band` (in the offer's
--- currency, whole and at least 1).
-function WanderingMerchant.priceOf(offer: Offer, level: number, band: { number }, classId: string?): number
+-- The price of one purchase of `offer` for a character of `level` and `classId` (in the offer's currency, whole and
+-- at least 1).
+function WanderingMerchant.priceOf(offer: Offer, level: number, classId: string?): number
 	local price: number
 	if offer.kind == "potion" then
 		local grant = WanderingMerchant.grant(offer, level, classId or "Warrior") :: Grant
@@ -307,7 +329,7 @@ function WanderingMerchant.priceOf(offer: Offer, level: number, band: { number }
 		local unit = if def then def.buyPrice or def.price else 1
 		price = unit * grant.n * (offer.price or 1)
 	elseif offer.perLevel then
-		price = offer.perLevel * WanderingMerchant.ilvlOf(band, level)
+		price = offer.perLevel * WanderingMerchant.ilvlOf(level)
 	else
 		price = offer.price or 1
 	end
@@ -329,13 +351,12 @@ function WanderingMerchant.counted(bought: Bought?, index: number, key: string, 
 	return { visit = index, counts = counts }
 end
 
--- Whether `buyer` may buy `amount` (default 1) of `offer` at visit `index` of `band`; the reason otherwise:
+-- Whether `buyer` may buy `amount` (default 1) of `offer` at visit `index`; the reason otherwise:
 -- "error.badRequest" | "wanderer.error.level" | "wanderer.error.owned" | "wanderer.error.limit" |
 -- "wanderer.error.gold" | "wanderer.error.marks".
 function WanderingMerchant.canBuy(
 	offer: Offer?,
 	index: number,
-	band: { number },
 	buyer: Buyer,
 	classId: string?,
 	amount: number?
@@ -358,7 +379,7 @@ function WanderingMerchant.canBuy(
 	if WanderingMerchant.boughtAt(buyer.bought, index, o.key) + count > o.limit then
 		return false, "wanderer.error.limit"
 	end
-	local total = WanderingMerchant.priceOf(o, buyer.level, band, classId) * count
+	local total = WanderingMerchant.priceOf(o, buyer.level, classId) * count
 	if o.currency == "marks" then
 		if buyer.marks < total then
 			return false, "wanderer.error.marks"
@@ -369,18 +390,41 @@ function WanderingMerchant.canBuy(
 	return true, nil
 end
 
--- The equipment base of a gear offer for `classId` at `ilvl` (an item of the offer's slot the class can use).
-function WanderingMerchant.pickGear(offer: Offer, ilvl: number, classId: string, rng: Rng.Rng): string?
+-- The equipment base of gear offer `offer` of visit `index` for `classId` at `level` (audit P4: the same for the whole
+-- visit, so the window shows it before the purchase): an item of the offer's slot the class can use, else of any boss
+-- slot the class can use (the window names the real item).
+function WanderingMerchant.baseOf(index: number, offer: Offer, level: number, classId: string): string?
 	if offer.kind ~= "gear" or not offer.slot then
 		return nil
 	end
+	local ilvl = WanderingMerchant.ilvlOf(level)
+	local rng = Rng.new(Rng.seedOf(`wanderer-base:{index}:{offer.key}:{classId}:{ilvl}:{S.salt}`))
 	local defId = Loot.pickUsable({ [offer.slot] = 1 }, ilvl, classId, rng)
 	local def = if defId then Items.get(defId) else nil
 	if def and (def.classes == nil or table.find(def.classes, classId) ~= nil) then
 		return defId
 	end
-	-- no base of that slot for the class at this tier: any boss slot the class can use
 	return Loot.pickUsable(LootTables.bossSlots, ilvl, classId, rng)
+end
+
+-- The gear offer's item as the window shows it before the purchase: the visit's base at the buyer's level, its
+-- rarity, no bonus lines (those are rolled on the purchase); nil when there is no base.
+function WanderingMerchant.preview(index: number, offer: Offer, level: number, classId: string): Types.ItemInstance?
+	local defId = WanderingMerchant.baseOf(index, offer, level, classId)
+	if not defId then
+		return nil
+	end
+	return {
+		uid = `preview:wanderer:{offer.key}`,
+		id = defId,
+		rarity = offer.rarity or Rarities.HEROIC,
+		ilvl = WanderingMerchant.ilvlOf(level),
+		bonuses = {},
+		up = 0,
+		bound = false,
+		n = 1,
+		rv = Rarities.RV,
+	}
 end
 
 return WanderingMerchant

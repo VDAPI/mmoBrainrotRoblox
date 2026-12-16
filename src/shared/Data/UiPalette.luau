@@ -182,6 +182,11 @@ UiPalette.announce = {
 	mythicGlow = "#4A0C0A",
 	mythicBase = "#1B1013",
 	mythicText = "#FFD0C8",
+	-- audit R01 P4 (world events): the world events' and the merchant's banner in steel blue, apart from the loot's gold
+	eventGlow = "#16293A",
+	eventBase = "#161B22",
+	eventFrame = "#7FA6C8",
+	eventText = "#D8E7F4",
 	-- S136: the mythic reveal's veil (LegendReveal), the death screen's red glow (Hud/DeathScreen)
 	mythicVeil = "#2A0505",
 	deathGlow = "#3A0D0B",
@@ -212,6 +217,15 @@ UiPalette.medal = {
 	gold = "#E8C25A",
 	silver = "#C9CED6",
 	bronze = "#D69A66", -- the S124 bronze #C48A58 was 4.47:1 on iron.raised
+}
+
+-- powroty/kronika 2026-12-15: the ranks of the Kronika's deeds (the ◆ of a row, the toast's edge, the profile): the
+-- medal colours and an amber legendary, bright on the dark board and on iron.
+UiPalette.deedRank = {
+	bronze = "#D69A66",
+	silver = "#C9CED6",
+	gold = "#E8C25A",
+	legendary = "#FF9F1C",
 }
 
 -- Owner 2026-12-08 (POPRAWKI1 #12, his reference tooltip): the item tooltip is a dark navy panel with a blue frame,
@@ -254,6 +268,16 @@ UiPalette.plate = {
 	elite2 = "#D9A0FF",
 	boss = "#FF9F1C",
 	trail = "#F2E6C9", -- the HP bar's trail fill (a bar, not text)
+}
+
+-- powroty/tytuly 2026-12-15 (audit "osiagniecia" §d): the four title rarities (Data/Titles `rarity`), on the nameplate
+-- (the HUD tile) and in the backpack's title catalog (paper): common cream, rare blue, epic violet, legendary gold
+-- (drawn "◆ Name ◆", Logic/Titles.decorate). A locked title in the catalog is paper.textMuted whatever its rarity.
+UiPalette.titleRarity = {
+	common = "#EFE3C6",
+	rare = "#8EC5FF",
+	epic = "#D2A6FF",
+	legendary = "#F2C14E",
 }
 
 -- S136: NPC quest marks (NpcMarkState): plates, minimap and world map.
@@ -559,6 +583,13 @@ local function buildPairs(): { Pair }
 	for _, key in { "normal", "elite", "elite2", "boss" } do
 		add((UiPalette.plate :: any)[key], hud, UiPalette.MIN_TEXT, `plate.{key} on the HUD tile`)
 	end
+	-- powroty/tytuly 2026-12-15: title rarities on the nameplate and on the catalog's rows (selected = the worn one)
+	for key, hex in UiPalette.titleRarity :: { [string]: string } do
+		add(hex, hud, UiPalette.MIN_TEXT, `titleRarity.{key} on the HUD tile`)
+		for _, bg in { "surface", "raised", "sunken", "selected", "hover" } do
+			add(hex, (paper :: any)[bg], UiPalette.MIN_TEXT, `titleRarity.{key} on paper.{bg}`)
+		end
+	end
 	for key, hex in UiPalette.mark :: { [string]: string } do
 		add(hex, hud, UiPalette.MIN_TEXT, `mark.{key} on the HUD tile`)
 	end
@@ -581,6 +612,12 @@ local function buildPairs(): { Pair }
 		"announce.mythicText on mythicBase"
 	)
 	add(iron.text, UiPalette.announce.legendaryBase, UiPalette.MIN_TEXT, "iron.text on announce.legendaryBase")
+	add(
+		UiPalette.announce.eventText,
+		UiPalette.announce.eventBase,
+		UiPalette.MIN_TEXT,
+		"announce.eventText on eventBase"
+	)
 	add(UiPalette.brass.bright, UiPalette.chat.window, UiPalette.MIN_TEXT, "chat system (brass.bright) on chat.window")
 	-- owner 2026-12-08: the item tooltip's text roles on its panel and on its header box, the frame as an edge
 	local tip = UiPalette.itemTip

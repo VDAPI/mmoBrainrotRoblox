@@ -80,25 +80,25 @@ T.describe("WorldEvents: data", function()
 		T.expect(4).toBe(Rarities.LEGENDARY)
 		-- the chest item binds on pickup: the "reward" source of Data/Binding (owner 2026-10-31)
 		T.expect(require("../src/shared/Logic/Binding").bindsFrom("sword1h_30", "reward", Rarities.UNIQUE)).toBe(true)
-		T.expect(Data.schedule.warn).toBe(120)
+		T.expect(Data.schedule.warn).toBe(300) -- audit R01 P2: 5 min (S101: 2)
 	end)
 end)
 
 T.describe("WorldEvents: schedule", function()
-	T.it("starts 15-35 min after the server and then about every hour", function()
-		for seed = 1, 200 do
-			T.expect(WorldEvents.firstStart(0, Rng.new(seed))).toBeBetween(900, 2100)
-			T.expect(WorldEvents.nextStart(5000, Rng.new(seed))).toBeBetween(5000 + 3000, 5000 + 4200)
-		end
-		local rng = Rng.new(42)
-		local sum = 0
-		for _ = 1, 2000 do
-			sum += WorldEvents.nextStart(0, rng)
-		end
-		T.expect(sum / 2000).toBeNear(3600, 30)
-		T.expect(WorldEvents.nextStart(0, Rng.new(3), 9000)).toBe(9000)
-		T.expect(WorldEvents.nextStart(0, Rng.new(3), 10)).toBe(WorldEvents.nextStart(0, Rng.new(3)))
-		T.expect(WorldEvents.retryAt(100)).toBe(100 + Data.schedule.retry)
+	-- audit R01 P2: the starts themselves are Logic/EventCalendar (tests/eventcalendar.spec)
+	T.it("warns 5 min before and its window covers the warning and the longest kind", function()
+		T.expect(Data.schedule.warn).toBe(300)
+		T.expect(WorldEvents.window(true)).toBe(300 + 900)
+		T.expect(WorldEvents.window(false)).toBe(900)
+	end)
+
+	T.it("concerns characters from notice.below under the event up to maxLevelAbove over it (audit R01 P4)", function()
+		T.expect(WorldEvents.concerns(30, 30)).toBe(true)
+		T.expect(WorldEvents.concerns(30, 20)).toBe(true)
+		T.expect(WorldEvents.concerns(30, 19)).toBe(false)
+		T.expect(WorldEvents.concerns(30, 40)).toBe(true)
+		T.expect(WorldEvents.concerns(30, 41)).toBe(false)
+		T.expect(WorldEvents.concerns(12, 90)).toBe(false)
 	end)
 end)
 

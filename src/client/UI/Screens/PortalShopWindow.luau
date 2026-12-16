@@ -2,13 +2,13 @@
 -- S160k (owner 2026-10-21): the Portal Master's shop (Data/PortalShop): every teleport stone of the game. Logic/
 -- PortalShop.canBuy (the server's own rule) says why a button is off. Buying works only at the Portal Master (the
 -- window opens from his dialog and closes when the player walks away).
--- Owner 2026-12-08 (POPRAWKI1 #6): three ways to buy: for gold and for Dragon Shards (the price of one on the button,
--- the amount picked by the player), and for good for shards (asks first). No free copy for another character: an
--- everlasting stone moves to another character through the deposit.
 -- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/VendorShop
 -- like every NPC that sells items: the stones and the everlasting stones in their own groups; a card's bar takes the
 -- amount (− n + Max); shards are spent only after a question with the total. Owner 2026-12-15 (audit R01 teleporty P2):
--- two stones (Return, Travel) and their everlasting copies, 4 cards in 2 groups (a boss dungeon is a Travel place).
+-- two stones (Return, Travel) and their everlasting copies, a boss dungeon is a Travel place.
+-- Shop audit 2026-12-15 (P4, owner): one card per stone and a switch in the bar, "By the piece / Everlasting": the
+-- whole shelf shows the stones by the piece (gold, bought at once) or their everlasting copies (Dragon Shards, one at a
+-- time, asks first). Shards never buy a stone by the piece any more.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -36,8 +36,13 @@ export type Props = {
 	ShowModal: (spec: Modal.Spec) -> (),
 }
 
--- The shelf's groups in their order: the stones by the piece, their everlasting copies.
-local GROUPS = { "travel", "perm" }
+-- The shelf's one group: the stones (the bar's switch shows them by the piece or everlasting).
+local GROUPS = { "travel" }
+
+-- owner 2026-10-22 (Studio: a price label wrapped): wide enough for the longest label ("Kup na stałe", "Na sztuki ›")
+-- in Small with the button's padding, at every scale (tests/uifit.spec); two of them and the amount leave a phone's
+-- bar its name (GearLayout.vendorBar, tests/gearlayout.spec)
+local BUTTON_WIDTH = 176
 
 local function count(inv: any, itemId: string): number
 	local n = 0
@@ -66,18 +71,20 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 	local gold = State.Value({ "character", "gold" })
 	local inventory = State.Value({ "character", "inventory" })
 	local busy = scope:Value(false)
+	-- the bar's switch: "gold" (stones by the piece) or "perm" (their everlasting copies)
+	local mode = scope:Value("gold")
 
 	local function wallet(): PortalShop.Wallet
 		return { dragonShards = Fusion.peek(shards) or 0, gold = Fusion.peek(gold) or 0 }
 	end
 
-	local function send(entry: Data.Entry, mode: string, n: number, name: string): (boolean, string?)
+	local function send(entry: Data.Entry, how: string, n: number, name: string): (boolean, string?)
 		busy:set(true)
-		local ok, err = Net.Invoke("PortalShopBuy", entry.itemId, mode, n)
+		local ok, err = Net.Invoke("PortalShopBuy", entry.itemId, how, n)
 		busy:set(false)
 		if ok then
-			Sounds.play("levelUp")
-			local key = if mode == "perm" then "portalshop.boughtPerm" else "portalshop.bought"
+			Sounds.play("buy")
+			local key = if how == "perm" then "portalshop.boughtPerm" else "portalshop.bought"
 			Toast.push(Text.now(key, { name = name, n = n }), "success")
 			return true, nil
 		end
@@ -85,38 +92,32 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 		return false, Text.now(err or "error.internal")
 	end
 
-	-- gold buys at once (like any shop), Dragon Shards and the everlasting stone ask first with the total
-	local function buy(entry: Data.Entry, mode: string, n: number, name: string)
+	-- gold buys at once (like any shop), the everlasting stone asks first with its price in shards
+	local function buy(entry: Data.Entry, how: string, n: number, name: string)
 		if Fusion.peek(busy) or Fusion.peek(props.NpcId) ~= Data.NPC then
 			return
 		end
-		local ok, err = PortalShop.canBuy(entry, mode, n, wallet())
+		local ok, err = PortalShop.canBuy(entry, how, n, wallet())
 		if not ok then
 			NetCall.fail(err)
 			return
 		end
-		if mode == "gold" then
+		if how == "gold" then
 			task.spawn(function()
-				local done, why = send(entry, mode, n, name)
+				local done, why = send(entry, how, n, name)
 				if not done then
 					Toast.push(why or Text.now("error.internal"), "error")
 				end
 			end)
 			return
 		end
-		local perm = mode == "perm"
 		props.ShowModal({
-			Title = Text.now(if perm then "portalshop.permTitle" else "portalshop.shardsTitle"),
-			Message = if perm
-				then Text.now("portalshop.permConfirm", { name = name, price = entry.perm })
-				else Text.now(
-					"portalshop.amountShards",
-					{ name = name, n = n, price = PortalShop.price(entry, mode, n) or 0 }
-				),
-			ConfirmText = Text.now(if perm then "portalshop.buyPerm" else "shop.buy"),
+			Title = Text.now("portalshop.permTitle"),
+			Message = Text.now("portalshop.permConfirm", { name = name, price = entry.perm }),
+			ConfirmText = Text.now("portalshop.buyPerm"),
 			CancelText = Text.now("common.cancel"),
 			OnConfirm = function(): (boolean, string?)
-				return send(entry, mode, n, name)
+				return send(entry, how, 1, name)
 			end,
 		})
 	end
@@ -129,86 +130,54 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 		return out
 	end)
 
-	-- owner 2026-10-22 (Studio: "10 szt. · 100 ◆" wrapped, the ◆ alone on a second line): wide enough for the longest
-	-- label ("600 złota/szt.", "Kup na stałe") in Small with the button's padding, at every scale (tests/uifit.spec);
-	-- two of them and the amount leave a phone's bar its name (GearLayout.vendorBar, tests/gearlayout.spec)
-	local buttonWidth = 176
-
 	local entries = scope:Computed(function(use): { VendorShop.Entry }
 		local purse = { dragonShards = use(shards) or 0, gold = use(gold) or 0 }
 		local inv = use(inventory)
 		local locked = use(busy) or use(props.NpcId) ~= Data.NPC
+		local perm = use(mode) == "perm"
+		-- the switch: the bar's first button shows the other way of buying (the picked card stays, its key is the stone)
+		local switch: VendorShop.Action = {
+			Text = Text.get(use, if perm then "portalshop.toPiece" else "portalshop.toPerm"),
+			Variant = "secondary",
+			Width = BUTTON_WIDTH,
+			TextSize = Theme.TextSize.Small,
+			Run = function()
+				mode:set(if Fusion.peek(mode) == "perm" then "gold" else "perm")
+			end,
+		}
 		local out: { VendorShop.Entry } = {}
-		local perms: { VendorShop.Entry } = {}
 		for _, entry in Data.list do
-			-- the stone by the piece: gold or shards, as many as the amount
-			local name = ItemText.get(use, entry.itemId)
-			local carried = count(inv, entry.itemId)
-			local byGold = PortalShop.canBuy(entry, "gold", 1, purse)
-			local byShards = PortalShop.canBuy(entry, "piece", 1, purse)
-			local afford = math.max(math.floor(purse.gold / entry.gold), math.floor(purse.dragonShards / entry.piece))
+			local itemId = if perm then entry.permId else entry.itemId
+			local name = ItemText.get(use, itemId)
+			local carried = count(inv, itemId)
+			local how = if perm then "perm" else "gold"
+			local can = PortalShop.canBuy(entry, how, 1, purse)
 			table.insert(out, {
 				Key = entry.itemId,
 				Group = "travel",
 				Name = name,
-				Price = { currency = "gold", amount = entry.gold },
-				Icon = stoneIcon(entry.itemId),
+				Price = if perm
+					then { currency = "dragon", amount = entry.perm }
+					else { currency = "gold", amount = entry.gold },
+				Icon = stoneIcon(itemId),
 				Badge = if carried > 0 then `×{carried}` else nil,
-				Dim = not byGold and not byShards,
+				Dim = not can,
 				Note = Text.get(use, "portalshop.carry", { n = carried }),
-				Max = Data.MAX_PIECES,
-				Afford = math.clamp(afford, 1, Data.MAX_PIECES),
+				Max = if perm then nil else Data.MAX_PIECES,
+				Afford = if perm then nil else math.clamp(math.floor(purse.gold / entry.gold), 1, Data.MAX_PIECES),
 				Actions = {
+					switch,
 					{
-						Text = Text.get(use, "portalshop.buyGold", { price = entry.gold }),
-						Variant = "secondary",
-						Width = buttonWidth,
+						Text = Text.get(use, if perm then "portalshop.buyPerm" else "shop.buy"),
+						Width = BUTTON_WIDTH,
 						TextSize = Theme.TextSize.Small,
-						Disabled = not byGold or locked,
+						Disabled = not can or locked,
 						Run = function(n: number)
-							buy(entry, "gold", n, name)
-						end,
-					},
-					{
-						Text = Text.get(use, "portalshop.buyShards", { price = entry.piece }),
-						Variant = "secondary",
-						Width = buttonWidth,
-						TextSize = Theme.TextSize.Small,
-						Disabled = not byShards or locked,
-						Run = function(n: number)
-							buy(entry, "piece", n, name)
+							buy(entry, how, if perm then 1 else n, name)
 						end,
 					},
 				},
 			})
-			-- its everlasting copy: one at a time, for shards
-			local permName = ItemText.get(use, entry.permId)
-			local permCarried = count(inv, entry.permId)
-			local byPerm = PortalShop.canBuy(entry, "perm", 1, purse)
-			table.insert(perms, {
-				Key = entry.permId,
-				Group = "perm",
-				Name = permName,
-				Price = { currency = "dragon", amount = entry.perm },
-				Icon = stoneIcon(entry.permId),
-				Badge = if permCarried > 0 then `×{permCarried}` else nil,
-				Dim = not byPerm,
-				Note = Text.get(use, "portalshop.carry", { n = permCarried }),
-				Actions = {
-					{
-						Text = Text.get(use, "portalshop.buyPerm"),
-						Width = buttonWidth,
-						TextSize = Theme.TextSize.Small,
-						Disabled = not byPerm or locked,
-						Run = function()
-							buy(entry, "perm", 1, permName)
-						end,
-					},
-				},
-			})
-		end
-		for _, entry in perms do
-			table.insert(out, entry)
 		end
 		return out
 	end)
@@ -225,10 +194,10 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 		-- one short line (the rules of the pieces and the everlasting stone behind its "i"); away from the Portal
 		-- Master: where to buy
 		Line = scope:Computed(function(use): string?
-			return Text.get(
-				use,
-				if use(props.NpcId) == Data.NPC then "portalshop.intro.short" else "portalshop.atMaster"
-			)
+			if use(props.NpcId) ~= Data.NPC then
+				return Text.get(use, "portalshop.atMaster")
+			end
+			return Text.get(use, if use(mode) == "perm" then "portalshop.intro.perm" else "portalshop.intro.short")
 		end),
 		LineColor = scope:Computed(function(use): Color3?
 			return if use(props.NpcId) == Data.NPC then nil else Theme.Paper.Warning

@@ -31,6 +31,9 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 
+local Clock = require(Shared.Util.Clock)
+local Experiment = require(Shared.Logic.Experiment)
+local Experiments = require(Shared.Data.Experiments)
 local Angler = require(Shared.Logic.Angler)
 local Fish = require(Shared.Data.Fish)
 local Items = require(Shared.Data.Items)
@@ -215,7 +218,7 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 	end
 	reelLook(player, session.at, rarity)
 	log:info("%s caught %s%s", player.Name, shownId, if chest then " + chest" else "")
-	QuestEvents.fire(player, "fish", { fishId = shownId })
+	QuestEvents.fire(player, "fish", { fishId = shownId, chest = chest }) -- chest: a pet treat (PetService)
 	if c.legendary then
 		Net.Fire(player, "Toast", "fish.legendary", { name = `@item.{shownId}.name` }, "success")
 	end
@@ -361,9 +364,13 @@ local function startFishing(player: Player, uid: string, aim: any): (boolean, st
 		session.biteAt = os.clock()
 		PlayerStateService.Set(player, { "fishing", "phase" }, "bite")
 		setLook(player, "bite", session.at, nil)
+		-- alchemia: kociol (2026-12-15): the Angler's Brew widens the zone and slows the marker
+		local char: any = PlayerStateService.GetCharacter(player)
+		local angler =
+			Experiment.isActive(if char then Experiment.sanitize(char.cauldron) else nil, "angler", Clock.now())
 		Net.Fire(player, "FishingBite", session.id, {
-			zone = Angler.zone(session.stats, session.fish),
-			speed = session.fish.speed,
+			zone = Angler.zone(session.stats, session.fish) * (if angler then Experiments.ANGLER.zoneMul else 1),
+			speed = session.fish.speed * (if angler then Experiments.ANGLER.speedMul else 1),
 			hits = Fish.HITS,
 			misses = Fish.MISSES,
 			shrink = Fish.ZONE_SHRINK,

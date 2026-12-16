@@ -15,4 +15,17 @@ return table.freeze({
 		bossExtra = { cap = 25, scope = "boss" }, -- % chance of a second Unique / Heroic boss item
 	}) :: { [string]: FieldDef },
 	order = table.freeze({ "monsterItem", "elite2", "gold", "bossLegendary", "bossUpgrade", "bossExtra" }),
+	-- Kapłan A (package K, Logic/Coin): the Fortune coin. Node hooks give the numbers of each priest (coinDrop = Fever
+	-- seconds, coinLuck = monsterItem of the Fever, coinMove = move speed points, coinPurse = coins kept, coinMagnet =
+	-- pull radius, coinHeal = % max HP and mana); these are the rules around them. A coin lies `life` s where an elite
+	-- (kinds in `from`) died, only its owner picks it up within `pickup` studs (a magnet pulls it `pullSpeed` studs/s).
+	-- One Fever lasts at most `feverMax` s however many coins feed it.
+	coin = table.freeze({
+		from = table.freeze({ elite = true, elite2 = true } :: { [string]: boolean }),
+		life = 20,
+		pickup = 3,
+		pullSpeed = 40,
+		feverMax = 60,
+		maxOnGround = 10, -- per owner: the oldest goes first
+	}),
 })

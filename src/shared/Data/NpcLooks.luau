@@ -301,6 +301,16 @@ NpcLooks.npcs = table.freeze({
 	vendor_mage = npc("mage", F),
 	fence = npc("merchant"),
 	alchemist = npc("scholar", F),
+	-- ALCH-1 (owner 2026-12-15): Ysolde's fellow alchemists, the distiller in a leather vest over the robe, the old master
+	-- of transmutation with a mantle and an amulet
+	alchemist_distiller = npc(
+		"scholar",
+		{ add = { g("leather_vest", "leather"), g("bracers", "leather") }, look = { beard = "beard_short" } }
+	),
+	alchemist_transmuter = npc(
+		"scholar",
+		{ old = true, add = { g("shoulder_mantle", "trim"), g("amulet", "trim") }, look = { beard = "beard_long" } }
+	),
 	merchant = npc("merchant", { look = { build = "build_strong" } }),
 	backpacker = npc("dress", { female = true, add = { g("belt_book", "leather") } }),
 	banker = npc("noble", { add = { g("spectacles", "metal") } }),
@@ -316,6 +326,8 @@ NpcLooks.npcs = table.freeze({
 	innkeeper = npc("worker", { add = { g("sash", "trim") }, look = { build = "build_strong", beard = "beard_full" } }),
 	miller_widow = npc("dress", F),
 	stablemaster = npc("worker", { add = { g("bracers", "leather") } }),
+	-- owner 2026-12-15: the Trainer (pets) beside him
+	trainer = npc("hunter", { female = true, add = { g("bracers", "leather") } }),
 	sergeant = npc("soldier", { look = { beard = "beard_moustache" } }),
 	barber = npc("merchant", { look = { beard = "beard_moustache", hair = "hair_slicked" } }),
 	arenamaster = npc("knight", { kit = "kit_warrior_dark", look = { beard = "beard_short" } }),
