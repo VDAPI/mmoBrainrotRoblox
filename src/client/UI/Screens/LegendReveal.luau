@@ -12,7 +12,7 @@
 -- with a veil of its own over Notify's, the screen behind it went twice as dark.
 -- HUD R02 komunikaty P3 ("Legenda nie robi wow"): the card is the item's own (LegendReveal.card, the PC corner's card
 -- slot 318 x 152): the item's slot, its name in the rarity's colour, a rim in that colour that breathes and a sheen
--- that runs across the card, and "Reveal ▸" and "Equip" on the card itself (the reveal still opens only from the
+-- that runs across the card, and "Reveal ›" and "Equip" on the card itself (the reveal still opens only from the
 -- card, owner question UI 10). A phone keeps UI/Notify's one line (a tap opens the reveal, which has "Equip").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -463,7 +463,7 @@ local function cardLook(item: Types.ItemInstance, title: string, reveal: () -> (
 	end
 end
 
--- HUD R02 P3: the legendary card (UI/Notify.card) of `item`: the summary's title and line, "Reveal ▸" (`reveal`: the
+-- HUD R02 P3: the legendary card (UI/Notify.card) of `item`: the summary's title and line, "Reveal ›" (`reveal`: the
 -- full view, Notify.details) and "Equip" on PC, the reveal behind a phone's line.
 local function card(item: Types.ItemInstance, titleKey: string?, reveal: () -> (), equip: () -> ()): Notify.Card
 	local title, line, accent = summary(item, titleKey)

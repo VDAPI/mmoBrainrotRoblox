@@ -11,7 +11,7 @@
 -- Review 2026-11-10: the header and "View" are Small (Caption is for capitals only, UI-ZASADY §8).
 -- HUD R02 komunikaty P6 (the VOICE volume; audit problem 6: 440 x 104 with reward lines was heavy): a ribbon
 -- TopBand.RIBBON (360 x 64 on PC and touch) with a round medal, the header, the name and the category with the points;
--- the rewards wait in the achievements window (the whole ribbon opens it on the achievement, "▸" says so; one without
+-- the rewards wait in the achievements window (the whole ribbon opens it on the achievement, "›" says so; one without
 -- a window entry closes on a click). A phone keeps its one row.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,7 +40,7 @@ AchievementToast.PHONE_H = Theme.Size.HudLine
 
 local VIEW_WIDTH = 96
 local MEDAL = 44 -- HUD R02: the ribbon's medal
-local ARROW = 18 -- the "▸" at the ribbon's right end
+local ARROW = 18 -- the "›" at the ribbon's right end
 
 -- The look of `view` in the place UI/Notify gives it; `onView(id)`: the "View" button of a single achievement (S151b).
 function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Scope, Notify.Live) -> Instance
@@ -175,7 +175,7 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 					Size = UDim2.fromOffset(ARROW, ARROW),
 					BackgroundTransparency = 1,
 					Visible = viewable,
-					Text = "▸",
+					Text = "›",
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = Theme.Brass.Bright,

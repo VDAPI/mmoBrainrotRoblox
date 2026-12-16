@@ -12003,6 +12003,6 @@ return {
 	["hud.entry.zone.green"] = "bezpiecznie", -- the entry banner's zone chip
 	["hud.entry.zone.yellow"] = "PvP za zgodą",
 	["hud.entry.zone.red"] = "PvP",
-	["hud.legend.reveal"] = "Odsłoń ▸", -- the legendary card's button: opens the reveal
+	["hud.legend.reveal"] = "Odsłoń ›", -- the legendary card's button: opens the reveal
 	["hud.legend.meta"] = "{rarity} · Lv {level}",
 }

@@ -510,7 +510,7 @@ local function openReveal(item: ItemInstance, titleKey: string?)
 			end
 		end
 	end
-	-- HUD R02 komunikaty P3: the card's own look with "Reveal ▸" and "Equip" (LegendReveal.card)
+	-- HUD R02 komunikaty P3: the card's own look with "Reveal ›" and "Equip" (LegendReveal.card)
 	Notify.card(LegendReveal.card(item, titleKey, function()
 		Notify.details(function(s: Fusion.Scope<typeof(Fusion)>, close: () -> (), sheet: boolean): Instance
 			return LegendReveal.view(s, {
