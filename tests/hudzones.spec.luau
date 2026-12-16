@@ -541,8 +541,9 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 				true,
 			})
 		end
-		has("src/client/UI/Screens/PartyFrames.luau", `local WIDTH = {HudZones.PARTY_FRAME.w}`)
-		has("src/client/UI/Screens/PartyFrames.luau", `local HEIGHT = {HudZones.PARTY_FRAME.h}`)
+		-- HUD R02 grupa: the rows are HudZones.PARTY_PC (a tablet scales them to HudStack.PARTY_ROW)
+		has("src/client/UI/Screens/PartyFrames.luau", "local ROW = HudZones.PARTY_PC")
+		has("src/client/UI/Screens/PartyFrames.luau", "HudStack.PARTY_ROW / ROW.row")
 		T.expect(HudStack.PARTY_ROW - HudZones.PARTY_FRAME.h).toBe(6)
 		-- the thumbstick model (UI/HudAnchors points the move step at it) and the plan's number for it: 253..401 on an
 		-- 844 x 390 phone

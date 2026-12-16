@@ -12068,4 +12068,14 @@ return {
 	["hud.fx.listMore"] = "Więcej · {n}", -- the list's header under '+N'
 	["hud.fx.longMin"] = "{n}m", -- the long buffs' medallion: minutes left
 	["hud.fx.longSec"] = "{n}s", -- its last minute in seconds
+	-- HUD R02 grupa
+	["keys.party.1"] = "Członek grupy 1", -- F1: targets the first party row
+	["keys.party.2"] = "Członek grupy 2",
+	["keys.party.3"] = "Członek grupy 3",
+	["keys.party.4"] = "Członek grupy 4",
+	["party.row.dead"] = "Poległ", -- a party row of a fallen member (no countdown)
+	["party.row.deadIn"] = "Poległ · {time}", -- with the time to the respawn ("0:14")
+	["party.row.studs"] = "{n} st.", -- a far member: studs away, after an arrow
+	["party.row.away"] = "inna mapa", -- a member on a map without a name
+	["party.invitedFrom"] = "{name} (Lv {level}, {class}) zaprasza Cię do grupy",
 }
