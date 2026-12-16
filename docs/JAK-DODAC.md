@@ -62,6 +62,9 @@
 - **Grafika interfejsu** (S119): plik według `docs/wyglad/BRAKI-GRAFIK.md` (jedna aktualna lista, `lune run tools/icons/braki.luau`) → `docs/sessions/IMPORT-GRAFIK.md`
   (`tools/icons/import_ui.py`, id w `Data/UiArtSheets.luau`); nowe miejsce w UI: `ArtIcon` (pole `Glyph` = dawny znak,
   test `uiart.spec`) albo `UiArtState.decorate` z kluczem z `Logic/UiArt`.
+- **Ikona węzła drzewka** (Ikony drzewek R01): PNG (kafelek ≥ 256 px) do `Graphics\tylko_2d\drzewka\node_<idWęzła>.png`, głowa
+  kierunku `dir_<Klasa>_<kierunek>.png`, gałęzi `dir_<Klasa>_<kierunek>_<gałąź>.png` (albo `dir_<Klasa>_<gałąź>.png`),
+  potem `import_ui.py --only drzewka` (atlas `skills`) i wgranie arkusza; do tego czasu okno K rysuje dawny znak.
 - **Wybór ataku bossa** (S87): `Logic/BossSchedule` (gra i model); stałe bossów poza `Data/Bosses` w `Data/BossTuning`,
   ale linie `local NAZWA = liczba` czytane przez wiki zostają w skryptach.
 - **Pociski i zagrożenia do unikania** (S159): wzór w `Data/HazardPatterns` (emitery `bolt` / `lob` / `wave` / `ring` /

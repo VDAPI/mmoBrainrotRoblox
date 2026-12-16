@@ -339,6 +339,29 @@ function UiArt.dungeon(bossId: string): string
 	return `lochy/dungeon_{bossId}`
 end
 
+-- Ikony drzewek R01: a tree 2.0 node that is not a skill (passive, modify, keystone, luck, aura; node ids are unique in
+-- the game). A skill node keeps UiArt.skill(node.skill).
+function UiArt.treeNode(nodeId: string): string
+	return `drzewka/node_{nodeId}`
+end
+
+-- Ikony drzewek R01: a direction head ("drzewka/dir_<Class>_<direction>") or a branch head. A branch takes the long
+-- form "dir_<Class>_<direction>_<branch>" (Cleric: branch ids repeat between its directions) when the registry has it,
+-- else the short "dir_<Class>_<branch>" when that one is there; neither = the long form (no picture: the glyph stays).
+-- `icons` replaces Data/UiArt ICONS (tests).
+function UiArt.treeHead(classId: string, directionId: string, branchId: string?, icons: { [string]: any }?): string
+	if not branchId then
+		return `drzewka/dir_{classId}_{directionId}`
+	end
+	local long = `drzewka/dir_{classId}_{directionId}_{branchId}`
+	local short = `drzewka/dir_{classId}_{branchId}`
+	local cells: { [string]: any } = icons or Registry.ICONS
+	if cells[long] == nil and cells[short] ~= nil then
+		return short
+	end
+	return long
+end
+
 -- ------------------------------------------------------------------------------------------------ registry
 
 function UiArt.cell(key: string?): Cell?

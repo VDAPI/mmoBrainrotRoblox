@@ -71,7 +71,7 @@ function NodeCard.new(
 		Size = if touch then NodeCard.TILE_TOUCH else NodeCard.TILE,
 		Width = NodeCard.WIDTH,
 		Position = position,
-		ArtKey = if node.kind == "skill" and node.skill then UiArt.skill(node.skill) else nil,
+		ArtKey = if node.kind == "skill" and node.skill then UiArt.skill(node.skill) else UiArt.treeNode(node.id),
 		Glyph = node.glyph,
 		Lit = bought,
 		Dim = view.taken or not rowOpen,

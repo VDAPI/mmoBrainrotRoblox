@@ -13,6 +13,7 @@ local Items = require("../Data/Items")
 local MapMarks = require("../Data/MapMarks")
 local Maps = require("../Data/Maps")
 local Npcs = require("../Data/Npcs")
+local PathData = require("../Data/Paths")
 local Pl = require("../Data/Localization/pl")
 local Products = require("../Data/Products")
 local Skills = require("../Data/Skills")
@@ -37,6 +38,11 @@ export type Ids = {
 	bosses: { string }, -- every boss (portrait boss_<id>); dungeon banners only for the dungeon bosses
 	dungeonBosses: { string },
 	fixed: { hud: { string }, map: { string } },
+	-- Ikony drzewek R01 (folder drzewka/, skills atlas): every node of Data/Paths that is not a skill (node_<id>) and every
+	-- head (dir_<id>): "<Class>_<direction>", and per branch both "<Class>_<direction>_<branch>" and
+	-- "<Class>_<branch>" (UiArt.treeHead takes the long one first; Cleric's files use it)
+	treeNodes: { string },
+	treeHeads: { string },
 }
 
 -- Text keys effect.<x> that are not an effect kind (EffectKind is only a type, so kinds come from the texts).
@@ -128,6 +134,23 @@ function UiArtKeys.ids(): Ids
 			shop[entry.kind] = true
 		end
 	end
+	local treeNodes: { [string]: boolean } = {}
+	local treeHeads: { [string]: boolean } = {}
+	for _, path in PathData.list do
+		treeHeads[`{path.class}_{path.id}`] = true
+		local branches: { PathData.Branch } = path.branches or {}
+		for _, branch in branches do
+			treeHeads[`{path.class}_{path.id}_{branch.id}`] = true
+			treeHeads[`{path.class}_{branch.id}`] = true
+		end
+		for _, row in path.rows do
+			for _, node in row.nodes do
+				if node.kind ~= "skill" then
+					treeNodes[node.id] = true
+				end
+			end
+		end
+	end
 	local bosses: { [string]: boolean } = {}
 	local dungeonBosses: { [string]: boolean } = {}
 	for _, boss in Bosses.all do
@@ -154,6 +177,8 @@ function UiArtKeys.ids(): Ids
 		bosses = sorted(bosses),
 		dungeonBosses = sorted(dungeonBosses),
 		fixed = { hud = listOf(UiArt.FIXED.hud), map = listOf(UiArt.FIXED.map) },
+		treeNodes = sorted(treeNodes),
+		treeHeads = sorted(treeHeads),
 	}
 end
 
@@ -182,6 +207,12 @@ function UiArtKeys.byCategory(): { [string]: { string } }
 	end
 	for id in ids.skills do
 		add("skills", UiArt.skill(id))
+	end
+	for _, k in ids.treeNodes do
+		add("skills", UiArt.treeNode(k))
+	end
+	for _, k in ids.treeHeads do
+		add("skills", `drzewka/dir_{k}`) -- both branch forms (UiArt.treeHead picks the one in the registry)
 	end
 	for _, k in ids.effects do
 		add("status", UiArt.effect(k))

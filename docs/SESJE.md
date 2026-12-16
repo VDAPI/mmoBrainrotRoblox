@@ -17685,3 +17685,13 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
   `src/client/UI/Screens/HudEditor.luau`, `src/client/UI/Screens/Hud/{Portrait,EffectsRow,TargetFrame,AutoGroup,
   MenuBelt,PanelHeader,DailyPanel,MountButton,ChatPanel}.luau`, `Localization/{pl,en}.luau`, testy hudzones, hudbar,
   panelheader, trackerfold.
+### Ikony drzewek R01 (kod) (2026-12-16)
+- Klucze obrazków drzewek: `UiArt.treeNode(id)` (`drzewka/node_<id>`), `UiArt.treeHead(klasa, kierunek, gałąź?)`
+  (`drzewka/dir_...`, gałąź: forma długa, krótka gdy tylko ona jest w rejestrze). `UiArtKeys.ids()` eksportuje
+  `treeNodes` (394 węzły nie-umiejętności z `Data/Paths`) i `treeHeads` (12 kierunków + obie formy 28 gałęzi), w
+  `byCategory` pod `skills`; `import_ui.py` ma reguły `drzewka` (`node_`, `dir_`, kafelek, atlas `skills`) i selftest.
+- Okno K: kafelek węzła (`TreeTab`, stary `NodeCard`) dostaje `ArtKey`; głowa gałęzi, przełącznik gałęzi na telefonie,
+  karta kierunku i pasek innego kierunku pokazują obrazek 18 px przed nazwą tylko gdy jest wczytany (wtedy bez znaku),
+  inaczej tekst jak dotąd. Test `uiart.spec` (klucze, obie formy, każdy węzeł i głowa w kategorii).
+- Pliki: `src/shared/Logic/{UiArt,UiArtKeys}.luau`, `src/client/UI/Screens/SkillsWindow/{TreeTab,NodeCard}.luau`,
+  `tools/icons/import_ui.py`, `tests/uiart.spec.luau`, `docs/{DECYZJE,SESJE,JAK-DODAC}.md`.

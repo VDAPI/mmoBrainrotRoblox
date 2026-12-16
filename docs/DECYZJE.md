@@ -7950,3 +7950,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wierzchowców w atlasie nie ma.
 - 2026-12-16 właściciel po teście (czat): licznik nieprzeczytanych w środku zakładki (szerokość mierzona), zakładki
   przewijają się w poziomie zamiast wchodzić pod pinezkę, nazwa kanału w polu wpisu najwyżej 45% szerokości.
+- 2026-12-16 (Ikony drzewek R01): obrazki drzewek 2.0 w atlasie `skills`, folder `drzewka/`: węzeł nie-umiejętność `node_<id>`
+  (`UiArt.treeNode`), głowa kierunku `dir_<Klasa>_<kierunek>`, gałęzi długa `dir_<Klasa>_<kierunek>_<gałąź>` przed krótką
+  `dir_<Klasa>_<gałąź>` (`UiArt.treeHead` wybiera tę z rejestru; `UiArtKeys` przyjmuje obie). Bez wgranego arkusza okno K bez zmian.

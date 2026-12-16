@@ -12,10 +12,14 @@
 -- its short name, a gold frame for a keystone (its drawback is the red line of the details), the inactive reason in red,
 -- "Wkrótce" under a node whose effect has no code yet (KONTRAKT `soon`). A click selects it
 -- (the details panel / phone sheet show its text with Buy / Refund). "Refund all nodes" at the end.
+-- Ikony drzewek R01: a node that is not a skill draws UiArt.treeNode, a branch head (column, phone segment) and a
+-- direction (card, bar of another direction) a small UiArt.treeHead picture before its name, each only while that
+-- picture is loaded; until then everything looks as before (the glyph text).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Actions = require(script.Parent.Actions)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Context = require(script.Parent.Context)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -47,6 +51,7 @@ local NAME_H = 20
 local REASON_H = 18
 local ROW_HEAD = 18
 local GAP = 6
+local HEAD_ART = 18 -- side of a head's picture (Ikony drzewek R01)
 
 -- The colour of a direction (by its role; a view may name its own `color`).
 local function colorHex(dirView: any, def: any): string
@@ -146,6 +151,35 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			end
 		end
 
+		-- Ikony drzewek R01: the Text and the extra children of a head label. While the picture of `key` is loaded it sits
+		-- in the label's left padding and the text is `withArt` (no glyph); otherwise the padding is 0, the picture hidden
+		-- and the text `plain`, exactly as before.
+		local function headArt(key: string, plain: string, withArt: string): (Fusion.Computed<string>, { Instance })
+			local shown = ArtIcon.Shown(s, key)
+			local text = s:Computed(function(use2): string
+				return if use2(shown) then withArt else plain
+			end)
+			return text,
+				{
+					s:New("UIPadding")({
+						PaddingLeft = s:Computed(function(use2): UDim
+							return UDim.new(0, if use2(shown) then HEAD_ART + 6 else 0)
+						end),
+					}),
+					ArtIcon.Image(s, {
+						Name = "HeadArt",
+						Key = key,
+						Size = UDim2.fromOffset(HEAD_ART, HEAD_ART),
+						Position = UDim2.new(0, -(HEAD_ART + 4), 0.5, 0),
+						AnchorPoint = Vector2.new(0, 0.5),
+						Corner = UDim.new(0, 4),
+					}),
+				}
+		end
+		local function classOf(def: any): string
+			return (if def then def.class else nil) or (if character then character.class else "") or ""
+		end
+
 		-- One node: tile, "x/y · N pkt", short name, keystone frame, inactive reason.
 		local function nodeWidget(n: TreeLayout.NodeModel, rowDim: boolean, accent: Color3, order: number): Instance
 			local def = Paths.findNode(n.id)
@@ -177,7 +211,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				Size = tileSize,
 				Width = nodeW,
 				Position = UDim2.fromScale(0.5, 0),
-				ArtKey = if skillId then UiArt.skill(skillId) else nil,
+				ArtKey = if skillId then UiArt.skill(skillId) else UiArt.treeNode(n.id),
 				Glyph = glyph,
 				Lit = bought,
 				Dim = rowDim or n.state == "locked" or n.state == "inactive",
@@ -446,6 +480,9 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			local accent = Theme.tint(accentHex)
 			local info = branchInfo(dirView, def, c.id)
 			local name = textOr(use, info.nameKey, c.id)
+			local dirId = (if dirView then dirView.id else nil) or (if def then def.id else "")
+			local headText, headChildren =
+				headArt(UiArt.treeHead(classOf(def), dirId, c.id), `{info.glyph or "◆"} {name}`, name)
 			local stateText = if c.main
 				then Text.get(use, "skills.tree2.main")
 				elseif c.state == "side" then Text.get(use, "skills.tree2.side")
@@ -458,12 +495,13 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 					LayoutOrder = 1,
 					BackgroundTransparency = 1,
 					Size = UDim2.new(1, -26, 0, Theme.TextSize.Small + 4),
-					Text = `{info.glyph or "◆"} {name}`,
+					Text = headText,
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = if c.main then Theme.readable(accentHex) else Theme.Paper.Heading,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextTruncate = Enum.TextTruncate.AtEnd,
+					[Children] = headChildren :: any,
 				}),
 			}
 			if stateText then
@@ -627,6 +665,12 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				for i, c in cols do
 					local info = branchInfo(dirView, def, c.id)
 					local on = c.id == model.shownColumn
+					local segName = textOr(use, info.nameKey, c.id)
+					local segText, segArt = headArt(
+						UiArt.treeHead(classOf(def), focus.id, c.id),
+						`{info.glyph or "◆"} {segName}`,
+						segName
+					)
 					table.insert(
 						segs,
 						s:New("TextButton")({
@@ -635,7 +679,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 							Size = UDim2.new(1 / #cols, -4, 0, Theme.Size.MinTouch),
 							AutoButtonColor = false,
 							BackgroundColor3 = if on then Theme.Stone.Selected else Theme.Paper.Sunken,
-							Text = `{info.glyph or "◆"} {textOr(use, info.nameKey, c.id)}`,
+							Text = segText,
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Small,
 							TextColor3 = if c.main
@@ -653,6 +697,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 									Thickness = if on then Theme.Stroke.Normal else Theme.Stroke.Thin,
 									Color = if c.main then accent else Theme.Paper.Border,
 								}),
+								segArt :: any,
 							},
 						})
 					)
@@ -709,6 +754,8 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 				local role = (dirView and dirView.role) or (def and def.role)
 				local shortKey = if descKey then `{descKey}.short` else nil
 				local on = preview == card.id
+				local cardName = textOr(use, nameKey, card.id)
+				local cardText, cardArt = headArt(UiArt.treeHead(classOf(def), card.id), cardName, cardName)
 				local lines: { Instance } = {
 					s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
 					s:New("UIPadding")({
@@ -721,12 +768,13 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 						LayoutOrder = 1,
 						BackgroundTransparency = 1,
 						Size = UDim2.new(1, 0, 0, Theme.TextSize.Body + 4),
-						Text = textOr(use, nameKey, card.id),
+						Text = cardText,
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Body,
 						TextColor3 = Theme.readable(accentHex),
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
+						[Children] = cardArt :: any,
 					}),
 				}
 				if role then
@@ -887,6 +935,8 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 			end
 			local open = other.trunk ~= nil
 			local id = other.id
+			local barName = `{if open then "▼" else "▶"} {textOr(use, nameKey, id)}`
+			local barText, barArt = headArt(UiArt.treeHead(classOf(def), id), barName, barName)
 			add(s:New("TextButton")({
 				Name = `Other_{id}`,
 				Size = UDim2.new(1, -8, 0, tapH),
@@ -914,12 +964,13 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 						Position = UDim2.fromOffset(14, 0),
 						Size = UDim2.new(0.5, -14, 1, 0),
 						BackgroundTransparency = 1,
-						Text = `{if open then "▼" else "▶"} {textOr(use, nameKey, id)}`,
+						Text = barText,
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = if other.locked then Theme.Paper.TextMuted else Theme.Paper.Heading,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
+						[Children] = barArt :: any,
 					}),
 					s:New("TextLabel")({
 						Name = "Tags",

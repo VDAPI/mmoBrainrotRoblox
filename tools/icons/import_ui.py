@@ -44,6 +44,9 @@ PREVIEW_TINT = (201, 164, 92)
 # Report group, folder, file name pattern (group 1 = game id), ids section, style, atlas or (w, h) of a single.
 RULES = [
     ("umiejętności", "umiejetnosci", r"skill_(\w+)", "skills", "tile", "skills"),
+    # Ikony drzewek R01: tree 2.0 nodes that are not skills and the direction / branch heads (UiArt.treeNode / treeHead)
+    ("węzły drzewek", "drzewka", r"node_(\w+)", "treeNodes", "tile", "skills"),
+    ("głowy drzewek", "drzewka", r"dir_(\w+)", "treeHeads", "tile", "skills"),
     ("efekty", "efekty", r"effect_(\w+)", "effects", "tile", "status"),
     ("żywioły", "zywioly", r"element_(\w+)", "elements", "tile", "status"),
     ("profile", "profile", r"profile_(\w+)", "profiles", "tile", "status"),
@@ -944,6 +947,8 @@ SELFTEST_IDS = {
         "bosses": ["grimrok"],
         "dungeonBosses": ["grimrok"],
         "fixed": {"hud": ["pvp", "lock"], "map": ["portal", "npc"]},
+        "treeNodes": ["guardian_wall"],
+        "treeHeads": ["Warrior_guardian", "Cleric_healer_spring", "Cleric_spring"],
     }
 }
 
@@ -976,6 +981,9 @@ def selftest():
     _tile(os.path.join(t, "umiejetnosci", "warrior", "skill_charge.png"), (200, 60, 40))
     _tile(os.path.join(t, "umiejetnosci", "mage", "skill_heal.png"), (60, 200, 40))  # wrong class folder: warning
     _tile(os.path.join(t, "umiejetnosci", "warrior", "skill_chrage.png"), (60, 60, 40))  # typo: hint charge
+    _tile(os.path.join(t, "drzewka", "node_guardian_wall.png"), (90, 120, 200))
+    _tile(os.path.join(t, "drzewka", "dir_Cleric_healer_spring.png"), (90, 200, 120))
+    _tile(os.path.join(t, "drzewka", "dir_Cleric_heal_spring.png"), (90, 200, 120))  # typo: hint
     _tile(os.path.join(t, "efekty", "effect_stun.png"), (220, 220, 60))
     _tile(os.path.join(t, "efekty", "effect_dazzle.png"), (220, 220, 60))  # unknown effect
     _tile(os.path.join(t, "efekty", "effect_burn (1).png"), (220, 0, 0))  # copy
@@ -1003,9 +1011,13 @@ def selftest():
     keys = {k for _, k, _ in res.mapped}
     reasons = {_rel(p, src): r for p, r, _ in res.rejected}
     expect = {"umiejetnosci/skill_charge", "umiejetnosci/skill_heal", "efekty/effect_stun", "klasy/class_warrior",
-              "hud/pvp", "hud/slot_ring", "mapa/map_portal", "sklep/pass_vip", "mapy/meadows", "bossowie/boss_grimrok"}
+              "hud/pvp", "hud/slot_ring", "mapa/map_portal", "sklep/pass_vip", "mapy/meadows", "bossowie/boss_grimrok",
+              "drzewka/node_guardian_wall", "drzewka/dir_Cleric_healer_spring"}
     check(keys == expect, f"klucze {sorted(keys)} zamiast {sorted(expect)}")
     check("charge" in reasons.get("tylko_2d/umiejetnosci/warrior/skill_chrage.png", ""), "brak podpowiedzi charge")
+    check("Cleric_healer_spring" in reasons.get("tylko_2d/drzewka/dir_Cleric_heal_spring.png", ""),
+          "brak podpowiedzi głowy drzewka")
+    check(r1["state"]["cells"].get("drzewka/node_guardian_wall", {}).get("atlas") == "skills", "węzeł drzewka poza atlasem skills")
     check("dazzle" in reasons.get("tylko_2d/efekty/effect_dazzle.png", ""), "nieznany efekt przeszedł")
     check("kopia" in reasons.get("tylko_2d/efekty/effect_burn (1).png", ""), "kopia przeszła")
     check("paladin" in reasons.get("tylko_2d/klasy/class_paladin.png", ""), "zła klasa przeszła")
