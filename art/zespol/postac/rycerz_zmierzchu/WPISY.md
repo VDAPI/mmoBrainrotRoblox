@@ -6,14 +6,14 @@ rendery, test przebić, poza „run”, łańcuch kości peleryny), `rycerz_zmie
 `scroll` i `rivets`, emblemat latarni). Ciało: `tools/postac/cialo_b.py` v3.
 
 Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/rycerz_zmierzchu.py --templates <szablony> --out <dir>
---variant v4` (domyślnie v4; `v1a`, `v1b`, `v2`, `v3` też; `--no-render --fast` = tylko liczby i test przebić; `RZ_ONLY=sheet,close` = tylko
+--variant v5` (domyślnie v5; `v1a`, `v1b`, `v2`, `v3`, `v4` też; `--no-render --fast` = tylko liczby i test przebić; `RZ_ONLY=sheet,close` = tylko
 wybrane rendery).
 
 ## Do rejestrów (dyrektor-tech)
 - Wpis stroju w garderobie: id `rycerz_zmierzchu`, klasa Wojownik, nazwa PL „Rycerz Zmierzchu”, EN „Dusk Knight”
   (klucze Localization do nadania przy integracji).
 - `docs/zespol/postac/KARTA.md`, wiersz rzeczy: `postac.rycerz_zmierzchu` | modelarz-postaci |
-  `tools/postac/stroje/rycerz_zmierzchu*.py`, `art/zespol/postac/rycerz_zmierzchu/` | v4.
+  `tools/postac/stroje/rycerz_zmierzchu*.py`, `art/zespol/postac/rycerz_zmierzchu/` | v5.
 - GLB w repo jest bez głowy-szablonu (repo publiczne).
 
 ## Warstwy (v2, trójkąty)
@@ -98,3 +98,29 @@ pelerynę (do ≈ 0.5 studa za plecami na dole) i latarnię (≈ 0.8 za biodrem)
 - MR zostaje 512: mapa MR ma tylko płaskie pola na materiał (stal / kolczuga / złoto / wełna / aksamit / szkło) bez
   detalu w obrębie pola, więc 1024 nic nie dodaje; detal rys i przetarć jest w kolorze i normalu (1024). Roblox przyjmuje
   MetalnessMap / RoughnessMap 512 obok ColorMap 1024.
+
+## v5 (trzeci krytyk: dysk na plecach jak aureola Kapłana, latarnia „kilka pikseli przy biodrze”, bryła kanciasta)
+- Warstwy: L1_Kolczuga 1648, L2_Tabard 1436, L3_Plyty 3026 (naramiennik prawy: 3 zachodzące płyty z rolowanym
+  brzegiem + 2 lamy ramienia zamiast kopuły + 3 lam), L3_Rece 1204, L4_Pas 602 (bez latarni), L5_Ozdoby 800 (+ latarnia
+  z łańcuchem), L5_Peleryna 1468, L6_Buty 1440. Razem 11624 (limit 11700), największa warstwa 3026. Przebicia 0/0/0.
+- L3_Plyty i L3_Rece to dwa osobne obiekty w GLB i dwa osobne akcesoria warstwowe (każde ≤ 4000); przy integracji nie
+  łączyć ich w jedno (razem 4230).
+- Latarnia zakonu przeniesiona z biodra na plecy: wisi na łańcuchu z haczyka na wewnętrznej krawędzi peleryny
+  (z ≈ 1.80), przy krawędzi peleryny na wysokości łopatki; oś x ≈ -0.25, środek szkła ok. (-0.25, 0.93, 0.98)
+  względem Root ciała B. Szkło r 0.30, h 0.56 (v4: 0.22 / 0.35), głębokość spłaszczona do 0.72 (nie sterczy jak plecak),
+  dach na wysokości zawiasu Cape1, podstawa tuż pod zawiasem Cape2. Sztywna na kości `Cape1` (100%): kołysze się z
+  peleryną, nie przecina jej; łańcuch u góry przechodzi w UpperTorso. Szkło #FFD08A z jasnym rdzeniem.
+  W grze: MeshPart/część przyspawana do kości Cape1 (albo do segmentu ClothSway nr 1), w niej `Neon` walec r ≈ 0.24,
+  h ≈ 0.50, kolor #FFD08A, `PointLight` Range 9, Brightness 1.3, Color 255,208,138, Shadows false.
+- Emblemat na plecach peleryny: pionowy złoty sygnet (ostrołukowa rama ze złotego sznura 1.26 × 0.54 studa, w niej
+  latarnia na łańcuszku, mała lilia pod spodem) na granacie; bez wypełnionego dysku i promieni. Ciepła powierzchnia
+  to tylko wąskie szkło latarni w sygnecie (ok. 0.05 studa² zamiast ok. 0.55 w v4, ~90% mniej).
+- Podszewka peleryny #3A5868 (v4 #4A6A7A), fałdy peleryny przechodzą na wywiniętą podszewkę (cień fałd).
+- Bryła: napierśnik (przód tabardu) i naplecznik wypukłe na środku (0.034 / 0.026) z przełamaniem w pasie (z 0.62)
+  i osobnym niższym wybrzuszeniem nad pasem; nagolenniki z łydką +4% i ~10% węższe przy kostce; karwasze ~10%
+  węższe przy nadgarstku; skorupa rękawicy ~10% węższa ku palcom; zęby dołu tabardu nierówne (głębokość ±30%,
+  czubki ±0.02).
+- Kolczuga: malowane AO po bokach i pod pachami (~2 tony ciemniej, najciemniej w górnych rzędach), rdzawy brud
+  w zagłębieniach, jaśniejsze wytarte plamy; rękawy i nogawice mają osobne style L/P (AO od strony ciała).
+- Klatka layered clothing musi objąć latarnię na plecach (do ≈ 1.15 studa za Root na wysokości 0.6–1.7) albo latarnia
+  idzie jako MeshPart (zalecane).

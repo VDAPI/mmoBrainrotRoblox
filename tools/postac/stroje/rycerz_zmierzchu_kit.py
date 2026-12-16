@@ -696,20 +696,30 @@ def label(im, text):
     return im
 
 
-def crystal_light():
-    """Warm lights where the game puts a Neon part + PointLight (CFG["glow"]: [(position, energy)]). Not drawn in the
-    Roblox-maps check render."""
-    for k, (pos, energy) in enumerate(CFG["glow"]):
+def crystal_light(body=None):
+    """Warm lights where the game puts a Neon part + PointLight (CFG["glow"]: [(position, energy)] or, v5, [(position,
+    energy, bone)]: the light follows that bone in the posed renders). Not drawn in the Roblox-maps check render."""
+    for k, g in enumerate(CFG["glow"]):
+        pos, energy = g[0], g[1]
         ob = lclib.link(bpy.data.objects.new(f"glow_{k}", bpy.data.lights.new(f"glow_{k}", "POINT")))
         ob.data.energy = energy
         ob.data.color = (1.0, 0.74, 0.40)
         ob.data.shadow_soft_size = 0.08
         ob.location = pos
+        if len(g) > 2 and body is not None and g[2] in body.arm.data.bones:
+            bone = body.arm.data.bones[g[2]]
+            ob.parent = body.arm
+            ob.parent_type = "BONE"
+            ob.parent_bone = g[2]
+            # rest pose: the bone's tail frame (matrix_local + length along y) -> keep the world position
+            tail = body.arm.matrix_world @ bone.matrix_local @ Matrix.Translation((0, bone.length, 0))
+            ob.matrix_parent_inverse = tail.inverted()
+            ob.location = pos
 
 
 def sheet_render(body, out, name, title):
     cam = setup_scene((340, 500), 28)
-    crystal_light()
+    crystal_light(body)
     tmp = os.path.join(out, "_t.png")
     rows = []
     names = {"front": "przod", "three": "3/4", "side": "bok", "back": "tyl"}
