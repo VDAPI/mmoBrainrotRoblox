@@ -969,7 +969,7 @@ def iron(cv, col="#767A80", tarnish=0.45, rust=0.25, engrave=None):
         engrave(cv)
 
 
-def iron4(cv, col="#767A80", tarnish=0.45, rust=0.25, engrave=None):
+def iron4(cv, col="#767A80", tarnish=0.45, rust=0.25, engrave=None, edge=0.28):
     """v4 forged iron without the light blotches (v3's coarse tarnish noise left big untarnished islands that read
     as pale hand prints on small plates): an even dark grey, a fine hammer mottle (small cells in studs, low
     amplitude), a fine dark tarnish grain, rust specks only near the rims, lighter worn rims."""
@@ -984,7 +984,7 @@ def iron4(cv, col="#767A80", tarnish=0.45, rust=0.25, engrave=None):
     rs = np.clip((value_noise(cv.h, cv.w, max(1.5, cv.ppu * 0.008), cv.rng) - 0.55) * 4.0, 0, 1) * rust * rim
     rc = hexf("#6E3F24")
     cv.img = cv.img * (1 - rs[..., None]) + rc[None, None, :] * rs[..., None]
-    edge_light(cv, 0.28, 0.022, edges=True)
+    edge_light(cv, edge, 0.022, edges=True)
     if engrave:
         engrave(cv)
 
@@ -1047,7 +1047,8 @@ def paint_piece(cv, st, fold=None, row_v=None):
     elif kind == "iron":
         iron(cv, st.get("col", "#767A80"), st.get("tarnish", 0.45), st.get("rust", 0.25), st.get("engrave"))
     elif kind == "iron4":
-        iron4(cv, st.get("col", "#767A80"), st.get("tarnish", 0.45), st.get("rust", 0.25), st.get("engrave"))
+        iron4(cv, st.get("col", "#767A80"), st.get("tarnish", 0.45), st.get("rust", 0.25), st.get("engrave"),
+              st.get("edge", 0.28))
     elif kind == "flat":
         base(cv, st["col"], weave=0.0, mottle=st.get("mottle", 0.05))
     elif kind == "vial":

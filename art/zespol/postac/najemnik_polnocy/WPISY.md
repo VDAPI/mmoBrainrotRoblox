@@ -1,15 +1,16 @@
 # postac.najemnik_polnocy: wpisy do plików wspólnych (dla dyrektora-tech przy integracji)
 
-Wersja do integracji: v4 (`v4_najemnik_polnocy.glb`, `v4_atlas.png`, `v4_normal.png`, `v4_mr.png`).
+Wersja do integracji: v5 (`v5_najemnik_polnocy.glb`, `v5_atlas.png`, `v5_normal.png`, `v5_mr.png`).
 Źródło: `tools/postac/stroje/najemnik_polnocy.py` (+ `_geo`, `_kit`, `_paint`; zestaw z Maga Szronu v4),
-`/tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates <szablony> --out <dir> --variant v4` (v4 domyslnie).
+`/tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates <szablony> --out <dir> --variant v5` (v5 domyslnie).
 
 ## Import (Roblox)
 - 6 warstw = 6 obiektów w GLB, każdy skinowany do szkieletu ciała B v3 (`tools/postac/cialo_b.py`), tylko kości R15
   (bez kości `Cape`), jeden materiał na warstwę, wspólny atlas 1024 + normal 1024 + MR 512 (R: sheen – pominąć,
   G: roughness, B: metalness). GLB bez głowy-szablonu (repo publiczne).
-- Warstwy jako akcesoria warstwowe (trójkąty v3 w `v3_pomiary.json`): `L1_Spodnia` (tunika, rękawy, spodnie),
-  `L2_Lamelka` (lamelka + 4 nabiodrki), `L3_Plaszcz` (płaszcz, futrzana narzutka, kołnierz, kryza; v3: łeb wilczej skóry `pelt_head` i uszy `pelt_ear_*` na kołnierzu z tyłu), `L4_Pas`,
+- Warstwy jako akcesoria warstwowe (trójkąty v5 w `v5_pomiary.json`): `L1_Spodnia` (tunika, rękawy, spodnie),
+  `L2_Lamelka` (lamelka + 4 nabiodrki `tasset_0..3`: para z przodu, para z tyłu; v1–v4 opisywały je raz jako 6, raz
+  jako 4 – prawdziwa liczba to 4, w v1–v4 wszystkie nazywały się `tasset_0.0` przez błąd w skrypcie, od v5 `tasset_0..3`), `L3_Plaszcz` (płaszcz, futrzana narzutka, kołnierz, kryza; v3: łeb wilczej skóry `pelt_head` i uszy `pelt_ear_*` na kołnierzu z tyłu), `L4_Pas`,
   `L5_Ozdoby`, `L6_Buty`. Każda < 4000.
 - Warstwa luźna (`OUTFITS[..]["loose"]` w `tools/postac/roblox_b.py`): `L3_Plaszcz` (płaszcz do łydek, poniżej bioder
   ważony jak spódnica: idzie z nogami; narzutka na barkach ma wagi ramion po bokach). Tunika (`L1_Spodnia`) ma
@@ -27,6 +28,13 @@ Wersja do integracji: v4 (`v4_najemnik_polnocy.glb`, `v4_atlas.png`, `v4_normal.
   odsunięte o 0.04). Nowe części: `back_clump_*` (7 kęp futra na dolnej krawędzi narzutki z tyłu, wagi narzutki,
   `L3_Plaszcz`), `clasp_rim` (miedziany rant tarczy zapinki, `UpperTorso`, `L5_Ozdoby`, idzie razem z zapinką na
   `NeckAttachment`). Trójkąty v4: 11488 (L3 3468, L5 2646), 0 przebić.
+- v5: `back_clump_*` usunięte. Postrzępiony brzeg narzutki z tyłu (6 kosmyków) jest częścią siatki `mantle` (bez
+  nowych części, te same wagi). Nowe części: `arm_strand_0..2` (3 pasma futra z barków na ramiona, `L3_Plaszcz`;
+  przy narzutce wagi narzutki, ku końcowi do 50% `LeftUpperArm`/`RightUpperArm`, idą z ramieniem). Łeb wilczej
+  skóry `pelt_head` ma wymodelowany pysk (wystaje ~0.22 studa w tył i w dół, +1 rząd siatki), uszy `pelt_ear_L/R`
+  ~0.1 niżej i odchylone 15° do tyłu; dalej waga `UpperTorso` (Accessory na `NeckAttachment` jak wyżej). Futro
+  narzutki, kołnierza i łba cieniowane gładko (bez ostrych krawędzi w GLB). Trójkąty v5 i przebicia: patrz
+  `v5_pomiary.json` (L3 3420, razem 11440, 0 przebić w spoczynku, chodzie i biegu).
 - ClothSway (gdy będzie): płaszcz pochylać ok. 15° w chodzie i do 35° w biegu (poniżej pasa); narzutka i kryza bez
   ruchu.
 

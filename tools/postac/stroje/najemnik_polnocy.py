@@ -39,16 +39,25 @@ renders show those versions as they were made):
        (the skirt and the lowest tasset tier flare to ~2.0 below the hands' reach, the belt 1.53), the cloak wider
        below the hips with 5 deep folds, pleat lines, worn spots, a dried-mud hem and a 0.10 tablet border, the
        forearm wraps ~15% slimmer with skewed strips of different width and a loose end with a copper ring
-  v4   (default; the critic's R04 notes on v3) the back's signature at 1x: the wolf pelt's head ~1.4x bigger with
+  v4   (the critic's R04 notes on v3) the back's signature at 1x: the wolf pelt's head ~1.4x bigger with
        ears ~0.45 over the collar and a bone muzzle, the mantle ~0.3 shorter at the back with its hem broken into
        7 uneven clumps, the emblem higher and ~1.17x bigger (it shows under the fur from the player's camera), the
        fur a little lighter with ~60% fewer light tips and a softer relief (a smoother collar roll, more segments),
        iron without the light blotches, varied engraved runes (no OXOX), clean bone with a soft AO, the rust wool
        darker with seams, creases and worn spots on the big panels, slate-blue trousers (#2F4652), the wolf-skull
        clasp 1.3x bigger on a bigger iron disc with a copper rim
+  v5   (default; the critic's R04 notes on v4: the back weaker than the front) v4's 7 boxy hem clumps gone: the
+       back's hem cut in the mantle itself into 6 tapering locks (0.16-0.34 long, 2-3 columns wide, tips leaning,
+       uneven gaps), 3 longer strands falling from the shoulders over the upper arms and 4 deep V notches at the
+       sides (the trapezoid outline broken), the fur smooth-shaded with nearly no lump noise, true-length UVs round
+       the collar; the pelt's head with a modelled muzzle standing ~0.22 out back and down, painted grey -> cream
+       (no white mask), dark eye sockets as soft shadows, ears ~0.1 lower and laid 15 degrees back; the emblem
+       woven into a lighter cloak (atlas mean ~#3E3933, was near black): faded rust #7E3626, no light outline, a
+       dark wolf head cut out of it, worn edges, 1.25x bigger; broad painted cloak folds and hem wear; the rune
+       plaques darker (#5A5E64) with ~30% less contrast; the tassets' names fixed (4 flaps, not 6)
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2|v3|v4|both] [--no-render] [--fast]
+     [--variant v1a|v1b|v2|v3|v4|v5|both] [--no-render] [--fast]
 The kit (najemnik_polnocy_geo / _kit / _paint) is the Mag Szronu v4 kit (zespol/postac/mag_szronu-v4, itself the
 Kapłan Świtu v4 kit) with wolf fur, bone, wood and iron painters added.
 """
@@ -136,11 +145,24 @@ def v4():
     return VARIANT not in ("v1a", "v1b", "v2", "v3")
 
 
+def v5():
+    return VARIANT not in ("v1a", "v1b", "v2", "v3", "v4")
+
+
 def apply_v4_palette():
     """v4 (the critic's R04 notes on v3): the rust wool ~1 tone darker (towards #7A3324), one cool element of
     direction C (the trousers #2F4652); the emblem keeps its own brighter rust (#A2442F)."""
     global RUST, RUST_L, RUST_D, TROUSERS
     RUST, RUST_L, RUST_D, TROUSERS = "#7A3324", "#8E3B29", "#4E1E14", "#2F4652"
+
+
+def apply_v5_palette():
+    """v5: the cloak's wool lighter (it rendered near black: the target is ~#3A3632 after the shading)."""
+    global WOOL, WOOL_D
+    WOOL, WOOL_D = V5_WOOL, "#45403B"
+
+
+V5_WOOL = "#4C463F"
 
 
 def outward(t_deg):
@@ -826,7 +848,7 @@ def rune4(d, x, y, r, c, k=0, width=None):
         d.line((x + x0 * r * 0.7, y + y0 * r, x + x1 * r * 0.7, y + y1 * r), fill=c, width=w)
 
 
-def engrave_runes4(col="#26282C", lit="#9A9EA4", size=0.30, seed=1):
+def engrave_runes4(col="#26282C", lit="#9A9EA4", size=0.30, seed=1, border_a=200):
     """v4: a row of different engraved runes (a random sequence, no OXOX repeat), each a dark groove with a 1 px
     lit lower lip, a groove border inset from the rim, two rivets at the ends."""
     def f(cv):
@@ -847,7 +869,7 @@ def engrave_runes4(col="#26282C", lit="#9A9EA4", size=0.30, seed=1):
                 rune4(d, x, y, rr, c + (255,), ks[k], w)
             b = max(2, int(0.06 * min(cv.w, cv.h)))
             bw = max(1, int(0.012 * cv.ppu))
-            d.rectangle((b, b, cv.w - b, cv.h - b), outline=c + (200,), width=bw)
+            d.rectangle((b, b, cv.w - b, cv.h - b), outline=c + (border_a,), width=bw)
         cv.overlay(draw, relief=-0.5)
     return f
 
@@ -1007,6 +1029,149 @@ def lay_ear_inner4():
     return f
 
 
+# v5 painter layers ------------------------------------------------------------------------------------------------
+
+
+def _lum(img):
+    return img[..., 0] * 0.3 + img[..., 1] * 0.59 + img[..., 2] * 0.11
+
+
+def _soft(a, sigma):
+    return np.asarray(K.blur(a.astype(np.float32), sigma), np.float32)
+
+
+def lay_emblem5(su, sv, r, col="#7E3626", wolf="#2C2724", seed=7):
+    """v5: the wolf emblem woven into the cloak, not a badge on it: a faded rust (#8A3A28) roundel with no light
+    outline, a big dark wolf head (a broad skull, short wide ears, a long muzzle with a jaw, slanted rust eyes) cut
+    out of it in the cloak's own dark, a thin darker rust ring of runes; the wool's folds and weave show through
+    (the colour takes the cloth's own light), the edges worn away in a ragged band, threadbare specks inside."""
+    def f(cv):
+        lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        c = P.rgb8(P.hexf(col))
+        dk = P.rgb8(P.hexf("#5A2418"))
+        wc = P.rgb8(P.hexf(wolf))
+        x, y = cv.px(su, sv)
+        R = r * cv.ppu
+        d.ellipse((x - R, y - R, x + R, y + R), fill=c + (255,))
+        w = max(2, int(0.022 * cv.ppu))
+        d.ellipse((x - R * 0.84, y - R * 0.84, x + R * 0.84, y + R * 0.84), outline=dk + (255,), width=w)
+        rr = random.Random(5)
+        ks = [rr.randrange(len(RUNES4)) for _ in range(18)]
+        for k in range(18):
+            a = 2 * math.pi * k / 18 - math.pi / 2
+            rune4(d, x + math.cos(a) * R * 0.92, y + math.sin(a) * R * 0.92, R * 0.045, dk + (255,), ks[k])
+        half = [(-0.20, -0.42), (-0.40, -0.68), (-0.58, -0.28), (-0.66, -0.10), (-0.80, 0.04), (-0.64, 0.12),
+                (-0.76, 0.25), (-0.52, 0.30), (-0.34, 0.40), (-0.22, 0.58), (-0.15, 0.72)]
+        hp = half + [(-px, py) for px, py in half[::-1]] + [(0.0, -0.36)]
+        S = 0.80
+        d.polygon([(x + px * R * S, y + py * R * S) for px, py in hp], fill=wc + (255,))
+        for sx in (-1, 1):  # the inner ears and the slanted eyes in rust, a rust cheek ruff notch
+            d.polygon([(x + sx * 0.40 * R * S, y - 0.54 * R * S), (x + sx * 0.50 * R * S, y - 0.31 * R * S),
+                       (x + sx * 0.29 * R * S, y - 0.40 * R * S)], fill=c + (255,))
+            d.polygon([(x + sx * 0.10 * R * S, y + 0.02 * R * S), (x + sx * 0.36 * R * S, y - 0.10 * R * S),
+                       (x + sx * 0.30 * R * S, y + 0.05 * R * S)], fill=c + (255,))
+            d.line((x + sx * 0.60 * R * S, y + 0.10 * R * S, x + sx * 0.42 * R * S, y + 0.18 * R * S),
+                   fill=dk + (255,), width=w)
+        d.line((x, y - 0.18 * R * S, x, y + 0.46 * R * S), fill=dk + (255,), width=max(1, w // 2))
+        a_ = np.asarray(lay, np.float32) / 255.0
+        m = a_[..., 3]
+        rng = np.random.default_rng(seed)
+        n1 = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), rng)
+        n2 = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.015), rng)
+        band = np.clip((1 - _soft(m, max(2.0, 0.06 * cv.ppu))) * 2.2, 0, 1) * m  # near the roundel's edge
+        wear = np.clip((n1 * 0.7 + n2 * 0.5 + 0.15) * 2.0, 0, 1) * band
+        speck = np.clip((n2 - 0.55) * 4.0, 0, 1) * 0.6
+        m = np.clip(m * (1 - wear) * (1 - speck * m) * 0.92, 0, 1)
+        lum = _lum(cv.img)
+        ref = float(np.median(lum[m > 0.5])) if (m > 0.5).any() else float(lum.mean())
+        shade = np.clip(lum / max(1e-3, ref), 0.78, 1.08)[..., None]  # the folds show, softly (no stripes)
+        col_img = a_[..., :3] * shade
+        cv.img = cv.img * (1 - m[..., None]) + col_img * m[..., None]
+        cv.hgt = np.maximum(cv.hgt, m * 0.08)
+    return f
+
+
+def lay_cloak_folds5(n=7, seed=61):
+    """v5: broad painted folds down the cloak (a soft lit ridge beside a soft shadow valley, uneven spacing and
+    length), the dark wool no longer one flat field."""
+    def f(cv):
+        r = random.Random(seed)
+        k = np.ones((cv.h, cv.w), np.float32)
+        for q in range(n):
+            fr = -0.85 + (q + 0.5 + r.uniform(-0.3, 0.3)) * 1.7 / n
+            top = r.uniform(0.45, 0.85)
+            wdt = r.uniform(0.05, 0.09)
+            x0 = fr * cv.half + r.uniform(-0.03, 0.03)
+            dx = (cv.su - x0 - 0.05 * (cv.sv / cv.H - top)) / wdt
+            fade = np.clip((top * cv.H - cv.sv) / (0.25 * cv.H), 0, 1)
+            k *= 1 + fade * (0.16 * np.exp(-(dx + 0.8) ** 2) - 0.20 * np.exp(-(dx - 0.8) ** 2))
+        cv.img = cv.img * k[..., None]
+    return f
+
+
+def lay_pelt_face5():
+    """v5: the pelt's face painted, not masked: a darker grey-brown crown (#57504A), light grey (#9A948A) round
+    the eyes and down the muzzle's top, a soft transition to cream (#D0C3A4) on the muzzle's sides, the cheeks and the jaw,
+    dark eye sockets as soft slanted shadows with a light brow above, a dark nose pad at the muzzle's tip; the fur
+    strands kept (the colour takes the strands' own light)."""
+    def f(cv):
+        t = np.clip(cv.sv / max(1e-3, cv.H), 0, 1)
+        x = cv.su / np.maximum(cv.half, 1e-3)
+        lum = _lum(cv.img)
+        sh = np.clip(lum / max(1e-3, float(lum.mean())), 0.75, 1.25)[..., None]
+        crown = P.hexf("#57504A")[None, None, :] * sh
+        grey = P.hexf("#9A948A")[None, None, :] * sh
+        cream = P.hexf("#D8CCAE")[None, None, :] * sh
+        g = np.clip((t - 0.45) / 0.3, 0, 1)[..., None]  # light grey round the eyes -> darker crown
+        img = cv.img * 0.25 + (grey * (1 - g) + crown * g) * 0.75
+        sides = np.clip((np.abs(x) - 0.50) / 0.25, 0, 1) * np.clip((0.62 - t) / 0.2, 0, 1)
+        cheeks = np.exp(-((np.abs(x) - 0.75) / 0.25) ** 2) * np.exp(-((t - 0.52) / 0.12) ** 2)
+        mc = _soft(np.clip(np.maximum(sides, cheeks), 0, 1), 2.5)[..., None] * 0.92
+        img = img * (1 - mc) + cream * mc
+        bridge = (np.exp(-(x / 0.40) ** 2) * np.clip((0.62 - t) / 0.1, 0, 1))[..., None] * 0.75
+        img = img * (1 - bridge) + grey * bridge  # a light grey bridge: the face reads lighter than the crown
+        eyes = np.zeros_like(t)
+        brow = np.zeros_like(t)
+        for sx in (-1, 1):
+            xx, tt = x - sx * 0.42, (t - 0.60) * 2.0
+            u = xx * math.cos(0.45) + sx * tt * math.sin(0.45)
+            v = tt * math.cos(0.45) - sx * xx * math.sin(0.45)
+            eyes = np.maximum(eyes, np.exp(-(u / 0.27) ** 2 - (v / 0.13) ** 2))
+            brow = np.maximum(brow, np.exp(-(u / 0.28) ** 2 - ((v - 0.17) / 0.07) ** 2))
+        nose = np.exp(-(x / 0.60) ** 4) * np.clip((0.21 - t) / 0.06, 0, 1)
+        dk = P.hexf("#17120F")[None, None, :]
+        img = img * (1 - brow[..., None] * 0.5) + cream * brow[..., None] * 0.5
+        for m_, k_ in ((eyes, 0.88), (nose, 0.95)):
+            mm = (m_ * k_)[..., None]
+            img = img * (1 - mm) + dk * mm
+        cv.img = img
+    return f
+
+
+def v5_styles(st):
+    """v5: the hem locks in the mantle's fur, the pelt's head grey to cream, the woven emblem, lighter cloak
+    wool with broad folds, darker low-contrast rune plaques."""
+    st["arm_strand"] = dict(kind="fur_clumps", along="v", flip=True, size=(0.10, 0.18), coverage=3.4,
+                          tip_share=0.15, tip_len=0.2, turn=0.10, density=1.6, root=FUR4_ROOT, mids=FUR4_MIDS,
+                          tip=FUR4_TIP, relief_fur=0.3)
+    st["mantle"] = dict(st["mantle"], relief_fur=0.3)
+    st["fur_roll"] = dict(st["fur_roll"], relief_fur=0.3)
+    st["pelt_head"] = dict(kind="fur_clumps", along="v", size=(0.08, 0.14), coverage=2.6, tip_share=0.1,
+                           density=2.4, layers=[lay_pelt_face5()], root="#3E3934",
+                           mids=(("#6E675F", 0.6), ("#7C746A", 0.25), ("#625B54", 0.15)), tip="#9C958A",
+                           relief_fur=0.3)
+    em = [lay for lay in st["cloak"]["layers"] if getattr(lay, "__qualname__", "").startswith("lay_emblem4")]
+    st["cloak"]["layers"] = [lay for lay in st["cloak"]["layers"] if lay not in em]
+    st["cloak"]["layers"].insert(4, lay_cloak_folds5())
+    st["cloak"]["layers"].insert(5, lay_hem_wear(0.5, 0.10, 19))
+    st["cloak"]["layers"].insert(6, lay_emblem5(0.0, 1.50, 0.69))
+    st["cloak"]["col"] = WOOL
+    st["cloak"]["fold_amount"] = 0.40
+    st["iron_rune"] = dict(st["iron_rune"], col="#5A5E64", edge=0.12,
+                           engrave=engrave_runes4(col="#3A3D42", lit="#6A6E74", border_a=120))
+
+
 def styles(variant):
     st = {}
     cap = lay_highlight_cap(0.86)
@@ -1087,6 +1252,8 @@ def styles(variant):
         v3_styles(st)
     if v4():
         v4_styles(st)
+    if v5():
+        v5_styles(st)
     return st
 
 
@@ -1358,7 +1525,7 @@ TASSET_Z = [0.40, 0.10, -0.20, -0.50]
 
 
 def tassets(belt_ab):
-    """Six lamellar flaps from under the belt to mid-thigh (3 tiers each), an A-line flare, gaps between them."""
+    """Four lamellar flaps (TASSETS: a front and a back pair) from under the belt to mid-thigh (3 tiers each), an A-line flare, gaps between them."""
     pcs = []
     ba, bb = belt_ab
     first = None
@@ -1371,13 +1538,13 @@ def tassets(belt_ab):
                 a, b = ba - 0.02 + fl + ex, bb - 0.02 + fl * 1.05 + ex
                 t0, t1 = tc - span / 2, tc + span / 2
                 if v3():  # v3: the lowest tier flares out and round to the side (A-line; the hands end at -0.25)
-                    k = ss(-0.22, -0.50, z)
-                    a += 0.13 * k
-                    b += 0.05 * k
+                    kf = ss(-0.22, -0.50, z)  # v5: was `k` (it overwrote the flap's index: all named tasset_0.0)
+                    a += 0.13 * kf
+                    b += 0.05 * kf
                     if abs(math.cos(math.radians(t0))) > abs(math.cos(math.radians(t1))):
-                        t0 -= math.copysign(17.0 * k, t1 - t0)
+                        t0 -= math.copysign(17.0 * kf, t1 - t0)
                     else:
-                        t1 += math.copysign(17.0 * k, t1 - t0)
+                        t1 += math.copysign(17.0 * kf, t1 - t0)
                 rows.append(G.ring(Vector((0, 0.0, z)), a, b, 2.4, 7, t0, t1))
         n = len(rows)
         tier_rows = [(j, j + 1) for j in range(0, n, 2)]
@@ -1519,7 +1686,8 @@ def mantle(cloak_bvh):
     for i in (5, 12, 17, 21, 27, 31):  # a few long points
         dags[i] += r.uniform(0.10, 0.18)
     lobes = None
-    if v4():  # v4: the back's hem ~0.3 higher (the emblem shows under it), broken into 7 uneven scallops
+    cut, tips = back_lock_cut(rows[0]) if v5() else ({}, {})
+    if v4() and not v5():  # v4: the back's hem ~0.3 higher (the emblem shows under it), broken into 7 uneven scallops
         lr = random.Random(29)
         nl = 7
         cuts = sorted(lr.uniform(-0.35, 0.35) / nl + k / nl for k in range(1, nl))
@@ -1530,6 +1698,10 @@ def mantle(cloak_bvh):
         back = max(math.sin(t), 0.0)
         p.z = 1.00 - 0.40 * back ** 1.3 - 0.05 * max(math.cos(t) ** 2, 0.0) ** 6
         e = min(i, C - 1 - i) / (C - 1)
+        if v5():  # v5: the back's hem as high as v4's, cut into tapering locks below it (see back_lock_cut)
+            p.z = 1.00 - 0.10 * back ** 1.3 - 0.05 * max(math.cos(t) ** 2, 0.0) ** 6
+            if back > 0.55:
+                dags[i] = cut[i] if i in cut else r.uniform(0.0, 0.03)
         if lobes is not None:
             p.z = 1.00 - 0.10 * back ** 1.3 - 0.05 * max(math.cos(t) ** 2, 0.0) ** 6
             if back > 0.55:
@@ -1543,6 +1715,12 @@ def mantle(cloak_bvh):
         p.z -= dags[i] * ss(0.0, 0.06, e)
         if back > 0.3:
             p.y = max(p.y, 0.74 * math.sin(t))
+    for i, (shift, out) in tips.items():  # v5: the lock tips lean sideways (along the hem) and curl out a little
+        p = rows[0][i]
+        o = Vector((p.x, p.y - 0.07, 0)).normalized()
+        nb = rows[0][i + 1] - rows[0][i - 1]
+        nb.z = 0
+        rows[0][i] = p + nb.normalized() * shift * nb.length * 0.5 + o * out
     for j in (1, 2):
         for i, p in enumerate(rows[j]):
             t = math.atan2(p.y - 0.07, p.x)
@@ -1550,6 +1728,16 @@ def mantle(cloak_bvh):
             p.z = lerp(p.z, rows[0][i].z + dags[i] + (prof[j][0] - prof[0][0]), 0.6 * back ** 1.3)
             if j == 1 and back > 0.3:
                 p.y = max(p.y, 0.72 * math.sin(t))
+    if v5():  # v5: 4 deep V notches in the hem at the sides (they break the trapezoid's straight flanks)
+        for a_n, hw, dep in MANTLE_NOTCHES:
+            for i in range(C):
+                t = math.degrees(math.atan2(rows[0][i].y - 0.07, rows[0][i].x))
+                dd = abs((t - a_n + 180.0) % 360.0 - 180.0)
+                if dd < hw:
+                    k = dep * (1 - dd / hw) ** 1.2
+                    rows[0][i].z += k
+                    rows[1][i].z += 0.55 * k
+                    rows[2][i].z += 0.18 * k
     cents = [Vector((0, rr[3], rr[0])) for rr in prof]
     rows, F = fold_rows(rows, cents, [0.035, 0.026, 0.016, 0.008, 0.0, 0.0, 0.0, 0.0], 11, edge_fade=0.06,
                         closed=False)
@@ -1559,7 +1747,8 @@ def mantle(cloak_bvh):
             d = Vector((p.x, p.y - 0.06, 0))
             if d.length > 1e-4:
                 lump = r.uniform(-0.012, 0.022)
-                row[i] = p + d.normalized() * ((lump * 0.45 if v4() else lump) * (1 - 0.6 * j / len(rows)))
+                lk = 0.15 if v5() else (0.45 if v4() else 1.0)  # v5: nearly smooth (the critic: facets)
+                row[i] = p + d.normalized() * (lump * lk * (1 - 0.6 * j / len(rows)))
     push_out_arms(rows, 0.38, z1=1.28, x=0.955)
     print("  mantle: points out of the cloak", push_out_from(rows, cloak_bvh, 0.05,
                                                             lambda q: Vector((0, 0.03, q.z))))
@@ -1598,8 +1787,109 @@ def mantle_locks(rows, wt):
         q = p + Vector((p.x, p.y - 0.07, 0)).normalized() * 0.02 + Z * 0.02
         specs.append((q, ln, wd, r.uniform(-0.9, 0.9)))
     pcs = fur_tufts(specs, "mantle_lock", "L3_Plaszcz", wt, lambda q: Vector((q.x, q.y - 0.07, 0)).normalized())
-    if v4():
+    if v4() and not v5():
         pcs += back_clumps(hem, wt)
+    return pcs
+
+
+def back_lock_cut(hem):
+    """v5: the back's hem (40..140 degrees round the mantle) cut into 6 tapering locks in the mantle itself (the
+    critic: v4's 7 separate clumps read as boxy lumps): each lock 2 or 3 columns wide (~0.14-0.2 studs), 0.15-0.35
+    long (2-3x its width), its tip on one side of the middle and leaning +-20 degrees (shift along the hem), short
+    uneven gaps between (0-2 columns of a slightly ragged edge), lengths out of order. Returns ({column: drop},
+    {tip column: (sideways shift in half-steps, outward curl)})."""
+    r = random.Random(67)
+    cols = [i for i, p in enumerate(hem) if 40.0 <= math.degrees(math.atan2(p.y - 0.07, p.x)) <= 140.0]
+    cols.sort(key=lambda i: math.degrees(math.atan2(hem[i].y - 0.07, hem[i].x)))
+    lengths = [0.27, 0.18, 0.34, 0.21, 0.31, 0.16]
+    widths = [3, 2, 3, 2, 3, 2]
+    gaps = [1, 0, 2, 1, 0, 1, 1]
+    while sum(widths) + sum(gaps) > len(cols) - 1 and max(gaps) > 0:
+        gaps[gaps.index(max(gaps))] -= 1
+    while sum(widths) + sum(gaps) > len(cols) - 1 and 3 in widths:
+        widths[widths.index(3)] = 2
+    cut, tips = {}, {}
+    k = gaps[0]
+    for n, (L, w) in enumerate(zip(lengths, widths)):
+        if k + w >= len(cols):
+            break
+        span = cols[k:k + w + 1]  # bases at both ends
+        ti = 1 if w == 2 else r.choice((1, 2))
+        for q, c in enumerate(span):
+            if q == 0 or q == w:
+                cut[c] = r.uniform(0.0, 0.02)
+            elif q == ti:
+                cut[c] = L
+                tips[c] = (r.uniform(-0.7, 0.7), 0.035)
+            else:
+                cut[c] = L * r.uniform(0.45, 0.6)
+                tips[c] = (0.0, 0.02)
+        k += w + gaps[n + 1]
+    return cut, tips
+
+
+# v5: (angle round the mantle in degrees: 90 = the middle of the back, 0 = over the left arm; half width; depth)
+MANTLE_NOTCHES = [(9.0, 9.0, 0.17), (171.0, 8.0, 0.16), (-24.0, 9.0, 0.14), (203.0, 9.0, 0.15)]
+# v5: the strands falling from the shoulders over the upper arms: (angle, length, side)
+ARM_STRANDS = [(21.0, 0.38, "Left"), (33.0, 0.30, "Left"), (153.0, 0.37, "Right")]
+
+
+def arm_strands(rows, wt, cloak_bvh):
+    """v5: 3 longer strands of fur (0.30-0.38) falling from the shoulders' back over the upper arms (two on the
+    left, one on the right: the mantle's trapezoid outline broken). Each a slightly convex lock (4 rows x 3
+    columns, 2.2-2.6x longer than wide) continuing the mantle's surface, bending down under its weight, tapering to
+    a point and turned a little; as thick as a thin pelt, its root tucked 0.06 up over the hem so it reads as part
+    of the mantle; skinned like the mantle at the root, blending half-way to the upper arm towards the tip."""
+    r = random.Random(53)
+    hem, up1 = rows[0], rows[1]
+    C = len(hem)
+    angs = [math.degrees(math.atan2(p.y - 0.07, p.x)) for p in hem]
+    specs = []
+    for a, L, side in ARM_STRANDS:
+        specs.append((a, L, L / r.uniform(2.2, 2.6), r.uniform(-12.0, 12.0), side))
+    pcs = []
+    for k, (a, L, w, lean, arm) in enumerate(specs):
+        i = min(range(C - 1), key=lambda ii: abs(((angs[ii] + angs[ii + 1]) / 2 - a + 180.0) % 360.0 - 180.0))
+        a0, a1 = angs[i], angs[i + 1]
+        f = 0.0 if abs(a1 - a0) < 1e-4 else max(0.0, min(1.0, (a - a0) / (a1 - a0)))
+        q = hem[i].lerp(hem[i + 1], f)
+        qu = up1[i].lerp(up1[i + 1], f)
+        dv = (q - qu).normalized()
+        tdir = hem[i + 1] - hem[i]  # in the mantle's own surface (a radial frame twisted the strands edge-on)
+        tdir = (tdir - dv * tdir.dot(dv)).normalized()
+        o = dv.cross(tdir).normalized()
+        if o.dot(Vector((q.x, q.y - 0.07, 0))) < 0:
+            o = -o
+        o = (o + Y * 0.9).normalized()  # the flat side turned towards the player's camera (behind)
+        tdir = o.cross(dv).normalized()
+        dn = (dv * 0.75 - Z * 0.25).normalized() if arm is None else dv
+        la = math.radians(lean)
+        dl = (dn * math.cos(la) + tdir * math.sin(la)).normalized()
+        across = (tdir - dl * tdir.dot(dl)).normalized()
+        root = q - dv * 0.06 + o * 0.012
+        g = (dl - Z * 0.6).normalized()  # bends down under its weight
+        m1 = q + dl * (L * 0.35) + o * 0.022
+        m2 = m1 + (dl + g).normalized() * (L * 0.35) + o * 0.012
+        tip = m2 + g * (L * 0.30) + o * 0.025 + across * (0.15 * w * math.copysign(1.0, lean))
+        nrm = o
+        rws = [[c + across * (x * hw) + nrm * (0.18 * hw * (1 - abs(x))) for x in (-1.0, 0.0, 1.0)]
+               for c, hw in ((root, w * 0.5), (m1, w * 0.48), (m2, w * 0.34), (tip, w * 0.08))]
+        if arm is not None:
+            push_out_arms(rws, 0.40, z1=1.28, x=0.955)
+        push_out_from(rws, cloak_bvh, 0.04, lambda p: Vector((0, 0.03, p.z)))
+        if arm is None:
+            wk = wt
+        else:
+            def wk(p, z0=q.z, L=L, arm=arm):
+                base_w = wt(p)
+                kk = ss(0.0, L * 0.8, z0 - p.z) * 0.5
+                out = {b: v * (1 - kk) for b, v in base_w.items()}
+                out[arm + "UpperArm"] = out.get(arm + "UpperArm", 0.0) + kk
+                return out
+        pcs.append(Piece(f"arm_strand_{k}", "L3_Plaszcz", "fur", "arm_strand", wk, rows=rws, closed=False,
+                         uvmode="norm", double={"thick": 0.025, "style": "mantle_in", "slot": "fur",
+                                                "density": 0.3},
+                         share="arm_strand", inside=root - o * 0.3))
     return pcs
 
 
@@ -1657,8 +1947,9 @@ def fur_collar(hb, mantle_bvh, body=None):
         print("  fur_collar: points moved", K.push_out_body(
             rows, fr, w_fixed({"UpperTorso": 1.0}), lambda q: Vector((q.x, q.y - 0.03, 0.4)).normalized(),
             reach=0.12, tol=0.006))
+    # v5: true-length UVs round the roll (the plain grid squeezed the thinner front's fur into streaks)
     pcs = [Piece("fur_collar", "L3_Plaszcz", "fur", "fur_roll", "UpperTorso", rows=rows, closed=True,
-                 uvmode="norm", inside=Vector((0, 0.05, 1.86)))]
+                 uvmode="trap" if v5() else "norm", inside=Vector((0, 0.05, 1.86)))]
     r = random.Random(11)
     specs = []
     for k in range(26):
@@ -1715,6 +2006,8 @@ def pelt_head(collar, hb):
         R, C = 11, 9
         widths = [0.075, 0.115, 0.150, 0.175, 0.200, 0.235, 0.280, 0.330, 0.375, 0.395, 0.360]
         phis = (-52.0, 90.0)
+    if v5():  # v5: a blunter, broader muzzle (v4's narrow tip read as a beak once it stood out)
+        widths = [0.120, 0.130, 0.140, 0.150, 0.170, 0.215, 0.285, 0.335, 0.375, 0.395, 0.360]
     rows = []
     for j in range(R):
         s_ = j / (R - 1)
@@ -1731,6 +2024,22 @@ def pelt_head(collar, hb):
             bulge = (0.040 + 0.035 * ss(0.3, 0.8, s_)) * (1 - f * f) + (0.03 * (1 - s_) * (1 - abs(f)) ** 2)
             row.append(base_p + d * (0.028 + bulge * k4))
         rows.append(row)
+    if v5():  # v5: a modelled muzzle standing ~0.23 out, back and down, from the lower face; a nose row closes it
+        p0 = math.radians(phis[0])
+        d0 = Vector((0.0, math.cos(p0), math.sin(p0)))
+        down = Vector((0.0, math.sin(p0), -math.cos(p0)))  # down the collar's surface, away from the crown
+        nose = [q - d0 * 0.015 + down * 0.035 for q in rows[0]]
+        for j in range(R):
+            s_ = j / (R - 1)
+            if s_ >= 0.5:
+                continue
+            phi = math.radians(lerp(phis[0], phis[1], s_))
+            d = (Vector((0.0, math.cos(phi), math.sin(phi))) + Y * 0.35 - Z * 0.15).normalized()
+            amt = 0.22 * (1 - s_ / 0.5) ** 0.6
+            for i in range(C):
+                f = 2 * i / (C - 1) - 1
+                rows[j][i] = rows[j][i] + d * (amt * max(0.0, 1 - f ** 4) ** 0.8)  # a flat-topped muzzle
+        rows = [nose] + rows
     push_out_head(rows, hb, 0.04)
     pcs = [Piece("pelt_head", "L3_Plaszcz", "fur", "pelt_head", "UpperTorso", rows=rows, closed=False,
                  uvmode="norm", inside=O)]
@@ -1740,6 +2049,8 @@ def pelt_head(collar, hb):
         root = top[k] - Vector((0, 0.01, 0))
         sx = math.copysign(1.0, root.x)
         up = (Z * 0.92 + Y * 0.16 + X * (0.24 * sx)).normalized()
+        if v5():  # v5: the ears laid 15 degrees further back (a wolf's, not a fox's alert ears)
+            up = (Matrix.Rotation(math.radians(-15.0), 3, "X") @ up).normalized()
         face = (Y - up * Y.dot(up)).normalized()  # the ear's flat face looks back
         across = up.cross(face).normalized()
         L = 0.40
@@ -1747,6 +2058,9 @@ def pelt_head(collar, hb):
         if v4():  # v4: taller and wider ears: the tips ~0.45 over the collar's top
             L = 0.56
             wds = [(0.195, 0.045), (0.145, 0.038), (0.072, 0.026), (0.010, 0.007)]
+        if v5():  # v5: the tips ~0.1 lower (shorter and laid back)
+            L = 0.47
+            wds = [(0.185, 0.045), (0.135, 0.038), (0.066, 0.026), (0.010, 0.007)]
         pts = [root, root + up * (L * 0.40), root + up * (L * 0.76), root + up * L]
         er = [[q + across * (math.cos(2 * math.pi * i / 4) * a) + face * (math.sin(2 * math.pi * i / 4) * b)
                for i in range(4)] for q, (a, b) in zip(pts, wds)]
@@ -2282,6 +2596,8 @@ def outfit(variant, body):
     man, mwt, mrows = mantle(cl_bvh)
     pcs += man
     pcs += mantle_locks(mrows, mwt)
+    if v5():
+        pcs += arm_strands(mrows, mwt, cl_bvh)
     pcs += fur_collar(hb, grid_bvh(man), body=body)
     pcs += necklace(grid_bvh(lam))
     j = min(range(len(mrows)), key=lambda jj: abs(mrows[jj][0].z - 1.50))
@@ -2303,12 +2619,16 @@ TITLES = {
     "v4": "Najemnik Polnocy v4 - wiekszy leb wilka z kostnym pyskiem i wysokimi uszami, krotsze futro na plecach "
           "(7 kep), wyzszy znak wilka, jasniejsze gladkie futro, runy, ciemniejsza rdza ze szwami, lupkowe spodnie, "
           "wieksza czaszka na tarczy z miedzianym rantem",
+    "v5": "Najemnik Polnocy v5 - postrzepiony brzeg narzutki (6 kosmykow) i 3 pasma na ramionach, wciecia po "
+          "bokach, wilczy pysk wymodelowany (szary -> kremowy), uszy nizej i do tylu, znak wtopiony w jasniejszy "
+          "plaszcz, ciemne plakietki z runami",
 }
 
 LAYER_NAMES = {"L1_Spodnia": "tunika (rdzawa welna) z krajka, rekawy, spodnie (welna)",
-               "L2_Lamelka": "lamelka: 6 rzedow plytek wiazanych sznurem + 6 nabiodrkow lamelkowych",
+               "L2_Lamelka": "lamelka: 6 rzedow plytek wiazanych sznurem + 4 nabiodrki lamelkowe (para z przodu, para z tylu)",
                "L3_Plaszcz": "plaszcz (welna z krajka / wilcza skora) + futrzana narzutka i kolnierz; v3: leb wilczej "
-                             "skory z uszami na kolnierzu z tylu",
+                             "skory z uszami na kolnierzu z tylu; v5: postrzepiony brzeg narzutki, 3 pasma futra na "
+                             "ramionach, wymodelowany pysk",
                "L4_Pas": "pas (skora) z zelazna klamra i runicznymi okuciami, pleciony rzemien, toporek, noz w pochwie",
                "L5_Ozdoby": "zapinka - czaszka wilka (kosc) na zelaznej tarczy, naszyjnik z klow, owijacze przedramion "
                             "(v3: skosne pasy, luzny koniec z miedzianym pierscieniem), zelazne naramienniki skrecane",
@@ -2319,6 +2639,8 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     VARIANT = variant
     if v4():
         apply_v4_palette()
+    if v5():
+        apply_v5_palette()
     lclib.clear()
     body = cialo_b.build(templates)
     pcs = outfit(variant, body)
@@ -2353,6 +2675,21 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     objs, tris = [], {}
     for lname in sorted(layers):
         ob, t = G.make_object(lname, layers[lname], ATLAS, K.SLOTS, [mats[lname]], body.arm)
+        if v5() and "sharp_edge" in ob.data.attributes:  # v5: the fur pieces smooth-shaded (no facets)
+            fur_v = np.zeros(len(ob.data.vertices), bool)
+            slot_of = {p.name: p.slot for p in layers[lname]}
+            for rr in ob["piece_ranges"].split(";"):
+                nm, a0, a1 = rr.rsplit(",", 2)
+                if slot_of.get(nm) == "fur":
+                    fur_v[int(a0):int(a1)] = True
+            ev = np.zeros(len(ob.data.edges) * 2, np.int32)
+            ob.data.edges.foreach_get("vertices", ev)
+            ev = ev.reshape(-1, 2)
+            att = ob.data.attributes["sharp_edge"]
+            sh = np.zeros(len(ob.data.edges), bool)
+            att.data.foreach_get("value", sh)
+            sh &= ~(fur_v[ev[:, 0]] & fur_v[ev[:, 1]])
+            att.data.foreach_set("value", sh)
         objs.append(ob)
         tris[lname] = t
     total = sum(tris.values())
@@ -2400,6 +2737,13 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
                 shade[sl] = 0.92 if p.kind != "grid" else 0.86 + 0.14 * np.clip(K.blur(aoa, 3.0)[sl], 0, 1)
     final = albedo * shade[..., None]
     final = final * (1 - K.contact_shadows(pcs, objs, density))[..., None]
+    cloak_mean = None
+    for p in pcs:  # v5: the cloak's mean colour in the final atlas (the critic: it read near black)
+        if p.name == "cloak" and p.rect is not None:
+            x, y, w, h = [int(v) for v in p.rect]
+            m = final[y + int(h * 0.80):y + int(h * 0.90), x + int(w * 0.3):x + int(w * 0.7)].reshape(-1, 3).mean(axis=0)
+            cloak_mean = "#%02X%02X%02X" % tuple(int(round(c * 255)) for c in np.clip(m, 0, 1))
+            print(f"[{variant}] cloak mean colour {cloak_mean}")
     apath = os.path.join(out, f"{variant}_atlas.png")
     Image.fromarray((np.clip(final, 0, 1) * 255).astype(np.uint8), "RGB").save(apath)
     atlas_img = bpy.data.images.load(apath)
@@ -2424,7 +2768,7 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     used = sum(r_[2] * r_[3] for r_ in rects)
     result = {"tris": tris, "total": total, "density": density, "pieces": [p.name for p in pcs],
               "atlas_use": round(used / float(ATLAS * ATLAS), 3),
-              "widths": K.silhouette_widths(objs), "widths_trunk": trunk_widths(objs)}
+              "widths": K.silhouette_widths(objs), "widths_trunk": trunk_widths(objs), "cloak_mean": cloak_mean}
     if os.path.exists(empath):
         os.remove(empath)
     if check:
@@ -2435,6 +2779,9 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         print(f"[{variant}] clipping by group", result["clip_groups"])
         result["clip_pieces"] = {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in
                                  sorted(result_clip.items(), key=lambda kv: -kv[1])}
+    if os.environ.get("NP_RECTS"):  # debugging: where each piece sits in the atlas
+        with open(os.path.join(out, f"{variant}_rects.json"), "w") as fh:
+            json.dump({p.name: p.rect for p in pcs}, fh)
     if render and os.environ.get("NP_QUICK"):  # quick look while iterating: the close-ups and the player camera
         K.setup_scene((340, 500), 28)
         K.crystal_light()
@@ -2552,11 +2899,15 @@ def measurements(variant, r):
                       "leb wilczej skory na kolnierzu z uszami (v3)": count(("pelt_head",)),
                       "uszy wilka (v3)": count(("pelt_ear",)),
                       "miedziany rant tarczy zapinki (v4)": count(("clasp_rim",)),
-                      "kepy futra na dolnej krawedzi narzutki z tylu (v4)": count(("back_clump",)),
+                      "kepy futra na dolnej krawedzi narzutki z tylu (v4; v5: brak)": count(("back_clump",)),
+                      "pasma futra z barkow na ramiona (v5)": count(("arm_strand",)),
+                      "kosmyki wyciete w brzegu narzutki z tylu (v5, w siatce narzutki)": 6 if v5() else 0,
+                      "nabiodrki lamelkowe": count(("tasset_",)),
                       "luzne konce owijaczy z miedzianym pierscieniem (v3)": count(("wrap_end_ring",))},
         "tekstury": {"atlas": f"1024 ({variant}_atlas.png)", "normal": f"1024 ({variant}_normal.png)",
                      "mr": f"512 ({variant}_mr.png)", "emisja": "brak (Roblox: tylko kolor, normal, MR)",
                      "wykorzystanie_atlasu": r.get("atlas_use")},
+        "plaszcz_sredni_kolor_atlas": r.get("cloak_mean"),
         "szerokosci_studs": r["widths"],
         "szerokosci_bez_rak_studs": r.get("widths_trunk"),
         "szerokosci_uwaga": "bez rak: talia z 0.40-0.60 (pas), dol_nabiodrkow z -0.62..-0.30 (dol nabiodrkow i "
@@ -2577,7 +2928,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v4")
+    ap.add_argument("--variant", default="v5")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")

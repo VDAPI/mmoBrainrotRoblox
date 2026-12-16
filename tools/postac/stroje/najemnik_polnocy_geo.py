@@ -265,6 +265,8 @@ def pack(pieces, size=1024, pad=6, mode="shelf"):
     for p in pieces:
         if p.share and p.rect is None:
             p.rect = seen[p.share].rect
+        if p.share and p.double and p.rect_in is None:  # v5 (najemnik): shared pieces with a lining
+            p.rect_in = seen[p.share].rect_in
     return d
 
 
