@@ -9,9 +9,9 @@ local Data = {}
 -- Hooks: 0 = not uploaded yet. LOGO is the owner's logo.png (docs/ASSETS.md "Ikona gry i miniatury"); LOGO_ASPECT its
 -- width / height. BACKDROP is the style C render (the city gate in the evening, "C_wjazd"). Until they are uploaded the
 -- title is drawn in the display font and the backdrop is FALLBACK_BACKDROP.
-Data.LOGO = 0
-Data.LOGO_ASPECT = 3.2
-Data.BACKDROP = 0
+Data.LOGO = 106293970572063
+Data.LOGO_ASPECT = 4
+Data.BACKDROP = 132650071741591
 -- The front face of the painted sky "miastoNoc" (Data/MapLooks.paintedSkies): the city's evening sky, the closest
 -- uploaded picture to the cool dusk of docs/wyglad/STYL.md.
 Data.FALLBACK_BACKDROP = 102369609065402

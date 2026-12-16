@@ -8,20 +8,20 @@ return table.freeze({
 	"rbxassetid://104431147179940", -- items_1.png
 	"rbxassetid://113622747165970", -- items_2.png
 	"rbxassetid://103992189653299", -- items_3.png
-	"rbxassetid://138699466409669", -- items_4.png
-	"rbxassetid://98316238490036", -- items_5.png
-	"rbxassetid://124843781940021", -- items_6.png
-	"rbxassetid://84392218433501", -- items_7.png
-	"rbxassetid://97549795264129", -- items_8.png
-	"rbxassetid://85060312795414", -- items_9.png
-	"rbxassetid://81410443343423", -- items_10.png
-	"rbxassetid://107582805090716", -- items_11.png
-	"rbxassetid://125235074996800", -- items_12.png
-	"rbxassetid://104977681264631", -- items_13.png
-	"rbxassetid://91320870718887", -- items_14.png
-	"rbxassetid://139265819090472", -- items_15.png
-	"rbxassetid://136537754535619", -- items_16.png
-	"rbxassetid://101372121453377", -- items_17.png
-	"rbxassetid://95986866649011", -- items_18.png
-	"rbxassetid://93369034268441", -- items_19.png
+	"rbxassetid://111417845866840", -- items_4.png
+	"rbxassetid://139897076075734", -- items_5.png
+	"rbxassetid://117926630651247", -- items_6.png
+	"rbxassetid://129205418481378", -- items_7.png
+	"rbxassetid://76697927327269", -- items_8.png
+	"rbxassetid://93507370283730", -- items_9.png
+	"rbxassetid://78046841359629", -- items_10.png
+	"rbxassetid://101800263499100", -- items_11.png
+	"rbxassetid://75500894912478", -- items_12.png
+	"rbxassetid://124280231872005", -- items_13.png
+	"rbxassetid://87491382726722", -- items_14.png
+	"rbxassetid://119257042297303", -- items_15.png
+	"rbxassetid://95970492499349", -- items_16.png
+	"rbxassetid://82818867020616", -- items_17.png
+	"rbxassetid://112373489064147", -- items_18.png
+	"rbxassetid://83233953379254", -- items_19.png
 })
