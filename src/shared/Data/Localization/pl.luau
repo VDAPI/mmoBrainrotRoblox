@@ -12043,4 +12043,17 @@ return {
 	["hud.layout.el.bossBar"] = "Pasek bossa",
 	-- HUD R02 kolumna
 	["hud.kolumna.arenaQueue"] = "{mode} · {time}", -- the arena's queue pill (its medallion replaces the glyph)
+	-- HUD R02 komunikaty
+	["hud.levelUp.medal"] = "POZIOM", -- the level-up medal's capitals over the number
+	["hud.levelUp.title"] = "Poziom w górę!", -- the fanfare's ribbon
+	["hud.levelUp.line"] = "Poziom {level}!", -- a phone's fanfare line
+	["hud.levelUp.stats"] = "statystyk", -- reward chip: "+5 statystyk"
+	["hud.levelUp.path"] = "ścieżki", -- reward chip: "+1 ścieżki"
+	["hud.levelUp.skills"] = "umiejętności", -- reward chip: "+1 umiejętności"
+	["hud.entry.levels"] = "Lv {range}", -- the entry banner's levels under the area's name
+	["hud.entry.zone.green"] = "bezpiecznie", -- the entry banner's zone chip
+	["hud.entry.zone.yellow"] = "PvP za zgodą",
+	["hud.entry.zone.red"] = "PvP",
+	["hud.legend.reveal"] = "Odsłoń ›", -- the legendary card's button: opens the reveal
+	["hud.legend.meta"] = "{rarity} · Lv {level}",
 }

@@ -8,6 +8,8 @@
 -- S65: the lasting rune of a glowing Runic Seal ("runeSeal" in "Effects") under every such character.
 -- S123: the level-up effect follows the player's CosmeticLevelUp attribute (five styles, levelUpFx; the wardrobe draws
 -- its own preview of them, Vfx/PreviewFx). LevelService is unchanged: the LevelUp event already names the player.
+-- HUD R02 komunikaty P2: the local level-up is one fanfare (UI/Screens/Hud/LevelUpBanner: the medal, the ribbon and
+-- the stat, path and skill points as chips) instead of the level toast and up to two point toasts.
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -24,8 +26,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local State = require(script.Parent.Parent.UI.State)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
-local Text = require(script.Parent.Parent.UI.Text)
-local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local LevelUpBanner = require(script.Parent.Parent.UI.Screens.Hud.LevelUpBanner)
 local Library = require(script.Parent.Parent.Vfx.Library)
 
 local EffectsController = {
@@ -260,24 +261,18 @@ local function refreshGlows()
 	end
 end
 
--- Path points and skill points of a local level-up (S137: no rank toasts, ranks do not grow with the level).
-local function progressToasts(pathPoints: number?, skillPoints: number?)
+-- The local level-up's fanfare (S137: no rank toasts, ranks do not grow with the level): the stat points, the path
+-- points (their chip's dot while the class has paths to spend them on) and the skill points.
+local function fanfare(level: number, statPoints: number?, pathPoints: number?, skillPoints: number?)
 	local class = State.Get({ "character", "class" })
-	if type(class) ~= "string" or class == "" then
-		return
-	end
-	local points = if type(pathPoints) == "number" then pathPoints else 0
-	if points > 0 then
-		local soon = not Paths.classHasPaths(class)
-		local key = if points == 1
-			then (if soon then "paths.toast.pointSoon" else "paths.toast.point")
-			else (if soon then "paths.toast.pointsSoon" else "paths.toast.points")
-		Toast.push(Text.now(key, { n = points }), "success", 4)
-	end
-	local skills = if type(skillPoints) == "number" then skillPoints else 0
-	if skills > 0 then
-		Toast.push(Text.now("skills.toast.points", { n = skills }), "success", 4)
-	end
+	local hasClass = type(class) == "string" and class ~= ""
+	LevelUpBanner.push({
+		level = level,
+		stats = if type(statPoints) == "number" then statPoints else 0,
+		path = if hasClass and type(pathPoints) == "number" then pathPoints else 0,
+		skills = if hasClass and type(skillPoints) == "number" then skillPoints else 0,
+		pathDot = hasClass and Paths.classHasPaths(class),
+	})
 end
 
 function EffectsController.Start()
@@ -311,8 +306,7 @@ function EffectsController.Start()
 				if not SfxController.Ui("ui.levelup") then
 					Sounds.play("levelUp")
 				end
-				Toast.push(Text.now("toast.levelUp", { level = level, stat = statPoints }), "success", 5)
-				progressToasts(pathPoints, skillPoints)
+				fanfare(level, statPoints, pathPoints, skillPoints)
 			end
 		end
 	)

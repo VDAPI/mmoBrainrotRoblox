@@ -9,14 +9,18 @@
 -- time (so it waits for the zone, the area and the server's banners); it waits while a window is open, and a window
 -- that opens while it shows puts it under the window's title bar (docs/UI-ZASADY.md §6). This file keeps its look.
 -- Review 2026-11-10: the header and "View" are Small (Caption is for capitals only, UI-ZASADY §8).
+-- HUD R02 komunikaty P6 (the VOICE volume; audit problem 6: 440 x 104 with reward lines was heavy): a ribbon
+-- TopBand.RIBBON (360 x 64 on PC and touch) with a round medal, the header, the name and the category with the points;
+-- the rewards wait in the achievements window (the whole ribbon opens it on the achievement, "›" says so; one without
+-- a window entry closes on a click). A phone keeps its one row.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Notify = require(script.Parent.Parent.Parent.Notify)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -28,39 +32,19 @@ export type View = { header: string, name: string, meta: string, reward: string,
 local AchievementToast = {}
 
 -- Its size on PC and on a touch screen; a phone shows one row of HudLine height in its M zone (the name and "View").
-AchievementToast.SIZE = table.freeze({ pc = Vector2.new(440, 104), touch = Vector2.new(340, 96) })
+AchievementToast.SIZE = table.freeze({
+	pc = Vector2.new(TopBand.RIBBON.w, TopBand.RIBBON.h),
+	touch = Vector2.new(TopBand.RIBBON.w, TopBand.RIBBON.h),
+})
 AchievementToast.PHONE_H = Theme.Size.HudLine
 
-local ICON = 56
 local VIEW_WIDTH = 96
+local MEDAL = 44 -- HUD R02: the ribbon's medal
+local ARROW = 18 -- the "›" at the ribbon's right end
 
 -- The look of `view` in the place UI/Notify gives it; `onView(id)`: the "View" button of a single achievement (S151b).
 function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Scope, Notify.Live) -> Instance
 	return function(scope: Scope, live: Notify.Live): Instance
-		-- `right`: room kept free at the right edge (S151b: the "View" button next to the header and the name)
-		local function label(
-			name: string,
-			y: number,
-			h: number,
-			font: Font,
-			textSize: number,
-			color: Color3,
-			text: string,
-			right: number?
-		)
-			return scope:New("TextLabel")({
-				Name = name,
-				Position = UDim2.fromOffset(ICON + 22, y),
-				Size = UDim2.new(1, -(ICON + 30 + (right or 0)), 0, h),
-				BackgroundTransparency = 1,
-				Text = text,
-				FontFace = font,
-				TextSize = textSize,
-				TextColor3 = color,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-			})
-		end
 		local viewable = onView ~= nil and view.id ~= nil
 		local function openView()
 			live.close()
@@ -117,91 +101,84 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 				},
 			})
 		end
-		return scope:New("Frame")({
+		-- PC and touch: the ribbon (HUD R02 P6); a click opens the window on it, else closes the ribbon
+		local textLeft = MEDAL + 22
+		local function line(name: string, y: number, h: number, font: Font, size: number, color: Color3, text: string)
+			return scope:New("TextLabel")({
+				Name = name,
+				Position = UDim2.fromOffset(textLeft, y),
+				Size = UDim2.new(1, -(textLeft + ARROW + 12), 0, h),
+				BackgroundTransparency = 1,
+				Text = text,
+				FontFace = font,
+				TextSize = size,
+				TextColor3 = color,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			})
+		end
+		return scope:New("TextButton")({
 			Name = "AchievementToast",
 			Size = UDim2.fromScale(1, 1),
+			AutoButtonColor = false,
+			Text = "",
 			BackgroundColor3 = Theme.Iron.Surface,
-			BackgroundTransparency = Theme.HudAlpha,
+			BackgroundTransparency = 0.08,
+			[OnEvent("Activated")] = if viewable then openView else live.close,
 			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-				scope:New("UIStroke")({ Color = Theme.Brass.Bright, Thickness = Theme.Stroke.Normal }),
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = Theme.Brass.Frame,
+					Thickness = Theme.Stroke.Normal,
+				}),
+				-- a brass rule along the top: the ribbon's lit edge
 				scope:New("Frame")({
-					Name = "Seal",
+					Name = "Lit",
+					Position = UDim2.fromOffset(6, 2),
+					Size = UDim2.new(1, -12, 0, 1),
+					BorderSizePixel = 0,
+					BackgroundColor3 = Theme.Brass.Bright,
+					BackgroundTransparency = 0.4,
+				}),
+				scope:New("Frame")({
+					Name = "Medal",
 					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 12, 0.5, 0),
-					Size = UDim2.fromOffset(ICON, ICON),
-					BackgroundColor3 = Theme.Iron.Sunken,
+					Position = UDim2.new(0, 10, 0.5, 0),
+					Size = UDim2.fromOffset(MEDAL, MEDAL),
+					BackgroundColor3 = Theme.Accent.Base,
 					[Children] = {
 						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-						scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Normal }),
+						scope:New("UIStroke")({ Color = Theme.Brass.Light, Thickness = Theme.Stroke.Normal }),
+						scope:New("UIGradient")({
+							Rotation = 90,
+							Color = ColorSequence.new(Theme.Accent.Top, Theme.Accent.Deep),
+						}),
 						scope:New("TextLabel")({
 							Name = "Glyph",
 							Size = UDim2.fromScale(1, 1),
 							BackgroundTransparency = 1,
 							Text = "❖",
 							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Title,
-							TextColor3 = Theme.Brass.Bright,
+							TextSize = Theme.TextSize.Large,
+							TextColor3 = Theme.Accent.Text,
 						}),
 					},
 				}),
-				label(
-					"Header",
-					8,
-					18,
-					Theme.Fonts.BodyBold,
-					Theme.TextSize.Small,
-					Theme.Brass.Bright,
-					view.header,
-					VIEW_WIDTH + 8
-				),
-				label(
-					"Name",
-					26,
-					28,
-					Theme.Fonts.Display,
-					Theme.TextSize.Large,
-					Theme.Iron.Heading,
-					view.name,
-					VIEW_WIDTH + 8
-				),
-				label("Meta", 54, 20, Theme.Fonts.Body, Theme.TextSize.Small, Theme.Iron.TextMuted, view.meta),
-				label("Reward", 74, 22, Theme.Fonts.BodyMedium, Theme.TextSize.Small, Theme.Iron.Text, view.reward),
-				scope:New("TextButton")({
-					Name = "Dismiss",
-					Size = UDim2.fromScale(1, 1),
+				line("Header", 6, 16, Theme.Fonts.BodyBold, Theme.TextSize.Tiny, Theme.Brass.Bright, view.header),
+				line("Name", 21, 24, Theme.Fonts.Display, Theme.TextSize.Body, Theme.Iron.Heading, view.name),
+				line("Meta", 45, 15, Theme.Fonts.Body, Theme.TextSize.Tiny, Theme.Iron.TextMuted, view.meta),
+				scope:New("TextLabel")({
+					Name = "Open",
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -8, 0.5, 0),
+					Size = UDim2.fromOffset(ARROW, ARROW),
 					BackgroundTransparency = 1,
-					Text = "",
-					ZIndex = 5,
-					[OnEvent("Activated")] = live.close,
-				}),
-				-- S151b: open the achievements window on it (over the dismiss area)
-				scope:New("TextButton")({
-					Name = "View",
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, -8, 0, 8),
-					-- a touch screen's tap target is MinTouch high (y 8..52, the Meta line starts at 54)
-					Size = UDim2.fromOffset(
-						VIEW_WIDTH,
-						if Fusion.peek(Device.Touch) then Theme.Size.MinTouch else Theme.Size.MinTouch - 12
-					),
-					AutoButtonColor = false,
-					BackgroundColor3 = Theme.Iron.Raised,
-					Text = Text.T(scope, "ach.toast.view"),
+					Visible = viewable,
+					Text = "›",
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = Theme.Brass.Bright,
-					ZIndex = 6,
-					Visible = viewable,
-					[OnEvent("Activated")] = openView,
-					[Children] = {
-						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						scope:New("UIStroke")({
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-							Color = Theme.Brass.Line,
-							Thickness = Theme.Stroke.Thin,
-						}),
-					},
 				}),
 			},
 		})

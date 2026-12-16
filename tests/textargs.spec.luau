@@ -167,9 +167,9 @@ T.describe("Localized text calls (package A review, owner 2026-11-10)", function
 			end
 		end
 		T.expect(table.concat(report, "\n")).toBe("")
-		-- the scan reads the calls: hundreds of them, the area banner's and the minimap's among them
+		-- the scan reads the calls: hundreds of them, the entry banner's (HUD R02: the area's levels) and the minimap's
 		T.expect(calls > 500).toBe(true)
-		T.expect(seen["src/client/UI/Screens/Hud/AreaBanner.luau area.label"]).toBe(true)
+		T.expect(seen["src/client/UI/Screens/Hud/ZoneBanner.luau hud.entry.levels"]).toBe(true)
 		T.expect(seen["src/client/UI/Screens/Hud/Minimap.luau area.label"]).toBe(true)
 	end)
 

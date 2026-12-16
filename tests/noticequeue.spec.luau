@@ -59,6 +59,54 @@ local function toast(q: Queue, now: number, text: string, tone: string?): Entry?
 	return NoticeQueue.push(q, now, { class = "toast", text = text, tone = tone })
 end
 
+T.describe("NoticeQueue: HUD R02 komunikaty (the level-up fanfare, the entry banner)", function()
+	T.it(
+		"a level-up takes the banner's place at once, in combat too, and the zone banner comes back after it",
+		function()
+			local q = NoticeQueue.new("pc")
+			local zone = NoticeQueue.push(q, 0, { class = "banner", tone = "entry", text = "zone" }) :: Entry
+			NoticeQueue.update(q, 0, { combat = true })
+			T.expect(zone.shown).toBe(true)
+			local up = NoticeQueue.push(q, 1, { class = "levelUp", text = "up" }) :: Entry
+			T.expect(up.kind).toBe("banner")
+			T.expect(up.urgent).toBe(true)
+			T.expect(up.hold).toBe(nil)
+			NoticeQueue.update(q, 1, { combat = true })
+			T.expect({ up.shown, zone.shown }).toEqual({ true, false })
+			-- the fanfare is short (its 2.5 s and the fade), then the zone banner shows the time it had left
+			T.expect(up.seconds).toBe(NoticeQueue.SECONDS.levelUp)
+			T.expect(NoticeQueue.SECONDS.levelUp <= 4).toBe(true)
+			run(q, 1.1, 1 + NoticeQueue.SECONDS.levelUp + 0.1, 0.1, { combat = true })
+			T.expect(NoticeQueue.find(q, up.id)).toBe(nil)
+			T.expect(zone.shown).toBe(true)
+			T.expect(math.abs((zone.left :: number) - (NoticeQueue.SECONDS.entry - 1)) < 0.15).toBe(true)
+		end
+	)
+
+	T.it("on a phone the fanfare takes the one line before a toast, after an alert", function()
+		local q = NoticeQueue.new("phone")
+		toast(q, 0, "toast")
+		local up = NoticeQueue.push(q, 0, { class = "levelUp", text = "up" }) :: Entry
+		local shown = NoticeQueue.update(q, 0)
+		T.expect(ids(shown)).toEqual({ up.id })
+		local alert = NoticeQueue.push(q, 0.5, { class = "alert", text = "dodge", seconds = 1 }) :: Entry
+		shown = NoticeQueue.update(q, 0.5)
+		T.expect(ids(shown)).toEqual({ alert.id })
+		T.expect(up.shown).toBe(false)
+	end)
+
+	T.it("the entry banner is urgent among the banners: an achievement shown first gives way and comes back", function()
+		local q = NoticeQueue.new("pc")
+		local ach = NoticeQueue.push(q, 0, { class = "banner", tone = "achievement", text = "ach" }) :: Entry
+		NoticeQueue.update(q, 0)
+		local entry = NoticeQueue.push(q, 1, { class = "banner", tone = "entry", text = "Szronowa" }) :: Entry
+		NoticeQueue.update(q, 1)
+		T.expect({ entry.shown, ach.shown }).toEqual({ true, false })
+		run(q, 1.1, 1 + NoticeQueue.SECONDS.entry + 0.1, 0.1)
+		T.expect(ach.shown).toBe(true)
+	end)
+end)
+
 T.describe("NoticeQueue: the policy (fake clock)", function()
 	T.it("keeps the plan's priority order", function()
 		T.expect(NoticeQueue.ORDER).toEqual({
@@ -71,6 +119,7 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 			"legendary",
 			"fightResult",
 			"betterItem",
+			"levelUp",
 			"banner",
 			"toast",
 			"bark",
@@ -445,13 +494,14 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 
 	T.it("seams 2026-11-11: a legendary pickup names its item once, on the card", function()
 		-- the pickup toasted '+1 Ostrze Pustki' in the same second as the card 'Legendarny przedmiot! / Ostrze Pustki'
-		-- (one home, UI-ZASADY §1); the bag's other items keep their toasts, up to 4
+		-- (one home, UI-ZASADY §1). HUD R02 komunikaty P5: the bag's other items go to the loot chronicle
+		-- (LootComfortController, through OnPicked with the carded item), no pickup toasts at all
 		local loot = fs.readFile("src/client/Controllers/LootController.luau")
 		local picked = string.find(loot, "local function onPicked(", 1, true) :: number
-		local carded = string.find(loot, "local carded: ItemInstance? = reveal or firstPick", picked, true)
-		local toast = string.find(loot, "Toast.push(", picked, true)
-		T.expect(carded ~= nil and toast ~= nil and (carded :: number) < (toast :: number)).toBe(true)
-		T.expect(string.find(loot, "if shown < 4 and item ~= carded then", picked, true) ~= nil).toBe(true)
+		T.expect(string.find(loot, "local carded: ItemInstance? = reveal or firstPick", picked, true) ~= nil).toBe(true)
+		T.expect(string.find(loot, '"loot.picked"', 1, true)).toBeNil()
+		local comfort = fs.readFile("src/client/Controllers/LootComfortController.luau")
+		T.expect(string.find(comfort, "if item ~= carded then", 1, true) ~= nil).toBe(true)
 		-- the card goes to the same item: the best legendary or mythic piece, else the first valuable drop
 		T.expect(
 			string.find(loot, "if reveal then\n\t\topenReveal(reveal)\n\telseif firstPick then", picked, true) ~= nil

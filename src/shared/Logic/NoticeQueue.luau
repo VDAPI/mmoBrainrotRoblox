@@ -19,6 +19,10 @@
 -- Final UI review 2026-11-10: while the death screen shows (`paused`, UI/HudCover.Dead) what waits keeps its time: its
 -- wait and its combat hold count again once the screen closes, so a long death (5 s + 0.3 s a level, and up to 60 s of
 -- choosing) never drops the killer's name of a PvP death unseen; deadlines (alerts, prompts) still run.
+-- HUD R02 komunikaty (P2, owner question 10 accepted): a level-up is one fanfare (Hud/LevelUpBanner: the medal, the
+-- ribbon and the rewards) instead of three toasts: class `levelUp`, a banner that goes before every other banner (the
+-- zone's and the achievement wait and come back), short (LEVEL_UP seconds) and never held in combat. P4: the zone and
+-- the area banners are one entry banner (tone `entry`, urgent like them).
 
 local NoticeQueue = {}
 
@@ -33,6 +37,7 @@ export type Class =
 	| "legendary"
 	| "fightResult"
 	| "betterItem"
+	| "levelUp"
 	| "banner"
 	| "toast"
 	| "bark"
@@ -110,6 +115,7 @@ NoticeQueue.ORDER = table.freeze({
 	"legendary",
 	"fightResult",
 	"betterItem",
+	"levelUp",
 	"banner",
 	"toast",
 	"bark",
@@ -130,6 +136,7 @@ local KIND: { [string]: Kind } = {
 	legendary = "card" :: Kind,
 	fightResult = "card" :: Kind,
 	betterItem = "card" :: Kind,
+	levelUp = "banner" :: Kind,
 	banner = "banner" :: Kind,
 	toast = "toast" :: Kind,
 	bark = "bark" :: Kind,
@@ -160,6 +167,8 @@ NoticeQueue.SECONDS = table.freeze({
 	achievement = 5,
 	zone = 3.5,
 	area = 3,
+	entry = 3.5, -- HUD R02 P4: the one entry banner (the area's name, its levels and the zone's chip)
+	levelUp = 3.5, -- HUD R02 P2: the fanfare's 2.5 s and its 1 s fade
 	alert = 3,
 	bark = 4,
 	card = 8,
@@ -241,7 +250,7 @@ end
 -- The banners that go first among the banners: a mythic drop's and a world boss's (red), and the zone and area banners
 -- (where the player stands now, never late; the achievement and an announcement shown then wait and come back for the
 -- time they had left, so the achievement waits for the zone and area banners as before).
-local URGENT_TONES: { [string]: boolean } = { mythic = true, worldboss = true, zone = true, area = true }
+local URGENT_TONES: { [string]: boolean } = { mythic = true, worldboss = true, zone = true, area = true, entry = true }
 
 local function secondsOf(spec: Spec, kind: Kind): number?
 	if spec.seconds then
@@ -250,6 +259,8 @@ local function secondsOf(spec: Spec, kind: Kind): number?
 	local s = NoticeQueue.SECONDS
 	if kind == "toast" then
 		return if spec.tone == "error" then s.error else s.toast
+	elseif spec.class == "levelUp" then
+		return s.levelUp
 	elseif kind == "banner" then
 		local tone = spec.tone or "legendary"
 		local own = (s :: any)[tone]
@@ -345,7 +356,7 @@ function NoticeQueue.push(q: Queue, now: number, spec: Spec): Entry?
 		class = spec.class,
 		kind = kind,
 		rank = RANK[spec.class],
-		urgent = isError or kind == "alert" or URGENT_TONES[tone or ""] == true,
+		urgent = isError or kind == "alert" or spec.class == "levelUp" or URGENT_TONES[tone or ""] == true,
 		newest = isError or kind == "alert",
 		text = spec.text,
 		key = spec.key,
