@@ -279,7 +279,7 @@ end
 
 T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2026-12-15)", function()
 	T.it("lists every HUD element with a zone, and the ones that never hide", function()
-		T.expect(#HudLayout.IDS).toBe(36)
+		T.expect(#HudLayout.IDS).toBe(37)
 		local seen: { [string]: boolean } = {}
 		for _, id in HudLayout.IDS do
 			T.expect(seen[id]).toBeNil()
@@ -996,10 +996,14 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 			T.expect(string.find(fs.readFile(path), "HudCover%.bind%(%s*scope,%s*root,") ~= nil).toBe(true)
 		end
 		-- the travel screen switches itself off when its fade ends (it stayed on, drawn over every window)
+		-- (start-R02 wczytywanie: the screen is ReplicatedFirst/Gate, its hide switches the gui off on Completed)
 		local world = fs.readFile("src/client/Controllers/WorldController.luau")
-		T.expect(string.find(world, "fade.Completed:Connect", 1, true) ~= nil).toBe(true)
+		local gate = fs.readFile("src/first/Gate/init.luau")
+		T.expect(string.find(gate, "tween.Completed:Connect", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(gate, "gui.Enabled = false", 1, true) ~= nil).toBe(true)
 		-- and never stays over the character select (Studio check 2026-10-31, after a character switch)
-		T.expect(string.find(world, '~= "playing" and loadingGui and loadingGui.Enabled', 1, true) ~= nil).toBe(true)
+		T.expect(string.find(world, '~= "playing" and ((screen and screen.isShown()) or transit)', 1, true) ~= nil)
+			.toBe(true)
 	end)
 
 	T.it("UI plan phase 4: one spacing grid, a smaller portrait", function()

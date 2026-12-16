@@ -51,6 +51,8 @@ export type Spec = {
 	weapon: { main: { string }?, offhand: { string }? }?, -- S143 (Shield Bash)
 	furyGain: number?, -- S143 (Brutal Strike)
 	interrupt: boolean?, -- S145 (Rebuke)
+	autoAim: "cluster"?, -- Hunter A (Hunter's Snare)
+	needsFalcon: boolean?, -- Hunter A (Dive)
 	passive: { flat: { [string]: string }?, pct: { [string]: string }?, hooks: { [string]: string }? }?,
 	breakpoints: Types.Breakpoints?,
 	glyph: string,
@@ -156,6 +158,8 @@ function Build.class(
 			weapon = spec.weapon,
 			furyGain = spec.furyGain,
 			interrupt = spec.interrupt,
+			autoAim = spec.autoAim,
+			needsFalcon = spec.needsFalcon,
 			values = spec.values or {},
 			effects = spec.effects,
 			passive = spec.passive,

@@ -113,6 +113,9 @@ describe("Data/BossGates", function()
 		for _, key in { "magicCircle", "ring", "glow", "fire", "spark" } do
 			expect(VfxTextures.get(key) ~= nil).toBe(true)
 		end
+		-- lochy R01 (P8): no lime runes on the goblins' gate; the fallback gate colour is no crimson (P10)
+		expect(BossGates.get("meadows").rune ~= "#9BE04A").toBe(true)
+		expect(bloody(Portals.LOOK.gate.veil.color)).toBe(false)
 		expect(string.match(BossGates.DRONE.id, "^rbxassetid://%d+$") ~= nil).toBe(true)
 		expect(string.match(BossGates.HEARTBEAT.id, "^rbxassetid://%d+$") ~= nil).toBe(true)
 	end)
@@ -173,6 +176,67 @@ describe("Logic/GateDread", function()
 		expect(GateDread.ease(1)).toBe(1)
 	end)
 
+	it("knows today's attempts: ready, quiet after a win, asleep with none left (lochy R01)", function()
+		expect(GateDread.mood(0, 0, 3)).toBe("ready")
+		expect(GateDread.mood(1, 0, 3)).toBe("ready")
+		expect(GateDread.mood(1, 1, 3)).toBe("beaten")
+		expect(GateDread.mood(3, 1, 3)).toBe("spent")
+		expect(GateDread.mood(3, 0, 3)).toBe("spent")
+		local key, args = GateDread.plate("ready", 1, 0, 3, 20, true)
+		expect(key).toBe("bossGate.plate.ready")
+		expect(args.n).toBe(1)
+		expect(args.limit).toBe(3)
+		expect(args.level).toBe(20)
+		expect((GateDread.plate("ready", 0, 0, 3, 20, false))).toBe("bossGate.plate.level")
+		expect((GateDread.plate("beaten", 1, 1, 3, 20, true))).toBe("bossGate.plate.beaten")
+		expect((GateDread.plate("spent", 3, 1, 3, 20, true))).toBe("bossGate.plate.spentBeaten")
+		expect((GateDread.plate("spent", 3, 0, 3, 20, true))).toBe("bossGate.plate.spent")
+		for _, k in
+			{
+				"bossGate.plate.ready",
+				"bossGate.plate.level",
+				"bossGate.plate.beaten",
+				"bossGate.plate.spentBeaten",
+				"bossGate.plate.spent",
+				"bossIntro.skip",
+				"bossIntro.skipButton",
+			}
+		do
+			expect(`{k} {pl[k] ~= nil and en[k] ~= nil}`).toBe(`{k} true`)
+			for _, arg in { "{n}", "{limit}" } do
+				if string.find(k, "plate", 1, true) then
+					expect(`{k} {string.find(pl[k], arg, 1, true) ~= nil}`).toBe(`{k} true`)
+					expect(`{k} {string.find(en[k], arg, 1, true) ~= nil}`).toBe(`{k} true`)
+				end
+			end
+		end
+		-- the shared wording (WSPOLNE 3): never "once a day"
+		for _, lang in { pl, en } do
+			for k, v in lang do
+				if string.sub(k, 1, 15) == "bossGate.plate." then
+					expect(string.find(string.lower(v), "raz dziennie", 1, true)).toBe(nil)
+				end
+			end
+		end
+	end)
+
+	it("keeps the arrival off the fight: flight, bars and big card only the first time (lochy R01)", function()
+		local first, later = GateDread.arrival(true), GateDread.arrival(false)
+		expect(first.flight and first.bars and first.big).toBe(true)
+		expect(later.flight or later.bars or later.big).toBe(false)
+		local I = BossGates.INTRO
+		-- the boss's first attack comes 4 s after it rises: every card is gone a second before
+		expect(I.small.seconds + 1 <= 4).toBe(true)
+		expect(I.title + 1 <= 4).toBe(true)
+		-- the small card sits under the boss's bar (the top 12 %) and above the middle
+		expect(I.small.y > 0.12 and I.small.y < 0.35).toBe(true)
+		-- the gate is calmer: rare roars, the heartbeat only at the door, the sleeping gate dimmer
+		local G = BossGates.GATE
+		expect(G.roar.every[1] >= 30).toBe(true)
+		expect(G.sound.heartbeatWithin <= 5).toBe(true)
+		expect(G.sleep.light < 1 and G.sleep.beatenDread < 1).toBe(true)
+	end)
+
 	it("splits a boss's full name into the name and the epithet", function()
 		local name, epithet = GateDread.splitName("Grimrok, Wódz Goblinów")
 		expect(name).toBe("Grimrok")
@@ -189,6 +253,23 @@ describe("Logic/GateDread", function()
 	end)
 end)
 
+describe("Boss chambers' light (lochy R01, cool dusk)", function()
+	it("gives every chamber a cool base and no rusty fog", function()
+		local Maps = require("../src/shared/Data/Maps")
+		for _, boss in Bosses.list do
+			local map = Maps.byId[`dungeon_{boss.region}`]
+			if map then
+				local l = map.lighting
+				local r, _, b = rgb(l.ambient)
+				expect(`{boss.region} ambient {b >= r}`).toBe(`{boss.region} ambient true`)
+				local fr, fg, fb = rgb(l.fogColor)
+				expect(`{boss.region} fog {fr <= 1.25 * math.max(fg, fb)}`).toBe(`{boss.region} fog true`)
+				expect(`{boss.region} {bloody(l.atmosphere.color)}`).toBe(`{boss.region} false`)
+			end
+		end
+	end)
+end)
+
 describe("Boss gates in the code", function()
 	it("builds the themed gate on the server and plays it on the client", function()
 		local prefabs = read("src/server/World/Prefabs.luau")
@@ -201,8 +282,16 @@ describe("Boss gates in the code", function()
 		end
 		local service = read("src/server/Services/DungeonService.luau")
 		expect(string.find(service, 'Net.Fire(member, "BossIntro"', 1, true) ~= nil).toBe(true)
+		-- lochy R01: the server tells the client whether it is the character's first fight with the boss
+		expect(string.find(service, 'Net.Fire(member, "BossIntro", region, centre, spawnAt, first)', 1, true) ~= nil).toBe(
+			true
+		)
+		expect(string.find(service, '{ "character", "bossSeen", def.id }', 1, true) ~= nil).toBe(true)
 		local intro = read("src/client/Controllers/BossIntroController.luau")
 		expect(string.find(intro, 'Net.On("BossIntro"', 1, true) ~= nil).toBe(true)
+		-- moving the character never skips the scene (P9)
+		expect(string.find(intro, "Enum.UserInputType.Keyboard", 1, true)).toBe(nil)
+		expect(string.find(intro, "Enum.KeyCode.Space", 1, true) ~= nil).toBe(true)
 		expect(string.find(intro, "CameraController.Release(LEASE)", 1, true) ~= nil).toBe(true)
 		local gate = read("src/client/Controllers/BossGateController.luau")
 		expect(string.find(gate, '"DungeonEntrance"', 1, true) ~= nil).toBe(true)

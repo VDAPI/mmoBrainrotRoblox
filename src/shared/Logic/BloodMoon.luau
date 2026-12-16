@@ -77,6 +77,9 @@ end
 
 -- Points for defeating a player: 0 when the victim is levelGap or more levels below the killer, or after
 -- sameVictimMax kills of the same victim; a higher-level victim always counts. Nothing from the account comes in.
+-- 2026-12-15 pvp_ochrona (audit P8): the event only turns zones red, so PvpRules' level protection and novice shield
+-- hold; levelGap is the protection's gap (Config.PvpProtection.gap), so a victim the killer could not hunt (reachable
+-- only after it provoked the killer) never pays.
 function BloodMoon.playerPoints(ctx: KillCtx): number
 	if ctx.victimLevel <= ctx.killerLevel - Rules.levelGap then
 		return 0
@@ -174,9 +177,11 @@ function BloodMoon.paidRespawnBlocked(active: boolean, mapId: string): boolean
 	return active and BloodMoon.regionOf(mapId) ~= nil
 end
 
--- The Elixir of Wholeness and the Cloak of Luring are off on the whole server during the event (DESIGN-17 §3).
-function BloodMoon.consumableBlocked(active: boolean): boolean
-	return active
+-- The Elixir of Wholeness, the Cloak of Luring, Auto Potions, Auto Hunt and joining a friend (Logic/UseBlocks
+-- "bloodMoon") are off during the event only in its regions and their caves (audit R01 P2, owner 2026-12-15: the
+-- Meadows, the city and the rest play on as usual; DESIGN-17 §3 had the whole server). `mapId` nil = unknown: off.
+function BloodMoon.consumableBlocked(active: boolean, mapId: string?): boolean
+	return active and mapId ~= nil and BloodMoon.regionOf(mapId) ~= nil
 end
 
 function BloodMoon.newState(id: string): State

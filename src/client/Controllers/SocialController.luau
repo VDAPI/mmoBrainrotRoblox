@@ -13,6 +13,9 @@
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): its line with ✓, ×
 -- and the bar of the time left. Invitations of different kinds wait in the queue one after another (the old popup
 -- showed only the newest); a newer one of the same kind takes the older one's place.
+-- 2026-12-15 (audyt-spolecznosc): friend requests by name and to players elsewhere (FriendInviteName, FriendInvite),
+-- the answer to a request that waited (FriendRequestRespond, runtime branch `friendRequests`), "Go to" a friend on this
+-- server (the guide, P3), a friend's profile from the friends window and "Report" (a guide to Roblox's report, P5).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,6 +52,7 @@ local FEED_MAX = 5
 
 local scope = Fusion.scoped(Fusion)
 local WindowManager: any
+local Registry: any
 
 type InviteKind = "duel" | "trade" | "guild" | "friend" | "friendParty"
 local invites: { [InviteKind]: Notify.Handle } = {} -- the prompt of each kind's invitation
@@ -162,6 +166,60 @@ function SocialController.AddFriend(userId: number)
 			Toast.push(Text.now("social.friendSent"), "success")
 		end
 	end)
+end
+
+-- P2: a request by character name (this server, another one or offline).
+function SocialController.AddFriendName(name: string)
+	if name == "" then
+		return
+	end
+	task.spawn(function()
+		if invoke("FriendInviteName", name) then
+			Toast.push(Text.now("social.friendSent"), "success")
+		end
+	end)
+end
+
+-- P2: accepts or declines a request that waited in the record.
+function SocialController.RequestRespond(userId: number, accept: boolean)
+	task.spawn(invoke, "FriendRequestRespond", userId, accept)
+end
+
+-- P3: the guide to a friend on this server (any map; it follows them once they are streamed in on the same map).
+function SocialController.Go(userId: number, name: string, map: string, x: number?, z: number?)
+	local nav = Registry.Get("NavController")
+	nav.Guide({ map = map, x = x or 0, z = z or 0, follow = userId, seek = true, label = name })
+	WindowManager.Close("friends")
+end
+
+-- P6: the profile of a friend on this server (PartyController owns the profile window).
+function SocialController.Profile(userId: number)
+	Registry.Get("PartyController").OpenProfile(userId)
+end
+
+-- P5: Roblox takes reports (no API opens its dialog): a short guide and "Ignore now".
+function SocialController.Report(userId: number, name: string)
+	local ignored = (function(): boolean
+		local social = State.Get({ "account", "social" })
+		return type(social) == "table" and type(social.ignored) == "table" and social.ignored[tostring(userId)] ~= nil
+	end)()
+	WindowManager.ShowModal({
+		Title = Text.now("social.report.title"),
+		Message = Text.now("social.report.steps"),
+		ConfirmText = Text.now(if ignored then "social.report.close" else "social.report.ignoreNow"),
+		CancelText = if ignored then nil else Text.now("social.report.close"),
+		Variant = if ignored then "primary" else "danger",
+		OnConfirm = function()
+			if not ignored then
+				task.spawn(function()
+					if invoke("IgnoreAdd", userId) then
+						Toast.push(Text.now("social.ignoredNow", { name = name }), "info")
+					end
+				end)
+			end
+			return true
+		end,
+	})
 end
 
 function SocialController.RemoveFriend(userId: number, name: string)
@@ -330,8 +388,46 @@ local function respond(kind: InviteKind, accept: boolean)
 	task.spawn(invoke, REMOTE[kind], accept)
 end
 
-local function showInvite(kind: InviteKind, from: string, seconds: number, guild: string?)
-	Sounds.play("levelUp")
+-- 2026-12-15 pvp_pojedynek: under the duel invitation's 'Więcej ›' the challenger's duel record and the rules.
+local DUEL_MORE = 52
+
+local function duelMore(info: { [string]: any }): (s: Scope, phone: boolean) -> Instance
+	return function(s: Scope, _phone: boolean): Instance
+		local function line(order: number, text: any): Instance
+			return s:New("TextLabel")({
+				LayoutOrder = order,
+				Size = UDim2.new(1, 0, 0, 22),
+				BackgroundTransparency = 1,
+				Text = text,
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Iron.Text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			})
+		end
+		return s:New("Frame")({
+			Name = "DuelInfo",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			[Children] = {
+				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
+				s:New("UIPadding")({ PaddingLeft = UDim.new(0, Theme.Padding.Small) }),
+				line(
+					1,
+					Text.T(s, "duel.invite.record", {
+						won = if type(info.won) == "number" then info.won else 0,
+						lost = if type(info.lost) == "number" then info.lost else 0,
+					})
+				),
+				line(2, Text.T(s, "duel.invite.rules")),
+			},
+		})
+	end
+end
+
+local function showInvite(kind: InviteKind, from: string, seconds: number, guild: string?, info: { [string]: any }?)
+	Sounds.play("invite")
 	local old = invites[kind]
 	if old then
 		old.close() -- the server keeps one invitation of a kind: the newest
@@ -347,8 +443,18 @@ local function showInvite(kind: InviteKind, from: string, seconds: number, guild
 				elseif kind == "friend" then "social.friendInvited"
 				elseif kind == "friendParty" then "friends.party.invited"
 				else "trade.invited"
-			return Text.get(use, key, { name = from, seconds = left, guild = guild or "" })
+			local level: any = if info and type(info.level) == "number" then info.level else "?"
+			local class = if info and type(info.class) == "string"
+				then Text.get(use, `class.{info.class}.name`)
+				else "?"
+			return Text.get(
+				use,
+				key,
+				{ name = from, seconds = left, guild = guild or "", level = level, class = class }
+			)
 		end,
+		more = if kind == "duel" and info then duelMore(info) else nil,
+		moreHeight = if kind == "duel" and info then DUEL_MORE else nil,
 		accept = function()
 			respond(kind, true)
 		end,
@@ -411,12 +517,13 @@ local function killFeed(): Instance
 end
 
 function SocialController.Init(registry)
+	Registry = registry
 	WindowManager = registry.Get("WindowManager")
 	UIController = registry.Get("UIController")
 	WindowManager.Register({
 		id = "trade",
 		titleKey = "window.trade.title",
-		size = WindowManager.Size("M"), -- HUD R02: was 640 x 520
+		size = WindowManager.Size("M"), -- HUD R02: was 640 x 520 (audit handel: gold buttons, summary line, "Historia")
 		build = TradeWindow,
 	})
 	-- S133: friends and ignored players (key win_friends)
@@ -435,6 +542,10 @@ function SocialController.Init(registry)
 					Remove = SocialController.RemoveFriend,
 					Ignore = SocialController.Ignore,
 					AddFriend = SocialController.AddFriend,
+					AddFriendName = SocialController.AddFriendName,
+					RequestRespond = SocialController.RequestRespond,
+					Go = SocialController.Go,
+					Profile = SocialController.Profile,
 					Unignore = SocialController.Unignore,
 					IgnoreName = SocialController.IgnoreByName,
 					Sheet = SocialController.Sheet,
@@ -449,8 +560,8 @@ function SocialController.Init(registry)
 end
 
 function SocialController.Start()
-	Net.On("DuelInvited", function(from: string, seconds: number)
-		showInvite("duel", from, seconds)
+	Net.On("DuelInvited", function(from: string, seconds: number, info: any)
+		showInvite("duel", from, seconds, nil, if type(info) == "table" then info else nil)
 	end)
 	Net.On("TradeInvited", function(from: string, seconds: number)
 		showInvite("trade", from, seconds)

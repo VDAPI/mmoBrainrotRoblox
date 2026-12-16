@@ -14,6 +14,8 @@ export type Situation = {
 	map: string?, -- character.location.map
 	scene: string?, -- the cutscene on screen (Data/Cutscenes id)
 	bossFight: boolean?, -- a dungeon boss fight (State `boss`)
+	bossId: string?, -- audit lochy 2026-12-15: that boss (its own track, Music.BY_BOSS)
+	ids: { [string]: string }?, -- the uploaded ids (default Data/AudioIds; tests)
 	worldBossHere: boolean?, -- the world boss is up and the player stands in its circle
 }
 
@@ -47,7 +49,8 @@ function MusicPick.pick(s: Situation): Pick
 		return { track = "menu" }
 	end
 	if s.bossFight then
-		return { track = "boss" }
+		local own = if s.bossId then Music.BY_BOSS[s.bossId] else nil
+		return { track = if own and Music.idOf(own, s.ids) then own else "boss" }
 	end
 	if s.worldBossHere then
 		return { track = "worldboss" }

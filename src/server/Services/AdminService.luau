@@ -61,6 +61,7 @@ local AdminService = {
 		"BlessingService",
 		"GatherService",
 		"FishingService",
+		"ShoalService", -- owner 2026-12-15: /fish shoal
 		"WorldService",
 		"ZoneService", -- S162e: /chasetest refuses a safe zone
 		"TravelService",

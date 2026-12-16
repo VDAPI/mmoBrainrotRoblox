@@ -29,6 +29,16 @@ export type BossTable = {
 	legendaryChance: number,
 	mythicChance: number,
 	perKill: number,
+	-- Audit lochy-R01 (P2, owner 2026-12-15): the pity of the character's dungeon boss kills, never reset at midnight
+	-- (character.bossPity[id] = { leg, myth }: kills since the last Legendary or better / the last Mythic). With the
+	-- counters the Legendary chance grows by `legendaryPerEmpty` per empty kill instead of `perKill` per kill today; the
+	-- `legendaryPityAt`-th empty kill is a certain Legendary, the `mythicPityAt`-th kill without a Mythic a certain Mythic.
+	legendaryPerEmpty: number,
+	legendaryPityAt: number,
+	mythicPityAt: number,
+	-- Audit lochy-R01 (P4): the boss's named Legendary weapon of each class (Items/BossLegends); a Legendary from this
+	-- boss is the winner's class's named one with BOSS_LEGEND_SHARE.
+	legends: { [string]: string },
 }
 
 -- Default boss item chances (FIX 2026-10-09; each boss may tune its own).
@@ -36,7 +46,24 @@ local BOSS_ROLL = {
 	legendaryChance = 0.06,
 	mythicChance = 0.01,
 	perKill = 0.01,
+	-- Audit lochy-R01 (P2): +1.5 points per kill without a Legendary, the 15th such kill certain; a Mythic certain on
+	-- the 60th kill without one (Vaelgrath 90)
+	legendaryPerEmpty = 0.015,
+	legendaryPityAt = 15,
+	mythicPityAt = 60,
 }
+
+-- Audit lochy-R01 (P4): the share of a boss's Legendary items that are its named class weapon.
+local BOSS_LEGEND_SHARE = 1 / 3
+
+-- The named Legendary weapon ids of a boss (Items/BossLegends: `legend_<boss>_<class lower case>`).
+local function legendsOf(bossId: string): { [string]: string }
+	local out: { [string]: string } = {}
+	for _, class in { "Warrior", "Hunter", "Mage", "Cleric" } do
+		out[class] = `legend_{bossId}_{string.lower(class)}`
+	end
+	return out
+end
 
 -- Slots of boss items (FIX 2026-10-09: more weapons than a monster's drop).
 local BOSS_SLOTS: { [string]: number } = {
@@ -282,6 +309,8 @@ local VARIANT_MATERIALS: { [string]: { MaterialDrop } } = {
 		{ id = "essence_shard", chance = 0.4, min = 1, max = 3 },
 		{ id = "essence_crystal", chance = 0.15, min = 1, max = 1 },
 		{ id = "scroll_protection", chance = 0.04, min = 1, max = 1 },
+		-- shop audit 2026-12-15 (owner): a small free road to the Stone of Bonus Transmutation outside the arena
+		{ id = "reroll_stone", chance = 0.02, min = 1, max = 1 },
 	},
 }
 
@@ -334,11 +363,16 @@ local BOSSES: { [string]: BossTable } = {
 		legendaryChance = BOSS_ROLL.legendaryChance,
 		mythicChance = BOSS_ROLL.mythicChance,
 		perKill = BOSS_ROLL.perKill,
+		legendaryPerEmpty = BOSS_ROLL.legendaryPerEmpty,
+		legendaryPityAt = BOSS_ROLL.legendaryPityAt,
+		mythicPityAt = BOSS_ROLL.mythicPityAt,
+		legends = legendsOf("grimrok"),
 	},
 	morvane = {
 		id = "morvane",
 		level = 45,
-		named = { "unique_morvane_shroud", "unique_morvane_scepter", "unique_morvane_bow" },
+		-- lochy-R01: + the Crypt Warden's Plate (the Warrior had no named piece of Morvane)
+		named = { "unique_morvane_shroud", "unique_morvane_scepter", "unique_morvane_bow", "unique_morvane_warden" },
 		materials = {
 			{ id = "essence_shard", chance = 1, min = 3, max = 5 },
 			{ id = "essence_crystal", chance = 0.8, min = 1, max = 2 },
@@ -353,6 +387,10 @@ local BOSSES: { [string]: BossTable } = {
 		legendaryChance = BOSS_ROLL.legendaryChance,
 		mythicChance = BOSS_ROLL.mythicChance,
 		perKill = BOSS_ROLL.perKill,
+		legendaryPerEmpty = BOSS_ROLL.legendaryPerEmpty,
+		legendaryPityAt = BOSS_ROLL.legendaryPityAt,
+		mythicPityAt = BOSS_ROLL.mythicPityAt,
+		legends = legendsOf("morvane"),
 	},
 	azgor = {
 		id = "azgor",
@@ -371,11 +409,15 @@ local BOSSES: { [string]: BossTable } = {
 		legendaryChance = BOSS_ROLL.legendaryChance,
 		mythicChance = BOSS_ROLL.mythicChance,
 		perKill = BOSS_ROLL.perKill,
+		legendaryPerEmpty = BOSS_ROLL.legendaryPerEmpty,
+		legendaryPityAt = BOSS_ROLL.legendaryPityAt,
+		mythicPityAt = BOSS_ROLL.mythicPityAt,
+		legends = legendsOf("azgor"),
 	},
 	vaelgrath = {
 		id = "vaelgrath",
 		level = 100,
-		named = { "unique_vaelgrath_fang", "unique_vaelgrath_scale", "unique_vaelgrath_eye" },
+		named = { "unique_vaelgrath_fang", "unique_vaelgrath_scale", "unique_vaelgrath_eye", "unique_vaelgrath_bow" },
 		materials = {
 			{ id = "essence_crystal", chance = 1, min = 3, max = 5 },
 			{ id = "legend_core", chance = 0.3, min = 1, max = 2 },
@@ -391,6 +433,10 @@ local BOSSES: { [string]: BossTable } = {
 		-- day's kills, ~77 kills to the first (Grimrok 50: x1.54); back to the shared chance = BOSS_ROLL.mythicChance
 		mythicChance = 0.003,
 		perKill = BOSS_ROLL.perKill,
+		legendaryPerEmpty = BOSS_ROLL.legendaryPerEmpty,
+		legendaryPityAt = BOSS_ROLL.legendaryPityAt,
+		mythicPityAt = 90, -- audit lochy-R01 (P2): the rarer Mythic (S94 D2) waits longer
+		legends = legendsOf("vaelgrath"),
 	},
 }
 
@@ -438,6 +484,21 @@ return table.freeze({
 	slotKey = slotKey,
 	bosses = BOSSES,
 	bossSlots = BOSS_SLOTS,
+	BOSS_LEGEND_SHARE = BOSS_LEGEND_SHARE,
+	-- audit lochy-R01 (P4): a boss's named Legendary weapons in class order (Warrior, Hunter, Mage, Cleric)
+	bossLegends = function(bossId: string): { string }
+		local boss = BOSSES[bossId]
+		local out: { string } = {}
+		if boss and boss.legends then
+			for _, class in { "Warrior", "Hunter", "Mage", "Cleric" } do
+				local id = boss.legends[class]
+				if id then
+					table.insert(out, id)
+				end
+			end
+		end
+		return out
+	end,
 	get = function(id: string): LootTable?
 		return TABLES[id]
 	end,

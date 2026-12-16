@@ -30,6 +30,7 @@ local Prompt = require(script.Parent.Parent.Components.Prompt)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local TierCrest = require(script.Parent.Parent.Components.TierCrest)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 
 local Children = Fusion.Children
@@ -115,17 +116,62 @@ local function offerDetails(s: Scope, _phone: boolean): Instance
 						class = Text.get(use, `class.{opp.class}.name`),
 						level = opp.level,
 					})
-					local rating = Text.get(use, "arena.offer.oppRating", {
-						rating = opp.rating,
-						tier = Text.get(use, `arena.tier.{ArenaRules.tierOf(tonumber(opp.rating) or 0)}`),
-					})
-					return who .. "\n" .. rating
+					return who
 				end),
 				Theme.Iron.Text
 			),
+			-- 2026-12-15 arena_ranking_wdr (audit P2): the opponent's rating with the crest of its tier
+			s:New("Frame")({
+				Name = "Rank",
+				LayoutOrder = 3,
+				Size = UDim2.new(1, 0, 0, 20),
+				BackgroundTransparency = 1,
+				Visible = s:Computed(function(use): boolean
+					local o = offerOf(use)
+					return o ~= nil and type(o.opp) == "table" and type(o.mine) ~= "table"
+				end),
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, 6),
+					}),
+					TierCrest(s, {
+						LayoutOrder = 1,
+						Height = 18,
+						Tier = s:Computed(function(use): string?
+							local o = offerOf(use)
+							local opp = if o and type(o.opp) == "table" then o.opp else nil
+							return if opp then ArenaRules.tierOf(tonumber(opp.rating) or 0) else nil
+						end),
+					}),
+					s:New("TextLabel")({
+						LayoutOrder = 2,
+						Size = UDim2.new(1, -24, 1, 0),
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local o = offerOf(use)
+							local opp = if o and type(o.opp) == "table" then o.opp else nil
+							if not opp then
+								return ""
+							end
+							return Text.get(use, "arena.offer.oppRating", {
+								rating = opp.rating,
+								tier = Text.get(use, `arena.tier.{ArenaRules.tierOf(tonumber(opp.rating) or 0)}`),
+							})
+						end),
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Iron.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+				},
+			}),
 			line(
 				s,
-				3,
+				4,
 				s:Computed(function(use): string
 					local o = offerOf(use)
 					if not o or o.unrated ~= true then
@@ -138,7 +184,7 @@ local function offerDetails(s: Scope, _phone: boolean): Instance
 			-- S127: in a fight "finish it first"; a fallback offer costs nothing to decline
 			line(
 				s,
-				4,
+				5,
 				s:Computed(function(use): string
 					local o = offerOf(use)
 					if o and o.combat == true then

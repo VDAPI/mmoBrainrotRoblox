@@ -13,6 +13,9 @@
 -- R01: >= 32) instead of a 14-px dot.
 
 local Players = game:GetService("Players")
+-- Merged with main 2026-12-16: 2026-12-15 pvp_ochrona (P2) the shield is blue while the novice shield holds and a click
+-- asks to take it off for good (UI/NoviceShield, WindowManager.ShowModal); owner 2026-12-15 (pets variant A) the pet's
+-- PD ring (Hud/PetRing) at the right end of the name row.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -28,6 +31,8 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
+local NoviceShield = require(script.Parent.Parent.Parent.NoviceShield)
+local PetRing = require(script.Parent.PetRing)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local PortraitFrame = require(script.Parent.Parent.Parent.Components.PortraitFrame)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
@@ -289,7 +294,7 @@ end
 -- tooltip is one line, the state or the countdown ("Switching PvP: 7 s"); the zone's rules and, in a yellow zone,
 -- that the shield is the switch are its details. Package A review: a touch held for that tooltip
 -- (Logic/PotionPress.TIP_HOLD) was reading it, so its release does not start a switch.
-local function pvpSwitch(scope: Scope): Instance
+local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instance
 	local state = PvpState.indicator(scope)
 	local zone = State.Value({ "zone" })
 	local pvp = State.Value({ "pvp" })
@@ -313,6 +318,8 @@ local function pvpSwitch(scope: Scope): Instance
 		local s = use(state)
 		if s == "switching" then
 			return Theme.Pvp.Switching
+		elseif s == "novice" then
+			return Theme.Pvp.Novice
 		elseif s == "locked" then
 			return Theme.Pvp.Locked
 		end
@@ -360,7 +367,12 @@ local function pvpSwitch(scope: Scope): Instance
 		[OnEvent("Activated")] = function()
 			local heldFor = if pressedAt then os.clock() - pressedAt else 0
 			pressedAt = nil
-			if Fusion.peek(zoneType) == "yellow" and heldFor < PotionPress.TIP_HOLD then
+			if heldFor >= PotionPress.TIP_HOLD then
+				return
+			end
+			if Fusion.peek(state) == "novice" then
+				NoviceShield.confirm(showModal)
+			elseif Fusion.peek(zoneType) == "yellow" then
 				PvpSwitch.request()
 			end
 		end,
@@ -435,11 +447,13 @@ local function pvpSwitch(scope: Scope): Instance
 				local left = math.ceil(math.max(0, p.switchAt - use(now)))
 				return Text.get(use, "pvp.dot.switchingIn", { seconds = left })
 			end
-			return Text.get(use, `pvp.dot.{use(state)}`)
+			return Text.get(use, `pvp.dot.{use(state)}`, { level = Config.PvpProtection.noviceLevel })
 		end),
 		scope:Computed(function(use): string
 			local z = use(zoneType)
-			if z == "yellow" then
+			if use(state) == "novice" then
+				return Text.get(use, "pvp.novice.info")
+			elseif z == "yellow" then
 				return `{Text.get(use, "pvp.rules.yellow")}\n{Text.get(use, "pvp.shield.toggle")}`
 			end
 			return Text.get(use, `pvp.rules.{z}`)
@@ -667,7 +681,12 @@ local function nameRow(scope: Scope): Instance
 	})
 end
 
-local function Portrait(scope: Scope, _props: {}?): Instance
+export type Props = {
+	ShowModal: ((spec: any) -> ())?, -- pvp_ochrona P2: the novice shield's question
+	OpenPet: (() -> ())?, -- the pet ring's click (the pet window)
+}
+
+local function Portrait(scope: Scope, props: Props?): Instance
 	local hp = number(scope, { "character", "hp" })
 	local maxHp = number(scope, { "derived", "values", "maxHp" })
 	local level = number(scope, { "character", "level" })
@@ -783,7 +802,17 @@ local function Portrait(scope: Scope, _props: {}?): Instance
 				4
 			),
 			levelPlate(scope, level),
-			pvpSwitch(scope),
+			pvpSwitch(scope, props and props.ShowModal),
+			-- owner 2026-12-15 (pets variant A): the pet's PD ring at the right end of the name row
+			PetRing(scope, {
+				Position = UDim2.fromOffset(P.content.x + P.content.w - 15, P.name.y + P.name.h / 2),
+				Open = function()
+					local open = props and props.OpenPet
+					if open then
+						open()
+					end
+				end,
+			}),
 		} :: any,
 	}) :: GuiObject
 	-- HUD R02 dostosowanie: the player may move and scale it (never hide it: Logic/HudLayout SPECS)

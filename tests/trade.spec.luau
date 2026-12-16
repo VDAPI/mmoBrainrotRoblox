@@ -137,3 +137,80 @@ describe("Trade.exchange", function()
 		expect(err).toBe("trade.error.tooMany")
 	end)
 end)
+
+-- Audit 2026-12-15 (audyt-spolecznosc, handel): part of a stack, the padlock at the exchange, the offer diff, the
+-- history and the "Trade from" setting.
+describe("Trade (audit 2026-12-15)", function()
+	it("countOf clamps the offered part of a stack", function()
+		local stack = potions("p", 10)
+		expect(Trade.countOf(stack, nil)).toBe(10)
+		expect(Trade.countOf(stack, 4)).toBe(4)
+		expect(Trade.countOf(stack, 0)).toBe(1)
+		expect(Trade.countOf(stack, 99)).toBe(10)
+		expect(Trade.countOf(stack, 2.7)).toBe(2)
+	end)
+
+	it("gives a part of a stack and keeps the rest", function()
+		local a = side({ ["1"] = potions("a1", 10) }, 10, 0, { "a1" }, 0)
+		a.offerCounts = { a1 = 3 }
+		local b = side({}, 10, 0, {}, 0)
+		local result, err = Trade.exchange(a, b, newUid)
+		assert(result, err)
+		expect(countItems(result.inventoryA)).toBe(7)
+		expect(countItems(result.inventoryB)).toBe(3)
+		expect(result.movedA[1].n).toBe(3)
+		expect(result.movedA[1].uid ~= "a1").toBe(true)
+		-- the original backpack is untouched
+		expect(a.inventory["1"].n).toBe(10)
+	end)
+
+	it("refuses a stack that shrank under the offer and an item padlocked on the table", function()
+		local a = side({ ["1"] = potions("a1", 2) }, 10, 0, { "a1" }, 0)
+		a.offerCounts = { a1 = 5 }
+		local _, err = Trade.exchange(a, side({}, 10, 0, {}, 0), newUid)
+		expect(err).toBe("trade.error.changed")
+		local locked = sword("s1");
+		(locked :: any).locked = true
+		local _, err2 = Trade.exchange(side({ ["1"] = locked }, 10, 0, { "s1" }, 0), side({}, 10, 0, {}, 0), newUid)
+		expect(err2).toBe("item.error.locked")
+	end)
+
+	it("diff marks new, recounted and removed items and changed gold", function()
+		local s9, s0, ore = sword("x9"), sword("x0"), potions("ore", 20)
+		expect(Trade.diff(nil, { s0 }, 5).changed).toBe(false)
+		local seen = { items = { s9, ore }, gold = 100 }
+		local same = Trade.diff(seen, { s9, ore }, 100)
+		expect(same.changed).toBe(false)
+		local fewer = table.clone(ore)
+		fewer.n = 5
+		local d = Trade.diff(seen, { s0, fewer }, 50)
+		expect(d.changed).toBe(true)
+		expect(d.fresh.x0).toBe(true)
+		expect(d.fresh.ore).toBe(true)
+		expect(#d.gone).toBe(1)
+		expect(d.gone[1].uid).toBe("x9")
+		expect(d.goldWas).toBe(100)
+	end)
+
+	it("keeps the newest trades first, at most max", function()
+		local list = nil
+		for i = 1, 5 do
+			list = Trade.pushHistory(list, Trade.record(`t{i}`, i, "Kasia", 7, { sword(`g{i}`) }, {}, i, 0), 3)
+		end
+		assert(list, "the history")
+		expect(#list).toBe(3)
+		expect(list[1].id).toBe("t5")
+		expect(list[3].id).toBe("t3")
+		expect(list[1].gave[1].uid).toBe("g5")
+		expect(list[1].gg).toBe(5)
+	end)
+
+	it("follows the Trade from setting", function()
+		expect(Trade.allowed("all", false, false)).toBe(true)
+		expect(Trade.allowed(nil, false, false)).toBe(true)
+		expect(Trade.allowed("friends", false, false)).toBe(false)
+		expect(Trade.allowed("friends", true, false)).toBe(true)
+		expect(Trade.allowed("friends", false, true)).toBe(true)
+		expect(Trade.allowed("none", true, true)).toBe(false)
+	end)
+end)

@@ -40,6 +40,8 @@ PartyState.HARMFUL = table.freeze({
 	sighted = true,
 	chill = true,
 	deepChill = true,
+	exposedCrit = true,
+	torment = true,
 } :: { [string]: boolean })
 
 -- Kinds a row never lists: the absorb shield is drawn on the life bar.
@@ -187,10 +189,13 @@ function PartyState.diff(old: any, new: any): { Op }
 	if not PartyState.equal(old.luck, new.luck) then
 		table.insert(ops, { path = { "luck" }, value = new.luck })
 	end
-	-- a field of the branch itself other than the roster and luck (none today): send the branch whole
-	for key in new do
-		if key ~= "leader" and key ~= "members" and key ~= "luck" and not PartyState.equal(old[key], new[key]) then
-			return { { path = {}, value = new } }
+	-- a field of the branch itself other than the roster and luck (`away`, the places kept for dropped members, P5):
+	-- send the branch whole when it changes, appears or goes
+	for _, side in { new, old } do
+		for key in side do
+			if key ~= "leader" and key ~= "members" and key ~= "luck" and not PartyState.equal(old[key], new[key]) then
+				return { { path = {}, value = new } }
+			end
 		end
 	end
 	return ops

@@ -10,9 +10,9 @@
 --   * FIX 2026-10-15 (owner): BossTuning.extra: a shielded boss keeps casting at the fighters from the centre (it
 --     cannot be hurt, but it does not stand idle), and a boss nobody stands next to (kiting) throws a ranged attack.
 --   * S134 (bosses 2.0, Logic/BossMechanics): no scaling with the party (HP and helpers fixed); big blows to dodge
---     (`avoid`: a thicker rim, the same telegraph and hit) and three party mechanics: `split` (the blow is shared by
---     everyone standing in the golden circle at the hit, nobody inside = `missAll` on every fighter), `mark` (a random
---     fighter is branded, the circle follows them and blasts at their position after `seconds`) and `channel` (the boss
+--     (`avoid`: a thicker rim, the same telegraph and hit) and three party mechanics: `split` (the golden circle,
+--     2026-12-15 Data/Bosses.SPLIT: everyone inside at the hit takes ~40 % of its max HP, nobody inside ~120 % on
+--     all), `mark` (a random fighter is branded, the circle follows them and blasts at their position after `seconds`) and `channel` (the boss
 --     stands; `breakPct` of its max HP dealt in time staggers it, otherwise the spell hits every fighter). The server
 --     counts every hit at the blow; the clients only draw.
 --   * S159 (owner 2026-10-21): dodgeable hazards (Data/BossTuning.patterns, HazardService): an attack may deliver its
@@ -21,10 +21,15 @@
 --   * owner 2026-12-09 (a boss must be hard solo; dungeon bosses only, Data/Bosses FEW / FURY / STILL): a party of 1-2
 --     meets more HP and harder blows, the enrage comes at 8 min and a minute later the fury pulses take a growing
 --     share of every fighter's max HP, and a fighter who stands in one spot gets a circle under its feet.
+--   * lochy-R01 (Grimrok / Morvane audit): the school of bosses (Data/Bosses `school`: the first use of each threat sends
+--     its hint to the fighters who never beat the boss, `farFrom` holds the kiting throw back), helpers by the party
+--     (Summon.byParty), bigger named helpers at anchors (Summon.variant / nameKey / anchors), lingering ground after a
+--     blow (Attack.linger) and the finale of a channel (ChannelSpec.finale: a longer stagger with more damage taken).
 -- Services are injected (DungeonService), so the module never requires them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BossFeats = require(ReplicatedStorage.Shared.Logic.BossFeats)
 local BossMechanics = require(ReplicatedStorage.Shared.Logic.BossMechanics)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
 local BossSchedule = require(ReplicatedStorage.Shared.Logic.BossSchedule)
@@ -39,7 +44,14 @@ Boss.__index = Boss
 
 export type Services = {
 	spawnCustom: (def: Monsters.MonsterDef, variant: any, level: number, at: CFrame) -> any,
-	spawnMonster: (monsterId: string, level: number, at: CFrame, attributes: { [string]: any }?) -> any,
+	-- lochy-R01: `variant` of a bigger helper (default "normal")
+	spawnMonster: (
+		monsterId: string,
+		level: number,
+		at: CFrame,
+		attributes: { [string]: any }?,
+		variant: string?
+	) -> any,
 	despawn: (monster: any) -> (),
 	-- S134: opts = CombatService.TelegraphOpts / ResolveOpts (mechanics)
 	telegraph: (monster: any, ability: any, area: CFrame, opts: any?) -> (),
@@ -60,23 +72,36 @@ export type Services = {
 	nameOf: (player: Player) -> string,
 	-- Owner 2026-12-09: party members on the arena map (alive or not); nil = no small-party rules (the world boss)
 	partySize: (() -> number)?,
+	-- audit lochy 2026-12-15: every fighter has won this boss before (nil: false); the story beats play short
+	veterans: (() -> boolean)?,
 	-- audit 2026-12-11: the party that entered the fight (HP of Data/Bosses.FEW): a member still behind the loading
 	-- screen when the boss spawns is not "on the arena map" yet, but the party is not smaller for it (nil: partySize)
 	startSize: (() -> number)?,
+	-- lochy-R01 (Data/Bosses.school): a threat's hint under the boss bar for the fighters who never beat this boss
+	hint: ((key: string) -> ())?,
 }
 
 -- S134: a mark in flight (the blast comes at `at`).
 type Mark = { player: Player, attack: Bosses.Attack, ability: any, at: number }
 -- S134: the channel the boss is casting.
 type Channel = { attack: Bosses.Attack, ability: any, startHp: number, endsAt: number }
+-- lochy-R01: ground that stays after a blow (Attack.linger): its area, the hazard it ticks, its parts, the next tick.
+type Linger = { area: CFrame, ability: any, endsAt: number, nextTick: number, parts: { Instance } }
 
 export type Script = {
 	onPhase: ((boss: any, phase: number) -> ())?,
 	onEnrage: ((boss: any) -> ())?,
-	-- Every boss tick (arena hazards); `now` is os.clock().
-	onTick: ((boss: any, now: number) -> ())?,
+	-- Every boss tick (arena hazards); `now` is os.clock(). Audit lochy 2026-12-15: true = the script drives the boss
+	-- this tick (Vaelgrath's flight and fall): no shield cast, no schedule, no ambient pattern (marks still resolve).
+	onTick: ((boss: any, now: number) -> boolean?)?,
 	-- Cleanup of script-made objects when the boss is removed.
 	onDestroy: ((boss: any) -> ())?,
+	-- Audit lochy 2026-12-15: a fighter asked for the boss's finisher (Net BossFinisher; Vaelgrath's Thorn).
+	onFinisher: ((boss: any, player: Player) -> ())?,
+	-- Audit lochy 2026-12-15: the script's counts for the mastery feats (Logic/BossFeats.Stats: frozen, burns).
+	stats: ((boss: any) -> { [string]: number })?,
+	-- lochy-R01: a summon wave rose (`helpers` = its monsters, `summon` = its Data/Bosses entry)
+	onSummon: ((boss: any, summon: Bosses.Summon, helpers: { any }) -> ())?,
 }
 
 export type Boss = typeof(setmetatable(
@@ -108,9 +133,19 @@ export type Boss = typeof(setmetatable(
 		-- owner 2026-12-09: the small-party damage multiplier now (Data/Bosses.FEW), the fury pulses so far and the
 		-- next one, and where each fighter has stood since when (Data/Bosses.STILL)
 		fewDamage: number,
+		channelHp: number, -- 2026-12-15: the HP a channel's breakPct counts from (BossScaling.channelShare)
 		furyPulses: number,
 		nextFury: number,
 		still: { [Player]: { at: Vector3, since: number } },
+		-- audit lochy 2026-12-15: channels cast and broken (Logic/BossFeats)
+		channels: number,
+		broken: number,
+		-- lochy-R01: hints already sent this fight (Data/Bosses.school), lingering ground, the finale's falter end
+		-- (os.clock, 0 = none) and whether a fighter spoke the name in it
+		taught: { [string]: boolean },
+		lingers: { Linger },
+		falterUntil: number,
+		spoke: boolean,
 	},
 	Boss
 ))
@@ -125,6 +160,8 @@ local stepAmbient: (self: any, now: number) -> boolean
 local stepSmallParty: (self: any) -> ()
 local stepFury: (self: any, now: number) -> ()
 local stepStill: (self: any, now: number) -> ()
+-- lochy-R01: lingering ground (defined under stepMechanics)
+local dropLinger: (linger: any) -> ()
 
 -- S134: the same kind for every party (BossScaling.hpMultiplier() = Bosses.HP_BASE).
 local function kindFor(def: Bosses.BossDef, partyHp: number): Monsters.MonsterDef
@@ -163,7 +200,8 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 	local bossScript: Script = if scriptModule then (require :: any)(scriptModule) else {}
 	-- owner 2026-12-09: a party of 1-2 meets a sturdier boss (Data/Bosses.FEW; never the world boss)
 	local party = if services.partySize then services.partySize() else 3
-	local partyHp = BossScaling.fewMul(def, if services.startSize then services.startSize() else party)
+	local startSize = if services.startSize then services.startSize() else party
+	local partyHp = BossScaling.fewMul(def, startSize)
 	local _, partyDamage = BossScaling.fewMul(def, party)
 	local monster = services.spawnCustom(kindFor(def, partyHp), "boss", def.level, centre)
 	monster.isBoss = true
@@ -193,9 +231,17 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		staggerUntil = 0,
 		nextAmbient = {},
 		fewDamage = partyDamage,
+		-- 2026-12-15: the HP a channel's breakPct counts from (BossScaling.channelShare)
+		channelHp = monster.stats.maxHp * BossScaling.channelShare(def, startSize),
 		furyPulses = 0,
 		nextFury = 0,
 		still = {},
+		channels = 0,
+		broken = 0,
+		taught = {},
+		lingers = {},
+		falterUntil = 0,
+		spoke = false,
 	}, Boss)
 	if partyDamage ~= 1 then
 		monster.stats.attack = self.baseAttack * partyDamage
@@ -212,6 +258,22 @@ end
 
 function Boss.HpFraction(self: Boss): number
 	return math.max(0, self.monster.hp) / math.max(1, self.monster.stats.maxHp)
+end
+
+-- lochy-R01 (Data/Bosses.school): the first use of a threat in this fight sends its hint (once per key).
+local function teach(self: Boss, key: string)
+	local school = self.def.school
+	if not school or self.taught[key] or not table.find(school, key) or not self.services.hint then
+		return
+	end
+	self.taught[key] = true
+	self.services.hint(`boss.{self.def.id}.hint.{key}`)
+end
+
+-- lochy-R01: the party the helpers are counted for (Summon.byParty): the party that entered the fight.
+local function partyOf(self: Boss): number
+	local services = self.services
+	return if services.startSize then services.startSize() elseif services.partySize then services.partySize() else 3
 end
 
 local function applySpeed(self: Boss)
@@ -254,17 +316,33 @@ local function holdStill(self: Boss, hold: boolean)
 end
 
 local function spawnSummons(self: Boss, summon: Bosses.Summon)
-	local count = summon.count -- S134: the same helpers for every party
+	local count = BossScaling.summonCount(summon, partyOf(self)) -- S134: no scaling; lochy-R01: Summon.byParty
+	local anchors = summon.anchors
+	local attributes: { [string]: any } = { Summoned = true }
+	if summon.nameKey then
+		attributes.NameKey = summon.nameKey -- lochy-R01: its own name over the kind's
+	end
+	local helpers = {}
 	for i = 1, count do
-		local angle = (i / count) * math.pi * 2 + self.random:NextNumber()
-		local radius = 14 + self.random:NextNumber() * 6
-		local at = self.centre * CFrame.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+		local at: CFrame
+		local anchor = anchors and anchors[(i - 1) % #anchors + 1]
+		if anchor then
+			-- lochy-R01: in front of its anchor (16 studs towards the centre), facing the arena
+			local offset = Vector3.new(anchor[1], 0, anchor[2])
+			local point = self.centre.Position + offset * math.max(0, 1 - 16 / math.max(1, offset.Magnitude))
+			at = CFrame.lookAt(point, Vector3.new(self.centre.Position.X, point.Y, self.centre.Position.Z))
+		else
+			local angle = (i / count) * math.pi * 2 + self.random:NextNumber()
+			local radius = 14 + self.random:NextNumber() * 6
+			at = self.centre * CFrame.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+		end
 		-- S117: the attribute Summoned lets the clients raise it out of the ground (looks only; set before it replicates)
-		local monster = self.services.spawnMonster(summon.monster, summon.level, at, { Summoned = true })
+		local monster = self.services.spawnMonster(summon.monster, summon.level, at, attributes, summon.variant)
 		if monster then
 			monster.summoned = true
 			monster.leashRange = self.monster.leashRange
 			table.insert(self.summons, monster)
+			table.insert(helpers, monster)
 			if summon.shield then
 				table.insert(self.shielded, monster)
 			end
@@ -275,6 +353,10 @@ local function spawnSummons(self: Boss, summon: Bosses.Summon)
 		self.monster.invulnerable = true
 		self.monster.model:SetAttribute("Shielded", true)
 		holdStill(self, true)
+		teach(self, "shield")
+	end
+	if self.script.onSummon and #helpers > 0 then
+		self.script.onSummon(self, summon, helpers)
 	end
 end
 
@@ -524,6 +606,13 @@ function Boss.ClearMechanics(self: Boss)
 	end
 	self.marks = {}
 	self.channel = nil
+	-- lochy-R01: the lingering ground and the falter go with them
+	for _, linger in self.lingers do
+		dropLinger(linger)
+	end
+	self.lingers = {}
+	self.falterUntil = 0
+	self.monster.damageTakenMul = nil
 end
 
 -- S134 channel: the boss stands for `channel.seconds` (no telegraph to dodge; the "tele" event with m = "channel"
@@ -539,6 +628,7 @@ local function startChannel(self: Boss, attack: Bosses.Attack, ability: any)
 	monster.castEnd = now + spec.seconds
 	monster.castArea = nil
 	self.channel = { attack = attack, ability = ability, startHp = monster.hp, endsAt = now + spec.seconds }
+	self.channels += 1
 	self.services.telegraph(monster, ability, areaFor(self, attack, nil), { mechanic = "channel" })
 	self.services.announce("boss.mechanic.channel.start", { boss = `@{self.def.nameKey}` })
 end
@@ -575,15 +665,28 @@ local function stepMechanics(self: Boss, now: number)
 		if #self.shielded > 0 then
 			-- a shield wave began in the spell: it fizzles
 			self.channel = nil
-		elseif BossMechanics.channelBroken(channel.startHp, monster.hp, monster.stats.maxHp, spec.breakPct) then
+		elseif BossMechanics.channelBroken(channel.startHp, monster.hp, self.channelHp, spec.breakPct) then
 			self.channel = nil
-			self.staggerUntil = now + spec.stagger
+			self.broken += 1
+			-- lochy-R01 (ChannelSpec.finale): broken in the finale's phase = a longer stagger with more damage taken
+			local finale = spec.finale
+			local falter = finale ~= nil and self.phase >= finale.phase
+			local stagger = if finale and falter then finale.stagger else spec.stagger
+			self.staggerUntil = now + stagger
 			monster.state = "cast"
-			monster.castEnd = now + spec.stagger
+			monster.castEnd = now + stagger
 			monster.castArea = nil
 			monster.model:SetAttribute("Staggered", true)
-			self.nextGlobal = math.max(self.nextGlobal, now + spec.stagger)
-			self.services.announce("boss.mechanic.channel.broken", { boss = `@{self.def.nameKey}` })
+			self.nextGlobal = math.max(self.nextGlobal, now + stagger)
+			if finale and falter then
+				self.falterUntil = now + stagger
+				self.spoke = false
+				monster.damageTakenMul = finale.taken
+				monster.model:SetAttribute("Faltering", true)
+				self.services.announce(`boss.{self.def.id}.falter`, nil)
+			else
+				self.services.announce("boss.mechanic.channel.broken", { boss = `@{self.def.nameKey}` })
+			end
 		elseif now >= channel.endsAt then
 			self.channel = nil
 			local area = CFrame.new(monster.root.Position)
@@ -595,6 +698,96 @@ local function stepMechanics(self: Boss, now: number)
 	if self.staggerUntil > 0 and now >= self.staggerUntil then
 		self.staggerUntil = 0
 		monster.model:SetAttribute("Staggered", nil)
+	end
+	if self.falterUntil > 0 and now >= self.falterUntil then
+		self.falterUntil = 0
+		monster.damageTakenMul = nil
+		monster.model:SetAttribute("Faltering", nil)
+	end
+end
+
+-- lochy-R01 (ChannelSpec.finale): the end of the finale's falter in os.clock seconds while it lasts (nil = none).
+function Boss.FalterEnds(self: Boss): number?
+	return if self.falterUntil > os.clock() then self.falterUntil else nil
+end
+
+-- lochy-R01 (Attack.linger): the ground a blow leaves for `linger` s (a ring of the "run" colour round the element's
+-- inside, WSPOLNE 4); every second it hits whoever stands in it with BossTuning.hazards[boss][attack id].
+local LINGER_TICK = 1
+local LINGER_INSIDE = { poison = "#6FAE4E", fire = "#E8862A", ice = "#9FD4F0", lightning = "#C9B8FF" }
+local LINGER_RIM = "#F08A24"
+
+local function disc(radius: number, at: Vector3, color: string, transparency: number): Part
+	local part = Instance.new("Part")
+	part.Name = "BossLinger"
+	part.Shape = Enum.PartType.Cylinder
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = Color3.fromHex(color)
+	part.Transparency = transparency
+	part.Size = Vector3.new(0.2, radius * 2, radius * 2)
+	part.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.rad(90))
+	part.Parent = workspace
+	return part
+end
+
+local function startLinger(self: Boss, attack: Bosses.Attack, area: CFrame)
+	local seconds = attack.linger
+	local damage = ((BossTuning.hazards :: any)[self.def.id] or {})[attack.id]
+	if not seconds or not damage or not attack.radius then
+		return
+	end
+	local radius = attack.radius
+	local at = area.Position + Vector3.new(0, 0.12, 0)
+	local parts: { Instance } = {
+		disc(radius, at, LINGER_RIM, 0.35),
+		disc(
+			radius - 0.8,
+			at + Vector3.new(0, 0.04, 0),
+			LINGER_INSIDE[attack.element or ""] or LINGER_INSIDE.poison,
+			0.45
+		),
+	}
+	local now = os.clock()
+	table.insert(self.lingers, {
+		area = CFrame.new(area.Position),
+		ability = {
+			id = attack.id,
+			shape = "circle",
+			origin = "self",
+			radius = radius,
+			windup = 0,
+			damage = damage,
+			cooldown = LINGER_TICK,
+			element = attack.element,
+			damageKind = attack.damageKind,
+		},
+		endsAt = now + seconds,
+		nextTick = now + LINGER_TICK,
+		parts = parts,
+	})
+end
+
+dropLinger = function(linger: Linger)
+	for _, part in linger.parts do
+		part:Destroy()
+	end
+end
+
+local function stepLingers(self: Boss, now: number)
+	for i = #self.lingers, 1, -1 do
+		local linger = self.lingers[i]
+		if now >= linger.endsAt then
+			dropLinger(linger)
+			table.remove(self.lingers, i)
+		elseif now >= linger.nextTick then
+			linger.nextTick = now + LINGER_TICK
+			self.services.resolve(self.monster, linger.ability, linger.area, nil)
+		end
 	end
 end
 
@@ -611,7 +804,7 @@ function Boss.ChannelState(self: Boss): { id: string, endsAt: number, need: numb
 		id = channel.attack.id,
 		endsAt = channel.endsAt,
 		need = spec.breakPct,
-		done = BossMechanics.channelDone(channel.startHp, monster.hp, monster.stats.maxHp),
+		done = BossMechanics.channelDone(channel.startHp, monster.hp, self.channelHp),
 	}
 end
 
@@ -715,12 +908,15 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 		if not monster:IsAlive() then
 			return
 		end
-		-- S134: a split blow is shared by everyone inside; nobody inside = missAll on every fighter (CombatService)
-		local resolveOpts = if attack.mechanic == "split" and attack.split
-			then { split = true, missAll = attack.split.missAll, fighters = self.services.fighters() }
+		-- 2026-12-15: the golden circle rule (Data/Bosses.SPLIT): a share of each fighter's own max HP (CombatService)
+		local resolveOpts = if attack.mechanic == "split"
+			then { split = true, splitRule = Bosses.SPLIT, fighters = self.services.fighters() }
 			else nil
 		for _, area in areas do
 			self.services.resolve(monster, ability, area, resolveOpts)
+			if attack.linger then
+				startLinger(self, attack, area) -- lochy-R01
+			end
 		end
 		if attack.leap and areas[1] then
 			local root = monster.root :: BasePart
@@ -804,6 +1000,7 @@ stepAmbient = function(self: Boss, now: number): boolean
 			element = element or attack.element
 		end
 		hold(self, warn)
+		teach(self, entry.pattern) -- lochy-R01
 		if
 			castPattern(
 				self,
@@ -934,6 +1131,7 @@ stepStill = function(self: Boss, now: number)
 			}
 			local area = areaFor(self, attack, p)
 			local monster = self.monster
+			teach(self, "stillQuake") -- lochy-R01
 			self.services.telegraph(monster, ability, area, teleOpts(attack))
 			task.delay(spec.windup, function()
 				if monster:IsAlive() then
@@ -1000,10 +1198,12 @@ function Boss.Step(self: Boss, now: number)
 	stepSmallParty(self)
 	stepFury(self, now)
 	stepStill(self, now)
-	if self.script.onTick then
-		self.script.onTick(self, now)
-	end
+	local busy = self.script.onTick ~= nil and self.script.onTick(self, now) == true
 	stepMechanics(self, now)
+	stepLingers(self, now) -- lochy-R01
+	if busy then
+		return
+	end
 	local extra = (BossTuning.extra :: any)[self.def.id]
 	-- Behind the helpers' shield: no schedule, but the shield attack keeps coming (FIX 2026-10-15).
 	if #self.shielded > 0 then
@@ -1047,7 +1247,15 @@ function Boss.Step(self: Boss, now: number)
 		return
 	end
 	local since = self.farSince
-	if extra and extra.far and since and now - since >= BossTuning.farAfter and now >= self.nextFar then
+	if
+		extra
+		and extra.far
+		and since
+		and now - since >= BossTuning.farAfter
+		and now >= self.nextFar
+		and self.phase >= (self.def.farFrom or 1) -- lochy-R01: the school holds it back
+	then
+		teach(self, "far")
 		local attack = extraAttack(extra.far)
 		self.nextFar = now + attack.cooldown
 		self.nextGlobal = now + attack.windup + BossTuning.globalGap
@@ -1072,8 +1280,29 @@ function Boss.Step(self: Boss, now: number)
 	if attack then
 		self.nextAttack[attack.id] = now + attack.cooldown -- same effective cooldown as BossSchedule
 		self.nextGlobal = now + attack.windup + BossTuning.globalGap
+		teach(self, attack.id) -- lochy-R01
 		cast(self, attack)
 	end
+end
+
+-- Audit lochy 2026-12-15: a fighter asks for the finisher (the script checks that one is up).
+function Boss.Finisher(self: Boss, player: Player)
+	if self.script.onFinisher and self.monster:IsAlive() then
+		self.script.onFinisher(self, player)
+	end
+end
+
+-- Audit lochy 2026-12-15: the counts of the fight for the mastery feats (Logic/BossFeats.Stats).
+function Boss.FeatStats(self: Boss): BossFeats.Stats
+	local extra: { [string]: number } = if self.script.stats then self.script.stats(self) else {}
+	return {
+		seconds = os.clock() - self.startedAt,
+		phase = self.phase,
+		channels = self.channels,
+		broken = self.broken,
+		frozen = extra.frozen,
+		burns = extra.burns,
+	}
 end
 
 -- Hits every fighter standing in `area` with a telegraph-less attack (scripted hazards).
@@ -1082,10 +1311,17 @@ function Boss.Hazard(self: Boss, ability: any, area: CFrame)
 end
 
 -- Removes the boss and every summon (reset or cleanup after the kill).
-function Boss.Destroy(self: Boss)
-	if self.script.onDestroy then
+-- Audit lochy 2026-12-15: removes the script's arena objects once (the lava, the runes; also after a win, when the
+-- boss itself stays for its death).
+function Boss.EndScript(self: Boss)
+	if self.script.onDestroy and not (self :: any).scriptEnded then
+		(self :: any).scriptEnded = true
 		self.script.onDestroy(self)
 	end
+end
+
+function Boss.Destroy(self: Boss)
+	self:EndScript()
 	self:ClearMechanics()
 	for _, summon in self.summons do
 		if summon:IsAlive() then

@@ -80,6 +80,11 @@ export type SideEntry = {
 export type PathState = {
 	nodes: { [string]: number }, -- nodeId -> rank
 	bp: { [string]: "a" | "b" }, -- "<skillId>:<5|10>" -> option; same shape as Logic/Skills.Choices
+	-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md §4; only classes whose Data/Paths file is a TreeDef): the direction
+	-- (Logic/Paths.mainOf), its main branch (short id, Logic/Paths.branchOf) and the touched direction
+	dir: string?,
+	branch: string?,
+	touch: string?,
 }
 -- S137 (DESIGN-18 §9): bought skill ranks per weapon pool (a missing entry = 0).
 export type PoolRanks = { [string]: { [string]: number } }
@@ -95,13 +100,47 @@ export type BuildSet = {
 	barPool: string?,
 	respecFree: boolean,
 	poolsVersion: number,
+	-- audit przedmioty-ekwipunek P7: the uids of the weapon and off-hand worn when the set was left (put on again by a
+	-- switch back, EquipmentService.EquipGear); nil = none remembered
+	gear: { weapon: string?, offhand: string? }?,
 }
--- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel).
-export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean }
+-- start-R02: `loan` = a mount lent by the level 10 gift (Data/Tutorial.GIFTS loan), ridden before Config.Mount.minLevel
+-- for `left` more seconds of play (Logic/Mounts.loanView); nil in older saves and once it is given back.
+export type MountLoan = { id: string, left: number }
+-- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel). Owner 2026-12-15 (tiers): `cond` =
+-- Condition toward the next level; `daily` = today's (UTC day) Condition from riding and oats fed; `pity` = boss kills
+-- without that boss's mount; `refund` = what the tier migration still owes (MountService pays it on entering);
+-- `v` = 2 once the levels follow the tiers (Logic/Mounts.migrateState).
+export type MountEntry = { lvl: number, cond: number? }
+export type MountDaily = { day: number, ride: number, oats: number }
+export type MountRefund = { gold: number, materials: { [string]: number } }
+export type MountState = {
+	owned: { [string]: MountEntry },
+	active: string?,
+	riding: boolean,
+	v: number?,
+	daily: MountDaily?,
+	pity: { [string]: number }?,
+	refund: MountRefund?,
+	loan: MountLoan?,
+}
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
-export type ExpWeek = { week: number, exp: number, b: number, lv: number? }
+export type ExpWeek = { week: number, exp: number, b: number, lv: number? } -- S125, unused since powroty/rankingi
+-- powroty/rankingi 2026-12-15: Logic/WeekPoints.State (kept here so Types needs no Logic require)
+export type WeekPts = {
+	w: number,
+	p: number,
+	day: number,
+	dp: number,
+	at: number,
+	got: number,
+	pw: number,
+	pp: number,
+	top: number,
+	seen: number,
+}
 
 -- S155: the hands-on tutorial (Logic/Tutorial): the current step (1-based), finished, skipped, the level reward taken,
 -- and the later steps already done (counted when their turn comes).
@@ -132,8 +171,9 @@ export type BloodMoonState = {
 
 -- S130: the character's Champion's Tournament (Logic/Tourney): the current signup (also in MemoryStore; cleared once
 -- that tournament is over), tournaments played (seeded and showed up), titles won and the best place (0 = none yet).
+-- 2026-12-15 turniej_wdr: `here` = "I'm here" confirmed on Saturday (only the confirmed are invited).
 export type TourneyState = {
-	signed: { id: string, bracket: string }?,
+	signed: { id: string, bracket: string, here: boolean? }?,
 	played: number,
 	won: number,
 	best: number,
@@ -149,8 +189,25 @@ export type TourneyClient = {
 	id: string,
 	server: string, -- Arena/ServerMode of this server ("world" | "arena" | "tournament")
 	test: boolean?, -- an admin test tournament (/tourney open) runs here
-	signed: { bracket: string }?,
-	invite: { expiresAt: number, range: string }?,
+	signed: { bracket: string, here: boolean? }?,
+	invite: { expiresAt: number, range: string }?, -- range: the group's (a merged one: "20–59")
+	-- 2026-12-15 turniej_wdr: the signups of the player's bracket (when read), the live semifinals and finals of every
+	-- bracket while the tournament runs (b = lead bracket, m = match, r = "semi" | "final", a / z = the names,
+	-- w = the winner, sc = "2:1", g = the range, watch = a seat can be had on its tournament server)
+	count: number?,
+	watch: {
+		{
+			b: string,
+			m: number,
+			r: string,
+			a: string,
+			z: string,
+			w: string?,
+			sc: string?,
+			g: string,
+			watch: boolean,
+		}
+	}?,
 	live: {
 		bracket: string,
 		range: string,
@@ -164,6 +221,11 @@ export type TourneyClient = {
 		endsAt: number?, -- the server time everybody goes home (after the final)
 	}?,
 }
+
+-- Shop audit 2026-12-15 (Logic/ShopSell): an item sold to a trader, bought back for `price` within 24 h of `at`
+-- (os.time); and a purchase (`price` for all `n`) returned for the full price within 5 minutes.
+export type SoldEntry = { item: ItemInstance, price: number, at: number, batch: boolean? } -- batch: the latest quick sale
+export type BoughtEntry = { uid: string, id: string, n: number, price: number, at: number }
 
 export type CharacterData = {
 	id: string,
@@ -183,25 +245,48 @@ export type CharacterData = {
 	respecFree: boolean,
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
+	-- audyt postac-okno P4 (2026-12-15): stat points go by the plan on level-up (nil: no choice yet,
+	-- Logic/CharacterPower.autoStats)
+	autoStats: boolean?,
 	buildOther: BuildSet?,
+	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
+	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item
 	gold: number,
+	-- AUD-sklep (2026-12-15): gold of the Dragon Shop gold packs still in the purse (Logic/PaidGold; nil = none, no
+	-- migration): it may not go to another player while PolicyService forbids trading paid items
+	paidGold: number?,
 	location: Location,
 	hp: number,
 	mana: number,
 	energy: number,
 	blessing: { id: string, expiresAt: number }?,
+	-- ALCH-1: the weapon oil beside the blessing (Data/Blessings.OILS, OilService): family and Clock expiry; nil = none
+	-- (no migration)
+	oil: { family: string, expiresAt: number }?,
+	-- Kaplan A I1 (Loaded Dice, behaviour rollFavorite): the die face the player chose (a face name; nil = none)
+	diceFace: string?,
 	-- S30: boss kills today (UTC day `day`, `n` kills) and pity counters (kills without a Legendary / Mythic).
 	bossRuns: { [string]: BossRun },
 	bossPity: { [string]: BossPity },
+	-- Lochy R01 (audit "bramy" P3): bosses this character has fought at least once (boss id -> true; nil = none, no
+	-- migration): the arrival's camera flight and the gate's big card only before the first fight
+	bossSeen: { [string]: boolean }?,
 	-- S149c: rewarded world boss fights since the last named item of the world boss (nil = 0, Logic/WorldBoss.rollNamed)
 	worldBossPity: number?,
+	-- audit lochy R01: the world boss's named items this character got (no duplicate while the class's other one is
+	-- missing, Logic/WorldBoss.namedLeft; nil = none)
+	worldBossGot: { string }?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
-	alchemy: { { recipeId: string, readyAt: number } },
+	-- ALCH-1: `n` = the order's size (Data/Recipes.ORDER_SIZES; nil = 1, older orders), cost, time and result x n
+	alchemy: { { recipeId: string, readyAt: number, n: number? } },
+	-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (Logic/Experiment.State): found pages (recipe id -> UTC
+	-- day), active Strange Potion effects (id -> Clock end), UTC day of the first brew, brews; reconcile + sanitize on load
+	cauldron: { found: { [string]: number }, fx: { [string]: number }, since: number, brews: number },
 	-- S11: main = the accepted story quest, daily = contracts.
 	quests: {
 		-- S102: `used` = anchors already counted by the `use` objectives of the active story quest (nil = none)
@@ -215,8 +300,8 @@ export type CharacterData = {
 		-- S102: story cutscenes (Data/Cutscenes): false = queued to watch, true = watched or skipped; no key = never
 		-- triggered
 		scenes: { [string]: boolean },
-		-- S159: swaps = free rerolls used today (Data/Quests/Daily.REROLLS), bonus = the set bonus taken (both optional:
-		-- a list of an older day has neither)
+		-- S159: swaps = free rerolls used today (Data/Quests/Daily.REROLLS / REROLLS_BOARD), bonus = the set bonus taken
+		-- (powroty: the Daily Chest; both optional: a list of an older day has neither)
 		daily: { day: number, list: { any }, rerolls: number, swaps: number?, bonus: boolean? },
 		-- S98: weekly contracts (week = Logic/Time.weekNumber, list like daily) and the week's boss contract (nil = no
 		-- boss open to the character or the week not rolled yet).
@@ -225,7 +310,8 @@ export type CharacterData = {
 			list: { any },
 			rerolls: number,
 			boss: { boss: string, progress: number, claimed: boolean }?,
-			bonus: boolean?, -- S159: the weekly set bonus taken
+			bonus: boolean?, -- S159: the weekly set bonus taken (powroty: the weekly chest)
+			swaps: number?, -- powroty: free swaps used this week (Data/Quests/Weekly.REROLLS)
 		},
 		-- S99: hunting contracts (Data/Quests/Contracts). S134k (migration 11, Logic/Contracts.State): done = every
 		-- contract up to it handed in, extra = handed in out of order, active = taken ones (several at once), marks =
@@ -248,11 +334,21 @@ export type CharacterData = {
 		},
 		-- S101b: dialogue answers, kept for good (Logic/Dialogue, recall): quest id -> answer id
 		said: { [string]: string },
+		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") and the followed ones ("Śledź") as quest keys; nil =
+		-- the story led and nothing else followed (no migration, QuestFocus.read cleans it)
+		focus: { lead: string?, follow: { string }? }?,
+		-- Q-dziennik: when each story / side / boss quest was first handed in (quest id -> unix seconds), for the
+		-- journal's chronicle; written on hand-in only (no migration: older hand-ins have no date)
+		chronicle: { [string]: number }?,
 	},
 	guildId: string?,
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
 	-- goal rewards taken in week `week` (goal id -> true). Logic/GuildProgress; no migration, reconcile
 	guildWork: { day: number, today: number, week: number, claimed: { [string]: boolean } },
+	-- 2026-12-15 (audyt-spolecznosc guild members P1): requests to join waiting in guilds (guild id -> os.time asked;
+	-- at most Config.GuildRecruit.askMax) and the one-time "join a guild" hint (true = shown)
+	guildAsks: { [string]: number }?,
+	guildHint: boolean?,
 	-- S132 (DESIGN-17 §9a): face, skin and hair of the creator (Data/ClassLooks ids) and the one free look change
 	look: { face: string, skin: string, hair: string },
 	lookFree: boolean,
@@ -260,6 +356,9 @@ export type CharacterData = {
 	-- the last level down there (its cooldown; nil = never)
 	expFrozen: boolean?, -- the old switch (2026-12-10): true = frozen until unfrozen at the monk
 	expFrozenUntil: number?, -- owner 2026-12-11: Util/Clock seconds the bought freeze ends at
+	-- owner 2026-12-15 (fishing, Logic/Angler.State; nil = nothing yet, no migration): rod id -> upgrade level, the UTC
+	-- day of `shards` and the rare-material shards fished that day
+	angler: { plus: { [string]: number }?, day: number?, shards: number? }?,
 	levelDownAt: number?, -- unused since owner 2026-12-12 removed the level down (kept for old saves)
 	reached100At: number?, -- S124: os.time() when the character reached Config.MaxLevel (leaderboard tie-break, Hall of Fame)
 	lbHidden: boolean?, -- S124: test / staff character left out of every leaderboard (/lb hide)
@@ -294,10 +393,21 @@ export type CharacterData = {
 		duelsLost: number,
 		killsBy: { [string]: number }?,
 		deathsBy: { [string]: number }?,
+		noviceOff: boolean?, -- 2026-12-15 pvp_ochrona (P2): the novice shield taken off for good (PvpService)
+		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (Logic/Bounty.Outlaw, BountyService)
+		outlaw: { [string]: any }?,
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
+	-- Hunter A (Data/HunterRules.Trophies, Logic/Trophies): bound Trophies of the character, `week` = the
+	-- Logic/Time.weekNumber of `weekGot` (trophies got that week, at most weeklyCap); every class has it (Party Spoils
+	-- gives other classes Trophies too). No migration: reconcile adds it to older characters.
+	hunt: HuntState,
 	visitedMaps: { [string]: boolean },
+	-- shop audit 2026-12-15: the buyback list (newest first, Data/Shops.BUYBACK_SIZE) and recent purchases that can be
+	-- returned (Logic/ShopSell); reconcile adds both to old characters
+	buyback: { SoldEntry },
+	bought: { BoughtEntry },
 	mapMarks: { MapMark }, -- S25: own map marks (Data/MapMarks icons, max Config.Nav.maxMarks)
 	-- S96: owned mounts (lvl 1..Config.Mount.maxLevel), the chosen one and whether riding now (never survives a
 	-- logout; MountService clears it)
@@ -307,8 +417,12 @@ export type CharacterData = {
 	playtime: number,
 	-- S20: last items picked up (newest first, max 50) and Elite II respawn timers.
 	lootLog: { LootLogEntry }?,
+	trades: { TradeRecord }?, -- audit 2026-12-15 (handel P5): the last finished trades (Logic/Trade.record)
 	e2timers: { Elite2Timer }?,
 }
+
+-- Hunter A: Trophies (Data/HunterRules.Trophies)
+export type HuntState = { trophies: number, week: number, weekGot: number }
 
 -- S126 (DESIGN-17 §6): the ranked arena of a character. `history` and `last` go beyond the contract (DECYZJE S126).
 export type ArenaHistoryEntry = {
@@ -363,6 +477,9 @@ export type ArenaState = {
 	shopWeek: ArenaShopWeek?,
 	titles: { [string]: string }, -- [tier] = season id of the latest finished season at this tier (Data/Titles)
 	pendingReward: { season: string, tier: string, shards: number }?, -- the season mail still to send
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the season whose "End of season" card the player has not closed yet
+	-- (set with the reward, cleared by ArenaSeasonCardSeen)
+	card: string?,
 }
 -- S126: the runtime arena branch `arenaLive` (ArenaService; never saved): the queue, the offer, the match.
 export type ArenaLive = {
@@ -376,6 +493,9 @@ export type ArenaLive = {
 		window: number?,
 		waitingLocal: boolean?,
 		members: { { name: string, class: string, level: number } }?, -- S128: a party team in the 3v3 queue
+		-- 2026-12-15 arena_mecz_wdr (P5): the usual wait of the mode (s, Logic/ArenaWait), past wideAfter in the global queue
+		typical: number?,
+		wide: boolean?,
 	}?,
 	penaltyUntil: number?,
 	-- S127: scope = where the match is played ("global": an arena server, "local": this server); fallback = a local
@@ -413,6 +533,14 @@ export type ArenaLive = {
 		tokens: number?, -- S128: the Arena Tokens this match gave (the result screen)
 		tokensReason: string?,
 		winner: number?, -- S128: the winning side once the match is decided (0 = none)
+		-- 2026-12-15 arena_mecz_wdr: the round's fight start (the surrender flag), the winner of each round (0 = draw),
+		-- the way back's time, "Again" offered, surrendered, the rating of the result (the "Match over" card)
+		fightAt: number?,
+		roundWins: { number }?,
+		backAt: number?,
+		again: boolean?,
+		quit: boolean?,
+		rating: { before: number, after: number, delta: number, rated: boolean }?,
 	}?,
 	transfer: ("toArena" | "home")?, -- S127: a teleport between servers is on its way (the client's overlay)
 	returnAt: number?, -- S127: on the arena server, the server time the way back starts
@@ -420,6 +548,21 @@ export type ArenaLive = {
 
 export type BossRun = { day: number, n: number, k: number? } -- n = attempts, k = kills
 export type BossPity = { leg: number, myth: number }
+
+-- Audit 2026-12-15 (handel P5, P8): a finished trade in the character's history (newest first, Config.Trade.historyMax):
+-- the trade id (the same in both profiles), os.time, the partner's character name and user id, what went each way
+-- (TradeLine: item id, count, upgrade, rarity and the uid in the giver's backpack) and the gold given / received.
+export type TradeLine = { id: string, n: number, up: number, r: number, uid: string }
+export type TradeRecord = {
+	id: string,
+	at: number,
+	with: string,
+	wid: number,
+	gave: { TradeLine },
+	got: { TradeLine },
+	gg: number,
+	gr: number,
+}
 
 export type LootLogEntry = {
 	id: string,
@@ -448,13 +591,19 @@ export type Settings = {
 	-- S14 options window
 	musicVolume: number,
 	ambientVolume: number, -- S26: area ambience loops (birds, wind, frogs, the waterfall)
+	masterVolume: number, -- audit R01 P7: main volume, scales every sound group
+	uiVolume: number, -- audit R01 P7: interface sounds (clicks, rewards, alarms), apart from combat's volume
 	quality: string, -- "high" | "medium" | "low" (W01: graphics level, Config.Graphics)
 	minimapRotate: boolean,
+	minimapZoom: number, -- owner 2026-12-15: the minimap's zoom step (1 = farthest; Hud/Minimap ZOOMS)
 	cameraSens: number, -- mouse/touch camera sensitivity multiplier
 	sellConfirm: boolean, -- ask before selling valuable items
 	-- S16: after a kill, target the next monster fighting us; S134d: standing without a target, fight back the
 	-- nearest attacker in place (no chasing)
 	autoTarget: boolean,
+	-- elites audit 2026-12-15 (P6): Auto Hunt fights an Elite that attacks the hunter to the end (false: it stops with
+	-- "An Elite attacks you")
+	autoGrindElite: boolean?,
 	-- S20: loot comfort and world detail
 	betterItem: boolean, -- "Better item!" card
 	lootHideBelow: number, -- hide equipment bags below this rarity (0 = off)
@@ -466,26 +615,44 @@ export type Settings = {
 	mapCloseOnWalk: boolean, -- S25: the world map closes after "Walk"
 	mapHide: { string }, -- owner 2026-10-20: hidden world map symbol categories (Logic/MapMarkers)
 	barks: boolean, -- S101b: NPC comments during quests (BarkController)
+	questGuideFull: boolean, -- R01 znaczniki: the arrow and trail past the story guide's level (default: the diamond)
 	robloxAvatar: boolean, -- S132: the player's Roblox avatar (standard R15 scales) instead of the class look
 	whispers: string, -- S133: "all" | "friends" (friends and guild mates only)
+	tradeFrom: string, -- audit 2026-12-15 (handel P6): "all" | "friends" (friends and guild mates) | "none"
 	friendAlerts: boolean, -- S133: the "<name> is in the game" toast
+	duels: string, -- 2026-12-15 pvp_pojedynek: who may challenge: "all" | "friends" (and guild) | "none"
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
+	petRing: boolean, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (Hud/PetRing)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
 	cameraMode: string, -- W01: "free" | "top" (CameraController)
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
+	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
+	seen: { [string]: boolean }, -- start-R02: one-time hints and cards already shown (Logic/FirstTime)
+	unlockFresh: { [string]: boolean }, -- start-R02: unlocked HUD views not opened yet (Logic/FirstTime)
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)
+	-- audit czat 2026-12-15: speech bubbles over heads, party loot lines in the chat, larger chat text
+	chatBubbles: boolean,
+	chatLoot: boolean,
+	chatBig: boolean,
 }
 
 -- S133: a friend or an ignored player (account.social, key tostring(userId)): the character name at the time, the class
 -- and when the entry was made (os.time).
-export type SocialEntry = { name: string, class: string?, since: number }
-export type SocialData = { friends: { [string]: SocialEntry }, ignored: { [string]: SocialEntry } }
+-- 2026-12-15 (audyt-spolecznosc P6): a friend's level and the last time this account saw them in the game (seconds)
+export type SocialEntry = { name: string, class: string?, since: number, lvl: number?, seen: number? }
+-- 2026-12-15 (P7): a player met lately (party, trade, duel), newest first
+export type RecentEntry = { id: number, name: string, class: string?, at: number, why: string }
+export type SocialData = {
+	friends: { [string]: SocialEntry },
+	ignored: { [string]: SocialEntry },
+	recent: { RecentEntry }?,
+}
 
 -- S121 (DESIGN-17 §2): UTC day of the last daily shards, free respawns used on respawnDay, the last free recall
 -- (Clock seconds) and the months whose VIP cosmetic was given ("YYYYMM" -> true).
@@ -495,38 +662,48 @@ export type VipState = {
 	respawnN: number,
 	recallAt: number,
 	months: { [string]: boolean },
+	-- AUD-sklep (2026-12-15, audit vip P5): the end time (unix) of the subscription already warned about (0 = none)
+	-- and whether a subscription was seen active (the letter after it ends); no migration, Vip.sanitize
+	endWarned: number?,
+	subSeen: boolean?,
 }
 
 -- S152 (docs/DESIGN.md §21b): the season pass of the account (Logic/Season): the season id ("" = none), its points,
 -- the UTC day of `dayKill` (monster points that day), the premium track bought, the claimed tiers of both tracks
 -- (tostring(tier) -> true: a data store cannot hold a sparse array) and the seasons whose unclaimed rewards were mailed.
 -- S153: Logic/Returning.State (seconds of bonus play left, os.time of the last grant, last Data/Changelog id read)
-export type ReturningState = { left: number, at: number, seen: number }
+-- powroty 2026-12-15: away = whole days of the last break (0 = under a day or unknown), gift = the welcome gift waits
+export type ReturningState = { left: number, at: number, seen: number, away: number, gift: boolean }
 
 export type SeasonState = {
 	id: string,
 	points: number,
 	day: number,
 	dayKill: number,
+	-- powroty/przepustka 2026-12-15: every point of `day`, the day of the last first win, points over the cap and
+	-- after the last tier (season stars), the star cosmetic given, weekly challenges (week -> id -> count)
+	dayPts: number,
+	win: number,
+	over: number,
+	star: boolean,
 	premium: boolean,
 	free: { [string]: boolean },
 	prem: { [string]: boolean },
 	mailed: { [string]: boolean },
+	ch: { [string]: { [string]: number } },
 }
 
 -- S121: a saved look: the equipped cosmetic per kind (without "pet") and the pet. S132: `class` = the class it was
 -- saved on (the class outfit is in equipped.outfit; Logic/Premium.applySet).
 export type Outfit = { equipped: { [string]: string }, pet: string?, class: string? }
 
--- S151: achievements of the account or of a character (Logic/Achievements): counters, sets of distinct ids, done
--- achievements (id -> os.time) and, on the account, the achievements whose Dragon Shards were paid.
+-- S151 / powroty-kronika: the counters of the account or of a character (Logic/Achievements), sets of distinct ids and,
+-- on the account, the deeds and Glory milestones done (id -> os.time). Old S151 fields (`paid`, `track`, `paidHere`)
+-- stay in old saves, unread.
 export type AchBranch = {
 	c: { [string]: number },
 	s: { [string]: { [string]: boolean } },
 	done: { [string]: number },
-	paid: { [string]: boolean }?,
-	track: { string }?, -- S151b: the character's achievements followed in the HUD tracker
-	paidHere: { [string]: boolean }?, -- S151b: the character achievements whose Dragon Shards this character received
 }
 
 export type AccountData = {
@@ -534,7 +711,7 @@ export type AccountData = {
 	characters: { [string]: CharacterData }, -- "1".."5" -> character (S121: slots 4-5 need passes to create)
 	lastCharacter: number?,
 	dragonShards: number,
-	deposit: { size: number, items: { [string]: ItemInstance } },
+	deposit: { size: number, items: { [string]: ItemInstance }, gold: number }, -- audyt-plecak2: gold (reconcile)
 	-- S132: classOutfits = the worn outfit per class (class id -> outfit id; none = the class's default look, migration 9
 	-- moved equipped.outfit here)
 	cosmetics: {
@@ -543,13 +720,28 @@ export type AccountData = {
 		classOutfits: { [string]: string },
 		mountSkins: { [string]: string }, -- owner 2026-12-13: mount id -> worn mountskin id (AccountSchema moves the old slot on load)
 	},
-	pets: { owned: { [string]: boolean }, equipped: string? },
+	-- owner 2026-12-15 (pets variant A): levels = pet id -> { lv, xp }, daily = today's PD counters (Logic/PetProgress)
+	pets: {
+		owned: { [string]: boolean },
+		equipped: string?,
+		levels: { [string]: { lv: number, xp: number } },
+		daily: {
+			day: number,
+			fight: number,
+			feed: number,
+			rusk: number,
+			bought: number,
+			task: number,
+			taskDone: boolean,
+		},
+	},
 	settings: Settings,
 	purchases: { [string]: number },
 	dailyLimits: { day: number, protectScrolls: number }, -- pre-S120, read-only (Logic/Premium.limitsOf)
 	-- S120: Logic/Premium.ShopLimits
 	shopLimits: { day: number, week: number, daily: { [string]: number }, weekly: { [string]: number } },
-	login: { day: number, last: number }, -- S100: login reward streak (account-wide, UTC days)
+	-- S100 / powroty 2026-12-15: the Wanderer's Calendar (Logic/LoginReward; account-wide, UTC days)
+	login: { day: number, last: number, cycle: number },
 	-- S149: the id of the last world boss occurrence this account was rewarded for (Logic/WorldBoss.canReward)
 	worldBoss: { last: string },
 	vip: VipState, -- S121: VIP benefits (Logic/Vip)
@@ -584,6 +776,8 @@ export type AccountData = {
 	guildShards: { week: number, groups: { [string]: boolean } },
 	-- S160k: the Portal Master's everlasting stones bought by the account (Data/PortalShop item id -> true)
 	portalStones: { [string]: boolean },
+	-- powroty/rankingi 2026-12-15: the weekly Diligence Points (Logic/WeekPoints.State)
+	weekPts: WeekPts,
 }
 
 -- Character summary shown on the selection screen.
@@ -592,6 +786,7 @@ export type SlotSummary = {
 	class: ClassId,
 	level: number,
 	map: string,
+	look: any?, -- start-R02 kreator (P8): the character's look (Data/ClassLooks.Look) for the slot card's figure
 }
 
 export type SessionPhase = "loading" | "select" | "playing"
@@ -625,7 +820,14 @@ export type DeathState = {
 	bloodMoon: boolean?, -- S129: died on a Blood Moon map during the event: no paid / VIP skip, no pass shortcut
 }
 
-export type PvpState = { pendingTarget: boolean?, switchAt: number?, lockedUntil: number? }
+-- 2026-12-15 pvp_ochrona (P1): `provokers` = UserId (string) -> server time until which that player's hit lets us
+-- answer them whatever the level gap (PvpService)
+export type PvpState = {
+	pendingTarget: boolean?,
+	switchAt: number?,
+	lockedUntil: number?,
+	provokers: { [string]: number }?,
+}
 
 -- S122: the Cloak of Luring at runtime (LureService; only while it has time and is on): the Locale key of the block
 -- that pauses it (Logic/UseBlocks.key) and how many monsters the last pulse drew.
@@ -659,6 +861,9 @@ export type ClientState = {
 	worldEvent: { [string]: any }?,
 	-- S149: the world boss (Logic/WorldBoss.Public + `mine`, or `{ next }` outside an occurrence), WorldBossService
 	worldBoss: { [string]: any }?,
+	-- owner 2026-12-15: the shoal on this server (ShoalService; never saved): spot, map, x, z (map-relative), endsAt
+	-- (server time)
+	shoal: { spot: string, map: string, x: number, z: number, endsAt: number }?,
 	-- S101b: the quest companion (CompanionService; never saved): whose figure, for which quest, the phase of
 	-- Logic/Companion ("join" | "follow" | "lead" | "wait" | "arrived" | "back")
 	companion: CompanionState?,
@@ -669,6 +874,37 @@ export type ClientState = {
 	-- S129: the Blood Moon results of the occurrence (BloodMoonService): { id, phase, global, updatedAt, regions }
 	bloodMoonBoard: { [string]: any }?,
 	tourney: TourneyClient?, -- S130: TourneyService
+	-- Q-typy-zadan: living targets of the "kill N in an area" objectives of the areas the player stands in, by
+	-- Logic/QuestSpawns.liveKey (QuestSpawnService; the tracker's "· in the area N")
+	questLive: { [string]: number }?,
+	-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7, BountyService): who beat us (until the respawn) and the
+	-- wanted / remembered players on our map
+	pvpDeath: PvpDeathCard?,
+	pvpMarks: { PvpMark }?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: the "Defeated by a player" card (the last blow when it was a direct hit)
+export type PvpDeathCard = {
+	id: number,
+	name: string,
+	level: number,
+	class: string,
+	skill: string?,
+	amount: number?,
+	remembered: boolean?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: a player on our map worth a marker: "wanted" (the poster, with its reward) or "foe"
+-- (remembered from the death card); world x / z
+export type PvpMark = {
+	id: number,
+	name: string,
+	level: number,
+	kind: string,
+	reward: number?,
+	map: string,
+	x: number,
+	z: number,
 }
 
 export type CompanionState = { npc: string, quest: string, mode: "follow" | "lead", phase: string }

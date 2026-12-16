@@ -28,6 +28,7 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local FriendJoin = require(Shared.Logic.FriendJoin)
 local Log = require(Shared.Util.Log)
+local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
 local PresenceLogic = require(Shared.Logic.Presence)
 local Presence = require(script.Parent.Parent.Friends.Presence)
@@ -58,6 +59,8 @@ type Row = {
 	tag: string?,
 	pj: string?,
 	r: boolean?,
+	x: number?, -- 2026-12-15 (P3): a friend on this server, map-relative position ("Go to")
+	z: number?,
 }
 
 type Payload = {
@@ -397,7 +400,19 @@ local function buildPayload(player: Player, previous: Payload?): Payload?
 					return
 				end
 			end
-			list[key] = rowOf(status, rec, waiting)
+			local row = rowOf(status, rec, waiting)
+			if status == "here" then
+				-- P3: where the friend stands, so "Go to" can guide across maps (the client follows them once near)
+				local other = Players:GetPlayerByUserId(userId)
+				local model = other and other.Character
+				local root = model and model:FindFirstChild("HumanoidRootPart")
+				local map = Maps.get(row.map or "")
+				if root and root:IsA("BasePart") and map then
+					row.x = math.floor(root.Position.X - map.offset.x)
+					row.z = math.floor(root.Position.Z - map.offset.z)
+				end
+			end
+			list[key] = row
 		end)
 	end
 	-- Roblox friends: on this server (no read) and those the client named (Config.Friends.robloxReads per refresh)
@@ -456,11 +471,22 @@ local function buildPayload(player: Player, previous: Payload?): Payload?
 	if fresh then
 		local copy = Social.normalize(fresh)
 		local changed = false
+		local now = os.time()
 		for key, row in list do
 			local friend = copy.friends[key]
 			if friend and row.name and (friend.name ~= row.name or (row.cls and friend.class ~= row.cls)) then
 				friend.name = row.name
 				friend.class = row.cls or friend.class
+				changed = true
+			end
+			-- 2026-12-15 (P6): an offline friend's row shows the level and when this account last saw them in the game
+			if
+				friend
+				and PresenceLogic.online(row.s :: PresenceLogic.Status)
+				and Social.seenDue(friend, now, row.lvl)
+			then
+				friend.seen = now
+				friend.lvl = row.lvl or friend.lvl
 				changed = true
 			end
 		end

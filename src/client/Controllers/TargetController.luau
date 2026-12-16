@@ -192,6 +192,11 @@ local function matchSides(name: any): (number?, number)
 end
 
 -- A string attribute of a model (nil when missing or of another type).
+local function numberAttribute(model: Model?, name: string): number?
+	local value = if model then model:GetAttribute(name) else nil
+	return if type(value) == "number" then value else nil
+end
+
 local function stringAttribute(model: Model?, name: string): string?
 	local value = if model then model:GetAttribute(name) else nil
 	return if type(value) == "string" then value else nil
@@ -201,6 +206,16 @@ end
 -- the server: the attributes the server puts on every character (PvpZone, PvpEnabled, GuildTag: guild tags are unique;
 -- DuelId on both duelists while a duel runs) and our own state (party roster, guild tag and its protection setting,
 -- arena match).
+
+-- 2026-12-15 pvp_ochrona (P1): whether `other` hit us recently enough to answer whatever the level gap (PvpService
+-- publishes `pvp.provokers`: UserId -> server time the provocation ends).
+local function provokedBy(other: Player?): boolean
+	local pvp = State.Get({ "pvp" })
+	local list = if other and type(pvp) == "table" then pvp.provokers else nil
+	local ends = if type(list) == "table" then list[tostring((other :: Player).UserId)] else nil
+	return type(ends) == "number" and ends > Workspace:GetServerTimeNow()
+end
+
 local function seen(model: Model): PvpRules.Seen
 	local other = Players:GetPlayerFromCharacter(model)
 	local mine = player.Character
@@ -220,6 +235,12 @@ local function seen(model: Model): PvpRules.Seen
 		duel = stringAttribute(model, "DuelId"),
 		mySide = mySide,
 		side = side,
+		-- 2026-12-15 pvp_ochrona (P1, P2): levels, novice shields, provocation
+		level = numberAttribute(model, "Level"),
+		myLevel = numberAttribute(mine, "Level"),
+		novice = model:GetAttribute("Novice") == true,
+		myNovice = mine ~= nil and mine:GetAttribute("Novice") == true,
+		provoked = provokedBy(other),
 	}
 end
 
@@ -489,6 +510,25 @@ function TargetController.NearestEnemy(range: number): (Model?, number)
 		end
 	end
 	return best, bestRadius
+end
+
+-- Hunter A (Logic/HunterSnare.clusterPoint): the ground offsets from our root of every living enemy (a monster within
+-- the level cap, a player we may attack) within `range` studs, for a skill that aims at a group by itself.
+function TargetController.EnemyOffsets(range: number): { { x: number, z: number } }
+	local root = myRoot()
+	local out: { { x: number, z: number } } = {}
+	if not root then
+		return out
+	end
+	for _, model in candidates(true) do
+		if isAlive(model) and isHostile(model) and not overCap(model) then
+			local offset = flatOffset(root.Position, model:GetPivot().Position)
+			if offset.Magnitude <= range then
+				table.insert(out, { x = offset.X, z = offset.Z })
+			end
+		end
+	end
+	return out
 end
 
 -- Nearest monster that is currently fighting us (AggroUserId), for auto target after a kill.
@@ -1117,8 +1157,9 @@ function TargetController.Start()
 		if input.UserInputType ~= Enum.UserInputType.Keyboard then
 			return
 		end
-		-- Studio test 2026-12-14: Roblox's player list folds on Tab and marks every Tab as processed, so the key never
-		-- reached the targeting; Tab counts unless the player is typing.
+		-- Studio test 2026-12-14: Roblox's player list folded on Tab and marked every Tab as processed, so the key never
+		-- reached the targeting; Tab counts unless the player is typing. The list is off since audit R01 (UIController);
+		-- the guard stays for a core GUI that might still take the key.
 		local tab = input.KeyCode == Enum.KeyCode.Tab and UserInputService:GetFocusedTextBox() == nil
 		if processed and not tab then
 			return

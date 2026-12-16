@@ -181,12 +181,14 @@ HudZones.INSIDE = table.freeze({ auto = "portrait" } :: { [string]: string })
 HudZones.CARDS = table.freeze({ betterItem = 96, fight = 152, bossReward = 152, legend = 152 } :: { [string]: number })
 
 -- Z7. Hud/init's action bar: SKILL_SLOTS (Data/Skills.HOTBAR_SLOTS) slots of SLOT_SIZE, then a Gap frame
--- (Theme.Padding.Large = MARGIN), Hud/PotionBar (SIZE * 3 + 12: `potions` slots `gap` apart) and, on PC with a mount,
+-- (Theme.Padding.Large = MARGIN), Hud/PotionBar (`potions` slots `gap` apart; audit R01 mikstury P1: 2, life and the
+-- class resource) and, on PC with a mount,
 -- MountGap (Padding.Large) and the mount slot; every part `gap` apart (its UIListLayout), the bar 14 +
 -- Theme.Padding.Medium over the bottom. The widest bar (with the mount) is the zone.
 -- HUD R02 (package pasek, Hud/SkillBar SET_W / DIVIDER_W): on PC the skills group starts with the set switch (`set`
 -- wide) and has a diamond (`divider` wide) between slots 1-5 and 6-0, each `gap` apart in the list; a tablet and a
--- phone hide that group, so only PC's width counts them (918 -> 962 at 1920).
+-- phone hide that group, so only PC's width counts them (918 -> 962 at 1920). Audit R01 (sterowanie): 2 potion
+-- slots (Hud/PotionBar SHOWN); HUD R02 (owner R01/PYTANIA 7) keeps room for a third flask, the Cloak of Luring.
 HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3, bottom = 28, set = 22, divider = 10 })
 -- Hud/CastBar: a tablet's 360 x 26, its bottom 100 over the layer's bottom. PC (HUD R02): in the console between the
 -- portrait and the target frame, `pc` (CONSOLE's column width, 22 tall: 85%), bottom-aligned with them.
@@ -217,8 +219,10 @@ HudZones.THUMB = PhoneHud.THUMB
 -- Final UI review 2026-11-10: the message band treats it as a modal dialog (UI/HudCover.SetDeath): a message that
 -- would meet it waits until the screen closes (its alert line, toasts and a phone's M line stood on its title and
 -- countdown).
--- HUD R02 (hud.smierc: 468 x ~600, here 85%): 396 x 510.
-HudZones.DEATH = table.freeze({ w = 396, h = 510, share = 0.92, edge = 8, least = 0.5 })
+-- HUD R02 (hud.smierc: 468 x ~600, here 85%): 396 x 510. 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): `card` =
+-- the "Defeated by a player" card with its gap, added to the height only after a PvP death (the content grows and
+-- scales as one).
+HudZones.DEATH = table.freeze({ w = 396, h = 510, share = 0.92, edge = 8, least = 0.5, card = 132 })
 -- HUD R02 uklad-2 (WPISY smierc, audit hud.smierc problem 7: the tower scaled down to 0.5 put its buttons under 44 pt):
 -- a phone's death card in two columns, `w` x `h` centred in the layer (85% of the mock-up's 764 pt), the lantern and the
 -- title in the left `split` of it, the choice plate (64-px tiles) in the rest, `gap` between them; scaled to fit a
@@ -239,7 +243,7 @@ local elements: { [string]: Element } = {
 	TargetFrame = { place = "target", file = "TargetFrame" },
 	PlayerMenu = { place = "targetActions", file = "TargetFrame" },
 	ArenaMatch = { place = "arenaPanel", file = "ArenaPanel" },
-	ArenaReturn = { place = "arenaPanel", file = "ArenaPanel" },
+	-- ArenaReturn: gone (audit arena_mecz 2026-12-15: the "Match over" card, Hud/ArenaResult, took its place)
 	Menu = { place = "menuBar", file = "MenuBelt" },
 	CastBar = { place = "castLine", file = "CastBar" },
 	PoolLabel = { place = "castLine", file = "PoolLabel" },
@@ -451,17 +455,23 @@ function HudZones.barkSlot(state: State): Rect?
 	return box(MARGIN, top, HudZones.BARK.w, HudZones.BARK.h)
 end
 
--- The death screen's scale on a HUD layer `h` high (its UIScale).
-function HudZones.deathScale(h: number): number
+-- The death screen's content height (unscaled), with the "Defeated by a player" card or without.
+function HudZones.deathHeight(card: boolean?): number
 	local d = HudZones.DEATH
-	return math.clamp((h - 2 * d.edge) / d.h, d.least, 1)
+	return d.h + (if card then d.card else 0)
+end
+
+-- The death screen's scale on a HUD layer `h` high (its UIScale).
+function HudZones.deathScale(h: number, card: boolean?): number
+	local d = HudZones.DEATH
+	return math.clamp((h - 2 * d.edge) / HudZones.deathHeight(card), d.least, 1)
 end
 
 -- The death screen's content on a w x h HUD layer (PC, tablet or phone).
-function HudZones.death(w: number, h: number): Rect
+function HudZones.death(w: number, h: number, card: boolean?): Rect
 	local d = HudZones.DEATH
-	local k = HudZones.deathScale(h)
-	local cw, ch = math.min(w * d.share, d.w) * k, d.h * k
+	local k = HudZones.deathScale(h, card)
+	local cw, ch = math.min(w * d.share, d.w) * k, HudZones.deathHeight(card) * k
 	return centred(w / 2, (h - ch) / 2, cw, ch)
 end
 

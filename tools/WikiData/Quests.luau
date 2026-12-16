@@ -22,6 +22,7 @@ local Names = require("./Names")
 local Npcs = require("../../src/shared/Data/Npcs")
 local QuestData = require("../../src/shared/Data/Quests")
 local QuestLogic = require("../../src/shared/Logic/QuestLogic")
+local QuestSpawns = require("../../src/shared/Logic/QuestSpawns")
 local Areas = require("../../src/shared/Data/Areas")
 local Basics = require("./Basics")
 local Places = require("./Places")
@@ -243,6 +244,13 @@ function Quests.label(o: any, turnIn: string?, lang: string): string
 		local npc = Npcs.get(id or "")
 		return if npc then textOf(npc.nameKey, lang) else "?"
 	end
+	-- Q-typy-zadan (as UI/QuestText): the encounter types, with nothing done yet
+	local encounter = QuestSpawns.label(o, 0, function(key: string, args: { [string]: any }?): string
+		return Names.T(key, args, lang)
+	end)
+	if encounter then
+		return encounter
+	end
 	if t == "talk" and o.npc == QuestLogic.CLASS_VENDOR then
 		-- S95: the vendor depends on the reader's class
 		return Names.T("quest.obj.talkClassVendor", nil, lang)
@@ -430,7 +438,15 @@ function Quests.dailySet(hidden: { [string]: boolean }): any
 		slots = table.clone(D.SLOTS),
 		rerolls = D.REROLLS,
 		streakCap = D.STREAK_CAP,
-		streakShardsFrom = D.BONUS.streakShardsFrom,
+		-- powroty: the first day of the 7-day cycle whose chest pays more shards than day 1
+		streakShardsFrom = (function(): number
+			for day = 2, D.STREAK_CAP do
+				if D.BONUS.shards[day] > D.BONUS.shards[1] then
+					return day
+				end
+			end
+			return D.STREAK_CAP
+		end)(),
 		shardMinLevel = D.SHARD_MIN_LEVEL,
 		bonus = rows,
 	}

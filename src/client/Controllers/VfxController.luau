@@ -10,7 +10,7 @@
 --   v = dieFace (S70)  a face of Fortune's dice on an ally (aura in the face's colour); angelSave (S70) the Guardian
 --       Angel's save; Roll of the Dice throws two small golden dice from the hand at the motion's release
 --   v = falconStrike / falconDive / falconCircle / falconEnd (S77)  the Scout's falcon (one bird per caster id, kept
---       `d` seconds after each event); traps with a `trigger` list play it when they spring (S77)
+--       `d` seconds after each event; Hunter A P4: `b` = 2 the second bird); traps with a `trigger` list play it when they spring (S77)
 --   v = detonate (S140) Combustion's blast of the target's burns; phoenixSave (S140) Phoenix Heart's save
 --   v = shatter (S141) Shatter breaks a freeze (or a boss's Deep Chill) of the target
 --   v = finale (S142) Ball Lightning's last wave bursts (knockback and stun around `p`, radius `r`)
@@ -437,6 +437,13 @@ local function casterKey(data: { [string]: any }): string?
 	return if type(data.c) == "string" then data.c else nil
 end
 
+-- Hunter A P4: the falcon's key: the caster's id, ":2" for the second bird (`b` = 2: the Bow's Falcon beside the
+-- permanent falcon, Skills/Companion)
+local function birdKey(data: { [string]: any }): string?
+	local id = casterKey(data)
+	return if id and data.b == 2 then id .. ":2" else id
+end
+
 -- Owner 2026-11-10 (skill juice, Vfx/Juice): the shared punch of a skill's blow at `at` (one step lighter when
 -- `lighter`; only its core and ring when `later`, a later wave of the same cast): the style and weight of
 -- Logic/SkillJuice.plan, steel sparks flying on away from the caster. Owner 2026-11-10 (review: Snarefield's five
@@ -655,7 +662,12 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 	local color = colorOf(skill, entry, data.el)
 	-- S77: the aim of castTime (S76 `ct`) holds the draw loop as long as the aim lasts (Heartseeker); S80: a beam
 	-- loops for its whole time (beamEnd stops it early)
-	local loopUntil = if skill.type == "channel" or skill.type == "beam" then tonumber(data.d) else tonumber(data.ct)
+	-- (Kapłan A pakiet B: `bm` = a skill the nodes hold as a beam, Zenith)
+	local loopUntil = if skill.type == "channel"
+			or skill.type == "beam"
+			or data.bm
+		then tonumber(data.d)
+		else tonumber(data.ct)
 	local motion = AnimationController.Skill(
 		caster,
 		skill.id,
@@ -1218,7 +1230,7 @@ local function piece(
 			Library.tether(caster, target, color, seconds, tex)
 		end
 	elseif name == "falcon" then
-		falconOf(casterKey(data), caster, color, simple, seconds)
+		falconOf(birdKey(data), caster, color, simple, seconds)
 	elseif WkFx.has(name) then
 		-- walka-wk: the Warrior and Cleric pieces (Vfx/WkFx), sized like the ones above
 		WkFx.pieces[name]({
@@ -1644,6 +1656,37 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 				end
 			end
 		end
+	elseif v == "zenith" then
+		-- Kapłan A (pakiet B, Zenith): one tick of the held ray from the weapon's tip to the target (`n` = the tick, it
+		-- swells) and a thinner ray on to each enemy it jumps to (`j`), warm gold and white (SgCleric)
+		local target = findModel(data.t)
+		if entry and caster and target then
+			local wave = tonumber(data.n) or 1
+			local s = simpleAt(centre(target), caster)
+			lmPiece("sgcZenithBeam", "impact", skill, entry, data, color, caster, target, s, {
+				at = centre(target),
+				wave = wave,
+				launch = function(): Vector3
+					return if target.Parent then rayFrom(caster, centre(target)) else weaponTip(caster)
+				end,
+			})
+			local jumps = data.j
+			if type(jumps) == "table" then
+				for _, id in jumps do
+					local other = findModel(id)
+					if other then
+						lmPiece("sgcZenithJump", "impact", skill, entry, data, color, caster, other, s, {
+							from = target,
+							at = centre(other),
+							wave = wave,
+						})
+					end
+				end
+			end
+			if wave == 1 then
+				playSound(skill, entry, centre(target), caster, data)
+			end
+		end
 	elseif v == "dieFace" then
 		-- S70: the face an ally got from Fortune's dice
 		local model = findModel(data.t)
@@ -1708,14 +1751,14 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			end
 			phaseSound(skill, "strike", hit, caster, data)
 		end
-		local falcon = falconOf(casterKey(data), caster, color, simple, tonumber(data.d) or 4)
+		local falcon = falconOf(birdKey(data), caster, color, simple, tonumber(data.d) or 4)
 		if falcon then
 			falcon.strike(target, dive)
 		end
 	elseif v == "falconCircle" then
-		falconOf(casterKey(data), caster, color, simple, tonumber(data.d) or 4)
+		falconOf(birdKey(data), caster, color, simple, tonumber(data.d) or 4)
 	elseif v == "falconEnd" then
-		local id = casterKey(data)
+		local id = birdKey(data)
 		local falcon = if id then falcons[id] else nil
 		if id and falcon then
 			falcons[id] = nil
@@ -1867,6 +1910,10 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			Library.shockwave(at, radius, Color3.fromHex("#F2E85A"), 0.35, simple)
 			Library.burst(at, 3, Color3.fromHex("#F2E85A"), nil, simple)
 		end
+	elseif v == "allyLeap" then
+		-- Cleric A (pakiet H, Leap to the Wounded): a ring and a flash where the caster lands by the ally
+		Library.ringWave(at, 3, color, { simple = simple })
+		Library.burst(at, 4, color, nil, simple)
 	elseif v == "pull" then
 		if not sgExtra("pull", skill, entry, data, at, radius, color, simple) then
 			Library.shockwave(at, radius, color, 0.35, simple)
@@ -1971,7 +2018,9 @@ local function previewHops(from: Vector3, forward: Vector3, color: Color3, hops:
 	end
 end
 
-function VfxController.Preview(model: Model, skillId: string, target: Model?)
+-- PROMO-AKTORZY 2026-12-15: `ally` (the film actors' heals, Admin/FilmActors) is who a heal, buff or shield lands on
+-- instead of the model itself.
+function VfxController.Preview(model: Model, skillId: string, target: Model?, ally: Model?)
 	local skill = SkillData.get(skillId)
 	if not skill or skill.type == "passive" then
 		return
@@ -2106,7 +2155,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			or skill.type == "heal"
 			or skill.type == "resurrect"
 		then
-			data.t = id or model
+			data.t = if ally and ally.Parent then ally else id or model
 			data.d = 2
 		elseif skill.type == "guard" then
 			data.t = id or model

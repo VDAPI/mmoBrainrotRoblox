@@ -20,6 +20,9 @@
 --   * A tablet draws the PC row at HudStack.PARTY_ROW / PARTY_PC.row (its column's step).
 -- Each member's row is built once and follows the state (ForValues by user id): the bars glide and the hover stays.
 
+-- Merged with main 2026-12-16 (audyt-spolecznosc druzyna P2 drew the same frames in parallel; HUD R02's rows and tiles
+-- stay): Cleric A (package G1/G2, Soothing Hand) with the reliefHeal hook a living member below HEALER.reliefBelow %
+-- gets a red veil breathing over the life bar (a phone's tile: over the tile), Logic/HealerTrunk.dying.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -34,12 +37,14 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.HudSlots)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
+local HealerTrunk = require(ReplicatedStorage.Shared.Logic.HealerTrunk)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local PartyState = require(ReplicatedStorage.Shared.Logic.PartyState)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
+local SkillInfo = require(script.Parent.Parent.SkillInfo)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
@@ -290,8 +295,32 @@ type Member = {
 	targeted: Fusion.Computed<boolean>,
 	place: Fusion.Computed<string>, -- Logic/PartyState.Place
 	ready: Fusion.Computed<any>,
+	dying: Fusion.Computed<boolean>, -- G1: the Soothing Hand's veil
 	number: (field: string) -> Fusion.Computed<number>,
 }
+
+local PULSE_PEAK = 0.35 -- G1: transparency of the red veil at the top of a breath
+
+-- G1 (Soothing Hand): a red veil that breathes while `on` (the tween ends with the frame's scope).
+local function dyingVeil(s: Scope, on: Fusion.Computed<boolean>, position: UDim2, size: UDim2): Instance
+	local veil = s:New("Frame")({
+		Name = "Dying",
+		Position = position,
+		Size = size,
+		BackgroundColor3 = Theme.Iron.Danger,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Visible = on,
+		ZIndex = 4,
+		[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+	})
+	local breath = TweenService:Create(veil, Theme.Anim.BarPulse, { BackgroundTransparency = PULSE_PEAK })
+	breath:Play()
+	table.insert(s, function()
+		breath:Cancel()
+	end)
+	return veil
+end
 
 local function memberState(
 	s: Scope,
@@ -346,6 +375,13 @@ local function memberState(
 		end),
 		ready = s:Computed(function(use): any
 			return PartyState.readyOf(use(check), id)
+		end),
+		dying = s:Computed(function(use): boolean
+			if (SkillInfo.hooks(use)[HealerTrunk.HOOKS.relief] or 0) <= 0 then
+				return false
+			end
+			local m = use(member)
+			return type(m) == "table" and HealerTrunk.dying(m.hp, m.maxHp, m.dead == true)
 		end),
 		number = number,
 	}
@@ -819,6 +855,7 @@ local function pcRow(
 					}),
 				},
 			}),
+			dyingVeil(s, m.dying, UDim2.fromOffset(R.content.x, R.hp.y), UDim2.fromOffset(width, R.hp.h)),
 			-- fallen: the plaque instead of the bars
 			s:New("TextLabel")({
 				Name = "Fallen",
@@ -925,6 +962,7 @@ local function phoneTile(
 				Color = Theme.Resource.Mana,
 				ShowNumbers = false,
 			}),
+			dyingVeil(s, m.dying, UDim2.new(), UDim2.fromScale(1, 1)),
 		},
 	})
 end

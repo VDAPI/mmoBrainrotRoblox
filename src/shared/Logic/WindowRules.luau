@@ -41,8 +41,7 @@ WindowRules.SERVICES = {
 -- (Logic/WindowFrame.NPC, UI/NpcWindow) and on PC one place (WindowFrame.npcPlace); tests/uiframe.spec holds every id
 -- here to it.
 WindowRules.NPC = table.freeze({
-	npc = true, -- the dialogue
-	questnpc = true, -- a quest's offer and hand-in
+	npc = true, -- the conversation (Q-dialogi: a quest's offer and hand-in too)
 	questboard = true, -- the notice board
 	shop = true,
 	deposit = true,
@@ -62,6 +61,7 @@ WindowRules.NPC = table.freeze({
 	mounts = true, -- the stablemaster (J opens it anywhere, same frame)
 	arena = true, -- the Arena Master (U opens it anywhere, same frame)
 	look = true, -- the barber (the wardrobe opens it anywhere, same frame)
+	cauldron = true, -- alchemia: kociol (2026-12-15): the Cauldron of Experiments and its Book of Alchemy
 }) :: { [string]: boolean }
 
 -- Services WITHOUT the companion backpack: the vault window has its own backpack grid next to the vault.

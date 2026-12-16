@@ -3,8 +3,8 @@
 -- items with tooltips (inspect). Opened from the player menu (right click or the "⋯" button by the target).
 -- S123: a 64 px portrait tile with the player's portrait frame (`frame` of the profile) and the class emblem, left of
 -- the name and the level / class / title line.
--- S151b: the achievements section (points, earned / total, the three latest earned with their dates; the profile
--- carries nothing in progress) and, in the own profile, "All" opening the achievements window. The body scrolls.
+-- S151b, powroty-kronika: the Kronika section (Glory, deeds earned / total, the proudest deeds in their rank's colour
+-- with their dates; nothing in progress) and, in the own profile, "All" opening the book. The body scrolls.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +23,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local TitleText = require(script.Parent.Parent.TitleText)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children = Fusion.Children
 
@@ -78,17 +79,18 @@ local function achievements(s: Scope, use: Fusion.Use, p: any, order: number, pr
 	end
 	table.insert(out, SectionLabel(s, { LayoutOrder = order, Text = Text.get(use, "profile.ach") }))
 	label(
-		Text.get(use, "profile.ach.points", { points = num(ach.points), done = num(ach.done), total = num(ach.total) }),
+		Text.get(use, "profile.ach.points", { glory = num(ach.glory), done = num(ach.done), total = num(ach.total) }),
 		Theme.Fonts.BodyBold,
 		Theme.Paper.Heading
 	)
 	local any = false
-	for _, entry in (if type(ach.recent) == "table" then ach.recent else {}) :: { any } do
+	for _, entry in (if type(ach.show) == "table" then ach.show else {}) :: { any } do
 		local def = if type(entry) == "table" and type(entry.id) == "string" then AchData.get(entry.id) else nil
 		if def then
 			any = true
 			local date = if type(entry.at) == "number" then os.date("%d.%m.%Y", entry.at) :: string else ""
-			label(`★ {Text.get(use, `ach.{def.id}.name`)}  ·  {date}`, Theme.Fonts.BodyMedium, Theme.Paper.Text)
+			local color = Theme.readable(UiPalette.deedRank[def.rank] or UiPalette.deedRank.bronze, "paper")
+			label(`◆ {Text.get(use, `ach.{def.id}.name`)}  ·  {date}`, Theme.Fonts.BodyMedium, color)
 		end
 	end
 	if not any then
@@ -140,6 +142,9 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 					Size = 64,
 					LayoutOrder = i,
 					Placeholder = GLYPHS[slot],
+					-- 2026-12-15 (audyt-spolecznosc P8): the empty slot silhouettes of the character window, the glyph
+					-- only until they load
+					PlaceholderArt = UiArt.slot(slot),
 					EmptyTooltip = Text.get(use, `slot.{slot}`),
 				})
 			)

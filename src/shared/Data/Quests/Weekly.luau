@@ -7,6 +7,10 @@
 -- S159 (owner 2026-10-20): the hunts count monsters in the character's level range (Daily.lvMin), a hand-in template,
 -- and the set bonus once the PER_WEEK contracts are collected (`bonus`: EXP, gold, essence and Dragon Shards, the shards
 -- once per account and week from Daily.SHARD_MIN_LEVEL; the boss contract is apart from the set).
+-- Powroty 2026-12-15 (audit "3 z 5"): OFFER contracts a week, any PER_WEEK of them pay the moment they are done, then
+-- the weekly chest (`bonus`) opens with one click anywhere; the hunts are shorter (60 + L / 2), the duels are PvP (at
+-- most Daily.MAX_PVP card, never forced), the hand-in only while the character has one to hand in, one free swap a week
+-- (REROLLS), and the blessings are of the class line (Daily.lineOf, never Fortune).
 -- Texts: weekly.<id>.title.
 
 local Daily = require("./Daily")
@@ -22,23 +26,23 @@ local templates: { Types.DailyTemplate } = {
 		id = "hunt",
 		minLevel = 1,
 		objective = function(level)
-			return { type = "kill", n = 120 + level, lvMin = Daily.lvMin(level) }
+			return { type = "kill", n = 60 + math.floor(level / 2), lvMin = Daily.lvMin(level) }
 		end,
 	},
 	{
-		-- owner 2026-10-23: the weekly prey (Logic/Prey): kill N of one monster kind, the area's kills 90 + L scaled by
-		-- the kind's share, at least 30
+		-- owner 2026-10-23: the weekly prey (Logic/Prey): kill N of one monster kind, the area's kills 45 + L / 2 scaled by
+		-- the kind's share, at least 15 (powroty: halved like the hunt)
 		id = "prey",
 		minLevel = 1,
 		objective = function(level, rng)
-			return Prey.objective(level, 90 + level, 30, rng or Rng.new(level))
+			return Prey.objective(level, 45 + math.floor(level / 2), 15, rng or Rng.new(level))
 		end,
 	},
 	{
 		id = "elites",
 		minLevel = 14,
 		objective = function(level)
-			return { type = "kill", n = 20, variant = "elite", lvMin = Daily.lvMin(level) }
+			return { type = "kill", n = 10, variant = "elite", lvMin = Daily.lvMin(level) }
 		end,
 	},
 	{
@@ -73,6 +77,8 @@ local templates: { Types.DailyTemplate } = {
 	{
 		id = "duels",
 		minLevel = 10,
+		pvp = true,
+		weight = 0.5,
 		objective = function(_level)
 			return { type = "duel", n = 10 }
 		end,
@@ -81,6 +87,7 @@ local templates: { Types.DailyTemplate } = {
 		-- S159: side quests, hunting contracts or story quests handed in
 		id = "handin",
 		minLevel = 3,
+		needsHandin = true,
 		objective = function(_level)
 			return { type = "handin", n = 8 }
 		end,
@@ -100,14 +107,16 @@ for _, template in templates do
 	byId[template.id] = template
 end
 
-local LINES = { "warrior", "hunter", "sage", "guardian", "fortune" }
+-- Owner 2026-12-15 (audit R01 powtarzalne): a few Hunter's Marks per weekly contract and for the set's chest, so the
+-- Huntmaster's shop lives past the 99th hunting contract (small: the contracts stay the main source).
+local MARKS = table.freeze({ card = 2, bonus = 5 })
 
 -- Reward of one weekly contract for a character level: a quarter of the level's EXP (S159, was 0.30), the old daily
--- gold x2, a blessing (rotating line like Daily.bonus) and essences.
-local function reward(level: number): Types.Reward
+-- gold x2, a blessing of the class line (powroty, was a line rotating with the level) and essences.
+local function reward(level: number, classId: string?): Types.Reward
 	local blessing = if level >= 35 then 4 elseif level >= 15 then 3 else 2
 	local items = {
-		{ id = `blessing_{LINES[(level % #LINES) + 1]}_{blessing}`, n = 1 },
+		{ id = `blessing_{Daily.lineOf(classId)}_{blessing}`, n = 1 },
 		{ id = "essence_dust", n = 10 },
 	}
 	if level >= 20 then
@@ -120,6 +129,7 @@ local function reward(level: number): Types.Reward
 		exp = math.floor(Exp.expToNext(level) * 0.25),
 		gold = 2 * (50 + level * 30),
 		items = items,
+		marks = MARKS.card,
 	}
 end
 
@@ -133,6 +143,7 @@ local function bonus(level: number): Types.Reward
 		gold = 0, -- the extras' gold stays within T-EC3 (tests/Balance FULL_INCOME.extras)
 		items = items,
 		shards = BONUS.shards,
+		marks = MARKS.bonus,
 	}
 end
 
@@ -141,7 +152,7 @@ local bossContract = table.freeze({ n = 2 })
 
 -- Reward of the boss contract for a character level (no Legend Cores or dungeon stones: the core flow and the access
 -- to bosses stay as tuned in S84-S94).
-local function bossReward(level: number): Types.Reward
+local function bossReward(level: number, classId: string?): Types.Reward
 	local material = if level >= 45
 		then { id = "essence_crystal", n = 2 }
 		elseif level >= 20 then { id = "essence_shard", n = 4 }
@@ -150,7 +161,7 @@ local function bossReward(level: number): Types.Reward
 		exp = math.floor(Exp.expToNext(level) * 0.5),
 		gold = 5 * (50 + level * 30),
 		items = {
-			{ id = `blessing_fortune_{if level >= 35 then 4 else 3}`, n = 1 },
+			{ id = `blessing_{Daily.lineOf(classId)}_{if level >= 35 then 4 else 3}`, n = 1 },
 			material,
 		},
 	}
@@ -167,5 +178,8 @@ return table.freeze({
 	bossContract = bossContract,
 	bonus = bonus,
 	BONUS = BONUS,
-	PER_WEEK = 3,
+	MARKS = MARKS,
+	OFFER = 5, -- contracts on the list a week
+	PER_WEEK = 3, -- contracts that pay a week
+	REROLLS = 1, -- free swaps of one open weekly contract per character and week
 })

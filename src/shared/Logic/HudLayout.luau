@@ -80,6 +80,8 @@ local SPECS: { { id: string, spec: Spec } } = {
 	{ id = "bloodMoon", spec = { zone = "bloodMoon", phone = "stack" } },
 	{ id = "tourney", spec = { zone = "tourney", phone = "stack" } },
 	{ id = "elite", spec = { zone = "elite", phone = "stack" } },
+	-- powroty 2026-12-15: Hud/DailyPanel, the daily contracts apart from the timers
+	{ id = "dailies", spec = { zone = "dailies", phone = "stack" } },
 	{ id = "timers", spec = { zone = "timers", phone = "stack" } },
 	{ id = "questTracker", spec = { zone = "questTracker", phone = "stack", resize = true } },
 	{ id = "chip", spec = { zone = "chip", phone = "stack" } },

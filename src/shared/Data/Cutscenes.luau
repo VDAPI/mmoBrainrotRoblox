@@ -17,6 +17,7 @@
 local Areas = require("./Areas")
 local CavePlan = require("../Logic/CavePlan")
 local Npcs = require("./Npcs")
+local Town = require("./Town")
 
 export type Shot = {
 	-- "city": Town.city.selectCamera; "point": map, x, z; "npc": an NPC (yaw = its facing); "anchor": a quest
@@ -63,6 +64,24 @@ export type Scene = {
 	props: { Prop }?, -- S105: story props built for the shot (the Thorn in the dragon's lair, a lantern)
 }
 
+-- start-R02 (audit "pierwsza godzina", P1 / P7 / godzina P3): the intro moments outside the quest queue (INTRO below,
+-- played by IntroController, saved by IntroService in quests.scenes under INTRO.flags). A flight is a few legs, each a
+-- Catmull-Rom path of keys on one map: the eye at (x, z) `h` studs over the terrain there, looking at (lx, lz) `lh`
+-- over the terrain there; `t` is the key's moment in the leg (0..1). Legs on different maps are joined by a white
+-- frost cut; the last leg may end behind the player's back (`toPlayer`). Events fire `at` seconds into their leg.
+export type FlightKey = { t: number, x: number, z: number, h: number, lx: number, lz: number, lh: number }
+export type FlightEventKind = "title" | "gust" | "dragon" | "bell" | "snow"
+export type FlightEvent = { at: number, kind: FlightEventKind }
+export type FlightLeg = {
+	map: string,
+	seconds: number,
+	clock: number?, -- show the leg's map at this time of day (nil: as it is now)
+	keys: { FlightKey },
+	events: { FlightEvent }?,
+	toPlayer: boolean?, -- the leg's path ends behind the player (the player's map only; else a cut to the player)
+}
+export type Flight = { legs: { FlightLeg }, title: string, epithet: string, music: string }
+
 -- Who speaks: locale keys of speakers that are not NPCs or bosses.
 local WHO: { [string]: string } = {
 	ilvar = "cutscene.who.ilvar",
@@ -86,6 +105,8 @@ local FIGURES: { [string]: { robe: string, hood: string, trim: string, crown: st
 	scout = { robe = "#4F6B2E", hood = "#3A4F22", trim = "#C9A45C" },
 	knight = { robe = "#9FB6C9", hood = "#4A4E56", trim = "#2F3A4A" },
 	trapper = { robe = "#6B5A44", hood = "#7A6450", trim = "#C9C2B0" },
+	-- Q-fabula: Mira, the Meadows scout, with the red of the rose of thorns
+	mira = { robe = "#4F6B2E", hood = "#3A4F22", trim = "#B8322A" },
 }
 
 local function line(who: string?, key: string): Line
@@ -149,15 +170,17 @@ end
 -- several are queued).
 local list: { Scene } = {
 	{
-		-- the chapter card over the city when the first quest is taken
+		-- the chapter card over the city when the first quest is taken. start-R02: the arrival flight (INTRO.arrival)
+		-- shows the city and its name first, so the card names the chapter and keeps one line of narration (the
+		-- captain's own window says the rest)
 		id = "ch1_open",
 		kind = "chapter",
 		quest = "arrival",
 		on = "accept",
 		shot = { kind = "city", push = 30, orbit = 6 },
 		title = "cutscene.ch1_open.title",
-		subtitle = "story.chapter.1",
-		lines = { line("captain", "cutscene.ch1_open.l1"), line("captain", "cutscene.ch1_open.l2") },
+		subtitle = "cutscene.ch1_open.subtitle",
+		lines = { line(nil, "cutscene.ch1_open.l1") },
 	},
 	{
 		-- Mira on the road behind the Meadows gate (the eye on the gate's side, looking east)
@@ -294,6 +317,21 @@ local list: { Scene } = {
 			line(nil, "cutscene.houseOfVael.l1"),
 			line("ghost_oswin", "cutscene.houseOfVael.l2"),
 			line("ghost_oswin", "cutscene.houseOfVael.l3"),
+		},
+	},
+	{
+		-- Q-fabula: Mira holds her mother's pendant to the stained glass (she walks with the player as a companion)
+		id = "miraSign",
+		kind = "scene",
+		quest = "miraSign",
+		on = "objective",
+		index = 2,
+		shot = { kind = "anchor", anchor = "chapel_window", dist = 9, height = 2.5, lift = 4, orbit = 10 },
+		light = { color = "#E8C25A", range = 12 },
+		lines = {
+			line("scout_meadows", "cutscene.miraSign.l1"),
+			line("scout_meadows", "cutscene.miraSign.l2"),
+			line(nil, "cutscene.miraSign.l3"),
 		},
 	},
 	{
@@ -465,6 +503,21 @@ local list: { Scene } = {
 		},
 	},
 	{
+		-- Q-fabula: Mira reads her mother's name on the dry fountain of the burnt town
+		id = "miraFountain",
+		kind = "scene",
+		quest = "miraFountain",
+		on = "objective",
+		index = 1,
+		shot = { kind = "anchor", anchor = "ash_dry_fountain", dist = 10, height = 3, lift = 3, orbit = 12 },
+		light = { color = "#FFB46E", range = 10 },
+		lines = {
+			line("scout_meadows", "cutscene.miraFountain.l1"),
+			line("scout_meadows", "cutscene.miraFountain.l2"),
+			line("scout_meadows", "cutscene.miraFountain.l3"),
+		},
+	},
+	{
 		-- the bell tower seen from the square, the smoke over it thinning
 		id = "ch3_bell",
 		kind = "scene",
@@ -508,6 +561,30 @@ local list: { Scene } = {
 		},
 		clock = 20,
 		lines = { line("scout_ashen", "cutscene.ch3_wyvern.l1"), line("scout_ashen", "cutscene.ch3_wyvern.l2") },
+	},
+	{
+		-- Q-fabula: Kesra's camp after the raid of the Grey Hand: Ilvar's projection in the frost where Mira stood
+		id = "miraTaken",
+		kind = "scene",
+		quest = "miraTaken",
+		on = "complete",
+		shot = {
+			kind = "point",
+			map = "ashen",
+			x = -662,
+			z = -36,
+			yaw = 90,
+			dist = 16,
+			height = 4,
+			lift = 4,
+			orbit = 8,
+		},
+		figures = { figure("ilvar", -662, -36, 90, "frost", true) },
+		lines = {
+			line("ilvar", "cutscene.miraTaken.l1"),
+			line("ilvar", "cutscene.miraTaken.l2"),
+			line(nil, "cutscene.miraTaken.l3"),
+		},
 	},
 	{
 		-- a short card at the Gate of the Deep: the eye in the first hall looking west at the gate and the stone kings
@@ -674,6 +751,32 @@ local list: { Scene } = {
 		lines = { line(nil, "cutscene.frostBloom.l1"), line(nil, "cutscene.frostBloom.l2") },
 	},
 	{
+		-- Q-fabula: the chapel of the Hold after the Ice Jailer falls: Mira freed from the ice
+		id = "miraFreed",
+		kind = "scene",
+		quest = "miraRescue",
+		on = "complete",
+		shot = {
+			kind = "point",
+			map = "frostpeak_hold",
+			x = 130,
+			z = -68,
+			yaw = 180,
+			dist = 14,
+			height = 4,
+			lift = 4,
+			orbit = 8,
+			push = 3,
+		},
+		figures = { figure("mira", 130, -66, 0, "none") },
+		light = { color = "#9FE0FF", range = 14 },
+		lines = {
+			line(nil, "cutscene.miraFreed.l1"),
+			line("scout_meadows", "cutscene.miraFreed.l2"),
+			line("scout_meadows", "cutscene.miraFreed.l3"),
+		},
+	},
+	{
 		-- the crystals of the Frozen Lake flash together (the heart under the glacier)
 		id = "crystalPulse",
 		kind = "scene",
@@ -696,6 +799,20 @@ local list: { Scene } = {
 		lines = {
 			line("ghost_halgrim", "cutscene.halgrimRises.l1"),
 			line("ghost_halgrim", "cutscene.halgrimRises.l2"),
+		},
+	},
+	{
+		-- Q-fabula: Halgrim gives Mira the banner of House Vael before the keep
+		id = "vaelBanner",
+		kind = "scene",
+		quest = "vaelBanner",
+		on = "complete",
+		shot = { kind = "npc", npc = "ghost_halgrim", dist = 13, height = 3, lift = 4.5, orbit = 10 },
+		figures = { figure("mira", 625, 566, 90, "none") },
+		light = { color = "#C8DDF0", range = 12 },
+		lines = {
+			line("ghost_halgrim", "cutscene.vaelBanner.l1"),
+			line("scout_meadows", "cutscene.vaelBanner.l2"),
 		},
 	},
 	{
@@ -840,13 +957,40 @@ local list: { Scene } = {
 		},
 	},
 	{
+		-- Q-fabula: Ilvar in the Rite Circle before the fight (the scene of the same name plays when the rite breaks)
+		id = "ilvarCircle",
+		kind = "scene",
+		quest = "voiceOfWinter",
+		on = "objective",
+		index = 1,
+		shot = {
+			kind = "point",
+			map = "frostpeak",
+			x = 628,
+			z = -574,
+			yaw = 177,
+			dist = 22,
+			height = 5,
+			lift = 4,
+			orbit = 8,
+			push = 4,
+		},
+		figures = { siteFigure("ilvar", "summitRite", 3.4, 0.5, 0, "frost") },
+		light = { color = "#9FE0FF", range = 18 },
+		lines = {
+			line("ilvar", "cutscene.ilvarCircle.l1"),
+			line("ilvar", "cutscene.ilvarCircle.l2"),
+			line("ilvar", "cutscene.ilvarCircle.l3"),
+		},
+	},
+	{
 		-- the Rite Circle: Ilvar by the Heart of Winter; at the end he turns to ice and stays so (the effect `rite` keeps
 		-- his statue there for this player afterwards, Logic/FrostpeakGen/Rite)
 		id = "voiceOfWinter",
 		kind = "scene",
 		quest = "voiceOfWinter",
 		on = "objective",
-		index = 4,
+		index = 3, -- Q-fabula: the rite, after Ilvar falls
 		shot = {
 			kind = "point",
 			map = "frostpeak",
@@ -908,6 +1052,129 @@ local list: { Scene } = {
 	},
 }
 
+-- start-R02: the intro moments. Every point comes from the world's data (the city's east gate, market hall and town
+-- hall, the Meadows gate behind the city portal, the Frost Peaks' horn summit), so a rebuilt world moves the shots
+-- with it; the offsets and heights below are the only hand-set numbers (looks, not balance).
+local function cityGate(id: string): { x: number, z: number, out: { number } }
+	for _, gate in Town.city.gates do
+		if gate.id == id then
+			return gate :: any
+		end
+	end
+	error(`Cutscenes: no city gate {id}`)
+end
+local function citySpecial(id: string): Town.Special
+	return assert(Town.special(id), id)
+end
+local function site(mapId: string, id: string): { x: number, z: number }
+	return assert((Areas.byMap :: any)[mapId].sites[id], `{mapId}.{id}`)
+end
+
+local function key(t: number, x: number, z: number, h: number, lx: number, lz: number, lh: number): FlightKey
+	return { t = t, x = x, z = z, h = h, lx = lx, lz = lz, lh = lh }
+end
+
+local function event(at: number, kind: FlightEventKind): FlightEvent
+	return { at = at, kind = kind }
+end
+
+local EAST = cityGate("east") -- the gate the Meadows road leaves by (x, z, out = its outward direction)
+local HALL = citySpecial("hala") -- the market hall in the middle of the square
+local BELFRY = citySpecial("ratusz") -- the town hall and its bell tower
+local GATE = site("meadows", "gate") -- the timber gate over the road behind the Meadows' city portal
+local SUMMIT = site("frostpeak", "summit") -- the horn's summit with its snow plume
+local OUT_X, OUT_Z = EAST.out[1], EAST.out[2]
+
+local INTRO = {
+	-- character.quests.scenes keys (false = owed, true = seen; no key = not decided yet, IntroService decides on entry)
+	flags = table.freeze({ arrival = "introArrival", omen = "introOmen", kill = "introKill", skill = "introSkill" }),
+	-- the player attribute the tutorial waits for (true: the arrival is over, skipped or not owed)
+	attribute = "VaelIntroDone",
+	-- seconds after entering with the arrival owed when the server sets the attribute anyway (a client that never
+	-- reports); the scene stays owed
+	serverWait = 180,
+	cut = 0.35, -- seconds of each half of the white cut between legs
+	clearance = 9, -- the eye stays at least this far over roofs and rocks under it
+	-- sounds (Data/AudioIds upload names; a missing one is silence)
+	sounds = table.freeze({ roar = "vs_mob_dragon_aggro_1", bell = "vs_boss_phase_1" }),
+	arrival = {
+		title = "intro.arrival.title",
+		epithet = "intro.arrival.epithet",
+		music = "ch1_open", -- the story scene whose mood plays (Data/Music.SCENE_MOOD: epic)
+		legs = {
+			{
+				-- the snowy horn of the Frost Peaks in the evening light
+				map = "frostpeak",
+				seconds = 4.5,
+				clock = 17.6,
+				keys = {
+					key(0, SUMMIT.x - 330, SUMMIT.z + 160, 80, SUMMIT.x, SUMMIT.z, 40),
+					key(0.5, SUMMIT.x - 260, SUMMIT.z + 70, 66, SUMMIT.x + 10, SUMMIT.z - 10, 36),
+					key(1, SUMMIT.x - 200, SUMMIT.z - 20, 56, SUMMIT.x + 20, SUMMIT.z - 40, 30),
+				},
+				events = { event(0, "snow") },
+			},
+			{
+				-- low over the Meadows along the road to the gate of the city
+				map = "meadows",
+				seconds = 4,
+				clock = 17.6,
+				keys = {
+					key(0, GATE.x + 330, GATE.z + 60, 50, GATE.x + 120, GATE.z, 8),
+					key(0.5, GATE.x + 200, GATE.z + 30, 38, GATE.x, GATE.z, 10),
+					key(1, GATE.x + 90, GATE.z + 12, 30, GATE.x - 60, GATE.z, 14),
+				},
+			},
+			{
+				-- over the fields to the east gate, over the walls and roofs to the square, the town hall's bell, down
+				-- behind the player
+				map = "city",
+				seconds = 11,
+				keys = {
+					key(0, EAST.x + OUT_X * 200, EAST.z + OUT_Z * 200 + 30, 60, EAST.x, EAST.z, 22),
+					key(
+						0.22,
+						EAST.x + OUT_X * 45,
+						EAST.z + OUT_Z * 45 + 10,
+						46,
+						(EAST.x + HALL.x) / 2,
+						(EAST.z + HALL.z) / 2,
+						8
+					),
+					key(0.48, HALL.x + 150, HALL.z - 10, 58, HALL.x, HALL.z, 6),
+					key(0.72, BELFRY.x + 60, BELFRY.z + 40, 44, BELFRY.x, BELFRY.z, 28),
+				},
+				toPlayer = true,
+				events = {
+					event(0.8, "title"),
+					event(3.8, "gust"),
+					event(4.0, "dragon"),
+					event(7.6, "bell"),
+				},
+			},
+		},
+	} :: Flight,
+	-- the omen on the road (godzina P3): after `kills` kills on `map` in one session a figure in a grey cloak stands
+	-- on the highest ground `near`..`far` studs ahead (within `arc` degrees each side), frosted tracks lead to it, it
+	-- vanishes in frost and Mira says one line
+	omen = table.freeze({
+		map = "meadows",
+		kills = 5,
+		seconds = 7,
+		look = "ilvar",
+		speaker = "scout_meadows",
+		line = "intro.omen.l1",
+		near = 38,
+		far = 62,
+		arc = 60,
+		music = "voiceOfWinter", -- (dark mood)
+		calm = 2.5, -- seconds without damage taken before it plays
+	}),
+	-- the first kill and the first skill (P7)
+	firstKill = table.freeze({ color = "#F2D27A", coin = "#E8B83A" }),
+	firstSkill = table.freeze({ seconds = 3.2, epithet = "intro.firstSkill.epithet" }),
+}
+
 -- S134h: a shot in a scaled cave (Logic/CavePlan) is written in plan units: its point, figures and props are drawn
 -- scaled here, once (anchors come scaled from Areas.anchorById).
 for _, scene in list do
@@ -952,4 +1219,5 @@ return table.freeze({
 	end,
 	WHO = table.freeze(WHO),
 	FIGURES = table.freeze(FIGURES),
+	INTRO = INTRO,
 })

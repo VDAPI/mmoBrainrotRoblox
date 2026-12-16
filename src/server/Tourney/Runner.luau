@@ -12,7 +12,11 @@
 --   * a result (ArenaService.MatchFinished of our spec): Bracket.report; a draw (or an aborted match) goes to the
 --     higher seed (always a winner); the loser's place goes to `onPlace`, the final to `onDone`;
 --   * `showed` of a place = seeded and present at the start, except a walkover for being away before any fought match.
--- Handle: InTourney(player), View(), Me(key), Withdraw(player), AdminWin(player), Stop(), Done().
+-- Handle: InTourney(player), View(), Me(key), Withdraw(player), AdminWin(player), Stop(), Finish(), Done().
+-- 2026-12-15 turniej_wdr: `onMatch` hears every match start and result (the service sends the semifinals and the
+-- final to every server, audit P5); `onDone` gets the final (finalist, score; the Hall, audit P6); `Finish` (the
+-- safety stop) ends the running matches and gives every open match to the higher seed, so the bracket still ends
+-- with a champion and the rewards (it was a cancel without one).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -67,8 +71,25 @@ export type Spec = {
 	entrant: (player: Player, key: string) -> ArenaRules.Entrant?,
 	toast: (player: Player, key: string, args: { [string]: any }?, kind: string?) -> (),
 	onPlace: (key: string, place: number, showed: boolean, player: Player?) -> (),
-	onDone: (championKey: string?, cancelled: boolean) -> (),
+	onDone: (championKey: string?, cancelled: boolean, final: Final?) -> (),
 	onChange: () -> (),
+	onMatch: ((info: MatchInfo) -> ())?,
+}
+
+-- The final of a finished bracket: the finalist's key and the final's rounds (the champion's first; nil = not fought).
+export type Final = { loser: string?, score: { number }? }
+-- A match of the bracket started (winner nil) or ended: its round of `rounds`, the two keys and names, the field.
+export type MatchInfo = {
+	id: number,
+	round: number,
+	rounds: number,
+	a: string,
+	b: string,
+	nameA: string,
+	nameB: string,
+	field: number?,
+	winner: string?,
+	score: { number }?,
 }
 
 export type Me = { place: number?, field: number?, state: string }
@@ -84,6 +105,7 @@ export type Handle = {
 	Withdraw: (player: Player) -> (),
 	AdminWin: (player: Player) -> boolean,
 	Stop: () -> (),
+	Finish: () -> (),
 	Done: () -> boolean,
 	Count: () -> number,
 }
@@ -118,6 +140,7 @@ function Runner.start(spec: Spec): Handle
 	local names: { [string]: string } = {}
 	local classes: { [string]: string } = {}
 	local connection: any = nil
+	local finalScore: { number }? = nil
 	for key, p in byKey do
 		names[key] = p.name
 		classes[key] = p.class
@@ -145,8 +168,14 @@ function Runner.start(spec: Spec): Handle
 			connection:Disconnect()
 			connection = nil
 		end
+		local final: Final? = nil
+		local b = bracket
+		if b and champion then
+			local m = b.matches[#b.matches]
+			final = { loser = if m.a == champion then m.b else m.a, score = finalScore }
+		end
 		local ok, err = pcall(function()
-			spec.onDone(champion, cancelled)
+			spec.onDone(champion, cancelled, final)
 		end)
 		if not ok then
 			log:error("tournament %s %s: onDone failed: %s", spec.id, spec.bracket, tostring(err))
@@ -212,6 +241,32 @@ function Runner.start(spec: Spec): Handle
 		return if b then table.find(b.seeds, key) or math.huge else math.huge
 	end
 
+	local function tell(m: Bracket.Match, field: number?, winner: string?, score: { number }?)
+		local b = bracket
+		local hook = spec.onMatch
+		if not hook or not b or m.a == nil or m.b == nil then
+			return
+		end
+		local a, c = m.a :: string, m.b :: string
+		local ok, err = pcall(function()
+			hook({
+				id = m.id,
+				round = m.round,
+				rounds = b.rounds,
+				a = a,
+				b = c,
+				nameA = names[a] or "?",
+				nameB = names[c] or "?",
+				field = field,
+				winner = winner,
+				score = score,
+			})
+		end)
+		if not ok then
+			log:warn("tournament %s: onMatch failed: %s", spec.id, tostring(err))
+		end
+	end
+
 	local function onResult(matchSpec: ArenaRules.MatchSpec, result: ArenaRules.MatchResult)
 		local r = running[matchSpec.id]
 		local b = bracket
@@ -242,12 +297,20 @@ function Runner.start(spec: Spec): Handle
 		end
 		local reason: "win" | "walkover" = if result.reason == "forfeit" then "walkover" else "win"
 		local winner = winnerKey :: string
+		-- the rounds of the match, the winner's first (matchSpec side 1 is r.a)
+		local sa = tonumber(result.score and result.score[1]) or 0
+		local sb = tonumber(result.score and result.score[2]) or 0
+		local score = if winner == r.a then { sa, sb } else { sb, sa }
+		if m.round == b.rounds then
+			finalScore = score
+		end
 		local ok, err = pcall(function()
 			Bracket.report(b, r.matchId, winner, reason)
 		end)
 		if not ok then
 			log:error("tournament %s: report of match %d failed: %s", spec.id, r.matchId, tostring(err))
 		end
+		tell(m, nil, winner, score)
 		changed()
 	end
 
@@ -353,6 +416,7 @@ function Runner.start(spec: Spec): Handle
 				fought[c] = true
 				spec.toast(pa, "tourney.called", { field = field }, "info")
 				spec.toast(pc, "tourney.called", { field = field }, "info")
+				tell(m, field, nil, nil)
 			end
 			any = true
 		end
@@ -471,6 +535,48 @@ function Runner.start(spec: Spec): Handle
 			end
 		end
 		finish(nil, true)
+	end
+
+	-- The safety stop: the running matches end (no result counts), every open match goes to the higher seed, the
+	-- places and the champion follow as usual.
+	function handle.Finish()
+		local b = bracket
+		if stopped or finished then
+			return
+		end
+		if not b then
+			handle.Stop()
+			return
+		end
+		stopped = true
+		for _, r in table.clone(running) do
+			for _, key in { r.a, r.b } do
+				local player = spec.online(key)
+				if player then
+					pcall(spec.arena.AdminStop, player)
+				end
+			end
+			Bracket.setField(b, r.matchId, nil)
+		end
+		table.clear(running)
+		for key in byKey do
+			local player = if not placed[key] and Bracket.placeOf(b, key) == nil then spec.online(key) else nil
+			if player then
+				spec.toast(player, "tourney.seedDecided", nil, "warning")
+			end
+		end
+		local ok, err = pcall(function()
+			Bracket.settleBySeed(b)
+		end)
+		if not ok then
+			log:error("tournament %s %s: settle by seed failed: %s", spec.id, spec.bracket, tostring(err))
+			finish(nil, true)
+			return
+		end
+		changed()
+		if not finished then
+			finish(Bracket.champion(b), false)
+		end
 	end
 
 	function handle.Done(): boolean

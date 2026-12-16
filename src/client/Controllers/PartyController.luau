@@ -7,6 +7,8 @@
 -- target frame (a click or tap selects the player first) and, on a touch screen, by holding a finger on a player for
 -- Config.Social.holdSeconds without moving it (a camera drag cancels). The first time a character selects another
 -- player a one-time hint explains this (character.playerMenuHint).
+-- 2026-12-15 (audyt-spolecznosc P1, P5): the menu has three zones (Logic/Social.menuLayout); "Report" opens a short
+-- guide to Roblox's own report with "Ignore now" (SocialController.Report).
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the invitation is
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): "<name> invites you
 -- to a party (N s)" with ✓, × and the bar of the time left, no longer a box over the middle of the screen. A newer
@@ -25,6 +27,8 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.UI.Device)
+local FinderNav = require(script.Parent.Parent.UI.FinderNav)
+local DuelSpot = require(ReplicatedStorage.Shared.Logic.DuelSpot)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuiService = game:GetService("GuiService")
@@ -144,6 +148,29 @@ local function following(userId: number): boolean
 	return target ~= nil and target.keep == true and target.follow == userId
 end
 
+-- 2026-12-15 pvp_pojedynek: why a duel with `target` cannot start where we stand, as far as the client knows (the map,
+-- both PvP zones; the server checks the distance and the other rings itself).
+local function duelBlocked(use: Fusion.Use, target: Player): string?
+	local map = Maps.get(use(State.Value({ "character", "location", "map" })) or "")
+	local zone = use(State.Value({ "zone" }))
+	local model = target.Character
+	local theirs = model and model:GetAttribute("PvpZone")
+	-- a zone not known yet is left to the server
+	local zones = {}
+	if type(zone) == "table" and type(zone.pvp) == "string" then
+		table.insert(zones, zone.pvp)
+	end
+	if type(theirs) == "string" then
+		table.insert(zones, theirs)
+	end
+	return DuelSpot.placeReason({
+		sameMap = map ~= nil and onMyMap(target),
+		biome = if map then map.biome else nil,
+		zones = zones,
+		zoneNames = { if type(zone) == "table" and type(zone.nameKey) == "string" then zone.nameKey else "" },
+	})
+end
+
 -- What the local player knows about `target` (Logic/Social.MenuContext).
 local function menuContext(use: Fusion.Use, target: Player): Social.MenuContext
 	local social = use(State.Value({ "account", "social" }))
@@ -179,8 +206,9 @@ local function menuContext(use: Fusion.Use, target: Player): Social.MenuContext
 		inMyParty = inMyParty,
 		notPartyLeader = notLeader,
 		duelAllowed = ServerModeView.isWorld(),
+		duelBlocked = duelBlocked(use, target), -- 2026-12-15 pvp_pojedynek
 		arenaChallenge = false, -- S126-S127 have no arena invitation by name (docs/DECYZJE.md S133)
-		canReport = false, -- no client API opens the Roblox report dialog (docs/DECYZJE.md S133)
+		canReport = false, -- no client API opens the Roblox report dialog: "Report" is a guide (P5, DECYZJE S133)
 		following = following(target.UserId),
 	}
 end
@@ -234,6 +262,8 @@ local function act(id: string, target: Player)
 		end
 	elseif id == "follow" then
 		follow(target)
+	elseif id == "report" then
+		SocialController.Report(userId, name)
 	end
 end
 
@@ -280,6 +310,14 @@ function PartyController.OpenProfile(userId: number)
 	end)
 end
 
+-- Audit lochy-R01 P3 ("Find a party" at a boss gate): the party window on its finder tab with this target picked.
+local finderPreset: { kind: string, id: string }? = nil -- kept nil: FinderNav carries the target now
+
+function PartyController.OpenFinder(kind: string, id: string)
+	-- 2026-12-15: one way into the board (UI/FinderNav, party finder audit P1)
+	FinderNav.open(kind, id)
+end
+
 function PartyController.OpenMenu(target: Player, at: Vector2)
 	if target == Players.LocalPlayer then
 		return
@@ -323,12 +361,32 @@ function PartyController.Init(registry)
 		-- S134f: the finder tab guides to a listing; owner 2026-12-09: "Recent fights" is a tab of this window
 		build = function(s)
 			local log = Registry.Get("FightLogController")
+			local preset = finderPreset
+			finderPreset = nil
 			return PartyWindow(s, {
+				Preset = preset,
 				FightLog = { Recent = log.Recent, Selected = log.Selected },
 				Guide = function(place: any, labelKey: string)
 					local nav = Registry.Get("NavController")
 					nav.Guide({ map = place.map, x = place.x, z = place.z, labelKey = labelKey })
 				end,
+				-- audyt-spolecznosc 2026-12-15 (druzyna P7; owner: guiding only, the stones stay the teleport): the road
+				-- to a member on any map; NavController follows the member's place from the `party` branch
+				GoTo = function(member: any)
+					local map = Maps.get(if type(member.map) == "string" then member.map else "")
+					if not map then
+						return
+					end
+					Registry.Get("NavController").Guide({
+						map = map.id,
+						x = member.x - map.offset.x,
+						z = member.z - map.offset.z,
+						follow = member.id,
+						label = member.name,
+					})
+					WindowManager.Close("party")
+				end,
+				ShowModal = WindowManager.ShowModal, -- P8: "Kick" and "Hand over the lead" ask first
 			})
 		end,
 	})
@@ -425,7 +483,7 @@ function PartyController.Start()
 	Net.On(
 		"PartyInvited",
 		function(fromName: string, seconds: number, userId: number?, level: number?, classId: string?)
-			Sounds.play("levelUp")
+			Sounds.play("invite")
 			showInvite(fromName, seconds, userId, level, classId)
 		end
 	)

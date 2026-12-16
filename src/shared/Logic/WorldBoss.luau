@@ -1,7 +1,8 @@
 --!strict
 -- The world boss (S149, DESIGN §15.6): pure rules WorldBossService (and S149b's HUD, map and wiki) run. Every server
 -- computes the same occurrences from the UTC clock (Util/Clock.now passed in, never os.time): S149c a start at each
--- local `times` of the day in the `tz` zone (Europe/Warsaw with the EU summer time), id "wbYYYYMMDDHH" of the UTC
+-- local `times` of the day in the `tz` zone (Europe/Warsaw with the EU summer time; audit R01 P7: a `weekend` time only
+-- on Saturday and Sunday), id "wbYYYYMMDDHH" of the UTC
 -- start (the same on every server, the key of the one reward per account), warnings `warn` s before, the boss leaves `timeLimit` s after the start, the marker
 -- lingers `linger` s. An occurrence whose fight window meets a wall-clock event that blocks world events (the Blood
 -- Moon with its quiet time, Logic/Schedule.blocking) is skipped. The reward: Logic/Contribution with
@@ -37,8 +38,20 @@ export type Live = {
 	hp: number, -- 0..1
 	bossPhase: number,
 	channel: { id: string, endsAt: number, need: number, done: number }?,
+	crowd: number?, -- audit R01 P2: the living players in the fighters' circle
 }
-export type Mine = { points: number, pct: number, ok: boolean, reason: Reason? }
+-- audit lochy R01 P2: `place` of `of` (the participants with points, by points), `f` = the contribution factor now
+-- (Logic/WorldBoss.factor), `need` = the way to the reward threshold (0..1, 1 = reached)
+export type Mine = {
+	points: number,
+	pct: number,
+	ok: boolean,
+	reason: Reason?,
+	place: number?,
+	of: number?,
+	f: number?,
+	need: number?,
+}
 -- What every client sees in the state branch `worldBoss` during an occurrence (times in Util/Clock seconds, x / z
 -- map-relative); `mine` is the player's own contribution (WorldBossService adds it per player).
 export type Public = {
@@ -57,6 +70,10 @@ export type Public = {
 	level: number,
 	minLevel: number,
 	channel: { id: string, endsAt: number, need: number, done: number }?,
+	crowd: number, -- audit R01 P2: the living players in the fighters' circle now
+	-- audit R01 P1: the characters of the reward's level on the best other world server, set only while "Join the
+	-- fight" would move the player to more of them (Logic/WorldBossGather.worth; WorldBossService adds it)
+	gather: number?,
 	mine: Mine?,
 }
 -- The branch outside an occurrence: the next start ("next at 14:00").
@@ -99,11 +116,21 @@ function WorldBoss.utcOffset(t: number): number
 	return Schedule.utcOffset(t, Data.schedule.tz)
 end
 
+-- Whether local day `day` (a UTC day number) is a Saturday or a Sunday (Logic/Schedule.weekday: ISO, 6 and 7).
+function WorldBoss.isWeekend(day: number): boolean
+	return Schedule.weekday(day * DAY) >= 6
+end
+
 -- Every start on local day `day` (the zone's calendar day with the UTC day number `day`), ascending, in UTC seconds.
+-- Audit R01 P7: a `weekend` time only on Saturday and Sunday.
 function WorldBoss.startsOn(day: number): { number }
 	local out: { number } = {}
+	local weekend = WorldBoss.isWeekend(day)
 	for _, hm in Data.schedule.times do
-		local naive = day * DAY + hm[1] * 3600 + hm[2] * 60
+		if hm.weekend == true and not weekend then
+			continue
+		end
+		local naive = day * DAY + hm.h * 3600 + hm.m * 60
 		-- the offset near that instant (no start falls near the 01:00 UTC switch)
 		local start = naive - WorldBoss.utcOffset(naive - Data.schedule.tz.std * 3600) * 3600
 		table.insert(out, start)
@@ -111,11 +138,14 @@ function WorldBoss.startsOn(day: number): { number }
 	return out
 end
 
--- S149c: the local start times as text ("10:00, 22:00"), the map card and the wiki.
-function WorldBoss.timesText(): string
+-- S149c: the local start times of every day as text ("18:00, 22:00"), the map card and the wiki; audit R01 P7: with
+-- `weekend` true the times of Saturday and Sunday only ("10:00", "" when none).
+function WorldBoss.timesText(weekend: boolean?): string
 	local parts: { string } = {}
 	for _, hm in Data.schedule.times do
-		table.insert(parts, string.format("%02d:%02d", hm[1], hm[2]))
+		if (hm.weekend == true) == (weekend == true) then
+			table.insert(parts, string.format("%02d:%02d", hm.h, hm.m))
+		end
 	end
 	return table.concat(parts, ", ")
 end
@@ -196,13 +226,36 @@ end
 
 -- Contribution and reward (D) -------------------------------------------------------------------------------
 
--- The HP equivalent of the threshold: share.hpEquivalent normal monsters of the boss level.
+-- The HP equivalent of the threshold (S149: 3 normal monsters' HP of the boss level, the lower of the two); audit lochy
+-- R01 P4: none any more, share.min alone decides (math.huge for Logic/Contribution).
 function WorldBoss.hpEquivalent(): number
-	return Data.share.hpEquivalent * MonsterStats.baseHp(WorldBoss.def().level)
+	return math.huge
 end
 
+-- Audit lochy R01 P2: the points still missing to the reward threshold as the way done, 0..1 (1 = reached; nothing
+-- counted yet = 0).
+function WorldBoss.thresholdProgress(points: number, total: number): number
+	local need = Contribution.threshold(total, WorldBoss.hpEquivalent(), Data.share)
+	if points <= 0 or need == math.huge then
+		return 0
+	end
+	if need <= 0 then
+		return 1
+	end
+	return math.clamp(points / need, 0, 1)
+end
+
+-- Audit lochy R01 P3: the share of his HP the boss stands with for `n` fighters (Data/WorldBoss.crowdHp: a straight
+-- line through (at, mul) and (full, 1), never under floor nor over 1).
+function WorldBoss.hpScale(n: number): number
+	local c = Data.crowdHp
+	local slope = (1 - c.mul) / (c.full - c.at)
+	return math.clamp(c.mul + (math.max(0, n) - c.at) * slope, c.floor, 1)
+end
+
+-- Audit lochy R01 P2: + the boss's blows taken as his target (`taken`, share.takenMul).
 function WorldBoss.points(c: Contribution.Contribution): number
-	return Contribution.points(c, Data.share)
+	return Contribution.points(c, Data.share) + (c.taken or 0) * Data.share.takenMul
 end
 
 -- Whether the character gets the reward of occurrence `occId`: level >= minLevel ("level"), the account not rewarded
@@ -227,10 +280,24 @@ function WorldBoss.canReward(
 	return true, nil
 end
 
--- EXP and gold of a character (from its own level, like S101); the boss left (`success` false): failMul of both.
-function WorldBoss.reward(charLevel: number, success: boolean?): Reward
+-- Audit lochy R01 P3: the share of the EXP and gold when the boss left in phase `phase` (reward.failByPhase).
+function WorldBoss.failMul(phase: number?): number
+	local list = Data.reward.failByPhase
+	local p = math.clamp(math.floor(phase or 1), 1, #list)
+	return list[p]
+end
+
+-- Audit lochy R01 P4: the EXP and gold multiplier of contribution factor `f` (reward.expFactor: x0.5 .. x1; nil = 1).
+function WorldBoss.expMul(f: number?): number
+	local k = Data.reward.expFactor
+	return math.clamp(f or k.hi, k.lo, k.hi)
+end
+
+-- EXP and gold of a character (from its own level, like S101); the boss left (`success` false): audit lochy R01 P3 the
+-- share of the phase reached (`phase`, WorldBoss.failMul); P4: times the factor's multiplier (`f`, WorldBoss.expMul).
+function WorldBoss.reward(charLevel: number, success: boolean?, phase: number?, f: number?): Reward
 	local r = Data.reward
-	local mul = if success == false then r.failMul else 1
+	local mul = (if success == false then WorldBoss.failMul(phase) else 1) * WorldBoss.expMul(f)
 	local level = math.clamp(math.floor(charLevel), 1, 100)
 	local exp = r.expKills * Exp.monsterExp(level, "normal") * mul
 	local gold = r.goldKills * MonsterStats.gold(level, "normal", 0.5) * mul
@@ -273,15 +340,49 @@ function WorldBoss.namedChance(f: number, dry: number): number
 	return math.clamp(n.chance * f + n.step * math.max(0, dry), 0, 1)
 end
 
+-- Audit R01 (problem 9, "five never win"): the share of his HP the boss heals over `dt` s after his circle stood
+-- empty for `emptyFor` s (Data/WorldBoss.emptyHeal), 0 before.
+function WorldBoss.emptyHeal(emptyFor: number, dt: number): number
+	local e = Data.emptyHeal
+	if emptyFor < e.after or dt <= 0 then
+		return 0
+	end
+	return e.rate * dt
+end
+
 -- S149c: the named items a class may get (reward.named.byClass; {} for an unknown class).
 function WorldBoss.namedOf(classId: string?): { string }
 	-- owner 2026-12-11: the named Mythic chest armours are crafted, never dropped (Loot.droppableNamed)
 	return Loot.droppableNamed((classId and Data.reward.named.byClass[classId]) or {}, Rarities.MYTHIC)
 end
 
--- S149c: the named item roll: (item id or nil, the new dry count). Uses the rng twice at most.
-function WorldBoss.rollNamed(classId: string?, f: number, dry: number, rng: Rng.Rng): (string?, number)
+-- Audit R01: the named items of the class the character has not got yet (`got` = character.worldBossGot), or all of
+-- them once it has every one ("no duplicate while the other one is missing").
+function WorldBoss.namedLeft(classId: string?, got: { string }?): { string }
 	local list = WorldBoss.namedOf(classId)
+	local have: { [string]: boolean } = {}
+	for _, id in (got or {}) :: { string } do
+		have[id] = true
+	end
+	local left: { string } = {}
+	for _, id in list do
+		if not have[id] then
+			table.insert(left, id)
+		end
+	end
+	return if #left > 0 then left else list
+end
+
+-- S149c: the named item roll: (item id or nil, the new dry count). Uses the rng twice at most. Audit R01: picked among
+-- the ones not got yet (`got`, WorldBoss.namedLeft).
+function WorldBoss.rollNamed(
+	classId: string?,
+	f: number,
+	dry: number,
+	rng: Rng.Rng,
+	got: { string }?
+): (string?, number)
+	local list = WorldBoss.namedLeft(classId, got)
 	if #list == 0 then
 		return nil, dry
 	end
@@ -289,6 +390,45 @@ function WorldBoss.rollNamed(classId: string?, f: number, dry: number, rng: Rng.
 		return rng:pick(list), 0
 	end
 	return nil, dry + 1
+end
+
+-- Audit lochy R01 P5: the required level of the named items (reward.named.level, their definitions' level:
+-- tests/worldboss.spec).
+function WorldBoss.namedLevel(): number
+	return Data.reward.named.level
+end
+
+-- Audit lochy R01 P5 (owner 2026-12-15): what a character of `charLevel` gets for a named item roll `namedId`: the item,
+-- or under the items' level the seal (reward.named.seal) turned into one of its class's items from that level.
+function WorldBoss.namedDrop(namedId: string, charLevel: number): (string, boolean)
+	if charLevel < WorldBoss.namedLevel() then
+		return Data.reward.named.seal, true
+	end
+	return namedId, false
+end
+
+-- Audit R01: character.worldBossGot with `id` added (once; a copy).
+function WorldBoss.withGot(got: { string }?, id: string): { string }
+	local out: { string } = {}
+	for _, have in (got or {}) :: { string } do
+		if have == id then
+			return table.clone(got :: { string })
+		end
+		table.insert(out, have)
+	end
+	table.insert(out, id)
+	return out
+end
+
+-- Audit R01 P2: the colour step of the circle's crowd: "low" up to Data.crowdLow, "near" under players[1] (~10), "ok"
+-- from it.
+function WorldBoss.crowdLevel(n: number): "low" | "near" | "ok"
+	if n >= Data.players[1] then
+		return "ok"
+	elseif n > Data.crowdLow then
+		return "near"
+	end
+	return "low"
 end
 
 -- The one item: the drop level, then the rarity (reward.rarity, S149c: Legendary and Mythic times the factor `f`),
@@ -342,7 +482,7 @@ function WorldBoss.inAntechamber(spot: Spot, x: number, z: number): boolean
 end
 
 -- S149 (C5): whether PvP is off at a map-relative point: pvpSafe, the boss alive and the point in the circle. S156: the
--- vestibule always.
+-- vestibule always. Audit lochy R01 P8: `bossAlive` is true also for the linger after the kill (WorldBossService).
 function WorldBoss.pvpSafe(spot: Spot, x: number, z: number, bossAlive: boolean): boolean
 	if Data.pvpSafe ~= true then
 		return false
@@ -350,13 +490,45 @@ function WorldBoss.pvpSafe(spot: Spot, x: number, z: number, bossAlive: boolean)
 	return (bossAlive and WorldBoss.inArena(spot, x, z)) or WorldBoss.inAntechamber(spot, x, z)
 end
 
--- The player's own line: points, share of all (0..1), whether the reward is due and why not.
-function WorldBoss.mineOf(points: number, total: number, ok: boolean, reason: Reason?): Mine
+-- Audit lochy R01 P2: the place of everyone with points (1 = the most; ties by key order of a stable sort on points)
+-- and how many have points.
+function WorldBoss.places<K>(per: { [K]: number }): ({ [K]: number }, number)
+	local list: { { key: K, points: number } } = {}
+	for key, points in per do
+		if points > 0 then
+			table.insert(list, { key = key, points = points })
+		end
+	end
+	table.sort(list, function(a, b): boolean
+		return a.points > b.points
+	end)
+	local out: { [K]: number } = {}
+	for i, row in list do
+		out[row.key] = i
+	end
+	return out, #list
+end
+
+-- The player's own line: points, share of all (0..1), whether the reward is due and why not; audit lochy R01 P2: the
+-- place among `fighters` (with points), the factor and the way to the threshold.
+function WorldBoss.mineOf(
+	points: number,
+	total: number,
+	ok: boolean,
+	reason: Reason?,
+	place: number?,
+	fighters: number?
+): Mine
+	local n = fighters or 0
 	return {
 		points = math.floor(points),
 		pct = if total > 0 then math.floor(points / total * 1000 + 0.5) / 1000 else 0,
 		ok = ok,
 		reason = reason,
+		place = if points > 0 then place else nil,
+		of = if n > 0 then n else nil,
+		f = if points > 0 and n > 0 then math.floor(WorldBoss.factor(points, total, n) * 10 + 0.5) / 10 else nil,
+		need = math.floor(WorldBoss.thresholdProgress(points, total) * 100 + 0.5) / 100,
 	}
 end
 
@@ -380,6 +552,8 @@ function WorldBoss.publicOf(occ: Occurrence, live: Live): Public
 		level = def.level,
 		minLevel = WorldBoss.minLevel(),
 		channel = live.channel,
+		crowd = math.max(0, math.floor(live.crowd or 0)),
+		gather = nil,
 		mine = nil,
 	}
 end
@@ -440,6 +614,8 @@ end
 
 export type CardState = "sleeps" | "wakes" | "fights" | "slain" | "left"
 export type CardAttack = { id: string, nameKey: string, kind: string } -- kind "avoid" | <mechanic>
+-- audit lochy R01 P7: a threat besides the blows (Data/WorldBoss.threats): an icon and three words, details under (i)
+export type CardThreat = { id: string, icon: string, nameKey: string, shortKey: string, infoKey: string }
 -- The map card (WorldMap/CreatureCards.worldBoss): the boss, the place, the state with its time, who it is for, the
 -- blows worth knowing and the loot (no percentages: the rarities of the one item and the material ids).
 export type Card = {
@@ -460,12 +636,21 @@ export type Card = {
 	attacks: { CardAttack },
 	rarities: { number }, -- of the one item, ascending
 	materials: { string },
+	-- audit R01 P4: his own items the viewer's class may get (Data/WorldBoss.reward.named), the viewer's luck (rewarded
+	-- fights without one, certain at `pityAt`) and whether "Join the fight" leads to a fuller server now
+	named: { string },
+	luck: number,
+	pityAt: number,
+	gather: number?,
+	threats: { CardThreat },
+	sealed: boolean, -- audit lochy R01 P5: the viewer is under the items' level (gets the seal)
+	namedLevel: number,
 }
 
 local CARD_STATES: { [MarkerState]: CardState } =
 	{ idle = "sleeps", warn = "wakes", active = "fights", slain = "slain", left = "left" }
 
-function WorldBoss.cardOf(branch: any, viewer: { level: number, now: number }): Card
+function WorldBoss.cardOf(branch: any, viewer: { level: number, now: number, class: string?, pity: number? }): Card
 	local def = WorldBoss.def()
 	local spot = WorldBoss.spot()
 	local marker = WorldBoss.markerOf(branch, viewer.now)
@@ -506,7 +691,33 @@ function WorldBoss.cardOf(branch: any, viewer: { level: number, now: number }): 
 		attacks = attacks,
 		rarities = rarities,
 		materials = materials,
+		named = WorldBoss.namedOf(viewer.class),
+		luck = math.clamp(math.floor(tonumber(viewer.pity) or 0), 0, Data.reward.named.pityAt),
+		pityAt = Data.reward.named.pityAt,
+		gather = if isPublic(branch) and viewer.level >= WorldBoss.minLevel() then tonumber(branch.gather) else nil,
+		threats = WorldBoss.threats(),
+		sealed = viewer.level < WorldBoss.namedLevel(),
+		namedLevel = WorldBoss.namedLevel(),
 	}
+end
+
+-- Audit lochy R01 P7: the threats of the card (Data/WorldBoss.threats) with their text keys.
+function WorldBoss.threats(): { CardThreat }
+	local out: { CardThreat } = {}
+	for _, t in Data.threats do
+		local key = `worldboss.threat.{t.id}`
+		table.insert(
+			out,
+			{ id = t.id, icon = t.icon, nameKey = `{key}.name`, shortKey = `{key}.short`, infoKey = `{key}.info` }
+		)
+	end
+	return out
+end
+
+-- Audit lochy R01 P1: whether a map-relative point is near enough to the boss for the top boss bar (the dungeon's,
+-- state `boss`, set by WorldBossService): the fighters' circle + barReach.
+function WorldBoss.barNear(spot: Spot, x: number, z: number): boolean
+	return flatDistance(spot, x, z) <= spot.r + Data.fighterReach + Data.barReach
 end
 
 -- How the HUD panel shows the branch for a player on `mapId`: "full" on the boss's map from the warning to the end of
@@ -548,7 +759,8 @@ function WorldBoss.zoneNote(branch: any, mapId: string?, x: number, z: number): 
 	if mapId == Data.map and WorldBoss.inAntechamber(WorldBoss.spot(), x, z) then
 		return "worldboss.safeZone"
 	end
-	if not isPublic(branch) or branch.phase ~= "active" or mapId ~= Data.map then
+	-- audit lochy R01 P8: also while the marker lingers after the kill
+	if not isPublic(branch) or (branch.phase ~= "active" and branch.phase ~= "slain") or mapId ~= Data.map then
 		return nil
 	end
 	if not WorldBoss.pvpSafe(WorldBoss.spot(), x, z, true) then

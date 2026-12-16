@@ -5,7 +5,7 @@
 --   kinds: alert (a boss's blow, until the cast ends), prompt (an invitation, the ready check), card (a summary in the
 --   corner), banner (an announcement, the achievement, the zone and area banners), toast, bark (an NPC's comment);
 --   priority (the plan's yield ladder): alert > ready check > party invite > arena offer > other invites > boss
---   reward > legendary > fight result > better item > banner > toast > bark;
+--   reward > legendary > unlock > fight result > better item > welcome (the entry cards) > level up > banner > toast > bark;
 --   places: on PC (and a tablet) 1 alert, 1 banner, 2 toasts, 1 card, 1 prompt and the bark's own slot; on a phone one
 --   line (alert, banner, toast or bark) plus one card or prompt. A higher entry takes a full place from a lower one,
 --   which waits and later shows for the time it still had (a world boss's 15 s are 15 s on the screen in total);
@@ -19,10 +19,15 @@
 -- Final UI review 2026-11-10: while the death screen shows (`paused`, UI/HudCover.Dead) what waits keeps its time: its
 -- wait and its combat hold count again once the screen closes, so a long death (5 s + 0.3 s a level, and up to 60 s of
 -- choosing) never drops the killer's name of a PvP death unseen; deadlines (alerts, prompts) still run.
--- HUD R02 komunikaty (P2, owner question 10 accepted): a level-up is one fanfare (Hud/LevelUpBanner: the medal, the
--- ribbon and the rewards) instead of three toasts: class `levelUp`, a banner that goes before every other banner (the
--- zone's and the achievement wait and come back), short (LEVEL_UP seconds) and never held in combat. P4: the zone and
--- the area banners are one entry banner (tone `entry`, urgent like them).
+-- HUD R02 komunikaty (P2, owner question 10 accepted): a level-up is one fanfare instead of three toasts: class
+-- `levelUp`, a banner that goes before every other banner (the zone's and the achievement wait and come back), short
+-- (SECONDS.levelUp) and never held in combat; since the HUD R02 merge it is start-R02's level-up card below. P4: the
+-- zone and the area banners are one entry banner (tone `entry`, urgent like them).
+-- start-R02 (audit "start_godzina" P4, "start_wow" P3, "start_systemy" P1/P2; owner 2026-12-15: one level-up card
+-- instead of 4-6 toasts): the level-up card (`levelUp`) stands in the banner's place at the top for SECONDS.levelUp,
+-- never waits for the end of a fight (a level up is the moment) and waits up to WAIT_LEVELUP for its place; the
+-- "Nowe!" card of an unlock (`unlock`) is a card that waits for the fight's end (HOLD.unlock) and up to ten minutes for
+-- its place, so a fight never takes it away unseen.
 
 local NoticeQueue = {}
 
@@ -35,8 +40,10 @@ export type Class =
 	| "invite"
 	| "bossReward"
 	| "legendary"
+	| "unlock"
 	| "fightResult"
 	| "betterItem"
+	| "welcome" -- powroty 2026-12-15: the entry cards (the day's reward, the returning welcome), the lowest card
 	| "levelUp"
 	| "banner"
 	| "toast"
@@ -113,8 +120,10 @@ NoticeQueue.ORDER = table.freeze({
 	"invite",
 	"bossReward",
 	"legendary",
+	"unlock",
 	"fightResult",
 	"betterItem",
+	"welcome",
 	"levelUp",
 	"banner",
 	"toast",
@@ -134,8 +143,10 @@ local KIND: { [string]: Kind } = {
 	invite = "prompt" :: Kind,
 	bossReward = "card" :: Kind,
 	legendary = "card" :: Kind,
+	unlock = "card" :: Kind,
 	fightResult = "card" :: Kind,
 	betterItem = "card" :: Kind,
+	welcome = "card" :: Kind,
 	levelUp = "banner" :: Kind,
 	banner = "banner" :: Kind,
 	toast = "toast" :: Kind,
@@ -168,21 +179,26 @@ NoticeQueue.SECONDS = table.freeze({
 	zone = 3.5,
 	area = 3,
 	entry = 3.5, -- HUD R02 P4: the one entry banner (the area's name, its levels and the zone's chip)
-	levelUp = 3.5, -- HUD R02 P2: the fanfare's 2.5 s and its 1 s fade
 	alert = 3,
 	bark = 4,
 	card = 8,
+	levelUp = 3.5, -- start-R02: the level-up card (2.5-4 s, owner 2026-12-15)
+	unlock = 15, -- start-R02: the "Nowe!" card
 })
 
 NoticeQueue.MERGE = 10
 NoticeQueue.ERROR_GAP = 10
 
 -- Combat waits (seconds since the push), then the entry drops.
-NoticeQueue.HOLD = table.freeze({ toast = 10, crossServer = 30, bark = 30, betterItem = 30 })
+-- start-R02: the "Nowe!" card waits out a whole fight (up to ten minutes) instead of dropping.
+NoticeQueue.HOLD = table.freeze({ toast = 10, crossServer = 30, bark = 30, betterItem = 30, unlock = 600 })
 
 -- The longest wait for a place (seconds since the push) before an entry drops: a backlog never outlives its news.
 -- Alerts and prompts have none (a prompt has its deadline, an alert takes its place at once).
 NoticeQueue.WAIT = table.freeze({ toast = 20, banner = 60, bark = 10, card = 30 } :: { [string]: number })
+-- start-R02: the longest waits of the level-up card (behind a zone banner) and the "Nowe!" card.
+NoticeQueue.WAIT_LEVELUP = 120
+NoticeQueue.WAIT_UNLOCK = 600
 
 -- Final UI review 2026-11-10 (known item 4): the legendary card (a legendary or mythic drop, the first valuable drop)
 -- is the only way to the reveal (owner question UI 10: it opens from 'Szczegóły' only), and it lived 8 s and dropped
@@ -204,10 +220,14 @@ function NoticeQueue.new(device: Device, now: number?): Queue
 	return { device = device, now = now or 0, seq = 0, entries = {}, errors = {}, paused = false }
 end
 
--- A banner's tone from its key: a world boss's (red, 15 s), a mythic drop's or the Blood Moon's (red), else gold.
+-- A banner's tone from its key: a world boss's (red, 15 s), a mythic drop's or the Blood Moon's (red), a world event's
+-- or the wandering merchant's (audit R01 P4: steel blue, apart from the gold of the loot), else gold.
 function NoticeQueue.bannerTone(key: string): string
 	if string.sub(key, 1, 10) == "worldboss." then
 		return "worldboss"
+	end
+	if string.sub(key, 1, 6) == "event." or string.sub(key, 1, 18) == "wanderer.announce." then
+		return "event"
 	end
 	if string.find(key, "announceMythic", 1, true) or string.sub(key, 1, 10) == "bloodmoon." then
 		return "mythic"
@@ -261,6 +281,8 @@ local function secondsOf(spec: Spec, kind: Kind): number?
 		return if spec.tone == "error" then s.error else s.toast
 	elseif spec.class == "levelUp" then
 		return s.levelUp
+	elseif spec.class == "unlock" then
+		return s.unlock
 	elseif kind == "banner" then
 		local tone = spec.tone or "legendary"
 		local own = (s :: any)[tone]
@@ -286,6 +308,8 @@ local function holdOf(spec: Spec, kind: Kind): number?
 		return h.bark
 	elseif spec.class == "betterItem" then
 		return h.betterItem
+	elseif spec.class == "unlock" then
+		return h.unlock
 	end
 	return nil
 end
@@ -371,6 +395,8 @@ function NoticeQueue.push(q: Queue, now: number, spec: Spec): Entry?
 		hold = if spec.hold == false then nil elseif type(spec.hold) == "number" then spec.hold else holdOf(spec, kind),
 		wait = spec.wait
 			or (if spec.class == "legendary" then NoticeQueue.LEGENDARY.wait else nil)
+			or (if spec.class == "levelUp" then NoticeQueue.WAIT_LEVELUP else nil)
+			or (if spec.class == "unlock" then NoticeQueue.WAIT_UNLOCK else nil)
 			or NoticeQueue.WAIT[kind]
 			or math.huge,
 		crossServer = spec.crossServer == true,

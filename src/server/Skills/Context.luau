@@ -43,6 +43,17 @@
 -- S145 (Logic/Faith, DESIGN-18 §6.4): Light Ray's main hit heals the most wounded ally (values.rayHeal % of the hit,
 -- Context.mostWounded through Faith.mostWounded); a skill with `interrupt` (Rebuke) breaks the channel of an enemy
 -- player it hits (services.Interrupt, Logic/Channel "interrupt"; never a monster or a boss).
+-- Cleric A (package G1, Logic/HealerTrunk.relief): Soothing Hand (hook reliefHeal) in healFrom: a heal that restores HP
+-- to a target below HEALER.reliefBelow % gives it a damage reduction of the hook % for HEALER.reliefDuration s.
+-- Cleric A (package G2, Logic/HealerCrown): Bond (hook selfShare) in healFrom returns a share of a heal on another
+-- player to the healer; Rescue Flash multiplies every ctx.heal of its cast by ctx.healBoost (SkillService sets it).
+-- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on adds an Embers stack (emberStacks
+-- hook) and counts for Forge of Wrath (cdrEveryN hook, services.ReduceCooldowns); a followZone cast's healing field and
+-- lingering zones stand at the caster at every tick.
+-- Kapłan A (pakiet J, Logic/Hex): the first hit of a cast on each enemy adds a stack of the caster's Misfortune
+-- (misfortuneOnSkill hook, CombatService.AddHex).
+-- Cleric A (pakiet H, Logic/Frontline): a healing field of a skill without a heal of its own (Hallowed Ground on
+-- Consecrate) heals % of max HP; strikeCount (Rhythm) heals the party on every N-th landed main hit (Skills/Frontline).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -54,17 +65,31 @@ local Burn = require(Shared.Logic.Burn)
 local Chill = require(Shared.Logic.Chill)
 local Chain = require(Shared.Logic.Chain)
 local Crossbow = require(Shared.Logic.Crossbow)
+local HunterVenom = require(Shared.Logic.HunterVenom)
 local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local DeadEye = require(Shared.Logic.DeadEye)
+local Drawbacks = require(Shared.Logic.Drawbacks)
+local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
+local Frontline = require(Shared.Logic.Frontline)
+local HealerCrown = require(Shared.Logic.HealerCrown)
+local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local HunterRules = require(Shared.Data.HunterRules)
+local HunterScout = require(Shared.Logic.HunterScout)
+local Hammer = require(Shared.Logic.Hammer)
+local Hex = require(Shared.Logic.Hex)
+local PartyLuck = require(Shared.Logic.PartyLuck)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Push)
 local Rng = require(Shared.Logic.Rng)
 local Roll = require(Shared.Logic.Roll)
 local Shock = require(Shared.Logic.Shock)
 local Snare = require(Shared.Logic.Snare)
+local Spring = require(Shared.Logic.Spring)
+local SpringRoad = require(script.Parent.Spring)
+local FrontlineRoad = require(script.Parent.Frontline)
 local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
@@ -84,6 +109,8 @@ export type Services = {
 	Fx: (player: Player, data: { [string]: any }) -> (),
 	PassiveHook: (player: Player, id: string) -> number,
 	ReduceCooldown: (player: Player, skillId: string, seconds: number) -> (), -- S76: critCdr
+	-- Kapłan A (pakiet C, Forge of Wrath): shortens every running cooldown of `player` by `seconds`
+	ReduceCooldowns: (player: Player, seconds: number) -> (),
 	WeaponElement: (player: Player) -> string?,
 	WeaponSpeed: (player: Player) -> number?, -- base speed of the equipped weapon (S54)
 	Toast: (player: Player, key: string, args: { [string]: any }?, kind: string?) -> (), -- S70
@@ -96,6 +123,9 @@ export type Services = {
 
 -- S70: options of ctx.applyEffect: value (and resolved stats) x scale, duration x durationMul.
 export type EffectOptions = { scale: number?, durationMul: number? }
+
+-- S70 / Kaplan A I2: options of ctx.rollDice
+export type RollOpts = { half: boolean?, only: Player?, exclude: Player? }
 
 export type Ctx = {
 	player: Player,
@@ -118,10 +148,14 @@ export type Ctx = {
 	manaFraction: number,
 	-- S80: Arcane Charges and empowered of this cast, 1 = none
 	castMul: number,
+	-- Cleric A G2 (Rescue Flash): every heal of this cast (ctx.heal) x this, 1 = none
+	healBoost: number,
 	-- S80: Arcane Charges Arcane Discharge consumed (the clients grow the bolt, `ch`)
 	chargesSpent: number?,
 	-- S80: the CostMods this cast paid with (Arcane Torrent drains with the same)
 	costMods: Skills.CostMods?,
+	-- Kapłan A (pakiet C, Logic/Hammer): this cast spent the caster's full Embers (it adds no stack itself)
+	embersSpent: boolean?,
 	services: Services,
 	value: (field: string) -> number,
 	resolve: (ref: SkillData.ValueRef?) -> number, -- S73: Logic/Skills.resolve at this rank
@@ -150,7 +184,8 @@ export type Ctx = {
 	-- S141 (Logic/Chill): an ice freeze of `duration` s through applyEffect (bosses and Elite II: Deep Chill)
 	freeze: (entity: any, duration: number) -> (),
 	-- S70 (ROZWOJ 9.4): Fortune's dice / wheel for the party around the caster; half = one face, half the duration
-	rollDice: (opts: { half: boolean? }?) -> (),
+	-- Kaplan A I2: only = one ally (Lucky Heal), exclude = everyone but this player (Eternal Wheel)
+	rollDice: (opts: RollOpts?) -> (),
 	-- the lasting areas of a cast (S28): the breakpoint's zone and (S79) the areaLingering zone, both only on wave 1
 	-- (Logic/Skills.castZones); inCircle = enemies in a randomTarget circle (the hook zone's share)
 	lingering: (center: Vector3, percent: number, wave: number?, inCircle: number?) -> (),
@@ -176,6 +211,9 @@ export type Ctx = {
 
 local Context = {}
 
+-- S70: the skill whose faces every roll gives (Prayer 5B, Lucky Heal, Eternal Wheel: Context.diceFor)
+local DICE_SKILL = "fortuneDice"
+
 -- S70: the server's one source of dice rolls (Logic/Roll; tests pass a fixed seed to Roll directly).
 local rng = Rng.new()
 
@@ -191,8 +229,12 @@ local ADAPTIVE_SPEC: Traits.ElementSpec = {
 }
 
 -- S71 (ROZWOJ 9.5, Holy Wrath): skills whose direct hits heal through Divine Wrath at holyHealAll % strength.
+-- Drzewka 2.0: Light Ray too (the Slayer's Uplift works with the scepter's light skills)
 local HOLY_HEAL_SKILLS: { [string]: boolean } =
-	{ radiance = true, judgement = true, brandOfLight = true, hammerOfHeaven = true }
+	{ radiance = true, judgement = true, brandOfLight = true, hammerOfHeaven = true, lightRay = true }
+
+-- Kapłan A (pakiet C): seconds one picture of a zone that follows the caster lasts (a new one comes every second)
+local FOLLOW_FX = 1.15
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -268,6 +310,10 @@ end
 -- over time (its sum at the cast) and per shield.
 function Context.healFactor(healer: Player, target: Player, shield: boolean): (number, boolean)
 	local services = need()
+	-- Kapłan A (Z): noSelfHeal, the bearer's heals (and heals over time) skip the bearer
+	if not Drawbacks.healLands(healer == target, shield, services.PassiveHook(healer, Drawbacks.HOOKS.noSelfHeal)) then
+		return 0, false
+	end
 	local result = services.Stat.Get(healer)
 	local values: { [string]: number } = if result then result.values else {}
 	local mul = 1 + (values.healPower or 0) / 100
@@ -281,7 +327,10 @@ function Context.healFactor(healer: Player, target: Player, shield: boolean): (n
 		}, target ~= healer, fraction)
 		mul *= 1 + bonus / 100
 	end
-	local chance = Skills.healCritChance(values.critChance or 0, services.PassiveHook(healer, "healCrit"))
+	local chance = Drawbacks.healCritChance(
+		Skills.healCritChance(values.critChance or 0, services.PassiveHook(healer, "healCrit")),
+		services.PassiveHook(healer, Drawbacks.HOOKS.noHealCrit)
+	)
 	local crit = chance > 0 and rng:chance(chance)
 	if crit then
 		mul *= SkillData.HEAL_CRIT_MUL
@@ -298,7 +347,40 @@ function Context.healFrom(healer: Player, target: Player, amount: number): (numb
 	local factor, crit = Context.healFactor(healer, target, false)
 	-- S61: heals on a player in PvP combat are weaker (Combat.pvp.heal).
 	local attempted = amount * factor * services.Pvp.HealScale(target)
+	local hpBefore = services.Resource.Get(target)
 	local healed = services.Resource.Heal(target, attempted, healer)
+	-- Cleric A G1, Soothing Hand: Relief on a target healed below HEALER.reliefBelow % (Logic/HealerTrunk.relief)
+	local relief = HealerTrunk.relief(
+		services.PassiveHook(healer, HealerTrunk.HOOKS.relief),
+		hpBefore,
+		services.Stat.GetValue(target, "maxHp")
+	)
+	if relief > 0 and healed > 0 then
+		services.StatusEffect.Apply(Entity.GetPlayerEntity(target), "damageReduction", {
+			duration = SkillData.HEALER.reliefDuration,
+			value = relief,
+			source = healer,
+			skillId = SkillData.HEALER.reliefKey,
+		})
+	end
+	-- Cleric A, Living Fortress (hook fortressShield = cap %): the overheal of a target at full HP grows the healer's
+	-- running Bastion shield on it (StatusEffectService.GrowShield, Logic/Bastion.fortressGrow)
+	local fortress = services.PassiveHook(healer, "fortressShield")
+	if fortress > 0 and attempted > healed and not services.Resource.IsDead(target) then
+		local maxHp = services.Stat.GetValue(target, "maxHp")
+		if services.Resource.Get(target) >= maxHp - 0.5 then
+			services.StatusEffect.GrowShield(Entity.GetPlayerEntity(target), healer, attempted - healed, fortress)
+		end
+	end
+	-- Cleric A G2, Bond (hook selfShare = %): a share of the HP restored to another player heals the healer
+	local share = HealerCrown.share(services.PassiveHook(healer, HealerCrown.HOOKS.selfShare), healed, target == healer)
+	if share > 0 and not services.Resource.IsDead(healer) then
+		local back = services.Resource.Heal(healer, share, healer)
+		local own = Entity.GetPlayerEntity(healer)
+		if back > 0 and own then
+			services.Combat.QueueFx(Entity.Position(own), { k = "heal", e = own.id, s = own.id, a = math.floor(back) })
+		end
+	end
 	if healed > 0 then
 		local entity = Entity.GetPlayerEntity(target)
 		if entity then
@@ -377,6 +459,12 @@ function Context.new(
 	local tag = Skills.tag(skill)
 	local struck: { [any]: boolean } = {}
 	local struckCount = 0
+	-- Kapłan A (pakiet C, Logic/Hammer): enemies of this cast counted for Embers and Forge of Wrath, the Forge's cuts
+	local hammerSeen: { [any]: boolean } = {}
+	local hammerCount = 0
+	local forgeUsed = 0
+	-- Kapłan A (pakiet J, Logic/Hex): enemies of this cast that already took its Misfortune stack (Evil Eye)
+	local hexSeen: { [any]: boolean } = {}
 
 	local function value(field: string): number
 		return Skills.valueAt(skill, field, rank)
@@ -442,6 +530,22 @@ function Context.new(
 				table.insert(found, entity)
 			end
 		end
+		-- Kapłan A (Z): a skill's maxTargets keeps the nearest; uncappedArea (field or hook) lifts it
+		local cap = if (behaviour.maxTargets or skill.maxTargets) ~= nil
+			then Drawbacks.areaCap(skill.maxTargets, behaviour, hook(Drawbacks.HOOKS.uncappedArea))
+			else nil
+		if cap ~= nil and #found > cap then
+			local distances: { number } = {}
+			for i, entity in found do
+				local p = Entity.Position(entity)
+				distances[i] = if p then flat(p - center).Magnitude else math.huge
+			end
+			local kept = {}
+			for _, i in Drawbacks.nearest(distances, cap) do
+				table.insert(kept, found[i])
+			end
+			return kept
+		end
 		return found
 	end
 
@@ -475,6 +579,13 @@ function Context.new(
 			local ally = ctx.wounded(root.Position, SkillData.WOUNDED_RADIUS)
 			if ally then
 				ctx.heal(ally, result.amount * behaviour.healWounded / 100)
+			end
+		end
+		-- Cleric A (H, Rhythm, Logic/Frontline): every strikeCount.every-th landed cast heals the party within its radius
+		local rhythm = behaviour.strikeCount
+		if rhythm and opts.primary and not result.dodged and FrontlineRoad.strike(player, skill.id, rhythm) then
+			for _, ally in ctx.alliesInCircle(root.Position, rhythm.radius) do
+				ctx.heal(ally, services.Stat.GetValue(ally, "maxHp") * rhythm.hpPct / 100)
 			end
 		end
 		-- S145 (Light Ray): its main hit heals the most wounded ally within WOUNDED_RADIUS (solo: the caster)
@@ -531,6 +642,16 @@ function Context.new(
 	-- A weapon element's zone (zone.element) takes the weapon's element (burn / frost / spark), x Elements.power
 	-- (elementRider: Elemental Might and Elements in the Veins), slows longer on ice and never applies the weapon
 	-- element again (noAdaptive).
+	-- Kapłan A (pakiet C, followZone): where a zone of this cast stands at a tick: at the caster with followZone (its
+	-- picture is sent again at every tick, FOLLOW_FX s), else where it was placed.
+	local follow = behaviour.followZone == true
+	local function zoneAt(center: Vector3): Vector3
+		if follow and root.Parent ~= nil then
+			return root.Position
+		end
+		return center
+	end
+
 	local function startZone(center: Vector3, zone: Skills.Zone)
 		local radius = zone.radius
 		local pulse = zone.pct
@@ -542,9 +663,22 @@ function Context.new(
 			kind = Skills.zoneKind(el)
 			power = Elements.power(services, player)
 			pulse *= power
-			ctx.fx({ v = "lingering", p = center, r = radius, d = zone.duration, k = kind, el = el })
+			ctx.fx({
+				v = "lingering",
+				p = center,
+				r = radius,
+				d = if follow then FOLLOW_FX else zone.duration,
+				k = kind,
+				el = el,
+			})
 		else
-			ctx.fx({ v = "lingering", p = center, r = radius, d = zone.duration, k = kind })
+			ctx.fx({
+				v = "lingering",
+				p = center,
+				r = radius,
+				d = if follow then FOLLOW_FX else zone.duration,
+				k = kind,
+			})
 			-- S76 (ROZWOJ 11.4, 11.7): a poison field is the Hunter's poison (dotPower + poisonDamage)
 			if kind == "poison" then
 				pulse *= 1 + services.Combat.DotBonus(player, "poison") / 100
@@ -553,7 +687,11 @@ function Context.new(
 		local frost = zone.element == true and el == "ice"
 		for second = 1, math.floor(zone.duration) do
 			task.delay(second, function()
-				for _, entity in ctx.enemiesInCircle(center, radius) do
+				local at = zoneAt(center)
+				if follow and second < math.floor(zone.duration) then
+					ctx.fx({ v = "lingering", p = at, r = radius, d = FOLLOW_FX, k = kind, el = el })
+				end
+				for _, entity in ctx.enemiesInCircle(at, radius) do
 					-- S76: lingering marks a pulse (no areaSkillDamage; S79: no spell bonuses, no resonance)
 					ctx.damage(entity, pulse, {
 						plain = true,
@@ -657,6 +795,7 @@ function Context.new(
 		tag = tag,
 		manaFraction = 0,
 		castMul = 1,
+		healBoost = 1,
 		chargesSpent = nil,
 		costMods = nil,
 		services = services,
@@ -872,6 +1011,44 @@ function Context.new(
 				struckCount += 1
 				services.ReduceCooldown(player, skill.id, cdr.sec)
 			end
+			-- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on (once per cast) adds an
+			-- Embers stack (not the cast that spent them) and counts for Forge of Wrath (every N-th: all cooldowns shorter)
+			if
+				result
+				and not result.dodged
+				and not (opts.plain or opts.secondary or opts.lingering)
+				and Traits.isAreaSkill(skill.type)
+				and not hammerSeen[entity]
+			then
+				hammerSeen[entity] = true
+				hammerCount += 1
+				local maxEmbers = hook(Hammer.HOOKS.embers)
+				if Hammer.emberGains(maxEmbers, true, true, false, ctx.embersSpent == true) then
+					services.StatusEffect.Apply(caster, "embers", {
+						duration = SkillData.HAMMER.emberDuration,
+						source = player,
+						skillId = Hammer.EMBER_KEY,
+						maxStacks = math.floor(maxEmbers),
+					})
+				end
+				local cut = Hammer.forgeCut(hook(Hammer.HOOKS.cdrEveryN), hammerCount, forgeUsed)
+				if cut > 0 then
+					forgeUsed += 1
+					services.ReduceCooldowns(player, cut)
+				end
+			end
+			-- Kapłan A (pakiet J, Logic/Hex): the first hit of the cast on an enemy adds a Misfortune stack (Evil Eye,
+			-- misfortuneOnSkill hook; Black Cat, Ill Omen and Doom follow in CombatService.AddHex)
+			if
+				result
+				and not result.dodged
+				and not (opts.plain or opts.secondary or opts.lingering)
+				and not hexSeen[entity]
+				and hook(Hex.HOOKS.onSkill) > 0
+			then
+				hexSeen[entity] = true
+				services.Combat.AddHex(player, entity)
+			end
 			-- Weapon element of adaptive skills (DESIGN §14.4, S65 Skills/Elements). S63: the hit before the PvP
 			-- multiplier (Result.dotBase); StatusEffectService.Apply adds x0.6 once on players. S79: a burn adds the
 			-- unpaid rest (accumulate) and pays the full burnPct (ADAPTIVE.exactTicks); the arc is a secondary hit.
@@ -925,9 +1102,12 @@ function Context.new(
 			end
 			-- S144 (Logic/Crossbow): Toxic Tips on the main hits of the Crossbow's skills (not splashes, pierces or zone ticks);
 			-- a trap's hit with Master Trapper (the Trapper's keystone) without the gap
+			-- Hunter A P6c (Logic/HunterVenom): Venom Tips on the main hits of A1 and A2 of both weapons (a crossbow 2)
 			local tip, gapless = Crossbow.tipFor(skill.pool, skill.type, hook("toxicTips"), hook("masterTrapper"))
+			local venom, venomStacks = HunterVenom.tip(skill.role, skill.pool, hook("venomTips"))
+			tip = math.max(tip, venom)
 			if tip > 0 and main and result and not result.dodged and result.amount > 0 then
-				services.Combat.ToxicTip(player, entity, tip, ctx.attack(), gapless)
+				services.Combat.ToxicTip(player, entity, tip, ctx.attack(), gapless, math.max(1, venomStacks))
 			end
 			-- S142 Conductor (Logic/Shock): a single-target lightning spell's main hit jumps once (a secondary hit)
 			local conduct = hook("conduct")
@@ -946,7 +1126,7 @@ function Context.new(
 			return result
 		end,
 		heal = function(target: Player, amount: number): (number, number)
-			return Context.healFrom(player, target, amount)
+			return Context.healFrom(player, target, amount * ctx.healBoost) -- G2 Rescue Flash
 		end,
 		shield = function(entity: any, amount: number, duration: number, opts: { [string]: any }?)
 			if amount <= 0 or duration <= 0 then
@@ -1033,6 +1213,17 @@ function Context.new(
 					category = Snare.SLOW_CATEGORY
 				end
 			end
+			-- Hunter A P6d (Logic/HunterScout): Deep Mark and Wounded Trail on the Hunter's Mark (hooks 0 = as before)
+			local jump = if effect.kind == "vulnerability" then behaviour.markJump else nil
+			if kind == "vulnerability" and skill.id == HunterRules.Scout.MARK_SKILL then
+				local mark = HunterScout.mark(
+					{ value = effectValue, duration = duration, jump = jump },
+					services.Combat.Hook(player, "markDeep"),
+					services.Combat.Hook(player, "woundedTrail"),
+					entity.kind == "player"
+				)
+				effectValue, duration, jump = mark.value, mark.duration, mark.jump
+			end
 			local tickAmount: number? = nil
 			if effect.kind == "bleed" or effect.kind == "poison" or effect.kind == "burn" then
 				-- value % of attack spread over the duration, one tick per second; S63: + dotPower (STATY 4); S70: burn
@@ -1043,6 +1234,9 @@ function Context.new(
 				-- S73 (ROZWOJ 7.5, 14.2): hpPct % of the target's max HP per second with the caster's heal bonuses,
 				-- healPower and one crit roll at the application (Context.healFactor); PvP x0.7 on the tick (S61)
 				local factor = Context.healFactor(player, entity.player, false)
+				if factor <= 0 then
+					return -- Kapłan A (Z): noSelfHeal, no heal over time on the bearer
+				end
 				tickAmount = services.Stat.GetValue(entity.player, "maxHp")
 					* ctx.resolve(effect.hpPct)
 					/ 100
@@ -1090,7 +1284,7 @@ function Context.new(
 				element = if effect.kind == "burn" and skill.holy then "holy" else nil,
 				-- S76: carried to the copies when the bearer dies (CombatService)
 				spread = if effect.kind == "poison" then behaviour.poisonSpread else nil,
-				jump = if effect.kind == "vulnerability" then behaviour.markJump else nil,
+				jump = jump,
 			}
 			-- S76: every poison of a player through CombatService.ApplyPoison (poisonSlow)
 			local applied = if kind == "poison"
@@ -1109,12 +1303,14 @@ function Context.new(
 		-- radius gets one rolled face (rollDouble: maybe two); Wheel (roll.all): every face, the pointed one (rolled
 		-- once per cast) at 1 + boost/100, and enemies within roll.enemyRadius get the enemy effects (misfortune).
 		-- Half (Prayer 5B): one face for half the duration. PvP: faces x Combat.pvp.fortuneBuff (7.6).
-		rollDice = function(opts: { half: boolean? }?)
+		rollDice = function(opts: RollOpts?)
 			local faces: { SkillData.SkillEffect } = {}
+			local names: { string } = {}
 			local skillEffects: { SkillData.SkillEffect } = skill.effects or {}
 			for _, effect in skillEffects do
 				if effect.face then
 					table.insert(faces, effect)
+					table.insert(names, effect.face :: string)
 				end
 			end
 			local count = #faces
@@ -1128,17 +1324,76 @@ function Context.new(
 			local double = if half then 0 else behaviour.rollDouble or 0
 			local durationMul = if half then 0.5 else 1
 			local pointed: { number }? = if all then { Roll.face(rng, count) } else nil
-			local function faceKey(index: number): string
-				return "@skills.face." .. (faces[index].face :: string)
+			-- Kaplan A I1 (Logic/Roll, Skills/Dice): Streak, Coin, Loaded Dice, Sure Fate, Die in Hand; the dice only
+			local streak: { after: number, mul: number }? = if all then nil else behaviour.rollStreak
+			local preroll = not all and behaviour.rollPreroll == true
+			local draw: Roll.DrawOpts? = nil
+			if not all then
+				local weight: number? = behaviour.rollFavorite
+				local sureFate = behaviour.rollSureFate == true
+				draw = {
+					favorite = if weight then Roll.indexOf(names, character.diceFace) else nil,
+					favoriteWeight = weight,
+					worst = if sureFate and spec then Roll.indexOf(names, spec.worst) else nil,
+					sureFate = sureFate,
+				}
 			end
-			for _, ally in ctx.alliesInCircle(root.Position, skill.radius or 30) do
+			local prerollUsed = false
+			local function faceKey(index: number): string
+				return "@skills.face." .. names[index]
+			end
+			-- Kaplan A I2 (Logic/PartyLuck): Fortune Favours the Bold (stronger faces of a wounded caster), Long Streak
+			-- (a roll in a fight lengthens the faces the ally has), Shared Chance (an ally's crit gives the caster mana)
+			local bold = PartyLuck.boldMul(
+				services.Resource.Get(player),
+				services.Stat.GetValue(player, "maxHp"),
+				behaviour.rollBold
+			)
+			local extend = if behaviour.rollExtend and services.Resource.InCombat(player)
+				then behaviour.rollExtend
+				else nil
+			local sharedCrit = behaviour.rollSharedCrit
+			local only = opts and opts.only
+			local exclude = opts and opts.exclude
+			-- Kapłan A (K): Golden Touch's selfOnlyDice, the faces land on the caster only
+			local allies = Drawbacks.diceAllies(
+				if only then { only } else ctx.alliesInCircle(root.Position, skill.radius or 30),
+				player,
+				services.PassiveHook(player, Drawbacks.HOOKS.selfOnlyDice)
+			)
+			for _, ally in allies do
 				local entity = Entity.GetPlayerEntity(ally)
-				if not entity then
+				if not entity or ally == exclude then
 					continue
 				end
-				local picked = pointed or Roll.pick(rng, count, double)
-				local multipliers = Roll.multipliers(count, picked, all, boost)
-				local pvp = if services.Pvp.InPvpCombat(ally) then Combat.pvp.fortuneBuff else 1
+				if extend then
+					services.StatusEffect.Extend(entity, player, skill.id, extend.seconds, extend.max)
+				end
+				if sharedCrit and ally ~= player then
+					Dice.share(ally, player, sharedCrit, skill.id)
+				end
+				local picked: { number }
+				local multipliers: { number }
+				local streakHit = false
+				if pointed then
+					picked = pointed
+					multipliers = Roll.multipliers(count, picked, all, boost)
+				else
+					local forced = if preroll and ally == player then Roll.indexOf(names, Dice.next(player)) else nil
+					prerollUsed = prerollUsed or (preroll and ally == player)
+					local result = Roll.pickWith(rng, count, {
+						double = double,
+						forced = forced,
+						memory = if streak then Dice.memory(player, ally) else nil,
+						streakAfter = if streak then streak.after else nil,
+						streakMul = if streak then streak.mul else nil,
+						draw = draw,
+					})
+					picked = result.picked
+					multipliers = Roll.multipliersWith(count, result, boost)
+					streakHit = result.streak
+				end
+				local pvp = (if services.Pvp.InPvpCombat(ally) then Combat.pvp.fortuneBuff else 1) * bold
 				for i, face in faces do
 					local m = multipliers[i]
 					if m > 0 then
@@ -1155,6 +1410,13 @@ function Context.new(
 				end
 				if all then
 					services.Toast(ally, "skills.wheelToast", { face = faceKey(picked[1]) }, "info")
+				elseif streakHit then
+					services.Toast(
+						ally,
+						"skills.dice.streakToast",
+						{ face = faceKey(picked[1]), mul = if streak then streak.mul else 1 },
+						"info"
+					)
 				elseif #picked > 1 then
 					services.Toast(
 						ally,
@@ -1165,6 +1427,34 @@ function Context.new(
 				else
 					services.Toast(ally, "skills.diceToast", { face = faceKey(picked[1]) }, "info")
 				end
+				if not all and behaviour.rollReroll then
+					-- Die in Hand: once, for the time the face has left, into another face (Roll.reroll)
+					local full = Skills.scaled(skill, faces[picked[1]].duration, rank) * durationMul
+					local startedAt = os.clock()
+					local old = table.clone(picked)
+					local strength = Roll.strength(boost) * pvp
+					Dice.offerReroll(ally, full, function(): boolean
+						local target = Entity.GetPlayerEntity(ally)
+						local left = full - (os.clock() - startedAt)
+						if not target or player.Parent == nil or left < 0.5 then
+							return false
+						end
+						for _, i in old do
+							services.StatusEffect.Remove(target, faces[i].kind, skill.id)
+						end
+						local face = Roll.reroll(rng, count, old)
+						local base = Skills.scaled(skill, faces[face].duration, rank)
+						ctx.applyEffect(target, faces[face], { scale = strength, durationMul = left / base })
+						ctx.fx({ v = "dieFace", t = target.id, k = faces[face].face, d = left })
+						services.Toast(ally, "skills.diceToast", { face = faceKey(face) }, "info")
+						return true
+					end)
+				end
+			end
+			if preroll and (prerollUsed or Dice.next(player) == nil) then
+				-- Coin: the caster's next face, drawn now (Loaded Dice and Sure Fate count)
+				local nextIndex = Roll.draw(rng, count, draw)
+				Dice.setNext(player, names[nextIndex])
 			end
 			if all and spec then
 				for _, enemy in ctx.enemiesInCircle(root.Position, spec.enemyRadius or 15) do
@@ -1180,15 +1470,54 @@ function Context.new(
 		end,
 		-- S69 (ROZWOJ 9.2, 14.1): every second for floor(duration) s each living ally inside gets share % of their
 		-- own heal of this skill, counted at the tick (their max HP, the caster's magic attack).
+		-- Cleric A (F, Logic/Spring): Twin Springs keeps at most behaviour.zoneLimit fields of the skill (the oldest end),
+		-- zoneCap heals only the most wounded (lifted by uncappedZone, field or hook), Dew returns mana per tick.
 		healZone = function(center, radius, duration, share, onTick)
-			ctx.fx({ v = "lingering", p = center, r = radius, d = duration, k = "heal" })
-			for second = 1, math.floor(duration) do
+			-- Kapłan A (pakiet C): a followZone field goes with the caster (its picture lasts FOLLOW_FX s, sent every tick)
+			ctx.fx({ v = "lingering", p = center, r = radius, d = if follow then FOLLOW_FX else duration, k = "heal" })
+			local ticks = math.floor(duration)
+			local field = SpringRoad.zoneStart(player, skill.id, behaviour.zoneLimit)
+			local cap = Spring.zoneCap(skill.zoneCap, behaviour, hook("uncappedZone"))
+			local ownHeal = Frontline.hasOwnHeal(skill.values)
+			if ticks < 1 then
+				SpringRoad.zoneEnd(player, skill.id, field)
+			end
+			for second = 1, ticks do
 				task.delay(second, function()
-					if player.Parent == nil then
+					local evicted = field.ended -- a newer field over the zone limit ended this one
+					if second == ticks then
+						SpringRoad.zoneEnd(player, skill.id, field)
+					end
+					if player.Parent == nil or evicted then
 						return
 					end
-					for _, ally in ctx.alliesInCircle(center, radius) do
-						ctx.heal(ally, ctx.healAmount(ally, "heal") * share / 100)
+					local at = zoneAt(center)
+					if follow and second < ticks then
+						ctx.fx({ v = "lingering", p = at, r = radius, d = FOLLOW_FX, k = "heal" })
+					end
+					local allies = ctx.alliesInCircle(at, radius)
+					if cap ~= nil and #allies > cap then
+						local fractions: { number } = {}
+						for i, ally in allies do
+							local maxHp = services.Stat.GetValue(ally, "maxHp")
+							fractions[i] = if maxHp > 0 then services.Resource.Get(ally) / maxHp else 1
+						end
+						local kept: { Player } = {}
+						for _, i in Spring.zoneTargets(fractions, cap) do
+							table.insert(kept, allies[i])
+						end
+						allies = kept
+					end
+					for _, ally in allies do
+						-- Cleric A (H, Hallowed Ground): a skill without a heal of its own heals share % of max HP
+						local amount = Frontline.zoneHeal(
+							ownHeal,
+							if ownHeal then ctx.healAmount(ally, "heal") else 0,
+							services.Stat.GetValue(ally, "maxHp"),
+							share
+						)
+						local healed = ctx.heal(ally, amount)
+						SpringRoad.manaTick(services, player, skill.id, healed)
 						local entity = if onTick then Entity.GetPlayerEntity(ally) else nil
 						if onTick and entity then
 							onTick(ally, entity)
@@ -1270,6 +1599,30 @@ function Context.new(
 		end,
 	}
 	return ctx
+end
+
+-- S70 / Kaplan A I2: Roll of the Dice as `player` would cast it (rank from the level, at least 1, their breakpoint
+-- choices and nodes), whether they know it or not: Prayer 5B, Lucky Heal and Eternal Wheel roll through it.
+function Context.diceFor(player: Player, character: Types.CharacterData, caster: any, root: BasePart): Ctx?
+	local dice = SkillData.get(DICE_SKILL)
+	if not dice then
+		return nil
+	end
+	local rank = math.max(1, Skills.rankAt(dice, character.level))
+	local def, behaviour = Paths.effectiveFor(character, dice.id, Paths.weaponTypesOf(character.equipment), rank)
+	return Context.new(player, def, rank, character, caster, root, need(), behaviour)
+end
+
+-- Kaplan A I2 (Lucky Heal, Heal bp.healDie): the die of a Heal; a hit gives `target` one face for half its time.
+function Context.healDie(ctx: Ctx, target: Player)
+	local hit = PartyLuck.healDie(rng, ctx.bp.healDie)
+	if not hit then
+		return
+	end
+	local dice = Context.diceFor(ctx.player, ctx.character, ctx.caster, ctx.root)
+	if dice then
+		dice.rollDice({ half = true, only = target })
+	end
 end
 
 return Context

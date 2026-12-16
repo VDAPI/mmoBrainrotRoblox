@@ -46,4 +46,27 @@ describe("ExpFreeze", function()
 		expect(monk and table.find(monk.services, "expfreeze") ~= nil).toBe(true)
 		expect(monk and table.find(monk.services, "leveldown") == nil).toBe(true) -- owner 2026-12-12: removed
 	end)
+
+	-- shop audit 2026-12-15 (P3): the window compares the options by their gold for one hour
+	it("prices one hour of each option, longer options cheaper per hour", function()
+		local last = math.huge
+		for _, option in Config.ExpFreeze.options do
+			local hour = ExpFreeze.perHour(40, option.id)
+			local whole = ExpFreeze.freezeCost(40, option.id)
+			expect(math.abs(hour - whole * 3600 / option.seconds) <= 0.5).toBe(true)
+			expect(hour <= last).toBe(true)
+			last = hour
+		end
+		expect(ExpFreeze.perHour(40, "2h")).toBe(0)
+	end)
+
+	-- shop audit 2026-12-15 (P2): every reset at the monk, none at Master Eldwin
+	it("sells both reset scrolls at the monk, not at Eldwin", function()
+		local monk = assert(Npcs.get("oblivion_monk"))
+		local teacher = assert(Npcs.get("teacher"))
+		expect(table.find(monk.services, "shop") ~= nil).toBe(true)
+		expect(monk.shop).toBe("teacher")
+		expect(table.find(teacher.services, "shop")).toBeNil()
+		expect(teacher.shop).toBeNil()
+	end)
 end)

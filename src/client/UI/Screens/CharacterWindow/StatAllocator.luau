@@ -18,10 +18,17 @@
 -- points to spend (the row is then tall enough for the buttons), so a character without points reads five short lines.
 -- Review 2026-11-10: the name takes what the controls leave in either state (CharacterSections.statControls), so it
 -- stands at the column's edge without points too; on touch "Anuluj", "Zatwierdź" and the suggestion are 44 high.
+-- Audyt R01 postac-okno P4 (owner 2026-12-15, Logic/StatInsight): a ★ before the stats of the direction's plan (a slot
+-- every row keeps, so the names start in one line), a grey note under a stat the weapon does not use while there are
+-- points ("Twoja broń z niej nie korzysta: tylko pancerz."), the reserved points' effect over the buttons ("Skutek:
+-- Atak fizyczny +5 (+3%) · Życie +12 · Moc +40"), "Rozdaj wg kierunku" (was "ścieżki") and the switch "Rozdawaj sam
+-- przy awansie" (character.autoStats, SetAutoStats; on below Data/CharacterPower.autoStatsUntil, then one question).
+-- The value ends at the row's right edge, like the derived list's (owner: "liczby równo do prawej").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local CharacterPower = require(ReplicatedStorage.Shared.Logic.CharacterPower)
 local CharacterSections = require(ReplicatedStorage.Shared.Logic.CharacterSections)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -31,11 +38,14 @@ local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local StatCalc = require(ReplicatedStorage.Shared.Logic.StatCalc)
+local StatInsight = require(ReplicatedStorage.Shared.Logic.StatInsight)
 local StatPlan = require(ReplicatedStorage.Shared.Logic.StatPlan)
+local StatPreview = require(script.Parent.StatPreview)
 local Stats = require(ReplicatedStorage.Shared.Data.Stats)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
+local Toggle = require(script.Parent.Parent.Parent.Components.Toggle)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -47,6 +57,7 @@ export type Props = {
 	Pending: Fusion.Value<{ [string]: number }>,
 	Compact: boolean?, -- a narrow column: the controls under the name
 	Touch: boolean?, -- touch targets: the buttons under the stats 44 high (UI-ZASADY: ButtonHeightSmall only on PC)
+	Preview: StatPreview.Preview?, -- the derived values with the reservation (the effect line, P4)
 }
 
 local HOLD_DELAY = 0.35
@@ -55,6 +66,9 @@ local ROW_HEIGHT = ROW.button -- a row with free points: the − / + buttons are
 local VALUE_WIDTH = ROW.value
 local HEAD_HEIGHT = 24
 local LINE_HEIGHT = 32 -- a stat's row without free points: the name and the value on one line (Theme PanelLine)
+local STAR_WIDTH = 18 -- P4: the ★ slot before every name
+local ROW_PAD = 6 -- the derived list's rows' side room (DerivedList ROW_PAD): the values end in one line
+local EFFECT_LIMIT = 4 -- P4: the most rows the effect line lists (and the power)
 
 -- What one point of a stat gives, as arguments of "stat.<id>.desc" (Data/Stats.Formula).
 local function pct(value: number): string
@@ -174,6 +188,48 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 		return { plan = plan, pathKey = if def then def.nameKey else nil }
 	end)
 
+	-- P4: the class's attack kind, its resource and whether the weapon in hand is ranged (Logic/StatInsight).
+	local derived = State.Value({ "derived" })
+	local classKind = scope:Computed(function(use): StatInsight.Kind
+		local class = Classes.get(use(classId) or "")
+		local kind: StatInsight.Kind = if class and class.basicAttack.kind == "magic" then "magic" else "phys"
+		return kind
+	end)
+	local ranged = scope:Computed(function(use): boolean
+		local d = use(derived)
+		local weapon = if type(d) == "table" then d.weapon else nil
+		if type(weapon) == "table" then
+			return weapon.ranged == true
+		end
+		local class = Classes.get(use(classId) or "")
+		return class ~= nil and class.basicAttack.ranged == true
+	end)
+	local function markOf(id: string): Fusion.Computed<string?>
+		return scope:Computed(function(use): string?
+			local info = use(planInfo)
+			return StatInsight.pointMark(id, if info then info.plan else {}, use(classKind), use(ranged))
+		end)
+	end
+	-- P4: points by the plan on level-up (the choice, or below the level without one) and the one question after it
+	local autoChoice = State.Value({ "character", "autoStats" })
+	local auto = scope:Computed(function(use): { on: boolean, asks: boolean }
+		local choice = use(autoChoice)
+		local L = use(level)
+		local on, asks = CharacterPower.autoStats(
+			if type(choice) == "boolean" then choice else nil,
+			if type(L) == "number" then L else 1
+		)
+		return { on = on, asks = asks }
+	end)
+	local autoValue = scope:Value(Fusion.peek(auto).on)
+	scope:Observer(auto):onChange(function()
+		autoValue:set(Fusion.peek(auto).on)
+	end)
+	local function setAuto(on: boolean)
+		autoValue:set(on)
+		Net.Send("SetAutoStats", on)
+	end
+
 	-- What one DEX point gives at the current level: ranged damage in full, crit, speed and dodge rated (S54).
 	local function ratedDex(perPoint: number): Fusion.Computed<string>
 		return scope:Computed(function(use): string
@@ -270,10 +326,51 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 		end)
 	end
 
+	-- P4: the reserved points' effect, the attack also in % and the power (both without the gear's legendary effects,
+	-- which the reservation does not move)
+	local effectLine = scope:Computed(function(use): string
+		local p = if props.Preview then use(props.Preview) else nil
+		local d = use(derived)
+		if p == nil or type(d) ~= "table" or type(d.values) ~= "table" then
+			return ""
+		end
+		local class = Classes.get(use(classId) or "")
+		local resource: StatInsight.Resource? = if class then class.resource :: any else nil
+		local kind = use(classKind)
+		local mark = Text.get(use, "format.decimal")
+		local parts: { string } = {}
+		for _, change in StatInsight.pendingEffects(d.values, p, kind, resource, EFFECT_LIMIT) do
+			local def = Stats.get(change.id)
+			if def then
+				local text = CharacterSections.statPart(change.delta, def.format == "pct", mark)
+				if change.pct then
+					text ..= ` ({CharacterSections.statPart(change.pct, true, mark)})`
+				end
+				table.insert(parts, `{Text.get(use, def.nameKey)} {text}`)
+			end
+		end
+		local L = use(level)
+		local lvl = if type(L) == "number" then L else 1
+		local magic = kind == "magic"
+		local delta = CharacterPower.of(lvl, p, nil, magic) - CharacterPower.of(lvl, d.values, nil, magic)
+		if delta ~= 0 then
+			local signed = if delta > 0 then `+{StatInsight.whole(delta)}` else StatInsight.whole(delta)
+			table.insert(parts, Text.get(use, "character.effect.power", { delta = signed }))
+		end
+		if #parts == 0 then
+			return ""
+		end
+		return Text.get(use, "character.effect", { list = table.concat(parts, " · ") })
+	end)
+
 	local rows = {}
 	for index, id in Stats.primary do
 		local added = scope:Computed(function(use): number
 			return use(pending)[id] or 0
+		end)
+		local mark = markOf(id)
+		local weak = scope:Computed(function(use): boolean
+			return use(mark) == "weak" and use(controlsOn)
 		end)
 		-- the name with its "i" on one line (compact: the controls under it while there are points); in a wide column it
 		-- takes what the controls leave, so the row is filled and the name starts at its left edge with or without them
@@ -300,6 +397,20 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 							SortOrder = Enum.SortOrder.LayoutOrder,
 							Padding = UDim.new(0, 6),
 						}),
+						-- P4: the ★ of the plan's stats; the slot stays empty on the others, so the names start in one line
+						scope:New("TextLabel")({
+							Name = "Star",
+							LayoutOrder = 0,
+							Size = UDim2.new(0, STAR_WIDTH, 1, 0),
+							BackgroundTransparency = 1,
+							Text = scope:Computed(function(use): string
+								return if use(mark) == "main" then "★" else ""
+							end),
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Body,
+							TextColor3 = Theme.Paper.Accent,
+							TextXAlignment = Enum.TextXAlignment.Left,
+						}),
 						scope:New("TextLabel")({
 							Name = "Name",
 							LayoutOrder = 1,
@@ -309,7 +420,10 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 							Text = Text.T(scope, `stat.{id}`),
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.Text,
+							-- a stat the weapon does not use is grey while points wait (its note under the row)
+							TextColor3 = scope:Computed(function(use): Color3
+								return if use(weak) then Theme.Paper.TextMuted else Theme.Paper.Text
+							end),
 							TextXAlignment = Enum.TextXAlignment.Left,
 						}),
 						-- owner 2026-10-21 / 2026-11-10: what the stat raises and what one point gives, with the numbers
@@ -318,7 +432,11 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 							Title = Text.T(scope, `stat.{id}`),
 							Text = scope:Computed(function(use): string
 								local raises = Text.get(use, `stat.{id}.short`)
-								return `{raises}\n{Text.get(use, `stat.{id}.desc`, descArgs[id])}`
+								local text = `{raises}\n{Text.get(use, `stat.{id}.desc`, descArgs[id])}`
+								if use(mark) == "main" then
+									return `{Text.get(use, "character.points.main")}\n{text}`
+								end
+								return text
 							end),
 						}),
 					},
@@ -371,6 +489,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Large,
 				TextColor3 = Theme.Paper.Heading,
+				TextXAlignment = Enum.TextXAlignment.Right, -- owner 2026-12-15: the numbers end in one line
 			}),
 			stepButton(
 				scope,
@@ -385,45 +504,78 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				controlsOn
 			),
 		}
+		local row = if compact
+			then scope:New("Frame")({
+				Name = "Row",
+				LayoutOrder = 1,
+				Size = scope:Computed(function(use): UDim2
+					-- the controls under the name only while there are points; else the value on the name's line
+					return UDim2.new(
+						1,
+						0,
+						0,
+						if use(controlsOn) then HEAD_HEIGHT + Theme.Padding.Tiny + ROW_HEIGHT else LINE_HEIGHT
+					)
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					label,
+					scope:New("Frame")({
+						Name = "Controls",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.fromScale(0, 1),
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(1, 0, 0, if use(controlsOn) then ROW_HEIGHT else LINE_HEIGHT)
+						end),
+						BackgroundTransparency = 1,
+						[Children] = controls,
+					}),
+				},
+			})
+			else scope:New("Frame")({
+				Name = "Row",
+				LayoutOrder = 1,
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, if use(controlsOn) then ROW_HEIGHT else LINE_HEIGHT)
+				end),
+				BackgroundTransparency = 1,
+				[Children] = { label, controls :: any },
+			})
+		-- the row, and under it while points wait the note of a stat the weapon does not use (P4)
 		table.insert(
 			rows,
-			if compact
-				then scope:New("Frame")({
-					Name = id,
-					LayoutOrder = index,
-					Size = scope:Computed(function(use): UDim2
-						-- the controls under the name only while there are points; else the value on the name's line
-						return UDim2.new(
-							1,
-							0,
-							0,
-							if use(controlsOn) then HEAD_HEIGHT + Theme.Padding.Tiny + ROW_HEIGHT else LINE_HEIGHT
-						)
-					end),
-					BackgroundTransparency = 1,
-					[Children] = {
-						label,
-						scope:New("Frame")({
-							Name = "Controls",
-							AnchorPoint = Vector2.new(0, 1),
-							Position = UDim2.fromScale(0, 1),
-							Size = scope:Computed(function(use): UDim2
-								return UDim2.new(1, 0, 0, if use(controlsOn) then ROW_HEIGHT else LINE_HEIGHT)
-							end),
-							BackgroundTransparency = 1,
-							[Children] = controls,
-						}),
-					},
-				})
-				else scope:New("Frame")({
-					Name = id,
-					LayoutOrder = index,
-					Size = scope:Computed(function(use): UDim2
-						return UDim2.new(1, 0, 0, if use(controlsOn) then ROW_HEIGHT else LINE_HEIGHT)
-					end),
-					BackgroundTransparency = 1,
-					[Children] = { label, controls :: any },
-				})
+			scope:New("Frame")({
+				Name = id,
+				LayoutOrder = index,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
+					scope:New("UIPadding")({
+						PaddingLeft = UDim.new(0, ROW_PAD),
+						PaddingRight = UDim.new(0, ROW_PAD),
+					}),
+					row,
+					scope:New("TextLabel")({
+						Name = "Note",
+						LayoutOrder = 2,
+						Visible = weak,
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						Text = scope:Computed(function(use): string
+							return if use(weak) then Text.get(use, `character.weak.{id}`) else ""
+						end),
+						TextWrapped = true,
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Paper.Warning,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						[Children] = scope:New("UIPadding")({ PaddingLeft = UDim.new(0, STAR_WIDTH + 6) }),
+					}),
+				},
+			})
 		)
 	end
 
@@ -456,7 +608,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 			rows :: any,
 			scope:New("TextLabel")({
 				Name = "Points",
-				LayoutOrder = 10,
+				LayoutOrder = 9,
 				Size = UDim2.new(1, 0, 0, 30),
 				BackgroundTransparency = 1,
 				Visible = hasPoints, -- owner 2026-11-10: "Wolne punkty" only with points to spend
@@ -469,6 +621,33 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 					return if use(available) > 0 then Theme.Paper.Success else Theme.Paper.TextMuted
 				end),
 				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			-- P4: what the reserved points change ("Skutek: Atak fizyczny +5 (+3%) · Życie +12 · Moc +40")
+			scope:New("TextLabel")({
+				Name = "Effect",
+				LayoutOrder = 10,
+				Visible = scope:Computed(function(use): boolean
+					return use(effectLine) ~= ""
+				end),
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundColor3 = Theme.Paper.Sunken,
+				BackgroundTransparency = 0.3,
+				Text = effectLine,
+				TextWrapped = true,
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Success,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIPadding")({
+						PaddingLeft = UDim.new(0, 8),
+						PaddingRight = UDim.new(0, 8),
+						PaddingTop = UDim.new(0, 4),
+						PaddingBottom = UDim.new(0, 4),
+					}),
+				},
 			}),
 			scope:New("Frame")({
 				Name = "Buttons",
@@ -546,6 +725,98 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				TextColor3 = Theme.Paper.TextMuted,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+			-- P4: "Rozdawaj sam przy awansie" while there are points or it is on (it must be possible to turn it off)
+			scope:New("Frame")({
+				Name = "Auto",
+				LayoutOrder = 14,
+				Visible = scope:Computed(function(use): boolean
+					local a = use(auto)
+					return not a.asks and (a.on or use(hasPoints))
+				end),
+				Size = UDim2.new(1, 0, 0, buttonHeight),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, Theme.Padding.Small),
+					}),
+					Toggle(scope, {
+						LayoutOrder = 1,
+						Value = autoValue,
+						Label = Text.T(scope, "character.auto"),
+						Size = UDim2.new(1, -40, 1, 0),
+						OnChange = setAuto,
+					}),
+					InfoTip.new(scope, {
+						LayoutOrder = 2,
+						Title = Text.T(scope, "character.auto"),
+						Text = Text.T(scope, "character.auto.info"),
+					}),
+				},
+			}),
+			-- the one question from Data/CharacterPower.autoStatsUntil (owner question 2, recommendation accepted)
+			scope:New("Frame")({
+				Name = "AutoAsk",
+				LayoutOrder = 15,
+				Visible = scope:Computed(function(use): boolean
+					return use(auto).asks
+				end),
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, Theme.Padding.Tiny),
+					}),
+					scope:New("TextLabel")({
+						Name = "Question",
+						LayoutOrder = 1,
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						Text = Text.T(scope, "character.auto.ask"),
+						TextWrapped = true,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Heading,
+						TextXAlignment = Enum.TextXAlignment.Left,
+					}),
+					scope:New("Frame")({
+						Name = "Answers",
+						LayoutOrder = 2,
+						Size = UDim2.new(1, 0, 0, buttonHeight),
+						BackgroundTransparency = 1,
+						[Children] = {
+							scope:New("UIListLayout")({
+								FillDirection = Enum.FillDirection.Horizontal,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, Theme.Padding.Small),
+							}),
+							Button(scope, {
+								LayoutOrder = 1,
+								Text = Text.T(scope, "character.auto.yes"),
+								Variant = "primary",
+								Size = UDim2.new(0.5, -Theme.Padding.Small / 2, 1, 0),
+								OnClick = function()
+									setAuto(true)
+								end,
+							}),
+							Button(scope, {
+								LayoutOrder = 2,
+								Text = Text.T(scope, "character.auto.no"),
+								Variant = "secondary",
+								Size = UDim2.new(0.5, -Theme.Padding.Small / 2, 1, 0),
+								OnClick = function()
+									setAuto(false)
+								end,
+							}),
+						},
+					}),
+				},
 			}),
 		},
 	})

@@ -1,31 +1,47 @@
 --!strict
--- Equipment silhouette: 10 gear slots + the backpack slot (DESIGN §5.1) around the class emblem.
+-- The equipment round the character (DESIGN §5.1; audit przedmioty-ekwipunek P1, P2, P4, P5, owner 2026-12-15).
 -- Slots are ItemSlots ("eq:<slot>"): drag items from the backpack onto them, drag them back to unequip,
 -- double-click / tap twice to unequip, hover for the item tooltip. S29: while an item is dragged (or, on
 -- touch, selected) the slots it fits light up green, red when level / class does not allow it (with the
--- reason below the slots); the "Unequip" button acts on the selected slot. Slot size is a parameter
--- (72 on desktop, 56 on touch).
+-- reason below); the "Unequip" button acts on the selected slot.
+-- 2026-12-15: the column's width is whatever the window gives it (Logic/GearLayout); the slots stand in two columns at
+-- its edges (Logic/GearSlots: helmet, necklace, armour, gloves, ring on the left; talisman, weapon, off-hand, boots,
+-- ring on the right), the own character in 3D between them (GearPreview: turned by the player only, made again after
+-- an equipment change; the class emblem in a column too narrow for it), the backpack under the figure between the
+-- rings. Under them the power bar: attack, armour, life (derived, the server's) and, while an item is pointed at,
+-- carried or selected, what it would change (Logic/GearPower: the server's own equipment sums). An empty slot says
+-- what fits the class and where it comes from; while a two-hander is worn the off-hand shows the weapon faintly with a
+-- padlock. Slot size is a parameter (72 on desktop, 56 on touch).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
-local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.Parent.Device)
 local DragDrop = require(script.Parent.Parent.Parent.DragDrop)
 local EquipFit = require(ReplicatedStorage.Shared.Logic.EquipFit)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GearPower = require(ReplicatedStorage.Shared.Logic.GearPower)
+local GearPreview = require(script.Parent.GearPreview)
+local GearSlots = require(ReplicatedStorage.Shared.Logic.GearSlots)
+local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
+local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
+local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
+local ItemTooltip = require(script.Parent.Parent.Parent.Components.ItemTooltip)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local Transmog = require(ReplicatedStorage.Shared.Logic.Transmog)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
-local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
 local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+type ItemInstance = Types.ItemInstance
 
 export type Props = {
 	LayoutOrder: number?,
@@ -37,27 +53,35 @@ export type Props = {
 local SLOT = 72
 local GAP = 12
 local HINT_HEIGHT = 22
+local POWER_HEIGHT = 54 -- the power bar: a Caption name over a Body number
+local DELTA_SIZE = 15 -- the change after a number (Caption)
 
--- slot id, placeholder glyph, column, row (3 x 4 grid; the middle column frames the silhouette)
--- R02 (hud.sloty #6): the glyphs shown until the slot silhouettes (UiArt.slot) load are plain one-colour shapes, never
--- emoji (a skate for the boots, a rescue helmet, a kimono), all drawn by a Roblox font (tests/glyphs) and none a cross
--- (owner: no religious symbols; the sword is an upward arrow); "◎" now means "bound" on a slot, so the necklace drops it.
-local LAYOUT: { { id: string, glyph: string, col: number, row: number } } = {
-	{ id = "necklace", glyph = "▽", col = 1, row = 1 },
-	{ id = "helmet", glyph = "∩", col = 2, row = 1 },
-	{ id = "talisman", glyph = "☆", col = 3, row = 1 },
-	{ id = "weapon", glyph = "↑", col = 1, row = 2 },
-	{ id = "armor", glyph = "■", col = 2, row = 2 },
-	{ id = "offhand", glyph = "◊", col = 3, row = 2 },
-	{ id = "ring1", glyph = "○", col = 1, row = 3 },
-	{ id = "gloves", glyph = "∏", col = 2, row = 3 },
-	{ id = "ring2", glyph = "○", col = 3, row = 3 },
-	{ id = "backpack", glyph = "▣", col = 1, row = 4 },
-	{ id = "boots", glyph = "∟", col = 2, row = 4 },
+-- The glyph of an empty slot until its picture loads (P8: a boot, a coat, gloves instead of a skate and a kimono).
+-- R02 (hud.sloty #6; HUD R02 merge): plain one-colour shapes, never emoji, all drawn by a Roblox font (tests/glyphs)
+-- and none a cross (owner: no religious symbols; the sword is an upward arrow); "◎" means "bound" on a slot.
+local GLYPH: { [string]: string } = {
+	necklace = "▽",
+	helmet = "∩",
+	talisman = "☆",
+	weapon = "↑",
+	armor = "■",
+	offhand = "◊",
+	ring1 = "○",
+	ring2 = "○",
+	gloves = "∏",
+	backpack = "▣",
+	boots = "∟",
+}
+
+-- The power bar's numbers: the label key, its glyph and the GearPower field.
+local POWER: { { key: string, glyph: string, field: string } } = {
+	{ key = "power.attack", glyph = "⚔", field = "attack" },
+	{ key = "power.armor", glyph = "🛡", field = "armor" },
+	{ key = "power.hp", glyph = "❤", field = "hp" },
 }
 
 -- Item behind a slot id ("inv:N" / "eq:<slot>"), for the drag highlight.
-local function itemAt(slotId: string?, inventory: any, equipment: any): Types.ItemInstance?
+local function itemAt(slotId: string?, inventory: any, equipment: any): ItemInstance?
 	if not slotId then
 		return nil
 	end
@@ -70,17 +94,22 @@ local function itemAt(slotId: string?, inventory: any, equipment: any): Types.It
 	return nil
 end
 
+local function isTwoHanded(item: ItemInstance?): boolean
+	local weapon = if item then ItemRoll.itemStats(item).weapon else nil
+	return weapon ~= nil and weapon.twoHanded
+end
+
 local function Equipment(scope: Scope, props: Props): Instance
 	local slot = props.SlotSize or SLOT
 	local gap = props.Gap or GAP
+	local step = slot + gap
 	local equipment = State.Value({ "character", "equipment" })
 	local inventory = State.Value({ "character", "inventory" })
 	local classId = State.Value({ "character", "class" })
 	local level = State.Value({ "character", "level" })
-	local emblem = scope:Computed(function(use): string?
-		local c = use(classId)
-		return if type(c) == "string" and c ~= "" then UiArt.classEmblem(c) else nil
-	end)
+	local stats = State.Value({ "character", "stats" })
+	local path = State.Value({ "character", "path" })
+	local derived = State.Value({ "derived" })
 
 	-- What is being moved: the dragged slot, or on touch the selected one (tap item, then tap slot).
 	local source = scope:Computed(function(use): string?
@@ -90,7 +119,7 @@ local function Equipment(scope: Scope, props: Props): Instance
 		end
 		return if use(Device.Touch) then use(DragDrop.Selected) else nil
 	end)
-	local moving = scope:Computed(function(use): Types.ItemInstance?
+	local moving = scope:Computed(function(use): ItemInstance?
 		return itemAt(use(source), use(inventory), use(equipment))
 	end)
 	local function fitFor(use: Fusion.Use, slotId: string): (string?, string?, number?)
@@ -119,48 +148,217 @@ local function Equipment(scope: Scope, props: Props): Instance
 		return if ok then "ok" else "bad", reason, required
 	end
 
-	local slots = {}
-	for _, entry in LAYOUT do
-		table.insert(
-			slots,
-			ItemSlot(scope, {
-				SlotId = `eq:{entry.id}`,
-				Size = slot,
-				Placeholder = entry.glyph,
-				PlaceholderArt = UiArt.slot(entry.id), -- S119: the empty slot silhouette once loaded
-				Position = UDim2.fromOffset((entry.col - 1) * (slot + gap), (entry.row - 1) * (slot + gap)),
-				Item = scope:Computed(function(use): Types.ItemInstance?
-					local eq = use(equipment)
-					return if type(eq) == "table" then eq[entry.id] else nil
-				end),
-				EmptyTooltip = Text.T(scope, `slot.{entry.id}`),
-				DropHint = scope:Computed(function(use): string?
-					return (fitFor(use, entry.id))
-				end),
-			})
-		)
+	-- P5: the two-hander that holds the off-hand slot (nil while the hand is free)
+	local holdingBoth = scope:Computed(function(use): ItemInstance?
+		local eq = use(equipment)
+		local weapon = if type(eq) == "table" then eq.weapon else nil
+		return if isTwoHanded(weapon) then weapon else nil
+	end)
+
+	-- P4: an empty slot's hint: "Broń · Miecz, Topór, Buława…" and where such items come from
+	local function emptyHint(slotId: string): Fusion.Computed<string>
+		return scope:Computed(function(use): string
+			local label = Text.get(use, `slot.{slotId}`)
+			local c = use(classId)
+			local names = GearSlots.namesLine(slotId, if type(c) == "string" then c else nil, label, function(kind)
+				return Text.get(use, `itemBase.{kind}`)
+			end)
+			local head = if names ~= "" then Text.get(use, "equip.slotHint", { slot = label, names = names }) else label
+			return `{head}\n{Text.get(use, GearSlots.fromKey(slotId))}`
+		end)
 	end
+
+	local function slotAt(slotId: string, position: UDim2, visible: Fusion.UsedAs<boolean>?): Instance
+		return ItemSlot(scope, {
+			SlotId = `eq:{slotId}`,
+			Size = slot,
+			Placeholder = GLYPH[slotId],
+			PlaceholderArt = UiArt.slot(slotId), -- S119: the empty slot silhouette once loaded
+			Position = position,
+			Visible = visible,
+			Item = scope:Computed(function(use): ItemInstance?
+				local eq = use(equipment)
+				return if type(eq) == "table" then eq[slotId] else nil
+			end),
+			EmptyTooltip = emptyHint(slotId),
+			DropHint = scope:Computed(function(use): string?
+				return (fitFor(use, slotId))
+			end),
+		})
+	end
+
+	local slots: { Instance } = {}
+	local offhandAt = UDim2.new()
+	for row, id in GearSlots.LEFT do
+		table.insert(slots, slotAt(id, UDim2.fromOffset(0, (row - 1) * step)))
+	end
+	for row, id in GearSlots.RIGHT do
+		local at = UDim2.new(1, -slot, 0, (row - 1) * step)
+		if id == "offhand" then
+			offhandAt = at
+			local free = scope:Computed(function(use): boolean
+				return use(holdingBoth) == nil
+			end)
+			table.insert(slots, slotAt(id, at, free))
+		else
+			table.insert(slots, slotAt(id, at))
+		end
+	end
+	-- the backpack under the figure, between the rings
+	table.insert(slots, slotAt(GearSlots.BOTTOM, UDim2.new(0.5, -slot / 2, 0, (GearSlots.ROWS - 1) * step)))
+
+	-- P5: the off-hand held by a two-hander: the weapon faintly, a padlock, and why in its tooltip
+	local locked = scope:New("Frame")({
+		Name = "OffhandLocked",
+		Position = offhandAt,
+		Size = UDim2.fromOffset(slot, slot),
+		BackgroundColor3 = Theme.Paper.Raised,
+		Active = true,
+		Visible = scope:Computed(function(use): boolean
+			return use(holdingBoth) ~= nil
+		end),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({ Color = Theme.Paper.Rule, Transparency = 0.2 }),
+			ItemIcon(scope, {
+				Def = scope:Computed(function(use): Items.ItemDef?
+					local weapon = use(holdingBoth)
+					return if weapon then Transmog.displayDef(weapon) else nil
+				end),
+				Transparency = 0.75,
+			}),
+			ArtIcon(scope, {
+				Name = "Padlock",
+				Key = UiArt.hud("lock"),
+				Glyph = "🔒",
+				GlyphColor = Theme.Paper.Heading,
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.new(1, -3, 1, -3),
+				Size = UDim2.fromOffset(math.floor(slot * 0.3), math.floor(slot * 0.3)),
+				ZIndex = 3,
+				Label = { TextScaled = true },
+			}),
+		},
+	}) :: GuiObject
+	Tooltip.attach(scope, locked, Text.T(scope, "slot.offhand"), Text.T(scope, "equip.offhand.locked"))
 
 	-- Why the dragged item does not fit (first matching slot that refuses it).
 	local hintText = scope:Computed(function(use): string
 		if not use(moving) then
 			return ""
 		end
-		for _, entry in LAYOUT do
-			local state, reason, required = fitFor(use, entry.id)
-			if state == "ok" then
-				return ""
-			elseif state == "bad" and reason then
-				if reason == "level" then
-					-- owner 2026-12-09: the hint names the level needed and the player's own
-					return Text.get(use, "equip.hint.level", { level = required or 0, have = use(level) or 1 })
+		for _, list in { GearSlots.LEFT, GearSlots.RIGHT, { GearSlots.BOTTOM } } do
+			for _, id in list do
+				local state, reason, required = fitFor(use, id)
+				if state == "ok" then
+					return ""
+				elseif state == "bad" and reason then
+					if reason == "level" then
+						-- owner 2026-12-09: the hint names the level needed and the player's own
+						return Text.get(use, "equip.hint.level", { level = required or 0, have = use(level) or 1 })
+					end
+					local key, args = EquipFit.messageKey(reason, required)
+					return Text.get(use, key, args)
 				end
-				local key, args = EquipFit.messageKey(reason, required)
-				return Text.get(use, key, args)
 			end
 		end
 		return ""
 	end)
+
+	-- P2: the item whose change the power bar shows: the one carried (or selected on touch), else the one pointed at
+	local change = scope:Computed(function(use): GearPower.Power?
+		local eq = use(equipment)
+		local d = use(derived)
+		local c = use(classId)
+		local s = use(stats)
+		if type(eq) ~= "table" or type(d) ~= "table" or type(c) ~= "string" or type(s) ~= "table" then
+			return nil
+		end
+		local input: GearPower.Input = {
+			level = use(level) or 1,
+			stats = s,
+			classId = c,
+			mods = d.mods,
+			worn = eq,
+		}
+		local from = use(source)
+		local carried = use(moving)
+		local after: { [string]: ItemInstance }? = nil
+		if carried and from and string.sub(from, 1, 3) == "eq:" then
+			-- a worn item carried off: what taking it off changes
+			after = GearPower.without(eq, string.sub(from, 4))
+		else
+			local item = carried or use(ItemTooltip.Shown)
+			if item then
+				local context =
+					ItemScore.contextFor({ class = c, level = use(level), path = use(path), equipment = eq })
+				after = GearPower.after(item, eq, context)
+			end
+		end
+		return if after then GearPower.change(input, after) else nil
+	end)
+
+	local success = Theme.hex(Theme.Paper.Success)
+	local danger = Theme.hex(Theme.Paper.Danger)
+	local tiles: { Instance } = {}
+	for index, entry in POWER do
+		local value = scope:Computed(function(use): string
+			local d = use(derived)
+			local c = use(classId)
+			local key = if entry.field == "attack"
+				then GearPower.attackKey(if type(c) == "string" then c else "")
+				elseif entry.field == "armor" then "armor"
+				else "maxHp"
+			local v = if type(d) == "table" and type(d.values) == "table" then d.values[key] or 0 else 0
+			local text = tostring(math.floor(v + 0.5))
+			local diff = use(change)
+			local delta: number = if diff then (diff :: any)[entry.field] else 0
+			if delta > 0 then
+				return `{text} <font color="{success}" size="{DELTA_SIZE}">+{delta}</font>`
+			elseif delta < 0 then
+				return `{text} <font color="{danger}" size="{DELTA_SIZE}">−{-delta}</font>`
+			end
+			return text
+		end)
+		table.insert(
+			tiles,
+			scope:New("Frame")({
+				Name = entry.field,
+				LayoutOrder = index,
+				Size = UDim2.new(1 / #POWER, -math.ceil(gap * (#POWER - 1) / #POWER), 1, 0),
+				BackgroundColor3 = Theme.Paper.Raised,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIStroke")({ Color = Theme.Paper.Rule, Transparency = 0.3 }),
+					scope:New("TextLabel")({
+						Name = "Label",
+						Position = UDim2.fromOffset(0, 4),
+						Size = UDim2.new(1, 0, 0, 18),
+						BackgroundTransparency = 1,
+						Text = scope:Computed(function(use): string
+							return `{entry.glyph} {Text.get(use, entry.key)}`
+						end),
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Paper.TextMuted,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+					scope:New("TextLabel")({
+						Name = "Value",
+						Position = UDim2.fromOffset(0, 22),
+						Size = UDim2.new(1, 0, 0, 28),
+						BackgroundTransparency = 1,
+						RichText = true,
+						Text = value,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Heading,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+					}),
+				},
+			})
+		)
+	end
 
 	local selectedSlot = scope:Computed(function(use): string?
 		local selected = use(DragDrop.Selected)
@@ -172,52 +370,40 @@ local function Equipment(scope: Scope, props: Props): Instance
 		return if type(eq) == "table" and eq[id] then id else nil
 	end)
 
-	local width = 3 * slot + 2 * gap
-	local height = 4 * slot + 3 * gap
+	local gridHeight = GearSlots.ROWS * slot + (GearSlots.ROWS - 1) * gap
+	local powerTop = gridHeight + gap
+	local hintTop = powerTop + POWER_HEIGHT + 2
 
 	return scope:New("Frame")({
 		Name = "Equipment",
 		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.fromOffset(
-			width,
-			height + HINT_HEIGHT + (if props.Unequip then Theme.Size.ButtonHeightSmall else 0)
-		),
+		Size = UDim2.new(1, 0, 0, hintTop + HINT_HEIGHT + (if props.Unequip then Theme.Size.ButtonHeightSmall else 0)),
 		BackgroundTransparency = 1,
 		[Children] = {
-			-- Silhouette behind the middle column.
-			scope:New("TextLabel")({
-				Name = "Silhouette",
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, slot / 2),
-				Size = UDim2.fromOffset(slot + gap * 2, height - slot),
-				BackgroundColor3 = Theme.Paper.Raised,
-				BackgroundTransparency = 0.5,
-				Text = scope:Computed(function(use): string
-					local class = Classes.get(use(classId) or "")
-					return if class and not UiArtState.ready(use, use(emblem)) then class.icon else ""
-				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = math.floor(slot * 0.9),
-				TextTransparency = 0.8,
-				TextColor3 = Theme.Paper.Heading,
-				ZIndex = 0,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Large }),
-					-- S119: the class emblem, as faint as the glyph, once loaded.
-					ArtIcon.Image(scope, {
-						Key = emblem,
-						Transparency = 0.8,
-						Size = UDim2.fromOffset(math.floor(slot * 1.2), math.floor(slot * 1.2)),
-						Position = UDim2.fromScale(0.5, 0.5),
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						ZIndex = 0,
-					}),
-				},
+			-- P1: the character between the slot columns, four rows high (the backpack stands under it)
+			GearPreview(scope, {
+				Position = UDim2.fromOffset(step, 0),
+				Size = UDim2.new(1, -2 * step, 0, (GearSlots.ROWS - 1) * step - gap),
 			}),
 			slots :: any,
+			locked,
+			scope:New("Frame")({
+				Name = "Power",
+				Position = UDim2.fromOffset(0, powerTop),
+				Size = UDim2.new(1, 0, 0, POWER_HEIGHT),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, gap),
+					}),
+					tiles :: any,
+				},
+			}),
 			scope:New("TextLabel")({
 				Name = "FitHint",
-				Position = UDim2.fromOffset(0, height + 2),
+				Position = UDim2.fromOffset(0, hintTop),
 				Size = UDim2.new(1, 0, 0, HINT_HEIGHT - 2),
 				BackgroundTransparency = 1,
 				Text = hintText,
@@ -229,7 +415,7 @@ local function Equipment(scope: Scope, props: Props): Instance
 			if props.Unequip
 				then Button(scope, {
 					Name = "Unequip",
-					Position = UDim2.fromOffset(0, height + HINT_HEIGHT),
+					Position = UDim2.fromOffset(0, hintTop + HINT_HEIGHT),
 					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeightSmall),
 					Text = Text.T(scope, "inventory.action.unequip"),
 					TextSize = Theme.TextSize.Small,

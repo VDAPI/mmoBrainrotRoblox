@@ -1,62 +1,125 @@
 --!strict
--- R02 (hud.sloty P4): the marks a slot reads from the character, so every window gives the same answer.
---   SlotMarks.better(use, item): the green ▲ "better than what you wear": the item can be equipped now and scores more
---     than the piece it would replace (Logic/ItemScore.isUpgrade with ItemScore.replaced, the same choice as the
---     tooltip's comparison and the "Better item" card); an empty slot counts as worse. Never on a worn item, another
---     class's item or an off-hand under a two-hander (ItemCompare.comparable).
---   SlotMarks.isNew(use, item): the ✽ "new" mark (UI/SeenItems).
--- One shared score context (class, level, leading path, worn weapon's pool) is rebuilt only when those change.
+-- audyt-plecak2 (R01 sortowanie P2): the two marks on a backpack slot (Components/ItemSlot, "inv:*" slots only).
+--   SlotMarks.isUpgrade(use, item)   green ▲: the item scores better than what it would replace (Logic/ItemScore, the
+--                                    same test as the "Better item!" card; off with that card's "betterItem" option)
+--   SlotMarks.isNew(use, uid)        gold dot: got since the player last looked at it (Logic/NewItems, client only,
+--                                    never saved); SlotMarks.seen(uid) on hover / tap puts it out
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local ItemCompare = require(ReplicatedStorage.Shared.Logic.ItemCompare)
 local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local SeenItems = require(script.Parent.SeenItems)
+local NewItems = require(ReplicatedStorage.Shared.Logic.NewItems)
 local State = require(script.Parent.State)
 local Types = require(ReplicatedStorage.Shared.Types)
 
-local scope = Fusion.scoped(Fusion)
-local equipment = State.Value({ "character", "equipment" })
-local level = State.Value({ "character", "level" })
-local classId = State.Value({ "character", "class" })
-local path = State.Value({ "character", "path" })
-
-local context = scope:Computed(function(use): ItemScore.Context
-	use(equipment)
-	use(level)
-	use(classId)
-	use(path)
-	return ItemScore.contextFor(State.Get({ "character" }))
-end)
+type ItemInstance = Types.ItemInstance
 
 local SlotMarks = {}
 
-function SlotMarks.better(use: Fusion.Use, item: Types.ItemInstance?): boolean
-	if not item then
+local scope = Fusion.scoped(Fusion)
+
+-- "New" items --------------------------------------------------------------------------------------------------------
+
+local tracker = NewItems.new()
+local fresh = scope:Value({} :: { [string]: boolean })
+
+local inventory = State.Value({ "character", "inventory" })
+local equipment = State.Value({ "character", "equipment" })
+local deposit = State.Value({ "account", "deposit", "items" })
+local characterId = State.Value({ "character", "id" })
+
+local function uidsOf(items: any, out: { string })
+	if type(items) ~= "table" then
+		return
+	end
+	for _, item in items do
+		if type(item) == "table" and type(item.uid) == "string" then
+			table.insert(out, item.uid)
+		end
+	end
+end
+
+local function refresh()
+	local owner = Fusion.peek(characterId)
+	if type(owner) ~= "string" or owner == "" or not State.HasSnapshot() then
+		return
+	end
+	local backpack, elsewhere = {}, {}
+	uidsOf(Fusion.peek(inventory), backpack)
+	uidsOf(Fusion.peek(equipment), elsewhere)
+	uidsOf(Fusion.peek(deposit), elsewhere)
+	if NewItems.update(tracker, owner, backpack, elsewhere) then
+		fresh:set(tracker.fresh)
+	end
+end
+
+for _, value in { inventory, equipment, deposit, characterId } do
+	scope:Observer(value):onChange(refresh)
+end
+refresh()
+
+function SlotMarks.isNew(use: Fusion.Use, uid: string?): boolean
+	return uid ~= nil and use(fresh)[uid] == true
+end
+
+function SlotMarks.seen(uid: string?)
+	if uid and NewItems.seen(tracker, uid) then
+		fresh:set(tracker.fresh)
+	end
+end
+
+-- Upgrades -----------------------------------------------------------------------------------------------------------
+
+local level = State.Value({ "character", "level" })
+local class = State.Value({ "character", "class" })
+local path = State.Value({ "character", "path" })
+local betterItem = State.Value({ "account", "settings", "betterItem" })
+
+-- What the answer depends on besides the item, as one string: the worn items (uid and "+N"), level, class, leading
+-- path and weapon pool (the state tables change in place, so their references say nothing). Each item's answer is kept
+-- while it stays the same (one score per item, not per redraw).
+local function fingerprint(worn: any, ctx: ItemScore.Context): string
+	local parts = { tostring(ctx.level), ctx.classId, ctx.pathId or "", ctx.poolId or "" }
+	if type(worn) == "table" then
+		for _, slot in Items.equipmentSlots do
+			local item = worn[slot]
+			table.insert(parts, if type(item) == "table" then `{item.uid}+{item.up}` else "-")
+		end
+	end
+	return table.concat(parts, "|")
+end
+
+type Hit = { key: string, upgrade: boolean }
+local cache: { [ItemInstance]: Hit } = setmetatable({}, { __mode = "k" }) :: any
+
+function SlotMarks.isUpgrade(use: Fusion.Use, item: ItemInstance?): boolean
+	-- subscribe to everything the answer depends on
+	local worn = use(equipment)
+	use(level)
+	use(class)
+	use(path)
+	if use(betterItem) == false or not item then
 		return false
 	end
 	local def = Items.get(item.id)
-	if not def or not def.slot or def.category ~= "equipment" then
+	if not def or def.category ~= "equipment" or not def.slot or def.slot == "backpack" then
 		return false
 	end
-	local ctx = use(context)
-	local eq = use(equipment)
-	if type(eq) ~= "table" or ctx.classId == "" or not ItemCompare.comparable(item, eq, ctx) then
+	local ctx = ItemScore.contextFor(State.Get({ "character" }))
+	if ctx.classId == "" then
 		return false
 	end
-	for _, worn in eq do
-		if type(worn) == "table" and worn.uid == item.uid then
-			return false
-		end
+	local key = `{fingerprint(worn, ctx)}|{item.up}`
+	local hit = cache[item]
+	if hit and hit.key == key then
+		return hit.upgrade
 	end
-	local lv = use(level)
-	return ItemScore.isUpgrade(item, ItemScore.replaced(def, eq, ctx), ctx, if type(lv) == "number" then lv else 1)
-end
-
-function SlotMarks.isNew(use: Fusion.Use, item: Types.ItemInstance?): boolean
-	return SeenItems.isNew(use, item)
+	local current = ItemScore.replaced(def, if type(worn) == "table" then worn else {}, ctx)
+	local upgrade = ItemScore.isUpgrade(item, current, ctx, ctx.level or 1)
+	cache[item] = { key = key, upgrade = upgrade }
+	return upgrade
 end
 
 return SlotMarks

@@ -19,7 +19,7 @@ export type Match = {
 	a: string?,
 	b: string?,
 	winner: string?,
-	reason: ("win" | "walkover" | "bye")?,
+	reason: ("win" | "walkover" | "bye" | "seed")?,
 	field: number?,
 }
 export type Bracket = {
@@ -101,7 +101,7 @@ local function promote(b: Bracket, m: Match)
 	end
 end
 
-local function decide(b: Bracket, m: Match, winner: string, reason: "win" | "walkover" | "bye")
+local function decide(b: Bracket, m: Match, winner: string, reason: "win" | "walkover" | "bye" | "seed")
 	m.winner = winner
 	m.reason = reason
 	m.field = nil
@@ -227,6 +227,25 @@ function Bracket.withdraw(b: Bracket, key: string)
 	end
 	b.absent[key] = true
 	settle(b)
+end
+
+-- 2026-12-15 turniej_wdr (audit: the safety stop of a long tournament ended it without a champion): every match not
+-- decided yet goes to the higher seed (reason "seed"), round by round, so the bracket ends with a champion and every
+-- place. The absent rules stay (settle): an absent player still loses to a present one.
+function Bracket.settleBySeed(b: Bracket)
+	settle(b)
+	local changed = true
+	while changed do
+		changed = false
+		for _, m in b.matches do
+			if m.winner == nil and m.a ~= nil and m.b ~= nil then
+				local a, c = m.a :: string, m.b :: string
+				decide(b, m, if seedIndex(b, a) <= seedIndex(b, c) then a else c, "seed")
+				settle(b)
+				changed = true
+			end
+		end
+	end
 end
 
 -- The field a ready match is fought on (nil = none / over).

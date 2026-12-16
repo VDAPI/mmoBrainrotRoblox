@@ -104,6 +104,14 @@ function MonetizationService.HasSubscription(player: Player, key: string): boole
 	return status ~= nil and status.active == true
 end
 
+-- AUD-sklep (2026-12-15, audit vip P5): the API status of subscription `key` once known (nil before the first answer,
+-- also for a session test subscription): VipService reminds before the end and writes after it.
+function MonetizationService.SubscriptionStatus(player: Player, key: string): SubStatus?
+	local mine = subs[player]
+	local status = if mine then mine[key] else nil
+	return if status then table.clone(status) else nil
+end
+
 -- S121 (DESIGN-17 §2): VIP = the subscription or the "vip" pass.
 function MonetizationService.HasVip(player: Player): boolean
 	return MonetizationService.HasSubscription(player, "vip") or MonetizationService.HasPass(player, "vip")

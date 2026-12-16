@@ -83,6 +83,66 @@ function MapRoute.nextExit(fromMap: string, toMap: string, isOpen: IsOpen?): Exi
 	return { kind = portal.kind, id = portal.id, x = portal.x, z = portal.z, target = portal.target }
 end
 
+-- Where a way out lands on its target map (map-relative): its own landing point, else the way back from there to
+-- the map it came from (the lowest id), else the target's spawn. Region maps with areas land by the area picked at the
+-- portal (TravelService): the way back is the closest guess the data knows.
+function MapRoute.arrival(portal: Portals.Portal): (number, number)
+	local arrive = portal.arrive
+	if arrive then
+		return arrive.x, arrive.z
+	end
+	local back = direct(portal.target, portal.map)
+	if back then
+		return back.x, back.z
+	end
+	local map = Maps.get(portal.target)
+	return if map then map.spawn.x else 0, if map then map.spawn.z else 0
+end
+
+-- A place for `route`: a map and a map-relative point on it.
+export type Place = { map: string, x: number, z: number }
+
+-- One point of a route (map-relative to `map`); `exit` = the way out to take here (the next point is on its target).
+export type Waypoint = { map: string, x: number, z: number, exit: Exit? }
+
+-- 2026-12-15 (audit R01 nawigacja, P2): the way from a place to a place as a list of points: the start, on every map
+-- the way out (with `exit`) and where it lands on the next map, then the goal. One leg inside one map is a straight
+-- line here; the client's pathfinding (NavController) draws it on the ground. The one seam of the open world (audit
+-- P3, stage S2): a road graph (trakt, side roads, passes, outposts, cave mouths) replaces this function, returning the
+-- road's bends as more points of the same list, so the guide, the walk and `length` need no change. Nil without a way.
+function MapRoute.route(from: Place, to: Place, isOpen: IsOpen?): { Waypoint }?
+	local maps = MapRoute.path(from.map, to.map, isOpen)
+	if not maps then
+		return nil
+	end
+	local points: { Waypoint } = { { map = from.map, x = from.x, z = from.z } }
+	for i = 1, #maps - 1 do
+		local portal = direct(maps[i], maps[i + 1])
+		if not portal then
+			return nil
+		end
+		local exit: Exit = { kind = portal.kind, id = portal.id, x = portal.x, z = portal.z, target = portal.target }
+		table.insert(points, { map = maps[i], x = portal.x, z = portal.z, exit = exit })
+		local ax, az = MapRoute.arrival(portal)
+		table.insert(points, { map = portal.target, x = ax, z = az })
+	end
+	table.insert(points, { map = to.map, x = to.x, z = to.z })
+	return points
+end
+
+-- Studs walked along a route (`from` index on, default 1): the legs inside one map; a map change costs nothing.
+function MapRoute.length(points: { Waypoint }, from: number?): number
+	local total = 0
+	for i = (from or 1) + 1, #points do
+		local a, b = points[i - 1], points[i]
+		if a.map == b.map then
+			local dx, dz = b.x - a.x, b.z - a.z
+			total += math.sqrt(dx * dx + dz * dz)
+		end
+	end
+	return total
+end
+
 -- Number of map changes on the route (0 on the same map, nil without a route).
 function MapRoute.hops(fromMap: string, toMap: string, isOpen: IsOpen?): number?
 	local route = MapRoute.path(fromMap, toMap, isOpen)

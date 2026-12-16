@@ -13,6 +13,10 @@
 -- idle party sends nothing and a fight sends a few numbers twice a second. Invitations carry the inviter's user id,
 -- level and class (the prompt's portrait).
 -- Other systems use AreAllies / SameParty / Members / MembersInRange.
+-- audyt-spolecznosc 2026-12-15 (P5): a member who loses the connection keeps the place for Config.PartyReconnectSeconds
+-- (`away`, published as `party.away` = { { id, name, class, level, path, back } }, `back` = server time the place
+-- ends); entering the world again in time rejoins the party, and a leader who dropped leads again unless the lead was
+-- handed on by hand. `members` stays the online players only, so EXP, loot, auras and help never see a missing one.
 -- S126: help (heals, shields, buffs, auras, companions) goes through Allies; an ally override (ArenaService: the side
 -- of a ranked match) replaces the party of a fighter, so nobody in the stands helps a fighter and a fighter helps
 -- nobody outside the match. Loot, EXP, boss luck and dungeons stay with Members.
@@ -24,6 +28,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local Luck = require(Shared.Logic.Luck)
 local Net = require(Shared.Net)
@@ -48,7 +53,17 @@ local REFRESH = 0.5
 -- StatusEffectService ticks heals over time once a second (its TICK_INTERVAL)
 local HOT_INTERVAL = 1
 
-export type Party = { id: number, leader: Player, members: { Player }, channel: TextChannel? }
+-- P5: a member whose connection dropped; `untilAt` = os.clock() the place ends.
+export type Away = { userId: number, name: string, class: string, level: number, path: string?, untilAt: number }
+-- `leaderBack` (P5): the UserId of a leader who dropped, who leads again when back in time (nil after a hand-over).
+export type Party = {
+	id: number,
+	leader: Player,
+	members: { Player },
+	channel: TextChannel?,
+	away: { Away },
+	leaderBack: number?,
+}
 
 local PlayerStateService: any
 local CharacterService: any
@@ -90,12 +105,18 @@ local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
 end
 
--- S126: one slot (ArenaService); a list = the help group of that player instead of the party.
-local allyOverride: ((player: Player) -> { Player }?)? = nil
+-- S126: a list = the help group of that player instead of the party. 2026-12-15 pvp_pojedynek: several sources
+-- (ArenaService's match sides, DuelService's duelists alone), the first list given wins.
+local allyOverrides: { (player: Player) -> { Player }? } = {}
 
 local function overrideOf(player: Player): { Player }?
-	local fn = allyOverride
-	return if fn then fn(player) else nil
+	for _, fn in allyOverrides do
+		local list = fn(player)
+		if list then
+			return list
+		end
+	end
+	return nil
 end
 
 local function displayName(player: Player): string
@@ -121,9 +142,9 @@ function PartyService.Members(player: Player): { Player }
 	return if party then table.clone(party.members) else { player }
 end
 
--- S126: sets the ally override (one slot).
+-- S126: adds an ally override (2026-12-15: one more source each call, no longer one slot).
 function PartyService.SetAllyOverride(fn: (player: Player) -> { Player }?)
-	allyOverride = fn
+	table.insert(allyOverrides, fn)
 end
 
 function PartyService.HasAllyOverride(player: Player): boolean
@@ -181,6 +202,11 @@ function PartyService.Notify(party: Party, key: string, args: { [string]: any }?
 	for _, member in party.members do
 		Net.Fire(member, "SystemMessage", key, args)
 	end
+end
+
+-- P5: online members and the places kept for the ones who dropped.
+local function size(party: Party): number
+	return #party.members + #party.away
 end
 
 -- HUD R02 grupa: the effect fields of a member row (Logic/PartyState), nil when empty. Lazy services: StatusEffectService
@@ -242,9 +268,21 @@ local function build(party: Party, luck: Luck.BossLuck?): any
 			respawnAt = respawnAt(member, dead),
 		})
 	end
+	local away = {}
+	for _, slot in party.away do
+		table.insert(away, {
+			id = slot.userId,
+			name = slot.name,
+			class = slot.class,
+			level = slot.level,
+			path = slot.path,
+			back = math.floor(now + math.max(0, slot.untilAt - os.clock())),
+		})
+	end
 	return {
 		leader = party.leader.UserId,
 		members = members,
+		away = if #away > 0 then away else nil,
 		luck = if luck and not Luck.isNeutral(luck)
 			then { legendaryMul = luck.legendaryMul, upgrade = luck.upgrade, extra = luck.extra, from = luck.from }
 			else nil,
@@ -332,6 +370,7 @@ local function removeFromChannel(party: Party, player: Player)
 end
 
 local function dissolve(party: Party)
+	table.clear(party.away)
 	for _, member in party.members do
 		partyOf[member] = nil
 		publish(nil, member)
@@ -355,12 +394,15 @@ local function removeMember(player: Player, key: string?)
 	partyOf[player] = nil
 	removeFromChannel(party, player)
 	publish(nil, player)
-	if #party.members <= 1 then
+	if #party.members == 0 or size(party) <= 1 then
 		if key then
 			Net.Fire(player, "Toast", key, nil, "info")
 		end
 		dissolve(party)
 		return
+	end
+	if party.leaderBack == player.UserId then
+		party.leaderBack = nil
 	end
 	if party.leader == player then
 		party.leader = party.members[1]
@@ -369,6 +411,111 @@ local function removeMember(player: Player, key: string?)
 	PartyService.Notify(party, "party.left", { name = displayName(player) })
 	publishAll(party)
 	PartyService.Changed:Fire(party)
+end
+
+-- P5: drops the kept place of `userId` (time out, kick, a return to the character list); the party ends when one or
+-- no player is left online.
+local function dropAway(party: Party, userId: number, key: string)
+	for i, slot in party.away do
+		if slot.userId == userId then
+			table.remove(party.away, i)
+			if party.leaderBack == userId then
+				party.leaderBack = nil
+			end
+			if parties[party.id] ~= party then
+				return
+			end
+			if size(party) <= 1 or #party.members == 0 then
+				dissolve(party)
+				return
+			end
+			PartyService.Notify(party, key, { name = slot.name })
+			publishAll(party)
+			PartyService.Changed:Fire(party)
+			return
+		end
+	end
+end
+
+-- P5: the character of `player` left the world (connection lost, or a return to the character list: told apart a
+-- second later, when a player who left the game has no parent). The place is kept; the leader hands the lead to the
+-- next member for the time being.
+local function markAway(player: Player)
+	local party = partyOf[player]
+	if not party then
+		return
+	end
+	local char = character(player)
+	local index = table.find(party.members, player)
+	if index then
+		table.remove(party.members, index)
+	end
+	partyOf[player] = nil
+	removeFromChannel(party, player)
+	publish(nil, player) -- still in the game (character list): its own branch empties
+	if #party.members == 0 then
+		dissolve(party)
+		return
+	end
+	local slot: Away = {
+		userId = player.UserId,
+		name = displayName(player),
+		class = (if char then char.class else "Warrior") :: string,
+		level = if char then char.level else 1,
+		path = if char then Paths.mainOf(char) else nil,
+		untilAt = os.clock() + Config.PartyReconnectSeconds,
+	}
+	table.insert(party.away, slot)
+	if party.leader == player then
+		party.leader = party.members[1]
+		party.leaderBack = player.UserId
+	end
+	publishAll(party)
+	PartyService.Changed:Fire(party)
+	local userId = player.UserId
+	task.delay(1, function()
+		if parties[party.id] ~= party then
+			return
+		end
+		if player.Parent ~= nil then
+			-- still on this server: back to the character list, a plain leave
+			dropAway(party, userId, "party.left")
+			return
+		end
+		PartyService.Notify(party, "party.disconnected", {
+			name = displayName(player),
+			minutes = math.floor(Config.PartyReconnectSeconds / 60 + 0.5),
+		})
+		if party.leader ~= player and party.leaderBack == userId then
+			PartyService.Notify(party, "party.newLeader", { name = displayName(party.leader) })
+		end
+	end)
+end
+
+-- P5: a player who dropped enters the world again within the time: back into the party (the lead too, see leaderBack).
+local function rejoin(player: Player)
+	if partyOf[player] then
+		return
+	end
+	for _, party in parties do
+		for i, slot in party.away do
+			if slot.userId == player.UserId and slot.untilAt >= os.clock() then
+				table.remove(party.away, i)
+				table.insert(party.members, player)
+				partyOf[player] = party
+				addToChannel(party, player)
+				PartyService.Notify(party, "party.rejoined", { name = displayName(player) })
+				if party.leaderBack == player.UserId then
+					party.leaderBack = nil
+					party.leader = player
+					PartyService.Notify(party, "party.newLeader", { name = displayName(player) })
+				end
+				publishAll(party)
+				PartyService.Changed:Fire(party)
+				return
+			end
+		end
+	end
 end
 
 local function findByName(name: string): Player?
@@ -401,7 +548,7 @@ local function invite(player: Player, target: Player): (boolean, string?)
 	if party and party.leader ~= player then
 		return false, "party.error.notLeader"
 	end
-	if party and #party.members >= MAX_MEMBERS then
+	if party and size(party) >= MAX_MEMBERS then
 		return false, "party.error.full"
 	end
 	if partyOf[target] then
@@ -461,12 +608,12 @@ function PartyService.AddMember(leader: Player, player: Player): (boolean, strin
 	if party and party.leader ~= leader then
 		return false, "party.error.notLeader"
 	end
-	if party and #party.members >= MAX_MEMBERS then
+	if party and size(party) >= MAX_MEMBERS then
 		return false, "party.error.full"
 	end
 	if not party then
 		nextId += 1
-		local created: Party = { id = nextId, leader = leader, members = { leader }, channel = nil }
+		local created: Party = { id = nextId, leader = leader, members = { leader }, channel = nil, away = {} }
 		party = created
 		parties[created.id] = created
 		partyOf[leader] = created
@@ -474,7 +621,7 @@ function PartyService.AddMember(leader: Player, player: Player): (boolean, strin
 		addToChannel(created, leader)
 	end
 	assert(party, "party")
-	if #party.members >= MAX_MEMBERS then
+	if size(party) >= MAX_MEMBERS then
 		return false, "party.error.full"
 	end
 	table.insert(party.members, player)
@@ -530,6 +677,15 @@ function PartyService.Start()
 			return false, "party.error.notLeader"
 		end
 		local target = memberByUserId(party, userId)
+		if not target then
+			-- P5: the kept place of a member who dropped
+			for _, slot in party.away do
+				if slot.userId == userId then
+					dropAway(party, userId, "party.left")
+					return true, nil
+				end
+			end
+		end
 		if not target or target == player then
 			return false, "error.badRequest"
 		end
@@ -547,25 +703,43 @@ function PartyService.Start()
 			return false, "error.badRequest"
 		end
 		party.leader = target
+		party.leaderBack = nil -- P5: handed on by hand, a dropped leader does not take it back
 		PartyService.Notify(party, "party.newLeader", { name = displayName(target) })
 		publishAll(party)
 		PartyService.Changed:Fire(party)
 		return true, nil
 	end)
 
+	-- P5: leaving the world keeps the place (markAway tells a lost connection from a return to the character list)
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		invites[player] = nil
-		removeMember(player, nil)
+		markAway(player)
+	end)
+	CharacterService.CharacterEntered:Connect(function(player: Player)
+		rejoin(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		invites[player] = nil
-		removeMember(player, nil)
+		markAway(player)
 		lastSent[player] = nil
 	end)
 
 	task.spawn(function()
 		while true do
 			task.wait(REFRESH)
+			-- P5: places kept too long end
+			local now = os.clock()
+			local expired: { { party: Party, userId: number } } = {}
+			for _, party in parties do
+				for _, slot in party.away do
+					if slot.untilAt < now then
+						table.insert(expired, { party = party, userId = slot.userId })
+					end
+				end
+			end
+			for _, entry in expired do
+				dropAway(entry.party, entry.userId, "party.left")
+			end
 			for _, party in parties do
 				publishAll(party)
 			end

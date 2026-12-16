@@ -1,5 +1,5 @@
 {
-  "bloodMoon": {"durationMin":30,"eliteChance":0.15,"minPoints":5,"points":{"elite":1,"elite2":5,"levelGap":8,"player":10,"sameVictim":2},"regions":[{"en":"Duskwood","pl":"Mroczny Bór"},{"en":"Ashen Wastes","pl":"Spalone Pustkowia"},{"en":"Frostpeak","pl":"Lodowe Szczyty"}],"rewards":[{"blessing":{"en":"Unique","pl":"Unikatowy"},"currency":false,"place":"participant","tokens":20},{"currency":false,"place":"top","title":{"en":"Crimson","pl":"Krwawy"},"titleDays":7,"top":100},{"currency":false,"frame":{"en":"Blood Moon Frame","pl":"Ramka Krwawego Księżyca"},"place":"top","top":10},{"currency":true,"place":"top","top":1}],"slots":[{"hour":19,"minute":0,"weekday":2},{"hour":19,"minute":0,"weekday":4}],"warnMin":[10,1]},
+  "bloodMoon": {"durationMin":30,"eliteChance":0.15,"minPoints":5,"points":{"elite":3,"elite2":10,"levelGap":10,"player":10,"sameVictim":2},"regions":[{"en":"Duskwood","pl":"Mroczny Bór"},{"en":"Ashen Wastes","pl":"Spalone Pustkowia"},{"en":"Frostpeak","pl":"Lodowe Szczyty"}],"rewards":[{"blessing":{"en":"Unique","pl":"Unikatowy"},"currency":false,"place":"participant","tokens":20},{"currency":false,"place":"top","title":{"en":"Crimson","pl":"Krwawy"},"titleDays":7,"top":100},{"currency":false,"frame":{"en":"Blood Moon Frame","pl":"Ramka Krwawego Księżyca"},"place":"top","top":10},{"currency":true,"place":"top","top":1}],"slots":[{"hour":19,"minute":0,"weekday":2},{"hour":19,"minute":0,"weekday":4}],"warnMin":[10,1]},
   "brackets": [
     {"max":39,"min":20},
     {"max":59,"min":40},
@@ -10,11 +10,11 @@
   "rules": {"acceptSec":15,"declinePenaltyMin":5,"k":32,"kNew":48,"kNewMatches":10,"potions":3,"roundTime":180,"roundsToWin":2,"sameOpponentDaily":3,"start":1000,"teamTime":240},
   "season": {"minPlayed":5,"softReset":0.5},
   "seasonRewards": [
-    {"currency":false,"name":{"en":"Bronze","pl":"Brąz"},"tier":"bronze","title":{"en":"Bronze Gladiator","pl":"Gladiator Brązu"}},
+    {"currency":false,"name":{"en":"Bronze","pl":"Brąz"},"tier":"bronze"},
     {"currency":false,"frame":{"en":"Arena Laurel","pl":"Laur Areny"},"name":{"en":"Silver","pl":"Srebro"},"tier":"silver","title":{"en":"Silver Gladiator","pl":"Gladiator Srebra"}},
     {"aura":{"en":"Season Victor's Aura","pl":"Aura Zwycięzcy Sezonu"},"currency":false,"frame":{"en":"Arena Laurel","pl":"Laur Areny"},"name":{"en":"Gold","pl":"Złoto"},"tier":"gold","title":{"en":"Gold Gladiator","pl":"Gladiator Złota"}},
-    {"aura":{"en":"Season Victor's Aura","pl":"Aura Zwycięzcy Sezonu"},"currency":true,"frame":{"en":"Arena Laurel","pl":"Laur Areny"},"name":{"en":"Diamond","pl":"Diament"},"tier":"diamond","title":{"en":"Diamond Gladiator","pl":"Gladiator Diamentu"}},
-    {"aura":{"en":"Season Victor's Aura","pl":"Aura Zwycięzcy Sezonu"},"currency":true,"frame":{"en":"Arena Laurel","pl":"Laur Areny"},"name":{"en":"Master","pl":"Mistrz"},"tier":"master","title":{"en":"Arena Master","pl":"Mistrz Areny"}}
+    {"aura":{"en":"Diamond Aura","pl":"Aura Diamentu"},"currency":true,"frame":{"en":"Arena Laurel","pl":"Laur Areny"},"name":{"en":"Diamond","pl":"Diament"},"tier":"diamond","title":{"en":"Diamond Gladiator","pl":"Gladiator Diamentu"}},
+    {"aura":{"en":"Diamond Aura","pl":"Aura Diamentu"},"currency":true,"frame":{"en":"Arena Laurel","pl":"Laur Areny"},"name":{"en":"Grandmaster","pl":"Arcymistrz"},"tier":"master","title":{"en":"Arena Grandmaster","pl":"Arcymistrz Areny"}}
   ],
   "shop": [
     {"group":"travel","id":"stone_return_5","item":"stone_return","kind":"item","n":5,"name":{"en":"Stone of Return","pl":"Kamień Powrotu"},"tokens":10},
@@ -33,26 +33,26 @@
     {"group":"blessing","id":"blessing_sage_3","item":"blessing_sage_3","kind":"item","name":{"en":"Blessing of the Sage","pl":"Błogosławieństwo Mędrca"},"tokens":70},
     {"group":"blessing","id":"blessing_guardian_3","item":"blessing_guardian_3","kind":"item","name":{"en":"Blessing of the Guardian","pl":"Błogosławieństwo Strażnika"},"tokens":70},
     {"group":"blessing","id":"blessing_fortune_3","item":"blessing_fortune_3","kind":"item","name":{"en":"Blessing of Fortune","pl":"Błogosławieństwo Fortuny"},"tokens":70},
-    {"cosmetic":"weapon_gladiator","group":"look","id":"weapon_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Edge","pl":"Ostrze Gladiatora"},"tokens":1500},
+    {"cosmetic":"weapon_gladiator","group":"look","id":"weapon_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Edge","pl":"Ostrze Gladiatora"},"tokens":1000},
     {"cosmetic":"mountskin_gladiator","group":"look","id":"mountskin_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Barding","pl":"Rząd Gladiatora"},"tokens":2000},
     {"cosmetic":"weapon_arenastar","group":"look","id":"weapon_arenastar","kind":"cosmetic","name":{"en":"Arena Star","pl":"Gwiazda Areny"},"tokens":2400},
     {"cosmetic":"frame_gladiator","group":"cosmetic","id":"frame_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Frame","pl":"Ramka Gladiatora"},"tokens":250},
     {"cosmetic":"title_ironwill","group":"cosmetic","id":"title_ironwill","kind":"cosmetic","name":{"en":"Title: Iron Will","pl":"Tytuł: Żelazna Wola"},"tokens":400},
-    {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Veteran of the Ristalle","pl":"Tytuł: Weteran Ristalle"},"tokens":600},
+    {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Lion of the Ristalle","pl":"Tytuł: Lew Ristalle"},"tokens":600},
     {"cosmetic":"aura_gladiator","group":"cosmetic","id":"aura_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Aura","pl":"Aura Gladiatora"},"tokens":1200},
-    {"group":"upgrade","id":"reroll_stone","item":"reroll_stone","kind":"item","name":{"en":"Stone of Bonus Transmutation","pl":"Kamień Przemiany Bonusu"},"tokens":40,"weekly":2},
-    {"group":"upgrade","id":"effect_stone","item":"effect_stone","kind":"item","name":{"en":"Stone of Effect Transmutation","pl":"Kamień Przemiany Efektu"},"tokens":60,"weekly":1},
-    {"group":"upgrade","id":"essence_dust","item":"essence_dust","kind":"item","n":10,"name":{"en":"Essence Dust","pl":"Pył Esencji"},"tokens":15,"weekly":1},
-    {"group":"upgrade","id":"essence_shard","item":"essence_shard","kind":"item","n":5,"name":{"en":"Essence Shard","pl":"Odłamek Esencji"},"tokens":50,"weekly":1},
-    {"group":"upgrade","id":"essence_crystal","item":"essence_crystal","kind":"item","name":{"en":"Essence Crystal","pl":"Kryształ Esencji"},"tokens":80,"weekly":1}
+    {"group":"upgrade","id":"reroll_stone","item":"reroll_stone","kind":"item","name":{"en":"Stone of Bonus Transmutation","pl":"Kamień Przemiany Bonusu"},"tokens":30,"weekly":2},
+    {"group":"upgrade","id":"effect_stone","item":"effect_stone","kind":"item","name":{"en":"Stone of Effect Transmutation","pl":"Kamień Przemiany Efektu"},"tokens":45,"weekly":1},
+    {"group":"upgrade","id":"essence_dust","item":"essence_dust","kind":"item","n":10,"name":{"en":"Essence Dust","pl":"Pył Esencji"},"tokens":10,"weekly":1},
+    {"group":"upgrade","id":"essence_shard","item":"essence_shard","kind":"item","n":5,"name":{"en":"Essence Shard","pl":"Odłamek Esencji"},"tokens":40,"weekly":1},
+    {"group":"upgrade","id":"essence_crystal","item":"essence_crystal","kind":"item","name":{"en":"Essence Crystal","pl":"Kryształ Esencji"},"tokens":60,"weekly":1}
   ],
   "tiers": [
     {"id":"bronze","min":0,"name":{"en":"Bronze","pl":"Brąz"}},
     {"id":"silver","min":1100,"name":{"en":"Silver","pl":"Srebro"}},
     {"id":"gold","min":1300,"name":{"en":"Gold","pl":"Złoto"}},
     {"id":"diamond","min":1500,"name":{"en":"Diamond","pl":"Diament"}},
-    {"id":"master","min":1700,"name":{"en":"Master","pl":"Mistrz"}}
+    {"id":"master","min":1700,"name":{"en":"Grandmaster","pl":"Arcymistrz"}}
   ],
   "tokens": {"firstDaily":3,"firstMul":2,"loss":4,"loss3":5,"weekCap":600,"win":10,"win3":12},
-  "tourney": {"cap":32,"fields":4,"hallWeeks":4,"inviteSec":120,"minPlayers":4,"rewards":[{"aura":{"en":"Champion's Aura","pl":"Aura Czempiona"},"currency":true,"place":"1","title":{"en":"Champion of Vaelthorn","pl":"Czempion Vaelthorn"},"titleDays":7},{"currency":true,"frame":{"en":"Finalist's Frame","pl":"Ramka Finalisty"},"place":"2"},{"currency":true,"place":"3"},{"currency":false,"place":"participant","tokens":30}],"signupFromMin":60,"signupToMin":10,"slot":{"hour":20,"minute":0,"weekday":6}}
+  "tourney": {"cap":32,"fields":4,"hallWeeks":4,"inviteSec":120,"minPlayers":4,"rewards":[{"aura":{"en":"Champion's Aura","pl":"Aura Czempiona"},"currency":true,"place":"1","title":{"en":"Champion of Vaelthorn","pl":"Czempion Vaelthorn"},"titleDays":7},{"currency":true,"frame":{"en":"Finalist's Frame","pl":"Ramka Finalisty"},"place":"2"},{"currency":true,"place":"3"},{"currency":false,"place":"participant","tokens":30}],"signupFromMin":9840,"signupToMin":30,"slot":{"hour":20,"minute":0,"weekday":6}}
 }

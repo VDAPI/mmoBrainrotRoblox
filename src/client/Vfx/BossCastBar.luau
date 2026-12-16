@@ -9,6 +9,9 @@
 --           UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the
 --           warning is UI/Notify's alert line (at most 28 characters) in the band under the target, on a dark plate
 --           edged in the telegraph's colour, until the blow; no separate layer over the windows any more.
+-- Audit lochy R01 (P2): the cast's one big symbol (Logic/TelegraphCue: 🏃 get out, 👥 together, ↗ walk away, ⤒ jump,
+-- ◎ into the centre, ⚔ break it, 🛡 the tank's) stands left of the bar, as tall as the whole bar; the bar's colour is
+-- the command's (orange, gold, white for a lethal blow), not the element's.
 -- Both are interface, so low quality keeps them (they are the warning itself). The time runs on Vfx/Clock (AnimLab
 -- freezes it).
 -- HUD R02 hud.cel (owner question 13, "yes"): the cast's name moved to the HUD (the cast line under the target frame
@@ -25,6 +28,7 @@ local Clock = require(script.Parent.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Notify = require(script.Parent.Parent.UI.Notify)
+local Theme = require(script.Parent.Parent.UI.Theme)
 
 local BossCastBar = {}
 
@@ -32,6 +36,7 @@ local CFG = Config.BossCast
 local WHITE = Color3.new(1, 1, 1)
 local IRON = Color3.fromHex("#1B1714")
 local EDGE = Color3.fromHex("#0A0706")
+local FONT = Theme.Fonts.Display -- the command's symbol
 -- HUD R02: a thin line (the name is the HUD's cast line); a big attack's is wider and thicker
 local BAR_SIZE = Vector2.new(150, 9)
 local BAR_SIZE_BIG = Vector2.new(190, 13)
@@ -41,6 +46,7 @@ type Bar = {
 	gui: BillboardGui,
 	fill: Frame,
 	stroke: UIStroke,
+	icon: TextLabel,
 	start: number,
 	seconds: number,
 	big: boolean,
@@ -98,10 +104,25 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 	gui.LightInfluence = 0
 	gui.MaxDistance = CFG.barRange
 	gui.ResetOnSpawn = false
+	gui.ClipsDescendants = false -- the symbol stands left of the bar
 	gui.Size = UDim2.fromOffset(px.X, px.Y)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, offsetOf(caster, root, top), 0)
 	-- above the 62 px name plate centred on the same point
 	gui.SizeOffset = Vector2.new(0, 31 / px.Y + 0.6)
+	-- audit lochy R01 (P2): the command's symbol left of the thin line, as tall as the bar
+	local icon = Instance.new("TextLabel")
+	icon.Name = "Icon"
+	icon.BackgroundTransparency = 1
+	icon.AnchorPoint = Vector2.new(1, 0)
+	icon.Position = UDim2.fromOffset(-2, 0)
+	icon.Size = UDim2.fromOffset(px.Y, px.Y)
+	icon.FontFace = FONT
+	icon.TextScaled = true
+	icon.TextColor3 = WHITE
+	icon.TextStrokeColor3 = EDGE
+	icon.TextStrokeTransparency = 0
+	icon.Text = ""
+	icon.Parent = gui
 	local back = Instance.new("Frame")
 	back.Name = "Bar"
 	back.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -133,6 +154,7 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 		gui = gui,
 		fill = fill,
 		stroke = stroke,
+		icon = icon,
 		start = 0,
 		seconds = 1,
 		big = big,
@@ -174,8 +196,17 @@ local function run()
 end
 
 -- A cast bar over `caster`: `name` filling over `seconds` (at least Logic/BossCast.MIN_BAR) in `color`; `top`: the
--- world height of the caster's top its name plate uses (MonsterViewController.top), nil for its body's box.
-function BossCastBar.cast(caster: Model, name: string, seconds: number, color: Color3, big: boolean, top: number?)
+-- world height of the caster's top its name plate uses (MonsterViewController.top), nil for its body's box; `icon`: the
+-- command's symbol (Logic/TelegraphCue) left of the bar.
+function BossCastBar.cast(
+	caster: Model,
+	name: string,
+	seconds: number,
+	color: Color3,
+	big: boolean,
+	top: number?,
+	icon: string?
+)
 	local root = caster:FindFirstChild("HumanoidRootPart") or caster.PrimaryPart
 	if not root or not root:IsA("BasePart") or name == "" then
 		return
@@ -202,6 +233,8 @@ function BossCastBar.cast(caster: Model, name: string, seconds: number, color: C
 	end
 	bars[caster] = bar
 	local vivid = Color3.fromHex(BossCast.vivid("#" .. color:ToHex()))
+	bar.icon.Text = icon or ""
+	bar.icon.TextColor3 = vivid
 	bar.fill.BackgroundColor3 = vivid
 	bar.stroke.Color = vivid:Lerp(WHITE, 0.4)
 	bar.start = Clock.now()

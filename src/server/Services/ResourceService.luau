@@ -3,7 +3,7 @@
 -- Humanoid.Health only mirrors the HP percentage (MaxHealth = 100) and Roblox's own regeneration is
 -- disabled by the empty StarterCharacterScripts/Health script.
 --
--- API: Damage, Heal, SpendMana, SpendEnergy, Restore, MarkCombat, InCombat, IsDead, Revive, SetGod.
+-- API: Damage, Heal, SpendMana, SpendEnergy, Restore, MarkCombat, InCombat, CombatStart (G2), IsDead, Revive, SetGod.
 -- Damage(player, amount, source?, attacker?) runs the damage filters in FilterPriority order (S61, ROZWOJ 7.6).
 
 local Players = game:GetService("Players")
@@ -37,6 +37,7 @@ type Pool = {
 	mana: number,
 	energy: number,
 	lastCombat: number,
+	combatStart: number, -- Cleric A G2: os.clock() when the running fight began (0 = none yet)
 	dead: boolean,
 	god: boolean,
 	-- Last replicated whole numbers.
@@ -63,6 +64,15 @@ ResourceService.FilterPriority = table.freeze({
 	duel = 100,
 	arena = 100,
 })
+
+-- Cleric A G1 (Calm Breath): a factor on every player's mana regeneration (SkillService sets it; default 1).
+local manaRegenFactor: (player: Player) -> number = function(_player: Player): number
+	return 1
+end
+
+function ResourceService.SetManaRegenFactor(factor: (player: Player) -> number)
+	manaRegenFactor = factor
+end
 
 -- Adds a filter that may reduce incoming damage. Lower priority runs first; equal priorities keep registration order.
 function ResourceService.SetDamageFilter(filter: DamageFilter, priority: number)
@@ -129,11 +139,29 @@ function ResourceService.IsDead(player: Player): boolean
 	return pool ~= nil and pool.dead
 end
 
+-- Cleric A G2 (Logic/HealerCrown): the first mark after Config.CombatTimeout starts a new fight.
+local function markCombat(pool: Pool)
+	local t = os.clock()
+	if t - pool.lastCombat >= Config.CombatTimeout then
+		pool.combatStart = t
+	end
+	pool.lastCombat = t
+end
+
 function ResourceService.MarkCombat(player: Player)
 	local pool = pools[player]
 	if pool then
-		pool.lastCombat = os.clock()
+		markCombat(pool)
 	end
+end
+
+-- Cleric A G2: the running fight's key (its start, os.clock()) and its age in seconds; nil, nil out of a fight.
+function ResourceService.CombatStart(player: Player): (number?, number?)
+	local pool = pools[player]
+	if not pool or os.clock() - pool.lastCombat >= Config.CombatTimeout then
+		return nil, nil
+	end
+	return pool.combatStart, os.clock() - pool.combatStart
 end
 
 function ResourceService.InCombat(player: Player): boolean
@@ -160,7 +188,7 @@ function ResourceService.Damage(player: Player, amount: number, source: string?,
 	if not pool or pool.dead or amount <= 0 or amount ~= amount then
 		return 0, 0
 	end
-	pool.lastCombat = os.clock()
+	markCombat(pool)
 	if pool.god then
 		return 0, 0
 	end
@@ -313,6 +341,7 @@ local function onEntered(player: Player, character: Types.CharacterData)
 		mana = character.mana,
 		energy = character.energy,
 		lastCombat = 0,
+		combatStart = 0,
 		dead = false,
 		god = false,
 		sent = { hp = -1, mana = -1, energy = -1 },
@@ -343,7 +372,9 @@ local function regenerate(dt: number)
 		-- S158: the energy base regenerates slower in combat (Data/Stats energyRegenCombatMul); mana keeps its rate
 		local energyRate = if inCombat then v.energyRegenCombat or v.energyRegen else v.energyRegen
 		pool.hp = math.min(v.maxHp, pool.hp + hpRate * dt)
-		pool.mana = math.min(v.maxMana, pool.mana + v.manaRegen * dt)
+		-- G1 Calm Breath: the factor is asked only while mana is missing
+		local manaRate = if pool.mana < v.maxMana then v.manaRegen * manaRegenFactor(player) else v.manaRegen
+		pool.mana = math.min(v.maxMana, pool.mana + manaRate * dt)
 		pool.energy = math.min(v.maxEnergy, pool.energy + energyRate * dt)
 		publish(player, pool)
 	end

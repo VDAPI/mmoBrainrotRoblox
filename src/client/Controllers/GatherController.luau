@@ -1,8 +1,13 @@
 --!strict
 -- Gathering and fishing on the client (DESIGN §12): prompts on nodes tagged "GatherNode" ("Mine" / "Pick" /
--- "Fish" [E], hidden while the node is depleted), a placeholder pickaxe swinging while mining (state
--- `gather`) and the fishing minigame (state `fishing` + FishingBite event). Also owns the stone destination picker
+-- "Fish" [E]) and the fishing minigame (state `fishing` + FishingBite event). Also owns the stone destination picker
 -- window.
+-- Owner 2026-12-15 (audit R01 zbieranie): P1 a node this player gathered (state `gatherSpent`, Logic/GatherSpot)
+-- looks spent only here (Data/GatherLooks.spent: the vein mined out, the plant cut), its prompt is off and a
+-- "Back in 0:42" label hangs over it until it grows back; a successful gather sends a piece of the ore / a sprig into
+-- our hands (GatherLookController.Haul). P2 every ore and herb glints in its colour now and then
+-- (Data/GatherLooks.glint) and the nearest one in reach gets a warm outline (`near`). The motion, the pickaxe and the
+-- effects of gathering: Controllers/GatherLookController.
 -- Owner 2026-12-10: fishing needs the rod in the hand (the backpack's "Use", FishingService); with it a spot's prompt
 -- says "Zarzuć" and casts at the water in front of the player, and a click / tap on the water near a spot casts right
 -- there (ClickMoveController.Claim, before click to move). An attack target puts the rod away (StowRod). The rod, the
@@ -13,12 +18,13 @@ local Workspace = game:GetService("Workspace")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local Fish = require(ReplicatedStorage.Shared.Data.Fish)
 local FishingGame = require(script.Parent.Parent.UI.Screens.FishingGame)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GatherLooks = require(ReplicatedStorage.Shared.Data.GatherLooks)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
+local GatherSpot = require(ReplicatedStorage.Shared.Logic.GatherSpot)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -27,11 +33,13 @@ local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local StonePicker = require(script.Parent.Parent.UI.Screens.StonePicker)
 local Text = require(script.Parent.Parent.UI.Text)
+local Textures = require(script.Parent.Parent.Vfx.Textures)
+local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local GatherController = {
 	Name = "GatherController",
-	Deps = { "UIController", "WindowManager", "ClickMoveController", "TargetController" },
+	Deps = { "UIController", "WindowManager", "ClickMoveController", "TargetController", "GatherLookController" },
 }
 
 local TAG = "GatherNode"
@@ -39,15 +47,19 @@ local FISH_ACTION = "VaelthornFishingPress"
 
 local scope = Fusion.scoped(Fusion)
 local WindowManager: any
+local GatherLookController: any
 
 local fishingPhase = scope:Value(nil :: string?)
 local fishingParams = scope:Value(nil :: FishingGame.Params?)
 local fishingRound = scope:Value(0)
 local currentSession: string? = nil
+-- audit P5 (2026-12-15): the last cast (spot uid + aim) and until when Space / A casts it again after a catch
+local lastCast: { uid: string, aim: Vector3?, untilAt: number }? = nil
+local RECAST_SECONDS = 8
+local RECAST_ACTION = "VaelthornFishingRecast"
 local pressSignal: { press: (() -> ())? } = {}
 
 local stoneIndex = scope:Value(nil :: number?)
-local stoneKind = scope:Value("map")
 local stoneSets = scope:Value(false)
 -- owner 2026-12-09 (Logic/StonePlaces): the map whose places the picker shows, and the map of a Map Stone set to a map
 -- before the places came (only its places)
@@ -60,70 +72,251 @@ local function toastError(err: string?)
 	NetCall.fail(err)
 end
 
--- Pickaxe placeholder --------------------------------------------------------------------------------
+-- Personal nodes and their look (owner 2026-12-15, P1 / P2) ------------------------------------------------------
 
-local swingToken = 0
+type Node = { model: Model, kind: GatherNodes.NodeKind, spot: string, prompt: ProximityPrompt? }
+-- the ore and herb nodes streamed in on this client, by model and by spot
+local nodeOf: { [Model]: Node } = {}
+local bySpot: { [string]: Node } = {}
+-- what a spent look changed on each piece (to put it back)
+type Saved = { color: Color3, transparency: number, material: Enum.Material }
+local saved: { [BasePart]: Saved } = setmetatable({} :: any, { __mode = "k" })
+local shownSpent: { [Model]: boolean? } = {}
+local spentSeen: { [string]: number }? = nil -- the spots of the last state (nil before the first)
 
-local function startSwing(category: string)
-	swingToken += 1
-	local token = swingToken
-	local character = Players.LocalPlayer.Character
-	local hand = character
-		and (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
-	if not hand then
-		return
+local function spentUntil(spot: string): number?
+	local list = State.Get({ "gatherSpent" })
+	local untilTime = if type(list) == "table" then list[spot] else nil
+	if type(untilTime) == "number" and untilTime > Workspace:GetServerTimeNow() then
+		return untilTime
 	end
-	local tool: Part? = nil
-	local weld: Weld? = nil
-	if category == "ore" then
-		local p = Instance.new("Part")
-		p.Name = "VaelthornPickaxe"
-		p.Size = Vector3.new(0.3, 2.6, 0.3)
-		p.Color = Color3.fromHex("#8A6B4A")
-		p.CanCollide = false
-		p.Massless = true
-		local head = Instance.new("Part")
-		head.Size = Vector3.new(2, 0.35, 0.35)
-		head.Color = Color3.fromHex("#8E8E93")
-		head.CanCollide = false
-		head.Massless = true
-		local headWeld = Instance.new("Weld")
-		headWeld.Part0 = p
-		headWeld.Part1 = head
-		headWeld.C0 = CFrame.new(0, 1.2, 0)
-		headWeld.Parent = head
-		head.Parent = p
-		local w = Instance.new("Weld")
-		w.Part0 = hand
-		w.Part1 = p
-		w.C0 = CFrame.new(0, -0.4, -0.6) * CFrame.Angles(math.rad(-90), 0, 0)
-		w.Parent = p
-		p.Parent = character
-		tool, weld = p, w
-	end
-	task.spawn(function()
-		local up = true
-		while swingToken == token do
-			if weld then
-				local angle = if up then -40 else 30
-				TweenService:Create(weld, TweenInfo.new(0.25, Enum.EasingStyle.Quad), {
-					C0 = CFrame.new(0, -0.4, -0.6) * CFrame.Angles(math.rad(-90 + angle), 0, 0),
-				}):Play()
-				if not up then
-					Sounds.play("hit")
-				end
-			end
-			up = not up
-			task.wait(0.28)
-		end
-		if tool then
-			tool:Destroy()
-		end
-	end)
+	return nil
 end
 
-local function stopSwing()
-	swingToken += 1
+local function rockLook(kind: GatherNodes.NodeKind): (Color3, Enum.Material)
+	local look = GatherLooks.get(kind.id)
+	if look and look.kind == "ore" then
+		local ok, material = pcall(function()
+			return (Enum.Material :: any)[look.ore.rock.material]
+		end)
+		return Color3.fromHex(look.ore.rock.color), if ok and material then material else Enum.Material.Slate
+	end
+	return Color3.fromHex(kind.look.color), Enum.Material.Slate
+end
+
+local function timerLabel(node: Node): BillboardGui?
+	local anchor = node.model.PrimaryPart
+	if not anchor then
+		return nil
+	end
+	local old = anchor:FindFirstChild("VaelthornGatherTimer")
+	if old and old:IsA("BillboardGui") then
+		return old
+	end
+	local cfg = GatherLooks.spent
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "VaelthornGatherTimer"
+	gui.Adornee = anchor
+	gui.Size = UDim2.fromOffset(130, 30)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, cfg.timerHeight, 0)
+	gui.MaxDistance = cfg.timerDistance
+	gui.LightInfluence = 0
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = Theme.Iron.Surface
+	label.BackgroundTransparency = 0.2
+	label.TextColor3 = Theme.Iron.Text
+	label.FontFace = Theme.Fonts.BodyBold
+	label.TextSize = Theme.TextSize.Small
+	label.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = label
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Theme.Iron.Border
+	stroke.Thickness = 1.5
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = label
+	gui.Parent = anchor
+	return gui
+end
+
+-- Shows the node spent (true) or whole (false) for this player.
+local function showSpent(node: Node, spentNow: boolean)
+	local model = node.model
+	if (shownSpent[model] == true) == spentNow then
+		return
+	end
+	shownSpent[model] = if spentNow then true else nil
+	local cfg = GatherLooks.spent
+	local rockColor, rockMaterial = rockLook(node.kind)
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") then
+			local look = GatherSpot.spentLook(item.Name)
+			if not look then
+				continue
+			end
+			if spentNow then
+				saved[item] = saved[item]
+					or { color = item.Color, transparency = item.Transparency, material = item.Material }
+				local base = saved[item]
+				if look == "ore" then
+					item.Color = rockColor:Lerp(Color3.new(0, 0, 0), 1 - cfg.oreShade)
+					item.Material = rockMaterial
+				elseif look == "rock" then
+					item.Color = base.color:Lerp(Color3.new(0, 0, 0), 1 - cfg.rockShade)
+				elseif look == "hide" then
+					item.Transparency = 1
+				elseif look == "wilt" then
+					item.Color = Color3.fromHex(cfg.wiltColor)
+				end
+			else
+				local base = saved[item]
+				if base then
+					item.Color = base.color
+					item.Transparency = base.transparency
+					item.Material = base.material
+				end
+			end
+		elseif item:IsA("Light") or (item:IsA("ParticleEmitter") and item.Name == "VaelthornGlint") then
+			(item :: any).Enabled = not spentNow
+		end
+	end
+	if node.prompt then
+		node.prompt.Enabled = not spentNow and model:GetAttribute("Available") ~= false
+	end
+	if spentNow then
+		timerLabel(node)
+	else
+		local anchor = model.PrimaryPart
+		local gui = anchor and anchor:FindFirstChild("VaelthornGatherTimer")
+		if gui then
+			gui:Destroy()
+		end
+	end
+end
+
+local function refreshSpent(node: Node)
+	showSpent(node, spentUntil(node.spot) ~= nil)
+end
+
+-- The glint of an ore or herb (P2): a few soft stars of its accent colour around its main part.
+local function addGlint(node: Node)
+	local anchor = node.model.PrimaryPart
+	if not anchor or anchor:FindFirstChild("VaelthornGlint") then
+		return
+	end
+	local cfg = GatherLooks.glint
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "VaelthornGlint"
+	e.Rate = cfg.rate
+	e.Lifetime = NumberRange.new(cfg.life[1], cfg.life[2])
+	e.Speed = NumberRange.new(cfg.lift / cfg.life[2], cfg.lift / cfg.life[1])
+	e.EmissionDirection = Enum.NormalId.Top
+	e.SpreadAngle = Vector2.new(25, 25)
+	e.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.35, cfg.size),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	e.Rotation = NumberRange.new(0, 90)
+	e.RotSpeed = NumberRange.new(-40, 40)
+	e.Color = ColorSequence.new(Color3.fromHex(node.kind.look.accent))
+	-- from the main part's surface (the big rock, the stem)
+	e.Shape = Enum.ParticleEmitterShape.Box
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	e.LightEmission = 1
+	e.LightInfluence = 0
+	if not Textures.particle(e, "star", 1) then
+		Textures.plainParticle(e)
+	end
+	e.Enabled = not shownSpent[node.model]
+	e.Parent = anchor
+end
+
+-- The warm outline of the nearest node in reach (P2), off while gathering.
+local outline: Highlight? = nil
+local function outlineOf(): Highlight
+	if outline and outline.Parent then
+		return outline
+	end
+	local cfg = GatherLooks.near
+	local h = Instance.new("Highlight")
+	h.Name = "VaelthornGatherNear"
+	h.FillColor = Color3.fromHex(cfg.color)
+	h.OutlineColor = Color3.fromHex(cfg.color)
+	h.FillTransparency = cfg.fill
+	h.OutlineTransparency = cfg.outline
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Enabled = false
+	h.Parent = Workspace
+	outline = h
+	return h
+end
+
+local function updateOutline()
+	local h = outlineOf()
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") or State.Get({ "gather" }) ~= nil then
+		h.Enabled = false
+		return
+	end
+	local reach = GatherNodes.RANGE + GatherLooks.near.reach
+	local best: Model? = nil
+	local bestDistance = reach
+	for model, node in nodeOf do
+		local anchor = model.PrimaryPart
+		if anchor and not shownSpent[model] and model:GetAttribute("Available") ~= false then
+			local d = ((anchor.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude
+			if d <= bestDistance and node.kind.category ~= "fishing" then
+				best, bestDistance = model, d
+			end
+		end
+	end
+	h.Adornee = best
+	h.Enabled = best ~= nil
+end
+
+-- Timers over spent nodes, nodes growing back, the outline.
+local function tick()
+	local now = Workspace:GetServerTimeNow()
+	for model in shownSpent do
+		local node = nodeOf[model]
+		if not node or not model.Parent then
+			shownSpent[model] = nil
+			continue
+		end
+		local untilTime = spentUntil(node.spot)
+		if not untilTime then
+			showSpent(node, false)
+			continue
+		end
+		local anchor = model.PrimaryPart
+		local gui = anchor and anchor:FindFirstChild("VaelthornGatherTimer")
+		local label = gui and gui:FindFirstChild("Label")
+		if label and label:IsA("TextLabel") then
+			label.Text = Text.now("gather.back", { t = GatherSpot.clock(GatherSpot.left(untilTime, now)) })
+		end
+	end
+	updateOutline()
+end
+
+-- The state `gatherSpent` changed: new spots go spent (our gather there just succeeded: the haul), gone ones whole.
+local function onSpent()
+	local list = State.Get({ "gatherSpent" })
+	local current: { [string]: number } = if type(list) == "table" then list else {}
+	local before = spentSeen
+	for spot, node in bySpot do
+		refreshSpent(node)
+		if before and current[spot] ~= nil and before[spot] ~= current[spot] then
+			GatherLookController.Haul(node.model, node.kind)
+		end
+	end
+	spentSeen = table.clone(current)
 end
 
 -- The rod and the cast (owner 2026-12-10) ------------------------------------------------------------------------
@@ -187,6 +380,8 @@ end
 
 -- owner 2026-12-10: without the rod in the hand the server takes it from the backpack first
 local function startFishing(uid: string, aim: Vector3?)
+	lastCast = { uid = uid, aim = aim, untilAt = 0 }
+	ContextActionService:UnbindAction(RECAST_ACTION)
 	task.spawn(function()
 		local ok, err, sessionId = Net.Invoke("StartFishing", uid, aim)
 		if ok then
@@ -218,10 +413,19 @@ local function castAtClick(screenPosition: Vector2): boolean
 		return false
 	end
 	if State.Get({ "fishing" }) ~= nil then
-		return true -- already fishing: the click is the minigame's
+		-- audit P5: a click on the water during the minigame counts as its press
+		if Fusion.peek(fishingPhase) == "bite" and pressSignal.press then
+			pressSignal.press()
+		end
+		return true
 	end
 	local flat = Vector3.new(1, 0, 1)
-	if ((hit.Position - root.Position) * flat).Magnitude > Fish.CAST_RANGE then
+	-- owner 2026-12-15: the rod in the hand sets the range (Data/Rods, FishingService attribute RodRange)
+	local character = Players.LocalPlayer.Character
+	local range = character and character:GetAttribute("RodRange")
+	if
+		((hit.Position - root.Position) * flat).Magnitude > (if type(range) == "number" then range else Fish.CAST_RANGE)
+	then
 		Toast.push(Text.now("fish.tooFar"), "warning")
 		return true
 	end
@@ -258,6 +462,11 @@ local function decorate(model: Instance)
 	if not kind or not anchor or anchor:FindFirstChild("VaelthornGather") then
 		return
 	end
+	local node: Node? = nil
+	local spot = model:GetAttribute("Spot")
+	if kind.category ~= "fishing" and type(spot) == "string" then
+		node = { model = model, kind = kind, spot = spot }
+	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "VaelthornGather"
 	Keybinds.bindPrompt(prompt, "interact")
@@ -271,7 +480,11 @@ local function decorate(model: Instance)
 		end
 		prompt.ActionText = Text.now(action)
 		prompt.ObjectText = Text.now(kind.nameKey)
-		prompt.Enabled = model:GetAttribute("Available") ~= false
+		if kind.category == "fishing" then
+			-- audit P7: the spot's level on its sign
+			prompt.ObjectText = Text.now("fish.spotLevel", { name = prompt.ObjectText, level = kind.level })
+		end
+		prompt.Enabled = model:GetAttribute("Available") ~= false and not shownSpent[model]
 	end
 	refresh()
 	model:GetAttributeChangedSignal("Available"):Connect(refresh)
@@ -280,6 +493,22 @@ local function decorate(model: Instance)
 		prompt.PromptShown:Connect(refresh) -- the rod may have come out since
 	end
 	prompt.Parent = anchor
+	if node then
+		node.prompt = prompt
+		nodeOf[model] = node
+		bySpot[node.spot] = node
+		addGlint(node)
+		refreshSpent(node)
+		model.AncestryChanged:Connect(function()
+			if not model.Parent and nodeOf[model] == node then
+				nodeOf[model] = nil
+				shownSpent[model] = nil
+				if bySpot[node.spot] == node then
+					bySpot[node.spot] = nil
+				end
+			end
+		end)
+	end
 	prompt.Triggered:Connect(function()
 		local uid = model:GetAttribute("Uid")
 		if type(uid) ~= "string" then
@@ -315,6 +544,33 @@ local function bindPress(enabled: boolean)
 	end
 end
 
+-- audit P5: after a catch Space / A casts at the same spot again for a few seconds (touch: a tap on the water).
+local function offerRecast()
+	local cast = lastCast
+	if not cast then
+		return
+	end
+	cast.untilAt = os.clock() + RECAST_SECONDS
+	ContextActionService:BindActionAtPriority(RECAST_ACTION, function(_, inputState)
+		if inputState ~= Enum.UserInputState.Begin then
+			return Enum.ContextActionResult.Pass
+		end
+		local now = lastCast
+		ContextActionService:UnbindAction(RECAST_ACTION)
+		if now and os.clock() <= now.untilAt and rodOut() and State.Get({ "fishing" }) == nil then
+			startFishing(now.uid, now.aim)
+			return Enum.ContextActionResult.Sink
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+	task.delay(RECAST_SECONDS, function()
+		if lastCast == cast and os.clock() >= cast.untilAt then
+			ContextActionService:UnbindAction(RECAST_ACTION)
+		end
+	end)
+	Toast.push(Text.now("fish.recast"), "info", 3)
+end
+
 local function onFinish(hits: number)
 	local sessionId = currentSession
 	bindPress(false)
@@ -325,11 +581,17 @@ local function onFinish(hits: number)
 	task.spawn(function()
 		local ok, err, result = Net.Invoke("FishingResult", sessionId, hits)
 		if ok and result then
-			Sounds.play("levelUp")
-			Toast.push(Text.now("fish.caught", { name = ItemText.name(result.fish) }), "success", 4)
+			Sounds.play("fishCatch")
+			-- owner 2026-12-15: a find (Data/Fish finds) says so; a chest find has no item of its own
+			if result.fish then
+				local n = tonumber(result.n) or 1
+				local name = ItemText.name(result.fish) .. (if n > 1 then ` ×{n}` else "")
+				Toast.push(Text.now(if result.find then "fish.found" else "fish.caught", { name = name }), "success", 4)
+			end
 			if result.chest then
 				Toast.push(Text.now("fish.chest", { gold = result.gold or 0 }), "success", 5)
 			end
+			offerRecast()
 		else
 			toastError(err)
 		end
@@ -342,9 +604,9 @@ local function onCancel()
 	Net.Send("CancelFishing")
 end
 
-function GatherController.OpenStonePicker(index: number, kind: string, sets: boolean?, map: string?)
+-- The Stone of Travel's picker (owner 2026-12-15: the only stone that picks; a boss dungeon is a place of its cave).
+function GatherController.OpenStonePicker(index: number, sets: boolean?, map: string?)
 	stoneIndex:set(index)
-	stoneKind:set(kind)
 	stoneSets:set(sets == true)
 	stoneShown:set(nil)
 	stoneMap:set(map)
@@ -354,6 +616,7 @@ end
 
 function GatherController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
+	GatherLookController = registry.Get("GatherLookController")
 	registry.Get("ClickMoveController").Claim(castAtClick)
 	-- an attack target puts the rod away (the weapon comes back)
 	local TargetController = registry.Get("TargetController")
@@ -380,7 +643,6 @@ function GatherController.Init(registry)
 		build = function(s)
 			return StonePicker(s, {
 				Index = stoneIndex,
-				Kind = stoneKind,
 				Sets = stoneSets,
 				Shown = stoneShown,
 				Map = stoneMap,
@@ -404,13 +666,15 @@ function GatherController.Start()
 		task.defer(decorate, instance)
 	end)
 
-	-- Mining / picking animation follows state `gather`.
-	scope:Observer(State.Value({ "gather" })):onChange(function()
-		local gather = State.Get({ "gather" })
-		if type(gather) == "table" then
-			startSwing(gather.category or "herb")
-		else
-			stopSwing()
+	-- 2026-12-15 (P1): this player's spent nodes; a timer loop for their labels, regrowth and the outline (P2)
+	scope:Observer(State.Value({ "gatherSpent" })):onChange(onSpent)
+	if State.HasSnapshot() then
+		onSpent()
+	end
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			tick()
 		end
 	end)
 
@@ -432,7 +696,7 @@ function GatherController.Start()
 		if sessionId ~= currentSession then
 			return
 		end
-		Sounds.play("levelUp")
+		Sounds.play("fishBite")
 		fishingParams:set(params)
 		fishingPhase:set("bite")
 		fishingRound:set(Fusion.peek(fishingRound) + 1)

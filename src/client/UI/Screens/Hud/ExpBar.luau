@@ -4,13 +4,17 @@
 -- HUD R02 (package `pasek`, audit hud.pasek P6): as wide as the action bar (Logic/HudZones `expBar`), ticks every 10%,
 -- the last gain as a bright stretch that fades over GAIN_FADE seconds, one plate on hover "Lv 37 · 63,4% · 12 340 /
 -- 19 460" (the tooltip; no second number on the bar), a gold flash of the whole bar at a level up (the medal with the
--- rewards is Hud/LevelUpBanner's, package `komunikaty`). The player may move, scale and hide it (HudSlots "expBar").
+-- rewards is UI/LevelUpCard's, start-R02). The player may move, scale and hide it (HudSlots "expBar").
+-- start-R02 (audit "start_wow" P5; merged 2026-12-16): a thin line over the bar's right end names the nearest level
+-- that brings something ("Poz. 5: Poczta"), the full list of that level under its tooltip; not on a touch screen. The
+-- bar clips its children, so the line is its sibling and follows the bar's place (moved by the player too).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Device = require(script.Parent.Parent.Parent.Device)
 local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
 local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -21,6 +25,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local WeeklyClock = require(script.Parent.Parent.Parent.WeeklyClock)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -38,7 +43,7 @@ local function number(scope: Scope, path: { string }): Fusion.Computed<number>
 	end)
 end
 
-local function ExpBar(scope: Scope, _props: {}?): Instance
+local function ExpBar(scope: Scope, _props: {}?): { Instance }
 	local level = number(scope, { "character", "level" })
 	local exp = number(scope, { "character", "exp" })
 	local need = scope:Computed(function(use): number
@@ -192,7 +197,81 @@ local function ExpBar(scope: Scope, _props: {}?): Instance
 		end)
 	)
 	HudSlots.bind(scope, "expBar", strip)
-	return bar
+
+	local place = scope:Value(UDim2.new())
+	local function follow()
+		local visible = strip.Visible
+		place:set(
+			if visible
+				then strip.Position + UDim2.new(strip.Size.X.Scale, strip.Size.X.Offset - 4, 0, -2)
+				else UDim2.new()
+		)
+	end
+	for _, property in { "Position", "Size", "Visible" } do
+		table.insert(scope, strip:GetPropertyChangedSignal(property):Connect(follow))
+	end
+	follow()
+	local nextUp = scope:Computed(function(use): Unlocks.Next?
+		return Unlocks.nextReward(use(level))
+	end)
+	local function nextNames(use: Fusion.Use, n: Unlocks.Next): { string }
+		local names: { string } = {}
+		for _, id in n.ids do
+			local e = Unlocks.get(id)
+			if e then
+				table.insert(names, `{e.icon} {Text.get(use, e.nameKey)}`)
+			end
+		end
+		if n.gift then
+			table.insert(names, `🎁 {Text.get(use, "hud.next.gift")}`)
+		end
+		return names
+	end
+	local barShown = scope:Value(strip.Visible)
+	table.insert(
+		scope,
+		strip:GetPropertyChangedSignal("Visible"):Connect(function()
+			barShown:set(strip.Visible)
+		end)
+	)
+	local nextLine = scope:New("TextLabel")({
+		Name = "NextReward",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = place,
+		Size = UDim2.fromOffset(0, 20),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Active = true,
+		Text = scope:Computed(function(use): string
+			local n = use(nextUp)
+			if n == nil then
+				return ""
+			end
+			local names = nextNames(use, n)
+			return Text.get(use, "hud.next", { level = n.level, what = names[1] or "" })
+		end),
+		Visible = scope:Computed(function(use): boolean
+			return use(nextUp) ~= nil and use(Device.Touch) ~= true and use(barShown)
+		end),
+		FontFace = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Brass.Bright,
+		TextStrokeColor3 = Theme.Shade,
+		TextStrokeTransparency = 0.5,
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+	Tooltip.attach(
+		scope,
+		nextLine :: GuiObject,
+		scope:Computed(function(use): string
+			local n = use(nextUp)
+			if n == nil then
+				return ""
+			end
+			return `{Text.get(use, "hud.next.info", { level = n.level })}\n{table.concat(nextNames(use, n), "\n")}`
+		end)
+	)
+	return { bar, nextLine }
 end
 
 return ExpBar

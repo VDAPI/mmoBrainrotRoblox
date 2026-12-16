@@ -1,10 +1,11 @@
 --!strict
 -- The wandering merchant's goods (S159w, docs/DESIGN.md §8b, Logic/WanderingMerchant): the visit on top (where he stands
--- and how long he stays, or when and where he comes next), the gold and the Hunter's Marks, the groups (gear,
--- materials, the caravan dye, consumables) and every offer of the visit's stock with its icon, price, the visit's limit
--- "n/max" and why it cannot be bought now (Logic/WanderingMerchant.canBuy: the server's own rule, `wanderer.error.*`).
--- Gear shows its slot and rarity: the base for the character's class and the bonus lines are rolled on purchase (asked
--- first). Buying works only next to him (the window opens from his dialog and closes when the player walks away).
+-- and how long he stays, or when and where he comes next), the gold and the Hunter's Marks, two groups (shops audit
+-- 2026-12-15 P5: the rarity and the gear, the supplies and the materials) and every offer of the visit's stock for the
+-- character's level with its icon, price, the visit's limit on the badge and why it cannot be bought now
+-- (Logic/WanderingMerchant.canBuy: the server's own rule, `wanderer.error.*`). The rarity of the stop (P2) is the first
+-- card, its icon in a gold frame. Gear shows its real item (P4: the visit's base for the class at the character's level)
+-- with the base stats in its tooltip; only the bonus lines are rolled on purchase (asked first). Buying works only next to him (the window opens from his dialog and closes when the player walks away).
 -- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/VendorShop
 -- like every NPC that sells items.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,6 +31,7 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 local WanderingMerchant = require(ReplicatedStorage.Shared.Logic.WanderingMerchant)
@@ -38,6 +40,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 type Use = Fusion.Use
 type Offer = WanderingMerchant.Offer
 type Visit = WanderingMerchant.Visit
+type ItemInstance = Types.ItemInstance
 
 export type Props = {
 	NpcId: Fusion.UsedAs<string?>, -- the NPC the player talks to (NpcController.Current)
@@ -48,19 +51,17 @@ local function slotKey(slot: string?): string
 	return if slot == "ring" then "slot.ring1" else `slot.{slot or "weapon"}`
 end
 
-local function rarityKey(rarity: number?): string
-	local def = Rarities.get(rarity or Rarities.UNIQUE)
-	return def.nameKey
-end
-
--- The shown name of an offer at a level ("Heroic: Helmet", "Large Healing Potion ×10", a dye's name).
-local function offerName(use: Use, offer: Offer, level: number, classId: string): string
+-- The shown name of an offer at a level (the gear's real item, "Large Healing Potion ×10", a dye's name); `item` is
+-- the gear's preview (Logic/WanderingMerchant.preview).
+local function offerName(use: Use, offer: Offer, level: number, classId: string, item: ItemInstance?): string
 	if offer.kind == "gear" then
-		return Text.get(
-			use,
-			"wanderer.gear",
-			{ rarity = Text.get(use, rarityKey(offer.rarity)), slot = Text.get(use, slotKey(offer.slot)) }
-		)
+		if item then
+			return ItemText.get(use, item.id)
+		end
+		return Text.get(use, "wanderer.gear", {
+			rarity = Text.get(use, Rarities.get(offer.rarity or Rarities.HEROIC).nameKey),
+			slot = Text.get(use, slotKey(offer.slot)),
+		})
 	elseif offer.kind == "dye" then
 		local def = if offer.id then Cosmetics.get(offer.id) else nil
 		return if def then Text.get(use, def.nameKey) else tostring(offer.id)
@@ -73,18 +74,22 @@ local function offerName(use: Use, offer: Offer, level: number, classId: string)
 	return if grant.n > 1 then Text.get(use, "huntshop.stack", { name = name, n = grant.n }) else name
 end
 
--- The card's icon: a random piece of gear in its rarity's colour (rolled on purchase), the dye, or the granted item's
--- slot (its tooltip with the stats).
-local function offerIcon(offer: Offer, level: number, classId: string): (s: Scope, size: number) -> Instance
-	return function(s: Scope, size: number): Instance
+-- The card's icon: the gear's item (its tooltip with the base stats), the dye, or the granted item's slot (its tooltip
+-- with the stats); the rarity of the stop in a gold frame (audit P2).
+local function offerIcon(
+	offer: Offer,
+	level: number,
+	classId: string,
+	item: ItemInstance?
+): (s: Scope, size: number) -> Instance
+	local function build(s: Scope, size: number): Instance
 		if offer.kind == "gear" then
-			return s:New("TextLabel")({
-				Size = UDim2.fromOffset(size, size),
-				BackgroundTransparency = 1,
-				Text = "▣",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Hero,
-				TextColor3 = ItemText.rarityName(offer.rarity or Rarities.UNIQUE, "paper"),
+			return ItemSlot(s, {
+				SlotId = `view:wanderer:{offer.key}`,
+				Item = item,
+				Size = size,
+				Placeholder = "▣",
+				TooltipCtx = { merchantOpen = false, hints = false },
 			})
 		elseif offer.kind == "dye" then
 			local def = if offer.id then Cosmetics.get(offer.id) else nil
@@ -101,6 +106,25 @@ local function offerIcon(offer: Offer, level: number, classId: string): (s: Scop
 			Item = if grant then ItemRoll.makeStack(grant.id, grant.n, `preview:{offer.key}`) else nil,
 			Size = size,
 			TooltipCtx = { merchantOpen = false, hints = false },
+		})
+	end
+	if not offer.rare then
+		return build
+	end
+	return function(s: Scope, size: number): Instance
+		return s:New("Frame")({
+			Name = "Rare",
+			Size = UDim2.fromOffset(size, size),
+			BackgroundTransparency = 1,
+			[Fusion.Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = Theme.Brass.Bright,
+					Thickness = 3,
+				}),
+				build(s, size),
+			},
 		})
 	end
 end
@@ -140,7 +164,7 @@ local function WanderingMerchantWindow(scope: Scope, props: Props): Fusion.Child
 		return if visit then visit.index else nil
 	end)
 
-	local function buy(offer: Offer, name: string, price: number, visit: Visit)
+	local function buy(offer: Offer, name: string, price: number)
 		if Fusion.peek(busy) then
 			return
 		end
@@ -149,7 +173,7 @@ local function WanderingMerchantWindow(scope: Scope, props: Props): Fusion.Child
 			local ok, err = Net.Invoke("WanderingMerchantBuy", offer.key, 1)
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("wanderer.bought", { name = name }), "success")
 				return true, nil
 			end
@@ -171,7 +195,7 @@ local function WanderingMerchantWindow(scope: Scope, props: Props): Fusion.Child
 			if offer.kind == "gear" then
 				-- owner 2026-10-31 (Data/Binding): gear for gold binds on equip, for marks on pickup
 				local bound = offer.currency == "marks"
-				local args = { level = WanderingMerchant.ilvlOf(visit.band, lvl) }
+				local args = { level = WanderingMerchant.ilvlOf(lvl) }
 				message ..= "\n" .. Text.now(
 					if bound then "wanderer.confirmGearBound.short" else "wanderer.confirmGear.short",
 					args
@@ -234,7 +258,6 @@ local function WanderingMerchantWindow(scope: Scope, props: Props): Fusion.Child
 		local ownedSet: { [string]: boolean } = if type(ownedMap) == "table" then ownedMap else {}
 		local here = use(props.NpcId) == Npcs.WANDERER.id
 		local waiting = use(busy)
-		local visit = WanderingMerchant.visit(index)
 		local buyer: WanderingMerchant.Buyer = {
 			level = lvl,
 			gold = use(gold) or 0,
@@ -242,18 +265,20 @@ local function WanderingMerchantWindow(scope: Scope, props: Props): Fusion.Child
 			bought = use(bought),
 			owned = ownedSet,
 		}
-		for _, offer in WanderingMerchant.stock(index) do
-			local price = WanderingMerchant.priceOf(offer, lvl, visit.band, classId)
-			local name = offerName(use, offer, lvl, classId)
+		for _, offer in WanderingMerchant.stock(index, lvl) do
+			local item = if offer.kind == "gear" then WanderingMerchant.preview(index, offer, lvl, classId) else nil
+			local price = WanderingMerchant.priceOf(offer, lvl, classId)
+			local name = offerName(use, offer, lvl, classId, item)
 			local isOwned = offer.kind == "dye" and offer.id ~= nil and ownedSet[offer.id] == true
-			local ok, err = WanderingMerchant.canBuy(offer, index, visit.band, buyer, classId, 1)
+			local ok, err = WanderingMerchant.canBuy(offer, index, buyer, classId, 1)
 			local n = WanderingMerchant.boughtAt(buyer.bought, index, offer.key)
-			local notes: { string } = { Text.get(use, "wanderer.limit", { n = n, max = offer.limit }) }
-			local gearLine: string? = nil
+			-- audit P5: the limit only on the badge; the note says what matters (the rarity, random bonuses, why not)
+			local notes: { string } = {}
+			if offer.rare then
+				table.insert(notes, Text.get(use, "wanderer.rare"))
+			end
 			if offer.kind == "gear" then
-				local line = Text.get(use, "wanderer.gearLevel", { level = WanderingMerchant.ilvlOf(visit.band, lvl) })
-				gearLine = line
-				table.insert(notes, line)
+				table.insert(notes, Text.get(use, "wanderer.randomBonuses"))
 			end
 			if isOwned then
 				table.insert(notes, Text.get(use, "huntshop.owned"))
@@ -261,20 +286,17 @@ local function WanderingMerchantWindow(scope: Scope, props: Props): Fusion.Child
 				local key = if err == "wanderer.error.level" then "wanderer.fromLevel" else err
 				table.insert(notes, VendorShop.red(Text.get(use, key, { level = offer.minLevel })))
 			end
-			local grant = if offer.kind == "gear" or offer.kind == "dye"
-				then nil
-				else WanderingMerchant.grant(offer, lvl, classId)
+			local slotIcon = offer.kind ~= "dye" and (offer.kind ~= "gear" or item ~= nil)
 			table.insert(out, {
 				Key = offer.key,
 				Group = offer.group :: string,
 				Name = name,
 				NameColor = if offer.kind == "gear"
-					then ItemText.rarityName(offer.rarity or Rarities.UNIQUE, "paper")
+					then ItemText.rarityName(offer.rarity or Rarities.HEROIC, "paper")
 					else nil,
 				Price = { currency = if offer.currency == "marks" then "huntmarks" else "gold", amount = price },
-				Icon = offerIcon(offer, lvl, classId),
-				Tip = if grant then nil else name,
-				TipDetails = gearLine,
+				Icon = offerIcon(offer, lvl, classId, item),
+				Tip = if slotIcon then nil else name,
 				Badge = if isOwned then "✓" else `{n}/{offer.limit}`,
 				Dim = isOwned or not ok,
 				Note = table.concat(notes, " · "),
@@ -285,7 +307,7 @@ local function WanderingMerchantWindow(scope: Scope, props: Props): Fusion.Child
 							Text = Text.get(use, "wanderer.buy"),
 							Disabled = not ok or not here or waiting,
 							Run = function()
-								buy(offer, name, price, visit)
+								buy(offer, name, price)
 							end,
 						},
 					},

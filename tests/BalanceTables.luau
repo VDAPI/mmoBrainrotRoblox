@@ -1813,7 +1813,7 @@ BalanceTables.TARGET_BUILDS = {
 	Warrior = { "berserker.fury", "guardian.defender", "guardian.loner", "standard.commander" },
 	Hunter = { "marksman.kingslayer", "trapper.poacher", "scout.partyHunter" },
 	Mage = { "destroyer.destroyerExp", "destroyer.destroyerBoss", "arcanist.arcanistBoss" },
-	Cleric = { "inquisitor.solo", "healer.dungeon", "healer.solo", "fortune.plunder" },
+	Cleric = { "slayer.solo", "healer.dungeon", "healer.solo", "fortune.plunder" },
 } :: { [string]: { string } }
 
 -- S86 (D10): the cause of a model / ROZWOJ difference above ~10% per target id, one phrase (docs/SESJE.md S86 has the
@@ -1970,7 +1970,7 @@ function BalanceTables.tablesPaths(): { Table }
 		row("B2 kości: ściana (bez rollDouble)", { { dice[1], "2" } })
 		row("B2 kości: ściana (rollDouble 30)", { { double[1], "2" } })
 		row("B2 koło: ściana (boost 50)", { { wheel[1], "2" } })
-		local inq = SkillModel.metrics(byKey("inquisitor.solo"), 45)
+		local inq = SkillModel.metrics(byKey("slayer.solo"), 45)
 		row("B3 Piętno Światła: udział w 1 cel 60 s L45", { { inq.shares.brandOfLight or 0, "%" } })
 		for _, L in { 45, 70, 100 } do
 			row(`B5 średnia Furia „Furia” L{L} (ROZWOJ 7,5)`, { { SkillModel.fury(L).furyMean, "2" } })
@@ -2621,6 +2621,774 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
+	-- Łowca A P6a (2026-12-15): the Hunter's tree in the Drzewka 2.0 model
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|T-SK2"] = {
+		before = 1.763306952,
+		after = 2.216857897,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.tracker|T-SK3"] = {
+		before = 1.49893512,
+		after = 1.242572411,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.tracker|T-SK2"] = {
+		before = 2.410609743,
+		after = 2.78070682,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|R1"] = {
+		before = 1.687719843,
+		after = 1.915400178,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.tracker|grupa 3 × 8 s"] = {
+		before = 559.147444958,
+		after = 486.825493296,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|DPS 1 cel 60 s"] = {
+		before = 88.412805385,
+		after = 99.040629345,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|T-SK3"] = {
+		before = 1.400706255,
+		after = 1.239127637,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|T-SK2"] = {
+		before = 2.437489359,
+		after = 2.701497217,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|T-SK3"] = {
+		before = 1.373364227,
+		after = 1.228174878,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|T-SK2"] = {
+		before = 1.708409977,
+		after = 1.888556766,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|DPS 1 cel 60 s"] = {
+		before = 200.512998694,
+		after = 179.558364327,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|grupa 3 × 8 s"] = {
+		before = 129.386749523,
+		after = 142.039052492,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|R1"] = {
+		before = 1.673060604,
+		after = 1.812900694,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|DPS 1 cel 60 s"] = {
+		before = 91.409953858,
+		after = 98.85389096,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|R1"] = {
+		before = 2.148387459,
+		after = 1.974692167,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|DPS 1 cel 60 s"] = {
+		before = 104.690154586,
+		after = 112.112043029,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|T-SK2"] = {
+		before = 2.340537379,
+		after = 2.499106067,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|T-SK2"] = {
+		before = 2.140504206,
+		after = 2.013774979,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.tracker|DPS 1 cel 60 s"] = {
+		before = 332.874832387,
+		after = 313.216458982,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|grupa 3 × 8 s"] = {
+		before = 154.00609575,
+		after = 145.013645596,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|T-SK3"] = {
+		before = 1.43108015,
+		after = 1.353391221,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|T-SK3"] = {
+		before = 1.269557279,
+		after = 1.202910285,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|T-SK3"] = {
+		before = 1.277566028,
+		after = 1.343205406,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|DPS 1 cel 60 s"] = {
+		before = 382.079137709,
+		after = 362.886745092,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|T-SK3"] = {
+		before = 1.266473132,
+		after = 1.203651004,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|grupa 3 × 8 s"] = {
+		before = 314.337288069,
+		after = 329.228805057,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|grupa 3 × 8 s"] = {
+		before = 133.578903359,
+		after = 139.3712359,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.partyHunter|T-SK2"] = {
+		before = 2.261320327,
+		after = 2.350514053,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.partyHunter|DPS 1 cel 60 s"] = {
+		before = 338.15394055,
+		after = 324.960765187,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter base|DPS 1 cel 60 s"] = {
+		before = 392.453060559,
+		after = 378.539564404,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|grupa 3 × 8 s"] = {
+		before = 312.434067574,
+		after = 301.696985884,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.tracker|R1"] = {
+		before = 2.151118617,
+		after = 2.223044578,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter base|grupa 3 × 8 s"] = {
+		before = 647.422269468,
+		after = 628.483709629,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.555760279,
+		after = 1.597950866,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter trapper.poacher|para HP"] = {
+		before = 1.555760279,
+		after = 1.597950866,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 15|DPS 1 cel 60 s"] = {
+		before = 237.851260577,
+		after = 231.498080714,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.624389543,
+		after = 0.64103892,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.624389543,
+		after = 0.64103892,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.624389543,
+		after = 0.64103892,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.624389543,
+		after = 0.64103892,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.64639965,
+		after = 1.690268463,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter trapper.poacher|para HP"] = {
+		before = 1.64639965,
+		after = 1.690268463,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.659950654,
+		after = 0.677249314,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.659950654,
+		after = 0.677249314,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.659950654,
+		after = 0.677249314,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.659950654,
+		after = 0.677249314,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|DPS 1 cel 60 s"] = {
+		before = 206.659326029,
+		after = 201.271168249,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|R1"] = {
+		before = 2.111703641,
+		after = 2.05766496,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|DPS 1 cel 60 s"] = {
+		before = 393.371793234,
+		after = 383.42400785,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|grupa 3 × 8 s"] = {
+		before = 576.521049305,
+		after = 561.94169266,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|grupa 3 × 8 s"] = {
+		before = 609.32692833,
+		after = 593.917959981,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.partyHunter|grupa 3 × 8 s"] = {
+		before = 544.504916923,
+		after = 530.993834725,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 15|grupa 3 × 8 s"] = {
+		before = 364.196110284,
+		after = 355.486198432,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|DPS 1 cel 60 s"] = {
+		before = 229.358844864,
+		after = 224.191072204,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|DPS 1 cel 60 s"] = {
+		before = 223.584506226,
+		after = 218.546837419,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|grupa 3 × 8 s"] = {
+		before = 334.223907584,
+		after = 326.693379721,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|grupa 3 × 8 s"] = {
+		before = 339.372588685,
+		after = 331.726053902,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|DPS 1 cel 60 s"] = {
+		before = 101.805976662,
+		after = 99.524978905,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|DPS 1 cel 60 s"] = {
+		before = 115.619089506,
+		after = 113.028604228,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|grupa 3 × 8 s"] = {
+		before = 149.133920431,
+		after = 145.792523893,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|grupa 3 × 8 s"] = {
+		before = 149.133920431,
+		after = 145.792523893,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 marksman.kingslayer|1 na 1 s"] = {
+		before = 5.853840953,
+		after = 5.976943384,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 scout.partyHunter|1 na 1 s"] = {
+		before = 5.853840953,
+		after = 5.976943384,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.partyHunter|R1"] = {
+		before = 2.121599411,
+		after = 2.163149653,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 trapper.poacher|1 na 1 s"] = {
+		before = 5.995233454,
+		after = 6.103447061,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|1 na 1 s"] = {
+		before = 6.154241243,
+		after = 6.264709507,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|1 na 1 s"] = {
+		before = 6.154241243,
+		after = 6.264709507,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|1 na 1 s"] = {
+		before = 6.154241243,
+		after = 6.264709507,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 20.890474464,
+		after = 21.265457235,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 20.890474464,
+		after = 21.265457235,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 20.890474464,
+		after = 21.265457235,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 21.99182591,
+		after = 22.386577874,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 21.99182591,
+		after = 22.386577874,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 21.99182591,
+		after = 22.386577874,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|Elita s"] = {
+		before = 21.99182591,
+		after = 22.386577874,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|Elita s"] = {
+		before = 21.99182591,
+		after = 22.386577874,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|Elita s"] = {
+		before = 21.99182591,
+		after = 22.386577874,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 22.225143857,
+		after = 22.622968627,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 22.225143857,
+		after = 22.622968627,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 22.225143857,
+		after = 22.622968627,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 21.89215578,
+		after = 22.28291899,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 21.89215578,
+		after = 22.28291899,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 21.89215578,
+		after = 22.28291899,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 23.044698891,
+		after = 23.456034376,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 23.044698891,
+		after = 23.456034376,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 23.044698891,
+		after = 23.456034376,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 23.044698891,
+		after = 23.456034376,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 23.044698891,
+		after = 23.456034376,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 23.044698891,
+		after = 23.456034376,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 22.894799502,
+		after = 23.302305024,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|Elita s"] = {
+		before = 23.285087334,
+		after = 23.699539606,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|1 na 1 s"] = {
+		before = 6.325130461,
+		after = 6.437711731,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 24.138846211,
+		after = 24.567274595,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 24.026806017,
+		after = 24.452028627,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 24.448779009,
+		after = 24.88146963,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 25.442531696,
+		after = 25.891517549,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 24.988613855,
+		after = 25.429589394,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 26.930939968,
+		after = 27.403446712,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter marksman.kingslayer|pojedyncza s"] = {
+		before = 28.754727669,
+		after = 29.259233,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|Elita s"] = {
+		before = 26.930939968,
+		after = 27.403446712,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|1 na 1 s"] = {
+		before = 6.75115709,
+		after = 6.869606994,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 10|grupa 3 × 8 s"] = {
+		before = 149.701862537,
+		after = 147.133938801,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 10|DPS 1 cel 60 s"] = {
+		before = 117.755045601,
+		after = 115.735124328,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|R1"] = {
+		before = 1.842807607,
+		after = 1.873936711,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter scout.partyHunter|para HP"] = {
+		before = 1.571480242,
+		after = 1.597950866,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter scout.partyHunter|para HP"] = {
+		before = 1.662344782,
+		after = 1.690268463,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.630739162,
+		after = 0.64103892,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.630739162,
+		after = 0.64103892,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.666383133,
+		after = 0.677249314,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.666383133,
+		after = 0.677249314,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|grupa 3 × 8 s"] = {
+		before = 314.646624737,
+		after = 309.855136668,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|R1"] = {
+		before = 2.115553698,
+		after = 2.085961965,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 23.009457385,
+		after = 23.302305024,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 23.009457385,
+		after = 23.302305024,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|Elita s"] = {
+		before = 23.40169979,
+		after = 23.699539606,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|Elita s"] = {
+		before = 23.40169979,
+		after = 23.699539606,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|1 na 1 s"] = {
+		before = 6.356806916,
+		after = 6.437711731,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|1 na 1 s"] = {
+		before = 6.356806916,
+		after = 6.437711731,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 24.259885861,
+		after = 24.567274595,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 24.259885861,
+		after = 24.567274595,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poacher|EHP"] = {
+		before = 35.47937527,
+		after = 35.083145451,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|EHP"] = {
+		before = 35.47937527,
+		after = 35.083145451,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter base|maks. HP"] = {
+		before = 1123,
+		after = 1112,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|maks. HP"] = {
+		before = 1123,
+		after = 1112,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|maks. HP"] = {
+		before = 1123,
+		after = 1112,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|maks. HP"] = {
+		before = 921,
+		after = 912,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|maks. HP"] = {
+		before = 921,
+		after = 912,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 10|maks. HP"] = {
+		before = 644,
+		after = 638,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poacher|maks. HP"] = {
+		before = 1183,
+		after = 1172,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|maks. HP"] = {
+		before = 1183,
+		after = 1172,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 15|maks. HP"] = {
+		before = 884,
+		after = 876,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|maks. HP"] = {
+		before = 884,
+		after = 876,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|maks. HP"] = {
+		before = 884,
+		after = 876,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|maks. HP"] = {
+		before = 668,
+		after = 662,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|maks. HP"] = {
+		before = 668,
+		after = 662,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|grupa 3 × 8 s"] = {
+		before = 323.625977415,
+		after = 326.082783914,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 24.269281519,
+		after = 24.452028627,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 24.269281519,
+		after = 24.452028627,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 24.69551301,
+		after = 24.88146963,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 24.69551301,
+		after = 24.88146963,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 25.699618835,
+		after = 25.891517549,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 25.699618835,
+		after = 25.891517549,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter scout.partyHunter|pojedyncza s"] = {
+		before = 25.241114327,
+		after = 25.429589394,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter trapper.poacher|pojedyncza s"] = {
+		before = 25.241114327,
+		after = 25.429589394,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|T-SK3"] = {
+		before = 1.374831156,
+		after = 1.365331012,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|fazy tarczy s"] = {
+		before = 36.488900072,
+		after = 36.72467089,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|3 graczy HP"] = {
+		before = 0.830485532,
+		after = 0.835416254,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Kotwica L20 (S91)|Hunter base|T-SK2"] = {
+		before = 2.639189549,
+		after = 2.654817979,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|fazy tarczy s"] = {
+		before = 29.855724806,
+		after = 30.363805863377323,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień, Leczenie +12 %",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
+		before = 9.524335693,
+		after = 9.772786176,
+		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
+		before = 9.497986837,
+		after = 9.745748466,
+		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
+	},
+	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
+	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
+		before = 129.9929034,
+		after = 64.99645171,
+		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
+	},
+	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
+	["Grimrok w modelu S83 / S87 (S91)|1|fazy tarczy s"] = {
+		before = 129.9929034,
+		after = 64.99645171,
+		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
+	},
 	["1 na 1 z potworem na poziomie gracza|10|Kapłan HP"] = {
 		before = 0.1156774216,
 		after = 0.1107386386,
@@ -3076,6 +3844,56 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 100,
 		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
 	},
+	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
+		before = 0.5047823277,
+		after = 0.5865552161,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
+		before = 9.897692701,
+		after = 11.50108267,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
+		before = 0.8899157903,
+		after = 1.064518782,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
+		before = 17.44932922,
+		after = 20.87291729,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
+		before = 1.161937798,
+		after = 1.408101183,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
+		before = 22.78309408,
+		after = 27.60982712,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
+		before = 0.07201092668,
+		after = 0.077435427,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
+		before = 1.411978955,
+		after = 1.518341706,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
+		before = 0.2231985964,
+		after = 0.2463300172,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
+		before = 4.376443066,
+		after = 4.830000338,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
 	["Drop: poziom przedmiotów i rzadkości|10|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.9382789353,
 		after = 0.9588741033,
@@ -3143,13 +3961,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|3 graczy HP"] = {
 		before = 0.8747315094,
-		after = 0.8364647177,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.841370447,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|4 graczy HP"] = {
 		before = 0.7172019267,
-		after = 0.6858383157,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6933630065633739,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|solo HP"] = {
 		before = 2.920714246,
@@ -3183,13 +4001,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|3 graczy HP"] = {
 		before = 0.8214145065,
-		after = 0.7808138191,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.785495585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|4 graczy HP"] = {
 		before = 0.6776434079,
-		after = 0.6441619093,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.651275913881144,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|solo HP"] = {
 		before = 2.784651274,
@@ -3223,13 +4041,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|3 graczy HP"] = {
 		before = 0.8266900937,
-		after = 0.7927953881,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.797367838,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|4 graczy HP"] = {
 		before = 0.6738562797,
-		after = 0.6462400536,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6535114020542858,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|solo HP"] = {
 		before = 2.784689047,
@@ -3263,13 +4081,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|3 graczy HP"] = {
 		before = 0.7535008429,
-		after = 0.7172914935,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.721505536,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|4 graczy HP"] = {
 		before = 0.6196180915,
-		after = 0.5898562185,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5962189798990609,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|solo HP"] = {
 		before = 2.566150112,
@@ -3303,13 +4121,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|3 graczy HP"] = {
 		before = 0.8062829721,
-		after = 0.7732137991,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.777847316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|4 graczy HP"] = {
 		before = 0.6653157714,
-		after = 0.6379701854,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.645010874977616,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|solo HP"] = {
 		before = 2.731231687,
@@ -3343,13 +4161,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|3 graczy HP"] = {
 		before = 0.8753602115,
-		after = 0.8395016351,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.844420749,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|4 graczy HP"] = {
 		before = 0.7158109719,
-		after = 0.6864999057,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6941217019646884,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|solo HP"] = {
 		before = 2.919752018,
@@ -3383,13 +4201,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|3 graczy HP"] = {
 		before = 0.9420791888,
-		after = 0.9126479556,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.917875812,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|4 graczy HP"] = {
 		before = 0.7642189385,
-		after = 0.7403534106,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7488865447260535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|solo HP"] = {
 		before = 3.097058585,
@@ -3423,13 +4241,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|3 graczy HP"] = {
 		before = 0.8291506551,
-		after = 0.8030279329,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.807707311,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|4 graczy HP"] = {
 		before = 0.6778897382,
-		after = 0.656485595,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6637909458602377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|solo HP"] = {
 		before = 2.75234678,
@@ -3483,13 +4301,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|3 graczy HP"] = {
 		before = 0.949233449,
-		after = 0.915806311,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.921032974,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|4 graczy HP"] = {
 		before = 0.7691883699,
-		after = 0.7421122364,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7507072388139937,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|solo HP"] = {
 		before = 3.147549106,
@@ -3523,13 +4341,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|3 graczy HP"] = {
 		before = 0.9400423952,
-		after = 0.9196445523,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.924809515,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|4 graczy HP"] = {
 		before = 0.7569214611,
-		after = 0.7404587091,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7492921096151299,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|solo HP"] = {
 		before = 3.056082042,
@@ -3633,18 +4451,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|para HP"] = {
 		before = 1.511414558,
-		after = 1.456056817,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4988323506032581,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5945026413,
-		after = 0.5724511544,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5889821094269789,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.8237306204,
-		after = 0.7933525701,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.8164446697210488,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|para HP"] = {
 		before = 1.55215897,
@@ -3661,20 +4479,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.8145412667,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|para HP"] = {
 		before = 1.463843556,
-		after = 1.410230971,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4988323506032581,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5761084932,
-		after = 0.5547413811,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5889821094269789,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7980422589,
-		after = 0.7686137787,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.8164446697210488,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric|para HP"] = {
 		before = 1.555819084,
@@ -3693,48 +4511,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.918748689,
-		after = 1.992467305,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.026023142,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.7654015066,
-		after = 0.7949935485,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.808059375,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 1.053738302,
-		after = 1.094361988,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.112550316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter scout.partyHunter|para HP"] = {
 		before = 1.93717448,
-		after = 2.011601914,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.026023142,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.7725740901,
-		after = 0.8024440995,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.808059375,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 1.063724188,
-		after = 1.104733553,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.112550316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter trapper.poacher|para HP"] = {
 		before = 1.918637322,
-		after = 1.992370254,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.026023142,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.7651345603,
-		after = 0.794725845,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.808059375,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 1.053510251,
-		after = 1.094136947,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.112550316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter|para HP"] = {
 		before = 1.951061492,
@@ -3858,18 +4676,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|para HP"] = {
 		before = 1.456995675,
-		after = 1.399380895,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|pojedyncza HP"] = {
-		before = 0.5732540326,
-		after = 0.5502945133,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4655250890937168,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7941894434,
-		after = 0.7625661089,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7982693666158214,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|para HP"] = {
 		before = 1.522279175,
@@ -3886,20 +4699,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7964089973,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|para HP"] = {
 		before = 1.435844418,
-		after = 1.379067427,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.4655250890937168,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5650769278,
-		after = 0.5424459535,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5758507924565229,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7827688002,
-		after = 0.7516013219,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7982693666158214,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric|para HP"] = {
 		before = 1.525867859,
@@ -3918,48 +4731,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.865930165,
-		after = 1.935480899,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.986160793,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.7444770161,
-		after = 0.7724038669,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.792351984,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 1.024840303,
-		after = 1.063173125,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.090804187,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter scout.partyHunter|para HP"] = {
 		before = 1.892000325,
-		after = 1.962507087,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.986160793,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.754834735,
-		after = 0.7831423205,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.792351984,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 1.039126132,
-		after = 1.077983512,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.090804187,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter trapper.poacher|para HP"] = {
 		before = 1.874827581,
-		after = 1.944710389,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.986160793,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.7479400923,
-		after = 0.7759971682,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.792351984,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 1.029661964,
-		after = 1.068175473,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.090804187,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter|para HP"] = {
 		before = 1.914803177,
@@ -4098,18 +4911,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|para HP"] = {
 		before = 1.347890149,
-		after = 1.28679752,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5305057842,
-		after = 0.5061429418,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7348518754,
-		after = 0.7013065863,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7465260715464304,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|para HP"] = {
 		before = 1.432304591,
@@ -4126,20 +4939,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7447884906,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|para HP"] = {
 		before = 1.351057747,
-		after = 1.289821289,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5317297724,
-		after = 0.5073105265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7365617661,
-		after = 0.7029382173,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7465260715464304,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric|para HP"] = {
 		before = 1.435677878,
@@ -4158,48 +4971,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.755948554,
-		after = 1.8178991,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.7012934045,
-		after = 0.7261947343,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.9649571918,
-		after = 0.9991208258,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.025665139,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter scout.partyHunter|para HP"] = {
 		before = 1.772948912,
-		after = 1.835483898,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.7081267828,
-		after = 0.7332630309,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.974332315,
-		after = 1.008818248,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.025665139,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter trapper.poacher|para HP"] = {
 		before = 1.755948554,
-		after = 1.8178991,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.7012934045,
-		after = 0.7261947343,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.9649571918,
-		after = 0.9991208258,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.025665139,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter|para HP"] = {
 		before = 1.802972617,
@@ -4338,18 +5151,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|para HP"] = {
 		before = 1.3308309,
-		after = 1.286257312,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3238312421145606,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5243945555,
-		after = 0.5065945506,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5210996235530426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7260036416,
-		after = 0.701510241,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7217825281934221,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|para HP"] = {
 		before = 1.366504971,
@@ -4366,20 +5179,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7201115527,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|para HP"] = {
 		before = 1.289179758,
-		after = 1.246003995,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3238312421145606,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5083069628,
-		after = 0.4910551245,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5210996235530426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.7035251616,
-		after = 0.6797923422,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.7217825281934221,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric|para HP"] = {
 		before = 1.369709611,
@@ -4398,48 +5211,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.802325062,
-		after = 1.876330738,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.907720514,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.7198020933,
-		after = 0.7495589749,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.761773579,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.9904328354,
-		after = 1.031251916,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.048260312,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter scout.partyHunter|para HP"] = {
 		before = 1.819588777,
-		after = 1.894304373,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.907720514,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.7265177167,
-		after = 0.7565529982,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.761773579,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.9997854817,
-		after = 1.040990842,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.048260312,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter trapper.poacher|para HP"] = {
 		before = 1.801103726,
-		after = 1.875080782,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.907720514,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.7190868222,
-		after = 0.7488252145,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.761773579,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.989591048,
-		after = 1.030389106,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.048260312,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter|para HP"] = {
 		before = 1.832475009,
@@ -4563,18 +5376,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|para HP"] = {
 		before = 1.305689721,
-		after = 1.257643375,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.2943899917641224,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5142274923,
-		after = 0.4950432187,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5092220852674925,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.7120930495,
-		after = 0.6856932577,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.70551406189165,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|para HP"] = {
 		before = 1.340698311,
@@ -4591,20 +5404,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7038803006,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|para HP"] = {
 		before = 1.26481556,
-		after = 1.218276366,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.2943899917641224,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.4984464942,
-		after = 0.4798532607,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5092220852674925,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.6900387606,
-		after = 0.6644590369,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.70551406189165,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric|para HP"] = {
 		before = 1.34384317,
@@ -4623,48 +5436,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.719750273,
-		after = 1.785981719,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.815883206,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.6874539259,
-		after = 0.7141098226,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.725744181,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.9455280127,
-		after = 0.9820777968,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.998278938,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter scout.partyHunter|para HP"] = {
 		before = 1.736167798,
-		after = 1.803032501,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.815883206,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.6938398722,
-		after = 0.7207441053,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.725744181,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.9544218535,
-		after = 0.9913162043,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.998278938,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter trapper.poacher|para HP"] = {
 		before = 1.719514239,
-		after = 1.785755011,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.815883206,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.6871390092,
-		after = 0.7137921919,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.725744181,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.9452328166,
-		after = 0.9817828966,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.998278938,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter|para HP"] = {
 		before = 1.748541234,
@@ -4786,21 +5599,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.893573092,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|para HP"] = {
-		before = 1.202761161,
-		after = 1.150803379,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|pojedyncza HP"] = {
-		before = 0.4739004047,
-		after = 0.4531366121,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|spotkanie HP"] = {
-		before = 0.6561155937,
-		after = 0.627553304,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|para HP"] = {
 		before = 1.256303209,
 		after = 1.202027338,
@@ -4816,20 +5614,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6551726206,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|para HP"] = {
 		before = 1.185414026,
-		after = 1.134207284,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.204843158122194,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.4672067024,
-		after = 0.4467374352,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.47397344783248685,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.6467585333,
-		after = 0.6186048975,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6566908754049137,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric|para HP"] = {
 		before = 1.259246456,
@@ -4848,48 +5646,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.599414732,
-		after = 1.65750638,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.702463732,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.640036235,
-		after = 0.6634441212,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.681168283,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.8798808594,
-		after = 0.9119596858,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.936492145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter scout.partyHunter|para HP"] = {
 		before = 1.62331435,
-		after = 1.682257982,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.702463732,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.6495594266,
-		after = 0.6733076221,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.681168283,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.8929981574,
-		after = 0.9255452121,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.936492145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter trapper.poacher|para HP"] = {
 		before = 1.606971227,
-		after = 1.665337789,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.702463732,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.6429748361,
-		after = 0.6664905318,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.681168283,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.8839739338,
-		after = 0.916202346,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.936492145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter|para HP"] = {
 		before = 1.642810999,
@@ -5028,18 +5826,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|para HP"] = {
 		before = 1.347890149,
-		after = 1.28679752,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5305057842,
-		after = 0.5061429418,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.5305057842,
-		after = 0.5061429418,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|para HP"] = {
 		before = 1.432304591,
@@ -5056,20 +5854,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.537258316,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|para HP"] = {
 		before = 1.351057747,
-		after = 1.289821289,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.370599132479017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5317297724,
-		after = 0.5073105265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5317297724,
-		after = 0.5073105265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5385017179022348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric|para HP"] = {
 		before = 1.435677878,
@@ -5088,48 +5886,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.755948554,
-		after = 1.8178991,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.7012934045,
-		after = 0.7261947343,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.7012934045,
-		after = 0.7261947343,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter scout.partyHunter|para HP"] = {
 		before = 1.772948912,
-		after = 1.835483898,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.7081267828,
-		after = 0.7332630309,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.7081267828,
-		after = 0.7332630309,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter trapper.poacher|para HP"] = {
 		before = 1.755948554,
-		after = 1.8178991,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.7012934045,
-		after = 0.7261947343,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.7012934045,
-		after = 0.7261947343,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.745364172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter|para HP"] = {
 		before = 1.802972617,
@@ -5268,18 +6066,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|para HP"] = {
 		before = 1.327425992,
-		after = 1.264413533,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.346619157587798,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.522278901,
-		after = 0.4971521265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.522278901,
-		after = 0.4971521265,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|para HP"] = {
 		before = 1.410414162,
@@ -5296,20 +6094,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5276624866,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|para HP"] = {
 		before = 1.330545848,
-		after = 1.267385019,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.346619157587798,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5234840911,
-		after = 0.4982991325,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5234840911,
-		after = 0.4982991325,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5288838355998585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric|para HP"] = {
 		before = 1.413736231,
@@ -5328,48 +6126,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.682952835,
-		after = 1.739223968,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.785025344,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.6727049631,
-		after = 0.6953427041,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.713380966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.6727049631,
-		after = 0.6953427041,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.713380966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter scout.partyHunter|para HP"] = {
 		before = 1.698495023,
-		after = 1.755272451,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.785025344,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.6789575476,
-		after = 0.7017989701,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.713380966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.6789575476,
-		after = 0.7017989701,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.713380966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter trapper.poacher|para HP"] = {
 		before = 1.682952835,
-		after = 1.739223968,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.785025344,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.6727049631,
-		after = 0.6953427041,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.713380966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.6727049631,
-		after = 0.6953427041,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.713380966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter|para HP"] = {
 		before = 1.727284174,
@@ -5508,18 +6306,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|para HP"] = {
 		before = 1.311463752,
-		after = 1.247573046,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3286661704951592,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|para HP"] = {
 		before = 1.393436483,
@@ -5536,20 +6334,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5206179883,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|para HP"] = {
 		before = 1.311463752,
-		after = 1.247573046,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.3286661704951592,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5160036618,
-		after = 0.4905243627,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5218226551356875,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric|para HP"] = {
 		before = 1.396717903,
@@ -5568,48 +6366,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.65471857,
-		after = 1.708798267,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.75536854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.6615651875,
-		after = 0.6833268333,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.701681204,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.6615651875,
-		after = 0.6833268333,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.701681204,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter scout.partyHunter|para HP"] = {
 		before = 1.671433967,
-		after = 1.726045813,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.75536854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.6682914558,
-		after = 0.6902672383,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.701681204,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.6682914558,
-		after = 0.6902672383,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.701681204,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter trapper.poacher|para HP"] = {
 		before = 1.65471857,
-		after = 1.708798267,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.75536854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.6615651875,
-		after = 0.6833268333,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.701681204,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.6615651875,
-		after = 0.6833268333,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.701681204,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter|para HP"] = {
 		before = 1.699827622,
@@ -5776,20 +6574,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5769089605,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|para HP"] = {
 		before = 1.417143609,
-		after = 1.38245324,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.469137579858202,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5585957643,
-		after = 0.5447461895,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5782394808589335,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5585957643,
-		after = 0.5447461895,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5782394808589335,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric|para HP"] = {
 		before = 1.506007353,
@@ -5808,18 +6606,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.971464539,
-		after = 2.061582274,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.096002105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.7860485096,
-		after = 0.8222223659,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.835618426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.7860485096,
-		after = 0.8222223659,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.835618426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter scout.partyHunter|para HP"] = {
 		before = 2.000114889,
@@ -5838,18 +6636,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter trapper.poacher|para HP"] = {
 		before = 1.980911156,
-		after = 2.071485825,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.096002105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.7894892698,
-		after = 0.8258345253,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.835618426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.7894892698,
-		after = 0.8258345253,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.835618426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter|para HP"] = {
 		before = 2.004377831,
@@ -5973,18 +6771,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|para HP"] = {
 		before = 1.398557408,
-		after = 1.351710898,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.391273676014277,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5505536574,
-		after = 0.5318623106,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.5505536574,
-		after = 0.5318623106,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|para HP"] = {
 		before = 1.436119764,
@@ -6001,20 +6799,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.5458762714,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|para HP"] = {
 		before = 1.354701604,
-		after = 1.309326909,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.391273676014277,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.5336145228,
-		after = 0.5155003579,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.5336145228,
-		after = 0.5155003579,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.5471351602909315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric|para HP"] = {
 		before = 1.439494031,
@@ -6033,48 +6831,48 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter marksman.kingslayer|para HP"] = {
 		before = 1.833359888,
-		after = 1.90864178,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.940601751,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.7318747095,
-		after = 0.7621320681,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.77456855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.7318747095,
-		after = 0.7621320681,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.77456855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter scout.partyHunter|para HP"] = {
 		before = 1.850937198,
-		after = 1.926941906,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.940601751,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.7387123221,
-		after = 0.7692531377,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.77456855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.7387123221,
-		after = 0.7692531377,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.77456855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter trapper.poacher|para HP"] = {
 		before = 1.832133213,
-		after = 1.907386639,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.940601751,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.7311563556,
-		after = 0.7613952851,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.77456855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.7311563556,
-		after = 0.7613952851,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.77456855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter|para HP"] = {
 		before = 1.864057509,
@@ -6286,20 +7084,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6043298865,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|para HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|para HP"] = {
 		before = 1.485611049,
-		after = 1.4492415,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.540278892368113,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|pojedyncza HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|pojedyncza HP"] = {
 		before = 0.585060065,
-		after = 0.5705519884,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6057272219668474,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|spotkanie HP"] = {
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|spotkanie HP"] = {
 		before = 0.585060065,
-		after = 0.5705519884,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6057272219668474,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric|para HP"] = {
 		before = 1.578937289,
@@ -6318,18 +7116,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter marksman.kingslayer|para HP"] = {
 		before = 2.098503692,
-		after = 2.194436387,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.231187161,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter marksman.kingslayer|pojedyncza HP"] = {
 		before = 0.8354744194,
-		after = 0.8739286521,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.888231905,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter marksman.kingslayer|spotkanie HP"] = {
 		before = 0.8354744194,
-		after = 0.8739286521,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.888231905,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter scout.partyHunter|para HP"] = {
 		before = 2.12909427,
@@ -6348,18 +7146,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter trapper.poacher|para HP"] = {
 		before = 2.108650512,
-		after = 2.205073776,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.231187161,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter trapper.poacher|pojedyncza HP"] = {
 		before = 0.8391837611,
-		after = 0.8778225832,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.888231905,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter trapper.poacher|spotkanie HP"] = {
 		before = 0.8391837611,
-		after = 0.8778225832,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.888231905,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter|para HP"] = {
 		before = 2.133645902,
@@ -7041,35 +7839,35 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.319541947,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|1 na 1 HP"] = {
 		before = 0.109925583,
-		after = 0.105236692,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.11073863859646989,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|grupa 4 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|grupa 4 HP"] = {
 		before = 0.6206387749,
-		after = 0.59474763,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6301459438322445,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|grupa średnio HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|grupa średnio HP"] = {
 		before = 0.3160941175,
-		after = 0.302832367,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3202331945907603,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|1 na 1 HP"] = {
 		before = 0.1089105408,
-		after = 0.1025317717,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10660716825861756,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|grupa 4 HP"] = {
 		before = 0.6208361273,
-		after = 0.5853580846,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.6116653914087806,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|grupa średnio HP"] = {
 		before = 0.3153506811,
-		after = 0.2972163829,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.31013817040126357,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|1 na 1 HP"] = {
 		before = 0.1130186941,
@@ -7086,35 +7884,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.3094648622,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 slayer.solo|1 na 1 HP"] = {
 		before = 0.1075795366,
-		after = 0.1012801813,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|grupa 4 HP"] = {
-		before = 0.6122645549,
-		after = 0.5772788774,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|grupa średnio HP"] = {
-		before = 0.3111380883,
-		after = 0.2932479874,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10660716825861756,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|1 na 1 HP"] = {
 		before = 0.1071043974,
-		after = 0.1003650997,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|grupa 4 HP"] = {
-		before = 0.6111914863,
-		after = 0.5736896475,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10586335022868418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|grupa średnio HP"] = {
 		before = 0.3103630505,
-		after = 0.2911970447,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.30864417020384805,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|1 na 1 HP"] = {
 		before = 0.112753224,
@@ -7131,85 +7914,80 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.3079726328,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 slayer.solo|1 na 1 HP"] = {
 		before = 0.1071043974,
-		after = 0.1003650997,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10586335022868418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|grupa 4 HP"] = {
-		before = 0.6111914863,
-		after = 0.5736896475,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|grupa średnio HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 slayer.solo|grupa średnio HP"] = {
 		before = 0.3103630505,
-		after = 0.2911970447,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.30864417020384805,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|1 na 1 HP"] = {
 		before = 0.1045470218,
-		after = 0.09760972502,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10294676591024123,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|grupa 4 HP"] = {
 		before = 0.5963674812,
-		after = 0.5577926535,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.592311044567598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|grupa średnio HP"] = {
 		before = 0.3028724797,
-		after = 0.2831538582,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3001010355199675,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|1 na 1 HP"] = {
 		before = 0.1076071394,
-		after = 0.1004628259,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10294676591024123,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|grupa 4 HP"] = {
 		before = 0.6161039914,
-		after = 0.5762456603,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.592311044567598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|grupa średnio HP"] = {
 		before = 0.3125687592,
-		after = 0.2922135614,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3001010355199675,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|1 na 1 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|1 na 1 HP"] = {
 		before = 0.1045470218,
-		after = 0.09760972502,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.10294676591024123,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|grupa 4 HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|grupa 4 HP"] = {
 		before = 0.5963674812,
-		after = 0.5577926535,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.592311044567598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|grupa średnio HP"] = {
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|grupa średnio HP"] = {
 		before = 0.3028724797,
-		after = 0.2831538582,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.3001010355199675,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|1 na 1 HP"] = {
 		before = 0.1633497203,
-		after = 0.1689716984,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.171231717,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|Elita HP"] = {
 		before = 0.7860485096,
-		after = 0.8222223659,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.835618426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|grupa 4 HP"] = {
 		before = 0.883005589,
-		after = 0.9130821979,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.927354906,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|grupa średnio HP"] = {
 		before = 0.4552721386,
-		after = 0.4708213144,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.477868594,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|1 na 1 HP"] = {
 		before = 0.1652507813,
@@ -7233,188 +8011,188 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|1 na 1 HP"] = {
 		before = 0.1636423229,
-		after = 0.1692773796,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.171231717,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|Elita HP"] = {
 		before = 0.7894892698,
-		after = 0.8258345253,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.835618426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|grupa 4 HP"] = {
 		before = 0.8863981077,
-		after = 0.9166004734,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.927354906,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|grupa średnio HP"] = {
 		before = 0.4567485257,
-		after = 0.4723541649,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.477868594,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|1 na 1 HP"] = {
 		before = 0.1532190948,
-		after = 0.1573841449,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.161125897,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|Elita HP"] = {
 		before = 0.6500390382,
-		after = 0.6738139011,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.691830913,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|grupa 4 HP"] = {
 		before = 0.8212922412,
-		after = 0.8433933312,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.865393371,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|grupa średnio HP"] = {
 		before = 0.4245087019,
-		after = 0.4359624234,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.447035084,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|1 na 1 HP"] = {
 		before = 0.1553778879,
-		after = 0.1596001223,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.161125897,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|Elita HP"] = {
 		before = 0.6597155952,
-		after = 0.6838362519,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.691830913,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|grupa 4 HP"] = {
 		before = 0.8333367434,
-		after = 0.8557555741,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.865393371,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|grupa średnio HP"] = {
 		before = 0.4306604011,
-		after = 0.442276579,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.447035084,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|1 na 1 HP"] = {
 		before = 0.1537944713,
-		after = 0.1579753691,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.161125897,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|Elita HP"] = {
 		before = 0.6530277336,
-		after = 0.6769122439,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.691830913,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|grupa 4 HP"] = {
 		before = 0.8249292639,
-		after = 0.8471286096,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.865393371,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|grupa średnio HP"] = {
 		before = 0.4263041179,
-		after = 0.4378065709,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.447035084,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|1 na 1 HP"] = {
 		before = 0.149283764,
-		after = 0.1529568823,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.156588826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|Elita HP"] = {
 		before = 0.6041688988,
-		after = 0.6241032828,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.640801368,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|grupa 4 HP"] = {
 		before = 0.7972756915,
-		after = 0.8166976406,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.838030192,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|grupa średnio HP"] = {
 		before = 0.4125424344,
-		after = 0.4226183423,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.433358135,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|1 na 1 HP"] = {
 		before = 0.1508132892,
-		after = 0.1545225515,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.156588826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|Elita HP"] = {
 		before = 0.610330382,
-		after = 0.6304609222,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.640801368,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|grupa 4 HP"] = {
 		before = 0.8053631961,
-		after = 0.8249762591,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.838030192,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|grupa średnio HP"] = {
 		before = 0.4167381488,
-		after = 0.4269132047,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.433358135,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|1 na 1 HP"] = {
 		before = 0.149283764,
-		after = 0.1529568823,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.156588826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|Elita HP"] = {
 		before = 0.6041688988,
-		after = 0.6241032828,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.640801368,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|grupa 4 HP"] = {
 		before = 0.7972756915,
-		after = 0.8166976406,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.838030192,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|grupa średnio HP"] = {
 		before = 0.4125424344,
-		after = 0.4226183423,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.433358135,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 marksman.kingslayer|1 na 1 HP"] = {
 		before = 0.1429593505,
-		after = 0.1462375524,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.149896323,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 marksman.kingslayer|grupa 4 HP"] = {
 		before = 0.7582546169,
-		after = 0.7754740046,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.797125339,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 marksman.kingslayer|grupa średnio HP"] = {
 		before = 0.3931566114,
-		after = 0.4021075949,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.412985644,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 scout.partyHunter|1 na 1 HP"] = {
 		before = 0.1443060762,
-		after = 0.1476139451,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.149896323,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 scout.partyHunter|grupa 4 HP"] = {
 		before = 0.7653285534,
-		after = 0.7827037726,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.797125339,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 scout.partyHunter|grupa średnio HP"] = {
 		before = 0.3968337856,
-		after = 0.4058657735,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.412985644,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 trapper.poacher|1 na 1 HP"] = {
 		before = 0.1454970381,
-		after = 0.1488342574,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.152241761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 trapper.poacher|grupa 4 HP"] = {
 		before = 0.7742993437,
-		after = 0.7918846392,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.811945365,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 trapper.poacher|grupa średnio HP"] = {
 		before = 0.4010766496,
-		after = 0.4102091116,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.420302232,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|1 na 1 HP"] = {
 		before = 0.1690940953,
@@ -7968,8 +8746,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|mikstury (najwięcej)"] = {
 		before = 7.078807274,
-		after = 6.772344422,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 7.75737611,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Grimrok bez wsparcia (S91)|3|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -7978,8 +8756,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.0518564137,
-		after = 0.04968304309,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.04880216056,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
@@ -7988,8 +8766,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
 		before = 5.759342685,
-		after = 5.508314071,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 7.155780559,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Grimrok bez wsparcia (S91)|4|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -7998,8 +8776,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.04922122212,
-		after = 0.04715759899,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.04881018761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
@@ -8008,8 +8786,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
 		before = 4.401317629,
-		after = 4.20993257,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 6.018693048,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok bez wsparcia (S91)|5|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -8018,28 +8796,28 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.04764179566,
-		after = 0.04564391723,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.04881703303,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
 		before = 102.0629113,
-		after = 155.5621602,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 91.0003321,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
 		before = 22.12014929,
-		after = 30.10158965,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 29.01831545,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
 		before = 102.0629113,
-		after = 155.5621602,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 90.8939321,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|walka min"] = {
 		before = 22.12014929,
-		after = 30.10158965,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 29.01831545,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|cios do uniknięcia Mag"] = {
 		before = 0.7636364211,
@@ -8048,18 +8826,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
 		before = 56.11480082,
-		after = 75.76821612,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
-		before = 9.497986837,
-		after = 10.77947441,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 59.02934708,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
 		before = 0.9778271246,
-		after = 1.242187136,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|cios do uniknięcia Mag"] = {
 		before = 0.7865455138,
@@ -8068,18 +8841,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|tank obrażenia/s"] = {
 		before = 56.11480082,
-		after = 75.86490513,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
-		before = 9.524335693,
-		after = 10.8093862,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 58.98592456,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
 		before = 1.007161938,
-		after = 1.27945275,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|cios do uniknięcia Mag"] = {
 		before = 0.7636364211,
@@ -8088,13 +8856,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|tank obrażenia/s"] = {
 		before = 50.35410154,
-		after = 47.57415669,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 45.9550116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|wspólny cios Mag"] = {
 		before = 0.6518847497,
-		after = 0.6901039646,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|cios do uniknięcia Mag"] = {
 		before = 0.7865455138,
@@ -8103,13 +8871,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|tank obrażenia/s"] = {
 		before = 50.35410154,
-		after = 47.57415669,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 45.8486116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|wspólny cios Mag"] = {
 		before = 0.6714412922,
-		after = 0.7108070835,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|cios do uniknięcia Mag"] = {
 		before = 0.7636364211,
@@ -8118,13 +8886,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|tank obrażenia/s"] = {
 		before = 47.4737519,
-		after = 44.85282515,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 45.9550116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|wspólny cios Mag"] = {
 		before = 0.4889135623,
-		after = 0.5175779734,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4|cios do uniknięcia Mag"] = {
 		before = 0.7865455138,
@@ -8133,43 +8901,33 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4|tank obrażenia/s"] = {
 		before = 47.4737519,
-		after = 44.85282515,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 45.8486116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4|wspólny cios Mag"] = {
 		before = 0.5035809692,
-		after = 0.5331053126,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|cios do uniknięcia Mag"] = {
 		before = 0.7636364211,
 		after = 0.8084075013,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|tank obrażenia/s"] = {
-		before = 45.74554212,
-		after = 43.22002622,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|wspólny cios Mag"] = {
 		before = 0.3911308498,
-		after = 0.4140623787,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|cios do uniknięcia Mag"] = {
 		before = 0.7865455138,
 		after = 0.8326597264,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|5|tank obrażenia/s"] = {
-		before = 45.74554212,
-		after = 43.22002622,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|5|wspólny cios Mag"] = {
 		before = 0.4028647753,
-		after = 0.4264842501,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.4,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 10|1"] = {
 		before = 0.1156774216,
@@ -8823,28 +9581,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric base|DPS 1 cel 60 s"] = {
 		before = 238.7859663,
-		after = 240.1479918,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 232.10376825103396,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric base|EHP"] = {
 		before = 50.9456543,
 		after = 54.24118443,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric base|R1"] = {
-		before = 1.961628315,
-		after = 1.972817364,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Kotwica L20 (S91)|Cleric base|T-SK2"] = {
-		before = 2.102880715,
-		after = 2.116867026,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|DPS 1 cel 60 s"] = {
 		before = 261.494966,
-		after = 262.9735612,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 249.10739044297398,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|EHP"] = {
 		before = 44.6696398,
@@ -8853,13 +9601,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|R1"] = {
 		before = 1.978824082,
-		after = 1.990013131,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.0062201464495275,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK2"] = {
 		before = 2.122411965,
-		after = 2.136398276,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.1602497561168352,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Cleric healer.dungeon|EHP"] = {
 		before = 50.9456543,
@@ -8871,60 +9619,50 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 46.54695136,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|DPS 1 cel 60 s"] = {
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|DPS 1 cel 60 s"] = {
 		before = 220.1115566,
-		after = 221.2899041,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 225.93524275497398,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|EHP"] = {
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|EHP"] = {
 		before = 57.93178606,
 		after = 62.31032778,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|R1"] = {
-		before = 2.090078614,
-		after = 2.101267662,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|T-SK2"] = {
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|T-SK2"] = {
 		before = 2.247573312,
-		after = 2.261559623,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.2327640675997373,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|DPS 1 cel 60 s"] = {
+	["Kotwica L20 (S91)|Cleric slayer.solo|DPS 1 cel 60 s"] = {
 		before = 230.638631,
-		after = 231.8733343,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 237.44120419157053,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|EHP"] = {
+	["Kotwica L20 (S91)|Cleric slayer.solo|EHP"] = {
 		before = 51.1188327,
 		after = 53.85400697,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|R1"] = {
-		before = 2.090078614,
-		after = 2.101267662,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Kotwica L20 (S91)|Cleric inquisitor.solo|T-SK2"] = {
+	["Kotwica L20 (S91)|Cleric slayer.solo|T-SK2"] = {
 		before = 2.247573312,
-		after = 2.261559623,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.2327640675997347,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Hunter base|EHP"] = {
 		before = 33.58508333,
-		after = 33.38640068,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 33.059374491,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|EHP"] = {
 		before = 33.58508333,
-		after = 33.38640068,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 33.059374491,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.kingslayer|EHP"] = {
 		before = 33.58508333,
-		after = 33.38640068,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 33.059374491,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|EHP"] = {
 		before = 40.50291446,
@@ -8938,43 +9676,38 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|DPS 1 cel 60 s"] = {
 		before = 358.9701842,
-		after = 362.748868,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 346.586632733,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|R1"] = {
 		before = 2.17450522,
-		after = 2.197395053,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.136880473,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|T-SK2"] = {
 		before = 2.513267131,
-		after = 2.539688589,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.493292555,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|grupa 3 × 8 s"] = {
 		before = 524.8951895,
-		after = 529.039879,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 511.147173774,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|DPS 1 cel 60 s"] = {
 		before = 360.0500059,
-		after = 363.8257964,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 368.17948328,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|R1"] = {
 		before = 2.18104637,
-		after = 2.203918677,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Kotwica L20 (S91)|Hunter trapper.poisoner|T-SK2"] = {
-		before = 2.606092002,
-		after = 2.63251346,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.130475834,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|grupa 3 × 8 s"] = {
 		before = 549.6307495,
-		after = 553.775439,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 606.386148339,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Mage arcanist.arcanistBoss|EHP"] = {
 		before = 23.25761818,
@@ -9038,8 +9771,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy)|R1"] = {
 		before = 1.789726389,
-		after = 1.936550881,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.7084832094209734,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Warrior base.loadout|EHP"] = {
 		before = 45.87449591,
@@ -9476,11 +10209,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 2052.005736,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|godziny"] = {
-		before = 0.005940498411,
-		after = 0.00590193973,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|s/zabicie"] = {
 		before = 25.60085914,
 		after = 25.43468868,
@@ -9689,11 +10417,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|złoto/h"] = {
 		before = 3604.844787,
 		after = 3786.90728,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|EXP/h"] = {
-		before = 2022.549388,
-		after = 2007.03406,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|godziny"] = {
@@ -9971,11 +10694,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.1014443526,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Tempo: model okna od 1. poziomu (S91)|6|h / h − 1"] = {
-		before = 1.192467886,
-		after = 1.185911184,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Tempo: model okna od 1. poziomu (S91)|6|m (średnia h z 5 poziomów)"] = {
 		before = 0.06253127446,
 		after = 0.0619951679,
@@ -10146,35 +10864,35 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 44.76526882,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.bulwark 10|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|EHP"] = {
 		before = 51.84930258,
 		after = 54.47623455,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.bulwark 15|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|EHP"] = {
 		before = 55.64712198,
 		after = 59.39026788,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.solo 10|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|EHP"] = {
 		before = 46.05427456,
 		after = 47.49258932,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.solo 15|EHP"] = {
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|EHP"] = {
 		before = 49.23167349,
 		after = 51.50554599,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 10|EHP"] = {
 		before = 31.59275616,
-		after = 30.98215448,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 30.693500865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 15|EHP"] = {
 		before = 32.62154915,
-		after = 32.26598596,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 31.973986086,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 5|EHP"] = {
 		before = 30.89777101,
@@ -10188,8 +10906,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|EHP"] = {
 		before = 32.62154915,
-		after = 32.26598596,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 31.973986086,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|EHP"] = {
 		before = 31.29841371,
@@ -10198,8 +10916,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|EHP"] = {
 		before = 32.62154915,
-		after = 32.26598596,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 31.973986086,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|EHP"] = {
 		before = 36.98404523,
@@ -10213,53 +10931,43 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|EHP"] = {
 		before = 32.84739397,
-		after = 32.30348922,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 32.013338116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|DPS 1 cel 60 s"] = {
 		before = 203.3085803,
-		after = 204.3829096,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 200.074644654,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|EHP"] = {
 		before = 34.06784968,
-		after = 33.80069251,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|R1"] = {
-		before = 1.949140303,
-		after = 1.959440008,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|T-SK2"] = {
-		before = 2.412179415,
-		after = 2.425054047,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 33.470392582,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|EHP"] = {
 		before = 32.84739397,
-		after = 32.30348922,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 32.013338116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|DPS 1 cel 60 s"] = {
 		before = 204.4441094,
-		after = 205.5184386,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 228.87128008,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|EHP"] = {
 		before = 34.06784968,
-		after = 33.80069251,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 33.470392582,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|R1"] = {
 		before = 1.960026737,
-		after = 1.970326443,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.09304661,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|T-SK2"] = {
 		before = 2.443872077,
-		after = 2.456746709,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 2.479032572,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistBoss 10|EHP"] = {
 		before = 23.8023895,
@@ -10700,6 +11408,537 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 1804.476776,
 		after = 2798.171752,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
+		before = 4.0577168018,
+		after = 5.469207983554156,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; Łowca A P6a: the Hunter's Drzewka 2.0 tree",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
+		before = 4.11942388,
+		after = 5.4990599455,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|walka min"] = {
+		before = 6.1063346055,
+		after = 7.118959772,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4|walka min"] = {
+		before = 5.0621943974,
+		after = 6.3103607597,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
+	["Grimrok bez wsparcia (S91)|5|walka s"] = {
+		before = 141.7199113162,
+		after = 189.0244760107,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
+	["Grimrok bez wsparcia (S91)|3|walka s"] = {
+		before = 209.0035485012,
+		after = 243.706016655,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3|walka min"] = {
+		before = 6.1561537087,
+		after = 7.1317310231,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
+	["Grimrok bez wsparcia (S91)|4|walka s"] = {
+		before = 179.3597050916,
+		after = 224.76843676,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
+		before = 4.9693301954,
+		after = 6.301064992,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
+	},
+	-- drzewka 2.0 Kapłana (pakiet 0): docs/DECYZJE.md „Kapłan: drzewko 2.0”
+	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK4 / T-SK5"] = {
+		before = 0.1807086882451721,
+		after = 0.19773029778022666,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.644128816422985,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.644128816422985,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 32.911459094927636,
+		after = 35.133967819661684,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 32.858983771884205,
+		after = 35.073987916748194,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|pojedyncza s"] = {
+		before = 32.858983771884205,
+		after = 35.073987916748194,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.59131825576544,
+		after = 36.92309801635528,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.59131825576544,
+		after = 36.92309801635528,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|1 na 1 s"] = {
+		before = 9.710096600704553,
+		after = 10.36464831681677,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 slayer.solo|1 na 1 s"] = {
+		before = 9.710096600704553,
+		after = 10.36464831681677,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 34.78788664568138,
+		after = 37.13291696208377,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|1 na 1 s"] = {
+		before = 9.634059826042666,
+		after = 10.283485949342655,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 slayer.solo|1 na 1 s"] = {
+		before = 9.634059826042666,
+		after = 10.283485949342655,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.60791075209955,
+		after = 37.92872430205018,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|pojedyncza s"] = {
+		before = 37.396043402132555,
+		after = 39.83340191065144,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|1 na 1 s"] = {
+		before = 8.97030735908467,
+		after = 9.554964263308063,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|pojedyncza s"] = {
+		before = 33.92262289023897,
+		after = 36.12948497417644,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.71820146341937,
+		after = 38.04187627981281,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.983727444858516,
+		after = 38.324676256326995,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.18391176643433,
+		after = 36.40777219733617,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.728544334981514,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.728544334981514,
+		after = 36.98364461647383,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|pojedyncza s"] = {
+		before = 35.70902584725679,
+		after = 38.027793759416326,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|pojedyncza s"] = {
+		before = 33.153162367437474,
+		after = 35.30596511856978,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 slayer.solo|1 na 1 s"] = {
+		before = 9.514362403791976,
+		after = 10.13217814429795,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|pojedyncza s"] = {
+		before = 32.9916527087067,
+		after = 35.133967819661684,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|pojedyncza s"] = {
+		before = 34.87265245134824,
+		after = 37.13291696208377,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|para HP"] = {
+		before = 1.3192864917840343,
+		after = 1.4047359525921623,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|para HP"] = {
+		before = 1.2870398134607717,
+		after = 1.3702424766481354,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|para HP"] = {
+		before = 1.2870398134607717,
+		after = 1.3702424766481354,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5208431593267241,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5208431593267241,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|pojedyncza HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Cleric slayer.solo|spotkanie HP"] = {
+		before = 0.5079775862430829,
+		after = 0.540128335618647,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|para HP"] = {
+		before = 1.3223697197513382,
+		after = 1.4047359525921623,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|pojedyncza HP"] = {
+		before = 0.5220349716717143,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Cleric slayer.solo|spotkanie HP"] = {
+		before = 0.5220349716717143,
+		after = 0.5538733871735964,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|grupa 3 × 8 s"] = {
+		before = 518.4614067244457,
+		after = 491.28223525780885,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|1 na 1 s"] = {
+		before = 9.65951993071709,
+		after = 10.13217814429795,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 33.65896936266881,
+		after = 35.30596511856978,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 36.25382681876771,
+		after = 38.027793759416326,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|grupa 3 × 8 s"] = {
+		before = 243.56129277294025,
+		after = 234.13798294569315,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|DPS 1 cel 60 s"] = {
+		before = 159.1437637682241,
+		after = 153.1330022862845,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|grupa 3 × 8 s"] = {
+		before = 398.5182634120199,
+		after = 384.23289891879307,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.dungeon|grupa 3 × 8 s"] = {
+		before = 228.81283881311455,
+		after = 221.04460893588364,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|DPS 1 cel 60 s"] = {
+		before = 246.3007310695658,
+		after = 237.9521602179313,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.dungeon|DPS 1 cel 60 s"] = {
+		before = 216.75419290092896,
+		after = 209.4562747629307,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric base|grupa 3 × 8 s"] = {
+		before = 457.23085284812305,
+		after = 442.394142773664,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|DPS 1 cel 60 s"] = {
+		before = 80.45571859030586,
+		after = 82.90394316186354,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 35.06404216172836,
+		after = 36.12948497417644,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 36.92003787875795,
+		after = 38.04187627981281,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 37.19449820685057,
+		after = 38.324676256326995,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|pojedyncza s"] = {
+		before = 35.33412281560201,
+		after = 36.40777219733617,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|1 na 1 s"] = {
+		before = 9.981233153107263,
+		after = 10.283485949342655,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|DPS 1 cel 60 s"] = {
+		before = 76.95764386898823,
+		after = 79.07534187907764,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|DPS 1 cel 60 s"] = {
+		before = 138.38724330785877,
+		after = 142.13646961098252,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|DPS 1 cel 60 s"] = {
+		before = 132.17017913263038,
+		after = 135.3561079864303,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|grupa 3 × 8 s"] = {
+		before = 117.66187924920006,
+		after = 120.11847518409887,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.solo|grupa 3 × 8 s"] = {
+		before = 366.41361629844175,
+		after = 373.6569584898753,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|grupa 3 × 8 s"] = {
+		before = 211.79244236641716,
+		after = 215.6147489292164,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|grupa 3 × 8 s"] = {
+		before = 112.54614536880008,
+		after = 114.57126318625419,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|grupa 3 × 8 s"] = {
+		before = 349.6893433553593,
+		after = 355.55023362913255,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|grupa 3 × 8 s"] = {
+		before = 202.27764046310065,
+		after = 205.32923970467778,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.dungeon|T-SK4 / T-SK5"] = {
+		before = 0.22077212551589,
+		after = 0.22364319849480793,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|T-SK4 / T-SK5"] = {
+		before = 0.21379952653486703,
+		after = 0.2164898158713703,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|T-SK2"] = {
+		before = 1.9630288673595333,
+		after = 1.9383667294678621,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|T-SK2"] = {
+		before = 1.9630288673595313,
+		after = 1.9383667294678628,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|T-SK2"] = {
+		before = 1.83837890625,
+		after = 1.858955816549877,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|4 graczy HP"] = {
+		before = 0.6865670517681159,
+		after = 0.6940593489786965,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|T-SK2"] = {
+		before = 1.9629056895478312,
+		after = 1.9828604418621922,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|fazy tarczy s"] = {
+		before = 24.27942185829957,
+		after = 24.50823069221675,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK3"] = {
+		before = 1.8485474506180817,
+		after = 1.8315512294199172,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 10|T-SK2"] = {
+		before = 1.838378906250002,
+		after = 1.8223196961445414,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 10|T-SK2"] = {
+		before = 1.8383789062500029,
+		after = 1.822319696144543,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|R1"] = {
+		before = 1.7452256944444449,
+		after = 1.7593163989024412,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.bulwark 15|R1"] = {
+		before = 1.8473462503029696,
+		after = 1.8340745520891366,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|R1"] = {
+		before = 1.8473462503029696,
+		after = 1.8340745520891384,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|R1"] = {
+		before = 1.8472477080536085,
+		after = 1.8605112209531538,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric base|T-SK4 / T-SK5"] = {
+		before = 0.19592929361880773,
+		after = 0.19730724370277075,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.solo|T-SK4 / T-SK5"] = {
+		before = 0.19513820659109993,
+		after = 0.19629024866183875,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|T-SK4 / T-SK5"] = {
+		before = 0.1947880533165407,
+		after = 0.19593697670025184,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|DPS 1 cel 60 s"] = {
+		before = 85.42275750855,
+		after = 85.90313309731768,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.bulwark|T-SK3"] = {
+		before = 1.477366705149724,
+		after = 1.4692987370482966,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric slayer.solo|T-SK3"] = {
+		before = 1.477366705149724,
+		after = 1.4692987370482968,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric base|T-SK3"] = {
+		before = 1.7861947650556838,
+		after = 1.7767341903786407,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|T-SK2"] = {
+		before = 2.0222847428902107,
+		after = 2.012163111772485,
+		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|10|EXP"] = {
+		before = 35.39125,
+		after = 35.10375,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|14|EXP"] = {
+		before = 177.8795,
+		after = 176.4345,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|15|EXP"] = {
+		before = 227.735,
+		after = 225.885,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|18|EXP"] = {
+		before = 283.13,
+		after = 280.83,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|20|EXP"] = {
+		before = 322.522,
+		after = 319.902,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Zwykły potwór (mnożniki rodzaju 1)|20|EXP"] = {
+		before = 322.522,
+		after = 319.902,
+		why = "2026-12-15 Q-fabula: story 14% (SPOJNE §1), MONSTER_EXP_MUL[20] regenerated; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
+		before = 0.04994701876,
+		after = 0.05258893876,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
+		before = 0.9793533091,
+		after = 1.031155662,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|h / h − 1"] = {
+		before = 1.111319337,
+		after = 1.105494173,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
 	},
 } :: { [string]: AllowedDiff }
 

@@ -28,12 +28,19 @@
 -- result's tooltip.
 -- HUD R02 kolumna (audit P1, P2): the queue pill is a plate of the column (PanelHeader.plate, Kind "arena") with the
 -- arena's medallion instead of the "⌛" glyph; the phone header's score has the medallion instead of "⚔".
+-- Audit arena_mecz 2026-12-15 (owner: "akceptuję wszystkie zmiany"): after the match the "Match over" card
+-- (Hud/ArenaResult) carries the result, the tokens, "Again" and "Return now" on both kinds of server, so the match panel
+-- steps aside for it and the return panel and the result line are gone (a tournament match has no card: its panel
+-- stays with "Match over"); the round's time turns red in its last LAST_SECONDS s; from the 30th second of a round's
+-- fight a 🏳 at the panel's right edge (the score and round rows' height, MinTouch wide) surrenders after a confirmation
+-- (Logic/ArenaEnd); the pill's tooltip says "usually about N min" (Logic/ArenaWait) instead of the rating window.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local Button = require(script.Parent.Parent.Parent.Components.Button)
+local ArenaEnd = require(ReplicatedStorage.Shared.Logic.ArenaEnd)
+local ArenaWait = require(ReplicatedStorage.Shared.Logic.ArenaWait)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
@@ -52,7 +59,7 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-export type Props = { Leave: () -> (), ReturnNow: () -> () }
+export type Props = { Leave: () -> (), Surrender: () -> () }
 
 local PILL_WIDTH = HudStack.ARENA_PILL
 local PILL_MEDALLION = 24 -- HUD R02: the arena's medallion at the start of the queue pill
@@ -60,16 +67,9 @@ local PILL_MEDALLION = 24 -- HUD R02: the arena's medallion at the start of the 
 -- 8) and the gap (2) as tall as the zone's arena place (tests/hudzones.spec)
 local SCORE = 30
 local ROUND = 22
--- a phone's return panel in the stack: the result on two lines and "Returning in N s"
-local RESULT = 36
-local RETURN = 24
--- PC and a tablet: the return panel's lines (three at most: the 3v3 result, the tokens, the countdown) beside its
--- button, MinTouch tall
-local LINE = 18
-local BACK_BUTTON = 140
--- the team result of a 3v3 match
-local RESULT3: { [string]: string } =
-	{ win = "arena.result3.win", loss = "arena.result3.loss", draw = "arena.result3.draw" }
+-- audit 2026-12-15: the round's time turns red for its last LAST_SECONDS s; the surrender flag is MinTouch wide
+local LAST_SECONDS = 30
+local FLAG = 44
 
 -- The queue's mode by its name ("1 na 1", as the arena window says it), never its id ("1v1"; final UI review
 -- 2026-11-10, known item 2).
@@ -192,22 +192,15 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 			if not q then
 				return ""
 			end
-			if q.waiting == nil and tonumber(q.window) then
-				-- S127: the global queue: the rating window it searches now
-				return Text.get(use, "arena.panel.window", { mode = modeName(use, q.mode), n = tonumber(q.window) })
+			if q.waiting == nil and tonumber(q.typical) then
+				-- audit 2026-12-15 (P5): the global queue: how long it usually takes, not the rating window
+				local n = ArenaWait.minutes(tonumber(q.typical) or 0)
+				return Text.get(use, "arena.panel.typical", { mode = modeName(use, q.mode), n = n })
 			end
 			return Text.get(use, "arena.panel.waiting", { mode = modeName(use, q.mode), n = tonumber(q.waiting) or 0 })
 		end)
 	)
 
-	-- S127: the way back from an arena server (its panel takes the match panel's place, with the match's result)
-	local returnAt = scope:Computed(function(use): number?
-		local value = use(live)
-		return if type(value) == "table" then tonumber(value.returnAt) else nil
-	end)
-	local returning = scope:Computed(function(use): boolean
-		return use(returnAt) ~= nil
-	end)
 	local compact = PhoneLayout.Compact
 	local open = Section.state(scope, "hudArena")
 	local forced = HudSlots.forced(scope, "arena")
@@ -224,54 +217,19 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		end
 		Section.set("hudArena", not Fusion.peek(open))
 	end
-	-- S128: the result and the tokens of the match, the parts of the result line (package A review: the tokens' reason
-	-- is no part of it, see `reasonText`)
-	local resultParts = scope:Computed(function(use): { string }
+	-- the round's time left (s) while it is fought, nil otherwise
+	local timeLeft = scope:Computed(function(use): number?
 		local m = use(match)
-		if not m or m.phase ~= "done" then
-			return {}
+		local endsAt = if m then tonumber(m.endsAt) else nil
+		if m and m.phase == "fight" and endsAt then
+			return math.max(0, endsAt - use(now))
 		end
-		local bits = {}
-		if m.mode == "3v3" and type(m.score) == "table" then
-			local key: string
-			local winner = tonumber(m.winner)
-			if winner then
-				-- the decided match (a forfeit win keeps the score 0:0)
-				key = if winner == 0 then "draw" elseif winner == m.side then "win" else "loss"
-			else
-				local mine = tonumber(m.score[m.side]) or 0
-				local other = 0
-				for side, n in m.score do
-					if side ~= m.side then
-						other = math.max(other, tonumber(n) or 0)
-					end
-				end
-				key = if mine > other then "win" elseif mine < other then "loss" else "draw"
-			end
-			table.insert(bits, Text.get(use, RESULT3[key]))
-		end
-		if type(m.tokens) == "number" then
-			table.insert(bits, Text.get(use, "arena.tokens.match", { n = m.tokens }))
-		end
-		return bits
+		return nil
 	end)
-	local resultText = scope:Computed(function(use): string
-		return table.concat(use(resultParts), "  ·  ")
-	end)
-	local hasResult = scope:Computed(function(use): boolean
-		return use(resultText) ~= ""
-	end)
-	-- the reason of the tokens (a sentence up to 67 characters, which the server toasts with them): the details of the
-	-- result's tooltip, whose text is the whole result line (a phone's panel wraps it, and a cut part reads there)
-	local reasonText = scope:Computed(function(use): string?
-		local m = use(match)
-		if not m or m.phase ~= "done" or type(m.tokensReason) ~= "string" then
-			return nil
-		end
-		return Text.get(use, m.tokensReason)
-	end)
-	local function resultTip(label: Instance)
-		Tooltip.attach(scope, label :: GuiObject, resultText, reasonText)
+	local function clock(t: number): string
+		local text = Time.format(t)
+		-- audit 2026-12-15 (P3): the last LAST_SECONDS s in red (a round past its time is decided by % HP)
+		return if t <= LAST_SECONDS then `<font color="#{Theme.Iron.Danger:ToHex()}">{text}</font>` else text
 	end
 	-- the phone header: the score and the round's time
 	local scoreLine = scope:Computed(function(use): string
@@ -282,107 +240,84 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		return `{m.score[1] or 0} : {m.score[2] or 0}`
 	end)
 	local timeValue = scope:Computed(function(use): string
-		local m = use(match)
-		local endsAt = if m then tonumber(m.endsAt) else nil
-		if m and m.phase == "fight" and endsAt then
-			return Time.format(math.max(0, endsAt - use(now)))
-		end
-		local at = use(returnAt)
-		return if at then `{math.max(0, math.ceil(at - use(now)))} s` else ""
+		local t = use(timeLeft)
+		return if t then Time.format(t) else ""
 	end)
+	-- audit 2026-12-15 (P1): after the match the "Match over" card (Hud/ArenaResult) takes over
 	local matchShown = scope:Computed(function(use): boolean
-		return use(match) ~= nil and not use(returning)
+		local m = use(match)
+		return m ~= nil and ArenaEnd.view(m) == nil
+	end)
+	-- audit 2026-12-15 (P4): the surrender flag, from the 30th second of a round's fight (not in a tournament match)
+	local canFlag = scope:Computed(function(use): boolean
+		local m = use(match)
+		if not m or m.again ~= true or (tonumber(m.side) or 0) == 0 then
+			return false
+		end
+		return ArenaEnd.canSurrender(m.phase, tonumber(m.fightAt), use(now), m.quit == true) == nil
 	end)
 	-- the place: the zone map's arena place on PC and a tablet; a phone's stack ("arena")
 	local zone = HudSlots.at(scope, "arenaPanel")
 	local zoneSize = HudSlots.sizeOf(scope, "arenaPanel")
 	-- package A review (owner 2026-11-10): a box hears the player's own fold only (`open`, not `rows`): the column
 	-- folds a box to its line itself, and a box built from its fold fed the column back (a Fusion loop)
-	local function phoneSlot(shown: Fusion.Computed<boolean>, extra: Fusion.Computed<number>)
-		return HudSlots.join(
-			scope,
-			"arena",
-			scope:Computed(function(use): HudSlots.Box
-				local line = use(header)
-				local h = if use(open) then line + use(extra) else line
-				return { shown = use(compact) and use(shown), w = PhoneHud.PANEL_WIDTH, h = h, line = line }
-			end)
-		)
-	end
-	local matchSlot = phoneSlot(
-		matchShown,
-		scope:Computed(function(use): number
-			return 6 + SCORE + 2 + ROUND + (if use(hasResult) then 2 + RESULT else 0) + 8
+	local matchSlot = HudSlots.join(
+		scope,
+		"arena",
+		scope:Computed(function(use): HudSlots.Box
+			local line = use(header)
+			local h = if use(open) then line + 6 + SCORE + 2 + ROUND + 8 else line
+			return { shown = use(compact) and use(matchShown), w = PhoneHud.PANEL_WIDTH, h = h, line = line }
 		end)
 	)
-	local returnSlot = phoneSlot(
-		returning,
-		scope:Computed(function(use): number
-			return 8 + (if use(hasResult) then RESULT + 6 else 0) + RETURN + 6 + Theme.Size.ButtonHeight + 8
-		end)
-	)
-	local function placeOf(phone: Fusion.Computed<HudStack.Rect?>): Fusion.Computed<UDim2>
-		local last = HudSlots.position(scope, phone)
+	local last = HudSlots.position(scope, matchSlot)
+	local place = scope:Computed(function(use): UDim2
+		return if use(compact) then use(last) else use(zone)
+	end)
+	local size = scope:Computed(function(use): UDim2
+		if not use(compact) then
+			return use(zoneSize)
+		end
+		local at = use(matchSlot)
+		return UDim2.fromOffset(PhoneHud.PANEL_WIDTH, if at then at.bottom - at.top else use(header))
+	end)
+	-- the rows keep clear of the flag on both sides while it shows (the score stays centred)
+	local rowSize = function(height: number)
 		return scope:Computed(function(use): UDim2
-			return if use(compact) then use(last) else use(zone)
+			return UDim2.new(1, if use(canFlag) then -2 * FLAG else 0, 0, height)
 		end)
-	end
-	local function sizeOf(phone: Fusion.Computed<HudStack.Rect?>): Fusion.Computed<UDim2>
-		return scope:Computed(function(use): UDim2
-			if not use(compact) then
-				return use(zoneSize)
-			end
-			local at = use(phone)
-			return UDim2.fromOffset(PhoneHud.PANEL_WIDTH, if at then at.bottom - at.top else use(header))
-		end)
-	end
-	local function shownOn(phone: Fusion.Computed<HudStack.Rect?>, shown: Fusion.Computed<boolean>)
-		return scope:Computed(function(use): boolean
-			if not use(shown) then
-				return false
-			end
-			return not use(compact) or use(phone) ~= nil
-		end)
-	end
-	local function phoneHeader(order: number): Instance
-		return PanelHeader.new(scope, {
-			LayoutOrder = order,
-			Kind = "arena",
-			Title = scoreLine,
-			Value = timeValue,
-			Open = rows,
-			OnClick = toggle,
-			Visible = compact,
-		})
 	end
 
-	-- S128: the result and the tokens of the match. Package A review: on PC and a tablet one line in the round line's
-	-- place (the panel keeps the place's 68 px), on a phone two lines under it
-	local matchResult = scope:New("TextLabel")({
-		LayoutOrder = 3,
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, 0, 0, if use(compact) then RESULT else ROUND)
-		end),
+	local flag = scope:New("TextButton")({
+		Name = "Surrender",
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromOffset(FLAG, SCORE + 2 + ROUND),
 		BackgroundTransparency = 1,
-		TextWrapped = compact,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Visible = scope:Computed(function(use): boolean
-			return use(hasResult) and use(rows)
-		end),
-		Text = resultText,
+		Visible = canFlag,
+		Text = "🏳",
 		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = Theme.Brass.Bright,
+		TextSize = Theme.TextSize.Body,
+		TextColor3 = Theme.Iron.TextMuted,
+		[OnEvent("Activated")] = function()
+			props.Surrender()
+		end,
 	})
-	resultTip(matchResult)
+	Tooltip.attach(scope, flag :: GuiObject, Text.T(scope, "arena.surrender.title"))
+
 	local panel = scope:New("Frame")({
 		Name = "ArenaMatch",
-		Position = placeOf(matchSlot),
-		Size = sizeOf(matchSlot),
+		Position = place,
+		Size = size,
 		ClipsDescendants = compact,
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
-		Visible = shownOn(matchSlot, matchShown),
+		Visible = scope:Computed(function(use): boolean
+			if not use(matchShown) then
+				return false
+			end
+			return not use(compact) or use(matchSlot) ~= nil
+		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
 			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
@@ -397,12 +332,20 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 				Padding = UDim.new(0, 2),
 			}),
-			phoneHeader(0),
-			-- "Aria  1 : 0  Borg" (own side first in gold)
+			PanelHeader.new(scope, {
+				LayoutOrder = 0,
+				Kind = "arena", -- HUD R02 kolumna: the arena's medallion
+				Title = scoreLine,
+				Value = timeValue,
+				Open = rows,
+				OnClick = toggle,
+				Visible = compact,
+			}),
+			-- "Aria  1 : 0  Borg" (own side first in gold); the flag stands at its right edge
 			scope:New("TextLabel")({
 				LayoutOrder = 1,
 				Visible = rows,
-				Size = UDim2.new(1, 0, 0, SCORE),
+				Size = rowSize(SCORE),
 				BackgroundTransparency = 1,
 				RichText = true,
 				Text = scope:Computed(function(use): string
@@ -425,15 +368,14 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 				TextSize = Theme.TextSize.Body,
 				TextColor3 = Theme.Iron.Text,
 				TextTruncate = Enum.TextTruncate.AtEnd,
+				[Children] = { flag },
 			}),
 			scope:New("TextLabel")({
 				LayoutOrder = 2,
-				-- PC and a tablet: the result line takes its place after the match
-				Visible = scope:Computed(function(use): boolean
-					return use(rows) and (use(compact) or not use(hasResult))
-				end),
-				Size = UDim2.new(1, 0, 0, ROUND),
+				Visible = rows,
+				Size = rowSize(ROUND),
 				BackgroundTransparency = 1,
+				RichText = true,
 				Text = scope:Computed(function(use): string
 					local m = use(match)
 					if not m then
@@ -446,10 +388,12 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 						if (tonumber(m.round) or 0) > 0 then
 							table.insert(bits, Text.get(use, "arena.panel.round", { n = m.round, of = m.maxRounds }))
 						end
-						table.insert(bits, Text.get(use, `arena.phase.{m.phase}`))
-						local endsAt = tonumber(m.endsAt)
-						if m.phase == "fight" and endsAt then
-							table.insert(bits, Time.format(endsAt - use(now)))
+						local t = use(timeLeft)
+						if t then
+							-- audit 2026-12-15 (issue 9): the clock says "fight" itself
+							table.insert(bits, clock(t))
+						else
+							table.insert(bits, Text.get(use, `arena.phase.{m.phase}`))
 						end
 					end
 					table.insert(bits, Text.get(use, "arena.panel.potions", { n = tonumber(m.potionsLeft) or 0 }))
@@ -459,150 +403,6 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Iron.Text,
 				TextTruncate = Enum.TextTruncate.AtEnd,
-			}),
-			matchResult,
-		},
-	})
-
-	local returnText = scope:Computed(function(use): string
-		local at = use(returnAt)
-		local left = if at then math.max(0, math.ceil(at - use(now))) else 0
-		return Text.get(use, "arena.net.returnIn", { s = left })
-	end)
-	-- a phone's return panel: a list under its header line in the stack
-	local stackResult = scope:New("TextLabel")({
-		LayoutOrder = 0,
-		Size = UDim2.new(1, 0, 0, RESULT),
-		BackgroundTransparency = 1,
-		TextWrapped = true,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Visible = scope:Computed(function(use): boolean
-			return use(hasResult) and use(rows)
-		end),
-		Text = resultText,
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = Theme.Brass.Bright,
-	})
-	resultTip(stackResult)
-	local backStack = scope:New("Frame")({
-		Name = "ArenaReturnStack",
-		Position = placeOf(returnSlot),
-		Size = sizeOf(returnSlot),
-		ClipsDescendants = true,
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
-		Visible = scope:Computed(function(use): boolean
-			return use(compact) and use(returning) and use(returnSlot) ~= nil
-		end),
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
-			scope:New("UIPadding")({
-				PaddingBottom = UDim.new(0, 8),
-				PaddingLeft = UDim.new(0, 12),
-				PaddingRight = UDim.new(0, 12),
-			}),
-			scope:New("UIListLayout")({
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				Padding = UDim.new(0, 6),
-			}),
-			phoneHeader(-1),
-			-- the match's result (the match panel steps aside for this one)
-			stackResult,
-			scope:New("TextLabel")({
-				LayoutOrder = 1,
-				Visible = rows,
-				Size = UDim2.new(1, 0, 0, RETURN),
-				BackgroundTransparency = 1,
-				Text = returnText,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Iron.Text,
-			}),
-			Button(scope, {
-				Surface = "iron", -- S135: on a dark HUD / overlay surface
-				LayoutOrder = 2,
-				Visible = rows,
-				Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-				Variant = "primary",
-				Text = Text.T(scope, "arena.net.returnNow"),
-				OnClick = props.ReturnNow,
-			}),
-		},
-	})
-
-	-- PC and a tablet: the return panel in the zone's arena place, one row: the result's parts and the countdown, each a
-	-- short line of its own (at most three, 18 px), beside "Return now", MinTouch tall for a tablet's finger
-	local function backLine(order: number, text: Fusion.Computed<string>, color: Color3): Instance
-		return scope:New("TextLabel")({
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, LINE),
-			BackgroundTransparency = 1,
-			Visible = scope:Computed(function(use): boolean
-				return use(text) ~= ""
-			end),
-			Text = text,
-			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = color,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-		})
-	end
-	local lines: { Instance } = {}
-	for i = 1, 2 do
-		local line = backLine(
-			i,
-			scope:Computed(function(use): string
-				return use(resultParts)[i] or ""
-			end),
-			Theme.Brass.Bright
-		)
-		resultTip(line)
-		table.insert(lines, line)
-	end
-	table.insert(lines, backLine(3, returnText, Theme.Iron.Text))
-	local back = scope:New("Frame")({
-		Name = "ArenaReturn",
-		Position = zone,
-		Size = zoneSize,
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
-		Visible = scope:Computed(function(use): boolean
-			return use(returning) and not use(compact)
-		end),
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
-			scope:New("UIPadding")({
-				PaddingTop = UDim.new(0, 6),
-				PaddingBottom = UDim.new(0, 6),
-				PaddingLeft = UDim.new(0, 12),
-				PaddingRight = UDim.new(0, 12),
-			}),
-			scope:New("Frame")({
-				Name = "Lines",
-				Size = UDim2.new(1, -(BACK_BUTTON + 8), 1, 0),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UIListLayout")({
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-					}),
-					lines :: any,
-				},
-			}),
-			Button(scope, {
-				Surface = "iron",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.fromScale(1, 0.5),
-				Size = UDim2.fromOffset(BACK_BUTTON, Theme.Size.MinTouch),
-				TextSize = Theme.TextSize.Small,
-				Variant = "primary",
-				Text = Text.T(scope, "arena.net.returnNow"),
-				OnClick = props.ReturnNow,
 			}),
 		},
 	})
@@ -648,7 +448,7 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		Name = "ArenaHud",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		[Children] = { pill, panel, back, backStack, veil },
+		[Children] = { pill, panel, veil },
 	})
 end
 

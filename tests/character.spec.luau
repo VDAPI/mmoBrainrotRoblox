@@ -96,6 +96,7 @@ T.describe("CharacterFactory", function()
 			class = "Hunter",
 			level = 12,
 			map = "city",
+			look = character.look,
 		})
 		local summaries = CharacterFactory.summaries({ ["2"] = character })
 		T.expect(summaries["2"].name).toBe("Kira")
@@ -286,24 +287,25 @@ T.describe("AccountSchema", function()
 		T.expect(kept.characters["1"].bloodMoon.kills).toEqual({ ["5_1"] = 2 })
 	end)
 
+	-- powroty 2026-12-15: the Wanderer's Calendar adds `cycle` by reconcile; an S100 save keeps its field
 	T.it("S100: the login streak comes from the template, without a migration", function()
-		T.expect(AccountSchema.accountTemplate().login).toEqual({ day = 0, last = 0 })
+		T.expect(AccountSchema.accountTemplate().login).toEqual({ day = 0, last = 0, cycle = 0 })
 		local old: any = AccountSchema.accountTemplate()
 		old.login = nil
 		local applied = AccountSchema.migrate(old)
 		T.expect(applied).toEqual({})
 		T.expect(old.schema).toBe(AccountSchema.CURRENT)
-		T.expect(old.login).toEqual({ day = 0, last = 0 })
+		T.expect(old.login).toEqual({ day = 0, last = 0, cycle = 0 })
 		local kept: any = AccountSchema.accountTemplate()
 		kept.login = { day = 4, last = 123 }
 		AccountSchema.migrate(kept)
-		T.expect(kept.login).toEqual({ day = 4, last = 123 })
+		T.expect(kept.login).toEqual({ day = 4, last = 123, cycle = 0 })
 		-- a save of schema 6 (before S99) runs only migration 7 and gets the field too
 		local older: any = AccountSchema.accountTemplate()
 		older.schema = 6
 		older.login = nil
 		T.expect(AccountSchema.migrate(older)).toEqual({ 7, 8, 9, 10, 11, 12, 13, 14 }) -- S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
-		T.expect(older.login).toEqual({ day = 0, last = 0 })
+		T.expect(older.login).toEqual({ day = 0, last = 0, cycle = 0 })
 	end)
 
 	T.it("template keeps an empty hotbar (reconcile)", function()

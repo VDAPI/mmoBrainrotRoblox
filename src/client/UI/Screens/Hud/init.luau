@@ -20,6 +20,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AreaBanner = require(script.AreaBanner)
+local Elite2Banner = require(script.Elite2Banner)
 local AutoGroup = require(script.AutoGroup)
 local AttackButton = require(script.AttackButton)
 local DeathScreen = require(script.DeathScreen)
@@ -45,6 +46,7 @@ local NavBar = require(script.NavBar)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
 local ChatPanel = require(script.ChatPanel) -- HUD R02 czat
+local HunterMeter = require(script.HunterMeter) -- Hunter A: Focus / Momentum (P0 seed, P1 owns it)
 local MobileSkills = require(script.MobileSkills)
 local TouchControl = require(script.TouchControl)
 local PoolLabel = require(script.PoolLabel)
@@ -93,6 +95,8 @@ export type Props = {
 	SkillCost: ((skillId: string) -> (number, string?))?, -- owner 2026-10-21: the cost badge of a slot
 	SelectTarget: () -> (),
 	OnPlayerMenu: ((player: Player, at: Vector2) -> ())?,
+	-- 2026-12-15 pvp_ochrona (P2): the confirmation dialog of taking the novice shield off (WindowManager.ShowModal)
+	ShowModal: ((spec: any) -> ())?,
 }
 
 local SKILL_SLOTS = 10
@@ -225,7 +229,12 @@ local function Hud(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 		[Children] = {
 			LowHpVignette(scope), -- S134f: under every other HUD element
-			Portrait(scope),
+			Portrait(scope, {
+				ShowModal = props.ShowModal,
+				OpenPet = function()
+					props.OpenWindow("pet")
+				end,
+			}),
 			-- UI plan phase 2 (one row of effects) under the portrait (Hud/EffectsRow)
 			EffectsRow(scope, { Model = myModel }),
 			-- UI plan phase 2: the Cloak of Luring, Auto Hunt and Auto Potions behind one "Auto" button right of the
@@ -257,6 +266,18 @@ local function Hud(scope: Scope, props: Props): Instance
 					return use(casting) or use(walkLabel) ~= nil
 				end)
 			),
+			-- Hunter A: Focus / Momentum stacks over the cast line (draws nothing without them)
+			HunterMeter(scope, {
+				Model = myModel,
+				Position = PhoneLayout.Pick(
+					scope,
+					scope:Computed(function(use): UDim2
+						local place = use(PhoneLayout.Places).castBar
+						return UDim2.fromOffset(place.x + place.w / 2, place.y)
+					end),
+					HudSlots.point(scope, "castLine", 0.5, 0)
+				),
+			}),
 			-- owner 2026-12-07: "Idź: <target> ×" while the character walks by itself (the cast bar wins the line)
 			WalkPill.new(
 				scope,
@@ -268,7 +289,7 @@ local function Hud(scope: Scope, props: Props): Instance
 					end
 				end
 			),
-			ExpBar(scope),
+			ExpBar(scope) :: any,
 			TargetFrame(scope, { Target = props.Target, OnPlayerMenu = props.OnPlayerMenu }),
 			-- package A: what the HUD column has no room for, behind '+N'
 			StackChip(scope),
@@ -276,6 +297,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			NavBar(scope, { ShowWindow = props.ShowWindow, StopGuide = props.StopGuide, Phone = true }),
 			ZoneBanner(scope),
 			AreaBanner(scope),
+			Elite2Banner(scope), -- elites audit 2026-12-15 (P7): the first contact with an Elite II
 			AttackButton(scope, { OnAttack = props.OnAttack }),
 			-- owner 2026-10-21: parcels waiting, over the target button on a phone; UI plan phase 2: PC and tablet in the
 			-- row under the minimap (Hud/WaitingRow)
@@ -287,7 +309,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			SprintButton(scope, { Sprinting = props.Sprinting, OnToggle = props.OnSprint, Riding = props.Riding }),
 			MountButton.Touch(scope, { Riding = props.Riding, Has = props.HasMount, OnToggle = props.OnMount }),
 			LureTouchButton(scope), -- owner 2026-12-11: the Cloak of Luring, one tap
-			PvpToggle(scope),
+			PvpToggle(scope, { ShowModal = props.ShowModal }),
 			DeathScreen(scope, {
 				-- W28: "Top up" on the death screen opens the Dragon Shop on the currency tab
 				OpenShop = function()

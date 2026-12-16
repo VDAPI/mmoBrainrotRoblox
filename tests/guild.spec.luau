@@ -306,14 +306,91 @@ T.describe("ShopPrice", function()
 	end)
 end)
 
-T.describe("Guild board score (S125)", function()
+-- powroty/rankingi 2026-12-15: the guilds' board counts the members' week points; the "Guild" filter of the week lists
+-- the member accounts of the record GuildService writes.
+T.describe("Guild week board (S125, powroty/rankingi)", function()
 	local Leaderboard = require("../src/shared/Logic/Leaderboard")
 
 	T.it("follows the record GuildService writes", function()
 		local g = sample()
-		T.expect(Leaderboard.guildScore(g.members)).toBe(90)
 		assert(Guild.touchMember(g, MEMBER, "Mem", "Warrior", 45))
-		T.expect(Leaderboard.guildScore(g.members)).toBe(105)
+		local rows = Leaderboard.guildMemberRows(g.members, { ["3"] = 500, ["1"] = 200 }, 1)
+		local got = {}
+		for _, r in rows do
+			table.insert(got, { r.n, r.l, r.s, r.mine or false })
+		end
+		T.expect(got).toEqual({ { "Mem", 45, 500, false }, { "Lead", 30, 200, true }, { "Off", 30, 0, false } })
+		local members = {}
+		for _, m in g.members do
+			members[tostring(m.userId)] = true
+		end
+		local value = Leaderboard.mergeGuildWeek({ s = 0, m = {}, p = { ["9"] = 999 } }, 3, 500, {} :: any, members)
+		T.expect((value :: any).p).toEqual({ ["3"] = 500 })
+	end)
+end)
+
+T.describe("Guild recruitment and absent leader (2026-12-15, audyt-spolecznosc)", function()
+	local function request(userId: number, level: number): Guild.Request
+		return { userId = userId, charId = `c{userId}`, name = `R{userId}`, class = "Warrior", level = level, t = 0 }
+	end
+
+	T.it("asks respect the mode, the level and duplicates; answers need the invite right", function()
+		local g = sample()
+		T.expect(Guild.recruit(g).mode).toBe("ask")
+		assert(Guild.setRecruit(g, OFFICER, "ask", 10, "Hi"))
+		T.expect({ Guild.setRecruit(g, MEMBER, "open", 1, "") }).toEqual({ false, "guild.error.permission" })
+		T.expect({ Guild.ask(g, request(10, 5), 1000) }).toEqual({ false, "guild.error.minLevel" })
+		T.expect((Guild.ask(g, request(10, 12), 1000))).toBe(true)
+		T.expect({ Guild.ask(g, request(10, 12), 1001) }).toEqual({ false, "guild.error.asked" })
+		T.expect(#Guild.requestList(g, 1002)).toBe(1)
+		local key = Guild.memberKey(10, "c10")
+		T.expect({ Guild.answer(g, MEMBER, key, true, 1003) }).toEqual({ false, "guild.error.permission" })
+		T.expect((Guild.answer(g, OFFICER, key, true, 1003))).toBe(true)
+		T.expect(g.members[key].rank).toBe("member")
+		T.expect(#Guild.requestList(g, 1004)).toBe(0)
+		assert(Guild.setRecruit(g, LEADER, "closed", 1, ""))
+		T.expect({ Guild.ask(g, request(11, 50), 1005) }).toEqual({ false, "guild.error.closed" })
+	end)
+
+	T.it("requests expire and a turned-down request is gone", function()
+		local g = sample()
+		assert(Guild.ask(g, request(10, 30), 0))
+		T.expect(#Guild.requestList(g, 8 * 86400)).toBe(0)
+		assert(Guild.ask(g, request(11, 30), 8 * 86400))
+		local key = Guild.memberKey(11, "c11")
+		assert(Guild.answer(g, LEADER, key, false, 8 * 86400))
+		T.expect(g.members[key]).toBe(nil)
+		T.expect({ Guild.answer(g, LEADER, key, true, 8 * 86400) }).toEqual({ false, "guild.error.requestGone" })
+	end)
+
+	T.it("the best active member takes over after 30 days of the leader's absence", function()
+		local g = sample()
+		local now = 40 * 86400
+		g.members[LEADER].lastSeen = now - 29 * 86400
+		g.members[OFFICER].lastSeen = now - 31 * 86400 -- away too
+		g.members[MEMBER].lastSeen = now
+		T.expect(Guild.claimCandidate(g, now)).toBe(nil)
+		T.expect({ Guild.claim(g, MEMBER, now) }).toEqual({ false, "guild.error.claim" })
+		g.members[LEADER].lastSeen = now - 30 * 86400
+		T.expect(Guild.claimCandidate(g, now)).toBe(MEMBER)
+		T.expect((Guild.claim(g, MEMBER, now))).toBe(true)
+		T.expect(g.leaderCharId).toBe(MEMBER)
+		T.expect(g.members[LEADER].rank).toBe("officer")
+		local log = g.log :: { Guild.LogEntry }
+		T.expect(log[#log].k).toBe("claim")
+	end)
+
+	T.it("last seen reads today, yesterday, days and the absence mark", function()
+		T.expect({ Guild.seenText(1000, 1000 + 3600) }).toEqual({ "guild.seen.today", 0, false })
+		T.expect({ Guild.seenText(0, 86400 + 5) }).toEqual({ "guild.seen.yesterday", 1, false })
+		T.expect({ Guild.seenText(0, 30 * 86400) }).toEqual({ "guild.seen.days", 30, true })
+	end)
+
+	T.it("the hand-over is written in the log", function()
+		local g = sample()
+		assert(Guild.transfer(g, LEADER, OFFICER))
+		local log = g.log :: { Guild.LogEntry }
+		T.expect(log[#log].k).toBe("leader")
 	end)
 end)
 

@@ -21,6 +21,7 @@ local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local CreatureCards = require(script.Parent.CreatureCards)
+local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local DetailCard = require(script.Parent.DetailCard)
 local Fish = require(ReplicatedStorage.Shared.Data.Fish)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -264,19 +265,10 @@ local function questSections(npcId: string, level: number): { Section }
 		end
 	end
 	if npcId == NpcMarks.BOARD and type(quests.daily) == "table" then
-		local left, ready, total = 0, 0, 0
-		for _, entry in quests.daily.list or {} do
-			total += 1
-			if not entry.claimed then
-				if entry.progress >= entry.objective.n then
-					ready += 1
-				else
-					left += 1
-				end
-			end
-		end
+		-- powroty: "Daily contracts: 1 of 3 left", and the chest / a contract waiting for room
+		local ready, left = Dailies.waiting(quests.daily, Quests.Daily.PER_DAY)
 		table.insert(lines, {
-			text = T("worldmap.card.daily", { left = left, total = total }),
+			text = T("worldmap.card.daily", { left = left, total = Quests.Daily.PER_DAY }),
 			color = Theme.Paper.Text,
 		})
 		if ready > 0 then
@@ -291,7 +283,7 @@ local function questSections(npcId: string, level: number): { Section }
 	local weekly = if npcId == NpcMarks.BOARD then quests.weekly else nil
 	if type(weekly) == "table" then
 		local ready, left = QuestLogic.weeklyOpen(weekly)
-		local total = #(weekly.list or {}) + (if type(weekly.boss) == "table" then 1 else 0)
+		local total = Quests.Weekly.PER_WEEK + (if type(weekly.boss) == "table" then 1 else 0)
 		table.insert(lines, {
 			text = T("worldmap.card.weekly", { left = left, total = total }),
 			color = Theme.Paper.Text,
@@ -595,10 +587,10 @@ function Cards.party(ctx: Context, userId: number): Spec?
 			local actions: { Action } = {}
 			if map then
 				table.insert(actions, {
-					text = T("worldmap.action.guide"),
+					text = T("nav.goTo"),
 					primary = true,
 					onClick = function()
-						ctx.guide({
+						ctx.walk({
 							map = map.id,
 							x = member.x - map.offset.x,
 							z = member.z - map.offset.z,

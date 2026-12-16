@@ -12,7 +12,9 @@ local Config = require("../Config")
 local ContractRules = require("./Contracts")
 local Contracts = require("../Data/Quests/Contracts")
 local Exp = require("./Exp")
+local Experiment = require("./Experiment")
 local ItemEffects = require("./ItemEffects")
+local MountRules = require("./Mounts")
 local Items = require("../Data/Items")
 local Rarities = require("../Data/Rarities")
 local SkillPoints = require("./SkillPoints")
@@ -21,6 +23,7 @@ local Skills = require("./Skills")
 local Time = require("./Time")
 local Types = require("../Types")
 local StarterGear = require("./StarterGear")
+local StoneRenames = require("./StoneRenames")
 local StoryProgress = require("./StoryProgress")
 local TableUtil = require("../Util/TableUtil")
 
@@ -37,27 +40,40 @@ function AccountSchema.accountTemplate(): AccountData
 		characters = {},
 		lastCharacter = nil,
 		dragonShards = 0,
-		deposit = { size = 60, items = {} },
+		-- audyt-plecak2: gold = the account's gold in the vault (Logic/Deposit); no migration (reconcile)
+		deposit = { size = Config.Deposit.baseSize, items = {}, gold = 0 },
 		-- S132: classOutfits = the worn outfit per class (migration 9 moved equipped.outfit here)
 		-- owner 2026-12-13: mountSkins = the worn look per mount (mount id -> mountskin id; moved from equipped.mountskin on load)
 		cosmetics = { owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} },
-		pets = { owned = {}, equipped = nil },
+		-- owner 2026-12-15 (pets variant A, Logic/PetProgress): levels / PD per owned pet and today's counters (reconcile,
+		-- no migration: a pet without an entry is level 1 with 0 PD)
+		pets = {
+			owned = {},
+			equipped = nil,
+			levels = {},
+			daily = { day = 0, fight = 0, feed = 0, rusk = 0, bought = 0, task = 0, taskDone = false },
+		},
 		settings = {
 			lang = "",
 			volume = 0.8,
+			masterVolume = 1, -- audit R01 (ustawienia P2): the main volume over the three groups (reconcile)
+			mute = false, -- audit R01 (ustawienia P2): "Mute all" (reconcile)
 			dmgNumbers = true,
 			bindConfirm = true,
 			quickCast = false,
 			musicVolume = 0.6,
 			ambientVolume = 0.7,
+			uiVolume = 0.8, -- audit R01 P7: the interface's own group (clicks, rewards; reconcile)
 			quality = "high",
 			qualityPicked = false, -- W29: the player chose the level in the menu (before 2026-12-09 also the device pick)
 			qualityByDevice = false, -- 2026-12-09: the level came from the device pick (Logic/AutoQuality; reconcile)
 			minimapRotate = false,
+			minimapZoom = 2, -- owner 2026-12-15 (minimap audit P5): the minimap's zoom step (reconcile)
 			cameraSens = 1,
 			shake = 1,
 			sellConfirm = true,
 			autoTarget = true,
+			autoGrindElite = false, -- elites audit 2026-12-15: Auto Hunt stops when an Elite attacks (reconcile)
 			groupRings = true,
 			betterItem = true,
 			lootHideBelow = 0,
@@ -68,29 +84,40 @@ function AccountSchema.accountTemplate(): AccountData
 			mapCloseOnWalk = true,
 			mapHide = {}, -- owner 2026-10-20: hidden world map symbol categories (Logic/MapMarkers; reconcile)
 			barks = true, -- S101b: NPC comments during quests (reconcile adds it to old accounts)
+			questGuideFull = false, -- R01 znaczniki: full guidance past the story guide's level (reconcile)
 			robloxAvatar = false, -- S132: "Show my Roblox avatar" (reconcile adds it to old accounts)
 			whispers = "all", -- S133: whispers from everyone or only friends and guild mates (reconcile)
+			tradeFrom = "all", -- audit 2026-12-15 (handel P6): trade invitations from all / friends and guild / none
 			friendAlerts = true, -- S133: "<name> is in the game" toast (reconcile)
+			duels = "all", -- 2026-12-15 pvp_pojedynek: who may challenge me to a duel (reconcile)
 			lowHpWarn = true, -- S134f: red vignette and heartbeat below 25 % HP (reconcile)
 			fightCard = true, -- S134f: the small after-fight card for Elite II and Invasion (reconcile)
+			petRing = true, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (reconcile)
 			clickMove = true, -- owner 2026-12-09: left click on the ground walks there (reconcile)
 			cameraMode = "free", -- W01: free camera or from above (reconcile)
 			appearOffline = false, -- S150: "Appear offline" (reconcile)
 			friendJoin = "friends", -- S150: who may join my server: friends or nobody (reconcile)
+			finderChat = true, -- 2026-12-15: the chat line of a matching party finder listing (reconcile)
 			achToasts = true, -- S151: achievement toasts (false = one line in the system chat; reconcile)
 			achHint = false, -- S151b: the one-time "star an achievement" hint of the achievements window was shown
+			seen = {}, -- start-R02: one-time hints and cards already shown (Logic/FirstTime; reconcile)
+			unlockFresh = {}, -- start-R02: unlocked HUD views whose window was not opened yet (Logic/FirstTime)
 			hud = {}, -- S156: the player's HUD layout (Logic/HudLayout; reconcile)
 			hudBar = {}, -- owner 2026-12-07: the HUD bar's pinned views ({} = Logic/HudBar.DEFAULT; reconcile)
 			trackerFold = {}, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold; reconcile)
 			sections = {}, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold; reconcile)
+			chatBubbles = true, -- audit czat 2026-12-15: speech bubbles over heads (ChatController; reconcile)
+			chatLoot = true, -- audit czat 2026-12-15: party loot lines in the chat (LootService; reconcile)
+			chatBig = false, -- audit czat 2026-12-15: larger chat text (ChatController; reconcile)
 		},
 		purchases = {},
 		dailyLimits = { day = 0, protectScrolls = 0 },
 		-- S120: premium shop counters per entry (Logic/Premium.limitsOf); dailyLimits above is the pre-S120 counter, read
 		-- once, never written
 		shopLimits = { day = 0, week = 0, daily = {}, weekly = {} },
-		-- S100: login reward streak (Logic/LoginReward): last claimed day 0..7 and its UTC day
-		login = { day = 0, last = 0 },
+		-- S100: login reward (Logic/LoginReward): last claimed field and its UTC day; powroty 2026-12-15: the Wanderer's
+		-- Calendar of 28 fields (day 0..28, an S100 save keeps its field) and the finished calendars (cycle)
+		login = { day = 0, last = 0, cycle = 0 },
 		-- S149: the last world boss occurrence rewarded on this account (Logic/WorldBoss); no migration (reconcile)
 		worldBoss = { last = "" },
 		-- S121: VIP state (Logic/Vip): UTC day of the last daily shards, free respawns used on respawnDay,
@@ -117,15 +144,31 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S133: friends and ignored players (Logic/Social), keys tostring(userId); reconcile adds it, no migration
 		social = { friends = {}, ignored = {} },
 		legendRework = false, -- S134g: migration 10 converted a Legendary / Mythic (one toast, EquipmentService clears it)
-		-- S151: account achievement counters, sets, done achievements and paid shards (Logic/Achievements); no migration
-		-- (reconcile), old progress is counted by Achievements.backfill on every entry
-		ach = { c = {}, s = {}, done = {}, paid = {} },
+		-- S151 / powroty-kronika: the account's counters, the account totals of the character counters and the deeds and
+		-- Glory milestones done (Logic/Achievements); no migration (reconcile), old progress is counted by
+		-- Achievements.backfill on every entry (S151's `paid` stays in old saves, unread)
+		ach = { c = {}, s = {}, done = {} },
 		-- S152: the season pass (Logic/Season; read through Season.sanitize); no migration (reconcile). seasonPrev (the
 		-- previous season during its grace days) is optional and has no default.
-		season = { id = "", points = 0, day = 0, dayKill = 0, premium = false, free = {}, prem = {}, mailed = {} },
+		season = {
+			id = "",
+			points = 0,
+			day = 0,
+			dayKill = 0,
+			dayPts = 0, -- powroty/przepustka 2026-12-15: dayPts, win, over, star, ch (reconcile, no migration)
+			win = 0,
+			over = 0,
+			star = false,
+			premium = false,
+			free = {},
+			prem = {},
+			mailed = {},
+			ch = {},
+		},
 		-- S153: the returning player's bonus and the last changelog entry read (Logic/Returning; read through
 		-- Returning.sanitize); no migration (reconcile)
-		returning = { left = 0, at = 0, seen = 0 },
+		-- powroty 2026-12-15: away = whole days of the last break, gift = the welcome gift waits (Config.Returning)
+		returning = { left = 0, at = 0, seen = 0, away = 0, gift = false },
 		-- S154: the collection of item looks (Logic/Transmog; read through Transmog.sanitize); no migration
 		-- (reconcile). `scanned` false = the one-time scan of every character's items is still due (TransmogService)
 		transmog = { looks = {}, scanned = false },
@@ -140,6 +183,9 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S160k: the Portal Master's everlasting stones the account bought (Data/PortalShop item id -> true; read
 		-- through Logic/PortalShop.owned); no migration (reconcile)
 		portalStones = {},
+		-- powroty/rankingi 2026-12-15: the account's weekly Diligence Points (Logic/WeekPoints; read through
+		-- WeekPoints.sanitize); no migration (reconcile): the new week board starts from 0
+		weekPts = { w = 0, p = 0, day = 0, dp = 0, at = 0, got = 0, pw = 0, pp = 0, top = 0, seen = 0 },
 	}
 end
 
@@ -163,6 +209,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		barPool = "",
 		respecFree = false,
 		poolsVersion = 0,
+		-- drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version of the nodes (PathService migrates on a new version)
+		treeVersion = {},
 		buildSlot = 1,
 		reworkNotice = false,
 		potionBar = {},
@@ -177,6 +225,9 @@ function AccountSchema.characterTemplate(): CharacterData
 		bossRuns = {},
 		bossPity = {},
 		alchemy = {},
+		-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (Logic/Experiment); reconcile adds it to older
+		-- characters and every load cleans it (Experiment.sanitize), no schema step
+		cauldron = { found = {}, fx = {}, since = 0, brews = 0 },
 		quests = {
 			main = nil,
 			mainDone = 0,
@@ -207,10 +258,11 @@ function AccountSchema.characterTemplate(): CharacterData
 		lookFree = true,
 		expFrozen = nil, -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (no migration)
 		expFrozenUntil = nil, -- owner 2026-12-11: the end of the bought EXP freeze (no migration)
+		angler = nil, -- owner 2026-12-15: fishing rods' upgrades and the day's shards (Logic/Angler, no migration)
 		levelDownAt = nil, -- owner 2026-12-10: the last level down at the monk (no migration)
 		reached100At = nil, -- S124: set by LevelService at Config.MaxLevel (no migration)
 		lbHidden = nil, -- S124: /lb hide (no migration)
-		expWeek = { week = 0, exp = 0, b = 0 }, -- S125: weekly EXP ranking (no migration, reconcile)
+		expWeek = { week = 0, exp = 0, b = 0 }, -- S125: unused since powroty/rankingi 2026-12-15 (account.weekPts)
 		timedTitles = {}, -- S125: timed titles, title id -> until (no migration, reconcile)
 		-- S129: the last Blood Moon (Logic/BloodMoon.newState); no migration, reconcile adds it to older characters
 		bloodMoon = { id = "", points = 0, kills = {}, regions = {}, at = 0, paid = false },
@@ -230,14 +282,20 @@ function AccountSchema.characterTemplate(): CharacterData
 		pvp = { kills = 0, deaths = 0, duelsWon = 0, duelsLost = 0 },
 		-- S126: the ranked arena (Data/Arena.ELO.start); no migration, reconcile adds it to older characters
 		arena = ArenaRules.emptyState(),
+		-- Hunter A (Data/HunterRules.Trophies): bound Trophies; no migration, reconcile adds it to older characters
+		hunt = { trophies = 0, week = 0, weekGot = 0 },
 		visitedMaps = { [Config.StartingMap] = true },
+		buyback = {}, -- shop audit 2026-12-15 (Logic/ShopSell; reconcile, no migration)
+		bought = {},
 		mapMarks = {},
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters
-		mounts = { owned = {}, active = nil, riding = false },
-		-- S151: character achievement counters, sets and done achievements (Logic/Achievements); no migration (reconcile)
-		-- S151b: `track` = the achievements followed in the HUD tracker (reconcile adds it)
+		-- owner 2026-12-15: v = the tier levels (an older save without it is moved once, Logic/Mounts.migrateState)
+		mounts = { owned = {}, active = nil, riding = false, v = MountRules.VERSION },
+		-- S151: character counters (the statistics book; Logic/Achievements); no migration (reconcile). powroty-kronika:
+		-- deeds are done on the account; S151's `done` / `track` / `paidHere` stay in old saves (old character titles)
 		-- S151c: `b` / `bd` = the bestiary's kills and drops seen (Logic/Bestiary; reconcile adds them)
-		ach = { c = {}, s = {}, done = {}, track = {}, b = {}, bd = {} },
+		-- powroty/bestiariusz: `bv` = the named variants slain (Logic/Bestiary), `rec` = the records (Logic/Records)
+		ach = { c = {}, s = {}, done = {}, b = {}, bd = {}, bv = {}, rec = {} },
 		createdAt = 0,
 		playtime = 0,
 	}
@@ -689,6 +747,35 @@ local function mountSkinsPerMount(data: any)
 	cosmetics.equipped.mountskin = nil
 end
 
+-- Owner 2026-12-15 (audit R01 teleporty P2): the old dungeon stones of a character become the Stone of Travel and its
+-- everlasting copy (Logic/StoneRenames, idempotent, no schema step). A single stone that led to one boss dungeon counts
+-- its cave as visited, so the Stone of Travel still goes there (an everlasting one keeps the place itself).
+local function renameStones(character: any)
+	local lists = { character.inventory }
+	local quests = character.quests
+	if type(quests) == "table" and type(quests.side) == "table" and type(quests.side.active) == "table" then
+		for _, entry in quests.side.active do
+			if type(entry) == "table" then
+				table.insert(lists, entry.choice)
+			end
+		end
+	end
+	for _, list in lists do
+		if type(list) ~= "table" then
+			continue
+		end
+		for _, item in list do
+			local cave = StoneRenames.caveOf(item)
+			if StoneRenames.apply(item) and cave and item.id == "stone_map" then
+				if type(character.visitedMaps) ~= "table" then
+					character.visitedMaps = {}
+				end
+				character.visitedMaps[cave] = true
+			end
+		end
+	end
+end
+
 -- Upgrades and reconciles account data in place. Returns the list of applied migration numbers.
 function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local counter = 0
@@ -713,6 +800,8 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local template = AccountSchema.characterTemplate()
 	for _, character in data.characters do
 		if type(character) == "table" then
+			-- owner 2026-12-15: mount levels 1..10 -> the tiers' 1..5 once (before reconcile adds `v`; no schema step)
+			MountRules.migrateState(character.mounts)
 			TableUtil.reconcile(character, template)
 			-- S102: every load recounts the story from mainLast / the active quest, so inserted story quests need no
 			-- migration (Logic/StoryProgress)
@@ -723,10 +812,14 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 			local classId = if type(character.class) == "string" then character.class else nil
 			legendItems(character.equipment, classId)
 			legendItems(character.inventory, classId)
+			renameStones(character)
+			-- alchemia: kociol (2026-12-15): unknown recipes and broken numbers out of the cauldron state (idempotent)
+			character.cauldron = Experiment.sanitize(character.cauldron)
 		end
 	end
 	if type(data.deposit) == "table" then
 		legendItems(data.deposit.items, nil)
+		StoneRenames.applyAll(data.deposit.items)
 	end
 	return applied
 end

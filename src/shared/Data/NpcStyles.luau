@@ -1750,6 +1750,12 @@ local NPCS: { [string]: { [string]: any } } = {
 	vendor_mage = { role = "mage", work = false },
 	fence = { role = "vendor", greet = { range = 8, me = "greetNodOther", other = "greetNodOther" } },
 	alchemist = { role = "witch", work = { gaze = { -0.1, 0.1 }, phrases = { W("vial", 1.5), W("herbs", 1) } } },
+	-- ALCH-1 (owner 2026-12-15): the distiller stirs and sorts herbs, the transmuter holds his vials to the light
+	alchemist_distiller = {
+		role = "witch",
+		work = { gaze = { -0.1, 0.1 }, phrases = { W("stir", 1.5), W("herbs", 1) } },
+	},
+	alchemist_transmuter = { role = "witch", work = { gaze = { -0.1, 0.1 }, phrases = { W("vial", 2) } } },
 	merchant = { role = "merchant" },
 	backpacker = { role = "merchant" },
 	banker = { role = "noble" },
@@ -1769,6 +1775,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	innkeeper = { role = "innkeeper" },
 	miller_widow = { role = "elder" },
 	stablemaster = { role = "stablemaster" },
+	trainer = { role = "hunter" }, -- owner 2026-12-15: the Trainer (pets)
 	sergeant = { role = "captain", pace = false },
 	barber = { role = "barber" },
 	arenamaster = { role = "captain", pace = false },
@@ -1777,6 +1784,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	oblivion_monk = { role = "priest", pace = false },
 	farmer_bartosz = { role = "laborer" },
 	fisher_wit = { role = "fisher" },
+	angler_master = { role = "fisher" }, -- owner 2026-12-15
 	woodcutter_gerwazy = { role = "laborer" },
 	merchant_lucjan = {
 		role = "merchant",

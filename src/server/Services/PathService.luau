@@ -20,6 +20,10 @@
 -- bars swap (SkillPoints.switchPool), in combat the new pool's skills wait Config.SkillPools.swapLock
 -- (SkillService.LockPool). On load a changed pool version cleans the ranks and gives a free reset (needsRespec).
 -- S139: a weapon change that switches the pool sends the toast "Pool: <name>".
+-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md §4, §5): for a class in the new model every node write goes through the
+-- whole path state (Paths.buy / refundOne / withNodes keep dir, branch and touch), ChooseBranch picks an explicit main
+-- branch, and on load a new TreeDef.version (character.treeVersion) refunds every node of both sets with a free reset
+-- and the toast paths.migrated.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +32,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 local Config = require(Shared.Config)
+local Luck = require(Shared.Logic.Luck)
 local Net = require(Shared.Net)
 local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
@@ -73,6 +78,9 @@ local StatService: any
 
 local lastSwitch: { [Player]: number } = {}
 
+-- Kapłan A (K): CoinService's timed luck (PathService.SetTimedLuck); nil until it registers.
+local timedLuck: ((player: Player) -> { Luck.Timed })? = nil
+
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
 end
@@ -93,7 +101,20 @@ local function setPath(player: Player, state: Types.PathState)
 	PlayerStateService.Set(player, { "character", "path" }, {
 		nodes = table.clone(state.nodes),
 		bp = table.clone(state.bp),
+		dir = state.dir,
+		branch = state.branch,
+		touch = state.touch,
 	})
+end
+
+-- The active set's nodes: an old class writes the node map only (as before), a tree class the whole state (drzewka
+-- 2.0: dir / branch / touch settled from the nodes).
+local function setNodes(player: Player, char: Types.CharacterData, nodes: { [string]: number })
+	if Paths.isTree(char.class) then
+		setPath(player, Paths.withNodes(char, nodes))
+	else
+		PlayerStateService.Set(player, { "character", "path", "nodes" }, nodes)
+	end
 end
 
 -- S138: takes `cost` gold for a refund (Analytics source `reason`); false when the character has less.
@@ -208,8 +229,12 @@ local function buyNode(player: Player, nodeId: string): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	local rank = (char.path.nodes[nodeId] or 0) + 1
-	PlayerStateService.Set(player, { "character", "path", "nodes", nodeId }, rank)
+	if Paths.isTree(char.class) then
+		setPath(player, Paths.buy(char, nodeId)) -- drzewka 2.0: with dir / branch / touch
+	else
+		local rank = (char.path.nodes[nodeId] or 0) + 1
+		PlayerStateService.Set(player, { "character", "path", "nodes", nodeId }, rank)
+	end
 	local node = Paths.findNode(nodeId)
 	local skill = node and node.kind == "skill" and node.skill and SkillData.get(node.skill)
 	if skill then
@@ -239,8 +264,12 @@ local function refundNode(player: Player, nodeId: string): (boolean, string?)
 	if not payRefund(player, char, cost, "nodeRefund") then
 		return false, "skills.error.refundGold"
 	end
-	local rank = (char.path.nodes[nodeId] or 0) - 1
-	PlayerStateService.Set(player, { "character", "path", "nodes", nodeId }, if rank > 0 then rank else nil)
+	if Paths.isTree(char.class) then
+		setPath(player, Paths.refundOne(char, nodeId)) -- drzewka 2.0: clears dir / branch with their last point
+	else
+		local rank = (char.path.nodes[nodeId] or 0) - 1
+		PlayerStateService.Set(player, { "character", "path", "nodes", nodeId }, if rank > 0 then rank else nil)
+	end
 	afterChange(player)
 	if cost > 0 then
 		Net.Fire(player, "Toast", "paths.toast.refundPaid", { gold = cost }, "info")
@@ -263,10 +292,31 @@ local function resetPaths(player: Player): (boolean, string?)
 	if not payRefund(player, char, cost, "nodeRefund") then
 		return false, "skills.error.refundGold"
 	end
-	PlayerStateService.Set(player, { "character", "path", "nodes" }, Paths.refund(char, nil).nodes)
+	setNodes(player, char, Paths.refund(char, nil).nodes)
 	afterChange(player)
 	if cost > 0 then
 		Net.Fire(player, "Toast", "paths.toast.refundPaid", { gold = cost }, "info")
+	end
+	return true, nil
+end
+
+-- ChooseBranch(directionId, branchId) (drzewka 2.0, layout.branchPick "explicit"): the main branch of the direction.
+local function chooseBranch(player: Player, dirId: string, branchId: string): (boolean, string?)
+	local char = character(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	local ok, err = Paths.canEdit(ctxFor(player, "buy"))
+	if not ok then
+		return false, err
+	end
+	local chosen, chooseErr, state = Paths.chooseBranch(char, dirId, branchId)
+	if not chosen or not state then
+		return false, chooseErr
+	end
+	if state.branch ~= char.path.branch then
+		setPath(player, state)
+		PathService.Changed:Fire(player)
 	end
 	return true, nil
 end
@@ -409,7 +459,7 @@ function PathService.FullReset(player: Player): (boolean, string?)
 	end
 	local reset = SkillPoints.resetState(char)
 	PlayerStateService.Set(player, { "character", "ranks" }, reset.ranks)
-	PlayerStateService.Set(player, { "character", "path", "nodes" }, reset.path.nodes)
+	setNodes(player, char, reset.path.nodes)
 	if pay == "respec" then
 		PlayerStateService.Set(player, { "character", "respecFree" }, false)
 	end
@@ -488,6 +538,8 @@ local function switchSet(player: Player, admin: boolean): (boolean, string?)
 	local swap = Paths.swapSets(char)
 	writeSwap(player, swap)
 	lastSwitch[player] = os.clock()
+	-- audit przedmioty-ekwipunek P7: the new set's weapon and off-hand go on again (the old set remembers what was worn)
+	EquipmentService.EquipGear(player, swap.active.gear)
 	syncPool(player, false) -- S137: the new set's bar of the equipped weapon's pool
 	afterChange(player) -- validHotbar of the new active set, RefreshPassives (hooks + StatService), Changed
 	-- Cooldowns stay; HP and resources are only clamped to the new maxima (ResourceService on StatService.Changed).
@@ -517,12 +569,20 @@ end
 
 -- Raw luck fields of the active build set (S60, ROZWOJ 6.3); {} without a character. The one server entry to a
 -- character's luck: CombatService, DungeonService, PartyService and admin /luck read it (lazily, see their Init).
+-- Kapłan A (K): plus the timed luck of the provider (CoinService's Gold Rush Fever, Logic/Luck.withTimed).
 function PathService.GetLuck(player: Player): { [string]: number }
 	local char = character(player)
 	if not char then
 		return {}
 	end
-	return Paths.luck(char, EquipmentService.WeaponTypes(player))
+	local raw = Paths.luck(char, EquipmentService.WeaponTypes(player))
+	local timed = if timedLuck then timedLuck(player) else nil
+	return if timed and #timed > 0 then Luck.withTimed(raw, timed, os.clock()) else raw
+end
+
+-- Kapłan A (K): the one source of timed luck (entries end on os.clock()).
+function PathService.SetTimedLuck(provider: (player: Player) -> { Luck.Timed })
+	timedLuck = provider
 end
 
 -- Sets a node rank without points or requirements (nil = maxRank, 0 removes); only nodes of the class.
@@ -536,7 +596,13 @@ function PathService.AdminSetNode(player: Player, nodeId: string, rank: number?)
 		return false, "admin.node.unknown"
 	end
 	local value = math.clamp(math.floor(rank or node.maxRank), 0, node.maxRank)
-	PlayerStateService.Set(player, { "character", "path", "nodes", nodeId }, if value > 0 then value else nil)
+	if Paths.isTree(char.class) then
+		local nodes = table.clone(char.path.nodes)
+		nodes[nodeId] = if value > 0 then value else nil :: any
+		setNodes(player, char, nodes)
+	else
+		PlayerStateService.Set(player, { "character", "path", "nodes", nodeId }, if value > 0 then value else nil)
+	end
 	afterChange(player)
 	return true, nil
 end
@@ -557,24 +623,38 @@ function PathService.AdminMax(player: Player, pathId: string?): (number, string?
 		end
 	end
 	local bought = 0
+	local tree = Paths.isTree(char.class)
 	local function buyRow(path: PathData.PathDef, r: number)
-		for _, node in path.rows[r].nodes do
+		local row = path.rows[r]
+		if row == nil then
+			return
+		end
+		for _, node in row.nodes do
 			while Paths.canBuy(char, node.id) do
-				PlayerStateService.Set(
-					player,
-					{ "character", "path", "nodes", node.id },
-					(char.path.nodes[node.id] or 0) + 1
-				)
+				if tree then
+					setPath(player, Paths.buy(char, node.id))
+				else
+					PlayerStateService.Set(
+						player,
+						{ "character", "path", "nodes", node.id },
+						(char.path.nodes[node.id] or 0) + 1
+					)
+				end
 				bought += 1
 			end
 		end
 	end
+	-- drzewka 2.0: a direction's rows are its trunk, then its branches (more than ROWS)
+	local maxRows = #PathData.ROWS
+	for _, path in Paths.pathsOf(char.class) do
+		maxRows = math.max(maxRows, #path.rows)
+	end
 	if first then
-		for r = 1, #PathData.ROWS do
+		for r = 1, maxRows do
 			buyRow(first, r)
 		end
 	end
-	for r = 1, #PathData.ROWS do
+	for r = 1, maxRows do
 		for _, path in Paths.pathsOf(char.class) do
 			buyRow(path, r)
 		end
@@ -719,7 +799,7 @@ function PathService.AdminReset(player: Player): (boolean, string?)
 	end
 	local reset = SkillPoints.resetState(char)
 	PlayerStateService.Set(player, { "character", "ranks" }, reset.ranks)
-	PlayerStateService.Set(player, { "character", "path", "nodes" }, reset.path.nodes)
+	setNodes(player, char, reset.path.nodes)
 	afterChange(player)
 	return true, nil
 end
@@ -746,16 +826,43 @@ local function samePath(a: Types.PathState, b: Types.PathState): boolean
 	if old.main ~= nil or old.freeUsed ~= nil then
 		return false
 	end
-	return sameMap(a.nodes, b.nodes) and sameMap(a.bp, b.bp)
+	return sameMap(a.nodes, b.nodes)
+		and sameMap(a.bp, b.bp)
+		and a.dir == b.dir
+		and a.branch == b.branch
+		and a.touch == b.touch
+end
+
+-- Drzewka 2.0 (KONTRAKT §5): a new TreeDef.version of the class refunds every node of both sets (bp stays), with
+-- respecFree on both and the toast paths.migrated when some set had nodes; the version goes to character.treeVersion.
+local function migrateTree(player: Player)
+	local char = character(player)
+	if not char then
+		return
+	end
+	local migration = Paths.migrateTree(char)
+	if migration == nil then
+		return
+	end
+	setPath(player, migration.path)
+	if migration.other then
+		PlayerStateService.Set(player, { "character", "buildOther" }, TableUtil.deepCopy(migration.other))
+	end
+	PlayerStateService.Set(player, { "character", "treeVersion" }, migration.versions)
+	if migration.respec then
+		PlayerStateService.Set(player, { "character", "respecFree" }, true)
+		Net.Fire(player, "Toast", "paths.migrated", nil, "warning")
+	end
 end
 
 -- Load: the path state as the level allows, then the bar and path.bp (the only bar check on load); the same for the
 -- inactive build set (ROZWOJ 2.6, 5: class sessions move skills into paths and count on both sets being cleaned).
 local function onEntered(player: Player)
-	local char = character(player)
-	if not char then
+	if not character(player) then
 		return
 	end
+	migrateTree(player)
+	local char = character(player) :: Types.CharacterData
 	local changed = false
 	local clamped = Paths.clampToLevel(char, char.level)
 	if not samePath(char.path, clamped) then
@@ -830,6 +937,7 @@ function PathService.Start()
 	Net.Handle("BuyNode", buyNode)
 	Net.Handle("RefundNode", refundNode)
 	Net.Handle("ResetPaths", resetPaths)
+	Net.Handle("ChooseBranch", chooseBranch)
 	Net.Handle("ChooseBreakpoint", chooseBreakpoint)
 	Net.Handle("AllocateSkills", allocateSkills)
 	Net.Handle("RefundSkillRank", refundSkillRank)

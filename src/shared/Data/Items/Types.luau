@@ -28,7 +28,23 @@ export type WeaponStats = {
 export type UseEffect = {
 	-- S122: "fullElixir" = Elixir of Wholeness, restores everything; PotionService, Logic/FullElixir
 	-- S134d: "autoGrind" = Scroll of the Hunt, Config.AutoGrind.scrollSeconds into the Auto Hunt bank (AutoGrindService)
-	kind: "potion" | "teleport" | "scroll" | "blessing" | "elixir" | "fullElixir" | "autoGrind" | "rod" | "none",
+	-- ALCH-1: "oil" = a weapon oil (Data/Blessings.OILS, OilService), target = the monster family
+	-- alchemia: kociol (2026-12-15): "strange" = a Strange Potion, target = Data/Experiments recipe id (ExperimentService)
+	-- owner 2026-12-15: "petTreat" = a pet treat, PD for the active pet (PetService, Data/PetTreats)
+	-- audit lochy R01 P5: "seal" = Pieczęć Hrimvalda, one of the class's named items from their level (WorldBossService)
+	kind: "potion"
+		| "teleport"
+		| "scroll"
+		| "blessing"
+		| "elixir"
+		| "fullElixir"
+		| "autoGrind"
+		| "rod"
+		| "oil"
+		| "strange"
+		| "petTreat"
+		| "seal"
+		| "none",
 	resource: ("hp" | "mana" | "energy")?,
 	amount: number?,
 	target: string?, -- teleport / scroll specifics (S06–S07)
@@ -68,6 +84,9 @@ export type ItemDef = {
 	-- class (Classes.order form) for a shared one; read from the definition like fixedBonuses (Logic/ItemEffects.idsOf)
 	fx: ({ string } | { [string]: { string } })?,
 	bossId: string?,
+	-- Audit lochy-R01 (P4): a named Legendary boss weapon (Items/BossLegends): the boss that drops it. Rolled like its
+	-- generated type (no fixed bonuses), kept out of every monster's and the boss's random slot pools.
+	bossLegend: string?,
 	-- owner 2026-10-31 (Data/Binding, Logic/Binding): the item's own binding rule, over its category's; "pickup" =
 	-- bound from creation (named boss items, premium consumables and backpacks)
 	bind: ("none" | "equip" | "pickup")?,

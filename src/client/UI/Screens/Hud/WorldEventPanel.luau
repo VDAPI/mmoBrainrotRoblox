@@ -1,5 +1,7 @@
 --!strict
--- World event panel (S101, docs/DESIGN-15.md §4): seen by the players on the event's map. The kind and the hunting
+-- World event panel (S101, docs/DESIGN-15.md §4). Audit R01 P3 (owner 2026-12-15): seen on every map by the characters
+-- the event concerns (Logic/WorldEvents.concerns), off the event's map as its header and one row ("Meadows · Wolf
+-- Glade [Guide]"), in full on the event's map; the row under the header holds the place and "Guide". The kind and the hunting
 -- ground, the time to the start (warning) or to the end, the progress (S134d: the Invasion's phases with the live
 -- monsters and the kills; then the commander's / champion's HP), the own contribution (counted for the reward or
 -- not) and "Guide" (like → of the quest tracker). PC: the right column over the quest tracker; touch: the left column
@@ -23,8 +25,10 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Device = require(script.Parent.Parent.Parent.Device)
+local FinderNav = require(script.Parent.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
@@ -55,10 +59,12 @@ local BAR = 8
 local MINE = 30
 local BUTTON_PC = 34
 local BUTTON_TOUCH = 44
+local GUIDE_WIDTH = 88 -- audit R01 P3: "Guide" beside the place, on the row under the header
 
 local function WorldEventPanel(scope: Scope, props: Props): Instance
 	local event = State.Value({ "worldEvent" })
 	local zoneMap = State.Value({ "zone", "map" })
+	local charLevel = State.Value({ "character", "level" })
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local clock = 0
 	table.insert(
@@ -72,16 +78,30 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 		end)
 	)
 
+	-- audit R01 P3: on the event's map always; elsewhere for the characters it concerns (its level window)
+	local here = scope:Computed(function(use): boolean
+		local value = use(event)
+		return type(value) == "table" and type(value.map) == "string" and use(zoneMap) == value.map
+	end)
 	local current = scope:Computed(function(use): any
 		local value = use(event)
 		if type(value) ~= "table" or type(value.map) ~= "string" then
 			return nil
 		end
-		return if use(zoneMap) == value.map then value else nil
+		if use(here) then
+			return value
+		end
+		local level = use(charLevel)
+		local mine = type(value.mine) == "table" and (tonumber(value.mine.points) or 0) > 0
+		if mine or (type(level) == "number" and WorldEvents.concerns(tonumber(value.level) or 1, level)) then
+			return value
+		end
+		return nil
 	end)
+	-- the full panel (bar, phase, own share) only on the event's map
 	local active = scope:Computed(function(use): boolean
 		local e = use(current)
-		return e ~= nil and e.phase == "active"
+		return e ~= nil and e.phase == "active" and use(here)
 	end)
 	local kindDef = scope:Computed(function(use): WorldEvents.KindDef?
 		local e = use(current)
@@ -111,12 +131,17 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 			return use(header)
 		end
 		local button = if use(touch) then BUTTON_TOUCH else BUTTON_PC
-		local h = use(header) + PAD + LINE + button + GAP * 2
+		local h = use(header) + PAD + button + GAP
 		if use(active) then
 			h += BAR + LINE + MINE + GAP * 3
 		end
 		return h
 	end
+	local party = State.Value({ "party" })
+	local findShown = scope:Computed(function(use): boolean
+		local e = use(current)
+		return type(e) == "table" and e.kind == "invasion" and type(use(party)) ~= "table"
+	end)
 	local height = scope:Computed(function(use): number
 		return heightOf(use, use(folded))
 	end)
@@ -189,18 +214,31 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 		local t = use(now)
 		return Time.format(math.max(0, (if e.phase == "warn" then e.startsAt else e.endsAt) - t))
 	end)
-	local timeText = scope:Computed(function(use): string
+	-- the row under the header: the hunting ground (off the event's map its region first); the time is the header's
+	local placeText = scope:Computed(function(use): string
 		local e = use(current)
 		if not e then
 			return ""
 		end
 		local area = Areas.areaById(e.area)
 		local where = if area then Text.get(use, area.nameKey) else e.area
-		local t = use(now)
-		if e.phase == "warn" then
-			return `{where} · {Text.get(use, "hud.event.startsIn", { time = Time.format(e.startsAt - t) })}`
+		if use(here) then
+			return where
 		end
-		return `{where} · {Text.get(use, "hud.event.timeLeft", { time = Time.format(e.endsAt - t) })}`
+		local map = Maps.get(e.map)
+		return if map then `{Text.get(use, map.nameKey)} · {where}` else where
+	end)
+	local placeTip = scope:Computed(function(use): string
+		local e = use(current)
+		if not e then
+			return ""
+		end
+		local t = use(now)
+		local key = if e.phase == "warn" then "hud.event.startsIn" else "hud.event.timeLeft"
+		local time = Time.format(math.max(0, (if e.phase == "warn" then e.startsAt else e.endsAt) - t))
+		return `{use(placeText)} · {Text.get(use, key, { time = time })} · {Text.get(use, "hud.event.levelTip", {
+			level = e.level,
+		})}`
 	end)
 	local progress = scope:Computed(function(use): number
 		local e = use(current)
@@ -238,6 +276,60 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 		return e ~= nil and type(e.mine) == "table" and e.mine.ok == true
 	end)
 
+	local buttonHeight = scope:Computed(function(use): number
+		return if use(touch) then BUTTON_TOUCH else BUTTON_PC
+	end)
+	local placeLabel = scope:New("TextLabel")({
+		Name = "Place",
+		LayoutOrder = 1,
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(0, 1),
+		Text = placeText,
+		TextColor3 = Theme.Iron.Text,
+		TextSize = Theme.TextSize.Small,
+		FontFace = Theme.Fonts.BodyMedium,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+	})
+	Tooltip.attach(scope, placeLabel :: GuiObject, placeTip)
+	local placeRow = scope:New("Frame")({
+		Name = "PlaceRow",
+		LayoutOrder = 2,
+		BackgroundTransparency = 1,
+		Visible = unfolded,
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, 0, 0, use(buttonHeight))
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 6),
+			}),
+			placeLabel,
+			Button(scope, {
+				Surface = "iron", -- S135: on a dark HUD / overlay surface
+				Name = "Guide",
+				LayoutOrder = 2,
+				Text = Text.T(scope, "hud.event.guide"),
+				Variant = "secondary",
+				TextSize = Theme.TextSize.Small,
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(GUIDE_WIDTH, use(buttonHeight))
+				end),
+				OnClick = function()
+					local e = Fusion.peek(current)
+					local def = Fusion.peek(kindDef)
+					if e and def then
+						props.Guide({ map = e.map, x = e.x, z = e.z, labelKey = def.nameKey })
+					end
+				end,
+			}),
+		},
+	})
+
 	local body = scope:New("Frame")({
 		Name = "Body",
 		Size = UDim2.fromScale(1, 1),
@@ -267,7 +359,7 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 					Section.set("hudWorldEvent", not Fusion.peek(open))
 				end,
 			}),
-			line(2, LINE, timeText, Theme.Iron.Text, Theme.TextSize.Small, Theme.Fonts.BodyMedium, unfolded),
+			placeRow,
 			scope:New("Frame")({
 				Name = "Bar",
 				LayoutOrder = 3,
@@ -308,22 +400,25 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 				Theme.Fonts.Body,
 				activeOpen
 			),
+			-- audit 2026-12-15 (party finder P1): during an Invasion, without a party, "Find a party" gets its own row
+			-- (audit R01 P3 moved "Guide" onto the place row)
 			Button(scope, {
-				Surface = "iron", -- S135: on a dark HUD / overlay surface
-				Name = "Guide",
+				Surface = "iron",
+				Name = "FindParty",
 				LayoutOrder = 6,
-				Visible = unfolded,
-				Text = Text.T(scope, "hud.event.guide"),
+				Text = Text.T(scope, "finder.lookFor"),
 				Variant = "secondary",
 				TextSize = Theme.TextSize.Small,
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.new(1, 0, 0, if use(touch) then BUTTON_TOUCH else BUTTON_PC)
 				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(unfolded) and use(findShown)
+				end),
 				OnClick = function()
 					local e = Fusion.peek(current)
-					local def = Fusion.peek(kindDef)
-					if e and def then
-						props.Guide({ map = e.map, x = e.x, z = e.z, labelKey = def.nameKey })
+					if e and type(e.id) == "string" then
+						FinderNav.open("invasion", e.id)
 					end
 				end,
 			}),

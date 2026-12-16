@@ -8,7 +8,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local AccountSchema = require(Shared.Logic.AccountSchema)
 local Config = require(Shared.Config)
+local FirstTime = require(Shared.Logic.FirstTime)
 local Keybinds = require(Shared.Logic.Keybinds)
 local HudBar = require(Shared.Logic.HudBar)
 local HudLayout = require(Shared.Logic.HudLayout)
@@ -17,6 +19,7 @@ local MapMarkers = require(Shared.Logic.MapMarkers)
 local Net = require(Shared.Net)
 local Rarities = require(Shared.Data.Rarities)
 local SectionFold = require(Shared.Logic.SectionFold)
+local SettingsTabs = require(Shared.Data.SettingsTabs)
 local TrackerFold = require(Shared.Logic.TrackerFold)
 
 local SettingsService = {
@@ -89,6 +92,16 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	ambientVolume = function(value)
 		return type(value) == "number" and value == value and value >= 0 and value <= 1
 	end,
+	-- audit R01 (ustawienia P2, dzwieki P7): the main volume (times each group's), "Mute all" and the interface's own
+	masterVolume = function(value)
+		return type(value) == "number" and value == value and value >= 0 and value <= 1
+	end,
+	mute = function(value)
+		return type(value) == "boolean"
+	end,
+	uiVolume = function(value)
+		return type(value) == "number" and value == value and value >= 0 and value <= 1
+	end,
 	quality = function(value)
 		return value == "high" or value == "medium" or value == "low" -- W01: medium
 	end,
@@ -103,6 +116,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	minimapRotate = function(value)
 		return type(value) == "boolean"
 	end,
+	-- owner 2026-12-15 (minimap audit P5): the minimap's zoom step (the wheel / rivets; the client clamps to its steps)
+	minimapZoom = function(value)
+		return type(value) == "number" and value == math.floor(value) and value >= 1 and value <= 8
+	end,
 	-- S28: camera shake of skills and heavy hits (0 = off, 1 = full).
 	shake = function(value)
 		return type(value) == "number" and value == value and value >= 0 and value <= 1
@@ -114,6 +131,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 		return type(value) == "boolean"
 	end,
 	autoTarget = function(value)
+		return type(value) == "boolean"
+	end,
+	-- elites audit 2026-12-15 (P6): Auto Hunt fights an attacking Elite (true) or stops (false, default)
+	autoGrindElite = function(value)
 		return type(value) == "boolean"
 	end,
 	-- owner 2026-12-09: walking with a left click on the ground (ClickMoveController)
@@ -133,6 +154,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	betterItem = function(value)
 		return type(value) == "boolean"
 	end,
+	-- R01 znaczniki: full quest guidance (arrow + trail) past the story guide's level (StoryGuideController).
+	questGuideFull = function(value)
+		return type(value) == "boolean"
+	end,
 	-- S101b: NPC comments during quests (BarkController).
 	barks = function(value)
 		return type(value) == "boolean"
@@ -145,8 +170,26 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	whispers = function(value)
 		return value == "all" or value == "friends"
 	end,
+	-- audit 2026-12-15 (handel P6): trade invitations from everyone, friends and guild mates, or nobody (TradeService)
+	tradeFrom = function(value)
+		return value == "all" or value == "friends" or value == "none"
+	end,
 	friendAlerts = function(value)
 		return type(value) == "boolean"
+	end,
+	-- audit czat 2026-12-15: speech bubbles, party loot lines in the chat, larger chat text
+	chatBubbles = function(value)
+		return type(value) == "boolean"
+	end,
+	chatLoot = function(value)
+		return type(value) == "boolean"
+	end,
+	chatBig = function(value)
+		return type(value) == "boolean"
+	end,
+	-- 2026-12-15 pvp_pojedynek: who may challenge me to a duel (DuelService, Logic/DuelSpot.challengeAllowed)
+	duels = function(value)
+		return value == "all" or value == "friends" or value == "none"
 	end,
 	-- S150: appear offline; who may join my server (FriendService reads both when it writes the presence entry).
 	appearOffline = function(value)
@@ -155,11 +198,19 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	friendJoin = function(value)
 		return value == "friends" or value == "none"
 	end,
+	-- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
+	finderChat = function(value)
+		return type(value) == "boolean"
+	end,
 	-- S134f: the low health warning and the after-fight card.
 	lowHpWarn = function(value)
 		return type(value) == "boolean"
 	end,
 	fightCard = function(value)
+		return type(value) == "boolean"
+	end,
+	-- owner 2026-12-15: the pet's PD ring on the HUD portrait
+	petRing = function(value)
 		return type(value) == "boolean"
 	end,
 	-- S151: achievement toasts (off: one line in the system chat)
@@ -169,6 +220,13 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	-- S151b: the one-time tracking hint of the achievements window was shown (only ever set to true)
 	achHint = function(value)
 		return value == true
+	end,
+	-- start-R02 (Logic/FirstTime): one-time hints and cards shown, and the unlocked HUD views not opened yet
+	seen = function(value)
+		return FirstTime.validSeen(value)
+	end,
+	unlockFresh = function(value)
+		return FirstTime.validFresh(value)
 	end,
 	-- S156: the HUD layout (moved and sized elements; {} = the built-in places); HUD R02: per device, with scale and
 	-- hiding per element (Logic/HudLayout.valid: known elements, ranges, never hiding life, actions or the menu)
@@ -268,6 +326,24 @@ function SettingsService.Start()
 			return false, "keys.reserved"
 		end
 		PlayerStateService.Set(player, { "account", "settings", "keys" }, result)
+		return true
+	end)
+
+	-- Audit R01 (ustawienia P6): "Restore defaults" of one settings tab (Data/SettingsTabs): its settings back to the
+	-- AccountSchema defaults (a setting without one is cleared), its key bindings cleared.
+	Net.Handle("ResetSettings", function(player: Player, tabId: string): (boolean, string?)
+		local tab = SettingsTabs.get(tabId)
+		if not tab or not PlayerStateService.HasState(player) then
+			return false, "error.badRequest"
+		end
+		local defaults = AccountSchema.accountTemplate().settings :: any
+		for _, name in tab.settings do
+			PlayerStateService.Set(player, { "account", "settings", name }, defaults[name])
+		end
+		if tab.keys then
+			PlayerStateService.Set(player, { "account", "settings", "keys" }, {})
+		end
+		SettingsService.SaveSoon(player)
 		return true
 	end)
 

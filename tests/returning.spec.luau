@@ -1,6 +1,6 @@
 --!strict
 -- Help for returning players (S153, docs/DESIGN.md §11): the bonus after a long absence (Logic/Returning) and the
--- "What has changed" log (Data/Changelog).
+-- "What has changed" log (Data/Changelog); powroty 2026-12-15: the welcome gift and the letter only after a long break.
 local Changelog = require("../src/shared/Data/Changelog")
 local Config = require("../src/shared/Config")
 local Products = require("../src/shared/Data/Products")
@@ -23,7 +23,7 @@ T.describe("Returning: the bonus", function()
 	T.it("no lastSeen (the first load after S153, a new account): nothing", function()
 		local s, granted = Returning.check(fresh(), 0, NOW, 100)
 		T.expect(granted).toBe(false)
-		T.expect(s).toEqual({ left = 0, at = 0, seen = 0 })
+		T.expect(s).toEqual({ left = 0, at = 0, seen = 0, away = 0, gift = false })
 	end)
 
 	T.it("6 days 23 h away: nothing; 7 days: the full bonus", function()
@@ -58,10 +58,10 @@ T.describe("Returning: the bonus", function()
 	end)
 
 	T.it("a grant sets the time, it never adds", function()
-		local s = { left = 1200, at = NOW - 20 * DAY, seen = 3 }
+		local s = { left = 1200, at = NOW - 20 * DAY, seen = 3, away = 0, gift = false }
 		local out, granted = Returning.check(s, NOW - 8 * DAY, NOW, 50)
 		T.expect(granted).toBe(true)
-		T.expect(out).toEqual({ left = R.seconds, at = NOW, seen = 3 })
+		T.expect(out).toEqual({ left = R.seconds, at = NOW, seen = 3, away = 0, gift = false })
 	end)
 
 	T.it("ticks only in the world and never below 0", function()
@@ -80,14 +80,17 @@ T.describe("Returning: the bonus", function()
 	end)
 
 	T.it("sanitizes broken saves", function()
-		T.expect(Returning.sanitize("x")).toEqual({ left = 0, at = 0, seen = 0 })
-		T.expect(Returning.sanitize({ left = -5, at = 0 / 0, seen = "3" })).toEqual({ left = 0, at = 0, seen = 0 })
-		T.expect(Returning.sanitize({ left = 1e9, at = 12.7, seen = 4.9 })).toEqual({
+		local zero = { left = 0, at = 0, seen = 0, away = 0, gift = false }
+		T.expect(Returning.sanitize("x")).toEqual(zero)
+		T.expect(Returning.sanitize({ left = -5, at = 0 / 0, seen = "3" })).toEqual(zero)
+		T.expect(Returning.sanitize({ left = 1e9, at = 12.7, seen = 4.9, away = 3.6, gift = true })).toEqual({
 			left = R.seconds,
 			at = 12,
 			seen = 4,
+			away = 3,
+			gift = true,
 		})
-		T.expect(Returning.sanitize({ left = math.huge, at = -1, seen = -2 })).toEqual({ left = 0, at = 0, seen = 0 })
+		T.expect(Returning.sanitize({ left = math.huge, at = -1, seen = -2, away = -4, gift = "yes" })).toEqual(zero)
 	end)
 
 	T.it("is not sold: Data/Products never mentions it", function()
@@ -137,8 +140,11 @@ T.describe("Returning: the letter", function()
 	end)
 
 	T.it("markSeen keeps the highest id and never goes back", function()
-		local s = Returning.markSeen({ left = 5, at = 1, seen = 2 }, { e(4, today), e(3, today) })
-		T.expect(s).toEqual({ left = 5, at = 1, seen = 4 })
+		local s = Returning.markSeen(
+			{ left = 5, at = 1, seen = 2, away = 0, gift = false },
+			{ e(4, today), e(3, today) }
+		)
+		T.expect(s).toEqual({ left = 5, at = 1, seen = 4, away = 0, gift = false })
 		T.expect(Returning.markSeen(s, { e(1, today) }).seen).toBe(4)
 	end)
 
@@ -148,6 +154,49 @@ T.describe("Returning: the letter", function()
 		local read = Returning.readUpTo(entries, 2) :: { any }
 		T.expect(#read).toBe(2)
 		T.expect(Returning.markSeen(fresh(), read).seen).toBe(2)
+	end)
+end)
+
+-- powroty 2026-12-15: the break's days, the welcome gift and when the letter opens on its own.
+T.describe("Returning: the welcome (powroty)", function()
+	T.it("counts whole days away; unknown or later lastSeen is 0", function()
+		T.expect(Returning.daysAway(0, NOW)).toBe(0)
+		T.expect(Returning.daysAway(NOW + 5, NOW)).toBe(0)
+		T.expect(Returning.daysAway(NOW - (3 * DAY - 1), NOW)).toBe(2)
+		T.expect(Returning.daysAway(NOW - 3 * DAY, NOW)).toBe(3)
+		T.expect(Returning.daysAway(NOW - 12 * DAY - HOUR, NOW)).toBe(12)
+	end)
+
+	T.it("welcomeDays+ away set the gift, a shorter break keeps a waiting one, the bonus follows check", function()
+		local short = Returning.arrive(fresh(), NOW - (R.welcomeDays - 1) * DAY, NOW, 50)
+		T.expect({ short.away, short.gift }).toEqual({ R.welcomeDays - 1, false })
+		local back, granted = Returning.arrive(fresh(), NOW - R.welcomeDays * DAY, NOW, 50)
+		T.expect({ back.away, back.gift, granted }).toEqual({ R.welcomeDays, true, false })
+		local kept = Returning.arrive(back, NOW - HOUR, NOW, 50)
+		T.expect({ kept.away, kept.gift }).toEqual({ 0, true })
+		local long, longGranted = Returning.arrive(fresh(), NOW - 12 * DAY, NOW, 50)
+		T.expect({ long.away, long.gift, longGranted, long.left }).toEqual({ 12, true, true, R.seconds })
+		T.expect(Returning.arrive(fresh(), 0, NOW, 50).gift).toBe(false)
+	end)
+
+	T.it("the letter opens on its own only after awayDays+", function()
+		T.expect(Returning.letterDue(fresh())).toBe(false)
+		T.expect(Returning.letterDue({ left = 0, at = 0, seen = 0, away = R.awayDays - 1, gift = true })).toBe(false)
+		T.expect(Returning.letterDue({ left = 0, at = 0, seen = 0, away = R.awayDays, gift = false })).toBe(true)
+	end)
+
+	T.it("the gift: potions of the level's quality for the class resource and Return Stones", function()
+		local LoginReward = require("../src/shared/Logic/LoginReward")
+		for _, L in { 1, 20, 50, 80 } do
+			local q = LoginReward.potionQuality(L)
+			T.expect(Returning.gift(L, "Mage")).toEqual({
+				{ id = `potion_hp_{q}`, n = R.welcome.potions },
+				{ id = `potion_mana_{q}`, n = R.welcome.potions },
+				{ id = "stone_return", n = R.welcome.stones },
+			})
+		end
+		T.expect(Returning.gift(30, "Warrior")[2].id).toBe(`potion_energy_{LoginReward.potionQuality(30)}`)
+		T.expect(#Returning.gift(30, "Nobody")).toBe(2)
 	end)
 end)
 

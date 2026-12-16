@@ -40,6 +40,12 @@ local KNOWN_TYPES = {
 	escort = true, -- S101b: walk with the leading companion (CompanionService)
 	use = true, -- S102: quest anchors in the story too (Logic/SideQuests)
 	deliver = true, -- S102: deliveries in the story too
+	-- Q-typy-zadan: the encounter types (QuestEncounterService, Logic/QuestSpawns); iceWatch defends the keep
+	defend = true,
+	packLeader = true,
+	track = true,
+	mechanic = true,
+	miniboss = true,
 }
 
 describe("Main quests data", function()
@@ -49,7 +55,9 @@ describe("Main quests data", function()
 		expect(#list >= 28).toBe(true)
 		expect(list[1].level).toBe(1)
 		expect(list[Quests.Main.indexOf.vaelgrath].objectives[1].boss).toBe("vaelgrath")
-		expect(list[#list].id).toBe("firstSpring")
+		-- Q-fabula: the epilogue (firstSpring) right after the finale, level 100 as a quest of its own
+		expect(list[#list - 1].id).toBe("firstSpring")
+		expect(list[#list].id).toBe("endAndBeginning")
 	end)
 
 	it("never goes down in level", function()
@@ -324,10 +332,10 @@ describe("QuestLogic progress", function()
 end)
 
 describe("Daily contracts", function()
-	it("picks PER_DAY different contracts, the same for the same day", function()
+	it("offers OFFER different contracts, the same for the same day", function()
 		local a = QuestLogic.dailyFor(123, "char-1", 20000, 30)
 		local b = QuestLogic.dailyFor(123, "char-1", 20000, 30)
-		expect(#a).toBe(Quests.Daily.PER_DAY) -- S159: 4
+		expect(#a).toBe(Quests.Daily.OFFER) -- powroty: 5 offered, any 3 pay
 		local seen = {}
 		for i, entry in a do
 			expect(entry.template).toBe(b[i].template)

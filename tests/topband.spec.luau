@@ -604,7 +604,6 @@ local MESSAGE_VIEWS = {
 	"src/client/UI/Screens/Hud/AchievementToast.luau",
 	"src/client/UI/Screens/Hud/AreaBanner.luau",
 	"src/client/UI/Screens/Hud/ZoneBanner.luau",
-	"src/client/UI/Screens/Hud/LevelUpBanner.luau",
 	"src/client/UI/Screens/Hud/BarkToast.luau",
 	"src/client/UI/Screens/ArenaOffer.luau",
 	"src/client/UI/Screens/ReadyCheck.luau",

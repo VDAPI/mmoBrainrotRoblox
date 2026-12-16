@@ -13,7 +13,8 @@
 -- S123 (DESIGN-17 §4):
 --   dye      : recolours the worn outfit (main and second colour); one slot, does nothing without an outfit
 --   frame    : a frame around the portrait (HUD, character window, profile); account-wide, one slot
---   chatframe: (removed 2026-12-12 by the owner: none left; the kind stays so old saves still read)
+--   (chatframe: removed 2026-12-12 by the owner, kind and code gone 2026-12-15; an old save's equipped.chatframe is
+--   never read: CosmeticRules.SLOT_KINDS refuses it in saved looks)
 --   title    : a bought title; the title itself lives in Data/Titles with req { kind = "cosmetic", id }
 --   emote    : a gesture played from the emote wheel or "/e <alias>"; every owned emote is available, no slot
 --   levelup  : the effect shown to everyone when the character levels up; one slot
@@ -42,7 +43,6 @@ export type Kind =
 	| "mountskin"
 	| "dye"
 	| "frame"
-	| "chatframe"
 	| "title"
 	| "emote"
 	| "levelup"
@@ -69,7 +69,8 @@ export type Skin = {
 -- S128: arena = "shop" (Arena Tokens shop, Data/Arena.SHOP) or "season" (a season reward, Data/Arena.SEASON_REWARDS).
 -- S129: event = a reward of a wall-clock event (Data/ScheduledEvents key, "bloodmoon"; S130 "tourney"), never sold
 -- S132: bossWin = a class outfit for every winner of that class over the boss (deterministic, no roll; CosmeticService)
--- S134k: hunt = "shop" (the Huntmaster's shop for Hunter's Marks, Data/HuntShop)
+-- S134k: hunt = "shop" (the Huntmaster's shop for Hunter's Marks, Data/HuntShop); Hunter A P5: hunt = "trophy" (the
+-- same shop for Trophies, the Bounty Hunter's bound weekly currency)
 export type Obtain = {
 	boss: string?,
 	quest: string?,
@@ -78,21 +79,21 @@ export type Obtain = {
 	arena: ("shop" | "season")?,
 	event: string?,
 	bossWin: string?,
-	hunt: "shop"?, -- S134k: the Huntmaster's shop (Hunter's Marks, Data/HuntShop)
+	-- S134k: the Huntmaster's shop: "shop" for Hunter's Marks, "trophy" (Hunter A P5) for Trophies (Data/HuntShop)
+	hunt: ("shop" | "trophy")?,
 	achievement: string?, -- S151: the reward of this achievement (Data/Achievements reward.cosmetic)
 	-- S152: a reward of this season pass (Data/Seasons rewards; free or premium track), never sold, never in the offer
 	-- of the week, kept for good after the season
 	season: string?,
 	tutorial: boolean?, -- S155: the tutorial reward at level 5 (Data/Tutorial.REWARD.title), never sold
 	merchant: boolean?, -- S159w: sold for gold by the wandering merchant (Data/WanderingMerchant.dyes), never for shards
+	login: boolean?, -- powroty 2026-12-15: a milestone of the Wanderer's Calendar (Data/LoginReward.milestones)
 }
 
 -- S123 looks of the new kinds (all colours hex).
 -- frame: the stroke (a gradient from stroke to stroke2) `thickness` px at an 84 px portrait, an ornament glyph in the
 -- four corners and a soft second stroke (glow).
 export type Frame = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
--- chatframe: the glyphs around the name in the chat window, their colour, the speech bubble's background and text.
-export type ChatFrame = { left: string, right: string, color: string, bubble: string, bubbleText: string }
 export type LevelUpStyle = "pillar" | "rings" | "runes" | "embers" | "frost"
 export type LevelUp = { style: LevelUpStyle, color: string, color2: string? }
 -- dye: the outfit's main colour and second colour (nil keeps the outfit's second colour).
@@ -120,7 +121,6 @@ export type Def = {
 	wiki: boolean?, -- S105: false = left out of the wiki until published (tools/WikiData/Visibility)
 	-- S123 (DESIGN-17 §4): one field per new kind
 	frame: Frame?,
-	chat: ChatFrame?,
 	title: string?, -- id in Data/Titles
 	emote: string?, -- id in Data/Emotes
 	levelup: LevelUp?,
@@ -193,6 +193,11 @@ add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A
 add("weapon_flame", "weapon", 400, "♨", "#FF7A2A", { color2 = "#FFC35C", weekly = true })
 add("weapon_frost", "weapon", 400, "❄", "#5FD0FF", { color2 = "#FFFFFF", weekly = true })
 add("weapon_holy", "weapon", 500, "☆", "#FFF2B0", { color2 = "#FFFFFF", weekly = true })
+-- Q-fabula (2026-12-15, docs/zespol/questy/R01/fabula.md §6): the Thorn of Vael in three stages of the story (the shaft
+-- in queensLegacy, the spearhead in coldFire, sworn whole in oathWords): the glow of each stage on the weapon in hand
+add("weapon_thorn_shaft", "weapon", 0, "❖", "#9FD18B", { color2 = "#E8C25A", obtain = { quest = "queensLegacy" } })
+add("weapon_thorn_head", "weapon", 0, "❖", "#3A6FE8", { color2 = "#E8C25A", obtain = { quest = "coldFire" } })
+add("weapon_thorn_whole", "weapon", 0, "❖", "#E8C25A", { color2 = "#CFF6FF", obtain = { quest = "oathWords" } })
 -- Pets
 add("pet_fox", "pet", 600, "🦊", "#D9752E", {
 	weekly = true,
@@ -336,11 +341,11 @@ add("mountskin_spring", "mountskin", 0, "🌿", "#B8E07A", {
 	},
 })
 
--- S106: the reward of the Dusk Lanterns arc (side_lampLighter): ash-grey coat, a navy caparison with a silver lantern
+-- S106: the reward of the Dusk Lanterns arc (side_lastLight since Q-poboczne): ash-grey coat, a navy caparison with a silver lantern
 -- trim, black tack and a cold bluish mane
 add("mountskin_lantern", "mountskin", 0, "🏮", "#8A8884", {
 	color2 = "#7FB8FF",
-	obtain = { quest = "side_lampLighter" },
+	obtain = { quest = "side_lastLight" },
 	skin = {
 		colors = { base = "#8A8884", accent = "#9FB8D8", detail = "#1A1A1E", cloth = "#1E2A4A", trim = "#C8CCD4" },
 		parts = { "caparison" },
@@ -497,12 +502,42 @@ add("mountskin_gladiator", "mountskin", 0, "⚔", "#5A3E24", {
 		parts = { "peytral", "chamfron" },
 	},
 })
-add("frame_arena_season", "frame", 0, "☘", "#C9D1D9", {
+-- 2026-12-15 arena_ranking_wdr (audit P2/P5): the S128 season frame and aura are the first season set (Data/Arena
+-- SEASON_LOOKS "sand"), with the arena's crossed swords instead of the clover
+add("frame_arena_season", "frame", 0, "⚔", "#C9D1D9", {
 	color2 = "#8A9098",
 	obtain = { arena = "season" },
-	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "☘", glow = true },
+	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "⚔", glow = true },
 })
-add("aura_arena_season", "aura", 0, "☘", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+add("aura_arena_season", "aura", 0, "⚔", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): the other season sets, one a month in turn (Data/Arena
+-- SEASON_LOOKS), each a frame and an aura with the set's sign; Diamond's own ice aura and the Grandmaster's weapon
+-- look. Never sold (obtain.arena = "season"), looks only.
+for _, set in
+	{
+		{ id = "frost", sign = "❄", frame = { "#BFE4FF", "#5A86B0" }, aura = { "#A8DCFF", "#F2FAFF" } },
+		{ id = "ember", sign = "🔥", frame = { "#E08A3A", "#6A3418" }, aura = { "#FF7A5A", "#FFE08A" } },
+		{ id = "storm", sign = "⚡", frame = { "#9A8CFF", "#3A3478" }, aura = { "#8C7CFF", "#E6ECFF" } },
+		{ id = "moon", sign = "🌙", frame = { "#D6DAF0", "#4A5488" }, aura = { "#B0B4F0", "#5A68B8" } },
+		{ id = "crown", sign = "👑", frame = { "#F2C94E", "#7A5A18" }, aura = { "#D9A0FF", "#FFF0B0" } },
+	} :: { any }
+do
+	add(`frame_arena_{set.id}`, "frame", 0, set.sign, set.frame[1], {
+		color2 = set.frame[2],
+		obtain = { arena = "season" },
+		frame = { stroke = set.frame[1], stroke2 = set.frame[2], thickness = 5, ornament = set.sign, glow = true },
+	})
+	add(
+		`aura_arena_{set.id}`,
+		"aura",
+		0,
+		set.sign,
+		set.aura[1],
+		{ color2 = set.aura[2], obtain = { arena = "season" } }
+	)
+end
+add("aura_arena_diamond", "aura", 0, "◆", "#3AE0E0", { color2 = "#D8FBFF", obtain = { arena = "season" } })
+add("weapon_arena_grandmaster", "weapon", 0, "👑", "#B04AE0", { color2 = "#F4D8FF", obtain = { arena = "season" } })
 
 -- S129 (DESIGN-17 §7): the frame of the top 10 of a Blood Moon region, never sold (obtain.event); on the wiki with the
 -- Blood Moon article (S131).
@@ -533,6 +568,35 @@ add("frame_trophy", "frame", 0, "↗", "#6B5A2E", {
 })
 add("title_huntlord", "title", 0, "✏", "#7FA04A", { obtain = { quest = "contract_99" }, title = "huntlord" })
 
+-- Hunter A P5 (lowca/A/PROJEKT.md §6): the Trophy cosmetics of the Huntmaster's shop (Trophies, obtain.hunt =
+-- "trophy"; Data/HuntShop currency "trophy"): untradeable dyes, a level-up effect and a frame. Never sold for shards or Robux
+-- (price 0, tests/paywall.spec, tests/huntshop.spec). Procedural like the arena's (no pictures yet).
+add("dye_huntgreen", "dye", 0, "◐", "#3F5A34", {
+	color2 = "#C9A45C",
+	obtain = { hunt = "trophy" },
+	dye = { main = "#3F5A34", second = "#C9A45C" },
+})
+add("dye_trophybronze", "dye", 0, "◐", "#8A6A3A", {
+	color2 = "#E8D8A0",
+	obtain = { hunt = "trophy" },
+	dye = { main = "#8A6A3A", second = "#E8D8A0" },
+})
+add("dye_falconblue", "dye", 0, "◐", "#5C6E86", {
+	color2 = "#E8E0CC",
+	obtain = { hunt = "trophy" },
+	dye = { main = "#5C6E86", second = "#E8E0CC" },
+})
+add("levelup_quarry", "levelup", 0, "↗", "#E8C25A", {
+	color2 = "#8FD18B",
+	obtain = { hunt = "trophy" },
+	levelup = { style = "pillar", color = "#E8C25A", color2 = "#8FD18B" },
+})
+add("frame_bountyseal", "frame", 0, "❖", "#8A6A3A", {
+	color2 = "#FFC94D",
+	obtain = { hunt = "trophy" },
+	frame = { stroke = "#8A6A3A", stroke2 = "#FFC94D", thickness = 5, ornament = "❖", glow = true },
+})
+
 -- S151 (docs/DESIGN.md §20b): achievement rewards, never sold (price 0, obtain.achievement = the achievement id, never in
 -- the offer of the week). Looks from the existing fields only; off the wiki until S151b.
 add("frame_elitehunter", "frame", 0, "✽", "#5A3A2A", {
@@ -550,6 +614,25 @@ add("levelup_gatherer", "levelup", 0, "☘", "#8FD18B", {
 add("aura_ancestorfrost", "aura", 0, "❄", "#7FE8D2", {
 	color2 = "#2F6F86",
 	obtain = { achievement = "worldBoss3" },
+	wiki = false,
+})
+-- owner 2026-12-15: the series of days' milestones 14 and 30 (Data/Achievements streak14 / streak30)
+add("frame_streak", "frame", 0, "★", "#6B4A2B", {
+	color2 = "#E8C25A",
+	obtain = { achievement = "streak14" },
+	wiki = false,
+	frame = { stroke = "#6B4A2B", stroke2 = "#E8C25A", thickness = 4, ornament = "★", glow = true },
+})
+add("levelup_streak", "levelup", 0, "★", "#FFC860", {
+	color2 = "#FF8A3A",
+	obtain = { achievement = "streak30" },
+	wiki = false,
+	levelup = { style = "embers", color = "#FFC860", color2 = "#FF8A3A" },
+})
+-- alchemia: kociol (2026-12-15): "Cauldron Vapours", every recipe of the Book of Alchemy found (achievement cauldron3)
+add("aura_cauldron", "aura", 0, "⚗", "#5AE0A8", {
+	color2 = "#9A6BFF",
+	obtain = { achievement = "cauldron3" },
 	wiki = false,
 })
 
@@ -651,9 +734,159 @@ add("aura_s1_winterheart", "aura", 0, "❄", "#CFE8FF", {
 	wiki = false,
 })
 
+-- powroty/przepustka 2026-12-15 ("Przepustka 2.0", Data/Seasons): season 1 grows to 50 tiers with a reward on every
+-- free tier, season 2 "Wolf Night" (dusk violet, moon silver, night navy), and each season's star aura (STARS.reward
+-- season stars, both tracks). Looks from the existing fields only; never sold (price 0, obtain.season).
+local function season(id: string, kind: Kind, icon: string, color: string, extra: { [string]: any }?)
+	local obtain = { season = string.match(id, "_(s%d+)_") }
+	local fields: { [string]: any } = { obtain = obtain, wiki = false }
+	for k, v in (extra or {}) :: { [string]: any } do
+		fields[k] = v
+	end
+	add(id, kind, 0, icon, color, fields)
+end
+local function frame(id: string, icon: string, stroke: string, stroke2: string, thickness: number, glow: boolean?)
+	season(id, "frame", icon, stroke, {
+		color2 = stroke2,
+		frame = { stroke = stroke, stroke2 = stroke2, thickness = thickness, ornament = icon, glow = glow },
+	})
+end
+local function dye(id: string, main: string, second: string)
+	season(id, "dye", "◐", main, { color2 = second, dye = { main = main, second = second } })
+end
+local function levelup(id: string, icon: string, style: string, color: string, color2: string)
+	season(id, "levelup", icon, color, { color2 = color2, levelup = { style = style, color = color, color2 = color2 } })
+end
+local function canine(
+	id: string,
+	icon: string,
+	base: string,
+	accent: string,
+	detail: string,
+	build: { [string]: number }
+)
+	season(id, "pet", icon, base, {
+		color2 = accent,
+		flies = false,
+		look = { plan = "canine", build = build, colors = { base = base, accent = accent, detail = detail } },
+	})
+end
+local function seasonTitle(id: string, color: string)
+	season(`title_{id}`, "title", "✏", color, { title = id })
+end
+-- Season 1: the free track's new tiers
+dye("dye_s1_icicle", "#DDEEFA", "#6F9CC8")
+frame("frame_s1_icicle", "❄", "#6F9CC8", "#EAF6FF", 3)
+levelup("levelup_s1_snowfall", "❄", "pillar", "#EAF6FF", "#6F9CC8")
+canine(
+	"pet_s1_snowpup",
+	"🐺",
+	"#F2F6FA",
+	"#B8CCE0",
+	"#2A3040",
+	{ chibi = 1.15, snout = 0.8, ears = 1.1, tail = 1.6, mane = 0.4 }
+)
+season("aura_s1_frostmist", "aura", "❄", "#A8C8C8", { color2 = "#E8F4FF" })
+-- Season 1: the premium track's new tiers
+dye("dye_s1_aurora", "#2E3F7A", "#8FE0D0")
+season("trail_s1_aurora", "trail", "≈", "#8FE0D0", { color2 = "#A8B8FF" })
+seasonTitle("s1_icebound", "#9ED8FF")
+season("weapon_s1_glacier", "weapon", "❄", "#9ED8FF", { color2 = "#2E5FA0" })
+canine(
+	"pet_s1_icewolf",
+	"🐺",
+	"#DDE8F2",
+	"#8FB0D0",
+	"#1E2A4A",
+	{ chibi = 0.85, snout = 1.1, ears = 1.2, tail = 1.9, mane = 1 }
+)
+-- Season 1: the star aura
+season("aura_s1_starfrost", "aura", "★", "#88B0E8", { color2 = "#E8F4FF" })
+-- Season 2 "Wolf Night": free track
+season("emote_s2_howl", "emote", "🐺", "#B8B0D8", { emote = "howl" })
+frame("frame_s2_fang", "🌙", "#4A3A6A", "#D8D4E8", 4)
+dye("dye_s2_dusk", "#5A4A7A", "#D8C8E8")
+seasonTitle("s2_tracker", "#B8A8D8")
+levelup("levelup_s2_moonglow", "🌙", "rings", "#D8E0F8", "#8A7AC8")
+season("outfit_s2_tracker", "outfit", "🐺", "#4A4A5A", { color2 = "#8A7A9A", parts = { "hood", "cape" } })
+season("trail_s2_pawprints", "trail", "≈", "#A89878", { color2 = "#5A4A7A" })
+canine(
+	"pet_s2_wolfpup",
+	"🐺",
+	"#8A8A9A",
+	"#D8D8E0",
+	"#2A2A34",
+	{ chibi = 1.2, snout = 0.8, ears = 1.2, tail = 1.5, mane = 0.5 }
+)
+dye("dye_s2_silverfur", "#B8BCC8", "#4A4A5A")
+seasonTitle("s2_veteran", "#C8C0E0")
+frame("frame_s2_howl", "🌙", "#2A2440", "#B8B0D8", 5)
+season("aura_s2_duskmist", "aura", "🌙", "#8A7AC8", { color2 = "#2A2440" })
+-- Season 2: premium track
+frame("frame_s2_moon", "🌙", "#1E1E3A", "#E8E8F8", 5, true)
+dye("dye_s2_bloodmoon", "#6A1E2A", "#D8C8B8")
+season("emote_s2_wolfbow", "emote", "🐺", "#8A7AC8", { emote = "wolfbow" })
+dye("dye_s2_mist", "#A8A0C8", "#3A3458")
+seasonTitle("s2_moonhunter", "#D8D4F0")
+frame("frame_s2_silver", "★", "#8A90A8", "#E8ECF4", 4)
+levelup("levelup_s2_moonfire", "🌙", "embers", "#C8D0FF", "#6A5AC8")
+frame("frame_s2_stars", "★", "#1A1A30", "#FFE8A8", 4, true)
+dye("dye_s2_navy", "#1A2040", "#A8B0C8")
+levelup("levelup_s2_howl", "🐺", "runes", "#B8A8E8", "#3A2E68")
+frame("frame_s2_fireflies", "★", "#5A6A3A", "#E8F0A8", 4, true)
+seasonTitle("s2_nightwarden", "#A8A0E8")
+season(
+	"outfit_s2_wolfnight",
+	"outfit",
+	"🌙",
+	"#2A2440",
+	{ color2 = "#B8B0D8", parts = { "pauldrons", "cape", "hood" } }
+)
+dye("dye_s2_frostfur", "#DDE4F0", "#5A6A8A")
+season("weapon_s2_iceedge", "weapon", "❄", "#3FA8E0", { color2 = "#DDF2FF" })
+frame("frame_s2_crescent", "🌙", "#3A2E58", "#E8D8A8", 4)
+dye("dye_s2_shadow", "#3A3458", "#1A1626")
+levelup("levelup_s2_moonrise", "🌙", "pillar", "#E8E8FF", "#8A7AC8")
+seasonTitle("s2_packleader", "#C8B8F0")
+season("pet_s2_nightowl", "pet", "🦉", "#4A4A6A", {
+	color2 = "#C8C0E0",
+	flies = true,
+	look = {
+		plan = "bird",
+		build = { chibi = 1 },
+		colors = { base = "#4A4A6A", accent = "#C8C0E0", detail = "#8A7AC8", eye = "#E8E8FF" },
+	},
+})
+dye("dye_s2_eclipse", "#14121E", "#C8A85A")
+frame("frame_s2_shadow", "🌙", "#14121E", "#5A4A8A", 5)
+frame("frame_s2_wolfking", "👑", "#2A2440", "#E8C878", 6, true)
+levelup("levelup_s2_aurora", "★", "rings", "#8FE0D0", "#B8A8FF")
+season("outfit_s2_alpha", "outfit", "🐺", "#1E1E2E", { color2 = "#C8C8D8", parts = { "pauldrons", "cape", "horns" } })
+season("trail_s2_aurora", "trail", "≈", "#D08FE0", { color2 = "#8FE0D0" })
+seasonTitle("s2_alpha", "#E8D8A8")
+dye("dye_s2_starlight", "#FFF2C8", "#8A7AC8")
+season("aura_s2_nightheart", "aura", "🌙", "#4A5AC8", { color2 = "#B8A8FF" })
+canine(
+	"pet_s2_duskwolf",
+	"🐺",
+	"#4A4458",
+	"#B8B0D8",
+	"#E8E0FF",
+	{ chibi = 0.8, snout = 1.15, ears = 1.25, tail = 2, mane = 1.2 }
+)
+-- Season 2: the star aura
+season("aura_s2_starnight", "aura", "★", "#FFB8E8", { color2 = "#6A5AC8" })
+
 -- S155 (docs/DESIGN.md §20 "Samouczek"): the title of the tutorial reward at level 5 (Data/Tutorial.REWARD), never sold
 -- (price 0, obtain.tutorial, never in the offer of the week); on the wiki with the next bulk data refresh.
 add("title_firststeps", "title", 0, "✏", "#C9B48A", { obtain = { tutorial = true }, title = "firststeps" })
+-- start-R02 (audit "pierwsza godzina" P5): the level 7 gift (Data/Tutorial.GIFTS cosmetic), a trail in the colours of
+-- Mira's scouts (the existing trail look, no new model), never sold (price 0, obtain.tutorial).
+add("trail_scout", "trail", 0, "≈", "#7FA36A", { color2 = "#D9C79A", obtain = { tutorial = true } })
+
+-- powroty/logowanie 2026-12-15: the title of field 14 of the Wanderer's Calendar (Data/LoginReward.milestones), never
+-- sold (price 0, obtain.login, never in the offer of the week).
+add("title_faithful", "title", 0, "✏", "#D9B26A", { obtain = { login = true }, title = "faithful" })
 
 -- S132 (DESIGN-17 §9a): class outfits. Each replaces the default outfit of its class (Data/ClassLooks): per class
 -- three for Dragon Shards, one for the end of the story's chapter II and one for defeating Azgor with that class. All
@@ -1758,6 +1991,29 @@ restyle("outfit_s1_frostwarden", "kit_lc_plate", {
 	metal = "#9DB4C8",
 	gilt = "#DDEEFF",
 }, nil, PLATE_GEAR)
+-- powroty/przepustka 2026-12-15: season 2 outfits
+restyle("outfit_s2_tracker", "kit_lc_ranger", {
+	main = "#4A4A5A",
+	second = "#8A7A9A",
+	trim = "#C8C0E0",
+	leather = "#3A3040",
+	metal = "#8A8A9A",
+}, nil, RANGER_GEAR)
+restyle("outfit_s2_wolfnight", "kit_lc_shade", {
+	main = "#2A2440",
+	second = "#B8B0D8",
+	trim = "#E8E8F8",
+	leather = "#1E1A2A",
+	metal = "#8A90A8",
+}, ROBE_BODY, SHADE_GEAR)
+restyle("outfit_s2_alpha", "kit_lc_nightlord", {
+	main = "#1E1E2E",
+	second = "#C8C8D8",
+	trim = "#E8C878",
+	leather = "#2A2430",
+	metal = "#9A9AB0",
+	gilt = "#E8D8A8",
+}, ROBE_BODY, NIGHTLORD_GEAR)
 
 -- S159w (owner 2026-10-20): the caravan dyes of the wandering merchant (Data/WanderingMerchant.dyes), one a visit for gold,
 -- never for shards (price 0, obtain.merchant, never in the offer of the week). Warm trade-road colours of his canvas.

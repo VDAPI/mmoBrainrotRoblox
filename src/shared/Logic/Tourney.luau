@@ -1,12 +1,14 @@
 --!strict
 -- Champion's Tournament rules (S130, DESIGN-17 §8), shared by the server (TourneyService) and the arena window. Pure:
 -- every function takes the time it works on (servers and clients pass Util/Clock.now, so /time moves the tournament
--- too). The tournament is the "tourney" slot of Data/ScheduledEvents (Saturday 19:00 UTC = the bracket start); its
--- phases are offsets of Data/Arena.TOURNEY.window:
---   idle      before the signups
---   signup    [start + open, start + close)     18:00-18:50 UTC
---   closed    [start + close, start + organize)  18:50-18:55
---   inviting  [start + organize, start)          18:55-19:00: the organizer reserves the servers, invitations
+-- too). The tournament is the "tourney" slot of Data/ScheduledEvents (Saturday 20:00 Polish time = the bracket start);
+-- its phases are offsets of Data/Arena.TOURNEY.window (2026-12-15 turniej_wdr, owner: signups the whole week and
+-- "I'm here" on Saturday):
+--   idle      before the signups (Saturday 23:00 - Sunday 00:00, after the week before)
+--   signup    [start + open, start + close)      Sunday 00:00 - Saturday 19:30
+--   confirm   [start + close, start + organize)  19:30-19:55: the signed press "I'm here" (a late signup is confirmed)
+--   inviting  [start + organize, start)          19:55-20:00: the organizer merges the small brackets, reserves the
+--                                                servers and invites the confirmed only
 --   running   [start, start + duration)          the brackets
 -- No purchases, no account, no VIP: the list, the seeding and the rewards depend only on the character's level (the
 -- bracket), its 1v1 rating of the season and the time of its signup (DESIGN-17 §0.2, tests/paywall.spec).
@@ -17,10 +19,19 @@ local Bracket = require("./Bracket")
 local Schedule = require("./Schedule")
 local ScheduledEvents = require("../Data/ScheduledEvents")
 
-export type Phase = "idle" | "signup" | "closed" | "inviting" | "running"
--- A signup: the character key "<userId>_<slot>", the 1v1 rating at the signup, the unix time of the signup, the
--- character's name and class (shown in the bracket).
-export type Entry = { key: string, rating: number, t: number, name: string, class: string }
+export type Phase = "idle" | "signup" | "confirm" | "inviting" | "running"
+-- A signup: the character key "<userId>_<slot>", the 1v1 rating at the signup (at the confirmation once confirmed),
+-- the unix time of the signup, the character's name and class (shown in the bracket); `here` = confirmed ("I'm
+-- here"), `charId` = the character id (the mail of a cancelled bracket's tokens on any server).
+export type Entry = {
+	key: string,
+	rating: number,
+	t: number,
+	name: string,
+	class: string,
+	here: boolean?,
+	charId: string?,
+}
 export type Rewards = {
 	shards: number,
 	tokens: number,
@@ -74,7 +85,7 @@ function Tourney.phaseFor(startAt: number, now: number): Phase
 	elseif now >= t.organize and now < t.start then
 		return "inviting"
 	elseif now >= t.close and now < t.organize then
-		return "closed"
+		return "confirm"
 	elseif now >= t.open and now < t.close then
 		return "signup"
 	end
@@ -104,7 +115,8 @@ function Tourney.forcedId(startAt: number): string
 	return `{Schedule.dateKey(startAt)}f{string.format("%02d%02d", secs // 3600, (secs % 3600) // 60)}`
 end
 
--- The minutes `/tourney force` accepts: the signups must stay open a while before they close (window.close).
+-- The minutes `/tourney force` accepts: the plain signups must stay open a while before the confirmation
+-- (window.close, 30 min before the start).
 function Tourney.forceMinutesOk(minutes: number): boolean
 	return minutes == math.floor(minutes) and minutes * 60 > -RULES.window.close and minutes <= 180
 end
@@ -116,7 +128,7 @@ function Tourney.phaseEnds(phase: Phase, startAt: number): number
 		return t.open
 	elseif phase == "signup" then
 		return t.close
-	elseif phase == "closed" then
+	elseif phase == "confirm" then
 		return t.organize
 	elseif phase == "inviting" then
 		return t.start
@@ -136,15 +148,16 @@ function Tourney.rangeOf(bracket: string): string
 	return if b then `{b.min}–{b.max}` else bracket
 end
 
--- Whether a character may sign up: level (Locale key tourney.error.level), the phase (tourney.error.closed), already
--- signed for this tournament (tourney.error.already). A signup of an older tournament does not count.
+-- Whether a character may sign up: level (Locale key tourney.error.level), the phase (tourney.error.closed: the
+-- signups run all week and in the confirmation, where the signup is confirmed at once), already signed for this
+-- tournament (tourney.error.already). A signup of an older tournament does not count.
 function Tourney.canSignup(
 	input: { level: number, phase: Phase, signed: { id: string }?, id: string }
 ): (boolean, string?)
 	if Tourney.bracketOf(input.level) == nil then
 		return false, "tourney.error.level"
 	end
-	if input.phase ~= "signup" then
+	if not Tourney.signable(input.phase) then
 		return false, "tourney.error.closed"
 	end
 	if input.signed ~= nil and input.signed.id == input.id then
@@ -153,9 +166,14 @@ function Tourney.canSignup(
 	return true, nil
 end
 
--- Whether a character may withdraw: only in the signup phase and only from this tournament.
+-- The phases that take signups (and withdrawals): the week and the confirmation.
+function Tourney.signable(phase: Phase): boolean
+	return phase == "signup" or phase == "confirm"
+end
+
+-- Whether a character may withdraw: in the signup and confirmation phases, only from this tournament.
 function Tourney.canUnsign(input: { phase: Phase, signed: { id: string }?, id: string }): (boolean, string?)
-	if input.phase ~= "signup" then
+	if not Tourney.signable(input.phase) then
 		return false, "tourney.error.closed"
 	end
 	if input.signed == nil or input.signed.id ~= input.id then
@@ -164,12 +182,28 @@ function Tourney.canUnsign(input: { phase: Phase, signed: { id: string }?, id: s
 	return true, nil
 end
 
--- The sort key of a signup (ascending = the better): the higher rating first, then the earlier signup. Rating and
--- seconds are floored and clamped to 0..9999.
+-- 2026-12-15 turniej_wdr: "I'm here" only in the confirmation phase, only for a signup of this tournament, once.
+function Tourney.canConfirm(
+	input: { phase: Phase, signed: { id: string, here: boolean? }?, id: string }
+): (boolean, string?)
+	if input.phase ~= "confirm" then
+		return false, "tourney.error.notConfirm"
+	end
+	if input.signed == nil or input.signed.id ~= input.id then
+		return false, "tourney.error.notSigned"
+	end
+	if input.signed.here then
+		return false, "tourney.error.already"
+	end
+	return true, nil
+end
+
+-- The sort key of a signup (ascending = the better): the higher rating first, then the earlier signup. Rating is
+-- floored and clamped to 0..9999, the seconds since the signups opened to 0..999999 (a week of signups fits).
 function Tourney.sortKey(rating: number, secondsSinceOpen: number): number
 	local r = math.clamp(math.floor(rating), 0, 9999)
-	local t = math.clamp(math.floor(secondsSinceOpen), 0, 9999)
-	return (9999 - r) * 10000 + t
+	local t = math.clamp(math.floor(secondsSinceOpen), 0, 999999)
+	return (9999 - r) * 1000000 + t
 end
 
 -- Sorted copies of the entries (the best first; ties of the sort key by the key, so every server agrees). The time
@@ -225,6 +259,69 @@ function Tourney.seedOrder(entries: { Entry }, openAt: number?): { string }
 	return out
 end
 
+-- 2026-12-15 turniej_wdr (owner: audit P7, merge the brackets automatically under 8): the groups of brackets that
+-- fight one bracket. `counts` = confirmed players per bracket id; brackets without players are left out. From the
+-- lowest bracket up (Data/Arena.BRACKETS), a group takes the next bracket while it has fewer than `mergeBelow` and the
+-- two together stay within `cap` (a merge never leaves anyone out); a last group still under `mergeBelow` joins the
+-- one before it when that fits. So the levels stay as close as they can ("20–59" and "60–100", never one bracket of
+-- everybody when two of 8 can be made). Each group lists its bracket ids from the lowest; the first is its lead (the
+-- server ref and the runner). A group still under Data/Arena.TOURNEY.minPlayers is cancelled by the caller.
+function Tourney.groups(counts: { [string]: number }, mergeBelow: number?, cap: number?): { { string } }
+	local below = mergeBelow or RULES.mergeBelow
+	local limit = cap or RULES.cap
+	local groups: { { ids: { string }, n: number } } = {}
+	local open: { ids: { string }, n: number }? = nil
+	for _, b in Arena.BRACKETS do
+		local n = counts[b.id] or 0
+		if n > 0 then
+			local g = open
+			if g and g.n < below and g.n + n <= limit then
+				table.insert(g.ids, b.id)
+				g.n += n
+			else
+				local fresh = { ids = { b.id }, n = n }
+				table.insert(groups, fresh)
+				open = fresh
+			end
+		end
+	end
+	local last, before = groups[#groups], groups[#groups - 1]
+	if last and before and last.n < below and before.n + last.n <= limit then
+		for _, id in last.ids do
+			table.insert(before.ids, id)
+		end
+		before.n += last.n
+		table.remove(groups)
+	end
+	local out: { { string } } = {}
+	for _, g in groups do
+		table.insert(out, g.ids)
+	end
+	return out
+end
+
+-- The level range of a group of brackets ("20–59"; one bracket: its own range).
+function Tourney.groupRange(group: { string }): string
+	if #group <= 1 then
+		return Tourney.rangeOf(group[1] or "")
+	end
+	local first, last = Arena.bracket(group[1]), Arena.bracket(group[#group])
+	if first and last then
+		return `{first.min}–{last.max}`
+	end
+	return Tourney.rangeOf(group[1])
+end
+
+-- The group of `bracket` among `groups` (nil when the bracket has none).
+function Tourney.groupOf(groups: { { string } }, bracket: string): { string }?
+	for _, g in groups do
+		if table.find(g, bracket) then
+			return g
+		end
+	end
+	return nil
+end
+
 -- The share of the place shards for a bracket of `players` (nil = full): players / fullAt within [minShare, 1].
 function Tourney.shardShare(players: number?): number
 	if players == nil then
@@ -266,6 +363,62 @@ function Tourney.isStale(signed: { id: string }?, now: number, forced: { id: str
 		return false
 	end
 	return signed.id ~= Tourney.idOf(Tourney.startAt(now))
+end
+
+-- 2026-12-15 turniej_wdr (audit P3): the announcements before a tournament starting at `startAt`, in time order:
+-- a day and an hour before (Data/Arena.TOURNEY.remind), the confirmation's opening and "15 minutes left to confirm".
+-- `key` is the Locale key (tourney.announce.<key>).
+export type Reminder = { at: number, key: string }
+function Tourney.reminders(startAt: number): { Reminder }
+	local t = Tourney.times(startAt)
+	local out: { Reminder } = {}
+	for i, before in RULES.remind do
+		table.insert(out, { at = startAt - before, key = if i == 1 then "day" else "hour" })
+	end
+	table.insert(out, { at = t.close, key = "confirm" })
+	table.insert(out, { at = startAt - RULES.confirmWarn, key = "confirmEnds" })
+	table.sort(out, function(a: Reminder, b: Reminder): boolean
+		return a.at < b.at
+	end)
+	return out
+end
+
+-- The reminders crossed when the clock went from `from` (exclusive) to `to` (inclusive).
+function Tourney.crossed(startAt: number, from: number, to: number): { Reminder }
+	local out: { Reminder } = {}
+	for _, r in Tourney.reminders(startAt) do
+		if r.at > from and r.at <= to then
+			table.insert(out, r)
+		end
+	end
+	return out
+end
+
+-- 2026-12-15 turniej_wdr (audit P6): how many titles a champion holds, counting `entry` itself: the distinct
+-- tournament ids among `champions` (every bracket; a merged group stands in each of its brackets) won by the same
+-- character (`key`; old rows without a key: the same user id and name).
+function Tourney.titleCount(
+	champions: { [string]: { any } },
+	entry: { id: string, key: string?, userId: number?, name: string }
+): number
+	local ids: { [string]: boolean } = { [entry.id] = true }
+	for _, list in champions do
+		for _, row in list do
+			if type(row) == "table" and type(row.id) == "string" then
+				local same = if entry.key and row.key
+					then row.key == entry.key
+					else row.userId == entry.userId and row.name == entry.name
+				if same then
+					ids[row.id] = true
+				end
+			end
+		end
+	end
+	local n = 0
+	for _ in ids do
+		n += 1
+	end
+	return n
 end
 
 -- The Locale key (and arguments) of a place: tourney.place.1 / .2 / .3, else the range ("5–8.").

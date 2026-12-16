@@ -155,7 +155,7 @@ T.describe("ItemRoll", function()
 				end
 			end
 		end
-		T.expect(named).toBe(20) -- S149c: + 8 of the world boss
+		T.expect(named).toBe(24) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate; boss świata P5: + ring, amulet
 		T.expect(B.NAMED_LINE_MAX).toBe(2.5)
 	end)
 
@@ -907,21 +907,22 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 	local PathData = require("../src/shared/Data/Paths")
 	local GamePaths = require("../src/shared/Logic/Paths")
 
-	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"
+	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"; drzewka 2.0: the Cleric's directions carry only an
+	-- icon weapon (its roads need the weapons), Fortune takes any weapon
 	local STATY3_PATHS: { [string]: { string } } = {
 		sword1h = { "guardian", "standard" },
 		saber1h = { "guardian", "standard" },
 		axe1h = { "guardian" },
-		mace1h = { "guardian", "inquisitor", "fortune" },
+		mace1h = { "guardian", "slayer", "fortune" },
 		sword2h = { "berserker" },
 		axe2h = { "berserker" },
 		hammer2h = { "berserker" },
 		spear2h = { "berserker" },
-		shield = { "guardian", "standard", "healer", "inquisitor" },
+		shield = { "guardian", "standard", "healer", "slayer", "fortune" },
 		shortbow = { "scout" },
 		bow = { "trapper", "scout" },
 		longbow = { "marksman" },
-		crossbow = { "trapper" },
+		crossbow = { "trapper", "scout" }, -- Hunter A (P6a): the Falconer's "Cień Areny" crossbow (PROJEKT §5)
 		heavycrossbow = { "marksman" },
 		quiver = { "marksman", "trapper", "scout" },
 		wand = { "destroyer", "arcanist" },
@@ -930,9 +931,9 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 		tome = { "arcanist" },
 		orb = { "destroyer" },
 		scepter = { "healer", "fortune" },
-		holystaff = { "healer" },
-		flail1h = { "inquisitor", "fortune" },
-		relic = { "fortune", "inquisitor", "healer" },
+		holystaff = { "healer", "fortune" },
+		flail1h = { "slayer", "fortune" },
+		relic = { "fortune", "slayer", "healer" },
 	}
 
 	T.it("every weapon and off-hand type fits exactly the paths of STATY 3", function()

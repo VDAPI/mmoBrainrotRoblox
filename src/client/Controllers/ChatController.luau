@@ -19,19 +19,38 @@
 --   * Enter or "/" opens the panel's input on a PC (Roblox's input bar, which owned these keys, is off there:
 --     Hud/ChatDock).
 -- A touch screen keeps Roblox's window (Hud/ChatDock) with the look below (OnIncomingMessage).
+-- Audit czat R01 (owner 2026-12-15; merged with the panel 2026-12-16):
+--   P1 commands /o /h /p /g /r /ign (Logic/ChatCommand): TextChatCommands made here for Roblox's input bar (touch;
+--      Triggered fires only for the local player); the PC panel reads the channel ones through Logic/ChatChannels and
+--      "/ign" through ChatCommand before anything is sent; /ign is the ignore of the player menu (SocialController).
+--   P3 shown items: ChatItemLine from ChatService puts "Ala shows: [Name]" in the rarity colour into its channel (the
+--      panel takes it as a system line) and keeps the item for the 🔍 window (UI/ChatLink, Screens/ChatShown).
+--   P4/P5 Roblox's window, input bar, tabs and speech bubbles take Theme.Iron and the game's font; bubbles dark with
+--      warm text, Config.Chat.bubbleMax over a head, Config.Chat.bubbleDistance far; the settings chatBubbles and
+--      chatBig (larger text).
+--   P6 on a phone the window is see-through and closes after a sent line (its place: Hud/ChatDock).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 
 local ChatChannels = require(ReplicatedStorage.Shared.Logic.ChatChannels)
+local ChatCommand = require(ReplicatedStorage.Shared.Logic.ChatCommand)
+local ChatLink = require(script.Parent.Parent.UI.ChatLink)
 local ChatPanel = require(script.Parent.Parent.UI.Screens.Hud.ChatPanel)
+local ChatShown = require(script.Parent.Parent.UI.Screens.ChatShown)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
+local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local ChatController = {
 	Name = "ChatController",
@@ -41,6 +60,7 @@ local ChatController = {
 type Kind = ChatChannels.Kind
 
 local WindowManager: any = nil
+local Registry: any = nil
 
 -- S136: channel colours from Data/UiPalette.chat (contrast-tested on the Roblox chat window)
 local COLORS = ChatPanel.COLORS
@@ -52,6 +72,12 @@ local escape = ChatChannels.escape
 local lastWhisper: string? = nil -- the name "/r" answers (the last player who whispered to us)
 local whisperChannel: TextChannel? = nil -- the last whisper conversation (Tab steps to it)
 local localSeq = 0
+-- P1: the last whisper channel a line from someone else came in (the target of "/r" typed in Roblox's input bar)
+local lastWhisperChannel: TextChannel? = nil
+
+-- Text sizes of Roblox's chat (normal, settings.chatBig).
+local TEXT_SIZE = 15
+local TEXT_SIZE_BIG = 19
 
 local function kindOf(channel: TextChannel?): Kind?
 	if not channel then
@@ -113,6 +139,9 @@ local function onIncoming(message: TextChatMessage): TextChatMessageProperties?
 		return properties
 	end
 	if source then
+		if kind == "whisper" and source.UserId ~= Players.LocalPlayer.UserId then
+			lastWhisperChannel = message.TextChannel
+		end
 		properties.PrefixText = prefixOf(kind, Players:GetPlayerByUserId(source.UserId))
 	elseif kind == "system" or kind == nil then
 		if not string.find(message.Text, "<font", 1, true) then
@@ -148,6 +177,7 @@ local function lineOf(message: TextChatMessage, pending: boolean): ChatChannels.
 			prefix = `<font color="#{COLORS.whisper:ToHex()}"><b>{escape(Text.now(key, { name = name }))}</b></font>`
 			if not mine and other then
 				lastWhisper = name
+				lastWhisperChannel = channel
 			end
 		else
 			prefix = prefixOf(channelKind, player)
@@ -337,6 +367,16 @@ local function submit(raw: string)
 		ChatPanel.system(Text.now("chat.input.disabled"))
 		return
 	end
+	-- audit czat P1: "/ign <name>" (Logic/ChatCommand) is the player menu's ignore, never a sent line
+	local own = ChatCommand.parse(raw)
+	if own and own.action == "ignore" then
+		if own.text == "" then
+			ChatPanel.system(Text.now("chat.cmd.ignoreUsage"))
+		else
+			Registry.Get("SocialController").IgnoreByName(own.text)
+		end
+		return
+	end
 	local command = ChatChannels.parse(raw, lastWhisper)
 	if command.action == "none" then
 		return
@@ -375,6 +415,168 @@ local function submit(raw: string)
 	end
 end
 
+-- P1: channels ------------------------------------------------------------------------------------------------------
+
+-- The channel of `kind` ("trade", "party", "guild") this player is in.
+local function channelOf(kind: string): TextChannel?
+	for _, channel in TextChatService:GetDescendants() do
+		if channel:IsA("TextChannel") and channel:GetAttribute("VaelthornChannel") == kind and isMember(channel) then
+			return channel
+		end
+	end
+	return nil
+end
+
+local MISSING: { [string]: string } = {
+	party = "chat.cmd.noParty",
+	guild = "chat.cmd.noGuild",
+	reply = "chat.cmd.noReply",
+	trade = "error.internal",
+	general = "error.internal",
+}
+
+local function runCommand(message: string)
+	local parsed = ChatCommand.parse(message)
+	if not parsed then
+		return
+	end
+	if parsed.action == "ignore" then
+		if parsed.text == "" then
+			Toast.push(Text.now("chat.cmd.ignoreUsage"), "info")
+		else
+			Registry.Get("SocialController").IgnoreByName(parsed.text)
+		end
+		return
+	end
+	local channel: TextChannel? = nil
+	if parsed.action == "general" then
+		channel = general()
+	elseif parsed.action == "reply" then
+		local last = lastWhisperChannel
+		channel = if last and last.Parent and isMember(last) then last else nil
+	else
+		channel = channelOf(parsed.action)
+	end
+	if not channel then
+		Toast.push(Text.now(MISSING[parsed.action] or "error.internal"), "info")
+		return
+	end
+	local target = channel :: TextChannel
+	local config = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
+	if config then
+		config.TargetTextChannel = target
+	end
+	if parsed.text ~= "" then
+		local text = parsed.text
+		task.spawn(function()
+			pcall(function()
+				target:SendAsync(text)
+			end)
+		end)
+	end
+end
+
+local function makeCommands()
+	for action, aliases in ChatCommand.ALIASES do
+		local command = Instance.new("TextChatCommand")
+		command.Name = `VaelthornCmd_{action}`
+		command.PrimaryAlias = `/{aliases[1]}`
+		command.SecondaryAlias = `/{aliases[2]}`
+		command.Triggered:Connect(function(source: TextSource, message: string)
+			if source.UserId == Players.LocalPlayer.UserId then
+				runCommand(message)
+			end
+		end)
+		command.Parent = TextChatService
+	end
+end
+
+-- The "[Channel] " label of a line in a channel of `kind` ("" in the general channel).
+local function label(kind: string?): string
+	if not kind or kind == "general" or kind == "system" then
+		return ""
+	end
+	local color = COLORS[kind] or Theme.Iron.Text
+	return `<font color="#{color:ToHex()}">[{Text.now(`chat.channel.{kind}`)}]</font> `
+end
+
+-- P3: shown items ---------------------------------------------------------------------------------------------------
+
+local function onItemLine(channel: any, userId: any, name: any, item: any)
+	if typeof(channel) ~= "Instance" or not channel:IsA("TextChannel") then
+		return
+	end
+	if type(userId) ~= "number" or type(name) ~= "string" or type(item) ~= "table" or type(item.id) ~= "string" then
+		return
+	end
+	if isIgnored(userId) then
+		return
+	end
+	local kind = kindOf(channel)
+	local color = COLORS[kind or "general"] or Theme.Iron.Text
+	local who = `<font color="#{color:ToHex()}"><b>{escape(name)}</b></font>`
+	local link = ItemText.chatLink(ItemText.name(item.id, item.up, item.el), item.rarity)
+	local ok = pcall(function()
+		(channel :: TextChannel):DisplaySystemMessage(
+			label(kind) .. Text.now("chat.link.line", { name = who, item = link })
+		)
+	end)
+	if ok then
+		ChatLink.push({ item = item, name = name, at = os.clock() })
+	end
+end
+
+-- P4/P5: the look ---------------------------------------------------------------------------------------------------
+
+local function set(object: Instance?, property: string, value: any)
+	if object then
+		pcall(function()
+			(object :: any)[property] = value
+		end)
+	end
+end
+
+local function applyLook()
+	local big = State.Get({ "account", "settings", "chatBig" }) == true
+	local size = if big then TEXT_SIZE_BIG else TEXT_SIZE
+	local touch = Fusion.peek(Device.Touch) == true
+	local window = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+	set(window, "BackgroundColor3", Theme.Chat.Window)
+	set(window, "BackgroundTransparency", if touch then 0.45 else 0.3)
+	set(window, "TextColor3", Theme.Iron.Text)
+	set(window, "TextStrokeTransparency", 1)
+	set(window, "FontFace", Theme.Fonts.Body)
+	set(window, "TextSize", size)
+	local input = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration")
+	set(input, "BackgroundColor3", Theme.Iron.Surface)
+	set(input, "BackgroundTransparency", 0.15)
+	set(input, "TextColor3", Theme.Iron.Text)
+	set(input, "PlaceholderColor3", Theme.Iron.TextMuted)
+	set(input, "TextStrokeTransparency", 1)
+	set(input, "FontFace", Theme.Fonts.Body)
+	set(input, "TextSize", size)
+	local tabs = TextChatService:FindFirstChildOfClass("ChannelTabsConfiguration")
+	set(tabs, "BackgroundColor3", Theme.Iron.Surface)
+	set(tabs, "BackgroundTransparency", 0.15)
+	set(tabs, "HoverBackgroundColor3", Theme.Iron.Hover)
+	set(tabs, "TextColor3", Theme.Iron.TextMuted)
+	set(tabs, "SelectedTabTextColor3", Theme.Brass.Bright)
+	set(tabs, "TextStrokeTransparency", 1)
+	set(tabs, "FontFace", Theme.Fonts.BodyBold)
+	set(tabs, "TextSize", size)
+	local bubbles = TextChatService:FindFirstChildOfClass("BubbleChatConfiguration")
+	set(bubbles, "Enabled", State.Get({ "account", "settings", "chatBubbles" }) ~= false)
+	set(bubbles, "BackgroundColor3", Theme.Iron.Surface)
+	set(bubbles, "BackgroundTransparency", 0.1)
+	set(bubbles, "TextColor3", Theme.Iron.Text)
+	set(bubbles, "FontFace", Theme.Fonts.Body)
+	set(bubbles, "TextSize", size + 1)
+	set(bubbles, "MaxBubbles", Config.Chat.bubbleMax)
+	set(bubbles, "MaxDistance", Config.Chat.bubbleDistance)
+	set(bubbles, "MinimizeDistance", Config.Chat.bubbleDistance * 0.6)
+	set(bubbles, "TailVisible", true)
+end
+
 -- Roblox's window: tab labels -------------------------------------------------------------------------------------
 
 local TAB_ICONS: { [string]: string } = { trade = "⚖", party = "👥" }
@@ -403,7 +605,21 @@ local function relabel(channel: Instance)
 end
 
 function ChatController.Init(registry)
+	Registry = registry
 	WindowManager = registry.Get("WindowManager")
+	WindowManager.Register({
+		id = "chatshown",
+		titleKey = "chat.shown.title",
+		size = WindowManager.Size("S"), -- HUD R02 merge: was 460 x 420 (main, the shown item)
+		build = function(s)
+			return ChatShown(s)
+		end,
+	})
+	ChatLink.OpenShown = ChatController.OpenShown
+end
+
+function ChatController.OpenShown()
+	WindowManager.Open("chatshown")
 end
 
 function ChatController.Start()
@@ -481,6 +697,22 @@ function ChatController.Start()
 		end
 		later()
 	end)
+
+	-- audit czat R01: the game's commands in Roblox's input bar, a phone's window closing after a sent line, the shown
+	-- items, the iron look and the chat settings
+	makeCommands()
+	TextChatService.SendingMessage:Connect(function()
+		if Fusion.peek(Device.Touch) == true then
+			pcall(function()
+				StarterGui:SetCore("ChatActive", false)
+			end)
+		end
+	end)
+	Net.On("ChatItemLine", onItemLine)
+	applyLook()
+	scope:Observer(State.Value({ "account", "settings", "chatBubbles" })):onChange(applyLook)
+	scope:Observer(State.Value({ "account", "settings", "chatBig" })):onChange(applyLook)
+	scope:Observer(Device.Touch):onChange(applyLook)
 
 	-- Enter or "/" opens the panel's input; Tab (Shift+Tab back) in the input steps the channel
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)

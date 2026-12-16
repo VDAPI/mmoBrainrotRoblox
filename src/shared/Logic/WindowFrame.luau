@@ -62,12 +62,15 @@ WindowFrame.SIZES = table.freeze({
 	L = table.freeze({ w = 1010, h = 650 }),
 }) :: { [SizeClass]: Size }
 -- The companion backpack beside a service (WindowRules.INVENTORY): narrower than M, so the pair fits a 1024-px PC
--- (1707 virtual px) with an L service, and lower than L; WindowFrame.pair aligns its bottom with the service's (the
--- mock-up's pair). Its grid keeps seven 64-px columns.
-WindowFrame.BACKPACK = table.freeze({ w = 560, h = 580 })
+-- (1707 virtual px) with an L service; WindowFrame.pair aligns its bottom with the service's (the mock-up's pair). Its
+-- grid keeps seven 64-px columns. HUD R02 merge: 660 high (audit 2026-12-15, main: a whole page of 42 slots with the
+-- hint line on PC, Logic/GearLayout.backpack), 10 over L.
+WindowFrame.BACKPACK = table.freeze({ w = 560, h = 660 })
 -- Windows outside the classes: the character window's three columns need 1240 (Logic/CharacterSections.LAYOUT:
 -- 260 + 500 + the statistics' 380 and two gutters), the companion backpack (BACKPACK) and the admin overlay.
-WindowFrame.FIXED = table.freeze({ character = true, inventory = true, dev = true }) :: { [string]: boolean }
+-- The pet's window stays smaller than S (owner 2026-12-15: "it never hides much of the world", PetController).
+WindowFrame.FIXED =
+	table.freeze({ character = true, inventory = true, dev = true, pet = true }) :: { [string]: boolean }
 
 -- The size of a class ("S", "M", "L"); an unknown class is an error (a typo in a registration).
 function WindowFrame.size(class: SizeClass): Size
@@ -141,8 +144,10 @@ end
 -- stands with its bottom on the service's bottom, the service stays centred vertically.
 function WindowFrame.pair(service: Size, backpack: Size): (Point, Point)
 	local half = (backpack.w + service.w + WindowFrame.PAIR_GAP) / 2
+	-- the shorter of the two drops so the bottoms align (the merged backpack, 660, is taller than an L service)
 	local drop = math.max(0, service.h - backpack.h) / 2
-	return { x = -half + backpack.w / 2, y = drop }, { x = half - service.w / 2, y = 0 }
+	local serviceDrop = math.max(0, backpack.h - service.h) / 2
+	return { x = -half + backpack.w / 2, y = drop }, { x = half - service.w / 2, y = serviceDrop }
 end
 
 -- The PC offset of an NPC window (WindowFrame.NPC). Owner 2026-12-09 ("menus from NPCs don't show in the centre";

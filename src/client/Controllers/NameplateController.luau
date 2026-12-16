@@ -23,7 +23,10 @@
 -- Owner 2026-10-21 ("show my level over my head and VIP when owned"): "Lv 37" small before the name (model attribute
 -- Level, LevelService keeps it current) and a small gold "VIP" tag after it (player attribute Vip,
 -- MonetizationService), on every plate including yours.
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3): a skull before the level while the player is branded (model
+-- attribute Outlaw = "marked": red) or wanted ("wanted": gold, the colour of the reward), BountyService; yours too.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -33,6 +36,7 @@ local BlessingMark = require(ReplicatedStorage.Shared.Logic.BlessingMark)
 local Blessings = require(ReplicatedStorage.Shared.Data.Blessings)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FilmShots = require(ReplicatedStorage.Shared.Data.FilmShots)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
@@ -73,6 +77,9 @@ local VIP_TEXT = Theme.Iron.Sunken
 -- owner 2026-10-20 (837de9c8): a full dark outline
 local STROKE = Theme.Iron.Sunken
 local STROKE_ALPHA = 0
+-- powroty/tytuly 2026-12-15: the outline of a legendary title (a warm dark gold, still dark enough to read)
+local TITLE_GLOW = Color3.fromHex(UiPalette.announce.legendaryGlow)
+local TITLE_GLOW_ALPHA = 0
 
 local rootScope: Scope = Fusion.scoped(Fusion)
 local folder: Folder? = nil
@@ -87,7 +94,7 @@ local blinkOn = rootScope:Value(true)
 -- (Fusion values typed `any`: the generic Value types made the loops "too complex to typecheck")
 type Plate = {
 	scope: any, -- Scope
-	owner: Player,
+	owner: Player?, -- nil for a film actor (PROMO-AKTORZY: no player behind it)
 	anchor: any, -- Fusion.Value<Instance?>
 	lift: any, -- Fusion.Value<number>
 	far: any, -- Fusion.Value<number?>
@@ -141,14 +148,15 @@ local function drop(model: Model)
 	local plate = plates[model]
 	if plate then
 		plates[model] = nil
-		if byPlayer[plate.owner] == model then
-			byPlayer[plate.owner] = nil
+		local owner = plate.owner
+		if owner and byPlayer[owner] == model then
+			byPlayer[owner] = nil
 		end
 		Fusion.doCleanup(plate.scope)
 	end
 end
 
-local function build(model: Model, owner: Player)
+local function build(model: Model, owner: Player?)
 	local parent = folder
 	if not parent then
 		return
@@ -188,13 +196,15 @@ local function build(model: Model, owner: Player)
 	local guildTag = attributeValue(scope, model, "GuildTag")
 	local guildEmblem = attributeValue(scope, model, "GuildEmblem") -- S159g: the guild banner
 	local guildColor = attributeValue(scope, model, "GuildColor")
-	local vip = scope:Value(owner:GetAttribute("Vip"))
-	table.insert(
-		scope,
-		owner:GetAttributeChangedSignal("Vip"):Connect(function()
-			vip:set(owner:GetAttribute("Vip"))
-		end)
-	)
+	local vip = scope:Value(if owner then owner:GetAttribute("Vip") else nil)
+	if owner then
+		table.insert(
+			scope,
+			owner:GetAttributeChangedSignal("Vip"):Connect(function()
+				vip:set(owner:GetAttribute("Vip"))
+			end)
+		)
+	end
 	-- PvP (S10): the name turns red when PvP is on or the player stands in a red zone (W28: the colour is the marker).
 	local pvpEnabled = attributeValue(scope, model, "PvpEnabled")
 	local pvpZone = attributeValue(scope, model, "PvpZone")
@@ -202,6 +212,7 @@ local function build(model: Model, owner: Player)
 		return use(pvpEnabled) == true or use(pvpZone) == "red"
 	end)
 
+	local outlaw = attributeValue(scope, model, "Outlaw") -- P3: "marked" | "wanted" | nil
 	local title = attributeValue(scope, model, "Title")
 	local titleSeason = attributeValue(scope, model, "TitleSeason") -- S128: the season of an arena title
 	local titleDef = scope:Computed(function(use): any
@@ -275,6 +286,7 @@ local function build(model: Model, owner: Player)
 			hostile = use(hostile),
 			vip = use(vip) == true,
 			titleHex = if def then def.color else nil,
+			titleRarity = if def then def.rarity else nil,
 			guildTag = if type(tag) == "string" then tag else nil,
 			hurt = r > 0.002 and (r < 0.999 or use(recentHit)),
 			distance = use(plate.far),
@@ -284,7 +296,7 @@ local function build(model: Model, owner: Player)
 
 	-- `at` in InputObject coordinates, like the world right click and touch hold in PartyController
 	local function openMenu(input: InputObject)
-		if isLocal or not PartyController then
+		if isLocal or not PartyController or not owner then
 			return
 		end
 		PartyController.OpenMenu(owner, Vector2.new(input.Position.X, input.Position.Y))
@@ -292,8 +304,10 @@ local function build(model: Model, owner: Player)
 
 	local function stroked(props: { [any]: any }): { [any]: any }
 		props.BackgroundTransparency = 1
-		props.TextStrokeColor3 = STROKE
-		props.TextStrokeTransparency = STROKE_ALPHA
+		if props.TextStrokeColor3 == nil then
+			props.TextStrokeColor3 = STROKE
+			props.TextStrokeTransparency = STROKE_ALPHA
+		end
 		return props
 	end
 
@@ -309,7 +323,7 @@ local function build(model: Model, owner: Player)
 		-- W28: the gui's bottom edge sits `offset` studs above the anchor, so the name hugs the head
 		SizeOffset = Vector2.new(0, 0.5),
 		ResetOnSpawn = false,
-		Active = not isLocal, -- the name button (S133 menu); your own plate never catches clicks or camera drags
+		Active = not isLocal and owner ~= nil, -- the name button (S133 menu); your own plate never catches clicks or camera drags
 		StudsOffsetWorldSpace = scope:Computed(function(use): Vector3
 			return Vector3.new(0, CFG.offset + use(plate.lift), 0)
 		end),
@@ -344,7 +358,7 @@ local function build(model: Model, owner: Player)
 							local def = use(titleDef)
 							local season = use(titleSeason)
 							return if def
-								then TitleText.get(use, def, if type(season) == "string" then season else nil)
+								then TitleText.shown(use, def, if type(season) == "string" then season else nil)
 								else ""
 						end),
 						FontFace = Theme.Fonts.BodyMedium,
@@ -352,6 +366,13 @@ local function build(model: Model, owner: Player)
 						TextColor3 = scope:Computed(function(use): Color3
 							local hex = use(view).titleHex
 							return if hex then Theme.readable(hex, "hud") else Theme.Plain
+						end),
+						-- powroty/tytuly 2026-12-15: a legendary title glows warm instead of the dark outline
+						TextStrokeColor3 = scope:Computed(function(use): Color3
+							return if use(view).titleGlow then TITLE_GLOW else STROKE
+						end),
+						TextStrokeTransparency = scope:Computed(function(use): number
+							return if use(view).titleGlow then TITLE_GLOW_ALPHA else STROKE_ALPHA
 						end),
 					})),
 					scope:New("Frame")({
@@ -368,6 +389,22 @@ local function build(model: Model, owner: Player)
 								SortOrder = Enum.SortOrder.LayoutOrder,
 								Padding = UDim.new(0, 3),
 							}),
+							-- P3 (2026-12-15): the killer's brand / the wanted poster
+							scope:New("TextLabel")(stroked({
+								Name = "Outlaw",
+								LayoutOrder = -1,
+								Size = UDim2.fromOffset(CFG.nameSize + 2, CFG.nameSize + 2),
+								Visible = scope:Computed(function(use): boolean
+									local status = use(outlaw)
+									return status == "marked" or status == "wanted"
+								end),
+								Text = "☠",
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = CFG.nameSize + 2,
+								TextColor3 = scope:Computed(function(use): Color3
+									return if use(outlaw) == "wanted" then Theme.Brass.Bright else NAME_COLORS.hostile
+								end),
+							})),
 							-- Owner 2026-10-21: the level before the name ("Lv 37")
 							scope:New("TextLabel")(stroked({
 								Name = "Level",
@@ -392,7 +429,7 @@ local function build(model: Model, owner: Player)
 								LayoutOrder = 1,
 								RichText = true,
 								AutoButtonColor = false,
-								Active = not isLocal,
+								Active = not isLocal and owner ~= nil,
 								Selectable = false,
 								AutomaticSize = Enum.AutomaticSize.X,
 								Size = UDim2.fromScale(0, 1),
@@ -509,6 +546,11 @@ local function attach(model: Model, owner: Player?)
 	if plates[model] then
 		return
 	end
+	-- PROMO-AKTORZY 2026-12-15: a film actor (Admin/FilmActors) has a plate of its own and no player
+	if CollectionService:HasTag(model, FilmShots.ACTOR_TAG) then
+		build(model, nil)
+		return
+	end
 	-- A character streamed back in may not be the player's Character reference yet: the model carries the
 	-- player's name (Roblox names characters after their player).
 	local player = owner or Players:GetPlayerFromCharacter(model)
@@ -567,6 +609,11 @@ local function sweep()
 		local character = player.Character
 		if character then
 			attach(character, player)
+		end
+	end
+	for _, item in CollectionService:GetTagged(FilmShots.ACTOR_TAG) do
+		if item:IsA("Model") and item:IsDescendantOf(Workspace) then
+			attach(item, nil)
 		end
 	end
 end
@@ -676,6 +723,12 @@ function NameplateController.Start()
 	Workspace.ChildAdded:Connect(function(child: Instance)
 		if child:IsA("Model") and child:GetAttribute("CharName") ~= nil then
 			attach(child :: Model, nil)
+		end
+	end)
+	-- PROMO-AKTORZY: a film actor gets its plate when its model arrives (built, or streamed back in)
+	CollectionService:GetInstanceAddedSignal(FilmShots.ACTOR_TAG):Connect(function(item: Instance)
+		if item:IsA("Model") then
+			attach(item, nil)
 		end
 	end)
 	-- W28: a map change (teleport, respawn) re-checks every plate at its start and end.

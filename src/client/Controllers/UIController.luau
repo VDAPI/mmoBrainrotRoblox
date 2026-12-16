@@ -161,11 +161,14 @@ end
 
 function UIController.Init()
 	local scope = UIController.Scope
-	-- Our own HUD replaces Roblox's backpack (keys 1–0 are the skill bar) and health bar.
+	-- Our own HUD replaces Roblox's backpack (keys 1–0 are the skill bar) and health bar. Audit R01 (sterowanie P3,
+	-- owner 2026-12-15): the Roblox player list is off too: Tab (next target) folded it over the minimap at every
+	-- press, and the game has its own Friends and Party windows.
 	local StarterGui = game:GetService("StarterGui")
 	pcall(function()
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 	end)
 	-- PlayerGui exists before PlayerScripts run in practice; the wait is a safety net.
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")

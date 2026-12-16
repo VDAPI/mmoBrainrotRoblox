@@ -191,6 +191,7 @@ TextScan.FILES = table.freeze({
 	-- the boss cast bar: the blow's name and its warning
 	{ surface = "alert", under = "src/client/Vfx/BossCastBar.luau" },
 	{ surface = "alert", under = "src/shared/Logic/BossCast.luau" },
+	{ surface = "alert", under = "src/shared/Logic/TelegraphCue.luau" }, -- audit lochy R01: the banner's keys
 } :: { { surface: string, under: string } })
 
 -- Message surfaces: B's band shows them, wherever the call is (T4 holds every literal key there to a surface).

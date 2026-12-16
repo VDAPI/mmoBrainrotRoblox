@@ -32,6 +32,7 @@ local FightLoot = require(script.Parent.Parent.Components.FightLoot)
 local FightTable = require(script.Parent.Parent.Components.FightTable)
 local FightView = require(script.Parent.Parent.FightView)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local PityBar = require(script.Parent.Parent.Components.PityBar)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Motion)
@@ -60,6 +61,9 @@ export type Reward = {
 	gold: number?,
 	gotLeg: boolean?,
 	gotMyth: boolean?,
+	chest: boolean?, -- audit lochy-R01 (P1): the item waits in a closed chest (the card does not tell it)
+	pity: number?, -- P2: kills of this boss without a Legendary ("Bad luck 7/15")
+	pityAt: number?, -- the one that is certain
 	leg: number?, -- chance for the next kill, 0..1
 	myth: number?,
 	runs: number?,
@@ -78,6 +82,7 @@ export type Reward = {
 	minLevel: number?, -- S149b: the reward level (the "level" reason's text)
 	share: number?, -- S149c: the own share of all contribution points, percent
 	factor: number?, -- S149c: the contribution factor of the Legendary, Mythic and named chances
+	failPhase: number?, -- audit lochy R01 P3: the boss left in this phase (the consolation, no item)
 }
 
 export type Props = {
@@ -156,9 +161,11 @@ local function BossReward(scope: Scope, props: Props): Instance
 	local resultKey = if reward.gotMyth
 		then "dungeon.reward.mythic"
 		elseif reward.gotLeg then "dungeon.reward.legendary"
+		elseif reward.chest then "dungeon.reward.chest"
 		else "dungeon.reward.none"
-	local resultColor = if reward.gotMyth
-		then ItemText.rarityName(mythic.id, "paper")
+	local resultColor = if reward.chest and not (reward.gotMyth or reward.gotLeg)
+		then Theme.Paper.Heading
+		elseif reward.gotMyth then ItemText.rarityName(mythic.id, "paper")
 		elseif reward.gotLeg then ItemText.rarityName(legendary.id, "paper")
 		else Theme.Paper.TextMuted
 
@@ -342,6 +349,11 @@ local function BossReward(scope: Scope, props: Props): Instance
 				Theme.Fonts.BodyBold
 			),
 		}
+		-- audit lochy-R01 (P2): the bad-luck bar of this boss (the certain Legendary in the (i))
+		local pityAt = tonumber(reward.pityAt) or 0
+		if pityAt > 0 then
+			table.insert(dungeonLines, PityBar(scope, { Value = reward.pity or 0, Max = pityAt, LayoutOrder = 6 }))
+		end
 	end
 	-- S149b: the world boss: the reward or the reason, then the next occurrence
 	local worldLines: { Instance } = {}
@@ -382,8 +394,23 @@ local function BossReward(scope: Scope, props: Props): Instance
 					Theme.Fonts.BodyBold
 				)
 			)
+			-- audit lochy R01 P3: the boss left: the consolation's line instead of the chances
+			if reward.failPhase then
+				table.insert(
+					worldLines,
+					label(
+						3,
+						Text.T(scope, "worldboss.rewardCard.consolation", {
+							phase = reward.failPhase,
+							pct = math.floor(WorldBoss.failMul(reward.failPhase) * 100 + 0.5),
+						}),
+						Theme.Paper.TextMuted,
+						Theme.TextSize.Small,
+						Theme.Fonts.BodyMedium
+					)
+				)
 			-- S149c: the own contribution and the factor of the chances
-			if reward.share and reward.factor then
+			elseif reward.share and reward.factor then
 				-- "12,5" and "×1,25" in Polish (format.decimal)
 				local function decimal(text: string): Fusion.Computed<string>
 					return scope:Computed(function(use): string
@@ -487,7 +514,10 @@ end
 -- there is none) and the accent colour.
 local function summary(reward: Reward): (string, string, Color3)
 	local boss = if reward.boss then Bosses.get(reward.boss) else nil
-	local title = Text.now("dungeon.reward.title", { boss = if boss then Text.now(boss.nameKey) else "" })
+	local title = Text.now(
+		if reward.failPhase then "worldboss.rewardCard.leftTitle" else "dungeon.reward.title",
+		{ boss = if boss then Text.now(boss.nameKey) else "" }
+	)
 	if reward.world and reward.reason then
 		return title, Text.now("worldboss.rewardCard.none"), Theme.Iron.Danger
 	elseif reward.gotMyth then
@@ -496,6 +526,8 @@ local function summary(reward: Reward): (string, string, Color3)
 	elseif reward.gotLeg then
 		local legendary = Rarities.get(Rarities.LEGENDARY)
 		return title, Text.now("dungeon.reward.legendary"), legendary.color
+	elseif reward.chest then
+		return title, Text.now("dungeon.reward.chest"), Theme.Brass.Bright
 	end
 	return title,
 		Text.now("combat.reward", { exp = Format.number(reward.exp or 0), gold = Format.number(reward.gold or 0) }),

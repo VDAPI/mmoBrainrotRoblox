@@ -35,7 +35,12 @@ function SeasonPassBuy.ask(topUp: () -> ())
 	local shards = if type(raw) == "number" then raw else 0
 	local spec: PremiumConfirm.Spec = {
 		name = Text.now("season.premium.name", { season = Text.now(def.nameKey) }),
-		desc = Text.now("season.premium.gives"),
+		-- powroty 2026-12-15: the days left and about how many more tiers an hour a day still gives (a launch player
+		-- bought what they could not reach before)
+		desc = Text.now("season.premium.gives", {
+			d = (SeasonView.daysHours(view.endsIn)),
+			n = SeasonView.forecast(view),
+		}),
 		price = price,
 		shards = shards,
 		remote = "SeasonBuy",

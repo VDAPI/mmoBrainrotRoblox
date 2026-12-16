@@ -1,9 +1,18 @@
 --!strict
--- Mail window (DESIGN §18): parcels on the left (sender, subject, time left), the selected parcel on the
--- right (message, gold, S125 Dragon Shards and a timed title, items with tooltips) with "Collect"; "Collect all" below. Collecting only works
--- at the mailbox (the Auctioneer in the capital); the list itself can be read anywhere.
--- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's rows: a parcel row is
--- Theme.Size.RowHeightTall (64, ListRow's two-line height; it was 58), its two lines centred in it.
+-- Mail window (DESIGN §18). audyt-spolecznosc 2026-12-15 (P4-P7, owner "accept everything"; mock-up
+-- zespol/audyt/R01/poczta/makieta_1):
+--   * three tabs over the list: Rewards (the game, admins) · Auction · Letters (from players), each with its count and
+--     a dot while something in it is new (Logic/Mail.tab, `read`); the window opens on the first tab with news;
+--   * a row: the short subject (Logic/Mail.shortKey; the full one under "More ▸") with the dot of a new parcel, and
+--     "sender · when", or the term in red when it is near (Logic/Mail.term: a letter with contents goes back to its
+--     sender, an empty one vanishes; rewards and auction parcels wait for good);
+--   * the preview: "From · when · term", the letter's text, the contents as one grid of tiles (gold, Dragon Shards,
+--     Arena Tokens, a title, cosmetics, items), one big "Collect" with "Guide ▸" to the nearest mailbox when away;
+--     "Delete" of an empty letter waits 5 s with "Undo"; a letter that talks like the game warns it is a player's;
+--     "More ▸" holds the full subject and details, "Ignore" and "Report";
+--   * opening a parcel marks it read (MailRead; the HUD envelope counts only the new ones);
+--   * "Collect rewards (N)" takes everything with contents except letters from players.
+-- Collecting works at any mailbox (Data/Mailboxes, the Auctioneer); the list can be read anywhere.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -11,20 +20,25 @@ local Workspace = game:GetService("Workspace")
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local Leaderboard = require(ReplicatedStorage.Shared.Logic.Leaderboard)
+local Mail = require(ReplicatedStorage.Shared.Logic.Mail)
+local Mailboxes = require(ReplicatedStorage.Shared.Data.Mailboxes)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
+local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local Toast = require(script.Parent.Parent.Components.Toast)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -35,27 +49,55 @@ export type Props = {
 	-- S133: "Write a letter" (empty recipient) and "Reply" (the sender), ignoring a letter's sender
 	Compose: (to: string) -> (),
 	IgnoreName: (name: string) -> (),
+	-- P3: the path to the nearest mailbox, and which one it is (distance on the same map)
+	Guide: () -> (),
+	Nearest: () -> (Mailboxes.Mailbox?, number?),
 }
 
-local function subject(use: Fusion.Use, parcel: any, resolve: (args: any) -> { [string]: any }?): string
-	-- S133: a letter from a player shows its own (filtered) subject; its args are never resolved as keys
+local UNDO_SECONDS = 5
+local TILE = 72
+local BAR_H = 48
+
+-- The subject: a player's own (filtered) one, else the key with its arguments; `short` = the list's version.
+local function subject(use: Fusion.Use, parcel: any, resolve: (args: any) -> { [string]: any }?, short: boolean): string
 	if parcel.from == "player" then
 		if type(parcel.subject) == "string" and parcel.subject ~= "" then
 			return parcel.subject
 		end
 		return Text.get(use, parcel.subjectKey, { name = parcel.fromName or "?" })
 	end
-	return Text.get(use, parcel.subjectKey, resolve(parcel.args))
+	local key = if short then (Mail.shortKey(parcel.subjectKey)) else parcel.subjectKey
+	return Text.get(use, key, resolve(parcel.args))
 end
 
--- S133: nothing to take: gold, items, shards, a title, tokens or cosmetics (Logic/Mail.isEmpty on the client copy).
-local function isEmpty(parcel: any): boolean
-	return (parcel.gold or 0) <= 0
-		and #parcel.items == 0
-		and (parcel.shards or 0) <= 0
-		and parcel.timedTitle == nil
-		and (parcel.tokens or 0) <= 0
-		and (parcel.cosmetics == nil or #parcel.cosmetics == 0)
+local function sender(use: Fusion.Use, parcel: any): string
+	if parcel.from == "player" and type(parcel.fromName) == "string" then
+		return parcel.fromName
+	end
+	return Text.get(use, `mail.from.{parcel.from}`)
+end
+
+-- "today" / "yesterday" / "N days ago".
+local function ago(use: Fusion.Use, createdAt: number, now: number): string
+	local days = math.max(0, math.floor((now - (tonumber(createdAt) or now)) / 86400))
+	if days == 0 then
+		return Text.get(use, "mail.ago.today")
+	elseif days == 1 then
+		return Text.get(use, "mail.ago.yesterday")
+	end
+	return Text.get(use, "mail.ago.days", { n = days })
+end
+
+-- The term (Logic/Mail.term) as text, and whether it is near (red); "" for a parcel that waits for good.
+local function term(use: Fusion.Use, parcel: any, now: number): (string, boolean)
+	local kind, days, near = Mail.term(parcel, now)
+	if kind == "keeps" then
+		return "", false
+	end
+	if days <= 1 then
+		return Text.get(use, `mail.term.{kind}Today`), true
+	end
+	return Text.get(use, `mail.term.{kind}`, { n = days }), near
 end
 
 -- S125: "Title: <name> (until <date>)", or "(expired)" after the term.
@@ -88,23 +130,156 @@ local function cosmeticsLine(use: Fusion.Use, ids: any): string
 	return table.concat(lines, "\n")
 end
 
+-- A tile of the contents: an icon (a currency or a glyph) over a short caption.
+local function tile(s: Scope, order: number, icon: Instance, caption: string): Instance
+	return s:New("Frame")({
+		LayoutOrder = order,
+		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = 0.1,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = Theme.Stroke.Thin }),
+			icon,
+			s:New("TextLabel")({
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -4),
+				Size = UDim2.new(1, -6, 0, 20),
+				BackgroundTransparency = 1,
+				Text = caption,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Text,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+		},
+	})
+end
+
+local function currencyTile(s: Scope, order: number, currency: CurrencyIcon.Currency, n: number): Instance
+	return tile(
+		s,
+		order,
+		CurrencyIcon(s, {
+			Currency = currency,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 8),
+			Size = UDim2.fromOffset(32, 32),
+		}),
+		Format.number(n)
+	)
+end
+
+local function glyphTile(s: Scope, order: number, glyph: string, caption: string): Instance
+	return tile(
+		s,
+		order,
+		s:New("TextLabel")({
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 6),
+			Size = UDim2.fromOffset(36, 36),
+			BackgroundTransparency = 1,
+			Text = glyph,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Title,
+			TextColor3 = Theme.Paper.Heading,
+		}),
+		caption
+	)
+end
+
 local function MailWindow(scope: Scope, props: Props): Fusion.Child
 	local mail = State.Value({ "mail" })
 	local selectedId = scope:Value(nil :: string?)
 	local busy = scope:Value(false)
+	local more = scope:Value(false)
+	-- an empty letter deleted a moment ago (hidden until the undo runs out): parcel id -> true
+	local hidden = scope:Value({} :: { [string]: boolean })
 
 	local parcels = scope:Computed(function(use): { any }
 		local m = use(mail)
-		return if type(m) == "table" then m.list else {}
+		local list = {}
+		local gone = use(hidden)
+		if type(m) == "table" and type(m.list) == "table" then
+			for _, parcel in m.list do
+				if not gone[parcel.id] then
+					table.insert(list, parcel)
+				end
+			end
+		end
+		return list
+	end)
+
+	-- Counts and news per tab; the window opens on the first tab with news, else the first with anything.
+	local stats = scope:Computed(function(use): { [string]: { n: number, new: boolean } }
+		local out = {}
+		for _, id in Mail.TABS do
+			out[id] = { n = 0, new = false }
+		end
+		for _, parcel in use(parcels) do
+			local entry = out[Mail.tab(parcel)]
+			entry.n += 1
+			entry.new = entry.new or parcel.read ~= true
+		end
+		return out
+	end)
+	local tab = scope:Value("rewards")
+	do
+		local initial = Fusion.peek(stats)
+		local pick: string? = nil
+		for _, id in Mail.TABS do
+			if pick == nil and initial[id].new then
+				pick = id
+			end
+		end
+		for _, id in Mail.TABS do
+			if pick == nil and initial[id].n > 0 then
+				pick = id
+			end
+		end
+		tab:set(pick or "rewards")
+	end
+
+	local shown = scope:Computed(function(use): { any }
+		local list = {}
+		local current = use(tab)
+		for _, parcel in use(parcels) do
+			if Mail.tab(parcel) == current then
+				table.insert(list, parcel)
+			end
+		end
+		return list
 	end)
 	local selected = scope:Computed(function(use): any
 		local id = use(selectedId)
-		for _, parcel in use(parcels) do
+		for _, parcel in use(shown) do
 			if parcel.id == id then
 				return parcel
 			end
 		end
-		return use(parcels)[1]
+		return use(shown)[1]
+	end)
+	-- P4: what is opened is read (the server writes it a moment later, the envelope drops at once)
+	local lastId: string? = nil
+	scope:Observer(selected):onBind(function()
+		local parcel = Fusion.peek(selected)
+		if parcel and parcel.read ~= true then
+			Net.Send("MailRead", parcel.id)
+		end
+		local id = if parcel then parcel.id else nil
+		if id ~= lastId then
+			lastId = id
+			more:set(false)
+		end
+	end)
+
+	local claimable = scope:Computed(function(use): number
+		local n = 0
+		for _, parcel in use(parcels) do
+			if parcel.from ~= "player" and not Mail.isEmpty(parcel) then
+				n += 1
+			end
+		end
+		return n
 	end)
 
 	local function invoke(name: string, ...: any)
@@ -114,7 +289,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			local ok, err, count = Net.Invoke(name, table.unpack(args, 1, args.n))
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 				Toast.push(Text.now("mail.claimed", { n = count or 1 }), "success")
 			else
 				NetCall.fail(err)
@@ -122,11 +297,65 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 		end)
 	end
 
+	-- P6: "Delete" waits UNDO_SECONDS with "Undo" in the list, then removes the letter.
+	local undoId = scope:Value(nil :: string?)
+	local function delete(id: string)
+		local gone = table.clone(Fusion.peek(hidden))
+		gone[id] = true
+		hidden:set(gone)
+		undoId:set(id)
+		task.delay(UNDO_SECONDS, function()
+			if not Fusion.peek(hidden)[id] then
+				return
+			end
+			task.spawn(function()
+				local ok, err = Net.Invoke("MailClaim", id)
+				if not ok and err ~= "mail.error.gone" then
+					NetCall.fail(err)
+				end
+				local after = table.clone(Fusion.peek(hidden))
+				after[id] = nil
+				hidden:set(after)
+			end)
+			if Fusion.peek(undoId) == id then
+				undoId:set(nil)
+			end
+		end)
+	end
+	local function undo()
+		local id = Fusion.peek(undoId)
+		if id then
+			local gone = table.clone(Fusion.peek(hidden))
+			gone[id] = nil
+			hidden:set(gone)
+			undoId:set(nil)
+			selectedId:set(id)
+		end
+	end
+
+	local tabs = {}
+	for _, id in Mail.TABS do
+		table.insert(tabs, {
+			id = id,
+			label = scope:Computed(function(use): string
+				local entry = use(stats)[id]
+				local label = Text.get(use, `mail.tab.{id}`)
+				if entry.n > 0 then
+					label ..= ` {entry.n}`
+				end
+				return if entry.new then `{label} •` else label
+			end),
+		})
+	end
+
 	local listRows = scope:Computed(function(use, s: Scope): { Instance }
 		local list = {}
 		local now = Workspace:GetServerTimeNow()
-		for i, parcel in use(parcels) do
-			local isSelected = use(selected) == parcel
+		local current = use(selected)
+		for i, parcel in use(shown) do
+			local isSelected = current == parcel
+			local isNew = parcel.read ~= true
+			local termText, near = term(use, parcel, now)
 			table.insert(
 				list,
 				s:New("TextButton")({
@@ -136,7 +365,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 					Text = "",
 					BackgroundColor3 = if isSelected then Theme.Paper.Hover else Theme.Paper.Raised,
 					BackgroundTransparency = 0.2,
-					[Fusion.OnEvent("Activated")] = function()
+					[OnEvent("Activated")] = function()
 						Sounds.play("click")
 						selectedId:set(parcel.id)
 					end,
@@ -145,36 +374,37 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 						s:New("UIStroke")({ Color = Theme.Paper.Border, Transparency = if isSelected then 0 else 1 }),
 						s:New("TextLabel")({
 							Position = UDim2.fromOffset(10, 8),
-							Size = UDim2.new(1, -20, 0, 26),
+							Size = UDim2.new(1, -36, 0, 26),
 							BackgroundTransparency = 1,
-							Text = `{if (parcel.shards or 0) > 0
-									or parcel.timedTitle ~= nil
-									or (parcel.tokens or 0) > 0
-									or parcel.cosmetics ~= nil
-								then "◆ "
-								elseif #parcel.items > 0 then "📦 "
-								elseif parcel.gold > 0 then "◉ "
-								else "✉ "}{subject(use, parcel, props.ResolveArgs)}`,
-							FontFace = Theme.Fonts.BodyBold,
+							Text = subject(use, parcel, props.ResolveArgs, true),
+							FontFace = if isNew then Theme.Fonts.BodyBold else Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
 							TextColor3 = Theme.Paper.Text,
 							TextXAlignment = Enum.TextXAlignment.Left,
 							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
+						-- P4: the dot of a new parcel
+						s:New("Frame")({
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.new(1, -12, 0, 14),
+							Size = UDim2.fromOffset(10, 10),
+							BackgroundColor3 = Theme.Paper.Warning,
+							Visible = isNew,
+							[Children] = s:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+						}),
 						s:New("TextLabel")({
 							Position = UDim2.fromOffset(10, 34),
 							Size = UDim2.new(1, -20, 0, 22),
 							BackgroundTransparency = 1,
-							Text = Text.get(use, "mail.row", {
-								from = if parcel.from == "player" and type(parcel.fromName) == "string"
-									then parcel.fromName
-									else Text.get(use, `mail.from.{parcel.from}`),
-								days = math.max(0, math.floor((parcel.expiresAt - now) / 86400)),
-							}),
+							-- P2: the term in red when it is near, else who and when
+							Text = if near
+								then `{sender(use, parcel)} · {termText}`
+								else `{sender(use, parcel)} · {ago(use, parcel.createdAt, now)}`,
 							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.TextMuted,
+							TextColor3 = if near then Theme.Paper.Danger else Theme.Paper.TextMuted,
 							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
 					} :: any,
 				})
@@ -201,14 +431,78 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 		if not parcel then
 			return nil
 		end
-		local itemSlots = {}
+		local now = Workspace:GetServerTimeNow()
+		local empty = Mail.isEmpty(parcel)
+		local isLetter = parcel.from == "player" and type(parcel.fromName) == "string"
+		-- P6: the contents as one grid of tiles
+		local tiles = {}
+		if (parcel.gold or 0) > 0 then
+			table.insert(tiles, currencyTile(s, 1, "gold", parcel.gold))
+		end
+		if (parcel.shards or 0) > 0 then
+			table.insert(tiles, currencyTile(s, 2, "dragon", parcel.shards))
+		end
+		if (parcel.tokens or 0) > 0 then
+			table.insert(tiles, currencyTile(s, 3, "token", parcel.tokens))
+		end
+		if parcel.timedTitle ~= nil then
+			table.insert(tiles, glyphTile(s, 4, "★", Text.get(use, "mail.tile.title")))
+		end
+		if type(parcel.cosmetics) == "table" then
+			for i, _ in parcel.cosmetics do
+				table.insert(tiles, glyphTile(s, 4 + i, "◆", Text.get(use, "mail.tile.cosmetic")))
+			end
+		end
 		for i, item in parcel.items do
 			table.insert(
-				itemSlots,
-				ItemSlot(s, { SlotId = `view:mail:{parcel.id}:{i}`, Item = item, Size = 60, LayoutOrder = i })
+				tiles,
+				ItemSlot(s, { SlotId = `view:mail:{parcel.id}:{i}`, Item = item, Size = TILE, LayoutOrder = 20 + i })
 			)
 		end
-		-- S133: a scrolling column (a letter's text can be long)
+		local termText, near = term(use, parcel, now)
+		local meta = Text.get(use, "mail.meta", { from = sender(use, parcel), when = ago(use, parcel.createdAt, now) })
+		local fullSubject = subject(use, parcel, props.ResolveArgs, false)
+		local _, hasShort = Mail.shortKey(parcel.subjectKey)
+		local details = {}
+		if hasShort and parcel.from ~= "player" then
+			table.insert(details, fullSubject)
+		end
+		if parcel.timedTitle ~= nil then
+			table.insert(details, titleLine(use, parcel.timedTitle))
+		end
+		if type(parcel.cosmetics) == "table" and #parcel.cosmetics > 0 then
+			table.insert(details, cosmeticsLine(use, parcel.cosmetics))
+		end
+		local hasMore = #details > 0 or isLetter
+		local away = not empty and not use(props.AtMailbox)
+		local nearestText = ""
+		if away then
+			local box, distance = props.Nearest()
+			if box then
+				local map = Maps.get(box.map)
+				local where = if map then Text.get(use, map.nameKey) else box.map
+				nearestText = if distance
+					then Text.get(use, "mail.nearest.here", { where = where, m = math.floor(distance) })
+					else Text.get(use, "mail.nearest", { where = where })
+			end
+		end
+
+		local function line(order: number, text: string, color: Color3, font: Font?, visible: boolean?): Instance
+			return s:New("TextLabel")({
+				LayoutOrder = order,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Text = text,
+				Visible = visible ~= false and text ~= "",
+				TextWrapped = true,
+				FontFace = font or Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = color,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			})
+		end
+
 		return s:New("ScrollingFrame")({
 			Size = UDim2.fromScale(1, 1),
 			CanvasSize = UDim2.new(),
@@ -219,9 +513,32 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			[Children] = {
 				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
 				s:New("UIPadding")({ PaddingRight = UDim.new(0, 6) }),
+				s:New("TextLabel")({
+					LayoutOrder = 0,
+					Size = UDim2.fromScale(1, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					BackgroundTransparency = 1,
+					Text = subject(use, parcel, props.ResolveArgs, true),
+					TextWrapped = true,
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Large,
+					TextColor3 = Theme.Paper.Heading,
+					TextXAlignment = Enum.TextXAlignment.Left,
+				}),
+				-- P6: "From X · when", and the term under it (red when near)
+				line(1, meta, Theme.Paper.TextMuted),
+				line(2, termText, if near then Theme.Paper.Danger else Theme.Paper.TextMuted, Theme.Fonts.BodyBold),
+				-- P7: a letter that talks like the game
+				line(
+					3,
+					Text.get(use, "mail.warnPlayer"),
+					Theme.Paper.Danger,
+					Theme.Fonts.BodyBold,
+					parcel.from == "player" and Mail.looksOfficial(parcel.subject, parcel.body)
+				),
 				-- S133: the text of a letter from a player (filtered by Roblox when it was sent)
 				s:New("TextLabel")({
-					LayoutOrder = 1,
+					LayoutOrder = 4,
 					Size = UDim2.fromScale(1, 0),
 					AutomaticSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1,
@@ -233,112 +550,43 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 					TextColor3 = Theme.Paper.Text,
 					TextXAlignment = Enum.TextXAlignment.Left,
 				}),
-				s:New("TextLabel")({
-					LayoutOrder = 0,
-					Size = UDim2.fromScale(1, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					BackgroundTransparency = 1,
-					Text = subject(use, parcel, props.ResolveArgs),
-					TextWrapped = true,
-					FontFace = Theme.Fonts.Display,
-					TextSize = Theme.TextSize.Large,
-					TextColor3 = Theme.Paper.Heading,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
-				s:New("TextLabel")({
-					LayoutOrder = 2,
-					Size = UDim2.new(1, 0, 0, 26),
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "mail.gold", { gold = Format.number(parcel.gold) }),
-					Visible = parcel.gold > 0,
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Heading,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
-				-- S125: Dragon Shards and a timed title (rankings, events)
-				s:New("TextLabel")({
-					LayoutOrder = 3,
-					Size = UDim2.new(1, 0, 0, 26),
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "mail.shards", { n = Format.number(parcel.shards or 0) }),
-					Visible = (parcel.shards or 0) > 0,
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Heading,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
-				s:New("TextLabel")({
-					LayoutOrder = 4,
-					Size = UDim2.fromScale(1, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					BackgroundTransparency = 1,
-					Text = titleLine(use, parcel.timedTitle),
-					Visible = parcel.timedTitle ~= nil,
-					TextWrapped = true,
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
-				-- S129: Arena Tokens and cosmetics (events)
-				s:New("TextLabel")({
-					LayoutOrder = 5,
-					Size = UDim2.new(1, 0, 0, 26),
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "mail.tokens", { n = Format.number(parcel.tokens or 0) }),
-					Visible = (parcel.tokens or 0) > 0,
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Heading,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
-				s:New("TextLabel")({
-					LayoutOrder = 6,
-					Size = UDim2.fromScale(1, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					BackgroundTransparency = 1,
-					Text = cosmeticsLine(use, parcel.cosmetics),
-					Visible = type(parcel.cosmetics) == "table" and #parcel.cosmetics > 0,
-					TextWrapped = true,
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
 				s:New("Frame")({
-					LayoutOrder = 7,
+					LayoutOrder = 5,
 					Size = UDim2.fromScale(1, 0),
 					AutomaticSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1,
+					Visible = #tiles > 0,
 					[Children] = {
 						s:New("UIGridLayout")({
-							CellSize = UDim2.fromOffset(60, 60),
+							CellSize = UDim2.fromOffset(TILE, TILE),
 							CellPadding = UDim2.fromOffset(6, 6),
 							SortOrder = Enum.SortOrder.LayoutOrder,
 						}),
-						itemSlots :: any,
+						tiles :: any,
 					},
 				}),
-				Button(s, {
-					LayoutOrder = 8,
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					Variant = "primary",
-					-- S133: a letter with nothing to take is thrown away anywhere ("Delete")
-					Text = Text.T(s, if isEmpty(parcel) then "mail.delete" else "mail.claim"),
-					Disabled = s:Computed(function(use2): boolean
-						return use2(busy) or (not isEmpty(parcel) and not use2(props.AtMailbox))
-					end),
-					OnClick = function()
-						invoke("MailClaim", parcel.id)
+				-- "More ▸": the details, and for a letter "Ignore" and "Report"
+				s:New("TextButton")({
+					LayoutOrder = 6,
+					Size = UDim2.new(1, 0, 0, 26),
+					BackgroundTransparency = 1,
+					Visible = hasMore,
+					Text = Text.get(use, if use(more) then "mail.less" else "mail.more"),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.Link,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					[OnEvent("Activated")] = function()
+						Sounds.play("click")
+						more:set(not Fusion.peek(more))
 					end,
 				}),
-				-- S133: a letter from a player: reply, send it back with its contents, ignore the sender
+				line(7, table.concat(details, "\n"), Theme.Paper.Text, nil, use(more)),
 				s:New("Frame")({
-					LayoutOrder = 9,
-					Size = UDim2.new(1, 0, 0, 44),
+					LayoutOrder = 8,
+					Size = UDim2.new(1, 0, 0, 40),
 					BackgroundTransparency = 1,
-					Visible = parcel.from == "player" and type(parcel.fromName) == "string",
+					Visible = isLetter and use(more),
 					[Children] = {
 						s:New("UIListLayout")({
 							FillDirection = Enum.FillDirection.Horizontal,
@@ -347,18 +595,95 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 						}),
 						Button(s, {
 							LayoutOrder = 1,
-							Size = UDim2.new(1 / 3, -4, 1, 0),
+							Size = UDim2.new(0.5, -3, 1, 0),
 							TextSize = Theme.TextSize.Small,
-							Text = Text.T(s, "mail.reply"),
+							Variant = "danger",
+							Text = Text.get(use, "mail.ignoreSender"),
+							OnClick = function()
+								props.IgnoreName(parcel.fromName or "")
+							end,
+						}),
+						Button(s, {
+							LayoutOrder = 2,
+							Size = UDim2.new(0.5, -3, 1, 0),
+							TextSize = Theme.TextSize.Small,
+							Variant = "danger",
+							Text = Text.get(use, "mail.report"),
+							Disabled = busy,
+							OnClick = function()
+								busy:set(true)
+								task.spawn(function()
+									local ok, err = Net.Invoke("MailReport", parcel.id)
+									busy:set(false)
+									if ok then
+										Toast.push(Text.now("mail.reported"), "success")
+										props.IgnoreName(parcel.fromName or "")
+									else
+										NetCall.fail(err)
+									end
+								end)
+							end,
+						}),
+					},
+				}),
+				-- One big "Collect" (or "Delete" with undo), "Guide ▸" beside it when away from a mailbox
+				s:New("Frame")({
+					LayoutOrder = 9,
+					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
+					BackgroundTransparency = 1,
+					[Children] = {
+						Button(s, {
+							Size = if away then UDim2.new(0.62, -3, 1, 0) else UDim2.fromScale(1, 1),
+							Variant = if empty then "secondary" else "primary",
+							Text = Text.get(use, if empty then "mail.delete" else "mail.claim"),
+							Disabled = s:Computed(function(use2): boolean
+								return use2(busy) or (not empty and not use2(props.AtMailbox))
+							end),
+							OnClick = function()
+								if empty then
+									delete(parcel.id)
+								else
+									invoke("MailClaim", parcel.id)
+								end
+							end,
+						}),
+						Button(s, {
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.fromScale(1, 0),
+							Size = UDim2.new(0.38, -3, 1, 0),
+							Visible = away,
+							Text = Text.get(use, "mail.guide"),
+							OnClick = props.Guide,
+						}),
+					},
+				}),
+				line(10, nearestText, Theme.Paper.TextMuted),
+				-- S133: a letter from a player: reply, send it back with its contents
+				s:New("Frame")({
+					LayoutOrder = 11,
+					Size = UDim2.new(1, 0, 0, 44),
+					BackgroundTransparency = 1,
+					Visible = isLetter,
+					[Children] = {
+						s:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, 6),
+						}),
+						Button(s, {
+							LayoutOrder = 1,
+							Size = UDim2.new(0.5, -3, 1, 0),
+							TextSize = Theme.TextSize.Small,
+							Text = Text.get(use, "mail.reply"),
 							OnClick = function()
 								props.Compose(parcel.fromName or "")
 							end,
 						}),
 						Button(s, {
 							LayoutOrder = 2,
-							Size = UDim2.new(1 / 3, -4, 1, 0),
+							Size = UDim2.new(0.5, -3, 1, 0),
 							TextSize = Theme.TextSize.Small,
-							Text = Text.T(s, "mail.sendBack"),
+							Text = Text.get(use, "mail.sendBack"),
 							Visible = (parcel.gold or 0) > 0 or #parcel.items > 0,
 							Disabled = busy,
 							OnClick = function()
@@ -377,44 +702,84 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 								end)
 							end,
 						}),
-						Button(s, {
-							LayoutOrder = 3,
-							Size = UDim2.new(1 / 3, -4, 1, 0),
+					},
+				}),
+			} :: any,
+		})
+	end)
+
+	local top = Theme.Size.TabHeight + 8
+	return {
+		scope:New("Frame")({
+			Name = "TabStrip",
+			Size = UDim2.new(1, 0, 0, Theme.Size.TabHeight),
+			BackgroundTransparency = 1,
+			[Children] = Tabs(scope, { Selected = tab, Tabs = tabs }),
+		}),
+		scope:New("Frame")({
+			Name = "List",
+			Position = UDim2.fromOffset(0, top),
+			Size = UDim2.new(0.42, -6, 1, -(top + BAR_H + 8)),
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("ScrollingFrame")({
+					Size = scope:Computed(function(use): UDim2
+						return if use(undoId) then UDim2.new(1, 0, 1, -(BAR_H + 6)) else UDim2.fromScale(1, 1)
+					end),
+					CanvasSize = UDim2.new(),
+					AutomaticCanvasSize = Enum.AutomaticSize.Y,
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					ScrollBarThickness = 6,
+					[Children] = {
+						scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
+						scope:New("UIPadding")({
+							PaddingRight = UDim.new(0, 8),
+							PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+							PaddingTop = UDim.new(0, Theme.Stroke.Room),
+						}),
+						listRows :: any,
+					},
+				}),
+				-- P6: "Deleted · Undo" while the delete waits
+				scope:New("Frame")({
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.fromScale(0, 1),
+					Size = UDim2.new(1, 0, 0, BAR_H),
+					BackgroundColor3 = Theme.Paper.Sunken,
+					BackgroundTransparency = 0.1,
+					Visible = scope:Computed(function(use): boolean
+						return use(undoId) ~= nil
+					end),
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						scope:New("TextLabel")({
+							Position = UDim2.fromOffset(10, 0),
+							Size = UDim2.new(1, -140, 1, 0),
+							BackgroundTransparency = 1,
+							Text = Text.T(scope, "mail.deleted"),
+							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
-							Variant = "danger",
-							Text = Text.T(s, "mail.ignoreSender"),
-							OnClick = function()
-								props.IgnoreName(parcel.fromName or "")
-							end,
+							TextColor3 = Theme.Paper.Text,
+							TextXAlignment = Enum.TextXAlignment.Left,
+						}),
+						Button(scope, {
+							AnchorPoint = Vector2.new(1, 0.5),
+							Position = UDim2.new(1, -6, 0.5, 0),
+							Size = UDim2.fromOffset(120, Theme.Size.MinTouch),
+							TextSize = Theme.TextSize.Small,
+							Text = Text.T(scope, "mail.undo"),
+							OnClick = undo,
 						}),
 					},
 				}),
 			},
-		})
-	end)
-
-	return {
-		scope:New("ScrollingFrame")({
-			Size = UDim2.new(0.45, -6, 1, -56),
-			CanvasSize = UDim2.new(),
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ScrollBarThickness = 6,
-			[Children] = {
-				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
-				scope:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
-					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
-					PaddingTop = UDim.new(0, Theme.Stroke.Room),
-				}),
-				listRows :: any,
-			},
 		}),
 		scope:New("Frame")({
+			Name = "Preview",
 			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.fromScale(1, 0),
-			Size = UDim2.new(0.55, -6, 1, -56),
+			Position = UDim2.new(1, 0, 0, top),
+			Size = UDim2.new(0.58, -6, 1, -(top + BAR_H + 8)),
 			BackgroundColor3 = Theme.Paper.Surface,
 			BackgroundTransparency = 0.3,
 			[Children] = {
@@ -431,10 +796,12 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 		Button(scope, {
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
-			Size = UDim2.fromOffset(240, 48),
-			Text = Text.T(scope, "mail.claimAll"),
+			Size = UDim2.fromOffset(240, BAR_H),
+			Text = scope:Computed(function(use): string
+				return Text.get(use, "mail.claimRewards", { n = use(claimable) })
+			end),
 			Disabled = scope:Computed(function(use): boolean
-				return use(busy) or not use(props.AtMailbox) or #use(parcels) == 0
+				return use(busy) or not use(props.AtMailbox) or use(claimable) == 0
 			end),
 			OnClick = function()
 				invoke("MailClaimAll")
@@ -444,7 +811,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 		Button(scope, {
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 250, 1, 0),
-			Size = UDim2.fromOffset(200, 48),
+			Size = UDim2.fromOffset(200, BAR_H),
 			Variant = "primary",
 			Text = Text.T(scope, "mail.write"),
 			OnClick = function()
@@ -454,7 +821,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 		scope:New("TextLabel")({
 			AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.fromScale(1, 1),
-			Size = UDim2.new(1, -470, 0, 48),
+			Size = UDim2.new(1, -470, 0, BAR_H),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
 				return Text.get(use, if use(props.AtMailbox) then "mail.hint.here" else "mail.hint.away")

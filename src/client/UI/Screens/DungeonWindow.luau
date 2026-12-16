@@ -6,6 +6,9 @@
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's window parts: the lines
 -- and the party scroll in the window (Window.Parts `Scroll`; a phone's short window cut the member list) and "Enter"
 -- stands in the window's pinned footer.
+-- Audit lochy-R01 (owner 2026-12-15): "For 2-5 players, best 3" with the rules behind its (i) (P3), "Attempts today
+-- 1/3" (P7), "Find a party" beside "Enter" (the party finder with this boss), and at a taken gate "Notify me" / "Leave
+-- the queue" with the place in line (P5, DungeonQueue).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -22,6 +25,7 @@ local ItemText = require(script.Parent.Parent.ItemText)
 local State = require(script.Parent.Parent.State)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
+local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
@@ -38,6 +42,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 export type Props = {
 	Region: Fusion.UsedAs<string?>,
 	Close: () -> (),
+	FindParty: (() -> ())?, -- audit lochy-R01 P3: the party finder with this boss
 }
 
 -- S134f: the leader and at least one more member may come along now: the gate asks "Ready?" first.
@@ -61,15 +66,18 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 	table.insert(scope, function()
 		alive = false
 	end)
+	local function load()
+		local region = Fusion.peek(props.Region)
+		if region then
+			local ok, _, data = Net.Invoke("DungeonInfo", region)
+			if ok and alive then
+				info:set(data)
+			end
+		end
+	end
 	task.spawn(function()
 		while alive do
-			local region = Fusion.peek(props.Region)
-			if region then
-				local ok, _, data = Net.Invoke("DungeonInfo", region)
-				if ok and alive then
-					info:set(data)
-				end
-			end
+			load()
 			for _ = 1, 4 do
 				if not alive then
 					break
@@ -81,6 +89,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 	end)
 
 	local bossRuns = State.Value({ "character", "bossRuns" })
+	local bossPity = State.Value({ "character", "bossPity" }) -- audit lochy-R01 (P2)
 	local grind = scope:Computed(function(use): string
 		local region = use(props.Region)
 		local boss = if region then Bosses.forRegion(region) else nil
@@ -91,22 +100,26 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 		local t = use(now)
 		local done = BossScaling.runsToday(if type(runs) == "table" then runs else nil, boss.id, t)
 		local luck = GroupLuck.use(use)
+		local pity = Loot.pityOf(use(bossPity), boss.id)
 		local chances = Loot.bossChances(
 			boss.id,
 			BossScaling.killsToday(if type(runs) == "table" then runs else nil, boss.id, t),
-			luck
+			luck,
+			pity
 		)
-		local runsLine = Text.get(use, "worldmap.card.runsToday", {
-			n = done,
-			limit = Config.Boss.dailyRuns,
-			time = Time.format(BossScaling.untilReset(t)),
-		})
+		-- P7: "Attempts today 1/3", after the last one "next attempt tomorrow"
+		local runsLine = Text.get(
+			use,
+			if done >= Config.Boss.dailyRuns then "worldmap.card.runsDone" else "worldmap.card.runsToday",
+			{ n = done, limit = Config.Boss.dailyRuns }
+		)
 		local chanceLine = Text.get(use, "worldmap.card.bossChances", {
 			leg = math.floor(chances.legendary * 100 + 0.5),
 			myth = math.floor(chances.mythic * 100 + 0.5),
 		})
 		local luckLine = GroupLuck.line(use, luck)
-		return runsLine .. "\n" .. chanceLine .. (if luckLine then "\n" .. luckLine else "")
+		local pityLine = Text.get(use, "worldmap.card.pity", { n = pity.leg, max = Loot.pityGoal(boss.id).leg })
+		return runsLine .. "\n" .. chanceLine .. "\n" .. pityLine .. (if luckLine then "\n" .. luckLine else "")
 	end)
 
 	local members = scope:Computed(function(use, s: Scope): { Instance }
@@ -165,8 +178,14 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 		return if use(bannerShown) then 0.4 else 1
 	end)
 
+	-- P5: a leader at a taken gate queues ("Notify me") or leaves the line instead of entering
+	local queueing = scope:Computed(function(use): boolean
+		local data = use(info)
+		return data ~= nil and data.busy and data.isLeader and data.built and data.queuePlace ~= 0
+	end)
 	local enter = Button(scope, {
 		Name = "Enter",
+		LayoutOrder = 2,
 		Size = UDim2.fromOffset(260, Theme.Size.ButtonHeight),
 		Variant = "primary",
 		Text = scope:Computed(function(use): string
@@ -174,23 +193,39 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			if data and not data.isLeader then
 				return Text.get(use, "dungeon.leaderOnly")
 			end
+			if use(queueing) then
+				return Text.get(use, if data.queuePlace then "dungeon.queue.leave" else "dungeon.queue.join")
+			end
 			-- S134f: a leader with a member able to come along asks "Ready?" first (DungeonService ready check)
 			return Text.get(use, if asks(data) then "dungeon.ready.ask" else "dungeon.enter")
 		end),
 		Disabled = scope:Computed(function(use): boolean
 			local data = use(info)
-			return not data or data.busy or not data.isLeader or not data.built
+			if use(queueing) then
+				return false
+			end
+			return not data or (data.busy and data.queuePlace ~= 0) or not data.isLeader or not data.built
 		end),
 		OnClick = function()
 			local region = Fusion.peek(props.Region)
 			if not region then
 				return
 			end
+			if Fusion.peek(queueing) then
+				local join = Fusion.peek(info).queuePlace == nil
+				task.spawn(function()
+					if NetCall.invoke("DungeonQueue", region, join) then
+						Sounds.play("click")
+						load()
+					end
+				end)
+				return
+			end
 			task.spawn(function()
 				local asking = asks(Fusion.peek(info))
 				local ok, err = Net.Invoke("EnterDungeon", region)
 				if ok then
-					Sounds.play(if asking then "click" else "levelUp")
+					Sounds.play(if asking then "click" else "success")
 					props.Close()
 				else
 					NetCall.fail(err)
@@ -267,25 +302,51 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 				if not data.built then
 					return Text.get(use, "worldmap.soon")
 				end
-				if data.busy then
-					local left = Time.format(Time.remaining(data.endsAt or 0, use(now)))
-					return Text.get(use, "dungeon.busyBy", { name = data.leaderName or "?", time = left })
+				-- P5: the place of this party in the gate queue after the state
+				local place = data.queuePlace
+				if place == 0 then
+					return Text.get(use, "dungeon.queue.yours")
 				end
-				return Text.get(use, "dungeon.free")
+				local line
+				if data.busy and data.heldUntil then
+					local left = Time.format(Time.remaining(data.heldUntil, use(now)))
+					line = Text.get(use, "dungeon.heldFor", { name = data.leaderName or "?", time = left })
+				elseif data.busy then
+					local left = Time.format(Time.remaining(data.endsAt or 0, use(now)))
+					line = Text.get(use, "dungeon.busyBy", { name = data.leaderName or "?", time = left })
+				else
+					return Text.get(use, "dungeon.free")
+				end
+				if type(place) == "number" and place > 0 then
+					line ..= " · " .. Text.get(use, "dungeon.queue.place", { n = place })
+				elseif (data.queueLength or 0) > 0 then
+					line ..= " · " .. Text.get(use, "dungeon.queue.length", { n = data.queueLength })
+				end
+				return line
 			end),
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Body,
 			TextColor3 = scope:Computed(function(use): Color3
 				local data = use(info)
 				local roles = if use(bannerShown) then Theme.Iron else Theme.Paper
-				return if data and data.busy then roles.Danger else roles.Success
+				return if data and data.busy and data.queuePlace ~= 0 then roles.Danger else roles.Success
 			end),
 			TextStrokeColor3 = Theme.Shade,
 			TextStrokeTransparency = headerStroke,
 		}),
+		-- P3: who the boss is for, the rules behind the (i)
+		InfoLine.new(scope, {
+			Name = "PartySize",
+			Position = UDim2.fromOffset(0, 110),
+			Size = UDim2.new(1, 0, 0, 26),
+			Text = Text.T(scope, "worldmap.card.group.short"),
+			Info = Text.T(scope, "worldmap.card.group"),
+			Font = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Body,
+		}) :: any,
 		scope:New("TextLabel")({
 			Name = "Grind",
-			Position = UDim2.fromOffset(0, 108),
+			Position = UDim2.fromOffset(0, 140),
 			Size = UDim2.new(1, 0, 0, 66),
 			BackgroundTransparency = 1,
 			Text = grind,
@@ -297,7 +358,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 		-- the party under the lines: as tall as its rows, the window's scroll takes the rest
 		scope:New("Frame")({
 			Name = "Members",
-			Position = UDim2.fromOffset(0, 180),
+			Position = UDim2.fromOffset(0, 212),
 			Size = UDim2.fromScale(1, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
@@ -307,7 +368,21 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			},
 		}),
 	}
-	return { Content = content, Footer = enter, Scroll = true }
+	-- P3: "Find a party" opens the party finder with this boss
+	local find = Button(scope, {
+		Name = "FindParty",
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(220, Theme.Size.ButtonHeight),
+		Variant = "secondary",
+		Visible = props.FindParty ~= nil,
+		Text = Text.T(scope, "dungeon.findParty"),
+		OnClick = function()
+			if props.FindParty then
+				props.FindParty()
+			end
+		end,
+	})
+	return { Content = content, Footer = { find, enter }, Scroll = true }
 end
 
 return DungeonWindow

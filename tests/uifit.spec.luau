@@ -8,7 +8,8 @@
 --      (Components/Button: Theme.Padding.Tiny under NARROW, else Medium)
 --   F2 the Portal Master's price buttons hold every label on one line, at every price, in both languages
 --   F3 the skill tree's column heads: one text size (no TextScaled), room for every role name (PoolTree.HEAD_WIDTH)
---   F4 the login reward card: no word of the chest line is wider than the PC card's room beside its "i"
+--   F4 the Wanderer's Calendar (powroty 2026-12-15): a field's value and its top line (the number beside "DZIŚ", a
+--      milestone's tag) fit the PC field's width
 --   Owner 2026-11-10 ("too much text, things covering each other"), UI package C:
 --   F5 a tab row takes one look for all its tabs, the first of WindowFrame.TAB_LEVELS that fits its strip, and past
 --      the last one the strip scrolls sideways (the quest journal's "Tygodniowe" stood past the strip's end)
@@ -25,7 +26,6 @@ local fs = require("@lune/fs")
 
 local Locale = require("../src/shared/Util/Locale")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
-local PortalData = require("../src/shared/Data/PortalShop")
 local T = require("./Test")
 local TextCaps = require("../src/shared/Logic/TextCaps")
 local WindowFrame = require("../src/shared/Logic/WindowFrame")
@@ -161,20 +161,15 @@ describe("uifit", function()
 
 	it("F2 the Portal Master's buttons hold every label on one line in both languages", function()
 		local path = "src/client/UI/Screens/PortalShopWindow.luau"
-		local buttonWidth = number(path, "local buttonWidth = (%d+)")
+		local buttonWidth = number(path, "local BUTTON_WIDTH = (%d+)")
 		local room = buttonWidth - 2 * PADDING.Medium
 		local bad = {}
 		for _, lang in LANGS do
-			for _, entry in PortalData.list do
-				local labels = {
-					Locale.T("portalshop.buyGold", { price = entry.gold }, lang),
-					Locale.T("portalshop.buyShards", { price = entry.piece }, lang),
-					Locale.T("portalshop.buyPerm", {}, lang),
-				}
-				for _, label in labels do
-					if width(label, TEXT.Small) > room then
-						table.insert(bad, `{lang} "{label}"`)
-					end
+			-- shop audit 2026-12-15 (P4): the bar's switch and the two buy buttons
+			for _, key in { "shop.buy", "portalshop.buyPerm", "portalshop.toPerm", "portalshop.toPiece" } do
+				local label = Locale.T(key, {}, lang)
+				if width(label, TEXT.Small) > room then
+					table.insert(bad, `{lang} "{label}"`)
 				end
 			end
 		end
@@ -202,24 +197,26 @@ describe("uifit", function()
 		expect(count >= 14).toBe(true)
 	end)
 
-	it("F4 no word of the login chest line is wider than the PC card beside its 'i'", function()
-		-- the window's content (less its padding and the scroll bar) in seven cells less the grid gap, less the card's
-		-- padding, the row's gap and the "i"
+	it("F4 a calendar field's value and top line fit the PC field", function()
+		-- the window's content (less its padding and the scroll bar) in seven cells less the grid gap, less the field's
+		-- padding (8 left, 6 right); the top line: the number's 28 px and its gap, then the state or the tag
 		local window = windowWidth("src/client/Controllers/LoginRewardController.luau")
 		local view = read("src/client/UI/Screens/LoginReward.luau")
-		expect(string.find(view, "local CHEST_TEXT = Theme.TextSize.Caption", 1, true) ~= nil).toBe(true)
-		local room = (window - 2 * PADDING.Large - 4) / 7 - 8 - 2 * 6 - 4 - 20
+		local gap = number("src/client/UI/Screens/LoginReward.luau", "local CELL_GAP = (%d+)")
+		expect(string.find(view, "TextSize = Theme.TextSize.Caption", 1, true) ~= nil).toBe(true)
+		local room = (window - 2 * PADDING.Large - 4) / 7 - gap - 8 - 6
 		local bad = {}
 		for _, lang in LANGS do
-			for key in en :: { [string]: string } do
-				local class = string.match(key, "^class%.(%w+)%.name$")
-				if class then
-					local line = "▣ " .. Locale.T("login.chest.short", { class = Locale.T(key, nil, lang) }, lang)
-					for word in string.gmatch(line, "%S+") do
-						if width(word, TEXT.Caption) > room then
-							table.insert(bad, `{lang} "{word}" in "{line}"`)
-						end
-					end
+			for _, key in { "login.cell.chest" } do
+				local text = Locale.T(key, nil, lang)
+				if width(text, TEXT.Small) > room then
+					table.insert(bad, `{lang} {key} "{text}"`)
+				end
+			end
+			for _, key in { "login.today", "login.tag.title", "login.tag.trail", "login.tag.cosmetic" } do
+				local text = Locale.T(key, nil, lang)
+				if width(text, TEXT.Caption) > room - 30 then
+					table.insert(bad, `{lang} {key} "{text}"`)
 				end
 			end
 		end
@@ -241,8 +238,8 @@ describe("uifit", function()
 				expect(`Components/Tabs: {needle}`).toBe("found")
 			end
 		end
-		-- the quest journal's six tabs: in its PC window (QuestController's size less the window's padding and the
-		-- strip's edges for the selected tab's frame) and in the narrowest phone's window
+		-- a sample row of six labels (the quest kinds' tags, once the journal's top strip; Q-dziennik moved the journal
+		-- to side tabs, F5b) in the quest window's PC room and in the narrowest phone's window
 		local window =
 			windowWidth("src/client/Controllers/QuestController.luau", 'id = "quests",%s+titleKey = "[%w%.]+",')
 		local edge = tokens("Theme.Stroke").Normal
@@ -276,6 +273,30 @@ describe("uifit", function()
 		end
 	end)
 
+	-- Q-dziennik: the quest journal's stone tabs hold their label and the widest count badge on one line in the tab
+	-- column (QuestRows.LAYOUT.side less its padding: 14 left of the label, 8 right, the column's edge room), and a
+	-- phone's seven icon tabs are whole touch targets across the narrowest phone's window
+	it("F5b the quest journal's side tabs hold their label and count badge", function()
+		local QuestRows = require("../src/shared/Logic/QuestRows")
+		local room = QuestRows.LAYOUT.side - 2 * tokens("Theme.Stroke").Room - 14 - PADDING.Small
+		local badge = width("10/10", TEXT.Caption) + 14
+		for _, lang in LANGS do
+			for _, id in QuestRows.TABS do
+				local label = Locale.T(`quest.journal.tab.{id}`, nil, lang)
+				local need = width(label, TEXT.Small) + 6 + badge
+				if need > room then
+					expect(`{lang} {id}: {need} > {room}`).toBe("fits")
+				end
+			end
+		end
+		local phone = math.huge
+		for _, device in PhoneHud.DEVICES do
+			local w = PhoneHud.area(device)
+			phone = math.min(phone, w - 2 * PADDING.Medium)
+		end
+		expect(phone / #QuestRows.TABS - 4 >= tokens("Theme.Size").MinTouch).toBe(true)
+	end)
+
 	it("F6 a Button, a tab and a side tab keep their label on one line", function()
 		for _, name in { "Button", "Tabs", "SideTabs" } do
 			local source = read(`src/client/UI/Components/{name}.luau`)
@@ -307,7 +328,8 @@ describe("uifit", function()
 				-- owner 2026-12-09: an even row gives every tab one width, else each its measured label (UI/TextMeasure,
 				-- not AutomaticSize: "…" under the UI scale); the height stays the strip's less the bar
 				"return UDim2.new(0, width, 1, -barSpace)",
-				"TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, f.size)",
+				-- audit R01 (guild window P6): the label with its icon; HUD R02: the counter's room after it
+				"TextMeasure.width(use, use(labelOf[index]), Theme.Fonts.BodyBold, f.size)",
 				"+ 2 * f.pad",
 			}
 		do
@@ -372,11 +394,13 @@ describe("uifit", function()
 				expect(`{prefix}: {total} px`).toBe(`<= {CONTROL_MAX}`)
 			end
 		end
-		expect(count >= 4).toBe(true)
+		expect(count >= 3).toBe(true) -- quality, decor, camera (duels and trade are lists)
 		-- the lists: damage numbers, whispers and the loot rarities (the longest names of the ladder)
 		local lists = {
 			{ "menu.damageNumbers.all", "menu.damageNumbers.mine", "menu.damageNumbers.off" },
 			{ "menu.whispers.all", "menu.whispers.friends" },
+			{ "menu.duels.all", "menu.duels.friends", "menu.duels.none" },
+			{ "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" },
 			{ "menu.off", "menu.all", "rarity.unique", "rarity.heroic", "rarity.legendary", "rarity.mythic" },
 		}
 		for _, keys in lists do
@@ -399,10 +423,11 @@ describe("uifit", function()
 			expect(string.find(source, 'Text = "▲"', 1, true)).toBe(nil)
 		end
 		local menu = read("src/client/UI/Screens/GameMenu.luau")
-		local first, last = string.find(menu, "return Slider%(scope, {")
+		-- merge 2026-12-16: the audit's volume slider (a Slider inside its row's frame)
+		local first, last = string.find(menu, "Slider%(scope, {")
 		assert(first and last, "GameMenu: the slider")
-		local block = string.sub(menu, last, (string.find(menu, "\n\t}%)", last)))
-		local change = string.match(block, "OnChange = function.-\n\t\tend,")
+		local block = string.sub(menu, last, (string.find(menu, "\n\t+}%),", last)))
+		local change = string.match(block, "OnChange = function.-\n%s*end,")
 		assert(change, "GameMenu: the slider's OnChange")
 		expect(string.find(change, "send(", 1, true)).toBe(nil)
 		expect(string.find(change, "SetSetting", 1, true)).toBe(nil)

@@ -27,6 +27,7 @@ local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
 local ItemSlot = require(script.Parent.Parent.UI.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LootLine = require(script.Parent.Parent.UI.Components.LootLine)
 local LootLog = require(script.Parent.Parent.UI.Screens.LootLog)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local Scale = require(script.Parent.Parent.UI.Scale)
@@ -34,7 +35,6 @@ local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
-local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -312,7 +312,7 @@ local function addLine(item: Types.ItemInstance)
 	expire(line)
 end
 
--- The pickup's items besides the carded one: the chronicle on PC, one short toast on a touch screen.
+-- The pickup's items besides the carded one: the chronicle on PC, one loot line (Components/LootLine) on touch.
 local function chronicle(items: { Types.ItemInstance }, carded: Types.ItemInstance?)
 	local rest: { Types.ItemInstance } = {}
 	for _, item in items do
@@ -331,15 +331,8 @@ local function chronicle(items: { Types.ItemInstance }, carded: Types.ItemInstan
 		end
 		return
 	end
-	local best = rest[1]
-	for _, item in rest do
-		if item.rarity > best.rarity then
-			best = item
-		end
-	end
-	local name = Text.now("loot.picked", { n = best.n, name = ItemText.name(best.id, best.up, best.el) })
-	local text = if #rest > 1 then Text.now("loot.bagItems", { name = name, more = #rest - 1 }) else name
-	Toast.push(`<font color="#{ItemText.rarityName(best.rarity, "iron"):ToHex()}">{text}</font>`, "info", 2.5)
+	-- audit przedmioty-lup P2 (main): one loot line (icons, "×N", the best 3 and "and N more")
+	LootLine.push(rest)
 end
 
 -- `carded`: the item the legendary or first-drop card names (LootController.OnPicked), passed over.

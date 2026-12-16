@@ -4,6 +4,8 @@
 -- Champion's Tournament to `list`.
 -- Balance ledger: tools/balance_reasons.luau (BALANCE_MODULES, session S129); `sky` is the look of the event.
 
+local Config = require("../Config")
+
 export type Slot = { weekday: number, hour: number, minute: number } -- ISO weekday: 1 = Monday ... 7 = Sunday, UTC
 -- hours ahead of UTC in winter and in summer (EU rule, Logic/Schedule.utcOffset): the slots are local wall-clock times
 export type Zone = { std: number, dst: number }
@@ -89,8 +91,12 @@ return table.freeze({
 	-- Blood Moon rules (DESIGN-17 §7). Balance ledger: tools/balance_reasons.luau, session S129.
 	bloodMoon = table.freeze({
 		regions = table.freeze({ "duskwood", "ashen", "frostpeak" }), -- open regions forced red (no Meadows 1-20: owner 2026-12-11)
-		points = table.freeze({ player = 10, elite = 1, elite2 = 5 }),
-		levelGap = 8, -- a victim this many levels (or more) below the killer gives 0 points
+		-- audit R01 P4 (owner 2026-12-15): a way to the ranking for PvE, Elite 1 -> 3, Elite II 5 -> 10; a monster's
+		-- points go to its credit (the best damage dealer and their party in range, like its EXP)
+		points = table.freeze({ player = 10, elite = 3, elite2 = 10 }),
+		-- a victim this many levels (or more) below the killer gives 0 points; 2026-12-15 pvp_ochrona (audit P8): the PvP
+		-- level protection's gap (was 8), so such a victim is reachable only when it provoked the killer and never pays
+		levelGap = Config.PvpProtection.gap,
 		sameVictimMax = 2, -- one victim counts at most this many times per event
 		eliteChance = 0.15, -- a normal group respawning in an open region comes back as one Elite (S129)
 		reward = table.freeze({

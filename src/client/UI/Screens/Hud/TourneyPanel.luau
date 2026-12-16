@@ -14,10 +14,22 @@
 -- one value: the bracket, the signups' close, the invitation's seconds); a click folds the panel to that line on the
 -- account (Section.state "hudTourney", Data/Folds/Hud: open on PC, folded on a phone; it replaced the touch screens'
 -- own fold), and the column folds it there too while it has no room (UI/HudSlots.forced).
+-- 2026-12-15 turniej_wdr (owner: the audit P3-P5 accepted; signups all week, "I'm here" on Saturday): the week's
+-- signups live in the timers panel (Hud/TimerPanel); this panel shows from the Saturday confirmation on:
+--   * "confirm": signed, not confirmed: "Confirm by 19:55" and "I'm here" (TourneyHere);
+--   * "ready": confirmed (also while the organizer works, the gap of the audit): "Present ✓ · start 20:00";
+--   * "join": level 20+, not signed, the confirmation runs: "Start 20:00" and "Sign up" (a late signup counts as
+--     confirmed at once);
+--   * "watch": the tournament runs elsewhere: "● Live · Semifinal 80–100", "Ania × Bartek" (or the winner and the
+--     score), "Watch" (TourneyWatch: a seat on the tournament server, only for its own servers) and "×" (hidden until
+--     the next tournament);
+--   * a spectator on a tournament server (out, champion, from the world): the field camera "1 2 3 4 ×"
+--     (Controllers/TourneyWatchController).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
@@ -25,12 +37,14 @@ local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 
 local Children = Fusion.Children
@@ -42,6 +56,8 @@ export type Props = {
 	OpenTab: () -> (),
 	ShowInvite: () -> (),
 	Leave: () -> (),
+	-- 2026-12-15 turniej_wdr: Controllers/TourneyWatchController (Field, SetField)
+	Camera: { Field: Fusion.Value<number?>, SetField: (field: number?) -> () }?,
 }
 
 local PAD = 8
@@ -68,7 +84,23 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 		end)
 	)
 
-	-- "signup" | "signed" | "invite" | "live" | nil
+	local hiddenLive = scope:Value("") -- the tournament whose live bar the player closed
+	-- the live row shown: an open final first, then an open semifinal, else the last result (rows come finals first)
+	local liveRow = scope:Computed(function(use): any
+		local t = use(tourney)
+		local rows = if type(t) == "table" and type(t.watch) == "table" then t.watch else nil
+		if rows == nil or #rows == 0 or use(hiddenLive) == t.id then
+			return nil
+		end
+		for _, row in rows do
+			if row.w == nil then
+				return row
+			end
+		end
+		return rows[1]
+	end)
+
+	-- "confirm" | "ready" | "join" | "invite" | "live" | "watch" | nil
 	local kind = scope:Computed(function(use): string?
 		local t = use(tourney)
 		if type(t) ~= "table" then
@@ -80,13 +112,22 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 		if type(t.invite) == "table" then
 			return "invite"
 		end
-		if t.server ~= "world" or t.phase ~= "signup" then
+		if t.server ~= "world" then
 			return nil
 		end
-		if Tourney.bracketOf(tonumber(use(level)) or 0) == nil then
-			return nil
+		if t.phase == "running" then
+			return if use(liveRow) ~= nil then "watch" else nil
 		end
-		return if type(t.signed) == "table" then "signed" else "signup"
+		local signed = if type(t.signed) == "table" then t.signed else nil
+		if t.phase == "confirm" then
+			if signed then
+				return if signed.here then "ready" else "confirm"
+			end
+			return if Tourney.bracketOf(tonumber(use(level)) or 0) ~= nil then "join" else nil
+		elseif t.phase == "inviting" and signed and signed.here then
+			return "ready"
+		end
+		return nil
 	end)
 	local shown = scope:Computed(function(use): boolean
 		return use(kind) ~= nil
@@ -121,23 +162,27 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 
 	-- HUD R02 kolumna (audit P2): the medallion says it is the tourney, no glyph in the name
 	local headline = Text.T(scope, "tourney.title")
-	-- the header's one value: the bracket on its server, the signups' close, the bracket signed up for, the invitation's
-	-- seconds
+	-- the header's one value: the bracket on its server, the time to the end of the confirmation, the bracket of the
+	-- confirmed, the invitation's seconds, the live match's range
 	local value = scope:Computed(function(use): string
 		local k = use(kind)
 		local t = use(tourney)
 		if type(t) ~= "table" then
 			return ""
 		end
+		local startAt = tonumber(t.startAt) or 0
 		if k == "live" then
 			local l = use(live)
 			return if l and l.range then tostring(l.range) else ""
-		elseif k == "signup" then
-			return ClockText.hhmm(Tourney.times(tonumber(t.startAt) or 0).close)
-		elseif k == "signed" then
+		elseif k == "confirm" or k == "join" then
+			return Time.format(math.max(0, Tourney.times(startAt).organize - use(now)))
+		elseif k == "ready" then
 			return Tourney.rangeOf(t.signed.bracket)
 		elseif k == "invite" then
 			return `{math.ceil(math.max(0, (tonumber(t.invite.expiresAt) or 0) - use(now)))} s`
+		elseif k == "watch" then
+			local row = use(liveRow)
+			return if row then tostring(row.g) else ""
 		end
 		return ""
 	end)
@@ -147,11 +192,21 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 		if type(t) ~= "table" then
 			return ""
 		end
-		if k == "signup" then
-			local close = Tourney.times(tonumber(t.startAt) or 0).close
-			return Text.get(use, "tourney.hud.signup", { time = ClockText.hhmm(close) })
-		elseif k == "signed" then
-			return Text.get(use, "tourney.hud.signed", { range = Tourney.rangeOf(t.signed.bracket) })
+		local startAt = tonumber(t.startAt) or 0
+		if k == "confirm" then
+			return Text.get(use, "tourney.hud.confirm", { time = ClockText.hhmm(Tourney.times(startAt).organize) })
+		elseif k == "ready" then
+			return Text.get(use, "tourney.hud.ready", { time = ClockText.hhmm(startAt) })
+		elseif k == "join" then
+			return Text.get(use, "tourney.hud.join", { time = ClockText.hhmm(startAt) })
+		elseif k == "watch" then
+			local row = use(liveRow)
+			if not row then
+				return ""
+			end
+			return `● {Text.get(use, "tourney.hud.live", {
+				round = Text.get(use, if row.r == "final" then "tourney.round.final" else "tourney.round.semi"),
+			})}`
 		elseif k == "invite" then
 			local left = math.max(0, (tonumber(t.invite.expiresAt) or 0) - use(now))
 			return Text.get(use, "tourney.hud.invite", { s = math.ceil(left) })
@@ -166,6 +221,16 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 		return ""
 	end)
 	local line2 = scope:Computed(function(use): string
+		if use(kind) == "watch" then
+			local row = use(liveRow)
+			if not row then
+				return ""
+			end
+			if row.w then
+				return Text.get(use, "tourney.hud.won", { name = row.w, score = row.sc or "" })
+			end
+			return `{row.a} × {row.z}`
+		end
 		if use(kind) ~= "live" then
 			return ""
 		end
@@ -208,6 +273,21 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 			and type(t) == "table"
 			and t.server == "tournament"
 	end)
+	-- a spectator on a tournament server: the field camera (TourneyWatchController)
+	local camera = props.Camera
+	local showCamera = scope:Computed(function(use): boolean
+		local t = use(tourney)
+		return camera ~= nil
+			and use(kind) == "live"
+			and use(isOut)
+			and type(t) == "table"
+			and t.server == "tournament"
+			and use(live) ~= nil
+	end)
+	local canWatch = scope:Computed(function(use): boolean
+		local row = use(liveRow)
+		return use(kind) == "watch" and row ~= nil and row.watch == true and row.w == nil
+	end)
 	-- folded by the player (on the account) or by the column (no room)
 	local open = Section.state(scope, "hudTourney")
 	local forced = HudSlots.forced(scope, "tourney")
@@ -233,7 +313,12 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 			if use(showStay) then
 				h += use(buttonH) + GAP
 			end
-		elseif k ~= "signed" then
+			if use(showCamera) then
+				h += use(buttonH) + GAP
+			end
+		elseif k == "watch" then
+			h += LINE + GAP + use(buttonH) + GAP
+		elseif k ~= "ready" then
 			h += use(buttonH) + GAP
 		end
 		return h
@@ -345,18 +430,77 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 				Theme.TextSize.Small,
 				Theme.Fonts.Body,
 				scope:Computed(function(use): boolean
-					return not use(folded) and use(kind) == "live"
+					local k = use(kind)
+					return not use(folded) and (k == "live" or k == "watch")
 				end)
 			),
 			button(
 				4,
-				"tourney.hud.open",
-				"secondary",
+				"tourney.here",
+				"primary",
 				scope:Computed(function(use): boolean
-					return not use(folded) and use(kind) == "signup"
+					return not use(folded) and use(kind) == "confirm"
 				end),
-				props.OpenTab
+				function()
+					task.spawn(NetCall.invoke, "TourneyHere")
+				end
 			),
+			button(
+				4,
+				"tourney.signup",
+				"primary",
+				scope:Computed(function(use): boolean
+					return not use(folded) and use(kind) == "join"
+				end),
+				function()
+					task.spawn(NetCall.invoke, "TourneySignup", true)
+				end
+			),
+			-- the live bar: "Watch" (a seat on the tournament server) and "×" (hidden until the next tournament)
+			scope:New("Frame")({
+				Name = "WatchRow",
+				LayoutOrder = 4,
+				BackgroundTransparency = 1,
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, use(buttonH))
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return not use(folded) and use(kind) == "watch"
+				end),
+				[Children] = {
+					Button(scope, {
+						Surface = "iron",
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(1, -(use(buttonH) + 6), 1, 0)
+						end),
+						Text = Text.T(scope, "tourney.watch"),
+						Variant = "primary",
+						TextSize = Theme.TextSize.Small,
+						Visible = canWatch,
+						OnClick = function()
+							local row = Fusion.peek(liveRow)
+							if row then
+								task.spawn(NetCall.invoke, "TourneyWatch", tostring(row.b))
+							end
+						end,
+					}),
+					Button(scope, {
+						Surface = "iron",
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromScale(1, 0),
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(0, use(buttonH), 1, 0)
+						end),
+						Text = "×",
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						OnClick = function()
+							local t = Fusion.peek(tourney)
+							hiddenLive:set(if type(t) == "table" then tostring(t.id) else "")
+						end,
+					}),
+				},
+			}),
 			button(
 				5,
 				"tourney.hud.show",
@@ -410,6 +554,51 @@ local function TourneyPanel(scope: Scope, props: Props): Instance
 			button(8, "tourney.stay", "secondary", showStay, function()
 				staying:set(true)
 			end),
+			-- the field camera of a spectator: fields 1..4 and "×" (the player's own camera)
+			scope:New("Frame")({
+				Name = "CameraRow",
+				LayoutOrder = 9,
+				BackgroundTransparency = 1,
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, use(buttonH))
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return not use(folded) and use(showCamera)
+				end),
+				[Children] = (function(): { any }
+					local items: { any } = {
+						scope:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, 4),
+						}),
+					}
+					local count = Arena.TOURNEY.fields + 1
+					for i = 1, count do
+						local field: number? = if i < count then i else nil
+						table.insert(
+							items,
+							Button(scope, {
+								Surface = "iron",
+								LayoutOrder = i,
+								Size = UDim2.new(1 / count, -4, 1, 0),
+								Text = if field then tostring(field) else "×",
+								TextSize = Theme.TextSize.Small,
+								Variant = scope:Computed(function(use): any
+									local chosen = if camera then use(camera.Field) else nil
+									return if field ~= nil and chosen == field then "primary" else "secondary"
+								end),
+								OnClick = function()
+									if camera then
+										camera.SetField(field)
+									end
+								end,
+							})
+						)
+					end
+					return items
+				end)(),
+			}),
 		},
 	})
 	return HudDrag.frame(scope, handle, {

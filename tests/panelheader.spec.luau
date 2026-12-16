@@ -49,8 +49,9 @@ T.describe("HUD panel headers (package A review, owner 2026-11-10)", function()
 			local seen = { file = file, header = has(path, "PanelHeader.new("), keeps = has(path, "KeepValue") }
 			T.expect(seen).toEqual({ file = file, header = true, keeps = false })
 		end
-		-- HUD R02 kolumna (audit P5): the tracker's and the timers' groups are thin captions, their summary always shown
-		T.expect(has(HUD .. "QuestTracker.luau", "PanelHeader.caption(s, {")).toBe(true)
+		-- HUD R02 kolumna (audit P5): the timers' groups are thin captions, their summary always shown; the tracker's
+		-- groups (Q-cele tracker from main, kept by the R02 merge) keep their value on the header
+		T.expect(has(HUD .. "QuestTracker.luau", "KeepValue = true,")).toBe(true)
 		T.expect(has(HUD .. "TimerPanel.luau", "PanelHeader.caption(s, {")).toBe(true)
 		local tourney = fs.readFile(HUD .. "TourneyPanel.luau")
 		T.expect(string.find(tourney, "KeepValue = scope:Computed(function(use): boolean", 1, true) ~= nil).toBe(true)

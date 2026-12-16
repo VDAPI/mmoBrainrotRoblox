@@ -6146,7 +6146,7 @@
 - Bliscy NPC ruszają się co klatkę (właściciel 2026-11-10: „NPC, do których podchodzimy, są jakby zlagowane”): pozy NPC liczone były 15 razy na sekundę (niska jakość) albo 30 (średnia), więc z bliska poza stała przez dwie albo cztery klatki i wyglądało to jak szarpanie. Teraz najbliżsi NPC przy kamerze ruszają się co klatkę (niska: 2 w promieniu 30 studów, średnia: 4 w 45, wysoka: 8 w 60; `Config.Graphics`), NPC w rozmowie zawsze, a dalsi jak dotąd.
 - **Dynamika umiejętności (właściciel 2026-11-10, ANIMACJE §16)** Każda aktywna umiejętność Wojownika, Kapłana, Łowcy i Maga ma wspólny błysk przy rzuceniu (dłoń albo grot broni) i uderzenie z rozpryskiem drobin, obłokiem, pierścieniem na ziemi i krótkim światłem, w stylu klasy (Wojownik iskry stali i pył, Kapłan święte światło, Łowca liście, drzazgi i trucizna, Mag ogień, lód, błyskawice i arkana), z danych `Data/SkillJuice`, a nie z osobnego kodu każdej umiejętności. Dźwięk rzucenia i dolotu pocisku to tylko pliki już sprawdzone (S111) w innej wysokości, bez nowych ID. Nasze ciężkie ciosy i finiszery trzęsą kamerą płynnie i wyraźniej niż dotąd, cudze w pobliżu o połowę słabiej; suwak „Odczucie trafień” to stroi, a 0 wyłącza. Drobin mniej na niższej grafice, na telefonie i u innych graczy. Bez krwi i ran.
 - Portal na kapliczce przodem do ścieżki, pole w bramie (właściciel 2026-11-10: „jest brama, w której nie ma tp, tylko pomiędzy jakoś dziwnie”): model `common_portal_02` (portale poza miastem, wyjścia z jaskiń i lochów) to mała kapliczka: schody do runicznej bramy z przodu, płyta i stela z tyłu. W28 obracał ją bokiem (była głębsza niż szersza), więc brama patrzyła w bok, a pole z 31.10 stało w przerwie między stelą a bramą. Teraz kapliczka stoi tak, jak ją zrobiono, bramą do ścieżki, przesunięta o 2,2 studa do przodu (jej tył kończy się tam, gdzie dotąd tył łuku, więc ramy jaskiń zostają). Serwer raz na model przepuszcza przez jej przód promienie, znajduje otwór bramy i wstawia w niego pole, a zasłona to największa elipsa, która się mieści; gdy brama okaże się z tyłu modelu, obraca go. Gdy promienie nic nie znajdą, pole idzie w otwór oszacowany w `Data/Portals.MODEL_OPENING`. Niewidoczne filary z kolizją stoją w bramie, a nie na środku płyty.
-- **Huby okien cofnięte, okna osobno, zwijane sekcje (właściciel 2026-11-10, DESIGN §23)** Pasek HUD ma znów sześć przycisków (Plecak, Umiejętności, Mapa, Questy, Sklep, ☰), każdy otwiera swoje okno, reszta okien jest w kafelkach ☰ z klawiszami; okno plecaka bez zakładek ma ekwipunek, plecak i statystyki naraz, a Statystyki oraz Zestawy i tytuł zwijają się pod nagłówkiem ▾/▸ (stan na koncie, `UI/Components/Section`).
+- **Huby okien cofnięte, okna osobno, zwijane sekcje (właściciel 2026-11-10, DESIGN §23)** Pasek HUD ma znów sześć przycisków (Plecak, Umiejętności, Mapa, Questy, Sklep, ☰), każdy otwiera swoje okno, reszta okien jest w kafelkach ☰ z klawiszami; okno plecaka bez zakładek ma ekwipunek, plecak i statystyki naraz, a Statystyki oraz Zestawy i tytuł zwijają się pod nagłówkiem ▼/▸ (stan na koncie, `UI/Components/Section`).
 - **Głowy potworów bez kości z kodu (właściciel 2026-11-10, ANIM-WZORCE §6.5)** Nieruchoma głowa to nie wina Tripo, tylko modeli bez kości (jedna siatka, ruszana w całości; model z Roblox bez kości wyglądałby tak samo), więc zamiast nowych modeli klient sam dokłada im kość głowy w `EditableMesh`, jak szczęce Vaelgratha: głowę znajduje po kształcie siatki (przód, zwężenie w szyję), szyja wygina się z przejściem. Głowa patrzy na gracza z aggro, w spokoju rozgląda się, czasem zerka na nas (do 25 studów), węszy, kiwa się z krokami i drga od ciosu, a pająk i skorpion tylko lekko obracają przód (±10–12°). Tylko 11 modeli bez kości (modele z kośćmi bez zmian), tylko najbliższe głowy (wysoka grafika 8 w 90 studach, średnia 4 w 60, niska żadnej), a bez `EditableMesh` albo przy każdym błędzie potwór rusza się w całości jak dotąd.
 - Na potworze nie stanie też jeździec (przegląd 2026-11-10 decyzji właściciela „nie da się wspinać”): kolumna 9,5 studa była niższa niż podskok z siodła albo z wyższego zbocza, więc gracz wskakiwał na nią i jechał na potworze. Teraz sięga co najmniej 16 studów nad stopy potwora (najwyższe siodło, skok 7,2 studa i 2 studa na zbocze; test pilnuje każdego wierzchowca), a postać, która mimo to spadnie na nią z góry (z półki, z urwiska), klient zsuwa w bok, więc ląduje obok potwora. Gracza, który stoi, skacze albo jedzie obok potwora, to nie dotyczy, a martwy potwór nie blokuje wcale. Pasek rzucania Elity, kula zbierania ciosu, wybór celu kliknięciem obok potwora i tabliczka z nazwą mierzą potwora po jego wyglądzie, a nie po niewidocznej kolumnie (`Data/BodyGroups`, `Logic/BlockerGuard`, `MovementController`, `client/Util/MonsterBox`).
 - **Celowanie po przeglądzie kodu (2026-11-10, DESIGN §14.1)** Krótko wciśnięty albo dotknięty Błysk leci tam, dokąd gracz prowadzi postać klawiszami albo joystickiem (podejście do celu i Samodzielne Łowy się nie liczą), a bez tego prosto od zaznaczonego wroga, bez zaznaczenia od najbliższego wroga, którego ciało (brzeg, nie środek) jest bliżej niż długość skoku i 4 st. (z przełomem 5B skok ma 20 st.), a dopiero bez takiego wroga przed siebie: stojąc w walce postać patrzy na potwora, więc „przed siebie” skakało w niego. Zaznaczony sojusznik zostaje zaznaczony: dotknięta umiejętność obszarowa albo na wroga leci w najbliższego wroga w zasięgu, nie zmienia celu i nie zaczyna ataku, więc następne leczenie dalej trafia w sojusznika. Członek drużyny ani gildii (z włączoną ochroną) nie jest dla klienta wrogiem, tak jak na serwerze (`PvpRules.hostile`), więc Sanktuarium staje pod nim także w czerwonej strefie, w Krwawy Księżyc i przy włączonym PvP. Ochronę zdejmuje tylko własny pojedynek (obaj walczący mają ten sam atrybut `DuelId`, nikt inny ich nie bije) albo mecz areny, nie sam piasek areny. Klik albo dotknięcie prosto w członka drużyny, gildii (z ochroną) albo naszej strony meczu zaznacza go bez ataku, nawet gdy tuż obok stoi wróg (uzdrowiciel klika tanka przed bossem); dla obcych i chybień zostaje reguła S16 (wróg przy kursorze wygrywa).
@@ -6825,3 +6825,660 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## 2026-12-15 audyt-mapa (właściciel zaakceptował 4 audyty: mapa M, minimapa, „Idź do”, teleporty)
+
+- Minimapa: kropki potworów w kolorze zagrożenia (LevelBand, jak expowiska; zmienia W28), Elita większa z czerwoną
+  obwódką i ☠; złoto tylko dla questów. Jedna żelazna ramka z N/E/S/W, symbole zawsze prosto, strefa PvP jako herb.
+  Kółko myszy przybliża, stopień w ustawieniu `minimapZoom`; telefon: min. 16 px plakietki, 6 kategorii na wierzchu.
+- Mapa M: 9 filtrów zamiast 17, każdy symbol własny znak (MapMarkers.FILTERS); legenda „Znak = rodzaj / Kolor = poziom”.
+  Strzałki na krawędzi dla grupy i celu questa (Logic/MapEdge, WorldMap/Edges), przycisk „Znacznik” i 6 nazwanych
+  znaczników, telefon bez pasa listy (szuflady).
+- Jeden przycisk „Idź do” (zamiast Prowadź/Idź) w trackerze, dzienniku, kartach mapy i menu ziemi; idzie też na inną
+  mapę przez portale (staje przy portalu, który o coś pyta); przerywa go spadek HP. Strzałka fabuły tylko podsuwa cel
+  temu samemu śladowi (`NavController.Suggest`). `MapRoute.route(from, to)` = punkt pod drogi otwartego świata (S2).
+- Kamienie: 14 → 4 (Powrotu, Podróży i wieczne), loch = miejsce Kamienia Podróży; stare zamieniane 1:1
+  (Logic/StoneRenames). Odpoczynek przedmiotu z `cd` widoczny na polu (UI/RestClock). Do decyzji właściciela: podróż
+  pod loch Łąk 500 → 800 zł (właściciel: OK), przepis wiecznego Kamienia Podróży 500 tys. → 200 tys. zł (właściciel 22:40: produkt prestiżowy, kompromis zamiast 100 tys.).
+### Lochy: powroty, wyjście, uczciwy zegar, kolejka (audyt lochy-R01, właściciel 2026-12-15)
+- Śmierć w trwającej walce z bossem: zamiast „U wejścia do lochu” przycisk „Do walki (n)”: wstajesz przy wejściu na
+  arenę z 50% HP. Drużyna ma `Config.Boss.returns` = 3 powroty na wejście; wybicie wszystkich dalej kończy próbę.
+- Limit walki = start furii + `Config.Boss.furyGrace` (60 s) = ok. 10 min (`Logic/DungeonRules.timeLimit`), nie 15:00.
+- Po zwycięstwie w miejscu paska bossa „Wyjście za 0:45” + „Wyjdź teraz” (stan `dungeonExit`, remote `LeaveDungeon`).
+- Brama: „Dla 2–5 graczy, najlepiej 3” z zasadami pod (i), „Próby dziś 1/3” (po trzeciej „następna próba jutro”),
+  „Szukaj grupy” otwiera wyszukiwarkę z tym bossem. Zajęta brama: „Powiadom mnie” (kolejka liderów, miejsce w oknie);
+  wolny loch czeka `queueHold` = 60 s na pierwszego z kolejki (toast do całej grupy).
+
+## 2026-12-15 audyt lochy: elity (karta `docs/zespol/lochy/R01/elity`, właściciel przyjął 14:03)
+- Jeden znak elity: ★ Elita (złota, było łososiowo-czerwona), ★★ Elita II (fiolet), 👑 tylko boss; tabliczka, ramka celu,
+  minimapa i karta mapy świata czytają `Logic/Nameplate.badge`. Pod elitą pierścień + iskry (`EliteMarkController`,
+  style `eliteMark` / `elite2Mark` w `Data/StatusAuras`), niezależne od modelu (działa na modelach Tripo).
+- Elita używa zdolności swojego rodzaju w słabszej wersji (`MonsterAbilities.ELITE_OWN`: ×0,7 obrażeń, +0,5 s, ×1,3
+  odnowienia); model balansu jej nie liczy (jak Ciężkiego Ciosu: telegraf do uniknięcia).
+- Przywódca stada (`Combat.packLeader`): pierwsza grupa każdego łowiska map regionów od 3. poziomu ma Elitę na czele (≥ 2
+  zwykłych), powrót przywódcy 180–300 s. Zmienia „Elity tylko w jaskiniach” (DESIGN §15.1).
+- Samodzielne Łowy a Elita: dziś Elity nie spotkają (łowy są zablokowane w czerwonej strefie i w Krwawym Księżycu), ale
+  przywódcy stad by je zabijali bez odpowiedzi. Teraz: Elita atakuje łowcę → stop „atakuje cię Elita” (`eliteNear`),
+  opcja `autoGrindElite` (domyślnie wyłączona) każe walczyć do końca. Elita II i boss jak dotąd (`bossNear`).
+- Pominięte (lean): ruch Elity II zależny od rodziny (P3 druga część: przyzwanie, teleport to nowe mechaniki), portret
+  Elity II z modelu na karcie mapy (P8: grafika; dziś glif ★★ i podgląd 3D), linijka klimatu na banerze Elity II.
+## Audyt czatu R01 (2026-12-15, właściciel: „akceptuję wszystko”)
+- Komendy czatu /o /h /p /g /r /ign (`Logic/ChatCommand`, tworzone na kliencie w `ChatController`): z tekstem wysyłają
+  na kanał i ustawiają go, same przełączają. Łupy grupy w czacie tylko od Unikatu w górę, w kolorze rzadkości; resztę
+  jedna linia na członka co 10 s (`Logic/ChatLoot`, `Config.Chat`); ustawienie `chatLoot` wyłącza je u gracza.
+- Pokaż na czacie: Shift+klik albo menu przedmiotu; serwer (`ChatService`, `ChatShowItem`) sprawdza uid w plecaku lub
+  na postaci i kanał, w którym gracz jest, i rozsyła kopię przedmiotu (linia bez tekstu gracza, z id przedmiotu).
+  Linii czatu nie da się kliknąć, więc 🔍 obok okna czatu otwiera 5 ostatnio pokazanych z pełnym dymkiem.
+- Czat w żelazie HUD (okno, pole, zakładki, dymki), dymki domyślnie włączone z wyłącznikiem `chatBubbles`, większy
+  tekst `chatBig`; na telefonie czat na środku lewej krawędzi (55% wysokości) zamiast na portrecie. Ramki czatu
+  usunięte z kodu (stary zapis `equipped.chatframe` nie jest czytany: `SLOT_KINDS` go odrzuca).
+## Audyt społeczności 2026-12-15: handel (właściciel: „akceptuję wszystko”)
+- Handel od 5. poziomu obu stron (`Config.Trade.minLevel`, jak poczta), bez podatku; ustawienie „Handel od: wszystkich /
+  znajomych i gildii / nikogo” (`settings.tradeFrom`, ta sama reguła co szepty), 60 s po odmowie bez ponownego zaproszenia.
+- Akceptacje kasują się tylko przy zmianie oferty (przedmioty, ilości, złoto; związany / z kłódką schodzi ze stołu) albo gdy
+  wymiana przestaje się mieścić; łup obok nie rusza. Każda strona pamięta ofertę partnera z ostatniego „Akceptuj”: nowe
+  „NOWE”, zdjęte jako cień, złoto miga, po zmianie odliczanie 5 s (`Config.Trade.changedDelay`). Stos idzie częściowo.
+- Wymiana zapisuje wpis ze wspólnym id i uid w obu postaciach (`character.trades`, 20 ostatnich, „Historia” w oknie) i w
+  DataStore `Vaelthorn_TradeLog_v1` dla obsługi. Liczby w tekstach błędów z Config (zwrot `(ok, key, args)`, `NetCall.invoke` wypełnia).
+## 2026-12-15 audyt-spolecznosc: poczta
+- Przesyłka z zawartością nigdy nie znika: list gracza po terminie wraca do nadawcy (przy wejściu odbiorcy,
+  `MailService.bounceExpired`), nagroda gry/aukcji czeka bez terminu; wygasa tylko pusta. Czerwony termin i dymek przy
+  wejściu na `Market.Mail.warnDays` (2) dni przed. „Odbierz nagrody” nie rusza listów od graczy.
+- Skrzynki pocztowe to dane (`Data/Mailboxes`): przy lądowaniu każdego portalu i bramy oraz obok NPC osad, model
+  `Market/MailboxModel`; odbiór i wysyłka rzeczy przy dowolnej skrzynce lub Aukcjonerze, „Prowadź ›” do najbliższej.
+- Okno: zakładki Nagrody · Aukcja · Listy, pole `read` (MailRead, zapis paczką co 3 s), koperta liczy tylko nowe
+  (bez liczby, gdy jest coś do odebrania). Spam: limit 20 listów na konto, opłata max(10, poziom) + 10/przedmiot,
+  do obcych (nie znajomy, nie gildia) od 10. poz., „Zgłoś” (log serwera + ignoruj). „Za pobraniem” pominięte.
+## 2026-12-15: audyt społeczności, znajomi i menu gracza (właściciel: „akceptuję wszystko”)
+- **Zmiana S133:** znajomego dodaje się po imieniu postaci i z innego serwera. Zaproszenie do gracza spoza serwera
+  czeka w jego rekordzie `Social_<userId>` (`req`, 7 dni, maks. 20) i pokazuje się w oknie Znajomi (gałąź
+  `friendRequests`); przyjęcie zapisuje drugą stronę wprost albo przez `add` w jej rekordzie (Notify / następne wejście).
+- Menu gracza w 3 strefach (`Social.menuLayout`): 4 ikony (Szepnij, Grupa, Handel, Profil), „Więcej” (zwijane), na dole
+  po kresce Ignoruj i Zgłoś na czerwono. Ignorowany: jeden pasek „Przestań” zamiast powodu pod każdą pozycją.
+  „Zgłoś” to krótka karta z drogą do zgłoszenia w Roblox + „Ignoruj teraz” (API nadal brak).
+- Po odmowie zaproszenia do znajomych 2 min przerwy dla tej osoby (`no` w rekordzie), maks. 5 zaproszeń na 10 min.
+  Zakładka „Ostatnio” (20 graczy z grupy, handlu, pojedynku: `account.social.recent`); Niewidoczny i „Dołączają” tylko
+  pod ⚙ w oknie Znajomi (w ustawieniach link).
+## 2026-12-15 audyt-spolecznosc: skarbiec gildii
+- Wpłaty do kasy nie dają EXP gildii (złoto można kupić = pay2win). Nagroda wpłacających to tylko ozdoba: 3 mecenasów
+  tygodnia (złoto + wartość sklepowa odłożonych przedmiotów minus zabranych) dostaje pocztą tytuł czasowy `guild_patron`
+  na 7 dni (`once` na gildię, tydzień i członka) i wpis w kronice; podium na żywo w zakładce Skarbiec.
+- Ruchy złota i schowka idą do osobnej księgi skarbca (`guild.ledger`, 250 wpisów, pobierana na żądanie `GuildLedger`),
+  nie do kroniki; kronika dostaje wydatki (ulepszenia, uczty) i na czerwono wypłaty ponad 10% kasy.
+- Karencja 48 h po dołączeniu / zmianie rangi na wypłatę złota i branie przedmiotów (nie przywódca); limitu dla
+  przywódcy nie ma (zbędna opcja, GUST). Stos w schowku liczy się do dziennego limitu jako 1 przedmiot na 25 sztuk.
+- Nazwy: zakładka „Skarbiec”, złoto „Kasa gildii”, siatka „Schowek gildii”. Cel kasy wybiera ranga z prawem ulepszeń
+  (`GuildSetBankGoal`), bez wyboru: najtańszy dostępny poziom umiejętności.
+- 2026-12-15 audyt-spolecznosc (członkowie gildii): tablica gildii z MemoryStore SortedMap (`Guild/Board`, wpis żyje
+  3 dni bez odświeżenia); tryby rekrutacji `open` (dołącza od razu) / `ask` (prośba, oficer z prawem `invite` odpowiada
+  także offline) / `closed` (poza tablicą); prośby w rekordzie gildii (20, 7 dni), postać trzyma ≤3 (`character.guildAsks`),
+  przyjęcie offline rozlicza się przy wejściu. Liczby w `Config.GuildRecruit`.
+- Zaproszenie po imieniu działa między serwerami (NameService.Lookup + temat `Config.GuildRecruit.topic`); zaproszenia
+  zostają 15 min na ekranie bez gildii. Przywództwo przejmuje po 30 dniach nieobecności najwyższa ranga aktywna w tym
+  czasie, potem najdłuższy staż (`Guild.claimCandidate`); przekazanie, przejęcie i zmiana wiadomości dnia idą do kroniki.
+- Herb: zostają gotowe godła (bez własnych obrazków); wybór już przy zakładaniu, godło w nazwie zakładki czatu. Rysowane
+  tarcze (P7) czekają na grafika. „Dołącz” na serwer członka nie powstał: wymaga drogi FriendJoin (tylko znajomi).
+## Audyt R01: okno gildii (2026-12-15, właściciel: „akceptuję wszystko”)
+- Przegląd gildii to „tablica dnia”: herb, „[TAG] Nazwa” z (i) (przywódca, data „21.10.2026”), „💬 Czat gildii” (ustawia
+  kanał gildii jako cel czatu; podpowiedź z Ustawień znika), poziom i „n/limit członków · ● x online”, potem trzy kafle:
+  cele tygodnia z „Odbierz ◆” (pierwszy cel do odebrania; bez nagrody „Cele ▶”), twój wkład (EXP G tygodnia, dziś/limit),
+  „Działa teraz” (plakietki: umiejętności zielone, uczty z czasem i Zryw złote; pełne linie GuildText pod (i)). Skarbiec ◉
+  tylko w zakładce Skarbiec. Węższa niż 620 strona stawia kafle jeden pod drugim.
+- Znaczek „!” tylko dla ◆ czekającego na odbiór (`Logic/GuildProgress.goalStatus` / `claimable`, `MenuAttention.guild`):
+  na zakładce Cele i na kafelku / przycisku gildii w pasku HUD. `Components/Tabs` dostał `icon` i `badge`; zakładki gildii:
+  🏰 Przegląd, ★ Cele, 👥 Członkowie, ◉ Skarbiec, ⚡ Umiejętności, ⚙ (same koło).
+- Skrót EXP gildii to „EXP G” (en „GEXP”), bez ❖; teksty skarbca bez „przeciągaj”; bez `TextScaled` w herbie i pickerach
+  Sztandaru.
+- 2026-12-15 audyt-spolecznosc (drużyna): członek zabity w walce (bił potwora albo leczył/osłaniał sojusznika, zginął ≤ `Progression.partyFallenSeconds` 15 s przed zabiciem, w `partyRange` 80) dostaje udział EXP i postęp questa, bez złota i łupu (`ResolveKillCredit` zwraca drugą listę `fallen`, `KillInfo.fallen`). Rozłączenie trzyma miejsce `Config.PartyReconnectSeconds` 180 s (`party.away`), lider wraca na swoje, jeśli nikt nie oddał lidera ręcznie; powrót do listy postaci = zwykłe wyjście.
+- 2026-12-15 audyt-spolecznosc (drużyna): po jednej aurze drużynowej na klasę bez węzła (`Data/Paths.CLASS_AURAS`, krąg 30 st., tylko na innych, w walce): Wojownik +3% HP, Kleryk 3% mniej obrażeń, Mag +3% ataku, Łowca +2 pkt kryt.; solo bez zmian. Pierścień w kolorze klasy, gdy aura zaczyna działać (CombatFx `aura`).
+- 2026-12-15 audyt-spolecznosc (drużyna): telefon pokazuje 4 kafelki 2×2 (`PhoneHud.PARTY_TILE` 44), bez „+N”; ramki PC: status (nie żyje / daleko / rozłączony), szara krawędź poza zasięgiem leczenia (`Skills.heal.range`), ikony efektów. Okno: status przy członku, „Pula teraz … X z Y obok” (`Logic/PartyView`), „→ Idź” = tylko prowadzenie drogą (NavController follow), „Gracze obok” z „+”, potwierdzenie „Wyrzuć” / „Oddaj lidera”.
+## 2026-12-15: wyszukiwarka grup (audyt społeczności, właściciel: „akceptuję wszystko”)
+- Tablica „Grupy” jest wspólna dla wszystkich serwerów świata (`Finder/Global`: sorted map MemoryStore, wpis na lidera,
+  TTL 120 s, odczyt co 15 s); najpierw ogłoszenia z tego serwera. „Dołącz ›” na cudzym serwerze sprawdza tu, co się da,
+  i przenosi (`Arena/Transfer.toServer`, TeleportData `via = "finder"`); na serwerze lidera przyjęcie przechodzi te same
+  testy co zwykłe „Dołącz” (w tym ignorowanie lidera i członków). Studio, arena i serwer prywatny: tylko ten serwer.
+- „Dołącz” bez zgody lidera zostaje domyślne; lider może włączyć „Akceptuję ręcznie” (prośba ✓/× przez 30 s) i
+  „Odnawiaj sam” (ogłoszenie odnawia się, dopóki grupa nie jest pełna). Nowy członek: monit z klasą i poziomem, × wyrzuca.
+- Pasujące ogłoszenie (poziom, klasa, bez grupy) daje jedną linię w czacie systemowym i „!” na przycisku Grupa, najwyżej
+  raz na 120 s; wyłącznik `settings.finderChat` w Ustawieniach → Społeczność.
+- W tekstach zostaje „grupa” (test textcaps), więc zakładka to „Grupy”, a przyciski wejścia „Szukaj grupy”; „Łowisko”
+  na tablicy to „Expowisko”; cel Elity II nosi nazwę kryjówki; boss świata jest rodzajem w czasie wydarzenia.
+
+### Jaskinie — audyt „Lochy i bossy” R01 (właściciel 2026-12-15, wszystkie rekomendacje)
+- **P1** Sale jaskiń mają nazwy (`Logic/CaveRooms`, klucze `caveroom.<jaskinia>.<rola>`, wspólne `caveroom.entrance` /
+  `.antechamber`): na mapie M nazwa pod każdą salą (zawsze), ★★ na stałej sali każdej z dwóch Elit II (z danych, nigdy czy
+  żyje; filtr „Sale jaskini”), na minimapie ★★ i nazwy przy najbliższym zbliżeniu, podpis pod minimapą = sala, w której
+  stoisz, a wejście do sali pokazuje jej nazwę na 2 s. Karta jaskini: zamiast „Komnat: n” sala przy każdej Elicie II.
+  Elita II bandytów: „Ruben Szrama” / „Ruben the Scar” (bez „krwawych” nazw).
+- **P2** Ostrzeżenie o czerwonej strefie przy portalu tylko przed pierwszą wizytą postaci na mapie (`character.visitedMaps`);
+  ekran wczytywania dalej mówi „Strefa PvP” na czerwono.
+- **P3** (zmienia decyzję S17 „jaskinie zawsze czerwone”, w części) W czerwonej strefie nikt nie walczy z graczem, od którego
+  dzieli go 15+ poziomów (`PvpRules.RED_LEVEL_GAP`, w obie strony, żeby słabszy nie zaczepiał bezkarnie).
+- **P4** Lina w najgłębszej sali (sala Elity II A) zabiera do punktu odrodzenia przy wejściu (w jedną stronę, nie w walce
+  z graczem; `UseCaveShortcut`). Generator dokłada jeden korytarz zamykający pętlę (`CaveGen.closeLoop`, bez losowania,
+  sale i reszta korytarzy bez zmian); jaskinie z bossem mają ręczne tunele i zostały bez zmian.
+- **P5** Gęstość zwykłych potworów 0,38–0,42 na 1000 st² sal walki w każdej jaskini (`extraGroups` w `Data/Areas/Caves`).
+- **P6** Codziennie jedno „Zlecenie jaskini” na tablicy od 7. poziomu (własny slot `cave`): 3 Elity albo (1/3) 1 Elita II
+  jaskini poziomu postaci. Trofeum jaskini (P6, druga część), P7–P9 jeszcze nie.
+
+## 2026-12-15 audyt lochy-R01: łup z bossów lochów (karta `lup`, zaakceptowana)
+- Boss lochu daje każdemu zwycięzcy zamkniętą skrzynię na środku areny (pierścień 5 st. przy drużynie), nie worek:
+  przytrzymanie E 1 s (szpara świeci kolorem rzadkości, wieko drga), potem otwarta skrzynia, nazwa przedmiotu, słup
+  dla legendy/mityka; odsłonięcie legendy/mityka z bossa pokazuje się samo na 3 s (odpowiedź na pytanie UI 10 tylko dla
+  bossa). Karta nagrody nie zdradza przedmiotu („Twoja skrzynia czeka na arenie.”). Auto-łup skrzyń nie otwiera.
+- Łup nie przepada: nadmiar przy pełnym plecaku, skrzynia zamknięta przy zwolnieniu lochu, wyjściu z gry, zmianie
+  postaci albo po `LootLifetime` idą pocztą („Łup z Grimroka”, `mail.subject.bossLoot`).
+- Pech (character.bossPity, bez zerowania o północy): legenda +1,5 pkt za puste zabicie (zamiast +1 pkt dziennie),
+  15. puste zabicie = pewna legenda; mityk dalej +1 pkt za zabicie dziś, 60. zabicie bez mityka = pewny (Vaelgrath 90).
+  Bez liczników (symulacje, narzędzia, testy balansu) dalej liczy się dzienna drabinka. Pasek „Pech 7/15” na karcie
+  nagrody, w oknie lochu i na karcie mapy.
+- Nazwane legendy: 16 broni (`Items/BossLegends`, po jednej na klasę u każdego bossa), 1/3 legend z bossa; wyglądają
+  jak swój typ do czasu własnego modelu. Lista „Łup bossa” z ✓ w bestiariuszu (od 1. zabicia) i „Legendy bossa” na
+  karcie mapy. Nazwane ozdoby z P4 i P7 (pierwsze zwycięstwo = legenda) nie teraz.
+- Ogłoszenie z nazwą bossa i imieniem kapłana Fortuny (`loot.announce*Boss`), dopiero przy otwarciu skrzyni lub
+  wysyłce pocztą. Mityk: słup złoty z białym rdzeniem i fioletowymi iskrami, złoty błysk, własny dźwięk
+  `ui.loot.mythic` (bez id, do tego czasu dźwięk legendy).
+- **2026-12-15 pvp_ochrona (audyt pvp_strefy P1, P2, P8, właściciel: „akceptuję wszystkie”):** nie bijesz gracza
+  10+ poz. niżej (`Config.PvpProtection.gap` = luka `LevelLock`), chyba że on uderzył cię w ostatnich 30 s
+  (`PvpService.Provoked`, klient: `pvp.provokers`); przewaga poziomu (`Damage.levelGap`) nie działa gracz na gracza.
+  Tarcza nowicjusza do poz. 20 (poz. 1–19): nie bijesz graczy i nikt nie bije ciebie; zdjęcie przyciskiem na kropce PvP,
+  nieodwracalne (`character.pvp.noviceOff`, atrybut `Novice`). Pojedynek i arena (reguły walki) omijają obie ochrony.
+  Krwawy Księżyc ich nie omija; 0 pkt za ofiarę 10+ poz. niżej (było 8), czyli tylko za tę, która sprowokowała.
+## 2026-12-15 pvp_pojedynek: pojedynek w miejscu (audyt pvp_strefy P4, właściciel: „akceptuję wszystkie zmiany”)
+- Wyzwanie stawia krąg (`Config.DuelRing.radius` 16 st. promienia) ze sztandarem między graczami (do 24 st. od siebie),
+  bez teleportu i kolejki; wiele pojedynków naraz, kręgi min. 4 st. od siebie (`Logic/DuelSpot`, `World/DuelRing`).
+- Tylko strefa żółta/czerwona poza miastem, lochami, kręgiem i przedsionkiem bossa świata. W mieście **odmowa** z powodem
+  („Pojedynki tylko poza miastem…”), piasek Ristalle zostaje wyłącznie dla areny (pojedynki już nie biorą `Arena/Sand`).
+- Wyjście z kręgu (1,5 st. luzu, 18 st. w pionie) = poddanie; obcy są wypychani 2 st. za krawędź; nikt z zewnątrz nie
+  bije ani nie leczy pojedynkujących (fight rule „deny” + `PartyService.SetAllyOverride`, teraz lista źródeł).
+- Wynik (`duel.result`) tylko do graczy w 60 st. od kręgu oraz znajomych i gildii obu. Zaproszenie: poziom, klasa,
+  bilans (pod „Więcej ›”). Ustawienie konta `duels` = all / friends (i gildia) / none (Ustawienia → Społeczność).
+### Rating i sezony areny: wdrożenie audytu arena_ranking (2026-12-15, właściciel: „akceptuję wszystkie zmiany”)
+- Dwie nazwy, nigdy dwa „progi”: „Ranga teraz” = próg z bieżącego ratingu (herb, pasek do następnego), „Nagroda
+  sezonu” = `ArenaRules.seasonProgress` (szczyt, 5 meczów w jednym trybie). „Poprzedni sezon” tą samą regułą
+  (`lastSeasonTier`), „Najwyżej: —” zamiast 0.
+- Herby progów rysowane kodem (`Logic/TierCrest`, `Components/TierCrest`: tarcza z cyfrą I–V), bez obrazka do wgrania.
+- Piąty próg to „Arcymistrz” (en „Grandmaster”, tytuł „Arcymistrz Areny”); id `master` zostaje (zapisy, tytuły).
+  NPC zostaje Mistrzem Areny; posąg „Najlepszy w przedziale”; tytuł 50 pojedynków „Zawadiaka”; tablica „Galeria Sław Areny”.
+- Brąz bez tytułu (50 Żetonów poza limitem tygodnia); tytuł od Srebra. Rama i aura z zestawu miesiąca
+  (`Data/Arena.SEASON_LOOKS`, 6 zestawów po kolei, `ArenaRules.seasonLook`); Diament: własna aura, Arcymistrz: wygląd
+  broni. Tylko wygląd. Progi stałe (1100/1300/1500/1700), przegląd po 2 sezonach.
+- Tablica sezonu (i Galeria Sław) od 5. meczu rankingowego w trybie (`ArenaRules.onBoard`); Rankingi: jedna zakładka
+  Arena z przełącznikiem 1 na 1 | 3 na 3, kolumna herbu, (i) z zasadami.
+- Koniec sezonu: karta (`character.arena.card`, `ArenaSeasonCardSeen`) zamiast toastu, raz na sezon.
+
+
+## 2026-12-15 lochy: jeden złoty krąg i długość walki w drużynie (audyt lochów, właściciel zaakceptował)
+- Złoty krąg („razem”, każdy atak typu split: Grimrok, Azgor, Vaelgrath, Hrimvald, Rozkaz dowódcy Inwazji): każdy w kręgu
+  traci 40 % swojego max HP niezależnie od liczby osób (także solo), pusty krąg zadaje każdemu 120 % (zabija); bez
+  obrony i uniku (`Data/Bosses.SPLIT`, `BossMechanics.splitPct`). Zastępuje dzielenie ciosu i `missAll` z S134.
+- HP bossa lochu od liczby graczy na starcie (`Data/Bosses.FEW`): 1 → ×1,4 (bez zmian), 2 → ×2,1, 3 → ×2,4, 4 → ×2,6,
+  5+ → ×2,8; Grimrok ×0,49 tego dla 2+ (`partyHp`). Model z umiejętnościami: 3 graczy 4,0 (Grimrok) / 4,3–4,7 min,
+  2 graczy 6,0–7,5 min, solo bez zmian (za ścianą furii). Przerwanie zaklęcia liczy się od HP sprzed zmiany (`channel`).
+- Fixture 1–20: różnice sekcji Grimroka w `ALLOWED_1_20_DIFFS` (2026-12-15).
+- Q-fundament (2026-12-15, SPOJNE §3–§7): jedna paleta questów `UiPalette.mark.story/side/repeat/ready/primary` (+
+  `markInk`); złoto mapy (`map.catQuest`, było #F5C542) i strzałki GuidePointer (było #F5C842) = `mark.story`. Globalny
+  zielony przycisk `primary` (właściciel 2026-12-09) zostaje; bursztyn `mark.primary` tylko w oknach questów.
+- Q-fundament: „Prowadź” = jeden quest (`character.quests.focus.lead`, remote `QuestLead`), „Śledź” = fabuła + do
+  `Config.Quest.followMax` 3 (telefon `followPhone` 1, `focus.follow`, remote `QuestFollow`); logika w
+  `Logic/QuestFocus`, nil = stary domyślny stan (bez migracji). `QuestTrack.Focus` zostaje jako prowadzony quest.
+- Q-fundament: zdanie celu `quest.<id>.goal` (≤60 zn., test `questterms.spec`), linia „Teraz” z `Logic/QuestGoal` /
+  `QuestText.goalLine`; bez `.goal` linia = bieżący krok. Słownik questów w UI-ZASADY §3 (Odliczanie, Kronika, Ogłoszenia).
+### Q-typy-zadan: typy zadań i potwory questów (2026-12-15, audyt `questy/R01/zabij.md`)
+- Potwory questów regułą, nie ręcznie: `Data/QuestSpawnRules` + `Logic/QuestSpawns`. Poziom = quest +1..+3 (elita
+  +2..+3), nigdy niżej. Cel „zabij N w strefie”: gracz w strefie → ≥ ceil(1,5 × min(N zostało, 8)) żywych celów
+  z poziomem ≥ questu (min 3, +3 za każdego innego gracza, max 18), dosypywane co 3 s przy graczach (`QuestSpawnService`).
+- Zabójstwo liczy się do questów każdemu z ≥ 10% obrażeń w promieniu 80 (i jego drużynie), nie tylko liderowi
+  (`CombatService.ResolveQuestCredit`, `KillInfo.questCredit`); EXP i łup bez zmian.
+- Nowe typy celów (`packLeader`, `defend`, `track`, `mechanic`, `miniboss`) to wspólne spotkania (`QuestEncounterService`),
+  postęp zdarzeniem `encounter`; obrona: porażka = postęp 0, bez innej kary. Demo: `iceWatch` (obrona), `side_fp_stampede`
+  (przywódca stada). Zasadzki i eskorty w osobnym etapie.
+### Q-powtarzalne: ogłoszenia, seria, tablica (właściciel 2026-12-15, audyt R01 powtarzalne)
+- Ogłoszenie dnia płaci wg trudności `Daily.tier` 1–3: 4/6/8% EXP poziomu (było płasko 9%) i 1/1/2 Znaki Łowcy; skrzynia
+  kompletu dnia +3 ↗, ogłoszenie tygodnia +2, skrzynia tygodnia +5 (`Weekly.MARKS`). Tydzień kompletów = 0,86 tempa sprzed S159.
+- Nic na liście dnia nie czeka na świat: szablon `event` ukryty (`hidden`), zostaje w tygodniowych.
+- Jedna seria konta (`Logic/DayStreak`): przerwa ponad ochronę zostawia połowę (`count // 2 + 1`), 1 dzień ochrony na
+  tydzień; skrzynia dnia płaci tę serię (`Dailies.series`, stara seria kompletów przejęta raz przez `DayStreak.adopt`).
+  Progi 7/14/30/60 (`Daily.STREAK_MILESTONES`) = osiągnięcia `streak7..60` (tytuł, ramka, efekt awansu, tytuł; licznik `dayStreak`).
+- Tablica to rodzaj NPC: `Npcs.noticeBoard` + `Npcs.boards`; każda tablica przyjmuje i oddaje ogłoszenia i zlecenia
+  łowieckie (`Contracts.giversOf`). Posterunek dostaje tablicę jedną linią (model tablicy robi wątek świata).
+- „Szlak dnia” (`Logic/DayRoute`): expowisko z największą liczbą otwartych celów walki (dzień, tydzień, aktywne zlecenia).
+- Co 10. zlecenie łowieckie jako przywódca stada: odłożone, czeka na nowy typ kroku (wątek typy-zadań).
+
+### Łowca A P0: szkielet i punkty zaczepienia (2026-12-15)
+- Zasady Łowcy A w `Data/HunterRules/*` (Focus, Momentum, Snare, Falcon, Trophies; liczby z lowca/A/PROJEKT §1–3, §6);
+  każda działa tylko przy hooku > 0. Umiejętności kierunku `huntersSnare` (Traper, rząd 16) i `falconDive` (Sokolnik, 10)
+  to umiejętności ścieżki bez puli i bez węzła (nic ich nie otwiera do P6a), na końcu listy (bez zmiany `order`).
+- Teksty nowego drzewka w osobnej przestrzeni `tree.hunter.dir|branch|node.*` (stare `path.*` zostają do P6a);
+  kierunki `marksman`/`trapper`/`scout`, podgałęzie `kingslayer`/`bountyHunter`, `snarer`/`poisoner`, `guide`/`skirmisher`.
+- `CombatService.RegisterShotModifier` / `RegisterIncomingModifier` / `ShotPierce` / sygnał `Dodged`: bez rejestracji
+  zachowanie bez zmian. Trofea (`character.hunt`) wiązane, 40/tydz., nigdy w sklepie za Robux (paywall.spec).
+
+### start-R02: pierwsza godzina gracza (właściciel przyjął audyt „audyt-start”, 2026-12-15)
+- Pierwsza walka w 2. minucie: quest `arrival` = przegoń 3 prywatne gobliny-złodziei na targu (`Logic/TutorialRaid`,
+  atrybut `RaidOwner`); łańcuch arrival → portal → pierwsze polowanie → Lekarka → Kowal → gearUp (+1 na nową broń).
+- Scena przybycia przy pierwszym wejściu (pomijalna, `Data/Cutscenes.INTRO`); `IntroService` jako jedyny ustawia
+  atrybut `VaelIntroDone`, na który czeka krok 1 samouczka (bezpiecznik 30 s). Zwiastun mrozu po 5 zabiciach na Łąkach.
+- Złota strzałka do poz. 20; gdy fabuła czeka: wątki poboczne przed kontraktami. Prezenty: 3 kamienie milowe
+  (poz. 3 moment umiejętności, poz. 7 `trail_scout`, poz. 10 pożyczony koń na 30 min).
+- Jedna karta awansu zamiast toastów; karty „Nowe!” czekają do końca walki; HUD odsłaniany wg `Config.Onboarding.hud`,
+  od `hudPeek` 18 szare z kłódką. Okno pierwszego cennego łupu i nagrody dnia (raz) otwierają się same.
+- Ekrany wczytywania, podróży, jaskini, bossa i odrodzenia = jeden moduł `ReplicatedFirst.Gate` (restart `rojo serve`).
+- Kreator: „Utwórz i graj” wchodzi od razu; imię losuje serwer (`NameGen`); czwarta klasa po polsku „Kapłan”.
+### Grimrok i Morvane po audycie lochów (lochy-R01, właściciel 2026-12-15: „zgadzam się na wszystko”)
+
+- Grimrok to szkoła bossów (`Bosses.school`, `farFrom`): faza 1 tylko Zamach i Skok, faza 2 dochodzą Rozłupanie Ziemi,
+  bomby i topory za uciekającym, faza 3 Głaz Wodza i Wir ostrzy. Przy pierwszym użyciu każdego zagrożenia gracz, który
+  jeszcze nie pokonał bossa (zestaw osiągnięć konta `bosses`), widzi krótką wskazówkę pod paskiem bossa (`BossHint`).
+- Tarcza Grimroka: 4 gobliny solo, 8 od dwóch (`Summon.byParty`; 6 dla pary skracało walkę poniżej celu 6–8 min z
+  `Bosses.FEW`); różnice 1–20 w `ALLOWED_1_20_DIFFS`.
+- Morvane: Pole klątwy to pułapka do omijania (cios 11,5 → 6, zamach 1,8 s, 8 s przeklętej ziemi po 0,8 na sekundę,
+  `Attack.linger`). Atak podstawowy bez zmian: trzyma go wiersz tanka S32 (≤ 3,5 HP/min, 3,38), więc T-SK6 Morvane
+  (ok. 7,3) zostaje tylko w raporcie, dla właściciela.
+- Requiem przerwane w fazie 3: Morvane chwieje się 6 s i dostaje +25 % obrażeń (`ChannelSpec.finale`, `Monster.takenMul`);
+  gracz z questem `morvane` ma przycisk „Wypowiedz imię [E]” (`BossSpeakName`), tekst fabuły idzie pod pasek, nie
+  zastępuje komunikatu walki.
+- Faza 2 Morvane: dwóch Strażników Krypty (Szkielet Strażnik w wariancie Elity, własna nazwa) przy dwóch sarkofagach,
+  z łańcuchem; w fazie 3 bez fali.
+- Nazwy: wierzchowiec Morvane to „Upiorny Rumak” (model jest koniem), Grimroka zostaje „Bojowy Warg” (model warga);
+  loch Morvane to Grobowiec Morvane na dnie Krypty Zapomnianych. Nowy nazwany przedmiot: Pancerz Strażnika Krypty
+  (Wojownik, Kapłan).
+- Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.
+- Drzewka 2.0: silnik wspólny (`Data/Paths/Tree`, `Logic/Paths` §3, `PathView.tree`, `ChooseBranch`, migracja
+  `treeVersion`) wg `docs/zespol/drzewka/KONTRAKT.md` (doprecyzowania §5a); klasa przechodzi, gdy jej plik zwraca `TreeDef`.
+
+### Alchemia: trzej alchemicy, ALCH-1 (właściciel 2026-12-15, wariant B, pakiet 1)
+- Trzech alchemików z usługą `alchemy`, receptura ma `npc` z grupy (`Data/Recipes.NPC_GROUPS`): Ysolde `blessing`,
+  Fabian Destylator (`alchemist_distiller`) `potion`/`elixir`/`oil`, Orvel (`alchemist_transmuter`)
+  `travel`/`material`/`exchange`. Jedno okno `alchemy`, zakładki z NPC otwarcia; serwer zleca tylko u właściciela
+  receptury (`alchemy.error.otherNpc`), kolejka jedna (3 / VIP 4), odbiór u każdego.
+- Zlecenie ×1/×3/×5 (`Recipes.ORDER_SIZES`, `orderSize`): jedno miejsce, koszt, czas i wynik ×n, zamówienie trzyma `n`
+  (nil = 1, bez migracji). Wieczne kamienie zawsze ×1 (`single`).
+- Błog. V od 85 (Szronolist ×7, `rare_frostcore`, `legend_core`, 15 000 zł, 30 min). Zioła stopni wg poziomu: II też
+  Wiązówka (Psianka rośnie od 20), III Księżycowy Płatek, IV Ognik; mędrzec I–II ucho goblina zamiast Płatka; Zwój
+  Ochrony z Psianką. Części linii III/IV już były z krainy stopnia (zostają).
+- Napary Destylatora (`herbal_<zasób>_<3..5>`): poziom i cena sprzedaży jak zwykła mikstura, +15 % przywracania, partia
+  20 za cenę Mireli ×20 + 6 ziół, 10 min, wiązane (siła w walce). Pasek mikstur i Auto-Mikstura biorą je jak zwykłe.
+- Oleje na broń (`Blessings.OILS`, `oil_<rodzina>`, `OilService`): slot `character.oil` obok błogosławieństwa, 30 min
+  czasu rzeczywistego, +6 % przez hak `vs_<rodzina>` (sumuje się z liniami przedmiotów i bestiariuszem), jeden naraz
+  (nowy zastępuje), wiązane, bez sprzedaży; ikona w rzędzie efektów HUD (`Hud/BlessingIcon`).
+- Wymiana Orvela: 3 rzadkie materiały wyższej krainy za 1 niższej (6 receptur), nigdy na `rare_frostcore`,
+  `rare_starmetal`, `legend_core`. Części Legendarne (po kilka na krainę) bez wymiany: za dużo wierszy.
+- Okno: Ysolde = 5 kafli linii, pigułki I–V, efekt skrótem (pełne liczby pod (i)) i jeden wiersz; Fabian i Orvel =
+  zakładki + lista. Składniki jako żetony (ikona + ile/potrzeba, licznik do „potrzeba”). Stopka: ×1/×3/×5, „Tylko gotowe”
+  (nie u Ysolde), „Odbierz wszystko”. Zakładki Orvela: Kamienie · Inne (Zwój Ochrony, przemiany) · Wymiana.
+- Sesje rund zespołu („ALCH-1”) są w `tests/Balance.sessionNumber` po sesjach datowanych.
+
+### Kocioł Eksperymentów, ALCH-2 (2026-12-15, wariant B alchemii)
+- 30 receptur w `Data/Experiments` (zbiory 2–3 różnych składników: zioła, części, ryby, rudy, esencje; kolejność bez
+  znaczenia). Warka kosztuje składniki i 20 × poziom złota; serwer rozstrzyga od razu, odsłona po 8 s (bulgotanie i dym
+  w kolorze mieszanki widzą wszyscy). Kilku graczy może warzyć jednocześnie.
+- Pudło = Mętny Wywar od razu jako opary wokół postaci przez 2 min (efekt, nie przedmiot: nie zaśmieca plecaka).
+- Zapis `character.cauldron` (odkrycia z dniem UTC, efekty, dzień pierwszej warki, liczba warek): szablon +
+  `Experiment.sanitize` w `AccountSchema.migrate`, bez podbijania wersji schematu (równolegle Pakiet 1).
+- Księga: każda strona ma pierwszą podpowiedź; od pierwszej warki co dzień UTC jedna kolejna strona (od najniższego
+  poziomu) pokazuje drugą. Pierwsze odkrycie receptury na serwerze ogłaszane.
+- Tytuły i aura „Opary Kotła” przez osiągnięcia (licznik `discoveries`, tryb set): 5 / 15 / 30 odkryć.
+- Mikstury pożyteczne (Zbieracza, Wędkarza, Lekka Stopa, Tropiciela) wiązane i niesprzedawalne; wyglądowe handlowalne.
+  Rozmiar postaci rysuje tylko klient (`ScaleTo`), hitbox serwera bez zmian; wyłączony w PvP, arenie, pojedynku,
+  turnieju i na wierzchowcu. Lekka Stopa tylko poza walką i nie na wierzchowcu.
+- Kocioł stoi tymczasowo w mieście na (-200, 32) (`Experiments.CAULDRON`); Part/Model `AlchemyCauldron` w Workspace ma
+  pierwszeństwo przed prefabem. `Data/Experiments` i `Data/Items/Strange` w NOT_BALANCE („odkrycia”).
+
+## 2026-12-15 pvp_balans: wolniejsza walka gracz na gracza (audyt pvp_strefy P5, właściciel zaakceptował)
+- Cios i tyknięcie gracza w gracza ×0,75 do poz. 20, liniowo do ×0,35 na poz. 100 (poziom napastnika;
+  `Combat.pvp.levelMulFrom/To` × `pvpModifier` 0,6, `Damage.pvpModifier`). Część jednego ciosu ponad 5 % maks. HP celu
+  liczy się ×0,2 (`Combat.pvp.hitKnee/hitOver`, `Damage.pvpKnee`, po liniach klas w CombatService); tyknięcia z tego
+  ciosu dostają ten sam udział. Sam mnożnik nie wystarcza: rozrzut klas rośnie z ×2,8 (20) do ×5,9 (100).
+- Czas zabicia pary tego samego poziomu: 11,7–16,7 s (20), 8,4–13,6 (45), 6,7–13,3 (70), 6,5–13,6 (100); było 1,3–7,5 s
+  na 100. `balance.spec` F.ttk: każda para 5–18 s na 20/45/70/100. Pancerz PvP ×1, leczenie i tarcze ×0,7, kontrola
+  ×0,5 bez zmian; arena, turniej i pojedynki mają te same reguły (jedna gałąź PvP w CombatService).
+- Skutek: cechy i linie ofensywne dają w PvP mniej niż dotąd (duże ciosy tną się na progu; F.half 0,1–0,5).
+### Łowienie: żywe łowiska (właściciel 2026-12-15, runda lowienie-R01, wariant B)
+- 5 wędek (`Data/Rods`): Prosta w mieście (300 zł), w porcie Dębowa 10/3000, Morska 20/15 000, Mistrzowska 45/120 000,
+  Lewiatana 75/500 000 + trofeum. Wędka zmienia tylko łowienie (zasięg, strefa, branie, szczęście, rodzaj wody), bez
+  statystyk walki. Ulepszanie +0..+5 u Mistrza Wędkarskiego bez porażek (złoto + ryby); kupno lepszej przenosi połowę plusa.
+- Każda woda daje własne znaleziska (`Data/Fish.spots[].finds`, `CRAFT_ONLY`): perły jako zamiennik części jubilera,
+  atrament za kwiat do Zwoju Ochrony, odłamki żaru/mrozu do przemiany (max 3 dziennie), skrzynie wraku/lodu. Zamiennik
+  w przepisie (`alt`, `altMax`, `Logic/Ingredients`) nigdy nie jest wymagany. Ryby i skrzynie z dzisiaj zostają.
+- Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
+- Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
+  (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).
+### Kapłan: drzewko 2.0 (drzewka/kaplan pakiet 0, 2026-12-15, projekt A v2, SPEC)
+- `Data/Paths/Cleric` jako TreeDef (version 1, darmowy reset): kierunki Uzdrowiciel / Pogromca (dawny Inkwizytor,
+  `slayer`, tytuł `path_slayer`) / Kapłan Fortuny, po 3 drogi, zworniki z wadą, korona „1 z 2” ze wspólnymi tekstami.
+- Umiejętności: Kość Losu od 10, Modlitwa od 15, Koło Fortuny od 40, Zasłona Światła (dawna Boska Interwencja) od 48;
+  Gniew Światła zamiast Boskiego Gniewu. Leczenie +12 % (para i węzły krzywej): węzły leczenia starego pnia zniknęły,
+  T-SK5 na 20 zostaje w paśmie [0,22; 0,35].
+- 1–20: ok. 90 nowych wpisów `ALLOWED_1_20_DIFFS` (nowy pień 10/15/20 Kapłana: Pogromca i Fortuna zabijają elity
+  Łąk 10–18 ok. 6,5 % wolniej, Uzdrowiciel na 20 bez zmian w T-SK5). Wiersze 1–20 Fortuny zachowują nazwę
+  `fortune.plunder` (`Balance.buildsAt`).
+- Cele Kapłana 21–100 bez zgody z nowym drzewkiem: raport (`Balance.GLOBAL_REPORT_ONLY`, „drzewko 2.0 Kapłana, nowe
+  cele po balansie”), do sesji balansu po pakietach mechanik B, D, G2, H, J, J2, M2.
+
+
+### Łowca A P4: Sokół Towarzysz i Nurkuj (2026-12-15)
+- Łowca A P4 (Sokolnik): stały sokół (hook `falconCompanion`) wylatuje tylko w walce (skan co 1 s), odlatuje 5 s po
+  walce; bije co 2 s za 25% broni rosnące jak Sokół od rangi 1 (ranga kupiona, inaczej z poziomu, min. 1; łuk i kusza).
+  Sokół K2 łuku z tym węzłem = drugi ptak na 20 s. ★ Władca Łowów: „Znak +15%” czytany jako Oznaczenie sokoła (6 → 21%).
+- Nurkuj: bije sokołem (skill `falconDive`, Szpony ×2), Sokola Tarcza = Nurkuj na sojusznika z grupy pomocy (tarcza
+  10% jego max HP, 6 s); Utrapienie = efekt `torment` (tylko healCut 20%, 5 s, PvP); Gwizd przerywa tylko graczy.
+
+## audyt-plecak2 (2026-12-15): przedmioty, 6 z 7 części na main
+- Dymek: wiersze w stałych kolumnach (nazwa, liczba do prawej, delta osobno), jeden wiersz na stat (płaskie + %),
+  strata = przekreślona nazwa i „—”, „Porównanie z: …” zawsze, broń 2H porównuje z bronią i tarczą, pod Alt „Po
+  założeniu” (sumy przed → po), u kupca jedna cena. Martwy panel szczegółów usunięty.
+- Rzadkość ma drugi sygnał: romby = poziom (1–4), Legendarny złote kątowniki, Mityczny podwójna ramka (Data/Rarities.frame);
+  nightHex to jedyny kolor nazwy i ramki (odcienie: Unikatowy #F7E36A, Heroiczny #4C95FF, Legendarny #FF7F1F).
+- Slot: plakietka progu (cyfra / I–V / ∞, Logic/ItemBadge), ▲ lepsze niż założone i kropka „nowy” tylko po stronie klienta.
+- Plecak: strony po 42 (7×6), lewa kolumna 400 px na PC; prawy klik = to samo menu co przytrzymanie; plecakarz sprzedaje
+  tylko większy plecak, zakup nie tasuje; plecaki premium sprzedawalne za 1 złoto; 4 zakładki (Mikstury = tylko mikstury)
+  + jeden Sortuj (nie w handlu), bez wyszukiwarki (GUST „Funkcje”); hurtowe akcje „Porządki ▾” z liczbą, sumą,
+  potwierdzeniem, jedną regułą ochrony (Logic/Tidy.protected) i odkupem całej paczki; kłódka na każdy przedmiot.
+- Ekwipunek: postać 3D (obraca gracz), pasek mocy z Logic/GearPower (wspólny z EquipmentService), zestaw buildu
+  pamięta broń i drugą rękę, Unequip odmawia przy blokadzie wymiany.
+- Depozyt: złoto konta (account.deposit.gold, wpłata/wypłata bez opłaty przy Depozytariuszu), rozbudowa za złoto
+  4 × +10 (60→100) za 5k/20k/60k/150k obok Skarbca (+60), „Dołóż do stosów”, nadmiar widoczny i tylko do wyjęcia.
+- Ikony: ikona zastępcza to w braki.luau brak; podbite atlasy idą najpierw do wgrania, do repo dopiero z nowymi id.
+### Pety A: poziomy i walka (właściciel 2026-12-15, `docs/zespol/pety/R02/LICZBY.md`)
+- Poziom 1 = dawna para z `Data/PetBonuses`; wzrost wg `Data/PetLevels.GROWTH` (liniowo do poz. 30, zaokrąglenie 0,1).
+  Stan na koncie `account.pets.levels[id] = { lv, xp }` i `account.pets.daily` (reconcile, bez migracji: stary pet = poz. 1).
+- Walka uproszczona: pet nie jest encją, nie ma prawdziwego HP (liczba tylko w (i)), nie obrywa od ataków obszarowych
+  i nie wycofuje się. Obrażenia `Monster:TakeDamage` ze źródłem = właściciel (zabójstwo, EXP, łup, zagrożenie gracza).
+  Bije tylko potwora z wpisem zagrożenia gracza w promieniu 30 st.; nigdy graczy. Ranked arena (`Arena/Match`):
+  `PetService.SetSuspended` wyłącza bonusy i walkę.
+- Umiejętności: Skok łowcy / Błysk chciwości = jedno trafienie 3%; Przebieg = 1,5% w cel i 1 potwora w 10 st.; Jadowity
+  język = 3 trafienia po 1% w 6 s. Podcięcie (−30% szybkości 4 s, nie bossy), Osłona (tarcza 8% HP, tylko zielona
+  strefa), Aport (poza walką podnosi własne worki z 25 st.), Zew drogi (+15 ruchu 6 s po walce, zielona strefa).
+- Atuty poz. 15 / 30 z R01 nie wdrożone (później).
+- Darmowe drogi: Lisek = osiągnięcie „Skarbnik” (50 Elit II), Żaba = „Bagienny Zapaśnik” (20 wygranych pojedynków)
+  zamiast questu bagiennego (za duży na tę rundę). `AchievementService` daje peta przez `PetLevels.FREE`.
+- Zadanie dnia peta: na zmianę 40 zabić albo 3 Elity, +150 PD w limicie walki. Suchar u Treserki 15 zł × poziom,
+  2 na dobę na konto (`account.pets.daily.bought`, `Shops.Entry.perDay`).
+- HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
+  „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
+
+### Łowca A P6b: Snajper (2026-12-15)
+- Węzły Snajpera to przełączniki z prefiksem `marks*` (HunterRules.HOOKS, P6b; `weakSpot` S77 i `executioner` Wojownika
+  są zajęte): marksWeakSpot, marksPatience, marksExecutioner, marksKingsArrow, marksDeadlyArrow, marksFinisher,
+  marksSplitArmor, marksCountdown, marksVerdict, marksUnmoved, marksSharedTarget, marksLoneWolf, marksOneShot. Wartość
+  węzła > 0 = włączony; liczby w `Data/HunterRules/Marksman` (bez variants). P6a: stary węzeł `weakSpot` (S77) wypada
+  razem ze starym drzewkiem, inaczej Słaby Punkt liczyłby się dwa razy.
+- S1/S2/S3 = role puli (`SkillDef.role`), więc łuk i kusza działają tak samo. Odliczanie: krytyki innych umiejętności (nie
+  S3, nie ataki podstawowe), jeden na rzut (0,4 s), reset S3 max raz/12 s, wyłączone przy ★. Śmiertelny Grot nie mnoży
+  się z własnym dobiciem Strzału w Serce (<20%: tylko ×2 skilla). Grot Króla: −0,5 s celowania (min. 0,3 s) i 20%
+  łamania pancerza na 6 s; Rozłupany Pancerz 10% na 10 s (enemyArmor, cała drużyna). Samotny Wilk: 15 m = 50 studów.
+  Cierpliwość trzyma Znak Łowcy na wybranym celu do jego śmierci. Niewzruszony: pełne Skupienie = brak odrzutu
+  (`Push.RegisterSteady`), przyciąganie działa.
+## 2026-12-15 PROMO-AKTORZY: `/film actors` (aktorzy sterowani przez serwer do scen drużynowych)
+- Właściciel nagrywa sam w Roblox Player, więc sceny drużyny (4 graczy na bossie, 4 klasy w rzędzie) grają aktorzy:
+  figury jak postać gracza (ciało i strój klasy z `AvatarBuild`, broń klasy z `WeaponBuild` w kolorze mitycznym ze
+  światłem i efektem broni, tabliczka z imieniem i „Lv 100”), bez danych, zapisu i encji; znikają na `stop`, `/film stop`
+  i przy wyjściu prowadzącego. Liczby i stroje w `FilmShots.actors` / `ACTOR_*`, pozycje w `Logic/FilmActors`.
+- Umiejętności aktora nie idą przez `SkillService` (cała ścieżka rzutu stoi na danych gracza): serwer wysyła
+  `AdminClient "film" { actorCast }`, klienci grają `VfxController.Preview` (ten sam ruch i te same efekty co okno
+  umiejętności i AnimLab), a obrażenia to prawdziwy cios prowadzącego × `ACTOR_DAMAGE` przez `CombatService.DealDamage`
+  (liczby, aggro i łup prowadzącego). Leczenie kapłana tylko wizualne (prowadzący ma /god).
+- **2026-12-15 wierzchowce: tiery i Kondycja (pety R02 LICZBY §4, wariant „spokojniej”):** każdy wierzchowiec ma tier
+  (`Data/Mounts.tier`) i 5 poziomów: tier t od ×(2,0 + 0,15·(t−1)) do startu następnego tieru (koń 2,0→2,15, warg i gryf
+  2,15→2,3, jeleń 2,3→2,45, lew 2,45→2,6, Szronoróg 2,6→2,75; `Config.Mount.tierStep`). Ruch ze sprzętu w siodle ×0,5
+  (max +15%). Wsiadanie 1,0 s od poz. 3. Gryf premium = tier 2, tiery 3–5 tylko z bossów.
+- Poziom = Kondycja (300/400/500/600; jazda 1 pkt na 100 st., do 300 dziennie; owies +50, 2× dziennie, 15 zł × poz.
+  postaci) + podkucie u stajennego (`UPGRADE[tier]`, ceny z LICZBY). **Bez Złotego jabłka i bez przedmiotu owsa:**
+  „Nakarm” w oknie kupuje i daje owies jednym kliknięciem (mniej kodu, brak nowego łupu); karmienie daje więc 100/dzień,
+  pełny wierzchowiec ok. 4,5 dnia przy pełnej jeździe. Tier 5, krok 2: 20 łusek zamiast 20 futer yeti + 15 łusek (żaden
+  potwór 90+ nie daje futra, `balance.spec`).
+- Wierzchowiec z bossa pewny najpóźniej przy zabiciu `ceil(2 / szansa)` (100/134/167/200), licznik
+  `character.mounts.pity[boss]` (zabicia bez wierzchowca; skiny dalej zwykły rzut).
+- Migracja bez nowego numeru schematu (żeby nie zderzyć się z równoległymi zmianami): `Logic/Mounts.migrateState` przy
+  każdym wczytaniu przed reconcile, raz (`mounts.v = 2`): poziom `ceil(stary/2)`, Kondycja 0, zwrot = stare podkucia
+  (`LEGACY_UPGRADE` od dawnego poziomu startowego) − nowe osiągnięte poziomy, osobno złoto i każda część, nie mniej niż 0.
+  Zwrot czeka w `mounts.refund` i `MountService` wypłaca go przy wejściu postaci do świata (złoto od razu, części ile
+  zmieści plecak, reszta przy następnym wejściu): prościej niż wizyta u stajennego i bez przedmiotów w migracji.
+
+- 2026-12-15 audyt wierzchowce P5 (przekazane przez koordynatora, rekomendacja audytu): atak podstawowy z siodła zsiada jak umiejętność (CombatService.tryBasicAttack, gdy cel w zasięgu). Zmienia DESIGN-15 §2 „Walka”. Trafienie od gracza nadal nie zrzuca. P1 (nowy wierzchowiec słabszy od konia) rozwiązują tiery: najsłabszy na max = następny na starcie; P3 (licznik pecha) = pewny drop po ceil(2/szansa) zabiciach.
+
+### Łowca A P6c: Truciciel / Traper, jad (2026-12-15)
+- Liczby w `Data/HunterRules/Trapper`, logika `Logic/HunterVenom` (spec `huntervenom`), zdarzenia
+  `Services/HunterVenomService`; każdy hook to „włączone > 0”, wartość węzła nie jest liczbą efektu. A1/A2/S3 = `role`
+  umiejętności obu pul (arrowRain/volley, piercingArrow/venomSnare; heartseeker/deadlyBolt).
+- Jadowe Groty (`venomTips`): główne trafienie A1/A2 daje stos trucizny grotów (12% ataku/stos, łuk 1, kusza 2, ten sam
+  wpis co Zatrute Groty); twoje sidła (P3: HunterSnares.onSpring) dają stosy złapanym bez odstępu 1 s.
+- Zjadliwy Jad (`poisonCap`) 5 → 8; Zaraza/Epidemia (`contagion`/`epidemic`) dokładają 1/3 cele do starego rozsiewu
+  po śmierci; Leśny Lek (`forestCure`) 3% max HP raz na zabójstwo; Paraliż (`paralysis`) od 5 stosów twoich trucizn
+  spowolnienie 30% na 2 s; Żrący Jad (`corrosive`) `armorBreak` 15% (enemyArmor) na czas trucizny.
+- Łowisko (`huntingGround`): wyzwolone sidło zostawia krąg na 4 s (Trująca Chmura też jest kręgiem), w nim −30% ruchu;
+  Oszczędność (`thrift`): 5 energii za złapanego, max 3; Toksykolog (`toxicologist`): −15% od zatrutego (IncomingModifier).
+- Wybuch Jadu (`venomBurst`): główne trafienie S3 zdejmuje wszystkie twoje trucizny z celu, +12%/stos (max 8 stosów).
+  Trująca Chmura (`toxicCloud`): 1. trafienie rzutu A1/A2 zostawia chmurę 5 m na 4 s, stos co 1 s.
+- Jad Bazyliszka (`basilisk`): na bossie/Elicie II do 60 m twoje trucizny nie wygasają (co 1 s +1 s). Żniwiarz (`reaper`):
+  tik trucizny pod 25% HP potworu drugi raz (własna liczba). ★ Plaga (`plague`): co 2 s każdy nosiciel grotów przekazuje
+  2 stosy najbliższemu niezatrutemu potworowi w 8 m (max 10 nosicieli); wada: bezpośrednie trafienia −35%.
+- Kolory VFX: zieleń jadu (#7ACB3A, jaśniejsza mgła, mech kręgu), bez czerwieni. Dopiski poza pakietem: Context (1 wiersz
+  groty), Movement.fire (zdarzenie sideł), HunterSnares.onSpring, CombatFxController („venom”, „venomJump”).
+- 2026-12-15 (AUD-sklep, audyt sklep-robux P1, właściciel zaakceptował polecane opcje): wszystko ze Smoczego Sklepu
+  (zwoje, kamienie, eliksir, plecaki) wiąże się od razu i na zawsze (`Data/Binding` source `shop` = pickup,
+  `Logic/Binding.LOCKED_SOURCES.shop`): bez handlu, aukcji, poczty i Zwoju Odwiązania. Zastępuje „zwoje ze sklepu wolne”
+  z 2026-10-31. Kupione wcześniej (bez znacznika źródła) zostają wolne.
+- 2026-12-15 (AUD-sklep, zamyka otwartą sprawę z 2026-12-09): `IsPaidItemTradingAllowed` obsłużone. Złoto z paczek
+  Smoczego Sklepu liczy się w `character.paidGold` (`Logic/PaidGold`, maleje razem z sakiewką); gracz bez zgody Roblox
+  (albo przed odpowiedzią PolicyService) nie da go w handlu, nie wyśle innemu kontu i nie zapłaci nim na aukcji.
+- 2026-12-15 (AUD-sklep): Zwój Odwiązania i Zwój Zapomnienia: limitem jest wiązanie (polecana opcja P1): kupione za ◆
+  nie trafią na aukcję, więc nie ma zamiany Robux → złoto; dziennego limitu nie dodano.
+- 2026-12-15 (AUD-sklep, audyt mikstury P4): Eliksir Pełni nie działa też przy bossie świata, w czasie wydarzenia
+  świata i przy żywej Elicie II / bossie obok (`UseBlocks.LISTS.fullElixir`: worldBoss, worldEvent, bossNear).
+- 2026-12-15 (AUD-sklep, audyt vip P6, pytanie 2): opłata aukcyjna VIP wyrównana do 5% (`Config.Vip.auctionFeeMul` = 1,
+  zmienia S121); VIP zostaje +5 ofert. Tekst (i): „Bez doświadczenia, łupów i statystyk. Smoczą Walutę wydajesz w sklepie
+  jak każdy.”
+- 2026-12-15 (AUD-sklep, audyt vip): po kalendarzu kosmetyków VIP (ostatni 2027-04) miesiące idą w kółko po puli w
+  kolejności (`Vip.monthCosmetic`); gdy konto ma już kosmetyk miesiąca, dostaje następny brakujący z puli. Nowe kosmetyki
+  (P1, 12 miesięcy) nadal do zrobienia przez grafików: wystarczy dopisać `obtain.vipMonth`.
+- 2026-12-15 (AUD-sklep, audyt vip P4/P5/P7): cena VIP na przycisku z Roblox (`GetSubscriptionProductInfoAsync`
+  DisplayPrice, bez wpisywania), linia „W miesiąc: 450 ◆ i kosmetyk na zawsze”; stan „Aktywny · odnowi się / kończy się
+  dd.mm” (żółty, gdy się nie odnowi), toast 3 dni przed końcem (`Config.Vip.endWarnDays`) i list po wygaśnięciu;
+  „Do miasta” VIP to kafel `vipRecall` (tylko z VIP), wiersz z ustawień zniknął.
+- 2026-12-15 (AUD-sklep, audyt sklep-robux P5/P6): plakietki „Wygoda” / „Kowal · limit” / „Złoto · limit” / „Wygląd”,
+  losowe wpisy z „Losowy wynik” i szansami pod (i); napis „nigdy na siłę postaci” zastąpiony prawdziwym; przycisk po
+  limicie „Jutro (10/10)” / „Od pon.”, powód pod przyciskiem; karty VIP i przepustki na telefonie mają przyciski pod
+  opisem (`Cards.stackOnTouch`).
+- **AUD-aukcja (2026-12-15)** Indeks aukcji: broń, druga ręka, zbroje i biżuteria mają mapę na każde 10 poziomów
+  (`AuctionIndex_<kategoria>_<przedział>`, `Auction.shardOf`, `Market.Auction.levelBand`); filtr poziomu czyta tylko
+  swoje przedziały, licznik pisze „N+”, gdy mapa ma więcej niż `scanLimit`. Pozostałe kategorie bez zmian (jedna mapa).
+- **AUD-aukcja** Wyniki sortują się po cenie za sztukę (remis: niższa cena całości). Materiały i zużywalne można kupić
+  częściowo (pytanie 1 audytu, polecana opcja), gdy sztuka kosztuje ≥ 1 złota: część kosztuje swój udział ceny w górę,
+  reszta zostaje wystawiona za resztę ceny, sprzedawca dostaje pocztą część minus opłata, kaucja wraca z ostatnią sztuką.
+- **AUD-aukcja** Podpowiedź ceny: „Najtaniej teraz” (ten sam przedmiot i rzadkość, cudze oferty) i średnia z historii
+  `itemId:rarity` (stara historia per `itemId` nie jest czytana); „Wstaw” / „−1%”; ostrzeżenie < 40% / > 300% średniej
+  (`priceWarnLowPct`/`HighPct`). Wystawienie zawsze pyta (P7), cena poza progami w tytule okna.
+- **AUD-aukcja** Okno „Przeglądaj”: pasek chipów nad listą zamiast kolumny 250 px („Filtry ▼”, „Dla mnie”, kategorie;
+  podtypy zbroi/biżuterii), każda zmiana szuka od razu. „Dla mnie” (domyślnie włączone): klasa postaci i poziomy
+  `poziom − 9 … poziom` (`forMeLevels`). Wiersz: główna wartość (obrażenia albo pancerz z bazy, bez linii) z ▲/▼ wobec
+  założonego, czerwona ramka przy innej klasie lub za wysokim poziomie, cena za sztukę przy stosach.
+- **2026-12-15 AUD-sterowanie (audyt R01, właściciel przyjął polecane opcje):** lista graczy Robloxa wyłączona (Tab tylko
+  wybiera cel; zastępuje pytanie UI 6 z 2026-11-10). E tylko rozmowa i zbieranie, F tylko łup. Koło emotek zabiera kółko
+  myszy kamerze; slot umiejętności zdejmuje się przeciągnięciem poza pasek (PPM już nie). F10 nie do przypisania.
+- Kamera „Z góry”: ukryty zoom Robloxa nie schodzi poniżej `Config.Camera.topRobloxMinZoom` (bez pierwszej osoby), I / O
+  przybliżają; środkowy przycisk myszy = kamera za plecy w obu trybach. Napisy nigdy nie mają klawisza w nawiasie
+  („Plecak”, nie „Plecak (B)”; test w `keybinds.spec`).
+- Ustawienia w zakładkach (`Data/SettingsTabs`: Ogólne, Grafika, Dźwięk, Kamera i ruch, Walka, Powiadomienia,
+  Społeczność, Klawisze tylko PC), bez zwijanych sekcji. Suwaki głośności + „Głośność główna” + „Wycisz wszystko”
+  (`masterVolume`, `mute`), jedna wiadomość po puszczeniu suwaka; steppery wysyłają 0,4 s po ostatnim kliknięciu.
+- Z ustawień wyszły akcje: Płaszcz Przynęty (włącznik w Smoczym Sklepie), „Do miasta (VIP)” (okno VIP), „Pokaż mój awatar
+  Roblox” (Garderoba); kod nagrody na dole „Ogólne”. Stopka: „Zmień postać” i „Przywróć domyślne” (zakładka) z pytaniem.
+- Mikstury: 2 sloty (życie Z + zasób klasy X). Slot = rodzaj: gdy podpięta jakość się skończy, pije najbliższą posiadaną
+  (najpierw niższą, potem wyższą, w progu poziomu), slot od tej chwili na nią wskazuje, toast raz; tak samo
+  Samoczynne Mikstury i Samodzielne Łowy. Brak mikstur: toast i droga do Lekarza (najwyżej raz na minutę).
+- **AUD-postac (2026-12-15, audyt R01 postac-okno P1–P5)** Okno postaci ma na górze kartę (zawsze widoczna): Moc postaci =
+  `FightSim.power` × 10 (obrażenia na sekundę × wytrzymałość wobec potwora swojego poziomu, haki legend z ekwipunku jak w
+  `/balance`), etykieta „Słaba / Przeciętna / Mocna / Bardzo mocna jak na N. poziom” względem normy poziomu
+  (`Data/PowerNorm`, generowane `tools/power_norm.luau` z gracza konwencji `tests/Balance`, progi 0,8 / 1,1 / 1,4 w
+  `Data/CharacterPower`), oraz kafelki Obrażenia, Pancerz „−21%” (redukcja od potwora swojego poziomu), Życie, Kryt.
+  Moc liczy tylko siłę w walce, więc nic za Robux jej nie podbija. Kafelek obrony nazywa się „Pancerz” (słownik textcaps:
+  pancerz nigdy „obrona”), nie „Obrona” jak na makiecie.
+- **AUD-postac** Każda statystyka pochodna ma zdanie skutku `stat.<id>.effect` (pancerz i odporność magiczna w % od potwora
+  swojego poziomu): na PC pierwsza linia dymka, a klik / stuknięcie rozwija skutek i źródła pod wierszem (telefon bez
+  przytrzymania). Wiersze równe 0 i zasoby innej klasy są schowane, „Pokaż wszystkie (n ukrytych)” je pokazuje; zwinięta
+  grupa pokazuje 2 liczby. Nazwy do lewej, liczby do prawej (uwaga właściciela) także w statystykach głównych.
+- **AUD-postac** Punkty: ★ przy statystykach planu kierunku, szara uwaga przy statystyce, z której broń nie korzysta (tylko
+  z wolnymi punktami), linia „Skutek: …” z Mocą nad „Zatwierdź”, „Rozdaj wg kierunku” (było „ścieżki”), reset (Zwój
+  Zapomnienia, cena na poziomie) pod (i) sekcji. Auto-rozdawanie wg planu kierunku przy awansie (`character.autoStats`,
+  `SetAutoStats`, `StatService.AutoAllocate`): pytanie 2 audytu wg rekomendacji, czyli włączone do 10. poziomu bez wyboru,
+  od 10. jedno pytanie „Rozdawać dalej samemu?”, przełącznik zawsze pod ręką, gdy jest włączone.
+- 2026-12-15 (właściciel przyjął audyt R01 zbieranie P1–P3): węzły rud i ziół są osobiste. Zebrany węzeł gaśnie tylko u tego gracza (żyła wybrana do skały, ścięta roślina, zegar „Wraca za 0:42”, szary znaczek na minimapie) na czas odnowienia (60 / 45 s), inni widzą go pełnym i mogą zbierać ten sam węzeł naraz (`Logic/GatherSpot`, stan `gatherSpent`, pamięć serwera po UserId).
+- 2026-12-15 (P2): każda ruda i zioło co chwilę błyska gwiazdką w kolorze surowca, najbliższy węzeł w zasięgu ma ciepły obrys, na minimapie ⛏ / 🌿 (`Data/GatherLooks.glint` / `near`).
+- 2026-12-15 (P3): kopanie to prawdziwy kilof w ręce (`Util/PickBuild`, z części: w repo nie ma modelu kilofa, a kilof potworów to dwa klocki) i 3 uderzenia z odpryskami, iskrami i dźwiękiem kamienia; zioła: przyklęk, szarpnięcie i zerwanie z liśćmi; przy sukcesie kawałek rudy / gałązka leci do gracza. Broń (i wędka) chowa się na czas zbierania (`Logic/GatherPose`, `GatherLookController`).
+## 2026-12-15 audyt R01 wydarzenia świata i Krwawy Księżyc (właściciel zaakceptował propozycje)
+- Wydarzenia świata startują co godzinę o :40 (UTC, więc i czasu polskiego), rodzaj losowany z godziny (ten sam na każdym
+  serwerze), godzina nachodząca na bossa świata albo Krwawy Księżyc przepada (`Logic/EventCalendar`); zapowiedź 5 min.
+- Okno bossa świata blokuje wydarzenia tylko do jego śmierci albo odejścia (`EventCalendar.bossBlocks` z `finished`).
+- Zapowiedź i start wydarzenia tylko dla postaci od 10 poz. niżej do `maxLevelAbove` wyżej; Elita II, dowódca i koniec
+  tylko dla graczy w promieniu i uczestników. Banery wydarzeń i kupca stalowo-niebieskie; kupiec 2 banery (10 min, przyjazd).
+- Kalendarz w Minutnikach (grupa `events`, domyślnie zwinięta), panel wydarzenia na każdej mapie jako nagłówek i jedna linia.
+- Krwawy Księżyc: blokady (Eliksir Pełni, Płaszcz, Samoczynne Mikstury, Samodzielne Łowy, przeskok) tylko w regionach
+  wydarzenia i ich jaskiniach; Elita 3 pkt, Elita II 10 pkt (dla drużyny w zasięgu, jak EXP). EXP inwazji zostaje ×1,4.
+### Dźwięki etap 1 (AUD-dzwieki, audyt R01, 2026-12-15)
+- **AUD-dzwieki (2026-12-15, audyt R01 P1)** Każdy rodzaj udanej akcji ma własną nazwę `Sounds.play` i klucz (`Data/Sfx.EVENTS`: zakup i sprzedaż = monety, kowal = kowadło, mikstura, zaproszenie, ogłoszenie bossa, branie i wyłowienie ryby, zebrano, kilof, zioło); `ui.success` zostaje dla reszty (wygląd, gildia, list, odbiór nagrody). Nazwy `levelUp` już nie ma.
+- **AUD-dzwieki (P1/P2)** Nowy klucz bez własnego pliku pożycza istniejący (`Sfx.FALLBACK`: klucz albo nazwa `vs_…`, z własną wysokością), więc nic nie milknie; własny plik po wgraniu wygrywa sam. Lista do wgrania: `docs/DZWIEKI.md` → „Fala 1” (22 pliki).
+- **AUD-dzwieki (P2)** Bicie serca przy niskim HP gra plik serca z drzwi bossów; śmierć gracza (dzwon), zamknięcie okna, przywołanie i kopyta własnego wierzchowca (twarde podłoże = stuk, reszta miękko, w wodzie cisza; `PlayerSfxController`), łowienie (zarzut, plusk, branie, kołowrotek, wyłowienie), zbieranie (kilof, zioło, „zebrano” z toastu `gather.got`) grają (mechaniki bossów: wątek lochów). Kopyta cudzych wierzchowców: cisza.
+- **AUD-dzwieki (P4)** Żaden klucz `ui.*` nie dzieli pliku z kluczem `skill.*` (test `sfx.spec`): rzadki i legendarny łup oraz alarm bossa straciły id Świętego Uderzenia, Promienności i Błyskawicy, `ui.loot` szelest papieru (Kamuflaż).
+- **AUD-dzwieki (P7)** Suwaki Główna (`masterVolume`, mnoży wszystkie grupy) i Interfejs (`uiVolume`, grupa 2D: kliki, nagrody, alarmy); Efekty to walka i świat. Muzyka cichnie o 40% (0,15 s w dół, 2 s, 0,8 s w górę; `Config.Sfx.duck`) pod fanfarę poziomu, legendarny łup i alarm bossa (`duck` w `Data/Sfx`).
+### Łowca A P6d: Przewodnik i Harcownik (2026-12-15)
+- Ładunki odnowienia już istniały (Kapłan A I1: `Logic/Roll`, `castCharges`); `Logic/SkillCharges` tylko dolicza
+  ładunki z hooka (`HunterRules.Scout.CHARGE_HOOKS`, dziś tylko `disengage`). `disengageCharges` = dodatkowe ładunki
+  (Odwrót 1, ★ Nieuchwytny 2, razem max 3), bo hooki węzłów się sumują.
+- Wabik działa tylko na potwory (gracza nie da się zmusić do celowania): potwory walczące z łowcą w 20 m przez 2 s idą
+  do miejsca rzutu O1 i nie biją; bossy nie dają się nabrać. Na razie bez modelu i VFX wabika.
+- Głęboki Znak „nie spada”: na potworze Znak trwa 600 s (nowy rzut odświeża), na graczu zostaje czas umiejętności.
+- Okrzyk Nagonki: krąg Nagonki zostaje 6 s jako strefa `PartyAuraService` (drużyna +15% szybkości ataku, allyHaste).
+  Pojedynek: cel to gracz i nikt inny żywy w 20 m od żadnego z was. Dowódca: +10 pkt kryt. (critAdd) dla właściciela
+  Znaku i jego sojuszników. Szybki Znak skraca odnowienie przy rzucie (okno umiejętności pokazuje bazowe).
+- Łup (audyt-plecak2): worek jest gracza przez Config.Loot.reserved = 60 s, potem wolny dla każdego w pobliżu do
+  LootLifetime; worki personal/first i skrzynia bossa tylko dla właściciela. Zmiana S134d: „Zbierz wszystko” (12 m) i
+  zbieranie przez Łowy są darmowe, przepustka Auto-łup = zbieranie bez naciskania. Filtr „ukryj” zamienia przedmiot w
+  złoto po cenie u kupca. Łup grupy od Heroika: kolejka w obrębie klasy (Logic/PartyLoot.Queue). Jedna linia łupu.
+- Drzewka 2.0 (prośby klas, KONTRAKT §5a2): romb `choice` w każdym rzędzie (polish z ≥ 2 węzłami sam), `layout.bridgeMax`
+  (domyślnie 1, właściciel nie kupuje mostu), węzeł brakującej umiejętności = nieaktywny `paths.error.skillSoon`, kolor
+  kierunku `"#RRGGBB"`, klucze tekstów węzłów mogą się powtarzać.
+
+### Łowca A P6a: drzewko Łowcy w modelu 2.0 (2026-12-15)
+- `Data/Paths/Hunter` zwraca `TreeDef` (wersja 1: stare węzły wracają z darmowym resetem): Snajper / Traper / Sokolnik
+  (id `marksman`/`trapper`/`scout`), pień 10/16/22/28/34, podgałęzie 40–76 i ★ 82; węzeł i romb 3 pkt, ★ 8 (wymaga 6 węzłów
+  swojej podgałęzi), bez rang; rzędy podgałęzi otwiera poziom i cały pień (boczna w dowolnych rzędach); `side.max` 1,
+  bez dotyku. Każdy węzeł = hook (`HunterRules.HOOKS`, liczba w wartości); łuk/kusza przez `variants` (Skupienie 30/50,
+  Zatrute Ostrza 1/2); ★ Jeden Strzał wyłącza Odliczanie. Martwe Oko = stary hook `deadEye` 100, Uwięzienie =
+  `trapRootDuration` 1 (działają od razu); hooki Snajpera `marks*` (P6b) to przełączniki 1; Odwrót / Nieuchwytny =
+  `disengageCharges` 1 / 2 (P6d); Mistrz Sideł `huntersSnareCharges` 1, Oko Łowcy, Kolczasty Deszcz, Podatność i Sokół
+  Strażnik czekają na odbiorcę (właściciel `P6a` w `HOOKS`; `huntertree.spec` sprawdza resztę).
+- Sidło Łowcy (pień Trapera 16), Nurkuj z Sokołem Towarzyszem (pień Sokolnika 10), Nagonka (pień Sokolnika 28, było 60).
+- Buildy wzorcowe po 2 na kierunek (id ze starego drzewka; `trapper.poisoner` = „Plaga z łuku”, `scout.tracker` =
+  „Cień Areny” z kuszą); różnice 1–20 w `ALLOWED_1_20_DIFFS`. Model balansu nie zna jeszcze nowych zasad (P8).
+- Nazwy kolidujące z cechami przedmiotów: Nękanie → Szarpanie, Żniwiarz → Dobijający Jad, Jadowe Groty → Zatrute Ostrza
+  (en Paralysis → Numbing Venom, Reaper → Finishing Venom); P7 może je dopracować.
+
+### Łowca A P6e: ostatnie hooki węzłów (2026-12-15)
+- Oko Łowcy (`hunterEye`, przełącznik): co 2 s w walce najsilniejszy potwór w 30 m (boss/Elita II, potem max HP) dostaje
+  twój Znak Łowcy (efekty umiejętności na jej randze, więc z Głębokim Znakiem i Tropem), chyba że już go ma. Tylko potwory.
+- Kolczasty Deszcz (`thornRain` = 30%): 1. trafienie rzutu A1 zostawia łatę kolców 5 m na 6 s; potwór, który w nią wejdzie,
+  dostaje −30% ruchu na 4 s (raz na łatę). VFX: mszysty krąg Łowiska (zieleń), bez nowego efektu klienta.
+- Podatność (`snareExposed` = 15%): złapani w twoje sidła przez 3 s biorą +15% od ciebie i sojuszników (shot modifier;
+  dwa sidła się nie sumują, zostaje mocniejszy). Sokół Strażnik (`falconGuard` = 15%): co 1 s najsłabszy żywy sojusznik
+  (najmniejszy % HP, bez łowcy) w 30 m dostaje −15% obrażeń (IncomingModifier; kilku strażników: największy).
+- Mistrz Sideł (`huntersSnareCharges` = 1): `HunterRules.Snare.CHARGE_HOOKS` + `Logic/SkillCharges` w SkillService,
+  Sidło Łowcy max `masterCharges` 2. Właściciel tych hooków `P6e`; `huntertree.spec` nie zwalnia już żadnego hooka.
+- Stare hooki: `weakSpot` (S77) nie ma węzła ani przedmiotu, który by go dawał (Słaby Punkt = `marksWeakSpot`, P6b), więc
+  nic się nie dubluje; `deadEye` i `trapRootDuration` (też cecha przedmiotu „easyPrey”) są użyte raz, bez nowych kopii.
+
+### Łowca A P7: teksty drzewka Łowcy (2026-12-16)
+- Każdy węzeł: nazwa, `.short` na wierzchu (≤ 60, `NodeText.shortKey`), `.desc` pod „Więcej ▸”, `.drawback` zwornika;
+  liczby wpisane cyframi tak, jak liczy kod (`Data/HunterRules/*`; wartości węzłów to w większości przełączniki 1,
+  więc bez placeholderów `Paths.nodeArgs`). Zamiast S1/S3/A1/O1 nazwy umiejętności obu broni („Strzał w Serce / Bełt
+  Egzekutora”, „umiejętności obszarowe”). `tests/fixtures/textcaps/D` pilnuje limitów kluczy `tree.*`.
+- Nazwy bez kolizji (z umiejętnościami, cechami, słownikiem UI, przedmiotami): Szybka Ręka → Odskok Strzelca,
+  Egzekutor → Bez Wytchnienia, Odliczanie → Krytyczna Seria (słowo UI), Wyrok → Ostatnie Słowo, Trofea (węzeł) →
+  Zbieracz Trofeów, Zatrute Ostrza → Nasączone Jadem (skill Zatrute Groty), Łowisko → Teren Łowów, Przynęta →
+  Ściągająca Pętla, Twierdza → Za Sidłami, Paraliż → Odrętwienie (to spowolnienie), Przewodnik (podgałąź) → Przewodnik
+  Łowów, Oślepienie → Zamroczenie, Odwrót → Drugi Odskok, Lekka Stopa → Zwinny Unik, Pojedynek → Sam na Sam,
+  Nieuchwytny → Ulotny; en odpowiednio (m.in. Critical Streak, Last Word, Pathfinder, Hunting Cry, Fleeting).
+- Teksty opisują kod tam, gdzie różni się od PROJEKT: Samotny Wilk 50 st. (było „15 st.”), Władca Łowów wzmacnia
+  Oznaczenie sokoła (6 → 21%), nie Znak Łowcy; Pieczęć Trofeum działa sama po Elicie, nic nie zużywa; Wypatrzenie
+  pokazuje Elity, Elity II i bossów; Utrapienie i Gwizd tylko na graczy; wada Jednego Strzału obejmuje też ataki.
+- 2026-12-15 Q-znaczniki (audyt R01 znaczniki): kształt znacznika nad NPC = rodzaj (fabuła złota tarcza, poboczne
+  bursztynowe koło, powtarzalne błękitny żeton), stan = wypełnienie („?” do oddania zielone `mark.ready`, w toku pusty
+  szary kontur); fabuła nie szarzeje. Romb celu prowadzonego questa na każdym poziomie; strzałka i ślad po 15. poz.
+  tylko z ustawieniem `questGuideFull` (domyślnie wył.). NPC fabularny bez questa nie jest „!” na mapie.
+- Q-cele (2026-12-15): tracker „Cele” = linia „Teraz” prowadzonego questa (QuestText.goalLine, odległość, kompas) +
+  lista `QuestTrack.Shown`, max 6 linii (`Logic/TrackerPlan`), „+N w Questach” otwiera dziennik; klik w nazwę =
+  Prowadź, trójkąt tylko rozwija, jeden przycisk „Prowadź”; zlecenia i osiągnięcia w jednej linii „Łowy 2 · Osiągnięcia 1”
+  (TrackerFold „extras”, zwinięta). Telefon: pigułka „Teraz” w miejscu nagłówka, tap rozwija listę.
+- Q-dziennik (2026-12-15): dziennik questów (L) w trzech kolumnach (zakładki z licznikami, wiersze, szczegóły), okno
+  1000×640; telefon: ikony zakładek, lista i szczegóły jako dwa ekrany. Zakładki `QuestRows.TABS`: Teraz (domyślna przy
+  każdym otwarciu, poza „Łowy” u zleceniodawcy), Fabuła, Poboczne, Ogłoszenia (Dziś/Tydzień), Łowy, Bossowie, Kronika.
+- Q-dziennik: jedna reguła sortowania `QuestRows.journalSort` (gotowe → prowadzony → śledzone → w toku → oferty; poziom
+  najbliższy graczowi, wyższe rosnąco na dole). „◎ Prowadź” bursztynowy, „★ Śledź” obok, „Idź do”/„Mapa”/„Zamień”/„Porzuć” pod „⋯”.
+- Q-dziennik: `character.quests.chronicle[questId] = unix` przy pierwszym oddaniu fabuły/pobocznego/bossa (bez migracji;
+  starsze ukończenia w Kronice bez daty). Kronika: rozdziały z „▶”, łuki poboczne (jeden wiersz na łuk), bossowie.
+- Q-dialogi (2026-12-15, audyt questy/R01 dialogi.md): jedno okno „Rozmowa” (`NpcDialog` + panel `QuestDialog`), okno
+  „questnpc” usunięte. E otwiera najważniejszą sprawę (`Dialogue.firstMatter`: oddaj > krok rozmowy > fabuła > poboczne).
+- Oferta na jednym ekranie: `quest.<id>.hook` (albo pierwsza część) w dymku, reszta stron pod „Opowieść ›” (max 3
+  akapity, `Dialogue.offerParts`); odpowiedzi to „Zapytaj (nie musisz)”, każda raz, zapis kolejnych pod
+  `said["<quest>/<odp>"]` (pierwsza zostaje w `said[quest]`, bez migracji); prezent nadal jeden na quest (validate).
+- Krok „porozmawiaj”: bez zgadywanki, jedna kwestia albo wybór tonu (`wrong<i>`), każda zalicza; `quest.talk.off*` usunięte.
+
+- 2026-12-15 Q-poboczne: każdy łuk poboczny daje tytuł-pamiątkę (`side_<łuk>`), komplet łuków krainy tytuł `side_region_<mapa>` (wymagania `sideArc` / `sideRegion` w `Data/Titles`). Kosmetyk tylko we flagowcu (kropierz Latarnika przeniesiony na koniec łuku, `side_lastLight`).
+- 2026-12-15 Q-poboczne: łuk flagowy = Latarnie Zmierzchu (6 questów). Odpowiedź „save” w `side_lampLighter` zmienia strony i podziękowania `side_lastLight` oraz tytuł (Latarnik / Siostra Latarnika); inne odpowiedzi = zakończenie z życzenia Wandy.
+- 2026-12-15 Q-poboczne: poboczne 8% poziomu (SPOJNE §1, audyt chciał 9%). Model `Balance.questKills` liczy też spotkania (przywódca + straż, fale obrony, mini-boss) i zbieranie z dropu (`n / szansa`); S94 bazowy model czyta stare poziomy przesuniętych questów Łąk (`LEGACY_SIDE`). Górna granica T-QB3 0,50 -> 0,52.
+- 2026-12-15 Q-fabula: fabuła 14% EXP pasma (SPOJNE §1; `TARGET.main` 0,10 → 0,14, suma celów 34%, progi T-QB1 z sumy
+  TARGET); MONSTER_EXP_MUL wygenerowane, różnice 1–20 (EXP potworów przy L20) w `ALLOWED_1_20_DIFFS`.
+- 2026-12-15 Q-fabula: krótkie questy łuku Miry i mostki 45–99 płacą ¼ `gold(level)` (G9.up9 i T-EC5 w celach); epilog
+  `firstSpring` na 99 bez celu „poziom 100”, poziom 100 = osobny `endAndBeginning` (tytuł Strażnik Wiosny, bez EXP).
+- 2026-12-15 Q-fabula: Ilvar = `miniboss` w 3 fazach (66% / 33% HP, tarcza ze strażników), rytuał dopiero po jego upadku
+  (`after`); frostpeak 72 → 70 (model bazowy S94 czyta stary poziom: `LEGACY_LEVEL` w tests/Balance).
+- 2026-12-16 Q-integracja (scalenie 6 gałęzi questów): `QuestBudget.TARGET` = zlecenia 12% / fabuła 14% / poboczne 8% /
+  bossowie 2% (razem 36%; boss i zlecenia z SPOJNE §1 zostają balansiście), `MONSTER_EXP_MUL` przeliczone; opcja
+  „Pełne prowadzenie questa” w zakładce Ogólne ustawień (domyślny zasięg prowadnicy 20 poz.).
+
+### Powroty: pętle powrotu (właściciel 2026-12-15 przyjął cały audyt „audyt-powroty”)
+Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/zespol/powroty/wdrozenie/<system>.md`.
+- Jedna seria dni konta `Logic/DayStreak` (`account.dayStreak`): liczy wejście do świata (`LoginRewardService.TouchStreak`)
+  i odbiór skrzyni dnia; ochrona 1 dzień/tydz., po dłuższej przerwie zostaje połowa (Q-powtarzalne). Płomień kalendarza
+  i tier Skrzyni dnia czytają tę serię; stara `account.dailies.streak` nie jest czytana.
+- Zlecenia dnia „3 z 5”: 5 ogłoszeń, płaci dowolne 3 od razu (płaca wg trudności 4/6/8% + Znaki z Q-powtarzalne), Skrzynia
+  dnia jednym kliknięciem wszędzie (drewniana/żelazna/złota), zamiana 1 wszędzie / 2 przy tablicy, QuestBoard = jedyne okno,
+  panel HUD „Zlecenia dnia”, na 100. poziomie / zamrożeniu EXP → złoto. Odłamki ≤ 27/tydz.
+- Kalendarz Wędrowca 28 pól (przerwa nic nie zabiera), skrzynie 7/14/21/28, kosmetyki kamieni milowych, od 70: 2+2 Wielkie
+  mikstury; po wejściu jedna karta z „Odbierz” po wczytaniu/samouczku, „Co nowego” samo tylko po 7+ dniach przerwy.
+- Przepustka 2.0: sezon 1 do 2027-01-25, sezon 2 „Wilcza Noc” od razu po nim, 50 stopni × 1000 pkt, premium 550 ◆,
+  Płaszcz Przynęty tylko na darmowej ścieżce, pierwsze zwycięstwo dnia +150, 7 wyzwań tygodnia, gwiazdy po 50. stopniu.
+  Postęp trwającego sezonu bez przeliczania. Punkty za czyny tylko przez `AchievementService.DeedEarned` → `SeasonService.Deed`.
+- Kronika Czynów zamiast 83 osiągnięć S151: czyny wspólne dla konta w 4 rangach Chwały, wyczyny z miernika walki serwera,
+  sekrety, każdy czyn daje tytuł albo istniejący kosmetyk, Chwała co 250 = nagrody bez mocy i bez ◆; pauza zdjęta,
+  nadrabianie ciche + jedno zbiorcze powiadomienie. Kamienie milowe serii i wyczyny bossów z lochów są czynami (te same id).
+- Tytuły: `rarity` (kolor z `UiPalette.titleRarity`), legendarny „◆ … ◆”, katalog wszystkich tytułów z (i), kupione ≤ Rzadki
+  i oznaczone, domyślnie brak tytułu (bez migracji), nazwy bez powtórzeń, „VIP” → „Mecenas Vaelthornu”.
+- Bestiariusz: progi 1/10/50/200 (bossowie 1/3/10/25) liczone z zabić, komunikat przy progu niezależnie od czynów, premia
+  +1% przeciw rodzinie (max 3%) wróciła, tytuły krain (`req.kind = "bestiary"`); stare `ach_lore_*` tylko dla posiadaczy.
+  Podgląd 3D obraca się tylko przeciągnięciem. Księga statystyk: pasek 4 liczb, linie kontekstu, Rekordy, Śmierci.
+- Ranking tygodnia = Punkty Pilności (1 pkt = minuta typowego expienia, ≤ 360/dobę, od 10. poz., bez Płaszcza), wynik na
+  koncie (nie da się wyzerować nową postacią), progi 2/5/10 h dla każdego, top 10% tytuł czasowy „Czołówka”, 4–10 po 40 ◆,
+  top 3 300/200/100 ◆; 5 zakładek (Tydzień pierwsza, arena z przełącznikiem trybów), bez „Czasu w grze”. Tydzień
+  wdrożenia startuje od zera z toastem.
+- Scalenie z start-R02 i Pety A: pierwsza w życiu konta nagroda dnia otwiera raz okno kalendarza zamiast karty
+  (`loginAuto`), potem karta; czyny `pet_treasurer` / `pet_duelist` dają tytuły „Przyjaciel Lisa” / „Król Mokradeł”, a pet
+  przychodzi przez `PetLevels.FREE`; 5 petów sezonowych ma kategorię i wzrost poniżej darmowego najlepszego.
+- Scalenie z Kotłem Eksperymentów: osiągnięcia `cauldron1..3` są czynami Kroniki w serii 5/15/25/30 (tytuły Uczeń
+  Kotła / Szalony Alchemik / Mistrz Kotła z rzadkością, aura „Opary Kotła” za wszystkie 30 receptur).
+## Audyt sklepów, faza 2 (2026-12-15, właściciel przyjął wszystkie propozycje)
+- Kupiec klasowy: domyślnie próg gracza + następny (ShopGroups.near), ▲/= i poziom na karcie, „Kup ulepszenia” (remote BuySet, wszystko albo nic), Kleryk ciężka/lekka zbroja osobno, Mag pasek broni na żywioł; czerwona cena, gdy nie stać (VendorShop.Entry.Short). Przesunięcie towaru o 2 poziomy w dół: później.
+- Sprzedaż: odkup w danych postaci (20, 24 h, cenne przypięte), „Sprzedaj śmieci ›” z podglądem (SellAll zostaje dla „Porządków” w plecaku: sprzedaż trafia do odkupu jako jedna paczka, BuybackBatch ją odkupuje), 2 zakładki, prawy klik sprzedaje, zwrot zakupu 5 min (Refund).
+- Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
+- Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
+- Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).
+## 2026-12-16 Kuźnia pod Górą i Dziedziniec Żelaznej Przysięgi w mieście (integracja-kuznia-koszary)
+- Całe budynki z Blendera stoją 1:1 (bez dopasowania do działki); położenie w `Data/Town/models.luau`, reszta
+  z generowanych `Data/Town/Models/*` (`tools/kit/town_models.py`). Bez modelu w `Assets.Kit.city` stoi stary budynek.
+- Kuźnia: (-196, 80), rot 0, schody na Ulicę Popielną; znika Ulica Młyńska, 12 domów i 8 ogrodów. Kowale na
+  podestach z modelu (blacksmith z tabliczką, pozostali dalej `noSign`), jedna tabliczka przy schodach.
+- Koszary zastępują wzgórze zamkowe: (-176, -212), rot 180, dziedziniec na 21,5; znika płaskowyż zamku, rampa i ulica
+  Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
+- Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
+  wnętrza.

@@ -22,13 +22,17 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Locale = require(ReplicatedStorage.Shared.Util.Locale)
+local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
+local QuestSpawns = require(ReplicatedStorage.Shared.Logic.QuestSpawns)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local State = require(script.Parent.State)
 local Text = require(script.Parent.Text)
 local Theme = require(script.Parent.Theme)
+local TutorialData = require(ReplicatedStorage.Shared.Data.Tutorial)
 
 local QuestText = {}
 
@@ -46,9 +50,23 @@ end
 function QuestText.objective(use: any, objective: Objective, have: number, turnIn: string?): string
 	local t = objective.type
 	local count = `{math.min(have, objective.n)}/{objective.n}`
+	-- Q-typy-zadan: the encounter types (packLeader, defend, track, mechanic, miniboss) by Logic/QuestSpawns.label
+	local encounter = QuestSpawns.label(objective, have, function(key: string, args: { [string]: any }?): string
+		return Text.get(use, key, args)
+	end)
+	if encounter then
+		return encounter
+	end
 	-- S27: "in <area>" after kill / collect objectives limited to a monster area.
 	local area = objective.area and Areas.areaById(objective.area)
 	local where = if area then Text.get(use, "quest.obj.inArea", { area = Text.get(use, area.nameKey) }) else ""
+	-- Q-typy-zadan: "· in the area 4" = living targets in the area while the player stands there (QuestSpawnService)
+	local liveKey = if have < objective.n then QuestSpawns.liveKey(objective) else nil
+	local liveAll = if liveKey then use(State.Value({ "questLive" })) else nil
+	local live = if type(liveAll) == "table" and liveKey then liveAll[liveKey] else nil
+	if type(live) == "number" then
+		where ..= Text.get(use, "quest.obj.live", { n = live })
+	end
 	if t == "talk" then
 		local npc = Npcs.get(objectiveNpc(objective.npc) or "")
 		return Text.get(use, "quest.obj.talk", { npc = if npc then Text.get(use, npc.nameKey) else "?" })
@@ -68,6 +86,12 @@ function QuestText.objective(use: any, objective: Objective, have: number, turnI
 				then (if objective.variant == "elite" then def.nameKeys.elite else def.nameKeys.normal)
 				else "?"
 			return Text.get(use, "quest.obj.kill", { monster = Text.get(use, key), count = count }) .. where
+		end
+		-- audit "Jaskinie" P6: the daily cave contract ("Defeat elites: Smugglers' Hideout 1/3")
+		local cave = if objective.area then Areas.caves.get(objective.area) else nil
+		if cave and (objective.variant == "elite" or objective.variant == "elite2") then
+			local key = if objective.variant == "elite2" then "quest.obj.killElite2Cave" else "quest.obj.killEliteCave"
+			return Text.get(use, key, { cave = Text.get(use, cave.nameKey), count = count })
 		end
 		-- S99: only an area (the hunting contracts): "Defeat monsters: <area> 3/30", no "in <area>" suffix
 		if area and not objective.region and not objective.variant then
@@ -292,6 +316,11 @@ end
 -- An objective's area: a named area (its middle) or a cave id (review S102): inside that cave the cave itself (no
 -- point, the arrow rests), elsewhere the mouth on its region map like AreaAdvice.caveFor.
 local function areaTarget(areaId: string?): Target?
+	-- start-R02: the goblin raid of the arrival quest stands on the city's market (Data/Tutorial.RAID), no named area
+	local raid = TutorialData.RAID
+	if areaId == raid.area then
+		return { map = raid.map, x = raid.x, z = raid.z, place = raid.placeKey }
+	end
 	local area, mapId = Areas.areaById(areaId or "")
 	if area and mapId then
 		local x, z = AreaAdvice.centre(area)
@@ -333,6 +362,20 @@ local function objectiveTarget(objective: Objective, used: { string }, turnIn: s
 		return { map = objective.map, x = objective.x, z = objective.z }
 	elseif (t == "kill" or t == "collect") and objective.area then
 		return areaTarget(objective.area)
+	elseif t == "track" or t == "mechanic" then
+		-- Q-typy-zadan: the next trace / an object not done yet, then the quarry's lair (Logic/QuestSpawns.point)
+		for _, id in SideQuests.anchorsOpen(objective, used) do
+			local anchor, mapId = Areas.anchorById(id)
+			if anchor and mapId then
+				return { map = mapId, x = anchor.x, z = anchor.z }
+			end
+		end
+	end
+	if QuestSpawns.isEncounter(objective) and t ~= "mechanic" then
+		local point = QuestSpawns.point(objective)
+		if point then
+			return { map = point.map, x = point.x, z = point.z, place = objective.place }
+		end
 	end
 	return nil
 end
@@ -582,9 +625,30 @@ end
 
 export type Marker = NpcMarks.Mark?
 
--- Marker above an NPC for the character's quests (S25: Logic/NpcMarks, shared with the maps).
-function QuestText.marker(npcId: string, quests: any, level: number): Marker
-	return NpcMarks.of(npcId, quests, level)
+-- Marker above an NPC for the character's quests (S25: Logic/NpcMarks, shared with the maps). Q-fundament: with the
+-- character's class (a "talk to your class's vendor" step marks that vendor, as on the maps; was left out here).
+function QuestText.marker(npcId: string, quests: any, level: number, class: string?): Marker
+	local own = class or State.Get({ "character", "class" })
+	return NpcMarks.of(npcId, quests, level, if type(own) == "string" then own else nil)
+end
+
+-- Q-fundament (SPOJNE §6): the "Now" line of a story or side quest (Logic/QuestGoal): its `.goal` sentence with the
+-- current step's progress, the current step's own text when the quest has no `.goal`, "Return to: <NPC>" when ready.
+-- `quest` = a Data/Quests story or NPC quest (id, objectives, turnIn), `progress` its progress per objective,
+-- `quests` = character.quests (the saved answer may lead with another step first, Dialogue.focusOf).
+function QuestText.goalLine(use: any, quest: any, progress: { number }?, quests: any?): QuestGoal.Line
+	local list = QuestText.rows(use, quest.objectives, progress, quest.turnIn)
+	local key = QuestGoal.key(quest.id)
+	-- read the language through `use` (a Computed redraws on a language change), then ask whether the key exists
+	local lang = use(Text.Lang)
+	local goal = if Locale.has(key, lang) then Text.get(use, key) else nil
+	local focus = if quests ~= nil then Dialogue.focusOf(quest, quests) else nil
+	return QuestGoal.now(list, goal, QuestText.returnTo(use, list), focus)
+end
+
+-- The "Now" line as one string ("Hunt the grey wolves on the fields 3/8").
+function QuestText.goalText(use: any, quest: any, progress: { number }?, quests: any?): string
+	return QuestGoal.format(QuestText.goalLine(use, quest, progress, quests))
 end
 
 return QuestText

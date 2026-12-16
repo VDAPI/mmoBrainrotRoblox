@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local ArenaOffer = require(script.Parent.Parent.UI.Screens.ArenaOffer)
 local ArenaPanel = require(script.Parent.Parent.UI.Screens.Hud.ArenaPanel)
+local ArenaResult = require(script.Parent.Parent.UI.Screens.Hud.ArenaResult) -- 2026-12-15 arena_mecz_wdr
 local ArenaTeams = require(script.Parent.Parent.UI.Screens.Hud.ArenaTeams)
 local ArenaWindow = require(script.Parent.Parent.UI.Screens.ArenaWindow)
 local Binding = require(ReplicatedStorage.Shared.Logic.Binding)
@@ -31,6 +32,7 @@ local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local WardrobeStart = require(script.Parent.Parent.UI.WardrobeStart)
 
 local ArenaController = {
 	Name = "ArenaController",
@@ -66,6 +68,8 @@ function ArenaController.ErrorText(key: string): string
 	local args: { [string]: any }? = nil
 	if key == "arena.error.level" or key == "arena.bracket.none" or key == "tourney.error.level" then
 		args = { level = Arena.MIN_LEVEL }
+	elseif key == "arena.surrender.early" then
+		args = { s = Arena.SURRENDER.after } -- 2026-12-15 arena_mecz_wdr
 	elseif key == "arena.error.penalty" then
 		local value = Fusion.peek(live)
 		local untilAt = if type(value) == "table" then tonumber(value.penaltyUntil) else nil
@@ -94,11 +98,12 @@ function ArenaController.Open()
 end
 
 -- S128: from the Arena Master's dialog ("arena": the arena tab, "arenashop": the shop tab).
--- S130: "main" opens the tournament tab while its signups are open (and the character may sign up).
+-- S130: "main" opens the tournament tab on Saturday's confirmation (2026-12-15 turniej_wdr: the signups run all
+-- week, so not then) when the character may sign up.
 function ArenaController.OpenAtMaster(tab: string)
 	local t = Fusion.peek(tourney)
 	local level = tonumber(State.Get({ "character", "level" })) or 0
-	if tab == "main" and type(t) == "table" and t.phase == "signup" and Tourney.bracketOf(level) ~= nil then
+	if tab == "main" and type(t) == "table" and t.phase == "confirm" and Tourney.bracketOf(level) ~= nil then
 		tab = "tourney"
 	end
 	ArenaController.Tab:set(tab)
@@ -123,7 +128,7 @@ function ArenaController.Buy(entry: Arena.ArenaShopEntry, name: string)
 		OnConfirm = function(): (boolean, string?)
 			local ok, err = Net.Invoke("ArenaShopBuy", entry.key)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("arena.shop.bought", { name = name }), "success")
 				return true, nil
 			end
@@ -158,7 +163,7 @@ function ArenaController.TourneySign(sign: boolean)
 		local ok, err = Net.Invoke("TourneySignup", sign)
 		if ok then
 			if sign then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 			end
 			ArenaController.RefreshTourney()
 		else
@@ -208,9 +213,32 @@ function ArenaController.Spectate()
 	call("ArenaSpectate")
 end
 
--- S127: leave the arena server now (after the result).
+-- S127: leave the arena server now (after the result). Audit 2026-12-15: this server's matches too.
 function ArenaController.ReturnNow()
 	call("ArenaReturnNow")
+end
+
+-- Audit 2026-12-15 (P2): back from the finished match and straight into the queue of the same mode.
+function ArenaController.Again()
+	call("ArenaAgain")
+end
+
+-- Audit 2026-12-15 (P4): gives the match up after a confirmation (a loss without tokens, like leaving).
+function ArenaController.Surrender()
+	WindowManager.ShowModal({
+		Title = Text.now("arena.surrender.title"),
+		Message = Text.now("arena.surrender.body"),
+		ConfirmText = Text.now("arena.surrender.confirm"),
+		CancelText = Text.now("common.cancel"),
+		OnConfirm = function(): (boolean, string?)
+			local ok, err = Net.Invoke("ArenaSurrender")
+			if ok then
+				return true, nil
+			end
+			Sounds.play("error")
+			return false, ArenaController.ErrorText(if type(err) == "string" then err else "error.internal")
+		end,
+	})
 end
 
 function ArenaController.RefreshStatus()
@@ -284,6 +312,12 @@ function ArenaController.Init(registry)
 				Mode = ArenaController.Mode,
 				AtMaster = ArenaController.AtMaster,
 				Buy = ArenaController.Buy,
+				-- shop audit 2026-12-15: "Preview" of an arena look = the wardrobe with it tried on
+				Preview = function(cosmeticId: string)
+					WardrobeStart.try = cosmeticId
+					WindowManager.Close("wardrobe")
+					WindowManager.Open("wardrobe")
+				end,
 				-- S130
 				Tourney = {
 					Info = ArenaController.TourneyInfo,
@@ -300,7 +334,10 @@ function ArenaController.Init(registry)
 		Tourney = { Respond = ArenaController.TourneyRespond, Hidden = ArenaController.InviteHidden },
 	})
 
-	ArenaPanel(scope, { Leave = ArenaController.Leave, ReturnNow = ArenaController.ReturnNow }).Parent =
+	ArenaPanel(scope, { Leave = ArenaController.Leave, Surrender = ArenaController.Surrender }).Parent =
+		UIController.GetLayer("Screens")
+	-- audit 2026-12-15 (P1, P2): the "Match over" card with "Again" and "Return now"
+	ArenaResult(scope, { Again = ArenaController.Again, ReturnNow = ArenaController.ReturnNow }).Parent =
 		UIController.GetLayer("Screens")
 	ArenaTeams(scope, {}).Parent = UIController.GetLayer("Screens") -- S128
 end

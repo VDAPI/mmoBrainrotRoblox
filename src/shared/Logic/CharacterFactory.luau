@@ -59,6 +59,7 @@ function CharacterFactory.summary(character: CharacterData): Types.SlotSummary
 		class = character.class,
 		level = character.level,
 		map = character.location.map,
+		look = character.look, -- start-R02 kreator (P8): the still figure on the slot card
 	}
 end
 

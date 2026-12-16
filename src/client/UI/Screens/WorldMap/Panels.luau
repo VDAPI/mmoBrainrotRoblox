@@ -6,6 +6,9 @@
 -- bar (zoom, "Centre on me"). S101: the world event's glyph after its map and its hunting ground.
 -- Owner 2026-11-10 (UI plan E): the band legend is a Section (mapLegendPanel, saved on the account); folded it is one
 -- "Legenda" line. Owner 2026-12-09: it starts folded on every device (it was open on PC).
+-- Owner 2026-12-15 (audit R01 mapa-okno P5, P6): nine filter chips instead of seventeen (Logic/MapMarkers.FILTERS) and
+-- a symbol legend: the nine symbols as on the map (shape and sign = kind) and the five level colours (colour = level),
+-- the words behind the legend's (i).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,16 +16,17 @@ local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Canvas = require(script.Parent.Canvas)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
+local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 local WorldEvents = require(ReplicatedStorage.Shared.Logic.WorldEvents)
 
@@ -179,6 +183,75 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 	return rows
 end
 
+-- A symbol as the map draws it (UI/MapSymbol): the dark plate in its shape ringed in its colour, the atlas silhouette
+-- (the glyph until it loads). `on` false dims it (a hidden filter).
+local function badge(
+	scope: Scope,
+	category: MapMarkers.Category,
+	side: number,
+	z: number,
+	on: Fusion.UsedAs<boolean>?,
+	order: number?
+): Instance
+	local color = Canvas.categoryColor(category.id)
+	local function dim(use: Fusion.Use, shown: number, hidden: number): number
+		return if on == nil or use(on) then shown else hidden
+	end
+	return scope:New("Frame")({
+		Name = "Symbol",
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(side, side),
+		BackgroundTransparency = 1,
+		ZIndex = z,
+		[Children] = {
+			scope:New("Frame")({
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = if category.shape == "diamond"
+					then UDim2.fromOffset(math.floor(side * 0.72), math.floor(side * 0.72))
+					else UDim2.fromOffset(side - 2, side - 2),
+				Rotation = if category.shape == "diamond" then 45 else 0,
+				BackgroundColor3 = MapSymbol.PLATE_COLOR,
+				BackgroundTransparency = scope:Computed(function(use): number
+					return dim(use, 0.05, 0.5)
+				end),
+				ZIndex = z,
+				[Children] = {
+					scope:New("UICorner")({
+						CornerRadius = if category.shape == "round"
+							then UDim.new(0.5, 0)
+							else UDim.new(0, math.max(2, math.floor(side / 6))),
+					}),
+					scope:New("UIStroke")({
+						Color = color,
+						Thickness = if side >= 24 then 2 else 1.5,
+						Transparency = scope:Computed(function(use): number
+							return dim(use, 0, 0.6)
+						end),
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}),
+				},
+			}),
+			ArtIcon(scope, {
+				Key = MapSymbol.art(category.id),
+				Glyph = category.glyph,
+				GlyphColor = color,
+				Transparency = scope:Computed(function(use): number
+					return dim(use, 0, 0.6)
+				end),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(math.floor(side * 0.62), math.floor(side * 0.62)),
+				ZIndex = z + 1,
+				Label = {
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = if side >= 24 then Theme.TextSize.Caption else Theme.TextSize.Caption - 3,
+				},
+			}),
+		},
+	})
+end
+
 Panels.LEGEND_WIDTH = 196 -- the band legend's width (the map view keeps a column this wide free while it is open)
 
 export type BandProps = {
@@ -189,32 +262,46 @@ export type BandProps = {
 	ShowProfiles: Fusion.Value<boolean>, -- S33
 }
 
--- Band legend (S22): your level, the five bands, "Show only recommended". Only on maps with areas.
+-- Legend (S22, owner 2026-12-15 P6): your level; the nine filters' symbols with their names (shape and sign = kind);
+-- the five level colours from easy to dangerous (colour = level); the band names and what the shapes mean behind the
+-- (i); "Show only recommended". Only on maps with areas (the window keeps a column free for it there).
 -- S33: the three hunting ground profiles (icon, name) and a switch for their icons on the map.
 function Panels.bands(scope: Scope, props: BandProps): Instance
-	local rows = {}
-	for i, band in { "grey", "green", "white", "yellow", "red" } do
+	local function caption(order: number, key: string): Instance
+		return scope:New("TextLabel")({
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, 18),
+			BackgroundTransparency = 1,
+			Text = Text.T(scope, key),
+			FontFace = Theme.Fonts.BodyMedium,
+			TextSize = Theme.TextSize.Caption,
+			TextColor3 = Theme.Paper.TextMuted,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 21,
+		})
+	end
+	local rows: { Instance } = { caption(1, "worldmap.legend.kind") }
+	for i, filter in MapMarkers.FILTERS do
 		table.insert(
 			rows,
 			scope:New("Frame")({
-				LayoutOrder = i,
-				Size = UDim2.new(1, 0, 0, 16),
+				LayoutOrder = 1 + i,
+				Size = UDim2.new(1, 0, 0, 22),
 				BackgroundTransparency = 1,
 				ZIndex = 21,
 				[Children] = {
-					scope:New("Frame")({
-						AnchorPoint = Vector2.new(0, 0.5),
-						Position = UDim2.fromScale(0, 0.5),
-						Size = UDim2.fromOffset(12, 12),
-						BackgroundColor3 = Theme.tint((LevelBand.COLORS :: any)[band]),
-						ZIndex = 22,
-						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 6),
 					}),
+					badge(scope, MapMarkers.face(filter.id), 20, 22, nil, 1),
 					scope:New("TextLabel")({
-						Position = UDim2.fromOffset(18, 0),
-						Size = UDim2.new(1, -18, 1, 0),
+						LayoutOrder = 2,
+						Size = UDim2.new(1, -26, 1, 0),
 						BackgroundTransparency = 1,
-						Text = Text.T(scope, `worldmap.band.{band}`),
+						Text = Text.T(scope, `worldmap.cat.{filter.id}`),
 						FontFace = Theme.Fonts.Body,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Paper.Text,
@@ -226,6 +313,62 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 			})
 		)
 	end
+	-- colour = level: five swatches from easy to dangerous, the two ends named under them
+	local swatches: { Instance } = {
+		scope:New("UIListLayout")({
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 4),
+		}),
+	}
+	for i, band in { "grey", "green", "white", "yellow", "red" } do
+		table.insert(
+			swatches,
+			scope:New("Frame")({
+				LayoutOrder = i,
+				Size = UDim2.new(0.2, -4, 1, 0),
+				BackgroundColor3 = Theme.tint((LevelBand.COLORS :: any)[band]),
+				ZIndex = 22,
+				[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+			})
+		)
+	end
+	table.insert(rows, caption(20, "worldmap.legend.level"))
+	table.insert(
+		rows,
+		scope:New("Frame")({
+			LayoutOrder = 21,
+			Size = UDim2.new(1, 0, 0, 12),
+			BackgroundTransparency = 1,
+			ZIndex = 21,
+			[Children] = swatches,
+		})
+	)
+	local function bandEnd(band: string, align: Enum.TextXAlignment): Instance
+		return scope:New("TextLabel")({
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Text = Text.T(scope, `worldmap.band.{band}`),
+			FontFace = Theme.Fonts.Body,
+			TextSize = Theme.TextSize.Caption,
+			TextColor3 = Theme.Paper.TextMuted,
+			TextXAlignment = align,
+			ZIndex = 22,
+		})
+	end
+	table.insert(
+		rows,
+		scope:New("Frame")({
+			LayoutOrder = 22,
+			Size = UDim2.new(1, 0, 0, 16),
+			BackgroundTransparency = 1,
+			ZIndex = 21,
+			[Children] = {
+				bandEnd("green", Enum.TextXAlignment.Left),
+				bandEnd("red", Enum.TextXAlignment.Right),
+			},
+		})
+	)
 	local onlyRecommended = props.OnlyRecommended
 	local showProfiles = props.ShowProfiles
 	for i, id in AreaProfiles.order do
@@ -233,7 +376,7 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 		table.insert(
 			rows,
 			scope:New("TextLabel")({
-				LayoutOrder = 5 + i,
+				LayoutOrder = 30 + i,
 				Size = UDim2.new(1, 0, 0, 20),
 				BackgroundTransparency = 1,
 				Visible = showProfiles,
@@ -249,29 +392,30 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 			})
 		)
 	end
-	table.insert(
-		rows,
-		scope:New("TextButton")({
-			LayoutOrder = 10,
+	local function switch(order: number, value: Fusion.Value<boolean>, key: string): Instance
+		return scope:New("TextButton")({
+			LayoutOrder = order,
 			Size = UDim2.new(1, 0, 0, 28),
 			AutoButtonColor = false,
 			BackgroundColor3 = scope:Computed(function(use): Color3
-				return if use(showProfiles) then Theme.Paper.Hover else Theme.Paper.Raised
+				return if use(value) then Theme.Paper.Hover else Theme.Paper.Raised
 			end),
 			-- owner 2026-12-09: □ / ▣ (the CJK fallback font draws both and tints them; the ballot box drew Roblox's logo)
 			Text = scope:Computed(function(use): string
-				return `{if use(showProfiles) then "▣" else "□"} {Text.get(use, "worldmap.showProfiles")}`
+				return `{if use(value) then "▣" else "□"} {Text.get(use, key)}`
 			end),
 			FontFace = Theme.Fonts.BodyMedium,
 			TextSize = Theme.TextSize.Small,
 			TextColor3 = Theme.Paper.Text,
 			ZIndex = 21,
 			[OnEvent("Activated")] = function()
-				showProfiles:set(not Fusion.peek(showProfiles))
+				value:set(not Fusion.peek(value))
 			end,
 			[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 		})
-	)
+	end
+	table.insert(rows, switch(25, onlyRecommended, "worldmap.onlyRecommended"))
+	table.insert(rows, switch(30, showProfiles, "worldmap.showProfiles"))
 	return scope:New("Frame")({
 		Name = "Bands",
 		Position = props.Position,
@@ -295,6 +439,7 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 			Section.new(scope, {
 				Id = "mapLegendPanel",
 				Title = Text.T(scope, "worldmap.legend"),
+				Info = Text.T(scope, "worldmap.legend.info"),
 				Padding = 3,
 				Children = {
 					scope:New("TextLabel")({
@@ -311,28 +456,6 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 						ZIndex = 21,
 					}),
 					rows :: any,
-					scope:New("TextButton")({
-						LayoutOrder = 9,
-						Size = UDim2.new(1, 0, 0, 28),
-						AutoButtonColor = false,
-						BackgroundColor3 = scope:Computed(function(use): Color3
-							return if use(onlyRecommended) then Theme.Paper.Hover else Theme.Paper.Raised
-						end),
-						Text = scope:Computed(function(use): string
-							return `{if use(onlyRecommended) then "▣" else "□"} {Text.get(
-								use,
-								"worldmap.onlyRecommended"
-							)}`
-						end),
-						FontFace = Theme.Fonts.BodyMedium,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Text,
-						ZIndex = 21,
-						[OnEvent("Activated")] = function()
-							onlyRecommended:set(not Fusion.peek(onlyRecommended))
-						end,
-						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					}),
 				},
 			}),
 		},
@@ -350,8 +473,9 @@ export type FilterProps = {
 	Touch: Fusion.UsedAs<boolean>,
 }
 
--- Owner 2026-10-20 "Mapa": the filter panel over the lower left of the map. A header (Filters ▼, how many categories
--- show, All, None) and, while open, one chip per category present on the shown map: its symbol (the map's shape and
+-- Owner 2026-10-20 "Mapa": the filter panel over the lower left of the map. A header (Filters ▼, how many filters
+-- show, All, None) and, while open, one chip per filter present on the shown map (owner 2026-12-15: nine, each a few
+-- symbol categories): its symbol (the map's shape and
 -- colour), name and count; a tap hides or shows the category. Collapsible (closed by default on touch); the hidden
 -- set is saved on the account by the window. Owner 2026-12-07 ("filtry da się zwijać"): the fold is the account's
 -- (Section.state "mapFilters"), and folded the panel is the header button alone (no full-width bar over the map).
@@ -362,12 +486,16 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 	local function textSize(use: Fusion.Use): number
 		return if use(props.Touch) then Theme.TextSize.Body else Theme.TextSize.Small
 	end
+	-- symbols per filter on the shown map (owner 2026-12-15: nine filters, Logic/MapMarkers.FILTERS)
+	local counts = scope:Computed(function(use): { [string]: number }
+		return MapMarkers.filterCounts(use(props.Counts))
+	end)
 	local present = scope:Computed(function(use): { string }
-		local counts = use(props.Counts)
+		local n = use(counts)
 		local out = {}
-		for _, category in MapMarkers.CATEGORIES do
-			if (counts[category.id] or 0) > 0 then
-				table.insert(out, category.id)
+		for _, filter in MapMarkers.FILTERS do
+			if (n[filter.id] or 0) > 0 then
+				table.insert(out, filter.id)
 			end
 		end
 		return out
@@ -401,18 +529,19 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 		})
 	end
 	local chips: { Instance } = {}
-	for i, category in MapMarkers.CATEGORIES do
-		local color = Canvas.categoryColor(category.id)
+	for i, filter in MapMarkers.FILTERS do
+		local face = MapMarkers.face(filter.id)
+		local color = Canvas.categoryColor(face.id)
 		local on = scope:Computed(function(use): boolean
-			return not use(props.Hidden)[category.id]
+			return not MapMarkers.filterHidden(use(props.Hidden), filter.id)
 		end)
 		table.insert(
 			chips,
 			scope:New("TextButton")({
-				Name = category.id,
+				Name = filter.id,
 				LayoutOrder = i,
 				Visible = scope:Computed(function(use): boolean
-					return (use(props.Counts)[category.id] or 0) > 0
+					return (use(counts)[filter.id] or 0) > 0
 				end),
 				AutomaticSize = Enum.AutomaticSize.X,
 				Size = scope:Computed(function(use): UDim2
@@ -428,7 +557,7 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 				Text = "",
 				ZIndex = 21,
 				[OnEvent("Activated")] = function()
-					props.Hidden:set(MapMarkers.toggle(Fusion.peek(props.Hidden), category.id))
+					props.Hidden:set(MapMarkers.toggle(Fusion.peek(props.Hidden), filter.id))
 				end,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
@@ -448,62 +577,15 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						Padding = UDim.new(0, 6),
 					}),
-					-- the category's symbol as on the map: a dark plate in its shape with the coloured ring and glyph
-					scope:New("Frame")({
-						LayoutOrder = 1,
-						Size = UDim2.fromOffset(28, 28),
-						BackgroundTransparency = 1,
-						ZIndex = 22,
-						[Children] = {
-							scope:New("Frame")({
-								AnchorPoint = Vector2.new(0.5, 0.5),
-								Position = UDim2.fromScale(0.5, 0.5),
-								Size = if category.shape == "diamond"
-									then UDim2.fromOffset(20, 20)
-									else UDim2.fromOffset(26, 26),
-								Rotation = if category.shape == "diamond" then 45 else 0,
-								BackgroundColor3 = Theme.tint(UiPalette.map.plate),
-								BackgroundTransparency = scope:Computed(function(use): number
-									return if use(on) then 0.05 else 0.5
-								end),
-								ZIndex = 22,
-								[Children] = {
-									scope:New("UICorner")({
-										CornerRadius = if category.shape == "round"
-											then UDim.new(0.5, 0)
-											else UDim.new(0, 5),
-									}),
-									scope:New("UIStroke")({
-										Color = color,
-										Thickness = 2,
-										Transparency = scope:Computed(function(use): number
-											return if use(on) then 0 else 0.6
-										end),
-										ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-									}),
-								},
-							}),
-							scope:New("TextLabel")({
-								Size = UDim2.fromScale(1, 1),
-								BackgroundTransparency = 1,
-								Text = category.glyph,
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Caption,
-								TextColor3 = color,
-								TextTransparency = scope:Computed(function(use): number
-									return if use(on) then 0 else 0.6
-								end),
-								ZIndex = 23,
-							}),
-						},
-					}),
+					-- the filter's symbol as on the map: a dark plate in its shape with the coloured ring and sign
+					badge(scope, face, 26, 22, on, 1),
 					scope:New("TextLabel")({
 						LayoutOrder = 2,
 						AutomaticSize = Enum.AutomaticSize.X,
 						Size = UDim2.fromScale(0, 1),
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string
-							return `{Text.get(use, `worldmap.cat.{category.id}`)}  {use(props.Counts)[category.id] or 0}`
+							return `{Text.get(use, `worldmap.cat.{filter.id}`)}  {use(counts)[filter.id] or 0}`
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = scope:Computed(textSize),
@@ -568,7 +650,7 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 							local hidden = use(props.Hidden)
 							local shown = 0
 							for _, id in ids do
-								if not hidden[id] then
+								if not MapMarkers.filterHidden(hidden, id) then
 									shown += 1
 								end
 							end

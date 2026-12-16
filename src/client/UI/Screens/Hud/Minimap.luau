@@ -32,7 +32,22 @@
 -- zoom). The level ranges at the closest zoom take a free spot or hide. The world map's filter (account setting
 -- `mapHide`) hides the same categories here (monster dots always stay). Party, own marks, the quest star and the event
 -- sit on round plates too.
+-- Owner 2026-12-15 (minimap audit R01, P3-P6, P8): monster dots by threat (LevelBand of the monster's level against the
+-- player's: grey easy, green even, orange hard, red too strong; Elites bigger, ringed red, with a skull), gold only for
+-- quests (UiPalette.map). One iron rim with the compass letters (they turn with the map in the rotating mode, every
+-- symbol and number stays upright) and the PvP zone as a small crest on the rim; + / - as rivets (PC under the pointer).
+-- The mouse wheel over the disc zooms, the step is saved (account setting `minimapZoom`); on a phone one rivet switches
+-- near / far. Monster dots reach as far as the disc shows (up to MONSTER_RANGE_MAX). A phone keeps plates at least
+-- PHONE_PLATE_MIN pixels on screen and shows only the six categories of PHONE_HIDE's complement (quest, party,
+-- passages, Elites, the guide target, boss / event). Hovering a symbol names it in a small bubble; a click still opens
+-- the world map.
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on this
+-- map: a wanted player's skull on a red plate, a foe remembered from the death card ❖; off the disc an arrow on its edge.
+-- R01 znaczniki (owner 2026-12-15, docs/zespol/questy/R01/znaczniki.md P6-P7): the quest star stays on the disc's edge
+-- (faded a little) while the target is out of the disc or on another map (then towards the way out, MapRoute), and the
+-- led quest's hunting zone (UI/QuestZoneState) is outlined in the quest gold with "Wolf 3/8" on it.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -42,12 +57,17 @@ local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
+local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
+local Experiment = require(ReplicatedStorage.Shared.Logic.Experiment)
+local Experiments = require(ReplicatedStorage.Shared.Data.Experiments)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GameClock = require(script.Parent.GameClock) -- HUD R02
-local GroupColors = require(script.Parent.Parent.Parent.GroupColors)
+local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
+local GatherSpot = require(ReplicatedStorage.Shared.Logic.GatherSpot)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
@@ -60,15 +80,18 @@ local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapRelief = require(ReplicatedStorage.Shared.Logic.MapRelief)
 local MapReliefState = require(script.Parent.Parent.Parent.MapReliefState)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
+local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local NpcMarkState = require(script.Parent.Parent.Parent.NpcMarkState)
-local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
+local QuestZoneState = require(script.Parent.Parent.Parent.QuestZoneState)
 local State = require(script.Parent.Parent.Parent.State)
 local ScoutRange = require(ReplicatedStorage.Shared.Logic.ScoutRange)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -85,6 +108,7 @@ local WorldEvents = require(ReplicatedStorage.Shared.Logic.WorldEvents)
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+type UsedAs<T> = Fusion.UsedAs<T>
 
 local SIZE = 188 -- HUD R02: the disc (was 220; ~85% of the mock-up)
 -- HUD R02: the frame (the zone's size: Logic/HudZones.MINIMAP_W wide, the height HudStack.RIGHT_TOP counts), the
@@ -106,11 +130,23 @@ local ROW_Y = INSET + OUTER + 6
 local PLATE_W, PLATE_H = 186, 26
 local CHIP_PAD = 6
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
-local MONSTER_RANGE = 140
-local MONSTER_DOTS = 60
+local ZOOM_DEFAULT = 2
+local ZOOM_SEND_DELAY = 0.6 -- s: wheel steps of a moment go to the server as one SetSetting (rate limit 2/s)
+-- Audit P5: monster dots as far as the disc shows, never past this (streaming radius 512, a dense hunting ground).
+local MONSTER_RANGE_MAX = 440
+local MONSTER_DOTS = 80
 local MAX_MARKS = 8
-local EDGE = SIZE / 2 - 14 -- pixels from the centre where the edge arrow sits
+local RING = 12 -- the iron rim, drawn over the disc's outer edge
+local INNER = SIZE / 2 - RING -- the visible radius of the map inside the rim
+local EDGE = INNER - 8 -- pixels from the centre where the edge arrow sits
+local HINT_RADIUS = 12 -- hover: how close (pixels) the pointer must be to a symbol
+-- Audit P6: on a phone the plates and the caption keep these sizes on screen (after the minimap's UIScale), and only
+-- quest, party, passages, Elites, the guide target and boss / event show; the rest is in the world map.
+local PHONE_PLATE_MIN = 16
+local PHONE_HIDE: { [string]: boolean } =
+	{ shop = true, smith = true, bank = true, npc = true, node = true, mark = true, exp = true }
 local ELITE_PINS = 8 -- S78: edge markers of Elites beyond the disc (Scout's Eye)
+local ELITE_STARS = 10 -- elites audit 2026-12-15: Elites in the disc as their ★ / ★★ (Logic/Nameplate.badge)
 local ZONE_COLORS = {
 	green = Theme.Zone.Green,
 	yellow = Theme.Zone.Yellow,
@@ -120,11 +156,16 @@ local ZONE_COLORS = {
 local MAP = UiPalette.map
 local ICONS: { [string]: { glyph: string, color: string } } = {
 	portal = { glyph = "◎", color = MAP.portal },
-	cave = { glyph = "⛰", color = MAP.cave },
-	dungeon = { glyph = "☠", color = MAP.dungeon },
-	node = { glyph = "•", color = MAP.node },
+	-- audit R01 mapa-okno P5: the same glyph as the world map's symbol (Logic/MapMarkers)
+	cave = { glyph = MapMarkers.byId.cave.glyph, color = MAP.cave },
+	dungeon = { glyph = MapMarkers.byId.dungeon.glyph, color = MAP.dungeon },
+	node = { glyph = MapMarkers.byId.node.glyph, color = MAP.node },
+	-- owner 2026-12-15 (audit R01 zbieranie P2): ore and herb nodes have their own glyphs (the painted icon wins when
+	-- loaded); a node this player gathered is greyed until it grows back (state gatherSpent, Logic/GatherSpot)
+	vein = { glyph = "⛏", color = MAP.vein },
+	bush = { glyph = "🌿", color = MAP.bush },
 	spawn = { glyph = "", color = MAP.spawn },
-	lair = { glyph = "☠", color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
+	lair = { glyph = MapMarkers.byId.lair.glyph, color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
 	worldBoss = { glyph = "👑", color = MAP.worldBoss }, -- S149b: the world boss's barrow (fixed) and the live boss
 }
 
@@ -134,6 +175,9 @@ local NODE_SYMBOL = 13
 local SYMBOL_ART = 15
 local NODE_ART = 10
 local MARKER = 18 -- round plate of the moving markers (party, own marks, quest star, event)
+local PVP_MARKS = 4 -- P3 / P7: wanted players and remembered foes shown at once
+local PVP_WANTED = UiPalette.zone.red
+local PVP_FOE = UiPalette.zone.yellow
 -- sketch icon type -> symbol category (Logic/MapMarkers)
 local SKETCH_CATEGORY: { [string]: string } = { portal = "travel", cave = "cave", dungeon = "dungeon", node = "node" }
 local PRIORITY: { [string]: number } = {
@@ -142,6 +186,7 @@ local PRIORITY: { [string]: number } = {
 	worldboss = 35,
 	dungeon = 30,
 	lair = 30,
+	room = 28, -- audit 2026-12-15: an Elite II's fixed room in a cave (★★)
 	npc = 20,
 	node = 10,
 }
@@ -157,6 +202,7 @@ type Candidate = {
 	priority: number,
 	mark: any,
 	faded: boolean?,
+	hint: string?, -- Locale key of its name (audit P8)
 }
 
 -- A moving marker's label on a round dark plate ringed in its colour (the world map's look).
@@ -187,22 +233,31 @@ local function ringOf(label: TextLabel, color: Color3)
 	end
 end
 
--- W28: the colour of a monster's dot: its family (Data/Families), so a glance tells beasts from undead from people;
--- unknown kinds keep the old group-size colour.
-local FAMILY_COLORS: { [string]: Color3 } = {
-	animal = Theme.tint(MAP.famAnimal),
-	humanoid = Theme.tint(MAP.famHumanoid),
-	undead = Theme.tint(MAP.famUndead),
-	beast = Theme.tint(MAP.famBeast),
-	elemental = Theme.tint(MAP.famElemental),
-	dragon = Theme.tint(MAP.famDragon),
+-- Audit P3 (owner 2026-12-15, replaces W28's family colours: the family stays in the world map and the bestiary): the
+-- colour of a monster's dot is its threat, from the same level bands as the hunting grounds' fill (Logic/LevelBand):
+-- grey easy (10+ levels under), green even (the green and white bands), orange hard, red too strong.
+local THREAT_COLORS: { [LevelBand.Band]: Color3 } = {
+	grey = Theme.tint(MAP.threatEasy),
+	green = Theme.tint(MAP.threatEven),
+	white = Theme.tint(MAP.threatEven),
+	yellow = Theme.tint(MAP.threatHard),
+	red = Theme.tint(MAP.threatDeadly),
 }
 local DOT_OUTLINE = Theme.tint(MAP.dotOutline)
-local function familyColor(model: Instance): Color3?
-	local id = model:GetAttribute("MonsterId")
-	local def = if type(id) == "string" then Monsters.get(id) else nil
-	local family = def and (def :: any).family
-	return if type(family) == "string" then FAMILY_COLORS[family] else nil
+local ELITE_RIM = Theme.tint(MAP.eliteRim)
+local function threatColor(model: Instance, playerLevel: number): Color3
+	local monsterLevel = model:GetAttribute("Level")
+	if type(monsterLevel) ~= "number" then
+		return THREAT_COLORS["white" :: LevelBand.Band]
+	end
+	return THREAT_COLORS[LevelBand.of(monsterLevel, playerLevel)]
+end
+
+-- Rotates a vector by `degrees` the way GuiObject.Rotation turns things on screen (clockwise, y down).
+local function turned(v: Vector2, degrees: number): Vector2
+	local a = math.rad(degrees)
+	local c, s = math.cos(a), math.sin(a)
+	return Vector2.new(v.X * c - v.Y * s, v.X * s + v.Y * c)
 end
 
 local function glyph(parent: Instance, text: string, color: string, position: Vector2, size: number, z: number?)
@@ -232,10 +287,49 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local labelsCovered = scope:Value(false) -- UI plan phase 2: an open window covers the minimap
 	local zone = State.Value({ "zone" })
 	local mapId = State.Value({ "character", "location", "map" })
-	local zoomIndex = scope:Value(2)
+	local zoomIndex = scope:Value(ZOOM_DEFAULT)
 	local scale = scope:Computed(function(use): number
 		return ZOOMS[use(zoomIndex)]
 	end)
+	-- Audit P5: the zoom step is the account's (SetSetting "minimapZoom"); the steps of a moment are sent once.
+	local savedZoom = State.Value({ "account", "settings", "minimapZoom" })
+	local zoomSending = false
+	local zoomToken = 0
+	scope:Observer(savedZoom):onBind(function()
+		local saved = Fusion.peek(savedZoom)
+		if not zoomSending and type(saved) == "number" then
+			zoomIndex:set(math.clamp(math.floor(saved), 1, #ZOOMS))
+		end
+	end)
+	local function setZoom(index: number)
+		index = math.clamp(index, 1, #ZOOMS)
+		if index == Fusion.peek(zoomIndex) then
+			return
+		end
+		zoomIndex:set(index)
+		zoomSending = true
+		zoomToken += 1
+		local token = zoomToken
+		task.delay(ZOOM_SEND_DELAY, function()
+			if token == zoomToken then
+				zoomSending = false
+				Net.Send("SetSetting", "minimapZoom", index)
+			end
+		end)
+	end
+	-- Audit P6: the minimap's UIScale on a phone (nil elsewhere): plates and the caption grow to stay readable.
+	local phoneScale = scope:Computed(function(use): number?
+		if not use(PhoneLayout.Compact) then
+			return nil
+		end
+		local place = use(PhoneLayout.Places).minimap
+		return if place and place.scale and place.scale > 0 then place.scale else nil
+	end)
+	-- A size of `base` pixels at scale 1, grown on a phone to keep `least` pixels on screen.
+	local function fit(base: number, least: number?): number
+		local factor = Fusion.peek(phoneScale)
+		return if factor then math.max(base, math.ceil((least or PHONE_PLATE_MIN) / factor)) else base
+	end
 
 	local canvas = scope:New("Frame")({
 		Name = "Canvas",
@@ -252,6 +346,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 	canvas.Parent = holder
 	local rotating = State.Value({ "account", "settings", "minimapRotate" })
 	local northPosition = scope:Value(UDim2.new(0.5, 0, 0.5, -RIM_R))
+	-- Audit P4: the map's turn on screen (degrees, 0 = north up); the compass letters ride the rim with it.
+	local mapTurn = scope:Value(0)
+	local playerPixel = Vector2.zero -- the canvas pixel under the disc's centre
 	local dynamic = scope:New("Frame")({
 		Name = "Dynamic",
 		BackgroundTransparency = 1,
@@ -290,12 +387,42 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local eventZoneCorner = Instance.new("UICorner")
 	eventZoneCorner.CornerRadius = UDim.new(0.5, 0)
 	eventZoneCorner.Parent = eventZone
+	-- R01 znaczniki: the led quest's hunting zone (an outline in the quest gold, its count on top), placed each tick
+	local questZone = Instance.new("Frame")
+	questZone.Name = "QuestZone"
+	questZone.BackgroundColor3 = Theme.tint(MAP.quest)
+	questZone.BackgroundTransparency = 0.88
+	questZone.BorderSizePixel = 0
+	questZone.ZIndex = 2
+	questZone.Visible = false
+	questZone.Parent = dynamic
+	local questZoneStroke = Instance.new("UIStroke")
+	questZoneStroke.Color = Theme.tint(MAP.quest)
+	questZoneStroke.Thickness = 2
+	questZoneStroke.Parent = questZone
+	local questZoneCaption = Instance.new("TextLabel")
+	questZoneCaption.Name = "Caption"
+	questZoneCaption.AnchorPoint = Vector2.new(0.5, 1)
+	questZoneCaption.Position = UDim2.fromScale(0.5, 0)
+	questZoneCaption.Size = UDim2.fromOffset(110, 14)
+	questZoneCaption.BackgroundTransparency = 1
+	questZoneCaption.FontFace = Theme.Fonts.BodyBold
+	questZoneCaption.TextScaled = true
+	questZoneCaption.TextColor3 = Theme.tint(MAP.quest)
+	questZoneCaption.TextStrokeColor3 = Theme.Shade
+	questZoneCaption.TextStrokeTransparency = 0.2
+	questZoneCaption.ZIndex = 3
+	questZoneCaption.Parent = questZone
 	local eventZoneStroke = Instance.new("UIStroke")
 	eventZoneStroke.Thickness = 1.5
 	eventZoneStroke.Parent = eventZone
 	local eventGlyph = glyph(dynamic, "⚔", MAP.event, Vector2.zero, MARKER + 2, 6)
 	eventGlyph.Visible = false
 	onPlate(eventGlyph, Theme.tint(MAP.event))
+	-- owner 2026-12-15: the fishing shoal (ShoalService), under the events filter
+	local shoalGlyph = glyph(dynamic, "≈", MAP.fishing, Vector2.zero, MARKER + 2, 6)
+	shoalGlyph.Visible = false
+	onPlate(shoalGlyph, Theme.tint(MAP.fishing))
 	-- S149b: the live world boss (in the disc) and the arrow towards it (out of the disc)
 	local bossGlyph = glyph(dynamic, ICONS.worldBoss.glyph, ICONS.worldBoss.color, Vector2.zero, 22, 7)
 	bossGlyph.Visible = false
@@ -316,6 +443,18 @@ local function Minimap(scope: Scope, props: Props): Instance
 		onPlate(partyPool[i], Theme.tint(MAP.party))
 		UiArtState.decorate(partyPool[i], UiArt.mapIcon("party"), { size = NODE_ART + 2 })
 	end
+	-- P3 / P7: wanted players and remembered foes (in the disc: a plate; beyond it: an arrow on the edge)
+	local pvpPool: { TextLabel } = {}
+	local pvpArrows: { TextLabel } = {}
+	for i = 1, PVP_MARKS do
+		pvpPool[i] = glyph(dynamic, "☠", PVP_WANTED, Vector2.zero, MARKER, 6)
+		pvpPool[i].Visible = false
+		onPlate(pvpPool[i], Theme.tint(PVP_WANTED))
+		local arrow = glyph(dynamic, "▲", PVP_WANTED, Vector2.zero, 14, 8)
+		arrow.TextStrokeTransparency = 0
+		arrow.Visible = false
+		pvpArrows[i] = arrow
+	end
 	-- S78: Elites beyond the disc (Scout's Eye), nearest first.
 	local elitePins: { TextLabel } = {}
 	for i = 1, ELITE_PINS do
@@ -325,6 +464,24 @@ local function Minimap(scope: Scope, props: Props): Instance
 		pin.Visible = false
 		elitePins[i] = pin
 	end
+	-- elites audit 2026-12-15 (one mark everywhere): an Elite is its gold ★, an Elite II its purple ★★, as on its plate
+	local starPool: { TextLabel } = {}
+	for i = 1, ELITE_STARS do
+		local star = glyph(dynamic, "★", MAP.label, Vector2.zero, 18, 5)
+		star.TextStrokeTransparency = 0
+		star.Visible = false
+		starPool[i] = star
+	end
+	-- alchemia: kociol (2026-12-15): the Tracker's Extract shows herb bushes and ore veins up for gathering nearby,
+	-- brightly, with an arrow on the edge for those past the disc
+	local trackPool: { TextLabel } = {}
+	for i = 1, Experiments.TRACK_MAX do
+		local mark = glyph(dynamic, "•", MAP.vein, Vector2.zero, 14, 5)
+		mark.TextStrokeTransparency = 0.2
+		mark.Visible = false
+		trackPool[i] = mark
+	end
+	local cauldronState = State.Value({ "character", "cauldron" })
 	local dotPool: { Frame } = {}
 	for i = 1, MONSTER_DOTS do
 		local dot = Instance.new("Frame")
@@ -342,15 +499,72 @@ local function Minimap(scope: Scope, props: Props): Instance
 		rim.Thickness = 1.5
 		rim.Transparency = 0.15
 		rim.Parent = dot
+		-- Audit P3: an Elite's skull (shown only on Elites)
+		local skull = Instance.new("TextLabel")
+		skull.Name = "Skull"
+		skull.AnchorPoint = Vector2.new(0.5, 0.5)
+		skull.Position = UDim2.fromScale(0.5, 0.5)
+		skull.Size = UDim2.fromScale(0.85, 0.85)
+		skull.BackgroundTransparency = 1
+		skull.Text = "☠"
+		skull.TextScaled = true
+		skull.FontFace = Theme.Fonts.BodyBold
+		skull.TextColor3 = Theme.tint(MAP.label)
+		skull.TextStrokeTransparency = 0.4
+		skull.ZIndex = 5
+		skull.Visible = false
+		skull.Parent = dot
 		dot.Parent = dynamic
 		dotPool[i] = dot
 	end
+	-- Audit P4: what stays upright while the map turns (the fixed symbols of a drawing join in `redraw`), and P6: the
+	-- moving markers' sizes at scale 1 (grown on a phone).
+	local uprightPool: { GuiObject } = { questStar, navGlyph, eventGlyph, bossGlyph, merchantGlyph }
+	local sized: { { label: GuiObject, base: number } } = {
+		{ label = questStar, base = MARKER },
+		{ label = navGlyph, base = 18 },
+		{ label = eventGlyph, base = MARKER + 2 },
+		{ label = bossGlyph, base = 22 },
+		{ label = merchantGlyph, base = 18 },
+	}
+	for _, label in markPool do
+		table.insert(uprightPool, label)
+		table.insert(sized, { label = label :: GuiObject, base = MARKER })
+	end
+	for _, label in partyPool do
+		table.insert(uprightPool, label)
+		table.insert(sized, { label = label :: GuiObject, base = MARKER - 2 })
+	end
+	for _, dot in dotPool do
+		table.insert(uprightPool, dot)
+	end
+	local dotBoost = 1 -- dots grow with the plates on a phone
+	scope:Observer(phoneScale):onBind(function()
+		for _, entry in sized do
+			local side = fit(entry.base)
+			entry.label.Size = UDim2.fromOffset(side, side)
+		end
+		dotBoost = fit(SYMBOL) / SYMBOL
+	end)
+	local uprightFixed: { GuiObject } = {} -- this drawing's symbols and level ranges
+	local uprightAngle = 0 -- the counter-rotation they carry now
+	-- Audit P8: what the pointer can name: this drawing's symbols and areas (canvas pixels) and the moving markers.
+	type Hint = { p: Vector2, key: string?, text: string? }
+	local fixedHints: { Hint } = {}
+	local areaHints: { { a1: Vector2, a2: Vector2, key: string, range: string } } = {}
+	local liveHints: { Hint } = {}
 
 	local current: MapSketch.Sketch? = nil
 	-- Owner 2026-10-20 "Mapa": the world map's filter (hidden categories) applies here too.
 	local hideSetting = State.Value({ "account", "settings", "mapHide" })
 	local hidden = scope:Computed(function(use): { [string]: boolean }
-		return MapMarkers.hiddenSet(use(hideSetting))
+		local set = MapMarkers.hiddenSet(use(hideSetting))
+		if use(phoneScale) then
+			for category in PHONE_HIDE do
+				set[category] = true
+			end
+		end
+		return set
 	end)
 	local redrawNow: () -> ()
 	local currentScale = 0
@@ -373,6 +587,23 @@ local function Minimap(scope: Scope, props: Props): Instance
 		return math.floor((hooks.minimapEliteBonus or 0) + 0.5)
 	end)
 
+	-- owner 2026-12-15 (P2): spots of this player's gathered nodes (state gatherSpent, still running)
+	local spentHere: { [string]: boolean } = {}
+	local function readSpent()
+		table.clear(spentHere)
+		local list = State.Get({ "gatherSpent" })
+		if type(list) ~= "table" then
+			return
+		end
+		local now = Workspace:GetServerTimeNow()
+		for spot, untilTime in list do
+			if type(spot) == "string" and type(untilTime) == "number" and untilTime > now then
+				spentHere[spot] = true
+			end
+		end
+	end
+	readSpent()
+
 	local function redraw(force: boolean?)
 		local id = Fusion.peek(mapId) or ""
 		local s = Fusion.peek(scale)
@@ -387,6 +618,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 			end
 		end
 		currentMap, currentScale = id, s
+		table.clear(uprightFixed)
+		table.clear(fixedHints)
+		table.clear(areaHints)
 		paintedShown = false
 		reliefShown = nil
 		current = MapSketch.get(id)
@@ -436,6 +670,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		-- level ranges at the closest zoom), under the icons.
 		local data = Areas.byMap[id]
 		local closest = s >= ZOOMS[#ZOOMS]
+		local phone = Fusion.peek(phoneScale) ~= nil -- no level ranges on a phone (the caption names the area)
 		local hide = Fusion.peek(hidden)
 		local levelLabels: { { area: Areas.Area, a1: Vector2, a2: Vector2, color: Color3 } } = {}
 		for _, area in (if data and not hide.area then data.areas else {}) :: { Areas.Area } do
@@ -452,12 +687,14 @@ local function Minimap(scope: Scope, props: Props): Instance
 			f.BorderSizePixel = 0
 			f.ZIndex = 1
 			f.Parent = canvas
-			if closest then
+			table.insert(areaHints, { a1 = a1, a2 = a2, key = area.nameKey, range = `{area.lv[1]}–{area.lv[2]}` })
+			if closest and not phone then
 				table.insert(levelLabels, { area = area, a1 = a1, a2 = a2, color = color })
 			end
 		end
 		-- Fixed symbols: one candidate per thing, decluttered like the world map (Logic/MapMarkers.layout).
 		local marks = Fusion.peek(NpcMarkState.Marks)
+		local kinds = Fusion.peek(NpcMarkState.Kinds) -- R01 znaczniki: the badge by kind and state
 		local candidates: { [string]: Candidate } = {}
 		local points: { MapMarkers.Point } = {}
 		local function add(c: Candidate)
@@ -471,24 +708,53 @@ local function Minimap(scope: Scope, props: Props): Instance
 			local category = SKETCH_CATEGORY[icon.t]
 			if category and (category ~= "node" or s >= ZOOMS[2]) then
 				local family = if icon.id then string.match(icon.id, "^(%a+)_") else nil
+				local hint: string? = `worldmap.cat.{category}`
+				if icon.t == "portal" and icon.id then
+					local target = Maps.get(icon.id)
+					hint = if target then target.nameKey else hint
+				elseif icon.t == "cave" then
+					-- the sketch's cave has no id: the nearest cave portal of the map names it
+					local best, bestDistance = nil, math.huge
+					for _, portal in Portals.onMap(id) do
+						local d = (portal.x - icon.x) ^ 2 + (portal.z - icon.z) ^ 2
+						if portal.kind == "cave" and d < bestDistance then
+							best, bestDistance = portal, d
+						end
+					end
+					local target = best and Maps.get(best.target)
+					hint = if target then target.nameKey else hint
+				elseif icon.t == "dungeon" and icon.id then
+					local boss = Bosses.forRegion(icon.id)
+					hint = if boss then boss.nameKey else hint
+				elseif icon.t == "node" and icon.id then
+					local node = GatherNodes.get(icon.id)
+					hint = if node then node.nameKey else hint
+				end
+				local spent = category == "node"
+					and icon.id ~= nil
+					and spentHere[GatherSpot.key(id, icon.id, icon.x, icon.z)] == true
 				add({
+					hint = hint,
 					key = `{icon.t}:{i}`,
 					category = category,
-					glyph = (ICONS[icon.t] or ICONS.node).glyph,
+					glyph = (category == "node" and family and ICONS[family] or ICONS[icon.t] or ICONS.node).glyph,
 					art = UiArt.mapIcon(icon.t, family),
-					color = if category == "node"
-						then Theme.tint(
+					color = if spent
+						then Theme.tint(MAP.node)
+						elseif category == "node" then Theme.tint(
 							if family == "bush" then MAP.bush elseif family == "fishing" then MAP.fishing else MAP.vein
 						)
 						else nil,
 					p = MapSketch.toPixel(sketch, s, icon.x, icon.z),
 					priority = PRIORITY[category],
+					faded = spent or nil,
 				})
 			end
 		end
 		-- S134i: the Elite II hideouts from the data (the living Elites nearby get their markers as before)
 		for _, lair in (if data then data.lairs or {} else {}) :: { Areas.Lair } do
 			add({
+				hint = lair.nameKey,
 				key = `lair:{lair.id}`,
 				category = "lair",
 				glyph = ICONS.lair.glyph,
@@ -497,11 +763,30 @@ local function Minimap(scope: Scope, props: Props): Instance
 				priority = PRIORITY.lair,
 			})
 		end
+		-- audit "Jaskinie" P1 (2026-12-15): in a cave the ★★ of the Elite IIs' fixed rooms (from the data, never whether
+		-- they live) and, at the closest zoom, the rooms' names where they cover no symbol
+		local cave = Areas.caves.get(id)
+		local roomLabels: { CaveRooms.Room } = {}
+		for _, room in (if cave and not hide.room then CaveRooms.list(cave) else {}) :: { CaveRooms.Room } do
+			if room.elite2 then
+				add({
+					key = `room:{room.index}`,
+					category = "room",
+					glyph = "★★",
+					p = MapSketch.toPixel(sketch, s, room.x, room.z),
+					priority = PRIORITY.room,
+				})
+			end
+			if closest then
+				table.insert(roomLabels, room)
+			end
+		end
 		for _, npc in Npcs.list do
 			-- S104: NPCs the character does not see yet are left out
 			if npc.map == id and not npc.decoration and not NpcMarkState.isHidden(npc.id) then
 				local mark = marks[npc.id]
 				add({
+					hint = npc.nameKey,
 					key = `npc:{npc.id}`,
 					category = MapMarkers.npcCategory(npc.services :: any, mark ~= nil),
 					glyph = npc.icon,
@@ -516,6 +801,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		if id == WorldBoss.Data.map then
 			local arena = WorldBoss.spot()
 			add({
+				hint = WorldBoss.def().nameKey,
 				key = "worldboss",
 				category = "worldboss",
 				glyph = ICONS.worldBoss.glyph,
@@ -525,9 +811,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 				faded = true,
 			})
 		end
+		local plateSide = fit(SYMBOL)
+		local nodeSide = fit(NODE_SYMBOL)
+		local artGrow = plateSide / SYMBOL
 		local function symbol(c: Candidate, at: Vector2)
 			local small = c.category == "node"
-			local side = if small then NODE_SYMBOL else SYMBOL
+			local side = if small then nodeSide else plateSide
 			local color = c.color or MapSymbol.color(c.category)
 			local holderFrame = Instance.new("Frame")
 			holderFrame.Name = c.key
@@ -536,7 +825,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 			holderFrame.Size = UDim2.fromOffset(side, side)
 			holderFrame.BackgroundTransparency = 1
 			holderFrame.ZIndex = 2
+			holderFrame.Rotation = uprightAngle
 			holderFrame.Parent = canvas
+			table.insert(uprightFixed, holderFrame)
+			table.insert(fixedHints, { p = at, key = c.hint })
 			local def = MapMarkers.byId[c.category]
 			local plate = MapSymbol.plate(holderFrame, if def then def.shape else "round", side, color, 2)
 			if c.faded then
@@ -547,17 +839,28 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if c.faded then
 				label.TextTransparency = 0.35
 			end
-			UiArtState.decorate(label, c.art, { tint = color, size = if small then NODE_ART else SYMBOL_ART })
-			local style = NpcMarkState.style(c.mark)
+			UiArtState.decorate(
+				label,
+				c.art,
+				{ tint = color, size = math.floor((if small then NODE_ART else SYMBOL_ART) * artGrow + 0.5) }
+			)
+			local style = NpcMarkState.styleOf(if c.mark then kinds[string.sub(c.key, 5)] else nil)
 			if style then
 				-- the quest mark as a badge on the plate's upper right (S25)
-				local badge = glyph(holderFrame, style.text, MAP.quest, Vector2.new(side - 1, 1), 13, 4)
+				local badge = glyph(
+					holderFrame,
+					style.text,
+					MAP.quest,
+					Vector2.new(side - 1, 1),
+					math.floor(13 * artGrow + 0.5),
+					4
+				)
 				badge.TextColor3 = style.color
 				badge.FontFace = Theme.Fonts.Display
 				badge.TextStrokeTransparency = 0
 			end
 		end
-		local layout = MapMarkers.layout(points, 1, { size = SYMBOL, spread = closest })
+		local layout = MapMarkers.layout(points, 1, { size = plateSide, spread = closest })
 		local obstacles: { { x: number, y: number } } = {}
 		for key, at in layout.placed do
 			symbol(candidates[key], Vector2.new(at.x, at.y))
@@ -568,12 +871,29 @@ local function Minimap(scope: Scope, props: Props): Instance
 			symbol(candidates[group.members[1]], Vector2.new(group.x, group.y))
 			table.insert(obstacles, { x = group.x, y = group.y })
 		end
+		for _, room in roomLabels do
+			local text = Text.now(room.nameKey)
+			local w = MapMarkers.textWidth(text, Theme.TextSize.Small) + 4
+			local c = MapSketch.toPixel(sketch, s, room.x, room.z)
+			local half = room.r * s * 0.7
+			local rect = { x0 = c.X - half, y0 = c.Y - half, x1 = c.X + half, y1 = c.Y + half }
+			local spot, cx, cy = MapMarkers.placeLabel(rect, w, Theme.TextSize.Small, 1, obstacles, SYMBOL)
+			if spot and cx and cy then
+				local name = glyph(canvas, text, MAP.label, Vector2.new(cx, cy), 14, 2)
+				name.TextScaled = false
+				name.TextSize = Theme.TextSize.Small
+				name.Size = UDim2.fromOffset(w, Theme.TextSize.Small + 2)
+				name.TextColor3 = Theme.tint(MAP.catRoom)
+				name.TextStrokeTransparency = 0.1
+				table.insert(obstacles, { x = cx, y = cy })
+			end
+		end
 		-- level ranges (closest zoom) only where they cover no symbol
 		for _, entry in levelLabels do
 			local text = `{entry.area.lv[1]}–{entry.area.lv[2]}`
 			local w = MapMarkers.textWidth(text, Theme.TextSize.Caption) + 4
 			local rect = { x0 = entry.a1.X, y0 = entry.a1.Y, x1 = entry.a2.X, y1 = entry.a2.Y }
-			local spot, cx, cy = MapMarkers.placeLabel(rect, w, Theme.TextSize.Caption, 1, obstacles, SYMBOL)
+			local spot, cx, cy = MapMarkers.placeLabel(rect, w, Theme.TextSize.Caption, 1, obstacles, plateSide)
 			if spot and cx and cy then
 				local levels = glyph(canvas, text, MAP.label, Vector2.new(cx, cy), 16, 2)
 				levels.TextScaled = false
@@ -581,19 +901,37 @@ local function Minimap(scope: Scope, props: Props): Instance
 				levels.Size = UDim2.fromOffset(w, Theme.TextSize.Caption + 2)
 				levels.TextColor3 = entry.color
 				levels.TextStrokeTransparency = 0.1
+				levels.Rotation = uprightAngle
+				table.insert(uprightFixed, levels)
 			end
 		end
 	end
 	redrawNow = function()
 		redraw(true)
 	end
-	scope:Observer(NpcMarkState.Marks):onChange(redrawNow) -- quest marks change categories and priorities
+	-- owner 2026-12-15 (P2): redraw when a node of this map is gathered or grows back
+	local spentSignature = ""
+	scope:Observer(State.Value({ "gatherSpent" })):onChange(function()
+		readSpent()
+		local keys = {}
+		for spot in spentHere do
+			table.insert(keys, spot)
+		end
+		table.sort(keys)
+		local signature = table.concat(keys, ",")
+		if signature ~= spentSignature then
+			spentSignature = signature
+			redraw(true)
+		end
+	end)
+	scope:Observer(NpcMarkState.Kinds):onChange(redrawNow) -- quest marks change categories, priorities and badges
 	scope:Observer(NpcMarkState.Hidden):onChange(redrawNow)
 	scope:Observer(hidden):onChange(redrawNow)
 
 	scope:Observer(mapId):onChange(redraw)
 	scope:Observer(scale):onChange(redraw)
 	scope:Observer(level):onChange(redraw)
+	scope:Observer(phoneScale):onChange(redrawNow)
 	-- S119: redraw only when this map's painted picture appears or goes (its file loaded, /icons glyph | art);
 	-- other pictures loading (portraits, banners) leave the disc alone, the decorated icons refresh themselves.
 	local function repaint()
@@ -639,23 +977,35 @@ local function Minimap(scope: Scope, props: Props): Instance
 				-- The arrow shows where the character faces (S19), not the camera.
 				local facing = root.CFrame.LookVector
 				local characterHeading = math.deg(math.atan2(facing.X, -facing.Z))
-				if Fusion.peek(rotating) == true then
-					holder.Rotation = -heading
-					arrowRotation:set(characterHeading - heading)
-					local angle = math.rad(-heading)
+				local turn = if Fusion.peek(rotating) == true then -heading else 0
+				holder.Rotation = turn
+				arrowRotation:set(characterHeading + turn)
+				-- the compass moves in whole degrees (no rim update for a camera that barely turns)
+				local rounded = math.floor(turn + 0.5)
+				if rounded ~= Fusion.peek(mapTurn) then
+					mapTurn:set(rounded)
 					-- HUD R02: the "N" rivet runs round the rim
+					local angle = math.rad(rounded)
 					northPosition:set(UDim2.new(0.5, math.sin(angle) * RIM_R, 0.5, -math.cos(angle) * RIM_R))
-				else
-					holder.Rotation = 0
-					arrowRotation:set(characterHeading)
-					northPosition:set(UDim2.new(0.5, 0, 0.5, -RIM_R))
+				end
+				-- symbols, numbers and skulls stay upright
+				if -turn ~= uprightAngle then
+					uprightAngle = -turn
+					for _, object in uprightPool do
+						object.Rotation = uprightAngle
+					end
+					for _, object in uprightFixed do
+						object.Rotation = uprightAngle
+					end
 				end
 			end
+			playerPixel = pixel
 			accumulator += dt
 			if accumulator < 0.4 then
 				return
 			end
 			accumulator = 0
+			table.clear(liveHints)
 			local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 			local function at(x: number, z: number): Vector2
 				return MapSketch.toPixel(sketch, currentScale, x, z)
@@ -669,10 +1019,51 @@ local function Minimap(scope: Scope, props: Props): Instance
 				and target.x ~= nil
 				and target.z ~= nil
 				and Fusion.peek(QuestTrack.Tracked) == true
-			questStar.Visible = showQuest
-			if showQuest and target and target.x and target.z then
-				local p = at(target.x, target.z)
+			-- R01 znaczniki: off the disc (or on another map: towards the way out) the star sits on the disc's edge
+			local questPoint: Vector2? = nil
+			local questHere = false
+			if
+				not hide.objective
+				and target ~= nil
+				and target.x ~= nil
+				and target.z ~= nil
+				and Fusion.peek(QuestTrack.Tracked) == true
+			then
+				if showQuest then
+					questPoint, questHere = at(target.x, target.z), true
+				else
+					local exit = MapRoute.nextExit(currentMap, target.map, MapSketch.isBuilt)
+					if exit then
+						questPoint = at(exit.x, exit.z)
+					end
+				end
+			end
+			questStar.Visible = questPoint ~= nil
+			if questPoint then
+				local direction = questPoint - pixel
+				local pinned = not questHere or direction.Magnitude > EDGE
+				local p = if pinned and direction.Magnitude > 0.01 then pixel + direction.Unit * EDGE else questPoint
 				questStar.Position = UDim2.fromOffset(p.X, p.Y)
+				questStar.TextTransparency = if pinned then 0.25 else 0
+				questStar.BackgroundTransparency = if pinned then 0.3 else 0.08
+				table.insert(liveHints, { p = p, key = "worldmap.cat.objective" })
+			end
+			-- R01 znaczniki: the led quest's hunting zone on this map
+			local huntZone = Fusion.peek(QuestZoneState.Zone)
+			if huntZone and huntZone.map == currentMap and not hide.objective then
+				local r = huntZone.rect
+				local a1 = at(math.min(r[1], r[3]), math.min(r[2], r[4]))
+				local a2 = at(math.max(r[1], r[3]), math.max(r[2], r[4]))
+				questZone.Position = UDim2.fromOffset(a1.X, a1.Y)
+				questZone.Size = UDim2.fromOffset(math.max(4, a2.X - a1.X), math.max(4, a2.Y - a1.Y))
+				local caption = QuestZoneState.caption(huntZone, Text.now)
+				if questZoneCaption.Text ~= caption then
+					questZoneCaption.Text = caption
+				end
+				questZoneCaption.Rotation = uprightAngle
+				questZone.Visible = true
+			else
+				questZone.Visible = false
 			end
 			-- Guide target (S25): the target itself, or an arrow on the edge when it is out of view / elsewhere.
 			local nav = Fusion.peek(NavTarget.Target)
@@ -693,6 +1084,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if navPoint then
 				if navGlyph.Visible then
 					navGlyph.Position = UDim2.fromOffset(navPoint.X, navPoint.Y)
+					if nav then
+						table.insert(liveHints, { p = navPoint, key = nav.labelKey, text = nav.label })
+					end
 				else
 					local direction = navPoint - pixel
 					if direction.Magnitude > 0.01 then
@@ -719,6 +1113,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 						local p = at(mark.x, mark.z)
 						label.Position = UDim2.fromOffset(p.X, p.Y)
 						label.Visible = true
+						table.insert(liveHints, { p = p, key = if icon then icon.nameKey else "worldmap.cat.mark" })
 					end
 				end
 			end
@@ -739,11 +1134,48 @@ local function Minimap(scope: Scope, props: Props): Instance
 						local p = at(member.x - map.offset.x, member.z - map.offset.z)
 						partyPool[usedParty].Position = UDim2.fromOffset(p.X, p.Y)
 						partyPool[usedParty].Visible = true
+						table.insert(liveHints, {
+							p = p,
+							text = if type(member.name) == "string" then member.name else nil,
+							key = "worldmap.cat.party",
+						})
 					end
 				end
 			end
 			for i = usedParty + 1, #partyPool do
 				partyPool[i].Visible = false
+			end
+			-- P3 / P7: wanted players and remembered foes on this map
+			local pvpMarks = State.Get({ "pvpMarks" })
+			local usedPvp = 0
+			if type(pvpMarks) == "table" then
+				for _, mark in pvpMarks do
+					if mark.map == currentMap and usedPvp < PVP_MARKS then
+						usedPvp += 1
+						local wanted = mark.kind == "wanted"
+						local color = Theme.tint(if wanted then PVP_WANTED else PVP_FOE)
+						local label, arrow = pvpPool[usedPvp], pvpArrows[usedPvp]
+						local p = at(mark.x - map.offset.x, mark.z - map.offset.z)
+						local inside = (p - pixel).Magnitude <= EDGE
+						label.Text = if wanted then "☠" else "❖"
+						label.TextColor3 = color
+						ringOf(label, color)
+						label.Position = UDim2.fromOffset(p.X, p.Y)
+						label.Visible = inside
+						arrow.TextColor3 = color
+						arrow.Visible = not inside
+						if not inside then
+							local unit = (p - pixel).Unit
+							local edge = pixel + unit * EDGE
+							arrow.Position = UDim2.fromOffset(edge.X, edge.Y)
+							arrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
+						end
+					end
+				end
+			end
+			for i = usedPvp + 1, PVP_MARKS do
+				pvpPool[i].Visible = false
+				pvpArrows[i].Visible = false
 			end
 			-- S101: the world event
 			local event = State.Get({ "worldEvent" })
@@ -771,6 +1203,19 @@ local function Minimap(scope: Scope, props: Props): Instance
 				eventGlyph.TextColor3 = Theme.tint(eventDef.color)
 				ringOf(eventGlyph, eventGlyph.TextColor3)
 				eventGlyph.TextTransparency = if event.phase == "warn" then 0.4 else 0
+				if eventGlyph.Visible then
+					table.insert(liveHints, { p = eventPoint, key = eventDef.nameKey })
+				end
+			end
+			local shoal = State.Get({ "shoal" })
+			local shoalPoint = if not hide.event
+					and type(shoal) == "table"
+					and shoal.map == currentMap
+				then at(shoal.x, shoal.z)
+				else nil
+			shoalGlyph.Visible = shoalPoint ~= nil and (shoalPoint - pixel).Magnitude <= EDGE
+			if shoalPoint then
+				shoalGlyph.Position = UDim2.fromOffset(shoalPoint.X, shoalPoint.Y)
 			end
 			-- S149b: the world boss while it wakes, fights or has just fallen
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())
@@ -783,6 +1228,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				if bossIn then
 					bossGlyph.Position = UDim2.fromOffset(bossPoint.X, bossPoint.Y)
 					bossGlyph.TextTransparency = fade
+					table.insert(liveHints, { p = bossPoint, key = WorldBoss.def().nameKey })
 				else
 					local direction = bossPoint - pixel
 					if direction.Magnitude > 0.01 then
@@ -807,6 +1253,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if merchantPoint then
 				if merchantIn then
 					merchantGlyph.Position = UDim2.fromOffset(merchantPoint.X, merchantPoint.Y)
+					table.insert(liveHints, { p = merchantPoint, key = "npc.wanderer.name" })
 				else
 					local direction = merchantPoint - pixel
 					if direction.Magnitude > 0.01 then
@@ -817,8 +1264,58 @@ local function Minimap(scope: Scope, props: Props): Instance
 					end
 				end
 			end
-			-- Monsters nearby (S19: normal ones in the colour of their group size, elites gold).
-			-- S78: Elites up to MONSTER_RANGE + the Scout's Eye bonus; beyond the disc they get edge markers.
+			-- alchemia: kociol (2026-12-15): the Tracker's Extract (live gathering nodes, nearest first)
+			local usedTrack = 0
+			local tracking =
+				Experiment.isActive(Experiment.sanitize(Fusion.peek(cauldronState)), "tracker", Clock.now())
+			if tracking then
+				local found: { { distance: number, at: Vector2, herb: boolean } } = {}
+				for _, node in CollectionService:GetTagged("GatherNode") do
+					local kind = node:GetAttribute("Kind")
+					local def = if type(kind) == "string" then GatherNodes.get(kind) else nil
+					if
+						node:IsA("Model")
+						and def
+						and (def.category == "herb" or def.category == "ore")
+						and node:GetAttribute("Available") == true
+					then
+						local pivot = node:GetPivot().Position
+						local distance = (pivot - root.Position).Magnitude
+						if distance <= Experiments.TRACK_RANGE then
+							local local_ = pivot - offset
+							table.insert(
+								found,
+								{ distance = distance, at = at(local_.X, local_.Z), herb = def.category == "herb" }
+							)
+						end
+					end
+				end
+				table.sort(found, function(a, b): boolean
+					return a.distance < b.distance
+				end)
+				for _, entry in found do
+					if usedTrack >= #trackPool then
+						break
+					end
+					usedTrack += 1
+					local mark = trackPool[usedTrack]
+					local direction = entry.at - pixel
+					local inside = direction.Magnitude <= EDGE
+					local p = if inside or direction.Magnitude < 0.01 then entry.at else pixel + direction.Unit * EDGE
+					mark.Position = UDim2.fromOffset(p.X, p.Y)
+					mark.Text = if inside then (if entry.herb then "☘" else "◆") else "▲"
+					mark.Rotation = if inside then 0 else math.deg(math.atan2(direction.Unit.X, -direction.Unit.Y))
+					mark.TextColor3 = Theme.tint(if entry.herb then MAP.bush else MAP.vein)
+					mark.Visible = true
+				end
+			end
+			for i = usedTrack + 1, #trackPool do
+				trackPool[i].Visible = false
+			end
+			-- Monsters nearby. Audit P5 (2026-12-15): as far as the disc shows at this zoom (up to MONSTER_RANGE_MAX), P3:
+			-- normal ones in the colour of their threat; elites audit 2026-12-15: Elites as their gold ★ / purple ★★ (one
+			-- mark everywhere), the edge arrows in the same colour; past the star pool an Elite is a big dot with a skull.
+			-- S78: Elites up to that range + the Scout's Eye bonus; beyond the disc they get edge markers.
 			local eliteBonus = ScoutRange.bonus(
 				Fusion.peek(ownBonus),
 				if type(party) == "table" then party.members else nil,
@@ -828,20 +1325,21 @@ local function Minimap(scope: Scope, props: Props): Instance
 				root.Position.Z,
 				PathData.HOOK_RULES.scoutEye.shareRange
 			)
+			local range = math.min(MONSTER_RANGE_MAX, INNER / currentScale)
+			local playerLevel = Fusion.peek(level) or 1
 			local usedDots = 0
-			local pins: { { distance: number, unit: Vector2, size: number } } = {}
+			local usedStars = 0
+			local pins: { { distance: number, unit: Vector2, size: number, color: Color3 } } = {}
+			local seen: { { model: Model, p: Vector2, distance: number, variant: any } } = {}
 			local monsters = Workspace:FindFirstChild("Monsters")
 			if monsters then
 				for _, model in monsters:GetChildren() do
-					if usedDots >= MONSTER_DOTS then
-						break
-					end
 					if model:IsA("Model") and model:GetAttribute("Dead") ~= true then
 						local pivot = model:GetPivot().Position
 						local variant = model:GetAttribute("Variant")
 						local elite = variant == "elite" or variant == "elite2"
 						local distance = (pivot - root.Position).Magnitude
-						if distance <= MONSTER_RANGE + (if elite then eliteBonus else 0) then
+						if distance <= range + (if elite then eliteBonus else 0) then
 							local local_ = pivot - offset
 							local p = at(local_.X, local_.Z)
 							local direction = p - pixel
@@ -850,30 +1348,91 @@ local function Minimap(scope: Scope, props: Props): Instance
 									distance = distance,
 									unit = direction.Unit,
 									size = if variant == "elite2" then 17 else 14,
+									color = if variant == "elite2" then Theme.Plate.Elite2 else Theme.Plate.Elite,
 								})
+							elseif elite and usedStars < ELITE_STARS then
+								usedStars += 1
+								local star = starPool[usedStars]
+								local size = if variant == "elite2" then 24 else 18
+								star.Text = Nameplate.badge(variant :: string) or "★"
+								star.TextColor3 = if variant == "elite2" then Theme.Plate.Elite2 else Theme.Plate.Elite
+								star.Position = UDim2.fromOffset(p.X, p.Y)
+								star.Size = UDim2.fromOffset(if variant == "elite2" then size * 1.6 else size, size)
+								star.Visible = true
 							else
-								usedDots += 1
-								-- W28: bigger dots (were 6 / 9 / 12) in the family's colour, elites ringed in gold
-								local size = if variant == "elite2" then 16 elseif variant == "elite" then 12 else 9
-								local dot = dotPool[usedDots]
-								dot.Position = UDim2.fromOffset(p.X, p.Y)
-								dot.Size = UDim2.fromOffset(size, size)
-								dot.BackgroundColor3 = familyColor(model)
-									or GroupColors.of(model:GetAttribute("GroupSize") :: number?)
-								local rim = dot:FindFirstChild("Rim") :: UIStroke?
-								if rim then
-									local elite = variant == "elite" or variant == "elite2"
-									rim.Color = if elite then Theme.Iron.Selected else DOT_OUTLINE
-									rim.Thickness = if variant == "elite2" then 3 elseif elite then 2.5 else 1.5
-								end
-								dot.Visible = true
+								table.insert(seen, { model = model, p = p, distance = distance, variant = variant })
 							end
 						end
 					end
 				end
 			end
+			-- Hunter A P5 (Sighting, TrophyService): Elites, Elite II and bosses a hunter of the party spots, beyond what
+			-- the disc shows, as edge markers in their plate colour (bosses orange)
+			local spotted = State.Get({ "huntSpotted" })
+			if type(spotted) == "table" and spotted.map == currentMap and type(spotted.list) == "table" then
+				for _, spot in spotted.list do
+					if type(spot) ~= "table" or type(spot.x) ~= "number" or type(spot.z) ~= "number" then
+						continue
+					end
+					local dx, dz = spot.x - root.Position.X, spot.z - root.Position.Z
+					local distance = math.sqrt(dx * dx + dz * dz)
+					local spotBoss = spot.kind == "boss"
+					if distance <= range + (if spotBoss then 0 else eliteBonus) then
+						continue -- the monster's own mark (when it is streamed in)
+					end
+					local direction = at(spot.x - offset.X, spot.z - offset.Z) - pixel
+					if direction.Magnitude > 0 then
+						table.insert(pins, {
+							distance = distance,
+							unit = direction.Unit,
+							size = if spotBoss then 19 elseif spot.kind == "elite2" then 17 else 14,
+							color = if spotBoss
+								then Theme.Plate.Boss
+								elseif spot.kind == "elite2" then Theme.Plate.Elite2
+								else Theme.Plate.Elite,
+						})
+					end
+				end
+			end
+			-- more than the pool: Elites first, then the nearest
+			if #seen > MONSTER_DOTS then
+				table.sort(seen, function(a, b): boolean
+					local ea, eb =
+						a.variant == "elite" or a.variant == "elite2", b.variant == "elite" or b.variant == "elite2"
+					if ea ~= eb then
+						return ea
+					end
+					return a.distance < b.distance
+				end)
+			end
+			for i = 1, math.min(#seen, MONSTER_DOTS) do
+				local entry = seen[i]
+				local variant = entry.variant
+				local elite = variant == "elite" or variant == "elite2"
+				usedDots += 1
+				local size = math.floor(
+					(if variant == "elite2" then 20 elseif variant == "elite" then 16 else 9) * dotBoost + 0.5
+				)
+				local dot = dotPool[usedDots]
+				dot.Position = UDim2.fromOffset(entry.p.X, entry.p.Y)
+				dot.Size = UDim2.fromOffset(size, size)
+				dot.BackgroundColor3 = threatColor(entry.model, playerLevel)
+				local rim = dot:FindFirstChild("Rim") :: UIStroke?
+				if rim then
+					rim.Color = if elite then ELITE_RIM else DOT_OUTLINE
+					rim.Thickness = if variant == "elite2" then 3 elseif elite then 2.5 else 1.5
+				end
+				local skull = dot:FindFirstChild("Skull") :: TextLabel?
+				if skull then
+					skull.Visible = elite
+				end
+				dot.Visible = true
+			end
 			for i = usedDots + 1, MONSTER_DOTS do
 				dotPool[i].Visible = false
+			end
+			for i = usedStars + 1, ELITE_STARS do
+				starPool[i].Visible = false
 			end
 			table.sort(pins, function(a, b): boolean
 				return a.distance < b.distance
@@ -885,6 +1444,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 					local edge = pixel + entry.unit * EDGE
 					pin.Position = UDim2.fromOffset(edge.X, edge.Y)
 					pin.Size = UDim2.fromOffset(entry.size, entry.size)
+					pin.TextColor3 = entry.color
 					pin.Rotation = math.deg(math.atan2(entry.unit.X, -entry.unit.Y))
 				end
 			end
@@ -919,7 +1479,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			ZIndex = 12,
 			Visible = zoomShown,
 			[OnEvent("Activated")] = function()
-				zoomIndex:set(math.clamp(Fusion.peek(zoomIndex) + delta, 1, #ZOOMS))
+				setZoom(Fusion.peek(zoomIndex) + delta)
 			end,
 			[Children] = scope:New("TextLabel")({
 				Name = "Nit",
@@ -1013,6 +1573,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 						return AreaProfileText.escape(Text.get(use, area.nameKey))
 							.. AreaProfileText.iconRich((area :: any).profile, " ", "iron")
 					end
+					-- audit 2026-12-15: in a cave the room the player stands in (★★ an Elite II's room), else the cave
+					local room = use(AreaState.CaveRoom)
+					if room then
+						local name = Text.get(use, room.nameKey)
+						return AreaProfileText.escape(if room.elite2 then `★★ {name}` else name)
+					end
 					return AreaProfileText.escape(use(mapName))
 				end),
 				FontFace = Theme.Fonts.Display,
@@ -1053,7 +1619,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 		scope,
 		plate,
 		scope:Computed(function(use): string
-			local area = use(areaName)
+			local room = use(AreaState.CaveRoom)
+			local area = use(areaName) or (if room then Text.get(use, room.nameKey) else nil)
 			local map = use(mapName)
 			return if area and map ~= "" then `{map} · {area}` else area or map
 		end)
@@ -1143,6 +1710,143 @@ local function Minimap(scope: Scope, props: Props): Instance
 	})
 	scope:New("UIScale")({ Scale = clockScale, Parent = clock })
 
+	-- Audit P8: the name bubble over the symbol under the pointer (the click still opens the world map)
+	local hint = scope:New("TextLabel")({
+		Name = "Hint",
+		Visible = false,
+		AnchorPoint = Vector2.new(0.5, 1),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, Theme.TextSize.Caption + 8),
+		BackgroundColor3 = Theme.Iron.Surface,
+		BackgroundTransparency = 0.05,
+		Text = "",
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Caption,
+		TextColor3 = Theme.Iron.Text,
+		ZIndex = 20,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Brass.Line,
+			}),
+			scope:New("UIPadding")({
+				PaddingLeft = UDim.new(0, 6),
+				PaddingRight = UDim.new(0, 6),
+			}),
+		},
+	}) :: TextLabel
+	local disc: Frame -- set below
+	local function hideHint()
+		hint.Visible = false
+	end
+	local function hintAt(screen: Vector2)
+		local size = disc.AbsoluteSize
+		if size.X <= 0 or not current or Fusion.peek(labelsCovered) then
+			hideHint()
+			return
+		end
+		-- the pointer in the disc's pixels, then on the canvas (undo the map's turn)
+		local d = (screen - disc.AbsolutePosition - size / 2) * (SIZE / size.X)
+		if d.Magnitude > INNER then
+			hideHint()
+			return
+		end
+		local q = playerPixel + turned(d, -holder.Rotation)
+		local best: Hint? = nil
+		local bestDistance = HINT_RADIUS * fit(SYMBOL) / SYMBOL
+		for _, list in { liveHints, fixedHints } do
+			for _, entry in list do
+				local distance = (entry.p - q).Magnitude
+				if distance < bestDistance and (entry.text or entry.key) then
+					best, bestDistance = entry, distance
+				end
+			end
+		end
+		local text: string? = nil
+		local at = q
+		if best then
+			text = best.text or (if best.key then Text.now(best.key) else nil)
+			at = best.p
+		else
+			-- over no symbol: the hunting ground under the pointer
+			for _, area in areaHints do
+				if q.X >= area.a1.X and q.X <= area.a2.X and q.Y >= area.a1.Y and q.Y <= area.a2.Y then
+					text = Text.now("area.label", { name = Text.now(area.key), range = area.range })
+					break
+				end
+			end
+		end
+		if not text or text == "" then
+			hideHint()
+			return
+		end
+		local offset = turned(at - playerPixel, holder.Rotation)
+		local y = SIZE / 2 + offset.Y
+		local below = y < 34 -- no room above near the disc's top
+		hint.AnchorPoint = Vector2.new(0.5, if below then 0 else 1)
+		hint.Position = UDim2.fromOffset(CX + offset.X, CY - SIZE / 2 + y + (if below then 14 else -14))
+		hint.Text = text
+		hint.Visible = true
+	end
+
+	-- merge 2026-12-16: the audit's disc (wheel zoom, symbol hints) in HUD R02's medallion (under the rim's centre)
+	disc = scope:New("CanvasGroup")({
+		Name = "Disc",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(CX, CY),
+		Size = UDim2.fromOffset(SIZE, SIZE),
+		ZIndex = 2,
+		BackgroundColor3 = scope:Computed(function(use): Color3
+			local map = Maps.get(use(mapId) or "")
+			return MapSketch.background(if map then map.biome else "grass")
+		end),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			holder,
+			-- S25: click / tap = the world map, centred on the player. Audit P5 / P8: the wheel over it zooms, the
+			-- pointer over it names the symbol beneath (worked out from the drawing, so the button may stay on top).
+			scope:New("TextButton")({
+				Name = "OpenMap",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Text = "",
+				ZIndex = 9,
+				[OnEvent("Activated")] = function()
+					hideHint()
+					NavTarget.MapFocus:set({ zoom = 2 })
+					props.ShowWindow("map")
+				end,
+				[OnEvent("InputChanged")] = function(input: InputObject)
+					if input.UserInputType == Enum.UserInputType.MouseWheel then
+						setZoom(Fusion.peek(zoomIndex) + (if input.Position.Z > 0 then 1 else -1))
+					elseif input.UserInputType == Enum.UserInputType.MouseMovement then
+						hintAt(Vector2.new(input.Position.X, input.Position.Y))
+					end
+				end,
+				[OnEvent("MouseLeave")] = hideHint,
+			}),
+			scope:New("TextLabel")({
+				Name = "Player",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(22, 22),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					return if UiArtState.ready(use, PLAYER_ART) then "" else "▲"
+				end),
+				TextScaled = true,
+				TextColor3 = Theme.Iron.Link,
+				TextStrokeTransparency = 0,
+				Rotation = arrowRotation,
+				ZIndex = 10,
+				-- S119: the player silhouette (turns with the label) once loaded.
+				[Children] = ArtIcon.Image(scope, { Key = PLAYER_ART, Tint = Theme.Iron.Link, ZIndex = 10 }),
+			}),
+		},
+	}) :: Frame
+
 	local root = scope:New("Frame")({
 		Name = "Minimap",
 		Position = props.Position,
@@ -1152,6 +1856,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end,
 		[OnEvent("MouseLeave")] = function()
 			hovered:set(false)
+			hideHint()
 		end,
 		Size = UDim2.fromOffset(FRAME_W, FRAME_H),
 		BackgroundTransparency = 1,
@@ -1179,50 +1884,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 					ticks :: any,
 				},
 			}),
-			scope:New("CanvasGroup")({
-				Name = "Disc",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromOffset(CX, CY),
-				Size = UDim2.fromOffset(SIZE, SIZE),
-				ZIndex = 2,
-				BackgroundColor3 = scope:Computed(function(use): Color3
-					local map = Maps.get(use(mapId) or "")
-					return MapSketch.background(if map then map.biome else "grass")
-				end),
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					holder,
-					-- S25: click / tap = the world map, centred on the player.
-					scope:New("TextButton")({
-						Name = "OpenMap",
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Text = "",
-						ZIndex = 9,
-						[OnEvent("Activated")] = function()
-							NavTarget.MapFocus:set({ zoom = 2 })
-							props.ShowWindow("map")
-						end,
-					}),
-					scope:New("TextLabel")({
-						Name = "Player",
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.5),
-						Size = UDim2.fromOffset(22, 22),
-						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							return if UiArtState.ready(use, PLAYER_ART) then "" else "▲"
-						end),
-						TextScaled = true,
-						TextColor3 = Theme.Iron.Link,
-						TextStrokeTransparency = 0,
-						Rotation = arrowRotation,
-						ZIndex = 10,
-						-- S119: the player silhouette (turns with the label) once loaded.
-						[Children] = ArtIcon.Image(scope, { Key = PLAYER_ART, Tint = Theme.Iron.Link, ZIndex = 10 }),
-					}),
-				},
-			}),
+			disc,
 			-- HUD R02: the thin brass line where the disc meets the rim, the rivets and the shield on the rim
 			scope:New("Frame")({
 				Name = "Medallion",
@@ -1278,6 +1940,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			-- outside one, the map's or the zone's name; HUD R02: on a plate with a level chip, the clock beside it
 			clock,
 			plate,
+			hint, -- audit P8: the name of the symbol under the pointer
 		},
 	}) :: Frame
 	-- UI plan phase 2 (Studio audit 2026-10-31): the caption steps out of sight while an open window covers the minimap
@@ -1285,6 +1948,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local covered = HudCover.covered(scope, root)
 	scope:Observer(covered):onBind(function()
 		labelsCovered:set(Fusion.peek(covered))
+		if Fusion.peek(covered) then
+			hideHint()
+		end
 	end)
 	return root
 end

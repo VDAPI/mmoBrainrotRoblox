@@ -7,6 +7,7 @@
 -- with a lamp-hot centre that glows while hovered and grows while held; `ShowValue` puts the value in a box on the
 -- right (`Format` writes it, default the number; e.g. "80%"). `OnRelease` runs once when the finger / button lets go
 -- (send the setting then, not on every step: SetSetting is limited to 2/s, DECYZJE W28).
+-- Audit R01 (ustawienia P2): `OnRelease` after a press on the track ends (the volume sliders save then).
 --
 --   Slider(scope, { Value = notch, Min = -10, Max = 10, Mid = 0, OnChange = function(n) ... end })
 --   Slider(scope, { Value = volume, Min = 0, Max = 100, ShowValue = true, Ticks = true,
@@ -273,7 +274,7 @@ local function Slider(scope: Scope, props: Props): Instance
 	table.insert(
 		scope,
 		UserInputService.InputEnded:Connect(function(input: InputObject)
-			if input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1) then
 				release()
 			end
 		end)

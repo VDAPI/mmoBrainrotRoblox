@@ -90,6 +90,9 @@ function PremiumController.Init(registry)
 					PremiumController.OpenShop(tab or "currency")
 				end,
 				OpenLook = PremiumController.OpenLook, -- S132
+				OpenPet = function() -- owner 2026-12-15: the pet window
+					WindowManager.Open("pet")
+				end,
 				-- S154: the weapon looks tab leads to the blacksmith (NpcController looked up when used)
 				GuideToSmith = function()
 					WindowManager.Close("wardrobe")

@@ -63,6 +63,7 @@ HudBar.GROUP_OF = table.freeze({
 	season = "rewards",
 	login = "rewards",
 	vip = "rewards",
+	vipRecall = "rewards",
 	whatsnew = "rewards",
 } :: { [string]: string })
 

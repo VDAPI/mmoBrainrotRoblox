@@ -38,6 +38,7 @@ local Workspace = game:GetService("Workspace")
 local AreaProfiles = require(Shared.Data.AreaProfiles)
 local BasicBlow = require(Shared.Logic.BasicBlow)
 local BossMechanics = require(Shared.Logic.BossMechanics)
+local Bosses = require(Shared.Data.Bosses)
 local ChaseTest = require(Shared.Logic.ChaseTest)
 local Combat = require(Shared.Data.Combat)
 local Leash = require(Shared.Logic.Leash)
@@ -118,6 +119,8 @@ export type Monster = typeof(setmetatable(
 		threat: { [Player]: number },
 		damageBy: { [Player]: number },
 		invulnerable: boolean,
+		-- audit lochy 2026-12-15: the hits of players are multiplied by this (nil = 1; a boss script sets it)
+		damageTakenMul: number?,
 		nextAttack: number,
 		nextAbility: number,
 		nextWander: number,
@@ -217,6 +220,9 @@ export type Monster = typeof(setmetatable(
 		dashSpeed: number,
 		dashUntil: number,
 		dashOn: boolean,
+		-- Hunter A P6d (Decoy): the point it goes for instead of its target and until when (os.clock); nil = none
+		decoyAt: Vector3?,
+		decoyUntil: number?,
 	},
 	Monster
 ))
@@ -271,7 +277,8 @@ function Monster.new(
 	model.Parent = parent
 	root:SetNetworkOwner(nil)
 
-	local ability = if variant == "elite2" and def.ability then MonsterAbilities.get(def.ability) else nil
+	-- elites audit 2026-12-15 (P3): an Elite fights as its kind too (its ability, weaker than its Elite II's)
+	local ability = MonsterAbilities.own(def.ability, variant)
 
 	local self = setmetatable({
 		def = def,
@@ -564,6 +571,8 @@ local agents: { [string]: { [string]: any } } = {}
 local pathBucket = Pursuit.newBucket(Combat :: any, os.clock())
 local WATER_COST = 10
 local WAYPOINT_SPACING = 6
+-- Hunter A P6d (Decoy): studs from the decoy where a monster stops and waits
+local DECOY_REACH = 3
 
 local function agentOf(self: Monster): { [string]: any }
 	local size = self.root.Size
@@ -924,6 +933,11 @@ end
 
 -- S157: whether `player` is over the monster's level cap (Logic/LevelLock; no cap = never).
 local function lockedFor(self: Monster, player: Player?): boolean
+	-- start-R02: a raid goblin of a new character's first minutes (server/TutorialRaid) is its owner's only
+	local owner = self.model:GetAttribute("RaidOwner")
+	if owner ~= nil and player ~= nil and player.UserId ~= owner then
+		return true
+	end
 	local cap = self.capLevel
 	if cap == nil or player == nil then
 		return false
@@ -1269,6 +1283,12 @@ end
 
 -- S63: after a Concussion stun the monster strikes at the earliest `share` of its interval later (like stepCast);
 -- a stun alone never moves nextAttack (Step returns early), so it would strike right after the stun.
+-- Kapłan A (pakiet J, Ill Omen on a boss or Elite II): breaks the regular blow being wound up; no stun, a cast or a
+-- boss mechanic goes on.
+function Monster.BreakBlow(self: Monster)
+	self.windToken += 1
+end
+
 function Monster.DelayAttack(self: Monster, stunSeconds: number, share: number)
 	self.nextAttack = math.max(self.nextAttack, os.clock() + stunSeconds + attackInterval(self) * share)
 end
@@ -1518,8 +1538,9 @@ local function stepChase(self: Monster, now: number)
 		return
 	end
 
-	-- Do not follow players into safe zones.
-	if self.ctx.isSafePosition(targetPosition) then
+	-- Do not follow players into safe zones (start-R02: a raid goblin of a new character's first minutes fights in the
+	-- city, server/TutorialRaid; it only ever targets its owner).
+	if self.ctx.isSafePosition(targetPosition) and self.model:GetAttribute("RaidOwner") == nil then
 		self.threat[target] = nil
 		return
 	end
@@ -1569,12 +1590,11 @@ local function stepCast(self: Monster, now: number)
 		end
 		self.lastCast = now -- S134e: the kit's globalGap counts from here
 		self.nextAttack = now + attackInterval(self) * 0.5
-		-- S134c: a shared blow is split by everyone inside; nobody inside = missAll on every fighter (CombatService)
-		local split = if ability.mechanic == "split" then ability.split else nil
-		local opts = if split
+		-- S134c: a shared blow; 2026-12-15 the golden circle rule of every boss (Data/Bosses.SPLIT, CombatService)
+		local opts = if ability.mechanic == "split"
 			then {
 				split = true,
-				missAll = split.missAll,
+				splitRule = Bosses.SPLIT,
 				fighters = if self.fighters then self.fighters() else {},
 			}
 			else nil
@@ -1656,6 +1676,22 @@ function Monster.Step(self: Monster, now: number)
 	end
 	local dt = math.min(now - self.lastStep, 1)
 	self.lastStep = now
+	-- Hunter A P6d (Decoy): a chasing monster walks to the decoy and waits there (no blows) until it runs out
+	local decoy = self.decoyAt
+	if decoy and state == "chase" then
+		if now < (self.decoyUntil or 0) then
+			if distanceFlat(self.root.Position, decoy) > DECOY_REACH then
+				steerTo(self, decoy)
+			else
+				stop(self)
+			end
+			resetProgress(self, now) -- walking to the decoy is no stalling
+			self.ctx.moved(self)
+			return
+		end
+		self.decoyAt = nil
+		self.decoyUntil = nil
+	end
 	if state == "idle" then
 		regenerate(self, now, dt)
 		stepIdle(self, now)
@@ -1667,6 +1703,17 @@ function Monster.Step(self: Monster, now: number)
 		stepReturn(self, now)
 	end
 	self.ctx.moved(self)
+end
+
+-- Hunter A P6d (Decoy, HunterRules.Scout): for `seconds` the monster, while it chases, goes for the ground point `at`
+-- instead of its target (no blows; casts already started finish). Bosses never take the bait. False when refused.
+function Monster.Decoy(self: Monster, at: Vector3, seconds: number): boolean
+	if self.isBoss or self.state == "dead" or seconds <= 0 then
+		return false
+	end
+	self.decoyAt = at
+	self.decoyUntil = os.clock() + seconds
+	return true
 end
 
 -- S162e: whether its blow or shot reaches a target whose root is at `targetPosition` now (the chase test's "caught").

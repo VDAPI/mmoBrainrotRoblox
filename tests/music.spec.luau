@@ -69,6 +69,18 @@ describe("Music (owner 2026-12-08)", function()
 		expect(MusicPick.same({}, {})).toBe(true)
 	end)
 
+	it("a boss's own track plays once its file has an id (audit lochy 2026-12-15)", function()
+		local fight: MusicPick.Situation =
+			{ phase = "playing", map = "dungeon_ashen", bossFight = true, bossId = "azgor" }
+		fight.ids = {}
+		expect(MusicPick.pick(fight).track).toBe("boss")
+		fight.ids = { vs_music_boss_azgor = "rbxassetid://7" }
+		expect(MusicPick.pick(fight).track).toBe("boss_azgor")
+		for bossId, track in Music.BY_BOSS do
+			expect({ bossId, Music.tracks[track] ~= nil }).toEqual({ bossId, true })
+		end
+	end)
+
 	it("a track without an uploaded id is silence", function()
 		expect(Music.idOf("city", {})).toBe(nil)
 		expect(Music.idOf("city", { vs_music_city = "rbxassetid://5" })).toBe("rbxassetid://5")

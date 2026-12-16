@@ -24,6 +24,12 @@
 -- false: only a history entry, no counters, no tokens, no announcement; `opts.direct` on the Ristalle when the
 -- tournament already holds the sand), ForceWin (admin /tourney win), CanFight and AddQueueGuard (a player of a local
 -- bracket stays out of the queue). TourneyService takes nothing else.
+-- Audit arena_mecz 2026-12-15 (owner: "akceptuję wszystkie zmiany"): the "Match over" card (Hud/ArenaResult) reads the
+-- match branch, so a match with a card gets no result or token toasts here (applyFor writes `rating` beside `tokens`);
+-- ArenaAgain = back and straight into the same mode's queue (this server: Match.release then Join; an arena server:
+-- Arena/ArenaHost sends the mode home in TeleportData.arenaAgain and backFromArena joins); ArenaReturnNow works on this
+-- server too (Match.release); ArenaSurrender (Logic/ArenaEnd.canSurrender) = a loss without tokens like leaving; the
+-- queue's "usually about N min" (Logic/ArenaWait from this server's offers, `arenaLive.queue.typical` / `wide`).
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -42,6 +48,7 @@ local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
 local ArenaRules = require(Shared.Logic.ArenaRules)
+local ArenaWait = require(Shared.Logic.ArenaWait) -- 2026-12-15 arena_mecz_wdr
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local Elo = require(Shared.Logic.Elo)
@@ -66,6 +73,8 @@ local UseGuards = require(script.Parent.Parent.UseGuards)
 local Venues = require(script.Parent.Parent.Arena.Venues)
 
 local log = Log.new("ArenaService")
+
+local AGAIN_DELAY = 2 -- s after the return from an arena server before "Again" joins (the character settles in)
 
 local ArenaService = {
 	Name = "ArenaService",
@@ -112,6 +121,7 @@ local EntityService: any
 local SkillService: any
 local PotionService: any
 local BlessingService: any
+local PetService: any -- owner 2026-12-15: the pet only looks in a match (registry.Get, no Deps: it needs no order)
 local PartyService: any
 local PvpService: any
 local ZoneService: any
@@ -160,6 +170,7 @@ local teamParty: { [string]: number } = {} -- S128: team ticket key -> the id of
 local shopBusy: { [Player]: boolean } = {} -- S128: one arena shop purchase at a time
 local settling: { [Player]: boolean } = {} -- S128: a season reward on its way
 local queueGuards: { (player: Player) -> string? } = {} -- S130: other services keep a player out of the queue
+local waits = ArenaWait.new() -- audit 2026-12-15 (P5): how long this server's offers waited, by mode
 
 -- The first refusal of a queue guard (S130 TourneyService: a player of a local bracket), nil = none.
 local function guardReason(player: Player): string?
@@ -287,6 +298,7 @@ local function publishQueue(player: Player)
 		end
 		members = list
 	end
+	local waited = serverNow() - q.ticket.joinedAt
 	setLive(player, "queue", {
 		mode = q.ticket.mode,
 		bracket = q.ticket.bracket,
@@ -296,7 +308,15 @@ local function publishQueue(player: Player)
 		waiting = waiting,
 		window = if info then info.window else nil,
 		waitingLocal = if info then info.waitingLocal else nil,
+		-- audit 2026-12-15 (P5): "usually about N min" (s), and "searching wider" in the global queue
+		typical = math.floor(ArenaWait.estimate(waits, q.ticket.mode, serverNow())),
+		wide = if info and info.window and ArenaWait.wide(waited) then true else nil,
 	})
+end
+
+-- Audit 2026-12-15 (P5): a ticket became an offer: how long it waited counts for the queue's usual time.
+local function recordWait(ticket: ArenaRules.Ticket)
+	ArenaWait.record(waits, ticket.mode, serverNow() - ticket.joinedAt, serverNow())
 end
 
 -- S128: the other players that wait on the same team ticket.
@@ -400,7 +420,7 @@ function ArenaService.AddTokens(
 	player: Player,
 	gain: number,
 	reasonKey: string?,
-	opts: { uncapped: boolean? }?
+	opts: { uncapped: boolean?, quiet: boolean? }?
 ): number?
 	local char = character(player)
 	if not char or type(char.arena) ~= "table" then
@@ -409,11 +429,15 @@ function ArenaService.AddTokens(
 	local n = math.max(0, math.floor(gain))
 	local new, balance = ArenaRules.addTokens(char.arena, n, Clock.now(), opts)
 	PlayerStateService.Set(player, { "character", "arena" }, new)
+	-- 2026-12-15 arena_mecz_wdr: `opts.quiet` = the "Match over" card shows the gain and its reason (no toasts)
+	local quiet = opts ~= nil and opts.quiet == true
 	if n > 0 then
 		Analytics.custom(player, "ArenaTokens", n)
-		toast(player, "arena.tokens.gain", { n = n }, "success")
+		if not quiet then
+			toast(player, "arena.tokens.gain", { n = n }, "success")
+		end
 	end
-	if reasonKey then
+	if reasonKey and not quiet then
 		toast(player, reasonKey, nil, if n > 0 then "info" else "warning")
 	end
 	return balance
@@ -731,6 +755,7 @@ local function applyFor(
 	local now = Clock.now()
 	-- S128: the day's matches before this one (applyResult counts this one) and the week's tokens so far
 	local dailyBefore = ArenaRules.dailyCount(char.arena, Time.dayNumber(now))
+	local ratingBefore = ArenaRules.ratingOf(char.arena, mode)
 	local new, info = ArenaRules.applyResult(char.arena, {
 		mode = mode,
 		season = ArenaRules.seasonOf(now),
@@ -749,30 +774,50 @@ local function applyFor(
 		tourney = spec.origin == "tournament", -- S130: a history entry only
 	})
 	PlayerStateService.Set(player, { "character", "arena" }, new)
-	if info.rated then
+	-- 2026-12-15 arena_ranking_wdr (audit P4): the board (and so the Hall of Fame) from the seasonMinPlayed-th rated
+	-- match of the mode, the rule of the season rewards
+	if info.rated and ArenaRules.onBoard(new, mode) then
 		submitBoard(player, char, key, mode, ArenaRules.ratingOf(new, mode))
+	end
+	-- audit 2026-12-15 (P1): the "Match over" card of this match shows the result, the rating and the tokens itself
+	local live = PlayerStateService.Get(player, { "arenaLive", "match" })
+	local card = forcedScore == nil and spec.origin ~= "tournament" and type(live) == "table" and live.id == spec.id
+	if card then
+		PlayerStateService.Set(player, { "arenaLive", "match", "rating" }, {
+			before = ratingBefore,
+			after = ArenaRules.ratingOf(new, mode),
+			delta = info.delta,
+			rated = info.rated,
+		})
 	end
 	-- the daily and weekly duel objectives count ranked matches too (DECYZJE S126)
 	-- S151: `arena` = a ranked match (achievements count it as an arena win, not a duel)
 	QuestEvents.fire(player, "duel", { won = score >= 1, arena = true })
 	if result.reason ~= "aborted" then
 		SeasonService.Add(player, "arena") -- S152: a played match (win or not), never an aborted one
+		if score >= 1 then
+			SeasonService.Add(player, "arenaWin") -- powroty 2026-12-15: the first win of the day and the challenges
+		end
 	end
 	local delta = if info.delta > 0 then `+{info.delta}` else tostring(info.delta)
 	local outcome: "win" | "loss" | "draw" = if score >= 1 then "win" elseif score <= 0 then "loss" else "draw"
 	if spec.origin == "tournament" then
 		-- S130: the bracket tells the result (TourneyService), no arena toast
 		return info
-	elseif not info.rated then
-		toast(player, "arena.result.unrated", nil, "info")
-	elseif mode.teamSize > 1 then
-		toast(player, "arena.result3.toast", { result = `@arena.result3.{outcome}`, delta = delta }, "info")
-	elseif score >= 1 then
-		toast(player, "arena.result.win", { delta = delta }, "success")
-	elseif score <= 0 then
-		toast(player, "arena.result.loss", { delta = delta }, "warning")
-	else
-		toast(player, "arena.result.draw", { delta = delta }, "info")
+	end
+	-- audit 2026-12-15: a match with the "Match over" card says its result there, not in a toast
+	if not card then
+		if not info.rated then
+			toast(player, "arena.result.unrated", nil, "info")
+		elseif mode.teamSize > 1 then
+			toast(player, "arena.result3.toast", { result = `@arena.result3.{outcome}`, delta = delta }, "info")
+		elseif score >= 1 then
+			toast(player, "arena.result.win", { delta = delta }, "success")
+		elseif score <= 0 then
+			toast(player, "arena.result.loss", { delta = delta }, "warning")
+		else
+			toast(player, "arena.result.draw", { delta = delta }, "info")
+		end
 	end
 	-- S128: Arena Tokens (DESIGN-17 §6); an aborted match (admin, a closing server) pays nothing
 	if result.reason ~= "aborted" then
@@ -785,10 +830,9 @@ local function applyFor(
 			result.forfeits[key] == true or forcedScore ~= nil
 		)
 		if spec.rated then
-			ArenaService.AddTokens(player, gain, why)
+			ArenaService.AddTokens(player, gain, why, if card then { quiet = true } else nil)
 		end
-		local live = PlayerStateService.Get(player, { "arenaLive", "match" })
-		if type(live) == "table" and live.id == spec.id then
+		if card then
 			PlayerStateService.Set(player, { "arenaLive", "match", "tokens" }, if spec.rated then gain else 0)
 			PlayerStateService.Set(player, { "arenaLive", "match", "tokensReason" }, if spec.rated then why else nil)
 		end
@@ -861,6 +905,7 @@ local function matchDeps(): Match.Deps
 		Skill = SkillService,
 		Stat = StatService,
 		Blessing = BlessingService,
+		Pet = PetService,
 		Travel = TravelService,
 		PlayerState = PlayerStateService,
 		Death = DeathService,
@@ -1309,6 +1354,11 @@ local function makeOffer(pairing: ArenaRules.Pairing, source: ArenaTypes.PairSou
 		combat = {},
 	}
 	offers[offer.id] = offer
+	for _, list in pairing.sides do
+		for _, ticket in list do
+			recordWait(ticket)
+		end
+	end
 	for _, player in players do
 		queued[player] = nil
 		publishQueue(player)
@@ -1411,6 +1461,86 @@ local function queueTick()
 	end
 end
 
+-- The end of a match (audit arena_mecz 2026-12-15) ----------------------------------------------------------------------
+
+-- The args of a refusal toasted on the server (the client's ArenaController.ErrorText adds the same).
+local function errorArgs(player: Player): { [string]: any }
+	local key = keyOf(player)
+	local untilAt = if key then penalties[key] else nil
+	return { level = Arena.MIN_LEVEL, time = Time.format(math.max(0, (untilAt or 0) - serverNow())) }
+end
+
+-- "Return now" on this server: the fighter of a finished match goes back now (Match.release).
+local function releaseNow(player: Player): (boolean, string?)
+	local match = byPlayer[player]
+	if not match or match.phase ~= "done" or not match:release(player) then
+		return false, "arena.net.error.notHere"
+	end
+	if byPlayer[player] == match then
+		byPlayer[player] = nil
+	end
+	return true, nil
+end
+
+-- P2 "Again": back from the finished match and straight into the queue of the same mode, by the usual rules (the
+-- penalty, the level, a party team's leader). On an arena server the way home carries the mode (ArenaHost.again).
+local function again(player: Player): (boolean, string?)
+	if ServerMode.get() == "arena" then
+		return ArenaHost.again(player)
+	end
+	local match = byPlayer[player]
+	if not ServerMode.isWorld() or not match or match.phase ~= "done" or match.spec.origin == "tournament" then
+		return false, "arena.again.notNow"
+	end
+	local modeId = match.spec.mode
+	match:release(player)
+	if byPlayer[player] == match then
+		byPlayer[player] = nil
+	end
+	return ArenaService.Join(player, modeId)
+end
+
+-- P4 "Surrender" (Logic/ArenaEnd.canSurrender): a loss without tokens, like leaving. A 1v1 match (or the last fighter
+-- of a side) ends at once with the usual card; a team fighter giving up alone gets its loss now and goes back at once.
+local function surrender(player: Player): (boolean, string?)
+	local match = byPlayer[player]
+	local key = keyOf(player)
+	-- a tournament match has its own way out (TourneyLeave, a walkover)
+	if not match or not key or match.spec.origin == "tournament" then
+		return false, "arena.surrender.notNow"
+	end
+	local why, ended = match:surrender(player)
+	if why then
+		return false, why
+	end
+	if ended then
+		return true, nil
+	end
+	local spec = match.spec
+	local side = sideOfKey(spec, key)
+	if side then
+		local forfeit: ArenaRules.MatchResult = {
+			winner = if #spec.sides == 2 then 3 - side else nil,
+			score = table.clone(match.score),
+			rounds = match.round,
+			reason = "forfeit",
+			forfeits = { [key] = true },
+		}
+		local ok, err = pcall(applyFor, player, spec, forfeit, 0)
+		if not ok then
+			log:error("arena loss on surrender failed for %s: %s", player.Name, tostring(err))
+		end
+	end
+	match:release(player)
+	if byPlayer[player] == match then
+		byPlayer[player] = nil
+	end
+	if ServerMode.get() == "arena" then
+		ArenaHost.sendHome(player, "arena.surrender.done")
+	end
+	return true, nil
+end
+
 -- Spectating and status ---------------------------------------------------------------------------------------------
 
 local seat = 0
@@ -1426,10 +1556,7 @@ local function sandFight(): (string?, { string }?)
 			return "arena", flat
 		end
 	end
-	local duel = DuelService.Fighters()
-	if duel then
-		return "duel", duel
-	end
+	-- 2026-12-15 pvp_pojedynek: duels happen in place (DuelService), never on the sand
 	return nil, nil
 end
 
@@ -1736,20 +1863,23 @@ local function settleSeason(player: Player)
 		local copy = ArenaRules.copy(char.arena)
 		local last = copy.last :: Types.ArenaSeasonSummary
 		last.rewarded = true
-		copy.titles[reward.tier] = reward.season
+		-- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): a title from Silver up; Bronze gives tokens (outside
+		-- the week's cap, like the event rewards)
+		if reward.title then
+			copy.titles[reward.tier] = reward.season
+		end
+		if reward.tokens > 0 then
+			copy = ArenaRules.addTokens(copy, reward.tokens, Clock.now(), { uncapped = true })
+		end
 		copy.pendingReward = { season = reward.season, tier = reward.tier, shards = reward.shards }
+		-- audit P6: the "End of season" card (ArenaSeasonCard) instead of a toast, until the player closes it
+		copy.card = reward.season
 		PlayerStateService.Set(player, { "character", "arena" }, copy)
 		DataService.Save(player)
 		TitleService.Refresh(player)
 		for _, id in reward.cosmetics do
 			CosmeticService.Grant(player, id)
 		end
-		toast(
-			player,
-			"arena.season.rewarded",
-			{ season = seasonText(reward.season), tier = `@arena.tier.{reward.tier}` },
-			"success"
-		)
 		Analytics.custom(player, `ArenaSeasonReward_{reward.tier}`, 1)
 	end
 	sendPending(player)
@@ -1916,6 +2046,7 @@ function ArenaService.Init(registry)
 	SkillService = registry.Get("SkillService")
 	PotionService = registry.Get("PotionService")
 	BlessingService = registry.Get("BlessingService")
+	PetService = registry.Get("PetService")
 	PartyService = registry.Get("PartyService")
 	PvpService = registry.Get("PvpService")
 	ZoneService = registry.Get("ZoneService")
@@ -2008,6 +2139,19 @@ local function backFromArena(player: Player)
 	if tp.team == true and PartyService.Get(player) == nil then
 		toast(player, "arena.team.partyLost", nil, "warning")
 	end
+	-- audit 2026-12-15 (P2): "Again" on the arena server: straight into the queue of the same mode
+	local againMode = if type(tp.arenaAgain) == "string" and Arena.MODES[tp.arenaAgain] then tp.arenaAgain else nil
+	if againMode then
+		task.delay(AGAIN_DELAY, function()
+			if player.Parent ~= Players or not character(player) then
+				return
+			end
+			local joined, err = ArenaService.Join(player, againMode)
+			if not joined and err then
+				toast(player, err, errorArgs(player), "warning")
+			end
+		end)
+	end
 end
 
 local function startMatchmaker()
@@ -2020,6 +2164,10 @@ local function startMatchmaker()
 		toast = toast,
 		setLive = setLive,
 		offered = function(player: Player)
+			local q = queued[player]
+			if q and q.ticket.entrant.key == keyOf(player) then
+				recordWait(q.ticket) -- audit 2026-12-15 (P5): once per ticket (its own player, not each team member)
+			end
 			queued[player] = nil
 			publishQueue(player)
 		end,
@@ -2077,8 +2225,13 @@ function ArenaService.Start()
 		setLive = setLive,
 	})
 	Net.Handle("ArenaReturnNow", function(player: Player)
-		return ArenaHost.returnNow(player)
+		if ServerMode.get() == "arena" then
+			return ArenaHost.returnNow(player)
+		end
+		return releaseNow(player) -- audit 2026-12-15: this server's matches wait 8 s too
 	end)
+	Net.Handle("ArenaAgain", again) -- 2026-12-15 arena_mecz_wdr
+	Net.Handle("ArenaSurrender", surrender)
 
 	local mode = ServerMode.get()
 	if mode == "world" then
@@ -2130,6 +2283,20 @@ function ArenaService.Start()
 	Net.Handle("ArenaSpectate", spectate)
 	Net.Handle("ArenaStatus", status)
 	-- S128: the arena shop at the Arena Master (one purchase at a time)
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the "End of season" card was closed (only the season it shows)
+	Net.Handle("ArenaSeasonCardSeen", function(player: Player, season: string): (boolean, string?)
+		local char = character(player)
+		if not char or type(char.arena) ~= "table" or char.arena.card == nil then
+			return true, nil
+		end
+		if type(season) ~= "string" or char.arena.card ~= season then
+			return false, "error.badRequest"
+		end
+		local copy = ArenaRules.copy(char.arena)
+		copy.card = nil
+		PlayerStateService.Set(player, { "character", "arena" }, copy)
+		return true, nil
+	end)
 	Net.Handle("ArenaShopBuy", function(player: Player, key: string): (boolean, string?)
 		if shopBusy[player] then
 			return false, "error.busy"

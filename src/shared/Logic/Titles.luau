@@ -1,10 +1,12 @@
 --!strict
 -- Which titles a character has unlocked (pure; DESIGN §4, S16).
 -- S59 (ROZWOJ 3.2): path titles (req.kind "mainPath") are unlocked while the active set's main path is their path;
--- character.title nil = never chose (the main path title shows), Titles.NONE = the player hid the title. S138
--- (DESIGN-18 §7): the "main path" is the leading direction (Logic/Paths.mainOf: the most ranks, at least
--- MAIN_MIN_POINTS); when it changes the old title locks and a chosen one falls back as before. Every
--- function takes an optional title list (tests); default Data/Titles.
+-- character.title nil = never chose (powroty/tytuly 2026-12-15: no title shows; the main path title before),
+-- Titles.NONE = the player hid the title. S138 (DESIGN-18 §7): the "main path" is the leading direction
+-- (Logic/Paths.mainOf: the most ranks, at least MAIN_MIN_POINTS); when it changes the old title locks and a chosen one
+-- stops showing. Every function takes an optional title list (tests); default Data/Titles.
+-- powroty/tytuly 2026-12-15: the catalog of every title (Titles.catalog, locked ones too), the rarity (Titles.Rarity,
+-- Titles.decorate) and the "where from" line with names (Titles.sourceOf).
 -- S121: an optional account context as the last argument; the VIP title (req.kind "vip") is unlocked only with
 -- ctx.vip == true, so every call without a context keeps the VIP title locked.
 -- S123: bought titles (req.kind "cosmetic") are unlocked only with ctx.owned[req.id] == true (the account owns the
@@ -13,9 +15,20 @@
 -- (ctx.now, default Util/Clock.now(): the server clock with the /time offset on both sides).
 -- S151: achievement titles (req.kind "achievement") are unlocked when the achievement is done: a character achievement
 -- in character.ach.done, an account one in ctx.ach (account.ach.done, Titles.contextOf).
+-- Q-poboczne (2026-12-15): side arc titles (req.kind "sideArc", the flagship's endings by character.quests.said) and
+-- region titles (req.kind "sideRegion") from character.quests.side.done.
+-- powroty/bestiariusz 2026-12-15: bestiary titles (req.kind "bestiary") are unlocked while every entry of the region
+-- (or, without a region, of every region) is mastered in the character's bestiary (Logic/Bestiary, character.ach.b);
+-- they do not wait for the paused achievements.
 
+local Bestiary = require("./Bestiary")
+local BestiaryData = require("../Data/Bestiary")
 local Clock = require("../Util/Clock")
+local Locale = require("../Util/Locale")
+local Main = require("../Data/Quests/Main")
+local PathData = require("../Data/Paths")
 local Paths = require("./Paths")
+local Side = require("../Data/Quests/Side")
 local TitleData = require("../Data/Titles")
 
 type TitleDef = TitleData.TitleDef
@@ -72,8 +85,60 @@ function Titles.arenaSeason(character: any, tier: string): string?
 	return if type(season) == "string" and season ~= "" then season else nil
 end
 
+-- Q-poboczne (2026-12-15): whether every quest of a side arc is done (character.quests.side.done; partial data tolerated).
+local function arcDone(character: any, arc: string): boolean
+	local quests = if type(character) == "table" then character.quests else nil
+	local side = if type(quests) == "table" then quests.side else nil
+	local done = if type(side) == "table" then side.done else nil
+	local list = Side.byArc[arc]
+	if type(done) ~= "table" or list == nil or #list == 0 then
+		return false
+	end
+	for _, quest in list do
+		if not done[quest.id] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Q-poboczne: the answer saved for a quest (character.quests.said), nil when none.
+local function saidOf(character: any, questId: string): string?
+	local quests = if type(character) == "table" then character.quests else nil
+	local said = if type(quests) == "table" then quests.said else nil
+	local value = if type(said) == "table" then said[questId] else nil
+	return if type(value) == "string" then value else nil
+end
+
 local function meets(character: any, def: TitleDef, ctx: Context?): boolean
 	local req = def.req
+	if req.kind == "sideArc" then
+		if not arcDone(character, req.arc) then
+			return false
+		end
+		local said = req.said
+		if said then
+			local answer = saidOf(character, said.quest)
+			if said.is ~= nil and answer ~= said.is then
+				return false
+			end
+			if said.isNot ~= nil and answer == said.isNot then
+				return false
+			end
+		end
+		return true
+	elseif req.kind == "sideRegion" then
+		local arcs = Side.REGIONS[req.region]
+		if arcs == nil or #arcs == 0 then
+			return false
+		end
+		for _, arc in arcs do
+			if not arcDone(character, arc) then
+				return false
+			end
+		end
+		return true
+	end
 	if req.kind == "timed" then
 		local untilTs = Titles.timedUntil(character, def.id)
 		return untilTs ~= nil and untilTs > nowOf(ctx)
@@ -93,6 +158,12 @@ local function meets(character: any, def: TitleDef, ctx: Context?): boolean
 	elseif req.kind == "arenaSeason" then
 		-- S128: only the character (character.arena.titles[tier]); the account context stays as it is
 		return Titles.arenaSeason(character, req.tier) ~= nil
+	elseif req.kind == "bestiary" then
+		local branch = if type(character) == "table" then character.ach else nil
+		if req.region then
+			return Bestiary.regionComplete(branch, req.region)
+		end
+		return #Bestiary.completeRegions(branch) >= #BestiaryData.REGIONS
 	end
 	return progress(character, req.kind) >= (req :: any).value
 end
@@ -172,58 +243,147 @@ function Titles.unlocked(character: any, list: { TitleDef }?, ctx: Context?): { 
 	return result
 end
 
--- The title of the character's leading direction (nil without one or without its title).
-function Titles.pathTitle(character: any, list: { TitleDef }?): string?
-	local main = mainPathOf(character)
-	if main == nil then
+-- Owner 2026-10-21, powroty/tytuly 2026-12-15: the title to show is the chosen one while it is still unlocked, nothing
+-- otherwise (nil = never chose, Titles.NONE = hidden). The leading direction's title is no longer the default: a title
+-- over the head means the player picked it (characters that never chose lose the path title, a chosen one stays).
+function Titles.shown(character: any, list: { TitleDef }?, ctx: Context?): string?
+	local chosen = if type(character) == "table" then character.title else nil
+	if type(chosen) ~= "string" or chosen == Titles.NONE then
 		return nil
 	end
-	for _, def in list or TitleData.list do
-		local req = def.req
-		if req.kind == "mainPath" and req.path == main then
-			return def.id
+	return if Titles.isUnlocked(character, chosen, list, ctx) then chosen else nil
+end
+
+-- powroty/tytuly 2026-12-15: the four rarities, lowest first, and their order (1 common .. 4 legendary, 0 unknown).
+export type Rarity = TitleData.Rarity
+Titles.RARITIES = TitleData.RARITIES
+Titles.rank = TitleData.rank
+
+-- The text of a title's name as it is drawn: a legendary title between two ◆ (the nameplate, the catalog, the preview).
+function Titles.decorate(rarity: string?, name: string): string
+	return if rarity == "legendary" then `◆ {name} ◆` else name
+end
+
+-- A Localization key exists (an "@key" argument of a source line resolves only when it does).
+local function hasKey(key: string): boolean
+	return Locale.has(key, "en") and Locale.has(key, "pl")
+end
+
+-- The default "where from" line of a requirement: a key title.src.<kind> and its arguments; an argument "@key" is a
+-- Localization key itself (a quest, a path, an achievement, an arena tier).
+local function defaultSource(req: any): (string, { [string]: any }?)
+	local kind = req.kind
+	if kind == "level" or kind == "duelsWon" or kind == "pvpKills" then
+		return `title.src.{kind}`, { value = req.value }
+	elseif kind == "mainDone" then
+		local quest = Main.list[req.value]
+		return "title.src.mainDone", if quest then { quest = `@quest.{quest.id}.title` } else nil
+	elseif kind == "mainPath" then
+		local path = PathData.get(req.path)
+		return "title.src.mainPath", if path then { path = `@{path.nameKey}` } else nil
+	elseif kind == "arenaSeason" then
+		return "title.src.arenaSeason", { tier = `@arena.tier.{req.tier}` }
+	elseif kind == "achievement" then
+		return "title.src.achievement", { name = `@ach.{req.id}.name` }
+	end
+	return `title.src.{kind}`, nil
+end
+
+-- Owner 2026-10-21, powroty/tytuly 2026-12-15 (audit "osiagniecia" #13: "Za fabułę", "Za osiągnięcie" said nothing):
+-- where a title comes from, as a Localization key and its arguments: the title's own `source` (Data/Titles) or the
+-- default of its requirement ("Story: <quest>", "Deed: <achievement>", "Arena season: Gold", "Level 50"). An argument
+-- "@key" names a Localization key (UI/TitleText resolves it); when such a key is missing (an achievement that another
+-- system renamed) the line falls back to the plain title.src.<kind>.any, so no "{name}" ever shows.
+function Titles.sourceOf(def: TitleDef): (string, { [string]: any }?)
+	local key: string, args: { [string]: any }?
+	if def.source then
+		key, args = def.source.key, def.source.args
+	else
+		key, args = defaultSource(def.req)
+	end
+	if args then
+		for _, value in args do
+			if type(value) == "string" and string.sub(value, 1, 1) == "@" and not hasKey(string.sub(value, 2)) then
+				return `title.src.{def.req.kind}.any`, nil
+			end
+		end
+	elseif def.source == nil and string.find(Locale.T(key, nil, "en"), "{", 1, true) then
+		-- a default line with a placeholder and nothing to fill it (a quest index past the story)
+		return `title.src.{def.req.kind}.any`, nil
+	end
+	return key, args
+end
+
+-- A path title of another class never unlocks on this character, so its catalog leaves it out.
+local function forClass(def: TitleDef, class: string?): boolean
+	local req: any = def.req
+	if req.kind ~= "mainPath" or class == nil then
+		return true
+	end
+	local path = PathData.get(req.path)
+	return path == nil or path.class == class
+end
+
+-- powroty/tytuly 2026-12-15: a row of the title catalog.
+export type Entry = {
+	id: string,
+	rarity: Rarity,
+	unlocked: boolean,
+	current: boolean, -- the shown title (exactly one row, or none when no title shows)
+	bought: boolean, -- premium currency / VIP / paid track (marked in the catalog)
+	secret: boolean, -- locked and secret: the catalog hides its name and source
+	untilTs: number?, -- a timed title's end while it is unlocked
+}
+
+-- powroty/tytuly 2026-12-15 (audit "osiagniecia" §d.2): every title this character can ever wear, locked ones too:
+-- grouped by rarity (legendary first), inside a group the unlocked ones first, then the list order. Path titles of
+-- other classes are left out. New titles of other systems (their own block at the end of Data/Titles, with rarity and
+-- source) show up here by themselves.
+function Titles.catalog(character: any, list: { TitleDef }?, ctx: Context?): { Entry }
+	local shownId = Titles.shown(character, list, ctx)
+	local class = if type(character) == "table" and type(character.class) == "string" then character.class else nil
+	local out: { Entry } = {}
+	local order: { [string]: number } = {}
+	for index, def in list or TitleData.list do
+		local mine = forClass(def, class)
+		local unlocked: boolean = mine and type(character) == "table" and meets(character, def, ctx)
+		-- merge powroty/kronika: a legacy title (no longer earned) is listed only for whoever has it
+		local listed = mine and (def.legacy ~= true or meets(character, def, ctx))
+		if listed then
+			order[def.id] = index
+			table.insert(out, {
+				id = def.id,
+				rarity = def.rarity,
+				unlocked = unlocked,
+				current = def.id == shownId,
+				bought = def.bought == true,
+				secret = def.secret == true and not unlocked,
+				untilTs = if unlocked and def.req.kind == "timed" then Titles.timedUntil(character, def.id) else nil,
+			})
 		end
 	end
-	return nil
-end
-
--- The title to show: none when hidden, the chosen one while it is still unlocked, otherwise the leading direction's
--- title.
-function Titles.shown(character: any, list: { TitleDef }?, ctx: Context?): string?
-	local chosen = character.title
-	if chosen == Titles.NONE then
-		return nil
-	end
-	if type(chosen) == "string" and Titles.isUnlocked(character, chosen, list, ctx) then
-		return chosen
-	end
-	return Titles.pathTitle(character, list)
-end
-
--- Owner 2026-10-21 (the title list in the backpack window): where a title comes from, as a Localization key and its
--- arguments (title.src.<kind>; the thresholds of level / duel / PvP titles in the text).
-function Titles.sourceOf(def: TitleDef): (string, { [string]: any }?)
-	local req: any = def.req
-	if req.kind == "level" or req.kind == "duelsWon" or req.kind == "pvpKills" then
-		return `title.src.{req.kind}`, { value = req.value }
-	end
-	return `title.src.{req.kind}`, nil
-end
-
-export type Choice = { id: string?, current: boolean } -- id nil = "no title"
-
--- Owner 2026-10-21: the rows of the title list: "no title" first, then every unlocked title in display order; exactly
--- one row is `current` (the shown title, else "no title", as the nameplate draws it).
-function Titles.choices(character: any, list: { TitleDef }?, ctx: Context?): { Choice }
-	local shownId = if type(character) == "table" then Titles.shown(character, list, ctx) else nil
-	local out: { Choice } = { { id = nil, current = shownId == nil } }
-	if type(character) ~= "table" then
-		return out
-	end
-	for _, id in Titles.unlocked(character, list, ctx) do
-		table.insert(out, { id = id, current = id == shownId })
-	end
+	table.sort(out, function(a: Entry, b: Entry): boolean
+		local ra, rb = Titles.rank(a.rarity), Titles.rank(b.rarity)
+		if ra ~= rb then
+			return ra > rb
+		end
+		if a.unlocked ~= b.unlocked then
+			return a.unlocked
+		end
+		return order[a.id] < order[b.id]
+	end)
 	return out
+end
+
+-- How many entries of a catalog are unlocked, and how many there are ("14 / 55").
+function Titles.counts(entries: { Entry }): (number, number)
+	local have = 0
+	for _, entry in entries do
+		if entry.unlocked then
+			have += 1
+		end
+	end
+	return have, #entries
 end
 
 return Titles

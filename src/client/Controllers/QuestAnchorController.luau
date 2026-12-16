@@ -1530,23 +1530,40 @@ local function register(instance: Instance)
 			end
 		end)
 	end)
+	-- R01 znaczniki (P8, owner 2026-12-15): a gold diamond with "E" (the use key), always on top, to 60 studs; was a
+	-- 34 px glyph hidden by the terrain
 	local marker = Instance.new("BillboardGui")
 	marker.Name = "VaelthornQuestMarker"
-	marker.Size = UDim2.fromOffset(34, 34)
+	marker.Size = UDim2.fromOffset(44, 44)
 	marker.StudsOffsetWorldSpace = Vector3.new(0, 3, 0)
-	marker.MaxDistance = 90
+	marker.MaxDistance = 60
 	marker.LightInfluence = 0
-	marker.AlwaysOnTop = false
+	marker.AlwaysOnTop = true
 	marker.Enabled = false
 	marker.Adornee = instance
+	local diamond = Instance.new("Frame")
+	diamond.Name = "Diamond"
+	diamond.AnchorPoint = Vector2.new(0.5, 0.5)
+	diamond.Position = UDim2.fromScale(0.5, 0.5)
+	diamond.Size = UDim2.fromScale(0.66, 0.66)
+	diamond.Rotation = 45
+	diamond.BackgroundColor3 = Theme.Mark.Story
+	diamond.BorderSizePixel = 0
+	diamond.Parent = marker
+	local rim = Instance.new("UIStroke")
+	rim.Color = Theme.Shade
+	rim.Thickness = 2
+	rim.Parent = diamond
 	local glyph = Instance.new("TextLabel")
-	glyph.Size = UDim2.fromScale(1, 1)
+	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
+	glyph.Position = UDim2.fromScale(0.5, 0.5)
+	glyph.Size = UDim2.fromScale(0.5, 0.5)
 	glyph.BackgroundTransparency = 1
-	glyph.Text = "❖"
+	glyph.Text = "E"
 	glyph.TextScaled = true
 	glyph.FontFace = Theme.Fonts.BodyBold
-	glyph.TextColor3 = Theme.Brass.Bright
-	glyph.TextStrokeTransparency = 0.3
+	glyph.TextColor3 = Theme.MarkInk
+	glyph.ZIndex = 2
 	glyph.Parent = marker
 	marker.Parent = instance
 	anchors[id] = { id = id, part = instance, prompt = prompt, marker = marker, fx = nil, fxKind = nil }

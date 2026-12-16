@@ -197,7 +197,7 @@ cmd("character", "returning", {
 -- step, finish it
 cmd("character", "tutorial", {
 	enum("action", { "info", "reset", "step", "done" }),
-	enum("step", { "move", "quest", "backpack", "potion", "attack", "skill", "done" }, true),
+	enum("step", { "move", "quest", "attack", "skill", "loot", "equip", "done" }, true),
 })
 cmd("combat", "skillpreview", { str("id") })
 cmd("combat", "dummy", { int("level", 1, MAX_LEVEL, true) })
@@ -322,10 +322,11 @@ cmd("world", "npc", { ref("id", "npc", true) })
 cmd("world", "time", { str("seconds") })
 cmd("world", "daytime", { str("hour"), enum("mode", { "hold" }, true) })
 -- 2026-12-10 promo recordings: the camera plays Data/FilmShots by itself (a shot or a set, then the start delay in
--- seconds); also list, stop, and FilmController's own steps "prep <shot>" and "end" (Admin/Film)
+-- seconds); also list, stop, crew [stop], actors [n|line|stop] (PROMO-AKTORZY: server-driven stand-ins for other
+-- players, Admin/FilmActors) and FilmController's own steps "prep <shot>" and "end" (Admin/Film)
 cmd("world", "film", { str("what"), str("arg", true) })
 cmd("world", "nodes", { enum("action", { "respawn", "count" }) })
-cmd("world", "fish", { enum("action", { "auto" }) })
+cmd("world", "fish", { enum("action", { "auto", "shoal" }) })
 cmd("world", "maps", {})
 cmd("world", "rebuild", { ref("map", "map") }, { danger = true })
 -- W02: the asset kit (Data/Kit) on or off for this server, then the current map is rebuilt
@@ -449,7 +450,8 @@ cmd("monsters", "boss", { enum("action", { "reset", "spawn" }), ref("boss", "bos
 cmd("monsters", "readycheck", { enum("action", { "skip" }) })
 cmd("monsters", "phase", { int("phase", 1, 3) })
 -- S30: boss grind (personal roll pity counters, daily runs, simulation)
-cmd("monsters", "bosspity", { ref("boss", "boss", true), int("kills", 0, 100, true) })
+-- audit lochy-R01: `empty` sets the pity counters (kills without a Legendary / Mythic, no reset at midnight)
+cmd("monsters", "bosspity", { ref("boss", "boss", true), int("kills", 0, 100, true), int("empty", 0, 200, true) })
 cmd("monsters", "bossruns", { enum("action", { "reset" }), ref("boss", "boss", true) })
 cmd("monsters", "bosssim", { ref("boss", "boss"), int("n", 1, 100000, true, "1000") })
 -- S97: the personal mount / mount skin roll of a boss on a fresh character (Logic/Mounts.rollBossDrop)
@@ -617,10 +619,12 @@ cmd(
 )
 cmd("economy", "autopotion", { enum("action", { "grant", "perm", "clear", "status" }), int("days", 1, 365, true, "1") })
 cmd("economy", "bless", { ref("id", "blessing", true) })
--- S100: the login reward streak of the caller's account (state, set, simulate days passing)
+-- S100 / powroty 2026-12-15: the Wanderer's Calendar of the caller's account (state, set, simulate days passing) and
+-- the account's day streak (the flame)
 cmd("economy", "login", {})
-cmd("economy", "loginset", { int("day", 0, 7), int("gap", 0, 30, true, "0") })
+cmd("economy", "loginset", { int("day", 0, 28), int("gap", 0, 30, true, "0") })
 cmd("economy", "loginnext", { int("days", 1, 30, true, "1") })
+cmd("economy", "streakset", { int("days", 0, 365) })
 -- S29: a blessing by line and tier, optionally with only `seconds` left (to see the last minute).
 cmd(
 	"economy",

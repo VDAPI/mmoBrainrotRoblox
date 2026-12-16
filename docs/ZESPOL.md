@@ -197,3 +197,19 @@ pod to: najpierw szkic połączeń i ścieżek, potem detal.
 12:13 właściciel wybrał jeden ciągły świat z przełęczami: plan i etapy S0–S6 w `docs/zespol/swiat/PLAN.md`.
 
 Każdy obszar to osobny wątek-Producent; Studio i Blender na PC dzielą się blokadą (§7).
+
+## 12. Model i wysiłek dobiera agent sam (właściciel 2026-12-15)
+
+Każdy, kto uruchamia agenta (Prowadzący, kierownik działu), dobiera model i poziom wysiłku do trudności zadania:
+w wywołaniu narzędzia Agent `model` (fable / opus / sonnet / haiku) i `effort` (low / medium / high / xhigh / max).
+Wątki mogą zmienić swój model i wysiłek tak samo. Domyślnie:
+
+| Rodzaj pracy | Model | Wysiłek |
+|---|---|---|
+| Przewodnik stylu, architektura, trudny błąd, którego nikt nie naprawił | opus / fable | max |
+| Dyrektorzy, krytyk, kierownik działu, projekt systemu, złożony kod | opus | high |
+| Typowy specjalista (model 3D, UI, VFX, teksty, balans, zwykły kod) | sonnet albo opus | medium–high |
+| Proste i mechaniczne (rendery wg skryptu, atlasy, przenosiny plików, raporty, wpisy) | haiku albo sonnet | low |
+
+Jeśli wersja nie przeszła krytyka dwa razy, następną robi mocniejszy model albo z wyższym wysiłkiem. Proste zadania
+nie dostają max: szkoda czasu i limitu.

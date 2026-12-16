@@ -676,7 +676,8 @@ T.describe("Skill pools: the Hunter's two pools (S144)", function()
 				local def: any = skill
 				T.expect({ skill.id, def.weapon }).toEqual({ skill.id, nil })
 			end
-			T.expect(onPath).toEqual({ drive = "scout" })
+			-- Hunter A: the direction skills Hunter's Snare (Trapper) and Dive (Falconer), skill nodes of P6a
+			T.expect(onPath).toEqual({ drive = "scout", huntersSnare = "trapper", falconDive = "scout" })
 		end
 	)
 

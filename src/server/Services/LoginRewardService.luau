@@ -1,9 +1,14 @@
 --!strict
--- Daily login reward (S100, docs/DESIGN-15.md §5): a 7-day streak per account in UTC days (account.login, read by
--- the client to show the window). The character in the world claims the day (ClaimLoginReward) and gets it scaled
--- by its level; day 7 adds a Unique / Heroic item for its level and class, bound to it. A full backpack never
--- blocks the claim: the whole reward goes as one parcel to that character (the mark is written first and undone
--- when the mail fails, like CodeService). The streak, the day and the contents come from Logic/LoginReward.
+-- Daily login reward: the Wanderer's Calendar (powroty/logowanie 2026-12-15; S100 had a 7-day streak). 28 fields per
+-- account in UTC days (account.login, read by the client for the entry card and the window); a break takes nothing
+-- away. The character in the world claims the field (ClaimLoginReward) and gets it scaled by its level; fields 7 / 14
+-- / 21 / 28 add a Unique / Heroic item for its level and class, bound to it, and 14 / 21 / 28 a cosmetic for the
+-- account (Logic/LoginReward.cosmeticFor: an owned one gives way to the next of its pool, all owned: the chest
+-- fallback's essence). The flame of the day streak adds gold (Logic/LoginReward.flamePct).
+-- The one owner of the account's day streak (Logic/DayStreak, account.dayStreak): every entry of a character into the
+-- world (CharacterService.CharacterEntered) counts today; the calendar's flame and the daily chest read it.
+-- A full backpack never blocks the claim: the whole reward goes as one parcel to that character (the mark is written
+-- first and undone when the mail fails, like CodeService); the cosmetic is the account's at once.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +16,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
 local Clock = require(Shared.Util.Clock)
+local Cosmetics = require(Shared.Data.Cosmetics)
+local CosmeticRules = require(Shared.Logic.CosmeticRules)
+local DayStreak = require(Shared.Logic.DayStreak)
 local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Log = require(Shared.Util.Log)
@@ -26,15 +34,31 @@ local log = Log.new("LoginRewardService")
 
 local LoginRewardService = {
 	Name = "LoginRewardService",
-	Deps = { "DataService", "PlayerStateService", "InventoryService", "MailService" },
+	Deps = {
+		"DataService",
+		"PlayerStateService",
+		"InventoryService",
+		"MailService",
+		"CosmeticService",
+		"CharacterService",
+	},
 }
 
-export type Result = { day: number, gold: number, items: { ItemInstance }, mailed: boolean }
+-- cosmetic: the Data/Cosmetics id the account got (a milestone field); flame: the gold bonus in % that applied
+export type Result = {
+	day: number,
+	gold: number,
+	items: { ItemInstance },
+	mailed: boolean,
+	cosmetic: string?,
+	flame: number,
+}
 
 local DataService: any
 local PlayerStateService: any
 local InventoryService: any
 local MailService: any
+local CosmeticService: any
 
 local rng = Rng.new()
 local busy: { [Player]: boolean } = {}
@@ -61,14 +85,64 @@ function LoginRewardService.Status(player: Player): LoginReward.Status?
 	return if state then LoginReward.status(state, LoginRewardService.Today()) else nil
 end
 
--- Admin (/loginset, /loginnext): writes a sanitized streak.
+-- Admin (/loginset, /loginnext): writes a sanitized calendar.
 function LoginRewardService.SetState(player: Player, state: LoginReward.State)
 	PlayerStateService.Set(player, { "account", "login" }, LoginReward.sanitize(state))
 end
 
--- The reward of `day` for `char` as item instances (free stacks, the rolled chest item bound to the character).
-local function build(char: Types.CharacterData, day: number): (number, { ItemInstance })
-	local contents = LoginReward.contents(day, char.level, char.class)
+-- The account's day streak (sanitized; nil without a profile).
+function LoginRewardService.Streak(player: Player): DayStreak.State?
+	local account = PlayerStateService.Get(player, { "account" })
+	if not account then
+		return nil
+	end
+	return DayStreak.sanitize(account.dayStreak)
+end
+
+-- The flame's gold bonus in % today (0 without a profile).
+function LoginRewardService.FlamePct(player: Player): number
+	local streak = LoginRewardService.Streak(player)
+	if not streak then
+		return 0
+	end
+	return LoginReward.flamePct(DayStreak.current(streak, LoginRewardService.Today()))
+end
+
+-- Counts today in the account's day streak (once a UTC day; CharacterEntered and the admin commands).
+function LoginRewardService.TouchStreak(player: Player)
+	local streak = LoginRewardService.Streak(player)
+	if not streak then
+		return
+	end
+	local after, counted = DayStreak.touch(streak, LoginRewardService.Today())
+	if counted then
+		PlayerStateService.Set(player, { "account", "dayStreak" }, after)
+	end
+end
+
+-- Admin (/streakset): writes a sanitized day streak.
+function LoginRewardService.SetStreak(player: Player, state: DayStreak.State)
+	PlayerStateService.Set(player, { "account", "dayStreak" }, DayStreak.sanitize(state))
+end
+
+-- The cosmetic of a milestone field the account gets now (nil: none on this field, or all of its pool owned).
+local function cosmeticOf(player: Player, field: number, cycle: number): string?
+	local account = PlayerStateService.Get(player, { "account" })
+	return LoginReward.cosmeticFor(field, cycle, function(id: string): boolean
+		local def = Cosmetics.get(id)
+		return def == nil or CosmeticRules.owns(def, account)
+	end)
+end
+
+-- The reward of `day` for `char` as item instances (free stacks, the rolled chest item bound to the character);
+-- `noCosmetic`: a milestone field whose cosmetic is owned gives the chest fallback's essence instead.
+local function build(
+	char: Types.CharacterData,
+	day: number,
+	flame: number,
+	noCosmetic: boolean
+): (number, { ItemInstance })
+	local contents = LoginReward.contents(day, char.level, char.class, flame)
 	local items: { ItemInstance } = {}
 	for _, entry in contents.items do
 		table.insert(items, ItemRoll.makeStack(entry.id, entry.n, InventoryService.NewUid()))
@@ -91,6 +165,10 @@ local function build(char: Types.CharacterData, day: number): (number, { ItemIns
 			)
 			table.insert(items, ItemRoll.makeStack(fallback.id, fallback.n, InventoryService.NewUid()))
 		end
+	end
+	if contents.milestone and noCosmetic then
+		local fallback = LoginReward.chestFallback(char.level)
+		table.insert(items, ItemRoll.makeStack(fallback.id, fallback.n, InventoryService.NewUid()))
 	end
 	return contents.gold, items
 end
@@ -158,7 +236,9 @@ function LoginRewardService.Claim(player: Player): (boolean, string?, Result?)
 	if not after or not day then
 		return false, "login.error.claimed"
 	end
-	local gold, items = build(char, day)
+	local flame = LoginRewardService.FlamePct(player)
+	local cosmetic = cosmeticOf(player, day, after.cycle)
+	local gold, items = build(char, day, flame, LoginReward.milestone(day) ~= nil and cosmetic == nil)
 	local mailed = false
 	if InventoryService.CanFit(player, items) then
 		PlayerStateService.Set(player, { "account", "login" }, after)
@@ -176,11 +256,15 @@ function LoginRewardService.Claim(player: Player): (boolean, string?, Result?)
 			Net.Fire(player, "Toast", "login.mailed", nil, "info")
 		end
 	end
+	if cosmetic and player.Parent ~= nil then
+		-- quiet: the entry card and the window name it (no toast on top, UI-ZASADY §1)
+		CosmeticService.Grant(player, cosmetic, nil, true)
+	end
 	if player.Parent ~= nil then
 		DataService.Save(player)
 		Analytics.custom(player, "LoginReward", day)
 	end
-	return true, nil, { day = day, gold = gold, items = items, mailed = mailed }
+	return true, nil, { day = day, gold = gold, items = items, mailed = mailed, cosmetic = cosmetic, flame = flame }
 end
 
 function LoginRewardService.Init(registry)
@@ -188,6 +272,10 @@ function LoginRewardService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	InventoryService = registry.Get("InventoryService")
 	MailService = registry.Get("MailService")
+	CosmeticService = registry.Get("CosmeticService")
+	registry.Get("CharacterService").CharacterEntered:Connect(function(player: Player)
+		LoginRewardService.TouchStreak(player)
+	end)
 end
 
 function LoginRewardService.Start()

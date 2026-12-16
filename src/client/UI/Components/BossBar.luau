@@ -194,6 +194,13 @@ local function BossBar(scope: Scope, props: Props): Instance
 			return {}
 		end
 		local list: { Tag } = {}
+		-- audit lochy R01 P1 (merged 2026-12-16): the world boss (WorldBossService sets this state near him): the crowd
+		if b.world and type(b.crowd) == "number" then
+			table.insert(
+				list,
+				{ text = Text.get(use, "boss.crowd", { n = b.crowd }), color = Theme.Iron.Text, fill = false }
+			)
+		end
 		local adds = tonumber(b.shieldAdds) or 0
 		if b.shielded and adds > 0 then
 			table.insert(

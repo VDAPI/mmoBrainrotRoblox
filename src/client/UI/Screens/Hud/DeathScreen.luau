@@ -15,6 +15,11 @@
 -- The world is dimmed in cold navy (no red on this screen). The lantern is the hudfx atlas (lantern_lit / dim / out)
 -- once its sheet has an id, else drawn in code.
 
+-- Audit lochy-R01 P1 (owner 2026-12-15; merged 2026-12-16): in a running boss fight with comebacks left the dungeon
+-- tile reads "Back to the fight (2)" (the live count of the boss branch); without any, the entrance as before.
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): after a PvP death the "Defeated by a player" card (Hud/KillerCard,
+-- state `pvpDeath`) stands between the head and the plate; the content is HudZones.DEATH.card taller while it shows
+-- ("Ignore" hides it).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -26,6 +31,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
+local KillerCard = require(script.Parent.KillerCard)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -453,6 +459,19 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local vipState = State.Value({ "account", "vip" })
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local busy = scope:Value(false)
+	local boss = State.Value({ "boss" })
+	-- P7: the killer's card, until "Ignore" (a new PvP death shows it again)
+	local pvpDeath = State.Value({ "pvpDeath" })
+	local ignored = scope:Value(false)
+	scope:Observer(pvpDeath):onChange(function()
+		local card = Fusion.peek(pvpDeath)
+		if card == nil or card.remembered ~= true then
+			ignored:set(false)
+		end
+	end)
+	local hasCard = scope:Computed(function(use): boolean
+		return use(death) ~= nil and use(pvpDeath) ~= nil and not use(ignored)
+	end)
 
 	table.insert(
 		scope,
@@ -794,7 +813,16 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				LayoutOrder = 2,
 				Title = scope:Computed(function(use): string
 					local d = use(death)
-					return Text.get(use, if d and d.dungeon then "death.tile.entrance" else "death.tile.here")
+					if d and d.dungeon then
+						-- P1: the party's comebacks left (live while the fight runs)
+						local b = use(boss)
+						local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
+						if left and left > 0 then
+							return Text.get(use, "death.backToFight", { n = left })
+						end
+						return Text.get(use, "death.tile.entrance")
+					end
+					return Text.get(use, "death.tile.here")
 				end),
 				Sub = scope:Computed(function(use): string
 					local price = use(hereCost)
@@ -862,7 +890,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 
 	local plate = scope:New("Frame")({
 		Name = "Plate",
-		LayoutOrder = 2,
+		LayoutOrder = 3,
 		Size = UDim2.new(1, 0, 0, PLATE_H),
 		BackgroundColor3 = Theme.Plain,
 		BackgroundTransparency = 0.04,
@@ -975,7 +1003,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		Name = "Content",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(DEATH.share, 0, 0, DEATH.h), -- phones: 92% of the width, at most DEATH.w
+		-- phones: 92% of the width, at most DEATH.w; P7: taller by the killer's card
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasCard)))
+		end),
 		BackgroundTransparency = 1,
 		ZIndex = Z - 1,
 		[Children] = {
@@ -984,7 +1015,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			scope:New("UIScale")({
 				Scale = scope:Computed(function(use): number
 					local size: Vector2 = use(Scale.HudSize)
-					return HudZones.deathScale(size.Y)
+					return HudZones.deathScale(size.Y, use(hasCard))
 				end),
 			}),
 			scope:New("UIListLayout")({
@@ -994,6 +1025,14 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Padding = UDim.new(0, GAP),
 			}),
 			head,
+			KillerCard(scope, {
+				LayoutOrder = 2,
+				Card = pvpDeath,
+				Shown = hasCard,
+				OnIgnore = function()
+					ignored:set(true)
+				end,
+			}),
 			plate,
 		},
 	}) :: Frame

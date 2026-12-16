@@ -16,8 +16,13 @@ puste (zawsze grało „ciało”), potwory i bossowie nie mieli żadnego dźwi�
   `boss.<id>.<…>`), teraz z własnymi plikami. Pięść ma własny zamach (`swing.unarmed`).
 - **Questy**: przyjęcie questa lub zlecenia gra `ui.quest.accept` (otwarta księga + krótki pizzicato), oddanie
   słychać z serwera (`QuestCompleted` → `ui.quest`, orkiestrowy motyw zwycięstwa), bez podwójnego dźwięku.
-- **„Sukces”**: każda inna udana akcja (`Sounds.play("levelUp")`: zakup, wytwarzanie, wierzchowiec…) gra krótkie
-  `ui.success`; fanfara `ui.levelup` tylko przy nowym poziomie.
+- **Rodziny dźwięków (audyt R01)**: każdy rodzaj udanej akcji ma własną nazwę `Sounds.play` i klucz (`Sfx.EVENTS`):
+  zakup i sprzedaż `buy` (monety), kowal `craft` (kowadło) i `craftTick`, mikstura `potion`, zaproszenie `invite`,
+  ogłoszenie bossa `bossAnnounce`, branie i wyłowienie ryby `fishBite` / `fishCatch`, zebrano `gathered`, kilof
+  `mine`, zioło `herb`; reszta (wygląd, gildia, list, odbiór nagrody) krótkie `ui.success`; fanfara `ui.levelup`
+  tylko przy nowym poziomie. Nowe klucze pożyczają istniejący plik do czasu własnego (`Sfx.FALLBACK`, „Fala 1” niżej).
+- **Głośność (audyt R01)**: suwaki Główna (wszystko), Efekty (walka, świat), Muzyka, Otoczenie i Interfejs (klik,
+  nagrody, alarmy); muzyka cichnie o 40% na ok. 2 s pod fanfarę poziomu, legendarny łup i alarm bossa (`duck`).
 - **Muzyka** (`Data/Music`, `Logic/MusicPick`, `MusicController`): cutscenka (nastrój spokojny / mroczny / podniosły,
   `Music.SCENE_MOOD`) > walka z bossem lochu (pasek bossa) > walka z bossem świata (gracz w kręgu) > ekran wyboru
   postaci > mapa (własne `music` mapy, `Music.BY_MAP`, inaczej biom). Przenikanie 1,2 s / 2 s (cutscenka 0,8 s);
@@ -136,6 +141,18 @@ GitHub z plikami licencji/podziękowań: `lavenderdotpet/CC0-Public-Domain-Sound
 | vs_ui_worldboss_victory_1 | boss świata pokonany | Victory Fanfare Short · cynicmusic |
 | vs_ui_achievement_1 | osiągnięcie | Music Jingles · Kenney |
 
+## Sygnały bossów (do wgrania, audyt lochy R01 P7)
+
+Cztery krótkie (0,5–1 s), wyraźnie różne sygnały walki z bossem. Do czasu wgrania grają zastępstwa (podane obok),
+więc gra działa bez nich. Pliki: `Downloads\do_wgrania`, potem skrypt jak wyżej (nazwa pliku = nazwa poniżej).
+
+| Plik | Do czego | Teraz gra (zastępstwo) |
+|---|---|---|
+| vs_boss_signal_run_1 | wielki cios: uciekaj (alarm z napisem) | alarm zwykłego ostrzeżenia, niżej |
+| vs_boss_signal_together_1 | złoty krąg: stańcie razem | róg bossa świata (vs_ui_worldboss_spawn_1) |
+| vs_boss_signal_mark_1 | piętno na graczu: odejdź od grupy | aggro nieumarłego, niżej |
+| vs_boss_signal_channel_1 | zaklęcie do przerwania | dźwięk rzucania czaru, niżej |
+
 ## Muzyka (14)
 
 Wszystkie CC0 (opengameart.org; pliki z repozytoriów `feuvan/abyssfire`, `Kaesual/grudgelands`,
@@ -159,8 +176,87 @@ Wszystkie CC0 (opengameart.org; pliki z repozytoriów `feuvan/abyssfire`, `Kaesu
 | vs_music_cutscene_epic | cutscenki podniosłe (rozdziały) | [A Legend Will Rise (Orchestral) · CodeManu](https://opengameart.org/content/a-legend-will-rise-orchestral) |
 | vs_music_menu | wybór postaci | [Medieval: Exploration · RandomMind](https://opengameart.org/content/medieval-exploration) |
 
+## Do wgrania: Azgor i Vaelgrath (audyt lochy 2026-12-15)
+
+Gra ma już miejsca na te pliki (`Sfx.BOSS_OWN`, `Music.BY_BOSS`). Dopóki plik nie ma ID w `Data/AudioIds`, gra
+wspólny zestaw bossów i wspólną muzykę walki, więc można wgrywać po jednym. Szukać CC0 (opengameart.org, freesound.org
+z filtrem CC0), OGG, głośność jak reszta paczki (-16 LUFS muzyka). Najpierw ryk i muzyka.
+
+| Plik | Klucz w grze | Czego szukać |
+|---|---|---|
+| vs_boss_azgor_roar_1 | boss.azgor.roar | niski ryk demona ognia z trzaskiem płomieni, ok. 1,5 s |
+| vs_boss_azgor_phase_1 | boss.azgor.phase | uderzenie młota o kowadło + buchnięcie pieca (miech) |
+| vs_boss_azgor_death_1 | boss.azgor.death | gasnący żar: syk lawy stygnącej w wodzie, długi wydech, ok. 3 s |
+| vs_boss_azgor_attack_1 | boss.azgor.attack | ciężkie uderzenie miecza w kamień z wybuchem ognia |
+| vs_boss_vaelgrath_roar_1 | boss.vaelgrath.roar | ryk dużego smoka (nie ten sam co ryk gracza), echo w jaskini |
+| vs_boss_vaelgrath_phase_1 | boss.vaelgrath.phase | łopot wielkich skrzydeł + wycie wiatru (start lotu, burza) |
+| vs_boss_vaelgrath_breath_1 | boss.vaelgrath.attack | mroźny oddech: syk pary i trzask zamarzającego lodu |
+| vs_boss_vaelgrath_fall_1 | boss.vaelgrath.death | upadek ciężkiego cielska na lód, pękający lód, ok. 3 s |
+| vs_music_boss_azgor | muzyka walki z Azgorem | epicka pętla z kuźnią: bębny, młoty, niskie dęte (CC0) |
+| vs_music_boss_vaelgrath | muzyka walki z Vaelgrathem (finał gry) | orkiestra z chórem, zimowa, kulminacyjna pętla (CC0) |
+
+Meteor i kule ognia Azgora już teraz grają niżej niż czary Maga (`boss.azgor.meteor`, `boss.azgor.fireballs`, bez
+nowych plików).
+
+## Do wgrania: własne dźwięki Grimroka i Morvane (lochy-R01, 2026-12-15)
+
+Sloty są w kodzie. Dopóki pliku nie ma w `Data/AudioIds`, gra wspólny zestaw bossów (ryk, atak, śmierć, faza) albo
+wspólna muzyka `vs_music_boss`. Wystarczy wgrać plik o tej nazwie i dopisać jego id do `Data/AudioIds`.
+
+| plik | co | czego szukać (CC0) |
+|---|---|---|
+| vs_boss_grimrok_roar_1, vs_boss_grimrok_roar_2 | Grimrok: ryk (wejście, fazy) | goblin warchief roar |
+| vs_boss_grimrok_cry_1, vs_boss_grimrok_cry_2 | Grimrok: okrzyk przy Skoku i Rozłupaniu | goblin war cry, short shout |
+| vs_boss_grimrok_bomb_1, vs_boss_grimrok_bomb_2 | Grimrok: syk i wybuch bomby | fuse hiss, small bomb pop |
+| vs_boss_grimrok_attack_1 | Grimrok: cios | heavy cleaver chop |
+| vs_boss_grimrok_phase_1 | Grimrok: zmiana fazy | war drum boom |
+| vs_boss_grimrok_death_1 | Grimrok: śmierć | goblin death scream |
+| vs_boss_morvane_roar_1, vs_boss_morvane_roar_2 | Morvane: zawodzenie (wejście, fazy) | banshee wail |
+| vs_boss_morvane_phase_1 | Morvane: dzwon na zmianę fazy | deep bell toll |
+| vs_boss_morvane_attack_1 | Morvane: czar | dark spell cast |
+| vs_boss_morvane_death_1 | Morvane: śmierć | ghost wail fading |
+| vs_music_boss_grimrok | muzyka walki z Grimrokiem | bębny wojenne (tribal war drums loop) |
+| vs_music_boss_morvane | muzyka walki z Morvane | chór lub organy (dark choir / organ loop) |
+## Fala 1 do wgrania (audyt R01, 2026-12-15)
+
+Kod już gra te klucze; do czasu wgrania każdy pożycza istniejący plik (`Sfx.FALLBACK`, kolumna „Teraz gra”), więc nic
+nie milknie. Po wgraniu (ten sam skrypt, `--only vs_ui_` itd.) plik zastępuje pożyczony sam. 22 pliki (razem
+z 4 „Sygnałami bossów” wątku lochów 26), mieści się w limicie 100 / 30 dni. Źródła: te same repozytoria i paczki CC0
+co paczka z 2026-12-08 (tabela wyżej); bez CC-BY.
+Nazwy z „Proponowany plik” to pliki tych paczek (Kenney: nazwy z paczki); gdzie paczka nie ma pasującego dźwięku,
+podano, czego szukać (CC0). Plik przyciąć do 0,3–1,5 s, mono, OGG, szczyt -1 dB (jak reszta paczki).
+
+| Plik (nazwa do wgrania) | Klucz | Do czego | Proponowany plik CC0 | Teraz gra |
+|---|---|---|---|---|
+| vs_fish_cast_1 | `fish.cast` | zarzut: świst żyłki | Swishes / RPG Sound Pack · artisticdude (krótki, wysoki świst) | zamach miecza wyżej |
+| vs_fish_splash_1 | `fish.splash` | spławik wpada do wody | 100 CC0 SFX · rubberduck: mały plusk („splash”, „drop”) | szlam wyżej |
+| vs_ui_fish_bite_1 | `ui.fish.bite` | branie: plusk + dzwonek | plusk jak wyżej + Impact Sounds · Kenney `impactBell_heavy_000` (krótko, wysoko), zmiksowane | dzwonek broni kapłana |
+| vs_fish_reel_1 | `fish.reel` | kołowrotek przy wyciąganiu | Smol Mechanisms (bb): grzechotka / zapadka | korbka kuszy |
+| vs_ui_fish_catch_1 | `ui.fish.catch` | wyłowienie: chlupot | 100 CC0 SFX · rubberduck: większy plusk + Impact Sounds · Kenney `impactSoft_medium_000` | szlam niżej |
+| vs_gather_mine_1 | `gather.mine` | kilof w skałę | Impact Sounds · Kenney `impactMining_000` | trafienie w kamień |
+| vs_gather_mine_2 | `gather.mine` | kilof w skałę (wariant) | Impact Sounds · Kenney `impactMining_003` | trafienie w kamień |
+| vs_gather_herb_1 | `gather.herb` | zrywanie zioła | RPG Audio · Kenney `cloth1` (szelest, wyżej) | szelest łupu |
+| vs_ui_gathered_1 | `ui.gathered` | „zebrano” | RPG Audio · Kenney `handleSmallLeather` | szelest łupu |
+| vs_ui_craft_1 | `ui.craft` | kowadło: wytworzenie, ulepszenie, przetop, przelosowanie | Impact Sounds · Kenney `impactMetal_heavy_000` (+ `impactBell_heavy_002` cicho) | metal (zbroja) wyżej |
+| vs_ui_craft_tick_1 | `ui.craft.tick` | tyknięcia napięcia u kowala | Impact Sounds · Kenney `impactMetal_light_000` | metal (zbroja) |
+| vs_ui_invite_1 | `ui.invite` | zaproszenie (drużyna, gildia, handel...) | War Horns · Michel Baradari: najkrótszy róg, przycięty do 0,8 s | róg bossa świata wyżej |
+| vs_ui_boss_announce_1 | `ui.boss.announce` | ogłoszenie bossa: daleki róg | War Horns · Michel Baradari: długi róg, z pogłosem i ściszonymi wysokimi | róg bossa świata niżej |
+| vs_ui_potion_1 | `ui.potion` | mikstura: bulgot | 100 CC0 SFX · rubberduck: „bubble” / „gulp”; albo RPG Audio · Kenney `metalPot1` + bąble | szlam wyżej |
+| vs_mount_summon_1 | `mount.summon` | przywołanie wierzchowca: gwizd + parsknięcie | brak w paczkach z 2026-12-08: szukać CC0 „horse snort” i „whistle” (opengameart.org, licencja CC0) | świst zrywu |
+| vs_mount_hoof_grass_1 | `mount.hoof.grass` | kopyta: trawa, ziemia, śnieg | Impact Sounds · Kenney `footstep_grass_000` (niżej, ciężej) | trafienie w ciało wyżej |
+| vs_mount_hoof_stone_1 | `mount.hoof.stone` | kopyta: kamień, bruk, drewno, lód | Impact Sounds · Kenney `footstep_concrete_000` (niżej) + `impactWood_light_000` | trafienie w drewno wyżej |
+| vs_ui_death_1 | `ui.death` | śmierć gracza: stłumiony dzwon | Impact Sounds · Kenney `impactBell_heavy_004`, niżej i z filtrem dolnoprzepustowym | dzwonek broni kapłana nisko |
+| vs_ui_open_1 | `ui.open` | otwarcie okna (drewno) | Interface Sounds · Kenney `open_001` albo RPG Audio · Kenney `bookOpen` | klik |
+| vs_ui_close_1 | `ui.close` | zamknięcie okna | Interface Sounds · Kenney `close_001` albo RPG Audio · Kenney `bookClose` | klik niżej |
+| vs_ui_loot_rare_1 | `ui.loot.rare` | rzadki łup (nie plik umiejętności) | Music Jingles · Kenney: krótki `jingles_STEEL` (inny niż osiągnięcie) | jingiel osiągnięcia wyżej |
+| vs_ui_loot_legendary_1 | `ui.loot.legendary` | legendarny łup | Music Jingles · Kenney `jingles_PIZZI` / Victory Fanfare Short · cynicmusic (inna niż boss świata) | fanfara bossa świata |
+
+Alarm ciosu bossa i 3 mechaniki bossów mają pliki z sekcji „Sygnały bossów” (`vs_boss_signal_*`, wątek lochów);
+alarm nie gra już pliku Błyskawicy, do wgrania pożycza fazę bossa (`vs_boss_phase_1`) niżej.
+Bez nowego pliku: zakup (`ui.buy`) gra monety `ui.coin`; bicie serca przy niskim HP (`ui.lowHp`) gra plik serca
+z drzwi bossów (`9043365842`). Zwykłe „udane akcje” (wygląd, gildia, list, odbiór nagrody) zostają przy `ui.success`.
+
 ## Dalej (opcjonalnie)
 
-- Bossowie mają na razie jeden wspólny zestaw (ryk, atak, śmierć, faza); własny zestaw bossa = nowe nazwy w
-  `Sfx.UPLOADS` dla `boss.<id>.*`.
+- Własny zestaw innego bossa = nazwy w `Sfx.BOSS_OWN` (plik bez ID gra wspólny).
 - Umiejętności nadal grają dźwięki Creator Store z S111–S145 (osobny etap, gdy właściciel zechce).

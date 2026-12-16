@@ -16,6 +16,9 @@
 -- Locale key, a player's display name or a "death.cause.*" key, `killerKind`, `killerLv`), where (`mapId`) and which
 -- cleric of the group can help (`reviver` = { name, dist } in studs, refreshed every second). PartyService is taken
 -- lazily from the registry like BloodMoonService.
+-- Audit lochy-R01 P1 (owner 2026-12-15): a death in a running boss fight offers "Back to the fight" in place of the
+-- dungeon entrance while the party has comebacks left (DungeonService.ReturnsLeft / TakeReturn, taken lazily): the
+-- character stands up at the arena's entry with Config.Boss.returnHp of its health.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -67,6 +70,7 @@ local StatusEffectService: any
 local Registry: any
 local BloodMoonService: any
 local PartyService: any
+local DungeonService: any
 
 type Pending = {
 	token: number,
@@ -103,6 +107,22 @@ local function partyService(): any
 		PartyService = if ok and service then service else false
 	end
 	return PartyService or nil
+end
+
+-- Audit lochy-R01 P1: lazily (DungeonService never depends on this service).
+local function dungeonService(): any
+	if DungeonService == nil and Registry then
+		local ok, service = pcall(Registry.Get, "DungeonService")
+		DungeonService = if ok and service then service else false
+	end
+	return DungeonService or nil
+end
+
+-- P1: the party's comebacks left when `player` fell in a running boss fight on `mapId` (nil: none such fight).
+local function returnsLeft(player: Player, mapId: string): number?
+	local map = Maps.get(mapId)
+	local service = if map and map.biome == "dungeon" then dungeonService() else nil
+	return if service then service.ReturnsLeft(player) else nil
 end
 
 -- S129: whether a death on `mapId` now falls under the Blood Moon blocks.
@@ -326,7 +346,15 @@ local function respawn(player: Player, token: number, choice: Respawn.Choice, pr
 		return
 	end
 	state.busy = true
+	-- P1: "Back to the fight" in a running boss fight (one of the party's comebacks), else as before
+	local comeback: CFrame? = nil
+	if choice == "here" and returnsLeft(player, state.mapId) then
+		comeback = dungeonService().TakeReturn(player)
+	end
 	local mapId, at, deathSpot = respawnCFrame(player, state, choice)
+	if comeback then
+		mapId, at, deathSpot = state.mapId, comeback, false
+	end
 	-- "Here" is paid only when it really is the death spot (respawnCFrame falls back to free places).
 	if deathSpot and price and price > 0 then
 		local paid = false
@@ -353,7 +381,12 @@ local function respawn(player: Player, token: number, choice: Respawn.Choice, pr
 	end
 	-- 1 HP, full mana and energy; the protection comes once the new model stands in the world.
 	ResourceService.Revive(player)
-	ResourceService.SetHp(player, 1)
+	if comeback then
+		local full = ResourceService.Get(player) -- Revive restored it
+		ResourceService.SetHp(player, math.max(1, math.floor(full * Config.Boss.returnHp)))
+	else
+		ResourceService.SetHp(player, 1)
+	end
 	CharacterService.Respawn(player, at, mapId)
 	StatusEffectService.ApplyRespawnShield(player)
 	log:info("%s respawned (%s) on %s", player.Name, choice, mapId)

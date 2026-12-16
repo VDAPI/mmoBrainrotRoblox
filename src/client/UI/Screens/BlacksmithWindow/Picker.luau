@@ -140,7 +140,7 @@ function Picker.sparks(holder: Instance?, duration: number)
 			task.delay(0.55, function()
 				spark:Destroy()
 			end)
-			Sounds.playPitched("hit", 0.8 + i * 0.07)
+			Sounds.playPitched("craftTick", 0.8 + i * 0.07)
 		end)
 	end
 end

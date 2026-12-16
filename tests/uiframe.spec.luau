@@ -552,12 +552,10 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 				"top = window.header.bottom,",
 				"avoid = window.footer,",
 				"keepOff = avoidRects(),",
-				"{ prefer = open.side :: Popover.Side, gap = DETAIL_GAP }",
 				-- review 2026-11-11: capped at the room away() gives it, the rows scroll, the view switch pinned
 				"Popover.awayRoom(safe, { top = window.header.bottom, avoid = window.footer })",
 				"Popover.capped(",
 				'Name = "Lines",',
-				'[OnChange("CanvasPosition")]',
 				"toggle = viewToggle(s, TOGGLE_ORDER, entry.text)",
 			}),
 			{ "Scale.VirtualSize" }

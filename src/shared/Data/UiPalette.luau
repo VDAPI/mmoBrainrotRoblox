@@ -186,6 +186,7 @@ UiPalette.zone = {
 UiPalette.pvp = {
 	switching = "#F0962E",
 	locked = "#7C7F88",
+	novice = "#5B9BD5", -- 2026-12-15 pvp_ochrona (P2): the novice shield (a shield in the dot)
 }
 
 -- Server-wide drop announcements (Announcement, HUD): the dark backdrop gradients and the mythic text.
@@ -195,6 +196,11 @@ UiPalette.announce = {
 	mythicGlow = "#4A0C0A",
 	mythicBase = "#1B1013",
 	mythicText = "#FFD0C8",
+	-- audit R01 P4 (world events): the world events' and the merchant's banner in steel blue, apart from the loot's gold
+	eventGlow = "#16293A",
+	eventBase = "#161B22",
+	eventFrame = "#7FA6C8",
+	eventText = "#D8E7F4",
 	-- S136: the mythic reveal's veil (LegendReveal), the death screen's red glow (Hud/DeathScreen)
 	mythicVeil = "#2A0505",
 	deathGlow = "#3A0D0B",
@@ -216,6 +222,7 @@ UiPalette.currency = {
 	dragon = "#E5302A",
 	token = "#D9A441",
 	huntmarks = "#9BC46A",
+	trophy = "#C9A26B", -- Hunter A: Trophies (bone and bronze)
 }
 
 -- S136: medals of rankings, the arena and tournaments (places 1-3): a bright digit on an iron plaque (gold is not
@@ -224,6 +231,15 @@ UiPalette.medal = {
 	gold = "#E8C25A",
 	silver = "#C9CED6",
 	bronze = "#D69A66", -- the S124 bronze #C48A58 was 4.47:1 on iron.raised
+}
+
+-- powroty/kronika 2026-12-15: the ranks of the Kronika's deeds (the ◆ of a row, the toast's edge, the profile): the
+-- medal colours and an amber legendary, bright on the dark board and on iron.
+UiPalette.deedRank = {
+	bronze = "#D69A66",
+	silver = "#C9CED6",
+	gold = "#E8C25A",
+	legendary = "#FF9F1C",
 }
 
 -- Owner 2026-12-08 (POPRAWKI1 #12, his reference tooltip): the item tooltip is a dark navy panel with a blue frame,
@@ -313,23 +329,47 @@ UiPalette.HUD_TILES = {
 	Contrast.mix(iron.raised, UiPalette.WORLD_BRIGHT, UiPalette.HUD_ALPHA),
 }
 
--- S136: monster name colours on the plate (DESIGN §15.1: elite red, Elite II purple, boss orange), lightened from the
--- S18 values to reach 4.5:1 on the HUD tile.
+-- S136: monster name colours on the plate (DESIGN §15.1: Elite gold, Elite II purple, boss orange), lightened from the
+-- S18 values to reach 4.5:1 on the HUD tile. Elites audit 2026-12-15 (one mark everywhere, no red): Elite gold (was
+-- salmon red #FF9080), the colour of its ★ and of its ring on the ground.
 UiPalette.plate = {
 	normal = "#F3E6C4",
-	elite = "#FF9080",
+	elite = "#FFC94D",
 	elite2 = "#D9A0FF",
 	boss = "#FF9F1C",
 	trail = "#F2E6C9", -- the HP bar's trail fill (a bar, not text)
 }
 
--- S136: NPC quest marks (NpcMarkState): plates, minimap and world map.
-UiPalette.mark = {
-	available = "#E8C25A",
-	low = "#B3B6BF", -- S98 grey offer; lighter than the S25 #9A9DA8 (3.8:1 on the HUD tile)
-	turnIn = "#E8C25A",
-	active = "#B3B6BF",
+-- powroty/tytuly 2026-12-15 (audit "osiagniecia" §d): the four title rarities (Data/Titles `rarity`), on the nameplate
+-- (the HUD tile) and in the backpack's title catalog (paper): common cream, rare blue, epic violet, legendary gold
+-- (drawn "◆ Name ◆", Logic/Titles.decorate). A locked title in the catalog is paper.textMuted whatever its rarity.
+UiPalette.titleRarity = {
+	common = "#EFE3C6",
+	rare = "#8EC5FF",
+	epic = "#D2A6FF",
+	legendary = "#F2C14E",
 }
+
+-- S136: NPC quest marks (NpcMarkState): plates, minimap and world map.
+-- Q-fundament (docs/zespol/questy/R01/SPOJNE.md §3): the one quest palette. Kind by hue: `story` gold, `side` amber,
+-- `repeat` blue (board, daily / weekly, hunting contracts); `ready` green only for "ready to hand in"; `primary` the
+-- amber fill of a quest window's main button, `primaryText` its ink. The world map's quest category and the guide
+-- arrow take `story` too (one gold, not four).
+local QUEST_GOLD = "#E8C25A"
+local QUEST_AMBER = "#F2A54A"
+UiPalette.mark = {
+	available = QUEST_GOLD,
+	low = "#B3B6BF", -- S98 grey offer; lighter than the S25 #9A9DA8 (3.8:1 on the HUD tile)
+	turnIn = QUEST_GOLD,
+	active = "#B3B6BF",
+	story = QUEST_GOLD,
+	side = QUEST_AMBER,
+	["repeat"] = "#8CCBF5", -- lighter than map.party #4A8FE7, so a repeatable mark never reads as a party member
+	ready = "#8FD07A",
+	primary = QUEST_AMBER,
+}
+-- The ink on a `mark.primary` button (a fill, not text on the HUD: tested as its own pair below).
+UiPalette.markInk = "#2A1810"
 
 -- S136: monster group sizes 1-4 (S19, UI/GroupColors): ground rings, the "xN" plate badge, minimap dots.
 UiPalette.group = { "#C9CED6", "#4FD16B", "#FF9F1C", "#FF7A7A" }
@@ -341,10 +381,10 @@ UiPalette.zoneText = {
 	red = "#FF9080",
 }
 
--- S136: chat channel colours (ChatController) on the Roblox chat window (`window`, its default background).
--- General = iron.text, system = brass.bright.
+-- S136: chat channel colours (ChatController) on the chat window (`window`). General = iron.text, system = brass.bright.
+-- Audit czat 2026-12-15: the window is the HUD's iron (iron.sunken; it was Roblox's default #191B1D).
 UiPalette.chat = {
-	window = "#191B1D",
+	window = "#211910",
 	trade = "#E0A23B",
 	party = "#6FB3FF",
 	guild = "#6FD38A",
@@ -378,29 +418,39 @@ UiPalette.map = {
 	lairCaption = "#F2C29A",
 	worldBoss = "#8FD8FF", -- S149b: the world boss's crown and its barrow (icy blue, apart from the event's red)
 	worldBossCaption = "#CDEBFA",
-	node = "#E8C25A",
-	vein = "#E8C25A",
+	-- Owner 2026-12-15 (minimap audit P3): gold is the quests' alone; ore is steel, the own flag rose, the guide
+	-- ("Go to") aquamarine, the animals' family tan (tests/uipalette: none of them near the quest's hue)
+	node = "#B8C4CC",
+	vein = "#B8C4CC",
 	bush = "#6FCF5A",
 	fishing = "#5AA8E8",
 	spawn = "#C9A45C",
-	quest = "#E8C25A",
-	guide = "#F2E28A",
-	flag = "#E8C25A",
+	quest = QUEST_GOLD,
+	guide = "#4FF0C8",
+	flag = "#FF8FC8",
 	event = "#E0564A",
 	party = "#4A8FE7",
 	npc = "#F2E8C9",
 	label = "#FFFFFF",
 	elite2 = "#C77BFF", -- the Elite II return timer line on the creature card
 	-- W28: monster dots on the minimap by family (Data/Families): one clear hue each, readable on the painted maps
-	famAnimal = "#F0C35A",
+	famAnimal = "#C98F6B",
 	famHumanoid = "#FF6A4A",
 	famUndead = "#B98CFF",
 	famBeast = "#FF9A3C",
 	famElemental = "#4FD8F0",
 	famDragon = "#5CE6A0",
 	dotOutline = "#140E0A",
+	-- Owner 2026-12-15 (minimap audit P3): monster dots by threat (Logic/LevelBand: grey band easy, green and white
+	-- even, yellow hard, red too strong), Elites ringed red; the compass's north on the iron rim (stone.face)
+	threatEasy = "#9A9A9A",
+	threatEven = "#5FCF6B",
+	threatHard = "#F08A3C",
+	threatDeadly = "#E0503F",
+	eliteRim = "#FF3B30",
+	compassNorth = "#FF9A8A",
 	-- Owner 2026-10-20 "Mapa": world map symbol categories (Logic/MapMarkers): one clear hue each, on a dark plate
-	catQuest = "#F5C542",
+	catQuest = QUEST_GOLD, -- Q-fundament: was #F5C542, one quest gold (mark.story)
 	catShop = "#62D37E",
 	catSmith = "#F08A3C",
 	catBank = "#4FB8E8",
@@ -411,6 +461,7 @@ UiPalette.map = {
 	catLair = "#FF9F1C",
 	catArea = "#D8C27A",
 	catExp = "#9FE36B", -- owner 2026-12-07: EXP spot markers (the marker itself takes its level band colour)
+	catRoom = "#D9A0FF", -- audit 2026-12-15: cave rooms (the Elite II's ★★ and the room names)
 	plate = "#17110C", -- the dark disc behind every map symbol (reads on any terrain)
 	cluster = "#F2E28A", -- the ring of a cluster badge (several symbols in one)
 }
@@ -602,9 +653,17 @@ local function buildPairs(): { Pair }
 	for _, key in { "normal", "elite", "elite2", "boss" } do
 		add((UiPalette.plate :: any)[key], hud, UiPalette.MIN_TEXT, `plate.{key} on the HUD tile`)
 	end
+	-- powroty/tytuly 2026-12-15: title rarities on the nameplate and on the catalog's rows (selected = the worn one)
+	for key, hex in UiPalette.titleRarity :: { [string]: string } do
+		add(hex, hud, UiPalette.MIN_TEXT, `titleRarity.{key} on the HUD tile`)
+		for _, bg in { "surface", "raised", "sunken", "selected", "hover" } do
+			add(hex, (paper :: any)[bg], UiPalette.MIN_TEXT, `titleRarity.{key} on paper.{bg}`)
+		end
+	end
 	for key, hex in UiPalette.mark :: { [string]: string } do
 		add(hex, hud, UiPalette.MIN_TEXT, `mark.{key} on the HUD tile`)
 	end
+	add(UiPalette.markInk, UiPalette.mark.primary, UiPalette.MIN_TEXT, "markInk on mark.primary")
 	for i, hex in UiPalette.group do
 		add(hex, badge, UiPalette.MIN_TEXT, `group[{i}] on the plate badge`)
 	end
@@ -623,6 +682,12 @@ local function buildPairs(): { Pair }
 		"announce.mythicText on mythicBase"
 	)
 	add(iron.text, UiPalette.announce.legendaryBase, UiPalette.MIN_TEXT, "iron.text on announce.legendaryBase")
+	add(
+		UiPalette.announce.eventText,
+		UiPalette.announce.eventBase,
+		UiPalette.MIN_TEXT,
+		"announce.eventText on eventBase"
+	)
 	add(UiPalette.brass.bright, UiPalette.chat.window, UiPalette.MIN_TEXT, "chat system (brass.bright) on chat.window")
 	-- owner 2026-12-08: the item tooltip's text roles on its panel and on its header box, the frame as an edge
 	local tip = UiPalette.itemTip
@@ -662,6 +727,27 @@ local function buildPairs(): { Pair }
 		add((UiPalette.slot :: any)[key], iron.surface, UiPalette.MIN_EDGE, `slot.{key} on iron.surface`)
 	end
 	add(UiPalette.glow.ready, iron.surface, UiPalette.MIN_EDGE, "glow.ready on iron.surface")
+	-- Owner 2026-12-15 (minimap audit P3, P4): the map's symbol and dot colours on the dark plate, north on the rim
+	local map = UiPalette.map
+	for _, key in
+		{
+			"quest",
+			"vein",
+			"node",
+			"flag",
+			"guide",
+			"famAnimal",
+			"threatEasy",
+			"threatEven",
+			"threatHard",
+			"threatDeadly",
+			"eliteRim",
+		}
+	do
+		add((map :: any)[key], map.plate, UiPalette.MIN_EDGE, `map.{key} on map.plate`)
+	end
+	add(map.compassNorth, UiPalette.stone.face, UiPalette.MIN_TEXT, "map.compassNorth on stone.face")
+	add(UiPalette.stone.text, UiPalette.stone.face, UiPalette.MIN_TEXT, "stone.text (compass) on stone.face")
 	return out
 end
 

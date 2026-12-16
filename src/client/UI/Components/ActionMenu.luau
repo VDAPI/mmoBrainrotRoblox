@@ -8,6 +8,9 @@
 -- menu's header shows the item (`ItemId`: its icon) with its name in the rarity's colour (`Rarity`). "Cancel" only on a
 -- touch screen (the mouse clicks beside the menu). Rows ButtonHeight on touch, ButtonHeightSmall (40) on PC. A menu
 -- opened without the new props looks as before, in the centre.
+-- Audit 2026-12-15 (przedmioty-plecak P1): the same menu opens on a right click on PC, next to the pointer (`At`, in
+-- the parent layer's virtual px, `Below`: it hangs up from there) and narrower; an option `separated` stands after a
+-- thin rule (the destructive "Zniszcz" at the bottom).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +31,7 @@ export type Option = {
 	label: string,
 	variant: ("primary" | "secondary" | "danger")?,
 	run: () -> (),
+	separated: boolean?,
 }
 
 export type Props = {
@@ -39,27 +43,43 @@ export type Props = {
 	Anchor: GuiObject?, -- what opened the menu (a slot): the menu stands beside it
 	ItemId: string?, -- an item menu: the item's icon in the header
 	Rarity: number?, -- its rarity: the name's colour
+	At: Vector2?, -- PC: the sheet's corner at the pointer (no Cancel button: a click outside closes it)
+	Above: boolean?, -- with At: the sheet's bottom corner at the pointer (low on the screen)
 }
 
 local WIDTH = 340
 local WIDTH_PC = 280
+local POINTER_WIDTH = 240
 local ICON = 36 -- the header's item icon
 local HEADER = 40
 
 local function ActionMenu(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local touch = Fusion.peek(Device.Touch) == true
-	local row = if touch then Theme.Size.ButtonHeight else Theme.Size.ButtonHeightSmall
-	local width = if touch then WIDTH else WIDTH_PC
+	local pointer = props.At ~= nil
+	local row = if pointer or not touch then Theme.Size.ButtonHeightSmall else Theme.Size.ButtonHeight
+	local width = if pointer then POINTER_WIDTH elseif touch then WIDTH else WIDTH_PC
 	local buttons = {}
 	for index, option in props.Options do
+		if option.separated then
+			table.insert(
+				buttons,
+				scope:New("Frame")({
+					Name = "Rule",
+					LayoutOrder = 2 * index - 1,
+					Size = UDim2.new(1, 0, 0, 1),
+					BackgroundColor3 = Theme.Paper.Rule,
+					BorderSizePixel = 0,
+				})
+			)
+		end
 		table.insert(
 			buttons,
 			Button(scope, {
-				LayoutOrder = index,
+				LayoutOrder = 2 * index,
 				Text = option.label,
 				Variant = (option.variant or "secondary") :: any,
 				Size = UDim2.new(1, 0, 0, row),
-				TextSize = if touch then nil else Theme.TextSize.Small,
+				TextSize = if touch and not pointer then nil else Theme.TextSize.Small,
 				OnClick = function()
 					props.Close()
 					option.run()
@@ -67,11 +87,11 @@ local function ActionMenu(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 			})
 		)
 	end
-	if touch then
+	if touch and not pointer then
 		table.insert(
 			buttons,
 			Button(scope, {
-				LayoutOrder = #props.Options + 1,
+				LayoutOrder = 2 * #props.Options + 1,
 				Text = props.CancelText,
 				Variant = "ghost",
 				Size = UDim2.new(1, 0, 0, row),
@@ -154,7 +174,7 @@ local function ActionMenu(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 		Size = UDim2.fromScale(1, 1),
 		AutoButtonColor = false,
 		BackgroundColor3 = Theme.Shade,
-		BackgroundTransparency = if anchor then 0.8 else 0.45,
+		BackgroundTransparency = if pointer then 1 elseif anchor then 0.8 else 0.45,
 		Text = "",
 		ZIndex = 50,
 		[OnEvent("Activated")] = props.Close,
@@ -163,8 +183,8 @@ local function ActionMenu(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 		[Children] = {
 			scope:New("Frame")({
 				Name = "Sheet",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = position,
+				AnchorPoint = if pointer then Vector2.new(0, if props.Above then 1 else 0) else Vector2.new(0.5, 0.5),
+				Position = if props.At then UDim2.fromOffset(props.At.X, props.At.Y) else position,
 				Size = UDim2.fromOffset(width, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				-- HUD R02: the navy board of the windows in a brass hairline (UI/Wood)

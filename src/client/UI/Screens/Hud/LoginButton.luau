@@ -4,7 +4,8 @@
 -- phase 1 (owner 2026-10-31, too much on one screen): shown only while a reward waits, with the "!" badge and a slowly
 -- pulsing gold frame; the tooltip names the streak day. Opens the login window (LoginRewardController); the game
 -- menu's tile opens it at any time.
--- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): "Daily reward: day 3/7".
+-- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): "Daily reward: day 3/7";
+-- powroty 2026-12-15: the Wanderer's Calendar, "Kalendarz Wędrowca 9/28".
 -- HUD R02 (hud.minimapa P2): no endless pulse and no red "!": an amber spark (a reward waits, nothing is lost) and
 -- one 2 s flash of the amber rim when it arrives (UI/MenuAttention.flash); the drawn login icon (hudicons) once loaded.
 
@@ -41,7 +42,11 @@ local function LoginButton(scope: Scope, props: Props): Instance
 		if not status then
 			return Text.get(use, "login.title")
 		end
-		return Text.get(use, if status.claimedToday then "login.buttonDone" else "login.button", { n = status.day })
+		return Text.get(
+			use,
+			if status.claimedToday then "login.buttonDone" else "login.button",
+			{ n = status.day, count = LoginReward.FIELDS }
+		)
 	end)
 	return scope:New("Frame")({
 		Name = "LoginReward",

@@ -17,7 +17,8 @@
 1. Bij potwory w strefie odpowiedniej do poziomu → EXP + złoto + drop.
 2. Drop: losowa rzadkość, losowe bonusy. Lepsze zakładasz (przedmiot się wiąże), gorsze sprzedajesz, rozbijasz na materiały albo wystawiasz na aukcję.
 3. Materiały + złoto → ulepszanie u kowala (+0 do +9, ryzyko spadku poziomu).
-4. Elity w jaskiniach (czerwona strefa, PvP zawsze) → lepszy drop, ryzyko ze strony graczy.
+4. Elity w jaskiniach (czerwona strefa, PvP zawsze) → lepszy drop, ryzyko ze strony graczy; poza tym jeden przywódca
+   stada (Elita) w każdym łowisku od 3. poziomu (audyt elit 2026-12-15, §15.1).
 5. Boss w lochu (do 3 razy dziennie) w grupie do 5 osób → grind legend i mityków (rzut osobisty z rosnącą szansą).
 6. Poziom w górę → punkty statystyk i ścieżek, rangi umiejętności rosną same → nowe strefy.
 7. Społeczne: grupa, gildia z umiejętnościami, handel, aukcja, arena.
@@ -320,7 +321,8 @@ redukcja = obronaEfektywna / (obronaEfektywna + 40·Latakującego + 200)      //
           (dla magii: odporność magiczna, ten sam wzór)
 obronaEfektywna = max(0, obronaCelu − przebicie)
 obrażenia = surowe × (1 − redukcja) × losowe(0.92..1.08) × kryt × (1 − odpŻywioł) × modPvP
-modPvP = 0.6 (gracz vs gracz)
+modPvP = 0.6 × mnożnik poziomu (gracz vs gracz; 0.75 do poz. 20 → 0.35 na 100, 2026-12-15)
+PvP: część ciosu ponad 5% maks. HP celu × 0.2 (Damage.pvpKnee, 2026-12-15)
 ```
 Trafienie: `szansaUniku = clamp(unikCelu − celność, 0, 30%)`. Wszystko liczone na serwerze w czystym module `Logic/Damage`.
 W walce PvP (10 s od ciosu gracza) leczenie i tarcze na celu działają ×0,7, a pech (`misfortune`) atakującego ×0,5;
@@ -643,7 +645,7 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
   innej klasy (`shop.error.class`, przed poziomem). Wiersze tworzone leniwie.
 - **Skupiec** (`fence`, Skupiec Bertold) w zbrojowni przy rynku: tylko skup i odkup (okno bez zakładki „Kup”), pasek
   z „Prowadź” i usługa „Gdzie kupię sprzęt?” prowadzą do sprzedawcy klasy gracza. Skup i odkup działają też u każdego
-  sprzedawcy (wspólna lista odkupu).
+  sprzedawcy (wspólna lista odkupu: 20 miejsc, 24 h w danych postaci, cenne przypięte; zwrot zakupu do 5 min; audyt sklepów 2026-12-15).
 - Cele questów mogą wskazywać sprzedawcę klasy gracza: `npc = "classVendor"` w celach `talk` / `deliver`
   (`QuestLogic.npcFor`).
 
@@ -657,22 +659,28 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 - **Miejsce:** mapa losowana z wagami miasto 2, każdy region 1, potem jeden z jej punktów: w mieście rynek i place przy
   bramach i świątyni, w regionach obozy przy punktach odrodzenia (w kole bez potworów). Nigdy dwa razy z rzędu w tym
   samym punkcie.
-- **Ogłoszenia** w czacie i na pasku: 10 i 1 min przed przyjazdem, przyjazd, 5 min przed odjazdem, odjazd. Na mapie
+- **Ogłoszenia** w czacie i na pasku: 10 i 1 min przed przyjazdem, przyjazd (zaraz po nim rarytas postoju), 5 min przed
+  odjazdem, odjazd (z mapą następnego postoju i czasem do niego). W Minutnikach stały wiersz karawany: gdzie stoi
+  i ile jeszcze, a gdy nie stoi, godzina i miejsce następnego postoju; klik prowadzi do wozu (przewodnik). Na mapie
   świata ⚖ z czasem (wyblakłe 10 min przed przyjazdem), na minimapie ⚖ albo strzałka na krawędzi.
-- **Towar** (nowy na każdej wizycie, ten sam na każdym serwerze):
-  - 3 × ekwipunek: różne miejsca (wagi `LootTables.bossSlots`), Unikatowy 70% / Heroiczny 27% / Legendarny 3%, nigdy
-    Mityczny. Podstawa dla klasy kupującego, poziom przedmiotu = poziom postaci w paśmie mapy (miasto 1–100, Łąki 1–20,
-    Bór 20–45, Pustkowia 45–70, Szczyty 70–100), premie losowane przy zakupie. Ceny: Unikatowy 360 × poziom złota,
-    Heroiczny 1080 × poziom złota (ok. 120 / 360 zabójstw tego poziomu), Legendarny 400 Znaków Łowcy.
-  - 2 × materiały z puli (pył, odłamki, kryształ, rdzeń legendy za 150 Znaków, księżycowy płatek, złota płetwa, srebro,
-    mithril, adamantyt), tylko te, które pasmo mapy osiąga.
-  - 1 × barwnik karawany (4 nowe: szafran, śliwka, morska zieleń, rdza; `obtain.merchant`), 12 000 złota, kosmetyk
-    konta, nigdy za Smocze Łuski.
-  - 3 × zapasy: 10 mikstur jakości poziomu za 80% ceny alchemika, Heroiczne błogosławieństwo wylosowanej linii
-    (60 × poziom), Kamienie Mapy, Kamień Lochu, rzadko Zwój Ochrony (400 × poziom).
-- **Limity:** każda oferta ma limit na postać na wizytę (sprzęt, esencje, rdzeń, Zwój Ochrony 1; reszta 2–3). Wszystko
-  kupione jest nie do sprzedania kupcowi (`ns`); od 2026-10-31 (§5.6) towar za złoto jest wolny, sprzęt za złoto wiąże
-  się po założeniu, wszystko za Znaki Łowcy po podniesieniu. Bez Robux i Smoczych Łusek.
+- **Towar** (audyt sklepów 2026-12-15; nowy na każdej wizycie, ten sam na każdym serwerze; poziom liczony od
+  kupującego, nie od mapy):
+  - **Rarytas postoju** (1, na górze okna w złotej ramie, wymieniony w ogłoszeniu): sprzęt (Heroiczny 85% /
+    Legendarny 15%), rdzeń legendy (150 Znaków, od 60. poz.), Zwój Ochrony (400 × poziom, od 20. poz.) albo barwnik
+    karawany (szafran, śliwka, morska zieleń, rdza; 12 000 złota, kosmetyk konta, nigdy za Smocze Łuski).
+  - 3 × ekwipunek: różne miejsca (wagi `LootTables.bossSlots`), Heroiczny 97% / Legendarny 3%, bez Unikatów, nigdy
+    Mityczny. Poziom przedmiotu = poziom postaci; podstawa stała dla wizyty i klasy, widoczna przed zakupem (dymek
+    z podstawowymi statystykami), losowe są tylko premie. Ceny: Heroiczny 260 × poziom złota (ok. 3× koszt u kowala),
+    Legendarny 400 Znaków Łowcy.
+  - Materiały: 1 lokalny w regionie (rzadki materiał kowala regionu albo część potwora z jego przepisów; w mieście
+    brak) i 2 z puli na poziom kupującego (pył, odłamki, kryształ, księżycowy płatek, złota płetwa). Rud kupiec nie
+    sprzedaje (właściciel 2026-12-10: żadnej rudy od NPC).
+  - 3 × zapasy na poziom kupującego: 10 mikstur jakości poziomu za 80% ceny alchemika, Heroiczne błogosławieństwo
+    wylosowanej linii (60 × poziom), Kamienie Mapy, Kamień Lochu.
+  - Okno ma dwie grupy: „Rarytas i sprzęt” oraz „Zapasy i materiały”; limit tylko na plakietce.
+- **Limity:** każda oferta ma limit na postać na wizytę (sprzęt, esencje, rarytas, materiał lokalny 1; reszta 2–3).
+  Wszystko kupione jest nie do sprzedania kupcowi (`ns`); od 2026-10-31 (§5.6) towar za złoto jest wolny, sprzęt za
+  złoto wiąże się po założeniu, wszystko za Znaki Łowcy po podniesieniu. Bez Robux i Smoczych Łusek.
 
 ## 9. Mikstury (lekarz)
 
@@ -681,7 +689,7 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 - Jakości Mała, Średnia i Duża bez wymagań poziomu; Wielka od 45., Potężna od 70. (S87, `Consumables` `level`,
   `Logic/Potions.requiredLevel`; te same progi dla HP, many i energii, także dla mikstur kupionych wcześniej: sklep,
   plecak i opis pokazują próg, picie poniżej progu odmawia).
-- 3 sloty mikstur na pasku (HP / Mana / Energia), klawisze Z / X / C, na mobile 3 okrągłe przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć.
+- 2 sloty mikstur na pasku (audyt R01, 2026-12-15): życie (Z) i zasób klasy (X: mana albo energia), na telefonie 2 przyciski. Wspólny odstęp na rodzaj: 1,5 s × krzywa poziomu (1,5 s do 20., 6 s na 45., ok. 10 s od 70.; `Logic/Potions.interval`, S54). Gracz wybiera, którą jakość podpiąć; gdy się skończy, slot pije najbliższą posiadaną (najpierw niższą, potem wyższą; `Logic/Potions.fallback`) i od tej chwili na nią wskazuje.
 - Gildia może dawać zniżkę u lekarza.
 
 ## 10. Alchemik
@@ -720,8 +728,8 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 
 ## 12. Zbieractwo
 
-- **Kopanie**: węzły rud na mapach (Miedź, Żelazo, Srebro, Mithril, Adamantyt wg strefy). Podejdź, przytrzymaj (2.5 s pasek), dostajesz rudę. Węzeł znika i odnawia się po 90 s (indywidualnie dla serwera). Wymaga Kilofa w plecaku (kupowany).
-- **Zioła**: kliknij krzak (1.5 s), zioło; odnowienie 60 s. Bez narzędzia.
+- **Kopanie**: węzły rud na mapach (Miedź, Żelazo, Srebro, Mithril, Adamantyt wg strefy). Podejdź, naciśnij (2.5 s pasek, 3 uderzenia kilofem), dostajesz rudę. Węzeł jest osobisty (2026-12-15): zebrany gaśnie tylko u tego gracza (z zegarem odnowienia), inni widzą go pełnym; odnawia się po 60 s. Wymaga Kilofa w plecaku (kupowany).
+- **Zioła**: kliknij krzak (1.5 s, przyklęk i zerwanie), zioło; odnowienie 45 s, też osobiste. Bez narzędzia.
 - **Łowienie**: na łowiskach, Wędka w plecaku. Minigra: pływak, po „braniu” pojawia się pasek z przesuwającym się wskaźnikiem i zieloną strefą; kliknij/naciśnij w strefie 3 razy z rzędu (strefa się zwęża, wskaźnik przyspiesza na lepszych łowiskach). Porażka = ryba ucieka. Ryby = składnik alchemii + sprzedaż; rzadka szansa na skrzynkę z łupem.
 - Gęstość (po testach S17): **20–25 węzłów rud i 25–30 krzaków ziół na mapę terenową**, 6–10 węzłów rud na jaskinię; odnowienie rud 60 s, ziół 45 s.
 - Brak profesji i poziomów zbieractwa.
@@ -898,8 +906,20 @@ magicznego; leczenie i wzmocnienia działają tylko na Kapłana i jego drużynę
 
 ### 15.1 Zasady
 
-- Każdy **rodzaj** potwora ma 3 warianty: **zwykły**, **Elita** (poziom +2, HP ×3, obrażenia ×1.25, większy model ×1.25, czerwona nazwa), **Elita II** (poziom +4, HP ×10, obrażenia ×1.35, model ×1.5, fioletowa aura, 1 specjalna zdolność z telegrafem). (S32; wcześniej ×4 / ×1.5 i ×12 / ×2.)
+- Każdy **rodzaj** potwora ma 3 warianty: **zwykły**, **Elita** (poziom +2, HP ×3, obrażenia ×1.25, większy model ×1.25, złota nazwa ★), **Elita II** (poziom +4, HP ×10, obrażenia ×1.35, model ×1.5, fioletowa aura, fioletowa nazwa ★★, 1 specjalna zdolność z telegrafem). (S32; wcześniej ×4 / ×1.5 i ×12 / ×2.)
+- **Jeden znak elity** (audyt elit 2026-12-15; zmienia „czerwona nazwa” Elity z S18/S136): ★ Elita (złota), ★★ Elita II
+  (fioletowa), 👑 tylko boss; tak samo na tabliczce (przed imieniem), w ramce celu, na minimapie (gwiazdki zamiast kropek,
+  strzałki na brzegu w tym kolorze) i na karcie mapy świata. Pod każdą elitą świecący pierścień (Elita złoty z iskrami,
+  Elita II podwójny fioletowy z wolną runą), na każdym modelu, także Tripo (`EliteMarkController`). Bez czerwieni.
+  Ramka celu elity ma „Więcej ›”: ciosy, łup (grupy miejsc Elity II, najlepsza rzadkość, rzadki materiał), krótsze
+  ogłuszenia Elity II i „Bijesz ją do poziomu N” (`Logic/EliteInfo`). Elita II przy pierwszym kontakcie (70 st.) daje
+  krótki baner (★★ imię, „Elita II · ciosy”).
 - **Blokada poziomu** (właściciel 2026-10-20, zasada Margonem; S156 `Config.LevelLock.gap` 10, S157 reszta; `Logic/LevelLock`): postać o 10 lub więcej poziomów wyższa od Elity, Elity II, bossa lochu albo jego pomocnika nie zadaje mu obrażeń (ciosy, umiejętności, obszar, DoT, odbicia), nie daje zagrożenia, nie dostaje udziału w zabiciu i nie wchodzi do lochu takiego bossa (tylko ona, reszta drużyny tak). Leczenie i wzmocnienia drużyny wolno. Cel widać na szaro z kłódką i „Za wysoki poziom (maks. N)” (N = poziom potwora + 9); taki potwór sam jej nie atakuje. Zwykłe potwory, boss świata z pomocnikami i potwory wydarzeń świata bez blokady.
+- **Przywódca stada** (audyt elit 2026-12-15, P4; zmienia „Elity tylko w jaskiniach”): w każdym łowisku map regionów od
+  3. poziomu (`Combat.packLeader`) jedna grupa idzie z Elitą swojego głównego rodzaju na czele (co najmniej 2 zwykłych
+  za nią). Przywódca wraca 3–5 min po śmierci (jego stado w swoim zwykłym rytmie), łup i blokada poziomu jak Elita.
+  Samodzielne Łowy nigdy nie zaczynają walki z Elitą; gdy Elita zaatakuje łowcę, łowy się zatrzymują („atakuje cię
+  Elita”), a z opcją „Samodzielne Łowy walczą z Elitą” walczą do końca.
 - Elity i Elity II **w jaskiniach** (czerwone strefy), zasady w §3.5 (S134i: Elity II także w kryjówkach na mapach
   regionów, §3.6, bez ogłoszenia, powrót ×1,5): 2 rodzaje Elit i 2 Elity II (S134h, każda ze swoim łupem §5.5) na jaskinię, odrodzenie Elity II 300 + 3 × poziom jaskini s ±15% (S134e: ok. 6 min na 20., 8 min na 66., 10 min na 100.; wcześniej 480 + 12 × poziom), ogłoszenie na mapie przy pojawieniu się.
 - **Zestawy Elit** (S134e, `Data/MonsterAbilities.KITS`, wybór `Logic/MonsterCast`): Elita II ma obok własnej zdolności
@@ -907,7 +927,9 @@ magicznego; leczenie i wzmocnienia działają tylko na Kapłana i jego drużynę
   nigdy krytyk, co 16 s, ciemny karmin i komunikat dla celu), **Doskok** (gdy cel ucieka 2,5 s i stoi 12–45 st. dalej:
   krąg 6 st. pod nim, 1,4 s, ×3,2, Elita II ląduje w kręgu poza strefą bezpieczną i w smyczy, co 10 s) i **rzut** w
   uciekający cel (do 42 st., co interwał × 1,3, ×1,25 ataku, zwykły cios dystansowy). Między zdolnościami zestawu 2,5 s.
-  Elita ma **Ciężki Cios** (stożek 10 st. / 90°, 1,8 s, ×7, bez krytyka, co 14 s), bez doskoku i rzutu. Dowódca i czempion
+  Elita ma **Ciężki Cios** (stożek 10 st. / 90°, 1,8 s, ×7, bez krytyka, co 14 s), bez doskoku i rzutu, a od audytu
+  elit 2026-12-15 także zdolność swojego rodzaju w słabszej wersji (×0,7 obrażeń, +0,5 s ostrzeżenia, ×1,3 odnowienia;
+  `MonsterAbilities.ELITE_OWN`). Dowódca i czempion
   wydarzeń świata walczą bez zestawu.
 - **Przewaga poziomu = zabójczość** (S134e): Druzgocący Cios i rzut rosną z przewagą poziomu potwora nad graczem
   (`Damage.levelGap` od 6 poziomów; Druzgocący dodatkowo +2%/poziom za 1–5 poziomów, rzut +30%/poziom do 15): na
@@ -1048,17 +1070,34 @@ wyników z menu. Liczby: `Data/ScheduledEvents`, `docs/BALANS.md` → „Krwawy 
 
 ### 15.6 Boss świata (S149)
 
-Dla graczy późnej gry: co 3 godziny według zegara UTC (02:00, 05:00 … 23:00) na każdym serwerze świata naraz (każdy
-liczy terminy sam, bez komunikacji między serwerami; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe
-Szczyty) budzi się Hrimvald, Praojciec Olbrzymów. Ogłoszenia 10 i 2 minuty przed i przy pojawieniu się; walka na
+Dla graczy późnej gry: codziennie o 18:00 i 22:00 czasu polskiego, w sobotę i niedzielę także o 10:00 (audyt lochy
+R01, właściciel 2026-12-15; zmienia decyzję z 2026-10-20) na każdym serwerze świata naraz (każdy liczy terminy sam z
+zegara; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe Szczyty) budzi się Hrimvald, Praojciec
+Olbrzymów. **Zbiórka między serwerami:** od 15 min przed startem do odejścia bossa publiczne serwery świata mówią sobie
+(MessagingService), ilu mają graczy z poziomem nagrody; „Dołącz do walki” (karta na mapie, panel HUD) zapisuje postać
+i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), prosto do przedsionka kurhanu; w Studio nic
+nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald 18:00 · Szczęście 12/30”, karta
+na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
-przerwania (zasady §16); boss nie zależy od liczby graczy (więcej graczy = krócej, pięciu nie wygrywa), nie ma tarczy,
-pomocnicy faz 2–3 nie dają łupu ani EXP. Po 60 minutach walki wpada w szał, po 2 godzinach bez zabicia odchodzi. Nagroda (EXP, złoto, materiały i jeden
+przerwania (zasady §16); **HP bossa zależy od liczby walczących** (audyt lochy R01 P3: 5 = 45%, 10 = 63%, 20 = 100%,
+liczone przy pojawieniu, póki nietknięty, i przy każdej fazie z największej liczby z ostatniej minuty; więcej graczy
+wciąż = krócej, pięciu wygrywa w ok. 10 min), nie ma tarczy,
+pomocnicy faz 2–3 nie dają łupu ani EXP; gdy nikt nie stoi w kręgu dłużej niż minutę, boss się leczy. Po 60 minutach
+walki wpada w szał, po 90 minutach bez zabicia odchodzi; gdy odchodzi po zbitym progu fazy, walczący dostają
+pocieszenie: 25% (faza 2) albo 50% (faza 3) EXP i złota, bez przedmiotu (P3). Przedmiot Hrimvalda nie powtarza się, póki
+postaci brakuje drugiego z jej klasy (Łowca i Mag zamiast płaszcza i szaty, które są u kowala, losują pierścień albo
+amulet, P5); postać poniżej 100. poziomu dostaje zamiast niego **Pieczęć Hrimvalda**, którą od 100. poziomu zamienia
+(„Użyj”) na przedmiot swojej klasy. EXP i złoto rosną z wkładem (×0,5 przy samym progu, ×1 od równego udziału), próg
+to 1% wszystkich punktów, a tank dostaje punkty za ciosy bossa przyjęte jako jego cel (P4, P2). Nagroda (EXP, złoto, materiały i jeden
 przedmiot Heroiczny, Legendarny albo Mityczny; Heroiczny i Legendarny wiążą się po założeniu, Mityczny po podniesieniu,
 §5.6) dla każdego z poziomem od progu i udziałem jak w
 wydarzeniach świata (obrażenia, leczenie, tarcze, przejęte ciosy), **raz na konto na termin**: przejście na inny
 serwer w trakcie nie daje drugiej nagrody. W oknie bossa nie startuje Inwazja ani Czempion, w kole walki nie ma PvP,
-póki boss żyje; Fortuna nie działa na jego łup. Liczby: `Data/WorldBoss`, `Data/Bosses` (`hrimvald`), `docs/BALANS.md`
+póki boss żyje, i jeszcze minutę po zabiciu (P8); Fortuna nie działa na jego łup. **Pasek u góry (P1):** blisko bossa
+stoi ten sam pasek co w lochach (nazwa, HP z kreskami faz 70%/35%, licznik do szału, potem do odejścia, pasek zaklęcia,
+„👥 8” walczących); boczny panel pokazuje wtedy tylko „Mój wkład”: „Wkład 3,2% · 7/18” (miejsce) i pasek drogi do
+progu nagrody, a po progu „✓ Nagroda · szanse ×1,1” (szczęście przedmiotu Hrimvalda pod „i”). Karta na mapie wymienia też pięć zagrożeń poza ciosami
+(ikona i trzy słowa, szczegóły pod „i”, P7). Liczby: `Data/WorldBoss`, `Data/Bosses` (`hrimvald`), `docs/BALANS.md`
 → „Boss świata (S149)”.
 
 **Widok (S149b).** Boss staje w Kurhanie Praojca: krąg kamieni runicznych ze sztandarami klanu olbrzymów, zamarznięte
@@ -1350,6 +1389,9 @@ nazw obcych) i tabelą własnej drużyny.
   tytuł + Laur Areny (ramka); Złoto + Aura Zwycięzcy Sezonu; Diament + 150 Smoczych Odłamków; Mistrz + 300 SO i tytuł
   „Mistrz Areny <sezon>”. Tytuł jest jeden (najwyższego progu), nosi sezon; późniejszy sezon na tym samym progu zmienia
   sezon w tytule. List w poczcie zawsze (odłamki jako załącznik od Diamentu), ponawiany, gdy poczta nie działa.
+  2026-12-15 (audyt arena_ranking, `docs/DECYZJE.md`): Brąz bez tytułu (50 Żetonów), tytuł od Srebra; rama i aura z
+  zestawu miesiąca (`Data/Arena.SEASON_LOOKS`); Diament własna aura, piąty próg „Arcymistrz” (tytuł „Arcymistrz Areny”)
+  z wyglądem broni; zamiast toastu karta „Koniec sezonu”. Tablica i Galeria Sław od 5. meczu w trybie.
 - **Sala Sław Areny (S128):** plansza przy wschodniej stronie Ristalle: top 10 każdego przedziału zakończonego sezonu,
   z przodu 1 na 1, z tyłu 3 na 3, i cztery cokoły ze zwycięzcami 1 na 1 przedziałów. Budowana raz na sezon przez
   pierwszy serwer (15 min po zmianie sezonu); w pierwszym sezonie napis „Pierwszy sezon areny jeszcze trwa.”.
@@ -1536,15 +1578,19 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
   po nowym osiągnięciu; przycisk ✪ zszedł z HUD w fazie 1 planu UI). Każdy rodzaj potwora (50) i każdy boss (lochy i boss świata) to jeden wpis w swojej krainie
   (Łąki, Bór, Pustkowia, Szczyty); u góry cztery krainy z paskiem postępu (zdobyte stopnie / wszystkie), pod nimi wpisy
   wybranej krainy, po prawej szczegóły (telefon: arkusz).
-- **Stopnie:** potwory 10 / 100 / 1000 pokonanych (każdy wariant się liczy, przyzwani pomocnicy bossów nie), bossowie
-  1 / 10 / 50 nagrodzonych zwycięstw. Punkty bestiariusza za stopnie: potwory 2 / 5 / 10, bossowie 5 / 10 / 25;
-  wliczają się do punktów osiągnięć postaci (pasek u góry okna, profil).
-- **Co odkrywają:** przed pierwszym zabiciem „???” i kraina; od pierwszego nazwa, rodzina i licznik; stopień I podgląd
-  modelu, poziomy, miejsce i sposób ataku; stopień II łupy widziane przez tę postać (reszta „???”) i cecha obrony;
-  stopień III słabości (pancerz a odporność na magię, unik zwykłych ataków, żywioł ciosów).
-- **Premia za opanowanie:** każdy wpis na III stopniu daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na rodzinę
-  (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
-  zwykłej linii `vs_`). Kraina z wszystkimi wpisami na III stopniu daje osiągnięcie „Znawca …” (50 pkt) z tytułem.
+- **Stopnie (powroty 2026-12-15):** potwory 1 / 10 / 50 / 200 pokonanych (każdy wariant się liczy, przyzwani pomocnicy
+  bossów nie), bossowie 1 / 3 / 10 / 25 nagrodzonych zwycięstw: Wygląd, Walka, Słabości, Mistrz. Liczone z surowych
+  zabić, więc stare zapisy same mają nowe stopnie. Punkty: potwory 1 / 3 / 5 / 10, bossowie 3 / 5 / 10 / 25.
+- **Co odkrywają:** przed pierwszym zabiciem ciemna sylwetka i poziomy; Wygląd: nazwa, model (stoi, obrót
+  przeciągnięciem), mapa, rodzina; Walka: sposób ataku, życie i atak, zdolność Elity II ze wskazówką „co zrobić”;
+  Słabości: słabości i cecha obrony; Mistrz: jak często wypadają łupy (często / czasem / rzadko), opowieść, złota ramka.
+  Łupy widać od pierwszego wypadnięcia, odmiany (Elita, Elita II z imienną nazwą) od pierwszego zabicia odmiany.
+  Każdy próg ma komunikat także przy pauzie osiągnięć (pierwszy: „Nowy wpis: …”). Filtry: Wszystkie / Nieznane /
+  Blisko progu (brakuje najwyżej 20% kroku); „Pokaż na mapie” otwiera mapę świata na expowisku.
+- **Premia za opanowanie:** każdy wpis na stopniu Mistrz daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na
+  rodzinę (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
+  zwykłej linii `vs_`), także przy pauzie osiągnięć. Kraina z wszystkimi wpisami na stopniu Mistrz daje tytuł
+  „Tropiciel …”, cała księga „Mistrz Bestiariusza” (tylko grą).
 - **Zakres:** postać (jak licznik zabójstw). Liczone od wprowadzenia bestiariusza (zapis nie pamięta zabójstw rodzajów).
 
 ## 21. Monetyzacja (bez pay-to-win)

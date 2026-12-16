@@ -79,11 +79,6 @@ T.describe("Cosmetics 2: kinds and groups (S123)", function()
 				T.expect({ def.id, hex(f.stroke), f.thickness >= 1 and f.thickness <= 6 })
 					.toEqual({ def.id, true, true })
 				T.expect({ def.id, f.stroke2 == nil or hex(f.stroke2) }).toEqual({ def.id, true })
-			elseif def.kind == "chatframe" then
-				local c = def.chat :: Cosmetics.ChatFrame
-				T.expect({ def.id, hex(c.color), hex(c.bubble), hex(c.bubbleText) })
-					.toEqual({ def.id, true, true, true })
-				T.expect({ def.id, #c.left > 0 and #c.right > 0 }).toEqual({ def.id, true })
 			elseif def.kind == "title" then
 				local title = TitleData.get(def.title or "")
 				T.expect({ def.id, title ~= nil }).toEqual({ def.id, true })
@@ -285,7 +280,7 @@ T.describe("Cosmetics 2: ownership and emotes (S123)", function()
 			end
 			T.expect({ emote.id, n }).toEqual({ emote.id, 1 })
 		end
-		T.expect(#Emotes.list).toBe(29) -- S152: two of season pass 1 (breath, brushfrost); 2026-12-12: 19 new
+		T.expect(#Emotes.list).toBe(31) -- S152: two of season pass 1 (breath, brushfrost); 2026-12-12: 19 new; powroty 2026-12-15: two of season pass 2 (howl, wolfbow)
 		T.expect(Emotes.COOLDOWN).toBe(3)
 	end)
 end)
@@ -308,8 +303,6 @@ T.describe("Cosmetics 2: dye and level-up (S123)", function()
 		T.expect(hex(default.color) and hex(default.color2)).toBe(true)
 		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("levelup_frost")).style).toBe("frost")
 		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("frame_royal")).style).toBe("pillar")
-		T.expect(CosmeticRules.chatDecor(Cosmetics.get("chatframe_royal"))).toBeNil() -- removed 2026-12-12
-		T.expect(CosmeticRules.bubble(Cosmetics.get("frame_royal"))).toBeNil()
 		T.expect(CosmeticRules.frameOf("frame_runic") ~= nil).toBe(true)
 		T.expect(CosmeticRules.frameOf("dye_gold")).toBeNil()
 	end)

@@ -23,6 +23,8 @@ local WINDSTEP_EFFECTS: { Types.SkillEffect } = {
 -- S144 (Logic/Snare): a root, on bosses and Elite IIs a slow of values.slow % for the same time
 local PIN_EFFECTS: { Types.SkillEffect } = { { kind = "root", duration = 2, bossSlow = "slow" } }
 local NET_EFFECTS: { Types.SkillEffect } = { { kind = "root", duration = 2.5, bossSlow = "slow" } }
+-- Hunter A (Data/HunterRules.Snare): Hunter's Snare holds HunterRules.Snare.root s, a slow on bosses and Elite IIs
+local HUNTERS_SNARE_EFFECTS: { Types.SkillEffect } = { { kind = "root", duration = 2, bossSlow = "slow" } }
 
 return Build.class("Hunter", "energy", "phys", {
 	-- The old base (ROZWOJ 11.2) ----------------------------------------------------------------------------------
@@ -437,7 +439,7 @@ return Build.class("Hunter", "energy", "phys", {
 	{
 		id = "drive",
 		path = "scout",
-		unlock = 60, -- the Scout's capstone, row 8 (S144: was row 10, 80)
+		unlock = 28, -- Hunter A (P6a): the Falconer's trunk, row 4 (28) (was the Scout's capstone, row 8, 60)
 		maxLevel = 10,
 		type = "circleTarget",
 		delivery = "ranged",
@@ -635,5 +637,50 @@ return Build.class("Hunter", "energy", "phys", {
 		values = { critDmg = { 2, 15 } },
 		passive = { flat = { critDmg = "critDmg" } },
 		glyph = "◎",
+	},
+	-- Hunter A (docs/zespol/drzewka/lowca/A/PROJEKT.md): the direction skills, both weapons, in no pool; a node of kind
+	-- "skill" of the new tree opens them (P6a), until then nothing does. Seeds of P0: P3 (Hunter's Snare) and P4 (Dive)
+	-- own their blocks and set the numbers. Last in the list so the `order` of the others stays. `path` = the direction
+	-- whose trunk holds their skill node (P6a, Data/HunterRules.DIRECTION_SKILLS).
+	{
+		id = "huntersSnare", -- the Trapper's trunk, row 2 (16): a snare under the nearest group by itself
+		path = "trapper", -- the Trapper's trunk skill node (Data/Paths/Hunter, P6a)
+		unlock = 16,
+		maxLevel = 10,
+		type = "trap",
+		target = "point",
+		autoAim = "cluster",
+		delivery = "ranged",
+		cost = 20,
+		cooldown = 12,
+		range = 30,
+		radius = 4,
+		duration = 20,
+		hits = 1,
+		values = { dmg = { 40, 60 }, slow = 30 },
+		effects = HUNTERS_SNARE_EFFECTS,
+		breakpoints = Build.bp2(
+			{ a = { add = { radius = 1 } }, b = { mul = { cooldown = 0.85 } } },
+			{ a = { values = { dmg = 10 } }, b = { add = { rootDuration = 0.5 } } }
+		),
+		glyph = "※",
+	},
+	{
+		id = "falconDive", -- the Falconer's trunk, row 1 (10): the falcon dives at the target
+		path = "scout", -- the Falconer's trunk skill node with the permanent falcon (Data/Paths/Hunter, P6a)
+		unlock = 10,
+		maxLevel = 10,
+		type = "target",
+		needsFalcon = true,
+		delivery = "ranged",
+		cost = 15,
+		cooldown = 10,
+		range = 40,
+		values = { dmg = { 60, 90 } },
+		breakpoints = Build.bp2({ a = { add = { range = 5 } }, b = { mul = { cooldown = 0.85 } } }, {
+			a = { values = { dmg = 15 } },
+			b = { effect = { kind = "slow", duration = 2, value = 20, category = "enemySlow" } },
+		}),
+		glyph = "↓",
 	},
 })

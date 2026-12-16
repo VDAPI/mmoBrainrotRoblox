@@ -3,6 +3,7 @@
 
 local Town = require("../src/shared/Data/Town")
 local TownSigns = require("../src/shared/Logic/TownSigns")
+local TownModels = require("../src/shared/Logic/TownModels")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
@@ -40,7 +41,14 @@ describe("Town signs", function()
 					nearest = math.min(nearest, d)
 				end
 			end
-			expect(nearest <= TownSigns.SIDE * 2 + 0.01).toBe(true)
+			-- 2026-12-16: a whole Blender building's sign stands by its stairs (by the arrival point), not by its NPC
+			local model = Town.model(sign.at)
+			if model then
+				local ax, az = TownModels.arrive(model)
+				expect(math.sqrt((ax - sign.x) ^ 2 + (az - sign.z) ^ 2) <= 12).toBe(true)
+			else
+				expect(nearest <= TownSigns.SIDE * 2 + 0.01).toBe(true)
+			end
 		end
 	end)
 

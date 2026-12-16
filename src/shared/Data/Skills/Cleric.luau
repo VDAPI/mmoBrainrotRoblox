@@ -79,7 +79,9 @@ return Build.class("Cleric", "mana", "magic", {
 		cost = 12, -- S91: 20 -> 12 (T-SK6 Grimrok: at 20 the Holy Strikes at 12 took every mana point of the heals)
 		cooldown = 3,
 		range = 30,
-		values = { healHp = { 16, 18 }, healMag = { 8, 12 } },
+		-- drzewka 2.0: +12 % (the healing nodes of the old trunk, Solace and Blessed Hands, are gone; T-SK5 at 20), rank
+		-- max +16 % (T-SK5 >= 0.25 at 65-80 on the Bastion)
+		values = { healHp = { 18, 20.8 }, healMag = { 9, 14 } },
 		breakpoints = Build.bp2(
 			{ a = { secondTarget = 50 }, b = { selfHeal = 6 } },
 			{ a = { overhealShield = true }, b = { chainHeal = { jumps = 2, pct = 60 } } }
@@ -159,7 +161,7 @@ return Build.class("Cleric", "mana", "magic", {
 		values = { shieldHp = { 10, 18 }, shieldMag = { 8, 15 } },
 		breakpoints = Build.bp2(
 			{ a = { values = { shieldHp = 3 } }, b = { cleanse = true } },
-			{ a = { secondTarget = 50 }, b = { add = { duration = 6 }, values = { shieldHp = 7 } } }
+			{ a = { secondTarget = 50 }, b = { add = { duration = 6 }, values = { shieldHp = 5 } } }
 		),
 		glyph = "🛡",
 	},
@@ -246,7 +248,7 @@ return Build.class("Cleric", "mana", "magic", {
 	{
 		id = "divineIntervention",
 		path = "healer",
-		unlock = 60, -- the Healer's capstone, row 8 (S145: was row 7, 48)
+		unlock = 48, -- drzewka 2.0: the Healer's Bastion road, row 48 (was the capstone, 60)
 		maxLevel = 10,
 		type = "groupBuff",
 		delivery = "melee",
@@ -311,14 +313,14 @@ return Build.class("Cleric", "mana", "magic", {
 	{
 		id = "fortuneDice",
 		path = "fortune",
-		unlock = 26,
+		unlock = 10, -- drzewka 2.0: Fortune's trunk, row 10 (was row 4, 26)
 		maxLevel = 10,
 		type = "groupBuff",
 		delivery = "melee",
 		cost = 40,
 		cooldown = 24,
 		radius = 30,
-		roll = {},
+		roll = { worst = "spring" }, -- Kaplan A I1: Sure Fate (rollSureFate) draws Spring once more
 		values = { crit = { 4, 8 }, haste = { 6, 12 }, regen = { 1, 2 }, boost = 0 },
 		effects = diceFaces(15),
 		breakpoints = Build.bp2(
@@ -330,7 +332,7 @@ return Build.class("Cleric", "mana", "magic", {
 	{
 		id = "prayer",
 		path = "healer", -- S145: the Healer's row 4 (was Fortune's row 7, 48); its 5B dice work without Roll of the Dice
-		unlock = 26,
+		unlock = 15, -- drzewka 2.0: the Healer's trunk, row 15 (was 26)
 		maxLevel = 10,
 		type = "channel",
 		delivery = "melee",
@@ -347,7 +349,7 @@ return Build.class("Cleric", "mana", "magic", {
 	{
 		id = "wheelOfFortune",
 		path = "fortune",
-		unlock = 60,
+		unlock = 40, -- drzewka 2.0: Fortune's Party road, row 40 (was the capstone, 60)
 		maxLevel = 10,
 		type = "groupBuff",
 		delivery = "melee",

@@ -3,7 +3,7 @@
 -- the knockout, potions of the match, spectators off the sand, the result. Services come in `deps` (ArenaService
 -- hands them in), so the module requires no service. The code walks sides and fighters (`for side, list in
 -- spec.sides`), never "a" and "b": S128 3v3 is a new Data/Arena mode with three fighters a side.
---   1. before the first round: the way back of every fighter, blessings suspended, the match potions;
+--   1. before the first round: the way back of every fighter, blessings and the pet suspended, the match potions;
 --   2. a round: revive and restore, effects cleared (the respawn shield too), cooldowns reset, a teleport to the
 --      fighter's spot, "Round n of m", the countdown (nobody can walk: StatService.SetHeld),
 --      then the fight until the round time;
@@ -17,13 +17,22 @@
 -- S128 (3v3, teamSize > 1): a knocked out fighter stays down for the round with 1 HP, leaves the sand for the bench of
 -- its side (VENUES.bench, a stand seat), cannot fight or cast (ArenaService.IsSidelined) and watches; the HUD panel of
 -- the teams (`teams`, `myTeam` in the snapshot) refreshes every TEAM_PUBLISH s while the round runs.
+-- Audit arena_mecz 2026-12-15 (owner: "akceptuję wszystkie zmiany"):
+--   * the end waits Config.ArenaNet.returnDelay s on every server (8 s; it was 2 s here, so the "Match over" card had
+--     no time); the snapshot carries the card's facts (`roundWins`, `backAt`, `again`);
+--   * `release`: a fighter goes back now ("Return now", "Again" on this server) and leaves the match's care;
+--   * `surrender` (Logic/ArenaEnd.canSurrender: from the 30th second of a round's fight): the fighter counts as having
+--     left (a loss, no tokens); a side whose fighters all left or surrendered loses at once, a team fighter who gives up
+--     alone is released at once while the others play on.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
+local ArenaEnd = require(ReplicatedStorage.Shared.Logic.ArenaEnd)
 local ArenaRules = require(ReplicatedStorage.Shared.Logic.ArenaRules)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Venues = require(script.Parent.Venues)
@@ -33,7 +42,9 @@ local log = Log.new("ArenaMatch")
 local WATCH = 0.25
 local SETTLE = 1.5 -- s after the teleport before "Round n of m"
 local TELEPORT_WAIT = 8 -- s at most for the round teleports
-local BACK_DELAY = 2 -- s after the end before the way back
+-- s after the end before the way back: the "Match over" card's time, the same on every server (audit 2026-12-15)
+local BACK_DELAY = Config.ArenaNet.returnDelay
+local TOURNEY_BACK = 2 -- s: a tournament match has no card (its bracket goes on), the old pause stays
 local SPECTATOR_GAP = 3 -- s between two moves of the same spectator
 local TEAM_PUBLISH = 0.5 -- s between two team panel updates (S128: at most 4 a second by the contract)
 
@@ -44,6 +55,7 @@ export type Deps = {
 	Skill: any,
 	Stat: any,
 	Blessing: any,
+	Pet: any, -- owner 2026-12-15: PetService.SetSuspended (the pet gives no stats and does not fight in a match)
 	Travel: any,
 	PlayerState: any,
 	Death: any,
@@ -67,6 +79,8 @@ type FighterState = {
 	down: boolean,
 	out: boolean, -- stepped off the sand this round
 	gone: boolean, -- left the game / switched characters
+	quit: boolean, -- audit 2026-12-15: surrendered (counts as having left, still online)
+	released: boolean, -- audit 2026-12-15: sent back before the others (no longer in the match's care)
 	seen: boolean, -- stood on the sand during this fight phase (the teleport arrived)
 	potions: number,
 	back: { map: string, at: CFrame }?,
@@ -83,6 +97,7 @@ export type Match = {
 	score: { number },
 	endsAt: number?,
 	result: ArenaRules.MatchResult?,
+	fightAt: number?, -- audit 2026-12-15: server time the round's fight began (nil outside a fight)
 	run: (self: Match) -> (),
 	abort: (self: Match, reason: string) -> (),
 	decide: (self: Match, side: number) -> (), -- S130: ends the match with this side's win (admin /tourney win)
@@ -94,6 +109,9 @@ export type Match = {
 	lethal: (self: Match, player: Player, amount: number, hp: number) -> number,
 	died: (self: Match, player: Player) -> (),
 	leave: (self: Match, player: Player) -> (),
+	-- audit 2026-12-15: the reason it is refused, and whether the match ended with it
+	surrender: (self: Match, player: Player) -> (string?, boolean),
+	release: (self: Match, player: Player) -> boolean,
 	potionsLeft: (self: Match, player: Player) -> number,
 	drank: (self: Match, player: Player) -> (),
 	snapshot: (self: Match, player: Player) -> { [string]: any },
@@ -138,6 +156,8 @@ function Match.new(
 					down = false,
 					out = false,
 					gone = false,
+					quit = false,
+					released = false,
 					seen = false,
 					potions = mode.potions,
 					back = nil,
@@ -157,8 +177,13 @@ function Match.new(
 	self.score = score
 	self.endsAt = nil :: number?
 	self.result = nil :: ArenaRules.MatchResult?
+	self.fightAt = nil :: number?
 
+	local roundWins: { number } = {} -- audit 2026-12-15: the winning side of each decided round (0 = a draw)
+	local backAt: number? = nil -- server time of the way back after the end
 	local team = mode.teamSize > 1 -- S128
+	local card = spec.origin ~= "tournament" -- audit 2026-12-15: the "Match over" card (and "Again")
+	local backDelay = if card then BACK_DELAY else TOURNEY_BACK
 	local forfeits: { [string]: boolean } = {}
 	local spectatorMoved: { [Player]: number } = {}
 	local seat = 0
@@ -171,9 +196,14 @@ function Match.new(
 			and deps.PlayerState.GetCharacter(f.player) ~= nil
 	end
 
+	-- audit 2026-12-15: online and still in the match's care (not sent back before the others)
+	local function active(f: FighterState): boolean
+		return not f.released and online(f)
+	end
+
 	local function publish()
 		for _, f in fighters do
-			if online(f) then
+			if active(f) then
 				deps.PlayerState.Set(f.player, { "arenaLive", "match" }, self:snapshot(f.player))
 			end
 		end
@@ -182,13 +212,15 @@ function Match.new(
 	-- Owner 2026-12-14: nobody walks before "Fight": the fighters stand on their spots through the countdown.
 	local function hold(on: boolean)
 		for _, f in fighters do
-			deps.Stat.SetHeld(f.player, on and not f.gone and f.player.Parent ~= nil)
+			if not f.released then
+				deps.Stat.SetHeld(f.player, on and not f.gone and f.player.Parent ~= nil)
+			end
 		end
 	end
 
 	local function announce(key: string, args: { [string]: any }?)
 		for _, f in fighters do
-			if online(f) then
+			if active(f) then
 				deps.announce(f.player, key, args)
 			end
 		end
@@ -216,7 +248,7 @@ function Match.new(
 	local function bench(f: FighterState)
 		deps.toast(f.player, "arena.team.youOut", nil, "warning")
 		for _, other in fighters do
-			if other ~= f and online(other) then
+			if other ~= f and active(other) then
 				deps.toast(other.player, "arena.team.out", { name = f.name }, "info")
 			end
 		end
@@ -250,7 +282,7 @@ function Match.new(
 	local function teleportAll(round: number)
 		local left = 0
 		for _, f in fighters do
-			if online(f) then
+			if active(f) then
 				left += 1
 				local at = venue:spawnCFrame(f.side, f.index)
 				task.spawn(function()
@@ -274,7 +306,7 @@ function Match.new(
 			f.down = false
 			f.out = false
 			f.seen = false
-			if online(f) then
+			if active(f) then
 				restore(f.player)
 				local entity = deps.Entity.GetPlayerEntity(f.player)
 				if entity then
@@ -288,12 +320,12 @@ function Match.new(
 
 	local function fighterView(f: FighterState): ArenaRules.Fighter
 		local hpPct = 0
-		if online(f) and not f.down then
+		if online(f) and not f.down and not f.quit then
 			local hp = deps.Resource.Get(f.player)
 			local maxHp = math.max(1, deps.Stat.GetValue(f.player, "maxHp"))
 			hpPct = math.clamp(hp / maxHp, 0, 1)
 		end
-		return { key = f.key, hpPct = hpPct, down = f.down, left = f.out or f.gone }
+		return { key = f.key, hpPct = hpPct, down = f.down, left = f.out or f.gone or f.quit }
 	end
 
 	local function outcomeNow(timedOut: boolean): ArenaRules.RoundOutcome?
@@ -311,7 +343,8 @@ function Match.new(
 	local function moveSpectators()
 		local clock = os.clock()
 		for _, player in Players:GetPlayers() do
-			if byPlayer[player] and not byPlayer[player].gone then
+			local own = byPlayer[player]
+			if own and not own.gone and not own.released then
 				continue
 			end
 			local last = spectatorMoved[player]
@@ -337,6 +370,8 @@ function Match.new(
 		self.result = result
 		self.phase = "done"
 		self.endsAt = nil
+		self.fightAt = nil
+		backAt = serverNow() + backDelay
 		publish()
 		local ok, err = pcall(function()
 			hooks.finished(self :: Match, result)
@@ -345,14 +380,18 @@ function Match.new(
 			log:error("match %s: finished hook failed: %s", spec.id, tostring(err))
 		end
 		for _, f in fighters do
-			deps.Blessing.SetSuspended(f.player, false)
-			if online(f) then
+			if not f.released then
+				deps.Blessing.SetSuspended(f.player, false)
+				deps.Pet.SetSuspended(f.player, false)
+			end
+			if active(f) then
 				restore(f.player)
 			end
 		end
-		task.delay(BACK_DELAY, function()
+		task.delay(backDelay, function()
 			for _, f in fighters do
-				if online(f) then
+				if active(f) then
+					f.released = true
 					local back = f.back
 					local mapId = if back then back.map else venue.map
 					local at = if back then back.at else venue:exitCFrame()
@@ -371,12 +410,12 @@ function Match.new(
 		end)
 	end
 
-	-- A side all of whose fighters left loses at once (forfeit).
+	-- A side all of whose fighters left (or surrendered: audit 2026-12-15) loses at once (forfeit).
 	local function checkForfeit(): boolean
 		for side in spec.sides do
 			local all = true
 			for _, f in sideFighters(side) do
-				if not f.gone then
+				if not f.gone and not f.quit then
 					all = false
 				end
 			end
@@ -432,6 +471,7 @@ function Match.new(
 		hold(false)
 		local fightStart = os.clock()
 		local lastTeamPublish = fightStart
+		self.fightAt = serverNow()
 		self.endsAt = serverNow() + mode.roundTime
 		publish()
 		announce("arena.fight", nil)
@@ -482,14 +522,23 @@ function Match.new(
 		local o = outcome :: ArenaRules.RoundOutcome
 		self.phase = "between" :: Phase
 		self.endsAt = nil
+		self.fightAt = nil
+		table.insert(roundWins, o.winner or 0)
 		if o.winner then
 			self.score[o.winner] += 1
+		end
+		local result = ArenaRules.matchOutcome(self.score, n, mode, nil)
+		if result and card then
+			-- audit 2026-12-15: the last round's banner is the "Match over" card's (one content in one place)
+			finish(result)
+			return false
+		end
+		if o.winner then
 			announce("arena.roundWon", { name = sideName(o.winner) })
 		else
 			announce("arena.roundDraw", nil)
 		end
 		publish()
-		local result = ArenaRules.matchOutcome(self.score, n, mode, nil)
 		if result then
 			finish(result)
 			return false
@@ -502,6 +551,7 @@ function Match.new(
 			for _, f in fighters do
 				f.back = backOf(f.player)
 				deps.Blessing.SetSuspended(f.player, true)
+				deps.Pet.SetSuspended(f.player, true)
 			end
 			for n = 1, mode.maxRounds do
 				local ok, goOn = pcall(playRound, n)
@@ -638,7 +688,62 @@ function Match.new(
 		forfeits[f.key] = true
 		deps.Stat.SetHeld(player, false)
 		deps.Blessing.SetSuspended(player, false)
+		deps.Pet.SetSuspended(player, false)
 		checkForfeit()
+	end
+
+	-- Audit 2026-12-15 (P4): gives the match up. 1v1 (or the last of a side): the side loses at once (a forfeit, no
+	-- tokens) and the end runs as usual (the card, the way back in BACK_DELAY s). A team fighter giving up alone is out
+	-- for the round like a knocked out one; ArenaService writes its loss and releases it at once.
+	function self.surrender(_self: Match, player: Player): (string?, boolean)
+		local f = byPlayer[player]
+		if not f or f.gone or f.released or finishing then
+			return "arena.surrender.notNow", false
+		end
+		local why = ArenaEnd.canSurrender(self.phase, self.fightAt, serverNow(), f.quit)
+		if why then
+			return why, false
+		end
+		f.quit = true
+		f.down = true
+		forfeits[f.key] = true
+		if checkForfeit() then
+			return nil, true
+		end
+		for _, other in fighters do
+			if other ~= f and active(other) then
+				deps.toast(other.player, "arena.surrender.mate", { name = f.name }, "info")
+			end
+		end
+		publish()
+		return nil, false
+	end
+
+	-- Audit 2026-12-15 (P1, P2): sends a fighter back now, after the end ("Return now", "Again") or after giving up
+	-- alone in a team match: the spot before the match (or the venue's way out), the panel gone. Yields while the
+	-- teleport runs. False when there is nothing to release.
+	function self.release(_self: Match, player: Player): boolean
+		local f = byPlayer[player]
+		if not f or f.released or not online(f) or not (finishing or f.quit) then
+			return false
+		end
+		f.released = true
+		deps.Stat.SetHeld(player, false)
+		deps.Blessing.SetSuspended(player, false)
+		deps.Pet.SetSuspended(player, false)
+		restore(player)
+		deps.PlayerState.Set(player, { "arenaLive", "match" }, nil)
+		local back = f.back
+		local ok, err = pcall(
+			deps.Travel.TeleportToMap,
+			player,
+			if back then back.map else venue.map,
+			if back then back.at else venue:exitCFrame()
+		)
+		if not ok then
+			log:warn("match %s: the early way back of %s failed: %s", spec.id, player.Name, tostring(err))
+		end
+		return true
 	end
 
 	function self.potionsLeft(_self: Match, player: Player): number
@@ -724,6 +829,12 @@ function Match.new(
 			names = self:names(),
 			-- S128: the decided match (0 = no winner), so a forfeit win at 0:0 does not read as a draw
 			winner = if self.result then self.result.winner or 0 else nil,
+			-- audit 2026-12-15: the flag's time, the card's round dots, its countdown and "Again" (not in a tournament)
+			fightAt = self.fightAt,
+			roundWins = table.clone(roundWins),
+			backAt = backAt,
+			again = card,
+			quit = if f and f.quit then true else nil,
 		}
 	end
 

@@ -24,8 +24,14 @@ local BindingData = require(Shared.Data.Binding)
 local Config = require(Shared.Config)
 local Inventory = require(Shared.Logic.Inventory)
 local KeyStore = require(script.Parent.Parent.Market.KeyStore)
+local MailboxModel = require(script.Parent.Parent.Market.MailboxModel)
+local Mailboxes = require(Shared.Data.Mailboxes)
+local Maps = require(Shared.Data.Maps)
+local Npcs = require(Shared.Data.Npcs)
+local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Log = require(Shared.Util.Log)
+local PaidGold = require(Shared.Logic.PaidGold)
 local Mail = require(Shared.Logic.Mail)
 local Net = require(Shared.Net)
 local Notify = require(script.Parent.Parent.Market.Notify)
@@ -47,6 +53,8 @@ local MailService = {
 		"NpcService",
 		"NameService",
 		"SocialService",
+		"WorldService", -- P3: the mailboxes stand on the built maps
+		"PlayerPolicyService",
 	},
 }
 
@@ -82,10 +90,16 @@ local InventoryService: any
 local NpcService: any
 local NameService: any
 local SocialService: any
+local WorldService: any
+local PlayerPolicyService: any
 
 local store: KeyStore.KeyStore
 local boxes: { [Player]: Mail.Box } = {}
 local busy: { [Player]: boolean } = {}
+-- audyt-spolecznosc 2026-12-15 (P4): parcels opened in the window, written to the store together a moment later
+local readQueue: { [Player]: { [string]: boolean } } = {}
+-- P2: the login notice about parcels near their term is shown once a session
+local warned: { [Player]: boolean } = {}
 
 -- S125: lazily (TitleService does not depend on mail; nothing here needs it at Init time).
 local function titleService(): any
@@ -112,6 +126,14 @@ local function worldBossService(): any
 	return WorldBossService or nil
 end
 
+-- P7: lazily too (GuildService mails its members).
+local GuildService: any
+
+local function guildService(): any
+	GuildService = lazy("GuildService", GuildService)
+	return GuildService or nil
+end
+
 local function arenaService(): any
 	ArenaService = lazy("ArenaService", ArenaService)
 	return ArenaService or nil
@@ -120,6 +142,52 @@ end
 local function cosmeticService(): any
 	CosmeticService = lazy("CosmeticService", CosmeticService)
 	return CosmeticService or nil
+end
+
+-- P3 (audyt-spolecznosc 2026-12-15): the world positions of the built mailboxes (Data/Mailboxes).
+local mailboxAt: { Vector3 } = {}
+local MAILBOX_REACH = Npcs.INTERACT_RANGE + 4
+
+-- Whether the player stands at a mailbox: the Auctioneer's (service "mail") or one of Data/Mailboxes.
+local function atMailbox(player: Player): boolean
+	if NpcService.NearService(player, "mail") then
+		return true
+	end
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	for _, at in mailboxAt do
+		local offset = root.Position - at
+		if Vector3.new(offset.X, 0, offset.Z).Magnitude <= MAILBOX_REACH and math.abs(offset.Y) < 30 then
+			return true
+		end
+	end
+	return false
+end
+
+MailService.AtMailbox = atMailbox
+
+-- Stands the mailboxes of Data/Mailboxes (not the NPCs') on their maps, each once its map is built. Yields per map.
+local function buildMailboxes()
+	local world = workspace:WaitForChild("World")
+	local folder = Instance.new("Folder")
+	folder.Name = "Mailboxes"
+	folder.Parent = world
+	for _, box in Mailboxes.built() do
+		if not Maps.get(box.map) then
+			continue
+		end
+		task.spawn(function()
+			if WorldService.IsBuilding(box.map) and not WorldService.WaitBuilt(box.map, 900) then
+				log:warn("map %s not built, mailbox %s placed anyway", box.map, box.id)
+			end
+			local feet = WorldService.FloorAt(box.map, box.x, box.z)
+			MailboxModel.build(box.id, feet, 90, folder)
+			table.insert(mailboxAt, feet)
+		end)
+	end
 end
 
 local function key(userId: number): string
@@ -168,7 +236,30 @@ local function publish(player: Player)
 		return
 	end
 	local list = Mail.visible(box, char.id, os.time(), liveIds(player))
-	PlayerStateService.Set(player, { "mail" }, { list = list, count = #list })
+	-- audyt-spolecznosc 2026-12-15: `unread` (P4, the envelope's number), `claimable` (something to collect) and
+	-- `sent` (P7, letters the whole account sent today, for the compose window)
+	local unread, claimable = Mail.counts(list)
+	PlayerStateService.Set(player, { "mail" }, {
+		list = list,
+		count = #list,
+		unread = unread,
+		claimable = claimable,
+		sent = MailService.SentToday(player),
+	})
+end
+
+-- P7: the letters every character of the account sent today (one daily limit for the account).
+function MailService.SentToday(player: Player): number
+	local data = DataService.GetData(player)
+	local counters = {}
+	if type(data) == "table" and type(data.characters) == "table" then
+		for _, char in data.characters do
+			if type(char) == "table" then
+				table.insert(counters, char.mailSent)
+			end
+		end
+	end
+	return Mail.sentToday(counters, os.time())
 end
 
 -- S149c: the world boss parts (an absent winner's EXP and pity) waiting for the active character: marked applied in
@@ -235,14 +326,130 @@ local function applyWorldBoss(player: Player, box: Mail.Box)
 	end
 end
 
+-- P2 (audyt-spolecznosc 2026-12-15): letters from players with gold or items past their term go back to their
+-- senders (taken from the store first; a refused send puts the letter back, where it waits, as it never expires).
+-- Yields.
+local function bounceExpired(player: Player)
+	local box = boxes[player]
+	if not box then
+		return
+	end
+	for _, id in Mail.expiredLetters(box, os.time()) do
+		local taken: Mail.Parcel? = nil
+		local ok, newBox = store:update(key(player.UserId), function(current: any?)
+			taken = nil
+			local b = Mail.box(current, classOf(player))
+			local parcel = b.parcels[id]
+			if not parcel or parcel.expiresAt > os.time() or not Mail.returnable(parcel) then
+				return nil, "mail.error.gone"
+			end
+			b.parcels[id] = nil
+			taken = parcel
+			return b, nil
+		end)
+		if not ok or not taken or player.Parent ~= Players then
+			continue
+		end
+		boxes[player] = Mail.box(newBox, classOf(player))
+		local parcel = taken :: Mail.Parcel
+		local sent = MailService.Send(parcel.fromId :: number, {
+			from = "system",
+			subjectKey = "mail.subject.expiredBack",
+			gold = parcel.gold,
+			items = parcel.items,
+			charId = parcel.fromChar,
+		})
+		if sent then
+			log:info("letter %s to %s went back to %d (term over)", id, player.Name, parcel.fromId or 0)
+		else
+			local putOk, putBox = store:update(key(player.UserId), function(current: any?)
+				local b = Mail.box(current, classOf(player))
+				b.parcels[parcel.id] = parcel -- back as it was (no prune, no limit: it was there a moment ago)
+				return b, nil
+			end)
+			if putOk then
+				boxes[player] = Mail.box(putBox, classOf(player))
+			end
+			log:warn("letter %s to %s could not go back to %d, kept", id, player.Name, parcel.fromId or 0)
+		end
+	end
+end
+
+-- P2: once a session, a notice when something will go back or vanish within Market.Mail.warnDays.
+local function warnTerms(player: Player)
+	local char = character(player)
+	local box = boxes[player]
+	if warned[player] or not char or not box then
+		return
+	end
+	local now, soon = os.time(), 0
+	for _, parcel in Mail.visible(box, char.id, now, liveIds(player)) do
+		local kind, _, near = Mail.term(parcel, now)
+		if near and kind == "returns" then
+			soon += 1
+		end
+	end
+	if soon > 0 then
+		warned[player] = true
+		Net.Fire(player, "Toast", "mail.warn.soon", { n = soon }, "warning")
+	end
+end
+
 -- Re-reads the player's mailbox. Yields.
 function MailService.Refresh(player: Player)
 	local ok, value = store:get(key(player.UserId))
 	if ok and player.Parent == Players then
 		boxes[player] = Mail.box(value, classOf(player))
 		applyWorldBoss(player, boxes[player])
+		bounceExpired(player)
+		publish(player)
+		warnTerms(player)
+	end
+end
+
+-- P4: writes the parcels opened in the window as read (one store write for a burst of clicks). Yields.
+local function flushRead(player: Player)
+	local ids = readQueue[player]
+	readQueue[player] = nil
+	local char = character(player)
+	if not ids or not char or player.Parent ~= Players then
+		return
+	end
+	local live = liveIds(player)
+	local ok, newBox = store:update(key(player.UserId), function(current: any?)
+		local b = Mail.box(current, classOf(player))
+		local changed = false
+		for id in ids do
+			changed = Mail.markRead(b, id, char.id, os.time(), live) or changed
+		end
+		if not changed then
+			return nil, "none"
+		end
+		return b, nil
+	end)
+	if ok and player.Parent == Players then
+		boxes[player] = Mail.box(newBox, classOf(player))
 		publish(player)
 	end
+end
+
+local function markRead(player: Player, id: string)
+	local char = character(player)
+	local box = boxes[player]
+	local parcel = box and box.parcels[id]
+	if not char or not parcel or parcel.read == true then
+		return
+	end
+	-- shown at once (the envelope drops), written a moment later with the rest of the burst
+	parcel.read = true
+	publish(player)
+	local queue = readQueue[player]
+	if queue then
+		queue[id] = true
+		return
+	end
+	readQueue[player] = { [id] = true }
+	task.delay(3, flushRead, player)
 end
 
 -- Sends a parcel to an account (online or not, any server). Yields. Returns (ok, errorKey?).
@@ -291,8 +498,13 @@ function MailService.Send(userId: number, outgoing: Outgoing): (boolean, string?
 		)
 		return false, err
 	end
-	-- S133: a letter from a player names its sender in the notice ("New letter from <name>")
-	Notify.send(userId, "mail", if parcel.from == "player" then { name = parcel.fromName } else nil)
+	-- S133: a letter from a player names its sender in the notice ("New letter from <name>"); P8 (audyt-spolecznosc
+	-- 2026-12-15): any other parcel says what came (Logic/Mail.notice of its subject)
+	Notify.send(
+		userId,
+		"mail",
+		if parcel.from == "player" then { name = parcel.fromName } else { subject = parcel.subjectKey }
+	)
 	return true, nil
 end
 
@@ -367,7 +579,7 @@ local function claim(player: Player, id: string): (boolean, string?)
 		return false, "mail.error.gone"
 	end
 	-- S133: a letter with nothing to take (text only) is read and thrown away anywhere
-	if not Mail.isEmpty(cached) and not NpcService.NearService(player, "mail") then
+	if not Mail.isEmpty(cached) and not atMailbox(player) then
 		return false, "mail.error.tooFar"
 	end
 	if
@@ -461,7 +673,8 @@ local function claimAll(player: Player): (boolean, string?, number?)
 	local lastErr: string? = nil
 	for _, parcel in Mail.visible(box, char.id, os.time(), liveIds(player)) do
 		-- 2026-12-15: "take all" takes only parcels with something in them; a text-only letter stays until it is read
-		if Mail.isEmpty(parcel) then
+		-- audyt-spolecznosc 2026-12-15: nor a letter from a player (its gold or items may be sent back instead)
+		if Mail.isEmpty(parcel) or parcel.from == "player" then
 			continue
 		end
 		local ok, err = claim(player, parcel.id)
@@ -526,6 +739,21 @@ end
 -- Sends a letter to a character by name. Order: checks, recipient (NameService), ignore, filter (all yield), checks
 -- again, then gold, postage and items leave the character before the parcel is written; a failed write gives them
 -- back. Returns (ok, errorKey?).
+-- AUD-sklep (2026-12-15): gold bought in the Dragon Shop goes to another account only where PolicyService allows
+-- trading paid items (Logic/PaidGold); the own account's other characters may always get it.
+local function paidGoldOk(player: Player, char: Types.CharacterData, gold: number, userId: number): (boolean, string?)
+	if userId == player.UserId then
+		return true, nil
+	end
+	return PaidGold.canGive(
+		gold,
+		char.gold,
+		char.paidGold,
+		PlayerPolicyService.PaidTradingAllowed(player),
+		"mail.error.paidGold"
+	)
+end
+
 local function sendLetter(player: Player, letter: any): (boolean, string?)
 	local char = character(player)
 	if not char then
@@ -564,17 +792,17 @@ local function sendLetter(player: Player, letter: any): (boolean, string?)
 	if not valid then
 		return false, invalid
 	end
-	local canSend, limitErr = Social.canSendToday(char.mailSent, os.time())
-	if not canSend then
-		return false, limitErr
+	-- P7 (audyt-spolecznosc 2026-12-15): one daily limit for the whole account
+	if MailService.SentToday(player) >= rules.perDay then
+		return false, "mail.error.dailyLimit"
 	end
-	if Social.needsMailbox(gold, #slots) and not NpcService.NearService(player, "mail") then
+	if Social.needsMailbox(gold, #slots) and not atMailbox(player) then
 		return false, "mail.error.sendAtMailbox"
 	end
 	if InventoryService.IsTradeLocked(player) then
 		return false, "mail.error.trading"
 	end
-	local fee = Social.letterFee(#slots)
+	local fee = Mail.postage(char.level, #slots) -- P7: grows with the level
 	if char.gold < gold + fee then
 		return false, "mail.error.gold"
 	end
@@ -593,6 +821,21 @@ local function sendLetter(player: Player, letter: any): (boolean, string?)
 	end
 	if userId == player.UserId and charId == char.id then
 		return false, "mail.error.self"
+	end
+	-- P7: a stranger (not a friend, not a guild mate, not the own account) only from Config.PlayerMail.strangerLevel
+	local social = PlayerStateService.Get(player, { "account", "social" })
+	local guilds = guildService()
+	local guild = if guilds then guilds.Data(player) else nil
+	local known = userId == player.UserId
+		or (type(social) == "table" and type(social.friends) == "table" and social.friends[tostring(userId)] ~= nil)
+		or (guild ~= nil and guild.members[charId] ~= nil)
+	local mayWrite, strangerErr = Mail.mayWrite(char.level, known)
+	if not mayWrite then
+		return false, strangerErr
+	end
+	local paidOk, paidErr = paidGoldOk(player, char, gold, userId)
+	if not paidOk then
+		return false, paidErr
 	end
 	if SocialService.IgnoresUser(player, userId) then
 		return false, "social.error.youIgnore"
@@ -619,6 +862,10 @@ local function sendLetter(player: Player, letter: any): (boolean, string?)
 	end
 	if char.gold < gold + fee then
 		return false, "mail.error.gold"
+	end
+	local stillOk, stillErr = paidGoldOk(player, char, gold, userId)
+	if not stillOk then
+		return false, stillErr
 	end
 	for slot, uid in uids do
 		local item = InventoryService.Get(player, slot)
@@ -676,6 +923,7 @@ local function sendLetter(player: Player, letter: any): (boolean, string?)
 	PlayerStateService.Set(player, { "character", "mailSent" }, Social.countSent(char.mailSent, os.time()))
 	QuestEvents.fire(player, "mail", nil) -- S151: a letter to a player (achievements)
 	DataService.Save(player)
+	publish(player) -- the account's letters today
 	log:info("%s sent a letter to %s (%d): %d gold, %d items, fee %d", player.Name, to, userId, gold, #items, fee)
 	return true, nil
 end
@@ -748,19 +996,25 @@ function MailService.Init(registry)
 	NpcService = registry.Get("NpcService")
 	NameService = registry.Get("NameService")
 	SocialService = registry.Get("SocialService")
+	WorldService = registry.Get("WorldService")
+	PlayerPolicyService = registry.Get("PlayerPolicyService")
 	store = KeyStore.new(Config.MailStoreName, DataService.HasDataStoreAccess)
 end
 
 function MailService.Start()
 	task.spawn(Notify.start)
+	if ServerMode.isWorld() then
+		task.spawn(buildMailboxes) -- P3: no mailboxes on arena / tournament servers
+	end
 	Notify.on("mail", function(player: Player, args: { [string]: any })
 		if character(player) then
 			MailService.Refresh(player)
-			-- S133: a letter from a player names its sender
+			-- S133: a letter from a player names its sender; P8: anything else says what came
 			if type(args) == "table" and type(args.name) == "string" then
 				Net.Fire(player, "Toast", "mail.arrivedFrom", { name = args.name }, "info")
 			else
-				Net.Fire(player, "Toast", "mail.arrived", nil, "info")
+				local subject = if type(args) == "table" and type(args.subject) == "string" then args.subject else ""
+				Net.Fire(player, "Toast", Mail.notice(subject), nil, "info")
 			end
 		end
 	end)
@@ -776,6 +1030,30 @@ function MailService.Start()
 		end)
 	end)
 
+	-- audyt-spolecznosc 2026-12-15: P4 read marks and P7 reports
+	Net.On("MailRead", function(player: Player, id: string)
+		markRead(player, id)
+	end)
+	Net.Handle("MailReport", function(player: Player, id: string)
+		local box = boxes[player]
+		local parcel = box and box.parcels[id]
+		if not parcel or parcel.from ~= "player" then
+			return false, "mail.error.gone"
+		end
+		log:warn(
+			"REPORT by %s (%d): letter %s from %s (%s, char %s): %q / %q",
+			player.Name,
+			player.UserId,
+			id,
+			tostring(parcel.fromName),
+			tostring(parcel.fromId),
+			tostring(parcel.fromChar),
+			parcel.subject or "",
+			parcel.body or ""
+		)
+		Analytics.custom(player, "MailReport", 1)
+		return true, nil
+	end)
 	Net.Handle("MailClaim", function(player: Player, id: string)
 		return withLock(player, function()
 			return claim(player, id)
@@ -810,6 +1088,8 @@ function MailService.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		boxes[player] = nil
 		busy[player] = nil
+		readQueue[player] = nil
+		warned[player] = nil
 	end)
 end
 

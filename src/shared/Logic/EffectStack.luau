@@ -305,6 +305,7 @@ EffectStack.VALUE_KINDS = table.freeze({
 	runeSeal = true, -- S65
 	frostbite = true, -- S65
 	deepChill = true, -- S141
+	exposedCrit = true, -- Kapłan A (pakiet J)
 } :: { [string]: boolean })
 
 type Group = { kind: string, at: number, value: number?, stacks: number? }

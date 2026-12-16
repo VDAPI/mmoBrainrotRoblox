@@ -65,9 +65,10 @@ T.describe("BossSchedule (S87)", function()
 	T.it("the default rule reproduces the S87 control numbers (+-0.15 / min)", function()
 		-- S134: the data of bosses 2.0 (new attacks, longer cooldowns, phases of the big blows)
 		local CONTROL: { { string | number } } = {
-			{ "grimrok", 1, "sweep", 7.4 },
-			{ "grimrok", 1, "leap", 3.8 },
-			{ "grimrok", 1, "groundSplitter", 3.7 },
+			-- lochy-R01 (the school): phase 1 only the sweep and the leap, the splitter from phase 2
+			{ "grimrok", 1, "sweep", 7.5 },
+			{ "grimrok", 1, "leap", 3.7 },
+			{ "grimrok", 2, "groundSplitter", 3.7 },
 			{ "grimrok", 3, "sweep", 4.9 },
 			{ "grimrok", 3, "leap", 2.5 },
 			{ "grimrok", 3, "whirlwind", 2.5 },
@@ -81,11 +82,14 @@ T.describe("BossSchedule (S87)", function()
 			{ "azgor", 3, "meteor", 2.4 },
 			{ "azgor", 3, "inferno", 2.4 },
 			{ "azgor", 3, "cinderBrand", 2.0 },
-			{ "vaelgrath", 3, "frostBreath", 3.5 },
-			{ "vaelgrath", 3, "blizzard", 2.3 },
-			{ "vaelgrath", 3, "glacialRing", 2.3 },
-			{ "vaelgrath", 3, "avalanche", 2.5 },
-			{ "vaelgrath", 3, "absoluteZero", 1.3 },
+			-- audit lochy 2026-12-15 (P4): phase 3 "fire and ice" keeps only the breath, the ring and Absolute Zero;
+			-- the hail, the avalanche and the comet moved to the sky (phase 2)
+			{ "vaelgrath", 2, "blizzard", 3.2 },
+			{ "vaelgrath", 2, "avalanche", 3.3 },
+			{ "vaelgrath", 2, "iceComet", 1.7 },
+			{ "vaelgrath", 3, "frostBreath", 4.9 },
+			{ "vaelgrath", 3, "glacialRing", 3.3 },
+			{ "vaelgrath", 3, "absoluteZero", 1.7 },
 		}
 		for _, c in CONTROL do
 			local cad = B.bossCadence(Bosses.byId[c[1] :: string], c[2] :: number)
@@ -111,7 +115,7 @@ T.describe("BossSchedule (S87)", function()
 		-- S94 (B1b): the storm's tick and the flight come from the script's text, like the wiki's scriptConsts
 		local consts = B.bossScriptConsts("vaelgrath")
 		T.expect(B.HAZARDS.vaelgrath.every).toBe(consts.STORM_TICK)
-		T.expect(consts.FLIGHT_SECONDS).toBe(12)
+		T.expect(consts.FLIGHT_SECONDS).toBe(22) -- audit lochy 2026-12-15: a real flight with two passes and a landing
 	end)
 
 	T.it("the server reads BossSchedule and BossTuning; the wiki's script constants stay as text", function()
@@ -126,9 +130,12 @@ T.describe("BossSchedule (S87)", function()
 		has("src/server/Entities/BossScripts/azgor.luau", "BossTuning.hazards.azgor.lava")
 		has("src/server/Entities/BossScripts/vaelgrath.luau", "local STORM_TICK = 3")
 		has("src/server/Entities/BossScripts/vaelgrath.luau", "BossTuning.hazards.vaelgrath.freezingStorm")
-		-- S94 (C7): the flight lasts max(flight, shield wave) and landing keeps a living wave's shield
+		-- S94 (C7): landing keeps a living wave's shield; audit lochy 2026-12-15: the flight's beats (Logic/VaelgrathFight)
 		has("src/server/Entities/BossScripts/vaelgrath.luau", "#boss.shielded > 0")
-		has("src/server/Entities/BossScripts/vaelgrath.luau", "flightUntil")
+		has(
+			"src/server/Entities/BossScripts/vaelgrath.luau",
+			"VaelgrathFight.flightPlan(FLIGHT_PASSES, PASS_GAP, LAND_WARN)"
+		)
 		T.expect(string.find(fs.readFile("src/server/Entities/Boss.luau"), "local GLOBAL_GAP", 1, true)).toBeNil()
 	end)
 end)

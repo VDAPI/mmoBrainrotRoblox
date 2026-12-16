@@ -520,6 +520,29 @@ local SkillVfx: { [string]: Entry } = {
 		releaseFx = { "sghDriveLoose" },
 		sg = true,
 	}),
+	-- Hunter A (P3 Hunter's Snare, P4 Dive): Hunter's Snare in amber (its steel jaws, the plate's teeth) with green
+	-- leaves and vines (Vfx/SgHunter sghHunt*), never the Frost Trap's ice; Dive with the Royal Falcon's dive pieces
+	huntersSnare = e({
+		color = "#E0A232",
+		sound = "",
+		toss = { from = 0.14, to = 0.14 },
+		impact = { "snare", "sghHuntArm" },
+		trigger = { "sghSnareCore", "sghFieldSnap", "sghHuntSnap" },
+		flash = 1.2,
+		size = 0.5,
+		sg = true,
+	}),
+	falconDive = e({
+		color = "#C8A060",
+		sound = "",
+		impact = { "falcon", "sghFalconStrike", "sghFalconDive", "sghFalconWake" },
+		sparks = "feather",
+		flash = 1.2,
+		size = 0.6,
+		sg = true,
+		-- P4: the cast sends only the bird's dive event (Skills/Companion.flyDive), which plays these
+		extras = { falconDive = { "sghFalconStrike", "sghFalconDive", "sghFalconWake" } },
+	}),
 	-- S144 (DESIGN-18 §6.3): the Hunter pools' new skills: the Bow's in the class colour and the wind's pale green, the
 	-- Crossbow's in iron brown and the poison's green
 	heavyBolt = e({
@@ -1092,6 +1115,8 @@ local SkillVfx: { [string]: Entry } = {
 		castFx = { "sgcLightRayCast" },
 		releaseFx = { "sgcLightRayShot" },
 		impact = { "sgcFlare", "sgcLightRayHit", "sgcEmbers" },
+		-- Kapłan A (pakiet B): a tick of the ray held as a beam (Zenith; VfxController draws it from the event)
+		extras = { zenith = { "sgcZenithBeam", "sgcZenithJump" } },
 		tex = { projectile = "beamHoly" },
 		flash = 1.4,
 		size = 0.5,

@@ -85,6 +85,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local EmoteClip = require(ReplicatedStorage.Shared.Logic.EmoteClip)
 local Emotes = require(ReplicatedStorage.Shared.Data.Emotes)
 local Gait = require(ReplicatedStorage.Shared.Logic.Gait)
+local FilmShots = require(ReplicatedStorage.Shared.Data.FilmShots)
 local Locomotion = require(ReplicatedStorage.Shared.Data.Locomotion)
 local SkillMotions = require(ReplicatedStorage.Shared.Data.SkillMotions)
 local SkillPose = require(ReplicatedStorage.Shared.Logic.SkillPose)
@@ -2037,6 +2038,12 @@ local function stepCharacters(dt: number)
 			active[model] = true
 		end
 	end
+	-- PROMO-AKTORZY 2026-12-15: the film actors (Admin/FilmActors) live like player characters
+	for _, item in CollectionService:GetTagged(FilmShots.ACTOR_TAG) do
+		if item:IsA("Model") and rigOf(item) then
+			active[item] = true
+		end
+	end
 	-- S96: riders (the mount's parent) and riders who just dismounted
 	for mount in mounts do
 		local rider = mount.Parent
@@ -2348,6 +2355,41 @@ function AnimationController.StopEmote(model: Model)
 	if play and play.emote then
 		AnimationController.StopSkill(model)
 	end
+end
+
+-- 2026-12-15 (gathering, Logic/GatherPose): plays `motion` on a character like an emote (a skill motion skips it,
+-- an attack or a skill replaces it, StopEmote ends it); false when it could not start.
+function AnimationController.Gesture(model: Model, motion: SkillMotions.Motion): boolean
+	if monsters[model] or not rigOf(model) then
+		return false
+	end
+	local running = skills[model]
+	if running and not running.emote then
+		return false
+	end
+	if running and running.clip then
+		running.clip.stop(0.1)
+	end
+	local attack = attacks[model]
+	if attack and attack.clip then
+		attack.clip.stop(0.08)
+	end
+	attacks[model] = nil
+	skills[model] = {
+		motion = motion,
+		start = os.clock(),
+		loopUntil = nil,
+		from = if running and not running.clip
+			then running.pose
+			elseif attack and not attack.clip then attack.pose
+			else nil,
+		pose = nil,
+		frozenUntil = 0,
+		frozenAt = nil,
+		clip = nil,
+		emote = true,
+	}
+	return true
 end
 
 -- Hitstop (S28): the skill motion of `model` (and a monster's attack) stands still for `seconds`. S113: also the basic

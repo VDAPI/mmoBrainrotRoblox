@@ -29,7 +29,6 @@ local SHORT = {
 	"arena.season.yourTier.short",
 	"bloodmoon.desc.short",
 	"bloodmoon.window.localOnly.short",
-	"leaderboard.week.rewards.short",
 	"season.how.limits.short",
 	"season.soon.desc.short",
 	"best.bonus.short",

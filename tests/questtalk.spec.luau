@@ -1,6 +1,6 @@
 --!strict
 -- Owner 2026-12-09 ("powinienem klikać konkretne opcje dialogowe, żeby misje się robiły"): quest talk steps
--- (Logic/QuestTalk). Opening an NPC counts nothing; the right answer of the open step counts exactly its objective.
+-- (Logic/QuestTalk). Opening an NPC counts nothing; saying the open step's line counts exactly its objective.
 
 local NpcMarks = require("../src/shared/Logic/NpcMarks")
 local QuestTalk = require("../src/shared/Logic/QuestTalk")
@@ -73,22 +73,35 @@ describe("QuestTalk", function()
 		expect(#SideQuests.advance(entry, quest, "talk", wrongNpc, Rng.new(1))).toBe(0)
 	end)
 
-	it("gives every step 3 answers, exactly one right, the same on every visit", function()
+	-- Q-dialogi (SPOJNE §11): no guessing. One line, or two tones where the step has a line of its own in another
+	-- tone; every line counts the step, only the NPC's first reply differs.
+	it("gives every step one line or two tones, every one counting, the same on every visit", function()
+		local tones = 0
 		for _, step in QuestTalk.all() do
 			local a, b = QuestTalk.options(step), QuestTalk.options(step)
-			expect(#a).toBe(QuestTalk.OPTIONS)
-			local right, ids = 0, {}
+			expect(#a >= 1 and #a <= QuestTalk.MAX_OPTIONS).toBe(true)
+			local ids = {}
 			for i, option in a do
 				expect(option.id).toBe(b[i].id)
 				expect(ids[option.id]).toBe(nil)
 				ids[option.id] = true
-				if option.right then
-					right += 1
-				else
-					expect(type(option.reply)).toBe("string")
-				end
+				expect(option.id == "say" or option.id == "tone").toBe(true)
+				expect(string.find(option.key, "quest.talk.off", 1, true)).toBe(nil)
+				-- the NPC answers every line with the step's line, a tone first with its own reply
+				local reply = QuestTalk.replyOf(step, option.id)
+				expect(reply[#reply]).toBe(QuestTalk.doneOf(step))
+				expect(#reply).toBe(if option.reply then 2 else 1)
 			end
-			expect(right).toBe(1)
+			expect(ids.say).toBe(true)
+			expect(QuestTalk.hasTone(step)).toBe(#a == 2)
+			if #a == 2 then
+				tones += 1
+			end
+		end
+		expect(tones > 0).toBe(true)
+		-- the fillers anyone could say are gone
+		for key in pl :: any do
+			expect({ key, string.find(key, "^quest%.talk%.off") }).toEqual({ key })
 		end
 	end)
 

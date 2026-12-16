@@ -20,7 +20,8 @@ function RankingsController.Init(registry)
 	WindowManager.Register({
 		id = "rankings",
 		titleKey = "window.rankings.title",
-		-- review 2026-11-10: 720 tall, so the board shows 5 rows under the podium PC opens (WorldLayout.rankings)
+		-- review 2026-11-10: 720 tall, so the board shows 5 rows under the podium PC opens (WorldLayout.rankings);
+		-- powroty/rankingi: the week's card on the right (asked 960 x 720)
 		size = WindowManager.Size("L"), -- HUD R02: was 900 x 720
 		hotkey = Enum.KeyCode.R, -- a fallback: WindowManager follows the win_rankings action
 		build = function(scope: any)

@@ -1,8 +1,10 @@
 --!strict
 -- S159w (owner 2026-10-20, docs/DESIGN.md §8b): the wandering merchant (Data/WanderingMerchant, Logic/WanderingMerchant):
 -- the clock schedule and its announcements, the spot of a visit (deterministic, never twice in a row, on open city
--- ground or by a respawn camp off the monsters), the stock (rerolled per visit, never Mythic, gear of the band's
--- levels), prices, the per-visit limit, the caravan dyes (gold, never shards) and nothing sold for Robux or shards.
+-- ground or by a respawn camp off the monsters), the stock (rerolled per visit, the rarity of the stop, Heroic /
+-- Legendary gear of the buyer's level with a fixed base, goods of the buyer's level plus the place's local material;
+-- shops audit 2026-12-15), prices, the per-visit limit, the caravan dyes (gold, never shards) and nothing sold for Robux
+-- or shards.
 
 local Areas = require("../src/shared/Data/Areas")
 local Cosmetics = require("../src/shared/Data/Cosmetics")
@@ -45,7 +47,7 @@ describe("Wandering merchant: schedule (S159w)", function()
 		expect(WM.shown(start - 100).startsAt).toBe(start)
 	end)
 
-	it("announces each warning, the arrival, the packing and the departure exactly once", function()
+	it("announces the shown banners (audit R01 P4: the warning and the arrival) exactly once", function()
 		local start = WM.startOf(WM.indexAt(NOON))
 		local kinds: { string } = {}
 		local t = start - 900
@@ -56,7 +58,7 @@ describe("Wandering merchant: schedule (S159w)", function()
 			end
 			t += 7
 		end
-		expect(kinds).toEqual({ "warn600", "warn60", "arrive", "leaving", "left" })
+		expect(kinds).toEqual({ "warn600", "arrive" })
 		-- a server starting mid-visit announces nothing it missed
 		expect(#WM.crossed(start + 100, start + 100)).toBe(0)
 	end)
@@ -155,25 +157,33 @@ describe("Wandering merchant: spots (S159w)", function()
 	end)
 end)
 
-describe("Wandering merchant: stock (S159w)", function()
-	it("rerolls every visit, the same everywhere, with 3 gear, 2 materials, a dye and 3 supplies", function()
+describe("Wandering merchant: stock (S159w, shops audit 2026-12-15)", function()
+	it("rerolls every visit, the same everywhere: the rarity first, 3 gear, materials and 3 supplies", function()
 		local start = WM.indexAt(NOON)
 		local signatures: { [string]: boolean } = {}
 		for index = start, start + 199 do
-			local stock = WM.stock(index)
+			local stock = WM.stock(index, 60)
 			local groups: { [string]: number } = {}
 			local keys: { [string]: boolean } = {}
 			local sig = {}
-			for _, offer in stock do
+			expect(stock[1].rare).toBe(true)
+			expect(stock[1].key).toBe("rare")
+			expect(WM.rareOf(index).key).toBe("rare")
+			local gear = 0
+			for i, offer in stock do
 				groups[offer.group] = (groups[offer.group] or 0) + 1
 				expect({ index, offer.key, keys[offer.key] }).toEqual({ index, offer.key, nil })
 				keys[offer.key] = true
+				expect({ index, offer.key, i == 1 or offer.rare == nil }).toEqual({ index, offer.key, true })
+				if offer.kind == "gear" and not offer.rare then
+					gear += 1
+				end
 				table.insert(sig, `{offer.key}:{offer.slot or offer.id}:{offer.rarity or 0}`)
 			end
-			expect(groups.gear).toBe(Data.gear.count)
-			expect(groups.dye).toBe(1)
-			expect(groups.consumable).toBe(Data.consumableCount)
-			expect(groups.material).toBe(Data.materialCount)
+			expect(gear).toBe(Data.gear.count)
+			-- the place adds one local material (none in the city), the level its materials and supplies
+			local localOne = if WM.spotOf(index).map == "city" then 0 else 1
+			expect(groups.goods).toBe(localOne + Data.materialCount + Data.consumableCount)
 			signatures[table.concat(sig, ",")] = true
 		end
 		local distinct = 0
@@ -183,35 +193,73 @@ describe("Wandering merchant: stock (S159w)", function()
 		expect(distinct > 190).toBe(true)
 	end)
 
-	it("gear is Unique, Heroic or rarely Legendary, never Mythic; one slot once a visit", function()
+	it("the rarity and the gear are the same for every level; the goods follow the buyer's level", function()
+		local start = WM.indexAt(NOON)
+		for index = start, start + 99 do
+			local low, high = WM.stock(index, 5), WM.stock(index, 95)
+			for i = 1, 1 + Data.gear.count do
+				expect({ index, low[i].key, low[i].slot or low[i].id }).toEqual({
+					index,
+					high[i].key,
+					high[i].slot or high[i].id,
+				})
+			end
+			for _, offer in low do
+				expect({ index, offer.key, offer.rare == true or offer.minLevel <= 5 }).toEqual({
+					index,
+					offer.key,
+					true,
+				})
+			end
+		end
+	end)
+
+	it("gear is Heroic or rarely Legendary, never Unique nor Mythic; the rarity is Legendary more often", function()
 		local start = WM.indexAt(NOON)
 		local counts: { [number]: number } = {}
 		local total = 0
-		for index = start, start + 999 do
+		local rareGear, rareLegend = 0, 0
+		for index = start, start + 1999 do
 			local slots: { [string]: boolean } = {}
-			for _, offer in WM.stock(index) do
+			for _, offer in WM.stock(index, 50) do
 				if offer.kind == "gear" then
 					local rarity = offer.rarity :: number
-					expect(rarity >= Rarities.UNIQUE and rarity <= Rarities.LEGENDARY).toBe(true)
+					expect(rarity >= Rarities.HEROIC and rarity <= Rarities.LEGENDARY).toBe(true)
 					expect(slots[offer.slot :: string]).toBeNil()
 					slots[offer.slot :: string] = true
-					counts[rarity] = (counts[rarity] or 0) + 1
-					total += 1
-					-- the Legendary only for Hunter's Marks, the others for gold
+					-- the Legendary only for Hunter's Marks, the Heroic for gold
 					expect(offer.currency).toBe(if rarity == Rarities.LEGENDARY then "marks" else "gold")
+					if offer.rare then
+						rareGear += 1
+						if rarity == Rarities.LEGENDARY then
+							rareLegend += 1
+						end
+					else
+						counts[rarity] = (counts[rarity] or 0) + 1
+						total += 1
+					end
 				end
 			end
 		end
 		expect((counts[Rarities.LEGENDARY] or 0) / total < 0.06).toBe(true)
 		expect((counts[Rarities.LEGENDARY] or 0) > 0).toBe(true)
-		expect(counts[Rarities.MYTHIC]).toBeNil()
+		-- 15 % less the chest armour (crafted only)
+		local share = rareLegend / rareGear
+		expect(share > 0.08 and share < 0.2).toBe(true)
 		for rarity in Data.gear.rarity do
-			expect(rarity < Rarities.MYTHIC).toBe(true)
+			expect(rarity >= Rarities.HEROIC and rarity < Rarities.MYTHIC).toBe(true)
+		end
+		for rarity in Data.gear.rareRarity do
+			expect(rarity >= Rarities.HEROIC and rarity < Rarities.MYTHIC).toBe(true)
 		end
 	end)
 
-	it("pool entries exist, are reached by the bands, and a region visit only draws what its band reaches", function()
-		for _, pool in { Data.materials, Data.consumables } do
+	it("pool, local and rarity entries exist; every region has its local materials", function()
+		local pools: { { Data.PoolEntry } } = { Data.materials, Data.consumables, Data.rare }
+		for _, list in Data.localMaterials do
+			table.insert(pools, list)
+		end
+		for _, pool in pools do
 			for _, entry in pool do
 				if entry.kind == "item" then
 					expect({ entry.key, Items.get(entry.id) ~= nil }).toEqual({ entry.key, true })
@@ -219,43 +267,39 @@ describe("Wandering merchant: stock (S159w)", function()
 				expect({ entry.key, entry.limit >= 1, entry.n >= 1 }).toEqual({ entry.key, true, true })
 			end
 		end
+		for map in Data.mapWeights do
+			expect({ map, map == "city" or Data.localMaterials[map] ~= nil }).toEqual({ map, true })
+		end
 		for _, line in Data.blessingLines do
 			expect({ line, Items.get(`blessing_{line}_3`) ~= nil }).toEqual({ line, true })
 		end
-		local start = WM.indexAt(NOON)
-		for index = start, start + 299 do
-			local band = WM.visit(index).band
-			for _, offer in WM.stock(index) do
-				expect({ index, offer.key, offer.minLevel <= band[2] }).toEqual({ index, offer.key, true })
-			end
-		end
 	end)
 
-	it("gear of the buyer's class in the offer's slot (or another one he can wear) at the band's level", function()
+	it("the gear's base is fixed for the visit and the class, usable by the class, at the buyer's level", function()
 		local start = WM.indexAt(NOON)
-		local rng = Rng.new(7)
 		for index = start, start + 59 do
-			local visit = WM.visit(index)
-			for _, offer in WM.stock(index) do
+			for _, offer in WM.stock(index, 40) do
 				if offer.kind == "gear" then
 					for _, classId in { "Warrior", "Hunter", "Mage", "Cleric" } do
-						local level = visit.band[2]
-						local ilvl = WM.ilvlOf(visit.band, level)
-						local defId = WM.pickGear(offer, ilvl, classId, rng)
-						local def = Items.get(defId :: string)
-						expect({ classId, def ~= nil }).toEqual({ classId, true })
-						local d = def :: any
-						expect({ classId, d.classes == nil or table.find(d.classes, classId) ~= nil }).toEqual({
-							classId,
-							true,
-						})
+						for _, level in { 3, 40, 100 } do
+							local defId = WM.baseOf(index, offer, level, classId)
+							expect(WM.baseOf(index, offer, level, classId)).toBe(defId)
+							local def = Items.get(defId :: string) :: any
+							expect({ classId, def ~= nil }).toEqual({ classId, true })
+							expect({ classId, def.classes == nil or table.find(def.classes, classId) ~= nil }).toEqual({
+								classId,
+								true,
+							})
+							local item = WM.preview(index, offer, level, classId) :: any
+							expect({ item.id, item.ilvl, #item.bonuses }).toEqual({ defId, level, 0 })
+						end
 					end
 				end
 			end
 		end
-		expect(WM.ilvlOf({ 45, 70 }, 90)).toBe(70)
-		expect(WM.ilvlOf({ 45, 70 }, 50)).toBe(50)
-		expect(WM.ilvlOf({ 1, 100 }, 33)).toBe(33)
+		expect(WM.ilvlOf(90)).toBe(90)
+		expect(WM.ilvlOf(0)).toBe(1)
+		expect(WM.ilvlOf(150)).toBe(100)
 	end)
 end)
 
@@ -268,19 +312,19 @@ describe("Wandering merchant: buying (S159w)", function()
 		rarity = Rarities.HEROIC,
 		n = 1,
 		currency = "gold",
-		perLevel = 1080,
+		perLevel = 260,
 		minLevel = 45,
 		limit = 1,
 	}
-	local band = { 45, 70 }
 
-	it("prices: gear by the item level, potions at 80 % of the alchemist, fixed ones as given", function()
-		expect(WM.priceOf(gearOffer, 50, band)).toBe(1080 * 50)
-		expect(WM.priceOf(gearOffer, 99, band)).toBe(1080 * 70)
+	it("prices: gear by the buyer's level, potions at 80 % of the alchemist, fixed ones as given", function()
+		expect(WM.priceOf(gearOffer, 50)).toBe(260 * 50)
+		expect(WM.priceOf(gearOffer, 99)).toBe(260 * 99)
+		expect(Data.gear.price[Rarities.HEROIC].perLevel).toBe(260)
 		local potion: WM.Offer = {
 			key = "con_potion_hp",
 			kind = "potion",
-			group = "consumable",
+			group = "goods",
 			id = "hp",
 			n = 10,
 			currency = "gold",
@@ -290,34 +334,34 @@ describe("Wandering merchant: buying (S159w)", function()
 		}
 		local grant = WM.grant(potion, 50, "Warrior") :: WM.Grant
 		local def = Items.get(grant.id) :: any
-		expect(WM.priceOf(potion, 50, band, "Warrior")).toBe(math.floor(def.buyPrice * 10 * 0.8 + 0.5))
+		expect(WM.priceOf(potion, 50, "Warrior")).toBe(math.floor(def.buyPrice * 10 * 0.8 + 0.5))
 		local mage = WM.grant({ kind = "potion", id = "resource", n = 10 } :: any, 50, "Mage") :: WM.Grant
 		expect(string.sub(mage.id, 1, 11)).toBe("potion_mana")
 	end)
 
 	it("needs the level, the money and room in the visit's limit; the limit resets on the next visit", function()
-		local price = WM.priceOf(gearOffer, 50, band)
-		expect({ WM.canBuy(gearOffer, 10, band, buyer(44, 10 ^ 9), "Warrior") }).toEqual({
+		local price = WM.priceOf(gearOffer, 50)
+		expect({ WM.canBuy(gearOffer, 10, buyer(44, 10 ^ 9), "Warrior") }).toEqual({
 			false,
 			"wanderer.error.level",
 		})
-		expect({ WM.canBuy(gearOffer, 10, band, buyer(50, price - 1), "Warrior") }).toEqual({
+		expect({ WM.canBuy(gearOffer, 10, buyer(50, price - 1), "Warrior") }).toEqual({
 			false,
 			"wanderer.error.gold",
 		})
-		expect({ WM.canBuy(gearOffer, 10, band, buyer(50, price), "Warrior") }).toEqual({ true, nil })
+		expect({ WM.canBuy(gearOffer, 10, buyer(50, price), "Warrior") }).toEqual({ true, nil })
 		local bought = WM.counted(nil, 10, "gear1", 1)
-		expect({ WM.canBuy(gearOffer, 10, band, buyer(50, price, 0, bought), "Warrior") }).toEqual({
+		expect({ WM.canBuy(gearOffer, 10, buyer(50, price, 0, bought), "Warrior") }).toEqual({
 			false,
 			"wanderer.error.limit",
 		})
-		expect({ WM.canBuy(gearOffer, 11, band, buyer(50, price, 0, bought), "Warrior") }).toEqual({ true, nil })
+		expect({ WM.canBuy(gearOffer, 11, buyer(50, price, 0, bought), "Warrior") }).toEqual({ true, nil })
 		expect(WM.boughtAt(bought, 11, "gear1")).toBe(0)
-		expect({ WM.canBuy(gearOffer, 10, band, buyer(50, price), "Warrior", 2) }).toEqual({
+		expect({ WM.canBuy(gearOffer, 10, buyer(50, price), "Warrior", 2) }).toEqual({
 			false,
 			"error.badRequest",
 		})
-		expect({ WM.canBuy(nil, 10, band, buyer(50, price), "Warrior") }).toEqual({ false, "error.badRequest" })
+		expect({ WM.canBuy(nil, 10, buyer(50, price), "Warrior") }).toEqual({ false, "error.badRequest" })
 	end)
 
 	it("the Legendary costs Hunter's Marks, not gold", function()
@@ -326,11 +370,11 @@ describe("Wandering merchant: buying (S159w)", function()
 		legendary.currency = "marks"
 		legendary.perLevel = nil
 		legendary.price = 400
-		expect({ WM.canBuy(legendary, 1, band, buyer(50, 10 ^ 9, 399), "Mage") }).toEqual({
+		expect({ WM.canBuy(legendary, 1, buyer(50, 10 ^ 9, 399), "Mage") }).toEqual({
 			false,
 			"wanderer.error.marks",
 		})
-		expect({ WM.canBuy(legendary, 1, band, buyer(50, 0, 400), "Mage") }).toEqual({ true, nil })
+		expect({ WM.canBuy(legendary, 1, buyer(50, 0, 400), "Mage") }).toEqual({ true, nil })
 	end)
 
 	it("a caravan dye: gold only, once per account, never for Dragon Shards nor in the weekly offer", function()
@@ -343,7 +387,7 @@ describe("Wandering merchant: buying (S159w)", function()
 		local dye: WM.Offer = {
 			key = "dye",
 			kind = "dye",
-			group = "dye",
+			group = "gear",
 			id = Data.dyes[1],
 			n = 1,
 			currency = "gold",
@@ -353,7 +397,7 @@ describe("Wandering merchant: buying (S159w)", function()
 		}
 		local b = buyer(1, Data.dyePrice)
 		b.owned = { [Data.dyes[1]] = true }
-		expect({ WM.canBuy(dye, 1, band, b, "Warrior") }).toEqual({ false, "wanderer.error.owned" })
+		expect({ WM.canBuy(dye, 1, b, "Warrior") }).toEqual({ false, "wanderer.error.owned" })
 	end)
 
 	it("no Robux product or shard purchase gives anything of the merchant; his NPC is not a fixed one", function()

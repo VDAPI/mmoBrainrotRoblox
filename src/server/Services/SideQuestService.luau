@@ -21,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local Binding = require(Shared.Logic.Binding)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -273,6 +274,8 @@ local function turnIn(player: Player, questId: string, choiceIndex: number?): (b
 	local first = sideOf(char).done[questId] ~= true
 	PlayerStateService.Set(player, { "character", "quests", "side", "done", questId }, true)
 	if first then
+		-- Q-dziennik: the first hand-in's time for the journal's chronicle (old saves have none: shown without a date)
+		PlayerStateService.Set(player, { "character", "quests", "chronicle", questId }, Clock.now())
 		QuestEvents.fire(player, "quest", { kind = "side", questId = questId }) -- S151: achievements
 		SeasonService.Add(player, "side") -- S152: the first hand-in only (an admin reset gives nothing again)
 	end

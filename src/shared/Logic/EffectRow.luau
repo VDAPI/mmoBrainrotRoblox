@@ -35,6 +35,8 @@ EffectRow.KINDS = table.freeze({
 	deepChill = { glyph = "✽", good = false }, -- S141: takes more damage from the source
 	frostbite = { glyph = "≠", good = false }, -- S65: takes more damage from the source's ice
 	sighted = { glyph = "◎", good = false }, -- S77: the source's hits on the bearer crit more
+	exposedCrit = { glyph = "▼", good = false }, -- Kapłan A (pakiet J): Doom, every hit on the bearer crits more
+	torment = { glyph = "÷", good = false }, -- Hunter A P4: Dive's Torment, less healing and shields
 	-- good
 	invuln = { glyph = "✓", good = true },
 	damageReduction = { glyph = "□", good = true },
@@ -57,6 +59,13 @@ EffectRow.KINDS = table.freeze({
 	carnage = { glyph = "◆", good = true }, -- S72: Carnage
 	arcaneCharge = { glyph = "∞", good = true, count = true }, -- S80: Arcane Charges
 	empowered = { glyph = "★", good = true, count = true }, -- S80: Empowering Invocation (uses left)
+	-- Hunter A (Data/HunterRules): Focus charges and Momentum stacks (Hud/HunterMeter too), the Trophy Seal's bonus,
+	-- Headhunter (+% per Elite); Kapłan A (pakiet C): the Slayer's Embers (merged with main 2026-12-16)
+	focus = { glyph = "◎", good = true, count = true },
+	momentum = { glyph = "»", good = true, count = true },
+	trophySeal = { glyph = "☆", good = true },
+	headhunter = { glyph = "❖", good = true, count = true },
+	embers = { glyph = "△", good = true, count = true },
 } :: { [string]: Kind })
 
 local UNKNOWN: Kind = table.freeze({ glyph = "?", good = true })

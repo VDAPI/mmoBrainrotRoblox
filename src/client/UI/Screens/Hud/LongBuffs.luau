@@ -7,6 +7,9 @@
 -- ("24m", the last minute in seconds) and "+N" for the others. In the lead's last 2 minutes the plaque brightens (no
 -- size pulse, nothing in the row moves). Hover (PC) or a long press (touch) lists them all with their minutes and the
 -- blessing's stats. Built once; the clock only sets a few values every TICK s. Hidden while nothing runs.
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15; carried over from the old BlessingIcon in the HUD R02 merge): the
+-- weapon oil (character.oil, OilService) is one more long buff here: its flask and minutes when it leads, a line with
+-- its name and its bonus against the family in the list.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -16,6 +19,7 @@ local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local CooldownDial = require(script.Parent.CooldownDial)
 local EffectRow = require(ReplicatedStorage.Shared.Logic.EffectRow)
+local Families = require(ReplicatedStorage.Shared.Data.Families)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
@@ -60,6 +64,7 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 	local blessing = State.Value({ "character", "blessing" })
 	local elixirs = State.Value({ "character", "elixirs" })
 	local returning = State.Value({ "account", "returning" })
+	local oil = State.Value({ "character", "oil" })
 	local now = scope:Value(Clock.now())
 	local accumulator = 0
 	table.insert(
@@ -82,6 +87,10 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 		end
 		for stat, expiresAt in (use(elixirs) or {}) :: { [string]: number } do
 			table.insert(list, { id = `elixir_{stat}`, left = expiresAt - t, total = Blessings.ELIXIR_DURATION })
+		end
+		local savedOil = use(oil)
+		if type(savedOil) == "table" and type(savedOil.expiresAt) == "number" then
+			table.insert(list, { id = "oil", left = savedOil.expiresAt - t, total = Blessings.OIL_DURATION })
 		end
 		local raw = use(returning)
 		if raw ~= nil then
@@ -118,6 +127,10 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 	end)
 	local elixirDef = scope:Computed(function(use): Items.ItemDef?
 		local id = use(leadId)
+		if id == "oil" then
+			local savedOil = use(oil)
+			return if type(savedOil) == "table" then Items.get(`oil_{savedOil.family}`) else nil
+		end
 		return if id and string.sub(id, 1, 7) == "elixir_" then Items.get(id) else nil
 	end)
 	local elixirArt = scope:Computed(function(use): boolean
@@ -170,7 +183,10 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 							elseif id == "returning" then
 								return "»"
 							end
-							return if use(elixirArt) then "" else "◆"
+							if use(elixirArt) then
+								return ""
+							end
+							return if id == "oil" then "💧" else "◆"
 						end),
 						TextScaled = true,
 						FontFace = Theme.Fonts.BodyBold,
@@ -275,6 +291,20 @@ local function LongBuffs(scope: Scope, props: Props): (Instance, Fusion.Computed
 						lines,
 						`{Text.get(use, "returning.tooltip", { pct = Config.Returning.expBonus })} · {time}`
 					)
+				elseif item.id == "oil" then
+					local savedOil = use(oil)
+					if type(savedOil) == "table" then
+						local itemId = `oil_{savedOil.family}`
+						local def = Items.get(itemId)
+						local family = Families.get(savedOil.family)
+						local name = if def and def.nameKey then Text.get(use, def.nameKey) else itemId
+						table.insert(lines, `{name} · {time}`)
+						local effect = Text.get(use, "oil.hud", {
+							pct = Blessings.OIL_VALUE,
+							family = if family then Text.get(use, family.nameKey) else savedOil.family,
+						})
+						table.insert(lines, `  {effect}`)
+					end
 				else
 					local stat = string.sub(item.id, 8)
 					table.insert(lines, `{Text.get(use, `item.elixir_{stat}.name`)} · {time}`)

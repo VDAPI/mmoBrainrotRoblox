@@ -201,6 +201,35 @@ describe("S136 pairs: HUD tiles, plates, medals, chat", function()
 		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.iron.raised) >= UiPalette.MIN_TEXT).toBe(true)
 		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.paper.raised) >= UiPalette.MIN_TEXT).toBe(true)
 	end)
+
+	it("keeps gold for quests on the map (owner 2026-12-15, minimap audit P3)", function()
+		-- hue (degrees) and saturation of a hex colour
+		local function hueSat(hex: string): (number, number)
+			local r, g, b = Contrast.rgb(hex)
+			local hi, lo = math.max(r, g, b), math.min(r, g, b)
+			if hi == lo then
+				return 0, 0
+			end
+			local d = hi - lo
+			local h = if hi == r then ((g - b) / d) % 6 elseif hi == g then (b - r) / d + 2 else (r - g) / d + 4
+			return h * 60, d / hi
+		end
+		local questHue = hueSat(UiPalette.map.quest)
+		local map = UiPalette.map :: any
+		for _, key in { "vein", "node", "flag", "guide", "famAnimal" } do
+			local hue, sat = hueSat(map[key])
+			local apart = math.abs(hue - questHue)
+			apart = math.min(apart, 360 - apart)
+			expect(map[key] ~= map.quest).toBe(true)
+			expect(apart >= 15 or sat < 0.3).toBe(true)
+		end
+		-- the four threat colours of the dots differ from each other
+		local seen: { [string]: boolean } = {}
+		for _, key in { "threatEasy", "threatEven", "threatHard", "threatDeadly" } do
+			expect(seen[map[key]]).toBe(nil)
+			seen[map[key]] = true
+		end
+	end)
 end)
 
 describe("Rarity colours on parchment and iron (S135)", function()
@@ -233,7 +262,60 @@ describe("Rarity colours on parchment and iron (S135)", function()
 		for _, r in Rarities.list do
 			table.insert(hexes, r.hex)
 		end
-		expect(table.concat(hexes, " ")).toBe("#9DA3AB #F2D33A #3D8BFF #FF9F1C #E5302A")
+		expect(table.concat(hexes, " ")).toBe("#9DA3AB #F7E36A #4C95FF #FF7F1F #E5302A") -- audyt-plecak2 (P2)
+	end)
+
+	-- audyt-plecak2 (P3): one name / frame colour per rarity (nightHex) on the dark board and on iron: >= 4.5:1 as a
+	-- name on surface / raised / sunken, >= 3:1 on hover / selected rows and as a frame everywhere. Mythic stays red.
+	it("one colour per rarity reads on the board and on iron", function()
+		for _, surface in { UiPalette.paper, UiPalette.iron } :: { any } do
+			for _, r in Rarities.list do
+				for _, role in { "surface", "raised", "sunken" } do
+					expect({ r.key, role, Contrast.contrast(r.nightHex, surface[role]) >= UiPalette.MIN_TEXT }).toEqual({
+						r.key,
+						role,
+						true,
+					})
+				end
+				for _, role in UiPalette.BACKGROUNDS do
+					expect({ r.key, role, Contrast.contrast(r.nightHex, surface[role]) >= UiPalette.MIN_EDGE }).toEqual({
+						r.key,
+						role,
+						true,
+					})
+				end
+			end
+		end
+		expect(Rarities.get(Rarities.MYTHIC).nightHex).toBe("#FF6A5E")
+	end)
+
+	-- audyt-plecak2 (P2): Unique and Legendary stay apart for the commonest colour blindness (deuteranopia, Machado
+	-- 2009 at full severity): the simulated colours differ by more than the old pair did (9.5 in the audit's scale)
+	it("keeps Unique and Legendary apart for deuteranopia", function()
+		local M = {
+			{ 0.367322, 0.860646, -0.227968 },
+			{ 0.280085, 0.672501, 0.047413 },
+			{ -0.011820, 0.042940, 0.968881 },
+		}
+		local function lin(c: number): number
+			local s = c / 255
+			return if s <= 0.04045 then s / 12.92 else ((s + 0.055) / 1.055) ^ 2.4
+		end
+		local function simulate(hex: string): { number }
+			local r, g, b = Contrast.rgb(hex)
+			local v = { lin(r), lin(g), lin(b) }
+			local out = {}
+			for i = 1, 3 do
+				out[i] = math.clamp(M[i][1] * v[1] + M[i][2] * v[2] + M[i][3] * v[3], 0, 1)
+			end
+			return out
+		end
+		local function distance(a: string, b: string): number
+			local x, y = simulate(a), simulate(b)
+			return math.sqrt((x[1] - y[1]) ^ 2 + (x[2] - y[2]) ^ 2 + (x[3] - y[3]) ^ 2)
+		end
+		local unique, legendary = Rarities.get(Rarities.UNIQUE).hex, Rarities.get(Rarities.LEGENDARY).hex
+		expect(distance(unique, legendary) > distance("#F2D33A", "#FF9F1C") * 1.5).toBe(true)
 	end)
 end)
 

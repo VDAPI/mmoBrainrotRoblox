@@ -27,7 +27,16 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- What the toast shows (texts already in the viewer's language).
-export type View = { header: string, name: string, meta: string, reward: string, id: string? }
+-- powroty-kronika: `edge` = the deed rank's colour (the frame and the seal's glyph), `glyph` = the seal's sign.
+export type View = {
+	header: string,
+	name: string,
+	meta: string,
+	reward: string,
+	id: string?,
+	edge: Color3?,
+	glyph: string?,
+}
 
 local AchievementToast = {}
 
@@ -61,13 +70,13 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 				BackgroundTransparency = Theme.HudAlpha,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					scope:New("UIStroke")({ Color = Theme.Brass.Bright, Thickness = Theme.Stroke.Normal }),
+					scope:New("UIStroke")({ Color = view.edge or Theme.Brass.Bright, Thickness = Theme.Stroke.Normal }),
 					scope:New("TextLabel")({
 						Name = "Name",
 						Position = UDim2.fromOffset(Theme.Padding.Small, 0),
 						Size = UDim2.new(1, -(Theme.Padding.Small * 2 + (if viewable then VIEW_WIDTH else 0)), 1, 0),
 						BackgroundTransparency = 1,
-						Text = `❖ {view.name}`,
+						Text = `{view.glyph or "❖"} {view.name}`,
 						FontFace = Theme.Fonts.Display,
 						TextSize = Theme.TextSize.Body,
 						TextColor3 = Theme.Brass.Bright,
@@ -129,7 +138,7 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				scope:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Color = Theme.Brass.Frame,
+					Color = view.edge or Theme.Brass.Frame,
 					Thickness = Theme.Stroke.Normal,
 				}),
 				-- a brass rule along the top: the ribbon's lit edge
@@ -138,7 +147,7 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 					Position = UDim2.fromOffset(6, 2),
 					Size = UDim2.new(1, -12, 0, 1),
 					BorderSizePixel = 0,
-					BackgroundColor3 = Theme.Brass.Bright,
+					BackgroundColor3 = view.edge or Theme.Brass.Bright,
 					BackgroundTransparency = 0.4,
 				}),
 				scope:New("Frame")({
@@ -158,10 +167,10 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 							Name = "Glyph",
 							Size = UDim2.fromScale(1, 1),
 							BackgroundTransparency = 1,
-							Text = "❖",
+							Text = view.glyph or "❖",
 							FontFace = Theme.Fonts.Display,
 							TextSize = Theme.TextSize.Large,
-							TextColor3 = Theme.Accent.Text,
+							TextColor3 = view.edge or Theme.Accent.Text,
 						}),
 					},
 				}),

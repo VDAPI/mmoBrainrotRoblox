@@ -3,11 +3,13 @@
 -- short moment. Bosses do not move. A ray along the path stops the move before walls (Logic/Knockback gets the free
 -- fraction); the body is put back on the ground at the end and the monster's AI walks on from there.
 -- S80: Push.Moved tells SkillService when a player starts being moved (a beam ends, Logic/Channel "knockback").
+-- Cleric A (pakiet H): Push.leapTo moves the caster to an ally at once (Leap to the Wounded).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
 local Knockback = require(ReplicatedStorage.Shared.Logic.Knockback)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
@@ -118,8 +120,32 @@ local function freeFraction(from: Vector3, direction: Vector3, distance: number)
 	return math.clamp((hit.Position - origin).Magnitude / distance, 0, 1)
 end
 
+-- Hunter A P6b (Unmoved, Services/HunterMarksmanService): fn(player) -> true keeps that player in place under
+-- knockbacks (pulls still move them).
+local steadyRules: { (player: Player) -> boolean } = {}
+
+function Push.RegisterSteady(fn: (player: Player) -> boolean)
+	table.insert(steadyRules, fn)
+end
+
+local function steady(entity: any): boolean
+	local player = entity.kind == "player" and entity.player
+	if not player then
+		return false
+	end
+	for _, rule in steadyRules do
+		if rule(player) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Pushes `entity` `distance` studs away from `source` (position). Returns true when it moved.
 function Push.knockback(entity: any, source: Vector3, distance: number): boolean
+	if #steadyRules > 0 and steady(entity) then
+		return false
+	end
 	local model, root, kind = modelOf(entity)
 	if not model or not root then
 		return false
@@ -153,6 +179,28 @@ function Push.pull(entity: any, to: Vector3): boolean
 	local gx, gz = Knockback.destination(p.X, p.Z, dx, dz, d, freeFraction(p, direction, d))
 	slide(entity, model, root, Vector3.new(gx, p.Y, gz))
 	return true
+end
+
+-- Cleric A (pakiet H, Leap to the Wounded): the caster leaps at once to Data/Skills.FRONTLINE.leapGap studs before
+-- `at` (Logic/Frontline.landing), stopped before walls, facing `at`. Returns where they stand.
+function Push.leapTo(player: Player, root: BasePart, at: Vector3): Vector3
+	local model = player.Character
+	local p = root.Position
+	local lx, lz = Frontline.landing(p.X, p.Z, at.X, at.Z)
+	local dx, dz = lx - p.X, lz - p.Z
+	local d = math.sqrt(dx * dx + dz * dz)
+	if not model or d < 0.5 then
+		return p
+	end
+	local direction = Vector3.new(dx / d, 0, dz / d)
+	local gx, gz = Knockback.destination(p.X, p.Z, direction.X, direction.Z, d, freeFraction(p, direction, d))
+	local destination = Vector3.new(gx, p.Y, gz)
+	local face = Vector3.new(at.X, p.Y, at.Z)
+	if (face - destination).Magnitude < 0.1 then
+		face = destination + direction
+	end
+	model:PivotTo(CFrame.lookAt(destination, face))
+	return destination
 end
 
 return Push

@@ -9,13 +9,31 @@ local TrackerFold = {}
 
 -- UI plan phase 3: "e2", the Elite II timers (Hud/Elite2Timer), open by default (it shows only while a timer runs)
 -- Audit R01 P1: "feast", the guild's running feasts in the Timers panel, open by default too
-TrackerFold.GROUPS = table.freeze({ "all", "quests", "contracts", "daily", "weekly", "ach", "e2", "feast" })
+-- 2026-12-15 turniej_wdr (audit P3): "tourney", the Champion's Tournament line of the timers panel, open by default
+-- Audit R01 P1 (world events): "events", the calendar of the Timers panel, folded by default (its header carries the
+-- nearest event)
+-- Q-cele (2026-12-15): "extras", the tracker's one folding line of the hunting contracts and the tracked achievements
+-- ("Łowy 2 · Osiągnięcia 1"), folded by default; "contracts" and "ach" stay known (saved settings) but unused there
+TrackerFold.GROUPS = table.freeze({
+	"all",
+	"quests",
+	"contracts",
+	"daily",
+	"weekly",
+	"ach",
+	"e2",
+	"feast",
+	"tourney",
+	"events",
+	"extras",
+})
 
 -- Folded until the player opens them (each header carries its progress): UI plan phase 1 (owner 2026-10-31, too much
 -- on one screen) folds the hunting contracts, the daily and weekly sets and the tracked achievements, so only the
 -- quests stand open; a group the player once folded or opened keeps the saved choice.
-TrackerFold.DEFAULTS =
-	table.freeze({ contracts = true, daily = true, weekly = true, ach = true } :: { [string]: boolean })
+TrackerFold.DEFAULTS = table.freeze(
+	{ contracts = true, daily = true, weekly = true, ach = true, events = true, extras = true } :: { [string]: boolean }
+)
 
 local KNOWN: { [string]: boolean } = {}
 for _, id in TrackerFold.GROUPS do

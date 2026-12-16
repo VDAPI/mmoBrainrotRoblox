@@ -90,7 +90,7 @@ describe("Boss quests (S98)", function()
 			expect(cave.boss).toBe(true)
 			expect(cave.region).toBe(def.region)
 			local items = q.reward.items or {}
-			expect(items[1].id).toBe("stone_dungeon_" .. def.region)
+			expect(items[1].id).toBe("stone_map") -- owner 2026-12-15: the dungeon stones became the Stone of Travel
 			expect(Items.get(items[1].id) ~= nil).toBe(true)
 			expect(q.reward.choice).toBeNil()
 		end
@@ -142,9 +142,9 @@ describe("Weeks (S98)", function()
 		expect({ d, h, m }).toEqual({ 6, 5, 7 })
 	end)
 
-	it("weeklyFor picks 3 distinct templates, the same for the same week", function()
+	it("weeklyFor offers 5 distinct templates (any 3 pay), the same for the same week", function()
 		local first = QuestLogic.weeklyFor(4242, "char-a", 2963, 30)
-		expect(#first).toBe(Quests.Weekly.PER_WEEK)
+		expect(#first).toBe(Quests.Weekly.OFFER)
 		local again = QuestLogic.weeklyFor(4242, "char-a", 2963, 30)
 		local differs = false
 		for week = 2964, 2983 do
@@ -182,14 +182,41 @@ describe("Weeks (S98)", function()
 		expect(found).toBe(true)
 	end)
 
-	-- re-pinned 2026-10-23: the prey hunt joined the combat group (Logic/Prey)
-	it("dailyFor keeps its lists (pinned in S159: groups and weights)", function()
+	-- re-pinned 2026-10-23: the prey hunt joined the combat group (Logic/Prey); 2026-12-15 (audit "Jaskinie" P6): the
+	-- cave contract's own slot; Q-powtarzalne: the world event left the daily draw; powroty 2026-12-15: 5 offered,
+	-- combat, cave, gather and town first
+	it("dailyFor keeps its lists (pinned in powroty: groups and weights)", function()
 		local list = QuestLogic.dailyFor(8919, "char31", 20003, 8)
 		local ids = {}
 		for _, entry in list do
 			table.insert(ids, entry.template)
 		end
-		expect(ids).toEqual({ "event", "ore", "herbs", "handin" })
+		expect(ids).toEqual({ "prey", "cave", "fish", "handin", "upgrade" })
+	end)
+
+	it("puts one cave contract a day on the board from the first cave's level (audit Jaskinie P6)", function()
+		for day = 20000, 20030 do
+			local low = QuestLogic.dailyFor(8919, "char31", day, 6)
+			for _, entry in low do
+				expect(entry.template ~= "cave").toBe(true)
+			end
+			for _, level in { 7, 25, 60, 100 } do
+				local n = 0
+				for _, entry in QuestLogic.dailyFor(8919, "char31", day, level) do
+					if entry.template == "cave" then
+						n += 1
+						local o = entry.objective
+						expect(o.type).toBe("kill")
+						expect(o.area).toBe(Quests.Daily.caveFor(level))
+						expect(o.variant == "elite" and o.n == 3 or o.variant == "elite2" and o.n == 1).toBe(true)
+					end
+				end
+				expect(n).toBe(1)
+			end
+		end
+		expect(Quests.Daily.caveFor(7)).toBe("meadows_hideout")
+		expect(Quests.Daily.caveFor(12)).toBe("meadows_burrow")
+		expect(Quests.Daily.caveFor(100)).toBe("frostpeak_cave")
 	end)
 
 	it("the boss contract is the highest boss open to the level", function()
@@ -203,9 +230,9 @@ describe("Weeks (S98)", function()
 	end)
 
 	it("weekly rewards are bigger than the daily ones, real items, no cores or stones", function()
-		-- S159: a weekly contract 0.25 of the level, a daily one 0.09 (4 a day)
+		-- S159: a weekly contract 0.25 of the level; powroty: a daily one 0.10 (3 of 5 a day)
 		for _, L in { 1, 20, 50, 99 } do
-			expect(Quests.Weekly.reward(L).exp > 2.5 * Quests.Daily.reward(L).exp).toBe(true)
+			expect(Quests.Weekly.reward(L).exp > 2.2 * Quests.Daily.reward(L).exp).toBe(true)
 		end
 		for _, L in { 1, 15, 20, 35, 45, 70, 100 } do
 			for _, reward in { Quests.Weekly.reward(L), Quests.Weekly.bossReward(L), Quests.Weekly.bonus(L) } do

@@ -65,6 +65,7 @@ describe("Cave spawners: two Elite IIs (S134h)", function()
 				expected += if r.r >= AreaSpawns.THREE_GROUPS_RADIUS then 3 elseif r.r >= 45 then 2 else 1
 				big += if r.r >= AreaSpawns.THREE_GROUPS_RADIUS then 1 else 0
 			end
+			expected += cave.extraGroups or 0 -- audit 2026-12-15 P5: the density of every cave evened out
 			local normal = 0
 			for _, s in AreaSpawns.cave(cave) do
 				normal += if s.variant == "normal" then 1 else 0

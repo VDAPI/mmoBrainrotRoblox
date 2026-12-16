@@ -39,6 +39,8 @@ export interface AlchemyRecipe {
 }
 
 export interface Amount {
+  alt?: string; // id in items.json
+  altMax?: number;
   id: string; // id in items.json
   n: number;
 }
@@ -364,6 +366,7 @@ export interface BossAttack {
   inner?: number;
   leap?: boolean;
   length?: number;
+  linger?: number;
   mark?: BossMark;
   mechanic?: string;
   mechanicText?: Name;
@@ -379,6 +382,7 @@ export interface BossAttack {
 
 export interface BossChannel {
   breakPct: number;
+  finale?: BossFinale;
   seconds: number;
   stagger: number;
 }
@@ -392,6 +396,13 @@ export interface BossContractLevel {
   boss: string; // id in bosses.json
   level: number;
   reward: QuestReward;
+}
+
+export interface BossFinale {
+  phase: number;
+  quest?: string;
+  stagger: number;
+  taken: number;
 }
 
 export interface BossFury {
@@ -470,12 +481,16 @@ export interface BossStill {
 }
 
 export interface BossSummon {
+  anchors?: number[][];
+  byParty?: number[];
   count: number;
   every?: number;
   level: number;
   monster: string; // id in monsters.json
+  nameKey?: string;
   phase: number;
   shield?: boolean;
+  variant?: string;
 }
 
 export interface BossesFile {
@@ -630,6 +645,8 @@ export interface CosmeticsFile {
 }
 
 export interface CraftAmount {
+  alt?: string; // id in items.json
+  altMax?: number;
   id: string; // id in items.json
   n: number;
 }
@@ -1322,28 +1339,40 @@ export interface Mount {
   desc?: Name;
   id: string;
   kills?: number;
+  maxMul: number;
+  minMul: number;
   name: Name;
+  pity?: number;
   source: string;
-  startLevel: number;
+  tier: number;
 }
 
 export interface MountConfig {
   baseMul: number;
   fastFromLevel: number;
+  gearOnMount: number;
   maxLevel: number;
   maxMul: number;
   minLevel: number;
   mountTime: number;
   mountTimeFast: number;
+  oatsCond: number;
+  oatsGoldPerLevel: number;
+  oatsPerDay: number;
+  rideDaily: number;
+  ridePerStuds: number;
+  tierStep: number;
 }
 
 export interface MountLevel {
   charLevel?: number;
+  cond?: number;
   gold?: number;
   level: number;
   materials?: MountMaterial[];
   mountTime: number;
   speedMul: number;
+  tier: number;
 }
 
 export interface MountMaterial {
@@ -2276,7 +2305,7 @@ export interface WorldBoss {
   reward: WorldBossReward;
   schedule: WorldBossSchedule;
   scriptConsts: Record<string, number>;
-  shareMonsters: number;
+  shareMonsters?: number;
   sharePct: number;
   size: number;
   stats: WorldBossStats;
@@ -2349,10 +2378,10 @@ export interface WorldEventsInfo {
   chestMax: Name;
   failPct: number;
   intervalMin: number;
-  jitterMin: number;
   kinds: WorldEventKind[];
   maxLevelAbove: number;
   minSharePct: number;
+  minute: number;
   regions: Name[];
   warnMin: number;
 }

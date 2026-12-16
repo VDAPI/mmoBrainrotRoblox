@@ -31,14 +31,18 @@ for _, bossId in { "grimrok", "morvane", "azgor", "vaelgrath" } do
 	end
 end
 
--- parties with skills (the S91 no-support builds) at the boss level - 1
+-- parties with skills (the S91 no-support builds) at the boss level - 1; 2026-12-15 goal (Data/Bosses.FEW): 3 players
+-- ~4-5 min (Grimrok ~3-4), 2 players ~6-8, solo past the fury wall
 local BossScaling = require("../../src/shared/Logic/BossScaling")
 for _, bossId in { "grimrok", "morvane", "azgor", "vaelgrath" } do
 	local def = Bosses.byId[bossId] :: any
 	local line = `{bossId} with skills L{def.level - 1} (fury wall {BossScaling.furyWall(def)} s):`
-	for n = 1, 3 do
+	for n = 1, 5 do
 		local s = B.bossNoSupport(bossId, n, def.level - 1)
 		line ..= ` {n}p={string.format("%.1f", s.seconds / 60)}m`
 	end
 	print(line)
 end
+
+-- the golden circle (Data/Bosses.SPLIT): the share of its own max HP a fighter takes, inside / nobody inside
+print(`golden circle: inside {Bosses.SPLIT.inside} max HP each (any party), nobody inside {Bosses.SPLIT.empty} each`)

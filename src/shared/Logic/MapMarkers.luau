@@ -1,6 +1,6 @@
 --!strict
--- Map markers (owner 2026-10-20 "Mapa"): the categories of the world map's symbols (shape, glyph, colour, filter chip),
--- the player's hidden categories (account setting `mapHide`) and the declutter layout of the symbols on screen: icons
+-- Map markers (owner 2026-10-20 "Mapa"): the categories of the world map's symbols (shape, glyph, colour, picture),
+-- the nine filters that group them (owner 2026-12-15), the player's hidden filters (account setting `mapHide`) and the declutter layout of the symbols on screen: icons
 -- that would overlap are nudged apart on a small ring (up to NUDGE_MAX together, or any number at the closest zoom)
 -- or folded into one cluster badge with a count that zooms in on a click. Area name plates take a free spot inside
 -- their area (centre, top, bottom) or hide. Pure: points are plain { x, y } tables in canvas pixels at zoom 1, sizes
@@ -16,31 +16,84 @@ export type Category = {
 	glyph: string,
 	color: string, -- key in Data/UiPalette.map
 	shape: Shape,
+	filter: string, -- the filter (MapMarkers.FILTERS) that shows and hides it
+	art: string?, -- its silhouette in the map atlas (Data/UiArt "mapa/<art>"), the glyph until it loads (UI/MapSymbol)
 	overlay: boolean?, -- a moving marker of the map's live layer (party, own marks, quest target, world event)
+	uncounted: boolean?, -- not counted on its filter's chip (an area's tint: its EXP marker counts)
 }
 
--- Filter chip order. Shapes: round = people, diamond = ways (portals, caves), square = danger (dungeons, lairs, bosses).
--- Owner 2026-12-09: glyphs only from Roblox's fonts (Builder Sans, the CJK subset, Twemoji colour emoji); Roblox draws
--- its logo in place of any other symbol (tests/glyphs.spec).
+export type Filter = { id: string, members: { string } }
+
+-- The symbols. Shapes: round = people and places, diamond = ways (portals, caves, passes), square = fights (dungeons,
+-- lairs, hunting grounds, the world boss and events). Owner
+-- 2026-12-09: glyphs only from Roblox's fonts (Builder Sans, the CJK subset, Twemoji colour emoji); Roblox draws its
+-- logo in place of any other symbol (tests/glyphs.spec). Owner 2026-12-15 (audit R01 mapa-okno P5): every symbol its
+-- own glyph (☠ stood for dungeons and lairs, ⚔ for hunting grounds and events, ● for gathering and the party), one-
+-- colour glyphs that take the category colour (Builder Sans / CJK); a colour emoji only where neither font has a fit
+-- (⚒ ☺ ☠ 👑 ⚔ 🚩). Most symbols draw their atlas silhouette anyway, the glyph shows while it loads.
+-- `outpost` (a waggon post) and `pass` (a mountain pass) wait for the open world (docs/PLAN §5): defined, no data yet.
 MapMarkers.CATEGORIES = {
-	{ id = "quest", glyph = "!", color = "catQuest", shape = "round" },
-	{ id = "shop", glyph = "⚖", color = "catShop", shape = "round" },
-	{ id = "smith", glyph = "⚒", color = "catSmith", shape = "round" },
-	{ id = "bank", glyph = "🏦", color = "catBank", shape = "round" },
-	{ id = "npc", glyph = "☺", color = "catNpc", shape = "round" },
-	{ id = "travel", glyph = "◎", color = "catTravel", shape = "diamond" },
-	{ id = "cave", glyph = "⛰", color = "catCave", shape = "diamond" },
-	{ id = "dungeon", glyph = "☠", color = "catDungeon", shape = "square" },
-	{ id = "lair", glyph = "☠", color = "catLair", shape = "square" },
-	{ id = "worldboss", glyph = "👑", color = "worldBoss", shape = "square" },
-	{ id = "area", glyph = "⚔", color = "catArea", shape = "square" },
-	-- owner 2026-12-07 ("oznaczenie expowisk"): one marker per monster area with its level range (Data/Areas)
-	{ id = "exp", glyph = "◆", color = "catExp", shape = "square" },
-	{ id = "node", glyph = "●", color = "node", shape = "round" },
-	{ id = "party", glyph = "●", color = "party", shape = "round", overlay = true },
-	{ id = "mark", glyph = "🚩", color = "flag", shape = "round", overlay = true },
-	{ id = "objective", glyph = "★", color = "quest", shape = "round", overlay = true },
-	{ id = "event", glyph = "⚔", color = "event", shape = "round", overlay = true },
+	{ id = "quest", glyph = "!", color = "catQuest", shape = "round", filter = "quest", art = "map_quest" },
+	{
+		id = "objective",
+		glyph = "★",
+		color = "quest",
+		shape = "round",
+		filter = "quest",
+		art = "map_quest",
+		overlay = true,
+	},
+	{ id = "shop", glyph = "$", color = "catShop", shape = "round", filter = "services", art = "service_shop" },
+	{
+		id = "smith",
+		glyph = "⚒",
+		color = "catSmith",
+		shape = "round",
+		filter = "services",
+		art = "service_blacksmith",
+	},
+	{ id = "bank", glyph = "¤", color = "catBank", shape = "round", filter = "services", art = "service_deposit" },
+	{ id = "npc", glyph = "☺", color = "catNpc", shape = "round", filter = "npc", art = "map_npc" },
+	{ id = "travel", glyph = "◎", color = "catTravel", shape = "diamond", filter = "travel", art = "map_portal" },
+	{ id = "cave", glyph = "∩", color = "catCave", shape = "diamond", filter = "travel", art = "map_cave" },
+	{ id = "outpost", glyph = "⊕", color = "catTravel", shape = "diamond", filter = "travel" },
+	{ id = "pass", glyph = "∧", color = "catCave", shape = "diamond", filter = "travel" },
+	{ id = "dungeon", glyph = "☠", color = "catDungeon", shape = "square", filter = "danger", art = "map_dungeon" },
+	{ id = "lair", glyph = "❖", color = "catLair", shape = "square", filter = "danger", art = "map_lair" },
+	-- audit 2026-12-15 (caves): the rooms of a cave (names; ★★ = an Elite II's fixed room)
+	{ id = "room", glyph = "★★", color = "catRoom", shape = "square", filter = "danger" },
+	-- owner 2026-12-07 ("oznaczenie expowisk"): one marker per monster area with its level range (Data/Areas); owner
+	-- 2026-12-15: the area's tint and its marker are one filter
+	{ id = "exp", glyph = "◆", color = "catExp", shape = "square", filter = "area" },
+	{ id = "area", glyph = "◆", color = "catArea", shape = "square", filter = "area", uncounted = true },
+	{ id = "node", glyph = "✽", color = "node", shape = "round", filter = "node", art = "map_herb" },
+	{
+		id = "worldboss",
+		glyph = "👑",
+		color = "worldBoss",
+		shape = "square",
+		filter = "event",
+		art = "map_worldboss",
+	},
+	{ id = "event", glyph = "⚔", color = "event", shape = "square", filter = "event", overlay = true },
+	{
+		id = "party",
+		glyph = "●",
+		color = "party",
+		shape = "round",
+		filter = "party",
+		art = "map_party",
+		overlay = true,
+	},
+	{
+		id = "mark",
+		glyph = "🚩",
+		color = "flag",
+		shape = "round",
+		filter = "party",
+		art = "mark_flag",
+		overlay = true,
+	},
 } :: { Category }
 
 MapMarkers.byId = {} :: { [string]: Category }
@@ -48,10 +101,45 @@ for _, category in MapMarkers.CATEGORIES do
 	MapMarkers.byId[category.id] = category
 end
 
--- NPC services -> category (the first service that has one wins; story tellers and quest boards are "quest").
+-- Owner 2026-12-15 (audit P5): nine filters instead of seventeen, in chip order; each the symbols that share it (the
+-- first is the filter's face on its chip and in the legend). The saved setting `mapHide` lists filter ids.
+local FILTER_ORDER = { "quest", "services", "npc", "travel", "danger", "area", "node", "event", "party" }
+MapMarkers.FILTERS = {} :: { Filter }
+MapMarkers.filterById = {} :: { [string]: Filter }
+for _, id in FILTER_ORDER do
+	local filter: Filter = { id = id, members = {} }
+	table.insert(MapMarkers.FILTERS, filter)
+	MapMarkers.filterById[id] = filter
+end
+for _, category in MapMarkers.CATEGORIES do
+	local filter = MapMarkers.filterById[category.filter]
+	assert(filter, `MapMarkers: {category.id} has no filter {category.filter}`)
+	table.insert(filter.members, category.id)
+end
+-- the face of each filter: its first counted member with a picture
+local FACE: { [string]: string } = { quest = "quest", services = "shop", travel = "travel", danger = "dungeon" }
+
+-- The symbol a filter shows on its chip and in the legend.
+function MapMarkers.face(filterId: string): Category
+	local filter = MapMarkers.filterById[filterId]
+	local id = FACE[filterId] or (if filter then filter.members[1] else "npc")
+	return MapMarkers.byId[id] or MapMarkers.CATEGORIES[1]
+end
+
+-- The filter of a symbol or a filter id (a saved setting from before 2026-12-15 lists symbol ids: "smith" is now
+-- "services", "lair" "danger", "exp" "area", "worldboss" "event", "mark" "party", "objective" "quest").
+function MapMarkers.filterOf(id: string): string?
+	if MapMarkers.filterById[id] then
+		return id
+	end
+	local category = MapMarkers.byId[id]
+	return if category then category.filter else nil
+end
+
+-- NPC services -> category (the first service that has one wins). R01 znaczniki (owner 2026-12-15): a story teller
+-- or a quest board is "quest" (the gold "!") only while it has a quest mark (npcCategory's `marked`); without one it is
+-- an ordinary NPC, so the map never shows a quest to take where there is none.
 local SERVICE_CATEGORY: { [string]: string } = {
-	story = "quest",
-	quests = "quest",
 	shop = "shop",
 	alchemy = "shop",
 	vendors = "shop",
@@ -90,6 +178,8 @@ end
 -- Category of a map icon or a search result kind (NPCs go through npcCategory).
 local KIND_CATEGORY: { [string]: string } = {
 	portal = "travel",
+	outpost = "outpost",
+	pass = "pass",
 	map = "travel",
 	cave = "cave",
 	dungeon = "dungeon",
@@ -100,44 +190,65 @@ local KIND_CATEGORY: { [string]: string } = {
 	area = "area",
 	monster = "area",
 	npc = "npc",
+	room = "room",
 }
 function MapMarkers.kindCategory(kind: string): string
 	return KIND_CATEGORY[kind] or "npc"
 end
 
--- Hidden categories: the saved list (account.settings.mapHide) <-> a set. Unknown ids are dropped.
+-- Hidden symbols: the saved list of filter ids (account.settings.mapHide) <-> a set of symbol ids (every member of a
+-- hidden filter), so the map and the minimap ask `set[symbolId]`. Old symbol ids hide their whole filter, unknown ids
+-- are dropped.
 function MapMarkers.hiddenSet(list: any): { [string]: boolean }
 	local set: { [string]: boolean } = {}
 	if type(list) == "table" then
 		for _, id in list do
-			if type(id) == "string" and MapMarkers.byId[id] then
-				set[id] = true
+			local filterId = if type(id) == "string" then MapMarkers.filterOf(id) else nil
+			if filterId then
+				for _, member in MapMarkers.filterById[filterId].members do
+					set[member] = true
+				end
 			end
 		end
 	end
 	return set
 end
 
+-- Whether a filter is hidden in a set (all its symbols hidden).
+function MapMarkers.filterHidden(set: { [string]: boolean }, filterId: string): boolean
+	local filter = MapMarkers.filterById[filterId]
+	if not filter then
+		return false
+	end
+	for _, member in filter.members do
+		if not set[member] then
+			return false
+		end
+	end
+	return true
+end
+
+-- The saved list: the hidden filters' ids, in chip order.
 function MapMarkers.hiddenList(set: { [string]: boolean }): { string }
 	local out: { string } = {}
-	for _, category in MapMarkers.CATEGORIES do
-		if set[category.id] then
-			table.insert(out, category.id)
+	for _, filter in MapMarkers.FILTERS do
+		if MapMarkers.filterHidden(set, filter.id) then
+			table.insert(out, filter.id)
 		end
 	end
 	return out
 end
 
--- Server validator of the setting: an array of distinct known category ids.
+-- Server validator of the setting: an array of distinct filter ids.
 function MapMarkers.validHidden(value: any): boolean
-	if type(value) ~= "table" or #value > #MapMarkers.CATEGORIES then
+	if type(value) ~= "table" or #value > #MapMarkers.FILTERS then
 		return false
 	end
 	local seen: { [string]: boolean } = {}
 	local n = 0
 	for key, id in value do
 		n += 1
-		if type(key) ~= "number" or type(id) ~= "string" or not MapMarkers.byId[id] or seen[id] then
+		if type(key) ~= "number" or type(id) ~= "string" or not MapMarkers.filterById[id] or seen[id] then
 			return false
 		end
 		seen[id] = true
@@ -145,24 +256,46 @@ function MapMarkers.validHidden(value: any): boolean
 	return n == #value
 end
 
--- Flips one category; returns a new set.
+-- Flips one filter (or the filter of a symbol id); returns a new set.
 function MapMarkers.toggle(set: { [string]: boolean }, id: string): { [string]: boolean }
 	local out = table.clone(set)
-	if out[id] then
-		out[id] = nil
-	else
-		out[id] = true
+	local filterId = MapMarkers.filterOf(id)
+	if not filterId then
+		return out
+	end
+	local hide = not MapMarkers.filterHidden(set, filterId)
+	for _, member in MapMarkers.filterById[filterId].members do
+		if hide then
+			out[member] = true
+		else
+			out[member] = nil
+		end
 	end
 	return out
 end
 
--- Every category hidden (`none`) or none hidden (`all`); returns a new set.
+-- Every symbol hidden (`none`) or none hidden (`all`); returns a new set.
 function MapMarkers.setAll(show: boolean): { [string]: boolean }
 	local out: { [string]: boolean } = {}
 	if not show then
 		for _, category in MapMarkers.CATEGORIES do
 			out[category.id] = true
 		end
+	end
+	return out
+end
+
+-- Symbols per filter from symbols per category (an area's tint is not counted: its EXP marker is).
+function MapMarkers.filterCounts(counts: { [string]: number }): { [string]: number }
+	local out: { [string]: number } = {}
+	for _, filter in MapMarkers.FILTERS do
+		local n = 0
+		for _, member in filter.members do
+			if not MapMarkers.byId[member].uncounted then
+				n += counts[member] or 0
+			end
+		end
+		out[filter.id] = n
 	end
 	return out
 end

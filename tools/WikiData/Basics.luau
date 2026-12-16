@@ -79,7 +79,7 @@ Basics.CONFIG_KEYS = {
 
 -- Schemas ----------------------------------------------------------------------------------------------------
 
-local Amount = rec("Amount", { id = "ref:items", n = "int" })
+local Amount = rec("Amount", { id = "ref:items", n = "int", ["alt?"] = "ref:items", ["altMax?"] = "int" })
 local AmountRange = rec("AmountRange", { id = "ref:items", min = "int", max = "int", ["chance?"] = "number" })
 
 S.file(
@@ -312,7 +312,7 @@ S.file(
 		-- S101: world events, a general description (no reward formulas, chest weights, scale or schedule seconds)
 		["worldEvents?"] = rec("WorldEventsInfo", {
 			intervalMin = "number",
-			jitterMin = "number",
+			minute = "number", -- audit R01 P2: the fixed start minute (was jitterMin)
 			warnMin = "number",
 			kinds = arr(rec("WorldEventKind", {
 				id = "string",
@@ -879,8 +879,9 @@ function Basics.worldEvents(): any
 		table.insert(regions, Names.of(map.nameKey))
 	end
 	return {
-		intervalMin = WorldEvents.schedule.interval / 60,
-		jitterMin = WorldEvents.schedule.jitter / 60,
+		-- audit R01 P2: a fixed start every hour at :minute (Logic/EventCalendar), no random shift
+		intervalMin = 60,
+		minute = WorldEvents.schedule.minute,
 		warnMin = WorldEvents.schedule.warn / 60,
 		kinds = kinds,
 		minSharePct = WorldEvents.share.min * 100,
@@ -1205,8 +1206,15 @@ function Basics.titles(ctx: any): any
 				local ach = AchData.get(r.id)
 				if ach then
 					req.name = Names.of(`ach.{ach.id}.name`)
-					req.desc = Names.of(`ach.{ach.id}.desc`, { goal = AchLogic.goalOf(ach) })
+					req.desc = Names.of(`ach.{ach.id}.desc`, { goal = AchLogic.goalOf(ach), n = AchLogic.featArg(ach) })
 				end
+			end
+			-- Q-poboczne: a side arc title names its arc (both endings of the flagship read the same here), a region
+			-- title its region
+			if r.kind == "sideArc" and type(r.arc) == "string" then
+				req.name = Names.of(`quest.arc.{r.arc}`)
+			elseif r.kind == "sideRegion" and type(r.region) == "string" then
+				req.name = Names.of(`map.{r.region}.name`)
 			end
 			-- an arena season title carries the season in game ("{season}"): the wiki shows its plain name (S128)
 			local name = if (t :: any).seasonArg then Names.of(`{t.nameKey}.plain`) else Names.of(t.nameKey)

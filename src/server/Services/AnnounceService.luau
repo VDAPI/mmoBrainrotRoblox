@@ -34,6 +34,15 @@ function AnnounceService.Server(key: string, args: { [string]: any })
 	Net.FireAll("Announce", key, args)
 end
 
+-- Audit R01 P4 (world events): the same banner for the given players only (those it concerns).
+function AnnounceService.To(players: { Player }, key: string, args: { [string]: any })
+	for _, player in players do
+		if player.Parent then
+			Net.Fire(player, "Announce", key, args)
+		end
+	end
+end
+
 local function publish(message: Outgoing)
 	lastGlobal = os.clock()
 	local ok, err = pcall(function()

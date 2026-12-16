@@ -13,6 +13,8 @@
 -- planks, brass fittings, the navy board) without a title bar: the NPC's name stands on a plaque on its top edge,
 -- drawn by Screens/NpcDialog with the medallion. It opens and closes with the windows' motion (UI/Motion), so a service
 -- opened from it (the shop, the forge) takes over without a jump: the band sinks away while the window springs open.
+-- Merge with main 2026-12-16: main's "Rozmowa" window (Screens/NpcDialog with the quest panel, Q-dialogues) stays the
+-- talk; the band below is kept but no controller passes `frame = NpcWindow.frame` until the band carries main's panel.
 --   NpcWindow.SIZE                 the service windows' size (WindowFrame.NPC)
 --   NpcWindow.band(scope)          Computed<WorldLayout.NpcBand> on this screen (the frame and NpcDialog read it)
 --   NpcWindow.frame(scope, props)  the band's root for WindowManager (WindowDef.frame)

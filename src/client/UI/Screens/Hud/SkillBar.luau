@@ -2,7 +2,8 @@
 -- Skill bar (DESIGN §14.1): 10 slots on keys 1–0. Cooldown as a darkening sweep with seconds left (the
 -- global cooldown too), a flash when it is ready again (S28), red when mana/energy is short, grey with a red key when
 -- the target is out of range. The tooltip is UI/SkillInfo (shape, numbers, next level, breakpoints).
--- Drag skills from the skill window or between slots; right-click clears a slot; click casts.
+-- Drag skills from the skill window or between slots; a slot dragged off the bar clears it (audit R01; it was a
+-- right click); click casts.
 -- S57: rank and numbers through Logic/Paths (skillRank, effectiveFor: chosen breakpoints, modify nodes).
 -- Owner 2026-10-21: the cost in the top-left corner (Components/CostBadge: blue mana, yellow energy), on a plate half
 -- over the slot's top edge (~17 real pixels on any screen; never over the picture's centre, the seconds or the key).
@@ -31,6 +32,7 @@ local Motion = require(script.Parent.Parent.Parent.Motion)
 local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
 local Notify = require(script.Parent.Parent.Parent.Notify)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local Roll = require(ReplicatedStorage.Shared.Logic.Roll)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillSlotState = require(ReplicatedStorage.Shared.Logic.SkillSlotState)
 local State = require(script.Parent.Parent.Parent.State)
@@ -271,9 +273,6 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 				end
 				props.Cast(index)
 			end,
-			[OnEvent("MouseButton2Click")] = function()
-				props.Clear(index)
-			end,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				-- the rim: amber while ready (family C's glow of readiness), brass otherwise, bright while picked
@@ -416,6 +415,62 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 						TextSize = PLATE_TEXT,
 					})
 					else nil :: any,
+				-- Kaplan A I1 (Roll after Roll): charges ready, bottom left (the key is bottom right, the cost on the top
+				-- edge), for a skill with more than one
+				scope:New("TextLabel")({
+					Name = "Charges",
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.new(0, 4, 1, -2),
+					Size = UDim2.fromOffset(14, 14),
+					BackgroundTransparency = 1,
+					Text = scope:Computed(function(use): string
+						local id = use(skillId)
+						local state = use(cooldowns)
+						local entry = if id
+								and type(state) == "table"
+								and type(state.charges) == "table"
+							then state.charges[id]
+							else nil
+						if type(entry) ~= "table" or (entry.max or 1) <= 1 then
+							return ""
+						end
+						return tostring(
+							Roll.chargesShown(entry.n or 0, entry.max, entry.at or 0, entry.cd or 1, use(now))
+						)
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Theme.Brass.Bright,
+					TextStrokeTransparency = 0.2,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					ZIndex = 5,
+				}),
+				-- Kaplan A I1 (Coin): the caster's next die face, top right, on a roll skill (first letter of its name)
+				scope:New("TextLabel")({
+					Name = "NextFace",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -3, 0, 8),
+					Size = UDim2.fromOffset(14, 14),
+					BackgroundTransparency = 1,
+					Text = scope:Computed(function(use): string
+						local s = use(skill)
+						local state = use(cooldowns)
+						local dice = if type(state) == "table" then state.dice else nil
+						local face = if type(dice) == "table" then dice.next else nil
+						if not s or type(face) ~= "string" or not s.roll or (s.roll :: any).all then
+							return ""
+						end
+						local name = Text.get(use, `skills.face.{face}`)
+						local first = utf8.offset(name, 2)
+						return if first then string.sub(name, 1, first - 1) else name
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Theme.Brass.Bright,
+					TextStrokeTransparency = 0.2,
+					TextXAlignment = Enum.TextXAlignment.Right,
+					ZIndex = 5,
+				}),
 				scope:New("TextLabel")({
 					Name = "Key",
 					AnchorPoint = Vector2.new(1, 1),

@@ -31,6 +31,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
@@ -71,7 +72,7 @@ function Canvas.step(step: number): number
 	return math.clamp(Canvas.BASE + step - 1, 1, #Canvas.ZOOMS)
 end
 
-export type IconKind = "npc" | "portal" | "cave" | "dungeon" | "node" | "lair" | "worldboss" | "exp"
+export type IconKind = "npc" | "portal" | "cave" | "dungeon" | "node" | "lair" | "worldboss" | "exp" | "room"
 
 export type Icon = {
 	kind: IconKind,
@@ -97,6 +98,7 @@ export type Icon = {
 	services: { string }?, -- NPCs
 	art: string?,
 	area: Areas.Area?, -- EXP spots: the monster area (its card opens on a click)
+	nameKey: string?, -- audit 2026-12-15: a cave room's name (its caption, always shown)
 }
 
 export type AreaEntry = {
@@ -134,7 +136,7 @@ export type Cached = {
 }
 
 local PRIORITY: { [IconKind]: number } =
-	{ portal = 40, cave = 40, worldboss = 35, dungeon = 30, lair = 30, exp = 25, npc = 20, node = 10 }
+	{ portal = 40, cave = 40, worldboss = 35, dungeon = 30, lair = 30, exp = 25, room = 22, npc = 20, node = 10 }
 local MAP = UiPalette.map
 local PLATE_COLOR = Theme.tint(MAP.plate)
 local CLUSTER_COLOR = Theme.tint(MAP.cluster)
@@ -290,7 +292,7 @@ local function portalIcons(cached: Cached, layers: { [string]: Frame })
 				portal.target,
 				portal.x,
 				portal.z,
-				"⛰",
+				MapSymbol.glyph("cave"),
 				"cave",
 				UiArt.mapIcon("cave")
 			)
@@ -304,7 +306,7 @@ local function portalIcons(cached: Cached, layers: { [string]: Frame })
 				region,
 				portal.x,
 				portal.z,
-				"☠",
+				MapSymbol.glyph("dungeon"),
 				"dungeon",
 				UiArt.mapIcon("dungeon")
 			)
@@ -317,7 +319,7 @@ local function portalIcons(cached: Cached, layers: { [string]: Frame })
 				portal.id,
 				portal.x,
 				portal.z,
-				"◎",
+				MapSymbol.glyph("travel"),
 				"travel",
 				UiArt.mapIcon("portal")
 			)
@@ -330,7 +332,17 @@ end
 local function lairIcons(cached: Cached, layers: { [string]: Frame })
 	local data = Areas.byMap[cached.mapId]
 	for _, lair in (if data then data.lairs or {} else {}) :: { Areas.Lair } do
-		icon(cached, layers.icons, "lair", lair.id, lair.x, lair.z, "☠", "lair", UiArt.mapIcon("lair"))
+		icon(
+			cached,
+			layers.icons,
+			"lair",
+			lair.id,
+			lair.x,
+			lair.z,
+			MapSymbol.glyph("lair"),
+			"lair",
+			UiArt.mapIcon("lair")
+		)
 	end
 end
 
@@ -341,7 +353,17 @@ local function worldBossIcon(cached: Cached, layers: { [string]: Frame })
 		return
 	end
 	local spot = WorldBoss.spot()
-	icon(cached, layers.icons, "worldboss", spot.id, spot.x, spot.z, "👑", "worldboss", UiArt.mapIcon("worldboss"))
+	icon(
+		cached,
+		layers.icons,
+		"worldboss",
+		spot.id,
+		spot.x,
+		spot.z,
+		MapSymbol.glyph("worldboss"),
+		"worldboss",
+		UiArt.mapIcon("worldboss")
+	)
 end
 
 -- Owner 2026-12-07: an EXP spot per monster area of the map (Data/Areas), at the area's centre; colour, glyph and the
@@ -353,6 +375,34 @@ local function expIcons(cached: Cached, layers: { [string]: Frame })
 		local x, z = AreaAdvice.centre(area)
 		local entry = icon(cached, layers.icons, "exp", area.id, x, z, "◆", "exp", nil)
 		entry.area = area
+	end
+end
+
+-- Audit "Jaskinie" P1 (owner 2026-12-15): the rooms of a cave with their names under them (always, like the EXP
+-- spots' levels) and ★★ on the plate of an Elite II's fixed room (Logic/CaveRooms: from the data, never whether it
+-- lives); the other rooms show only their name (no plate). A click opens the cave's card.
+local function roomIcons(cached: Cached, layers: { [string]: Frame })
+	local cave = Areas.caves.get(cached.mapId)
+	if not cave then
+		return
+	end
+	for _, room in CaveRooms.list(cave) do
+		local entry = icon(
+			cached,
+			layers.icons,
+			"room",
+			`{cave.id}:{room.index}`,
+			room.x,
+			room.z,
+			if room.elite2 then "★★" else "",
+			"room",
+			nil
+		)
+		entry.nameKey = room.nameKey
+		if not room.elite2 then
+			entry.plate.Visible = false
+			entry.base, entry.priority = entry.base - 2, entry.priority - 2
+		end
 	end
 end
 
@@ -406,7 +456,7 @@ local function nodeIcons(cached: Cached, layers: { [string]: Frame })
 				item.id,
 				item.x,
 				item.z,
-				"●",
+				MapSymbol.glyph("node"),
 				"node",
 				UiArt.mapIcon("node", family),
 				color
@@ -551,10 +601,12 @@ end
 
 -- Quest marks on the NPC symbols: the badge, the importance and the category (a marked NPC is a "quest" one).
 function Canvas.applyMarks(cached: Cached, marks: { [string]: NpcMarks.Mark })
+	local kinds = Fusion.peek(NpcMarkState.Kinds)
 	for npcId, entry in cached.npcIcons do
 		entry.hidden = NpcMarkState.isHidden(npcId) -- S104 (applyLayout hides the symbol)
 		local mark: any = marks[npcId]
-		local style = NpcMarkState.style(mark)
+		-- R01 znaczniki: the badge in the state's colour by the quest's kind (green to hand in, UI/NpcMarkState)
+		local style = NpcMarkState.styleOf(kinds[npcId])
 		if entry.mark then
 			entry.mark.Visible = style ~= nil
 			if style then
@@ -675,7 +727,11 @@ function Canvas.applyLayout(
 		if entry.caption then
 			entry.caption.Visible = false
 			-- EXP spots show their levels without the switch
-			if (labels or entry.kind == "exp") and entry.button.Visible and entry.caption.Text ~= "" then
+			if
+				(labels or entry.kind == "exp" or entry.kind == "room")
+				and entry.button.Visible
+				and entry.caption.Text ~= ""
+			then
 				table.insert(named, entry)
 			end
 		end
@@ -958,12 +1014,65 @@ function Canvas.get(mapId: string): Cached?
 	lairIcons(cached, layers) -- S134i
 	worldBossIcon(cached, layers) -- S149b
 	expIcons(cached, layers) -- owner 2026-12-07
+	roomIcons(cached, layers) -- audit 2026-12-15
 	npcIcons(cached, layers)
 	nodeIcons(cached, layers)
 	local count = #canvas:GetDescendants()
 	print(`[WorldMap] {mapId}: static layer built in {math.floor((os.clock() - started) * 1000)} ms, {count} objects`)
 	cache[mapId] = cached
 	return cached
+end
+
+-- R01 znaczniki (owner 2026-12-15, znaczniki.md P6): the led quest's hunting zone outlined in the quest gold with its
+-- count ("Wolf 3/8") over it, in the areas layer; `zone` nil (or on another map) hides it.
+function Canvas.applyZone(cached: Cached, zone: { map: string, rect: { number } }?, caption: string?)
+	local layerFrame = cached.layers.areas
+	local frame = layerFrame:FindFirstChild("QuestZone") :: Frame?
+	if not zone or zone.map ~= cached.mapId then
+		if frame then
+			frame.Visible = false
+		end
+		return
+	end
+	local gold = Theme.Mark.Story
+	if not frame then
+		local created = Instance.new("Frame")
+		created.Name = "QuestZone"
+		created.BackgroundColor3 = gold
+		created.BackgroundTransparency = 0.86
+		created.BorderSizePixel = 0
+		created.ZIndex = 3
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = gold
+		stroke.Thickness = 3
+		stroke.Parent = created
+		local label = Instance.new("TextLabel")
+		label.Name = "Caption"
+		label.AnchorPoint = Vector2.new(0.5, 1)
+		label.Position = UDim2.new(0.5, 0, 0, -4)
+		label.Size = UDim2.fromOffset(200, 22)
+		label.BackgroundTransparency = 1
+		label.FontFace = Theme.Fonts.BodyBold
+		label.TextSize = Theme.TextSize.Body
+		label.TextColor3 = gold
+		label.TextStrokeColor3 = Theme.Shade
+		label.TextStrokeTransparency = 0.15
+		label.ZIndex = 4
+		label.Parent = created
+		created.Parent = layerFrame
+		frame = created
+	end
+	local f = frame :: Frame
+	local r = zone.rect
+	local a1 = Canvas.toPixel(cached, math.min(r[1], r[3]), math.min(r[2], r[4]))
+	local a2 = Canvas.toPixel(cached, math.max(r[1], r[3]), math.max(r[2], r[4]))
+	f.Position = UDim2.fromOffset(a1.X, a1.Y)
+	f.Size = UDim2.fromOffset(math.max(4, a2.X - a1.X), math.max(4, a2.Y - a1.Y))
+	local label = f:FindFirstChild("Caption") :: TextLabel?
+	if label then
+		label.Text = caption or ""
+	end
+	f.Visible = true
 end
 
 -- Map-relative position -> canvas pixel (zoom 1).

@@ -68,12 +68,14 @@ end
 local BACKDROP = {
 	legendary = sequence(Theme.Announce.LegendaryGlow, Theme.Announce.LegendaryBase),
 	mythic = sequence(Theme.Announce.MythicGlow, Theme.Announce.MythicBase),
+	event = sequence(Theme.Announce.EventGlow, Theme.Announce.EventBase), -- audit R01 P4: world events, steel blue
 }
 local MYTHIC_TEXT = Theme.Announce.MythicText
 local MYTHIC_COLORS = MYTHIC.frame.gradient or { MYTHIC.color, MYTHIC.color }
 local FRAME = {
 	legendary = sequence(LEGENDARY.color, LEGENDARY.color),
 	mythic = sequence(MYTHIC_COLORS[1], MYTHIC_COLORS[2]),
+	event = sequence(Theme.Announce.EventFrame, Theme.Announce.EventFrame),
 }
 
 -- HUD R02: the signs the server's texts lead with (loot.announce*: ⚜, ❖ and another server's globe), cut off the
@@ -116,9 +118,15 @@ end
 -- The banner's look in its place: a gold ribbon, or a red one with a pulsing rim (a mythic drop, the Blood Moon, a
 -- world boss); the medallion at its left; a phone's M line is the plate alone (no pointed ends).
 local function view(text: string, tone: string, global: boolean): (Scope, Live) -> Instance
-	local mythic = tone ~= "legendary"
-	local rim = if mythic then MYTHIC.color else LEGENDARY.color
-	local base = if mythic then Theme.Announce.MythicBase else Theme.Announce.LegendaryBase
+	-- audit R01 P4 (merged 2026-12-16): a world event's ribbon in steel blue
+	local event = tone == "event"
+	local mythic = not event and tone ~= "legendary"
+	local style = if mythic then "mythic" elseif event then "event" else "legendary"
+	local rim = if mythic then MYTHIC.color elseif event then Theme.Announce.EventFrame else LEGENDARY.color
+	local base = if mythic
+		then Theme.Announce.MythicBase
+		elseif event then Theme.Announce.EventBase
+		else Theme.Announce.LegendaryBase
 	return function(s: Scope, live: Live): Instance
 		local spin = s:Value(0)
 		local pulse = s:Value(0)
@@ -158,7 +166,7 @@ local function view(text: string, tone: string, global: boolean): (Scope, Live) 
 			BackgroundTransparency = 0.05,
 			ZIndex = 2,
 			[Children] = {
-				s:New("UIGradient")({ Color = if mythic then BACKDROP.mythic else BACKDROP.legendary }),
+				s:New("UIGradient")({ Color = BACKDROP[style] }),
 				rule(0),
 				rule(1),
 				-- the medallion with its gem (another server's news: a second ring)
@@ -193,7 +201,10 @@ local function view(text: string, tone: string, global: boolean): (Scope, Live) 
 					RichText = true,
 					FontFace = Theme.Fonts.Display,
 					TextSize = Notify.bannerTextSize(tone, live.phone),
-					TextColor3 = if mythic then MYTHIC_TEXT else Theme.Brass.Bright,
+					TextColor3 = if mythic
+						then MYTHIC_TEXT
+						elseif event then Theme.Announce.EventText
+						else Theme.Brass.Bright,
 					TextStrokeColor3 = if mythic then MYTHIC.color else Theme.Shade,
 					TextStrokeTransparency = s:Computed(function(use): number
 						return if mythic then 0.5 - use(pulse) * 0.3 else 0.4

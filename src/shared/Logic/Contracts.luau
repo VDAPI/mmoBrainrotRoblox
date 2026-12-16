@@ -10,8 +10,8 @@
 --   auto: true after the first contract taken at an NPC (a level up then takes the new level's contract by itself),
 --   shopWeek: { week, counts } purchases of the Huntmaster's entries with a weekly limit in that week,
 -- }
--- Givers (take and hand in): the contract board in the city, the Huntmaster beside it and the scout of the contract's
--- region (giversOf). The contract of level L needs the character at L.
+-- Givers (take and hand in): every notice board (Data/Npcs.boards: the city's and the outposts', owner 2026-12-15),
+-- the Huntmaster beside the city's and the scout of the contract's region (giversOf). The contract of level L needs the character at L.
 
 local Npcs = require("../Data/Npcs")
 local QuestLogic = require("./QuestLogic")
@@ -215,9 +215,13 @@ function Contracts.eligible(state: State, charLevel: number): { ContractQuest }
 	return out
 end
 
--- The NPCs that hand out and take back a contract: the board, the Huntmaster (S134k) and the scout of its region.
+-- The NPCs that hand out and take back a contract: every notice board (owner 2026-12-15), the Huntmaster (S134k) and
+-- the scout of its region.
 function Contracts.giversOf(contract: ContractQuest): { string }
-	local out = { Contracts.BOARD }
+	local out: { string } = {}
+	for _, board in Npcs.boards do
+		table.insert(out, board)
+	end
 	if Npcs.get(Contracts.HUNTMASTER) then
 		table.insert(out, Contracts.HUNTMASTER)
 	end
@@ -234,7 +238,7 @@ end
 
 -- Whether `npcId` takes and hands in any contract (the board, the Huntmaster, a region scout).
 function Contracts.isAnyGiver(npcId: string): boolean
-	if npcId == Contracts.BOARD or npcId == Contracts.HUNTMASTER then
+	if npcId == Contracts.HUNTMASTER or table.find(Npcs.boards, npcId) then
 		return true
 	end
 	for _, contract in Quests.Contracts.list do
