@@ -29,6 +29,8 @@ NAMES = {'warrior': ('AELRIC', 'sword'), 'mage': ('ISOLDE', 'sun'), 'hunter': ('
          'cleric': ('TEODORA', 'sun')}
 H_ST = 11.0
 ROT = {'warrior': 0, 'mage': 0, 'hunter': -15, 'cleric': 0}
+# v04 camera azimuth per class (3/4 front where the pose reads best: shield emblem, drawn bow, raised relic)
+AZ = {'warrior': 225.0, 'mage': 258.0, 'hunter': -62.0, 'cleric': -55.0}
 
 
 def scene_base(sc):
@@ -39,13 +41,21 @@ def scene_base(sc):
     box((0, 0, -0.55), (60, 60, 0.4), 'fuga')
 
 
-def lights(sc, cx, cy, top):
-    # two braziers in front of the plinth (warm key from below, like the barracks), cool rim from behind
+def lights(sc, cx, cy, top, az=225.0):
+    """v04 (critic: "backlit frog view, dark figure on dark sky"): two braziers in front of the plinth, a warm
+    uplight from the front at the camera side (like a floodlight in the paving), a soft warm fill and a cool rim."""
+    a = math.radians(az)
+    fx, fy = math.cos(a), math.sin(a)
+    px, py = -fy, fx
     for s in (-1, 1):
-        x, y = cx + s * 7.5, cy - 3.0
-        common.point(sc, 'br%d' % s, (x, y, 3.6), 1400, (1.0, 0.58, 0.28), soft=0.6)
-    common.spot(sc, 'key', (cx - 9, cy - 16, top + 6), (cx, cy, top + 5.5), 6000, angle=30, color=(1.0, 0.78, 0.55))
-    common.spot(sc, 'rim', (cx + 6, cy + 12, top + 12), (cx, cy, top + 5.5), 14000, angle=28, color=(0.55, 0.68, 1.0))
+        common.point(sc, 'br%d' % s, (cx + fx * 4.5 + px * s * 5.5, cy + fy * 4.5 + py * s * 5.5, 3.8), 1600,
+                     (1.0, 0.58, 0.28), soft=0.6)
+    common.spot(sc, 'up', (cx + fx * 7.0, cy + fy * 7.0, top - 1.5), (cx, cy, top + 6.5), 11000, angle=34,
+                color=(1.0, 0.8, 0.6))
+    common.spot(sc, 'fill', (cx + fx * 16 + px * 8, cy + fy * 16 + py * 8, top + 7), (cx, cy, top + 5.5), 5000,
+                angle=30, color=(1.0, 0.85, 0.7))
+    common.spot(sc, 'rim', (cx - fx * 10 - px * 4, cy - fy * 10 - py * 4, top + 14), (cx, cy, top + 6), 12000,
+                angle=28, color=(0.55, 0.68, 1.0))
 
 
 def place(cls, x, y, mat):
@@ -63,16 +73,13 @@ def render_one(cls):
     sc = bpy.context.scene
     scene_base(sc)
     top, objs = place(cls, 0, 0, MAT)
-    lights(sc, 0, 0, top)
+    lights(sc, 0, 0, top, AZ[cls])
     common.finalize('base', '/tmp')
     cam = common.setup(sc, SAMPLES, RES, sun_energy=1.1, sun_az=-130, sun_el=10, exposure=0.15)
     common.backdrop(sc, center=(0, 0), ground_z=-0.5, skip=lambda x, y: abs(x) < 26 and abs(y) < 26)
-    lookz = top + H_ST * 0.55
-    shots = {1: ((-10.0, -17.5, 3.0), (0.3, 0, top + 5.0), 22)}
-    if cls == 'warrior':
-        shots = {1: ((-11.0, -19.5, 3.0), (0.3, 0, top + 5.6), 22)}
-    if cls == 'hunter':
-        shots = {1: ((11.5, -16.5, 3.0), (0.9, 0, top + 4.6), 22)}
+    # eye level with the statue's chest from a raised viewpoint (a terrace / the cloister), 3/4 front
+    a = math.radians(AZ[cls])
+    shots = {1: ((math.cos(a) * 24.0, math.sin(a) * 24.0, top + 3.6), (0, 0, top + 5.4), 25)}
     common.shoot(sc, cam, shots, [1], os.path.join(OUT, 'posag_%s%s' % (cls, '' if MAT == 'bronze' else '_' + MAT)) + '%.0s.png')
 
 
@@ -83,18 +90,20 @@ def render_group():
     sc = bpy.context.scene
     scene_base(sc)
     xs = {'warrior': -9.0, 'mage': -3.0, 'hunter': 3.0, 'cleric': 9.0}
-    mats = {'warrior': 'bronze', 'mage': 'marble', 'hunter': 'bronze', 'cleric': 'marble'}
+    mats = {'warrior': 'bronze', 'mage': 'bronze', 'hunter': 'bronze', 'cleric': 'bronze'}  # v04: one material
     top = 0
     for c, x in xs.items():
         top, _ = place(c, x, 0, mats[c] if MAT == 'mixed' else MAT)
     for s in (-1, 1):
         common.point(sc, 'g%d' % s, (s * 6, -8, 4), 2200, (1.0, 0.58, 0.28), soft=0.6)
-    common.spot(sc, 'key', (-14, -26, top + 8), (0, 0, top + 5), 16000, angle=40, color=(1.0, 0.78, 0.55))
+    for x in xs.values():
+        common.spot(sc, 'up%d' % x, (x, -7.0, top - 1.5), (x, 0, top + 6.5), 9000, angle=26, color=(1.0, 0.72, 0.45))
+    common.spot(sc, 'key', (-14, -26, top + 8), (0, 0, top + 5), 12000, angle=40, color=(1.0, 0.78, 0.55))
     common.spot(sc, 'rim', (8, 18, top + 14), (0, 0, top + 5), 20000, angle=45, color=(0.55, 0.68, 1.0))
     common.finalize('base', '/tmp')
     cam = common.setup(sc, SAMPLES, RES, sun_energy=1.1, sun_az=-130, sun_el=10, exposure=0.15)
     common.backdrop(sc, center=(0, 0), ground_z=-0.5, skip=lambda x, y: abs(x) < 26 and abs(y) < 26)
-    shots = {1: ((-5, -34, 3.0), (0.3, 0, top + 4.0), 24)}
+    shots = {1: ((-4, -36, top + 2.5), (0.3, 0, top + 4.6), 30)}
     common.shoot(sc, cam, shots, [1], os.path.join(OUT, 'posagi_razem%s' % ('' if MAT == 'bronze' else '_' + MAT)) + '%.0s.png')
 
 

@@ -189,6 +189,21 @@ def mat_gilt(world_scale):
     return m
 
 
+def mat_shadow(world_scale):
+    """Near-black dark bronze for slits, hood linings and recesses: makes faces and visors read at a distance."""
+    key = ('shadow', round(world_scale, 2))
+    if key in _MATS:
+        return _MATS[key]
+    m = bpy.data.materials.new('statue_shadow')
+    nt, p = _nodes(m)
+    p.inputs['Base Color'].default_value = hexlin('#120D09')
+    p.inputs['Metallic'].default_value = 0.3
+    p.inputs['Roughness'].default_value = 0.85
+    m.diffuse_color = hexlin('#120D09')
+    _MATS[key] = m
+    return m
+
+
 def mat_stone(world_scale=1.0, hexc='#8E8A82'):
     key = ('stone', hexc)
     if key in _MATS:
@@ -224,7 +239,7 @@ def mat_stone(world_scale=1.0, hexc='#8E8A82'):
     return m
 
 
-RBX = {'bronze': 'Metal', 'marble': 'Marble', 'gilt': 'Foil', 'stone': 'Limestone'}
+RBX = {'bronze': 'Metal', 'marble': 'Marble', 'gilt': 'Foil', 'stone': 'Limestone', 'shadow': 'Metal'}
 
 
 # --------------------------------------------------------------------------------------------- geometry kit
@@ -614,6 +629,19 @@ def arm(k, sh, hand, pole, mat='body', sleeve=None, plate=True, gaunt_dir=None, 
     else:
         tube(b, [wr, hand, hand + d * 0.035], [0.042, 0.046, 0.036], ell=[(0.75, 1.0), (0.85, 1.05), (0.85, 1.0)],
              seg=10, flat_up=up2)
+        # gauntlet: flared cuff with a gilt rim, knuckle plate, four curled fingers, thumb over them
+        g = k.bm('gilt')
+        cuff = wr - d * 0.01
+        tube(b, [cuff - d * 0.045, cuff], [0.048, 0.06], seg=12, per=2, caps=(False, False))
+        tube(g, [cuff - d * 0.004, cuff + d * 0.004], [0.062, 0.062], seg=12, per=1, caps=(False, False))
+        tube(b, [hand - side * 0.036 + up2 * 0.03 + d * 0.012, hand + side * 0.036 + up2 * 0.03 + d * 0.012],
+             [0.016, 0.016], ell=[(1.0, 0.7)] * 2, seg=8, per=2, flat_up=up2)
+        for f in range(4):
+            o = side * (-0.027 + 0.018 * f)
+            tube(b, [hand + o + up2 * 0.028 + d * 0.03, hand + o + up2 * 0.008 + d * 0.052,
+                     hand + o - up2 * 0.018 + d * 0.04], [0.011, 0.011, 0.01], seg=6, per=2)
+        tube(b, [wr + side * 0.035 - up2 * 0.005, hand + side * 0.042 - up2 * 0.016 + d * 0.02,
+                 hand + side * 0.01 - up2 * 0.024 + d * 0.04], [0.013, 0.012, 0.01], seg=6, per=2)
     return el
 
 
@@ -1062,13 +1090,22 @@ def great_helm(k, head, fwd=V(0, -1, 0), tilt=0.0, crest=True):
     for z0, z1 in ((0.02, 0.13), (-0.13, -0.02)):
         tube(b, [M @ V(0, -0.132, z0), M @ V(0, -0.136, (z0 + z1) / 2), M @ V(0, -0.128, z1)], [0.012, 0.014, 0.01],
              seg=6, per=2)
-    # dark slit interior
-    ellip_shell(b, (0, 0.005, -0.006), 0.1, 0.11, 0.03, 0.01, -60, 60, -30, 30, M=M, nu=8, nv=2)
+    # dark slit interior (shadow material) and the two protruding visor lips that frame it
+    sh = k.bm('shadow')
+    ellip_shell(sh, (0, 0.004, -0.006), 0.112, 0.122, 0.034, 0.012, -70, 70, -30, 30, M=M, nu=10, nv=2)
+    for zl, rr in ((0.016, 0.017), (-0.03, 0.013)):
+        pts = [M @ V(math.sin(math.radians(a)) * 0.13, -math.cos(math.radians(a)) * 0.142, zl) for a in range(-70, 71, 14)]
+        tube(b, pts, [rr] * len(pts), ell=[(1.0, 0.7)] * len(pts), seg=8, per=3, flat_up=(0, 0, 1))
+    # brow ridge over the slit (gives the helm a frowning face)
+    pts = [M @ V(math.sin(math.radians(a)) * 0.128, -math.cos(math.radians(a)) * 0.14, 0.052 + 0.012 * abs(a) / 60)
+           for a in range(-60, 61, 12)]
+    tube(b, pts, [0.012] * len(pts), seg=6, per=3)
     # gilt brow band and cross
     ellip_shell(g, (0, 0, 0.0), 0.121, 0.133, 0.137, 0.008, -95, 95, 9, 15, M=M, nu=14, nv=1)
     box(g, (0, -0.133, -0.07), (0.012, 0.01, 0.1), M=M, bevel=0.003)
-    for i in range(5):
-        box(b, (0.035 + 0.012 * i, -0.115 + 0.01 * i, -0.075), (0.005, 0.01, 0.018), M=M)
+    for sx in (-1, 1):
+        for i in range(5):
+            box(sh, (sx * (0.035 + 0.012 * i), -0.118 + 0.01 * i, -0.075), (0.006, 0.012, 0.02), M=M)
     if crest:
         # gilt crown ring + flowing horsehair crest swept back
         tube(g, [M @ V(0, -0.02, 0.125), M @ V(0, 0.0, 0.142), M @ V(0, 0.04, 0.12)], [0.02, 0.024, 0.02], seg=8)
@@ -1085,8 +1122,12 @@ def masked_bascinet(k, head, fwd=V(0, -1, 0), tilt=0.0):
     M = Matrix.Translation(head) @ basis(fwd, V(0, 0, 1)) @ Matrix.Rotation(math.radians(tilt), 4, 'X')
     ellip_shell(b, (0, 0.0, 0.0), 0.115, 0.125, 0.15, 0.012, 0, 360, -80, 90, M=M, nu=20, nv=10,
                 bulge=lambda p, u, v: p + V(0, -0.012 * max(0.0, -p.y / 0.125) * (1 - abs(p.z) / 0.15), 0.03 * max(0, p.z) ** 2 * 30))
-    for (cx, cz, sx, sz) in ((0, -0.01, 0.012, 0.09), (0, 0.01, 0.1, 0.012)):
-        box(b, (cx, -0.122, cz), (sx, 0.02, sz), M=M)
+    sh = k.bm('shadow')
+    for (cx, cz, sx, sz) in ((0, -0.01, 0.016, 0.095), (0, 0.012, 0.11, 0.016)):
+        box(sh, (cx, -0.124, cz), (sx, 0.02, sz), M=M)
+    # raised brow over the cross
+    tube(b, [M @ V(-0.07, -0.118, 0.04), M @ V(0, -0.132, 0.036), M @ V(0.07, -0.118, 0.04)], [0.01, 0.012, 0.01],
+         seg=6, per=2)
     # circlet with small rays
     ellip_shell(g, (0, 0, 0.0), 0.119, 0.129, 0.153, 0.01, 0, 360, 22, 30, M=M, nu=24, nv=1)
     for i in range(9):
@@ -1125,9 +1166,18 @@ def hood(k, head, fwd=V(0, -1, 0), tilt=0.0, scarf=True, deep=1.0, mat='body'):
         z = math.sin(a) * 0.162
         pts.append(M @ V(x, y, z))
     tube(b, pts, [0.016] * len(pts), seg=6, per=2)
-    # brow and nose bridge in the shadow
-    tube(b, [M @ V(-0.045, -0.093, 0.03), M @ V(0, -0.1, 0.022), M @ V(0.045, -0.093, 0.03)], [0.014, 0.016, 0.014],
+    # dark lining inside the hood: the face reads as a lit mask in a dark opening
+    sh = k.bm('shadow')
+    ellip_shell(sh, (0, 0.02, 0.0), 0.125, 0.14, 0.15, 0.008, 40, 320, -36, 84, M=M, nu=18, nv=7)
+    # face: brow, straight nose, cheekbones, firm jaw (stylised, carved planes, no eyes)
+    tube(b, [M @ V(-0.05, -0.092, 0.032), M @ V(0, -0.104, 0.026), M @ V(0.05, -0.092, 0.032)], [0.016, 0.018, 0.016],
          seg=6, per=2)
+    prism(b, [(-0.016, 0.024), (0.0, 0.026), (0.016, 0.024), (0.0, -0.03)], 0.03,
+          Matrix.Translation(M @ V(0, -0.1, -0.008)) @ basis(M.to_3x3() @ V(0, -1, 0.35), M.to_3x3() @ V(0, 0, 1)))
+    for sx in (-1, 1):
+        sphere(b, M @ V(sx * 0.048, -0.084, -0.005), 0.022, sc=(1.0, 0.7, 0.8))
+    tube(b, [M @ V(-0.06, -0.06, -0.05), M @ V(-0.03, -0.088, -0.078), M @ V(0, -0.094, -0.084),
+             M @ V(0.03, -0.088, -0.078), M @ V(0.06, -0.06, -0.05)], [0.016, 0.018, 0.02, 0.018, 0.016], seg=6, per=2)
     if scarf:
         tube(b, [M @ V(-0.098, -0.02, -0.04), M @ V(-0.07, -0.098, -0.035), M @ V(0, -0.118, -0.03),
                  M @ V(0.07, -0.098, -0.035), M @ V(0.098, -0.02, -0.04)],
@@ -1347,7 +1397,7 @@ def _to_objects(k, prefix, M, world_scale, collection, smooth_angle=48.0):
             me.set_sharp_from_angle(angle=math.radians(smooth_angle))
         except Exception:
             pass
-        mm = {'bronze': mat_bronze, 'marble': mat_marble, 'gilt': mat_gilt}[mat](world_scale)
+        mm = {'bronze': mat_bronze, 'marble': mat_marble, 'gilt': mat_gilt, 'shadow': mat_shadow}[mat](world_scale)
         me.materials.append(mm)
         ob = bpy.data.objects.new(name, me)
         ob.matrix_world = M

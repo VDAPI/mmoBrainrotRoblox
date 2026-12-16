@@ -60,3 +60,22 @@ R15 w marmurze: właściciel uznał ją za brzydką (12-12 i 12-15). Zamiast teg
   /mnt/project-files/zespol/pvp/R03/plac/v03_1..4.png (wejście, krąg, posąg wojownika, z góry).
 - Słabe: domy z góry stoją w regularnych rzędach, teren poza tarasem prawie płaski; taras placu od tyłu to gładki
   ciemny mur; posągi z bliska nadal trochę „gładkie” (zbroja bez grawerunku).
+
+## v04 (`build_d.py` + poprawki `heroes.py`, po krytyku v03: posągi 3,3, plac 3,2)
+- Posągi: jeden materiał (ciemny brąz z patyną + złoto), także w ujęciu zbiorczym. Nowy materiał `shadow` (prawie
+  czarny brąz) na szczelinę przyłbicy, otwory oddechowe, krzyż maski i podszewkę kapturów, żeby twarz/przyłbica
+  czytała się z daleka. Hełm wojownika: dwie wystające wargi przyłbicy wokół szczeliny i łuk brwiowy. Pod kapturami
+  twarz z płaszczyzn: łuk brwi, prosty nos, kości policzkowe, żuchwa (bez oczu). Rękawice: rozszerzony mankiet ze
+  złotym rantem, płytka kłykci, cztery zgięte palce i kciuk.
+- `render_heroes.py`: kamera na wysokości piersi posągu (jak z tarasu), 3/4 od przodu, azymut dobrany per klasa
+  (`AZ`), ciepły reflektor od dołu z przodu + wypełnienie + chłodny kontur; ujęcia nadpisują posag_*.png i
+  posagi_razem.png (wszystkie z brązu).
+- Plac: tylko 4 czempionów (zachód: wojownik, mag = sezon 1 na 1; wschód: łowca, kapłan = turniej) i 4 puste
+  ozdobne cokoły „CZEKA NA CZEMPIONA” ze złotym wieńcem laurowym na marmurowej poduszce; reflektory w posadzce przed
+  każdym posągiem. Pylony bez figurek: duże kosze ognia na szczycie (mniej postaci na raz).
+- Teren: plac na szczycie wzgórza; miasto schodzi trzema tarasami (mury oporowe z gzymsem i przyporami na r 48/86/122,
+  poziomy 0 / −4,5 / −9 / −13,5), dalej −16, na północy wznosi się ku szczytom. Droga na arenę zjeżdża rampą.
+- Domy: bloki po 3–5 domów w szeregu wzdłuż ulic warstwicowych (bruk na r 67/104/140), frontem do ulicy, przerwy na
+  zaułki/podwórka z drzewami, drzewa na koronach murów; bez siatki i bez losowych obrotów.
+- `python3 build_d.py [--shots 1,2,3,4] [--samples 40] [--out DIR]`; rendery
+  /mnt/project-files/zespol/pvp/R03/plac/v04_1..4.png. Budowa sceny trwa ok. 5–8 min (dużo domów w jednym bmesh).
