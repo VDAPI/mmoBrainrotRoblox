@@ -13611,7 +13611,7 @@ return {
 	["quest.snowInSummer.goal"] = "Porozmawiaj z Anzelmem i zejdź do Serca Lodowca.",
 	["quest.dragonsBrood.goal"] = "Pokonaj młode smoki i idź z Sigrun Szlakiem Kości.",
 	["quest.voiceOfWinter.goal"] = "Pokonaj Brata Ilvara i przerwij obrzęd.",
-	["quest.firstSpring.goal"] = "Wbij Cierń Vaela w Serce Zimy i wróć do Aldrica.",
+	["quest.firstSpring.goal"] = "Wbij Cierń Vaela w Serce Zimy w Kręgu Obrzędu.",
 	-- Q-fundament (Logic/QuestFocus): refusals of QuestLead / QuestFollow
 	["quest.focus.unknown"] = "Nie ma takiego questa.",
 	["quest.focus.inactive"] = "Ten quest nie jest w toku.",
