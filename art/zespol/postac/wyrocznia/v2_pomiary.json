@@ -1,0 +1,111 @@
+{
+  "rzecz": "postac.wyrocznia",
+  "wersja": "v2",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Spodnia": 1200,
+    "L2_Szata": 2224,
+    "L3_Szal": 992,
+    "L4_Pas": 828,
+    "L5_Glowa": 1116,
+    "L5_Ozdoby": 1728,
+    "L6_Welony": 2376,
+    "L7_Sandaly": 1004
+  },
+  "trojkaty_razem": 11468,
+  "limity": {
+    "stroj": 11700,
+    "warstwa": 4000,
+    "ozdoba_glowy": 1500
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Spodnia": "szata spodnia (len)",
+    "L2_Szata": "szata wierzchnia (welna, podszewka jedwab)",
+    "L3_Szal": "szal w pasy (tkany, fredzle z koralikow)",
+    "L4_Pas": "pas-szarfa z wezlem, sznury z chwostami, monety",
+    "L5_Ozdoby": "naszyjniki z monet, wisior-oko, bransolety, pierscienie (zloto, emalia)",
+    "L5_Glowa": "ozdoba glowy (sztywna): czepiec-welon, diadem z okiem, monety na czole i skroniach",
+    "L6_Welony": "welony: na barki (z monetami) + dlugie na plecy (kosc Cape)",
+    "L7_Sandaly": "sandaly z rzemieniami (skora, mosiadz)"
+  },
+  "materialy": {
+    "len (szata spodnia, welon dlugi)": "#E3D8C0",
+    "welna (szata wierzchnia)": "#1F5A5C",
+    "aksamit/jedwab (welony, szal, szarfa) - kontrast sliwka": "#4E2A45",
+    "zloto (monety, diadem, oko, bransolety)": "#E2BC5C",
+    "emalia turkus (teczowka, bransoleta)": "#3C8580",
+    "skora (sandaly)": "#5A3D28",
+    "nici i koraliki (fredzle, chwosty)": "#D9B45E"
+  },
+  "akcesoria": {
+    "diadem z okiem (grzebien nad glowa)": 1,
+    "czepiec-welon": 1,
+    "welon na barki z monetami": 1,
+    "welony dlugie z chwostem i fredzlem": 2,
+    "naszyjniki z monet (rzedy)": 3,
+    "wisior-oko z 3 monetami": 1,
+    "monety na czole": 6,
+    "wisiory z monet na skroniach": 2,
+    "bransolety (po 3 na reke)": 6,
+    "pierscienie": 2,
+    "szarfa z wezlem i 3 chwostami": 1,
+    "szal z fredzlem z koralikow i chwostami": 2,
+    "sandaly z rzemieniami": 2
+  },
+  "monety_razem": 49,
+  "tekstury": {
+    "atlas": "1024 (v2_atlas.png)",
+    "normal": "1024 (v2_normal.png)",
+    "mr": "512 (v2_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.751
+  },
+  "szerokosci_studs": {
+    "barki": 2.572,
+    "talia": 2.428,
+    "dol": 2.733
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.457,
+    "talia": 1.511,
+    "dol": 2.733
+  },
+  "gestosc_tekseli_px_na_stud": 82.3,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk i run; glowa pominieta (czepiec odsuniety od glowy o 0.035)",
+    "rest": 4,
+    "walk": 5,
+    "run": 7,
+    "grupy": {
+      "rest": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 2
+      },
+      "walk": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3
+      },
+      "run": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3,
+        "nogi_poly": 2
+      }
+    },
+    "elementy": {
+      "rest:tunic_torso>UpperTorso": 2,
+      "walk:tunic_torso>UpperTorso": 2,
+      "run:tunic_torso>UpperTorso": 2,
+      "rest:tunic_torso>RightUpperArm": 1,
+      "rest:tunic_torso>LeftUpperArm": 1,
+      "walk:tunic_torso>RightUpperArm": 1,
+      "walk:tunic_torso>LeftUpperArm": 1,
+      "walk:robe_torso>LeftUpperArm": 1,
+      "run:tunic_torso>RightUpperArm": 1,
+      "run:tunic_torso>LeftUpperArm": 1,
+      "run:alb_skirt>LeftUpperLeg": 1,
+      "run:trousers_Left>LowerTorso": 1,
+      "run:robe_torso>LeftUpperArm": 1
+    }
+  }
+}
