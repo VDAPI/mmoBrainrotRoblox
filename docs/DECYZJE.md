@@ -7473,3 +7473,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
 - Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
 - Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).
+- 2026-12-16 Q-nagrody (audyt questy R01 nagrody.md, decyzje właściciela): fabuła od poz. 16 daje przedmiot klasy do
+  wyboru 1 z 3 co 4–5 questów (`Main.GEAR_STEPS`, Unikat jak łuk poboczny), ostatni quest każdego rozdziału heroik 1 z 3
+  (`Main.chapterEnd`); rzadkości ze wspólnego `Config.SideQuest.choiceRarity`. Złoto i EXP bez zmian (G9 / T-EC5 nietknięte).
+- 2026-12-16 Q-nagrody: koniec rozdziału = pełnoekranowa karta `Config.Quest.chapterCardSeconds` (5 s, „Pomiń”) po
+  scenkach oddania; tytuły rozdziałów I–III na postać (`chapter_1..3`, IV = Smokobójca, finał = Piastun Wiosny); Kronika
+  krainy = rama portretu na konto (`frame_region_<kraina>`, `obtain.region`), tytuł krainy z Q-poboczne zostaje na postaci.
+- 2026-12-16 Q-nagrody: oddanie poza oknem rozmowy (zlecenia dnia/tygodnia, łowy na bossa, quest bez otwartego okna) =
+  baner nagrody „+X% poziomu” + złoto/przedmioty zamiast toastu; w oknie rozmowy nagrodę pokazuje okno (Q-dialogi).
