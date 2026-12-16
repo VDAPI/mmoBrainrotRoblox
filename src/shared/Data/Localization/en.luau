@@ -12098,4 +12098,8 @@ return {
 	["chat.status.channel"] = "You cannot write in this channel.",
 	["chat.status.long"] = "The message is too long.",
 	["chat.status.unknown"] = "The message could not be sent.",
+	-- HUD R02 telefon
+	["hud.jump"] = "Jump", -- the phone's own jump button (its caption until the HUD icon is uploaded)
+	["hud.pageSwitch"] = "{first}⇄{second}", -- the phone's page button of the skill arc (the page shown is amber)
+	["hud.layout.el.jump"] = "Jump",
 }

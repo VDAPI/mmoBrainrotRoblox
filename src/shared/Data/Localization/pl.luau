@@ -12096,4 +12096,8 @@ return {
 	["chat.status.channel"] = "Nie możesz pisać w tym kanale.",
 	["chat.status.long"] = "Wiadomość jest za długa.",
 	["chat.status.unknown"] = "Nie udało się wysłać wiadomości.",
+	-- HUD R02 telefon
+	["hud.jump"] = "Skok", -- the phone's own jump button (its caption until the HUD icon is uploaded)
+	["hud.pageSwitch"] = "{first}⇄{second}", -- the phone's page button of the skill arc (the page shown is amber)
+	["hud.layout.el.jump"] = "Skok",
 }
