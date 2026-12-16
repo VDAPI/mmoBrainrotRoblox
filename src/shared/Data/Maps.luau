@@ -889,7 +889,10 @@ map({
 })
 
 -- Open world S1 prototype (Data/WorldLayout): the city, the Meadows and Duskwood stand side by side.
+-- `baseOffsets` keeps the offsets of the portal world (the live layout) for `origin` below.
+local baseOffsets: { [string]: { x: number, y: number, z: number } } = {}
 for id, def in Maps do
+	baseOffsets[id] = def.offset
 	local at = WorldLayout.offset(id)
 	if at then
 		def.offset = { x = at.x, y = def.offset.y, z = at.z }
@@ -900,5 +903,18 @@ return table.freeze({
 	byId = Maps,
 	get = function(id: string): MapDef?
 		return Maps[id]
+	end,
+	-- The map's world centre under the given layout (on = the open world prototype, nil = the running one); pure code
+	-- (Lune, where the prototype is off) asks for either layout, saved positions convert between them (S1).
+	origin = function(id: string, on: boolean?): { x: number, y: number, z: number }?
+		local base = baseOffsets[id]
+		if not base then
+			return nil
+		end
+		local at = WorldLayout.offset(id, on)
+		if at then
+			return { x = at.x, y = base.y, z = at.z }
+		end
+		return base
 	end,
 })

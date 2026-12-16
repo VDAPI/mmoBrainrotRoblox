@@ -136,7 +136,7 @@ local function saveRuntime(player: Player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	-- S127: on a temporary map (the arena server) only the playtime is written, never the position
-	if rt.home == nil and root and WorldService.IsInsideMap(character.location.map, root.Position) then
+	if rt.home == nil and root and WorldService.IsInsideRegion(character.location.map, root.Position) then
 		local p = root.Position
 		character.location = {
 			map = character.location.map,

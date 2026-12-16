@@ -2,7 +2,8 @@
 -- W12: the land beyond the edge of the map the player is on (Data/Horizons, Logic/HorizonGen): parts built on this
 -- client only (no server parts, no collision, no queries, no shadows), the kit's landmark models (Data/Horizons
 -- landmarks, ReplicatedStorage.Assets.Kit) among them. Rebuilt when the map, the phase or the graphics level changes;
--- the low level gets the coarse ring. Looks only.
+-- the low level gets the coarse ring. Looks only. Open world S1: pieces over the neighbour map or a walked way are left
+-- out, and a walk across (no loading screen) swaps the ring at once.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -12,6 +13,7 @@ local HorizonGen = require(ReplicatedStorage.Shared.Logic.HorizonGen)
 local KitAssets = require(ReplicatedStorage.Shared.Util.KitAssets)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local State = require(script.Parent.Parent.UI.State)
+local WorldRegions = require(ReplicatedStorage.Shared.Logic.WorldRegions)
 
 local HorizonController = {}
 HorizonController.Name = "HorizonController"
@@ -22,6 +24,7 @@ local folder: Folder
 local shown: string? = nil -- "<map>|<low>" being shown
 
 local CHECK_EVERY = 1
+local COVER_PAD = 40 -- studs between a horizon piece and the neighbour's land or a way (open world S1)
 
 local function low(): boolean
 	return State.Get({ "account", "settings", "quality" }) == "low"
@@ -109,10 +112,18 @@ local function build(mapId: string, isLow: boolean)
 	local model = Instance.new("Model")
 	model.Name = `Horizon_{mapId}`
 	for _, piece in HorizonGen.pieces(mapId, isLow) do
-		part(piece, origin).Parent = model
+		-- open world S1: no painted land over the neighbour map or a walked way (Logic/WorldRegions.covered)
+		local pad = math.max(piece.sx, piece.sz) / 2 + COVER_PAD
+		if not WorldRegions.covered(origin.X + piece.x, origin.Z + piece.z, mapId, pad) then
+			part(piece, origin).Parent = model
+		end
 	end
 	for _, mark in def.landmarks do
 		local template, height = KitAssets.model(mark.model)
+		local mx, mz = HorizonGen.at(mark.deg, mark.dist)
+		if template and height > 0 and WorldRegions.covered(origin.X + mx, origin.Z + mz, mapId, COVER_PAD) then
+			template = nil
+		end
 		if template and height > 0 then
 			local copy = template:Clone()
 			copy:ScaleTo(mark.height / height)

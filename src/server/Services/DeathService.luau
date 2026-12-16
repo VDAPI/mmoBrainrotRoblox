@@ -227,7 +227,7 @@ local function placeHere(state: Pending): (Respawn.Place, CFrame?)
 		return "spawnPoint", nil
 	end
 	local lx, lz = position.X - map.offset.x, position.Z - map.offset.z
-	local inside = WorldService.IsInsideMap(state.mapId, position)
+	local inside = WorldService.IsInsideRegion(state.mapId, position)
 	local ground = WorldService.GroundCFrame(state.mapId, lx, lz)
 	local belowFloor = position.Y < ground.Position.Y - 4 - 12
 	local blocked = not standable(ground)
@@ -236,7 +236,7 @@ local function placeHere(state: Pending): (Respawn.Place, CFrame?)
 		for _, offset in Respawn.searchOffsets(Config.RespawnSearchRadius) do
 			local candidate = WorldService.GroundCFrame(state.mapId, lx + offset[1], lz + offset[2])
 			if
-				WorldService.IsInsideMap(state.mapId, candidate.Position)
+				WorldService.IsInsideRegion(state.mapId, candidate.Position)
 				and math.abs(candidate.Position.Y - ground.Position.Y) < 12
 				and standable(candidate)
 			then
