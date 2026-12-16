@@ -17245,3 +17245,20 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
 - Brak: panel Odliczanie bez zmian (już „Odliczanie”, jedna linia zwinięta z wartością dnia; scalenie stanów zwinięcia
   odłożone, żeby nie ruszać linii world boss/turniej); wspólna belka z `NavBar` na telefonie; animacja przesunięcia
   wpisu po oddaniu.
+## Q-dziennik (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/dziennik.md`, makieta `img/dziennik.png`; SPOJNE §3–§8.
+- `UI/Screens/QuestJournal` od nowa: model (wszystkie zakładki z grup wierszy i liczniki), kamienne zakładki z plakietką
+  licznika (zielona „n ✓” gdy coś czeka na oddanie), lista wierszy `QuestCard.row` (pasek rodzaju `Theme.Mark.*`, tytuł,
+  linia `QuestText.goalLine`, licznik, kraina i odległość odświeżana co sekundę), panel szczegółów (rozdział/łuk, tytuł,
+  `QuestCard.nowBox` „TERAZ” z kierunkiem, „◎ Prowadź” `QuestCard.primaryButton` → `QuestController.Track`, „★ Śledź” →
+  `QuestController.Follow` z limitem `QuestFocus.FOLLOW_MAX`, menu „⋯”, lista celów, „Nagroda”, opowieść z „Przypomnij
+  rozmowę”); telefon: ikony zakładek, lista → szczegóły → „‹ Lista”. Bez tagu kategorii i bez podwójnego poziomu.
+- `Logic/QuestRows`: `TABS`, `tabOf`, `journalSort`, `distance`, `bearing`, `roman`, `LAYOUT`, `layout`, `dateText`.
+- `Components/QuestCard`: `kindColor`, `caption`, `row`, `rowHeight`, `nowBox`, `primaryButton`, `RewardLabel`.
+- Serwer: `QuestService` (oddanie fabuły) i `SideQuestService` (pierwsze oddanie) zapisują `quests.chronicle`; `Types`.
+- `QuestController`: okno 1000×640, zakładka „now” przy każdym otwarciu, `Follow` do dziennika. `Data/Folds/World`:
+  `journalNearby`, `journalSideOffers`, `journalHuntOffers` (zamiast `journalHistory`, `journalArcsDone`). Teksty `quest.journal.*`.
+- Testy: `questrows.spec` (sortowanie, odległość, kierunek, układ, data), `uifit` F5b (zakładki boczne), `worldlayout`
+  (trzy kolumny na każdym ekranie poza telefonem).
+- Brak: odległość w linii prostej na tej samej mapie (nie po drogach `MapRoute`), „w pobliżu” = ta sama mapa; łowy bez
+  podziału na tereny (wiersze sortowane jedną regułą); limit śledzenia na telefonie pilnuje tracker, nie dziennik.

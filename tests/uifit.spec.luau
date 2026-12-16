@@ -220,8 +220,8 @@ describe("uifit", function()
 				expect(`Components/Tabs: {needle}`).toBe("found")
 			end
 		end
-		-- the quest journal's six tabs: in its PC window (QuestController's size less the window's padding and the
-		-- strip's edges for the selected tab's frame) and in the narrowest phone's window
+		-- a sample row of six labels (the quest kinds' tags, once the journal's top strip; Q-dziennik moved the journal
+		-- to side tabs, F5b) in the quest window's PC room and in the narrowest phone's window
 		local window = number(
 			"src/client/Controllers/QuestController.luau",
 			'id = "quests",%s+titleKey = "[%w%.]+",%s+size = Vector2%.new%((%d+),'
@@ -255,6 +255,30 @@ describe("uifit", function()
 			-- a phone's window holds the whole row
 			expect(WindowFrame.tabFit(labels, phone).scroll).toBe(false)
 		end
+	end)
+
+	-- Q-dziennik: the quest journal's stone tabs hold their label and the widest count badge on one line in the tab
+	-- column (QuestRows.LAYOUT.side less its padding: 14 left of the label, 8 right, the column's edge room), and a
+	-- phone's seven icon tabs are whole touch targets across the narrowest phone's window
+	it("F5b the quest journal's side tabs hold their label and count badge", function()
+		local QuestRows = require("../src/shared/Logic/QuestRows")
+		local room = QuestRows.LAYOUT.side - 2 * tokens("Theme.Stroke").Room - 14 - PADDING.Small
+		local badge = width("10/10", TEXT.Caption) + 14
+		for _, lang in LANGS do
+			for _, id in QuestRows.TABS do
+				local label = Locale.T(`quest.journal.tab.{id}`, nil, lang)
+				local need = width(label, TEXT.Small) + 6 + badge
+				if need > room then
+					expect(`{lang} {id}: {need} > {room}`).toBe("fits")
+				end
+			end
+		end
+		local phone = math.huge
+		for _, device in PhoneHud.DEVICES do
+			local w = PhoneHud.area(device)
+			phone = math.min(phone, w - 2 * PADDING.Medium)
+		end
+		expect(phone / #QuestRows.TABS - 4 >= tokens("Theme.Size").MinTouch).toBe(true)
 	end)
 
 	it("F6 a Button, a tab and a side tab keep their label on one line", function()

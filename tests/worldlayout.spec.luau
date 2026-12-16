@@ -30,6 +30,7 @@ local Folds = require("../src/shared/Data/Folds")
 local Leaderboards = require("../src/shared/Data/Leaderboards")
 local Monsters = require("../src/shared/Data/Monsters")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
+local QuestRows = require("../src/shared/Logic/QuestRows")
 local Rarities = require("../src/shared/Data/Rarities")
 local Seasons = require("../src/shared/Data/Seasons")
 local SectionFold = require("../src/shared/Logic/SectionFold")
@@ -836,28 +837,20 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		end
 	)
 
-	-- UI package C's tabs (owner 2026-11-10, "too much text, things covering each other"; the plan found the journal's
-	-- "Tygodniowe" past the strip's end): the journal is wide enough that its six tabs fit their strip whole on every
-	-- screen, 1280x720 too (WindowFrame.tabFit, the strip less the selected tab's frame at both ends), and its list
-	-- starts under the strip.
-	T.it("quest journal: the six tabs fit their strip whole on every screen", function()
+	-- Q-dziennik (audit R01 dziennik.md): the journal is three columns (the tabs, the list, the details) on every screen
+	-- that is not a phone, neither the list nor the panel under its narrowest (QuestRows.layout); a phone shows the
+	-- list and the details as two screens under the icon tabs.
+	T.it("quest journal: three columns on every screen that is not a phone", function()
 		local src = fs.readFile("src/client/UI/Screens/QuestJournal.luau")
-		T.expect(
-			string.find(src, "local stripBottom = WindowFrame.tabStrip(true).height + WindowFrame.TAB_EDGE", 1, true)
-				~= nil
-		).toBe(true)
+		T.expect(string.find(src, "return build(s, use(compact))", 1, true) ~= nil).toBe(true)
 		local problems: { string } = {}
 		for _, screen in screens() do
-			local room = contentOf("quests", screen).w - 2 * WindowFrame.TAB_EDGE
-			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-				local labels = {}
-				for _, id in { "main", "daily", "side", "contract", "boss", "weekly" } do
-					table.insert(labels, t[`quest.tab.{id}`])
-				end
-				local fit = WindowFrame.tabFit(labels, room)
-				if fit.scroll then
-					table.insert(problems, `{screen.name} {lang}: the tabs need {fit.width} > {room}`)
-				end
+			local w = contentOf("quests", screen).w
+			local layout = QuestRows.layout(w, screen.compact)
+			if screen.compact then
+				T.expect(layout.columns).toBe(false)
+			elseif not layout.columns then
+				table.insert(problems, `{screen.name}: {w} wide, list {layout.list}, panel {layout.panel}`)
 			end
 		end
 		T.expect(problems).toEqual({})

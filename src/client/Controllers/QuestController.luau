@@ -79,12 +79,16 @@ function QuestController.OpenBoard()
 	WindowManager.Open("questboard")
 end
 
--- S134k: the journal on the hunting contracts tab (the Huntmaster's and the scouts' contract rows).
-local journalTab = scope:Value("main")
+-- S134k: the journal on the hunting contracts tab (the Huntmaster's and the scouts' contract rows). Q-dziennik: every
+-- other opening starts on "Teraz" (`wantTab` is the one opening's tab).
+local journalTab = scope:Value("now")
+local wantTab: string? = nil
 function QuestController.OpenContracts()
+	wantTab = "contract"
 	journalTab:set("contract")
 	WindowManager.Close("npc")
-	WindowManager.Open("quests")
+	WindowManager.Open("quests") -- builds at once when closed; an open journal just switched its tab
+	wantTab = nil
 end
 
 -- Q-fundament: the led quest sent to the server and not answered yet (the saved one is older meanwhile).
@@ -257,13 +261,16 @@ function QuestController.Init(registry)
 	WindowManager.Register({
 		id = "quests",
 		titleKey = "window.quests.title",
-		size = Vector2.new(680, 600), -- UI package C: the six tabs fit whole at 1280x720 (QuestJournal)
+		size = Vector2.new(1000, 640), -- Q-dziennik: three columns (QuestRows.LAYOUT, tests/worldlayout)
 		hotkey = Enum.KeyCode.L,
 		build = function(s)
+			journalTab:set(wantTab or "now")
+			wantTab = nil
 			return QuestJournal(s, {
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
+				Follow = QuestController.Follow,
 				ShowModal = WindowManager.ShowModal,
 				Tab = journalTab, -- S134k
 				OpenShop = function()

@@ -447,6 +447,8 @@ local function turnIn(player: Player, npcId: string): (boolean, string?)
 	local index = Quests.Main.indexOf[quest.id]
 	PlayerStateService.Set(player, { "character", "quests", "mainDone" }, index)
 	PlayerStateService.Set(player, { "character", "quests", "mainLast" }, quest.id)
+	-- Q-dziennik: the hand-in's time for the journal's chronicle (old saves have none: shown without a date)
+	PlayerStateService.Set(player, { "character", "quests", "chronicle", quest.id }, Clock.now())
 	QuestEvents.fire(player, "quest", { kind = "main", index = index }) -- S151: achievements
 	-- The first story quests are in the onboarding funnel after the hands-on tutorial (S155: numbers only from
 	-- Logic/Tutorial.funnelStep)

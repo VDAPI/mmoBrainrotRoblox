@@ -7400,3 +7400,10 @@
   lista `QuestTrack.Shown`, max 6 linii (`Logic/TrackerPlan`), „+N w Questach” otwiera dziennik; klik w nazwę =
   Prowadź, trójkąt tylko rozwija, jeden przycisk „Prowadź”; zlecenia i osiągnięcia w jednej linii „Łowy 2 · Osiągnięcia 1”
   (TrackerFold „extras”, zwinięta). Telefon: pigułka „Teraz” w miejscu nagłówka, tap rozwija listę.
+- Q-dziennik (2026-12-15): dziennik questów (L) w trzech kolumnach (zakładki z licznikami, wiersze, szczegóły), okno
+  1000×640; telefon: ikony zakładek, lista i szczegóły jako dwa ekrany. Zakładki `QuestRows.TABS`: Teraz (domyślna przy
+  każdym otwarciu, poza „Łowy” u zleceniodawcy), Fabuła, Poboczne, Ogłoszenia (Dziś/Tydzień), Łowy, Bossowie, Kronika.
+- Q-dziennik: jedna reguła sortowania `QuestRows.journalSort` (gotowe → prowadzony → śledzone → w toku → oferty; poziom
+  najbliższy graczowi, wyższe rosnąco na dole). „◎ Prowadź” bursztynowy, „★ Śledź” obok, „Idź do”/„Mapa”/„Zamień”/„Porzuć” pod „⋯”.
+- Q-dziennik: `character.quests.chronicle[questId] = unix` przy pierwszym oddaniu fabuły/pobocznego/bossa (bez migracji;
+  starsze ukończenia w Kronice bez daty). Kronika: rozdziały z „▶”, łuki poboczne (jeden wiersz na łuk), bossowie.
