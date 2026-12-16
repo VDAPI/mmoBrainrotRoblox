@@ -1386,6 +1386,15 @@ local Config = {
 			mythic = { id = "essence_dust", n = 6 },
 		},
 	},
+	-- AUD-postac2 (audyt R01 postac-okno P6): player profiles. The last state of every character goes to a DataStore
+	-- (key "p_<userId>": the account's characters by slot and the last one played) every saveEvery s while it changed
+	-- and on leaving, so a friend, guild mate or ranking row on another server opens "state from 14:20". "Compare with
+	-- me" marks a slot or a number ▲ / ▼ once the two differ by more than compareTolerance (a share). Not balance.
+	Profile = {
+		store = "Vaelthorn_Profiles_v1",
+		saveEvery = 300,
+		compareTolerance = 0.05,
+	},
 	-- Kronika Czynów (powroty/kronika 2026-12-15; Data/Achievements, Logic/Achievements): a deed's toast stays
 	-- toastSeconds, the open book refreshes its lists at most every listRefresh seconds, the Kronika tab shows `nearest`
 	-- deeds closest to done, the HUD tracker offers one deed by itself from hudPct of its goal, a profile shows

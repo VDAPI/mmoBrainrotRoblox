@@ -147,6 +147,18 @@ function TownSketch.shapes(): { Shape }
 			table.insert(out, { t = "rect", x = sp.x, z = sp.z, w = sp.w, h = sp.d, r = sp.rot, c = "building" })
 		end
 	end
+	-- 2026-12-16 (miasto-R03): the Blender places with no special building (the war table, the training circle, ...)
+	for _, model in Town.models do
+		if not Town.special(model.id) then
+			for _, r in model.geo.core do
+				local x, z = ModelFrame.point(model, (r[1] + r[3]) / 2, (r[2] + r[4]) / 2)
+				table.insert(
+					out,
+					{ t = "rect", x = x, z = z, w = r[3] - r[1], h = r[4] - r[2], r = model.rot, c = "building" }
+				)
+			end
+		end
+	end
 	for _, stall in city.stalls do
 		table.insert(out, { t = "rect", x = stall.x, z = stall.z, w = 10, h = 5, r = stall.rot, c = "building" })
 	end

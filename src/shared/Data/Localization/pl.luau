@@ -3098,7 +3098,15 @@ return {
 	["profile.noGuild"] = "brak",
 	["profile.pvp"] = "PvP: {kills} zabójstw, {deaths} śmierci (K/D {ratio})",
 	["profile.duels"] = "Pojedynki: {won} wygranych, {lost} przegranych",
-	["profile.error.notFound"] = "Tego gracza nie ma już na serwerze.",
+	["profile.error.notFound"] = "Nie znaleziono profilu tego gracza.",
+	-- AUD-postac2 (audyt postac-okno P6): the profile to compare, a player on another server
+	["profile.error.store"] = "Nie udało się wczytać profilu. Spróbuj za chwilę.",
+	["profile.dir"] = "Kierunek: {dir}",
+	["profile.dir.none"] = "Kierunek: brak",
+	["profile.saved"] = "Stan z {time} (inny serwer)",
+	["profile.savedDay"] = "Stan z {day}, {time} (inny serwer)",
+	["profile.compare"] = "Porównaj ze mną",
+	["profile.you"] = "Ty: {value}",
 	["tooltip.blessingDuration"] = "Czas działania: {minutes} min (czas rzeczywisty).",
 	-- S16: combat input, titles
 	["menu.autoTarget"] = "Automatyczny cel",
@@ -3141,6 +3149,10 @@ return {
 	["title.pick.boughtNote"] = "Kupiony tytuł: najwyżej Rzadki, prestiż dają tytuły zdobyte grą.",
 	["title.pick.from"] = "Skąd: {source}",
 	["title.pick.empty"] = "Nie masz jeszcze żadnego tytułu. Zobacz „Wszystkie”.",
+	-- AUD-postac2 (audyt postac-okno P7): titles as goals
+	["title.pick.earned"] = "Zdobyte ({n})",
+	["title.pick.toEarn"] = "Do zdobycia ({n})",
+	["title.pick.have"] = "masz {have} / {need}",
 	["title.rarity.common"] = "Zwykły",
 	["title.rarity.rare"] = "Rzadki",
 	["title.rarity.epic"] = "Epicki",
@@ -3838,6 +3850,9 @@ return {
 	["town.sign.gildia"] = "Dom Gildii",
 	["town.sign.swiatynia"] = "Świątynia Światła",
 	["town.sign.zbrojownia"] = "Skupiec",
+	-- 2026-12-16 (miasto-R03): the Blender places with their own sign
+	["town.sign.lecznica"] = "Lecznica",
+	["town.sign.sanktuarium"] = "Ogród Świtu",
 	["admin.usage.town"] = "/town info · /town lod low|mid|high · /town tp <miejsce|npc>: miasto startowe",
 	["admin.town.places"] = "Miejsca: {list} (albo id NPC).",
 	["admin.town.notInCity"] = "Ta komenda działa tylko w mieście.",

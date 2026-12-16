@@ -530,10 +530,8 @@ function Social.friendRowEntries(ctx: FriendRowContext): FriendRow
 	table.insert(primary, entry("party", "friends.party.invite", partyReason))
 	table.insert(primary, entry("whisper", "social.menu.whisper", if here then nil else "friends.reason.notHere"))
 	table.insert(primary, entry("mail", "social.menu.mail"))
-	local more: { MenuEntry } = {}
-	if here then
-		table.insert(more, entry("profile", "social.menu.profile"))
-	end
+	-- AUD-postac2 (audyt postac-okno P6): on another server or offline the profile is the last saved state
+	local more: { MenuEntry } = { entry("profile", "social.menu.profile") }
 	table.insert(more, entry("remove", "social.friends.remove"))
 	table.insert(more, entry("ignore", "social.menu.ignore"))
 	return { primary = primary, more = more }

@@ -11,9 +11,11 @@ local spots: { [string]: Types.Spot } = {
 	fishwife = { x = 76, z = 24, facing = 0, at = "stall_fish" }, -- owner 2026-10-20: in front of the counter
 	innkeeper = { x = 152, z = -17, facing = 180, at = "karczma" },
 	miller_widow = { x = -194, z = 209, facing = 180, at = "mlyn" },
-	stablemaster = { x = 243, z = 23, facing = 0, at = "stajnia" },
+	-- 2026-12-16 (miasto-R03): the stable moved to Nadrzeczna (the Hunters' Range took its plot, Town/models): before
+	-- its door, facing the lane
+	stablemaster = { x = 260, z = 124, facing = 180, at = "stajnia" },
 	-- owner 2026-12-15 (pets variant A): the Trainer beside the stablemaster, the same way
-	trainer = { x = 249, z = 24, facing = 0, at = "stajnia" },
+	trainer = { x = 272, z = 124, facing = 180, at = "stajnia" },
 	sergeant = { x = 256, z = -33, facing = 180, at = "wartownia" },
 	-- S132: the barber at the cloth stall on the market (no NPC of its own), next to the merchant's row
 	barber = { x = -15, z = 24, facing = 0, at = "stall_cloth" }, -- owner 2026-10-20: in front of the counter

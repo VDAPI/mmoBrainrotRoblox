@@ -55,6 +55,14 @@ local function footprints(): { Box }
 			table.insert(out, { id = s.id, poly = TownGeom.rect(s.x, s.z, s.w, s.d, s.rot) })
 		end
 	end
+	-- 2026-12-16 (miasto-R03): the whole Blender places with no special building of the plan (the war table, ...)
+	for _, m in Town.models do
+		if not Town.special(m.id) then
+			for i, poly in TownModels.corePolys(m) do
+				table.insert(out, { id = `{m.id}#{i}`, poly = poly, model = true })
+			end
+		end
+	end
 	for _, s in city.stalls do
 		table.insert(out, { id = s.id, poly = TownGeom.rect(s.x, s.z, 10, 5, s.rot) })
 	end
@@ -155,9 +163,22 @@ T.describe("Town plan", function()
 			for j = i + 1, #boxes do
 				local a, b = boxes[i], boxes[j]
 				local sameModel = a.model and b.model and string.match(a.id, "^[^#]+") == string.match(b.id, "^[^#]+")
+				-- 2026-12-16: a model stands in for generated props it lists (the Champions' Square for the two Hall of
+				-- Fame props, which only stand while the model is not imported)
+				local function standsFor(m, other): boolean
+					local model = m.model and Town.model(string.match(m.id, "^[^#]+") or "")
+					for _, tag in (model and model.props or {}) :: { string } do
+						if string.sub(other.id, 1, #tag) == tag then
+							return true
+						end
+					end
+					return false
+				end
 				if
 					not (a.id == "arenaStand" and b.id == "arenaStand")
 					and not sameModel
+					and not standsFor(a, b)
+					and not standsFor(b, a)
 					and overlaps(a.poly, b.poly, 0.3)
 				then
 					error(`{a.id} overlaps {b.id}`)

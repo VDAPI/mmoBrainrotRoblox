@@ -17,9 +17,13 @@
 -- "Wear title" (SetTitle; the server checks it is unlocked), "Remove title" for the worn one, "Not earned" for a
 -- locked one. PC: the list on the left, the preview on the right; touch: the preview as a strip above the list.
 -- A title another system adds at the end of Data/Titles (with rarity and source) shows up here by itself.
+-- AUD-postac2 (audyt R01 postac-okno P7; owner 2026-12-15): titles as goals. The list has two parts, "Earned (n)" and
+-- "To earn (n)" (each in its rarity groups), and a locked title that counts towards a number says how far it is
+-- ("Level 50 · you have 34 / 50", Logic/Titles.progressOf, deeds from the Kronika's state) on its row and in the preview.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AchievementView = require(ReplicatedStorage.Shared.Logic.AchievementView)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -49,6 +53,7 @@ local PANEL_MAX_HEIGHT = 620
 local PREVIEW_WIDTH = 290 -- PC: the preview column
 local STRIP_HEIGHT = 128 -- touch: the preview strip above the list
 local GROUP_HEIGHT = 30 -- a rarity group's header
+local PART_HEIGHT = 36 -- AUD-postac2: the header of "Earned" / "To earn"
 local INFO = 20 -- the (i) of a row
 -- the preview's one button by what it does
 local ACTION_KEYS: { [string]: string } = {
@@ -163,6 +168,21 @@ end
 
 local function rarityColor(rarity: string): Color3
 	return Theme.readable((UiPalette.titleRarity :: any)[rarity] or UiPalette.paper.text, "paper")
+end
+
+-- AUD-postac2 (P7): "you have 34 / 50" of a locked title that counts towards a number, nil otherwise.
+local function progressText(use: Fusion.Use, character: any, def: TitleData.TitleDef, ach: any?): string?
+	local have, need = Titles.progressOf(character, def, ach)
+	if have == nil or need == nil then
+		return nil
+	end
+	return Text.get(use, "title.pick.have", { have = have, need = need })
+end
+
+-- The Kronika's state for deed titles (read once when the list is built).
+local function achState(character: any): any?
+	local ok, st = pcall(AchievementView.read, State.Get({ "account" }), character)
+	return if ok then st else nil
 end
 
 export type PickerProps = {
@@ -414,6 +434,13 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 			then Text.get(use, "title.pick.secretSrc")
 			else Text.get(use, "title.pick.from", { source = TitleText.source(use, def) })
 		local lines = { rarityLine(use, def), source }
+		if entry and not entry.unlocked and not entry.secret then
+			local c = use(st.character)
+			local have = progressText(use, c, def, achState(c))
+			if have then
+				table.insert(lines, have)
+			end
+		end
 		if def.bought then
 			table.insert(lines, Text.get(use, "title.pick.boughtNote"))
 		end
@@ -576,116 +603,160 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 		local group: string? = nil
 		local index = 1
 		local shown = 0
-		for _, entry in Fusion.peek(st.catalog) do
-			local def = TitleData.get(entry.id)
-			if def and (entry.unlocked or not mine) then
-				shown += 1
-				if entry.rarity ~= group then
-					group = entry.rarity
-					local color = rarityColor(entry.rarity)
+		local catalog = Fusion.peek(st.catalog)
+		local character = Fusion.peek(st.character)
+		local ach = achState(character)
+		-- AUD-postac2 (P7): "Earned (n)", then "To earn (n)" (not with the "Owned" filter), each in rarity groups
+		local function part(earned: boolean)
+			local count = 0
+			for _, entry in catalog do
+				if entry.unlocked == earned and TitleData.get(entry.id) then
+					count += 1
+				end
+			end
+			if count == 0 then
+				return
+			end
+			group = nil
+			table.insert(
+				out,
+				s:New("TextLabel")({
+					Name = if earned then "PartEarned" else "PartToEarn",
+					LayoutOrder = nextOrder(),
+					Size = UDim2.new(1, 0, 0, PART_HEIGHT),
+					BackgroundTransparency = 1,
+					Text = Text.T(s, if earned then "title.pick.earned" else "title.pick.toEarn", { n = count }),
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = Theme.Paper.Heading,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Bottom,
+				})
+			)
+			for _, entry in catalog do
+				local def = TitleData.get(entry.id)
+				if def and entry.unlocked == earned then
+					shown += 1
+					if entry.rarity ~= group then
+						group = entry.rarity
+						local color = rarityColor(entry.rarity)
+						table.insert(
+							out,
+							s:New("Frame")({
+								Name = `Group_{entry.rarity}`,
+								LayoutOrder = nextOrder(),
+								Size = UDim2.new(1, 0, 0, GROUP_HEIGHT),
+								BackgroundTransparency = 1,
+								[Children] = {
+									s:New("TextLabel")({
+										Name = "Text",
+										Size = UDim2.new(1, 0, 1, -2),
+										BackgroundTransparency = 1,
+										Text = Text.T(s, `title.rarity.{entry.rarity}`),
+										FontFace = Theme.Fonts.BodyBold,
+										TextSize = Theme.TextSize.Small,
+										TextColor3 = color,
+										TextXAlignment = Enum.TextXAlignment.Left,
+										TextYAlignment = Enum.TextYAlignment.Bottom,
+									}),
+									s:New("Frame")({
+										Name = "Rule",
+										AnchorPoint = Vector2.new(0, 1),
+										Position = UDim2.fromScale(0, 1),
+										Size = UDim2.new(1, 0, 0, 1),
+										BackgroundColor3 = color,
+										BackgroundTransparency = 0.6,
+										BorderSizePixel = 0,
+									}),
+								},
+							})
+						)
+					end
+					index += 1
+					local id = entry.id
+					local main = s:Computed(function(use2): string
+						if entry.secret then
+							return Text.get(use2, "title.pick.secret")
+						end
+						local name = titleName(use2, st, def, true)
+						return if entry.unlocked
+							then `<font color="{Theme.readableHex(def.color, "paper")}">{name}</font>`
+							else name
+					end)
+					local sub = s:Computed(function(use2): string
+						local source = if entry.secret
+							then Text.get(use2, "title.pick.secretSrc")
+							else TitleText.source(use2, def)
+						if not entry.unlocked and not entry.secret then
+							local have = progressText(use2, use2(st.character), def, ach)
+							if have then
+								source = `{source} · {have}`
+							end
+						end
+						return if def.bought then `{source} · {Text.get(use2, "title.pick.bought")}` else source
+					end)
 					table.insert(
 						out,
-						s:New("Frame")({
-							Name = `Group_{entry.rarity}`,
+						ListRow(s, {
+							Name = id,
 							LayoutOrder = nextOrder(),
-							Size = UDim2.new(1, 0, 0, GROUP_HEIGHT),
-							BackgroundTransparency = 1,
+							Index = index,
+							Tall = true,
+							RichText = true,
+							Text = main,
+							Sub = sub,
+							Muted = not entry.unlocked,
+							Selected = s:Computed(function(use2): boolean
+								return use2(st.selected) == id
+							end),
+							RightInset = INFO + Theme.Padding.Small,
+							OnClick = function()
+								st.selected:set(id)
+							end,
 							[Children] = {
+								-- "Worn" / "locked" on the name's line (not ListRow's Value: that one spans the row
+								-- and would cover the long "where from" line under it)
 								s:New("TextLabel")({
-									Name = "Text",
-									Size = UDim2.new(1, 0, 1, -2),
+									Name = "State",
+									AnchorPoint = Vector2.new(1, 0),
+									Position = UDim2.new(1, -(INFO + 2 * Theme.Padding.Small), 0, 0),
+									Size = UDim2.new(0, STATE_WIDTH, 0.55, 0),
 									BackgroundTransparency = 1,
-									Text = Text.T(s, `title.rarity.{entry.rarity}`),
-									FontFace = Theme.Fonts.BodyBold,
+									Visible = entry.current or not entry.unlocked,
+									Text = Text.T(
+										s,
+										if entry.current then "title.pick.current" else "title.pick.locked"
+									),
+									FontFace = if entry.current then Theme.Fonts.BodyBold else Theme.Fonts.BodyMedium,
 									TextSize = Theme.TextSize.Small,
-									TextColor3 = color,
-									TextXAlignment = Enum.TextXAlignment.Left,
+									TextColor3 = if entry.current then Theme.Paper.Heading else Theme.Paper.TextMuted,
+									TextXAlignment = Enum.TextXAlignment.Right,
 									TextYAlignment = Enum.TextYAlignment.Bottom,
+									TextTruncate = Enum.TextTruncate.AtEnd,
 								}),
-								s:New("Frame")({
-									Name = "Rule",
-									AnchorPoint = Vector2.new(0, 1),
-									Position = UDim2.fromScale(0, 1),
-									Size = UDim2.new(1, 0, 0, 1),
-									BackgroundColor3 = color,
-									BackgroundTransparency = 0.6,
-									BorderSizePixel = 0,
+								InfoTip.new(s, {
+									Name = "Info",
+									AnchorPoint = Vector2.new(1, 0.5),
+									Position = UDim2.new(1, -Theme.Padding.Small, 0.5, 0),
+									Size = INFO,
+									Title = main,
+									Text = s:Computed(function(use2): string
+										local lines = { rarityLine(use2, def), use2(sub) }
+										if def.bought then
+											table.insert(lines, Text.get(use2, "title.pick.boughtNote"))
+										end
+										return table.concat(lines, "\n")
+									end),
 								}),
-							},
+							} :: any,
 						})
 					)
 				end
-				index += 1
-				local id = entry.id
-				local main = s:Computed(function(use2): string
-					if entry.secret then
-						return Text.get(use2, "title.pick.secret")
-					end
-					local name = titleName(use2, st, def, true)
-					return if entry.unlocked
-						then `<font color="{Theme.readableHex(def.color, "paper")}">{name}</font>`
-						else name
-				end)
-				local sub = s:Computed(function(use2): string
-					local source = if entry.secret
-						then Text.get(use2, "title.pick.secretSrc")
-						else TitleText.source(use2, def)
-					return if def.bought then `{source} · {Text.get(use2, "title.pick.bought")}` else source
-				end)
-				table.insert(
-					out,
-					ListRow(s, {
-						Name = id,
-						LayoutOrder = nextOrder(),
-						Index = index,
-						Tall = true,
-						RichText = true,
-						Text = main,
-						Sub = sub,
-						Muted = not entry.unlocked,
-						Selected = s:Computed(function(use2): boolean
-							return use2(st.selected) == id
-						end),
-						RightInset = INFO + Theme.Padding.Small,
-						OnClick = function()
-							st.selected:set(id)
-						end,
-						[Children] = {
-							-- "Worn" / "locked" on the name's line (not ListRow's Value: that one spans the row
-							-- and would cover the long "where from" line under it)
-							s:New("TextLabel")({
-								Name = "State",
-								AnchorPoint = Vector2.new(1, 0),
-								Position = UDim2.new(1, -(INFO + 2 * Theme.Padding.Small), 0, 0),
-								Size = UDim2.new(0, STATE_WIDTH, 0.55, 0),
-								BackgroundTransparency = 1,
-								Visible = entry.current or not entry.unlocked,
-								Text = Text.T(s, if entry.current then "title.pick.current" else "title.pick.locked"),
-								FontFace = if entry.current then Theme.Fonts.BodyBold else Theme.Fonts.BodyMedium,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = if entry.current then Theme.Paper.Heading else Theme.Paper.TextMuted,
-								TextXAlignment = Enum.TextXAlignment.Right,
-								TextYAlignment = Enum.TextYAlignment.Bottom,
-								TextTruncate = Enum.TextTruncate.AtEnd,
-							}),
-							InfoTip.new(s, {
-								Name = "Info",
-								AnchorPoint = Vector2.new(1, 0.5),
-								Position = UDim2.new(1, -Theme.Padding.Small, 0.5, 0),
-								Size = INFO,
-								Title = main,
-								Text = s:Computed(function(use2): string
-									local lines = { rarityLine(use2, def), use2(sub) }
-									if def.bought then
-										table.insert(lines, Text.get(use2, "title.pick.boughtNote"))
-									end
-									return table.concat(lines, "\n")
-								end),
-							}),
-						} :: any,
-					})
-				)
 			end
+		end
+		part(true)
+		if not mine then
+			part(false)
 		end
 		if shown == 0 then
 			table.insert(

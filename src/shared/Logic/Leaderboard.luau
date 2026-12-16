@@ -47,7 +47,8 @@ export type Meta = {
 -- `value` = the metadata of a sorted entry; S125 `raw` = the whole stored value of a sorted entry ({ s, m, cid? }).
 export type Entry = { key: string, score: number, value: any?, raw: any? }
 -- A row for the client: rank, name, class text key ("@class.<Id>.name"), guild tag, level, percent of the level,
--- score, date (lists), own row. Entry keys and user ids never leave the server.
+-- score, date (lists), own row. Entry keys never leave the server; AUD-postac2 (audyt postac-okno P6): a character row
+-- carries its user id and slot (`u`, `k`) so a click opens that character's profile (ProfileService).
 export type Row = {
 	r: number,
 	n: string,
@@ -60,6 +61,8 @@ export type Row = {
 	mine: boolean?,
 	m: number?, -- S125: guild members
 	v: number?, -- S159g: guild level
+	u: number?, -- AUD-postac2: the character's user id (character and account rows only)
+	k: string?, -- AUD-postac2: its slot key ("1".."5"; "w" on the account's weekly board)
 }
 -- The player's own line: rank, or level and percent outside the top, or below the minimum level, or hidden; for lists
 -- the free places left.
@@ -621,7 +624,7 @@ function Leaderboard.rows(
 ): { Row }
 	local out: { Row } = {}
 	for _, e in entries do
-		local user = Leaderboard.parseKey(e.key)
+		local user, slot = Leaderboard.parseKey(e.key)
 		if user and isExcluded(user) then
 			continue
 		end
@@ -637,6 +640,8 @@ function Leaderboard.rows(
 			g = if meta then meta.g else nil,
 			s = e.score,
 			mine = if myKey ~= nil and e.key == myKey then true else nil,
+			u = user,
+			k = if user then slot else nil,
 		}
 		if def.format == "level" then
 			local level, frac = Leaderboard.decodeLevel(e.score)
@@ -681,6 +686,8 @@ function Leaderboard.listRows(
 			s = e.at,
 			at = e.at,
 			mine = if myKey ~= nil and Leaderboard.sameEntry(e, myKey, myCid) then true else nil,
+			u = e.u,
+			k = if e.u then select(2, Leaderboard.parseKey(e.k)) else nil,
 		})
 	end
 	return out
@@ -1239,6 +1246,7 @@ function Leaderboard.guildMemberRows(members: any, points: { [string]: number }?
 			l = tonumber(e.m.level),
 			s = e.s,
 			mine = if myUserId ~= nil and e.user == myUserId then true else nil,
+			u = e.user,
 		})
 	end
 	return out

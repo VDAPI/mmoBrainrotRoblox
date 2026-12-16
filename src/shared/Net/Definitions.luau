@@ -571,7 +571,8 @@ local Definitions: { [string]: Definition } = {
 	LeaderboardHistory = { kind = "function", dir = "c2s", rate = 1, args = {} },
 
 	-- Profiles (S15)
-	PlayerProfile = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId) same server
+	-- (userId, slot?): the player online, else the last saved state of the slot / the last character (AUD-postac2, P6)
+	PlayerProfile = { kind = "function", dir = "c2s", rate = 2, args = { "integer", "string?" } },
 
 	-- PvP and death
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },

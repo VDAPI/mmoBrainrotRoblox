@@ -22,6 +22,7 @@ local NoticeQueue = require(ReplicatedStorage.Shared.Logic.NoticeQueue)
 local Notify = require(script.Parent.Notify)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local State = require(script.Parent.State)
+local StatsJump = require(script.Parent.StatsJump)
 local Text = require(script.Parent.Text)
 local Theme = require(script.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
@@ -236,6 +237,10 @@ local function build(live: Live, info: Info, line: string?)
 				TextSize = Theme.TextSize.Small,
 				OnClick = function()
 					note.close()
+					if target == "inventory" then
+						-- AUD-postac2 (audyt postac-okno P8): the window opens on its statistics, unfolded
+						StatsJump.request()
+					end
 					local open = opener
 					if open and target then
 						open(target)

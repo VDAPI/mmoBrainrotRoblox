@@ -176,16 +176,16 @@ export type ModelStatueKind = { model: string, height: number, built: number, ce
 -- a statue spot: Blender point of the feet, turn about z (degrees), figure height (studs)
 export type ModelStatue = { class: string, p: { number }, rot: number, height: number }
 export type TownModelPlace = {
-	id: string, -- the special building it stands for (or, without `special`, the place's own name)
+	id: string, -- the special building it stands for (or, without one, its own place id: 2026-12-16 miasto-R03)
 	model: string,
 	x: number,
 	z: number,
 	y: number,
 	rot: number,
 	blend: number,
-	-- the generator's building moved onto the site (the fallback without the model); none for a model that stands
-	-- for generated props instead (`props`)
-	special: { x: number, z: number, w: number, d: number }?,
+	special: { x: number, z: number, w: number, d: number }?, -- nil: a place with no generator building
+	noSign: boolean?, -- its NPCs get no signpost (the war table)
+	move: { [string]: { x: number, z: number, rot: number } }?, -- other specials moved out of its way (the stable)
 	-- 2026-12-16: the tags of generated Builds (Logic/TownGen) the model replaces while it is present
 	props: { string }?,
 	clear: { [string]: { string } },

@@ -35,6 +35,7 @@ export type Actions = {
 	Sheet: (title: string, options: { { label: string, variant: string?, run: () -> () } }) -> (),
 	Whisper: (userId: number, name: string) -> (),
 	InviteParty: (userId: number, name: string, here: boolean) -> (),
+	Profile: ((userId: number) -> ())?, -- AUD-postac2 (P6)
 }
 
 local RANK_COLORS = Common.RANK_COLORS
@@ -166,6 +167,16 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 				label = Text.now("guild.menu.party"),
 				run = function()
 					actions.InviteParty(member.userId, member.name, here)
+				end,
+			})
+		end
+		-- AUD-postac2 (audyt postac-okno P6): the profile, online or the last saved state
+		local profile = actions.Profile
+		if profile and type(member.userId) == "number" then
+			table.insert(options, {
+				label = Text.now("social.menu.profile"),
+				run = function()
+					profile(member.userId)
 				end,
 			})
 		end

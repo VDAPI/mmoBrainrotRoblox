@@ -22,6 +22,15 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_barracks_01 = require("@self/Models/city_barracks_01") :: any,
 	city_arena_01 = require("@self/Models/city_arena_01") :: any,
 	city_champions_01 = require("@self/Models/city_champions_01") :: any,
+	-- 2026-12-16 (round miasto-R03)
+	city_tavern_01 = require("@self/Models/city_tavern_01") :: any,
+	city_alchemy_01 = require("@self/Models/city_alchemy_01") :: any,
+	city_archery_01 = require("@self/Models/city_archery_01") :: any,
+	city_magespire_01 = require("@self/Models/city_magespire_01") :: any,
+	city_sanctuary_01 = require("@self/Models/city_sanctuary_01") :: any,
+	city_infirmary_01 = require("@self/Models/city_infirmary_01") :: any,
+	city_wartable_01 = require("@self/Models/city_wartable_01") :: any,
+	city_magecircle_01 = require("@self/Models/city_magecircle_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
@@ -94,7 +103,12 @@ for _, place in placements do
 	end
 	local site = place.special
 	for i, special in city.specials do
-		if site and special.id == place.id then
+		local away = place.move and place.move[special.id]
+		if away then
+			local moved = table.clone(special)
+			moved.x, moved.z, moved.rot = away.x, away.z, away.rot
+			city.specials[i] = moved
+		elseif site and special.id == place.id then
 			local moved = table.clone(special)
 			moved.x, moved.z, moved.w, moved.d = site.x, site.z, site.w, site.d
 			moved.rot = place.rot
@@ -103,13 +117,15 @@ for _, place in placements do
 	end
 	for id, spot in geo.npcs do
 		local x, z = ModelFrame.point(place, spot.p[1], spot.p[2])
-		local old = city.npcs[id]
-		city.npcs[id] = {
+		-- a hand-placed spot (Town/npcExtra: the innkeeper) stays hand-placed, now in the model
+		local list = if extra[id] then extra else city.npcs
+		local old = list[id]
+		list[id] = {
 			x = math.floor(x * 10 + 0.5) / 10,
 			z = math.floor(z * 10 + 0.5) / 10,
 			facing = ModelFrame.facing(place, spot.p[1], spot.p[2], spot.look[1], spot.look[2]),
 			at = place.id,
-			noSign = if old then old.noSign else nil,
+			noSign = if place.noSign then true elseif old then old.noSign else nil,
 		}
 	end
 end

@@ -27,6 +27,8 @@
 -- stands on top of the statistics' column and never folds (P1, P5); the statistics' "i" says how many points a level
 -- gives and what the reset costs (P4); one StatPreview feeds the card, the points' effect line and the derived list;
 -- "Pokaż wszystkie" (P3) lives here, so a layout rebuild keeps it.
+-- AUD-postac2 (P8): "Rozdaj" on the level-up card (UI/StatsJump) unfolds the statistics section and scrolls its column
+-- to it (on a phone it sits under the equipment).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -48,6 +50,7 @@ local Section = require(script.Parent.Parent.Components.Section)
 local StatAllocator = require(script.StatAllocator)
 local StatInsight = require(ReplicatedStorage.Shared.Logic.StatInsight)
 local StatPreview = require(script.StatPreview)
+local StatsJump = require(script.Parent.Parent.StatsJump)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -545,6 +548,40 @@ local function CharacterWindow(scope: Scope, props: Props): Fusion.Child
 		[Children] = { view.ruler, layout :: any },
 	})
 	view.watch(root)
+
+	-- P8: the statistics unfolded and in sight (after the layout has been built and laid out)
+	local function scrollToStats()
+		for _, name in { "Left", "Right" } do
+			local col = root:FindFirstChild(name)
+			local stats = col and col:FindFirstChild("Stats")
+			if col and col:IsA("ScrollingFrame") and stats and stats:IsA("GuiObject") then
+				local scale = 1
+				local node: Instance? = col
+				while node do
+					local uiScale = node:FindFirstChildOfClass("UIScale")
+					if uiScale then
+						scale *= uiScale.Scale
+					end
+					node = node.Parent
+				end
+				local y = (stats.AbsolutePosition.Y - col.AbsolutePosition.Y) / math.max(scale, 0.01)
+				col.CanvasPosition = Vector2.new(0, math.max(0, col.CanvasPosition.Y + y - Theme.Padding.Small))
+			end
+		end
+	end
+	local function jumpToStats()
+		if not StatsJump.take() then
+			return
+		end
+		Section.set("charStats", true)
+		task.delay(0.35, function()
+			if root.Parent then
+				scrollToStats()
+			end
+		end)
+	end
+	scope:Observer(StatsJump.Requests):onChange(jumpToStats)
+	jumpToStats()
 	return root
 end
 

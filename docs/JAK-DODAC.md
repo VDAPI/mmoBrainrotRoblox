@@ -666,6 +666,9 @@ Model z własnym terenem, NPC i światłami (kuźnia, koszary): sekcja `tools/ki
 `Data/Town/models.luau` (budynek `id`, model, `x`/`z`/`y`/`rot`, `blend`, `special`, co z planu znika: `clear`, nowe
 `streets`), potem `python3 tools/kit/town_models.py ... --glb <do_wgrania>`, `lune run tools/town_lamps.luau`, wiki
 `npm run data`. Opis: `docs/wyglad/BLENDER-MAPA.md` → „Całe budynki”.
+Model tylko z GLB (miasto-R03): wpis w `SPECS` w `tools/kit/town_models.py` (bez własnej funkcji), uruchomienie
+`<nazwa>=<katalog art>`, rejestr `GEO` w `Data/Town/init.luau`; miejsce bez budynku generatora: wpis bez `special`
+(znak przez `town.sign.<id>`, `noSign` gdy bez tabliczki), inny budynek z drogi: `move`.
 
 ## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
 - Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz

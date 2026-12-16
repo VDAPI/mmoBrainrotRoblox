@@ -39,7 +39,7 @@ function TownSigns.list(): { Sign }
 	for _, id in ids do
 		local spot = Town.city.npcs[id]
 		local at = spot.at
-		if not at or spot.noSign or seen[at] or not Town.special(at) then
+		if not at or spot.noSign or seen[at] or not (Town.special(at) or Town.model(at)) then
 			continue
 		end
 		-- 2026-12-16: a whole Blender building's sign stands at its stairs' foot (Data/Town/Models `sign`)

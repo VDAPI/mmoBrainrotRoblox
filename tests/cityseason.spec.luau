@@ -97,7 +97,8 @@ describe("The first spring in Vaelthorn (S105 G-T2..G-T5)", function()
 					end
 				end
 			end
-			expect(blooming > 50).toBe(true)
+			-- 2026-12-16: the Blender buildings (city R03, the arena, the Champions' Square) took some gardens: 48 left
+			expect(blooming > 45).toBe(true)
 			local px, pz = Spring.MAYPOLE.x, Spring.MAYPOLE.z
 			expect(Spring.poleFree(city, px, pz)).toBe(true)
 			local rynek: any = nil
