@@ -12080,4 +12080,22 @@ return {
 	["party.row.studs"] = "{n} studs", -- a far member: studs away, after an arrow
 	["party.row.away"] = "another map", -- a member on a map without a name
 	["party.invitedFrom"] = "{name} (Lv {level}, {class}) invites you to a party",
+	-- HUD R02 czat
+	["chat.channel.general"] = "General", -- the map's (server's) channel: tab and input target
+	["chat.tab.all"] = "All",
+	["chat.pill.key"] = "Enter", -- the folded chat's key hint
+	["chat.pill.empty"] = "Chat", -- the folded chat before any line
+	["chat.input.placeholder"] = "Write a message…", -- at most 20 characters
+	["chat.input.disabled"] = "Chat is off", -- Roblox's settings do not let this account chat
+	["chat.input.whisperTo"] = "Whisper: {name}", -- the input's target while whispering
+	["chat.whisper.from"] = "Whisper from {name}:",
+	["chat.whisper.to"] = "Whisper to {name}:",
+	["chat.error.noChannel"] = "You are not in this channel: {channel}.",
+	["chat.error.noReply"] = "Nobody has whispered to you yet. Whisper: /w name text.",
+	["chat.status.filter"] = "Roblox did not let this message through.",
+	["chat.status.flood"] = "Too fast. Wait a moment.",
+	["chat.status.privacy"] = "Roblox privacy settings do not allow this message.",
+	["chat.status.channel"] = "You cannot write in this channel.",
+	["chat.status.long"] = "The message is too long.",
+	["chat.status.unknown"] = "The message could not be sent.",
 }

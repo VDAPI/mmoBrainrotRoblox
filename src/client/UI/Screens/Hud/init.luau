@@ -44,6 +44,7 @@ local MountButton = require(script.MountButton)
 local NavBar = require(script.NavBar)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
+local ChatPanel = require(script.ChatPanel) -- HUD R02 czat
 local MobileSkills = require(script.MobileSkills)
 local PoolLabel = require(script.PoolLabel)
 local WalkPill = require(script.WalkPill)
@@ -242,6 +243,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			-- the menu over the minimap, its second row, a phone's drawer and the "⋯" dropdown (Hud/MenuBelt)
 			MenuBelt(scope, props),
 			actionBar(scope, props),
+			ChatPanel.new(scope, { OnPlayerMenu = props.OnPlayerMenu }), -- HUD R02 czat: our chat on a PC
 			-- S139: the weapon pool's name over the bar for a moment after a weapon change (owner 2026-10-21: over
 			-- the slots' cost plates too)
 			-- package A: in the cast line with the cast bar, which wins while a cast runs

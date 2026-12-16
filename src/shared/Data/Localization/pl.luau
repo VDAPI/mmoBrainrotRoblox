@@ -12078,4 +12078,22 @@ return {
 	["party.row.studs"] = "{n} st.", -- a far member: studs away, after an arrow
 	["party.row.away"] = "inna mapa", -- a member on a map without a name
 	["party.invitedFrom"] = "{name} (Lv {level}, {class}) zaprasza Cię do grupy",
+	-- HUD R02 czat
+	["chat.channel.general"] = "Ogólny", -- the map's (server's) channel: tab and input target
+	["chat.tab.all"] = "Wszystko",
+	["chat.pill.key"] = "Enter", -- the folded chat's key hint
+	["chat.pill.empty"] = "Czat", -- the folded chat before any line
+	["chat.input.placeholder"] = "Napisz wiadomość…", -- at most 20 characters
+	["chat.input.disabled"] = "Czat wyłączony", -- Roblox's settings do not let this account chat
+	["chat.input.whisperTo"] = "Szept: {name}", -- the input's target while whispering
+	["chat.whisper.from"] = "Szept od {name}:",
+	["chat.whisper.to"] = "Szept do {name}:",
+	["chat.error.noChannel"] = "Nie jesteś w kanale: {channel}.",
+	["chat.error.noReply"] = "Nikt jeszcze do ciebie nie szeptał. Szept: /w imię treść.",
+	["chat.status.filter"] = "Roblox nie przepuścił tej wiadomości.",
+	["chat.status.flood"] = "Za szybko. Odczekaj chwilę.",
+	["chat.status.privacy"] = "Ustawienia prywatności Roblox nie pozwalają na tę wiadomość.",
+	["chat.status.channel"] = "Nie możesz pisać w tym kanale.",
+	["chat.status.long"] = "Wiadomość jest za długa.",
+	["chat.status.unknown"] = "Nie udało się wysłać wiadomości.",
 }
