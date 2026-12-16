@@ -1,0 +1,217 @@
+{
+ "rzecz": "postac.wydmowy_biegacz",
+ "wersja": "v1a",
+ "cialo": "cialo_b v3",
+ "trojkaty": {
+  "warstwy": {
+   "Koszula": 240,
+   "Spodnie": 510,
+   "Kaftan": 1680,
+   "Kamizelka": 920,
+   "Buty": 1636,
+   "Karwasze": 1012,
+   "Pas": 1350,
+   "Szarfy": 1136,
+   "Luk": 770,
+   "Zawoj": 1308
+  },
+  "razem": 10562,
+  "limit_razem": 11700,
+  "limit_warstwa": 4000,
+  "max_warstwa": 1680,
+  "zawoj_akcesorium_glowy": 1308,
+  "limit_ozdoba_glowy": 1500
+ },
+ "warstwy_ubioru": [
+  "Kaftan (bawelna piaskowa, tkany brzeg indygo/rdza)",
+  "Kamizelka (jasna skora, sznurowanie, braz)",
+  "Szarfy x3 w pasie (indygo, rdza, ochra) + szarfa przez piers (rdza, kilim)",
+  "Zawoj (ochra, 4 owiniete pasma, akcesorium glowy; koniec na kosci)"
+ ],
+ "materialy": [
+  "bawelna (tunika piaskowa, spodnie indygo, szarfy, zawoj ochrowy)",
+  "len (mankiety, owijacze lydek i nadgarstka)",
+  "skora (kamizelka, buty, karwasz, sakwa, pochwa, kolczan)",
+  "skora kozia (buklak)",
+  "braz i miedz z patyna (opaski, bransolety, naszyjnik z monetami, brosza, okucia)",
+  "rog i kosc (luk refleksyjny) / drewno jesionowe (oszczepy), karneol"
+ ],
+ "akcesoria": [
+  "zawoj (akcesorium glowy): czapa z 4 owinietymi pasmami (ochra, rdza, kremowe z indygo), brosza z karneolem, indygo pioro, dlugi koniec na plecy (kosc TurbanTailL)",
+  "trzy szarfy w pasie (indygo, rdza, ochra) z wezlem na lewym biodrze i trzema koncami z fredzlami (kosc Cape)",
+  "szarfa przez piers i plecy (rdza z pasem kilim)",
+  "luk refleksyjny na plecach (rog, lakierowane pasy, kosciane koncowki, cieciwa, owijka rekojesci)",
+  "kolczan z 5 strzalami (lotki w paski) przy prawym biodrze, mosiezne obreczy, fredzle",
+  "naszyjnik z brazu z 4 monetami i patynowana kropla z karneolem",
+  "buklak z koziej skory z brazowym korkiem",
+  "zakrzywiony sztylet za szarfa (brazowa rekojesc, karneol)",
+  "sakwa z klapa i fredzlami",
+  "karwasz luczniczy z brazowa plakietka (lewe przedramie)",
+  "owijacz nadgarstka z 2 bransoletami (prawe)",
+  "brazowe opaski na ramionach (x2)",
+  "owijacze lydek z rdzawymi podwiazkami na krzyz (x2)",
+  "kamizelka sznurowana z brazowymi oczkami"
+ ],
+ "atlas": {
+  "rozmiar": 1024,
+  "normal": true,
+  "metal": true,
+  "szorstkosc": true,
+  "wypelnienie_proc": 95.0
+ },
+ "przebicia": {
+  "metoda": "clip_check: (1) wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, Kaftan, Kamizelka, Buty) zakryte w spoczynku i odsloniete w pozie; (2) przeciecia trojkatow kazdej warstwy zewnetrznej (Szarfy, Pas, Karwasze, Luk, Zawoj) z kazda inna warstwa i z cialem (Zawoj takze z glowa) w spoczynku, chodzie i biegu",
+  "pozy": {
+   "walk": "lclib walk + Cape 18 st., konce zawoju +7 st.",
+   "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape 45 st., konce zawoju +29 st."
+  },
+  "razem": 8,
+  "lista": [
+   {
+    "poza": "run",
+    "co": "Kaftan",
+    "przez": "Kamizelka",
+    "ile": 2,
+    "glebokosc": 0.047,
+    "gdzie": [
+     [
+      0.78,
+      0.21,
+      1.25
+     ],
+     [
+      -0.83,
+      0.22,
+      1.26
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:LeftUpperArm",
+    "przez": "Kamizelka",
+    "ile": 1,
+    "glebokosc": 0.057,
+    "gdzie": [
+     [
+      0.81,
+      0.29,
+      1.27
+     ]
+    ]
+   },
+   {
+    "poza": "run2",
+    "co": "Kaftan",
+    "przez": "Kamizelka",
+    "ile": 2,
+    "glebokosc": 0.044,
+    "gdzie": [
+     [
+      0.83,
+      0.22,
+      1.26
+     ],
+     [
+      -0.78,
+      0.21,
+      1.25
+     ]
+    ]
+   },
+   {
+    "poza": "run2",
+    "co": "body:LeftUpperArm",
+    "przez": "Kamizelka",
+    "ile": 1,
+    "glebokosc": 0.096,
+    "gdzie": [
+     [
+      0.8,
+      -0.32,
+      1.25
+     ]
+    ]
+   },
+   {
+    "poza": "run2",
+    "co": "body:RightUpperArm",
+    "przez": "Kaftan",
+    "ile": 1,
+    "glebokosc": 0.053,
+    "gdzie": [
+     [
+      -0.8,
+      0.32,
+      1.25
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "body:LeftUpperArm",
+    "przez": "Kamizelka",
+    "ile": 1,
+    "glebokosc": 0.012,
+    "gdzie": [
+     [
+      0.81,
+      0.25,
+      1.19
+     ]
+    ]
+   }
+  ],
+  "rest": 0,
+  "walk": 1,
+  "run": 3
+ },
+ "sylwetka_tyl": {
+  "zawoj_z2.7-3.4": 1.747,
+  "barki_z1.35-1.60": 2.402,
+  "pas_z0.3-0.6": 2.325,
+  "dol_z-0.4-0.0": 1.627,
+  "najwyzej_z": 3.512
+ },
+ "zawoj_odstep_od_glowy_min": 0.0519,
+ "szarfy": {
+  "wezel": [
+   0.423,
+   0.563,
+   0.44
+  ],
+  "konce_najnizej_z": -0.55
+ },
+ "luk": {
+  "dlugosc": 2.143,
+  "wygiecie": 0.21,
+  "odstep_od_plecow": 0.085
+ },
+ "kolczan": {
+  "dlugosc": 0.879,
+  "strzaly": 5
+ },
+ "zawoj_konce_kat_od_plecow_st": {
+  "TurbanTailL": {
+   "spoczynek": 10.7,
+   "chod": 17.7,
+   "bieg": 39.7,
+   "w_bok": 9.1
+  }
+ },
+ "zawoj": {
+  "dol_przod_z": 2.8,
+  "dol_tyl_z": 2.62,
+  "gora_z": 3.475,
+  "oczy_z": 2.62,
+  "szerokosc": 1.73,
+  "konce": [
+   1.6
+  ]
+ },
+ "zawoj_konce_odstep_od_plecow": {
+  "rest": 0.418,
+  "walk": 0.515,
+  "run": 0.776
+ }
+}
