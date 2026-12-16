@@ -57,3 +57,27 @@ Różnica: Kapłan Świtu = biel + złoto + aureola; Wyrocznia = turkus + śliwk
 - v2 = v1a poprawione: budżet w limicie (11752 → 11468), kaptur bez prostokątnych płyt, rękawy nie przebijają
   kaptura, welon środkowy ochra (odcina się od szaty), jaśniejsze monety, podszewka kaptura śliwkowa (bez jasnych
   plamek w zgięciach na barkach).
+
+## v3 (po krytyku R04: 3.8)
+Uruchomienie: `--variant v3` (zmiany pod `r3()` w `wyrocznia.py`; v1a, v1b i v2 dalej się budują).
+- Plecy: zamiast długiego jasnego pasa trzy nachodzące welony (`back_veils`): kość słoniowa (najkrótszy, do z 0.86,
+  jedno duże oko), ochra (do z -0.05), śliwka (najdłuższy, do z -1.02). Każdy od szwu kaptura pod diademem, 0.38–0.46
+  studa przy karku, 0.96–1.14 przy dole, idzie po kapturze i plecach (bez deski z boku). Na końcu każdego frędzel
+  z 5–7 monet o średnicy ~0.12. Wagi jak dawne długie welony: Head → UpperTorso → kość `Cape` (ClothSway).
+- Głowa: grzebień diademu 1.5x szerszy i 1.42x wyższy, grubość 0.085, wstawka z emalii turkus. Dwa bursztyny przy
+  grzebieniu 2x większe (r 0.07). Akcesorium L5_Glowa: 992 trójkąty.
+- Łańcuchy monet od skroni do barków (`temple_chains`, w L6 z wagami kaptura), 0.13–0.19 poza obrysem kaptura, po 5
+  monet r 0.072–0.088. Monety na dole kaptura nad barkami (`hood_side_coins`) wystają ~0.15 poza linię barków.
+- Kaptur: nowy slot `velour` (szorstkość 0.86, sheen 0.12, matowy), podszewka tym samym slotem i w ciemnej śliwce
+  #3A1F34. Szersze fałdy, malowane zagniecenia, pas haftu przy krawędzi 0.13 z rzędem monet. Przy skroniach 0.05 bliżej
+  głowy, a krawędź przy żuchwie przechodzi łukiem w pelerynkę.
+- Rozcięcie szaty: spód szaty spodniej (len) poza 0.48 studa od krawędzi rozcięcia malowany w kolorze szaty #123A3D,
+  podszewka też, a dół z tyłu krótszy o 0.13. W chodzie i biegu bez białych drzazg. Spodnie luźniejsze na udzie (przy
+  kroku przebijały ciemne bryczesy ciała).
+- Paleta: złoto #C4A05A (monety, nici, diadem), galon #B39150. Oczu jest 5: grzebień, wisior, duże na tylnym welonie i
+  po jednym na końcach stuły. Pozostałe zmienione na romby i monety. Ciepły akcent: bursztyny 2x większe w diademie,
+  w wisiorze nad okiem i kropla pod nim (styl `amber`, #D98A2E); frędzle z koralików w ochrze #A8783C.
+- Budżet: 11680 / 11700 trójkątów (L1 1200, L2 2224, L3 992, L4 828, L5_Glowa 992, L5_Ozdoby 1556, L6 2884, L7 1004).
+  Monety naszyjników i czoła są sześciokątne (oszczędność na welony i łańcuchy). Przebicia: 17 (4/6/7), wszystkie
+  schowane: pacha pod rękawem (16, odziedziczone) i pojedynczy wierzchołek spodni w kroku pod spódnicami.
+- Nowy materiał dla integracji: slot `velour` w MR (G 0.86, R 0.12); bursztyny opcjonalnie jako małe części Neon (jak w v2).

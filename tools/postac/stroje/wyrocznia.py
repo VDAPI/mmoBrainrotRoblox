@@ -27,6 +27,10 @@ Layers (separate objects, one 1024 atlas; L5_Glowa is a rigid head accessory, th
 Versions: v1a (turquoise robe, plum veils, three veils, three rows of coins, an almond crest) and v1b (ochre robe,
 turquoise shoulder veil, two veils, two rows of coins, a crest of coin plates).
 v2 = v1a chosen by the rubric (see WPISY.md) with the critic-style fixes of the self check.
+v3 = v2 after the critic (R04, 3.8): three overlapping back veils with coin fringes (back_veils), a 1.5x crest with
+thickness and an enamel inset, coin chains from the temples to the shoulders, hood coins past the shoulders, the hood
+reworked (matte "velour" slot, folds, a wide edge band with coins, closer at the temples, a rounded jaw edge), the
+alb's hidden back tinted robe-dark (no white shards in the stride), gold #C4A05A, five eyes, amber accents.
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/wyrocznia.py --templates DIR --out DIR
      [--variant v1a|v1b|v2|both] [--no-render] [--fast]
@@ -67,6 +71,8 @@ K.SLOT_PROPS["crystal"] = (0.12, 0.0, 0.0, 0.0)
 K.SLOT_PROPS["gem"] = (0.12, 0.0, 0.0, 0.0)
 K.SLOT_PROPS["linen"] = (0.9, 0.0, 0.1, 0.0)
 K.SLOTS.append("coin")
+K.SLOTS.append("velour")
+K.SLOT_PROPS["velour"] = (0.86, 0.0, 0.12, 0.0)  # v3: the hood's plum wool-velvet, matte (no plastic gloss)
 K.SLOT_PROPS["coin"] = (0.42, 0.55, 0.0, 0.0)
 
 # palette (set per variant by set_palette): direction C, a cool robe, ivory, coin gold, one dusk-plum contrast
@@ -103,6 +109,7 @@ VCFG = {
                 necklaces=2, crest="coins"),
 }
 VCFG["v2"] = dict(VCFG["v1a"], top_veil=("veil_in", -0.55, 0.36), long_veils=((None, 0.34, 0.72, "veil_mid"),))
+VCFG["v3"] = dict(VCFG["v2"])
 
 
 def cfg():
@@ -111,11 +118,20 @@ def cfg():
 
 def set_palette(variant):
     globals().update(PALETTES[VCFG[variant]["pal"]])
+    if variant == "v3":  # critic R04: an old, warmer gold (#C4A05A), not a bright yellow
+        globals().update(COIN="#C4A05A", GOLD_T="#C4A05A", GOLD_M="#C09C58", GALLOON="#B39150", GOLD_L="#DCC284",
+                         BRASS="#A88446", CORD="#B39150")
 
 
 def v2():
     """v2 = v1a + the self-check fixes (budget, coins, veils' clearance and widths, crest, robe back)."""
-    return VARIANT == "v2"
+    return VARIANT in ("v2", "v3")
+
+
+def r3():
+    """v3 (critic R04 3.8): back veils in layers, a bigger crest, coin chains at the temples, the hood reworked,
+    the alb's split edges, gold #C4A05A, at most 5 eyes, a warm accent."""
+    return VARIANT == "v3"
 
 
 def v3():
@@ -623,7 +639,11 @@ def alb():
         cents.append(Vector((0, cy, z)))
         amps.append(amp * 0.6)
     rows, F = fold_rows(rows, cents, amps, nfold, phase=1.1, edge_fade=0.06, closed=False)
-    pcs.append(Piece("alb_skirt", "L1_Spodnia", "linen", "alb_skirt", lambda p: w_skirt(p, 0.3, LOWER, 0.3, True),
+    if r3():  # the hem only longer than the robe's in front (in the split); at the back and sides inside it
+        for q in rows[0]:
+            q.z += 0.13 * ss(-0.35, 0.25, q.y / max(1e-3, math.hypot(q.x, q.y)))
+    pcs.append(Piece("alb_skirt", "L1_Spodnia", "linen", "alb_skirt",
+                     lambda p: w_skirt(p, 0.3, LOWER, 0.3, True),
                      rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.6)),
                      double={"thick": 0.016, "style": "lining_silk", "slot": "silk", "density": 0.4} if v4() else None))
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
@@ -639,6 +659,9 @@ def alb():
         # trousers over the body's knee breeches, into the shoes (shin v3: 0.216 at -1.60)
         prof = [(-1.66, 0.250, 0.258, 0.02), (-1.36, 0.282, 0.292, 0.02), (-1.02, 0.288, 0.288, 0.0),
                 (-0.78, 0.304, 0.304, 0.0), (-0.52, 0.322, 0.322, 0.0), (-0.24, 0.334, 0.334, 0.0)]
+        if r3():  # the body's dark breeches showed through at the thigh's front in the stride
+            prof = [(z, a + (0.025 if z > -1.1 else 0.0), b + (0.03 if z > -1.1 else 0.0), cy - (0.012 if z > -1.1
+                     else 0.0)) for z, a, b, cy in prof]
         rows = [G.ring(Vector((sx * 0.34, cy, z)), a, b, 2.1, 10) for z, a, b, cy in prof]
         pcs.append(Piece("trousers_" + side, "L1_Spodnia", "linen", "trousers", w_leg(side), rows=rows, closed=True))
     return pcs
@@ -834,6 +857,21 @@ def lay_coin_rows(rows, col=None, r=0.035, gap=0.085):
     return f
 
 
+def lay_coin_rows_edges(at, col, r, gap):
+    """v3: a row of embroidered coins along both open edges, `at` studs in from the edge."""
+    def f(cv):
+        def draw(d):
+            s_ = 0.04
+            while s_ < cv.H - 0.02:
+                half = cv.half_at(s_)
+                for sg in (-1, 1):
+                    x, y = cv.px(sg * (half - at), s_)
+                    P.motif_draw(d, "coin", x, y, r * 2 * cv.ppu, int(s_ / gap), col, cv.rand)
+                s_ += gap
+        cv.overlay(draw, relief=0.9)
+    return f
+
+
 def lay_big_eye(sv, size, col=GOLD_T, iris=None):
     """A big embroidered eye (the seer's sign) at height sv (< 0 from the top) on the centre line, with rays."""
     def f(cv):
@@ -965,6 +1003,16 @@ def lay_fringe_beads(col):
     return f
 
 
+def lay_far_tint(width, col, soft=0.12):
+    """v3: everything farther than `width` from the open edges (the alb's back and sides, hidden under the robe)
+    in `col`: if a fold of it shows past the robe in the stride it reads as the robe, not as a white shard."""
+    def f(cv):
+        k = np.clip((cv.edge - width) / soft, 0, 1)[..., None]
+        c = np.array(P.hexf(col))[None, None, :]
+        cv.img = cv.img * (1 - k) + c * k * (0.9 + 0.1 * cv.img.mean(axis=2, keepdims=True))
+    return f
+
+
 def lay_sheer_hem(amount=0.12):
     """The thin veils: a slightly lighter, sheer-looking band near the hem and soft vertical gathers."""
     def f(cv):
@@ -993,17 +1041,18 @@ def styles(variant):
                                          spacing=0.07, offset=0.31, motif_size=0.45),
                                 lay_sewn_seams((-0.62, -0.18, 0.18, 0.62), 0.82, 1.06), lay_creases(9, 0.4, 3, 0.14),
                                 lay_hem_wear(0.6, 0.08, 7)] + hem_band + [
-                                lay_band("edges", 0.085, GALLOON, "#8A6A35", motif="eye", motif_col=ROBE,
-                                         spacing=0.17, motif_size=0.40),
+                                lay_band("edges", 0.085, GALLOON, "#8A6A35", motif="diamonds" if r3() else "eye",
+                                         motif_col=ROBE, spacing=0.12 if r3() else 0.17, motif_size=0.40),
                                 lay_band_shadows([(0.0, 0.25), (0.31, 0.38)], edges=0.085)] + (
                                 [lay_big_eye(0.66, 0.34, GOLD_T, ROBE_L), lay_coin_rows([0.47], COIN, 0.024, 0.065)]
-                                if variant == "v2" else []))
+                                if variant == "v2" else [lay_coin_rows([0.47, 0.56], COIN, 0.022, 0.06)]
+                                if r3() else []))
     st["robe_torso"] = dict(col=ROBE, weave=0.03, weave_period=0.03, slub=0.03, mottle=0.06, fold_amount=0.2,
                             relief=emb, ridge=0.35, edge_light=0.06, layers=[
                                 lay_linen_folds(0.4, 0.05),
                                 lay_sewn_seams((-0.45, 0.45), 0.82, 1.06),
-                                lay_band("edges", 0.075, GALLOON, "#8A6A35", motif="eye", motif_col=ROBE,
-                                         spacing=0.15, motif_size=0.40),
+                                lay_band("edges", 0.075, GALLOON, "#8A6A35", motif="diamonds" if r3() else "eye",
+                                         motif_col=ROBE, spacing=0.11 if r3() else 0.15, motif_size=0.40),
                                 lay_band_shadows([], edges=0.075)])
     st["sleeve"] = dict(col=ROBE, weave=0.03, weave_period=0.03, slub=0.03, mottle=0.06, fold_amount=0.34,
                         relief=emb, ridge=0.35, edge_light=0.06, layers=[
@@ -1017,12 +1066,12 @@ def styles(variant):
                             lay_sewn_seams((0.0,), 0.82, 1.06), lay_creases(5, 0.25, 11, 0.1),
                             lay_band_shadows([(0.14, 0.31), (1.0, 1.10)])])
     st["robe_cuff"] = dict(col=CUFF, weave=0.0, slub=0.0, mottle=0.06, relief=emb, layers=[
-        lay_band("bottom", 0.17, CUFF, GOLD_T, motif="eye", motif_col=GOLD_T, spacing=0.13, offset=0.05, lines=1,
-                 motif_size=0.36),
+        lay_band("bottom", 0.17, CUFF, GOLD_T, motif="coin" if r3() else "eye", motif_col=GOLD_T,
+                 spacing=0.1 if r3() else 0.13, offset=0.05, lines=1, motif_size=0.36),
         lay_band("top", 0.022, GALLOON, GALLOON, motif="dots", motif_col=GALLOON, lines=0, spacing=1)])
     st["lining"] = dict(col=IVORY, weave=0.0, slub=0.0, mottle=0.05, fold_amount=0.18, density=0.5, edge_light=0.0)
     st["lining_silk"] = dict(col=IVORY, weave=0.0, slub=0.0, mottle=0.05, fold_amount=0.18, density=0.5,
-                             edge_light=0.0)
+                             edge_light=0.0, layers=[lay_far_tint(0.5, ROBE_D)] if r3() else [])
     st["lining_robe"] = dict(col=PLUM, weave=0.0, slub=0.0, mottle=0.07, fold_amount=0.2, density=0.5,
                              edge_light=0.0)
     st["tunic"] = dict(col=ALB, weave=0.0, slub=0.04, mottle=0.035, relief=0.4, ridge=0.25, edge_light=0.08, layers=[
@@ -1038,13 +1087,17 @@ def styles(variant):
                                lay_creases(7, 0.3, 5, 0.09), lay_hem_wear(0.5, 0.06, 9),
                                lay_stripes([(0.04, 0.16, ROBE, "chevron", GOLD_T), (0.18, 0.21, PLUM, None, None),
                                             (0.23, 0.29, SHAWL_ST, "beads", ROBE)], ALB),
-                               lay_band_shadows([(0.0, 0.29)]), lay_highlight_cap(0.90)])
+                               lay_band_shadows([(0.0, 0.29)]), lay_highlight_cap(0.90)] + (
+                               [lay_band("edges", 0.035, GALLOON, GALLOON, motif="dots", motif_col="#7A5C2C",
+                                         lines=0, spacing=0.05), lay_far_tint(0.48, ROBE_D)] if r3() else []))
     st["tunic_cuff"] = dict(col=ALB, weave=0.0, slub=0.04, mottle=0.035, fold_amount=0.3, layers=[
         lay_band("bottom", 0.06, ROBE, GOLD_T, motif="beads", motif_col=AMBER, spacing=0.03, lines=1,
                  motif_size=0.45)])
     st["trousers"] = dict(col=TROUSERS, weave=0.0, slub=0.04, mottle=0.06, layers=[])
     # the striped shawl: plum ground, woven stripes, embroidered eyes, a coin band and a bead fringe at the ends
     eyes = [("eye", 0.62), ("eye", 1.25), ("eye", 1.9)]
+    if r3():  # at most five eyes on the whole outfit: one on each stole end
+        eyes = [("eye", 0.95)]
     st["shawl"] = dict(col=SHAWL, weave=0.05, weave_period=0.026, diag=True, slub=0.02, mottle=0.07, fold_amount=0.2,
                        relief=emb, layers=[
                            lay_stripes([(0.0, 0.10, GOLD_T, "coin", "#7A5C2C"), (0.13, 0.17, SHAWL_ST, None, None),
@@ -1054,7 +1107,7 @@ def styles(variant):
                            lay_scatter(60, "star", GOLD_T, (0.010, 0.018), 9, top=0.3, bottom=0.5),
                            lay_band("edges", 0.035, GOLD_T, "#5C4524", motif="dots", motif_col="#8A6A35", lines=1,
                                     spacing=1, motif_size=0.2)])
-    st["fringe"] = dict(col=PLUM_D, weave=0.0, mottle=0.1, edge_light=0.0, layers=[lay_fringe_beads(ROBE_L)])
+    st["fringe"] = dict(col="#A8783C" if r3() else PLUM_D, weave=0.0, mottle=0.1, edge_light=0.0, layers=[lay_fringe_beads(ROBE_L)])
     st["tassel"] = dict(col=GOLD_T, weave=0.0, mottle=0.12, layers=[lay_lines_v(0.03, "#7A5C2C", 0.008)])
     st["tassel_plum"] = dict(col=VEIL_OUT_L, weave=0.0, mottle=0.12, layers=[lay_lines_v(0.03, PLUM_D, 0.008)])
     st["sash"] = dict(col=PLUM, weave=0.05, weave_period=0.024, diag=True, mottle=0.07, relief=emb, layers=[
@@ -1078,6 +1131,8 @@ def styles(variant):
     st["eye_white"] = dict(col="#E9DFC8", weave=0.0, mottle=0.04, edge_light=0.0, layers=[lay_eye_white])
     st["pupil"] = dict(col="#1A1420", weave=0.0, mottle=0.05, edge_light=0.3)
     st["crystal"] = dict(kind="crystal4", foot=0.22)
+    # v3: amber that stays amber from the front (crystal4's pale tip read white): deep orange to honey, a glint ring
+    st["amber"] = dict(col="#D98A2E", weave=0.0, mottle=0.10, gradient=(0.72, 1.18), edge_light=0.25, fold_amount=0)
     st["chainlinks"] = dict(kind="brass", col=GOLD_M, patina=0.05, engrave=engrave_links(), density=0.6)
     # the veils: the cap and the shoulder veil (velvet-silk, a gold coin border), the long ones thinner
     veil_border = [lay_band("bottom", 0.11, VEIL_OUT, GOLD_T, motif="coin", motif_col=COIN, spacing=0.08,
@@ -1095,20 +1150,32 @@ def styles(variant):
                           ridge=0.4, layers=[
                               lay_linen_folds(0.32, 0.05),
                               lay_sewn_seams((-0.66, -0.33, 0.0, 0.33, 0.66), 0.84, 1.08),
-                              lay_band("bottom", 0.05, VEIL_OUT_L, GOLD_T, motif="eye", motif_col=GOLD_T,
-                                       spacing=0.14, offset=0.17, motif_size=0.5)] + veil_border + [
+                              lay_band("bottom", 0.05, VEIL_OUT_L, GOLD_T, motif="chevron" if r3() else "eye",
+                                       motif_col=GOLD_T, spacing=0.1 if r3() else 0.14, offset=0.17,
+                                       motif_size=0.5)] + veil_border + ([
+                              lay_creases(16, 0.75, 21, 0.16), lay_hem_wear(0.35, 0.05, 15),
+                              lay_band("edges", 0.13, PLUM_D, GOLD_T, motif="dots", motif_col=PLUM_D, spacing=1, lines=2),
+                              lay_coin_rows_edges(0.065, COIN, 0.032, 0.085),
+                              lay_band("edges", 0.022, GALLOON, GALLOON, motif="dots", motif_col="#7A5C2C", lines=0,
+                                       spacing=0.05, offset=0.13),
+                              lay_band_shadows([(0.0, 0.14)], edges=0.15)] if r3() else [
                               lay_band("edges", 0.06, VEIL_OUT_L, GOLD_T, motif="dots", motif_col=GOLD_T,
                                        spacing=0.07),
-                              lay_band_shadows([(0.0, 0.14)], edges=0.06), lay_hem_wear(0.3, 0.05, 15)])
-    st["veil_out_in"] = dict(col=(SHAWL if v2() else IVORY), weave=0.0, mottle=0.05, fold_amount=0.2, density=0.5, edge_light=0.0)
+                              lay_band_shadows([(0.0, 0.14)], edges=0.06), lay_hem_wear(0.3, 0.05, 15)]))
+    st["veil_out_in"] = dict(col=("#3A1F34" if r3() else SHAWL if v2() else IVORY), weave=0.0, mottle=0.05, fold_amount=0.2, density=0.5, edge_light=0.0)
     st["veil_in"] = dict(col=IVORY, weave=0.0, slub=0.04, mottle=0.04, fold_amount=0.3, relief=emb, ridge=0.25,
                          edge_light=0.08, layers=[
                              lay_sheer_hem(0.08), lay_linen_folds(0.22, 0.07),
                              lay_stripes([(0.02, 0.14, ROBE, "coin", COIN), (0.16, 0.19, PLUM, None, None),
                                           (0.21, 0.24, GOLD_T, None, None)], IVORY),
-                             lay_scatter(40, "eye", ROBE, (0.02, 0.03), 17, top=1.3, bottom=0.4),
-                             lay_big_eye(-0.62, 0.36, GOLD_T, ROBE_L),
-                             lay_coin_rows([-1.05], COIN, 0.026, 0.07),
+                             ] + ([lay_band("top", 0.09, PLUM, GOLD_T, motif="coin", motif_col=COIN, spacing=0.08,
+                                            motif_size=0.42),
+                                   lay_scatter(26, "star", GOLD_T, (0.012, 0.02), 17, top=0.5, bottom=0.4),
+                                   lay_big_eye(-1.12, 0.44, GOLD_T, ROBE_L),
+                                   lay_coin_rows([-0.62], COIN, 0.026, 0.07)] if r3() else [
+                                  lay_scatter(40, "eye", ROBE, (0.02, 0.03), 17, top=1.3, bottom=0.4),
+                                  lay_big_eye(-0.62, 0.36, GOLD_T, ROBE_L),
+                                  lay_coin_rows([-1.05], COIN, 0.026, 0.07)]) + [
                              lay_band("edges", 0.035, GOLD_T, "#7A5C2C", motif="dots", motif_col="#7A5C2C", lines=0,
                                       spacing=1), lay_hem_wear(0.4, 0.05, 19), lay_highlight_cap(0.9)])
     st["veil_mid"] = dict(col=VEIL_MID, weave=0.0, slub=0.02, mottle=0.05, fold_amount=0.32, relief=emb, ridge=0.4,
@@ -1120,6 +1187,15 @@ def styles(variant):
                               lay_scatter(120, "star", GOLD_T, (0.01, 0.02), 23, top=0.4, bottom=0.25),
                               lay_band("edges", 0.03, GOLD_T, "#7A5C2C", motif="dots", motif_col="#7A5C2C", lines=0,
                                        spacing=1)])
+    st["veil_plum"] = dict(col=VEIL_OUT, weave=0.03, weave_period=0.02, mottle=0.06, fold_amount=0.32, relief=emb,
+                           ridge=0.4, edge_light=0.08, layers=[
+                               lay_linen_folds(0.24, 0.06),
+                               lay_stripes([(0.02, 0.13, GOLD_T, "coin", "#6E5226"),
+                                            (0.15, 0.175, VEIL_MID, None, None)], VEIL_OUT),
+                               lay_scatter(90, "star", GOLD_T, (0.012, 0.024), 29, top=0.6, bottom=0.25),
+                               lay_creases(7, 0.5, 33, 0.12),
+                               lay_band("edges", 0.04, GOLD_T, "#6E5226", motif="dots", motif_col="#6E5226", lines=0,
+                                        spacing=1), lay_hem_wear(0.5, 0.06, 31)])
     st["veil_lining"] = dict(col=IVORY, weave=0.0, mottle=0.05, fold_amount=0.2, density=0.45, edge_light=0.0)
     st["veil_mid_lining"] = dict(col=VEIL_MID, weave=0.0, mottle=0.05, fold_amount=0.2, density=0.45,
                                  edge_light=0.0)
@@ -1396,7 +1472,8 @@ def necklaces(under, n_rows):
             c = p + Vector((0, 0, -cr * 0.95)) + hang * 0.012
             spin = ((k * 41 + j * 13) % 21) - 10
             r = cr * (1.12 if k == n // 2 else 1.0)
-            pcs.append(coin(c, hang, r, f"neck_coin_{j}_{k}", "L5_Ozdoby", "UpperTorso", spin=spin, sides=8))
+            pcs.append(coin(c, hang, r, f"neck_coin_{j}_{k}", "L5_Ozdoby", "UpperTorso", spin=spin,
+                            sides=6 if r3() else 8))
         bottom = pts[m // 2]
     # the eye pendant hanging from the lowest row's middle
     C = bottom + Vector((0, -0.03, -0.25))
@@ -1411,6 +1488,14 @@ def necklaces(under, n_rows):
     # three coins dangling under the eye
     for k, dx in enumerate((-0.11, 0.0, 0.11)):
         cc = C + Vector((dx, -0.005, -0.15 - (0.04 if k == 1 else 0.0)))
+        if r3() and k == 1:  # v3: the warm accent: a big amber drop in the middle and an amber over the eye
+            pcs.append(gem(cc + Vector((0, -0.01, -0.02)), nrm, 0.062, "pendant_amber", "L5_Ozdoby", "UpperTorso",
+                           share="amber"))
+            pcs[-1].style = "amber"
+            pcs.append(gem(C + Vector((0, -0.03, 0.15)), nrm, 0.052, "pendant_amber_top", "L5_Ozdoby",
+                           "UpperTorso", share="amber"))
+            pcs[-1].style = "amber"
+            continue
         pcs.append(coin(cc, nrm, 0.045, f"pendant_coin_{k}", "L5_Ozdoby", "UpperTorso", spin=(k - 1) * 8))
     return pcs
 
@@ -1463,7 +1548,7 @@ def head_cap(hb):
     push_out_head(rows, hb, 0.03, HEAD_C)
     cents = [Vector((0, 0, z)) for z, _ in prof]
     rows, F = fold_rows(rows, cents, [0.0, 0.006, 0.012, 0.014, 0.01, 0.004, 0.0], 7, phase=0.4)
-    pcs = [Piece("veil_cap", "L5_Glowa", "silk", "veil_cap", "Head", rows=rows, closed=True, fold=F,
+    pcs = [Piece("veil_cap", "L5_Glowa", "velour" if r3() else "silk", "veil_cap", "Head", rows=rows, closed=True, fold=F,
                  caps=(None, Vector((0, 0, 3.36))), inside=HEAD_C)]
     return pcs, rows
 
@@ -1491,22 +1576,36 @@ def diadem(hb, crest):
         outl = [(x, z - 0.02) for x, z in outl] + [(0.0, -0.06)]
         rot = G.mat_look(Vector((0, -1, 0.12)))
         cc = Vector((0, yf - 0.02, 2.99))
-        v, f = G.prism(outl, 0.04, cc, rot)
+        sc_x, sc_z, th = (1.5, 1.42, 0.085) if r3() else (1.0, 1.0, 0.04)
+        outl = [(x * sc_x, z * sc_z) for x, z in outl]
+        v, f = G.prism(outl, th, cc, rot)
         pcs.append(Piece("crest", "L5_Glowa", "metal", "gold_plain" if v2() else "gold", "Head", verts=v, faces=f,
                          inside=cc + Vector((0, 0, 0.18))))
-        if v2():  # two amber stones at the crest's foot
+        nf = Vector((0, -1, 0.12)).normalized()
+        if r3():  # an inset turquoise enamel plate on the front face (depth, and the plate reads as a jewel)
+            inner = [(x * 0.74, z * 0.80 + 0.07) for x, z in outl]
+            v, f = G.prism(inner, 0.02, cc + nf * (th / 2 + 0.008), rot)
+            pcs.append(Piece("crest_enamel", "L5_Glowa", "enamel", "enamel", "Head", verts=v, faces=f,
+                             inside=cc + nf * (th / 2 + 0.008) + Vector((0, 0, 0.25))))
+        if v2():  # two amber stones at the crest's foot (v3: twice as big, the warm accent)
             for sx in (1, -1):
-                pcs.append(gem(cc + Vector((sx * 0.15, -0.035, 0.05)), Vector((0, -1, 0.12)), 0.035,
-                               f"crest_gem_{sx}", "L5_Glowa", "Head"))
-                pcs[-1].style = "crystal"
-        pcs += eye_ornament(cc + Vector((0, -0.035, 0.22)), Vector((0, -1, 0.12)), 0.11, "crest_eye",
-                            "L5_Glowa", "Head", plate=False)
+                pcs.append(gem(cc + (Vector((sx * 0.24, -0.06, 0.09)) if r3() else
+                                     Vector((sx * 0.15, -0.035, 0.05))), Vector((0, -1, 0.12)),
+                               0.07 if r3() else 0.035, f"crest_gem_{sx}", "L5_Glowa", "Head",
+                               share="amber" if r3() else "gems"))
+                pcs[-1].style = "amber" if r3() else "crystal"
+        if r3():
+            pcs += eye_ornament(cc + nf * 0.05 + Vector((0, 0, 0.36)), nf, 0.16, "crest_eye", "L5_Glowa", "Head",
+                                plate=False)
+        else:
+            pcs += eye_ornament(cc + Vector((0, -0.035, 0.22)), Vector((0, -1, 0.12)), 0.11, "crest_eye",
+                                "L5_Glowa", "Head", plate=False)
         for sx in (1, -1):
             o2 = [(0.0, 0.0), (0.06, 0.06), (0.03, 0.22), (-0.02, 0.10), (-0.05, 0.05)]
-            o2 = [(x * sx, z) for x, z in o2]
+            o2 = [(x * sx * (1.45 if r3() else 1.0), z * (1.45 if r3() else 1.0)) for x, z in o2]
             if sx < 0:
                 o2 = o2[::-1]
-            cs = Vector((sx * 0.30, yf + 0.01, 2.96))
+            cs = Vector((sx * (0.42 if r3() else 0.30), yf + 0.01, 2.96))
             v, f = G.prism(o2, 0.03, cs, G.mat_look(Vector((sx * 0.35, -1, 0.1))))
             pcs.append(Piece(f"crest_side_{sx}", "L5_Glowa", "metal", "gold", "Head", verts=v, faces=f,
                              inside=cs + Vector((0, 0, 0.08))))
@@ -1532,9 +1631,11 @@ def diadem(hb, crest):
         drop = 0.045 + 0.02 * (1 - abs(xx) / 0.5) + 0.008 * ((k * 5) % 3)
         c = Vector((xx, -0.645, 2.888 - drop))
         nrm = Vector((xx * 0.3, -1, 0.05)).normalized()
-        pcs.append(coin(c, nrm, 0.04, f"brow_coin_{k}", "L5_Glowa", "Head", spin=((k * 29) % 17) - 8, sides=8))
-    # temple pendants: a short chain and three coins at each side of the head
-    for sx in (1, -1):
+        pcs.append(coin(c, nrm, 0.04, f"brow_coin_{k}", "L5_Glowa", "Head", spin=((k * 29) % 17) - 8,
+                        sides=6 if r3() else 8))
+    # temple pendants: a short chain and three coins at each side of the head (v3: long coin chains to the
+    # shoulders instead, in L6 with the hood)
+    for sx in (() if r3() else (1, -1)):
         top = Vector((sx * 0.668, -0.34, 2.89))
         pcs.append(Piece(f"chain_temple_{sx}", "L5_Glowa", "metal", "chainlinks", "Head",
                          rows=G.tube_rows([top, top + Vector((sx * 0.006, 0, -0.12)), top + Vector((sx * 0.01, 0, -0.22))],
@@ -1623,6 +1724,76 @@ def long_veil(k, under, col_style, z_bot, x_bot, top_z, off, hb):
     return pcs, rows
 
 
+# v3: three overlapping veils of different lengths from the hood's seam under the diadem down the back, each
+# widening downwards (0.5 at the nape, 1.0-1.1 at its hem) and ending in a fringe of big coins; the shortest on top
+# (ivory, the one big eye), then ochre, then plum (the longest). They hug the hood and the back (no plank from the side).
+BACK_VEILS = (  # (style, lining, hem z, width at the top, width at the hem, coins, x shift at the hem)
+    ("veil_plum", "veil_out_in", -1.02, 0.46, 1.14, 7, -0.04),
+    ("veil_mid", "veil_mid_lining", -0.05, 0.42, 1.06, 6, 0.045),
+    ("veil_in", "veil_lining", 0.86, 0.38, 0.96, 5, 0.0),
+)
+
+
+def back_veils(under, hb):
+    pcs = []
+    grids = []
+    R = 10
+    z_top = 2.93
+    for k, (style, lining, z_bot, w_top, w_bot, n_coins, shift) in enumerate(BACK_VEILS):
+        bvh = grid_bvh(under + grids)
+        clear = 0.022 if k == 0 else 0.016
+        C = 7 if k == 2 else 9
+        point = (0.20, 0.13, 0.16)[k]
+        rows = []
+        prev = None
+        for j in range(R):
+            f = j / (R - 1)
+            z0 = lerp(z_top - 0.01 * k, z_bot, f ** 1.08)
+            fw = (z_top - z0) / (z_top - z_bot)
+            w = lerp(w_top, w_bot, fw ** 1.25) / 2
+            row = []
+            for i in range(C):
+                u = 2 * i / (C - 1) - 1
+                z = z0 - point * (1 - abs(u) ** 1.4) * f ** 3  # a point at the hem (each veil its own)
+                x = w * u + shift * fw ** 2
+                hh = bvh.ray_cast(Vector((x, 3.0, z)), Vector((0, -1, 0)), 6.0)
+                ys = hh[0].y if hh[0] is not None else 0.5
+                for dz in (-0.07, 0.07):  # the sparse rows: the surface just above and below too
+                    h2 = bvh.ray_cast(Vector((x, 3.0, z + dz)), Vector((0, -1, 0)), 6.0)
+                    if h2[0] is not None:
+                        ys = max(ys, h2[0].y)
+                y = ys + clear + 0.022 * (1 - u * u) * ss(2.5, 1.5, z)
+                if prev is not None:  # it hangs: it bridges a step in (the hood's hem) instead of dropping into it
+                    y = max(y, prev[i].y - 0.55 * (prev[i].z - z))
+                row.append(Vector((x, y, z)))
+            prev = row
+            rows.append(row)
+        rows = rows[::-1]  # hem first
+        push_out_head(rows, hb, 0.10, HEAD_C)
+        cents = [Vector((0, -1.2, sum(q.z for q in r) / len(r))) for r in rows]
+        amps = [0.05 * ss(2.4, 0.6, c.z) + 0.012 * ss(2.7, 2.9, c.z) for c in cents]
+        rows, F = fold_rows(rows, cents, amps, (6, 5, 4)[k], phase=0.7 + 1.3 * k, edge_fade=0.1, closed=False)
+        pc = Piece(f"veil_back_{k}", "L6_Welony", "silk", style, veil_w_long, rows=rows, closed=False, fold=F,
+                   double={"thick": 0.012, "style": lining, "slot": "silk", "density": 0.35},
+                   inside=Vector((0, -0.5, 1.2)))
+        pcs.append(pc)
+        grids.append(pc)
+        # the coin fringe along the hem: big coins, alternating drops, facing back
+        hem = rows[0]
+        for m in range(n_coins):
+            t = (m + 0.5) / n_coins * (C - 1)
+            a = int(t)
+            b = min(C - 1, a + 1)
+            q = hem[a].lerp(hem[b], t - a)
+            r = 0.064 if m not in (0, n_coins - 1) else 0.056
+            drop = 0.045 if m % 2 else 0.0
+            c = q + Vector((0, 0.014, -r - 0.012 - drop))
+            nrm = Vector((0.12 * (t / (C - 1) * 2 - 1), 1.0, 0.18)).normalized()
+            pcs.append(coin(c, nrm, r, f"veil_back_coin_{k}_{m}", "L6_Welony", w_fixed(veil_w_long(q)),
+                            spin=((m * 37 + k * 11) % 23) - 11, sides=6))
+    return pcs, grids
+
+
 def clear_back(rows, bvh, clear, z_max=9.0, z_min=-9.0, dzs=(0.0,)):
     """Every point of a sheet behind the figure at least `clear` behind the outermost back surface of bvh (a ray
     from behind at the point's x, z)."""
@@ -1707,13 +1878,17 @@ def shoulder_veil(under, under_shoulders, hb, hem):
     # the head part: from under the diadem round the back and the sides to the cheeks (the face open), falling
     # loose and flaring a little (cloth, not a box): radius 0.715 under the band to 0.88 at the jaw
     zs_top = [2.93, 2.62, 2.28, 1.98]
+    spans = (112.0, 114.5, 119.0, 126.0) if r3() else (116.0,) * 4  # v3: the face opening rounds into the cape
     rows = []
     for j, ztop in enumerate(zs_top):
         row = []
         for i in range(C):
             u = 2 * i / (C - 1) - 1
-            t = math.radians(90 - 116.0 * u)
+            t = math.radians(90 - spans[j] * u)
             a = interp(ztop, [1.98, 2.28, 2.62, 2.93], [0.90, 0.86, 0.80, 0.718])
+            if r3():  # the shell at the temples 0.05 closer to the head (no helmet), the back keeps its fall
+                side = abs(math.cos(t)) ** 2
+                a -= interp(ztop, [1.98, 2.28, 2.62, 2.93], [0.01, 0.045, 0.05, 0.0]) * side
             n = interp(ztop, [1.98, 2.93], [2.4, 3.0])
             x, y = G.se(t, a, a * 0.98, n)
             row.append(Vector((x, y + 0.02 * (1 - math.cos(t)) * 0, ztop)))
@@ -1725,7 +1900,7 @@ def shoulder_veil(under, under_shoulders, hb, hem):
         row = []
         for i in range(C):
             u = 2 * i / (C - 1) - 1
-            t = math.radians(90 - lerp(130.0, 160.0, f) * u)
+            t = math.radians(90 - (lerp(133.0, 161.0, f ** 0.8) if r3() else lerp(130.0, 160.0, f)) * u)
             back = max(0.0, math.sin(t))
             zz = z
             if j == len(zs) - 1:
@@ -1754,8 +1929,10 @@ def shoulder_veil(under, under_shoulders, hb, hem):
     rows = rows[::-1]  # hem first
     cents = [Vector((0, 0.02, sum(q.z for q in r) / len(r))) for r in rows]
     amps = [0.035, 0.03, 0.022, 0.014, 0.008, 0.004, 0.012, 0.022, 0.016, 0.0]
-    rows, F = fold_rows(rows, cents, amps, 13, phase=0.2, edge_fade=0.06, closed=False)
-    push_out_head(rows, hb, 0.10, HEAD_C)
+    if r3():  # deeper folds on the head's sides and the cape
+        amps = [0.040, 0.034, 0.026, 0.016, 0.008, 0.004, 0.012, 0.022, 0.016, 0.0]
+    rows, F = fold_rows(rows, cents, amps, 15 if r3() else 13, phase=0.2, edge_fade=0.06, closed=False)
+    push_out_head(rows, hb, 0.075 if r3() else 0.10, HEAD_C)
     push_out_bvh(rows, bvs, 0.065 if v2() else 0.035, lambda z: Vector((0, 0.02, z)), z_max=1.95,
                  spread=(-8.0, 0.0, 8.0) if v2() else (0.0,))
     if v2():  # the pushed points smoothed into their row (radius only grows): no creases where the lining showed
@@ -1778,8 +1955,9 @@ def shoulder_veil(under, under_shoulders, hb, hem):
         if hd > 0:
             out["Head"] = hd
         return out
-    pcs = [Piece("veil_shoulder", "L6_Welony", "silk", "veil_out", wt, rows=rows, closed=False, fold=F,
-                 double={"thick": 0.015 if v2() else 0.022, "style": "veil_out_in", "slot": "silk", "density": 0.4},
+    pcs = [Piece("veil_shoulder", "L6_Welony", "velour" if r3() else "silk", "veil_out", wt, rows=rows,
+                 closed=False, fold=F,
+                 double={"thick": 0.011 if r3() else 0.015 if v2() else 0.022, "style": "veil_out_in", "slot": "velour" if r3() else "silk", "density": 0.4},
                  inside=Vector((0, 0.0, 1.9)))]
     # gold coin fringe on the hem behind the arms (the back), every other column, staggered drops
     hem_row = rows[0]
@@ -1789,14 +1967,64 @@ def shoulder_veil(under, under_shoulders, hb, hem):
         if math.sin(t) < 0.40 or i % 2:
             continue
         q = hem_row[i]
-        if v2() and abs(q.x) < 0.45:  # under the long top veil: no coin there (it pierced the veil)
+        if v2() and abs(q.x) < (0.52 if r3() else 0.45):  # under the long top veil: no coin there (it pierced the veil)
             continue
         d = Vector((q.x, q.y - 0.02, 0)).normalized()
         c = q + Vector((0, 0, -0.06 - (0.035 if (i // 2) % 2 else 0.0))) + d * 0.02
         pcs.append(coin(c, (d + Vector((0, 0, 0.1))).normalized(), 0.058, f"veil_coin_{k}", "L6_Welony",
-                        w_fixed(wt(q)), spin=((i * 31) % 19) - 9, sides=8))
+                        w_fixed(wt(q)), spin=((i * 31) % 19) - 9, sides=6 if r3() else 8))
         k += 1
+    if r3():
+        pcs += hood_side_coins(rows, wt)
+        pcs += temple_chains(pcs[0], wt)
     return pcs, rows
+
+
+def hood_side_coins(rows, wt):
+    """v3: big coins on the hood's hem over the shoulders, hanging ~0.15 out past the shoulder line (the silhouette
+    breaks at the shoulders from behind and from the front)."""
+    pcs = []
+    hem_row = rows[0]
+    C = len(hem_row)
+    k = 0
+    for i in range(C):
+        q = hem_row[i]
+        d = Vector((q.x, q.y - 0.02, 0)).normalized()
+        if abs(d.x) < 0.80 or d.y < -0.55:
+            continue
+        c = q + d * 0.075 + Vector((0, 0, -0.07 - 0.03 * (i % 2)))
+        nrm = (d + Vector((0, 0.35 * (1 if i % 2 else -1), 0.12))).normalized()
+        pcs.append(coin(c, nrm, 0.062, f"hood_coin_{k}", "L6_Welony", w_fixed(wt(q)), spin=((i * 23) % 17) - 8))
+        k += 1
+    return pcs
+
+
+def temple_chains(hood, wt):
+    """v3: a chain of coins at each side of the hood from the diadem at the temple out and down to the shoulder,
+    standing 0.17 out of the hood's outline (the head's silhouette breaks at the sides, read from the player's camera)."""
+    bvh = grid_bvh([hood])
+    pcs = []
+    for sx in (1, -1):
+        pts = []
+        for z, y, out in ((2.90, -0.30, 0.02), (2.66, -0.22, 0.13), (2.40, -0.16, 0.18), (2.12, -0.10, 0.19),
+                          (1.90, -0.05, 0.13), (1.74, -0.01, 0.035)):
+            h = ray_out(bvh, Vector((0, y, z)), Vector((sx, 0, 0)))
+            x = (abs(h[0].x) if h[0] is not None else 0.8) + out
+            pts.append(Vector((sx * x, y, z)))
+        pts[0].x = sx * max(abs(pts[0].x), 0.79)
+        pcs.append(Piece(f"chain_temple_{sx}", "L6_Welony", "metal", "chainlinks", wt,
+                         rows=G.tube_rows(pts, 0.026, 3, closed_path=False), closed=True, uvmode="norm",
+                         inside=pts[2]))
+        for m, t in enumerate((0.75, 1.55, 2.35, 3.15, 3.95)):
+            a = int(t)
+            q = pts[a].lerp(pts[a + 1], t - a)
+            r = 0.072 + 0.004 * m
+            c = q + Vector((0, 0, -r - 0.012))
+            ang = math.radians(42 if m % 2 else -25)
+            nrm = Vector((sx * math.cos(ang), math.sin(ang), 0.05)).normalized()
+            pcs.append(coin(c, nrm, r, f"temple_coin_{sx}_{m}", "L6_Welony", w_fixed(wt(q)),
+                            spin=((m * 29) % 15) - 7))
+    return pcs
 
 
 
@@ -1843,7 +2071,7 @@ def outfit(variant, body):
     # the veils: the long ones first (under), then the shoulder veil over them
     longs = []
     long_grids = []
-    for k, (col, z_bot, x_bot, style) in enumerate(c["long_veils"]):
+    for k, (col, z_bot, x_bot, style) in enumerate(() if r3() else c["long_veils"]):
         st_name = style
         pl, rows_ = long_veil(k, robe_grids + collar + sh_grids + sash_grids, st_name, z_bot, x_bot, 2.40 - 0.03 * k, 0.04 + 0.03 * k, hb)
         longs += pl
@@ -1859,12 +2087,17 @@ def outfit(variant, body):
     pcs += dd
     st_, zb_, wb_ = c["top_veil"]
     band = [p for p in dd if p.name == "diadem_band"]
-    pcs += top_veil([sv[0], cap[0]] + band + under_sh + robe_grids + sash_grids, st_, zb_, wb_)
+    if r3():
+        bv, _ = back_veils([sv[0], cap[0]] + band + under_sh + robe_grids + sash_grids, hb)
+        pcs += bv
+    else:
+        pcs += top_veil([sv[0], cap[0]] + band + under_sh + robe_grids + sash_grids, st_, zb_, wb_)
     pcs += necklaces(torso_grids + sh_grids + [sv[0]], c["necklaces"])
     return pcs
 
 
 TITLES = {
+    "v3": "Wyrocznia v3 - turkus i sliwka: trzy welony z monetami na plecach, lancuchy monet u skroni, oko",
     "v1a": "Wyrocznia v1a - turkus, sliwkowe welony z glowy na barki, dwa dlugie welony, 3 rzedy monet, oko",
     "v1b": "Wyrocznia v1b - ochra, turkusowy welon na barki, jeden dlugi welon, 2 rzedy monet, korona z monet",
     "v2": "Wyrocznia v2 - turkus i sliwka: welony warstwami, naszyjniki z monet, oko (poprawki po v1a)",
@@ -1887,6 +2120,8 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True, 
     body = cialo_b.build(templates)
     K.add_cape_bone(body, CAPE_HINGE)
     pcs = outfit(variant, body)
+    if os.environ.get("WY_HIDE"):
+        pcs = [p for p in pcs if not p.name.startswith(tuple(os.environ["WY_HIDE"].split(",")))]
     sty = styles(variant)
     K.CFG.update({"bg": ALB, "glow": [], "close_tgt": Vector((0, -0.2, 2.05)), "close_dist": 7.4, "shadow_prefixes": ("chain_", "neck_coin", "pendant"),
                   "shadow_rims": (), "receivers": ("L1_Spodnia", "L2_Szata", "L3_Szal"),
@@ -1921,6 +2156,20 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True, 
         tris[lname] = t
     total = sum(tris.values())
     print(f"[{variant}] triangles per layer {tris}  total {total}")
+    if os.environ.get("WY_TRIS"):
+        per = []
+        for ob in objs:
+            rng = [r_.split(",") for r_ in ob["piece_ranges"].split(";")]
+            cnt = {}
+            for poly in ob.data.polygons:
+                v0 = poly.vertices[0]
+                for nm, a, b in rng:
+                    if int(a) <= v0 < int(b):
+                        cnt[nm] = cnt.get(nm, 0) + len(poly.vertices) - 2
+                        break
+            per += [(ob.name, nm, n) for nm, n in cnt.items()]
+        for ln, nm, n in sorted(per, key=lambda t: -t[2])[:70]:
+            print(f"   TRIS {ln:12s} {nm:28s} {n}")
     mr, em = K.property_maps(pcs, objs)
     mrpath = os.path.join(out, f"{variant}_mr.png")
     Image.fromarray((mr * 255).astype(np.uint8), "RGB").save(mrpath)
@@ -1992,6 +2241,9 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True, 
         print(f"[{variant}] clipping by group", result["clip_groups"])
         result["clip_pieces"] = {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in
                                  sorted(result_clip.items(), key=lambda kv: -kv[1])}
+    if os.environ.get("WY_DEBUG"):
+        debug_render(body, out, os.environ["WY_DEBUG"])
+        return result
     if render:
         result["sheet"] = K.sheet_render(body, out, f"{variant}_widoki.png", TITLES[variant])
         result["close"] = K.closeup_render(out, f"{variant}_zblizenie.png")
@@ -2003,6 +2255,48 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True, 
                                                  "kamera gracza: z przodu, 35 st., 35 studow, chod")
         result["roblox"] = K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
     return result
+
+
+DEBUG_SHOTS = {
+    # name: (pose, yaw, centre z, ortho scale)
+    "w3": ("walk", -38.0, -1.0, 3.2), "ws": ("walk", -90.0, -1.0, 3.2), "r3": ("run", -38.0, -1.0, 3.2),
+    "rs": ("run", -90.0, -1.0, 3.2), "back": ("rest", 180.0, 0.65, 6.6), "side": ("rest", -90.0, 0.65, 6.6),
+    "front": ("rest", 0.0, 0.65, 6.6), "three": ("rest", -38.0, 0.65, 6.6), "head": ("rest", -30.0, 2.2, 2.6),
+    "headb": ("rest", 150.0, 2.0, 3.0), "wback": ("walk", 180.0, 0.65, 6.6), "rside": ("run", -90.0, 0.65, 6.6),
+    "headf": ("rest", 0.0, 2.2, 2.6), "b3": ("rest", 140.0, 0.65, 6.6),
+}
+
+
+def debug_render(body, out, spec):
+    """WY_DEBUG=name,name,...: quick ortho shots (see DEBUG_SHOTS) and `player` (the 1x player camera)."""
+    names = spec.split(",")
+    cam = setup = K.setup_scene((420, 520), 20)
+    del setup
+    tmp = os.path.join(out, "_d.png")
+    ims = []
+    for nm in names:
+        if nm == "player":
+            K.player_render(body, out, "dbg_player.png", 160.0, "debug")
+            cam = bpy.context.scene.camera
+            cam.data.type = "ORTHO"
+            bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 420, 520
+            bpy.context.scene.cycles.samples = 20
+            continue
+        pose, yaw, cz, osc = DEBUG_SHOTS[nm]
+        K.set_pose(body, pose)
+        cam.data.ortho_scale = osc
+        y = math.radians(yaw)
+        d = Vector((math.sin(y), -math.cos(y), 0.18)).normalized()
+        cam.location = Vector((0, 0, cz)) + d * 12
+        cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+        ims.append(K.label(K.render_to(tmp), nm))
+    K.set_pose(body, "rest")
+    if ims:
+        w, h = ims[0].size
+        sheet = Image.new("RGB", (w * len(ims), h))
+        for i, im in enumerate(ims):
+            sheet.paste(im, (i * w, 0))
+        sheet.save(os.path.join(out, "dbg.png"))
 
 
 def clip_groups(report):
