@@ -505,10 +505,9 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		has(hud .. "TargetFrame.luau", 'local actionsPlace = relative("targetActions")')
 		has(hud .. "TargetFrame.luau", "local TABLET_ICON = 26")
 		has(hud .. "TargetFrame.luau", "Size = TABLET_ICON,")
-		-- the seconds' line under the icons (14; final UI review 2026-11-10: none with Caption = false, which only a
-		-- phone's frame under the boss strip passes)
-		has(hud .. "EffectIcons.luau", "UDim2.fromOffset(size * 8 + 28, size + below)")
-		has(hud .. "EffectIcons.luau", "local below = if caption then 14 else 0")
+		-- HUD R02 efekty: a row is as tall as its bad icons (the seconds stand on the icon) and as wide as its place
+		has(hud .. "EffectIcons.luau", "return UDim2.fromOffset(use(width), bad)")
+		has(hud .. "TargetFrame.luau", "return if p then p.w else HudZones.CONSOLE.targetEffectsW")
 		T.expect(t.effectsW).toBe(26 * 8 + 28)
 		T.expect(t.effectsH).toBe(26 + 14)
 		-- the minimap's frame (its height is in HudStack.RIGHT_TOP), the guide bar, the arena panel, the party rows

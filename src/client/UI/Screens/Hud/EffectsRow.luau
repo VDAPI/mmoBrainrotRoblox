@@ -1,75 +1,99 @@
 --!strict
--- The HUD's effects row (cut out of Hud/init, HUD R02 uklad, no change of look). UI plan phase 2 (one row of effects):
--- PC and tablet show the blessing (star and its time), the guild's emblem, the elixirs and the returning bonus first in
--- the row under the portrait, then at most HudZones.EFFECTS_CAP effect icons (a phone's row fewer) and '+N'.
+-- The HUD's effects row over the portrait (cut out of Hud/init by HUD R02 uklad; its place is the console's / a
+-- phone's "effects", Logic/HudZones and Logic/PhoneHud). HUD R02 efekty (audit hud.efekty P2, P4, P5):
+--   * first the long buffs' gold medallion (Hud/LongBuffs: blessing, elixirs, returning bonus), then the guild's emblem
+--     (audit R01 P1), then the effect icons (Hud/EffectIcons) in the rest of the row's width: bad ones first and
+--     bigger, '+N' when full;
+--   * a phone: bigger icons, at most the bad ones and one green counter of the good ones (a tap lists them).
+-- One root of the zone's size, registered in the player's HUD layout (UI/HudSlots "effects").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
-local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
-local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
-local BlessingBadge = require(script.Parent.BlessingBadge)
-local BlessingIcon = require(script.Parent.BlessingIcon)
 local EffectIcons = require(script.Parent.EffectIcons)
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuildBadge = require(script.Parent.GuildBadge)
+local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local LongBuffs = require(script.Parent.LongBuffs)
+local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local State = require(script.Parent.Parent.Parent.State)
 
 local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local EFFECT_ICON = 30 -- UI plan phase 2: the effects row's icons (Hud/EffectIcons' default), the elixirs too
--- package A: a phone's effects row (220 wide after the Auto button) holds the blessing, the elixirs and this many
--- effect icons before '+N'
-local EFFECTS_PHONE = 3
+-- The icons' sides: about 85 % of the mock-up's (bad 34 / good 28 / capsule 40), the console's row is 34 tall.
+local PC = table.freeze({ bad = 30, good = 24, long = 30, guild = 18 })
+-- A phone's row (Logic/PhoneHud "effects", 220 x 52): the capsule, three bad ones and the good counter fit.
+local PHONE = table.freeze({ bad = 36, good = 30, long = 36, guild = 30 })
+local GAP = 6
 
 export type Props = {
 	Model: Fusion.UsedAs<Model?>, -- the local character (its effects)
 }
 
 local function EffectsRow(scope: Scope, props: Props): Instance
-	local myModel = props.Model
-	-- audit R01 P1: the guild badge takes one of the effect icons' places in the row
-	local effectsCap = PhoneLayout.Pick(scope, EFFECTS_PHONE, HudZones.EFFECTS_CAP)
+	local compact = PhoneLayout.Compact
+	local size = PhoneLayout.Size(scope, "effects", HudSlots.sizeOf(scope, "effects"))
 	local guildState = State.Value({ "guild" })
-	local effectsMax = scope:Computed(function(use): number
-		local cap = use(effectsCap)
+	local inGuild = scope:Computed(function(use): boolean
 		local g = use(guildState)
-		return if type(g) == "table" and g.id ~= nil then math.max(1, cap - 1) else cap
+		return type(g) == "table" and g.id ~= nil
 	end)
-	return scope:New("Frame")({
+
+	local function build(spec: typeof(PC), phone: boolean): Instance
+		local long, longShown = LongBuffs(scope, { Size = spec.long, LayoutOrder = 1 })
+		local icons = EffectIcons(scope, {
+			Model = props.Model,
+			Size = spec.bad,
+			Good = spec.good,
+			FoldGood = phone,
+			Width = scope:Computed(function(use): number
+				local w = use(size).X.Offset
+				if use(longShown) then
+					w -= spec.long + GAP
+				end
+				if use(inGuild) then
+					w -= spec.guild + GAP
+				end
+				return math.max(spec.bad, w)
+			end),
+			Visible = scope:Computed(function(use): boolean
+				return use(compact) == phone
+			end),
+		})
+		return scope:New("Frame")({
+			Name = if phone then "Phone" else "Wide",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Visible = scope:Computed(function(use): boolean
+				return use(compact) == phone
+			end),
+			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					Padding = UDim.new(0, GAP),
+				}),
+				long,
+				GuildBadge.new(scope, spec.guild, 2),
+				scope:Hydrate(icons)({ LayoutOrder = 3 }),
+			},
+		})
+	end
+
+	local root = scope:New("Frame")({
 		Name = "EffectsRow",
 		Position = PhoneLayout.Position(scope, "effects", HudSlots.at(scope, "effects")),
-		Size = UDim2.fromOffset(0, 0),
-		AutomaticSize = Enum.AutomaticSize.XY,
+		Size = size,
 		BackgroundTransparency = 1,
 		[Children] = {
-			scope:New("UIListLayout")({
-				FillDirection = Enum.FillDirection.Horizontal,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 6),
-			}),
-			scope:New("Frame")({
-				Name = "Blessing",
-				LayoutOrder = 1,
-				Size = UDim2.fromOffset(0, 26),
-				AutomaticSize = Enum.AutomaticSize.X,
-				BackgroundTransparency = 1,
-				[Children] = BlessingBadge.new(scope, 1),
-			}),
-			-- audit R01 P1: the guild's emblem (its bonus, gold while a feast runs); it takes one effect icon's room, so
-			-- the row stays as long as before
-			GuildBadge.new(scope, EFFECT_ICON, 2),
-			scope:Hydrate(BlessingIcon(scope, UDim2.new(), EFFECT_ICON))({ LayoutOrder = 3 }),
-			-- package A: at most HudZones.EFFECTS_CAP icons (a phone's row fewer), then '+N' with the rest
-			scope:Hydrate(EffectIcons(scope, {
-				Model = myModel,
-				Size = EFFECT_ICON,
-				Max = effectsMax,
-			}))({ LayoutOrder = 4 }),
+			build(PC, false),
+			build(PHONE, true),
 		},
 	})
+	HudSlots.bind(scope, "effects", root :: GuiObject)
+	return root
 end
 
 return EffectsRow

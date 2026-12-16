@@ -12058,4 +12058,16 @@ return {
 	["hud.entry.zone.red"] = "PvP",
 	["hud.legend.reveal"] = "Reveal ›", -- the legendary card's button: opens the reveal
 	["hud.legend.meta"] = "{rarity} · Lv {level}",
+	-- HUD R02 efekty
+	["hud.fx.sec"] = "{n} s",
+	["hud.fx.min"] = "{n} min",
+	["hud.fx.from"] = "From: {names}",
+	["hud.fx.fromYou"] = "From you",
+	["hud.fx.you"] = "you",
+	["hud.fx.fromWorld"] = "From an enemy or the world",
+	["hud.fx.goodCount"] = "{n} ▲",
+	["hud.fx.listGood"] = "Good · {n}",
+	["hud.fx.listMore"] = "More · {n}",
+	["hud.fx.longMin"] = "{n}m",
+	["hud.fx.longSec"] = "{n}s",
 }

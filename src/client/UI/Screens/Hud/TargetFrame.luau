@@ -60,11 +60,15 @@ local ICONS = PhoneHud.TARGET_ICONS
 
 local boss = State.Value({ "boss" }) -- DungeonController's boss bar (a phone: the strip at M's top)
 
--- The console's effect row (Logic/HudZones.CONSOLE: 34 tall): 20 px icons with their seconds (14) under them, as many
--- as its width holds and the '+N' chip.
-local CONSOLE_ICON = 20
-local CONSOLE_ICONS = math.floor(HudZones.CONSOLE.targetEffectsW / (CONSOLE_ICON + 4)) - 1
-local TABLET_ICON = 26
+-- HUD R02 efekty (audit P6): the target's effect rows (Hud/EffectIcons with Target): my bad effects first and big with
+-- an amber bar over them, everyone else's small and dimmed, the target's good ones last; the seconds only in the last
+-- 10 s on the icon, so a row is as tall as its icons. The console's row (Logic/HudZones.CONSOLE: 34 tall, 196 wide)
+-- takes TARGET_ICON / TARGET_SMALL, a tablet's TABLET_ICON; a phone's own place (36 tall) PHONE_ICON / PHONE_SMALL.
+local TARGET_ICON = 28
+local TARGET_SMALL = 22
+local TABLET_ICON = 26 -- a tablet's band row (HudZones.TARGET effects 236 x 40, tests/hudzones)
+local PHONE_ICON = 30
+local PHONE_SMALL = 24
 local TAG_H = 16
 local TAG_PAD = 5
 local GAP = 6
@@ -724,8 +728,10 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					local p = use(effectsPlace)
 					return if p then UDim2.fromOffset(p.x, p.y) else UDim2.new()
 				end),
-				Size = CONSOLE_ICON,
-				Max = CONSOLE_ICONS,
+				Size = TARGET_ICON,
+				Good = TARGET_SMALL,
+				Width = HudZones.CONSOLE.targetEffectsW,
+				Target = true,
 				Visible = scope:Computed(function(use): boolean
 					local p = use(effectsPlace)
 					return not use(compact) and p ~= nil and p.y < 0
@@ -738,6 +744,12 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					return if p then UDim2.fromOffset(p.x, p.y) else UDim2.new()
 				end),
 				Size = TABLET_ICON,
+				Good = TARGET_SMALL,
+				Width = scope:Computed(function(use): number
+					local p = use(effectsPlace)
+					return if p then p.w else HudZones.CONSOLE.targetEffectsW
+				end),
+				Target = true,
 				Visible = scope:Computed(function(use): boolean
 					local p = use(effectsPlace)
 					return not use(compact) and p ~= nil and p.y >= 0
@@ -747,8 +759,10 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			EffectIcons(scope, {
 				Model = props.Target,
 				Position = UDim2.fromOffset(PHONE_EFFECTS.x - PHONE_TARGET.x, PHONE_EFFECTS.y - PHONE_TARGET.y),
-				Size = ICONS.size,
-				Max = ICONS.max,
+				Size = PHONE_ICON,
+				Good = PHONE_SMALL,
+				Width = PHONE_EFFECTS.w,
+				Target = true,
 				Visible = scope:Computed(function(use): boolean
 					return use(compact) and not use(strip)
 				end),
@@ -757,6 +771,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				Model = props.Target,
 				Position = at("cast"),
 				Size = ICONS.inside.size,
+				Good = ICONS.inside.size,
+				Target = true,
 				-- as many as the cast row holds beside the medallion, then the '+N' chip
 				Max = scope:Computed(function(use): number
 					return TargetHud.insideIcons(use(layout), ICONS.inside.size, ICONS.inside.max)

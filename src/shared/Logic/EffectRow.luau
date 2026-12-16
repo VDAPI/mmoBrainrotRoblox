@@ -122,6 +122,7 @@ export type FitOptions = {
 	chip: number, -- the '+N' chip's (and the good counter's) width
 	foldGood: boolean?, -- a phone: every good one goes into one counter chip
 	target: boolean?, -- big icons only for my bad ones; everyone else's are `good` px
+	max: number?, -- at most this many icons (the row's pool)
 }
 
 export type Fit = {
@@ -166,7 +167,8 @@ function EffectRow.fit(ordered: { Entry }, opts: FitOptions): Fit
 	local sizes: { number } = {}
 	local rest: { Entry } = {}
 	local used = 0
-	if total <= room then
+	local most = opts.max or math.huge
+	if total <= room and #candidates <= most then
 		for _, entry in candidates do
 			table.insert(shown, entry)
 			table.insert(sizes, EffectRow.side(entry, opts))
@@ -177,7 +179,7 @@ function EffectRow.fit(ordered: { Entry }, opts: FitOptions): Fit
 		for _, entry in candidates do
 			local side = EffectRow.side(entry, opts)
 			local next = used + side + (if #shown > 0 then opts.gap else 0)
-			if #rest == 0 and next <= limit then
+			if #rest == 0 and next <= limit and #shown < most then
 				table.insert(shown, entry)
 				table.insert(sizes, side)
 				used = next

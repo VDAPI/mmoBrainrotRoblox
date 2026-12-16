@@ -12056,4 +12056,16 @@ return {
 	["hud.entry.zone.red"] = "PvP",
 	["hud.legend.reveal"] = "Odsłoń ›", -- the legendary card's button: opens the reveal
 	["hud.legend.meta"] = "{rarity} · Lv {level}",
+	-- HUD R02 efekty
+	["hud.fx.sec"] = "{n} s", -- an effect's time left in its tooltip and list
+	["hud.fx.min"] = "{n} min",
+	["hud.fx.from"] = "Od: {names}", -- who put the effect on (players' names)
+	["hud.fx.fromYou"] = "Od ciebie",
+	["hud.fx.you"] = "ty", -- the local player among other names
+	["hud.fx.fromWorld"] = "Od wroga lub otoczenia",
+	["hud.fx.goodCount"] = "{n} ▲", -- a phone's counter of the good effects
+	["hud.fx.listGood"] = "Dobre · {n}", -- the list's header under the counter
+	["hud.fx.listMore"] = "Więcej · {n}", -- the list's header under '+N'
+	["hud.fx.longMin"] = "{n}m", -- the long buffs' medallion: minutes left
+	["hud.fx.longSec"] = "{n}s", -- its last minute in seconds
 }

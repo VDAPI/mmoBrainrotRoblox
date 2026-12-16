@@ -587,6 +587,9 @@ T.describe("EffectRow", function()
 		for i = 1, 5 do
 			T.expect(fit.shown[i].kind).toBe("bleed")
 		end
+		local capped = EffectRow.fit(ordered, { width = 900, bad = 30, good = 24, gap = 4, chip = 24, max = 6 })
+		T.expect(#capped.shown).toBe(6)
+		T.expect(#capped.rest).toBe(3)
 		local all = EffectRow.fit(ordered, { width = 400, bad = 30, good = 24, gap = 4, chip = 24 })
 		T.expect(#all.rest).toBe(0)
 		T.expect(all.width).toBe(5 * 30 + 4 * 24 + 8 * 4)
