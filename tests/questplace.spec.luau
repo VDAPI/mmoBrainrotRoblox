@@ -90,7 +90,7 @@ local WORLD: QuestPlace.World = {
 	anchor = function(id: string): (number?, number?)
 		return if id == "a1" then -3 else nil, if id == "a1" then -4 else nil
 	end,
-	cave = function(map: string, cave: string): (number?, number?)
+	cave = function(_map: string, cave: string): (number?, number?)
 		return if cave == "c1" then 100 else nil, if cave == "c1" then 200 else nil
 	end,
 }

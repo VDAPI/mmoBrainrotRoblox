@@ -292,6 +292,7 @@ return {
 		["Data/ArenaPit"] = "geometria", -- S127: the arena server map (sand, stands, start points)
 		["Data/BodyGroups"] = "reguły", -- owner 2026-11-10: which bodies collide (players, monsters, their blockers)
 		["Data/Portals"] = "świat",
+		["Data/QuestPlaces"] = "świat", -- Q-otwarty-swiat: named places of the quest steps (map points, no numbers)
 		["Data/Npcs"] = "świat",
 		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",

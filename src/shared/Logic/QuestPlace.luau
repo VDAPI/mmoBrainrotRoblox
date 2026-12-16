@@ -74,7 +74,10 @@ local WORLD: World = {
 	end,
 	cave = function(map: string, cave: string): (number?, number?)
 		local data = Areas.byMap[map]
-		for _, entrance in (if data then data.caves else {}) do
+		if not data then
+			return nil, nil
+		end
+		for _, entrance in data.caves do
 			if entrance.cave == cave then
 				return entrance.x, entrance.z
 			end

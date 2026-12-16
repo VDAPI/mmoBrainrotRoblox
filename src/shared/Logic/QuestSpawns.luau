@@ -133,9 +133,9 @@ function QuestSpawns.point(objective: Objective): Point?
 		end
 	end
 	-- Q-otwarty-swiat: a named place (`at`, Data/QuestPlaces) first, else the objective's own map / x / z
-	local map, x, z = QuestPlace.point(objective)
-	if map and x and z then
-		return { map = map, x = x, z = z }
+	local placeMap, placeX, placeZ = QuestPlace.point(objective)
+	if placeMap and placeX and placeZ then
+		return { map = placeMap, x = placeX, z = placeZ }
 	end
 	if objective.area then
 		local area, mapId = Areas.areaById(objective.area)

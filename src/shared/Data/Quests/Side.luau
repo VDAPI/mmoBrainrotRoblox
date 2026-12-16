@@ -124,7 +124,7 @@ type SideDef = {
 	requires: { string }?,
 	objectives: { Objective },
 	final: boolean?,
-	where: { map: string, area: string?, x: number?, z: number? }?,
+	where: { map: string, area: string?, x: number?, z: number?, at: string? }?,
 	expShare: number?, -- S96: EXP share of the quest level instead of NORMAL_EXP / FINAL_EXP
 	mount: string?, -- S96: a mount on hand-in (the arc's end without an item choice)
 	cosmetic: string?, -- S97: an account cosmetic on hand-in (Reward.cosmetic)
