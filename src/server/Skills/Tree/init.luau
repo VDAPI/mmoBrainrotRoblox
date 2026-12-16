@@ -337,7 +337,7 @@ function TreeHooks.on(event: string, fn: (...any) -> ())
 end
 
 function TreeHooks.emit(event: string, ...: any)
-	for _, fn in listeners[event] or {} do
+	for _, fn in (listeners[event] or {}) :: { (...any) -> () } do
 		safe(`emit {event}`, fn, ...)
 	end
 end

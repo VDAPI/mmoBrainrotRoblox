@@ -239,7 +239,7 @@ function RuneService.UnderControl(entity: any, player: Player): boolean
 			return true
 		end
 	end
-	for _, rec in others[player] or {} do
+	for _, rec in (others[player] or {}) :: { Rec } do
 		if rec.kind == "cage" and rec.caged[entity] then
 			return true
 		end
@@ -250,7 +250,7 @@ end
 -- Whether `position` stands in one of `player`'s runes (any kind); for other directions' nodes (Runa Przerwania).
 function RuneService.InRuneOf(player: Player, position: Vector3): boolean
 	local p = flat(position)
-	for _, list in { weave[player] or {}, others[player] or {} } do
+	for _, list in { weave[player] or {}, others[player] or {} } :: { { Rec } } do
 		for _, rec in list do
 			if Runes.inside(rec, p) then
 				return true
@@ -464,7 +464,7 @@ function RuneService.Place(ctx: any, at: Vector3, radius: number, duration: numb
 	rec.dmg = ctx.value("dmg")
 	rec.model = spawnModel(rec)
 	if cage then
-		local list = others[owner] or {}
+		local list: { Rec } = others[owner] or {}
 		others[owner] = list
 		for i = #list, 1, -1 do
 			if list[i].kind == "cage" then
@@ -505,7 +505,7 @@ function RuneService.PlaceSmall(owner: Player, at: Vector3, kind: Kind, duration
 	rec.ctx = ctx
 	rec.element = if ctx then ctx.element else nil
 	rec.model = spawnModel(rec)
-	local list = others[owner] or {}
+	local list: { Rec } = others[owner] or {}
 	others[owner] = list
 	-- small runes keep the same limit apart from the weave runes
 	local small = 0
@@ -774,7 +774,7 @@ function RuneService.TakeGreat(player: Player, gap: number): boolean
 end
 
 local function clear(player: Player)
-	for _, list in { weave[player] or {}, others[player] or {} } do
+	for _, list in { weave[player] or {}, others[player] or {} } :: { { Rec } } do
 		for _, rec in list do
 			removeModel(rec)
 		end
@@ -800,7 +800,7 @@ function RuneService.Start()
 	Players.PlayerRemoving:Connect(clear)
 	ResourceService.Died:Connect(function(player: Player)
 		-- the runes fall with their Mage; a dead ally's gates stay (cooldowns)
-		for _, list in { weave[player] or {}, others[player] or {} } do
+		for _, list in { weave[player] or {}, others[player] or {} } :: { { Rec } } do
 			for _, rec in list do
 				removeModel(rec)
 			end
@@ -828,7 +828,9 @@ function RuneService.Start()
 			return
 		end
 		accumulator = 0
-		local ok, err = pcall(step)
+		local ok, err = pcall(function()
+			step()
+		end)
 		if not ok then
 			log:error("rune step failed: %s", tostring(err))
 		end

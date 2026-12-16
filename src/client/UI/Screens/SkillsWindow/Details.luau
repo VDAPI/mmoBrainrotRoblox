@@ -433,14 +433,13 @@ function Details.lines(
 	-- owner 2026-12-16: a skill node of the tree 2.0 shows the NODE (its name, state and text); the skill's own
 	-- description only behind the (i) at its name, the ranks of the skill stay on its pool tile
 	local treeSkillNode = resolved.tree ~= nil and node ~= nil and skill ~= nil
-	if treeSkillNode then
-		-- (the node part below draws it)
-	elseif skill and not d then
+	if not treeSkillNode and skill and not d then
+		-- (a tree skill node skips this part: the node part below draws it)
 		-- a skill of another pool than the shown one (the selection outlived a tab change)
 		heading(Text.get(use, skill.nameKey))
 		line(SkillInfo.short(use, skill, 1))
 		line(Text.get(use, "skills.error.pool"), Theme.Paper.TextMuted)
-	elseif skill and d then
+	elseif not treeSkillNode and skill and d then
 		local pool = use(ctx.pool)
 		local actual = if pool then Paths.skillRank(character, skill.id, pool) else 0
 		local shown = math.max(1, d.rank)

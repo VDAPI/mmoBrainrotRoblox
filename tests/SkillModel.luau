@@ -2471,7 +2471,6 @@ local HOOKS_NONE: { [string]: boolean } = {
 	manaWellGuard = true,
 	breakRune = true,
 	blinkTrail = true,
-	shadowStep = true,
 	mageHunter = true, -- a dummy never casts nor wears a shield
 	doomStar = true, -- every wave of the model's circles strikes the dummies already
 	arcaneWard = true, -- the dummies never control the player
@@ -6662,7 +6661,7 @@ end
 -- mirrors TreeHooks.onSpellHit after a hit: Destroyer (the lightning mark, the Elemental Trail's ice counter and
 -- lightning bolt on its zone ticks, Storm's Wrath, Chain of Elements), Arcanist (a Discharge's main hit: Duel Oath,
 -- Brand, Pierce). The Torrent's ticks: Hunt.torrentTick.
-function Hunt.treeOnHit(ctx: any, tg: any, percent: number, amount: number, o: { [string]: any })
+function Hunt.treeOnHit(ctx: any, tg: any, percent: number, _amount: number, o: { [string]: any })
 	local state = ctx.state
 	if o.tree or state.control then
 		return

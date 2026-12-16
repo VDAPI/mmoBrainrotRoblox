@@ -233,7 +233,8 @@ end
 
 local function burstRecharge(): number
 	local def = SkillData.get(BURST)
-	return (def and def.cooldown) or 4
+	local cd = def and def.cooldown
+	return if type(cd) == "number" then cd else 4
 end
 
 local function burstCharges(player: Player): TreeDestroyer.Charges
@@ -866,14 +867,12 @@ function Destroyer.spill(player: Player, entity: any, position: Vector3, jumps: 
 		end
 		local stacks = math.min(Rules.spillBurnTicks, math.max(1, burn.stacks or 1))
 		local tick = (burn.tickAmount or 0) / math.max(1, burn.stacks or 1)
-		local path = { entity.id }
 		for _ = 1, jumps do
 			local other = pickNext(player, position, Rules.spillRadius, skip, false)
 			if not other then
 				break
 			end
 			skip[other] = true
-			table.insert(path, other.id)
 			services.Combat.ApplyBurn(player, other, math.max(1, tick), stacks)
 			TreeHooks.emit("spill", player, entity, other, element)
 			fx(player, VORTEX, { v = "arc", path = { entity.id, other.id }, el = element })
