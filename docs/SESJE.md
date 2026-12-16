@@ -17639,3 +17639,8 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
 - Serwer: `FishingService` (waga, gwiazdki, rekord, ładunek karty), `AnglerService` (remote AnglerOrders,
   AnglerOrderHandIn, AnglerOrderSwap). Klient: `UI/Screens/CatchCard`, `UI/Screens/AnglerOrders` (zakładka w
   `AnglerWindow`), `AchievementsWindow/AtlasTab` (zakładka „Ryby” w Księdze statystyk), kolory `UiPalette.fishBoard`.
+
+## 2026-12-16 Integracja miasto-R03, część 2: kit (latarnia, sosny, mur z bramą)
+- `tools/kit/town_models.py` (`KIT`, `kit_models`: GLB ze znacznikiem + `Data/KitColors.luau`), `Data/Kit` (`anchor`,
+  `SPRUCE`, latarnie, mur), `Util/KitAssets` (`paintNamed`, malowanie szablonu, `anchor`), `Util/TownModels` (malowanie
+  przez `KitAssets.paintNamed`), test `kit.spec` (kolory i kotwice). Paczka: 8 GLB kitu w `do_wgrania/miasto-R03/`.

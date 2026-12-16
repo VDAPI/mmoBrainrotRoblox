@@ -38,6 +38,17 @@ Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryp
 | `city_infirmary_01` | Lecznica (`lecznica`, -80, -28, rot 180, schody na Ulicę Popielną) | brak: 1:1 | 60 × 60 × 45 | jak wyżej; Lekarka przeniesiona ze świątyni |
 | `city_wartable_01` | Stół Wojenny (`stol`, -40.25, 6.25, rot 315, schody ku spawnowi) | brak: 1:1 | 25 × 20 × 28 | jak wyżej; Kapitan na podeście |
 
+Kit R03 (2026-12-16): kolory z nazw siatek `<część>__<Materiał>` (`Data/KitColors`, `town_models.py name=<plik.glb>`;
+`KitAssets.paintNamed`, ten sam co dla całych budynków), punkt `anchor` wariantu stawia słup latarni na gnieździe.
+
+| Nazwa | Gdzie | Fit | Rozmiar | Uwagi |
+|---|---|---|---|---|
+| `city_streetlamp_01` | `prop:lamp` (miasto) i `prop:lantern` (drogi Łąk), zamiast `city_lamp_01` / `common_lantern_01` | wysokość | 9,9 → 13 w mieście, 6 na drogach | ramię +X, bez obrotu; `anchor` -0,68 (słup) w mieście, 0,39 na drogach; światło gry zostaje (2,5 wyżej niż szybki) |
+| `common_spruce_01` / `_02`, `common_spruceclump_01`, `common_deadpine_01` | `tree:pine` (łąki, miasto), zamiast stożków Yasu | wysokość | 24 | wagi 4 / 2 / 2 / 0,3; bez `tint`, kolizja pnia z gry |
+| `city_wall_02` | `wall:segment` | wysokość × 1,22 | ganek na 16,5 nad stopą | `sink` 0,103 (fundament w ziemi) |
+| `city_tower_02` | `wall:tower` | wysokość × 1,664 | 1:1 na płaskim | `sink` 0,052 |
+| `city_gate_02` | `wall:gate` | szerokość × 1,362 | 1:1 (przejazd 14 jak w grze) | `sink` 0,044; krata i pochodnie gry zostają (model ma swoje) |
+
 Eksport: GLB jak dotąd (`do_wgrania\mapa\<nazwa>.glb`). Import 3D nazywa korzeń „Scene”, więc model musi mieć znacznik
 `<nazwa>__ref` (jak stroje), po którym `tools/studio/sort_imports.luau` go rozpozna. Dla `common_*` i `city_*`
 sortowanie musi kłaść model do `Assets.Kit.<folder>`.

@@ -3,6 +3,7 @@
 
 local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
 local Kit = require("../src/shared/Data/Kit")
+local KitColors = require("../src/shared/Data/KitColors")
 local KitPick = require("../src/shared/Logic/KitPick")
 local Maps = require("../src/shared/Data/Maps")
 local Spring = require("../src/shared/Logic/TownGen/Spring")
@@ -73,6 +74,32 @@ describe("Asset kit data (W02)", function()
 						and (v.tint == nil or string.match(v.tint, "^#%x%x%x%x%x%x$") ~= nil)
 					expect(`{label} {v.model} {ok}`).toBe(`{label} {v.model} true`)
 				end
+			end
+		end
+	end)
+end)
+
+describe("Blender kit models (miasto R03)", function()
+	it("colours only models a slot uses, with hex colours, and keeps anchors small", function()
+		local used: { [string]: boolean } = {}
+		for key, entry in Kit.slots do
+			for biome, list in entry :: any do
+				if biome == "fit" or biome == "size" then
+					continue
+				end
+				for _, v in list :: { Kit.Variant } do
+					used[v.model] = true
+					if v.anchor then
+						local ok = #v.anchor == 2 and math.abs(v.anchor[1]) < 5 and math.abs(v.anchor[2]) < 5
+						expect(`{key} {v.model} anchor {ok}`).toBe(`{key} {v.model} anchor true`)
+					end
+				end
+			end
+		end
+		for model, colors in KitColors do
+			expect(`{model} {used[model] == true}`).toBe(`{model} true`)
+			for part, hex in colors do
+				expect(`{model}.{part} {string.match(hex, "^#%x%x%x%x%x%x$") ~= nil}`).toBe(`{model}.{part} true`)
 			end
 		end
 	end)

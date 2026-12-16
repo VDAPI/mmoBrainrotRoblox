@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Kit = require(ReplicatedStorage.Shared.Data.Kit)
+local KitColors = require(ReplicatedStorage.Shared.Data.KitColors)
 local KitPick = require(ReplicatedStorage.Shared.Logic.KitPick)
 local KitSeat = require(ReplicatedStorage.Shared.Logic.KitSeat)
 local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
@@ -67,6 +68,76 @@ function KitAssets.enabled(): boolean
 	return Config.Kit.enabled
 end
 
+-- A mesh's name without Import 3D's additions ("_Node", ".001").
+local function clean(name: string): string
+	return (string.gsub(string.gsub(name, "%.%d+$", ""), "_Node$", ""))
+end
+
+local function startsWith(name: string, prefixes: { string }): boolean
+	for _, prefix in prefixes do
+		if string.sub(name, 1, #prefix) == prefix then
+			return true
+		end
+	end
+	return false
+end
+
+-- 2026-12-16 (miasto R03): paints a Blender model's meshes by their names "<part>__<Material>" (the material from
+-- the ending, the colour from `colors[part]`, `transparent[part]`), drops the parts named by `hide`; whole city
+-- buildings (Util/TownModels) and the kit models of Data/KitColors share it.
+function KitAssets.paintNamed(
+	model: Instance,
+	colors: { [string]: string },
+	hide: { string }?,
+	transparent: { [string]: number }?
+)
+	for _, d in model:GetDescendants() do
+		if not d:IsA("MeshPart") then
+			continue
+		end
+		local name = clean(d.Name)
+		-- Import 3D may keep the object's name only on the "<piece>_Node" Model around its mesh
+		local holder = d.Parent
+		if not string.find(name, "__", 1, true) and holder and holder:IsA("Model") then
+			local node = clean(holder.Name)
+			if string.find(node, "__", 1, true) then
+				name = node
+			end
+		end
+		local found, material = string.match(name, "^(.-)__(%a+)$")
+		local base: string = found or name
+		if hide and startsWith(base, hide) then
+			d:Destroy()
+			continue
+		end
+		if material then
+			local ok, enum = pcall(function()
+				return (Enum.Material :: any)[material]
+			end)
+			if ok and enum then
+				d.Material = enum
+			end
+		end
+		local hex = colors[base]
+		if hex then
+			for _, sa in d:GetChildren() do
+				if sa:IsA("SurfaceAppearance") then
+					sa:Destroy()
+				end
+			end
+			d.TextureID = ""
+			d.Color = Color3.fromHex(hex)
+		end
+		local t = transparent and transparent[base]
+		if t then
+			d.Transparency = t
+		end
+		if string.find(base, "fuga", 1, true) or material == "Neon" then
+			d.CastShadow = false
+		end
+	end
+end
+
 local function folder(): Instance?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	return assets and assets:FindFirstChild("Kit")
@@ -116,6 +187,11 @@ local function prepare(name: string): Template?
 			-- never run code or take input from a kit model (a free model's prompt would steal the interact key)
 			d:Destroy()
 		end
+	end
+	-- 2026-12-16: a Blender kit model coloured by its mesh names (tools/kit/town_models.py --kit)
+	local look = KitColors[name]
+	if look then
+		KitAssets.paintNamed(model, look)
 	end
 	local box, size = model:GetBoundingBox()
 	model.WorldPivot = CFrame.new(box.Position - Vector3.new(0, size.Y / 2, 0))
@@ -193,17 +269,23 @@ function KitAssets.resolver(mapId: string): Resolver?
 				stretch = math.clamp(slot.x / length, 0.6, 1.6)
 			end
 		end
+		-- a model with a fixed turn (a landmark: its front matters) turns with its building, a random one only by its
+		-- own yaw
+		local cframe = if choice.variant.yaw
+			then CFrame.new(foot - Vector3.new(0, drop, 0)) * CFrame.Angles(0, math.rad(choice.yaw), 0)
+			else CFrame.new(foot - Vector3.new(0, drop, 0)) * base.Rotation * CFrame.Angles(
+				0,
+				math.rad(choice.yaw + (slot.ry or 0)),
+				0
+			)
+		local anchor = choice.variant.anchor
+		if anchor then
+			-- 2026-12-16: the model's anchor point (not its box centre) on the slot's foot
+			cframe = cframe * CFrame.new(-anchor[1] * scale, 0, -anchor[2] * scale)
+		end
 		return {
 			template = t.model,
-			-- a model with a fixed turn (a landmark: its front matters) turns with its building, a random one only by
-			-- its own yaw
-			cframe = if choice.variant.yaw
-				then CFrame.new(foot - Vector3.new(0, drop, 0)) * CFrame.Angles(0, math.rad(choice.yaw), 0)
-				else CFrame.new(foot - Vector3.new(0, drop, 0)) * base.Rotation * CFrame.Angles(
-					0,
-					math.rad(choice.yaw + (slot.ry or 0)),
-					0
-				),
+			cframe = cframe,
 			scale = scale,
 			tint = if tint then Color3.fromHex(tint) else nil,
 			paint = if paint and material then { color = Color3.fromHex(paint.color), material = material } else nil,

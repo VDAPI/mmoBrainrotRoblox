@@ -80,8 +80,9 @@
   światła). Bez modelu stoją stare budynki generatora; rojo sourcemap i luau-lsp nie uruchomione.
 - **Miasto R03 (2026-12-16):** karczma, Dom Alchemików, strzelnica, Iglica, Krąg Ćwiczebny, Ogród Świtu, lecznica
   i Stół Wojenny czekają na wgranie (`do_wgrania/miasto-R03`); nieobejrzane w Studio (kolizja liczona z siatek,
-  NPC na podłogach, chowanie `dach_*` w karczmie i u alchemików, światła). Latarnia, sosny i mur z bramą (kit) jeszcze
-  nie wpięte.
+  NPC na podłogach, chowanie `dach_*` w karczmie i u alchemików, światła). Kit R03 (latarnia uliczna, 4 świerki, odcinek muru, baszta, barbakan) wpięty w `Data/Kit`, też czeka
+  na wgranie; niewpięte: słupek i latarnia ścienna, odcinek schodkowy, wieża czworoboczna, rampa (brak gniazd w
+  generatorze), brama dalej 34 w planie (model 1:1 wystaje 3 za wieże generatora).
 
 - **Elity (audyt 2026-12-15):** pierścień i iskry pod elitą, gwiazdki na minimapie, „Więcej ›” w ramce celu, baner Elity
   II i przywódcy stad w łowiskach nieobejrzane w Studio Play (wielkość pierścienia na modelach Tripo, liczba przywódców

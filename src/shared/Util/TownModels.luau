@@ -55,20 +55,6 @@ function TownModels.skip(builds: { any }): { any }
 	return out
 end
 
--- A mesh's name without Import 3D's additions ("_Node", ".001").
-local function clean(name: string): string
-	return (string.gsub(string.gsub(name, "%.%d+$", ""), "_Node$", ""))
-end
-
-local function startsWith(name: string, prefixes: { string }): boolean
-	for _, prefix in prefixes do
-		if string.sub(name, 1, #prefix) == prefix then
-			return true
-		end
-	end
-	return false
-end
-
 -- The building's frame in the world: the map point of the Blender origin, its local -Z the front.
 local function frameOf(model: Town.TownModel, origin: Vector3): CFrame
 	return CFrame.new(origin + Vector3.new(model.x, model.y, model.z)) * CFrame.Angles(0, math.rad(model.rot), 0)
@@ -213,51 +199,7 @@ local function paint(
 	model: Model,
 	colors: { [string]: string }?
 )
-	for _, d in model:GetDescendants() do
-		if not d:IsA("MeshPart") then
-			continue
-		end
-		local name = clean(d.Name)
-		-- Import 3D may keep the object's name only on the "<piece>_Node" Model around its mesh
-		local holder = d.Parent
-		if not string.find(name, "__", 1, true) and holder and holder:IsA("Model") then
-			local node = clean(holder.Name)
-			if string.find(node, "__", 1, true) then
-				name = node
-			end
-		end
-		local found, material = string.match(name, "^(.-)__(%a+)$")
-		local base: string = found or name
-		if startsWith(base, geo.hide) then
-			d:Destroy()
-			continue
-		end
-		if material then
-			local ok, enum = pcall(function()
-				return (Enum.Material :: any)[material]
-			end)
-			if ok and enum then
-				d.Material = enum
-			end
-		end
-		local hex = (colors or geo.colors)[base]
-		if hex then
-			for _, s in d:GetChildren() do
-				if s:IsA("SurfaceAppearance") then
-					s:Destroy()
-				end
-			end
-			d.TextureID = ""
-			d.Color = Color3.fromHex(hex)
-		end
-		local t = geo.transparent[base]
-		if t then
-			d.Transparency = t
-		end
-		if string.find(base, "fuga", 1, true) or material == "Neon" then
-			d.CastShadow = false
-		end
-	end
+	KitAssets.paintNamed(model, colors or geo.colors, geo.hide, geo.transparent)
 end
 
 -- 2026-12-16 (the arena): the statues of a model, cloned from one Blender model per class (Assets.Kit.city), each

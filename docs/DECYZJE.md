@@ -7882,3 +7882,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - lowienie-R02 zamówienia: 3 dziennie u Mistrza Wędkarskiego, tylko z wód, których sięga najlepsza wędka postaci;
   1 darmowa wymiana dziennie; nagroda złoto (cena × liczba × 3, min. 60) i Pył Esencji, bez EXP i bez nowej waluty.
   Uproszczenie: brak przycisku „Pokaż na mapie” w Atlasie (łowiska wybrzeża są jeszcze tylko w danych).
+- **Kit R03 (2026-12-16)** Nowa latarnia, świerki i mur z bramą jako warianty istniejących gniazd `Data/Kit`
+  (`prop:lamp`, `prop:lantern`, `tree:pine`, `wall:segment|tower|gate`), kolory z `Data/KitColors` (malowanie po nazwach
+  siatek wspólne z całymi budynkami), `anchor` wariantu. Brama zostaje 34 w planie, model 1:1 (przejazd 14 się zgadza);
+  odcinek schodkowy, wieża, rampa, słupek i latarnia ścienna czekają na gniazda w generatorze.

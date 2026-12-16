@@ -37,6 +37,9 @@ export type Variant = {
 	-- 2026-12-11: a whole house's plan in kit units (tools/kit/build_houses.py): front width, depth, storeys and the
 	-- door module's middle off the front's middle; Util/KitAssets.closeHouse closes its doorway and fills its inside
 	plan: { w: number, d: number, floors: number, door: number }?,
+	-- 2026-12-16 (miasto R03): the model's point (studs before the fit's scale, x and z off its bottom-centre pivot,
+	-- before the turn) that stands on the slot's foot: a lantern whose box centre is not its post
+	anchor: { number }?,
 }
 
 export type Entry = {
@@ -118,12 +121,14 @@ local BROADLEAF = {
 	v("grass_tree_13", 2, 0.95, 1.1, nil, OAK),
 	v("grass_tree_15", 2, 0.95, 1.1, nil, OAK),
 }
-local CONIFER = {
-	v("grass_tree_08", 3, 0.95, 1.1, nil, PINE),
-	v("grass_tree_10", 3, 0.95, 1.1, nil, PINE),
-	v("grass_tree_11", 2, 0.95, 1.1, nil, PINE),
-	v("grass_tree_12", 2, 0.9, 1.05, nil, PINE),
-}
+-- 2026-12-16 (miasto R03, art/zespol/miasto/sosny v1): the owner's Blender spruces instead of the Yasu conifers, coloured by their mesh names
+-- (Data/KitColors), no leaf tint; the foot of the trunk at the origin, 1.5 studs of it under the ground
+local SPRUCE = {
+	{ model = "common_spruce_01", weight = 4, scale = { 1, 1.15 }, yaw = true, sink = 0.04 },
+	{ model = "common_spruce_02", weight = 2, scale = { 0.9, 1.05 }, yaw = true, sink = 0.04 },
+	{ model = "common_spruceclump_01", weight = 2, scale = { 1, 1.15 }, yaw = true, sink = 0.04 },
+	{ model = "common_deadpine_01", weight = 0.3, scale = { 0.9, 1 }, yaw = true, sink = 0.05 },
+} :: { Variant }
 -- W15: the Duskwood (bor.md A8): the same Yasu trees under dark leaves
 local DARK = "#1E2E1A"
 local MOSS = "#2C3A22"
@@ -199,7 +204,7 @@ Kit.slots = {
 		grass = { v("grass_tree_06", 1, 0.95, 1.05, nil, BIRCH), v("grass_tree_03", 1, 0.95, 1.05, nil, BIRCH) },
 		city = { v("grass_tree_06", 1, 0.75, 0.85, nil, BIRCH) },
 	},
-	["tree:pine"] = { fit = "height", size = 24, grass = CONIFER, city = CONIFER },
+	["tree:pine"] = { fit = "height", size = 24, grass = SPRUCE, city = SPRUCE },
 	-- W15: the Duskwood's species (WorldGen/Flora): gnarled oaks and dark pines, the giant oaks, moss willows by water
 	["tree:gnarledOak"] = { fit = "height", size = 17, forest = FOREST_BROADLEAF },
 	["tree:darkPine"] = { fit = "height", size = 24, forest = FOREST_CONIFER },
@@ -297,7 +302,13 @@ Kit.slots = {
 	["landmark:fountainStatue"] = { fit = "height", size = 6.5, city = { fixed("city_statue_01", 180) } },
 	-- W12 (owner's Tripo models, 2026-10-18): the street lamp, the draw well (city, Meadows farms, villages) and the
 	-- fruit stand in place of the bread stall on the market
-	["prop:lamp"] = { fit = "height", size = 9, default = { v("city_lamp_01", 1, 1, 1) } },
+	-- 2026-12-16 (miasto R03, art/zespol/miasto/latarnia v1): the Blender street lamp, its arm to +X like the
+	-- generator's; its box centre is 0.68 off the post, the post stands on the slot (the generator's post)
+	["prop:lamp"] = {
+		fit = "height",
+		size = 9,
+		default = { { model = "city_streetlamp_01", weight = 1, scale = { 1, 1 }, yaw = false, anchor = { -0.68, 0 } } },
+	},
 	["prop:well"] = { fit = "height", size = 7.6, default = { v("common_well_01", 1, 0.95, 1.05) } },
 	["prop:stallFruit"] = { fit = "height", size = 9, city = { fixed("city_stall_01", 0) } },
 	-- 2026-12-08, the owner's Blender props (docs/wyglad/BLENDER-MAPA.md): the small props every region's generator
@@ -312,7 +323,13 @@ Kit.slots = {
 	-- 2026-12-08 (Studio Play, the Meadows' road lanterns): the imported common_lantern_01 has its arm and lamp to its
 	-- -X (the spec, docs/wyglad/BLENDER-MAPA.md, says +X), so the lamp hung away from the road and 1.7 studs from its
 	-- light: turned half round, it matches Kit.lantern (post at x, lamp, light and anchor at x + 1.1)
-	["prop:lantern"] = { fit = "height", size = 6, default = { fixed("common_lantern_01", 180) } },
+	-- 2026-12-16 (miasto R03): the new street lamp here too (no half turn: its arm is +X), its post on the
+	-- generator's post (the slot's foot is 0.65 towards the lamp: 0.39 off the box centre in model studs)
+	["prop:lantern"] = {
+		fit = "height",
+		size = 6,
+		default = { { model = "city_streetlamp_01", weight = 1, scale = { 1, 1 }, yaw = false, anchor = { 0.39, 0 } } },
+	},
 	-- 2026-12-08: bridges over streams and lava (WorldGen/Structures, MeadowsGen/Water): built 24 / 26 long along their
 	-- X (the deck with its ends), stretched to the crossing; the deck top BRIDGE_DECK over the model's foot
 	["prop:woodBridge"] = { fit = "width", size = 24, default = { fixed("common_woodbridge_01", 0) } },
@@ -421,9 +438,25 @@ Kit.slots = {
 	["house:patrician:3"] = { fit = "width", size = 1, city = { house("city_house_04", 8, 1) } },
 	-- the town wall (TownGen/Structures): a dry piece from the low ground to the merlons (the slot's scale is that
 	-- height) stretched to its length, a corner tower to its merlons, the gatehouse to its full width (34)
-	["wall:segment"] = { fit = "height", size = 1, city = { fixed("city_wall_01", 0) } },
-	["wall:tower"] = { fit = "height", size = 1, city = { fixed("city_tower_01", 0) } },
-	["wall:gate"] = { fit = "width", size = 1, city = { fixed("city_gate_01", 0) } },
+	-- 2026-12-16 (miasto R03, art/zespol/miasto/mur-brama v1): the Blender wall. Its ground line z = 0 on the slot's
+	-- foot (`sink`: the rock foundation under it) and sizes so that on level ground the walkway (model z 16) meets the
+	-- generator's (16.5 over the foot), the round tower and the barbican stand 1:1 (the barbican's passage is the
+	-- generator's 14, its towers reach 3 past the old 34 over the wall's pieces); the collision stays the generator's
+	["wall:segment"] = {
+		fit = "height",
+		size = 1.22,
+		city = { { model = "city_wall_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.103 } },
+	},
+	["wall:tower"] = {
+		fit = "height",
+		size = 1.664,
+		city = { { model = "city_tower_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.052 } },
+	},
+	["wall:gate"] = {
+		fit = "width",
+		size = 1.362,
+		city = { { model = "city_gate_02", weight = 1, scale = { 1, 1 }, yaw = false, sink = 0.044 } },
+	},
 	-- dead trees (WorldGen/Flora): the Duskwood's black dead trees, the Wastes' burnt trees and stumps, Frostpeak's
 	-- frost-killed trees (CC0 Quaternius or Tripo, docs TRIPO-KIT-MIASTO)
 	-- 2026-10-21: Quaternius Stylized Nature MegaKit dead trees (CC0, tools/kit/prepare_kit.py), painted per region
