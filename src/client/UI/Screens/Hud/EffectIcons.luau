@@ -14,7 +14,7 @@
 --   * a target (`Target`): the local player's own bad ones first and big with an amber bar over them, everyone else's
 --     small and dimmed;
 --   * a phone (`FoldGood`): all good ones fold into one green counter "7 ▲"; a tap on it (or on '+N') opens the list
---     under the row (name and time, closes after LIST_CLOSE s or by its x), PC opens it on hover.
+--     under the row (over it with `ListUp`; name and time, closes after LIST_CLOSE s or by its x), PC opens it on hover.
 -- Built once: a fixed pool of SLOTS icons whose few primitive values the 0.25 s clock sets, nothing is rebuilt.
 
 local Players = game:GetService("Players")
@@ -51,6 +51,7 @@ export type Props = {
 	Visible: Fusion.UsedAs<boolean>?,
 	Target: boolean?, -- a target's row: my bad ones first and big, everyone else's small and dimmed
 	FoldGood: Fusion.UsedAs<boolean>?, -- a phone: the good ones fold into one counter
+	ListUp: boolean?, -- the list opens over the row (PC's console: the portrait / target frame is under it)
 }
 
 local TICK = 0.25
@@ -624,7 +625,8 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 	end
 	local list = scope:New("Frame")({
 		Name = "List",
-		Position = UDim2.fromOffset(0, bad + 8),
+		AnchorPoint = if props.ListUp then Vector2.new(0, 1) else Vector2.zero,
+		Position = UDim2.fromOffset(0, if props.ListUp then -8 else bad + 8),
 		Size = UDim2.fromOffset(LIST_W, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Theme.Iron.Surface,

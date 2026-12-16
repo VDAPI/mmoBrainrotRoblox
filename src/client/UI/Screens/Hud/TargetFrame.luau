@@ -732,6 +732,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				Good = TARGET_SMALL,
 				Width = HudZones.CONSOLE.targetEffectsW,
 				Target = true,
+				ListUp = true,
 				Visible = scope:Computed(function(use): boolean
 					local p = use(effectsPlace)
 					return not use(compact) and p ~= nil and p.y < 0

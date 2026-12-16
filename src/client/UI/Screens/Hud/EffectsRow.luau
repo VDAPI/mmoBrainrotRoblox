@@ -47,6 +47,7 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 			Size = spec.bad,
 			Good = spec.good,
 			FoldGood = phone,
+			ListUp = not phone, -- the console's row stands over the portrait
 			Width = scope:Computed(function(use): number
 				local w = use(size).X.Offset
 				if use(longShown) then
