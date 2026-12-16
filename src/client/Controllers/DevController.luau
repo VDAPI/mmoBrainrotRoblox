@@ -1,5 +1,5 @@
 --!strict
--- Dev panel (S23): the window (F2, an overlay that leaves other windows open) and a small gold "DEV" button
+-- Dev panel (S23): the window (F8, an overlay that leaves other windows open) and a small gold "DEV" button
 -- on the HUD, both only for players with the "Admin" attribute (set by AdminService; visibility only, the
 -- server checks every call) while playing.
 
@@ -36,7 +36,7 @@ function DevController.Init(registry)
 		id = "dev",
 		titleKey = "window.dev.title",
 		size = Vector2.new(1000, 700),
-		hotkey = Enum.KeyCode.F2,
+		hotkey = Enum.KeyCode.F8,
 		overlay = true,
 		enabled = DevController.IsAdmin,
 		build = function(s)

@@ -427,7 +427,7 @@ end
 
 -- walka-B (audit walka-reakcje P2): where a drop at the server's point `position` lies, and the chest it flies out of
 -- (nil: no dead monster there, it lands on the point as before). The spot is past the body's edge towards our
--- character, inside the pickup range; drops of one moment near one point fan out.
+-- character, at most Loot.maxShift studs away; drops of one moment near one point fan out.
 local recent: { { at: Vector3, time: number, count: number } } = {}
 local function landingSpot(position: Vector3): (Vector3, Vector3?)
 	local monsters = Workspace:FindFirstChild("Monsters")
@@ -473,7 +473,9 @@ local function landingSpot(position: Vector3): (Vector3, Vector3?)
 	local dir = if flat.Magnitude > 0.1 then flat.Unit else Vector3.new(0, 0, 1)
 	local step = math.ceil(index / 2) * (if index % 2 == 1 then 1 else -1)
 	dir = CFrame.Angles(0, math.rad(LOOT.fan * step), 0):VectorToWorldSpace(dir)
-	return position + dir * (radius + LOOT.gap), chest
+	-- never farther than Loot.maxShift from the server's point: the prompt (range of the look) stays in the server's
+	-- pickup range + tolerance
+	return position + dir * math.min(radius + LOOT.gap, LOOT.maxShift), chest
 end
 
 -- The name on a dark plate framed in the best item's rarity colour (W28; thicker from Unique), with the item's icon.

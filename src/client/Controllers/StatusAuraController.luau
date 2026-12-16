@@ -34,6 +34,7 @@ local CALLOUTS: { [string]: Callout } = {
 	root = { key = "combat.callout.root", color = Color3.fromHex("#B9D98A") },
 }
 
+local STUN_CALLOUT_DELAY = 0.2 -- seconds the stun callout waits for a cast interrupt of the same moment
 local SIMPLE_FROM = 70 -- studs from the camera past which an aura takes its simple look
 
 local VfxController: any
@@ -143,7 +144,22 @@ local function refresh()
 					for kind in hard do
 						if not before[kind] and CombatFxController then
 							local callout = CALLOUTS[kind]
-							CombatFxController.Callout(model, Locale.T(callout.key), callout.color, callout.sound)
+							if kind == "stun" then
+								-- a stun that broke a cast says so once ("Interrupted" + glass, CombatFxController):
+								-- wait a moment for its "teleCancel" (the two may arrive in either order)
+								task.delay(STUN_CALLOUT_DELAY, function()
+									if model.Parent and not CombatFxController.InterruptedRecently(model) then
+										CombatFxController.Callout(
+											model,
+											Locale.T(callout.key),
+											callout.color,
+											callout.sound
+										)
+									end
+								end)
+							else
+								CombatFxController.Callout(model, Locale.T(callout.key), callout.color, callout.sound)
+							end
 						end
 					end
 					controls[model] = hard

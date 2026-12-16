@@ -7250,3 +7250,7 @@
 - scalenie: HP ×0,7 zwykłych potworów (walka-E) skraca fale goblinów Grimroka (lochy-R01): 2 graczy z umiejętnościami
   ~5,9 min wobec pasma 6–8; wiersz `S134.grimrok.skills2` tylko w raporcie do decyzji pakietu balansu.
 - scalenie: Mistrz Wędkarz po drugiej stronie chaty Wita (obrót 15 → −35) (jego tabliczka stała za tabliczką Wita, `npcplates.spec`).
+- scalenie (recenzja): przerwanie castu = jeden napis i dźwięk (pasek „Przerwano” albo napis nad potworem, bez
+  „Ogłuszony!” + hit.crit tej chwili); przy winiecie niskiego HP brak brzegów ciosu; worek łupu najwyżej
+  `Config.Loot.maxShift` (3,5) od punktu serwera; karta śmierci ma własny bufor (DeathService), martwe
+  `FightLogService.LastHits` usunięte; panel dev F8 (F2 = `target_party1`).

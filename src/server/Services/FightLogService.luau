@@ -12,7 +12,7 @@
 -- walka-C (owner 2026-12-15, audit walka-liczby P8): every other fight too: a blow of / on an ordinary monster outside
 -- those fights opens the player's own "field" fight (his row only), which ends Config.FightLog.fieldIdle s after its
 -- last blow ("done") or at his death ("death"). Every summary carries the player's last blows taken in it (`hits`,
--- Logic/LastHits); FightLogService.LastHits(player, n) gives the same list to the death card (the death lane).
+-- Logic/LastHits). The death card keeps its own ring (DeathService, Logic/DeathRecap: kinds, tips, the finisher).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -233,15 +233,6 @@ local function dropFor(entry: Entry, player: Player, drops: { [Player]: { DropIt
 		end
 	end
 	return FightStats.dropView(drops[player], others, Rarities.LEGENDARY)
-end
-
--- walka-C: the last `n` blows `player` took (oldest first), for the death card; [] when none.
-function FightLogService.LastHits(player: Player, n: number?): { LastHits.View }
-	local ring = hitsOf[player]
-	if not ring then
-		return {}
-	end
-	return LastHits.view(LastHits.last(ring, n or CFG.lastHits), os.clock())
 end
 
 -- Ends a fight and sends every participant still in the game the table of his party (when worth it).

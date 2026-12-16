@@ -456,8 +456,18 @@ local Config = {
 	-- walka-B (audit walka-reakcje P2, P7): a new drop flies out of the dead monster's body (Loot.flySeconds s, an arc
 	-- Loot.arc studs high) to a spot just past its edge (Loot.gap studs) towards us, several drops of one moment in a fan
 	-- (Loot.fan degrees apart, within Loot.fanWindow s and Loot.fanNear studs); E picks up to Loot.gatherMax drops in
-	-- range at once. Looks only: the server's pickup point and range stay.
-	Loot = { flySeconds = 0.45, arc = 2.5, gap = 1.2, fan = 28, fanWindow = 0.4, fanNear = 3, gatherMax = 6 },
+	-- range at once. Looks only: the server's pickup point and range stay. The spot is at most Loot.maxShift studs from
+	-- the server's point, so a prompt in range of the look is always within LootService's range + tolerance (12 + 4).
+	Loot = {
+		flySeconds = 0.45,
+		arc = 2.5,
+		gap = 1.2,
+		fan = 28,
+		fanWindow = 0.4,
+		fanNear = 3,
+		gatherMax = 6,
+		maxShift = 3.5,
+	},
 	DefaultCapacity = 20, -- inventory slots without a backpack item
 
 	-- Live monsters allowed on one server (spawners stop when reached).

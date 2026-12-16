@@ -2284,13 +2284,13 @@ local function monsterHitsPlayer(
 	style: string?,
 	delivery: string?,
 	big: boolean?
-)
+): number
 	if not playerAlive(player) then
-		return
+		return 0
 	end
 	local _, defender = playerCombat(player)
 	if not defender then
-		return
+		return 0
 	end
 	local regular = baseParams.canDodge ~= false
 	local params = table.clone(baseParams)
@@ -2369,6 +2369,7 @@ local function monsterHitsPlayer(
 	else
 		ResourceService.MarkCombat(player)
 	end
+	return taken
 end
 
 -- S159: a regular ranged blow flies as a real projectile (Data/HazardPatterns `regular`): aimed at where the target
@@ -2799,7 +2800,7 @@ local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Abilit
 					hit.multiplier = (hit.multiplier or 1) * mul
 				end
 			end
-			monsterHitsPlayer(
+			local taken = monsterHitsPlayer(
 				monster,
 				player,
 				hit,
@@ -2807,7 +2808,10 @@ local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Abilit
 				ability.delivery,
 				BossMechanics.isAvoidable(ability :: any) or ability.lethal == true or monster.isBoss == true
 			)
-			monsterStatus(monster, ability, player)
+			-- the ability's status only on a blow that landed (not dodged, blocked or absorbed in full)
+			if taken > 0 then
+				monsterStatus(monster, ability, player)
+			end
 		end
 	end
 	for i, zone in redZones do

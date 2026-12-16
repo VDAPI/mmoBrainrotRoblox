@@ -581,6 +581,9 @@ local function onWait(player: Player): (boolean, string?)
 	if state.cleric == nil then
 		return false, "death.error.noCleric"
 	end
+	if state.waiting then
+		return true, nil -- the wait extends the deadline once, not on every press
+	end
 	state.waiting = true
 	state.chosen = nil
 	state.deadline = math.max(state.deadline, Workspace:GetServerTimeNow() + RECAP.waitSeconds)

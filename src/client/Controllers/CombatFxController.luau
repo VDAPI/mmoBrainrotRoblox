@@ -1988,7 +1988,11 @@ end
 
 -- walka-telegrafy P1 (2026-12-15): a monster's cast broken by a stun ("teleCancel" with `ip`): its circle shatters
 -- (pale shards instead of the blow), "Interrupted!" over it, a glass sound, a flinch, and its cast bar flashes.
+-- One word and one sound: with a cast bar the bar's "Interrupted" stands alone (no word over the monster), and the
+-- stun callout of that moment stays quiet (StatusAuraController asks InterruptedRecently).
 local SHARD_COLOR = Color3.fromHex("#F4EEE0")
+local INTERRUPT_QUIET = 0.6 -- seconds around an interrupt in which the stun callout of its caster stays quiet
+local interruptedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local function interruptCast(event: { [string]: any })
 	if type(event.e) == "string" and type(event.a) == "string" then
 		GroundTelegraph.cancel(`{event.e}|{event.a}`, true)
@@ -2000,8 +2004,10 @@ local function interruptCast(event: { [string]: any })
 		Library.rockBurst(area.Position, radius, 0.6, SHARD_COLOR, {})
 	end
 	if caster then
-		BossCastBar.interrupt(caster)
-		MonsterCue.interrupt(caster)
+		interruptedAt[caster] = os.clock()
+		if not BossCastBar.interrupt(caster) then
+			MonsterCue.interrupt(caster)
+		end
 		SfxController.Play("combat.interrupt", caster, "party", sourceOf(caster))
 		AnimationController.MonsterHit(caster, nil)
 	end
@@ -2266,6 +2272,10 @@ local function edgeBandsReady()
 end
 
 local function hurtEdge(edge: HitFeel.Edge, from: Vector3?)
+	-- under 25 % HP the low health vignette is the one pain layer (Hud/LowHpVignette): no edges on top of it
+	if player:GetAttribute("LowHpPain") == true then
+		return
+	end
 	edgeBandsReady()
 	-- the blow's side on the screen: the attacker in the camera's frame (right / left, in front = top, behind = bottom)
 	local weights = { left = 0, right = 0, top = 0, bottom = 0 }
@@ -2734,6 +2744,12 @@ function CombatFxController.Callout(model: Model, text: string, color: Color3, s
 		numberSize(DamageNumbers.calloutSize),
 		{ rise = 2, pop = 1.3, heavy = true, sheen = true }
 	)
+end
+
+-- Whether a stun broke `model`'s cast just now ("teleCancel" with `ip`): its stun callout stays quiet then.
+function CombatFxController.InterruptedRecently(model: Model): boolean
+	local at = interruptedAt[model]
+	return at ~= nil and os.clock() - at <= INTERRUPT_QUIET
 end
 
 -- Admin /anim (S22): plays a weapon's attack on our own character (no target, no damage). S110: `model` (an AnimLab

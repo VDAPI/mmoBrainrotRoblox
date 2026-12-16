@@ -667,7 +667,7 @@ function WindowManager.Start()
 		if gameProcessed or not hotkeysEnabled or modalScope then
 			return
 		end
-		-- Overlay keys first (the dev panel's F2 wins over a player's own binding of F2).
+		-- Overlay keys first (the dev panel's F8 wins over a player's own binding of F8).
 		for id, def in defs do
 			if def.overlay and def.hotkey == input.KeyCode and (def.enabled == nil or def.enabled()) then
 				WindowManager.Toggle(id)

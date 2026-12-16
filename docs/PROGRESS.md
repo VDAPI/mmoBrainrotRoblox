@@ -14,7 +14,7 @@
 
 **Co gra ma (system → gdzie):**
 - Rdzeń: konta z 3 postaciami, ProfileStore z migracjami, serwisy z loaderem, remote z typami i limitami
-  (`Net/Definitions`), panel admina F2 (`Data/AdminCommands`, `src/server/Admin`).
+  (`Net/Definitions`), panel admina F8 (`Data/AdminCommands`, `src/server/Admin`).
 - Świat: miasto Vaelthorn z porami roku (S105), Łąki i 4 regiony (Bór/Duskwood, Pustkowia/Ashen, Mroźne Szczyty/Frostpeak
   + Vaelgrath) z generatorami terenu (`Logic/WorldGen`, `docs/SILNIKI.md`), jaskinie (`Data/CaveShapes`), portale,
   mapa świata z prowadzeniem, 11 kryjówek Elit II (S134i).

@@ -1232,14 +1232,21 @@ function MonsterService.Start()
 	end)
 	RunService.Heartbeat:Connect(tick)
 	-- walka-ai P7: healing a player draws the attention of the monsters fighting that player (Temperaments.RULES
-	-- healThreat per HP healed; one pass over the living monsters per heal, no new loop per frame)
+	-- healThreat per HP healed; per heal only the monsters near the healed player (EntityService grid, within
+	-- Config.EffectRadius) with that player on their threat list, no new loop per frame)
 	ResourceService.Healed:Connect(function(target: Player, amount: number, source: Player?, kind: string?)
 		if kind ~= "heal" or not source or source == target or amount <= 0 then
 			return
 		end
+		local targetEntity = EntityService.GetPlayerEntity(target)
+		local at = if targetEntity then EntityService.Position(targetEntity) else nil
+		if not at then
+			return
+		end
 		local threat = amount * Temperaments.RULES.healThreat
-		for _, monster in monsters do
-			if monster.threat[target] ~= nil and monster:IsAlive() and monster.state ~= "return" then
+		for _, entity in EntityService.QueryMonsters(at, Config.EffectRadius) do
+			local monster = entity.monster
+			if monster and monster.threat[target] ~= nil and monster:IsAlive() and monster.state ~= "return" then
 				monster:AddThreat(source, threat)
 			end
 		end

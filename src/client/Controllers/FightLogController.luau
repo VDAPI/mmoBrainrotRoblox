@@ -61,7 +61,10 @@ local function onSummary(raw: any)
 	if not summary then
 		return
 	end
-	local list = table.clone(Fusion.peek(FightLogController.Recent))
+	local before = Fusion.peek(FightLogController.Recent)
+	-- the fight the window shows now, kept by reference through the trimming below
+	local shown = before[Fusion.peek(FightLogController.Selected)]
+	local list = table.clone(before)
 	table.insert(list, 1, summary)
 	-- walka-C: the field fights and the big ones each keep their own count
 	local field, big = 0, 0
@@ -83,7 +86,7 @@ local function onSummary(raw: any)
 	FightLogController.Recent:set(list)
 	-- walka-C: a field fight does not pull the open window away from the fight it shows
 	if summary.kind == "field" then
-		FightLogController.Selected:set(math.min(Fusion.peek(FightLogController.Selected) + 1, #list))
+		FightLogController.Selected:set(if shown then table.find(list, shown) or 1 else 1)
 	else
 		FightLogController.Selected:set(1)
 	end

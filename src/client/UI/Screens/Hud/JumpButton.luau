@@ -43,21 +43,35 @@ local function hideRobloxJump(scope: Scope, hidden: Fusion.Computed<boolean>)
 		end)
 		apply(button)
 	end
-	local function findIn(gui: Instance)
-		local frame = gui:FindFirstChild("TouchControlFrame")
-		local button = frame and frame:FindFirstChild("JumpButton")
+	-- the frame's JumpButton now or when it comes (the button can come after the frame)
+	local function watchFrame(frame: Instance)
+		local button = frame:FindFirstChild("JumpButton")
 		if button then
 			hook(button)
-		elseif frame then
-			table.insert(
-				scope,
-				frame.ChildAdded:Connect(function(child)
-					if child.Name == "JumpButton" then
-						hook(child)
-					end
-				end)
-			)
 		end
+		table.insert(
+			scope,
+			frame.ChildAdded:Connect(function(child)
+				if child.Name == "JumpButton" then
+					hook(child)
+				end
+			end)
+		)
+	end
+	-- the TouchGui's TouchControlFrame now or when it comes (the frame can come after the TouchGui)
+	local function findIn(gui: Instance)
+		local frame = gui:FindFirstChild("TouchControlFrame")
+		if frame then
+			watchFrame(frame)
+		end
+		table.insert(
+			scope,
+			gui.ChildAdded:Connect(function(child)
+				if child.Name == "TouchControlFrame" then
+					watchFrame(child)
+				end
+			end)
+		)
 	end
 	local playerGui = player:FindFirstChildOfClass("PlayerGui")
 	if not playerGui then
@@ -71,8 +85,7 @@ local function hideRobloxJump(scope: Scope, hidden: Fusion.Computed<boolean>)
 		scope,
 		playerGui.ChildAdded:Connect(function(child)
 			if child.Name == "TouchGui" then
-				-- its frame and button come a moment later
-				task.defer(findIn, child)
+				findIn(child) -- its frame and button may come a moment later: watched by findIn
 			end
 		end)
 	)

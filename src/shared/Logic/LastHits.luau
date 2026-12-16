@@ -1,7 +1,7 @@
 --!strict
 -- walka-C (owner 2026-12-15, audit walka-liczby P8, SPOJNE 10): the last blows a player took, kept in a small ring on
--- the server (FightLogService.LastHits). The fight log's "Last hits" tab and the death card ("Pokonał cię…", the
--- death lane) read the same list. Pure.
+-- the server (FightLogService), for the fight log's "Last hits" tab. The death card reads DeathService's own ring
+-- (Logic/DeathRecap). Pure.
 --   who: the attacker's name key (a monster) or name (a player), nil for damage over time
 --   dot: the kind of damage over time ("burn", "poison", "bleed") or nil
 --   amount: health lost; hp: health left right after; at: os.clock() of the blow

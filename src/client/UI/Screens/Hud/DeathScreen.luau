@@ -235,11 +235,12 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		end
 	end
 
-	-- Keys 1 / 2 while the screen shows (local to this screen, not Keybinds actions).
+	-- Keys 1 / 2 once the choice phase begins (local to this screen, not Keybinds actions); during the countdown only
+	-- a click picks a place, so a skill key pressed in the fight a moment before death never picks one.
 	table.insert(
 		scope,
 		UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
-			if processed or not Fusion.peek(shown) then
+			if processed or not Fusion.peek(shown) or not Fusion.peek(choosing) then
 				return
 			end
 			if input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.KeypadOne then

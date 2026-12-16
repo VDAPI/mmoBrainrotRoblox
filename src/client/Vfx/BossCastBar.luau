@@ -277,10 +277,11 @@ function BossCastBar.banner(text: string, color: Color3, seconds: number)
 end
 
 -- walka-telegrafy P2: a stun broke the caster's cast: its bar fills red, reads "Interrupted", shakes and goes.
-function BossCastBar.interrupt(caster: Model)
+-- Returns whether the caster had a bar (then the bar is the one "Interrupted" word, CombatFxController).
+function BossCastBar.interrupt(caster: Model): boolean
 	local bar = bars[caster]
 	if not bar then
-		return
+		return false
 	end
 	bar.broken = true
 	bar.start = Clock.now()
@@ -291,6 +292,7 @@ function BossCastBar.interrupt(caster: Model)
 	bar.stroke.Color = BROKEN
 	bar.stroke.Transparency = 0
 	run()
+	return true
 end
 
 -- Drops the bar of a caster (it died, the cast was cancelled).

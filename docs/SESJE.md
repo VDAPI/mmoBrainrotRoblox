@@ -17136,3 +17136,8 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Poprawki bramki: typy luau-lsp (CoinService, CombatService, SkillService, Dice), selene (GuildService, trade.spec),
   `LootController` (`bodyAt` walka-B obok `chest` skrzyni bossa), `DeathScreen` (`hasCard` = karta zabójcy), textcaps D
   (`effect.fromSkill`), `Areas/meadows` (miejsce Mistrza Wędkarza), `Balance.S134_REPORT` (Grimrok 2 graczy).
+- Poprawki recenzji: CombatFxController (brzegi przy LowHpPain, jeden napis przerwania, `InterruptedRecently`),
+  StatusAuraController (callout ogłuszenia czeka 0,2 s), BossCastBar, LootController + `Config.Loot.maxShift`,
+  FightLogService/LastHits, CombatService (status zdolności tylko przy `taken > 0`), MonsterService (groźba za leczenie z
+  siatki EntityService), DeathService (DeathWait raz), DeathScreen (1/2 dopiero w fazie wyboru), JumpButton
+  (TouchGui.ChildAdded), FightLogController (zaznaczenie po referencji), DevController (F8).
