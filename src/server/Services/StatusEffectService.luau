@@ -133,7 +133,7 @@ local PUBLISH_INTERVAL = 1
 -- S63: publication state per entity id: refresh waiting, last publish (server time), last text per model.
 local pending: { [string]: boolean } = {}
 local lastPublish: { [string]: number } = {}
-local lastEncoded: { [string]: { model: Instance, text: string?, sources: string? } } = {}
+local lastEncoded: { [string]: { model: Instance, text: string?, sources: string?, from: string? } } = {}
 
 local function forget(id: string)
 	effects[id] = nil
@@ -167,6 +167,7 @@ local function publish(entity: any)
 	local list = effects[id]
 	local listed: { EffectStack.Listed } = {}
 	local sourced: { EffectStack.Sourced } = {}
+	local origins: { EffectStack.Origin } = {}
 	if list then
 		local combined: { [string]: number } = {}
 		for _, effect in list do
@@ -185,15 +186,24 @@ local function publish(entity: any)
 				{ kind = effect.kind, expiresAt = effect.expiresAt, value = value, stacks = effect.stacks }
 			)
 			table.insert(sourced, { kind = effect.kind, expiresAt = effect.expiresAt, skillId = effect.skillId })
+			table.insert(origins, {
+				kind = effect.kind,
+				expiresAt = effect.expiresAt,
+				appliedAt = effect.appliedAt,
+				sourceKey = effect.sourceKey,
+			})
 		end
 	end
 	local text = EffectStack.encode(listed, t)
 	local sources = EffectStack.encodeSources(sourced, t)
+	local from = EffectStack.encodeFrom(origins, t)
 	local last = lastEncoded[id]
-	if last and last.model == model and last.text == text and last.sources == sources then
+	if last and last.model == model and last.text == text and last.sources == sources and last.from == from then
 		return
 	end
-	lastEncoded[id] = { model = model, text = text, sources = sources }
+	lastEncoded[id] = { model = model, text = text, sources = sources, from = from }
+	-- HUD R02 efekty: who applied each kind and when, before the list (the icons read both on the list's change)
+	model:SetAttribute("EffectFrom", from)
 	-- owner 2026-12-07: the skills behind the kinds first, so the client's aura picks its look with the new list
 	model:SetAttribute("EffectSources", sources)
 	model:SetAttribute("Effects", text)

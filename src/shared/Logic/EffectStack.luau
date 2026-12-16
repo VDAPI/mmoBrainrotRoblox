@@ -433,6 +433,75 @@ function EffectStack.decodeSources(raw: any): { [string]: string }
 	return out
 end
 
+-- HUD R02 efekty (the effect tooltip's "from whom", the target's own effects first, the icon's time wipe): the model
+-- attribute "EffectFrom" gives each shown kind its start and who applied it, "kind:startedAt:src,src" joined by ";",
+-- sorted by kind. `startedAt` is the (re)application time of the entry that ends last (the wipe's whole = its end
+-- minus it); the sources are the distinct source keys of the kind's active entries ("p<userId>" or "env"), sorted, at
+-- most FROM_MAX. nil when nothing is active.
+export type Origin = { kind: string, expiresAt: number, appliedAt: number, sourceKey: string }
+export type From = { startedAt: number, from: { string } }
+
+EffectStack.FROM_MAX = 4
+
+function EffectStack.encodeFrom(list: { Origin }, now: number): string?
+	local last: { [string]: Origin } = {}
+	local keys: { [string]: { [string]: boolean } } = {}
+	local kinds: { string } = {}
+	for _, effect in list do
+		if effect.expiresAt > now and string.match(effect.kind, "^%a+$") then
+			local held = last[effect.kind]
+			if held == nil then
+				table.insert(kinds, effect.kind)
+				last[effect.kind] = effect
+				keys[effect.kind] = {}
+			elseif effect.expiresAt > held.expiresAt then
+				last[effect.kind] = effect
+			end
+			if string.match(effect.sourceKey, "^%w+$") then
+				keys[effect.kind][effect.sourceKey] = true
+			end
+		end
+	end
+	if #kinds == 0 then
+		return nil
+	end
+	table.sort(kinds)
+	local parts = table.create(#kinds)
+	for _, kind in kinds do
+		local from = {}
+		for key in keys[kind] do
+			table.insert(from, key)
+		end
+		table.sort(from)
+		if #from > EffectStack.FROM_MAX then
+			from = table.move(from, 1, EffectStack.FROM_MAX, 1, {})
+		end
+		local started = math.floor(last[kind].appliedAt * 10) / 10
+		table.insert(parts, `{kind}:{started}:{table.concat(from, ",")}`)
+	end
+	return table.concat(parts, ";")
+end
+
+-- Each kind's start and sources from "EffectFrom" (malformed parts are skipped).
+function EffectStack.decodeFrom(raw: any): { [string]: From }
+	local out: { [string]: From } = {}
+	if type(raw) ~= "string" then
+		return out
+	end
+	for part in string.gmatch(raw, "[^;]+") do
+		local kind, started, list = string.match(part, "^(%a+):([%d%.]+):([%w,]*)$")
+		local at = tonumber(started)
+		if kind and at then
+			local from = {}
+			for key in string.gmatch(list :: string, "[^,]+") do
+				table.insert(from, key)
+			end
+			out[kind] = { startedAt = at, from = from }
+		end
+	end
+	return out
+end
+
 -- S80: stacks of the shown entry of `kind` in the attribute (1 when the text has no count, 0 without the kind):
 -- Arcane Charges on the skill bar, the tooltip and the orbs around the mage.
 function EffectStack.stacksOf(raw: any, kind: string, now: number): number
