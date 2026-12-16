@@ -1113,6 +1113,8 @@ local SkillVfx: { [string]: Entry } = {
 		castFx = { "sgcLightRayCast" },
 		releaseFx = { "sgcLightRayShot" },
 		impact = { "sgcFlare", "sgcLightRayHit", "sgcEmbers" },
+		-- Kapłan A (pakiet B): a tick of the ray held as a beam (Zenith; VfxController draws it from the event)
+		extras = { zenith = { "sgcZenithBeam", "sgcZenithJump" } },
 		tex = { projectile = "beamHoly" },
 		flash = 1.4,
 		size = 0.5,

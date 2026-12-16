@@ -112,6 +112,22 @@ return table.freeze({
 		cdrSec = 0.5,
 		cdrMax = 3,
 	}),
+	-- Cleric A (Slayer, Sun road, pakiet B, Logic/Sun). The node numbers are breakpoint fields of modify nodes
+	-- (pierceMarked, centerOnTarget, selfRing, rampSameTarget, beam); these are the shared rules around them:
+	-- pierceWidth = the half width (studs) of the line behind a pierced marked target; rampWindow = seconds without a hit
+	-- on the same target before Scorch's ramp starts over; a Zenith beam (lightRay held as a beam) ticks every
+	-- beamInterval s for at most beamDuration s, each tick dealing beamTick x the skill's dmg (x the growth), draining
+	-- beamDrain % of max mana (Logic/Skills.drain), each jump beamJumpPct % of the tick; a beam let go before its first
+	-- tick still lands it (beamMinHold = one tick).
+	SUN = table.freeze({
+		pierceWidth = 3,
+		rampWindow = 8,
+		beamInterval = 0.5,
+		beamDuration = 6,
+		beamTick = 0.25,
+		beamDrain = 0.6,
+		beamJumpPct = 50,
+	}),
 	-- S141 (DESIGN-18 §6.1): the ice school's chill (Logic/Chill). With Winter's Grip (hook chillFreeze = the freeze's
 	-- seconds) every main ice hit of the player on a slowed, not frozen enemy adds a stack to the player's chill counter
 	-- on it (one entry per target, StatusEffectService skillId `key`, refreshed for `counter` s); at `threshold` stacks
