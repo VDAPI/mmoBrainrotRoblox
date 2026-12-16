@@ -1979,7 +1979,7 @@ end
 -- game its layered layers (their own textures, one WrapLayer order after another from LayeredLooks.ORDER) and the
 -- kit's rigid pieces; on a preview or a rigid figure (no layered clothing fits there) every piece of the kit, the
 -- layers cut by body part. Each piece is welded where it stood on body B at rest, grown with its part (the sliders).
--- The lit gem: a Neon ball with a PointLight.
+-- The lit gem: a Neon ball with a PointLight (R04: Neon only when the glow has no light).
 local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
 	local def = OutfitsB.outfits[id]
 	local kit = BodyB.kit(id)
@@ -2064,12 +2064,15 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean)
 		if ball then
 			ball.Name = "OutfitGlow"
 			ball.Transparency = 0.35
-			local light = Instance.new("PointLight")
-			light.Color = Color3.fromHex(glow.light)
-			light.Range = glow.range
-			light.Brightness = glow.brightness
-			light.Shadows = false
-			light.Parent = ball
+			-- postac R04: a glow without `light` is Neon only (the Ashen Archmage's embers)
+			if glow.light then
+				local light = Instance.new("PointLight")
+				light.Color = Color3.fromHex(glow.light)
+				light.Range = glow.range or 0
+				light.Brightness = glow.brightness or 0
+				light.Shadows = false
+				light.Parent = ball
+			end
 			local swing = glow.swing
 			if swing then
 				for _, child in ball:GetChildren() do

@@ -1,8 +1,8 @@
 {
-  "counts": {"areas":36,"arena":28,"blessings":25,"bonuses":63,"bosses":4,"caves":12,"classes":4,"classlooks":16,"cosmetics":247,"crafting":567,"elements":4,"fish":6,"gather":16,"icons":91,"items":1053,"maps":21,"mapsearch":193,"mechanics":100,"monsters":50,"mounts":25,"npcs":76,"portals":46,"premium":23,"progression":100,"quests":116,"rankings":11,"rarities":5,"recipes":57,"search":1616,"shops":16,"skills":151,"stats":39,"titles":184,"upgrade":35},
-  "dataCommit": "bea0acb6",
-  "dataDate": "2026-12-16T20:16:55+00:00",
-  "dataHash": "6c8472c3",
+  "counts": {"areas":36,"arena":28,"blessings":25,"bonuses":63,"bosses":4,"caves":12,"classes":4,"classlooks":16,"cosmetics":251,"crafting":567,"elements":4,"fish":6,"gather":16,"icons":91,"items":1053,"maps":21,"mapsearch":193,"mechanics":100,"monsters":50,"mounts":25,"npcs":76,"portals":46,"premium":23,"progression":100,"quests":116,"rankings":11,"rarities":5,"recipes":57,"search":1616,"shops":16,"skills":151,"stats":39,"titles":184,"upgrade":35},
+  "dataCommit": "5b0ef2732",
+  "dataDate": "2026-12-16T21:21:10+00:00",
+  "dataHash": "2260c697",
   "features": {"areaProfiles":true,"arena":true,"fightSim":true,"itemIconAtlas":true,"itemIcons":true,"itemValue":true,"leaderboards":true,"scheduledEvents":true,"sideQuests":true,"skillMotions":true,"tooltipModel":true,"worldEvents":true},
   "rolls": 100000,
   "schemaVersion": 1

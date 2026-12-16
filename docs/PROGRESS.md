@@ -67,10 +67,16 @@
   strojów (emoji).
 
 - **4 stroje R03 na ciele B (postac R03, 2026-12-16):** Rycerz Zmierzchu, Mag Szronu, Zakon Lampy, Łowca Nocy w kodzie;
-  paczka `do_wgrania/postac-R03` (`LISTA.md`) czeka na wgranie, do tego czasu wyglądają jak zestaw klasy. Nieobejrzane
+  paczka `do_wgrania/postac-R03` (`LISTA.md`) wgrana przez właściciela (2026-12-16, „wszystko się zaimportowało”). Nieobejrzane
   w Studio: kołysanie latarni i końców chusty (`ClothController`), pozycje świateł, dopasowanie warstw. Peleryny bez
   pochylania (warstwowe); końce chusty Łowcy mogą wchodzić w długie fryzury z tyłu (bez ukrywania włosów); chusta nie
   jest osobnym elementem garderoby; brak ikon garderoby (emoji).
+
+- **4 stroje R04 na ciele B (postac R04, 2026-12-16):** Najemnik Północy, Popielny Arcymag, Wyrocznia, Wydmowy Biegacz
+  w kodzie; paczka `do_wgrania/postac-R04` (`LISTA.md`, import po jednym stroju) czeka na wgranie. Nieobejrzane w
+  Studio: koniec zawoju (`swing` na głowie), łeb wilka jako część sztywna, maska Arcymaga a grzywki (włosy nie są
+  chowane), Neon kamienia księgi na udzie (księga w warstwie idzie w 61% z udem). Welony Wyroczni bez łańcucha kości
+  (jedna płyta z tułowiem jak peleryny); buty Najemnika 8 punktów poza klatką (między łydkami i podeszwa, do 0,137).
 
 - **HUD R02 (przebudowa HUD i okien, 2026-12-16):** całość nieobejrzana w Studio / emulatorze telefonu (portret i cel PC w lewym
   górnym rogu od 2026-12-16, „Układ HUD”, łuki i skok telefonu ze strażnikiem skoku Robloxa, dymek po przytrzymaniu, tarcze zegara na okrągłych

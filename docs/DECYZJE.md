@@ -8041,3 +8041,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Lecznicy i Domu Kompanii. NPC ze `floor` w punkcie modelu: promień od podłogi + 3 (Selma na podeście). Audyt
   niewidzialnych pomija `Collide` (kolizja modeli) i `Barrier` (bariery bram).
 - 2026-12-16 (miasto R06, poprawki): mniejszy Staw Maga zostawia miejsce na 6 sadów więcej (52, `cityseason`).
+- 2026-12-16 (postac R04): Popielny Arcymag i Wyrocznia po 1500 Odłamków (najdroższe stroje klasy, jak najdroższe
+  warianty wzorca), Najemnik i Biegacz 1300. Kolory zastępcze dobrane tak, żeby `outfitcolors` (≥ 40) przechodził
+  (Najemnik `gilt` miedź #A85A32).
+- 2026-12-16 (postac R04): zawój i czepiec Wyroczni chowają włosy istniejącym `OutfitsB.hood`; maska Arcymaga nie
+  (sztywna na Head, możliwa kolizja z grzywką, do przeglądu). Łeb wilka Najemnika wycięty z płaszcza (`extract.box`)
+  jako sztywny na UpperTorso; toporek i nóż zostają w warstwie Pas (0 punktów poza klatką).
+- 2026-12-16 (postac R04): welony Wyroczni (łańcuch Cape→Cape2→Cape3) w warstwie luźnej idą w całości na UpperTorso
+  (warstwowe nie mają własnych kości), łuk Biegacza `pin` na UpperTorso, Neon kamienia księgi na RightUpperLeg (nie
+  LowerTorso jak w WPISY: księga ma 61% wagi uda). Glow bez `light` = sam Neon (Arcymag).
+- 2026-12-16 (integracja postac R04): bramka `luau-lsp` pada na `main` od e0bd2eb99 (miasto R06, swiat S1: 3071 błędów
+  w `TownTerrain`, `RegionTerrain`, `Data/Town`, `Npcs`); integracja nie dodaje żadnego, reszta `check` przechodzi.
+  Poprawione tylko błędy selene, które blokowały krok wcześniej (`passterrain.spec` assert, 2 nieużywane funkcje).

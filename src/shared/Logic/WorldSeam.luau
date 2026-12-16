@@ -56,7 +56,7 @@ local function neighbours(mapId: string, on: boolean): { Square }
 end
 
 -- Strict overlap of two world rectangles (touching edges do not overlap).
-local function overlaps(ax1: number, az1: number, ax2: number, az2: number, sq: Square): boolean
+local function _overlaps(ax1: number, az1: number, ax2: number, az2: number, sq: Square): boolean
 	return ax1 < sq.x + sq.half and ax2 > sq.x - sq.half and az1 < sq.z + sq.half and az2 > sq.z - sq.half
 end
 

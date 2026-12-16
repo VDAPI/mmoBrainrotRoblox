@@ -1,6 +1,6 @@
 # Obszar: garderoba i stroje postaci (`postac`)
 
-Wątek (Producent): „Przebuduj garderobę i stroje postaci” · start 2026-12-15 · stan: R03 zintegrowane 2026-12-16 (R01–R03 ocenione: wszystko 100), paczka `postac-R03` czeka na wgranie
+Wątek (Producent): „Przebuduj garderobę i stroje postaci” · start 2026-12-15 · stan: R04 zintegrowane 2026-12-16 (R01–R04 ocenione: wszystko 100), paczka `postac-R03` wgrana, `postac-R04` czeka na wgranie
 Plan dla właściciela: https://claude.ai/artifact/CyqNLuEkjyBv9atAgJ9338
 
 ## Cel
@@ -48,14 +48,14 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 | `postac.astrolog` | modelarz-postaci | `tools/postac/stroje/astrolog*.py`; `zespol/postac/astrolog-v4` | v4 | 4.0 | **zaakceptowane 100** (R01); zintegrowane na B v3 2026-12-16 (`outfit_b_astrolog`) |
 | `postac.kaplan_switu` | modelarz-postaci | `tools/postac/stroje/kaplan_switu*.py`; `zespol/postac/kaplan_switu-v4` | v4 | 3.8 | **zaakceptowane 100** (R02); zintegrowane 2026-12-16 (`outfit_b_kaplan_switu`) |
 | `postac.straznik_lasu` | modelarz-postaci | `tools/postac/stroje/straznik_lasu*.py`; `zespol/postac/straznik_lasu-v3` | v3 | – | **zaakceptowane 100** (R02); zintegrowane 2026-12-16 (`outfit_b_straznik_lasu`) |
-| `postac.rycerz_zmierzchu` | modelarz-postaci | `tools/postac/stroje/rycerz_zmierzchu*.py`; `zespol/postac/rycerz_zmierzchu-v5` | v5 | 4.0 (v2 4.0, v3 3.8, v4 3.6) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` czeka na wgranie |
-| `postac.mag_szronu` | modelarz-postaci | `tools/postac/stroje/mag_szronu*.py`; `zespol/postac/mag_szronu-v4` | v4 | 4.4 (v3 4.2) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` czeka na wgranie |
-| `postac.zakon_lampy` | modelarz-postaci | `tools/postac/stroje/zakon_lampy*.py`; `zespol/postac/zakon_lampy-v5` | v5 | 4.0 (v3 4.2, v4 3.8) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` czeka na wgranie; latarnia na drzewcu nad barkiem zamiast przy pasie |
-| `postac.lowca_nocy` | modelarz-postaci | `tools/postac/stroje/lowca_nocy*.py`; `zespol/postac/lowca_nocy-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` czeka na wgranie; chusta = sztywna ozdoba twarzy z kośćmi końców |
-| `postac.najemnik_polnocy` | modelarz-postaci | `tools/postac/stroje/najemnik_polnocy*.py`; `zespol/postac/najemnik_polnocy-v6` | v6 | 4.2 (v2–v5 3.8–4.0) | **zaakceptowane 100** (R04); czeka na integrację; uszy łba wilka blisko głowy (fryzury) |
-| `postac.popielny_arcymag` | modelarz-postaci | `tools/postac/stroje/popielny_arcymag*.py`; `zespol/postac/popielny_arcymag-v4` | v4 | 4.0 (v2, v3 3.6) | **zaakceptowane 100** (R04); czeka na integrację; maska = sztywna ozdoba twarzy, 2 Neony, bez PointLight |
-| `postac.wyrocznia` | modelarz-postaci | `tools/postac/stroje/wyrocznia*.py`; `zespol/postac/wyrocznia-v4` | v4 | 4.0 (v2, v3 3.8) | **zaakceptowane 100** (R04); czeka na integrację; welony na łańcuchu kości Cape→Cape2→Cape3, czepiec chowa włosy |
-| `postac.wydmowy_biegacz` | modelarz-postaci | `tools/postac/stroje/wydmowy_biegacz*.py`; `zespol/postac/wydmowy_biegacz-v3` | v3 | 4.0 | **zaakceptowane 100** (R04); czeka na integrację; zawój chowa włosy, koniec na kości TurbanTailL |
+| `postac.rycerz_zmierzchu` | modelarz-postaci | `tools/postac/stroje/rycerz_zmierzchu*.py`; `zespol/postac/rycerz_zmierzchu-v5` | v5 | 4.0 (v2 4.0, v3 3.8, v4 3.6) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` wgrana |
+| `postac.mag_szronu` | modelarz-postaci | `tools/postac/stroje/mag_szronu*.py`; `zespol/postac/mag_szronu-v4` | v4 | 4.4 (v3 4.2) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` wgrana |
+| `postac.zakon_lampy` | modelarz-postaci | `tools/postac/stroje/zakon_lampy*.py`; `zespol/postac/zakon_lampy-v5` | v5 | 4.0 (v3 4.2, v4 3.8) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` wgrana; latarnia na drzewcu nad barkiem zamiast przy pasie |
+| `postac.lowca_nocy` | modelarz-postaci | `tools/postac/stroje/lowca_nocy*.py`; `zespol/postac/lowca_nocy-v3` | v3 | 4.2 (v2 3.8) | **zaakceptowane 100** (R03); zintegrowane 2026-12-16, paczka `postac-R03` wgrana; chusta = sztywna ozdoba twarzy z kośćmi końców |
+| `postac.najemnik_polnocy` | modelarz-postaci | `tools/postac/stroje/najemnik_polnocy*.py`; `zespol/postac/najemnik_polnocy-v6` | v6 | 4.2 (v2–v5 3.8–4.0) | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; uszy łba wilka blisko głowy (fryzury) |
+| `postac.popielny_arcymag` | modelarz-postaci | `tools/postac/stroje/popielny_arcymag*.py`; `zespol/postac/popielny_arcymag-v4` | v4 | 4.0 (v2, v3 3.6) | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; maska = sztywna ozdoba twarzy, 2 Neony, bez PointLight |
+| `postac.wyrocznia` | modelarz-postaci | `tools/postac/stroje/wyrocznia*.py`; `zespol/postac/wyrocznia-v4` | v4 | 4.0 (v2, v3 3.8) | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; welony na łańcuchu kości Cape→Cape2→Cape3, czepiec chowa włosy |
+| `postac.wydmowy_biegacz` | modelarz-postaci | `tools/postac/stroje/wydmowy_biegacz*.py`; `zespol/postac/wydmowy_biegacz-v3` | v3 | 4.0 | **zaakceptowane 100** (R04); zintegrowane 2026-12-16, paczka `postac-R04` czeka na wgranie; zawój chowa włosy, koniec na kości TurbanTailL |
 
 ## Uwagi krytyka (R01; właściciel dał 100, więc to tylko opcjonalny szlif przy integracji)
 - Ciało B: ręce grubsze o 20–25%, biodro niżej o 0.15 (nogi ~44% wzrostu), wałek mankietu płaski, pierścienie stawów wygładzić.
@@ -74,3 +74,6 @@ w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale
 - R03 (2026-12-16): Rycerz Zmierzchu, Mag Szronu, Zakon Lampy, Łowca Nocy w kodzie (`outfit_b_<id>`); paczka
   /mnt/project-files/zespol/postac/do_wgrania/postac-R03/ (`LISTA.md`). Latarnie i końce chusty kołyszą się
   (`OutfitsB.swing`), peleryny nadal bez pochylania, chusta nie jest osobnym slotem.
+- R04 (2026-12-16): Najemnik Północy, Popielny Arcymag, Wyrocznia, Wydmowy Biegacz w kodzie (`outfit_b_<id>`); paczka
+  /mnt/project-files/zespol/postac/do_wgrania/postac-R04/ (`LISTA.md`, import po jednym stroju). Koniec zawoju się
+  kołysze, zawój i czepiec chowają włosy, łeb wilka sztywny; welony Wyroczni bez łańcucha kości (jedna płyta).

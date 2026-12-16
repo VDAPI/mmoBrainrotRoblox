@@ -139,7 +139,7 @@ end
 
 -- A module's `heightAt(x, z)` (world studs) if the file exists on the branch; nil while it does not. A module that
 -- exists without that function fails the test: adapt the line in GAP_HEIGHT to its real signature.
-local function optionalHeight(file: string, path: string): HeightFn?
+local function _optionalHeight(file: string, path: string): HeightFn?
 	if not fs.isFile(file) then
 		return nil
 	end

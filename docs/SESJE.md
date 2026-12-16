@@ -17767,3 +17767,16 @@ Pięć równoległych podagentów, złożone na `swiat/s1`. Nowe: `Data/WorldLay
   `Logic/{TownLamps,TownModels,TownTerrain}.luau`, `Logic/TownGen/{Outside,Gardens,Props}.luau`, `Util/BlueprintBuild.luau`,
   `server/World/WorldBuilder.luau`, `NpcService.luau`, testy (`town`, `townmodels`, `townsigns`, `towngen`, `lotpads`,
   `perf`, `PerfBudgets`, fixture wysokości), dane wiki; render `zespol/miasto/R06/plan_B_top_v2.png`.
+
+### zespol/postac/integracja-v3: 4 stroje R04 na ciele B w grze (2026-12-16)
+- Scalone pliki końcowe z gałęzi `najemnik_polnocy-v6`, `popielny_arcymag-v4`, `wyrocznia-v4`, `wydmowy_biegacz-v3`
+  (skrypty `tools/postac/stroje/`, `WPISY.md`, pomiary; bez renderów i GLB, repo publiczne).
+- `tools/postac/roblox_b.py`: OUTFITS dla 4 strojów; `extract.box` (łeb wilka), `pin` (łuk), glow bez `light`;
+  warstwy: 0 punktów poza klatką poza buty Najemnika (8, do 0,137), płaszcz Arcymaga (6, 0,006), szata i ozdoby Wyroczni
+  (2 + 2, do 0,022). Trójkąty 11540 / 11302 / 11616 / 10986.
+- Kod: `AvatarBuild.placeOutfitB` (PointLight tylko gdy glow ma `light`), 4 stroje w `Data/Cosmetics` (1300 / 1500),
+  nazwy pl/en, `hood` dla Wyroczni i Biegacza, `swing` końca zawoju; testy liczby strojów (10 na klasę, 12 na wiki).
+- Paczka: `do_wgrania/postac-R04` (płaska: 25 `lb_*`, 4 `kb_*`, tekstury, `LISTA.md` z porcjami po jednym stroju).
+- Pliki: `tools/postac/roblox_b.py`, `tools/postac/stroje/{najemnik_polnocy,popielny_arcymag,wyrocznia,wydmowy_biegacz}*.py`,
+  `art/zespol/postac/<id>/`, `src/shared/Data/{OutfitsB,Cosmetics}.luau`, `Localization/{pl,en}.luau`,
+  `Util/AvatarBuild.luau`, testy `classlooks`, `wikidump`, `passterrain`, `openworld`, `Logic/WorldSeam.luau`, dane wiki.

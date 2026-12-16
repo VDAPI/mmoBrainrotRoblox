@@ -34,6 +34,9 @@ R03 (2026-12-16): rycerz_zmierzchu.py --variant v5, mag_szronu.py --variant v4, 
 lowca_nocy.py --variant v3 (or their GLB and maps from art/zespol/postac/<id>/ on the round's branches), built with
 `--only rycerz_zmierzchu,mag_szronu,zakon_lampy,lowca_nocy`: the data file keeps the entries of the outfits not built.
 Rigid pieces on a bone of their own (a lantern, scarf ends) swing in the game (OUTFITS[..]["swing"]).
+R04 (2026-12-16): najemnik_polnocy.py --variant v6, popielny_arcymag.py --variant v4, wyrocznia.py --variant v4,
+wydmowy_biegacz.py --variant v3 (GLB and maps from art/zespol/postac/<id>/ on the round's branches), built with
+`--only najemnik_polnocy,popielny_arcymag,wyrocznia,wydmowy_biegacz`.
 """
 
 import itertools
@@ -168,6 +171,65 @@ OUTFITS = {
         # ScarfTailL / ScarfTailR: rigid, the ends tilt back with the speed (WPISY v3: walk ~15, run ~38, at most 40)
         "rigid": ["Kusza", "Chusta"],
         "swing": {"ScarfTailL": {"amp": 1.6, "most": 0.7}, "ScarfTailR": {"amp": 1.7, "most": 0.7}},
+    },
+    # postac R04 (owner 2026-12-16, all 100). `extract` with `box` (Blender coordinates): the connected pieces of the
+    # layer lying wholly inside it (a piece weighted like its layer, so no bone tells it apart). `pin`: a rigid piece
+    # kept whole on one body part (else it is cut by its bones' parts). A glow with `light` None: Neon only.
+    "najemnik_polnocy": {
+        "glb": "v6_najemnik_polnocy.glb",
+        "maps": {"color": "v6_atlas.png", "normal": "v6_normal.png", "mr": "v6_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Lamelka", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
+        "loose": ["L3_Plaszcz"],
+        "fit": "strict",
+        # WPISY v6: the wolf pelt's head and its ears on the collar behind the head (UpperTorso only): rigid, so the
+        # cloak's skirt cage never bends them; the hatchet and the knife stay in L4_Pas (fixed torso weights, inside
+        # its cage: the report's poza_klatka)
+        "extract": {"L3_Leb": {"from": "L3_Plaszcz", "box": ((-0.5, 0.66, 1.58), (0.5, 1.25, 2.95))}},
+        "rigid": ["L3_Leb"],
+    },
+    "popielny_arcymag": {
+        "glb": "v4_popielny_arcymag.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Plaszcz", "L4_Pas", "L5_Ozdoby", "L6_Buty"],
+        "fit": "strict",
+        # the bone mask with its horns: rigid on the head (Head weights only)
+        "rigid": ["L5_Maska"],
+        # WPISY v4: two Neon embers, no PointLight: the pendant's coal (r 0.07) and the book's stone (r 0.08; the
+        # positions from popielny_arcymag.py's K.CFG["neon"]); the book swings with the skirt (61% RightUpperLeg,
+        # 30% LowerTorso), so its stone goes on the thigh
+        "glows": [
+            {"at": (0.40, -0.615, 1.27), "part": "UpperTorso", "color": "#FF8A3C", "light": None, "size": 0.14,
+             "range": 0.0, "brightness": 0.0},
+            {"at": (-1.429, 0.666, -0.987), "part": "RightUpperLeg", "color": "#FF8A3C", "light": None,
+             "size": 0.16, "range": 0.0, "brightness": 0.0},
+        ],
+    },
+    "wyrocznia": {
+        "glb": "v4_wyrocznia.glb",
+        "maps": {"color": "v4_atlas.png", "normal": "v4_normal.png", "mr": "v4_mr.png"},
+        "layers": ["L1_Spodnia", "L2_Szata", "L3_Szal", "L4_Pas", "L5_Ozdoby", "L6_Welony", "L7_Sandaly"],
+        # the veils down the back: their bone chain Cape -> Cape2 -> Cape3 goes to UpperTorso (layered clothing has
+        # no bones of its own: one board with the torso, like the other capes)
+        "loose": ["L6_Welony"],
+        "fit": "strict",
+        # the cap with the diadem: rigid on the head; it and the veil-hood cover the hair
+        "rigid": ["L5_Glowa"],
+        "hood": True,
+    },
+    "wydmowy_biegacz": {
+        "glb": "v3_wydmowy_biegacz.glb",
+        "maps": {"color": "v3_atlas.png", "normal": "v3_atlas_normal.png", "metal": "v3_metal.png",
+                 "rough": "v3_rough.png"},
+        "layers": ["Spodnie", "Kaftan", "Kamizelka", "Buty", "Pas", "Szarfy"],
+        # the sash ends on the bone Cape (-> UpperTorso)
+        "loose": ["Szarfy"],
+        "fit": "strict",
+        # the turban (Head) with its long tail on TurbanTailL, and the bow across the back kept whole on UpperTorso
+        "rigid": ["Zawoj", "Luk"],
+        "pin": {"Luk": "UpperTorso"},
+        # WPISY v3: the tail back with the speed, walk +7, run +29 deg, at most ~40 from the back
+        "swing": {"TurbanTailL": {"amp": 1.6, "most": 0.7}},
+        "hood": True,
     },
 }
 
@@ -1049,14 +1111,44 @@ def keep_faces(me, keep):
     return out
 
 
+def faces_in_box(me, lo, hi):
+    """The faces of the connected pieces of a mesh lying wholly inside the box (lo, hi)."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    seen, take = set(), set()
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        stack, comp = [v], []
+        seen.add(v.index)
+        while stack:
+            x = stack.pop()
+            comp.append(x)
+            for e in x.link_edges:
+                y = e.other_vert(x)
+                if y.index not in seen:
+                    seen.add(y.index)
+                    stack.append(y)
+        if all(lo[i] <= x.co[i] <= hi[i] for x in comp for i in range(3)):
+            take.update(f.index for x in comp for f in x.link_faces)
+    bm.free()
+    return take
+
+
 def extract_pieces(oid, cfg, layers):
-    """`extract`: a rigid piece cut out of a layer (its faces on the given bones), the layer keeps the rest."""
+    """`extract`: a rigid piece cut out of a layer (its faces on the given bones, or its connected pieces inside a
+    box), the layer keeps the rest."""
     for xname, x in cfg.get("extract", {}).items():
         me, gnames = layers[x["from"]]
-        owners = face_owners(me, bone_of_vertices(me, gnames, set(x["bones"])))
-        take = {i for i, k in enumerate(owners) if k in x["bones"]}
+        if "box" in x:
+            take = faces_in_box(me, *x["box"])
+            owners = list(range(len(me.polygons)))
+        else:
+            owners = face_owners(me, bone_of_vertices(me, gnames, set(x["bones"])))
+            take = {i for i, k in enumerate(owners) if k in x["bones"]}
         if not take:
-            raise SystemExit(f"{oid}: no faces of {x['from']} on {x['bones']}")
+            raise SystemExit(f"{oid}: no faces of {x['from']} for {xname}")
         layers[xname] = (keep_faces(me, take), gnames)
         layers[x["from"]] = (keep_faces(me, set(range(len(owners))) - take), gnames)
 
@@ -1119,6 +1211,9 @@ def export_outfit(body, oid, cfg, src, out, report):
         me, gnames = layers[lname]
         asset = f"lb_{oid}_{ascii_name(lname)}"
         keys = bone_of_vertices(me, gnames, set(swing_cfg))
+        pin = cfg.get("pin", {}).get(lname)
+        if pin:
+            keys = [pin] * len(keys)
         cut = cut_by_part(asset, me, keys, mat)
         for pname, (pob, key) in cut.items():
             part = r15(key)
@@ -1256,6 +1351,8 @@ def swing_lua(sw, rest):
 def glow_lua(g, rest):
     local = rbx(g["at"] - rest[g["part"]]["centre"])
     sw = f", swing = {swing_lua(g['swing'], rest)}" if g.get("swing") else ""
+    if not g.get("light"):  # Neon only (R04)
+        return f'{{ part = "{g["part"]}", at = {lua_vec(local)}, color = "{g["color"]}", size = {lua_num(g["size"])}{sw} }}'
     return (
         f'{{ part = "{g["part"]}", at = {lua_vec(local)}, color = "{g["color"]}", light = "{g["light"]}", '
         f'size = {lua_num(g["size"])}, range = {lua_num(g["range"])}, brightness = {lua_num(g["brightness"])}{sw} }}'
@@ -1294,7 +1391,7 @@ def write_luau(path, body, rest, rigs, outfits):
     hip = body.joints["LeftHip"].z
     lines = [
         "--!strict",
-        "-- GENERATED by tools/postac/roblox_b.py (postac integration R02/R03, 2026-12-16): body B v3 (tools/postac/cialo_b.py)",
+        "-- GENERATED by tools/postac/roblox_b.py (postac integration R02-R04, 2026-12-16): body B v3 (tools/postac/cialo_b.py)",
         "-- and its outfits as Roblox imports them (Downloads\\do_wgrania\\postac-R0N). Roblox axes: X = the figure's right, Y",
         "-- up, -Z its front. `parts`: each body part's rest centre (from the root joint) and size, the size its MeshPart",
         "-- has before the body sliders; `attachments`: the part-local rig and accessory attachments (an import that made",
@@ -1302,7 +1399,8 @@ def write_luau(path, body, rest, rigs, outfits):
         "-- static stand-ins (Assets.BodyB.<kit>: every layer cut by body part for a figure no layered clothing fits on,",
         "-- `<layer>__<part>`) and its rigid pieces worn in the game too (R03: `swing` = a piece on a bone of its own swinging",
         "-- round its hinge, part-local, Controllers/ClothController), and the glow of a lit gem or lantern (a Neon ball and a",
-        "-- PointLight, part-local; `glows` from R03, swinging with its piece). An outfit not rebuilt keeps its entry. Looks only.",
+        "-- PointLight, part-local; `glows` from R03, swinging with its piece; R04: no `light` = Neon only). An outfit not",
+        "-- rebuilt keeps its entry. Looks only.",
         "",
         "export type Vec = { number }",
         "export type Part = { at: Vec, size: Vec }",
@@ -1311,10 +1409,10 @@ def write_luau(path, body, rest, rigs, outfits):
         "\tpart: string,",
         "\tat: Vec,",
         "\tcolor: string,",
-        "\tlight: string,",
+        "\tlight: string?, -- nil: Neon only, no PointLight (R04)",
         "\tsize: number,",
-        "\trange: number,",
-        "\tbrightness: number,",
+        "\trange: number?,",
+        "\tbrightness: number?,",
         "\tswing: Swing?, -- swings with that rigid piece (the same hinge)",
         "}",
         "export type Outfit = {",

@@ -282,7 +282,7 @@ describe("Wolf Gorge: the invisible walls", function()
 	end)
 
 	it("leave the walk free of every wall, Duskwood's rim walls included", function()
-		local rimWalls = assert(dusk.passCut)(assert(dusk.rim).walls())
+		local rimWalls = assert(dusk.passCut, "Duskwood has passCut")(assert(dusk.rim, "Duskwood has a rim").walls())
 		local all: { { number } } = {}
 		for _, w in walls do
 			table.insert(all, w)

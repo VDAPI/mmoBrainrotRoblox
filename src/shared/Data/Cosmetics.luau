@@ -1587,6 +1587,59 @@ classOutfit("outfit_b_lowca_nocy", "Hunter", 1300, "↗", {
 	wear("belt", "second"),
 	wear("boots", "leather"),
 }, { bodyB = "lowca_nocy" })
+-- Postac R04 (owner 2026-12-16, accepted at 100): four more, one per class; the Archmage and the Oracle are their
+-- classes' dearest (1500, like the sheet's dearest variants); the turban's tail swings, the turban and the Oracle's cap
+-- hide the hair (Data/OutfitsB hood), the Archmage's two embers are Neon only.
+classOutfit("outfit_b_najemnik_polnocy", "Warrior", 1300, "⚒", {
+	main = "#7A3A2C",
+	second = "#B8B0A2",
+	trim = "#A2442F",
+	leather = "#2A1E16",
+	metal = "#3E4248",
+	gilt = "#A85A32",
+}, {
+	wear("breastplate", "metal"),
+	wear("fur_collar", "second"),
+	wear("greaves", "metal"),
+	wear("belt", "leather"),
+	wear("cape", "main"),
+}, { bodyB = "najemnik_polnocy" })
+classOutfit("outfit_b_popielny_arcymag", "Mage", 1500, "♨", {
+	main = "#413833",
+	second = "#4E2522",
+	trim = "#FFB35C",
+	leather = "#2E2724",
+	metal = "#8A6D3E",
+	gilt = "#FF8A3C",
+}, {
+	wear("robe_skirt", "main"),
+	wear("high_collar", "second"),
+	wear("sash", "trim"),
+}, { bodyB = "popielny_arcymag" })
+classOutfit("outfit_b_wyrocznia", "Cleric", 1500, "◎", {
+	main = "#21585B",
+	second = "#653D55",
+	trim = "#DDBF72",
+	leather = "#5A3D28",
+	metal = "#C4A05A",
+	gilt = "#FFB35C",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+}, { bodyB = "wyrocznia" })
+classOutfit("outfit_b_wydmowy_biegacz", "Hunter", 1300, "♣", {
+	main = "#A8783C",
+	second = "#5F5242",
+	trim = "#CFC7B6",
+	leather = "#8A6A44",
+	metal = "#B08A4A",
+}, {
+	wear("leather_vest", "leather"),
+	wear("hood", "main"),
+	wear("belt", "second"),
+	wear("boots", "leather"),
+}, { bodyB = "wydmowy_biegacz" })
 
 -- Owner 2026-12-12 (the outfit pattern sheet: "zrób je porządnie ... na każdą profesję ze wzorca do kupna w garderobie"):
 -- own designs in the sheet's styles, every class may wear each (class nil), themed so every class has its own choice
