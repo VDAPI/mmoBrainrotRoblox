@@ -6,6 +6,9 @@
 local TerrainWriter = {}
 
 TerrainWriter.BLOCK = 64 -- studs per block side (16 voxels)
+-- S1 open world measurement: work time of every terrain write since the server started (voxel generation and
+-- WriteVoxels, without the pauses between blocks) and the blocks written; WorldBuilder reads it per map.
+TerrainWriter.totals = { seconds = 0, write = 0, blocks = 0 }
 local VOXEL = 4
 
 export type VoxelsFn = (x0: number, z0: number, nx: number, nz: number, yBottom: number, ny: number) -> any
@@ -128,6 +131,7 @@ function TerrainWriter.write(
 	local writing = 0
 	for bx = from, to - 1, B do
 		for bz = from, to - 1, B do
+			local blockStarted = os.clock()
 			local x0, z0, nx, nz = bx, bz, n, n
 			if options.clip then
 				local x1, z1, x2, z2 = options.clip(bx, bz, B)
@@ -151,8 +155,13 @@ function TerrainWriter.write(
 			local region = Region3.new(min, min + Vector3.new(nx * VOXEL, ny * VOXEL, nz * VOXEL))
 			local started = os.clock()
 			terrain:WriteVoxels(region, VOXEL, mats, block.occupancy)
-			writing += os.clock() - started
+			local done = os.clock()
+			writing += done - started
 			count += 1
+			local totals = TerrainWriter.totals
+			totals.seconds += done - blockStarted
+			totals.write += done - started
+			totals.blocks += 1
 			if options.yields then
 				task.wait()
 			end

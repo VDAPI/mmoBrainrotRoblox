@@ -48,6 +48,14 @@ commands.perf = function(player)
 	Net.Fire(player, "AdminClient", "perf")
 end
 
+-- Open world S1 measurement: /walkperf start|stop runs the walk sampler on the admin's own client
+-- (Controllers/WalkPerfController); the summary goes to that client's console (F9), lines "[S1 pomiar] ...".
+commands.walkperf = function(player, args)
+	local op = args[1]
+	Net.Fire(player, "AdminClient", "walkperf", op)
+	reply(player, if op == "start" then "admin.walkperf.start" else "admin.walkperf.stop")
+end
+
 -- Studio review 2026-10-21: /ui list | open <window> | close [window] | tooltip <item> [rarity]: the windows and an
 -- item's tooltip on the admin's client without mouse or keyboard (client/Controllers/UiDevController). The windows
 -- are Data/UiWindows' (every window WindowManager registers has its entry there).

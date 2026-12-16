@@ -662,6 +662,9 @@ cmd("perf", "perf", {})
 cmd("perf", "adminlog", { int("n", 1, 200, true) })
 cmd("perf", "meadowsstats", {})
 cmd("perf", "regionstats", { enum("map", REGION_MAPS) })
+-- Open world S1 measurement (docs/zespol/swiat/S1-POMIAR.md): the walk sampler on the admin's client
+-- (Controllers/WalkPerfController); stop prints the summary to the client console
+cmd("perf", "walkperf", { enum("op", { "start", "stop" }) })
 -- Studio review 2026-10-21: the windows and an item's tooltip on the admin's client without mouse or keyboard
 -- (client/Controllers/UiDevController; the Studio MCP session calls its UiCall the same way)
 cmd("perf", "ui", { enum("op", { "list", "open", "close", "tooltip" }), str("id", true), str("option", true) })
