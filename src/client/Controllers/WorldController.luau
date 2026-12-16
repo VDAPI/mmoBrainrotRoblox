@@ -12,6 +12,11 @@
 --   * loading screen on MapTransition (start-R02: the Gate look; map name, levels, zone, a tip on longer trips),
 --   * GroundCheck: the server holds the character anchored after a spawn or teleport until this client has the
 --     ground under the target streamed in (server Placement), answered with GroundReady,
+--   * open world (S1 prototype, Workspace attribute VaelOpenWorld, Data/WorldLayout): on a walked way (Data/WorldWays)
+--     the light, air, grading, post effects, clouds and terrain colours blend between the way's two maps by the
+--     character's progress (Logic/LightBlend, ~10 Hz with short tweens between); the sky and painted materials switch
+--     at weight 0.5 inside a fog peak. While it runs the blend owns the environment (a map change from the server's
+--     region watcher only records the map); off the way the map's own look takes over again. Off: nothing runs,
 --   * portals (tag "Portal"): nameplate with the target map and levels, "Travel [E]" prompt; entering a red
 --     zone or a map above your level asks for confirmation first.
 -- Also registers the world map window (M, UI/Screens/WorldMap; S25: interactive cards, guide and walk).
@@ -34,6 +39,7 @@ local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Gate = require(ReplicatedFirst.Gate)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
+local LightBlend = require(ReplicatedStorage.Shared.Logic.LightBlend)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
@@ -48,6 +54,8 @@ local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WorldLabel = require(script.Parent.Parent.UI.WorldLabel)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
+local WorldWays = require(ReplicatedStorage.Shared.Data.WorldWays)
 local WorldMapWindow = require(script.Parent.Parent.UI.Screens.WorldMap)
 
 local WorldController = {
@@ -69,6 +77,18 @@ local appliedMap = ""
 
 -- Environment ------------------------------------------------------------------------------------
 
+-- The shared cycle's clock (0..24) whatever the map; the server's /daytime: "DayHold" freezes an hour, "DayOffset"
+-- shifts the running clock.
+local function cycleClock(): number
+	return DayCycle.shown(
+		workspace:GetServerTimeNow(),
+		workspace:GetAttribute("DayOffset"),
+		workspace:GetAttribute("DayHold"),
+		Config.DayLength,
+		Config.DayNightShare
+	)
+end
+
 -- Time of day on maps with day and night (S21): clock 0..24 and how dark it is (0 day .. 1 night).
 function WorldController.TimeOfDay(): (number, number)
 	-- W01: a map with a fixed hour (Data/MapLooks) shows it all the time
@@ -76,14 +96,7 @@ function WorldController.TimeOfDay(): (number, number)
 	if fixed then
 		return fixed, DayCycle.nightness(fixed)
 	end
-	-- the server's /daytime: "DayHold" freezes an hour, "DayOffset" shifts the running clock
-	local clock = DayCycle.shown(
-		workspace:GetServerTimeNow(),
-		workspace:GetAttribute("DayOffset"),
-		workspace:GetAttribute("DayHold"),
-		Config.DayLength,
-		Config.DayNightShare
-	)
+	local clock = cycleClock()
 	return clock, DayCycle.nightness(clock)
 end
 
@@ -231,10 +244,13 @@ local eventTarget = 0
 local eventMix = 0
 
 -- The clouds' colour of a map, reddened by the Blood Moon (Studio test 2026-12-14: grey clouds hid the red sky).
-local function cloudColor(color: string): Color3
-	local base = Color3.fromHex(color)
+local function eventClouds(base: Color3): Color3
 	local e = eventTint
 	return if e and eventMix > 0 then base:Lerp(e.clouds, e.cloudsMix * eventMix) else base
+end
+
+local function cloudColor(color: string): Color3
+	return eventClouds(Color3.fromHex(color))
 end
 
 -- W01: bloom, sun rays, far blur and clouds of a map at the current graphics level, tweened over `seconds`.
@@ -350,12 +366,27 @@ end
 -- The day/night loop leaves the lighting alone while the map-entry tween runs.
 local tweenUntil = 0
 
+-- Open world (S1 prototype): the way the character walks while its blend owns the environment (nil = the map's own
+-- look; always nil without WorldLayout.proto).
+export type WayInfo = {
+	id: string,
+	from: string,
+	to: string,
+	weight: number, -- 0 = all `from`, 1 = all `to` (LightBlend.weight)
+	cycle: number, -- the shared cycle's clock it was resolved at
+}
+local wayInfo: WayInfo? = nil
+
 local function applyEnvironment(mapId: string)
 	local map = Maps.get(mapId)
 	if not map or mapId == appliedMap then
 		return
 	end
 	appliedMap = mapId
+	if wayInfo then
+		-- open world: the server moved location.map mid-way; the way's blend keeps the light (no snap)
+		return
+	end
 	local info = TweenInfo.new(1.5, Enum.EasingStyle.Sine)
 	local lightingProps, atmosphereProps, gradeProps = environment(map)
 	modulate(lightingProps, atmosphereProps, gradeProps)
@@ -393,6 +424,155 @@ function WorldController.PreviewEnvironment(mapId: string?, clock: number?)
 	TweenService:Create(grade, info, gradeProps):Play()
 	applyPost(map, 0.8, if previewing then clock else nil)
 	tweenUntil = if previewing then math.huge else os.clock() + 0.9
+end
+
+-- Open world (S1 prototype): blend along a walked way ----------------------------------------------------------------
+-- PLAN §4: ~10 times a second the character's progress along the way (Logic/LightBlend over Data/WorldWays) mixes the
+-- two maps' looks, each at the current hour of its own (the city's day and night, the regions' fixed hours); short
+-- linear tweens fill the steps. Area moods and the Blood Moon still go on top (modulate). Things that cannot blend
+-- (the Sky, MaterialService overrides) switch at weight 0.5 with hysteresis, where LightBlend.DIP thickens the air.
+
+local WAY_STEP = 0.1
+local wayTween = TweenInfo.new(WAY_STEP + 0.02, Enum.EasingStyle.Linear)
+local waySideTo = false -- the sky and materials show the `to` map
+local wayMaterials: string? = nil -- the map whose painted materials are on
+local wayColors: { [string]: Color3 } = {} -- terrain colours last written by the blend
+
+-- The walked way whose blend owns the light now (nil off every way and without the prototype); AmbienceController and
+-- MusicController crossfade their loops and tracks by its weight.
+function WorldController.WayBlend(): WayInfo?
+	return wayInfo
+end
+
+local function c3(c: LightBlend.RGB): Color3
+	return Color3.new(c.r, c.g, c.b)
+end
+
+local function colorMoved(a: Color3, b: Color3): boolean
+	return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) > 1 / 512
+end
+
+local function applyWay(way: LightBlend.Way, weight: number, cycle: number)
+	local a = LightBlend.resolve(way.from, cycle)
+	local b = LightBlend.resolve(way.to, cycle)
+	if not a or not b then
+		return
+	end
+	local s = LightBlend.mix(a, b, weight, LightBlend.DIP)
+	local lightingProps: { [string]: any } = {
+		Brightness = s.brightness,
+		Ambient = c3(s.ambient),
+		OutdoorAmbient = c3(s.outdoorAmbient),
+		FogColor = c3(s.fogColor),
+		FogEnd = s.fogEnd,
+		ColorShift_Top = c3(s.sun),
+	}
+	local atmosphereProps: { [string]: any } = {
+		Density = s.density,
+		Haze = s.haze,
+		Glare = s.glare,
+		Color = c3(s.airColor),
+		Decay = c3(s.decay),
+	}
+	local gradeProps: { [string]: any } = {
+		TintColor = c3(s.tint),
+		Saturation = s.saturation,
+		Contrast = s.contrast,
+		Brightness = s.gradeBrightness,
+	}
+	modulate(lightingProps, atmosphereProps, gradeProps)
+	-- the clock is written, not tweened (a tween across midnight would run the whole day backwards)
+	Lighting.ClockTime = s.clock
+	TweenService:Create(Lighting, wayTween, lightingProps):Play()
+	TweenService:Create(atmosphere, wayTween, atmosphereProps):Play()
+	TweenService:Create(grade, wayTween, gradeProps):Play()
+	-- post effects and clouds at the graphics level (as applyPost)
+	local level = graphicsLevel()
+	TweenService:Create(bloom, wayTween, {
+		Intensity = s.bloomIntensity * level.bloom,
+		Size = s.bloomSize,
+		Threshold = s.bloomThreshold,
+	}):Play()
+	TweenService:Create(sunRays, wayTween, { Intensity = if level.sunRays then s.sunRays else 0 }):Play()
+	Lighting.GlobalShadows = level.shadows
+	local blur = level.farBlur and s.farBlur > 0 and UserInputService.KeyboardEnabled
+	farBlur.Enabled = blur
+	if blur then
+		farBlur.FarIntensity = s.farBlur
+	end
+	local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
+	if level.clouds and s.cloudCover > 0 then
+		if not clouds then
+			local created = Instance.new("Clouds")
+			created.Cover = 0
+			created.Parent = Workspace.Terrain
+			clouds = created
+		end
+		local c = clouds :: Clouds
+		c.Enabled = true
+		TweenService:Create(c, wayTween, {
+			Cover = s.cloudCover,
+			Density = s.cloudDensity,
+			Color = eventClouds(c3(s.cloudColor)),
+		}):Play()
+	elseif clouds then
+		clouds.Enabled = false
+	end
+	-- the sky and the painted materials of one side, switched in the fog peak
+	waySideTo = LightBlend.side(weight, waySideTo)
+	local side = if waySideTo then way.to else way.from
+	applySky(MapLooks.of(side), LightBlend.skyClock(side, cycle))
+	if wayMaterials ~= side then
+		wayMaterials = side
+		applyMaterials(MapLooks.of(side))
+	end
+	-- terrain colours the two maps differ in (the city's lawns), written only when they move
+	for name, color in LightBlend.terrainColors(way.from, way.to, weight) do
+		local want = c3(color)
+		local last = wayColors[name]
+		if last == nil or colorMoved(last, want) then
+			wayColors[name] = want
+			pcall(function()
+				Workspace.Terrain:SetMaterialColor((Enum.Material :: any)[name], want)
+			end)
+		end
+	end
+end
+
+local function wayStep()
+	local hit: LightBlend.Hit? = nil
+	local mapId = State.Get({ "character", "location", "map" })
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root and not previewing and type(mapId) == "string" and State.Get({ "session", "phase" }) == "playing" then
+		local found = LightBlend.locate(WorldWays :: { any }, root.Position.X, root.Position.Z)
+		-- only for the way's own maps (a cave or a dungeon never takes a way's light)
+		if found and (found.way.from == mapId or found.way.to == mapId) then
+			hit = found
+		end
+	end
+	if hit then
+		local cycle = cycleClock()
+		if not wayInfo then
+			waySideTo = hit.weight >= 0.5
+			wayMaterials = nil
+			table.clear(wayColors)
+		end
+		wayInfo = { id = hit.way.id, from = hit.way.from, to = hit.way.to, weight = hit.weight, cycle = cycle }
+		applyWay(hit.way, hit.weight, cycle)
+	elseif wayInfo then
+		wayInfo = nil
+		if previewing then
+			-- a cutscene took the light; its end goes back to the map (PreviewEnvironment)
+			return
+		end
+		-- off the way: the map's own look again (its 1.5 s tween; at a way's end it is the same look)
+		local current = appliedMap
+		appliedMap = ""
+		if Maps.get(current) then
+			applyEnvironment(current)
+		end
+	end
 end
 
 -- Loading screen ---------------------------------------------------------------------------------
@@ -1044,7 +1224,7 @@ function WorldController.Start()
 	-- W01: a new graphics level re-applies the post effects of the current map
 	scope:Observer(State.Value({ "account", "settings", "quality" })):onChange(function()
 		local map = Maps.get(appliedMap)
-		if map then
+		if map and not wayInfo then
 			applyPost(map, 0.5)
 		end
 	end)
@@ -1128,7 +1308,7 @@ function WorldController.Start()
 		end
 		local cycle = accumulator >= 1
 		local mood = modulationDirty and sinceMod >= 0.1
-		if not cycle and not mood then
+		if (not cycle and not mood) or wayInfo then
 			return
 		end
 		local map = Maps.get(appliedMap)
@@ -1169,6 +1349,22 @@ function WorldController.Start()
 			(grade :: any)[key] = value
 		end
 	end)
+
+	-- Open world (S1 prototype): the blend along the walked ways; without the prototype nothing is connected.
+	if WorldLayout.proto then
+		local wayClock = 0
+		RunService.Heartbeat:Connect(function(dt: number)
+			wayClock += dt
+			if wayClock < WAY_STEP then
+				return
+			end
+			wayClock = 0
+			local ok, err = pcall(wayStep)
+			if not ok then
+				warn("[WorldController] way blend failed:", err)
+			end
+		end)
+	end
 end
 
 return WorldController
