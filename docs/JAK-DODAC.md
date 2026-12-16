@@ -654,9 +654,17 @@ say = "quest.<id>.phase2" }, ... }` (progi HP malejąco w (0,1), `guards` 1–6;
 strażnicy; `QuestEncounterService.stepPhases`). Cel po innym: `after = <indeks celu>` (kotwica otwiera się dopiero po nim,
 `SideQuests.waiting`). Pomocniki w `Data/Quests/Main`: `pack`, `miniboss`, `defend`, `track`, `mechanic`, `after`, `mira`.
 
+## Cały budynek z Blendera w mieście (2026-12-16)
+Model z własnym terenem, NPC i światłami (kuźnia, koszary): sekcja `tools/kit/town_models.py` dla jego `build.py`
+(siatka gruntu, obrys `core`, kolizja, światła, NPC, tabliczka, dojście, siatki do ukrycia), wpis w
+`Data/Town/models.luau` (budynek `id`, model, `x`/`z`/`y`/`rot`, `blend`, `special`, co z planu znika: `clear`, nowe
+`streets`), potem `python3 tools/kit/town_models.py ... --glb <do_wgrania>`, `lune run tools/town_lamps.luau`, wiki
+`npm run data`. Opis: `docs/wyglad/BLENDER-MAPA.md` → „Całe budynki”.
+
 ## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
 - Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz
   miejsce w `Data/QuestPlaces` (`<kraina>.<miejsce>`: `site` / `spot` / `town` / `anchor` / `cave` + `dx`/`dz`, albo
   `x`/`z`, trasa eskorty `<kraina>.route.<nazwa>` z `path`) i użyj go: `reachAt(id, r, place)` (Main/Side),
   `Talk.hintAt(id, place)`, `Talk.escortAt(npc, id, r, place, routeId)`, `Talk.joinAt(Talk.follow(...), id)`, spotkanie
   `{ at = id }`. Dopisz linię miejsca do `BEFORE` w `tests/questplace.spec`; `lune run tools/quest_places.luau` = 0 gołych.
+||||||| 4eff9011

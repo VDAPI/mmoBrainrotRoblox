@@ -1,0 +1,120 @@
+--!strict
+-- 2026-12-16: the whole Blender buildings of the city (Data/Town/models.luau and the generated Data/Town/Models/*) on
+-- the plan: the ground under and around them (TownTerrain takes it into the plan's height), their footprints (no
+-- lamp, decoration or logout spot inside), their sign and arrival points. Pure; Util/TownModels places the models.
+--
+-- The ground: inside a model's grid the height is the grid's (bilinear between its nodes, y + Blender z); outside it
+-- the plan's height comes back over `blend` studs (smoothstep), from the grid's nearest edge.
+
+local ModelFrame = require("./ModelFrame")
+local TerrainLayers = require("./TerrainLayers")
+local Town = require("../Data/Town")
+
+local TownModels = {}
+
+type Model = Town.TownModel
+
+local function gridAt(model: Model, bx: number, by: number): number
+	local g = model.geo.grid
+	local fx = math.clamp((bx - g.x0) / g.step, 0, g.nx - 1)
+	local fy = math.clamp((by - g.y0) / g.step, 0, g.ny - 1)
+	local i0, j0 = math.min(math.floor(fx), g.nx - 2), math.min(math.floor(fy), g.ny - 2)
+	local tx, ty = fx - i0, fy - j0
+	local function h(i: number, j: number): number
+		return g.h[j * g.nx + i + 1]
+	end
+	local a = h(i0, j0) + (h(i0 + 1, j0) - h(i0, j0)) * tx
+	local b = h(i0, j0 + 1) + (h(i0 + 1, j0 + 1) - h(i0, j0 + 1)) * tx
+	return a + (b - a) * ty
+end
+
+-- Studs from the Blender point to the grid's cells (0 inside; the cells reach half a step past the outer nodes).
+local function gridDist(model: Model, bx: number, by: number): number
+	local g = model.geo.grid
+	local half = g.step / 2
+	local x0, x1 = g.x0 - half, g.x0 + (g.nx - 1) * g.step + half
+	local y0, y1 = g.y0 - half, g.y0 + (g.ny - 1) * g.step + half
+	local dx = math.max(x0 - bx, 0, bx - x1)
+	local dy = math.max(y0 - by, 0, by - y1)
+	return math.sqrt(dx * dx + dy * dy)
+end
+
+-- How far from its origin a model's grid and blend reach (a quick test before turning a point into its frame).
+local reach: { [Model]: number } = {}
+for _, model in Town.models do
+	local g = model.geo.grid
+	local far = 0
+	for _, x in { g.x0 - g.step, g.x0 + g.nx * g.step } do
+		for _, y in { g.y0 - g.step, g.y0 + g.ny * g.step } do
+			far = math.max(far, math.sqrt(x * x + y * y))
+		end
+	end
+	reach[model] = far + model.blend
+end
+
+-- The ground at the map point (x, z) where a model shapes it, given the plan's height `h` there: (height, inside the
+-- grid) or nil when no model reaches the point.
+function TownModels.ground(x: number, z: number, h: number): (number?, boolean)
+	for _, model in Town.models do
+		local far = reach[model]
+		if (x - model.x) ^ 2 + (z - model.z) ^ 2 > far * far then
+			continue
+		end
+		local bx, by = ModelFrame.toLocal(model, x, z)
+		local d = gridDist(model, bx, by)
+		if d <= 0 then
+			return model.y + gridAt(model, bx, by), true
+		elseif d < model.blend then
+			local edge = model.y + gridAt(model, bx, by)
+			return edge + (h - edge) * TerrainLayers.smoothstep(d / model.blend), false
+		end
+	end
+	return nil, false
+end
+
+-- Is the map point inside a model's footprint (its core rects, grown by `margin` studs)?
+function TownModels.inCore(x: number, z: number, margin: number?): boolean
+	local m = margin or 0
+	for _, model in Town.models do
+		local bx, by = ModelFrame.toLocal(model, x, z)
+		for _, r in model.geo.core do
+			if bx >= r[1] - m and bx <= r[3] + m and by >= r[2] - m and by <= r[4] + m then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- The footprint rects of a model as map quads ({ {x, z} x 4 }).
+function TownModels.corePolys(model: Model): { { { number } } }
+	local out = {}
+	for _, r in model.geo.core do
+		local poly = {}
+		for _, c in { { r[1], r[2] }, { r[3], r[2] }, { r[3], r[4] }, { r[1], r[4] } } do
+			local x, z = ModelFrame.point(model, c[1], c[2])
+			table.insert(poly, { x, z })
+		end
+		table.insert(out, poly)
+	end
+	return out
+end
+
+-- Map point (x, z) of a model's Blender point.
+function TownModels.point(model: Model, p: { number }): (number, number)
+	return ModelFrame.point(model, p[1], p[2])
+end
+
+-- Where a model's signpost stands: (x, z, facing = the building's front).
+function TownModels.sign(model: Model): (number, number, number)
+	local x, z = ModelFrame.point(model, model.geo.sign[1], model.geo.sign[2])
+	return x, z, model.rot
+end
+
+-- The arrival point before the building (Map Stone, /tp) and the point to face (its origin).
+function TownModels.arrive(model: Model): (number, number, number, number)
+	local x, z = ModelFrame.point(model, model.geo.arrive[1], model.geo.arrive[2])
+	return x, z, model.x, model.z
+end
+
+return TownModels

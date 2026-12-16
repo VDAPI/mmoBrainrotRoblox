@@ -7473,9 +7473,19 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Wędrowny kupiec: sprzęt na poziom kupującego, bez Unikatów, Heroik 260 × poz., rarytas postoju, wiersz karawany w Minutnikach.
 - Sklep areny (ArenaWindow/Shop): jeden licznik „zostało”, błogosławieństwa 1 karta na linię, linia tygodnia, cel z paskiem, Podgląd → Garderoba; ulepszenia −25%, Ostrze Gladiatora 1000; Kamień Przemiany 2% z Elity II.
 - Usługi: podpis „co sprzedaje” nad NPC i w tytule okna, szukajka tylko po towarze; Mnich ma wszystkie resety (Eldwin tylko rozmawia), okno zamrożenia EXP z ceną za godzinę; Teodor: na sztuki tylko złoto, wieczne tylko Smocza Waluta (zmienia 2026-12-08). Waluta Łowczego w tekstach „Odznaki Łowieckie” (nie „Trofea”: to waluta klasy Łowcy).
+## 2026-12-16 Kuźnia pod Górą i Dziedziniec Żelaznej Przysięgi w mieście (integracja-kuznia-koszary)
+- Całe budynki z Blendera stoją 1:1 (bez dopasowania do działki); położenie w `Data/Town/models.luau`, reszta
+  z generowanych `Data/Town/Models/*` (`tools/kit/town_models.py`). Bez modelu w `Assets.Kit.city` stoi stary budynek.
+- Kuźnia: (-196, 80), rot 0, schody na Ulicę Popielną; znika Ulica Młyńska, 12 domów i 8 ogrodów. Kowale na
+  podestach z modelu (blacksmith z tabliczką, pozostali dalej `noSign`), jedna tabliczka przy schodach.
+- Koszary zastępują wzgórze zamkowe: (-176, -212), rot 180, dziedziniec na 21,5; znika płaskowyż zamku, rampa i ulica
+  Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
+- Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
+  wnętrza.
 
 ## Q-otwarty-swiat (2026-12-16)
 - Punkty questów stoją na nazwanych miejscach `Data/QuestPlaces` (67: 56 punktów + 11 tras eskort); dane trzymają `at`
   i x/z wyliczone przy wczytaniu, więc gra się nie zmienia; czytelnicy biorą najpierw `at` (`Logic/QuestPlace`).
 - Kotwice `use` (`Data/Areas`) zostają w plikach krain (wątek świata): narzędzie je tylko wypisuje (88 ze 122 na gołych x/z).
 - Przesunięcie miejsca zawsze z poprawką `BEFORE` w `tests/questplace.spec` (nic nie przesuwa się po cichu).
+||||||| 4eff9011
