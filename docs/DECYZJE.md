@@ -7249,4 +7249,4 @@
   `Config.Boss.returnHp`, 1 HP tylko w płatnym miejscu śmierci.
 - scalenie: HP ×0,7 zwykłych potworów (walka-E) skraca fale goblinów Grimroka (lochy-R01): 2 graczy z umiejętnościami
   ~5,9 min wobec pasma 6–8; wiersz `S134.grimrok.skills2` tylko w raporcie do decyzji pakietu balansu.
-- scalenie: Mistrz Wędkarz o 20° dalej przy chacie Wita (jego tabliczka stała za tabliczką Wita, `npcplates.spec`).
+- scalenie: Mistrz Wędkarz po drugiej stronie chaty Wita (obrót 15 → −35) (jego tabliczka stała za tabliczką Wita, `npcplates.spec`).
