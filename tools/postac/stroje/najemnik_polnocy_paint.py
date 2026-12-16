@@ -806,14 +806,20 @@ def fur_wolf(cv, under="#3A3129", fams=(("#3E3329", "#7E6E5C", "#C9BCA2"), ("#33
 
 def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), ("#5C4A3A", 0.15)),
                tip="#9C958A", along="v", size=(0.30, 0.52), coverage=1.6, tip_share=0.55, tip_len=0.30,
-               turn=0.45, flip=False, seed_flow=0, relief=1.0):
+               turn=0.45, flip=False, seed_flow=0, relief=1.0, fan=0.0, contrast=1.0):
     """v3 wolf fur as big painted clumps (the critic's R04 note: 8-12 big locks per shoulder, not a noise of thin
     strands). Each clump is a bundle of 3-5 tapered sub-locks of different length fanning a little (a ragged,
     forked end, not a feather), in one warm mid (#6C5844 dominant, two neighbours); dark roots (#3E3328 under-coat
     shows only in the gaps), light tips (#9C958A) on about half the clumps over the last ~30% (well under 20% of the
     surface); random size, turn and bend; a soft shadow on the clump below; painted bottom-up so the upper clumps'
-    tips lie over the lower clumps' roots. Raised in the height map (a lump per clump: the normal map's relief)."""
-    base(cv, root, weave=0.0, mottle=0.08)
+    tips lie over the lower clumps' roots. Raised in the height map (a lump per clump: the normal map's relief).
+    v6: fan (radians) turns the clumps away from the middle of the piece (U 0.5: the spine) towards its sides, more
+    near the top (V 1: the nape); contrast < 1 scales every per-stroke deviation (root under-coat, tone, shading,
+    grooves, shadows) towards the mid colour (the critic: a stamp-like pattern of sharp single strokes)."""
+    if contrast < 1.0:
+        m0 = hexf(mids[0][0])
+        root = "#%02X%02X%02X" % tuple(int(round(c * 255)) for c in np.clip(m0 + (hexf(root) - m0) * contrast, 0, 1))
+    base(cv, root, weave=0.0, mottle=0.08 * contrast)
     r = cv.rand
     big = value_noise(cv.h, cv.w, max(6, cv.ppu * 0.6), cv.rng)  # a slow flow field: neighbours turn alike
     lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
@@ -836,17 +842,21 @@ def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), (
         L = r.uniform(*size) * cv.ppu
         CW = L * r.uniform(0.40, 0.56)
         a0 = base_a + flow * 2.0 * turn + r.uniform(-turn, turn) * 0.6
+        if fan:  # v6: from the nape down and out to the sides (no single direction: no herringbone)
+            u_, v_ = x / cv.w, 1.0 - y / cv.h
+            a0 += fan * math.sin(2 * math.pi * (0.5 - u_)) * (0.45 + 0.55 * min(1.0, max(0.0, v_)))
         if along == "u" and r.random() < 0.5:
             a0 += math.pi
         bend = r.uniform(-0.18, 0.18)
-        mc = hexf(mids[int(np.searchsorted(cum, r.random() * 0.999))][0]) * r.uniform(0.94, 1.10)
+        mc = hexf(mids[int(np.searchsorted(cum, r.random() * 0.999))][0]) * (1 + (r.uniform(0.94, 1.10) - 1) * contrast)
         has_tip = r.random() < tip_share
         ns = r.randint(3, 5)
         subs = []
         for k in range(ns):
             f = (k / (ns - 1) - 0.5) * 2 if ns > 1 else 0.0
             subs.append((f, L * r.uniform(0.62, 1.0) * (1 - 0.18 * abs(f)), CW / ns * r.uniform(1.25, 1.6),
-                         a0 + f * r.uniform(0.06, 0.16), r.uniform(0.9, 1.06), r.uniform(0.0, 0.12)))
+                         a0 + f * r.uniform(0.06, 0.16), 1 + (r.uniform(0.9, 1.06) - 1) * contrast,
+                         r.uniform(0.0, 0.12)))
         subs.sort(key=lambda q: q[4])  # the darker sub-locks first (under), the lighter on top
 
         def P_(f, Ls, Ws, a, t, side, back):
@@ -861,7 +871,7 @@ def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), (
         sh = (math.cos(a0) * L * 0.07 - math.sin(a0) * CW * 0.10, math.sin(a0) * L * 0.07 + math.cos(a0) * CW * 0.10)
         for f, Ls, Ws, a, tone, back in subs:
             outline = [P_(f, Ls, Ws, a, t, -1, back) for t in ts] + [P_(f, Ls, Ws, a, t, 1, back) for t in ts[::-1]]
-            d.polygon([(px + sh[0], py + sh[1]) for px, py in outline], fill=rgb8(rc * 0.7) + (70,))
+            d.polygon([(px + sh[0], py + sh[1]) for px, py in outline], fill=rgb8(rc * 0.7) + (int(70 * contrast),))
         for f, Ls, Ws, a, tone, back in subs:
             tl = tip_len * r.uniform(0.7, 1.2)
             for k in range(S - 1):
@@ -874,8 +884,8 @@ def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), (
                 else:
                     c = mc * (1.0 + 0.08 * (tm - 0.14))
                 c = c * tone
-                for s0, s1, shade in ((-1.0, 0.0, 0.90 if relief >= 1.0 else 0.95),
-                                      (0.0, 1.0, 1.04 if relief >= 1.0 else 1.02)):
+                for s0, s1, shade in ((-1.0, 0.0, 1 - (0.10 if relief >= 1.0 else 0.05) * contrast),
+                                      (0.0, 1.0, 1 + (0.04 if relief >= 1.0 else 0.02) * contrast)):
                     poly = [P_(f, Ls, Ws, a, t0, s0, back), P_(f, Ls, Ws, a, t1, s0, back),
                             P_(f, Ls, Ws, a, t1, s1, back), P_(f, Ls, Ws, a, t0, s1, back)]
                     d.polygon(poly, fill=rgb8(np.minimum(c * shade, 1)) + (255,))
@@ -884,7 +894,7 @@ def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), (
                             P_(f, Ls, Ws, a, t1, 1, back), P_(f, Ls, Ws, a, t0, 1, back)], fill=hv)
             # one fine groove down the sub-lock
             line = [P_(f, Ls, Ws, a, t, -0.25, back) for t in np.linspace(0.15, 0.8, 5)]
-            d.line(line, fill=rgb8(mc * 0.7) + (110,), width=max(1, int(Ws * 0.08)))
+            d.line(line, fill=rgb8(mc * 0.7) + (int(110 * contrast),), width=max(1, int(Ws * 0.08)))
     if relief < 1.0:  # v4: a slightly softened paint layer (no paper-sharp facets between the sub-locks)
         lay = lay.filter(ImageFilter.GaussianBlur(0.9))
     a_ = np.asarray(lay, np.float32) / 255.0
@@ -1035,7 +1045,8 @@ def paint_piece(cv, st, fold=None, row_v=None):
         fur_clumps(cv, st.get("root", "#3E3328"), st.get("mids", fur_clumps.__defaults__[1]),
                    st.get("tip", "#9C958A"), st.get("along", "v"), st.get("size", (0.30, 0.52)),
                    st.get("coverage", 1.6), st.get("tip_share", 0.55), st.get("tip_len", 0.30),
-                   st.get("turn", 0.45), st.get("flip", False), relief=st.get("relief_fur", 1.0))
+                   st.get("turn", 0.45), st.get("flip", False), relief=st.get("relief_fur", 1.0),
+                   fan=st.get("fan", 0.0), contrast=st.get("contrast", 1.0))
     elif kind == "fur_lock":
         fur_lock(cv, st.get("root", "#3E3328"), st.get("mid", "#6C5844"), st.get("tip", "#9C958A"),
                  st.get("tip_from", 0.62))

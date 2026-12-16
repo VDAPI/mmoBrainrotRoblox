@@ -46,7 +46,7 @@ renders show those versions as they were made):
        iron without the light blotches, varied engraved runes (no OXOX), clean bone with a soft AO, the rust wool
        darker with seams, creases and worn spots on the big panels, slate-blue trousers (#2F4652), the wolf-skull
        clasp 1.3x bigger on a bigger iron disc with a copper rim
-  v5   (default; the critic's R04 notes on v4: the back weaker than the front) v4's 7 boxy hem clumps gone: the
+  v5   (the critic's R04 notes on v4: the back weaker than the front) v4's 7 boxy hem clumps gone: the
        back's hem cut in the mantle itself into 6 tapering locks (0.16-0.34 long, 2-3 columns wide, tips leaning,
        uneven gaps), 3 longer strands falling from the shoulders over the upper arms and 4 deep V notches at the
        sides (the trapezoid outline broken), the fur smooth-shaded with nearly no lump noise, true-length UVs round
@@ -55,9 +55,17 @@ renders show those versions as they were made):
        woven into a lighter cloak (atlas mean ~#3E3933, was near black): faded rust #7E3626, no light outline, a
        dark wolf head cut out of it, worn edges, 1.25x bigger; broad painted cloak folds and hem wear; the rune
        plaques darker (#5A5E64) with ~30% less contrast; the tassets' names fixed (4 flaps, not 6)
+  v6   (default; the critic's notes on v5, the last pass before the owner) the pelt's head light cream-grey
+       (#B8B0A2 forehead and muzzle, the modelled muzzle kept) with dark outlined eye sockets and nose (at 1x
+       behind: a light spot with two dark ears); the back's hem re-cut in the same mantle mesh (columns moved to the
+       back, no new triangles) into 6 locks 0.08-0.30 long leaning -15..+15 degrees, two merged into one wider clump,
+       one flat gap; the 3 flat arm strands removed, their triangles spent on 2 more mantle rows round the shoulders'
+       curve and rounded side notches (no facets or sharp corners); the fur strokes fanning from the nape down and
+       out, ~30% less stroke contrast, 3 lighter grizzled bands (#A39A8C) down the spine; the woven emblem as a rust
+       (#A2442F) roundel shield ~25% bigger with a ~4 px light copper (#B0643A) rim (a warm accent at 1x)
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2|v3|v4|v5|both] [--no-render] [--fast]
+     [--variant v1a|v1b|v2|v3|v4|v5|v6|both] [--no-render] [--fast]
 The kit (najemnik_polnocy_geo / _kit / _paint) is the Mag Szronu v4 kit (zespol/postac/mag_szronu-v4, itself the
 Kapłan Świtu v4 kit) with wolf fur, bone, wood and iron painters added.
 """
@@ -147,6 +155,10 @@ def v4():
 
 def v5():
     return VARIANT not in ("v1a", "v1b", "v2", "v3", "v4")
+
+
+def v6():
+    return VARIANT not in ("v1a", "v1b", "v2", "v3", "v4", "v5")
 
 
 def apply_v4_palette():
@@ -1172,6 +1184,142 @@ def v5_styles(st):
                            engrave=engrave_runes4(col="#3A3D42", lit="#6A6E74", border_a=120))
 
 
+# v6 painter layers ------------------------------------------------------------------------------------------------
+
+
+def lay_emblem6(su, sv, r, col="#A2442F", rim="#B0643A", wolf="#2C2724", rim_px=4, seed=7):
+    """v6: the woven emblem as a rust shield (#A2442F, brighter than the v5 faded roundel) with a ~4 px light copper
+    rim (#B0643A) in the atlas, so it reads at 1x and gives the back its warm accent; the dark wolf head and the
+    darker rune ring as in v5; only light wear (threadbare specks inside, a few nicks in the rim)."""
+    def f(cv):
+        lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
+        rl = Image.new("L", (cv.w, cv.h), 0)
+        d = ImageDraw.Draw(lay)
+        c = P.rgb8(P.hexf(col))
+        dk = P.rgb8(P.hexf("#62281B"))
+        wc = P.rgb8(P.hexf(wolf))
+        x, y = cv.px(su, sv)
+        R = r * cv.ppu
+        d.ellipse((x - R, y - R, x + R, y + R), fill=c + (255,))
+        ImageDraw.Draw(rl).ellipse((x - R, y - R, x + R, y + R), outline=255, width=rim_px)
+        w = max(2, int(0.022 * cv.ppu))
+        d.ellipse((x - R * 0.84, y - R * 0.84, x + R * 0.84, y + R * 0.84), outline=dk + (255,), width=w)
+        rr = random.Random(5)
+        ks = [rr.randrange(len(RUNES4)) for _ in range(18)]
+        for k in range(18):
+            a = 2 * math.pi * k / 18 - math.pi / 2
+            rune4(d, x + math.cos(a) * R * 0.92, y + math.sin(a) * R * 0.92, R * 0.045, dk + (255,), ks[k])
+        half = [(-0.20, -0.42), (-0.40, -0.68), (-0.58, -0.28), (-0.66, -0.10), (-0.80, 0.04), (-0.64, 0.12),
+                (-0.76, 0.25), (-0.52, 0.30), (-0.34, 0.40), (-0.22, 0.58), (-0.15, 0.72)]
+        hp = half + [(-px, py) for px, py in half[::-1]] + [(0.0, -0.36)]
+        S = 0.80
+        d.polygon([(x + px * R * S, y + py * R * S) for px, py in hp], fill=wc + (255,))
+        for sx in (-1, 1):
+            d.polygon([(x + sx * 0.40 * R * S, y - 0.54 * R * S), (x + sx * 0.50 * R * S, y - 0.31 * R * S),
+                       (x + sx * 0.29 * R * S, y - 0.40 * R * S)], fill=c + (255,))
+            d.polygon([(x + sx * 0.10 * R * S, y + 0.02 * R * S), (x + sx * 0.36 * R * S, y - 0.10 * R * S),
+                       (x + sx * 0.30 * R * S, y + 0.05 * R * S)], fill=c + (255,))
+            d.line((x + sx * 0.60 * R * S, y + 0.10 * R * S, x + sx * 0.42 * R * S, y + 0.18 * R * S),
+                   fill=dk + (255,), width=w)
+        d.line((x, y - 0.18 * R * S, x, y + 0.46 * R * S), fill=dk + (255,), width=max(1, w // 2))
+        a_ = np.asarray(lay, np.float32) / 255.0
+        m = a_[..., 3]
+        ring = np.asarray(rl, np.float32) / 255.0
+        rng = np.random.default_rng(seed)
+        n2 = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.015), rng)
+        n3 = P.value_noise(cv.h, cv.w, max(2, cv.ppu * 0.04), rng)
+        speck = np.clip((n2 - 0.6) * 4.0, 0, 1) * 0.45
+        m = np.clip(m * (1 - speck) * 0.95, 0, 1)
+        ring = ring * np.clip(1.0 - np.clip((n3 - 0.72) * 6.0, 0, 1), 0, 1)  # a few nicks in the rim
+        lum = _lum(cv.img)
+        ref = float(np.median(lum[m > 0.5])) if (m > 0.5).any() else float(lum.mean())
+        shade = np.clip(lum / max(1e-3, ref), 0.82, 1.08)[..., None]
+        cv.img = cv.img * (1 - m[..., None]) + a_[..., :3] * shade * m[..., None]
+        rc = P.hexf(rim)[None, None, :] * shade
+        cv.img = cv.img * (1 - ring[..., None]) + rc * ring[..., None]
+        cv.hgt = np.maximum(cv.hgt, m * 0.08 + ring * 0.12)
+    return f
+
+
+def lay_grizzle(bands=((0.468, 0.016), (0.512, 0.024), (0.552, 0.014)), col="#A39A8C", amount=0.62, seed=83):
+    """v6: 2-3 lighter grizzled bands (#A39A8C) down the mantle's spine (U 0.5), wavy, broken into strands (a
+    noise stretched along the hair), fading in at the nape and out at the hem's very edge; the fur's own light
+    and dark stay (the grey takes the strokes' shading)."""
+    def f(cv):
+        rng = np.random.default_rng(seed)
+        hs = max(4, cv.h // 10)
+        nz = P.value_noise(hs, cv.w, max(2.0, cv.w * 0.006), rng)
+        nz = np.asarray(Image.fromarray(((nz * 0.5 + 0.5) * 255).astype(np.uint8)).resize((cv.w, cv.h),
+                                                                                          Image.BILINEAR),
+                        np.float32) / 255.0
+        wob = P.value_noise(cv.h, 8, max(2.0, cv.h * 0.2), rng)[:, :1]
+        m = np.zeros((cv.h, cv.w), np.float32)
+        for k, (u0, wd) in enumerate(bands):
+            uu = cv.U - u0 - 0.010 * wob * (1 + k * 0.5)
+            m = np.maximum(m, np.exp(-(uu / wd) ** 2))
+        m *= np.clip(0.35 + 0.9 * nz, 0, 1) * np.clip(cv.V / 0.12, 0.3, 1.0) * amount
+        lum = _lum(cv.img)
+        shade = np.clip(lum / max(1e-3, float(lum.mean())), 0.75, 1.2)[..., None]
+        cv.img = cv.img * (1 - m[..., None]) + P.hexf(col)[None, None, :] * shade * m[..., None]
+    return f
+
+
+def lay_pelt_face6():
+    """v6: the pelt's head light, so it reads from the player's camera as a light spot between two dark ears:
+    forehead and muzzle cream-grey (#B8B0A2), the crown behind a touch darker (#A39A8C), the muzzle's sides and
+    cheeks a lighter cream (#C8BFAE); the eye sockets slanted dark almonds with a darker outline, a dark line
+    round the nose pad and down the muzzle's middle; the fur strokes kept at a low contrast."""
+    def f(cv):
+        t = np.clip(cv.sv / max(1e-3, cv.H), 0, 1)
+        x = cv.su / np.maximum(cv.half, 1e-3)
+        lum = _lum(cv.img)
+        sh = np.clip(lum / max(1e-3, float(lum.mean())), 0.80, 1.18)[..., None]
+        # albedo a tone under the target: the lit render lands on ~#B8B0A2 (v6 first try rendered bone-white)
+        face = P.hexf("#AA9E8A")[None, None, :] * sh
+        crown = P.hexf("#7C7266")[None, None, :] * sh
+        cream = P.hexf("#B6AA94")[None, None, :] * sh
+        g = np.clip((t - 0.64) / 0.26, 0, 1)[..., None]
+        img = cv.img * 0.25 + (face * (1 - g) + crown * g) * 0.75
+        sides = np.clip((np.abs(x) - 0.55) / 0.3, 0, 1) * np.clip((0.62 - t) / 0.2, 0, 1)
+        cheeks = np.exp(-((np.abs(x) - 0.75) / 0.25) ** 2) * np.exp(-((t - 0.50) / 0.12) ** 2)
+        mc = _soft(np.clip(np.maximum(sides, cheeks), 0, 1), 2.5)[..., None] * 0.8
+        img = img * (1 - mc) + cream * mc
+        eyes = np.zeros_like(t)
+        rim = np.zeros_like(t)
+        for sx in (-1, 1):
+            xx, tt = x - sx * 0.42, (t - 0.60) * 2.0
+            u = xx * math.cos(0.45) + sx * tt * math.sin(0.45)
+            v = tt * math.cos(0.45) - sx * xx * math.sin(0.45)
+            e = (u / 0.19) ** 2 + (v / 0.075) ** 2
+            eyes = np.maximum(eyes, np.clip((1.0 - e) * 3.0, 0, 1))
+            rim = np.maximum(rim, np.exp(-((np.sqrt(e) - 1.5) / 0.45) ** 2) * np.clip(1.0 - (v / 0.2), 0, 1))
+        nose = np.exp(-(x / 0.62) ** 4) * np.clip((0.34 - t) / 0.05, 0, 1)
+        nrim = np.exp(-(x / 0.75) ** 4) * np.exp(-((t - 0.37) / 0.05) ** 2)
+        mid = np.exp(-(x / 0.05) ** 2) * np.clip((0.50 - t) / 0.1, 0, 1) * np.clip((t - 0.3) / 0.05, 0, 1)
+        dk = P.hexf("#1C1613")[None, None, :]
+        dg = P.hexf("#4A423A")[None, None, :]
+        for m_, k_, cc in ((rim, 0.6, dg), (nrim, 0.6, dg), (mid, 0.3, dg), (eyes, 0.95, dk), (nose, 0.95, dk)):
+            mm = (_soft(m_, 1.0) * k_)[..., None]
+            img = img * (1 - mm) + cc * mm
+        cv.img = img
+    return f
+
+
+def v6_styles(st):
+    """v6: the light pelt head, the mantle's fur fanning from the nape with less stroke contrast and grizzled
+    bands down the spine, the emblem as a rust shield with a copper rim."""
+    cap = lay_highlight_cap(0.86)
+    st["pelt_head"] = dict(kind="fur_clumps", along="v", size=(0.08, 0.14), coverage=2.6, tip_share=0.05,
+                           density=2.4, layers=[lay_pelt_face6()], root="#8E877C",
+                           mids=(("#B8B0A2", 0.6), ("#C0B8AA", 0.25), ("#AEA698", 0.15)), tip="#CCC4B6",
+                           relief_fur=0.3, contrast=0.8)
+    st["mantle"] = dict(st["mantle"], fan=0.55, contrast=0.7, turn=0.3, layers=[lay_grizzle(), cap])
+    st["fur_roll"] = dict(st["fur_roll"], contrast=0.75)
+    st["fur_tuft"] = dict(st["fur_tuft"], contrast=0.75)
+    st["cloak"]["layers"] = [lay_emblem6(0.0, 1.47, 0.86) if getattr(lay, "__qualname__", "").startswith(
+        "lay_emblem5") else lay for lay in st["cloak"]["layers"]]
+
+
 def styles(variant):
     st = {}
     cap = lay_highlight_cap(0.86)
@@ -1254,6 +1402,8 @@ def styles(variant):
         v4_styles(st)
     if v5():
         v5_styles(st)
+    if v6():
+        v6_styles(st)
     return st
 
 
@@ -1665,14 +1815,18 @@ def mantle(cloak_bvh):
     prof = [(1.88, 0.50, 0.41, 0.03, 15), (1.82, 0.70, 0.48, 0.04, 15), (1.74, 0.90, 0.55, 0.05, 16),
             (1.64, 1.07, 0.61, 0.06, 17), (1.51, 1.20, 0.66, 0.07, 18), (1.36, 1.29, 0.70, 0.07, 19),
             (1.20, 1.34, 0.73, 0.07, 20), (1.06, 1.36, 0.75, 0.07, 21)]
+    if v6():  # v6: 2 more rows round the shoulders' curve (v5 read faceted there), a little outside the chord
+        prof = prof[:3] + [(1.695, 0.995, 0.58, 0.055, 16.5)] + prof[3:4] + [(1.578, 1.152, 0.635, 0.065, 17.5)] \
+            + prof[4:]
     prof = prof[::-1]
     C = 36
+    conc = 0.65 if v6() else 0.45  # v6: more of the 36 columns across the back (the hem's locks), none added
     if v4():  # v4: the columns ~1.8x denser across the back (the hem's clumps need the vertices there)
         def wring(c, a, b, g):
             out = []
             for i in range(C):
                 f = i / (C - 1)
-                f = f + 0.45 * math.sin(2 * math.pi * f) / (2 * math.pi)
+                f = f + conc * math.sin(2 * math.pi * f) / (2 * math.pi)
                 x, y = G.se(math.radians(-90 + g + (360 - 2 * g) * f), a, b, 2.1)
                 out.append(c + X * x + Y * y)
             return out
@@ -1686,7 +1840,7 @@ def mantle(cloak_bvh):
     for i in (5, 12, 17, 21, 27, 31):  # a few long points
         dags[i] += r.uniform(0.10, 0.18)
     lobes = None
-    cut, tips = back_lock_cut(rows[0]) if v5() else ({}, {})
+    cut, tips = (back_lock_cut6(rows[0]) if v6() else back_lock_cut(rows[0])) if v5() else ({}, {})
     if v4() and not v5():  # v4: the back's hem ~0.3 higher (the emblem shows under it), broken into 7 uneven scallops
         lr = random.Random(29)
         nl = 7
@@ -1702,6 +1856,8 @@ def mantle(cloak_bvh):
             p.z = 1.00 - 0.10 * back ** 1.3 - 0.05 * max(math.cos(t) ** 2, 0.0) ** 6
             if back > 0.55:
                 dags[i] = cut[i] if i in cut else r.uniform(0.0, 0.03)
+            elif v6() and i in cut:
+                dags[i] = cut[i]
         if lobes is not None:
             p.z = 1.00 - 0.10 * back ** 1.3 - 0.05 * max(math.cos(t) ** 2, 0.0) ** 6
             if back > 0.55:
@@ -1730,17 +1886,19 @@ def mantle(cloak_bvh):
                 p.y = max(p.y, 0.72 * math.sin(t))
     if v5():  # v5: 4 deep V notches in the hem at the sides (they break the trapezoid's straight flanks)
         for a_n, hw, dep in MANTLE_NOTCHES:
+            if v6():  # v6: rounded scallops, a little shallower and wider (the V's sharp corners read as facets)
+                hw, dep = hw * 1.35, dep * 0.8
             for i in range(C):
                 t = math.degrees(math.atan2(rows[0][i].y - 0.07, rows[0][i].x))
                 dd = abs((t - a_n + 180.0) % 360.0 - 180.0)
                 if dd < hw:
-                    k = dep * (1 - dd / hw) ** 1.2
+                    k = dep * ((0.5 + 0.5 * math.cos(math.pi * dd / hw)) if v6() else (1 - dd / hw) ** 1.2)
                     rows[0][i].z += k
                     rows[1][i].z += 0.55 * k
                     rows[2][i].z += 0.18 * k
     cents = [Vector((0, rr[3], rr[0])) for rr in prof]
-    rows, F = fold_rows(rows, cents, [0.035, 0.026, 0.016, 0.008, 0.0, 0.0, 0.0, 0.0], 11, edge_fade=0.06,
-                        closed=False)
+    amps = [0.035, 0.026, 0.016, 0.008] + [0.0] * (len(rows) - 4)
+    rows, F = fold_rows(rows, cents, amps, 11, edge_fade=0.06, closed=False)
     # lumpy fur: noise on every point (a pelt, not a cloth)
     for j, row in enumerate(rows):
         for i, p in enumerate(row):
@@ -1825,6 +1983,47 @@ def back_lock_cut(hem):
                 cut[c] = L * r.uniform(0.45, 0.6)
                 tips[c] = (0.0, 0.02)
         k += w + gaps[n + 1]
+    return cut, tips
+
+
+def back_lock_cut6(hem):
+    """v6: the back's hem (35..145 degrees; the mantle's columns now denser there) cut into 6 locks of very
+    different length (0.08-0.30), each leaning its own way (-15..+15 degrees: the tip shifted along the hem by
+    L * tan(angle)); locks 2 and 3 share a half-deep base, so they read as one wider forked clump; one flat gap
+    (2 columns of plain hem) between the clump and the next lock; the other locks share their bases (a V between
+    them), the lengths out of order: no row of teeth."""
+    r = random.Random(71)
+    cols = [i for i, p in enumerate(hem) if 35.0 <= math.degrees(math.atan2(p.y - 0.07, p.x)) <= 145.0]
+    cols.sort(key=lambda i: math.degrees(math.atan2(hem[i].y - 0.07, hem[i].x)))
+    # (length, width in columns, lean in degrees, columns of flat gap after it, merged with the next lock)
+    locks = [(0.19, 2, -12.0, 0, False), (0.30, 2, -7.0, 0, True), (0.24, 2, 6.0, 2, False),
+             (0.08, 2, 15.0, 0, False), (0.27, 3, -15.0, 0, False), (0.12, 2, 9.0, 0, False)]
+    need = sum(w + g for _, w, _, g, _ in locks) + 1
+    off = max(0, (len(cols) - need) // 2)
+    cut, tips = {}, {}
+    k = off
+    for n, (L, w, lean, gap, merged) in enumerate(locks):
+        if k + w >= len(cols):
+            break
+        span = cols[k:k + w + 1]
+        ti = 1 if w == 2 else 2 if lean < 0 else 1
+        for q, c in enumerate(span):
+            if q == 0 or q == w:
+                if c not in cut:
+                    cut[c] = r.uniform(0.0, 0.02)
+                if q == w and merged:  # a shallow fork between two locks of one clump
+                    cut[c] = 0.45 * min(L, locks[n + 1][0])
+            elif q == ti:
+                cut[c] = L
+                step = 0.5 * (hem[min(c + 1, len(hem) - 1)] - hem[max(c - 1, 0)]).length
+                tips[c] = (max(-0.9, min(0.9, L * math.tan(math.radians(lean)) / max(1e-3, step))), 0.035)
+            else:
+                cut[c] = L * r.uniform(0.5, 0.62)
+                tips[c] = (0.0, 0.02)
+        for g in range(gap):
+            gc = cols[min(len(cols) - 1, k + w + 1 + g)]
+            cut[gc] = 0.005
+        k += w + gap
     return cut, tips
 
 
@@ -2596,7 +2795,7 @@ def outfit(variant, body):
     man, mwt, mrows = mantle(cl_bvh)
     pcs += man
     pcs += mantle_locks(mrows, mwt)
-    if v5():
+    if v5() and not v6():  # v6: the flat strands removed (their triangles went to the mantle's shoulder rows)
         pcs += arm_strands(mrows, mwt, cl_bvh)
     pcs += fur_collar(hb, grid_bvh(man), body=body)
     pcs += necklace(grid_bvh(lam))
@@ -2622,13 +2821,16 @@ TITLES = {
     "v5": "Najemnik Polnocy v5 - postrzepiony brzeg narzutki (6 kosmykow) i 3 pasma na ramionach, wciecia po "
           "bokach, wilczy pysk wymodelowany (szary -> kremowy), uszy nizej i do tylu, znak wtopiony w jasniejszy "
           "plaszcz, ciemne plakietki z runami",
+    "v6": "Najemnik Polnocy v6 - jasny leb wilka (kremowo-szary pysk i czolo, ciemne oczodoly), 6 kosmykow roznej "
+          "dlugosci z kepa i luka, gladsze barki bez pasm, futro od karku z siwizna na grzbiecie, rdzawa tarcza z "
+          "miedzianym obrysem",
 }
 
 LAYER_NAMES = {"L1_Spodnia": "tunika (rdzawa welna) z krajka, rekawy, spodnie (welna)",
                "L2_Lamelka": "lamelka: 6 rzedow plytek wiazanych sznurem + 4 nabiodrki lamelkowe (para z przodu, para z tylu)",
                "L3_Plaszcz": "plaszcz (welna z krajka / wilcza skora) + futrzana narzutka i kolnierz; v3: leb wilczej "
                              "skory z uszami na kolnierzu z tylu; v5: postrzepiony brzeg narzutki, 3 pasma futra na "
-                             "ramionach, wymodelowany pysk",
+                             "ramionach, wymodelowany pysk; v6: jasny leb, kosmyki z kepa i luka, bez pasm, 2 rzedy wiecej na barkach",
                "L4_Pas": "pas (skora) z zelazna klamra i runicznymi okuciami, pleciony rzemien, toporek, noz w pochwie",
                "L5_Ozdoby": "zapinka - czaszka wilka (kosc) na zelaznej tarczy, naszyjnik z klow, owijacze przedramion "
                             "(v3: skosne pasy, luzny koniec z miedzianym pierscieniem), zelazne naramienniki skrecane",
@@ -2900,8 +3102,8 @@ def measurements(variant, r):
                       "uszy wilka (v3)": count(("pelt_ear",)),
                       "miedziany rant tarczy zapinki (v4)": count(("clasp_rim",)),
                       "kepy futra na dolnej krawedzi narzutki z tylu (v4; v5: brak)": count(("back_clump",)),
-                      "pasma futra z barkow na ramiona (v5)": count(("arm_strand",)),
-                      "kosmyki wyciete w brzegu narzutki z tylu (v5, w siatce narzutki)": 6 if v5() else 0,
+                      "pasma futra z barkow na ramiona (v5; v6: usuniete)": count(("arm_strand",)),
+                      "kosmyki wyciete w brzegu narzutki z tylu (v5; v6: 6 kosmykow 0.08-0.30, kepa z dwoch, luka, w siatce narzutki)": 6 if v5() else 0,
                       "nabiodrki lamelkowe": count(("tasset_",)),
                       "luzne konce owijaczy z miedzianym pierscieniem (v3)": count(("wrap_end_ring",))},
         "tekstury": {"atlas": f"1024 ({variant}_atlas.png)", "normal": f"1024 ({variant}_normal.png)",
@@ -2928,7 +3130,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v5")
+    ap.add_argument("--variant", default="v6")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")

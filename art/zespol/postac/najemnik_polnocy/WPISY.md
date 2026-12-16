@@ -1,8 +1,8 @@
 # postac.najemnik_polnocy: wpisy do plików wspólnych (dla dyrektora-tech przy integracji)
 
-Wersja do integracji: v5 (`v5_najemnik_polnocy.glb`, `v5_atlas.png`, `v5_normal.png`, `v5_mr.png`).
+Wersja do integracji: v6 (`v6_najemnik_polnocy.glb`, `v6_atlas.png`, `v6_normal.png`, `v6_mr.png`).
 Źródło: `tools/postac/stroje/najemnik_polnocy.py` (+ `_geo`, `_kit`, `_paint`; zestaw z Maga Szronu v4),
-`/tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates <szablony> --out <dir> --variant v5` (v5 domyslnie).
+`/tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates <szablony> --out <dir> --variant v6` (v6 domyslnie).
 
 ## Import (Roblox)
 - 6 warstw = 6 obiektów w GLB, każdy skinowany do szkieletu ciała B v3 (`tools/postac/cialo_b.py`), tylko kości R15
@@ -35,6 +35,11 @@ Wersja do integracji: v5 (`v5_najemnik_polnocy.glb`, `v5_atlas.png`, `v5_normal.
   ~0.1 niżej i odchylone 15° do tyłu; dalej waga `UpperTorso` (Accessory na `NeckAttachment` jak wyżej). Futro
   narzutki, kołnierza i łba cieniowane gładko (bez ostrych krawędzi w GLB). Trójkąty v5 i przebicia: patrz
   `v5_pomiary.json` (L3 3420, razem 11440, 0 przebić w spoczynku, chodzie i biegu).
+- v6: `arm_strand_0..2` usunięte (ich trójkąty poszły na 2 dodatkowe rzędy siatki `mantle` na łuku barków).
+  Brzeg narzutki z tyłu przecięty na nowo w tej samej siatce `mantle` (6 kosmyków 0.08–0.30, dwa w jednej kępie,
+  płaska luka; kolumny siatki przesunięte na plecy, bez nowych części i wag). `pelt_head` bez zmian w siatce
+  (tylko jasny kolor łba w atlasie), dalej waga `UpperTorso` (Accessory na `NeckAttachment`). Trójkąty v6: 11540
+  (L3 3520, reszta jak v5), 0 przebić w spoczynku, chodzie i biegu (`v6_pomiary.json`).
 - ClothSway (gdy będzie): płaszcz pochylać ok. 15° w chodzie i do 35° w biegu (poniżej pasa); narzutka i kryza bez
   ruchu.
 
