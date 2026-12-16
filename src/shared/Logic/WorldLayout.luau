@@ -323,50 +323,25 @@ function WorldLayout.questBoard(content: Size, device: Device): QuestBoard
 	}
 end
 
--- Quest dialog ------------------------------------------------------------------------------------------------------
--- The portrait with the quest's name, the page (scrolls) and the reward choice at the bottom of the content; the
--- buttons ("Nie teraz" / "Wstecz", "Dalej" / "Przyjmij" / "Oddaj") are the window's pinned footer (UI package C,
--- Components/Window `Footer`), so `content` is what is left above it (Logic/WindowFrame.body). A phone: a smaller
--- portrait and the reward choice in one row (its label at the left, the slots beside it), so the page keeps 3 lines.
-export type QuestDialog = {
+-- Conversation (Q-dialogi, audit questy/R01 dialogi.md) -------------------------------------------------------------
+-- The one "Rozmowa" window (UI/Screens/NpcDialog with the quest pane UI/Screens/QuestDialog): PC has two columns, the
+-- NPC's bust (portrait, name, role) with "Inne sprawy" and the services under it at the left and the matter at the
+-- right (the NPC's line in a bubble that holds the longest line, the goal and reward cards side by side, the
+-- questions); a phone has one column under a low head row (a 56-px portrait beside the name). The buttons are the
+-- window's pinned footer, so `content` is what is left above it (Logic/WindowFrame.body).
+export type Conversation = {
 	portrait: Size,
-	bodyTop: number,
-	body: number,
-	bodyLines: number,
-	choice: number,
-	choiceLabel: number,
-	slot: number,
+	side: number, -- the left column's width (0 = one column)
+	head: number, -- a phone's head row (0 on PC: the name stands under the portrait)
+	others: Rect?, -- PC: "Inne sprawy" and the services under the bust; a phone lists them at the end of the pane
+	pane: Rect,
+	bubble: number, -- the bubble's height: the longest line with its padding
+	bubbleLines: number,
+	cards: number, -- goal and reward cards in one row (2) or stacked (1)
+	slot: number, -- the reward choice's slots
 }
 
-function WorldLayout.questDialog(content: Size, device: Device, hasChoice: boolean): QuestDialog
-	local phone = device == "phone"
-	local portrait = if phone then { w = 64, h = 72 } else { w = 84, h = 96 }
-	local bodyTop = portrait.h + (if phone then 8 else 10)
-	-- the choice's frame and the gap over it
-	local choice = if hasChoice then (if phone then 56 + 6 else 88 + 4) else 0
-	local body = content.h - bodyTop - choice
-	return {
-		portrait = portrait,
-		bodyTop = bodyTop,
-		body = body,
-		bodyLines = math.max(0, math.floor(body / (WorldLayout.BODY + 2))),
-		choice = choice,
-		choiceLabel = if phone then 150 else 0,
-		slot = if phone then 52 else 72,
-	}
-end
-
--- NPC dialog ----------------------------------------------------------------------------------------------------------
--- The portrait, the name and role, the NPC's line (a greeting or a line of at most TextCaps dialogPage characters, in
--- quotes, the (i) of its `.info` at the right) and the choices under it: the line's box holds the longest line, so it
--- never runs into the choices.
-export type NpcDialog = {
-	portrait: Size,
-	line: Rect,
-	lines: number,
-	choicesTop: number,
-	choices: List,
-}
+WorldLayout.BUBBLE_PAD = 12
 
 -- The longest line a box must hold: TextCaps dialogPage characters in words of six letters, plus the quotes.
 local function longestLine(): string
@@ -382,22 +357,38 @@ local function longestLine(): string
 end
 WorldLayout.longestLine = longestLine
 
-function WorldLayout.npcDialog(content: Size, device: Device): NpcDialog
+function WorldLayout.conversation(content: Size, device: Device): Conversation
 	local phone = device == "phone"
-	local portrait = if phone then { w = 88, h = 104 } else { w = 120, h = 140 }
-	local left = portrait.w + 16
-	-- the (i) at the right; a window not measured yet (0 wide) gets a narrow box for one frame, never a negative one
-	local width = math.max(120, content.w - left - 32)
+	local portrait: Size
+	if phone then
+		portrait = { w = 56, h = 64 }
+	elseif content.h >= 460 then
+		portrait = { w = 200, h = 240 }
+	else
+		portrait = { w = 150, h = 180 }
+	end
+	local side = if phone then 0 else portrait.w
+	local head = if phone then portrait.h + 8 else 0
+	local left = if phone then 0 else side + 22
+	local pane = { left = left, top = head, right = content.w, bottom = content.h }
+	-- the bubble's text box: the pane less its scroll bar room and the bubble's padding on both sides
+	local width = math.max(120, content.w - left - 14 - 2 * WorldLayout.BUBBLE_PAD)
 	local lines = TextCaps.lines(longestLine(), WorldLayout.BODY, width)
-	local lineTop = 56
-	local height = lines * (WorldLayout.BODY + 2)
-	local choicesTop = math.max(portrait.h, lineTop + height) + (if phone then 10 else 14)
+	local others: Rect? = nil
+	if not phone then
+		-- under the bust: the portrait, the name (30) and the role (20)
+		others = { left = 0, top = portrait.h + 30 + 20 + 12, right = side, bottom = content.h }
+	end
 	return {
 		portrait = portrait,
-		line = { left = left, top = lineTop, right = left + width, bottom = lineTop + height },
-		lines = lines,
-		choicesTop = choicesTop,
-		choices = { top = choicesTop, height = content.h - choicesTop, row = 52, gap = 8 },
+		side = side,
+		head = head,
+		others = others,
+		pane = pane,
+		bubble = lines * (WorldLayout.BODY + 2) + 2 * WorldLayout.BUBBLE_PAD,
+		bubbleLines = lines,
+		cards = if content.w - left >= 520 then 2 else 1,
+		slot = if phone then 52 else 64,
 	}
 end
 

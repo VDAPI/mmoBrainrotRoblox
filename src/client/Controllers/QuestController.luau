@@ -1,7 +1,9 @@
 --!strict
 -- Quests on the client (DESIGN §20): the journal (L), the quest conversation with NPCs (story and, S27, side
--- quests), the contract board, markers above NPCs (gold "!" quest available, S98: grey "!" an offer far below the
--- level, gold "?" ready to hand in, grey "?" in progress; Logic/NpcMarks, style in UI/NpcMarkState), the HUD tracker with the direction arrow and the target on the minimap for the one
+-- quests; Q-dialogi: the quest pane of the NPC's one "Rozmowa" window, UI/Screens/NpcDialog), the contract board, markers
+-- above NPCs (gold "!" quest available, S98: grey "!" an offer far below the level, gold "?" ready to hand in, grey "?"
+-- in progress; Logic/NpcMarks, style in UI/NpcMarkState; R01 znaczniki: one symbol per NPC, shape by kind,
+-- UI/QuestMarkIcon), the HUD tracker with the direction arrow and the target on the minimap for the one
 -- tracked quest (the story or a side quest, QuestTrack.Focus), and the completion message. S101b: the saved answers
 -- lead the target (QuestText `quests` argument) and a quest companion moves it (refreshed every second meanwhile).
 
@@ -14,7 +16,6 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local QuestBoard = require(script.Parent.Parent.UI.Screens.QuestBoard)
-local QuestDialog = require(script.Parent.Parent.UI.Screens.QuestDialog)
 local QuestJournal = require(script.Parent.Parent.UI.Screens.QuestJournal)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
@@ -26,6 +27,7 @@ local NpcPresence = require(script.Parent.Parent.UI.NpcPresence)
 local NpcQuests = require(script.Parent.Parent.UI.NpcQuests)
 local QuestTalk = require(ReplicatedStorage.Shared.Logic.QuestTalk)
 local NpcMarkState = require(script.Parent.Parent.UI.NpcMarkState)
+local QuestMarkIcon = require(script.Parent.Parent.UI.QuestMarkIcon)
 local BloodMoonPanel = require(script.Parent.Parent.UI.Screens.Hud.BloodMoonPanel)
 local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
 local QuestTracker = require(script.Parent.Parent.UI.Screens.Hud.QuestTracker)
@@ -38,7 +40,6 @@ local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
-local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
@@ -61,18 +62,18 @@ local walkToQuest: (target: QuestText.Target) -> () = function() end
 local WindowManager: any
 local NotificationController: any
 local SfxController: any
-local dialogNpc = scope:Value(nil :: string?)
-local dialogRow = scope:Value(nil :: NpcQuests.Row?)
 local CONTINUE_WAIT = 1.5 -- seconds to wait for the state of an accept / hand-in before giving up on it
 local continueAt: (registry: any, npcId: string, handedIn: boolean) -> ()
+local Registry: any
 
--- Opens the conversation about one quest of an NPC (a row of UI/NpcQuests).
+-- Opens the conversation about one quest of an NPC (a row of UI/NpcQuests). Q-dialogi: the one "Rozmowa" window
+-- (UI/Screens/NpcDialog) shows it in its quest pane.
 function QuestController.OpenQuest(npcId: string, row: NpcQuests.Row)
-	dialogNpc:set(npcId)
-	dialogRow:set(row)
-	WindowManager.Close("npc")
-	WindowManager.Close("questnpc")
-	WindowManager.Open("questnpc")
+	NpcQuests.Request:set({ npc = npcId, row = row })
+	local npcs = Registry and Registry.Get("NpcController")
+	if npcs and not Fusion.peek(WindowManager.IsOpen("npc")) then
+		npcs.Talk(npcId)
+	end
 end
 
 -- Powroty merge 2026-12-15: the board window is the one place of the daily and weekly notices; the HUD line opens it
@@ -100,12 +101,16 @@ local function showOnMap(target: QuestText.Target)
 	WindowManager.Open("map")
 end
 
--- S134k: the journal on the hunting contracts tab (the Huntmaster's and the scouts' contract rows).
-local journalTab = scope:Value("main")
+-- S134k: the journal on the hunting contracts tab (the Huntmaster's and the scouts' contract rows). Q-dziennik: every
+-- other opening starts on "Teraz" (`wantTab` is the one opening's tab).
+local journalTab = scope:Value("now")
+local wantTab: string? = nil
 function QuestController.OpenContracts()
+	wantTab = "contract"
 	journalTab:set("contract")
 	WindowManager.Close("npc")
-	WindowManager.Open("quests")
+	WindowManager.Open("quests") -- builds at once when closed; an open journal just switched its tab
+	wantTab = nil
 end
 
 -- Q-fundament: the led quest sent to the server and not answered yet (the saved one is older meanwhile).
@@ -172,36 +177,13 @@ local function refreshMarkers()
 	end
 	-- Q-fundament: the marks of every NPC once per refresh, with the character's class (a "talk to your class's
 	-- vendor" step marks that vendor here as on the maps; QuestText.marker per NPC left the class out)
-	local marks = Fusion.peek(NpcMarkState.Marks)
+	-- R01 znaczniki: one symbol per NPC in its own billboard, shape by kind (UI/QuestMarkIcon, UI/NpcMarkState.look)
+	local kinds = Fusion.peek(NpcMarkState.Kinds)
 	for _, model in folder:GetChildren() do
 		local npcId = model:GetAttribute("NpcId")
-		local plate = model:FindFirstChild("VaelthornPlate")
-		if type(npcId) == "string" and plate then
-			local label = plate:FindFirstChild("QuestMarker") :: TextLabel?
-			if not label then
-				local created = Instance.new("TextLabel")
-				created.Name = "QuestMarker"
-				created.AnchorPoint = Vector2.new(0.5, 1)
-				created.Position = UDim2.fromScale(0.5, 0)
-				created.Size = UDim2.fromOffset(40, 40)
-				created.BackgroundTransparency = 1
-				created.FontFace = Theme.Fonts.Display
-				created.TextSize = Theme.TextSize.Title + 10
-				created.TextStrokeColor3 = Theme.Shade
-				created.TextStrokeTransparency = 0.2
-				created.Parent = plate;
-				(plate :: BillboardGui).ClipsDescendants = false
-				label = created
-			end
-			assert(label, "marker")
-			local marker = marks[npcId]
-			-- S98: one style for the plates, the world map and the minimap (UI/NpcMarkState)
-			local style = NpcMarkState.style(marker :: any)
-			label.Visible = style ~= nil
-			if style then
-				label.Text = style.text
-				label.TextColor3 = style.color
-			end
+		local head = model:FindFirstChild("Head")
+		if type(npcId) == "string" and model:IsA("Model") and head and head:IsA("BasePart") then
+			QuestMarkIcon.apply(model, head, model:FindFirstChild("VaelthornPlate"), kinds[npcId])
 		end
 	end
 end
@@ -239,10 +221,10 @@ local function refreshTarget()
 end
 
 -- Owner 2026-12-10 (the first hour): the story quests 1-10 follow each other at the same NPC (the captain, then
--- Mira), and every accept and hand-in used to close the window, so the player pressed E again for the next one. Now,
--- once the state of the accept / hand-in has arrived (and an arrival scene has played), the NPC's window opens again
--- when the NPC still has something for the player: a quest to take or hand in, or a talk step (Logic/QuestTalk) — and
--- the player still stands by it (NpcPresence, cleared on walking away).
+-- Mira). Q-dialogi: the conversation itself shows the next matter after an accept / hand-in (UI/Screens/NpcDialog);
+-- this only reopens it when a scene queued by the accept (the arrival) closed every window meanwhile, once the scene
+-- has played, when the NPC still has something for the player (a quest to take or hand in, a talk step) and the
+-- player still stands by it (NpcPresence, cleared on walking away).
 -- After an accept only the story, a hand-in or a talk step reopen it (an NPC's side offers would nag after every
 -- accept); after a hand-in any offer does (the next quest of an arc).
 local function hasMore(npcId: string, handedIn: boolean): boolean
@@ -283,7 +265,7 @@ continueAt = function(registry: any, npcId: string, handedIn: boolean)
 	if not npcs or Fusion.peek(NpcPresence.Current) ~= npcId or WindowManager.HasModal() then
 		return
 	end
-	for _, id in { "npc", "questnpc", "questboard", "quests" } do
+	for _, id in { "npc", "questboard", "quests" } do
 		if Fusion.peek(WindowManager.IsOpen(id)) then
 			return -- the player opened something else meanwhile
 		end
@@ -294,6 +276,7 @@ continueAt = function(registry: any, npcId: string, handedIn: boolean)
 end
 
 function QuestController.Init(registry)
+	Registry = registry
 	WindowManager = registry.Get("WindowManager")
 	SfxController = registry.Get("SfxController")
 	NotificationController = registry.Get("NotificationController")
@@ -301,13 +284,16 @@ function QuestController.Init(registry)
 	WindowManager.Register({
 		id = "quests",
 		titleKey = "window.quests.title",
-		size = Vector2.new(680, 600), -- UI package C: the six tabs fit whole at 1280x720 (QuestJournal)
+		size = Vector2.new(1000, 640), -- Q-dziennik: three columns (QuestRows.LAYOUT, tests/worldlayout)
 		hotkey = Enum.KeyCode.L,
 		build = function(s)
+			journalTab:set(wantTab or "now")
+			wantTab = nil
 			return QuestJournal(s, {
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
+				Follow = QuestController.Follow,
 				ShowModal = WindowManager.ShowModal,
 				Tab = journalTab, -- S134k
 				OpenShop = function()
@@ -335,37 +321,16 @@ function QuestController.Init(registry)
 			})
 		end,
 	})
-	WindowManager.Register({
-		id = "questnpc",
-		titleKey = "window.questnpc.title",
-		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
-		build = function(s)
-			return QuestDialog(s, {
-				NpcId = dialogNpc,
-				Row = dialogRow,
-				Close = function()
-					WindowManager.Close("questnpc")
-				end,
-				Back = function()
-					WindowManager.Close("questnpc")
-					WindowManager.Open("npc")
-				end,
-				OnAccepted = function(row: NpcQuests.Row)
-					-- A freshly taken side quest gets the arrow (one tracked quest at a time).
-					if row.kind == "side" then
-						QuestController.Track({ kind = "side", id = row.id })
-					end
-				end,
-				Done = function(row: NpcQuests.Row)
-					local npcId = Fusion.peek(dialogNpc)
-					WindowManager.Close("questnpc")
-					if npcId then
-						task.spawn(continueAt, registry, npcId, row.mode ~= "offer")
-					end
-				end,
-			})
-		end,
-	})
+	-- Q-dialogi: what the conversation (UI/Screens/NpcDialog) asks of the quests after an accept / hand-in
+	NpcQuests.Hooks.accepted = function(row: NpcQuests.Row)
+		-- A freshly taken side quest gets the arrow (one led quest at a time).
+		if row.kind == "side" then
+			QuestController.Track({ kind = "side", id = row.id })
+		end
+	end
+	NpcQuests.Hooks.acted = function(npcId: string, handedIn: boolean)
+		task.spawn(continueAt, registry, npcId, handedIn)
+	end
 	WindowManager.Register({
 		id = "questboard",
 		titleKey = "window.questboard.title",
@@ -405,11 +370,16 @@ function QuestController.Init(registry)
 	QuestTracker(scope, {
 		-- S25 / audit R01 P2 (2026-12-15): the tracker's "Idź do" walks to the quest target like "Idź do" on the map.
 		GoTo = walkToQuest,
-		-- owner 2026-12-08: an entry's "→" picks the quest the arrow leads to
+		-- owner 2026-12-08 / Q-cele: a click on an entry's name leads to that quest
 		Track = QuestController.Track,
 		-- S151b: a tracked achievement opens the achievements window on it (from the registry: no Deps cycle)
 		OpenAchievement = function(id: string)
 			registry.Get("AchievementController").Open(id)
+		end,
+		-- Q-cele: "+N in Quests" opens the journal on the side quests
+		OpenQuests = function()
+			journalTab:set("side")
+			WindowManager.Open("quests")
 		end,
 	}).Parent =
 		hud
@@ -522,6 +492,10 @@ function QuestController.Start()
 		-- S111: ui.quest, the old placeholder while it has no sound
 		if not SfxController.Ui("ui.quest") then
 			Sounds.play("success")
+		end
+		-- Q-dialogi: a hand-in in the conversation shows its reward there (one message in one place)
+		if Fusion.peek(WindowManager.IsOpen("npc")) then
+			return
 		end
 		local title = Text.now(titleKey, NotificationController.ResolveArgs(args))
 		Toast.push(Text.now("quest.completed", { title = title }), "success", 5)

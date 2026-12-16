@@ -155,6 +155,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	betterItem = function(value)
 		return type(value) == "boolean"
 	end,
+	-- R01 znaczniki: full quest guidance (arrow + trail) past the story guide's level (StoryGuideController).
+	questGuideFull = function(value)
+		return type(value) == "boolean"
+	end,
 	-- S101b: NPC comments during quests (BarkController).
 	barks = function(value)
 		return type(value) == "boolean"

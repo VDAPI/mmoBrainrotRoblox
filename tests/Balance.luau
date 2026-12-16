@@ -75,6 +75,7 @@ local Potions = require("../src/shared/Logic/Potions")
 local QuestBudget = require("../src/shared/Logic/QuestBudget")
 local QuestLogic = require("../src/shared/Logic/QuestLogic")
 local Quests = require("../src/shared/Data/Quests")
+local QuestSpawnRules = require("../src/shared/Data/QuestSpawnRules")
 local Rarities = require("../src/shared/Data/Rarities")
 local ScheduledEvents = require("../src/shared/Data/ScheduledEvents")
 local Recipes = require("../src/shared/Data/Recipes")
@@ -1319,9 +1320,7 @@ function Balance.questKills(level: number): number
 		for _, q in entry[1] :: any do
 			if q.level < 20 then
 				for _, o in q.objectives do
-					if o.type == "kill" then
-						kills += o.n * entry[2]
-					end
+					kills += Balance.objectiveKills(o) * entry[2]
 				end
 			end
 		end
@@ -1330,6 +1329,27 @@ function Balance.questKills(level: number): number
 		need += Exp.expToNext(l)
 	end
 	return kills * Exp.expToNext(level) / need
+end
+
+-- Monsters one player kills for an objective: `n` for kill, `n / chance` for a drop collect, and for the encounter types (Data/QuestSpawnRules) a pack
+-- leader + its guards, a mini-boss or a trail's quarry, a guardian per mechanic object, the waves of a defence (`base`
+-- each, + the named Elite of the last). Q-poboczne (2026-12-15): side quests swapped plain kills for encounters.
+function Balance.objectiveKills(o: any): number
+	local t = o.type
+	if t == "kill" then
+		return o.n
+	elseif t == "collect" then
+		return o.n / o.chance
+	elseif t == "packLeader" then
+		return 1 + (o.guards or QuestSpawnRules.pack.guards)
+	elseif t == "miniboss" or t == "track" then
+		return 1
+	elseif t == "mechanic" then
+		return o.n
+	elseif t == "defend" then
+		return o.n * QuestSpawnRules.defend.base + (if o.name then 1 else 0)
+	end
+	return 0
 end
 
 -- Expected items of `rarity` per kill of `variant` that the killer's class can use (class bias of LootTables,
@@ -2066,6 +2086,18 @@ local LEGACY_EXP: { [string]: number } = table.freeze({
 })
 Balance.LEGACY_EXP = LEGACY_EXP
 
+-- Q-poboczne (2026-12-15): the S94 level and EXP of the Meadows side quests a later session moved (the level-18 gap
+-- filled by shifting the quarry's last two quests up a level), so the base model keeps reading the S94 lists.
+-- stylua: ignore
+local LEGACY_SIDE: { [string]: { level: number, exp: number } } = table.freeze({
+	side_foreman = { level = 16, exp = 3519 }, side_bears = { level = 17, exp = 2192 },
+})
+Balance.LEGACY_SIDE = LEGACY_SIDE
+
+-- Q-fabula (2026-12-15): the S94 level of an old story quest a story session moved (frostpeak 72 -> 70, so the bridges
+-- of chapter IV fit 70-99); the base model reads it with LEGACY_EXP.
+local LEGACY_LEVEL: { [string]: number } = table.freeze({ frostpeak = 72 })
+
 local function questSources(budget: boolean): { QuestSource }
 	if not budget then
 		-- S102: the S94 story = the 32 quests of StoryProgress.LEGACY_ORDER (later story insertions are budget)
@@ -2080,9 +2112,25 @@ local function questSources(budget: boolean): { QuestSource }
 				-- walka-E (owner 2026-12-15): x the expToNext curve (1 everywhere in S94, 4.9 now), so the S94 share stays
 				quest.reward.exp = math.floor(old * LevelCurves.at("expToNext", quest.level) + 0.5)
 			end
+			if LEGACY_LEVEL[id] then
+				quest = table.clone(quest)
+				quest.level = LEGACY_LEVEL[id]
+			end
 			table.insert(legacy, quest)
 		end
-		return { { list = legacy }, { list = Quests.Side.list, below = 20 } }
+		local side = {}
+		for _, quest: any in Quests.Side.list do
+			local old = LEGACY_SIDE[quest.id]
+			if old then
+				quest = table.clone(quest)
+				quest.level = old.level
+				quest.reward = table.clone(quest.reward)
+				-- walka-E: x the expToNext curve like LEGACY_EXP (the S94 share stays)
+				quest.reward.exp = math.floor(old.exp * LevelCurves.at("expToNext", old.level) + 0.5)
+			end
+			table.insert(side, quest)
+		end
+		return { { list = legacy }, { list = side, below = 20 } }
 	end
 	return {
 		{ list = Quests.Main.list },

@@ -655,6 +655,8 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 			),
 			row(scope, 2, "menu.minimapRotate", toggle(scope, "minimapRotate", false)),
 			row(scope, 3, "menu.mapCloseOnWalk", toggle(scope, "mapCloseOnWalk", true)),
+			-- R01 znaczniki: the guide's arrow and trail past the story guide's level (default: the diamond)
+			row(scope, 3, "menu.questGuideFull", toggle(scope, "questGuideFull", false), "menu.questGuideFull.info"),
 			-- owner 2026-12-15 ("let everyone shape the HUD"): the pet's ring by the portrait
 			row(scope, 3, "menu.petRing", toggle(scope, "petRing", true), "menu.petRing.info"),
 			-- S156: the moved and sized HUD elements back to their places

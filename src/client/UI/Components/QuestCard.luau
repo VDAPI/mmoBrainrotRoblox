@@ -27,11 +27,12 @@ local QuestItemIcons = require(script.Parent.QuestItemIcons)
 local QuestRewards = require(script.Parent.QuestRewards)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
+local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -51,6 +52,7 @@ export type Spec = {
 	Rows: QuestRows.List?, -- the objectives' checklist (QuestText.rows)
 	Objectives: { Quests.Objective }?, -- the quest item pictures
 	Reward: Quests.Reward?,
+	RewardLabel: string?, -- Q-dziennik: a caption over the rewards ("NAGRODA"), resolved
 	Where: string?, -- where to go or whom to see, resolved ("From: <NPC>")
 	OnMap: (() -> ())?, -- "◎ Map": the target on the world map
 	OnGoTo: (() -> ())?, -- audit R01 P2 (2026-12-15): "Idź do", the walk there (before "◎ Map")
@@ -251,6 +253,277 @@ local function summaryOf(list: QuestRows.List?, returnTo: string): (string, Tone
 	return "", "text"
 end
 
+-- Q-dziennik (audit R01 dziennik.md): the colour of a quest kind (SPOJNE §3: the story gold, side and boss quests
+-- amber, the repeatable ones blue; green only for "ready to hand in", which the row's line carries).
+function QuestCard.kindColor(kind: string?): Color3
+	if kind == "main" then
+		return Theme.Mark.Story
+	elseif kind == "side" or kind == "boss" then
+		return Theme.Mark.Side
+	end
+	return Theme.Mark.Repeat
+end
+
+-- A small upper-case caption ("TERAZ", "NAGRODA", a chapter over the title).
+function QuestCard.caption(s: Scope, text: string, color: Color3?, order: number?): Instance
+	return s:New("TextLabel")({
+		Name = "Caption",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, Theme.TextSize.Caption + 6),
+		BackgroundTransparency = 1,
+		Text = TextCase.upper(text),
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Caption,
+		TextColor3 = color or Theme.Paper.Label,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+end
+
+-- The journal's list row height (audit: 54 on PC, 56 on touch: a whole touch target with room for two lines).
+function QuestCard.rowHeight(use: Fusion.Use): number
+	return if use(Device.Touch) == true then 56 else 54
+end
+
+export type RowSpec = {
+	Title: string, -- resolved
+	Line: string?, -- the second line: the "Now" step, "Return to: <NPC>", where to take it
+	LineTone: Tone?,
+	Kind: string?, -- the stripe's colour (QuestCard.kindColor)
+	Progress: string?, -- the count at the right ("9/15", "Lv 24")
+	Place: Fusion.UsedAs<string>?, -- under the count: the land and distance ("Łąki 120 m")
+	Mark: string?, -- before the title: "◎" led, "★" followed
+	Selected: Fusion.UsedAs<boolean>?,
+	Muted: boolean?, -- on offer or not yet available
+	OnClick: () -> (),
+	Height: number,
+	LayoutOrder: number?,
+}
+
+-- Q-dziennik: one quest on one row of the journal's list (the whole card is the details panel): the kind's stripe,
+-- the title and one line under it, the count and the place at the right; the selected row has the brass frame.
+function QuestCard.row(s: Scope, spec: RowSpec): Instance
+	local hovered = s:Value(false)
+	local selected = s:Computed(function(use): boolean
+		return use(spec.Selected or false) == true
+	end)
+	local right = 118
+	local hasRight = (spec.Progress ~= nil and spec.Progress ~= "") or spec.Place ~= nil
+	local title = if spec.Mark then `{spec.Mark} {spec.Title}` else spec.Title
+	return s:New("TextButton")({
+		Name = "QuestRow",
+		LayoutOrder = spec.LayoutOrder,
+		Size = UDim2.new(1, 0, 0, spec.Height),
+		AutoButtonColor = false,
+		Text = "",
+		BackgroundColor3 = s:Computed(function(use): Color3
+			return if use(selected)
+				then Theme.Paper.Selected
+				elseif use(hovered) then Theme.Paper.Hover
+				else Theme.Paper.Sunken
+		end),
+		BackgroundTransparency = if spec.Muted then 0.35 else 0,
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[OnEvent("Activated")] = function()
+			Sounds.play("click")
+			spec.OnClick()
+		end,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = s:Computed(function(use): Color3
+					return if use(selected) then Theme.Brass.Frame else Theme.Wood.Seam
+				end),
+				Thickness = s:Computed(function(use): number
+					return if use(selected) then Theme.Stroke.Normal else Theme.Stroke.Thin
+				end),
+			}),
+			s:New("Frame")({
+				Name = "Stripe",
+				Size = UDim2.new(0, 4, 1, 0),
+				BackgroundColor3 = QuestCard.kindColor(spec.Kind),
+				BackgroundTransparency = if spec.Muted then 0.5 else 0,
+				BorderSizePixel = 0,
+			}),
+			s:New("TextLabel")({
+				Name = "Title",
+				Position = UDim2.fromOffset(QuestCard.PAD + 2, 5),
+				Size = UDim2.new(1, -(QuestCard.PAD + 8 + (if hasRight then right else 0)), 0, Theme.TextSize.Body + 2),
+				BackgroundTransparency = 1,
+				Text = title,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = if spec.Muted then Theme.Paper.TextMuted else Theme.Paper.Heading,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			if spec.Line and spec.Line ~= ""
+				then s:New("TextLabel")({
+					Name = "Line",
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.new(0, QuestCard.PAD + 2, 1, -5),
+					Size = UDim2.new(
+						1,
+						-(QuestCard.PAD + 8 + (if hasRight then right else 0)),
+						0,
+						Theme.TextSize.Small + 2
+					),
+					BackgroundTransparency = 1,
+					Text = spec.Line,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = toneColor(spec.LineTone, Theme.Paper.TextMuted),
+					TextXAlignment = Enum.TextXAlignment.Left,
+				}) :: any
+				else nil,
+			if spec.Progress and spec.Progress ~= ""
+				then s:New("TextLabel")({
+					Name = "Progress",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -10, 0, 5),
+					Size = UDim2.fromOffset(right - 10, Theme.TextSize.Body + 2),
+					BackgroundTransparency = 1,
+					Text = spec.Progress,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = if spec.LineTone == "success" then Theme.Paper.Success else Theme.Paper.Text,
+					TextXAlignment = Enum.TextXAlignment.Right,
+				}) :: any
+				else nil,
+			if spec.Place
+				then s:New("TextLabel")({
+					Name = "Place",
+					AnchorPoint = Vector2.new(1, 1),
+					Position = UDim2.new(1, -10, 1, -5),
+					Size = UDim2.fromOffset(right - 10, Theme.TextSize.Small + 2),
+					BackgroundTransparency = 1,
+					Text = spec.Place,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.TextMuted,
+					TextXAlignment = Enum.TextXAlignment.Right,
+				}) :: any
+				else nil,
+		},
+	})
+end
+
+export type NowSpec = {
+	Caption: string, -- "TERAZ" / "DO ODDANIA", resolved
+	Text: string, -- the goal line (QuestText.goalLine) or "Return to: <NPC>"
+	Where: Fusion.UsedAs<string>?, -- "Mroczny Bór · 340 m na północny zachód"
+	Kind: string?,
+	Ready: boolean?,
+	LayoutOrder: number?,
+}
+
+-- Q-dziennik: the details panel's "TERAZ" block: one step in large type and where it is, on a sunken board with the
+-- kind's bar at the left (green when ready to hand in).
+function QuestCard.nowBox(s: Scope, spec: NowSpec): Instance
+	local color = if spec.Ready then Theme.Paper.Success else QuestCard.kindColor(spec.Kind)
+	return s:New("Frame")({
+		Name = "Now",
+		LayoutOrder = spec.LayoutOrder,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Theme.Paper.Sunken,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("Frame")({
+				Name = "Bar",
+				Size = UDim2.new(0, 4, 1, 0),
+				BackgroundColor3 = color,
+				BorderSizePixel = 0,
+			}),
+			s:New("Frame")({
+				Name = "Body",
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIPadding")({
+						PaddingLeft = UDim.new(0, QuestCard.PAD + 4),
+						PaddingRight = UDim.new(0, QuestCard.PAD),
+						PaddingTop = UDim.new(0, 8),
+						PaddingBottom = UDim.new(0, 10),
+					}),
+					s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
+					QuestCard.caption(s, spec.Caption, color, 1),
+					line(s, 2, spec.Text, Theme.Fonts.BodyMedium, Theme.TextSize.Body, Theme.Paper.Heading, true),
+					if spec.Where
+						then s:New("TextLabel")({
+							Name = "Where",
+							LayoutOrder = 3,
+							Size = UDim2.new(1, 0, 0, Theme.TextSize.Small + 6),
+							BackgroundTransparency = 1,
+							Text = spec.Where,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+							FontFace = Theme.Fonts.Body,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Left,
+						}) :: any
+						else nil,
+				},
+			}),
+		},
+	})
+end
+
+export type PrimarySpec = {
+	Text: string,
+	OnClick: () -> (),
+	Size: UDim2,
+	Name: string?,
+	LayoutOrder: number?,
+}
+
+-- Q-fundament / Q-dziennik (SPOJNE §3): a quest window's main button, amber (Theme.Mark.Primary) with dark ink.
+function QuestCard.primaryButton(s: Scope, spec: PrimarySpec): Instance
+	local hovered = s:Value(false)
+	return s:New("TextButton")({
+		Name = spec.Name or "Primary",
+		LayoutOrder = spec.LayoutOrder,
+		Size = spec.Size,
+		AutoButtonColor = false,
+		BackgroundColor3 = s:Computed(function(use): Color3
+			return if use(hovered) then Theme.mix(Theme.Mark.Primary, Theme.Shade, 0.12) else Theme.Mark.Primary
+		end),
+		Text = spec.Text,
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.MarkInk,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[OnEvent("Activated")] = function()
+			Sounds.play("click")
+			spec.OnClick()
+		end,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Theme.Brass.Line,
+				Thickness = Theme.Stroke.Thin,
+			}),
+		},
+	})
+end
+
 -- The whole card (or its parts without the frame when `Plain`).
 function QuestCard.new(s: Scope, use: Fusion.Use, spec: Spec): Instance
 	local parts: { Instance } = {}
@@ -344,6 +617,9 @@ function QuestCard.new(s: Scope, use: Fusion.Use, spec: Spec): Instance
 	end
 
 	-- the rewards in one compact row
+	if spec.Reward and spec.RewardLabel then
+		add(QuestCard.caption(s, spec.RewardLabel, Theme.Paper.Label))
+	end
 	if spec.Reward then
 		add(QuestRewards(s, { Id = spec.Id, Reward = spec.Reward, SlotSize = QuestCard.SLOT }))
 	end

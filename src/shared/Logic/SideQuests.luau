@@ -284,6 +284,19 @@ function SideQuests.advance(
 	return changed
 end
 
+-- Q-fabula: an objective with `after` waits (no anchor of it is open) until that earlier objective is complete.
+function SideQuests.waiting(
+	objective: Quests.Objective,
+	progress: { number }?,
+	objectives: { Quests.Objective }
+): boolean
+	local after = objective.after
+	if after == nil or objectives[after] == nil then
+		return false
+	end
+	return ((progress or {})[after] or 0) < objectives[after].n
+end
+
 -- The `use` objective of an active quest that still needs this anchor (index), or nil (Q-typy-zadan: `mechanic` and
 -- `track` too, SideQuests.anchorsOpen).
 function SideQuests.pendingUse(entry: any, quest: QuestLike, anchor: string): number?
@@ -297,6 +310,7 @@ function SideQuests.pendingUse(entry: any, quest: QuestLike, anchor: string): nu
 	for i, objective in quest.objectives do
 		if
 			((entry.progress or {})[i] or 0) < objective.n
+			and not SideQuests.waiting(objective, entry.progress, quest.objectives)
 			and table.find(SideQuests.anchorsOpen(objective, used), anchor) ~= nil
 		then
 			return i
@@ -330,7 +344,10 @@ end
 -- Q-typy-zadan: the objects of `mechanic` and the next trace of `track` objectives too.
 local function openAnchors(out: { [string]: AnchorTarget }, id: string, quest: QuestLike, entry: any, main: boolean?)
 	for i, objective in quest.objectives do
-		if ((entry.progress or {})[i] or 0) < objective.n then
+		if
+			((entry.progress or {})[i] or 0) < objective.n
+			and not SideQuests.waiting(objective, entry.progress, quest.objectives)
+		then
 			for _, anchor in SideQuests.anchorsOpen(objective, entry.used or {}) do
 				if out[anchor] == nil then
 					out[anchor] = { quest = id, index = i, main = main }
@@ -357,24 +374,31 @@ function SideQuests.usableAnchors(quests: any): { [string]: AnchorTarget }
 	return out
 end
 
+-- Q-poboczne: the objectives whose anchors keep a done look (`fx`): `use`, and the objects of `mechanic` and the traces
+-- of `track` when they name one.
+local function hasFx(objective: Quests.Objective): boolean
+	local t = objective.type
+	return objective.fx ~= nil and (t == "use" or t == "mechanic" or t == "track")
+end
+
 -- The `fx` of the anchors an entry already used.
 local function usedFx(out: { [string]: string }, quest: QuestLike, used: { string })
 	for _, anchor in used do
 		for _, objective in quest.objectives do
-			if objective.type == "use" and objective.fx and QuestLogic.usesAnchor(objective, anchor) then
-				out[anchor] = objective.fx
+			if hasFx(objective) and QuestLogic.usesAnchor(objective, anchor) then
+				out[anchor] = objective.fx :: string
 			end
 		end
 	end
 end
 
--- Every anchor of the `use` objectives of a handed-in quest.
+-- Every anchor of the `use` objectives of a handed-in quest (Q-poboczne: `mechanic` / `track` with an fx too).
 local function allFx(out: { [string]: string }, quest: QuestLike)
 	for _, objective in quest.objectives do
-		if objective.type == "use" and objective.fx then
+		if hasFx(objective) then
 			local anchors: { string } = objective.anchors or { objective.anchor :: string }
 			for _, anchor in anchors do
-				out[anchor] = objective.fx
+				out[anchor] = objective.fx :: string
 			end
 		end
 	end

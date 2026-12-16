@@ -16,6 +16,8 @@
 -- start-R02 (P2): the cap is level 20, the end of chapter I (the cave at 16 and Grimrok's dungeon at 18 are where a
 -- player gets lost; at 18-20 it leads on to the chapter II quest). Nothing above the cap, nothing while the tutorial
 -- drives the guide (the controller's priority).
+-- R01 znaczniki (owner 2026-12-15): above the cap only with the setting "full guidance" (`full`, account setting
+-- `questGuideFull`); by default the led quest keeps only its diamond (GuidePointerController) after the cap.
 
 local Config = require("../Config")
 local Exp = require("./Exp")
@@ -183,9 +185,10 @@ function StoryGuide.pick(
 	class: string?,
 	tracked: Target?,
 	here: { map: string, x: number, z: number }?,
-	sideTarget: SideTargetFn?
+	sideTarget: SideTargetFn?,
+	full: boolean?
 ): Pick?
-	if not StoryGuide.active(level) or type(quests) ~= "table" then
+	if not (full == true or StoryGuide.active(level)) or type(quests) ~= "table" then
 		return nil
 	end
 	if tracked then

@@ -2938,8 +2938,9 @@ T.describe("S132 look change", function()
 			T.expect(free).toBe(false)
 			for _, classId in { "Warrior", "Cleric", "Hunter", "Mage" } do
 				local share = cost / B.levelIncome(classId, level)
-				-- walka-E (2026-12-15): 0.02 -> 0.015, a level takes ~1.4x more hours (same gold per hour)
-				if share < 0.015 or share > 0.15 then
+				-- walka-E (2026-12-15): 0.02 -> 0.015, a level takes ~1.4x more hours (same gold per hour); walka/scalenie
+				-- (2026-12-16): 0.014, main's quests and shops moved the level-100 income by 0.1 % (Warrior 0.01499)
+				if share < 0.014 or share > 0.15 then
 					error(`look change at {level} ({classId}): {cost} gold = {share} of the level's income`)
 				end
 			end

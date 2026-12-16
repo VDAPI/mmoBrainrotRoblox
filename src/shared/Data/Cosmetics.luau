@@ -193,6 +193,11 @@ add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A
 add("weapon_flame", "weapon", 400, "♨", "#FF7A2A", { color2 = "#FFC35C", weekly = true })
 add("weapon_frost", "weapon", 400, "❄", "#5FD0FF", { color2 = "#FFFFFF", weekly = true })
 add("weapon_holy", "weapon", 500, "☆", "#FFF2B0", { color2 = "#FFFFFF", weekly = true })
+-- Q-fabula (2026-12-15, docs/zespol/questy/R01/fabula.md §6): the Thorn of Vael in three stages of the story (the shaft
+-- in queensLegacy, the spearhead in coldFire, sworn whole in oathWords): the glow of each stage on the weapon in hand
+add("weapon_thorn_shaft", "weapon", 0, "❖", "#9FD18B", { color2 = "#E8C25A", obtain = { quest = "queensLegacy" } })
+add("weapon_thorn_head", "weapon", 0, "❖", "#3A6FE8", { color2 = "#E8C25A", obtain = { quest = "coldFire" } })
+add("weapon_thorn_whole", "weapon", 0, "❖", "#E8C25A", { color2 = "#CFF6FF", obtain = { quest = "oathWords" } })
 -- Pets
 add("pet_fox", "pet", 600, "🦊", "#D9752E", {
 	weekly = true,
@@ -336,11 +341,11 @@ add("mountskin_spring", "mountskin", 0, "🌿", "#B8E07A", {
 	},
 })
 
--- S106: the reward of the Dusk Lanterns arc (side_lampLighter): ash-grey coat, a navy caparison with a silver lantern
+-- S106: the reward of the Dusk Lanterns arc (side_lastLight since Q-poboczne): ash-grey coat, a navy caparison with a silver lantern
 -- trim, black tack and a cold bluish mane
 add("mountskin_lantern", "mountskin", 0, "🏮", "#8A8884", {
 	color2 = "#7FB8FF",
-	obtain = { quest = "side_lampLighter" },
+	obtain = { quest = "side_lastLight" },
 	skin = {
 		colors = { base = "#8A8884", accent = "#9FB8D8", detail = "#1A1A1E", cloth = "#1E2A4A", trim = "#C8CCD4" },
 		parts = { "caparison" },

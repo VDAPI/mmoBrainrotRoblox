@@ -3,11 +3,16 @@
 -- ItemSlot with its tooltip (slot ids "view:quest:<id>:<n>", so a tap shows the tooltip on touch), and the
 -- "item to choose" note of side quest arcs (S96: the mount of the stable arc). Used by the quest dialog, the contract board, the journal and the
 -- quest section of the world map's NPC cards.
+-- Q-dialogi (audit questy/R01 dialogi.md): with `Level` the EXP also reads as a share of that level ("+12% poziomu",
+-- Logic/Exp.expToNext); the item to choose (reward.choice) shows the class weapon and armour slots it picks from ("1 z
+-- 3"), not a "?".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local CurrencyIcon = require(script.Parent.CurrencyIcon)
+local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
@@ -17,6 +22,7 @@ local Mounts = require(ReplicatedStorage.Shared.Data.Mounts)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -31,7 +37,24 @@ export type Props = {
 	Position: UDim2?,
 	Width: UDim?, -- default the full width; the height follows the content (wraps)
 	Surface: Theme.SurfaceName?, -- S135 (default "paper"; legacy dark windows "iron")
+	Level: Fusion.UsedAs<number?>?, -- Q-dialogi: the character's level, for the EXP's share of it
 }
+
+-- The slots a reward choice picks from (SideQuests.choiceIds: the class weapon first, then armour pieces).
+local CHOICE_SLOTS = { "weapon", "armor", "helmet" }
+
+-- Q-dialogi: EXP as a whole percent of the level's requirement ("<1" under one percent), nil without a requirement.
+local function levelShare(exp: number, level: number?): string?
+	if not level or exp <= 0 or level >= Config.MaxLevel then
+		return nil
+	end
+	local need = Exp.expToNext(level)
+	if need <= 0 then
+		return nil
+	end
+	local pct = math.floor(exp * 100 / need + 0.5)
+	return if pct < 1 then "<1" else tostring(pct)
+end
 
 -- Icon and a number (EXP, gold; S35: CurrencyIcon when `iconColor` is nil) or a short note, as tall as the slots
 -- so the row lines up.
@@ -120,7 +143,9 @@ local function QuestRewards(scope: Scope, props: Props): Instance
 			"exp",
 			nil,
 			scope:Computed(function(use): string
-				return Text.get(use, "quest.reward.exp", { exp = Format.number(reward.exp) })
+				local text = Text.get(use, "quest.reward.exp", { exp = Format.number(reward.exp) })
+				local share = levelShare(reward.exp, if props.Level ~= nil then use(props.Level) else nil)
+				return if share then `{text}  {Text.get(use, "quest.reward.expShare", { pct = share })}` else text
 			end),
 			size,
 			surface
@@ -149,15 +174,34 @@ local function QuestRewards(scope: Scope, props: Props): Instance
 		end
 	end
 	if reward.choice then
+		-- Q-dialogi: the slots it picks from, then "1 of 3" (the items roll when the quest is done)
+		local count = Config.SideQuest.choiceCount
+		for i, slot in CHOICE_SLOTS do
+			if i > count then
+				break
+			end
+			add(ItemSlot(scope, {
+				SlotId = `view:questchoice:{props.Id}:{i}`,
+				Item = nil,
+				Size = size,
+				Placeholder = if i == 1 then "⚔" else "🛡",
+				PlaceholderArt = UiArt.slot(slot),
+				EmptyTooltip = scope:Computed(function(use): string
+					return Text.get(use, if i == 1 then "quest.reward.choiceWeapon" else "quest.reward.choiceArmor")
+				end),
+				Surface = surface,
+			}))
+		end
 		add(chip(
 			scope,
 			0,
-			"?",
+			"",
 			roles.Heading,
 			scope:Computed(function(use): string
 				return Text.get(
 					use,
-					if reward.choice == "final" then "quest.reward.choiceRare" else "quest.reward.choice"
+					if reward.choice == "final" then "quest.reward.choiceRareOf" else "quest.reward.choiceOf",
+					{ n = count }
 				)
 			end),
 			size,
