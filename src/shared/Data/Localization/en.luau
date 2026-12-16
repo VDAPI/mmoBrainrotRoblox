@@ -12102,4 +12102,14 @@ return {
 	["hud.jump"] = "Jump", -- the phone's own jump button (its caption until the HUD icon is uploaded)
 	["hud.pageSwitch"] = "{first}⇄{second}", -- the phone's page button of the skill arc (the page shown is amber)
 	["hud.layout.el.jump"] = "Jump",
+	-- HUD R02 modal
+	["hud.modal.npc.matters"] = "Matters", -- the NPC band's right column: quests and services
+	["hud.modal.npc.ready"] = "Ready", -- a quest ready to hand in, at the right of its row
+	["hud.modal.quick.whisper"] = "Whisper", -- the player menu's quick tiles (at most 10)
+	["hud.modal.quick.party"] = "Party",
+	["hud.modal.quick.trade"] = "Trade",
+	["hud.modal.quick.duel"] = "Duel",
+	["hud.modal.menu.followStop"] = "Stop following", -- a list row, at most 18
+	["hud.modal.prompt.meta"] = "Lv {level} · {class}", -- an invitation's first line after the name
+	["hud.modal.premium.ledger"] = "You have ◆ {have} → after ◆ {after}",
 }

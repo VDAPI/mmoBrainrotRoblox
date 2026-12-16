@@ -490,24 +490,63 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	T.it("NPC dialog: the box holds the longest line, the choices start under it with 2 rows", function()
+	T.it("NPC talk band: low on the screen, the line fits, 4 answers and 4 matters show", function()
+		-- HUD R02 modal (P1): the band over the action bar (PC) or on the bottom edge (touch), never over the middle,
+		-- inside the layer with its medallion; the box holds the longest line, the answers start under it and show 4
+		-- (one column on PC, 2 x 2 on a phone), the "Sprawy" column shows 4 rows under its caption.
 		local problems: { string } = {}
 		local sample = WorldLayout.longestLine()
 		T.expect(TextCaps.chars(sample)).toBe(TextCaps.SURFACES.dialogPage.chars + 2)
 		for _, screen in screens() do
-			local content = contentOf("npc", screen)
-			local d = WorldLayout.npcDialog(content, screen.device)
+			local layer = { w = screen.w, h = screen.h - screen.bar }
+			local band = WorldLayout.npcBand(layer, screen.device)
+			negatives(`{screen.name} band`, band.content, problems)
+			local r = band.rect
+			local middle = layer.h * (if screen.device == "phone" then 0.4 else 0.5)
+			if r.top < middle - 1e-6 then
+				table.insert(problems, `{screen.name}: the band's top {r.top} over the middle {middle}`)
+			end
+			if r.left + band.medalAt.x < 0 or r.right > layer.w or r.bottom > layer.h then
+				table.insert(problems, `{screen.name}: the band leaves the layer`)
+			end
+			if r.top + band.medalAt.y < 0 then
+				table.insert(problems, `{screen.name}: the medallion leaves the layer`)
+			end
+			if screen.device == "pc" and r.bottom > layer.h - WorldLayout.NPC_BAND_FLOOR + 1e-6 then
+				table.insert(problems, `{screen.name}: the band covers the action bar`)
+			end
+			local d = WorldLayout.npcDialog(band.content, screen.device)
 			negatives(`{screen.name} npc`, d, problems)
 			local width = d.line.right - d.line.left
-			local need = TextCaps.lines(sample, WorldLayout.BODY, width) * WorldLayout.BODY
+			local need = TextCaps.lines(sample, d.lineText, width) * d.lineText
 			if d.line.bottom - d.line.top < need then
 				table.insert(problems, `{screen.name}: the line box {d.line.bottom - d.line.top} < {need}`)
 			end
-			if d.line.bottom > d.choicesTop or d.portrait.h > d.choicesTop then
-				table.insert(problems, `{screen.name}: the line runs into the choices`)
+			if d.lineText < WorldLayout.SMALL then
+				table.insert(problems, `{screen.name}: the line's text {d.lineText} < Small`)
 			end
-			if WorldLayout.rows(d.choices) < 2 then
-				table.insert(problems, `{screen.name}: {WorldLayout.rows(d.choices)} choices < 2`)
+			if d.line.bottom > d.choicesTop or d.portrait.h > d.choicesTop then
+				table.insert(problems, `{screen.name}: the line runs into the answers`)
+			end
+			if d.line.right > d.side.left then
+				table.insert(problems, `{screen.name}: the line runs into the matters column`)
+			end
+			local answers = WorldLayout.rows(d.choices) * d.columns
+			if answers < 4 then
+				table.insert(problems, `{screen.name}: {answers} answers < 4`)
+			end
+			-- a reply (TextCaps reply characters) fits its cell in at most 2 lines on a phone, 1 on PC
+			local cell = (WorldLayout.npcMain(d) - (d.columns - 1) * d.choices.gap) / d.columns
+				- WorldLayout.NPC_KEY
+				- 20
+			local reply = string.rep("xxxxxx ", math.floor(TextCaps.SURFACES.reply.chars / 7))
+				.. string.rep("x", TextCaps.SURFACES.reply.chars % 7)
+			local replyLines = TextCaps.lines(reply, d.answerText, cell)
+			if replyLines > (if d.columns > 1 then 2 else 1) then
+				table.insert(problems, `{screen.name}: a reply takes {replyLines} lines in {cell}`)
+			end
+			if WorldLayout.rows(d.sideList) < 3 then
+				table.insert(problems, `{screen.name}: {WorldLayout.rows(d.sideList)} matters < 3`)
 			end
 		end
 		T.expect(problems).toEqual({})

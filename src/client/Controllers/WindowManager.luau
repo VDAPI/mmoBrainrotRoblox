@@ -61,6 +61,17 @@ export type WindowDef = {
 	build: (scope: Scope, close: () -> ()) -> Fusion.Child | Window.Parts,
 	overlay: boolean?, -- S23: stays open next to other windows
 	enabled: (() -> boolean)?, -- S23: hotkey only while this returns true
+	-- HUD R02 modal: builds the window's own root instead of Components/Window (the NPC talk band, UI/NpcWindow.frame);
+	-- it places itself, the rules, Esc and HudCover treat it as any window
+	frame: ((scope: Scope, props: FrameProps) -> GuiObject)?,
+}
+
+export type FrameProps = {
+	Content: Fusion.Child,
+	Close: () -> (),
+	Closing: Fusion.Value<boolean>,
+	ZIndex: Fusion.UsedAs<number>,
+	OnFocus: () -> (),
 }
 
 type OpenWindow = {
@@ -462,24 +473,34 @@ openWindow = function(id: string, offset: Vector2?)
 		WindowManager.Close(id)
 	end
 	local parts = partsOf(def.build(scope, close))
-	local root = Window(scope, {
-		Name = `Window_{id}`,
-		Title = Text.T(scope, def.titleKey),
-		Size = def.size,
-		Place = place,
-		Surface = UiWindows.surface(id), -- S135/S136: parchment and iron (Data/UiWindows)
-		ZIndex = z,
-		Closing = closing,
-		OnClose = close,
-		OnFocus = function()
-			bringToFront(id)
-		end,
-		Footer = parts.Footer,
-		Scroll = parts.Scroll,
-		HeaderAction = headerAction(scope, id, parts.HeaderAction),
-		Help = parts.Help or (if HELP[id] then Text.T(scope, HELP[id]) else nil),
-		[Fusion.Children] = parts.Content,
-	}) :: GuiObject
+	local root = if def.frame
+		then def.frame(scope, {
+			Content = parts.Content,
+			Close = close,
+			Closing = closing,
+			ZIndex = z,
+			OnFocus = function()
+				bringToFront(id)
+			end,
+		})
+		else Window(scope, {
+				Name = `Window_{id}`,
+				Title = Text.T(scope, def.titleKey),
+				Size = def.size,
+				Place = place,
+				Surface = UiWindows.surface(id), -- S135/S136: parchment and iron (Data/UiWindows)
+				ZIndex = z,
+				Closing = closing,
+				OnClose = close,
+				OnFocus = function()
+					bringToFront(id)
+				end,
+				Footer = parts.Footer,
+				Scroll = parts.Scroll,
+				HeaderAction = headerAction(scope, id, parts.HeaderAction),
+				Help = parts.Help or (if HELP[id] then Text.T(scope, HELP[id]) else nil),
+				[Fusion.Children] = parts.Content,
+			}) :: GuiObject
 	entry.root = root
 	root.Parent = UIController.GetLayer("Windows")
 	bringToFront(id)

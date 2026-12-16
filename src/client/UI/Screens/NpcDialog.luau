@@ -11,10 +11,18 @@
 -- Owner 2026-11-10 ("niektóre rzeczy zasłaniają inne"; UI plan E): the portrait, the line's box and where the choices
 -- start come from Logic/WorldLayout.npcDialog over the measured content, so the longest line (TextCaps dialogPage)
 -- never runs into the choices; a phone's portrait is smaller.
+-- HUD R02 modal (P1, owner 2026-12-15: "rozmowa w dolnym pasie", art/zespol/hud/modal): the conversation is a band at
+-- the bottom of the screen (UI/NpcWindow.frame, Logic/WorldLayout.npcBand / npcDialog), not the 1080 x 700 window: the
+-- NPC's portrait in a brass medallion standing out of the band's top-left corner, the name on the plaque of the top edge
+-- and the role in capitals beside it; the line in the display serif right of the medallion; under it the answers with
+-- their keys 1-4 (one column on PC, 2 x 2 on touch; an answer already given fades), the open talk steps ("»") until one
+-- is opened; on the right the "Sprawy" column: the quests (! new, ? to hand in with "Gotowe", … in progress, · later)
+-- and the services (the first one amber when nothing else waits). With no answers, keys 1-4 take the matters. The keys
+-- hold the number keys while the band shows (ContextActionService, so the action bar does not cast). Logic/QuestTalk
+-- is unchanged: only the right answer counts the step.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
@@ -34,7 +42,6 @@ local QuestTalk = require(ReplicatedStorage.Shared.Logic.QuestTalk)
 local QuestText = require(script.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
-local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -42,8 +49,12 @@ local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
+local NpcWindow = require(script.Parent.Parent.NpcWindow)
+local Wood = require(script.Parent.Parent.Wood)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
+local ContextActionService = game:GetService("ContextActionService")
 
-local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -56,12 +67,34 @@ export type Props = {
 local GOSSIP_LINES = 3
 local HIDDEN_SERVICES: { [string]: boolean } = { story = true, talk = true }
 
-local MARK: { [string]: { glyph: string, color: Color3 } } = {
-	turnIn = { glyph = "?", color = Theme.Paper.Heading },
-	offer = { glyph = "!", color = Theme.Paper.Heading },
-	active = { glyph = "…", color = Theme.Paper.TextMuted },
-	later = { glyph = "·", color = Theme.Paper.TextMuted },
+local MARK: { [string]: { glyph: string, color: Color3, disc: boolean } } = {
+	turnIn = { glyph = "?", color = Theme.Accent.Top, disc = true },
+	offer = { glyph = "!", color = Theme.Accent.Top, disc = true },
+	active = { glyph = "…", color = Theme.Paper.TextMuted, disc = false },
+	later = { glyph = "·", color = Theme.Paper.TextMuted, disc = false },
 }
+
+-- The number keys of the answers (and, with no answers, of the matters).
+local KEYS: { [Enum.KeyCode]: number } = {
+	[Enum.KeyCode.One] = 1,
+	[Enum.KeyCode.Two] = 2,
+	[Enum.KeyCode.Three] = 3,
+	[Enum.KeyCode.Four] = 4,
+	[Enum.KeyCode.KeypadOne] = 1,
+	[Enum.KeyCode.KeypadTwo] = 2,
+	[Enum.KeyCode.KeypadThree] = 3,
+	[Enum.KeyCode.KeypadFour] = 4,
+}
+local KEY_CODES: { Enum.KeyCode } = {}
+for code in KEYS do
+	table.insert(KEY_CODES, code)
+end
+local KEY_ACTION = "NpcTalkKeys"
+-- over the action bar's bindings (ContextActionService priorities start at Enum.ContextActionPriority.Default 2000)
+local KEY_PRIORITY = Enum.ContextActionPriority.High.Value + 10
+local PLAQUE_PAD = 30 -- UI/Wood.plaque's room beside its title
+local PLAQUE_MIN = 140
+local ROLE_PAD = 10
 
 -- S102: the `line` of a talk / deliver objective of an active quest that points at this NPC (story first, then side
 -- quests), or nil. Owner 2026-12-09: only once that step is done (before it, the talk step's row asks for it).
@@ -214,7 +247,7 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 		task.spawn(function()
 			local ok, err = Net.Invoke("QuestTalk", npcId, view.step.quest)
 			if Fusion.peek(talk) == nil then
-				return -- the window moved on meanwhile
+				return -- the band moved on meanwhile
 			end
 			if ok then
 				talk:set(nil)
@@ -226,37 +259,107 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 		end)
 	end
 
-	-- One row of the exchange: an answer of the player (wrapped text, greyed once said).
-	local function answerRow(s: Scope, order: number, text: string, muted: boolean, onClick: () -> ()): Instance
+	-- The band and the board's layout on this screen (UI/NpcWindow reads the same band).
+	local band = NpcWindow.band(scope)
+	local device = scope:Computed(function(use): WorldLayout.Device
+		local found: WorldLayout.Device =
+			WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact) == true)
+		return found
+	end)
+	local layout = scope:Computed(function(use): WorldLayout.NpcDialog
+		return WorldLayout.npcDialog(use(band).content, use(device) :: any)
+	end)
+
+	-- What the number keys run now: the answers, else the matters (filled by the rows below).
+	local keyedAnswers: { [number]: () -> () } = {}
+	local keyedMatters: { [number]: () -> () } = {}
+
+	-- The key badge of a row (a dark plate with the number), nil past 4 or on touch.
+	local function keyBadge(s: Scope, key: number?): Instance?
+		if not key or key > 4 or Fusion.peek(Device.Touch) then
+			return nil
+		end
+		local side = WorldLayout.NPC_KEY
+		return s:New("TextLabel")({
+			Name = "Key",
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 8, 0.5, 0),
+			Size = UDim2.fromOffset(side, side),
+			BackgroundColor3 = Theme.Paper.Sunken,
+			Text = tostring(key),
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Caption,
+			TextColor3 = Theme.Paper.Heading,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+				s:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = Wood.Tokens.BrassMid,
+					Thickness = 1,
+					Transparency = 0.3,
+				}),
+			},
+		})
+	end
+
+	-- One answer row: the key, an amber "›" and the text (wrapped to 2 lines in a touch cell); muted once said.
+	local function answerRow(
+		s: Scope,
+		order: number,
+		key: number?,
+		text: string,
+		muted: boolean,
+		onClick: () -> (),
+		mark: string?
+	): Instance
+		local d = Fusion.peek(layout)
+		local touch = Fusion.peek(Device.Touch) == true
+		local textLeft = if touch then 12 else 8 + WorldLayout.NPC_KEY + 8
+		local run = function()
+			if not muted then
+				onClick()
+			end
+		end
+		if key and not muted then
+			keyedAnswers[key] = run
+		end
 		return s:New("TextButton")({
 			Name = `Answer{order}`,
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 			BackgroundColor3 = Theme.Paper.Raised,
-			BackgroundTransparency = if muted then 0.5 else 0,
+			BackgroundTransparency = if muted then 0.55 else 0.1,
 			AutoButtonColor = not muted,
 			Text = "",
-			[OnEvent("Activated")] = function()
-				if not muted then
-					onClick()
-				end
-			end,
+			[OnEvent("Activated")] = run,
 			[Children] = {
 				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				s:New("UIStroke")({
-					Color = Theme.Paper.Heading,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = Wood.Tokens.BrassMid,
 					Thickness = 1,
-					Transparency = if muted then 0.6 else 0.1,
+					Transparency = if muted then 0.75 else 0.35,
+				}),
+				keyBadge(s, key) :: any,
+				s:New("TextLabel")({
+					Name = "Mark",
+					Position = UDim2.fromOffset(textLeft, 0),
+					Size = UDim2.new(0, 16, 1, 0),
+					BackgroundTransparency = 1,
+					Text = mark or "›",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = d.answerText,
+					TextColor3 = if muted then Theme.Paper.TextMuted else Theme.Accent.Top,
 				}),
 				s:New("TextLabel")({
-					Position = UDim2.fromOffset(12, 0),
-					Size = UDim2.new(1, -20, 1, 0),
+					Name = "Text",
+					Position = UDim2.fromOffset(textLeft + 20, 0),
+					Size = UDim2.new(1, -(textLeft + 26), 1, 0),
 					BackgroundTransparency = 1,
+					RichText = true,
 					TextWrapped = true,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					Text = `“{text}”`,
+					Text = text,
 					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Body,
+					TextSize = d.answerText,
 					TextColor3 = if muted then Theme.Paper.TextMuted else Theme.Paper.Text,
 					TextXAlignment = Enum.TextXAlignment.Left,
 				}),
@@ -264,100 +367,171 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 		})
 	end
 
-	local preview = Preview.new(scope, nil, { portrait = true })
-	local function showPortrait()
-		local d = Fusion.peek(def)
-		preview.show(
-			if d and d.body ~= "board"
-				then { kind = "npc", id = d.id, glyph = d.icon }
-				else { kind = "glyph", id = "", glyph = if d then d.icon else "?", color = Theme.Paper.Text }
-		)
-	end
-	scope:Observer(def):onChange(showPortrait)
-	task.defer(showPortrait)
-
-	local rows = scope:Computed(function(use, s: Scope): { Instance }
+	-- The answers: the open exchange's options and "back", else the open talk steps.
+	local answers = scope:Computed(function(use, s: Scope): { Instance }
+		use(layout)
+		use(Device.Touch)
+		table.clear(keyedAnswers)
 		local d = use(def)
 		local list: { Instance } = {}
 		if not d then
 			return list
 		end
-		local order = 0
-		-- Owner 2026-12-09: the exchange of a talk step replaces the list until it ends
 		local view = use(talk)
 		if view then
-			for _, option in view.options do
-				order += 1
+			for i, option in view.options do
 				local muted = view.said[option.id] == true or view.busy == true
 				table.insert(
 					list,
-					answerRow(s, order, lineText(use, option.key, option.args), muted, function()
+					answerRow(s, i, i, `“{lineText(use, option.key, option.args)}”`, muted, function()
 						answer(d.id, option)
 					end)
 				)
 			end
-			order += 1
+			local back = #view.options + 1
 			table.insert(
 				list,
-				Button(s, {
-					LayoutOrder = order,
-					Text = Text.T(s, "quest.back"),
-					Variant = "secondary",
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					OnClick = function()
-						talk:set(nil)
-					end,
-				})
+				answerRow(s, back, back, Text.get(use, "quest.back"), false, function()
+					Sounds.play("click")
+					talk:set(nil)
+				end, "‹")
 			)
 			return list
 		end
-		local talkSteps = QuestTalk.pending(use(quests), use(class), d.id)
-		for _, step in talkSteps do
-			order += 1
+		for i, step in QuestTalk.pending(use(quests), use(class), d.id) do
 			local tag = TextCase.upper(Text.get(use, `quest.tab.{Quests.categoryOf(step.quest) or step.kind}`))
+			local label = Text.get(
+				use,
+				if step.objective.type == "deliver" then "quest.talk.rowDeliver" else "quest.talk.row",
+				{ quest = Text.get(use, `quest.{step.quest}.title`) }
+			)
 			table.insert(
 				list,
-				s:New("TextButton")({
-					Name = `Talk_{step.quest}`,
-					LayoutOrder = order,
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					BackgroundColor3 = Theme.Paper.Raised,
-					Text = "",
-					[OnEvent("Activated")] = function()
+				answerRow(
+					s,
+					i,
+					i,
+					`<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {label}`,
+					false,
+					function()
 						Sounds.play("click")
 						saidLine:set(nil)
 						talk:set({ step = step, options = QuestTalk.options(step), said = {} })
 					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIStroke")({ Color = Theme.Paper.Heading, Thickness = 2, Transparency = 0.1 }),
-						s:New("TextLabel")({
-							Size = UDim2.new(0, 36, 1, 0),
-							BackgroundTransparency = 1,
-							Text = "»",
-							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Large,
-							TextColor3 = Theme.Paper.Heading,
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(38, 0),
-							Size = UDim2.new(1, -46, 1, 0),
-							BackgroundTransparency = 1,
-							RichText = true,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							Text = `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {Text.get(
-								use,
-								if step.objective.type == "deliver" then "quest.talk.rowDeliver" else "quest.talk.row",
-								{ quest = Text.get(use, `quest.{step.quest}.title`) }
-							)}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-					},
-				})
+					"»"
+				)
 			)
+		end
+		return list
+	end)
+	local hasAnswers = scope:Computed(function(use): boolean
+		return #use(answers) > 0
+	end)
+
+	-- One matter row: a quest (its mark in an amber disc, the title, "Gotowe" at the right) or a service.
+	local function matterRow(
+		s: Scope,
+		order: number,
+		key: number?,
+		glyph: string,
+		glyphColor: Color3,
+		disc: boolean,
+		title: string,
+		suffix: string?,
+		muted: boolean,
+		primary: boolean,
+		onClick: () -> ()
+	): Instance
+		local d = Fusion.peek(layout)
+		local touch = Fusion.peek(Device.Touch) == true
+		if key then
+			keyedMatters[key] = onClick
+		end
+		local glyphLeft = if touch or not key or key > 4 then 6 else 8 + WorldLayout.NPC_KEY + 4
+		local glyphSide = d.sideList.row - 12
+		local suffixWidth = if suffix then 84 else 0
+		local face = if primary then Theme.Accent.Base else Theme.Paper.Raised
+		local ink = if primary then Theme.Accent.Text elseif muted then Theme.Paper.TextMuted else Theme.Paper.Text
+		return s:New("TextButton")({
+			Name = `Matter{order}`,
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, d.sideList.row),
+			BackgroundColor3 = face,
+			BackgroundTransparency = if muted then 0.55 else 0.1,
+			AutoButtonColor = not muted,
+			Text = "",
+			[OnEvent("Activated")] = function()
+				Sounds.play("click")
+				onClick()
+			end,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = if primary then Theme.Accent.EdgeLight else Wood.Tokens.BrassMid,
+					Thickness = 1,
+					Transparency = if muted then 0.75 elseif primary then 0.2 else 0.35,
+				}),
+				keyBadge(s, key) :: any,
+				s:New("TextLabel")({
+					Name = "Glyph",
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = UDim2.new(0, glyphLeft, 0.5, 0),
+					Size = UDim2.fromOffset(glyphSide, glyphSide),
+					BackgroundColor3 = glyphColor,
+					BackgroundTransparency = if disc then 0 else 1,
+					Text = glyph,
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = if disc then Theme.Accent.Text elseif primary then Theme.Accent.Text else glyphColor,
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				}),
+				s:New("TextLabel")({
+					Name = "Title",
+					Position = UDim2.fromOffset(glyphLeft + glyphSide + 8, 0),
+					Size = UDim2.new(1, -(glyphLeft + glyphSide + 14 + suffixWidth), 1, 0),
+					BackgroundTransparency = 1,
+					RichText = true,
+					TextWrapped = true,
+					Text = title,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = ink,
+					TextXAlignment = Enum.TextXAlignment.Left,
+				}),
+				(if suffix
+					then s:New("TextLabel")({
+						Name = "Suffix",
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.new(1, -8, 0, 0),
+						Size = UDim2.new(0, suffixWidth, 1, 0),
+						BackgroundTransparency = 1,
+						Text = suffix,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Paper.Success,
+						TextXAlignment = Enum.TextXAlignment.Right,
+					})
+					else nil) :: any,
+			},
+		})
+	end
+
+	-- The matters: the quests of this NPC (UI/NpcQuests), then its services.
+	local matters = scope:Computed(function(use, s: Scope): { Instance }
+		use(layout)
+		use(Device.Touch)
+		table.clear(keyedMatters)
+		local d = use(def)
+		local list: { Instance } = {}
+		if not d then
+			return list
+		end
+		-- the keys go to the matters only while there are no answers
+		local numbered = not use(hasAnswers)
+		local order = 0
+		local function nextKey(): number?
+			return if numbered and order <= 4 then order else nil
 		end
 		local questRows = NpcQuests.rows(use(quests), use(level) or 1, d.id)
 		for _, row in questRows do
@@ -374,56 +548,33 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 					contract
 				)
 				else Text.get(use, `quest.{row.id}.title`)
-			local suffix = if row.mode == "later"
-				then `  ({Text.get(use, "quest.fromLevel", { level = NpcQuests.minLevel(row) })})`
-				elseif row.mode == "turnIn" then `  ({Text.get(use, "quest.readyShort")})`
-				else ""
 			-- final UI review 2026-11-11: the quest's category, the word its window, the map's card and the journal's tab
-			-- use ("GŁÓWNE", never "FABUŁA" here and "GŁÓWNE" one tap later)
+			-- use ("GŁÓWNE", never "FABUŁA" here and "GŁÓWNE" one tap later), small and muted before the title
 			local tag = TextCase.upper(Text.get(use, `quest.tab.{row.category}`))
+			local later = if row.mode == "later"
+				then `  <font color="{Theme.hex(Theme.Paper.TextMuted)}">{Text.get(
+					use,
+					"quest.fromLevel",
+					{ level = NpcQuests.minLevel(row) }
+				)}</font>`
+				else ""
 			table.insert(
 				list,
-				s:New("TextButton")({
-					Name = `Quest_{row.id}`,
-					LayoutOrder = order,
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					BackgroundColor3 = Theme.Paper.Raised,
-					BackgroundTransparency = if row.mode == "later" then 0.5 else 0,
-					AutoButtonColor = row.mode ~= "later",
-					Text = "",
-					[OnEvent("Activated")] = function()
-						Sounds.play("click")
+				matterRow(
+					s,
+					order,
+					nextKey(),
+					style.glyph,
+					style.color,
+					style.disc,
+					`<font color="{Theme.hex(Theme.Paper.TextMuted)}" size="{Theme.TextSize.Tiny}">{tag}</font>  {title}{later}`,
+					if row.mode == "turnIn" then TextCase.upper(Text.get(use, "hud.modal.npc.ready")) else nil,
+					row.mode == "later",
+					false,
+					function()
 						props.OnQuest(row)
-					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIStroke")({
-							Color = style.color,
-							Thickness = if row.mode == "turnIn" or row.mode == "offer" then 2 else 1,
-							Transparency = if row.mode == "later" then 0.6 else 0.1,
-						}),
-						s:New("TextLabel")({
-							Size = UDim2.new(0, 36, 1, 0),
-							BackgroundTransparency = 1,
-							Text = style.glyph,
-							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Large,
-							TextColor3 = style.color,
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(38, 0),
-							Size = UDim2.new(1, -46, 1, 0),
-							BackgroundTransparency = 1,
-							RichText = true,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							Text = `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {title}{suffix}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = if row.mode == "later" then Theme.Paper.TextMuted else Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-					},
-				})
+					end
+				)
 			)
 		end
 		-- Owner 2026-12-11: the monk's EXP freeze is one button per time bought (with its price) and, while frozen, one to
@@ -448,114 +599,198 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 			end
 			table.insert(services, { id = service, key = `npc.service.{service}` })
 		end
-		if #questRows == 0 and #services == 0 and #talkSteps == 0 then
-			order += 1
-			table.insert(
-				list,
-				s:New("TextLabel")({
-					LayoutOrder = order,
-					Size = UDim2.new(1, 0, 0, 30),
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "quest.nothing"),
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				})
-			)
-		end
-		if #questRows + #talkSteps > 0 and #services > 0 then
-			order += 1
-			table.insert(
-				list,
-				s:New("Frame")({ LayoutOrder = order, Size = UDim2.new(1, 0, 0, 4), BackgroundTransparency = 1 })
-			)
-		end
+		local alone = #questRows == 0 and not use(hasAnswers)
 		for i, service in services do
 			order += 1
 			table.insert(
 				list,
-				Button(s, {
-					LayoutOrder = order,
-					Text = Text.T(s, service.key, service.args),
-					Variant = if i == 1 and #questRows == 0 and #talkSteps == 0 then "primary" else "secondary",
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					OnClick = function()
+				matterRow(
+					s,
+					order,
+					nextKey(),
+					"◆",
+					Theme.Paper.Heading,
+					false,
+					Text.get(use, service.key, service.args),
+					nil,
+					false,
+					i == 1 and alone,
+					function()
 						props.OnService(service.id)
-					end,
+					end
+				)
+			)
+		end
+		if #list == 0 then
+			table.insert(
+				list,
+				s:New("TextLabel")({
+					LayoutOrder = 1,
+					Size = UDim2.new(1, 0, 0, 30),
+					BackgroundTransparency = 1,
+					Text = Text.get(use, "quest.nothing"),
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.TextMuted,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextWrapped = true,
 				})
 			)
 		end
 		return list
 	end)
 
-	-- Logic/WorldLayout over the measured content: the portrait, the line's box, the choices' top
-	local measured = scope:Value(Vector2.zero)
-	local layout = scope:Computed(function(use): WorldLayout.NpcDialog
-		local size = Scale.toVirtual(use(measured))
-		local device: WorldLayout.Device = WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact))
-		return WorldLayout.npcDialog({ w = size.X, h = size.Y }, device)
+	-- The number keys 1-4 while the band shows: sunk, so the action bar does not cast under the conversation.
+	ContextActionService:BindActionAtPriority(
+		KEY_ACTION,
+		function(_, inputState: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+			if inputState == Enum.UserInputState.Begin then
+				local n = KEYS[input.KeyCode]
+				local keyed = if Fusion.peek(hasAnswers) then keyedAnswers else keyedMatters
+				local run: (() -> ())? = if n then keyed[n] else nil
+				if run then
+					run()
+				end
+			end
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		KEY_PRIORITY,
+		table.unpack(KEY_CODES)
+	)
+	table.insert(scope, function()
+		ContextActionService:UnbindAction(KEY_ACTION)
 	end)
-	local function beside(top: number, height: number): (Fusion.Computed<UDim2>, Fusion.Computed<UDim2>)
-		return scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(use(layout).portrait.w + 16, top)
-		end),
-			scope:Computed(function(use): UDim2
-				return UDim2.new(1, -use(layout).portrait.w - 16, 0, height)
-			end)
+
+	-- The portrait: the NPC's 3D head and shoulders (S27) in a brass medallion over the band's corner.
+	local preview = Preview.new(scope, nil, { portrait = true })
+	local function showPortrait()
+		local d = Fusion.peek(def)
+		preview.show(
+			if d and d.body ~= "board"
+				then { kind = "npc", id = d.id, glyph = d.icon }
+				else { kind = "glyph", id = "", glyph = if d then d.icon else "?", color = Theme.Paper.Text }
+		)
 	end
-	local namePosition, nameSize = beside(0, 32)
-	local rolePosition, roleSize = beside(32, 20)
+	scope:Observer(def):onChange(showPortrait)
+	task.defer(showPortrait)
+	preview.frame.Size = UDim2.new(1, -8, 1, -8)
+	preview.frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	preview.frame.Position = UDim2.fromScale(0.5, 0.5)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = Theme.Corner.Round
+	corner.Parent = preview.frame
+
+	local name = scope:Computed(function(use): string
+		local d = use(def)
+		return if d then Text.get(use, d.nameKey) else ""
+	end)
+	local role = scope:Computed(function(use): string
+		local d = use(def)
+		return if d then TextCase.upper(Text.get(use, `npc.{d.id}.role`)) else ""
+	end)
+	local plaqueText = scope:Computed(function(use): number
+		local d: string = use(device)
+		return if d == "phone" then Theme.TextSize.Body else Theme.TextSize.Large
+	end)
+	-- the plaque as wide as its name (UI/Wood.plaque's own rule), so the role can stand right of it
+	local plaqueMax = scope:Computed(function(use): number
+		local b = use(band)
+		return math.max(PLAQUE_MIN, (b.rect.right - b.rect.left) * 0.45)
+	end)
+	local plaqueWidth = scope:Computed(function(use): number
+		local width = TextMeasure.width(use, use(name), Theme.Fonts.Display, use(plaqueText))
+		return math.clamp(width + 2 * PLAQUE_PAD, PLAQUE_MIN, use(plaqueMax))
+	end)
+	local roleWidth = scope:Computed(function(use): number
+		return TextMeasure.width(use, use(role), Theme.Fonts.BodyBold, Theme.TextSize.Caption) + 2 * ROLE_PAD
+	end)
+	-- positions of the parts over the edge, from the content's corner (the band's corner plus the wood)
+	local function fromBand(x: number, y: number, b: WorldLayout.NpcBand): UDim2
+		return UDim2.fromOffset(x - b.inset, y - b.inset)
+	end
 
 	return {
 		scope:New("Frame")({
-			Name = "Measure",
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			[Out("AbsoluteSize")] = measured,
+			Name = "Medal",
+			Position = scope:Computed(function(use): UDim2
+				local b = use(band)
+				return fromBand(b.medalAt.x, b.medalAt.y, b)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				local m = use(band).medal
+				return UDim2.fromOffset(m, m)
+			end),
+			BackgroundColor3 = Wood.Tokens.BrassLo,
+			ZIndex = 6,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = Wood.Tokens.BrassEdge,
+					Thickness = 2,
+				}),
+				scope:New("UIGradient")({
+					Rotation = 90,
+					Color = ColorSequence.new(Wood.Tokens.BrassHi, Wood.Tokens.BrassLo),
+				}),
+				preview.frame,
+			} :: any,
 		}),
 		scope:New("Frame")({
-			Name = "Portrait",
+			Name = "Plaque",
+			Position = scope:Computed(function(use): UDim2
+				local b = use(band)
+				return fromBand(b.plaqueAt.x, b.plaqueAt.y - WorldLayout.NPC_PLAQUE / 2 - 2, b)
+			end),
 			Size = scope:Computed(function(use): UDim2
-				local portrait = use(layout).portrait
-				return UDim2.fromOffset(portrait.w, portrait.h)
+				return UDim2.fromOffset(use(plaqueWidth), WorldLayout.NPC_PLAQUE)
 			end),
-			BackgroundColor3 = Theme.Paper.Sunken,
-			ClipsDescendants = true,
-			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Large }),
-				scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = 3 }),
-				preview.frame,
-			},
-		}),
-		scope:New("TextLabel")({
-			Name = "Name",
-			Position = namePosition,
-			Size = nameSize,
 			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				local d = use(def)
-				return if d then Text.get(use, d.nameKey) else ""
-			end),
-			FontFace = Theme.Fonts.Display,
-			TextSize = Theme.TextSize.Title,
-			TextColor3 = Theme.Paper.Heading,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
+			ZIndex = 6,
+			[Children] = Wood.plaque(scope, {
+				Text = name,
+				TextSize = plaqueText,
+				Height = WorldLayout.NPC_PLAQUE,
+				MaxWidth = plaqueMax,
+				ZIndex = 6,
+			}),
 		}),
+		-- the role in capitals on a dark plate right of the plaque (13 px+ at 1080p: Caption 15)
 		scope:New("TextLabel")({
 			Name = "Role",
-			Position = rolePosition,
-			Size = roleSize,
-			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				local d = use(def)
-				return if d then Text.get(use, `npc.{d.id}.role`) else ""
+			Position = scope:Computed(function(use): UDim2
+				local b = use(band)
+				return fromBand(b.plaqueAt.x + use(plaqueWidth) + 8, b.plaqueAt.y - 13, b)
 			end),
-			FontFace = Theme.Fonts.BodyMedium,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = Theme.Paper.TextMuted,
-			TextXAlignment = Enum.TextXAlignment.Left,
+			Size = scope:Computed(function(use): UDim2
+				local b = use(band)
+				local room = b.rect.right - b.rect.left - (b.plaqueAt.x + use(plaqueWidth) + 8) - 60
+				return UDim2.fromOffset(math.clamp(use(roleWidth), 0, math.max(0, room)), 26)
+			end),
+			Visible = scope:Computed(function(use): boolean
+				return use(role) ~= ""
+			end),
+			BackgroundColor3 = Wood.Tokens.Plaque,
+			BackgroundTransparency = 0.05,
+			Text = role,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Caption,
+			TextColor3 = Wood.Tokens.Label,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			ZIndex = 6,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = Wood.Tokens.BrassMid,
+					Thickness = 1,
+				}),
+				scope:New("UIPadding")({
+					PaddingLeft = UDim.new(0, ROLE_PAD),
+					PaddingRight = UDim.new(0, ROLE_PAD),
+				}),
+			},
 		}),
 		-- owner 2026-10-21: a greeting shortened to its first sentence keeps the rest behind an "i" (`<key>.info`)
 		InfoTip.new(scope, {
@@ -569,7 +804,10 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 				return l ~= nil and Locale.has(`{l.key}.info`, use(Text.Lang))
 			end),
 			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, 0, 0, 56),
+			Position = scope:Computed(function(use): UDim2
+				local d = use(layout)
+				return UDim2.fromOffset(WorldLayout.npcMain(d), d.line.top)
+			end),
 		}),
 		scope:New("TextLabel")({
 			Name = "Line",
@@ -579,7 +817,7 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 			end),
 			Size = scope:Computed(function(use): UDim2
 				local box = use(layout).line
-				return UDim2.fromOffset(box.right - box.left, box.bottom - box.top)
+				return UDim2.fromOffset(box.right - box.left - 28, box.bottom - box.top)
 			end),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
@@ -587,36 +825,90 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 				return if l then `“{lineText(use, l.key, l.args)}”` else ""
 			end),
 			TextWrapped = true,
-			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Body,
+			FontFace = Theme.Fonts.Display,
+			TextSize = scope:Computed(function(use): number
+				return use(layout).lineText
+			end),
 			TextColor3 = Theme.Paper.Text,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Top,
 		}),
 		scope:New("ScrollingFrame")({
-			Name = "Choices",
+			Name = "Answers",
 			Position = scope:Computed(function(use): UDim2
 				return UDim2.fromOffset(0, use(layout).choicesTop)
 			end),
 			Size = scope:Computed(function(use): UDim2
-				return UDim2.new(1, 0, 1, -use(layout).choicesTop)
+				local d = use(layout)
+				return UDim2.fromOffset(WorldLayout.npcMain(d), d.choices.height)
 			end),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			ScrollBarThickness = 6,
+			ScrollBarThickness = 4,
+			ScrollBarImageColor3 = Wood.Tokens.BrassMid,
+			VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 			[Children] = {
-				scope:New("UIListLayout")({
+				scope:New("UIGridLayout")({
 					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, Theme.Padding.Small),
+					CellPadding = UDim2.fromOffset(WorldLayout.NPC_GAP, WorldLayout.NPC_GAP),
+					CellSize = scope:Computed(function(use): UDim2
+						local d = use(layout)
+						local cols = d.columns
+						return UDim2.new(1 / cols, -(cols - 1) * d.choices.gap / cols, 0, d.choices.row)
+					end),
 				}),
-				scope:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
-					PaddingTop = UDim.new(0, 2),
-					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				answers :: any,
+			},
+		}),
+		scope:New("Frame")({
+			Name = "Matters",
+			Position = scope:Computed(function(use): UDim2
+				return UDim2.fromOffset(use(layout).side.left, 0)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				local side = use(layout).side
+				return UDim2.fromOffset(side.right - side.left, side.bottom - side.top)
+			end),
+			BackgroundTransparency = 1,
+			[Children] = {
+				-- the column's engraved caption
+				scope:New("TextLabel")({
+					Name = "Caption",
+					Size = UDim2.new(1, 0, 0, WorldLayout.NPC_SIDE_CAPTION),
+					BackgroundTransparency = 1,
+					Text = scope:Computed(function(use): string
+						return TextCase.upper(Text.get(use, "hud.modal.npc.matters"))
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Wood.Tokens.Label,
+					TextXAlignment = Enum.TextXAlignment.Left,
 				}),
-				rows :: any,
+				scope:New("ScrollingFrame")({
+					Name = "List",
+					Position = scope:Computed(function(use): UDim2
+						return UDim2.fromOffset(0, use(layout).sideList.top)
+					end),
+					Size = scope:Computed(function(use): UDim2
+						return UDim2.new(1, 0, 0, use(layout).sideList.height)
+					end),
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					CanvasSize = UDim2.new(),
+					AutomaticCanvasSize = Enum.AutomaticSize.Y,
+					ScrollBarThickness = 4,
+					ScrollBarImageColor3 = Wood.Tokens.BrassMid,
+					VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+					[Children] = {
+						scope:New("UIListLayout")({
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, WorldLayout.NPC_GAP),
+						}),
+						matters :: any,
+					},
+				}),
 			},
 		}),
 	}

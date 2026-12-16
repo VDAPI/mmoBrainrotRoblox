@@ -12100,4 +12100,14 @@ return {
 	["hud.jump"] = "Skok", -- the phone's own jump button (its caption until the HUD icon is uploaded)
 	["hud.pageSwitch"] = "{first}⇄{second}", -- the phone's page button of the skill arc (the page shown is amber)
 	["hud.layout.el.jump"] = "Skok",
+	-- HUD R02 modal
+	["hud.modal.npc.matters"] = "Sprawy", -- the NPC band's right column: quests and services
+	["hud.modal.npc.ready"] = "Gotowe", -- a quest ready to hand in, at the right of its row
+	["hud.modal.quick.whisper"] = "Szepnij", -- the player menu's quick tiles (at most 10)
+	["hud.modal.quick.party"] = "Grupa",
+	["hud.modal.quick.trade"] = "Handel",
+	["hud.modal.quick.duel"] = "Pojedynek",
+	["hud.modal.menu.followStop"] = "Przestań śledzić", -- a list row, at most 18
+	["hud.modal.prompt.meta"] = "Lv {level} · {class}", -- an invitation's first line after the name
+	["hud.modal.premium.ledger"] = "Masz ◆ {have} → po zakupie ◆ {after}",
 }

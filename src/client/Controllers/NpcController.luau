@@ -530,6 +530,7 @@ local function registerWindows()
 		id = "npc",
 		titleKey = "window.npc.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
+		frame = NpcWindow.frame, -- HUD R02 modal: the talk is a band at the bottom (UI/NpcWindow)
 		build = function(s)
 			return NpcDialog(s, {
 				NpcId = NpcController.Current,
