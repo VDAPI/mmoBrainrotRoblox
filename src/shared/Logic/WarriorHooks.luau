@@ -188,4 +188,177 @@ function WarriorHooks.lastStand(
 	return math.max(0, hp - 1), true, now + math.max(0, lock)
 end
 
+-- Strażnik (Guardian: trunk, Bastion, Keeper, Standard; BRAKI-HAKOW.md) ------------------------------------------
+
+-- Grit (gritBastion): whether a blow that took HP from `before` to `after` (fractions of max HP) is the first drop below
+-- `below`, with the hook and the `gap` since the last cut over.
+function WarriorHooks.gritDrop(
+	hook: number,
+	before: number,
+	after: number,
+	below: number,
+	lastAt: number?,
+	now: number,
+	gap: number
+): boolean
+	if hook <= 0 or before < below or after >= below or after <= 0 then
+		return false
+	end
+	return lastAt == nil or now - lastAt >= gap
+end
+
+-- Block cap (blockCap): Combat.blockCap raised by the hook, never above `max` (nor below the base).
+function WarriorHooks.blockCap(base: number, hook: number, max: number): number
+	return math.clamp(base + math.max(0, hook), base, math.max(base, max))
+end
+
+-- The block chance of a blow: block + parry clamped to `cap`, x pvpMul on players (Logic/Traits.blockChance with the
+-- raised cap).
+function WarriorHooks.guardChance(block: number, parry: number, cap: number, pvp: boolean, pvpMul: number): number
+	local chance = math.clamp(WarriorHooks.blockChance(block, parry), 0, cap)
+	return if pvp then chance * pvpMul else chance
+end
+
+-- Living Fortress (blockZone): the damage of a red-zone blow the guard caught: the hook's % off (at most zoneMax).
+function WarriorHooks.zoneGuarded(amount: number, hook: number, zoneMax: number): number
+	if amount <= 0 then
+		return 0
+	end
+	local cut = math.clamp(hook, 0, zoneMax) / 100
+	return math.max(1, math.floor(amount * (1 - cut)))
+end
+
+-- Spiked Shield (blockThorns): the share of a blow the guard stopped (full - landed) that goes back to the attacker.
+function WarriorHooks.blockThorns(full: number, landed: number, hook: number): number
+	if hook <= 0 then
+		return 0
+	end
+	local stopped = math.max(0, full - math.max(0, landed))
+	return math.floor(stopped * hook / 100)
+end
+
+-- Iron Answer (ironAnswer): a block / parry / counter primes the next single-target hit until `now + window`.
+export type Answer = { readyUntil: number }
+
+function WarriorHooks.answerPrime(now: number, window: number): Answer
+	return { readyUntil = now + window }
+end
+
+-- Whether a hit spends the primed answer: a hit that is the player's own swing or a single-target skill (never a
+-- secondary, proc or area hit) while the answer lasts.
+function WarriorHooks.answerSpends(state: Answer?, now: number, singleTarget: boolean, proc: boolean): boolean
+	return state ~= nil and now <= state.readyUntil and singleTarget and not proc
+end
+
+-- Citadel (wallStance): the Still Stance % that counts now: the node's when standing still or while Shield Wall's
+-- stance runs (then at least `minPct`), else 0.
+function WarriorHooks.stancePct(still: number, held: boolean, wallUntil: number?, now: number, minPct: number): number
+	local walled = wallUntil ~= nil and now < wallUntil
+	if walled then
+		return math.max(still, minPct)
+	end
+	if held and still > 0 then
+		return still
+	end
+	return 0
+end
+
+-- Two Wards (wardSecond): the ward list after the Warrior selected `pick` (the newest first, at most `max` people).
+function WarriorHooks.wardPick<T>(list: { T }, pick: T, max: number): { T }
+	local out: { T } = { pick }
+	for _, ward in list do
+		if #out >= math.max(1, max) then
+			break
+		end
+		if ward ~= pick then
+			table.insert(out, ward)
+		end
+	end
+	return out
+end
+
+-- The share every ward gets: the keystone's for one ward, the Two Wards hook's for each of two or more.
+function WarriorHooks.wardShare(ward: number, second: number, count: number): number
+	if second > 0 and count >= 2 then
+		return second
+	end
+	return ward
+end
+
+-- Armour Bond (wardArmor): the flat armour a ward gets from the Warrior's armour.
+function WarriorHooks.wardArmor(armor: number, hook: number): number
+	if hook <= 0 or armor <= 0 then
+		return 0
+	end
+	return math.floor(armor * hook / 100)
+end
+
+-- Last Sacrifice (wardSave): whether a blow of `amount` on a ward with `hp` goes on the Warrior: lethal, the hook on
+-- and its lock (until `lockedUntil`) over.
+function WarriorHooks.wardSaves(hp: number, amount: number, hook: number, lockedUntil: number?, now: number): boolean
+	if hook <= 0 or amount < hp or hp <= 0 then
+		return false
+	end
+	return lockedUntil == nil or now >= lockedUntil
+end
+
+-- Standard Never Falls (allySave): a blow of `amount` on an ally with `hp`: lethal and this fight's save not used yet
+-- (`usedIn` = the fight key of the last save on that ally) leaves 1 HP. Returns the amount that goes through and
+-- whether it saved.
+function WarriorHooks.allySave(
+	hp: number,
+	amount: number,
+	has: boolean,
+	usedIn: number?,
+	fight: number?
+): (number, boolean)
+	if not has or fight == nil or amount < hp or hp <= 1 then
+		return amount, false
+	end
+	if usedIn ~= nil and usedIn == fight then
+		return amount, false
+	end
+	return math.max(0, hp - 1), true
+end
+
+-- Legion Bearer (legionOrder): a copy of the skill whose ally radius grows by `radius` (at most `maxRadius`) and whose
+-- durations (the skill's and every effect's) are `mul` times as long. Scaled numbers keep their shape.
+local function scaledTimes(value: any, mul: number): any
+	if type(value) == "number" then
+		return value * mul
+	elseif type(value) == "table" then
+		local out = table.clone(value)
+		for i, v in out do
+			if type(v) == "number" then
+				out[i] = v * mul
+			end
+		end
+		return out
+	end
+	return value
+end
+
+function WarriorHooks.legionOrder(skill: any, radius: number, mul: number, maxRadius: number): any
+	local out: any = table.clone(skill)
+	if out.radius then
+		out.radius = math.min(out.radius + radius, math.max(out.radius, maxRadius))
+	end
+	if out.duration then
+		out.duration = scaledTimes(out.duration, mul)
+	end
+	for _, field in { "effects", "allyEffects" } do
+		local list = out[field]
+		if type(list) == "table" then
+			local copy = {}
+			for i, effect in list do
+				local e = table.clone(effect)
+				e.duration = scaledTimes(e.duration, mul)
+				copy[i] = e
+			end
+			out[field] = copy
+		end
+	end
+	return out
+end
+
 return table.freeze(WarriorHooks)

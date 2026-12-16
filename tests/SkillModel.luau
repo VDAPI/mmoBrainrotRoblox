@@ -2206,6 +2206,9 @@ local HOOKS_MODELLED: { [string]: boolean } = {
 	thorns = true,
 	interceptMitigation = true, -- B7: Logic/Intercept in the boss report
 	interceptThorns = true,
+	-- Strażnik (Warrior tree A): the raised block cap and the red-zone guard in monsterHit
+	blockCap = true,
+	blockZone = true,
 	-- S86 item trait hooks (STATY 14: on the event)
 	controlledDamage = true,
 	traitRuneSeal = true,
@@ -2240,6 +2243,24 @@ local HOOKS_MODELLED: { [string]: boolean } = {
 -- stands in, the mana shield's price): docs/SESJE.md S86 names the reason of each.
 local HOOKS_NONE: { [string]: boolean } = {
 	unstoppable = true, -- S143: no monster stuns or pushes the player in the model
+	-- Strażnik (Warrior tree A; WarriorService): no metric of the model sees them: a cooldown cut on a low-HP drop
+	-- (gritBastion), the next hit after a block / counter and its threat (ironAnswer: the dummies' blows are averaged,
+	-- never a sequence), stun / push immunity (bastionUnyielding, like unstoppable), damage back to a monster
+	-- (blockThorns: the dummies never die), Shield Wall's stance and a 1 HP save's free Last Bastion (wallStance,
+	-- redoubtBastion: no Still Stance and no lethal blow in the model), party wards and saves (guardRegen, wardSecond,
+	-- wardArmor, wardSave, allySave: the model fights alone), Order to Advance on allies (legionOrder)
+	gritBastion = true,
+	ironAnswer = true,
+	bastionUnyielding = true,
+	blockThorns = true,
+	wallStance = true,
+	redoubtBastion = true,
+	guardRegen = true,
+	wardSecond = true,
+	wardArmor = true,
+	wardSave = true,
+	allySave = true,
+	legionOrder = true,
 	threat = true,
 	manaShieldCost = true,
 	areaRadius = true,
@@ -5498,8 +5519,27 @@ local function monsterHit(state: any, tg: any, mul: number?, kind: string?, canD
 	local m = tg.m
 	local amount = FightSim.hit(m, p, mul, kind, canDodge)
 	local regular = canDodge ~= false
+	-- Strażnik (Living Fortress, Iron Wall): blockCap raises the cap FightSim.hit keeps at Combat.blockCap; Living
+	-- Fortress (blockZone) guards red zones too (mirrors CombatService.guardOf / monsterHitsPlayer)
+	-- (required here: the file's main chunk is at Luau's 200 locals)
+	local Guardian = {
+		hooks = require("../src/shared/Logic/WarriorHooks") :: any,
+		rules = require("../src/shared/Data/WarriorRules") :: any,
+	}
+	local guardCap = Guardian.hooks.blockCap(Combat.blockCap, p.hooks.blockCap or 0, Guardian.rules.blockCap.max)
+	local guardChance = Guardian.hooks.guardChance(p.hooks.block or 0, 0, guardCap, false, 1)
+	if not regular and (p.hooks.blockZone or 0) > 0 then
+		local zone = math.clamp(p.hooks.blockZone, 0, Guardian.rules.blockZone.zoneMax)
+		amount *= 1 - guardChance / 100 * zone / 100
+	end
 	if regular then
 		local blockChance = Traits.blockChance(p.hooks.block or 0, false)
+		if guardChance > blockChance then
+			local d0, _, b0 = Damage.avoidance(v.dodge or 0, 0, 0, blockChance)
+			local d1, _, b1 = Damage.avoidance(v.dodge or 0, 0, 0, guardChance)
+			amount *= (1 - d1 - b1) / math.max(1e-9, 1 - d0 - b0)
+			blockChance = guardChance
+		end
 		local miss = math.min(maxOf(state, tg, "misfortune"), BuffCategories.caps.enemyMiss)
 		local d0, _, b0 = Damage.avoidance(v.dodge or 0, 0, 0, blockChance)
 		local d1, m1, b1 = Damage.avoidance(v.dodge or 0, 0, miss, blockChance)

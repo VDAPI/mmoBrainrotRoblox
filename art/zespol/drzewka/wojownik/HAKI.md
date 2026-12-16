@@ -39,3 +39,28 @@ dźwięk `Sfx.duel`, ikony w `docs/wyglad/BRAKI-GRAFIK.md` A8.
   nazwę `effect.challenged`, ikona w A8).
 - `tests/SkillModel` liczy przełomy Pojedynku na buildzie Strażnika (`R4_PATH_BUILDS.champion`), dopóki Czempion nie ma
   własnego buildu wzorcowego.
+
+## Strażnik (`guardian`: pień, Bastion, Opiekun, Chorągiew; 2026-12-16)
+
+Stałe w `WarriorRules` (sekcja „Strażnik”), czyste zasady w `WarriorHooks` (sekcja „Strażnik”), serwer w `WarriorService`
+(sekcja „Strażnik”). Testy: `tests/warriorguardian.spec.luau`.
+
+| Hak | Wartość z węzła | Co robi | Gdzie czytany |
+|---|---|---|---|
+| `gritBastion` | s (Zaciśnięte Zęby 6 → 30) | Pierwszy spadek poniżej `grit.below` (30%) maks. HP, najwyżej raz na `grit.gap` (60 s), skraca trwające odnowienie Ostatniego Bastionu o tyle s | `WarriorService.onDamaged` (`ResourceService.Damaged`), `SkillService.ReduceCooldown` |
+| `ironAnswer` | % (Żelazna Odpowiedź 10 → 30) | Blok, parowanie (także strefy z `blockZone`) albo kontra: następny cios jednego celu (zwykły atak lub umiejętność jednego celu, nie cios dodatkowy) w ciągu `ironAnswer.window` (6 s) +X% i ×`ironAnswer.threat` (2) zagrożenia | `CombatService.Guarded` / `Countered`, modyfikator ciosu i `RegisterThreatProvider` |
+| `bastionUnyielding` | > 0 | Póki trwa efekt Ostatniego Bastionu gracza: bez ogłuszeń i odrzutów | `StatusEffectService.Unstoppable` |
+| `blockThorns` | % (Kolczasta Tarcza 20 → 60) | X% zatrzymanej części ciosu (cały cios przy bloku, połowa przy parowaniu, część strefy) wraca do atakującego: potwór prosto w HP, gracz jako cios PvP | `CombatService.Guarded` → `WarriorService.onGuarded` |
+| `blockCap` | pkt proc. (Żywa Forteca 10, Mur z Żelaza 2 → 5) | Podnosi wspólny limit bloku / parowania `Combat.blockCap` (25), najwyżej do `blockCap.max` (40); PvP ×0,5 po limicie jak dotąd | `CombatService.guardOf` |
+| `blockZone` | % (Żywa Forteca 50) | Czerwona strefa / cios z telegrafem losuje tę samą szansę bloku; sukces = −X% (najwyżej `blockZone.zoneMax`), liczy się jak blok (energia, Wyrok, Kolczasta Tarcza) | `CombatService.monsterHitsPlayer` |
+| `wallStance` | s (Twierdza 4) | Mur Tarcz z paska włącza Kamienną Postawę na X s bez stania; bez węzła Kamiennej Postawy daje `wallStance.minPct` (4%) | `SkillService.Casted` → `WarriorService.reduction` |
+| `redoubtBastion` | > 0 | Ratunek 1 HP (`lastStandShared`) nakłada efekty Ostatniego Bastionu (ranga, przełomy, węzły) bez kosztu; odnowienie umiejętności bez zmian | `WarriorService.LastStand` → `redoubt` |
+| `guardRegen` | % maks. HP / s (Męstwo 0,2 → 1) | Póki w ostatniej `guardRegen.window` (1 s) przejąłeś obrażenia (Przechwycenie, podopieczny, Ostatnia Ofiara) | `StatusEffectService.Intercepted`, `valorPass` |
+| `wardSecond` | % (Dwaj Podopieczni 10 → 15) | Podopieczni = dwaj ostatnio zaznaczeni członkowie drużyny; przy dwóch każdy ma X% zamiast 25% zwornika | `WarriorService.wardPass` |
+| `wardArmor` | % (Więź Pancerza 20 → 50) | Podopieczny dostaje X% Twojego pancerza (płasko, odświeżane z podopiecznym) | `WarriorService.wardPass` |
+| `wardSave` | s (Ostatnia Ofiara 90) | Śmiertelny cios w podopiecznego w zasięgu `ward.range` idzie w całości na Ciebie (źródło `intercept`, Twoje redukcje i ratunek 1 HP działają), raz na X s | filtr `FilterPriority.guardianSave` |
+| `allySave` | > 0 | Śmiertelny cios w członka drużyny w zasięgu sojuszników Twojego Okrzyku Bojowego zostawia 1 HP, raz na walkę tego sojusznika | filtr `FilterPriority.guardianSave` |
+| `legionOrder` | > 0 | Rozkaz Natarcia: zasięg sojuszników +`legionOrder.radius` (10, limit `BuffCategories.rules.maxRadius`), czasy efektów ×`legionOrder.durationMul` (2) | `SkillService` (kopia definicji przed rzutem) |
+
+Ruchoma Twierdza nie ma haka: Szarżę przywraca nowe pole węzła `restores = { skills = { "charge" } }` (zdejmuje
+`disables` Żywej Fortecy, `Logic/Paths.disabledIn`), odnowienie ×2 → ×1,5 przez `modify` Szarży.

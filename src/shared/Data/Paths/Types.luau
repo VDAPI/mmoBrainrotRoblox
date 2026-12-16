@@ -42,6 +42,8 @@ export type PathNode = {
 	drawbackKey: string?, -- keystone: the text key of its drawback (required in a keystone row)
 	-- keystone: while it works these nodes do not and these skills cannot be cast (cast.error.disabledByKeystone)
 	disables: { nodes: { string }?, skills: { string }? }?,
+	-- while this node works, these skills come back even if a working keystone's `disables` lists them (Mobile Fortress)
+	restores: { skills: { string }? }?,
 	-- a node of direction X only characters whose direction is listed may buy (no touch limit for them); for owners of
 	-- X an ordinary node
 	bridge: { ["for"]: { string } }?,

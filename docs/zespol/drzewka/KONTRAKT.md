@@ -57,6 +57,7 @@ export type TreeRow = {
 | `variants` | `{ { weapon: WeaponReq, values?, passive?, modify?, descKey? } }`: pierwsza pasująca do noszonej broni podmienia te pola węzła (np. Blok z tarczą / Parowanie z dwuręczną). Brak pasującej = pola bazowe. |
 | `drawbackKey` | zwornik: klucz tekstu wady (okno: czerwony wiersz). Wymagany dla `kind = "keystone"` w rzędzie keystone. |
 | `disables` | zwornik: `{ nodes: { string }?, skills: { string }? }`: póki zwornik aktywny, te węzły nie działają, te umiejętności nie dają się rzucić (`cast.error.disabledByKeystone`). |
+| `restores` | `{ skills: { string }? }`: póki węzeł działa (kupiony, broń, nie `soon`), te umiejętności nie są wyłączone przez `disables` zwornika (Ruchoma Twierdza przywraca Szarżę pod Żywą Fortecą). |
 | `soon` | `true` = efekt węzła nie ma jeszcze kodu (hak bez odbiorcy): węzeł da się kupić, ale nic nie daje (`activeNodes` go pomija, z wadą i `disables` zwornika), okno: `inactiveKey = "paths.error.soon"` („Wkrótce”). Test odbiorców haków go pomija; lista klasy w `art/zespol/drzewka/<klasa>/BRAKI-HAKOW.md`. |
 | `bridge` | `{ for: { string } }`: węzeł „most” w kierunku X, który mogą kupić TYLKO postacie, których kierunek główny jest na liście `for` (dla nich nie liczy się do limitu dotyku), najwyżej `layout.bridgeMax` mostów na postać. Właściciel kierunku X mostu NIE kupuje (`paths.error.bridgeOnly`). |
 

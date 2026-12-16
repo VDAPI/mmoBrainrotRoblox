@@ -64,6 +64,9 @@ ResourceService.FilterPriority = table.freeze({
 	phoenixHeart = 85,
 	-- Warrior tree A (WarriorService): the shared "leave 1 HP" of the Warrior's nodes, after Phoenix Heart
 	lastStand = 87,
+	-- Strażnik (WarriorService): Last Sacrifice moves a ward's lethal blow onto the Warrior, then Standard Never Falls
+	-- leaves an ally 1 HP; both after the ally's own saves, before Guardian Angel
+	guardianSave = 88,
 	guardianAngel = 90,
 	duel = 100,
 	arena = 100,

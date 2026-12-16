@@ -172,7 +172,6 @@ local guardianTrunk = trunk({
 	{
 		-- PROJEKT §3.1: rank 5 also cuts Last Bastion's cooldown once per 60 s; linear here (6 -> 30 s), WPISY.md
 		node(G, "grit", "passive", 5, "✊", {
-			soon = true, -- gritBastion: not in the code yet (BRAKI-HAKOW.md)
 			values = { grit = { 4, 12 }, gritBastion = { 6, 30 } },
 			passive = { hooks = { lastStand = "grit", gritBastion = "gritBastion" } },
 		}),
@@ -206,14 +205,12 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 	{
 		node(G, "ironAnswer", "passive", 3, "⚒", {
-			soon = true, -- ironAnswer: not in the code yet (BRAKI-HAKOW.md)
 			values = { ironAnswer = { 10, 30 } },
 			passive = { hooks = { ironAnswer = "ironAnswer" } },
 		}),
 	},
 	{
 		node(G, "unyielding", "passive", 1, "🗿", {
-			soon = true, -- bastionUnyielding: not in the code yet (BRAKI-HAKOW.md)
 			values = { unyielding = 1 },
 			passive = { hooks = { bastionUnyielding = "unyielding" } },
 		}),
@@ -225,7 +222,6 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 		}),
 		needs(
 			node(G, "spikedShield", "passive", 3, "✴", {
-				soon = true, -- blockThorns: not in the code yet (BRAKI-HAKOW.md)
 				values = { spiked = { 20, 60 } },
 				passive = { hooks = { blockThorns = "spiked" } },
 			}),
@@ -234,7 +230,6 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 	{
 		keystone(G, "livingFortress", "★", {
-			soon = true, -- blockCap, blockZone: not in the code yet (BRAKI-HAKOW.md)
 			values = { fortressCap = 10, fortressZone = 50, fortressMove = -15 },
 			passive = {
 				pct = { moveSpeed = "fortressMove" },
@@ -246,7 +241,6 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	{
 		-- Shield Wall is the one-handed U; with a two-handed weapon the node shortens Last Bastion instead
 		node(G, "citadel", "modify", 5, "🏰", {
-			soon = true, -- wallStance: not in the code yet (BRAKI-HAKOW.md)
 			values = { citadel = { 0.95, 0.75 }, wallStance = 4 },
 			modify = { skill = "shieldWall", bp = { mul = { cooldown = ref("citadel") } } },
 			passive = { hooks = { wallStance = "wallStance" } },
@@ -262,20 +256,20 @@ local bastion = branch(G, "bastion", "◈", "path.weapon.shield", {
 	},
 	{
 		node(G, "ironWall", "passive", 3, "▣", {
-			soon = true, -- blockCap: not in the code yet (BRAKI-HAKOW.md)
 			values = { ironWall = { 2, 5 } },
 			passive = { hooks = { blockCap = "ironWall" } },
 		}),
-		-- the drawback eased: movement up by 4 -> 10 %, Charge back with a x2 -> x1.5 cooldown (fortressCharge)
-		node(G, "mobileFortress", "passive", 3, "»", {
-			soon = true, -- fortressCharge: not in the code yet (BRAKI-HAKOW.md)
+		-- the drawback eased: movement up by 4 -> 10 %, Charge back (`restores` lifts Living Fortress's `disables`) with
+		-- a x2 -> x1.5 cooldown (its modify)
+		node(G, "mobileFortress", "modify", 3, "»", {
 			values = { mobileMove = { 4, 10 }, mobileCharge = { 2, 1.5 } },
-			passive = { pct = { moveSpeed = "mobileMove" }, hooks = { fortressCharge = "mobileCharge" } },
+			passive = { pct = { moveSpeed = "mobileMove" } },
+			modify = { skill = "charge", bp = { mul = { cooldown = ref("mobileCharge") } } },
+			restores = { skills = { "charge" } },
 		}),
 	},
 	{
 		node(G, "lastRedoubt", "passive", 1, "🧱", {
-			soon = true, -- redoubtBastion: not in the code yet (BRAKI-HAKOW.md)
 			-- redoubtCd: the shared lock of every 1 HP save (Data/WarriorRules.lastStand), read for the text
 			values = { redoubtCd = WarriorRules.lastStand.lock, redoubt = 1 },
 			passive = { hooks = { lastStandShared = "redoubtCd", redoubtBastion = "redoubt" } },
@@ -366,26 +360,22 @@ local keeper = branch(G, "keeper", "🛡", "path.weapon.onehand", {
 	},
 	{
 		node(G, "valor", "passive", 5, "❣", {
-			soon = true, -- guardRegen: not in the code yet (BRAKI-HAKOW.md)
 			values = { valor = { 0.2, 1 } },
 			passive = { hooks = { guardRegen = "valor" } },
 		}),
 	},
 	{
 		node(G, "twoWards", "passive", 3, "🤝", {
-			soon = true, -- wardSecond: not in the code yet (BRAKI-HAKOW.md)
 			values = { wardSecond = { 10, 15 } },
 			passive = { hooks = { wardSecond = "wardSecond" } },
 		}),
 		node(G, "armorBond", "passive", 3, "⛓", {
-			soon = true, -- wardArmor: not in the code yet (BRAKI-HAKOW.md)
 			values = { wardArmor = { 20, 50 } },
 			passive = { hooks = { wardArmor = "wardArmor" } },
 		}),
 	},
 	{
 		node(G, "lastSacrifice", "passive", 1, "🎖", {
-			soon = true, -- wardSave: not in the code yet (BRAKI-HAKOW.md)
 			values = { wardSave = 90 },
 			passive = { hooks = { wardSave = "wardSave" } },
 		}),
@@ -480,7 +470,6 @@ local standard = branch(G, "standard", "🚩", nil, {
 		-- Battle Cry through its modify (+10 studs, +5 s: with Herald at most its cooldown, ROZWOJ 7.3; PROJEKT's x2
 		-- would outlast the cooldown); Order to Advance through legionOrder (+10 studs, x2 duration: cooldown 60 s)
 		keystone(G, "legion", "★", {
-			soon = true, -- legionOrder: not in the code yet (BRAKI-HAKOW.md)
 			values = { legionRadius = 10, legionTime = 5, legionOrder = 1, legionSelf = -20 },
 			modify = {
 				skill = "battleCry",
@@ -513,7 +502,6 @@ local standard = branch(G, "standard", "🚩", nil, {
 	},
 	{
 		node(G, "standardSave", "passive", 1, "🎌", {
-			soon = true, -- allySave: not in the code yet (BRAKI-HAKOW.md)
 			values = { standardSave = 1 },
 			passive = { hooks = { allySave = "standardSave" } },
 		}),

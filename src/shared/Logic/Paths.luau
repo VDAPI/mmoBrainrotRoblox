@@ -1589,7 +1589,8 @@ local function buildApi(source: Source)
 		return node
 	end
 
-	-- Drzewka 2.0: what the keystones among `active` switch off (node ids and skill ids).
+	-- Drzewka 2.0: what the keystones among `active` switch off (node ids and skill ids); a skill in the `restores` of
+	-- any node among `active` stays on.
 	local function disabledIn(active: { ActiveNode }): { nodes: { [string]: boolean }, skills: { [string]: boolean } }
 		local out = { nodes = {}, skills = {} }
 		for _, entry in active do
@@ -1600,6 +1601,14 @@ local function buildApi(source: Source)
 				end
 				for _, id in (disables.skills or {}) :: { string } do
 					out.skills[id] = true
+				end
+			end
+		end
+		for _, entry in active do
+			local restores = entry.node.restores
+			if restores and not out.nodes[entry.node.id] then
+				for _, id in (restores.skills or {}) :: { string } do
+					out.skills[id] = nil
 				end
 			end
 		end
@@ -2478,8 +2487,9 @@ local function buildApi(source: Source)
 		for _, path in source.pathsOf(character.class) do
 			for r, row in path.rows do
 				for _, node in row.nodes do
+					-- keystones as before; a node with `restores` only when its effect is in the code (not `soon`)
 					if
-						node.kind == "keystone"
+						(node.kind == "keystone" or (node.restores ~= nil and not node.soon))
 						and rankIn(state.nodes, node.id) > 0
 						and character.level >= rowLevel(path, r)
 						and (node.weapon == nil or weaponOk(node.weapon, weapons))

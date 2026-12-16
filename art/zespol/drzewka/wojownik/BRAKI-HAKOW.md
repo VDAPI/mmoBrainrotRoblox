@@ -10,42 +10,7 @@ stałe w `Data/WarriorRules`), dopisz hak w `tests/SkillModel` (`HOOKS_MODELLED`
 z węzła i jego wiersz stąd. Opisy „Co ma robić” z `WPISY.md` §3 (PROJEKT A). Zamiana na istniejący hak: tylko Zew Krwi
 (`furyAnyDamage` → `furyDamage`, jak w `HAKI.md`).
 
-**55 węzłów** (kolejność: kierunek → podgałąź → rząd). Wartość `a → b` = ranga 1 → ranga maks. (liniowo).
-
-### Strażnik → pień (`guardian`)
-
-| Węzeł | Poz. | Rangi | Haki bez kodu (pole: wartość) | Reszta węzła (już w kodzie, dziś wyłączona przez `soon`) | Co ma robić |
-|---|---|---|---|---|---|
-| Zaciśnięte Zęby `guardian_grit` | 33 | 5 | `gritBastion` (gritBastion: 6 → 30) | hak `lastStand` (grit: 4 → 12) | pierwszy spadek < 30% HP (raz na 60 s) skraca odnowienie Ostatniego Bastionu o tyle s |
-
-### Strażnik → Bastion (`guardian.bastion`)
-
-| Węzeł | Poz. | Rangi | Haki bez kodu (pole: wartość) | Reszta węzła (już w kodzie, dziś wyłączona przez `soon`) | Co ma robić |
-|---|---|---|---|---|---|
-| Żelazna Odpowiedź `guardian_ironAnswer` | 48 | 3 | `ironAnswer` (ironAnswer: 10 → 30) |  | po bloku / parowaniu / kontrze następny cios jednego celu +%, zagrożenie ×2 |
-| Niewzruszony `guardian_unyielding` | 52 | 1 | `bastionUnyielding` (unyielding: 1) |  | Ostatni Bastion daje odporność na ogłuszenie i odrzut |
-| Kolczasta Tarcza `guardian_spikedShield` | 56 | 3 | `blockThorns` (spiked: 20 → 60) |  | % zablokowanego ciosu wraca do atakującego |
-| Żywa Forteca `guardian_livingFortress` | 60 | 1 | `blockCap` (fortressCap: 10); `blockZone` (fortressZone: 50) | pct `moveSpeed`; disables (wada); values fortressMove: -15 | limit bloku / parowania 25 → 35 (+5); blok / parowanie działa na czerwone strefy: −50% zamiast zera |
-| Twierdza `guardian_citadel` | 70 | 5 | `wallStance` (wallStance: 4) | modify `shieldWall`; values citadel: 0.95 → 0.75 | Mur Tarcz włącza Kamienną Postawę na 4 s |
-| Mur z Żelaza `guardian_ironWall` | 80 | 3 | `blockCap` (ironWall: 2 → 5) |  | limit bloku / parowania 25 → 35 (+5) |
-| Ruchoma Twierdza `guardian_mobileFortress` | 80 | 3 | `fortressCharge` (mobileCharge: 2 → 1.5) | pct `moveSpeed`; values mobileMove: 4 → 10 | Szarża wraca mimo Żywej Fortecy (zdjęcie `disables`) z odnowieniem ×wartość |
-| Ostatnia Reduta `guardian_lastRedoubt` | 90 | 1 | `redoubtBastion` (redoubt: 1) | hak `lastStandShared` (redoubtCd: 90) | ratunek 1 HP odpala Ostatni Bastion bez kosztu i odnowienia |
-
-### Strażnik → Opiekun (`guardian.keeper`)
-
-| Węzeł | Poz. | Rangi | Haki bez kodu (pole: wartość) | Reszta węzła (już w kodzie, dziś wyłączona przez `soon`) | Co ma robić |
-|---|---|---|---|---|---|
-| Męstwo `guardian_valor` | 70 | 5 | `guardRegen` (valor: 0.2 → 1) |  | % maks. HP na s, gdy przejmujesz obrażenia (Przechwycenie / podopieczny) |
-| Dwaj Podopieczni `guardian_twoWards` | 80 | 3 | `wardSecond` (wardSecond: 10 → 15) |  | drugi podopieczny, po tyle % każdy |
-| Więź Pancerza `guardian_armorBond` | 80 | 3 | `wardArmor` (wardArmor: 20 → 50) |  | podopieczny dostaje % Twojego pancerza |
-| Ostatnia Ofiara `guardian_lastSacrifice` | 90 | 1 | `wardSave` (wardSave: 90) |  | raz na 90 s cios śmiertelny w podopiecznego bierzesz na siebie |
-
-### Strażnik → Chorągiew (`guardian.standard`)
-
-| Węzeł | Poz. | Rangi | Haki bez kodu (pole: wartość) | Reszta węzła (już w kodzie, dziś wyłączona przez `soon`) | Co ma robić |
-|---|---|---|---|---|---|
-| Chorąży Legionu `guardian_legion` | 60 | 1 | `legionOrder` (legionOrder: 1) | modify `battleCry`; pct `magAtk`; pct `physAtk`; values legionRadius: 10, legionSelf: -20, legionTime: 5 | Rozkaz Natarcia: +10 st. zasięgu, czas ×2 |
-| Sztandar Nie Pada `guardian_standardSave` | 90 | 1 | `allySave` (standardSave: 1) |  | raz na walkę na sojusznika: cios śmiertelny w zasięgu okrzyku zostawia 1 HP |
+**40 węzłów** (Strażnik zrobiony 2026-12-16, gałąź `drzewka/woj-haki-guardian`) (kolejność: kierunek → podgałąź → rząd). Wartość `a → b` = ranga 1 → ranga maks. (liniowo).
 
 ### Berserker → pień (`berserker`)
 

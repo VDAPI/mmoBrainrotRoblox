@@ -8487,6 +8487,18 @@ do
 	end
 end
 
+-- drzewka 2.0, Strażnik (2026-12-16, gałąź drzewka/woj-haki-guardian): the Guardian's hooks are in the code, so the
+-- Legion Bearer keystone of guardian.commander works now with its drawback (-20 % own damage): S at 100 0.50 < 0.55
+do
+	local R = Balance.GLOBAL_REPORT_ONLY
+	local key = "path.guardian.commander.L100.standard.S"
+	assert(R[key] == nil, `GLOBAL_REPORT_ONLY: duplicate {key}`)
+	R[key] = {
+		session = "2026-12-16",
+		why = "drzewka-2.0: Chorąży Legionu działa (wada -20% własnych obrażeń), S 0,50 na 100 (cel 0,55); do sesji balansu",
+	}
+end
+
 -- drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): rows 21-100 of the Cleric that the new tree moves before its balance
 -- session (the mechanics of packages B, D, G2, H, J, J2, M2 are not in the model yet); never a 1-20 row
 do

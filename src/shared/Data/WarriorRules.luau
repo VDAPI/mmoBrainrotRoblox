@@ -62,4 +62,41 @@ return table.freeze({
 	-- Last stand (shared): every "leave 1 HP" node of the Warrior (hook lastStandShared > 0) saves from one lethal
 	-- blow, then all of them wait `lock` seconds together.
 	lastStand = table.freeze({ lock = 90 }),
+	-- Strażnik (Guardian: trunk, Bastion, Keeper, Standard; BRAKI-HAKOW.md) ---------------------------------------
+	-- Grit (gritBastion): the first drop below `below` of max HP cuts Last Bastion's running cooldown by the hook's
+	-- seconds, at most once per `gap` seconds.
+	grit = table.freeze({ below = 0.3, gap = 60, skill = "lastBastion" }),
+	-- Iron Answer (ironAnswer): a block, a parry or a counter primes the next single-target hit (a basic attack or a
+	-- single-target skill, never a secondary or proc hit) for `window` seconds: +hook % damage and x`threat` threat.
+	ironAnswer = table.freeze({ window = 6, threat = 2 }),
+	-- Unyielding (bastionUnyielding): while the player's Last Bastion effect runs, no stuns and no knockbacks.
+	unyielding = table.freeze({ skill = "lastBastion" }),
+	-- Living Fortress / Iron Wall (blockCap): the hook raises Combat.blockCap (block and parry share it), at most to
+	-- `max`. Living Fortress (blockZone): a red zone or a telegraphed blow rolls the same block chance and a success
+	-- takes the hook's % off it (never all of it, at most `zoneMax`).
+	blockCap = table.freeze({ max = 40 }),
+	blockZone = table.freeze({ zoneMax = 50 }),
+	-- Citadel (wallStance): Shield Wall turns Still Stance on for the hook's seconds without standing; without the Still
+	-- Stance node the stance gives `minPct` (Still Stance rank 1).
+	wallStance = table.freeze({ skill = "shieldWall", minPct = 4 }),
+	-- Last Redoubt (redoubtBastion): a shared last stand save casts Last Bastion's own effects for free (no cost, its
+	-- cooldown untouched).
+	redoubt = table.freeze({ skill = "lastBastion" }),
+	-- Valor (guardRegen): while the player took over damage (an intercept, a ward, Last Sacrifice) within `window` s,
+	-- the hook's % max HP per `tick` seconds.
+	guardRegen = table.freeze({ window = 1, tick = 1 }),
+	-- Two Wards (wardSecond): the last `max` party members selected are the wards; with two of them each gets the hook's
+	-- share instead of the keystone's.
+	wardSecond = table.freeze({ max = 2 }),
+	-- Armour Bond (wardArmor): a ward gets the hook's % of the Warrior's armour (refreshed with the ward).
+	wardArmor = table.freeze({ skillKey = "warrior_wardArmor" }),
+	-- Last Sacrifice (wardSave): a lethal blow on a ward within ward.range goes on the Warrior whole, once per the
+	-- hook's seconds.
+	-- Standard Never Falls (allySave): a lethal blow on a party member within the reach of the Warrior's Battle Cry
+	-- leaves 1 HP, once per fight per ally (the Warrior's fight: ResourceService.CombatStart).
+	allySave = table.freeze({ skill = "battleCry" }),
+	-- Legion Bearer (legionOrder): Order to Advance reaches `radius` studs further for its allies and its effects last
+	-- `durationMul` times as long.
+	legionOrder = table.freeze({ skill = "advanceOrder", radius = 10, durationMul = 2 }),
+	-- Mobile Fortress: Charge back under Living Fortress (node field `restores`), its cooldown through the node's modify.
 })

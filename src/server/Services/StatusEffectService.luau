@@ -1121,6 +1121,13 @@ end
 -- S143 (Unstoppable, DESIGN-18 §6.2): at full Fury the unstoppable hook keeps stuns (Apply) and knockbacks
 -- (Skills/Context) off the player.
 function StatusEffectService.Unstoppable(player: Player): boolean
+	-- Strażnik (Warrior tree A, Unyielding): no stuns or knockbacks while the player's own Last Bastion runs
+	if hookOf(player, "bastionUnyielding") > 0 then
+		local entity = playerEntity(player)
+		if entity and StatusEffectService.HasSkillFrom(entity, player, WarriorRules.unyielding.skill) then
+			return true
+		end
+	end
 	local hook = hookOf(player, "unstoppable")
 	if hook <= 0 then
 		return false

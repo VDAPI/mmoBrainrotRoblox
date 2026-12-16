@@ -93,6 +93,10 @@ local SkillMotions = require(Shared.Data.SkillMotions)
 local Skills = require(Shared.Logic.Skills)
 local Support = require(script.Parent.Parent.Skills.Types.Support)
 local Types = require(Shared.Types)
+-- Strażnik (Warrior tree A: Legion Bearer)
+local BuffCategories = require(Shared.Data.BuffCategories)
+local WarriorHooks = require(Shared.Logic.WarriorHooks)
+local WarriorRules = require(Shared.Data.WarriorRules)
 
 local log = Log.new("SkillService")
 local crownRng = Rng.new() -- Cleric A G2: Second Chance's d6 (Logic/HealerCrown.resets)
@@ -968,6 +972,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	if (skill.castTime or 0) > 0 and skill.role == "S3" and CombatService.Hook(player, "marksKingsArrow") > 0 then
 		skill = table.clone(skill)
 		skill.castTime = HunterMarksman.aimTime(skill.castTime :: number)
+	end
+	-- Strażnik (Warrior tree A, Legion Bearer): Order to Advance reaches further and lasts longer (legionOrder hook)
+	local legion = WarriorRules.legionOrder
+	if skillId == legion.skill and CombatService.Hook(player, "legionOrder") > 0 then
+		skill = WarriorHooks.legionOrder(skill, legion.radius, legion.durationMul, BuffCategories.rules.maxRadius)
 	end
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
