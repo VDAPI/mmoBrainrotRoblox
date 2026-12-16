@@ -605,7 +605,9 @@ function Context.new(
 		local push = behaviour.knockback or skill.knockback -- S140: Flame Wave's own knockback
 		-- S143: an Unstoppable player (full Fury) is not pushed
 		local steady = entity.kind == "player" and entity.player and services.StatusEffect.Unstoppable(entity.player)
-		if push and not steady then
+		-- Berserker (Centrifugal, areaPull): area skills pull instead of pushing (WarriorService pulls after the hit)
+		local pulls = Traits.isAreaSkill(skill.type) and services.Combat.Hook(player, "areaPull") > 0
+		if push and not steady and not pulls then
 			Push.knockback(entity, opts.from or root.Position, push)
 		end
 		local at = Entity.Position(entity)

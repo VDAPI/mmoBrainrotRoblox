@@ -34,7 +34,14 @@ local UseGuards = require(script.Parent.Parent.UseGuards)
 
 local PotionService = {
 	Name = "PotionService",
-	Deps = { "PlayerStateService", "CharacterService", "InventoryService", "ResourceService", "StatService" },
+	Deps = {
+		"PlayerStateService",
+		"CharacterService",
+		"InventoryService",
+		"ResourceService",
+		"StatService",
+		"StatusEffectService",
+	},
 	-- S126: (player, itemId) after an ordinary potion was drunk (never the Elixir of Wholeness)
 	Drank = Signal.new(),
 }
@@ -48,6 +55,7 @@ local CharacterService: any
 local InventoryService: any
 local ResourceService: any
 local StatService: any
+local StatusEffectService: any
 
 local KINDS: { [string]: boolean } = { hp = true, mana = true, energy = true }
 local readyAt: { [Player]: { [string]: number } } = {}
@@ -94,6 +102,10 @@ local function drink(player: Player, index: number, auto: boolean?): (boolean, s
 	-- walka-E: a share of the pool (Logic/Potions.restore), not a flat amount; 2026-12-15 (audyt-spolecznosc P7):
 	-- + potionHeal % (guild skill "healer")
 	local amount = Potions.restore(def, ResourceService.Max(player, resource))
+	-- Berserker (Bloodbath's drawback): HP potions heal less (StatusEffectService.HealTakenMul, 1 without the hook)
+	if resource == "hp" then
+		amount *= StatusEffectService.HealTakenMul(player)
+	end
 	local restored =
 		ResourceService.Add(player, resource, Potions.restored(amount, StatService.GetValue(player, "potionHeal")))
 	timers[resource] = t + Potions.interval(character.level)
@@ -273,6 +285,7 @@ function PotionService.Init(registry)
 	InventoryService = registry.Get("InventoryService")
 	ResourceService = registry.Get("ResourceService")
 	StatService = registry.Get("StatService")
+	StatusEffectService = registry.Get("StatusEffectService")
 	InventoryService.UseHandlers.potion = function(player: Player, index: number)
 		return drink(player, index)
 	end

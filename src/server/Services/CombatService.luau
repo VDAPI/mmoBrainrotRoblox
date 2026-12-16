@@ -1141,6 +1141,15 @@ local function pollCursed(player: Player)
 	end
 end
 
+-- Berserker (Blood Plague): fn(dead entity, position, effects: StatusEffectService.Snapshot read before the monster
+-- was unregistered), deferred after a monster's death; WarriorService registers it, so this service never requires it.
+export type DeathSpread = (dead: any, position: Vector3, effects: { any }) -> ()
+local deathSpreaders: { DeathSpread } = {}
+
+function CombatService.RegisterDeathSpread(fn: DeathSpread)
+	table.insert(deathSpreaders, fn)
+end
+
 -- S76 (ROZWOJ 11.4): Contagion (poisonSpread hook + the breakpoint's spread) and Wounded Trail (a vulnerability's
 -- jump). `effects` is StatusEffectService.Snapshot of the dead monster, read before it was unregistered; monsters only.
 local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
@@ -1531,6 +1540,10 @@ local function onMonsterDied(monster: any)
 		local at = monster:Position()
 		if #effects > 0 and at then
 			task.defer(spreadOnDeath, dead, at, effects)
+			-- Berserker (Blood Plague): WarriorService moves the bleeds
+			for _, spread in deathSpreaders do
+				task.defer(spread, dead, at, effects)
+			end
 		end
 	end
 	for i = #redZones, 1, -1 do
@@ -2415,6 +2428,46 @@ local function runThrough(player: Player, target: any, params: Damage.Params, de
 	})
 end
 
+-- Berserker (Fury Whirl, furyCleave): at full Fury a landed basic hit also strikes every other enemy within
+-- WarriorRules.berserker.cleaveRadius studs of the player for the hook's % (a secondary basic hit: basicDmg counts, no
+-- on-hit effects); players only when attackable.
+local function furyCleave(player: Player, target: any, params: Damage.Params, delivery: "melee" | "ranged")
+	local pct = hook(player, "furyCleave")
+	if pct <= 0 then
+		return
+	end
+	if not WarriorHooks.fullFury(StatusEffectService.FuryStacks(player), StatusEffectService.FuryMax(player)) then
+		return
+	end
+	local entity = EntityService.GetPlayerEntity(player)
+	local at = entity and EntityService.Position(entity)
+	if not at then
+		return
+	end
+	local radius = WarriorRules.berserker.cleaveRadius
+	local victims: { any } = {}
+	for _, other in EntityService.QueryMonsters(at, radius) do
+		if other ~= target and other.monster and other.monster:IsAlive() then
+			table.insert(victims, other)
+		end
+	end
+	for _, other in EntityService.QueryPlayers(at, radius) do
+		local p = other.player
+		if other ~= target and p and p ~= player and playerAlive(p) and PvpService.CanAttack(player, p) then
+			table.insert(victims, other)
+		end
+	end
+	for _, victim in victims do
+		CombatService.DealDamage(player, victim, params, nil, {
+			basic = true,
+			noProc = true,
+			consumeShot = false,
+			multiplier = pct / 100,
+			delivery = delivery,
+		})
+	end
+end
+
 -- S65 (STATY 5): Elemental Spark: a chance (capped like on-hit effects) to wake the weapon's element on a basic hit.
 local function spark(
 	player: Player,
@@ -2630,6 +2683,7 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 		if result and not result.dodged and result.amount > 0 then
 			runThrough(player, target, params, delivery)
 			spark(player, target, params, result, delivery)
+			furyCleave(player, target, params, delivery) -- Berserker
 		end
 		if result and not result.dodged and target.kind == "monster" then
 			CombatService.BasicHit:Fire(player, target)

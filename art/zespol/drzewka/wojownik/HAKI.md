@@ -39,3 +39,32 @@ dźwięk `Sfx.duel`, ikony w `docs/wyglad/BRAKI-GRAFIK.md` A8.
   nazwę `effect.challenged`, ikona w A8).
 - `tests/SkillModel` liczy przełomy Pojedynku na buildzie Strażnika (`R4_PATH_BUILDS.champion`), dopóki Czempion nie ma
   własnego buildu wzorcowego.
+
+## Berserker (haki kierunku, 2026-12-16)
+
+Stałe w `WarriorRules.berserker`, czyste zasady w `Logic/WarriorHooks` (sekcja „Berserker”), serwer w bloku
+„-- Berserker” `WarriorService` (plus oznaczone miejsca w `CombatService`, `StatusEffectService`, `PvpService`,
+`PotionService`, `Skills/Context`). Testy: `tests/warrior_berserker.spec.luau`. PvP i PvE tak samo (wrogowie = żywe
+potwory i gracze, których wolno atakować).
+
+| Hak | Węzeł (wartość) | Co robi | Gdzie czytany |
+|---|---|---|---|
+| `furyDecay` | Amok (1 → 3 s) | Furia zaczyna opadać o tyle s później (`decayAfter` 4 + hak) | `StatusEffectService` stepFury (`WarriorHooks.furyRules`) |
+| `killFury` | Krwawa Fala (1 → 3) | zabójstwo (ostatni cios w potwora, zabicie gracza) daje od razu tyle Furii | `WarriorService` (`MonsterKilled.finisher`, `PvpService.PlayerKilled`), `StatusEffectService.GrantFury` |
+| `areaFury` | Szeroki Zamach (1) | główne trafienia jednej obszarówki w 3 różnych wrogów (okno 0,2 s) dają raz +hak Furii | `WarriorService` berserkerHit |
+| `areaPull` | Odśrodkowa (2 → 4 st.) | trafienie obszarówką przyciąga wroga o tyle st. (gracz połowa, boss i gracz z Niepowstrzymanym nie); odrzut obszarówek wtedy nie działa | `WarriorService` berserkerHit (`Push.pull`), `Skills/Context` |
+| `areaBleed` | Rozcięcie (20 → 50%) | trafienie obszarówką: krwawienie % ataku fizycznego przez 4 s (klucz `warrior_laceration`, + premie krwawień) | `WarriorService` berserkerHit |
+| `furyCleave` | Wir Furii (60%) | przy pełnej Furii trafiony zwykły atak uderza też innych wrogów w 6 st. od Ciebie za 60% (bez efektów przy trafieniu) | `CombatService` furyCleave |
+| `furyHold` | Wieczny Wir (1) | Furia nie opada, póki wróg w 10 st. (próbka co 0,5 s) | `WarriorService` → `StatusEffectService.RegisterFuryHold` |
+| `loneTargetPenalty` / `loneTargetRelief` | Wieczny Wir (20) / Oko Cyklonu (5 → 10) | dokładnie 1 wróg w 10 st.: −(kara − ulga)% obrażeń, nie mniej niż 0 | `WarriorService` berserkerOffense |
+| `furyWave` | Huragan Stali (60%) | przy pełnej Furii co 3 s fala 60% ataku na wrogów w 8 st. (tylko gdy ktoś stoi w zasięgu) | `WarriorService` berserkerPass |
+| `bleedDuration` | Rozdzierające Cięcia (1 → 3 s) | każde krwawienie gracza (umiejętności, przedmioty, haki) dłuższe o s | `StatusEffectService.Apply` |
+| `bleedSpread` | Zaraza Krwi (1 → 2) | krwawienia gracza na ginącym wrogu (potwór albo gracz) przeskakują na tylu najbliższych wrogów w 8 st. z resztą czasu i stosami | `WarriorService` spreadBleeds (`CombatService.RegisterDeathSpread`, `ResourceService.Damaged`) |
+| `bleedExtraChance` | Zakażenie (33 → 100%) | szansa na +1 przeskok Zarazy i na stos ponad limit Krwawej Łaźni (3 → 4); osiągnięty stos zostaje | `WarriorService` spreadBleeds, `StatusEffectService.Apply` (`WarriorHooks.bleedLimit`) |
+| `bleedLifesteal` | Smak Krwi (1 → 2) | pkt proc. wampiryzmu za wroga krwawiącego od gracza w 10 st. (do 5; limit wampiryzmu z `Data/Stats`) | `WarriorService` (źródło statystyk `berserkerTaste`) |
+| `bleedBurstHeal` | Krwiożerczy (10 → 30%) | Wylew leczy % wszystkiego, co zadał (cel i rozbryzg) | `WarriorService` afterBurst |
+| `bleedBurstRebleed` | Głęboka Rana (20 → 50%) | po Wylewie nowe krwawienie: % obrażeń Wylewu w cel przez 4 s (klucz `warrior_deepWound`) | `WarriorService` afterBurst |
+| `bleedFury` | Krwawa Łaźnia (2 s) | co tyle s 1 Furia za każdego wroga krwawiącego od gracza w 20 st. | `WarriorService` berserkerPass |
+| `healTakenPenalty` / `healTakenRelief` | Krwawa Łaźnia (30) / Upust (5 → 15) | −(kara − ulga)% leczenia umiejętnościami (cudzymi i własnymi), leczenia w czasie i mikstur HP; wampiryzm, leczenie za zabójstwo i Krwiożerczy bez kary | `StatusEffectService.HealTakenMul` w `PvpService.HealScale` i `PotionService` |
+| `bleedStackDamage` | Żądza Krwi (1 → 3%) | +% obrażeń w cel za każdy stos krwawień gracza na nim (najwyżej 5 stosów) | `WarriorService` berserkerOffense |
+| `bleedBurstStun` | Rzeka Krwi (1 s) | Wylew na celu z 3+ stosami ogłusza go na hak s (nie bossy / Elity II; gracz ×0,5 = 0,5 s) | `WarriorService` afterBurst |

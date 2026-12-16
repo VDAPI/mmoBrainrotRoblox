@@ -62,4 +62,43 @@ return table.freeze({
 	-- Last stand (shared): every "leave 1 HP" node of the Warrior (hook lastStandShared > 0) saves from one lethal
 	-- blow, then all of them wait `lock` seconds together.
 	lastStand = table.freeze({ lock = 90 }),
+
+	-- Berserker ---------------------------------------------------------------------------------------------------
+	-- The Berserker's hooks (furyDecay, killFury, areaFury, areaPull, areaBleed, furyCleave, furyHold,
+	-- loneTargetPenalty / Relief, furyWave, bleedDuration, bleedSpread, bleedLifesteal, bleedBurstHeal,
+	-- bleedBurstRebleed, bleedFury, healTakenPenalty / Relief, bleedStackDamage, bleedExtraChance, bleedBurstStun;
+	-- WarriorService "-- Berserker", Logic/WarriorHooks "Berserker").
+	berserker = table.freeze({
+		-- the server samples Eternal Whirl, Steel Hurricane, Bloodbath's Fury and Taste of Blood this often (s)
+		tick = 0.5,
+		-- Wide Swing: an area cast whose main hits land on `areaTargets` different enemies gives +hook Fury once; the
+		-- hits of one area skill within `areaWindow` s are one cast
+		areaTargets = 3,
+		areaWindow = 0.2,
+		-- Laceration: the bleed of an area hit (hook % of attack over `laceration` s, one entry per player)
+		laceration = 4,
+		lacerationKey = "warrior_laceration",
+		-- Fury Whirl: at full Fury a basic attack also hits every other enemy within `cleaveRadius` studs of the player
+		cleaveRadius = 6,
+		-- Eternal Whirl: Fury holds while an enemy stands within `holdRadius`; the drawback with exactly one there
+		holdRadius = 10,
+		-- Steel Hurricane: at full Fury a wave every `waveInterval` s on the enemies within `waveRadius` studs
+		waveInterval = 3,
+		waveRadius = 8,
+		-- Blood Plague: a dying enemy's bleeds of the player jump to the nearest enemies within `spreadRadius`
+		spreadRadius = 8,
+		-- Taste of Blood: enemies bleeding from the player within `lifestealRadius`, at most `lifestealMax` count
+		lifestealRadius = 10,
+		lifestealMax = 5,
+		-- Deep Wound: the bleed left after a Bleed Burst (hook % of the burst over `rebleed` s)
+		rebleed = 4,
+		rebleedKey = "warrior_deepWound",
+		-- Bloodbath: the enemies bleeding from the player within `bleedFuryRadius` give 1 Fury each per hook seconds
+		bleedFuryRadius = 20,
+		-- Bloodthirst: at most `stackDamageMax` of the target's bleed stacks (the player's) count
+		stackDamageMax = 5,
+		-- River of Blood: a Bleed Burst on a target with `stunStacks`+ stacks stuns it for the hook's seconds (never a
+		-- boss or an Elite II; players x Config.PvpCcMultiplier)
+		stunStacks = 3,
+	}),
 })

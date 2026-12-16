@@ -545,12 +545,10 @@ local berserkerTrunk = trunk({
 	},
 	{
 		node(B, "amok", "passive", 3, "»", {
-			soon = true, -- furyDecay: not in the code yet (BRAKI-HAKOW.md)
 			values = { amok = { 1, 3 } },
 			passive = { hooks = { furyDecay = "amok" } },
 		}),
 		node(B, "bloodWave", "passive", 3, "🌊", {
-			soon = true, -- killFury: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodWave = { 1, 3 } },
 			passive = { hooks = { killFury = "bloodWave" } },
 		}),
@@ -568,19 +566,16 @@ local berserkerTrunk = trunk({
 local hurricane = branch(B, "hurricane", "🌀", nil, {
 	{
 		node(B, "wideSwing", "passive", 3, "◯", {
-			soon = true, -- areaFury: not in the code yet (BRAKI-HAKOW.md)
 			values = { wideSwing = { 10, 30 }, wideFury = 1 },
 			passive = { hooks = { areaRadius = "wideSwing", areaFury = "wideFury" } },
 		}),
 	},
 	{
 		node(B, "centrifugal", "passive", 3, "🔄", {
-			soon = true, -- areaPull: not in the code yet (BRAKI-HAKOW.md)
 			values = { centrifugal = { 2, 4 } },
 			passive = { hooks = { areaPull = "centrifugal" } },
 		}),
 		node(B, "laceration", "passive", 3, "✂", {
-			soon = true, -- areaBleed: not in the code yet (BRAKI-HAKOW.md)
 			values = { laceration = { 20, 50 } },
 			passive = { hooks = { areaBleed = "laceration" } },
 		}),
@@ -593,7 +588,6 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		node(B, "furyWhirl", "passive", 1, "🌀", {
-			soon = true, -- furyCleave: not in the code yet (BRAKI-HAKOW.md)
 			values = { furyWhirl = 60 },
 			passive = { hooks = { furyCleave = "furyWhirl" } },
 		}),
@@ -610,7 +604,6 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		keystone(B, "eternalWhirl", "★", {
-			soon = true, -- furyHold, loneTargetPenalty: not in the code yet (BRAKI-HAKOW.md)
 			values = { eternalWhirl = 3, furyHold = 1, lonePenalty = 20 },
 			passive = {
 				hooks = {
@@ -635,7 +628,6 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		node(B, "eyeOfStorm", "passive", 3, "◉", {
-			soon = true, -- loneTargetRelief: not in the code yet (BRAKI-HAKOW.md)
 			values = { eyeOfStorm = { 5, 10 } },
 			passive = { hooks = { loneTargetRelief = "eyeOfStorm" } },
 		}),
@@ -646,7 +638,6 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 	},
 	{
 		node(B, "steelHurricane", "passive", 1, "🌪", {
-			soon = true, -- furyWave: not in the code yet (BRAKI-HAKOW.md)
 			values = { furyWave = 60 },
 			passive = { hooks = { furyWave = "furyWave" } },
 		}),
@@ -656,7 +647,6 @@ local hurricane = branch(B, "hurricane", "🌀", nil, {
 local butcher = branch(B, "butcher", "🩸", nil, {
 	{
 		node(B, "rendingCuts", "passive", 3, "≈", {
-			soon = true, -- bleedDuration: not in the code yet (BRAKI-HAKOW.md)
 			values = { rendingCuts = { 1, 3 } },
 			passive = { hooks = { bleedDuration = "rendingCuts" } },
 		}),
@@ -667,14 +657,12 @@ local butcher = branch(B, "butcher", "🩸", nil, {
 			passive = { hooks = { bleedDamage = "openWounds" } },
 		}),
 		node(B, "bloodPlague", "passive", 3, "☣", {
-			soon = true, -- bleedSpread: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodPlague = { 1, 2 } },
 			passive = { hooks = { bleedSpread = "bloodPlague" } },
 		}),
 	},
 	{
 		node(B, "tasteOfBlood", "passive", 3, "♥", {
-			soon = true, -- bleedLifesteal: not in the code yet (BRAKI-HAKOW.md)
 			values = { tasteOfBlood = { 1, 2 } },
 			passive = { hooks = { bleedLifesteal = "tasteOfBlood" } },
 		}),
@@ -688,19 +676,16 @@ local butcher = branch(B, "butcher", "🩸", nil, {
 	},
 	{
 		node(B, "bloodthirsty", "passive", 3, "⚱", {
-			soon = true, -- bleedBurstHeal: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodthirsty = { 10, 30 } },
 			passive = { hooks = { bleedBurstHeal = "bloodthirsty" } },
 		}),
 		node(B, "deepWound", "passive", 3, "♦", {
-			soon = true, -- bleedBurstRebleed: not in the code yet (BRAKI-HAKOW.md)
 			values = { deepWound = { 20, 50 } },
 			passive = { hooks = { bleedBurstRebleed = "deepWound" } },
 		}),
 	},
 	{
 		keystone(B, "bloodbath", "★", {
-			soon = true, -- bleedFury, healTakenPenalty: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodbath = 3, bloodbathFury = 2, bloodbathHeal = 30 },
 			passive = {
 				hooks = {
@@ -713,26 +698,22 @@ local butcher = branch(B, "butcher", "🩸", nil, {
 	},
 	{
 		node(B, "bloodthirst", "passive", 5, "⚰", {
-			soon = true, -- bleedStackDamage: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodthirst = { 1, 3 } },
 			passive = { hooks = { bleedStackDamage = "bloodthirst" } },
 		}),
 	},
 	{
 		node(B, "infection", "passive", 3, "☣", {
-			soon = true, -- bleedExtraChance: not in the code yet (BRAKI-HAKOW.md)
 			values = { infection = { 33, 100 } },
 			passive = { hooks = { bleedExtraChance = "infection" } },
 		}),
 		node(B, "bloodletting", "passive", 3, "⚕", {
-			soon = true, -- healTakenRelief: not in the code yet (BRAKI-HAKOW.md)
 			values = { bloodletting = { 5, 15 } },
 			passive = { hooks = { healTakenRelief = "bloodletting" } },
 		}),
 	},
 	{
 		node(B, "riverOfBlood", "passive", 1, "🌊", {
-			soon = true, -- bleedBurstStun: not in the code yet (BRAKI-HAKOW.md)
 			values = { riverOfBlood = 1 },
 			passive = { hooks = { bleedBurstStun = "riverOfBlood" } },
 		}),

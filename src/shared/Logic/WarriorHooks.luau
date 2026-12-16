@@ -188,4 +188,169 @@ function WarriorHooks.lastStand(
 	return math.max(0, hp - 1), true, now + math.max(0, lock)
 end
 
+-- Berserker ------------------------------------------------------------------------------------------------------
+-- The Berserker's hooks (Data/WarriorRules.berserker; the server in WarriorService "-- Berserker", CombatService and
+-- StatusEffectService blocks marked "Berserker").
+
+-- Amok (furyDecay): the Fury rules (Logic/Fury.Rules) with the decay starting `delay` s later; the same table
+-- without the hook.
+function WarriorHooks.furyRules(rules: any, delay: number): any
+	if delay <= 0 then
+		return rules
+	end
+	local out = table.clone(rules)
+	out.decayAfter = (rules.decayAfter or 0) + delay
+	return out
+end
+
+-- Full Fury (Fury Whirl, Steel Hurricane): the cap above 0 and reached.
+function WarriorHooks.fullFury(stacks: number, max: number): boolean
+	return max > 0 and stacks >= max
+end
+
+-- Eternal Whirl (furyHold): Fury holds while at least one enemy stands near.
+function WarriorHooks.furyHeld(hook: number, enemies: number): boolean
+	return hook > 0 and enemies >= 1
+end
+
+-- Eternal Whirl's drawback (loneTargetPenalty) eased by Eye of the Storm (loneTargetRelief): % less damage with
+-- exactly one enemy near, never below 0.
+function WarriorHooks.loneTarget(penalty: number, relief: number, enemies: number): number
+	if penalty <= 0 or enemies ~= 1 then
+		return 0
+	end
+	return math.max(0, penalty - math.max(0, relief))
+end
+
+-- Wide Swing (areaFury): the enemies one area cast has hit. The hits of one skill within `window` s of the cast's
+-- first hit are one cast.
+export type AreaCast = { skill: string, at: number, seen: { [string]: boolean }, count: number, paid: boolean }
+
+-- A main hit of area skill `skill` on enemy `id` at `now`: the new state and whether the cast reached `need`
+-- different enemies with this hit (true once per cast).
+function WarriorHooks.areaHit(
+	state: AreaCast?,
+	skill: string,
+	id: string,
+	now: number,
+	window: number,
+	need: number
+): (AreaCast, boolean)
+	local cast: AreaCast
+	if state and state.skill == skill and now - state.at <= window then
+		cast = { skill = skill, at = state.at, seen = table.clone(state.seen), count = state.count, paid = state.paid }
+	else
+		cast = { skill = skill, at = now, seen = {}, count = 0, paid = false }
+	end
+	if not cast.seen[id] then
+		cast.seen[id] = true
+		cast.count += 1
+	end
+	if not cast.paid and cast.count >= need then
+		cast.paid = true
+		return cast, true
+	end
+	return cast, false
+end
+
+-- Centrifugal (areaPull): the point a pull of `studs` towards the player at (px, pz) aims at for a target at
+-- (tx, tz), for Skills/Push.pull, which stops `gap` short of its goal. Never past the player.
+function WarriorHooks.pullPoint(
+	tx: number,
+	tz: number,
+	px: number,
+	pz: number,
+	studs: number,
+	gap: number
+): (number, number)
+	local dx, dz = px - tx, pz - tz
+	local distance = math.sqrt(dx * dx + dz * dz)
+	if distance <= 1e-6 or studs <= 0 then
+		return tx, tz
+	end
+	local move = math.min(studs, math.max(0, distance - gap))
+	local reach = math.min(distance, move + gap)
+	return tx + dx / distance * reach, tz + dz / distance * reach
+end
+
+-- Bloodthirst (bleedStackDamage): % more damage on a target with `stacks` of the player's bleed stacks, at most
+-- `maxStacks` of them.
+function WarriorHooks.stackDamage(hook: number, stacks: number, maxStacks: number): number
+	if hook <= 0 or stacks <= 0 then
+		return 0
+	end
+	return hook * math.min(math.floor(stacks), maxStacks)
+end
+
+-- Bloodbath with Infection (bleedStacks + bleedExtraChance): the stack limit of one bleed of the player that already
+-- has `current` stacks. The hook's limit (bleedMaxStacks) plus one more, at most `max`; the step onto that extra
+-- stack lands with `chance` % (`roll` in [0, 1)), and a bleed already on it keeps it.
+function WarriorHooks.bleedLimit(
+	own: number?,
+	stackHook: number,
+	chance: number,
+	roll: number,
+	current: number,
+	max: number
+): number
+	local base = WarriorHooks.bleedMaxStacks(own, stackHook, max)
+	if stackHook <= 0 or chance <= 0 then
+		return base
+	end
+	local full = math.min(base + 1, math.max(base, max))
+	if full <= base or current >= full or current + 1 < full then
+		return full
+	end
+	return if roll * 100 < chance then full else base
+end
+
+-- Blood Plague with Infection (bleedSpread + bleedExtraChance): how many enemies a dying enemy's bleed jumps to.
+function WarriorHooks.spreadCount(hook: number, chance: number, roll: number): number
+	if hook <= 0 then
+		return 0
+	end
+	local count = math.floor(hook)
+	if chance > 0 and roll * 100 < chance then
+		count += 1
+	end
+	return count
+end
+
+-- Taste of Blood (bleedLifesteal): points of life steal for `bleeding` enemies near, at most `max` count (the life
+-- steal cap of Data/Stats still applies).
+function WarriorHooks.bleedLifesteal(hook: number, bleeding: number, max: number): number
+	if hook <= 0 or bleeding <= 0 then
+		return 0
+	end
+	return hook * math.min(bleeding, max)
+end
+
+-- Bloodthirsty (bleedBurstHeal): the heal of a Bleed Burst that dealt `dealt` (every target together).
+function WarriorHooks.burstHeal(dealt: number, pct: number): number
+	if dealt <= 0 or pct <= 0 then
+		return 0
+	end
+	return dealt * pct / 100
+end
+
+-- Bloodbath's drawback (healTakenPenalty) eased by Bloodletting (healTakenRelief): % less healing from other
+-- sources (potions, other players' and own skills' heals and heals over time), 0..100.
+function WarriorHooks.healTakenPct(penalty: number, relief: number): number
+	if penalty <= 0 then
+		return 0
+	end
+	return math.clamp(penalty - math.max(0, relief), 0, 100)
+end
+
+-- Steel Hurricane, Bloodbath: a periodic effect is due at `now` (`last` nil = never fired).
+function WarriorHooks.due(last: number?, now: number, interval: number): boolean
+	return interval > 0 and (last == nil or now - last >= interval - 1e-9)
+end
+
+-- River of Blood (bleedBurstStun): the burst stuns a target that carried `stacks` of the player's bleeds (never a
+-- boss or an Elite II).
+function WarriorHooks.burstStuns(hook: number, stacks: number, need: number, bossLike: boolean): boolean
+	return hook > 0 and not bossLike and stacks >= need
+end
+
 return table.freeze(WarriorHooks)

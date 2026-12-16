@@ -248,7 +248,10 @@ local function healCut(player: Player): number
 end
 
 function PvpService.HealScale(player: Player): number
-	return (if PvpService.InPvpCombat(player) then Combat.pvp.heal else 1) * healCut(player)
+	-- Berserker (Bloodbath's drawback): StatusEffectService.HealTakenMul (1 without the hook)
+	return (if PvpService.InPvpCombat(player) then Combat.pvp.heal else 1)
+		* healCut(player)
+		* StatusEffectService.HealTakenMul(player)
 end
 
 function PvpService.ShieldScale(player: Player): number

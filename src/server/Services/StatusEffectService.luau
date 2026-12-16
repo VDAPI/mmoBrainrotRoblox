@@ -58,6 +58,7 @@ local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
 local WarriorHooks = require(Shared.Logic.WarriorHooks)
 local WarriorRules = require(Shared.Data.WarriorRules)
+local Rng = require(Shared.Logic.Rng)
 
 local Log = require(Shared.Util.Log)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -334,6 +335,9 @@ local CROWD_CONTROL: { [string]: boolean } =
 -- S143: what Unstoppable (full Fury) keeps off a player; knockbacks are kept off in Skills/Context.
 local UNSTOPPABLE: { [string]: boolean } = { stun = true }
 
+-- Berserker (Infection): the roll of the extra bleed stack.
+local berserkerRng = Rng.new()
+
 -- Combat hooks (items and path nodes) read through CombatService.Hook. CombatService.Init sets the reader, so this
 -- service never requires CombatService (CombatService depends on it, S53). Default: every hook is 0.
 local hookOf: (player: Player, id: string) -> number = function(_player: Player, _id: string): number
@@ -399,10 +403,16 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	-- Warrior tree A (Data/WarriorRules.bleedStacks): the source's bleedStacks hook lets its bleeds stack instead of
 	-- refreshing
 	local maxStacks = options.maxStacks
+	local ownStacks = options.maxStacks
 	if kind == "bleed" and options.source then
 		local stackHook = hookOf(options.source, "bleedStacks")
 		if stackHook > 0 then
 			maxStacks = WarriorHooks.bleedMaxStacks(maxStacks, stackHook, WarriorRules.bleedStacks.max)
+		end
+		-- Berserker (Rending Cuts, bleedDuration): every bleed of the source lasts the hook's seconds longer
+		local longer = hookOf(options.source, "bleedDuration")
+		if longer > 0 then
+			duration += longer
 		end
 	end
 	local list = effects[entity.id]
@@ -434,6 +444,22 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 		table.insert(list, created)
 	end
 	local e = effect :: Effect
+	-- Berserker (Bloodbath + Infection, bleedExtraChance): one stack over the bleedStacks limit, its step by chance
+	if kind == "bleed" and options.source then
+		local stackHook = hookOf(options.source, "bleedStacks")
+		local extra = if stackHook > 0 then hookOf(options.source, "bleedExtraChance") else 0
+		if extra > 0 then
+			local current = if e.expiresAt > t then e.stacks or 1 else 0
+			maxStacks = WarriorHooks.bleedLimit(
+				ownStacks,
+				stackHook,
+				extra,
+				berserkerRng:next(),
+				current,
+				WarriorRules.bleedStacks.max
+			)
+		end
+	end
 	local unit = options.value or 0
 	-- Hunter A P6d (Logic/HunterScout): Harass, the source's slows are stronger (hook 0 = as before)
 	if kind == "slow" and options.source then
@@ -1151,6 +1177,35 @@ function StatusEffectService.SetFury(player: Player, stacks: number)
 	store(player, Fury.set(fury[player] or Fury.new(), os.clock(), stacks, max))
 end
 
+-- Berserker (Eternal Whirl): fn(player) -> true holds that player's Fury (no decay) this pass; WarriorService.
+local furyHolds: { (player: Player) -> boolean } = {}
+
+function StatusEffectService.RegisterFuryHold(fn: (player: Player) -> boolean)
+	table.insert(furyHolds, fn)
+end
+
+-- Berserker (Wide Swing, Blood Wave, Bloodbath): `amount` Fury at once (no gain throttle), up to FuryMax; the decay
+-- clock restarts. Nothing without Fury.
+function StatusEffectService.GrantFury(player: Player, amount: number)
+	if amount <= 0 then
+		return
+	end
+	local max = StatusEffectService.FuryMax(player)
+	if max <= 0 then
+		return
+	end
+	local state = fury[player] or Fury.new()
+	store(player, Fury.set(state, os.clock(), state.stacks + amount, max))
+end
+
+-- Berserker (Bloodbath's drawback, healTakenPenalty - healTakenRelief): the share of other heals the player still
+-- gets (PvpService.HealScale: skill heals and heals over time; PotionService: HP potions). Life steal, kill heals and
+-- the Berserker's own burst heal stay whole. 1 without the hook.
+function StatusEffectService.HealTakenMul(player: Player): number
+	local pct = WarriorHooks.healTakenPct(hookOf(player, "healTakenPenalty"), hookOf(player, "healTakenRelief"))
+	return 1 - pct / 100
+end
+
 -- Decay of every player's Fury (one pass of the Heartbeat loop). Changes are written after the loop.
 local function stepFury()
 	local changes: { { player: Player, state: Fury.State? } } = {}
@@ -1160,7 +1215,17 @@ local function stepFury()
 			local max = StatusEffectService.FuryMax(player)
 			local inCombat = ResourceService.InCombat(player) and not ResourceService.IsDead(player)
 			local frozen = StatusEffectService.PlayerHas(player, "carnage")
-			local nextState = Fury.step(state, clock, max, inCombat, frozen, HOOK_RULES.fury)
+			-- Berserker: Eternal Whirl holds Fury (furyHold, WarriorService), Amok delays its decay (furyDecay)
+			if not frozen then
+				for _, holds in furyHolds do
+					if holds(player) then
+						frozen = true
+						break
+					end
+				end
+			end
+			local rules = WarriorHooks.furyRules(HOOK_RULES.fury, hookOf(player, "furyDecay"))
+			local nextState = Fury.step(state, clock, max, inCombat, frozen, rules)
 			if max <= 0 or (not inCombat and nextState.stacks == 0) then
 				table.insert(changes, { player = player, state = nil })
 			else

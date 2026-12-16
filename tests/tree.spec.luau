@@ -1021,40 +1021,55 @@ T.describe("Drzewka 2.0: the Warrior, variant A", function()
 	end)
 
 	T.it("a `soon` node can be bought but gives nothing; the window says Coming soon", function()
-		local soon = 0
-		for _, path in GamePaths.pathsOf("Warrior") do
-			for _, row in path.rows do
-				for _, n in row.nodes do
-					soon += if n.soon then 1 else 0
-				end
-			end
-		end
-		T.expect(soon > 0).toBe(true)
-		T.expect(nodeOf("berserker_amok").soon).toBe(true)
-		local c = warrior(30)
-		for _, id in { "berserker_bloodCall", "berserker_bloodCall", "berserker_wounds", "berserker_wounds" } do
-			c.path = GamePaths.buy(c, id)
-		end
-		c.path = GamePaths.buy(c, "berserker_amok")
-		local ids = {}
-		for _, entry in GamePaths.activeNodes(c, { main = "axe2h" }) do
-			ids[entry.node.id] = true
-		end
-		T.expect({ ids.berserker_bloodCall, ids.berserker_amok }).toEqual({ true, nil })
-		T.expect(GamePaths.passiveTotals(c, { main = "axe2h" }).hooks.furyDecay).toBeNil()
-		local view = PathView.tree(c, { main = "axe2h" }) :: any
+		-- the first `soon` node in the first three trunk rows of a direction (the hooks agents take them off one by
+		-- one, BRAKI-HAKOW.md); without one only the texts are checked
 		local found: any = nil
-		for _, dir in view.directions do
-			for _, row in dir.trunk do
-				for _, n in row.nodes do
-					if n.id == "berserker_amok" then
-						found = n
+		for _, dir in (GamePaths.treeOf("Warrior") :: any).directions do
+			local path = PathData.get(dir.id) :: any
+			for i = 1, 3 do
+				for _, n in path.trunk[i].nodes do
+					if n.soon and not found then
+						found = { dir = path, row = i, node = n }
 					end
 				end
 			end
 		end
-		T.expect({ found.active, found.inactiveKey }).toEqual({ false, "paths.error.soon" })
 		T.expect({ pl["paths.error.soon"], en["paths.error.soon"] }).toEqual({ "Wkrótce", "Coming soon" })
+		if not found then
+			return
+		end
+		local c = warrior(30)
+		-- fill the rows below with the first node of each (the need of row 3 is 4 points in the trunk)
+		for i = 1, found.row - 1 do
+			local filler = found.dir.trunk[i].nodes[1]
+			for _ = 1, 2 do
+				c.path = GamePaths.buy(c, filler.id)
+			end
+		end
+		c.path = GamePaths.buy(c, found.node.id)
+		T.expect(c.path.nodes[found.node.id]).toBe(1)
+		local weapons = { main = "axe2h" }
+		local ids = {}
+		for _, entry in GamePaths.activeNodes(c, weapons) do
+			ids[entry.node.id] = true
+		end
+		T.expect({ ids[found.dir.trunk[1].nodes[1].id], ids[found.node.id] }).toEqual({ true, nil })
+		local hooks = GamePaths.passiveTotals(c, weapons).hooks
+		for hookId in (found.node.passive and found.node.passive.hooks) or {} do
+			T.expect({ hookId, hooks[hookId] }).toEqual({ hookId, nil })
+		end
+		local view = PathView.tree(c, weapons) :: any
+		local seen: any = nil
+		for _, dir in view.directions do
+			for _, row in dir.trunk do
+				for _, n in row.nodes do
+					if n.id == found.node.id then
+						seen = n
+					end
+				end
+			end
+		end
+		T.expect({ seen.active, seen.inactiveKey }).toEqual({ false, "paths.error.soon" })
 	end)
 
 	T.it("the drawbacks' and Outpour's numbers come from Data/WarriorRules", function()

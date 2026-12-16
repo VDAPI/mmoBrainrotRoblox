@@ -67,6 +67,11 @@ local Hunt: any = {
 	Snare = require("../src/shared/Logic/Snare"),
 	-- S145: the Cleric's schools (one table with the Hunter's rules: the file is at the limit of 200 locals)
 	Faith = require("../src/shared/Logic/Faith"),
+	-- drzewka 2.0: the Berserker's hook rules and the model's helpers (Hunt.Berserker.tick, grantFury, bleedStacksOn)
+	Berserker = {
+		Hooks = require("../src/shared/Logic/WarriorHooks"),
+		Rules = require("../src/shared/Data/WarriorRules").berserker,
+	},
 }
 local Burn = require("../src/shared/Logic/Burn")
 local Chill = require("../src/shared/Logic/Chill")
@@ -2235,6 +2240,23 @@ local HOOKS_MODELLED: { [string]: boolean } = {
 	chillFreeze = true,
 	deepChill = true,
 	iceBlood = true,
+	-- drzewka 2.0, Berserker (Logic/WarriorHooks, WarriorRules.berserker): Amok and Eternal Whirl in stepFury, Blood
+	-- Wave on a kill, the drawback and Eye of the Storm with exactly one dummy, Bloodthirst on the player's bleed
+	-- stacks, Rending Cuts in apply, Fury Whirl on a basic swing at full Fury, Steel Hurricane and Bloodbath's Fury in
+	-- berserkerTick, Wide Swing's Fury and Laceration's bleed on an area cast's main hits (every dummy stands within
+	-- the hooks' radii, as for damagePerEnemy)
+	furyDecay = true,
+	furyHold = true,
+	killFury = true,
+	loneTargetPenalty = true,
+	loneTargetRelief = true,
+	bleedStackDamage = true,
+	bleedDuration = true,
+	furyCleave = true,
+	furyWave = true,
+	bleedFury = true,
+	areaFury = true,
+	areaBleed = true,
 }
 -- Hooks that change no metric (threat, movement, minimap, kills of a dying group's spread, radius of areas every dummy
 -- stands in, the mana shield's price): docs/SESJE.md S86 names the reason of each.
@@ -2247,6 +2269,20 @@ local HOOKS_NONE: { [string]: boolean } = {
 	vigilanceGuard = true,
 	vigilanceMove = true,
 	poisonSpread = true,
+	-- drzewka 2.0, Berserker: Centrifugal moves enemies (every dummy already stands in the areas), Blood Plague and
+	-- Infection's jump spread a dying enemy's bleed (like poisonSpread; Infection's extra stack rides bleedStacks,
+	-- which the model does not stack either), the heals and the drawback of the Butcher (Taste of Blood, Bloodthirsty,
+	-- Bloodbath's heal cut and Bloodletting: no Warrior metric reads outside heals, life steal of a group or the Bleed
+	-- Burst, which the model leaves out), Deep Wound and River of Blood (after a Bleed Burst, not in the model)
+	areaPull = true,
+	bleedSpread = true,
+	bleedExtraChance = true,
+	bleedLifesteal = true,
+	bleedBurstHeal = true,
+	bleedBurstRebleed = true,
+	bleedBurstStun = true,
+	healTakenPenalty = true,
+	healTakenRelief = true,
 }
 
 local function staticUnmodelled(sp: any): { string }
@@ -2421,6 +2457,14 @@ end
 local function apply(state: any, entity: any, kind: string, o: any): boolean
 	if (o.duration or 0) <= 0 then
 		return false
+	end
+	-- Berserker (Rending Cuts) mirrors StatusEffectService.Apply: the player's bleeds last bleedDuration s longer
+	if kind == "bleed" and entity ~= state.self and (state.p or state.sp) then
+		local longer = hook(state, "bleedDuration")
+		if longer > 0 then
+			o = table.clone(o)
+			o.duration += longer
+		end
 	end
 	if o.notBoss and bossLike(entity) then
 		return false
@@ -2637,7 +2681,12 @@ local function stepFury(state: any)
 	if max <= 0 then
 		return
 	end
-	state.fury = Fury.step(state.fury, state.t, max, true, has(state, state.self, "carnage"), FURY)
+	-- Berserker mirrors StatusEffectService stepFury: Eternal Whirl holds Fury while a dummy stands near (every one
+	-- does), Amok delays the decay
+	local frozen = has(state, state.self, "carnage")
+		or Hunt.Berserker.Hooks.furyHeld(hook(state, "furyHold"), if state.targets then #alive(state) else 0)
+	local rules = Hunt.Berserker.Hooks.furyRules(FURY, hook(state, "furyDecay"))
+	state.fury = Fury.step(state.fury, state.t, max, true, frozen, rules)
 	local stacks = state.fury.stacks
 	if stacks ~= state.furyStat and state.t + EPS >= state.furyStatAt + FURY.statInterval then
 		local h = state.sp.hooksAll or {}
@@ -2649,6 +2698,25 @@ local function stepFury(state: any)
 	end
 end
 SkillModel.furyMax = furyMax
+
+-- Berserker mirrors StatusEffectService.GrantFury: Fury at once, no throttle, up to the cap
+function Hunt.Berserker.grantFury(state: any, amount: number)
+	local max = furyMax(state)
+	if amount > 0 and max > 0 then
+		state.fury = Fury.set(state.fury, state.t, state.fury.stacks + amount, max)
+	end
+end
+
+-- Berserker: the player's bleed stacks on `tg` (StatusEffectService.StacksBy)
+function Hunt.Berserker.bleedStacksOn(state: any, tg: any): number
+	local n = 0
+	for _, e in tg.effects do
+		if e.kind == "bleed" and e.expiresAt > state.t + EPS then
+			n += e.stacks or 1
+		end
+	end
+	return n
+end
 
 -- S143 mirrors CombatService.RecentBlocks (Logic/Block.count): the expected blocks of the last BLOCK.window seconds,
 -- at most BLOCK.max (an expected value: the sum of the blows' block chances, capped)
@@ -2873,6 +2941,19 @@ local function offensiveMultiplier(state: any, tg: any): number
 			if perStack > 0 then
 				mult += stacks * perStack / 100
 			end
+		end
+		-- Berserker mirrors WarriorService berserkerOffense: Bloodthirst, Eternal Whirl's drawback (one dummy)
+		local bloodthirst = hook(state, "bleedStackDamage")
+		if bloodthirst > 0 then
+			mult += Hunt.Berserker.Hooks.stackDamage(
+				bloodthirst,
+				Hunt.Berserker.bleedStacksOn(state, tg),
+				Hunt.Berserker.Rules.stackDamageMax
+			) / 100
+		end
+		local lone = hook(state, "loneTargetPenalty")
+		if lone > 0 then
+			mult -= Hunt.Berserker.Hooks.loneTarget(lone, hook(state, "loneTargetRelief"), #alive(state)) / 100
 		end
 	end
 	return mult
@@ -3220,6 +3301,7 @@ end
 -- A kill (non-dummy fights): killHeal (CombatService reward), Carnage resets (SkillService, HOOK_RULES.carnage).
 local function onKill(state: any, _tg: any)
 	state.kills += 1
+	Hunt.Berserker.grantFury(state, hook(state, "killFury")) -- Berserker (Blood Wave)
 	local killHeal = Traits.killHeal(hook(state, "killHeal")) -- mirrors CombatService:reward (S88 cap)
 	if killHeal > 0 then
 		giveHeal(state, "self", current(state).values.maxHp * killHeal / 100)
@@ -3456,10 +3538,64 @@ local function basicSwing(state: any)
 	if s86 and main > 0 then
 		runThrough(state, focus, p)
 		spark(state, focus, p, main)
+		-- Berserker mirrors CombatService furyCleave: at full Fury the other dummies take hook % (basic, noProc)
+		local cleave = hook(state, "furyCleave")
+		if cleave > 0 and Hunt.Berserker.Hooks.fullFury(state.fury.stacks, furyMax(state)) then
+			for _, other in alive(state) do
+				if other ~= focus then
+					amount += dealDamage(state, other, {
+						magic = p.magic,
+						percent = 100,
+						extra = cleave / 100,
+						basic = true,
+						noProc = true,
+						consumeShot = false,
+						bucket = "furyCleave",
+					})
+				end
+			end
+		end
 	end
 	local interval = 1 / math.max(0.2, p.values.atkSpeed or 1)
 	state.lastSwing = { at = state.nextBasic, interval = interval, amount = amount }
 	state.nextBasic += interval
+end
+
+-- Berserker mirrors WarriorService berserkerPass (every step instead of every WarriorRules.berserker.tick s): Steel
+-- Hurricane's wave at full Fury on every dummy (all stand within waveRadius), Bloodbath's Fury per bleeding dummy.
+function Hunt.Berserker.tick(state: any)
+	local rules = Hunt.Berserker.Rules
+	local wave = hook(state, "furyWave")
+	if
+		wave > 0
+		and Hunt.Berserker.Hooks.fullFury(state.fury.stacks, furyMax(state))
+		and Hunt.Berserker.Hooks.due(state.waveAt, state.t, rules.waveInterval)
+	then
+		local list = alive(state)
+		if #list > 0 then
+			state.waveAt = state.t
+			for _, tg in list do
+				dealDamage(state, tg, {
+					magic = false,
+					percent = wave,
+					noProc = true,
+					consumeShot = false,
+					bucket = "furyWave",
+				})
+			end
+		end
+	end
+	local every = hook(state, "bleedFury")
+	if every > 0 and Hunt.Berserker.Hooks.due(state.bleedFuryAt, state.t, every) then
+		state.bleedFuryAt = state.t
+		local bleeding = 0
+		for _, tg in alive(state) do
+			if Hunt.Berserker.bleedStacksOn(state, tg) > 0 then
+				bleeding += 1
+			end
+		end
+		Hunt.Berserker.grantFury(state, bleeding)
+	end
 end
 
 -- Handlers ----------------------------------------------------------------------------------------------------------
@@ -3915,6 +4051,37 @@ damage = function(ctx: Ctx, tg: any, percent: number, options: { [string]: any }
 		local other = otherTarget(state, tg)
 		if other then
 			damage(ctx, other, percent * conduct / 100, { consumeShot = false, secondary = true, noAdaptive = true })
+		end
+	end
+	-- Berserker mirrors WarriorService berserkerHit: an area skill's main hits (no splashes, pulses or zone ticks) count
+	-- for Wide Swing's Fury (once per cast at areaTargets dummies) and leave Laceration's bleed
+	if area and main and amount > 0 then
+		local rules = Hunt.Berserker.Rules
+		local wide = hook(state, "areaFury")
+		if wide > 0 then
+			local seen = ctx.berserkerSeen or {}
+			ctx.berserkerSeen = seen
+			if not seen[tg] then
+				seen[tg] = true
+				ctx.berserkerCount = (ctx.berserkerCount or 0) + 1
+				if ctx.berserkerCount == rules.areaTargets then
+					Hunt.Berserker.grantFury(state, wide)
+				end
+			end
+		end
+		local laceration = hook(state, "areaBleed")
+		if laceration > 0 then
+			apply(state, tg, "bleed", {
+				duration = rules.laceration,
+				value = laceration,
+				tickAmount = Traits.dotTick(
+					current(state).values.physAtk or 0,
+					laceration,
+					rules.laceration,
+					dotBonus(state, "bleed")
+				),
+				skillId = rules.lacerationKey,
+			})
 		end
 	end
 	if amount > 0 and not o.plain then
@@ -5820,6 +5987,7 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 		end
 		if not state.control then
 			stepFury(state)
+			Hunt.Berserker.tick(state)
 			local lit = t - state.sealSince + EPS >= sealStill
 			if lit ~= state.sealLit then
 				state.sealLit = lit

@@ -2420,7 +2420,16 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			-- (+% per stack, CombatService.offensiveMultiplier) counts on the plain hit only: the consuming hit spent the
 			-- stacks first (Types/Offense)
 			local perStack = (sp.hooksAll or {}).furyDamage or 0
-			T.expect(near1(rendHit(hitOnly) / rendHit(plainHit), mul / (1 + perStack * n / 100), 0.01)).toBe(true)
+			-- drzewka 2.0 (Berserker): Eternal Whirl's drawback with the one target is one more additive term on both
+			local lone = (require("../src/shared/Logic/WarriorHooks") :: any).loneTarget(
+				(sp.hooksAll or {}).loneTargetPenalty or 0,
+				(sp.hooksAll or {}).loneTargetRelief or 0,
+				1
+			) / 100
+			T.expect(
+				near1(rendHit(hitOnly) / rendHit(plainHit), mul * (1 - lone) / (1 + perStack * n / 100 - lone), 0.01)
+			)
+				.toBe(true)
 		end
 	)
 
