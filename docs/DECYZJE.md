@@ -7377,3 +7377,18 @@
   Sidło Łowcy max `masterCharges` 2. Właściciel tych hooków `P6e`; `huntertree.spec` nie zwalnia już żadnego hooka.
 - Stare hooki: `weakSpot` (S77) nie ma węzła ani przedmiotu, który by go dawał (Słaby Punkt = `marksWeakSpot`, P6b), więc
   nic się nie dubluje; `deadEye` i `trapRootDuration` (też cecha przedmiotu „easyPrey”) są użyte raz, bez nowych kopii.
+
+### Łowca A P7: teksty drzewka Łowcy (2026-12-16)
+- Każdy węzeł: nazwa, `.short` na wierzchu (≤ 60, `NodeText.shortKey`), `.desc` pod „Więcej ▸”, `.drawback` zwornika;
+  liczby wpisane cyframi tak, jak liczy kod (`Data/HunterRules/*`; wartości węzłów to w większości przełączniki 1,
+  więc bez placeholderów `Paths.nodeArgs`). Zamiast S1/S3/A1/O1 nazwy umiejętności obu broni („Strzał w Serce / Bełt
+  Egzekutora”, „umiejętności obszarowe”). `tests/fixtures/textcaps/D` pilnuje limitów kluczy `tree.*`.
+- Nazwy bez kolizji (z umiejętnościami, cechami, słownikiem UI, przedmiotami): Szybka Ręka → Odskok Strzelca,
+  Egzekutor → Bez Wytchnienia, Odliczanie → Krytyczna Seria (słowo UI), Wyrok → Ostatnie Słowo, Trofea (węzeł) →
+  Zbieracz Trofeów, Zatrute Ostrza → Nasączone Jadem (skill Zatrute Groty), Łowisko → Teren Łowów, Przynęta →
+  Ściągająca Pętla, Twierdza → Za Sidłami, Paraliż → Odrętwienie (to spowolnienie), Przewodnik (podgałąź) → Przewodnik
+  Łowów, Oślepienie → Zamroczenie, Odwrót → Drugi Odskok, Lekka Stopa → Zwinny Unik, Pojedynek → Sam na Sam,
+  Nieuchwytny → Ulotny; en odpowiednio (m.in. Critical Streak, Last Word, Pathfinder, Hunting Cry, Fleeting).
+- Teksty opisują kod tam, gdzie różni się od PROJEKT: Samotny Wilk 50 st. (było „15 st.”), Władca Łowów wzmacnia
+  Oznaczenie sokoła (6 → 21%), nie Znak Łowcy; Pieczęć Trofeum działa sama po Elicie, nic nie zużywa; Wypatrzenie
+  pokazuje Elity, Elity II i bossów; Utrapienie i Gwizd tylko na graczy; wada Jednego Strzału obejmuje też ataki.
