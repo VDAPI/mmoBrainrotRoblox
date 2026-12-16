@@ -263,6 +263,9 @@ local function obtainText(use: Fusion.Use, def: Cosmetics.Def): string
 	elseif obtain and obtain.merchant then
 		-- S159w: the wandering merchant's caravan dyes (gold, one a visit)
 		return Text.get(use, "wardrobe.obtain.merchant", { price = WanderingMerchantData.dyePrice })
+	elseif obtain and obtain.region then
+		-- Q-nagrody: the region chronicle (every side arc of the region)
+		return Text.get(use, "wardrobe.obtain.region", { region = Text.get(use, `map.{obtain.region}.name`) })
 	elseif obtain and obtain.login then
 		-- powroty 2026-12-15: a milestone of the Wanderer's Calendar
 		return Text.get(use, "wardrobe.obtain.login")

@@ -7490,4 +7490,12 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Pakiet odmrożenia 1–20: nowy `wolfAlpha` (7, Basior `packLeader`, waga 1,5), `banditOrders` = Herszt `miniboss`
   (12, bez 25% dropu), zabij-N −30% (wilki 6, dziki 7, bandyci 9, gobliny 10); wpisy ALLOWED_1_20_DIFFS i powody w księdze.
 - Latarnia wędrowca na plecy (nagroda poz. 5) nie powstała: nie ma rodzaju kosmetyku „plecy” (patrz SESJE).
-||||||| 4eff9011
+## Q-nagrody (2026-12-16)
+- 2026-12-16 Q-nagrody (audyt questy R01 nagrody.md, decyzje właściciela): fabuła od poz. 16 daje przedmiot klasy do
+  wyboru 1 z 3 co 4–5 questów (`Main.GEAR_STEPS`, Unikat jak łuk poboczny), ostatni quest każdego rozdziału heroik 1 z 3
+  (`Main.chapterEnd`); rzadkości ze wspólnego `Config.SideQuest.choiceRarity`. Złoto i EXP bez zmian (G9 / T-EC5 nietknięte).
+- 2026-12-16 Q-nagrody: koniec rozdziału = pełnoekranowa karta `Config.Quest.chapterCardSeconds` (5 s, „Pomiń”) po
+  scenkach oddania; tytuły rozdziałów I–III na postać (`chapter_1..3`, IV = Smokobójca, finał = Piastun Wiosny); Kronika
+  krainy = rama portretu na konto (`frame_region_<kraina>`, `obtain.region`), tytuł krainy z Q-poboczne zostaje na postaci.
+- 2026-12-16 Q-nagrody: oddanie poza oknem rozmowy (zlecenia dnia/tygodnia, łowy na bossa, quest bez otwartego okna) =
+  baner nagrody „+X% poziomu” + złoto/przedmioty zamiast toastu; w oknie rozmowy nagrodę pokazuje okno (Q-dialogi).

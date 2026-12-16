@@ -17363,4 +17363,21 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   „back” w `Data/Cosmetics` + `Util/CosmeticLook` + slot w garderobie, wątek garderoby), wygląd truchła (dziś niewidzialna
   kotwica z markerem, po użyciu szron i znak), nazwa questu `portal` (wątek otwartego świata: Wilczy Wąwóz 19–21), skróty
   stron samouczka do 1. Przegląd w Studio: droga Miry z placu do bramy, siła Basiora i Herszta dla świeżej postaci.
-||||||| 4eff9011
+
+## Q-nagrody (2026-12-15)
+- Audyt `docs/zespol/questy/R01/nagrody.md`, makieta `img/nagrody.png`; budżet EXP nietknięty (`quest_budget` bez zmian).
+- Dane: `Data/Quests/Main` (`GEAR_STEPS`, `chapterEnd`, `CHOICE_FROM`; `reward.choice` na 15 questach 24–99 i 5 końcach
+  rozdziałów), `Data/Titles` (`chapter_1..3`), `Data/Cosmetics` (`frame_region_*`, `Obtain.region`), `Config.Quest
+  .chapterCardSeconds`, `Types` (`quests.main.choice`), `Net` (`QuestTurnIn` z indeksem wyboru, `QuestCompleted` z
+  nagrodą, nowe `ChapterDone`), `balance_reasons` (omit `chapterEnd`, `CHOICE_FROM`).
+- Logika: `Logic/StoryRewards` (`levelShare`, `summary`, `titleOf`, `card`, `regionLooks`).
+- Serwer: `QuestService` (losowanie wyboru po ukończeniu / przy wejściu, oddanie z wyborem, wiązanie „quest”, karta
+  rozdziału, nagroda w `QuestCompleted` także dla zleceń dnia/tygodnia i łowów na bossa), `SideQuestService` (nagroda w
+  `QuestCompleted`, ramy Kroniki krainy przy oddaniu i wejściu postaci).
+- Klient: `Screens/ChapterCard` + `Controllers/ChapterCardController` (czeka na scenki, ekran ładowania, śmierć),
+  `UI/QuestRewardBanner` + `Components/RewardSummary` (baner Notify „banner” 5 s), `QuestController` (baner zamiast
+  toastu), `QuestDialog` (wybór 1 z 3 w fabule, minimalne podpięcie), `Wardrobe` (linia „skąd” ramy krainy).
+- Testy: `storyrewards.spec` (nowy), `premium.spec` (obtain.region).
+- Brak: okno oddania z porównaniem ▲/▼ i podglądem wyboru od przyjęcia (wybór dalej losuje się po ukończeniu), muzyka
+  karty (dźwięk `ui.quest`), ilustracja rozdziału (karta w drewnie i złocie z ornamentem, bez grafiki), retro-karta dla
+  rozdziałów ukończonych przed zmianą (tytuły działają od razu, z `mainDone`).

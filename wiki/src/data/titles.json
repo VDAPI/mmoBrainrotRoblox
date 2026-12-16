@@ -172,6 +172,9 @@
     {"color":"#D2A6FF","id":"side_region_meadows","name":{"en":"Friend of the Meadows","pl":"Przyjaciel Łąk"},"req":{"kind":"sideRegion","name":{"en":"Whispering Meadows","pl":"Szepczące Łąki"}}},
     {"color":"#D2A6FF","id":"side_region_duskwood","name":{"en":"Warden of the Duskwood","pl":"Obrońca Boru"},"req":{"kind":"sideRegion","name":{"en":"Duskwood","pl":"Mroczny Bór"}}},
     {"color":"#D2A6FF","id":"side_region_ashen","name":{"en":"Ash Wanderer","pl":"Wędrowiec Popiołów"},"req":{"kind":"sideRegion","name":{"en":"Ashen Wastes","pl":"Spalone Pustkowia"}}},
-    {"color":"#D2A6FF","id":"side_region_frostpeak","name":{"en":"Voice of the North","pl":"Głos Północy"},"req":{"kind":"sideRegion","name":{"en":"Frostpeak","pl":"Lodowe Szczyty"}}}
+    {"color":"#D2A6FF","id":"side_region_frostpeak","name":{"en":"Voice of the North","pl":"Głos Północy"},"req":{"kind":"sideRegion","name":{"en":"Frostpeak","pl":"Lodowe Szczyty"}}},
+    {"color":"#EFE3C6","id":"chapter_1","name":{"en":"Seeker of the Sign","pl":"Tropiciel Znaku"},"req":{"kind":"mainDone","value":19}},
+    {"color":"#8EC5FF","id":"chapter_2","name":{"en":"Cursebreaker","pl":"Łamacz Klątwy"},"req":{"kind":"mainDone","value":37}},
+    {"color":"#8EC5FF","id":"chapter_3","name":{"en":"Bearer of the Spearhead","pl":"Nosiciel Grotu"},"req":{"kind":"mainDone","value":62}}
   ]
 }
