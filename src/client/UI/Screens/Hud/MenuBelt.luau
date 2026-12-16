@@ -342,7 +342,7 @@ local function menuButtons(
 			Name = "More",
 			LayoutOrder = ORDER_LIST,
 			Size = if inDrawer then nil else UDim2.fromOffset(BELT.icon, BELT.icon),
-			Icon = if inDrawer then "⋯" else "☰",
+			Icon = if inDrawer then "⋯" else "≡",
 			ArtKey = UiArt.hudIcon(if inDrawer then "more" else "drawer"),
 			Tooltip = Text.T(scope, "hud.bar.more"),
 			Active = model.open,
@@ -962,7 +962,7 @@ local function drawer(scope: Scope, props: Props, model: BarModel): { Instance }
 	return {
 		IconButton(scope, {
 			Name = "MenuToggle",
-			Icon = "☰",
+			Icon = "≡",
 			ArtKey = UiArt.hudIcon("drawer"),
 			Tooltip = Text.T(scope, "hud.menuDrawer"),
 			Position = PhoneLayout.Position(scope, "menuToggle", UDim2.new()),
