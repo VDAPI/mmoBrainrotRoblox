@@ -63,12 +63,9 @@ local function setStatue(fame: any, plinth: any, frame: CFrame, holder: Instance
 	if not template or height <= 0 then
 		return
 	end
-	-- the template's pivot is its box's bottom centre (Util/KitAssets); like the square, it stands half turned in the
-	-- building's frame (Logic/ModelFrame), then takes the plinth's turn
-	local pivot = frame
-		* CFrame.new(TownModels.pos(spot))
-		* CFrame.Angles(0, math.rad(rot), 0)
-		* CFrame.Angles(0, math.pi, 0)
+	-- the template's pivot is its box's bottom centre (Util/KitAssets); like the square (Util/TownModels.placeGeo,
+	-- 2026-12-16 Studio check) it needs no half turn in the building's frame, only the plinth's turn
+	local pivot = frame * CFrame.new(TownModels.pos(spot)) * CFrame.Angles(0, math.rad(rot), 0)
 	local statue = KitAssets.place({
 		template = template,
 		cframe = pivot,

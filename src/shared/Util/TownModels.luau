@@ -212,8 +212,13 @@ local function statues(geo: Town.TownModelGeo, frame: CFrame, parent: Instance):
 	local placed = 0
 	for i, spot in spots do
 		local kind = kinds[spot.class]
-		local template, height = if kind then KitAssets.model(kind.model) else nil, 0
-		if not kind or not template or height <= 0 then
+		if not kind then
+			continue
+		end
+		-- 2026-12-16 Studio check: `if kind then KitAssets.model(..) else nil, 0` kept only the first value, so the
+		-- height was always 0 and no statue stood
+		local template, height = KitAssets.model(kind.model)
+		if not template or height <= 0 then
 			continue
 		end
 		local s = spot.height / kind.built
@@ -227,7 +232,8 @@ local function statues(geo: Town.TownModelGeo, frame: CFrame, parent: Instance):
 		}
 		local statue = KitAssets.place({
 			template = template,
-			cframe = frame * CFrame.new(pos(at)) * CFrame.Angles(0, math.pi + r, 0),
+			-- no half turn: Import 3D keeps the GLB's facing (as for the buildings, placeGeo)
+			cframe = frame * CFrame.new(pos(at)) * CFrame.Angles(0, r, 0),
 			scale = s * kind.height / height,
 			extent = height,
 			persistent = true,
