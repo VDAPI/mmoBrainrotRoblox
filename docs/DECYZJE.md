@@ -7278,3 +7278,9 @@
   „Cień Areny” z kuszą); różnice 1–20 w `ALLOWED_1_20_DIFFS`. Model balansu nie zna jeszcze nowych zasad (P8).
 - Nazwy kolidujące z cechami przedmiotów: Nękanie → Szarpanie, Żniwiarz → Dobijający Jad, Jadowe Groty → Zatrute Ostrza
   (en Paralysis → Numbing Venom, Reaper → Finishing Venom); P7 może je dopracować.
+- 2026-12-15 Q-fabula: fabuła 14% EXP pasma (SPOJNE §1; `TARGET.main` 0,10 → 0,14, suma celów 34%, progi T-QB1 z sumy
+  TARGET); MONSTER_EXP_MUL wygenerowane, różnice 1–20 (EXP potworów przy L20) w `ALLOWED_1_20_DIFFS`.
+- 2026-12-15 Q-fabula: krótkie questy łuku Miry i mostki 45–99 płacą ¼ `gold(level)` (G9.up9 i T-EC5 w celach); epilog
+  `firstSpring` na 99 bez celu „poziom 100”, poziom 100 = osobny `endAndBeginning` (tytuł Strażnik Wiosny, bez EXP).
+- 2026-12-15 Q-fabula: Ilvar = `miniboss` w 3 fazach (66% / 33% HP, tarcza ze strażników), rytuał dopiero po jego upadku
+  (`after`); frostpeak 72 → 70 (model bazowy S94 czyta stary poziom: `LEGACY_LEVEL` w tests/Balance).
