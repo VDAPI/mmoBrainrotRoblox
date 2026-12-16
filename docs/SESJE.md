@@ -17630,3 +17630,12 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
   `init` (rejestr GEO, NPC z `npcExtra` w modelu), `Logic/TownModels` (NONE), `TownSigns`, `TownSketch` (miejsca bez
   `special`), `npcExtra` (koniuszy, treser), latarnie (`tools/town_lamps`), Locale (2 tabliczki), testy town/townmodels.
 - Paczka: `do_wgrania/miasto-R03/` (8 GLB + CO-WGRAC.txt). Kit (latarnia, sosny, mur z bramą) nie w tym commicie.
+
+### lowienie-R02: karta połowu, Atlas Ryb, zamówienia (2026-12-16)
+- Runda na stronie odbioru (makiety `art/zespol/lowienie/{karta,atlas,zamowienia}`), właściciel 100/90/88.
+- Logika: `Data/FishAtlas` (wagi, progi gwiazdek, łowiska atlasu, tytuły, zamówienia), `Logic/FishAtlas` (rekordy,
+  widok łowiska, sumy), `Logic/FishOrders` (losowanie, nagroda, oddanie, wymiana), tytuły `fishAtlas` w `Data/Titles` i
+  `Logic/Titles`, `tests/fishatlas.spec.luau`.
+- Serwer: `FishingService` (waga, gwiazdki, rekord, ładunek karty), `AnglerService` (remote AnglerOrders,
+  AnglerOrderHandIn, AnglerOrderSwap). Klient: `UI/Screens/CatchCard`, `UI/Screens/AnglerOrders` (zakładka w
+  `AnglerWindow`), `AchievementsWindow/AtlasTab` (zakładka „Ryby” w Księdze statystyk), kolory `UiPalette.fishBoard`.

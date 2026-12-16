@@ -100,6 +100,7 @@ local function hexes(t: { [string]: any }): { [string]: Color3 }
 	return table.freeze(out)
 end
 Theme.ZoneText = hexes(UiPalette.zoneText :: any)
+Theme.FishBoard = hexes(UiPalette.fishBoard :: any) -- lowienie-R02: the angler's order board, the legend gold
 Theme.Medal = hexes(UiPalette.medal :: any)
 Theme.Plate = hexes(UiPalette.plate :: any)
 Theme.Chat = hexes(UiPalette.chat :: any)

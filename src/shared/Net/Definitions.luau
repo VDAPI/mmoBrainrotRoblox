@@ -221,6 +221,10 @@ local Definitions: { [string]: Definition } = {
 	-- owner 2026-12-15 (Master Angler, AnglerService): (npcId, rod id) buy a rod / upgrade a rod one level (-> ok, err, plus)
 	AnglerBuy = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
 	AnglerUpgrade = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
+	-- owner 2026-12-16 (lowienie-R02): the orders board: (npc id) today's orders; (npc id, order index) hand in / swap
+	AnglerOrders = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	AnglerOrderHandIn = { kind = "function", dir = "c2s", rate = 3, args = { "string", "integer" } },
+	AnglerOrderSwap = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } },
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	UsePortal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string?" } }, -- (portal id, area id?) S22
 	UseCaveShortcut = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- audit 2026-12-15: the rope back in a cave

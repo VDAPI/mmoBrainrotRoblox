@@ -494,6 +494,17 @@ UiPalette.parchment = {
 	raised = "#E2D2AC",
 }
 
+-- lowienie-R02 (owner 2026-12-16): the Master Angler's cork order board and the legend gold of the catch card / atlas
+UiPalette.fishBoard = {
+	cork = "#5E4128",
+	paper = "#E8DCC0",
+	ink = "#2B2118",
+	inkMuted = "#6B5A45",
+	stamp = "#3F8A4A",
+	slate = "#1F2430",
+	legend = "#F2B84B",
+}
+
 UiPalette.SURFACES = { "paper", "iron" }
 UiPalette.BACKGROUNDS = { "surface", "raised", "sunken", "hover", "selected" }
 UiPalette.TEXT_ROLES = { "text", "textMuted", "label", "heading", "link", "danger", "success", "warning" }

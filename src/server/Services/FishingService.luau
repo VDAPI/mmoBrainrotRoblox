@@ -36,6 +36,7 @@ local Experiment = require(Shared.Logic.Experiment)
 local Experiments = require(Shared.Data.Experiments)
 local Angler = require(Shared.Logic.Angler)
 local Fish = require(Shared.Data.Fish)
+local FishAtlas = require(Shared.Logic.FishAtlas)
 local Items = require(Shared.Data.Items)
 local Rods = require(Shared.Data.Rods)
 local Time = require(Shared.Logic.Time)
@@ -197,6 +198,17 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 	for _, drop in drops do
 		InventoryService.GiveNew(player, drop.id, drop.n)
 	end
+	-- owner 2026-12-16 (lowienie-R02): a fish rolls its kilograms; the atlas keeps the count and the record
+	local kg: number?, stars, record: FishAtlas.Record? = nil, 0, nil
+	if c.kind ~= "find" then
+		kg = FishAtlas.rollKg(rng, shownId)
+		stars = FishAtlas.stars(shownId, kg)
+		PlayerStateService.Update(player, { "character", "fishAtlas" }, function(atlas: FishAtlas.Atlas?)
+			local next, result = FishAtlas.record(atlas, shownId, kg)
+			record = result
+			return next
+		end)
+	end
 	if c.kind == "find" and c.find and c.find.shard then
 		local today = Time.dayNumber(os.time())
 		PlayerStateService.Update(player, { "character", "angler" }, function(state: Angler.State?)
@@ -219,9 +231,6 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 	reelLook(player, session.at, rarity)
 	log:info("%s caught %s%s", player.Name, shownId, if chest then " + chest" else "")
 	QuestEvents.fire(player, "fish", { fishId = shownId, chest = chest }) -- chest: a pet treat (PetService)
-	if c.legendary then
-		Net.Fire(player, "Toast", "fish.legendary", { name = `@item.{shownId}.name` }, "success")
-	end
 	return true,
 		nil,
 		{
@@ -232,6 +241,14 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 			chest = chest,
 			gold = gold,
 			legendary = c.legendary == true,
+			-- owner 2026-12-16 (lowienie-R02, the catch card): size, atlas news, the chest's loot, the shoal
+			kg = kg,
+			stars = stars,
+			new = record ~= nil and record.new,
+			record = record ~= nil and record.record,
+			previous = record and record.previous,
+			drops = if chest then drops else nil,
+			shoal = session.shoal,
 		}
 end
 

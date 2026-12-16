@@ -47,6 +47,8 @@ export type Requirement =
 	| { kind: "sideRegion", region: string }
 	-- powroty/bestiariusz: every entry of the bestiary region mastered (nil region: every region; Logic/Titles)
 	| { kind: "bestiary", region: string? }
+	-- owner 2026-12-16 (lowienie-R02): every species of the fishing spot caught (Logic/FishAtlas)
+	| { kind: "fishAtlas", spot: string }
 
 -- Q-poboczne: an answer saved for a quest (`is`) or any other / none (`isNot`)
 export type SaidReq = { quest: string, is: string?, isNot: string? }
@@ -533,6 +535,43 @@ local specs: { TitleSpec } = {
 		nameKey = "title.best_all",
 		req = { kind = "bestiary" },
 		rarity = "legendary",
+	},
+	-- owner 2026-12-16 (lowienie-R02): the Fish Atlas's spot titles (Data/FishAtlas.TITLES)
+	{
+		id = "atlas_meadows",
+		nameKey = "title.atlas_meadows",
+		req = { kind = "fishAtlas", spot = "meadows" },
+		rarity = "common",
+	},
+	{
+		id = "atlas_coast_bay",
+		nameKey = "title.atlas_coast_bay",
+		req = { kind = "fishAtlas", spot = "coast_bay" },
+		rarity = "common",
+	},
+	{
+		id = "atlas_coast_deep",
+		nameKey = "title.atlas_coast_deep",
+		req = { kind = "fishAtlas", spot = "coast_deep" },
+		rarity = "rare",
+	},
+	{
+		id = "atlas_duskwood",
+		nameKey = "title.atlas_duskwood",
+		req = { kind = "fishAtlas", spot = "duskwood" },
+		rarity = "rare",
+	},
+	{
+		id = "atlas_ashen",
+		nameKey = "title.atlas_ashen",
+		req = { kind = "fishAtlas", spot = "ashen" },
+		rarity = "epic",
+	},
+	{
+		id = "atlas_frostpeak",
+		nameKey = "title.atlas_frostpeak",
+		req = { kind = "fishAtlas", spot = "frostpeak" },
+		rarity = "epic",
 	},
 	-- powroty/logowanie 2026-12-15: field 14 of the Wanderer's Calendar (Data/LoginReward.milestones)
 	{

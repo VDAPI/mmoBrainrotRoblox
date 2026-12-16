@@ -21,10 +21,12 @@
 -- (or, without a region, of every region) is mastered in the character's bestiary (Logic/Bestiary, character.ach.b);
 -- they do not wait for the paused achievements.
 -- AUD-postac2 (audyt R01 postac-okno P7): Titles.progressOf, how far a locked title is ("Level 50, you have 34").
+-- owner 2026-12-16 (lowienie-R02): Fish Atlas titles (req.kind "fishAtlas") while every species of the spot is caught.
 
 local AchData = require("../Data/Achievements")
 local Achievements = require("./Achievements")
 local Bestiary = require("./Bestiary")
+local FishAtlas = require("./FishAtlas")
 local BestiaryData = require("../Data/Bestiary")
 local Clock = require("../Util/Clock")
 local Locale = require("../Util/Locale")
@@ -192,6 +194,9 @@ local function meets(character: any, def: TitleDef, ctx: Context?): boolean
 			return Bestiary.regionComplete(branch, req.region)
 		end
 		return #Bestiary.completeRegions(branch) >= #BestiaryData.REGIONS
+	elseif req.kind == "fishAtlas" then
+		-- owner 2026-12-16 (lowienie-R02): every species of the spot caught (character.fishAtlas)
+		return FishAtlas.spotDone(if type(character) == "table" then character.fishAtlas else nil, req.spot)
 	end
 	return progress(character, req.kind) >= (req :: any).value
 end
@@ -319,6 +324,9 @@ local function defaultSource(req: any): (string, { [string]: any }?)
 	elseif kind == "achievement" then
 		return "title.src.achievement", { name = `@ach.{req.id}.name` }
 	end
+	if kind == "fishAtlas" then
+		return "title.src.fishAtlas", { spot = `@gather.fishing_{req.spot}` }
+	end
 	return `title.src.{kind}`, nil
 end
 
@@ -435,6 +443,11 @@ function Titles.progressOf(character: any, def: TitleDef, ach: Achievements.Stat
 			have, need = Bestiary.regionProgress(branch, req.region)
 		else
 			have, need = #Bestiary.completeRegions(branch), #BestiaryData.REGIONS
+		end
+	elseif kind == "fishAtlas" then
+		local view = FishAtlas.spot(if type(character) == "table" then character.fishAtlas else nil, req.spot)
+		if view then
+			have, need = view.caught, #view.species
 		end
 	elseif kind == "achievement" and ach ~= nil then
 		local deed = AchData.get(req.id)

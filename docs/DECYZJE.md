@@ -7875,3 +7875,10 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   bez tabliczki (`noSign`).
 - Miejsca bez budynku generatora (krąg, ogród, lecznica, stół): wpis bez `special`; tabliczki `town.sign.lecznica`,
   `town.sign.sanktuarium`.
+- lowienie-R02 (właściciel 2026-12-16, oceny 100/90/88): karta połowu zamiast komunikatów (3 s, legenda 5 s); ryba ma
+  wagę (rozkład skośny, `Data/FishAtlas.SIZES`) i 1–3 gwiazdki, rekord gatunku w `character.fishAtlas`; cena ryby nie
+  zależy od wagi (ekonomia bez zmian). Atlas liczy gatunki (17, w tym 4 legendy); łowisko w komplecie, gdy złowiono
+  każdy jego gatunek gdziekolwiek, za komplet tytuł `atlas_<łowisko>` (6). Złotopłetwy liczy się w każdym łowisku.
+- lowienie-R02 zamówienia: 3 dziennie u Mistrza Wędkarskiego, tylko z wód, których sięga najlepsza wędka postaci;
+  1 darmowa wymiana dziennie; nagroda złoto (cena × liczba × 3, min. 60) i Pył Esencji, bez EXP i bez nowej waluty.
+  Uproszczenie: brak przycisku „Pokaż na mapie” w Atlasie (łowiska wybrzeża są jeszcze tylko w danych).

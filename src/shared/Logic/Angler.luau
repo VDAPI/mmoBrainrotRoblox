@@ -10,7 +10,7 @@ local Rods = require("../Data/Rods")
 
 local Angler = {}
 
-export type State = { plus: { [string]: number }?, day: number?, shards: number? }
+export type State = { plus: { [string]: number }?, day: number?, shards: number?, orders: any? }
 
 export type Stats = {
 	rod: string,

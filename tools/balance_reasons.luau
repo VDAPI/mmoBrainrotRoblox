@@ -30,6 +30,8 @@ local M = {
 		{ path = "Data/AreaProfiles" },
 		-- owner 2026-12-15: fishing rods (prices, levels, fishing numbers, upgrade steps)
 		{ path = "Data/Rods" },
+		-- owner 2026-12-16 (round lowienie-R02): fish sizes, the atlas's titles, the angler's daily orders
+		{ path = "Data/FishAtlas" },
 		-- S126: the ranked arena (Elo, tiers, brackets, the queue window, match rules); VENUES are geometry, the
 		-- lookups are functions of an id
 		{ path = "Data/Arena", omit = { "VENUES", "bracket", "mode", "venue", "shopOf", "shopByKey" } },
@@ -12657,6 +12659,12 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "owner accepted audit pvp_strefy P5 (2026-12-15): same-level time to kill was 3.4-13.3 s at 45 and 1.3-7.5 s at 100 (Marksman on Destroyer 1.3 s); a hit falling 0.75 at 20 -> 0.35 at 100 (levelMul 1.25 -> 7/12 of pvpModifier 0.6, ticks the same) and the part of one hit above 5 % of the target's max HP x0.2 give 11.7-16.7 s at 20, 8.4-13.6 at 45, 6.7-13.3 at 70, 6.5-13.6 at 100 (balance.spec F.ttk 5-18 s); a multiplier alone cannot (the class spread grows from x2.8 at 20 to x5.9 at 100); armour x1 unchanged",
+			},
+		},
+		["FishAtlas:*"] = {
+			{
+				session = "2026-12-16",
+				why = "owner 2026-12-16 (round lowienie-R02, rated 100/90/88): fish weights and stars, Fish Atlas titles per spot, 3 daily orders at the Master Angler (gold x3 of the fish price, Essence Dust, no EXP)",
 			},
 		},
 		["Rods:*"] = {
