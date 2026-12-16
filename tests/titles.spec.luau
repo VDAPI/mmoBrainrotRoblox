@@ -120,8 +120,7 @@ T.describe("Titles", function()
 end)
 
 T.describe("Path titles (S59; S138: the leading direction)", function()
-	-- two real Cleric directions (old model; the Mage is on the tree 2.0) under test titles (Titles reads the leading
-	-- direction through Logic/Paths)
+	-- two real Cleric directions (tree 2.0) under test titles (Titles reads the leading direction through Logic/Paths)
 	local LIST: { any } = {
 		{ id = "wanderer", nameKey = "title.wanderer", req = { kind = "level", value = 10 }, color = "#FFFFFF" },
 		{
@@ -153,12 +152,10 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 		T.expect(set.wanderer).toBe(true)
 		T.expect(set.path_a).toBe(true)
 		T.expect(set.path_b).toBeNil()
-		-- below MAIN_MIN_POINTS no direction leads: no path title
+		-- no point in a direction: no direction leads, no path title (every class is on a tree since the Mage 2.0: one
+		-- trunk point already leads, so MAIN_MIN_POINTS no longer applies)
 		local thin = hero("healer", nil)
-		for id in thin.path.nodes do
-			thin.path.nodes[id] = nil
-			break
-		end
+		table.clear(thin.path.nodes)
 		T.expect(Titles.isUnlocked(thin, "path_a", LIST)).toBe(false)
 		-- drzewka 2.0 (the Mage): the direction of the first trunk point leads, from one point on
 		local mage = { class = "Mage", level = 100, path = { nodes = { runist_weaveRune = 1 }, bp = {} } }

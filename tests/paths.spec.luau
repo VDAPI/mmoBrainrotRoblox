@@ -1313,8 +1313,10 @@ T.describe("Data: Paths (game)", function()
 	T.it("skill nodes in SKILL_ROWS for every class (S145)", function()
 		local checked = 0
 		for _, classId in Classes.order do
-			if GamePaths.treeOf(classId) then
-				continue -- drzewka 2.0 (KONTRAKT §3.8): SKILL_ROWS does not apply; a skill may still be missing
+			-- drzewka 2.0 (KONTRAKT §3.8): SKILL_ROWS does not apply; a skill may still be missing (the Mage's tree is
+			-- complete: its skill rows are checked below, KONTRAKT §9.2)
+			if GamePaths.treeOf(classId) and classId ~= "Mage" then
+				continue
 			end
 			for _, path in GamePaths.pathsOf(classId) do
 				for r, row in path.rows do
@@ -1440,7 +1442,7 @@ T.describe("Data: Cleric tree (drzewka 2.0)", function()
 		verdict = "M2",
 		offTargetDamage = "M2",
 		stunImmuneAfter = "D",
-		silence = "D",
+		-- silence (D): left the list with the Mage 2.0, whose Runist reads a "silence" hook and status (RuneService)
 		noDash = "D",
 		healCut = "D",
 		wardenMark = "D",
