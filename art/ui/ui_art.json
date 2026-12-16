@@ -3763,6 +3763,16 @@
     "h": "00202882041c",
     "i": 130
    },
+   "hudicons/book": {
+    "atlas": "hudicons",
+    "h": "52c756526b9c",
+    "i": 192
+   },
+   "hudicons/calendar": {
+    "atlas": "hudicons",
+    "h": "8bf4a59ad62f",
+    "i": 193
+   },
    "hudicons/character": {
     "atlas": "hudicons",
     "h": "acd86c226914",
@@ -3803,6 +3813,26 @@
     "h": "ebcb5cf5064e",
     "i": 136
    },
+   "hudicons/crown": {
+    "atlas": "hudicons",
+    "h": "1c80141b4a58",
+    "i": 194
+   },
+   "hudicons/cue_run": {
+    "atlas": "hudicons",
+    "h": "957c5c3bac23",
+    "i": 195
+   },
+   "hudicons/cue_together": {
+    "atlas": "hudicons",
+    "h": "c4a29d02fd8c",
+    "i": 196
+   },
+   "hudicons/dice": {
+    "atlas": "hudicons",
+    "h": "7e56a1076eda",
+    "i": 197
+   },
    "hudicons/drawer": {
     "atlas": "hudicons",
     "h": "e1fc64fbdc7e",
@@ -3813,10 +3843,25 @@
     "h": "e2d3bf07affc",
     "i": 137
    },
+   "hudicons/fishing": {
+    "atlas": "hudicons",
+    "h": "cadc96f90a8c",
+    "i": 198
+   },
+   "hudicons/freeze": {
+    "atlas": "hudicons",
+    "h": "7a5702771bf2",
+    "i": 199
+   },
    "hudicons/friends": {
     "atlas": "hudicons",
     "h": "b7945af48540",
     "i": 6
+   },
+   "hudicons/gift": {
+    "atlas": "hudicons",
+    "h": "03e00219b314",
+    "i": 200
    },
    "hudicons/guide": {
     "atlas": "hudicons",
@@ -3943,6 +3988,21 @@
     "h": "4143265218c4",
     "i": 147
    },
+   "hudicons/medal_1": {
+    "atlas": "hudicons",
+    "h": "013b9aa2ea84",
+    "i": 201
+   },
+   "hudicons/medal_2": {
+    "atlas": "hudicons",
+    "h": "8f650972d467",
+    "i": 202
+   },
+   "hudicons/medal_3": {
+    "atlas": "hudicons",
+    "h": "7c0150f5bb28",
+    "i": 203
+   },
    "hudicons/menu": {
     "atlas": "hudicons",
     "h": "a00129d537a4",
@@ -3957,6 +4017,11 @@
     "atlas": "hudicons",
     "h": "3e5bb91310dc",
     "i": 24
+   },
+   "hudicons/notice": {
+    "atlas": "hudicons",
+    "h": "8b343144d3ed",
+    "i": 204
    },
    "hudicons/party": {
     "atlas": "hudicons",
@@ -3982,6 +4047,21 @@
     "atlas": "hudicons",
     "h": "6086635aabc5",
     "i": 29
+   },
+   "hudicons/rest": {
+    "atlas": "hudicons",
+    "h": "a0582c892123",
+    "i": 205
+   },
+   "hudicons/scroll": {
+    "atlas": "hudicons",
+    "h": "1870f36a190e",
+    "i": 206
+   },
+   "hudicons/search": {
+    "atlas": "hudicons",
+    "h": "6292cc75e273",
+    "i": 207
    },
    "hudicons/season": {
     "atlas": "hudicons",
@@ -4078,10 +4158,30 @@
     "h": "d4687c7e2269",
     "i": 68
    },
+   "hudicons/streak": {
+    "atlas": "hudicons",
+    "h": "1d355b6f1fd9",
+    "i": 208
+   },
+   "hudicons/surrender": {
+    "atlas": "hudicons",
+    "h": "2ee6ccf6df0c",
+    "i": 209
+   },
    "hudicons/target": {
     "atlas": "hudicons",
     "h": "358bd51fa9c3",
     "i": 69
+   },
+   "hudicons/title": {
+    "atlas": "hudicons",
+    "h": "cf977d66ddd5",
+    "i": 210
+   },
+   "hudicons/trash": {
+    "atlas": "hudicons",
+    "h": "7c41d646a74b",
+    "i": 211
    },
    "hudicons/vip": {
     "atlas": "hudicons",
@@ -4330,6 +4430,10 @@
    "ui_hudicons_03.png": {
     "atlas": "hudicons",
     "hash": "65c8ee257f15"
+   },
+   "ui_hudicons_04.png": {
+    "atlas": "hudicons",
+    "hash": "4267c6c55aa2"
    }
   },
   "singles": {

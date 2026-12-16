@@ -505,6 +505,126 @@ icon('layout', 'Układ HUD', [
     E('m', pa('M32 13 L39 21 L35 21 L35 29 L43 29 L43 25 L51 32 L43 39 L43 35 L35 35 L35 43 L39 43 L32 51 L25 43 L29 43 L29 35 L21 35 L21 39 L13 32 L21 25 L21 29 L29 29 L29 21 L25 21 Z')),
 ], a=dict(m='#e8dcc0', a='#f0a836'))
 
+# --- R02b (emoji -> ikony, 2026-12-16): pictures for the places that showed colour emoji (sheet ui_hudicons_04) ---
+icon('crown', 'Korona bossa', [
+    E('a', pa('M8 48 L6 21 L19 31 L32 13 L45 31 L58 21 L56 48 Z')),
+    E('a2', rr(8, 44, 48, 11, 3)),
+    E('r', ci(32, 36, 5.5)),
+    E('kl', ci(18, 49.5, 2)), E('kl', ci(46, 49.5, 2)),
+    E('a', ci(6, 20, 3.6)), E('a', ci(32, 12, 3.6)), E('a', ci(58, 20, 3.6)),
+], a=dict(a='#ffcf4a', r='#d8453a'))
+icon('rest', 'Odpoczynek', [
+    E('m', pa('M36 10 A24 24 0 1 0 56 44 A19 19 0 0 1 36 10 Z')),
+    E('a', pa('M42 8 L52 8 L42 18 L52 18'), sw=3.2),
+    E('a', pa('M54 24 L60 24 L54 30 L60 30'), sw=2.4),
+], a=dict(m='#f3e2a8'))
+icon('search', 'Szukaj', [
+    E('w', pa('M37 37 L54 54'), sw=8),
+    E('s', ci(26, 26, 17)),
+    E('g', ci(26, 26, 11)),
+    E('kl', pa('M18 22 Q20 17 25 16'), sw=2.4),
+], a=dict(w='#8a5a34', g='#a8d8f2'))
+icon('streak', 'Seria dni', [
+    E('a', pa('M32 58 C16 58 10 46 14 34 C17 26 24 22 24 10 C32 16 37 24 36 32 C39 28 41 24 41 19 C51 28 55 40 51 48 C48 55 41 58 32 58 Z')),
+    E('m', pa('M32 56 C25 56 22 50 24 44 C26 39 30 37 31 30 C36 35 40 41 39 47 C38 53 36 56 32 56 Z')),
+], a=dict(a='#ff8a2a', m='#ffe9a0'))
+icon('dice', 'Losuj', [
+    E('m', pa('M32 7 L55 18 L32 29 L9 18 Z')),
+    E('s', pa('M9 18 L32 29 L32 57 L9 45 Z')),
+    E('d', pa('M55 18 L32 29 L32 57 L55 45 Z')),
+    E('k', ci(32, 18, 3)),
+    E('k', ci(15, 28, 2.6)), E('k', ci(26, 46, 2.6)), E('k', ci(20.5, 37, 2.6)),
+    E('k', ci(39, 35, 2.6)), E('k', ci(48, 31, 2.6)), E('k', ci(39, 48, 2.6)), E('k', ci(48, 44, 2.6)),
+], a=dict(m='#fbf3df', s='#d9ceb4', d='#b8ad94'))
+icon('gift', 'Prezent', [
+    E('b', rr(11, 29, 42, 27, 3)),
+    E('b', rr(7, 20, 50, 11, 3)),
+    E('a', rr(28, 20, 8, 36, 1)),
+    E('a', pa('M32 20 C23 6 10 11 17 20 Z')),
+    E('a', pa('M32 20 C41 6 54 11 47 20 Z')),
+], a=dict(b='#3f7fc0'))
+icon('scroll', 'Zwój', [
+    E('m', rr(14, 13, 36, 38, 1)),
+    E('s', rr(9, 8, 46, 10, 5)),
+    E('s', rr(9, 46, 46, 10, 5)),
+    E('k', pa('M20 25 L44 25 M20 31 L44 31 M20 37 L34 37'), sw=1.8),
+    E('a', ci(43, 40, 5)),
+], a=dict(s='#a87a4a'))
+icon('trash', 'Kosz', [
+    E('s', pa('M26 13 L26 8 L38 8 L38 13'), sw=3),
+    E('s', pa('M16 20 L48 20 L45 57 L19 57 Z')),
+    E('s', rr(10, 13, 44, 8, 2.5)),
+    E('k', pa('M25 27 L26.5 51 M32 27 L32 51 M39 27 L37.5 51'), sw=2.2),
+], a=dict(s='#9aa6b8'))
+icon('book', 'Księga', [
+    E('p', rr(44, 11, 9, 43, 1.5)),
+    E('c', rr(11, 8, 38, 49, 3)),
+    E('a', rr(11, 8, 8, 49, 2)),
+    E('a', star(34, 31, 10, 4.3)),
+], a=dict(c='#8a4a2a', p='#f2e6c8'))
+icon('notice', 'Tablica ogłoszeń', [
+    E('w', pa('M16 46 L14 59'), sw=4.5), E('w', pa('M48 46 L50 59'), sw=4.5),
+    E('w', rr(7, 9, 50, 39, 3)),
+    E('m', rr(13, 15, 17, 22, 1)),
+    E('m', rr(34, 13, 17, 28, 1)),
+    E('k', pa('M16 23 L27 23 M16 28 L27 28 M37 22 L48 22 M37 27 L48 27 M37 32 L44 32'), sw=1.5),
+    E('a', ci(21.5, 16, 2.6)), E('a', ci(42.5, 14, 2.6)),
+], a=dict(w='#8a6240'))
+icon('calendar', 'Kalendarz', [
+    E('m', rr(9, 13, 46, 43, 4)),
+    E('a', rr(9, 13, 46, 12, 4)),
+    E('s', rr(17, 6, 6, 13, 3)), E('s', rr(41, 6, 6, 13, 3)),
+    E('k', pa('M16 33 L18 33 M25 33 L27 33 M34 33 L36 33 M43 33 L45 33 M16 41 L18 41 M25 41 L27 41 M34 41 L36 41 M16 49 L18 49 M25 49 L27 49'), sw=2.6),
+    E('r', rr(39, 43, 11, 9, 2)),
+], a=dict(r='#c8503a'))
+for _n, _id, _col, _digit in ((1, 'medal_1', '#ffcf4a', 'M29 36 L33 33.5 L33 50'),
+                              (2, 'medal_2', '#d8dde6', 'M27.5 37 Q32 32 36 36.5 Q38 40.5 28 50 L37 50'),
+                              (3, 'medal_3', '#c98a4a', 'M28 34.5 L36 34.5 L31 40.5 Q37.5 40.5 37.5 45.5 Q35.5 51 28 49')):
+    icon(_id, f'Medal {_n}', [
+        E('r', pa('M19 5 L29 5 L37 28 L28 32 Z')),
+        E('r2', pa('M45 5 L35 5 L27 28 L36 32 Z')),
+        E('a2', ci(32, 42, 15)),
+        E('a', ci(32, 42, 11)),
+        E('k', pa(_digit), sw=2.8),
+    ], a=dict(a=_col, r='#3d6fc0', r2='#2a4f90'))
+icon('title', 'Tytuł', [
+    E('r', pa('M25 33 L17 57 L25 53 L29 60 L35 37 Z')),
+    E('r', pa('M39 33 L47 57 L39 53 L35 60 L29 37 Z')),
+    E('a', star(32, 25, 20, 15, n=12)),
+    E('m', ci(32, 25, 11)),
+    E('a', star(32, 25, 8, 3.4)),
+], a=dict(r='#3d6fc0'))
+icon('surrender', 'Poddaj się', [
+    E('s', pa('M15 6 L15 59'), sw=4.2),
+    E('a', ci(15, 6, 3.6)),
+    E('m', pa('M18 10 Q29 5 38 11 Q46 17 55 11 L55 37 Q46 43 38 37 Q29 31 18 36 Z')),
+], a=dict(m='#fbf6ea', s='#8a6240'))
+icon('freeze', 'Zamrożenie', [
+    E('m', rr(11, 11, 42, 42, 9)),
+    E('f', pa('M32 18 L32 46 M19.9 25 L44.1 39 M19.9 39 L44.1 25'), sw=3.2),
+    E('f', pa('M28 20 L32 24 L36 20 M28 44 L32 40 L36 44'), sw=2.2),
+    E('kl', pa('M16 22 Q16 16 22 16'), sw=2.4),
+], a=dict(m='#a8d8f2', f='#3a6fa8'))
+icon('cue_run', 'Uciekaj', [
+    E('a', pa('M4 30 L16 30 M2 38 L13 38 M6 46 L15 46'), sw=3),
+    E('m', pa('M36 19 L29 35'), sw=7),
+    E('m', pa('M34 23 L45 29 M34 23 L23 27'), sw=5),
+    E('m', pa('M29 35 L40 45 L37 57 M29 35 L22 46 L12 48'), sw=6),
+    E('m', ci(39, 10, 6.5)),
+], a=dict(a='#f6a836'))
+icon('cue_together', 'Razem', [
+    E('a', ci(32, 33, 25), sw=4),
+] + bust(19, 20, 5.5, 8, 46, 's') + bust(45, 20, 5.5, 8, 46, 's') + bust(32, 16, 7, 11, 52, 'm'), a=dict(a='#f0c04a'))
+icon('fishing', 'Wędka', [
+    E('k', pa('M49 9 L53 32'), sw=1.8),
+    E('w', pa('M8 57 L49 9'), sw=4.6),
+    E('s', ci(19, 45, 5.5)),
+    E('r', ci(53, 29, 5)),
+    E('s', pa('M53 35 L53 46 Q53 54 45 51'), sw=3.4),
+], a=dict(w='#8a5a34', r='#d8453a'))
+R02B = ['crown', 'rest', 'search', 'streak', 'dice', 'gift', 'scroll', 'trash', 'book', 'notice', 'calendar', 'medal_1',
+        'medal_2', 'medal_3', 'title', 'surrender', 'freeze', 'cue_run', 'cue_together', 'fishing']
+
 # --- akcenty grup w stylu A (krytyk R01: jedna waga dla wszystkich; tu barwy grup i materiały) ---
 for _id in ('guild', 'party', 'friends', 'mail'): I[_id]['grp'] = 'social'
 ACC = dict(okno='#f0a836', social='#8fb4e6', akcja='#e5604c')
@@ -522,7 +642,7 @@ ORDER = ['inventory', 'skills', 'quests', 'map', 'character', 'guild', 'party', 
          'attack', 'jump', 'st_new', 'st_wait', 'st_locked', 'st_warn', 'st_info',
          'settings', 'chat'] + [k for k in I if k.startswith(('sk_', 'it_'))] + [
     k for k in I if k.startswith(('md_', 'crest_'))] + ['hunt', 'auto_potion', 'walk', 'guide', 'bloodmoon', 'achievements',
-    'wardrobe', 'emotes', 'vip', 'whatsnew', 'layout']
+    'wardrobe', 'emotes', 'vip', 'whatsnew', 'layout'] + R02B
 
 # --- palety ---
 def mix(c, t, k):

@@ -356,6 +356,11 @@ UPLOADED_ICONS = {
         "sk_arrow", "sk_curse", "sk_fire", "sk_heal", "sk_ice", "sk_lightning", "sk_poison", "sk_shield", "sk_slash",
         "sk_whirl", "skills", "sprint", None, None, None, None, None, None],
     2: ["st_info", "st_locked", "st_new", "st_wait", "st_warn", "target", "vip", "walk", "wardrobe", "whatsnew"],
+    # 3: waiting for the owner's upload (R02 ikony), fixed like an uploaded sheet: new icons (R02b emoji -> ikony,
+    # 2026-12-16) go on ui_hudicons_04.png and later, so this picture never changes under the owner's hands
+    3: ["achievements", "auto_potion", "bloodmoon", "crest_animal", "crest_beast", "crest_dragon", "crest_elemental",
+        "crest_humanoid", "crest_undead", "emotes", "guide", "hunt", "layout", "md_arena", "md_boss", "md_event",
+        "md_moon", "md_quests", "md_timers", "md_tourney", "menu"],
 }
 
 

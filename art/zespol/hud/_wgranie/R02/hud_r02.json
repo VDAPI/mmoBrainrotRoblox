@@ -248,6 +248,20 @@
    "x": 256,
    "y": 0
   },
+  "hudicons/book": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 0,
+   "y": 0
+  },
+  "hudicons/calendar": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 128,
+   "y": 0
+  },
   "hudicons/character": {
    "file": "ui_hudicons_01.png",
    "h": 128,
@@ -304,6 +318,34 @@
    "x": 0,
    "y": 128
   },
+  "hudicons/crown": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 256,
+   "y": 0
+  },
+  "hudicons/cue_run": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 384,
+   "y": 0
+  },
+  "hudicons/cue_together": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 512,
+   "y": 0
+  },
+  "hudicons/dice": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 640,
+   "y": 0
+  },
   "hudicons/drawer": {
    "file": "ui_hudicons_01.png",
    "h": 128,
@@ -318,12 +360,33 @@
    "x": 128,
    "y": 128
   },
+  "hudicons/fishing": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 768,
+   "y": 0
+  },
+  "hudicons/freeze": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 896,
+   "y": 0
+  },
   "hudicons/friends": {
    "file": "ui_hudicons_01.png",
    "h": 128,
    "w": 128,
    "x": 768,
    "y": 0
+  },
+  "hudicons/gift": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 0,
+   "y": 128
   },
   "hudicons/guide": {
    "file": "ui_hudicons_03.png",
@@ -500,6 +563,27 @@
    "x": 384,
    "y": 256
   },
+  "hudicons/medal_1": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 128,
+   "y": 128
+  },
+  "hudicons/medal_2": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 256,
+   "y": 128
+  },
+  "hudicons/medal_3": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 384,
+   "y": 128
+  },
   "hudicons/menu": {
    "file": "ui_hudicons_03.png",
    "h": 128,
@@ -520,6 +604,13 @@
    "w": 128,
    "x": 0,
    "y": 384
+  },
+  "hudicons/notice": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 512,
+   "y": 128
   },
   "hudicons/party": {
    "file": "ui_hudicons_01.png",
@@ -555,6 +646,27 @@
    "w": 128,
    "x": 640,
    "y": 384
+  },
+  "hudicons/rest": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 640,
+   "y": 128
+  },
+  "hudicons/scroll": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 768,
+   "y": 128
+  },
+  "hudicons/search": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 896,
+   "y": 128
   },
   "hudicons/season": {
    "file": "ui_hudicons_01.png",
@@ -689,12 +801,40 @@
    "x": 512,
    "y": 0
   },
+  "hudicons/streak": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 0,
+   "y": 256
+  },
+  "hudicons/surrender": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 128,
+   "y": 256
+  },
   "hudicons/target": {
    "file": "ui_hudicons_02.png",
    "h": 128,
    "w": 128,
    "x": 640,
    "y": 0
+  },
+  "hudicons/title": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 256,
+   "y": 256
+  },
+  "hudicons/trash": {
+   "file": "ui_hudicons_04.png",
+   "h": 128,
+   "w": 128,
+   "x": 384,
+   "y": 256
   },
   "hudicons/vip": {
    "file": "ui_hudicons_02.png",
@@ -745,6 +885,10 @@
   "ui_hudicons_03.png": {
    "atlas": "hudicons",
    "hash": "b97e2aac154b"
+  },
+  "ui_hudicons_04.png": {
+   "atlas": "hudicons",
+   "hash": "37102a2c47c8"
   }
  },
  "singles": {
