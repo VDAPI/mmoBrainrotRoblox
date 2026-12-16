@@ -43,3 +43,19 @@ co 0.6), podest licytacji (walec 3.8). Dach, attyka, iglice, kramy i chorągwie:
 ## DECYZJE / SESJE (krótko)
 - 2026-12-16 R05 miasto.sukiennice: hala kupiecka z domem aukcyjnym zastępuje generatorową `hala`; dwa warianty bryły
   (A attyka z czterema wieżyczkami, B wieża zegarowa nad krytym przejściem) do wyboru przez właściciela.
+
+## vB03 (`VER=03 build.py B` -> `vB03.glb`, 24 828 trójkątów, 62 siatki, 8 PointLight) - zmiany względem vB02
+A (`vA01`) i B v02 zostają bez zmian (skrypt odtwarza je z tą samą liczbą trójkątów: 24 986 / 24 918).
+- Obrys B szerszy: arkady 3 studa dalej (zewnętrzne lico y +-19.8, cokół y -20.2..20.2), przejście w arkadzie 6.1
+  studa od lady kramu do filara. Razem z schodami ok. 82 x 61 (środkowe schody do y +-30.3, wschodnie biegi do +-21).
+- Nowe siatki: `ciosy*__Limestone`, `ciosy_dol*__Limestone`, `fugi_ciosow__Limestone`, `sadza_jasna__Limestone`,
+  `sadza_ciemna__Limestone` (licowanie z fugami, pojedyncze płaszczyzny 0.08 przed murem: CanCollide false, kolizję
+  dają ściany), `wiazania__Wood` (więźba nawy), `markiza_*__Fabric` (8 markiz), `kotara__Fabric`.
+  `dach_strop__WoodPlanks` to teraz także spód całego dachu (deskowanie widziane z nawy); jeśli dach znika po wejściu,
+  znika i ono (nawa jest wysoka, więc lepiej, żeby dach Sukiennic w ogóle nie znikał).
+- Licytatorka Selma: podest ma teraz 2.4 wysokości: model (-12, 0, 2.4) -> świat (8, -14), twarzą na zachód; wejście
+  schodami od zachodu (4 stopnie po 0.6). Kolizja podestu: ośmiokąt r 4.4 do 0.8, r 4.0 do 1.6, r 3.6 do 2.4, schody.
+- Światła (układ modelu x, y, z): 1 (-39, 0, 7.8), 2 (-20, -15.4, 6.4), 3 (16, -15.4, 6.4), 4 (-20, 15.4, 6.4),
+  5 żyrandol nad podestem (-12, 0, 10.7), 6 (-24, 0, 13.0), 7 (24, 0, 13.0), 8 dzwon w latarni wieży (0, 0, 46.1).
+- Wieża wyższa o 2.5 (gałka iglicy ok. 71 nad posadzką nawy), dach główny ciągły (kalenica 32) z dwoma schodkowymi
+  szczytami poprzecznymi nad środkowym przejściem.

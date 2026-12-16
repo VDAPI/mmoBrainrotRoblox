@@ -21,6 +21,11 @@ python3 build.py A            -> vA01.glb + triangle count
 python3 build.py A render N   -> also renders shot N (1..4) to vA01_N.png
 VER=02 python3 build.py B     -> vB02.glb (v02 fixes after the self-review: lit glass in the gable rose and windows,
                                  shallower arcade stalls for a 3-stud walk, worn stone dado on the end walls)
+VER=03 python3 build.py B     -> vB03.glb (critic notes: coursed ashlar with joints, soot bands and a dark interior
+                                 dado; arcade axis 3 studs out for a 6-stud walk; 8 striped cloth awnings and crates at
+                                 the west portal; dark trusses, fixed crossing arches, tower walls start at the ceiling,
+                                 continuous roof with stepped cross gables over the middle passage; a taller auction
+                                 podium with balusters, curtain and canopy, and an 8-flame chandelier over it)
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
@@ -30,6 +35,7 @@ VAR = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('A', 'B') else 'A'
 VERSION = 'v%s%s' % (VAR, os.environ.get('VER', '01'))
 A = VAR == 'A'
 FIX = int(os.environ.get('VER', '01')) >= 2   # v02 fixes (self-review after v01), v01 stays reproducible
+V3 = (not A) and int(os.environ.get('VER', '01')) >= 3   # B v03: critic notes (A stays as it was for comparison)
 rnd = random.Random(7)
 
 for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
@@ -113,6 +119,23 @@ mat('Ember', '#FF7A30', 'zar__Neon', 0.5, 0.0, '#FF7A30', 1.6)
 mat('Dial', '#E9D6A8', 'tarcza__Neon', 0.5, 0.0, '#FFD08A', 0.9)
 mat('Void', '#120F0D', 'cien__SmoothPlastic', 1.0)
 mat('Slab', '#7A7670', 'posadzka__Slate', 0.9)
+# v03: coursed ashlar (three tones), joints, soot and the dark interior dado; dark truss timber; striped cloth awnings
+mat('AshA', '#BEB5A5', 'ciosy_jasne__Limestone', 0.9)
+mat('AshB', '#AEA597', 'ciosy__Limestone', 0.9)
+mat('AshC', '#9F968A', 'ciosy_ciemne__Limestone', 0.92)
+mat('Joint', '#6E675E', 'fugi_ciosow__Limestone', 0.97)
+mat('AshD1', '#8C8478', 'ciosy_dol__Limestone', 0.94)
+mat('AshD2', '#7A7268', 'ciosy_dol_ciemne__Limestone', 0.95)
+mat('Grime', '#6A6259', 'sadza_jasna__Limestone', 0.98)
+mat('Grime2', '#554E47', 'sadza_ciemna__Limestone', 1.0)
+mat('Truss', '#4A3426', 'wiazania__Wood', 0.86)
+mat('AwnR1', '#9A3A2C', 'markiza_czerwona__Fabric', 0.95)
+mat('AwnR2', '#742A22', 'markiza_czerwona_ciemna__Fabric', 0.95)
+mat('AwnO1', '#B98C3A', 'markiza_ochra__Fabric', 0.95)
+mat('AwnO2', '#8E6A2A', 'markiza_ochra_ciemna__Fabric', 0.95)
+mat('AwnG1', '#557A3E', 'markiza_zielona__Fabric', 0.95)
+mat('AwnG2', '#3D5A2E', 'markiza_zielona_ciemna__Fabric', 0.95)
+mat('Curtain', '#6E2A2C', 'kotara__Fabric', 0.96)
 mat('SlabL', '#94908A', 'posadzka_jasna__Slate', 0.88)
 
 
@@ -250,6 +273,83 @@ def shell(M, u0, u1, v0, v1, z0, z1, m, top=True, sides=True):
         bm.faces.new((p[2], p[1], p[5], p[6]))
 
 
+FIXN = []   # (face, intended normal): single-sided quads whose orientation recalc_face_normals cannot know
+
+
+def fq(M, u0, u1, z0, z1, v, m):
+    """Single front-facing quad in frame M (u along, at v out, z up), facing +v."""
+    bm = bmf(m)
+    f = bm.faces.new([bm.verts.new(M @ Vector((u, v, z))) for (u, z) in ((u0, z0), (u0, z1), (u1, z1), (u1, z0))])
+    FIXN.append((m, f, (M.to_3x3() @ Vector((0, 1, 0))).normalized()))
+
+
+def side_q(M, u, v0, v1, z0, z1, dirn):
+    """Single quad across the wall at u (v0..v1), facing dirn * t: the visible return of a corner stone."""
+    bm = bmf('LimeL')
+    f = bm.faces.new([bm.verts.new(M @ Vector((u, v, z))) for (v, z) in ((v0, z0), (v1, z0), (v1, z1), (v0, z1))])
+    FIXN.append(('LimeL', f, (M.to_3x3() @ Vector((dirn, 0, 0))).normalized()))
+
+
+def ashlar(M, u0, u1, z0, z1, holes=(), v=0.0, row=1.2, blk=(2.4, 4.0), seed=0, grime=(), quoin=(False, False),
+           dark=0.0, backing=True):
+    """Coursed ashlar on a wall face: a joint-coloured backing, then rows of block faces (3 tones) 0.08 proud with
+    0.1 joints, staggered. grime = [(za, zb, dark_edge 'lo'|'hi')] soot bands; dark = height of the darker dado
+    (two tones down); quoin = long/short corner stones at u0 / u1."""
+    r = random.Random(seed)
+    if backing:
+        zs = sorted({z0, z1} | {h[2] for h in holes if z0 < h[2] < z1} | {h[3] for h in holes if z0 < h[3] < z1})
+        for za, zb in zip(zs, zs[1:]):
+            for s0, s1 in free_spans(u0, u1, holes, za, zb):
+                if s1 - s0 > 0.05:
+                    fq(M, s0, s1, za, zb, v + 0.02, 'Joint')
+    n = max(1, int(round((z1 - z0) / row)))
+    rh = (z1 - z0) / n
+    for i in range(n):
+        za, zb = z0 + i * rh, z0 + (i + 1) * rh
+        zc = (za + zb) / 2
+        p_g, deep = 0.0, False
+        for (ga, gb, edge) in grime:
+            if ga <= zc <= gb:
+                t = (zc - ga) / max(0.01, gb - ga)
+                t = t if edge == 'lo' else 1.0 - t
+                p_g = max(p_g, 0.9 - 0.75 * t)
+                deep = deep or t < 0.35
+        for s0, s1 in free_spans(u0, u1, holes, za, zb):
+            if s1 - s0 < 0.3:
+                continue
+            if quoin[1] and abs(s1 - u1) < 1e-6:
+                ql = 2.4 if i % 2 else 1.4
+                fq(M, s1 - ql + 0.05, s1, za + 0.05, zb - 0.05, v + 0.18, 'LimeL')
+                side_q(M, s1, v, v + 0.18, za + 0.05, zb - 0.05, 1)
+                s1 -= ql
+            u = s0
+            first = True
+            while u < s1 - 0.05:
+                if first and quoin[0] and abs(s0 - u0) < 1e-6:
+                    L, m = (1.4 if i % 2 else 2.4), 'LimeL'
+                    e = min(u + L, s1)
+                    fq(M, u, e - 0.05, za + 0.05, zb - 0.05, v + 0.18, m)
+                    side_q(M, u, v, v + 0.18, za + 0.05, zb - 0.05, -1)
+                    u, first = e, False
+                    continue
+                L = r.uniform(*blk) * (0.55 if first and i % 2 else 1.0)
+                first = False
+                e = min(u + L, s1)
+                if s1 - e < blk[0] * 0.45:
+                    e = s1
+                q = r.random()
+                if zc < dark:
+                    m = 'AshD2' if q < 0.45 else 'AshD1'
+                    if r.random() < p_g * 0.6:
+                        m = 'Grime'
+                elif r.random() < p_g:
+                    m = 'Grime2' if deep and q < 0.5 else 'Grime'
+                else:
+                    m = 'AshA' if q < 0.3 else ('AshC' if q < 0.55 else 'AshB')
+                fq(M, u + 0.05, e - 0.05, za + 0.05, zb - 0.05, v + 0.08, m)
+                u = e
+
+
 def quad(x0, x1, y0, y1, z, m):
     bm = bmf(m)
     bm.faces.new([bm.verts.new((x, y, z)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
@@ -326,13 +426,15 @@ def sec(name):
 HX = 36.0          # core half length (x)
 HY = 11.0          # core outer half width (y); inner face 9.8
 IY = 9.8
-AY = 16.8          # arcade outer face
+AY = 19.8 if V3 else 16.8   # arcade outer face (v03: 3 studs out, the walk is 6+ studs past the stalls)
+WALK_Y = (11.0 + 1.3 + AY - 1.4) / 2          # middle of the arcade walk (between the stalls and the piers)
 PX = [-36.0 + 8.0 * k for k in range(10)]   # arcade pier centres
 BAYS = [-32.0 + 8.0 * k for k in range(9)]  # bay centres
 SPRING = 5.4 if A else 4.8                   # arcade arch spring
 AW = 6.0                                     # arcade opening
 ATOP = 10.8 if A else 9.4                    # arcade cornice / ceiling
 WALL_TOP = 19.0 if A else 16.0               # core wall top (A: under the attic)
+PORTAL_W, PORTAL_SP = 7.0, 6.8               # middle / east portal width and arch spring
 
 
 def gz(x, y):
@@ -414,10 +516,12 @@ def plinth_face(M, L, gl, seed, size=(5.4, 1.6)):
 PL = 37.2
 for s in (-1, 1):
     M = frame((-PL, s * (AY + 0.4), 0), (1, 0, 0), (0, s, 0))
-    plinth_face(M, 2 * PL, lambda u, s=s: gz(-PL + u, s * (AY + 0.4)), 11 + s)
+    plinth_face(M, 2 * PL, lambda u, s=s: gz(-PL + u, s * (AY + 0.4)), 11 + s,
+                size=(7.6, 1.6) if (V3 and s > 0) else (5.4, 1.6))
 for s in (-1, 1):
     M = frame((s * PL, -(AY + 0.4), 0), (0, 1, 0), (s, 0, 0))
-    plinth_face(M, 2 * (AY + 0.4), lambda u, s=s: gz(s * PL, -(AY + 0.4) + u), 21 + s)
+    plinth_face(M, 2 * (AY + 0.4), lambda u, s=s: gz(s * PL, -(AY + 0.4) + u), 21 + s,
+                size=(7.6, 1.6) if (V3 and s > 0) else (5.4, 1.6))
 sec('plinth')
 
 # ------------------------------------------------------------------------------------------------ stairs
@@ -451,7 +555,7 @@ for s in (-1, 1):
     zb_ = gz(0, s * (AY + 9.5))
     end = steps_run(-3.8, 3.8, s * (AY + 0.4), s, 0.0, zb_, 1.0)
     for sx in (-1, 1):  # cheek walls with a coping
-        n = 6
+        n = 3 if (V3 and s > 0) else 6
         for k in range(n):
             ya = s * (AY + 0.4) + s * (end - s * (AY + 0.4)) * s * k / n
             yb = s * (AY + 0.4) + s * (end - s * (AY + 0.4)) * s * (k + 1) / n
@@ -496,7 +600,8 @@ LANTERNS = []
 def hang_lantern(x, y, ztop, drop=1.4):
     shell(frame((x, y, 0), (1, 0, 0), (0, -1, 0)), -0.05, 0.05, -0.05, 0.05, ztop - drop, ztop, 'Metal', top=False)
     z = ztop - drop
-    bb(x - 0.4, x + 0.4, y - 0.4, y + 0.4, z - 0.14, z, 'Metal')
+    if not V3:
+        bb(x - 0.4, x + 0.4, y - 0.4, y + 0.4, z - 0.14, z, 'Metal')
     bb(x - 0.3, x + 0.3, y - 0.3, y + 0.3, z - 0.95, z - 0.14, 'Glow')
     LANTERNS.append((x, y, z - 0.5))
 
@@ -505,7 +610,7 @@ def balustrade(M, u0, u1, z0, v=0.0):
     """Stone balustrade between piers: rail, balusters, plinth."""
     wb(M, u0, u1, v - 0.35, v + 0.35, z0, z0 + 0.3, 'StoneM')
     wb(M, u0 - 0.05, u1 + 0.05, v - 0.45, v + 0.45, z0 + 1.15, z0 + 1.4, 'LimeL')
-    n = int((u1 - u0) / 1.0)
+    n = int((u1 - u0) / (1.3 if V3 else 1.0))
     for k in range(n):
         u = u0 + (u1 - u0) * (k + 0.5) / n
         cyl((0, 0, 0), 0.22, 0.85, 'Lime', seg=4, r2=0.14, M=M @ T(u, v, z0 + 0.3) @ Rz(math.pi / 4))
@@ -520,7 +625,7 @@ def arcade_side(s):
         w = AW + (0.6 if mid else 0.0)
         sp = SPRING + (1.2 if mid and A else (0.9 if mid else 0.0))
         arch_fill(M, xb, w, sp, ATOP, -depth, 'Lime', y0=0.0)
-        voussoirs(M, xb, w, sp, 0.85, 0.25, 0.0, n=5)
+        voussoirs(M, xb, w, sp, 0.85, 0.25, 0.0, n=3 if (V3 and s > 0) else 5)
         # balustrade or open where it steps down to the square
         drop = -gz(xb, s * AY)
         if not mid and drop > 1.3:
@@ -539,10 +644,14 @@ def arcade_side(s):
         wb(M, xp - pw / 2 - 0.2, xp + pw / 2 + 0.2, -depth - 0.15, 0.3, zi - 0.4, zi, 'LimeL')
         zz = zi - 0.4 - 2.3
         c = 0
-        while zz < zi - 0.6:
+        while zz < zi - 0.6 and not (V3 and s > 0):
             h = min(1.15, zi - 0.4 - zz)
-            shell(M, xp - pw / 2 + (0.0 if c % 2 else 0.25), xp + pw / 2 - (0.25 if c % 2 else 0.0), 0.0, 0.16,
-               zz + 0.06, zz + h - 0.06, 'LimeL' if c % 2 else 'Lime')
+            if V3:
+                fq(M, xp - pw / 2 + (0.0 if c % 2 else 0.25), xp + pw / 2 - (0.25 if c % 2 else 0.0), zz + 0.06,
+                   zz + h - 0.06, 0.16, 'LimeL' if c % 2 else 'Lime')
+            else:
+                shell(M, xp - pw / 2 + (0.0 if c % 2 else 0.25), xp + pw / 2 - (0.25 if c % 2 else 0.0), 0.0, 0.16,
+                      zz + 0.06, zz + h - 0.06, 'LimeL' if c % 2 else 'Lime')
             zz += h
             c += 1
     # cornice + string course
@@ -552,20 +661,34 @@ def arcade_side(s):
     bb(-37.2, 37.2, s * HY, s * (AY - 1.4), -0.4, 0.02, 'Slab')
     yc0, yc1 = sorted((s * HY, s * (AY - depth)))
     bb(-37.2, 37.2, yc0, yc1, ATOP - 0.35, ATOP - 0.1, 'PlankD')
-    for xp in PX:
+    for i_, xp in enumerate(PX):
+        if V3 and s > 0 and i_ % 2:
+            continue
         bb(xp - 0.25, xp + 0.25, yc0, yc1, ATOP - 0.85, ATOP - 0.35, 'Wood')
     for xb in BAYS:
-        if abs(xb) > 1:
-            hang_lantern(xb, s * (AY - 2.6), ATOP - 0.85, 1.2)
+        if abs(xb) > 1 and not (V3 and s > 0 and int(xb) % 16 == 0):
+            hang_lantern(xb, s * (WALK_Y if V3 else AY - 2.6), ATOP - 0.85, 1.2)
+    if V3:
+        # nave wall facing the arcade walk: coursed ashlar, soot above the floor and under the arcade ceiling
+        Mw = frame((0, s * HY, 0), (1, 0, 0), (0, s, 0))
+        holes = [(-PORTAL_W / 2 - 0.9, PORTAL_W / 2 + 0.9, 0.0, ATOP)]
+        if s < 0:
+            holes.append((-34.8, -29.2, 0.0, 4.8))   # letter wall
+        ashlar(Mw, -37.2, 37.2, 0.0, ATOP - 0.35, holes, blk=(2.6, 4.2) if s < 0 else (4.4, 6.4), seed=300 + s,
+               grime=((0.0, 2.2, 'lo'), (ATOP - 2.4, ATOP - 0.35, 'hi')))
     # end arches (arcade ends at x = +-37)
     for e in (-1, 1):
         Mend = frame((e * 37.2, s * HY, 0), (0, s, 0), (e, 0, 0))
-        w = 3.6
-        cu = (AY - HY) / 2 - 0.2
+        w = 5.0 if V3 else 3.6
+        cu = (AY - HY) / 2 + (0.3 if V3 else -0.2)
+        if V3:
+            ashlar(Mend, 0.0, AY - HY, 0.0, ATOP - 0.15, [(cu - w / 2 - 0.75, cu + w / 2 + 0.75, 0.0, SPRING - 0.6 + w / 2 + 0.75)],
+                   blk=(2.2, 3.4), seed=320 + e * 3 + s, grime=((0.0, 2.2, 'lo'), (ATOP - 2.2, ATOP - 0.15, 'hi')),
+                   quoin=(False, True) if s * e != 0 else (False, False))
         arch_fill(Mend, cu, w, SPRING - 0.6, ATOP, -1.0, 'Lime', y0=0.0)
         wb(Mend, 0.0, cu - w / 2, -1.0, 0.0, 0.0, SPRING - 0.6, 'Lime')
         wb(Mend, cu + w / 2, AY - HY, -1.0, 0.0, 0.0, SPRING - 0.6, 'Lime')
-        voussoirs(Mend, cu, w, SPRING - 0.6, 0.7, 0.22, 0.0, n=5)
+        voussoirs(Mend, cu, w, SPRING - 0.6, 0.7, 0.22, 0.0, n=3 if V3 else 5)
         wb(Mend, -0.2, AY - HY + 0.2, -1.1, 0.45, ATOP - 0.15, ATOP + 0.45, 'LimeL')
         if -gz(e * 37.2, s * 14) > 1.3 and e > 0:
             balustrade(Mend, cu - w / 2, cu + w / 2, 0.0, v=-0.5)
@@ -659,6 +782,12 @@ def letter_wall(xb, s):
         for j in range(3):
             cx = x0 + 0.6 + i * 1.0
             cz = 1.1 + j * 1.05
+            if V3:
+                Ml = frame((0, yw, 0), (1, 0, 0), (0, s, 0))
+                fq(Ml, cx - 0.33, cx + 0.33, cz - 0.3, cz + 0.3, 0.82, 'Void')
+                if (i * 7 + j * 3) % 3:
+                    fq(Ml, cx - 0.25, cx + 0.2, cz - 0.27, cz - 0.05, 0.86, 'Paper')
+                continue
             bb(cx - 0.33, cx + 0.33, yw + s * 0.78, yw + s * 0.84, cz - 0.3, cz + 0.3, 'Void')
             if (i * 7 + j * 3) % 3:
                 bb(cx - 0.25, cx + 0.2, yw + s * 0.7, yw + s * 0.86, cz - 0.27, cz - 0.05, 'Paper')
@@ -675,7 +804,9 @@ for s in (-1, 1):
         if s == -1 and xb < -30:
             letter_wall(xb, s)
             continue
-        if s == 1 and abs(xb) != 24:
+        if s == 1 and (xb != -24 if V3 else abs(xb) != 24):
+            continue
+        if V3 and s == -1 and xb in (8.0, 16.0, 32.0):
             continue
         arcade_stall(xb, s, seed)
 sec('arcade stalls')
@@ -695,8 +826,6 @@ def window(M, u, sill, w, h, v0=0.0, rich=True):
     for e in (-1, 1):
         wb(M, u + e * (w / 2 + 0.2) - 0.2, u + e * (w / 2 + 0.2) + 0.2, v0 - 0.2, v0 + 0.15, sill, sp, 'LimeL')
 
-
-PORTAL_W, PORTAL_SP = 7.0, 6.8
 
 
 def portal(M, u, w, sp, wall_d, deep=1.0, lamp=True, rich=True):
@@ -952,8 +1081,15 @@ if A:
     sec('roof A')
 else:
     # -------- B: wings under a catslide roof with dormers, stepped gables, central clock tower
-    RIDGE = 31.0
+    RIDGE = 32.0 if V3 else 31.0
     EAVE_Y, EAVE_Z = AY + 0.6, 14.4
+    SL = (RIDGE - EAVE_Z) / EAVE_Y           # main roof slope
+    XR, CW = 25.5, 7.3                       # v03 cross gable over the middle passage: ridge height, half width
+    CP = (XR - EAVE_Z) / CW
+
+    def xv(y):
+        """Valley between the main roof and the cross-gable roof: half width of the cut at |y|."""
+        return max(0.0, (XR - RIDGE + SL * abs(y)) / CP)
 
     def roof_z(y):
         return RIDGE - (RIDGE - EAVE_Z) * abs(y) / EAVE_Y
@@ -972,7 +1108,9 @@ else:
         wb(Mo, -37.3, 37.3, -1.0, 0.25, EAVE_Z - 0.5, EAVE_Z, 'Wood')
         for k in range(37):
             u = -36.0 + k * 2.0
-            if s > 0 and k % 2:
+            if (s > 0 and (k % 2 or V3)) or (V3 and k % 2):
+                continue
+            if V3 and abs(u) < CW + 0.3:   # behind the cross gable
                 continue
             shell(Mo, u - 0.22, u + 0.22, 0.0, 0.22, ATOP + 0.95, EAVE_Z - 0.5, 'Wood', top=False)
         for k, xb in enumerate(BAYS):
@@ -981,7 +1119,10 @@ else:
             for e in (-1, 1):
                 xx = xb + e * 2.0
                 shell(Mo, xx - 0.75, xx + 0.75, 0.0, 0.08, ATOP + 1.7, ATOP + 3.5, 'Glow' if (k + e) % 3 else 'Void', top=False, sides=False)
-                if s < 0:
+                if s < 0 and V3:
+                    fq(Mo, xx - 0.07, xx + 0.07, ATOP + 1.7, ATOP + 3.5, 0.16, 'Wood')
+                    fq(Mo, xx - 0.95, xx + 0.95, ATOP + 1.5, ATOP + 1.75, 0.3, 'Wood')
+                elif s < 0:
                     shell(Mo, xx - 0.06, xx + 0.06, 0.08, 0.2, ATOP + 1.7, ATOP + 3.5, 'Wood', top=False)
                     shell(Mo, xx - 0.95, xx + 0.95, 0.0, 0.4, ATOP + 1.55, ATOP + 1.75, 'Wood')
             # braces
@@ -989,11 +1130,44 @@ else:
                 beam(Mo @ Vector((xb + e * 4.0, 0.12, ATOP + 0.95)), Mo @ Vector((xb + e * 3.0, 0.12, EAVE_Z - 0.5)),
                      0.3, 0.3, 'Wood', up=(0, s, 0))
         # brackets under the eaves
-        for xp in PX:
+        for xp in (PX if not (V3 and s > 0) else ()):
+            if V3 and abs(xp) < CW:
+                continue
             beam(Mo @ Vector((xp, 0.0, EAVE_Z - 1.6)), Mo @ Vector((xp, 0.9, EAVE_Z - 0.1)), 0.35, 0.35, 'Wood',
                  up=(1, 0, 0))
     # catslide roof over nave + arcades (two wings, broken by the tower), slate rows with eave overhang
-    for s in (-1, 1):
+    def roof_row(p, k):
+        bm = bmf('Roof' if k % 2 else 'RoofB')
+        off = Vector((0, 0, 0.25))
+        vs = [bm.verts.new(q) for q in p] + [bm.verts.new(q + off) for q in p]
+        bm.faces.new((vs[4], vs[5], vs[6], vs[7]))
+        bm.faces.new((vs[0], vs[1], vs[5], vs[4]))
+        bc = bmf('RoofCeil')   # underside seen from the nave: dark boarding
+        f = bc.faces.new([bc.verts.new(q) for q in p])
+        FIXN.append(('RoofCeil', f, Vector((0, 0, -1))))
+
+    for s in ((-1, 1) if V3 else ()):
+        n = 14
+        for k in range(n):
+            y_a = s * (EAVE_Y + 0.8 - (EAVE_Y + 0.8) * k / n)
+            y_b = s * (EAVE_Y + 0.8 - (EAVE_Y + 0.8) * (k + 1.25) / n)
+            za, zb = roof_z(y_a) - (0.6 if k == 0 else 0.0), roof_z(y_b)
+            ca, cb = xv(y_a), xv(y_b)
+            if ca <= 0 and cb <= 0:
+                roof_row([Vector((-37.0, y_a, za)), Vector((37.0, y_a, za)), Vector((37.0, y_b, zb)), Vector((-37.0, y_b, zb))], k)
+            else:   # cut along the valleys of the cross gable
+                roof_row([Vector((-37.0, y_a, za)), Vector((-ca, y_a, za)), Vector((-cb, y_b, zb)), Vector((-37.0, y_b, zb))], k)
+                roof_row([Vector((ca, y_a, za)), Vector((37.0, y_a, za)), Vector((37.0, y_b, zb)), Vector((cb, y_b, zb))], k)
+        bb(-37.0, 37.0, -0.5, 0.5, RIDGE - 0.1, RIDGE + 0.55, 'RoofEdge') if s > 0 else None
+        # cross-gable roof: two triangular planes from the ridge down to the valleys, ridge cap
+        yr, yg = (RIDGE - XR) / SL, AY - 0.6
+        for e in (-1, 1):
+            p = [Vector((0, s * yr, XR)), Vector((0, s * yg, XR)), Vector((e * xv(yg), s * yg, roof_z(yg)))]
+            for mname, off in (('RoofB', 0.25), ('RoofCeil', 0.0)):
+                bm = bmf(mname)
+                bm.faces.new([bm.verts.new(q + Vector((0, 0, off))) for q in p])
+        bb(-0.45, 0.45, *sorted((s * yr, s * yg)), XR - 0.1, XR + 0.5, 'RoofEdge')
+    for s in ((-1, 1) if not V3 else ()):
         for (xa, xb_) in ((-37.0, -7.0), (7.0, 37.0)):
             n = 14
             for k in range(n):
@@ -1010,11 +1184,23 @@ else:
             bb(xa, xb_, -0.5, 0.5, RIDGE - 0.1, RIDGE + 0.55, 'RoofEdge')
     # dormers (3 per wing per side)
     for s in (-1, 1):
-        for xd in ((-28.0, -16.0, 16.0, 28.0) if s < 0 else (-22.0, 22.0)):
-            yf = s * 12.6
-            zb_ = roof_z(12.6)
+        for xd in ((-28.0, -16.0, 16.0, 28.0) if s < 0 else (() if V3 else (-22.0, 22.0))):
+            ydm = 14.6 if V3 else 12.6
+            yf = s * ydm
+            zb_ = roof_z(ydm)
             Md = frame((xd, yf, 0), (1, 0, 0), (0, s, 0))
-            wb(Md, -1.7, 1.7, -3.6, 0.0, zb_ - 0.5, zb_ + 3.6, 'Plaster')
+            if V3:
+                # front wall only, cheeks follow the roof: nothing hangs below the roof into the nave
+                dback = 3.9 / SL
+                wb(Md, -1.7, 1.7, -0.6, 0.0, zb_ - 0.5, zb_ + 3.6, 'Plaster')
+                for e in (-1, 1):
+                    bm = bmf('Plaster')
+                    q = [Md @ Vector((e * 1.6, 0.0, zb_ - 0.3)), Md @ Vector((e * 1.6, 0.0, zb_ + 3.6)),
+                         Md @ Vector((e * 1.6, -dback, zb_ + 3.6))]
+                    f = bm.faces.new([bm.verts.new(v_) for v_ in q])
+                    FIXN.append(('Plaster', f, Md.to_3x3() @ Vector((e, 0, 0))))
+            else:
+                wb(Md, -1.7, 1.7, -3.6, 0.0, zb_ - 0.5, zb_ + 3.6, 'Plaster')
             wb(Md, -1.85, -1.45, -0.1, 0.2, zb_ - 0.2, zb_ + 3.6, 'Wood')
             wb(Md, 1.45, 1.85, -0.1, 0.2, zb_ - 0.2, zb_ + 3.6, 'Wood')
             wb(Md, -1.0, 1.0, 0.0, 0.1, zb_ + 0.6, zb_ + 3.0, 'Glow')
@@ -1026,8 +1212,9 @@ else:
                 # roof planes of the dormer
                 p0 = Md @ Vector((e * 2.3, 0.4, zb_ + 3.5))
                 p1 = Md @ Vector((0, 0.4, zb_ + 5.4))
-                p2 = Md @ Vector((0, -4.5, zb_ + 5.4))
-                p3 = Md @ Vector((e * 2.3, -4.5, zb_ + 3.5))
+                dd = 5.4 / SL if V3 else 4.5
+                p2 = Md @ Vector((0, -dd, zb_ + 5.4))
+                p3 = Md @ Vector((e * 2.3, -dd, zb_ + 3.5))
                 bm = bmf('RoofB')
                 off = Vector((0, 0, 0.25))
                 vs = [bm.verts.new(q) for q in (p0, p1, p2, p3)] + [bm.verts.new(q + off) for q in (p0, p1, p2, p3)]
@@ -1037,16 +1224,66 @@ else:
             prism([(-1.7, zb_ + 3.6), (1.7, zb_ + 3.6), (0.0, zb_ + 5.2)], 0.3, 'Plaster', Md, y0=-0.3)
             shell(Md, -0.12, 0.12, 0.0, 0.22, zb_ + 3.6, zb_ + 5.1, 'Wood', top=False)
     sec('core B walls, roof, dormers')
+
+    def copings(M, steps, pin):
+        """Coping slabs on each step of a stepped gable; pin(u) -> pinnacle on that step or not."""
+        for i in range(0, len(steps) - 1, 2):
+            u, z = steps[i + 1]
+            u0 = steps[i + 2][0] if i + 2 < len(steps) else 0.0
+            for sg in (-1, 1):
+                lo, hi = sorted((sg * u0, sg * (u + 0.2)))
+                wb(M, lo, hi, -1.35, 0.35, z, z + 0.35, 'LimeL')
+                if pin(u):
+                    pinnacle(M, sg * (u - 0.4), z + 0.35, 0.85, 2.4, v=-0.5)
+
+    def gable_ashlar(M, steps, z_base, holes, seed, blk=(2.2, 3.6)):
+        """Ashlar on a stepped gable face, one run per step level (rows fit the step heights), soot under copings."""
+        levels = [(steps[0][0], z_base, steps[0][1])] + [(steps[i][0], steps[i][1], steps[i + 1][1])
+                                                          for i in range(1, len(steps) - 1, 2)]
+        for j, (u, za, zb) in enumerate(levels):
+            if zb - za < 0.6:
+                continue
+            ashlar(M, -u, u, za, zb, holes, blk=blk, seed=seed + j, quoin=(True, True),
+                   grime=((zb - 1.3, zb, 'hi'),), row=(zb - za) / max(1, round((zb - za) / 1.2)))
+
+    if V3:
+        # stepped cross gables over the middle passage (they close the old gap in the roof beside the tower)
+        CG = [(CW, EAVE_Z), (5.4, EAVE_Z), (5.4, 18.1), (3.5, 18.1), (3.5, 21.6), (1.6, 21.6), (1.6, 26.4), (0.0, 26.4)]
+        for s in (-1, 1):
+            Mg = frame((0, s * AY, 0), (1, 0, 0), (0, s, 0))
+            poly = [(-CW, ATOP + 0.45), (CW, ATOP + 0.45)] + CG + [(-u, z) for (u, z) in reversed(CG)][1:]
+            prism(poly, 1.2, 'Lime', Mg, y0=-1.2)
+            copings(Mg, CG, (lambda u: 3.0 < u < 6.0) if s < 0 else (lambda u: False))
+            wb(Mg, -2.0, 2.0, -1.35, 0.35, 26.4, 26.8, 'LimeL')
+            pinnacle(Mg, 0.0, 26.8, 1.1, 3.2, v=-0.5, gold=s < 0)
+            wb(Mg, -CW - 0.3, CW + 0.3, -1.3, 0.45, ATOP + 0.45, ATOP + 0.85, 'LimeL')
+            if s < 0:
+                sun_disc(Mg, 0.0, 19.8, 1.6, v=0.1)
+                for u in (-3.6, 3.6):
+                    window(Mg, u, 10.9, 1.6, 2.8, v0=0.65, rich=False)
+                holes = [(-2.5, 2.5, 18.0, 21.6), (-5.1, -2.1, 10.5, 14.0), (2.1, 5.1, 10.5, 14.0)]
+            else:
+                window(Mg, 0.0, 14.8, 2.0, 3.2, v0=0.65, rich=False)
+                holes = [(-1.7, 1.7, 14.4, 18.3)]
+            gable_ashlar(Mg, CG, ATOP + 0.85, holes, 400 + s * 10, blk=(2.0, 3.2) if s < 0 else (3.0, 4.4))
+        sec('B cross gables')
     # stepped gables at both ends (cover nave + arcades), portal, windows, pinnacles on the steps
     for e in (-1, 1):
         M = frame((e * 37.2, 0, 0), (0, e, 0), (e, 0, 0))
         w_ = PORTAL_W + (1.0 if e < 0 else 0.0)
         steps = [(17.4, 14.4), (14.6, 14.4), (14.6, 17.6), (11.8, 17.6), (11.8, 20.8), (9.0, 20.8), (9.0, 24.0),
                  (6.2, 24.0), (6.2, 27.2), (3.4, 27.2), (3.4, 30.4), (0.0, 30.4)]
+        if V3:   # wider arcades: five 3.4 steps of 3.7 rise, every step clears the roof behind it
+            steps = [(EAVE_Y, EAVE_Z)]
+            for k in range(5):
+                u, z = EAVE_Y - 3.4 * (k + 1), EAVE_Z + 3.7 * (k + 1)
+                steps += [(u, steps[-1][1]), (u, z)]
+            steps += [(0.0, steps[-1][1])]
+        GTOP = steps[-1][1]
         outline = [(-u, z) for (u, z) in steps] + [(u, z) for (u, z) in reversed(steps)]
         # gable above the arcade cornice level
         gpts = [(17.4, ATOP + 0.45)] + [(u, z) for (u, z) in reversed(steps)][::1]
-        poly = [(-17.4, ATOP + 0.45), (17.4, ATOP + 0.45)] + steps + [(-u, z) for (u, z) in reversed(steps)][1:]
+        poly = [(-EAVE_Y, ATOP + 0.45), (EAVE_Y, ATOP + 0.45)] + steps + [(-u, z) for (u, z) in reversed(steps)][1:]
         prism(poly, 1.2, 'Lime', M, y0=-1.2)
         for (u, z) in steps[1::2]:
             for sg in (-1, 1):
@@ -1057,25 +1294,34 @@ else:
             for sg in (-1, 1):
                 lo, hi = sorted((sg * u0, sg * (u + 0.2)))
                 wb(M, lo, hi, -1.35, 0.35, z, z + 0.35, 'LimeL')
-                if u > 3 and (e < 0 or u < 10):
+                if u > (5 if V3 else 3) and (e < 0 or u < 10):
                     pinnacle(M, sg * (u - 0.4), z + 0.35, 0.85, 2.4, v=-0.5)
-        wb(M, -3.6, 3.6, -1.35, 0.35, 30.4, 30.8, 'LimeL')
-        pinnacle(M, 0.0, 30.8, 1.2, 3.6, v=-0.5, gold=True)
+        wb(M, -3.6, 3.6, -1.35, 0.35, GTOP, GTOP + 0.4, 'LimeL')
+        pinnacle(M, 0.0, GTOP + 0.4, 1.2, 3.6, v=-0.5, gold=True)
         # lower end wall of the nave with portal + upper windows + round window in the gable
         holes = [(-w_ / 2, w_ / 2, 0.0, PORTAL_SP + w_ / 2 + 0.3)]
         Mi = frame((e * (HX + 1.2), 0, 0), (0, e, 0), (e, 0, 0))
-        wall(Mi, -HY, HY, -1.2, 0.0, 0.0, ATOP + 0.45, holes, 'Lime', dado=(2.4, 'StoneM') if FIX else None)
+        wall(Mi, -HY, HY, -1.2, 0.0, 0.0, ATOP + 0.45, holes, 'Lime', dado=(2.4, 'StoneM') if FIX and not V3 else None)
         arch_fill(Mi, 0.0, w_, PORTAL_SP, PORTAL_SP + w_ / 2 + 0.3, -1.2, 'Lime', y0=0.0)
         portal(Mi, 0.0, w_, PORTAL_SP, 1.2, deep=1.0 if e < 0 else 0.6, lamp=e < 0, rich=e < 0)
+        RZ, TWZ, EWZ = (22.6, 28.0, 20.0) if V3 else (22.0, 26.0, 19.6)
         for u in (-7.5, 7.5):
-            window(M, u, ATOP + 2.0, 2.2, 3.8, v0=0.65 if FIX else 0.0)
+            window(M, u, ATOP + 2.0, 2.2, 3.8, v0=0.65 if FIX else 0.0, rich=not (V3 and e > 0))
         if e < 0:
-            rose(M, 0.0, 22.0, 2.4, v=0.6 if FIX else 0.0)
+            rose(M, 0.0, RZ, 2.4, v=0.6 if FIX else 0.0)
         else:
-            window(M, 0.0, 19.6, 2.4, 4.4, v0=0.65 if FIX else 0.0)
+            window(M, 0.0, EWZ, 2.4, 4.4, v0=0.65 if FIX else 0.0)
         if not (FIX and e > 0):
-            window(M, 0.0, 26.0, 1.5, 2.4, v0=0.65 if FIX else 0.0)
-        wb(M, -17.4, 17.4, -1.3, 0.4, ATOP - 0.15, ATOP + 0.45, 'LimeL')
+            window(M, 0.0, TWZ, 1.5, 2.4, v0=0.65 if FIX else 0.0)
+        wb(M, -EAVE_Y, EAVE_Y, -1.3, 0.4, ATOP - 0.15, ATOP + 0.45, 'LimeL')
+        if V3:
+            gh = [(u - 1.75, u + 1.75, ATOP + 1.6, ATOP + 6.4) for u in (-7.5, 7.5)]
+            gh += [(-3.3, 3.3, RZ - 3.3, RZ + 3.3), (-1.3, 1.3, TWZ - 0.4, TWZ + 2.9)] if e < 0 else \
+                  [(-1.9, 1.9, EWZ - 0.4, EWZ + 5.0)]
+            gable_ashlar(M, steps, ATOP + 0.45, gh, 500 + e * 20, blk=(2.2, 3.6) if e < 0 else (3.2, 4.8))
+            pw = w_ / 2 + 1.3
+            ashlar(Mi, -HY, HY, 0.0, ATOP - 0.15, [(-pw, pw, 0.0, ATOP)], blk=(2.0, 3.2), seed=520 + e,
+                   grime=((0.0, 2.2, 'lo'), (ATOP - 2.2, ATOP - 0.15, 'hi')))
         zf = PORTAL_SP + w_ / 2 + 1.6
         wb(Mi, -3.4, 3.4, 0.0, 0.5, zf - 0.55, zf + 0.55, 'LimeD')
         wb(Mi, -0.12, 0.12, 0.5, 0.75, zf - 0.45, zf + 0.45, 'Gold')
@@ -1083,7 +1329,7 @@ else:
         for e2 in (-1, 1):
             cyl((0, 0, 0), 0.45, 0.15, 'Gold', seg=8, M=Mi @ T(e2 * 1.4, 0.65, zf - 0.32))
         # quoins on the gable corners
-        for sg in (-1, 1):
+        for sg in ((-1, 1) if not V3 else ()):
             zz = 0.0
             c = 0
             while zz < ATOP - 0.4:
@@ -1093,39 +1339,53 @@ else:
     sec('B gables')
     # gables of the wing roofs against the tower faces are hidden by the tower; tower:
     TW = 7.0
-    TB, TT = 14.0, 40.0
+    TB, TT = 14.0, (42.5 if V3 else 40.0)
+    # v03: the arch must stay under its wall top (it used to poke through as stray planes), the shaft starts on the
+    # crossing ceiling instead of hanging 3 studs below it, windows / string courses / clocks clear the higher roof
+    TSP = (TB + 3.0 - (IY - 0.1) - 1.1) if V3 else 8.6
+    TZ0 = TB + 3.0 if V3 else TB
+    WZ0, WZ1, SCZ, CZ = (27.6, 32.2, (26.8, 33.4), 37.6) if V3 else (24.0, 28.6, (22.0, 30.0), 34.8)
     for e in (-1, 1):  # transverse arches inside the crossing carrying the tower
         Mx = frame((e * TW, -IY, 0), (0, 1, 0), (e, 0, 0))
-        arch_fill(Mx, IY, 2 * IY - 0.2, 8.6, TB + 3.0, -1.6, 'Lime', y0=0.8)
-        voussoirs(Mx, IY, 2 * IY - 0.2, 8.6, 1.0, 0.2, 0.8, n=9)
+        arch_fill(Mx, IY, 2 * IY - 0.2, TSP, TB + 3.0, -1.6, 'Lime', y0=0.8)
+        voussoirs(Mx, IY, 2 * IY - 0.2, TSP, 1.0, 0.2, 0.8, n=7 if V3 else 9)
     bb(-TW, TW, -IY, IY, TB + 2.6, TB + 3.0, 'RoofCeil')
     for k in range(6):
-        bb(-TW, TW, -IY + 1.6 + k * 3.3 - 0.3, -IY + 1.6 + k * 3.3 + 0.3, TB + 2.0, TB + 2.6, 'Wood')
+        bb(-TW, TW, -IY + 1.6 + k * 3.3 - 0.3, -IY + 1.6 + k * 3.3 + 0.3, TB + 2.0, TB + 2.6, 'Truss' if V3 else 'Wood')
     # shaft
     for (o, t, n, L) in (((-TW, -TW, 0), (1, 0, 0), (0, -1, 0), 2 * TW), ((TW, -TW, 0), (0, 1, 0), (1, 0, 0), 2 * TW),
                          ((TW, TW, 0), (-1, 0, 0), (0, 1, 0), 2 * TW), ((-TW, TW, 0), (0, -1, 0), (-1, 0, 0), 2 * TW)):
         M = frame(o, t, n)
-        holes = [(TW - 1.6, TW - 0.4, 24.0, 28.6), (TW + 0.4, TW + 1.6, 24.0, 28.6)]
-        wall(M, 0.0, L, -1.2, 0.0, TB, TT, holes, 'Lime')
-        for u in (TW - 1.0, TW + 1.0):
-            wb(M, u - 0.6, u + 0.6, -0.9, -0.75, 24.0, 28.6, 'Glow')
-            arch_fill(M, u, 1.2, 28.0, 28.6, -1.2, 'Lime', y0=0.0, seg=4)
-        wb(M, TW - 2.0, TW + 2.0, -0.2, 0.4, 23.6, 24.0, 'LimeL')
-        wb(M, TW - 0.15, TW + 0.15, -0.2, 0.15, 24.0, 28.6, 'LimeL')
+        hid = V3 and abs(n[0]) > 0.5   # v03: the east / west faces are inside the main roof up to the ridge
+        holes = [(TW - 1.6, TW - 0.4, WZ0, WZ1), (TW + 0.4, TW + 1.6, WZ0, WZ1)] if not hid else []
+        wall(M, 0.0, L, -1.2, 0.0, TZ0, TT, holes, 'Lime')
+        for u in ((TW - 1.0, TW + 1.0) if not hid else ()):
+            wb(M, u - 0.6, u + 0.6, -0.9, -0.75, WZ0, WZ1, 'Glow')
+            arch_fill(M, u, 1.2, WZ1 - 0.6, WZ1, -1.2, 'Lime', y0=0.0, seg=4)
+        if not hid:
+            wb(M, TW - 2.0, TW + 2.0, -0.2, 0.4, WZ0 - 0.4, WZ0, 'LimeL')
+            wb(M, TW - 0.15, TW + 0.15, -0.2, 0.15, WZ0, WZ1, 'LimeL')
         # string courses
-        for zz in (22.0, 30.0):
+        for zz in SCZ:
             wb(M, -0.3, L + 0.3, -0.2, 0.4, zz, zz + 0.45, 'LimeL')
+        if V3:   # ashlar with long/short quoins at the corner this face owns
+            TBK = (3.4, 5.0) if n[1] > 0 else (2.2, 3.4)
+            if not hid:
+                ashlar(M, 0.0, L, SCZ[0] + 0.45, SCZ[1], [(TW - 2.1, TW + 2.1, WZ0 - 0.5, WZ1 + 0.3)], blk=TBK,
+                       seed=600 + int(o[0] * 3 + o[1]), quoin=(True, False), row=(SCZ[1] - SCZ[0] - 0.45) / 5)
+            ashlar(M, 0.0, L, SCZ[1] + 0.45, TT - 0.9, [(TW - 3.4, TW + 3.4, CZ - 3.3, CZ + 3.3)], blk=TBK,
+                   seed=640 + int(o[0] * 3 + o[1]), quoin=(True, False), grime=((TT - 2.6, TT - 0.9, 'hi'),))
         # quoins
         zz = TB + 3.0
         c = 0
-        while zz < TT - 0.6:
+        while zz < TT - 0.6 and not V3:
             shell(M, 0.0 - 0.05, (1.4 if c % 2 else 0.9), 0.0, 0.2, zz + 0.06, zz + 1.1, 'LimeL')
             zz += 1.16
             c += 1
         # clock face (lit dial, iron numerals, gilded hands)
-        cz = 34.8
-        cyl((0, 0, 0), 3.2, 0.45, 'LimeD', seg=16, M=M @ T(TW, 0.0, cz) @ Rx(-math.pi / 2))
-        cyl((0, 0, 0), 2.75, 0.6, 'Dial', seg=16, M=M @ T(TW, 0.0, cz) @ Rx(-math.pi / 2))
+        cz = CZ
+        cyl((0, 0, 0), 3.2, 0.45, 'LimeD', seg=12 if V3 else 16, M=M @ T(TW, 0.0, cz) @ Rx(-math.pi / 2))
+        cyl((0, 0, 0), 2.75, 0.6, 'Dial', seg=12 if V3 else 16, M=M @ T(TW, 0.0, cz) @ Rx(-math.pi / 2))
         for k in range(12):
             a = 2 * math.pi * k / 12
             L2 = 0.55 if k % 3 == 0 else 0.3
@@ -1137,6 +1397,8 @@ else:
         # corbel table + crenellated parapet
         for k in range(7):
             u = 1.0 + k * 2.0
+            if V3 and k % 3 == 1:
+                continue
             shell(M, u - 0.35, u + 0.35, 0.0, 0.9, TT - 0.9, TT, 'LimeL', top=False)
         wb(M, -0.9, L + 0.9, -0.2, 0.95, TT, TT + 0.5, 'LimeL')
         wb(M, -0.9, L + 0.9, 0.35, 0.95, TT + 0.5, TT + 1.6, 'Lime')
@@ -1151,12 +1413,13 @@ else:
     for ex in (-1, 1):
         for ey in (-1, 1):
             cx, cy = ex * (TW + 0.5), ey * (TW + 0.5)
-            cyl((cx, cy, TT - 2.5), 0.4, 2.5, 'LimeL', seg=8, r2=1.3)
-            cyl((cx, cy, TT), 1.35, 3.4, 'Lime', seg=8)
+            BS = 6 if V3 else 8
+            cyl((cx, cy, TT - 2.5), 0.4, 2.5, 'LimeL', seg=BS, r2=1.3)
+            cyl((cx, cy, TT), 1.35, 3.4, 'Lime', seg=BS)
             if ey < 0:
                 box((cx + ex * 1.0, cy + ey * 1.0, TT + 1.9), (0.3, 0.3, 1.0), 'Glow', rz=math.pi / 4)
-            cyl((cx, cy, TT + 3.4), 1.6, 0.3, 'SpireEdge', seg=8)
-            cyl((cx, cy, TT + 3.7), 1.5, 4.0, 'Spire', seg=8, r2=0.1)
+            cyl((cx, cy, TT + 3.4), 1.6, 0.3, 'SpireEdge', seg=BS)
+            cyl((cx, cy, TT + 3.7), 1.5, 4.0, 'Spire', seg=BS, r2=0.1)
             ball((cx, cy, TT + 7.8), 0.25, 'Gold', u=6, v=4)
     # open octagonal belfry with the auction bell, then the spire
     BZ = TT + 0.5
@@ -1204,22 +1467,32 @@ TIE_Z = (WALL_TOP - 0.8) if A else 17.6
 for xp in PX[1:-1]:
     if not A and abs(xp) < TW + 1:
         continue
-    bb(xp - 0.4, xp + 0.4, -IY, IY, TIE_Z - 0.9, TIE_Z, 'Wood')
+    TM = 'Truss' if V3 else 'Wood'
+    bb(xp - 0.4, xp + 0.4, -IY, IY, TIE_Z - 0.9, TIE_Z, TM)
     for e in (-1, 1):
-        beam((xp, e * IY, TIE_Z - 3.0), (xp, e * (IY - 2.2), TIE_Z - 0.9), 0.4, 0.4, 'Wood', up=(1, 0, 0))
+        beam((xp, e * IY, TIE_Z - 3.0), (xp, e * (IY - 2.2), TIE_Z - 0.9), 0.4, 0.4, TM, up=(1, 0, 0))
         bb(xp - 0.6, xp + 0.6, e * IY - 0.0, e * (IY - 0.5), TIE_Z - 3.6, TIE_Z - 2.9, 'LimeL')
+        if V3:   # principal rafter under the roof boarding, king post: a readable dark truss
+            beam((xp, e * (IY - 0.3), roof_z(IY - 0.3) - 0.45), (xp, 0.0, RIDGE - 0.45), 0.45, 0.5, TM, up=(1, 0, 0))
+    if V3:
+        bb(xp - 0.22, xp + 0.22, -0.22, 0.22, TIE_Z, RIDGE - 0.6, TM)
     if A:
         beam((xp, -IY + 0.5, TIE_Z), (xp, 0, 27.0), 0.45, 0.45, 'WoodD', up=(1, 0, 0))
         beam((xp, IY - 0.5, TIE_Z), (xp, 0, 27.0), 0.45, 0.45, 'WoodD', up=(1, 0, 0))
         bb(xp - 0.2, xp + 0.2, -0.2, 0.2, TIE_Z, 27.0, 'WoodD')
 # dark stone dado along the nave walls (reads as wear at the stalls)
-for s in (-1, 1):
+for s in ((-1, 1) if not V3 else ()):
     shell(frame((0, s * IY, 0), (1, 0, 0), (0, -s, 0)), -HX + 0.2, -PORTAL_W / 2, 0.0, 0.15, 0.0, 2.4, 'StoneM', sides=False)
     shell(frame((0, s * IY, 0), (1, 0, 0), (0, -s, 0)), PORTAL_W / 2, HX - 0.2, 0.0, 0.15, 0.0, 2.4, 'StoneM', sides=False)
 # inner plaster and pilasters
 for s in (-1, 1):
     for xp in PX[1:-1]:
         shell(frame((xp, s * IY, 0), (1, 0, 0), (0, -s, 0)), -0.6, 0.6, 0.0, 0.45, 0.0, TIE_Z - 3.6, 'LimeL')
+    if V3:   # inner ashlar: the lower 2.4 two tones darker (wear at the stalls), plain plaster-dark band above 13
+        Mn = frame((0, s * IY, 0), (1, 0, 0), (0, -s, 0))
+        holes = [(xp - 0.62, xp + 0.62, 0.0, 14.5) for xp in PX[1:-1]] + [(-PORTAL_W / 2 - 0.9, PORTAL_W / 2 + 0.9, 0.0, 11.6)]
+        ashlar(Mn, -HX + 0.2, HX - 0.2, 0.0, 10.8 if s < 0 else 8.4, holes, blk=(3.4, 5.0) if s < 0 else (4.2, 6.0), seed=700 + s,
+               dark=2.4, row=1.2)
 BANNERS = [('Navy', 'coin'), ('Ox', 'key'), ('Teal', 'star'), ('Ochre', 'leaf'), ('Moss2', 'coin'), ('Navy', 'star')]
 
 
@@ -1256,7 +1529,7 @@ bi = 0
 for xp in PX[1:-1]:
     if not A and abs(xp) < TW + 1:
         continue
-    if abs(xp) < 1:
+    if abs(xp) < 1 or (V3 and (abs(xp + 12.0) < 0.1 or abs(abs(xp) - 20.0) < 0.1)):   # v03: chandeliers hang here
         continue
     for e in (-1, 1):
         mcol, sign = BANNERS[bi % len(BANNERS)]
@@ -1301,17 +1574,71 @@ for s in (-1, 1):
     for xb in BAYS:
         if abs(xb) < 9 or (s > 0 and int(xb) % 16 == 0) or (s < 0 and int(xb) % 16 != 0):
             continue
+        if V3 and ((s < 0 and xb == -16.0) or (s > 0 and xb == 24.0)):   # room for the podium / north budget
+            continue
         nseed += 1
         nave_stall(xb, s, nseed)
 sec('nave stalls')
 
 # auction podium (Selma): octagonal platform, steps, railing, lectern with gavel, brass bell on a gallows, board
 PODX = 0.0 if A else -12.0
-PODZ = 1.35
-cyl((PODX, 0, 0.0), 3.8, 0.45, 'StoneM', seg=8)
-cyl((PODX, 0, 0.45), 3.4, 0.45, 'StoneL', seg=8)
-cyl((PODX, 0, 0.9), 3.0, 0.45, 'Plank', seg=8)
-for k in range(8):
+PODZ = 2.4 if V3 else 1.35
+
+
+def oct_slab(cx, cy, r, z0, z1, m):
+    """Octagonal slab with flat faces towards the axes (west face square to the portal): top + 8 sides."""
+    bm = bmf(m)
+    a = [math.pi / 8 + k * math.pi / 4 for k in range(8)]
+    lo = [bm.verts.new((cx + r * math.cos(t), cy + r * math.sin(t), z0)) for t in a]
+    hi = [bm.verts.new((cx + r * math.cos(t), cy + r * math.sin(t), z1)) for t in a]
+    bm.faces.new(hi)
+    for k in range(8):
+        j = (k + 1) % 8
+        bm.faces.new((lo[k], lo[j], hi[j], hi[k]))
+
+
+if V3:
+    # v03: a stage 2.4 high that reads from the west portal: three stone/oak tiers, a west stair, oak balustrade with
+    # turned balusters, a red curtain on a gilded rod behind Selma, a canopy hung from the truss, an 8-flame chandelier
+    for (r_, z0, m_) in ((4.4, 0.0, 'StoneM'), (4.0, 0.8, 'StoneL'), (3.6, 1.6, 'Plank')):
+        oct_slab(PODX, 0.0, r_, z0, z0 + 0.8, m_)
+    oct_slab(PODX, 0.0, 3.75, 2.3, 2.45, 'WoodL')   # oak nosing on the stage edge
+    for k in range(4):   # west stair, 4 x 0.6
+        bb(PODX - 3.2 - 0.9 * (4 - k), PODX - 3.0, -1.3, 1.3, 0.0, 0.6 * (k + 1), 'StoneL' if k % 2 else 'StoneM')
+    RP = 3.45
+    va = [math.pi / 8 + k * math.pi / 4 for k in range(8)]
+    vp = [(PODX + RP * math.cos(t), RP * math.sin(t)) for t in va]
+    for k in range(8):
+        x_, y_ = vp[k]
+        bb(x_ - 0.17, x_ + 0.17, y_ - 0.17, y_ + 0.17, PODZ, PODZ + 1.45, 'Wood')
+        j = (k + 1) % 8
+        if k == 3:   # open towards the west stair
+            continue
+        (x2, y2) = vp[j]
+        beam((x_, y_, PODZ + 1.28), (x2, y2, PODZ + 1.28), 0.2, 0.16, 'Wood')
+        for t in (0.33, 0.67):
+            cyl((x_ + (x2 - x_) * t, y_ + (y2 - y_) * t, PODZ), 0.12, 1.2, 'WoodL', seg=4, r2=0.07, R=Rz(math.pi / 4))
+    # curtain on a rod behind Selma
+    KX = PODX + 3.0
+    for e in (-1, 1):
+        cyl((KX, e * 2.5, PODZ), 0.2, 6.3, 'Wood', seg=6)
+        cyl((KX, e * 2.5, PODZ + 6.3), 0.32, 0.5, 'Gold', seg=4, r2=0.0, R=Rz(math.pi / 4))
+    beam((KX, -2.8, PODZ + 6.0), (KX, 2.8, PODZ + 6.0), 0.16, 0.16, 'Gold')
+    sheet(lambda u, v: Vector((KX - 0.25 + 0.22 * math.sin(u * math.pi * 7) * (0.4 + v), (u - 0.5) * 4.7,
+                               PODZ + 5.9 - v * 5.8)), 7, 2, 0.08, 'Curtain')
+    # canopy (tester) from the rod forward over the lectern, front valance with a gold rod, chains to the truss
+    sheet(lambda u, v: Vector((KX - v * 2.7, (u - 0.5) * 5.2, PODZ + 6.15 - v * 0.55 - 0.18 * math.sin(math.pi * u))),
+          3, 2, 0.08, 'Curtain')
+    sheet(lambda u, v: Vector((KX - 2.75, (u - 0.5) * 5.2, PODZ + 5.65 - v * (0.45 + 0.18 * (math.sin(u * math.pi * 6) > 0)))),
+          6, 1, 0.06, 'Ox')
+    beam((KX - 2.8, -2.7, PODZ + 5.62), (KX - 2.8, 2.7, PODZ + 5.62), 0.12, 0.12, 'Gold')
+    for e in (-1, 1):
+        beam((KX - 2.8, e * 2.6, PODZ + 5.6), (PODX, e * 0.4, TIE_Z - 0.9), 0.08, 0.08, 'Metal')
+else:
+    cyl((PODX, 0, 0.0), 3.8, 0.45, 'StoneM', seg=8)
+    cyl((PODX, 0, 0.45), 3.4, 0.45, 'StoneL', seg=8)
+    cyl((PODX, 0, 0.9), 3.0, 0.45, 'Plank', seg=8)
+for k in range(8 if not V3 else 0):
     a = 2 * math.pi * k / 8 + math.pi / 8
     if abs(math.cos(a) + 1) < 0.3:   # opening towards the west (the portal and the spawn)
         continue
@@ -1350,6 +1677,12 @@ for i in range(5):
             continue
         yy = ABY - 2.6 + i * 1.3 + prr.uniform(-0.1, 0.1)
         zz = 2.0 + j * 1.15 + prr.uniform(-0.1, 0.1)
+        if V3:
+            Mb = frame((abx - 0.15, 0, 0), (0, -1, 0), (-1, 0, 0))
+            fq(Mb, -yy - 0.47, -yy + 0.47, zz + prr.uniform(-0.05, 0.05), zz + 0.9, 0.05, 'Paper')
+            if (i + j) % 2 == 0:
+                fq(Mb, -yy - 0.1, -yy + 0.1, zz + 0.05, zz + 0.25, 0.1, 'Wax')
+            continue
         box((abx - 0.2, yy, zz + 0.45), (0.05, 0.95, 0.9), 'Paper', R=Rx(prr.uniform(-0.08, 0.08)))
         if (i + j) % 2 == 0:
             box((abx - 0.24, yy, zz + 0.15), (0.05, 0.2, 0.2), 'Wax')
@@ -1369,21 +1702,37 @@ crate(PODX - 4.4, -2.6, 0.0, 1.2, 1.2, 1.1, rz=-0.3)
 cyl((0, 0, 0), 0.45, 4.2, 'Ox', seg=8, R=Ry(math.pi / 2) @ T(0, 0, -2.1), M=T(PODX - 2.0, 6.6, 0.45))
 cyl((0, 0, 0), 0.47, 0.2, 'Ochre', seg=8, R=Ry(math.pi / 2) @ T(0, 0, -0.1), M=T(PODX - 4.0, 6.6, 0.45))
 cyl((PODX + 2.6, 6.8, 0.0), 0.45, 1.8, 'Teal', seg=8, r2=0.25)
-ball((PODX + 2.6, 6.8, 1.0), 0.6, 'Teal', sc=(1, 1, 0.8), u=8, v=5)
+ball((PODX + 2.6, 6.8, 1.0), 0.6, 'Teal', sc=(1, 1, 0.8), u=6 if V3 else 8, v=4 if V3 else 5)
 for k in range(3):
     ball((PODX - 5.2 + k * 0.6, -4.2 + k * 0.3, 0.45), 0.55, 'CanvasD', sc=(1, 1, 0.85), u=7, v=4)
 # iron chandeliers with candles
 CHAND = []
-for xc in ((-18.0, 18.0) if A else (-24.0, 24.0)):
+for xc in ((-18.0, 18.0) if A else ((-20.0, 20.0) if V3 else (-24.0, 24.0))):   # v03: hung from the trusses
     z = TIE_Z - 5.2
     beam((xc, 0, TIE_Z - 0.9), (xc, 0, z + 0.3), 0.1, 0.1, 'Metal')
     cyl((xc, 0, z), 2.0, 0.25, 'Metal', seg=10)
-    cyl((xc, 0, z), 1.6, 0.3, 'Wood', seg=10)
-    for k in range(6):
-        a = 2 * math.pi * k / 6
+    cyl((xc, 0, z), 1.6, 0.3, 'Wood', seg=10) if not V3 else None
+    nc = 5 if V3 else 6
+    for k in range(nc):
+        a = 2 * math.pi * k / nc
         box((xc + math.cos(a) * 1.8, math.sin(a) * 1.8, z + 0.5), (0.2, 0.2, 0.5), 'Paper')
         cyl((xc + math.cos(a) * 1.8, math.sin(a) * 1.8, z + 0.75), 0.13, 0.45, 'Flame', seg=4, r2=0.0)
     CHAND.append((xc, 0, z + 0.6))
+if V3:   # chandelier over the podium: iron ring, 8 candles (#FFB35C flames), hub and chain to the truss
+    xc, z = PODX, PODZ + 7.6
+    beam((xc, 0, TIE_Z - 0.9), (xc, 0, z + 1.6), 0.1, 0.1, 'Metal')
+    cyl((xc, 0, z + 0.2), 0.45, 1.4, 'Metal', seg=6, r2=0.12)
+    cyl((xc, 0, z - 0.5), 0.12, 0.7, 'Metal', seg=6, r2=0.45)
+    cyl((xc, 0, z), 2.1, 0.22, 'Metal', seg=12)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        beam((xc, 0, z + 1.4), (xc + math.cos(a) * 2.0, math.sin(a) * 2.0, z + 0.2), 0.08, 0.08, 'Metal')
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        cx_, cy_ = xc + math.cos(a) * 1.95, math.sin(a) * 1.95
+        box((cx_, cy_, z + 0.47), (0.22, 0.22, 0.5), 'Paper')
+        cyl((cx_, cy_, z + 0.72), 0.15, 0.5, 'Flame', seg=4, r2=0.0)
+    PODCH = (xc, 0.0, z + 0.7)
 sec('podium, board, goods, chandeliers')
 
 # ------------------------------------------------------------------------------------------------ square props
@@ -1410,6 +1759,46 @@ for k, (x, y) in enumerate(((48.0, -14.0), (49.5, -12.6))):
     cyl((x, y, z + 1.0), 0.63, 0.14, 'Metal', seg=6)
 sec('square props')
 
+
+def awning(M, uc, w, z_top, out, ca, cb):
+    """Cloth awning out of an arch: four stripes in two tones, scalloped valance, two iron stays to the wall."""
+    for k in range(3):
+        ua = uc - w / 2 + w * k / 3
+        ub = ua + w / 3
+        sheet(lambda u, v, ua=ua, ub=ub: M @ Vector((ua + u * (ub - ua), 0.1 + v * out, z_top - v * 1.1)), 1, 1, 0.07,
+              ca if k % 2 == 0 else cb)
+    sheet(lambda u, v: M @ Vector((uc - w / 2 + u * w, 0.12 + out, z_top - 1.1 - v * (0.32 + 0.2 * (round(u * 3) % 2)))),
+          3, 1, 0.06, ca)
+    for e in (-1, 1):
+        beam(M @ Vector((uc + e * (w / 2 - 0.1), 0.05, z_top + 1.1)), M @ Vector((uc + e * (w / 2 - 0.1), out, z_top - 1.0)),
+             0.08, 0.08, 'Metal')
+
+
+def barrel(x, y, z, r=0.62, h=1.45):
+    cyl((x, y, z), r, h, 'WoodL', seg=6)
+    cyl((x, y, z + h * 0.62), r + 0.04, 0.14, 'Metal', seg=6)
+
+
+if V3:
+    # market colour from outside: 6 awnings in the south bays, 2 over the east stair flights
+    Ms = frame((0, -AY, 0), (1, 0, 0), (0, -1, 0))
+    for xb, (ca, cb) in ((-24.0, ('AwnR1', 'AwnR2')), (-16.0, ('AwnO1', 'AwnO2')), (-8.0, ('AwnG1', 'AwnG2')),
+                         (8.0, ('AwnR1', 'AwnR2')), (16.0, ('AwnG1', 'AwnG2')), (24.0, ('AwnO1', 'AwnO2'))):
+        awning(Ms, xb, AW - 0.4, SPRING + 0.6, 1.8, ca, cb)
+    for s, (ca, cb) in ((-1, ('AwnG1', 'AwnG2')), (1, ('AwnR1', 'AwnR2'))):
+        Me_ = frame((37.2, s * HY, 0), (0, s, 0), (1, 0, 0))
+        awning(Me_, (AY - HY) / 2 + 0.3, 4.6, SPRING, 1.7, ca, cb)
+    # crates, barrels and sacks by the west portal (goods arriving from the spawn side)
+    for (x, y, w, d, h, m_, rz) in ((-38.5, -9.7, 1.4, 1.4, 1.3, 'Plank', 0.1), (-38.7, -11.4, 1.2, 1.2, 1.0, 'PlankD', -0.2),
+                                    (-38.6, 10.0, 1.3, 1.3, 1.2, 'Plank', -0.15)):
+        crate(x, y, gz(x, y) - 0.1, w, d, h, m_, rz=rz)
+    crate(-38.4, -9.7, gz(-38.5, -9.7) + 1.2, 1.0, 1.0, 0.8, 'PlankD', rz=0.45)
+    for (x, y) in ((-40.3, -10.2), (-40.7, -11.7), (-39.8, -12.9), (-40.2, 10.6)):
+        barrel(x, y, gz(x, y) - 0.1)
+    for k, (x, y) in enumerate(((-41.4, -9.4), (-41.9, -10.3))):
+        ball((x, y, gz(x, y) + 0.35), 0.55, 'CanvasD', sc=(1, 0.9, 0.8), u=5, v=4)
+    sec('awnings, west portal goods')
+
 # ------------------------------------------------------------------------------------------------ build objects
 finals = []
 for m, bm in BMS.items():
@@ -1418,6 +1807,9 @@ for m, bm in BMS.items():
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for (mm, f, nn) in FIXN:
+        if mm == m and f.is_valid and f.normal.dot(nn) < 0:
+            f.normal_flip()
     if MESH[m].startswith('x_'):
         for f in bm.faces:
             if f.normal.z < 0:
@@ -1461,10 +1853,10 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, VERSION + '.glb'), export_
 WARM = (1.0, 186 / 255, 110 / 255)
 GAME_LIGHTS = [
     ((-HX - 3.0, 0.0, PORTAL_SP + 1.0), 700.0, WARM),     # 1 west portal lanterns
-    ((-20.0, -(AY - 2.6), ATOP - 3.0), 600.0, WARM),      # 2 south arcade, west
-    ((16.0, -(AY - 2.6), ATOP - 3.0), 600.0, WARM),       # 3 south arcade, east
-    ((-4.0 if A else -20.0, AY - 2.6, ATOP - 3.0), 600.0, WARM),  # 4 north arcade
-    ((PODX, 0.0, PODZ + 5.0), 650.0, WARM),               # 5 auction podium
+    ((-20.0, -(WALK_Y if V3 else AY - 2.6), ATOP - 3.0), 600.0, WARM),      # 2 south arcade, west
+    ((16.0, -(WALK_Y if V3 else AY - 2.6), ATOP - 3.0), 600.0, WARM),       # 3 south arcade, east
+    ((-4.0 if A else -20.0, WALK_Y if V3 else AY - 2.6, ATOP - 3.0), 600.0, WARM),  # 4 north arcade
+    (PODCH if V3 else (PODX, 0.0, PODZ + 5.0), 650.0, WARM),   # 5 auction podium (v03: its chandelier)
     (CHAND[0], 700.0, WARM),                               # 6 chandelier west
     (CHAND[1], 700.0, WARM),                               # 7 chandelier east
     ((LX0 + 3.0, 0.0, zl + 2.5) if A else (0.0, 0.0, TT + 3.6), 900.0 if A else 1500.0,
@@ -1623,7 +2015,7 @@ def render_extras(shot):
         for k in range(3):
             cyl((x, y, z + hh * (0.18 + k * 0.24)), hh * (0.22 - k * 0.05), hh * 0.38, 'RPine', seg=7, r2=0.0)
     # scale figures (5.5 studs): one in front of the west steps, one on the podium, one in the south arcade
-    for (fx, fy, fz2) in ((-45.0, -3.0, gz(-45, -3)), (PODX + 0.0, 0.6, PODZ), (-14.0, -14.2, 0.0)):
+    for (fx, fy, fz2) in ((-45.0, -3.0, gz(-45, -3)), (PODX + 0.0, 0.6, PODZ), (-14.0, -WALK_Y if V3 else -14.2, 0.0)):
         bb(fx - 0.8, fx + 0.8, fy - 0.45, fy + 0.45, fz2, fz2 + 2.0, 'Teal')
         bb(fx - 0.9, fx + 0.9, fy - 0.5, fy + 0.5, fz2 + 2.0, fz2 + 3.9, 'Canvas')
         bb(fx - 0.5, fx + 0.5, fy - 0.5, fy + 0.5, fz2 + 3.9, fz2 + 4.9, 'RSkin')
@@ -1715,24 +2107,30 @@ def render(shot):
     for (loc, w, col) in GAME_LIGHTS:
         add_light(loc, w * IN, color=col, size=0.8)
     if shot in (3, 4):   # Roblox Lighting.Ambient stand-in indoors/under the arcade (render only)
-        add_light((PODX - 14.0, 0.0, 9.0) if shot == 3 else (-14.0, -14.0, 6.0), 300 * float(os.environ.get('AMB', '1.0')),
+        add_light((PODX - 14.0, 0.0, 9.0) if shot == 3 else (-14.0, -WALK_Y if V3 else -14.0, 6.0), 300 * float(os.environ.get('AMB', '1.0')),
                   color=(0.75, 0.78, 0.9), size=8.0)
     sc.view_settings.exposure = float(os.environ.get('EXPO', '0.4'))
     if shot == 1:      # from the spawn side, player eye height
         cam.location = (-70.0, -30.0, gz(-70, -30) + 5.5)
         target = Vector((-8.0, 0.0, 15.0 if A else 22.0))
         cam_d.lens = 19
+        if V3:   # a little further south: the west gable and the awnings of the south arcade together
+            cam.location, target = (-64.0, -50.0, gz(-64, -50) + 5.5), Vector((-6.0, -4.0, 18.5))
     elif shot == 2:    # 3/4 from above: silhouette
         cam.location = (-82.0, -104.0, 66.0)
         target = Vector((2.0, 0.0, 12.0 if A else 18.0))
         cam_d.lens = 27
     elif shot == 3:    # interior, eye height, looking east along the nave to the podium
         cam.location = (PODX - 17.0, -6.0, 5.5) if A else (-31.0, -6.0, 5.5)
-        target = Vector((PODX + 2.0, 0.5, 4.6))
+        target = Vector((PODX + 2.0, 0.5, 6.4 if V3 else 4.6))
         cam_d.lens = 17
+        if V3:   # from the west portal along the nave: the podium, its curtain and the chandelier
+            cam.location, target, cam_d.lens = (-34.0, 2.0, 5.5), Vector((-12.0, -0.5, 6.0)), 20
     else:              # under the south arcade
         cam.location = (-31.6, -14.4, 5.3) if not FIX else (-34.0, -15.0, 5.3)
         target = Vector((-21.0, -11.0, 3.0)) if not FIX else Vector((-19.0, -12.4, 2.8))
+        if V3:
+            cam.location, target = (-35.0, -WALK_Y - 1.6, 5.3), Vector((-19.0, -WALK_Y + 1.8, 3.4))
         cam_d.lens = 18
     if os.environ.get('CAM'):
         v = [float(t) for t in os.environ['CAM'].split(',')]
