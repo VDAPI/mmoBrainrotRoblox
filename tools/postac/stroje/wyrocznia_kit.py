@@ -59,10 +59,20 @@ def set_pose(body, name):
 
 
 CAPE_SWING = {"walk": 12.0, "run": 30.0}  # Wyrocznia: the long veils' bone (in game: Logic/ClothSway's pitch)
+# v4: a chain of bones (name, hinge, parent, {pose: pitch deg}); empty = the single bone "Cape" with CAPE_SWING
+CAPE_CHAIN = []
 
 
 def cape_swing(arm, name):
     """Wyrocznia: the bone "Cape" (a hinge across the shoulder blades) pitched back in the walk and the run."""
+    if CAPE_CHAIN:
+        for bn, _, _, sw in CAPE_CHAIN:
+            if bn in arm.pose.bones:
+                b = arm.data.bones[bn]
+                ax = (b.matrix_local.to_3x3().inverted() @ Vector((1, 0, 0))).normalized()
+                arm.pose.bones[bn].matrix_basis = Matrix.Rotation(math.radians(sw.get(name, 0.0)), 4, ax)
+        bpy.context.view_layer.update()
+        return
     if "Cape" not in arm.pose.bones or name not in CAPE_SWING:
         return
     b = arm.data.bones["Cape"]
@@ -77,11 +87,13 @@ def add_cape_bone(body, hinge):
     bpy.context.view_layer.objects.active = arm
     arm.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
-    eb = arm.data.edit_bones.new("Cape")
-    eb.head = hinge
-    eb.tail = hinge + Vector((0, 0, 0.3))
-    eb.align_roll(Vector((0, -1, 0)))
-    eb.parent = arm.data.edit_bones["UpperTorso"]
+    chain = CAPE_CHAIN or [("Cape", hinge, "UpperTorso", CAPE_SWING)]
+    for bn, h, parent, _ in chain:
+        eb = arm.data.edit_bones.new(bn)
+        eb.head = Vector(h)
+        eb.tail = Vector(h) + Vector((0, 0, 0.3))
+        eb.align_roll(Vector((0, -1, 0)))
+        eb.parent = arm.data.edit_bones[parent]
     bpy.ops.object.mode_set(mode="OBJECT")
     arm.select_set(False)
 

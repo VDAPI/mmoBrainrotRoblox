@@ -16,7 +16,9 @@ Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/wyrocznia.py --temp
   zostaje odkryta (czepiec odsunięty od głowy o 0.035).
 - L5_Ozdoby: naszyjniki z monet (3 rzędy: 7/9/11 monet), wisior-oko z 3 monetami, bransolety (3 na rękę), 2 pierścienie;
   wagi sztywne (UpperTorso / LowerArm / Hand), w grze mogą zostać w warstwie albo pójść jako akcesoria.
-- Razem 49 monet (ośmiokątne pryzmaty, wspólny prostokąt atlasu).
+- Monety (poprawione w v4, liczone narzędziem: `monety_razem` / `monety_wg_grup` w `vN_pomiary.json`): v2 – 49,
+  v3 – 84, v4 – 84 (sześcio- i ośmiokątne pryzmaty, wspólny prostokąt atlasu; w v4 monety frędzli tylnych welonów mają
+  własny, jaśniejszy prostokąt).
 
 ## Welony a ruch (ClothSway)
 - Długie welony z tyłu ważone Head → UpperTorso → kość `Cape` (zawias (0, 0.62, 1.32) w układzie ciała B, pod
@@ -81,3 +83,47 @@ Uruchomienie: `--variant v3` (zmiany pod `r3()` w `wyrocznia.py`; v1a, v1b i v2 
   Monety naszyjników i czoła są sześciokątne (oszczędność na welony i łańcuchy). Przebicia: 17 (4/6/7), wszystkie
   schowane: pacha pod rękawem (16, odziedziczone) i pojedynczy wierzchołek spodni w kroku pod spódnicami.
 - Nowy materiał dla integracji: slot `velour` w MR (G 0.86, R 0.12); bursztyny opcjonalnie jako małe części Neon (jak w v2).
+
+## v4 (po krytyku R04 v3: 3.8)
+Uruchomienie: `--variant v4` (zmiany pod `r4()`; v4 dziedziczy wszystkie `r3()`; v1a–v3 dalej się budują).
+Narzędzia: `WY_DEBUG=<ujęcia>` (szybkie rendery orto, m.in. nowe `rback`, `rback2`, `rsb`, `rsidef`, `rb3`),
+`WY_TRIS=1` (trójkąty na kawałek), `WY_AO=1` (zrzut AO i albedo), `WY_PROBE2=1` (czy ciało/szata wystaje za welon
+w danym ujęciu).
+- Plecy, podpis: trzy welony mają wspólny profil szerokości, każdy niższy jest o 0.20 studa szerszy (po 0.10 na
+  bok, boki jak schodki). Na niższym welonie jest malowany cień wyższego: ciemny pas wzdłuż jego krawędzi (×0.34)
+  i miękki cień pod jego dołem. Monety frędzli mają 0.18 średnicy zamiast 0.12, jaśniejsze złoto #DDBF72, bez AO.
+  Łańcuchy przy skroniach wysunięte do 0.30 studa poza kaptur (drut grubszy, 0.034), więc z tyłu przy głowie widać
+  dwie złote kreski.
+- Welony bliżej pleców: poniżej dołu kaptura spadają do szaty (bez deski). Odstęp od szaty dla z od -1 do 1: średnio
+  0.048, najwyżej 0.107 tuż pod dolną krawędzią szarfy (welon przechodzi nad jej wałkiem), poza tym ≤ 0.08.
+- **Kości welonów (ClothSway): łańcuch 3 kości** zamiast jednej `Cape`: `Cape` (zawias (0, 0.62, 1.32), rodzic
+  `UpperTorso`), `Cape2` ((0, 0.56, 0.72), rodzic `Cape`), `Cape3` ((0, 0.64, -0.08), rodzic `Cape2`). Wagi płynnie
+  przechodzą z kości do kości. W renderach chód 7/5/4°, bieg 10/6/4° (razem 20° zamiast 30°, zgięcie na 3
+  odcinkach). W grze `Logic/ClothSway` powinien rozłożyć pochylenie na te 3 kości (do sprawdzenia przy integracji,
+  czy ClothSway obsługuje łańcuch; jeśli nie, `Cape2`/`Cape3` dostają 0° i welon jest jedną płytą jak w v3).
+  Kopnięty but w biegu (noga do tyłu, łydka prawie pozioma) przy 20° jest pod dołem welonu i za nim, nie przechodzi
+  przez welon (sprawdzone `WY_PROBE2` i testem przebić).
+- Bieg od tyłu: zamiast białych/niebieskich drzazg widać śliwkową podszewkę. Wewnętrzna strona szaty spodniej ma
+  kolor podszewki szaty, #44283D.
+- Kaptur: czarne kwadraty w atlasie pochodziły z AO ścianek, przez które w głębokich fałdach przebijała cienka
+  podszewka. Takie teksele są wypełniane z sąsiadów. Monety nad barkami mają złoty sznurek od krawędzi kaptura do
+  oczka na monecie (12 sznurków i 12 oczek, wspólne prostokąty atlasu).
+- Paleta v4: turkus #21585B / cień #153B3F / jasny #3B7F7B (~10% ku #2F4652), śliwka #44283D / jasna #653D55 / szal
+  #40263B / ciemna #2C1828 (~10% ciemniej, mniej nasycona), złoto #C4A05A. Złoty galon zdjęty z mankietów i z
+  krawędzi pelerynki kaptura: linie są śliwkowe, monety zostały. Złoto jest na monetach, diademie i oczach. Tył
+  grzebienia ma tę samą wstawkę emalii co przód (wspólny prostokąt), więc z kamery gracza nie jest już gładką
+  blachą.
+- Atlas: mocniejsze malowane szwy na turkusie i lnie. Jeden pas haftu: romby w bladoturkusowej i kremowej nici na
+  szacie pod szarfą (z 0.12–0.25) i na dole stanu. Na lnie w rozcięciu pas rombów w turkusie wzdłuż krawędzi.
+  Rękawy od łokcia 20% szersze (szerokość idzie na zewnątrz, talia zostaje odsłonięta), mankiety dopasowane.
+- Sandały: 1004 → 616 trójkątów (pierścienie 8-boczne, bez dolnego paska i jego guzika, guziki 6-boczne).
+- Budżet v4: 11616 / 11700 (L1 1200, L2 2224, L3 992, L4 828, L5_Glowa 1052 / 1500, L5_Ozdoby 1556, L6 3148,
+  L7 616; każda warstwa ≤ 4000). Przebicia: 17 (rest 4, walk 6, run 7), te same co w v3: pacha pod rękawem
+  i pojedynczy wierzchołek spodni w kroku pod spódnicami. Welony 0.
+
+## Czepiec a fryzury (integracja)
+- Kopuła czepca (L5_Glowa) i kaptur (L6) leżą 0.03–0.075 studa od głowy bloku. **Każda fryzura (akcesoria włosów,
+  HairAccessory) przebije czepiec i kaptur**, a dłuższe włosy wyjdą też przez welony na plecach. Przy założeniu
+  stroju trzeba chować akcesoria włosów (i inne akcesoria na głowę i plecy: Hat, Hair, Back) na kliencie, np.
+  `Transparency = 1` albo wyjęcie ich z postaci na czas noszenia stroju, i przywracać je po zdjęciu. Tak samo jak
+  przy kapturach innych strojów. Twarz (decal) zostaje widoczna, czepiec jej nie zasłania.
