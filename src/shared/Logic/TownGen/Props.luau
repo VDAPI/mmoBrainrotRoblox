@@ -5,6 +5,7 @@
 local Blueprint = require("./Blueprint")
 local Classes = require("../../Data/Classes")
 local Fill = require("./Fill")
+local Kit = require("../../Data/Kit")
 local KitSeat = require("../KitSeat")
 local Leaderboards = require("../../Data/Leaderboards")
 local Palette = require("./Palette")
@@ -70,6 +71,52 @@ local GOODS: { [string]: { string } } = {
 	stall_backpacker = { "#6B5038", "#5A4632", "#7A6A4A" },
 }
 
+-- 2026-12-16 (miasto R05): the kit slot of a market stall by its id (Data/Kit.stallKind, else the id's own word:
+-- "stall_herbs" -> "prop:stallHerbs" when that slot exists), nil: the generator's stall alone.
+function Props.stallKey(id: string): string?
+	local kind = Kit.stallKind[id]
+	if not kind then
+		local word = string.match(id, "^stall_(%a+)")
+		kind = if word then string.upper(string.sub(word, 1, 1)) .. string.sub(word, 2) else nil
+	end
+	local key = if kind then "prop:stall" .. kind else nil
+	return if key and Kit.slots[key] then key else nil
+end
+
+-- 2026-12-16 (miasto R05): the props of the Blender market set (Data/Kit "prop:market<Kind>": Cart, Barrels, Crates,
+-- AppleBasket, BasketRack, PriceBoard, Well, Table) at (x, y, z) of `bp`'s current frame turned `ry` degrees, the
+-- front to the frame's -Z. Without the model a plain stand-in of its footprint (its collision either way).
+local MARKET: { [string]: { number } } = {
+	Cart = { 10.5, 5, 4.4 },
+	Barrels = { 6, 2.8, 4.4 },
+	Crates = { 5.7, 4.2, 3.5 },
+	AppleBasket = { 3.5, 1.8, 2.7 },
+	BasketRack = { 4.5, 5.7, 2.6 },
+	PriceBoard = { 2.6, 4, 1.7 },
+	Well = { 10, 7.8, 6 },
+	Table = { 7.8, 8.2, 6.3 },
+}
+Props.MARKET_KINDS =
+	table.freeze({ "Cart", "Barrels", "Crates", "AppleBasket", "BasketRack", "PriceBoard", "Well", "Table" })
+
+function Props.marketProp(bp: BP, kind: string, x: number, y: number, z: number, ry: number)
+	local size = MARKET[kind]
+	assert(size, `Props.marketProp: no market prop {kind}`)
+	bp:push(x, y, z, 0, ry, 0)
+	bp:beginProp("prop:market" .. kind, 0, 0, 0, 1, "shell")
+	bp:box(
+		size[1] * 0.8,
+		size[2] * 0.6,
+		size[3] * 0.8,
+		0,
+		size[2] * 0.3,
+		0,
+		o(Palette.planks[1], "shell", { q = true })
+	)
+	bp:endKit()
+	bp:pop()
+end
+
 -- Market stall: counter toward the customers (local -Z) inside the 10x5 footprint of Data/Town, the awning runs
 -- back over the vendor, who stands behind the counter at local z = +6 (Data/Town npcs), between crates.
 local function stall(st: any, ground: Ground): Build
@@ -78,10 +125,11 @@ local function stall(st: any, ground: Ground): Build
 	local wood = Palette.pick(bp.rng, Palette.planks)
 	local timber = Palette.timber[1]
 	local zc = -1.3 -- counter centre
-	-- W12: the bread stall is the painted fruit stand (Data/Kit "prop:stallFruit"), goods and all; the lantern stays
-	local fruit = st.id == "stall_bread"
-	if fruit then
-		bp:beginKit("prop:stallFruit", 0, 0, 2.4, 1, "shell")
+	-- 2026-12-16 (miasto R05): the whole stall is the Blender stall of its kind (Data/Kit "prop:stall<Kind>"), goods,
+	-- awning, sign and lantern; the lamp's light and effect stay, the counter and the front posts keep the collision
+	local key = Props.stallKey(st.id)
+	if key then
+		bp:beginProp(key, 0, 0, 0, 1, "shell")
 	end
 	-- posts: front lower, back higher
 	for _, x in { -4.6, 4.6 } do
@@ -209,9 +257,6 @@ local function stall(st: any, ground: Ground): Build
 	Parts.crate(bp, -3.5, 0, 6.8, 1.6)
 	Parts.crate(bp, 3.5, 0, 7, 1.5)
 	Parts.crate(bp, 3.5, 1.5, 7, 1.1)
-	if fruit then
-		bp:endKit()
-	end
 	-- owner 2026-10-20: livelier stalls: a valance in the stall colour with a scalloped edge along the front, bunting of
 	-- the stall's and two festive colours under it, a painted sign board over the counter and a flag on the right post
 	local festive = { st.color, "#F2E2B0", "#C8402E", "#2F6FB0", "#E0A030" }
@@ -231,6 +276,9 @@ local function stall(st: any, ground: Ground): Build
 	-- hanging lantern
 	bp:box(0.8, 1, 0.8, 0, 6.3, -2.4, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
 	bp:light(0, 6.3, -2.4, "#FFB860", 12, 0.6, "lamp")
+	if key then
+		bp:endKit()
+	end
 	return { name = st.id, bp = bp, at = { x = st.x, y = y0, z = st.z, rot = st.rot }, tag = "stall" }
 end
 

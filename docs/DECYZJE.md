@@ -7974,3 +7974,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-16 (Ikony drzewek R01): obrazki drzewek 2.0 w atlasie `skills`, folder `drzewka/`: węzeł nie-umiejętność `node_<id>`
   (`UiArt.treeNode`), głowa kierunku `dir_<Klasa>_<kierunek>`, gałęzi długa `dir_<Klasa>_<kierunek>_<gałąź>` przed krótką
   `dir_<Klasa>_<gałąź>` (`UiArt.treeHead` wybiera tę z rejestru; `UiArtKeys` przyjmuje obie). Bez wgranego arkusza okno K bez zmian.
+- 2026-12-16 (miasto-R05, geometria): Sukiennice `city_clothhall_01` (vB03), Katedra Świtu `city_cathedral_01` (A v03)
+  i Dom Kompanii `city_guildhall_01` (B v04b) w `SPECS` i `GEO`, bez wpisów w `Town/models` (stawia je nowy układ). W
+  Sukiennicach w środku znika tylko zewnętrzna skóra dachu (`dach__`, `dach_gont`, `dach_listwy`), `dach_strop` i iglice
+  zostają (kamera z góry nie ma kolizji dachu, przed którą by się cofnęła). Kramy: slot `prop:stall<Rodzaj>` (model
+  1:1, obrót 180, kolizja lady i słupków z generatora: `KEEP_PIECES`), `prop:stallFruit` usunięty; propy `prop:market*`.

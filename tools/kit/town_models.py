@@ -25,7 +25,7 @@ boards as free-standing steles, the plinths' plaques and statue spots in game/sq
 
 Kit models (2026-12-16, miasto R03: street lamp, spruces, town wall): `name=<file.glb>` for a name of KIT exports
 <glb_out>/<name>.glb with the marker and writes src/shared/Data/KitColors.luau (colour of every "<part>__<Material>"
-mesh; Util/KitAssets paints the template by it). Pass every KIT model at once: the file is rewritten whole.
+mesh; Util/KitAssets paints the template by it). Models not passed keep their rows (R05: merged).
 
     python3 tools/kit/town_models.py --glb <out> city_streetlamp_01=<latarnia>/v01_a.glb common_spruce_01=... ...
 """
@@ -38,7 +38,7 @@ import tempfile
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 
@@ -1127,7 +1127,90 @@ SPECS = {
         'core': [(-14.5, -13.5, 13.5, 15.5), (-6.5, -16.6, 6.5, -13.5)],
         'sign': (8.5, -18.5, 0), 'arrive': (0, -19.5, 0),
     },
+    # 2026-12-16, round miasto-R05 (owner accepted): geometry only, no placement yet (the new city layout puts them).
+    # The Cloth Hall (miasto.sukiennice vB03): the long axis along Blender X, the west portal (-X) to the spawn. The
+    # market round it falls east (the art's `gz`, sukiennice_ground). The roof stays over the nave except its outer
+    # skin: `dach__` / `dach_gont` / `dach_listwy` go while the player is inside (the top camera has no collider to
+    # pull in front of there), `dach_strop` (the boarded underside, faces down) and the spires stay (WPISY).
+    'city_clothhall_01': {
+        'label': 'miasto.sukiennice vB03', 'glb': 'vB03.glb', 'hide': [], 'cap': 14,
+        'ground': (-48, -34, 54, 34),
+        'groundfn': lambda x, y: sukiennice_ground(x, y),
+        'interior': ((-37.2, -20.2, -1, 37.2, 20.2, 12), ['dach__', 'dach_gont', 'dach_listwy']),
+        'nocollide': ('ciosy', 'fugi_ciosow', 'sadza', 'cien', 'markiza', 'sztandar', 'plotno', 'futra', 'gliny',
+                      'owoce', 'przyprawy', 'zielenina', 'pieczec', 'kotara', 'iglica', 'wiazania'),
+        'lights': [point((-39.0, 0, 7.8), 18, 2), point((-20.0, -15.4, 6.4), 20, 2), point((16.0, -15.4, 6.4), 20, 2),
+                   point((-20.0, 15.4, 6.4), 20, 2), point((-12.0, 0, 10.7), 22, 2), point((-20.0, 0, 13.0), 24, 2),
+                   point((20.0, 0, 13.0), 24, 2), point((0, 0, 46.1), 30, 2, '#FFA05A')],
+        # Selma on the auction dais (2.4 over the nave), facing the west portal
+        'npcs': {'auctioneer': ((-12.0, 0, 2.4), (-20.0, 0))},
+        'core': [(-37.2, -20.2, 37.2, 20.2), (-43.2, -5.5, -37.2, 5.5), (-5.7, -30.3, 5.7, -20.2),
+                 (-5.7, 20.2, 5.7, 30.3), (37.2, -21.0, 50.2, 21.0)],
+        'sign': (-45.5, 8.0, -0.9), 'arrive': (-47.0, 0, -0.9),
+    },
+    # The Cathedral of Dawn (miasto.swiatynia v03, variant A): street z 0 at the foot of the stairs, courtyard 9,
+    # church floor 10; its slopes (no ground meshes in the GLB) from the art's `ground_z` (swiatynia_ground)
+    'city_cathedral_01': {
+        'label': 'miasto.swiatynia v03', 'glb': 'v03.glb', 'hide': [], 'cap': 24,
+        'ground': (-36, -62, 36, 54),
+        'groundfn': lambda x, y: swiatynia_ground(x, y),
+        'interior': ((-12.2, -7.6, 9, 12.2, 41.5, 22), ['dach_']),
+        'transparent': {'swiatynia_smuga': 0.88},
+        'nocollide': ('tkanina', 'wosk', 'plomien', 'smuga', 'maswerk'),
+        'lights': [point((0, 35.6, 19.0), 24, 2.2, '#FFBE6E'), point((0, 32.2, 16.2), 14, 1.5, '#FFAA5A'),
+                   point((0, 6.0, 24.2), 22, 1.6, '#FFB464'), point((0, 17.5, 24.2), 22, 1.6, '#FFB464'),
+                   point((-9.4, 12.0, 13.0), 16, 1.4, '#FFAA5A'), point((9.4, 12.0, 13.0), 16, 1.4, '#FFAA5A'),
+                   point((0, -3.5, 16.0), 16, 1.2), point((0, -3.0, 30.0), 26, 0.8, '#96AFE6'),
+                   point((0, -36.0, 9.0), 22, 1.8), point((0, -10.6, 16.0), 18, 1.8)],
+        # Brother Anzelm by the lectern in the north aisle, facing the nave; the altar stays free
+        'npcs': {'brother_anzelm': ((-8.5, 26.0, 10.0), (0, 26.0))},
+        'core': [(-32.3, -24.0, 32.3, 45.5), (-12.0, -56.3, 12.0, -24.0)],
+        'sign': (10.0, -55.0, 0), 'arrive': (0, -58.0, 0),
+    },
+    # The House of Companies (miasto.gildia v04b, variant B): hall floor 0, courtyard -0.3, the street -8.5 at the
+    # foot of the stairs; its grass, earth and rock meshes are the city's ground
+    'city_guildhall_01': {
+        'label': 'miasto.gildia v04b', 'glb': 'v04b.glb', 'hide': ['trawa', 'ziemia', 'skala'], 'cap': 13,
+        'ground': (-36, -50, 34, 35),
+        'interior': ((-13.4, -16.6, -1, 13.4, 16.6, 10), ['dach_']),
+        'nocollide': ('choragiew', 'kosc', 'zeby', 'papier', 'pieczec', 'atrament', 'cyna', 'skora', 'dywan'),
+        'lights': [point((0, -41.8, -2.0), 18, 2), point((0, 12.8, 2.8), 20, 2.5, FIRE), point((9.3, -11.0, 6.0), 10, 2),
+                   point((0, -4.2, 7.2), 18, 2), point((0, 3.6, 7.2), 18, 2), point((0, -21.5, 8.5), 20, 2),
+                   point((0, -29.0, 4.7), 16, 2, FIRE)],
+        # Guildmaster Varek behind the clerk's desk, facing the desk and the door
+        'npcs': {'guildmaster': ((8.3, -10.0, 0), (8.3, -20.0))},
+        'core': [(-20.8, -31.5, 20.8, 23.3), (-6.2, -42.5, 6.2, -31.5)],
+        'sign': (7.0, -44.0, -8.5), 'arrive': (0, -46.0, -8.5),
+    },
 }
+
+
+def sukiennice_ground(x, y):
+    """miasto.sukiennice build.py `gz`: the market falls ~7 studs west to east, a little to the south."""
+    return -0.8 - 7.0 * (x + 48.0) / 96.0 + 0.03 * y + 0.22 * math.sin(0.13 * x + 0.8 * math.sin(0.09 * y))
+
+
+def swiatynia_ground(x, y):
+    """miasto.swiatynia build.py `ground_z` without its fbm noise (under a stud, finer than the terrain's voxel):
+    the courtyard level behind the retaining wall (y -24) rising to ~12 behind the apse, the sides falling away;
+    in front, the slope down to the street (z 0) at the foot of the stairs."""
+    yw, court, stw = -24.0, 9.0, 8.0
+
+    def sm(t):
+        t = min(1.0, max(0.0, t))
+        return t * t * (3 - 2 * t)
+
+    if y >= yw:
+        z = court - 0.12 + sm((y - 34) / 18) * 3.2 + sm((abs(x) - 24) / 10) * 1.2 - sm((abs(x) - 31) / 6) * 4.0
+        if -21.0 <= x <= 21.0 and -17.5 <= y <= 46.0:
+            z = min(z, court - 0.12)  # under the church and its paving band
+        return z
+    d = yw - y
+    z = max(0.0, 3.4 - d * 0.17)
+    side = sm((abs(x) - (stw + 4)) / 9)
+    z += side * 3.0 * sm(1 - d / 16)
+    z *= sm((abs(x) - stw - 1.0) / 4.0)
+    return max(0.0, z)
 
 
 def plac_ground(x, y):
@@ -1164,14 +1247,55 @@ KIT = {
     'city_wall_02': 'mur-brama v01_a_odcinek.glb',
     'city_tower_02': 'mur-brama v01_c_baszta.glb',
     'city_gate_02': 'mur-brama v01_e_brama.glb',
+    # miasto R05 (2026-12-16): the market stalls and props, all nodes of one file (stragany v03_b.glb): each model
+    # is its root empty's meshes, moved so the empty (the middle of the base on the ground) is the origin
+    **{'city_stall_%s_01' % k: 'stragany v03_b.glb' for k in ('bread', 'cloth', 'pottery', 'fish', 'herbs', 'general')},
+    **{'city_market_%s_01' % k: 'stragany v03_b.glb'
+       for k in ('cart', 'barrels', 'crates', 'applebasket', 'basketrack', 'priceboard', 'well', 'table')},
 }
 KIT_DATA = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'shared', 'Data', 'KitColors.luau')
 
 
+def kit_node(name, objs):
+    """miasto R05: a file of several kit models (one root empty each): the meshes under the empty `name`, moved so
+    the empty is the origin; the rest of the file is removed. A file without such an empty is one model whole."""
+    root = bpy.data.objects.get(name)
+    if root is None or root.type != 'EMPTY':
+        return objs
+    keep = [c for c in root.children_recursive if c.type == 'MESH']
+    shift = Matrix.Translation(-root.matrix_world.translation)
+    for ob in keep:
+        mw = ob.matrix_world.copy()
+        ob.parent = None
+        ob.matrix_world = shift @ mw
+    for ob in list(bpy.data.objects):
+        if ob not in keep:
+            bpy.data.objects.remove(ob)
+    return keep
+
+
+def kit_existing():
+    """The models already in Data/KitColors (kept when they are not rebuilt in this run)."""
+    out, cur = {}, None
+    if not os.path.exists(KIT_DATA):
+        return out
+    for line in open(KIT_DATA):
+        t = line.strip()
+        if t.endswith('= table.freeze({') or ' = table.freeze({ --' in t:
+            cur = t.split(' ')[0]
+            out[cur] = {}
+        elif cur and ' = "#' in t:
+            k, v = t.rstrip(',').split(' = ')
+            out[cur][k] = v.strip('"')
+        elif t.startswith('}),'):
+            cur = None
+    return out
+
+
 def kit_models(pairs):
-    out = {}
+    out = kit_existing()
     for name, path in pairs:
-        objs = import_glb(path)
+        objs = kit_node(name, import_glb(path))
         colours = {}
         for ob in objs:
             colours.setdefault(base_name(ob.name.split('.')[0]), colour_of(ob))

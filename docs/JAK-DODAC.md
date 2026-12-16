@@ -687,6 +687,12 @@ Model tylko z GLB (miasto-R03): wpis w `SPECS` w `tools/kit/town_models.py` (bez
 (znak przez `town.sign.<id>`, `noSign` gdy bez tabliczki), inny budynek z drogi: `move`.
 Model bez siatek terenu w GLB (miasto-R04, plac): `groundfn` w `SPECS` (funkcja terenu z build.py dopasowana do
 miejsca), części, które wiszą poza terenem planu: `cut`; model zastępujący prop generatora: `props` w `models.luau`.
+Kram i propy targu z Blendera (miasto-R05, `art/zespol/miasto/stragany`): kram stawia `TownGen/Props` (stragan z
+`city.stalls`) w slocie `prop:stall<Rodzaj>` wg `Kit.stallKind` (id → Bread / Cloth / Pottery / Fish / Herbs / General;
+inne id: własne słowo `stall_<x>`, bez slotu zostaje kram generatora). Prop targu: `Props.marketProp(bp, rodzaj, x, y, z,
+ry)` w budowie planu (rodzaje `Props.MARKET_KINDS`: Cart, Barrels, Crates, AppleBasket, BasketRack, PriceBoard, Well,
+Table; front modelu ku -Z ramki), bez modelu prosty klocek. Nowy model kitu z pliku wielu węzłów: wpis w `KIT`
+w `town_models.py`, `<nazwa>=<plik.glb>` bierze siatki pustaka `<nazwa>` (reszta KitColors zostaje).
 
 ## Miejsce questa (Q-otwarty-swiat, 2026-12-16)
 - Punkt questa (cel `reach`, eskorta, spotkanie, podpowiedź z rozmowy, start towarzysza) nie dostaje gołych x/z: dopisz

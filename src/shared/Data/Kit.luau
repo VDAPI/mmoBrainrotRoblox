@@ -186,12 +186,56 @@ Kit.KEEP_PIECES = table.freeze({
 	"wall:",
 	"prop:woodBridge",
 	"prop:stoneBridge",
+	"prop:stall", -- miasto R05: only the counter and the posts collide (the generator's), not the goods and awnings
 	"landmark:meadowsGate",
 	"landmark:ribcage",
 	"landmark:frozenFalls",
 }) :: { string }
 
 Kit.BRIDGE_DECK = table.freeze({ ["prop:woodBridge"] = 7.5, ["prop:stoneBridge"] = 6 }) :: { [string]: number }
+
+-- 2026-12-16 (miasto R05): the market stalls of the Blender set (art/zespol/miasto/stragany v03_b, all 10 x 5 at the
+-- base, 16.13 high with the posts' feet 1.5 under the ground; anchor: the middle of the base off the box centre).
+local function stall(model: string): Entry
+	return {
+		fit = "height",
+		size = 16.13,
+		city = {
+			{
+				model = model,
+				weight = 1,
+				scale = { 1, 1 },
+				yaw = false,
+				turn = 180,
+				sink = 0.093,
+				anchor = { 1.19, -1.86 },
+			},
+		},
+	}
+end
+
+local function market(model: string, height: number, anchor: { number }, sink: number?): Entry
+	return {
+		fit = "height",
+		size = height,
+		default = {
+			{ model = model, weight = 1, scale = { 1, 1 }, yaw = false, turn = 180, sink = sink, anchor = anchor },
+		},
+	}
+end
+
+-- 2026-12-16 (miasto R05): the kind of a market stall (Data/Town city `stalls` id -> "prop:stall<Kind>" slot); an id
+-- not listed takes its own word ("stall_herbs" -> herbs) when such a slot exists, else the generator's stall alone
+Kit.stallKind = table.freeze({
+	stall_bread = "Bread",
+	stall_cloth = "Cloth",
+	stall_pottery = "Pottery",
+	stall_fish = "Fish",
+	stall_herbs = "Herbs",
+	stall_merchant = "General",
+	stall_backpacker = "General",
+	stall_general = "General",
+}) :: { [string]: string }
 
 Kit.slots = {
 	["tree:oak"] = { fit = "height", size = 17, grass = BROADLEAF, city = CITY_BROADLEAF },
@@ -313,7 +357,26 @@ Kit.slots = {
 		default = { { model = "city_streetlamp_01", weight = 1, scale = { 1, 1 }, yaw = false, anchor = { -0.68, 0 } } },
 	},
 	["prop:well"] = { fit = "height", size = 7.6, default = { v("common_well_01", 1, 0.95, 1.05) } },
-	["prop:stallFruit"] = { fit = "height", size = 9, city = { fixed("city_stall_01", 0) } },
+	-- 2026-12-16 (miasto R05, art/zespol/miasto/stragany v03_b): one Blender stall per kind of goods (Kit.stallKind)
+	-- in place of the Tripo fruit stand on the bread stall; 1:1 (16.13 from the posts' feet 1.5 under the ground),
+	-- the front (counter) to the generator's -Z (half turn), the middle of its 10 x 5 base on the stall's spot (its box
+	-- reaches past it to the sign's arm). Without the model the generator's stall stays.
+	["prop:stallBread"] = stall("city_stall_bread_01"),
+	["prop:stallCloth"] = stall("city_stall_cloth_01"),
+	["prop:stallPottery"] = stall("city_stall_pottery_01"),
+	["prop:stallFish"] = stall("city_stall_fish_01"),
+	["prop:stallHerbs"] = stall("city_stall_herbs_01"),
+	["prop:stallGeneral"] = stall("city_stall_general_01"),
+	-- the market props of the same set (TownGen/Props.marketProp), 1:1, the middle of each base on the slot, the
+	-- front of the model (Blender -Y) to the slot's -Z
+	["prop:marketCart"] = market("city_market_cart_01", 5.07, { 1.85, 0 }),
+	["prop:marketBarrels"] = market("city_market_barrels_01", 2.87, { -0.93, 0.2 }),
+	["prop:marketCrates"] = market("city_market_crates_01", 4.2, { -0.7, -0.55 }),
+	["prop:marketAppleBasket"] = market("city_market_applebasket_01", 1.87, { -0.4, -0.1 }),
+	["prop:marketBasketRack"] = market("city_market_basketrack_01", 5.68, { -0.27, 0.27 }),
+	["prop:marketPriceBoard"] = market("city_market_priceboard_01", 3.93, { 0, 0 }),
+	["prop:marketWell"] = market("city_market_well_01", 7.77, { -1.72, 0 }, 0.129),
+	["prop:marketTable"] = market("city_market_table_01", 8.25, { 0, 0 }, 0.061),
 	-- 2026-12-08, the owner's Blender props (docs/wyglad/BLENDER-MAPA.md): the small props every region's generator
 	-- draws (Blueprint.beginProp keeps a tent's or a lantern's turn and a campfire's or a lantern's effect pieces). Sizes
 	-- are the generators' own: the campfire's stone ring, a lantern post of 6 (scaled by its height), a barrel of 2.2,

@@ -6,6 +6,7 @@ local Kit = require("../src/shared/Data/Kit")
 local KitColors = require("../src/shared/Data/KitColors")
 local KitPick = require("../src/shared/Logic/KitPick")
 local Maps = require("../src/shared/Data/Maps")
+local Props = require("../src/shared/Logic/TownGen/Props")
 local Spring = require("../src/shared/Logic/TownGen/Spring")
 local Test = require("./Test")
 local Town = require("../src/shared/Data/Town")
@@ -31,6 +32,21 @@ end
 for _, b in Spring.all(Town.city, TownTerrain.heightAt, false) do
 	for _, slot in (b.bp :: any).kits do
 		generated[slot.key] = (generated[slot.key] or 0) + 1
+	end
+end
+-- 2026-12-16 (miasto R05): the market props stand where the city plan puts them (TownGen/Props.marketProp)
+do
+	local bp = Blueprint.new(1)
+	for i, kind in Props.MARKET_KINDS do
+		Props.marketProp(bp, kind, i * 12, 0, 0, 30)
+	end
+	for _, slot in bp.kits do
+		generated[slot.key] = (generated[slot.key] or 0) + 1
+	end
+	-- and a stall of every kind the plan may list (Kit.stallKind: a `stall_herbs` before the plan has one)
+	for id in Kit.stallKind do
+		local key = assert(Props.stallKey(id), id)
+		generated[key] = (generated[key] or 0) + 1
 	end
 end
 for _, mapId in WorldGen.maps() do
@@ -62,7 +78,7 @@ describe("Asset kit data (W02)", function()
 				expect(`{label} {biome == "default" or FOLDERS[biome] == true}`).toBe(`{label} true`)
 				expect(`{label} {#list > 0}`).toBe(`{label} true`)
 				for _, v in list :: { Kit.Variant } do
-					local folder, prefab = string.match(v.model, "^(%l+)_(%l+)_%d%d$")
+					local folder, prefab = string.match(v.model, "^(%l+)_([%l_]+)_%d%d$") -- R05: city_stall_bread_01
 					local ok = folder ~= nil
 						and FOLDERS[folder] == true
 						and prefab ~= nil
@@ -102,6 +118,18 @@ describe("Blender kit models (miasto R03)", function()
 				expect(`{model}.{part} {string.match(hex, "^#%x%x%x%x%x%x$") ~= nil}`).toBe(`{model}.{part} true`)
 			end
 		end
+	end)
+end)
+
+describe("Market stalls of the Blender set (miasto R05)", function()
+	it("maps a stall id to its kind's slot, the id's own word as a fallback, else none", function()
+		expect(Props.stallKey("stall_bread")).toBe("prop:stallBread")
+		expect(Props.stallKey("stall_merchant")).toBe("prop:stallGeneral")
+		expect(Props.stallKey("stall_fish")).toBe("prop:stallFish")
+		expect(Props.stallKey("stall_herbs")).toBe("prop:stallHerbs")
+		expect(Props.stallKey("stall_pottery")).toBe("prop:stallPottery")
+		expect(Props.stallKey("stall_jewels")).toBe(nil)
+		expect(Props.stallKey("hala")).toBe(nil)
 	end)
 end)
 

@@ -79,8 +79,9 @@ local function route(name: string): string?
 			return r.folder
 		end
 	end
-	-- 2026-12-08: map props of the asset kit (docs/wyglad/BLENDER-MAPA.md): `common_barrel_01` -> Kit/common
-	local kitFolder = string.match(name, "^(%l+)_%l+_%d%d$")
+	-- 2026-12-08: map props of the asset kit (docs/wyglad/BLENDER-MAPA.md): `common_barrel_01` -> Kit/common;
+	-- miasto R05: a prefab of several words too (`city_stall_bread_01`, `city_market_cart_01` -> Kit/city)
+	local kitFolder = string.match(name, "^(%l+)_[%l_]+_%d%d$")
 	if kitFolder then
 		return `Kit/{kitFolder}`
 	end

@@ -35,6 +35,10 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	city_pathsquare_01 = require("@self/Models/city_pathsquare_01") :: any,
 	city_huntboard_01 = require("@self/Models/city_huntboard_01") :: any,
 	city_waystones_01 = require("@self/Models/city_waystones_01") :: any,
+	-- 2026-12-16 (round miasto-R05): geometry only, the new layout places them (Town/models)
+	city_clothhall_01 = require("@self/Models/city_clothhall_01") :: any,
+	city_cathedral_01 = require("@self/Models/city_cathedral_01") :: any,
+	city_guildhall_01 = require("@self/Models/city_guildhall_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
