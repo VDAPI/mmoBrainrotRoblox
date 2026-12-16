@@ -18,6 +18,8 @@
 -- Owner 2026-11-10 ("too much text"; UI plan package A): the reward's reason is a short line ("Reward from level 30");
 -- the whole "{boss} in 7:42 · {place}" sentence is the header's "i" (written in the header's props, so the text scan
 -- holds it to the "i" and not to a HUD line).
+-- HUD R02 hud.cel: the boss's rank frame (orange 2 px rim with the lit iron edge, as a boss in the target frame); the
+-- channel to break is Components/CastLine's purple line with the spell's name and "BREAK IT".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,7 +42,6 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
-local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
 local Children = Fusion.Children
@@ -315,7 +316,8 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		end
 		return Text.get(use, "hud.event.mineNo")
 	end)
-	local stroke = Theme.tint(UiPalette.map.worldBoss)
+	-- HUD R02 hud.cel: the boss rank's orange (Data/UiPalette.plate.boss), as the target frame of a boss
+	local stroke = Theme.Plate.Boss
 
 	local function line(
 		order: number,
@@ -347,7 +349,20 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		BackgroundTransparency = Theme.HudAlpha,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = stroke, Thickness = Theme.Stroke.Thin }),
+			-- HUD R02 hud.cel: the boss's rank frame (the target frame's orange rim, the lit top edge of the iron)
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = stroke,
+				Thickness = Theme.Stroke.Normal,
+			}),
+			scope:New("Frame")({
+				Name = "Edge",
+				Position = UDim2.fromOffset(6, 1),
+				Size = UDim2.new(1, -12, 0, 1),
+				BorderSizePixel = 0,
+				BackgroundColor3 = Theme.Brass.Light,
+				BackgroundTransparency = 0.5,
+			}),
 			scope:New("UIPadding")({
 				PaddingBottom = scope:Computed(function(use): UDim
 					return UDim.new(0, if use(height) > use(header) then PAD else 0)
@@ -423,6 +438,8 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 				LayoutOrder = 4,
 				Channel = channel,
 				Now = now,
+				-- HUD R02: the spell's name from the boss's attacks (Components/CastLine)
+				Boss = WorldBoss.def().id,
 				Size = UDim2.new(1, 0, 0, CHANNEL),
 			}),
 			line(5, LINE, shareText, Theme.Iron.Text, Theme.Fonts.BodyBold, standing),

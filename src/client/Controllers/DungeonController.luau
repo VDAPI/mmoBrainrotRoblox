@@ -15,6 +15,9 @@
 -- and 64 tall, which left M 24 px: now the HP fills the strip with the name and the phase on it and the time at its
 -- end (the HP numbers are the target frame's), the channel to break covers it while it runs. A new fight message
 -- takes the place of the last one at once.
+-- HUD R02 hud.cel: the bar is Components/BossBar (portrait medallion, plate with the phase diamonds on the HP, the
+-- enrage / fury clock, the shield helpers, the cast line under the HP); the dungeon's state adds enrageAt, furyPulses,
+-- nextFury and shieldAdds (DungeonService.publish).
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,7 +28,8 @@ local BossReward = require(script.Parent.Parent.UI.Screens.BossReward)
 local Device = require(script.Parent.Parent.UI.Device)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
-local ChannelBar = require(script.Parent.Parent.UI.Components.ChannelBar)
+local BossBar = require(script.Parent.Parent.UI.Components.BossBar)
+local BossCastBar = require(script.Parent.Parent.Vfx.BossCastBar)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local DungeonWindow = require(script.Parent.Parent.UI.Screens.DungeonWindow)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
@@ -33,6 +37,7 @@ local ReadyCheck = require(script.Parent.Parent.UI.Screens.ReadyCheck)
 local Scale = require(script.Parent.Parent.UI.Scale)
 local FightView = require(script.Parent.Parent.UI.FightView)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
+local HudSlots = require(script.Parent.Parent.UI.HudSlots)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -43,11 +48,8 @@ local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
-local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local TopBand = require(ReplicatedStorage.Shared.Logic.TopBand)
 local WorldLabel = require(script.Parent.Parent.UI.WorldLabel)
-
-local Children = Fusion.Children
 
 local DungeonController = {
 	Name = "DungeonController",
@@ -65,28 +67,57 @@ local ANNOUNCE_SECONDS = 3
 local region = scope:Value(nil :: string?)
 local announcement: Notify.Handle? = nil -- the fight's last message on the alert line
 
-local PHONE_TIME = 64 -- a phone's "⌛ m:ss" at the strip's end
+-- HUD R02 hud.cel: the boss's model (its running cast for the bar's cast line, Vfx/BossCastBar.castOf): looked up in
+-- Workspace.Monsters by its id and variant while the fight state shows, kept while it lives.
+local CAST_POLL = 0.1
+local MODEL_POLL = 0.5
 
+local function findBoss(id: string): Model?
+	local folder = Workspace:FindFirstChild("Monsters")
+	if not folder then
+		return nil
+	end
+	for _, child in folder:GetChildren() do
+		if child:IsA("Model") and child:GetAttribute("MonsterId") == id and child:GetAttribute("Variant") == "boss" then
+			return child
+		end
+	end
+	return nil
+end
+
+-- HUD R02 hud.cel (P3, P4, P13): Components/BossBar in the boss bar's place (Logic/TopBand.bossBar: Logic/HudZones'
+-- 612 x 96 on PC and a tablet, the strip over M on a phone), an element of the player's HUD layout ("bossBar").
 local function bossBar(): Instance
 	local boss = State.Value({ "boss" })
-	local now = scope:Value(Workspace:GetServerTimeNow())
+	local cast = scope:Value(nil :: any)
+	local model: Model? = nil
+	local castClock, modelClock = 0, 0
 	table.insert(
 		scope,
-		RunService.Heartbeat:Connect(function()
-			now:set(Workspace:GetServerTimeNow())
+		RunService.Heartbeat:Connect(function(dt)
+			local b = Fusion.peek(boss)
+			if type(b) ~= "table" then
+				model = nil
+				if Fusion.peek(cast) ~= nil then
+					cast:set(nil)
+				end
+				return
+			end
+			modelClock += dt
+			if (not model or model.Parent == nil) and modelClock >= MODEL_POLL then
+				modelClock = 0
+				model = if type(b.id) == "string" then findBoss(b.id) else nil
+			end
+			castClock += dt
+			if castClock >= CAST_POLL then
+				castClock = 0
+				local now = BossCastBar.castOf(model)
+				if now ~= Fusion.peek(cast) then
+					cast:set(now)
+				end
+			end
 		end)
 	)
-	local ratio = scope:Computed(function(use): number
-		local b = use(boss)
-		return if type(b) == "table" then math.clamp(b.hp / math.max(1, b.maxHp), 0, 1) else 0
-	end)
-	local animated = scope:Tween(ratio, TweenInfo.new(0.25))
-	-- S134: the channel to break (`channel` = { id, endsAt, need, done }): its share done of the share needed
-	local channel = scope:Computed(function(use): any
-		local b = use(boss)
-		return if type(b) == "table" and type(b.channel) == "table" then b.channel else nil
-	end)
-	-- where it stands (the HUD's layer): the target band, or under a phone's target row with its rows folded
 	local phone = scope:Computed(function(use): boolean
 		return use(PhoneLayout.Compact)
 	end)
@@ -95,13 +126,10 @@ local function bossBar(): Instance
 		local device: TopBand.Device = if use(phone) then "phone" elseif use(Device.Touch) then "tablet" else "pc"
 		return TopBand.bossBar(device, size.X, size.Y)
 	end)
-	local function pick<T>(pc: T, strip: T): Fusion.Computed<T>
-		return scope:Computed(function(use): T
-			return if use(phone) then strip else pc
-		end)
-	end
-	return scope:New("Frame")({
-		Name = "BossBar",
+	local root = BossBar(scope, {
+		Boss = boss,
+		Cast = cast,
+		Compact = phone,
 		Position = scope:Computed(function(use): UDim2
 			local r = use(rect)
 			return UDim2.fromOffset(r.left, r.top)
@@ -110,126 +138,8 @@ local function bossBar(): Instance
 			local r = use(rect)
 			return UDim2.fromOffset(r.right - r.left, r.bottom - r.top)
 		end),
-		BackgroundTransparency = 1,
-		Visible = scope:Computed(function(use): boolean
-			return type(use(boss)) == "table"
-		end),
-		[Children] = {
-			-- a phone: on the strip's HP, left of the time
-			scope:New("TextLabel")({
-				Name = "Title",
-				Position = pick(UDim2.new(), UDim2.fromOffset(6, 0)),
-				Size = pick(UDim2.new(1, 0, 0, 30), UDim2.new(1, -(6 + PHONE_TIME), 1, 0)),
-				TextXAlignment = pick(Enum.TextXAlignment.Center, Enum.TextXAlignment.Left),
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				BackgroundTransparency = 1,
-				ZIndex = 2,
-				Text = scope:Computed(function(use): string
-					local b = use(boss)
-					if type(b) ~= "table" then
-						return ""
-					end
-					local tags = {}
-					if b.enraged then
-						table.insert(tags, Text.get(use, "boss.enraged"))
-					end
-					if b.shielded then
-						table.insert(tags, Text.get(use, "boss.shielded"))
-					end
-					if b.staggered then
-						table.insert(tags, Text.get(use, "boss.staggered"))
-					end
-					local suffix = if #tags > 0 then `  ·  {table.concat(tags, " · ")}` else ""
-					return `{Text.get(use, b.nameKey)}  ·  {Text.get(use, "boss.phase", { phase = b.phase })}{suffix}`
-				end),
-				FontFace = Theme.Fonts.Display,
-				TextSize = pick(Theme.TextSize.Large, Theme.TextSize.Small),
-				TextColor3 = Theme.Brass.Bright,
-				TextStrokeTransparency = 0.3,
-			}),
-			scope:New("Frame")({
-				Name = "Health",
-				Position = pick(UDim2.fromOffset(0, 32), UDim2.new()),
-				Size = pick(UDim2.new(1, 0, 0, 22), UDim2.fromScale(1, 1)),
-				BackgroundColor3 = Theme.Iron.Sunken,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = UDim.new(0, 6) }),
-					scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = 1.5 }),
-					scope:New("Frame")({
-						Size = scope:Computed(function(use): UDim2
-							return UDim2.fromScale(use(animated), 1)
-						end),
-						BackgroundColor3 = scope:Computed(function(use): Color3
-							local b = use(boss)
-							return if type(b) == "table" and b.shielded then Theme.Iron.Link else Theme.Iron.Danger
-						end),
-						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 6) }),
-					}),
-					scope:New("TextLabel")({
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						Visible = pick(true, false),
-						Text = scope:Computed(function(use): string
-							local b = use(boss)
-							return if type(b) == "table" then `{b.hp} / {b.maxHp}` else ""
-						end),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Iron.Text,
-						TextStrokeTransparency = 0.3,
-						ZIndex = 2,
-					}),
-				},
-			}),
-			-- S134: the channel bar (purple fill = damage dealt of the damage that breaks it, the time left);
-			-- S149b: the shared component (also on the world boss panel); a phone: over the whole strip while it runs
-			scope:New("Frame")({
-				Name = "Channel",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				ZIndex = 3,
-				[Children] = ChannelBar(scope, {
-					Channel = channel,
-					Now = now,
-					Position = pick(UDim2.fromOffset(110, 86), UDim2.new()),
-					Size = pick(UDim2.new(1, -220, 0, 22), UDim2.fromScale(1, 1)),
-				}),
-			}),
-			-- The fight lasts at most Bosses.timeLimit; the time left turns yellow under 3 min and red under 1 min.
-			-- A phone: "⌛ m:ss" at the strip's right end.
-			scope:New("TextLabel")({
-				Name = "TimeLeft",
-				AnchorPoint = pick(Vector2.zero, Vector2.new(1, 0)),
-				Position = pick(UDim2.fromOffset(0, 58), UDim2.new(1, -6, 0, 0)),
-				Size = pick(UDim2.new(1, 0, 0, 26), UDim2.new(0, PHONE_TIME, 1, 0)),
-				TextXAlignment = pick(Enum.TextXAlignment.Center, Enum.TextXAlignment.Right),
-				BackgroundTransparency = 1,
-				ZIndex = 2,
-				Text = scope:Computed(function(use): string
-					local b = use(boss)
-					if type(b) ~= "table" then
-						return ""
-					end
-					local left = Time.format(Time.remaining(b.endsAt or 0, use(now)))
-					if use(phone) then
-						return `⌛ {left}`
-					end
-					return `⌛ {Text.get(use, "boss.timeLeft", { time = left })}`
-				end),
-				FontFace = Theme.Fonts.Display,
-				TextSize = pick(Theme.TextSize.Large, Theme.TextSize.Small),
-				TextColor3 = scope:Computed(function(use): Color3
-					local b = use(boss)
-					local left = if type(b) == "table" then Time.remaining(b.endsAt or 0, use(now)) else math.huge
-					return if left <= 60
-						then Theme.Iron.Danger
-						elseif left <= 180 then Theme.Iron.Warning
-						else Theme.Iron.Text
-				end),
-				TextStrokeTransparency = 0.25,
-			}),
-		},
-	})
+	}) :: GuiObject
+	return root
 end
 
 -- The fight's messages (countdown, phases, victory, wipe; S103 the story's line) on UI/Notify's alert line; a new one
@@ -368,7 +278,9 @@ function DungeonController.Init(registry)
 			})
 		end,
 	})
-	bossBar().Parent = HudGate.Layer(UIController.GetLayer("Screens")) -- owner 2026-10-21: not over the loading screen
+	local bar = bossBar() :: GuiObject
+	bar.Parent = HudGate.Layer(UIController.GetLayer("Screens")) -- owner 2026-10-21: not over the loading screen
+	HudSlots.bind(scope, "bossBar", bar) -- HUD R02: moved, scaled or hidden by the player (UI/HudSlots)
 	ReadyCheck.watch(scope) -- S134f: the ready check at the gate (a prompt)
 end
 

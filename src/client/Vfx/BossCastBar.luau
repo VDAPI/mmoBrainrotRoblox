@@ -11,6 +11,9 @@
 --           edged in the telegraph's colour, until the blow; no separate layer over the windows any more.
 -- Both are interface, so low quality keeps them (they are the warning itself). The time runs on Vfx/Clock (AnimLab
 -- freezes it).
+-- HUD R02 hud.cel (owner question 13, "yes"): the cast's name moved to the HUD (the cast line under the target frame
+-- and under the boss bar, Components/CastLine), so the bar over the caster is a thin line without text. Every cast is
+-- kept for the HUD by its caster (`castOf`, server time) whether or not its line is drawn (the camera's range).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,7 +25,6 @@ local Clock = require(script.Parent.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Notify = require(script.Parent.Parent.UI.Notify)
-local Theme = require(script.Parent.Parent.UI.Theme)
 
 local BossCastBar = {}
 
@@ -30,22 +32,24 @@ local CFG = Config.BossCast
 local WHITE = Color3.new(1, 1, 1)
 local IRON = Color3.fromHex("#1B1714")
 local EDGE = Color3.fromHex("#0A0706")
-local FONT = Theme.Fonts.Display
-local BAR_SIZE = Vector2.new(250, 44)
-local BAR_SIZE_BIG = Vector2.new(290, 52)
+-- HUD R02: a thin line (the name is the HUD's cast line); a big attack's is wider and thicker
+local BAR_SIZE = Vector2.new(150, 9)
+local BAR_SIZE_BIG = Vector2.new(190, 13)
 
 type Bar = {
 	caster: Model,
 	gui: BillboardGui,
 	fill: Frame,
 	stroke: UIStroke,
-	label: TextLabel,
 	start: number,
 	seconds: number,
 	big: boolean,
 }
 
 local bars: { [Model]: Bar } = {}
+-- HUD R02: the running cast of each caster for the HUD (server time), drawn line or not
+export type Cast = { name: string, kind: "avoid", start: number, seconds: number }
+local casts: { [Model]: Cast } = {}
 local banner: Notify.Handle? = nil -- the warning on the alert line
 local connection: RBXScriptConnection? = nil
 local folder: Folder? = nil
@@ -98,21 +102,11 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, offsetOf(caster, root, top), 0)
 	-- above the 62 px name plate centred on the same point
 	gui.SizeOffset = Vector2.new(0, 31 / px.Y + 0.6)
-	local label = Instance.new("TextLabel")
-	label.Name = "Name"
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromScale(1, 0.55)
-	label.FontFace = FONT
-	label.TextScaled = true
-	label.TextColor3 = WHITE
-	label.TextStrokeColor3 = EDGE
-	label.TextStrokeTransparency = 0
-	label.Parent = gui
 	local back = Instance.new("Frame")
 	back.Name = "Bar"
-	back.AnchorPoint = Vector2.new(0.5, 1)
-	back.Position = UDim2.fromScale(0.5, 1)
-	back.Size = UDim2.new(1, -8, 0.38, 0)
+	back.AnchorPoint = Vector2.new(0.5, 0.5)
+	back.Position = UDim2.fromScale(0.5, 0.5)
+	back.Size = UDim2.new(1, -4, 1, -4)
 	back.BackgroundColor3 = IRON
 	back.BackgroundTransparency = 0.15
 	back.BorderSizePixel = 0
@@ -121,8 +115,8 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 	corner.CornerRadius = UDim.new(0, 4)
 	corner.Parent = back
 	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = if big then 3 else 2
-	stroke.Color = WHITE
+	stroke.Thickness = if big then 2 else 1.5
+	stroke.Color = EDGE
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = back
 	local fill = Instance.new("Frame")
@@ -139,7 +133,6 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 		gui = gui,
 		fill = fill,
 		stroke = stroke,
-		label = label,
 		start = 0,
 		seconds = 1,
 		big = big,
@@ -187,6 +180,13 @@ function BossCastBar.cast(caster: Model, name: string, seconds: number, color: C
 	if not root or not root:IsA("BasePart") or name == "" then
 		return
 	end
+	local serverNow = Workspace:GetServerTimeNow()
+	for other, old in casts do
+		if other.Parent == nil or serverNow >= old.start + old.seconds then
+			casts[other] = nil
+		end
+	end
+	casts[caster] = { name = name, kind = "avoid", start = serverNow, seconds = BossCast.barSeconds(seconds) }
 	local camera = Workspace.CurrentCamera
 	if camera and (root.Position - camera.CFrame.Position).Magnitude > CFG.barRange then
 		return
@@ -202,8 +202,6 @@ function BossCastBar.cast(caster: Model, name: string, seconds: number, color: C
 	end
 	bars[caster] = bar
 	local vivid = Color3.fromHex(BossCast.vivid("#" .. color:ToHex()))
-	bar.label.Text = name
-	bar.label.TextColor3 = vivid:Lerp(WHITE, 0.55)
 	bar.fill.BackgroundColor3 = vivid
 	bar.stroke.Color = vivid:Lerp(WHITE, 0.4)
 	bar.start = Clock.now()
@@ -228,6 +226,24 @@ end
 -- Drops the bar of a caster (it died, the cast was cancelled).
 function BossCastBar.stop(caster: Model)
 	dropBar(caster)
+	casts[caster] = nil
+end
+
+-- HUD R02 hud.cel: the cast `caster` runs now for the HUD's cast line (Components/CastLine "avoid", server time), or
+-- nil; a finished cast is forgotten here.
+function BossCastBar.castOf(caster: Model?): Cast?
+	if not caster then
+		return nil
+	end
+	local cast = casts[caster]
+	if not cast then
+		return nil
+	end
+	if caster.Parent == nil or Workspace:GetServerTimeNow() >= cast.start + cast.seconds then
+		casts[caster] = nil
+		return nil
+	end
+	return cast
 end
 
 return BossCastBar

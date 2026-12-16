@@ -12024,4 +12024,23 @@ return {
 	["hud.bar.group.rewards"] = "Rewards",
 	["hud.bar.pin"] = "Pin to the belt",
 	["hud.bar.unpin"] = "Unpin from the belt",
+	-- HUD R02 cel
+	["hud.target.rank.elite"] = "ELITE", -- the target frame's rank plaque by the name
+	["hud.target.rank.elite2"] = "ELITE II",
+	["hud.target.rank.boss"] = "BOSS",
+	["hud.target.rank.pvp"] = "PVP", -- another player that may be attacked
+	["hud.target.cap"] = "max Lv {max}", -- a monster over the player's level cap
+	["hud.target.guards"] = "guards", -- a boss helper that holds the boss's shield
+	["hud.boss.toEnrage"] = "to enrage", -- under the time on the boss bar's clock
+	["hud.boss.toFury"] = "to fury",
+	["hud.boss.pulses"] = "×{n}", -- fury pulses so far
+	["hud.boss.fury"] = "fury {time} s", -- seconds to the next fury pulse
+	["hud.boss.adds"] = "shield ×{n}", -- helpers still holding the boss's shield
+	["hud.boss.limit"] = "Limit {time}", -- the fight's hard time limit left
+	["hud.boss.strip.enrage"] = "enrage {time}", -- a phone's boss strip
+	["hud.boss.strip.fury"] = "fury ×{n}",
+	["hud.cast.interrupt"] = "BREAK IT", -- a channel the party breaks with damage
+	["hud.cast.seconds"] = "{time} s",
+	["hud.cast.channel"] = "Spell", -- a channel without a name of its own
+	["hud.layout.el.bossBar"] = "Boss bar",
 }
