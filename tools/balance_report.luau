@@ -1119,7 +1119,7 @@ local function s92Section()
 	end
 	local def = Bosses.byId.morvane :: any
 	local m = B.monster(B.bossKind(def), def.level, "boss")
-	for _, key in { "trapper.poisoner", "inquisitor.solo" } do
+	for _, key in { "trapper.poisoner", "slayer.solo" } do
 		local sp = SkillModel.player(SkillModel.build(key), 44)
 		local d60 = SkillModel.fight(sp, { targets = { m }, seconds = 60 }).dps
 		local d300 = SkillModel.fight(sp, { targets = { m }, seconds = 300 }).dps
@@ -1632,7 +1632,7 @@ local function s93Section()
 		})
 	end
 	local m = B.monster(B.bossKind(def), def.level, "boss")
-	for _, key in { "trapper.poisoner", "inquisitor.solo" } do
+	for _, key in { "trapper.poisoner", "slayer.solo" } do
 		local sp = SkillModel.player(SkillModel.build(key), S.bossLevel)
 		local d60 = SkillModel.fight(sp, { targets = { m }, seconds = 60 }).dps
 		local d300 = SkillModel.fight(sp, { targets = { m }, seconds = 300 }).dps
@@ -2282,7 +2282,7 @@ local function s94Section()
 	end
 	table.insert(vRows, { "fale tarczy i okno bez obrażeń w fazie 2 (drużyna S32)", table.concat(waves, "; ") })
 	local m = B.monster(B.bossKind(def), def.level, "boss")
-	for _, key in { "trapper.poisoner", "inquisitor.solo" } do
+	for _, key in { "trapper.poisoner", "slayer.solo" } do
 		local sp = SkillModel.player(SkillModel.build(key), S.bossLevel)
 		local d60 = SkillModel.fight(sp, { targets = { m }, seconds = 60 }).dps
 		local d300 = SkillModel.fight(sp, { targets = { m }, seconds = 300 }).dps

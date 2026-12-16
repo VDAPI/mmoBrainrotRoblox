@@ -23,7 +23,9 @@ local function expandRow(row: TreeRow, branch: string?, index: number, where: st
 	assert(KINDS[row.kind], `Paths: {where} row {index} has kind {row.kind}`)
 	assert(type(row.level) == "number" and type(row.need) == "number", `Paths: {where} row {index} needs level / need`)
 	assert(#row.nodes > 0, `Paths: {where} row {index} has no nodes`)
-	if row.kind == "choice" then
+	-- a polish row may also be a choice (row.choice: the Cleric's crown, "1 of 2")
+	local choice = row.kind == "choice" or (row.kind == "polish" and row.choice == true)
+	if choice then
 		assert(#row.nodes >= 2, `Paths: {where} row {index} is a choice with one node`)
 	end
 	if row.kind == "keystone" or row.kind == "polish" then
@@ -46,7 +48,7 @@ local function expandRow(row: TreeRow, branch: string?, index: number, where: st
 		elseif branch == nil or index == 1 then "trunk"
 		else "branch"
 	return {
-		choice = row.kind == "choice",
+		choice = choice,
 		nodes = row.nodes,
 		level = row.level,
 		need = row.need,

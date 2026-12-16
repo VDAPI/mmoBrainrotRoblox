@@ -214,8 +214,9 @@ local ADAPTIVE_SPEC: Traits.ElementSpec = {
 }
 
 -- S71 (ROZWOJ 9.5, Holy Wrath): skills whose direct hits heal through Divine Wrath at holyHealAll % strength.
+-- Drzewka 2.0: Light Ray too (the Slayer's Uplift works with the scepter's light skills)
 local HOLY_HEAL_SKILLS: { [string]: boolean } =
-	{ radiance = true, judgement = true, brandOfLight = true, hammerOfHeaven = true }
+	{ radiance = true, judgement = true, brandOfLight = true, hammerOfHeaven = true, lightRay = true }
 
 -- Kapłan A (pakiet C): seconds one picture of a zone that follows the caster lasts (a new one comes every second)
 local FOLLOW_FX = 1.15

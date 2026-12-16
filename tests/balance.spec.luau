@@ -1875,17 +1875,28 @@ T.describe("Skill model (S85)", function()
 			for _, classId in B.CLASSES do
 				for _, build in SkillModel.builds(classId) do
 					local at100 = SkillModel.character(build, 100)
-					if at100.spent > Paths.pointsAt(100) or at100.rankChecks ~= at100.spent then
+					-- drzewka 2.0: a node costs `cost` points (rankChecks counts ranks)
+					local ranks = 0
+					for _, r in at100.character.path.nodes do
+						ranks += r
+					end
+					if at100.spent > Paths.pointsFor(classId, 100) or at100.rankChecks ~= ranks then
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
+					-- drzewka 2.0 (KONTRAKT §2): a tree class picks its direction with the first point (chooseLevel)
+					local tree = Paths.isTree(classId)
 					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19)
-					T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(nil)
+					if not tree then
+						T.expect(Paths.mainOf(SkillModel.character(build, 19).character)).toBe(nil)
+					end
 					local at20 = SkillModel.character(build, 20)
 					if at20.spent ~= Paths.pointsAt(20) and #at20.unbought == 0 then
 						error(`{classId} {build.key}: {at20.spent} of {Paths.pointsAt(20)} at 20 without a reason`, 0)
 					end
 					if build.base then
-						T.expect(Paths.mainOf(at20.character)).toBe(nil)
+						if not tree then
+							T.expect(Paths.mainOf(at20.character)).toBe(nil)
+						end
 						local rows = SkillModel.BASE[classId].rows
 						for nodeId in at100.character.path.nodes do
 							local _, _, row = Paths.findNode(nodeId)
@@ -1893,6 +1904,11 @@ T.describe("Skill model (S85)", function()
 								error(`{classId} base buys {nodeId} in row {row}`, 0)
 							end
 						end
+					elseif tree then
+						-- drzewka 2.0: the build's direction leads, one keystone, within the tree's points (SPEC: 1 free)
+						T.expect({ build.key, Paths.mainOf(at100.character) }).toEqual({ build.key, build.pathId })
+						T.expect(at100.spent <= Paths.pointsFor(classId, 100)).toBe(true)
+						T.expect(#at100.unbought).toBe(0)
 					else
 						-- S138: the build's own direction leads at 100 and holds the set's one capstone
 						T.expect({ build.key, Paths.mainOf(at100.character) }).toEqual({ build.key, build.pathId })
@@ -2215,7 +2231,7 @@ T.describe("SkillModel: class mechanics (S86)", function()
 	T.it(
 		"B3 burn: Brand of Light's ticks = Traits.ticks(duration) x max(1, attack x value / Traits.ticks(duration)) x DotBonus",
 		function()
-			local inq = SkillModel.byKey("inquisitor.solo")
+			local inq = SkillModel.byKey("slayer.solo")
 			local L = 45
 			local sp = SkillModel.player(inq, L)
 			local def, bp, rank = effective(sp, "brandOfLight")
@@ -2280,7 +2296,19 @@ T.describe("SkillModel: class mechanics (S86)", function()
 	)
 
 	T.it("B4 heal zone: Sanctuary with add.duration 2 ticks 8 times; the HP track cuts a heal at full HP", function()
-		local healer = SkillModel.byKey("healer.dungeon")
+		-- drzewka 2.0: the dungeon Healer without Living Fortress (its keystone switches Sanctuary off), the
+		-- Wandering Spring (the zone follows the caster)
+		local dungeon = SkillModel.byKey("healer.dungeon")
+		local kept: { { any } } = {}
+		for _, n in (dungeon :: any).nodes do
+			if n[1] ~= "healer_livingFortress" and n[1] ~= "healer_wanderingSpring" then
+				table.insert(kept, n)
+			end
+		end
+		-- and without the Bastion's bar (no Sanctuary on it)
+		local ref = table.clone((dungeon :: any).ref)
+		ref.bar = nil
+		local healer = variant(dungeon, "test.b4.healer", { nodes = kept, ref = ref })
 		local L = 70
 		local sp = SkillModel.player(healer, L)
 		local rank = Paths.skillRank(sp.character, "sanctuary")

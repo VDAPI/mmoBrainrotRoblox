@@ -7095,3 +7095,14 @@
 - Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
 - Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
   (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).
+### Kapłan: drzewko 2.0 (drzewka/kaplan pakiet 0, 2026-12-15, projekt A v2, SPEC)
+- `Data/Paths/Cleric` jako TreeDef (version 1, darmowy reset): kierunki Uzdrowiciel / Pogromca (dawny Inkwizytor,
+  `slayer`, tytuł `path_slayer`) / Kapłan Fortuny, po 3 drogi, zworniki z wadą, korona „1 z 2” ze wspólnymi tekstami.
+- Umiejętności: Kość Losu od 10, Modlitwa od 15, Koło Fortuny od 40, Zasłona Światła (dawna Boska Interwencja) od 48;
+  Gniew Światła zamiast Boskiego Gniewu. Leczenie +12 % (para i węzły krzywej): węzły leczenia starego pnia zniknęły,
+  T-SK5 na 20 zostaje w paśmie [0,22; 0,35].
+- 1–20: ok. 90 nowych wpisów `ALLOWED_1_20_DIFFS` (nowy pień 10/15/20 Kapłana: Pogromca i Fortuna zabijają elity
+  Łąk 10–18 ok. 6,5 % wolniej, Uzdrowiciel na 20 bez zmian w T-SK5). Wiersze 1–20 Fortuny zachowują nazwę
+  `fortune.plunder` (`Balance.buildsAt`).
+- Cele Kapłana 21–100 bez zgody z nowym drzewkiem: raport (`Balance.GLOBAL_REPORT_ONLY`, „drzewko 2.0 Kapłana, nowe
+  cele po balansie”), do sesji balansu po pakietach mechanik B, D, G2, H, J, J2, M2.

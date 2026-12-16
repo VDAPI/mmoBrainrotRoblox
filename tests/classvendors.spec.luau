@@ -128,7 +128,7 @@ end
 -- lines for the Warrior, physical ones for the Cleric) weigh 0 for that class.
 local TIE_GLOVES_5 = "heavy gloves of tier 5: same rounded armour / HP, weakest Unique lines weigh 0 for the class"
 local TIE_OK: { { key: string, ctx: string, why: string } } = {}
-for _, ctx in { "Warrior", "guardian", "berserker", "standard", "Cleric", "healer", "fortune", "inquisitor" } do
+for _, ctx in { "Warrior", "guardian", "berserker", "standard", "Cleric", "healer", "fortune", "slayer" } do
 	table.insert(TIE_OK, { key = "gloves_heavy_5", ctx = ctx, why = TIE_GLOVES_5 })
 end
 

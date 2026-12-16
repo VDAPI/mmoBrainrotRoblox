@@ -84,9 +84,9 @@ local list: { TitleDef } = {
 		color = "#E8C25A",
 	},
 	{
-		id = "path_inquisitor",
-		nameKey = "title.path_inquisitor",
-		req = { kind = "mainPath", path = "inquisitor" },
+		id = "path_slayer", -- drzewka 2.0: the Inquisitor became the Slayer
+		nameKey = "title.path_slayer",
+		req = { kind = "mainPath", path = "slayer" },
 		color = "#D8E6F3",
 	},
 	-- S75: Warrior paths
