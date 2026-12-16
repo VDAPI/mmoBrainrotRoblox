@@ -36,12 +36,12 @@ export type Props = {
 	Busy: Fusion.Value<boolean>,
 }
 
-local CORK = Theme.FishBoard.cork
-local PAPER = Theme.FishBoard.paper
-local INK = Theme.FishBoard.ink
-local INK_MUTED = Theme.FishBoard.inkMuted
-local STAMP = Theme.FishBoard.stamp
-local SLATE = Theme.FishBoard.slate
+local CORK = Theme.FishBoard.Cork
+local PAPER = Theme.FishBoard.Paper
+local INK = Theme.FishBoard.Ink
+local INK_MUTED = Theme.FishBoard.InkMuted
+local STAMP = Theme.FishBoard.Stamp
+local SLATE = Theme.FishBoard.Slate
 local BOXES = 5
 
 local function count(inv: any, itemId: string): number

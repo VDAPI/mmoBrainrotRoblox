@@ -27,7 +27,7 @@ export type Props = {
 	Name: string?,
 }
 
-local INK = Theme.Wood.edge -- the outline and the numeral
+local INK = Theme.Wood.Edge -- the outline and the numeral
 local WHITE = Theme.Plain
 
 local function base(tier: string?): Color3

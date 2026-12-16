@@ -92,8 +92,8 @@ local LEADER_ART = UiArt.hud("party_leader") -- S119
 local DEAD_ART = UiArt.hud("dead")
 
 local LOW_PLATE = Theme.mix(Theme.Iron.Surface, Theme.Zone.Red, 0.28)
-local REMOVABLE = Theme.Plate.elite2 -- a harmful effect's rim: Purify takes it (Logic/PartyState.HARMFUL)
-local TARGET = Theme.Accent.base
+local REMOVABLE = Theme.Plate.Elite2 -- a harmful effect's rim: Purify takes it (Logic/PartyState.HARMFUL)
+local TARGET = Theme.Accent.Base
 local DIM = 0.45 -- far or on another map: how much the row's texts fade
 
 -- What every row reads four times a second: the server time and where the local player stands and looks.

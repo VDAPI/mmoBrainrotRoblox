@@ -45,7 +45,7 @@ local SPOT = 40
 local FINDS = 34
 local LINE = Theme.TextSize.Small + 2
 local NAME_MIN = 12
-local LEGEND = Theme.FishBoard.legend
+local LEGEND = Theme.FishBoard.Legend
 
 local function nameKey(id: string): string
 	return `item.{id}.name`

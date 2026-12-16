@@ -634,7 +634,7 @@ function TreeTab.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, t
 							LayoutOrder = i,
 							Size = UDim2.new(1 / #cols, -4, 0, Theme.Size.MinTouch),
 							AutoButtonColor = false,
-							BackgroundColor3 = if on then Theme.Stone.selected else Theme.Paper.Sunken,
+							BackgroundColor3 = if on then Theme.Stone.Selected else Theme.Paper.Sunken,
 							Text = `{info.glyph or "◆"} {textOr(use, info.nameKey, c.id)}`,
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Small,

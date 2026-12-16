@@ -52,7 +52,7 @@ CatchCard.SHOW = 3
 CatchCard.LEGEND_SHOW = 5
 local MAX_DROPS = 4
 
-local LEGEND = Theme.FishBoard.legend
+local LEGEND = Theme.FishBoard.Legend
 
 local function colorOf(card: Catch?): Color3
 	if not card then

@@ -53,12 +53,12 @@ local TAG_PAD = 5
 
 local PURPLE = Theme.Plate.Elite2
 local KIND_FILL: { [string]: Color3 } = {
-	avoid = Theme.Accent.base,
+	avoid = Theme.Accent.Base,
 	channel = Theme.mix(PURPLE, Theme.Shade, 0.4),
 	plain = Theme.mix(Theme.Iron.TextMuted, Theme.Shade, 0.35),
 }
 local KIND_EDGE: { [string]: Color3 } = {
-	avoid = Theme.Glow.lamp,
+	avoid = Theme.Glow.Lamp,
 	channel = PURPLE,
 	plain = Theme.Iron.TextMuted,
 }
@@ -201,11 +201,11 @@ local function CastLine(scope: Scope, props: Props): Instance
 				Visible = scope:Computed(function(use): boolean
 					return use(tagText) ~= ""
 				end),
-				BackgroundColor3 = Theme.Accent.base,
+				BackgroundColor3 = Theme.Accent.Base,
 				Text = tagText,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = size,
-				TextColor3 = Theme.Accent.text,
+				TextColor3 = Theme.Accent.Text,
 				ZIndex = 2,
 				[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
 			}),

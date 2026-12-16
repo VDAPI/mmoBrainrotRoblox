@@ -83,7 +83,7 @@ local function Medallion(scope: Scope, props: Props): Instance
 						Thickness = 3,
 						Transparency = 0.55,
 						Color = scope:Computed(function(use): Color3
-							return (if props.Glow ~= nil then use(props.Glow :: any) else nil) or Theme.Glow.lamp
+							return (if props.Glow ~= nil then use(props.Glow :: any) else nil) or Theme.Glow.Lamp
 						end),
 					}),
 				},

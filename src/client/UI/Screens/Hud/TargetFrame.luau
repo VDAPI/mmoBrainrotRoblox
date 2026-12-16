@@ -596,7 +596,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				end),
 				Glow = scope:Computed(function(use): Color3?
 					local r = use(rank)
-					return if r == "elite" or r == "elite2" or r == "boss" then Theme.Glow.lamp else nil
+					return if r == "elite" or r == "elite2" or r == "boss" then Theme.Glow.Lamp else nil
 				end),
 				ZIndex = 2,
 			}),
