@@ -1485,6 +1485,8 @@ function SkillService.Init(registry)
 	Banner.folder()
 	-- S65: shared helpers of Skills/Context (most wounded ally, heal an ally) for CombatService's Saving Blow.
 	Context.bind(services)
+	-- Kapłan A (pakiet J, Ill Omen): CombatService breaks a tripped player's channel the way Rebuke does
+	CombatService.SetInterrupt(services.Interrupt)
 
 	StatService.RegisterModifierSource("passives", modifierSource)
 	CombatService.RegisterHookProvider(SkillService.PassiveHook)

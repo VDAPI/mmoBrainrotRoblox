@@ -145,6 +145,7 @@ local DEBUFFS = {
 	sighted = true, -- S77: Draw a Bead, the source's crit on the bearer (FromSource); never the bearer's stats
 	chill = true, -- S141 (Logic/Chill): the source's chill counter (StacksFrom / TakeStacks)
 	deepChill = true, -- S141: the source's Deep Chill on a boss: +% damage from that player (SourceValue)
+	exposedCrit = true, -- Kapłan A (pakiet J, Doom): +% crit chance for every attacker's hits on the bearer (Max)
 }
 -- S65 kinds without a table entry: nextBasic (one-shot bonus of the next basic attack, Full Draw; only a basic attack
 -- consumes it, so it never collides with nextShot), runeSeal (marker of a glowing Runic Seal; CombatService puts it

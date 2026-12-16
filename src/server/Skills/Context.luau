@@ -48,6 +48,8 @@
 -- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on adds an Embers stack (emberStacks
 -- hook) and counts for Forge of Wrath (cdrEveryN hook, services.ReduceCooldowns); a followZone cast's healing field and
 -- lingering zones stand at the caster at every tick.
+-- Kapłan A (pakiet J, Logic/Hex): the first hit of a cast on each enemy adds a stack of the caster's Misfortune
+-- (misfortuneOnSkill hook, CombatService.AddHex).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -68,6 +70,7 @@ local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Hammer = require(Shared.Logic.Hammer)
+local Hex = require(Shared.Logic.Hex)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Push)
@@ -439,6 +442,8 @@ function Context.new(
 	local hammerSeen: { [any]: boolean } = {}
 	local hammerCount = 0
 	local forgeUsed = 0
+	-- Kapłan A (pakiet J, Logic/Hex): enemies of this cast that already took its Misfortune stack (Evil Eye)
+	local hexSeen: { [any]: boolean } = {}
 
 	local function value(field: string): number
 		return Skills.valueAt(skill, field, rank)
@@ -1002,6 +1007,18 @@ function Context.new(
 					forgeUsed += 1
 					services.ReduceCooldowns(player, cut)
 				end
+			end
+			-- Kapłan A (pakiet J, Logic/Hex): the first hit of the cast on an enemy adds a Misfortune stack (Evil Eye,
+			-- misfortuneOnSkill hook; Black Cat, Ill Omen and Doom follow in CombatService.AddHex)
+			if
+				result
+				and not result.dodged
+				and not (opts.plain or opts.secondary or opts.lingering)
+				and not hexSeen[entity]
+				and hook(Hex.HOOKS.onSkill) > 0
+			then
+				hexSeen[entity] = true
+				services.Combat.AddHex(player, entity)
 			end
 			-- Weapon element of adaptive skills (DESIGN §14.4, S65 Skills/Elements). S63: the hit before the PvP
 			-- multiplier (Result.dotBase); StatusEffectService.Apply adds x0.6 once on players. S79: a burn adds the

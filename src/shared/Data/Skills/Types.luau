@@ -97,6 +97,9 @@ export type EffectKind =
 	| "trophySeal"
 	-- Kapłan A (pakiet C, Logic/Hammer): own; the Slayer's Embers, stacks up to the emberStacks hook (Data/Skills.HAMMER)
 	| "embers"
+	-- Kapłan A (pakiet J, Logic/Hex): Doom on an enemy with full Misfortune stacks; value = % crit chance for every
+	-- attacker's hits on the bearer (x Combat.pvp.misfortune on a player)
+	| "exposedCrit"
 
 export type SkillEffect = {
 	kind: EffectKind,
