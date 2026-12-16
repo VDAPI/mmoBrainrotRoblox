@@ -1,0 +1,547 @@
+[
+ {
+  "id": "guardian_frontline",
+  "icon": "lorc/forward-field.svg",
+  "why": "front line allies"
+ },
+ {
+  "id": "guardian_menace",
+  "icon": "caro-asercion/warlord-helmet.svg",
+  "why": "warlord helmet: menace that draws enemies"
+ },
+ {
+  "id": "guardian_vow",
+  "icon": "lorc/surrounded-shield.svg",
+  "why": "shield from surrounding enemies"
+ },
+ {
+  "id": "guardian_retaliation",
+  "icon": "lorc/bouncing-sword.svg",
+  "why": "counterattack sword rebound"
+ },
+ {
+  "id": "guardian_grit",
+  "icon": "lorc/iron-mask.svg",
+  "why": "iron mask: teeth clenched behind steel"
+ },
+ {
+  "id": "guardian_block",
+  "icon": "lorc/bordered-shield.svg",
+  "why": "block with shield"
+ },
+ {
+  "id": "guardian_shieldMastery",
+  "icon": "delapouite/roman-shield.svg",
+  "why": "shield mastery"
+ },
+ {
+  "id": "guardian_stance",
+  "icon": "lorc/stone-block.svg",
+  "why": "immovable stone stance"
+ },
+ {
+  "id": "guardian_ironAnswer",
+  "icon": "delapouite/shield-impact.svg",
+  "why": "shield taking a blow: iron answer"
+ },
+ {
+  "id": "guardian_unyielding",
+  "icon": "lorc/anvil.svg",
+  "why": "anvil: nothing moves it"
+ },
+ {
+  "id": "guardian_vigil",
+  "icon": "lorc/lantern-flame.svg",
+  "why": "lantern: a watch that never goes out"
+ },
+ {
+  "id": "guardian_spikedShield",
+  "icon": "skoll/spiked-ball.svg",
+  "why": "spiked ball: spikes hurt the attacker"
+ },
+ {
+  "id": "guardian_livingFortress",
+  "icon": "lorc/locked-fortress.svg",
+  "why": "living fortress"
+ },
+ {
+  "id": "guardian_citadel",
+  "icon": "lorc/stone-tower.svg",
+  "why": "citadel tower"
+ },
+ {
+  "id": "guardian_ironWall",
+  "icon": "delapouite/stone-wall.svg",
+  "why": "wall of iron"
+ },
+ {
+  "id": "guardian_mobileFortress",
+  "icon": "delapouite/siege-tower.svg",
+  "why": "moving fortress"
+ },
+ {
+  "id": "guardian_lastRedoubt",
+  "icon": "delapouite/military-fort.svg",
+  "why": "last redoubt fort"
+ },
+ {
+  "id": "guardian_cover",
+  "icon": "lorc/bubble-field.svg",
+  "why": "protective field over allies"
+ },
+ {
+  "id": "guardian_sacrifice",
+  "icon": "delapouite/heart-shield.svg",
+  "why": "heart shield: taking hits for an ally"
+ },
+ {
+  "id": "guardian_wideCover",
+  "icon": "lorc/energy-shield.svg",
+  "why": "wide protective shield"
+ },
+ {
+  "id": "guardian_martyr",
+  "icon": "delapouite/sword-altar.svg",
+  "why": "sword on altar: martyr for allies"
+ },
+ {
+  "id": "guardian_twinGuard",
+  "icon": "delapouite/shield-opposition.svg",
+  "why": "two guarded sides"
+ },
+ {
+  "id": "guardian_retribution",
+  "icon": "lorc/bolt-shield.svg",
+  "why": "retribution strike back"
+ },
+ {
+  "id": "guardian_aegis",
+  "icon": "lorc/shield-echoes.svg",
+  "why": "row of shields: party shield"
+ },
+ {
+  "id": "guardian_oathKeeper",
+  "icon": "delapouite/shaking-hands.svg",
+  "why": "sworn oath pact"
+ },
+ {
+  "id": "guardian_valor",
+  "icon": "delapouite/heart-armor.svg",
+  "why": "armored heart valor"
+ },
+ {
+  "id": "guardian_twoWards",
+  "icon": "delapouite/opposite-hearts.svg",
+  "why": "two wards"
+ },
+ {
+  "id": "guardian_armorBond",
+  "icon": "lorc/linked-rings.svg",
+  "why": "armor bond links"
+ },
+ {
+  "id": "guardian_lastSacrifice",
+  "icon": "lorc/angel-wings.svg",
+  "why": "final sacrifice"
+ },
+ {
+  "id": "guardian_command",
+  "icon": "delapouite/mighty-horn.svg",
+  "why": "war horn: commander's voice"
+ },
+ {
+  "id": "guardian_formation",
+  "icon": "delapouite/knight-banner.svg",
+  "why": "hold the formation"
+ },
+ {
+  "id": "guardian_rally",
+  "icon": "lorc/rally-the-troops.svg",
+  "why": "banner and spears: troops rally to the cry"
+ },
+ {
+  "id": "guardian_colours",
+  "icon": "lorc/flying-flag.svg",
+  "why": "regiment colours"
+ },
+ {
+  "id": "guardian_inspire",
+  "icon": "lorc/sun-radiations.svg",
+  "why": "inspiring radiance"
+ },
+ {
+  "id": "guardian_glory",
+  "icon": "lorc/laurels.svg",
+  "why": "glory laurels"
+ },
+ {
+  "id": "guardian_legion",
+  "icon": "delapouite/centurion-helmet.svg",
+  "why": "legion standard bearer"
+ },
+ {
+  "id": "guardian_herald",
+  "icon": "caro-asercion/heraldic-sun.svg",
+  "why": "heraldic sun: the herald carries the cry longer"
+ },
+ {
+  "id": "guardian_drill",
+  "icon": "delapouite/drum.svg",
+  "why": "drill drumbeat"
+ },
+ {
+  "id": "guardian_breath",
+  "icon": "lorc/shouting.svg",
+  "why": "battle breath shout"
+ },
+ {
+  "id": "guardian_standardSave",
+  "icon": "delapouite/vertical-banner.svg",
+  "why": "clean war banner: the standard does not fall"
+ },
+ {
+  "id": "berserker_bloodCall",
+  "icon": "lorc/wolf-howl.svg",
+  "why": "call of the wolf"
+ },
+ {
+  "id": "berserker_wounds",
+  "icon": "lorc/claw-slashes.svg",
+  "why": "deeper claw cuts"
+ },
+ {
+  "id": "berserker_amok",
+  "icon": "delapouite/enrage.svg",
+  "why": "amok rage"
+ },
+ {
+  "id": "berserker_bloodWave",
+  "icon": "lorc/fire-wave.svg",
+  "why": "wave of fury"
+ },
+ {
+  "id": "berserker_drinker",
+  "icon": "lorc/bestial-fangs.svg",
+  "why": "fangs heal on kill"
+ },
+ {
+  "id": "berserker_wideSwing",
+  "icon": "lorc/axe-swing.svg",
+  "why": "wide axe swing"
+ },
+ {
+  "id": "berserker_centrifugal",
+  "icon": "lorc/vortex.svg",
+  "why": "pulls enemies inward"
+ },
+ {
+  "id": "berserker_laceration",
+  "icon": "lorc/crossed-slashes.svg",
+  "why": "crossing slashes"
+ },
+ {
+  "id": "berserker_rhythm",
+  "icon": "lorc/crossed-axes.svg",
+  "why": "crossed axes: berserker battle rhythm"
+ },
+ {
+  "id": "berserker_furyWhirl",
+  "icon": "lorc/sword-spin.svg",
+  "why": "spinning sword"
+ },
+ {
+  "id": "berserker_relentless",
+  "icon": "lorc/barbute.svg",
+  "why": "barbute: relentless warrior"
+ },
+ {
+  "id": "berserker_bloodfury",
+  "icon": "lorc/burning-passion.svg",
+  "why": "burning fury"
+ },
+ {
+  "id": "berserker_eternalWhirl",
+  "icon": "lorc/whirlwind.svg",
+  "why": "eternal whirlwind"
+ },
+ {
+  "id": "berserker_endlessCarnage",
+  "icon": "lorc/triple-skulls.svg",
+  "why": "endless slaughter skulls"
+ },
+ {
+  "id": "berserker_eyeOfStorm",
+  "icon": "lorc/tornado.svg",
+  "why": "eye of cyclone"
+ },
+ {
+  "id": "berserker_stormOfSteel",
+  "icon": "lorc/spinning-blades.svg",
+  "why": "storm of blades"
+ },
+ {
+  "id": "berserker_steelHurricane",
+  "icon": "lorc/tornado-discs.svg",
+  "why": "steel hurricane"
+ },
+ {
+  "id": "berserker_rendingCuts",
+  "icon": "lorc/saw-claw.svg",
+  "why": "rending claw cuts"
+ },
+ {
+  "id": "berserker_openWounds",
+  "icon": "lorc/triple-claws.svg",
+  "why": "open claw rends"
+ },
+ {
+  "id": "berserker_bloodPlague",
+  "icon": "delapouite/rat.svg",
+  "why": "plague rat: the bleed jumps to others"
+ },
+ {
+  "id": "berserker_tasteOfBlood",
+  "icon": "lorc/saber-tooth.svg",
+  "why": "predator fang"
+ },
+ {
+  "id": "berserker_outpour",
+  "icon": "lorc/spiky-explosion.svg",
+  "why": "burst outpour"
+ },
+ {
+  "id": "berserker_bloodthirsty",
+  "icon": "lorc/direwolf.svg",
+  "why": "wolf head: bloodthirsty predator"
+ },
+ {
+  "id": "berserker_deepWound",
+  "icon": "lorc/spiral-thrust.svg",
+  "why": "deep thrust"
+ },
+ {
+  "id": "berserker_bloodbath",
+  "icon": "lorc/spinning-sword.svg",
+  "why": "spinning sword: carnage in a whirl"
+ },
+ {
+  "id": "berserker_bloodthirst",
+  "icon": "lorc/croc-jaws.svg",
+  "why": "hungry jaws"
+ },
+ {
+  "id": "berserker_infection",
+  "icon": "lorc/poison-gas.svg",
+  "why": "infection fumes"
+ },
+ {
+  "id": "berserker_bloodletting",
+  "icon": "lorc/sacrificial-dagger.svg",
+  "why": "ritual dagger: bloodletting"
+ },
+ {
+  "id": "berserker_riverOfBlood",
+  "icon": "lorc/flame-tunnel.svg",
+  "why": "river of fire"
+ },
+ {
+  "id": "champion_faceToFace",
+  "icon": "lorc/duality.svg",
+  "why": "face to face"
+ },
+ {
+  "id": "champion_executioner",
+  "icon": "delapouite/executioner-hood.svg",
+  "why": "executioner hood"
+ },
+ {
+  "id": "champion_quickFeet",
+  "icon": "lorc/boots.svg",
+  "why": "quick feet"
+ },
+ {
+  "id": "champion_disarm",
+  "icon": "lorc/sword-break.svg",
+  "why": "broken weapon"
+ },
+ {
+  "id": "champion_reaper",
+  "icon": "lorc/grim-reaper.svg",
+  "why": "final reaping cut"
+ },
+ {
+  "id": "champion_giantSlayer",
+  "icon": "delapouite/ogre.svg",
+  "why": "ogre head: giant slayer's prey"
+ },
+ {
+  "id": "champion_weakSpot",
+  "icon": "lorc/targeting.svg",
+  "why": "target weak spot"
+ },
+ {
+  "id": "champion_patience",
+  "icon": "lorc/sands-of-time.svg",
+  "why": "patient waiting"
+ },
+ {
+  "id": "champion_armorCrush",
+  "icon": "lorc/cracked-helm.svg",
+  "why": "cracked helm: crushed armor"
+ },
+ {
+  "id": "champion_fatesVerdict",
+  "icon": "lorc/scales.svg",
+  "why": "scales: fate's verdict"
+ },
+ {
+  "id": "champion_unbending",
+  "icon": "lorc/bull-horns.svg",
+  "why": "unbending bull"
+ },
+ {
+  "id": "champion_vengeance",
+  "icon": "lorc/thor-fist.svg",
+  "why": "vengeful fist"
+ },
+ {
+  "id": "champion_titanslayer",
+  "icon": "lorc/cyclops.svg",
+  "why": "titan slayer"
+ },
+ {
+  "id": "champion_duelRhythm",
+  "icon": "lorc/swords-emblem.svg",
+  "why": "crossed swords on shield: duel rhythm"
+ },
+ {
+  "id": "champion_quickRamp",
+  "icon": "delapouite/charging-bull.svg",
+  "why": "charging bull: fast ramp-up"
+ },
+ {
+  "id": "champion_bigCap",
+  "icon": "lorc/mountaintop.svg",
+  "why": "mountain peak: higher cap"
+ },
+ {
+  "id": "champion_finalBlow",
+  "icon": "lorc/anvil-impact.svg",
+  "why": "final heavy blow"
+ },
+ {
+  "id": "champion_interrupt",
+  "icon": "lorc/mailed-fist.svg",
+  "why": "interrupting fist"
+ },
+ {
+  "id": "champion_shieldReflect",
+  "icon": "lorc/shield-reflect.svg",
+  "why": "shield reflects control"
+ },
+ {
+  "id": "champion_sidestep",
+  "icon": "lorc/wingfoot.svg",
+  "why": "winged foot: sidestep"
+ },
+ {
+  "id": "champion_willToFight",
+  "icon": "lorc/fist.svg",
+  "why": "will to fight"
+ },
+ {
+  "id": "champion_exposed",
+  "icon": "lorc/cracked-shield.svg",
+  "why": "exposed cracked defense"
+ },
+ {
+  "id": "champion_bloodyDuel",
+  "icon": "lorc/broken-heart.svg",
+  "why": "reduced healing"
+ },
+ {
+  "id": "champion_masterCounter",
+  "icon": "lorc/sword-clash.svg",
+  "why": "master counter"
+ },
+ {
+  "id": "champion_arenaLaw",
+  "icon": "delapouite/coliseum.svg",
+  "why": "arena law"
+ },
+ {
+  "id": "champion_bloodOnSand",
+  "icon": "lorc/quicksand.svg",
+  "why": "sand of arena"
+ },
+ {
+  "id": "champion_arenaMaster",
+  "icon": "lorc/laurel-crown.svg",
+  "why": "arena master crown"
+ },
+ {
+  "id": "champion_loneWolf",
+  "icon": "lorc/wolf-head.svg",
+  "why": "lone wolf"
+ },
+ {
+  "id": "champion_lastWord",
+  "icon": "lorc/crowned-skull.svg",
+  "why": "last word defiance"
+ },
+ {
+  "id": "dir_guardian",
+  "icon": "lorc/crenulated-shield.svg",
+  "why": "guardian shield"
+ },
+ {
+  "id": "dir_bastion",
+  "icon": "delapouite/castle.svg",
+  "why": "bastion castle"
+ },
+ {
+  "id": "dir_keeper",
+  "icon": "lorc/crowned-heart.svg",
+  "why": "crowned heart: keeper of the party"
+ },
+ {
+  "id": "dir_standard",
+  "icon": "delapouite/trumpet-flag.svg",
+  "why": "standard flag"
+ },
+ {
+  "id": "dir_berserker",
+  "icon": "delapouite/viking-head.svg",
+  "why": "berserker viking"
+ },
+ {
+  "id": "dir_hurricane",
+  "icon": "lorc/half-tornado.svg",
+  "why": "hurricane"
+ },
+ {
+  "id": "dir_butcher",
+  "icon": "lorc/battle-axe.svg",
+  "why": "battle axe: the butcher's heavy weapon"
+ },
+ {
+  "id": "dir_champion",
+  "icon": "lorc/crown.svg",
+  "why": "champion crown"
+ },
+ {
+  "id": "dir_slayer",
+  "icon": "delapouite/two-handed-sword.svg",
+  "why": "slayer greatsword"
+ },
+ {
+  "id": "dir_gladiator",
+  "icon": "lorc/visored-helm.svg",
+  "why": "gladiator helm"
+ },
+ {
+  "id": "skill_duel",
+  "icon": "lorc/crossed-swords.svg",
+  "why": "duel of blades"
+ }
+]

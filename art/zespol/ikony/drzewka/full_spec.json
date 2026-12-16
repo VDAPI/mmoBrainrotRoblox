@@ -1,0 +1,3980 @@
+[
+{
+"id": "guardian_frontline",
+"icon": "lorc/forward-field.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_menace",
+"icon": "caro-asercion/warlord-helmet.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_vow",
+"icon": "lorc/surrounded-shield.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_retaliation",
+"icon": "lorc/bouncing-sword.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_grit",
+"icon": "lorc/iron-mask.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_block",
+"icon": "lorc/bordered-shield.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_shieldMastery",
+"icon": "delapouite/roman-shield.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_stance",
+"icon": "lorc/stone-block.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_ironAnswer",
+"icon": "delapouite/shield-impact.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_unyielding",
+"icon": "lorc/anvil.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_vigil",
+"icon": "lorc/lantern-flame.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_spikedShield",
+"icon": "skoll/spiked-ball.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_livingFortress",
+"icon": "lorc/locked-fortress.svg",
+"cls": "Warrior",
+"kind": "keystone",
+"bg": "#181b22",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "guardian_citadel",
+"icon": "lorc/stone-tower.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_ironWall",
+"icon": "delapouite/stone-wall.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_mobileFortress",
+"icon": "delapouite/siege-tower.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_lastRedoubt",
+"icon": "delapouite/military-fort.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_cover",
+"icon": "lorc/bubble-field.svg",
+"cls": "Warrior",
+"kind": "aura",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_sacrifice",
+"icon": "delapouite/heart-shield.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_wideCover",
+"icon": "lorc/energy-shield.svg",
+"cls": "Warrior",
+"kind": "aura",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_martyr",
+"icon": "delapouite/sword-altar.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_twinGuard",
+"icon": "delapouite/shield-opposition.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_retribution",
+"icon": "lorc/bolt-shield.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_aegis",
+"icon": "lorc/shield-echoes.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_oathKeeper",
+"icon": "delapouite/shaking-hands.svg",
+"cls": "Warrior",
+"kind": "keystone",
+"bg": "#181b22",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "guardian_valor",
+"icon": "delapouite/heart-armor.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_twoWards",
+"icon": "delapouite/opposite-hearts.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_armorBond",
+"icon": "lorc/linked-rings.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_lastSacrifice",
+"icon": "lorc/angel-wings.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_command",
+"icon": "delapouite/mighty-horn.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_formation",
+"icon": "delapouite/knight-banner.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_rally",
+"icon": "lorc/rally-the-troops.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_colours",
+"icon": "lorc/flying-flag.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_inspire",
+"icon": "lorc/sun-radiations.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_glory",
+"icon": "lorc/laurels.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_legion",
+"icon": "delapouite/centurion-helmet.svg",
+"cls": "Warrior",
+"kind": "keystone",
+"bg": "#181b22",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "guardian_herald",
+"icon": "caro-asercion/heraldic-sun.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_drill",
+"icon": "delapouite/drum.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_breath",
+"icon": "lorc/shouting.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "guardian_standardSave",
+"icon": "delapouite/vertical-banner.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_bloodCall",
+"icon": "lorc/wolf-howl.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_wounds",
+"icon": "lorc/claw-slashes.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_amok",
+"icon": "delapouite/enrage.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_bloodWave",
+"icon": "lorc/fire-wave.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_drinker",
+"icon": "lorc/bestial-fangs.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_wideSwing",
+"icon": "lorc/axe-swing.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_centrifugal",
+"icon": "lorc/vortex.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_laceration",
+"icon": "lorc/crossed-slashes.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_rhythm",
+"icon": "lorc/crossed-axes.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_furyWhirl",
+"icon": "lorc/sword-spin.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_relentless",
+"icon": "lorc/barbute.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_bloodfury",
+"icon": "lorc/burning-passion.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_eternalWhirl",
+"icon": "lorc/whirlwind.svg",
+"cls": "Warrior",
+"kind": "keystone",
+"bg": "#181b22",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "berserker_endlessCarnage",
+"icon": "lorc/triple-skulls.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_eyeOfStorm",
+"icon": "lorc/tornado.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_stormOfSteel",
+"icon": "lorc/spinning-blades.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_steelHurricane",
+"icon": "lorc/tornado-discs.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_rendingCuts",
+"icon": "lorc/saw-claw.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_openWounds",
+"icon": "lorc/triple-claws.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_bloodPlague",
+"icon": "delapouite/rat.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_tasteOfBlood",
+"icon": "lorc/saber-tooth.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_outpour",
+"icon": "lorc/spiky-explosion.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_bloodthirsty",
+"icon": "lorc/direwolf.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_deepWound",
+"icon": "lorc/spiral-thrust.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_bloodbath",
+"icon": "lorc/spinning-sword.svg",
+"cls": "Warrior",
+"kind": "keystone",
+"bg": "#181b22",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "berserker_bloodthirst",
+"icon": "lorc/croc-jaws.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_infection",
+"icon": "lorc/poison-gas.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_bloodletting",
+"icon": "lorc/sacrificial-dagger.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "berserker_riverOfBlood",
+"icon": "lorc/flame-tunnel.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_faceToFace",
+"icon": "lorc/duality.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_executioner",
+"icon": "delapouite/executioner-hood.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_quickFeet",
+"icon": "lorc/boots.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_disarm",
+"icon": "lorc/sword-break.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_reaper",
+"icon": "lorc/grim-reaper.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_giantSlayer",
+"icon": "delapouite/ogre.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_weakSpot",
+"icon": "lorc/targeting.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_patience",
+"icon": "lorc/sands-of-time.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_armorCrush",
+"icon": "lorc/cracked-helm.svg",
+"cls": "Warrior",
+"kind": "modify",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_fatesVerdict",
+"icon": "lorc/scales.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_unbending",
+"icon": "lorc/bull-horns.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_vengeance",
+"icon": "lorc/thor-fist.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_titanslayer",
+"icon": "lorc/cyclops.svg",
+"cls": "Warrior",
+"kind": "keystone",
+"bg": "#181b22",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "champion_duelRhythm",
+"icon": "lorc/swords-emblem.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_quickRamp",
+"icon": "delapouite/charging-bull.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_bigCap",
+"icon": "lorc/mountaintop.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_finalBlow",
+"icon": "lorc/anvil-impact.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_interrupt",
+"icon": "lorc/mailed-fist.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_shieldReflect",
+"icon": "lorc/shield-reflect.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_sidestep",
+"icon": "lorc/wingfoot.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_willToFight",
+"icon": "lorc/fist.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_exposed",
+"icon": "lorc/cracked-shield.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_bloodyDuel",
+"icon": "lorc/broken-heart.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_masterCounter",
+"icon": "lorc/sword-clash.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_arenaLaw",
+"icon": "delapouite/coliseum.svg",
+"cls": "Warrior",
+"kind": "keystone",
+"bg": "#181b22",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "champion_bloodOnSand",
+"icon": "lorc/quicksand.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_arenaMaster",
+"icon": "lorc/laurel-crown.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_loneWolf",
+"icon": "lorc/wolf-head.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "champion_lastWord",
+"icon": "lorc/crowned-skull.svg",
+"cls": "Warrior",
+"kind": "passive",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_guardian",
+"icon": "lorc/crenulated-shield.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_bastion",
+"icon": "delapouite/castle.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_keeper",
+"icon": "lorc/crowned-heart.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_standard",
+"icon": "delapouite/trumpet-flag.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_berserker",
+"icon": "delapouite/viking-head.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_hurricane",
+"icon": "lorc/half-tornado.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_butcher",
+"icon": "lorc/battle-axe.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_champion",
+"icon": "lorc/crown.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_slayer",
+"icon": "delapouite/two-handed-sword.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Warrior_gladiator",
+"icon": "lorc/visored-helm.svg",
+"cls": "Warrior",
+"kind": "head",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_duel",
+"icon": "lorc/crossed-swords.svg",
+"cls": "Warrior",
+"kind": "skill",
+"bg": "#181b22",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_focus",
+"icon": "lorc/concentration-orb.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_deadEye",
+"icon": "lorc/dead-eye.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_patience",
+"icon": "lorc/hourglass.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_quickHand",
+"icon": "lorc/wingfoot.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_weakSpot",
+"icon": "lorc/crosshair-arrow.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_slayer",
+"icon": "lorc/horned-skull.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_executioner",
+"icon": "lorc/rapidshare-arrow.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_kingsHead",
+"icon": "lorc/arrowhead.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_deadlyHead",
+"icon": "lorc/spotted-arrowhead.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_longBreath",
+"icon": "lorc/windy-stripes.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_splitArmor",
+"icon": "lorc/cracked-helm.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_countdown",
+"icon": "lorc/striking-arrows.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_verdict",
+"icon": "lorc/death-note.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_unshaken",
+"icon": "delapouite/griffin-shield.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_sharedTarget",
+"icon": "lorc/target-arrows.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_loneWolf",
+"icon": "lorc/wolf-head.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_oneShot",
+"icon": "lorc/supersonic-arrow.svg",
+"cls": "Hunter",
+"kind": "keystone",
+"bg": "#161c19",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "marksman_quarryTrail",
+"icon": "lorc/boot-prints.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_finisher",
+"icon": "lorc/deadly-strike.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_pursuit",
+"icon": "lorc/hound.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_trophies",
+"icon": "caro-asercion/deer-head.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_sighting",
+"icon": "lorc/spyglass.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_partySpoils",
+"icon": "delapouite/coins-pile.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_hunterEye",
+"icon": "delapouite/hunter-eyes.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_headhunter",
+"icon": "delapouite/target-poster.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_trophySeal",
+"icon": "lorc/wax-seal.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "marksman_contract",
+"icon": "lorc/scroll-unfurled.svg",
+"cls": "Hunter",
+"kind": "keystone",
+"bg": "#161c19",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "trapper_venomTips",
+"icon": "lorc/chemical-arrow.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_huntingGround",
+"icon": "lorc/circle-cage.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_lure",
+"icon": "lorc/fishing-net.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_contagion",
+"icon": "lorc/smoking-orb.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_thrift",
+"icon": "delapouite/two-coins.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_toxicologist",
+"icon": "lorc/round-bottom-flask.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_blastSnares",
+"icon": "lorc/fire-bomb.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_denseSnares",
+"icon": "lorc/mantrap.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_snareChain",
+"icon": "lorc/crossed-chains.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_thornRain",
+"icon": "lorc/heavy-rain.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_entrapment",
+"icon": "lorc/manacles.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_exposed",
+"icon": "lorc/cracked-shield.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_snareMaster",
+"icon": "lorc/wolf-trap.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_fortress",
+"icon": "lorc/surrounded-shield.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_mobileSnares",
+"icon": "delapouite/caltrops.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_killingField",
+"icon": "lorc/death-zone.svg",
+"cls": "Hunter",
+"kind": "keystone",
+"bg": "#161c19",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "trapper_virulence",
+"icon": "lorc/bottle-vapors.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_venomBurst",
+"icon": "lorc/bubbling-flask.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_paralysis",
+"icon": "lorc/spiked-snail.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_toxicCloud",
+"icon": "lorc/poison-gas.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_epidemic",
+"icon": "delapouite/rat.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_basilisk",
+"icon": "delapouite/cobra.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_corrosive",
+"icon": "lorc/acid-blob.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_reaper",
+"icon": "lorc/reaper-scythe.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_forestRemedy",
+"icon": "delapouite/herbs-bundle.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "trapper_plague",
+"icon": "delapouite/plague-doctor-profile.svg",
+"cls": "Hunter",
+"kind": "keystone",
+"bg": "#161c19",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "scout_marked",
+"icon": "lorc/targeting.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_vigilance",
+"icon": "lorc/semi-closed-eye.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_warning",
+"icon": "lorc/ringing-bell.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_blinding",
+"icon": "delapouite/blindfold.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_talons",
+"icon": "lorc/bird-claw.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_woundedTrail",
+"icon": "lorc/footprint.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_whistle",
+"icon": "lorc/sonic-shout.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_guardFalcon",
+"icon": "lorc/eagle-emblem.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_rallyingCry",
+"icon": "delapouite/mighty-horn.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_quickMark",
+"icon": "lorc/target-shot.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_deepMark",
+"icon": "lorc/third-eye.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_falconShield",
+"icon": "lorc/winged-shield.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_tandem",
+"icon": "lorc/feathered-wing.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_commander",
+"icon": "lorc/rally-the-troops.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_lordOfHunt",
+"icon": "lorc/hawk-emblem.svg",
+"cls": "Hunter",
+"kind": "keystone",
+"bg": "#161c19",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "scout_momentum",
+"icon": "lorc/fast-arrow.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_retreat",
+"icon": "lorc/return-arrow.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_shadowStep",
+"icon": "lorc/hood.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_bindingShot",
+"icon": "lorc/chained-arrow-heads.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_decoy",
+"icon": "lorc/target-dummy.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_torment",
+"icon": "lorc/wasp-sting.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_lightFoot",
+"icon": "lorc/walking-boot.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_duel",
+"icon": "lorc/crossed-swords.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_harassment",
+"icon": "lorc/frozen-arrow.svg",
+"cls": "Hunter",
+"kind": "passive",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "scout_elusive",
+"icon": "lorc/whirlwind.svg",
+"cls": "Hunter",
+"kind": "keystone",
+"bg": "#161c19",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "dir_Hunter_marksman",
+"icon": "lorc/archery-target.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_kingslayer",
+"icon": "lorc/crown.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_bountyHunter",
+"icon": "lorc/medal.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_trapper",
+"icon": "delapouite/spiky-pit.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_snarer",
+"icon": "lorc/sinking-trap.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_poisoner",
+"icon": "lorc/poison-bottle.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_scout",
+"icon": "delapouite/falcon-moon.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_guide",
+"icon": "lorc/compass.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Hunter_skirmisher",
+"icon": "lorc/winged-arrow.svg",
+"cls": "Hunter",
+"kind": "head",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_huntersSnare",
+"icon": "delapouite/lasso.svg",
+"cls": "Hunter",
+"kind": "skill",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_falconDive",
+"icon": "delapouite/eagle-head.svg",
+"cls": "Hunter",
+"kind": "skill",
+"bg": "#161c19",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_spill",
+"icon": "lorc/splashy-stream.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_hordes",
+"icon": "lorc/triple-skulls.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_focusRing",
+"icon": "lorc/implosion.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_trace",
+"icon": "lorc/fire-zone.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_mantle",
+"icon": "lorc/fire-shield.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_cascade",
+"icon": "lorc/extraction-orb.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_shards",
+"icon": "lorc/shatter.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_blastRunes",
+"icon": "lorc/bright-explosion.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_burden",
+"icon": "lorc/stone-sphere.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_gravity",
+"icon": "lorc/black-hole-bolas.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_rift",
+"icon": "lorc/earth-crack.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_calm",
+"icon": "lorc/meditation.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_detonation",
+"icon": "lorc/fire-bomb.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_bedrock",
+"icon": "lorc/stone-block.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_doomEcho",
+"icon": "lorc/echo-ripples.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_apocalypse",
+"icon": "lorc/burning-meteor.svg",
+"cls": "Mage",
+"kind": "keystone",
+"bg": "#1a1824",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "destroyer_skyfire",
+"icon": "lorc/comet-spark.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_starCrater",
+"icon": "delapouite/asteroid.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_doomStar",
+"icon": "lorc/fragmented-meteor.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_chain",
+"icon": "lorc/lightning-arc.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_tailwind",
+"icon": "lorc/wingfoot.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_converge",
+"icon": "lorc/lightning-branches.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_wrath",
+"icon": "lorc/lightning-storm.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_leap",
+"icon": "lorc/teleport.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_deluge",
+"icon": "lorc/big-wave.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_cycloneEye",
+"icon": "lorc/tornado.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_endlessStorm",
+"icon": "lorc/tornado-discs.svg",
+"cls": "Mage",
+"kind": "keystone",
+"bg": "#1a1824",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "destroyer_stormHeart",
+"icon": "lorc/thunderball.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_livingBolt",
+"icon": "lorc/lightning-tree.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "destroyer_anchoredVortex",
+"icon": "lorc/vortex.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_recoup",
+"icon": "delapouite/magic-potion.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_resonance",
+"icon": "lorc/psychic-waves.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_overflow",
+"icon": "lorc/unstable-orb.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_brand",
+"icon": "delapouite/eye-target.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_arcaneWard",
+"icon": "lorc/magic-shield.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_invocation",
+"icon": "lorc/glowing-hands.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_shard",
+"icon": "lorc/crystal-cluster.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_breakRune",
+"icon": "lorc/cracked-disc.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_mirror",
+"icon": "lorc/mirror-mirror.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_shadowStep",
+"icon": "lorc/lightning-shadow.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_blinkTrail",
+"icon": "lorc/boot-prints.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_powerWindow",
+"icon": "lorc/hourglass.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_mageHunter",
+"icon": "delapouite/hunter-eyes.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_escapist",
+"icon": "lorc/wing-cloak.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_counterMaster",
+"icon": "lorc/shield-reflect.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_duelOath",
+"icon": "lorc/energy-sword.svg",
+"cls": "Mage",
+"kind": "keystone",
+"bg": "#1a1824",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "arcanist_duelEnd",
+"icon": "lorc/tombstone.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_noEscape",
+"icon": "lorc/manacles.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_readMoves",
+"icon": "lorc/third-eye.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_manaWell",
+"icon": "delapouite/well.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_stacking",
+"icon": "delapouite/stars-stack.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_execution",
+"icon": "delapouite/executioner-hood.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_pierce",
+"icon": "lorc/energy-arrow.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_unbroken",
+"icon": "lorc/rolling-energy.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_split",
+"icon": "lorc/branch-arrow.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_fuel",
+"icon": "delapouite/fire-gem.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_lastDrop",
+"icon": "lorc/pouring-chalice.svg",
+"cls": "Mage",
+"kind": "keystone",
+"bg": "#1a1824",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "arcanist_torrentEcho",
+"icon": "lorc/static-waves.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_decay",
+"icon": "lorc/disintegrate.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "arcanist_torrentGift",
+"icon": "lorc/gift-of-knowledge.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_sharedShield",
+"icon": "lorc/surrounded-shield.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_focusAura",
+"icon": "lorc/aura.svg",
+"cls": "Mage",
+"kind": "aura",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_loneWarden",
+"icon": "lorc/stone-tower.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_runeBurst",
+"icon": "lorc/spiky-explosion.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_cleanse",
+"icon": "lorc/droplets.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_anchor",
+"icon": "lorc/anchor.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_spillRune",
+"icon": "lorc/water-splash.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_focusRune",
+"icon": "lorc/concentration-orb.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_transfer",
+"icon": "lorc/shield-echoes.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_retort",
+"icon": "lorc/shield-bounces.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_manaGift",
+"icon": "lorc/potion-ball.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_battleBreath",
+"icon": "lorc/sonic-shout.svg",
+"cls": "Mage",
+"kind": "aura",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_wall",
+"icon": "delapouite/brick-wall.svg",
+"cls": "Mage",
+"kind": "aura",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_wardField",
+"icon": "lorc/forward-field.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_lastBreath",
+"icon": "lorc/bell-shield.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_warden",
+"icon": "lorc/locked-fortress.svg",
+"cls": "Mage",
+"kind": "keystone",
+"bg": "#1a1824",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "runist_unbrokenCircle",
+"icon": "lorc/swirl-ring.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_counterShield",
+"icon": "lorc/lightning-shield.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_greatShield",
+"icon": "delapouite/dragon-shield.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_runeCircle",
+"icon": "lorc/star-cycle.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_repel",
+"icon": "lorc/sonic-boom.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_pull",
+"icon": "lorc/wind-hole.svg",
+"cls": "Mage",
+"kind": "modify",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_bonds",
+"icon": "lorc/linked-rings.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_bondChain",
+"icon": "lorc/crossed-chains.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_silence",
+"icon": "delapouite/mute.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_runeWeb",
+"icon": "lorc/spider-web.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_fieldLord",
+"icon": "lorc/crown.svg",
+"cls": "Mage",
+"kind": "keystone",
+"bg": "#1a1824",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "runist_stillness",
+"icon": "lorc/frozen-block.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_cell",
+"icon": "delapouite/window-bars.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "runist_pen",
+"icon": "delapouite/cage.svg",
+"cls": "Mage",
+"kind": "passive",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_destroyer",
+"icon": "lorc/fireball.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_doom",
+"icon": "lorc/evil-comet.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_storm",
+"icon": "lorc/heavy-lightning.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_arcanist",
+"icon": "lorc/crystal-wand.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_duelist",
+"icon": "lorc/daggers.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_executor",
+"icon": "lorc/crystal-shine.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_runist",
+"icon": "lorc/rune-stone.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_bastion",
+"icon": "lorc/rosa-shield.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Mage_bonds",
+"icon": "lorc/wavy-chains.svg",
+"cls": "Mage",
+"kind": "head",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_counterspell",
+"icon": "lorc/magic-palm.svg",
+"cls": "Mage",
+"kind": "skill",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_elementalBurst",
+"icon": "lorc/frostfire.svg",
+"cls": "Mage",
+"kind": "skill",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_weaveRune",
+"icon": "lorc/pentagram-rose.svg",
+"cls": "Mage",
+"kind": "skill",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_wovenShields",
+"icon": "lorc/energy-shield.svg",
+"cls": "Mage",
+"kind": "skill",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "skill_sealCage",
+"icon": "lorc/circle-cage.svg",
+"cls": "Mage",
+"kind": "skill",
+"bg": "#1a1824",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_healer",
+"icon": "lorc/angel-outfit.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_slayer",
+"icon": "lorc/winged-sword.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_fortune",
+"icon": "delapouite/shamrock.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_healer_bastion",
+"icon": "lorc/shieldcomb.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_healer_spring",
+"icon": "lorc/fountain.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_healer_frontline",
+"icon": "delapouite/warhammer.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_slayer_hammer",
+"icon": "delapouite/thor-hammer.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_slayer_judge",
+"icon": "lorc/scales.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_slayer_sun",
+"icon": "delapouite/striped-sun.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_fortune_party",
+"icon": "caro-asercion/tarot-21-the-world.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_fortune_hex",
+"icon": "lorc/moon.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "dir_Cleric_fortune_loot",
+"icon": "skoll/open-treasure-chest.svg",
+"cls": "Cleric",
+"kind": "head",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_soothingHand",
+"icon": "skoll/open-palm.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_calmBreath",
+"icon": "lorc/meditation.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_keeper",
+"icon": "delapouite/heart-wings.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_steadyHand",
+"icon": "lorc/metal-hand.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_twinShield",
+"icon": "lorc/shield-echoes.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_shatter",
+"icon": "lorc/broken-shield.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_passingShield",
+"icon": "lorc/shield-bounces.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_warden",
+"icon": "lorc/winged-shield.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_lastWard",
+"icon": "lorc/magic-shield.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_livingFortress",
+"icon": "lorc/locked-fortress.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "healer_bastion_secondBreath",
+"icon": "lorc/angel-wings.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_bastion_cleanTouch",
+"icon": "delapouite/sparkles.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_bastion_halo",
+"icon": "lorc/spiked-halo.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_bastion_bond",
+"icon": "lorc/linked-rings.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_bastion_rescueFlash",
+"icon": "lorc/cross-flare.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_bastion_tireless",
+"icon": "lorc/ouroboros.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_stream",
+"icon": "lorc/splashy-stream.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_twinSprings",
+"icon": "delapouite/water-fountain.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_wanderingSpring",
+"icon": "lorc/droplet-splash.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_dew",
+"icon": "lorc/dew.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_bloom",
+"icon": "lorc/spiral-bloom.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_dormantRenew",
+"icon": "delapouite/slumbering-sanctuary.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_eternalSpring",
+"icon": "lorc/lotus-flower.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "healer_spring_secondBreath",
+"icon": "lorc/lotus.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_spring_cleanTouch",
+"icon": "lorc/droplets.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_spring_halo",
+"icon": "lorc/beams-aura.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_spring_bond",
+"icon": "delapouite/shaking-hands.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_spring_rescueFlash",
+"icon": "lorc/sunrise.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_spring_tireless",
+"icon": "lorc/oak.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_transfer",
+"icon": "lorc/return-arrow.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_hallowedGround",
+"icon": "lorc/ground-sprout.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_leapToAlly",
+"icon": "lorc/feathered-wing.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_bodyGuard",
+"icon": "delapouite/heart-shield.svg",
+"cls": "Cleric",
+"kind": "aura",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_sacrifice",
+"icon": "lorc/sacrificial-dagger.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_rhythm",
+"icon": "delapouite/drum.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_pouredLight",
+"icon": "lorc/pouring-chalice.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "healer_frontline_secondBreath",
+"icon": "caro-asercion/tarot-20-judgement.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_frontline_cleanTouch",
+"icon": "delapouite/glowing-artifact.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_frontline_halo",
+"icon": "lorc/sunbeams.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_frontline_bond",
+"icon": "lorc/chained-heart.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_frontline_rescueFlash",
+"icon": "delapouite/lightning-flame.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "healer_frontline_tireless",
+"icon": "lorc/candlebright.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_mark",
+"icon": "lorc/targeting.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_pursuit",
+"icon": "lorc/crosshair-arrow.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_patientMark",
+"icon": "delapouite/eye-target.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_retaliation",
+"icon": "delapouite/shield-impact.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_uplift",
+"icon": "lorc/shining-heart.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_wave",
+"icon": "lorc/wave-strike.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_wanderingBrand",
+"icon": "lorc/fire-tail.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_burningTrail",
+"icon": "lorc/fire-dash.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_embers",
+"icon": "lorc/burning-embers.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_pull",
+"icon": "lorc/vortex.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_heavyStep",
+"icon": "lorc/boot-stomp.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_forgeOfWrath",
+"icon": "lorc/anvil-impact.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "slayer_hammer_lastMark",
+"icon": "lorc/explosion-rays.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_hammer_unyielding",
+"icon": "lorc/heavy-helm.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_hammer_momentum",
+"icon": "delapouite/charging-bull.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_hammer_ironStance",
+"icon": "lorc/anvil.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_hammer_lastWord",
+"icon": "lorc/hammer-drop.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_hammer_torch",
+"icon": "delapouite/primitive-torch.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_execution",
+"icon": "lorc/deadly-strike.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_interrupt",
+"icon": "delapouite/mute.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_chainOfLaw",
+"icon": "lorc/wavy-chains.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_weaken",
+"icon": "lorc/cracked-shield.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_duel",
+"icon": "lorc/circle-cage.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_lawWarden",
+"icon": "lorc/black-hand-shield.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_verdict",
+"icon": "lorc/shining-sword.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "slayer_judge_lastMark",
+"icon": "lorc/crowned-explosion.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_judge_unyielding",
+"icon": "lorc/crenulated-shield.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_judge_momentum",
+"icon": "lorc/horse-head.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_judge_ironStance",
+"icon": "lorc/stone-tower.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_judge_lastWord",
+"icon": "delapouite/winged-scepter.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_judge_torch",
+"icon": "lorc/candle-holder.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_pierce",
+"icon": "lorc/piercing-sword.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_flare",
+"icon": "lorc/star-prominences.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_blindingRing",
+"icon": "lorc/eclipse-flare.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_scorch",
+"icon": "lorc/barbed-sun.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_leapBack",
+"icon": "lorc/dodging.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_searing",
+"icon": "lorc/fire-zone.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_zenith",
+"icon": "lorc/ringed-beam.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "slayer_sun_lastMark",
+"icon": "lorc/bright-explosion.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_sun_unyielding",
+"icon": "delapouite/lightning-dome.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_sun_momentum",
+"icon": "lorc/wingfoot.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_sun_ironStance",
+"icon": "lorc/breastplate.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_sun_lastWord",
+"icon": "lorc/sun.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "slayer_sun_torch",
+"icon": "lorc/lantern-flame.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_streak",
+"icon": "delapouite/stars-stack.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_coin",
+"icon": "caro-asercion/coinflip.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_luckySmile",
+"icon": "caro-asercion/tarot-19-the-sun.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_luckyHeal",
+"icon": "sbed/clover.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_diceForAll",
+"icon": "lorc/rune-stone.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_loadedDice",
+"icon": "delapouite/dice-six-faces-five.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_diceInHand",
+"icon": "delapouite/rolling-dice-cup.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_longStreak",
+"icon": "lorc/sands-of-time.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_sharedChance",
+"icon": "caro-asercion/tarot-17-the-star.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_eternalWheel",
+"icon": "caro-asercion/tarot-10-wheel-of-fortune.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "fortune_party_secondChance",
+"icon": "lorc/clover.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_party_nimbleDice",
+"icon": "lorc/feather.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_party_rollAfterRoll",
+"icon": "lorc/poker-hand.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_party_sureFate",
+"icon": "caro-asercion/tarot-11-justice.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_party_boldFortune",
+"icon": "lorc/lion.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_party_lastRoll",
+"icon": "caro-asercion/tarot-08-strength.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_evilEye",
+"icon": "skoll/evil-eyes.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_blackCat",
+"icon": "lorc/cat.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_illOmen",
+"icon": "lorc/raven.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_reversedDice",
+"icon": "skoll/inverted-dice-6.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_doom",
+"icon": "lorc/star-skull.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_helpfulMiss",
+"icon": "lorc/arrows-shield.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_cursedChance",
+"icon": "lorc/cursed-star.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "fortune_hex_secondChance",
+"icon": "delapouite/horseshoe.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_hex_nimbleDice",
+"icon": "lorc/bat-wing.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_hex_rollAfterRoll",
+"icon": "lorc/crystal-ball.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_hex_sureFate",
+"icon": "caro-asercion/tarot-18-the-moon.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_hex_boldFortune",
+"icon": "lorc/horned-skull.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_hex_lastRoll",
+"icon": "caro-asercion/tarot-13-death.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_goldRush",
+"icon": "delapouite/coins-pile.svg",
+"cls": "Cleric",
+"kind": "luck",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_purse",
+"icon": "lorc/shiny-purse.svg",
+"cls": "Cleric",
+"kind": "luck",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_magnet",
+"icon": "delapouite/receive-money.svg",
+"cls": "Cleric",
+"kind": "luck",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_bossRoll",
+"icon": "lorc/crown-coin.svg",
+"cls": "Cleric",
+"kind": "luck",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_favored",
+"icon": "lorc/laurel-crown.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_refine",
+"icon": "lorc/cut-diamond.svg",
+"cls": "Cleric",
+"kind": "luck",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_goldenTouch",
+"icon": "delapouite/gold-stack.svg",
+"cls": "Cleric",
+"kind": "keystone",
+"bg": "#1f1b17",
+"metal": "gold",
+"keystone": true
+},
+{
+"id": "fortune_loot_secondChance",
+"icon": "lorc/skeleton-key.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_loot_nimbleDice",
+"icon": "delapouite/gold-nuggets.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_loot_rollAfterRoll",
+"icon": "delapouite/coins.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_loot_sureFate",
+"icon": "lorc/treasure-map.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_loot_boldFortune",
+"icon": "lorc/queen-crown.svg",
+"cls": "Cleric",
+"kind": "modify",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+},
+{
+"id": "fortune_loot_lastRoll",
+"icon": "delapouite/two-coins.svg",
+"cls": "Cleric",
+"kind": "passive",
+"bg": "#1f1b17",
+"metal": "steel",
+"keystone": false
+}
+]

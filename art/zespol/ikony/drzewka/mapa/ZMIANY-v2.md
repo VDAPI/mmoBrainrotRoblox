@@ -1,0 +1,108 @@
+# Zmiany v2 w mapach ikon (po recenzji krytyka)
+
+Format: Klasa | id | stara -> nowa | powód
+
+- Warrior | dir_butcher | delapouite/cleaver.svg -> lorc/battle-axe.svg | piła tarczowa/tasak -> topór bojowy
+- Warrior | berserker_bloodbath | lorc/meat-cleaver.svg -> lorc/spinning-sword.svg | tasak -> wir miecza
+- Warrior | berserker_bloodletting | lorc/hospital-cross.svg -> lorc/sacrificial-dagger.svg | krzyż szpitalny -> rytualny sztylet
+- Warrior | guardian_sacrifice | lorc/sacrificial-dagger.svg -> delapouite/heart-shield.svg | zwolnienie sztyletu dla Upustu
+- Warrior | berserker_rhythm | delapouite/heart-beats.svg -> lorc/crossed-axes.svg | serce EKG -> skrzyżowane topory
+- Warrior | champion_duelRhythm | lorc/stopwatch.svg -> lorc/swords-emblem.svg | stoper -> skrzyżowane miecze
+- Warrior | champion_quickRamp | delapouite/fast-forward-button.svg -> delapouite/charging-bull.svg | przycisk przewijania -> szarżujący byk
+- Warrior | guardian_command | delapouite/acoustic-megaphone.svg -> delapouite/mighty-horn.svg | megafon -> róg wojenny
+- Warrior | guardian_rally | lorc/bugle-call.svg -> lorc/rally-the-troops.svg | megafon (bugle) -> zbiórka oddziału
+- Warrior | guardian_herald | lorc/hunting-horn.svg -> caro-asercion/heraldic-sun.svg | cienki róg -> pełna sylwetka heraldyczna
+- Warrior | guardian_grit | lorc/tooth.svg -> lorc/iron-mask.svg | ząb -> żelazna maska
+- Warrior | berserker_relentless | lorc/horned-helm.svg -> lorc/barbute.svg | rogaty hełm wikinga -> barbuta
+- Warrior | berserker_bloodthirsty | lorc/shark-jaws.svg -> lorc/direwolf.svg | płetwa rekina -> głowa wilka
+- Warrior | guardian_unyielding | lorc/rock.svg -> lorc/anvil.svg | pęknięty blok -> kowadło
+- Warrior | guardian_vigil | lorc/hourglass.svg -> lorc/lantern-flame.svg | druga klepsydra -> latarnia
+- Warrior | guardian_spikedShield | delapouite/spiked-shield.svg -> skoll/spiked-ball.svg | zagracona tarcza -> czysta kolczasta głowica
+- Warrior | guardian_standardSave | lorc/tattered-banner.svg -> delapouite/vertical-banner.svg | sztandar z czaszką -> czysty sztandar
+- Warrior | champion_fatesVerdict | lorc/justice-star.svg -> lorc/scales.svg | gwiazda szeryfa -> waga
+- Warrior | champion_armorCrush | delapouite/armor-downgrade.svg -> lorc/cracked-helm.svg | tarcza ze strzałką UI -> pęknięty hełm
+- Warrior | champion_bigCap | delapouite/ascending-block.svg -> lorc/mountaintop.svg | ludzik na schodach -> szczyt
+- Warrior | champion_giantSlayer | delapouite/giant.svg -> delapouite/ogre.svg | ludzik-olbrzym -> głowa ogra
+- Warrior | guardian_ironAnswer | delapouite/shield-bash.svg -> delapouite/shield-impact.svg | ludzik z tarczą -> uderzenie w tarczę
+- Warrior | champion_sidestep | delapouite/jump-across.svg -> lorc/wingfoot.svg | skaczący ludzik -> skrzydlata stopa
+- Warrior | guardian_martyr | delapouite/martyr-memorial.svg -> delapouite/sword-altar.svg | cienki pomnik -> pełna sylwetka ołtarza
+- Warrior | guardian_aegis | delapouite/healing-shield.svg -> lorc/shield-echoes.svg | tarcza z krzyżem medycznym -> szereg tarcz
+- Warrior | berserker_bloodPlague | lorc/virus.svg -> delapouite/rat.svg | strzykawka/wirus -> szczur zarazy
+- Warrior | guardian_menace | delapouite/angry-eyes.svg -> caro-asercion/warlord-helmet.svg | kreskówkowe oczy -> hełm wodza
+- Warrior | dir_keeper | lorc/templar-heart.svg -> lorc/crowned-heart.svg | serce z krzyżem łacińskim -> serce w koronie
+- Hunter | marksman_countdown | lorc/stopwatch.svg -> lorc/striking-arrows.svg | stoper -> salwa strzał
+- Hunter | marksman_sharedTarget | delapouite/multiple-targets.svg -> lorc/target-arrows.svg | cienkie celowniki -> tarcza ze strzałami
+- Hunter | marksman_pursuit | lorc/run.svg -> lorc/hound.svg | biegnący ludzik -> ogar
+- Hunter | marksman_trophies | lorc/trophy.svg -> caro-asercion/deer-head.svg | puchar sportowy -> głowa jelenia
+- Hunter | marksman_sighting | delapouite/binoculars.svg -> lorc/spyglass.svg | lornetka -> luneta
+- Hunter | marksman_contract | delapouite/contract.svg -> lorc/scroll-unfurled.svg | strzałki UI -> zwój kontraktu
+- Hunter | marksman_splitArmor | delapouite/armor-downgrade.svg -> lorc/cracked-helm.svg | tarcza ze strzałką UI -> pęknięty hełm
+- Hunter | marksman_quickHand | lorc/sprint.svg -> lorc/wingfoot.svg | biegnący ludzik -> skrzydlata stopa
+- Hunter | trapper_entrapment | lorc/handcuffs.svg -> lorc/manacles.svg | kajdanki policyjne -> kajdany
+- Hunter | trapper_mobileSnares | delapouite/jump-across.svg -> delapouite/caltrops.svg | skaczący ludzik -> kolczatki
+- Hunter | trapper_blastSnares | lorc/land-mine.svg -> lorc/fire-bomb.svg | mina lądowa -> bomba ogniowa
+- Hunter | trapper_lure | delapouite/pull.svg -> lorc/fishing-net.svg | cienki ludzik z liną -> sieć
+- Hunter | trapper_contagion | lorc/virus.svg -> lorc/smoking-orb.svg | wirus/strzykawka -> trujący opar
+- Hunter | trapper_venomBurst | lorc/mushroom-cloud.svg -> lorc/bubbling-flask.svg | grzyb atomowy -> bulgocząca kolba
+- Hunter | trapper_virulence | lorc/bubbling-flask.svg -> lorc/bottle-vapors.svg | zwolnienie kolby dla Wybuchu Jadu
+- Hunter | trapper_epidemic | lorc/biohazard.svg -> delapouite/rat.svg | znak biohazard -> szczur zarazy
+- Hunter | scout_rallyingCry | lorc/hunting-horn.svg -> delapouite/mighty-horn.svg | cienki róg -> pełny róg
+- Hunter | scout_quickMark | delapouite/speedometer.svg -> lorc/target-shot.svg | prędkościomierz -> trafiona tarcza
+- Hunter | scout_whistle | delapouite/whistle.svg -> lorc/sonic-shout.svg | gwizdek sportowy -> fala dźwięku
+- Hunter | scout_momentum | delapouite/running-shoe.svg -> lorc/fast-arrow.svg | but sportowy -> pędząca strzała
+- Hunter | scout_shadowStep | lorc/ghost-ally.svg -> lorc/hood.svg | sylwetki ludzików -> kaptur
+- Hunter | marksman_unshaken | delapouite/templar-shield.svg -> delapouite/griffin-shield.svg | tarcza z krzyżem łacińskim -> tarcza z gryfem
+- Mage | arcanist_decay | lorc/mushroom-cloud.svg -> lorc/disintegrate.svg | grzyb atomowy -> dezintegracja
+- Mage | destroyer_doomStar | delapouite/death-star.svg -> lorc/fragmented-meteor.svg | Gwiazda Śmierci -> meteor
+- Mage | destroyer_gravity | lorc/magnet.svg -> lorc/black-hole-bolas.svg | magnes -> czarna dziura
+- Mage | destroyer_hordes | delapouite/multiple-targets.svg -> lorc/triple-skulls.svg | cienkie celowniki -> trzy czaszki
+- Mage | destroyer_focusRing | delapouite/convergence-target.svg -> lorc/implosion.svg | cienkie strzałki UI -> implozja
+- Mage | arcanist_recoup | delapouite/energy-tank.svg -> delapouite/magic-potion.svg | zbiornik techniczny -> mikstura
+- Mage | arcanist_fuel | delapouite/fuel-tank.svg -> delapouite/fire-gem.svg | kanister paliwa -> ognisty klejnot
+- Mage | runist_silence | lorc/silence.svg -> delapouite/mute.svg | kłódka -> gest ciszy
+- Mage | runist_repel | delapouite/push.svg -> lorc/sonic-boom.svg | ludzik pchający -> fala uderzeniowa
+- Mage | runist_pull | delapouite/pull.svg -> lorc/wind-hole.svg | ludzik ciągnący -> wir
+- Mage | runist_lastBreath | delapouite/healing.svg -> lorc/bell-shield.svg | postać z krzyżami medycznymi -> osłona
+- Mage | runist_cleanse | delapouite/holy-water.svg -> lorc/droplets.svg | spryskiwacz -> krople
+- Mage | dir_bastion | delapouite/templar-shield.svg -> lorc/rosa-shield.svg | tarcza z krzyżem łacińskim -> tarcza z gwiazdą
+- Cleric | dir_healer | delapouite/healing.svg -> lorc/angel-outfit.svg | postać z krzyżami medycznymi -> skrzydła z aureolą
+- Cleric | healer_soothingHand | lorc/glowing-hands.svg -> skoll/open-palm.svg | niejasna kula z dłońmi -> otwarta dłoń
+- Cleric | dir_healer_spring | delapouite/spring.svg -> lorc/fountain.svg | sprężyna -> fontanna
+- Cleric | dir_fortune_party | delapouite/team-upgrade.svg -> caro-asercion/tarot-21-the-world.svg | ludziki ze strzałkami -> karta tarota
+- Cleric | dir_fortune_loot | delapouite/money-stack.svg -> skoll/open-treasure-chest.svg | banknoty -> skrzynia skarbów
+- Cleric | fortune_loot_secondChance | skoll/open-treasure-chest.svg -> lorc/skeleton-key.svg | zwolnienie skrzyni dla kierunku
+- Cleric | fortune_loot_nimbleDice | skoll/inverted-dice-5.svg -> delapouite/gold-nuggets.svg | kość -> gold-nuggets
+- Cleric | fortune_bossRoll | delapouite/perspective-dice-five.svg -> lorc/crown-coin.svg | kość -> crown-coin
+- Cleric | fortune_streak | delapouite/dice-six-faces-three.svg -> delapouite/stars-stack.svg | kość -> stars-stack
+- Cleric | fortune_luckyHeal | delapouite/dice-six-faces-six.svg -> sbed/clover.svg | kość -> clover
+- Cleric | fortune_diceForAll | delapouite/dice-twenty-faces-twenty.svg -> lorc/rune-stone.svg | k20 -> runa
+- Cleric | fortune_longStreak | delapouite/perspective-dice-six-faces-six.svg -> lorc/sands-of-time.svg | kość -> sands-of-time
+- Cleric | fortune_sharedChance | delapouite/dice-target.svg -> caro-asercion/tarot-17-the-star.svg | kość -> tarot-17-the-star
+- Cleric | fortune_luckySmile | lorc/diamonds-smile.svg -> caro-asercion/tarot-19-the-sun.svg | kreskówkowa buźka -> karta tarota
+- Cleric | fortune_party_nimbleDice | delapouite/perspective-dice-two.svg -> lorc/feather.svg | kość -> feather
+- Cleric | fortune_party_rollAfterRoll | delapouite/rolling-dices.svg -> lorc/poker-hand.svg | kość -> poker-hand
+- Cleric | fortune_party_sureFate | delapouite/dice-eight-faces-eight.svg -> caro-asercion/tarot-11-justice.svg | kość -> tarot-11-justice
+- Cleric | fortune_party_lastRoll | delapouite/perspective-dice-four.svg -> caro-asercion/tarot-08-strength.svg | kość -> tarot-08-strength
+- Cleric | fortune_hex_nimbleDice | skoll/inverted-dice-2.svg -> lorc/bat-wing.svg | kość -> bat-wing
+- Cleric | fortune_hex_rollAfterRoll | skoll/inverted-dice-3.svg -> lorc/crystal-ball.svg | kość -> crystal-ball
+- Cleric | fortune_hex_sureFate | skoll/inverted-dice-1.svg -> caro-asercion/tarot-18-the-moon.svg | kość -> tarot-18-the-moon
+- Cleric | fortune_hex_lastRoll | skoll/inverted-dice-4.svg -> caro-asercion/tarot-13-death.svg | kość -> tarot-13-death
+- Cleric | fortune_cursedChance | lorc/evil-moon.svg -> lorc/cursed-star.svg | kreskówkowy księżyc -> przeklęta gwiazda
+- Cleric | fortune_doom | lorc/cursed-star.svg -> lorc/star-skull.svg | zwolnienie przeklętej gwiazdy
+- Cleric | fortune_favored | generalace135/fingers-crossed.svg -> lorc/laurel-crown.svg | dłoń-kursor -> wieniec laurowy
+- Cleric | fortune_magnet | lorc/magnet.svg -> delapouite/receive-money.svg | magnes -> dłoń z monetami
+- Cleric | fortune_helpfulMiss | delapouite/evasion.svg -> lorc/arrows-shield.svg | sylwetka uciekająca -> tarcza
+- Cleric | healer_steadyHand | delapouite/hand-grip.svg -> lorc/metal-hand.svg | ściskacz do ćwiczeń -> rękawica
+- Cleric | healer_bastion_tireless | lorc/muscle-up.svg -> lorc/ouroboros.svg | ludzik prężący mięśnie -> uroboros
+- Cleric | healer_spring_tireless | delapouite/heart-battery.svg -> lorc/oak.svg | serce-bateria -> dąb
+- Cleric | healer_frontline_tireless | lorc/sprint.svg -> lorc/candlebright.svg | biegnący ludzik -> płomień
+- Cleric | healer_spring_cleanTouch | delapouite/holy-water.svg -> lorc/droplets.svg | spryskiwacz -> krople
+- Cleric | healer_frontline_cleanTouch | lorc/hospital-cross.svg -> delapouite/glowing-artifact.svg | krzyż szpitalny -> jaśniejący artefakt
+- Cleric | healer_frontline_secondBreath | lorc/ankh.svg -> caro-asercion/tarot-20-judgement.svg | ankh (symbol religijny) -> karta Sąd
+- Cleric | healer_leapToAlly | delapouite/jump-across.svg -> lorc/feathered-wing.svg | skaczący ludzik -> skrzydło
+- Cleric | slayer_retaliation | delapouite/shield-bash.svg -> delapouite/shield-impact.svg | ludzik z tarczą -> uderzenie w tarczę
+- Cleric | slayer_interrupt | lorc/silence.svg -> delapouite/mute.svg | kłódka -> gest ciszy
+- Cleric | slayer_hammer_momentum | delapouite/fast-forward-button.svg -> delapouite/charging-bull.svg | przycisk przewijania -> szarżujący byk
+- Cleric | slayer_judge_momentum | lorc/hourglass.svg -> lorc/horse-head.svg | klepsydra -> koń
+- Cleric | slayer_verdict | lorc/law-star.svg -> lorc/shining-sword.svg | gwiazda szeryfa -> święty miecz
+- Cleric | slayer_judge_lastWord | lorc/templar-heart.svg -> delapouite/winged-scepter.svg | serce z krzyżem -> berło

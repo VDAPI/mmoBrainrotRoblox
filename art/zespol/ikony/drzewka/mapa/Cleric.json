@@ -1,0 +1,702 @@
+[
+ {
+  "id": "dir_healer",
+  "icon": "lorc/angel-outfit.svg",
+  "why": "wings with halo: healer"
+ },
+ {
+  "id": "dir_slayer",
+  "icon": "lorc/winged-sword.svg",
+  "why": "Winged blade for smiter"
+ },
+ {
+  "id": "dir_fortune",
+  "icon": "delapouite/shamrock.svg",
+  "why": "Shamrock for luck"
+ },
+ {
+  "id": "dir_healer_bastion",
+  "icon": "lorc/shieldcomb.svg",
+  "why": "Layered shield wall"
+ },
+ {
+  "id": "dir_healer_spring",
+  "icon": "lorc/fountain.svg",
+  "why": "fountain: spring"
+ },
+ {
+  "id": "dir_healer_frontline",
+  "icon": "delapouite/warhammer.svg",
+  "why": "Warhammer frontline healer"
+ },
+ {
+  "id": "dir_slayer_hammer",
+  "icon": "delapouite/thor-hammer.svg",
+  "why": "Mighty hammer"
+ },
+ {
+  "id": "dir_slayer_judge",
+  "icon": "lorc/scales.svg",
+  "why": "Scales of justice"
+ },
+ {
+  "id": "dir_slayer_sun",
+  "icon": "delapouite/striped-sun.svg",
+  "why": "Radiant sun"
+ },
+ {
+  "id": "dir_fortune_party",
+  "icon": "caro-asercion/tarot-21-the-world.svg",
+  "why": "The World tarot card: luck for the whole party"
+ },
+ {
+  "id": "dir_fortune_hex",
+  "icon": "lorc/moon.svg",
+  "why": "Ominous moon curse"
+ },
+ {
+  "id": "dir_fortune_loot",
+  "icon": "skoll/open-treasure-chest.svg",
+  "why": "open treasure chest: golden loot"
+ },
+ {
+  "id": "healer_soothingHand",
+  "icon": "skoll/open-palm.svg",
+  "why": "open palm: soothing touch"
+ },
+ {
+  "id": "healer_calmBreath",
+  "icon": "lorc/meditation.svg",
+  "why": "Calm meditation"
+ },
+ {
+  "id": "healer_keeper",
+  "icon": "delapouite/heart-wings.svg",
+  "why": "Winged heart guardian"
+ },
+ {
+  "id": "healer_steadyHand",
+  "icon": "lorc/metal-hand.svg",
+  "why": "armored gauntlet: steady hand"
+ },
+ {
+  "id": "healer_twinShield",
+  "icon": "lorc/shield-echoes.svg",
+  "why": "Echoing double shield"
+ },
+ {
+  "id": "healer_shatter",
+  "icon": "lorc/broken-shield.svg",
+  "why": "Shattered shield"
+ },
+ {
+  "id": "healer_passingShield",
+  "icon": "lorc/shield-bounces.svg",
+  "why": "Shield bouncing between targets"
+ },
+ {
+  "id": "healer_warden",
+  "icon": "lorc/winged-shield.svg",
+  "why": "Winged guardian shield"
+ },
+ {
+  "id": "healer_lastWard",
+  "icon": "lorc/magic-shield.svg",
+  "why": "Last magic ward"
+ },
+ {
+  "id": "healer_livingFortress",
+  "icon": "lorc/locked-fortress.svg",
+  "why": "Living fortress"
+ },
+ {
+  "id": "healer_bastion_secondBreath",
+  "icon": "lorc/angel-wings.svg",
+  "why": "Angel wings revive"
+ },
+ {
+  "id": "healer_bastion_cleanTouch",
+  "icon": "delapouite/sparkles.svg",
+  "why": "Cleansing sparkles"
+ },
+ {
+  "id": "healer_bastion_halo",
+  "icon": "lorc/spiked-halo.svg",
+  "why": "Halo"
+ },
+ {
+  "id": "healer_bastion_bond",
+  "icon": "lorc/linked-rings.svg",
+  "why": "Linked rings bond"
+ },
+ {
+  "id": "healer_bastion_rescueFlash",
+  "icon": "lorc/cross-flare.svg",
+  "why": "Flash of rescue"
+ },
+ {
+  "id": "healer_bastion_tireless",
+  "icon": "lorc/ouroboros.svg",
+  "why": "ouroboros: tireless"
+ },
+ {
+  "id": "healer_stream",
+  "icon": "lorc/splashy-stream.svg",
+  "why": "Flowing stream"
+ },
+ {
+  "id": "healer_twinSprings",
+  "icon": "delapouite/water-fountain.svg",
+  "why": "Two fountains"
+ },
+ {
+  "id": "healer_wanderingSpring",
+  "icon": "lorc/droplet-splash.svg",
+  "why": "Drifting water splash"
+ },
+ {
+  "id": "healer_dew",
+  "icon": "lorc/dew.svg",
+  "why": "Dew drop"
+ },
+ {
+  "id": "healer_bloom",
+  "icon": "lorc/spiral-bloom.svg",
+  "why": "Blooming flower"
+ },
+ {
+  "id": "healer_dormantRenew",
+  "icon": "delapouite/slumbering-sanctuary.svg",
+  "why": "Dormant sanctuary"
+ },
+ {
+  "id": "healer_eternalSpring",
+  "icon": "lorc/lotus-flower.svg",
+  "why": "Eternal lotus"
+ },
+ {
+  "id": "healer_spring_secondBreath",
+  "icon": "lorc/lotus.svg",
+  "why": "Lotus rebirth"
+ },
+ {
+  "id": "healer_spring_cleanTouch",
+  "icon": "lorc/droplets.svg",
+  "why": "clean droplets: cleanse"
+ },
+ {
+  "id": "healer_spring_halo",
+  "icon": "lorc/beams-aura.svg",
+  "why": "Beaming aura"
+ },
+ {
+  "id": "healer_spring_bond",
+  "icon": "delapouite/shaking-hands.svg",
+  "why": "Clasped hands bond"
+ },
+ {
+  "id": "healer_spring_rescueFlash",
+  "icon": "lorc/sunrise.svg",
+  "why": "Sudden sunrise"
+ },
+ {
+  "id": "healer_spring_tireless",
+  "icon": "lorc/oak.svg",
+  "why": "oak: tireless strength of the spring"
+ },
+ {
+  "id": "healer_transfer",
+  "icon": "lorc/return-arrow.svg",
+  "why": "Damage returned as healing"
+ },
+ {
+  "id": "healer_hallowedGround",
+  "icon": "lorc/ground-sprout.svg",
+  "why": "Hallowed growing ground"
+ },
+ {
+  "id": "healer_leapToAlly",
+  "icon": "lorc/feathered-wing.svg",
+  "why": "wing: leap to the wounded"
+ },
+ {
+  "id": "healer_bodyGuard",
+  "icon": "delapouite/heart-shield.svg",
+  "why": "Shielding others with body"
+ },
+ {
+  "id": "healer_sacrifice",
+  "icon": "lorc/sacrificial-dagger.svg",
+  "why": "Sacrifice at a price"
+ },
+ {
+  "id": "healer_rhythm",
+  "icon": "delapouite/drum.svg",
+  "why": "Steady rhythm drum"
+ },
+ {
+  "id": "healer_pouredLight",
+  "icon": "lorc/pouring-chalice.svg",
+  "why": "Pouring light chalice"
+ },
+ {
+  "id": "healer_frontline_secondBreath",
+  "icon": "caro-asercion/tarot-20-judgement.svg",
+  "why": "Judgement tarot card: return from death"
+ },
+ {
+  "id": "healer_frontline_cleanTouch",
+  "icon": "delapouite/glowing-artifact.svg",
+  "why": "glowing artifact: clean touch"
+ },
+ {
+  "id": "healer_frontline_halo",
+  "icon": "lorc/sunbeams.svg",
+  "why": "Sunbeam halo"
+ },
+ {
+  "id": "healer_frontline_bond",
+  "icon": "lorc/chained-heart.svg",
+  "why": "Chained heart bond"
+ },
+ {
+  "id": "healer_frontline_rescueFlash",
+  "icon": "delapouite/lightning-flame.svg",
+  "why": "Lightning rescue"
+ },
+ {
+  "id": "healer_frontline_tireless",
+  "icon": "lorc/candlebright.svg",
+  "why": "flame that never dies: tireless"
+ },
+ {
+  "id": "slayer_mark",
+  "icon": "lorc/targeting.svg",
+  "why": "Targeting mark"
+ },
+ {
+  "id": "slayer_pursuit",
+  "icon": "lorc/crosshair-arrow.svg",
+  "why": "Pursuit to new target"
+ },
+ {
+  "id": "slayer_patientMark",
+  "icon": "delapouite/eye-target.svg",
+  "why": "Eye locked on target"
+ },
+ {
+  "id": "slayer_retaliation",
+  "icon": "delapouite/shield-impact.svg",
+  "why": "shield taking a blow: retaliation"
+ },
+ {
+  "id": "slayer_uplift",
+  "icon": "lorc/shining-heart.svg",
+  "why": "Radiant heart"
+ },
+ {
+  "id": "slayer_wave",
+  "icon": "lorc/wave-strike.svg",
+  "why": "Shockwave strike"
+ },
+ {
+  "id": "slayer_wanderingBrand",
+  "icon": "lorc/fire-tail.svg",
+  "why": "Fire leaping onward"
+ },
+ {
+  "id": "slayer_burningTrail",
+  "icon": "lorc/fire-dash.svg",
+  "why": "Burning trail"
+ },
+ {
+  "id": "slayer_embers",
+  "icon": "lorc/burning-embers.svg",
+  "why": "Burning embers"
+ },
+ {
+  "id": "slayer_pull",
+  "icon": "lorc/vortex.svg",
+  "why": "Vortex pulling in"
+ },
+ {
+  "id": "slayer_heavyStep",
+  "icon": "lorc/boot-stomp.svg",
+  "why": "Heavy stomp"
+ },
+ {
+  "id": "slayer_forgeOfWrath",
+  "icon": "lorc/anvil-impact.svg",
+  "why": "Forge anvil impact"
+ },
+ {
+  "id": "slayer_hammer_lastMark",
+  "icon": "lorc/explosion-rays.svg",
+  "why": "Burst of light"
+ },
+ {
+  "id": "slayer_hammer_unyielding",
+  "icon": "lorc/heavy-helm.svg",
+  "why": "Unyielding heavy helm"
+ },
+ {
+  "id": "slayer_hammer_momentum",
+  "icon": "delapouite/charging-bull.svg",
+  "why": "charging bull: momentum"
+ },
+ {
+  "id": "slayer_hammer_ironStance",
+  "icon": "lorc/anvil.svg",
+  "why": "Anvil firm stance"
+ },
+ {
+  "id": "slayer_hammer_lastWord",
+  "icon": "lorc/hammer-drop.svg",
+  "why": "Final hammer blow"
+ },
+ {
+  "id": "slayer_hammer_torch",
+  "icon": "delapouite/primitive-torch.svg",
+  "why": "Torch"
+ },
+ {
+  "id": "slayer_execution",
+  "icon": "lorc/deadly-strike.svg",
+  "why": "Deadly strike"
+ },
+ {
+  "id": "slayer_interrupt",
+  "icon": "delapouite/mute.svg",
+  "why": "finger-to-lips: interrupted cast"
+ },
+ {
+  "id": "slayer_chainOfLaw",
+  "icon": "lorc/wavy-chains.svg",
+  "why": "Chains of law"
+ },
+ {
+  "id": "slayer_weaken",
+  "icon": "lorc/cracked-shield.svg",
+  "why": "Weakened cracked shield"
+ },
+ {
+  "id": "slayer_duel",
+  "icon": "lorc/circle-cage.svg",
+  "why": "Circle trapping duelists"
+ },
+ {
+  "id": "slayer_lawWarden",
+  "icon": "lorc/black-hand-shield.svg",
+  "why": "Hand guarding shield"
+ },
+ {
+  "id": "slayer_verdict",
+  "icon": "lorc/shining-sword.svg",
+  "why": "shining holy sword: verdict"
+ },
+ {
+  "id": "slayer_judge_lastMark",
+  "icon": "lorc/crowned-explosion.svg",
+  "why": "Crowned burst"
+ },
+ {
+  "id": "slayer_judge_unyielding",
+  "icon": "lorc/crenulated-shield.svg",
+  "why": "Crenelated shield"
+ },
+ {
+  "id": "slayer_judge_momentum",
+  "icon": "lorc/horse-head.svg",
+  "why": "knight's horse: judge's momentum"
+ },
+ {
+  "id": "slayer_judge_ironStance",
+  "icon": "lorc/stone-tower.svg",
+  "why": "Stone tower stance"
+ },
+ {
+  "id": "slayer_judge_lastWord",
+  "icon": "delapouite/winged-scepter.svg",
+  "why": "winged scepter: the judge's last word"
+ },
+ {
+  "id": "slayer_judge_torch",
+  "icon": "lorc/candle-holder.svg",
+  "why": "Candle holder"
+ },
+ {
+  "id": "slayer_pierce",
+  "icon": "lorc/piercing-sword.svg",
+  "why": "Piercing blade"
+ },
+ {
+  "id": "slayer_flare",
+  "icon": "lorc/star-prominences.svg",
+  "why": "Flaring star"
+ },
+ {
+  "id": "slayer_blindingRing",
+  "icon": "lorc/eclipse-flare.svg",
+  "why": "Blinding eclipse ring"
+ },
+ {
+  "id": "slayer_scorch",
+  "icon": "lorc/barbed-sun.svg",
+  "why": "Scorching sun"
+ },
+ {
+  "id": "slayer_leapBack",
+  "icon": "lorc/dodging.svg",
+  "why": "Dodge backward"
+ },
+ {
+  "id": "slayer_searing",
+  "icon": "lorc/fire-zone.svg",
+  "why": "Burning field"
+ },
+ {
+  "id": "slayer_zenith",
+  "icon": "lorc/ringed-beam.svg",
+  "why": "Sustained beam"
+ },
+ {
+  "id": "slayer_sun_lastMark",
+  "icon": "lorc/bright-explosion.svg",
+  "why": "Bright explosion"
+ },
+ {
+  "id": "slayer_sun_unyielding",
+  "icon": "delapouite/lightning-dome.svg",
+  "why": "Protective lightning dome"
+ },
+ {
+  "id": "slayer_sun_momentum",
+  "icon": "lorc/wingfoot.svg",
+  "why": "Winged foot speed"
+ },
+ {
+  "id": "slayer_sun_ironStance",
+  "icon": "lorc/breastplate.svg",
+  "why": "Breastplate stance"
+ },
+ {
+  "id": "slayer_sun_lastWord",
+  "icon": "lorc/sun.svg",
+  "why": "Sun last stand"
+ },
+ {
+  "id": "slayer_sun_torch",
+  "icon": "lorc/lantern-flame.svg",
+  "why": "Lantern flame"
+ },
+ {
+  "id": "fortune_streak",
+  "icon": "delapouite/stars-stack.svg",
+  "why": "three stars: streak"
+ },
+ {
+  "id": "fortune_coin",
+  "icon": "caro-asercion/coinflip.svg",
+  "why": "Coin flip"
+ },
+ {
+  "id": "fortune_luckySmile",
+  "icon": "caro-asercion/tarot-19-the-sun.svg",
+  "why": "The Sun tarot card: fortune smiles"
+ },
+ {
+  "id": "fortune_luckyHeal",
+  "icon": "sbed/clover.svg",
+  "why": "four-leaf clover: lucky heal"
+ },
+ {
+  "id": "fortune_diceForAll",
+  "icon": "lorc/rune-stone.svg",
+  "why": "rune stone: a new face for everyone"
+ },
+ {
+  "id": "fortune_loadedDice",
+  "icon": "delapouite/dice-six-faces-five.svg",
+  "why": "Loaded die"
+ },
+ {
+  "id": "fortune_diceInHand",
+  "icon": "delapouite/rolling-dice-cup.svg",
+  "why": "Dice in cup"
+ },
+ {
+  "id": "fortune_longStreak",
+  "icon": "lorc/sands-of-time.svg",
+  "why": "sands of time: longer streak"
+ },
+ {
+  "id": "fortune_sharedChance",
+  "icon": "caro-asercion/tarot-17-the-star.svg",
+  "why": "The Star tarot card: shared chance returns mana"
+ },
+ {
+  "id": "fortune_eternalWheel",
+  "icon": "caro-asercion/tarot-10-wheel-of-fortune.svg",
+  "why": "Wheel of fortune"
+ },
+ {
+  "id": "fortune_party_secondChance",
+  "icon": "lorc/clover.svg",
+  "why": "Clover second chance"
+ },
+ {
+  "id": "fortune_party_nimbleDice",
+  "icon": "lorc/feather.svg",
+  "why": "feather: nimble roll"
+ },
+ {
+  "id": "fortune_party_rollAfterRoll",
+  "icon": "lorc/poker-hand.svg",
+  "why": "fan of cards: roll after roll"
+ },
+ {
+  "id": "fortune_party_sureFate",
+  "icon": "caro-asercion/tarot-11-justice.svg",
+  "why": "Justice tarot card: sure fate"
+ },
+ {
+  "id": "fortune_party_boldFortune",
+  "icon": "lorc/lion.svg",
+  "why": "Bold lion"
+ },
+ {
+  "id": "fortune_party_lastRoll",
+  "icon": "caro-asercion/tarot-08-strength.svg",
+  "why": "Strength tarot card: ally survives"
+ },
+ {
+  "id": "fortune_evilEye",
+  "icon": "skoll/evil-eyes.svg",
+  "why": "Evil eye"
+ },
+ {
+  "id": "fortune_blackCat",
+  "icon": "lorc/cat.svg",
+  "why": "Black cat"
+ },
+ {
+  "id": "fortune_illOmen",
+  "icon": "lorc/raven.svg",
+  "why": "Raven ill omen"
+ },
+ {
+  "id": "fortune_reversedDice",
+  "icon": "skoll/inverted-dice-6.svg",
+  "why": "Inverted die"
+ },
+ {
+  "id": "fortune_doom",
+  "icon": "lorc/star-skull.svg",
+  "why": "skull in a star: doom"
+ },
+ {
+  "id": "fortune_helpfulMiss",
+  "icon": "lorc/arrows-shield.svg",
+  "why": "arrows glancing off a shield: helpful miss"
+ },
+ {
+  "id": "fortune_cursedChance",
+  "icon": "lorc/cursed-star.svg",
+  "why": "cursed star: cursed chance"
+ },
+ {
+  "id": "fortune_hex_secondChance",
+  "icon": "delapouite/horseshoe.svg",
+  "why": "Horseshoe second chance"
+ },
+ {
+  "id": "fortune_hex_nimbleDice",
+  "icon": "lorc/bat-wing.svg",
+  "why": "bat wing: nimble hex"
+ },
+ {
+  "id": "fortune_hex_rollAfterRoll",
+  "icon": "lorc/crystal-ball.svg",
+  "why": "crystal ball: roll after roll"
+ },
+ {
+  "id": "fortune_hex_sureFate",
+  "icon": "caro-asercion/tarot-18-the-moon.svg",
+  "why": "The Moon tarot card: sure (ill) fate"
+ },
+ {
+  "id": "fortune_hex_boldFortune",
+  "icon": "lorc/horned-skull.svg",
+  "why": "Horned skull boldness"
+ },
+ {
+  "id": "fortune_hex_lastRoll",
+  "icon": "caro-asercion/tarot-13-death.svg",
+  "why": "Death tarot card: cheating death"
+ },
+ {
+  "id": "fortune_goldRush",
+  "icon": "delapouite/coins-pile.svg",
+  "why": "Pile of coins"
+ },
+ {
+  "id": "fortune_purse",
+  "icon": "lorc/shiny-purse.svg",
+  "why": "Coin purse"
+ },
+ {
+  "id": "fortune_magnet",
+  "icon": "delapouite/receive-money.svg",
+  "why": "hand catching coins: coins fly to you"
+ },
+ {
+  "id": "fortune_bossRoll",
+  "icon": "lorc/crown-coin.svg",
+  "why": "crowned coin: boss roll"
+ },
+ {
+  "id": "fortune_favored",
+  "icon": "lorc/laurel-crown.svg",
+  "why": "laurel crown: fortune's favorite"
+ },
+ {
+  "id": "fortune_refine",
+  "icon": "lorc/cut-diamond.svg",
+  "why": "Refined gem"
+ },
+ {
+  "id": "fortune_goldenTouch",
+  "icon": "delapouite/gold-stack.svg",
+  "why": "Golden touch stack"
+ },
+ {
+  "id": "fortune_loot_secondChance",
+  "icon": "lorc/skeleton-key.svg",
+  "why": "old key: second chance"
+ },
+ {
+  "id": "fortune_loot_nimbleDice",
+  "icon": "delapouite/gold-nuggets.svg",
+  "why": "gold nuggets: nimble loot"
+ },
+ {
+  "id": "fortune_loot_rollAfterRoll",
+  "icon": "delapouite/coins.svg",
+  "why": "Coins rolling"
+ },
+ {
+  "id": "fortune_loot_sureFate",
+  "icon": "lorc/treasure-map.svg",
+  "why": "Treasure map fate"
+ },
+ {
+  "id": "fortune_loot_boldFortune",
+  "icon": "lorc/queen-crown.svg",
+  "why": "Crown of fortune"
+ },
+ {
+  "id": "fortune_loot_lastRoll",
+  "icon": "delapouite/two-coins.svg",
+  "why": "Two coins last roll"
+ }
+]

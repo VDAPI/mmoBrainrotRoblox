@@ -1,0 +1,447 @@
+[
+ {
+  "id": "marksman_focus",
+  "icon": "lorc/concentration-orb.svg",
+  "why": "steady aim charge"
+ },
+ {
+  "id": "marksman_deadEye",
+  "icon": "lorc/dead-eye.svg",
+  "why": "precise eye for single target"
+ },
+ {
+  "id": "marksman_patience",
+  "icon": "lorc/hourglass.svg",
+  "why": "waiting, mark lasts"
+ },
+ {
+  "id": "marksman_quickHand",
+  "icon": "lorc/wingfoot.svg",
+  "why": "winged foot: archer's disengage"
+ },
+ {
+  "id": "marksman_weakSpot",
+  "icon": "lorc/crosshair-arrow.svg",
+  "why": "stacking damage on target"
+ },
+ {
+  "id": "marksman_slayer",
+  "icon": "lorc/horned-skull.svg",
+  "why": "boss and elite slayer"
+ },
+ {
+  "id": "marksman_executioner",
+  "icon": "lorc/rapidshare-arrow.svg",
+  "why": "rapid follow-up shots"
+ },
+ {
+  "id": "marksman_kingsHead",
+  "icon": "lorc/arrowhead.svg",
+  "why": "faster heart-shot arrowhead"
+ },
+ {
+  "id": "marksman_deadlyHead",
+  "icon": "lorc/spotted-arrowhead.svg",
+  "why": "deadly arrowhead vs weak"
+ },
+ {
+  "id": "marksman_longBreath",
+  "icon": "lorc/windy-stripes.svg",
+  "why": "breath, three charges"
+ },
+ {
+  "id": "marksman_splitArmor",
+  "icon": "lorc/cracked-helm.svg",
+  "why": "cracked helm: split armor"
+ },
+ {
+  "id": "marksman_countdown",
+  "icon": "lorc/striking-arrows.svg",
+  "why": "volley of arrows: crit streak"
+ },
+ {
+  "id": "marksman_verdict",
+  "icon": "lorc/death-note.svg",
+  "why": "last word, final verdict"
+ },
+ {
+  "id": "marksman_unshaken",
+  "icon": "delapouite/griffin-shield.svg",
+  "why": "griffin shield: unshaken"
+ },
+ {
+  "id": "marksman_sharedTarget",
+  "icon": "lorc/target-arrows.svg",
+  "why": "target with arrows: shared party target"
+ },
+ {
+  "id": "marksman_loneWolf",
+  "icon": "lorc/wolf-head.svg",
+  "why": "lone wolf"
+ },
+ {
+  "id": "marksman_oneShot",
+  "icon": "lorc/supersonic-arrow.svg",
+  "why": "single guaranteed crit shot"
+ },
+ {
+  "id": "marksman_quarryTrail",
+  "icon": "lorc/boot-prints.svg",
+  "why": "tracks of quarry"
+ },
+ {
+  "id": "marksman_finisher",
+  "icon": "lorc/deadly-strike.svg",
+  "why": "finishing strike"
+ },
+ {
+  "id": "marksman_pursuit",
+  "icon": "lorc/hound.svg",
+  "why": "hound: pursuit of the elite"
+ },
+ {
+  "id": "marksman_trophies",
+  "icon": "caro-asercion/deer-head.svg",
+  "why": "deer head: hunting trophy"
+ },
+ {
+  "id": "marksman_sighting",
+  "icon": "lorc/spyglass.svg",
+  "why": "spyglass: spotting elites from afar"
+ },
+ {
+  "id": "marksman_partySpoils",
+  "icon": "delapouite/coins-pile.svg",
+  "why": "shared loot"
+ },
+ {
+  "id": "marksman_hunterEye",
+  "icon": "delapouite/hunter-eyes.svg",
+  "why": "hunter's eye"
+ },
+ {
+  "id": "marksman_headhunter",
+  "icon": "delapouite/target-poster.svg",
+  "why": "wanted poster headhunter"
+ },
+ {
+  "id": "marksman_trophySeal",
+  "icon": "lorc/wax-seal.svg",
+  "why": "seal of trophy"
+ },
+ {
+  "id": "marksman_contract",
+  "icon": "lorc/scroll-unfurled.svg",
+  "why": "unfurled scroll: contract on a target"
+ },
+ {
+  "id": "trapper_venomTips",
+  "icon": "lorc/chemical-arrow.svg",
+  "why": "poison-tipped arrow"
+ },
+ {
+  "id": "trapper_huntingGround",
+  "icon": "lorc/circle-cage.svg",
+  "why": "ground circle after snare"
+ },
+ {
+  "id": "trapper_lure",
+  "icon": "lorc/fishing-net.svg",
+  "why": "net: pulls enemies to the center"
+ },
+ {
+  "id": "trapper_contagion",
+  "icon": "lorc/smoking-orb.svg",
+  "why": "smoking orb: poison passes on"
+ },
+ {
+  "id": "trapper_thrift",
+  "icon": "delapouite/two-coins.svg",
+  "why": "energy refund savings"
+ },
+ {
+  "id": "trapper_toxicologist",
+  "icon": "lorc/round-bottom-flask.svg",
+  "why": "poison knowledge flask"
+ },
+ {
+  "id": "trapper_blastSnares",
+  "icon": "lorc/fire-bomb.svg",
+  "why": "fire bomb: the snare explodes"
+ },
+ {
+  "id": "trapper_denseSnares",
+  "icon": "lorc/mantrap.svg",
+  "why": "cluster of snares"
+ },
+ {
+  "id": "trapper_snareChain",
+  "icon": "lorc/crossed-chains.svg",
+  "why": "chained snare triggers"
+ },
+ {
+  "id": "trapper_thornRain",
+  "icon": "lorc/heavy-rain.svg",
+  "why": "rain of thorns"
+ },
+ {
+  "id": "trapper_entrapment",
+  "icon": "lorc/manacles.svg",
+  "why": "manacles: entrapment"
+ },
+ {
+  "id": "trapper_exposed",
+  "icon": "lorc/cracked-shield.svg",
+  "why": "snared enemy takes more damage"
+ },
+ {
+  "id": "trapper_snareMaster",
+  "icon": "lorc/wolf-trap.svg",
+  "why": "snare mastery"
+ },
+ {
+  "id": "trapper_fortress",
+  "icon": "lorc/surrounded-shield.svg",
+  "why": "defence behind snares"
+ },
+ {
+  "id": "trapper_mobileSnares",
+  "icon": "delapouite/caltrops.svg",
+  "why": "caltrops: snares dropped while leaping"
+ },
+ {
+  "id": "trapper_killingField",
+  "icon": "lorc/death-zone.svg",
+  "why": "ring of snares field"
+ },
+ {
+  "id": "trapper_virulence",
+  "icon": "lorc/bottle-vapors.svg",
+  "why": "vapor bottle: virulent venom"
+ },
+ {
+  "id": "trapper_venomBurst",
+  "icon": "lorc/bubbling-flask.svg",
+  "why": "bubbling flask: venom burst"
+ },
+ {
+  "id": "trapper_paralysis",
+  "icon": "lorc/spiked-snail.svg",
+  "why": "poison slows enemy"
+ },
+ {
+  "id": "trapper_toxicCloud",
+  "icon": "lorc/poison-gas.svg",
+  "why": "poison cloud"
+ },
+ {
+  "id": "trapper_epidemic",
+  "icon": "delapouite/rat.svg",
+  "why": "plague rat: epidemic"
+ },
+ {
+  "id": "trapper_basilisk",
+  "icon": "delapouite/cobra.svg",
+  "why": "serpent venom on bosses"
+ },
+ {
+  "id": "trapper_corrosive",
+  "icon": "lorc/acid-blob.svg",
+  "why": "corrosive armor reduction"
+ },
+ {
+  "id": "trapper_reaper",
+  "icon": "lorc/reaper-scythe.svg",
+  "why": "poison reaps the weak"
+ },
+ {
+  "id": "trapper_forestRemedy",
+  "icon": "delapouite/herbs-bundle.svg",
+  "why": "herbal healing"
+ },
+ {
+  "id": "trapper_plague",
+  "icon": "delapouite/plague-doctor-profile.svg",
+  "why": "plague keystone"
+ },
+ {
+  "id": "scout_marked",
+  "icon": "lorc/targeting.svg",
+  "why": "marked target"
+ },
+ {
+  "id": "scout_vigilance",
+  "icon": "lorc/semi-closed-eye.svg",
+  "why": "watchful eye"
+ },
+ {
+  "id": "scout_warning",
+  "icon": "lorc/ringing-bell.svg",
+  "why": "alarm bell warning"
+ },
+ {
+  "id": "scout_blinding",
+  "icon": "delapouite/blindfold.svg",
+  "why": "blinded, miss chance"
+ },
+ {
+  "id": "scout_talons",
+  "icon": "lorc/bird-claw.svg",
+  "why": "falcon talons"
+ },
+ {
+  "id": "scout_woundedTrail",
+  "icon": "lorc/footprint.svg",
+  "why": "mark follows trail"
+ },
+ {
+  "id": "scout_whistle",
+  "icon": "lorc/sonic-shout.svg",
+  "why": "sound wave: whistle interrupts a cast"
+ },
+ {
+  "id": "scout_guardFalcon",
+  "icon": "lorc/eagle-emblem.svg",
+  "why": "falcon guards ally"
+ },
+ {
+  "id": "scout_rallyingCry",
+  "icon": "delapouite/mighty-horn.svg",
+  "why": "war horn: hunt rallying cry"
+ },
+ {
+  "id": "scout_quickMark",
+  "icon": "lorc/target-shot.svg",
+  "why": "hit target: quick mark"
+ },
+ {
+  "id": "scout_deepMark",
+  "icon": "lorc/third-eye.svg",
+  "why": "deep lasting mark"
+ },
+ {
+  "id": "scout_falconShield",
+  "icon": "lorc/winged-shield.svg",
+  "why": "falcon shields ally"
+ },
+ {
+  "id": "scout_tandem",
+  "icon": "lorc/feathered-wing.svg",
+  "why": "falcon joins crit"
+ },
+ {
+  "id": "scout_commander",
+  "icon": "lorc/rally-the-troops.svg",
+  "why": "team commander bonus"
+ },
+ {
+  "id": "scout_lordOfHunt",
+  "icon": "lorc/hawk-emblem.svg",
+  "why": "lord of the hunt"
+ },
+ {
+  "id": "scout_momentum",
+  "icon": "lorc/fast-arrow.svg",
+  "why": "speeding arrow: momentum"
+ },
+ {
+  "id": "scout_retreat",
+  "icon": "lorc/return-arrow.svg",
+  "why": "second retreat jump"
+ },
+ {
+  "id": "scout_shadowStep",
+  "icon": "lorc/hood.svg",
+  "why": "hood: shadow step"
+ },
+ {
+  "id": "scout_bindingShot",
+  "icon": "lorc/chained-arrow-heads.svg",
+  "why": "binding shot immobilizes"
+ },
+ {
+  "id": "scout_decoy",
+  "icon": "lorc/target-dummy.svg",
+  "why": "decoy lures monsters"
+ },
+ {
+  "id": "scout_torment",
+  "icon": "lorc/wasp-sting.svg",
+  "why": "reduces healing, stings"
+ },
+ {
+  "id": "scout_lightFoot",
+  "icon": "lorc/walking-boot.svg",
+  "why": "agile dodge speed"
+ },
+ {
+  "id": "scout_duel",
+  "icon": "lorc/crossed-swords.svg",
+  "why": "duel versus player"
+ },
+ {
+  "id": "scout_harassment",
+  "icon": "lorc/frozen-arrow.svg",
+  "why": "stronger slows"
+ },
+ {
+  "id": "scout_elusive",
+  "icon": "lorc/whirlwind.svg",
+  "why": "elusive evasion keystone"
+ },
+ {
+  "id": "dir_marksman",
+  "icon": "lorc/archery-target.svg",
+  "why": "marksman direction, target"
+ },
+ {
+  "id": "dir_kingslayer",
+  "icon": "lorc/crown.svg",
+  "why": "kingslayer, crown"
+ },
+ {
+  "id": "dir_bountyHunter",
+  "icon": "lorc/medal.svg",
+  "why": "bounty hunter medal"
+ },
+ {
+  "id": "dir_trapper",
+  "icon": "delapouite/spiky-pit.svg",
+  "why": "trapper direction, pit"
+ },
+ {
+  "id": "dir_snarer",
+  "icon": "lorc/sinking-trap.svg",
+  "why": "snarer branch trap"
+ },
+ {
+  "id": "dir_poisoner",
+  "icon": "lorc/poison-bottle.svg",
+  "why": "poisoner branch bottle"
+ },
+ {
+  "id": "dir_scout",
+  "icon": "delapouite/falcon-moon.svg",
+  "why": "falconer direction"
+ },
+ {
+  "id": "dir_guide",
+  "icon": "lorc/compass.svg",
+  "why": "hunt guide compass"
+ },
+ {
+  "id": "dir_skirmisher",
+  "icon": "lorc/winged-arrow.svg",
+  "why": "skirmisher mobile archer"
+ },
+ {
+  "id": "skill_huntersSnare",
+  "icon": "delapouite/lasso.svg",
+  "why": "hunter's snare lasso"
+ },
+ {
+  "id": "skill_falconDive",
+  "icon": "delapouite/eagle-head.svg",
+  "why": "falcon dive"
+ }
+]
