@@ -190,7 +190,7 @@ local Config = {
 		nameSize = 19, -- px (owner 2026-10-20: 22 -> 19, smaller)
 		tagSize = 12, -- px: the guild tag before the name (and the VIP tag after it, owner 2026-10-21)
 		levelSize = 14, -- px: "Lv 37" before the name (owner 2026-10-21)
-		titleSize = 14,
+		titleSize = 15, -- powroty/tytuly 2026-12-15: 14 -> 15 (the title reads from further away)
 		hpWidth = 64, -- px: the thin HP bar of a hurt player
 		scaleNear = 18, -- studs: full size up to here (W28, Logic/Nameplate.scale)
 		scaleFar = 110, -- studs: smallest from here
@@ -204,7 +204,7 @@ local Config = {
 		refresh = 300, -- s: one server reads the top of one board at most this often (DESIGN-17 §0.4)
 		writeGap = 60, -- s: one entry key is written at most this often (and once more on leave)
 		top = 100, -- entries kept per board read
-		townTop = 10, -- rows on the town board
+		townTop = 6, -- rows of the highest levels on the town board (powroty/rankingi: the last week's top 3 under them)
 		minLevel = 5, -- characters below this level are not written (saves requests for brand-new characters)
 		excludeAdmins = true, -- characters of Config.AdminUserIds are never written and are filtered out on read
 		orderedPrefix = "Vaelthorn_LB_v1_", -- + board instance id: OrderedDataStore per permanent board
@@ -223,13 +223,24 @@ local Config = {
 		enterDelay = 10, -- s after entering the world before the entry write (the guild record loads in the meantime)
 		retryFailed = 60, -- s before a failed board read is tried again
 		-- S125: weekly EXP and the guild board (one write per key every writeGap s, like every board)
-		weekTtl = 8 * 86400, -- s: weekly SortedMap entries outlive the week, so the next week can pay it out
+		weekTtl = 8 * 86400, -- s: the longest a weekly SortedMap entry may live (each write sets the end of its week + weekKeep)
+		-- powroty/rankingi 2026-12-15: light weekly entries (account-wide { s, m }), the distribution scan, the guild week
+		weekKeep = 86400, -- s a weekly entry lives after its week ended (the payout runs payoutGrace s after the end)
+		weekMinPoints = 5, -- whole points before an account is written to the week's map at all (saves MemoryStore memory)
+		distEvery = 600, -- s between scans of the whole week's map (place / "top N%" outside the top 100), one server
+		distJitter = 60,
+		distPages = 50, -- GetRangeAsync pages of 200 a scan reads at most (10000 accounts)
+		distLockStale = 300, -- s after which a scan claimed by another server may be taken over
+		guildWeekGap = 300, -- s between two writes of one member's points to the guild's week entry
+		guildFilterCache = 300, -- s the "Guild" filter of the week keeps a read guild entry
+		historyWeeks = 8, -- the winners of this many past weeks in the "Fame" tab
+		historyCache = 1800, -- s a server keeps the read history
 		payoutGrace = 300, -- s after the week ends before any server tries to pay (the last writes land)
 		payoutCheck = 300, -- s between payout checks (with ±payoutJitter)
 		payoutJitter = 60,
 		payoutLockStale = 900, -- s after which a claimed but unfinished payout may be taken over by another server
 		payoutStore = "Vaelthorn_LBPayouts_v1", -- DataStore: "paid_<week>" -> payout record (lock, sent, winners)
-		guildTop = 10, -- highest member levels summed for the guild score
+		guildTop = 10, -- best members whose weekly points make the guild's week score (powroty/rankingi; S125: their levels)
 	},
 	-- S129 (DESIGN-17 §7, §0.4): Blood Moon technical limits (not in CONFIG_KEYS). Rules and rewards:
 	-- Data/ScheduledEvents.bloodMoon. MemoryStore retries: Leaderboard/Stores (Market/Retry).
@@ -1306,25 +1317,16 @@ local Config = {
 			mythic = { id = "essence_dust", n = 6 },
 		},
 	},
-	-- S151 (docs/DESIGN.md §20b): achievements (Data/Achievements, Logic/Achievements). The sum of every Dragon Shard
-	-- reward stays within shardBudget (tests/achievements.spec), a toast stays toastSeconds, after the catch-up of old
-	-- progress at most backfillToastMax single toasts (the most points) follow the summary one. Not balance.
-	-- S151b: at most trackMax achievements in the HUD tracker (trackPhone shown on a phone before it is expanded), the
-	-- open window refreshes its list at most every listRefresh seconds, a profile shows profileRecent latest ones.
+	-- Kronika Czynów (powroty/kronika 2026-12-15; Data/Achievements, Logic/Achievements): a deed's toast stays
+	-- toastSeconds, the open book refreshes its lists at most every listRefresh seconds, the Kronika tab shows `nearest`
+	-- deeds closest to done, the HUD tracker offers one deed by itself from hudPct of its goal, a profile shows
+	-- profileShow proudest deeds. Not balance.
 	Achievements = {
-		-- Owner 2026-12-09: the achievements mechanism is to be rebuilt; until then nothing is received and the window is
-		-- a book of statistics (Logic/StatsBook). Paused: the counters and the bestiary keep counting, but no achievement
-		-- is marked done or rewarded (no title, cosmetic, shards, gold, toast or season points), the bestiary gives no
-		-- family bonus and the HUD tracks no achievement. false = S151 as before (entering the world then grants every
-		-- achievement met meanwhile).
-		paused = true,
-		shardBudget = 500,
 		toastSeconds = 5,
-		backfillToastMax = 3,
-		trackMax = 3,
-		trackPhone = 1,
 		listRefresh = 0.5,
-		profileRecent = 3,
+		nearest = 3,
+		hudPct = 0.9,
+		profileShow = 3,
 	},
 	-- S153 (docs/DESIGN.md §11, Logic/Returning): the returning player's bonus. After at least awayDays without playing
 	-- (account.stats.lastSeen) an account whose highest character has minLevel gets `seconds` of play in the world
@@ -1338,6 +1340,11 @@ local Config = {
 		cooldownDays = 14,
 		minLevel = 10,
 		letterMax = 6,
+		-- powroty 2026-12-15: after welcomeDays+ days away the welcome card gives `welcome.potions` HP and class
+		-- resource potions of the level's quality (Logic/LoginReward.potionQuality) and `welcome.stones` Return Stones;
+		-- the letter opens on its own only after awayDays+ days (else a "!" on its menu tile)
+		welcomeDays = 3,
+		welcome = { potions = 3, stones = 1 },
 	},
 	-- S154 (docs/DESIGN.md §6b, Logic/Transmog): putting a look from the account's collection on a weapon or an off-hand
 	-- at the smith. Gold ilvl x Upgrade.goldPerIlvl(ilvl) x goldMul (the upgrade gold curve), rounded; essence by the

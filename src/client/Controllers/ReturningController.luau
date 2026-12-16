@@ -1,94 +1,77 @@
 --!strict
--- Help for returning players, client side (S153, docs/DESIGN.md §11): the "What has changed" window ("whatsnew"). It
--- opens on its own once when the character is in the world and Logic/Returning.letter finds entries newer than
--- account.returning.seen: on a world server (S155: no S14 guide to wait for any more), with no cutscene, modal or window open
--- (so after the login reward window; it waits until the player closes it) and with the world loaded (as
--- CutsceneController's idle), ENTER_DELAY s after entering. The player closing it (the button, the X, Esc, another
--- window) sends ChangelogSeen (the newest id shown); a cutscene's CloseAll does not, so the letter comes back after
--- the scene. The server owns `seen`. From the game menu ("What's new") it shows the latest entries regardless of
--- `seen` (and marks the new ones read too).
+-- Help for returning players, client side (S153, docs/DESIGN.md §11; powroty/logowanie 2026-12-15).
+--   the letter   "What has changed" ("whatsnew"): opens on its own only for a player back after
+--                Config.Returning.awayDays+ days (Logic/Returning.letterDue) and only as the last step of the entry queue
+--                (EntryController: the day's reward card, then the welcome card, then the letter). Everyone else sees a
+--                "!" on its menu tile (Badge) while an entry is unread. The player closing it (the button, the X, Esc,
+--                another window) sends ChangelogSeen (the newest id shown); a cutscene's CloseAll does not. From the game
+--                menu it shows the latest entries regardless of `seen` (and marks the new ones read too).
+--   the welcome  the card of a player back after Config.Returning.welcomeDays+ days (Hud/EntryCard through UI/Notify):
+--                "Witaj po 12 dniach!", the returning bonus when it was granted, the gift's icons with "Odbierz"
+--                (ClaimWelcome) and "Prowadź" to the tracked quest's target. Once per session.
 -- The bonus itself is all server-side (ReturningService); its HUD icon is Hud/BlessingIcon.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Changelog = require(ReplicatedStorage.Shared.Data.Changelog)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local Config = require(ReplicatedStorage.Shared.Config)
+local EntryCard = require(script.Parent.Parent.UI.Screens.Hud.EntryCard)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
+local Notify = require(script.Parent.Parent.UI.Notify)
+local QuestRewards = require(script.Parent.Parent.UI.Components.QuestRewards)
+local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local Returning = require(ReplicatedStorage.Shared.Logic.Returning)
 local ServerModeView = require(script.Parent.Parent.UI.ServerModeView)
+local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
+local Text = require(script.Parent.Parent.UI.Text)
+local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WhatsNew = require(script.Parent.Parent.UI.Screens.WhatsNew)
+
+type Scope = Fusion.Scope<typeof(Fusion)>
 
 local ReturningController = {
 	Name = "ReturningController",
-	Deps = { "WindowManager", "CutsceneController", "WorldController" },
+	Deps = { "WindowManager", "CutsceneController", "NavController" },
 }
 
 local WindowManager: any
 local CutsceneController: any
-local WorldController: any
+local NavController: any
 
-local ENTER_DELAY = 4 -- seconds after entering the world (after the login reward window's 2 s)
-local RETRY = 1 -- seconds between checks while a window, a modal or a cutscene is in the way
+local CARD_SECONDS = 20
+local SLOT = 36
 
 local scope = Fusion.scoped(Fusion)
-local pending = false
+local returning = State.Value({ "account", "returning" })
 local letterNext = false -- the next build shows the letter (new entries) instead of the latest ones
 local sentUpTo = 0 -- the highest id sent this session (the server's answer comes with the state)
 local serverSeen = 0 -- the last `seen` the server sent (a drop = /returning letter)
+local welcomed = false -- the welcome card came this session
 
-local function seen(): number
-	return math.max(Returning.sanitize(State.Get({ "account", "returning" })).seen, sentUpTo)
+local function seenOf(raw: any): number
+	return math.max(Returning.sanitize(raw).seen, sentUpTo)
 end
 
 local function letterNow(): { Changelog.Entry }
-	if State.Get({ "account", "returning" }) == nil then
+	local raw = State.Get({ "account", "returning" })
+	if raw == nil then
 		return {}
 	end
-	return Returning.letter(seen(), Changelog.ENTRIES, Clock.now())
+	return Returning.letter(seenOf(raw), Changelog.ENTRIES, Clock.now())
 end
 
-local function wanted(): boolean
-	if State.Get({ "session", "phase" }) ~= "playing" or not ServerModeView.isWorld() then
+-- An entry of the log is unread (the "!" on the menu tile).
+ReturningController.Badge = scope:Computed(function(use): boolean
+	local raw = use(returning)
+	if raw == nil then
 		return false
 	end
-	return #letterNow() > 0
-end
-
--- The world is loaded and the character stands in it (as CutsceneController's idle).
-local function ready(): boolean
-	local character = Players.LocalPlayer.Character
-	return character ~= nil and character:FindFirstChild("HumanoidRootPart") ~= nil and not WorldController.IsLoading()
-end
-
-local function check()
-	if pending or not wanted() then
-		return
-	end
-	pending = true
-	task.spawn(function()
-		task.wait(ENTER_DELAY)
-		while wanted() do
-			if Fusion.peek(WindowManager.IsOpen("whatsnew")) then
-				break
-			end
-			if
-				ready()
-				and not CutsceneController.IsPlaying()
-				and not WindowManager.HasModal()
-				and not WindowManager.AnyOpen()
-			then
-				letterNext = true
-				WindowManager.Open("whatsnew")
-				break
-			end
-			task.wait(RETRY)
-		end
-		pending = false
-	end)
-end
+	return #Returning.letter(seenOf(raw), Changelog.ENTRIES, Clock.now()) > 0
+end)
 
 -- Marks the entries up to the newest shown read (only when something new was among them).
 local function markRead(entries: { Changelog.Entry })
@@ -96,21 +79,151 @@ local function markRead(entries: { Changelog.Entry })
 	for _, e in entries do
 		top = math.max(top, e.id)
 	end
-	if top > seen() then
+	if top > seenOf(State.Get({ "account", "returning" })) then
 		sentUpTo = top
 		Net.Send("ChangelogSeen", top)
 	end
 end
 
--- S155: whether the window waits to open on its own (the tutorial hint waits for it).
-function ReturningController.Pending(): boolean
-	return pending
+-- Whether the letter opens on its own now: a world server, a long break, unread entries.
+function ReturningController.LetterDue(): boolean
+	if State.Get({ "session", "phase" }) ~= "playing" or not ServerModeView.isWorld() then
+		return false
+	end
+	local raw = State.Get({ "account", "returning" })
+	if raw == nil or not Returning.letterDue(Returning.sanitize(raw)) then
+		return false
+	end
+	return #letterNow() > 0
+end
+
+-- The letter (its new entries), from the entry queue.
+function ReturningController.OpenLetter()
+	letterNext = true
+	WindowManager.Open("whatsnew")
+end
+
+local function stateNow(): Returning.State?
+	local raw = State.Get({ "account", "returning" })
+	return if raw == nil then nil else Returning.sanitize(raw)
+end
+
+-- Whether the welcome card waits: a world server, once a session, a gift waiting or a bonus granted on this return.
+function ReturningController.WelcomeDue(): boolean
+	if welcomed or not ServerModeView.isWorld() then
+		return false
+	end
+	local s = stateNow()
+	if not s then
+		return false
+	end
+	return s.gift or (s.left > 0 and s.away >= Config.Returning.awayDays)
+end
+
+local function claimGift(): boolean
+	local ok = NetCall.invoke("ClaimWelcome")
+	if ok then
+		Sounds.play("success")
+	end
+	return ok
+end
+
+local function guide()
+	local target = Fusion.peek(QuestTrack.Target)
+	if target and target.x and target.z then
+		NavController.Guide({ map = target.map, x = target.x, z = target.z } :: any)
+	end
+end
+
+-- The welcome card (EntryController calls it when the screen is free); nil when nothing waits.
+function ReturningController.ShowWelcome(): Notify.Handle?
+	local s = stateNow()
+	if not s or not ReturningController.WelcomeDue() then
+		return nil
+	end
+	welcomed = true
+	local level = tonumber(State.Get({ "character", "level" })) or 1
+	local class = State.Get({ "character", "class" })
+	local gift = if s.gift then Returning.gift(level, if type(class) == "string" then class else "") else nil
+	local hasTarget = Fusion.peek(QuestTrack.Target) ~= nil
+	local title = Text.now("returning.card.title", { n = math.max(s.away, Config.Returning.welcomeDays) })
+	local line = if s.left > 0
+		then Text.now("returning.card.bonus", { min = Returning.minutes(s) })
+		else Text.now("returning.card.gift")
+	local action = if gift
+		then {
+			text = Text.now("login.claim"),
+			run = function()
+				if claimGift() then
+					Toast.push(Text.now("returning.card.got"), "success")
+				end
+			end,
+		}
+		elseif hasTarget then { text = Text.now("returning.card.guide"), run = guide }
+		else nil
+	return Notify.card({
+		class = "welcome",
+		title = title,
+		line = line,
+		seconds = CARD_SECONDS,
+		wait = math.huge,
+		action = action,
+		build = function(sc: Scope, live: Notify.Live): Instance
+			local claimed = sc:Value(false)
+			local pending = sc:Value(false)
+			return EntryCard(sc, {
+				Title = title,
+				Line = line,
+				Row = if gift
+					then QuestRewards(sc, {
+						Id = "welcome",
+						Reward = { exp = 0, gold = 0, items = gift } :: any,
+						SlotSize = SLOT,
+						Surface = "iron",
+					})
+					else nil,
+				Buttons = {
+					{
+						Text = Text.T(sc, "returning.card.guide"),
+						Visible = hasTarget,
+						OnClick = function()
+							live.close()
+							guide()
+						end,
+					},
+					{
+						Text = Text.T(sc, "login.claim"),
+						Primary = true,
+						Visible = sc:Computed(function(use): boolean
+							return gift ~= nil and not use(claimed)
+						end),
+						Disabled = pending,
+						OnClick = function()
+							if Fusion.peek(pending) then
+								return
+							end
+							pending:set(true)
+							task.spawn(function()
+								local ok = claimGift()
+								pending:set(false)
+								if ok then
+									claimed:set(true)
+									task.delay(1.5, live.close)
+								end
+							end)
+						end,
+					},
+				},
+				Close = live.close,
+			})
+		end,
+	})
 end
 
 function ReturningController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
 	CutsceneController = registry.Get("CutsceneController")
-	WorldController = registry.Get("WorldController")
+	NavController = registry.Get("NavController")
 	WindowManager.Register({
 		id = "whatsnew",
 		titleKey = "changelog.window.title",
@@ -119,11 +232,9 @@ function ReturningController.Init(registry)
 			local entries = if letterNext then letterNow() else Returning.recent(Changelog.ENTRIES, Clock.now())
 			letterNext = false
 			-- the player closing it (the button, the X, Esc, another window) counts as read; a cutscene's CloseAll (it
-			-- sets IsPlaying first) does not, and check() shows the letter again after the scene
+			-- sets IsPlaying first) does not: the menu tile keeps its "!"
 			table.insert(s :: any, function()
-				if CutsceneController.IsPlaying() then
-					check()
-				else
+				if not CutsceneController.IsPlaying() then
 					markRead(entries)
 				end
 			end)
@@ -133,9 +244,8 @@ function ReturningController.Init(registry)
 end
 
 function ReturningController.Start()
-	scope:Observer(State.Value({ "session", "phase" })):onBind(check)
-	scope:Observer(State.Value({ "account", "returning" })):onBind(function()
-		local raw = State.Get({ "account", "returning" })
+	scope:Observer(returning):onBind(function()
+		local raw = Fusion.peek(returning)
 		if raw ~= nil then
 			local now = Returning.sanitize(raw).seen
 			if now < serverSeen then
@@ -143,7 +253,6 @@ function ReturningController.Start()
 			end
 			serverSeen = now
 		end
-		check()
 	end)
 end
 

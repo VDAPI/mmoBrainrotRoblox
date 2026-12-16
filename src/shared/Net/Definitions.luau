@@ -267,11 +267,10 @@ local Definitions: { [string]: Definition } = {
 	-- audit lochy R01 P1: "Join the fight" -> (ok, key?): ok with a key = stay (this server holds the most), ok alone =
 	-- the teleport to the fullest world server started (WorldBossService)
 	WorldBossJoin = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
-	-- S151: an achievement done ({ id, reward = { title?, cosmetic?, shards?, gold? } }) or the catch-up of old progress
-	-- ({ backfill = n }); AchievementController shows the toast (or a system chat line with the setting off)
+	-- Kronika (powroty/kronika): a deed ({ id, rank, glory, reward = { title?, cosmetic? } }), a Glory milestone
+	-- ({ milestone, reward }), the quiet catch-up on entering ({ backfill = n, glory, rewards }) or a bestiary tier
+	-- ({ bestiary, tier, points }); AchievementController shows the toast (or a system chat line with the setting off)
 	AchievementDone = { kind = "event", dir = "s2c" },
-	-- S151b: follow (true) or stop following (false) an achievement in the HUD tracker: (achId, on) -> (ok, errKey?)
-	AchievementTrack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "boolean" } },
 	-- S134f: the party finder board (PartyFinderService): (kind, target, minLevel, maxLevel, { classId }) -> (ok, errKey?)
 	FinderPost = {
 		kind = "function",
@@ -299,10 +298,17 @@ local Definitions: { [string]: Definition } = {
 	QuestLead = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
 	QuestFollow = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" } },
 	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
-	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (contract index)
+	-- (contract index) powroty: a done contract the backpack had no room for, paid anywhere (done ones pay at once)
+	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
+	-- powroty 2026-12-15: the Daily / weekly chest (once Daily.PER_DAY / Weekly.PER_WEEK are paid, anywhere) and one
+	-- free swap of an open weekly contract a week (contract index)
+	DailyChest = { kind = "function", dir = "c2s", rate = 2, args = {} },
+	WeeklyChest = { kind = "function", dir = "c2s", rate = 2, args = {} },
+	WeeklyReroll = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
 	-- S159: one free reroll of an open daily contract a day (contract index)
 	DailyReroll = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } },
-	-- S98: weekly contracts and the week's boss contract, collected at the board
+	-- S98: weekly contracts and the week's boss contract (powroty: paid at once; these pay one the backpack had no room
+	-- for, anywhere)
 	WeeklyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (weekly contract index)
 	BossContractClaim = { kind = "function", dir = "c2s", rate = 2, args = {} }, -- () the week's boss contract
 	QuestCompleted = { kind = "event", dir = "s2c" }, -- (titleKey, args?) big message + sound
@@ -547,9 +553,16 @@ local Definitions: { [string]: Definition } = {
 	-- Returning players (S153, ReturningService; the state is account.returning): the "What has changed" letter was read
 	-- up to this Data/Changelog id (an id of the log above the saved one; anything else is ignored)
 	ChangelogSeen = { kind = "event", dir = "c2s", rate = 0.5, args = { "integer" } }, -- (highest id read)
+	ClaimWelcome = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- powroty 2026-12-15: () -> (ok, errKey?)
 
 	-- Leaderboards (S124): (board instance id) -> (true, Logic/Leaderboard.Snapshot) | (false, errorKey)
 	LeaderboardGet = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	-- powroty/rankingi 2026-12-15: claim goal I-III of the week (the next one in order) -> (true, { tier, gold, items,
+	-- mailed }) | (false, errorKey); the "Guild" filter of the week -> (true, { Row }) | (false, errorKey); the winners of
+	-- the last weeks -> (true, { { week, rows } })
+	LeaderboardClaim = { kind = "function", dir = "c2s", rate = 1, args = { "number" } },
+	LeaderboardGuildWeek = { kind = "function", dir = "c2s", rate = 1, args = {} },
+	LeaderboardHistory = { kind = "function", dir = "c2s", rate = 1, args = {} },
 
 	-- Profiles (S15)
 	PlayerProfile = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId) same server

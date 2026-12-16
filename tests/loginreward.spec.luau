@@ -1,5 +1,6 @@
 --!strict
--- Login reward (S100, docs/DESIGN-15.md §5): the streak, the contents of the days, the chest and the data.
+-- Login reward (S100, docs/DESIGN-15.md §5; powroty 2026-12-15: the Wanderer's Calendar): the calendar, the flame, the
+-- milestones, the contents of the days, the chest and the data.
 local Blessings = require("../src/shared/Data/Blessings")
 local Classes = require("../src/shared/Data/Classes")
 local Data = require("../src/shared/Data/LoginReward")
@@ -15,76 +16,160 @@ local Time = require("../src/shared/Logic/Time")
 local TODAY = 20000
 local LEVELS = { 1, 10, 20, 44, 45, 69, 70, 100 }
 
-T.describe("LoginReward: streak", function()
-	T.it("sanitizes broken saves", function()
-		T.expect(LoginReward.sanitize(nil)).toEqual({ day = 0, last = 0 })
-		T.expect(LoginReward.sanitize("x")).toEqual({ day = 0, last = 0 })
-		T.expect(LoginReward.sanitize({ day = 3 })).toEqual({ day = 0, last = 0 })
-		T.expect(LoginReward.sanitize({ day = 9, last = -3 })).toEqual({ day = 7, last = 0 })
-		T.expect(LoginReward.sanitize({ day = 2.7, last = 123.9 })).toEqual({ day = 2, last = 123 })
-		T.expect(LoginReward.sanitize({ day = -1, last = 5 })).toEqual({ day = 0, last = 5 })
-		T.expect(LoginReward.sanitize({ day = 0 / 0, last = 5 })).toEqual({ day = 0, last = 0 })
+T.describe("LoginReward: the Wanderer's Calendar", function()
+	T.it("sanitizes broken saves and keeps an S100 save's field", function()
+		local zero = { day = 0, last = 0, cycle = 0 }
+		T.expect(LoginReward.sanitize(nil)).toEqual(zero)
+		T.expect(LoginReward.sanitize("x")).toEqual(zero)
+		T.expect(LoginReward.sanitize({ day = 3 })).toEqual(zero)
+		T.expect(LoginReward.sanitize({ day = 40, last = -3 })).toEqual({ day = 28, last = 0, cycle = 0 })
+		T.expect(LoginReward.sanitize({ day = 2.7, last = 123.9 })).toEqual({ day = 2, last = 123, cycle = 0 })
+		T.expect(LoginReward.sanitize({ day = -1, last = 5 })).toEqual({ day = 0, last = 5, cycle = 0 })
+		T.expect(LoginReward.sanitize({ day = 0 / 0, last = 5 })).toEqual(zero)
+		T.expect(LoginReward.sanitize({ day = 5, last = 9, cycle = -2 })).toEqual({ day = 5, last = 9, cycle = 0 })
+		T.expect(LoginReward.sanitize({ day = 5, last = 9, cycle = 3 })).toEqual({ day = 5, last = 9, cycle = 3 })
+		-- migration: the S100 { day = 0..7, last } is the same field of the first calendar
+		for day = 0, 7 do
+			T.expect(LoginReward.sanitize({ day = day, last = TODAY - 1 }))
+				.toEqual({ day = day, last = TODAY - 1, cycle = 0 })
+		end
+		T.expect(LoginReward.status(LoginReward.sanitize({ day = 7, last = TODAY - 1 }), TODAY).day).toBe(8)
 	end)
 
-	T.it("a new account claims day 1 once a day", function()
+	T.it("a new account claims field 1 once a day", function()
 		local state = LoginReward.sanitize(nil)
 		local status = LoginReward.status(state, TODAY)
 		T.expect(status.claimable).toBe(true)
 		T.expect(status.day).toBe(1)
-		T.expect(status.resets).toBe(false)
+		T.expect(status.cycle).toBe(0)
 		T.expect(status.claimedToday).toBe(false)
 		local after, day = LoginReward.claim(state, TODAY)
-		T.expect(after).toEqual({ day = 1, last = TODAY })
+		T.expect(after).toEqual({ day = 1, last = TODAY, cycle = 0 })
 		T.expect(day).toBe(1)
 		local again, againDay = LoginReward.claim(after :: any, TODAY)
 		T.expect(again).toBeNil()
 		T.expect(againDay).toBeNil()
 	end)
 
-	T.it("seven days in a row give days 1..7, then the streak starts over without a reset", function()
+	T.it("28 days give fields 1..28, then a new calendar with the next cycle", function()
 		local state = LoginReward.sanitize(nil)
-		for i = 1, 7 do
+		for i = 1, 28 do
 			local status = LoginReward.status(state, TODAY + i)
 			T.expect(status.day).toBe(i)
-			T.expect(status.resets).toBe(false)
 			local after, day = LoginReward.claim(state, TODAY + i)
 			T.expect(day).toBe(i)
 			state = after :: any
 		end
-		local claimed = LoginReward.status(state, TODAY + 7)
+		local claimed = LoginReward.status(state, TODAY + 28)
 		T.expect(claimed.claimedToday).toBe(true)
 		T.expect(claimed.nextDay).toBe(1)
-		local eighth = LoginReward.status(state, TODAY + 8)
-		T.expect(eighth.claimable).toBe(true)
-		T.expect(eighth.day).toBe(1)
-		T.expect(eighth.resets).toBe(false)
+		local next = LoginReward.status(state, TODAY + 29)
+		T.expect({ next.day, next.cycle, next.claimable }).toEqual({ 1, 1, true })
+		local after = LoginReward.claim(state, TODAY + 29) :: LoginReward.State
+		T.expect(after).toEqual({ day = 1, last = TODAY + 29, cycle = 1 })
 	end)
 
-	T.it("a missed full day resets a running streak", function()
-		local broken = LoginReward.status({ day = 3, last = TODAY - 2 }, TODAY)
-		T.expect(broken.claimable).toBe(true)
-		T.expect(broken.day).toBe(1)
-		T.expect(broken.resets).toBe(true)
-		local week = LoginReward.status({ day = 7, last = TODAY - 5 }, TODAY)
-		T.expect(week.day).toBe(1)
-		T.expect(week.resets).toBe(false)
-		local zero = LoginReward.status({ day = 0, last = TODAY - 1 }, TODAY)
-		T.expect(zero.day).toBe(1)
-		T.expect(zero.resets).toBe(false)
-		local kept = LoginReward.status({ day = 3, last = TODAY - 1 }, TODAY)
+	T.it("a break takes nothing away: the calendar waits", function()
+		for _, gap in { 2, 3, 7, 30, 400 } do
+			local status = LoginReward.status({ day = 9, last = TODAY - gap, cycle = 2 }, TODAY)
+			T.expect({ gap, status.claimable, status.day, status.cycle }).toEqual({ gap, true, 10, 2 })
+		end
+		local kept = LoginReward.status({ day = 3, last = TODAY - 1, cycle = 0 }, TODAY)
 		T.expect(kept.day).toBe(4)
 		T.expect(kept.nextDay).toBe(5)
 	end)
 
 	T.it("claimed today and a clock moved back give nothing", function()
-		local today = LoginReward.status({ day = 4, last = TODAY }, TODAY)
+		local today = LoginReward.status({ day = 4, last = TODAY, cycle = 0 }, TODAY)
 		T.expect(today.claimedToday).toBe(true)
 		T.expect(today.claimable).toBe(false)
 		T.expect(today.day).toBe(4)
 		T.expect(today.nextDay).toBe(5)
-		local back = LoginReward.status({ day = 4, last = TODAY + 3 }, TODAY)
+		local back = LoginReward.status({ day = 4, last = TODAY + 3, cycle = 0 }, TODAY)
 		T.expect(back.claimable).toBe(false)
-		T.expect((LoginReward.claim({ day = 4, last = TODAY + 3 }, TODAY))).toBeNil()
+		T.expect((LoginReward.claim({ day = 4, last = TODAY + 3, cycle = 0 }, TODAY))).toBeNil()
+	end)
+
+	T.it("fields follow the 7-day rhythm: weekday, week, the next chest", function()
+		T.expect({ LoginReward.weekday(1), LoginReward.weekday(7), LoginReward.weekday(8), LoginReward.weekday(28) })
+			.toEqual({ 1, 7, 1, 7 })
+		T.expect({ LoginReward.weekOf(1), LoginReward.weekOf(7), LoginReward.weekOf(8), LoginReward.weekOf(28) })
+			.toEqual({ 1, 1, 2, 4 })
+		T.expect({ LoginReward.toChest(9), LoginReward.toChest(14), LoginReward.toChest(22) }).toEqual({ 5, 0, 6 })
+		for field = 1, 28 do
+			local c = LoginReward.contents(field, 50, "Mage")
+			T.expect(c.chest).toBe(field % 7 == 0)
+			local base = LoginReward.contents(LoginReward.weekday(field), 50, "Mage")
+			T.expect({ field, c.gold, c.items }).toEqual({ field, base.gold, base.items })
+		end
+		T.expect(#LoginReward.calendar(30, "Hunter")).toBe(28)
+	end)
+
+	T.it("the flame: +10% gold from 3 days, +20% from 7, nothing below", function()
+		T.expect({ LoginReward.flamePct(0), LoginReward.flamePct(2), LoginReward.flamePct(3), LoginReward.flamePct(6) })
+			.toEqual({ 0, 0, 10, 10 })
+		T.expect({ LoginReward.flamePct(7), LoginReward.flamePct(365) }).toEqual({ 20, 20 })
+		T.expect(LoginReward.flameMax()).toBe(20)
+		T.expect(LoginReward.flameArgs()).toEqual({ a = 3, pa = 10, b = 7, pb = 20 })
+		for _, L in { 1, 37, 80 } do
+			local base = LoginReward.goldAt(5, L)
+			local lit = LoginReward.goldAt(5, L, 20)
+			T.expect(lit % Data.gold.round).toBe(0)
+			T.expect(math.abs(lit - base * 1.2) <= Data.gold.round).toBe(true)
+			T.expect(LoginReward.goldAt(2, L, 20)).toBe(0)
+		end
+	end)
+
+	T.it("milestones: the title on 14, a trail on 21, the calendar's cosmetic on 28, rotating each cycle", function()
+		T.expect(LoginReward.contents(14, 30, "Mage").milestone).toBe("title")
+		T.expect(LoginReward.contents(21, 30, "Mage").milestone).toBe("trail")
+		T.expect(LoginReward.contents(28, 30, "Mage").milestone).toBe("cosmetic")
+		T.expect(LoginReward.contents(7, 30, "Mage").milestone).toBeNil()
+		local none = function(_id: string): boolean
+			return false
+		end
+		T.expect(LoginReward.cosmeticFor(14, 0, none)).toBe("title_faithful")
+		T.expect(LoginReward.cosmeticFor(13, 0, none)).toBeNil()
+		local pool = (Data.milestones[28] :: any).pool :: { string }
+		for cycle = 0, #pool * 2 do
+			T.expect(LoginReward.cosmeticPlanned(28, cycle)).toBe(pool[cycle % #pool + 1])
+			T.expect(LoginReward.cosmeticFor(28, cycle, none)).toBe(pool[cycle % #pool + 1])
+		end
+		-- an owned one gives way to the next one the account lacks; all owned: nothing (the essence instead)
+		local owned = { [pool[1]] = true, [pool[2]] = true }
+		T.expect(LoginReward.cosmeticFor(28, 0, function(id)
+			return owned[id] == true
+		end)).toBe(pool[3])
+		T.expect(LoginReward.cosmeticFor(28, 0, function()
+			return true
+		end)).toBeNil()
+		T.expect(LoginReward.cosmeticFor(14, 1, function(id)
+			return id == "title_faithful"
+		end)).toBeNil()
+	end)
+
+	T.it("every milestone cosmetic exists, is a look and is never a pet's power", function()
+		local Cosmetics = require("../src/shared/Data/Cosmetics")
+		local Titles = require("../src/shared/Data/Titles")
+		for field, m in Data.milestones :: { [number]: Data.Milestone } do
+			T.expect(field % 7).toBe(0)
+			local ids = if m.cosmetic then { m.cosmetic } else m.pool :: { string }
+			T.expect(#ids >= 1).toBe(true)
+			for _, id in ids do
+				local def = Cosmetics.get(id)
+				if not def then
+					error(`field {field}: unknown cosmetic {id}`, 0)
+				end
+				T.expect(def.kind ~= "pet").toBe(true)
+			end
+		end
+		local title = Cosmetics.get("title_faithful") :: any
+		T.expect(title.price).toBe(0)
+		T.expect(title.obtain).toEqual({ login = true })
+		T.expect(title.weekly == true).toBe(false)
+		local def = Titles.get("faithful") :: any
+		T.expect(def.req).toEqual({ kind = "cosmetic", id = "title_faithful" })
+		T.expect(def.rarity).toBe("rare")
 	end)
 
 	T.it("counts UTC days with Time.dayNumber and Time.nextDayAt", function()
@@ -191,6 +276,9 @@ T.describe("LoginReward: contents", function()
 			T.expect(items[2].id).toBe(`potion_{resource}_3`)
 		end
 		T.expect(#LoginReward.contents(2, 40, "Nobody").items).toBe(1)
+		-- powroty 2026-12-15: two Great potions of each kind from 70 (audit: one was not felt at 80)
+		T.expect(LoginReward.contents(2, 80, "Mage").items)
+			.toEqual({ { id = "potion_hp_4", n = 2 }, { id = "potion_mana_4", n = 2 } })
 	end)
 
 	T.it("essence of the level band: dust up to 19, shards from 20", function()
@@ -261,8 +349,10 @@ T.describe("LoginReward: chest", function()
 end)
 
 T.describe("LoginReward: data", function()
-	T.it("seven days, one chest, rarities up to Heroic", function()
+	T.it("a 7-day rhythm in 28 fields, one chest a week, rarities up to Heroic", function()
 		T.expect(Data.DAYS).toBe(7)
+		T.expect(Data.FIELDS).toBe(28)
+		T.expect(Data.FIELDS % Data.DAYS).toBe(0)
 		T.expect(#Data.days).toBe(7)
 		local chests = 0
 		for _, day in Data.days do

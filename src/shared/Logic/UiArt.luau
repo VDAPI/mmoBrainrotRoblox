@@ -38,6 +38,7 @@ UiArt.FIXED = table.freeze({
 		"ach_craft",
 		"ach_social",
 		"ach_journey",
+		"ach_bestiary", -- powroty-kronika: the Kronika's bestiary category (glyph until the picture)
 		-- S152b: the season pass button next to the login reward (Hud/SeasonButton; glyph ❖ until the picture)
 		"season",
 	}),

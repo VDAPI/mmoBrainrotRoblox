@@ -35,6 +35,15 @@ export type View = {
 	claimable: { Season.Claim }, -- of the shown season
 	extra: number, -- reached, unclaimed rewards of a previous season in its grace days while another runs
 	next: SeasonDef?, -- soon: the next season, if one is planned
+	-- powroty/przepustka 2026-12-15
+	stars: number, -- season stars (points over the cap and after the last tier)
+	starProgress: number, -- points to the next star (0..STARS.points - 1)
+	today: number, -- every point of today (tiers and stars, running)
+	week: number, -- the week of the season (running; 0 otherwise)
+	challenges: { Season.ChallengeRow }, -- this week's challenges (running)
+	earlier: { Season.ChallengeRow }, -- open challenges of the earlier weeks (running)
+	weekDone: number, -- this week's challenges done
+	newIn: number, -- seconds to the next week's challenges (0 in the last week)
 }
 
 local SeasonView = {}
@@ -54,8 +63,21 @@ SeasonView.SOURCES = table.freeze({
 	"worldEvent",
 	"bloodMoon",
 	"arena",
-	"achievement",
+	"firstWin",
+	"challenge",
+	"deed",
 })
+
+-- The sources the window lists: SOURCES without the Chronicle of Deeds while it gives nothing (Seasons.DEED_ACTIVE).
+function SeasonView.shownSources(): { string }
+	local out: { string } = {}
+	for _, source in SeasonView.SOURCES do
+		if source ~= "deed" or Seasons.DEED_ACTIVE then
+			table.insert(out, source)
+		end
+	end
+	return out
+end
 
 local function inGrace(def: SeasonDef, now: number): boolean
 	return now >= Season.ends(def) and now <= Season.claimUntil(def)
@@ -109,6 +131,10 @@ function SeasonView.of(season: any, prev: any, now: number): View
 	local capped, catchup, maxed = false, false, false
 	local endsIn, claimUntil = 0, 0
 	local claimable: { Season.Claim } = {}
+	local stars, starProgress = Season.stars(state)
+	local today, week, weekDone, newIn = 0, 0, 0, 0
+	local challenges: { Season.ChallengeRow } = {}
+	local earlier: { Season.ChallengeRow } = {}
 	if def then
 		tier = Season.tierOf(state.points, def)
 		progress = if tier >= def.tiers then Seasons.TIER_POINTS else Season.progress(state.points)
@@ -121,6 +147,16 @@ function SeasonView.of(season: any, prev: any, now: number): View
 			catchup = not maxed and state.points < Season.lineAt(def, now)
 			endsIn = math.max(0, Season.ends(def) - now)
 			kill = if state.day == Time.dayNumber(now) then state.dayKill else 0
+			today = Season.today(state, now)
+			week = Season.week(def, now)
+			challenges = Season.challengeRows(state, def, week)
+			earlier = Season.openEarlier(state, def, week)
+			for _, r in challenges do
+				if r.done then
+					weekDone += 1
+				end
+			end
+			newIn = if week < def.weeks then def.start + week * Seasons.WEEK - now else 0
 		end
 	end
 	return {
@@ -139,6 +175,14 @@ function SeasonView.of(season: any, prev: any, now: number): View
 		claimable = claimable,
 		extra = extra,
 		next = if mode == "soon" then Seasons.next(now) else nil,
+		stars = stars,
+		starProgress = starProgress,
+		today = today,
+		week = week,
+		challenges = challenges,
+		earlier = earlier,
+		weekDone = weekDone,
+		newIn = newIn,
 	}
 end
 
@@ -191,6 +235,48 @@ end
 -- Whether the premium track of the shown season can be bought now (Season.canBuy).
 function SeasonView.canBuy(view: View, now: number): boolean
 	return view.mode == "running" and (Season.canBuy(view.state, view.def, now))
+end
+
+-- About how many more tiers a player gets by the end of the running season playing ~1 h a day (LIMITS.dayGoal a day,
+-- never above the growing cap at the end nor the last tier): the line of the premium purchase dialog.
+function SeasonView.forecast(view: View): number
+	local def = view.def
+	if view.mode ~= "running" or not def then
+		return 0
+	end
+	local days = math.ceil(view.endsIn / 86400)
+	local endCap = math.min(Seasons.LIMITS.weekCap * def.weeks, def.tiers * Seasons.TIER_POINTS)
+	local reach = math.min(endCap, view.state.points + Seasons.LIMITS.dayGoal * days)
+	return math.max(0, Season.tierOf(reach, def) - view.tier)
+end
+
+-- The tier whose reward the preview shows first: the first to claim, else the next tier's best reward (premium when
+-- it is a cosmetic, else free), else the current tier.
+function SeasonView.previewTier(view: View): number
+	local first = view.claimable[1]
+	if first then
+		return first.tier
+	end
+	local def = view.def
+	if not def then
+		return 1
+	end
+	return math.clamp(view.tier + 1, 1, def.tiers)
+end
+
+-- The next tier (above the current) whose reward on `track` is a cosmetic, nil without one: the "goal" line.
+function SeasonView.nextLook(view: View, track: string): number?
+	local def = view.def
+	if not def then
+		return nil
+	end
+	for tier = view.tier + 1, def.tiers do
+		local reward = Season.rewardOf(def, tier, track)
+		if reward and reward.kind == "cosmetic" then
+			return tier
+		end
+	end
+	return nil
 end
 
 -- Whole days and hours of `seconds` (the "ends in" line).

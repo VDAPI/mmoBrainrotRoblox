@@ -1,11 +1,11 @@
 --!strict
 -- Timers panel (owner 2026-12-10: "a separate window for the quests and for the timers, do not mix them in one
 -- window"). Everything that counts down left the quest tracker (Hud/QuestTracker) for this panel of the HUD column:
--- the daily set (progress and the time to the new set, one line per open contract, "Done: collect at the board"),
--- the weekly set (progress and the time to the new week) and the Elite II respawn timers (Hud/Elite2Timer). It shows
+-- the Elite II respawn timers (Hud/Elite2Timer). Powroty 2026-12-15 (audit C1): the daily and weekly contracts left it
+-- for their own line (Hud/DailyPanel) and the "Zlecenia dnia" window; only real timers stay here. It shows
 -- only while one of them has something to say. Like the event panels it is moved by its tab and scaled by its corner
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
--- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2", "feast", "tourney").
+-- and its groups keep the tracker's group folds (Logic/TrackerFold "e2", "feast", "tourney").
 -- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
 -- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
 -- ("worldboss", no rows): "👑 Hrimvald" with the next start ("18:00", "now" during the fight) and the luck ("Luck 12/30",
@@ -29,7 +29,6 @@ local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local EventCalendar = require(ReplicatedStorage.Shared.Logic.EventCalendar)
 local EventLog = require(script.Parent.Parent.Parent.EventLog)
-local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Elite2Timer = require(script.Parent.Elite2Timer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -44,12 +43,10 @@ local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
-local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
@@ -81,7 +78,7 @@ local FAR = 20 * 3600 -- a start this far ahead shows its weekday
 -- (audit R01 P8, the server's rule in Logic/EventCalendar.bossBlocks)
 local bossDone: { [string]: boolean } = {}
 
--- "0:52" under a day, "2d 5h" for longer (the weekly set)
+-- "0:52" under a day, "2d 5h" for longer
 local function countdown(left: number): string
 	left = math.max(0, left)
 	if left >= 86400 then
@@ -109,7 +106,6 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 	local openEvent = if props then props.OpenEvent else nil
 	local worldEvent = State.Value({ "worldEvent" })
 	local eventLog = EventLog.Lines
-	local quests = State.Value({ "character", "quests" })
 	local tourney = State.Value({ "tourney" })
 	local level = State.Value({ "character", "level" })
 	local tutorial = State.Value({ "character", "tutorial" })
@@ -139,7 +135,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		Net.Send("SetSetting", "trackerFold", nextFold)
 	end
 
-	-- the minute of the clock (the sets' countdowns)
+	-- the minute of the clock (the feasts' countdowns)
 	local minute = scope:Value(math.floor(Clock.now() / 60))
 	local acc = 0
 	table.insert(
@@ -338,63 +334,10 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 	-- the groups that show now (none: the panel hides)
 	local groups = scope:Computed(function(use): { Group }
 		local out: { Group } = {}
-		local q = use(quests)
 		local stage: HudReveal.Stage = HudReveal.stage(use(tutorial))
 		local t = use(minute) * 60
 		if HudReveal.trackerGroup("events", stage) then
 			table.insert(out, calendarGroup(use, Clock.now()))
-		end
-		local function setRows(setList: any, progress: Dailies.SetProgress)
-			local rows = {}
-			if progress.complete >= progress.total then
-				table.insert(rows, textRow(Text.get(use, "quest.tracker.collect"), "", Theme.Brass.Bright))
-				return rows
-			end
-			for _, setEntry in setList or {} do
-				if not setEntry.claimed then
-					local need = setEntry.objective.n
-					local have = math.min(setEntry.progress, need)
-					local done = have >= need
-					local full = QuestText.objective(use, setEntry.objective, setEntry.progress)
-					local label = QuestRows.withoutCount(full, have, need)
-					table.insert(
-						rows,
-						textRow(
-							`{if done then QuestRows.DONE_MARK else QuestRows.OPEN_MARK} {label}`,
-							if done then QuestRows.DONE_MARK elseif need > 1 then `{have}/{need}` else "",
-							if done then Theme.Iron.Success else Theme.Iron.Text,
-							full
-						)
-					)
-				end
-			end
-			return rows
-		end
-		if type(q) == "table" then
-			local daily = q.daily
-			local dailyList = if type(daily) == "table" then daily.list else nil
-			local p = Dailies.progress(dailyList)
-			if p.claimed < p.total and HudReveal.trackerGroup("daily", stage) then
-				local left = (Time.dayNumber(t) + 1) * 86400 - t
-				table.insert(out, {
-					id = "daily",
-					title = Text.get(use, "tracker.group.daily"),
-					value = `{p.complete}/{p.total} · {countdown(left)}`,
-					rows = setRows(dailyList, p),
-				})
-			end
-			local weekly = q.weekly
-			local weeklyList = if type(weekly) == "table" then weekly.list else nil
-			local wp = Dailies.progress(weeklyList)
-			if wp.claimed < wp.total and HudReveal.trackerGroup("weekly", stage) then
-				local left = Time.weekStart(Time.weekNumber(t) + 1) - t
-				table.insert(out, {
-					id = "weekly",
-					title = Text.get(use, "tracker.group.weekly"),
-					value = `{wp.complete}/{wp.total} · {countdown(left)}`,
-					rows = setRows(weeklyList, wp),
-				})
-			end
 		end
 		-- audit R01 P1: the guild's running feasts, one line each with the time to its end
 		local feasts = GuildBonus.feasts(use(guild), t)
@@ -549,7 +492,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		end)
 	)
 
-	-- the header's value while folded: the daily countdown, else the first group's value
+	-- the header's value while folded: the first group's value
 	local value = scope:Computed(function(use): string
 		local list = use(groups)
 		return if list[1] then list[1].value else ""

@@ -1578,15 +1578,19 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
   po nowym osiągnięciu; przycisk ✪ zszedł z HUD w fazie 1 planu UI). Każdy rodzaj potwora (50) i każdy boss (lochy i boss świata) to jeden wpis w swojej krainie
   (Łąki, Bór, Pustkowia, Szczyty); u góry cztery krainy z paskiem postępu (zdobyte stopnie / wszystkie), pod nimi wpisy
   wybranej krainy, po prawej szczegóły (telefon: arkusz).
-- **Stopnie:** potwory 10 / 100 / 1000 pokonanych (każdy wariant się liczy, przyzwani pomocnicy bossów nie), bossowie
-  1 / 10 / 50 nagrodzonych zwycięstw. Punkty bestiariusza za stopnie: potwory 2 / 5 / 10, bossowie 5 / 10 / 25;
-  wliczają się do punktów osiągnięć postaci (pasek u góry okna, profil).
-- **Co odkrywają:** przed pierwszym zabiciem „???” i kraina; od pierwszego nazwa, rodzina i licznik; stopień I podgląd
-  modelu, poziomy, miejsce i sposób ataku; stopień II łupy widziane przez tę postać (reszta „???”) i cecha obrony;
-  stopień III słabości (pancerz a odporność na magię, unik zwykłych ataków, żywioł ciosów).
-- **Premia za opanowanie:** każdy wpis na III stopniu daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na rodzinę
-  (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
-  zwykłej linii `vs_`). Kraina z wszystkimi wpisami na III stopniu daje osiągnięcie „Znawca …” (50 pkt) z tytułem.
+- **Stopnie (powroty 2026-12-15):** potwory 1 / 10 / 50 / 200 pokonanych (każdy wariant się liczy, przyzwani pomocnicy
+  bossów nie), bossowie 1 / 3 / 10 / 25 nagrodzonych zwycięstw: Wygląd, Walka, Słabości, Mistrz. Liczone z surowych
+  zabić, więc stare zapisy same mają nowe stopnie. Punkty: potwory 1 / 3 / 5 / 10, bossowie 3 / 5 / 10 / 25.
+- **Co odkrywają:** przed pierwszym zabiciem ciemna sylwetka i poziomy; Wygląd: nazwa, model (stoi, obrót
+  przeciągnięciem), mapa, rodzina; Walka: sposób ataku, życie i atak, zdolność Elity II ze wskazówką „co zrobić”;
+  Słabości: słabości i cecha obrony; Mistrz: jak często wypadają łupy (często / czasem / rzadko), opowieść, złota ramka.
+  Łupy widać od pierwszego wypadnięcia, odmiany (Elita, Elita II z imienną nazwą) od pierwszego zabicia odmiany.
+  Każdy próg ma komunikat także przy pauzie osiągnięć (pierwszy: „Nowy wpis: …”). Filtry: Wszystkie / Nieznane /
+  Blisko progu (brakuje najwyżej 20% kroku); „Pokaż na mapie” otwiera mapę świata na expowisku.
+- **Premia za opanowanie:** każdy wpis na stopniu Mistrz daje +1% obrażeń przeciw swojej rodzinie, najwyżej +3% na
+  rodzinę (jak linia `vs_<rodzina>` przedmiotu, poza modelem tempa; test pilnuje, że limit jest mniejszy od najsłabszej
+  zwykłej linii `vs_`), także przy pauzie osiągnięć. Kraina z wszystkimi wpisami na stopniu Mistrz daje tytuł
+  „Tropiciel …”, cała księga „Mistrz Bestiariusza” (tylko grą).
 - **Zakres:** postać (jak licznik zabójstw). Liczone od wprowadzenia bestiariusza (zapis nie pamięta zabójstw rodzajów).
 
 ## 21. Monetyzacja (bez pay-to-win)

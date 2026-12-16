@@ -208,6 +208,15 @@ UiPalette.medal = {
 	bronze = "#D69A66", -- the S124 bronze #C48A58 was 4.47:1 on iron.raised
 }
 
+-- powroty/kronika 2026-12-15: the ranks of the Kronika's deeds (the ◆ of a row, the toast's edge, the profile): the
+-- medal colours and an amber legendary, bright on the dark board and on iron.
+UiPalette.deedRank = {
+	bronze = "#D69A66",
+	silver = "#C9CED6",
+	gold = "#E8C25A",
+	legendary = "#FF9F1C",
+}
+
 -- Owner 2026-12-08 (POPRAWKI1 #12, his reference tooltip): the item tooltip is a dark navy panel with a blue frame,
 -- the header box a shade lighter; a statistic's name white, its number yellow; the requirements and the value under a
 -- thin rule; "Equipped" over the worn item's panel beside it. Rarity names keep Rarities.nightHex (>= 4.5:1 on iron,
@@ -248,6 +257,16 @@ UiPalette.plate = {
 	elite2 = "#D9A0FF",
 	boss = "#FF9F1C",
 	trail = "#F2E6C9", -- the HP bar's trail fill (a bar, not text)
+}
+
+-- powroty/tytuly 2026-12-15 (audit "osiagniecia" §d): the four title rarities (Data/Titles `rarity`), on the nameplate
+-- (the HUD tile) and in the backpack's title catalog (paper): common cream, rare blue, epic violet, legendary gold
+-- (drawn "◆ Name ◆", Logic/Titles.decorate). A locked title in the catalog is paper.textMuted whatever its rarity.
+UiPalette.titleRarity = {
+	common = "#EFE3C6",
+	rare = "#8EC5FF",
+	epic = "#D2A6FF",
+	legendary = "#F2C14E",
 }
 
 -- S136: NPC quest marks (NpcMarkState): plates, minimap and world map.
@@ -552,6 +571,13 @@ local function buildPairs(): { Pair }
 	end
 	for _, key in { "normal", "elite", "elite2", "boss" } do
 		add((UiPalette.plate :: any)[key], hud, UiPalette.MIN_TEXT, `plate.{key} on the HUD tile`)
+	end
+	-- powroty/tytuly 2026-12-15: title rarities on the nameplate and on the catalog's rows (selected = the worn one)
+	for key, hex in UiPalette.titleRarity :: { [string]: string } do
+		add(hex, hud, UiPalette.MIN_TEXT, `titleRarity.{key} on the HUD tile`)
+		for _, bg in { "surface", "raised", "sunken", "selected", "hover" } do
+			add(hex, (paper :: any)[bg], UiPalette.MIN_TEXT, `titleRarity.{key} on paper.{bg}`)
+		end
 	end
 	for key, hex in UiPalette.mark :: { [string]: string } do
 		add(hex, hud, UiPalette.MIN_TEXT, `mark.{key} on the HUD tile`)

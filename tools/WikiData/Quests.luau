@@ -438,7 +438,15 @@ function Quests.dailySet(hidden: { [string]: boolean }): any
 		slots = table.clone(D.SLOTS),
 		rerolls = D.REROLLS,
 		streakCap = D.STREAK_CAP,
-		streakShardsFrom = D.BONUS.streakShardsFrom,
+		-- powroty: the first day of the 7-day cycle whose chest pays more shards than day 1
+		streakShardsFrom = (function(): number
+			for day = 2, D.STREAK_CAP do
+				if D.BONUS.shards[day] > D.BONUS.shards[1] then
+					return day
+				end
+			end
+			return D.STREAK_CAP
+		end)(),
 		shardMinLevel = D.SHARD_MIN_LEVEL,
 		bonus = rows,
 	}

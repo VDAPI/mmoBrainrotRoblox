@@ -2718,7 +2718,7 @@ do
 	add("## Nagroda za logowanie (S100)")
 	add()
 	add(
-		"Tydzień nagród (`Data/LoginReward`, `Logic/LoginReward.week`) wobec dochodu godziny bicia (`Balance.economyAt`): mikstury i kamienie po cenie kupna, esencja po cenach materiałów S84 (`Balance.materialPrices`), błogosławieństwo po cenie przedmiotu; przedmiot skrzyni poza wartością (drop, wiersz pod tabelą). Esencja tygodnia wobec esencji tego rodzaju na całe pasmo ulepszeń broni klasy z ilvl L − 2 (bez ochrony). Asercje w `balance.spec` („Login reward (S100)”): tydzień 0,15–0,6 h, dzień 1–6 ≤ 0,12 h, dzień 7 bez skrzyni ≤ 0,2 h, esencja ≤ 50%, zero EXP, Heroiki skrzyni ≤ 5% D5."
+		"Tydzień nagród (`Data/LoginReward`, `Logic/LoginReward.week`) wobec dochodu godziny bicia (`Balance.economyAt`): mikstury i kamienie po cenie kupna, esencja po cenach materiałów S84 (`Balance.materialPrices`), błogosławieństwo po cenie przedmiotu; przedmiot skrzyni poza wartością (drop, wiersz pod tabelą). Esencja tygodnia wobec esencji tego rodzaju na całe pasmo ulepszeń broni klasy z ilvl L − 2 (bez ochrony). Asercje w `balance.spec` („Login reward (S100)”): tydzień 0,15–0,6 h, dzień 1–6 ≤ 0,17 h (z płomieniem +20% złota, powroty 2026-12-15), dzień 7 bez skrzyni ≤ 0,2 h, esencja ≤ 50%, zero EXP, Heroiki skrzyni ≤ 5% D5."
 	)
 	add()
 	local rows: { { string } } = {}
@@ -2946,11 +2946,11 @@ end
 do
 	local S = B.S152
 	local Seasons = require("../src/shared/Data/Seasons")
-	local def = Seasons.list[1]
+	local def = B.seasonDef() -- powroty 2026-12-15: the standard season (the last of Data/Seasons)
 	add("## Przepustka sezonu (S152)")
 	add()
 	add(
-		`Model \`Balance.seasonPace\` (\`Data/Seasons\`, sezon 1: {def.weeks} tygodni, {def.tiers} stopni po {Seasons.TIER_POINTS} pkt): godzina gry to {fmtValue(
+		`Model \`Balance.seasonPace\` (\`Data/Seasons\`, sezon {def.id}: {def.weeks} tygodni, {def.tiers} stopni po {Seasons.TIER_POINTS} pkt): godzina gry to {fmtValue(
 			S.grind * 100,
 			"0"
 		)}% czasu na zwykłych potworach łowiska (\`Balance.paceAt\`, średnia klas), {fmtValue(S.caves * 100, "0")}% na Elitach jaskiń, {fmtValue(
@@ -2959,7 +2959,7 @@ do
 		)} Elity II, po {fmtValue(S.quests.quest, "1")} oddania fabuły, pobocznego i zlecenia poniżej 100. poziomu, wydarzenie świata co {B.WORLD_EVENT_HOURS} h, {fmtValue(
 			S.bossPerHour,
 			"1"
-		)} wygranej z bossem lochu (od pierwszego bossa) i boss świata {fmtValue(S.worldBossPerHour, "2")} na godzinę gry (od jego poziomu); dzień daje dzienne zlecenia, tydzień tygodniowe (+ zlecenie na bossa), {S.bloodMoonPerWeek} Krwawy Księżyc i {S.achievementsPerWeek} osiągnięcia. Każdy punkt przechodzi przez \`Logic/Season.add\` (limit potworów {Seasons.LIMITS.killPerDay} pkt dziennie, limit narastający {Seasons.LIMITS.weekCap} × tydzień, nadrabianie ×{fmtValue(
+		)} wygranej z bossem lochu (od pierwszego bossa) i boss świata {fmtValue(S.worldBossPerHour, "2")} na godzinę gry (od jego poziomu); dzień daje dzienne zlecenia, tydzień tygodniowe (+ zlecenie na bossa), {S.bloodMoonPerWeek} Krwawy Księżyc i {if Seasons.DEED_ACTIVE then S.deedsPerWeek else 0} czyny Kroniki; pierwsze zwycięstwo dnia i wyzwania tygodnia liczy sam \`Logic/Season.add\`. Każdy punkt przechodzi przez \`Logic/Season.add\` (limit potworów {Seasons.LIMITS.killPerDay} pkt dziennie, limit narastający {Seasons.LIMITS.weekCap} × tydzień, nadrabianie ×{fmtValue(
 			Seasons.CATCHUP.mul,
 			"1"
 		)} pod linią {fmtValue(Seasons.CATCHUP.behind * 100, "0")}% stopni czasu sezonu), potwory pierwsze w dniu. Asertuje \`balance.spec\` („Balance: season pass (S152)”).`

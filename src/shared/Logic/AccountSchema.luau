@@ -114,8 +114,9 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S120: premium shop counters per entry (Logic/Premium.limitsOf); dailyLimits above is the pre-S120 counter, read
 		-- once, never written
 		shopLimits = { day = 0, week = 0, daily = {}, weekly = {} },
-		-- S100: login reward streak (Logic/LoginReward): last claimed day 0..7 and its UTC day
-		login = { day = 0, last = 0 },
+		-- S100: login reward (Logic/LoginReward): last claimed field and its UTC day; powroty 2026-12-15: the Wanderer's
+		-- Calendar of 28 fields (day 0..28, an S100 save keeps its field) and the finished calendars (cycle)
+		login = { day = 0, last = 0, cycle = 0 },
 		-- S149: the last world boss occurrence rewarded on this account (Logic/WorldBoss); no migration (reconcile)
 		worldBoss = { last = "" },
 		-- S121: VIP state (Logic/Vip): UTC day of the last daily shards, free respawns used on respawnDay,
@@ -142,15 +143,31 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S133: friends and ignored players (Logic/Social), keys tostring(userId); reconcile adds it, no migration
 		social = { friends = {}, ignored = {} },
 		legendRework = false, -- S134g: migration 10 converted a Legendary / Mythic (one toast, EquipmentService clears it)
-		-- S151: account achievement counters, sets, done achievements and paid shards (Logic/Achievements); no migration
-		-- (reconcile), old progress is counted by Achievements.backfill on every entry
-		ach = { c = {}, s = {}, done = {}, paid = {} },
+		-- S151 / powroty-kronika: the account's counters, the account totals of the character counters and the deeds and
+		-- Glory milestones done (Logic/Achievements); no migration (reconcile), old progress is counted by
+		-- Achievements.backfill on every entry (S151's `paid` stays in old saves, unread)
+		ach = { c = {}, s = {}, done = {} },
 		-- S152: the season pass (Logic/Season; read through Season.sanitize); no migration (reconcile). seasonPrev (the
 		-- previous season during its grace days) is optional and has no default.
-		season = { id = "", points = 0, day = 0, dayKill = 0, premium = false, free = {}, prem = {}, mailed = {} },
+		season = {
+			id = "",
+			points = 0,
+			day = 0,
+			dayKill = 0,
+			dayPts = 0, -- powroty/przepustka 2026-12-15: dayPts, win, over, star, ch (reconcile, no migration)
+			win = 0,
+			over = 0,
+			star = false,
+			premium = false,
+			free = {},
+			prem = {},
+			mailed = {},
+			ch = {},
+		},
 		-- S153: the returning player's bonus and the last changelog entry read (Logic/Returning; read through
 		-- Returning.sanitize); no migration (reconcile)
-		returning = { left = 0, at = 0, seen = 0 },
+		-- powroty 2026-12-15: away = whole days of the last break, gift = the welcome gift waits (Config.Returning)
+		returning = { left = 0, at = 0, seen = 0, away = 0, gift = false },
 		-- S154: the collection of item looks (Logic/Transmog; read through Transmog.sanitize); no migration
 		-- (reconcile). `scanned` false = the one-time scan of every character's items is still due (TransmogService)
 		transmog = { looks = {}, scanned = false },
@@ -165,6 +182,9 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S160k: the Portal Master's everlasting stones the account bought (Data/PortalShop item id -> true; read
 		-- through Logic/PortalShop.owned); no migration (reconcile)
 		portalStones = {},
+		-- powroty/rankingi 2026-12-15: the account's weekly Diligence Points (Logic/WeekPoints; read through
+		-- WeekPoints.sanitize); no migration (reconcile): the new week board starts from 0
+		weekPts = { w = 0, p = 0, day = 0, dp = 0, at = 0, got = 0, pw = 0, pp = 0, top = 0, seen = 0 },
 	}
 end
 
@@ -241,7 +261,7 @@ function AccountSchema.characterTemplate(): CharacterData
 		levelDownAt = nil, -- owner 2026-12-10: the last level down at the monk (no migration)
 		reached100At = nil, -- S124: set by LevelService at Config.MaxLevel (no migration)
 		lbHidden = nil, -- S124: /lb hide (no migration)
-		expWeek = { week = 0, exp = 0, b = 0 }, -- S125: weekly EXP ranking (no migration, reconcile)
+		expWeek = { week = 0, exp = 0, b = 0 }, -- S125: unused since powroty/rankingi 2026-12-15 (account.weekPts)
 		timedTitles = {}, -- S125: timed titles, title id -> until (no migration, reconcile)
 		-- S129: the last Blood Moon (Logic/BloodMoon.newState); no migration, reconcile adds it to older characters
 		bloodMoon = { id = "", points = 0, kills = {}, regions = {}, at = 0, paid = false },
@@ -270,10 +290,11 @@ function AccountSchema.characterTemplate(): CharacterData
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters
 		-- owner 2026-12-15: v = the tier levels (an older save without it is moved once, Logic/Mounts.migrateState)
 		mounts = { owned = {}, active = nil, riding = false, v = MountRules.VERSION },
-		-- S151: character achievement counters, sets and done achievements (Logic/Achievements); no migration (reconcile)
-		-- S151b: `track` = the achievements followed in the HUD tracker (reconcile adds it)
+		-- S151: character counters (the statistics book; Logic/Achievements); no migration (reconcile). powroty-kronika:
+		-- deeds are done on the account; S151's `done` / `track` / `paidHere` stay in old saves (old character titles)
 		-- S151c: `b` / `bd` = the bestiary's kills and drops seen (Logic/Bestiary; reconcile adds them)
-		ach = { c = {}, s = {}, done = {}, track = {}, b = {}, bd = {} },
+		-- powroty/bestiariusz: `bv` = the named variants slain (Logic/Bestiary), `rec` = the records (Logic/Records)
+		ach = { c = {}, s = {}, done = {}, b = {}, bd = {}, bv = {}, rec = {} },
 		createdAt = 0,
 		playtime = 0,
 	}

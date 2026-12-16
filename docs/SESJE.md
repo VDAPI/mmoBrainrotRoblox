@@ -17211,6 +17211,17 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Hooki (wartość = liczba węzła): vigilance 15, warning 15, woundedTrail 20 (m), nagCry 15, markFast 50, markDeep 4,
   commander 10, shadowStep 1, decoy 2 (s), duel 15, harass 50, frailty 25, disengageCharges 1 (Odwrót) / 2
   (Nieuchwytny), razem max 3 ładunki. Wszystko martwe przy hooku 0.
+
+## Powroty (2026-12-15): wdrożenie audytu pętli powrotu
+- Wątek „Ulepsz zadania dzienne i osiągnięcia”. Audyt: `docs/zespol/powroty/audyt/`, runda `audyt-powroty`; właściciel przyjął
+  wszystko. 7 gałęzi `powroty/*` (dzienne, logowanie, przepustka, kronika, tytuly, bestiariusz, rankingi) od 00d873c, potem
+  scalenia z main (arena 0e68eb4, lochy, questy/powtarzalne f588b5f) na `merge-powroty`. Opisy i pliki każdej części:
+  `docs/zespol/powroty/wdrozenie/*.md`.
+- Nowe/ważne pliki: `Logic/DayStreak`, `Logic/WeekPoints`, `Logic/Records`, `Hud/DailyPanel`, `Controllers/EntryController`,
+  `AchievementsWindow/Chronicle`, `CharacterWindow/TitleChooser`, `RankingsWindow`, `SeasonPass`, `QuestBoard`, `LoginReward`.
+- Testy po złożeniu: zielone poza `npcplates` (pada też na main, wątek łowienia: angler_master / fisher_wit).
+- Zostaje: opisy `docs/DESIGN.md` §11/§19a/§20/§21b i `docs/UI-ZASADY.md` §6 opisują jeszcze stare systemy; rekompensata dla
+  kupujących przepustkę za 800 ◆ (decyzja właściciela); ikony PNG nowych kosmetyków sezonu 2.
 ## SKLEPY-2026-12-15: wdrożenie audytu sklepów (5 pakietów)
 - Pliki: Components/VendorShop, Screens/ShopWindow, Logic/ShopGroups, Logic/ShopSell (nowy), Services/ShopService, Data/Shops,
   DragDrop, BackpackPanel; Data+Logic/WanderingMerchant, Hud/TimerPanel; ArenaWindow/Shop (nowy), Data/Arena, LootTables;

@@ -8,7 +8,8 @@
 --      (Components/Button: Theme.Padding.Tiny under NARROW, else Medium)
 --   F2 the Portal Master's price buttons hold every label on one line, at every price, in both languages
 --   F3 the skill tree's column heads: one text size (no TextScaled), room for every role name (PoolTree.HEAD_WIDTH)
---   F4 the login reward card: no word of the chest line is wider than the PC card's room beside its "i"
+--   F4 the Wanderer's Calendar (powroty 2026-12-15): a field's value and its top line (the number beside "DZIŚ", a
+--      milestone's tag) fit the PC field's width
 --   Owner 2026-11-10 ("too much text, things covering each other"), UI package C:
 --   F5 a tab row takes one look for all its tabs, the first of WindowFrame.TAB_LEVELS that fits its strip, and past
 --      the last one the strip scrolls sideways (the quest journal's "Tygodniowe" stood past the strip's end)
@@ -175,24 +176,26 @@ describe("uifit", function()
 		expect(count >= 14).toBe(true)
 	end)
 
-	it("F4 no word of the login chest line is wider than the PC card beside its 'i'", function()
-		-- the window's content (less its padding and the scroll bar) in seven cells less the grid gap, less the card's
-		-- padding, the row's gap and the "i"
+	it("F4 a calendar field's value and top line fit the PC field", function()
+		-- the window's content (less its padding and the scroll bar) in seven cells less the grid gap, less the field's
+		-- padding (8 left, 6 right); the top line: the number's 28 px and its gap, then the state or the tag
 		local window = number("src/client/Controllers/LoginRewardController.luau", "size = Vector2%.new%((%d+),")
 		local view = read("src/client/UI/Screens/LoginReward.luau")
-		expect(string.find(view, "local CHEST_TEXT = Theme.TextSize.Caption", 1, true) ~= nil).toBe(true)
-		local room = (window - 2 * PADDING.Large - 4) / 7 - 8 - 2 * 6 - 4 - 20
+		local gap = number("src/client/UI/Screens/LoginReward.luau", "local CELL_GAP = (%d+)")
+		expect(string.find(view, "TextSize = Theme.TextSize.Caption", 1, true) ~= nil).toBe(true)
+		local room = (window - 2 * PADDING.Large - 4) / 7 - gap - 8 - 6
 		local bad = {}
 		for _, lang in LANGS do
-			for key in en :: { [string]: string } do
-				local class = string.match(key, "^class%.(%w+)%.name$")
-				if class then
-					local line = "▣ " .. Locale.T("login.chest.short", { class = Locale.T(key, nil, lang) }, lang)
-					for word in string.gmatch(line, "%S+") do
-						if width(word, TEXT.Caption) > room then
-							table.insert(bad, `{lang} "{word}" in "{line}"`)
-						end
-					end
+			for _, key in { "login.cell.chest" } do
+				local text = Locale.T(key, nil, lang)
+				if width(text, TEXT.Small) > room then
+					table.insert(bad, `{lang} {key} "{text}"`)
+				end
+			end
+			for _, key in { "login.today", "login.tag.title", "login.tag.trail", "login.tag.cosmetic" } do
+				local text = Locale.T(key, nil, lang)
+				if width(text, TEXT.Caption) > room - 30 then
+					table.insert(bad, `{lang} {key} "{text}"`)
 				end
 			end
 		end
