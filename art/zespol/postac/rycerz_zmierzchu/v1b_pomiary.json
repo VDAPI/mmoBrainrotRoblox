@@ -1,0 +1,106 @@
+{
+  "rzecz": "postac.rycerz_zmierzchu",
+  "wersja": "v1b",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Kolczuga": 1272,
+    "L2_Tabard": 944,
+    "L3_Plyty": 3588,
+    "L3_Rece": 1372,
+    "L4_Pas": 842,
+    "L5_Ozdoby": 524,
+    "L5_Peleryna": 1208,
+    "L6_Buty": 1440
+  },
+  "trojkaty_razem": 11190,
+  "limity": {
+    "stroj": 12000,
+    "stroj_brief": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Kolczuga": "kolczuga: rekawy, fartuch kolczy, nogawice (stal kolcza)",
+    "L2_Tabard": "tabard (welna granatowa, lamowka ze zlota nicia)",
+    "L3_Plyty": "plyty tulowia (stal, zlote obrzeza i filigran): obojczyk, naramiennik(i), v1b napiersnik",
+    "L3_Rece": "plyty rak: nalokietniki, karwasze, rekawice z oslona kciuka",
+    "L4_Pas": "pas (skora, zlota klamra, cwieki) + latarnia zakonu (szklo, mosiadz)",
+    "L5_Peleryna": "polpeleryna (aksamit, podszewka jedwab) + zapinka-latarnia",
+    "L5_Ozdoby": "medal zakonu na lancuchu, rozeta",
+    "L6_Buty": "nakolanniki, nagolenniki, trzewiki plytowe (stal)"
+  },
+  "materialy": {
+    "stal plyt (szczotkowana, zlote obrzeza i filigran)": "#8C9298",
+    "kolczuga (malowane kolka + normal)": "#98A0A8",
+    "welna tabardu / aksamit peleryny": "#1E2A44",
+    "zloto (filigran, klamra, medal, zapinka)": "#C9A24E",
+    "skora (pas)": "#4A3326",
+    "jedwab podszewki peleryny": "#2F4652",
+    "szklo latarni (cieply akcent)": "#FFB35C"
+  },
+  "akcesoria": {
+    "latarnia zakonu na lancuchu": 1,
+    "medal zakonu (emalia + zloto)": 1,
+    "zapinka-latarnia peleryny": 1,
+    "lancuch przez piers": 2,
+    "rozeta": 1,
+    "klamra pasa z latarnia": 1,
+    "cwieki pasa": 7,
+    "koniec pasa ze zlotym okuciem": 1
+  },
+  "kosci_peleryny": [
+    "Cape1",
+    "Cape2",
+    "Cape3"
+  ],
+  "tekstury": {
+    "atlas": "1024 (v1b_atlas.png)",
+    "normal": "1024 (v1b_normal.png)",
+    "mr": "512 (v1b_mr.png)",
+    "emisja": "brak (Roblox: kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.77
+  },
+  "szerokosci_studs": {
+    "barki": 2.628,
+    "talia": 2.386,
+    "dol": 1.316
+  },
+  "gestosc_tekseli_px_na_stud": 110.1,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk i run (udo +-46, kolano 62), peleryna z wychyleniem segmentow Cape1..3 (chod 8/6/6 st., bieg 22/14/12 st.)",
+    "rest": 28,
+    "walk": 29,
+    "run": 30,
+    "elementy": {
+      "rest:pauldron_L_cap>UpperTorso": 7,
+      "walk:pauldron_L_cap>UpperTorso": 7,
+      "run:pauldron_L_cap>UpperTorso": 7,
+      "rest:thumb_Left>LeftHand": 5,
+      "rest:thumb_Right>RightHand": 5,
+      "walk:thumb_Left>LeftHand": 5,
+      "walk:thumb_Right>RightHand": 5,
+      "run:thumb_Left>LeftHand": 5,
+      "run:thumb_Right>RightHand": 5,
+      "walk:backplate>LeftUpperArm": 4,
+      "rest:pauldron_R_cap>UpperTorso": 3,
+      "walk:pauldron_R_cap>UpperTorso": 3,
+      "run:breastplate>RightUpperArm": 3,
+      "run:backplate>LeftUpperArm": 3,
+      "run:pauldron_R_cap>UpperTorso": 3,
+      "rest:backplate>LeftUpperArm": 2,
+      "rest:backplate>RightUpperArm": 2,
+      "walk:breastplate>RightUpperArm": 2,
+      "rest:breastplate>RightUpperArm": 1,
+      "rest:breastplate>LeftUpperArm": 1,
+      "rest:ankle_Left>LeftFoot": 1,
+      "rest:ankle_Right>RightFoot": 1,
+      "walk:cape>LeftHand": 1,
+      "walk:ankle_Left>LeftFoot": 1,
+      "walk:ankle_Right>RightFoot": 1,
+      "run:chausses_Left>LowerTorso": 1,
+      "run:tabard_front>LeftUpperLeg": 1,
+      "run:ankle_Left>LeftFoot": 1,
+      "run:ankle_Right>RightFoot": 1
+    }
+  }
+}
