@@ -158,11 +158,12 @@ icon('arena', 'Arena', [
     E('s', pa('M32 17 L32 3'), sw=2.5),
     E('a', pa('M33 3 L45 6.5 L33 10 Z')),
 ], b=dict(m='#c8a77a'))
-icon('menu', 'Ustawienia ⚙', [
-    E('m', gear()),
-    E('s', ci(32, 32, 11)),
-    E('a', ci(32, 32, 5.5)),
-], b=dict(m='#9aa6b8', s='#5f6a7c'))
+# HUD R02 ikony: the real "menu" (three plain bars, a phone's menu toggle); the gear button keeps "settings"
+# (Logic/UiArt MENU_HUD_ICON menu -> settings). drawer = the list (bars with amber dots).
+icon('menu', 'Menu ≡', [
+    E('s', rr(8, 9, 48, 46, 9)),
+    E('m', pa('M17 21 L47 21 M17 32 L47 32 M17 43 L47 43'), sw=6.5),
+], b=dict(m='#e8dcc0', s='#3a4050'), a=dict(s='#4a5266'))
 icon('drawer', 'Menu ☰', [
     E('m', rr(9, 11, 46, 10, 5)), E('m', rr(9, 27, 46, 10, 5)), E('m', rr(9, 43, 46, 10, 5)),
     E('a', ci(16, 16, 3)), E('a', ci(16, 32, 3)), E('a', ci(16, 48, 3)),
@@ -349,6 +350,161 @@ icon('it_potion_hp', 'Mikstura życia', potion('r'), b=dict(m='#dfe8ee', s='#8a5
 icon('it_potion_mp', 'Mikstura many', potion('b'), b=dict(m='#dfe8ee', s='#8a5a2e', a='#2f7ae0'),
      a=dict(m='#e4ecf0', s='#8a5a2e', a='#3a86ee'))
 
+# --- HUD R02 ikony (fala 4): medaliony paneli kolumny, herby rodzin potworów, przyciski HUD, kafle menu ---
+GRP = 'md'
+def medal(sym):
+    """Whole medallion (PanelHeader hides its code ring once the picture loads): iron rim, coloured disc, sign."""
+    return [E('r', ci(32, 32, 29.5)), E('d', ci(32, 32, 23.5))] + sym
+MD_RIM = '#6a7286'
+def md_swords():
+    return (sword('translate(32 32) rotate(45) scale(.72)', long=True) + sword('translate(32 32) rotate(-45) scale(.72)', long=True))
+icon('md_boss', 'Medalion: boss', medal([
+    E('a', pa('M18 40 L16.5 22 L25 30 L32 17 L39 30 L47.5 22 L46 40 Z')),
+    E('a2', rr(17.5, 38, 29, 7.5, 2.5)),
+    E('kl', ci(32, 41.8, 2.2)), E('kl', ci(23.5, 41.8, 1.6)), E('kl', ci(40.5, 41.8, 1.6)),
+]), a=dict(r=MD_RIM, d='#b8322a', a='#ffd45a'))
+icon('md_event', 'Medalion: wydarzenie', medal(md_swords()), a=dict(r=MD_RIM, d='#c07418', m='#eef2f8', s='#6b4a2a', a='#ffd45a'))
+icon('md_moon', 'Medalion: krwawy księżyc', medal([
+    E('a', ci(32, 32, 14.5)),
+    E('s', ci(27, 27, 3.6)), E('s', ci(37.5, 36, 4.4)), E('s', ci(26.5, 38.5, 2.4)),
+]), a=dict(r=MD_RIM, d='#5e1424', a='#f2a49a', s='#c0605a'))
+icon('md_tourney', 'Medalion: turniej', medal([
+    E('a', pa('M24.5 19 Q17 18.5 18 25 Q19 30 25 30'), sw=3),
+    E('a', pa('M39.5 19 Q47 18.5 46 25 Q45 30 39 30'), sw=3),
+    E('a2', rr(29.5, 33, 5, 7, 1)),
+    E('a', pa('M23 16 L41 16 L41 24 Q41 34 32 35 Q23 34 23 24 Z')),
+    E('a2', rr(23.5, 39, 17, 6.5, 2)),
+    E('kl', star(32, 23.5, 4.6, 2), sw=None),
+]), a=dict(r=MD_RIM, d='#2d6cc0', a='#ffd45a'))
+icon('md_arena', 'Medalion: arena', medal([
+    E('m', pa('M19 18 Q32 14 45 18 L45 30 Q45 42 32 48 Q19 42 19 30 Z')),
+    E('a', pa('M32 18 L32 46 M20 29 L44 29'), sw=3.2),
+]), a=dict(r=MD_RIM, d='#8a5a2a', m='#d8b07a', a='#7a3a12'))
+icon('md_timers', 'Medalion: zegary', medal([
+    E('a', rr(20, 15, 24, 5, 2)), E('a', rr(20, 44, 24, 5, 2)),
+    E('m', pa('M23 20 L41 20 Q41 28 34 32 Q41 36 41 44 L23 44 Q23 36 30 32 Q23 28 23 20 Z')),
+    E('a2', pa('M26.5 24 L37.5 24 Q36 27.5 32 29.5 Q28 27.5 26.5 24 Z')),
+    E('a2', pa('M25.5 42.5 Q27 37.5 32 36 Q37 37.5 38.5 42.5 Z')),
+]), a=dict(r=MD_RIM, d='#56606e', m='#dfeef6', a='#c9a05a'))
+icon('md_quests', 'Medalion: zadania', medal([
+    E('m', rr(22, 19, 20, 26, 1.5)),
+    E('s', rr(18.5, 15, 27, 7, 3.5)), E('s', rr(18.5, 42, 27, 7, 3.5)),
+    E('k', pa('M26 27 L38 27 M26 32 L38 32 M26 37 L35 37'), sw=1.6),
+]), a=dict(r=MD_RIM, d='#a87a1c', m='#f6e8c0', s='#8a5a2e'))
+
+GRP = 'crest'  # herby rodzin (Components/Medallion: on a slate disc in the rank's ring); a sign only, no disc
+icon('crest_animal', 'Herb: zwierzę', [
+    E('m', pa('M32 30 Q43 30 47 41 Q50 51 42 53 Q37 54 32 51 Q27 54 22 53 Q14 51 17 41 Q21 30 32 30 Z')),
+    E('m', ('ellipse', dict(cx=16, cy=26, rx=5.5, ry=7)), tf='rotate(-25 16 26)'),
+    E('m', ('ellipse', dict(cx=48, cy=26, rx=5.5, ry=7)), tf='rotate(25 48 26)'),
+    E('m', ('ellipse', dict(cx=26, cy=15, rx=5.5, ry=7.5)), tf='rotate(-8 26 15)'),
+    E('m', ('ellipse', dict(cx=38, cy=15, rx=5.5, ry=7.5)), tf='rotate(8 38 15)'),
+], a=dict(m='#d8b48a'))
+icon('crest_humanoid', 'Herb: humanoid', [
+    E('s', pa('M15 30 Q6 24 7 10 Q12 20 19 22 Z')),
+    E('s', pa('M49 30 Q58 24 57 10 Q52 20 45 22 Z')),
+    E('m', pa('M14 38 Q14 13 32 12 Q50 13 50 38 L50 54 L39 54 L39 40 L25 40 L25 54 L14 54 Z')),
+    E('a', rr(12, 32, 40, 7, 2.5)),
+    E('m', rr(29.5, 32, 5, 17, 2)),
+    E('k', pa('M32 14 L32 30'), sw=1.6),
+], a=dict(m='#c4cddc', s='#efe2c2', a='#c99a4a'))
+icon('crest_undead', 'Herb: nieumarły', [
+    E('m', pa('M13 30 Q13 9 32 9 Q51 9 51 30 Q51 39 44 43 L44 54 L20 54 L20 43 Q13 39 13 30 Z')),
+    E('k', ('ellipse', dict(cx=24, cy=30, rx=5.8, ry=6.4))), E('k', ('ellipse', dict(cx=40, cy=30, rx=5.8, ry=6.4))),
+    E('k', pa('M32 36 L29 42.5 L35 42.5 Z')),
+    E('k', pa('M26.5 46 L26.5 53 M32 46 L32 53 M37.5 46 L37.5 53'), sw=2),
+    E('a', ci(24, 30, 2)), E('a', ci(40, 30, 2)),
+], a=dict(m='#e8e2cc', a='#9af0b8'))
+icon('crest_beast', 'Herb: bestia', [
+    E('s', pa('M20 24 Q6 20 8 4 Q14 14 24 16 Z')),
+    E('s', pa('M44 24 Q58 20 56 4 Q50 14 40 16 Z')),
+    E('m', pa('M18 26 Q18 13 32 13 Q46 13 46 26 L46 38 Q46 50 38 56 L26 56 Q18 50 18 38 Z')),
+    E('k', pa('M21 29 L29 31.5 L28 35 L21 33 Z M43 29 L35 31.5 L36 35 L43 33 Z')),
+    E('k', rr(26, 42, 12, 8, 3)),
+    E('kl', pa('M28.5 42 L30 47 L31.5 42 Z M32.5 42 L34 47 L35.5 42 Z')),
+], a=dict(m='#8aa070', s='#efe2c2'))
+icon('crest_elemental', 'Herb: żywiołak', [
+    E('s', poly([(14, 52), (11, 32), (17, 22), (23, 32), (24, 52)])),
+    E('s', poly([(40, 52), (41, 34), (48, 24), (54, 34), (51, 52)])),
+    E('m', poly([(23, 54), (22, 22), (32, 6), (42, 22), (41, 54)])),
+    E('kl', pa('M32 9 L32 52 M23 22 L32 26 L41 22'), sw=1.4),
+    E('a', rr(9, 51, 46, 6, 3)),
+], a=dict(m='#7fd8f2', s='#4aa0c8', a='#9aa6b8'))
+icon('crest_dragon', 'Herb: smok', [
+    E('s', pa('M30 18 Q34 6 46 4 Q40 10 40 18 Z')),
+    E('m', pa('M10 30 Q14 18 30 16 Q44 15 50 22 L58 28 Q60 33 55 35 L44 36 Q40 42 44 50 L34 56 Q22 50 22 40 L12 38 Q7 35 10 30 Z')),
+    E('k', pa('M32 23 L40 24 L38 28 Z')),
+    E('k', pa('M44 32 L55 32'), sw=1.6),
+    E('a', pa('M14 31 L18 32'), sw=2),
+    E('kl', pa('M26 44 Q30 48 36 50'), sw=1.4),
+], a=dict(m='#d0503a', s='#efe2c2', a='#ffd45a'))
+
+GRP = 'akcja'
+icon('hunt', 'Auto-polowanie', arcarrow(200, 320, r=26) + arcarrow(20, 140, r=26) + md_swords(),
+     a=dict(m='#eef2f8', s='#6b4a2a', a='#ffd45a'))
+for _e in I['hunt']['els'][:4]:
+    _e['role'] = 'g'
+I['hunt']['a']['g'] = '#8fd860'
+icon('auto_potion', 'Auto-mikstura', [
+    E('m', pa(FLASK), tf='translate(3 3) scale(.8)'), E('a', pa(LIQ), tf='translate(3 3) scale(.8)'),
+    E('s', rr(24, 4, 16, 8, 2.5), tf='translate(3 3) scale(.8)'),
+] + [dict(e, role='g') for e in arcarrow(200, 330, r=9, cx=48, cy=48) + arcarrow(20, 150, r=9, cx=48, cy=48)],
+     a=dict(m='#e4ecf0', s='#8a5a2e', a='#e8473a', g='#8fd860'))
+def foot(tf, role):
+    return [E(role, pa('M0 0 Q7 -1 7 9 Q7 16 3 22 Q1 27 -3 27 Q-8 27 -7 20 Q-6 14 -7 8 Q-7 0 0 0 Z'), tf=tf),
+            E(role, ci(-4.5, -4.5, 2.6), tf=tf), E(role, ci(0.5, -6, 2.3), tf=tf), E(role, ci(4.8, -4.6, 2), tf=tf),
+            E(role, ci(7.8, -1.6, 1.7), tf=tf)]
+icon('walk', 'Idź', foot('translate(20 30) rotate(-14)', 's') + foot('translate(42 16) rotate(12)', 'm'),
+     a=dict(m='#e8d0a8', s='#b8946a'))
+icon('guide', 'Prowadzenie', [
+    E('s', rr(29, 8, 6, 50, 2)),
+    E('m', pa('M14 13 L44 13 L52 20 L44 27 L14 27 Z')),
+    E('a', pa('M50 32 L20 32 L12 39 L20 46 L50 46 Z')),
+    E('s', rr(22, 55, 20, 5, 2)),
+    E('k', pa('M20 20 L38 20'), sw=1.6),
+], a=dict(m='#e6d3a3', s='#7a5636', a='#f0a836'))
+
+GRP = 'okno'
+icon('bloodmoon', 'Krwawy księżyc', [
+    E('a', ci(32, 30, 22)),
+    E('s', ci(24, 23, 4.5)), E('s', ci(40, 32, 6)), E('s', ci(27, 40, 3.2)),
+    E('m', pa('M6 50 Q12 43 20 46 Q26 40 34 45 Q42 41 48 47 Q56 46 58 52 Q50 57 32 56 Q14 57 6 50 Z')),
+], a=dict(a='#e0503e', s='#a8302a', m='#5a4a66'))
+icon('achievements', 'Osiągnięcia', [
+    E('s', pa('M20 6 L30 6 L36 26 L28 30 Z')), E('s', pa('M44 6 L34 6 L28 26 L36 30 Z'), tf=None),
+    E('a', ci(32, 40, 17)),
+    E('a2', ci(32, 40, 11.5)),
+    E('kl', star(32, 40.5, 8, 3.4), sw=None),
+], a=dict(s='#b0365a', a='#ffd45a'))
+icon('wardrobe', 'Garderoba', [
+    E('a', pa('M32 14 Q32 8 36 8 Q40 8 40 12'), sw=3),
+    E('m', pa('M24 16 L32 14 L40 16 L54 24 L49 34 L44 31 L44 58 L20 58 L20 31 L15 34 L10 24 Z')),
+    E('s', pa('M27 16 Q32 24 37 16 Z')),
+    E('k', pa('M32 26 L32 56'), sw=1.4),
+    E('a', ci(32, 31, 1.8)), E('a', ci(32, 39, 1.8)), E('a', ci(32, 47, 1.8)),
+], a=dict(m='#4a8ac8', s='#2a4a7a'))
+icon('emotes', 'Emotki', [
+    E('m', pa('M20 58 L20 40 Q14 34 14 26 L14 22 Q14 18 18 18 Q21 18 21 22 L21 30 L21 12 Q21 8 25 8 Q28 8 28 12 L28 28 L28 8 Q28 4 32 4 Q35 4 35 8 L35 28 L35 11 Q35 7 39 7 Q42 7 42 11 L42 32 L42 28 Q42 18 46 18 Q49 18 49 22 L49 36 Q49 46 42 50 L42 58 Z'), tf='rotate(12 32 34)'),
+    E('a', pa('M6 18 Q4 10 9 5'), sw=2.6), E('a', pa('M56 10 Q61 15 59 23'), sw=2.6),
+], a=dict(m='#f0c890', a='#f0a836'))
+icon('vip', 'VIP', [
+    E('a', pa('M9 46 L6 18 L20 30 L32 10 L44 30 L58 18 L55 46 Z')),
+    E('a2', rr(9, 44, 46, 10, 3)),
+    E('m', pa('M32 24 L39 32 L32 41 L25 32 Z')),
+    E('kl', ci(18, 49, 2)), E('kl', ci(46, 49, 2)),
+    E('a', ci(6, 18, 3)), E('a', ci(32, 10, 3)), E('a', ci(58, 18, 3)),
+], a=dict(m='#c060f0', a='#ffd45a'))
+icon('whatsnew', 'Co nowego', [
+    E('m', pa('M12 6 L38 6 L50 18 L50 58 L12 58 Z')),
+    E('s', pa('M38 6 L38 18 L50 18 Z')),
+    E('k', pa('M18 26 L40 26 M18 33 L36 33 M18 40 L32 40'), sw=1.8),
+    E('a', star(46, 47, 14, 6)),
+], a=dict(m='#f2e6c8', s='#c8b07c'))
+icon('layout', 'Układ HUD', [
+    E('a', pa('M8 18 L8 8 L18 8 M46 8 L56 8 L56 18 M56 46 L56 56 L46 56 M18 56 L8 56 L8 46'), sw=3.6),
+    E('m', pa('M32 13 L39 21 L35 21 L35 29 L43 29 L43 25 L51 32 L43 39 L43 35 L35 35 L35 43 L39 43 L32 51 L25 43 L29 43 L29 35 L21 35 L21 39 L13 32 L21 25 L21 29 L29 29 L29 21 L25 21 Z')),
+], a=dict(m='#e8dcc0', a='#f0a836'))
+
 # --- akcenty grup w stylu A (krytyk R01: jedna waga dla wszystkich; tu barwy grup i materiały) ---
 for _id in ('guild', 'party', 'friends', 'mail'): I[_id]['grp'] = 'social'
 ACC = dict(okno='#f0a836', social='#8fb4e6', akcja='#e5604c')
@@ -364,7 +520,9 @@ for _ic in I.values():
 ORDER = ['inventory', 'skills', 'quests', 'map', 'character', 'guild', 'party', 'friends', 'mail', 'premium', 'season',
          'login', 'rankings', 'arena', 'menu', 'drawer', 'more', 'auto', 'pvp', 'mount', 'sprint', 'lure', 'target',
          'attack', 'jump', 'st_new', 'st_wait', 'st_locked', 'st_warn', 'st_info',
-         'settings', 'chat'] + [k for k in I if k.startswith(('sk_', 'it_'))]
+         'settings', 'chat'] + [k for k in I if k.startswith(('sk_', 'it_'))] + [
+    k for k in I if k.startswith(('md_', 'crest_'))] + ['hunt', 'auto_potion', 'walk', 'guide', 'bloodmoon', 'achievements',
+    'wardrobe', 'emotes', 'vip', 'whatsnew', 'layout']
 
 # --- palety ---
 def mix(c, t, k):
@@ -387,6 +545,8 @@ def pal_b(ic):
                 a=b.get('a', '#f2b23a'), a2=b.get('a2', mix(b.get('a', '#f2b23a'), '#000000', 0.3)))
     for r, c in base.items():
         out[r] = (mix(c, '#ffffff', 0.45), c, mix(c, '#000000', 0.42))
+    for r, c in ic['a'].items():  # R02: extra roles (rim, disc, green arrow) of the A palette
+        out.setdefault(r, (mix(c, '#ffffff', 0.45), c, mix(c, '#000000', 0.42)))
     return out
 
 def attrs(a):
