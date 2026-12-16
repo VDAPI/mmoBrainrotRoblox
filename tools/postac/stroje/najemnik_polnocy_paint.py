@@ -804,6 +804,107 @@ def fur_wolf(cv, under="#3A3129", fams=(("#3E3329", "#7E6E5C", "#C9BCA2"), ("#33
     cv.hgt = (h * 0.7 - 0.25).astype(np.float32)
 
 
+def fur_clumps(cv, root="#3E3328", mids=(("#6C5844", 0.60), ("#7A6450", 0.25), ("#5C4A3A", 0.15)),
+               tip="#9C958A", along="v", size=(0.30, 0.52), coverage=1.6, tip_share=0.55, tip_len=0.30,
+               turn=0.45, flip=False, seed_flow=0):
+    """v3 wolf fur as big painted clumps (the critic's R04 note: 8-12 big locks per shoulder, not a noise of thin
+    strands). Each clump is a bundle of 3-5 tapered sub-locks of different length fanning a little (a ragged,
+    forked end, not a feather), in one warm mid (#6C5844 dominant, two neighbours); dark roots (#3E3328 under-coat
+    shows only in the gaps), light tips (#9C958A) on about half the clumps over the last ~30% (well under 20% of the
+    surface); random size, turn and bend; a soft shadow on the clump below; painted bottom-up so the upper clumps'
+    tips lie over the lower clumps' roots. Raised in the height map (a lump per clump: the normal map's relief)."""
+    base(cv, root, weave=0.0, mottle=0.08)
+    r = cv.rand
+    big = value_noise(cv.h, cv.w, max(6, cv.ppu * 0.6), cv.rng)  # a slow flow field: neighbours turn alike
+    lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
+    hl = Image.new("L", (cv.w, cv.h), 0)
+    d, dh = ImageDraw.Draw(lay), ImageDraw.Draw(hl)
+    lm = (size[0] + size[1]) / 2
+    n = max(3, int(coverage * cv.W * cv.H / (0.55 * 0.48 * lm * lm)))
+    weights = np.array([m[1] for m in mids], np.float32)
+    cum = np.cumsum(weights) / weights.sum()
+    base_a = (math.pi / 2 if along == "v" else 0.0) + (math.pi if (along == "v" and flip) else 0.0)
+    rc, tc = hexf(root), hexf(tip)
+    clumps = [(r.uniform(-0.08, 1.08) * cv.w, r.uniform(-0.18, 1.04) * cv.h) for _ in range(n)]
+    clumps.sort(key=lambda c: -c[1])  # bottom first: the upper clumps are painted over the lower ones' roots
+    S = 7
+    ts = [k / (S - 1) for k in range(S)]
+    for x, y in clumps:
+        sx_ = min(cv.w - 1, max(0, int(x)))
+        sy_ = min(cv.h - 1, max(0, int(y)))
+        flow = float(big[sy_, sx_]) * 0.5  # value_noise is -1..1
+        L = r.uniform(*size) * cv.ppu
+        CW = L * r.uniform(0.40, 0.56)
+        a0 = base_a + flow * 2.0 * turn + r.uniform(-turn, turn) * 0.6
+        if along == "u" and r.random() < 0.5:
+            a0 += math.pi
+        bend = r.uniform(-0.18, 0.18)
+        mc = hexf(mids[int(np.searchsorted(cum, r.random() * 0.999))][0]) * r.uniform(0.94, 1.10)
+        has_tip = r.random() < tip_share
+        ns = r.randint(3, 5)
+        subs = []
+        for k in range(ns):
+            f = (k / (ns - 1) - 0.5) * 2 if ns > 1 else 0.0
+            subs.append((f, L * r.uniform(0.62, 1.0) * (1 - 0.18 * abs(f)), CW / ns * r.uniform(1.25, 1.6),
+                         a0 + f * r.uniform(0.06, 0.16), r.uniform(0.9, 1.06), r.uniform(0.0, 0.12)))
+        subs.sort(key=lambda q: q[4])  # the darker sub-locks first (under), the lighter on top
+
+        def P_(f, Ls, Ws, a, t, side, back):
+            ca, sa = math.cos(a), math.sin(a)
+            ox, oy = x - math.sin(a0) * (f * CW * 0.42), y + math.cos(a0) * (f * CW * 0.42)
+            ox -= math.cos(a0) * L * back
+            oy -= math.sin(a0) * L * back
+            w = Ws * 0.5 * math.sin(math.pi * min(1.0, 0.18 + t * 0.86)) ** 0.6 * (1.0 - 0.75 * t ** 1.4)
+            lat = bend * Ls * t * t + side * w
+            return (ox + ca * Ls * t - sa * lat, oy + sa * Ls * t + ca * lat)
+        # the bundle's shadow on what lies below (down the hair and a little to one side)
+        sh = (math.cos(a0) * L * 0.07 - math.sin(a0) * CW * 0.10, math.sin(a0) * L * 0.07 + math.cos(a0) * CW * 0.10)
+        for f, Ls, Ws, a, tone, back in subs:
+            outline = [P_(f, Ls, Ws, a, t, -1, back) for t in ts] + [P_(f, Ls, Ws, a, t, 1, back) for t in ts[::-1]]
+            d.polygon([(px + sh[0], py + sh[1]) for px, py in outline], fill=rgb8(rc * 0.7) + (70,))
+        for f, Ls, Ws, a, tone, back in subs:
+            tl = tip_len * r.uniform(0.7, 1.2)
+            for k in range(S - 1):
+                t0, t1 = ts[k], ts[k + 1]
+                tm = (t0 + t1) / 2
+                if tm < 0.14:
+                    c = rc + (mc - rc) * (0.35 + 0.65 * tm / 0.14)
+                elif has_tip and tm > 1 - tl:
+                    c = mc + (tc - mc) * min(1.0, (tm - (1 - tl)) / (tl * 0.7))
+                else:
+                    c = mc * (1.0 + 0.08 * (tm - 0.14))
+                c = c * tone
+                for s0, s1, shade in ((-1.0, 0.0, 0.90), (0.0, 1.0, 1.04)):
+                    poly = [P_(f, Ls, Ws, a, t0, s0, back), P_(f, Ls, Ws, a, t1, s0, back),
+                            P_(f, Ls, Ws, a, t1, s1, back), P_(f, Ls, Ws, a, t0, s1, back)]
+                    d.polygon(poly, fill=rgb8(np.minimum(c * shade, 1)) + (255,))
+                hv = int(80 + 160 * math.sin(math.pi * min(1.0, tm * 1.05)) * (0.8 + 0.2 * tone))
+                dh.polygon([P_(f, Ls, Ws, a, t0, -1, back), P_(f, Ls, Ws, a, t1, -1, back),
+                            P_(f, Ls, Ws, a, t1, 1, back), P_(f, Ls, Ws, a, t0, 1, back)], fill=hv)
+            # one fine groove down the sub-lock
+            line = [P_(f, Ls, Ws, a, t, -0.25, back) for t in np.linspace(0.15, 0.8, 5)]
+            d.line(line, fill=rgb8(mc * 0.7) + (110,), width=max(1, int(Ws * 0.08)))
+    a_ = np.asarray(lay, np.float32) / 255.0
+    al = a_[..., 3:4]
+    cv.img = cv.img * (1 - al) + a_[..., :3] * al
+    h = np.asarray(hl.filter(ImageFilter.GaussianBlur(2.0)), np.float32) / 255.0
+    cv.hgt = (h * 0.8 - 0.3).astype(np.float32)
+
+
+def fur_lock(cv, root="#3E3328", mid="#6C5844", tip="#9C958A", tip_from=0.62):
+    """v3: a single hanging lock / tuft (sv 0 = its root, sv H = its tip): dark root, warm mid, a light tip, a few
+    strand grooves along it."""
+    t = np.clip(cv.sv / max(1e-3, cv.H), 0, 1)
+    rc, mc, tc = hexf(root), hexf(mid), hexf(tip)
+    k1 = np.clip(t / 0.3, 0, 1)[..., None]
+    k2 = np.clip((t - tip_from) / (1 - tip_from), 0, 1)[..., None]
+    img = rc[None, None, :] * (1 - k1) + mc[None, None, :] * k1
+    cv.img = img * (1 - k2) + tc[None, None, :] * k2
+    g = 0.5 + 0.5 * np.sin(cv.U * math.pi * 2 * 5 + 0.8 * np.sin(cv.sv * 9.0))
+    cv.mul(1 - 0.22 * (g > 0.82) + 0.06 * (g < 0.3))
+    cv.hgt = (0.4 * np.sin(math.pi * t) * (1 - 0.5 * (g > 0.82))).astype(np.float32)
+
+
 def bone(cv, col="#D3C5A4", grime="#6E5E44"):
     """Old bone: ivory with a yellowed mottle, darker grime in long streaks (pores and cracks), thin dark cracks,
     lighter worn ridges; never white (the soft knee keeps it under ~0.86)."""
@@ -903,6 +1004,14 @@ def paint_piece(cv, st, fold=None, row_v=None):
                  st.get("weights", (0.45, 0.30, 0.25)), st.get("along", "v"), st.get("lock_density", 420.0),
                  st.get("lock_size", (0.10, 0.20)), st.get("stripes", 0.5), st.get("band", 0.55),
                  st.get("flip", False))
+    elif kind == "fur_clumps":
+        fur_clumps(cv, st.get("root", "#3E3328"), st.get("mids", fur_clumps.__defaults__[1]),
+                   st.get("tip", "#9C958A"), st.get("along", "v"), st.get("size", (0.30, 0.52)),
+                   st.get("coverage", 1.6), st.get("tip_share", 0.55), st.get("tip_len", 0.30),
+                   st.get("turn", 0.45), st.get("flip", False))
+    elif kind == "fur_lock":
+        fur_lock(cv, st.get("root", "#3E3328"), st.get("mid", "#6C5844"), st.get("tip", "#9C958A"),
+                 st.get("tip_from", 0.62))
     elif kind == "bone":
         bone(cv, st.get("col", "#D3C5A4"), st.get("grime", "#6E5E44"))
     elif kind == "wood":

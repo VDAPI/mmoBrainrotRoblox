@@ -32,6 +32,13 @@ renders show those versions as they were made):
   v2   (default) v1a + fur painted as clumps of long thin strands with light tips (v1 read as scales), a standing
        fur ruff behind the head, the skull with slanted eye sockets, brow and a long snout, a lighter grey collar,
        a stitched wolf emblem on the cloak's back, the cloak lining pushed out of the legs (0 clipping)
+  v3   (default; the critic's R04 notes on v2) fur painted as big clumps (bundles of sub-locks, dark #3E3328
+       roots, a warm #6C5844 mid front and back, #9C958A tips on about half), the mantle on a plain grid UV (no
+       smear over the shoulders), a wolf pelt's head lying on the back of the collar with two ears standing ~0.3
+       over it behind the head, a rust roundel emblem ~57% of the back with a bone wolf outline, an A-line kirtle
+       (the skirt and the lowest tasset tier flare to ~2.0 below the hands' reach, the belt 1.53), the cloak wider
+       below the hips with 5 deep folds, pleat lines, worn spots, a dried-mud hem and a 0.10 tablet border, the
+       forearm wraps ~15% slimmer with skewed strips of different width and a loose end with a copper ring
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/najemnik_polnocy.py --templates DIR --out DIR
      [--variant v1a|v1b|v2|both] [--no-render] [--fast]
@@ -112,6 +119,10 @@ def fur_cloak():
 
 def v2():
     return VARIANT not in ("v1a", "v1b")
+
+
+def v3():
+    return VARIANT not in ("v1a", "v1b", "v2")
 
 
 def outward(t_deg):
@@ -601,6 +612,175 @@ def lay_sheath_tooling(col="#1E1712"):
     return f
 
 
+
+# v3 painter layers ------------------------------------------------------------------------------------------------
+
+
+def lay_pelt_face():
+    """v3: the wolf pelt's face (sv 0 = the muzzle's tip, sv H = the crown, su across): a light blaze up the muzzle,
+    light cheeks and brows, big dark slanted eyes, a dark nose; a dark saddle stays at the crown."""
+    def f(cv):
+        lc = P.rgb8(P.hexf("#A79C8A"))
+        cream = P.rgb8(P.hexf("#B8AC94"))
+        dk = P.rgb8(P.hexf(SOCKET))
+        sad = P.rgb8(P.hexf("#352B22"))
+
+        def draw(d):
+            W, H = cv.W, cv.H
+            pt = lambda u, v: cv.px(u * W / 2, v * H)  # noqa: E731
+            d.polygon([pt(-0.9, 0.86), pt(0.9, 0.86), pt(1.0, 1.0), pt(-1.0, 1.0)], fill=sad + (200,))
+            d.polygon([pt(-0.30, 0.02), pt(0.30, 0.02), pt(0.38, 0.40), pt(0.16, 0.66), pt(0.0, 0.58),
+                       pt(-0.16, 0.66), pt(-0.38, 0.40)], fill=lc + (235,))
+            for sx in (-1, 1):
+                d.polygon([pt(sx * 0.38, 0.34), pt(sx * 0.92, 0.46), pt(sx * 1.0, 0.68), pt(sx * 0.58, 0.60)],
+                          fill=cream + (225,))
+                d.polygon([pt(sx * 0.16, 0.70), pt(sx * 0.66, 0.80), pt(sx * 0.70, 0.86), pt(sx * 0.20, 0.79)],
+                          fill=cream + (200,))
+                d.polygon([pt(sx * 0.12, 0.60), pt(sx * 0.42, 0.70), pt(sx * 0.66, 0.70), pt(sx * 0.44, 0.60),
+                           pt(sx * 0.20, 0.54)], fill=dk + (255,))
+            d.polygon([pt(-0.26, 0.0), pt(0.26, 0.0), pt(0.30, 0.09), pt(0.0, 0.15), pt(-0.30, 0.09)],
+                      fill=dk + (255,))
+        cv.overlay(draw, relief=0.2)
+    return f
+
+
+def lay_ear_inner():
+    """v3: the ear's inner face lighter (cream), the rims and the tip dark."""
+    def f(cv):
+        t = np.clip(cv.sv / max(1e-3, cv.H), 0, 1)
+        m = (np.abs(cv.U - 0.25) < 0.20 * (1 - t)) & (t < 0.80)
+        c = P.hexf("#A08A6C")
+        cv.img = np.where(m[..., None], cv.img * 0.25 + c[None, None, :] * 0.75, cv.img)
+    return f
+
+
+def lay_fold_streaks(n=9, seed=41):
+    """v3: long thin pleat lines down the cloak (a darker crease beside a lit ridge), random length and lean."""
+    def f(cv):
+        r = random.Random(seed)
+        dk = (24, 21, 18)
+        lt = P.rgb8(P.hexf("#6A625A"))
+
+        def draw(d):
+            for k in range(n):
+                su = (-0.5 + (k + 0.5 + r.uniform(-0.3, 0.3)) / n) * cv.W * 0.9
+                top = cv.H * r.uniform(0.55, 0.95)
+                bot = cv.H * r.uniform(0.0, 0.2)
+                lean = r.uniform(-0.06, 0.06)
+                pts = [cv.px(su + lean * (1 - (sv - bot) / (top - bot)), sv) for sv in np.linspace(bot, top, 8)]
+                d.line(pts, fill=dk + (120,), width=max(2, int(0.022 * cv.ppu)))
+                d.line([(x + max(2, int(0.02 * cv.ppu)), y) for x, y in pts], fill=lt + (60,),
+                       width=max(1, int(0.012 * cv.ppu)))
+        cv.overlay(draw, relief=-0.3)
+    return f
+
+
+def lay_scuffs(n=14, seed=21):
+    """v3: worn spots on the wool: lighter threadbare patches (elongated across, fibrous), more of them low down and
+    at the open edges, a few darned with coarse stitches."""
+    def f(cv):
+        r = random.Random(seed)
+        lt = P.rgb8(P.hexf("#6E665C"))
+        st = P.rgb8(P.hexf(RAWHIDE))
+
+        def draw(d):
+            for k in range(n):
+                sv = cv.H * (r.random() ** 1.8) * 0.8 + 0.25
+                half = cv.half_at(sv)
+                su = r.uniform(-1, 1) * half * (0.9 if r.random() < 0.6 else 0.5)
+                w, h = r.uniform(0.06, 0.16) * cv.ppu, r.uniform(0.03, 0.06) * cv.ppu
+                x, y = cv.px(su, sv)
+                for q in range(9):
+                    dx, dy = r.uniform(-w, w), r.uniform(-h, h)
+                    d.line((x + dx - w * 0.5, y + dy, x + dx + w * 0.5, y + dy + r.uniform(-2, 2)),
+                           fill=lt + (90,), width=max(1, int(0.008 * cv.ppu)))
+                if k % 4 == 0:
+                    for q in range(5):
+                        xx = x - w * 0.5 + q * w / 4
+                        d.line((xx, y - h, xx + 2, y + h), fill=st + (200,), width=max(1, int(0.007 * cv.ppu)))
+        cv.overlay(draw, relief=0.15)
+    return f
+
+
+def lay_mud(height=0.22, seed=29):
+    """v3: a muddy band along the hem: dried mud (a warm dark brown-grey) up to ~height with a ragged top edge,
+    darkest at the hem, a few splashes above it."""
+    def f(cv):
+        r = random.Random(seed)
+        n = (P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.08), cv.rng) + 1) / 2  # value_noise is -1..1
+        n2 = (P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.025), cv.rng) + 1) / 2
+        edge = height * (0.75 + 0.5 * n)
+        k = np.clip((edge - cv.sv) / (height * 0.35), 0, 1) * (0.62 + 0.3 * np.clip(1 - cv.sv / height, 0, 1))
+        k = np.clip(k * (0.8 + 0.4 * n2), 0, 1)
+        mud = P.hexf("#6E604C")  # dried mud: lighter than the dark wool
+        cv.img = cv.img * (1 - k[..., None] * 0.8) + mud[None, None, :] * (k[..., None] * 0.8)
+        mc = P.rgb8(mud)
+
+        def draw(d):
+            for q in range(int(cv.W * 26)):
+                su = r.uniform(-0.5, 0.5) * cv.W
+                sv = height * (0.8 + r.random() ** 2 * 1.6)
+                x, y = cv.px(su, sv)
+                rr = r.uniform(0.006, 0.02) * cv.ppu
+                d.ellipse((x - rr, y - rr * 0.8, x + rr, y + rr * 0.8), fill=mc + (r.randint(120, 200),))
+        cv.overlay(draw, relief=0.1)
+    return f
+
+
+def lay_emblem3(su, sv, r, col=RUST_L, thread=BONE):
+    """v3: the cloak's emblem ~57% of the back's width: a filled rust (#A2442F) roundel with a thick bone rim and a
+    ring of bone runes round a big wolf head (dark rust fill, a thick bone #D3C5A4 outline, bone eyes and nose):
+    it reads from the player's camera at 1x."""
+    def f(cv):
+        c = P.rgb8(P.hexf(col))
+        tc = P.rgb8(P.hexf(thread))
+        dk = P.rgb8(P.hexf(RUST_D))
+
+        def draw(d):
+            x, y = cv.px(su, sv)
+            R = r * cv.ppu
+            w = max(2, int(0.028 * cv.ppu))
+            d.ellipse((x - R, y - R, x + R, y + R), fill=c + (255,))
+            d.ellipse((x - R, y - R, x + R, y + R), outline=tc, width=int(w * 1.4))
+            d.ellipse((x - R * 0.78, y - R * 0.78, x + R * 0.78, y + R * 0.78), outline=tc, width=max(1, w // 2))
+            for k in range(16):
+                a = 2 * math.pi * k / 16 - math.pi / 2
+                P.rune(d, x + math.cos(a) * R * 0.89, y + math.sin(a) * R * 0.89, R * 0.065, tc, k)
+            hp = [(-0.44, -0.66), (-0.24, -0.20), (0.0, -0.30), (0.24, -0.20), (0.44, -0.66), (0.50, -0.06),
+                  (0.36, 0.22), (0.15, 0.42), (0.0, 0.66), (-0.15, 0.42), (-0.36, 0.22), (-0.50, -0.06)]
+            pts = [(x + px * R * 0.92, y + py * R * 0.92) for px, py in hp]
+            d.polygon(pts, fill=dk + (255,))
+            d.line(pts + [pts[0], pts[1]], fill=tc, width=w, joint="curve")
+            for sx in (-1, 1):
+                e = [(x + sx * 0.09 * R, y - 0.02 * R), (x + sx * 0.30 * R, y - 0.13 * R),
+                     (x + sx * 0.25 * R, y + 0.04 * R)]
+                d.polygon(e, fill=tc)
+                d.line((x + sx * 0.34 * R * 0.80, y - 0.58 * R * 0.80, x + sx * 0.18 * R * 0.80,
+                        y - 0.27 * R * 0.80), fill=tc, width=max(1, w // 2))
+            d.polygon([(x - 0.09 * R, y + 0.40 * R), (x + 0.09 * R, y + 0.40 * R), (x, y + 0.52 * R)], fill=tc)
+            d.line((x, y - 0.20 * R, x, y + 0.34 * R), fill=tc, width=max(1, w // 2))
+        cv.overlay(draw, relief=0.5)
+    return f
+
+
+def lay_wrap_strips(k=3, period=0.12, seed=13):
+    """v3: forearm wraps as 4-5 skewed turns of leather strips of different width (a three-start helix, warped so the
+    strips vary), each strip's lower edge in shadow under the next one, its top edge lit, a slight tone per strip."""
+    def f(cv):
+        rr = random.Random(seed)
+        s_ = cv.U * k + cv.sv / period
+        s2 = s_ + 0.24 * np.sin(2 * math.pi * cv.sv / (period * 4.6) + 0.7)  # continuous round the arm
+        idx = np.floor(s2).astype(np.int32)
+        fr = s2 - idx
+        tones = np.array([rr.uniform(0.86, 1.12) for _ in range(64)], np.float32)
+        tone = tones[np.mod(idx, 64)]
+        g = np.exp(-(np.minimum(fr, 1 - fr) / 0.045) ** 2)
+        lit = np.exp(-((fr - 0.16) / 0.10) ** 2)
+        cv.mul(tone * (1 - 0.62 * g) * (1 + 0.20 * lit))
+        cv.hgt = (0.45 * fr - 0.45 * g).astype(np.float32)
+    return f
+
+
 def styles(variant):
     st = {}
     cap = lay_highlight_cap(0.86)
@@ -677,7 +857,50 @@ def styles(variant):
     st["strap"] = dict(kind="leather", col="#2A1F17", stitch_rows=None)
     st["sheath"] = dict(kind="leather", col="#4A3324", layers=[lay_sheath_tooling()], density=1.3)
     st["boot"] = dict(kind="leather", col=BOOT, stitch_rows=None)
+    if v3():
+        v3_styles(st)
     return st
+
+
+FUR3_ROOT = "#3E3328"  # v3: one warm fur family front and back (the critic: the back read cold grey)
+FUR3_MIDS = (("#6C5844", 0.60), ("#7A6450", 0.25), ("#5C4A3A", 0.15))
+FUR3_TIP = "#9C958A"
+
+
+def v3_styles(st):
+    """v3: big painted fur clumps everywhere (mantle, collar, onuce), hanging locks as single painted locks, the
+    cloak's back with 5 deep folds, wear, a muddy hem and a 0.10 tablet border, the forearm wraps as skewed strips,
+    the wolf pelt's head and a bigger rust emblem with a bone outline."""
+    cap = lay_highlight_cap(0.86)
+    st["mantle"] = dict(kind="fur_clumps", root=FUR3_ROOT, mids=FUR3_MIDS, tip=FUR3_TIP, along="v",
+                        size=(0.30, 0.50), coverage=3.0, tip_share=0.6, tip_len=0.30, density=1.0, layers=[cap])
+    st["mantle_in"] = dict(kind="fur_clumps", root="#2A221B", mids=(("#4E4034", 1.0),), tip="#5E4E3E", along="v",
+                           size=(0.20, 0.34), coverage=1.2, tip_share=0.3, density=0.4)
+    st["fur_roll"] = dict(kind="fur_clumps", root=FUR3_ROOT, mids=(("#6C5844", 0.5), ("#7A6450", 0.35),
+                                                                   ("#5C4A3A", 0.15)), tip=FUR3_TIP, along="u",
+                          size=(0.20, 0.34), coverage=2.6, tip_share=0.6, tip_len=0.32, turn=0.5, density=1.1,
+                          layers=[cap])
+    st["fur_tuft"] = dict(kind="fur_clumps", root=FUR3_ROOT, mids=FUR3_MIDS, tip="#857560", along="v", flip=True,
+                          size=(0.07, 0.13), coverage=3.0, tip_share=0.4, turn=0.25, density=1.6)
+    st["fur_shaft"] = dict(kind="fur_clumps", root=FUR3_ROOT, mids=FUR3_MIDS, tip=FUR3_TIP, along="v",
+                           size=(0.12, 0.22), coverage=2.6, tip_share=0.5, density=1.1, layers=[cap])
+    st["pelt_head"] = dict(kind="fur_clumps", root=FUR3_ROOT, mids=FUR3_MIDS, tip=FUR3_TIP, along="v",
+                           size=(0.10, 0.18), coverage=2.4, tip_share=0.45, density=2.2,
+                           layers=[lay_pelt_face(), cap])
+    st["pelt_ear"] = dict(kind="fur_lock", root="#2E261F", mid="#5C4A3A", tip="#3A2F26", tip_from=0.75,
+                          density=1.6, layers=[lay_ear_inner()])
+    st["cloak"] = dict(col=WOOL, weave=0.05, weave_period=0.04, diag=True, slub=0.04, mottle=0.08,
+                       fold_amount=0.55, relief=0.5, ridge=0.6, density=0.9, layers=[
+        lay_linen_folds(0.5, 0.05), lay_wear(0.14, 0.35), lay_fold_streaks(),
+        lay_scuffs(14, 21)]
+        + lay_tablet("bottom", 0.10, 0.07) + lay_tablet("edges", 0.10, 0.02)
+        + [lay_band("bottom", 0.07, WOOL_D, WOOL_D, motif="dots", motif_col=RAWHIDE, lines=0, spacing=0.05),
+           lay_emblem3(0.0, 1.50, 0.47),
+           lay_patch(0.70, 0.95, 0.24, 0.20, "#5A5048", 3, 0.2), lay_patch(-0.62, 2.0, 0.18, 0.22, "#3F3934", 7, -0.3),
+           lay_sewn_seams((-0.55, 0.0, 0.55), 0.82, 1.06), lay_creases(6, 0.40, 13, 0.10),
+           lay_mud(0.22, 29), lay_band_shadows([(0.07, 0.17)], below=0.08, above=0.08, edges=0.14), cap])
+    st["wrap"] = dict(kind="leather", col=LEATHER_M, layers=[lay_wrap_strips()], density=1.4)
+    st["wrap_end"] = dict(kind="leather", col="#55402F", stitch_rows=None, density=1.2)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -803,6 +1026,9 @@ def tunic():
     # the knee-length skirt, split in front (and a short split at the back) for the stride
     rows, cents, amps = [], [], []
     for (z, a, b), gf in zip(SKIRT, (1.0, 3.0, 7.0, 11.0, 14.0)):
+        if v3():  # v3: an A-line hem (below the hands' reach, z < -0.25): the side flares to ~1.0
+            a += 0.16 * ss(-0.25, -0.74, z)
+            b += 0.05 * ss(-0.25, -0.74, z)
         rows.append(G.ring(Vector((0, 0.0, z)), a, b, 2.3, 23, -90 + gf, 270 - gf))
         cents.append(Vector((0, 0, z)))
         amps.append(0.0 if z > 0.3 else 0.03 * ss(0.3, -0.7, z))
@@ -815,6 +1041,9 @@ def tunic():
         # the forearm sleeve (under the wraps) to the wrist
         prof = [(-0.05, 0.172, 0.240), (0.02, 0.168, 0.226), (0.16, 0.196, 0.214), (0.34, 0.208, 0.208),
                 (0.52, 0.212, 0.206), (0.66, 0.222, 0.214)]
+        if v3():  # v3: slimmer under the slimmer wraps (pushed out of the forearm below)
+            prof = [(-0.05, 0.172, 0.240), (0.02, 0.168, 0.226), (0.16, 0.176, 0.184), (0.34, 0.182, 0.178),
+                    (0.52, 0.190, 0.186), (0.66, 0.210, 0.204)]
         c = [Vector((sx * 0.96, -0.01, z)) for z, _, _ in prof]
         rows = [G.ring(cc, a, b, 2.2, 12) for cc, (z, a, b) in zip(c, prof)]
         pcs.append(Piece("under_sleeve_" + side, "L1_Spodnia", "linen", "under_sleeve", side + "LowerArm",
@@ -909,7 +1138,16 @@ def tassets(belt_ab):
             for z, ex in ((z1, LAM_FLARE), (z0 + (0.0 if ti == 0 else -0.03), 0.0)):
                 fl = 0.105 * (0.40 - z)
                 a, b = ba - 0.02 + fl + ex, bb - 0.02 + fl * 1.05 + ex
-                rows.append(G.ring(Vector((0, 0.0, z)), a, b, 2.4, 7, tc - span / 2, tc + span / 2))
+                t0, t1 = tc - span / 2, tc + span / 2
+                if v3():  # v3: the lowest tier flares out and round to the side (A-line; the hands end at -0.25)
+                    k = ss(-0.22, -0.50, z)
+                    a += 0.13 * k
+                    b += 0.05 * k
+                    if abs(math.cos(math.radians(t0))) > abs(math.cos(math.radians(t1))):
+                        t0 -= math.copysign(17.0 * k, t1 - t0)
+                    else:
+                        t1 += math.copysign(17.0 * k, t1 - t0)
+                rows.append(G.ring(Vector((0, 0.0, z)), a, b, 2.4, 7, t0, t1))
         n = len(rows)
         tier_rows = [(j, j + 1) for j in range(0, n, 2)]
         p = Piece(f"tasset_{k}", "L2_Lamelka", "iron" if iron_lam() else "leather", "lam_tasset",
@@ -947,6 +1185,8 @@ def cloak(under_all, under_trunk, hem_back=-1.58):
         return hull_radius(hits, t)
 
     def xw_of(z):
+        if v3():
+            return interp(z, [-2.0, -1.0, -0.55, 0.0, 0.8, 1.2, 1.40], [1.30, 1.16, 1.04, 0.80, 0.70, 0.74, 0.86])
         return interp(z, [-2.0, -1.0, -0.55, 0.0, 0.8, 1.2, 1.40], [1.20, 1.02, 0.86, 0.76, 0.70, 0.74, 0.86])
 
     rows = []
@@ -984,6 +1224,9 @@ def cloak(under_all, under_trunk, hem_back=-1.58):
                 p.y += 0.07 * (1 - s_) ** 1.5 * max(0.0, math.sin(t))
             xmax = interp(z, [-2.0, -1.0, -0.55, 0.0, 0.8, 1.2, 1.40, 1.56], [1.22, 1.04, 0.88, 0.78, 0.72, 0.76,
                                                                               0.90, 1.4])
+            if v3():
+                xmax = interp(z, [-2.0, -1.0, -0.55, 0.0, 0.8, 1.2, 1.40, 1.56], [1.32, 1.18, 1.06, 0.82, 0.72,
+                                                                                  0.76, 0.90, 1.4])
             if abs(p.x) > xmax:
                 p.x = math.copysign(xmax, p.x)
             row.append(p)
@@ -991,7 +1234,11 @@ def cloak(under_all, under_trunk, hem_back=-1.58):
     rows = rows[::-1]
     cents = [Vector((0, cy, sum(q.z for q in r_) / len(r_))) for r_ in rows]
     amps = [0.055, 0.05, 0.044, 0.037, 0.030, 0.022, 0.015, 0.009, 0.004, 0.0, 0.0, 0.0]
-    rows, F = fold_rows(rows, cents, amps, 17, phase=0.3, edge_fade=0.05, closed=False)
+    if v3():  # v3: 5 deep vertical folds across the back (not 17 ripples), running up under the mantle
+        amps = [0.085, 0.080, 0.074, 0.067, 0.060, 0.052, 0.044, 0.036, 0.026, 0.016, 0.008, 0.0]
+        rows, F = fold_rows(rows, cents, amps, 12, phase=1.2, edge_fade=0.05, second=0.15, closed=False)
+    else:
+        rows, F = fold_rows(rows, cents, amps, 17, phase=0.3, edge_fade=0.05, closed=False)
     for i, q in enumerate(rows[0]):
         q.z += 0.04 * F[0][i]
 
@@ -1057,9 +1304,11 @@ def mantle(cloak_bvh):
     print("  mantle: points out of the cloak", push_out_from(rows, cloak_bvh, 0.05,
                                                             lambda q: Vector((0, 0.03, q.z))))
     wt = w_shoulders(0.75)
+    # v3: a plain grid UV (the trapezoid's sheared columns at the open front edges smeared the fur over the
+    # shoulders' tops); the clumps now run down the columns, from the collar to the hem
     pcs = [Piece("mantle", "L3_Plaszcz", "fur", "mantle", wt, rows=rows, closed=False, fold=F,
                  double={"thick": 0.05, "style": "mantle_in", "slot": "fur", "density": 0.4},
-                 inside=Vector((0, 0, 1.4)))]
+                 inside=Vector((0, 0, 1.4)), uvmode="norm" if v3() else "trap")]
     return pcs, wt, rows
 
 
@@ -1078,6 +1327,11 @@ def mantle_locks(rows, wt):
             continue
         ln = r.choice((0.08, 0.12, 0.16, 0.22, 0.28)) * r.uniform(0.85, 1.15)
         wd = r.uniform(0.09, 0.14)
+        if v3():  # v3: no lock reaching below the chest (the waist reads clean)
+            if p.z < 0.74:
+                r.uniform(-0.9, 0.9)
+                continue
+            ln = min(ln, p.z - 0.66)
         q = p + Vector((p.x, p.y - 0.07, 0)).normalized() * 0.02 + Z * 0.02
         specs.append((q, ln, wd, r.uniform(-0.9, 0.9)))
     return fur_tufts(specs, "mantle_lock", "L3_Plaszcz", wt, lambda q: Vector((q.x, q.y - 0.07, 0)).normalized())
@@ -1119,6 +1373,9 @@ def fur_collar(hb, mantle_bvh, body=None):
         c, front = at(t)
         if front > 0.85:
             continue
+        if v3() and (abs(math.sin(t) - 1.0) < 0.16 or k % 3 == 1):  # v3: none over the pelt; fewer (no teeth row)
+            r.choice((0, 1)), r.uniform(0.85, 1.15), r.uniform(0.11, 0.16), r.uniform(-0.9, 0.9)
+            continue
         o = Vector((math.cos(t), math.sin(t), 0)).normalized()
         a, b = rad(((t - math.pi / 2) / (2 * math.pi)) % 1.0)
         root = c + o * (a * 0.85) - Z * (b * 0.3)
@@ -1130,6 +1387,9 @@ def fur_collar(hb, mantle_bvh, body=None):
     # the standing ruff: locks rising from the collar's top behind the head (the outline from the player's camera)
     specs = []
     for k in range(11):
+        if v3() and 3 <= k <= 7:  # v3: the middle is the wolf pelt's head and ears
+            r.uniform(-5, 5), r.uniform(0.8, 1.2), r.uniform(0.12, 0.17), r.uniform(-0.7, 0.7)
+            continue
         t = math.pi / 2 + math.radians(lerp(-62, 62, k / 10) + r.uniform(-5, 5))
         c, front = at(t)
         o = Vector((math.cos(t), math.sin(t), 0)).normalized()
@@ -1142,6 +1402,55 @@ def fur_collar(hb, mantle_bvh, body=None):
     for p in ruff:
         push_out_head(p.rows, hb, 0.04)
     pcs += ruff
+    if v3():
+        pcs += pelt_head(pcs[0], hb)
+    return pcs
+
+
+def pelt_head(collar, hb):
+    """v3: the wolf pelt's head lying on the back of the fur collar (crown on the roll's top, the muzzle down its
+    outer face: it faces the player's camera), two dark ears standing ~0.27 above the roll behind the head (the
+    signature from behind at 1x); the face painted (light blaze and cheeks, dark eyes and nose)."""
+    bvh = grid_bvh([collar])
+    O = Vector((0.0, 0.70, 2.10))
+    R, C = 9, 7
+    widths = [0.060, 0.095, 0.120, 0.140, 0.180, 0.225, 0.265, 0.280, 0.255]
+    rows = []
+    for j in range(R):
+        s_ = j / (R - 1)
+        phi = math.radians(lerp(-28.0, 84.0, s_))
+        d = Vector((0.0, math.cos(phi), math.sin(phi)))
+        w = widths[j]
+        row = []
+        for i in range(C):
+            f = 2 * i / (C - 1) - 1
+            x = f * w
+            o = O + Vector((x, 0, 0))
+            h = bvh.ray_cast(o + d * 1.5, -d, 2.0)
+            base_p = h[0] if h[0] is not None else o + d * 0.33
+            bulge = (0.040 + 0.035 * ss(0.3, 0.8, s_)) * (1 - f * f) + (0.03 * (1 - s_) * (1 - abs(f)) ** 2)
+            row.append(base_p + d * (0.028 + bulge))
+        rows.append(row)
+    push_out_head(rows, hb, 0.04)
+    pcs = [Piece("pelt_head", "L3_Plaszcz", "fur", "pelt_head", "UpperTorso", rows=rows, closed=False,
+                 uvmode="norm", inside=O)]
+    # the ears: flat, wide at the root, standing up and a little back and out from the crown
+    top = rows[-2]
+    for k in (1, C - 2):
+        root = top[k] - Vector((0, 0.01, 0))
+        sx = math.copysign(1.0, root.x)
+        up = (Z * 0.92 + Y * 0.16 + X * (0.24 * sx)).normalized()
+        face = (Y - up * Y.dot(up)).normalized()  # the ear's flat face looks back
+        across = up.cross(face).normalized()
+        L = 0.40
+        pts = [root, root + up * (L * 0.40), root + up * (L * 0.76), root + up * L]
+        wds = [(0.150, 0.038), (0.110, 0.032), (0.054, 0.022), (0.008, 0.006)]
+        er = [[q + across * (math.cos(2 * math.pi * i / 4) * a) + face * (math.sin(2 * math.pi * i / 4) * b)
+               for i in range(4)] for q, (a, b) in zip(pts, wds)]
+        push_out_head(er, hb, 0.04)
+        pcs.append(Piece(f"pelt_ear_{'L' if sx > 0 else 'R'}", "L3_Plaszcz", "fur", "pelt_ear", "UpperTorso",
+                         rows=er, closed=True, uvmode="norm", caps=(root - up * 0.02, pts[-1] + up * 0.012),
+                         inside=pts[1], share="pelt_ear"))
     return pcs
 
 
@@ -1284,20 +1593,27 @@ def wraps():
         cc = Vector((sx * 0.96, -0.01, 0.0))
         prof = [(0.03, 0.196, 0.238), (0.08, 0.204, 0.236), (0.20, 0.222, 0.234), (0.34, 0.232, 0.232),
                 (0.48, 0.236, 0.232), (0.58, 0.240, 0.236)]
+        if v3():  # v3: ~15% slimmer over the forearm (the sleeve under it slimmed too)
+            prof = [(0.03, 0.190, 0.238), (0.08, 0.190, 0.226), (0.20, 0.194, 0.200), (0.34, 0.200, 0.196),
+                    (0.48, 0.208, 0.204), (0.58, 0.218, 0.214)]
+        WR = {z: (a, b) for z, a, b in prof}
         rows = [G.ring(cc + Z * z, a, b, 2.3, 14) for z, a, b in prof]
         pcs.append(Piece("wrap_" + side, "L5_Ozdoby", "leather", "wrap", side + "LowerArm", rows=rows, closed=True,
                          inside=cc + Z * 0.3))
-        ring = [cc + Vector((math.cos(2 * math.pi * q / 12) * 0.250, math.sin(2 * math.pi * q / 12) * 0.246, 0.585))
+        ra, rb = (0.250, 0.246) if not v3() else (WR[0.58][0] + 0.012, WR[0.58][1] + 0.012)
+        ring = [cc + Vector((math.cos(2 * math.pi * q / 12) * ra, math.sin(2 * math.pi * q / 12) * rb, 0.585))
                 for q in range(12)]
         pcs.append(Piece("wrap_ring_" + side, "L5_Ozdoby", "metal", "copper", side + "LowerArm",
                          rows=G.tube_rows(ring, 0.016, 4), closed=True, uvmode="norm", inside=cc + Z * 0.585,
                          share="wrap_ring"))
         o = Vector((sx, -0.35, 0)).normalized()
-        pc = cc + Z * 0.32 + o * 0.245
+        pc = cc + Z * 0.32 + o * (0.245 if not v3() else 0.212)
         v, f = G.prism([(-0.07, -0.11), (0.07, -0.11), (0.075, 0.0), (0.07, 0.11), (-0.07, 0.11), (-0.075, 0.0)],
                        0.022, pc, G.mat_look(o), dome=0.008)
         pcs.append(Piece("wrap_plate_" + side, "L5_Ozdoby", "iron", "iron_rune", side + "LowerArm", verts=v, faces=f,
                          inside=pc))
+        if v3():
+            pcs += wrap_end(side, sx, cc, WR)
         # the arm ring above the elbow (over the sleeve)
         z = 0.94
         sc_ = sleeve_centre(sx, z)
@@ -1308,6 +1624,35 @@ def wraps():
         pcs.append(Piece("arm_ring_" + side, "L5_Ozdoby", "iron", "iron_twist", side + "UpperArm",
                          rows=G.tube_rows(ring, 0.022, 5), closed=True, uvmode="norm", inside=sc_,
                          share="arm_ring"))
+    return pcs
+
+
+def wrap_end(side, sx, cc, WR):
+    """v3: the wrap's loose end: a flat leather strip ~0.2 long slipping out at the top on the back-outer side and
+    hanging down off the wrap, a copper ring near its tip."""
+    pcs = []
+    t = math.radians(28.0 if sx > 0 else 152.0)  # outer side, a little to the back (+y)
+    o = Vector((math.cos(t), math.sin(t), 0))
+    a, b = WR[0.48]
+    r0 = math.hypot(a * o.x, b * o.y) + 0.006
+    root = cc + Z * 0.52 + o * r0
+    side_v = Z.cross(o).normalized()
+    pts = [root, root + o * 0.022 - Z * 0.07, root + o * 0.045 - Z * 0.14, root + o * 0.058 - Z * 0.21]
+    wds = [0.034, 0.036, 0.033, 0.026]
+    rows = []
+    for q, w in zip(pts, wds):
+        rows.append([q + side_v * (math.cos(2 * math.pi * i / 4) * w) + o * (math.sin(2 * math.pi * i / 4) * 0.007)
+                     for i in range(4)])
+    pcs.append(Piece("wrap_end_" + side, "L5_Ozdoby", "leather", "wrap_end", side + "LowerArm", rows=rows,
+                     closed=True, uvmode="norm", caps=(None, pts[-1] - Z * 0.012), inside=pts[1], share="wrap_end"))
+    rc = pts[2] - Z * 0.02
+    d = (pts[3] - pts[2]).normalized()
+    u = (side_v - d * side_v.dot(d)).normalized()
+    v = d.cross(u).normalized()
+    ring = [rc + u * (math.cos(2 * math.pi * q / 6) * 0.046) + v * (math.sin(2 * math.pi * q / 6) * 0.020)
+            for q in range(6)]
+    pcs.append(Piece("wrap_end_ring_" + side, "L5_Ozdoby", "metal", "copper", side + "LowerArm",
+                     rows=G.tube_rows(ring, 0.010, 3), closed=True, uvmode="norm", inside=rc, share="wrap_end_ring"))
     return pcs
 
 
@@ -1610,6 +1955,8 @@ def outfit(variant, body):
     pcs += wr
     sleeves = [p for p in pcs if p.name.startswith("sleeve_")]
     trunk = lam + tas + [bl[0]]
+    if v3():  # v3: the flared skirt hem is under the cloak too
+        trunk = trunk + [al["tunic_skirt"]]
     outer, orows, owt = cloak(trunk + sleeves, trunk)
     # the cloak's lining lies 0.032 inside it: test the lining's points (shifted in) and move the pair out
     odir = lambda q: Vector((q.x, q.y - 0.03, 0)).normalized()  # noqa: E731
@@ -1641,14 +1988,17 @@ TITLES = {
     "v1b": "Najemnik Polnocy v1b - caly plaszcz z wilczej skory, lamelka z zelaznych plytek, czaszka wilka",
     "v2": "Najemnik Polnocy v2 - v1a + futro z dlugich pasm (jasniejsze konce), postawiona kryza za glowa, czaszka "
           "wilka z oczodolami, wilczy znak na plecach plaszcza",
+    "v3": "Najemnik Polnocy v3 - futro z duzych kep (cieple, jasne konce), leb wilczej skory z uszami za glowa, "
+          "duzy rdzawy znak wilka, kaftan w ksztalcie A, 5 fald i bloto na plaszczu, skosne owijacze z koncem",
 }
 
 LAYER_NAMES = {"L1_Spodnia": "tunika (rdzawa welna) z krajka, rekawy, spodnie (welna)",
                "L2_Lamelka": "lamelka: 6 rzedow plytek wiazanych sznurem + 6 nabiodrkow lamelkowych",
-               "L3_Plaszcz": "plaszcz (welna z krajka / wilcza skora) + futrzana narzutka i kolnierz",
+               "L3_Plaszcz": "plaszcz (welna z krajka / wilcza skora) + futrzana narzutka i kolnierz; v3: leb wilczej "
+                             "skory z uszami na kolnierzu z tylu",
                "L4_Pas": "pas (skora) z zelazna klamra i runicznymi okuciami, pleciony rzemien, toporek, noz w pochwie",
-               "L5_Ozdoby": "zapinka - czaszka wilka (kosc) na zelaznej tarczy, naszyjnik z klow, owijacze przedramion, "
-                            "zelazne naramienniki skrecane",
+               "L5_Ozdoby": "zapinka - czaszka wilka (kosc) na zelaznej tarczy, naszyjnik z klow, owijacze przedramion "
+                            "(v3: skosne pasy, luzny koniec z miedzianym pierscieniem), zelazne naramienniki skrecane",
                "L6_Buty": "buty (skora), futrzane onuce, krzyzowane rzemienie"}
 
 def build_variant(variant, templates, out, render=True, fast=False, check=True):
@@ -1760,17 +2110,49 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         print(f"[{variant}] clipping by group", result["clip_groups"])
         result["clip_pieces"] = {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in
                                  sorted(result_clip.items(), key=lambda kv: -kv[1])}
+    if render and os.environ.get("NP_QUICK"):  # quick look while iterating: the close-ups and the player camera
+        K.setup_scene((340, 500), 28)
+        K.crystal_light()
+        K.set_pose(body, "rest")
+        result["close"] = K.closeup_render(out, f"{variant}_zblizenie.png")
+        result["close_back"] = K.closeup_render(out, f"{variant}_zblizenie_tyl.png", yaw=180.0 + 30.0)
+        result["close_top"] = closeup_above(out, f"{variant}_zblizenie_gora.png")
+        result["player"] = K.player_render(body, out, f"{variant}_kamera_gracza.png", 160.0,
+                                           "kamera gracza: zza plecow, 35 st., 35 studow, chod")
+        return result
     if render:
         result["sheet"] = K.sheet_render(body, out, f"{variant}_widoki.png", TITLES[variant])
         if os.environ.get("NP_SHEET_ONLY"):  # quick look while iterating
             return result
         result["close"] = K.closeup_render(out, f"{variant}_zblizenie.png")
+        if v3():
+            result["close_back"] = K.closeup_render(out, f"{variant}_zblizenie_tyl.png", yaw=180.0 + 30.0)
+            result["close_top"] = closeup_above(out, f"{variant}_zblizenie_gora.png")
         result["player"] = K.player_render(body, out, f"{variant}_kamera_gracza.png", 160.0,
                                            "kamera gracza: zza plecow, 35 st., 35 studow, chod")
         result["player_front"] = K.player_render(body, out, f"{variant}_kamera_przod.png", -30.0,
                                                  "kamera gracza: z przodu, 35 st., 35 studow, chod")
         result["roblox"] = K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
     return result
+
+
+def closeup_above(out, name, yaw=200.0, pitch=35.0, dist=7.5):
+    """v3: a close-up from the player camera's direction (behind, 35 degrees above): the back's signature
+    (the pelt's head and ears, the emblem, the cloak's folds and mud) seen the way the player sees it, larger."""
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = 900, 1000
+    sc.cycles.samples = 32
+    cam = sc.camera
+    cam.data.type = "PERSP"
+    cam.data.lens = 50
+    tgt = Vector((0, 0.2, 0.75))
+    y, p_ = math.radians(yaw), math.radians(pitch)
+    d = Vector((math.sin(y) * math.cos(p_), -math.cos(y) * math.cos(p_), math.sin(p_)))
+    cam.location = tgt + d * dist
+    cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+    path = os.path.join(out, name)
+    K.render_to(path + ".tmp.png").save(path)
+    return path
 
 
 def clip_groups(report):
@@ -1796,7 +2178,7 @@ def trunk_widths(objs):
     """v3: the front silhouette without the arms (vertices mostly skinned to an arm or a hand are skipped): barki
     1.30-1.75, talia 0.40-0.60, dol below -1.6 (studs)."""
     dg = bpy.context.evaluated_depsgraph_get()
-    bands = {"barki": (1.30, 1.75), "talia": (0.40, 0.60), "dol": (-2.2, -1.6)}
+    bands = {"barki": (1.30, 1.75), "talia": (0.40, 0.60), "dol": (-2.2, -1.6), "dol_nabiodrkow": (-0.62, -0.30)}
     wmax = {k: 0.0 for k in bands}
     for ob in objs:
         arm_groups = {g.index for g in ob.vertex_groups if "Arm" in g.name or "Hand" in g.name}
@@ -1824,7 +2206,8 @@ def measurements(variant, r):
         "limity": {"stroj": 11700, "warstwa": 4000},
         "w_limicie": r["total"] <= 11700 and max(r["tris"].values()) <= 4000,
         "warstwy": LAYER_NAMES,
-        "materialy": {"futro wilcze (narzutka, kolnierz, onuce)": [FUR_UNDER] + [f[1] for f in FUR_FAMS],
+        "materialy": {"futro wilcze (narzutka, kolnierz, onuce)": ([FUR3_ROOT] + [m[0] for m in FUR3_MIDS] + [FUR3_TIP])
+                      if v3() else [FUR_UNDER] + [f[1] for f in FUR_FAMS],
                       "welna (tunika rdzawa, plaszcz, spodnie)": [RUST, WOOL, TROUSERS],
                       "skora (lamelka, pasy, owijacze, buty, pochwa)": [LAM, LEATHER, LEATHER_M],
                       "zelazo (klamra, okucia runiczne, tarcza zapinki, glowica toporka)": IRON,
@@ -1838,12 +2221,17 @@ def measurements(variant, r):
                       "owijacze przedramion z runicznymi plytkami i miedzianym pierscieniem": 2,
                       "skrecane zelazne naramienniki": 2, "kosmyki futra (narzutka + kolnierz)":
                           count(("mantle_lock", "collar_tuft")),
-                      "krzyzowane rzemienie onuc": count(("garter_",))},
+                      "krzyzowane rzemienie onuc": count(("garter_",)),
+                      "leb wilczej skory na kolnierzu z uszami (v3)": count(("pelt_head",)),
+                      "uszy wilka (v3)": count(("pelt_ear",)),
+                      "luzne konce owijaczy z miedzianym pierscieniem (v3)": count(("wrap_end_ring",))},
         "tekstury": {"atlas": f"1024 ({variant}_atlas.png)", "normal": f"1024 ({variant}_normal.png)",
                      "mr": f"512 ({variant}_mr.png)", "emisja": "brak (Roblox: tylko kolor, normal, MR)",
                      "wykorzystanie_atlasu": r.get("atlas_use")},
         "szerokosci_studs": r["widths"],
         "szerokosci_bez_rak_studs": r.get("widths_trunk"),
+        "szerokosci_uwaga": "bez rak: talia z 0.40-0.60 (pas), dol_nabiodrkow z -0.62..-0.30 (dol nabiodrkow i "
+                            "tuniki, ksztalt A), dol z -2.2..-1.6 (onuce, nie kaftan)",
         "materialy_na_warstwe": 1,
         "gestosc_tekseli_px_na_stud": round(r["density"], 1),
         "przebicia": {"metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 "
@@ -1860,7 +2248,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
