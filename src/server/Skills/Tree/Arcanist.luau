@@ -25,7 +25,7 @@ local Burn = require(Shared.Logic.Burn)
 local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 local TreeArcanist = require(Shared.Logic.TreeArcanist)
-local TreeHooks = require(script.Parent)
+local TreeHooks: any -- Skills/Tree (set in init; requiring it here at load would be a cycle)
 
 local ID = "arcanist"
 local CHARGES = SkillData.ARCANE_CHARGES
@@ -276,6 +276,7 @@ end
 
 function Arcanist.init(bound: any)
 	services = bound
+	TreeHooks = require(script.Parent) :: any
 	-- Last Drop: no mana regeneration in combat
 	services.Resource.SetManaRegenBlock(function(player: Player): boolean
 		return hook(player, "lastDrop") > 0
@@ -630,7 +631,7 @@ function Arcanist.damageMul(ctx: any, entity: any, opts: { [string]: any }): num
 end
 
 -- The Torrent's tick n (a main beam hit): Split, Fuel, Decay, Torrent's Gift and Echo's count.
-local function torrentTick(ctx: any, entity: any, hit: TreeHooks.Hit)
+local function torrentTick(ctx: any, entity: any, hit: any)
 	local player = ctx.player
 	local s = st(player)
 	local n = (torrentTicks[ctx] or 0) + 1
@@ -686,7 +687,7 @@ local function torrentTick(ctx: any, entity: any, hit: TreeHooks.Hit)
 	end
 end
 
-function Arcanist.onSpellHit(ctx: any, entity: any, hit: TreeHooks.Hit, opts: { [string]: any })
+function Arcanist.onSpellHit(ctx: any, entity: any, hit: any, opts: { [string]: any })
 	if opts.tree == ID then
 		return
 	end
