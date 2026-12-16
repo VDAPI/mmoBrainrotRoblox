@@ -1903,6 +1903,10 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 			Library.shockwave(at, radius, Color3.fromHex("#F2E85A"), 0.35, simple)
 			Library.burst(at, 3, Color3.fromHex("#F2E85A"), nil, simple)
 		end
+	elseif v == "allyLeap" then
+		-- Cleric A (pakiet H, Leap to the Wounded): a ring and a flash where the caster lands by the ally
+		Library.ringWave(at, 3, color, { simple = simple })
+		Library.burst(at, 4, color, nil, simple)
 	elseif v == "pull" then
 		if not sgExtra("pull", skill, entry, data, at, radius, color, simple) then
 			Library.shockwave(at, radius, color, 0.35, simple)

@@ -82,6 +82,7 @@ for _, key in
 		"dash", -- pakiet M2 (planned): Leap Back
 		"holdCast", -- pakiet J2 (planned): Reversed Die
 		"pierceMarked", -- Kapłan A (B)
+		"strikeCount",
 		"effect",
 		"selfEffect",
 		"allyEffect",

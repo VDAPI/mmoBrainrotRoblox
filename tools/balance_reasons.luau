@@ -6249,6 +6249,12 @@ return {
 				why = "drzewka/kaplan J: SPEC risk 3, misfortune misses of a player on a player at most 25%",
 			},
 		},
+		["Skills/init:FRONTLINE*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan H: Healer Frontline road (Sacrifice keeps 10% HP; Leap to the Wounded lands 2 studs before the ally; Poured Light 15 studs)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",

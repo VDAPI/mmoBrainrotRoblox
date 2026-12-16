@@ -26,6 +26,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.UI.Device)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
+local Frontline = require(ReplicatedStorage.Shared.Logic.Frontline)
 local Hammer = require(ReplicatedStorage.Shared.Logic.Hammer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
@@ -331,7 +332,13 @@ function SkillController.Cast(skillId: string, aimOverride: Vector3?)
 	local facing: Vector3? = nil
 	if skill.target == "enemy" then
 		local model, enemy, ally = selection()
-		local nearest = if enemy then nil else TargetController.FindNearest((skill.range or 10) + 4, false, false)
+		-- Cleric A (pakiet H, Leap to the Wounded): a skill with allyLeap goes to a selected allied player
+		local _, bp =
+			Paths.effectiveFor(me(), skill.id, Paths.weaponTypesOf(me().equipment), math.max(1, rankOf(skill)))
+		local leap = ally and bp.allyLeap ~= nil and model ~= nil and model:GetAttribute("CharName") ~= nil
+		local nearest = if enemy or leap
+			then nil
+			else TargetController.FindNearest((skill.range or 10) + 4, false, false)
 		local pick = SkillAim.onEnemy({
 			kind = skill.type,
 			mode = skill.target,
@@ -844,6 +851,17 @@ function SkillController.Usable(skillId: string): (boolean, boolean, boolean)
 	local cost = SkillController.Cost(skillId)
 	local current = if skill.resource then State.Get({ "character", skill.resource }) or 0 else math.huge
 	local enoughResource = current >= cost
+	if not enoughResource and skill.resource == "mana" then
+		-- Cleric A (pakiet H, Sacrifice): the hpCost hook pays a missing mana cost with HP, as the server does
+		local perMana = (Paths.passiveTotals(c, Paths.weaponTypesOf(c.equipment)).hooks or {})[Frontline.HOOKS.hpCost]
+		enoughResource = Frontline.hpPay(
+			cost,
+			current,
+			State.Get({ "character", "hp" }) or 0,
+			State.Get({ "derived", "values", "maxHp" }) or 0,
+			perMana or 0
+		) ~= nil
+	end
 	local inRange = skill.target ~= "enemy" or SkillController.TargetDistance() <= (def.range or 10) + 2
 	-- S143: a base skill with its own weapon (Shield Bash: a shield) too
 	local pathOk = (skill.path == nil and skill.weapon == nil)

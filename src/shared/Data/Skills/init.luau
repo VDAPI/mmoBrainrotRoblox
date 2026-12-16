@@ -149,6 +149,12 @@ return table.freeze({
 		cursedTick = 1,
 		cursedHold = 2,
 	}),
+	-- Cleric A (Healer, Frontline road, pakiet H, Logic/Frontline). hpCost hook (HP per mana point, Sacrifice): a cast
+	-- the caster's mana cannot pay costs cost x hook HP instead, never taking HP below `hpFloor` % of max HP. The
+	-- allyLeap breakpoint ({ range, pct }) lands `leapGap` studs before the ally. damageHealsParty hook (%, Poured
+	-- Light): that share of every hit the player deals heals the wounded allies within `partyRadius` (the caster never),
+	-- split evenly between them.
+	FRONTLINE = table.freeze({ hpFloor = 10, leapGap = 2, partyRadius = 15 }),
 	-- S141 (DESIGN-18 §6.1): the ice school's chill (Logic/Chill). With Winter's Grip (hook chillFreeze = the freeze's
 	-- seconds) every main ice hit of the player on a slowed, not frozen enemy adds a stack to the player's chill counter
 	-- on it (one entry per target, StatusEffectService skillId `key`, refreshed for `counter` s); at `threshold` stacks
