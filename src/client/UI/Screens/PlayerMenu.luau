@@ -3,6 +3,12 @@
 -- class. Below: the entries of Logic/Social.menuEntries in their fixed order; an entry unavailable right now stays,
 -- greyed out, with one line saying why. On a PC it opens at the mouse (kept inside the screen); on a touch screen it is
 -- a bottom sheet with large buttons. Lives in an unscaled ScreenGui (PartyController), so pixels are screen pixels.
+-- HUD R02 modal (P3, art/zespol/hud/modal "menu gracza w trzech piętrach"): the header; then the four quick actions as
+-- tiles with icons (Szepnij, Grupa, Handel, Pojedynek; Logic/Social.menuEntries keeps deciding which exist and why
+-- one is greyed, a greyed tile's reason in one line under the tiles); the rest as rows of 40 (touch 50) with a cream
+-- icon and a greyed row's reason in the same row; "Ignoruj" and "Zgłoś" apart at the bottom under a rule, red. Labels
+-- at most 18 characters (hud.modal.quick.*, hud.modal.menu.followStop). Icons from the hudicons atlas once uploaded
+-- (UiArt.hudIcon), a glyph until then.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -10,7 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local Button = require(script.Parent.Parent.Components.Button)
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -20,10 +26,12 @@ local PvpDot = require(script.Parent.Parent.Components.PvpDot)
 local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
 local Social = require(ReplicatedStorage.Shared.Logic.Social)
 local Text = require(script.Parent.Parent.Text)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local Wood = require(script.Parent.Parent.Wood)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -36,9 +44,9 @@ export type Props = {
 	OnAction: (id: string, target: Player) -> (),
 }
 
-local PC_WIDTH = 260
+local PC_WIDTH = 300
 local SHEET_MAX_WIDTH = 520
-local ROW_PC = 38
+local ROW_PC = 40 -- HUD R02: 40 on PC (was 38, under the PC minimum)
 local ROW_TOUCH = Theme.Size.MinTouch + 6
 -- Owner 2026-12-13 ("zeby tu pokazywało tez avatar i ramke"): the header starts with the target's portrait, their
 -- Roblox head shot inside the portrait frame they wear (player attribute CosmeticFrame, CosmeticService).
@@ -48,6 +56,35 @@ local HEADER = TILE + 2 * REACH
 local TEXT_X = HEADER + 6 -- the name and level start right of the portrait
 local LINE = Theme.TextSize.Small + 4 -- one line of a reason
 local PAD = 8 -- the menu's inner padding on each side
+local GAP = 6 -- between the menu's floors
+local QUICK_H = 62 -- a quick tile (its icon over its label)
+local ICON = 20 -- a row's icon
+local RULE = 9 -- the rule over "Ignoruj" / "Zgłoś" with its room
+
+-- HUD R02: the quick tiles (Social.menuEntries order), the bottom pair, and every entry's icon (hudicons name, glyph until then).
+local QUICK_LABEL: { [string]: string } = {
+	whisper = "hud.modal.quick.whisper",
+	party = "hud.modal.quick.party",
+	trade = "hud.modal.quick.trade",
+	duel = "hud.modal.quick.duel",
+}
+local BOTTOM: { [string]: boolean } = { ignore = true, report = true }
+local ICONS: { [string]: { icon: string, glyph: string } } = {
+	whisper = { icon = "chat", glyph = "≡" },
+	party = { icon = "party", glyph = "◉" },
+	trade = { icon = "inventory", glyph = "⇄" },
+	duel = { icon = "pvp", glyph = "▲" },
+	mail = { icon = "mail", glyph = "□" },
+	arena = { icon = "arena", glyph = "◎" },
+	guild = { icon = "guild", glyph = "❖" },
+	profile = { icon = "character", glyph = "●" },
+	friend = { icon = "friends", glyph = "♥" },
+	follow = { icon = "map", glyph = "→" },
+	ignore = { icon = "st_locked", glyph = "×" },
+	report = { icon = "st_info", glyph = "※" },
+}
+-- Labels over 18 characters get a shorter one here (UI-ZASADY: a button's label at most 18).
+local SHORT: { [string]: string } = { ["social.menu.followStop"] = "hud.modal.menu.followStop" }
 
 local function escape(text: string): string
 	return (string.gsub(text, "[<>&]", { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;" }))
@@ -61,45 +98,77 @@ local function viewport(): Vector2
 	return size - GuiService:GetGuiInset()
 end
 
--- Owner 2026-12-13 ("ramka na dole buguje sie"): the menu, its list and every row used AutomaticSize, and Roblox did
--- not grow them again for a wrapped reason line ("Gracz należy już do gildii."), so the last button hung below the
--- paper. Every height is now computed here from the content and set explicitly.
+-- Owner 2026-12-13 ("ramka na dole buguje sie"): every height is computed here from the content and set explicitly
+-- (AutomaticSize did not grow again for a wrapped reason line).
 
--- Height of a reason line: one line, or two when the measured text is wider than the row.
-local function reasonHeight(use: Fusion.Use, key: string, width: number): number
-	local text = Text.get(use, key)
-	local lines = if TextMeasure.width(use, text, Theme.Fonts.Body, Theme.TextSize.Small) > width then 2 else 1
-	return lines * LINE
-end
+type Floors = { quick: { Social.MenuEntry }, list: { Social.MenuEntry }, bottom: { Social.MenuEntry } }
 
--- Height of one entry: its button and, when it is greyed out, the reason line under it.
-local function entryHeight(use: Fusion.Use, e: Social.MenuEntry, row: number, width: number): number
-	if e.reasonKey then
-		return row + 2 + reasonHeight(use, e.reasonKey, width)
-	end
-	return row
-end
-
--- Height of the whole list (rows plus the 4 px gaps between them).
-local function listHeight(use: Fusion.Use, entries: { Social.MenuEntry }, row: number, width: number): number
-	local list = 0
-	for i, e in entries do
-		list += entryHeight(use, e, row, width)
-		if i > 1 then
-			list += 4
+-- The entries split into the three floors, each in Social.menuEntries' order.
+local function floorsOf(entries: { Social.MenuEntry }): Floors
+	local out: Floors = { quick = {}, list = {}, bottom = {} }
+	for _, e in entries do
+		if QUICK_LABEL[e.id] then
+			table.insert(out.quick, e)
+		elseif BOTTOM[e.id] then
+			table.insert(out.bottom, e)
+		else
+			table.insert(out.list, e)
 		end
 	end
-	return list
+	return out
 end
 
--- The list scrolls past 60% of the screen.
+local function labelOf(e: Social.MenuEntry): string
+	return SHORT[e.labelKey] or e.labelKey
+end
+
+-- The quick tiles' reason line: the first greyed tile's label and reason ("Pojedynek: nie tutaj").
+local function quickReason(use: Fusion.Use, quick: { Social.MenuEntry }): string?
+	for _, e in quick do
+		if e.reasonKey then
+			return `{Text.get(use, QUICK_LABEL[e.id])}: {Text.get(use, e.reasonKey)}`
+		end
+	end
+	return nil
+end
+
+-- Height of a reason line: one line, or two when the measured text is wider than its room.
+local function reasonLines(use: Fusion.Use, text: string, width: number, size: number): number
+	return if TextMeasure.width(use, text, Theme.Fonts.Body, size) > width then 2 else 1
+end
+
+-- The heights of the floors: the tiles (with their reason line), the list, the bottom pair (with its rule).
+local function floorHeights(use: Fusion.Use, floors: Floors, row: number, width: number): (number, number, number)
+	local quick = 0
+	if #floors.quick > 0 then
+		quick = QUICK_H
+		local reason = quickReason(use, floors.quick)
+		if reason then
+			quick += 2 + reasonLines(use, reason, width, Theme.TextSize.Small) * LINE
+		end
+	end
+	local list = 0
+	for i in floors.list do
+		list += row + (if i > 1 then 4 else 0)
+	end
+	local bottom = if #floors.bottom > 0 then RULE + row else 0
+	return quick, list, bottom
+end
+
+-- The list scrolls past 45% of the screen (the tiles and the bottom pair stay).
 local function listCap(screenY: number): number
-	return math.max(200, screenY * 0.6)
+	return math.max(120, screenY * 0.45)
 end
 
--- Height of the open menu: padding, header, the gap and the (capped) list.
-local function menuHeight(list: number, screenY: number): number
-	return 2 * PAD + HEADER + 6 + math.min(list, listCap(screenY))
+-- Height of the open menu: padding, header and the floors with the gaps between them.
+local function menuHeight(quick: number, list: number, bottom: number, screenY: number): number
+	local h = 2 * PAD + HEADER
+	for _, part in { quick, math.min(list, listCap(screenY)), bottom } do
+		if part > 0 then
+			h += GAP + part
+		end
+	end
+	return h
 end
 
 -- Character name, guild tag, level, class and PvP state from the target's character attributes.
@@ -152,9 +221,9 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 		return if target then headOf(target) else nil
 	end)
 
-	local entries = scope:Computed(function(use): { Social.MenuEntry }
+	local floors = scope:Computed(function(use): Floors
 		local target = use(props.Target)
-		return if target then Social.menuEntries(props.Context(use, target)) else {}
+		return floorsOf(if target then Social.menuEntries(props.Context(use, target)) else {})
 	end)
 
 	local width = scope:Computed(function(use): number
@@ -169,65 +238,176 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 		return if use(props.Touch) then ROW_TOUCH else ROW_PC
 	end)
 
-	-- The text width inside the menu (the padding and the scroll bar off).
+	-- The width inside the menu (the padding and the scroll bar off).
 	local inner = scope:Computed(function(use): number
 		return use(width) - 2 * PAD - 4
 	end)
 
-	local list = scope:Computed(function(use): number
-		return listHeight(use, use(entries), use(rowHeight), use(inner))
+	local heights = scope:Computed(function(use): { quick: number, list: number, bottom: number }
+		local quick, list, bottom = floorHeights(use, use(floors), use(rowHeight), use(inner))
+		return { quick = quick, list = list, bottom = bottom }
 	end)
 
-	local rows = scope:Computed(function(use, s: Scope): { Instance }
-		local touch = use(props.Touch)
-		local height = use(rowHeight)
-		local room = use(inner)
-		local out = {}
-		for i, e in use(entries) do
-			local children: { Instance } = {
-				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
-				Button(s, {
-					LayoutOrder = 1,
-					Size = UDim2.new(1, 0, 0, height),
-					TextSize = if touch then Theme.TextSize.Body else Theme.TextSize.Small,
-					Variant = if e.id == "ignore" and e.labelKey == "social.menu.ignore" then "danger" else "secondary",
-					Text = Text.T(s, e.labelKey),
-					Disabled = not e.enabled,
-					OnClick = function()
-						local target = Fusion.peek(props.Target)
-						props.Target:set(nil)
-						if target and target.Parent == Players then
-							props.OnAction(e.id, target)
-						end
-					end,
+	local function run(e: Social.MenuEntry)
+		local target = Fusion.peek(props.Target)
+		props.Target:set(nil)
+		if target and target.Parent == Players then
+			props.OnAction(e.id, target)
+		end
+	end
+
+	-- The entry's icon (cream; red for the bottom pair), greyed with its entry.
+	local function icon(
+		s: Scope,
+		e: Social.MenuEntry,
+		side: number,
+		color: Color3,
+		props2: { [string]: any }?
+	): Instance
+		local art = ICONS[e.id] or { icon = "more", glyph = "•" }
+		local spec: any = {
+			Name = "Icon",
+			Key = UiArt.hudIcon(art.icon),
+			Glyph = art.glyph,
+			GlyphColor = color,
+			Disabled = not e.enabled,
+			Size = UDim2.fromOffset(side, side),
+			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = side - 2 },
+		}
+		local extra: { [string]: any } = props2 or {}
+		for key, value in extra do
+			spec[key] = value
+		end
+		return ArtIcon(s, spec)
+	end
+
+	-- A pressable face of the menu (a tile, a row): stone-dark, a brass hairline, greyed when the entry is off.
+	local function face(s: Scope, e: Social.MenuEntry, size: UDim2, order: number, danger: boolean, children: { any })
+		local off = not e.enabled
+		return s:New("TextButton")({
+			Name = e.id,
+			LayoutOrder = order,
+			Size = size,
+			AutoButtonColor = not off,
+			Active = not off,
+			BackgroundColor3 = Theme.Paper.Raised,
+			BackgroundTransparency = if off then 0.5 else 0,
+			Text = "",
+			[OnEvent("Activated")] = function()
+				if not off then
+					run(e)
+				end
+			end,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = if danger then Wood.Tokens.DangerEdge else Wood.Tokens.BrassMid,
+					Thickness = 1,
+					Transparency = if off then 0.7 else 0.3,
 				}),
-			}
-			if e.reasonKey then
-				table.insert(
-					children,
-					s:New("TextLabel")({
-						LayoutOrder = 2,
-						Size = UDim2.new(1, 0, 0, reasonHeight(use, e.reasonKey, room)),
-						BackgroundTransparency = 1,
-						TextWrapped = true,
-						Text = Text.T(s, e.reasonKey),
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.TextMuted,
-						TextXAlignment = Enum.TextXAlignment.Left,
-					})
-				)
-			end
+				children :: any,
+			},
+		})
+	end
+
+	local tiles = scope:Computed(function(use, s: Scope): { Instance }
+		local list = use(floors).quick
+		local touch = use(props.Touch)
+		local out: { Instance } = {}
+		local n = math.max(1, #list)
+		for i, e in list do
+			local ink = if e.enabled then Theme.Paper.Text else Theme.Paper.TextMuted
 			table.insert(
 				out,
-				s:New("Frame")({
-					Name = e.id,
-					LayoutOrder = i,
-					Size = UDim2.new(1, 0, 0, entryHeight(use, e, height, room)),
-					BackgroundTransparency = 1,
-					[Children] = children,
+				face(s, e, UDim2.new(1 / n, -GAP * (n - 1) / n, 0, QUICK_H), i, false, {
+					icon(s, e, 24, Theme.Paper.Heading, {
+						AnchorPoint = Vector2.new(0.5, 0),
+						Position = UDim2.new(0.5, 0, 0, 8),
+					}),
+					s:New("TextLabel")({
+						Name = "Label",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.new(0, 2, 1, -6),
+						Size = UDim2.new(1, -4, 0, 20),
+						BackgroundTransparency = 1,
+						Text = Text.get(use, QUICK_LABEL[e.id]),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = if touch then Theme.TextSize.Small else Theme.TextSize.Caption,
+						TextColor3 = ink,
+					}),
 				})
 			)
+		end
+		return out
+	end)
+
+	-- One list row (or a bottom button): the icon, the label, a greyed row's reason at its right in the same row.
+	local function row(s: Scope, use: Fusion.Use, e: Social.MenuEntry, order: number, size: UDim2, danger: boolean)
+		local touch = use(props.Touch)
+		local labelSize = if touch then Theme.TextSize.Body else Theme.TextSize.Small
+		local label = Text.get(use, labelOf(e))
+		local labelWidth = TextMeasure.width(use, label, Theme.Fonts.BodyBold, labelSize)
+		local ink = if not e.enabled
+			then Theme.Paper.TextMuted
+			elseif danger then Theme.Paper.Danger
+			else Theme.Paper.Text
+		local children: { any } = {
+			icon(s, e, ICON, if danger then Theme.Paper.Danger else Theme.Paper.Heading, {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 8, 0.5, 0),
+			}),
+			s:New("TextLabel")({
+				Name = "Label",
+				Position = UDim2.fromOffset(8 + ICON + 8, 0),
+				Size = UDim2.new(0, labelWidth, 1, 0),
+				BackgroundTransparency = 1,
+				Text = label,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = labelSize,
+				TextColor3 = ink,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+		}
+		if e.reasonKey then
+			local left = 8 + ICON + 8 + labelWidth + 8
+			table.insert(
+				children,
+				s:New("TextLabel")({
+					Name = "Reason",
+					Position = UDim2.fromOffset(left, 0),
+					Size = UDim2.new(1, -(left + 8), 1, 0),
+					BackgroundTransparency = 1,
+					TextWrapped = true,
+					Text = Text.get(use, e.reasonKey),
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Tiny,
+					TextColor3 = Theme.Paper.TextMuted,
+					TextXAlignment = Enum.TextXAlignment.Right,
+				})
+			)
+		end
+		return face(s, e, size, order, danger, children)
+	end
+
+	local rows = scope:Computed(function(use, s: Scope): { Instance }
+		local height = use(rowHeight)
+		local out: { Instance } = {}
+		for i, e in use(floors).list do
+			table.insert(out, row(s, use, e, i, UDim2.new(1, 0, 0, height), false))
+		end
+		return out
+	end)
+
+	local bottom = scope:Computed(function(use, s: Scope): { Instance }
+		local height = use(rowHeight)
+		local list = use(floors).bottom
+		local n = math.max(1, #list)
+		local out: { Instance } = {}
+		for i, e in list do
+			-- "Przestań ignorować" undoes, it is not a danger
+			local danger = e.labelKey ~= "social.menu.unignore"
+			table.insert(out, row(s, use, e, i, UDim2.new(1 / n, -GAP * (n - 1) / n, 0, height), danger))
 		end
 		return out
 	end)
@@ -235,6 +415,11 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 	local shown = scope:Computed(function(use): boolean
 		return use(props.Target) ~= nil
 	end)
+
+	local function total(use: Fusion.Use): number
+		local h = use(heights)
+		return menuHeight(h.quick, h.list, h.bottom, viewport().Y)
+	end
 
 	return scope:New("Frame")({
 		Name = "PlayerMenu",
@@ -248,12 +433,12 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 			local at = use(props.At)
 			local size = viewport()
 			local x = math.clamp(at.X, 8, math.max(8, size.X - PC_WIDTH - 8))
-			local y = math.clamp(at.Y, 8, math.max(8, size.Y - menuHeight(use(list), size.Y) - 8))
+			local y = math.clamp(at.Y, 8, math.max(8, size.Y - total(use) - 8))
 			return UDim2.fromOffset(x, y)
 		end),
 		Size = scope:Computed(function(use): UDim2
 			use(props.Target)
-			return UDim2.fromOffset(use(width), menuHeight(use(list), viewport().Y))
+			return UDim2.fromOffset(use(width), total(use))
 		end),
 		BackgroundColor3 = Theme.Paper.Surface,
 		Visible = shown,
@@ -261,14 +446,14 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 		[Children] = {
 			Motion.popWhen(scope, shown), -- W28: springs open like a window
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-			scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = 1.5 }),
+			scope:New("UIStroke")({ Color = Wood.Tokens.BrassMid, Thickness = 1.5 }),
 			scope:New("UIPadding")({
 				PaddingTop = UDim.new(0, PAD),
 				PaddingBottom = UDim.new(0, PAD),
 				PaddingLeft = UDim.new(0, PAD),
 				PaddingRight = UDim.new(0, PAD),
 			}),
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
 			scope:New("Frame")({
 				Name = "Header",
 				LayoutOrder = 0,
@@ -364,22 +549,105 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 					}),
 				} :: any,
 			}),
+			-- floor 1: the quick tiles and the first greyed tile's reason
+			scope:New("Frame")({
+				Name = "Quick",
+				LayoutOrder = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(heights).quick > 0
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, use(heights).quick)
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("Frame")({
+						Name = "Tiles",
+						Size = UDim2.new(1, 0, 0, QUICK_H),
+						BackgroundTransparency = 1,
+						[Children] = {
+							scope:New("UIListLayout")({
+								FillDirection = Enum.FillDirection.Horizontal,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, GAP),
+							}),
+							tiles :: any,
+						},
+					}),
+					scope:New("TextLabel")({
+						Name = "Reason",
+						Position = UDim2.fromOffset(0, QUICK_H + 2),
+						Size = UDim2.new(1, 0, 1, -(QUICK_H + 2)),
+						BackgroundTransparency = 1,
+						TextWrapped = true,
+						Text = scope:Computed(function(use): string
+							return quickReason(use, use(floors).quick) or ""
+						end),
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.TextMuted,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextYAlignment = Enum.TextYAlignment.Top,
+					}),
+				},
+			}),
+			-- floor 2: the other entries (scrolls past 45% of the screen)
 			scope:New("ScrollingFrame")({
 				Name = "Entries",
-				LayoutOrder = 1,
+				LayoutOrder = 2,
+				Visible = scope:Computed(function(use): boolean
+					return use(heights).list > 0
+				end),
 				Size = scope:Computed(function(use): UDim2
 					use(props.Target)
-					return UDim2.new(1, 0, 0, math.min(use(list), listCap(viewport().Y)))
+					return UDim2.new(1, 0, 0, math.min(use(heights).list, listCap(viewport().Y)))
 				end),
 				CanvasSize = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(0, use(list))
+					return UDim2.fromOffset(0, use(heights).list)
 				end),
 				ScrollBarThickness = 4,
+				ScrollBarImageColor3 = Wood.Tokens.BrassMid,
 				BorderSizePixel = 0,
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 					rows :: any,
+				},
+			}),
+			-- floor 3: "Ignoruj" and "Zgłoś", apart under a rule
+			scope:New("Frame")({
+				Name = "Bottom",
+				LayoutOrder = 3,
+				Visible = scope:Computed(function(use): boolean
+					return use(heights).bottom > 0
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, use(heights).bottom)
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("Frame")({
+						Name = "Rule",
+						Position = UDim2.fromOffset(0, math.floor(RULE / 2) - 1),
+						Size = UDim2.new(1, 0, 0, 1),
+						BackgroundColor3 = Wood.Tokens.BrassMid,
+						BackgroundTransparency = 0.5,
+						BorderSizePixel = 0,
+					}),
+					scope:New("Frame")({
+						Name = "Pair",
+						Position = UDim2.fromOffset(0, RULE),
+						Size = UDim2.new(1, 0, 1, -RULE),
+						BackgroundTransparency = 1,
+						[Children] = {
+							scope:New("UIListLayout")({
+								FillDirection = Enum.FillDirection.Horizontal,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, GAP),
+							}),
+							bottom :: any,
+						},
+					}),
 				},
 			}),
 		},
