@@ -45,3 +45,18 @@ R15 w marmurze: właściciel uznał ją za brzydką (12-12 i 12-15). Zamiast teg
   /mnt/project-files/zespol/pvp/R03/plac/posag_*.png, posagi_razem.png (brąz + marmur), posag_cleric_marble.png.
 - API: `statues.build_statue(cls, material, location, rotation, height=11.0)` (to samo w `heroes`),
   `statues.build_plinth(location, rotation, width, height, name, crest)` → wysokość wierzchu.
+
+## v03 „Krąg Czempionów, gotycki” (`build_c.py`, po krytyku v02a/v02b)
+- Układ v02b (okrągły plac na tarasie z 6 st., mozaika słońca, kolumna z Ogniem Czempionów, 8 posągów w kręgu twarzą
+  do ognia, brama z dwiema wieżami na tablice Hali Sław) + bogactwo v02a, przebrane na gotyk XIV–XV w.
+- Nowe posągi (`heroes.py`) na gotyckich cokołach z imieniem i herbem w kamieniu; brąz i marmur na przemian.
+- Krużganek zamiast gładkiej arkady: kolumny wiązkowe z kapitelami, ostrołuki, fryz z czwórliśćmi i tarczami,
+  pulpitowy dach z łupka, ażurowa balustrada, pinakle, świecące maswerki w tylnej ścianie.
+- Pylony wejścia: kolumienki w narożach, herb w kamieniu, gzyms, mali brązowi rycerze na szczycie; schody z
+  balustradą, latarniami i koszami ognia. Brama: boniowanie, przypory, ostrołukowe okna, machikuły, łupkowe hełmy.
+- Chłodny szary kamień i marmur z ciemnymi szczelinami (AO w shaderze), łupek z fakturą dachówki; ~109 domów
+  szachulcowych wokół, tarasy i mury oporowe. ~128 tys. trójkątów, 25 siatek.
+- `python3 build_c.py [--shots 1,2,3,4] [--samples 40] [--out DIR]`; rendery
+  /mnt/project-files/zespol/pvp/R03/plac/v03_1..4.png (wejście, krąg, posąg wojownika, z góry).
+- Słabe: domy z góry stoją w regularnych rzędach, teren poza tarasem prawie płaski; taras placu od tyłu to gładki
+  ciemny mur; posągi z bliska nadal trochę „gładkie” (zbroja bez grawerunku).
