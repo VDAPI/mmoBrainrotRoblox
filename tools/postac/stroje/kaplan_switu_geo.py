@@ -172,9 +172,11 @@ class Piece:
 # packing
 
 
-def pack(pieces, size=1024, pad=6):
+def pack(pieces, size=1024, pad=6, mode="shelf"):
     """Shelf-packs one rectangle per piece (and per lining, per share key) into the atlas; finds the largest texel
-    density (px per stud) that fits. Sets piece.rect / piece.rect_in = (x, y, w, h) in pixels (y down)."""
+    density (px per stud) that fits. Sets piece.rect / piece.rect_in = (x, y, w, h) in pixels (y down).
+    mode "guillotine" (kaplan v3): free rectangles split after each placement, best area fit, so the small pieces
+    fill the corners a shelf leaves empty (v2 left ~20% of the atlas unused)."""
     items = []
     seen = {}
     for p in pieces:
@@ -196,6 +198,14 @@ def pack(pieces, size=1024, pad=6):
                 w, h = max(8, int(w * st)), max(8, int(h * st))
             boxes.append([p, which, w, h])
         boxes.sort(key=lambda b: -b[3])
+        if mode == "guillotine":
+            orders = (lambda b: -b[3], lambda b: -b[2] * b[3], lambda b: -max(b[2], b[3]), lambda b: -b[2])
+            for key in orders:
+                for rule in (0, 1, 2):
+                    r = guillotine(sorted(boxes, key=key), rule)
+                    if r:
+                        return r
+            return None
         x = y = shelf = 0
         out = []
         for b in boxes:
@@ -211,6 +221,30 @@ def pack(pieces, size=1024, pad=6):
             out.append((p, which, (x + pad, y + pad, w, h)))
             x += w + 2 * pad
             shelf = max(shelf, h + 2 * pad)
+        return out
+
+    def guillotine(boxes, rule=0):
+        free = [(0, 0, size, size)]
+        out = []
+        for p, which, w, h in boxes:
+            W, H = w + 2 * pad, h + 2 * pad
+            best_i, best_s = None, None
+            for i, (fx, fy, fw, fh) in enumerate(free):
+                if W <= fw and H <= fh:
+                    sc = ((fw * fh - W * H, fy, fx) if rule == 0 else (min(fw - W, fh - H), fy, fx) if rule == 1
+                          else (fy, fx))
+                    if best_s is None or sc < best_s:
+                        best_i, best_s = i, sc
+            if best_i is None:
+                return None
+            fx, fy, fw, fh = free.pop(best_i)
+            out.append((p, which, (fx + pad, fy + pad, w, h)))
+            # split along the shorter leftover (keeps the bigger free rectangle whole)
+            if fw - W > fh - H:
+                free += [(fx + W, fy, fw - W, fh), (fx, fy + H, W, fh - H)]
+            else:
+                free += [(fx, fy + H, fw, fh - H), (fx + W, fy, fw - W, H)]
+            free = [r for r in free if r[2] >= 8 and r[3] >= 8]
         return out
 
     lo, hi = 10.0, 400.0

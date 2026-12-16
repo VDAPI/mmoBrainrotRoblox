@@ -131,8 +131,9 @@ def base(cv, col, weave=0.05, mottle=0.07, weave_period=0.035, diag=False, slub=
     cv.img[:] = c[None, None, :] * k[..., None]
 
 
-def fold_shade(cv, fold, amount=0.22, row_v=None):
-    """fold: R x C values (-1 valley .. 1 ridge); mapped along each row by its own length."""
+def fold_shade(cv, fold, amount=0.22, row_v=None, ridge=0.8):
+    """fold: R x C values (-1 valley .. 1 ridge); mapped along each row by its own length. ridge: how much a ridge
+    lightens (kaplan v3: 0.25 on white linen, or the ridges burn out to pure white)."""
     if fold is None:
         return
     F = np.asarray(fold, dtype=np.float32)
@@ -154,7 +155,7 @@ def fold_shade(cv, fold, amount=0.22, row_v=None):
         i0, i1 = np.clip(i0, 0, C - 1), np.clip(i1, 0, C - 1)
     f = (F[j0, i0] * (1 - ti) * (1 - tj) + F[j0, i1] * ti * (1 - tj) + F[j1, i0] * (1 - ti) * tj
          + F[j1, i1] * ti * tj)
-    cv.mul(1 + amount * np.where(f < 0, f * 1.25, f * 0.8))
+    cv.mul(1 + amount * np.where(f < 0, f * 1.25, f * ridge))
 
 
 def stars(cv, density, cols, size=(0.025, 0.06), hem_boost=0.0, hem_h=0.6, avoid_bottom=0.0, avoid_top=0.0,
@@ -511,7 +512,7 @@ def paint_piece(cv, st, fold=None, row_v=None):
         base(cv, st["col"], weave=st.get("weave", 0.05), mottle=st.get("mottle", 0.07),
              weave_period=st.get("weave_period", 0.035), diag=st.get("diag", False), slub=st.get("slub", 0.0))
         if st.get("fold_amount", 0.24) and fold is not None:
-            fold_shade(cv, fold, st.get("fold_amount", 0.24), row_v)
+            fold_shade(cv, fold, st.get("fold_amount", 0.24), row_v, st.get("ridge", 0.8))
         if st.get("gradient"):
             g0, g1 = st["gradient"]
             cv.mul(g0 + (g1 - g0) * np.clip(cv.V, 0, 1))

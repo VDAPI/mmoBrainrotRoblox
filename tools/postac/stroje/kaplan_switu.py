@@ -30,8 +30,13 @@ full sun disc reads from the player's camera behind; v1b's back was a bare robe)
 (chains as painted tubes, fewer segments), shoes fitted round the v3 boot shaft (no clipping), skirts follow the shin
 more (run), a gold cord, brighter flame/straight rays, a larger boss and gold wedges on the enamel, softer AO on the
 white cloth, less road dust, a sun band on the sleeves, a longer alb with a lace hem.
+v3 (default, after the critic's 4.0): the halo reads as a gold sun from the front (16 broad straight rays, shorter,
+light non-metal gold, faint engraving), a domed plate with a thick faceted rim leaning 15 deg; no burnt-out white in
+the colour map (fold ridges, a soft knee, softer AO on linen); an A silhouette (the skirt and the cope flare to ~2.7
+at the hem, the cope narrower at the waist, slimmer sleeves); a sun band round the bicep and a sun lamowka down the
+sleeve to the shoulder (the old elbow band dropped); a guillotine atlas packer (~77% used, stole +48% texels).
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/kaplan_switu.py --templates DIR --out DIR [--variant v1a|v1b|v2]
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/kaplan_switu.py --templates DIR --out DIR [--variant v1a|v1b|v2|v3]
      [--no-render] [--fast]   (prints triangles per layer and the clipping check in rest, walk and run)
 """
 
@@ -67,6 +72,8 @@ K.SLOT_PROPS["enamel"] = (0.28, 0.0, 0.0, 0.0)
 K.SLOT_PROPS["crystal"] = (0.12, 0.0, 0.0, 0.0)
 K.SLOT_PROPS["gem"] = (0.12, 0.0, 0.0, 0.0)
 K.SLOT_PROPS["linen"] = (0.9, 0.0, 0.1, 0.0)
+K.SLOTS.append("halo_ray")
+K.SLOT_PROPS["halo_ray"] = (0.5, 0.0, 0.0, 0.0)  # v3: the halo rays less metallic (light gold from the front)
 
 # palette: white and gold, one cool dusk tone (direction C), warm amber accents
 WHITE = "#E2DBCB"  # alb and robe linen (warm off-white, never pure white)
@@ -100,10 +107,15 @@ SK_N = 2.3
 LOWER = 0.7  # share of the shin in the long skirts below the knee (run: the back foot kicks up)
 
 
+def v3():
+    return VARIANT == "v3"
+
+
 def skirt_at(z):
     zs = SK_Z[::-1]
     a, b, cy, amp = tuple(interp(z, zs, L[::-1]) for L in (SK_A, SK_B, SK_CY, SK_AMP))
-    k = 1.0 + 0.14 * ss(0.20, -2.10, z)  # A-line
+    # A-line; v3: a stronger flare (hem ~2.75 wide) so the figure reads as an A, not a tube
+    k = 1.0 + (0.25 if v3() else 0.14) * ss(0.20, -2.10, z)
     return a * k, b * k, cy, amp
 
 
@@ -234,6 +246,52 @@ def lay_ribbon_glyphs(specs, col=GOLD_T):
                         d.line((x, y + R * 0.4, x + ca * R, y + R * 0.4 + sa * R), fill=g, width=max(1, int(R * 0.12)))
                     d.pieslice((x - R * 0.42, y, x + R * 0.42, y + R * 0.84), 180, 360, fill=g)
         cv.overlay(draw, relief=1.0)
+    return f
+
+
+def lay_sleeve_trim(sv0, sv1, width=0.085, us=(0.25, 0.75), col=GOLD_T):
+    """v3: the upper sleeve's lamowka: a dusk-blue strip down the outer seam (ring U 0.75 on the left sleeve, 0.25 on
+    the right; both are painted, the style is shared) from the bicep band to the shoulder, gold edge lines, small
+    embroidered suns along it (the cuffs' motif)."""
+    def f(cv):
+        g = P.hexf(DUSK)
+        for uc in us:
+            sc = (2 * uc - 1) * cv.half
+            m = (np.abs(cv.su - sc) < width / 2) & (cv.sv > sv0) & (cv.sv < sv1)
+            cv.img = np.where(m[..., None], g[None, None, :] * (0.9 + 0.1 * cv.img.mean(axis=2, keepdims=True)),
+                              cv.img)
+        gl, sh = P.rgb8(P.hexf(col)), P.rgb8(P.hexf(col) * 0.3)
+
+        def draw(d):
+            lw = max(1, int(0.012 * cv.ppu))
+            for uc in us:
+                for side in (-1, 1):
+                    pts = []
+                    for yy in range(0, cv.h, 2):
+                        sv = (1.0 - (yy + 0.5) / cv.h) * cv.H
+                        if sv0 <= sv <= sv1:
+                            su = (2 * uc - 1) * cv.half_at(sv) + side * (width / 2 - 0.012)
+                            pts.append(cv.px(su, sv))
+                    if len(pts) > 1:
+                        d.line(pts, fill=gl, width=lw)
+                n = max(1, int((sv1 - sv0) / 0.13))
+                for k in range(n):
+                    sv = sv0 + (k + 0.5) * (sv1 - sv0) / n
+                    x, y = cv.px((2 * uc - 1) * cv.half_at(sv), sv)
+                    R = width * 0.36 * cv.ppu
+                    P.sun_pts(d, x + 1.5 * P.S, y + 1.5 * P.S, R, 12, sh, core=None)
+                    P.sun_pts(d, x, y, R, 12, gl, core="#FFE9B8", ring=P.rgb8(P.hexf(col) * 0.62))
+        cv.overlay(draw, relief=1.0)
+    return f
+
+
+def lay_highlight_cap(cap=0.90):
+    """v3: no burnt-out white in the colour map: a soft knee on the brightest channel above `cap` (gloss lives in
+    the MR map; the colour keeps only AO, folds and lit edges)."""
+    def f(cv):
+        mx = cv.img.max(axis=2, keepdims=True)
+        k = np.where(mx > cap, (cap + (mx - cap) * 0.3) / np.maximum(mx, 1e-4), 1.0)
+        cv.img = cv.img * k
     return f
 
 
@@ -422,6 +480,25 @@ def styles(variant):
     st["crystal"] = dict(kind="crystal4", foot=0.22)
     st["chain"] = dict(kind="brass", col=BRASS, patina=0.15)
     st["chainlinks"] = dict(kind="brass", col=GOLD_M, patina=0.05, engrave=engrave_links(), density=0.6)
+    if variant == "v3":
+        # (2) white linen: ridges barely lighten, no blown-out white in the colour map
+        for k in ("robe_skirt", "robe_torso", "sleeve", "tunic", "tunic_collar", "alb_skirt", "tunic_cuff", "cope",
+                  "mozzetta", "collar_out"):
+            st[k]["ridge"] = 0.25
+            st[k]["edge_light"] = 0.08
+            st[k]["layers"] = st[k].get("layers", []) + [lay_highlight_cap(0.90)]
+        # (4) the upper sleeve: a sun band round the bicep and a sun lamowka down the outer seam to the shoulder
+        st["sleeve"]["layers"] = st["sleeve"]["layers"][:2] + [
+            lay_band("bottom", 0.11, DUSK, GOLD_T, motif="sun", spacing=0.12, offset=0.98, lines=2, motif_size=0.40),
+            lay_band("bottom", 0.018, GALLOON, GALLOON, motif="dots", motif_col="#7A5C2C", lines=0, spacing=0.05,
+                     offset=1.11),
+            lay_sleeve_trim(1.13, 1.62), lay_highlight_cap(0.90)]
+        # (1) halo rays: a lighter gold, faint engraving (the dark radial lines read as hair strands), lit rims
+        st["gold_ray"] = dict(kind="brass", col="#F0D27E", patina=0.0, engrave=engrave_rays(8, "#C9A24E"),
+                              density=0.4)
+        # (6) the freed atlas space: the stole and the cope's back sun get more texels
+        st["stole"]["density"] = 1.35
+        st["cope"]["density"] = 1.15
     return st
 
 
@@ -529,7 +606,7 @@ def robe():
     for z in zs:
         a, b, cy, amp = skirt_at(z)
         g = interp(z, zs, SK_G[::-1])
-        rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, 37, -90 + g, 270 - g))
+        rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, 33 if v3() else 37, -90 + g, 270 - g))
         cents.append(Vector((0, cy, z)))
         amps.append(amp)
     rows, F = fold_rows(rows, cents, amps, 12, phase=0.4, edge_fade=0.08, closed=False)
@@ -543,15 +620,20 @@ def robe():
         prof = [(0.10, 0.350), (0.24, 0.334), (0.42, 0.312), (0.60, 0.292), (0.76, 0.272), (0.86, 0.274),
                 (1.00, 0.288), (1.16, 0.288), (1.30, 0.278), (1.44, 0.258), (1.55, 0.218), (1.62, 0.14)]
         amps = [0.010, 0.016, 0.018, 0.016, 0.006, 0.016, 0.012, 0.008, 0.0, 0, 0, 0]
+        if v3():  # the upper-arm puff 15% smaller (never under the body's arm + 0.05)
+            prof = [(z, max(0.235, r * (1.0 - 0.15 * ss(0.80, 1.05, z))) if z < 1.5 else r) for z, r in prof]
         c = [Vector((sx * (0.955 - 0.55 * max(0.0, z - 1.37) + 0.05 * ss(0.8, 0.15, z)), 0.0, z)) for z, _ in prof]
-        # the bell flares front-back, not into the hips: x half axis at most 0.235
-        rows = [G.ring(cc, min(r, 0.235 + 0.15 * ss(0.85, 1.1, z)), r * 0.97, 2.1, 12) for cc, (z, r) in zip(c, prof)]
+        # the bell flares front-back, not into the hips: x half axis at most 0.235 (v3: 0.215, the waist shows
+        # between the arm and the robe)
+        xa, xb = (0.215, 0.055) if v3() else (0.235, 0.15)
+        rows = [G.ring(cc, min(r, xa + xb * ss(0.85, 1.1, z)), r * 0.97, 2.1, 12) for cc, (z, r) in zip(c, prof)]
         rows, F = fold_rows(rows, c, amps, 5, phase=1.0 * sx)
         pcs.append(Piece("sleeve_" + side, "L2_Szata", "linen", "sleeve", w_arm(side), rows=rows, closed=True,
                          fold=F, caps=(None, Vector((sx * 0.77, 0, 1.66)))))
         # the turned-back dusk-blue cuff round the bell's mouth
         prof = [(0.07, 0.330), (0.085, 0.372), (0.18, 0.366), (0.27, 0.352), (0.285, 0.330)]
-        rows = [G.ring(Vector((sx * 1.005, 0, z)), r * 0.235 / 0.33 + (0.02 if 0.08 < z < 0.28 else 0.0), r * 0.98,
+        rows = [G.ring(Vector((sx * 1.005, 0, z)), r * xa / 0.33 + (0.02 if 0.08 < z < 0.28 else 0.0)
+                       + (0.012 if v3() else 0.0), r * 0.98,
                        2.1, 12) for z, r in prof]
         pcs.append(Piece("robe_cuff_" + side, "L2_Szata", "velvet", "robe_cuff", side + "LowerArm", rows=rows,
                          closed=True, inside=Vector((sx * 1.005, 0, 0.18))))
@@ -567,7 +649,7 @@ def cope(under_all, under_trunk, hem_back=-1.50):
     out of the arms' swing), widening over the skirt below the hands; dusk-blue lining and border, the sun and its
     rays over the back. Below the hips it is skinned like the skirt (it follows the legs with it)."""
     bvh_all, bvh_trunk = grid_bvh(under_all), grid_bvh(under_trunk)
-    C, R = 23, 12
+    C, R = (21 if v3() else 23), 12  # v3: 2 columns fewer (triangle reserve for the halo's thick rim)
     cy = 0.03
 
     def hull_r(bvh, z, t):
@@ -583,6 +665,8 @@ def cope(under_all, under_trunk, hem_back=-1.50):
         return hull_radius(hits, t)
 
     def xw_of(z):
+        if v3():  # narrower at the waist, flaring with the robe to the hem (an A from behind)
+            return interp(z, [-2.0, -1.0, -0.55, 0.0, 0.8, 1.2, 1.40], [1.16, 0.98, 0.76, 0.66, 0.66, 0.72, 0.84])
         return interp(z, [-2.0, -1.0, -0.55, 0.8, 1.2, 1.40], [0.98, 0.88, 0.72, 0.70, 0.72, 0.84])
 
     rows = []
@@ -618,7 +702,11 @@ def cope(under_all, under_trunk, hem_back=-1.50):
                 above = rows[-1][i]
                 p.y = max(p.y, above.y - 0.012)
                 p.y += 0.06 * (1 - s_) ** 1.5 * max(0.0, math.sin(t))
-            xmax = interp(z, [-2.0, -1.0, -0.55, 0.8, 1.2, 1.40, 1.56], [1.0, 0.9, 0.74, 0.72, 0.74, 0.90, 1.4])
+            if v3():
+                xmax = interp(z, [-2.0, -1.0, -0.55, 0.0, 0.8, 1.2, 1.40, 1.56],
+                              [1.18, 1.0, 0.78, 0.68, 0.68, 0.74, 0.90, 1.4])
+            else:
+                xmax = interp(z, [-2.0, -1.0, -0.55, 0.8, 1.2, 1.40, 1.56], [1.0, 0.9, 0.74, 0.72, 0.74, 0.90, 1.4])
             if abs(p.x) > xmax:
                 p.x = math.copysign(xmax, p.x)
             row.append(p)
@@ -987,10 +1075,12 @@ def bracelets_rings():
 HALO_GLOW = []
 
 
-def sun_plate(C, nrm, up, th0, th1, r_disc, r_out_fn, n_rays, name, layer="L5_Aureola", ray_w=0.55):
+def sun_plate(C, nrm, up, th0, th1, r_disc, r_out_fn, n_rays, name, layer="L5_Aureola", ray_w=0.55, solid=False):
     """A halo plate in the plane through C with normal nrm (towards the camera behind the figure) and `up`:
     th = angle from up (degrees, + to the figure's left). A dusk enamel plate (r_disc, both sides), behind it (head
-    side) a gold star of rays r_out_fn(th, k), a gold ring on the enamel's edge, a gold boss with an amber stone."""
+    side) a gold star of rays r_out_fn(th, k), a gold ring on the enamel's edge, a gold boss with an amber stone.
+    solid (v3): straight, broad-based rays only (no wavy flames: from the front they read as spiky hair), a shallow
+    domed plate and a thick faceted rim (~0.09 stud, a bevelled hoop), so the side view is not a flat plate."""
     nrm = nrm.normalized()
     up = (up - nrm * up.dot(nrm)).normalized()
     side = up.cross(nrm).normalized()  # figure's left (+x) when nrm is +y
@@ -1005,16 +1095,17 @@ def sun_plate(C, nrm, up, th0, th1, r_disc, r_out_fn, n_rays, name, layer="L5_Au
     pcs = []
     # enamel plate: rings / arcs from the centre out
     radii = [0.04, r_disc * 0.35, r_disc * 0.7, r_disc]
+    dome = [0.07, 0.055, 0.03, 0.0] if solid else [0.0] * 4
     cnt = 32 if full else 25
     rows = []
-    for r in radii:
+    for r, dz in zip(radii, dome):
         if full:
-            rows.append([at(r, th0 + 360.0 * i / cnt) for i in range(cnt)])
+            rows.append([at(r, th0 + 360.0 * i / cnt, dz) for i in range(cnt)])
         else:
             rows.append([at(r, th0 + (th1 - th0) * i / (cnt - 1)) for i in range(cnt)])
     pcs.append(Piece(name + "_plate", layer, "enamel", "enamel", "UpperTorso", rows=rows, closed=full,
-                     caps=((C, None) if full else (None, None)),
-                     double={"thick": 0.03, "style": "enamel", "slot": "enamel", "density": 0.5},
+                     caps=((C + nrm * dome[0], None) if full else (None, None)),
+                     double={"thick": 0.045 if solid else 0.03, "style": "enamel", "slot": "enamel", "density": 0.5},
                      inside=C - nrm * 0.2))
     # gold rays: one star outline in the plane's local (x = side, z = up), behind the plate (head side)
     outl = []
@@ -1023,7 +1114,10 @@ def sun_plate(C, nrm, up, th0, th1, r_disc, r_out_fn, n_rays, name, layer="L5_Au
         w = (th1 - th0) / n_rays * ray_w / 2 if not full else 360.0 / n_rays * ray_w / 2
         tip = r_out_fn(th, k)
         r0 = r_disc * 0.92
-        if k % 2 == 0:  # a straight pointed ray
+        if solid:  # a broad straight ray: full width at the root, still 45% wide at 60% of its length
+            pts = [(th - w, r0), (th - w * 0.45, r0 + (tip - r0) * 0.6), (th, tip),
+                   (th + w * 0.45, r0 + (tip - r0) * 0.6), (th + w, r0)]
+        elif k % 2 == 0:  # a straight pointed ray
             pts = [(th - w, r0), (th - w * 0.25, r0 + (tip - r0) * 0.7), (th, tip), (th + w * 0.25, r0 + (tip - r0) * 0.7),
                    (th + w, r0)]
         else:  # a wavy (flame) ray
@@ -1044,20 +1138,21 @@ def sun_plate(C, nrm, up, th0, th1, r_disc, r_out_fn, n_rays, name, layer="L5_Au
     if area < 0:
         outl = outl[::-1]
     rot = Matrix((side, -nrm, up)).transposed()  # local x = side, local -y = nrm (front of the prism), z = up
-    v, f = G.prism(outl, 0.045, C - nrm * 0.035, rot)
-    pcs.append(Piece(name + "_rays", layer, "thread", "gold_ray", "UpperTorso", verts=v, faces=f,
-                     inside=C - nrm * 0.035))
-    # gold ring on the plate's rim (raised on the camera side)
+    v, f = G.prism(outl, 0.06 if solid else 0.045, C - nrm * 0.035, rot)
+    pcs.append(Piece(name + "_rays", layer, "halo_ray" if solid else "thread", "gold_ray", "UpperTorso", verts=v,
+                     faces=f, inside=C - nrm * 0.035))
+    # gold ring on the plate's rim (raised on the camera side); v3: a thick six-sided hoop (faceted = bevelled)
     if full:
-        path = [at(r_disc, th0 + 360.0 * i / 32, 0.01) for i in range(32)]
-        rr = G.tube_rows(path, 0.034, 4, True)
+        nr = 28 if solid else 32
+        path = [at(r_disc, th0 + 360.0 * i / nr, 0.015 if solid else 0.01) for i in range(nr)]
+        rr = G.tube_rows(path, 0.046 if solid else 0.034, 6 if solid else 4, True)
     else:
         path = [at(r_disc, th0 + (th1 - th0) * i / 26, 0.01) for i in range(27)]
         rr = G.tube_rows(path, 0.032, 5, False)
     pcs.append(Piece(name + "_ring", layer, "metal", "gold_plain", "UpperTorso", rows=rr, closed=True, uvmode="norm",
                      inside=C))
     # the boss: a gold dome (half for a half sun) with an amber stone
-    bc = C + nrm * 0.02
+    bc = C + nrm * (0.06 if solid else 0.02)  # v3: on top of the domed plate
     prof = [(0.44 * r_disc, 0.0), (0.43 * r_disc, 0.03), (0.36 * r_disc, 0.07), (0.24 * r_disc, 0.10),
             (0.10 * r_disc, 0.115)]
     if full:
@@ -1084,17 +1179,23 @@ def halo_disc(collar_rows):
     """v1a/v2: a full sun (nimbus) behind the head, its plane leaning back 12 deg, on two gold struts from the
     collar's back. 24 rays: long straight ones and short ones in turn; none in the bottom 70 deg (struts there)."""
     C = Vector((0, 0.80, 2.44))
-    nrm = Vector((0, 1.0, 0.21))
-    up = Vector((0, -0.21, 1.0))
+    lean = 0.27 if v3() else 0.21  # v3: 15 deg back (v2 12 deg)
+    nrm = Vector((0, 1.0, lean))
+    up = Vector((0, -lean, 1.0))
     r_disc = 0.72
+    # v3: shorter rays (the long ones 0.38 past the rim instead of 0.50), broader at the root: a gold sun, not a
+    # hedgehog
+    lng, sht = (1.10, 0.94) if v3() else (1.22, 1.0)
 
     def r_out(th, k):
         a = abs(((th + 180) % 360) - 180)
         if a > 145:
             return r_disc * 0.9
-        long_ = 1.22 if k % 2 == 0 else 1.0
+        long_ = lng if k % 2 == 0 else sht
         return long_ * (1.0 - 0.18 * ss(90, 145, a))
-    pcs = sun_plate(C, nrm, up, -180.0, 180.0, r_disc, r_out, 24, "halo", ray_w=0.7)
+    # v3: 16 broad rays instead of 24 thin ones (24 spikes round the head read as a hedgehog / spiky hair)
+    pcs = sun_plate(C, nrm, up, -180.0, 180.0, r_disc, r_out, 16 if v3() else 24, "halo",
+                    ray_w=0.86 if v3() else 0.7, solid=v3())
     back = max((q for q in collar_rows[-1]), key=lambda q: q.y)
     for sx in (1, -1):
         a = Vector((sx * 0.20, back.y - 0.02, back.z - 0.06))
@@ -1201,7 +1302,7 @@ def outfit(variant, body):
     pcs += bracelets_rings()
     pcs += pendant()
     belt_like = [p for p in sb if p.kind == "grid" and p.name in ("cord_0", "cord_1", "belt")]
-    if variant in ("v1a", "v2"):
+    if variant in ("v1a", "v2", "v3"):
         col, crow = stand_collar(hb, z_top=2.24, flare_a=0.70, flare_b=0.60, lean=0.12, t0=-26.0, t1=206.0)
         pcs += col
         trunk = [p for p in rb + belt_like + col[:1] if p.kind == "grid" and not p.name.startswith(("robe_cuff",
@@ -1233,6 +1334,7 @@ TITLES = {
     "v1a": "Kaplan Switu v1a - pelny nimb slonca za glowa, dluga kapa, stula prosto",
     "v1b": "Kaplan Switu v1b - polslonce wschodzace z barkow, krotki mantolet, stula skrzyzowana",
     "v2": "Kaplan Switu v2 - nimb slonca, dluga kapa, stula prosto (poprawki po v1a)",
+    "v3": "Kaplan Switu v3 - jasne slonce aureoli, sylwetka A, haft rekawow, bez wypalonej bieli",
 }
 
 LAYER_NAMES = {"L1_Alba": "alba (len)", "L2_Szata": "szata wierzchnia (len, podszewka jedwab)",
@@ -1259,9 +1361,12 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         p.dens = sty[p.style].get("density", 1.0)
         if p.kind == "grid" and p.uvmode == "norm" and p.H > 4 * p.W:
             p.dens *= 0.3
-    density = G.pack(pcs, ATLAS)
+    density = G.pack(pcs, ATLAS, mode="guillotine" if variant == "v3" else "shelf")
     print(f"[{variant}] pieces {len(pcs)}  texel density {density:.1f} px/stud")
     albedo, height = K.paint_atlas(pcs, sty, density)
+    if variant == "v3":  # the embroidery light can still push a channel past 1: the same soft knee as the cloth
+        mx = albedo.max(axis=2, keepdims=True)
+        albedo = albedo * np.where(mx > 0.92, (0.92 + (mx - 0.92) * 0.3) / np.maximum(mx, 1e-4), 1.0)
     atlas_img = K.to_image(f"ks_{variant}_albedo", albedo)
     ao_img = bpy.data.images.new(f"ks_{variant}_ao", ATLAS, ATLAS, alpha=False, float_buffer=False)
     ao_img.colorspace_settings.name = "Non-Color"
@@ -1306,7 +1411,10 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         if p.slot in ("linen", "silk") and p.rect is not None:
             x, y, w, h = [int(v) for v in p.rect]
             soft[max(0, y - 4):y + h + 4, max(0, x - 4):x + w + 4] = True
-    shade = np.where(soft, 0.64 + 0.36 * np.clip(aoa, 0, 1) ** 0.8, shade)
+    if variant == "v3":  # softer AO on the linen: no blotchy grey/white patches that read as glare
+        shade = np.where(soft, 0.72 + 0.28 * np.clip(K.blur(aoa, 2.0), 0, 1) ** 0.8, shade)
+    else:
+        shade = np.where(soft, 0.64 + 0.36 * np.clip(aoa, 0, 1) ** 0.8, shade)
     final = albedo * shade[..., None]
     final = final * (1 - K.contact_shadows(pcs, objs, density))[..., None]
     apath = os.path.join(out, f"{variant}_atlas.png")
@@ -1329,8 +1437,11 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         ob.select_set(True)
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", use_selection=True, export_animations=False)
     print(f"[{variant}] GLB {glb} {os.path.getsize(glb) / 1024:.0f} KB")
+    rects = {r_ for p in pcs for r_ in (p.rect, p.rect_in if p.double else None) if r_ is not None}
+    used = sum(r_[2] * r_[3] for r_ in rects)
     result = {"tris": tris, "total": total, "density": density, "pieces": [p.name for p in pcs],
-              "widths": K.silhouette_widths(objs)}
+              "atlas_use": round(used / float(ATLAS * ATLAS), 3),
+              "widths": K.silhouette_widths(objs), "widths_trunk": trunk_widths(objs)}
     if os.path.exists(empath):
         os.remove(empath)
     if check:
@@ -1348,6 +1459,29 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
                                                  "kamera gracza: z przodu, 35 st., 35 studow, chod")
         result["roblox"] = K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
     return result
+
+
+def trunk_widths(objs):
+    """v3: the front silhouette without the arms (vertices mostly skinned to an arm or a hand are skipped): barki
+    1.30-1.75, talia 0.40-0.60, dol below -1.6 (studs)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    bands = {"barki": (1.30, 1.75), "talia": (0.40, 0.60), "dol": (-2.2, -1.6)}
+    wmax = {k: 0.0 for k in bands}
+    for ob in objs:
+        arm_groups = {g.index for g in ob.vertex_groups if "Arm" in g.name or "Hand" in g.name}
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        src = ob.data.vertices
+        for v in me.vertices:
+            w_arm_ = sum(g.weight for g in src[v.index].groups if g.group in arm_groups) if v.index < len(src) else 0
+            if w_arm_ > 0.5:
+                continue
+            q = ev.matrix_world @ v.co
+            for k, (z0, z1) in bands.items():
+                if z0 <= q.z <= z1:
+                    wmax[k] = max(wmax[k], abs(q.x))
+        ev.to_mesh_clear()
+    return {k: round(2 * v, 3) for k, v in wmax.items()}
 
 
 def measurements(variant, r):
@@ -1369,8 +1503,10 @@ def measurements(variant, r):
                       "sprzaczka-slonce + cwieki": 6, "guziki-slonca sandalow": 4},
         "elementy_lancuchow": count(("chain_",)),
         "tekstury": {"atlas": f"1024 ({variant}_atlas.png)", "normal": f"1024 ({variant}_normal.png)",
-                     "mr": f"512 ({variant}_mr.png)", "emisja": "brak (Roblox: tylko kolor, normal, MR)"},
+                     "mr": f"512 ({variant}_mr.png)", "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+                     "wykorzystanie_atlasu": r.get("atlas_use")},
         "szerokosci_studs": r["widths"],
+        "szerokosci_bez_rak_studs": r.get("widths_trunk"),
         "materialy_na_warstwe": 1,
         "gestosc_tekseli_px_na_stud": round(r["density"], 1),
         "przebicia": {"metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 "
@@ -1386,7 +1522,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2")
+    ap.add_argument("--variant", default="v3")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
