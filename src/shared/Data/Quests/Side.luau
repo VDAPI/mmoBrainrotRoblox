@@ -1641,21 +1641,30 @@ side({
 	arc = "ashTombs",
 	pages = 3,
 	objectives = {
-		-- Ezra leads along the main road and up the sand road's cut, away from the courtyards (tests/ashen.spec S107)
-		Talk.escort("tombwarden_ezra", "ashen", KING.x, KING.z, 24, "place.buriedKing", {
-			{ x = 560, z = 10 },
-			{ x = 420, z = -6 },
-			{ x = 290, z = 50 },
-			{ x = 360, z = 215 },
-			{ x = 420, z = 360 },
-			{ x = 490, z = 460 },
-		}),
-		kill(8, "desertMummy", "ashen_dunes"),
+		-- Ezra leads along the main road and up the sand road's cut, away from the courtyards (tests/ashen.spec S107).
+		-- Q-zasadzki (2026-12-16, was "kill 8 desert mummies" after the walk): on the dunes the dead rise out of the
+		-- sand on both sides of the way, two waves; Ezra (the body they go for) has to make it to the king
+		Talk.ambushed(
+			Talk.escort("tombwarden_ezra", "ashen", KING.x, KING.z, 24, "place.buriedKing", {
+				{ x = 560, z = 10 },
+				{ x = 420, z = -6 },
+				{ x = 290, z = 50 },
+				{ x = 360, z = 215 },
+				{ x = 420, z = 360 }, -- the dunes: the ambush
+				{ x = 490, z = 460 },
+			}),
+			{ Talk.ambush(5, 2, "desertMummy", "sand", "mummy") }
+		),
 	},
 	where = { map = "ashen", area = "ashen_dunes" },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(1, { Talk.answer("faces"), Talk.answer("legs"), Talk.answer("lead") }),
-	companion = Talk.lead("tombwarden_ezra", "ashen", { 1 }, { join = 1, wait = 1, arrive = 1, back = 1 }),
+	companion = Talk.lead(
+		"tombwarden_ezra",
+		"ashen",
+		{ 1 },
+		{ join = 1, wait = 1, arrive = 1, back = 1, ambush = 1, cleared = 1, retreat = 1 }
+	),
 })
 side({
 	id = "side_ash_wards",

@@ -9,6 +9,14 @@
 -- { "companion" } = { npc, quest, mode, phase } (never saved). QuestService and SideQuestService call Refresh after
 -- every change of the active quests; the loop also reconciles once a second. Without a figure (Roblox could not build
 -- one) the quest goes on: the escort counts when the player reaches the goal alone.
+-- Q-zasadzki (2026-12-16, Logic/Ambush, AmbushService, World/QuestWagon): an escort `wagon` has a covered wagon roll
+-- behind the leader along the trail it walked (no jumps, turned the way it goes, a little sway); an escort with
+-- `ambush` stops at its next ambush point not won (the wagon overturns in a cloud of dust, a health bar over the body)
+-- and joins its player to AmbushService's fight there. A won fight sets the wagon back on its wheels and the walk goes
+-- on (the ambush counts as won for this walk only: runtime, never saved); a lost one (the body at 0, the player more
+-- than AmbushRules.fail.far studs away for fail.farSeconds) sends it back to its last checkpoint (Companion.fail). The
+-- runtime branch { "companion" } then also has `ambush = { wave, waves, hp, wagon }` (the tracker) and `from` (the
+-- checkpoint it waits at, the tracker's arrow).
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -17,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local Ambush = require(Shared.Logic.Ambush)
 local BodyGroups = require(Shared.Data.BodyGroups)
 local BodyLooks = require(Shared.Data.BodyLooks)
 local Combat = require(Shared.Data.Combat)
@@ -24,9 +33,11 @@ local Companion = require(Shared.Logic.Companion)
 local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
+local Net = require(Shared.Net)
 local NavPath = require(Shared.Logic.NavPath)
 local Npcs = require(Shared.Data.Npcs)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local QuestWagon = require(script.Parent.Parent.World.QuestWagon)
 local Quests = require(Shared.Data.Quests)
 local SideQuests = require(Shared.Logic.SideQuests)
 local Steer = require(Shared.Logic.Steer)
@@ -44,6 +55,7 @@ local CompanionService = {
 		"ZoneService",
 		"WorldService",
 		"BodyGroupService",
+		"AmbushService",
 	},
 }
 
@@ -53,6 +65,7 @@ local NpcService: any
 local ResourceService: any
 local ZoneService: any
 local WorldService: any
+local AmbushService: any
 
 local C = Config.Companion
 local GROUP = BodyGroups.COMPANIONS -- never touches a player or a monster (Services/BodyGroupService)
@@ -89,11 +102,24 @@ type Entry = {
 	detourUntil: number,
 	lyingSince: number?,
 	token: number,
+	-- Q-zasadzki: the escort objective (lead), the wagon rolling behind the figure and the trail it rolls along, the
+	-- ambushes won on this walk, the running fight (AmbushService key) with the body's health and bar, the covers shown
+	objective: any?,
+	wagon: QuestWagon.Wagon?,
+	trail: { Vector3 },
+	won: number,
+	fightKey: string?,
+	guard: Ambush.Guard?,
+	bar: QuestWagon.Bar?,
+	covers: { string },
+	signature: string?,
+	lastTick: number?,
 }
 
 local entries: { [Player]: Entry } = {}
 local started = false
 local folder: Folder? = nil
+local wagonFolder: Folder? = nil -- Q-zasadzki: the escorts' wagons (World.QuestWagons)
 local tokens = 0
 -- owner 2026-12-08: one built figure per NPC, cloned for every later spawn (the avatar build yields for seconds and
 -- held up every player's companion); kept only once the Roblox hairstyles are in (NpcService dresses again after)
@@ -150,6 +176,28 @@ local function toWorld(point: { x: number, z: number }, mapId: string): Vector3
 	return WorldService.FloorAt(mapId, point.x, point.z)
 end
 
+-- Q-zasadzki: the fight shown in the tracker ({ wave, waves, hp, wagon }), nil without one.
+local function ambushView(entry: Entry): { wave: number, waves: number, hp: number, wagon: boolean }?
+	local guard = entry.guard
+	local key = entry.fightKey
+	if not key or not guard then
+		return nil
+	end
+	local fight = AmbushService.State(key)
+	return {
+		wave = if fight then Ambush.waveShown(fight) else 1,
+		waves = if fight then fight.waves else 1,
+		hp = Ambush.percent(guard),
+		wagon = entry.wagon ~= nil,
+	}
+end
+
+-- What the published state shows (republished when it changes).
+local function signatureOf(entry: Entry, phase: string, ambush: any): string
+	local a = if ambush then `{ambush.wave}/{ambush.waves}/{ambush.hp}` else "-"
+	return `{phase}|{a}|{math.floor(entry.state.from.x)},{math.floor(entry.state.from.z)}`
+end
+
 local function publish(player: Player, entry: Entry?)
 	if not PlayerStateService.HasState(player) then
 		return
@@ -158,16 +206,29 @@ local function publish(player: Player, entry: Entry?)
 		PlayerStateService.Set(player, { "companion" }, nil)
 		return
 	end
+	-- Q-zasadzki: "ambush" while a fight runs (BarkController: the companion's ambush / cleared lines)
+	local phase = if entry.fightKey then "ambush" else entry.state.phase
 	entry.published = entry.state.phase
 	if entry.model then
 		-- the owner's client turns it into a gesture (CompanionController: a wave when it starts waiting)
-		entry.model:SetAttribute("CompanionPhase", entry.state.phase)
+		entry.model:SetAttribute("CompanionPhase", phase)
 	end
+	local ambush = ambushView(entry)
+	-- Q-zasadzki: the checkpoint it went back to (not its start): the tracker's arrow points there
+	local from: { x: number, z: number }? = nil
+	local start = Companion.fromOf(entry.def)
+	local here = entry.state.from
+	if start and (math.abs(start.x - here.x) > 1 or math.abs(start.z - here.z) > 1) then
+		from = { x = here.x, z = here.z }
+	end
+	entry.signature = signatureOf(entry, phase, ambush)
 	PlayerStateService.Set(player, { "companion" }, {
 		npc = entry.def.npc,
 		quest = entry.quest,
 		mode = entry.state.mode, -- a leader whose escort is done stays on as a follower
-		phase = entry.state.phase,
+		phase = phase,
+		ambush = ambush,
+		from = from,
 	})
 end
 
@@ -182,6 +243,16 @@ local function removeFigure(entry: Entry)
 	entry.path, entry.pathTarget, entry.lastPos = nil, nil, nil
 	entry.computing = false
 	entry.lyingSince = nil
+	-- Q-zasadzki: the wagon and the bar go with the figure (a running fight is left in tick / remove)
+	if entry.wagon then
+		QuestWagon.destroy(entry.wagon)
+		entry.wagon = nil
+	end
+	if entry.bar then
+		entry.bar.gui:Destroy()
+		entry.bar = nil
+	end
+	table.clear(entry.trail)
 end
 
 -- Pathfinding from `from` to `to` (world); the waypoints or nil.
@@ -359,7 +430,16 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 	model:SetAttribute("CompanionPhase", entry.state.phase)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local ground = groundAt(entry.def.map, point, refOf(entry.def.map, point, { playerRoot(player) }))
-	model:PivotTo(CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0)))
+	local stand = CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0))
+	if entry.state.mode == "lead" and #entry.state.route >= 2 then
+		-- Q-zasadzki: a leader appears turned the way its route goes (its wagon behind it)
+		local along = NavPath.progress(entry.state.route, { x = point.x, y = 0, z = point.z }, 1).along
+		local _, dx, dz = NavPath.at(entry.state.route, along)
+		if math.abs(dx) + math.abs(dz) > 0.1 then
+			stand = CFrame.lookAt(stand.Position, stand.Position + Vector3.new(dx, 0, dz))
+		end
+	end
+	model:PivotTo(stand)
 	model.Parent = folder
 	-- a part no rigid joint holds to the root would fall off the walking figure: it is welded where it stands
 	-- (owner 2026-12-08: the outfit's pieces lay on the ground under Dobiesław)
@@ -383,6 +463,15 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 	entry.lastPos = root.Position
 	if entry.state.mode == "lead" then
 		buildRoute(player, entry)
+		-- Q-zasadzki: the escort's wagon, straight behind the figure
+		local objective = entry.objective
+		if objective and objective.wagon and wagonFolder then
+			local look = Vector3.new(stand.LookVector.X, 0, stand.LookVector.Z)
+			look = if look.Magnitude > 0.1 then look.Unit else Vector3.new(0, 0, -1)
+			local behind = toFlat(stand.Position - look * C.wagonBack, entry.def.map)
+			local floor = groundAt(entry.def.map, behind, stand.Position.Y)
+			entry.wagon = QuestWagon.new(wagonFolder, CFrame.lookAt(floor, floor + look), `QuestWagon_{player.UserId}`)
+		end
 	end
 end
 
@@ -541,6 +630,220 @@ local function stand(entry: Entry, face: { x: number, z: number }?)
 	end
 end
 
+-- Ambush (Q-zasadzki) ---------------------------------------------------------------------------------------------------
+
+local AR = Ambush.Rules
+local WAGON_LOOK = 4 -- studs between the wagon's centre and the trail point it turns towards
+local TRAIL_JUMP = 15 -- the figure moved farther than this in one tick: the trail starts again
+local TRAIL_MAX = 80
+
+local function flatDistance(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+local function ambushKey(entry: Entry, node: number): string
+	return `{entry.quest}#{node}`
+end
+
+-- The world ground points of an ambush's cover, its centre and the road's direction there.
+local function coverPoints(entry: Entry, def: Ambush.Def): ({ Vector3 }, Vector3, Vector3)
+	local nodes = entry.state.nodes or {}
+	local index = def.at + 1
+	local node = nodes[index] or { x = 0, y = 0, z = 0 }
+	local dir = Ambush.direction(nodes, index)
+	local list = {}
+	for _, c in Ambush.covers(node, dir) do
+		table.insert(list, toWorld(c, entry.def.map))
+	end
+	return list, toWorld(node, entry.def.map), Vector3.new(dir.x, 0, dir.z)
+end
+
+-- The cover of every ambush of the escort stands while the player has it (the same bushes for everyone).
+local function showCovers(player: Player, entry: Entry)
+	local objective = entry.objective
+	if entry.state.mode ~= "lead" or not objective or not objective.ambush then
+		return
+	end
+	for _, def in Ambush.list(objective) do
+		local key = ambushKey(entry, def.at + 1)
+		if not table.find(entry.covers, key) then
+			local points = coverPoints(entry, def)
+			AmbushService.ShowCovers(key, player, points, def.cover or "bush")
+			table.insert(entry.covers, key)
+		end
+	end
+end
+
+local function hideCovers(player: Player, entry: Entry)
+	for _, key in entry.covers do
+		AmbushService.HideCovers(key, player)
+	end
+	table.clear(entry.covers)
+end
+
+-- Where the escorted body stands: the wagon, else the figure.
+local function bodyPosition(entry: Entry): Vector3?
+	local wagon = entry.wagon
+	if wagon then
+		return wagon.at.Position
+	end
+	local root = entry.root
+	return if root then root.Position else nil
+end
+
+-- Ends the player's fight (won: one more ambush behind it); the wagon back on its wheels, the bar gone.
+local function endFight(player: Player, entry: Entry, won: boolean)
+	local key = entry.fightKey
+	if not key then
+		return
+	end
+	AmbushService.Leave(key, player)
+	entry.fightKey = nil
+	entry.guard = nil
+	if entry.bar then
+		entry.bar.gui:Destroy()
+		entry.bar = nil
+	end
+	if won then
+		entry.won += 1
+	end
+	if entry.wagon then
+		QuestWagon.tip(entry.wagon, false)
+	end
+end
+
+-- The body reached its next ambush point: the wagon overturns and the player joins the fight there.
+local function startFight(player: Player, entry: Entry)
+	local objective = entry.objective
+	local def = objective and Ambush.nextDef(objective, entry.won)
+	local quest = questOf(entry.quest)
+	if not def or not quest or entry.fightKey then
+		return
+	end
+	local covers, centre, dir = coverPoints(entry, def)
+	local key = ambushKey(entry, def.at + 1)
+	local joined = AmbushService.Join(key, player, {
+		quest = entry.quest,
+		level = quest.level,
+		map = entry.def.map,
+		def = def,
+		centre = centre,
+		dir = dir,
+		covers = covers,
+	}, {
+		position = function(): Vector3?
+			return bodyPosition(entry)
+		end,
+		radius = if entry.wagon then 4.5 else 2,
+	})
+	if not joined then
+		entry.won += 1 -- it cannot run here: never a stuck escort
+		return
+	end
+	entry.fightKey = key
+	entry.guard = Ambush.newGuard()
+	local adornee: BasePart? = if entry.wagon
+		then entry.wagon.root
+		else (entry.model and entry.model:FindFirstChild("Head") :: BasePart?) or entry.root
+	if adornee then
+		entry.bar = QuestWagon.newBar(adornee, if entry.wagon then 7.5 else 3)
+	end
+	if entry.wagon then
+		QuestWagon.tip(entry.wagon, true)
+	end
+	Net.Fire(player, "Toast", if entry.wagon then "quest.ambush.startWagon" else "quest.ambush.start", {
+		npc = `@npc.{entry.def.npc}.name`,
+	}, "warning")
+end
+
+-- One tick of the player's fight: the raider blows on the body, its player away, won or lost. True = lost.
+local function stepFight(player: Player, entry: Entry, playerAt: Vector3?, dt: number): boolean
+	local key = entry.fightKey
+	local guard = entry.guard
+	if not key or not guard then
+		return false
+	end
+	local status = AmbushService.Poll(key, player)
+	if not status or status.fight.phase == "won" then
+		-- won (a fight gone without a win counts as won too: never a stuck escort)
+		endFight(player, entry, true)
+		Net.Fire(player, "Toast", "quest.ambush.won", nil, "success")
+		return false
+	end
+	local body = bodyPosition(entry)
+	local far = playerAt == nil or body == nil or flatDistance(playerAt, body) > AR.fail.far
+	local nextGuard, failed = Ambush.stepGuard(guard, { dt = dt, blows = status.blows, far = far })
+	entry.guard = nextGuard
+	if entry.bar then
+		QuestWagon.setBar(entry.bar, Ambush.percent(nextGuard))
+	end
+	if failed then
+		endFight(player, entry, false)
+		Net.Fire(player, "Toast", "quest.ambush.lost", nil, "error")
+		return true
+	end
+	return false
+end
+
+-- The point `back` studs behind the head of the trail (nil when the trail is shorter).
+local function trailPoint(trail: { Vector3 }, back: number): Vector3?
+	local walked = 0
+	for i = #trail, 2, -1 do
+		local a, b = trail[i], trail[i - 1]
+		local segment = flatDistance(a, b)
+		if segment > 0 and walked + segment >= back then
+			return a:Lerp(b, (back - walked) / segment)
+		end
+		walked += segment
+	end
+	return nil
+end
+
+-- The wagon rolls wagonBack studs behind the figure along the trail it walked, turned the way it goes and tilted with
+-- the ground; a short linear tween per tick, never a jump unless the figure jumped.
+local function rollWagon(entry: Entry, moved: number)
+	local wagon, root = entry.wagon, entry.root
+	if not wagon or not root or entry.fightKey then
+		return
+	end
+	local here = root.Position
+	local trail = entry.trail
+	local last = trail[#trail]
+	if last and flatDistance(last, here) > TRAIL_JUMP then
+		table.clear(trail)
+		last = nil
+	end
+	if not last or flatDistance(last, here) >= 0.5 then
+		table.insert(trail, here)
+	end
+	while #trail > TRAIL_MAX do
+		table.remove(trail, 1)
+	end
+	local back = C.wagonBack
+	local target = trailPoint(trail, back)
+	local ahead = trailPoint(trail, back - WAGON_LOOK)
+	if not target or not ahead then
+		-- the trail is too short yet: straight behind the figure
+		local look = root.CFrame.LookVector
+		local forward = Vector3.new(look.X, 0, look.Z)
+		forward = if forward.Magnitude > 0.1 then forward.Unit else Vector3.new(0, 0, -1)
+		target = here - forward * back
+		ahead = here - forward * (back - WAGON_LOOK)
+	end
+	local mapId = entry.def.map
+	local ground = groundAt(mapId, toFlat(target :: Vector3, mapId), here.Y)
+	local front = groundAt(mapId, toFlat(ahead :: Vector3, mapId), here.Y)
+	local face = front - ground
+	local at = if Vector3.new(face.X, 0, face.Z).Magnitude > 0.2
+		then CFrame.lookAt(ground, ground + face)
+		else CFrame.new(ground) * wagon.at.Rotation
+	if flatDistance(wagon.at.Position, ground) > 25 then
+		QuestWagon.snap(wagon, at)
+	else
+		QuestWagon.moveTo(wagon, at, C.tick, moved > 0.2)
+	end
+end
+
 -- Lifecycle -----------------------------------------------------------------------------------------------------------
 
 local function remove(player: Player)
@@ -548,6 +851,8 @@ local function remove(player: Player)
 	if not entry then
 		return
 	end
+	endFight(player, entry, false)
+	hideCovers(player, entry)
 	removeFigure(entry)
 	entries[player] = nil
 	publish(player, nil)
@@ -574,8 +879,13 @@ local function create(player: Player, char: Types.CharacterData, want: Companion
 		computing = false,
 		detourUntil = 0,
 		token = tokens * 1000,
+		objective = objective,
+		trail = {},
+		won = 0,
+		covers = {},
 	}
 	entries[player] = entry
+	showCovers(player, entry)
 	local root = playerRoot(player)
 	if mapOf(player, char) == def.map and root and Companion.spawnNow(entry.state, toFlat(root.Position, def.map)) then
 		-- the build yields: Refresh runs in the loop of every player's companion
@@ -647,8 +957,10 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 	if kind == "walk" and point then
 		if entry.humanoid then
 			-- a leader keeps leadGap in front of the player (Logic/Companion.leadSpeed, owner 2026-12-11)
-			entry.humanoid.WalkSpeed = if action.speed
-				then action.speed
+			-- Q-zasadzki: a wagon never runs (it rolls at the player's walking speed at most)
+			entry.humanoid.WalkSpeed = if action.speed and entry.wagon
+				then math.min(action.speed, C.speedMatch)
+				elseif action.speed then action.speed
 				elseif entry.state.mode == "lead" and not action.hurry then C.speedLead
 				else C.speedFollow
 		end
@@ -663,6 +975,9 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 	elseif kind == "spawn" and point then
 		-- the build yields: never in the loop that moves every player's companion
 		task.spawn(spawnFigure, player, entry, point)
+	elseif kind == "ambush" then
+		stand(entry)
+		startFight(player, entry)
 	elseif kind == "arrived" then
 		stand(entry)
 		QuestEvents.fire(player, "escort", { npc = entry.def.npc, quest = entry.quest })
@@ -703,6 +1018,20 @@ local function tick(player: Player, entry: Entry, now: number)
 		teleport(player, entry, Companion.toward(toFlat(root.Position, entry.def.map), entry.state.from, C.followDist))
 	end
 	keepUpright(player, entry, now)
+	-- Q-zasadzki: the fight of the player's escort (the body gone = lost)
+	local dt = now - (entry.lastTick or now)
+	entry.lastTick = now
+	if entry.fightKey then
+		if not entry.model then
+			endFight(player, entry, false)
+		elseif stepFight(player, entry, if root then root.Position else nil, dt) then
+			local failed, failAction = Companion.fail(entry.state)
+			entry.state = failed
+			apply(player, entry, failAction)
+			publish(player, entry)
+			return
+		end
+	end
 	local figureRoot = entry.root
 	local moved = 1
 	if figureRoot and entry.lastPos then
@@ -729,6 +1058,9 @@ local function tick(player: Player, entry: Entry, now: number)
 		now = now,
 		finished = finished,
 		more = more,
+		hold = entry.fightKey ~= nil,
+		ambushNode = if entry.objective then Ambush.nextNode(entry.objective, entry.won) else nil,
+		smooth = entry.objective ~= nil and entry.objective.wagon == true,
 	})
 	entry.state = state
 	if state.mode ~= mode and entry.humanoid then
@@ -736,8 +1068,14 @@ local function tick(player: Player, entry: Entry, now: number)
 	end
 	-- without a figure (none could be built) movement does nothing; the quest goes on
 	apply(player, entry, action)
-	if entries[player] == entry and entry.published ~= entry.state.phase then
-		publish(player, entry)
+	if entry.state.mode == "lead" then
+		rollWagon(entry, moved)
+	end
+	if entries[player] == entry then
+		local phase = if entry.fightKey then "ambush" else entry.state.phase
+		if entry.signature ~= signatureOf(entry, phase, ambushView(entry)) then
+			publish(player, entry)
+		end
 	end
 end
 
@@ -764,6 +1102,7 @@ function CompanionService.Reset(player: Player): boolean
 	if not entry then
 		return false
 	end
+	endFight(player, entry, false)
 	removeFigure(entry)
 	local state = table.clone(entry.state)
 	state.phase = "back"
@@ -780,6 +1119,7 @@ end
 
 function CompanionService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
+	AmbushService = registry.Get("AmbushService")
 	CharacterService = registry.Get("CharacterService")
 	NpcService = registry.Get("NpcService")
 	ResourceService = registry.Get("ResourceService")
@@ -793,6 +1133,10 @@ function CompanionService.Start()
 	created.Name = "Companions"
 	created.Parent = world
 	folder = created
+	local wagons = Instance.new("Folder")
+	wagons.Name = "QuestWagons"
+	wagons.Parent = world
+	wagonFolder = wagons
 	started = true
 
 	CharacterService.CharacterEntered:Connect(function(player: Player)
@@ -804,6 +1148,8 @@ function CompanionService.Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local entry = entries[player]
 		if entry then
+			endFight(player, entry, false)
+			hideCovers(player, entry)
 			removeFigure(entry)
 			entries[player] = nil
 		end

@@ -116,6 +116,8 @@ return {
 		{ path = "Data/QuestBudget" },
 		-- Q-typy-zadan: the level, population, credit and encounter rules of quest monsters (Logic/QuestSpawns)
 		{ path = "Data/QuestSpawnRules" },
+		-- Q-zasadzki: the ambushes on escorts (foe levels, wave sizes, the escorted body's health, fail rules)
+		{ path = "Data/AmbushRules" },
 		{ path = "Data/Quests/Boss" },
 		-- S99: RULES.penalty are the rotation weights of Logic/ContractGen (which area, not how much)
 		{ path = "Data/Quests/Contracts", omit = { "penalty" } },
@@ -10117,6 +10119,12 @@ return {
 			},
 		},
 		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		["AmbushRules:*"] = {
+			{
+				session = "2026-12-16",
+				why = "zasadzki: escort ambushes: foes at quest level +1..+2, waves of 4 + 2 per extra player (max 12), half of them raid the escorted body (100 hp, 1.5 per blow every 2 s), a lost fight = back to the last checkpoint",
+			},
+		},
 		["QuestSpawnRules:*"] = {
 			{
 				session = "2026-12-15",

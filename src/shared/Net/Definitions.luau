@@ -592,6 +592,10 @@ local Definitions: { [string]: Definition } = {
 	DepositUpgrade = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- +Config.Deposit.upgradeSlots for gold
 	DepositGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the character's gold)
 	WithdrawGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the vault's gold)
+
+	-- Q-zasadzki (AmbushService): a foe of an escort's ambush shouts (monster model, locale key); CompanionController
+	-- says it in a bubble over its head
+	AmbushCry = { kind = "event", dir = "s2c" },
 }
 
 return table.freeze(Definitions)

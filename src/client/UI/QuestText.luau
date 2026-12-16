@@ -161,6 +161,17 @@ function QuestText.objective(use: any, objective: Objective, have: number, turnI
 	elseif t == "escort" then
 		-- S101b: walk with the leading companion
 		local npc = Npcs.get(objective.npc or "")
+		-- Q-zasadzki: an ambush running on the way ("Protect the wagon · wave 1/2 · wagon 80%")
+		local companion = if objective.ambush then use(State.Value({ "companion" })) else nil
+		local ambush = if type(companion) == "table" and companion.npc == objective.npc then companion.ambush else nil
+		if type(ambush) == "table" then
+			return Text.get(use, if ambush.wagon then "quest.obj.ambushWagon" else "quest.obj.ambushNpc", {
+				npc = if npc then Text.get(use, npc.nameKey) else "?",
+				wave = tonumber(ambush.wave) or 1,
+				waves = tonumber(ambush.waves) or 1,
+				hp = tonumber(ambush.hp) or 100,
+			})
+		end
 		return Text.get(use, "quest.obj.escort", {
 			npc = if npc then Text.get(use, npc.nameKey) else "?",
 			place = Text.get(use, objective.place or "quest.tracker"),
@@ -256,8 +267,15 @@ local function escortTarget(quest: any, objective: Objective): Target?
 		return { map = map.id, x = objective.x, z = objective.z, place = objective.place }
 	end
 	local def = quest.companion
-	local from = if def then Companion.fromOf(def) else nil
 	local mine = State.Get({ "companion", "quest" }) == quest.id
+	-- Q-zasadzki: after a lost ambush it waits at its last checkpoint, not its start
+	local checkpoint = if mine then State.Get({ "companion", "from" }) else nil
+	local from = if type(checkpoint) == "table"
+			and type(checkpoint.x) == "number"
+			and type(checkpoint.z) == "number"
+		then { x = checkpoint.x :: number, z = checkpoint.z :: number }
+		elseif def then Companion.fromOf(def)
+		else nil
 	if from and (not mine or State.Get({ "companion", "phase" }) == "back") then
 		return { map = map.id, x = from.x, z = from.z }
 	end
