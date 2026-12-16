@@ -7,8 +7,10 @@
 
 local FightStats = {}
 
-export type Kind = "boss" | "elite2" | "invasion" | "worldboss" -- S149: the world boss (WorldBossService)
-export type Outcome = "win" | "fail" | "wipe"
+-- walka-C: "field" = any other fight of one player (FightLogService: ends after Config.FightLog.fieldIdle s without a
+-- blow, "done", or at his death, "death").
+export type Kind = "boss" | "elite2" | "invasion" | "worldboss" | "field" -- S149: the world boss (WorldBossService)
+export type Outcome = "win" | "fail" | "wipe" | "done" | "death"
 export type Field = "dmg" | "heal" | "shield" | "taken" | "intercept" | "deaths" | "dodged" | "aimed"
 
 export type Stat = {

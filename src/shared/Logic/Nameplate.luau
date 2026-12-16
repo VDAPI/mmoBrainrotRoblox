@@ -3,7 +3,7 @@
 -- tests/nameplate.spec).
 --   Nameplate.view(input, cfg?) -> View
 --   Nameplate.scale(distance, cfg?) -> number   (W28)
---   Nameplate.monster(input) -> MonsterView   (S136, MonsterPlateController)
+--   Nameplate.monster(input, cfg?) -> MonsterView   (S136, MonsterPlateController; walka-A lighter plates)
 --   Nameplate.npc(input) -> NpcView           (S136, NpcController and CompanionController)
 -- Name colour role by priority: an enemy (PvP on or a red zone) > your own plate > VIP > plain. The title line only
 -- with a known title definition. Beyond cfg.detailDistance (the distance from the camera) only the name stays: no
@@ -89,7 +89,7 @@ end
 
 -- S136: monster plates (the same iron style as the players'): the name colour role by variant (an unknown variant reads
 -- as normal), "↩" and a faded name while the monster walks home, the "×N" group badge only for a group of two or more,
--- the HP numbers and the wider bar only on the selected target.
+-- the HP numbers and the wider bar only on the selected target. The size follows Nameplate.scale as the players' do.
 export type MonsterRole = "normal" | "elite" | "elite2" | "boss"
 
 export type MonsterInput = {
@@ -97,6 +97,9 @@ export type MonsterInput = {
 	returning: boolean,
 	targeted: boolean,
 	groupSize: number?,
+	hurt: boolean?, -- walka-A: HP below full
+	fighting: boolean?, -- walka-A: fights someone (AggroUserId)
+	distance: number?, -- walka-A: studs from the camera (nil = near)
 }
 
 export type MonsterView = {
@@ -106,6 +109,10 @@ export type MonsterView = {
 	groupSize: number?, -- nil: no badge
 	showHpNumbers: boolean,
 	wideBar: boolean,
+	showBar: boolean, -- walka-A: the HP bar (hurt, fighting or the target)
+	showRow: boolean, -- walka-A: the level / group / bar row (far plates are the name alone)
+	showProfile: boolean, -- walka-A: the hunting ground icon only on the target
+	marker: boolean, -- walka-A: the small arrow over the target's plate
 }
 
 local MONSTER_ROLES: { [string]: MonsterRole } =
@@ -119,15 +126,24 @@ function Nameplate.badge(variant: string?): string?
 	return Nameplate.BADGES[variant or "normal"]
 end
 
-function Nameplate.monster(input: MonsterInput): MonsterView
+-- walka-A (audit walka-cel P4, owner 2026-12-15): lighter plates. The HP bar only on a hurt or fighting monster or the
+-- target; beyond cfg.detailDistance from the camera the name alone (the target always keeps its row).
+function Nameplate.monster(input: MonsterInput, cfg: Cfg?): MonsterView
 	local n = if type(input.groupSize) == "number" then math.floor(input.groupSize) else 1
+	local detail = (cfg or Config.Nameplate).detailDistance
+	local far = input.distance ~= nil and (input.distance :: number) > detail
+	local targeted = input.targeted
 	return {
 		nameRole = MONSTER_ROLES[input.variant or "normal"] or "normal",
 		badge = Nameplate.badge(input.variant),
 		returning = input.returning,
 		groupSize = if n > 1 then n else nil,
-		showHpNumbers = input.targeted,
-		wideBar = input.targeted,
+		showHpNumbers = targeted,
+		wideBar = targeted,
+		showBar = targeted or input.hurt == true or input.fighting == true,
+		showRow = targeted or not far,
+		showProfile = targeted,
+		marker = targeted,
 	}
 end
 

@@ -5,6 +5,8 @@
 -- (Logic/StatusAuraPick) on the nearest StatusAuras.maxModels models within StatusAuras.radius of the camera (the
 -- local character always); low quality: fewer of both and the simple looks. Attribute changes apply at once, the
 -- distance and the client-side expiry every StatusAuras.recheck s. Looks only.
+-- walka-C (owner 2026-12-15, audit walka-statusy P4): a monster within reach whose freeze / stun / root begins says so
+-- over its head ("Zamrożony!", CombatFxController.Callout) with a sound, read in the same pass (no extra loop).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local State = require(script.Parent.Parent.UI.State)
 local StatusAura = require(script.Parent.Parent.Vfx.StatusAura)
@@ -20,12 +23,24 @@ local StatusAuras = require(ReplicatedStorage.Shared.Data.StatusAuras)
 
 local StatusAuraController = {
 	Name = "StatusAuraController",
-	Deps = { "VfxController" },
+	Deps = { "VfxController", "CombatFxController" },
 }
 
+-- walka-C: the hard controls that call out as they begin: the text key, its colour and sound.
+type Callout = { key: string, color: Color3, sound: string? }
+local CALLOUTS: { [string]: Callout } = {
+	freeze = { key = "combat.callout.freeze", color = Color3.fromHex("#A8E2FF"), sound = "skill.deepFreeze" },
+	stun = { key = "combat.callout.stun", color = Color3.fromHex("#FFE27A"), sound = "hit.crit" },
+	root = { key = "combat.callout.root", color = Color3.fromHex("#B9D98A") },
+}
+
+local STUN_CALLOUT_DELAY = 0.2 -- seconds the stun callout waits for a cast interrupt of the same moment
 local SIMPLE_FROM = 70 -- studs from the camera past which an aura takes its simple look
 
 local VfxController: any
+local CombatFxController: any
+-- walka-C: the hard controls each monster had at the last pass
+local controls: { [Model]: { [string]: boolean } } = setmetatable({}, { __mode = "k" }) :: any
 
 type Running = { stops: { [string]: () -> () } }
 
@@ -108,13 +123,46 @@ local function refresh()
 	local candidates: { Candidate } = {}
 	for model in watched do
 		local raw = model:GetAttribute("Effects")
+		if raw == nil then
+			controls[model] = nil -- walka-C: nothing on it, the next control calls out again
+		end
 		local root = if raw ~= nil then rootOf(model) else nil
 		if root then
 			local distance = if model == mine then 0 else (root.Position - eye).Magnitude
 			if distance <= limit then
 				local kinds = {}
+				local hard: { [string]: boolean } = {}
 				for _, shown in EffectStack.decode(raw, now) do
 					table.insert(kinds, shown.kind)
+					if CALLOUTS[shown.kind] then
+						hard[shown.kind] = true
+					end
+				end
+				-- walka-C: a control that was not there at the last pass begins now
+				if model:GetAttribute("MonsterId") ~= nil then
+					local before = controls[model] or {}
+					for kind in hard do
+						if not before[kind] and CombatFxController then
+							local callout = CALLOUTS[kind]
+							if kind == "stun" then
+								-- a stun that broke a cast says so once ("Interrupted" + glass, CombatFxController):
+								-- wait a moment for its "teleCancel" (the two may arrive in either order)
+								task.delay(STUN_CALLOUT_DELAY, function()
+									if model.Parent and not CombatFxController.InterruptedRecently(model) then
+										CombatFxController.Callout(
+											model,
+											Locale.T(callout.key),
+											callout.color,
+											callout.sound
+										)
+									end
+								end)
+							else
+								CombatFxController.Callout(model, Locale.T(callout.key), callout.color, callout.sound)
+							end
+						end
+					end
+					controls[model] = hard
 				end
 				local sources = EffectStack.decodeSources(model:GetAttribute("EffectSources"))
 				local picks = StatusAuraPick.pick(kinds, sources, perModel, model == mine)
@@ -162,6 +210,7 @@ end
 
 function StatusAuraController.Init(registry: any)
 	VfxController = registry.Get("VfxController")
+	CombatFxController = registry.Get("CombatFxController")
 end
 
 function StatusAuraController.Start()

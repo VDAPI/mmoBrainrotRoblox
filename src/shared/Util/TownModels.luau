@@ -214,8 +214,8 @@ local function paint(geo: Town.TownModelGeo, model: Model)
 				name = node
 			end
 		end
-		local base, material = string.match(name, "^(.-)__(%a+)$")
-		base = base or name
+		local found, material = string.match(name, "^(.-)__(%a+)$")
+		local base: string = found or name
 		if startsWith(base, geo.hide) then
 			d:Destroy()
 			continue

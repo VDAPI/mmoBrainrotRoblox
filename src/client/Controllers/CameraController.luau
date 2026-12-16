@@ -94,8 +94,14 @@ local seenCharacter: Model? = nil
 local seenMap: string? = nil
 local seenRoot: { number }? = nil
 
+-- walka-G: a new account's "auto" is from above on a touch screen (as Margonem), free on PC; choosing in the menu
+-- stores "free" or "top"
 local function topMode(): boolean
-	return State.Get({ "account", "settings", "cameraMode" }) == "top"
+	local mode = State.Get({ "account", "settings", "cameraMode" })
+	if mode == "auto" then
+		return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	end
+	return mode == "top"
 end
 
 local function currentMap(): string?

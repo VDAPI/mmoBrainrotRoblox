@@ -4,6 +4,8 @@
 --   cast    a cast bar over the caster (above its name plate, always on top): the ability's name and a bar filling to
 --           the blow in the telegraph's vivid colour; a big attack's bar is thicker, its edge flares faster towards the
 --           blow. One bar per caster: a new cast replaces it; it goes at the blow or when the caster is gone.
+--   walka-telegrafy P2 (2026-12-15): a cast a stun can break (an Elite's, an Elite II's, a normal monster's light
+--           ability) reads "⚡ <name>" on a brass frame; `interrupt` flashes the bar red with "Interrupted" and drops it.
 --   banner  a warning across the upper middle of the screen for a big attack (name and what to do), with a short
 --           alarm; it scales in, pulses and fades.
 --           UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the
@@ -25,6 +27,7 @@ local Clock = require(script.Parent.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Notify = require(script.Parent.Parent.UI.Notify)
+local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 
 local BossCastBar = {}
@@ -36,6 +39,9 @@ local EDGE = Color3.fromHex("#0A0706")
 local FONT = Theme.Fonts.Display
 local BAR_SIZE = Vector2.new(250, 44)
 local BAR_SIZE_BIG = Vector2.new(290, 52)
+local BRASS = Theme.Brass.Bright -- walka-telegrafy P2: the frame of a cast a stun can break
+local BROKEN = Color3.fromHex("#C8402F")
+local BROKEN_SECONDS = 0.5
 
 type Bar = {
 	caster: Model,
@@ -47,6 +53,7 @@ type Bar = {
 	start: number,
 	seconds: number,
 	big: boolean,
+	broken: boolean, -- walka-telegrafy P2: interrupted, shown until start + BROKEN_SECONDS
 }
 
 local bars: { [Model]: Bar } = {}
@@ -162,6 +169,7 @@ local function newBar(caster: Model, root: BasePart, big: boolean, top: number?)
 		start = 0,
 		seconds = 1,
 		big = big,
+		broken = false,
 	}
 end
 
@@ -176,6 +184,16 @@ end
 local function step()
 	local now = Clock.now()
 	for caster, bar in bars do
+		if bar.broken then
+			-- walka-telegrafy P2: the broken bar shakes a little and goes
+			local t = now - bar.start
+			if t >= BROKEN_SECONDS or caster.Parent == nil then
+				dropBar(caster)
+			else
+				bar.gui.SizeOffset = Vector2.new(math.sin(t * 60) * 0.03, bar.gui.SizeOffset.Y)
+			end
+			continue
+		end
 		local k = (now - bar.start) / bar.seconds
 		if k >= 1.05 or caster.Parent == nil then
 			dropBar(caster)
@@ -201,7 +219,7 @@ end
 
 -- A cast bar over `caster`: `name` filling over `seconds` (at least Logic/BossCast.MIN_BAR) in `color`; `top`: the
 -- world height of the caster's top its name plate uses (MonsterViewController.top), nil for its body's box; `icon`: the
--- command's symbol (Logic/TelegraphCue) left of the bar.
+-- command's symbol (Logic/TelegraphCue) left of the bar; `interruptible` (walka-telegrafy): a stun breaks the cast.
 function BossCastBar.cast(
 	caster: Model,
 	name: string,
@@ -209,7 +227,8 @@ function BossCastBar.cast(
 	color: Color3,
 	big: boolean,
 	top: number?,
-	icon: string?
+	icon: string?,
+	interruptible: boolean?
 )
 	local root = caster:FindFirstChild("HumanoidRootPart") or caster.PrimaryPart
 	if not root or not root:IsA("BasePart") or name == "" then
@@ -230,12 +249,14 @@ function BossCastBar.cast(
 	end
 	bars[caster] = bar
 	local vivid = Color3.fromHex(BossCast.vivid("#" .. color:ToHex()))
-	bar.label.Text = name
+	bar.label.Text = if interruptible then Text.now("cast.interruptible", { name = name }) else name
 	bar.icon.Text = icon or ""
 	bar.icon.TextColor3 = vivid
 	bar.label.TextColor3 = vivid:Lerp(WHITE, 0.55)
 	bar.fill.BackgroundColor3 = vivid
-	bar.stroke.Color = vivid:Lerp(WHITE, 0.4)
+	bar.stroke.Color = if interruptible then BRASS else vivid:Lerp(WHITE, 0.4)
+	bar.broken = false
+	bar.gui.SizeOffset = Vector2.new(0, bar.gui.SizeOffset.Y)
 	bar.start = Clock.now()
 	bar.seconds = BossCast.barSeconds(seconds)
 	bar.fill.Size = UDim2.fromScale(0, 1)
@@ -253,6 +274,25 @@ function BossCastBar.banner(text: string, color: Color3, seconds: number)
 	end
 	local vivid = Color3.fromHex(BossCast.vivid("#" .. color:ToHex()))
 	banner = Notify.alert(text, math.max(CFG.bannerSeconds, seconds), vivid)
+end
+
+-- walka-telegrafy P2: a stun broke the caster's cast: its bar fills red, reads "Interrupted", shakes and goes.
+-- Returns whether the caster had a bar (then the bar is the one "Interrupted" word, CombatFxController).
+function BossCastBar.interrupt(caster: Model): boolean
+	local bar = bars[caster]
+	if not bar then
+		return false
+	end
+	bar.broken = true
+	bar.start = Clock.now()
+	bar.label.Text = Text.now("cast.interruptedBar")
+	bar.label.TextColor3 = WHITE
+	bar.fill.BackgroundColor3 = BROKEN
+	bar.fill.Size = UDim2.fromScale(1, 1)
+	bar.stroke.Color = BROKEN
+	bar.stroke.Transparency = 0
+	run()
+	return true
 end
 
 -- Drops the bar of a caster (it died, the cast was cancelled).

@@ -80,6 +80,7 @@ local Hazards = require(Shared.Logic.Hazards)
 local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local MonsterRelease = require(Shared.Data.MonsterRelease)
 local MonsterCast = require(Shared.Logic.MonsterCast)
+local MonsterMind = require(Shared.Logic.MonsterMind)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local QuestBudget = require(Shared.Logic.QuestBudget)
 local QuestSpawns = require(Shared.Logic.QuestSpawns)
@@ -268,13 +269,20 @@ local attackers: { [Player]: Attacker } = {}
 
 -- S134d: Auto Hunt (AutoGrindService registers it; CombatService never depends on it): who hunts now (rewards x0.7
 -- with the source "autoGrind") and what to do when the client picks a target itself while hunting (a manual stop).
-export type AutoGrindHooks = { active: (player: Player) -> boolean, manual: (player: Player) -> () }
+-- walka-A: `rewarded` sums the hunt's EXP and gold for its end-of-hunt card.
+export type AutoGrindHooks = {
+	active: (player: Player) -> boolean,
+	manual: (player: Player) -> (),
+	rewarded: ((player: Player, exp: number, gold: number) -> ())?,
+}
 local autoGrindHooks: AutoGrindHooks? = nil
 local rng = Rng.new()
 local fxQueue: { { position: Vector3, event: FxEvent, radius: number? } } = {}
 
 -- S61: telegraphed areas until they resolve (see telegraph).
 -- S134f: `aimed` = living players inside the area when it was announced (the fight meter's dodges).
+local monsterStatus: (monster: any, ability: MonsterAbilities.Ability, player: Player) -> ()
+
 export type RedZone = {
 	monster: any,
 	ability: MonsterAbilities.Ability,
@@ -288,6 +296,15 @@ local redZones: { RedZone } = {}
 -- protection provider (Init) knows the kind of blow.
 -- Audit pvp_strefy P7 (2026-12-15): + the skill of a PvP blow (IncomingSkill, the "Defeated by a player" card).
 local incoming: { [Player]: { delivery: string?, monster: any?, skill: string? } } = {}
+
+-- walka-F (death recap): the named monster blow being resolved right now (a telegraphed ability or a hazard pattern),
+-- set only around its hits; DeathService reads it in ResourceService.Damaged through CombatService.CurrentBlow.
+export type Blow = { id: string, area: boolean }
+local currentBlow: Blow? = nil
+
+function CombatService.CurrentBlow(): Blow?
+	return currentBlow
+end
 
 local function attackerState(player: Player): Attacker
 	local state = attackers[player]
@@ -376,6 +393,11 @@ local function playerHitEvent(
 	end
 	if not result.dodged and taken <= 0 then
 		event[blockedFlag(target)] = true
+	end
+	-- walka-C: the part absorb shields soaked of a blow that still went through, "80 (🛡120)"
+	local soaked = if result.dodged or taken <= 0 then 0 else math.floor(ResourceService.LastSoaked(target))
+	if soaked > 0 then
+		event.sh = soaked
 	end
 	return event
 end
@@ -862,7 +884,7 @@ end
 local function markDeath(owner: Player, dead: any, position: Vector3, effect: any, left: number)
 	local hooks: { [string]: number } = {}
 	for _, id in Mark.HOOKS do
-		hooks[id] = hook(owner, id)
+		hooks[id :: string] = hook(owner, id :: string)
 	end
 	local pay = Mark.payout(hooks, StatService.GetValue(owner, "maxMana"))
 	local alive = not ResourceService.IsDead(owner)
@@ -1471,6 +1493,10 @@ local function reward(
 	local hooks = autoGrindHooks
 	if hooks and hooks.active(player) then
 		exp, gold, source = AutoGrind.reward(exp, gold)
+		local rewarded = hooks.rewarded
+		if rewarded then
+			rewarded(player, exp, gold) -- walka-A
+		end
 	end
 	LevelService.GiveExp(player, exp, source)
 	if gold > 0 then
@@ -2084,7 +2110,7 @@ function CombatService.DealDamage(
 		-- S29: every resolved hit shows a number; an untouchable boss shows "Immune". S162e: an evading monster
 		-- (Logic/Pursuit) shows "Evade" instead.
 		local untouched = monster.invulnerable and not result.dodged
-		queueFx(targetPosition, {
+		local event: FxEvent = {
 			k = "dmg",
 			e = targetEntity.id,
 			s = if selfEntity then selfEntity.id else nil,
@@ -2094,13 +2120,19 @@ function CombatService.DealDamage(
 			im = if untouched and not monster.evading then true else nil,
 			ev = if untouched and monster.evading then true else nil,
 			sk = options and options.skill,
-		})
+		}
+		queueFx(targetPosition, event)
 		-- Pakiet M: the owner's skill hit refreshes and arms the mark before a killing blow snapshots it.
 		if markSkillHit and not result.dodged then
 			markBefore(player, targetEntity, math.max(0, monster.hp - result.amount), monster.stats.maxHp)
 		end
 		if result.amount > 0 then
 			monster:TakeDamage(result.amount, player)
+			-- walka-B: the killing blow says so (the client's hit recipe: its freeze, flash, sound and the fall); the
+			-- batch goes out after this, so the queued event still takes the flag
+			if not monster:IsAlive() then
+				event.kb = true
+			end
 		end
 		if result.dodged and not monster.invulnerable then
 			monster:AddThreat(player, 0) -- S66: a dodged hit still starts the fight and pulls the group
@@ -2615,13 +2647,13 @@ local function monsterHitsPlayer(
 	style: string?,
 	delivery: string?,
 	big: boolean?
-)
+): number
 	if not playerAlive(player) then
-		return
+		return 0
 	end
 	local _, defender = playerCombat(player)
 	if not defender then
-		return
+		return 0
 	end
 	local regular = baseParams.canDodge ~= false
 	local params = table.clone(baseParams)
@@ -2704,12 +2736,14 @@ local function monsterHitsPlayer(
 					a = math.floor(dealt),
 					c = false,
 					d = false,
+					th = true, -- walka-C: thorns, the number carries a spike
 				})
 			end
 		end
 	else
 		ResourceService.MarkCombat(player)
 	end
+	return taken
 end
 
 -- S159: a regular ranged blow flies as a real projectile (Data/HazardPatterns `regular`): aimed at where the target
@@ -2808,7 +2842,10 @@ local function hazardHit(cast: any, inst: Hazards.Inst, player: Player)
 		element = opts.element :: any,
 		canDodge = false,
 	}
+	local previous = currentBlow -- walka-F
+	currentBlow = { id = opts.attackId or cast.patternId, area = true }
 	monsterHitsPlayer(monster, player, params, nil, opts.delivery, cast.pattern.big == true)
+	currentBlow = previous
 end
 
 local function insideArea(ability: MonsterAbilities.Ability, area: CFrame, position: Vector3): boolean
@@ -2933,6 +2970,7 @@ export type TelegraphOpts = {
 	castWindup: number?,
 	lethal: boolean?,
 	warn: Player?,
+	interruptible: boolean?, -- walka-telegrafy P2: a stun breaks it (the clients' lightning sign, field `ip`)
 }
 
 local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: TelegraphOpts?)
@@ -2976,6 +3014,8 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 		cw = if opts then opts.castWindup else nil, -- S134: the boss's gesture when it differs from `t`
 		x = if opts and opts.lethal then true else nil, -- S134e: a lethal blow (striped rim, Config.Telegraph.cue)
 		t0 = Workspace:GetServerTimeNow(), -- audit lochy R01 (P3): the client fills the area by the server's clock
+		ip = if opts and opts.interruptible then true else nil, -- walka-telegrafy P2: a stun breaks it
+		lt = if ability.light then true else nil, -- walka-ai P3: a normal monster's light ability (no banner)
 	})
 	if not moving then
 		vigilance(monster, ability)
@@ -3018,7 +3058,36 @@ local function stepsOut(player: Player, ability: MonsterAbilities.Ability, area:
 	return not insideArea(ability, area, ahead)
 end
 
-local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
+-- walka-statusy P5 (2026-12-15, owner): an Elite's or an Elite II's ability leaves its element's status on a player it
+-- hit (Logic/MonsterMind.status, Data/Temperaments.STATUS: poison, burn, slow; never a stun). Not on a dead player.
+monsterStatus = function(monster: any, ability: MonsterAbilities.Ability, player: Player)
+	local def = monster.def
+	local status = MonsterMind.status(monster.variant, ability.element, if def then def.element else nil)
+	if not status or not playerAlive(player) or monster.isBoss then
+		return
+	end
+	local entity = EntityService.GetPlayerEntity(player)
+	if not entity then
+		return
+	end
+	local attack = if monster.stats then monster.stats.attack else 0
+	if status.kind == "slow" then
+		StatusEffectService.Apply(entity, "slow", {
+			duration = status.seconds,
+			value = status.slow or 0,
+			skillId = "monster_" .. ability.id,
+		})
+	else
+		StatusEffectService.Apply(entity, status.kind, {
+			duration = status.seconds,
+			tickAmount = math.max(1, math.floor(attack * (status.tickShare or 0))),
+			skillId = "monster_" .. ability.id,
+			element = if status.kind == "burn" then "fire" else "poison",
+		})
+	end
+end
+
+local function resolveAbilityHits(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
 	local params: Damage.Params = {
 		kind = ability.damageKind or monster.stats.damageKind,
 		multiplier = ability.damage,
@@ -3106,7 +3175,7 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 					hit.multiplier = (hit.multiplier or 1) * mul
 				end
 			end
-			monsterHitsPlayer(
+			local taken = monsterHitsPlayer(
 				monster,
 				player,
 				hit,
@@ -3114,6 +3183,10 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 				ability.delivery,
 				BossMechanics.isAvoidable(ability :: any) or ability.lethal == true or monster.isBoss == true
 			)
+			-- the ability's status only on a blow that landed (not dodged, blocked or absorbed in full)
+			if taken > 0 then
+				monsterStatus(monster, ability, player)
+			end
 		end
 	end
 	for i, zone in redZones do
@@ -3126,6 +3199,14 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 			break
 		end
 	end
+end
+
+-- walka-F: the blow's id stays readable while its hits land (death recap).
+local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
+	local previous = currentBlow
+	currentBlow = { id = ability.id, area = true }
+	resolveAbilityHits(monster, ability, area, opts)
+	currentBlow = previous
 end
 
 -- Active red zones (a copy).
@@ -3461,6 +3542,31 @@ function CombatService.Init(registry)
 			local source = if player then EntityService.GetPlayerEntity(player) else nil
 			queueFx(monster:Position(), { k = "dmg", e = entity.id, s = source and source.id, a = 0, ev = true })
 		end,
+		-- walka-ai P5 (2026-12-15): "!" over a monster that noticed a player by sight (seen near it, Combat.fxRadius)
+		alerted = function(monster: any, _player: Player)
+			local entity = monster.entity
+			if entity then
+				queueFx(monster:Position(), { k = "alert", e = entity.id })
+			end
+		end,
+		-- walka-telegrafy P1: a stun broke the cast: the red zone goes (nothing lands) and the clients shatter the circle,
+		-- show "Interrupted!" over the monster and stagger it ("teleCancel" with `ip`)
+		interrupted = function(monster: any, ability: MonsterAbilities.Ability, area: CFrame?)
+			for i = #redZones, 1, -1 do
+				local zone = redZones[i]
+				if zone.monster == monster and zone.ability == ability then
+					table.remove(redZones, i)
+				end
+			end
+			queueFx(if area then area.Position else monster:Position(), {
+				k = "teleCancel",
+				e = if monster.entity then monster.entity.id else nil,
+				a = ability.id,
+				ip = true,
+				cf = area,
+				r = ability.radius or ability.length,
+			})
+		end,
 		-- S72 Menace (ROZWOJ 10.3): the threat hook raises the threat of every damage of the player (not the credit).
 		threatMultiplier = function(_monster: any, player: Player): number
 			-- a DoT tick can outlive its source (logout, character switch): no hook reads then
@@ -3477,6 +3583,17 @@ function CombatService.Start()
 	Net.On("SetTarget", onSetTarget)
 	-- Kapłan A (pakiet C): Wave spreads a player's stun (stunSpread hook)
 	StatusEffectService.Stunned:Connect(spreadStun)
+
+	-- walka-telegrafy P3 (2026-12-15, owner): a player who stood in a red circle (or a boss pattern's aim) when it was
+	-- announced and is not hit when it lands escaped it: "You slipped out!" and a whoosh, at once, to that player only
+	-- (another word than "Dodge", the dodge stat)
+	CombatService.TelegraphResolved:Connect(function(_caster: any, _id: string, aimed: { Player }, hit: { Player })
+		for _, player in aimed do
+			if player.Parent ~= nil and playerAlive(player) and not table.find(hit, player) then
+				Net.Fire(player, "CombatFx", { { k = "slip" } })
+			end
+		end
+	end)
 
 	-- Bleed / poison / burn ticks show as small numbers in their element's colour, heal-over-time ticks as
 	-- green "+N" (S29). `amount` is what the tick really did (after shields; healed HP).
@@ -3595,7 +3712,9 @@ function CombatService.Start()
 				end
 			end
 			for _, player in Players:GetPlayers() do
-				local ok, err = pcall(pollCursed, player)
+				local ok, err = pcall(function()
+					pollCursed(player)
+				end)
 				if not ok then
 					log:error("cursed chance failed for %s: %s", player.Name, tostring(err))
 				end

@@ -200,6 +200,10 @@ local defs: { [string]: Def } = {
 	["skill.default.trap"] = d("trap set metal click", 0.6, 90, { ids = { "rbxassetid://12222170" } }),
 	["skill.default.call"] = d("hawk screech bird call", 0.6, 90, { ids = { "rbxassetid://15675062723" } }),
 	["telegraph.warn"] = d("warning alarm magic hum short", 0.55, 120, { ids = { "rbxassetid://12221990" } }),
+	-- walka-telegrafy (2026-12-15): leaving a red circle before the blow (to that player, 2D) and a cast broken by a stun
+	-- (the slip borrows a spear thrust's whoosh, Sfx.FALLBACK: the dash file is a skill's, tests/sfx.spec)
+	["ui.slip"] = d("whoosh dodge air fast", 0.6, 0, { ui = true }),
+	["combat.interrupt"] = d("glass shatter spell break", 0.65, 120, { ids = { "rbxassetid://12222140" } }),
 	-- S134: the party mechanics of bosses 2.0. Audit lochy R01 (P7): each its own sound (they were silent): stand-ins
 	-- from the pack and the Creator Store until the owner uploads the signal files (UPLOADS, docs/DZWIEKI.md)
 	["boss.mechanic.mark"] = d(
@@ -293,7 +297,6 @@ local defs: { [string]: Def } = {
 	["fish.splash"] = d("small bobber splash water plop", 0.45, 60),
 	["fish.reel"] = d("fishing reel click wind", 0.45, 50, { cooldown = 0.25 }),
 	["gather.mine"] = d("pickaxe hit rock stone", 0.4, 50),
-	["gather.herb"] = d("pluck herb leaves rustle", 0.35, 40),
 	["mount.summon"] = d("whistle horse snort", 0.55, 70, { cooldown = 1 }),
 	["mount.hoof.grass"] = d("horse hoof step soft grass", 0.22, 50),
 	["mount.hoof.stone"] = d("horse hoof step stone clop", 0.22, 50),
@@ -995,6 +998,7 @@ Sfx.FALLBACK = table.freeze({
 	["mount.summon"] = { from = "skill.default.dash", pitch = { 0.9, 0.95 } },
 	["mount.hoof.grass"] = { from = "hit.flesh", pitch = { 1.1, 1.15 } },
 	["mount.hoof.stone"] = { from = "hit.wood", pitch = { 1.1, 1.15 } },
+	["ui.slip"] = { from = "vs_w_spear_thrust_1", pitch = { 1.1, 1.15 } }, -- walka/scalenie: not the dash's (a skill's) file
 } :: { [string]: Fallback })
 
 -- Fills every key of `fallbacks` that has no ids in `table_` from its `from` (a key, followed up to 4 steps, or an

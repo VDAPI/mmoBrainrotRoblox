@@ -582,6 +582,16 @@ local Definitions: { [string]: Definition } = {
 	-- 2026-12-15 pvp_list_gonczy: "Remember" on the "Defeated by a player" card (the last killer, BountyService)
 	PvpRemember = { kind = "function", dir = "c2s", rate = 1, args = {} },
 
+	-- walka-E: a potion was drunk (resource "hp" | "mana" | "energy", restored amount, by Auto Potions): the slot's
+	-- flash, the sip sound and the "+N" by the bar (PotionBar / Hud)
+	PotionDrunk = { kind = "event", dir = "s2c" },
+
+	-- walka-A: Auto Hunt casts the skills marked "A" on the bar (skillId, on) -> (ok, errKey?); the end-of-hunt card
+	MarkAutoSkill = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" }, repeatable = true },
+	AutoGrindSummary = { kind = "event", dir = "s2c" }, -- (Logic/AutoGrind.summary table)
+
+	-- walka-F: dead, a party Cleric near: hold the return to the city (Config.DeathRecap.waitSeconds)
+	DeathWait = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- przedmioty/plecak (audit 2026-12-15): the whole latest quick-sale batch back (npcId) -> (ok, err?, count);
 	-- part of a deposit stack into the backpack (deposit index, amount)
 	BuybackBatch = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },

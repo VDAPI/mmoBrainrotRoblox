@@ -252,6 +252,7 @@ export type CharacterData = {
 	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
 	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
+	autoSkills: { string }?, -- walka-A: skills Auto Hunt casts by itself (marked "A" on the bar, at most 3)
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item
@@ -625,7 +626,7 @@ export type Settings = {
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
 	petRing: boolean, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (Hud/PetRing)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
-	cameraMode: string, -- W01: "free" | "top" (CameraController)
+	cameraMode: string, -- W01: "free" | "top" (CameraController); walka-G: "auto" for a new account
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
 	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)

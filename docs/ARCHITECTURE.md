@@ -693,7 +693,7 @@ sekcja wyglądu w kreatorze, filtr klas i strój klasy w garderobie, wiersz „P
   walidacja (`Logic/AdminArgs`, katalogi przez resolver serwera), log audytu (200 wpisów, `/adminlog`), `pcall`;
   komenda może zwrócić `(false, errKey)`. Przy starcie `AdminService` loguje rozjazdy metadanych i implementacji.
 - **Czat:** `TextChatCommand` `/nazwa` dla każdej komendy z metadanych; odpowiedzi na kanale systemowym.
-- **Panel (F2 albo przycisk „DEV”):** `DevController` + `UI/Screens/DevWindow/*`, okno `overlay` (nie zamyka innych),
+- **Panel (F8 albo przycisk „DEV”):** `DevController` + `UI/Screens/DevWindow/*`, okno `overlay` (nie zamyka innych),
   remote `AdminRun(name, args)` → `(ok, errKey?, lines)`; serwer zawsze sprawdza `IsAdmin`. Atrybut gracza `Admin`
   steruje tylko widocznością. Zakładki: postać, przedmioty (katalog), świat (teleporty), potwory, walka, questy,
   ekonomia i społeczność, wydajność, konsola (historia, podpowiedzi), dane. Każda komenda ma też automatyczny wiersz

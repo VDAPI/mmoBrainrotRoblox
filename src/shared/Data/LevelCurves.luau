@@ -49,8 +49,7 @@ local Data: LevelCurvesData = {
 		-- still holds), and manaCost.Mage x manaFlow never falls (4.66 / 4.75 / 4.83 at 70 / 85 / 100).
 		-- Pool restores (Evocation, potions) stay % / flat. 1-20 unchanged.
 		manaFlow = { { 20, 1 }, { 30, 1.5 }, { 45, 2.2 }, { 70, 2.5 }, { 85, 2.4 }, { 100, 2.3 } },
-		-- Potion interval = Config.PotionCooldown x this (owner answer 28): 1.5 s to 20, 6 s at 45, ~10 s from 70.
-		potionCooldown = { { 20, 1 }, { 45, 4 }, { 70, 6.67 }, { 100, 6.67 } },
+		-- walka-E: potionCooldown removed (one Config.PotionCooldown of 6 s at every level, Logic/Potions.interval).
 		-- Magic-attack part of heals and shields (ROZWOJ 9.2). S87 (T-SK5): mid-band 0.30 for the dungeon Healer on the
 		-- Defender at each anchor; the dip on 55-70 is because the HP part grows with path nodes (DECYZJE S87). S92 (G2):
 		-- knot 25 (with Heal's rank 6 in Data/SkillCurves) lifts T-SK5 on 25-30 to >= 0.25.
@@ -67,7 +66,11 @@ local Data: LevelCurvesData = {
 		elite2Dmg = { { 20, 1 }, { 45, 1 }, { 70, 1 }, { 100, 1 } },
 		-- EXP to the next level (Logic/Exp.expToNext); quest rewards are shares of it, so it scales them too. S92 (F3):
 		-- 45 stays 1.0 (the curve never falls, levelcurves.spec); the Dark Forest's quests carry the pace (~14.4 h).
-		expToNext = { { 20, 1 }, { 45, 1.0 }, { 70, 1.0 }, { 100, 1.0 } },
+		-- walka-E (owner 2026-12-15): x4.9 at every level (1-20 too): with the short rest, potions as a rescue and
+		-- ordinary monsters falling in 4-6 s, 1 -> 100 takes 60-80 h for a player who drinks potions (Warrior ~73 h,
+		-- Hunter ~62, Mage ~60; Cleric ~96) and ~110-130 h resting only (tests/Balance paceBand; Data/QuestBudget
+		-- regenerated).
+		expToNext = { { 20, 4.9 }, { 45, 4.9 }, { 70, 4.9 }, { 100, 4.9 } },
 	},
 	-- S87 (balance plan D5): per-region values by map id (Data/Maps). Data/Monsters.region 1..4 = regions[i].
 	-- Neutral until the region sessions (S91 meadows, S92 duskwood, S93 ashen, S94 frostpeak).

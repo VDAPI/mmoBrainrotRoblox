@@ -25,6 +25,7 @@
 -- question.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Button = require(script.Parent.Parent.Components.Button)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -32,6 +33,7 @@ local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local KeybindData = require(ReplicatedStorage.Shared.Data.Keybinds)
 local Keybinds = require(script.Parent.Parent.Keybinds)
@@ -119,6 +121,9 @@ end
 -- Two-state switch bound to a boolean setting (`default` when unset).
 -- Button cycling a setting through `values` (S20), labelled by `label(value)`; `keys` (the values' locale keys) size
 -- it to its longest value.
+-- walka-G: the camera a new account's "auto" gives (CameraController.topMode): from above on a touch screen
+local autoCamera = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then "top" else "free"
+
 local function cycle(
 	scope: Scope,
 	name: string,
@@ -134,11 +139,12 @@ local function cycle(
 		Size = UDim2.fromOffset(if keys then cycleWidth(keys) else CYCLE_MIN, 44),
 		Text = scope:Computed(function(use): string
 			local current = use(value)
-			return label(use, if current == nil then default else current)
+			-- walka-G: a stored value outside `values` (the camera's "auto") reads as `default`
+			return label(use, if current == nil or table.find(values, current) == nil then default else current)
 		end),
 		OnClick = function()
 			local current = Fusion.peek(value)
-			if current == nil then
+			if current == nil or table.find(values, current) == nil then
 				current = default
 			end
 			local index = table.find(values, current) or 0
@@ -757,7 +763,8 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 			row(scope, 6, "menu.ambientVolume", volumeSlider(scope, "ambientVolume", 0.7)),
 		}
 	elseif id == "camera" then
-		local mode = cycle(scope, "cameraMode", "free", { "free", "top" }, function(use, value)
+		-- walka-G: a new account's "auto" shows what it is now (CameraController)
+		local mode = cycle(scope, "cameraMode", autoCamera, { "free", "top" }, function(use, value)
 			return Text.get(use, `menu.cameraMode.{value}`)
 		end, { "menu.cameraMode.free", "menu.cameraMode.top" })
 		-- audit R01 (sterowanie P5): the camera's angle drawn left of its choice, both one control of the row
@@ -782,9 +789,17 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 		return {
 			row(scope, 1, "menu.quickCast", toggle(scope, "quickCast", false), "menu.quickCast.info"),
 			row(scope, 2, "menu.autoTarget", toggle(scope, "autoTarget", true), "menu.autoTarget.info"),
-			row(scope, 3, "menu.groupRings", toggle(scope, "groupRings", true)),
+			-- walka-A: "Monster group rings" removed (the neutral target ring replaced the coloured group rings)
 			row(scope, 4, "menu.damageNumbers", damageNumbers(scope)),
-			row(scope, 5, "menu.shake", stepper(scope, "shake", 1, 0.1, 0, 1), "menu.shake.info"),
+			-- walka-B (audit walka-trafienia P6): "Hit feel", 0-150%: the flash, the sparks, the freeze, the jolt and
+			-- the screen's warm edges
+			row(
+				scope,
+				5,
+				"menu.shake",
+				stepper(scope, "shake", 1, HitFx.feelStep, 0, HitFx.feelMax),
+				"menu.shake.info"
+			),
 			-- elites audit 2026-12-15 (P6): Auto Hunt against an Elite that attacks
 			row(scope, 6, "menu.autoGrindElite", toggle(scope, "autoGrindElite", false), "menu.autoGrindElite.info"),
 		}

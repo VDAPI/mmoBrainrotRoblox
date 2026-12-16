@@ -59,12 +59,31 @@ local DamageNumbers = {
 		absorbed = { size = 20 },
 		immune = { size = 20 },
 		dodge = { size = 22 },
-		blocked = { size = 22 }, -- S64
+		blocked = { size = 22 }, -- S64 (walka-C: no longer produced; a block is "guard" or "dodge")
+		guard = { size = 22 }, -- walka-C: what saved me (my dodge / block, a miss on me, a shield took it all)
+		ally = { size = 22, dim = 0.2, mergeable = true }, -- walka-C: a party member's damage taken
 		heal = { size = 24, mergeable = true },
+		healCrit = { size = 32, pop = 1.4 }, -- walka-C: a critical heal "+1 240!"
 		hot = { size = 20, mergeable = true },
 		dot = { size = 18, mergeable = true },
 		none = { size = 0 },
 	} :: { [string]: Style },
+
+	-- walka-C (SPOJNE 11): the crowd mode: at least this many other players within crowdRadius studs turn "all" into
+	-- "mine" by itself (DamageText.effective); counted every crowdCheck seconds.
+	crowdPlayers = 8,
+	crowdRadius = 60,
+	crowdCheck = 1,
+	-- walka-C: the numbers follow the UI scale (Logic/UiScale): their size x the scale, kept within [minScale, maxScale],
+	-- never under minSize pixels; a phone keeps at most phoneMaxPerTarget numbers over one target.
+	minScale = 0.7,
+	maxScale = 1.15,
+	minSize = 14,
+	phoneMaxPerTarget = 4,
+	-- walka-C: the skill's name over the target (its element's colour), pixels
+	skillNameSize = 21,
+	-- walka-C: "Zamrożony!" / "Ogłuszony!" over a monster as the control begins, pixels
+	calloutSize = 24,
 
 	-- Options of the "Damage numbers" setting (settings.dmgMode), in the menu's order.
 	modes = { "all", "mine", "off" },

@@ -36,9 +36,9 @@ local LAYOUT: Types.Layout = {
 }
 
 -- level, need (trunk points), kind, cost
-local TRUNK_ROWS = { { 10, 0, "normal", 1 }, { 15, 1, "choice", 2 }, { 20, 3, "choice", 2 } }
+local TRUNK_ROWS: { { any } } = { { 10, 0, "normal", 1 }, { 15, 1, "choice", 2 }, { 20, 3, "choice", 2 } }
 -- level, need, needScope, kind, cost
-local BRANCH_ROWS = {
+local BRANCH_ROWS: { { any } } = {
 	{ 26, 5, "trunk", "normal", 3 },
 	{ 33, 3, "branch", "choice", 4 },
 	{ 40, 7, "branch", "normal", 4 },
@@ -58,7 +58,7 @@ local function node(dir: string, name: string, kind: string, glyph: string, fiel
 		nameKey = `path.{dir}.{name}.name`,
 		descKey = `path.{dir}.{name}.desc`,
 	}
-	for key, value in fields or {} do
+	for key, value in (fields or {}) :: { [string]: any } do
 		out[key] = value
 	end
 	return out
@@ -77,7 +77,7 @@ local function skill(dir: string, skillId: string, fields: { [string]: any }?): 
 		nameKey = def.nameKey,
 		descKey = def.descKey,
 	}
-	for key, value in fields or {} do
+	for key, value in (fields or {}) :: { [string]: any } do
 		out[key] = value
 	end
 	return out
@@ -192,7 +192,7 @@ local function build(
 ): ReferenceBuild
 	local list: { { any } } = {}
 	for _, nodeId in nodes do
-		table.insert(list, { nodeId, 1 })
+		table.insert(list, { nodeId, 1 } :: { any })
 	end
 	return {
 		id = id,

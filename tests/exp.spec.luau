@@ -5,18 +5,19 @@ local Progression = require("../src/shared/Data/Progression")
 local T = require("./Test")
 
 T.describe("Exp", function()
+	-- walka-E (owner 2026-12-15): the DESIGN control values x4.9 (LevelCurves expToNext 4.9 at every level)
 	T.it("expToNext matches DESIGN control values", function()
-		T.expect(Exp.expToNext(1)).toBe(100)
-		T.expect(Exp.expToNext(10)).toBeNear(3240, 10)
-		T.expect(Exp.expToNext(50)).toBeNear(67400, 700) -- DESIGN rounds loosely ("~67 400")
-		T.expect(Exp.expToNext(99)).toBeNear(249000, 2500)
+		T.expect(Exp.expToNext(1)).toBe(490)
+		T.expect(Exp.expToNext(10)).toBeNear(3240 * 4.9, 50)
+		T.expect(Exp.expToNext(50)).toBeNear(67400 * 4.9, 3500) -- DESIGN rounds loosely ("~67 400")
+		T.expect(Exp.expToNext(99)).toBeNear(249000 * 4.9, 12500)
 	end)
 
 	T.it("expToNext control values on the S87 curve (expToNext anchors; S92-S94 move 45 / 70 / 100)", function()
-		T.expect(Exp.expToNext(20)).toBe(11918)
-		T.expect(Exp.expToNext(45)).toBe(55416)
-		T.expect(Exp.expToNext(70)).toBe(128218)
-		T.expect(Exp.expToNext(100)).toBe(252443)
+		T.expect(Exp.expToNext(20)).toBe(58399) -- walka-E: 11918 x4.9
+		T.expect(Exp.expToNext(45)).toBe(271538) -- 55416 x4.9
+		T.expect(Exp.expToNext(70)).toBe(628269) -- 128218 x4.9
+		T.expect(Exp.expToNext(100)).toBe(1236970) -- 252443 x4.9
 	end)
 
 	T.it("expToNext is the DESIGN formula x LevelCurves expToNext (S87 E1)", function()
@@ -80,7 +81,7 @@ T.describe("Exp", function()
 	end)
 
 	T.it("progress", function()
-		T.expect(Exp.progress(1, 50, 100)).toBeNear(0.5)
+		T.expect(Exp.progress(1, Exp.expToNext(1) / 2, 100)).toBeNear(0.5)
 		T.expect(Exp.progress(100, 0, 100)).toBe(1)
 	end)
 end)

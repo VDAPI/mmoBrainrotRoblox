@@ -56,8 +56,9 @@ local function now(): number
 	return Workspace:GetServerTimeNow()
 end
 
--- Drinks the potion stack at `index`. Returns (ok, errorKey?).
-local function drink(player: Player, index: number): (boolean, string?, { [string]: any }?)
+-- Drinks the potion stack at `index`. Returns (ok, errorKey?). walka-E: `auto` = Auto Potions drank it (the client's
+-- slot shows a small "A"); the client gets "PotionDrunk" (resource, restored, auto) for the sip's flash and number.
+local function drink(player: Player, index: number, auto: boolean?): (boolean, string?, { [string]: any }?)
 	local item = InventoryService.Get(player, index)
 	local def = item and Items.get(item.id)
 	local use = def and def.use
@@ -90,10 +91,14 @@ local function drink(player: Player, index: number): (boolean, string?, { [strin
 		return false, "potion.cooldown"
 	end
 	InventoryService.ConsumeAt(player, index)
-	-- 2026-12-15 (audyt-spolecznosc P7): + potionHeal % (guild skill "healer")
-	ResourceService.Add(player, resource, Potions.restored(use.amount or 0, StatService.GetValue(player, "potionHeal")))
+	-- walka-E: a share of the pool (Logic/Potions.restore), not a flat amount; 2026-12-15 (audyt-spolecznosc P7):
+	-- + potionHeal % (guild skill "healer")
+	local amount = Potions.restore(def, ResourceService.Max(player, resource))
+	local restored =
+		ResourceService.Add(player, resource, Potions.restored(amount, StatService.GetValue(player, "potionHeal")))
 	timers[resource] = t + Potions.interval(character.level)
 	PlayerStateService.Set(player, { "potions", resource }, timers[resource])
+	Net.Fire(player, "PotionDrunk", resource, math.floor(restored + 0.5), auto == true)
 	QuestEvents.fire(player, "potion", nil)
 	PotionService.Drank:Fire(player, item.id)
 	return true, nil
@@ -180,8 +185,8 @@ local function slotPotion(player: Player, character: Types.CharacterData, kind: 
 	return InventoryService.Find(player, replacement), replacement
 end
 
--- Hotkey / bar button: drinks the potion of the bar slot `kind`.
-local function usePotion(player: Player, kind: string): (boolean, string?, { [string]: any }?)
+-- Hotkey / bar button: drinks the potion of the bar slot `kind` (`auto`: Auto Potions, see drink).
+local function usePotion(player: Player, kind: string, auto: boolean?): (boolean, string?, { [string]: any }?)
 	if not KINDS[kind] then
 		return false, "error.badRequest"
 	end
@@ -197,7 +202,7 @@ local function usePotion(player: Player, kind: string): (boolean, string?, { [st
 	if def and def.use and def.use.kind == "fullElixir" then
 		return drinkFull(player, index)
 	end
-	return drink(player, index)
+	return drink(player, index, auto)
 end
 
 -- S134d (Auto Potions): drinks the potion of the bar slot `kind` exactly like the key ("res" = the class resource,
@@ -218,7 +223,7 @@ function PotionService.DrinkKind(player: Player, kind: string): (boolean, string
 	if def and def.use and def.use.kind == "fullElixir" then
 		return false, "potion.none"
 	end
-	return usePotion(player, slot)
+	return usePotion(player, slot, true)
 end
 
 -- S134d: whether the bar slot `kind` ("hp", "mana", "energy", "res") has a potion to drink (Auto Hunt stops without HP
@@ -277,7 +282,9 @@ function PotionService.Init(registry)
 end
 
 function PotionService.Start()
-	Net.Handle("UsePotion", usePotion)
+	Net.Handle("UsePotion", function(player: Player, kind: string)
+		return usePotion(player, kind)
+	end)
 	Net.Handle("SetPotionSlot", setPotionSlot)
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		readyAt[player] = nil
