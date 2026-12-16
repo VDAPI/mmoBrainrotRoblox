@@ -621,7 +621,11 @@ q({
 	},
 	weight = 4.55,
 	reward = { gold = gold(26), items = { { id = "potion_hp_3", n = 3 } } },
-	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	barks = { accept = 1, half = 1, done = 1, by = "scout_meadows" },
+	choices = Talk.onPage(2, {
+		Talk.answer("pendant"),
+		Talk.answer("watchers"),
+	}),
 	companion = mira("duskwood", { 1, 2, 3 }),
 })
 q({
@@ -838,7 +842,11 @@ q({
 	objectives = { pack("ashVulture", "quest.foe.carrionKing", { area = "ashen_flats" }) },
 	weight = 1.88,
 	reward = { gold = bridgeGold(46) },
-	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	barks = { accept = 1, done = 1, by = "scout_meadows" },
+	choices = Talk.onPage(2, {
+		Talk.answer("anzelm"),
+		Talk.answer("king"),
+	}),
 	companion = mira("ashen", { 1 }),
 })
 -- S104 chapter III: Brokk leads the player down to his caravan on the dry bed of the Dead Oasis
@@ -880,7 +888,11 @@ q({
 	},
 	weight = 1.56,
 	reward = { gold = bridgeGold(48) },
-	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	barks = { accept = 1, half = 1, done = 1, by = "scout_meadows" },
+	choices = Talk.onPage(2, {
+		Talk.answer("tracks"),
+		Talk.answer("brokk"),
+	}),
 	companion = mira("ashen", { 1 }),
 })
 -- S104 chapter III: the captives of the caravan and Ghasha in the cages of the ash orcs' warcamp
@@ -930,6 +942,11 @@ q({
 	},
 	weight = 1.25,
 	reward = { gold = bridgeGold(51), items = { { id = "elixir_resFire", n = 2 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("son"),
+		Talk.answer("ghasha"),
+	}),
 })
 -- S104 chapter III: the cold iron in the Abandoned Mine (the supply ledger of the orc overseers, Elites only)
 q({
@@ -976,6 +993,11 @@ q({
 	objectives = { defend(2, "fireImp", { anchor = "colossus_eyes" }, 22, "place.colossus") },
 	weight = 1.12,
 	reward = { gold = bridgeGold(54) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("colossus"),
+		Talk.answer("imps"),
+	}),
 })
 q({
 	id = "golems",
@@ -1002,7 +1024,11 @@ q({
 	objectives = { use("ash_dry_fountain", "quest.use.fountainNames", 2, "candles") },
 	weight = 1.5,
 	reward = { gold = bridgeGold(56) },
-	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	barks = { accept = 1, done = 1, by = "scout_meadows" },
+	choices = Talk.onPage(2, {
+		Talk.answer("names"),
+		Talk.answer("mother"),
+	}),
 	companion = mira("ashen", { 1 }),
 })
 -- S104 chapter III: Brother Kaspar and the cracked bell of the burnt town (a witness of Ilvar)
@@ -1040,6 +1066,11 @@ q({
 	},
 	weight = 1.75,
 	reward = { gold = bridgeGold(58), items = { { id = "blessing_warrior_3", n = 1 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("nest"),
+		Talk.answer("why"),
+	}),
 })
 -- S104 chapter III: the cult's harnesses on the wyverns of the Wyvern Lair (the sky road north)
 q({
@@ -1075,7 +1106,11 @@ q({
 	},
 	weight = 1.28,
 	reward = { gold = bridgeGold(60) },
-	barks = { by = "scout_meadows", accept = 1 },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("greyHand"),
+		Talk.answer("mira"),
+	}),
 	companion = mira("ashen", { 1 }),
 })
 -- S104 chapter III: Ilvar's letter in the stone caravan on the Ash Road
@@ -1121,6 +1156,11 @@ q({
 	},
 	weight = 1.5,
 	reward = { gold = bridgeGold(63) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("wagons"),
+		Talk.answer("courier"),
+	}),
 })
 -- S104 chapter III: the Thorn's spearhead by the half-molten Chains of Winter; Brokk forges a setting of mithril
 q({
@@ -1158,6 +1198,11 @@ q({
 	},
 	weight = 1.25,
 	reward = { gold = bridgeGold(65) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("steam"),
+		Talk.answer("trust"),
+	}),
 })
 -- S104 chapter III: Brokk walks through Deepforge with the player and unlocks the chained captives (a red zone)
 q({
@@ -1196,6 +1241,11 @@ q({
 	objectives = { defend(2, "flameSmith", { anchor = "forge_chain_3" }, 22, "place.forgeHeart") },
 	weight = 1.25,
 	reward = { gold = bridgeGold(67), items = { { id = "elixir_resFire", n = 2 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("seal"),
+		Talk.answer("smiths"),
+	}),
 })
 q({
 	id = "azgor",
@@ -1260,6 +1310,11 @@ q({
 	objectives = { pack("yeti", "quest.foe.yetiElder", { area = "frostpeak_slopes" }) },
 	weight = 1.5,
 	reward = { gold = bridgeGold(71) },
+	barks = { accept = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("cage"),
+		Talk.answer("yeti"),
+	}),
 })
 -- Q-fabula chapter IV: the thorn roses Mira scratched on her way, then the courier who knows where she is held
 q({
@@ -1273,6 +1328,11 @@ q({
 	},
 	weight = 1.5,
 	reward = { gold = bridgeGold(73) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("roses"),
+		Talk.answer("courier"),
+	}),
 })
 -- S105 chapter IV: Sigrun, the trappers' guide, came back alone to the abandoned camp in the valley
 q({
@@ -1307,6 +1367,11 @@ q({
 	},
 	weight = 1.25,
 	reward = { gold = bridgeGold(75), items = { { id = "potion_hp_5", n = 3 } } },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("night"),
+		Talk.answer("snares"),
+	}),
 })
 -- S105 chapter IV: Sigrun walks the player to the Ice Grotto; the trappers froze inside, Arne's journal
 q({
@@ -1344,6 +1409,11 @@ q({
 	},
 	weight = 1.25,
 	reward = { gold = bridgeGold(77) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("stones"),
+		Talk.answer("why"),
+	}),
 })
 -- S105 chapter IV: the climbers' camp under the Queen's Spire and the seal of the Ice Guard in a harpy nest
 q({
@@ -1384,6 +1454,11 @@ q({
 	},
 	weight = 1.25,
 	reward = { gold = bridgeGold(79) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("runes"),
+		Talk.answer("giants"),
+	}),
 })
 q({
 	id = "giants",
@@ -1409,6 +1484,11 @@ q({
 	},
 	weight = 1.25,
 	reward = { gold = bridgeGold(81) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("stone"),
+		Talk.answer("hunters"),
+	}),
 })
 -- S105 chapter IV: the order's armour in the giants' hunting camp on the Mammoth Tundra
 q({
@@ -1440,6 +1520,11 @@ q({
 	objectives = { track({ "fp_tusk_arch" }, "quest.use.thornSign", "frostGiant", "quest.foe.breachWatcher") },
 	weight = 1.25,
 	reward = { gold = bridgeGold(83) },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("sign"),
+		Talk.answer("watcher"),
+	}),
 })
 -- S105 chapter IV: Halvar leads the player across the tundra to the Giants' Breach of the Frozen Hold
 q({
@@ -1485,7 +1570,11 @@ q({
 	},
 	weight = 2.25,
 	reward = { gold = bridgeGold(85), items = { { id = "blessing_hunter_4", n = 1 } } },
-	barks = { accept = 1, done = 1 },
+	barks = { accept = 1, half = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("jailer"),
+		Talk.answer("alive"),
+	}),
 })
 -- S105 chapter IV: the crystals of the Frozen Lake beat with the heart under the glacier
 q({
@@ -1517,7 +1606,11 @@ q({
 	objectives = { talk("ghost_halgrim", "quest.miraBlood.halgrim") },
 	weight = 1.5,
 	reward = { gold = bridgeGold(87) },
-	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	barks = { accept = 1, done = 1, by = "scout_meadows" },
+	choices = Talk.onPage(2, {
+		Talk.answer("halgrim"),
+		Talk.answer("ready"),
+	}),
 	companion = mira("frostpeak", { 1 }),
 })
 -- S105 chapter IV: the seal of the Ice Guard to the last brother in the Ice Watch (the delivery moved here from
@@ -1569,7 +1662,11 @@ q({
 	},
 	weight = 1.75,
 	reward = { gold = bridgeGold(89) },
-	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	barks = { accept = 1, half = 1, done = 1, by = "scout_meadows" },
+	choices = Talk.onPage(2, {
+		Talk.answer("shields"),
+		Talk.answer("worthy"),
+	}),
 	companion = mira("frostpeak", { 1 }),
 })
 -- S105 chapter IV: the Frost Flower broken and the oath of the Guard sworn by the sword in the ice (the Thorn whole)
@@ -1602,6 +1699,11 @@ q({
 	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { map = "frostpeak", x = 546, z = 50 }) },
 	weight = 1.25,
 	reward = { gold = bridgeGold(91) },
+	barks = { accept = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("pilgrims"),
+		Talk.answer("priest"),
+	}),
 })
 q({
 	id = "glacier",
@@ -1627,7 +1729,11 @@ q({
 	objectives = { defend(2, "dragonspawn", { map = "frostpeak", x = 560, z = 0 }, 24, "place.dragonStairs") },
 	weight = 1.5,
 	reward = { gold = bridgeGold(93) },
-	barks = { by = "scout_meadows", accept = 1, done = 1 },
+	barks = { accept = 1, half = 1, done = 1, by = "scout_meadows" },
+	choices = Talk.onPage(2, {
+		Talk.answer("banner"),
+		Talk.answer("scouts"),
+	}),
 	companion = mira("frostpeak", { 1 }),
 })
 -- S105 chapter IV: the cult's waking song in the Dragon Temple; Ilvar on the sanctuary's steps
@@ -1809,7 +1915,7 @@ q({
 	weight = 1,
 	-- gold, the title thornbearer (Data/Titles) and the skin
 	reward = { gold = gold(100) * 3, items = { { id = "stone_return", n = 1 } }, cosmetic = "mountskin_spring" },
-	barks = { accept = 1, half = 1, done = 1 },
+	barks = { accept = 1, done = 1 }, -- Q-fabula: one step, no half
 	choices = Talk.onPage(4, { Talk.answer("stay"), Talk.answer("city"), Talk.answer("thorn") }),
 	recall = { done = "eveOfBattle" },
 })
@@ -1823,6 +1929,11 @@ q({
 	objectives = { { type = "level", n = 1, level = 100 } },
 	-- level 100 needs no EXP (nothing left to earn)
 	reward = { exp = 0, gold = gold(100) },
+	barks = { accept = 1, done = 1 },
+	choices = Talk.onPage(2, {
+		Talk.answer("hundred"),
+		Talk.answer("thanks"),
+	}),
 })
 
 -- S102 (B2a): one EXP rule for the story. A quest with `weight` gets floor(scale(band) x expToNext(level) x weight),

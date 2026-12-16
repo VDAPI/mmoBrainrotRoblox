@@ -52,7 +52,8 @@ describe("Quest EXP budget (S98)", function()
 		for _, v in BudgetData.TARGET do
 			sum += v
 		end
-		expect(math.abs(sum - 0.30) <= 0.001).toBe(true)
+		-- Q-fabula (2026-12-15): the story 10% -> 14% (questy R01 SPOJNE §1); the other shares stay the balancer's
+		expect(math.abs(sum - 0.34) <= 0.001).toBe(true)
 		local nextLevel = 1
 		for _, band in BudgetData.BANDS do
 			expect(band[1]).toBe(nextLevel)

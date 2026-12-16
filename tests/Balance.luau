@@ -2035,6 +2035,10 @@ local LEGACY_EXP: { [string]: number } = table.freeze({
 })
 Balance.LEGACY_EXP = LEGACY_EXP
 
+-- Q-fabula (2026-12-15): the S94 level of an old story quest a story session moved (frostpeak 72 -> 70, so the bridges
+-- of chapter IV fit 70-99); the base model reads it with LEGACY_EXP.
+local LEGACY_LEVEL: { [string]: number } = table.freeze({ frostpeak = 72 })
+
 local function questSources(budget: boolean): { QuestSource }
 	if not budget then
 		-- S102: the S94 story = the 32 quests of StoryProgress.LEGACY_ORDER (later story insertions are budget)
@@ -2047,6 +2051,10 @@ local function questSources(budget: boolean): { QuestSource }
 				quest = table.clone(quest)
 				quest.reward = table.clone(quest.reward)
 				quest.reward.exp = old
+			end
+			if LEGACY_LEVEL[id] then
+				quest = table.clone(quest)
+				quest.level = LEGACY_LEVEL[id]
 			end
 			table.insert(legacy, quest)
 		end

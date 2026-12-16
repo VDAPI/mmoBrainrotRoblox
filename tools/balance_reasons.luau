@@ -10803,5 +10803,11 @@ return {
 				why = "Q-fabula (questy R01 SPOJNE §1/§9): weight-driven EXP after the story 14% and the new weights",
 			},
 		},
+		["Quests/Main:byId.harpyRocks.objectives[2].n"] = {
+			{
+				session = "2026-12-15",
+				why = "Q-fabula (questy R01 SPOJNE §1/§9): harpyRocks kills 10 harpies -> the Nest Mother's pack (one kill-N per quest)",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
