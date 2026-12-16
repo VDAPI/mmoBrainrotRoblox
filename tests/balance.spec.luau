@@ -1875,12 +1875,9 @@ T.describe("Skill model (S85)", function()
 			for _, classId in B.CLASSES do
 				for _, build in SkillModel.builds(classId) do
 					local at100 = SkillModel.character(build, 100)
-					-- drzewka 2.0: a node costs `cost` points (rankChecks counts ranks)
-					local ranks = 0
-					for _, r in at100.character.path.nodes do
-						ranks += r
-					end
-					if at100.spent > Paths.pointsFor(classId, 100) or at100.rankChecks ~= ranks then
+					-- drzewka 2.0: a node costs `cost` points (rankChecks counts the points of the ranks bought); the Cleric's
+					-- tree gives fewer points (Paths.pointsFor, layout pointsEvery)
+					if at100.spent > Paths.pointsFor(classId, 100) or at100.rankChecks ~= at100.spent then
 						error(`{classId} {build.key}: spent {at100.spent}, canBuy {at100.rankChecks}`, 0)
 					end
 					-- S138: no main path; the leading direction needs MAIN_MIN_POINTS (never by 19). Drzewka 2.0 (a TreeDef

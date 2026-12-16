@@ -3364,8 +3364,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|fazy tarczy s"] = {
 		before = 29.855724806,
-		after = 30.013382055,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 30.363805863377323,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień, Leczenie +12 %",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
 		before = 9.524335693,
@@ -11427,7 +11427,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
 		before = 4.0577168018,
 		after = 5.469207983554156,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; Łowca A P6a: the Hunter's Drzewka 2.0 tree",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
 		before = 4.11942388,
@@ -11466,7 +11466,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
 		before = 4.9693301954,
-		after = 6.26831851823332,
+		after = 6.301064992,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	-- drzewka 2.0 Kapłana (pakiet 0): docs/DECYZJE.md „Kapłan: drzewko 2.0”
@@ -11813,11 +11813,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric slayer.solo 15|T-SK2"] = {
 		before = 1.9630288673595313,
 		after = 1.9383667294678628,
-		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|fazy tarczy s"] = {
-		before = 29.855724806176298,
-		after = 30.20245553731175,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|T-SK2"] = {
