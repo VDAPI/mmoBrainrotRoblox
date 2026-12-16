@@ -7646,3 +7646,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - walka/scalenie (4. scalenie, Kuźnia i Dziedziniec z Blendera): typy pod luau-lsp: listy `collide` generowanych modeli
   jako `{ any }` (też w `tools/kit/town_models.py`), `Town/models` jako `{ any }` zwracane jako `{ TownModelPlace }`,
   `Town.TownModelGeo` eksportowany, `base: string` w `Util/TownModels`.
+- Q-zasadzki (2026-12-16): typ zasadzki to rozszerzenie eskorty (`escort` z `ambush` / `wagon`, `Talk.ambushed`/`Talk.ambush`),
+  nie nowy typ kroku: prowadzi Logic/Companion, walkę prowadzi `AmbushService` (jedna na punkt i serwer, wspólna dla graczy
+  w pobliżu), liczby w `Data/AmbushRules` (fale 4 + 2/gracza, max 12; wrogowie poziom questa +1..+2; połowa fali bije wóz).
+- Q-zasadzki: porażka (wóz/NPC 0% albo gracz > 60 studów przez 20 s) = powrót do ostatniego punktu kontrolnego (ostatni
+  minięty `via`, nigdy za niewygraną zasadzką), bez kary; wygrane zasadzki tylko w runtime (relog = od startu albo od miejsca
+  gracza na trasie, zasadzka odpala się wtedy od razu). Punkty kontrolne tylko w eskortach z zasadzką (pozostałe linie `back`
+  nazywają start).
+- Q-zasadzki: każdy prowadzący zwalnia na zakrętach (`Config.Companion.turnMin/turnAngle/turnLook`), czeka od 25 studów
+  (`leadWait` 26 -> 25); wóz nie skacze przed gracza (`smooth`) i jedzie najwyżej `speedMatch`.
+- Q-zasadzki: `banditRoad` = wóz kupców z Mirą od kamienia mapy Kupieckiego Traktu, zasadzka na rozstajach (2 fale,
+  zwiadowca ucieka do obozu); `side_ash_king` = Ezra osłaniany przed mumiami z piasku (2 fale) zamiast „zabij 8 mumii”.
+  Lucjan nie prowadzi wozu (jego wóz jest rozbity w łuku pobocznym).

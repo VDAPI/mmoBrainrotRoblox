@@ -17455,3 +17455,13 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   i `TownDetailController` (pomijają budynek generatora, gdy model jest), `tools/balance_reasons`, latarnie
   (`tools/town_lamps`), wiki (npcs, mapsearch), testy town/world/signspots/townsigns/townterrain/cityseason.
 - Paczka: `do_wgrania/miasto-R02/` (2 GLB + GDZIE-WGRAC.txt). Bez Studio: rojo i luau-lsp nie uruchomione w chmurze.
+## Q-zasadzki (2026-12-15)
+- Zasadzki na eskortach (audyt `questy/zabij.md`): `Logic/Ambush` (fale, rabusie, osłony, kroki walki, zdrowie wozu,
+  zakręty, walidacja), `Data/AmbushRules`, `Services/AmbushService` (fale zza krzaków / piasku / skał z obu stron drogi,
+  okrzyki, rabusie przez `Monster.Decoy` z zamachem `MonsterWindup`, zwiadowca), `World/QuestWagon` (wóz z mułem, toczenie
+  po śladzie, przewrócenie z kurzem, pasek HP, osłony), `CompanionService` (wóz, start/koniec walki, punkt kontrolny,
+  stan `companion.ambush` / `from`), `Logic/Companion` (węzły trasy, `hold`, `ambushNode`, `smooth`, `Companion.fail`,
+  zwalnianie na zakrętach), remote `AmbushCry` (dymek w `CompanionController`), linie `ambush/cleared/retreat`
+  (`BarkController`, ogólne `companion.line.*`), tracker „Chroń wóz · fala 1/2 · wóz 80%” (`QuestText`).
+- Dane: `banditRoad`, `side_ash_king`; teksty pl/en; `tests/ambush.spec`; księga balansu (AmbushRules, banditRoad),
+  `ALLOWED_1_20_DIFFS` (10 wierszy dropu 1–20), wiki przegenerowana. Notatka testu: `docs/zespol/questy/R01/TEST-ZASADZKI.md`.
