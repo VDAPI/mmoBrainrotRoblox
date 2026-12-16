@@ -7,6 +7,7 @@ local fs = require("@lune/fs")
 local AchData = require("../src/shared/Data/Achievements")
 local Families = require("../src/shared/Data/Families")
 local Npcs = require("../src/shared/Data/Npcs")
+local PathData = require("../src/shared/Data/Paths")
 local Registry = require("../src/shared/Data/UiArt")
 local Sheets = require("../src/shared/Data/UiArtSheets")
 local T = require("./Test")
@@ -275,6 +276,35 @@ T.describe("Logic/UiArt keys (S119)", function()
 		T.expect(UiArt.achCategory("combat")).toBe("hud/ach_combat")
 		for _, cat in AchData.CATEGORIES do
 			T.expect({ cat, table.find(UiArt.FIXED.hud, `ach_{cat}`) ~= nil }).toEqual({ cat, true })
+		end
+	end)
+
+	T.it("tree 2.0 node and head keys (Ikony drzewek R01)", function()
+		T.expect(UiArt.treeNode("guardian_wall")).toBe("drzewka/node_guardian_wall")
+		T.expect(UiArt.treeHead("Warrior", "guardian")).toBe("drzewka/dir_Warrior_guardian")
+		-- a branch: the long form first, the short one only when the registry has just that one
+		T.expect(UiArt.treeHead("Cleric", "healer", "spring", {})).toBe("drzewka/dir_Cleric_healer_spring")
+		T.expect(UiArt.treeHead("Warrior", "guardian", "bastion", { ["drzewka/dir_Warrior_bastion"] = true }))
+			.toBe("drzewka/dir_Warrior_bastion")
+		T.expect(UiArt.treeHead("Cleric", "healer", "spring", {
+			["drzewka/dir_Cleric_healer_spring"] = true,
+			["drzewka/dir_Cleric_spring"] = true,
+		})).toBe("drzewka/dir_Cleric_healer_spring")
+		-- every non-skill node and every direction / branch head is a key of the skills category
+		local ids = UiArtKeys.ids()
+		local all = UiArtKeys.all()
+		T.expect(#ids.treeNodes > 100).toBe(true)
+		for _, path in PathData.list do
+			T.expect(all[UiArt.treeHead(path.class, path.id)]).toBe("skills")
+			for _, branch in path.branches or {} do
+				T.expect(all[UiArt.treeHead(path.class, path.id, branch.id, {})]).toBe("skills")
+				T.expect(all[`drzewka/dir_{path.class}_{branch.id}`]).toBe("skills")
+			end
+			for _, row in path.rows do
+				for _, node in row.nodes do
+					T.expect(all[UiArt.treeNode(node.id)]).toBe(if node.kind == "skill" then nil else "skills")
+				end
+			end
 		end
 	end)
 

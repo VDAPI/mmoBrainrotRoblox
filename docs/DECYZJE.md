@@ -7971,3 +7971,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   w rekordzie, skróty działają. `DEFAULT` bez zmian (plecak, umiejętności, dziennik, mapa: właściciel prosił o 4 tego
   samego dnia). Minimapy nie przesuwamy (stała `HudStack.RIGHT_TOP` niesie całą prawą kolumnę). Telefon: ten sam zapis
   i limit, szuflada bez zwijania.
+- 2026-12-16 (Ikony drzewek R01): obrazki drzewek 2.0 w atlasie `skills`, folder `drzewka/`: węzeł nie-umiejętność `node_<id>`
+  (`UiArt.treeNode`), głowa kierunku `dir_<Klasa>_<kierunek>`, gałęzi długa `dir_<Klasa>_<kierunek>_<gałąź>` przed krótką
+  `dir_<Klasa>_<gałąź>` (`UiArt.treeHead` wybiera tę z rejestru; `UiArtKeys` przyjmuje obie). Bez wgranego arkusza okno K bez zmian.
