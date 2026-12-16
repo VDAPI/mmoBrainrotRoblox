@@ -509,7 +509,7 @@ def bake_ao(objs, ao_img, samples=24):
     sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.render.threads_mode = "FIXED"
-    sc.render.threads = 2
+    sc.render.threads = 4
     sc.render.bake.margin = 6
     sc.render.bake.use_clear = True
     if sc.world is None:
@@ -604,7 +604,7 @@ def setup_scene(res, samples=28):
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     sc.render.threads_mode = "FIXED"
-    sc.render.threads = 2
+    sc.render.threads = 4
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.render.film_transparent = False
     sc.view_settings.view_transform = "AgX"
@@ -887,3 +887,102 @@ def check_clipping(body, objs, poses=("rest", "walk", "run"), tol=0.012):
     return report
 
 
+
+
+CLIP_DIRS = [Vector((0.31, 0.27, 0.91)).normalized(), Vector((-0.83, 0.42, -0.36)).normalized(),
+             Vector((0.12, -0.95, 0.29)).normalized()]
+
+
+def body_part_bvhs(body, names):
+    """Rest-pose BVHs of body parts (for the garment fitting below)."""
+    out = {}
+    for n in names:
+        ob = body.parts[n]
+        vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
+        out[n] = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in ob.data.polygons])
+    return out
+
+
+def depth_inside(bvh, p):
+    """How deep p lies inside a body part (0 when outside): ray parity (majority of 3) like check_clipping."""
+    odd = 0
+    for d in CLIP_DIRS:
+        n, o = 0, p.copy()
+        for _ in range(16):
+            hit = bvh.ray_cast(o, d, 8.0)
+            if hit[0] is None:
+                break
+            n += 1
+            o = hit[0] + d * 1e-4
+        odd += n % 2
+    if odd < 2:
+        return 0.0
+    loc, _, _, dist = bvh.find_nearest(p, 1.0)
+    return dist if loc is not None else 0.0
+
+
+def pose_frames(body, names, poses=("rest", "walk", "run")):
+    """v4: per pose the deformed BVHs of some body parts and the bones' deform matrices (rest -> pose), so a garment
+    point can be tested in every pose before it is built (linear blend skinning like the armature modifier)."""
+    arm = body.arm
+    frames = []
+    for pose in poses:
+        set_pose(body, pose)
+        dg = bpy.context.evaluated_depsgraph_get()
+        bvhs = {}
+        for n in names:
+            ev = body.parts[n].evaluated_get(dg)
+            me = ev.to_mesh()
+            vs = [ev.matrix_world @ v.co for v in me.vertices]
+            bvhs[n] = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in me.polygons])
+            ev.to_mesh_clear()
+        mw = arm.matrix_world
+        mats = {pb.name: mw @ pb.matrix @ pb.bone.matrix_local.inverted() @ mw.inverted() for pb in arm.pose.bones}
+        frames.append((bvhs, mats))
+    set_pose(body, "rest")
+    return frames
+
+
+def deform(q, w, mats):
+    tot = sum(w.values())
+    out = Vector((0, 0, 0))
+    for b, v in w.items():
+        out += (mats[b] @ q) * (v / tot)
+    return out
+
+
+def push_out_body(rows, frames, weights, out_dir, z_max=9.0, tol=0.008, reach=0.2, step=0.004):
+    """v4: moves garment points that sit inside the body in any pose (frames from pose_frames, the piece's weight
+    function) the shortest way out: candidates along out_dir (the sleeve's armpit: away from the torso) combined
+    with a slide front/back (away from the row centre in y), until no part holds the deformed point deeper than tol
+    in any pose. Where the arm and the torso overlap (body B's armpit) the point ends in the shallowest spot.
+    Returns the number of moved points."""
+    def cost(q):
+        w = weights(q)
+        return max(depth_inside(b, deform(q, w, mats)) for bvhs, mats in frames for b in bvhs.values())
+
+    moved = 0
+    for row in rows:
+        cy = sum(q.y for q in row) / len(row)
+        for k, p in enumerate(row):
+            if p.z > z_max:
+                continue
+            c0 = cost(p)
+            if c0 <= tol:
+                continue
+            sy = 1.0 if p.y >= cy else -1.0
+            n = int(reach / step)
+            od = out_dir(p) if callable(out_dir) else out_dir
+            cands = sorted((p + od * (a * step) + Vector((0, sy * b * step, 0))
+                            for a in range(n + 1) for b in range(0, n + 1, 2)), key=lambda q: (q - p).length)
+            best, best_c = p, c0
+            for q in cands[1:]:
+                cq = cost(q)
+                if cq <= tol:
+                    best, best_c = q, cq
+                    break
+                if cq < best_c - 1e-4:
+                    best, best_c = q, cq
+            row[k] = best
+            moved += 1
+    return moved

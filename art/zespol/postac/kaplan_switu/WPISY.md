@@ -37,3 +37,17 @@ emalia), złoto nici #D9B45E, złoto metalu #D2AE5C, mosiądz #B08A4A, bursztyn 
 ## Pomiary sylwetki (v3)
 - `szerokosci_studs` liczy cały obrys z rękami (w talii decydują zwisające rękawy: 2.43). `szerokosci_bez_rak_studs`:
   barki 2.06, talia 1.54, dół 2.73 (litera A). Dół z rękami też 2.73 > barki 2.30.
+
+## v4 (po ocenie krytyka 3.8)
+- Rękaw a tułów: pacha rękawa wypchnięta z `UpperTorso` (punkty sprawdzane skinningiem w pozach rest/walk/run,
+  `push_out_body` w `kaplan_switu_kit.py`); bark zaokrąglony elipsą (bez prostokątnego „boxa” z przodu).
+  Test przebić raportuje grupy (`pomiary.json` → `przebicia.grupy`): `rekaw>tulow` 0 w każdej pozie.
+- Pozostałe przebicia (16, wszystkie zakryte): alba/szata w pasze (pod rękawem, nakładanie się ramienia i tułowia
+  ciała B), spodnie w kroku w biegu (pod spódnicami).
+- Poły: przednie i boczne 30% mniej ciągnięte przez udo i goleń (tył bez zmian), szersze mieszanie lewo/prawo;
+  kapa: łagodniejsze zagięcie na plecach i głębsza podszewka (bez prześwitów podszewki w biegu).
+- Podszewka szaty i nowa podszewka alby: jedwab #DCD0B4 z lekkim AO (bez szarej dziury w „bieg tył”); kapa ma
+  nadal podszewkę w kolorze #2F4652.
+- Emalia aureoli: szorstkość 0.65 w MR (`v4_mr.png`, kanał G).
+- Bransolety i koronkowe mankiety dopasowane do nadgarstka; wagi 100% `LowerArm` (bez zmian).
+- Atlas: szwy, cień pod lamówką, przetarcia przy dole, ostre załamania; jaśniejsze złote lamówki stuły.

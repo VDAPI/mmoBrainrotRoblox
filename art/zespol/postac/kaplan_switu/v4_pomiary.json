@@ -1,0 +1,106 @@
+{
+  "rzecz": "postac.kaplan_switu",
+  "wersja": "v4",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Alba": 1200,
+    "L2_Szata": 2368,
+    "L3_Wierzch": 2936,
+    "L4_Pas": 1760,
+    "L5_Aureola": 1396,
+    "L5_Ozdoby": 994,
+    "L6_Buty": 1004
+  },
+  "trojkaty_razem": 11658,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Alba": "alba (len)",
+    "L2_Szata": "szata wierzchnia (len, podszewka jedwab)",
+    "L3_Wierzch": "kapa / mantolet + kolnierz + stula (jedwab, aksamit)",
+    "L4_Pas": "cingulum (sznur) + pas (skora) + kadzielnica (mosiadz)",
+    "L5_Ozdoby": "wisior, zapinki, bransolety, pierscienie (zloto, bursztyn)",
+    "L5_Aureola": "aureola-slonce (zloto, emalia, bursztyn)",
+    "L6_Buty": "sandaly (skora, mosiadz)"
+  },
+  "materialy": {
+    "len (alba, szata)": "#E2DBCB",
+    "jedwab (kapa/mantolet, podszewki)": "#DCD0B4",
+    "aksamit (stula, mankiety) - jedyny chlodny ton": "#2F4652",
+    "zloto/mosiadz (aureola, kadzielnica, zapinki, bransolety)": "#D2AE5C",
+    "skora (pas, sandaly)": "#5A3D28",
+    "sznur (cingulum, fredzle)": "#C9A55A",
+    "emalia + bursztyn (aureola, kamienie)": "#FFB35C"
+  },
+  "akcesoria": {
+    "aureola-slonce": 1,
+    "stula z fredzlami i chwostami": 1,
+    "kadzielnica na lancuchach": 1,
+    "wisior-slonce na lancuszku": 1,
+    "zapinki-slonca (morse) z lancuszkiem": 2,
+    "bransolety z bursztynem": 2,
+    "pierscienie": 2,
+    "cingulum: wezel + 2 chwosty": 1,
+    "sprzaczka-slonce + cwieki": 6,
+    "guziki-slonca sandalow": 4
+  },
+  "elementy_lancuchow": 7,
+  "tekstury": {
+    "atlas": "1024 (v4_atlas.png)",
+    "normal": "1024 (v4_normal.png)",
+    "mr": "512 (v4_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.762
+  },
+  "szerokosci_studs": {
+    "barki": 2.326,
+    "talia": 2.428,
+    "dol": 2.734
+  },
+  "szerokosci_bez_rak_studs": {
+    "barki": 2.205,
+    "talia": 1.539,
+    "dol": 2.734
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 83.9,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
+    "rest": 4,
+    "walk": 5,
+    "run": 7,
+    "grupy": {
+      "rest": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 2
+      },
+      "walk": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3
+      },
+      "run": {
+        "tulow_stroju>tulow": 2,
+        "tulow_stroju>ramie": 3,
+        "nogi_poly": 2
+      }
+    },
+    "elementy": {
+      "rest:tunic_torso>UpperTorso": 2,
+      "walk:tunic_torso>UpperTorso": 2,
+      "run:tunic_torso>UpperTorso": 2,
+      "rest:tunic_torso>RightUpperArm": 1,
+      "rest:tunic_torso>LeftUpperArm": 1,
+      "walk:tunic_torso>RightUpperArm": 1,
+      "walk:tunic_torso>LeftUpperArm": 1,
+      "walk:robe_torso>LeftUpperArm": 1,
+      "run:tunic_torso>RightUpperArm": 1,
+      "run:tunic_torso>LeftUpperArm": 1,
+      "run:alb_skirt>LeftUpperLeg": 1,
+      "run:trousers_Left>LowerTorso": 1,
+      "run:robe_torso>LeftUpperArm": 1
+    }
+  }
+}

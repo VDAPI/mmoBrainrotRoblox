@@ -30,14 +30,21 @@ full sun disc reads from the player's camera behind; v1b's back was a bare robe)
 (chains as painted tubes, fewer segments), shoes fitted round the v3 boot shaft (no clipping), skirts follow the shin
 more (run), a gold cord, brighter flame/straight rays, a larger boss and gold wedges on the enamel, softer AO on the
 white cloth, less road dust, a sun band on the sleeves, a longer alb with a lace hem.
-v3 (default, after the critic's 4.0): the halo reads as a gold sun from the front (16 broad straight rays, shorter,
+v3 (after the critic's 4.0): the halo reads as a gold sun from the front (16 broad straight rays, shorter,
 light non-metal gold, faint engraving), a domed plate with a thick faceted rim leaning 15 deg; no burnt-out white in
 the colour map (fold ridges, a soft knee, softer AO on linen); an A silhouette (the skirt and the cope flare to ~2.7
 at the hem, the cope narrower at the waist, slimmer sleeves); a sun band round the bicep and a sun lamowka down the
 sleeve to the shoulder (the old elbow band dropped); a guillotine atlas packer (~77% used, stole +48% texels).
+v4 (default, after the critic's 3.8): the sleeve's armpit fitted out of the torso in rest, walk and run (points
+pushed with every pose's skinning checked) and a rounded shoulder cap (no square box from the front); the skirts'
+front and side panels 30% less pulled by the leg (wider left/right blend), the cope's crease softer and its lining
+deeper (no lining specks); the robe and a new alb lining in ivory silk with a light AO (no grey hole in the run from
+behind); fitted lace cuffs and bracelets; matte enamel (roughness 0.65); sewn seams, lamowka shadows, hem wear and
+crisp creases on the white fields; bright gold lamowki on the stole.
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/kaplan_switu.py --templates DIR --out DIR [--variant v1a|v1b|v2|v3]
-     [--no-render] [--fast]   (prints triangles per layer and the clipping check in rest, walk and run)
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/kaplan_switu.py --templates DIR --out DIR
+     [--variant v1a|v1b|v2|v3|v4] [--no-render] [--fast]
+     (prints triangles per layer and the clipping check in rest, walk and run)
 """
 
 import json
@@ -54,7 +61,9 @@ import bpy  # noqa: E402,I001
 from mathutils import Matrix, Vector  # noqa: E402
 
 import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
+import random  # noqa: E402
+
+from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 import cialo_b  # noqa: E402
 import lclib  # noqa: E402
@@ -108,7 +117,36 @@ LOWER = 0.7  # share of the shin in the long skirts below the knee (run: the bac
 
 
 def v3():
-    return VARIANT == "v3"
+    return VARIANT in ("v3", "v4")
+
+
+def v4():
+    return VARIANT == "v4"
+
+
+def w_skirt(p, band=0.3, lower=LOWER, soft=0.3, front_keep=False):
+    """Skirts, the cope below the hips and the stole. v4: the thigh's pull on the front and side panels 30% lower
+    (the rest goes to the LowerTorso; the back keeps it, it covers the kicking leg), the shin's share of the leg 30%
+    lower there too, and a wider left/right blend (band 0.42): no sharp wedges and no torn-looking split edge at
+    the run's +-46 deg thigh."""
+    if not v4():
+        return w_trunk(p, band, lower)
+    r = math.hypot(p.x, p.y) or 1.0
+    k = soft * (1.0 - ss(0.2, 0.7, p.y / r))
+    if front_keep:  # the alb's front (seen in the split, over the striding foot) keeps the full leg weight
+        k *= ss(0.40, 0.70, abs(p.x) / r)
+    # the shin's share too (the knee's 62 deg bend folded the side panels into a hard wedge at the knee line)
+    w = w_trunk(p, max(band, 0.42), lower * (1 - k))
+    out, moved = {}, 0.0
+    for b, v in w.items():
+        if "Leg" in b:
+            out[b] = v * (1 - k)
+            moved += v * k
+        else:
+            out[b] = v
+    if moved > 0:
+        out["LowerTorso"] = out.get("LowerTorso", 0.0) + moved
+    return out
 
 
 def skirt_at(z):
@@ -285,6 +323,112 @@ def lay_sleeve_trim(sv0, sv1, width=0.085, us=(0.25, 0.75), col=GOLD_T):
     return f
 
 
+def lay_sewn_seams(fracs, dark=0.80, light=1.05):
+    """v4: readable sewn seams on the big white fields: a 2 px darker seam line (slightly engraved in the normal
+    map) with a 1 px lit ridge beside it and dashed stitches, at fractions of the half width (-1..1)."""
+    def f(cv):
+        lw = max(2, int(0.022 * cv.ppu))
+
+        def path(fr, off):
+            pts = []
+            for yy in range(0, cv.h, 2):
+                sv = (1.0 - (yy + 0.5) / cv.h) * cv.H
+                pts.append(cv.px(fr * cv.half_at(sv) + off, sv))
+            return pts
+        m = Image.new("L", (cv.w, cv.h), 0)
+        hl = Image.new("L", (cv.w, cv.h), 0)
+        st_ = Image.new("L", (cv.w, cv.h), 0)
+        dm, dh, ds = ImageDraw.Draw(m), ImageDraw.Draw(hl), ImageDraw.Draw(st_)
+        for fr in fracs:
+            dm.line(path(fr, 0.0), fill=255, width=lw)
+            dh.line(path(fr, 0.024), fill=255, width=max(1, lw // 2))
+            pts = path(fr, -0.03)
+            step = max(3, int(0.05 * cv.ppu))
+            for k in range(0, len(pts) - 2, step):
+                ds.line((pts[k], pts[min(len(pts) - 1, k + max(1, step // 3))]), fill=255, width=1)
+        a = np.asarray(m, np.float32) / 255.0
+        b = np.asarray(hl, np.float32) / 255.0
+        c = np.asarray(st_, np.float32) / 255.0
+        k = (1 - (1 - dark) * a) * (1 + (light - 1) * b) * (1 - 0.12 * c)
+        cv.img = cv.img * k[..., None]
+        cv.hgt = np.minimum(cv.hgt, -0.35 * a)
+    return f
+
+
+def lay_band_shadows(bands, below=0.16, above=0.07, reach=0.035, edges=None):
+    """v4: the cloth just outside each trim band darkens (the band is thicker cloth lying on top): bands are
+    (sv_lo, sv_hi) intervals; edges = width of the open-edge lamowka (the shadow runs inside it)."""
+    def f(cv):
+        k = np.ones_like(cv.sv)
+        for lo, hi in bands:
+            d_below = lo - cv.sv
+            d_above = cv.sv - hi
+            k *= 1 - below * np.where(d_below > 0, np.exp(-d_below / reach), 0.0)
+            k *= 1 - above * np.where(d_above > 0, np.exp(-d_above / reach), 0.0)
+        if edges is not None and not cv.closed:
+            d = cv.edge - edges
+            k *= 1 - below * np.where(d > 0, np.exp(-d / reach), 0.0)
+        cv.mul(k.astype(np.float32))
+    return f
+
+
+def lay_hem_wear(height=0.55, amount=0.07, seed=7):
+    """v4: light wear along the hem: threadbare patches (a touch lighter and greyer), small dirt specks and short
+    frayed threads at the very edge; fading out by `height` over the hem."""
+    def f(cv):
+        rng = np.random.default_rng(seed)
+        fade = np.clip(1 - cv.sv / height, 0, 1) ** 1.4
+        n = P.value_noise(cv.h, cv.w, max(4, cv.ppu * 0.09), rng)
+        patch = np.clip((n - 0.25) / 0.5, 0, 1) * fade
+        grey = cv.img.mean(axis=2, keepdims=True)
+        cv.img = cv.img * (1 - 0.5 * amount * patch[..., None]) + (grey * 1.04) * (0.5 * amount * patch[..., None])
+        cv.img = cv.img * (1 + 0.6 * amount * patch[..., None])
+        lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        r = random.Random(seed)
+        area = cv.W * height
+        for _ in range(int(area * 60)):
+            su = r.uniform(-cv.W / 2, cv.W / 2)
+            sv = height * r.random() ** 2.2
+            x, y = cv.px(su, sv)
+            e = r.uniform(0.004, 0.009) * cv.ppu
+            d.ellipse((x - e, y - e, x + e, y + e), fill=(92, 78, 58, int(r.uniform(40, 90))))
+        for _ in range(int(cv.W * 30)):
+            su = r.uniform(-cv.W / 2, cv.W / 2)
+            x, y = cv.px(su, 0.0)
+            ln = r.uniform(0.015, 0.05) * cv.ppu
+            d.line((x, y, x + r.uniform(-0.3, 0.3) * ln, y - ln), fill=(120, 104, 80, 110), width=1)
+        a = np.asarray(lay, np.float32) / 255.0
+        cv.img = cv.img * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
+    return f
+
+
+def lay_creases(n=8, top_frac=0.35, seed=3, strength=0.12):
+    """v4: crisp painted creases instead of only soft fold smudges: tapered dark strokes falling from the belt
+    (gathered cloth), each with a lit edge, engraved in the normal map (no V creases at the hem: they read as tears)."""
+    def f(cv):
+        r = random.Random(seed)
+        dark = Image.new("L", (cv.w, cv.h), 0)
+        lit = Image.new("L", (cv.w, cv.h), 0)
+        dd, dl = ImageDraw.Draw(dark), ImageDraw.Draw(lit)
+        for i in range(n):
+            su = (-0.9 + 1.8 * (i + r.uniform(0.2, 0.8)) / n) * cv.W / 2
+            sv0 = cv.H * r.uniform(0.92, 1.0)
+            sv1 = cv.H * (1 - top_frac * r.uniform(0.6, 1.2))
+            bend = r.uniform(-0.05, 0.05)
+            pts = [(su + bend * math.sin(math.pi * t), sv0 + (sv1 - sv0) * t) for t in np.linspace(0, 1, 14)]
+            for k in range(len(pts) - 1):
+                w = max(1, int((0.03 * (1 - k / len(pts))) * cv.ppu))
+                (x0, y0), (x1, y1) = cv.px(*pts[k]), cv.px(*pts[k + 1])
+                dd.line((x0, y0, x1, y1), fill=255, width=w)
+                dl.line((x0 + w, y0, x1 + w, y1), fill=160, width=max(1, w // 2))
+        a = np.asarray(dark.filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255.0
+        b = np.asarray(lit.filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255.0
+        cv.img = cv.img * ((1 - strength * a) * (1 + 0.05 * b))[..., None]
+        cv.hgt = np.minimum(cv.hgt, -0.25 * a)
+    return f
+
+
 def lay_highlight_cap(cap=0.90):
     """v3: no burnt-out white in the colour map: a soft knee on the brightest channel above `cap` (gloss lives in
     the MR map; the colour keeps only AO, folds and lit edges)."""
@@ -425,6 +569,9 @@ def styles(variant):
         lay_band("bottom", 0.17, DUSK, GOLD_T, motif="rays", spacing=0.12, offset=0.05, lines=1, motif_size=0.36),
         lay_band("top", 0.022, GALLOON, GALLOON, motif="dots", motif_col=GALLOON, lines=0, spacing=1)])
     st["lining"] = dict(col=DUSK, weave=0.0, slub=0.0, mottle=0.08, fold_amount=0.25, density=0.6)
+    # v4: the robe's and the alb's inside: ivory silk (the cope keeps the dusk lining)
+    st["lining_silk"] = dict(col=IVORY, weave=0.0, slub=0.0, mottle=0.05, fold_amount=0.18, density=0.5,
+                             edge_light=0.0)
     st["tunic"] = dict(col=ALB, weave=0.0, slub=0.04, mottle=0.035, relief=0.4, layers=[
         lay_linen_folds(0.3, 0.05), lay_buttons(),
         lay_band("top", 0.05, GALLOON, "#8A6A35", motif="diamonds", motif_col="#6E5226", spacing=0.07)])
@@ -480,7 +627,7 @@ def styles(variant):
     st["crystal"] = dict(kind="crystal4", foot=0.22)
     st["chain"] = dict(kind="brass", col=BRASS, patina=0.15)
     st["chainlinks"] = dict(kind="brass", col=GOLD_M, patina=0.05, engrave=engrave_links(), density=0.6)
-    if variant == "v3":
+    if variant in ("v3", "v4"):
         # (2) white linen: ridges barely lighten, no blown-out white in the colour map
         for k in ("robe_skirt", "robe_torso", "sleeve", "tunic", "tunic_collar", "alb_skirt", "tunic_cuff", "cope",
                   "mozzetta", "collar_out"):
@@ -499,6 +646,31 @@ def styles(variant):
         # (6) the freed atlas space: the stole and the cope's back sun get more texels
         st["stole"]["density"] = 1.35
         st["cope"]["density"] = 1.15
+    if variant == "v4":
+        # (4) the big white fields: sewn seams, a shadow next to every lamowka, light wear at the hem and crisp
+        # creases (before the highlight knee, which stays the last layer)
+        extra = {
+            "robe_skirt": [lay_sewn_seams((-0.62, -0.18, 0.18, 0.62)), lay_creases(9, 0.4, 3),
+                           lay_hem_wear(0.6, 0.08, 7), lay_band_shadows([(0.0, 0.20)], edges=0.07)],
+            "robe_torso": [lay_sewn_seams((-0.45, 0.45)), lay_band_shadows([], edges=0.06)],
+            "sleeve": [lay_sewn_seams((0.0,)), lay_creases(5, 0.25, 11, 0.09),
+                       lay_band_shadows([(0.20, 0.225), (0.62, 0.70), (0.98, 1.09), (1.11, 1.128)])],
+            "tunic": [lay_sewn_seams((-0.5, 0.5)), lambda cv: lay_band_shadows([(cv.H - 0.05, cv.H)])(cv)],
+            "alb_skirt": [lay_sewn_seams((-0.5, 0.0, 0.5)), lay_creases(7, 0.3, 5, 0.09), lay_hem_wear(0.5, 0.06, 9),
+                          lay_band_shadows([(0.0, 0.16)])],
+            "cope": [lay_band_shadows([(0.0, 0.216)], below=0.10, above=0.10, edges=0.156)],
+        }
+        for k, more in extra.items():
+            ly = st[k]["layers"]
+            st[k]["layers"] = ly[:-1] + more + ly[-1:]
+        # the stole reads from the front camera: bright gold lamowki (wider, lit) with a dark inner line
+        st["stole"]["layers"] = [
+            lay_band("bottom", 0.075, "#E2C273", "#7A5C2C", motif="dots", motif_col="#6E5226", spacing=0.05, lines=1),
+            lay_ribbon_glyphs(glyphs, col="#E4C46C"),
+            lay_band("edges", 0.048, "#E8C978", "#5C4524", motif="dots", motif_col="#9C7A3E", lines=1, spacing=1,
+                     motif_size=0.18),
+            lay_band("edges", 0.008, "#1A2830", "#1A2830", motif="dots", motif_col="#1A2830", lines=0, spacing=1,
+                     offset=0.048, motif_size=0.01)]
     return st
 
 
@@ -557,6 +729,11 @@ def alb():
     # the ankle-length under-skirt (inside the robe's skirt, 0.06 longer, a narrower front split)
     zs = [0.40, 0.20, -0.065, -0.40, -0.74, -1.08, -1.42, -1.76, -2.19]
     gaps = [1.0, 2.0, 3.0, 5.0, 7.0, 8.5, 10.0, 11.0, 12.0]
+    cols, nfold = 25, 14
+    if v4():  # v4: lined (ivory silk, no see-through hole in the run from behind); fewer rows / columns pay for it
+        zs = [0.40, 0.20, -0.15, -0.70, -1.25, -1.76, -2.19]
+        gaps = [1.0, 2.0, 4.0, 7.0, 9.5, 11.0, 12.0]
+        cols, nfold = 19, 9
     rows, cents, amps = [], [], []
     for z, g in zip(zs[::-1], gaps[::-1]):
         a, b, cy, amp = skirt_at(max(z, -2.10))
@@ -564,15 +741,18 @@ def alb():
         a, b = a - d - (0.012 if z < -2.0 else 0.0), b - d - (0.012 if z < -2.0 else 0.0)
         if z > 0.3:
             a, b = 0.700, 0.420
-        rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, 25, -90 + g, 270 - g))
+        rows.append(G.ring(Vector((0, cy, z)), a, b, SK_N, cols, -90 + g, 270 - g))
         cents.append(Vector((0, cy, z)))
         amps.append(amp * 0.6)
-    rows, F = fold_rows(rows, cents, amps, 14, phase=1.1, edge_fade=0.06, closed=False)
-    pcs.append(Piece("alb_skirt", "L1_Alba", "linen", "alb_skirt", lambda p: w_trunk(p, 0.3, LOWER),
-                     rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.6))))
+    rows, F = fold_rows(rows, cents, amps, nfold, phase=1.1, edge_fade=0.06, closed=False)
+    pcs.append(Piece("alb_skirt", "L1_Alba", "linen", "alb_skirt", lambda p: w_skirt(p, 0.3, LOWER, 0.3, True),
+                     rows=rows, closed=False, fold=F, inside=Vector((0, 0, -0.6)),
+                     double={"thick": 0.016, "style": "lining_silk", "slot": "silk", "density": 0.4} if v4() else None))
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         # narrow lace cuff at the wrist (pivot 0.08), out of the bell sleeve
         prof = [(-0.045, 0.188, 0.234), (0.02, 0.180, 0.224), (0.16, 0.176, 0.218)]
+        if v4():  # v4: the lace cuff hugs the wrist (body B: forearm 0.144 x 0.134 at z 0.05-0.10, hand 0.12 x 0.20)
+            prof = [(-0.045, 0.168, 0.238), (0.02, 0.160, 0.220), (0.16, 0.158, 0.212)]
         c = [Vector((sx * 0.96, -0.01, z)) for z, _, _ in prof]
         rows = [G.ring(cc, a, b, 2.2, 12) for cc, (z, a, b) in zip(c, prof)]
         rows, F = fold_rows(rows, c, [0.014, 0.005, 0.0], 6)
@@ -612,8 +792,9 @@ def robe():
     rows, F = fold_rows(rows, cents, amps, 12, phase=0.4, edge_fade=0.08, closed=False)
     for i, p in enumerate(rows[0]):
         p.z += 0.03 * F[0][i]
-    pcs.append(Piece("robe_skirt", "L2_Szata", "linen", "robe_skirt", lambda p: w_trunk(p, 0.3, LOWER),
-                     rows=rows, closed=False, fold=F, double={"thick": 0.022, "style": "lining", "slot": "silk"},
+    pcs.append(Piece("robe_skirt", "L2_Szata", "linen", "robe_skirt", lambda p: w_skirt(p, 0.3, LOWER),
+                     rows=rows, closed=False, fold=F,
+                     double={"thick": 0.022, "style": "lining_silk" if v4() else "lining", "slot": "silk"},
                      inside=Vector((0, 0, -0.6))))
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         # a bell sleeve: fitted cap, a soft elbow, widening to 0.35 at the cuff (shoulder pivot x 0.95, z 1.37)
@@ -627,9 +808,23 @@ def robe():
         # between the arm and the robe)
         xa, xb = (0.215, 0.055) if v3() else (0.235, 0.15)
         rows = [G.ring(cc, min(r, xa + xb * ss(0.85, 1.1, z)), r * 0.97, 2.1, 12) for cc, (z, r) in zip(c, prof)]
+        cap = Vector((sx * 0.77, 0, 1.66))
+        if v4():
+            # v4: a rounded shoulder (no square box from the front): the rows above the armpit follow an ellipse
+            # (outer edge x 0.87 + 0.30, height 0.33 over z 1.36, depth 0.255), the inner wall stays under the robe
+            prof, c, amps, rows = prof[:9], c[:9], amps[:9], rows[:9]
+            for z in (1.43, 1.53, 1.60, 1.645):
+                e = math.sqrt(max(0.0, 1.0 - ((z - 1.36) / 0.33) ** 2))
+                outer, inner = 0.87 + 0.30 * e, interp(z, [1.43, 1.53, 1.60, 1.645], [0.80, 0.79, 0.75, 0.71])
+                cc = Vector((sx * (outer + inner) / 2, 0.0, z))
+                rows.append(G.ring(cc, (outer - inner) / 2, 0.255 * e, 2.1, 12))
+                prof.append((z, 0.255 * e))
+                c.append(cc)
+                amps.append(0.0)
+            cap = Vector((sx * 0.84, 0, 1.685))
         rows, F = fold_rows(rows, c, amps, 5, phase=1.0 * sx)
         pcs.append(Piece("sleeve_" + side, "L2_Szata", "linen", "sleeve", w_arm(side), rows=rows, closed=True,
-                         fold=F, caps=(None, Vector((sx * 0.77, 0, 1.66)))))
+                         fold=F, caps=(None, cap)))
         # the turned-back dusk-blue cuff round the bell's mouth
         prof = [(0.07, 0.330), (0.085, 0.372), (0.18, 0.366), (0.27, 0.352), (0.285, 0.330)]
         rows = [G.ring(Vector((sx * 1.005, 0, z)), r * xa / 0.33 + (0.02 if 0.08 < z < 0.28 else 0.0)
@@ -696,7 +891,7 @@ def cope(under_all, under_trunk, hem_back=-1.50):
             k_all = ss(1.28, 1.46, z)
             r = hull_r(bvh_trunk, z, t) * (1 - k_all) + hull_r(bvh_all, z, t) * k_all if 0 < k_all < 1 else \
                 hull_r(bvh_all if k_all >= 1 else bvh_trunk, z, t)
-            r += lerp(0.06, 0.034, s_)
+            r += lerp(0.085 if v4() else 0.06, 0.034, s_)
             p = Vector((r * math.cos(t), cy + r * math.sin(t), z))
             if rows and z < 1.5:
                 above = rows[-1][i]
@@ -724,14 +919,14 @@ def cope(under_all, under_trunk, hem_back=-1.50):
         k = ss(0.30, -0.40, p.z)  # below the hips: like the skirt under it
         if k <= 0:
             return base
-        wl = w_trunk(p, 0.3, LOWER)
+        wl = w_skirt(p, 0.6 if v4() else 0.3, LOWER)  # v4: a softer crease down the back in the run
         out = {b: v * (1 - k) for b, v in base.items()}
         for b, v in wl.items():
             out[b] = out.get(b, 0.0) + v * k
         return out
     wt = w_shoulders(0.55, z0=1.80, z1=1.40, x0=0.70, x1=1.10, base=torso)
     pcs = [Piece("cope", "L3_Wierzch", "silk", "cope", wt, rows=rows, closed=False, fold=F,
-                 double={"thick": 0.024, "style": "lining", "slot": "silk", "density": 0.4},
+                 double={"thick": 0.032 if v4() else 0.024, "style": "lining", "slot": "silk", "density": 0.4},
                  inside=Vector((0, cy, 0.6)))]
     hem = rows[0]
     path = [rows[j][0] for j in range(R - 2, 0, -1)] + hem + [rows[j][-1] for j in range(1, R - 1)]
@@ -884,7 +1079,7 @@ def stole_straight(under):
         ns += n2
         widths = [interp(c.z, [-1.2, 0.2, 1.4, 1.7], [0.36, 0.29, 0.26, 0.22]) for c in cs[:-7]] + [0.22] * 7
         rows, folds = ribbon_rows(cs, ns, widths, sx)
-        wt = lambda p: w_trunk(p, 0.3)  # noqa: E731
+        wt = lambda p: w_skirt(p, 0.3, 0.5)  # noqa: E731
         pcs.append(Piece("stole_" + side, "L3_Wierzch", "velvet", "stole", wt, rows=rows, closed=False, fold=folds,
                          double={"thick": 0.03, "style": "lining", "slot": "silk", "density": 0.45},
                          inside=Vector((sx * 0.3, 0.2, 0.6))))
@@ -923,7 +1118,7 @@ def stole_crossed(under):
         ns += n2
         widths = [interp(c.z, [-1.1, 0.0, 1.4, 1.7], [0.34, 0.27, 0.24, 0.22]) for c in cs[:-7]] + [0.22] * 7
         rows, folds = ribbon_rows(cs, ns, widths, sx, hang_from=0.4)
-        wt = lambda p: w_trunk(p, 0.3)  # noqa: E731
+        wt = lambda p: w_skirt(p, 0.3, 0.5)  # noqa: E731
         pcs.append(Piece("stole_" + side, "L3_Wierzch", "velvet", "stole", wt, rows=rows, closed=False, fold=folds,
                          double={"thick": 0.03, "style": "lining", "slot": "silk", "density": 0.45},
                          inside=Vector((sx * 0.3, 0.2, 0.6))))
@@ -1054,10 +1249,14 @@ def bracelets_rings():
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         # a gold bracelet over the alb's cuff, just under the bell sleeve (wrist 0.08)
         prof = [(-0.025, 0.200), (-0.015, 0.214), (0.045, 0.216), (0.055, 0.202)]
-        rows = [G.ring(Vector((sx * 0.96, -0.01, z)), a, a * 1.22, 2.2, 14) for z, a in prof]
+        ky, gx = 1.22, 1.18
+        if v4():  # v4: tight over the fitted lace cuff (v3 hung 0.1 off the wrist like a loose hoop in the run)
+            prof = [(-0.025, 0.176), (-0.015, 0.188), (0.045, 0.190), (0.055, 0.178)]
+            ky, gx = 1.34, 1.165
+        rows = [G.ring(Vector((sx * 0.96, -0.01, z)), a, a * ky, 2.2, 14) for z, a in prof]
         pcs.append(Piece("bracelet_" + side, "L5_Ozdoby", "metal", "gold", side + "LowerArm", rows=rows,
                          closed=True, inside=Vector((sx * 0.96, -0.01, 0.01))))
-        pcs.append(gem(Vector((sx * 1.18, -0.02, 0.012)), Vector((sx, 0, 0)), 0.035, "bracelet_gem_" + side,
+        pcs.append(gem(Vector((sx * gx, -0.02, 0.012)), Vector((sx, 0, 0)), 0.035, "bracelet_gem_" + side,
                        "L5_Ozdoby", side + "LowerArm"))
         pcs[-1].style = "crystal"
         z = -0.20 if sx > 0 else -0.26
@@ -1295,6 +1494,26 @@ def outfit(variant, body):
     pcs = []
     pcs += alb()
     rb = robe()
+    if variant == "v4":  # the sleeves' armpit out of the UpperTorso (v3: 14 points a side inside it in every pose)
+        for p in rb:
+            if p.name.startswith("sleeve_"):
+                sd = p.name.split("_")[1]
+                fr = K.pose_frames(body, ("UpperTorso", sd + "UpperArm"))
+                sx = 1.0 if sd == "Left" else -1.0
+                print(f"  {p.name}: armpit points moved", K.push_out_body(p.rows, fr, p.weights, Vector((sx, 0, 0))))
+    if variant == "v4":  # hidden points: the alb / robe torso in the armpit overlap, the trousers at the run's knee
+        al = {p.name: p for p in pcs}
+        fr = K.pose_frames(body, ("UpperTorso", "LeftUpperArm", "RightUpperArm"))
+        for p in (al["tunic_torso"], rb[0]):
+            print(f"  {p.name}: points moved", K.push_out_body(p.rows, fr, p.weights,
+                                                               lambda q: Vector((-math.copysign(1, q.x), 0, 0)),
+                                                               reach=0.08, tol=0.01))
+        for sd, sx in (("Left", 1.0), ("Right", -1.0)):
+            p = al["trousers_" + sd]
+            fr = K.pose_frames(body, ("LowerTorso", sd + "UpperLeg", sd + "LowerLeg"))
+            print(f"  {p.name}: points moved", K.push_out_body(
+                p.rows, fr, p.weights, lambda q, sx=sx: Vector((q.x - sx * 0.34, q.y, 0)).normalized(), reach=0.06,
+                tol=0.01))
     pcs += rb
     sb = cingulum_belt()
     pcs += sb
@@ -1302,7 +1521,7 @@ def outfit(variant, body):
     pcs += bracelets_rings()
     pcs += pendant()
     belt_like = [p for p in sb if p.kind == "grid" and p.name in ("cord_0", "cord_1", "belt")]
-    if variant in ("v1a", "v2", "v3"):
+    if variant in ("v1a", "v2", "v3", "v4"):
         col, crow = stand_collar(hb, z_top=2.24, flare_a=0.70, flare_b=0.60, lean=0.12, t0=-26.0, t1=206.0)
         pcs += col
         trunk = [p for p in rb + belt_like + col[:1] if p.kind == "grid" and not p.name.startswith(("robe_cuff",
@@ -1335,6 +1554,7 @@ TITLES = {
     "v1b": "Kaplan Switu v1b - polslonce wschodzace z barkow, krotki mantolet, stula skrzyzowana",
     "v2": "Kaplan Switu v2 - nimb slonca, dluga kapa, stula prosto (poprawki po v1a)",
     "v3": "Kaplan Switu v3 - jasne slonce aureoli, sylwetka A, haft rekawow, bez wypalonej bieli",
+    "v4": "Kaplan Switu v4 - zaokraglony bark, pacha rekawa bez przebic, miekkie poly w biegu, podszewka z jedwabiu",
 }
 
 LAYER_NAMES = {"L1_Alba": "alba (len)", "L2_Szata": "szata wierzchnia (len, podszewka jedwab)",
@@ -1351,6 +1571,8 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
     body = cialo_b.build(templates)
     pcs = outfit(variant, body)
     sty = styles(variant)
+    if variant == "v4":  # the halo's enamel: matte (v3 0.28 read as plastic in the Roblox-maps render)
+        K.SLOT_PROPS["enamel"] = (0.65, 0.0, 0.0, 0.0)
     K.CFG.update({"bg": WHITE, "glow": list(HALO_GLOW), "shadow_prefixes": ("chain_", "clasp_", "pendant"),
                   "shadow_rims": (), "receivers": ("L1_Alba", "L2_Szata", "L3_Wierzch"),
                   "title_roblox": f"Kaplan Switu {variant} - tylko mapy Roblox (kolor, normal, MR): bez emisji, bez "
@@ -1361,10 +1583,10 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         p.dens = sty[p.style].get("density", 1.0)
         if p.kind == "grid" and p.uvmode == "norm" and p.H > 4 * p.W:
             p.dens *= 0.3
-    density = G.pack(pcs, ATLAS, mode="guillotine" if variant == "v3" else "shelf")
+    density = G.pack(pcs, ATLAS, mode="guillotine" if variant in ("v3", "v4") else "shelf")
     print(f"[{variant}] pieces {len(pcs)}  texel density {density:.1f} px/stud")
     albedo, height = K.paint_atlas(pcs, sty, density)
-    if variant == "v3":  # the embroidery light can still push a channel past 1: the same soft knee as the cloth
+    if variant in ("v3", "v4"):  # embroidery light can push a channel past 1: the cloth's soft knee
         mx = albedo.max(axis=2, keepdims=True)
         albedo = albedo * np.where(mx > 0.92, (0.92 + (mx - 0.92) * 0.3) / np.maximum(mx, 1e-4), 1.0)
     atlas_img = K.to_image(f"ks_{variant}_albedo", albedo)
@@ -1411,10 +1633,17 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         if p.slot in ("linen", "silk") and p.rect is not None:
             x, y, w, h = [int(v) for v in p.rect]
             soft[max(0, y - 4):y + h + 4, max(0, x - 4):x + w + 4] = True
-    if variant == "v3":  # softer AO on the linen: no blotchy grey/white patches that read as glare
+    if variant in ("v3", "v4"):  # softer AO on the linen: no blotchy grey/white patches that read as glare
         shade = np.where(soft, 0.72 + 0.28 * np.clip(K.blur(aoa, 2.0), 0, 1) ** 0.8, shade)
     else:
         shade = np.where(soft, 0.64 + 0.36 * np.clip(aoa, 0, 1) ** 0.8, shade)
+    if variant == "v4":  # the ivory silk linings: light AO only (v3's full AO inside the skirts read as a grey hole)
+        ab = np.clip(K.blur(aoa, 3.0), 0, 1)
+        for p in pcs:
+            if p.double and p.double.get("style") == "lining_silk" and p.rect_in is not None:
+                x, y, w, h = [int(v) for v in p.rect_in]
+                sl = (slice(max(0, y - 4), y + h + 4), slice(max(0, x - 4), x + w + 4))
+                shade[sl] = 0.84 + 0.16 * ab[sl]
     final = albedo * shade[..., None]
     final = final * (1 - K.contact_shadows(pcs, objs, density))[..., None]
     apath = os.path.join(out, f"{variant}_atlas.png")
@@ -1448,6 +1677,8 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
         result["clip"] = sum(result_clip.values())
         result["clip_by_pose"] = {pose: sum(v for k, v in result_clip.items() if k[0] == pose)
                                   for pose in ("rest", "walk", "run")}
+        result["clip_groups"] = clip_groups(result_clip)
+        print(f"[{variant}] clipping by group", result["clip_groups"])
         result["clip_pieces"] = {f"{k[0]}:{k[1]}>{k[2]}": v for k, v in
                                  sorted(result_clip.items(), key=lambda kv: -kv[1])}
     if render:
@@ -1459,6 +1690,25 @@ def build_variant(variant, templates, out, render=True, fast=False, check=True):
                                                  "kamera gracza: z przodu, 35 st., 35 studow, chod")
         result["roblox"] = K.roblox_render(body, out, mats, f"{variant}_roblox_mapy.png")
     return result
+
+
+def clip_groups(report):
+    """v4: the clipping count split per pose into groups: the sleeve into the torso (the critic's v3 finding), the
+    sleeve into its own arm, the garment torsos into the arms (armpit, under the sleeve), legs, the rest."""
+    def group(piece, part):
+        if piece.startswith("sleeve"):
+            return "rekaw>tulow" if part in ("UpperTorso", "LowerTorso") else "rekaw>reka"
+        if piece in ("robe_torso", "tunic_torso"):
+            return "tulow_stroju>ramie" if "Arm" in part else "tulow_stroju>tulow"
+        if "Leg" in part or "Foot" in part or piece.startswith(("trousers", "robe_skirt", "alb_skirt", "cope")):
+            return "nogi_poly"
+        return "inne"
+    out = {}
+    for (pose, piece, part), n in report.items():
+        g = out.setdefault(pose, {})
+        key = group(piece, part)
+        g[key] = g.get(key, 0) + n
+    return out
 
 
 def trunk_widths(objs):
@@ -1512,7 +1762,8 @@ def measurements(variant, r):
         "przebicia": {"metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 "
                                 "studa), pozy rest, walk (klatka chodu cialo_b) i run (bieg: udo +-46, kolano 62)",
                       "rest": r.get("clip_by_pose", {}).get("rest"), "walk": r.get("clip_by_pose", {}).get("walk"),
-                      "run": r.get("clip_by_pose", {}).get("run"), "elementy": r.get("clip_pieces", {})},
+                      "run": r.get("clip_by_pose", {}).get("run"), "grupy": r.get("clip_groups", {}),
+                      "elementy": r.get("clip_pieces", {})},
     }
 
 
@@ -1522,7 +1773,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v3")
+    ap.add_argument("--variant", default="v4")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
