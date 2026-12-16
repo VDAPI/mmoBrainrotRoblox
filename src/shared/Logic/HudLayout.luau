@@ -96,6 +96,7 @@ local SPECS: { { id: string, spec: Spec } } = {
 	{ id = "sprint", spec = { zone = "sprint", phone = "sprint", only = "phone" } },
 	{ id = "mount", spec = { zone = "mount", phone = "mount", only = "phone" } },
 	{ id = "lureUse", spec = { zone = "lureUse", phone = "lureUse", only = "phone" } },
+	{ id = "jump", spec = { zone = "jump", phone = "jump", only = "phone" } }, -- HUD R02 telefon: own jump button (Hud/JumpButton)
 }
 
 local elements: { [string]: ElementDef } = {}
