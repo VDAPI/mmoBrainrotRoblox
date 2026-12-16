@@ -142,8 +142,10 @@ describe("Quest EXP budget (S98)", function()
 	end)
 
 	it("is neutral on the base model (the refactor matches the S94 model bit for bit)", function()
+		-- walka-E (owner 2026-12-15): expToNext x4.9 with floored quest rewards moves the kill share of 1-19 by a few
+		-- EXP (L3 0.987, L6 0.999), and the frozen base may not be rewritten: within 2 % below 20, exact from 20
 		for L, m in Gen.compute({ budget = false }).mul do
-			if m ~= 1 then
+			if if L < 20 then math.abs(m - 1) > 0.02 else m ~= 1 then
 				error(`L{L}: {m}`, 0)
 			end
 		end

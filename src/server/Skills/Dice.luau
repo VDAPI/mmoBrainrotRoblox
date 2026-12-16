@@ -77,7 +77,7 @@ function Dice.setNext(caster: Player, face: string?)
 	if nextFace[caster] == face then
 		return
 	end
-	nextFace[caster] = face
+	nextFace[caster] = face :: any -- nil clears it
 	Dice.publish(caster)
 end
 

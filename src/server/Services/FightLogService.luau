@@ -9,13 +9,19 @@
 -- A player takes part when he dealt damage to the fight's monster, took damage from it, healed / shielded / guarded a
 -- participant or stood in one of its telegraphed areas. An Elite II walking home (leash) or despawned without a
 -- wipe is dropped without a summary; a boss walking home starts its numbers over (Reset, like S60).
+-- walka-C (owner 2026-12-15, audit walka-liczby P8): every other fight too: a blow of / on an ordinary monster outside
+-- those fights opens the player's own "field" fight (his row only), which ends Config.FightLog.fieldIdle s after its
+-- last blow ("done") or at his death ("death"). Every summary carries the player's last blows taken in it (`hits`,
+-- Logic/LastHits). The death card keeps its own ring (DeathService, Logic/DeathRecap: kinds, tips, the finisher).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 
 local Config = require(Shared.Config)
 local FightStats = require(Shared.Logic.FightStats)
+local LastHits = require(Shared.Logic.LastHits)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
@@ -45,6 +51,7 @@ type Entry = {
 	classes: { [number]: string },
 	monster: any?, -- an Elite II fight's monster (leash / despawn check)
 	entityId: string?,
+	lastActive: number?, -- walka-C: a field fight's last blow (os.clock)
 }
 
 local PlayerStateService: any
@@ -58,6 +65,8 @@ local fights: { [number]: Entry } = {}
 local primary: { [any]: number } = {} -- monster -> its own fight (boss, Elite II, Invasion commander)
 local eventOf: { [any]: number } = {} -- monster -> the Invasion it belongs to (wave monsters)
 local byEntity: { [string]: number } = {} -- Elite II entity id -> fight (MonsterKilled)
+local fieldOf: { [Player]: number } = {} -- walka-C: the player's running field fight
+local hitsOf: { [Player]: LastHits.Ring } = {} -- walka-C: the last blows each player took
 
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
@@ -86,6 +95,9 @@ end
 local function add(entry: Entry, player: Player, field: FightStats.Field, amount: number)
 	join(entry, player)
 	FightStats.add(entry.fight, player.UserId, field, amount)
+	if entry.fight.kind == "field" then
+		entry.lastActive = os.clock()
+	end
 end
 
 local function forget(entry: Entry)
@@ -102,6 +114,11 @@ local function forget(entry: Entry)
 	end
 	if entry.entityId then
 		byEntity[entry.entityId] = nil
+	end
+	for player, id in fieldOf do
+		if id == entry.id then
+			fieldOf[player] = nil
+		end
 	end
 end
 
@@ -225,7 +242,8 @@ function FightLogService.End(id: number, outcome: FightStats.Outcome, extras: Ex
 		return
 	end
 	local fight = entry.fight
-	FightStats.finish(fight, os.clock(), outcome)
+	-- walka-C: a field fight ends at its last blow, not when the idle time ran out
+	FightStats.finish(fight, if fight.kind == "field" then entry.lastActive or os.clock() else os.clock(), outcome)
 	local drops = if extras then extras.drops else nil
 	local points: { [number]: number }? = nil
 	if extras and extras.points then
@@ -245,12 +263,25 @@ function FightLogService.End(id: number, outcome: FightStats.Outcome, extras: Ex
 			QuestEvents.fire(player, "dodge", { n = own.dodged })
 		end
 		local ids = partyIdsOf(entry, player)
-		-- powroty/kronika: what the fight proves for the feats of the Kronika (AchievementService)
 		local standing = if points then { points = points, userId = player.UserId } else nil
-		QuestEvents.fire(player, "fight", FightStats.deedView(fight, ids, player.UserId, os.time(), standing))
-		if not FightStats.worthSending(fight, ids, CFG.minSeconds) then
-			continue
+		if fight.kind == "field" then
+			-- walka-C: the player's own fight, any blow dealt or taken counts (no feats of the Kronika: the field
+			-- fight is every ordinary hunt, the feats were written for real fights)
+			ids = { player.UserId }
+			if not own or (own.dmg <= 0 and own.taken <= 0) then
+				continue
+			end
+		else
+			-- powroty/kronika: what the fight proves for the feats of the Kronika (AchievementService)
+			QuestEvents.fire(player, "fight", FightStats.deedView(fight, ids, player.UserId, os.time(), standing))
+			if not FightStats.worthSending(fight, ids, CFG.minSeconds) then
+				continue
+			end
 		end
+		local ring = hitsOf[player]
+		local hits = if ring
+			then LastHits.view(LastHits.last(ring, CFG.lastHits, fight.startedAt), fight.endedAt or os.clock())
+			else {}
 		local summary = FightStats.summary(fight, ids, nil, standing)
 		Net.Fire(player, "FightSummary", {
 			kind = fight.kind,
@@ -264,6 +295,7 @@ function FightLogService.End(id: number, outcome: FightStats.Outcome, extras: Ex
 			aimed = summary.aimed,
 			drop = if drops then dropFor(entry, player, drops) else nil,
 			place = summary.place, -- S149b: a world boss fight's place in the contribution
+			hits = hits, -- walka-C: the player's last blows taken in this fight
 		})
 	end
 	forget(entry)
@@ -301,7 +333,38 @@ local function fightsOfMonster(monster: any, player: Player?): { Entry }
 			end
 		end
 	end
+	-- walka-C: an ordinary monster outside the big fights: the player's own field fight
+	if #out == 0 and player and monster.state ~= "dead" then
+		local entry = active(fieldOf[player])
+		if not entry then
+			local id = FightLogService.Begin("field", monster.def.id or "field", { player }, monster:Name())
+			fieldOf[player] = id
+			entry = fights[id]
+		end
+		if entry then
+			table.insert(out, entry)
+		end
+	end
 	return out
+end
+
+-- walka-C: books one blow `player` took (Logic/LastHits).
+local function recordHit(player: Player, amount: number, source: string, attacker: any?)
+	local ring = hitsOf[player]
+	if not ring then
+		ring = LastHits.new()
+		hitsOf[player] = ring
+	end
+	local who: string? = nil
+	if isMonster(attacker) then
+		who = (attacker :: any):Name()
+	elseif typeof(attacker) == "Instance" and attacker:IsA("Player") then
+		local char = character(attacker)
+		who = if char then char.name else attacker.DisplayName
+	end
+	local dot = if source == "burn" or source == "poison" or source == "bleed" then source else nil
+	local hp = ResourceService.Get(player)
+	LastHits.push(ring :: LastHits.Ring, { at = os.clock(), who = who, dot = dot, amount = amount, hp = hp })
 end
 
 local function allDown(entry: Entry): boolean
@@ -328,6 +391,12 @@ local function step()
 				forget(entry)
 			end
 		end
+		-- walka-C: a field fight ends after its idle time
+		if entry.fight.kind == "field" and entry.fight.endedAt == nil then
+			if now - (entry.lastActive or entry.fight.startedAt) >= CFG.fieldIdle then
+				FightLogService.End(entry.id, "done")
+			end
+		end
 	end
 end
 
@@ -346,6 +415,9 @@ function FightLogService.Start()
 		end
 	end)
 	ResourceService.Damaged:Connect(function(player: Player, amount: number, source: string, attacker: any?)
+		if source ~= "admin" then
+			recordHit(player, amount, source, attacker) -- walka-C
+		end
 		if source == "pvp" or source == "admin" then
 			return
 		end
@@ -374,6 +446,8 @@ function FightLogService.Start()
 			FightStats.death(entry.fight, player.UserId, name, os.clock())
 			if entry.fight.kind == "elite2" and allDown(entry) then
 				FightLogService.End(entry.id, "wipe")
+			elseif entry.fight.kind == "field" then
+				FightLogService.End(entry.id, "death") -- walka-C
 			end
 		end
 	end)
@@ -395,6 +469,10 @@ function FightLogService.Start()
 		if id and active(id) and info.variant == "elite2" then
 			FightLogService.End(id, "win")
 		end
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		hitsOf[player] = nil -- walka-C
+		fieldOf[player] = nil
 	end)
 	task.spawn(function()
 		while true do

@@ -41,10 +41,11 @@ T.describe("Potions.fallback", function()
 		T.expect(Potions.fallback("potion_mana_1", "mana", 45, has)).toBe("potion_mana_4")
 	end)
 
+	-- walka-E: the Large potion from level 25
 	T.it("an empty slot or the elixir takes the best quality carried", function()
 		local has = carrying({ "potion_energy_1", "potion_energy_3" })
-		T.expect(Potions.fallback(nil, "energy", 10, has)).toBe("potion_energy_3")
-		T.expect(Potions.fallback("potion_full", "energy", 10, has)).toBe("potion_energy_3")
+		T.expect(Potions.fallback(nil, "energy", 25, has)).toBe("potion_energy_3")
+		T.expect(Potions.fallback("potion_full", "energy", 25, has)).toBe("potion_energy_3")
 	end)
 
 	T.it("never returns another resource or nothing carried", function()

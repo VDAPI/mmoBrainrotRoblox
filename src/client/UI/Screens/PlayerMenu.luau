@@ -316,7 +316,7 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 						}),
 						s:New("TextLabel")({
 							Name = "Glyph",
-							Size = UDim2.new(1, 0, 0.55, 0),
+							Size = UDim2.fromScale(1, 0.55),
 							BackgroundTransparency = 1,
 							Text = Social.MENU_ICONS[e.id] or "",
 							FontFace = Theme.Fonts.Body,

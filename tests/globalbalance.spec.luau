@@ -40,7 +40,8 @@ T.describe("S87: monster and Elite curves", function()
 			T.expect(MonsterStats.baseHp(L)).toBe(oldHp(L))
 			T.expect(MonsterStats.baseAttack(L)).toBe(oldAtk(L))
 			local m = MonsterStats.compute(GENERIC, L, "normal", 3)
-			T.expect(m.maxHp).toBe(math.floor(oldHp(L) * 1 * 1 * 1 + 0.5))
+			-- walka-E: ordinary monsters carry their variant's HP x0.7
+			T.expect(m.maxHp).toBe(math.floor(oldHp(L) * Combat.variants.normal.hpMul * 1 * 1 + 0.5))
 			T.expect(m.attack).toBe(oldAtk(L) * 1 * 1 * 1 * MonsterStats.groupDamageMul(3))
 		end
 		-- an Elite of spawner 18 is level 20: still no curve
@@ -258,20 +259,24 @@ T.describe("S87: items", function()
 end)
 
 T.describe("S87: potion levels", function()
-	T.it("Great from 45, Mighty from 70 for every kind; canDrink on 44 and 45", function()
-		for _, kind in { "hp", "mana", "energy" } do
-			local levels = {}
-			for q = 1, 5 do
-				levels[q] = Potions.requiredLevel(Items.get(`potion_{kind}_{q}`))
+	-- walka-E: Medium from 10, Large from 25
+	T.it(
+		"Medium from 10, Large from 25, Great from 45, Mighty from 70 for every kind; canDrink on 44 and 45",
+		function()
+			for _, kind in { "hp", "mana", "energy" } do
+				local levels = {}
+				for q = 1, 5 do
+					levels[q] = Potions.requiredLevel(Items.get(`potion_{kind}_{q}`))
+				end
+				T.expect(levels).toEqual({ 1, 10, 25, 45, 70 })
 			end
-			T.expect(levels).toEqual({ 1, 1, 1, 45, 70 })
+			local great = Items.get("potion_hp_4")
+			T.expect(Potions.canDrink(great, 44)).toBe(false)
+			T.expect(Potions.canDrink(great, 45)).toBe(true)
+			T.expect(Potions.requiredLevel(Items.get("essence_dust"))).toBe(1)
+			T.expect(Potions.requiredLevel(nil)).toBe(1)
 		end
-		local great = Items.get("potion_hp_4")
-		T.expect(Potions.canDrink(great, 44)).toBe(false)
-		T.expect(Potions.canDrink(great, 45)).toBe(true)
-		T.expect(Potions.requiredLevel(Items.get("essence_dust"))).toBe(1)
-		T.expect(Potions.requiredLevel(nil)).toBe(1)
-	end)
+	)
 
 	T.it("an old Mighty stack (ilvl 1) still needs 70; equipment keeps its ilvl", function()
 		local stack = ItemRoll.makeStack("potion_hp_5", 3, "s")

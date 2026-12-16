@@ -8,20 +8,22 @@ local Types = require("./Types")
 local LIST: { Types.ItemDef } = {}
 
 -- Five qualities: Small, Medium, Large, Great, Mighty.
-local HP_MANA = { 150, 500, 1500, 4000, 10000 }
--- S158: Small energy 30 -> 40 (40 % of the level-1 pool of 101); the others already give 50 % or more of the pool
--- where their tier starts (Medium ~115, Large ~130, Great 145 at 45, Mighty 170 at 70)
-local ENERGY = { 40, 60, 100, 150, 250 }
+-- walka-E (owner 2026-12-15, SPOJNE 13; changes answer 28 / S54): a potion restores a share of the pool it fills
+-- (HP, mana or energy alike) instead of a flat amount, so it is a rescue in a fight, not a tap that replaces the rest:
+-- Small 30 %, Medium 40 % from level 10, Large 50 % from 25, Great 55 % from 45, Mighty 60 % from 70 (one interval,
+-- Config.PotionCooldown, at every level). Before: 150 / 500 / 1500 / 4000 / 10000 (energy 40-250), Large from 1.
+local PCT = { 30, 40, 50, 55, 60 }
 -- S93: the Great potion 900 -> 700 (gold per HP 0.175 between the Large 0.167 and the Mighty 0.30). S94: the Mighty
 -- 3000 -> 1800 (0.18 per HP, just above the Great: chain potions 71-99 as low as the price order allows)
 local PRICES = { 10, 60, 250, 700, 1800 }
 -- S87 (balance plan D3): Great from 45, Mighty from 70 (HP, mana and energy alike; Logic/Potions.requiredLevel).
-local LEVELS = { 1, 1, 1, 45, 70 }
+-- walka-E: Medium from 10, Large from 25.
+local LEVELS = { 1, 10, 25, 45, 70 }
 
-local POTIONS: { { resource: "hp" | "mana" | "energy", color: string, amounts: { number } } } = {
-	{ resource = "hp", color = "#C2352E", amounts = HP_MANA },
-	{ resource = "mana", color = "#3D6FD6", amounts = HP_MANA },
-	{ resource = "energy", color = "#D9B23A", amounts = ENERGY },
+local POTIONS: { { resource: "hp" | "mana" | "energy", color: string } } = {
+	{ resource = "hp", color = "#C2352E" },
+	{ resource = "mana", color = "#3D6FD6" },
+	{ resource = "energy", color = "#D9B23A" },
 }
 
 for _, potion in POTIONS do
@@ -39,7 +41,7 @@ for _, potion in POTIONS do
 			icon = { glyph = "⚗", color = potion.color },
 			price = math.max(1, math.floor(PRICES[quality] / 4)),
 			buyPrice = PRICES[quality],
-			use = { kind = "potion", resource = potion.resource, amount = potion.amounts[quality] },
+			use = { kind = "potion", resource = potion.resource, pct = PCT[quality] },
 		})
 	end
 end
@@ -69,7 +71,8 @@ for _, potion in POTIONS do
 			use = {
 				kind = "potion",
 				resource = potion.resource,
-				amount = math.floor(potion.amounts[quality] * (1 + HERBAL_BONUS / 100) + 0.5),
+				-- walka-E: a share of the pool like the ordinary potion (Large 58 %, Great 63 %, Mighty 69 %)
+				pct = math.floor(PCT[quality] * (1 + HERBAL_BONUS / 100) + 0.5),
 			},
 		})
 	end

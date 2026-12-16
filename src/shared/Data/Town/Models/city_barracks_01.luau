@@ -752,7 +752,7 @@ return {
 		{ kind = "box", x = { -9, 9 }, y = { -4, 16.6 }, z = { 0, 3 } },
 		{ kind = "box", x = { -3.5, 3.5 }, y = { 3, 10.5 }, z = { 3, 18 } },
 		{ kind = "box", x = { 18.2, 19.8 }, y = { -11.5, -2.5 }, z = { 0, 3.7 } },
-	},
+	} :: { any },
 	lights = {
 		{ kind = "point", p = { -11.8, -0.5, 5.6 }, range = 18, brightness = 1.5, color = "#FF9E52" },
 		{ kind = "point", p = { 11.8, -0.5, 5.6 }, range = 18, brightness = 1.5, color = "#FF9E52" },

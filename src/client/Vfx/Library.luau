@@ -1706,27 +1706,43 @@ function Library.sparkle(model: Model, color: Color3, simple: boolean?)
 	end
 end
 
--- Area outline flashed where the blow lands (circle / cone / line), so the player sees what was hit.
+-- Area outline flashed where the blow lands (circle / cone / line), so the player sees what was hit. walka-telegrafy
+-- P4 (2026-12-15, owner): a player's outline is pale (red and orange on the ground mean an enemy's danger) with a thin
+-- line of its class colour `color` just inside it.
+local OUTLINE_PALE = 0.72 -- share of white in the outline
 function Library.telegraph(kind: "circle" | "cone" | "line", at: CFrame, a: number, b: number?, color: Color3)
 	local base = ground(at.Position) + Vector3.new(0, 0.15, 0)
 	local frame = CFrame.new(base) * at.Rotation
 	local count = 16
+	local pale = color:Lerp(Color3.new(1, 1, 1), OUTLINE_PALE)
 	local function seg(p: Vector3, q: Vector3)
-		local part =
-			Pool.part("Block", color, Vector3.new(0.25, 0.1, (q - p).Magnitude + 0.2), Enum.Material.Neon, 0.25)
+		local part = Pool.part("Block", pale, Vector3.new(0.25, 0.1, (q - p).Magnitude + 0.2), Enum.Material.Neon, 0.25)
 		part.CFrame = CFrame.lookAt((p + q) / 2, q)
 		tween(part, 0.5, { Transparency = 1 })
 		Pool.later(part, 0.55)
+		-- the class colour's thin line over the pale one
+		local line =
+			Pool.part("Block", color, Vector3.new(0.07, 0.11, (q - p).Magnitude + 0.2), Enum.Material.Neon, 0.2)
+		line.CFrame = CFrame.lookAt((p + q) / 2, q)
+		tween(line, 0.5, { Transparency = 1 })
+		Pool.later(line, 0.55)
 	end
 	if kind == "circle" then
 		-- W03: the soft ring texture (its band sits at 0.44 of the image) instead of 16 neon segments; it settles
-		-- onto the radius and fades
-		local holder, image = surfaceAt("ring", CFrame.new(base), a / 0.44 * 1.08, color)
+		-- onto the radius and fades. walka-telegrafy P4: pale, with a thinner ring of the class colour just inside
+		local holder, image = surfaceAt("ring", CFrame.new(base), a / 0.44 * 1.08, pale)
 		if holder and image then
 			image.ImageTransparency = 0.2
 			tween(holder, 0.18, { Size = Vector3.new(a / 0.44, 0.05, a / 0.44) })
 			tween(image, 0.5, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 			Pool.holderLater(holder, 0.55)
+			local inner, innerImage =
+				surfaceAt("ring", CFrame.new(base + Vector3.new(0, 0.02, 0)), a / 0.44 * 0.98, color)
+			if inner and innerImage then
+				innerImage.ImageTransparency = 0.55
+				tween(innerImage, 0.5, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				Pool.holderLater(inner, 0.55)
+			end
 			return
 		end
 		for i = 0, count - 1 do

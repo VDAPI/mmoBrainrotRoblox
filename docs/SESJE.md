@@ -13633,6 +13633,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Dla właściciela:** domyślne wartości do potwierdzenia: co 3 h / 45 min, miasto 1/3 wizyt, ceny sprzętu (360 / 1080 ×
   poziom złota, Legendarny 400 Znaków), barwnik 12 000 złota, limity 1 na sprzęt. Bez przeglądu w Studio (wóz stoi na
   ziemi pod środkiem, na pochyłości może lekko wisieć).
+
 ### walka-wk: walka Wojownika i Kapłana „wow” (właściciel 2026-10-20)
 - **Efekty:** `src/client/Vfx/WkFx.luau` (21 składników `wk*`: uderzenia w ziemię z kolcami i odłamkami, pęknięcia,
   szarża z pyłem i liniami pędu, tarcza mocy, pierścienie uderzeń, krytyk, wir, okrzyk, nowa, słup światła, aureola
@@ -17089,6 +17090,91 @@ przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `
 `QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
 błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
 `tests/petbonuses.spec.luau`.
+
+## 2026-12-15 walka-E: zasoby i tempo
+- Liczby: `Data/Stats` (odpoczynek), `Data/Items/Consumables` (% puli), `Config` (PotionCooldown 6, Lure.maxPulled 6,
+  AutoPotion.dungeonMaxPct/dungeonDelay), `Data/LevelCurves` (expToNext ×4,9, bez potionCooldown), `Data/Combat`
+  (normal hpMul 0,7, elitePairMul, levelGap*, złoto zwykłych ×0,3, normalMaterialMul), `Data/Rarities`, `WorldEvents`,
+  `WorldBoss`, `QuestBudget` (przeliczony), `Quests/*`; wpisy w `tools/balance_reasons.luau`, model `tests/Balance*`.
+- Kod: `ResourceService` (odpoczynek z narastaniem), `PotionService`, `AutoPotionService` + `Logic/AutoPotion` (loch),
+  `Logic/Potions`, `Logic/MonsterStats` (para Elit), `Logic/Loot`, `Logic/Damage` (pancerz w %, `DerivedList`).
+- UI: `Hud/PotionBar` (Z życie, X zasób klasy, błysk, „A”, licznik żółty <10, pulsujący Z), `Hud/DrinkPop`, `Hud/RestMark`
+  (⚔/☾), `Hud/LowHpVignette` (`SpawnProtected`, `LowHpPain`), `UI/PotionFeedback`, `Sfx ui.potion`.
+
+### walka-D: potwory, telegrafy, statusy od elit (2026-12-15)
+- Audyty walka-ai (P1–P7), walka-telegrafy (P1–P6), walka-statusy P5. Dane: `Data/Temperaments` (nowy),
+  `Data/MonsterAbilities` (`light`), `Data/Combat` (opis uniku), `Data/Sfx` (`ui.slip`, `combat.interrupt`). Logika:
+  `Logic/MonsterMind` + `tests/monstermind.spec`.
+- Serwer: `Entities/Monster` (temperament, „!” z linią wzroku, rozstawienie co 72°, krok w tył łucznika, zryw ×1,35,
+  ucieczka, próg zmiany celu 110/130%, lekka zdolność, przerwanie czaru), `MonsterService` (wołanie sąsiedniej grupy,
+  groźba z leczenia ½ za HP), `CombatService` (statusy żywiołu od Elit, `teleCancel` z `ip`, „slip”, `alert`).
+- Klient: `Vfx/MonsterCue` (nowy: „!”, „Przerwano!”, „Wymknąłeś się!” ze śladem), `CombatFxController` (rozdział zdarzeń,
+  pękający krąg, baner tylko dla zagrożonych), `Vfx/BossCastBar` (⚡ i mosiężna ramka, czerwony „Przerwano”),
+  `Vfx/Library.telegraph` i `SkillController` (blade obrysy), `Hud/CastBar` (ikona, sekundy, bursztyn, czerwony błysk).
+
+### walka-A: cel i podstawowy atak (2026-12-15)
+- Nowe: `Controllers/TargetRingController`, `Logic/TargetCycle` (+ `tests/targetcycle.spec`). Usunięty
+  `Controllers/GroupRingController` (wiersz w `GameMenu`).
+- `TargetController` (obrys, `Engaged`, `CycleTarget`, `TargetList`, `AttackTarget`, `SelectPartyMember`, linia wzroku,
+  powrót ataku, klik w ziemię, podejście przy odpowiedzi wręcz, lista graczy Robloxa), `MonsterPlateController` +
+  `Logic/Nameplate.monster` (+ `nameplate.spec`), `Hud/TargetFrame`, `SkillController` (łowy), `CombatFxController.flash`.
+- Łowy: `Logic/AutoGrind` (+ `autogrind.spec`), `AutoGrindService` (umiejętności, raycast, podsumowanie,
+  `MarkAutoSkill`), `CombatService` (hak `rewarded`), `AutoGrindController` (okienko, bez skoku), `Hud/SkillBar` (znak A),
+  `Hud/AutoGrindButton`. Dane: `Keybinds` (attack_target, target_self, target_party1–4), `Progression` (60%),
+  `Config.AutoGrind` (stuckSeconds 60, autoSkills, healBelowPct), `UiPalette.plate.elite`, `Types`/`AccountSchema`
+  (`autoSkills`), `Net/Definitions`, teksty PL/EN, `balance_reasons`, wiki.
+
+## walka-B (2026-12-15): trafienia i reakcje
+- Przepis trafienia: `Data/HitFx` (tiers, hurt, feel, telefon), `Logic/HitFeel` + `tests/hitfeel.spec`;
+  `CombatFxController.onDamage` (błysk wg stopnia, gwiazda krytu też dla umiejętności, zatrzymanie, brzegi ekranu
+  `hurtEdge`, pula kul `impact`, cudze iskry do 40 studów i połowa, max 2 warstwy dźwięku cudzych trafień).
+- `CombatService`: flaga `kb` w „dmg”. `Logic/CameraShake` + `Vfx/CameraShake`: szarpnięcie kierunkowe.
+- `AnimationController`: `Hitstop` z podłogą klatek, `MonsterHit(model, from, power)`; `Logic/BipedMotion`: `hitPower`,
+  ogłuszenie i zamrożenie humanoidów.
+- `MonsterViewController` (kopia ciała, kurz, elity), `MonsterPlateController` (dogasanie), `LootController` (wylot
+  łupu, E zbiera wszystko), `GameMenu` (suwak w Walce), `SettingsService`, `Config` (Vfx.shake.hz, MonsterLook.corpse,
+  deathPuff, Loot), Localization `menu.shake.info`.
+
+## walka-C (2026-12-15): liczby i statusy walki
+- Liczby: `Logic/DamageText` (style guard/ally/healCrit, `sh`, `th`, licznik ×N, `effective` tryb tłumu, `setLimit`),
+  `Data/DamageNumbers` (tłum, skala, telefon, rozmiar nazwy i napisu), `Logic/RewardTally`, `Hud/RewardTicker`,
+  `CombatFxController` (kolory, obrys żywiołu, skala, tłum, sojusznicy, `Callout`), `CombatService` (`sh`, `th`),
+  `ResourceService.LastSoaked`.
+- Statusy: `Logic/EffectOrder`, `Logic/EffectStack` (`decodeSplit`, `encodeOwners`/`decodeOwners`, `SPLIT_KINDS`),
+  `StatusEffectService` (skillId w kodzie, `EffectBy` na potworach), `Hud/EffectIcons`, `UI/EffectTip`, `TargetFrame`
+  (`Mine`), `StatusAuraController` (napisy kontroli), `Data/StatusAuras` (weakened, carnage, taunt).
+- Log walki: `Logic/LastHits`, `FightStats` (kind „field”, wyniki „done”/„death”), `FightLogService` (walki field,
+  `LastHits`, `hits` w podsumowaniu), `FightView.hits`, `FightLogController`, `FightLogWindow`; `Config.FightLog`.
+- Teksty PL/EN (`effect.*.short`, `fight.*`, `combat.callout.*`, `combat.tally.*`); testy `damagetext`, `rewardtally`,
+  `effectorder`, `lasthits`; reguły textcaps pakietu A.
+
+## 2026-12-15 walka-F: śmierć i odrodzenie (audyt walka-smierc P1–P6)
+- `Logic/DeathRecap` (+ `tests/deathrecap.spec`), `Config.DeathRecap`; `DeathService` (bufor ciosów, `recap`/`place`/`chosen`/`cleric`/`waiting` w gałęzi `death`, remote `DeathWait`, pełne życie poza płatnym „Tutaj”, atrybut `SpawnProtected`); `CombatService.CurrentBlow` (nazwa zdolności / wzoru w czasie trafień).
+- `CharacterService.PlayDeathFall` i `BreakJointsOnDeath = false`; `Hud/DeathScreen` przebudowany (karta, rada, ostatnie ciosy, Kleryk, miejsca od razu, mały przycisk pomijania, szarość i dzwon); `Data/Sfx` `ui.death`; teksty PL/EN.
+- Nie zrobione: P7 (kapliczki, decyzja), P8 (księga statystyk), znak nad ciałem dla Kleryka i czaszka w ramce drużyny, uniesienie kamery.
+
+### walka-G: walka na telefonie (2026-12-15)
+- `Logic/PhoneHud`: łuk 150/24° (`arcRadius`, `skillCenter(i, h)`), okrągłe 52 „⇄ 1/2” i „Cel” w kolumnie przy łuku,
+  kropki strony 2 (`pageDots`), 2 mikstury, poczta i `jump` w rzędzie mikstur, `AIM`, `MIN_POINTS`, `TOUCH_GAP`,
+  `gap`, `points`, minimapa 0,4 < 380, `ARC_DEVICES` (+812×375); `problems` łapie < 44 pkt i zbyt bliskie cele.
+- `UI/SkillSlotState` (nowy, wspólny zegar), `Hud/SkillBar` i `Hud/MobileSkills` na nim; `Hud/JumpButton` (nowy);
+  `SkillController` (`PhoneHud.AIM`); `CameraController`, `AccountSchema`, `GameMenu` (kamera „auto”);
+  `ScreenController` (adapter „Cel”); `Logic/WorldLayout` (panel łowienia omija wyższy łuk). Testy: `phonehud.spec`,
+  `skillcostbadge.spec`.
+
+### walka/scalenie (2026-12-15): pasy E, D, A, B, C, F, G na main
+- Gałąź `walka/scalenie` z main, siedem `merge --no-ff` w kolejności E, D, A, B, C, F, G; konflikty rozwiązane
+  semantycznie (opis w wiadomościach commitów), bloki wspólne (Localization, Definitions, balance_reasons, DECYZJE, SESJE)
+  z obu stron. Po scaleniu: `ALLOWED_1_20_DIFFS` na nowo (`quest_budget allowed`), `wikidump`, kontrakty i budżet questów
+  aktualne.
+- Poprawki bramki: typy luau-lsp (CoinService, CombatService, SkillService, Dice), selene (GuildService, trade.spec),
+  `LootController` (`bodyAt` walka-B obok `chest` skrzyni bossa), `DeathScreen` (`hasCard` = karta zabójcy), textcaps D
+  (`effect.fromSkill`), `Areas/meadows` (miejsce Mistrza Wędkarza), `Balance.S134_REPORT` (Grimrok 2 graczy).
+- Poprawki recenzji: CombatFxController (brzegi przy LowHpPain, jeden napis przerwania, `InterruptedRecently`),
+  StatusAuraController (callout ogłuszenia czeka 0,2 s), BossCastBar, LootController + `Config.Loot.maxShift`,
+  FightLogService/LastHits, CombatService (status zdolności tylko przy `taken > 0`), MonsterService (groźba za leczenie z
+  siatki EntityService), DeathService (DeathWait raz), DeathScreen (1/2 dopiero w fazie wyboru), JumpButton
+  (TouchGui.ChildAdded), FightLogController (zaznaczenie po referencji), DevController (F8).
 ## 2026-12-15 PROMO-AKTORZY: `/film actors [n|line|stop]`
 - Nowe: `Admin/FilmActors` (budowa figur, pętla walki, rząd, sprzątanie), `Logic/FilmActors` (klasy aktorów, miejsce roli
   wokół bossa, rząd) + `tests/filmactors.spec`.
@@ -17328,6 +17414,18 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
 - Testy po złożeniu: zielone poza `npcplates` (pada też na main, wątek łowienia: angler_master / fisher_wit).
 - Zostaje: opisy `docs/DESIGN.md` §11/§19a/§20/§21b i `docs/UI-ZASADY.md` §6 opisują jeszcze stare systemy; rekompensata dla
   kupujących przepustkę za 800 ◆ (decyzja właściciela); ikony PNG nowych kosmetyków sezonu 2.
+
+### walka/scalenie: scalenie z main (2026-12-16)
+- Scalone 123 commity main z siedmioma pasami walki: mikstury (PotionBar/PotionService: sloty walka-E + fallback jakości
+  z audytu R01; napary ALCH-1 jako % puli), łup (zbieranie wszystkiego z main, wylot z ciała z walka-B; `Config.Loot`
+  połączone), ustawienia w zakładkach (kamera „auto”, suwak trafień, bez kręgów grup), SkillBar (Shift + PPM = Auto),
+  DerivedList (udział pancerza w opisie), FightLogService (walka „field” bez wyczynów Kroniki), Monster (pola obu stron).
+- Przeliczone: `ALLOWED_1_20_DIFFS` (`quest_budget allowed`), `Leaderboards.WEEK_RATE` (`tools/week_rate.luau`),
+  dane wiki. `ui.slip` pożycza plik pchnięcia włócznią (nie plik umiejętności). Duplikaty kluczy main usunięte
+  (`menu.masterVolume`, `gather.herb`), nieużywany `GroupColors` w Minimap.
+- Pliki: `src/client/UI/Screens/Hud/PotionBar.luau`, `src/server/Services/PotionService.luau`,
+  `src/client/Controllers/LootController.luau`, `src/client/UI/Screens/GameMenu.luau`, `src/shared/Data/SettingsTabs.luau`,
+  `src/shared/Data/Items/Consumables.luau`, `src/shared/Data/Sfx.luau`, `tests/BalanceTables.luau`, `tools/balance_reasons.luau`.
 ## SKLEPY-2026-12-15: wdrożenie audytu sklepów (5 pakietów)
 - Pliki: Components/VendorShop, Screens/ShopWindow, Logic/ShopGroups, Logic/ShopSell (nowy), Services/ShopService, Data/Shops,
   DragDrop, BackpackPanel; Data+Logic/WanderingMerchant, Hud/TimerPanel; ArenaWindow/Shop (nowy), Data/Arena, LootTables;
@@ -17395,3 +17493,11 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   hint `at`, `CompanionDef.fromAt`, `where.at`.
 - Dokumenty: `docs/zespol/questy/R01/OTWARTY-SWIAT-TEKSTY.md` (133 teksty z portalem / bramą / stroną świata do
   przepisania w S2/S4), `OTWARTY-SWIAT-PLAN.md` (przełęcz jako scena, `discover`, posterunek, kroki przebudowy krainy).
+
+## Q-integracja 3 (2026-12-16): scalenie trzech gałęzi questów
+- Scalone po kolei: `q/pierwsza-godzina`, `q/nagrody`, `q/otwarty-swiat`, potem `origin/main` (walka/scalenie).
+- Konflikty: Localization / DECYZJE / SESJE = oba bloki; `Main.luau`: `MIRA_CITY` → `Talk.joinAt(..., "city.miraPlaza")`
+  (nowe miejsce w `Data/QuestPlaces`), `Talk.hint` z `wolfAlpha` → `Talk.hintAt("meadows.stonecircle")`, `firstHunt`
+  = cele z Q-pierwsza-godzina + nagroda walka-E; `tests/questplace.spec` (BEFORE + liczba kroków ≥ 74).
+- Przeliczone: `QuestBudget` (`quest_budget.luau`, wpis w `balance_reasons`), `ALLOWED_1_20_DIFFS` (`allowed`),
+  dane wiki (`scripts/wikidump.sh`). `quest_places`: 0 punktów na gołych x/z.

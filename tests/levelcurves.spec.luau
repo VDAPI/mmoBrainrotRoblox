@@ -4,12 +4,18 @@ local LevelCurves = require("../src/shared/Logic/LevelCurves")
 local Potions = require("../src/shared/Logic/Potions")
 local T = require("./Test")
 
+-- walka-E (owner 2026-12-15): expToNext is x4.9 at every level (1-20 too), so its flat start is 4.9, not 1
+local START: { [string]: number } = { expToNext = 4.9 }
+local function start(id: string): number
+	return START[id] or 1
+end
+
 T.describe("LevelCurves", function()
 	T.it("every curve starts at { 20, 1 }, ends on MaxLevel and has the 45 and 70 anchors", function()
 		T.expect(#LevelCurves.ids() > 0).toBe(true)
 		for _, id in LevelCurves.ids() do
 			local anchors = LevelCurves.anchors(id)
-			T.expect({ id = id, first = anchors[1] }).toEqual({ id = id, first = { 20, 1 } })
+			T.expect({ id = id, first = anchors[1] }).toEqual({ id = id, first = { 20, start(id) } })
 			T.expect({ id = id, last = anchors[#anchors][1] }).toEqual({ id = id, last = Config.MaxLevel })
 			local levels: { [number]: boolean } = {}
 			for i, anchor in anchors do
@@ -30,9 +36,9 @@ T.describe("LevelCurves", function()
 	T.it("is exactly 1 up to level 20", function()
 		for _, id in LevelCurves.ids() do
 			for level = 1, 20 do
-				T.expect(LevelCurves.at(id, level)).toBe(1)
+				T.expect(LevelCurves.at(id, level)).toBe(start(id))
 			end
-			T.expect(LevelCurves.at(id, 0)).toBe(1)
+			T.expect(LevelCurves.at(id, 0)).toBe(start(id))
 		end
 	end)
 
@@ -76,8 +82,7 @@ T.describe("LevelCurves", function()
 		local mana30, mana40, mana45 = anchorAt(30), anchorAt(40), anchorAt(45)
 		T.expect(LevelCurves.at("manaCost.Mage", math.sqrt(30 * 40))).toBeNear(math.sqrt(mana30 * mana40))
 		T.expect(LevelCurves.at("manaCost.Mage", 45)).toBeNear(mana45)
-		T.expect(LevelCurves.at("potionCooldown", 30)).toBeNear(2)
-		T.expect(LevelCurves.at("potionCooldown", 100)).toBeNear(6.67)
+		T.expect(LevelCurves.has("potionCooldown")).toBe(false) -- walka-E: one interval at every level
 		for _, id in LevelCurves.ids() do
 			local anchors = LevelCurves.anchors(id)
 			T.expect(LevelCurves.at(id, Config.MaxLevel + 20)).toBe(anchors[#anchors][2])
@@ -103,11 +108,11 @@ T.describe("LevelCurves: S87 curves and region tables", function()
 		for _, id in { "monsterHp", "monsterAtk", "eliteHp", "eliteDmg", "elite2Hp", "elite2Dmg", "expToNext" } do
 			T.expect({ id = id, has = LevelCurves.has(id) }).toEqual({ id = id, has = true })
 			for level = 1, 20 do
-				T.expect(LevelCurves.at(id, level)).toBe(1)
+				T.expect(LevelCurves.at(id, level)).toBe(start(id))
 			end
 		end
 		for _, id in { "monsterHp", "monsterAtk", "eliteHp", "eliteDmg", "expToNext" } do
-			local previous = 1
+			local previous = start(id)
 			for level = 21, Config.MaxLevel do
 				local value = LevelCurves.at(id, level)
 				T.expect({ id = id, level = level, ok = value >= previous - 1e-12 }).toEqual({
@@ -151,13 +156,24 @@ T.describe("LevelCurves: S87 curves and region tables", function()
 end)
 
 T.describe("Potions.interval", function()
-	T.it("1.5 s up to 20, 6 s at 45, ~10 s from 70", function()
-		T.expect(Potions.interval(1)).toBe(1.5)
-		T.expect(Potions.interval(20)).toBe(1.5)
-		T.expect(Potions.interval(30)).toBeNear(3.0)
-		T.expect(Potions.interval(45)).toBeNear(6.0)
-		T.expect(Potions.interval(70)).toBeNear(1.5 * 6.67)
-		T.expect(Potions.interval(100)).toBeNear(1.5 * 6.67)
+	-- walka-E (owner 2026-12-15, changes answer 28 / S54): one 6 s interval at every level
+	T.it("6 s at every level", function()
+		for _, level in { 1, 19, 20, 30, 45, 70, 100 } do
+			T.expect(Potions.interval(level)).toBe(6)
+		end
+	end)
+	T.it("potions restore a share of the pool: 30 / 40 / 50 / 55 / 60 %", function()
+		local Items = require("../src/shared/Data/Items")
+		local want = { { 30, 1 }, { 40, 10 }, { 50, 25 }, { 55, 45 }, { 60, 70 } }
+		for q, w in want do
+			for _, resource in { "hp", "mana", "energy" } do
+				local def = Items.get(`potion_{resource}_{q}`)
+				T.expect(Potions.share(def)).toBeNear(w[1] / 100)
+				T.expect(Potions.requiredLevel(def)).toBe(w[2])
+				T.expect(Potions.restore(def, 1000)).toBe(w[1] * 10)
+			end
+		end
+		T.expect(Potions.restore(Items.get("potion_full"), 1000)).toBe(0)
 	end)
 end)
 

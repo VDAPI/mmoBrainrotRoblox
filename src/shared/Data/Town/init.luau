@@ -9,14 +9,16 @@ export type Lot = Types.Lot
 export type Special = Types.Special
 export type Spot = Types.Spot
 export type TownModel = Types.TownModel
+export type TownModelGeo = Types.TownModelGeo
 
 local city: Types.City = require("@self/city")
 local extra: { [string]: Types.Spot } = require("@self/npcExtra")
 local fame = require("@self/fame")
 local placements: { Types.TownModelPlace } = require("@self/models")
 local GEO: { [string]: Types.TownModelGeo } = {
-	city_greatforge_01 = require("@self/Models/city_greatforge_01"),
-	city_barracks_01 = require("@self/Models/city_barracks_01"),
+	-- generated mixed collide lists (ModelBox | ModelRamp | ModelCyl): cast, luau-lsp cannot infer the union
+	city_greatforge_01 = require("@self/Models/city_greatforge_01") :: any,
+	city_barracks_01 = require("@self/Models/city_barracks_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
@@ -67,7 +69,7 @@ for _, place in placements do
 		end
 	end
 	city.lamps = lamps
-	for _, street in place.streets or {} do
+	for _, street in (place.streets or {}) :: { Types.Street } do
 		table.insert(city.streets, street)
 	end
 	if place.cemetery then

@@ -1788,7 +1788,7 @@ local function buildApi(source: Source)
 			-- drzewka 2.0 (Cleric A): `modifies` = more modify entries of the same node (a keystone that changes
 			-- several skills), read like `modify`
 			local list: { any } = { active.node.modify }
-			for _, more in active.node.modifies or {} do
+			for _, more in (active.node.modifies or {}) :: { any } do
 				table.insert(list, more)
 			end
 			for _, modify in list do

@@ -48,7 +48,7 @@ local TABS: { Tab } = {
 	{
 		id = "combat",
 		labelKey = "menu.tab.combat",
-		settings = { "quickCast", "autoTarget", "groupRings", "dmgMode", "dmgNumbers", "shake", "autoGrindElite" },
+		settings = { "quickCast", "autoTarget", "dmgMode", "dmgNumbers", "shake", "autoGrindElite" },
 	},
 	{
 		id = "alerts",

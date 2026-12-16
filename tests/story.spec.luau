@@ -106,25 +106,27 @@ local EXPECTED_INSERTS: { [string]: { string } } = {
 
 -- Rewards of the quests that keep fixed EXP (the old 1-19 and the boss quests), as before S102. S109: toDuskwood joined
 -- the story rule (its 60% of level 20 broke the audit's T-QB3 / T-QB5 on 20-23).
+-- walka-E (owner 2026-12-15): x4.9 with expToNext (the rewards are shares of it); firstHunt 0.6 -> 0.65 and
+-- gearUp 0.4 -> 0.35 (level 3 by the end of the first hunt, the same EXP by level 3)
 local FIXED_EXP: { [string]: number } = {
-	arrival = 30,
-	healer = 40,
-	smith = 50,
-	portal = 40,
-	firstHunt = 125,
-	gearUp = 83,
-	wolves = 76,
-	wolfFangs = 617,
-	boars = 505,
-	herbs = 2593,
-	banditRoad = 2848,
-	banditOrders = 3961,
-	goblinCamp = 5229,
-	mosshollow = 14858,
-	grimrok = 9534,
-	morvane = 66499,
-	azgor = 153861,
-	vaelgrath = 371503,
+	arrival = 147,
+	healer = 196,
+	smith = 245,
+	portal = 196,
+	firstHunt = 666,
+	gearUp = 358,
+	wolves = 374,
+	wolfFangs = 3024,
+	boars = 2477,
+	herbs = 12710,
+	banditRoad = 13959,
+	banditOrders = 19407,
+	goblinCamp = 25627,
+	mosshollow = 72808,
+	grimrok = 46719,
+	morvane = 325845,
+	azgor = 753922,
+	vaelgrath = 1820368,
 }
 
 -- Quests whose gold is not gold(level) (S103-S105 add their x2 / x3 rewards here).
@@ -1347,7 +1349,7 @@ describe("Main story, chapter III (S104)", function()
 				expect(has(`quest.{id}.p{i}`)).toBe(true)
 			end
 		end
-		expect(Main.get("azgor").reward.exp).toBe(153861) -- exp(70, 1.2), as S94 left it
+		expect(Main.get("azgor").reward.exp).toBe(753922) -- exp(70, 1.2), as S94 left it (walka-E: expToNext x4.9)
 		expect(Main.STORY_WEIGHT.azgor).toBeNil()
 		for _, id in { "ashen", "orcs", "golems", "deepforge" } do
 			-- S109: the weights shape monsterExpMul (audit T-QB5), no longer 1

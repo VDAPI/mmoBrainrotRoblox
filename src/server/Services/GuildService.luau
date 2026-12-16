@@ -619,6 +619,7 @@ local function settleAsks(player: Player, char: Types.CharacterData)
 		if character(player) ~= char then
 			return
 		end
+		-- selene: allow(if_same_then_else)
 		if not ok then
 			left[guildId] = at -- store down: ask again next time
 		elseif data and not data.disbanded and data.members[key] then

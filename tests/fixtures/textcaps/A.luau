@@ -13,6 +13,11 @@ return {
 		{ pattern = "^tracker%.", surface = "hudLine" },
 		{ pattern = "^e2timer%.", surface = "hudLine" },
 		{ pattern = "^hud%.menu%.", surface = "tileLabel" },
+		-- walka-C: the effect icons' tooltip lines (Hud/EffectIcons: one sentence, details under Alt)
+		{ pattern = "^effect%.%a+%.short$", surface = "tooltipCompact" },
+		{ pattern = "^effect%.%a+%.combo$", surface = "tooltipCompact" },
+		{ pattern = "^effect%.detail%.", surface = "tooltipCompact" },
+		{ pattern = "^effect%.fromSkill$", surface = "tooltipCompact" },
 	},
 	known = {},
 }
