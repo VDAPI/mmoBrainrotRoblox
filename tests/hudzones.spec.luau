@@ -444,7 +444,8 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(busy.menuBar).toEqual(rect(1486, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
-		T.expect(busy.column).toEqual(rect(1598, 356 + 52 + 52, 1898, 830))
+		-- uklad-2: the lane as wide as the panels and the tracker (280)
+		T.expect(busy.column).toEqual(rect(1618, 356 + 52 + 52, 1898, 830))
 		-- final UI review 2026-11-10: 12 px narrower than the plan's 1568, beside the centred backpack window
 		T.expect(busy.card).toEqual(rect(1580, 838, 1898, 990))
 		T.expect(busy.actionBar).toEqual(rect(479, h - 84, 1441, h - 28))
@@ -737,14 +738,6 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 				end
 			end
 		end
-		-- the same rule in screen pixels: a window 400 tall from y 200 (HeightScale 1) under a slot ending at 300 keeps
-		-- its bottom (600) and ends CHAT_GAP under the slot; at HeightScale 0.8 it was 500 tall at full size
-		T.expect(HudStack.chatHeightScale(200, 400, 1, 300)).toBeNear((600 - 300 - HudStack.CHAT_GAP) / 400, 1e-9)
-		T.expect(HudStack.chatHeightScale(200, 400, 0.8, 300)).toBeNear((600 - 300 - HudStack.CHAT_GAP) / 500, 1e-9)
-		-- never taller than Roblox's own, never under half of it, a hidden window keeps its scale
-		T.expect(HudStack.chatHeightScale(200, 400, 1, 0)).toBe(1)
-		T.expect(HudStack.chatHeightScale(200, 400, 1, 580)).toBe(HudStack.CHAT_MIN_H)
-		T.expect(HudStack.chatHeightScale(200, 0, 0.7, 300)).toBe(0.7)
 		-- HUD R02 czat: a PC draws our own chat panel on the bottom of that place (Hud/ChatPanel) instead of Roblox's
 		local panel = fs.readFile("src/client/UI/Screens/Hud/ChatPanel.luau")
 		T.expect(string.find(panel, 'HudSlots.point(scope, "chatEstimate", 0, 1)', 1, true) ~= nil).toBe(true)

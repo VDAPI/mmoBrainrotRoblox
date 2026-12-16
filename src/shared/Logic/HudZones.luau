@@ -197,8 +197,8 @@ HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 2 })
 -- [inferred] Roblox's chat window, which Hud/ChatDock moves to the lower left on PC: about this many real pixels
 -- tall, give or take `spread`; its bottom GAP over the EXP bar (Hud/init: in Studio 2026-10-31 they touched while the
 -- bar's top stood 20 over the bottom). A touch screen keeps Roblox's own top-left place, opened from the top bar.
--- UI plan package A: Hud/ChatDock shortens it so its top stays HudStack.CHAT_GAP screen px under the bark slot
--- (HudStack.chatHeightScale), down to HudStack.CHAT_MIN_H of its height.
+-- UI plan package A: shortened so its top stays HudStack.CHAT_GAP screen px under the bark slot, down to
+-- HudStack.CHAT_MIN_H of its height (HUD R02 czat: Hud/ChatPanel stands at the bottom of this place on PC).
 HudZones.CHAT = table.freeze({ height = 250, spread = 0.2 })
 
 -- Z8. The message zone: at most this wide, centred where the screen has room (`messageZone` cuts it short of Z1 and
@@ -534,7 +534,7 @@ end
 
 -- The estimated chat window on a w x h PC layer at UI scale `scale`, its height grown by `grow` (-0.2 .. 0.2 covers
 -- the estimate's spread): from MARGIN to HudStack.CHAT_GAP screen pixels left of the action bar, its top
--- HudStack.CHAT_GAP screen pixels under the bark slot of `state` (Hud/ChatDock: HudStack.chatHeightScale).
+-- HudStack.CHAT_GAP screen pixels under the bark slot of `state` (Hud/ChatPanel stands at its bottom).
 function HudZones.chat(w: number, h: number, scale: number, grow: number?, state: State?): Rect
 	local bottom = expBar(w, h, false).top - GAP
 	local height = HudZones.CHAT.height * (1 + (grow or 0)) / scale
