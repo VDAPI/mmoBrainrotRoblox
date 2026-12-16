@@ -512,10 +512,12 @@ def crystal_painted(cv, foot=0.22, facets=8):
     cv.mul(1 - 0.35 * lip)
 
 
-def steel(cv, col="#8C9298", rims=True, rim_col="#C9A24E", rim_w=0.035, lames=None, bright=0.0, grime=0.25):
+def steel(cv, col="#8C9298", rims=True, rim_col="#C9A24E", rim_w=0.035, lames=None, bright=0.0, grime=0.25,
+          recess=1.0):
     """Brushed steel (painted for a game without reflections): a cool base with long brushing streaks along v, a
     soft vertical gradient (lighter top: sky), grime darker in the low half, lames as engraved lines with a lit
-    ridge, a rolled gold (or steel) rim at the open edges and the top / bottom."""
+    ridge, a rolled gold (or steel) rim at the open edges and the top / bottom. recess > 1 darkens the grooves, the
+    lame shadows and the line under the rim (rycerz v3: ~1 tone darker)."""
     base(cv, col, weave=0.0, mottle=0.06)
     st = value_noise(max(4, cv.h // 10), cv.w, 2, cv.rng)
     st = np.asarray(Image.fromarray(((st + 1) * 127).astype(np.uint8)).resize((cv.w, cv.h), Image.BILINEAR),
@@ -531,7 +533,7 @@ def steel(cv, col="#8C9298", rims=True, rim_col="#C9A24E", rim_w=0.035, lames=No
             groove = np.exp(-(dv / 0.012) ** 2)
             ridge = np.exp(-((dv - 0.03) / 0.02) ** 2)
             shadow = np.where(dv < 0, np.exp(dv / 0.05), 0.0)
-            cv.mul(1 - 0.45 * groove + 0.22 * ridge - 0.12 * shadow)
+            cv.mul(1 - min(0.8, 0.45 * recess) * groove + 0.22 * ridge - 0.12 * recess * shadow)
             cv.hgt = np.minimum(cv.hgt, -0.6 * groove)
     if rims:
         rc = hexf(rim_col)
@@ -549,7 +551,9 @@ def steel(cv, col="#8C9298", rims=True, rim_col="#C9A24E", rim_w=0.035, lames=No
         fill = rc[None, None, :] * roll[..., None]
         cv.img = np.where(k[..., None], fill, cv.img)
         line = np.exp(-((dist - rim_w) / 0.006) ** 2)
-        cv.mul(1 - 0.5 * line)
+        cv.mul(1 - min(0.85, 0.5 * recess) * line)
+        if recess > 1.0:  # a soft dark band inside the rim (the plate dips before the roll)
+            cv.mul(1 - 0.10 * (recess - 1.0) * 2.5 * np.exp(-((dist - rim_w - 0.02) / 0.02) ** 2))
         cv.hgt = np.maximum(cv.hgt, np.where(k, 0.7 * np.sin(np.pi * t), 0.0))
 
 
@@ -660,7 +664,8 @@ def paint_piece(cv, st, fold=None, row_v=None):
         crystal_painted(cv, st.get("foot", 0.22))
     elif kind == "steel":
         steel(cv, st.get("col", "#8C9298"), st.get("rims", True), st.get("rim_col", "#C9A24E"),
-              st.get("rim_w", 0.035), st.get("lames"), st.get("bright", 0.0), st.get("grime", 0.25))
+              st.get("rim_w", 0.035), st.get("lames"), st.get("bright", 0.0), st.get("grime", 0.25),
+              st.get("recess", 1.0))
     elif kind == "mail":
         mail(cv, st.get("col", "#7B8189"), st.get("ring", 0.034))
         if fold is not None and st.get("fold_amount", 0.0):

@@ -6,14 +6,14 @@ rendery, test przebić, poza „run”, łańcuch kości peleryny), `rycerz_zmie
 `scroll` i `rivets`, emblemat latarni). Ciało: `tools/postac/cialo_b.py` v3.
 
 Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/rycerz_zmierzchu.py --templates <szablony> --out <dir>
---variant v2` (`v1a`, `v1b` też; `--no-render --fast` = tylko liczby i test przebić; `RZ_ONLY=sheet,close` = tylko
+--variant v3` (`v1a`, `v1b`, `v2` też; `--no-render --fast` = tylko liczby i test przebić; `RZ_ONLY=sheet,close` = tylko
 wybrane rendery).
 
 ## Do rejestrów (dyrektor-tech)
 - Wpis stroju w garderobie: id `rycerz_zmierzchu`, klasa Wojownik, nazwa PL „Rycerz Zmierzchu”, EN „Dusk Knight”
   (klucze Localization do nadania przy integracji).
 - `docs/zespol/postac/KARTA.md`, wiersz rzeczy: `postac.rycerz_zmierzchu` | modelarz-postaci |
-  `tools/postac/stroje/rycerz_zmierzchu*.py`, `art/zespol/postac/rycerz_zmierzchu/` | v2.
+  `tools/postac/stroje/rycerz_zmierzchu*.py`, `art/zespol/postac/rycerz_zmierzchu/` | v3.
 - GLB w repo jest bez głowy-szablonu (repo publiczne).
 
 ## Warstwy (v2, trójkąty)
@@ -24,6 +24,13 @@ L6_Buty 1440 (nakolanniki, nagolenniki, trzewiki). Razem 10544 (limit briefu 117
 Sztywne części (do zamiany na MeshPart przy integracji, jeśli layered clothing źle je deformuje): latarnia
 (`lantern_*`, 100% LowerTorso), medal i rozeta (100% UpperTorso), nagolenniki (100% LowerLeg), karwasze (100% LowerArm),
 rękawice (100% Hand), lamy naramiennika (100% UpperArm).
+
+## Warstwy (v3, trójkąty)
+L1_Kolczuga 1688 (+ korpus kolczy do pach, widać go w wcięciu tabardu), L2_Tabard 1980 (przód: tors + dwa płaty
+poł, tył), L3_Plyty 2444 (+ mały naramiennik lewy pod peleryną: kopuła + 2 lamy), L3_Rece 1260, L4_Pas 842,
+L5_Peleryna 1468, L5_Ozdoby 524, L6_Buty 1440. Razem 11646 (limit briefu 11700, największa warstwa 2444 ≤ 4000).
+Tabard sam: pierś 1.583, talia (z 0.62) 1.178 (v2: 1.358), dół 1.158 studa; `szerokosci_studs.talia` 2.386 to cały
+strój z rękami (oś ramion ciała B x 0.955), tej liczby strój nie zmieni.
 
 ## Półpeleryna: segmenty (Logic/ClothSway)
 - Peleryna wisi na lewym barku; skóra do łańcucha kości `Cape1` → `Cape2` → `Cape3` (rodzic UpperTorso): zawiasy
@@ -40,10 +47,17 @@ rękawice (100% Hand), lamy naramiennika (100% UpperArm).
   potrzebny: emblemat jest malowany ciepłym szkłem.
 - Render kontrolny bez emisji: `v2_roblox_mapy.png` (kolor, normal, MR).
 
+## Latarnia v3 (zamiast pozycji z v2 poniżej)
+Latarnia 1.3× większa (skala 1.625 wzgl. v1), na wolnym prawym biodrze dalej od osi: środek szkła ok. (-0.64, 0.60,
+-0.14) względem Root ciała B, szkło r ≈ 0.15, h ≈ 0.27, kolor szkła #FFC77A. W grze: `Neon` walec r ≈ 0.12,
+h ≈ 0.26, kolor #FFC77A, `PointLight` Range 7, Brightness 1.1, Color 255,199,122, Shadows false.
+
 ## Paleta (biblia stylu)
 Granat wełny / aksamitu #1E2A44 (ciemny #141C30), podszewka peleryny #2F4652, stal #8C9298 (ciemna #5E656D), kolczuga
 #98A0A8, złoto filigranu #C9A24E (jasne #E8C978, ciemne #7A5C2C), mosiądz kółek #B08A4A, skóra pasa #4A3326, jedyny
 ciepły akcent: płomień latarni #FFB35C.
+v3: aksamit peleryny #15182E (ciemny #0D0F20, o 2 tony ciemniejszy i chłodniej fioletowy niż tabard), szkło
+latarni #FFC77A; stal MR szorstkość 0.56 (v2: 0.36).
 
 ## Tekstury (v2)
 - Atlas koloru 1024 (`v2_atlas.png`), normal 1024 (`v2_normal.png`: relief kółek kolczugi, rowki lam, filigran, szwy),
