@@ -468,7 +468,14 @@ local UPLOADED: { [string]: { id: string, sha: string } } = {
 	["ui_shop_05.png"] = { id = "rbxassetid://111623774106242", sha = "ec0459ce03b3fae6" },
 	["ui_skills_01.png"] = { id = "rbxassetid://92037923766416", sha = "e62c4dd774c2e3d4" },
 	["ui_skills_02.png"] = { id = "rbxassetid://94809828590778", sha = "2040a2167b2b7d19" },
-	["ui_skills_03.png"] = { id = "rbxassetid://112194165460068", sha = "2786b457ac3bfeb9" },
+	["ui_skills_03.png"] = { id = "rbxassetid://97587368096000", sha = "cc67d76a3a54b2e7" },
+	["ui_skills_04.png"] = { id = "rbxassetid://104680338136273", sha = "5b70c82c00c7f559" },
+	["ui_skills_05.png"] = { id = "rbxassetid://111616780033574", sha = "7e3d0d00ff46aafc" },
+	["ui_skills_06.png"] = { id = "rbxassetid://93035678718123", sha = "17423d0fd9fe6b92" },
+	["ui_skills_07.png"] = { id = "rbxassetid://102916994069613", sha = "aa71b8f9e932b276" },
+	["ui_skills_08.png"] = { id = "rbxassetid://101933736337458", sha = "f532bf06000aba8f" },
+	["ui_skills_09.png"] = { id = "rbxassetid://127211284658885", sha = "c83a96b6cc28ed5a" },
+	["ui_skills_10.png"] = { id = "rbxassetid://131068993865128", sha = "fde15024fc5c8394" },
 	["ui_status_01.png"] = { id = "rbxassetid://120339597298804", sha = "1c02800e6dee8a7c" },
 }
 
