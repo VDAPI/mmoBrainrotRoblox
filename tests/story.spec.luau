@@ -73,6 +73,8 @@ local EXPECTED_INSERTS: { [string]: { string } } = {
 		"voiceOfWinter",
 		"firstSpring",
 	},
+	-- Q-pierwsza-godzina (2026-12-16): the Basior of the Wolf Hills, the first mini-boss (SPOJNE §9)
+	QpierwszaGodzina = { "wolfAlpha" },
 	-- Q-fabula (2026-12-15): Mira's arc, the bridges of 45-100, the mini-bosses and level 100 after the story
 	Qfabula = {
 		"miraSign",
@@ -367,7 +369,7 @@ describe("Story progress: sync and apply (S102 T2)", function()
 			end
 		end
 		expect(StoryProgress.inserted(list)).toEqual(expected)
-		expect(table.find(expected, "testMoonstone") ~= nil and table.find(expected, "frostRuins") == 1).toBe(true)
+		expect(table.find(expected, "testMoonstone") ~= nil and table.find(expected, "wolfAlpha") == 1).toBe(true)
 	end)
 end)
 
@@ -577,6 +579,7 @@ describe("Story cutscenes (S102 T6)", function()
 		local want = {
 			{ "ch1_open", "arrival", "accept" },
 			{ "portal_gate", "portal", "objective", 1 },
+			{ "frost_carcass", "firstHunt", "objective", 3 }, -- Q-pierwsza-godzina
 			{ "frost_ruins", "frostRuins", "objective", 2 },
 			{ "bandit_orders", "banditOrders", "turnIn" },
 			{ "frost_sign", "frostSign", "objective", 3 },
@@ -1775,10 +1778,11 @@ local SCENES_IV = {
 }
 
 describe("Story chapter IV and the finale (S105)", function()
-	it("B-T1: 94 quests, the 32 of the chapter in order right after coldFire, endAndBeginning last", function()
-		expect(#Main.list).toBe(94)
-		expect(Main.list[94].id).toBe("endAndBeginning")
-		expect(Main.list[93].id).toBe("firstSpring")
+	it("B-T1: 95 quests, the 32 of the chapter in order right after coldFire, endAndBeginning last", function()
+		-- Q-pierwsza-godzina: 95 with wolfAlpha (chapter I)
+		expect(#Main.list).toBe(95)
+		expect(Main.list[95].id).toBe("endAndBeginning")
+		expect(Main.list[94].id).toBe("firstSpring")
 		local first = indexOf.frostpeak
 		expect(Main.list[first - 1].id).toBe("coldFire")
 		for k, id in CHAPTER_IV do
@@ -2183,8 +2187,9 @@ describe("Q-fabula: the story 16-100", function()
 		end
 	end)
 
-	it("a mini-boss in the middle of chapters II-IV; every encounter's data is valid", function()
-		local mid = { [2] = false, [3] = false, [4] = false }
+	it("a mini-boss in the middle of chapters I-IV; every encounter's data is valid", function()
+		-- Q-pierwsza-godzina (SPOJNE §9): chapter I has the bandit chief (banditOrders, 12)
+		local mid = { [1] = false, [2] = false, [3] = false, [4] = false }
 		for _, quest in Main.list do
 			for i, o in quest.objectives do
 				if QuestSpawns.isEncounter(o) then
@@ -2196,7 +2201,7 @@ describe("Q-fabula: the story 16-100", function()
 				end
 			end
 		end
-		expect(mid).toEqual({ [2] = true, [3] = true, [4] = true })
+		expect(mid).toEqual({ [1] = true, [2] = true, [3] = true, [4] = true })
 	end)
 
 	it("Ilvar: a fight in three phases (66% / 33% HP, shielded by guards), the rite only after his fall", function()

@@ -3846,53 +3846,53 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
 		before = 0.5047823277,
-		after = 0.5865552161,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 0.5572850382,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
 		before = 9.897692701,
-		after = 11.50108267,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 10.92715761,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
 		before = 0.8899157903,
-		after = 1.064518782,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 1.004440955,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
 		before = 17.44932922,
-		after = 20.87291729,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 19.69492068,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
 		before = 1.161937798,
-		after = 1.408101183,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 1.324613024,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
 		before = 22.78309408,
-		after = 27.60982712,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 25.9728044,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
 		before = 0.07201092668,
-		after = 0.077435427,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 0.07501740305,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
 		before = 1.411978955,
-		after = 1.518341706,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 1.470929472,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
 		before = 0.2231985964,
-		after = 0.2463300172,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 0.2370076966,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
 		before = 4.376443066,
-		after = 4.830000338,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 4.647209736,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.9382789353,
@@ -3966,7 +3966,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|4 graczy HP"] = {
 		before = 0.7172019267,
-		after = 0.6933630065633739,
+		after = 0.6966521319,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|solo HP"] = {
@@ -4006,7 +4006,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|4 graczy HP"] = {
 		before = 0.6776434079,
-		after = 0.651275913881144,
+		after = 0.6544538395,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|solo HP"] = {
@@ -4046,7 +4046,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|4 graczy HP"] = {
 		before = 0.6738562797,
-		after = 0.6535114020542858,
+		after = 0.6565353109,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|solo HP"] = {
@@ -4086,7 +4086,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|4 graczy HP"] = {
 		before = 0.6196180915,
-		after = 0.5962189798990609,
+		after = 0.5990511701,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|solo HP"] = {
@@ -4126,7 +4126,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|4 graczy HP"] = {
 		before = 0.6653157714,
-		after = 0.645010874977616,
+		after = 0.6481560498,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|solo HP"] = {
@@ -4166,7 +4166,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|4 graczy HP"] = {
 		before = 0.7158109719,
-		after = 0.6941217019646884,
+		after = 0.6974011785,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|solo HP"] = {
@@ -4206,7 +4206,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|4 graczy HP"] = {
 		before = 0.7642189385,
-		after = 0.7488865447260535,
+		after = 0.7523195543,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|solo HP"] = {
@@ -4246,7 +4246,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|4 graczy HP"] = {
 		before = 0.6778897382,
-		after = 0.6637909458602377,
+		after = 0.6669042682,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|solo HP"] = {
@@ -4306,7 +4306,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|4 graczy HP"] = {
 		before = 0.7691883699,
-		after = 0.7507072388139937,
+		after = 0.7541335293,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|solo HP"] = {
@@ -4346,7 +4346,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|4 graczy HP"] = {
 		before = 0.7569214611,
-		after = 0.7492921096151299,
+		after = 0.7526407966,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|solo HP"] = {
@@ -4466,17 +4466,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|para HP"] = {
 		before = 1.55215897,
-		after = 1.495306509,
+		after = 1.498832351,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.6102571709,
-		after = 0.5876195192,
+		after = 0.5889821094,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.8457326207,
-		after = 0.8145412667,
+		after = 0.8164446697,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric slayer.solo|para HP"] = {
@@ -4686,17 +4686,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|para HP"] = {
 		before = 1.522279175,
-		after = 1.462078551,
+		after = 1.465525089,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.5984927217,
-		after = 0.574519146,
+		after = 0.5758507925,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.829439335,
-		after = 0.7964089973,
+		after = 0.7982693666,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric slayer.solo|para HP"] = {
@@ -4926,17 +4926,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|para HP"] = {
 		before = 1.432304591,
-		after = 1.367379014,
+		after = 1.370599132,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.563124275,
-		after = 0.537258316,
+		after = 0.5385017179,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.780419354,
-		after = 0.7447884906,
+		after = 0.7465260715,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric slayer.solo|para HP"] = {
@@ -5166,17 +5166,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|para HP"] = {
 		before = 1.366504971,
-		after = 1.320734151,
+		after = 1.323831242,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.5381735277,
-		after = 0.5199040198,
+		after = 0.5210996236,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.7452563885,
-		after = 0.7201115527,
+		after = 0.7217825282,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric slayer.solo|para HP"] = {
@@ -5391,17 +5391,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|para HP"] = {
 		before = 1.340698311,
-		after = 1.291361093,
+		after = 1.294389992,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.5277438672,
-		after = 0.5080533696,
+		after = 0.5092220853,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.7309824781,
-		after = 0.7038803006,
+		after = 0.7055140619,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric slayer.solo|para HP"] = {
@@ -5601,17 +5601,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|para HP"] = {
 		before = 1.256303209,
-		after = 1.202027338,
+		after = 1.204843158,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.4945605619,
-		after = 0.4728877147,
+		after = 0.4739734478,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.6849962236,
-		after = 0.6551726206,
+		after = 0.6566908754,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric slayer.solo|para HP"] = {
@@ -5841,17 +5841,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|para HP"] = {
 		before = 1.432304591,
-		after = 1.367379014,
+		after = 1.370599132,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.563124275,
-		after = 0.537258316,
+		after = 0.5385017179,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.563124275,
-		after = 0.537258316,
+		after = 0.5385017179,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric slayer.solo|para HP"] = {
@@ -6081,17 +6081,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|para HP"] = {
 		before = 1.410414162,
-		after = 1.343455075,
+		after = 1.346619158,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.5543369583,
-		after = 0.5276624866,
+		after = 0.5288838356,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.5543369583,
-		after = 0.5276624866,
+		after = 0.5288838356,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric slayer.solo|para HP"] = {
@@ -6321,17 +6321,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|para HP"] = {
 		before = 1.393436483,
-		after = 1.325544908,
+		after = 1.32866617,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.5476662556,
-		after = 0.5206179883,
+		after = 0.5218226551,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.5476662556,
-		after = 0.5206179883,
+		after = 0.5218226551,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric slayer.solo|para HP"] = {
@@ -6546,32 +6546,32 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric fortune.plunder|para HP"] = {
 		before = 1.502477243,
-		after = 1.465694046,
+		after = 1.46913758,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.5915792517,
-		after = 0.5769089605,
+		after = 0.5782394809,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.5915792517,
-		after = 0.5769089605,
+		after = 0.5782394809,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric healer.dungeon|para HP"] = {
 		before = 1.502477243,
-		after = 1.465694046,
+		after = 1.46913758,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.5915792517,
-		after = 0.5769089605,
+		after = 0.5782394809,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.5915792517,
-		after = 0.5769089605,
+		after = 0.5782394809,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric slayer.solo|para HP"] = {
@@ -6621,17 +6621,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter scout.partyHunter|para HP"] = {
 		before = 2.000114889,
-		after = 2.091544036,
+		after = 2.096002105,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.7971952275,
-		after = 0.8338833628,
+		after = 0.8356184256,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.7971952275,
-		after = 0.8338833628,
+		after = 0.8356184256,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter trapper.poacher|para HP"] = {
@@ -6786,17 +6786,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|para HP"] = {
 		before = 1.436119764,
-		after = 1.388012651,
+		after = 1.391273676,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.5650619726,
-		after = 0.5458762714,
+		after = 0.5471351603,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.5650619726,
-		after = 0.5458762714,
+		after = 0.5471351603,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric slayer.solo|para HP"] = {
@@ -7056,32 +7056,32 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric fortune.plunder|para HP"] = {
 		before = 1.575229906,
-		after = 1.536662434,
+		after = 1.540278892,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric fortune.plunder|pojedyncza HP"] = {
 		before = 0.6196998936,
-		after = 0.6043298865,
+		after = 0.605727222,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric fortune.plunder|spotkanie HP"] = {
 		before = 0.6196998936,
-		after = 0.6043298865,
+		after = 0.605727222,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric healer.dungeon|para HP"] = {
 		before = 1.575229906,
-		after = 1.536662434,
+		after = 1.540278892,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric healer.dungeon|pojedyncza HP"] = {
 		before = 0.6196998936,
-		after = 0.6043298865,
+		after = 0.605727222,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric healer.dungeon|spotkanie HP"] = {
 		before = 0.6196998936,
-		after = 0.6043298865,
+		after = 0.605727222,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric slayer.solo|para HP"] = {
@@ -7131,17 +7131,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter scout.partyHunter|para HP"] = {
 		before = 2.12909427,
-		after = 2.226427187,
+		after = 2.231187161,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter scout.partyHunter|pojedyncza HP"] = {
 		before = 0.8473760031,
-		after = 0.8863793424,
+		after = 0.8882319052,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter scout.partyHunter|spotkanie HP"] = {
 		before = 0.8473760031,
-		after = 0.8863793424,
+		after = 0.8882319052,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter trapper.poacher|para HP"] = {
@@ -7811,32 +7811,32 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 fortune.plunder|1 na 1 HP"] = {
 		before = 0.1154489299,
-		after = 0.1105200739,
+		after = 0.1107386386,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 fortune.plunder|grupa 4 HP"] = {
 		before = 0.6561186749,
-		after = 0.6287397465,
+		after = 0.6301459438,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 fortune.plunder|grupa średnio HP"] = {
 		before = 0.3335415902,
-		after = 0.319541947,
+		after = 0.3202331946,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 healer.dungeon|1 na 1 HP"] = {
 		before = 0.1154489299,
-		after = 0.1105200739,
+		after = 0.1107386386,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 healer.dungeon|grupa 4 HP"] = {
 		before = 0.6561186749,
-		after = 0.6287397465,
+		after = 0.6301459438,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 healer.dungeon|grupa średnio HP"] = {
 		before = 0.3335415902,
-		after = 0.319541947,
+		after = 0.3202331946,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 slayer.solo|1 na 1 HP"] = {
@@ -7871,17 +7871,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|1 na 1 HP"] = {
 		before = 0.1130186941,
-		after = 0.1063948139,
+		after = 0.1066071683,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|grupa 4 HP"] = {
 		before = 0.6472923432,
-		after = 0.6102946116,
+		after = 0.6116653914,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|grupa średnio HP"] = {
 		before = 0.328352877,
-		after = 0.3094648622,
+		after = 0.3101381704,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 slayer.solo|1 na 1 HP"] = {
@@ -7901,17 +7901,17 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|1 na 1 HP"] = {
 		before = 0.112753224,
-		after = 0.1056517233,
+		after = 0.1058633502,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|grupa 4 HP"] = {
 		before = 0.6475987991,
-		after = 0.607851302,
+		after = 0.6092188146,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|grupa średnio HP"] = {
 		before = 0.3282524128,
-		after = 0.3079726328,
+		after = 0.3086441702,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 slayer.solo|1 na 1 HP"] = {
@@ -7991,22 +7991,22 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|1 na 1 HP"] = {
 		before = 0.1652507813,
-		after = 0.1709389989,
+		after = 0.1712317175,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|Elita HP"] = {
 		before = 0.7971952275,
-		after = 0.8338833628,
+		after = 0.8356184256,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|grupa 4 HP"] = {
 		before = 0.8950190055,
-		after = 0.9255062992,
+		after = 0.9273549058,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|grupa średnio HP"] = {
 		before = 0.4612029655,
-		after = 0.4769558278,
+		after = 0.4778685941,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|1 na 1 HP"] = {
@@ -8766,7 +8766,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
 		before = 5.759342685,
-		after = 7.155780559,
+		after = 7.127557436,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Grimrok bez wsparcia (S91)|4|największy cios / HP"] = {
@@ -8786,7 +8786,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
 		before = 4.401317629,
-		after = 6.018693048,
+		after = 6.028536618,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok bez wsparcia (S91)|5|największy cios / HP"] = {
@@ -9771,7 +9771,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy)|R1"] = {
 		before = 1.789726389,
-		after = 1.7084832094209734,
+		after = 1.71028152,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
 	},
 	["Kotwica L20 (S91)|Warrior base.loadout|EHP"] = {
@@ -10221,13 +10221,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|EXP/h"] = {
 		before = 5657.545977,
-		after = 5856.64793,
+		after = 5865.644317,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|godziny"] = {
 		before = 0.06929277402,
-		after = 0.06693710456,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.06614000071,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|odpoczynek"] = {
 		before = 0.7728238881,
@@ -10246,13 +10246,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|EXP/h"] = {
 		before = 6262.045972,
-		after = 6501.719964,
+		after = 6511.707245,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|godziny"] = {
 		before = 0.07480722665,
-		after = 0.07204959533,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.07119161065,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|odpoczynek"] = {
 		before = 0.7726177533,
@@ -10271,13 +10271,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|EXP/h"] = {
 		before = 6279.181592,
-		after = 6536.4624,
+		after = 6547.503722,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|godziny"] = {
 		before = 0.08781484679,
-		after = 0.08435837854,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.08334107859,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|odpoczynek"] = {
 		before = 0.7725994039,
@@ -10296,13 +10296,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|EXP/h"] = {
 		before = 6723.827698,
-		after = 7009.812113,
+		after = 7021.653012,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|godziny"] = {
 		before = 0.09530035672,
-		after = 0.09141231858,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.09030995331,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|odpoczynek"] = {
 		before = 0.771854996,
@@ -10321,13 +10321,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|EXP/h"] = {
 		before = 7153.507713,
-		after = 7478.697577,
+		after = 7491.330512,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|godziny"] = {
 		before = 0.1029506977,
-		after = 0.09847417983,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.09728665371,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|odpoczynek"] = {
 		before = 0.7871258671,
@@ -10346,13 +10346,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|EXP/h"] = {
 		before = 7979.071857,
-		after = 8356.760135,
+		after = 8370.876284,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|godziny"] = {
 		before = 0.1051092028,
-		after = 0.1003587357,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.09914848323,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|odpoczynek"] = {
 		before = 0.7857867665,
@@ -10371,13 +10371,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|EXP/h"] = {
 		before = 8933.932811,
-		after = 9372.281294,
+		after = 9387.570497,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|godziny"] = {
 		before = 0.1060076999,
-		after = 0.1010496419,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.09983682521,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|odpoczynek"] = {
 		before = 0.7852415756,
@@ -10396,13 +10396,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|EXP/h"] = {
 		before = 9315.696446,
-		after = 9786.185195,
+		after = 9802.149608,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|godziny"] = {
 		before = 0.1139878476,
-		after = 0.1085076734,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.107205344,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|odpoczynek"] = {
 		before = 0.7949593863,
@@ -10421,8 +10421,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|godziny"] = {
 		before = 0.02293363939,
-		after = 0.02311092732,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.02279264828,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|s/zabicie"] = {
 		before = 51.61023742,
@@ -10436,13 +10436,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|EXP/h"] = {
 		before = 2284.534234,
-		after = 2313.681673,
+		after = 2317.246668,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|godziny"] = {
 		before = 0.04829409666,
-		after = 0.04768569437,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.04711761844,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|s/zabicie"] = {
 		before = 56.73103517,
@@ -10461,8 +10461,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|godziny"] = {
 		before = 0.04521145467,
-		after = 0.0444290827,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.04396744475,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|odpoczynek"] = {
 		before = 0.7543135369,
@@ -10481,13 +10481,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|EXP/h"] = {
 		before = 3514.544987,
-		after = 3598.232594,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 3320.108336,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|godziny"] = {
 		before = 0.05765011458,
-		after = 0.05630928959,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.06039220775,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|odpoczynek"] = {
 		before = 0.7742575723,
@@ -10506,13 +10506,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/h"] = {
 		before = 4030.721649,
-		after = 4141.813703,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 3827.837503,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|godziny"] = {
 		before = 0.06426896666,
-		after = 0.06254513935,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.06697219173,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|odpoczynek"] = {
 		before = 0.7755129679,
@@ -10531,13 +10531,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/h"] = {
 		before = 4207.829017,
-		after = 4340.741465,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 4004.684061,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|godziny"] = {
 		before = 0.0765878946,
-		after = 0.07424279189,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 0.07963680641,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|odpoczynek"] = {
 		before = 0.8050685177,
@@ -10556,207 +10556,202 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|h"] = {
 		before = 0.1495426638,
-		after = 0.144458828,
+		after = 0.1444377222,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|m (średnia h z 5 poziomów)"] = {
 		before = 0.1285062259,
-		after = 0.1250383014,
+		after = 0.1251224415,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|h"] = {
 		before = 0.1613851468,
-		after = 0.1554359791,
+		after = 0.1554133475,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|m (średnia h z 5 poziomów)"] = {
 		before = 0.1401307107,
-		after = 0.1358366267,
+		after = 0.135888228,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|h"] = {
 		before = 0.1716426666,
-		after = 0.164886663,
+		after = 0.1648611976,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|m (średnia h z 5 poziomów)"] = {
 		before = 0.1510600866,
-		after = 0.1459577267,
+		after = 0.1459736177,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|h"] = {
 		before = 0.1823654441,
-		after = 0.1749192728,
+		after = 0.1748921507,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|m (średnia h z 5 poziomów)"] = {
 		before = 0.1615292393,
-		after = 0.1556334157,
+		after = 0.1556519296,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|h"] = {
 		before = 0.192549714,
-		after = 0.184308874,
+		after = 0.1842803409,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|m (średnia h z 5 poziomów)"] = {
 		before = 0.1714971271,
-		after = 0.1648019234,
+		after = 0.1647769518,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|h"] = {
 		before = 0.1965525686,
-		after = 0.1878095255,
+		after = 0.1877805944,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|m (średnia h z 5 poziomów)"] = {
 		before = 0.180899108,
-		after = 0.1734720629,
+		after = 0.1734455263,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|16|h"] = {
 		before = 0.2066082346,
-		after = 0.1970980066,
+		after = 0.1970667895,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|16|m (średnia h z 5 poziomów)"] = {
 		before = 0.1899437256,
-		after = 0.1818044684,
+		after = 0.1817762146,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|17|h"] = {
 		before = 0.2151526808,
-		after = 0.2050696228,
+		after = 0.2050371834,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|17|m (średnia h z 5 poziomów)"] = {
 		before = 0.1986457284,
-		after = 0.1898410604,
+		after = 0.1898114118,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|18|h"] = {
 		before = 0.2241978376,
-		after = 0.2135168009,
+		after = 0.2134830432,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|18|m (średnia h z 5 poziomów)"] = {
 		before = 0.2070122071,
-		after = 0.197560566,
+		after = 0.1975295903,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|19|h"] = {
 		before = 0.2313562011,
-		after = 0.220062398,
+		after = 0.220027606,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|19|m (średnia h z 5 poziomów)"] = {
 		before = 0.2147735045,
-		after = 0.2047112708,
+		after = 0.2046790433,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|h"] = {
 		before = 0.04504205797,
-		after = 0.04538210088,
+		after = 0.04534399985,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|m (średnia h z 5 poziomów)"] = {
 		before = 0.01501401932,
-		after = 0.01512736696,
+		after = 0.01511466662,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|h / h − 1"] = {
 		before = 1.726292827,
-		after = 1.710104011,
+		after = 1.71131059,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|m / m − 1"] = {
 		before = 2.04471962,
-		after = 2.032578008,
+		after = 2.033482942,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|h"] = {
 		before = 0.08659581014,
-		after = 0.08554127325,
+		after = 0.08552962688,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|h / h − 1"] = {
 		before = 1.113689663,
-		after = 1.102220763,
+		after = 1.102219049,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|m / m − 1"] = {
 		before = 1.364152011,
-		after = 1.356410275,
+		after = 1.356554203,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|h"] = {
 		before = 0.1032627227,
-		after = 0.1014443526,
+		after = 0.1015844147,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|m (średnia h z 5 poziomów)"] = {
 		before = 0.06253127446,
-		after = 0.0619951679,
+		after = 0.06201114171,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h"] = {
 		before = 0.1169957872,
-		after = 0.1142811626,
+		after = 0.1144342494,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h / h − 1"] = {
 		before = 1.132991501,
-		after = 1.12654041,
+		after = 1.126494155,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|m (średnia h z 5 poziomów)"] = {
 		before = 0.0859304319,
-		after = 0.08485140042,
+		after = 0.08489799158,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|h"] = {
 		before = 0.1300196807,
-		after = 0.1265408281,
+		after = 0.1265005913,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m (średnia h z 5 poziomów)"] = {
 		before = 0.1029259564,
-		after = 0.1010831459,
+		after = 0.1011293099,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m / m − 1"] = {
 		before = 1.197782371,
-		after = 1.191296141,
+		after = 1.191186128,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|h"] = {
 		before = 0.1427102751,
-		after = 0.1384663356,
+		after = 0.1386552299,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|m (średnia h z 5 poziomów)"] = {
 		before = 0.1159168551,
-		after = 0.1132547904,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Tempo: model okna od 1. poziomu (S91)|9|m / m − 1"] = {
-		before = 1.126215963,
-		after = 1.120412206,
+		after = 0.1133408224,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z rodzajami Łąk (`kindAt`)|h"] = {
 		before = 2.78995164,
-		after = 2.71135979,
+		after = 2.711442077,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z zadaniem Grimroka|h"] = {
 		before = 1.756420319,
-		after = 1.701083308,
+		after = 1.701311133,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19|h"] = {
 		before = 2.633735273,
-		after = 2.536830136,
+		after = 2.536925755,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Trzy wilki na poziomie gracza (bez umiejętności)|Cleric 3|HP"] = {
@@ -11276,142 +11271,142 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
 		before = 82.56756972,
-		after = 122.900579,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 121.437048,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|11|ze sprzedaży dropu"] = {
 		before = 94.70936832,
-		after = 142.6923618,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 140.9931453,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|12|ze sprzedaży dropu"] = {
 		before = 117.5924621,
-		after = 179.0342984,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 176.8752766,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
 		before = 120.7155324,
-		after = 194.5917811,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 192.2451475,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|14|ze sprzedaży dropu"] = {
 		before = 143.2060133,
-		after = 222.5737416,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 219.8896662,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|15|mikstury"] = {
 		before = 18.27812669,
-		after = 9.969887287,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 9.849657785,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
 		before = 157.9288793,
-		after = 247.4379409,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 244.4540214,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|16|mikstury"] = {
 		before = 18.4383317,
-		after = 10.05727184,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 9.936562578,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
 		before = 167.4624501,
-		after = 264.0300079,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 260.8610704,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|17|mikstury"] = {
 		before = 20.3646957,
-		after = 11.10801584,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 10.97469535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
 		before = 201.3197188,
-		after = 315.0429315,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 311.2617273,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|18|ze sprzedaży dropu"] = {
 		before = 212.3952404,
-		after = 338.7929746,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 334.726718,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|19|ze sprzedaży dropu"] = {
 		before = 229.261811,
-		after = 368.0736135,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 363.6559251,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
 		before = 3.776130176,
-		after = 4.470948611,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 4.424493466,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
 		before = 5.576021134,
-		after = 7.042133895,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 6.96896299,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|3|ze sprzedaży dropu"] = {
 		before = 8.957714907,
-		after = 11.66905631,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 11.50835241,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|4|ze sprzedaży dropu"] = {
 		before = 17.60349483,
-		after = 24.37207337,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 24.08173078,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|5|mikstury"] = {
 		before = 7.491279674,
-		after = 5.448203399,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 5.383299381,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
 		before = 26.39774728,
-		after = 36.92559914,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 36.48570738,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|6|ze sprzedaży dropu"] = {
 		before = 33.88955272,
-		after = 48.80671385,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 48.29959037,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|7|mikstury"] = {
 		before = 7.357827265,
-		after = 2.759185224,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 2.959250392,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
 		before = 46.45088325,
-		after = 67.55865022,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 72.45724584,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|8|mikstury"] = {
 		before = 8.046146355,
-		after = 3.017304883,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 3.230874905,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
 		before = 55.6861365,
-		after = 82.66971659,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 88.5212211,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|9|ze sprzedaży dropu"] = {
 		before = 78.98005002,
-		after = 119.4866292,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 128.1677766,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|suma|mikstury"] = {
 		before = 177.8305576,
-		after = 140.2140187,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 139.3477266,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
 		before = 1804.476776,
-		after = 2798.171752,
+		after = 2787.314827,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
-		before = 4.0577168018,
-		after = 5.469207983554156,
+		before = 4.057716802,
+		after = 5.492464336,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; Łowca A P6a: the Hunter's Drzewka 2.0 tree",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
@@ -11430,8 +11425,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok bez wsparcia (S91)|5|walka s"] = {
-		before = 141.7199113162,
-		after = 189.0244760107,
+		before = 141.7199113,
+		after = 189.3337075,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok bez wsparcia (S91)|3|walka s"] = {
@@ -11445,8 +11440,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok bez wsparcia (S91)|4|walka s"] = {
-		before = 179.3597050916,
-		after = 224.76843676,
+		before = 179.3597051,
+		after = 223.8819771,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
@@ -11806,8 +11801,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|4 graczy HP"] = {
-		before = 0.6865670517681159,
-		after = 0.6940593489786965,
+		before = 0.6865670518,
+		after = 0.6974062632,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|T-SK2"] = {
@@ -11816,8 +11811,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|fazy tarczy s"] = {
-		before = 24.27942185829957,
-		after = 24.50823069221675,
+		before = 24.27942186,
+		after = 24.61436897,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK3"] = {
@@ -11927,18 +11922,444 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
 		before = 0.04994701876,
-		after = 0.05258893876,
-		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 0.05122455511,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
 		before = 0.9793533091,
-		after = 1.031155662,
-		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 1.004403041,
+		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|h / h − 1"] = {
 		before = 1.111319337,
-		after = 1.105494173,
+		after = 1.105443449,
 		why = "Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+	},
+	-- Q-pierwsza-godzina (2026-12-16): the thaw package 1-20 (SPOJNE §9)
+	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|godziny"] = {
+		before = 0.005940498411,
+		after = 0.005840615949,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|zabicia"] = {
+		before = 0.8353545545,
+		after = 0.8266748488,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|zabicia"] = {
+		before = 5.236453014,
+		after = 5.174096017,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|zabicia"] = {
+		before = 5.621715298,
+		after = 5.5547705,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|zabicia"] = {
+		before = 6.559352035,
+		after = 6.480251078,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|zabicia"] = {
+		before = 7.210611436,
+		after = 7.12365677,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|zabicia"] = {
+		before = 7.145449341,
+		after = 7.059280482,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|zabicia"] = {
+		before = 7.477415465,
+		after = 7.387243339,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|zabicia"] = {
+		before = 7.542953877,
+		after = 7.452421934,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|zabicia"] = {
+		before = 8.331011878,
+		after = 8.231021515,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|godziny"] = {
+		before = 0.1269941534,
+		after = 0.1254699458,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|zabicia"] = {
+		before = 8.718735722,
+		after = 8.614091826,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|godziny"] = {
+		before = 0.1312701667,
+		after = 0.1296946376,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|zabicia"] = {
+		before = 9.028006949,
+		after = 8.919651121,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|godziny"] = {
+		before = 0.01148894855,
+		after = 0.01138233998,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|zabicia"] = {
+		before = 1.111021557,
+		after = 1.099477549,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|zabicia"] = {
+		before = 1.599703972,
+		after = 1.57767317,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|godziny"] = {
+		before = 0.03891205215,
+		after = 0.0383737645,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|zabicia"] = {
+		before = 2.647220134,
+		after = 2.615684009,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|zabicia"] = {
+		before = 3.064614412,
+		after = 3.028105902,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|zabicia"] = {
+		before = 3.495888326,
+		after = 3.459564491,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|EXP/zabicie"] = {
+		before = 48.95501261,
+		after = 45.17105028,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|zabicia"] = {
+		before = 4.138777837,
+		after = 4.438875588,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/zabicie"] = {
+		before = 57.23657928,
+		after = 52.8976773,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|zabicia"] = {
+		before = 4.525957325,
+		after = 4.846312357,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/zabicie"] = {
+		before = 54.42189335,
+		after = 50.20858547,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|zabicia"] = {
+		before = 5.921674999,
+		after = 6.351906677,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|10|h / h − 1"] = {
+		before = 1.047875941,
+		after = 1.041704106,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|7|EXP zadań poziomu"] = {
+		before = 1256.222031,
+		after = 1287.921607,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|EXP zadań poziomu"] = {
+		before = 1606.423745,
+		after = 1646.952969,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|9|EXP zadań poziomu"] = {
+		before = 1998.980171,
+		after = 2049.400117,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Zwykły potwór (mnożniki rodzaju 1)|7|EXP"] = {
+		before = 47.196,
+		after = 43.548,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Zwykły potwór (mnożniki rodzaju 1)|8|EXP"] = {
+		before = 55.18,
+		after = 50.997,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Zwykły potwór (mnożniki rodzaju 1)|9|EXP"] = {
+		before = 63.24,
+		after = 58.344,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|10|mikstury"] = {
+		before = 3.490968676,
+		after = 3.449397344,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|10|z questów"] = {
+		before = 794.6363837,
+		after = 811.3286609,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|10|z zabić"] = {
+		before = 157.0935904,
+		after = 155.2228805,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|11|mikstury"] = {
+		before = 3.747810199,
+		after = 3.703180334,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|11|z questów"] = {
+		before = 949.5376991,
+		after = 969.4838618,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|11|z zabić"] = {
+		before = 185.5166048,
+		after = 183.3074265,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|12|mikstury"] = {
+		before = 4.372901357,
+		after = 4.320167385,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|12|z questów"] = {
+		before = 1117.695229,
+		after = 1141.173739,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|12|z zabić"] = {
+		before = 236.1366733,
+		after = 233.2890388,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|13|mikstury"] = {
+		before = 4.807074291,
+		after = 4.749104513,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|13|z questów"] = {
+		before = 1298.863487,
+		after = 1326.147651,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|13|z zabić"] = {
+		before = 270.6010043,
+		after = 267.3377553,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|14|mikstury"] = {
+		before = 17.46665395,
+		after = 17.25601896,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|14|z questów"] = {
+		before = 1492.796988,
+		after = 1524.154954,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|14|z zabić"] = {
+		before = 307.3456044,
+		after = 303.6392426,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|15|z questów"] = {
+		before = 1699.986703,
+		after = 1735.696935,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|15|z zabić"] = {
+		before = 344.5975592,
+		after = 340.4419663,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|16|z questów"] = {
+		before = 1919.696176,
+		after = 1960.021665,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|16|z zabić"] = {
+		before = 370.7924314,
+		after = 366.3421113,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|17|z questów"] = {
+		before = 2152.416377,
+		after = 2197.630429,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|17|z zabić"] = {
+		before = 410.9084983,
+		after = 405.9766977,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|18|mikstury"] = {
+		before = 21.3124651,
+		after = 21.05666891,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|18|z questów"] = {
+		before = 2397.656336,
+		after = 2448.021944,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|18|z zabić"] = {
+		before = 453.043577,
+		after = 447.6060632,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|19|mikstury"] = {
+		before = 28.08713273,
+		after = 27.75002571,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|19|z questów"] = {
+		before = 2655.416053,
+		after = 2711.196208,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|19|z zabić"] = {
+		before = 495.175837,
+		after = 489.232644,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|1|z questów"] = {
+		before = 24.54854445,
+		after = 25.06421566,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|1|z zabić"] = {
+		before = 2.595174466,
+		after = 2.568209449,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|2|mikstury"] = {
+		before = 0.7406810383,
+		after = 0.7329850326,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|2|z questów"] = {
+		before = 51.30645789,
+		after = 52.38421073,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|2|z zabić"] = {
+		before = 6.903164081,
+		after = 6.831437134,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|3|mikstury"] = {
+		before = 2.843918172,
+		after = 2.804752303,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|3|z questów"] = {
+		before = 94.02092522,
+		after = 95.99594598,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|3|z zabić"] = {
+		before = 14.90927731,
+		after = 14.70394974,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|4|mikstury"] = {
+		before = 4.706169127,
+		after = 4.650104905,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|4|z questów"] = {
+		before = 151.4645192,
+		after = 154.6462106,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|4|z zabić"] = {
+		before = 32.89620228,
+		after = 32.50431241,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|5|z questów"] = {
+		before = 223.6372399,
+		after = 228.3350047,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|5|z zabić"] = {
+		before = 48.11299698,
+		after = 47.53983064,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|6|mikstury"] = {
+		before = 2.330592218,
+		after = 2.306376327,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|6|z questów"] = {
+		before = 310.2936018,
+		after = 316.811686,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|6|z zabić"] = {
+		before = 65.83171926,
+		after = 65.1476984,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|7|z questów"] = {
+		before = 410.6971486,
+		after = 419.324328,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|7|z zabić"] = {
+		before = 90.15366439,
+		after = 96.69059703,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|8|z questów"] = {
+		before = 525.0933657,
+		after = 536.123573,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|8|z zabić"] = {
+		before = 112.6713948,
+		after = 120.6464696,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|9|mikstury"] = {
+		before = 3.947783333,
+		after = 4.234604452,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|9|z questów"] = {
+		before = 653.2367677,
+		after = 666.9587787,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|9|z zabić"] = {
+		before = 137.5910288,
+		after = 147.587528,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
+	},
+	["Złoto 1→20 (Wojownik)|suma|z questów"] = {
+		before = 18923,
+		after = 19320.5,
+		why = "Q-pierwsza-godzina: the thaw package 1-20 (SPOJNE §9): wolfAlpha (Basior, 7), bandit chief at 12, kill counts -30%, potion on the wolves",
 	},
 } :: { [string]: AllowedDiff }
 
