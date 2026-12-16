@@ -108,8 +108,8 @@ describe("Arena building (Blender model)", function()
 
 	it("places its statues from one shared mesh per class", function()
 		local geo = arena().geo
-		local kinds = assert(geo.statueModels)
-		local statues = assert(geo.statues)
+		local kinds = assert(geo.statueModels, "arena geometry has statue models")
+		local statues = assert(geo.statues, "arena geometry has statues")
 		expect(#statues).toBe(56)
 		local used: { [string]: number } = {}
 		for _, s in statues do
