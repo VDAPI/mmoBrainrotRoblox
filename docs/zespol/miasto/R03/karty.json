@@ -1,0 +1,74 @@
+{
+ "id": "miasto-R03",
+ "tytul": "Miasto R03: Lecznica, większy Dom Alchemików, Stół Wojenny, Krąg Maga",
+ "obszar": "miasto",
+ "data": "2026-12-16",
+ "opis": "Dom Alchemików po Twojej notatce i pierwsze miejsca z planu NPC i placów szkoleniowych. Kuźnia i Dziedziniec są już w kodzie gry (paczka do wgrania w wiadomości).",
+ "karty": [
+  {
+   "id": "miasto.dom-alchemikow",
+   "tytul": "Dom Alchemików: Pracownia Odkryć (większy)",
+   "wersja": "v4",
+   "opis": "Dwukondygnacyjny dom 40×30 z krzywą wieżą, której latarnia sterczy ponad dachami, szklana oranżeria, dziedziniec z miedzianymi zbiornikami i rurami, ogród ziół z cysterną. W środku wysoka sala z galerią w kształcie U (regały ksiąg i butelek), kręte schody i kocioł 6×6, wokół stanowiska Ysolde, Fabiana i Orvela.",
+   "zmiana": "Twoja notatka „mogłaby być większa”: rzut z 26×20 na 40×30, piętro wyżej, wyższa wieża, nowa oranżeria i galeria w sali.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R04/dom-alchemikow/v04_1.png",
+    "/mnt/project-files/zespol/miasto/R04/dom-alchemikow/v04_2.png",
+    "/mnt/project-files/zespol/miasto/R04/dom-alchemikow/v04_3.png",
+    "/mnt/project-files/zespol/miasto/R04/dom-alchemikow/v04_4.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.lecznica",
+   "tytul": "Lecznica pod Srebrną Lipą (Lekarka Mirela)",
+   "wersja": "v3",
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze.",
+   "opis": "Dom szachulcowy na zboczu, przez daszek rośnie stara lipa o srebrnej koronie z miętowymi drobinami światła. Na podwórzu wiata z łóżkami polowymi, ziołami i parującym kotłem, studnia, chorągiew ze srebrnym liściem w dłoni. W oknach przy drzwiach miętowe szybki: z ulicy widać, że to lecznica.",
+   "zmiana": "Nowe miejsce z planu NPC: lekarka przenosi się ze świątyni do własnej lecznicy (Twój przykład z lecznikiem).",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R04/lecznica/v03_1.png",
+    "/mnt/project-files/zespol/miasto/R04/lecznica/v03_2.png",
+    "/mnt/project-files/zespol/miasto/R04/lecznica/v03_3.png"
+   ]
+  },
+  {
+   "id": "miasto.stol-wojenny",
+   "tytul": "Stół Wojenny pod Grotem (Kapitan Aldric)",
+   "wersja": "v2",
+   "opis": "Kamienny podest na 4 stopnie przy spawnie: stół z mapą Łąk, sztyletem i pionkami, wysoki maszt z czerwono-złotym sztandarem miasta, kosz ognia, stojaki z włóczniami i zadaszenie z zapasami. Pierwsze, co widzi nowy gracz; tu stoi kapitan.",
+   "zmiana": "Nowe miejsce z planu NPC (Twoja prośba, by każdy NPC stał w fajnym miejscu).",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R03/stol-wojenny/v02_1.png",
+    "/mnt/project-files/zespol/miasto/R03/stol-wojenny/v02_2.png",
+    "/mnt/project-files/zespol/miasto/R03/stol-wojenny/v02_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  },
+  {
+   "id": "miasto.krag-maga",
+   "tytul": "Krąg Ćwiczebny Iglicy (plac szkoleniowy Maga)",
+   "wersja": "v2",
+   "opis": "Okrągły taras na zboczu obok Iglicy Maga: fioletowy krąg z dwoma pierścieniami run i znacznikami celów, trzy okopcone kamienne golemy-kukły (jeden skuty lodem), unoszące się kule-cele, pulpit z księgą zaklęć, kosze ognia na murku.",
+   "zmiana": "Nowe miejsce: plac szkoleniowy Maga (Twoja prośba o place szkoleniowe dla klas).",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R03/krag-maga/v02_1.png",
+    "/mnt/project-files/zespol/miasto/R03/krag-maga/v02_2.png",
+    "/mnt/project-files/zespol/miasto/R03/krag-maga/v02_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze."
+  }
+ ]
+}
