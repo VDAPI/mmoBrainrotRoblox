@@ -9,6 +9,9 @@
 --   * SkillService.Casted: Patience (the Hunter's Mark on the selected target is kept until it dies);
 --   * Push.RegisterSteady: Unmoved (full Focus: no knockback). King's Arrow's shorter aim: SkillService
 --     (HunterMarksman.aimTime).
+--   * P6e: Hunter's Eye (the hunterEye hook, a switch; Bounty Hunter 68): every RULES.eyeCheck s in combat the strongest
+--     monster within RULES.eyeRadius gets the hunter's Hunter's Mark (the skill's own effects at its rank, so Deep Mark
+--     and Wounded Trail ride along), unless it already carries it (HunterMarksman.eyePick).
 -- S1 / S2 / S3 are pool roles (Data/Skills role), so the Bow's and the Crossbow's skills follow the same nodes.
 
 local Players = game:GetService("Players")
@@ -287,6 +290,38 @@ local function keepMarks(elapsed: number)
 	end
 end
 
+-- Hunter's Eye: the strongest monster near each hunter with the hook gets the hunter's Mark by itself.
+local function eyeScan()
+	local markSkill = HunterRules.Scout.MARK_SKILL
+	for _, player in Players:GetPlayers() do
+		local eye = CombatService.Hook(player, "hunterEye")
+		if eye <= 0 or ResourceService.IsDead(player) or not ResourceService.InCombat(player) then
+			continue
+		end
+		local root = rootOf(player)
+		if not root then
+			continue
+		end
+		local candidates: { HunterMarksman.EyeCandidate } = {}
+		for _, entity in EntityService.QueryMonsters(root.Position, RULES.eyeRadius) do
+			if alive(entity) then
+				local _, maxHp = hpOf(entity)
+				table.insert(candidates, {
+					key = entity,
+					maxHp = maxHp or 0,
+					boss = StatusEffectService.IsBossLike(entity),
+					marked = StatusEffectService.HasSkillFrom(entity, player, markSkill),
+				})
+			end
+		end
+		local target = HunterMarksman.eyePick(eye, candidates)
+		local ctx = target and SkillService.ContextFor(player, markSkill)
+		if ctx then
+			ctx.applyEffects(target, "enemy")
+		end
+	end
+end
+
 -- Unmoved: full Focus keeps the hunter in place under knockbacks.
 local function steady(player: Player): boolean
 	local on = active[player]
@@ -320,11 +355,17 @@ function HunterMarksmanService.Start()
 	Players.PlayerRemoving:Connect(forget)
 	local since = HOLDER_CHECK
 	local sinceMark = 0
+	local sinceEye = 0
 	RunService.Heartbeat:Connect(function(dt: number)
 		since += dt
 		if since >= HOLDER_CHECK then
 			since = 0
 			checkHolders()
+		end
+		sinceEye += dt
+		if sinceEye >= RULES.eyeCheck then
+			sinceEye = 0
+			eyeScan()
 		end
 		if next(marked) == nil then
 			return

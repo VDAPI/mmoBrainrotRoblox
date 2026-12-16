@@ -10082,6 +10082,10 @@ return {
 				session = "2026-12-15",
 				why = "Łowca A P6c: the Trapper's venom (Venom Tips, Virulent Venom, Venom Burst, Paralysis, Toxic Cloud, Basilisk, Corrosive, Reaper, Forest Cure, Plague; lowca/A/PROJEKT §2); active only with their hooks",
 			},
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6e: Hunter's Eye, Thorn Rain, Exposed, Guardian Falcon and Snare Master's charges (lowca/A/PROJEKT §1-3); active only with their hooks",
+			},
 		},
 		["Skills/Hunter:[huntersSnare]*"] = {
 			{
