@@ -43,7 +43,10 @@ function WorldPosController.Start()
 			return
 		end
 		accumulator = 0
-		local ok, err = pcall(refresh)
+		local ok, err = pcall(function(): any
+			refresh()
+			return nil
+		end)
 		if not ok then
 			warn("[WorldPosController]", err)
 		end

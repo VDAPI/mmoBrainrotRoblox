@@ -46,7 +46,7 @@ local function gatePortal(ctx: Build.Context, build: any, result: BlueprintBuild
 	if gate and WorldLayout.portalOff(gate.portal) then
 		-- open world S1 prototype: the gate opens onto a walked way (Data/WorldLayout); the field goes
 		local fields = result.tagged.portal
-		for _, field in fields or {} do
+		for _, field in (fields or {}) :: { Instance } do
 			field:Destroy()
 		end
 		return

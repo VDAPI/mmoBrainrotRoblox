@@ -96,7 +96,10 @@ function RegionWatcherService.Start()
 			task.wait(INTERVAL)
 			local now = os.clock()
 			for _, player in Players:GetPlayers() do
-				local ok, err = pcall(check, player, now)
+				local ok, err = pcall(function(): any
+					check(player, now)
+					return nil
+				end)
 				if not ok then
 					log:warn("region check of %s failed: %s", player.Name, tostring(err))
 				end

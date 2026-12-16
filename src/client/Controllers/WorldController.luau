@@ -529,7 +529,7 @@ local function applyWay(way: LightBlend.Way, weight: number, cycle: number)
 	-- terrain colours the two maps differ in (the city's lawns), written only when they move
 	for name, color in LightBlend.terrainColors(way.from, way.to, weight) do
 		local want = c3(color)
-		local last = wayColors[name]
+		local last: Color3? = wayColors[name]
 		if last == nil or colorMoved(last, want) then
 			wayColors[name] = want
 			pcall(function()
@@ -1359,7 +1359,10 @@ function WorldController.Start()
 				return
 			end
 			wayClock = 0
-			local ok, err = pcall(wayStep)
+			local ok, err = pcall(function(): any
+				wayStep()
+				return nil
+			end)
 			if not ok then
 				warn("[WorldController] way blend failed:", err)
 			end

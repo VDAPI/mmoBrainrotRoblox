@@ -242,7 +242,7 @@ function MapRoute.route(from: Place, to: Place, isOpen: IsOpen?, on: boolean?): 
 			return nil
 		end
 		-- a walked way: its bends first (S1)
-		for _, bend in edge.bends or {} do
+		for _, bend in (edge.bends or {}) :: { { number } } do
 			table.insert(points, { map = maps[i], x = bend[1], z = bend[2] })
 		end
 		table.insert(points, { map = maps[i], x = edge.x, z = edge.z, exit = exitOf(edge) })

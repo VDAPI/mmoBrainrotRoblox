@@ -205,7 +205,7 @@ end
 -- Decides what should exist around the focus point; removes what left the radius, queues what entered.
 local function tick()
 	local mapId = State.Get({ "character", "location", "map" })
-	local shown = if type(mapId) == "string" then shownMaps(mapId) else {}
+	local shown: { string } = if type(mapId) == "string" then shownMaps(mapId) else {}
 	for id, set in sets do
 		if not table.find(shown, id) then
 			clearSet(set, true)
