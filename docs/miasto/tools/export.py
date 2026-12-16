@@ -39,13 +39,15 @@ def pts2(pts):
     return [[round(x, 1), round(z, 1)] for x, z in pts]
 
 
-def block(name, rows, comment=None):
+def block(name, rows, comment=None, cast=""):
+    # cast " :: any" per row: luau-lsp types an array literal by its first row, so a list mixing shapes (paving:
+    # { mat, poly } and { mat, pts, w }) needs each row cast
     out = []
     if comment:
         out.append(f"\t-- {comment}")
     out.append(f"\t{name} = {{")
     for r in rows:
-        out.append(f"\t\t{lua(r)},")
+        out.append(f"\t\t{lua(r)}{cast},")
     out.append("\t},")
     return out
 
@@ -104,7 +106,7 @@ lines += block("marketWays", [dict(id=w["id"], a=list(w["a"]), b=list(w["b"]), w
                "the market's walkways (centre line a..b, width w): no stall or prop on them")
 lines += block("paving", [dict(mat=v["mat"], poly=pts2(v["poly"]) if "poly" in v else None,
                                 pts=pts2(v["pts"]) if "pts" in v else None, w=v.get("w")) for v in P.PAVING],
-               "the paving of the Rynek in three tones (poly, or a walk pts + w), before the squares' material")
+               "the paving of the Rynek in three tones (poly, or a walk pts + w), before the squares' material", " :: any")
 lines += block("plaza", [dict(kind=v["kind"], x=v["x"], z=v["z"], rot=v.get("rot", 0)) for v in P.PLAZA],
                "the Rynek's furniture (Logic/TownGen/Props plaza): planter, bench, Cart / Barrels / Crates")
 lines += ["\t-- boulders in the pond round the Mage's Rock: { x, z, size } (Logic/TownGen/Props boulder)",

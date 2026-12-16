@@ -127,7 +127,7 @@ for _, place in placements do
 	-- 2026-12-16 (Studio, plan B): a placement may move a model's NPC (`npcs`: the cathedral's two stood behind the
 	-- pillars)
 	local spots = table.clone(geo.npcs)
-	for id, spot in place.npcs or {} do
+	for id, spot in (place.npcs or {}) :: { [string]: any } do
 		spots[id] = spot
 	end
 	for id, spot in spots do

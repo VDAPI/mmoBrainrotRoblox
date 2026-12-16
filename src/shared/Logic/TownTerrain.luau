@@ -62,9 +62,11 @@ end
 -- (0 deep .. 1 at the edge, more outside) over the channels (polylines with a width) and the pond (an ellipse round the
 -- Mage's Rock, depth ratio over `lakeDepth` studs from its shore). The Python reference: plan.py water_metrics.
 local RIVER = T.river
-local LAKE: { { number } } = RIVER.lake or {}
-local ROCK: { { number } } = RIVER.rock or {}
-local CHANNELS: { { pts: { { number } }, w: number } } = RIVER.channels or { { pts = RIVER.pts, w = RIVER.width } }
+local LAKE: { { number } } = (RIVER.lake or {}) :: any
+local ROCK: { { number } } = (RIVER.rock or {}) :: any
+local CHANNELS: { { pts: { { number } }, w: number } } = (
+	RIVER.channels or { { pts = RIVER.pts, w = RIVER.width } }
+) :: any
 function TownTerrain.water(x: number, z: number): (number, number)
 	local e, r = math.huge, math.huge
 	for _, ch in CHANNELS do
@@ -86,7 +88,7 @@ function TownTerrain.water(x: number, z: number): (number, number)
 			el = TownGeom.edgeDist(LAKE, x, z)
 		end
 		e = math.min(e, el)
-		r = math.min(r, math.max(0, 1 + el / RIVER.lakeDepth))
+		r = math.min(r, math.max(0, 1 + el / (RIVER.lakeDepth :: number)))
 	end
 	return e, r
 end
@@ -320,7 +322,7 @@ function TownTerrain.isOpen(x: number, z: number, margin: number?): boolean
 		end
 	end
 	-- 2026-12-16: the Rynek's furniture
-	for _, p in city.plaza or {} do
+	for _, p in (city.plaza or {}) :: { any } do
 		local w, d = TownTerrain.plazaSize(p.kind)
 		if blocked(p.x, p.z, w, d, p.rot) then
 			return false
@@ -419,7 +421,7 @@ end
 
 -- 2026-12-16: the Rynek's paving in three tones, before the squares
 local PAVING: { Shape } = {}
-for _, v in city.paving or {} do
+for _, v in (city.paving or {}) :: { any } do
 	local poly, pts, w = v.poly, v.pts, v.w
 	if poly then
 		table.insert(PAVING, { box = boxOf(poly, 0), poly = poly, half = 0, value = v.mat })

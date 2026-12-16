@@ -74,7 +74,7 @@ local GOODS: { [string]: { string } } = {
 -- 2026-12-16 (miasto R05): the kit slot of a market stall by its id (Data/Kit.stallKind, else the id's own word:
 -- "stall_herbs" -> "prop:stallHerbs" when that slot exists), nil: the generator's stall alone.
 function Props.stallKey(id: string): string?
-	local kind = Kit.stallKind[id]
+	local kind: string? = Kit.stallKind[id]
 	if not kind then
 		local word = string.match(id, "^stall_(%a+)")
 		kind = if word then string.upper(string.sub(word, 1, 1)) .. string.sub(word, 2) else nil

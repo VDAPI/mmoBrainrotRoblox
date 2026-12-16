@@ -8053,3 +8053,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-16 (integracja postac R04): bramka `luau-lsp` pada na `main` od e0bd2eb99 (miasto R06, swiat S1: 3071 błędów
   w `TownTerrain`, `RegionTerrain`, `Data/Town`, `Npcs`); integracja nie dodaje żadnego, reszta `check` przechodzi.
   Poprawione tylko błędy selene, które blokowały krok wcześniej (`passterrain.spec` assert, 2 nieużywane funkcje).
+- 2026-12-16 (miasto, luau-lsp): plan B left 3071 lines of luau-lsp type errors (CI gate). Fixed in the city files: `x or {}` loops cast, Town paving typed `{ any }` and each generated row cast `:: any` (export.py block cast; luau-lsp types an array literal by its first row), Npcs noticeBoard position carries floor.

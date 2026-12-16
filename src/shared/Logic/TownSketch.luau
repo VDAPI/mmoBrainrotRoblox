@@ -109,7 +109,7 @@ function TownSketch.shapes(): { Shape }
 	table.insert(out, { t = "line", p = flat(offset(city.wall, moat.center), true), w = moat.half * 1.4, c = "water" })
 	local river = city.terrain.river
 	-- R06: the channels and the pond (the Mage's Rock on it as ground)
-	for _, ch in river.channels or { { pts = river.pts, w = river.width } } do
+	for _, ch in (river.channels or { { pts = river.pts, w = river.width } }) :: { any } do
 		table.insert(out, { t = "line", p = flat(ch.pts), w = ch.w, c = "water" })
 	end
 	if river.lake then

@@ -121,7 +121,8 @@ export type City = {
 	market: { MarketProp },
 	-- 2026-12-16: the Rynek's paving in three tones (a poly, or a walk `pts` + `w`; TownTerrain before the squares) and
 	-- its furniture (Logic/TownGen/Props plaza: "planter", "bench", "Cart", "Barrels", "Crates")
-	paving: { { mat: string, poly: { Vec2 }?, pts: { Vec2 }?, w: number? } }?,
+	-- (each entry { mat, poly } or { mat, pts, w }; untyped: the generated literal mixes the two shapes)
+	paving: { any }?,
 	plaza: { { kind: string, x: number, z: number, rot: number } }?,
 	marketWays: { { id: string, a: Vec2, b: Vec2, w: number } },
 	-- R06 follow-up: the Forge's water wheel (axle height y over the water, radius r; Logic/TownGen/Props)

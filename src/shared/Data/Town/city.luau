@@ -758,8 +758,8 @@ local city: Types.City = {
 	},
 	-- the paving of the Rynek in three tones (poly, or a walk pts + w), before the squares' material
 	paving = {
-		{ mat = "Limestone", pts = { { 106, 56 }, { 262, 56 } }, w = 12 },
-		{ mat = "Limestone", pts = { { 196, -40 }, { 196, 56 }, { 160, 130 } }, w = 10 },
+		{ mat = "Limestone", pts = { { 106, 56 }, { 262, 56 } }, w = 12 } :: any,
+		{ mat = "Limestone", pts = { { 196, -40 }, { 196, 56 }, { 160, 130 } }, w = 10 } :: any,
 		{
 			mat = "Pavement",
 			poly = {
@@ -776,7 +776,7 @@ local city: Types.City = {
 				{ 186.5, 1.8 },
 				{ 194.2, 9.5 },
 			},
-		},
+		} :: any,
 	},
 	-- the Rynek's furniture (Logic/TownGen/Props plaza): planter, bench, Cart / Barrels / Crates
 	plaza = {

@@ -278,7 +278,7 @@ npc({
 -- back (the "quests" service: QuestService claims, Logic/Contracts.giversOf). A new board is one `noticeBoard` line;
 -- `body = "board"` stands over a board model the map already has (TownGen Props in the city).
 local BOARDS: { string } = {}
-local function noticeBoard(id: string, map: string, position: { x: number, z: number }, facing: number)
+local function noticeBoard(id: string, map: string, position: { x: number, z: number, floor: number? }, facing: number)
 	npc({
 		id = id,
 		map = map,
