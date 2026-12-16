@@ -33,7 +33,16 @@ tabard's wider side splits, a 1.25x lantern at the hip, mitten gauntlets that ta
 clipped the hand), silver tips on the gauntlets; 0 clipping vertices in rest, walk and run. The v1a / v1b renders in
 art/zespol/postac/rycerz_zmierzchu/ were made before these fixes (the script now applies some of them to v1a/v1b too:
 the gauntlet, the pauldron's inner edge, the armholes).
-v3 (default) = v2 + the critic's notes: the half-cape two tones darker and violet-navy (#15182E) with the lining turned back
+v4 (default) = v3 + the second critic (from the camera a navy rectangle): the navy back panel replaced by a steel
+backplate (gold rim, painted fauld lames, worn edges), so the back reads light steel beside the dark cape; the cape's
+lining light steel-blue (#4A6A7A) turned back 0.26 studs with a 2x gold cord, a 2x gold hem band; the cape to
+mid-calf on its inner edge (hem -1.40 -> -0.72 across, a fourth bone Cape4), flaring 0.32 past the body; the back
+emblem's field a painted warm glow (#FFB35C core) with a dark lantern silhouette, mapped into the tile along a
+vertical line on the body (upright on the back) and the cape's atlas rows level (grid_v vrow); the hip lantern 1.5x
+across (glass 1.3x taller); the tabard hem 1.16 -> 1.51 studs, dagged into points (the trim follows them); the
+gauntlet cuffs ~17% narrower; worn plate edges (AO band, scratches, rim chips), patchy chainmail, darker hems; the
+chausses cut under the greaves.
+v3 = v2 + the critic's notes: the half-cape two tones darker and violet-navy (#15182E) with the lining turned back
 along both open edges (#2F4652, 0.17 studs) and a 2x gold cord, the back lantern 1.5x; the tabard cinched at the
 waist (panel 1.358 -> 1.178 studs at z 0.62, a mail hauberk body shows at the sides) and its front skirt split into
 two wedge flaps with rounded corners (the slit shows the mail skirt); a small left pauldron (cop + 2 lames) under the
@@ -42,7 +51,7 @@ greaves with half the raised work; the hip lantern 1.3x further out on the free 
 AO flattened per tile row on the mail, tabard, cape and plates (no round / triangular blots).
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/rycerz_zmierzchu.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2|v3] [--no-render] [--fast]
+     [--variant v1a|v1b|v2|v3|v4] [--no-render] [--fast]
      (prints triangles per layer and the clipping check in rest, walk and run)
 """
 
@@ -98,6 +107,7 @@ FLAME = "#FFB35C"
 GLASS_V3 = "#FFC77A"  # v3: the hip lantern's glass, lighter
 CAPE_V3 = "#15182E"  # v3: the half-cape two tones darker than the tabard and a touch violet (reads apart from it)
 CAPE_V3_D = "#0D0F20"
+LINING_V4 = "#4A6A7A"  # v4: the cape's lining, light steel-blue (reads against the dark velvet from the camera)
 LEATHER = "#4A3326"
 LEATHER_D = "#2E2019"
 
@@ -107,11 +117,15 @@ def vb():
 
 
 def v2():
-    return VARIANT in ("v2", "v3")
+    return VARIANT in ("v2", "v3", "v4")
 
 
 def v3():
-    return VARIANT == "v3"
+    return VARIANT in ("v3", "v4")
+
+
+def v4():
+    return VARIANT == "v4"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -534,6 +548,126 @@ def lay_glass(bars=6, col=FLAME):
     return f
 
 
+def lay_lantern_glow(su, sv, h, line=None, gold=GOLD_L, core=FLAME):
+    """v4: the cape's emblem as the signature seen from the camera: the ring's field a warm glow (a bright core
+    round the glass fading to burnt amber at the ring), the lantern a dark iron silhouette with a bright glass over
+    it, gold rays, and a soft painted halo on the velvet round it. Drawn upright and mapped into the tile row by row
+    along `line` ([(sv, su)], a vertical line on the body, see emblem_line), so it stands upright on the back."""
+    def f(cv):
+        Hp = h * cv.ppu
+        R = Hp * 0.5
+        N = int(Hp * 1.15) + 4
+        c = N / 2.0
+        lay = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        P.lantern(d, c, c, Hp, P.rgb8(P.hexf(gold)), flame=P.rgb8(P.hexf(core)), core=(255, 240, 205),
+                  shadow=(10, 10, 18), rays=True, field=(70, 40, 22))
+        em = np.asarray(lay, dtype=np.float32) / 255.0
+        yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+        r = np.hypot(xx - c, yy - (c + 0.03 * Hp))
+        t = np.clip(r / (R * 0.655), 0, 1)
+        c0, c1, c2 = P.hexf("#FFE9C4"), P.hexf(core), P.hexf("#9A4E1E")
+        t0 = 0.62
+        tt = t[..., None]
+        glow = np.where(tt < t0, c0 * (1 - tt / t0) + c1 * (tt / t0),
+                        c1 * (1 - (tt - t0) / (1 - t0)) + c2 * ((tt - t0) / (1 - t0)))
+        base_f = np.array([70, 40, 22], np.float32) / 255.0
+        is_field = (np.abs(em[..., :3] - base_f).sum(axis=2) < 0.05) & (em[..., 3] > 0.5)
+        em[..., :3] = np.where(is_field[..., None], glow, em[..., :3])
+        lay = Image.fromarray((np.clip(em, 0, 1) * 255).astype(np.uint8), "RGBA")
+        d = ImageDraw.Draw(lay)
+        P.lantern(d, c, c, Hp * 0.62, (34, 28, 34), flame=(255, 214, 150), core=(255, 248, 230), dark=(14, 10, 14),
+                  rays=False)
+        em = np.asarray(lay, dtype=np.float32) / 255.0
+        # tile pixel -> body coordinates (X along the row from the vertical line, Y up) -> emblem pixel
+        gy, gx = np.mgrid[0:cv.h, 0:cv.w].astype(np.float32)
+        sv_px = (1.0 - (gy + 0.5) / cv.h) * cv.H
+        su_px = ((gx + 0.5) / cv.w - 0.5) * cv.W
+        if line:
+            ls = sorted(line)
+            shift = np.interp(sv_px, [a for a, _ in ls], [b for _, b in ls]).astype(np.float32)
+            shift -= float(np.interp(sv if sv >= 0 else cv.H + sv, [a for a, _ in ls], [b for _, b in ls]))
+        else:
+            shift = 0.0
+        bx = (su_px - shift - su) * cv.ppu
+        by = (sv_px - (sv if sv >= 0 else cv.H + sv)) * cv.ppu
+        ex, ey = c + bx - 0.5, c - by - 0.5
+        inside = (ex >= 0) & (ex < N - 1) & (ey >= 0) & (ey < N - 1)
+        exc, eyc = np.clip(ex, 0, N - 1.001), np.clip(ey, 0, N - 1.001)
+        ix, iy = exc.astype(np.int32), eyc.astype(np.int32)
+        fx, fy = (exc - ix)[..., None], (eyc - iy)[..., None]
+        smp = (em[iy, ix] * (1 - fx) * (1 - fy) + em[iy, ix + 1] * fx * (1 - fy) +
+               em[iy + 1, ix] * (1 - fx) * fy + em[iy + 1, ix + 1] * fx * fy)
+        smp = np.where(inside[..., None], smp, 0.0)
+        rr = np.hypot(bx, by + 0.03 * Hp)
+        halo = np.exp(-((rr / (R * 1.1)) ** 2)) * (rr > R * 0.7)
+        cv.img = cv.img + P.hexf("#C8742E")[None, None, :] * (0.45 * halo)[..., None]
+        al = smp[..., 3:4]
+        cv.img = cv.img * (1 - al) + smp[..., :3] * al
+        cv.hgt = np.maximum(cv.hgt, al[..., 0] * 0.7)
+    return f
+
+
+def lay_edge_ao(width=0.06, amount=0.35, where=("bottom",), seed=3):
+    """v4: wear on cloth / plate edges: a darker, uneven band toward the given edges (grime, use), broken by noise."""
+    def f(cv):
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), np.random.default_rng(seed))
+        d = np.full_like(cv.sv, 9.0)
+        if "bottom" in where:
+            d = np.minimum(d, cv.sv)
+        if "top" in where:
+            d = np.minimum(d, cv.H - cv.sv)
+        if "edges" in where and not cv.closed:
+            d = np.minimum(d, np.clip(cv.edge, 0, None))
+        k = np.exp(-d / width) * (0.75 + 0.25 * n)
+        cv.mul(1 - amount * np.clip(k, 0, 1))
+    return f
+
+
+def lay_plate_wear(seed=1, scratches=28, ao=0.30, chips=10):
+    """v4: used steel: the plate darker (AO, grime) just inside its rims, thin light scratches across the face, and
+    small dark chips on the gold rim (the rim worn to the steel)."""
+    def f(cv):
+        rng = random.Random(seed)
+        dist = np.minimum(cv.sv, cv.H - cv.sv)
+        if not cv.closed:
+            dist = np.minimum(dist, np.clip(cv.edge, 0, None))
+        n = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.06), np.random.default_rng(seed))
+        band = np.exp(-np.clip(dist - 0.03, 0, None) / 0.05) * (dist > 0.03)
+        cv.mul(1 - ao * band * (0.7 + 0.3 * n))
+        lay = Image.new("RGBA", (cv.w, cv.h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        lw = max(1, int(cv.ppu * 0.006))
+        for _ in range(scratches):
+            x0, y0 = rng.random() * cv.w, rng.random() * cv.h
+            a = rng.uniform(-0.6, 0.6) + (math.pi / 2 if rng.random() < 0.3 else 0.0)
+            L = rng.uniform(0.04, 0.14) * cv.ppu
+            d.line((x0, y0, x0 + math.cos(a) * L, y0 + math.sin(a) * L), fill=(235, 240, 245, 120), width=lw)
+            d.line((x0, y0 + lw, x0 + math.cos(a) * L, y0 + lw + math.sin(a) * L), fill=(20, 22, 26, 70), width=lw)
+        for _ in range(chips):
+            x0 = rng.random() * cv.w
+            y0 = rng.choice((rng.uniform(0, 0.03), rng.uniform(cv.H - 0.03, cv.H))) * cv.ppu
+            rr = rng.uniform(0.008, 0.02) * cv.ppu
+            d.ellipse((x0 - rr * 1.6, y0 - rr, x0 + rr * 1.6, y0 + rr), fill=(70, 74, 80, 200))
+        a = np.asarray(lay, dtype=np.float32) / 255.0
+        cv.img = cv.img * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
+    return f
+
+
+def lay_mail_patches(seed=2, amount=0.22, rust=0.10):
+    """v4: chainmail of uneven brightness: big soft patches lighter (oiled, polished by use) and darker (old, dull),
+    a faint rust-brown in the darkest ones and toward the hem."""
+    def f(cv):
+        rg = np.random.default_rng(seed)
+        n1 = P.value_noise(cv.h, cv.w, max(6, cv.ppu * 0.30), rg)
+        n2 = P.value_noise(cv.h, cv.w, max(3, cv.ppu * 0.10), rg)
+        k = n1 * 0.75 + n2 * 0.25
+        cv.mul(1 + amount * k)
+        r = np.clip(-k - 0.2, 0, 1) * rust + np.clip(0.25 - cv.sv, 0, 1) * rust
+        cv.img = cv.img * (1 - r[..., None]) + P.hexf("#5A4030")[None, None, :] * r[..., None]
+    return f
+
+
 def styles(variant):
     st = {}
     trim = [lay_band("edges", 0.085, NAVY_D, GOLD, motif="scroll", motif_col=GOLD, spacing=0.12, motif_size=0.40),
@@ -633,7 +767,44 @@ def styles(variant):
     st["buckle"] = dict(kind="brass", col=GOLD, patina=0.04)
     if v3():
         styles_v3(st, trim, wool, lantern_z)
+    if v4():
+        styles_v4(st, trim, wool)
     return st
+
+
+def styles_v4(st, trim, wool):
+    """v4 (second critic: from the camera a navy rectangle): a steel backplate, the cape's light lining turned back
+    0.28 studs with a 2x gold cord, a 2x gold hem band, the back lantern 1.3x with a glowing field; worn edges on
+    plates and cloth, chainmail of uneven brightness; dagged tabard hem (the trim follows the points)."""
+    for k, sd in (("steel", 1), ("steel_plain", 2), ("gorget", 3), ("pauldron_cap", 4), ("pauldron_small", 5),
+                  ("lame", 6), ("vambrace", 7), ("gauntlet", 8), ("greave", 9), ("poleyn", 10), ("sabaton", 11)):
+        st[k] = dict(st[k], layers=list(st[k].get("layers", [])) + [lay_plate_wear(sd, 18 if k != "lame" else 6)])
+    st["backplate_v4"] = dict(kind="steel", col="#9AA0A6", rim_col=GOLD, rim_w=0.045, bright=0.05, recess=1.6,
+                              lames=[0.10, 0.19], layers=[
+                                  lay_runner("top", 0.08, 0.022, 0.17), lay_runner("edges", 0.08, 0.022, 0.17),
+                                  lay_vines(0.0, 0.0, 0.30, 0.85, curls=6, seed=9, dots=False),
+                                  lay_plate_wear(12, 40, 0.34, 16)])
+    for k, sd in (("mail", 21), ("mail_sleeve", 22), ("mail_leg", 23)):
+        st[k] = dict(st[k], layers=[lay_mail_patches(sd)] + list(st[k].get("layers", [])))
+    side = lay_side_shade(0.2, 0.2)
+    st["tabard_flap"] = dict(wool, layers=[
+        lay_wool_folds(0.30, 0.06), side, lay_wear(0.16, 0.40), lay_creases(4, 0.4, 7, from_top=False),
+        lay_hem_wear(0.45, 0.12, 13)] + trim + [lay_edge_ao(0.10, 0.40, ("bottom",), 5),
+                                                 lay_band_shadows([(0.0, 0.15)], edges=0.085), lay_highlight_cap()])
+    st["tabard_back_skirt"] = dict(wool, layers=[
+        lay_wool_folds(0.40, 0.06), side, lay_wear(0.16, 0.40), lay_creases(6, 0.4, 5, from_top=False),
+        lay_cross_band(), lay_hem_wear(0.45, 0.12, 9)] + trim + [
+        lay_edge_ao(0.10, 0.40, ("bottom",), 6), lay_band_shadows([(0.0, 0.15)], edges=0.085), lay_highlight_cap()])
+    cape_layers = [
+        lay_wool_folds(0.34, 0.05), lay_wear(0.12, 0.30), lay_stars(1.2),
+        lay_turnback(0.26, 0.064, LINING_V4),
+        lay_lantern_glow(CAPE_EMBLEM[0], CAPE_EMBLEM[1], CAPE_EMBLEM[2], CAPE_EMBLEM[3]),
+        lay_band("bottom", 0.16, CAPE_V3_D, GOLD, motif="scroll", motif_col=GOLD, spacing=0.16, motif_size=0.42),
+        lay_band("bottom", 0.06, GOLD, GOLD, motif="dots", motif_col=GOLD_D, lines=0, spacing=1, offset=0.16),
+        lay_edge_ao(0.08, 0.25, ("bottom",), 7),
+        lay_band_shadows([(0.0, 0.22)], edges=0.324), lay_highlight_cap(0.97)]
+    st["cape"] = dict(st["cape"], col=CAPE_V3, layers=cape_layers)
+    st["cape_lining"] = dict(st["cape_lining"], col=LINING_V4)
 
 
 def styles_v3(st, trim, wool, lantern_z):
@@ -796,6 +967,8 @@ def chausses(body):
     for side, sx in (("Left", 1.0), ("Right", -1.0)):
         prof = [(-1.62, 0.262, 0.272, 0.02), (-1.36, 0.282, 0.292, 0.02), (-1.02, 0.292, 0.292, 0.0),
                 (-0.78, 0.306, 0.306, 0.0), (-0.50, 0.324, 0.324, 0.0), (-0.30, 0.334, 0.334, 0.0)]
+        if v4():  # the shin part hidden under the greave is cut (its edge tucked inside the greave's top)
+            prof = [(-1.22, 0.284, 0.290, 0.012)] + prof[2:]
         rows = [G.ring(Vector((sx * 0.34, cy, z)), a, b, 2.1, 10) for z, a, b, cy in prof]
         p = Piece("chausses_" + side, "L1_Kolczuga", "mail", "mail_leg", w_leg(side), rows=rows, closed=True)
         fr = K.pose_frames(body, ("LowerTorso", side + "UpperLeg", side + "LowerLeg"))
@@ -820,6 +993,14 @@ TORSO_HALF = {0.36: 90.0, 0.62: 90.0, 0.95: 90.0, 1.10: 78.0, 1.26: 62.0, 1.47: 
 SKIRT = [(-1.02, 0.925, 0.625), (-0.78, 0.895, 0.598), (-0.50, 0.866, 0.570), (-0.22, 0.838, 0.540),
          (0.10, 0.800, 0.505)]
 SKIRT_HALF = {-1.02: 52.0, -0.78: 53.0, -0.50: 54.0, -0.22: 57.0, 0.10: 72.0}
+# v4: the skirt flares harder to the hem (1.16 -> ~1.5 studs across at z -1.02), the hem dagged into points
+SKIRT_V4 = [(-1.02, 0.965, 0.665), (-0.78, 0.925, 0.625), (-0.50, 0.884, 0.584), (-0.22, 0.842, 0.544),
+            (0.10, 0.800, 0.505)]
+DAG = 0.10  # v4: the notch depth between two hem points (studs)
+
+
+def skirt_rows():
+    return SKIRT_V4 if v4() else SKIRT
 
 
 # v3: the tabard cinched at the waist (the panels narrower round the belt, the mail hauberk shows at the sides), so
@@ -838,22 +1019,33 @@ def skirt_half(z):
     h = SKIRT_HALF[z]
     if v3() and z in SKIRT_HALF_V3:
         h = SKIRT_HALF_V3[z]
-    if v2() and z < 0.0:  # wider side splits (the mail skirt shows)
+    if v4() and z < 0.0:  # the side splits close toward the hem (a wide bell, the dags carry the edge)
+        h -= interp(z, [-1.02, -0.22], [3.0, 2.0])
+    elif v2() and z < 0.0:  # wider side splits (the mail skirt shows)
         h -= interp(z, [-1.02, -0.22], [8.0, 3.0])
     return h
 
 
+def dag_row(row, lift=None):
+    """v4: the hem row cut into points: every other column lifted by DAG (the outer columns stay points)."""
+    for i, q in enumerate(row):
+        if i % 2 == 1:
+            q.z += DAG if lift is None else lift
+
+
 def panel(front, zs_skirt, torso_rows, name, style, slot="wool", out=0.0, cols=17, layer="L2_Tabard",
-          lining="tabard_lining", fold_amp=0.024):
+          lining="tabard_lining", fold_amp=0.024, halves=None):
     c0 = -90.0 if front else 90.0
     rows, cents, amps = [], [], []
-    for z, a, b in [s for s in SKIRT if s[0] in zs_skirt]:
+    for z, a, b in [s for s in skirt_rows() if s[0] in zs_skirt]:
         h = skirt_half(z)
         rows.append(G.ring(Vector((0, 0, z)), a + out, b + out, 2.3, cols, c0 - h, c0 + h))
+        if v4() and len(rows) == 1 and z < -0.9:
+            dag_row(rows[0])
         cents.append(Vector((0, 0, z)))
         amps.append(fold_amp * ss(0.2, -0.9, z))
     for z, a, b, cy, n in [t for t in TORSO if t[0] in torso_rows]:
-        h = torso_half(z)
+        h = (halves or {}).get(z, torso_half(z))
         ex = 0.003 if not front else 0.0  # the back overlaps the front at the side seams
         rows.append(G.ring(Vector((0, cy, z)), a + out + ex, b + out + ex, n, cols, c0 - h, c0 + h))
         cents.append(Vector((0, cy, z)))
@@ -874,13 +1066,17 @@ def flap(side, cols=9):
     slit (c0 + side * gap) to the side split (c0 + side * half)."""
     c0 = -90.0
     rows, cents, amps = [], [], []
-    spec = [(z, a, b, skirt_half(z), FLAP_GAP[z]) for z, a, b in SKIRT]
+    spec = [(z, a, b, skirt_half(z), FLAP_GAP[z]) for z, a, b in skirt_rows()]
     z, a, b, _, _ = TORSO[0]
     spec.append((z, a + 0.012, b + 0.012, torso_half(z), -2.0))
     for j, (z, a, b, h, g) in enumerate(spec):
         t0, t1 = (c0 + g, c0 + h) if side > 0 else (c0 - h, c0 - g)
         row = G.ring(Vector((0, 0, z)), a, b, 2.3 if z < 0.3 else 2.45, cols, t0, t1)
-        if j <= 1:  # rounded bottom corners
+        if v4() and j == 0:  # dagged hem (points at both corners), the slit's corner a touch rounded
+            dag_row(row)
+            q = row[0] if side > 0 else row[-1]
+            q.z += 0.05
+        elif j <= 1 and not v4():  # rounded bottom corners
             k = 1.0 if j == 0 else 0.35
             for i, q in enumerate(row):
                 u = 2 * i / (cols - 1) - 1
@@ -897,7 +1093,13 @@ def flap(side, cols=9):
 def tabard(body):
     pcs = []
     zs = [s[0] for s in SKIRT]
-    if v3():
+    if v4():  # front torso + two flaps (navy), the back only a skirt from the belt down; the back is a steel plate
+        tz = [t[0] for t in TORSO]
+        pcs.append(panel(True, [], tz, "tabard_front", "tabard_front"))
+        pcs.append(flap(1.0))
+        pcs.append(flap(-1.0))
+        pcs.append(panel(False, zs, [0.36], "tabard_back", "tabard_back_skirt"))
+    elif v3():
         tz = [t[0] for t in TORSO]
         pcs.append(panel(True, [], tz, "tabard_front", "tabard_front"))
         pcs.append(flap(1.0))
@@ -918,6 +1120,21 @@ def tabard(body):
                                                            reach=0.08, tol=0.006))
         p.measure()
     return pcs
+
+
+def backplate_v4(body):
+    """v4: a steel backplate (gold rim, painted fauld lames) instead of the navy back panel: from the player's
+    camera (behind, above) the back reads light steel beside the dark half-cape, not one navy block."""
+    tz = [t[0] for t in TORSO]
+    p = panel(False, [], tz, "backplate", "backplate_v4", slot="steel", out=0.022, cols=15, layer="L3_Plyty",
+              lining="steel_in", fold_amp=0.0, halves={0.95: 66.0, 1.10: 63.0, 1.26: 57.0})
+    p.weights = w_torso
+    fr = K.pose_frames(body, ("UpperTorso", "LowerTorso", "LeftUpperArm", "RightUpperArm"))
+    print("  backplate: points moved", K.push_out_body(p.rows, fr, p.weights,
+                                                       lambda q: Vector((q.x, q.y, 0)).normalized(), reach=0.16,
+                                                       tol=0.014))
+    p.measure()
+    return p
 
 
 def breastplate(body):
@@ -1030,6 +1247,9 @@ def arm_plates(body):
         prof = [(-0.355, 0.10, 0.155, -0.012), (-0.28, 0.135, 0.215, -0.03), (-0.14, 0.152, 0.262, -0.045),
                 (-0.04, 0.154, 0.262, -0.045), (0.02, 0.166, 0.24, -0.025), (0.06, 0.205, 0.25, -0.01),
                 (0.12, 0.235, 0.262, -0.012), (0.15, 0.24, 0.265, -0.012)]
+        if v4():  # the cuff ~17% narrower at the wrist and shorter (it ends under the vambrace's lower edge)
+            prof = prof[:4] + [(0.02, 0.150, 0.212, -0.025), (0.06, 0.176, 0.214, -0.014),
+                               (0.105, 0.196, 0.218, -0.012)]
         rows = [G.ring(Vector((c.x, cy, z)), a, b, 2.4, 14) for z, a, b, cy in prof]
         p = Piece("gauntlet_" + side, "L3_Rece", "steel", "gauntlet", side + "Hand", rows=rows, closed=True,
                   caps=(Vector((c.x, -0.012, -0.39)), None), inside=Vector((c.x, -0.01, -0.1)),
@@ -1163,6 +1383,7 @@ def belt(body):
 
 LANTERN_GLOW = []
 LANTERN_V3 = (-0.64, 0.60)
+LANTERN_V4 = (-0.70, 0.70)
 
 
 def lantern_piece():
@@ -1178,31 +1399,38 @@ def lantern_piece():
         tl = 136.0
         top = belt_pt(tl, 0.02) + Vector((0, 0, -0.05))
         b = Vector((LANTERN_V3[0], LANTERN_V3[1], top.z - 0.425 * k))
+    kh = kr = k  # height scale of the glass body / scale of the roof and ring
+    if v4():  # 1.5x v3's across, the glass 1.3x taller, the roof kept (it must not reach the swinging thigh)
+        kh, kr = k * 1.3, k * 1.05
+        k = k * 1.5
+        top = belt_pt(140.0, 0.02) + Vector((0, 0, -0.04))
+        b = Vector((LANTERN_V4[0], LANTERN_V4[1], top.z - 0.21 * kh - 0.20 * kr - 0.03))
     wt = "LowerTorso"
     pcs = []
 
-    def pr(lst):
-        return [(r * k, h * k) for r, h in lst]
-    pcs.append(hex_lathe(b, pr([(0.040, 0.0), (0.098, 0.012), (0.104, 0.035), (0.094, 0.045)]), "lantern_base",
-                         "L4_Pas", "metal", "lantern_metal", wt, caps=(b + Vector((0, 0, -0.06 * k)), None)))
-    g0 = b + Vector((0, 0, 0.045 * k))
-    pcs.append(hex_lathe(g0, pr([(0.084, 0.0), (0.090, 0.08), (0.086, 0.165)]), "lantern_glass", "L4_Pas", "glass",
-                         "glass", wt))
-    r0 = b + Vector((0, 0, 0.21 * k))
-    pcs.append(hex_lathe(r0, pr([(0.105, 0.0), (0.112, 0.012), (0.07, 0.06), (0.03, 0.10), (0.018, 0.12)]),
-                         "lantern_roof", "L4_Pas", "metal", "gold", wt, caps=(None, r0 + Vector((0, 0, 0.13 * k)))))
-    pcs.append(ring_tube(r0 + Vector((0, 0, 0.17 * k)), Vector((0, 1, 0)), 0.04 * k, 0.010 * k, "lantern_ring",
+    def pr(lst, kz=None):
+        return [(r * k, h * (k if kz is None else kz)) for r, h in lst]
+    pcs.append(hex_lathe(b, pr([(0.040, 0.0), (0.098, 0.012), (0.104, 0.035), (0.094, 0.045)], kh), "lantern_base",
+                         "L4_Pas", "metal", "lantern_metal", wt, caps=(b + Vector((0, 0, -0.06 * kh)), None)))
+    g0 = b + Vector((0, 0, 0.045 * kh))
+    pcs.append(hex_lathe(g0, pr([(0.084, 0.0), (0.090, 0.08), (0.086, 0.165)], kh), "lantern_glass", "L4_Pas",
+                         "glass", "glass", wt))
+    r0 = b + Vector((0, 0, 0.21 * kh))
+    pcs.append(hex_lathe(r0, [(r * k, h * kr) for r, h in
+                              [(0.105, 0.0), (0.112, 0.012), (0.07, 0.06), (0.03, 0.10), (0.018, 0.12)]],
+                         "lantern_roof", "L4_Pas", "metal", "gold", wt, caps=(None, r0 + Vector((0, 0, 0.13 * kr)))))
+    pcs.append(ring_tube(r0 + Vector((0, 0, 0.17 * kr)), Vector((0, 1, 0)), 0.04 * kr, 0.010 * kr, "lantern_ring",
                          "L4_Pas", "metal", "gold", wt, n=8, sides=3))
     for m in range(6):  # frame bars at the six corners
         a = math.radians(30 + 60 * m)
         q0 = g0 + Vector((math.cos(a) * 0.092 * k, math.sin(a) * 0.092 * k, 0.0))
-        q1 = g0 + Vector((math.cos(a) * 0.092 * k, math.sin(a) * 0.092 * k, 0.165 * k))
+        q1 = g0 + Vector((math.cos(a) * 0.092 * k, math.sin(a) * 0.092 * k, 0.165 * kh))
         pcs.append(Piece(f"lantern_bar_{m}", "L4_Pas", "metal", "lantern_metal", wt,
                          rows=G.tube_rows([q0, q1], 0.009 * k, 3, closed_path=False), closed=True, uvmode="norm",
                          inside=(q0 + q1) / 2, share="lantern_bar"))
-    pcs += chain_tube(r0 + Vector((0, 0, 0.20 * k)), top, Vector((0.0, 0.0, -0.01)), "chain_lantern", "L4_Pas", wt,
+    pcs += chain_tube(r0 + Vector((0, 0, 0.20 * kr)), top, Vector((0.0, 0.0, -0.01)), "chain_lantern", "L4_Pas", wt,
                       0.011, 6)
-    LANTERN_GLOW.append((g0 + Vector((0, 0, 0.08 * k)), 14.0))
+    LANTERN_GLOW.append((g0 + Vector((0, 0, 0.08 * kh)), 14.0 * (1.6 if v4() else 1.0)))
     return pcs
 
 
@@ -1214,6 +1442,9 @@ def cape_cfg():
     if vb():
         return dict(rows=14, cols=17, hem_in=-0.78, hem_out=-0.40, phi_in=(118.0, 108.0), phi_out=(-52.0, 30.0),
                     folds=3.5, fold=0.075, flare=0.16, emblem=(0.36, 0.85, 0.86))
+    if v4():  # to mid-calf on the inner (back) edge, a steep diagonal hem, flaring ~0.3 studs past the body
+        return dict(rows=14, cols=19, hem_in=-1.40, hem_out=-0.72, phi_in=(112.0, 100.0), phi_out=(-52.0, 32.0),
+                    folds=3.5, fold=0.10, flare=0.32, emblem=(0.5, 0.74, 0.86 * 1.95))
     if v2():  # v1a's cape lengthened to mid-thigh (v1b read better from behind), deeper folds, a wider hem
         return dict(rows=14, cols=19, hem_in=-0.62, hem_out=-0.34, phi_in=(118.0, 108.0), phi_out=(-52.0, 38.0),
                     folds=3.5, fold=0.085, flare=0.17, emblem=(0.62, 0.80, 0.86) if v3() else (0.47, 0.85, 0.86))
@@ -1225,6 +1456,14 @@ CAPE_EMBLEM = [-0.4, 1.2, 0.56]
 CAPE_CHAIN = [("Cape1", Vector((0.32, 0.56, 1.32)), Vector((0.32, 0.60, 0.62))),
               ("Cape2", Vector((0.32, 0.60, 0.62)), Vector((0.30, 0.64, 0.02))),
               ("Cape3", Vector((0.30, 0.64, 0.02)), Vector((0.28, 0.68, -0.60)))]
+# v4: the cape to mid-calf needs a fourth segment (knee down)
+CAPE_CHAIN_V4 = CAPE_CHAIN[:2] + [("Cape3", Vector((0.30, 0.64, 0.02)), Vector((0.28, 0.72, -0.66))),
+                                  ("Cape4", Vector((0.28, 0.72, -0.66)), Vector((0.26, 0.80, -1.42)))]
+CAPE_SWING_V4 = {"rest": (0.0, 0.0, 0.0, 0.0), "walk": (8.0, 6.0, 6.0, 7.0), "run": (22.0, 14.0, 12.0, 14.0)}
+
+
+def cape_chain():
+    return CAPE_CHAIN_V4 if v4() else CAPE_CHAIN
 
 
 def cape_w(p):
@@ -1234,6 +1473,9 @@ def cape_w(p):
     c2 = ss(0.72, 0.48, z)
     c3 = ss(0.12, -0.08, z)
     w = {"UpperTorso": 1 - c1, "Cape1": c1 - c2, "Cape2": c2 - c3, "Cape3": c3}
+    if v4():
+        c4 = ss(-0.56, -0.78, z)
+        w = {"UpperTorso": 1 - c1, "Cape1": c1 - c2, "Cape2": c2 - c3, "Cape3": c3 - c4, "Cape4": c4}
     # the strip behind the left arm and the part over the shoulder go with the arm
     arm = 0.85 * ss(50.0, 20.0, phi) * ss(1.55, 1.25, z) * ss(0.30, 0.75, z)
     top = 0.55 * ss(0.74, 1.02, p.x) * ss(1.35, 1.55, z)
@@ -1300,12 +1542,29 @@ def cape(body, under):
     zc = [row[i].z for row in rows]
     j = min(range(len(rows)), key=lambda k: abs(zc[k] - ez))
     p0 = Piece("tmp", "x", "velvet", "cape", cape_w, rows=rows, closed=False)
+    if v4():
+        p0.vrow = True
     su = p0.row_cum[j][i] - p0.row_len[j] / 2
-    sv = p0.col_cum[i][j] / max(1e-6, p0.col_cum[i][-1]) * p0.H
+    if v4():  # centred between the turned-back linings, as big as fits between them (rays may touch the cord)
+        su = -0.07  # a touch toward the spine, where the cape faces the camera (not round the shoulder blade)
+        zc_ = zc[j]
+        while eh > 0.6:  # the gold ring (0.74 h across) must sit between the turned-back linings on every row
+            rr = 0.37 * eh
+            ok = all(2 * math.sqrt(max(0.0, rr * rr - (zc[k] - zc_) ** 2)) <=
+                     p0.row_len[k] - 2 * (0.22 + abs(su)) for k in range(len(rows)))
+            if ok:
+                break
+            eh *= 0.98
+        print(f"  cape emblem: row length {p0.row_len[j]:.3f}, emblem {eh:.3f} studs")
+    sv = G.grid_v(p0, j, i) * p0.H
     CAPE_EMBLEM[:] = [su, sv, eh]
+    if v4():
+        CAPE_EMBLEM.append(emblem_line(p0, j, su))
     p = Piece("cape", "L5_Peleryna", "velvet", "cape", cape_w, rows=rows, closed=False, fold=F,
               inside=Vector((0.2, 0.0, 0.8)),
               double={"thick": 0.02, "style": "cape_lining", "slot": "velvet", "density": 0.5})
+    if v4():
+        p.vrow = True
     fr = K.pose_frames(body, ("UpperTorso", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperLeg",
                               "RightLowerLeg", "LeftUpperLeg"))
     print("  cape: points moved", K.push_out_body(p.rows, fr, p.weights,
@@ -1321,6 +1580,35 @@ def cape(body, under):
                          inside=Vector((0.2, 0.0, -0.3)),
                          double={"thick": 0.006, "style": "fringe", "slot": "thread", "density": 0.6}))
     return out, rows
+
+
+def emblem_line(p, j0, su0):
+    """v4: the cape's rows get longer toward the top (they wrap round the shoulder) and every atlas row is centred,
+    so a vertical line on the back (one angle round the body) drifts sideways in the tile, and an emblem painted
+    upright there stands tilted on the back. Returns that line through the emblem's centre as [(sv, su)] per row;
+    the painter shifts every tile row by it (the emblem stands upright on the body)."""
+    def at(j, su):
+        cum, L = p.row_cum[j], p.row_len[j]
+        t = min(max(su + L / 2, 0.0), L - 1e-6)
+        i = max(k for k in range(len(cum) - 1) if cum[k] <= t)
+        f = (t - cum[i]) / max(1e-6, cum[i + 1] - cum[i])
+        q = p.rows[j][i].lerp(p.rows[j][i + 1], f)
+        v = lerp(G.grid_v(p, j, i), G.grid_v(p, j, i + 1), f) * p.H
+        return math.atan2(q.y, q.x), v
+
+    phi0 = at(j0, su0)[0]
+    out = []
+    for j in range(len(p.rows)):
+        lo, hi = -p.row_len[j] / 2, p.row_len[j] / 2
+        for _ in range(40):  # phi falls from the inner edge (su -) to the outer edge (su +)
+            mid = (lo + hi) / 2
+            if at(j, mid)[0] > phi0:
+                lo = mid
+            else:
+                hi = mid
+        su = (lo + hi) / 2
+        out.append((at(j, su)[1], su))
+    return out
 
 
 def brooch_and_chain(cape_rows):
@@ -1363,7 +1651,7 @@ def brooch_and_chain(cape_rows):
 
 
 def outfit(variant, body):
-    K.add_cape_bones(body, CAPE_CHAIN)
+    K.add_cape_bones(body, cape_chain())
     pcs = []
     sl = mail_sleeves(body)
     pcs += sl
@@ -1372,6 +1660,10 @@ def outfit(variant, body):
     tb = tabard(body)
     pcs += tb
     under_cape = list(tb)
+    if v4():
+        bk = backplate_v4(body)
+        pcs.append(bk)
+        under_cape.append(bk)
     if vb():
         bp = breastplate(body)
         pcs += bp
@@ -1397,6 +1689,8 @@ def outfit(variant, body):
 
 
 TITLES = {
+    "v4": "Rycerz Zmierzchu v4 - stalowy naplecznik, jasna podszewka peleryny, peleryna do polowy lydki, swiecaca "
+          "latarnia na plecach, zebaty dol tabardu, zuzycie",
     "v3": "Rycerz Zmierzchu v3 - ciemniejsza peleryna z wywinieta podszewka, tabard wciety w pasie z dwoma polami, "
           "maly naramiennik pod peleryna, wieksza latarnia, ciagly filigran",
     "v2": "Rycerz Zmierzchu v2 - v1a + dluzsza polpeleryna z latarnia i zlota fredzla, fartuch kolczy w rozcieciach, "
@@ -1431,7 +1725,8 @@ def tabard_widths(objs):
     return {k: round(2 * v, 3) for k, v in out.items()}
 
 
-FLAT_AO_STYLES = ("mail", "mail_sleeve", "mail_leg", "tabard_front", "tabard_back", "tabard_flap")
+FLAT_AO_STYLES = ("mail", "mail_sleeve", "mail_leg", "tabard_front", "tabard_back", "tabard_flap",
+                  "tabard_back_skirt")
 
 
 def flatten_ao(pcs, shade):
@@ -1464,6 +1759,8 @@ def flatten_ao(pcs, shade):
 def build_variant(variant, templates, out, render=True, fast=False, check=True):
     global VARIANT
     VARIANT = variant
+    K.CAPE_SWING.update(CAPE_SWING_V4 if v4() else {"rest": (0.0, 0.0, 0.0), "walk": (8.0, 6.0, 6.0),
+                                                     "run": (22.0, 14.0, 12.0)})
     K.SLOT_PROPS["steel"] = (0.56 if v3() else 0.36, 0.95, 0.0, 0.0)  # v3: plates 0.2 rougher
     lclib.clear()
     body = cialo_b.build(templates)
@@ -1591,12 +1888,14 @@ def measurements(variant, r):
         "materialy": {"stal plyt (szczotkowana, zlote obrzeza i filigran)": STEEL, "kolczuga (malowane kolka + "
                       "normal)": MAIL, "welna tabardu / aksamit peleryny": NAVY, "zloto (filigran, klamra, medal, "
                       "zapinka)": GOLD, "skora (pas)": LEATHER, "jedwab podszewki peleryny": DUSK,
-                      "szklo latarni (cieply akcent)": FLAME},
+                      "szklo latarni (cieply akcent)": FLAME,
+                      **({"aksamit peleryny (v3+)": CAPE_V3, "podszewka peleryny v4 (jasna, wywinieta 0.26)": LINING_V4,
+                          "naplecznik v4 (stal)": "#9AA0A6"} if variant == "v4" else {})},
         "akcesoria": {"latarnia zakonu na lancuchu": 1, "medal zakonu (emalia + zloto)": 1,
                       "zapinka-latarnia peleryny": 1, "lancuch przez piers": 2, "rozeta": 1,
                       "klamra pasa z latarnia": 1, "cwieki pasa": count(("stud_",)),
                       "koniec pasa ze zlotym okuciem": 1},
-        "kosci_peleryny": [b[0] for b in CAPE_CHAIN],
+        "kosci_peleryny": [b[0] for b in cape_chain()],
         "tekstury": {"atlas": f"1024 ({variant}_atlas.png)", "normal": f"1024 ({variant}_normal.png)",
                      "mr": f"512 ({variant}_mr.png)", "emisja": "brak (Roblox: kolor, normal, MR)",
                      "wykorzystanie_atlasu": r.get("atlas_use")},
@@ -1607,7 +1906,8 @@ def measurements(variant, r):
         "gestosc_tekseli_px_na_stud": round(r["density"], 1),
         "przebicia": {"metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 "
                                 "studa), pozy rest, walk i run (udo +-46, kolano 62), peleryna z wychyleniem "
-                                "segmentow Cape1..3 (chod 8/6/6 st., bieg 22/14/12 st.)",
+                                + ("segmentow Cape1..4 (chod 8/6/6/7 st., bieg 22/14/12/14 st.)" if variant == "v4"
+                                   else "segmentow Cape1..3 (chod 8/6/6 st., bieg 22/14/12 st.)"),
                       "rest": r.get("clip_by_pose", {}).get("rest"), "walk": r.get("clip_by_pose", {}).get("walk"),
                       "run": r.get("clip_by_pose", {}).get("run"), "elementy": r.get("clip_pieces", {})},
     }
@@ -1619,7 +1919,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v3")
+    ap.add_argument("--variant", default="v4")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--fast", action="store_true")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)

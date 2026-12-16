@@ -285,10 +285,20 @@ def grid_uv(p, j, i, size, rect):
         u = 0.5 + (cum[i] - p.row_len[j] / 2) / p.W
     else:
         u = i / (C if p.closed else C - 1)
-    ci = i % C
-    colc = p.col_cum[ci]
-    v = colc[j] / max(1e-6, colc[-1])
+    v = grid_v(p, j, i % C)
     return _uv(rect, u, v, size)
+
+
+def grid_v(p, j, ci):
+    """v of grid point (row j, column ci): the column's length normalised to 0..1 (row 0 at v 0). With p.vrow
+    (rycerz v4: a cape whose outer columns run over the shoulder and flare at the hem, so their lengths differ a lot
+    from the inner ones) every row takes the middle column's v: the atlas rows stay level (a painted emblem is not
+    sheared), the columns stretch a little instead."""
+    if getattr(p, "vrow", False):
+        mid = p.col_cum[len(p.col_cum) // 2]
+        return mid[j] / max(1e-6, mid[-1])
+    colc = p.col_cum[ci]
+    return colc[j] / max(1e-6, colc[-1])
 
 
 def build_piece(p, size, slot_index):

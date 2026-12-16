@@ -60,7 +60,7 @@ def add_cape_bones(body, chain):
 def swing_cape(body, name):
     """Pitches every cape segment back (round world X through its head): the lower ones trail further."""
     arm = body.arm
-    for (bn, _, _), deg in zip(CAPE_BONES, CAPE_SWING.get(name, (0.0, 0.0, 0.0))):
+    for (bn, _, _), deg in zip(CAPE_BONES, CAPE_SWING.get(name, (0.0,) * len(CAPE_BONES))):
         if bn not in arm.pose.bones:
             continue
         b = arm.data.bones[bn]

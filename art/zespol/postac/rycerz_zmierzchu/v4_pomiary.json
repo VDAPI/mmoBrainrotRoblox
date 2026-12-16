@@ -1,0 +1,86 @@
+{
+  "rzecz": "postac.rycerz_zmierzchu",
+  "wersja": "v4",
+  "cialo": "postac.cialo_b v3",
+  "trojkaty_warstwy": {
+    "L1_Kolczuga": 1648,
+    "L2_Tabard": 1436,
+    "L3_Plyty": 2980,
+    "L3_Rece": 1204,
+    "L4_Pas": 842,
+    "L5_Ozdoby": 524,
+    "L5_Peleryna": 1468,
+    "L6_Buty": 1440
+  },
+  "trojkaty_razem": 11542,
+  "limity": {
+    "stroj": 12000,
+    "stroj_brief": 11700,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "warstwy": {
+    "L1_Kolczuga": "kolczuga: rekawy, fartuch kolczy, nogawice (stal kolcza)",
+    "L2_Tabard": "tabard (welna granatowa, lamowka ze zlota nicia)",
+    "L3_Plyty": "plyty tulowia (stal, zlote obrzeza i filigran): obojczyk, naramiennik(i), v1b napiersnik",
+    "L3_Rece": "plyty rak: nalokietniki, karwasze, rekawice z oslona kciuka",
+    "L4_Pas": "pas (skora, zlota klamra, cwieki) + latarnia zakonu (szklo, mosiadz)",
+    "L5_Peleryna": "polpeleryna (aksamit, podszewka jedwab) + zapinka-latarnia",
+    "L5_Ozdoby": "medal zakonu na lancuchu, rozeta",
+    "L6_Buty": "nakolanniki, nagolenniki, trzewiki plytowe (stal)"
+  },
+  "materialy": {
+    "stal plyt (szczotkowana, zlote obrzeza i filigran)": "#8C9298",
+    "kolczuga (malowane kolka + normal)": "#98A0A8",
+    "welna tabardu / aksamit peleryny": "#1E2A44",
+    "zloto (filigran, klamra, medal, zapinka)": "#C9A24E",
+    "skora (pas)": "#4A3326",
+    "jedwab podszewki peleryny": "#2F4652",
+    "szklo latarni (cieply akcent)": "#FFB35C",
+    "aksamit peleryny (v3+)": "#15182E",
+    "podszewka peleryny v4 (jasna, wywinieta 0.26)": "#4A6A7A",
+    "naplecznik v4 (stal)": "#9AA0A6"
+  },
+  "akcesoria": {
+    "latarnia zakonu na lancuchu": 1,
+    "medal zakonu (emalia + zloto)": 1,
+    "zapinka-latarnia peleryny": 1,
+    "lancuch przez piers": 2,
+    "rozeta": 1,
+    "klamra pasa z latarnia": 1,
+    "cwieki pasa": 7,
+    "koniec pasa ze zlotym okuciem": 1
+  },
+  "kosci_peleryny": [
+    "Cape1",
+    "Cape2",
+    "Cape3",
+    "Cape4"
+  ],
+  "tekstury": {
+    "atlas": "1024 (v4_atlas.png)",
+    "normal": "1024 (v4_normal.png)",
+    "mr": "512 (v4_mr.png)",
+    "emisja": "brak (Roblox: kolor, normal, MR)",
+    "wykorzystanie_atlasu": 0.773
+  },
+  "szerokosci_studs": {
+    "barki": 2.628,
+    "talia": 2.386,
+    "dol": 1.324
+  },
+  "szerokosci_tabardu_studs": {
+    "piers": 1.583,
+    "talia": 1.178,
+    "dol": 1.511
+  },
+  "uwaga_szerokosci": "szerokosci_studs mierza caly stroj z rekami (talia 0.40-0.60 = rekawy i karwasze przy osi ramion ciala x 0.955); szerokosci_tabardu_studs = sam tabard",
+  "gestosc_tekseli_px_na_stud": 109.8,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest, walk i run (udo +-46, kolano 62), peleryna z wychyleniem segmentow Cape1..4 (chod 8/6/6/7 st., bieg 22/14/12/14 st.)",
+    "rest": 0,
+    "walk": 0,
+    "run": 0,
+    "elementy": {}
+  }
+}

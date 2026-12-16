@@ -6,14 +6,14 @@ rendery, test przebić, poza „run”, łańcuch kości peleryny), `rycerz_zmie
 `scroll` i `rivets`, emblemat latarni). Ciało: `tools/postac/cialo_b.py` v3.
 
 Uruchomienie: `/tmp/bpyenv/bin/python -I tools/postac/stroje/rycerz_zmierzchu.py --templates <szablony> --out <dir>
---variant v3` (`v1a`, `v1b`, `v2` też; `--no-render --fast` = tylko liczby i test przebić; `RZ_ONLY=sheet,close` = tylko
+--variant v4` (domyślnie v4; `v1a`, `v1b`, `v2`, `v3` też; `--no-render --fast` = tylko liczby i test przebić; `RZ_ONLY=sheet,close` = tylko
 wybrane rendery).
 
 ## Do rejestrów (dyrektor-tech)
 - Wpis stroju w garderobie: id `rycerz_zmierzchu`, klasa Wojownik, nazwa PL „Rycerz Zmierzchu”, EN „Dusk Knight”
   (klucze Localization do nadania przy integracji).
 - `docs/zespol/postac/KARTA.md`, wiersz rzeczy: `postac.rycerz_zmierzchu` | modelarz-postaci |
-  `tools/postac/stroje/rycerz_zmierzchu*.py`, `art/zespol/postac/rycerz_zmierzchu/` | v3.
+  `tools/postac/stroje/rycerz_zmierzchu*.py`, `art/zespol/postac/rycerz_zmierzchu/` | v4.
 - GLB w repo jest bez głowy-szablonu (repo publiczne).
 
 ## Warstwy (v2, trójkąty)
@@ -68,3 +68,33 @@ latarni #FFC77A; stal MR szorstkość 0.56 (v2: 0.36).
 ## Klatka
 Ciało B nadal bez klatki layered clothing; przy integracji klatka musi objąć kopułę naramiennika (do x ≈ -1.32, z ≈ 1.74),
 pelerynę (do ≈ 0.5 studa za plecami na dole) i latarnię (≈ 0.8 za biodrem), albo latarnia i medal idą jako MeshPart.
+
+## v4 (drugi krytyk: z kamery „granatowy prostokąt”)
+- Warstwy: L1_Kolczuga 1648 (nogawice kolcze ucięte pod nagolennikiem: dół w -1.22 wewnątrz nagolennika), L2_Tabard
+  1436 (przód + dwa płaty + tył tylko od pasa w dół), L3_Plyty 2980 (+ stalowy naplecznik zamiast granatowego tyłu
+  tabardu), L3_Rece 1204 (mankiet rękawicy ~17% węższy i krótszy, chowa się pod karwasz), L4_Pas 842, L5_Peleryna 1468,
+  L5_Ozdoby 524, L6_Buty 1440. Razem 11542 (limit 11700), największa warstwa 2980 (≤ 4000). Przebicia 0/0/0.
+- Tabard: dół 1.158 → 1.511 studa (z = -1.02), brzeg zębaty (co druga kolumna rąbka podniesiona o 0.10, lamówka idzie
+  po zębach). Pierś 1.583, talia 1.178 bez zmian.
+- Naplecznik (L3_Plyty, sztywny na UpperTorso/LowerTorso jak tułów): stal #9AA0A6, złote obrzeże, malowane lamy fartucha,
+  filigran, przetarcia. Klatka layered clothing musi go objąć jak tabard (r + 0.022).
+- Peleryna: podszewka #4A6A7A wywinięta 0.26 studa wzdłuż obu otwartych brzegów + złoty sznur 0.064 (2× v3), złota
+  lamówka dołu 0.16 + pasek 0.06 (2× v3); dół wewnętrznego brzegu -1.40 (połowa łydki), zewnętrznego -0.72, flare 0.32.
+  Kąt wewnętrznego brzegu 112° → 100° (odsłania naplecznik po prawej stronie pleców).
+- Kości peleryny v4: Cape1 (0.32, 0.56, 1.32) → Cape2 (0.32, 0.60, 0.62) → Cape3 (0.30, 0.64, 0.02) → Cape4
+  (0.28, 0.72, -0.66), koniec Cape4 (0.26, 0.80, -1.42). Wagi: Cape4 od z ≈ -0.56 do -0.78 w dół. Test przebić liczony
+  z wychyleniem chód 8/6/6/7°, bieg 22/14/12/14°; ClothSway w grze steruje czterema segmentami.
+- Emblemat na plecach peleryny: średnica 1.26 studa (v3 1.29: przy węższej peleryny i szerszej podszewce większy się
+  nie mieści między brzegami), ale pole w pierścieniu to teraz malowana poświata (rdzeń #FFE9C4 → #FFB35C → #9A4E1E
+  przy pierścieniu) z ciemną sylwetką latarni i miękką ciepłą aureolą na aksamicie: ciepła plama ~4× większa niż w v3.
+  Emblemat malowany jest prosto „na ciele”: wiersze atlasu peleryny są poziome (v środkowej kolumny, `grid_v` z
+  `vrow`), a każdy wiersz przesunięty wzdłuż pionowej linii na plecach (`emblem_line`), bo wiersze peleryny wydłużają się
+  ku barkowi.
+- Latarnia przy pasie: 1.5× szersza niż v3 (szkło r ≈ 0.22, h ≈ 0.35), dach bez zmiany wysokości (nie sięga uda w
+  biegu), środek szkła ok. (-0.70, 0.70, -0.20) względem Root ciała B. W grze: `Neon` walec r ≈ 0.18, h ≈ 0.32, kolor
+  #FFC77A, `PointLight` Range 8, Brightness 1.2, Color 255,199,122, Shadows false.
+- Zużycie: na płytach ciemniejszy pas AO tuż wewnątrz obrzeży, rysy, wyszczerbienia złotego obrzeża; kolczuga w dużych
+  plamach jaśniejsza/ciemniejsza z lekką rdzą przy dole; dół tabardu i peleryny ciemniejszy, nierówny.
+- MR zostaje 512: mapa MR ma tylko płaskie pola na materiał (stal / kolczuga / złoto / wełna / aksamit / szkło) bez
+  detalu w obrębie pola, więc 1024 nic nie dodaje; detal rys i przetarć jest w kolorze i normalu (1024). Roblox przyjmuje
+  MetalnessMap / RoughnessMap 512 obok ColorMap 1024.
