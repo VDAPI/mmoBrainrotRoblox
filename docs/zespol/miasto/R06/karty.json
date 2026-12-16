@@ -1,0 +1,37 @@
+{
+ "id": "miasto-R06",
+ "tytul": "Miasto R06: mosty i nowy plan miasta",
+ "obszar": "miasto",
+ "data": "2026-12-16",
+ "opis": "Układ B w kodzie i pięć mostów do oceny.",
+ "karty": [
+  {
+   "id": "miasto.mosty",
+   "tytul": "Pięć mostów Miasta Dwóch Brzegów",
+   "wersja": "v2",
+   "opis": "Kupiecki przy spawnie: szeroki kamienny garb z attyką, kostką i kramami. Królewski: wspina się z niskiego brzegu na wysoki, ma posągi strażników, chorągwie i słońce na zworniku. Zamkowy: ostrołukowy wiadukt z bramą z broną i dwiema wieżyczkami. Młyński: drewniany pomost na kamiennych filarach z dużym kołem wodnym pod gontowym daszkiem. Most Maga: smukła kładka z przerywanymi niebieskimi runami na Skałę Maga. Górny pas: widok z oczu gracza na każdym moście.",
+   "zmiana": "Krytyk dał 3,9; potem fugi, klińce, mech i sadza na kamieniu, wyższy garb Kupieckiego, większe posągi, wyższa brama Zamkowego, większe koło Młyńskiego, runy Maga zamiast świecącego paska.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R06/mosty/kombo.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "etap": "Model",
+   "gdzie": "Jeszcze nie w grze: w kodzie stoją na razie proste mosty generatora w tych samych miejscach."
+  },
+  {
+   "id": "miasto.plan-b",
+   "tytul": "Nowy plan miasta w kodzie (widok z góry)",
+   "wersja": "v1",
+   "opis": "Układ B jest już w kodzie gry. Miasto ma 711 tys. st² w murach (2,16 raza więcej niż dotąd) i 5 bram. Rzeka wpływa spod gór do Stawu Maga z Iglicą i Kręgiem na skale, potem opływa Wyspę z Sukiennicami i targiem (20 kramów, 14 rzeczy targowych). Zachodni wysoki brzeg ma zamek, Katedrę, Dom Kompanii i Plac Czterech Ścieżek, wschodni kupiecki rynek, Arenę i karczmę. Przy Kuźni jest koło wodne.",
+   "zmiana": "Oceń sam układ. Domy na obrzeżach są celowo rzadsze, z sadami i łąkami (limit części serwera). Nikt jeszcze nie oglądał tego w Studio.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R06/plan_B_top.jpg"
+   ],
+   "dzial": "Miasto",
+   "autor": "Dyrektor techniczny",
+   "etap": "Plan",
+   "gdzie": "W kodzie gry (main 017bbe0f); w Studio po autopullu."
+  }
+ ]
+}
