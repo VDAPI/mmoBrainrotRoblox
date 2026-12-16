@@ -6,6 +6,9 @@
 --   * sound: the area's day or night loops (night from Logic/DayCycle on maps with the cycle), at most
 --     Ambience.MAX_LOOPS at a time, crossfaded; positional loops of the map (waterfall, fires, drums) as 3D sounds.
 --     All through the "VaelthornAmbientGroup" SoundGroup (the "Ambience" option). Entries without an id are skipped.
+-- Open world (S1 prototype, Data/WorldLayout): on a walked way (WorldController.WayBlend) the moods of the way's two
+-- maps blend by its weight, and so do their loops (each side's loops at its share of the volume); the positional loops
+-- of every open map stay built (they fade with distance by themselves). Off: as before.
 -- Admin /ambience <area|off> forces a mood (AdminClient "ambience").
 -- S105: in the city the character's season (Logic/CitySeason, forced by /season through UI/CitySeasonState) picks the
 -- mood: snow after the dragon, the first spring after the finale; summer = the city as before.
@@ -23,9 +26,11 @@ local CitySeasonState = require(script.Parent.Parent.UI.CitySeasonState)
 local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local LightBlend = require(ReplicatedStorage.Shared.Logic.LightBlend)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
+local WorldLayout = require(ReplicatedStorage.Shared.Data.WorldLayout)
 
 local AmbienceController = {
 	Name = "AmbienceController",
@@ -36,6 +41,8 @@ local WorldController: any
 local SettingsController: any
 
 local FADE = 1.6
+local WAY_FADE = 0.6 -- loops follow a way's weight in shorter steps
+local WAY_STEPS = 20 -- the weight is heard in 1/20 steps (a new loop set per step)
 local WHITE = Color3.new(1, 1, 1)
 
 type Mod = {
@@ -121,19 +128,31 @@ local group: SoundGroup
 type Loop = { sound: Sound, entry: Ambience.Sound, wanted: boolean }
 local loops: { [string]: Loop } = {} -- by sound id
 
-local function setLoops(entries: { Ambience.Sound })
-	local wanted: { [string]: Ambience.Sound } = {}
+-- A loop to play and its volume (the entry's own, or its share on a way).
+type Want = { entry: Ambience.Sound, volume: number }
+
+local function wants(entries: { Ambience.Sound }, scale: number, into: { [string]: Want })
 	local n = 0
+	local seen: { [string]: boolean } = {}
 	for _, entry in entries do
-		if entry.id ~= "" and not wanted[entry.id] and n < Ambience.MAX_LOOPS then
-			wanted[entry.id] = entry
+		if entry.id ~= "" and not seen[entry.id] and n < Ambience.MAX_LOOPS then
+			seen[entry.id] = true
 			n += 1
+			local have = into[entry.id]
+			if have then
+				have.volume = math.max(have.volume, entry.volume * scale)
+			else
+				into[entry.id] = { entry = entry, volume = entry.volume * scale }
+			end
 		end
 	end
+end
+
+local function setLoops(wanted: { [string]: Want }, fade: number)
 	for id, loop in loops do
 		if not wanted[id] and loop.wanted then
 			loop.wanted = false
-			local tween = TweenService:Create(loop.sound, TweenInfo.new(FADE), { Volume = 0 })
+			local tween = TweenService:Create(loop.sound, TweenInfo.new(fade), { Volume = 0 })
 			tween.Completed:Connect(function()
 				if not loop.wanted then
 					loop.sound:Destroy()
@@ -145,7 +164,8 @@ local function setLoops(entries: { Ambience.Sound })
 			tween:Play()
 		end
 	end
-	for id, entry in wanted do
+	for id, want in wanted do
+		local entry = want.entry
 		local loop = loops[id]
 		if not loop then
 			local sound = Instance.new("Sound")
@@ -161,7 +181,7 @@ local function setLoops(entries: { Ambience.Sound })
 		end
 		assert(loop, "loop")
 		loop.wanted = true
-		TweenService:Create(loop.sound, TweenInfo.new(FADE), { Volume = entry.volume }):Play()
+		TweenService:Create(loop.sound, TweenInfo.new(fade), { Volume = want.volume }):Play()
 	end
 end
 
@@ -170,25 +190,12 @@ local pointMap: string? = nil
 local pointFolder: Folder? = nil
 local pointSounds: { { sound: Sound, night: boolean?, volume: number } } = {}
 
-local function buildPoints(mapId: string?)
-	if pointMap == mapId then
-		return
-	end
-	pointMap = mapId
-	if pointFolder then
-		pointFolder:Destroy()
-		pointFolder = nil
-	end
-	table.clear(pointSounds)
-	local map = mapId and Maps.get(mapId)
-	local list = mapId and Ambience.points[mapId]
+local function buildMapPoints(folder: Folder, mapId: string)
+	local map = Maps.get(mapId)
+	local list = Ambience.points[mapId]
 	if not map or not list then
 		return
 	end
-	local folder = Instance.new("Folder")
-	folder.Name = "Vaelthorn_AmbiencePoints"
-	folder.Parent = Workspace
-	pointFolder = folder
 	for _, p in list do
 		if p.sound.id ~= "" then
 			local holder = Instance.new("Part")
@@ -217,6 +224,34 @@ local function buildPoints(mapId: string?)
 	end
 end
 
+local function buildPoints(mapId: string?)
+	-- open world: one set for every open map, kept while walking between them
+	local key = if mapId and WorldLayout.isOpen(mapId) then "open" else mapId
+	if pointMap == key then
+		return
+	end
+	pointMap = key
+	if pointFolder then
+		pointFolder:Destroy()
+		pointFolder = nil
+	end
+	table.clear(pointSounds)
+	if not mapId or (key ~= "open" and (not Maps.get(mapId) or not Ambience.points[mapId])) then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Vaelthorn_AmbiencePoints"
+	folder.Parent = Workspace
+	pointFolder = folder
+	if key == "open" then
+		for _, open in WorldLayout.PROTO_OPEN do
+			buildMapPoints(folder, open)
+		end
+	else
+		buildMapPoints(folder, mapId)
+	end
+end
+
 -- Tick -----------------------------------------------------------------------------------------------------------
 
 local lastKey = ""
@@ -232,6 +267,18 @@ local function isNight(): boolean
 	end
 	local clock = WorldController.TimeOfDay()
 	return DayCycle.isNight(clock)
+end
+
+-- Open world: the mood of one side of a way (the area the player stands in counts on the map they are on).
+local function sideMood(side: string, map: string, areaId: string?): Ambience.Mood?
+	if side == "city" and not forced then
+		local season = CitySeasonState.current()
+		local own = Ambience.cityMood(season)
+		if own then
+			return own
+		end
+	end
+	return Ambience.moodOf(side, if side == map then areaId else nil)
 end
 
 local function step(dt: number)
@@ -266,24 +313,62 @@ local function step(dt: number)
 		end
 		mood = Ambience.roomMood(map, roomIndex) or Ambience.moodOf(map, nil)
 	end
-	-- light: approach the target (about 95 % after Ambience.BLEND seconds)
-	local target = modOf(mood)
+	-- open world: on a walked way both maps' moods, by the way's weight (WorldController.WayBlend)
+	local way = if WorldLayout.proto and map and forced ~= "off" then WorldController.WayBlend() else nil
+	local fromMood: Ambience.Mood?, toMood: Ambience.Mood? = nil, nil
+	local target: Mod
+	if way then
+		fromMood = sideMood(way.from, map :: string, areaId)
+		toMood = sideMood(way.to, map :: string, areaId)
+		target = lerpMod(modOf(fromMood), modOf(toMood), way.weight)
+	else
+		target = modOf(mood)
+	end
+	local moody = mood ~= nil or fromMood ~= nil or toMood ~= nil
+	-- light: approach the target (about 95 % after Ambience.BLEND seconds; on a way it follows the walk closely)
 	if not close(current, target) then
 		settled = false
-		current = lerpMod(current, target, 1 - math.exp(-dt * 3 / Ambience.BLEND))
+		local rate = if way then 1 - math.exp(-dt * 8) else 1 - math.exp(-dt * 3 / Ambience.BLEND)
+		current = lerpMod(current, target, rate)
 		WorldController.SetModulation(current)
 	elseif not settled then
 		-- arrived: snap to the target once (no modulation at all outside every mood)
 		settled = true
 		current = target
-		WorldController.SetModulation(if mood then current else nil)
+		WorldController.SetModulation(if moody then current else nil)
 	end
-	-- sound: change the set when the area or day/night changes
+	-- sound: change the set when the area or day/night changes (on a way also per step of its weight)
 	local night = isNight()
 	local key = `{map or ""}|{areaId or ""}|{roomIndex or ""}|{night}|{forced or ""}|{season or ""}`
-	if key ~= lastKey then
+	if way then
+		local cycle = way.cycle
+		local nightFrom = LightBlend.isNight(way.from, cycle)
+		local nightTo = LightBlend.isNight(way.to, cycle)
+		local step = math.floor(way.weight * WAY_STEPS + 0.5)
+		local wayKey = `way|{way.id}|{step}|{nightFrom}|{nightTo}|{areaId or ""}|{forced or ""}|{season or ""}`
+		if wayKey ~= lastKey then
+			lastKey = wayKey
+			local w = step / WAY_STEPS
+			local wanted: { [string]: Want } = {}
+			if fromMood and w < 1 then
+				wants(if nightFrom then fromMood.sounds.night else fromMood.sounds.day, 1 - w, wanted)
+			end
+			if toMood and w > 0 then
+				wants(if nightTo then toMood.sounds.night else toMood.sounds.day, w, wanted)
+			end
+			setLoops(wanted, WAY_FADE)
+			for _, p in pointSounds do
+				local on = p.night == nil or p.night == night
+				TweenService:Create(p.sound, TweenInfo.new(FADE), { Volume = if on then p.volume else 0 }):Play()
+			end
+		end
+	elseif key ~= lastKey then
 		lastKey = key
-		setLoops(if mood then (if night then mood.sounds.night else mood.sounds.day) else {})
+		local wanted: { [string]: Want } = {}
+		if mood then
+			wants(if night then mood.sounds.night else mood.sounds.day, 1, wanted)
+		end
+		setLoops(wanted, FADE)
 		for _, p in pointSounds do
 			local on = p.night == nil or p.night == night
 			TweenService:Create(p.sound, TweenInfo.new(FADE), { Volume = if on then p.volume else 0 }):Play()
