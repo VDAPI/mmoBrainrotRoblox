@@ -614,7 +614,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					continue
 				end
 				local rows = oneRow(use, entry.objective, entry.progress)
-				local goal = QuestGoal.now(rows, nil, Text.get(use, "quest.tracker.collect"), nil)
+				local goal = QuestGoal.now(rows, nil, Text.get(use, "quest.journal.waitsRoom"), nil)
 				local menu: { Action } = {}
 				table.insert(
 					out,
@@ -627,7 +627,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						title = Text.get(use, `{prefix}.{entry.template}.title`),
 						line = if entry.claimed
 							then Text.get(use, "quest.claimedButton")
-							elseif done then `✓ {Text.get(use, "quest.tracker.collect")}`
+							elseif done then `✓ {Text.get(use, "quest.journal.waitsRoom")}`
 							else goal.text,
 						lineTone = if done and not entry.claimed then "success" else "muted",
 						progress = if entry.claimed then nil else goal.progress,

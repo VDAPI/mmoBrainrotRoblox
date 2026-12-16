@@ -18,7 +18,7 @@
     {"color":"#5FD0FF","color2":"#FFFFFF","icon":"❄","id":"weapon_frost","kind":"weapon","name":{"en":"Frozen Weapon","pl":"Zamarznięta Broń"}},
     {"color":"#FFF2B0","color2":"#FFFFFF","icon":"☆","id":"weapon_holy","kind":"weapon","name":{"en":"Holy Weapon","pl":"Święta Broń"}},
     {"color":"#9FD18B","color2":"#E8C25A","icon":"❖","id":"weapon_thorn_shaft","kind":"weapon","name":{"en":"Thorn of Vael: the Shaft","pl":"Cierń Vaela: Drzewce"}},
-    {"color":"#4A90E0","color2":"#E8C25A","icon":"❖","id":"weapon_thorn_head","kind":"weapon","name":{"en":"Thorn of Vael: the Spearhead","pl":"Cierń Vaela: Grot"}},
+    {"color":"#3A6FE8","color2":"#E8C25A","icon":"❖","id":"weapon_thorn_head","kind":"weapon","name":{"en":"Thorn of Vael: the Spearhead","pl":"Cierń Vaela: Grot"}},
     {"color":"#E8C25A","color2":"#CFF6FF","icon":"❖","id":"weapon_thorn_whole","kind":"weapon","name":{"en":"Thorn of Vael: the Oath","pl":"Cierń Vaela: Przysięga"}},
     {"color":"#D9752E","color2":"#F4EFE0","flies":false,"icon":"🦊","id":"pet_fox","kind":"pet","name":{"en":"Fox","pl":"Lisek"}},
     {"color":"#8A6A4A","color2":"#E8D8B0","flies":true,"icon":"🦉","id":"pet_owl","kind":"pet","name":{"en":"Owl","pl":"Sowa"}},

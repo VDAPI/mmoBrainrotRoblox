@@ -14899,6 +14899,7 @@ return {
 	["quest.journal.group.week"] = "This week",
 	["quest.journal.emptyNow"] = "Nothing is under way. Look in the Story and Side tabs or at the notice board.",
 	["quest.journal.emptyNotices"] = "The day's and the week's notices hang on the town board.",
+	["quest.journal.waitsRoom"] = "Done: make room in your backpack", -- powroty merge: a done notice waits for room (3 of 5)
 	["quest.journal.emptyBoss"] = "The lands' scouts give the boss quests.",
 	["quest.journal.emptyChronicle"] = "Finished quests are written down here.",
 	["quest.journal.huntCount"] = "{active} · {ready} ✓",

@@ -14897,6 +14897,7 @@ return {
 	["quest.journal.group.week"] = "Tydzień",
 	["quest.journal.emptyNow"] = "Nic nie jest w toku. Zajrzyj do zakładek Fabuła i Poboczne albo na tablicę ogłoszeń.",
 	["quest.journal.emptyNotices"] = "Ogłoszenia dnia i tygodnia wiszą na tablicy w mieście.",
+	["quest.journal.waitsRoom"] = "Gotowe: zrób miejsce w plecaku", -- powroty merge: a done notice waits for room (3 of 5)
 	["quest.journal.emptyBoss"] = "Questy na bossów dają zwiadowcy krain.",
 	["quest.journal.emptyChronicle"] = "Tu zapiszą się ukończone questy.",
 	["quest.journal.huntCount"] = "{active} · {ready} ✓",
