@@ -84,11 +84,14 @@ def mat(name, rbx, hexc, rough=0.85, metal=0.0, emit=None, strength=0.0, alpha=1
 mat('mur', 'Limestone', '#A7A49D', 0.86)
 mat('mur_jasny', 'Limestone', '#BEB9AD', 0.84)
 mat('mur_ciemny', 'Limestone', '#86837C', 0.88)
+mat('mur_ochra', 'Limestone', '#9E9484', 0.87)
 mat('cokol', 'Slate', '#5E5C59', 0.9)
 mat('kamien', 'Slate', '#8E8C88', 0.88)
 mat('kamien_jasny', 'Slate', '#A7A49D', 0.86)
 mat('kamien_ciemny', 'Slate', '#5E5C59', 0.92)
 mat('sadza', 'Slate', '#3F3D3B', 1.0)
+mat('sadza_ciemna', 'Slate', '#2A2826', 1.0)
+mat('maswerk', 'Slate', '#34353A', 0.8)
 mat('mech', 'Grass', '#4C6140', 0.95)
 mat('fuga', 'SmoothPlastic', '#1C1B1A', 1.0)
 mat('wneka', 'Slate', '#262B36', 0.95)
@@ -103,8 +106,8 @@ mat('dach_zloto', 'Metal', '#C9A050', 0.32, 1.0)
 mat('dach_mur', 'Limestone', '#BEB9AD', 0.84)
 mat('dach_szklo', 'Neon', '#FFB35C', 0.3, 0, '#FFA846', 4.0)
 mat('zloto_swiatlo', 'Neon', '#FFC46A', 0.3, 0, '#FFB44E', 5.0)
-mat('szklo_zloto', 'Neon', '#FFB35C', 0.3, 0, '#FFA846', 2.6)
-mat('szklo_blekit', 'Neon', '#5C86D6', 0.3, 0, '#4F7CD8', 2.2)
+mat('szklo_zloto', 'Neon', '#B37D40', 0.3, 0, '#B37631', 1.8)
+mat('szklo_blekit', 'Neon', '#405E96', 0.3, 0, '#375797', 1.55)
 mat('zelazo', 'Metal', '#1E1E22', 0.45, 0.85)
 mat('drewno', 'Wood', '#3B2A1F', 0.82)
 mat('deski', 'WoodPlanks', '#2E2017', 0.88)
@@ -117,12 +120,12 @@ mat('wosk', 'SmoothPlastic', '#E2D6BC', 0.7)
 mat('plomien', 'Neon', '#FFB35C', 0.4, 0, '#FF9A3A', 6.0)
 mat('zar', 'Neon', '#FF7A30', 0.5, 0, '#FF6A20', 5.0)
 mat('rdzen', 'Neon', '#FFD08A', 0.4, 0, '#FFC070', 8.0)
-mat('trawa', 'Grass', '#557A45', 0.95)
-mat('trawa_ciemna', 'Grass', '#3F6136', 0.95)
-mat('ziemia', 'Ground', '#5F5242', 0.95)
+mat('teren_trawa', 'Grass', '#557A45', 0.95)
+mat('teren_trawa_ciemna', 'Grass', '#3F6136', 0.95)
+mat('teren_bruk', 'Cobblestone', '#7E7B76', 0.9)
+mat('teren_skala', 'Slate', '#5C6168', 0.9)
+mat('teren_skala_ciemna', 'Slate', '#4E545B', 0.92)
 mat('bruk', 'Cobblestone', '#7E7B76', 0.9)
-mat('skala', 'Slate', '#5C6168', 0.9)
-mat('skala_ciemna', 'Slate', '#4E545B', 0.92)
 mat('smuga', 'Neon', '#FFD9A0', 1.0, 0, '#FFC880', 0.12, 0.06)
 mat('smuga_blekit', 'Neon', '#9DB8F0', 1.0, 0, '#88A8F0', 0.12, 0.06)
 
@@ -176,7 +179,7 @@ def box(m, loc, size, rot=(0, 0, 0), bevel=0.0):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
-    if bevel > 0:
+    if bevel > 0 and min(size) >= 0.8:     # v03 budget: no bevel on small parts
         bmesh.ops.bevel(bm, geom=list(bm.edges) + list(bm.verts), offset=bevel, segments=1, affect='EDGES',
                         profile=0.5)
     bmesh.ops.transform(bm, matrix=xform(loc, rot), verts=bm.verts)
@@ -184,6 +187,8 @@ def box(m, loc, size, rot=(0, 0, 0), bevel=0.0):
 
 
 def cyl(m, loc, r1, depth, segs=12, r2=None, rot=(0, 0, 0)):
+    if segs >= 8:
+        segs = max(6, segs // 2)     # v03 budget: half the segments of every column / drum
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r1,
                           radius2=r1 if r2 is None else r2, depth=depth)
@@ -228,6 +233,7 @@ def prism(m, poly, y0, y1, M=None, cuts=0, amp=0.0, seed=0.0, flat_top=None):
 
 def ring(m, loc, r_in, r_out, h, segs=20, a0=0.0, a1=2 * math.pi):
     """Annulus (or arc of one) with walls, z from loc.z to loc.z + h."""
+    segs = segs if segs <= 6 else max(8, segs // 2)     # v03 budget
     full = abs(a1 - a0 - 2 * math.pi) < 1e-6
     n = segs if full else segs + 1
     bm = bmesh.new()
@@ -249,7 +255,7 @@ def ring(m, loc, r_in, r_out, h, segs=20, a0=0.0, a1=2 * math.pi):
     put_bm(m, bm)
 
 
-def ribbon(m, pts, width, up=(0, 0, 1), thick=0.15):
+def ribbon(m, pts, width, up=(0, 0, 1), thick=0.15, back=False):
     """Closed strip (lava streams): width across, thickness along `up` (vector or list per point)."""
     bm = bmesh.new()
     rows = []
@@ -265,6 +271,8 @@ def ribbon(m, pts, width, up=(0, 0, 1), thick=0.15):
     for i in range(n - 1):
         A, B = rows[i], rows[i + 1]
         for k in range(4):
+            if back and k == 0:
+                continue                 # face on the -up side lies against the wall
             k2 = (k + 1) % 4
             bm.faces.new((A[k], A[k2], B[k2], B[k]))
     bm.faces.new(rows[0][::-1])
@@ -353,6 +361,7 @@ def floor_xy(m, poly, z0, z1):
 
 
 def arch_pts(cx, zs, hw, c=0.55, n=6):
+    n = max(2, (n + 1) // 2)         # v03 budget: half the arch segments
     """Pointed arch outline from the left springing (cx - hw, zs) over the apex to the right springing."""
     R = hw * (1 + c)
     ccx = cx + c * hw
@@ -387,19 +396,23 @@ def lancet(cx, z0, hw, zs, glass2=True, frame_w=0.5, frame_t=0.45, mull=True, si
         slab(head, arch_pts(cx, zs, hw, c, n), 'xz', -0.14, 0.05)
     else:
         slab(glass, lancet_poly(cx, z0, hw, zs, c, n), 'xz', -0.14, 0.05)
+    if mull:
+        # tracery (v03): one mullion, two transoms, small oculus in the pointed head, dark stone / iron 0.25
+        yy = -0.2
+        box('maswerk', (cx, yy, (z0 + zs) / 2), (0.25, 0.3, zs - z0))
+        for f in (() if inner else (1 / 3, 2 / 3)):
+            box('maswerk', (cx, yy, z0 + (zs - z0) * f), (2 * hw, 0.3, 0.25))
+        if not inner:
+            with frame(xform((cx, yy, zs + (za - zs) * 0.4), (math.pi / 2, 0, 0))):
+                ring('maswerk', (0, 0, -0.15), hw * 0.32, hw * 0.32 + 0.25, 0.3, segs=6)
     if inner:
         return
     pts = [(cx - hw - frame_w * 0.4, z0)] + arch_pts(cx, zs, hw + frame_w * 0.4, c, n) + [(cx + hw + frame_w * 0.4, z0)]
-    ribbon(stone, [(x, -frame_t / 2, z) for x, z in pts], frame_w, up=(0, -1, 0), thick=frame_t)
-    if mull:
-        box(stone, (cx, -0.2, (z0 + zs) / 2 + 0.3), (0.26, 0.34, zs - z0 + 0.6))
-        # small round tracery eye in the head
-        with frame(xform((cx, -0.18, zs + (za - zs) * 0.42), (math.pi / 2, 0, 0))):
-            ring(stone, (0, 0, 0), hw * 0.28, hw * 0.28 + 0.2, 0.3, segs=10)
+    ribbon(stone, [(x, -frame_t / 2, z) for x, z in pts], frame_w, up=(0, -1, 0), thick=frame_t, back=True)
     if sill:
         box(stone, (cx, -0.35, z0 - 0.2), (2 * hw + 1.0, 0.8, 0.4), bevel=0.06)
         if STREAKS:
-            for k in range(2):
+            for k in range(1):
                 u = cx + rng.uniform(-hw * 0.8, hw * 0.8)
                 L = rng.uniform(1.6, 3.4)
                 box('sadza', (u, -0.03, z0 - 0.4 - L / 2), (rng.uniform(0.3, 0.6), 0.06, L))
@@ -408,7 +421,7 @@ def lancet(cx, z0, hw, zs, glass2=True, frame_w=0.5, frame_t=0.45, mull=True, si
 STREAKS = (VARIANT == 'A')
 
 
-def masonry(u0, u1, z0, z1, n, excl=(), mats=('mur_jasny', 'mur_ciemny', 'mur_jasny'), bands=0.0):
+def masonry(u0, u1, z0, z1, n, excl=(), mats=('mur_jasny', 'mur_ciemny', 'mur_ochra', 'mur_jasny'), bands=0.0):
     """Proud stone blocks (2 tones) scattered on a wall face in the current local frame (face y = 0, out -y),
     snapped to 1.2-stud courses; optional dark course lines every `bands` studs."""
     def free(u, z, w):
@@ -416,6 +429,7 @@ def masonry(u0, u1, z0, z1, n, excl=(), mats=('mur_jasny', 'mur_ciemny', 'mur_ja
             if a0 - w / 2 < u < a1 + w / 2 and b0 - 0.7 < z < b1 + 0.7:
                 return False
         return True
+    n = int(n * 0.28 + 0.5)          # v03 budget
     placed = 0
     tries = 0
     while placed < n and tries < n * 6:
@@ -428,6 +442,7 @@ def masonry(u0, u1, z0, z1, n, excl=(), mats=('mur_jasny', 'mur_ciemny', 'mur_ja
         placed += 1
         box(rng.choice(mats), (u, -0.05, z), (w, 0.12, 1.08))
     if bands:
+        bands *= 3                       # v03 budget
         z = z0 + bands
         while z < z1 - 0.3:
             segs = [(u0, u1)]
@@ -466,9 +481,9 @@ def sun(m_disc, m_ray, loc, rot, r=1.6, rays=12, ray_len=1.2, t=0.3, core=None, 
             pr = (p0[0] + s * w / 2, p0[1] - c * w / 2)
             bm = bmesh.new()
             vs = [bm.verts.new((x, y, z)) for (x, y) in (pl, tip, pr) for z in (-t * 0.35, t * 0.35)]
-            for f in ((0, 2, 4), (1, 5, 3), (0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 1, 0)):
+            for f in ((0, 2, 4), (1, 5, 3), (0, 1, 3, 2), (2, 3, 5, 4)):     # base face sits inside the disc
                 bm.faces.new([vs[i] for i in f])
-            put_bm(m_ray, bm)
+            put_bm(m_ray, bm, recalc=False)
 
 
 def pyramid(m, loc, r, h, segs=4, rot=0.0):
@@ -476,18 +491,17 @@ def pyramid(m, loc, r, h, segs=4, rot=0.0):
 
 
 def pinnacle(x, y, z, w=1.2, h_shaft=2.4, h_spire=4.0, stone='mur_jasny', gold=True):
-    box(stone, (x, y, z + h_shaft / 2), (w, w, h_shaft), bevel=0.06)
+    box(stone, (x, y, z + h_shaft / 2), (w, w, h_shaft))
     box('mur_ciemny', (x, y, z + h_shaft + 0.15), (w + 0.3, w + 0.3, 0.3))
     pyramid(stone, (x, y, z + h_shaft + 0.3), w * 0.62, h_spire, segs=4)
-    # crockets: little knobs up the spire edges
-    for k in (0.35, 0.65):
+    # crockets: little knobs up the spire edges (one tier, v03 budget)
+    for k in ():
         for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
             rr = w * 0.62 * (1 - k) * 0.7
             box(stone, (x + sx * rr, y + sy * rr, z + h_shaft + 0.3 + h_spire * k), (0.28, 0.28, 0.28),
                 rot=(0, 0, math.pi / 4))
     if gold:
-        cyl('zloto', (x, y, z + h_shaft + 0.3 + h_spire + 0.25), 0.18, 0.5, segs=6)
-        box('zloto', (x, y, z + h_shaft + h_spire + 0.85), (0.5, 0.12, 0.5), rot=(0, 0, 0))
+        box('zloto', (x, y, z + h_shaft + 0.3 + h_spire + 0.3), (0.3, 0.3, 0.6), rot=(0, 0, math.pi / 4))
 
 
 def flame(x, y, z, s=1.0):
@@ -497,8 +511,8 @@ def flame(x, y, z, s=1.0):
 
 
 def candle(x, y, z, h=0.9, r=0.13):
-    cyl('wosk', (x, y, z + h / 2), r, h, segs=6)
-    cyl('plomien', (x, y, z + h + 0.17), 0.08, 0.34, segs=5, r2=0.01)
+    cyl('wosk', (x, y, z + h / 2), r, h, segs=4)
+    cyl('plomien', (x, y, z + h + 0.17), 0.08, 0.34, segs=4, r2=0.01)
 
 
 LIGHTS_IN, LIGHTS_OUT = [], []     # game light spec: (pos, rgb, range, brightness, note)
@@ -603,7 +617,7 @@ def brazier(x, y, z):
     flame(x, y, z + 1.95, 1.8)
 
 
-def guardian(x, y, rot, s=1.0):
+def guardian(x, y, rot, s=1.0, side=1):
     """Stone guardian: robed figure resting both hands on a sword point-down, gold sun halo behind the head."""
     with frame(xform((x, y, COURT), (0, 0, rot), (s, s, s))):
         # plinth (stepped)
@@ -624,26 +638,34 @@ def guardian(x, y, rot, s=1.0):
         box('mur', (0, 0, z0 + 7.4), (2.6, 1.5, 1.6), bevel=0.15)
         for sx in (-1, 1):
             rock('mur_jasny', (sx * 1.35, 0.0, z0 + 7.9), (0.8, 0.85, 0.55), sub=1, amp=0.05, rot=(0, 0, 0))
-            # arms down-forward to the hilt
-            box('mur', (sx * 0.95, -0.75, z0 + 6.6), (0.55, 0.6, 2.2), rot=(0.55, 0, -sx * 0.25))
+            if sx != side:
+                # free hand rests on the chest
+                box('mur', (-side * 0.75, -0.75, z0 + 6.9), (0.55, 0.6, 1.9), rot=(0.9, 0, side * 0.5))
+            else:
+                # staff hand grips the staff at the side
+                box('mur', (side * 1.6, -0.55, z0 + 6.7), (0.55, 0.6, 2.0), rot=(0.35, 0, side * 0.1))
         # hood + face shadow
         rock('mur', (0, 0.05, z0 + 8.9), (0.85, 0.9, 1.05), sub=2, amp=0.04, rot=(0, 0, 0))
         box('wneka', (0, -0.62, z0 + 8.75), (0.8, 0.3, 0.9))
-        # sword: blade point-down in front, crossguard, grip, pommel
-        box('kamien_jasny', (0, -1.25, z0 + 2.6), (0.5, 0.18, 4.6))
-        cyl('kamien_jasny', (0, -1.25, z0 + 0.15), 0.02, 0.3, segs=4, r2=0.3)
-        box('zloto', (0, -1.25, z0 + 5.0), (2.0, 0.34, 0.3), bevel=0.05)
-        box('kamien_ciemny', (0, -1.25, z0 + 5.6), (0.32, 0.32, 0.9))
-        rock('zloto', (0, -1.25, z0 + 6.15), (0.3, 0.3, 0.3), sub=1, amp=0.0, rot=(0, 0, 0))
+        # staff (v03, replaces the sword: no cross silhouette): stone shaft held in both hands, gold bands,
+        # a gold sun disc with rays on top, above the head and in front of the halo
+        SX, SY = side * 2.0, -1.0              # staff stands at the right side, clear of the head and the halo
+        cyl('kamien_ciemny', (SX, SY, z0 + 0.3), 0.45, 0.6, segs=6, r2=0.3)
+        cyl('kamien_jasny', (SX, SY, z0 + 6.0), 0.26, 11.4, segs=6)
+        for zb in (z0 + 6.0, z0 + 10.6):
+            cyl('zloto', (SX, SY, zb), 0.36, 0.3, segs=6)
+        cyl('zloto', (SX, SY, z0 + 11.9), 0.2, 0.6, segs=6, r2=0.4)
+        sun('zloto', 'zloto', (SX, SY, z0 + 13.0), (math.pi / 2, 0, 0), r=0.75, rays=12, ray_len=0.7, t=0.22,
+            core='zloto_swiatlo', segs=12)
         # sun halo ring behind the head
         with frame(xform((0, 0.95, z0 + 9.2), (math.pi / 2, 0, 0))):
             ring('zloto', (0, 0, -0.15), 1.55, 1.85, 0.3, segs=20)
-            for k in range(12):
-                a = 2 * math.pi * k / 12
+            for k in range(8):
+                a = 2 * math.pi * (k + 0.5) / 8      # no horizontal / vertical ray (no cross with the body)
                 box('zloto', (2.15 * math.cos(a), 2.15 * math.sin(a), 0), (0.7 if k % 2 == 0 else 0.45, 0.16, 0.2),
                     rot=(0, 0, a))
         # moss on the plinth
-        for k in range(3):
+        for k in range(1):
             a = rng.uniform(0, 6.28)
             rock('mech', (2.0 * math.cos(a), 2.0 * math.sin(a), 2.65), (0.9, 0.6, 0.12), sub=1, amp=0.2)
 
@@ -668,31 +690,40 @@ def build_site():
                 put(mat_fn(cx, cy), q, [[0, 1, 2], [0, 2, 3]])
 
     def back_mat(x, y):
-        if abs(x) < 30.5 and y < PAVE_Y1 or in_build(x, y, 0.5):
+        if abs(x) < 30.5 and y < PAVE_Y1:
             return None
-        return 'trawa' if noise.noise(Vector((x * 0.07, y * 0.07, 9.0))) > -0.2 else 'trawa_ciemna'
+        return 'teren_trawa' if noise.noise(Vector((x * 0.07, y * 0.07, 9.0))) > -0.2 else 'teren_trawa_ciemna'
 
     def front_mat(x, y):
-        if abs(x) < STW + 0.8 and y > FL1_Y0 - 0.5:
-            return None
-        if abs(x) < STW + 3.5 and y < FL1_Y0:
-            return 'bruk'
-        return 'trawa' if noise.noise(Vector((x * 0.07, y * 0.07, 3.0))) > -0.25 else 'trawa_ciemna'
+        if abs(x) < STW + 3.5 and y < FL1_Y0 + 1.5:
+            return 'teren_bruk'
+        return 'teren_trawa' if noise.noise(Vector((x * 0.07, y * 0.07, 3.0))) > -0.25 else 'teren_trawa_ciemna'
 
     grid(PX0, PX1, YW, PY1, 24, 26, back_mat)
     grid(PX0, PX1, PY0, YW, 24, 13, front_mat, front=True)
+    # skirt closing the step between the two terrain grids beyond the retaining wall corners (render-only terrain)
+    for sx in (-1, 1):
+        for i in range(4):
+            xa, xb = sx * (30.0 + 1.5 * i), sx * (30.0 + 1.5 * (i + 1))
+            za, zb = ground_z(xa, YW), ground_z(xb, YW)
+            fa, fb = ground_z(xa, YW - 0.001), ground_z(xb, YW - 0.001)
+            put('teren_trawa_ciemna', [(xa, YW, min(za, fa) - 0.3), (xb, YW, min(zb, fb) - 0.3), (xb, YW, max(zb, fb)),
+                                       (xa, YW, max(za, fa))], [[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]])
     # courtyard pavement (flagstones in 3 tones) + sun-ray inlay radiating from the portal
     section('dziedziniec')
     box('posadzka', (0, (YW + PAVE_Y1) / 2, COURT - 0.3), (61.0, PAVE_Y1 - YW, 0.6))
     for i in range(-7, 8):
         for j in range(int((PAVE_Y1 - YW) / 4)):
-            if rng.random() < 0.45:
+            if rng.random() < 0.28:
                 x = i * 4.0 + rng.uniform(-0.3, 0.3)
                 y = YW + 2 + j * 4.0
                 if in_build(x, y, 0.2):
                     continue
                 box(rng.choice(('posadzka_ciemna', 'posadzka_jasna', 'posadzka_ciemna')), (x, y, COURT + 0.02),
                     (rng.uniform(2.6, 3.6), rng.uniform(2.6, 3.6), 0.1))
+    # stone apron around the whole building at courtyard level (closes the seam between walls and terrain)
+    for x0, x1, y0, y1 in BUILD_RECTS:
+        box('posadzka_ciemna', ((x0 + x1) / 2, (y0 + y1) / 2, COURT - 0.75), (x1 - x0 + 5.0, y1 - y0 + 5.0, 1.5))
     for k in range(9):
         a = math.radians(-90 + (k - 4) * 16)
         L = 14 if k % 2 == 0 else 9
@@ -717,7 +748,7 @@ def build_site():
             y = rng.uniform(YW - 12, YW - 1.5)
             gz = ground_z(x, y)
             sc = rng.uniform(1.4, 2.8)
-            rock(rng.choice(('skala', 'skala_ciemna')), (x, y, gz + sc * 0.3), (sc * 1.3, sc, sc * 0.8), sub=1, amp=0.3)
+            rock(rng.choice(('teren_skala', 'teren_skala_ciemna')), (x, y, gz + sc * 0.3), (sc * 1.3, sc, sc * 0.8), sub=1, amp=0.3)
         for k in range(4):
             rock('mech', (sx * rng.uniform(12, 30), YW - rng.uniform(0.4, 1.0), COURT + 0.9),
                  (rng.uniform(0.8, 1.5), 0.3, 0.15), sub=1, amp=0.2)
@@ -731,6 +762,9 @@ def build_site():
         box(rng.choice(('kamien', 'kamien', 'kamien_jasny')), (0, y0 + TREAD / 2, top - 0.45), (2 * STW, TREAD + 0.08, 0.9))
         box('kamien_jasny', (0, y0 + 0.12, top - 0.07), (2 * STW, 0.3, 0.16))
     box('kamien', (0, (LAND_Y0 + LAND_Y1) / 2, LAND_Z - 0.45 + RISE * 0), (2 * STW, 4.0, 0.9))
+    # paved apron at the stair foot, wider than the stair and its walls (no seam to the street)
+    box('bruk', (0, FL1_Y0 - 2.2, -0.35), (2 * STW + 7.0, 5.2, 0.8))
+    box('kamien_ciemny', (0, FL1_Y0 - 0.2, -0.05), (2 * STW + 3.4, 1.0, 0.3))
     sun('posadzka_jasna', 'posadzka_jasna', (0, (LAND_Y0 + LAND_Y1) / 2, LAND_Z + 0.02), (0, 0, 0), r=1.0, rays=12,
         ray_len=0.9, t=0.06, segs=12)
     # fill under the flights (one sloped wedge per flight, hidden by the side walls)
@@ -756,12 +790,11 @@ def build_site():
                 lantern(xx, yy, zz + 0.75)
             else:
                 brazier(xx, yy, zz + 0.75)
-        LIGHTS_OUT.append(((sx * (STW + 0.7), YW - 0.6, COURT + 4.4), (255, 150, 80), 22, 2.0, 'brazier at stair top'))
-    LIGHTS_OUT.append(((0.0, LAND_Y1 - 0.3, LAND_Z + 4.5), (255, 186, 110), 20, 1.6, 'landing lanterns (one for both)'))
+    LIGHTS_OUT.append(((0.0, LAND_Y1 - 0.3, LAND_Z + 4.5), (255, 186, 110), 22, 1.8, 'stair (landing lanterns + braziers)'))
     # stone guardians at the top of the stair
     section('straznicy')
     for sx in (-1, 1):
-        guardian(sx * 14.0, YW + 4.5, 0.0, 1.05)
+        guardian(sx * 14.0, YW + 4.5, 0.0, 1.05, side=-sx)     # staffs on the stair side
     # lanterns along the courtyard
     section('dziedziniec')
     for sx in (-1, 1):
@@ -780,9 +813,8 @@ def pews(x_in, x_out, y_from, rows, step=2.3):
             xc = (xa + xb) / 2
             box('drewno', (xc, y, FLOOR + 1.05), (L, 1.0, 0.16))
             box('deski', (xc, y + 0.55, FLOOR + 1.75), (L, 0.16, 1.5))
-            for xe in (xa + 0.1, xb - 0.1):
-                slab('drewno', [(y - 0.55, FLOOR), (y + 0.68, FLOOR), (y + 0.68, FLOOR + 2.7), (y + 0.3, FLOOR + 2.85),
-                                (y - 0.55, FLOOR + 1.3)], 'yz', xe - 0.1, xe + 0.1)
+            xe = xb - 0.1 if sx < 0 else xa + 0.1      # aisle-side end only (the wall side is hidden)
+            box('drewno', (xe, y + 0.06, FLOOR + 1.35), (0.2, 1.24, 2.7))
 
 
 def candelabrum(x, y, z, h=5.0, arms=5, r=0.9):
@@ -797,7 +829,7 @@ def candelabrum(x, y, z, h=5.0, arms=5, r=0.9):
         candle(x + xo, y, zz + 0.12, 0.6, 0.1)
 
 
-def chandelier(x, y, z, r=2.2, n=8, top=None):
+def chandelier(x, y, z, r=2.2, n=6, top=None):
     section('in_swiece')
     ring('zelazo', (x, y, z), r - 0.18, r + 0.18, 0.28, segs=16)
     ring('zloto', (x, y, z + 0.28), r * 0.45 - 0.12, r * 0.45 + 0.12, 0.2, segs=10)
@@ -806,9 +838,9 @@ def chandelier(x, y, z, r=2.2, n=8, top=None):
         candle(x + r * math.cos(a), y + r * math.sin(a), z + 0.28, 0.5, 0.1)
     for k in range(3):
         a = 2 * math.pi * k / 3
-        chain((x + r * math.cos(a), y + r * math.sin(a), z + 0.3), (x, y, z + 3.2), link=0.6, w=0.2)
+        chain((x + r * math.cos(a), y + r * math.sin(a), z + 0.3), (x, y, z + 3.2), link=1.0, w=0.2)
     if top:
-        chain((x, y, z + 3.2), (x, y, top), link=0.8, w=0.24)
+        chain((x, y, z + 3.2), (x, y, top), link=1.4, w=0.24)
 
 
 def altar(cx, cy, disc_y, disc_z, disc_r=5.0, back=True):
@@ -898,6 +930,45 @@ def spire_oct(cx, cy, z0, r0, h, mats=('miedz', 'miedz_ciemna'), segs=8):
     put(mats[0], [verts[1 + k] for k in range(segs)][::-1], [list(range(segs))])
 
 
+def spire_frustum(cx, cy, z0, r0, r1, h, mats=('miedz', 'miedz_ciemna'), segs=8):
+    """Octagonal helm cut flat at the top (the crown-lantern sits on it)."""
+    off = math.pi / segs
+    lo = [(cx + r0 * math.cos(2 * math.pi * k / segs + off), cy + r0 * math.sin(2 * math.pi * k / segs + off), z0)
+          for k in range(segs)]
+    hi = [(cx + r1 * math.cos(2 * math.pi * k / segs + off), cy + r1 * math.sin(2 * math.pi * k / segs + off), z0 + h)
+          for k in range(segs)]
+    for k in range(segs):
+        j = (k + 1) % segs
+        put(mats[k % 2], [lo[k], lo[j], hi[j], hi[k]], [[0, 1, 2, 3]])
+    put(mats[0], hi, [list(range(segs))])
+    put(mats[0], lo[::-1], [list(range(segs))])
+
+
+def crown_lantern(cx, cy, z):
+    """Open gold crown-lantern on a helm (v03): collar, 8 posts round a glowing core, a crown of 8 points
+    leaning outward, gold needle with a small sun. Fantasy accent, kills the 'real cathedral' read."""
+    ring('zloto', (cx, cy, z - 0.1), 0.9, 1.75, 0.5, segs=16)
+    cyl('zloto_swiatlo', (cx, cy, z + 1.9), 0.62, 3.2, segs=12)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        box('zloto', (cx + 1.35 * math.cos(a), cy + 1.35 * math.sin(a), z + 1.9), (0.28, 0.28, 3.4),
+            rot=(0, 0, a))
+    ring('zloto', (cx, cy, z + 3.5), 1.1, 1.85, 0.45, segs=16)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + math.pi / 8
+        L = 2.3 if k % 2 == 0 else 1.5
+        with frame(xform((cx + 1.55 * math.cos(a), cy + 1.55 * math.sin(a), z + 3.9), (0, 0, a))):
+            with frame(xform((0, 0, 0), (0, -0.3, 0))):
+                bm = bmesh.new()
+                vs = [bm.verts.new((x, y, zz)) for (x, zz) in ((-0.42, 0), (0.0, L), (0.42, 0)) for y in (-0.12, 0.12)]
+                for f in ((0, 2, 4), (1, 5, 3), (0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 1, 0)):
+                    bm.faces.new([vs[i] for i in f])
+                put_bm('zloto', bm)
+    cyl('zloto', (cx, cy, z + 5.2), 0.5, 2.6, segs=6, r2=0.1)
+    sun('zloto', 'zloto', (cx, cy, z + 7.0), (math.pi / 2, 0, 0), r=0.55, rays=8, ray_len=0.8, t=0.22,
+        core='zloto_swiatlo', segs=12)
+
+
 # ================================================================================================ VARIANT A
 def build_A():
     global PAVE_Y1, PORTAL_Y
@@ -945,7 +1016,7 @@ def build_A():
             poly = [(y0, NAVE_TOP)] + arch_pts((y0 + y1) / 2, F + 8.0, hw, 0.5, 6) + [(y1, NAVE_TOP)]
             slab('mur', poly, 'yz', min(xa, xb), max(xa, xb))
             # arch moulding on both faces
-            for face in (xa, xb):
+            for face in (xa,):
                 pts = arch_pts((y0 + y1) / 2, F + 8.0, hw - 0.5, 0.5, 6)
                 ribbon('mur_jasny', [(face + sx * (0.12 if face == xb else -0.12), y, z) for y, z in pts], 0.6,
                        up=(1, 0, 0), thick=0.3)
@@ -956,12 +1027,13 @@ def build_A():
                 masonry(-hw + 0.3, hw - 0.3, F + 15.0, NAVE_TOP - 1.2, 7, excl=[(-1.9, 1.9, F + 15.3, F + 23.4)])
             with frame(wall_M(xa, yc, -sx, 0)):
                 lancet(0, F + 16.0, 1.25, F + 21.0, inner=True)
-            beam((sx * (ARC_X - 0.8), yc, F + 19.5), (-sx * 0.22, 0.12, -1.0), 2.0, 16)
+            if (sx < 0 and y0 in (0.0, 12.0)) or (sx > 0 and y0 in (6.0, 18.0)):
+                beam((sx * (ARC_X - 0.8), yc, F + 20.0), (-sx * 1.0, 0.3, -0.3), 2.0, 11)
         # string course + cornice of the clerestory, corbels
         box('mur_jasny', (sx * ARC_X, (Y0 + Y1) / 2, NAVE_TOP - 0.2), (1.6, Y1 - Y0, 0.5))
         box('mur_jasny', (sx * (ARC_X + 0.55), (Y0 + Y1) / 2, F + 15.2), (0.3, Y1 - Y0, 0.35))
-        for k in range(24):
-            box('mur_ciemny', (sx * (ARC_X + 0.65), Y0 + 0.75 + k * 1.5, NAVE_TOP - 0.75), (0.4, 0.5, 0.6))
+        for k in range(12):
+            box('mur_ciemny', (sx * (ARC_X + 0.65), Y0 + 1.5 + k * 3.0, NAVE_TOP - 0.75), (0.4, 0.6, 0.6))
     # columns with bases and capitals, half-columns at the ends
     section('in_kolumny')
     for sx in (-1, 1):
@@ -1018,8 +1090,8 @@ def build_A():
             # flying arch: quarter-arch underside from the pier to the clerestory wall
             xw, xp = ARC_X + 0.5, AX_OUT + 0.4
             pts = [(xw, F + 24.6), (xp, F + 19.4), (xp, F + 15.4)]
-            for k in range(1, 8):
-                t = math.pi / 2 * (1 - k / 8)
+            for k in range(1, 4):
+                t = math.pi / 2 * (1 - k / 4)
                 pts.append((xw + (xp - xw) * math.sin(t), F + 15.4 + 5.6 * math.cos(t)))
             pts.append((xw, F + 21.0))
             if sx < 0:
@@ -1171,7 +1243,7 @@ def build_A():
     # rose window (outside: stone tracery over gold rays on blue; inside: glass only)
     RZ = F + 21.6
     with frame(xform((0, YF, RZ), (math.pi / 2, 0, 0))):
-        cyl('szklo_blekit', (0, 0, 0.05), 4.45, 0.2, segs=24)
+        cyl('szklo_blekit', (0, 0, 0.05), 4.45, 0.2, segs=32)
         for k in range(16):
             a = 2 * math.pi * k / 16
             L = 4.3 if k % 2 == 0 else 3.2
@@ -1187,21 +1259,21 @@ def build_A():
         for k in range(16):
             a = 2 * math.pi * (k + 0.5) / 16
             box('mur_jasny', (2.85 * math.cos(a), 2.85 * math.sin(a), 0.35), (3.2, 0.26, 0.4), rot=(0, 0, a))
-        ring('mur_jasny', (0, 0, 0.0), 4.4, 5.3, 0.75, segs=24)
-        ring('mur', (0, 0, 0.0), 5.3, 5.8, 0.45, segs=24)
+        ring('mur_jasny', (0, 0, 0.0), 4.4, 5.3, 0.75, segs=32)
+        ring('mur', (0, 0, 0.0), 5.3, 5.8, 0.45, segs=32)
         ring('mur_jasny', (0, 0, 0.0), 2.6, 2.85, 0.5, segs=20)
         ring('mur_jasny', (0, 0, 0.0), 1.05, 1.35, 0.55, segs=14)
         cyl('zloto_swiatlo', (0, 0, 0.2), 1.05, 0.3, segs=14)
-        for k in range(16):
-            a = 2 * math.pi * k / 16
+        for k in range(8):
+            a = 2 * math.pi * k / 8
             cyl('mur_jasny', (5.55 * math.cos(a), 5.55 * math.sin(a), 0.35), 0.38, 0.4, segs=6)
-        cyl('szklo_blekit', (0, 0, -1.6 - 0.1), 4.6, 0.12, segs=24)
+        cyl('szklo_blekit', (0, 0, -1.6 - 0.1), 4.6, 0.12, segs=32)
         for k in range(16):
             a = 2 * math.pi * k / 16
             L = 4.3 if k % 2 == 0 else 3.2
             box('szklo_zloto', (math.cos(a) * L / 2, math.sin(a) * L / 2, -1.6 - 0.2), (L, 0.5, 0.08), rot=(0, 0, a))
         cyl('zloto_swiatlo', (0, 0, -1.6 - 0.22), 1.1, 0.1, segs=14)
-    beam((0, Y0 + 0.5, RZ - 0.5), (0, 1.0, -0.36), 6.5, 34)
+    beam((0, Y0 + 0.5, RZ - 0.3), (0, 1.0, -0.17), 5.0, 26)
     # row of small lancets under the gable, sun finial on the apex
     with frame(wall_M(0, YF, 0, -1)):
         for k in range(5):
@@ -1212,7 +1284,6 @@ def build_A():
     sun('zloto', 'zloto', (0, YF + 0.4, RIDGE + 4.0), (math.pi / 2, 0, 0), r=1.25, rays=16, ray_len=1.4, t=0.35,
         core='zloto_swiatlo', segs=16)
     LIGHTS_OUT.append(((0.0, YF - 3.0, F + 6.0), (255, 186, 110), 18, 1.8, 'portal'))
-    LIGHTS_OUT.append(((0.0, YF - 4.0, RZ), (255, 190, 120), 18, 1.0, 'rose window glow (outside)'))
 
     # ---------------------------------------------------------------- west towers
     section('wieze')
@@ -1220,7 +1291,21 @@ def build_A():
         cx, cy, hw = sx * 15.0, -10.0, 4.0
         box('cokol', (cx, cy, (COURT - 0.6 + F + 1.2) / 2), (2 * hw + 0.8, 2 * hw + 0.8, F + 1.8 - COURT), bevel=0.1)
         box('mur', (cx, cy, (F + F + 42.0) / 2 + 0.6), (2 * hw, 2 * hw, 42.0))
-        box('sadza', (cx, cy, F + 1.9), (2 * hw + 0.06, 2 * hw + 0.06, 1.2))
+        # soot at the tower foot (v03): deep band, softer band, streaks up to ~COURT + 8
+        box('sadza_ciemna', (cx, cy, COURT + 1.6), (2 * hw + 0.08, 2 * hw + 0.08, 1.6))
+        box('sadza', (cx, cy, COURT + 3.2), (2 * hw + 0.05, 2 * hw + 0.05, 1.6))
+        for ex in (-1, 1):
+            for ey in (-1, 1):
+                box('sadza_ciemna', (cx + ex * hw, cy + ey * hw, COURT + 1.6), (2.48, 2.48, 1.6))
+                box('sadza', (cx + ex * hw, cy + ey * hw, COURT + 3.2), (2.45, 2.45, 1.6))
+        for (nx, ny) in ((0, -1), (sx, 0), (0, 1), (-sx, 0)):
+            for k in range(2):
+                u = rng.uniform(-2.4, 2.4)
+                L = rng.uniform(2.0, 4.0)
+                w = rng.uniform(0.4, 0.9)
+                px = cx + (nx * (hw + 0.04) if nx else u)
+                py = cy + (ny * (hw + 0.04) if ny else u)
+                box('sadza', (px, py, COURT + 4.0 + L / 2), (w if not nx else 0.08, w if not ny else 0.08, L))
         for zc in (F + 14.0, F + 30.0):
             box('mur_jasny', (cx, cy, zc), (2 * hw + 0.6, 2 * hw + 0.6, 0.6), bevel=0.08)
         # corner buttresses stepping in, light quoins on their outer edges
@@ -1236,7 +1321,7 @@ def build_A():
                 while zq < F + 41.0:
                     w = 2.4 if zq < F + 14 else (1.9 if zq < F + 30 else 1.4)
                     box('mur_jasny', (px + ex * 0.08, py + ey * 0.08, zq + 0.55), (w + 0.04, w + 0.04, 1.1))
-                    zq += 2.4
+                    zq += 4.8
         for (nx, ny) in ((0, -1), (sx, 0), (0, 1), (-sx, 0)):
             fx, fy = cx + nx * hw, cy + ny * hw
             ex = [(-4, -2.6, F, F + 14.2), (2.6, 4, F, F + 14.2), (-4, -2.2, F + 14, F + 30.3), (2.2, 4, F + 14, F + 30.3),
@@ -1264,8 +1349,8 @@ def build_A():
                     ribbon('mur_jasny', [(x, -0.2, z) for x, z in [(u - 1.15, F + 31.5)] +
                                          arch_pts(u, F + 37.6, 1.15) + [(u + 1.15, F + 31.5)]], 0.4, up=(0, -1, 0),
                            thick=0.4)
-                    for kz in range(5):
-                        box('drewno', (u, -0.12, F + 32.3 + kz * 1.15), (1.8, 0.14, 0.3), rot=(0.5, 0, 0))
+                    for kz in range(3):
+                        box('drewno', (u, -0.12, F + 32.6 + kz * 1.7), (1.8, 0.14, 0.4), rot=(0.5, 0, 0))
                 box('mur_jasny', (0, -0.3, F + 31.3), (6.8, 0.7, 0.4))
         # inner and back faces: same belfry openings (seen from the city)
         for (nx, ny) in ((0, 1), (-sx, 0)):
@@ -1273,8 +1358,6 @@ def build_A():
             with frame(wall_M(fx, fy, nx, ny)):
                 for u in (-1.45, 1.45):
                     slab('wneka', lancet_poly(u, F + 31.5, 0.95, F + 37.6), 'xz', -0.06, 0.3)
-                    for kz in range(5):
-                        box('drewno', (u, -0.12, F + 32.3 + kz * 1.15), (1.8, 0.14, 0.3), rot=(0.5, 0, 0))
         # banner on the tower front: dark blue with a gold sun
         bx, by = cx, cy - hw - 0.15
         box('zelazo', (bx, by - 0.3, F + 12.6), (4.0, 0.2, 0.2))
@@ -1287,8 +1370,8 @@ def build_A():
         box('mur_jasny', (cx, cy, F + 43.0), (2 * hw + 1.6, 2 * hw + 1.6, 0.8), bevel=0.1)
         box('mur_ciemny', (cx, cy, F + 42.45), (2 * hw + 1.0, 2 * hw + 1.0, 0.3))
         for (nx, ny) in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-            for k in range(6):
-                u = -2.9 + k * 1.16
+            for k in range(3):
+                u = -2.9 + k * 2.9
                 px = cx + (nx * (hw + 0.5) if nx else u)
                 py = cy + (ny * (hw + 0.5) if ny else u)
                 box('mur_jasny', (px, py, F + 44.0), (0.32, 0.32, 1.2))
@@ -1299,8 +1382,9 @@ def build_A():
                 pinnacle(cx + ex * (hw + 0.3), cy + ey * (hw + 0.3), F + 43.4, w=1.3, h_shaft=2.6, h_spire=5.0)
         # copper spire with lucarnes, bands and a gold sun-star finial
         z0 = F + 43.4
-        spire_oct(cx, cy, z0, 3.7, 27.5)
-        for zb, rb in ((z0 + 9.0, 2.5), (z0 + 17.5, 1.38)):
+        HZ = 19.5
+        spire_frustum(cx, cy, z0, 3.7, 1.15, HZ)
+        for zb, rb in ((z0 + 9.0, 2.5), (z0 + 16.0, 1.6)):
             cyl('zloto', (cx, cy, zb), rb, 0.35, segs=8, r2=rb * 0.97, rot=(0, 0, math.pi / 8))
         for (nx, ny) in ((0, -1), (0, 1), (-1, 0), (1, 0)):
             lx, ly = cx + nx * 2.55, cy + ny * 2.55
@@ -1309,10 +1393,7 @@ def build_A():
                 box('miedz', (0, 0, 0), (1.5, 1.6, 2.4))
                 slab('miedz_ciemna', [(-1.0, 1.1), (1.0, 1.1), (0, 2.4)], 'xz', -0.9, 0.9)
                 slab('szklo_zloto', lancet_poly(0, -0.8, 0.35, 0.3), 'xz', -0.86, -0.7)
-        cyl('zloto', (cx, cy, z0 + 27.8), 0.14, 1.6, segs=6)
-        rock('zloto', (cx, cy, z0 + 28.3), (0.4, 0.4, 0.4), sub=1, amp=0.0, rot=(0, 0, 0))
-        sun('zloto', 'zloto', (cx, cy, z0 + 29.6), (math.pi / 2, 0, 0), r=0.5, rays=8, ray_len=1.0, t=0.22,
-            core='zloto_swiatlo', segs=8)
+        crown_lantern(cx, cy, z0 + HZ)
         for k in range(3):
             rock('mech', (cx + sx * hw * rng.uniform(-1, 1), cy - hw - 0.3, COURT + 0.1), (1.0, 0.5, 0.35), sub=1, amp=0.3)
 
@@ -1323,17 +1404,17 @@ def build_A():
     chandelier(0, 17.5, F + 15.0, top=F + 25.3)
     section('in_swiece')
     for sx in (-1, 1):
-        for y in (6.0, 18.0):
+        for y in (12.0,):
             # candle rack against the aisle wall
             box('zelazo', (sx * 10.2, y, F + 1.6), (1.0, 3.2, 0.2))
             for leg in (-1.4, 1.4):
                 box('zelazo', (sx * 10.2, y + leg, F + 0.8), (0.15, 0.15, 1.6))
             box('zelazo', (sx * 10.55, y, F + 2.3), (0.3, 3.2, 0.2))
-            for k in range(7):
-                candle(sx * (10.0 + 0.3 * (k % 2)), y - 1.3 + 0.43 * k, F + 1.7 + (0.7 if k % 2 else 0), 0.3 + 0.2 * (k % 3), 0.1)
+            for k in range(4):
+                candle(sx * (10.0 + 0.3 * (k % 2)), y - 1.2 + 0.8 * k, F + 1.7 + (0.7 if k % 2 else 0), 0.3 + 0.2 * (k % 3), 0.1)
     section('in_choragwie')
     for sx in (-1, 1):
-        for y in BAYS[1:-1]:
+        for y in (0.0, 12.0, 24.0):
             x = sx * (ARC_X - 0.85)
             box('zelazo', (x, y, F + 20.1), (0.25, 2.0, 0.2))
             slab('tkanina', [(y - 0.8, F + 20.0), (y + 0.8, F + 20.0), (y + 0.8, F + 14.3), (y, F + 13.4), (y - 0.8, F + 14.3)],
@@ -1796,7 +1877,14 @@ def make_obj(name, m, vf):
 
 
 tris, total = {}, 0
+TERRAIN = []
 for m, vf in GEO.items():
+    if m.startswith('teren_'):
+        ob = make_obj('teren_' + m, m, vf)
+        col_exp.objects.unlink(ob)
+        col_ren.objects.link(ob)
+        TERRAIN.append(ob)
+        continue
     nm = ('%s__%s' % (m, RBX[m])) if m.startswith('dach_') else ('swiatynia_%s__%s' % (m, RBX[m]))
     ob = make_obj(nm, m, vf)
     n = sum(len(p.vertices) - 2 for p in ob.data.polygons)
@@ -1804,10 +1892,14 @@ for m, vf in GEO.items():
     total += n
 ALL = list(col_exp.objects)
 inner = sum(v for k, v in SEC_TRIS.items() if k.startswith('in_'))
+beam_z = [v.z for v in GEO.get('smuga', [[]])[0]]
+if beam_z:
+    print('BEAM min z', round(min(beam_z), 2), 'floor+14 =', FLOOR + 14)
 print('TRIS total', total, 'interior(in_*)', inner)
 print('SECTIONS', {k: v for k, v in sorted(SEC_TRIS.items(), key=lambda kv: -kv[1])})
 for k, v in sorted(tris.items(), key=lambda kv: -kv[1]):
     print('  %-40s %6d' % (k, v))
+print('SECMAT', sorted(SEC_MAT.items(), key=lambda kv: -kv[1])[:40])
 print('OBJECTS', len(ALL))
 print('LIGHTS_IN', len(LIGHTS_IN), 'LIGHTS_OUT', len(LIGHTS_OUT))
 for L in LIGHTS_IN + LIGHTS_OUT:
