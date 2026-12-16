@@ -7479,6 +7479,9 @@ do
 				"path.guardian.defender.L100.guardian.ehp",
 				"path.standard.commander.L100.r6.standard",
 				"R.meadows.eliteEncounter.meadows_burrow.goblinScout.13.Mage",
+				-- drzewka 2.0 (2026-12-16): no stat passives up to row 12, so the with-nodes row equals the no-nodes row
+				"R.meadows.nodes.eliteEncounter.meadows_burrow.goblinScout.13.Mage@destroyer.destroyerExp",
+				"R.meadows.nodes.eliteEncounter.meadows_burrow.goblinScout.13.Mage@arcanist.arcanistBoss",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.31.trio",
 				"R.duskwood.elite2.duskwood_barrow.ghoul.38.trio",
 				"R.frostpeak.eliteEncounter.frostpeak_grotto.yeti.71.Mage",
