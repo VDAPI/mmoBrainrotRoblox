@@ -7423,3 +7423,6 @@
   `firstSpring` na 99 bez celu „poziom 100”, poziom 100 = osobny `endAndBeginning` (tytuł Strażnik Wiosny, bez EXP).
 - 2026-12-15 Q-fabula: Ilvar = `miniboss` w 3 fazach (66% / 33% HP, tarcza ze strażników), rytuał dopiero po jego upadku
   (`after`); frostpeak 72 → 70 (model bazowy S94 czyta stary poziom: `LEGACY_LEVEL` w tests/Balance).
+- 2026-12-16 Q-integracja (scalenie 6 gałęzi questów): `QuestBudget.TARGET` = zlecenia 12% / fabuła 14% / poboczne 8% /
+  bossowie 2% (razem 36%; boss i zlecenia z SPOJNE §1 zostają balansiście), `MONSTER_EXP_MUL` przeliczone; opcja
+  „Pełne prowadzenie questa” w zakładce Ogólne ustawień (domyślny zasięg prowadnicy 20 poz.).

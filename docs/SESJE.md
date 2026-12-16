@@ -17307,3 +17307,13 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
 - Do zrobienia: okno gniazd Ciernia (teraz tylko wygląd broni), jaskinie (crypt, barrow, mineDepths, wyvernLair,
   glacier, iceGrotto, frozenHold) wciąż „jaskinia + elity”, faza „posągu” Ilvara = tarcza + rytuał; zapisane w trakcie
   przepisanych questów zachowują postęp po indeksach celów.
+
+## Q-integracja (2026-12-16)
+- Scalone na main: q/znaczniki, q/cele, q/dziennik, q/dialogi, q/poboczne, q/fabula. Konflikty semantyczne:
+  `Logic/StoryGuide.pick(…, here, sideTarget, full)` (łuki poboczne z main + pełne prowadzenie), `StoryGuideController`
+  (publish StoryGuideState + toast strefy), `Hud/Minimap` (odświeżanie zbioru + `NpcMarkState.Kinds`), `GameMenu` /
+  `Data/SettingsTabs` (`questGuideFull` w zakładce Ogólne), `Hud/QuestTracker` (nowy tracker Q-cele z wpisem
+  oczekiwania fabuły z main: % brakującego EXP, pasek, „prowadzi do”), `TrackerFold` (`events` + `extras`),
+  `QuestDialog` (panel Q-dialogi, dźwięk `success`), `QuestBudget` / `tests/Balance` / `questbudget.spec` /
+  `QuestBudgetGen.AUDIT` (suma TARGET 0,36), `ALLOWED_1_20_DIFFS` z `quest_budget allowed` (3 nowe, 16 zmienionych,
+  3 martwe). Klucz `quest.foe.nestMother` rozdzielony: harpia fabuły = `quest.foe.harpyNestMother`.
