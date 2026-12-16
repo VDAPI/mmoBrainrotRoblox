@@ -13914,4 +13914,8 @@ return {
 	["fish.shoal.start"] = "Ławica: {place} ({map}), {minutes} min.",
 	["admin.fish.shoal"] = "Ławica wystartowała.",
 	["admin.fish.noShoal"] = "Na tym serwerze nie ma łowisk.",
+	-- R01 znaczniki
+	["menu.questGuideFull"] = "Pełne prowadzenie questa",
+	["menu.questGuideFull.info"] = "Strzałka nad głową i ślad na ziemi także na wyższych poziomach (domyślnie tylko do 20.). Wyłączone: tylko romb celu z odległością.",
+	["quest.zone.enter"] = "Jesteś w strefie: {what}",
 }

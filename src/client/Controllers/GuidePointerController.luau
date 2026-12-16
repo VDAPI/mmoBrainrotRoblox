@@ -8,14 +8,28 @@
 -- their own. Drawn here: a live monster of the tutorial's hunt (a bobbing diamond with the distance over it, always on
 -- top) and the arrow at the screen's edge while the trail's goal or that monster is off screen (behind the camera: at
 -- the bottom). Everything is client-only and placed every frame from the character of now.
+-- R01 znaczniki (owner 2026-12-15, docs/zespol/questy/R01/znaczniki.md P4): the LED quest's target ("Prowadź",
+-- QuestTrack.Target) gets the bobbing diamond with its distance in metres at EVERY level (not only up to
+-- guideMaxLevel), in the quest gold (UiPalette.mark.story), with the screen-edge arrow while it is off screen; a target
+-- on another map puts it over the way out (Logic/MapRoute). It rests while the player stands in the led quest's hunting
+-- zone (UI/QuestZoneState) and once the target is reached. The trail on the ground stays the story guide's (up to
+-- guideMaxLevel, after it only with the setting `questGuideFull`, StoryGuideController) or the player's own "Go to".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuidePointer = require(ReplicatedStorage.Shared.Logic.GuidePointer)
+local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
+local MapSketch = require(script.Parent.Parent.UI.MapSketch)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
+local QuestZone = require(ReplicatedStorage.Shared.Logic.QuestZone)
+local QuestZoneState = require(script.Parent.Parent.UI.QuestZoneState)
+local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 
@@ -37,6 +51,7 @@ export type Spec = {
 
 local GOLD = Color3.fromHex("#FFB35C") -- the trail's warm lamp light (NavController)
 local GLOW = Color3.fromHex("#FFE2B0")
+local QUEST_GOLD = Theme.Mark.Story -- R01 znaczniki: the one quest gold (the diamond and its edge arrow)
 local MARKER_HEIGHT = 7 -- studs over the target's ground
 local EDGE = 64 -- px of the screen-edge arrow
 local EDGE_MARGIN = 56 -- px from the screen's edge
@@ -97,7 +112,7 @@ local function ensure(): Folder
 	diamond.Position = UDim2.new(0.5, 0, 0, 24)
 	diamond.Size = UDim2.fromOffset(30, 30)
 	diamond.Rotation = 45
-	diamond.BackgroundColor3 = GOLD
+	diamond.BackgroundColor3 = QUEST_GOLD
 	diamond.BorderSizePixel = 0
 	diamond.Parent = gui
 	local stroke = Instance.new("UIStroke")
@@ -162,6 +177,7 @@ local function ensureScreen(): Frame?
 	corner.CornerRadius = UDim.new(0.5, 0)
 	corner.Parent = frame
 	local ring = Instance.new("UIStroke")
+	ring.Name = "Ring"
 	ring.Color = GOLD
 	ring.Thickness = 2
 	ring.Parent = frame
@@ -203,10 +219,14 @@ local function rootPart(): BasePart?
 end
 
 -- The arrow at the screen's edge for a world point (hidden while the point is on screen).
-local function edgeArrow(camera: Camera, at: Vector3)
+local function edgeArrow(camera: Camera, at: Vector3, color: Color3?)
 	local edge = ensureScreen()
 	if not edge then
 		return
+	end
+	local ring = edge:FindFirstChild("Ring") :: UIStroke?
+	if ring then
+		ring.Color = color or GOLD
 	end
 	local view = camera.ViewportSize
 	local projected = camera:WorldToViewportPoint(at)
@@ -229,6 +249,130 @@ local function lead(): Spec?
 		end
 	end
 	return best
+end
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+-- Ground height under (x, z): a ray down `length` studs from `topY`.
+local function groundY(x: number, z: number, topY: number, length: number): number?
+	local ignore: { Instance } = {}
+	if folder then
+		table.insert(ignore, folder)
+	end
+	if player.Character then
+		table.insert(ignore, player.Character)
+	end
+	local monsters = Workspace:FindFirstChild("Monsters")
+	if monsters then
+		table.insert(ignore, monsters)
+	end
+	rayParams.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(Vector3.new(x, topY, z), Vector3.new(0, -length, 0), rayParams)
+	return if hit then hit.Position.Y else nil
+end
+
+-- R01 znaczniki: the world point of a map-relative quest target from here (an NPC's streamed model, else its data; a
+-- target on another map: the way out on the route), with its reach radius; nil when there is none.
+local function resolve(spec: Spec, from: Vector3): (Vector3?, number)
+	local mapId = State.Get({ "character", "location", "map" })
+	local here = Maps.get(if type(mapId) == "string" then mapId else "")
+	if not here or not spec.map then
+		return nil, 0
+	end
+	local offset = Vector3.new(here.offset.x, here.offset.y, here.offset.z)
+	if spec.map ~= here.id then
+		local exit = MapRoute.nextExit(here.id, spec.map, MapSketch.isBuilt)
+		if not exit then
+			return nil, 0
+		end
+		local y = groundY(offset.X + exit.x, offset.Z + exit.z, from.Y + 80, 300) or from.Y
+		return Vector3.new(offset.X + exit.x, y, offset.Z + exit.z), GuidePointer.REACH.place
+	end
+	if spec.npc then
+		local world = Workspace:FindFirstChild("World")
+		local npcs = world and world:FindFirstChild("Npcs")
+		local npcModel = npcs and npcs:FindFirstChild(spec.npc)
+		if npcModel and npcModel:IsA("Model") then
+			return npcModel:GetPivot().Position, GuidePointer.REACH.npc
+		end
+		local def = Npcs.get(spec.npc)
+		if def and def.map == here.id then
+			local x, z = offset.X + def.position.x, offset.Z + def.position.z
+			return Vector3.new(x, groundY(x, z, from.Y + 80, 300) or from.Y, z), GuidePointer.REACH.npc
+		end
+	end
+	if spec.x and spec.z then
+		local x, z = offset.X + spec.x, offset.Z + spec.z
+		return Vector3.new(x, groundY(x, z, from.Y + 80, 300) or from.Y, z), GuidePointer.REACH.place
+	end
+	return nil, 0
+end
+
+-- The quest diamond's target now: the tutorial's place while it leads, else the led quest's (shown in the tracker).
+local function questSpec(): Spec?
+	local tutorial = specs.tutorial
+	if tutorial and not tutorial.model then
+		return tutorial
+	end
+	if Fusion.peek(QuestTrack.Tracked) ~= true then
+		return nil
+	end
+	local target = Fusion.peek(QuestTrack.Target)
+	if not target or (target.x == nil and target.npc == nil) then
+		return nil
+	end
+	return { map = target.map, x = target.x, z = target.z, npc = target.npc }
+end
+
+local RESOLVE_EVERY = 0.25 -- seconds between two resolutions of a place (raycasts); a streamed NPC follows every frame
+local resolvedKey = ""
+local resolvedAt = -math.huge
+local resolvedGoal: Vector3? = nil
+local resolvedReach = 0
+
+-- The diamond over the led quest's target with its distance and the edge arrow; false when it does not show.
+local function questDiamond(root: BasePart, camera: Camera, now: number): boolean
+	local spec = questSpec()
+	if not spec then
+		return false
+	end
+	local map = State.Get({ "character", "location", "map" })
+	local x, z = nil :: number?, nil :: number?
+	local here = Maps.get(if type(map) == "string" then map else "")
+	if here then
+		x, z = root.Position.X - here.offset.x, root.Position.Z - here.offset.z
+	end
+	if QuestZone.inside(Fusion.peek(QuestZoneState.Zone), if type(map) == "string" then map else nil, x, z) then
+		return false -- in the hunting zone the diamond rests (the minimap outlines the zone)
+	end
+	local key = `{spec.map}|{spec.npc}|{spec.x}|{spec.z}|{map}`
+	if key ~= resolvedKey or spec.npc ~= nil or now - resolvedAt >= RESOLVE_EVERY then
+		resolvedKey, resolvedAt = key, now
+		resolvedGoal, resolvedReach = resolve(spec, root.Position)
+	end
+	local goal = resolvedGoal
+	if not goal then
+		return false
+	end
+	local distance = GuidePointer.flat(root.Position.X, root.Position.Z, goal.X, goal.Z)
+	if GuidePointer.reached(distance, resolvedReach) then
+		return false
+	end
+	ensure()
+	shown = true
+	local marker = markerPart :: BasePart
+	local markerAt = goal + Vector3.new(0, MARKER_HEIGHT + GuidePointer.bob(now, 0.6, 1.8), 0)
+	marker.CFrame = CFrame.new(markerAt)
+	local gui = markerGui :: BillboardGui
+	gui.Enabled = true
+	local label = distanceLabel :: TextLabel
+	local text = Text.now("guide.distance", { n = GuidePointer.meters(distance) })
+	if label.Text ~= text then
+		label.Text = text
+	end
+	edgeArrow(camera, markerAt, QUEST_GOLD)
+	return true
 end
 
 local function render()
@@ -261,7 +405,11 @@ local function render()
 		if label.Text ~= text then
 			label.Text = text
 		end
-		edgeArrow(camera, markerAt)
+		edgeArrow(camera, markerAt, QUEST_GOLD)
+		return
+	end
+	-- R01 znaczniki: the led quest's diamond at every level
+	if questDiamond(root, camera, now) then
 		return
 	end
 	-- the trail's goal (NavController): only the arrow at the screen's edge

@@ -84,6 +84,7 @@ function AccountSchema.accountTemplate(): AccountData
 			mapCloseOnWalk = true,
 			mapHide = {}, -- owner 2026-10-20: hidden world map symbol categories (Logic/MapMarkers; reconcile)
 			barks = true, -- S101b: NPC comments during quests (reconcile adds it to old accounts)
+			questGuideFull = false, -- R01 znaczniki: full guidance past the story guide's level (reconcile)
 			robloxAvatar = false, -- S132: "Show my Roblox avatar" (reconcile adds it to old accounts)
 			whispers = "all", -- S133: whispers from everyone or only friends and guild mates (reconcile)
 			tradeFrom = "all", -- audit 2026-12-15 (handel P6): trade invitations from all / friends and guild / none

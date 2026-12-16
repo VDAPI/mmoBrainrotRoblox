@@ -13916,4 +13916,8 @@ return {
 	["fish.shoal.start"] = "Shoal: {place} ({map}), {minutes} min.",
 	["admin.fish.shoal"] = "A shoal started.",
 	["admin.fish.noShoal"] = "This server has no fishing spots.",
+	-- R01 znaczniki
+	["menu.questGuideFull"] = "Full quest guidance",
+	["menu.questGuideFull.info"] = "The arrow over your head and the trail on the ground at higher levels too (by default only up to 20). Off: only the target diamond with its distance.",
+	["quest.zone.enter"] = "You are in the zone: {what}",
 }

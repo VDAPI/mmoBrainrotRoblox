@@ -7392,3 +7392,7 @@
 - Teksty opisują kod tam, gdzie różni się od PROJEKT: Samotny Wilk 50 st. (było „15 st.”), Władca Łowów wzmacnia
   Oznaczenie sokoła (6 → 21%), nie Znak Łowcy; Pieczęć Trofeum działa sama po Elicie, nic nie zużywa; Wypatrzenie
   pokazuje Elity, Elity II i bossów; Utrapienie i Gwizd tylko na graczy; wada Jednego Strzału obejmuje też ataki.
+- 2026-12-15 Q-znaczniki (audyt R01 znaczniki): kształt znacznika nad NPC = rodzaj (fabuła złota tarcza, poboczne
+  bursztynowe koło, powtarzalne błękitny żeton), stan = wypełnienie („?” do oddania zielone `mark.ready`, w toku pusty
+  szary kontur); fabuła nie szarzeje. Romb celu prowadzonego questa na każdym poziomie; strzałka i ślad po 15. poz.
+  tylko z ustawieniem `questGuideFull` (domyślnie wył.). NPC fabularny bez questa nie jest „!” na mapie.

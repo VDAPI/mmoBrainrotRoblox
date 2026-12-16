@@ -20,6 +20,7 @@ local TABS: { Tab } = {
 		settings = {
 			"minimapRotate",
 			"mapCloseOnWalk",
+			"questGuideFull",
 			"petRing",
 			"hud",
 			"lootHideBelow",
