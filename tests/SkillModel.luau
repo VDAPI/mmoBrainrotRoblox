@@ -67,6 +67,17 @@ local Hunt: any = {
 	Snare = require("../src/shared/Logic/Snare"),
 	-- S145: the Cleric's schools (one table with the Hunter's rules: the file is at the limit of 200 locals)
 	Faith = require("../src/shared/Logic/Faith"),
+	-- Hunter A P8 (lowca/A/PROJEKT.md, Data/HunterRules): the pure rules of the Drzewka 2.0 Hunter's mechanics
+	Rules = require("../src/shared/Data/HunterRules"),
+	Focus = require("../src/shared/Logic/HunterFocus"),
+	Momentum = require("../src/shared/Logic/HunterMomentum"),
+	Marks = require("../src/shared/Logic/HunterMarksman"),
+	Venom = require("../src/shared/Logic/HunterVenom"),
+	SnareA = require("../src/shared/Logic/HunterSnare"),
+	Falcon = require("../src/shared/Logic/Falcon"),
+	Scout = require("../src/shared/Logic/HunterScout"),
+	Trophies = require("../src/shared/Logic/Trophies"),
+	A = {}, -- the model's Hunter A functions (section "Hunter A (P8)")
 }
 local Burn = require("../src/shared/Logic/Burn")
 local Chill = require("../src/shared/Logic/Chill")
@@ -157,6 +168,20 @@ SkillModel.ASSUMPTIONS = {
 	-- potion whenever the pool falls below 30 % gives near-unlimited energy (1.5 s interval up to 20) and moved Warrior /
 	-- Hunter R1 by +12 to +40 % (DECYZJE S158); without potions the same fights lose 25-36 %.
 	energyPotionRate = 8 - Stats.Formula.energyRegenBase * Stats.Formula.energyRegenCombatMul,
+	-- Hunter A P8 (the Drzewka 2.0 Hunter, section "Hunter A (P8)"): measurement assumptions of its rules
+	hunterA = {
+		-- Killing Field: the share of the time the hunter stands inside a live ring of its snares (the ring is 12 studs
+		-- around the snare point, the hunter shoots from up to 30): about three quarters
+		ringInside = 0.75,
+		-- Killing Field: the share of a standing group that walks into a grown-back snare again: none (the dummies
+		-- stand where the first snare held them; a ring catches a pack once, when it comes)
+		ringRecatch = 0,
+		-- the Skirmisher arrives at a fight with full Momentum (the walk to the group charges it; HunterMomentum.step
+		-- needs 40 studs of straight movement): the first shot of a fight is a full-Momentum shot
+		momentumAtPull = true,
+		-- Patience: the Mark on the selected target lasts to its death (a fight's length)
+		patienceSeconds = 1e6,
+	},
 }
 local A = SkillModel.ASSUMPTIONS
 
@@ -1666,10 +1691,13 @@ function SkillModel.builds(classId: string): { Build }
 	local spec = SkillModel.BASE[classId]
 	local nodes: { { any } } = {}
 	local inBase: { [string]: boolean } = {}
-	for i, path in Paths.pathsOf(classId) do
-		-- Drzewka 2.0 (a TreeDef class, Hunter A P6a): one direction only (the others are closed), the first node of
-		-- each of its first rows (a diamond holds one)
-		local tree = Paths.treeOf(classId) ~= nil
+	-- Drzewka 2.0 (a TreeDef class, Hunter A P6a): one direction only (the others are closed), the first node of each
+	-- of its first rows (a diamond holds one). Hunter A P8: the Hunter's base has no node: its trunk's first node is a
+	-- direction's rule (Focus, Venom Tips, the falcon), so a base with one direction's node would measure the other two
+	-- against it; the class base is the character before the direction
+	local tree = Paths.treeOf(classId) ~= nil
+	local paths = if tree and classId == "Hunter" then {} else Paths.pathsOf(classId)
+	for i, path in paths do
 		if tree and i > 1 then
 			break
 		end
@@ -1834,12 +1862,15 @@ function SkillModel.barOf(sp: any): { [string]: boolean }?
 	local order = if ref and ref.bar then ref.bar else SkillModel.rankOrder(build, sp.character.barPool)
 	local bar: { [string]: boolean } = {}
 	local n = 0
+	-- Hunter A P8 (PROJEKT §8 "kierunek dodaje max 1 przycisk"): a direction skill (HunterRules.DIRECTION_SKILLS:
+	-- Hunter's Snare, Dive) has its own button and never takes one of the MODEL_BAR slots
+	local direction: { [string]: string } = Hunt.Rules.DIRECTION_SKILLS
 	for _, id in order do
-		if n >= SkillData.MODEL_BAR then
-			break
-		end
 		local def = SkillData.get(id)
-		if def and def.type ~= "passive" and not bar[id] and Paths.skillUsable(sp.character, id, sp.weapons) then
+		local usable = def and def.type ~= "passive" and not bar[id] and Paths.skillUsable(sp.character, id, sp.weapons)
+		if usable and direction[id] then
+			bar[id] = true
+		elseif usable and n < SkillData.MODEL_BAR then
 			bar[id] = true
 			n += 1
 		end
@@ -2005,6 +2036,11 @@ local function playerWith(sp: any, flat: { [string]: number }, pct: { [string]: 
 	if next(flat) ~= nil or next(pct) ~= nil then
 		table.insert(sources, { key = "source.effects", flat = flat, pct = pct })
 	end
+	-- Hunter A P8 mirrors HunterScoutService frailtySource: the keystone Elusive's drawback (% less max HP)
+	local frailty = Hunt.Scout.frailtyPct((sp.hooksAll or sp.passives.hooks).frailty)
+	if frailty ~= 0 then
+		table.insert(sources, { key = "source.frailty", pct = { maxHp = frailty } })
+	end
 	if stacks > 0 then
 		-- S86 (B5) mirrors StatusEffectService furySource: furySpeed % attack speed and furyLifesteal points of life
 		-- steal per stack (items + path hooks, as hookOf)
@@ -2126,6 +2162,61 @@ end
 local HOOKS_MODELLED: { [string]: boolean } = {
 	-- drzewka 2.0 Kapłana (Logic/Mark): the Slayer's mark as a vulnerability on the target it hits
 	mark = true,
+	-- Hunter A P8 (section "Hunter A (P8)"): the Drzewka 2.0 Hunter's rules
+	focus = true,
+	focusCharges = true,
+	focusBoss = true,
+	focusOnDisengage = true,
+	focusOnEliteHit = true,
+	momentum = true,
+	momentumRoot = true,
+	momentumOnDodge = true,
+	momentumElusive = true,
+	marksWeakSpot = true,
+	marksPatience = true,
+	marksExecutioner = true,
+	marksKingsArrow = true,
+	marksDeadlyArrow = true,
+	marksFinisher = true,
+	marksSplitArmor = true,
+	marksCountdown = true,
+	marksVerdict = true,
+	marksSharedTarget = true,
+	marksLoneWolf = true,
+	marksOneShot = true,
+	venomTips = true,
+	poisonCap = true,
+	venomBurst = true,
+	toxicCloud = true,
+	basilisk = true,
+	corrosive = true,
+	reaper = true,
+	plague = true,
+	paralysis = true,
+	contagion = true,
+	epidemic = true,
+	forestCure = true,
+	thrift = true,
+	toxicologist = true,
+	snareBlast = true,
+	snareRing = true,
+	snareTriple = true,
+	huntersSnareCharges = true,
+	falconCompanion = true,
+	falconMark = true,
+	falconTalons = true,
+	diveBlind = true,
+	duetDive = true,
+	sovereign = true,
+	markFast = true,
+	markDeep = true,
+	commander = true,
+	frailty = true,
+	disengageCharges = true,
+	contract = true,
+	eliteHunt = true,
+	trophySeal = true,
+	harass = true, -- the full-Momentum slow (the model's only slow of the Skirmisher)
 	-- S145 (Logic/Faith): Zeal, Guiding Light, the Inquisitor's Wandering Brand
 	zeal = true,
 	guidingLight = true,
@@ -2239,6 +2330,34 @@ local HOOKS_MODELLED: { [string]: boolean } = {
 -- Hooks that change no metric (threat, movement, minimap, kills of a dying group's spread, radius of areas every dummy
 -- stands in, the mana shield's price): docs/SESJE.md S86 names the reason of each.
 local HOOKS_NONE: { [string]: boolean } = {
+	-- Hunter A P8: no effect on the model's fights (the skill node itself, movement, control, the party's minimaps,
+	-- PvP, Trophies themselves; Snare Chain: the model's snares spring at once under standing dummies, none waits;
+	-- Fortress: the hunter shoots from afar of its snares; party buffs of a solo fight; hooks no package reads yet)
+	huntersSnare = true,
+	huntingGround = true,
+	snareLure = true,
+	snareChain = true,
+	snareMobile = true,
+	snareFortress = true,
+	marksUnmoved = true,
+	spotRare = true,
+	trophies = true,
+	trophyParty = true,
+	pursuit = true,
+	vigilance = true,
+	warning = true,
+	woundedTrail = true,
+	nagCry = true,
+	shadowStep = true,
+	decoy = true,
+	duel = true,
+	diveInterrupt = true,
+	diveShield = true,
+	diveHealCut = true,
+	hunterEye = true,
+	thornRain = true,
+	snareExposed = true,
+	falconGuard = true,
 	unstoppable = true, -- S143: no monster stuns or pushes the player in the model
 	threat = true,
 	manaShieldCost = true,
@@ -2762,12 +2881,17 @@ local function tickEntity(state: any, entity: any)
 			if e.kind == "hot" then
 				giveHeal(state, entity.who or "self", e.tickAmount)
 			elseif entity.m and entity.hp > 0 then
-				entity.hp -= e.tickAmount
-				state.dealt += e.tickAmount
+				-- Hunter A P8 mirrors HunterVenomService onTicked: Reaper's extra on a poison tick
+				local amount = e.tickAmount
+				if e.kind == "poison" and state.ha then
+					amount += Hunt.A.reaperExtra(state, entity, e.tickAmount)
+				end
+				entity.hp -= amount
+				state.dealt += amount
 				local bucket = e.skillId or "dot"
-				state.by[bucket] = (state.by[bucket] or 0) + e.tickAmount
+				state.by[bucket] = (state.by[bucket] or 0) + amount
 				if e.kind == "poison" or e.kind == "bleed" or e.kind == "burn" then
-					state.dotDealt = (state.dotDealt or 0) + e.tickAmount -- S144 (states of the unit tests have none)
+					state.dotDealt = (state.dotDealt or 0) + amount -- S144 (states of the unit tests have none)
 				end
 				if e.element == "weapon" then
 					state.elementDealt += e.tickAmount
@@ -3036,12 +3160,36 @@ local function applyPoison(state: any, tg: any, o: any): boolean
 			{ duration = o.duration, value = slow, skillId = "poisonSlow", category = "enemySlow" }
 		)
 	end
+	-- Hunter A P8 mirrors CombatService.ApplyPoison (Logic/HunterVenom): Paralysis from paralysisStacks of your poison,
+	-- Corrosive Venom's armour break for the poison's time
+	if applied and state.ha then
+		local venom = Hunt.Venom.RULES
+		if Hunt.Venom.paralyzed(hook(state, "paralysis"), Hunt.poisonStacks(state, tg)) then
+			apply(state, tg, "slow", {
+				duration = venom.paralysisFor,
+				value = venom.paralysisSlow,
+				skillId = "venomParalysis",
+				category = "enemySlow",
+			})
+		end
+		if hook(state, "corrosive") > 0 then
+			apply(state, tg, "armorBreak", {
+				duration = o.duration,
+				value = venom.corrosiveArmor,
+				skillId = "corrosiveVenom",
+				category = "enemyArmor",
+				keepLonger = true,
+			})
+		end
+	end
 	return applied
 end
 
 -- S144 mirrors CombatService.ToxicTip (Logic/Crossbow): one more stack of the player's tip poison (one entry per target,
 -- skillId CROSSBOW.tipKey), at most once per tipGap s per target unless `gapless` (Master Trapper's traps)
-function Hunt.toxicTip(state: any, tg: any, pct: number, attack: number, gapless: boolean)
+-- Hunter A P8 (P6c): Virulent Venom's cap (HunterVenom.cap) and the stacks of one tip (HunterVenom.addStacks: Venom
+-- Tips 1 / 2, Plague's jump)
+function Hunt.toxicTip(state: any, tg: any, pct: number, attack: number, gapless: boolean, stacks: number?)
 	local rules = SkillData.CROSSBOW
 	local tips = state.tips or {}
 	if not gapless and not Hunt.Crossbow.tipReady(tips[tg], state.t, rules.tipGap) then
@@ -3049,12 +3197,16 @@ function Hunt.toxicTip(state: any, tg: any, pct: number, attack: number, gapless
 	end
 	state.tips = Hunt.Crossbow.tipRecord(tips, tg, state.t, rules.tipGap)
 	state.toxicTips = (state.toxicTips or 0) + 1
+	local cap = Hunt.Venom.cap(hook(state, "poisonCap"))
+	local e = tg.effects[`poison|{rules.tipKey}|`]
+	local now = if e and e.expiresAt > state.t + EPS then e.stacks or 1 else 0
 	applyPoison(state, tg, {
 		duration = rules.tipDuration,
 		value = pct,
 		tickAmount = math.max(1, attack * pct / 100 / Traits.ticks(rules.tipDuration))
 			* (1 + dotBonus(state, "poison") / 100),
-		maxStacks = rules.tipStacks,
+		maxStacks = cap,
+		stacks = Hunt.Venom.addStacks(now, stacks or 1, cap),
 		skillId = rules.tipKey,
 	})
 end
@@ -3218,8 +3370,9 @@ local function spot(state: any, tg: any)
 end
 
 -- A kill (non-dummy fights): killHeal (CombatService reward), Carnage resets (SkillService, HOOK_RULES.carnage).
-local function onKill(state: any, _tg: any)
+local function onKill(state: any, tg: any)
 	state.kills += 1
+	Hunt.A.onKill(state, tg) -- Hunter A P8: Executioner, Verdict, Headhunter, Seal
 	local killHeal = Traits.killHeal(hook(state, "killHeal")) -- mirrors CombatService:reward (S88 cap)
 	if killHeal > 0 then
 		giveHeal(state, "self", current(state).values.maxHp * killHeal / 100)
@@ -3275,11 +3428,25 @@ dealDamage = function(state: any, tg: any, o: HitOpts): number
 			extra *= 1 + shot.value / 100
 		end
 	end
+	-- Hunter A P8 mirrors CombatService.DealDamage: the shot modifiers right after the one-shot buffs (before the
+	-- target's vulnerability and armour break), Commander's crit points
+	local critAdd = o.critAdd
+	if state.ha and not state.control then
+		local mul, sure = Hunt.A.shot(state, tg, o)
+		extra *= mul
+		if sure then
+			force = 1
+		end
+		local add = Hunt.A.critAdd(state, tg)
+		if add > 0 then
+			critAdd = (critAdd or 0) + add
+		end
+	end
 	local params: any = {
 		kind = if o.magic then "magic" else "phys",
 		isSkill = not o.basic,
 		basic = o.basic,
-		critAdd = o.critAdd,
+		critAdd = critAdd,
 		critDmgAdd = o.critDmgAdd,
 	}
 	for _, e in effectsOf(tg, "sighted") do
@@ -3323,6 +3490,9 @@ dealDamage = function(state: any, tg: any, o: HitOpts): number
 		state.areaDealt += amount
 	end
 	state.lastCrit = (1 - force) * chance + force
+	if amount > 0 and state.ha and not state.control then
+		Hunt.A.afterHit(state, tg, o, state.lastCrit) -- Hunter A P8: CombatService.Crit listeners
+	end
 	if amount > 0 then
 		local manaOnHit = hook(state, "manaOnHit")
 		if manaOnHit > 0 and state.resource == "mana" then
@@ -3434,6 +3604,23 @@ local function basicSwing(state: any)
 	end
 	local main = dealDamage(state, focus, o)
 	local amount = main
+	-- Hunter A P8 mirrors HunterFocusService pierceBasic: a charged basic shot goes on to the monster behind (pierce %
+	-- of the blow, basic, noProc); the band is not measured: ASSUMPTIONS.behindShare in a group (as Run Through)
+	local fp = state.ha and state.ha.pierceShot
+	if fp and fp.basic and fp.at == state.t and main > 0 then
+		local other = otherTarget(state, focus)
+		if other then
+			amount += dealDamage(state, other, {
+				magic = p.magic,
+				percent = 100,
+				extra = fp.pierce / 100,
+				basic = true,
+				noProc = true,
+				consumeShot = false,
+				scale = A.behindShare,
+			})
+		end
+	end
 	local double = hook(state, "doubleAttack")
 	if double > 0 then
 		local second = table.clone(o)
@@ -3573,6 +3760,10 @@ local function applyEffect(ctx: Ctx, entity: any, effect: any, scale: number?, d
 			value = slow * s
 			category = Hunt.Snare.SLOW_CATEGORY
 		end
+	end
+	-- Hunter A P8 mirrors Context.applyEffect: Deep Mark (Logic/HunterScout.mark) and Patience on the Hunter's Mark
+	if kind == "vulnerability" and ctx.id == Hunt.Rules.Scout.MARK_SKILL and state.ha then
+		value, duration = Hunt.A.markOf(state, value, duration)
 	end
 	local tickAmount: number? = nil
 	if kind == "bleed" or kind == "poison" or kind == "burn" then
@@ -3848,7 +4039,7 @@ damage = function(ctx: Ctx, tg: any, percent: number, options: { [string]: any }
 		critDmgAdd = if critDmgAdd > 0 then critDmgAdd else nil,
 		forceShare = force,
 		noProc = o.plain == true or o.noAdaptive == true or o.noProc == true or o.secondary == true,
-		bucket = ctx.id,
+		bucket = o.bucket or ctx.id,
 		focus = tg == alive(state)[1],
 		area = area,
 		skill = if o.plain then nil else ctx.id,
@@ -3903,10 +4094,13 @@ damage = function(ctx: Ctx, tg: any, percent: number, options: { [string]: any }
 		chillHit(ctx, tg)
 	end
 	-- S144 mirrors Context.damage (Logic/Crossbow): Toxic Tips on the Crossbow's main hits, Master Trapper's traps
+	-- Hunter A P8 mirrors Context.damage (Logic/HunterVenom): Venom Tips on the main hits of A1 / A2
 	local tip, gapless =
 		Hunt.Crossbow.tipFor(def.pool, def.type, pathHook(state, "toxicTips"), pathHook(state, "masterTrapper"))
+	local venom, venomStacks = Hunt.Venom.tip(def.role, def.pool, pathHook(state, "venomTips"))
+	tip = math.max(tip, venom)
 	if tip > 0 and main and amount > 0 then
-		Hunt.toxicTip(state, tg, tip, attackOf(ctx), gapless)
+		Hunt.toxicTip(state, tg, tip, attackOf(ctx), gapless, math.max(1, venomStacks))
 	end
 	-- S142 mirrors Context.damage Conductor: a single-target lightning spell's main hit jumps into the other dummy (all
 	-- stand within SHOCK.conductRadius: dummySpread) as a secondary hit
@@ -4013,6 +4207,9 @@ local H = SkillModel.HANDLERS
 -- mirrors Types/Offense.target: furyConsume spends every Fury stack for x Skills.furyMultiplier (S73, B5; spent even
 -- when the blow is dodged), stunSplash on a stunned target (S71)
 H.target = function(ctx)
+	if ctx.def.needsFalcon then
+		return Hunt.A.dive(ctx) -- Hunter A P8 mirrors SkillService: needsFalcon -> Types/Support.falconDive
+	end
 	local state = ctx.state
 	local tg = alive(state)[1]
 	if not tg then
@@ -4103,11 +4300,14 @@ H.projectile = function(ctx)
 			end
 			local percent = Skills.valueAt(ctx.def, "dmg", ctx.rank)
 			local amount = damage(ctx, tg, percent, { consumeShot = shot == 1, primary = shot == 1 })
+			-- Hunter A P8 mirrors Offense.projectile: the Focus pierce of this hit (CombatService.ShotPierce)
+			local fp = state.ha and state.ha.pierceShot
+			local focusPierce = if fp and fp.at == state.t and fp.skill == ctx.id then fp.pierce else 0
 			if amount > 0 then
 				applyEffects(ctx, tg, "enemy")
 			end
-			local share = ctx.bp.pierce
-			if shot == 1 and share then
+			local share = math.max(ctx.bp.pierce or 0, focusPierce)
+			if shot == 1 and share > 0 then
 				local list = alive(state)
 				local nextOne = list[2]
 				if nextOne and nextOne ~= tg then
@@ -4381,6 +4581,7 @@ end
 local function moved(state: any)
 	state.sealSince = state.t
 	state.sealLit = false
+	state.moves = (state.moves or 0) + 1 -- Hunter A P8: Focus starts again (HunterFocus.still)
 end
 
 -- mirrors Types/Movement.charge (the blow 0.15 s after the leap)
@@ -4405,6 +4606,9 @@ end
 H.blink = function(ctx)
 	moved(ctx.state)
 	applyEffects(ctx, ctx.state.self, "self")
+	if ctx.id == "disengage" then
+		Hunt.A.onDisengage(ctx.state) -- Hunter A P8: Quick Hand, Elusive
+	end
 	return true
 end
 
@@ -4449,18 +4653,47 @@ local function fireTrap(ctx: Ctx, caught: { any })
 			end
 		end)
 	end
+	Hunt.A.sprang(ctx, caught) -- Hunter A P8: your snares (Venom Tips, Thrift, Blast Snares)
 end
 
 -- mirrors Types/Movement arm: wait TRAP_CHECK, then look for enemies (a trap under a standing dummy fires at the
 -- first check); a pulling trap fires Push.DURATION after the pull; `catch` = how many of the dummies it reaches.
-local function armTrap(ctx: Ctx, catch: number)
+local function armTrap(ctx: Ctx, catch: number, regrow: boolean?, left: number?)
 	local state = ctx.state
-	local lifetime = Skills.scaled(ctx.def, ctx.def.duration, ctx.rank)
+	local lifetime = left or Skills.scaled(ctx.def, ctx.def.duration, ctx.rank)
 	if catch <= 0 or lifetime < TRAP_CHECK then
 		return
 	end
 	local check = if state.instantTraps then 0 else TRAP_CHECK
 	local pullWait = if state.instantTraps then 0 else PUSH_DURATION
+	local endsAt = state.t + lifetime
+	if regrow then
+		-- Hunter A P8 mirrors Movement arm (Killing Field, regrow): a sprung snare grows back Snare.ringRegrow s later
+		-- while the cast lasts; a grown snare catches the share of the group that walks into it again
+		-- (ASSUMPTIONS.hunterA.ringRecatch)
+		local growBack = Hunt.Rules.Snare.ringRegrow
+		local armed = false
+		local function again()
+			if not armed then
+				armed = true
+				schedule(state, state.t + growBack, function()
+					armTrap(ctx, math.floor(A.hunterA.ringRecatch * #alive(state) + EPS), true, endsAt - state.t)
+				end)
+			end
+		end
+		at(ctx, check, function()
+			local list = alive(state)
+			local caught = {}
+			for i = 1, math.min(catch, #list) do
+				table.insert(caught, list[i])
+			end
+			if #caught > 0 then
+				fireTrap(ctx, caught)
+				again()
+			end
+		end)
+		return
+	end
 	at(ctx, check, function()
 		local list = alive(state)
 		local caught = {}
@@ -4501,8 +4734,11 @@ H.trap = function(ctx)
 		)
 		else SkillGeom.sidePoints(0, 10, 0, 0, count, SkillData.TRAP_SIDE_OFFSET)
 	local n = #alive(state)
-	for i = 1, #points do
-		armTrap(ctx, SkillModel.trapCatch(i, n))
+	-- Hunter A P8 mirrors Movement.trap (Logic/HunterSnare.layout): Dense Snares and Killing Field lay your snares
+	local laid, _, regrow = Hunt.A.layout(ctx, Skills.scaled(ctx.def, ctx.def.duration, ctx.rank))
+	local total = if laid then math.max(#points, laid) else #points
+	for i = 1, total do
+		armTrap(ctx, SkillModel.trapCatch(i, n), regrow)
 	end
 	return true
 end
@@ -4551,6 +4787,9 @@ local function falconStrike(state: any, tg: any, pct: number, dive: boolean)
 	local amount = damage(ctx, tg, pct, { consumeShot = false, primary = true, noProc = true })
 	if amount > 0 then
 		applyEffects(ctx, tg, "enemy")
+		if hook(state, "falconMark") > 0 then
+			tg.falconMarkUntil = state.t + Hunt.Rules.Falcon.markDuration -- Hunter A P8: Companion.touch
+		end
 		if hook(state, "royalFalcon") > 0 then
 			spot(state, tg)
 		end
@@ -4577,10 +4816,12 @@ local function falconTick(state: any, token: number)
 	local tg = alive(state)[1]
 	if tg then
 		local ctx = f.ctx
+		-- Hunter A P8 mirrors Companion strikePct: Talons on every bird
+		local talons = if hook(state, "falconTalons") > 0 then Hunt.Rules.Falcon.talonsMul else 1
 		falconStrike(
 			state,
 			tg,
-			Skills.valueAt(ctx.def, "dmg", ctx.rank) * (1 + hook(state, "falconDamage") / 100),
+			Skills.valueAt(ctx.def, "dmg", ctx.rank) * (1 + hook(state, "falconDamage") / 100) * talons,
 			false
 		)
 	end
@@ -4593,6 +4834,13 @@ H.companion = function(ctx)
 	local royal = hook(state, "royalFalcon") > 0
 	local duration = Skills.scaled(ctx.def, ctx.def.duration, ctx.rank)
 		+ (if royal then 0 else hook(state, "falconBond"))
+	-- Hunter A P8 mirrors Companion.start: with the permanent falcon the Bow's Falcon is a second bird for
+	-- secondBirdDuration s (Logic/Falcon.secondBird)
+	local second = Hunt.Falcon.secondBird(hook(state, "falconCompanion"))
+	if second then
+		royal = false
+		duration = second
+	end
 	local interval = math.max(ROYAL.minInterval, (ctx.def.interval or 2) * (1 - hook(state, "falconInterval") / 100))
 	state.falconToken += 1
 	local token = state.falconToken
@@ -4628,6 +4876,759 @@ H.debuff = function(ctx)
 		falconStrike(state, tg, pct, true)
 	end
 	return true
+end
+
+do
+	-- Hunter A (P8) ------------------------------------------------------------------------------------------------------
+	-- The Hunter's Drzewka 2.0 tree (docs/zespol/drzewka/lowca/A/PROJEKT.md, Data/Paths/Hunter): every node is a hook
+	-- (Data/HunterRules.HOOKS) and its rule lives in a server service on top of the old engine. Each function below mirrors
+	-- one of them on the game's own pure rules (Logic/HunterFocus, HunterMomentum, HunterMarksman, HunterVenom,
+	-- HunterSnare, Falcon, HunterScout, Trophies; the numbers stay in Data/HunterRules). Measurement assumptions (never
+	-- game numbers) are in ASSUMPTIONS.hunterA. Nothing runs for a character without the hooks (state.ha = nil).
+
+	local HA = Hunt.A
+	local HR = Hunt.Rules
+
+	-- the skill ids of a pool role (both weapons: S1 = aimedShot, heavyBolt), cached
+	local roleCache: { [string]: { string } } = {}
+	function HA.roleSkills(role: string): { string }
+		local cached = roleCache[role]
+		if not cached then
+			cached = Hunt.Marks.roleSkills(role)
+			roleCache[role] = cached
+		end
+		return cached
+	end
+
+	-- The state of the fight's Hunter A rules (nil without any of their hooks).
+	function HA.init(state: any)
+		local h = current(state).hooks
+		local any = false
+		for id in HR.HOOKS do
+			if (h[id] or 0) > 0 then
+				any = true
+				break
+			end
+		end
+		if not any then
+			return
+		end
+		local main = state.sp.weapons.main
+		local ha: any = {
+			crossbow = Hunt.Focus.isCrossbow(main),
+			weak = { stacks = 0 },
+			countdown = { count = 0 },
+			clouds = {},
+			charges = {},
+			nextPlague = HR.Trapper.plagueInterval,
+			nextBasilisk = HR.Trapper.basiliskTick,
+			ringUntil = -1,
+			lastDuet = nil,
+			headhunter = { stacks = 0, untilT = -1 },
+			sealUntil = -1,
+		}
+		if (h.focus or 0) > 0 then
+			-- mirrors HunterFocusService: the charges the character may hold (Long Breath); none at the pull
+			ha.focus = { charges = 0, max = Hunt.Focus.maxCharges(h.focusCharges or 0), pos = nil, last = nil }
+		end
+		if (h.momentum or 0) > 0 then
+			-- ASSUMPTIONS.hunterA.momentumAtPull: the walk to the group fills Momentum before the first shot
+			local mo = Hunt.Momentum.new(0, 0, 0)
+			if A.hunterA.momentumAtPull then
+				Hunt.Momentum.fill(mo, 0)
+			end
+			ha.momentum = mo
+		end
+		state.ha = ha
+		-- mirrors HunterFalconService.scan / Companion.startPermanent: the permanent falcon comes out in combat (scan
+		-- every Falcon.scan s) and strikes after min(1, interval)
+		if (h.falconCompanion or 0) > 0 then
+			local start = HR.Falcon.scan + math.min(1, Hunt.Falcon.interval(h.sovereign or 0))
+			schedule(state, start, function()
+				HA.falconTick(state)
+			end)
+		end
+	end
+
+	-- A Context of `skillId` as SkillService.ContextFor builds it (the bought rank, else the level's, at least 1).
+	function HA.contextFor(state: any, skillId: string): any
+		local sp = state.sp
+		local def0 = SkillData.get(skillId) :: any
+		local rank = Hunt.Falcon.rank(Paths.skillRank(sp.character, skillId), Skills.rankAt(def0, sp.level))
+		local def, bp = Paths.effectiveFor(sp.character, skillId, sp.weapons, rank)
+		return {
+			state = state,
+			entry = {},
+			id = skillId,
+			def = def,
+			bp = bp,
+			rank = rank,
+			magic = def.damageKind == "magic",
+			element = nil,
+			cooldown = 0,
+			struck = {},
+			struckCount = 0,
+			critCdrUsed = false,
+			tag = Skills.tag(def),
+			manaFraction = 0,
+			costMods = {},
+			spell = false,
+			consumes = false,
+			furyUsed = 0,
+			castMul = 1,
+		}
+	end
+
+	-- Focus ------------------------------------------------------------------------------------------------------------
+
+	-- mirrors HunterFocusService step (Logic/HunterFocus.step at the model's step): standing still charges Focus; a move
+	-- of the model (moved: a blink or a leap) starts the count again; Slayer (focusBoss) on a boss
+	function HA.focusStep(state: any)
+		local f = state.ha.focus
+		if not f then
+			return
+		end
+		local tg = alive(state)[1]
+		local speed = Hunt.Focus.chargeSpeed(hook(state, "focusBoss"), tg ~= nil and bossLike(tg))
+		local gain
+		f.pos, gain = Hunt.Focus.step(f.pos, (state.moves or 0) * 10, 0, A.dt, speed, f.charges, f.max)
+		f.charges += gain
+	end
+
+	-- mirrors HunterFocusService Quick Hand (focusOnDisengage) and TrophyService Quarry Trail (GrantCharge)
+	function HA.focusGrant(state: any, full: boolean)
+		local f = state.ha and state.ha.focus
+		if f then
+			f.charges = if full then f.max else math.min(f.max, f.charges + 1)
+		end
+	end
+
+	-- The shot modifiers ----------------------------------------------------------------------------------------------
+
+	-- the target's HP share below `pct` % (a dummy: the linear share of belowShare)
+	local function hpBelow(tg: any, pct: number): number
+		if pct <= 0 then
+			return 0
+		end
+		return belowShare(tg, pct)
+	end
+
+	-- every running poison of the player on `tg` taken (mirrors HunterVenomService takeAll); returns the stacks
+	function HA.takePoisons(state: any, tg: any): number
+		local total = 0
+		for key, e in tg.effects do
+			if e.kind == "poison" and e.expiresAt > state.t + EPS then
+				total += e.stacks or 1
+				tg.effects[key] = nil
+			end
+		end
+		return total
+	end
+
+	-- mirrors the shot modifiers of CombatService.DealDamage (RegisterShotModifier, every DealDamage of the player):
+	-- HunterFocusService (Focus), HunterMomentumService (full Momentum), HunterMarksmanService (Weak Spot, Finisher,
+	-- Deadly Arrow, Lone Wolf, One Shot, King's Arrow), HunterVenomService (Plague's drawback, Venom Burst, Toxic Cloud),
+	-- HunterSnares (Killing Field's drawback), HunterFalconService (Lord of the Hunt's drawback, Marked Prey) and
+	-- TrophyService (Seal, Headhunter, Contract). Returns the multiplier and whether the hit is a sure crit.
+	function HA.shot(state: any, tg: any, o: any): (number, boolean)
+		local ha = state.ha
+		local mul, crit = 1, false
+		local skill = o.skill
+		local role = Hunt.Marks.roleOf(skill)
+		local noProc = o.noProc == true
+		local opts = { noProc = o.noProc, consumeShot = o.consumeShot, basic = o.basic, skill = skill }
+		local t = state.t
+		-- Focus: one charge for the bonus and the pierce; the other targets of the same area cast share it
+		local f = ha.focus
+		if f and Hunt.Focus.spends(opts) then
+			if Hunt.Focus.sameCast(f.last, opts, t) then
+				mul *= (Hunt.Focus.shot(ha.crossbow))
+			elseif f.charges > 0 then
+				f.charges -= 1
+				local m, pierce = Hunt.Focus.shot(ha.crossbow)
+				mul *= m
+				f.last = if skill then { skill = skill, at = t } else nil
+				-- read right after the hit (CombatService.ShotPierce): Offense's projectile pierce, a basic shot's pierce
+				ha.pierceShot = { at = t, skill = skill, basic = o.basic == true, pierce = pierce }
+			end
+		end
+		-- full Momentum: every stack for the bonus, a slow (Binding Shot: a root, never on a boss)
+		local mo = ha.momentum
+		if mo and Hunt.Momentum.shotCounts(opts) and Hunt.Momentum.spend(mo) then
+			local rules = HR.Momentum
+			apply(state, tg, "slow", {
+				duration = rules.slowDuration,
+				value = Hunt.Scout.slow(rules.slow, hook(state, "harass")),
+				skillId = "momentum",
+				category = "enemySlow",
+			})
+			local root = Hunt.Momentum.rootFor(hook(state, "momentumRoot"), bossLike(tg))
+			if root > 0 then
+				apply(state, tg, "root", { duration = root, skillId = "momentum" })
+			end
+			mul *= Hunt.Momentum.shotMul(hook(state, "momentum"))
+		end
+		-- the Marksman (HunterMarksman: the S1 / S2 / S3 roles of both pools)
+		if hook(state, "marksWeakSpot") > 0 then
+			local selected = alive(state)[1]
+			mul *= Hunt.Marks.weakSpot(ha.weak, tg.id, if selected then selected.id else nil, noProc)
+		end
+		local R = Hunt.Marks.RULES
+		if hook(state, "marksFinisher") > 0 and (role == "S1" or role == "S2") then
+			mul *= 1 + hpBelow(tg, R.finisherHp) * (R.finisherMul - 1)
+		end
+		if hook(state, "marksDeadlyArrow") > 0 and role == "S3" then
+			local own = Hunt.Marks.ownFinisherHp(skill) or 0
+			local share = math.max(0, hpBelow(tg, R.deadlyHp) - hpBelow(tg, math.min(own, R.deadlyHp)))
+			mul *= 1 + share * (R.deadlyMul - 1)
+		end
+		if hook(state, "marksLoneWolf") > 0 then
+			mul *= Hunt.Marks.loneMul(0) -- the model's fights are solo (the S134 pair stands apart: ranged)
+		end
+		if hook(state, "marksOneShot") > 0 then
+			local m, sure = Hunt.Marks.oneShot(role)
+			mul *= m
+			crit = sure
+		end
+		if role == "S3" and not noProc and hook(state, "marksKingsArrow") > 0 then
+			-- before the hit reads the armour break (CombatService: enemyArmor after the shot modifiers)
+			apply(state, tg, "armorBreak", {
+				duration = R.kingsArmorDuration,
+				value = R.kingsArmor,
+				skillId = "marksKingsArrow",
+				category = "enemyArmor",
+			})
+		end
+		if role == "S3" and not noProc then
+			ha.lastS3 = { tg = tg, at = t, hpPct = tg.hp / math.max(1e-9, tg.maxHp) * 100 }
+		end
+		-- the Trapper
+		mul *= Hunt.Venom.plagueMul(hook(state, "plague"))
+		if skill and not noProc then
+			if Hunt.Venom.bursts(hook(state, "venomBurst"), role) then
+				local stacks = HA.takePoisons(state, tg)
+				if stacks > 0 then
+					mul *= Hunt.Venom.burstMul(stacks)
+				end
+			end
+			if
+				Hunt.Venom.leavesCloud(hook(state, "toxicCloud"), role)
+				and not Hunt.Venom.sameCast(ha.lastCloud, skill, t)
+			then
+				ha.lastCloud = { skill = skill, at = t }
+				table.insert(ha.clouds, { expires = t + HR.Trapper.cloudLife, nextTick = t })
+			end
+		end
+		local ring = hook(state, "snareRing")
+		if ring > 0 then
+			-- ASSUMPTIONS.hunterA.ringInside: the share of the time the hunter stands inside a live ring of Killing Field
+			local inside = if t < ha.ringUntil then A.hunterA.ringInside else 0
+			mul *= inside + (1 - inside) * Hunt.SnareA.ringMul(ring, false)
+		end
+		-- the Falconer
+		local sovereign = hook(state, "sovereign")
+		if sovereign > 0 then
+			mul *= Hunt.Falcon.shotMul(sovereign, Hunt.Falcon.isFalconSkill(skill))
+		end
+		if (tg.falconMarkUntil or -1) > t then
+			mul *= 1 + Hunt.Falcon.markPct(hook(state, "falconMark"), sovereign) / 100
+		end
+		-- the Bounty Hunter (TrophyService: Seal and Headhunter, Contract)
+		if tg.m then
+			local hh = ha.headhunter
+			mul *= Hunt.Trophies.buffMul(
+				if t < ha.sealUntil then hook(state, "trophySeal") else 0,
+				if t < hh.untilT then hh.stacks * HR.Trophies.headhunterBonus else 0
+			)
+			local contract = hook(state, "contract")
+			if contract > 0 then
+				local running = Hunt.Trophies.contractOf(ha.contract, t, function(id: string): boolean
+					for _, x in alive(state) do
+						if x.id == id then
+							return true
+						end
+					end
+					return false
+				end)
+				local eligible = Hunt.Trophies.isElite(tg.m.variant) or bossLike(tg)
+				local m, after = Hunt.Trophies.contractHit(contract, running, tg.id, eligible, t)
+				ha.contract = after
+				mul *= m
+			end
+		end
+		return mul, crit
+	end
+
+	-- mirrors HunterScoutService / Context (Commander): the crit points of a hit on a target with the hunter's Mark
+	function HA.critAdd(state: any, tg: any): number
+		local commander = hook(state, "commander")
+		if commander <= 0 then
+			return 0
+		end
+		for _, e in tg.effects do
+			if e.kind == "vulnerability" and e.skillId == HR.Scout.MARK_SKILL and e.expiresAt > state.t + EPS then
+				return Hunt.Scout.commanderCrit({ { ally = true, commander = commander } })
+			end
+		end
+		return 0
+	end
+
+	-- After a hit (CombatService.Crit listeners at the hit's expected crit `chance`, as proc rates): HunterMarksmanService
+	-- (Countdown, Split Armour, Shared Target) and HunterFalconService (Perfect Duet).
+	function HA.afterHit(state: any, tg: any, o: any, chance: number)
+		local ha = state.ha
+		local skill = o.skill
+		local role = Hunt.Marks.roleOf(skill)
+		local noProc = o.noProc == true
+		local t = state.t
+		local R = Hunt.Marks.RULES
+		if role == "S3" and not noProc then
+			if hook(state, "marksSplitArmor") > 0 and bossLike(tg) and proc(state, "splitArmor", chance) then
+				apply(state, tg, "armorBreak", {
+					duration = R.splitArmorDuration,
+					value = R.splitArmor,
+					skillId = "marksSplitArmor",
+					category = "enemyArmor",
+				})
+			end
+			if hook(state, "marksSharedTarget") > 0 and proc(state, "sharedTarget", chance) then
+				apply(state, state.self, "statBuff", {
+					duration = R.sharedDuration,
+					stats = { critChance = R.sharedCrit },
+					skillId = "marksSharedTarget",
+					category = "allyCrit",
+				})
+			end
+		end
+		-- Countdown: the first hit of a cast of another skill (not the S3, not a basic attack) counts when it crits
+		if hook(state, "marksCountdown") > 0 and skill and not noProc and role ~= "S3" and not o.basic then
+			local cd = ha.countdown
+			local same = cd.skill == skill and cd.at ~= nil and t - cd.at < R.castWindow
+			if not same then
+				cd.skill, cd.at = skill, t
+				if proc(state, "countdown", chance) then
+					cd.count = math.min(R.countdownCrits, cd.count + 1)
+					if Hunt.Marks.countdownReady(cd, t, hook(state, "marksOneShot") > 0) then
+						Hunt.Marks.countdownSpent(cd, t)
+						for _, id in HA.roleSkills("S3") do
+							state.cd[id] = nil -- mirrors SkillService.ResetCooldown
+						end
+					end
+				end
+			end
+		end
+		-- TrophyService Quarry Trail: the first damage on each Elite gives a Focus charge
+		if hook(state, "focusOnEliteHit") > 0 and tg.m and Hunt.Trophies.isElite(tg.m.variant) then
+			ha.touched = ha.touched or {}
+			if not ha.touched[tg.id] then
+				ha.touched[tg.id] = true
+				HA.focusGrant(state, false)
+			end
+		end
+		-- Perfect Duet: the hunter's crit sends the falcon diving (at most once per duetGap s)
+		if
+			hook(state, "duetDive") > 0
+			and not Hunt.Falcon.isFalconSkill(skill)
+			and Hunt.Falcon.duetReady(ha.lastDuet, t)
+			and proc(state, "duet", chance)
+		then
+			ha.lastDuet = t
+			HA.falconHit(state, tg, true, HR.Falcon.autoDiveMul)
+		end
+	end
+
+	-- A kill (non-dummy fights): HunterMarksmanService Executioner / Verdict, TrophyService Headhunter / Seal.
+	function HA.onKill(state: any, tg: any)
+		local ha = state.ha
+		if not ha then
+			return
+		end
+		local t = state.t
+		if hook(state, "marksExecutioner") > 0 then
+			for _, id in HA.roleSkills("S1") do
+				state.cd[id] = nil
+			end
+		end
+		local last = ha.lastS3
+		if
+			hook(state, "marksVerdict") > 0
+			and last
+			and last.tg == tg
+			and t - last.at <= Hunt.Marks.RULES.killWindow
+			and Hunt.Marks.verdict("S3", last.hpPct)
+		then
+			for _, id in HA.roleSkills("S3") do
+				state.cd[id] = nil
+			end
+		end
+		-- mirrors CombatService's death of a poisoned monster: Forest Cure, Contagion / Epidemic (the bearer's poisons to
+		-- the nearest living enemies: every dummy stands within POISON_SPREAD_RADIUS)
+		local carried: { any } = {}
+		for _, e in tg.effects do
+			if e.kind == "poison" and e.expiresAt > t + EPS then
+				table.insert(carried, e)
+			end
+		end
+		if #carried > 0 then
+			local heal = Hunt.Venom.forestHeal(hook(state, "forestCure"), current(state).values.maxHp)
+			if heal > 0 then
+				giveHeal(state, "self", heal)
+			end
+			local count = Hunt.Venom.spreadCount(hook(state, "contagion"), hook(state, "epidemic"))
+			if count > 0 then
+				local n = 0
+				for _, other in alive(state) do
+					if other ~= tg and n < count then
+						n += 1
+						for _, e in carried do
+							local stacks = math.max(1, e.stacks or 1)
+							apply(state, other, "poison", {
+								duration = e.expiresAt - t,
+								value = (e.value or 0) / stacks,
+								tickAmount = if e.tickAmount then e.tickAmount / stacks else nil,
+								stacks = stacks,
+								maxStacks = stacks,
+								skillId = e.skillId,
+								category = e.category,
+							})
+						end
+					end
+				end
+			end
+		end
+		if tg.m and Hunt.Trophies.isElite(tg.m.variant) then
+			local rules = HR.Trophies
+			if hook(state, "eliteHunt") > 0 then
+				local hh = ha.headhunter
+				hh.stacks = if t < hh.untilT then math.min(rules.headhunterMax, hh.stacks + 1) else 1
+				hh.untilT = t + rules.headhunterDuration
+			end
+			if hook(state, "trophySeal") > 0 then
+				ha.sealUntil = t + rules.sealDuration
+			end
+		end
+	end
+
+	-- The Trapper's venom and snares ----------------------------------------------------------------------------------
+
+	-- the tip stacks of one main hit of `def` (mirrors Context: Toxic Tips, Master Trapper and Venom Tips, the larger
+	-- tip; Venom Tips' stacks)
+	function HA.tipOf(state: any, def: any): (number, boolean, number)
+		local tip, gapless =
+			Hunt.Crossbow.tipFor(def.pool, def.type, pathHook(state, "toxicTips"), pathHook(state, "masterTrapper"))
+		local venom, stacks = Hunt.Venom.tip(def.role, def.pool, hook(state, "venomTips"))
+		return math.max(tip, venom), gapless, math.max(1, stacks)
+	end
+
+	-- mirrors HunterVenomService onSpring after one of "your snares" (HunterSnare.isOwn) sprang: Venom Tips on the caught
+	-- (gapless, the main weapon's stacks), Thrift's energy; then Movement afterSpring: Blast Snares' blast blastDelay s
+	-- later on every dummy (all stand within blastRadius). Snare Chain sets off armed snares near it: the model's snares
+	-- spring at their first check under standing dummies, so none waits to be chained.
+	function HA.sprang(ctx: Ctx, caught: { any })
+		local state = ctx.state
+		if not state.ha or not Hunt.SnareA.isOwn(ctx.id) then
+			return
+		end
+		local stacks = Hunt.Venom.snareStacks(hook(state, "venomTips"), state.ha.crossbow)
+		if stacks > 0 then
+			for _, tg in caught do
+				Hunt.toxicTip(state, tg, HR.Trapper.tipPct, attackOf(ctx), true, stacks)
+			end
+		end
+		local energy = Hunt.Venom.thriftEnergy(hook(state, "thrift"), #caught)
+		if energy > 0 and state.resource == "energy" then
+			state.gainReturn(energy)
+		end
+		local dmg = if ctx.def.values.dmg ~= nil then Skills.valueAt(ctx.def, "dmg", ctx.rank) else nil
+		local blast = Hunt.SnareA.blastPercent(hook(state, "snareBlast"), dmg)
+		if blast > 0 and #caught > 0 then
+			-- the blast (Snare.blastRadius around the snare) reaches the enemies this snare holds: a further snare of a
+			-- ring or of Dense Snares stands off the group (ASSUMPTIONS.groupSpread caught it), the first one under it
+			schedule(state, state.t + HR.Snare.blastDelay, function()
+				for _, tg in caught do
+					if tg.hp > 0 or state.dummy then
+						damage(ctx, tg, blast, {})
+					end
+				end
+			end)
+		end
+	end
+
+	-- mirrors Movement.trap (Logic/HunterSnare.layout): Dense Snares and Killing Field lay your snares; nil = the skill's
+	-- own layout. Killing Field's ring lives as long as the cast (HunterSnares.addRing).
+	function HA.layout(ctx: Ctx, lifetime: number): (number?, number, boolean)
+		local state = ctx.state
+		if not state.ha or not Hunt.SnareA.isOwn(ctx.id) then
+			return nil, 0, false
+		end
+		local n, r, regrow = Hunt.SnareA.layout(ctx.id, {
+			snareTriple = hook(state, "snareTriple"),
+			snareRing = hook(state, "snareRing"),
+		})
+		if regrow then
+			state.ha.ringUntil = math.max(state.ha.ringUntil, state.t + lifetime)
+		end
+		return n, r, regrow
+	end
+
+	-- mirrors HunterVenomService tickClouds (a stack of the tip poison every cloudTick s on every dummy: all stand within
+	-- cloudRadius), tickPlague (every bearer passes plagueStacks to the nearest dummy without your poison) and
+	-- tickBasilisk (on a boss your poisons gain basiliskTick s every basiliskTick s: they never run out)
+	function HA.venomStep(state: any)
+		local ha = state.ha
+		local t = state.t
+		local rules = HR.Trapper
+		local attack = 0
+		if #ha.clouds > 0 or hook(state, "plague") > 0 then
+			local v = current(state).values
+			attack = (v.physAtk or 0) * state.sp.speedMul
+		end
+		for i = #ha.clouds, 1, -1 do
+			local cloud = ha.clouds[i]
+			if cloud.expires <= t + EPS then
+				table.remove(ha.clouds, i)
+			elseif t + EPS >= cloud.nextTick then
+				cloud.nextTick += rules.cloudTick
+				for _, tg in alive(state) do
+					Hunt.toxicTip(state, tg, rules.tipPct, attack, false, 1)
+				end
+			end
+		end
+		if hook(state, "plague") > 0 and t + EPS >= ha.nextPlague then
+			ha.nextPlague += rules.plagueInterval
+			local list = alive(state)
+			local bearers, taken = {}, {}
+			for _, tg in list do
+				if Hunt.poisonStacks(state, tg) > 0 then
+					table.insert(bearers, tg)
+					taken[tg] = true
+				end
+			end
+			local count = #bearers
+			for _, bearer in bearers do
+				local e = bearer.effects[`poison|{SkillData.CROSSBOW.tipKey}|`]
+				local stacks = if e and e.expiresAt > t + EPS then e.stacks or 1 else 0
+				local n = Hunt.Venom.plagueJump(stacks, count)
+				if n > 0 then
+					for _, other in list do
+						if not taken[other] then
+							Hunt.toxicTip(state, other, e.initial or rules.tipPct, attack, true, n)
+							taken[other] = true
+							count += 1
+							break
+						end
+					end
+				end
+			end
+		end
+		if hook(state, "basilisk") > 0 and t + EPS >= ha.nextBasilisk then
+			ha.nextBasilisk += rules.basiliskTick
+			for _, tg in alive(state) do
+				if Hunt.Venom.basiliskHolds(1, bossLike(tg), 0) then
+					for _, e in tg.effects do
+						if e.kind == "poison" and e.expiresAt > t + EPS then
+							e.expiresAt += rules.basiliskTick
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- mirrors HunterVenomService onTicked (Reaper): a tick of your poison on a target under reaperBelow % HP deals the
+	-- extra once more (a dummy: the linear share of belowShare)
+	function HA.reaperExtra(state: any, tg: any, tick: number): number
+		local reaper = hook(state, "reaper")
+		if reaper <= 0 then
+			return 0
+		end
+		local share = belowShare(tg, HR.Trapper.reaperBelow)
+		return tick * (HR.Trapper.reaperMul - 1) * share
+	end
+
+	-- The falcon ----------------------------------------------------------------------------------------------------
+
+	-- mirrors Companion strike / Companion.touch: the falcon's hit (the permanent falcon's ctx at its rank: Falcon.rank),
+	-- consumeShot = false, primary, noProc; the Falcon's enemy effects, Marked Prey's mark (markDuration s), and on a dive
+	-- Blinding (misfortune). `mul` = autoDiveMul for the permanent falcon's own dives (Lord of the Hunt, Perfect Duet).
+	function HA.falconHit(state: any, tg: any, dive: boolean, mul: number, pct: number?, ctx: any?)
+		local ha = state.ha
+		local c = ctx or ha.falconCtx
+		if not c then
+			c = HA.contextFor(state, "falcon")
+			ha.falconCtx = c
+		end
+		local talons = hook(state, "falconTalons")
+		local base = pct
+			or Hunt.Falcon.strikePct(Skills.valueAt(c.def, "dmg", c.rank), Skills.valueAt(c.def, "dmg", 1), talons)
+		state.falconStrikes += 1
+		-- the permanent falcon's strikes count apart from the Bow's Falcon (K2) in `by` (R4 measures the skill alone)
+		local amount = damage(c, tg, base * mul, {
+			consumeShot = false,
+			primary = true,
+			noProc = true,
+			bucket = if ctx then nil else "falconCompanion",
+		})
+		if amount > 0 then
+			applyEffects(c, tg, "enemy")
+			if hook(state, "falconMark") > 0 then
+				tg.falconMarkUntil = state.t + HR.Falcon.markDuration
+			end
+			if dive and hook(state, "diveBlind") > 0 then
+				apply(state, tg, "misfortune", {
+					duration = HR.Falcon.blindDuration,
+					value = HR.Falcon.blindMiss,
+					skillId = "falconDive",
+					category = "enemyMiss",
+				})
+			end
+		end
+	end
+
+	-- mirrors Companion tick (the "perm" slot): the next tick first, every Falcon.interval s (Lord of the Hunt: a dive x
+	-- autoDiveMul every sovereignDive s)
+	function HA.falconTick(state: any)
+		local sovereign = hook(state, "sovereign")
+		schedule(state, state.t + Hunt.Falcon.interval(sovereign), function()
+			HA.falconTick(state)
+		end)
+		local tg = alive(state)[1]
+		if tg then
+			local dive = Hunt.Falcon.strikeIsDive(sovereign)
+			HA.falconHit(state, tg, dive, if dive then HR.Falcon.autoDiveMul else 1)
+		end
+	end
+
+	-- mirrors Types/Support.falconDive (Dive on an enemy): dmg x Talons, not the hunter's shot (consumeShot = false,
+	-- noProc), the skill's enemy effects (10B slow) and the dive's touch (Companion.touch with interrupt)
+	function HA.dive(ctx: Ctx): boolean
+		local state = ctx.state
+		local tg = alive(state)[1]
+		if not tg or not state.ha or hook(state, "falconCompanion") <= 0 then
+			return false -- cast.error.noFalcon: the model's Falconer always has the permanent falcon in a fight
+		end
+		local pct = Skills.valueAt(ctx.def, "dmg", ctx.rank)
+			* (if hook(state, "falconTalons") > 0 then HR.Falcon.talonsMul else 1)
+		local amount = damage(ctx, tg, pct, { consumeShot = false, primary = true, noProc = true })
+		if amount > 0 then
+			applyEffects(ctx, tg, "enemy")
+			if hook(state, "falconMark") > 0 then
+				tg.falconMarkUntil = state.t + HR.Falcon.markDuration
+			end
+			if hook(state, "diveBlind") > 0 then
+				apply(state, tg, "misfortune", {
+					duration = HR.Falcon.blindDuration,
+					value = HR.Falcon.blindMiss,
+					skillId = "falconDive",
+					category = "enemyMiss",
+				})
+			end
+		end
+		return true
+	end
+
+	-- Charges and the rest --------------------------------------------------------------------------------------------
+
+	-- the extra cooldown charges of a skill (mirrors Logic/SkillCharges: Scout.CHARGE_HOOKS disengageCharges, Snare
+	-- Master's huntersSnareCharges)
+	function HA.extraCharges(state: any, skillId: string): number
+		local id = HR.Scout.CHARGE_HOOKS[skillId] or (if skillId == "huntersSnare" then "huntersSnareCharges" else nil)
+		if not id then
+			return 0
+		end
+		return math.max(0, math.floor(hook(state, id)))
+	end
+
+	-- mirrors SkillService's cooldown charges (Logic/SkillCharges): a skill with N charges casts while one is left; each
+	-- spent charge comes back one cooldown after the previous one (one recharge at a time).
+	function HA.spendCharge(state: any, item: any)
+		local extra = if state.ha then HA.extraCharges(state, item.id) else 0
+		if extra <= 0 then
+			return
+		end
+		local c = state.ha.charges[item.id]
+		if not c then
+			c = { stock = 1 + extra, max = 1 + extra, nextAt = nil }
+			state.ha.charges[item.id] = c
+		end
+		c.stock -= 1
+		local function recharge()
+			c.stock += 1
+			if c.stock < c.max then
+				c.nextAt = state.t + item.cooldown
+				schedule(state, c.nextAt, recharge)
+			else
+				c.nextAt = nil
+			end
+			state.cd[item.id] = nil
+		end
+		if c.nextAt == nil then
+			c.nextAt = state.t + item.cooldown
+			schedule(state, c.nextAt, recharge)
+		end
+		state.cd[item.id] = if c.stock > 0 then nil else c.nextAt
+	end
+
+	-- mirrors Context.applyEffect (Logic/HunterScout.mark): Deep Mark on the Hunter's Mark (+%, it lasts deepMarkDuration
+	-- on a monster) and HunterMarksmanService Patience (the Mark on the selected target lasts until it dies)
+	function HA.markOf(state: any, value: number, duration: number): (number, number)
+		local mark = Hunt.Scout.mark({ value = value, duration = duration }, hook(state, "markDeep"), nil, false)
+		local out = mark.duration
+		if hook(state, "marksPatience") > 0 then
+			out = math.max(out, A.hunterA.patienceSeconds)
+		end
+		return mark.value, out
+	end
+
+	-- mirrors HunterFocusService (Quick Hand: Disengage fills Focus) and HunterMomentumService (Elusive: Disengage gives
+	-- full Momentum)
+	function HA.onDisengage(state: any)
+		local ha = state.ha
+		if not ha then
+			return
+		end
+		if hook(state, "focusOnDisengage") > 0 then
+			HA.focusGrant(state, true)
+		end
+		if ha.momentum and hook(state, "momentumElusive") > 0 then
+			Hunt.Momentum.fill(ha.momentum, state.t)
+		end
+	end
+
+	-- mirrors HunterMomentumService Dodged: Light Foot (dodgeStacks) and Elusive (full) on the expected dodges of a blow
+	-- (`share` = the blow's dodge chance; whole stacks once the share adds up, as a proc rate)
+	function HA.onDodge(state: any, share: number)
+		local ha = state.ha
+		if not ha or not ha.momentum or share <= 0 then
+			return
+		end
+		if not proc(state, "momentumDodge", share) then
+			return
+		end
+		if hook(state, "momentumElusive") > 0 then
+			Hunt.Momentum.fill(ha.momentum, state.t)
+		elseif hook(state, "momentumOnDodge") > 0 then
+			Hunt.Momentum.add(ha.momentum, HR.Momentum.dodgeStacks, state.t)
+		end
+	end
+
+	-- mirrors HunterVenomService incomingModifier (Toxicologist: an attacker carrying your poison) and HunterSnares
+	-- (Fortress: never in the model, the hunter shoots from afar of its snares)
+	function HA.guard(state: any, tg: any): number
+		if not state.ha then
+			return 0
+		end
+		return Hunt.Venom.guard(hook(state, "toxicologist"), Hunt.poisonStacks(state, tg) > 0)
+	end
+
+	-- One step of the fight: Focus, the clouds, Plague, Basilisk.
+	function HA.step(state: any)
+		if not state.ha then
+			return
+		end
+		HA.focusStep(state)
+		HA.venomStep(state)
+	end
 end
 
 -- The ally a heal helps (Support allyTarget): heal mode: entries with target "tank" / "mostWounded" or without a
@@ -5219,6 +6220,10 @@ local function prepare(state: any, entry: { [string]: any }): any
 	local cdr =
 		Hunt.Crossbow.cdrFor(base.pool, Skills.cooldownReduction(p.hooks.cooldownReduction or 0), p.hooks.quickReload)
 	out.cooldown = Skills.cooldown(def, rank, cdr, bp)
+	if id == Hunt.Rules.Scout.MARK_SKILL then
+		-- Hunter A P8 mirrors SkillService.cast: Quick Mark (Logic/HunterScout.markCooldown)
+		out.cooldown = Hunt.Scout.markCooldown(out.cooldown, p.hooks.markFast)
+	end
 	if def.type == "resurrect" then
 		out.never = "bez martwego sojusznika"
 	elseif def.type ~= "channel" and not SkillModel.HANDLERS[def.type] then
@@ -5410,6 +6415,7 @@ local function cast(state: any, item: any): boolean
 	end
 	state.gcd = state.t + SkillData.GCD
 	state.cd[item.id] = state.t + item.cooldown
+	Hunt.A.spendCharge(state, item) -- Hunter A P8: cooldown charges (Snare Master, Retreat, Elusive)
 	state.casts[item.id] = (state.casts[item.id] or 0) + 1
 	if Skills.offensive(def) or def.type == "trap" then
 		state.offensiveCasts += 1
@@ -5446,6 +6452,11 @@ local function cast(state: any, item: any): boolean
 		end
 	end
 	local castTime = def.castTime or 0
+	-- Hunter A P8 mirrors SkillService.cast (King's Arrow, Logic/HunterMarksman.aimTime): the S3 of either pool aims
+	-- shorter
+	if castTime > 0 and def.role == "S3" and hook(state, "marksKingsArrow") > 0 then
+		castTime = Hunt.Marks.aimTime(castTime)
+	end
 	if castTime > 0 then
 		-- B10 mirrors SkillService startChannel(ctx, onDone, onRefund) kind "castTime": no basic attacks, another
 		-- skill refused; the shot at the end without the hit delay (Logic/Channel: damage never ends the aim)
@@ -5503,6 +6514,7 @@ local function monsterHit(state: any, tg: any, mul: number?, kind: string?, canD
 		local miss = math.min(maxOf(state, tg, "misfortune"), BuffCategories.caps.enemyMiss)
 		local d0, _, b0 = Damage.avoidance(v.dodge or 0, 0, 0, blockChance)
 		local d1, m1, b1 = Damage.avoidance(v.dodge or 0, 0, miss, blockChance)
+		Hunt.A.onDodge(state, d1) -- Hunter A P8: CombatService.Dodged (Light Foot, Elusive)
 		if miss > 0 then
 			amount *= (1 - d1 - m1 - b1) / math.max(1e-9, 1 - d0 - b0)
 		end
@@ -5554,6 +6566,10 @@ local function monsterHit(state: any, tg: any, mul: number?, kind: string?, canD
 	local poisoned = hook(state, "poisonedGuard")
 	if poisoned > 0 and has(state, tg, "poison") then
 		table.insert(own, poisoned)
+	end
+	local toxicologist = Hunt.A.guard(state, tg) -- Hunter A P8: CombatService.RegisterIncomingModifier
+	if toxicologist > 0 then
+		table.insert(own, toxicologist)
 	end
 	-- S141 mirrors CombatService's Ice Blood provider (Logic/Chill.bloodGuard): a slowed or frozen attacker
 	local blood = Chill.bloodGuard(hook(state, "iceBlood"), has(state, tg, "slow"), has(state, tg, "freeze"))
@@ -5720,6 +6736,7 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 		lifestealHeal = 0,
 		instantTraps = o.instantTraps == true,
 		override = o.override,
+		moves = 0, -- Hunter A P8: moves of the model (moved: blinks, leaps), Focus starts again
 	}
 	for i, m in monsters do
 		table.insert(state.targets, {
@@ -5754,6 +6771,7 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 	if o.startCharges and o.startCharges > 0 then
 		giveCharges(state, o.startCharges)
 	end
+	Hunt.A.init(state) -- Hunter A P8: nil without the Drzewka 2.0 Hunter's hooks
 	-- S158: a fight is in combat: energy at its in-combat rate (Data/Stats energyRegenCombatMul) plus the potion
 	-- top-up at A.energyPotionRate unless `potions = false` (income of T-SK4 like the regen)
 	local potionTopUp = if sp.resource == "energy" and o.potions ~= false then A.energyPotionRate else 0
@@ -5793,6 +6811,7 @@ function SkillModel.fight(sp: any, opts: FightOpts?): FightResult
 		end
 		tickEntity(state, state.self)
 		tickEntity(state, state.tank)
+		Hunt.A.step(state) -- Hunter A P8: Focus, clouds, Plague, Basilisk
 		if not dummy and #alive(state) == 0 then
 			ended = t
 			break
@@ -6046,6 +7065,8 @@ export type Metrics = {
 	skillInterval: number, -- C3: s between offensive casts (traps too), 1 target 60 s
 	elementShare: number, -- C3: weapon-element damage share (burns, arcs, zones)
 	dotShare: number, -- S144: damage share of the poison, bleed and burn ticks, 1 target 60 s
+	dotShareGroup: number, -- Hunter A P8: the same on 3 targets 60 s (the Poisoner's pack poison)
+	bossSingle: number, -- Hunter A P8: damage per second on a boss of the level (B.monster "boss"), 60 s
 	areaShare: number, -- C3: area skill hits / all damage on 3 targets
 	controlled: number, -- C3: share of the time the target is controlled (B8), 1 target
 	controlledBoss: number, -- the same on a boss (notBoss effects do not land)
@@ -6220,6 +7241,8 @@ local function rawMetrics(build: Build, L: number, element: string?): Metrics
 		skillInterval = A.sustainedSeconds / math.max(1, sustained.offensiveCasts),
 		elementShare = sustained.elementDealt / math.max(1e-9, sustained.dealt),
 		dotShare = sustained.dotDealt / math.max(1e-9, sustained.dealt),
+		dotShareGroup = aoeSus.dotDealt / math.max(1e-9, aoeSus.dealt),
+		bossSingle = onBoss.dps,
 		areaShare = aoeSus.areaDealt / math.max(1e-9, aoeSus.dealt),
 		controlled = sustained.controlled,
 		controlledBoss = onBoss.controlled,
@@ -6259,6 +7282,8 @@ local NUMERIC = {
 	"skillInterval",
 	"elementShare",
 	"dotShare",
+	"dotShareGroup",
+	"bossSingle",
 	"areaShare",
 	"controlled",
 	"controlledBoss",

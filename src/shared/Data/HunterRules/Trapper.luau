@@ -10,7 +10,7 @@
 return table.freeze({
 	-- Venom Tips (venomTips): A1 and A2 of both weapons and your snares add stacks of the tip poison
 	TIP_ROLES = table.freeze({ A1 = true, A2 = true } :: { [string]: boolean }),
-	tipPct = 12, -- % of attack per stack over CROSSBOW.tipDuration s
+	tipPct = 30, -- % of attack per stack over CROSSBOW.tipDuration s
 	bowStacks = 1, -- stacks per main hit of a skill without the Crossbow pool (the bow, your snares with a bow)
 	crossbowStacks = 2, -- stacks per main hit of a Crossbow skill (your snares with a crossbow)
 	-- the stack limit of the tip poison: CROSSBOW.tipStacks (5); Virulent Venom (poisonCap) raises it
@@ -28,7 +28,7 @@ return table.freeze({
 	toxicologistGuard = 15,
 	-- Venom Burst (venomBurst): the S3 main hit spends every stack of your poisons on the target
 	BURST_ROLE = "S3",
-	burstPerStack = 12, -- % more damage of the S3 hit per stack spent
+	burstPerStack = 20, -- % more damage of the S3 hit per stack spent
 	burstMaxStacks = 8, -- stacks that count at most
 	-- Paralysis (paralysis): at paralysisStacks or more of your poison stacks the target is slowed
 	paralysisStacks = 5,
@@ -36,8 +36,8 @@ return table.freeze({
 	paralysisFor = 2, -- seconds, refreshed by each poison while the stacks hold
 	-- Toxic Cloud (toxicCloud): the first hit of an A1 / A2 cast leaves a cloud of venom at the target
 	cloudRadius = 5, -- studs
-	cloudLife = 4, -- seconds
-	cloudTick = 1, -- seconds between the cloud's stacks (one stack of the tip poison, worth tipPct)
+	cloudLife = 6, -- seconds
+	cloudTick = 0.5, -- seconds between the cloud's stacks (one stack of the tip poison, worth tipPct)
 	cloudCastWindow = 0.4, -- seconds: the other targets of the same cast leave no second cloud
 	-- Basilisk Venom (basilisk): on a boss (or an Elite II) your poisons do not run out while you fight it
 	basiliskTick = 1, -- seconds between the refreshes (each adds this many seconds back)
@@ -46,7 +46,7 @@ return table.freeze({
 	corrosiveArmor = 15, -- %
 	-- Reaper (reaper): your poison ticks hit harder on a monster under reaperBelow % HP
 	reaperBelow = 25, -- % HP
-	reaperMul = 2, -- x the tick
+	reaperMul = 3, -- x the tick
 	-- Forest Cure (forestCure): a monster that dies carrying your poison heals you
 	forestCureHeal = 3, -- % of your max HP, once per kill
 	-- keystone Plague (plague): every plagueInterval s each bearer of your tip poison passes it on by itself
@@ -54,7 +54,7 @@ return table.freeze({
 	plagueRadius = 8, -- studs to the next enemy (one without your poison)
 	plagueStacks = 2, -- stacks the jump carries (at most the bearer's)
 	plagueBearers = 10, -- enemies carrying your tip poison at most (no jump beyond)
-	plagueDirectPenalty = 35, -- drawback: % less damage of your direct hits (poison ticks are not direct)
+	plagueDirectPenalty = 10, -- drawback: % less damage of your direct hits (poison ticks are not direct)
 	-- the server's look-ups (not balance numbers)
 	holderCheck = 1, -- seconds between the checks of who has a hook
 })

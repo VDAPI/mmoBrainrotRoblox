@@ -17455,6 +17455,75 @@ Audyt `docs/zespol/questy/R01/cele.md` (tracker HUD „Cele”).
   i `TownDetailController` (pomijają budynek generatora, gdy model jest), `tools/balance_reasons`, latarnie
   (`tools/town_lamps`), wiki (npcs, mapsearch), testy town/world/signspots/townsigns/townterrain/cityseason.
 - Paczka: `do_wgrania/miasto-R02/` (2 GLB + GDZIE-WGRAC.txt). Bez Studio: rojo i luau-lsp nie uruchomione w chmurze.
+
+## Q-pierwsza-godzina (2026-12-15)
+- Audyt `docs/zespol/questy/R01/pierwsza-godzina.md` + SPOJNE §9, na bazie start-R02 (napad goblinów jako pierwsza walka,
+  Heroiczna broń z pierwszego zabicia, lekarka i kowal po łowach, +1 na nowej broni, podpowiedź mikstury < 60%, kamienie
+  milowe 3/7/10 zamiast paska prezentów; tego nie dublowano).
+- `Data/Quests/Main`: `portal` z Mirą (follow w mieście od placu, `MIRA_CITY`), `firstHunt` + `use frost_carcass`
+  (kotwica w `Data/Areas/meadows`, efekt `frost`, scena `Data/Cutscenes.frost_carcass`), `healer` bez mikstury, `wolves`
+  6 + mikstura, `boars` 7, nowy `wolfAlpha` (7, Szronogrzbiet, odpowiedzi where/frost/ready), `banditRoad` 9,
+  `banditOrders` = `miniboss` Herszt Radko Rudobrody, `goblinCamp` 10. Grimrok (18) już był bossem lochu.
+- Teksty pl/en: Mirela → Hedwiga wszędzie (odmiana), `.goal`/`.hook`/strony zmienionych questów, `healer.ask1/wrong1`
+  (krok rozmowy jest teraz 1.), blok `-- Q-pierwsza-godzina`. Do poz. 5 brak pytań z odpowiedziami (test); „wrong” w
+  krokach rozmowy to od Q-dialogi drugi ton, nie zła odpowiedź.
+- Budżet: `quest_budget` (MONSTER_EXP_MUL 7–9: 0,621 → 0,573), 85 nowych / 188 zmienionych / 1 martwy wpis ALLOWED,
+  powody w `balance_reasons`. `tools/diag/audit_first_hour` sprawdza też kotwice questów 1–20.
+- Testy: `tutorial.spec` „First hour: the story 1-15”, `story.spec` (95 questów, scena, mini-boss rozdz. I), `dialogue.spec`.
+- Brak: Latarnia wędrowca na plecy (nie ma rodzaju kosmetyku pleców ani punktu mocowania; potrzebny nowy `Kind`
+  „back” w `Data/Cosmetics` + `Util/CosmeticLook` + slot w garderobie, wątek garderoby), wygląd truchła (dziś niewidzialna
+  kotwica z markerem, po użyciu szron i znak), nazwa questu `portal` (wątek otwartego świata: Wilczy Wąwóz 19–21), skróty
+  stron samouczka do 1. Przegląd w Studio: droga Miry z placu do bramy, siła Basiora i Herszta dla świeżej postaci.
+
+## Q-nagrody (2026-12-15)
+- Audyt `docs/zespol/questy/R01/nagrody.md`, makieta `img/nagrody.png`; budżet EXP nietknięty (`quest_budget` bez zmian).
+- Dane: `Data/Quests/Main` (`GEAR_STEPS`, `chapterEnd`, `CHOICE_FROM`; `reward.choice` na 15 questach 24–99 i 5 końcach
+  rozdziałów), `Data/Titles` (`chapter_1..3`), `Data/Cosmetics` (`frame_region_*`, `Obtain.region`), `Config.Quest
+  .chapterCardSeconds`, `Types` (`quests.main.choice`), `Net` (`QuestTurnIn` z indeksem wyboru, `QuestCompleted` z
+  nagrodą, nowe `ChapterDone`), `balance_reasons` (omit `chapterEnd`, `CHOICE_FROM`).
+- Logika: `Logic/StoryRewards` (`levelShare`, `summary`, `titleOf`, `card`, `regionLooks`).
+- Serwer: `QuestService` (losowanie wyboru po ukończeniu / przy wejściu, oddanie z wyborem, wiązanie „quest”, karta
+  rozdziału, nagroda w `QuestCompleted` także dla zleceń dnia/tygodnia i łowów na bossa), `SideQuestService` (nagroda w
+  `QuestCompleted`, ramy Kroniki krainy przy oddaniu i wejściu postaci).
+- Klient: `Screens/ChapterCard` + `Controllers/ChapterCardController` (czeka na scenki, ekran ładowania, śmierć),
+  `UI/QuestRewardBanner` + `Components/RewardSummary` (baner Notify „banner” 5 s), `QuestController` (baner zamiast
+  toastu), `QuestDialog` (wybór 1 z 3 w fabule, minimalne podpięcie), `Wardrobe` (linia „skąd” ramy krainy).
+- Testy: `storyrewards.spec` (nowy), `premium.spec` (obtain.region).
+- Brak: okno oddania z porównaniem ▲/▼ i podglądem wyboru od przyjęcia (wybór dalej losuje się po ukończeniu), muzyka
+  karty (dźwięk `ui.quest`), ilustracja rozdziału (karta w drewnie i złocie z ornamentem, bez grafiki), retro-karta dla
+  rozdziałów ukończonych przed zmianą (tytuły działają od razu, z `mainDone`).
+
+## Q-otwarty-swiat (2026-12-15)
+- Rejestr miejsc questów przed złączeniem krain (audyt `docs/zespol/questy/R01/otwarty-swiat.md`): `Data/QuestPlaces`
+  (67 miejsc, w tym 11 tras eskort), `Logic/QuestPlace` (czyste `resolveIn` + `get`/`must`/`path`/`point`/`route`/
+  `fromOf`), `tools/quest_places.luau` (gołe x/z questów, błędne id, nieużyte miejsca, kotwice na gołych x/z; `list`).
+- Migracja w `Data/Quests/Main` i `Side` tylko pól współrzędnych: 17 `reach`, 11 eskort (+ trasy), 25 podpowiedzi,
+  7 spotkań, 12 startów towarzyszy; konstruktory `reachAt`, `placed`, `Talk.hintAt/escortAt/joinAt`, encounter `{ at }`.
+  Zrzut wszystkich questów przed/po (bez `at`/`route`/`fromAt`) identyczny; `tests/questplace.spec` trzyma tabelę `BEFORE`.
+- Czytelnicy `at`: `UI/QuestText` (reach, eskorta, podpowiedź, `where`), `Logic/Companion` (start, trasa, cel),
+  `Logic/QuestSpawns.point` (spotkania, `QuestEncounterService`). `StoryGuide` i `QuestAnchorController` nie czytają
+  współrzędnych celów (biorą cele z `QuestText` / kotwice z `Data/Areas`), więc bez zmian. Typy: `Objective.at/route`,
+  hint `at`, `CompanionDef.fromAt`, `where.at`.
+- Dokumenty: `docs/zespol/questy/R01/OTWARTY-SWIAT-TEKSTY.md` (133 teksty z portalem / bramą / stroną świata do
+  przepisania w S2/S4), `OTWARTY-SWIAT-PLAN.md` (przełęcz jako scena, `discover`, posterunek, kroki przebudowy krainy).
+
+## Q-integracja 3 (2026-12-16): scalenie trzech gałęzi questów
+- Scalone po kolei: `q/pierwsza-godzina`, `q/nagrody`, `q/otwarty-swiat`, potem `origin/main` (walka/scalenie).
+- Konflikty: Localization / DECYZJE / SESJE = oba bloki; `Main.luau`: `MIRA_CITY` → `Talk.joinAt(..., "city.miraPlaza")`
+  (nowe miejsce w `Data/QuestPlaces`), `Talk.hint` z `wolfAlpha` → `Talk.hintAt("meadows.stonecircle")`, `firstHunt`
+  = cele z Q-pierwsza-godzina + nagroda walka-E; `tests/questplace.spec` (BEFORE + liczba kroków ≥ 74).
+- Przeliczone: `QuestBudget` (`quest_budget.luau`, wpis w `balance_reasons`), `ALLOWED_1_20_DIFFS` (`allowed`),
+  dane wiki (`scripts/wikidump.sh`). `quest_places`: 0 punktów na gołych x/z.
+
+## 2026-12-16 Łowca A P8: balans i testy drzewka Łowcy
+- Model: `tests/SkillModel.luau` (sekcja „Hunter A (P8)”: Skupienie, Pęd, Sidło Łowcy, Sokół/Nurkuj, Trofea, hooki
+  `marks*`, `venom*`, Sokolnika; podstawa drzewka 2.0 bez węzłów; `dotShareGroup`, `bossSingle`), `tests/Balance.luau`
+  (R9 kusza dla Truciciela z kuszą, wpisy raportu sesji 2026-12-16), `tests/BalanceTables.luau` (ALLOWED_1_20_DIFFS),
+  `tests/balance.spec.luau` (pasek bez umiejętności kierunku, buildy drzewka, B8/B10/C5).
+- Liczby: `Data/HunterRules/{Focus,Marksman,Trapper,Snare,Falcon}`, `Data/Paths/Hunter` (Wybuchowe Sidła 30, buildy),
+  `Data/Skills/Hunter` (przełomy R4), powody w `tools/balance_reasons.luau`; teksty węzłów PL/EN z liczbami.
+- Testy przypinające liczby: `hunterfocus.spec` (logika ładowania na jednostkowym czasie), `huntermarksman.spec`,
+  `huntervenom.spec` (wartości z reguł). Tabela 6 podgałęzi i cele §7 w DECYZJE „Łowca A P8”.
 ## Q-zasadzki (2026-12-15)
 - Zasadzki na eskortach (audyt `questy/zabij.md`): `Logic/Ambush` (fale, rabusie, osłony, kroki walki, zdrowie wozu,
   zakręty, walidacja), `Data/AmbushRules`, `Services/AmbushService` (fale zza krzaków / piasku / skał z obu stron drogi,

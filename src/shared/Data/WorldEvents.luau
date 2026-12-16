@@ -141,8 +141,9 @@ return table.freeze({
 		-- EXP = expKills x Exp.monsterExp(level, "normal"); S101 F2: the largest one-decimal value keeping one event every
 		-- 2 h of play <= 3 % of every level 1-99 (worst L3, Hunter, 2.86 %; L3 grinds at monsterExpMul 0.5)
 		-- walka-E (2026-12-15): 1.9 -> 11.8, the same rule after expToNext x4.9 and ~6x the kills per hour at low levels
-		-- (8.6 once the hunting contracts got their x4.9 too; worst L19, Cleric, 2.97 %)
-		expKills = 8.6,
+		-- (8.6 once the hunting contracts got their x4.9 too; worst L19, Cleric, 2.97 %; Q-integracja 3: 8.1 after the
+		-- first-hour quests moved monsterExpMul 7-9, worst L9, Mage, 2.97 %)
+		expKills = 8.1,
 		-- gold = goldKills x MonsterStats.gold(level, "normal", 0.5) (S134c: 12 -> 18, a harder event; walka-E: 18 -> 60,
 		-- the same gold after Combat.goldVariantMultiplier.normal 1 -> 0.3)
 		goldKills = 60,

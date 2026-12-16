@@ -2621,16 +2621,126 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
-	-- drzewka 2.0 (2026-12-15): the Warrior in the party with nodes is the rebuilt tree (variant A, Blood Call's Fury)
-	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|solo HP"] = {
-		before = 2.795734839,
-		after = 2.852837539,
-		why = "drzewka-2.0: przebudowa drzewka Wojownika (wariant A): Wojownik w drużynie z węzłami",
+	-- Łowca A P8 (2026-12-16): the Hunter model learns the Drzewka 2.0 mechanics, P8 retune
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|grupa 3 × 8 s"] = {
+		before = 148.606473,
+		after = 187.90531,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
-	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|2 graczy HP"] = {
-		before = 1.263125045,
-		after = 1.288905553,
-		why = "drzewka-2.0: przebudowa drzewka Wojownika (wariant A): Wojownik w drużynie z węzłami",
+	["Kotwica L20 (S91)|Hunter trapper.poacher|T-SK3"] = {
+		before = 1.26513252,
+		after = 1.44945988,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|T-SK3"] = {
+		before = 1.25007279,
+		after = 1.42532191,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|T-SK3"] = {
+		before = 1.25054943,
+		after = 1.41440348,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|T-SK2"] = {
+		before = 2.09255355,
+		after = 2.32543809,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|T-SK2"] = {
+		before = 2.41217942,
+		after = 2.65047527,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|R1"] = {
+		before = 1.83147297,
+		after = 1.9737913,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|DPS 1 cel 60 s"] = {
+		before = 104.046232,
+		after = 111.898055,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|T-SK2"] = {
+		before = 2.606092,
+		after = 2.73314347,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter scout.partyHunter|T-SK3"] = {
+		before = 1.51073626,
+		after = 1.43810502,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|R1"] = {
+		before = 1.9491403,
+		after = 2.02577791,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|T-SK2"] = {
+		before = 2.52109099,
+		after = 2.4423363,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|T-SK2"] = {
+		before = 2.61160628,
+		after = 2.53274385,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|T-SK2"] = {
+		before = 1.98236544,
+		after = 1.92341711,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|T-SK2"] = {
+		before = 2.24825162,
+		after = 2.18511894,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|T-SK2"] = {
+		before = 2.24423805,
+		after = 2.18318885,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|R1"] = {
+		before = 2.17411674,
+		after = 2.12460348,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|R1"] = {
+		before = 2.07262102,
+		after = 2.02751959,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|R1"] = {
+		before = 1.89603683,
+		after = 1.8574862,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|T-SK2"] = {
+		before = 1.69921398,
+		after = 1.66853901,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|R1"] = {
+		before = 2.02044071,
+		after = 1.98724304,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|R1"] = {
+		before = 1.66951567,
+		after = 1.6509042,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|T-SK3"] = {
+		before = 1.43928098,
+		after = 1.42853308,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|T-SK3"] = {
+		before = 1.3433742,
+		after = 1.35189171,
+		why = "Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["1 na 1 z potworem na poziomie gracza|10|Kapłan HP"] = {
 		before = 0.1156774216,
@@ -3494,13 +3604,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
 		before = 0.5047823277,
-		after = 0.4565402268,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 0.4460395449,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
 		before = 9.897692701,
-		after = 31.40971632,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 30.68727519,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.051545271,
@@ -3509,13 +3619,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
 		before = 0.8899157903,
-		after = 0.712140728,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 0.6932293894,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
 		before = 17.44932922,
-		after = 48.99489013,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 47.69380044,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.094544849,
@@ -3524,13 +3634,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
 		before = 1.161937798,
-		after = 0.873075194,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 0.8481658123,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
 		before = 22.78309408,
-		after = 60.06709281,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 58.35334106,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.047140357,
@@ -3539,13 +3649,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
 		before = 0.04994701876,
-		after = 0.06238391721,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 0.06135778186,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
 		before = 0.9793533091,
-		after = 4.291979168,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests",
+		after = 4.221381621,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.7942252261,
@@ -3554,23 +3664,23 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
 		before = 0.07201092668,
-		after = 0.08470731292,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 0.08364255631,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
 		before = 1.411978955,
-		after = 5.827816506,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 5.754561837,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
 		before = 0.2231985964,
-		after = 0.2418678226,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 0.2373898263,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
 		before = 4.376443066,
-		after = 16.64037307,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
+		after = 16.33228939,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; start-R02: the arrival quest's 3 raid goblins (kills 1-20); start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; walka/scalenie 2026-12-16: main (quests Q-fabula/Q-poboczne, Drzewka 2.0) + walka-E pace; start-R02: the arrival quest's 3 raid goblins (kills 1-20); Q-poboczne + Q-fabula 2026-12-15: side arcs reworked (side 8%), story 10% -> 14% with 24 new story quests; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace; 2026-12-16 zasadzki: banditRoad = escort with an ambush (was kill 12 bandits)",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|2 graczy HP"] = {
 		before = 1.324751933,
@@ -3772,6 +3882,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 2.67353646,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|2 graczy HP"] = {
+		before = 1.263125045,
+		after = 1.288905553,
+		why = "drzewka-2.0: przebudowa drzewka Wojownika (wariant A): Wojownik w drużynie z węzłami",
+	},
 	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|3 graczy HP"] = {
 		before = 0.830485532,
 		after = 0.8524556087,
@@ -3781,6 +3896,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.6865670518,
 		after = 0.7116250852,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %; drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave goblinShaman 16 z węzłami|solo HP"] = {
+		before = 2.795734839,
+		after = 2.852837539,
+		why = "drzewka-2.0: przebudowa drzewka Wojownika (wariant A): Wojownik w drużynie z węzłami",
 	},
 	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|2 graczy HP"] = {
 		before = 1.327155612,
@@ -4222,6 +4342,36 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.9307228323,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior champion.slayer|para HP"] = {
+		before = 1.822972158,
+		after = 0.7820944779,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior champion.slayer|spotkanie HP"] = {
+		before = 0.9978737203,
+		after = 0.7376543002,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.loner|para HP"] = {
+		before = 1.822972158,
+		after = 0.7820944779,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.9978737203,
+		after = 0.7376543002,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.parry|para HP"] = {
+		before = 1.822972158,
+		after = 0.7820944779,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.parry|spotkanie HP"] = {
+		before = 0.9978737203,
+		after = 0.7376543002,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior|para HP"] = {
 		before = 1.822972158,
 		after = 0.7820944779,
@@ -4417,6 +4567,16 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.9172588041,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior champion.slayer|para HP"] = {
+		before = 1.780965426,
+		after = 0.7642594867,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior champion.slayer|spotkanie HP"] = {
+		before = 0.9749377219,
+		after = 0.720761237,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.loner|para HP"] = {
 		before = 1.780965426,
 		after = 0.7642594867,
@@ -4426,6 +4586,16 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.9749377219,
 		after = 0.720761237,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.parry|para HP"] = {
+		before = 1.780965426,
+		after = 0.7642594867,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.parry|spotkanie HP"] = {
+		before = 0.9749377219,
+		after = 0.720761237,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior|para HP"] = {
 		before = 1.780965426,
@@ -4637,6 +4807,26 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6734163258,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.gladiator|para HP"] = {
+		before = 1.662775754,
+		after = 0.7141214808,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.gladiator|spotkanie HP"] = {
+		before = 0.910579894,
+		after = 0.6734163258,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.slayer|para HP"] = {
+		before = 1.662775754,
+		after = 0.7141214808,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.slayer|spotkanie HP"] = {
+		before = 0.910579894,
+		after = 0.6734163258,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.loner|para HP"] = {
 		before = 1.662775754,
 		after = 0.7141214808,
@@ -4646,6 +4836,16 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.910579894,
 		after = 0.6734163258,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.parry|para HP"] = {
+		before = 1.662775754,
+		after = 0.7141214808,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.parry|spotkanie HP"] = {
+		before = 0.910579894,
+		after = 0.6734163258,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior|para HP"] = {
 		before = 1.662775754,
@@ -4847,6 +5047,36 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.8300570674,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior champion.slayer|para HP"] = {
+		before = 1.666413456,
+		after = 0.7164966888,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior champion.slayer|spotkanie HP"] = {
+		before = 0.9128684975,
+		after = 0.6753893057,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.loner|para HP"] = {
+		before = 1.666413456,
+		after = 0.7164966888,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.9128684975,
+		after = 0.6753893057,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.parry|para HP"] = {
+		before = 1.666413456,
+		after = 0.7164966888,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.parry|spotkanie HP"] = {
+		before = 0.9128684975,
+		after = 0.6753893057,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior|para HP"] = {
 		before = 1.666413456,
 		after = 0.7164966888,
@@ -5046,6 +5276,36 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 1.021775136,
 		after = 0.8110852215,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior champion.slayer|para HP"] = {
+		before = 1.631131219,
+		after = 0.7013559113,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior champion.slayer|spotkanie HP"] = {
+		before = 0.893573092,
+		after = 0.6611292651,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.loner|para HP"] = {
+		before = 1.631131219,
+		after = 0.7013559113,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.893573092,
+		after = 0.6611292651,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.parry|para HP"] = {
+		before = 1.631131219,
+		after = 0.7013559113,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.parry|spotkanie HP"] = {
+		before = 0.893573092,
+		after = 0.6611292651,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior|para HP"] = {
 		before = 1.631131219,
@@ -5252,6 +5512,26 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6156560535,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.gladiator|para HP"] = {
+		before = 1.517749779,
+		after = 0.6530277608,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.gladiator|spotkanie HP"] = {
+		before = 0.8318365581,
+		after = 0.6156560535,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.slayer|para HP"] = {
+		before = 1.517749779,
+		after = 0.6530277608,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.slayer|spotkanie HP"] = {
+		before = 0.8318365581,
+		after = 0.6156560535,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.loner|para HP"] = {
 		before = 1.517749779,
 		after = 0.6530277608,
@@ -5261,6 +5541,16 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.8318365581,
 		after = 0.6156560535,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.parry|para HP"] = {
+		before = 1.517749779,
+		after = 0.6530277608,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.parry|spotkanie HP"] = {
+		before = 0.8318365581,
+		after = 0.6156560535,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior|para HP"] = {
 		before = 1.517749779,
@@ -5467,10 +5757,25 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7141214808,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior champion.gladiator|para HP"] = {
+		before = 1.662775754,
+		after = 0.7141214808,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior champion.slayer|para HP"] = {
+		before = 1.662775754,
+		after = 0.7141214808,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.loner|para HP"] = {
 		before = 1.662775754,
 		after = 0.7141214808,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.parry|para HP"] = {
+		before = 1.662775754,
+		after = 0.7141214808,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior|para HP"] = {
 		before = 1.662775754,
@@ -5672,10 +5977,25 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7011082774,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior champion.gladiator|para HP"] = {
+		before = 1.631744832,
+		after = 0.7011082774,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior champion.slayer|para HP"] = {
+		before = 1.631744832,
+		after = 0.7011082774,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.loner|para HP"] = {
 		before = 1.631744832,
 		after = 0.7011082774,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.parry|para HP"] = {
+		before = 1.631744832,
+		after = 0.7011082774,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior|para HP"] = {
 		before = 1.631744832,
@@ -5877,10 +6197,25 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.6913173418,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior champion.gladiator|para HP"] = {
+		before = 1.608908782,
+		after = 0.6913173418,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior champion.slayer|para HP"] = {
+		before = 1.608908782,
+		after = 0.6913173418,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.loner|para HP"] = {
 		before = 1.608908782,
 		after = 0.6913173418,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.parry|para HP"] = {
+		before = 1.608908782,
+		after = 0.6913173418,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior|para HP"] = {
 		before = 1.608908782,
@@ -6022,10 +6357,25 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7725999758,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior champion.gladiator|para HP"] = {
+		before = 1.7885749,
+		after = 0.7725999758,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior champion.slayer|para HP"] = {
+		before = 1.7885749,
+		after = 0.7725999758,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior guardian.loner|para HP"] = {
 		before = 1.7885749,
 		after = 0.7725999758,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior guardian.parry|para HP"] = {
+		before = 1.7885749,
+		after = 0.7725999758,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior|para HP"] = {
 		before = 1.7885749,
@@ -6167,10 +6517,25 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.7531997799,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior champion.gladiator|para HP"] = {
+		before = 1.74304826,
+		after = 0.7531997799,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior champion.slayer|para HP"] = {
+		before = 1.74304826,
+		after = 0.7531997799,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior guardian.loner|para HP"] = {
 		before = 1.74304826,
 		after = 0.7531997799,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior guardian.parry|para HP"] = {
+		before = 1.74304826,
+		after = 0.7531997799,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior|para HP"] = {
 		before = 1.74304826,
@@ -6356,6 +6721,26 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 1.785820578,
 		after = 0.7673905715,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior champion.gladiator|para HP"] = {
+		before = 1.785820578,
+		after = 0.7673905715,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior champion.slayer|para HP"] = {
+		before = 1.785820578,
+		after = 0.7673905715,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior guardian.loner|para HP"] = {
+		before = 1.785820578,
+		after = 0.7673905715,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior guardian.parry|para HP"] = {
+		before = 1.785820578,
+		after = 0.7673905715,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior|para HP"] = {
 		before = 1.785820578,
@@ -6551,6 +6936,21 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.7956827604,
 		after = 0.8519596521,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior champion.slayer|para HP"] = {
+		before = 1.695333265,
+		after = 0.7281136657,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior guardian.loner|para HP"] = {
+		before = 1.695333265,
+		after = 0.7281136657,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior guardian.parry|para HP"] = {
+		before = 1.695333265,
+		after = 0.7281136657,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior|para HP"] = {
 		before = 1.695333265,
@@ -6786,6 +7186,26 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 1.901560514,
 		after = 0.8154451088,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior champion.gladiator|para HP"] = {
+		before = 1.901560514,
+		after = 0.8154451088,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior champion.slayer|para HP"] = {
+		before = 1.901560514,
+		after = 0.8154451088,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior guardian.loner|para HP"] = {
+		before = 1.901560514,
+		after = 0.8154451088,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior guardian.parry|para HP"] = {
+		before = 1.901560514,
+		after = 0.8154451088,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior|para HP"] = {
 		before = 1.901560514,
@@ -8247,6 +8667,86 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.2930245354,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|1 na 1 HP"] = {
+		before = 0.1400915722,
+		after = 0.1072371541,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|1 na 1 s"] = {
+		before = 7.711097472,
+		after = 5.400656282,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|grupa 4 HP"] = {
+		before = 0.772295541,
+		after = 0.5635151783,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|grupa średnio HP"] = {
+		before = 0.395957985,
+		after = 0.2930245354,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|1 na 1 HP"] = {
+		before = 0.1400915722,
+		after = 0.1072371541,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|1 na 1 s"] = {
+		before = 7.711097472,
+		after = 5.400656282,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|grupa 4 HP"] = {
+		before = 0.772295541,
+		after = 0.5635151783,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|grupa średnio HP"] = {
+		before = 0.395957985,
+		after = 0.2930245354,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|1 na 1 HP"] = {
+		before = 0.1400915722,
+		after = 0.1072371541,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|1 na 1 s"] = {
+		before = 7.711097472,
+		after = 5.400656282,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|grupa 4 HP"] = {
+		before = 0.772295541,
+		after = 0.5635151783,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|grupa średnio HP"] = {
+		before = 0.395957985,
+		after = 0.2930245354,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|1 na 1 HP"] = {
+		before = 0.1400915722,
+		after = 0.1072371541,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|1 na 1 s"] = {
+		before = 7.711097472,
+		after = 5.400656282,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|grupa 4 HP"] = {
+		before = 0.772295541,
+		after = 0.5635151783,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|grupa średnio HP"] = {
+		before = 0.395957985,
+		after = 0.2930245354,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 berserker.fury|1 na 1 HP"] = {
 		before = 0.1366279949,
 		after = 0.1045309646,
@@ -8266,6 +8766,46 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.3863569127,
 		after = 0.2857449214,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|1 na 1 HP"] = {
+		before = 0.1366279949,
+		after = 0.1045309646,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|1 na 1 s"] = {
+		before = 7.729107181,
+		after = 5.409563997,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|grupa 4 HP"] = {
+		before = 0.7537054767,
+		after = 0.549600894,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|grupa średnio HP"] = {
+		before = 0.3863569127,
+		after = 0.2857449214,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|1 na 1 HP"] = {
+		before = 0.1366279949,
+		after = 0.1045309646,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|1 na 1 s"] = {
+		before = 7.729107181,
+		after = 5.409563997,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|grupa 4 HP"] = {
+		before = 0.7537054767,
+		after = 0.549600894,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|grupa średnio HP"] = {
+		before = 0.3863569127,
+		after = 0.2857449214,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.loner|1 na 1 HP"] = {
 		before = 0.1366279949,
@@ -8287,6 +8827,26 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.2857449214,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|1 na 1 HP"] = {
+		before = 0.1366279949,
+		after = 0.1045309646,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|1 na 1 s"] = {
+		before = 7.729107181,
+		after = 5.409563997,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|grupa 4 HP"] = {
+		before = 0.7537054767,
+		after = 0.549600894,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|grupa średnio HP"] = {
+		before = 0.3863569127,
+		after = 0.2857449214,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 berserker.fury|1 na 1 HP"] = {
 		before = 0.1356210347,
 		after = 0.1037212731,
@@ -8306,6 +8866,46 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.3837430125,
 		after = 0.2837264361,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|1 na 1 HP"] = {
+		before = 0.1356210347,
+		after = 0.1037212731,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|1 na 1 s"] = {
+		before = 7.772849413,
+		after = 5.439746941,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|grupa 4 HP"] = {
+		before = 0.7487859505,
+		after = 0.5458746033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|grupa średnio HP"] = {
+		before = 0.3837430125,
+		after = 0.2837264361,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|1 na 1 HP"] = {
+		before = 0.1356210347,
+		after = 0.1037212731,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|1 na 1 s"] = {
+		before = 7.772849413,
+		after = 5.439746941,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|grupa 4 HP"] = {
+		before = 0.7487859505,
+		after = 0.5458746033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|grupa średnio HP"] = {
+		before = 0.3837430125,
+		after = 0.2837264361,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.loner|1 na 1 HP"] = {
 		before = 0.1356210347,
@@ -8327,6 +8927,46 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.2837264361,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|1 na 1 HP"] = {
+		before = 0.1356210347,
+		after = 0.1037212731,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|1 na 1 s"] = {
+		before = 7.772849413,
+		after = 5.439746941,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|grupa 4 HP"] = {
+		before = 0.7487859505,
+		after = 0.5458746033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|grupa średnio HP"] = {
+		before = 0.3837430125,
+		after = 0.2837264361,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|1 na 1 HP"] = {
+		before = 0.1319283114,
+		after = 0.1010184536,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|1 na 1 s"] = {
+		before = 7.611293217,
+		after = 5.324773033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|grupa 4 HP"] = {
+		before = 0.7266842501,
+		after = 0.5300127873,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|grupa średnio HP"] = {
+		before = 0.3726723643,
+		after = 0.2757381724,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.fury|1 na 1 HP"] = {
 		before = 0.1319283114,
 		after = 0.1010184536,
@@ -8347,6 +8987,66 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.2757381724,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|1 na 1 HP"] = {
+		before = 0.122699019,
+		after = 0.09398480366,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|1 na 1 s"] = {
+		before = 7.611293217,
+		after = 5.324773033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|grupa 4 HP"] = {
+		before = 0.6766069342,
+		after = 0.4935484546,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|grupa średnio HP"] = {
+		before = 0.3468907401,
+		after = 0.2567081487,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|1 na 1 HP"] = {
+		before = 0.1319283114,
+		after = 0.1010184536,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|1 na 1 s"] = {
+		before = 7.611293217,
+		after = 5.324773033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|grupa 4 HP"] = {
+		before = 0.7266842501,
+		after = 0.5300127873,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|grupa średnio HP"] = {
+		before = 0.3726723643,
+		after = 0.2757381724,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|1 na 1 HP"] = {
+		before = 0.122699019,
+		after = 0.09398480366,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|1 na 1 s"] = {
+		before = 7.611293217,
+		after = 5.324773033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|grupa 4 HP"] = {
+		before = 0.6766069342,
+		after = 0.4935484546,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|grupa średnio HP"] = {
+		before = 0.3468907401,
+		after = 0.2567081487,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.loner|1 na 1 HP"] = {
 		before = 0.122699019,
 		after = 0.09398480366,
@@ -8366,6 +9066,26 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.3468907401,
 		after = 0.2567081487,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|1 na 1 HP"] = {
+		before = 0.1319283114,
+		after = 0.1010184536,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|1 na 1 s"] = {
+		before = 7.611293217,
+		after = 5.324773033,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|grupa 4 HP"] = {
+		before = 0.7266842501,
+		after = 0.5300127873,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|grupa średnio HP"] = {
+		before = 0.3726723643,
+		after = 0.2757381724,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
 	},
 	["Grimrok (poziom 20)|1|max cios Mag"] = {
 		before = 0.6906253291,
@@ -8449,8 +9169,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|mikstury (najwięcej)"] = {
 		before = 7.078807274,
-		after = 25.54763781,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 25.317720034,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|3|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -8464,8 +9184,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|walka s"] = {
 		before = 209.0035485,
-		after = 233.1296034,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 231.248039225,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
@@ -8474,8 +9194,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
 		before = 5.759342685,
-		after = 23.51413705,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 23.391135079,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|4|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -8489,8 +9209,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|walka s"] = {
 		before = 179.3597051,
-		after = 215.1141427,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 213.626688635,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
@@ -8499,8 +9219,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
 		before = 4.401317629,
-		after = 19.9178363,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 19.906486694,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Grimrok bez wsparcia (S91)|5|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -8514,10 +9234,9 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|walka s"] = {
 		before = 141.7199113,
-		after = 182.7872708,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+		after = 181.784522986,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); drzewka-2.0: Wojownik w drużynie na nowym drzewku; Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
-	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
 		before = 129.9929034,
 		after = 45.48357027,
@@ -8525,7 +9244,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
 		before = 102.0629113,
-		after = 91.0003321,
+		after = 90.8939321,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
@@ -8533,7 +9252,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 28.69310076,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
-	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
 	["Grimrok w modelu S83 / S87 (S91)|1|fazy tarczy s"] = {
 		before = 129.9929034,
 		after = 45.48357027,
@@ -8561,7 +9279,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
 		before = 56.11480082,
-		after = 58.21330872,
+		after = 58.10690872,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
@@ -8601,7 +9319,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|tank obrażenia/s"] = {
 		before = 50.35410154,
-		after = 45.9550116,
+		after = 45.8486116,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|walka min"] = {
@@ -8651,130 +9369,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|tank obrażenia/s"] = {
 		before = 47.4737519,
-		after = 45.9550116,
+		after = 45.8486116,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
 		before = 4.969330195,
 		after = 6.149137415,
 		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145",
-	},
-	-- drzewka 2.0 x Łowca A P6a (merge 2026-12-16): the Warrior's tree is a TreeDef, so its base build follows
-	-- SkillModel.builds' tree rule (one direction, the first node of each row)
-	["Kotwica L20 (S91)|Warrior base.loadout|DPS 1 cel 60 s"] = {
-		before = 269.1185243,
-		after = 258.4312813,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base.loadout|R1"] = {
-		before = 1.808239274,
-		after = 1.845100581,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base.loadout|T-SK2"] = {
-		before = 2.570854162,
-		after = 2.653848421,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base.loadout|grupa 3 × 8 s"] = {
-		before = 449.4772989,
-		after = 437.5788073,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base|DPS 1 cel 60 s"] = {
-		before = 352.4825503,
-		after = 336.0881641,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base|R1"] = {
-		before = 2.019858257,
-		after = 2.043991022,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base|T-SK2"] = {
-		before = 2.44814502,
-		after = 2.529403184,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base|T-SK3"] = {
-		before = 1.214493363,
-		after = 1,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Kotwica L20 (S91)|Warrior base|grupa 3 × 8 s"] = {
-		before = 518.8585934,
-		after = 415.9032321,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|DPS 1 cel 60 s"] = {
-		before = 115.1361029,
-		after = 112.0883927,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|T-SK2"] = {
-		before = 2.140643165,
-		after = 2.175644904,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|DPS 1 cel 60 s"] = {
-		before = 209.133066,
-		after = 197.7788777,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|T-SK2"] = {
-		before = 2.240962104,
-		after = 2.347416415,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|T-SK3"] = {
-		before = 1.224338275,
-		after = 1,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|grupa 3 × 8 s"] = {
-		before = 310.2784756,
-		after = 250.128601,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|DPS 1 cel 60 s"] = {
-		before = 94.8952549,
-		after = 92.48319657,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|R1"] = {
-		before = 1.734782805,
-		after = 1.752819032,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|T-SK2"] = {
-		before = 1.955040859,
-		after = 1.987262789,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|grupa 3 × 8 s"] = {
-		before = 128.0278278,
-		after = 125.7491045,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|DPS 1 cel 60 s"] = {
-		before = 167.1042779,
-		after = 160.2443903,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|R1"] = {
-		before = 1.715252047,
-		after = 1.74777641,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|T-SK2"] = {
-		before = 2.458517251,
-		after = 2.53641198,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|grupa 3 × 8 s"] = {
-		before = 280.9774629,
-		after = 273.3998492,
-		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|wspólny cios Mag"] = {
 		before = 0.4889135623,
@@ -9753,7 +10354,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric base|T-SK4 / T-SK5"] = {
 		before = 0.1959292936,
-		after = 0.1973072437,
+		after = 0.1974617723,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kotwica L20 (S91)|Cleric base|grupa 3 × 8 s"] = {
@@ -9786,10 +10387,9 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 1.831551229,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
-	-- drzewka 2.0 Kapłana (pakiet 0): docs/DECYZJE.md „Kapłan: drzewko 2.0”
 	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK4 / T-SK5"] = {
 		before = 0.1807086882,
-		after = 0.1977302978,
+		after = 0.1978926959,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|grupa 3 × 8 s"] = {
@@ -9809,7 +10409,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric healer.dungeon|T-SK4 / T-SK5"] = {
 		before = 0.2207721255,
-		after = 0.2236431985,
+		after = 0.2238328894,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kotwica L20 (S91)|Cleric healer.dungeon|grupa 3 × 8 s"] = {
@@ -9834,7 +10434,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric healer.solo|T-SK4 / T-SK5"] = {
 		before = 0.2137995265,
-		after = 0.2164898159,
+		after = 0.2167355108,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kotwica L20 (S91)|Cleric healer.solo|grupa 3 × 8 s"] = {
@@ -9864,7 +10464,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric slayer.bulwark|T-SK4 / T-SK5"] = {
 		before = 0.1947880533,
-		after = 0.1959369767,
+		after = 0.196066016,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kotwica L20 (S91)|Cleric slayer.bulwark|grupa 3 × 8 s"] = {
@@ -9894,7 +10494,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Cleric slayer.solo|T-SK4 / T-SK5"] = {
 		before = 0.1951382066,
-		after = 0.1962902487,
+		after = 0.1964258594,
 		why = "drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień 10/15/20 (Znak, Spokojny Oddech, Opiekun, Kość Losu od 10) zamiast węzłów S145; Leczenie +12 %",
 	},
 	["Kotwica L20 (S91)|Cleric slayer.solo|grupa 3 × 8 s"] = {
@@ -9929,8 +10529,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|DPS 1 cel 60 s"] = {
 		before = 382.0791377,
-		after = 362.8867451,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 374.532151181,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|EHP"] = {
 		before = 33.58508333,
@@ -9939,22 +10539,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|R1"] = {
 		before = 2.111703641,
-		after = 2.05766496,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|grupa 3 × 8 s"] = {
-		before = 609.3269283,
-		after = 593.91796,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.024591133,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|maks. HP"] = {
 		before = 1123,
 		after = 1112,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter marksman.kingslayer|DPS 1 cel 60 s"] = {
-		before = 393.3717932,
-		after = 383.4240079,
 		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.kingslayer|EHP"] = {
@@ -9964,8 +10554,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter marksman.kingslayer|grupa 3 × 8 s"] = {
 		before = 576.5210493,
-		after = 561.9416927,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 572.934888551,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter marksman.kingslayer|maks. HP"] = {
 		before = 1123,
@@ -9974,8 +10564,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|DPS 1 cel 60 s"] = {
 		before = 338.1539406,
-		after = 324.9607652,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 356.297161011,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|EHP"] = {
 		before = 40.50291446,
@@ -9984,23 +10574,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|R1"] = {
 		before = 2.121599411,
-		after = 2.163149653,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter scout.partyHunter|T-SK2"] = {
-		before = 2.261320327,
-		after = 2.350514053,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.94781805,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.partyHunter|grupa 3 × 8 s"] = {
 		before = 544.5049169,
-		after = 530.9938347,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 596.822063783,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|DPS 1 cel 60 s"] = {
 		before = 332.8748324,
-		after = 313.216459,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 339.656351588,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|EHP"] = {
 		before = 40.50291446,
@@ -10009,28 +10594,23 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|R1"] = {
 		before = 2.151118617,
-		after = 2.223044578,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.965127603,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|T-SK2"] = {
 		before = 2.410609743,
-		after = 2.78070682,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.505040717,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|T-SK3"] = {
 		before = 1.49893512,
-		after = 1.242572411,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.219497328,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter scout.tracker|grupa 3 × 8 s"] = {
 		before = 559.147445,
-		after = 486.8254933,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Kotwica L20 (S91)|Hunter trapper.poacher|DPS 1 cel 60 s"] = {
-		before = 358.9701842,
-		after = 346.5866327,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 528.013013814,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|EHP"] = {
 		before = 35.47937527,
@@ -10039,18 +10619,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|R1"] = {
 		before = 2.17450522,
-		after = 2.136880473,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.2206751,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|T-SK2"] = {
 		before = 2.513267131,
-		after = 2.493292555,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.860538538,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|grupa 3 × 8 s"] = {
 		before = 524.8951895,
-		after = 511.1471738,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 672.489612581,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|maks. HP"] = {
 		before = 1183,
@@ -10059,8 +10639,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|DPS 1 cel 60 s"] = {
 		before = 360.0500059,
-		after = 368.1794833,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 363.784372606,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|EHP"] = {
 		before = 35.47937527,
@@ -10069,18 +10649,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|R1"] = {
 		before = 2.18104637,
-		after = 2.130475834,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.105043464,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|T-SK3"] = {
 		before = 1.277566028,
-		after = 1.343205406,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.473767322,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|grupa 3 × 8 s"] = {
 		before = 549.6307495,
-		after = 606.3861483,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 696.104311665,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poisoner|maks. HP"] = {
 		before = 1183,
@@ -10151,6 +10731,51 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 1.789726389,
 		after = 1.671479711,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok); 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; walka/scalenie 2026-12-16: main (Hunter and Cleric Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo; drzewka 2.0 Kapłana (pakiet 0, 2026-12-15): nowy pień zamiast węzłów S145; drzewka-2.0: Wojownik w drużynie na nowym drzewku",
+	},
+	["Kotwica L20 (S91)|Warrior base.loadout|DPS 1 cel 60 s"] = {
+		before = 269.1185243,
+		after = 258.4312813,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base.loadout|R1"] = {
+		before = 1.808239274,
+		after = 1.845100581,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base.loadout|T-SK2"] = {
+		before = 2.570854162,
+		after = 2.653848421,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base.loadout|grupa 3 × 8 s"] = {
+		before = 449.4772989,
+		after = 437.5788073,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base|DPS 1 cel 60 s"] = {
+		before = 352.4825503,
+		after = 336.0881641,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base|R1"] = {
+		before = 2.019858257,
+		after = 2.043991022,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base|T-SK2"] = {
+		before = 2.44814502,
+		after = 2.529403184,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base|T-SK3"] = {
+		before = 1.214493363,
+		after = 1,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Kotwica L20 (S91)|Warrior base|grupa 3 × 8 s"] = {
+		before = 518.8585934,
+		after = 415.9032321,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
 	},
 	["Kotwica L20 (S91)|konwencja Cleric 20: 1 na 1 s / HP, grupa|R1"] = {
 		before = 10.28348595,
@@ -10604,8 +11229,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|godziny"] = {
 		before = 0.00590193973,
-		after = 0.01052650141,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.01038516907,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|odpoczynek"] = {
 		before = 0.6953582016,
@@ -10619,8 +11244,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|zabicia"] = {
 		before = 0.8353545545,
-		after = 4.098686306,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 4.043655969,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|złoto/h"] = {
 		before = 439.7155148,
@@ -10634,8 +11259,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|godziny"] = {
 		before = 0.06693710456,
-		after = 0.09634969493,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.09505607163,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|odpoczynek"] = {
 		before = 0.7648290423,
@@ -10649,8 +11274,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|zabicia"] = {
 		before = 5.236453014,
-		after = 25.65612038,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 25.3116527,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|złoto/h"] = {
 		before = 2346.883563,
@@ -10664,8 +11289,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|godziny"] = {
 		before = 0.07204959533,
-		after = 0.1038056994,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1024119693,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|odpoczynek"] = {
 		before = 0.763914909,
@@ -10679,8 +11304,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|zabicia"] = {
 		before = 5.621715298,
-		after = 27.54193236,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 27.17214514,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|złoto/h"] = {
 		before = 2574.845896,
@@ -10694,8 +11319,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|godziny"] = {
 		before = 0.08435837854,
-		after = 0.1215929533,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1199604056,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|odpoczynek"] = {
 		before = 0.763281978,
@@ -10709,8 +11334,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|zabicia"] = {
 		before = 6.559352035,
-		after = 32.12689061,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 31.69554421,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|złoto/h"] = {
 		before = 2799.208299,
@@ -10724,8 +11349,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|godziny"] = {
 		before = 0.09141231858,
-		after = 0.1322689447,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1304930575,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|odpoczynek"] = {
 		before = 0.7621513095,
@@ -10739,8 +11364,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|zabicia"] = {
 		before = 7.210611436,
-		after = 35.3167811,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 34.84260616,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|złoto/h"] = {
 		before = 2960.22471,
@@ -10754,8 +11379,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|godziny"] = {
 		before = 0.09847417983,
-		after = 0.1368496869,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1350122971,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|odpoczynek"] = {
 		before = 0.7774488648,
@@ -10769,8 +11394,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|zabicia"] = {
 		before = 7.145449341,
-		after = 35.06178217,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 34.59103093,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|złoto/h"] = {
 		before = 3121.078082,
@@ -10784,8 +11409,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|godziny"] = {
 		before = 0.1003587357,
-		after = 0.1404955854,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1386092445,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|odpoczynek"] = {
 		before = 0.7756470123,
@@ -10799,8 +11424,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|zabicia"] = {
 		before = 7.477415465,
-		after = 36.6875701,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 36.19499048,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|złoto/h"] = {
 		before = 3433.657835,
@@ -10814,8 +11439,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|godziny"] = {
 		before = 0.1010496419,
-		after = 0.1415629352,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1396622638,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|odpoczynek"] = {
 		before = 0.7747043317,
@@ -10829,8 +11454,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|zabicia"] = {
 		before = 7.542953877,
-		after = 36.95132865,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 36.45520772,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|złoto/h"] = {
 		before = 3669.408663,
@@ -10844,8 +11469,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|godziny"] = {
 		before = 0.1085076734,
-		after = 0.1495248252,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1475172548,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|odpoczynek"] = {
 		before = 0.7846038211,
@@ -10859,8 +11484,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|zabicia"] = {
 		before = 8.331011878,
-		after = 40.80953735,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 40.26161482,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|złoto/h"] = {
 		before = 3786.90728,
@@ -10874,8 +11499,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|godziny"] = {
 		before = 0.1269941534,
-		after = 0.1676203919,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1653698643,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|odpoczynek"] = {
 		before = 0.7998109474,
@@ -10889,8 +11514,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|zabicia"] = {
 		before = 8.718735722,
-		after = 42.70873722,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 42.13531539,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|18 goblinShaman|złoto/h"] = {
 		before = 3567.43649,
@@ -10904,8 +11529,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|godziny"] = {
 		before = 0.1312701667,
-		after = 0.1734204155,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1710920149,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|odpoczynek"] = {
 		before = 0.7993682571,
@@ -10919,8 +11544,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|zabicia"] = {
 		before = 9.028006949,
-		after = 44.22372959,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 43.62996697,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|19 goblinShaman|złoto/h"] = {
 		before = 3772.188681,
@@ -10934,8 +11559,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|godziny"] = {
 		before = 0.01148894855,
-		after = 0.01740616212,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.01717246115,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|odpoczynek"] = {
 		before = 0.7518129468,
@@ -10949,8 +11574,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|zabicia"] = {
 		before = 1.111021557,
-		after = 5.456043459,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 5.38278879,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|2 wolf|złoto/h"] = {
 		before = 600.8525543,
@@ -10969,8 +11594,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|godziny"] = {
 		before = 0.02311092732,
-		after = 0.03149745551,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.03107456012,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|odpoczynek"] = {
 		before = 0.7868804974,
@@ -10984,8 +11609,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|zabicia"] = {
 		before = 1.599703972,
-		after = 7.937477407,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 7.830906174,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|złoto/h"] = {
 		before = 645.1180908,
@@ -10999,8 +11624,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|godziny"] = {
 		before = 0.03891205215,
-		after = 0.05209091552,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.05139152542,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|odpoczynek"] = {
 		before = 0.7916070952,
@@ -11014,8 +11639,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|zabicia"] = {
 		before = 2.647220134,
-		after = 12.97166655,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 12.79750461,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|4 wolf|złoto/h"] = {
 		before = 845.398802,
@@ -11029,8 +11654,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|godziny"] = {
 		before = 0.04768569437,
-		after = 0.06243481748,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.06159654669,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|odpoczynek"] = {
 		before = 0.8001702611,
@@ -11044,8 +11669,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|zabicia"] = {
 		before = 3.064614412,
-		after = 15.02053071,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 14.81886003,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|złoto/h"] = {
 		before = 1008.960814,
@@ -11059,8 +11684,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|godziny"] = {
 		before = 0.0444290827,
-		after = 0.06599584632,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.06510976396,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|odpoczynek"] = {
 		before = 0.7499871319,
@@ -11074,8 +11699,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|zabicia"] = {
 		before = 3.495888326,
-		after = 17.20360512,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 16.97262375,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|złoto/h"] = {
 		before = 1481.725826,
@@ -11084,13 +11709,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|EXP/h"] = {
 		before = 3598.232594,
-		after = 12428.44405,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 11446.19605,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|EXP/zabicie"] = {
+		before = 48.95501261,
+		after = 45.01338518,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|godziny"] = {
 		before = 0.05630928959,
-		after = 0.0800107216,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.08571035361,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|odpoczynek"] = {
 		before = 0.768882241,
@@ -11104,8 +11734,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|zabicia"] = {
 		before = 4.138777837,
-		after = 20.3454684,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 21.7947952,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|złoto/h"] = {
 		before = 1601.044251,
@@ -11114,13 +11744,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/h"] = {
 		before = 4141.813703,
-		after = 14368.11069,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 13255.74083,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/zabicie"] = {
+		before = 57.23657928,
+		after = 52.80536024,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|godziny"] = {
 		before = 0.06254513935,
-		after = 0.08847835046,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.09461547987,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|odpoczynek"] = {
 		before = 0.7693258064,
@@ -11134,8 +11769,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|zabicia"] = {
 		before = 4.525957325,
-		after = 22.21073916,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 23.75134406,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|złoto/h"] = {
 		before = 1801.441263,
@@ -11144,13 +11779,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/h"] = {
 		before = 4340.741465,
-		after = 15814.27276,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 14564.43507,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/zabicie"] = {
+		before = 54.42189335,
+		after = 50.12080823,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|godziny"] = {
 		before = 0.07424279189,
-		after = 0.09997993456,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.1071020905,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|odpoczynek"] = {
 		before = 0.7989112284,
@@ -11164,8 +11804,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|zabicia"] = {
 		before = 5.921674999,
-		after = 29.05282889,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 31.12243194,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|złoto/h"] = {
 		before = 1853.257741,
@@ -11182,14 +11822,9 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.2077509982,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Tempo: model okna od 1. poziomu (S91)|10|h / h − 1"] = {
-		before = 1.047875941,
-		after = 1.053477923,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
 	["Tempo: model okna od 1. poziomu (S91)|10|m (średnia h z 5 poziomów)"] = {
 		before = 0.1285062259,
-		after = 0.178758542,
+		after = 0.178825858,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|EXP zadań poziomu"] = {
@@ -11204,7 +11839,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|m (średnia h z 5 poziomów)"] = {
 		before = 0.1401307107,
-		after = 0.1944951714,
+		after = 0.1945624874,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|EXP zadań poziomu"] = {
@@ -11219,7 +11854,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|m (średnia h z 5 poziomów)"] = {
 		before = 0.1510600866,
-		after = 0.2093732236,
+		after = 0.2094016807,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|EXP zadań poziomu"] = {
@@ -11234,7 +11869,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|m (średnia h z 5 poziomów)"] = {
 		before = 0.1615292393,
-		after = 0.2236981579,
+		after = 0.2237456975,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|EXP zadań poziomu"] = {
@@ -11429,77 +12064,82 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|EXP zadań poziomu"] = {
 		before = 1256.222031,
-		after = 6160.113443,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 6319.093299,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h"] = {
 		before = 0.1169957872,
-		after = 0.1631726158,
+		after = 0.16336691,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h / h − 1"] = {
 		before = 1.132991501,
-		after = 1.12427323,
+		after = 1.125611934,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|m (średnia h z 5 poziomów)"] = {
 		before = 0.0859304319,
-		after = 0.1212938933,
+		after = 0.1213327521,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|EXP zadań poziomu"] = {
 		before = 1606.423745,
-		after = 7874.219173,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 8077.461347,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|h"] = {
 		before = 0.1300196807,
-		after = 0.1805281204,
+		after = 0.1804327078,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|h / h − 1"] = {
+		before = 1.111319337,
+		after = 1.104463001,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m (średnia h z 5 poziomów)"] = {
 		before = 0.1029259564,
-		after = 0.1444659296,
+		after = 0.144485706,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m / m − 1"] = {
 		before = 1.197782371,
-		after = 1.19104042,
+		after = 1.190821962,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|EXP zadań poziomu"] = {
 		before = 1998.980171,
-		after = 9794.020374,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 10046.79834,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|h"] = {
 		before = 0.1427102751,
-		after = 0.1972048902,
+		after = 0.1974425884,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|m (średnia h z 5 poziomów)"] = {
 		before = 0.1159168551,
-		after = 0.1618105557,
+		after = 0.1618778717,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|m / m − 1"] = {
 		before = 1.126215963,
-		after = 1.120060322,
+		after = 1.120372916,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z rodzajami Łąk (`kindAt`)|h"] = {
 		before = 2.78995164,
-		after = 3.759469404,
+		after = 3.759816128,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z zadaniem Grimroka|h"] = {
 		before = 1.756420319,
-		after = 2.445597911,
+		after = 2.445934491,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19|h"] = {
 		before = 2.633735273,
-		after = 3.666855225,
+		after = 3.667191805,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Trzy wilki na poziomie gracza (bez umiejętności)|Cleric 3|HP"] = {
@@ -11839,42 +12479,27 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|DPS 1 cel 60 s"] = {
 		before = 101.8059767,
-		after = 99.52497891,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 103.229811923,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|EHP"] = {
 		before = 31.29841371,
 		after = 30.69350086,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|grupa 3 × 8 s"] = {
-		before = 149.1339204,
-		after = 145.7925239,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|DPS 1 cel 60 s"] = {
 		before = 223.5845062,
-		after = 218.5468374,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 225.496291836,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|EHP"] = {
 		before = 32.62154915,
 		after = 31.97398609,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|grupa 3 × 8 s"] = {
-		before = 334.2239076,
-		after = 326.6933797,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|maks. HP"] = {
 		before = 884,
 		after = 876,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|DPS 1 cel 60 s"] = {
-		before = 115.6190895,
-		after = 113.0286042,
 		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|EHP"] = {
@@ -11882,25 +12507,10 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 30.69350086,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|grupa 3 × 8 s"] = {
-		before = 149.1339204,
-		after = 145.7925239,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|DPS 1 cel 60 s"] = {
-		before = 229.3588449,
-		after = 224.1910722,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|EHP"] = {
 		before = 32.62154915,
 		after = 31.97398609,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|grupa 3 × 8 s"] = {
-		before = 339.3725887,
-		after = 331.7260539,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|maks. HP"] = {
 		before = 884,
@@ -11909,8 +12519,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|DPS 1 cel 60 s"] = {
 		before = 91.40995386,
-		after = 98.85389096,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 106.660306396,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|EHP"] = {
 		before = 36.98404523,
@@ -11919,53 +12529,53 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|R1"] = {
 		before = 1.673060604,
-		after = 1.812900694,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.686215062,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|T-SK2"] = {
 		before = 1.708409977,
-		after = 1.888556766,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.675431308,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|T-SK3"] = {
 		before = 1.43108015,
-		after = 1.353391221,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.343140869,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|grupa 3 × 8 s"] = {
 		before = 133.5789034,
-		after = 139.3712359,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 142.343635365,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|DPS 1 cel 60 s"] = {
 		before = 206.659326,
-		after = 201.2711682,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 215.438823849,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|R1"] = {
 		before = 2.115553698,
-		after = 2.085961965,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.932000098,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|T-SK2"] = {
 		before = 2.340537379,
-		after = 2.499106067,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.228916147,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|T-SK3"] = {
 		before = 1.374831156,
-		after = 1.365331012,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.342760141,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 15|grupa 3 × 8 s"] = {
 		before = 314.3372881,
-		after = 329.2288051,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 333.740564937,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|DPS 1 cel 60 s"] = {
 		before = 88.41280538,
-		after = 99.04062934,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 107.766878354,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|EHP"] = {
 		before = 36.98404523,
@@ -11974,49 +12584,38 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|R1"] = {
 		before = 1.687719843,
-		after = 1.915400178,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.7832223,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
-	-- Łowca A P6a (2026-12-15): the Hunter's tree in the Drzewka 2.0 model
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|T-SK2"] = {
 		before = 1.763306952,
-		after = 2.216857897,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.008787398,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|T-SK3"] = {
 		before = 1.400706255,
-		after = 1.239127637,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.22579156,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|grupa 3 × 8 s"] = {
 		before = 129.3867495,
-		after = 142.0390525,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 148.809418102,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|DPS 1 cel 60 s"] = {
 		before = 200.5129987,
-		after = 179.5583643,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 194.91924091,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|R1"] = {
 		before = 2.148387459,
-		after = 1.974692167,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|T-SK2"] = {
-		before = 2.437489359,
-		after = 2.701497217,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.841322819,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|T-SK3"] = {
 		before = 1.373364227,
-		after = 1.228174878,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
-	},
-	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 15|grupa 3 × 8 s"] = {
-		before = 312.4340676,
-		after = 301.6969859,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.217313582,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|EHP"] = {
 		before = 32.84739397,
@@ -12030,8 +12629,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|DPS 1 cel 60 s"] = {
 		before = 203.3085803,
-		after = 200.0746447,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 208.686676929,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|EHP"] = {
 		before = 34.06784968,
@@ -12040,8 +12639,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|grupa 3 × 8 s"] = {
 		before = 314.6466247,
-		after = 309.8551367,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 386.189059105,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|maks. HP"] = {
 		before = 921,
@@ -12050,8 +12649,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|DPS 1 cel 60 s"] = {
 		before = 104.6901546,
-		after = 112.112043,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 117.393113429,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|EHP"] = {
 		before = 32.84739397,
@@ -12060,23 +12659,23 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|R1"] = {
 		before = 1.842807607,
-		after = 1.873936711,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.962209045,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|T-SK2"] = {
 		before = 2.140504206,
-		after = 2.013774979,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.124115397,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|T-SK3"] = {
 		before = 1.266473132,
-		after = 1.203651004,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.296965095,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|grupa 3 × 8 s"] = {
 		before = 154.0060957,
-		after = 145.0136456,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 164.817659596,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|maks. HP"] = {
 		before = 668,
@@ -12085,8 +12684,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|DPS 1 cel 60 s"] = {
 		before = 204.4441094,
-		after = 228.8712801,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 232.02262408,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|EHP"] = {
 		before = 34.06784968,
@@ -12095,23 +12694,23 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|R1"] = {
 		before = 1.960026737,
-		after = 2.09304661,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.121865909,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|T-SK2"] = {
 		before = 2.443872077,
-		after = 2.479032572,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 2.587104944,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); walka/scalenie 2026-12-16: main (Hunter Drzewka 2.0, Grimrok shield) + walka-E pace; 2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|T-SK3"] = {
 		before = 1.269557279,
-		after = 1.202910285,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 1.277980973,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|grupa 3 × 8 s"] = {
 		before = 323.6259774,
-		after = 326.0827839,
-		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances)",
+		after = 361.535403914,
+		why = "Łowca A P6a: the Hunter's Drzewka 2.0 tree (hooks instead of +% nodes, new model builds; P8 rebalances); Łowca A P8: the Hunter model learns the tree's mechanics (Focus, Momentum, Hunter's Snare, falcon, Trophies, Marksman/Trapper/Falconer hooks) and the P8 retune",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|maks. HP"] = {
 		before = 921,
@@ -12248,9 +12847,79 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 28.57213918,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|DPS 1 cel 60 s"] = {
+		before = 115.1361029,
+		after = 112.0883927,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|T-SK2"] = {
+		before = 2.140643165,
+		after = 2.175644904,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|grupa 3 × 8 s"] = {
-		before = 167.56616274644475,
+		before = 167.5661627,
 		after = 164.8256696,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|DPS 1 cel 60 s"] = {
+		before = 209.133066,
+		after = 197.7788777,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|T-SK2"] = {
+		before = 2.240962104,
+		after = 2.347416415,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|T-SK3"] = {
+		before = 1.224338275,
+		after = 1,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|grupa 3 × 8 s"] = {
+		before = 310.2784756,
+		after = 250.128601,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|DPS 1 cel 60 s"] = {
+		before = 94.8952549,
+		after = 92.48319657,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|R1"] = {
+		before = 1.734782805,
+		after = 1.752819032,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|T-SK2"] = {
+		before = 1.955040859,
+		after = 1.987262789,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|grupa 3 × 8 s"] = {
+		before = 128.0278278,
+		after = 125.7491045,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|DPS 1 cel 60 s"] = {
+		before = 167.1042779,
+		after = 160.2443903,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|R1"] = {
+		before = 1.715252047,
+		after = 1.74777641,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|T-SK2"] = {
+		before = 2.458517251,
+		after = 2.53641198,
+		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|grupa 3 × 8 s"] = {
+		before = 280.9774629,
+		after = 273.3998492,
 		why = "drzewka-2.0: drzewko Wojownika jako TreeDef, podstawa klasy wg reguły drzewek z Łowcy A P6a (SkillModel.builds: jeden kierunek, pierwszy węzeł rzędu)",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|10|EXP do poziomu"] = {
@@ -12518,6 +13187,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 5,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Zwykły potwór (mnożniki rodzaju 1)|7|EXP"] = {
+		before = 47.196,
+		after = 43.396,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Zwykły potwór (mnożniki rodzaju 1)|7|EXP do poziomu"] = {
 		before = 1673,
 		after = 8200,
@@ -12533,6 +13207,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 6,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Zwykły potwór (mnożniki rodzaju 1)|8|EXP"] = {
+		before = 55.18,
+		after = 50.908,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Zwykły potwór (mnożniki rodzaju 1)|8|EXP do poziomu"] = {
 		before = 2139,
 		after = 10483,
@@ -12547,6 +13226,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 24,
 		after = 7,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Zwykły potwór (mnożniki rodzaju 1)|9|EXP"] = {
+		before = 63.24,
+		after = 58.242,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Zwykły potwór (mnożniki rodzaju 1)|9|EXP do poziomu"] = {
 		before = 2661,
@@ -12568,896 +13252,395 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|10|z questów"] = {
+		before = 794.6363837,
+		after = 811.4040181,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|10|z zabić"] = {
 		before = 157.0935904,
-		after = 230.9050834,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 227.8048743,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
 		before = 122.900579,
-		after = 173.9768688,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 171.640997,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|11|mikstury"] = {
 		before = 3.747810199,
 		after = 0,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|11|z questów"] = {
+		before = 949.5376991,
+		after = 969.5109222,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|11|z zabić"] = {
 		before = 185.5166048,
-		after = 275.4193236,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 271.7214514,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|11|ze sprzedaży dropu"] = {
 		before = 142.6923618,
-		after = 201.7741406,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 199.0650534,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|12|mikstury"] = {
 		before = 4.372901357,
 		after = 0,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|12|z questów"] = {
+		before = 1117.695229,
+		after = 1141.070468,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|12|z zabić"] = {
 		before = 236.1366733,
-		after = 353.3957967,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 348.6509863,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|12|ze sprzedaży dropu"] = {
 		before = 179.0342984,
-		after = 252.8718899,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 249.4767471,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|13|mikstury"] = {
 		before = 4.807074291,
 		after = 0,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|13|z questów"] = {
+		before = 1298.863487,
+		after = 1326.031505,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|13|z zabić"] = {
 		before = 270.6010043,
-		after = 407.8073638,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 402.3320054,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
 		before = 194.5917811,
-		after = 273.6911346,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 270.0164657,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|14|mikstury"] = {
 		before = 17.46665395,
-		after = 23.37452145,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 23.06068729,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|14|z questów"] = {
+		before = 1492.796988,
+		after = 1524.240581,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|14|z zabić"] = {
 		before = 307.3456044,
-		after = 466.7942641,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 460.5269278,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|14|ze sprzedaży dropu"] = {
 		before = 222.5737416,
-		after = 314.4891301,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 310.2666936,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|15|mikstury"] = {
 		before = 9.969887287,
 		after = 0,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|15|z questów"] = {
+		before = 1699.986703,
+		after = 1735.646545,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|15|z zabić"] = {
 		before = 344.5975592,
-		after = 526.0113986,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 518.9489932,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
 		before = 247.4379409,
-		after = 349.3809095,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 344.6900042,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|16|mikstury"] = {
 		before = 10.05727184,
 		after = 0,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|16|z questów"] = {
+		before = 1919.696176,
+		after = 1960.095945,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|16|z zabić"] = {
 		before = 370.7924314,
-		after = 529.7930609,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 522.6798817,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
 		before = 264.0300079,
-		after = 372.0298893,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 367.0348913,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|17|mikstury"] = {
 		before = 11.10801584,
 		after = 0,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|17|z questów"] = {
+		before = 2152.416377,
+		after = 2197.588781,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|17|z zabić"] = {
 		before = 410.9084983,
-		after = 592.0114739,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 584.0629293,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
 		before = 315.0429315,
-		after = 444.1330757,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 438.1699961,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|18|mikstury"] = {
 		before = 21.3124651,
-		after = 28.47249148,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 28.09021026,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|18|z questów"] = {
+		before = 2397.656336,
+		after = 2447.9716,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|18|z zabić"] = {
 		before = 453.043577,
-		after = 657.5509618,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 648.7224621,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|18|ze sprzedaży dropu"] = {
 		before = 338.7929746,
-		after = 476.9131436,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 470.5099479,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|19|mikstury"] = {
 		before = 28.08713273,
-		after = 29.4824864,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 29.08664465,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|19|z questów"] = {
+		before = 2655.416053,
+		after = 2711.142102,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|19|z zabić"] = {
 		before = 495.175837,
-		after = 723.4307939,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 713.7177695,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|19|ze sprzedaży dropu"] = {
 		before = 368.0736135,
-		after = 517.9308917,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 510.9769779,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|1|z questów"] = {
+		before = 24.54854445,
+		after = 25.06385733,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|1|z zabić"] = {
 		before = 2.595174466,
-		after = 4.244427706,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 4.187440597,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
 		before = 4.470948611,
-		after = 6.463483645,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 6.376702746,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|2|mikstury"] = {
 		before = 0.7406810383,
 		after = 0,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|2|z questów"] = {
+		before = 51.30645789,
+		after = 52.42949748,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|2|z zabić"] = {
 		before = 6.903164081,
-		after = 11.30009974,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 11.14838081,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
 		before = 7.042133895,
-		after = 10.1376176,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 10.00150654,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|3|mikstury"] = {
 		before = 2.843918172,
-		after = 5.291651605,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 5.220604116,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|3|z questów"] = {
+		before = 94.02092522,
+		after = 95.85646661,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|3|z zabić"] = {
 		before = 14.90927731,
-		after = 24.6591565,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 24.3280744,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|3|ze sprzedaży dropu"] = {
 		before = 11.66905631,
-		after = 16.91107576,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 16.68402199,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|4|mikstury"] = {
 		before = 4.706169127,
-		after = 8.6477777,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 8.531669738,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|4|z questów"] = {
+		before = 151.4645192,
+		after = 154.6798053,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|4|z zabić"] = {
 		before = 32.89620228,
-		after = 53.73165624,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 53.01023701,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|4|ze sprzedaży dropu"] = {
 		before = 24.37207337,
-		after = 34.70569386,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 34.23972357,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|5|mikstury"] = {
 		before = 5.448203399,
-		after = 10.01368714,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 9.879240017,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|5|z questów"] = {
+		before = 223.6372399,
+		after = 228.4391568,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|5|z zabić"] = {
 		before = 48.11299698,
-		after = 78.60507625,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 77.54969814,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
 		before = 36.92559914,
-		after = 52.55789721,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 51.85223727,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|6|mikstury"] = {
 		before = 2.330592218,
 		after = 0,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|6|z questów"] = {
+		before = 310.2936018,
+		after = 316.7764662,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|6|z zabić"] = {
 		before = 65.83171926,
-		after = 89.99007445,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 88.78183754,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|6|ze sprzedaży dropu"] = {
 		before = 48.80671385,
-		after = 69.5719863,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 68.63788949,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|7|mikstury"] = {
 		before = 2.759185224,
-		after = 13.5636456,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 14.52986347,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|7|z questów"] = {
+		before = 410.6971486,
+		after = 419.4359798,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|7|z zabić"] = {
 		before = 90.15366439,
-		after = 126.6225098,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 135.6425723,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
 		before = 67.55865022,
-		after = 96.11199272,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 102.9586125,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|8|mikstury"] = {
 		before = 3.017304883,
-		after = 14.80715944,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 15.83422937,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
+	["Złoto 1→20 (Wojownik)|8|z questów"] = {
+		before = 525.0933657,
+		after = 536.2130947,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|8|z zabić"] = {
 		before = 112.6713948,
-		after = 161.2697921,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 172.4559589,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
 		before = 82.66971659,
-		after = 117.2187437,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 125.3493949,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|9|mikstury"] = {
 		before = 3.947783333,
 		after = 0,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
+	["Złoto 1→20 (Wojownik)|9|z questów"] = {
+		before = 653.2367677,
+		after = 666.903208,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
+	},
 	["Złoto 1→20 (Wojownik)|9|z zabić"] = {
 		before = 137.5910288,
-		after = 200.0139096,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 214.2620711,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|9|ze sprzedaży dropu"] = {
 		before = 119.4866292,
-		after = 169.1611216,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 181.2114584,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|suma|mikstury"] = {
 		before = 140.2140187,
-		after = 133.6534208,
+		after = 134.2331489,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+	},
+	["Złoto 1→20 (Wojownik)|suma|z questów"] = {
+		before = 18923,
+		after = 19320.5,
+		why = "Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|suma|z zabić"] = {
 		before = 3742.876002,
-		after = 5513.556223,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 5480.534552,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
 		before = 2798.171752,
-		after = 3950.030686,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	-- drzewka 2.0 x walka/scalenie (merge 2026-12-16): rows of the new Warrior builds (the branch's 1-20 fixture) that walka-E moves
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior champion.slayer|para HP"] = {
-		before = 1.822972158,
-		after = 0.7820944779,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior champion.slayer|spotkanie HP"] = {
-		before = 0.9978737203,
-		after = 0.7376543002,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.loner|para HP"] = {
-		before = 1.822972158,
-		after = 0.7820944779,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.loner|spotkanie HP"] = {
-		before = 0.9978737203,
-		after = 0.7376543002,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.parry|para HP"] = {
-		before = 1.822972158,
-		after = 0.7820944779,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.parry|spotkanie HP"] = {
-		before = 0.9978737203,
-		after = 0.7376543002,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior champion.slayer|para HP"] = {
-		before = 1.780965426,
-		after = 0.7642594867,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior champion.slayer|spotkanie HP"] = {
-		before = 0.9749377219,
-		after = 0.720761237,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.parry|para HP"] = {
-		before = 1.780965426,
-		after = 0.7642594867,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.parry|spotkanie HP"] = {
-		before = 0.9749377219,
-		after = 0.720761237,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.gladiator|para HP"] = {
-		before = 1.662775754,
-		after = 0.7141214808,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.gladiator|spotkanie HP"] = {
-		before = 0.910579894,
-		after = 0.6734163258,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.slayer|para HP"] = {
-		before = 1.662775754,
-		after = 0.7141214808,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior champion.slayer|spotkanie HP"] = {
-		before = 0.910579894,
-		after = 0.6734163258,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.parry|para HP"] = {
-		before = 1.662775754,
-		after = 0.7141214808,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.parry|spotkanie HP"] = {
-		before = 0.910579894,
-		after = 0.6734163258,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior champion.slayer|para HP"] = {
-		before = 1.666413456,
-		after = 0.7164966888,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior champion.slayer|spotkanie HP"] = {
-		before = 0.9128684975,
-		after = 0.6753893057,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.loner|para HP"] = {
-		before = 1.666413456,
-		after = 0.7164966888,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.loner|spotkanie HP"] = {
-		before = 0.9128684975,
-		after = 0.6753893057,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.parry|para HP"] = {
-		before = 1.666413456,
-		after = 0.7164966888,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.parry|spotkanie HP"] = {
-		before = 0.9128684975,
-		after = 0.6753893057,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior champion.slayer|para HP"] = {
-		before = 1.631131219,
-		after = 0.7013559113,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior champion.slayer|spotkanie HP"] = {
-		before = 0.893573092,
-		after = 0.6611292651,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.loner|para HP"] = {
-		before = 1.631131219,
-		after = 0.7013559113,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.loner|spotkanie HP"] = {
-		before = 0.893573092,
-		after = 0.6611292651,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.parry|para HP"] = {
-		before = 1.631131219,
-		after = 0.7013559113,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.parry|spotkanie HP"] = {
-		before = 0.893573092,
-		after = 0.6611292651,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.gladiator|para HP"] = {
-		before = 1.517749779,
-		after = 0.6530277608,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.gladiator|spotkanie HP"] = {
-		before = 0.8318365581,
-		after = 0.6156560535,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.slayer|para HP"] = {
-		before = 1.517749779,
-		after = 0.6530277608,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior champion.slayer|spotkanie HP"] = {
-		before = 0.8318365581,
-		after = 0.6156560535,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.parry|para HP"] = {
-		before = 1.517749779,
-		after = 0.6530277608,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.parry|spotkanie HP"] = {
-		before = 0.8318365581,
-		after = 0.6156560535,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior champion.gladiator|para HP"] = {
-		before = 1.662775754,
-		after = 0.7141214808,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior champion.slayer|para HP"] = {
-		before = 1.662775754,
-		after = 0.7141214808,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.parry|para HP"] = {
-		before = 1.662775754,
-		after = 0.7141214808,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior champion.gladiator|para HP"] = {
-		before = 1.631744832,
-		after = 0.7011082774,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior champion.slayer|para HP"] = {
-		before = 1.631744832,
-		after = 0.7011082774,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.parry|para HP"] = {
-		before = 1.631744832,
-		after = 0.7011082774,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior champion.gladiator|para HP"] = {
-		before = 1.608908782,
-		after = 0.6913173418,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior champion.slayer|para HP"] = {
-		before = 1.608908782,
-		after = 0.6913173418,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.parry|para HP"] = {
-		before = 1.608908782,
-		after = 0.6913173418,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior champion.gladiator|para HP"] = {
-		before = 1.7885749,
-		after = 0.7725999758,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior champion.slayer|para HP"] = {
-		before = 1.7885749,
-		after = 0.7725999758,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 16 Warrior guardian.parry|para HP"] = {
-		before = 1.7885749,
-		after = 0.7725999758,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior champion.gladiator|para HP"] = {
-		before = 1.74304826,
-		after = 0.7531997799,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior champion.slayer|para HP"] = {
-		before = 1.74304826,
-		after = 0.7531997799,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinShaman 18 Warrior guardian.parry|para HP"] = {
-		before = 1.74304826,
-		after = 0.7531997799,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior champion.gladiator|para HP"] = {
-		before = 1.785820578,
-		after = 0.7673905715,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior champion.slayer|para HP"] = {
-		before = 1.785820578,
-		after = 0.7673905715,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior guardian.loner|para HP"] = {
-		before = 1.785820578,
-		after = 0.7673905715,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior guardian.parry|para HP"] = {
-		before = 1.785820578,
-		after = 0.7673905715,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior champion.slayer|para HP"] = {
-		before = 1.695333265,
-		after = 0.7281136657,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior guardian.loner|para HP"] = {
-		before = 1.695333265,
-		after = 0.7281136657,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior guardian.parry|para HP"] = {
-		before = 1.695333265,
-		after = 0.7281136657,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior champion.gladiator|para HP"] = {
-		before = 1.901560514,
-		after = 0.8154451088,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior champion.slayer|para HP"] = {
-		before = 1.901560514,
-		after = 0.8154451088,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior guardian.loner|para HP"] = {
-		before = 1.901560514,
-		after = 0.8154451088,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior guardian.parry|para HP"] = {
-		before = 1.901560514,
-		after = 0.8154451088,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|1 na 1 HP"] = {
-		before = 0.1400915722,
-		after = 0.1072371541,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|1 na 1 s"] = {
-		before = 7.711097472,
-		after = 5.400656282,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|grupa 4 HP"] = {
-		before = 0.772295541,
-		after = 0.5635151783,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.gladiator|grupa średnio HP"] = {
-		before = 0.395957985,
-		after = 0.2930245354,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|1 na 1 HP"] = {
-		before = 0.1400915722,
-		after = 0.1072371541,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|1 na 1 s"] = {
-		before = 7.711097472,
-		after = 5.400656282,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|grupa 4 HP"] = {
-		before = 0.772295541,
-		after = 0.5635151783,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 champion.slayer|grupa średnio HP"] = {
-		before = 0.395957985,
-		after = 0.2930245354,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|1 na 1 HP"] = {
-		before = 0.1400915722,
-		after = 0.1072371541,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|1 na 1 s"] = {
-		before = 7.711097472,
-		after = 5.400656282,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|grupa 4 HP"] = {
-		before = 0.772295541,
-		after = 0.5635151783,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.loner|grupa średnio HP"] = {
-		before = 0.395957985,
-		after = 0.2930245354,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|1 na 1 HP"] = {
-		before = 0.1400915722,
-		after = 0.1072371541,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|1 na 1 s"] = {
-		before = 7.711097472,
-		after = 5.400656282,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|grupa 4 HP"] = {
-		before = 0.772295541,
-		after = 0.5635151783,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.parry|grupa średnio HP"] = {
-		before = 0.395957985,
-		after = 0.2930245354,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|1 na 1 HP"] = {
-		before = 0.1366279949,
-		after = 0.1045309646,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|1 na 1 s"] = {
-		before = 7.729107181,
-		after = 5.409563997,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|grupa 4 HP"] = {
-		before = 0.7537054767,
-		after = 0.549600894,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.gladiator|grupa średnio HP"] = {
-		before = 0.3863569127,
-		after = 0.2857449214,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|1 na 1 HP"] = {
-		before = 0.1366279949,
-		after = 0.1045309646,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|1 na 1 s"] = {
-		before = 7.729107181,
-		after = 5.409563997,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|grupa 4 HP"] = {
-		before = 0.7537054767,
-		after = 0.549600894,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 champion.slayer|grupa średnio HP"] = {
-		before = 0.3863569127,
-		after = 0.2857449214,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|1 na 1 HP"] = {
-		before = 0.1366279949,
-		after = 0.1045309646,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|1 na 1 s"] = {
-		before = 7.729107181,
-		after = 5.409563997,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|grupa 4 HP"] = {
-		before = 0.7537054767,
-		after = 0.549600894,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.parry|grupa średnio HP"] = {
-		before = 0.3863569127,
-		after = 0.2857449214,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|1 na 1 HP"] = {
-		before = 0.1356210347,
-		after = 0.1037212731,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|1 na 1 s"] = {
-		before = 7.772849413,
-		after = 5.439746941,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|grupa 4 HP"] = {
-		before = 0.7487859505,
-		after = 0.5458746033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.gladiator|grupa średnio HP"] = {
-		before = 0.3837430125,
-		after = 0.2837264361,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|1 na 1 HP"] = {
-		before = 0.1356210347,
-		after = 0.1037212731,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|1 na 1 s"] = {
-		before = 7.772849413,
-		after = 5.439746941,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|grupa 4 HP"] = {
-		before = 0.7487859505,
-		after = 0.5458746033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 champion.slayer|grupa średnio HP"] = {
-		before = 0.3837430125,
-		after = 0.2837264361,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|1 na 1 HP"] = {
-		before = 0.1356210347,
-		after = 0.1037212731,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|1 na 1 s"] = {
-		before = 7.772849413,
-		after = 5.439746941,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|grupa 4 HP"] = {
-		before = 0.7487859505,
-		after = 0.5458746033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.parry|grupa średnio HP"] = {
-		before = 0.3837430125,
-		after = 0.2837264361,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|1 na 1 HP"] = {
-		before = 0.1319283114,
-		after = 0.1010184536,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|1 na 1 s"] = {
-		before = 7.611293217,
-		after = 5.324773033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|grupa 4 HP"] = {
-		before = 0.7266842501,
-		after = 0.5300127873,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.butcher|grupa średnio HP"] = {
-		before = 0.3726723643,
-		after = 0.2757381724,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|1 na 1 HP"] = {
-		before = 0.122699019,
-		after = 0.09398480366,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|1 na 1 s"] = {
-		before = 7.611293217,
-		after = 5.324773033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|grupa 4 HP"] = {
-		before = 0.6766069342,
-		after = 0.4935484546,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.gladiator|grupa średnio HP"] = {
-		before = 0.3468907401,
-		after = 0.2567081487,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|1 na 1 HP"] = {
-		before = 0.1319283114,
-		after = 0.1010184536,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|1 na 1 s"] = {
-		before = 7.611293217,
-		after = 5.324773033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|grupa 4 HP"] = {
-		before = 0.7266842501,
-		after = 0.5300127873,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 champion.slayer|grupa średnio HP"] = {
-		before = 0.3726723643,
-		after = 0.2757381724,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|1 na 1 HP"] = {
-		before = 0.122699019,
-		after = 0.09398480366,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|1 na 1 s"] = {
-		before = 7.611293217,
-		after = 5.324773033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|grupa 4 HP"] = {
-		before = 0.6766069342,
-		after = 0.4935484546,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.commander|grupa średnio HP"] = {
-		before = 0.3468907401,
-		after = 0.2567081487,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|1 na 1 HP"] = {
-		before = 0.1319283114,
-		after = 0.1010184536,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|1 na 1 s"] = {
-		before = 7.611293217,
-		after = 5.324773033,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|grupa 4 HP"] = {
-		before = 0.7266842501,
-		after = 0.5300127873,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
-	},
-	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.parry|grupa średnio HP"] = {
-		before = 0.3726723643,
-		after = 0.2757381724,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; drzewka-2.0: wiersz nowego drzewka Wojownika (fixture 1-20 tej gałęzi)",
+		after = 3929.159322,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; Q-integracja 3 2026-12-16: Q-pierwsza-godzina (wolfAlpha 7, bandit chief 12, kill counts -30%) on top of walka-E pace",
 	},
 } :: { [string]: AllowedDiff }
 

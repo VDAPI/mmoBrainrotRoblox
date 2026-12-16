@@ -6,7 +6,7 @@
 
 return table.freeze({
 	interval = 2, -- seconds between the permanent falcon's strikes
-	strikePct = 25, -- % weapon damage of a strike (rank from the character level, P4)
+	strikePct = 30, -- % weapon damage of a strike (rank from the character level, P4)
 	secondBirdDuration = 20, -- the Bow's Falcon (K2): the second bird's seconds
 	markedParty = 6, -- Marked Prey: % more damage from the party on the falcon's target
 	blindMiss = 20, -- Blinding: % miss of Dive's target

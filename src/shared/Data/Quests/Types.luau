@@ -91,6 +91,10 @@ export type Objective = {
 	guards: number?, -- Q-typy-zadan packLeader: number of guards (default QuestSpawnRules.pack.guards)
 	phases: { QuestPhase }?, -- Q-fabula miniboss: the phases of the fight, `at` going down
 	after: number?, -- Q-fabula use / track / mechanic: no anchor opens before objective `after` is complete
+	-- Q-otwarty-swiat: the named place (Data/QuestPlaces) the step's map / x / z come from (filled at load by the
+	-- builders; consumers read Logic/QuestPlace.point) and an escort's named `route` (its `via`, QuestPlace.route)
+	at: string?,
+	route: string?,
 	wagon: boolean?, -- Q-zasadzki escort: a covered wagon rolls behind the companion (the body the foes go for)
 	ambush: { QuestAmbush }?, -- Q-zasadzki escort: the ambush points on the way
 }
@@ -119,7 +123,8 @@ export type QuestPhase = {
 -- quest.<id>.<page>.<choiceId> (a page variant picked by `recall`), quest.<id>.bark.<event><n> (comments),
 -- quest.<id>.comp.<event><n> (companion lines).
 export type ChoiceEffect =
-	{ kind: "hint", map: string, x: number, z: number, place: string } -- an extra point for the tracker and the map
+	-- an extra point for the tracker and the map (Q-otwarty-swiat: `at` = its Data/QuestPlaces id)
+	{ kind: "hint", map: string, x: number, z: number, place: string, at: string? }
 	| { kind: "focus", index: number } -- the tracker leads to objective `index` first (another order of objectives)
 	| { kind: "item", id: string, n: number } -- a small consumable from Config.Dialogue.gifts, once per character
 export type DialogueChoice = { id: string, effect: ChoiceEffect? } -- nil = flavour only (another reply)
@@ -141,6 +146,7 @@ export type CompanionDef = {
 	during: { number }, -- objective indices while the companion is present
 	map: string, -- one map
 	from: { x: number, z: number }?, -- where it joins (default: the NPC's own place when it stands on `map`)
+	fromAt: string?, -- Q-otwarty-swiat: the Data/QuestPlaces id `from` comes from
 	-- variants of quest.<id>.comp.<event><n>; Q-zasadzki: ambush (the foes jump out), cleared (the ambush is won),
 	-- retreat (back to the last checkpoint)
 	lines: {
@@ -200,7 +206,7 @@ export type SideQuest = {
 	requires: { string }?,
 	objectives: { Objective },
 	reward: Reward,
-	where: { map: string, area: string?, x: number?, z: number? }?,
+	where: { map: string, area: string?, x: number?, z: number?, at: string? }?,
 	minLevel: number?, -- S96: never offered below this character level, whatever levelSlack says
 	wiki: boolean?, -- S96: false = left out of the wiki (released in S97)
 	category: Category?, -- S98: "side" (Side.luau) or "boss" (Boss.luau); set by the builders, never nil in data

@@ -7643,9 +7643,72 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Zamkowa z murami oporowymi, cmentarz przycięty na zachód do x -126; nowa uliczka od schodów na Plac Świątynny.
 - Dach kuźni: ściany modelu nad halą rozcięte na `kuznia_dach_*` w eksporcie (nie w art), chowa je klient w strefie
   wnętrza.
+## Q-pierwsza-godzina (2026-12-16, audyt questy R01 pierwsza-godzina, SPOJNE §9)
+- Mira od 2. minuty: po napadzie schodzi na plac i odprowadza do bramy (`portal.companion` follow w mieście), prawdziwa
+  Mira czeka za bramą. Haczyk w 4.–5. minucie: oszronione truchło wilka (`firstHunt` + `use frost_carcass`, scena).
+- Mikstura nie w mieście: `healer` = sama rozmowa z Lekarką Hedwigą (dawniej Mirela, myliła się z Mirą); pierwsza
+  mikstura w `wolves` (wilki gryzą) + podpowiedź samouczka przy HP < 60%.
+- Pakiet odmrożenia 1–20: nowy `wolfAlpha` (7, Basior `packLeader`, waga 1,5), `banditOrders` = Herszt `miniboss`
+  (12, bez 25% dropu), zabij-N −30% (wilki 6, dziki 7, bandyci 9, gobliny 10); wpisy ALLOWED_1_20_DIFFS i powody w księdze.
+- Latarnia wędrowca na plecy (nagroda poz. 5) nie powstała: nie ma rodzaju kosmetyku „plecy” (patrz SESJE).
+## Q-nagrody (2026-12-16)
+- 2026-12-16 Q-nagrody (audyt questy R01 nagrody.md, decyzje właściciela): fabuła od poz. 16 daje przedmiot klasy do
+  wyboru 1 z 3 co 4–5 questów (`Main.GEAR_STEPS`, Unikat jak łuk poboczny), ostatni quest każdego rozdziału heroik 1 z 3
+  (`Main.chapterEnd`); rzadkości ze wspólnego `Config.SideQuest.choiceRarity`. Złoto i EXP bez zmian (G9 / T-EC5 nietknięte).
+- 2026-12-16 Q-nagrody: koniec rozdziału = pełnoekranowa karta `Config.Quest.chapterCardSeconds` (5 s, „Pomiń”) po
+  scenkach oddania; tytuły rozdziałów I–III na postać (`chapter_1..3`, IV = Smokobójca, finał = Piastun Wiosny); Kronika
+  krainy = rama portretu na konto (`frame_region_<kraina>`, `obtain.region`), tytuł krainy z Q-poboczne zostaje na postaci.
+- 2026-12-16 Q-nagrody: oddanie poza oknem rozmowy (zlecenia dnia/tygodnia, łowy na bossa, quest bez otwartego okna) =
+  baner nagrody „+X% poziomu” + złoto/przedmioty zamiast toastu; w oknie rozmowy nagrodę pokazuje okno (Q-dialogi).
+
+## Q-otwarty-swiat (2026-12-16)
+- Punkty questów stoją na nazwanych miejscach `Data/QuestPlaces` (67: 56 punktów + 11 tras eskort); dane trzymają `at`
+  i x/z wyliczone przy wczytaniu, więc gra się nie zmienia; czytelnicy biorą najpierw `at` (`Logic/QuestPlace`).
+- Kotwice `use` (`Data/Areas`) zostają w plikach krain (wątek świata): narzędzie je tylko wypisuje (88 ze 122 na gołych x/z).
+- Przesunięcie miejsca zawsze z poprawką `BEFORE` w `tests/questplace.spec` (nic nie przesuwa się po cichu).
 - walka/scalenie (4. scalenie, Kuźnia i Dziedziniec z Blendera): typy pod luau-lsp: listy `collide` generowanych modeli
   jako `{ any }` (też w `tools/kit/town_models.py`), `Town/models` jako `{ any }` zwracane jako `{ TownModelPlace }`,
   `Town.TownModelGeo` eksportowany, `base: string` w `Util/TownModels`.
+- Q-integracja 3 (2026-12-16, scalenie Q-pierwsza-godzina + Q-nagrody + Q-otwarty-swiat + walka/scalenie): start Miry
+  na placu (`portal`) = miejsce `city.miraPlaza` (kapitan +12/+6, dawne -28, 12), podpowiedź „gdzie” z `wolfAlpha` =
+  `meadows.stonecircle`; `firstHunt` ma truchło z Q-pierwsza-godzina i EXP 0,65 z walka-E; `MONSTER_EXP_MUL` 7–9
+  przeliczone, `ALLOWED_1_20_DIFFS` z `quest_budget allowed`.
+- Q-integracja 3: `WorldEvents.reward.expKills` 8,6 → 8,1 (reguła S101 ≤ 3 % poziomu, najgorzej L9 Mag 2,97 %, bo
+  `MONSTER_EXP_MUL` 7–9 spadł po Q-pierwsza-godzina); `wolfAlpha` daje Małe mikstury (Średnie od 10, walka-E).
+
+
+### Łowca A P8: balans drzewka Łowcy i model (2026-12-16)
+- Model (`tests/SkillModel`, sekcja „Hunter A (P8)”) zna Skupienie, Pęd, Sidło Łowcy, stałego Sokoła i Nurkuj, Trofea,
+  hooki Snajpera `marks*`, jadu Trapera `venom*` i Sokolnika (każdy wpis „mirrors <plik>”); podstawa klasy z drzewkiem
+  2.0 = bez węzłów; nowe miary `dotShareGroup`, `bossSingle`. Buildy: Kłusownik bez Wybuchu Jadu (zabiera trucizny),
+  Przewodnik Szybki Znak, Truciciel bez otwierania Sidłem.
+- Strojenie (powody w `tools/balance_reasons.luau`, sesja 2026-12-16; odstępstwa od lowca/A/PROJEKT §1–3): Skupienie
+  1,55 s, +10% (kusza +8%), przebicie 3; Słaby Punkt +1% do 5; Samotny Wilk +5%; Jeden Strzał ×1 z pewnym krytykiem,
+  inne −2%; Dobicie ×1,15; Zabójczy Grot ×1,2; Królewska Strzała pancerz −10%; Zatrute Ostrza 30%; Plaga −10%;
+  Dobijający Jad ×3; Toksyczna Chmura 6 s co 0,5 s; Wybuch Jadu 20%/ład.; Wybuchowe Sidła 30% (tylko złapani); uderzenie
+  sokoła 30%; przełomy R4 kilku umiejętności Łowcy (`Data/Skills/Hunter`, komentarze „Hunter A P8”).
+- Pasma: wiersz R9 „kusza: udział obrażeń w czasie” mierzy Truciciela kuszą (od P6a build gra łukiem); na raport z
+  powodem (GLOBAL_REPORT_ONLY / S147_REPORT / S91_REPORT, sesja 2026-12-16): T-SK3/r3 Kłusownika 70/100 i strażniki
+  T-SK3 (gałąź Sidlarza dokłada obszar), R1/T-SK1/T-SK2 Trapera i Zwiadowcy wobec L20 (Zatrute Ostrza jadą na
+  umiejętnościach), trapper.single L100, T2 Snajpera 45/70/100 i Trapera 45 (obszar pul), T1 Kolce Jadowe (cecha poza
+  P8), R9 Truciciela kuszą na 70 (Wybuch Jadu; z Paraliżem 0,29), S91 Trapera z łukiem na 20 (1,016). Martwy wyjątek
+  S91 Trapera z kuszą usunięty (znów asertowany). Różnice 1–20 Łowcy w `ALLOWED_1_20_DIFFS`: 24 nowe, 56 zaktualizowanych, 12 martwych usuniętych.
+- Wynik (model, build wzorcowy; DPS = 1 cel 60 s, boss = 1 cel na bossie, farma = s na pakiet grindu, mniej = szybciej):
+
+| Podgałąź (broń) | L40 DPS / boss / farma | L60 | L82 | L100 |
+|---|---|---|---|---|
+| Królobójca (długi łuk) | 1766 / 1804 / 425 s | 4016 / 4112 / 402 | 8387 / 8617 / 374 | 12329 / 12630 / 386 |
+| Łowca Elit (długi łuk) | 1743 / 1743 / 438 | 3880 / 3880 / 447 | 7783 / 7783 / 366 | 6996 / 16346 / 641 |
+| Kłusownik (kusza) | 1432 / 1432 / 263 | 3139 / 3139 / 288 | 6382 / 6380 / 279 | 10000 / 9991 / 333 |
+| Truciciel (łuk) | 1351 / 1351 / 342 | 3338 / 3338 / 299 | 6803 / 6803 / 297 | 8463 / 8463 / 361 |
+| Przewodnik (łuk) | 1502 / 1502 / 364 | 3179 / 3179 / 379 | 6098 / 6098 / 453 | 9058 / 9058 / 533 |
+| Tropiciel (kusza) | 1215 / 1215 / 412 | 2699 / 2699 / 416 | 5437 / 5437 / 441 | 7913 / 7913 / 523 |
+
+- Cele §7: Królobójca / Truciciel z ★ Jadem Bazyliszka (kusza) na bossie 1,04 (L60), 0,99–1,02 (L82), 0,99–1,08
+  (L100) — w ±10%; Bazyliszek z łuku słabszy (Królobójca 1,23× na 100). Farma Przewodnika / średnia pozostałych 1,00 /
+  0,95 / 0,75 / 0,79 (L40/60/82/100; wobec podgałęzi bez Trapera 1,17 / 1,11 / 0,86 / 0,93) — na 82–100 poniżej ~0,85,
+  bo Traper to specjalista farmy; Tropem Rannego i Okrzyk Nagonki poza modelem solo. Wady ★: Jeden Strzał −2% (słaba),
+  Pole Śmierci −25% poza pierścieniem, Plaga −10%. Farma po scaleniu walki z main (krótszy grind wszystkich).
 - Q-zasadzki (2026-12-16): typ zasadzki to rozszerzenie eskorty (`escort` z `ambush` / `wagon`, `Talk.ambushed`/`Talk.ambush`),
   nie nowy typ kroku: prowadzi Logic/Companion, walkę prowadzi `AmbushService` (jedna na punkt i serwer, wspólna dla graczy
   w pobliżu), liczby w `Data/AmbushRules` (fale 4 + 2/gracza, max 12; wrogowie poziom questa +1..+2; połowa fali bije wóz).

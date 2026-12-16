@@ -88,6 +88,9 @@ export type Obtain = {
 	tutorial: boolean?, -- S155: the tutorial reward at level 5 (Data/Tutorial.REWARD.title), never sold
 	merchant: boolean?, -- S159w: sold for gold by the wandering merchant (Data/WanderingMerchant.dyes), never for shards
 	login: boolean?, -- powroty 2026-12-15: a milestone of the Wanderer's Calendar (Data/LoginReward.milestones)
+	-- Q-nagrody (2026-12-16): the region chronicle: every side arc of this region (Data/Quests/Side.REGIONS) done by a
+	-- character of the account (Logic/StoryRewards.regionLooks, SideQuestService), never sold
+	region: string?,
 }
 
 -- S123 looks of the new kinds (all colours hex).
@@ -391,6 +394,28 @@ add("frame_royal", "frame", 300, "👑", "#E8C25A", {
 	weekly = true,
 	color2 = "#6B1F2A",
 	frame = { stroke = "#E8C25A", stroke2 = "#6B1F2A", thickness = 5, ornament = "👑", glow = true },
+})
+-- Q-nagrody (2026-12-16, docs/zespol/questy/R01/nagrody.md proposal 8, owner: the chronicle's look on the account): one
+-- portrait frame per region for all its side arcs (the region's title, side_region_<region>, stays on the character)
+add("frame_region_meadows", "frame", 0, "✽", "#5E8A3A", {
+	color2 = "#E8C25A",
+	frame = { stroke = "#5E8A3A", stroke2 = "#E8C25A", thickness = 4, ornament = "✽" },
+	obtain = { region = "meadows" },
+})
+add("frame_region_duskwood", "frame", 0, "◈", "#3A2E5A", {
+	color2 = "#CFC8F0",
+	frame = { stroke = "#3A2E5A", stroke2 = "#CFC8F0", thickness = 4, ornament = "◈", glow = true },
+	obtain = { region = "duskwood" },
+})
+add("frame_region_ashen", "frame", 0, "♨", "#4A2418", {
+	color2 = "#FF8A3A",
+	frame = { stroke = "#4A2418", stroke2 = "#FF8A3A", thickness = 4, ornament = "♨", glow = true },
+	obtain = { region = "ashen" },
+})
+add("frame_region_frostpeak", "frame", 0, "❄", "#2A4A6A", {
+	color2 = "#CFF6FF",
+	frame = { stroke = "#2A4A6A", stroke2 = "#CFF6FF", thickness = 5, ornament = "❄", glow = true },
+	obtain = { region = "frostpeak" },
 })
 -- Chat frames
 -- Bought titles (Data/Titles req { kind = "cosmetic", id })

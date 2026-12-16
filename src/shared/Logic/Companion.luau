@@ -20,6 +20,7 @@ local Locale = require("../Util/Locale")
 local Maps = require("../Data/Maps")
 local NavPath = require("./NavPath")
 local Npcs = require("../Data/Npcs")
+local QuestPlace = require("./QuestPlace")
 local Quests = require("../Data/Quests")
 local SideQuests = require("./SideQuests")
 
@@ -303,9 +304,10 @@ end
 
 -- Where the companion joins: `from`, else the NPC's own place when it stands on the companion's map.
 function Companion.fromOf(def: CompanionDef): Flat?
-	if def.from then
+	local from = QuestPlace.fromOf(def) -- Q-otwarty-swiat: a named place (`fromAt`) first
+	if from then
 		-- S134h: authored in plan units; a cave map is drawn scaled (Logic/CavePlan)
-		local x, z = CavePlan.point(def.map, def.from.x, def.from.z)
+		local x, z = CavePlan.point(def.map, from.x, from.z)
 		return { x = x, z = z }
 	end
 	local npc = Npcs.get(def.npc)
@@ -317,15 +319,20 @@ end
 
 -- The way a leading companion walks: start, the escort's `via`, the goal (flat points); empty for `follow`.
 function Companion.route(def: CompanionDef, objective: Objective?, start: Flat): { Point }
-	if def.mode ~= "lead" or not objective or not objective.x or not objective.z then
+	if def.mode ~= "lead" or not objective then
+		return {}
+	end
+	-- Q-otwarty-swiat: the goal and the waypoints from the named place / route when the escort has them
+	local _, gx, gz = QuestPlace.point(objective)
+	if not gx or not gz then
 		return {}
 	end
 	local out: { Point } = { flat(start.x, start.z) }
-	local via: { { x: number, z: number } } = objective.via or {}
+	local via: { { x: number, z: number } } = QuestPlace.route(objective) or {}
 	for _, point in via do
 		table.insert(out, flat(point.x, point.z))
 	end
-	table.insert(out, flat(objective.x, objective.z))
+	table.insert(out, flat(gx, gz))
 	return out
 end
 
@@ -333,12 +340,13 @@ end
 -- (the player came back for the objectives after it).
 function Companion.newState(def: CompanionDef, from: Flat, objective: Objective?, escortDone: boolean?): State
 	local mode: "follow" | "lead" = if escortDone then "follow" else def.mode
-	local goal = if mode == "lead"
-			and objective
-			and objective.x
-			and objective.z
-		then { x = objective.x, z = objective.z, radius = objective.radius or 20 }
-		else nil
+	local goal: { x: number, z: number, radius: number }? = nil
+	if mode == "lead" and objective then
+		local _, gx, gz = QuestPlace.point(objective) -- Q-otwarty-swiat: the named place first
+		if gx and gz then
+			goal = { x = gx, z = gz, radius = objective.radius or 20 }
+		end
+	end
 	return {
 		mode = mode,
 		phase = "join",
