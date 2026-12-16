@@ -733,6 +733,15 @@ def paint_piece(cv, st, fold=None, row_v=None):
         t = (1 - r) ** 1.5
         cv.img = c0[None, None, :] * (1 - t[..., None]) + c1[None, None, :] * t[..., None]
         cv.mul(1 + 0.15 * value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), cv.rng))
+    elif kind == "amber":  # Mag Szronu v4: a saturated amber cabochon (#FFB35C), deep rim, warm core, one glint
+        c_rim, c_mid, c_core = hexf("#C8641A"), hexf("#FFB35C"), hexf("#FFD9A0")
+        r = np.clip(np.abs(cv.U - 0.5) * 2, 0, 1)
+        t = np.clip(1 - r, 0, 1)
+        img = c_rim[None, None, :] * (1 - np.clip(t * 2.5, 0, 1)[..., None]) \
+            + c_mid[None, None, :] * np.clip(t * 2.5, 0, 1)[..., None]
+        core = np.clip((t - 0.6) / 0.4, 0, 1) ** 1.5
+        cv.img = img * (1 - core[..., None]) + c_core[None, None, :] * core[..., None]
+        cv.mul(1 + 0.08 * value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), cv.rng))
     elif kind == "crystal4":
         crystal_painted(cv, st.get("foot", 0.22))
     elif kind == "silver":

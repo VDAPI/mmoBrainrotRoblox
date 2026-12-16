@@ -34,12 +34,17 @@ v1a / v1b / v2 renders show those versions as they were made):
   v2   v1a + crystal clusters 1.6-1.75x (the main crystal ~1.1 stud, leaning out past the shoulders), a deeper
        ice capelet, fur painted as locks with 42 leaf-shaped tufts round the roll, enamelled frost plates and
        bracers with runes, the sigil lower and larger, a bigger pendant, the vials clear of the hand
-  v3   (default) brighter ice, bigger fur locks, frost-fern and snowflake embroidery on the capelet, the robe's back
+  v3   brighter ice, bigger fur locks, frost-fern and snowflake embroidery on the capelet, the robe's back
        blend softer and its lining a darker plum (the ice lining showed as light patches at the back in the walk),
        the under-skirt without a lining and following the robe's back blend; 0 clipping in rest / walk / run
+  v4   (default) critic R03 polish: shoulder crystals ~1.45x longer, 12 deg more outward lean, less back lean, the
+       right cluster's main crystals as tall as the left's; clasps and belt buckle as six-armed snowflakes with a
+       0.12 stud amber stone; the fur collar thinner in front, lighter under-coat, half the ermine, ragged locks;
+       the robe's front panels follow the legs about half as much and have rounded corners, the lining lighter;
+       the damask half as dense and a tone darker; a fold down each side of the robe
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/mag_szronu.py --templates DIR --out DIR
-     [--variant v1a|v1b|v2|v3|both] [--no-render] [--fast]
+     [--variant v1a|v1b|v2|v3|v4|both] [--no-render] [--fast]
      (prints triangles per layer and the clipping check in rest, walk and run)
 The kit (mag_szronu_geo / _kit / _paint) is the Kapłan Świtu v4 kit (zespol/postac/kaplan_switu-v4) with silver,
 fur, ice, vial painters and snowflake / icicle / rune motifs added.
@@ -90,6 +95,8 @@ ICE_SILK = "#A7C6D8"  # linings
 PLUM = "#3E2F52"  # twilight plum (robe v1a, cloak v1b)
 PLUM_D = "#2A1F3A"
 PLUM_L = "#5A4872"
+DAMASK4 = "#4D3D64"  # v4: the damask one tone darker than v3 (PLUM_L): a tonal weave, not a sweater print
+LINING4 = "#3A2B4F"  # v4: the over-robe lining ~2 tones under the robe in the light (v3 PLUM_D read near black)
 NAVY = "#1F2742"
 NAVY_D = "#151B30"
 SILVER = "#C9CED6"
@@ -107,10 +114,10 @@ FUR_ROOT, FUR_MID, FUR_TIP = "#7D8FA3", "#D2DBE1", "#F4F7F8"
 
 def pal():
     """Per-variant colours of the over-robe and the outer layer."""
-    if VARIANT == "v1b":
+    if VARIANT == "v1b":  # noqa: SIM114
         return {"robe": ICE, "robe_band": PLUM, "robe_line": SILVER_T, "damask": ICE_L, "outer": PLUM,
                 "outer_band": NAVY, "outer_lining": ICE_SILK, "fern": FROST}
-    return {"robe": PLUM, "robe_band": NAVY, "robe_line": SILVER_T, "damask": PLUM_L,
+    return {"robe": PLUM, "robe_band": NAVY, "robe_line": SILVER_T, "damask": DAMASK4 if VARIANT == "v4" else PLUM_L,
             "outer": ICE if VARIANT == "v1a" else ICE_CAPE,
             "outer_band": NAVY, "outer_lining": ICE_SILK, "fern": FROST}
 
@@ -125,6 +132,12 @@ def v3():
 
 def v4():
     return True
+
+
+def v4s():
+    """The v4 polish (critic R03): taller shoulder crystals leaning out, 6-armed amber clasps, a lighter ragged fur
+    collar, a softer front flap, a tonal damask, side folds."""
+    return VARIANT == "v4"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -251,6 +264,32 @@ def lay_sewn_seams(fracs, dark=0.80, light=1.05):
         k = (1 - (1 - dark) * a) * (1 + (light - 1) * b) * (1 - 0.12 * c)
         cv.img = cv.img * k[..., None]
         cv.hgt = np.minimum(cv.hgt, -0.35 * a)
+    return f
+
+
+def lay_side_fold(fracs, width=0.10, depth=0.20, top_frac=0.12):
+    """v4: one soft fold down each side of the robe (armpit to hem) over the seam there: a shadowed valley on the
+    seam with a lit ridge in front of it, raised / sunk in the height map; it fades in below top_frac of the height
+    (the armpit) and widens a little to the hem."""
+    def f(cv):
+        k = np.ones((cv.h, cv.w), np.float32)
+        hg = np.zeros((cv.h, cv.w), np.float32)
+        for yy in range(cv.h):
+            sv = (1.0 - (yy + 0.5) / cv.h) * cv.H
+            half = cv.half_at(sv)
+            fade = float(np.clip((1.0 - sv / max(1e-3, cv.H) - top_frac) / 0.12, 0.0, 1.0))
+            if fade <= 0:
+                continue
+            wd = width * (1.0 + 0.6 * (1.0 - sv / max(1e-3, cv.H)))
+            for fr in fracs:
+                d = (cv.su[yy] - fr * half) / wd
+                sgn = 1.0 if fr > 0 else -1.0
+                valley = np.exp(-d * d * 2.0)
+                ridge = np.exp(-((d + sgn * 0.9) ** 2) * 3.0)  # the ridge on the front side of the valley
+                k[yy] *= 1.0 - fade * (depth * valley - 0.5 * depth * ridge)
+                hg[yy] += fade * (0.4 * ridge - 0.5 * valley)
+        cv.img = cv.img * k[..., None]
+        cv.hgt = cv.hgt + hg
     return f
 
 
@@ -572,6 +611,11 @@ def engrave_bracer():
     return f
 
 
+def dsp(spacing):
+    """v4: the damask half as dense (spacing x sqrt 2)."""
+    return spacing * (1.414 if v4s() else 1.0)
+
+
 def styles(variant):
     pl = pal()
     emb = 0.6
@@ -598,7 +642,7 @@ def styles(variant):
         lay_sewn_seams((0.0,), 0.8, 1.08)])
     # v3: the over-robe skirt's lining a shade darker than the robe (the lining's faces cross the cloth at the back
     # in the walk / run, where an ice lining showed as light patches)
-    st["lining_robe"] = dict(col=PLUM_D if VARIANT != "v1b" else ICE_D, weave=0.0, slub=0.0, mottle=0.05,
+    st["lining_robe"] = dict(col=(LINING4 if v4s() else PLUM_D) if VARIANT != "v1b" else ICE_D, weave=0.0, slub=0.0, mottle=0.05,
                              fold_amount=0.18, density=0.4, edge_light=0.0)
     st["lining_ice"] = dict(col=ICE_SILK, weave=0.0, slub=0.0, mottle=0.05, fold_amount=0.18, density=0.5,
                             edge_light=0.0)
@@ -607,11 +651,12 @@ def styles(variant):
                  lay_band("edges", 0.016, SILVER, SILVER, motif="dots", motif_col=SILVER, lines=0, spacing=1)]
     st["robe_torso"] = dict(col=pl["robe"], weave=0.0, slub=0.03, mottle=0.06, fold_amount=0.2, relief=emb,
                             ridge=0.5, layers=[
-        lay_linen_folds(0.4, 0.05), lay_damask(pl["damask"], 0.2, 0.04), lay_sewn_seams((-0.45, 0.45), 0.8, 1.1)]
+        lay_linen_folds(0.4, 0.05), lay_damask(pl["damask"], dsp(0.2), 0.04), lay_sewn_seams((-0.45, 0.45), 0.8, 1.1)]
+        + ([lay_side_fold((-0.45, 0.45), top_frac=0.24)] if v4s() else [])
         + robe_edge + [lay_band_shadows([], edges=0.10), cap])
     st["robe_skirt"] = dict(col=pl["robe"], weave=0.0, slub=0.03, mottle=0.06, fold_amount=0.32, relief=emb,
                             ridge=0.5, layers=[
-        lay_linen_folds(0.42, 0.05), lay_damask(pl["damask"], 0.24, 0.045),
+        lay_linen_folds(0.42, 0.05), lay_damask(pl["damask"], dsp(0.24), 0.045),
         lay_frost_ferns(0.85, pl["fern"], 2.0, 7, 140, 0.013, 0.30),
         lay_wear(0.10, 0.3),
         lay_band("bottom", 0.20, pl["robe_band"], SILVER_T, motif="flake", motif_col=SILVER_T, spacing=0.2,
@@ -620,10 +665,11 @@ def styles(variant):
         lay_band("bottom", 0.07, pl["robe"], SILVER_T, motif="icicle", motif_col=SILVER_T, spacing=0.06, lines=0,
                  motif_size=0.40, offset=0.225),
         lay_sewn_seams((-0.62, -0.18, 0.18, 0.62), 0.8, 1.1), lay_creases(9, 0.4, 3, 0.14), lay_hem_wear(0.5, 0.07, 7)]
+        + ([lay_side_fold((-0.62, 0.62), top_frac=0.0)] if v4s() else [])
         + robe_edge + [lay_band_shadows([(0.0, 0.225)], edges=0.10), cap])
     st["sleeve"] = dict(col=pl["robe"], weave=0.0, slub=0.03, mottle=0.06, fold_amount=0.34, relief=emb, ridge=0.5,
                         layers=[
-        lay_linen_folds(0.3, 0.05), lay_damask(pl["damask"], 0.2, 0.04),
+        lay_linen_folds(0.3, 0.05), lay_damask(pl["damask"], dsp(0.2), 0.04),
         lay_band("bottom", 0.10, pl["robe_band"], SILVER_T, motif="flake", motif_col=SILVER_T, spacing=0.12,
                  offset=0.05, motif_size=0.40),
         lay_band("bottom", 0.016, SILVER, SILVER, motif="dots", motif_col=SILVER, lines=0, spacing=1, offset=0.15),
@@ -660,6 +706,8 @@ def styles(variant):
                               density=0.4, edge_light=0.0)
     st["fur"] = dict(kind="fur_locks", root="#5E7086", mid=FUR_MID, tip=FUR_TIP, along="u", ermine=1.6,
                      density=1.3, lock_density=260.0, lock_size=(0.12, 0.22))
+    if v4s():  # a tone lighter under-coat, denser locks and half the ermine tails: ~half the grey patches
+        st["fur"].update(root="#8395A9", ermine=0.8, lock_density=340.0)
     st["fur_tuft"] = dict(kind="fur_locks", root=FUR_ROOT, mid=FUR_MID, tip=FUR_TIP, along="v", ermine=0.0,
                           lock_density=900.0, lock_size=(0.05, 0.10), density=1.4)
     st["silver"] = dict(kind="silver", col=SILVER, tarnish=0.30)
@@ -669,7 +717,7 @@ def styles(variant):
     st["bracer"] = dict(kind="silver", col="#C4CBD4", tarnish=0.15, engrave=engrave_bracer(), density=1.3)
     st["ice"] = dict(kind="ice", root="#1A3C6C", mid="#4E9ED6", light="#AEE2F8", tip="#F0FAFF", density=1.4)
     st["ice_b"] = dict(kind="ice", root="#204678", mid="#62B0E0", light="#C0EAFA", tip="#F4FCFF", density=1.4)
-    st["amber"] = dict(kind="crystal")
+    st["amber"] = dict(kind="amber" if v4s() else "crystal")
     st["vial"] = dict(kind="vial", liquid="#5AB4DC", glass="#9DB4C2", cap=COPPER)
     st["belt"] = dict(kind="leather", col=LEATHER, stitch_rows=None)
     st["pouch"] = dict(kind="leather", col="#3A3048", stitch_rows=None)
@@ -745,9 +793,37 @@ def fur_tufts(specs, name, layer, wt, out_fn):
     return pcs
 
 
-def flake_clasp(c, normal, r, name, layer="L5_Ozdoby", weights="UpperTorso"):
-    """A silver snowflake brooch (six points) with an amber stone (the warm accent)."""
+def snowflake_outline(r, w=0.13, barb=(0.52, 0.66, 0.78, 0.30)):
+    """v4: a six-armed snowflake outline (counter-clockwise, x/z plane): straight arms of half width w*r, one pair
+    of side barbs per arm (from b0*r along the arm out to a tip at b2*r, b3*r off the arm, back at b1*r), pointed
+    tips, the hub where the arms meet (the valleys at 2*w*r). Concave: extruded flat (no dome)."""
+    b0, b1, b2, b3 = barb
+    hw = w * r
+    out = []
+    for k in range(6):
+        a = math.radians(90.0 + 60.0 * k)
+        ca, sa = math.cos(a), math.sin(a)
+
+        def pt(along, off):  # off > 0 = counter-clockwise side of the arm
+            return (ca * along - sa * off, sa * along + ca * off)
+        out.append(pt(2 * hw * math.cos(math.radians(30)), -2 * hw * math.sin(math.radians(30))))  # valley before
+        out += [pt(b0 * r, -hw), pt(b2 * r, -b3 * r), pt(b1 * r, -hw), pt(0.86 * r, -hw * 0.8), pt(r, 0.0),
+                pt(0.86 * r, hw * 0.8), pt(b1 * r, hw), pt(b2 * r, b3 * r), pt(b0 * r, hw)]
+    return out
+
+
+def flake_clasp(c, normal, r, name, layer="L5_Ozdoby", weights="UpperTorso", gem_r=None):
+    """A silver snowflake brooch (six points) with an amber stone (the warm accent). v4: a real six-armed snowflake
+    with barbs (the v3 six-point star read as a four-point star, the Astrolog's motif) and a bigger amber stone
+    (gem_r, ~0.06 = 0.12 stud across)."""
     rot = G.mat_look(normal)
+    if v4s() and gem_r:
+        v, f = G.prism(snowflake_outline(r), r * 0.16, c, rot)
+        pcs = [Piece(name, layer, "metal", "silver_plain", weights, verts=v, faces=f, inside=c)]
+        pcs.append(gem(c - normal.normalized() * gem_r * 0.25, normal, gem_r, name + "_gem", layer, weights,
+                       share="amber"))
+        pcs[-1].style = "amber"
+        return pcs
     v, f = G.prism(G.star_outline(6, r, r * 0.38), r * 0.28, c, rot, dome=r * 0.18)
     pcs = [Piece(name, layer, "metal", "silver_plain", weights, verts=v, faces=f, inside=c)]
     pcs.append(gem(c - normal.normalized() * r * 0.16, normal, r * 0.30, name + "_gem", layer, weights,
@@ -776,6 +852,11 @@ def skirt_back(p):
 def under_skirt_w(p):
     """The same left/right blend as the over-robe's skirt at the back (v3: v2's under-skirt followed the legs harder
     and showed through the robe's back in the walk), the full leg weight in front."""
+    if v4s():  # v4: below the knee, under the over-robe's panels (which lag the legs more there now), the same
+        # softer pull; the strip seen in the opening keeps the full leg weight (front_keep)
+        r = math.hypot(p.x, p.y) or 1.0
+        soft = 0.3 + 0.32 * ss(-0.5, -1.4, p.z) * ss(0.45, 0.65, abs(p.x) / r)
+        return w_skirt(p, 0.3 + 0.18 * skirt_back(p), LOWER, soft, True)
     return w_skirt(p, 0.3 + 0.18 * skirt_back(p), LOWER, 0.3, True)
 
 
@@ -857,7 +938,17 @@ def over_robe():
     rows, F = fold_rows(rows, cents, amps, 12, phase=0.4, edge_fade=0.08, closed=False)
     for i, p in enumerate(rows[0]):
         p.z += 0.03 * F[0][i]
+    if v4s():  # v4: the front panels' bottom corners rounded (a soft curve up into the opening, not a sharp plate)
+        n_ = len(rows[0])
+        for j, lift in ((0, 0.17), (1, 0.035)):
+            for i, p in enumerate(rows[j]):
+                e = min(i, n_ - 1 - i) / (n_ - 1)
+                p.z += lift * max(0.0, 1.0 - e / 0.10) ** 2
+
     def skirt_w(p):  # v2: a wider left/right blend at the back (no crease folding the lining out in the run)
+        if v4s():  # v4: below the knee the front and side panels follow the thigh / shin about half as much (they
+            # swung out ~45 deg like a rigid plate in the 3/4 walk / run); over the thigh as in v3 (the leg is close)
+            return w_skirt(p, 0.3 + 0.18 * skirt_back(p), LOWER, 0.3 + 0.32 * ss(-0.5, -1.4, p.z))
         return w_skirt(p, 0.3 + 0.18 * skirt_back(p), LOWER)
     pcs.append(Piece("robe_skirt", "L2_Szata", "linen", "robe_skirt", skirt_w, rows=rows, closed=False, fold=F,
                      double=None if os.environ.get("MS_NOLINING") else
@@ -1064,8 +1155,10 @@ def fur_collar(hb, big=False, body=None):
     def rad(f):
         t = math.pi / 2 + 2 * math.pi * f * (n - 1) / n
         front = max(0.0, -math.sin(t))
+        if v4s():  # v4: ~25% thinner in front (it read as a tube round the throat)
+            return ra * (1 - 0.30 * front) * (1 - 0.25 * front), rb_ * (1 - 0.22 * front) * (1 - 0.25 * front)
         return ra * (1 - 0.30 * front), rb_ * (1 - 0.22 * front)
-    rows = fur_tube(path, rad, 9, True, 7, lump=0.22)
+    rows = fur_tube(path, rad, 9, True, 7, lump=0.30 if v4s() else 0.22)
     push_out_head(rows, hb, 0.03)
     if body is not None:  # the roll's inner underside out of the torso's shoulder slope (rigid: one pose)
         fr = K.pose_frames(body, ("UpperTorso",), poses=("rest",))
@@ -1080,13 +1173,18 @@ def fur_collar(hb, big=False, body=None):
         for k in range(count):
             t = math.pi / 2 + 2 * math.pi * (k + 0.5 * ring_k + r.uniform(-0.3, 0.3)) / count
             c, front = at(t)
-            if front > (0.75 if ring_k else 0.55):
+            if front > (0.75 if ring_k else 0.55) and not (v4s() and front <= 0.92 and ring_k == 0):
                 continue
             o = Vector((math.cos(t), math.sin(t), 0)).normalized()
             a, b = rad(((t - math.pi / 2) / (2 * math.pi)) % 1.0)
             root = c + o * (a * out_) + Z * (b * up_)
             ln = r.uniform(0.13, 0.19) * (1.25 if big else 1.0) * lmul
-            specs.append((root, ln, r.uniform(0.11, 0.15), r.uniform(-0.9, 0.9)))
+            wd = r.uniform(0.11, 0.15)
+            if v4s():  # v4: a ragged edge: locks of very different length (short stubs to long tails), thinner in
+                # front where the roll is thinner
+                ln = r.choice((0.07, 0.10, 0.14, 0.19, 0.25)) * r.uniform(0.85, 1.15) * lmul * (1 - 0.45 * front)
+                wd *= 1 - 0.35 * front
+            specs.append((root, ln, wd, r.uniform(-0.9, 0.9)))
     pcs += fur_tufts(specs, "fur_tuft", "L3_Plaszcz", "UpperTorso",
                      lambda p: Vector((p.x, p.y - 0.03, 0)).normalized())
     return pcs
@@ -1119,7 +1217,8 @@ def pendant():
 
 
 def clasps(left, right, nl, nr):
-    pcs = flake_clasp(left, nl, 0.085, "clasp_L") + flake_clasp(right, nr, 0.085, "clasp_R")
+    r_, g_ = (0.15, 0.06) if v4s() else (0.085, None)
+    pcs = flake_clasp(left, nl, r_, "clasp_L", gem_r=g_) + flake_clasp(right, nr, r_, "clasp_R", gem_r=g_)
     pcs += chain_tube(left + Vector((0, -0.01, 0.0)), right + Vector((0, -0.01, 0.0)),
                       Vector((0, -0.05, -0.12)), "chain_clasp", wire=0.013)
     return pcs
@@ -1153,10 +1252,15 @@ def belts():
     # the buckle: a silver plate with a snowflake and an amber stone
     o = outward(-90)
     c = waist_pt(-90, 0.025)
-    v, f = G.prism([(-0.12, -0.095), (0.12, -0.095), (0.14, -0.07), (0.14, 0.07), (0.12, 0.095), (-0.12, 0.095),
-                    (-0.14, 0.07), (-0.14, -0.07)], 0.03, c, G.mat_look(o), dome=0.012)
+    if v4s():  # v4: a hexagonal plate under the bigger snowflake
+        hexo = [(0.165 * math.cos(math.radians(60 * k)), 0.165 * math.sin(math.radians(60 * k))) for k in range(6)]
+        v, f = G.prism(hexo, 0.03, c, G.mat_look(o), dome=0.01)
+    else:
+        v, f = G.prism([(-0.12, -0.095), (0.12, -0.095), (0.14, -0.07), (0.14, 0.07), (0.12, 0.095),
+                        (-0.12, 0.095), (-0.14, 0.07), (-0.14, -0.07)], 0.03, c, G.mat_look(o), dome=0.012)
     pcs.append(Piece("belt_buckle", "L4_Pas", "metal", "pauldron", tw, verts=v, faces=f, inside=c))
-    pcs += flake_clasp(c + o * 0.03, o, 0.085, "belt_flake", "L4_Pas", tw)
+    pcs += flake_clasp(c + o * 0.03, o, 0.14 if v4s() else 0.085, "belt_flake", "L4_Pas", tw,
+                       gem_r=0.06 if v4s() else None)
     for k, t in enumerate((-40, 0, 40, 90, 140, 180, 220)):
         cc = waist_pt(t, 0.0)
         rows = G.lathe(cc, outward(t), [(0.024, 0.0), (0.02, 0.012)], 6)
@@ -1299,7 +1403,20 @@ def shoulder_crystals(under, wt_fn, side, kind, seed):
                  caps=(None, plate_pt(0.0, 0.0, 0.045)), inside=centre - Z * 0.05)]
     r = random.Random(seed)
     sc = 1.75 if kind == "big" else 1.6  # v2: the signature reads from the player's camera
-    for k, (f, ang, L, rr, lo, lb) in enumerate(CLUSTERS[kind]):
+    cl = list(CLUSTERS[kind])
+    if v4s():
+        # v4 (critic R03): the v3 "outward" lean was applied with the wrong sign (the crystals leaned in, towards
+        # the head: they read as growing out of its sides); now they lean out (0.45 lo + 8: the main ~21 deg), 40%
+        # less lean back, ~1.1x longer (with the lean fixed the clusters stand ~35% taller and clear the capelet's
+        # outline from the front); the right cluster's main crystals as tall as the left's (from behind it was half)
+        if kind == "small":
+            cl[0] = (0.26, 120, 0.60, 0.084, 30, 22)
+            cl[1] = (0.48, 35, 0.36, 0.060, 54, 0)
+            cl[2] = (0.55, 200, 0.30, 0.054, 10, 40)
+        cl = [(f, ang, L * 1.1, rr * 1.06, -(0.45 * lo + 8.0), lb * 0.6)
+              for f, ang, L, rr, lo, lb in cl]
+        sc = 1.75
+    for k, (f, ang, L, rr, lo, lb) in enumerate(cl):
         L, rr = L * sc, rr * (1.0 + 0.6 * (sc - 1.0))
         base = plate_pt(f, ang + r.uniform(-8, 8)) - Z * 0.01
         d = Vector((0, 0, 1))
@@ -1439,6 +1556,8 @@ TITLES = {
     "v1b": "Mag Szronu v1b - dlugi plaszcz sliwkowy z pieczecia szronu, gruby kolnierz z futra, szata lodowa",
     "v2": "Mag Szronu v2 - v1a + duze klastry krysztalow, futro z kosmykow, emaliowane plyty i karwasze, pieczec na plecach",
     "v3": "Mag Szronu v3 - jasniejszy lod krysztalow, wieksze kosmyki futra, haft szronu na kapie, bez przeswitow szaty z tylu",
+    "v4": "Mag Szronu v4 - wyzsze krysztaly odchylone na zewnatrz, sniezynki z bursztynem, lzejszy postrzepiony kolnierz, "
+          "miekka pola, adamaszek tonalny",
 }
 
 LAYER_NAMES = {"L1_Spodnia": "szata spodnia (welna lodowa) + spodnie (welna)",
@@ -1660,7 +1779,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v3")
+    ap.add_argument("--variant", default="v4")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--fast", action="store_true")
