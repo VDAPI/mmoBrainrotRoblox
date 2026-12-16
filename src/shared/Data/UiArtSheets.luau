@@ -58,7 +58,14 @@ local SHEETS: { [string]: string } = {
 	["ui_shop_05.png"] = "rbxassetid://111623774106242",
 	["ui_skills_01.png"] = "rbxassetid://92037923766416",
 	["ui_skills_02.png"] = "rbxassetid://94809828590778",
-	["ui_skills_03.png"] = "rbxassetid://112194165460068",
+	["ui_skills_03.png"] = "",
+	["ui_skills_04.png"] = "",
+	["ui_skills_05.png"] = "",
+	["ui_skills_06.png"] = "",
+	["ui_skills_07.png"] = "",
+	["ui_skills_08.png"] = "",
+	["ui_skills_09.png"] = "",
+	["ui_skills_10.png"] = "",
 	["ui_status_01.png"] = "rbxassetid://120339597298804",
 }
 
