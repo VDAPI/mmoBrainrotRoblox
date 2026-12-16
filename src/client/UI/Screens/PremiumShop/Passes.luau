@@ -84,6 +84,7 @@ local function vipCard(scope: Scope, ctx: Cards.Ctx): Instance
 		button = buttons,
 		buttonWidth = 330,
 		highlight = true, -- W28: the gold frame (one UIStroke per card)
+		stackOnTouch = true, -- AUD-sklep P6: the buttons under the text on a phone
 	})
 	return card
 end
@@ -162,6 +163,7 @@ local function seasonCard(scope: Scope, ctx: Cards.Ctx): Instance
 		info = Text.T(scope, "premium.passVsVip"),
 		button = buttons,
 		buttonWidth = 330,
+		stackOnTouch = true, -- AUD-sklep P6
 	})
 end
 

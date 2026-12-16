@@ -128,7 +128,7 @@ function ArenaController.Buy(entry: Arena.ArenaShopEntry, name: string)
 		OnConfirm = function(): (boolean, string?)
 			local ok, err = Net.Invoke("ArenaShopBuy", entry.key)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("arena.shop.bought", { name = name }), "success")
 				return true, nil
 			end
@@ -163,7 +163,7 @@ function ArenaController.TourneySign(sign: boolean)
 		local ok, err = Net.Invoke("TourneySignup", sign)
 		if ok then
 			if sign then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 			end
 			ArenaController.RefreshTourney()
 		else

@@ -198,8 +198,8 @@ T.describe("Hunter A tree: shape (P6a)", function()
 
 	-- As tests/paths.spec "every passive hook of a path node has a receiver in the code", for the Hunter's tree: a hook
 	-- is read by name in src/server or src/shared/Logic, or through HunterRules (the Marksman's service reads every
-	-- "P6b" hook, Logic/SkillCharges the Scout's CHARGE_HOOKS); only the hooks of owner "P6a" (no package yet) wait.
-	T.it("every hook of a node has a receiver in the code, or waits as a P6a hook", function()
+	-- "P6b" hook, Logic/SkillCharges the Scout's and the Snare's CHARGE_HOOKS); since P6e no hook waits.
+	T.it("every hook of a node has a receiver in the code", function()
 		local fs = require("@lune/fs")
 		local texts: { string } = {}
 		local function scan(dir: string)
@@ -218,8 +218,11 @@ T.describe("Hunter A tree: shape (P6a)", function()
 		for _, hook in (HunterRules :: any).Scout.CHARGE_HOOKS do
 			byRules[hook] = true
 		end
+		for _, hook in (HunterRules :: any).Snare.CHARGE_HOOKS do
+			byRules[hook] = true
+		end
 		for hook, owner in HunterRules.HOOKS do
-			if owner == "P6b" or owner == "P6a" then
+			if owner == "P6b" then
 				byRules[hook] = true
 			end
 		end

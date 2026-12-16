@@ -132,7 +132,7 @@ local function LookWindow(scope: Scope): Window.Parts
 			local ok, err = Net.Invoke("SetCharacterLook", table.unpack(wire, 1, wire.n))
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 			else
 				NetCall.fail(err)
 			end

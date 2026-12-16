@@ -175,4 +175,23 @@ function HunterMarksman.unmoved(charges: number, max: number): boolean
 	return max > 0 and charges >= max
 end
 
+-- Hunter's Eye (P6e): which candidate gets the Mark by itself: the strongest (a boss or an Elite II first, then the most
+-- max HP; a tie the first listed); nil when there is none or the strongest already carries the hunter's Mark.
+export type EyeCandidate = { key: any, maxHp: number, boss: boolean, marked: boolean }
+function HunterMarksman.eyePick(eye: number, candidates: { EyeCandidate }): any
+	if eye <= 0 then
+		return nil
+	end
+	local best: EyeCandidate? = nil
+	for _, c in candidates do
+		if best == nil or (c.boss and not best.boss) or (c.boss == best.boss and c.maxHp > best.maxHp) then
+			best = c
+		end
+	end
+	if best == nil or best.marked then
+		return nil
+	end
+	return best.key
+end
+
 return HunterMarksman

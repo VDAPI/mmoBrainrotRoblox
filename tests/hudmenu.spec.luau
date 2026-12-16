@@ -51,9 +51,9 @@ describe("HUD bar and game menu tiles (UI plan phase 1)", function()
 		expect(HudMenu.onBar("inventory")).toBe(true)
 	end)
 
-	it("UI plan package A: the bar keeps 6 buttons, the ☰ 15 tiles, the phone's drawer the bar's six", function()
+	it("UI plan package A: the bar keeps 6 buttons, the ☰ 16 tiles, the phone's drawer the bar's six", function()
 		expect(#HudMenu.BAR).toBe(6)
-		expect(#HudMenu.TILES).toBe(15)
+		expect(#HudMenu.TILES).toBe(16) -- AUD-sklep: + vipRecall
 		-- the drawer builds the same buttons as the bar (Hud/init menuButtons from the one MENU list), plus the login
 		-- reward and the season pass while a reward waits
 		local hud = fs.readFile("src/client/UI/Screens/Hud/init.luau")

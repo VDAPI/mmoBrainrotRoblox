@@ -359,20 +359,21 @@ function GearLayout.auctionSell(area: Size): AuctionSell
 	}
 end
 
--- The auction's "Browse" view: the filters (scrolling) and the results; the window's footer holds "Szukaj" under the
--- filters and the pager under the results (`search` and `pager`, in the footer row).
-export type AuctionBrowse = { filters: Rect, search: Rect, results: Rect, pager: Rect }
+-- The auction's "Browse" view. Auction v2 (2026-12-15, audit P4: on a 667-px phone the 250-px filter column left the
+-- names ~45 px): one chip strip over the results ("Filtry ▼", "Dla mnie", the categories; touch high, scrolling
+-- sideways), the opened filters scroll with the results under it, so every row has the view's whole width. The
+-- window's footer holds "Szukaj" at its left and the pager beside it (`search` and `pager`, in the footer row).
+export type AuctionBrowse = { bar: Rect, results: Rect, search: Rect, pager: Rect }
 
-GearLayout.BROWSE = table.freeze({ filters = 250, gutter = 10, pageButton = 110 })
+GearLayout.BROWSE = table.freeze({ bar = 50, gap = 6, search = 150, gutter = 10, pageButton = 110 })
 
 function GearLayout.auctionBrowse(area: Size): AuctionBrowse
 	local B = GearLayout.BROWSE
-	local x = B.filters + B.gutter
 	return {
-		filters = rect(0, 0, B.filters, area.h),
-		search = rect(0, 0, B.filters, GearLayout.BUTTON),
-		results = rect(x, 0, area.w, area.h),
-		pager = rect(x, 0, area.w, GearLayout.BUTTON),
+		bar = rect(0, 0, area.w, B.bar),
+		results = rect(0, B.bar + B.gap, area.w, area.h),
+		search = rect(0, 0, B.search, GearLayout.BUTTON),
+		pager = rect(B.search + B.gutter, 0, area.w, GearLayout.BUTTON),
 	}
 end
 

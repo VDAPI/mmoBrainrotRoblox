@@ -15,8 +15,11 @@ local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
 local LevelUpCard = require(script.Parent.Parent.UI.LevelUpCard)
+local Sfx = require(ReplicatedStorage.Shared.Data.Sfx)
+local Sounds = require(script.Parent.Parent.UI.Sounds)
 local Text = require(script.Parent.Parent.UI.Text)
 local Announcement = require(script.Parent.Parent.UI.Components.Announcement)
+local EventLog = require(script.Parent.Parent.UI.EventLog)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
@@ -107,6 +110,10 @@ function NotificationController.Start()
 			then Text.now(key .. ".info", resolved)
 			else nil
 		Toast.push(Text.now(key, resolved), safeKind, nil, info)
+		local sound = if type(key) == "string" then Sfx.TOAST_EVENTS[key] else nil
+		if sound then
+			Sounds.play(sound) -- audit R01 P2: "gathered" (gather.got)
+		end
 	end)
 	Net.On("SystemMessage", function(key: string, args: any)
 		NotificationController.System(Text.now(key, escapeArgs(args)))
@@ -121,6 +128,8 @@ function NotificationController.Start()
 		local text = Text.now(key, escapeArgs(args))
 		-- UI plan phase 2 (Studio 2026-10-31: the same announcement in the banner and in the chat): the banner only
 		Announcement.push(text, nil, nil, { key = key, crossServer = string.sub(key, -6) == "Global" })
+		-- audit R01 P4: the world's events are kept for the Timers panel's (i) too
+		EventLog.add(key, text, os.time())
 	end)
 end
 

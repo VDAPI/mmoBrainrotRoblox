@@ -11,7 +11,8 @@ return table.freeze({
 	markedParty = 6, -- Marked Prey: % more damage from the party on the falcon's target
 	blindMiss = 20, -- Blinding: % miss of Dive's target
 	talonsMul = 2, -- Talons: x falcon damage
-	guardFalcon = 15, -- Guardian Falcon: % less damage for the weakest ally
+	guardFalcon = 15, -- Guardian Falcon: % less damage for the weakest ally (the node's number: hook falconGuard)
+	guardRadius = 30, -- Guardian Falcon (P6e): studs from the hunter the guarded ally stands within
 	diveShieldPct = 10, -- Falcon Shield: shield of the ally's max HP %
 	healCut = 20, -- Torment: % less healing on Dive's target
 	sovereignMark = 15, -- Lord of the Hunt: + % of the Mark

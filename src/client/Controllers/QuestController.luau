@@ -395,13 +395,24 @@ function QuestController.Init(registry)
 	}).Parent =
 		hud
 	-- owner 2026-12-10: the daily / weekly sets and the Elite II timers in a panel of their own, apart from the quests
-	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab; shops audit P1: the caravan's line guides there
+	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab; audit R01 P1 (world events): a calendar line opens
+	-- the map at its place, the Blood Moon its window, the tournament its tab
 	TimerPanel(scope, {
 		OpenTourney = function()
 			registry.Get("ArenaController").OpenTourney()
 		end,
-		Guide = function(target)
-			Nav.Walk(target)
+		OpenEvent = function(target)
+			if target.key == "bloodmoon" then
+				WindowManager.Open("bloodmoon")
+				return
+			elseif target.key == "tourney" then
+				registry.Get("ArenaController").OpenTourney()
+				return
+			end
+			if target.map and target.x and target.z then
+				NavTarget.MapFocus:set({ map = target.map, x = target.x, z = target.z, zoom = 3 })
+			end
+			WindowManager.Open("map")
 		end,
 	}).Parent =
 		hud
@@ -485,7 +496,7 @@ function QuestController.Start()
 	Net.On("QuestCompleted", function(titleKey: string, args: any)
 		-- S111: ui.quest, the old placeholder while it has no sound
 		if not SfxController.Ui("ui.quest") then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 		end
 		local title = Text.now(titleKey, NotificationController.ResolveArgs(args))
 		Toast.push(Text.now("quest.completed", { title = title }), "success", 5)

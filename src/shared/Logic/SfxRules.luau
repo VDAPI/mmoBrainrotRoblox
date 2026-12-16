@@ -218,4 +218,61 @@ function SfxRules.higher(a: Who, b: Who): Who
 	return if (SfxRules.PRIORITY[a] or 1) >= (SfxRules.PRIORITY[b] or 1) then a else b
 end
 
+-- Audit R01 P7: the music's volume factor while ducking: 1 before `from`, down to 1 - amount over cfg.fadeIn, held
+-- until `untilAt`, back to 1 over cfg.fadeOut.
+export type DuckConfig = { amount: number, hold: number, fadeIn: number, fadeOut: number }
+function SfxRules.duckFactor(now: number, from: number, untilAt: number, cfg: DuckConfig): number
+	if now < from then
+		return 1
+	end
+	local low = 1 - cfg.amount
+	if now <= untilAt then
+		local t = if cfg.fadeIn > 0 then math.clamp((now - from) / cfg.fadeIn, 0, 1) else 1
+		return 1 - cfg.amount * t
+	end
+	local t = if cfg.fadeOut > 0 then math.clamp((now - untilAt) / cfg.fadeOut, 0, 1) else 1
+	return low + cfg.amount * t
+end
+
+-- Audit R01 P2: the hoofbeat key of the ground under a mount (Enum.Material name): hard ground clops, the rest is
+-- soft; water and air (jumping, swimming) are silent.
+SfxRules.HOOF_HARD = table.freeze({
+	Asphalt = true,
+	Basalt = true,
+	Brick = true,
+	Cobblestone = true,
+	Concrete = true,
+	CorrodedMetal = true,
+	CrackedLava = true,
+	DiamondPlate = true,
+	Glacier = true,
+	Granite = true,
+	Ice = true,
+	Limestone = true,
+	Marble = true,
+	Metal = true,
+	Pavement = true,
+	Rock = true,
+	Salt = true,
+	Slate = true,
+	Wood = true,
+	WoodPlanks = true,
+} :: { [string]: boolean })
+function SfxRules.hoofKey(material: string?): string?
+	if material == nil or material == "Air" or material == "Water" then
+		return nil
+	end
+	return if SfxRules.HOOF_HARD[material] then "mount.hoof.stone" else "mount.hoof.grass"
+end
+
+-- Seconds between two hoofbeats at `speed` studs/s (one per cfg.stride studs, at least cfg.minStep), nil when
+-- slower than cfg.minSpeed (standing, turning on the spot).
+export type HoofConfig = { stride: number, minSpeed: number, minStep: number }
+function SfxRules.hoofInterval(speed: number, cfg: HoofConfig): number?
+	if speed ~= speed or speed < cfg.minSpeed then
+		return nil
+	end
+	return math.max(cfg.stride / speed, cfg.minStep)
+end
+
 return SfxRules

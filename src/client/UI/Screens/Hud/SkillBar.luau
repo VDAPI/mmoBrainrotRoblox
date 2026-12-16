@@ -2,7 +2,8 @@
 -- Skill bar (DESIGN §14.1): 10 slots on keys 1–0. Cooldown as a darkening sweep with seconds left (the
 -- global cooldown too), a flash when it is ready again (S28), red when mana/energy is short, grey with a red key when
 -- the target is out of range. The tooltip is UI/SkillInfo (shape, numbers, next level, breakpoints).
--- Drag skills from the skill window or between slots; right-click clears a slot; click casts.
+-- Drag skills from the skill window or between slots; a slot dragged off the bar clears it (audit R01; it was a
+-- right click); click casts.
 -- S57: rank and numbers through Logic/Paths (skillRank, effectiveFor: chosen breakpoints, modify nodes).
 -- Owner 2026-10-21: the cost in the top-left corner (Components/CostBadge: blue mana, yellow energy), on a plate half
 -- over the slot's top edge (~17 real pixels on any screen; never over the picture's centre, the seconds or the key).
@@ -163,9 +164,6 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 					return
 				end
 				props.Cast(index)
-			end,
-			[OnEvent("MouseButton2Click")] = function()
-				props.Clear(index)
 			end,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),

@@ -98,7 +98,7 @@ local function AutoGrindButton(scope: Scope, position: Fusion.UsedAs<UDim2>): In
 			task.spawn(function()
 				local ok, err = Net.Invoke("AutoGrind", wanted)
 				if ok then
-					Sounds.play(if wanted then "levelUp" else "click")
+					Sounds.play(if wanted then "success" else "click")
 				elseif not RequestGuard.isSilent(err) then
 					NetCall.fail(err)
 				end

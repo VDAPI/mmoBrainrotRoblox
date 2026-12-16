@@ -9,6 +9,10 @@
 -- motion (UI/ViewSize), so the button no longer slides while the window opens. Adoption stage (UI package D after C,
 -- 2026-11-10): the button stands in the window's Footer under the form (the view gives it to AuctionWindow), and the
 -- form takes the body's whole height.
+-- Auction v2 (2026-12-15, audit R01): P3 the price hint is the cheapest offer now and the average of the item's last
+-- sales at its rarity (per piece), with "Wstaw" (that price for this stack) and "−1%", and a warning line when the price
+-- is under Market.Auction.priceWarnLowPct % or over priceWarnHighPct % of the average; P7 listing asks first
+-- ("<item> za <price> (<per piece>). Dostaniesz <payout>."), with the warning in its title.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -21,7 +25,6 @@ local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Market = require(ReplicatedStorage.Shared.Data.Market)
 local Net = require(ReplicatedStorage.Shared.Net)
-local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local SelectableSlot = require(script.Parent.Parent.Parent.Components.SelectableSlot)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
@@ -40,7 +43,7 @@ local SLOT = 56
 -- the view's size on PC (1080 x 700 under the window's tabs) until it is measured
 local AREA_PC = { w = 1036, h = 494 } -- the body on PC (1080 x 700, under the tabs, above the footer)
 
-local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
+local function Sell(scope: Scope, showModal: (spec: any) -> ()): { View: Instance, Footer: Fusion.Child }
 	local inventory = State.Value({ "character", "inventory" })
 	local gold = State.Value({ "character", "gold" })
 	-- S121: VIP lists more and pays a lower fee (the server fixes it on the listing)
@@ -54,10 +57,18 @@ local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
 		end
 		return (string.gsub(tostring(pct), "%.", Text.get(use, "format.decimal")))
 	end
+	-- a price per piece: whole above 100, one decimal under it
+	local function unitGold(use: Fusion.Use, unit: number): string
+		if unit >= 100 or unit == math.floor(unit) then
+			return Format.number(unit)
+		end
+		return (string.gsub(string.format("%.1f", unit), "%.", Text.get(use, "format.decimal")))
+	end
 	local selected = scope:Value(nil :: string?)
 	local priceText = scope:Value("")
 	local hours = scope:Value(Market.Auction.durations[1])
-	local average = scope:Value(nil :: number?)
+	-- P3: { average?, lowest? } unit prices of the picked item at its rarity
+	local priceInfo = scope:Value(nil :: { average: number?, lowest: number? }?)
 	local busy = scope:Value(false)
 
 	local item = scope:Computed(function(use): any
@@ -72,13 +83,13 @@ local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
 
 	local function pick(key: string)
 		selected:set(if Fusion.peek(selected) == key then nil else key)
-		average:set(nil)
+		priceInfo:set(nil)
 		local current = Fusion.peek(item)
 		if current then
 			task.spawn(function()
-				local ok, value = Net.Invoke("AuctionPrice", current.id)
-				if ok and Fusion.peek(item) == current then
-					average:set(value)
+				local ok, value = Net.Invoke("AuctionPrice", current.id, current.rarity)
+				if ok and type(value) == "table" and Fusion.peek(item) == current then
+					priceInfo:set(value)
 				end
 			end)
 		end
@@ -175,28 +186,116 @@ local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
 		})
 	end
 
+	-- P3/P7: the unit price against the average as a whole percent, and the warning kind
+	local function warning(p: number?, current: any, data: { average: number?, lowest: number? }?): (string?, number)
+		local avg = if data then data.average else nil
+		if not p or not current or not avg then
+			return nil, 0
+		end
+		local n = current.n or 1
+		return Auction.priceWarning(p, n, avg), math.floor(Auction.unitPrice(p, n) / avg * 100 + 0.5)
+	end
+
+	local function list(key: string, p: number): (boolean, string?)
+		busy:set(true)
+		local ok, err = Net.Invoke("AuctionList", tonumber(key), p, Fusion.peek(hours))
+		busy:set(false)
+		if not ok then
+			return false, Text.now(err or "error.internal")
+		end
+		Sounds.play("buy")
+		Toast.push(Text.now("auction.listed"), "success")
+		selected:set(nil)
+		priceText:set("")
+		return true, nil
+	end
+
 	local function submit()
 		local key = Fusion.peek(selected)
 		local p = Fusion.peek(price)
-		if not key or not p then
+		local current = Fusion.peek(item)
+		if not key or not p or not current then
 			Sounds.play("error")
 			Toast.push(Text.now(if key then "auction.error.price" else "auction.error.noItem"), "error")
 			return
 		end
-		busy:set(true)
-		task.spawn(function()
-			local ok, err = Net.Invoke("AuctionList", tonumber(key), p, Fusion.peek(hours))
-			busy:set(false)
-			if ok then
-				Sounds.play("levelUp")
-				Toast.push(Text.now("auction.listed"), "success")
-				selected:set(nil)
-				priceText:set("")
-			else
-				NetCall.fail(err)
-			end
-		end)
+		-- P7: one short question first; a price far from the average says so in the title
+		local n = current.n or 1
+		local warn, pct = warning(p, current, Fusion.peek(priceInfo))
+		local name = ItemText.name(current.id, current.up, current.el)
+		local payout = Auction.payout(p, Auction.deposit(p), Auction.feePctFor(Fusion.peek(vip) == true))
+		showModal({
+			Title = if warn
+				then Text.now("auction.sell.confirm.warnTitle", { pct = pct })
+				else Text.now("auction.sell.confirm.title"),
+			Message = Text.now("auction.sell.confirm", {
+				item = if n > 1 then `{name} x{n}` else name,
+				price = Format.number(p),
+				unit = if n > 1
+					then Text.now("auction.sell.confirm.unit", {
+						price = Format.number(math.floor(Auction.unitPrice(p, n) + 0.5)),
+					})
+					else "",
+				payout = Format.number(payout),
+			}),
+			Variant = if warn then "danger" else "primary",
+			ConfirmText = Text.now("auction.sell.confirm.yes"),
+			CancelText = Text.now("common.cancel"),
+			OnConfirm = function(): (boolean, string?)
+				return list(key, p)
+			end,
+		})
 	end
+
+	-- P3: "Wstaw" puts the cheapest unit price now (else the average) times the stack into the field, "−1%" a percent
+	-- under it
+	local function suggested(): number?
+		local current = Fusion.peek(item)
+		local data = Fusion.peek(priceInfo)
+		local unit = if data then data.lowest or data.average else nil
+		if not current or not unit then
+			return nil
+		end
+		return unit * (current.n or 1)
+	end
+	local function usePrice(mul: number)
+		local base = suggested()
+		if base then
+			priceText:set(tostring(math.max(Market.Auction.minPrice, math.floor(base * mul + 0.5))))
+		end
+	end
+	local hintButtons = scope:New("Frame")({
+		LayoutOrder = 9,
+		Size = UDim2.new(1, 0, 0, 44),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			local data = use(priceInfo)
+			return use(item) ~= nil and data ~= nil and (data.lowest ~= nil or data.average ~= nil)
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 8),
+			}),
+			Button(scope, {
+				LayoutOrder = 1,
+				Size = UDim2.new(0.5, -4, 0, 44),
+				Text = Text.T(scope, "auction.sell.use"),
+				OnClick = function()
+					usePrice(1)
+				end,
+			}),
+			Button(scope, {
+				LayoutOrder = 2,
+				Size = UDim2.new(0.5, -4, 0, 44),
+				Text = Text.T(scope, "auction.sell.under"),
+				OnClick = function()
+					usePrice(0.99)
+				end,
+			}),
+		},
+	})
 
 	local durationButtons = {}
 	for i, h in Market.Auction.durations do
@@ -357,26 +456,46 @@ local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						end),
 						Theme.Paper.Success
 					),
+					-- P3: the cheapest offer now and the average at this rarity (per piece), then "Wstaw" / "−1%"
 					line(
 						7,
 						scope:Computed(function(use): string
-							local avg = use(average)
-							local current = use(item)
-							if not current then
+							local data = use(priceInfo)
+							if not use(item) or not data then
 								return ""
 							end
-							if not avg then
-								return Text.get(use, "auction.sell.noAverage")
+							if not data.lowest then
+								return Text.get(use, "auction.sell.noLowest")
 							end
-							return Text.get(use, "auction.sell.average", {
-								gold = Format.number(avg),
-								total = Format.number(avg * current.n),
-							})
+							return Text.get(use, "auction.sell.lowest", { gold = unitGold(use, data.lowest) })
 						end),
 						Theme.Paper.Link
 					),
 					line(
 						8,
+						scope:Computed(function(use): string
+							local data = use(priceInfo)
+							if not use(item) or not data then
+								return ""
+							end
+							if not data.average then
+								return Text.get(use, "auction.sell.noAverage")
+							end
+							return Text.get(use, "auction.sell.averageRarity", { gold = unitGold(use, data.average) })
+						end),
+						Theme.Paper.Link
+					),
+					hintButtons,
+					line(
+						10,
+						scope:Computed(function(use): string
+							local warn, pct = warning(use(price), use(item), use(priceInfo))
+							return if warn then Text.get(use, `auction.sell.warn.{warn}`, { pct = pct }) else ""
+						end),
+						Theme.Paper.Danger
+					),
+					line(
+						11,
 						scope:Computed(function(use): string
 							local p = use(price)
 							if p and (use(gold) or 0) < Auction.deposit(p) then
@@ -387,7 +506,7 @@ local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						Theme.Paper.Danger
 					),
 					infoLine(
-						10,
+						12,
 						scope:Computed(function(use): string
 							return Text.get(use, "auction.sell.rules.short", {
 								max = Auction.maxListingsFor(use(vip) == true),

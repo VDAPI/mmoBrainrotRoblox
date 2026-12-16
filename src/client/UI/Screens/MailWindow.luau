@@ -289,7 +289,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			local ok, err, count = Net.Invoke(name, table.unpack(args, 1, args.n))
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("success")
 				Toast.push(Text.now("mail.claimed", { n = count or 1 }), "success")
 			else
 				NetCall.fail(err)

@@ -30,6 +30,7 @@ export type Listing = {
 	buyerName: string?,
 	closedAt: number?,
 	feePct: number?, -- S121: sale fee percent fixed when listed (VIP); nil = Market.Auction.feePct
+	shard: string?, -- Auction v2 (P2): the index map (Auction.shardOf); nil = listed before, in the category's map
 }
 
 -- Short index entry (MemoryStore value).
@@ -52,6 +53,7 @@ export type Summary = {
 
 export type Filter = {
 	category: string?,
+	slot: string?, -- Auction v2 (P4): one slot group of the category (helmet, ring, ...); checked by the service
 	class: string?,
 	minLevel: number?,
 	maxLevel: number?,
@@ -195,14 +197,64 @@ function Auction.matches(summary: Summary, filter: Filter, now: number): boolean
 	return true
 end
 
--- Sorts summaries by price (then id) in place.
+-- Auction v2 (P5): the price of one piece of a stack (the whole price for a single item).
+function Auction.unitPrice(price: number, n: number?): number
+	return price / math.max(1, n or 1)
+end
+
+-- Sorts summaries by the price of one piece (P5: 50 ores for 500 before 1 ore for 20), then by the whole price, then
+-- by id, in place.
 function Auction.sort(list: { Summary }, descending: boolean)
 	table.sort(list, function(a, b)
+		local ua, ub = Auction.unitPrice(a.p, a.n), Auction.unitPrice(b.p, b.n)
+		if ua ~= ub then
+			return if descending then ua > ub else ua < ub
+		end
 		if a.p ~= b.p then
 			return if descending then a.p > b.p else a.p < b.p
 		end
 		return a.id < b.id
 	end)
+end
+
+-- Index maps (Auction v2, P2) ---------------------------------------------------------------------
+-- A banded category (equipment) has one map per Market.Auction.levelBand levels ("weapon_3" = levels 21-30), so a
+-- level filter reads only its own bands and the scan limit no longer hides offers of other levels; the other
+-- categories keep their single map (its name is the category's id, as before).
+
+local MAX_BAND = math.ceil(Config.MaxLevel / Rules.levelBand)
+
+function Auction.bandOf(level: number): number
+	return math.clamp(math.ceil(math.max(1, level) / Rules.levelBand), 1, MAX_BAND)
+end
+
+function Auction.isBanded(category: string): boolean
+	local entry = Market.getCategory(category)
+	return entry ~= nil and entry.banded == true
+end
+
+-- The index map of a listing of this category and required level.
+function Auction.shardOf(category: string, level: number): string
+	return if Auction.isBanded(category) then `{category}_{Auction.bandOf(level)}` else category
+end
+
+-- The index maps a search of `category` between the levels reads (every band without a level filter).
+function Auction.shardsFor(category: string, minLevel: number?, maxLevel: number?): { string }
+	if not Auction.isBanded(category) then
+		return { category }
+	end
+	local first = Auction.bandOf(minLevel or 1)
+	local last = Auction.bandOf(maxLevel or Config.MaxLevel)
+	local out = {}
+	for band = first, last do
+		table.insert(out, `{category}_{band}`)
+	end
+	return out
+end
+
+-- Every index map of a category.
+function Auction.allShards(category: string): { string }
+	return Auction.shardsFor(category, nil, nil)
 end
 
 -- State machine ------------------------------------------------------------------------------------
@@ -233,6 +285,40 @@ function Auction.buy(listing: Listing?, buyerUserId: number, buyerName: string, 
 	l.buyerName = buyerName
 	l.closedAt = now
 	return true, nil
+end
+
+-- Part of a stack (Auction v2, P5) --------------------------------------------------------------------
+-- Materials and consumables (Market category `partBuy`) sell in parts when every piece costs at least 1 gold. A part
+-- costs its share of the price rounded up; the rest of the stack stays listed for the rest of the price (always >= 1),
+-- and the deposit waits for the last piece (it comes back with the payment of the final sale).
+
+function Auction.canBuyPart(category: string, n: number, price: number): boolean
+	local entry = Market.getCategory(category)
+	return entry ~= nil and entry.partBuy == true and n > 1 and price >= n
+end
+
+function Auction.partPrice(price: number, n: number, qty: number): number
+	return math.ceil(price * qty / math.max(1, n))
+end
+
+-- Takes `qty` pieces off the stack: the listing keeps the rest at the rest of the price. Returns (ok, errorKey?, cost).
+function Auction.buyPart(listing: Listing?, buyerUserId: number, qty: number, now: number): (boolean, string?, number?)
+	local ok, err = active(listing, now)
+	if not ok then
+		return false, err, nil
+	end
+	local l = listing :: Listing
+	if l.sellerUserId == buyerUserId then
+		return false, "auction.error.own", nil
+	end
+	local n = l.item.n or 1
+	if qty ~= math.floor(qty) or qty < 1 or qty >= n or not Auction.canBuyPart(l.category, n, l.price) then
+		return false, "error.badRequest", nil
+	end
+	local cost = Auction.partPrice(l.price, n, qty)
+	l.price -= cost
+	l.item.n = n - qty
+	return true, nil, cost
 end
 
 function Auction.cancel(listing: Listing?, sellerUserId: number, sellerCharId: string, now: number): (boolean, string?)
@@ -269,6 +355,27 @@ function Auction.pushHistory(history: { number }?, price: number): { number }
 		table.remove(list, 1)
 	end
 	return list
+end
+
+-- Auction v2 (P3): the history of one item id at one rarity (a Common and a Legendary sword no longer share an average).
+function Auction.historyKey(itemId: string, rarity: number): string
+	return `{itemId}:{rarity}`
+end
+
+-- Auction v2 (P3, P7): "low" when the unit price is under priceWarnLowPct % of the average, "high" when over
+-- priceWarnHighPct %, nil otherwise or without an average.
+function Auction.priceWarning(price: number, n: number, average: number?): ("low" | "high")?
+	if not average or average <= 0 then
+		return nil
+	end
+	local unit = Auction.unitPrice(price, n)
+	if unit * 100 < average * Rules.priceWarnLowPct then
+		return "low"
+	end
+	if unit * 100 > average * Rules.priceWarnHighPct then
+		return "high"
+	end
+	return nil
 end
 
 -- Average price per unit, nil without history.

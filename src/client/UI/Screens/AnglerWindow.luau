@@ -75,7 +75,7 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 			local ok, err, plus = Net.Invoke(remote, npcId, rodId)
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("craft")
 				Toast.push(Text.now(okKey, { name = ItemText.name(rodId), plus = plus or 0 }), "success")
 			else
 				NetCall.fail(err)

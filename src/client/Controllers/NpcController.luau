@@ -157,7 +157,7 @@ local function heal(npcId: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke("HealMe", npcId)
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("potion")
 			Toast.push(Text.now("heal.done"), "success")
 		else
 			Toast.push(Text.now(err or "error.internal"), "error")
@@ -220,7 +220,7 @@ local function expFreeze(npcId: string, optionId: string)
 			OnConfirm = function(): (boolean, string?)
 				local done, failure = Net.Invoke("UnfreezeExp", npcId)
 				if done then
-					Sounds.play("levelUp")
+					Sounds.play("success")
 					return true, nil
 				end
 				return false, Text.now(failure or "error.internal")

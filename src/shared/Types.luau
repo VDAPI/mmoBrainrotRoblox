@@ -232,6 +232,9 @@ export type CharacterData = {
 	respecFree: boolean,
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
+	-- audyt postac-okno P4 (2026-12-15): stat points go by the plan on level-up (nil: no choice yet,
+	-- Logic/CharacterPower.autoStats)
+	autoStats: boolean?,
 	buildOther: BuildSet?,
 	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
 	treeVersion: { [string]: number }?,
@@ -240,6 +243,9 @@ export type CharacterData = {
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item
 	gold: number,
+	-- AUD-sklep (2026-12-15): gold of the Dragon Shop gold packs still in the purse (Logic/PaidGold; nil = none, no
+	-- migration): it may not go to another player while PolicyService forbids trading paid items
+	paidGold: number?,
 	location: Location,
 	hp: number,
 	mana: number,
@@ -568,6 +574,8 @@ export type Settings = {
 	-- S14 options window
 	musicVolume: number,
 	ambientVolume: number, -- S26: area ambience loops (birds, wind, frogs, the waterfall)
+	masterVolume: number, -- audit R01 P7: main volume, scales every sound group
+	uiVolume: number, -- audit R01 P7: interface sounds (clicks, rewards, alarms), apart from combat's volume
 	quality: string, -- "high" | "medium" | "low" (W01: graphics level, Config.Graphics)
 	minimapRotate: boolean,
 	minimapZoom: number, -- owner 2026-12-15: the minimap's zoom step (1 = farthest; Hud/Minimap ZOOMS)
@@ -636,6 +644,10 @@ export type VipState = {
 	respawnN: number,
 	recallAt: number,
 	months: { [string]: boolean },
+	-- AUD-sklep (2026-12-15, audit vip P5): the end time (unix) of the subscription already warned about (0 = none)
+	-- and whether a subscription was seen active (the letter after it ends); no migration, Vip.sanitize
+	endWarned: number?,
+	subSeen: boolean?,
 }
 
 -- S152 (docs/DESIGN.md §21b): the season pass of the account (Logic/Season): the season id ("" = none), its points,

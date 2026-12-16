@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local CharacterPower = require(ReplicatedStorage.Shared.Logic.CharacterPower)
 local Clock = require(script.Parent.Parent.Vfx.Clock)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
@@ -27,6 +28,8 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local LevelUpCard = require(script.Parent.Parent.UI.LevelUpCard)
+local Text = require(script.Parent.Parent.UI.Text)
+local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local Library = require(script.Parent.Parent.Vfx.Library)
 
 local EffectsController = {
@@ -290,15 +293,21 @@ function EffectsController.Start()
 			if player == Players.LocalPlayer then
 				-- S111: ui.levelup, the old placeholder while it has no sound
 				if not SfxController.Ui("ui.levelup") then
-					Sounds.play("levelUp")
+					Sounds.play("success")
 				end
+				-- audyt postac-okno P4: the server spent the points by the direction's plan (StatService.AutoAllocate);
+				-- the card then shows no stat chip and one short toast says where they went
+				local auto = CharacterPower.autoStats(State.Get({ "character", "autoStats" }), level)
 				LevelUpCard.show({
 					level = level,
 					from = if type(fromLevel) == "number" then fromLevel else level - 1,
-					stat = if type(statPoints) == "number" then statPoints else 0,
+					stat = if auto then 0 elseif type(statPoints) == "number" then statPoints else 0,
 					path = if type(pathPoints) == "number" then pathPoints else 0,
 					skill = if type(skillPoints) == "number" then skillPoints else 0,
 				})
+				if auto then
+					Toast.push(Text.now("toast.levelUpAuto", { level = level, stat = statPoints }), "success", 5)
+				end
 			end
 		end
 	)

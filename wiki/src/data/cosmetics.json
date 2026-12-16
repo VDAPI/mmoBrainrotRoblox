@@ -248,7 +248,7 @@
   ],
   "texts": {
     "hint": {"en":"Click an item to try it on. Looks only (pets: two small bonuses).","pl":"Kliknij przedmiot, by go przymierzyć. Tylko wygląd (zwierzaki: 2 małe bonusy)."},
-    "pack": {"en":"For cosmetics, pets, scrolls and services. Never for power.","pl":"Na kosmetyki, pety, zwoje i usługi. Nigdy na siłę postaci."},
+    "pack": {"en":"For cosmetics, pets, services, smith scrolls and gold.","pl":"Na kosmetyki, pety, usługi, zwoje kowala i złoto."},
     "wardrobe": {"en":"Outfits, auras, trails, weapon effects and pets.","pl":"Stroje, aury, ślady, efekty broni i pety."}
   }
 }

@@ -1,6 +1,7 @@
 --!strict
--- Potion bar (DESIGN §9): three slots (health Z, mana X, energy V) showing the assigned potion, how many
--- are left and the cooldown (Logic/Potions.interval of the character level). Click / tap drinks; drop a potion
+-- Potion bar (DESIGN §9): audit R01 (mikstury P1, owner 2026-12-15) two slots, life (Z) and the class resource (X:
+-- mana or energy by Data/Classes.resource; the other resource's slot is hidden), showing the assigned potion, how many
+-- of its kind are left and the cooldown (Logic/Potions.interval of the character level). Click / tap drinks; drop a potion
 -- from the backpack to assign it; right-click (or long-press on touch) opens a picker with the qualities you carry.
 -- S122: the Elixir of Wholeness fits every slot (Logic/Potions.fitsSlot); its slot shows the saved elixir cooldown
 -- (character.fullElixir.readyAt, os.time = server time), "0/10" once today's limit is used up, no quality numeral.
@@ -16,6 +17,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
 local DragDrop = require(script.Parent.Parent.Parent.DragDrop)
@@ -55,8 +57,16 @@ local KINDS: { { kind: string, color: Color3 } } = {
 	{ kind = "energy", color = Theme.Resource.Energy },
 }
 
+-- The bar's slots on screen (life and the class resource); Logic/HudZones.ACTION_BAR.potions is the same number.
+local SHOWN = 2
+
 local function PotionBar(scope: Scope, props: Props): Instance
 	local inventory = State.Value({ "character", "inventory" })
+	local class = State.Value({ "character", "class" })
+	local resource = scope:Computed(function(use): string
+		local def = Classes.get(use(class) or "")
+		return if def and def.resource == "energy" then "energy" else "mana"
+	end)
 	local potionBar = State.Value({ "character", "potionBar" })
 	local cooldowns = State.Value({ "potions" })
 	local level = State.Value({ "character", "level" })
@@ -94,9 +104,19 @@ local function PotionBar(scope: Scope, props: Props): Instance
 
 	local slots = {}
 	for index, entry in KINDS do
+		-- Audit R01 (mikstury P2): the potion the slot drinks now: its own while carried, else the quality it falls
+		-- back to (Logic/Potions.fallback, as PotionService), so the slot never shows 0 with potions in the backpack
 		local assigned = scope:Computed(function(use): string?
 			local bar = use(potionBar)
-			return if type(bar) == "table" then bar[entry.kind] else nil
+			local own = if type(bar) == "table" then bar[entry.kind] else nil
+			local def = own and Items.get(own)
+			local inv = use(inventory)
+			if (def and def.use and def.use.kind == "fullElixir") or count(inv, own) > 0 then
+				return own
+			end
+			return Potions.fallback(own, entry.kind, use(level) or 1, function(id: string): boolean
+				return count(inv, id) > 0
+			end) or own
 		end)
 		local amount = scope:Computed(function(use): number
 			return count(use(inventory), use(assigned))
@@ -135,6 +155,11 @@ local function PotionBar(scope: Scope, props: Props): Instance
 			Name = `Potion_{entry.kind}`,
 			LayoutOrder = index,
 			Size = UDim2.fromOffset(SIZE, SIZE),
+			Visible = if entry.kind == "hp"
+				then true
+				else scope:Computed(function(use): boolean
+					return use(resource) == entry.kind
+				end),
 			AutoButtonColor = false,
 			BackgroundColor3 = Theme.Iron.Raised, -- S136: the iron slot
 			BackgroundTransparency = Theme.HudAlpha,
@@ -374,7 +399,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 	return scope:New("Frame")({
 		Name = "PotionBar",
 		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.fromOffset(SIZE * 3 + 12, SIZE),
+		Size = UDim2.fromOffset(SIZE * SHOWN + 6 * (SHOWN - 1), SIZE),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("Frame")({

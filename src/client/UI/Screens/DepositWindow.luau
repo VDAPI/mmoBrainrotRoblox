@@ -241,7 +241,7 @@ local function DepositWindow(scope: Scope, props: Props?): Fusion.Child
 			Sounds.play("error")
 			return false, Text.now(err or "error.internal")
 		end
-		Sounds.play("levelUp")
+		Sounds.play("buy")
 		Toast.push(Text.now("deposit.upgraded", { size = Fusion.peek(size) }), "success")
 		return true, nil
 	end

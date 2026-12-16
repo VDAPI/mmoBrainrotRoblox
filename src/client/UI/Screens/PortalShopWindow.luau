@@ -83,7 +83,7 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 		local ok, err = Net.Invoke("PortalShopBuy", entry.itemId, how, n)
 		busy:set(false)
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("buy")
 			local key = if how == "perm" then "portalshop.boughtPerm" else "portalshop.bought"
 			Toast.push(Text.now(key, { name = name, n = n }), "success")
 			return true, nil

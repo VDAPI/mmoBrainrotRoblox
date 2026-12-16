@@ -110,4 +110,32 @@ function Falcon.isFalconSkill(skillId: string?): boolean
 	return skillId == "falcon" or skillId == "falconDive"
 end
 
+-- Guardian Falcon (P6e): who the falcon guards among `allies` (the hunter's living allies near it, the hunter left out):
+-- the lowest share of max HP, a tie the first listed; nil when nobody (or the hook is 0).
+export type Ally = { key: any, hp: number, maxHp: number }
+function Falcon.guardPick(guard: number, allies: { Ally }): any
+	if guard <= 0 then
+		return nil
+	end
+	local best, bestShare = nil, math.huge
+	for _, ally in allies do
+		if ally.hp > 0 and ally.maxHp > 0 then
+			local share = ally.hp / ally.maxHp
+			if share < bestShare then
+				best, bestShare = ally.key, share
+			end
+		end
+	end
+	return best
+end
+
+-- Guardian Falcon: % less damage for the guarded ally (the largest hook among its guards, at most 100); 0 = none.
+function Falcon.guardPct(guards: { number }): number
+	local best = 0
+	for _, value in guards do
+		best = math.max(best, value)
+	end
+	return math.min(best, 100)
+end
+
 return table.freeze(Falcon)
