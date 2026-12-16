@@ -116,8 +116,8 @@ export type City = {
 -- 2026-12-16: a whole Blender building (Data/Town/models.luau, Data/Town/Models/*, Logic/TownModels). Blender units.
 export type ModelBox = { kind: "box", x: { number }, y: { number }, z: { number }, yaw: number? }
 -- a wedge over a flight of stairs: y = { low end, high end }, z = { height there, height at the high end }, on a block
--- down to `base`
-export type ModelRamp = { kind: "ramp", x: { number }, y: { number }, z: { number }, base: number }
+-- down to `base`; `yaw` (2026-12-16, the arena's stands) turns it about its own centre like a box
+export type ModelRamp = { kind: "ramp", x: { number }, y: { number }, z: { number }, base: number, yaw: number? }
 export type ModelCyl = { kind: "cyl", c: { number }, r: number, z: { number } }
 export type ModelLight = {
 	kind: "point" | "spot",
@@ -143,7 +143,16 @@ export type TownModelGeo = {
 	npcs: { [string]: { p: { number }, look: { number } } },
 	sign: { number },
 	arrive: { number },
+	-- 2026-12-16 (the arena, tools/kit/arena_model.py): statues cloned from one Blender model per class
+	statueModels: { [string]: ModelStatueKind }?,
+	statueColors: { [string]: string }?, -- statue mesh name (without "__<Material>") -> colour
+	statues: { ModelStatue }?,
 }
+-- one statue model (Assets.Kit.city.<model>): its box height, the figure height it was built at, and its box's bottom
+-- centre from the figure's feet (Blender frame of the statue)
+export type ModelStatueKind = { model: string, height: number, built: number, centre: { number } }
+-- a statue spot: Blender point of the feet, turn about z (degrees), figure height (studs)
+export type ModelStatue = { class: string, p: { number }, rot: number, height: number }
 export type TownModelPlace = {
 	id: string, -- the special building it stands for
 	model: string,
@@ -156,6 +165,8 @@ export type TownModelPlace = {
 	clear: { [string]: { string } },
 	streets: { Street }?,
 	cemetery: { Vec2 }?,
+	-- 2026-12-16 (the arena): the Ristalle's sand centre moves here (city.arena with its way out and duel spots)
+	arena: { x: number, z: number, exit: { number }? }?,
 }
 export type TownModel = TownModelPlace & { geo: TownModelGeo }
 

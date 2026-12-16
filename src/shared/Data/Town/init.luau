@@ -19,6 +19,7 @@ local GEO: { [string]: Types.TownModelGeo } = {
 	-- generated mixed collide lists (ModelBox | ModelRamp | ModelCyl): cast, luau-lsp cannot infer the union
 	city_greatforge_01 = require("@self/Models/city_greatforge_01") :: any,
 	city_barracks_01 = require("@self/Models/city_barracks_01") :: any,
+	city_arena_01 = require("@self/Models/city_arena_01") :: any,
 }
 
 -- 2026-12-16: the whole Blender buildings (Town/models): the plan's plots, gardens, streets, terraces and cliffs in
@@ -74,6 +75,20 @@ for _, place in placements do
 	end
 	if place.cemetery then
 		city.cemetery = place.cemetery
+	end
+	local moveArena = place.arena
+	if moveArena then
+		-- the Ristalle's sand, its way out and the duel spots move together (Data/Arena reads them after this)
+		local old = city.arena
+		local dx, dz = moveArena.x - old.x, moveArena.z - old.z
+		local moved = table.clone(old)
+		moved.x, moved.z = moveArena.x, moveArena.z
+		moved.exit = moveArena.exit or { old.exit[1] + dx, old.exit[2] + dz }
+		moved.duel = {
+			{ old.duel[1][1] + dx, old.duel[1][2] + dz },
+			{ old.duel[2][1] + dx, old.duel[2][2] + dz },
+		}
+		city.arena = moved
 	end
 	for i, special in city.specials do
 		if special.id == place.id then

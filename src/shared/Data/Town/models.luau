@@ -90,6 +90,37 @@ local models: { any } = {
 		-- the cemetery gives its west strip to the yard's slope
 		cemetery = { { -126, -281.3 }, { -60, -285 }, { -40, -250 }, { -60, -212 }, { -126, -212 } },
 	},
+	{
+		-- the Ristalle (pvp.arena v04, owner 2026-12-16: 100/100; tools/kit/arena_model.py): the gothic colosseum with
+		-- the Arena Lantern on its north tower. Turned 270: the fighters' gates (Blender +-Y) face west and east like
+		-- the starts, the way out (Blender -X) south. Its plaza reaches 68 studs from the sand's centre, so the sand
+		-- moves 10 south (`arena`) to keep the north tower off the Champions' Square (which starts at z -218).
+		id = "arena",
+		model = "city_arena_01",
+		x = 190,
+		z = -150,
+		y = 6, -- the plateau (plan height 6): the sand and the plaza on it
+		rot = 270,
+		blend = 36, -- wide: the plateau falls south of the arena (street stajenna), keep it walkable
+		arena = { x = 190, z = -150, exit = { 205, -66 } }, -- the way out: past the south gate, on Stajenna
+		special = { x = 190, z = -150, w = 80, d = 80 },
+		clear = {
+			lots = { "h126" },
+			gardens = { "g128", "g135", "g136", "g145" },
+			streets = { "stajenna", "turniejowa" },
+		},
+		-- the lanes up to the arena now end at its plaza (the sand moved 10 studs south, the building is bigger)
+		streets = {
+			{ id = "stajenna", name = "Stajenna", kind = "lane", w = 10, pts = { { 205, -4 }, { 205, -80 } } },
+			{
+				id = "turniejowa",
+				name = "Turniejowa",
+				kind = "lane",
+				w = 10,
+				pts = { { 84, -140 }, { 128, -99 }, { 184, -80 } },
+			},
+		},
+	},
 }
 
 return models :: { Types.TownModelPlace }

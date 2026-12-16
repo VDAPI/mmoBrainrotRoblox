@@ -19,7 +19,7 @@ local spots: { [string]: Types.Spot } = {
 	barber = { x = -15, z = 24, facing = 0, at = "stall_cloth" }, -- owner 2026-10-20: in front of the counter
 	-- S126: outside the north stands of Ristalle (they end at z = -106), off the spectators' way out (190, -88),
 	-- facing the gate and the street; more than 16 studs from the arena's door point, so no `at`
-	arenamaster = { x = 204, z = -96, facing = 135 },
+	arenamaster = { x = 194, z = -72, facing = 135 }, -- 2026-12-16: by the arena building's south gate (Data/Town/models)
 	-- S134k: the Huntmaster beside the contract board on the market (the board stands at 28, -68 facing 180)
 	huntmaster = { x = 40, z = -64, facing = 200 },
 	-- S160k: the Portal Master just inside the east gate (the way to the Meadows and the arrival of every region

@@ -109,13 +109,15 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 			local zLow, zHigh = c.z[1], c.z[2]
 			local len = math.abs(yHigh - yLow)
 			local midY = (yLow + yHigh) / 2
-			-- WedgePart: high at its +Z face; the frame's +Z is Blender +Y
+			-- WedgePart: high at its +Z face; the frame's +Z is Blender +Y. `yaw` turns it about its centre (as a box)
 			local turn = if yHigh > yLow then 0 else math.pi
+			local spin = CFrame.Angles(0, math.rad(c.yaw or 0), 0)
+			local midX = (x0 + x1) / 2
 			if zHigh - zLow > 0.05 then
 				solid(
 					"Collide",
 					Vector3.new(x1 - x0, zHigh - zLow, len),
-					frame * CFrame.new(pos({ (x0 + x1) / 2, midY, (zLow + zHigh) / 2 })) * CFrame.Angles(0, turn, 0),
+					frame * CFrame.new(pos({ midX, midY, (zLow + zHigh) / 2 })) * spin * CFrame.Angles(0, turn, 0),
 					parent,
 					"WedgePart"
 				)
@@ -124,7 +126,7 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 				solid(
 					"Collide",
 					Vector3.new(x1 - x0, zLow - c.base, len),
-					frame * CFrame.new(pos({ (x0 + x1) / 2, midY, (c.base + zLow) / 2 })),
+					frame * CFrame.new(pos({ midX, midY, (c.base + zLow) / 2 })) * spin,
 					parent
 				)
 			end
@@ -199,8 +201,8 @@ local function lights(geo: Town.TownModelGeo, frame: CFrame, parent: Instance)
 	end
 end
 
--- Paints the meshes (material from "__<Material>", colour from the data) and drops the hidden ones.
-local function paint(geo: Town.TownModelGeo, model: Model)
+-- Paints the meshes (material from "__<Material>", colour from `colors`, else the data's) and drops the hidden ones.
+local function paint(geo: Town.TownModelGeo, model: Model, colors: { [string]: string }?)
 	for _, d in model:GetDescendants() do
 		if not d:IsA("MeshPart") then
 			continue
@@ -228,7 +230,7 @@ local function paint(geo: Town.TownModelGeo, model: Model)
 				d.Material = enum
 			end
 		end
-		local hex = geo.colors[base]
+		local hex = (colors or geo.colors)[base]
 		if hex then
 			for _, s in d:GetChildren() do
 				if s:IsA("SurfaceAppearance") then
@@ -248,55 +250,105 @@ local function paint(geo: Town.TownModelGeo, model: Model)
 	end
 end
 
+-- 2026-12-16 (the arena): the statues of a model, cloned from one Blender model per class (Assets.Kit.city), each
+-- scaled to its spot's figure height and turned about its feet. A class whose model is missing is left out.
+local function statues(geo: Town.TownModelGeo, frame: CFrame, parent: Instance): number
+	local kinds, spots = geo.statueModels, geo.statues
+	if not kinds or not spots then
+		return 0
+	end
+	local placed = 0
+	for i, spot in spots do
+		local kind = kinds[spot.class]
+		local template, height = if kind then KitAssets.model(kind.model) else nil, 0
+		if not kind or not template or height <= 0 then
+			continue
+		end
+		local s = spot.height / kind.built
+		-- the template's pivot is its box's bottom centre: from the feet by `centre` (scaled, turned with the statue)
+		local r = math.rad(spot.rot)
+		local cx, cy = kind.centre[1] * s, kind.centre[2] * s
+		local at = {
+			spot.p[1] + cx * math.cos(r) - cy * math.sin(r),
+			spot.p[2] + cx * math.sin(r) + cy * math.cos(r),
+			spot.p[3] + kind.centre[3] * s,
+		}
+		local statue = KitAssets.place({
+			template = template,
+			cframe = frame * CFrame.new(pos(at)) * CFrame.Angles(0, math.pi + r, 0),
+			scale = s * kind.height / height,
+			extent = height,
+			persistent = true,
+		}, parent)
+		statue.Name = `Statue{i}_{spot.class}`
+		paint(geo, statue, geo.statueColors)
+		placed += 1
+	end
+	return placed
+end
+
+-- 2026-12-16: one model of `geo` in `frame` (the map point of its Blender origin, its local -Z the front) into
+-- `parent`, with its lights, statues, interior zone and collision (a folder beside it). Nil when it is not imported.
+function TownModels.placeGeo(id: string, geo: Town.TownModelGeo, frame: CFrame, parent: Instance): Model?
+	if not TownModels.present(geo.model) then
+		return nil
+	end
+	local template, height = KitAssets.model(geo.model)
+	if not template or height <= 0 then
+		return nil
+	end
+	local lo, hi = geo.box.min, geo.box.max
+	local scale = (hi[3] - lo[3]) / height
+	-- the template's pivot is its box's bottom centre (Util/KitAssets); the model stands half turned in the frame
+	local pivot = frame
+		* CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] }))
+		* CFrame.Angles(0, math.pi, 0)
+	local placedModel = KitAssets.place({
+		template = template,
+		cframe = pivot,
+		scale = scale,
+		extent = height,
+		persistent = true,
+	}, parent)
+	placedModel.Name = `TownModel_{id}`
+	paint(geo, placedModel)
+	lights(geo, frame, placedModel)
+	statues(geo, frame, placedModel)
+	local interior = geo.interior
+	if interior then
+		local b = interior.box
+		local zone = solid(
+			"Interior",
+			Vector3.new(b[4] - b[1], b[6] - b[3], b[5] - b[2]),
+			frame * CFrame.new(pos({ (b[1] + b[4]) / 2, (b[2] + b[5]) / 2, (b[3] + b[6]) / 2 })),
+			placedModel
+		)
+		zone.CanCollide = false
+		zone.CanQuery = false
+	end
+	placedModel:SetAttribute("TownModel", id)
+	CollectionService:AddTag(placedModel, TownModels.TAG)
+	local walls = Instance.new("Folder")
+	walls.Name = `TownModelCollision_{id}`
+	walls.Parent = parent
+	collision(geo, frame, walls)
+	return placedModel
+end
+
+-- The frame of a model placed at a map point other than the city's (the arena server's fields): `at` the world point
+-- of its Blender origin, `rot` the city convention (degrees).
+function TownModels.frameAt(at: Vector3, rot: number): CFrame
+	return CFrame.new(at) * CFrame.Angles(0, math.rad(rot), 0)
+end
+
 -- Places every present model of Town.models into `parent` (the city's map folder); `origin` is the map's origin.
 -- Returns the ids of the buildings whose model stands.
 function TownModels.place(origin: Vector3, parent: Instance): { [string]: boolean }
 	local placed: { [string]: boolean } = {}
 	for _, model in Town.models do
-		if not TownModels.present(model.model) then
-			continue
+		if TownModels.placeGeo(model.id, model.geo, frameOf(model, origin), parent) then
+			placed[model.id] = true
 		end
-		local template, height = KitAssets.model(model.model)
-		if not template or height <= 0 then
-			continue
-		end
-		local geo = model.geo
-		local lo, hi = geo.box.min, geo.box.max
-		local scale = (hi[3] - lo[3]) / height
-		local frame = frameOf(model, origin)
-		-- the template's pivot is its box's bottom centre (Util/KitAssets); the model stands half turned in the frame
-		local pivot = frame
-			* CFrame.new(pos({ (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2, lo[3] }))
-			* CFrame.Angles(0, math.pi, 0)
-		local placedModel = KitAssets.place({
-			template = template,
-			cframe = pivot,
-			scale = scale,
-			extent = height,
-			persistent = true,
-		}, parent)
-		placedModel.Name = `TownModel_{model.id}`
-		paint(geo, placedModel)
-		lights(geo, frame, placedModel)
-		local interior = geo.interior
-		if interior then
-			local b = interior.box
-			local zone = solid(
-				"Interior",
-				Vector3.new(b[4] - b[1], b[6] - b[3], b[5] - b[2]),
-				frame * CFrame.new(pos({ (b[1] + b[4]) / 2, (b[2] + b[5]) / 2, (b[3] + b[6]) / 2 })),
-				placedModel
-			)
-			zone.CanCollide = false
-			zone.CanQuery = false
-		end
-		placedModel:SetAttribute("TownModel", model.id)
-		CollectionService:AddTag(placedModel, TownModels.TAG)
-		local walls = Instance.new("Folder")
-		walls.Name = `TownModelCollision_{model.id}`
-		walls.Parent = parent
-		collision(geo, frame, walls)
-		placed[model.id] = true
 	end
 	return placed
 end
