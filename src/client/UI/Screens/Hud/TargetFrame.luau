@@ -201,7 +201,7 @@ local function read(model: Model): Info?
 	return {
 		name = attr(model, "CharName") or model.Name,
 		classKey = if class then class.nameKey else nil,
-		classId = if class then class.id else nil,
+		classId = if class then class.id :: string else nil,
 		guild = stringAttr(model, "GuildTag"),
 		variant = "normal",
 		level = attr(model, "Level") or 1,
@@ -365,7 +365,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		if i and i.locked and i.cap then
 			return Text.get(use, "hud.target.cap", { max = i.cap })
 		end
-		local key = TargetHud.tagKey(use(rank))
+		local key = TargetHud.tagKey(use(rank) :: TargetHud.Rank)
 		return if key then Text.get(use, key) else ""
 	end)
 	local tagW = scope:Computed(function(use): number
