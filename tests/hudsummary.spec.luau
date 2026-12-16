@@ -8,6 +8,7 @@
 -- rooms, not drawn boxes). On a phone the M zone's transient lines (the target's effects, the cast line and the guide
 -- while it has room) stand under the target frame by design and are left out of the centre check.
 
+local HudBar = require("../src/shared/Logic/HudBar")
 local HudStack = require("../src/shared/Logic/HudStack")
 local HudZones = require("../src/shared/Logic/HudZones")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
@@ -28,6 +29,8 @@ local FIGHTS: { HudZones.State } = {
 	{ target = "monster", party = 4, column = { 200 } },
 	{ bossBar = true, add = true, target = "monster", party = 4, column = { 200 } },
 	{ target = "player", arena = "match", party = 2, column = { 140, 200 } },
+	-- owner 2026-12-16: a full belt, its second row left of the minimap
+	{ target = "monster", party = 4, column = { 200 }, pins = HudBar.BELT_MAX },
 	{ target = "elite", party = 0, column = { 120, 160, 260 }, guide = true, waiting = 2 },
 }
 

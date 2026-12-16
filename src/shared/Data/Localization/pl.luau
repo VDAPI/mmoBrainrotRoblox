@@ -13280,6 +13280,11 @@ return {
 	["hud.bar.pin"] = "Pokaż na belce",
 	["hud.bar.unpin"] = "Schowaj z belki (zostaje w tej liście)",
 	["hud.bar.full"] = "Belka mieści {max} ikon: najpierw schowaj jedną",
+	-- owner 2026-12-16: the belt's fold chevron, a pin without room (Hud/MenuBelt)
+	["hud.bar.fold"] = "Zwiń belkę (skróty klawiszowe działają dalej)",
+	["hud.bar.unfold"] = "Rozwiń belkę",
+	["hud.bar.noRoom"] = "Brak miejsca na belce na tym ekranie",
+	["hud.bar.hintFolded"] = "Belka zwinięta: {n}/{max}",
 	-- HUD R02 cel
 	["hud.target.rank.elite"] = "ELITA", -- the target frame's rank plaque by the name
 	["hud.target.rank.elite2"] = "ELITA II",

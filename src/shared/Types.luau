@@ -637,7 +637,9 @@ export type Settings = {
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
 	seen: { [string]: boolean }, -- start-R02: one-time hints and cards already shown (Logic/FirstTime)
 	unlockFresh: { [string]: boolean }, -- start-R02: unlocked HUD views not opened yet (Logic/FirstTime)
-	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
+	-- owner 2026-12-07: the HUD bar's pinned views; 2026-12-16 a record { v, pins, folded } (Logic/HudBar.Saved), a
+	-- bare list from before (or {}) reads as Logic/HudBar.DEFAULT
+	hudBar: { [any]: any },
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)
 	-- audit czat 2026-12-15: speech bubbles over heads, party loot lines in the chat, larger chat text

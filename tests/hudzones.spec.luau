@@ -10,6 +10,7 @@
 
 local fs = require("@lune/fs")
 
+local HudBar = require("../src/shared/Logic/HudBar")
 local HudStack = require("../src/shared/Logic/HudStack")
 local HudZones = require("../src/shared/Logic/HudZones")
 local Locale = require("../src/shared/Util/Locale")
@@ -84,6 +85,8 @@ local function states(): { { name: string, base: string, state: State } }
 		busy.waiting = 4
 		busy.effects = 15
 		busy.autoPopover = true
+		-- owner 2026-12-16: a full belt (both rows) never meets anything
+		busy.pins = HudBar.BELT_MAX
 		-- every event panel and a long tracker: more than any column holds
 		busy.column = { 160, 140, 120, 180, 200, 420 }
 		table.insert(out, { name = `{named.name}, busy`, base = named.name, state = busy })
@@ -452,8 +455,8 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))
 		T.expect(busy.bark).toEqual(rect(22, 516, 402, 592))
 		-- owner 2026-12-07: the default bar of Logic/HudBar, clear of the target band; owner 2026-12-16: four views and
-		-- the two fixed cells (Hud/MenuBelt draws 4 x 48 + the separator, the ☰ and the gear, 333 px, inside it)
-		T.expect(busy.menuBar).toEqual(rect(1546, 22, 1898, 74))
+		-- the fixed cells (Hud/MenuBelt: 4 x 48 pins, the fold chevron, the ☰ and the gear, HudZones.beltWidth 342)
+		T.expect(busy.menuBar).toEqual(rect(1556, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
 		-- uklad-2: the lane as wide as the panels and the tracker (280)

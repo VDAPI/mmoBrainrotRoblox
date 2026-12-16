@@ -7963,3 +7963,11 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   chusty Łowcy na `ScarfTailL/R`) kołyszą się przez istniejący `ClothController` (Weld z Hinge / Amp i nowym `Most`),
   świecenie jedzie z nimi (`glows` z `swing`). Peleryny zostają warstwowe bez pochylania (jak R02): sztywna peleryna
   przebijałaby bark w ruchu; Kusza Łowcy i kryształy Maga sztywne na UpperTorso; chusta w stroju, nie osobny slot.
+- 2026-12-16 właściciel („ikonki na hudzie zwijać i rozwijać, więcej niż 6 slotów, domyślnie tylko najbardziej
+  useful”): `settings.hudBar` to rekord `{ v = 2, pins, folded }` (`Logic/HudBar.read`); goła lista sprzed zmiany
+  (często „wszystko przypięte”) czyta się jako `DEFAULT`, pierwsza zmiana zapisuje rekord, więc migracja działa raz.
+  `BELT_MAX` 12 w dwóch rzędach (drugi na lewo od minimapy, `HudZones.beltRows`, strefy liczą to samo z `state.pins`),
+  ponad miejsce ekranu przypiąć się nie da; chevron (na miejscu separatora, 14 px) zwija belkę do ☰ i zębatki, stan
+  w rekordzie, skróty działają. `DEFAULT` bez zmian (plecak, umiejętności, dziennik, mapa: właściciel prosił o 4 tego
+  samego dnia). Minimapy nie przesuwamy (stała `HudStack.RIGHT_TOP` niesie całą prawą kolumnę). Telefon: ten sam zapis
+  i limit, szuflada bez zwijania.

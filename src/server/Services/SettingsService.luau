@@ -234,9 +234,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	hud = function(value)
 		return HudLayout.valid(value)
 	end,
-	-- Owner 2026-12-07: the pinned views of the HUD bar in order (Logic/HudBar; {} = the default bar)
+	-- Owner 2026-12-07: the pinned views of the HUD bar in order (Logic/HudBar; {} = the default bar); 2026-12-16: a
+	-- versioned record with the fold (HudBar.Saved)
 	hudBar = function(value)
-		return HudBar.valid(value)
+		return HudBar.validSaved(value)
 	end,
 	-- Owner 2026-10-21: the folded groups of the quest tracker (Logic/TrackerFold)
 	trackerFold = function(value)

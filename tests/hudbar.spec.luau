@@ -88,25 +88,104 @@ describe("HudBar: the pinned views", function()
 		"owner 2026-12-16: the belt holds at most BELT_MAX pins; a pin past it is refused, unpinning still works",
 		function()
 			local six = { "inventory", "skills", "quests", "map", "party", "guild" }
-			expect(HudBar.BELT_MAX).toBe(6)
-			expect(HudBar.full(six)).toBe(true)
+			-- owner 2026-12-16 ("more than 6 slots"): twelve
+			expect(HudBar.BELT_MAX).toBe(12)
+			local twelve = table.clone(six)
+			for _, id in { "friends", "mail", "arena", "rankings", "mounts", "wardrobe" } do
+				table.insert(twelve, id)
+			end
+			expect(HudBar.full(six)).toBe(false)
+			expect(HudBar.full(twelve)).toBe(true)
 			expect(HudBar.full(HudBar.DEFAULT)).toBe(false)
-			expect(HudBar.toggle(six, "friends")).toEqual(six)
+			expect(HudBar.toggle(twelve, "emotes")).toEqual(twelve)
+			expect(#HudBar.toggle(six, "friends")).toBe(7)
+			-- a screen whose rows hold fewer caps the pins there
+			expect(HudBar.full(six, 6)).toBe(true)
+			expect(HudBar.toggle(six, "friends", 6)).toEqual(six)
+			expect(HudBar.limit(40)).toBe(12)
 			expect(HudBar.toggle(six, "guild")).toEqual({ "inventory", "skills", "quests", "map", "party" })
 			-- the gear of an old saved bar takes no place
 			local withGear = table.clone(six)
 			table.remove(withGear)
 			table.insert(withGear, "menu")
-			expect(HudBar.full(withGear)).toBe(false)
-			-- an older bar with more pins: only BELT_MAX on the belt, the rest under the ☰
-			local eight = table.clone(six)
-			table.insert(eight, "friends")
-			table.insert(eight, "mail")
-			local r1, r2, rest = HudBar.belt(eight, 10000, 10000, 48, 4, 2, 9)
-			expect(#r1 + #r2).toBe(6)
-			expect(rest).toEqual({ "friends", "mail" })
+			expect(HudBar.full(withGear, 6)).toBe(false)
+			-- the rows split the pins; what neither holds is listed under the ☰
+			local r1, r2, rest = HudBar.split(twelve, 9, 2)
+			expect(#r1).toBe(9)
+			expect(r2).toEqual({ "rankings", "mounts" })
+			expect(rest).toEqual({ "wardrobe" })
 		end
 	)
+end)
+
+describe("HudBar.read: the saved record and its one-time migration (owner 2026-12-16)", function()
+	it("a bar saved before the record (any bare list, every view pinned too) reads as the default, unfolded", function()
+		local all = table.clone(HudBar.VIEWS :: { string })
+		for _, old in { nil, {}, all, { "map", "guild" }, { v = 1, pins = all }, "x" } :: { any } do
+			local pins, folded = HudBar.read(old)
+			expect(pins).toEqual(HudBar.DEFAULT)
+			expect(folded).toBe(false)
+		end
+	end)
+
+	it("the player's record stays as saved: the pins, their order and the fold", function()
+		local saved = HudBar.record({ "guild", "map", "gone", "map" }, true)
+		expect(saved).toEqual({ v = HudBar.VERSION, pins = { "guild", "map" }, folded = true })
+		local pins, folded = HudBar.read(saved)
+		expect(pins).toEqual({ "guild", "map" })
+		expect(folded).toBe(true)
+		-- read, changed and saved again: the migration does not run twice
+		local again = HudBar.record(HudBar.toggle(pins, "skills"), folded)
+		expect((HudBar.read(again))).toEqual({ "guild", "map", "skills" })
+		expect(HudBar.sameSaved(saved, HudBar.record({ "guild", "map" }, true))).toBe(true)
+		expect(HudBar.sameSaved(saved, HudBar.record({ "guild", "map" }, false))).toBe(false)
+		expect(HudBar.sameSaved(nil, HudBar.record(HudBar.DEFAULT, false))).toBe(true)
+	end)
+
+	it("the server takes only a record of this version", function()
+		expect(HudBar.validSaved(HudBar.record(HudBar.DEFAULT, false))).toBe(true)
+		expect(HudBar.validSaved({ v = HudBar.VERSION, pins = { "map" } })).toBe(true)
+		expect(HudBar.validSaved({ "map" })).toBe(false)
+		expect(HudBar.validSaved({ v = 1, pins = { "map" } })).toBe(false)
+		expect(HudBar.validSaved({ v = HudBar.VERSION, pins = { "map", "map" } })).toBe(false)
+		expect(HudBar.validSaved({ v = HudBar.VERSION, pins = { "map" }, folded = "yes" })).toBe(false)
+		expect(HudBar.validSaved({ v = HudBar.VERSION, pins = { "map" }, extra = 1 })).toBe(false)
+	end)
+end)
+
+describe("HudZones.beltRows: twelve pins in two rows, never into the minimap (owner 2026-12-16)", function()
+	it("a 1920x1080 PC holds all twelve; folded it holds none; a 1366x768 one the four defaults in one row", function()
+		local w = HudZones.layer(1920, 1080, false, 58)
+		local n1, n2 = HudZones.beltRows(w, false, nil, false)
+		expect(n1 + n2).toBe(HudBar.BELT_MAX)
+		expect(n2 > 0).toBe(true)
+		local f1, f2 = HudZones.beltRows(w, false, nil, true)
+		expect(f1 + f2).toBe(0)
+		local w2 = HudZones.layer(1366, 768, false, 58)
+		local d1, d2 = HudZones.beltRows(w2, false, #HudBar.DEFAULT, false)
+		expect(d1).toBe(#HudBar.DEFAULT)
+		expect(d2).toBe(0)
+	end)
+
+	it("the first row fits its room and the second wraps left of the minimap", function()
+		for _, size in { { 1024, 768 }, { 1366, 768 }, { 1920, 1080 }, { 2560, 1440 }, { 3440, 1440 } } do
+			local w, h = HudZones.layer(size[1], size[2], false, 58)
+			local zones = HudZones.pc(w, h, { pins = HudBar.BELT_MAX, target = "player" })
+			local n1, n2 = HudZones.beltRows(w, false, HudBar.BELT_MAX, false)
+			expect(zones.menuBar.right - zones.menuBar.left).toBe(HudZones.beltWidth(n1))
+			expect(zones.menuBar.right - zones.menuBar.left <= HudZones.menuSpace(w)).toBe(true)
+			local second = zones.menuBar2
+			if n2 > 0 and second then
+				expect(second.right <= zones.minimap.left).toBe(true)
+				expect(second.top >= zones.menuBar.bottom).toBe(true)
+			else
+				expect(n2).toBe(0)
+			end
+			local folded = HudZones.pc(w, h, { pins = HudBar.BELT_MAX, beltFolded = true })
+			expect(folded.menuBar2).toBeNil()
+			expect(folded.menuBar.right - folded.menuBar.left).toBe(HudZones.beltWidth(0))
+		end
+	end)
 end)
 
 describe("HudBar.fit: the bar adjusts to its room", function()
@@ -266,12 +345,13 @@ describe("HudBar: the bar never meets the target band", function()
 
 	it("the HUD wires the fit, the setting and the server's validator", function()
 		local hud = fs.readFile("src/client/UI/Screens/Hud/MenuBelt.luau")
-		expect(string.find(hud, "HudBar.belt(", 1, true) ~= nil).toBe(true)
-		expect(string.find(hud, "HudZones.menuSpace(", 1, true) ~= nil).toBe(true)
-		expect(string.find(hud, "HudZones.menuSpace2(", 1, true) ~= nil).toBe(true)
+		expect(string.find(hud, "HudBar.split(", 1, true) ~= nil).toBe(true)
+		expect(string.find(hud, "HudZones.beltRows(", 1, true) ~= nil).toBe(true)
+		expect(string.find(hud, "HudBar.read(", 1, true) ~= nil).toBe(true)
+		expect(string.find(hud, "model.fold()", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, 'Net.Send("SetSetting", "hudBar"', 1, true) ~= nil).toBe(true)
 		local server = fs.readFile("src/server/Services/SettingsService.luau")
-		expect(string.find(server, "HudBar.valid(value)", 1, true) ~= nil).toBe(true)
+		expect(string.find(server, "HudBar.validSaved(value)", 1, true) ~= nil).toBe(true)
 	end)
 end)
 

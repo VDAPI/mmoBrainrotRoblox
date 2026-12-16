@@ -10,6 +10,9 @@
 -- something is lost (UI/MenuAttention). The belt and the minimap are HUD elements of their own ("menuBar", "minimap":
 -- UI/HudSlots.bind, so the player's layout moves, scales or hides them); the menu's list keeps their room, so the guide
 -- bar and the waiting row stay where they were.
+-- Owner 2026-12-16: up to HudBar.BELT_MAX pins in two rows (the second left of the minimap), four by default, a bar
+-- saved before read as the default once (HudBar.read); the fold chevron in the separator's place folds the belt to
+-- itself, the ☰ and the gear, and the fold is saved with the pins.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -93,9 +96,11 @@ export type Props = {
 -- HUD R02 (P1, ~85% of the mock-up): the belt's icons (the touch size), their gap, the plate's padding round them and
 -- the separator before the ☰; the belt is HudStack.ICON (52) tall like the zone that holds it.
 -- Owner 2026-12-16 after testing R02 ("I want them bigger"): 48 (was MinTouch 44) inside the 52-tall belt.
-local BELT = table.freeze({ icon = 48, gap = 4, pad = 8, sep = 5 })
-local FIXED_CELLS = 2 -- the ☰ and the gear
-local ORDER_SEP, ORDER_LIST, ORDER_GEAR = 900, 901, 902
+-- Owner 2026-12-16: the metrics live in Logic/HudZones.BELT (its rows' room counts them); the separator gave its
+-- place to the fold chevron.
+local BELT = HudZones.BELT
+local FIXED_CELLS = 2 -- the ☰ and the gear (a phone's drawer)
+local ORDER_FOLD, ORDER_LIST, ORDER_GEAR = 900, 901, 902
 local RIVET = 4
 -- the minimap's room in the menu's list (Hud/Minimap's frame: the zone's width, the height HudStack.RIGHT_TOP counts)
 local MINIMAP_H = HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * HudStack.GAP
@@ -108,23 +113,31 @@ local MINIMAP_H = HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * Hud
 -- first, left of the minimap).
 -- Owner 2026-12-16: `listed` is every view the ☰ list shows (the belt's too, each row with its "show on the belt"
 -- switch), `rows` only the ones without a cell on the belt (the ☰'s count and a phone drawer's list button).
+-- Owner 2026-12-16 (more pins, the fold): `cap` is how many pins the screen's rows hold (HudBar.limit of it is the
+-- most a player may pin here), `hidden` the pinned views without a cell now (no room, or the belt is folded: the ☰
+-- list dims their switch) and `folded` the saved fold (PC and a tablet; a phone's drawer is its own fold).
 type BarLayout = {
 	onBar: { [string]: number },
 	onBar2: { [string]: number },
 	rows: { string },
 	listed: { string },
 	pins: number,
+	cap: number,
+	hidden: { [string]: boolean },
+	folded: boolean,
 	order: { [string]: number },
 	more: boolean,
 }
 type BarModel = {
 	entries: { [string]: MenuEntry },
 	pinned: Fusion.Computed<{ string }>,
+	folded: Fusion.Computed<boolean>,
 	layout: Fusion.Computed<BarLayout>,
 	badges: { [string]: Fusion.UsedAs<boolean> },
 	open: Fusion.Value<boolean>,
 	listAt: Fusion.Value<UDim2?>,
 	toggle: (id: string) -> (),
+	fold: () -> (),
 	activate: (entry: MenuEntry) -> (),
 }
 
@@ -148,17 +161,26 @@ local function barModel(scope: Scope, props: Props): BarModel
 			badges[entry.id] = entry.badge(scope)
 		end
 	end
+	-- owner 2026-12-16: the saved record (HudBar.read: a bar saved before it reads as the default, once)
 	local saved = State.Value({ "account", "settings", "hudBar" })
-	local live = scope:Value(nil :: { string }?)
+	local live = scope:Value(nil :: HudBar.Saved?)
 	scope:Observer(saved):onChange(function()
 		local now = Fusion.peek(live)
-		if now and HudBar.same(now, Fusion.peek(saved)) then
+		if now and HudBar.sameSaved(now, Fusion.peek(saved)) then
 			live:set(nil)
 		end
 	end)
-	local pinned = scope:Computed(function(use): { string }
+	local record = scope:Computed(function(use): any
 		local now = use(live)
-		return HudBar.pinned(if now then now else use(saved))
+		return if now then now else use(saved)
+	end)
+	local pinned = scope:Computed(function(use): { string }
+		local list = HudBar.read(use(record))
+		return list
+	end)
+	local folded = scope:Computed(function(use): boolean
+		local _, isFolded = HudBar.read(use(record))
+		return isFolded
 	end)
 	local function shown(use: Fusion.Use, id: string): boolean
 		local entry = entries[id]
@@ -180,22 +202,27 @@ local function barModel(scope: Scope, props: Props): BarModel
 		local phone = use(PhoneLayout.Compact)
 		-- HUD R02: a tablet keeps its wider target band
 		local touch = use(Device.Touch) == true
-		local row1, row2, rest
+		local isFolded = use(folded)
+		local row1, row2, rest, cap
 		if phone then
-			-- a phone's drawer: one grid of PHONE_SLOTS cells (the list button and the gear among them)
-			local cell, gap = Theme.Size.IconButton, Theme.Padding.Small
-			row1, row2, rest =
-				HudBar.belt(shownPins, HudBar.width(HudBar.PHONE_SLOTS, cell, gap), 0, cell, gap, FIXED_CELLS, 0)
+			-- a phone's drawer: one grid of PHONE_SLOTS cells (the list button and the gear among them); the drawer
+			-- is its own fold
+			cap = HudBar.limit(HudBar.PHONE_SLOTS - FIXED_CELLS)
+			isFolded = false
+			row1, row2, rest = HudBar.split(shownPins, cap, 0)
 		else
-			row1, row2, rest = HudBar.belt(
-				shownPins,
-				HudZones.menuSpace(size.X, touch) - 2 * BELT.pad,
-				HudZones.menuSpace2(size.X, touch),
-				BELT.icon,
-				BELT.gap,
-				FIXED_CELLS,
-				BELT.sep + BELT.gap
-			)
+			-- owner 2026-12-16: up to BELT_MAX pins in the two rows the screen holds (HudZones.beltRows, the zones
+			-- count the same), none while folded
+			local cap1, cap2 = HudZones.beltRows(size.X, touch, nil, false)
+			cap = cap1 + cap2
+			if isFolded then
+				cap1, cap2 = 0, 0
+			end
+			row1, row2, rest = HudBar.split(shownPins, cap1, cap2)
+		end
+		local hidden: { [string]: boolean } = {}
+		for _, id in rest do
+			hidden[id] = true
 		end
 		local onBar: { [string]: number } = {}
 		for i, id in row1 do
@@ -222,24 +249,40 @@ local function barModel(scope: Scope, props: Props): BarModel
 			rows = rows,
 			listed = listed,
 			pins = #pins,
+			cap = cap,
+			hidden = hidden,
+			folded = isFolded,
 			order = order,
 			more = #rows > 0,
 		}
 	end)
+	-- owner 2026-12-16: the zones (UI/HudSlots: the belt's places) follow the shown pins and the fold
+	scope:Observer(layout):onBind(function()
+		local now = Fusion.peek(layout)
+		HudSlots.Belt:set({ pins = now.pins, folded = now.folded })
+	end)
 	local open = scope:Value(false)
+	local function save(nextBar: HudBar.Saved)
+		live:set(nextBar)
+		Net.Send("SetSetting", "hudBar", nextBar)
+	end
 	local function toggle(id: string)
 		if id == HudBar.GEAR then
 			return
 		end
 		local now = Fusion.peek(pinned)
-		if not table.find(now, id) and HudBar.full(now) then
-			-- owner 2026-12-16: the belt holds HudBar.BELT_MAX views; one has to go first
-			Toast.push(Text.now("hud.bar.full", { max = HudBar.BELT_MAX }), "info", 4)
+		local cap = Fusion.peek(layout).cap
+		local adding = not table.find(now, id)
+		if adding and HudBar.full(now, cap) then
+			-- owner 2026-12-16: the belt holds HudBar.BELT_MAX views (fewer where the screen's rows hold fewer)
+			Toast.push(Text.now("hud.bar.full", { max = HudBar.limit(cap) }), "info", 4)
 			return
 		end
-		local nextBar = HudBar.toggle(now, id)
-		live:set(nextBar)
-		Net.Send("SetSetting", "hudBar", nextBar)
+		-- a view put on a folded belt unfolds it, so the switch shows what it did
+		save(HudBar.record(HudBar.toggle(now, id, cap), if adding then false else Fusion.peek(folded)))
+	end
+	local function fold()
+		save(HudBar.record(Fusion.peek(pinned), not Fusion.peek(folded)))
 	end
 	local function activate(entry: MenuEntry)
 		open:set(false)
@@ -259,11 +302,13 @@ local function barModel(scope: Scope, props: Props): BarModel
 	return {
 		entries = entries,
 		pinned = pinned,
+		folded = folded,
 		layout = layout,
 		badges = badges,
 		open = open,
 		listAt = scope:Value(nil :: UDim2?),
 		toggle = toggle,
+		fold = fold,
 		activate = activate,
 	}
 end
@@ -293,6 +338,61 @@ end
 
 local function openLayout()
 	HudEditor.open()
+end
+
+-- Owner 2026-12-16: the belt's fold chevron, a narrow brass tab as tall as the icons; its tooltip says what it does.
+local function foldButton(scope: Scope, model: BarModel): Instance
+	local hovered = scope:Value(false)
+	local button = scope:New("TextButton")({
+		Name = "Fold",
+		LayoutOrder = ORDER_FOLD,
+		AutoButtonColor = false,
+		Size = UDim2.fromOffset(BELT.fold, BELT.icon),
+		BackgroundColor3 = Theme.Iron.Raised,
+		BackgroundTransparency = scope:Computed(function(use): number
+			return if use(hovered) then 0.2 else 1
+		end),
+		Text = scope:Computed(function(use): string
+			return if use(model.folded) then "‹" else "›"
+		end),
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Body,
+		TextColor3 = scope:Computed(function(use): Color3
+			return if use(hovered) then Theme.Brass.Bright else Theme.Brass.Light
+		end),
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[OnEvent("Activated")] = function()
+			model.fold()
+		end,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			-- the separator's line, now the tab's edge towards the pins
+			scope:New("Frame")({
+				Name = "Line",
+				Size = UDim2.new(0, 1, 1, -12),
+				Position = UDim2.fromOffset(0, 6),
+				BorderSizePixel = 0,
+				BackgroundColor3 = Theme.Brass.Line,
+				BackgroundTransparency = 0.3,
+				Visible = scope:Computed(function(use): boolean
+					return not use(model.folded)
+				end),
+			}),
+		},
+	}) :: TextButton
+	Tooltip.attach(
+		scope,
+		button :: GuiObject,
+		scope:Computed(function(use): string
+			return Text.get(use, if use(model.folded) then "hud.bar.unfold" else "hud.bar.fold")
+		end)
+	)
+	return button
 end
 
 -- The menu's buttons (one set on the belt, W29: another in the phone drawer; `after` runs after a click: the drawer
@@ -383,24 +483,9 @@ local function menuButtons(
 		return buttons
 	end
 	if not inDrawer then
-		-- HUD R02: the separator between the pins and the fixed cells
-		table.insert(
-			buttons,
-			scope:New("Frame")({
-				Name = "Separator",
-				LayoutOrder = ORDER_SEP,
-				Size = UDim2.fromOffset(BELT.sep, BELT.icon - 12),
-				BackgroundTransparency = 1,
-				[Children] = scope:New("Frame")({
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = UDim2.fromScale(0.5, 0),
-					Size = UDim2.new(0, 1, 1, 0),
-					BorderSizePixel = 0,
-					BackgroundColor3 = Theme.Brass.Line,
-					BackgroundTransparency = 0.3,
-				}),
-			})
-		)
+		-- owner 2026-12-16: the fold chevron between the pins and the fixed cells (it took the separator's place): "›"
+		-- folds the belt to the chevron, the ☰ and the gear, "‹" unfolds it; the windows' keys work either way
+		table.insert(buttons, foldButton(scope, model))
 	end
 	local count = listCount(scope, model)
 	table.insert(
@@ -574,7 +659,12 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 				return if use(pinnedNow) then Theme.Accent.Base else Theme.Iron.Sunken
 			end),
 			BackgroundTransparency = scope:Computed(function(use): number
-				return if not use(pinnedNow) and use(model.layout).pins >= HudBar.BELT_MAX then 0.6 else 0
+				-- owner 2026-12-16: dimmed too while pinned without a cell now (no room here, or the belt folded)
+				local layout = use(model.layout)
+				if use(pinnedNow) then
+					return if layout.hidden[entry.id] then 0.5 else 0
+				end
+				return if layout.pins >= HudBar.limit(layout.cap) then 0.6 else 0
 			end),
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
@@ -606,6 +696,10 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 		scope,
 		pin :: GuiObject,
 		scope:Computed(function(use): string
+			local layout = use(model.layout)
+			if use(pinnedNow) and layout.hidden[entry.id] and not layout.folded then
+				return Text.get(use, "hud.bar.noRoom")
+			end
 			return Text.get(use, if use(pinnedNow) then "hud.bar.unpin" else "hud.bar.pin")
 		end)
 	)
@@ -776,7 +870,9 @@ local function dropdown(scope: Scope, props: Props, model: BarModel, covered: Fu
 				Size = UDim2.new(1, -2 * DROPDOWN.pad - 8, 0, DROPDOWN.hint - 4),
 				-- owner 2026-12-16: what the switch does and how many places the belt has left
 				Text = scope:Computed(function(use): string
-					return Text.get(use, "hud.bar.hint", { n = use(model.layout).pins, max = HudBar.BELT_MAX })
+					local layout = use(model.layout)
+					local args = { n = layout.pins, max = HudBar.limit(layout.cap) }
+					return Text.get(use, if layout.folded then "hud.bar.hintFolded" else "hud.bar.hint", args)
 				end),
 				FontFace = Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Tiny,

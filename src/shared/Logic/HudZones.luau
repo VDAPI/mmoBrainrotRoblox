@@ -57,6 +57,8 @@ export type State = {
 	effects: number?, -- the player's own effect icons
 	autoPopover: boolean?, -- the Auto popover is open
 	scale: number?, -- the screen's UI scale (`layer`): Roblox sizes its chat window in real pixels; default 1
+	pins: number?, -- owner 2026-12-16: the belt's pinned views (Logic/HudBar; default #HudBar.DEFAULT)
+	beltFolded: boolean?, -- owner 2026-12-16: the belt folded to its chevron, ☰ and gear
 }
 
 -- The places of one HUD state by name. A missing place is not shown in that state (or has no room).
@@ -419,6 +421,42 @@ function HudZones.menuSpace2(w: number, touch: boolean?): number
 	return math.max(0, (minimapRect(w).left - GAP) - (w / 2 + bandWidth(touch) / 2 + GAP))
 end
 
+-- Z4 (owner 2026-12-16, Hud/MenuBelt): the belt's metrics: its icons, their gap, the plate's padding round them and
+-- the fold chevron's width. The fixed cells, right to left: the gear, the ☰ and the chevron, which also parts them from
+-- the pins (it took the separator's place, so a 1366-wide screen keeps the four default pins in one row).
+HudZones.BELT = table.freeze({ icon = 48, gap = 4, pad = 8, fold = 14 })
+
+local function beltFixed(): number
+	local b = HudZones.BELT
+	return b.fold + 2 * b.icon + 2 * b.gap
+end
+
+-- Z4 (owner 2026-12-16): how many pinned views the belt's rows hold on a layer `w` wide: the first row (over the
+-- minimap, its padding and fixed cells kept out) and the second (left of the minimap, under the
+-- first: HudZones.menuSpace2, so it never meets the minimap or the target band), BELT_MAX in all (Logic/HudBar).
+-- `pins`: how many are pinned (nil: as many as fit); a folded belt holds none.
+function HudZones.beltRows(w: number, touch: boolean?, pins: number?, folded: boolean?): (number, number)
+	if folded then
+		return 0, 0
+	end
+	local b = HudZones.BELT
+	local room = HudZones.menuSpace(w, touch) - 2 * b.pad - beltFixed()
+	local want = math.min(pins or HudBar.BELT_MAX, HudBar.BELT_MAX)
+	local n1 = math.min(HudBar.slots(room - b.gap, b.icon, b.gap), want)
+	local n2 = math.min(HudBar.slots(HudZones.menuSpace2(w, touch), b.icon, b.gap), want - n1)
+	return math.max(0, n1), math.max(0, n2)
+end
+
+-- Z4 (owner 2026-12-16): the belt's width with `n` pins in its first row (the plate's padding counted).
+function HudZones.beltWidth(n: number): number
+	local b = HudZones.BELT
+	local w = 2 * b.pad + beltFixed()
+	if n > 0 then
+		w += n * (b.icon + b.gap)
+	end
+	return w
+end
+
 -- Z3: the target band of a layer `w` wide: as wide as the boss bar, from MARGIN down to the lowest of its parts.
 function HudZones.targetBand(w: number, state: State): Rect
 	return band(w, state).rect
@@ -651,21 +689,12 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		table.insert(party, partyRow(i, touch))
 	end
 
-	-- owner 2026-12-07: the default pinned views (Logic/HudBar) as the bar fits them in its room, the "⋯" counted;
-	-- 2026-12-09: what passes the first row stands in the second, left of the minimap
-	local shownBar, secondRow, _, more = HudBar.rows(
-		HudBar.DEFAULT,
-		HudZones.menuSpace(w, touch),
-		HudZones.menuSpace2(w, touch),
-		HudStack.ICON,
-		GAP,
-		#HudBar.VIEWS - #HudBar.DEFAULT
-	)
-	-- owner 2026-12-16 (four default views, 48-px icons on the belt, Hud/MenuBelt): the ☰ and the gear are two fixed
-	-- cells of their own, so the place counts both (4 x 48 + the separator, ☰ and gear: 333 px in 352)
-	local fixed = if touch then (if more then 1 else 0) else 2
-	local menuW = HudBar.width(#shownBar + fixed, HudStack.ICON, GAP)
-	local menu2W = HudBar.width(#secondRow, HudStack.ICON, GAP)
+	-- owner 2026-12-07: the pinned views (Logic/HudBar) as the belt fits them in its room; 2026-12-09: what passes the
+	-- first row stands in the second, left of the minimap; 2026-12-16: the player's own count of pins (default
+	-- DEFAULT), the ☰, the gear and the fold chevron in fixed cells, nothing but those while folded
+	local n1, n2 = HudZones.beltRows(w, touch, state.pins or #HudBar.DEFAULT, state.beltFolded)
+	local menuW = HudZones.beltWidth(n1)
+	local menu2W = HudBar.width(n2, HudZones.BELT.icon, HudZones.BELT.gap)
 	local minimap = minimapRect(w)
 	local guide = if state.guide
 		then {

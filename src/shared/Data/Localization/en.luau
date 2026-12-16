@@ -13282,6 +13282,11 @@ return {
 	["hud.bar.pin"] = "Show on the belt",
 	["hud.bar.unpin"] = "Hide from the belt (it stays in this list)",
 	["hud.bar.full"] = "The belt holds {max} icons: hide one first",
+	-- owner 2026-12-16: the belt's fold chevron, a pin without room (Hud/MenuBelt)
+	["hud.bar.fold"] = "Fold the belt (hotkeys still work)",
+	["hud.bar.unfold"] = "Unfold the belt",
+	["hud.bar.noRoom"] = "No room on the belt on this screen",
+	["hud.bar.hintFolded"] = "Belt folded: {n}/{max}",
 	-- HUD R02 cel
 	["hud.target.rank.elite"] = "ELITE", -- the target frame's rank plaque by the name
 	["hud.target.rank.elite2"] = "ELITE II",

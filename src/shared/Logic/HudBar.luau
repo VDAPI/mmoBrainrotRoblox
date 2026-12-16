@@ -12,6 +12,11 @@
 -- i żeby sensownie się przesuwały"): the pinned views that pass the first row wrap into a second row under it, left of
 -- the minimap (HudBar.rows; its room is Logic/HudZones.menuSpace2), and only what fits neither row goes behind the
 -- "⋯". The gear ("menu") opens the settings window (the tile menu is gone), so "settings" is no view of its own.
+-- Owner 2026-12-16 ("more than 6 slots, fold and unfold the icons, only the most useful on by default; now all are on
+-- and only 6 show"): the setting is a versioned record `{ v = VERSION, pins, folded }` (HudBar.read); anything saved
+-- before it (a bare list, often every view pinned by the old default) reads as DEFAULT until the player changes the
+-- belt, which saves the record, so the migration runs once and the player's later choices stay. Up to BELT_MAX pins,
+-- in as many as the screen's two rows hold (Logic/HudZones.beltRows); the chevron folds the belt to ☰ and the gear.
 
 local HudMenu = require("./HudMenu")
 
@@ -39,9 +44,14 @@ local LEGACY: { [string]: string } = { settings = "menu" }
 -- want them bigger, the ones I do not need under the three dots"): four views by default (the backpack, the skills,
 -- the journal, the world map), everything else under the ☰, where each row has a "show on the belt" switch.
 HudBar.DEFAULT = table.freeze({ "inventory", "skills", "quests", "map" })
--- Owner 2026-12-16: at most this many pinned views stand on the belt (the ☰ and the gear besides); a pin past it is
--- refused (HudBar.toggle, the ☰ list says the belt is full) and an older bar's extra pins are listed under the ☰.
-HudBar.BELT_MAX = 6
+-- Owner 2026-12-16: at most this many pinned views stand on the belt (the ☰ and the gear besides; was 6 until the
+-- belt wrapped into its second row); a pin past it, or past what the screen's rows hold, is refused (HudBar.toggle).
+HudBar.BELT_MAX = 12
+
+-- Owner 2026-12-16: the version of the saved record; a setting without it is from before (HudBar.read).
+HudBar.VERSION = 2
+
+export type Saved = { v: number, pins: { string }, folded: boolean? }
 
 -- HUD R02 (P6): the gear (the settings window) always stands last on the belt, after the ☰; it is never a pin of its
 -- own (a bar saved with it keeps it in the list, the belt skips it: HudBar.beltPins).
@@ -143,20 +153,26 @@ function HudBar.isPinned(saved: any, id: string): boolean
 	return table.find(HudBar.pinned(saved), id) ~= nil
 end
 
--- Owner 2026-12-16: the belt holds BELT_MAX pinned views already (the gear not counted), so another pin is refused.
-function HudBar.full(saved: any): boolean
+-- How many pins the belt takes: BELT_MAX, or fewer where the screen's rows hold fewer (`cap`).
+function HudBar.limit(cap: number?): number
+	return math.max(0, math.min(HudBar.BELT_MAX, cap or HudBar.BELT_MAX))
+end
+
+-- Owner 2026-12-16: the belt holds its limit of pinned views already (the gear not counted; `cap`: what the screen's
+-- rows hold, HudBar.limit), so another pin is refused.
+function HudBar.full(saved: any, cap: number?): boolean
 	local n = 0
 	for _, id in HudBar.pinned(saved) do
 		if id ~= HudBar.GEAR then
 			n += 1
 		end
 	end
-	return n >= HudBar.BELT_MAX
+	return n >= HudBar.limit(cap)
 end
 
--- A new setting with `id` pinned (at the end of the bar) or unpinned. The last pinned view stays (an empty bar would
+-- A new list with `id` pinned (at the end of the bar) or unpinned. The last pinned view stays (an empty bar would
 -- read as the default one); an unknown id changes nothing, nor does a pin while the belt is full (HudBar.full).
-function HudBar.toggle(saved: any, id: string): { string }
+function HudBar.toggle(saved: any, id: string, cap: number?): { string }
 	local list = HudBar.pinned(saved)
 	if not HudBar.isView(id) then
 		return list
@@ -166,10 +182,67 @@ function HudBar.toggle(saved: any, id: string): { string }
 		if #list > 1 then
 			table.remove(list, at)
 		end
-	elseif not HudBar.full(list) then
+	elseif not HudBar.full(list, cap) then
 		table.insert(list, id)
 	end
 	return list
+end
+
+-- Owner 2026-12-16: the pinned views and the fold of the saved setting. Only a record of this VERSION counts; a bare
+-- list (the bar saved before, when the default pinned everything), an older record or nothing reads as DEFAULT,
+-- unfolded: the migration of HudBar.VERSION, done once, the first change saves the record.
+function HudBar.read(saved: any): ({ string }, boolean)
+	if type(saved) == "table" and saved.v == HudBar.VERSION and type(saved.pins) == "table" then
+		return HudBar.pinned(saved.pins), saved.folded == true
+	end
+	return table.clone(HudBar.DEFAULT :: { string }), false
+end
+
+-- The record to save for `pins` (read like HudBar.pinned) and the fold.
+function HudBar.record(pins: any, folded: boolean?): Saved
+	return { v = HudBar.VERSION, pins = HudBar.pinned(pins), folded = folded == true }
+end
+
+-- Two saved settings read the same (the same pins in order and the same fold).
+function HudBar.sameSaved(a: any, b: any): boolean
+	local x, fx = HudBar.read(a)
+	local y, fy = HudBar.read(b)
+	return fx == fy and HudBar.same(x, y)
+end
+
+-- Server validator of the setting (SetSetting "hudBar"): a record of this VERSION, its pins a valid list
+-- (HudBar.valid), its fold a boolean, nothing else.
+function HudBar.validSaved(value: any): boolean
+	if type(value) ~= "table" or value.v ~= HudBar.VERSION or not HudBar.valid(value.pins) then
+		return false
+	end
+	if value.folded ~= nil and type(value.folded) ~= "boolean" then
+		return false
+	end
+	for key in value do
+		if key ~= "v" and key ~= "pins" and key ~= "folded" then
+			return false
+		end
+	end
+	return true
+end
+
+-- Owner 2026-12-16: the pinned views split by what the belt's rows hold now (`cap1`, `cap2`: Logic/HudZones.beltRows):
+-- the first row's, the second row's and the rest (no room on this screen; the ☰ list shows them dimmed).
+function HudBar.split(pinned: { string }, cap1: number, cap2: number): ({ string }, { string }, { string })
+	local row1: { string } = {}
+	local row2: { string } = {}
+	local rest: { string } = {}
+	for i, id in pinned do
+		if i <= cap1 then
+			table.insert(row1, id)
+		elseif i <= cap1 + cap2 then
+			table.insert(row2, id)
+		else
+			table.insert(rest, id)
+		end
+	end
+	return row1, row2, rest
 end
 
 -- Two settings pin the same views in the same order.

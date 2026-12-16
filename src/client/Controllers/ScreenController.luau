@@ -476,7 +476,7 @@ local function watchReveal(scope: Scope)
 	local saved = State.Value({ "account", "settings", "hudBar" })
 	local usable = scope:Computed(function(use): { [string]: boolean }
 		local out: { [string]: boolean } = {}
-		for _, id in HudBar.pinned(use(saved)) do
+		for _, id in (HudBar.read(use(saved))) do
 			for _, entry in BAR_VIEWS do
 				if entry.id == id then
 					local visible = entry.visible
@@ -499,7 +499,7 @@ local function watchReveal(scope: Scope)
 			return
 		end
 		local fresh: { string } = {}
-		for _, id in HudBar.pinned(Fusion.peek(saved)) do
+		for _, id in (HudBar.read(Fusion.peek(saved))) do
 			if now[id] and not before[id] then
 				table.insert(fresh, id)
 			end

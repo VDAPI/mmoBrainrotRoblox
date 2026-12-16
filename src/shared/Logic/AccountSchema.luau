@@ -105,7 +105,7 @@ function AccountSchema.accountTemplate(): AccountData
 			seen = {}, -- start-R02: one-time hints and cards already shown (Logic/FirstTime; reconcile)
 			unlockFresh = {}, -- start-R02: unlocked HUD views whose window was not opened yet (Logic/FirstTime)
 			hud = {}, -- S156: the player's HUD layout (Logic/HudLayout; reconcile)
-			hudBar = {}, -- owner 2026-12-07: the HUD bar's pinned views ({} = Logic/HudBar.DEFAULT; reconcile)
+			hudBar = {}, -- owner 2026-12-07: the HUD bar (Logic/HudBar.read: {} = DEFAULT; 2026-12-16 a versioned record)
 			trackerFold = {}, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold; reconcile)
 			sections = {}, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold; reconcile)
 			chatBubbles = true, -- audit czat 2026-12-15: speech bubbles over heads (ChatController; reconcile)
