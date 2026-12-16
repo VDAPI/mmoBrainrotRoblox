@@ -38,11 +38,11 @@ end
 
 local SKILLS: { SkillDef } = {
 	{ id = "wisdom", icon = "☆", stat = "expBonus", perLevel = 2, perLevelHigh = 3, costs = costs(1.2) },
-	{ id = "fortune", icon = "💰", stat = "goldBonus", perLevel = 3, perLevelHigh = 4, costs = costs(1) },
+	{ id = "fortune", icon = "◉", stat = "goldBonus", perLevel = 3, perLevelHigh = 4, costs = costs(1) },
 	-- 2026-12-15 (audyt-spolecznosc P7): ordinary potions restore +2% per level (was -4% potion prices: potions cost a
 	-- sliver of the income, the discount changed nothing)
 	{ id = "healer", icon = "♥", stat = "potionHeal", perLevel = 2, costs = costs(0.6) } :: any,
-	{ id = "expansion", icon = "🚩", stat = "members", perLevel = 5, costs = costs(0.8), maxLevel = 5 } :: any,
+	{ id = "expansion", icon = "▲", stat = "members", perLevel = 5, costs = costs(0.8), maxLevel = 5 } :: any,
 	{ id = "luck", icon = "☘", stat = "dropBonus", perLevel = 1, perLevelHigh = 2, costs = costs(1.2) },
 } :: any
 
@@ -81,7 +81,7 @@ local FEASTS: { FeastDef } = {
 	},
 	{
 		id = "merchants",
-		icon = "💰",
+		icon = "◉",
 		stat = "goldBonus",
 		value = 15,
 		hours = 2,

@@ -48,7 +48,7 @@ local ORDER: { string } = { "exp", "loot", "gold" }
 local byId: { [string]: Profile } = {
 	exp = {
 		id = "exp",
-		icon = "⚡",
+		icon = "※",
 		color = "#E8C14A",
 		nameKey = "area.profile.exp",
 		descKey = "area.profile.exp.desc",
@@ -64,7 +64,7 @@ local byId: { [string]: Profile } = {
 	},
 	loot = {
 		id = "loot",
-		icon = "💎",
+		icon = "◇",
 		color = "#5FA8E8",
 		nameKey = "area.profile.loot",
 		descKey = "area.profile.loot.desc",
@@ -80,7 +80,7 @@ local byId: { [string]: Profile } = {
 	},
 	gold = {
 		id = "gold",
-		icon = "💰",
+		icon = "◉",
 		color = "#D9A441",
 		nameKey = "area.profile.gold",
 		descKey = "area.profile.gold.desc",

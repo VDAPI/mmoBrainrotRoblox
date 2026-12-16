@@ -82,7 +82,7 @@ local SHARD_PACKS: { ShardPack } = {
 -- the Robux Developer Product "respawn" is gone.
 
 local PASSES: { Pass } = {
-	{ key = "autoLoot", passId = 2113463640, robux = 199, icon = "✋" },
+	{ key = "autoLoot", passId = 2113463640, robux = 199, icon = "□" },
 	{ key = "vault", passId = 2113199778, robux = 149, icon = "▣" },
 	{ key = "fastRespawn", passId = 2114875626, robux = 99, icon = "⇄" },
 	-- S121: kept as "VIP forever" (owner decides; it would also grant the daily shards forever). The VIP is the
@@ -92,7 +92,7 @@ local PASSES: { Pass } = {
 	{ key = "pockets", passId = 2114785721, robux = 249, icon = "▣" }, -- +POCKETS_SLOTS in every backpack
 	{ key = "slot4", passId = 2114351659, robux = 99, icon = "♟" }, -- character slot 4 (SLOT_PASSES)
 	{ key = "slot5", passId = 2114953819, robux = 149, icon = "♟", requires = "slot4" }, -- character slot 5
-	{ key = "wardrobePlus", passId = 2114531635, robux = 79, icon = "👑" }, -- OUTFITS_PLUS saved looks instead of OUTFITS_FREE
+	{ key = "wardrobePlus", passId = 2114531635, robux = 79, icon = "❖" }, -- OUTFITS_PLUS saved looks instead of OUTFITS_FREE
 }
 
 -- S121: Experience Subscriptions (see the Subscription type).

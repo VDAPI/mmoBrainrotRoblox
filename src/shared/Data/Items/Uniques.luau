@@ -138,7 +138,7 @@ unique(
 	)
 )
 -- Morvane, Queen of the Crypts (45)
-unique("unique_morvane_shroud", "armor_light", "morvane", 45, "🥋", {
+unique("unique_morvane_shroud", "armor_light", "morvane", 45, "▣", {
 	{ stat = "int", v = 14 },
 	{ stat = "mana", v = 120 },
 	{ stat = "res_undead", v = 10 },
@@ -155,7 +155,7 @@ unique("unique_morvane_bow", "bow", "morvane", 45, "↗", {
 	-- S144: Hunter's Mark (common) instead of Venom Arrow, now the Crossbow's skill (DESIGN-18 §0.9)
 }, { "huntersMark_spread", "volley_followup" })
 -- lochy-R01 (Morvane P8): the Warrior's piece of the queen's set, the plate of her tomb's wardens
-unique("unique_morvane_warden", "armor_heavy", "morvane", 45, "🥋", {
+unique("unique_morvane_warden", "armor_heavy", "morvane", 45, "▣", {
 	{ stat = "vit", v = 14 },
 	{ stat = "hpPct", v = 5 },
 	{ stat = "res_undead", v = 10 },
@@ -195,7 +195,7 @@ unique("unique_vaelgrath_fang", "sword2h", "vaelgrath", 100, "⚔", {
 	{ stat = "str", v = 35 },
 	{ stat = "critDmg", v = 40 },
 }, { "rend_hamstring", "bladeWhirl_secondwind" })
-unique("unique_vaelgrath_scale", "shield", "vaelgrath", 100, "🛡", {
+unique("unique_vaelgrath_scale", "shield", "vaelgrath", 100, "⬢", {
 	{ stat = "armor", v = 160 },
 	{ stat = "hpPct", v = 7 },
 	{ stat = "res_dragon", v = 10 },
@@ -234,7 +234,7 @@ unique("unique_hrimvald_bow", "longbow", "hrimvald", 100, "↗", {
 	{ stat = "dex", v = 29 },
 	{ stat = "critChance", v = 4 },
 }, { "aimedShot_burst", "doubleShot_instinct" }, HRIMVALD)
-unique("unique_hrimvald_mantle", "armor_medium", "hrimvald", 100, "🥋", {
+unique("unique_hrimvald_mantle", "armor_medium", "hrimvald", 100, "▣", {
 	{ stat = "dex", v = 28 },
 	{ stat = "hpPct", v = 7 },
 	{ stat = "resIce", v = 16 },
@@ -244,7 +244,7 @@ unique("unique_hrimvald_staff", "staff", "hrimvald", 100, "⚕", {
 	{ stat = "int", v = 32 },
 	{ stat = "magicPierce", v = 11 },
 }, { "iceShard_shatter", "frostNova_maelstrom" }, { mul = HRIMVALD_MUL, element = "ice" })
-unique("unique_hrimvald_robe", "armor_light", "hrimvald", 100, "🥋", {
+unique("unique_hrimvald_robe", "armor_light", "hrimvald", 100, "▣", {
 	{ stat = "int", v = 28 },
 	{ stat = "mana", v = 200 },
 	{ stat = "resIce", v = 16 },
@@ -297,7 +297,7 @@ unique("unique_hrimvald_crozier", "holystaff", "hrimvald", 100, "⚕", {
 	{ stat = "int", v = 30 },
 	{ stat = "healPower", v = 11 },
 }, { "shieldOfFaith_steadfast", "sanctuary_haven" }, HRIMVALD)
-unique("unique_hrimvald_shield", "shield", "hrimvald", 100, "🛡", {
+unique("unique_hrimvald_shield", "shield", "hrimvald", 100, "⬢", {
 	{ stat = "armor", v = 185 },
 	{ stat = "hpPct", v = 7 },
 	{ stat = "resIce", v = 16 },

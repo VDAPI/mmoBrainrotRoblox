@@ -130,8 +130,8 @@ end
 -- Stone, id kept: a boss dungeon's entrance is one of its places, Logic/StonePlaces "dungeon") and their everlasting
 -- copies. The dungeon stones are gone; old copies turn into these on load (Logic/StoneRenames). Each kind its own sign:
 -- the Return a house, the Travel a compass, the everlasting ones on a gold tile.
-other("stone_return", "stone", "stone", "🏠", "#4A8FE7", 5, 100, { kind = "teleport", target = "city" })
-other("stone_map", "stone", "stone", "🧭", "#B455FF", 50, 800, { kind = "teleport", target = "map" })
+other("stone_return", "stone", "stone", "△", "#4A8FE7", 5, 100, { kind = "teleport", target = "city" })
+other("stone_map", "stone", "stone", "⊕", "#B455FF", 50, 800, { kind = "teleport", target = "map" })
 -- S160k (owner 2026-10-21): the Portal Master's everlasting stones (Data/PortalShop): one per teleport stone above,
 -- the same target, never used up (`use.keep`, TravelService), each its own 30-min rest (owner 2026-11-01). Bound from
 -- creation (a bound stack), never sold.
@@ -153,14 +153,14 @@ for _, base in { "stone_return", "stone_map" } do
 	stone.noSell = true
 end
 -- Scrolls (S06–S07)
-other("scroll_protection", "scroll", "scroll", "📜", "#4FD16B", 200, nil, { kind = "scroll", target = "protection" })
+other("scroll_protection", "scroll", "scroll", "≡", "#4FD16B", 200, nil, { kind = "scroll", target = "protection" })
 -- S31: the reset scrolls are worth 100 (bought for 500 / 400 x level, so selling never pays off).
-other("scroll_oblivion", "scroll", "scroll", "📜", "#C9A45C", 100, nil, { kind = "scroll", target = "oblivion" })
-other("scroll_skillreset", "scroll", "scroll", "📜", "#4A8FE7", 100, nil, { kind = "scroll", target = "skillreset" })
-other("scroll_unbind", "scroll", "scroll", "📜", "#E8C25A", 500, nil, { kind = "scroll", target = "unbind" })
+other("scroll_oblivion", "scroll", "scroll", "≡", "#C9A45C", 100, nil, { kind = "scroll", target = "oblivion" })
+other("scroll_skillreset", "scroll", "scroll", "≡", "#4A8FE7", 100, nil, { kind = "scroll", target = "skillreset" })
+other("scroll_unbind", "scroll", "scroll", "≡", "#E8C25A", 500, nil, { kind = "scroll", target = "unbind" })
 -- S134d: Scroll of the Hunt, only from bosses (Data/LootTables.BOSSES): Auto Hunt time into the bank. Bound from
 -- creation and never sold (nobody buys hunting time for gold or sells it), in no shop (tests/paywall.spec).
-other("scroll_hunt", "scroll", "scroll", "📜", "#B5452E", 1, nil, { kind = "autoGrind" })
+other("scroll_hunt", "scroll", "scroll", "≡", "#B5452E", 1, nil, { kind = "autoGrind" })
 do
 	local hunt = LIST[#LIST] :: any
 	hunt.bind = "pickup"
@@ -189,7 +189,7 @@ end
 -- S156 (owner 2026-10-20): Scroll of Transformation, sold only in the premium shop (Data/Products transmute_scroll, 1 a
 -- day): the blacksmith rerolls every regular line of one item at once with it (Logic/Reroll.rollAll, gold x
 -- Config.Reroll.allGoldMul, no essence). Bound and never sold like the stone; no material.
-other("transmute_scroll", "scroll", "scroll", "📜", "#B07CFF", 1, nil, { kind = "scroll", target = "transmuteAll" })
+other("transmute_scroll", "scroll", "scroll", "≡", "#B07CFF", 1, nil, { kind = "scroll", target = "transmuteAll" })
 do
 	local scroll = LIST[#LIST] :: any
 	scroll.bind = "pickup"
@@ -207,19 +207,19 @@ end
 -- Gathering tools (S07)
 other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 300, { kind = "none" }, false)
 -- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand
-other("fishing_rod", "tool", "tool", "🎣", "#8A6B4A", 25, 300, { kind = "rod" }, false)
+other("fishing_rod", "tool", "tool", "≈", "#8A6B4A", 25, 300, { kind = "rod" }, false)
 -- Owner 2026-12-15 (round lowienie-R01, Data/Rods): the Master Angler's rods (buy price = Data/Rods price, sold back
 -- for a tenth)
-other("rod_oak", "tool", "tool", "🎣", "#A8864A", 300, 3000, { kind = "rod" }, false)
-other("rod_sea", "tool", "tool", "🎣", "#3FA8B8", 1500, 15000, { kind = "rod" }, false)
-other("rod_master", "tool", "tool", "🎣", "#E88A3A", 12000, 120000, { kind = "rod" }, false)
-other("rod_leviathan", "tool", "tool", "🎣", "#A87AE0", 50000, 500000, { kind = "rod" }, false)
+other("rod_oak", "tool", "tool", "≈", "#A8864A", 300, 3000, { kind = "rod" }, false)
+other("rod_sea", "tool", "tool", "≈", "#3FA8B8", 1500, 15000, { kind = "rod" }, false)
+other("rod_master", "tool", "tool", "≈", "#E88A3A", 12000, 120000, { kind = "rod" }, false)
+other("rod_leviathan", "tool", "tool", "≈", "#A87AE0", 50000, 500000, { kind = "rod" }, false)
 
 -- Owner 2026-12-15 (pets variant A, Data/PetTreats): treats feed the active pet PD (use.kind "petTreat", PetService).
 -- Only the Tracker's Rusk trades and sells back; the Honey Heart and the Dragon Bone bind on pickup and never sell.
-other("pet_treat_rusk", "consumable", "pet_treat", "🍪", "#C9A26B", 5, nil, { kind = "petTreat" })
+other("pet_treat_rusk", "consumable", "pet_treat", "●", "#C9A26B", 5, nil, { kind = "petTreat" })
 other("pet_treat_honey", "consumable", "pet_treat", "♥", "#E8A23A", 1, nil, { kind = "petTreat" })
-other("pet_treat_bone", "consumable", "pet_treat", "🦴", "#EADDBE", 1, nil, { kind = "petTreat" })
+other("pet_treat_bone", "consumable", "pet_treat", "∽", "#EADDBE", 1, nil, { kind = "petTreat" })
 for index = #LIST - 1, #LIST do
 	local treat = LIST[index] :: any
 	treat.bind = "pickup"
@@ -289,7 +289,7 @@ for _, oil in Blessings.OILS do
 		stackable = true,
 		maxStack = 999,
 		nameKey = `item.{id}.name`,
-		icon = { glyph = "💧", color = OIL_COLORS[oil.family] or "#C9A45C" },
+		icon = { glyph = "◊", color = OIL_COLORS[oil.family] or "#C9A45C" },
 		price = 1,
 		bind = "pickup",
 		noSell = true,

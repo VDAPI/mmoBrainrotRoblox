@@ -149,11 +149,11 @@ return table.freeze({
 	pvpSafe = true, -- no PvP in the fighters' circle while the boss lives (audit lochy R01 P8: and the linger after the kill)
 	-- audit lochy R01 P7: the threats of the fight besides his blows (Data/BossTuning.hrimvald hazards), on the card
 	threats = table.freeze({
-		table.freeze({ id = "glacierWalls", icon = "🧊", pattern = "hv_glacierWalls" } :: Threat),
-		table.freeze({ id = "frostBreath", icon = "🌬", pattern = "hv_frostBreath" } :: Threat),
+		table.freeze({ id = "glacierWalls", icon = "✽", pattern = "hv_glacierWalls" } :: Threat),
+		table.freeze({ id = "frostBreath", icon = "≈", pattern = "hv_frostBreath" } :: Threat),
 		table.freeze({ id = "iceVolley", icon = "❄", pattern = "hv_iceVolley" } :: Threat),
-		table.freeze({ id = "shardRain", icon = "🌨", pattern = "hv_shardRain" } :: Threat),
-		table.freeze({ id = "stompRing", icon = "💥", pattern = "hv_stompRing" } :: Threat),
+		table.freeze({ id = "shardRain", icon = "✽", pattern = "hv_shardRain" } :: Threat),
+		table.freeze({ id = "stompRing", icon = "※", pattern = "hv_stompRing" } :: Threat),
 	}),
 	-- S156 (owner 2026-10-20): the barrow is a cave hollow (cliff walls round the ring, Logic/WorldGen/WorldBossArena) entered
 	-- through a vestibule in front of the opening (local -Z): its circle (centre r + d from the spot's centre, radius r)

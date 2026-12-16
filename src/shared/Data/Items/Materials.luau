@@ -51,11 +51,11 @@ material("ore_mithril", "ore", 70, 80, "⬢", "#7FD4E8")
 material("ore_adamantite", "ore", 90, 160, "⬢", "#5A3F7A")
 
 -- Herbs
-material("herb_meadowsweet", "herb", 1, 5, "🌿", "#E8E4B0")
-material("herb_nightshade", "herb", 20, 12, "🌿", "#6B4A9A")
-material("herb_firebloom", "herb", 45, 28, "🌿", "#FF7A1A")
-material("herb_frostleaf", "herb", 70, 60, "🌿", "#9FE0FF")
-material("herb_moonpetal", "herb", 30, 120, "🌿", "#E8E8FF")
+material("herb_meadowsweet", "herb", 1, 5, "♧", "#E8E4B0")
+material("herb_nightshade", "herb", 20, 12, "♧", "#6B4A9A")
+material("herb_firebloom", "herb", 45, 28, "♧", "#FF7A1A")
+material("herb_frostleaf", "herb", 70, 60, "♧", "#9FE0FF")
+material("herb_moonpetal", "herb", 30, 120, "♧", "#E8E8FF")
 
 -- Fish
 material("fish_carp", "fish", 1, 6, "≈", "#B89B5A")
@@ -128,7 +128,7 @@ material("rare_starmetal", "rare", 45, 600, "✽", "#FFE08A", CRAFT_ONLY)
 -- fishing never turns finds into merchant gold. The reed root stands in for the Meadowsweet (blessings), pearls for
 -- jewellery parts (Data/Crafting), ink for a Moonpetal (Scroll of Protection); 5 shards make a rare material at the
 -- alchemist (Data/Recipes).
-material("find_reedroot", "find", 1, 6, "🌿", "#B8C77A", CRAFT_ONLY)
+material("find_reedroot", "find", 1, 6, "♧", "#B8C77A", CRAFT_ONLY)
 material("find_pearl", "find", 10, 40, "●", "#F2EEE4", CRAFT_ONLY)
 material("find_black_pearl", "find", 20, 150, "●", "#3A3A4A", CRAFT_ONLY)
 material("find_ink", "find", 20, 30, "✽", "#2A2A3A", CRAFT_ONLY)

@@ -51,8 +51,8 @@ end
 -- Armour: a piece factor (helmet 0.6, chest 1.0, gloves 0.45, boots 0.5) scales the weight curve.
 local PIECES: { { slot: Types.SlotGroup, factor: number, glyph: string } } = {
 	{ slot = "helmet", factor = 0.6, glyph = "⛑" },
-	{ slot = "armor", factor = 1.0, glyph = "🥋" },
-	{ slot = "gloves", factor = 0.45, glyph = "✋" },
+	{ slot = "armor", factor = 1.0, glyph = "▣" },
+	{ slot = "gloves", factor = 0.45, glyph = "□" },
 	{ slot = "boots", factor = 0.5, glyph = "⛸" },
 }
 
@@ -106,7 +106,7 @@ local LIST: { Base } = {
 		classes = { WARRIOR },
 		bonusGroup = "weapon",
 		trait = "swordplay",
-		glyph = "🗡",
+		glyph = "↗",
 		gender = "m",
 		weapon = weapon(1.0, 0, 1.2, false, false),
 	},
@@ -303,7 +303,7 @@ local LIST: { Base } = {
 		classes = { WARRIOR, CLERIC },
 		bonusGroup = "shield",
 		trait = "parry",
-		glyph = "🛡",
+		glyph = "⬢",
 		gender = "f",
 		stats = function(level)
 			return { armor = round(3 + 1.6 * level), hp = round(10 + 4 * level) }
@@ -329,7 +329,7 @@ local LIST: { Base } = {
 		classes = { MAGE },
 		bonusGroup = "magicOffhand",
 		trait = "learnedFormulae",
-		glyph = "📖",
+		glyph = "§",
 		gender = "f",
 		stats = function(level)
 			return { magAtkPct = round1(TOME_PCT + 0.03 * level), mana = round(8 + 3 * level) }

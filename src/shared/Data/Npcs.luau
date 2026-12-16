@@ -234,7 +234,7 @@ npc({
 	position = { x = 240, z = -36 },
 	facing = 180,
 	colors = { body = "#2F3540", accent = "#C9A45C" },
-	icon = "🏦",
+	icon = "¤",
 })
 -- Shop audit 2026-12-15 (P2): Master Eldwin only talks now; his two reset scrolls (Data/Shops "teacher") are sold by
 -- the Monk of Oblivion, so every reset is in one place.
@@ -247,7 +247,7 @@ npc({
 	position = { x = -118, z = 50 },
 	facing = 0,
 	colors = { body = "#4A3B6B", accent = "#B455FF" },
-	icon = "📜",
+	icon = "≡",
 })
 npc({
 	id = "guildmaster",
@@ -258,7 +258,7 @@ npc({
 	position = { x = -225, z = 42 },
 	facing = 0,
 	colors = { body = "#6B2F2A", accent = "#C9A45C" },
-	icon = "🚩",
+	icon = "▲",
 })
 npc({
 	id = "auctioneer",
@@ -302,7 +302,7 @@ npc({
 	position = { x = -22, z = 46 },
 	facing = 270,
 	colors = { body = "#7A1F2B", accent = "#C9A45C" },
-	icon = "🚩",
+	icon = "▲",
 })
 for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
 	npc({
@@ -314,7 +314,7 @@ for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
 		position = { x = -690, z = -36 },
 		facing = 0,
 		colors = { body = "#4F6B2E", accent = "#C9A45C" },
-		icon = "🚩",
+		icon = "▲",
 	})
 end
 for i, position in { { x = 272, z = -16 }, { x = 272, z = 16 } } do
@@ -327,7 +327,7 @@ for i, position in { { x = 272, z = -16 }, { x = 272, z = 16 } } do
 		position = position,
 		facing = 90,
 		colors = { body = "#8E96A3", accent = "#C2352E" },
-		icon = "🛡",
+		icon = "⬢",
 		decoration = true,
 	})
 end
@@ -354,10 +354,10 @@ end
 
 townsfolk("granary_keeper", { body = "#8A7A52", accent = "#5A4A2E" }, "⚖")
 townsfolk("brother_anzelm", { body = "#5A4A3A", accent = "#2E2620" }, "☀")
-townsfolk("fishwife", { body = "#3E6B5A", accent = "#C9B98A" }, "🐟")
-townsfolk("innkeeper", { body = "#7A3E2A", accent = "#E8D8B0" }, "🍺", { gossip = true })
+townsfolk("fishwife", { body = "#3E6B5A", accent = "#C9B98A" }, "≈")
+townsfolk("innkeeper", { body = "#7A3E2A", accent = "#E8D8B0" }, "♪", { gossip = true })
 townsfolk("miller_widow", { body = "#4A4A52", accent = "#1E1E22" }, "⚙")
-townsfolk("stablemaster", { body = "#6B4A2B", accent = "#3A2A1A" }, "🐎", { services = { "talk", "mounts" } })
+townsfolk("stablemaster", { body = "#6B4A2B", accent = "#3A2A1A" }, "»", { services = { "talk", "mounts" } })
 townsfolk("sergeant", { body = "#8E96A3", accent = "#7A1F2B" }, "⚔")
 -- S132 (DESIGN-17 §9a): the barber by the cloth stall on the market square: the paid look change (gold)
 townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services = { "talk", "look" } })
@@ -367,7 +367,7 @@ townsfolk("barber", { body = "#4A3A5A", accent = "#C9B98A" }, "✂", { services 
 townsfolk(
 	"trainer",
 	{ body = "#5A6B3A", accent = "#C9A26B" },
-	"🐾",
+	"∵",
 	{ services = { "talk", "shop" }, shop = "trainer" }
 )
 
@@ -381,7 +381,7 @@ npc({
 	position = { x = 0, z = 0 }, -- from Town.npcSpot
 	facing = 0,
 	colors = { body = "#6B2A24", accent = "#C8A040" }, -- the crimson and gold of the lord's box of Ristalle
-	icon = "🏆",
+	icon = "★",
 	lines = 3,
 })
 
@@ -405,7 +405,7 @@ townsfolk("portalmaster", { body = "#2E3A6B", accent = "#7FB8FF" }, "◈", { ser
 townsfolk(
 	"oblivion_monk",
 	{ body = "#3B3650", accent = "#B9A9E3" },
-	"⌛",
+	"∞",
 	{ services = { "talk", "expfreeze", "shop", "expreset" }, shop = "teacher" }
 )
 
@@ -446,12 +446,12 @@ local function meadowsfolk(id: string, spot: string, colors: { body: string, acc
 	regionfolk("meadows", id, spot, colors, icon, extra)
 end
 
-meadowsfolk("farmer_bartosz", "farmer", { body = "#7A6A3A", accent = "#C9A45C" }, "🌾")
+meadowsfolk("farmer_bartosz", "farmer", { body = "#7A6A3A", accent = "#C9A45C" }, "♧")
 meadowsfolk(
 	"fisher_wit",
 	"fisher",
 	{ body = "#4A5A4A", accent = "#8A7A5A" },
-	"🎣",
+	"≈",
 	{ services = { "talk", "shop" }, shop = "fisher" }
 )
 -- Owner 2026-12-15 (round lowienie-R01, AnglerService): sells the port's rods and upgrades every rod; stands by Wit's
@@ -460,10 +460,10 @@ meadowsfolk(
 	"angler_master",
 	"angler",
 	{ body = "#2F4A5A", accent = "#C9A45C" },
-	"🎣",
+	"≈",
 	{ services = { "talk", "angler" } }
 )
-meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "🪓")
+meadowsfolk("woodcutter_gerwazy", "woodcutter", { body = "#6B2F2A", accent = "#3A2A1A" }, "⊥")
 meadowsfolk("merchant_lucjan", "merchant", { body = "#2A3A5A", accent = "#C9A45C" }, "⚖")
 meadowsfolk(
 	"miner_dobromir",
@@ -472,22 +472,22 @@ meadowsfolk(
 	"⛏",
 	{ services = { "talk", "shop" }, shop = "miner" }
 )
-meadowsfolk("hunter_borys", "hunter", { body = "#4F5A2E", accent = "#6B4A2B" }, "🏹")
+meadowsfolk("hunter_borys", "hunter", { body = "#4F5A2E", accent = "#6B4A2B" }, "↗")
 
 -- Story NPCs of Duskwood (S103, docs/FABULA.md §2.3), on the places of Areas/duskwood npcSpots.
-regionfolk("duskwood", "forester_radomir", "radomir", { body = "#4A5236", accent = "#6B4A2B" }, "🌲")
+regionfolk("duskwood", "forester_radomir", "radomir", { body = "#4A5236", accent = "#6B4A2B" }, "♤")
 regionfolk("duskwood", "ghost_oswin", "oswin", { body = "#B8D4D0", accent = "#6E8C9A" }, "⚜", { ghost = true })
-regionfolk("duskwood", "defector_jorund", "jorund", { body = "#4A4A52", accent = "#7A4AA0" }, "🕯")
-regionfolk("duskwood", "witch_ragna", "ragna", { body = "#3E4A36", accent = "#8A7A5A" }, "🌿")
+regionfolk("duskwood", "defector_jorund", "jorund", { body = "#4A4A52", accent = "#7A4AA0" }, "◊")
+regionfolk("duskwood", "witch_ragna", "ragna", { body = "#3E4A36", accent = "#8A7A5A" }, "♧")
 
 -- S106: Duskwood side arc NPCs (Data/Quests/Side arcs K-R), on the places of Areas/duskwood npcSpots.
-regionfolk("duskwood", "huntress_wanda", "huntress", { body = "#3A4A5A", accent = "#7FB8FF" }, "🏮")
-regionfolk("duskwood", "beekeeper_maciej", "beekeeper", { body = "#6B5A2E", accent = "#D8A43A" }, "🐝")
+regionfolk("duskwood", "huntress_wanda", "huntress", { body = "#3A4A5A", accent = "#7FB8FF" }, "◊")
+regionfolk("duskwood", "beekeeper_maciej", "beekeeper", { body = "#6B5A2E", accent = "#D8A43A" }, "※")
 regionfolk("duskwood", "gravedigger_bogumil", "gravedigger", { body = "#3A3A3E", accent = "#8A7A5E" }, "⚰")
-regionfolk("duskwood", "herbalist_dobrawa", "herbalist", { body = "#4A5A3A", accent = "#B8C08A" }, "🌿")
-regionfolk("duskwood", "warden_zbyszko", "warden", { body = "#5A5650", accent = "#7A1F2B" }, "🛡")
-regionfolk("duskwood", "ferryman_oldrzych", "ferryman", { body = "#3E4A3A", accent = "#8A7A58" }, "🛶")
-regionfolk("duskwood", "exorcist_kalina", "exorcist", { body = "#E8E2D0", accent = "#5A4A3A" }, "🕯")
+regionfolk("duskwood", "herbalist_dobrawa", "herbalist", { body = "#4A5A3A", accent = "#B8C08A" }, "♧")
+regionfolk("duskwood", "warden_zbyszko", "warden", { body = "#5A5650", accent = "#7A1F2B" }, "⬢")
+regionfolk("duskwood", "ferryman_oldrzych", "ferryman", { body = "#3E4A3A", accent = "#8A7A58" }, "≈")
+regionfolk("duskwood", "exorcist_kalina", "exorcist", { body = "#E8E2D0", accent = "#5A4A3A" }, "◊")
 regionfolk("duskwood", "mason_wojslaw", "mason", { body = "#6E6A64", accent = "#6E2F2A" }, "⚒")
 
 -- Story NPCs of the Ashen Wastes (S104, docs/FABULA.md §2.4), on the places of Areas/ashen npcSpots. Brokk reaches
@@ -506,33 +506,33 @@ regionfolk(
 	"shaman_ghasha",
 	"shaman",
 	{ body = "#4A5A3A", accent = "#A3282A" },
-	"🌙",
+	"◐",
 	{ showFrom = "warcampCages" }
 )
-regionfolk("ashen", "hermit_kaspar", "hermit", { body = "#4A4236", accent = "#C9A45C" }, "🕯")
+regionfolk("ashen", "hermit_kaspar", "hermit", { body = "#4A4236", accent = "#C9A45C" }, "◊")
 
 -- S107: Ashen side arc NPCs (Data/Quests/Side arcs S-Z), on the places of Areas/ashen npcSpots.
-regionfolk("ashen", "waterkeeper_orren", "waterkeeper", { body = "#5A6B7A", accent = "#C9B98A" }, "💧")
+regionfolk("ashen", "waterkeeper_orren", "waterkeeper", { body = "#5A6B7A", accent = "#C9B98A" }, "◊")
 regionfolk("ashen", "prospector_dragan", "prospector", { body = "#6B5A48", accent = "#C9A45C" }, "⚒")
-regionfolk("ashen", "wyvernhunter_wieslawa", "wyvernhunter", { body = "#6B3A2A", accent = "#B8C0C8" }, "🏹")
+regionfolk("ashen", "wyvernhunter_wieslawa", "wyvernhunter", { body = "#6B3A2A", accent = "#B8C0C8" }, "↗")
 regionfolk("ashen", "tombwarden_ezra", "tombwarden", { body = "#B8A47A", accent = "#3A6B6B" }, "⚱")
-regionfolk("ashen", "wagoner_bogna", "wagoner", { body = "#7A5A3A", accent = "#3A2A1A" }, "🐂")
+regionfolk("ashen", "wagoner_bogna", "wagoner", { body = "#7A5A3A", accent = "#3A2A1A" }, "Ω")
 
 -- Story NPCs of the Frost Peaks (S105, docs/FABULA.md §2.5), on the places of Areas/frostpeak npcSpots. Both always
 -- stand there (no showFrom): Sigrun in the abandoned trappers' camp, the ghost of Brother Halgrim before the Ice Watch's
 -- keep, also after the oath (one NPC for everyone; his lines hold before and after it). S108 gives Sigrun side arcs.
-regionfolk("frostpeak", "trapper_sigrun", "trapper", { body = "#6B5A44", accent = "#C9C2B0" }, "🐾")
-regionfolk("frostpeak", "ghost_halgrim", "halgrim", { body = "#BFD3E0", accent = "#2F3A4A" }, "🛡", { ghost = true })
+regionfolk("frostpeak", "trapper_sigrun", "trapper", { body = "#6B5A44", accent = "#C9C2B0" }, "∵")
+regionfolk("frostpeak", "ghost_halgrim", "halgrim", { body = "#BFD3E0", accent = "#2F3A4A" }, "⬢", { ghost = true })
 
 -- S108: Frost Peaks side arc NPCs (Data/Quests/Side arcs fp_*), on the places of Areas/frostpeak npcSpots with a small
 -- camp behind each (Logic/FrostpeakGen/SideCamps).
-regionfolk("frostpeak", "cairn_ingrid", "cairn", { body = "#5A4A5E", accent = "#C9A45C" }, "🎗")
-regionfolk("frostpeak", "hornblower_eskil", "horn", { body = "#4A5A6B", accent = "#B8862E" }, "📯")
-regionfolk("frostpeak", "skald_ragnvald", "skald", { body = "#6B3A2A", accent = "#D8C8A0" }, "📜")
-regionfolk("frostpeak", "icefisher_torvi", "icefisher", { body = "#3E5A6B", accent = "#9FC8D8" }, "🎣")
-regionfolk("frostpeak", "bonecarver_gunnar", "bonecarver", { body = "#5A5046", accent = "#E8DCC0" }, "🦴")
-regionfolk("frostpeak", "squire_asmund", "squire", { body = "#5E6670", accent = "#7A1F2B" }, "🛡")
-regionfolk("frostpeak", "scholar_vigdis", "scholar", { body = "#2E3A5A", accent = "#C9A45C" }, "📖")
+regionfolk("frostpeak", "cairn_ingrid", "cairn", { body = "#5A4A5E", accent = "#C9A45C" }, "∞")
+regionfolk("frostpeak", "hornblower_eskil", "horn", { body = "#4A5A6B", accent = "#B8862E" }, "♪")
+regionfolk("frostpeak", "skald_ragnvald", "skald", { body = "#6B3A2A", accent = "#D8C8A0" }, "≡")
+regionfolk("frostpeak", "icefisher_torvi", "icefisher", { body = "#3E5A6B", accent = "#9FC8D8" }, "≈")
+regionfolk("frostpeak", "bonecarver_gunnar", "bonecarver", { body = "#5A5046", accent = "#E8DCC0" }, "∽")
+regionfolk("frostpeak", "squire_asmund", "squire", { body = "#5E6670", accent = "#7A1F2B" }, "⬢")
+regionfolk("frostpeak", "scholar_vigdis", "scholar", { body = "#2E3A5A", accent = "#C9A45C" }, "§")
 
 local byId: { [string]: NpcDef } = {}
 for _, def in LIST do
