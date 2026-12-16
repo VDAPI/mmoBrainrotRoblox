@@ -10,12 +10,14 @@ local RankingsController = {
 }
 
 local WindowManager: any
+local Registry: any
 
 function RankingsController.Open()
 	WindowManager.Open("rankings")
 end
 
 function RankingsController.Init(registry)
+	Registry = registry
 	WindowManager = registry.Get("WindowManager")
 	WindowManager.Register({
 		id = "rankings",
@@ -25,7 +27,12 @@ function RankingsController.Init(registry)
 		size = WindowManager.Size("L"), -- HUD R02: was 900 x 720
 		hotkey = Enum.KeyCode.R, -- a fallback: WindowManager follows the win_rankings action
 		build = function(scope: any)
-			return RankingsWindow(scope, nil)
+			-- AUD-postac2 (audyt postac-okno P6): a row opens the character's profile (PartyController, taken on use)
+			return RankingsWindow(scope, {
+				OpenProfile = function(userId: number, slot: string?)
+					Registry.Get("PartyController").OpenProfile(userId, slot)
+				end,
+			})
 		end,
 	})
 end

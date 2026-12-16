@@ -189,7 +189,15 @@ local function rewardText(use: Use, place: number): string
 	return ""
 end
 
-local function line(scope: Scope, cells: { Cell }, height: number, order: number, background: Color3?): Instance
+-- AUD-postac2 (audyt postac-okno P6): `onClick` makes the row a button (a character row opens its profile).
+local function line(
+	scope: Scope,
+	cells: { Cell },
+	height: number,
+	order: number,
+	background: Color3?,
+	onClick: (() -> ())?
+): Instance
 	local fixed = 0
 	for _, cell in cells do
 		fixed += cell.width or 0
@@ -269,6 +277,18 @@ local function line(scope: Scope, cells: { Cell }, height: number, order: number
 				[Children] = if cell.right then scope:New("UIPadding")({ PaddingRight = UDim.new(0, 6) }) else nil,
 			})
 		)
+	end
+	if onClick then
+		return scope:New("TextButton")({
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, height),
+			BackgroundColor3 = background or Theme.Paper.Surface,
+			BackgroundTransparency = if background then 0 else 1,
+			AutoButtonColor = false,
+			Text = "",
+			[Fusion.OnEvent("Activated")] = onClick,
+			[Children] = children,
+		})
 	end
 	return scope:New("Frame")({
 		LayoutOrder = order,
@@ -593,8 +613,23 @@ local function meText(use: Use, snap: Leaderboard.Snapshot): string
 	return ""
 end
 
-local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
+-- AUD-postac2 (audyt postac-okno P6): what the window may open (RankingsController).
+export type Props = { OpenProfile: ((userId: number, slot: string?) -> ())? }
+
+local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 	local touch = Device.Touch
+	-- a character row (not the own one) opens that character's profile
+	local function profileOf(row: Leaderboard.Row): (() -> ())?
+		local open = props and props.OpenProfile
+		local user = row.u
+		if not open or type(user) ~= "number" or row.mine then
+			return nil
+		end
+		return function()
+			Sounds.play("click")
+			open(user, if row.k ~= "w" then row.k else nil)
+		end
+	end
 	local compact = PhoneLayout.Compact
 	local tabs = sortedTabs()
 	local myClass = State.Value({ "character", "class" })
@@ -1308,7 +1343,10 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 						then Theme.Paper.Hover
 						elseif i % 2 == 0 then Theme.Paper.Raised
 						else nil
-					table.insert(items, line(s, rowCells(use, row, "points", isTouch, false), rowHeight, i, background))
+					table.insert(
+						items,
+						line(s, rowCells(use, row, "points", isTouch, false), rowHeight, i, background, profileOf(row))
+					)
 				end
 			end
 			return items
@@ -1374,7 +1412,10 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 				continue
 			end
 			local background = if row.mine then Theme.Paper.Hover elseif i % 2 == 0 then Theme.Paper.Raised else nil
-			table.insert(items, line(s, rowCells(use, row, format, isTouch, week), rowHeight, i * 2, background))
+			table.insert(
+				items,
+				line(s, rowCells(use, row, format, isTouch, week), rowHeight, i * 2, background, profileOf(row))
+			)
 		end
 		if format == "date" then
 			local max = if def and def.max then def.max else Leaderboards.HOF_SIZE

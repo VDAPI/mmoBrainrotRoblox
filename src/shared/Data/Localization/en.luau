@@ -3098,7 +3098,15 @@ return {
 	["profile.noGuild"] = "none",
 	["profile.pvp"] = "PvP: {kills} kills, {deaths} deaths (K/D {ratio})",
 	["profile.duels"] = "Duels: {won} won, {lost} lost",
-	["profile.error.notFound"] = "This player is not on this server any more.",
+	["profile.error.notFound"] = "No profile found for this player.",
+	-- AUD-postac2 (audyt postac-okno P6): the profile to compare, a player on another server
+	["profile.error.store"] = "Could not load the profile. Try again in a moment.",
+	["profile.dir"] = "Direction: {dir}",
+	["profile.dir.none"] = "Direction: none",
+	["profile.saved"] = "State from {time} (another server)",
+	["profile.savedDay"] = "State from {day}, {time} (another server)",
+	["profile.compare"] = "Compare with me",
+	["profile.you"] = "You: {value}",
 	["tooltip.blessingDuration"] = "Duration: {minutes} min (real time).",
 	-- S16: combat input, titles
 	["menu.autoTarget"] = "Auto target",
@@ -3141,6 +3149,10 @@ return {
 	["title.pick.boughtNote"] = "A bought title: Rare at most; prestige comes from titles earned in play.",
 	["title.pick.from"] = "From: {source}",
 	["title.pick.empty"] = 'You have no title yet. See "All".',
+	-- AUD-postac2 (audyt postac-okno P7): titles as goals
+	["title.pick.earned"] = "Earned ({n})",
+	["title.pick.toEarn"] = "To earn ({n})",
+	["title.pick.have"] = "you have {have} / {need}",
 	["title.rarity.common"] = "Common",
 	["title.rarity.rare"] = "Rare",
 	["title.rarity.epic"] = "Epic",

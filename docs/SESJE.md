@@ -17611,3 +17611,14 @@ Pisarz + krytyk tekstów questów (audyt `docs/zespol/questy/R01/teksty.md`, SPO
 - Zdjęte wpisy report-only „drzewka-2.0” (21, teraz w paśmie): `S146.r1.twohand.berserker.fury.100`,
   `path.berserker.fury.L100.all.r1`, T-SK1 Obrońcy na 50, T-SK3 Parowania na 99 i 17 wierszy T-SK1 / T-SK2
   Czempiona na 50–99. Fixture `balance_paths.json` i dane wiki przegenerowane.
+## AUD-postac2 (2026-12-16)
+- Audyt R01 `postac-okno`, propozycje P6–P8 (po P1–P5 z AUD-postac), decyzje w `docs/DECYZJE.md`.
+- P6: `Logic/ProfileCompare` (kafelki, ▲▼, slot wg `ItemScore`, znacznik czasu), `ProfileService` (Moc, `vals`, `dir`,
+  `slot`, zapis stanu do DataStore co `Config.Profile.saveEvery` i przy `CharacterLeaving`, czyszczenie przy usunięciu
+  postaci, `PlayerProfile(userId, slot?)`), `Net/Definitions`, `Config.Profile`, `UI/Screens/ProfileWindow` (karta Mocy,
+  sloty jak w oknie postaci, „Porównaj ze mną”), `PartyController` (okno M, slot), `Logic/Social.friendRowEntries`
+  (profil zawsze), `GuildController` + `GuildWindow/Members` (Profil w menu członka), `Logic/Leaderboard` (`u`, `k`
+  wiersza), `RankingsWindow` + `RankingsController` (klik w wiersz).
+- P7: `Logic/Titles.progressOf`, `CharacterWindow/TitleChooser` (części Zdobyte / Do zdobycia, licznik w wierszu i
+  podglądzie). P8: `UI/StatsJump`, `LevelUpCard` („Rozdaj ▸”), `CharacterWindow/init` (rozwinięcie i przewinięcie).
+- Teksty PL/EN (`profile.*`, `title.pick.earned|toEarn|have`). Testy: `tests/profilecompare.spec` (nowy), `social.spec`.

@@ -7847,3 +7847,15 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - drzewka: haki Berserkera (scalenie z main, 2026-12-16): kara Wiecznego Wiru 20 → 5, Oko Cyklonu 10 → 20 na 2 → 5
   (ranga 3 dalej zdejmuje całą karę). Build wzorcowy Huraganu ma zwornik od 60, Oko od 80; z −20% R7 Strzelec / Furia na
   69–70 = 1,54–1,57 (> 1,35, asertowane od Łowcy A P8). Cel PROJEKT §10 („Huragan w jeden cel ≤ 0,80”) dla właściciela.
+- **AUD-postac2 (2026-12-16, audyt R01 postac-okno P6–P8)** Profil do porównań: kierunek, Moc z etykietą normy poziomu,
+  3 kafelki (Obrażenia, Pancerz „−21%”, Życie) i sloty w układzie własnego okna (`GearSlots`, zwykłe znaki slotów zamiast
+  łyżwy i kimona); „Porównaj ze mną” daje ▲▼ przy kafelkach (z „Ty: …”) i slotach (każdy przedmiot liczony `ItemScore`
+  dla klasy, która go nosi; próg `Config.Profile.compareTolerance` 5%). Okno profilu M (było S).
+- **AUD-postac2** Profil otwiera się też z listy znajomych (każdy serwer), menu członka gildii i wiersza rankingu (wiersz
+  niesie `u`/`k`: userId i slot). Gracz z innego serwera: ostatni zapisany stan (DataStore `Config.Profile.store`, klucz
+  `p_<userId>`, zapis co 300 s przy zmianie i przy wyjściu postaci, usuwany z postacią) z dopiskiem „Stan z 14:20 (inny
+  serwer)”, pytanie 3 audytu wg rekomendacji. Moc widoczna w profilu (pytanie 1), nie nad głową.
+- **AUD-postac2** Tytuły jako cele: lista w częściach „Zdobyte (n)” i „Do zdobycia (n)” (w nich grupy rzadkości), przy
+  niezdobytym tytule z licznikiem „masz 34 / 50” (`Titles.progressOf`: poziom, fabuła, PvP, pojedynki, łuki regionu,
+  bestiariusz, czyny z celem > 1). Karta awansu „Rozdaj ▸” otwiera plecak z rozwiniętymi statystykami i przewija do nich
+  (`UI/StatsJump`); osobnego toastu nie dodano, bo karta awansu (start-R02) już nim jest.

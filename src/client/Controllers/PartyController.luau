@@ -293,12 +293,13 @@ end
 
 local profileData = scope:Value(nil :: any)
 
--- Loads another player's profile and opens the profile window (S15).
-function PartyController.OpenProfile(userId: number)
+-- Loads another player's profile and opens the profile window (S15). AUD-postac2 (P6): a player on another server
+-- (friends, guild, rankings) opens the last saved state; `slot` picks one character of the account (a ranking row).
+function PartyController.OpenProfile(userId: number, slot: string?)
 	profileData:set(nil)
 	WindowManager.Open("profile")
 	task.spawn(function()
-		local ok, data = Net.Invoke("PlayerProfile", userId)
+		local ok, data = Net.Invoke("PlayerProfile", userId, slot)
 		if ok then
 			profileData:set(data)
 		else
@@ -384,7 +385,8 @@ function PartyController.Init(registry)
 	WindowManager.Register({
 		id = "profile",
 		titleKey = "window.profile.title",
-		size = WindowManager.Size("S"), -- HUD R02: was 560 x 640
+		-- AUD-postac2 (P6): M for the power card, the three tiles and the slot layout of the own window (was S)
+		size = WindowManager.Size("M"), -- HUD R02: was 560 x 640
 		build = function(s)
 			return ProfileWindow(s, profileData, {
 				-- S151b: "All" in the own profile (AchievementController from the registry: no Deps cycle)

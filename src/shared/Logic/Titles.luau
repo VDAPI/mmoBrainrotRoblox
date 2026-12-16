@@ -20,7 +20,10 @@
 -- powroty/bestiariusz 2026-12-15: bestiary titles (req.kind "bestiary") are unlocked while every entry of the region
 -- (or, without a region, of every region) is mastered in the character's bestiary (Logic/Bestiary, character.ach.b);
 -- they do not wait for the paused achievements.
+-- AUD-postac2 (audyt R01 postac-okno P7): Titles.progressOf, how far a locked title is ("Level 50, you have 34").
 
+local AchData = require("../Data/Achievements")
+local Achievements = require("./Achievements")
 local Bestiary = require("./Bestiary")
 local BestiaryData = require("../Data/Bestiary")
 local Clock = require("../Util/Clock")
@@ -403,6 +406,49 @@ function Titles.catalog(character: any, list: { TitleDef }?, ctx: Context?): { E
 		return order[a.id] < order[b.id]
 	end)
 	return out
+end
+
+-- AUD-postac2 (audyt R01 postac-okno P7): (have, need) of a title that counts towards a number, for the catalog's
+-- "you have 34": level, story, PvP and duel counts, the arcs of a side region, the bestiary tiers of a region (or the
+-- regions mastered), and with `ach` (Logic/Achievements state, AchievementView.read) a deed with a goal above 1.
+-- nil for a title with nothing to count (a direction, a bought or timed one, a one-step deed). `have` is at most `need`.
+function Titles.progressOf(character: any, def: TitleDef, ach: Achievements.State?): (number?, number?)
+	local req: any = def.req
+	local kind = req.kind
+	local have: number?, need: number? = nil, nil
+	if kind == "level" or kind == "mainDone" or kind == "pvpKills" or kind == "duelsWon" then
+		have, need = if type(character) == "table" then progress(character, kind) else 0, req.value
+	elseif kind == "sideRegion" then
+		local arcs = Side.REGIONS[req.region]
+		if arcs and #arcs > 0 then
+			local n = 0
+			for _, arc in arcs do
+				if type(character) == "table" and arcDone(character, arc) then
+					n += 1
+				end
+			end
+			have, need = n, #arcs
+		end
+	elseif kind == "bestiary" then
+		local branch = if type(character) == "table" then character.ach else nil
+		if req.region then
+			have, need = Bestiary.regionProgress(branch, req.region)
+		else
+			have, need = #Bestiary.completeRegions(branch), #BestiaryData.REGIONS
+		end
+	elseif kind == "achievement" and ach ~= nil then
+		local deed = AchData.get(req.id)
+		if deed then
+			local value, goal = Achievements.progress(ach, deed)
+			if goal > 1 then
+				have, need = value, goal
+			end
+		end
+	end
+	if have == nil or need == nil or need <= 0 then
+		return nil, nil
+	end
+	return math.clamp(math.floor(have), 0, need), need
 end
 
 -- How many entries of a catalog are unlocked, and how many there are ("14 / 55").

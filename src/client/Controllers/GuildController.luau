@@ -130,6 +130,10 @@ local actions = {
 	InviteParty = function(userId: number, name: string, here: boolean)
 		SocialController.InviteFriendParty(userId, name, here)
 	end,
+	-- AUD-postac2 (audyt postac-okno P6): a member's profile (online or the last saved state)
+	Profile = function(userId: number)
+		SocialController.Profile(userId)
+	end,
 }
 
 -- "Show the way" of the no-guild screen: the golden guide to the Guild Master (NpcController, taken when used: it
